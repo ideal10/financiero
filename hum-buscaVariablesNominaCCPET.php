@@ -23,14 +23,14 @@
 		<script>
 			function verUltimaPos(idcta, filas, filtro)
 			{
-				var scrtop=$('#divdet').scrollTop();
-				var altura=$('#divdet').height();
-				var numpag=$('#nummul').val();
-				var limreg=$('#numres').val();
+				var scrtop = $('#divdet').scrollTop();
+				var altura = $('#divdet').height();
+				var numpag = $('#nummul').val();
+				var limreg = $('#numres').val();
 				if((numpag <= 0)||(numpag == "")){numpag = 0;}
 				if((limreg == 0)||(limreg == "")){limreg = 10;}
 				numpag++;
-				location.href = "hum-editaVariablesNominaCCPET.php?idr="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+				location.href = "hum-editaVariablesNominaCCPET.php?idr=" + idcta + "&scrtop=" + scrtop + "&totreg=" + filas + "&altura=" + altura + "&numpag=" + numpag + "&limreg=" + limreg + "&filtro=" + filtro;
 			}
 			function cambioswitch(id,valor)
 			{
@@ -88,15 +88,15 @@
 		</script>
 		<?php 
 			titlepag();
-			$scrtop=$_GET['scrtop'];
+			$scrtop = $_GET['scrtop'];
 			if($scrtop == "") $scrtop = 0;
 			echo"<script>
 				window.onload=function(){
 					$('#divdet').scrollTop(".$scrtop.")
 				}
 			</script>";
-			$gidcta=$_GET['idcta'];
-			if(isset($_GET['filtro'])){$_POST['nombre']=$_GET['filtro'];}
+			$gidcta = $_GET['idcta'];
+			if(isset($_GET['filtro'])){$_POST['nombre'] = $_GET['filtro'];}
 		?>
 	</head>
 	<body>
@@ -135,27 +135,26 @@
 						$_POST['nummul']=0;
 					}
 				}
-
-					if($_POST['oculto']==""){$_POST['cambioestado']=$_POST['nocambioestado']="";}
+					if($_POST['oculto'] == ""){$_POST['cambioestado'] = $_POST['nocambioestado'] = "";}
 					//*****************************************************************
-					if($_POST['cambioestado']!="")
+					if($_POST['cambioestado'] != "")
 					{
-						if($_POST['cambioestado']=="1")
+						if($_POST['cambioestado'] == "1")
 						{
-							$sqlr="UPDATE ccpethumvariables SET estado='S' WHERE codigo='".$_POST['idestado']."'";
-							mysql_fetch_row(mysql_query($sqlr,$linkbd));
+							$sqlr = "UPDATE ccpethumvariables SET estado = 'S' WHERE codigo = '".$_POST['idestado']."'";
+							mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
 						}
 						else 
 						{
-							$sqlr="UPDATE ccpethumvariables SET estado='N' WHERE codigo='".$_POST['idestado']."'";
-							mysql_fetch_row(mysql_query($sqlr,$linkbd));
+							$sqlr = "UPDATE ccpethumvariables SET estado = 'N' WHERE codigo = '".$_POST['idestado']."'";
+							mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
 						}
 					}
 					//*****************************************************************
-					if($_POST['nocambioestado']!="")
+					if($_POST['nocambioestado'] != "")
 					{
-						if($_POST['nocambioestado']=="1"){$_POST['lswitch1'][$_POST['idestado']]=1;}
-						else {$_POST['lswitch1'][$_POST['idestado']]=0;}
+						if($_POST['nocambioestado'] == "1"){$_POST['lswitch1'][$_POST['idestado']] = 1;}
+						else {$_POST['lswitch1'][$_POST['idestado']] = 0;}
 						echo"<script>document.form2.nocambioestado.value=''</script>";
 					}
 			?>
@@ -191,34 +190,34 @@
 						$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
 						$cond2 = "";
 						if ($_POST['numres'] != "-1"){$cond2 = "LIMIT ".$_POST['numpos'].", ".$_POST['numres'];}
-						$sqlr = "SELECT * FROM ccpethumvariables $crit1 ORDER BY ccpethumvariables.codigo $cond2";
+						$sqlr = "SELECT * FROM ccpethumvariables $crit1 ORDER BY codigo $cond2";
 						$resp = mysqli_query($linkbd,$sqlr);
 						$con = 1;
 						$numcontrol=$_POST['nummul']+1;
-						if(($nuncilumnas==$numcontrol)||($_POST['numres']=="-1"))
+						if(($nuncilumnas == $numcontrol)||($_POST['numres'] == "-1"))
 						{
-							$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
-							$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
+							$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
+							$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
 						}
 						else 
 						{
-							$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
-							$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
+							$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
+							$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 						}
-						if(($_POST['numpos']==0)||($_POST['numres']=="-1"))
+						if(($_POST['numpos'] == 0) || ($_POST['numres'] == "-1"))
 						{
-							$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
-							$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
+							$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
+							$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 						}
 						else
 						{
-							$imagenback="<img src='imagenes/back01.png' style='width:17px' title='Anterior' onClick='numanterior();'>";
-							$imagensback="<img src='imagenes/skip_back01.png' style='width:16px' title='Inicio' onClick='saltocol(\"1\")'>";
+							$imagenback = "<img src='imagenes/back01.png' style='width:17px' title='Anterior' onClick='numanterior();'>";
+							$imagensback = "<img src='imagenes/skip_back01.png' style='width:16px' title='Inicio' onClick='saltocol(\"1\")'>";
 						}
 						echo "
 						<table class='inicio' align='center'>
 							<tr>
-								<td colspan='5' class='titulos'>.: Resultados Busqueda:</td>
+								<td colspan='4' class='titulos'>.: Resultados Busqueda:</td>
 								<td class='submenu'>
 									<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 										<option value='10'"; if ($_POST['renumres'] == '10'){echo 'selected';} echo ">10</option>
@@ -234,25 +233,20 @@
 							<tr>
 								<td class='titulos2' style='width:5%;'>C&oacute;digo</td>
 								<td class='titulos2'>Nombre</td>
-								<td class='titulos2' style='width:5%;'>Provision</td>
 								<td class='titulos2' colspan='2' style='text-align:center;width:7%;'>Estado</td>
-								<td class='titulos2' style='width:5%;'>Asignados</td>
+								<td class='titulos2' style='width:5%;'>Provision</td>
 							</tr>";
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
 						$filas = 1;
-						while ($row = mysqli_fetch_row($resp)) 
+						while ($row = mysqli_fetch_row($resp))
 						{
 							$con2 = $con + $_POST['numpos'];
-							$sqlr2 = "SELECT * FROM humvariables_det WHERE estado='S' AND codigo='$row[0]' AND vigencia='$vigusu' ";
-							$resp2 = mysqli_query($linkbd,$sqlr2);
-							$row2 = mysqli_fetch_row($resp2);
-							$concep = mysqli_num_rows($resp2);
 							if($row[3] == 'S')
 							{
 								$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
 								$coloracti = "#0F0";
-								$_POST['lswitch1'][$row[0]]=0;
+								$_POST['lswitch1'][$row[0]] = 0;
 							}
 							else
 							{
@@ -272,10 +266,9 @@
 							echo"<tr class='$iter' onDblClick=\"verUltimaPos('$idcta', '$numfil', '$filtro')\" style='text-transform:uppercase; $estilo'>
 									<td class='icoop'>$row[0]</td>
 									<td class='icoop'>$row[1]</td>
+									<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
+									<td><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"".$row[0]."\",\"".$_POST['lswitch1'][$row[0]]."\")' /></td>
 									<td class='icoop'>$row[4]</td>
-									 <td style='text-align:center;'><img $imgsem style='width:20px'/></td>
-									 <td><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"".$row[0]."\",\"".$_POST['lswitch1'][$row[0]]."\")' /></td>
-									<td class='icoop' style='text-align:center;'>$concep</td>
 								</tr>";
 							$con += 1;
 							$aux = $iter;
@@ -304,7 +297,7 @@
 					for($xx = 1; $xx <= $numfin; $xx++)
 					{
 						if($numcontrol <= 9){$numx = $xx;}
-						else{$numx = $xx+($numcontrol-9);}
+						else{$numx = $xx + ($numcontrol - 9);}
 						if($numcontrol == $numx){echo"<a href='#' onClick='saltocol(\"$numx\")'; style='color:#24D915'> $numx </a>";}
 						else {echo"<a href='#' onClick='saltocol(\"$numx\")'; style='color:#000000'> $numx </a>";}
 					}

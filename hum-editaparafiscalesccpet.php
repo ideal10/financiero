@@ -89,26 +89,23 @@
 								document.form2.submit();break;
 				}
 			}
-			function adelante(scrtop, numpag, limreg, filtro)
+			function adelante(scrtop, numpag, limreg, filtro, next)
 			{
 				var maximo = document.getElementById('maximo').value;
 				var actual = document.getElementById('codigo').value;
-				actual = parseFloat(actual)+1;
-				if(actual <= parseFloat(maximo))
+				
+				if(parseFloat(maximo)>parseFloat(actual))
 				{
-					if(actual < 10){actual = "0"+actual;}
-					location.href = "hum-editaparafiscalesccpet.php?idr=" + actual + "&scrtop=" + scrtop + "&numpag=" + numpag + "&limreg=" + limreg + "&filtro=" + filtro;
+					location.href = "hum-editaparafiscalesccpet.php?idr=" + next + "&scrtop=" + scrtop + "&numpag=" + numpag + "&limreg=" + limreg + "&filtro=" + filtro;
 				}
 			}
 			function atrasc(scrtop, numpag, limreg, filtro, prev)
 			{
 				var minimo = document.getElementById('minimo').value;
 				var actual = document.getElementById('codigo').value;
-				actual = parseFloat(actual)-1;
-				if(actual >= parseFloat(minimo))
+				if(parseFloat(minimo)<parseFloat(actual))
 				{
-					if(actual < 10){actual = "0" + actual;}
-					location.href = "hum-editaparafiscalesccpet.php?idr=" + actual + "&scrtop=" + scrtop + "&numpag=" + numpag + "&limreg=" + limreg + "&filtro=" + filtro;
+					location.href = "hum-editaparafiscalesccpet.php?idr=" + prev + "&scrtop=" + scrtop + "&numpag=" + numpag + "&limreg=" + limreg + "&filtro=" + filtro;
 				}
 			}
 			function iratras(scrtop, numpag, limreg)
@@ -158,6 +155,14 @@
 				$r = mysqli_fetch_row($res);
 				$_POST['minimo'] = $r[0];
 				$_POST['maximo'] = $r[1];
+				$sqln = "SELECT codigo FROM humparafiscalesccpet WHERE codigo > '".$_GET['idr']."' ORDER BY codigo ASC LIMIT 1";//Siguiente
+				$resn = mysqli_query($linkbd,$sqln);
+				$row = mysqli_fetch_row($resn);
+				$next = "'$row[0]'";
+				$sqlp = "SELECT codigo FROM humparafiscalesccpet WHERE codigo < '".$_GET['idr']."' ORDER BY codigo DESC LIMIT 1";//Anterior
+				$resp = mysqli_query($linkbd,$sqlp);
+				$row = mysqli_fetch_row($resp);
+				$prev = "'$row[0]'";
 				if(!$_POST['oculto'])
 				{
 					$sqlr = "SELECT * FROM humparafiscalesccpet WHERE codigo = '".$_GET['idr']."' ";
@@ -213,7 +218,7 @@
 				</tr>
 				<tr>
 					<td class="saludo1" style="width:7%;">C&oacute;digo:</td>
-					<td style="width:10%;"><img src="imagenes/back.png" onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="icobut" title="Anterior">&nbsp;<input type="text" name="codigo" id="codigo" value="<?php echo @ $_POST['codigo']?>" maxlength="2"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width:35%;">&nbsp;<img src="imagenes/next.png" onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro" ?>);" class="icobut" title="Sigiente"></td>
+					<td style="width:10%;"><img src="imagenes/back.png" onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro, $prev";?>)" class="icobut" title="Anterior">&nbsp;<input type="text" name="codigo" id="codigo" value="<?php echo @ $_POST['codigo']?>" maxlength="2"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width:35%;">&nbsp;<img src="imagenes/next.png" onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro, $next"?>);" class="icobut" title="Sigiente"></td>
 					<td class="saludo1" style="width:7%;">Nombre:</td>
 					<td style="width:35%;"><input type="text" name="nombre" id="nombre" value="<?php echo @ $_POST['nombre']?>" onKeyUp="return tabular(event,this)" style="width:99%;"></td>
 					<td class="saludo1" style="width:2%;">%</td>
@@ -222,8 +227,8 @@
 					<td>
 						<select name="tipo" id="tipo" >
 							<option value=''>Seleccione</option>
-							<option value='D' <?php if($_POST['tipo']=='D') echo 'SELECTED'; ?>>Descuento</option>
-							<option value='A' <?php if($_POST['tipo']=='A') echo 'SELECTED'; ?>>Aporte</option>
+							<option value='D' <?php if($_POST['tipo'] == 'D') echo 'SELECTED'; ?>>Descuento</option>
+							<option value='A' <?php if($_POST['tipo'] == 'A') echo 'SELECTED'; ?>>Aporte</option>
 						</select>
 					</td>
 				</tr>

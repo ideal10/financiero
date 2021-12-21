@@ -21,30 +21,31 @@
 		<script type="text/javascript" src="css/calendario.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script>
-			function verUltimaPos(idcta, filas, filtro){
-				var scrtop=$('#divdet').scrollTop();
-				var altura=$('#divdet').height();
-				var numpag=$('#nummul').val();
-				var limreg=$('#numres').val();
-				if((numpag<=0)||(numpag==""))
-					numpag=0;
-				if((limreg==0)||(limreg==""))
-					limreg=10;
+			function verUltimaPos(idcta, filas, filtro)
+			{
+				var scrtop = $('#divdet').scrollTop();
+				var altura = $('#divdet').height();
+				var numpag = $('#nummul').val();
+				var limreg = $('#numres').val();
+				if((numpag <= 0)||(numpag == ""))
+					numpag = 0;
+				if((limreg == 0)||(limreg == ""))
+					limreg = 10;
 				numpag++;
-				location.href="hum-editaparafiscalesccpet.php?idr="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+				location.href="hum-editaparafiscalesccpet.php?idr=" + idcta + "&scrtop=" + scrtop + "&totreg=" + filas + "&altura=" + altura + "&numpag=" + numpag + "&limreg=" + limreg + "&filtro=" + filtro;
 			}
 		</script>
 		<?php 
 			titlepag();
-			$scrtop=$_GET['scrtop'];
-			if($scrtop=="") $scrtop=0;
+			$scrtop = $_GET['scrtop'];
+			if($scrtop == "") $scrtop = 0;
 			echo"<script>
 				window.onload=function(){
 					$('#divdet').scrollTop(".$scrtop.")
 				}
 			</script>";
-			$gidcta=$_GET['idcta'];
-			if(isset($_GET['filtro'])){$_POST['nombre']=$_GET['filtro'];}
+			$gidcta = $_GET['idcta'];
+			if(isset($_GET['filtro'])){$_POST['nombre'] = $_GET['filtro'];}
 		?>
 	</head>
 	<body>
@@ -54,34 +55,27 @@
 			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-				<td colspan="3" class="cinta">
-                    <a href='hum-tablasparafiscalesccpet.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-                    <a class="mgbt"><img src="imagenes/guardad.png"/></a>
-                    <a class="mgbt"><img src="imagenes/buscad.png"/></a>
-                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
-                    <a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-                </td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-tablasparafiscalesccpet.php'" class="mgbt"><img src="imagenes/guardad.png" class="mgbt1"><img src="imagenes/buscad.png" class="mgbt1"><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"></td>
 			</tr>	
 		</table>
 		<?php
 			if($_GET['numpag']!="")
 			{
-				$oculto=$_POST['oculto'];
-				if($oculto!=2)
+				$oculto = $_POST['oculto'];
+				if($oculto != 2)
 				{
-					$_POST['numres']=$_GET['limreg'];
-					$_POST['numpos']=$_GET['limreg']*($_GET['numpag']-1);
-					$_POST['nummul']=$_GET['numpag']-1;
+					$_POST['numres'] = $_GET['limreg'];
+					$_POST['numpos'] = $_GET['limreg'] * ($_GET['numpag'] - 1);
+					$_POST['nummul'] = $_GET['numpag'] - 1;
 				}
 			}
 			else
 			{
-				if($_POST['nummul']=="")
+				if($_POST['nummul'] == "")
 				{
-					$_POST['numres']=10;
-					$_POST['numpos']=0;
-					$_POST['nummul']=0;
+					$_POST['numres'] = 10;
+					$_POST['numpos'] = 0;
+					$_POST['nummul'] = 0;
 				}
 			}
 		?>
@@ -100,48 +94,45 @@
 			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
 			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>  
-			<div class="subpantalla" style="height:68.5%; width:99.6%;overflow-x:hidden" id="divdet">
+			<div class="subpantalla" style="height:65.5%; width:99.5%;overflow-x:hidden" id="divdet">
 				<?php
-					$crit1=" ";
-					if ($_POST['nombre']!="")
-					{$crit1="WHERE concat_ws(' ', codigo,nombre) LIKE '%".$_POST['nombre']."%'";}
-					$sqlr="SELECT * FROM humparafiscalesccpet $crit1 ORDER BY codigo";
+					$crit1 = " ";
+					if ($_POST['nombre'] != "")
+					{$crit1 = "WHERE concat_ws(' ', codigo,nombre) LIKE '%".$_POST['nombre']."%'";}
+					$sqlr = "SELECT * FROM humparafiscalesccpet $crit1 ORDER BY codigo";
 					$resp = mysqli_query($linkbd,$sqlr);
-					$_POST['numtop']=mysqli_num_rows($resp);
-					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
-
-					$cond2="";
-					if ($_POST['numres']!="-1"){ 
-						$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres'];
-					}
+					$_POST['numtop'] = mysqli_num_rows($resp);
+					$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
+					$cond2 = "";
+					if ($_POST['numres'] != "-1"){$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres'];}
 					$sqlr="SELECT * FROM humparafiscalesccpet $crit1 ORDER BY codigo ".$cond2;
 					$resp = mysqli_query($linkbd,$sqlr);
-					$con=1;
-					$numcontrol=$_POST['nummul']+1;
-					if(($nuncilumnas==$numcontrol)||($_POST['numres']=="-1"))
+					$con = 1;
+					$numcontrol = $_POST['nummul']+1;
+					if(($nuncilumnas == $numcontrol) || ($_POST['numres'] == "-1"))
 					{
-						$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
-						$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
+						$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
+						$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
 					}
 					else 
 					{
-						$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
-						$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
+						$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
+						$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 					}
-					if(($_POST[numpos]==0)||($_POST['numres']=="-1"))
+					if(($_POST['numpos'] == 0) || ($_POST['numres'] == "-1"))
 					{
-						$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
-						$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
+						$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
+						$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 					}
 					else
 					{
-						$imagenback="<img src='imagenes/back01.png' style='width:17px' title='Anterior' onClick='numanterior();'>";
-						$imagensback="<img src='imagenes/skip_back01.png' style='width:16px' title='Inicio' onClick='saltocol(\"1\")'>";
+						$imagenback = "<img src='imagenes/back01.png' style='width:17px' title='Anterior' onClick='numanterior();'>";
+						$imagensback = "<img src='imagenes/skip_back01.png' style='width:16px' title='Inicio' onClick='saltocol(\"1\")'>";
 					}
 					echo "
 					<table class='inicio' align='center' >
 						<tr>
-							<td colspan='4' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='3' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 									<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
@@ -158,40 +149,30 @@
 							<td class='titulos2' style='width:6%'>Codigo</td>
 							<td class='titulos2'>Nombre</td>
 							<td class='titulos2' style='width:15%'>Porcentaje</td>
-							<td class='titulos2' style='width:10%'>Tipo</td>
-							<td class='titulos2' style='width:5%;text-align:center;'>Editar</td>
+							<td class='titulos2' style='width:6%'>Tipo</td>
+							
 						</tr>";	
-					$iter='saludo1a';
-					$iter2='saludo2';
-					$filas=1;
-					while ($row =mysqli_fetch_row($resp)) 
+					$iter = 'saludo1a';
+					$iter2 = 'saludo2';
+					$filas = 1;
+					while ($row = mysqli_fetch_row($resp)) 
 					{
-						if($gidcta!=""){
-							if($gidcta==$row[0]){
-								$estilo='background-color:yellow';
-							}
-							else{
-								$estilo="";
-							}
+						if($gidcta != "")
+						{
+							if($gidcta == $row[1]){$estilo = 'background-color:yellow';}
+							else{$estilo = "";}
 						}
-						else{
-							$estilo="";
-						}	
-						$idcta="'".$row[1]."'";
-						$numfil="'".$filas."'";
-						$filtro="'".$_POST[nombre]."'";
-						if($row[3]=='A'){$tipo='Aporte';}
-						else {$tipo='Decuento';}
-						echo"<tr class='$iter' o onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
+						else{$estilo = "";}
+						$idcta = "'$row[1]'";
+						$numfil = "'$filas'";
+						$filtro = "'".$_POST['nombre']."'";
+						if($row[3] == 'A'){$tipo = 'Aporte';}
+						else {$tipo = 'Decuento';}
+						echo"<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
 								<td>$row[1]</td>
 								<td>$row[2]</td>
 								<td>$row[4] %</td>
 								<td>$tipo</td>
-								<td style='text-align:center;'>
-									<a onClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='cursor:pointer;'>
-										<img src='imagenes/b_edit.png' style='width:18px' title='Editar'>
-									</a>
-								</td>
 							</tr>";
 						$con+=1;
 						$aux=$iter;
