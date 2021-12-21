@@ -47,6 +47,7 @@
 				<ol id="lista2">
 						<li onClick="location.href='ccp-cdpnomina.php'" style="cursor:pointer">CDP N&oacute;mina</li>
 						<li onClick="location.href='ccp-cdp.php'" style="cursor:pointer">CDP B&aacute;sico</li>
+						<li onClick="location.href='ccp-cdpbasico.php'" style="cursor:pointer">CDP B&aacute;sico 2022</li>
 						<li onClick="location.href='ccp-cdpcontra.php'" style="cursor:pointer">Contrataci&oacute;n</li>
 				</ol>
 				</tr>
