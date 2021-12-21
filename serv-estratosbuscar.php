@@ -322,7 +322,7 @@
 				echo "
 					<table class='inicio'>
 						<tr>
-							<td colspan='4' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='5' class='titulos'>.: Resultados Busqueda:</td>
 
 							<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
@@ -337,12 +337,13 @@
 						</tr>
 
 						<tr>
-							<td colspan='5'>Estratos Encontrados: ".$_POST['numtop']."</td>
+							<td colspan='6'>Estratos Encontrados: ".$_POST['numtop']."</td>
 						</tr>
 
-						<tr>
+						<tr style='text-align:center;'>
 							<td class='titulos2' style='width:5%;'>C&oacute;digo</td>
 							<td class='titulos2' >Descripci&oacute;n</td>
+							<td class='titulos2' >Ubicacion</td>
 							<td class='titulos2' style='width:10%;'>Uso</td>
 							<td class='titulos2' colspan='2' style='width:8%;'>Desactivar Estrato</td>
 						</tr>";
@@ -387,18 +388,20 @@
 							$filtro = "'".@$_POST['nombre']."'";
 
 							$sqlr1 = "SELECT id,nombre FROM srvusosdesuelo WHERE id = '$row[3]' AND estado = 'S' ORDER BY id; ";
-
 							$resp1 = mysqli_query($linkbd,$sqlr1);
-
 							$row1 = mysqli_fetch_row($resp1);
 							
+							$sqlr2 = "SELECT nombre FROM srvtipo_uso WHERE id = $row[2]";
+							$resp2 = mysqli_query($linkbd,$sqlr2);
+							$row2 = mysqli_fetch_row($resp2);
 
 							echo"
-							<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
-								<td class='icoop' style='text-align:center;'>$row[0]</td>
-								<td class='icoop'>$row[1]</td>
-								<td class='icoop'>$row1[1]</td>
-								<td class='icoop' style='text-align:center;'><img $imgsem style='width:20px'/></td>
+							<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo; text-align:center;'>
+								<td style='text-align:center;'>$row[0]</td>
+								<td>$row[1]</td>
+								<td>$row2[0]</td>
+								<td>$row1[1]</td>
+								<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
 								<td style='text-align:center;'><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[0]\",\"".$_POST['lswitch1'][$row[0]]."\")'/></td>
 							</tr>";
 
