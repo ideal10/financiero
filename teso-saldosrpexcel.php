@@ -125,7 +125,7 @@
             fputs($Descriptor1,$row[1].";".$row[2].";".$row[3].";".round($row[7],2)."\r\n");
         }
 
-        $objWorksheet->fromArray(array($row['idpredial'],$row1[0],$row['vigliquidada'],utf8_encode("COD:".$row['codigocatastral']),$row['tercero']." - ".$tercero,$row['fecha'],$row2[0],round($tasa),$row['predial'],$row['intpredial'],$row['bomberil'],$row['intbomb'],$row['medioambiente'],$row['intmedioambiente'],$row['descuentos'],$row['totaliquidavig'],$row1[1]),NULL,"A$cont");
+        $objWorksheet->fromArray(array($row[1],$row[2],utf8_encode($row[3]),round($row[7],2)),NULL,"A$cont");
 
         $objPHPExcel->getActiveSheet()->getStyle("A$cont:D$cont")->applyFromArray($borders);
         $objPHPExcel->getActiveSheet()->getStyle("D$cont:D$cont")->getNumberFormat()
@@ -139,7 +139,7 @@
         $objPHPExcel-> getActiveSheet()-> getStyle ("A3:D3")-> getFont ()-> setBold ( true );
 			
 		
-			
+		$cont++;
 	}
 	$objPHPExcel->getActiveSheet()->setTitle('Listado 1');// Renombrar Hoja
 	$objPHPExcel->setActiveSheetIndex(0);// Establecer la hoja activa, para que cuando se abra el documento se muestre primero.
