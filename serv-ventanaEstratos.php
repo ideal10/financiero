@@ -100,7 +100,7 @@
                         $rowClaseUso = mysqli_fetch_row($resClaseUso);
 
 						echo" 
-						<tr class='$co' onClick=\"javascript:ponprefijo('$row[0]','$row[1]', '$rowClaseUso[0]')\">
+						<tr class='$co' style='text-transform:uppercase; text-align:center;serv-ventanaEstratos.php' onClick=\"javascript:ponprefijo('$row[0]','$row[1]', '$rowClaseUso[0]')\">
                             <td style='text-align:center'>$row[0]</td>
                             <td>$row[1]</td>
                             <td>$row[2] - $rowTipoUso[0]</td>
