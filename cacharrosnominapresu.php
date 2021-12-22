@@ -122,14 +122,19 @@
 										$sql02 = "SELECT codigo FROM ccpproyectospresupuesto WHERE id = '$row01[0]'";
 										$res02 = mysqli_query($linkbd,$sql02);
 										$row02 = mysqli_fetch_row($res02);
+										
 										$sql03 = "UPDATE humnom_presupuestal SET bpin = '$row02[0]' WHERE id = '$row01[2]'";
 										mysqli_query($linkbd,$sql03);
 										
 										$sql02 = "SELECT indicador_producto, id_fuente FROM ccpproyectospresupuesto_presupuesto WHERE codproyecto = '$row01[0]' AND rubro = '$row01[1]'";
 										$res02 = mysqli_query($linkbd,$sql02);
 										$row02 = mysqli_fetch_row($res02);
-										$sql03 = "UPDATE humnom_presupuestal SET indicador = '$row02[0]', fuente = '$row02[1]' WHERE id = '$row01[2]'";
+										
+										$sql03 = "UPDATE humnom_presupuestal SET indicador = '$row02[0]' WHERE id = '$row01[2]'";
 										mysqli_query($linkbd,$sql03);
+										
+										$sql04 = "UPDATE humnom_presupuestal SET fuente = '$row02[1]' WHERE id = '$row01[2]' AND fuente = ''";
+										mysqli_query($linkbd,$sql04);
 									}
 								}
 								
@@ -147,8 +152,11 @@
 										$sql03 = "UPDATE ccpetrp_detalle SET indicador_producto = '$row02[2]', bpim = '$row02[3]' WHERE vigencia = '2021' AND consvigencia  = '$row01[2]' AND cuenta = '$row02[0]' AND fuente = '$row02[1]'";
 										mysqli_query($linkbd,$sql03);
 										
-										$sql03 = "UPDATE tesoegresosnomina_det SET indicador_producto = '$row02[2]', bpin = '$row02[3]', fuente = '$row02[1]', proyecto = '$row02[4]' WHERE id_orden = '$row01[0]' AND cuentap = '$row02[0]'";
+										$sql03 = "UPDATE tesoegresosnomina_det SET indicador_producto = '$row02[2]', bpin = '$row02[3]' proyecto = '$row02[4]' WHERE id_orden = '$row01[0]' AND cuentap = '$row02[0]'";
 										mysqli_query($linkbd,$sql03);
+										
+										$sql04 = "UPDATE tesoegresosnomina_det SET fuente = '$row02[1]' WHERE id_orden = '$row01[0]' AND cuentap = '$row02[0]' AND fuente = ''";
+										mysqli_query($linkbd,$sql04);
 									}
 								}
 							}

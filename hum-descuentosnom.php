@@ -1,18 +1,19 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
+	header("Content-Type: text/html;charset=utf8");
 	require 'comun.inc';
 	require 'funciones.inc';
 	session_start();
-	$linkbd=conectar_v7();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=9">
 		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -93,18 +94,10 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-				<td colspan="3" class="cinta">
-                    <a href='hum-descuentosnom.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-                    <a onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
-                    <a href='hum-buscadescuentosnom.php' class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
-                    <a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"/></a>
-                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-                    <a href='hum-buscadescuentosnom.php' class='mgbt'><img src='imagenes/iratras.png' title="Atr&aacute;s"/></a>
-                </td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-descuentosnom.php'" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" onClick="guardar();" class="mgbt"><img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-buscadescuentosnom.php'" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src='imagenes/iratras.png' title="Atr&aacute;s" onClick="location.href='hum-buscadescuentosnom.php'" class="mgbt"></td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -118,19 +111,19 @@
 				$vigencia=date('Y');
 				if(@ $_POST['oculto']=="")
 				{
-					$fec=date("d/m/Y");
-					$_POST['fecha']=$fec;
-					$_POST['tipo']='S';
-					$_POST['deuda']=$_POST['cuotas']=$_POST['vcuotas']=$_POST['valor']=0;
-					$_POST['origencobro']='E';
-					$_POST['codigo']=selconsecutivo('humretenempleados','id');
-					if(strlen($_POST['codigo'])==1){$_POST['codigo']='0'.$_POST['codigo'];}
+					$fec = date("d/m/Y");
+					$_POST['fecha'] = $fec;
+					$_POST['tipo'] = 'S';
+					$_POST['deuda'] = $_POST['cuotas'] = $_POST['vcuotas'] = $_POST['valor'] = 0;
+					$_POST['origencobro'] = 'E';
+					$_POST['codigo'] = selconsecutivo('humretenempleados','id');
+					if(strlen($_POST['codigo']) == 1){$_POST['codigo'] = '0'.$_POST['codigo'];}
 				}
-				if(@ $_POST['bt']=='1')//***** busca tercero
+				if(@ $_POST['bt'] == '1')//***** busca tercero
 				{
-					$nresul=buscatercero($_POST['tercero']);
-					if($nresul!=''){$_POST['ntercero']=$nresul;}
-					else { $_POST['ntercero']="";}
+					$nresul = buscatercero($_POST['tercero']);
+					if($nresul!=''){$_POST['ntercero'] = $nresul;}
+					else { $_POST['ntercero'] = "";}
 				}
 			?>
 			<table class="inicio ancho">
@@ -140,19 +133,19 @@
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:6%;">Codigo:</td>
-					<td style="width:5%;"><input type="text" name="codigo" id="codigo" value="<?php echo @ $_POST['codigo']?>" style="width:90%;" readonly/></td>
+					<td style="width:5%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo']?>" style="width:90%;" readonly/></td>
 					<td class="tamano01" style="width:6%;">Fecha:</td>
-					<td style="width:14%;"><input type="text" name="fecha" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo @ $_POST['fecha']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style="width:75%;"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/></td>
+					<td style="width:14%;"><input type="text" name="fecha" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style="width:75%;"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/></td>
 					<td class="tamano01" style="width:9%;">Descripcion:</td>
-					<td><input type="text" name="nombre" id="nombre" value="<?php echo @ $_POST['nombre']?>" onKeyUp="return tabular(event,this)" style="width:100%;"/></td>
+					<td><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre']?>" onKeyUp="return tabular(event,this)" style="width:100%;"/></td>
 				</tr> 
 			</table>
 			<table class="inicio ancho">
 				<tr><td colspan="9" class="titulos">Detalle Descuento de Nomina</td></tr>
 				<tr>
 					<td class="tamano01" style="width:2.5cm;">Funcionario:</td>
-					<td style="width:15%"><input type="text" name="tercero" id="tercero" onKeyUp="return tabular(event,this)" onChange="buscater(event)" value="<?php echo @ $_POST['tercero']?>" style="width:100%;" onDblClick="despliegamodal2('visible');" class="colordobleclik" autocomplete="off"/></td>
-					<td colspan="6"><input type="text" name="ntercero" id="ntercero" value="<?php echo @ $_POST['ntercero']?>" style="width:100%;" readonly/></td>
+					<td style="width:15%"><input type="text" name="tercero" id="tercero" onKeyUp="return tabular(event,this)" onChange="buscater(event)" value="<?php echo $_POST['tercero']?>" style="width:100%;" onDblClick="despliegamodal2('visible');" class="colordobleclik" autocomplete="off"></td>
+					<td colspan="6"><input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST['ntercero']?>" style="width:100%;" readonly></td>
 					<td style="width:10%;"></td>
 				</tr>
 				<tr>
@@ -161,14 +154,14 @@
 						<select name="retencion" id="retencion" class="tamano02" style="width: 100%">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre,estado FROM humvariablesretenciones WHERE estado='S' order by codigo";
+								$sqlr="SELECT codigo,nombre,estado FROM humvariablesretenciones WHERE estado = 'S' order by codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
+								while ($row = mysqli_fetch_row($resp)) 
 								{
 									if(@ $_POST['retencion'] == $row[0])
 									{
 										echo "<option value='$row[0]' SELECTED>$row[0] - $row[2] - $row[1]</option>";
-										$_POST['retencionom']="$row[0] - $row[2] - $row[1]";
+										$_POST['retencionom'] = "$row[0] - $row[2] - $row[1]";
 									}
 									else {echo "<option value='$row[0]'>$row[0] - $row[2] - $row[1]</option>";}
 								}
@@ -185,15 +178,15 @@
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row =mysqli_fetch_row($resp))
 								{
-									if(in_array($row[0], $vtiponum)){$vartip="S";}
-									else{$vartip="N";}
+									if(in_array($row[0], $vtiponum)){$vartip = "S";}
+									else{$vartip = "N";}
 									if(@ $_POST['variablepago'] == $row[0])
 									{
-										if($vartip=="N"){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
+										if($vartip == "N"){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
 									}
 									else
 									{
-										if($vartip=="N"){echo "<option value='$row[0]' >$row[0] - $row[1]</option>";}
+										if($vartip == "N"){echo "<option value='$row[0]' >$row[0] - $row[1]</option>";}
 									}
 								}
 							?>
@@ -204,12 +197,12 @@
 					<td class="tamano01">Deuda:</td>
 					<td>
 						<input type="hidden" name="deuda" id="deuda" value="<?php echo @ $_POST['deuda']?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" >
-						<input type="text" name="vldeuda" id="vldeuda" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min='0' onKeyUp="sinpuntitos('deuda','vldeuda');return tabular(event,this);" value="<?php echo @ $_POST['vldeuda']; ?>" style='text-align:right; width: 100%' onBlur="calculacuota();" />
+						<input type="text" name="vldeuda" id="vldeuda" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min='0' onKeyUp="sinpuntitos('deuda','vldeuda');return tabular(event,this);" value="<?php echo $_POST['vldeuda']; ?>" style='text-align:right; width: 100%' onBlur="calculacuota();">
 					</td>
 					<td class="tamano01" style="width:9%;">Cuotas:</td>
-					<td style="width:10%;"><input type="text" name="cuotas" id="cuotas" value="<?php echo @ $_POST['cuotas']?>" class="tamano02" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="calculacuota();" style="width: 100%;"/></td>
+					<td style="width:10%;"><input type="text" name="cuotas" id="cuotas" value="<?php echo $_POST['cuotas']?>" class="tamano02" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="calculacuota();" style="width: 100%;"/></td>
 					<td class="tamano01" style="width:9%;">Valor Cuota:</td>
-					<td style="width:15%;"><input type="text" name="vcuotas" id="vcuotas" value="<?php echo @ $_POST['vcuotas']?>"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" class="tamano02" style="width: 100%;" readonly></td>
+					<td style="width:15%;"><input type="text" name="vcuotas" id="vcuotas" value="<?php echo $_POST['vcuotas']?>"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" class="tamano02" style="width: 100%;" readonly></td>
 					<td></td>
 					<td>
 						
@@ -224,13 +217,13 @@
 				if(@ $_POST['oculto']=='2')
 				{
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
-					$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
-					$nr="1";
-					$_POST['codigo']=selconsecutivo('humretenempleados','id');
-					if(strlen($_POST['codigo'])==1){$_POST['codigo']='0'.$_POST['codigo'];}
-					$sqlr="INSERT INTO humretenempleados (id,descripcion,id_retencion,fecha,empleado,deuda,ncuotas,sncuotas,valorcuota,estado, habilitado,tipopago,idfuncionario) VALUES ('".$_POST['codigo']."','".$_POST['nombre']."','".$_POST['retencion']."','$fechaf','".$_POST['tercero']."','".$_POST['deuda']."','".$_POST['cuotas']."', '".$_POST['cuotas']."','".$_POST['vcuotas']."','S','H','".$_POST['variablepago']."','".$_POST['codfun']."')";
+					$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
+					$nr = "1";
+					$_POST['codigo'] = selconsecutivo('humretenempleados','id');
+					if(strlen($_POST['codigo']) == 1){$_POST['codigo'] = '0'.$_POST['codigo'];}
+					$sqlr = "INSERT INTO humretenempleados (id, descripcion, id_retencion, fecha, empleado, deuda, ncuotas, sncuotas, valorcuota, estado, habilitado, tipopago, idfuncionario) VALUES ('".$_POST['codigo']."', '".$_POST['nombre']."', '".$_POST['retencion']."', '$fechaf','".$_POST['tercero']."', '".$_POST['deuda']."', '".$_POST['cuotas']."', '".$_POST['cuotas']."', '".$_POST['vcuotas']."', 'S', 'H', '".$_POST['variablepago']."', '".$_POST['codfun']."')";
 					if (!mysqli_query($linkbd,$sqlr))
-						{echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD humretenempleados');</script>";}
+					{echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD humretenempleados');</script>";}
 					else {echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";}
 				}
 			?>

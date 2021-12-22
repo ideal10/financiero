@@ -15,207 +15,25 @@
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
-		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<script type="text/javascript" src="css/calendario.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
-		<style>
-			/*boton1a*/
-			.swslse
-			{position: relative; width: 71px;-webkit-user-select:none;-moz-user-select:none;-ms-user-select: none;}
-			.swslse-checkbox {display: none;}
-			.swslse-label 
-			{display: block;overflow: hidden;cursor: pointer;border: 2px solid #DDE6E2;border-radius: 20px;}
-			.swslse-inner 
-			{display: block;width: 200%;margin-left: -100%;transition: margin 0.3s ease-in 0s;}
-			.swslse-inner:before, .swslse-inner:after 
-			{display: block;float: left;width: 50%;height: 23px;padding: 0;line-height: 23px;font-size: 14px;color: white;font-family: Trebuchet, Arial, sans-serif;font-weight: bold;box-sizing: border-box;}
-			.swslse-inner:before 
-			{content: "SI";padding-left: 10px;background-color: #51C3E0;color: #FFFFFF;}
-			.swslse-inner:after 
-			{content: "NO";padding-right: 10px;background-color: #EEEEEE; color: #999999;text-align: right;}
-			.swslse-switch 
-			{display: block;width: 17px;margin: 3px;background: #FFFFFF;position: absolute;top: 0;bottom: 0;right: 44px;border: 2px solid #DDE6E2;border-radius: 20px;transition: all 0.3s ease-in 0s;}
-			.swslse-checkbox:checked + .swslse-label .swslse-inner {margin-left: 0;}
-			.swslse-checkbox:checked + .swslse-label .swslse-switch {right: 0px;}
-			/*boton1b*/
-			.swslsr
-			{position: relative; width: 71px;-webkit-user-select:none;-moz-user-select:none;-ms-user-select: none;}
-			.swslsr-checkbox {display: none;}
-			.swslsr-label 
-			{display: block;overflow: hidden;cursor: pointer;border: 2px solid #DDE6E2;border-radius: 20px;}
-			.swslsr-inner 
-			{display: block;width: 200%;margin-left: -100%;transition: margin 0.3s ease-in 0s;}
-			.swslsr-inner:before, .swslsr-inner:after 
-			{display: block;float: left;width: 50%;height: 23px;padding: 0;line-height: 23px;font-size: 14px;color: white;font-family: Trebuchet, Arial, sans-serif;font-weight: bold;box-sizing: border-box;}
-			.swslsr-inner:before 
-			{content: "SI";padding-left: 10px;background-color: #51C3E0;color: #FFFFFF;}
-			.swslsr-inner:after 
-			{content: "NO";padding-right: 10px;background-color: #EEEEEE; color: #999999;text-align: right;}
-			.swslsr-switch 
-			{display: block;width: 17px;margin: 3px;background: #FFFFFF;position: absolute;top: 0;bottom: 0;right: 44px;border: 2px solid #DDE6E2;border-radius: 20px;transition: all 0.3s ease-in 0s;}
-			.swslsr-checkbox:checked + .swslsr-label .swslsr-inner {margin-left: 0;}
-			.swslsr-checkbox:checked + .swslsr-label .swslsr-switch {right: 0px;}
-			/*boton1c*/
-			.swslpe
-			{position: relative; width: 71px;-webkit-user-select:none;-moz-user-select:none;-ms-user-select: none;}
-			.swslpe-checkbox {display: none;}
-			.swslpe-label 
-			{display: block;overflow: hidden;cursor: pointer;border: 2px solid #DDE6E2;border-radius: 20px;}
-			.swslpe-inner 
-			{display: block;width: 200%;margin-left: -100%;transition: margin 0.3s ease-in 0s;}
-			.swslpe-inner:before, .swslpe-inner:after 
-			{display: block;float: left;width: 50%;height: 23px;padding: 0;line-height: 23px;font-size: 14px;color: white;font-family: Trebuchet, Arial, sans-serif;font-weight: bold;box-sizing: border-box;}
-			.swslpe-inner:before 
-			{content: "SI";padding-left: 10px;background-color: #51C3E0;color: #FFFFFF;}
-			.swslpe-inner:after 
-			{content: "NO";padding-right: 10px;background-color: #EEEEEE; color: #999999;text-align: right;}
-			.swslpe-switch 
-			{display: block;width: 17px;margin: 3px;background: #FFFFFF;position: absolute;top: 0;bottom: 0;right: 44px;border: 2px solid #DDE6E2;border-radius: 20px;transition: all 0.3s ease-in 0s;}
-			.swslpe-checkbox:checked + .swslpe-label .swslpe-inner {margin-left: 0;}
-			.swslpe-checkbox:checked + .swslpe-label .swslpe-switch {right: 0px;}
-			/*boton1d*/
-			.swslpr
-			{position: relative; width: 71px;-webkit-user-select:none;-moz-user-select:none;-ms-user-select: none;}
-			.swslpr-checkbox {display: none;}
-			.swslpr-label 
-			{display: block;overflow: hidden;cursor: pointer;border: 2px solid #DDE6E2;border-radius: 20px;}
-			.swslpr-inner 
-			{display: block;width: 200%;margin-left: -100%;transition: margin 0.3s ease-in 0s;}
-			.swslpr-inner:before, .swslpr-inner:after 
-			{display: block;float: left;width: 50%;height: 23px;padding: 0;line-height: 23px;font-size: 14px;color: white;font-family: Trebuchet, Arial, sans-serif;font-weight: bold;box-sizing: border-box;}
-			.swslpr-inner:before 
-			{content: "SI";padding-left: 10px;background-color: #51C3E0;color: #FFFFFF;}
-			.swslpr-inner:after 
-			{content: "NO";padding-right: 10px;background-color: #EEEEEE; color: #999999;text-align: right;}
-			.swslpr-switch 
-			{display: block;width: 17px;margin: 3px;background: #FFFFFF;position: absolute;top: 0;bottom: 0;right: 44px;border: 2px solid #DDE6E2;border-radius: 20px;transition: all 0.3s ease-in 0s;}
-			.swslpr-checkbox:checked + .swslpr-label .swslpr-inner {margin-left: 0;}
-			.swslpr-checkbox:checked + .swslpr-label .swslpr-switch {right: 0px;}
-			/*boton2*/
-			.swarl
-			{position: relative; width: 71px;-webkit-user-select:none;-moz-user-select:none;-ms-user-select: none;}
-			.swarl-checkbox {display: none;}
-			.swarl-label 
-			{display: block;overflow: hidden;cursor: pointer;border: 2px solid #DDE6E2;border-radius: 20px;}
-			.swarl-inner 
-			{display: block;width: 200%;margin-left: -100%;transition: margin 0.3s ease-in 0s;}
-			.swarl-inner:before, .swarl-inner:after 
-			{display: block;float: left;width: 50%;height: 23px;padding: 0;line-height: 23px;font-size: 14px;color: white;font-family: Trebuchet, Arial, sans-serif;font-weight: bold;box-sizing: border-box;}
-			.swarl-inner:before 
-			{content: "SI";padding-left: 10px;background-color: #51C3E0;color: #FFFFFF;}
-			.swarl-inner:after 
-			{content: "NO";padding-right: 10px;background-color: #EEEEEE; color: #999999;text-align: right;}
-			.swarl-switch 
-			{display: block;width: 17px;margin: 3px;background: #FFFFFF;position: absolute;top: 0;bottom: 0;right: 44px;border: 2px solid #DDE6E2;border-radius: 20px;transition: all 0.3s ease-in 0s;}
-			.swarl-checkbox:checked + .swarl-label .swarl-inner {margin-left: 0;}
-			.swarl-checkbox:checked + .swarl-label .swarl-switch {right: 0px;}
-			/*boton3a*/
-			.swccf
-			{position: relative; width: 71px;-webkit-user-select:none;-moz-user-select:none;-ms-user-select: none;}
-			.swccf-checkbox {display: none;}
-			.swccf-label 
-			{display: block;overflow: hidden;cursor: pointer;border: 2px solid #DDE6E2;border-radius: 20px;}
-			.swccf-inner 
-			{display: block;width: 200%;margin-left: -100%;transition: margin 0.3s ease-in 0s;}
-			.swccf-inner:before, .swccf-inner:after 
-			{display: block;float: left;width: 50%;height: 23px;padding: 0;line-height: 23px;font-size: 14px;color: white;font-family: Trebuchet, Arial, sans-serif;font-weight: bold;box-sizing: border-box;}
-			.swccf-inner:before 
-			{content: "SI";padding-left: 10px;background-color: #51C3E0;color: #FFFFFF;}
-			.swccf-inner:after 
-			{content: "NO";padding-right: 10px;background-color: #EEEEEE; color: #999999;text-align: right;}
-			.swccf-switch 
-			{display: block;width: 17px;margin: 3px;background: #FFFFFF;position: absolute;top: 0;bottom: 0;right: 44px;border: 2px solid #DDE6E2;border-radius: 20px;transition: all 0.3s ease-in 0s;}
-			.swccf-checkbox:checked + .swccf-label .swccf-inner {margin-left: 0;}
-			.swccf-checkbox:checked + .swccf-label .swccf-switch {right: 0px;}
-			/*boton3b*/
-			.swicbf
-			{position: relative; width: 71px;-webkit-user-select:none;-moz-user-select:none;-ms-user-select: none;}
-			.swicbf-checkbox {display: none;}
-			.swicbf-label 
-			{display: block;overflow: hidden;cursor: pointer;border: 2px solid #DDE6E2;border-radius: 20px;}
-			.swicbf-inner 
-			{display: block;width: 200%;margin-left: -100%;transition: margin 0.3s ease-in 0s;}
-			.swicbf-inner:before, .swicbf-inner:after 
-			{display: block;float: left;width: 50%;height: 23px;padding: 0;line-height: 23px;font-size: 14px;color: white;font-family: Trebuchet, Arial, sans-serif;font-weight: bold;box-sizing: border-box;}
-			.swicbf-inner:before 
-			{content: "SI";padding-left: 10px;background-color: #51C3E0;color: #FFFFFF;}
-			.swicbf-inner:after 
-			{content: "NO";padding-right: 10px;background-color: #EEEEEE; color: #999999;text-align: right;}
-			.swicbf-switch 
-			{display: block;width: 17px;margin: 3px;background: #FFFFFF;position: absolute;top: 0;bottom: 0;right: 44px;border: 2px solid #DDE6E2;border-radius: 20px;transition: all 0.3s ease-in 0s;}
-			.swicbf-checkbox:checked + .swicbf-label .swicbf-inner {margin-left: 0;}
-			.swicbf-checkbox:checked + .swicbf-label .swicbf-switch {right: 0px;}
-			/*boton3c*/
-			.swsena
-			{position: relative; width: 71px;-webkit-user-select:none;-moz-user-select:none;-ms-user-select: none;}
-			.swsena-checkbox {display: none;}
-			.swsena-label 
-			{display: block;overflow: hidden;cursor: pointer;border: 2px solid #DDE6E2;border-radius: 20px;}
-			.swsena-inner 
-			{display: block;width: 200%;margin-left: -100%;transition: margin 0.3s ease-in 0s;}
-			.swsena-inner:before, .swsena-inner:after 
-			{display: block;float: left;width: 50%;height: 23px;padding: 0;line-height: 23px;font-size: 14px;color: white;font-family: Trebuchet, Arial, sans-serif;font-weight: bold;box-sizing: border-box;}
-			.swsena-inner:before 
-			{content: "SI";padding-left: 10px;background-color: #51C3E0;color: #FFFFFF;}
-			.swsena-inner:after 
-			{content: "NO";padding-right: 10px;background-color: #EEEEEE; color: #999999;text-align: right;}
-			.swsena-switch 
-			{display: block;width: 17px;margin: 3px;background: #FFFFFF;position: absolute;top: 0;bottom: 0;right: 44px;border: 2px solid #DDE6E2;border-radius: 20px;transition: all 0.3s ease-in 0s;}
-			.swsena-checkbox:checked + .swsena-label .swsena-inner {margin-left: 0;}
-			.swsena-checkbox:checked + .swsena-label .swsena-switch {right: 0px;}
-			/*boton3d*/
-			.swintec
-			{position: relative; width: 71px;-webkit-user-select:none;-moz-user-select:none;-ms-user-select: none;}
-			.swintec-checkbox {display: none;}
-			.swintec-label 
-			{display: block;overflow: hidden;cursor: pointer;border: 2px solid #DDE6E2;border-radius: 20px;}
-			.swintec-inner 
-			{display: block;width: 200%;margin-left: -100%;transition: margin 0.3s ease-in 0s;}
-			.swintec-inner:before, .swintec-inner:after 
-			{display: block;float: left;width: 50%;height: 23px;padding: 0;line-height: 23px;font-size: 14px;color: white;font-family: Trebuchet, Arial, sans-serif;font-weight: bold;box-sizing: border-box;}
-			.swintec-inner:before 
-			{content: "SI";padding-left: 10px;background-color: #51C3E0;color: #FFFFFF;}
-			.swintec-inner:after 
-			{content: "NO";padding-right: 10px;background-color: #EEEEEE; color: #999999;text-align: right;}
-			.swintec-switch 
-			{display: block;width: 17px;margin: 3px;background: #FFFFFF;position: absolute;top: 0;bottom: 0;right: 44px;border: 2px solid #DDE6E2;border-radius: 20px;transition: all 0.3s ease-in 0s;}
-			.swintec-checkbox:checked + .swintec-label .swintec-inner {margin-left: 0;}
-			.swintec-checkbox:checked + .swintec-label .swintec-switch {right: 0px;}
-			/*boton3e*/
-			.swesap
-			{position: relative; width: 71px;-webkit-user-select:none;-moz-user-select:none;-ms-user-select: none;}
-			.swesap-checkbox {display: none;}
-			.swesap-label 
-			{display: block;overflow: hidden;cursor: pointer;border: 2px solid #DDE6E2;border-radius: 20px;}
-			.swesap-inner 
-			{display: block;width: 200%;margin-left: -100%;transition: margin 0.3s ease-in 0s;}
-			.swesap-inner:before, .swesap-inner:after 
-			{display: block;float: left;width: 50%;height: 23px;padding: 0;line-height: 23px;font-size: 14px;color: white;font-family: Trebuchet, Arial, sans-serif;font-weight: bold;box-sizing: border-box;}
-			.swesap-inner:before 
-			{content: "SI";padding-left: 10px;background-color: #51C3E0;color: #FFFFFF;}
-			.swesap-inner:after 
-			{content: "NO";padding-right: 10px;background-color: #EEEEEE; color: #999999;text-align: right;}
-			.swesap-switch 
-			{display: block;width: 17px;margin: 3px;background: #FFFFFF;position: absolute;top: 0;bottom: 0;right: 44px;border: 2px solid #DDE6E2;border-radius: 20px;transition: all 0.3s ease-in 0s;}
-			.swesap-checkbox:checked + .swesap-label .swesap-inner {margin-left: 0;}
-			.swesap-checkbox:checked + .swesap-label .swesap-switch {right: 0px;}
-		</style>
 		<script>
+			function validanumeros(evt)
+			{
+				var code = (evt.which) ? evt.which : evt.keyCode;
+				if(code==8) {return true;}
+				else if(code>=48 && code<=57) {return true;} 
+				else {return false;}
+			}
 			function guardar()
 			{
 				
 				if (document.getElementById('codigo').value != '')
- 				{despliegamodalm('visible','4','Esta seguro de guardar','1')}
- 				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}
- 			}
-			function buscater(e)
- 			{
-				if (document.form2.tercero.value != "")
-				{
- 					document.form2.bt.value = '1';
- 					document.form2.submit();
-				}
+				{despliegamodalm('visible','4','Esta seguro de guardar','1')}
+				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}
 			}
 			function despliegamodal2(_valor,_num)
 			{
@@ -372,6 +190,25 @@
 				document.form2.valdias.value = document.getElementsByName('vvdias[]').item(pos).value;
 				document.form2.descripcion.value = document.getElementsByName('vdescrip[]').item(pos).value;
 			}
+			function cambiocheck($tipo,$id)
+			{
+				var namecheck = $tipo + '[]';
+				var estado = document.getElementsByName(namecheck).item($id).value;
+				if (estado == 'S'){document.getElementsByName(namecheck).item($id).value = 'N';}
+				else {document.getElementsByName(namecheck).item($id).value = 'S';}
+				
+			}
+			function calculos($id)
+			{
+				var tipopago = document.getElementsByName('vtipopago[]').item($id).value;
+				var basico = document.getElementsByName('vvbasico[]').item($id).value;
+				var dias = document.getElementsByName('vdias[]').item($id).value;
+				var total = document.getElementsByName('vvdias[]').item($id);
+				if (tipopago == '01')
+				{
+					total.value = Math.round((basico / 30) * dias);
+				}
+			}
 		</script>
 		<?php titlepag();?>
 	</head>
@@ -489,12 +326,6 @@
 					}
 					$_POST['lfuncionarios'] = '';
 				}
-				if($_POST['bt'] == '1')//***** busca tercero
-				{
-					$nresul=buscatercero($_POST['tercero']);
-					if($nresul!=''){$_POST['ntercero'] = $nresul;}
-					else { $_POST['ntercero'] = "";}
-				}
 				if($_POST['cambios'] == 2)
 				{
 					$sqlr="SELECT pparafiscal, psalud, ppension, parl FROM ccpethumvariables WHERE codigo = '".$_POST['variablepago']."'";
@@ -511,7 +342,7 @@
 					$_POST['swintec'] = $row[0];
 					$_POST['swesap'] = $row[0];
 				}
-				if($_POST['ntercero'] != "" && $_POST['variablepago'] != '-1')
+				if($_POST['variablepago'] != '-1')
 				{
 					switch($_POST['variablepago'])
 					{
@@ -650,51 +481,51 @@
 				<tr>
 					<td class="saludo1" style="width:3.5cm">Pagar salud empleado:</td>
 					<td style="width:7%">
-						<div class="swslse">
-							<input type="checkbox" name="swslse" class="swslse-checkbox" id="idswslse" value="<?php echo $_POST['swslse'];?>" <?php if($_POST['swslse'] == 'S'){echo "checked";}?> onChange="cambiocheck('1');"/>
-							<label class="swslse-label" for="idswslse">
-								<span class="swslse-inner"></span>
-								<span class="swslse-switch"></span>
+						<div class="swsino">
+							<input type="checkbox" name="swslse" class="swsino-checkbox" id="idswslse" value="<?php echo $_POST['swslse'];?>" <?php if($_POST['swslse'] == 'S'){echo "checked";}?> onChange="cambiocheck('1');"/>
+							<label class="swsino-label" for="idswslse">
+								<span class='swsino-inner'></span>
+								<span class='swsino-switch'></span>
 							</label>
 						</div>
 					</td>
 					<td class="saludo1" style="width:3.5cm">Pagar salud empresa:</td>
 					<td style="width:7%">
-						<div class="swslsr">
-							<input type="checkbox" name="swslsr" class="swslsr-checkbox" id="idswslsr" value="<?php echo $_POST['swslsr'];?>" <?php if($_POST['swslsr'] == 'S'){echo "checked";}?> onChange="cambiocheck('2');"/>
-							<label class="swslsr-label" for="idswslsr">
-								<span class="swslsr-inner"></span>
-								<span class="swslsr-switch"></span>
+						<div class="swsino">
+							<input type="checkbox" name="swslsr" class="swsino-checkbox" id="idswslsr" value="<?php echo $_POST['swslsr'];?>" <?php if($_POST['swslsr'] == 'S'){echo "checked";}?> onChange="cambiocheck('2');"/>
+							<label class="swsino-label" for="idswslsr">
+								<span class='swsino-inner'></span>
+								<span class='swsino-switch'></span>
 							</label>
 						</div>
 					</td>
 					<td class="saludo1" style="width:4cm">Pagar pension empleado:</td>
 					<td style="width:7%">
-						<div class="swslpe">
-							<input type="checkbox" name="swslpe" class="swslpe-checkbox" id="idswslpe" value="<?php echo $_POST['swslpe'];?>" <?php if($_POST['swslpe']=='S'){echo "checked";}?> onChange="cambiocheck('3');"/>
-							<label class="swslpe-label" for="idswslpe">
-								<span class="swslpe-inner"></span>
-								<span class="swslpe-switch"></span>
+						<div class="swsino">
+							<input type="checkbox" name="swslpe" class="swsino-checkbox" id="idswslpe" value="<?php echo $_POST['swslpe'];?>" <?php if($_POST['swslpe']=='S'){echo "checked";}?> onChange="cambiocheck('3');"/>
+							<label class="swsino-label" for="idswslpe">
+								<span class='swsino-inner'></span>
+								<span class='swsino-switch'></span>
 							</label>
 						</div>
 					</td>
 					<td class="saludo1" style="width:4cm">Pagar pension empresa:</td>
 					<td style="width:7%">
-						<div class="swslpr">
-							<input type="checkbox" name="swslpr" class="swslpr-checkbox" id="idswslpr" value="<?php echo $_POST['swslpr'];?>" <?php if($_POST['swslpr'] == 'S'){echo "checked";}?> onChange="cambiocheck('4');"/>
-							<label class="swslpr-label" for="idswslpr">
-								<span class="swslpr-inner"></span>
-								<span class="swslpr-switch"></span>
+						<div class="swsino">
+							<input type="checkbox" name="swslpr" class="swsino-checkbox" id="idswslpr" value="<?php echo $_POST['swslpr'];?>" <?php if($_POST['swslpr'] == 'S'){echo "checked";}?> onChange="cambiocheck('4');"/>
+							<label class="swsino-label" for="idswslpr">
+								<span class='swsino-inner'></span>
+								<span class='swsino-switch'></span>
 							</label>
 						</div>
 					</td>
 					<td class="saludo1" style="width:3.5cm">Pagar ARL:</td>
 					<td style="width:7%">
-						<div class="swarl">
-							<input type="checkbox" name="swarl" class="swarl-checkbox" id="idswarl" value="<?php echo $_POST['swarl'];?>" <?php if($_POST['swarl'] == 'S'){echo "checked";}?> onChange="cambiocheck('5');"/>
-							<label class="swarl-label" for="idswarl">
-								<span class="swarl-inner"></span>
-								<span class="swarl-switch"></span>
+						<div class="swsino">
+							<input type="checkbox" name="swarl" class="swsino-checkbox" id="idswarl" value="<?php echo $_POST['swarl'];?>" <?php if($_POST['swarl'] == 'S'){echo "checked";}?> onChange="cambiocheck('5');"/>
+							<label class="swsino-label" for="idswarl">
+								<span class='swsino-inner'></span>
+								<span class='swsino-switch'></span>
 							</label>
 						</div>
 					</td>
@@ -703,51 +534,51 @@
 				<tr>
 					<td class="saludo1" title="Caja de Compensacion Familiar">Pagar CCF:</td>
 					<td style="width:7%">
-						<div class="swccf">
-							<input type="checkbox" name="swccf" class="swccf-checkbox" id="idswccf" value="<?php echo $_POST['swccf'];?>" <?php if($_POST['swccf'] == 'S'){echo "checked";}?> onChange="cambiocheck('6');"/>
-							<label class="swccf-label" for="idswccf">
-								<span class="swccf-inner"></span>
-								<span class="swccf-switch"></span>
+						<div class="swsino">
+							<input type="checkbox" name="swccf" class="swsino-checkbox" id="idswccf" value="<?php echo $_POST['swccf'];?>" <?php if($_POST['swccf'] == 'S'){echo "checked";}?> onChange="cambiocheck('6');"/>
+							<label class="swsino-label" for="idswccf">
+								<span class='swsino-inner'></span>
+								<span class='swsino-switch'></span>
 							</label>
 						</div>
 					</td>
 					<td class="saludo1" title="Instituto Colombiano de Bienestar Familiar">Pagar ICBF:</td>
 					<td style="width:7%">
-						<div class="swicbf">
-							<input type="checkbox" name="swicbf" class="swicbf-checkbox" id="idswicbf" value="<?php echo $_POST['swicbf'];?>" <?php if($_POST['swicbf'] == 'S'){echo "checked";}?> onChange="cambiocheck('7');"/>
-							<label class="swicbf-label" for="idswicbf">
-								<span class="swicbf-inner"></span>
-								<span class="swicbf-switch"></span>
+						<div class="swsino">
+							<input type="checkbox" name="swicbf" class="swsino-checkbox" id="idswicbf" value="<?php echo $_POST['swicbf'];?>" <?php if($_POST['swicbf'] == 'S'){echo "checked";}?> onChange="cambiocheck('7');"/>
+							<label class="swsino-label" for="idswicbf">
+								<span class='swsino-inner'></span>
+								<span class='swsino-switch'></span>
 							</label>
 						</div>
 					</td>
 					<td class="saludo1" title="Servicio Nacional de Aprendizaje">Pagar SENA:</td>
 					<td style="width:7%">
-						<div class="swsena">
-							<input type="checkbox" name="swsena" class="swsena-checkbox" id="idswsena" value="<?php echo $_POST['swsena'];?>" <?php if($_POST['swsena'] =='S'){echo "checked";}?> onChange="cambiocheck('8');"/>
-							<label class="swsena-label" for="idswsena">
-								<span class="swsena-inner"></span>
-								<span class="swsena-switch"></span>
+						<div class="swsino">
+							<input type="checkbox" name="swsena" class="swsino-checkbox" id="idswsena" value="<?php echo $_POST['swsena'];?>" <?php if($_POST['swsena'] =='S'){echo "checked";}?> onChange="cambiocheck('8');"/>
+							<label class="swsino-label" for="idswsena">
+								<span class='swsino-inner'></span>
+								<span class='swsino-switch'></span>
 							</label>
 						</div>
 					</td>
 					<td class="saludo1" title="Institutos Tecnicos">Pagar Ins. Tecnicos:</td>
 					<td style="width:7%">
-						<div class="swintec">
-							<input type="checkbox" name="swintec" class="swintec-checkbox" id="idswintec" value="<?php echo $_POST['swintec'];?>" <?php if($_POST['swintec'] == 'S'){echo "checked";}?> onChange="cambiocheck('9');"/>
-							<label class="swintec-label" for="idswintec">
-								<span class="swintec-inner"></span>
-								<span class="swintec-switch"></span>
+						<div class="swsino">
+							<input type="checkbox" name="swintec" class="swsino-checkbox" id="idswintec" value="<?php echo $_POST['swintec'];?>" <?php if($_POST['swintec'] == 'S'){echo "checked";}?> onChange="cambiocheck('9');"/>
+							<label class="swsino-label" for="idswintec">
+								<span class='swsino-inner'></span>
+								<span class='swsino-switch'></span>
 							</label>
 						</div>
 					</td>
 					<td class="saludo1" title="Escuela Superior de Administracion Publica">Pagar ESAP:</td>
 					<td style="width:7%">
-						<div class="swesap">
-							<input type="checkbox" name="swesap" class="swesap-checkbox" id="idswesap" value="<?php echo $_POST['swesap'];?>" <?php if($_POST['swesap'] == 'S'){echo "checked";}?> onChange="cambiocheck('10');"/>
-							<label class="swesap-label" for="idswesap">
-								<span class="swesap-inner"></span>
-								<span class="swesap-switch"></span>
+						<div class="swsino">
+							<input type="checkbox" name="swesap" class="swsino-checkbox" id="idswesap" value="<?php echo $_POST['swesap'];?>" <?php if($_POST['swesap'] == 'S'){echo "checked";}?> onChange="cambiocheck('10');"/>
+							<label class="swsino-label" for="idswesap">
+								<span class='swsino-inner'></span>
+								<span class='swsino-switch'></span>
 							</label>
 						</div>
 					</td>
@@ -830,142 +661,87 @@
 							$_POST['vestado'] = array_values($_POST['vestado']);
 							$_POST['elimina'] = '';
 						}
-						if ($_POST['oculto'] == '4')
-						{
-							$idfunenter = $_POST['variablepago'].":".$_POST['codfun'];
-							$valarray = in_array($idfunenter,$_POST['vcftp']);
-							if($valarray == false)
-							{
-								$_POST['vcodid'][] = '';
-								$_POST['vcftp'][] = $_POST['variablepago'].":".$_POST['codfun'];
-								$_POST['vidfun'][] = $_POST['codfun'];
-								$_POST['vfecha'][] = $_POST['fecha'];
-								$_POST['vvigencia'][] = $_POST['vigencia'];
-								$_POST['vmes'][] = $_POST['periodo'];
-								$_POST['vdescrip'][] = $_POST['descripcion'];
-								$_POST['vdocum'][] = $_POST['tercero'];
-								$_POST['vnombre'][] = $_POST['ntercero'];
-								$_POST['vtipopago'][] = $_POST['variablepago'];
-								$_POST['vvbasico'][] = $_POST['salbasico'];
-								$_POST['vdias'][] = $_POST['diasn'];
-								$_POST['vvdias'][] = $_POST['valdias'];
-								if($_POST['swslse'] == ''){$_POST['vpse'][] = 'N';}
-								else {$_POST['vpse'][] = $_POST['swslse'];}
-								if($_POST['swslsr'] == ''){$_POST['vpsr'][] = 'N';}
-								else {$_POST['vpsr'][] = $_POST['swslsr'];}
-								if($_POST['swslpe'] == ''){$_POST['vppe'][] = 'N';}
-								else{$_POST['vppe'][] = $_POST['swslpe'];}
-								if($_POST['swslpr'] == ''){$_POST['vppr'][] = 'N';}
-								else {$_POST['vppr'][] = $_POST['swslpr'];}
-								if($_POST['swarl'] == ''){$_POST['vparl'][] = 'N';}
-								else{$_POST['vparl'][] = $_POST['swarl'];}
-								if($_POST['swccf'] == ''){$_POST['vpccf'][] = 'N';}
-								else{$_POST['vpccf'][] = $_POST['swccf'];}
-								if($_POST['swicbf'] == ''){$_POST['vpicbf'][] = 'N';}
-								else{$_POST['vpicbf'][] = $_POST['swicbf'];}
-								if($_POST['swsena'] == ''){$_POST['vpsena'][] = 'N';}
-								else{$_POST['vpsena'][] = $_POST['swsena'];}
-								if($_POST['swintec'] == ''){$_POST['vpitec'][] = 'N';}
-								else{$_POST['vpitec'][] = $_POST['swintec'];}
-								if($_POST['swesap'] == ''){$_POST['vpesap'][] = 'N';}
-								else{$_POST['vpesap'][] = $_POST['swesap'];}
-								$_POST['vestado'][] = 'S';
-							}
-							else
-							{
-								$indice = array_search($idfunenter,$_POST['vcftp'],false);
-								$_POST['vcftp'][$indice] = $_POST['variablepago'].":".$_POST['codfun'];
-								$_POST['vidfun'][$indice] = $_POST['codfun'];
-								$_POST['vfecha'][$indice] = $_POST['fecha'];
-								$_POST['vvigencia'][$indice] = $_POST['vigencia'];
-								$_POST['vmes'][$indice] = $_POST['periodo'];
-								$_POST['vdescrip'][$indice] = $_POST['descripcion'];
-								$_POST['vdocum'][$indice] = $_POST['tercero'];
-								$_POST['vnombre'][$indice] = $_POST['ntercero'];
-								$_POST['vtipopago'][$indice] = $_POST['variablepago'];
-								$_POST['vvbasico'][$indice] = $_POST['salbasico'];
-								$_POST['vdias'][$indice] = $_POST['diasn'];
-								$_POST['vvdias'][$indice] = $_POST['valdias'];
-								if($_POST['swslse'] == ''){$_POST['vpse'][$indice] = 'N';}
-								else {$_POST['vpse'][$indice] = $_POST['swslse'];}
-								if($_POST['swslsr'] == ''){$_POST['vpsr'][$indice] = 'N';}
-								else {$_POST['vpsr'][$indice] = $_POST['swslsr'];}
-								if($_POST['swslpe'] == ''){$_POST['vppe'][$indice] = 'N';}
-								else{$_POST['vppe'][$indice] = $_POST['swslpe'];}
-								if($_POST['swslpr'] == ''){$_POST['vppr'][$indice] = 'N';}
-								else {$_POST['vppr'][$indice] = $_POST['swslpr'];}
-								if($_POST['swarl'] == ''){$_POST['vparl'][$indice] = 'N';}
-								else{$_POST['vparl'][$indice] = $_POST['swarl'];}
-								if($_POST['swccf'] == ''){$_POST['vpccf'][$indice] = 'N';}
-								else{$_POST['vpccf'][$indice] = $_POST['swccf'];}
-								if($_POST['swicbf'] == ''){$_POST['vpicbf'][$indice] = 'N';}
-								else{$_POST['vpicbf'][$indice] = $_POST['swicbf'];}
-								if($_POST['swsena'] == ''){$_POST['vpsena'][$indice] = 'N';}
-								else{$_POST['vpsena'][$indice] = $_POST['swsena'];}
-								if($_POST['swintec'] == ''){$_POST['vpitec'][$indice] = 'N';}
-								else{$_POST['vpitec'][$indice] = $_POST['swintec'];}
-								if($_POST['swesap'] == ''){$_POST['vpesap'][$indice] = 'N';}
-								else{$_POST['vpesap'][$indice] = $_POST['swesap'];}
-								$_POST['vestado'][$indice] = 'S';
-							}
-							$_POST['oculto'] = 1;
-						}
+						
 						$co = "saludo1a";
 						$co2 = "saludo2";
 						for ($x=0;$x<count($_POST['vidfun']);$x++)
 						{
 							echo"
-							<input type='hidden' name='vcftp[]' value='".$_POST['vcftp'][$x]."'/>
-							<input type='hidden' name='vcodid[]' value='".$_POST['vcodid'][$x]."'/>
-							<input type='hidden' name='vidfun[]' value='".$_POST['vidfun'][$x]."'/>
-							<input type='hidden' name='vfecha[]' value='".$_POST['vfecha'][$x]."'/>
-							<input type='hidden' name='vvigencia[]' value='".$_POST['vvigencia'][$x]."'/>
+							<input type='hidden' name='vcftp[]' value='".$_POST['vcftp'][$x]."'>
+							<input type='hidden' name='vcodid[]' value='".$_POST['vcodid'][$x]."'>
+							<input type='hidden' name='vidfun[]' value='".$_POST['vidfun'][$x]."'>
+							<input type='hidden' name='vfecha[]' value='".$_POST['vfecha'][$x]."'>
+							<input type='hidden' name='vvigencia[]' value='".$_POST['vvigencia'][$x]."'>
 							<input type='hidden' name='vmes[]' value='".$_POST['vmes'][$x]."'/>
-							<input type='hidden' name='vdescrip[]' value='".$_POST['vdescrip'][$x]."'/>
-							<input type='hidden' name='vdocum[]' value='".$_POST['vdocum'][$x]."'/>
-							<input type='hidden' name='vnombre[]' value='".$_POST['vnombre'][$x]."'/>
-							<input type='hidden' name='vtipopago[]' value='".$_POST['vtipopago'][$x]."'/>
-							<input type='hidden' name='vvbasico[]' value='".$_POST['vvbasico'][$x]."'/>
-							<input type='hidden' name='vdias[]' value='".$_POST['vdias'][$x]."'/>
-							<input type='hidden' name='vvdias[]' value='".$_POST['vvdias'][$x]."'/>
-							<input type='hidden' name='vpse[]' value='".$_POST['vpse'][$x]."'/>
-							<input type='hidden' name='vpsr[]' value='".$_POST['vpsr'][$x]."'/>
-							<input type='hidden' name='vppe[]' value='".$_POST['vppe'][$x]."'/>
-							<input type='hidden' name='vppr[]' value='".$_POST['vppr'][$x]."'/>
-							<input type='hidden' name='vparl[]' value='".$_POST['vparl'][$x]."'/>
-							<input type='hidden' name='vpccf[]' value='".$_POST['vpccf'][$x]."'/>
-							<input type='hidden' name='vpicbf[]' value='".$_POST['vpicbf'][$x]."'/>
-							<input type='hidden' name='vpsena[]' value='".$_POST['vpsena'][$x]."'/>
-							<input type='hidden' name='vpitec[]' value='".$_POST['vpitec'][$x]."'/>
-							<input type='hidden' name='vpesap[]' value='".$_POST['vpesap'][$x]."'/>
-							<input type='hidden' name='vestado[]' value='".$_POST['vestado'][$x]."'/>";
+							<input type='hidden' name='vdescrip[]' value='".$_POST['vdescrip'][$x]."'>
+							<input type='hidden' name='vdocum[]' value='".$_POST['vdocum'][$x]."'>
+							<input type='hidden' name='vnombre[]' value='".$_POST['vnombre'][$x]."'>
+							<input type='hidden' name='vtipopago[]' value='".$_POST['vtipopago'][$x]."'>
+							<input type='hidden' name='vvbasico[]' value='".$_POST['vvbasico'][$x]."'>
+							<input type='hidden' name='vvdias[]' value='".$_POST['vvdias'][$x]."'>
+							<input type='hidden' name='vpse[]' value='".$_POST['vpse'][$x]."'>
+							<input type='hidden' name='vpsr[]' value='".$_POST['vpsr'][$x]."'>
+							<input type='hidden' name='vppe[]' value='".$_POST['vppe'][$x]."'>
+							<input type='hidden' name='vppr[]' value='".$_POST['vppr'][$x]."'>
+							<input type='hidden' name='vparl[]' value='".$_POST['vparl'][$x]."'>
+							<input type='hidden' name='vpccf[]' value='".$_POST['vpccf'][$x]."'>
+							<input type='hidden' name='vpicbf[]' value='".$_POST['vpicbf'][$x]."'>
+							<input type='hidden' name='vpsena[]' value='".$_POST['vpsena'][$x]."'>
+							<input type='hidden' name='vpitec[]' value='".$_POST['vpitec'][$x]."'>
+							<input type='hidden' name='vpesap[]' value='".$_POST['vpesap'][$x]."'>
+							<input type='hidden' name='vestado[]' value='".$_POST['vestado'][$x]."'>";
+							
 							if($_POST['vtipopago'][$x] == $_POST['variablepago'])
 							{
-								echo"
-								<tr class='$co' ondblclick='fmodificar($x);'>
-									<td style='text-align:right;'>".($x+1)."&nbsp;</td>
-									<td style='text-align:right;'>".$_POST['vtipopago'][$x]."&nbsp;</td>
-									<td style='text-align:right;'>".$_POST['vdocum'][$x]."&nbsp;</td>
-									<td >".$_POST['vnombre'][$x]."</td>
-									<td style='text-align:right;'>$ ".number_format($_POST['vvbasico'][$x],0)."&nbsp;</td>
-									<td style='text-align:right;'>".$_POST['vdias'][$x]."&nbsp;</td>
-									<td style='text-align:right;'>$ ".number_format($_POST['vvdias'][$x],0)."&nbsp;</td>
-									<td >".$_POST['vpse'][$x]."</td>
-									<td >".$_POST['vpsr'][$x]."</td>
-									<td >".$_POST['vppe'][$x]."</td>
-									<td >".$_POST['vppr'][$x]."</td>
-									<td >".$_POST['vparl'][$x]."</td>
-									<td >".$_POST['vpccf'][$x]."</td>
-									<td >".$_POST['vpicbf'][$x]."</td>
-									<td >".$_POST['vpsena'][$x]."</td>
-									<td >".$_POST['vpitec'][$x]."</td>
-									<td >".$_POST['vpesap'][$x]."</td>
-									<td style='text-align:center;'><img src='imagenes/del.png' onclick='eliminar($x)' class='icoop'></td>
-								</tr>";
 								$aux=$co;
 								$co=$co2;
 								$co2=$aux;
+								$columvisual='';
 							}
+							else
+							{$columvisual="style='display:none;'";}
+							if($_POST['vpse'][$x] == 'S'){$_POST["vpsecheck$x"] = 'checked';}
+							else {$_POST["vpsecheck$x"] = '';}
+							if($_POST['vpsr'][$x] == 'S'){$_POST["vpsrcheck$x"] = 'checked';}
+							else {$_POST["vpsrcheck$x"] = '';}
+							if($_POST['vppe'][$x] == 'S'){$_POST["vppecheck$x"] = 'checked';}
+							else {$_POST["vppecheck$x"] = '';}
+							if($_POST['vppr'][$x] == 'S'){$_POST["vpprcheck$x"] = 'checked';}
+							else {$_POST["vpprcheck$x"] = '';}
+							if($_POST['vparl'][$x] == 'S'){$_POST["vparlcheck$x"] = 'checked';}
+							else {$_POST["vparlcheck$x"] = '';}
+							if($_POST['vpccf'][$x] == 'S'){$_POST["vpccfcheck$x"] = 'checked';}
+							else {$_POST["vpccfcheck$x"] = '';}
+							if($_POST['vpicbf'][$x] == 'S'){$_POST["vpicbfcheck$x"] = 'checked';}
+							else {$_POST["vpicbfcheck$x"] = '';}
+							if($_POST['vpsena'][$x] == 'S'){$_POST["vpsenacheck$x"] = 'checked';}
+							else {$_POST["vpsenacheck$x"] = '';}
+							if($_POST['vpitec'][$x] == 'S'){$_POST["vpiteccheck$x"] = 'checked';}
+							else {$_POST["vpiteccheck$x"] = '';}
+							if($_POST['vpesap'][$x] == 'S'){$_POST["vpesapcheck$x"] = 'checked';}
+							else {$_POST["vpesapcheck$x"] = '';}
+							
+							echo"
+							<tr class='$co' $columvisual>
+								<td style='text-align:right;'>".($x+1)."&nbsp;</td>
+								<td style='text-align:right;'>".$_POST['vtipopago'][$x]."&nbsp;</td>
+								<td style='text-align:right;'>".$_POST['vdocum'][$x]."&nbsp;</td>
+								<td >".$_POST['vnombre'][$x]."</td>
+								<td style='text-align:right;'>$ ".number_format($_POST['vvbasico'][$x],0)."&nbsp;</td>
+								<td style='text-align:right;'><input type='text' name='vdias[]' value='".$_POST['vdias'][$x]."' class='inpnovisibles' style='text-align:right;width:100%;' onkeypress=\"return validanumeros(event);\" onChange=\"calculos('$x');\" autocomplete='off'></td>
+								<td style='text-align:right;'><input type='text' name='vvdias[]' value='".$_POST['vvdias'][$x]."'></td>
+								<td><div class='rcheck2'><input type='checkbox' id='vpsecheck$x' name='vpsecheck$x' value='".$_POST["vpsecheck$x"]."' ".$_POST["vpsecheck$x"]." onClick=\"cambiocheck('vpse','$x');\"><label for='vpsecheck$x'></label><div></td>
+								<td><div class='rcheck2'><input type='checkbox' id='vpsrcheck$x' name='vpsrcheck$x' value='".$_POST["vpsrcheck$x"]."' ".$_POST["vpsrcheck$x"]." onClick=\"cambiocheck('vpsr','$x');\"><label for='vpsrcheck$x'></label><div></td>
+								<td><div class='rcheck2'><input type='checkbox' id='vppecheck$x' name='vppecheck$x' value='".$_POST["vppecheck$x"]."' ".$_POST["vppecheck$x"]." onClick=\"cambiocheck('vppe','$x');\"><label for='vppecheck$x'></label><div></td>
+								<td><div class='rcheck2'><input type='checkbox' id='vpprcheck$x' name='vpprcheck$x' value='".$_POST["vpprcheck$x"]."' ".$_POST["vpprcheck$x"]." onClick=\"cambiocheck('vppr','$x');\"><label for='vpprcheck$x'></label><div></td>
+								<td><div class='rcheck2'><input type='checkbox' id='vparlcheck$x' name='vparlcheck$x' value='".$_POST["vparlcheck$x"]."' ".$_POST["vparlcheck$x"]." onClick=\"cambiocheck('vparl','$x');\"><label for='vparlcheck$x'></label><div></td>
+								<td><div class='rcheck2'><input type='checkbox' id='vpccfcheck$x' name='vpccfcheck$x' value='".$_POST["vpccfcheck$x"]."' ".$_POST["vpccfcheck$x"]." onClick=\"cambiocheck('vpccf','$x');\"><label for='vpccfcheck$x'></label><div></td>
+								<td><div class='rcheck2'><input type='checkbox' id='vpicbfcheck$x' name='vpicbfcheck$x' value='".$_POST["vpicbfcheck$x"]."' ".$_POST["vpicbfcheck$x"]." onClick=\"cambiocheck('vpicbf','$x');\"><label for='vpicbfcheck$x'></label><div></td>
+								<td><div class='rcheck2'><input type='checkbox' id='vpsenacheck$x' name='vpsenacheck$x' value='".$_POST["vpsenacheck$x"]."' ".$_POST["vpsenacheck$x"]." onClick=\"cambiocheck('vpsena','$x');\"><label for='vpsenacheck$x'></label><div></td>
+								<td><div class='rcheck2'><input type='checkbox' id='vpiteccheck$x' name='vpiteccheck$x' value='".$_POST["vpiteccheck$x"]."' ".$_POST["vpiteccheck$x"]." onClick=\"cambiocheck('vpitec','$x');\"><label for='vpiteccheck$x'></label><div></td>
+								<td><div class='rcheck2'><input type='checkbox' id='vpesapcheck$x' name='vpesapcheck$x' value='".$_POST["vpesapcheck$x"]."' ".$_POST["vpesapcheck$x"]." onClick=\"cambiocheck('vpesap','$x');\"><label for='vpesapcheck$x'></label><div></td>
+								<td style='text-align:center;'><img src='imagenes/del.png' onclick='eliminar($x)' class='icoop'></td>
+							</tr>";
 						}
 					?>
 					<input type='hidden' name='elimina' id='elimina'/>
@@ -973,16 +749,7 @@
 			</div>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
 			<input type="hidden" name="cambios" id="cambios" value="1"/>
-			<input type="hidden" name="bt" id="bt" value="0" >
 			<?php
-				if($_POST['bt'] == '1')//***** busca tercero
-				{
-					$nresul = buscatercero($_POST['tercero']);
-					if($nresul != '')
-					{echo"<script>document.getElementById('ntercero').value='$nresul';document.getElementById('retencion').focus();</script>";}
-					else
-					{echo"<script>document.getElementById('valfocus').value='1';despliegamodalm('visible','2','Documento incorrecto');</script>";}
-				}
 				if($_POST['oculto'] == '2')
 				{
 					$_POST['codigo'] = selconsecutivo('hum_novedadespagos','codigo');
