@@ -304,7 +304,7 @@
 
 							if($gidcta!="")
 							{
-								if($gidcta==$row[0])
+								if($gidcta==$row[3])
 								{
 									$estilo='background-color:yellow';
 								}
@@ -318,7 +318,7 @@
 								$estilo="";
 							}
 
-							$idcta  = "'$row[0]'";
+							$idcta  = "'$row[3]'";
 							$corte  = "'$row[2]'";
 							$numfil = "'$filas'";
 							$filtro = "'".@ $_POST['nombre']."'";
