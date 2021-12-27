@@ -55,7 +55,7 @@ var app = new Vue({
 		parpadeomediopago:'',
 		parpadeovalorrubro:'',
 		codigo:'',
-		vigencia: new Date().getFullYear(),
+		vigencia: '',
 		nombre:'',
 		valorproyecto:'0',
 		descripcion:'',
@@ -203,6 +203,7 @@ var app = new Vue({
 				(response)=>
 				{
 					app.years=response.data.anio;
+					app.vigencia=app.years[0][0];
 				}
 			);
 		},

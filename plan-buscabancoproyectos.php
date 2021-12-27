@@ -107,18 +107,23 @@
 				<tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>
 				<tr><?php menu_desplegable("plan");?></tr>
 				<tr>
-					<td colspan="3" class="cinta"><img src="imagenes/add.png" onClick="location.href='plan-bancoproyctos.php'" class="mgbt" title="Nuevo" /><img src="imagenes/guardad.png" title="Guardar" class="mgbt1"/><img src="imagenes/busca.png" onClick="location.href='plan-buscabancoproyectos.php'" class="mgbt" title="Buscar"/><img src="imagenes/nv.png" onClick="mypop=window.open('plan-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana"></td>
+					<td colspan="3" class="cinta"><img src="imagenes/add.png" onClick="location.href='plan-bancoproyctos.php'" class="mgbt" title="Nuevo" /><img src="imagenes/guardad.png" title="Guardar" class="mgbt1"/><img src="imagenes/busca.png" v-on:Click="cargabase" class="mgbt" title="Buscar"/><img src="imagenes/nv.png" onClick="mypop=window.open('plan-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana"></td>
 				</tr>
 			</table>
 			<div>
 				<table class="inicio ancho">
 					<tr>
-						<td class="titulos" colspan="2" >SELECCIONAR PROYECTO</td>
+						<td class="titulos" colspan="3" >SELECCIONAR PROYECTO</td>
 						<td class="cerrar" style="width:7%" onClick="location.href='plan-principal.php'">Cerrar</td>
 					</tr>
 					<tr>
 						<td class="tamano01" style="width:3cm">Proyecto:</td>
 						<td><input type="text" class="form-control" placeholder="Buscar por nombre de Proyecto" v-on:keyup="searchProyecto" v-model="search.keyword" style="width:100%" /></td>
+						<td style="width:7%">
+							<select v-model="vigencia" style="width:100%" v-on:change="cargabase">
+								<option v-for="year in years" :value="year[0]">{{ year[0] }}</option>
+							</select>
+						</td>
 					</tr>
 				</table>
 				<table>

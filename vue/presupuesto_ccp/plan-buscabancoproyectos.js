@@ -11,11 +11,13 @@ var app = new Vue({
 		contenidomensaje:'',
 		colortitulosmensaje:'',
 		numerodel:'',
+		vigencia:'',
+		years:[],
 	},
 	mounted: 
 	function()
 	{
-		this.cargabase();
+		this.cargayears();
 	},
 	computed:
 	{
@@ -23,9 +25,21 @@ var app = new Vue({
 	},
 	methods:
 	{
+		cargayears: async function()
+		{
+			await axios.post('vue/presupuesto_ccp/plan-bancoproyectos.php?buscar=years')
+			.then(
+				(response)=>
+				{
+					app.years=response.data.anio;
+					app.vigencia=app.years[0][0];
+				}
+			);
+			this.cargabase();
+		},
 		cargabase: async function()
 		{
-			await axios.post('vue/presupuesto_ccp/plan-buscabancoproyectos.php?visualizar=cabecera')
+			await axios.post('vue/presupuesto_ccp/plan-buscabancoproyectos.php?visualizar=cabecera&vigencia='+this.vigencia)
 			.then(
 				(response)=>
 				{

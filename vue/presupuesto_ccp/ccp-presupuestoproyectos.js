@@ -56,7 +56,7 @@ var app = new Vue({
 		parpadeomediopago:'',
 		parpadeovalorrubro:'',
 		codigo:'',
-		vigencia: new Date().getFullYear(),
+		vigencia: '',
 		nombre:'',
 		valorproyecto:'0',
 		descripcion:'',
@@ -207,6 +207,7 @@ var app = new Vue({
 				(response)=>
 				{
 					app.years=response.data.anio;
+					this.vigencia = app.years[0][0];
 				}
 			);
 		},
@@ -781,7 +782,7 @@ var app = new Vue({
 		},
 		fetchMembersproyectosradicados: async function()
 		{
-			await axios.post('vue/presupuesto_ccp/ccp-presupuestoproyectos.php?accion=proyectosradicados')
+			await axios.post('vue/presupuesto_ccp/ccp-presupuestoproyectos.php?accion=proyectosradicados&vigencia='+this.vigencia)
 			.then(
 				(response)=>
 				{

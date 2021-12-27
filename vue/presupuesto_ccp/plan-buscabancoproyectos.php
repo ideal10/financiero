@@ -9,7 +9,7 @@
 		switch ($visualizar)
 		{
 			case 'cabecera':
-				$sql="SELECT id,idunidadej,codigo,vigencia,nombre,descripcion,valortotal,aprobado,estado FROM ccpproyectospresupuesto ORDER BY id DESC";
+				$sql="SELECT id,idunidadej,codigo,vigencia,nombre,descripcion,valortotal,aprobado,estado FROM ccpproyectospresupuesto WHERE vigencia ='".$_GET['vigencia']."' ORDER BY id DESC";
 				$res=mysqli_query($linkbd,$sql);
 				$codigos = array();
 				while($row=mysqli_fetch_row($res))
