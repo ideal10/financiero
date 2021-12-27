@@ -13,7 +13,7 @@
 <html lang="es">
 	<head>
 		<meta charset="utf-8">
-		<meta http-equiv="X-UA-Compatible" content="IE=9">
+		<meta http-equiv="X-UA-Compatible" content="ie=edge"/>
 		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
 		<link href = "css/css2.css? <?php echo date('d_m_Y_h_i_s');?> " rel = "stylesheet" type = "text/css" />
 		<link href = "css/css3.css? <?php echo date('d_m_Y_h_i_s');?> " rel = "stylesheet" type = "text/css" />

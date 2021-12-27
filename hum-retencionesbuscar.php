@@ -3,8 +3,6 @@
 	header("Content-Type: text/html;charset=utf8");
 	require 'comun.inc';
 	require 'funciones.inc';
-	//include_once ($_SERVER['DOCUMENT_ROOT'].'/financiero/dirs.php');
-	//require_once (CONTROLLERS_PATH.'HumRetencionesNominaController.php');    //ERROR  ENCONTRADO, INICIO SESION
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag(@$_GET['codpag'],@$_SESSION["nivel"]);
@@ -143,10 +141,16 @@
 				//*****************************************************************
 				if($_POST['cambioestado'] != "")
 				{
-					$cambioestado = new HumRetencionesNominaController();
-					if($_POST['cambioestado'] == "1"){$cambioestado -> actualizarEstadoRetencinesNomina('S');}
-					else {$cambioestado -> actualizarEstadoRetencinesNomina('N');}
-					$tablaretenciones = $guardaretenciones -> saveretencionesnomina;
+					if($_POST['cambioestado'] == "1")
+						{
+							$sqlr = "UPDATE hum_retencionesfun SET estado = 'S' WHERE id = '".$_POST['idestado']."'";
+							mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+						}
+						else 
+						{
+							$sqlr = "UPDATE hum_retencionesfun SET estado = 'N' WHERE id = '".$_POST['idestado']."'";
+							mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+						}
 					echo"<script>document.form2.cambioestado.value=''</script>";
 				}
 				//*****************************************************************

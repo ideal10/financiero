@@ -4,9 +4,6 @@
 	require 'comun.inc';
 	require 'funciones.inc';
 	require 'conversor.php';
-	//require_once '/controllers/HumRetencionesNominaController.php';
-	//require_once '/controllers/TesoRetencionesController.php';           //ERROR ENCONTRADO, INICIO SESION
-	//require_once '/controllers/MesesController.php';
 	sesion();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -82,7 +79,7 @@
 				document.getElementById("bgventanamodal2").style.visibility = _valor;
 				if(_valor == "hidden"){document.getElementById('ventana2').src = "";}
 				else 
-				{	
+				{
 					document.getElementById('ventana2').src = "ventanacargafuncionariosretenciones.php?objeto=tercero";
 				}
 			}
@@ -177,9 +174,6 @@
 								{
 									if($_POST['tiporete'] == $row[0])
 									{
-										echo "<option value='$row[0]' SELECTED>$row[0] - $row[2] - $row[1]</option>";
-										$_POST['retencionom'] = "$row[0] - $row[2] - $row[1]";
-										
 										echo "<option value='$row[0]' SELECTED>$row[1] - $row[2]</option>";
 										$_POST['ntiporete'] = $row[1];
 										
@@ -242,7 +236,7 @@
 						<td class="titulos2" style="width:3%;text-align:center;"><img src="imagenes/del.png"/></td>
 					</tr>
 				<?php
-					if ($_POST['oculto']=='3')
+					if ($_POST['oculto'] == '3')
 					{
 						$posi=$_POST['elimina'];
 						unset($_POST['tfecha'][$posi]);
@@ -255,30 +249,30 @@
 						unset($_POST['tperiodo'][$posi]);
 						unset($_POST['tnmes'][$posi]);
 						unset($_POST['tvigencia'][$posi]);
-						$_POST['tfecha']= array_values($_POST['tfecha']); 
-						$_POST['ttreste']= array_values($_POST['ttreste']);
-						$_POST['tntreste']= array_values($_POST['tntreste']);
-						$_POST['ttercero']= array_values($_POST['ttercero']);
-						$_POST['tntercero']= array_values($_POST['tntercero']);
-						$_POST['tsalbas']= array_values($_POST['tsalbas']);
-						$_POST['tvalrete']= array_values($_POST['tvalrete']);
-						$_POST['tperiodo']= array_values($_POST['tperiodo']);
-						$_POST['tnmes']= array_values($_POST['tnmes']);
-						$_POST['tvigencia']= array_values($_POST['tvigencia']);
-						$_POST['elimina']='';
+						$_POST['tfecha'] = array_values($_POST['tfecha']); 
+						$_POST['ttreste'] = array_values($_POST['ttreste']);
+						$_POST['tntreste'] = array_values($_POST['tntreste']);
+						$_POST['ttercero'] = array_values($_POST['ttercero']);
+						$_POST['tntercero'] = array_values($_POST['tntercero']);
+						$_POST['tsalbas'] = array_values($_POST['tsalbas']);
+						$_POST['tvalrete'] = array_values($_POST['tvalrete']);
+						$_POST['tperiodo'] = array_values($_POST['tperiodo']);
+						$_POST['tnmes'] = array_values($_POST['tnmes']);
+						$_POST['tvigencia'] = array_values($_POST['tvigencia']);
+						$_POST['elimina'] = '';
 					}
-					if (@$_POST['oculto']=='4')
+					if ($_POST['oculto'] == '4')
 					{
-						$_POST['tfecha'][]=$_POST['fecha'];
-						$_POST['ttreste'][]=$_POST['tiporete'];
-						$_POST['tntreste'][]=$_POST['ntiporete'];
-						$_POST['ttercero'][]=$_POST['tercero'];
-						$_POST['tntercero'][]=$_POST['ntercero'];
-						$_POST['tsalbas'][]=$_POST['salbas'];
-						$_POST['tvalrete'][]=$_POST['valrete'];
-						$_POST['tperiodo'][]=$_POST['periodo'];
-						$_POST['tnmes'][]=$_POST['nmes'];
-						$_POST['tvigencia'][]=$_POST['vigencia'];
+						$_POST['tfecha'][] = $_POST['fecha'];
+						$_POST['ttreste'][] = $_POST['tiporete'];
+						$_POST['tntreste'][] = $_POST['ntiporete'];
+						$_POST['ttercero'][] = $_POST['tercero'];
+						$_POST['tntercero'][] = $_POST['ntercero'];
+						$_POST['tsalbas'][] = $_POST['salbas'];
+						$_POST['tvalrete'][] = $_POST['valrete'];
+						$_POST['tperiodo'][] = $_POST['periodo'];
+						$_POST['tnmes'][] = $_POST['nmes'];
+						$_POST['tvigencia'][] = $_POST['vigencia'];
 						echo"
 						<script>
 							document.form2.tercero.value='';
@@ -291,7 +285,7 @@
 					}
 					$co = "saludo1a";
 					$co2 = "saludo2";
-					for ($x=0;$x<count($_POST['tfecha']);$x++)
+					for ($x = 0; $x < count($_POST['tfecha']); $x++)
 					{
 						echo "
 						<input type='hidden' name='tfecha[]' value='".$_POST['tfecha'][$x]."'/>
@@ -315,21 +309,30 @@
 							<td class='icoop' style='text-align:right;'>".$_POST['tvigencia'][$x]."&nbsp;</td>
 							<td class='icoop' style='text-align:center;'><img src='imagenes/del.png' onclick='eliminar($x)'></td>
 						</tr>";
-						$aux=$co;
-						$co=$co2;
-						$co2=$aux;
+						$aux = $co;
+						$co = $co2;
+						$co2 = $aux;
 					}
 				?>
 				</table>
 			</div>
 			<?php
-				if($_POST['oculto']=="2")
+				if($_POST['oculto'] == "2")
 				{
-					$guardaretenciones = new HumRetencionesNominaController();
-					$guardaretenciones -> guardarRetencinesNomina();
-					$tablaretenciones = $guardaretenciones -> saveretencionesnomina;
-					if($tablaretenciones>0){echo"<script>despliegamodalm('visible','2','Error al Almacenar $tablaretenciones Retenciones');</script>";}
-					else {echo "<script>despliegamodalm('visible','1','Se  Almacenaron todas las Retenciones Exitosamente');</script>";}
+					$conval=0;
+					for ($x = 0; $x < count($_POST['tfecha']); $x++)
+					{
+						$sqlr = "SELECT MAX(id) FROM hum_retencionesfun";
+						$res = mysqli_query($linkbd,$sqlr);
+						$row = mysqli_fetch_row($res);
+						$numid = $row[0] + 1;
+						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['tfecha'][$x],$fecha);
+						$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
+						$sqlr="INSERT INTO hum_retencionesfun(id, fecha, tiporetencion, docfuncionario, nomfuncionario, salbasico, valorretencion, mes, vigencia, estadopago, estado) VALUES ('$numid ', '$fechaf', '". $_POST['ttreste'][$x]."', '".$_POST['ttercero'][$x]."', '".$_POST['tntercero'][$x]."', '".$_POST['tsalbas'][$x]."', '".$_POST['tvalrete'][$x]."', '".$_POST['tperiodo'][$x]."', '".$_POST['tvigencia'][$x]."', 'N', 'S')";
+						if(!mysqli_query($linkbd,$sqlr)){$conval++;}
+					}
+					if($conval > 0){echo"<script>despliegamodalm('visible','2','Error al Almacenar Retenciones');</script>";}
+					else {echo "<script>despliegamodalm('visible','1','Se Almacenaron todas las Retenciones Exitosamente');</script>";}
 				}
 			?>
 			<input type="hidden" name="bt" id="bt" value="0"/>
