@@ -117,12 +117,6 @@
 					<tr>
 						<td class="tamano01" style="width:3cm">C&oacute;digo:</td>
 						<td style="width:20%"><input type="text" v-model="codigo" style="width:100%;height:30px;" ref="codigo"/></td>
-						<td class="tamano01" style="width:7%">Vigencia:</td>
-						<td style="width:7%">
-							<select v-model="vigencia" style="width:100%">
-								<option v-for="year in years" :value="year[0]">{{ year[0] }}</option>
-							</select>
-						</td>
 						<td class="tamano01" style="width:3cm">Nombre:</td>
 						<td style=""><input type="text" v-model="nombre" style="width:100%;height:30px;" ref="nombre"/></td>
 					</tr>
@@ -177,12 +171,18 @@
 					<td class="cerrar" style="width:7%" onClick="location.href='plan-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
+					<td class="tamano01" style="width:7%">Vigencia:</td>
+					<td style="width:7%">
+						<select v-model="vigencia" style="width:100%">
+							<option v-for="year in years" :value="year[0]">{{ year[0] }}</option>
+						</select>
+					</td>
 					<td class="tamano01" style="width:3cm">Proyecto:</td>
 					<td >
 						<input type="text" v-model="proyectoradicado" v-on:dblclick='toggleModalproyectoradicado' style="width:100%;height:30px;" v-bind:class="proyectoradicadodobleclick"  autocomplete="off" readonly/>
 						<input type="hidden" v-model="cproyectoradicado"/>
 					</td>
-					<td></td>
+					
 				</tr>
 			</table>
 			<table class="inicio ancho">

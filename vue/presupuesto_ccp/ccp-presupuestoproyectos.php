@@ -164,7 +164,7 @@
 			}break;
 			case 'proyectosradicados':
 			{
-				$sql = "SELECT id, codigo, nombre, valortotal FROM ccpproyectospresupuesto WHERE estado = 'S' ORDER BY id DESC";
+				$sql = "SELECT id, codigo, nombre, valortotal FROM ccpproyectospresupuesto WHERE estado = 'S' AND vigencia = '".$_GET['vigencia']."' ORDER BY id DESC";
 				$res = mysqli_query($linkbd,$sql);
 				$proyectosradicados = array();
 				while($row = mysqli_fetch_row($res))
@@ -567,7 +567,7 @@
 			}break;
 			case 'years':
 			{
-				$sqlr="SELECT anio FROM admbloqueoanio WHERE bloqueado='N'";
+				$sqlr="SELECT anio FROM admbloqueoanio WHERE bloqueado='N' ORDER BY anio DESC";
 				$res = mysqli_query($linkbd,$sqlr);
 				$anio = array();
 				while($row=mysqli_fetch_row($res))

@@ -385,7 +385,7 @@
 			}break;
 			case 'years':
 			{
-				$sqlr="SELECT anio FROM admbloqueoanio WHERE bloqueado='N'";
+				$sqlr="SELECT anio FROM admbloqueoanio WHERE bloqueado = 'N' ORDER BY anio DESC";
 				$res = mysqli_query($linkbd,$sqlr);
 				$anio = array();
 				while($row=mysqli_fetch_row($res))
