@@ -344,15 +344,35 @@
 			<?php
 				if(@$_POST['oculto']=="2")
 				{				
-					$sqlr ="UPDATE srvservicios SET nombre='".$_POST['nomban']."',cuenta_presupuestal='".$_POST['cuenta']."',clasificacion = '$clasificacion',clasificador = '$cuentaClasificadora',concepto='".$_POST['concecont']."',cc='".$_POST['cc']."' WHERE id='".$_POST['codban']."'";
-
-					if (!mysqli_query($linkbd,$sqlr))
-					{
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";
+					
+					if (@$_POST['onoffswitch']!='S') {
+						$valest='N';
+					} else {
+						$valest='S';
 					}
-					else 
+
+					$queryServicio = "UPDATE srvservicios SET nombre = '$_POST[nomban]', concepto = '$_POST[concecont]', cc = '$_POST[cc]', unidad_medida = '$_POST[tipoUnidad]', estado = '$valest'";
+
+					if (mysqli_query($linkbd,$queryServicio))
 					{
-						echo "<script>despliegamodalm('visible','3','Se ha Edito con Exito');</script>";
+						echo "
+							<script>
+								Swal.fire({
+									icon: 'success',
+									title: 'Guardado exitoso!',
+									}).then((result) => {
+									if (result.value) {
+										document.location.href = 'serv-servicios.php';
+									} 
+								})
+							</script>";
+					}
+					else
+					{
+						echo"
+							<script>
+								Swal.fire('Error en el guardar', '', 'error');
+							</script>";
 					}
 				}
 			?>
