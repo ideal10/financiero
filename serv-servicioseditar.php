@@ -351,7 +351,7 @@
 						$valest='S';
 					}
 
-					$queryServicio = "UPDATE srvservicios SET nombre = '$_POST[nomban]', concepto = '$_POST[concecont]', cc = '$_POST[cc]', unidad_medida = '$_POST[tipoUnidad]', estado = '$valest'";
+					$queryServicio = "UPDATE srvservicios SET nombre = '$_POST[nomban]', concepto = '$_POST[concecont]', cc = '$_POST[cc]', unidad_medida = '$_POST[tipoUnidad]', estado = '$valest' WHERE id = '$_GET[idban]'";
 
 					if (mysqli_query($linkbd,$queryServicio))
 					{
