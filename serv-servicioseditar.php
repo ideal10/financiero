@@ -357,12 +357,14 @@
 					{
 						echo "
 							<script>
+								var x = window.location.href;
+
 								Swal.fire({
 									icon: 'success',
 									title: 'Guardado exitoso!',
 									}).then((result) => {
 									if (result.value) {
-										document.location.href = 'serv-servicios.php';
+										document.location.href = x;
 									} 
 								})
 							</script>";
@@ -376,7 +378,6 @@
 					}
 				}
 			?>
-
 		</form>
 
 		<div id="bgventanamodal2">
