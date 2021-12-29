@@ -787,7 +787,7 @@
 							{
 								$cx = 0;
 								$sqlAdicionInversion = "
-								SELECT PD.valorcsf, PD.vigencia_gasto, P.id, PD.indicador_producto, PD.subclase, PD.id_fuente, PD.medio_pago, PD.politicas_publicas, PD.valorssf
+								SELECT PD.valorcsf, PD.vigencia_gasto, P.id, PD.indicador_producto, PD.subclase, PD.id_fuente, PD.medio_pago, PD.politicas_publicas, PD.valorssf, P.codigo
 								FROM ccpetadicion_inversion AS P
 								INNER JOIN ccpetadicion_inversion_detalles AS PD ON P.id = PD.codproyecto
 								INNER JOIN ccpetacuerdos AS CA ON P.id_acuerdo = CA.id_acuerdo
@@ -814,7 +814,8 @@
 										$programatico[] = 'NO APLICA';
 										$programatico2[] = '';
 									}
-									$varbpin[] = 0;
+									if($rowAdicionInversion[9] == ''){$varbpin[] = 0;}
+									else {$varbpin[] = $rowAdicionInversion[9];}
 									if($rowAdicionInversion[4] != '' && $rowAdicionInversion[4] != null)
 									{
 										$varcpc2[] = $rowAdicionInversion[4];
