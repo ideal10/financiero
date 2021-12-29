@@ -7,6 +7,7 @@
 	//require_once '/controllers/HumIncapacidadesController.php';
 	sesion();
 	$linkbd=conectar_v7();
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag(@$_GET['codpag'],@$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -104,7 +105,7 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
 				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-incapacidadesagregar.php'" class="mgbt"><img src="imagenes/guardad.png" class="mgbt1"><img src="imagenes/buscad.png" class="mgbt1"><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src='imagenes/iratras.png' title="Atr&aacute;s" onClick="location.href='hum-menunomina.php'" class="mgbt"></td>
@@ -129,7 +130,7 @@
 				}
 				else
 				{
-					if(@$_POST['nummul'] == "")
+					if($_POST['nummul'] == "")
 					{
 						$_POST['numres'] = 10;
 						$_POST['numpos'] = 0;
@@ -145,12 +146,12 @@
 				{
 					if($_POST['cambioestado'] == "1")
 					{
-						$sqlr="UPDATE hum_incapacidades_det SET estado='S' WHERE num_inca='".$_POST['idestado']."' AND estado!='D'";
+						$sqlr="UPDATE hum_incapacidades SET estado='S' WHERE num_inca='".$_POST['idestado']."' AND estado!='D'";
 						mysqli_query($linkbd,$sqlr);
 					}
 					else
 					{
-						$sqlr="UPDATE hum_incapacidades_det SET estado='N' WHERE num_inca='".$_POST['idestado']."' AND estado!='D'";
+						$sqlr="UPDATE hum_incapacidades SET estado='N' WHERE num_inca='".$_POST['idestado']."' AND estado!='D'";
 						mysqli_query($linkbd,$sqlr);
 					}
 					echo"<script>document.form2.cambioestado.value=''</script>";
@@ -263,13 +264,21 @@
 						$sqlrti = "SELECT valor_inicial FROM dominios WHERE tipo = 'S' AND nombre_dominio LIKE 'LICENCIAS' AND valor_final = '$row[10]'";
 						$respti = mysqli_query($linkbd,$sqlrti);
 					 	$rowti = mysqli_fetch_row($respti);
-						if($tablavariables[$x]['estado'] == 'S')
-						{$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activa'";$coloracti = "#0F0";$_POST['lswitch1'][$row[17]] = 0;}
+						if($row[17] == 'S')
+						{
+							$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activa'";
+							$coloracti = "#0F0";
+							$_POST['lswitch1'][$row[0]] = 0;
+						}
 						else
-						{$imgsem = "src='imagenes/sema_rojoON.jpg' title='Anulada'";$coloracti = "#C00";$_POST['lswitch1'][$tablavariables[$x]['num_inca']] = 1;}
+						{
+							$imgsem = "src='imagenes/sema_rojoON.jpg' title='Anulada'";
+							$coloracti = "#C00";
+							$_POST['lswitch1'][$row[0]] = 1;
+						}
 						if($gidcta!="")
 						{
-							if($gidcta == $tablavariables[$x]['num_inca']){$estilo = 'background-color:yellow;';}
+							if($gidcta == $row[0]){$estilo = 'background-color:yellow;';}
 							else{$estilo = "";}
 						}
 						else{$estilo = "";}
@@ -277,14 +286,13 @@
 						<tr class='$iter' style='text-transform:uppercase;$estilo' onDblClick=\"verUltimaPos('$idcta','$numfil','$filtro')\" >
 							<td style='text-align:right;'>$row[0]&nbsp;</td>
 							<td>$rowti[0]</td>
-							<td>".$tablavariables[$x]['nom_funcionario']."</td>
-							<td>".$tablavariables[$x]['meses']."</td>
-							<td style='text-align:right;'>".$tablavariables[$x]['dias_total']."&nbsp;</td>
-							<td style='text-align:right;'>$".number_format($tablavariables[$x]['valor_total'],0,',','.')."&nbsp;</td>
-							
+							<td>$row[4]</td>
+							<td>$row[15]</td>
+							<td style='text-align:right;'>$row[16]&nbsp;</td>
+							<td style='text-align:right;'>$".number_format($row[11],0,',','.')."&nbsp;</td>
 							<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
-							<td style='text-align:center;'><input type='range' name='lswitch1[]' value='".@$_POST['lswitch1'][$tablavariables[$x]['num_inca']]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"".$tablavariables[$x]['num_inca']."\",\"".$_POST['lswitch1'][$tablavariables[$x]['num_inca']]."\")' /></td>
-							<td style='text-align:center;'><img src='imagenes/flechades.png' title='Deshacer No: ".$tablavariables[$x]['num_inca']."' style='width:18px;cursor:pointer;' onClick=\"fundeshacer('".$tablavariables[$x]['num_inca']."')\" class='icoop'/></td>
+							<td style='text-align:center;'><input type='range' name='lswitch1[]' value='".@$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"".$row[0]."\",\"".$_POST['lswitch1'][$row[0]]."\")' /></td>
+							<td style='text-align:center;'><img src='imagenes/flechades.png' title='Deshacer No: $row[0]' style='width:18px;cursor:pointer;' onClick=\"fundeshacer('$row[0]')\" class='icoop'/></td>
 						</tr>";
 						$aux = $iter;
 						$iter = $iter2;
