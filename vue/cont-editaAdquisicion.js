@@ -417,7 +417,8 @@ var app = new Vue({
         },
 
         seleccionarCuenta: function(cuentaSelec){
-            if(cuentaSelec[5] == 'Auxiliar'){
+            console.log(cuentaSelec);
+            if(cuentaSelec[5] == 'AUXILIAR' || cuentaSelec[5] == 'Auxiliar' || cuentaSelec[5] == 'auxiliar'){
                 this.cuenta = cuentaSelec [0];
                 this.nombreCuenta = cuentaSelec [1];
                 this.debcred = cuentaSelec [2];
@@ -429,7 +430,7 @@ var app = new Vue({
         },
 
         seleccionarCuentaDebito: function(cuentaSelec){
-            if(cuentaSelec[5] == 'Auxiliar'){
+            if(cuentaSelec[5] == 'AUXILIAR' || cuentaSelec[5] == 'Auxiliar' || cuentaSelec[5] == 'auxiliar'){
                 this.cuentaDebito = cuentaSelec [0];
                 this.nombreCuentaDebito = cuentaSelec [1];
                 this.debcred2 = cuentaSelec [2];
