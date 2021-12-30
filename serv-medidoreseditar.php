@@ -1,10 +1,11 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
 	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8"); 
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	$scroll = $_GET['scrtop'];
@@ -17,143 +18,78 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
+		<meta http-equiv="Content-type" content="text/html; charset=utf8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="css/calendario.js"></script>
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
 		<script type="text/javascript" src="css/programas.js"></script>
-		<style>
-			.onoffswitch
-			{
-				position: relative; width: 71px;
-				-webkit-user-select:none;
-				-moz-user-select:none;
-				-ms-user-select: none;
-			}
-			.onoffswitch-checkbox {display: none;}
-			.onoffswitch-label
-			{
-				display: block;
-				overflow: hidden;
-				cursor: pointer;
-				border: 2px solid #DDE6E2;
-				border-radius: 20px;
-			}
-			.onoffswitch-inner
-			{
-				display: block;
-				width: 200%;
-				margin-left: -100%;
-				transition: margin 0.3s ease-in 0s;
-			}
-			.onoffswitch-inner:before, .onoffswitch-inner:after
-			{
-				display: block;
-				float: left;
-				width: 50%;
-				height: 23px;
-				padding: 0;
-				line-height: 23px;
-				font-size: 14px;
-				color: white;
-				font-family: Trebuchet, Arial, sans-serif;
-				font-weight: bold;
-				box-sizing: border-box;
-			}
-			.onoffswitch-inner:before
-			{
-				content: "SI";
-				padding-left: 10px;
-				background-color: #51C3E0;
-				color: #FFFFFF;
-			}
-			.onoffswitch-inner:after
-			{
-				content: "NO";
-				padding-right: 10px;
-				background-color: #EEEEEE; color: #999999;
-				text-align: right;
-			}
-			.onoffswitch-switch 
-			{
-				display: block;
-				width: 17px;
-				margin: 3px;
-				background: #FFFFFF;
-				position: absolute;
-				top: 0;
-				bottom: 0;
-				right: 44px;
-				border: 2px solid #DDE6E2;
-				border-radius: 20px;
-				transition: all 0.3s ease-in 0s;
-			}
-			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-inner {margin-left: 0;}
-			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-switch {right: 0px;}
-		</style>
+		<script type="text/javascript" src="css/calendario.js"></script>
 
 		<script>
-			function despliegamodalm(_valor,_tip,mensa,pregunta)
-			{
-				document.getElementById("bgventanamodalm").style.visibility=_valor;
-
-				if(_valor == "hidden")
-				{
-					document.getElementById('ventanam').src = "";
-				}
-				else
-				{
-					switch(_tip)
-					{
-						case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
-						case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-						case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":	document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
-					}
-				}
-			}
-
-			function funcionmensaje(){}
-
-			function respuestaconsulta(pregunta)
-			{
-				switch(pregunta)
-				{
-					case "1":	
-						document.form2.oculto.value='2';
-						document.form2.submit();
-						break;
-				}
-			}
-
 			function guardar()
 			{
 				var validacion01 = document.getElementById('codban').value;
-				var validacion02 = document.getElementById('nomban').value;
+				var validacion02 = document.getElementById('serial').value;
+				var validacion03 = document.getElementById('fecha').value;
 
-				if (validacion01.trim() != '' && validacion02.trim()) 
+				if (validacion01.trim() != '')
 				{
-					despliegamodalm('visible','4','Esta Seguro de Modificar','1');
-				}
-				else 
-				{
-					despliegamodalm('visible','2','Falta informaci&oacute;n para Modificar el Medidor');
-				}
-			}
+					if (validacion02.trim() != '')
+					{
+						if (validacion03.trim() != '')
+						{
+							Swal.fire({
+								icon: 'question',
+								title: 'Seguro que quieres guardar?',
+								showDenyButton: true,
+								confirmButtonText: 'Guardar',
+								denyButtonText: 'Cancelar',
+								}).then((result) => {
+								if (result.isConfirmed) {
+									document.form2.oculto.value='2';
+									document.form2.submit();
+								} else if (result.isDenied) {
+									Swal.fire('Guardar cancelado', '', 'info')
+								}
+							});
+						}
+						else
+						{
+							Swal.fire({
+								icon: 'warning',
+								title: 'Falta información',
+								text: 'La fecha esta vacia'
+							});
 
-			function cambiocheck()
-			{
-				if(document.getElementById('myonoffswitch').value == 'S')
-				{
-					document.getElementById('myonoffswitch').value = 'N';
+							document.form2.fecha.focus();
+							document.form2.fecha.select();
+						}
+					}
+					else
+					{
+						Swal.fire({
+							icon: 'warning',
+							title: 'Falta información',
+							text: 'El serial esta vacio'
+						});
+
+						document.form2.serial.focus();
+						document.form2.serial.select();
+					}
 				}
 				else
 				{
-					document.getElementById('myonoffswitch').value = 'S';
+					Swal.fire({
+						icon: 'warning',
+						title: 'Falta información',
+						text: 'Codigo vació error en guardado'
+					});
 				}
-				document.form2.submit();
 			}
 
 			function iratras(scrtop, numpag, limreg, filtro)
@@ -162,35 +98,41 @@
 				location.href="serv-medidoresbuscar.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+ "&filtro="+filtro;
 			}
 
-			function adelante(scrtop, numpag, limreg, filtro)
+			function adelante(scrtop, numpag, limreg, filtro, next)
 			{
 				var maximo = document.getElementById('maximo').value;
 				var actual = document.getElementById('codban').value;
-				actual = parseFloat(actual) + 1;
 
-				if(actual <= parseFloat(maximo))
+				if(parseFloat(maximo)>parseFloat(actual))
 				{
 					if(actual < 10)
 					{
 						actual = "0" + actual;
 					}
-					location.href="serv-medidoreseditar.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
+
+					document.getElementById('oculto').value = '1';
+					document.getElementById('codban').value = next;
+					var actual = document.getElementById('codban').value;
+					location.href="serv-medidoreseditar.php?idban="+actual+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 				}
 			}
 
 			function atrasc(scrtop, numpag, limreg, filtro, prev)
 			{
-				var minimo = document.getElementById('minimo').value;
-				var actual = document.getElementById('codban').value;
-				actual = parseFloat(actual) - 1;
+				var minimo=document.getElementById('minimo').value;
+				var actual=document.getElementById('codban').value;
 
-				if(actual >= parseFloat(minimo))
+				if(parseFloat(minimo)<parseFloat(actual))
 				{
 					if(actual < 10)
 					{
 						actual = "0" + actual;
 					}
-					location.href="serv-medidoreseditar.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
+
+					document.getElementById('oculto').value = '1';
+					document.getElementById('codban').value = prev;
+					var actual = document.getElementById('codban').value;
+					location.href="serv-medidoreseditar.php?idban="+actual+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 				}
 			}
 		</script>
@@ -242,36 +184,40 @@
 				if(@$_POST['oculto'] == "")
 				{
 					$sqlr = "SELECT MIN(id), MAX(id) FROM srvmedidores";
-
 					$res = mysqli_query($linkbd,$sqlr);
-
 					$r = mysqli_fetch_row($res);
 
 					$_POST['minimo'] = $r[0];
 					$_POST['maximo'] = $r[1];
 
-					$sqlr = " SELECT * FROM srvmedidores WHERE id='".$_GET['idban']."' ";
+					//Siguiente 	
+					$sqln = "SELECT id FROM srvmedidores WHERE id > '$_GET[idban]' ORDER BY id ASC LIMIT 1";
+					$resn = mysqli_query($linkbd,$sqln);
+					$row = mysqli_fetch_row($resn);
+					$next = $row[0];
 
+					//Anterior
+					$sqlp = "SELECT id FROM srvmedidores WHERE id < '$_GET[idban]' ORDER BY id DESC LIMIT 1";
+					$resp = mysqli_query($linkbd,$sqlp);
+					$row = mysqli_fetch_row($resp);
+					$prev = $row[0];
+
+					$sqlr = " SELECT fabricante, marca, serial, id_servicio, fecha_activacion FROM srvmedidores WHERE id='".$_GET['idban']."' ";
 					$resp = mysqli_query($linkbd,$sqlr);
-
 					$row = mysqli_fetch_row($resp); 
 					
-					$_POST['codban']      = $row[0];
-					$_POST['nomban']      = $row[1];
-					$_POST['vfabri']      = $row[2];
-					$_POST['vmarca']      = $row[3];
-					$_POST['vserial']     = $row[4];
-					$_POST['vrefe']       = $row[5];
-					$_POST['vdiam']       = $row[6];
-					$_POST['fecha']       = date('d/m/Y',strtotime($row[7]));
-					$_POST['novedad']     = $row[8];
-					$_POST['onoffswitch'] = $row[10];
+					$_POST['codban']     = $_GET['idban'];
+					$_POST['fabricante'] = $row[0];
+					$_POST['marca']      = $row[1];
+					$_POST['serial']     = $row[2];
+					$_POST['idServicio'] = $row[3];
+					$_POST['fecha']      = $row[4];
 				}
 			?>
 
-			<table class="inicio">
+			<table class="inicio grande">
 				<tr>
-					<td class="titulos" colspan="8">.: Editar Medidores</td>
+					<td class="titulos" colspan="6">.: Ingresar Medidor</td>
 
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
@@ -280,82 +226,67 @@
 					<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
 
 					<td style="width:15%;">
-						<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['codban'];?>" style="width:100%;height:30px;text-align:center;" readonly/>
-					</td>
+						<a href="#" onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro, $prev"; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
 
-					<td class="tamano01" style="width:3cm;">Descripci&oacute;n:</td>
-					
-					<td colspan="5">
-						<input type="text" name="nomban" id="nomban" value="<?php echo @$_POST['nomban'];?>" style="width:100%;height:30px"/>
-					</td>
-				</tr>
+						<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['codban'];?>" style="width:80%;height:30px;text-align:center;" readonly/>
 
-				<tr>
-					<td class="tamano01" style="width:3cm;">Fabricante:</td>
-
-					<td>
-						<input type="text" name="vfabri" id="vfabri" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['vfabri'];?>" style="width:100%;height:30px;"/>
-					</td>
-
-					<td class="tamano01" style="width:3cm;">Marca:</td>
-
-					<td style="width:15%;">
-						<input type="text" name="vmarca" id="vmarca" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['vmarca'];?>" style="width:100%;height:30px;"/>
+						<a href="#" onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro, $next" ?>);"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
 					</td>
 
 					<td class="tamano01" style="width:3cm;">Serial:</td>
 
-					<td colspan="3">
-						<input type="text" name="vserial" id="vserial" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['vserial'];?>" style="width:100%;height:30px;"/>
+					<td style="width: 15%;">
+						<input type="text" name="serial" id="serial" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['serial'];?>" style="width:98%;height:30px;"/>
+					</td>
+
+					<td class="tamano01" style="width:3cm;">Fabricante:</td>
+
+					<td>
+						<input type="text" name="fabricante" id="fabricante" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['fabricante'];?>" style="width:98%;height:30px;"/>
 					</td>
 				</tr>
 
 				<tr>
-					<td class="tamano01" style="width:3cm;">Referencia:</td>
-
-					<td>
-						<input type="text" name="vrefe" id="vrefe" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['vrefe'];?>" style="width:100%;height:30px;"/>
-					</td>
-
-					<td class="tamano01" style="width:3cm;">diametro:</td>
+					<td class="tamano01" style="width:3cm;">Marca:</td>
 
 					<td style="width:15%;">
-						<input type="text" name="vdiam" id="vdiam" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['vdiam'];?>" style="width:100%;height:30px;"/>
+						<input type="text" name="marca" id="marca" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['marca'];?>" style="width:90%;height:30px;"/>
 					</td>
 
-					<td class="tamano01" style="width:3cm;">Activaci&oacute;n:</td>
+					<td class="tamano01" style="width: 3cm;">Servicio:</td>
 
 					<td>
-						<input type="text" name="fecha" value="<?php echo @ $_POST['fecha'];?>" maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;" readonly/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:25px;"></a>
+						<select name="idServicio" id="idServicio" style="width:98%" class="centrarSelect">
+							<option class="aumentarTamaño" value="-1">Seleccione un servicio</option>  
+							<?php
+								$sqlr="SELECT id,nombre FROM srvservicios";
+								$resp = mysqli_query($linkbd,$sqlr);
+
+								while ($row = mysqli_fetch_row($resp))
+								{
+									if($_POST['idServicio']==$row[0])
+									{
+										echo "<option class='aumentarTamaño' style='text-transform:uppercase;' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									}
+									else
+									{
+										echo "<option class='aumentarTamaño' style='text-transform:uppercase;'	 value='$row[0]'>$row[0] - $row[1]</option>no";
+									}
+								}
+							?>
+						</select>
 					</td>
 
-					<td class="tamano01" style="width:3cm;">Estado:</td>
+					<td class="tamano01" style="width:3cm;">Fecha Activación:</td>
 
-					<td>
-						<div class="onoffswitch">
-							<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@ $_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
-							<label class="onoffswitch-label" for="myonoffswitch">
-								<span class="onoffswitch-inner"></span>
-								<span class="onoffswitch-switch"></span>
-							</label>
-						</div>
+					<td style="width: 15%;">
+						<input type="text" name="fecha" id="fecha" value="<?php echo @ $_POST['fecha']?>" maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;width:85%;" readonly/>
+
+						<a href="#" onClick="displayCalendarFor('fecha');" title="Calendario">
+								<img src="imagenes/calendario04.png" style="width:25px;">
+						</a>
 					</td>
 				</tr>
-
-				<?php 
-					if($_POST['onoffswitch'] == '' || $_POST['onoffswitch'] == 'N') 
-					{
-				?>
-						<tr>
-							<td class="tamano01" style="width:3cm;">Novedad:</td>
-
-							<td>
-								<input type="text" name="novedad" id="novedad" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['novedad'];?>" style="width:100%;height:30px;"/>
-							</td>
-						</tr>
-				<?php 
-					}
-				?>
 			</table>
 
 			<input type="hidden" name="maximo" id="maximo" value="<?php echo @ $_POST['maximo']?>"/>
@@ -374,28 +305,33 @@
 						$valest = 'S';
 					}
 
-					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
-					$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$f);
+					$fecha = "$f[3]-$f[2]-$f[1]";
 
-					if ($_POST['onoffswitch'] == 'S') 
+					$queryMedidores = "UPDATE srvmedidores SET fabricante = '$_POST[fabricante]', marca = '$_POST[marca]', serial = '$_POST[serial]', fecha_activacion = '$fecha' WHERE id = '$_GET[idban]'";
+
+					if (mysqli_query($linkbd,$queryMedidores))
 					{
-						$sqlr = " UPDATE srvmedidores SET fabricante='".$_POST['vfabri']."',marca='".$_POST['vmarca']."', serial='".$_POST['vserial']."',referencia='".$_POST['vrefe']."',diametro='".$_POST['vdiam']."', novedad='".$_POST['novedad']."', fecha_activacion='$fechaf',estado='$valest' WHERE id='".$_POST['codban']."' ";
+						echo "
+							<script>
+								var x = window.location.href;
+
+								Swal.fire({
+									icon: 'success',
+									title: 'Guardado exitoso!',
+									}).then((result) => {
+									if (result.value) {
+										document.location.href = x;
+									} 
+								})
+							</script>";
 					}
 					else
 					{
-						if ($_POST['novedad']!='') 
-						{
-							$sqlr = " UPDATE srvmedidores SET fabricante='".$_POST['vfabri']."',marca='".$_POST['vmarca']."', serial='".$_POST['vserial']."',referencia='".$_POST['vrefe']."',diametro='".$_POST['vdiam']."', fecha_activacion='$fechaf', novedad='".$_POST['novedad']."', asignacion='N', estado='$valest' WHERE id='".$_POST['codban']."' ";
-						}
-					}
-					
-					if (!mysqli_query($linkbd,$sqlr))
-					{
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";
-					}
-					else 
-					{
-						echo "<script>despliegamodalm('visible','3','Se ha editado con Exito');</script>";
+						echo"
+						<script>
+							Swal.fire('Error en el guardar', '', 'error');
+						</script>";
 					}
 				}
 			?>

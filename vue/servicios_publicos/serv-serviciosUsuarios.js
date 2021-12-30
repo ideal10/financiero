@@ -4,11 +4,12 @@ var app = new Vue({
         cod_usuario: '',
         idCliente: '',
         showModalUsuarios: false,
-        usuarios: []
+        usuarios: [],
     },
 
     mounted: function(){
-        
+
+        this.usuariosDisponibles();
     },
 
     methods: 
@@ -18,12 +19,12 @@ var app = new Vue({
             app.showModalUsuarios = true;
         },
 
-        usuariosDisponibles: function()
+        usuariosDisponibles: async function()
         {
-            axios.post('vue/servicios_publicos/serv-serviciosUsuarios.php')
+            await axios.post('vue/servicios_publicos/serv-serviciosUsuarios.php')
             .then((response) => {
-                
+                console.log(response);       
             });
-        }
+        },
     }
 });

@@ -1,10 +1,11 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
 	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8"); 
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -12,13 +13,16 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-		<meta http-equiv="Content-type" content="text/html;" charset="iso-8859-1"/>
+		<meta http-equiv="Content-type" content="text/html;" charset="utf8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
 		<script type="text/javascript" src="css/programas.js"></script>
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">	
+
 		<script>
 			function verUltimaPos(idcta, filas, filtro)
 			{
@@ -82,17 +86,25 @@
 				document.form2.submit();
 			}
 
-			function cambioswitch(id,valor)
+			function remove(item)
 			{
-				document.getElementById('idestado').value = id;
-				if(valor == 1)
-				{
-					despliegamodalm('visible','4','Desea activar este Estrato','1');
-				}
-				else
-				{
-					despliegamodalm('visible','4','Desea Desactivar este Estrato','2');
-				}
+				Swal.fire({
+					title: 'Esta seguro de eliminar?',
+					text: "¡No podrás revertir esto!",
+					icon: 'warning',
+					showCancelButton: true,
+					confirmButtonColor: '#3085d6',
+					cancelButtonColor: '#d33',
+					confirmButtonText: 'Si, eliminarlo!',
+					cancelButtonText: 'Cancelar'
+					}).then((result) => {
+					if (result.isConfirmed) {
+						
+						document.getElementById('delete').value = item;
+                        document.form2.oculto.value = '3';
+                        document.form2.submit();
+					}
+				})
 			}
 		</script>
 
@@ -184,53 +196,39 @@
 			<input type="hidden" name="numpos" id="numpos" value="<?php echo @$_POST['numpos'];?>"/>
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo @$_POST['nummul'];?>"/>
 			<input type="hidden" name="oculto" id="oculto" value="1">
-			<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo @$_POST['cambioestado'];?>">
-			<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo @$_POST['nocambioestado'];?>">
-			<input type="hidden" name="idestado" id="idestado" value="<?php echo @$_POST['idestado'];?>">
+			<input type='hidden' name='delete' id='delete' value="<?php echo @$_POST['delete'];?>"/>
 
 			<?php
-				if(@ $_POST['cambioestado'] != "")
+				if ($_POST['oculto'] == '3')
 				{
-					if(@ $_POST['cambioestado'] == "1")
+					$id = $_POST['delete'];
+					$query = "DELETE FROM srvmedidores WHERE id = '$id'";
+					
+					if (mysqli_query($linkbd,$query)) 
 					{
-						$sqlr = " UPDATE srvmedidores SET estado='S' WHERE id='".$_POST['idestado']."' ";
-						
-						mysqli_query($linkbd,$sqlr);
+						echo "
+							<script>
+								Swal.fire({
+									icon: 'success',
+									title: 'Eliminado!',
+									text: 'El servicio fue eliminado'
+									}).then((result) => {
+									if (result.value) {
+										document.location.href = 'serv-medidoresbuscar.php';
+									} 
+								})
+							</script>";
 					}
-					else
-					{
-						$sqlr = " UPDATE srvmedidores SET estado='N' WHERE id='".$_POST['idestado']."' ";
-
-						mysqli_query($linkbd,$sqlr);
-					}
-
-					echo"<script>document.form2.cambioestado.value=''</script>";
-				}
-
-				if(@ $_POST['nocambioestado'] != "")
-				{
-					if(@ $_POST['nocambioestado'] == "1")
-					{
-						$_POST['lswitch1'][$_POST['idestado']] = 1;
-					}
-					else 
-					{
-						$_POST['lswitch1'][$_POST['idestado']] = 0;
-					}
-					echo"
-					<script>
-						document.form2.nocambioestado.value=''
-					</script>";
 				}
 			?>
 
 			<table class="inicio">
 				<tr>
-					<td class="titulos" colspan="4">:: Buscar Medidores</td>
+					<td class="titulos" colspan="5">:: Buscar Medidores</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
 				<tr >
-					<td class="tamano01" style='width:4cm;'>:: C&oacute;digo o Descripci&oacute;n:</td>
+					<td class="tamano01" style='width:4cm;'>:: Código o Serial:</td>
 					<td ><input type="search" name="nombre" id="nombre" value="<?php echo @ $_POST['nombre'];?>" style='width:100%;height:30px;'/></td>
 					<td style="padding-bottom:0px"><em class="botonflecha" onClick="limbusquedas();">Buscar</em></td>
 					<td></td>
@@ -241,7 +239,7 @@
 			<?php
 				if (@ $_POST['nombre'] != "")
 				{
-					$crit1="WHERE concat_ws(' ',id,descripcion) LIKE '%".$_POST['nombre']."%'";
+					$crit1="WHERE concat_ws(' ',id,serial) LIKE '%".$_POST['nombre']."%'";
 				}
 				else 
 				{
@@ -249,9 +247,7 @@
 				}
 
 				$sqlr = " SELECT * FROM srvmedidores $crit1 ";
-
 				$resp = mysqli_query($linkbd,$sqlr);
-
 				$_POST['numtop'] = mysqli_num_rows($resp);
 
 				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
@@ -263,8 +259,7 @@
 					$cond2 = "LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
 				}
 
-				$sqlr = " SELECT * FROM srvmedidores $crit1 ORDER BY CONVERT(id, SIGNED INTEGER) DESC $cond2 ";
-
+				$sqlr = " SELECT * FROM srvmedidores $crit1 ORDER BY id DESC $cond2 ";
 				$resp = mysqli_query($linkbd,$sqlr);
 
 				$con = 1;
@@ -298,31 +293,30 @@
 				echo "
 					<table class='inicio'>
 						<tr>
-							<td colspan='10' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='6' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
-							<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-								<option value='10'"; if (@ $_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
-								<option value='20'"; if (@ $_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
-								<option value='30'"; if (@ $_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
-								<option value='50'"; if (@ $_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
-								<option value='100'"; if (@ $_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
-								<option value='-1'"; if (@ $_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
-							</select>
-						</td>
+								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
+									<option value='10'"; if (@ $_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
+									<option value='20'"; if (@ $_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
+									<option value='30'"; if (@ $_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
+									<option value='50'"; if (@ $_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
+									<option value='100'"; if (@ $_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
+									<option value='-1'"; if (@ $_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
+								</select>
+							</td>
 						</tr>
-						<tr><td colspan='9'>Medidores Encontrados: ".$_POST['numtop']."</td></tr>
+
 						<tr>
-							<td class='titulos2' style='width:2%;'>Item</td>
-							<td class='titulos2' style='width:2%;'>C&oacute;digo</td>
-							<td class='titulos2' style='width:10%;'>Descripci&oacute;n</td>
-							<td class='titulos2' style='width:10%;'>Fabricante</td>
-							<td class='titulos2' style='width:10%;'>Marca</td>
-							<td class='titulos2' style='width:10%;'>Serial</td>
-							<td class='titulos2' style='width:10%;'>Referencia</td>
-							<td class='titulos2' style='width:5%;'>Diametro</td>
-							<td class='titulos2' style='width:10%;'>Activaci&oacute;n</td>
-							<td class='titulos2' style='width:10%;'>Novedad</td>
-							<td class='titulos2' colspan='2' style='width:7%;' >Estado</td>
+							<td colspan='9'>Medidores Encontrados: ".$_POST['numtop']."</td>
+						</tr>
+						<tr class='titulos2' style='text-align:center;'>
+							<td>Codigo</td>
+							<td>Serial</td>
+							<td>Fabricante</td>
+							<td>Marca</td>
+							<td>Servicio</td>
+							<td style='width:10%'>Fecha de activación</td>
+							<td style='width:7%;'>Eliminar</td>
 						</tr>";
 
 						$iter = 'saludo1a';
@@ -332,19 +326,6 @@
 						while ($row = mysqli_fetch_row($resp))
 						{
 							$con2 = $con + $_POST['numpos'];
-
-							if($row[10] == 'S')
-							{
-								$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
-								$coloracti = "#0F0";
-								$_POST['lswitch1'][$row[0]] = 0;
-							}
-							else
-							{
-								$imgsem = "src='imagenes/sema_rojoON.jpg' title='Inactivo'";
-								$coloracti = "#C00";
-								$_POST['lswitch1'][$row[0]] = 1;
-							}
 
 							if($gidcta != "")
 							{
@@ -362,25 +343,38 @@
 								$estilo = "";
 							}
 
+							//servicio
+							if ($row[4] != 0)
+							{
+								$queryServicio = "SELECT nombre FROM srvservicios WHERE id = '$row[4]'";
+								$respServicio = mysqli_query($linkbd,$queryServicio);
+								$rowServicio = mysqli_fetch_row($respServicio);
+
+								$nombreServicio = $rowServicio[0];
+							}
+							else
+							{
+								$nombreServicio = "SIN SERVICIO";
+							}
+
 							$idcta = "'$row[0]'";
 							$numfil = "'$filas'";
 							$filtro = "'".@ $_POST['nombre']."'";
 							
 							echo"
-								<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
-								<td class='icoop'>$con2</td>
-								<td class='icoop'>$row[0]</td>
-								<td class='icoop'>$row[1]</td>
-								<td class='icoop'>$row[2]</td>
-								<td class='icoop'>$row[3]</td>
-								<td class='icoop'>$row[4]</td>
-								<td class='icoop'>$row[5]</td>
-								<td class='icoop'>$row[6]</td>
-								<td class='icoop'>$row[7]</td>
-								<td class='icoop'>$row[8]</td>
-								<td class='icoop' style='text-align:center;'><img $imgsem style='width:20px'/></td>
-								
-							</tr>";
+								<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; text-align:center; $estilo'>
+									<td>$row[0]</td>
+									<td>$row[3]</td>
+									<td>$row[1]</td>
+									<td>$row[2]</td>
+									<td>$nombreServicio</td>
+									<td>$row[5]</td>
+									<td style='text-align:center;'>
+										<a onClick='remove($row[0]);' style='cursor:pointer;'>
+											<img src='imagenes/newdelete.png' style='height:30px;' title='Eliminar'>
+										</a>
+                                	</td>
+								</tr>";
 
 							$con += 1;
 							$aux = $iter;

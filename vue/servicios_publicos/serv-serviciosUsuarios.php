@@ -1,7 +1,8 @@
 <?php
+
     require_once '../../comun.inc';
     require '../../funciones.inc';
-    require 'funcionesSP.inc.php';
+    require '../../funcionesSP.inc.php';
 
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -16,7 +17,29 @@
 
     if($action == 'show')
     {
-        $queryClientes = "SELECT id FROM srvclientes WHERE estado = 'S'";
+        $usuarios = array();
+        $nombre = array();
+        
+        $queryClientes = "SELECT id, id_tercero, cod_usuario, id_estrato FROM srvclientes WHERE estado = 'S'";
+        $respClientes = mysqli_query($linkbd, $queryClientes);
+        while ($rowClientes = mysqli_fetch_row($respClientes))
+        {
+            
+            $direccion = '';
+            $estrato = '';
+            array_push($usuarios, $rowClientes[2]);
+            array_push($nombre, encuentraNombreTerceroConIdCliente($rowClientes[0]));
+            array_push($usuarios, $nombre);
+            // $direccion = encuentraDireccionConIdCliente($rowClientes['id']);
+            // $estrato = buscarNombreEstrato($rowClientes['id_estrato']);
+    
+            
+            // array_push($usuarios, $nombre);
+            // array_push($usuarios, $direccion);  
+            // array_push($usuarios, $estrato);
+        }
+        
+        $out['usuarios'] = $usuarios;
     }
 
     header("Content-type: application/json");
