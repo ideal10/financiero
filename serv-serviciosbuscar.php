@@ -50,20 +50,6 @@
 				}
 			}
 
-			function cambioswitch(id,valor)
-			{
-				document.getElementById('idestado').value = id;
-
-				if(valor == 1)
-				{
-					despliegamodalm('visible','4','Desea activar este servicio','1');
-				}
-				else
-				{
-					despliegamodalm('visible','4','Desea desactivar este servicio','2');
-				}
-			}
-
 			function remove(item)
 			{
 				Swal.fire({

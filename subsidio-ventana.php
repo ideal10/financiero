@@ -64,9 +64,9 @@
 					<td width="10%" class="titulos2" >C&oacute;digo</td>
 					<td width="30%" class="titulos2" >Nombre</td>
 					<td width="10%" class="titulos2" >Servicio</td>	  
-					<td width="20%" class="titulos2" >Estrato</td>
+					<td width="15%" class="titulos2" >Estrato</td>
                     <td width="10%" class="titulos2" >Porcentaje Descuento</td>
-                    <td width="10%" class="titulos2" >Valor Descuento</td>
+					<td width="8%" class="titulos2" >Vigencia</td>
 				</tr>
 				<?php
 				$vigusu=vigencia_usuarios($_SESSION['cedulausu']); 
@@ -80,7 +80,7 @@
 					
 					$maxVersion = ultimaVersionIngresosCCPET();
 
-					$sqlr = "SELECT id,nombre,id_servicio,id_estrato,porcentaje,valor FROM srvsubsidios WHERE estado = 'S' $cond";
+					$sqlr = "SELECT id,nombre,id_servicio,id_estrato,porcentaje,vigencia FROM srvsubsidios WHERE estado = 'S' $cond";
 					
 					$resp = mysqli_query($link,$sqlr);			
 
