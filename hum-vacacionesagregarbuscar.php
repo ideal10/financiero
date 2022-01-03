@@ -1,25 +1,25 @@
-<?php //V 1000 12/12/16 ?> 
-<?php 
+<?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
-	header("Content-Type: text/html;charset=iso-8859-1");
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="ie=edge"/>
 		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-        <script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
-        <script>
+		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
+		<script>
 			var ctrlPressed = false;
 			var tecla01 = 16, tecla02 = 80, tecla03 = 81;
 			$(document).keydown(
@@ -59,7 +59,7 @@
 						case "3":
 							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
 						case "4":
-							document.getElementById('ventanam').src="ventana-consulta2.php?titulos="+mensa+"&idresp="+pregunta;break;	
+							document.getElementById('ventanam').src="ventana-consulta2.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
 			}
@@ -98,99 +98,90 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-    		<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
-    		<tr><?php menu_desplegable("hum");?></tr>
+			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta">
-                    <a href='hum-vacacionesagregar.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-                    <a class="mgbt"><img src="imagenes/guardad.png"/></a>
-                    <a class="mgbt"><img src="imagenes/buscad.png"/></a>
-                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
-                    <a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-                    <a href='hum-menunomina.php' class='mgbt'><img src='imagenes/iratras.png' title="Atr&aacute;s"/></a>
-                </td>
-        	</tr>
-     	</table>
-        <div id="bgventanamodalm" class="bgventanamodalm">
-            <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
-                </IFRAME>
-            </div>
-        </div>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-vacacionesagregar.php'" class="mgbt"><img src="imagenes/guardad.png" class="mgbt1"><img src="imagenes/buscad.png" class="mgbt1"><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src='imagenes/iratras.png' title="Atr&aacute;s" onClick="location.href='hum-menunomina.php'" class="mgbt"></td>
+			</tr>
+		</table>
+		<div id="bgventanamodalm" class="bgventanamodalm">
+			<div id="ventanamodalm" class="ventanamodalm">
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"></IFRAME>
+			</div>
+		</div>
  		<form name="form2" method="post" action="">
 			<?php
-                if($_POST[oculto]=="")
-                {
-                    $_POST[numpos]=0;$_POST[numres]=10;$_POST[nummul]=0;
-                    $_POST[idestado]=$_POST[iddeshacer]=0;
-                    $_POST[vardeshacer]="N";
-                }
-                if($_POST[cambioestado]!="")
-                    {
-                        if($_POST[cambioestado]=="1")
-                        {
-                            $sqlr="UPDATE hum_vacaciones SET estado='S' WHERE num_vaca='$_POST[idestado]'";
-                            mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
-                            $sqlr="UPDATE  hum_vacaciones_det SET estado='S' WHERE num_vaca='$_POST[idestado]' AND estado!='D'";
-                            mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
-                        }
-                        else 
-                        {
-                            $sqlr="UPDATE hum_vacaciones SET estado='N' WHERE num_vaca='$_POST[idestado]'";
-                            mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
-                            $sqlr="UPDATE  hum_vacaciones_det SET estado='N' WHERE num_vaca='$_POST[idestado]' AND estado!='D'";
-                            mysql_fetch_row(mysql_query($sqlr,$linkbd));
-                        }
-                        echo"<script>document.form2.cambioestado.value=''</script>";
-                    }
-                    if($_POST[nocambioestado]!="")
-                    {
-                        if($_POST[nocambioestado]=="1"){$_POST[lswitch1][$_POST[idestado]]=1;}
-                        else {$_POST[lswitch1][$_POST[idestado]]=0;}
-                        echo"<script>document.form2.nocambioestado.value=''</script>";
-                    }
-                    if($_POST[vardeshacer]!="")
-                    {
-                        $sqlr ="DELETE FROM hum_vacaciones WHERE num_vaca='$_POST[iddeshacer]'";
-                        mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
-                        $sqlr ="DELETE FROM  hum_vacaciones_det WHERE num_vaca='$_POST[iddeshacer]'";
-                        mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
-                        echo"<script>document.form2.vardeshacer.value='N'</script>";
-                        echo"<script>document.form2.iddeshacer.value=''</script>";
-                    }
-            ?>
-            <input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST[iddeshff];?>"/>
-        	<table class="inicio">
-      			<tr>
-        			<td class="titulos" colspan="5">.: Buscar Vacaciones</td>
-                    <td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
-      			</tr>
-               <tr>
-                    <td class="saludo1" style="width:3cm;">Funcionario:</td>
-                    <td style="width:30%;"><input type="search" style="width:100%; height:30px;" name="numero" id="numero" value="<?php echo $_POST[numero];?>" /></td>
-                   <td style="width:10%;"><label class="boton02" onClick="document.form2.submit();">&nbsp;&nbsp;Buscar&nbsp;&nbsp;</label></td>
-                   <td colspan="2"></td>
-                </tr>
-        	</table>
-            <input type="hidden" name="oculto" id="oculto" value="1" />   
-            <input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST[cambioestado];?>"/>
-    		<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST[nocambioestado];?>"/>
-    		<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST[idestado];?>"/> 
-            <input type="hidden" name="iddeshacer" id="iddeshacer" value="<?php echo $_POST[iddeshacer];?>"/> 
-             <input type="hidden" name="vardeshacer" id="vardeshacer" value="<?php echo $_POST[vardeshacer];?>"/>
-            <input type="hidden" name="desdel" id="desdel" value="<?php echo $_POST[desdel];?>"/>
-            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-    		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-       		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
-            <div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">
-            	<?php
-					if ($_POST[numero]!=""){$crit1="WHERE nom_funcionario like '%$_POST[numero]%' ";}
-					else{$crit1=" ";}
+				if($_POST['oculto'] == "")
+				{
+					$_POST['numpos']=0;$_POST['numres']=10;$_POST['nummul']=0;
+					$_POST['idestado']=$_POST['iddeshacer']=0;
+					$_POST['vardeshacer']="N";
+				}
+				if($_POST['cambioestado']!="")
+				{
+					if($_POST['cambioestado']=="1")
+					{
+						$sqlr="UPDATE hum_vacaciones SET estado='S' WHERE num_vaca='".$_POST['idestado']."'";
+						mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+						$sqlr="UPDATE  hum_vacaciones_det SET estado='S' WHERE num_vaca='".$_POST['idestado']."' AND estado!='D'";
+						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+					}
+					else 
+					{
+						$sqlr="UPDATE hum_vacaciones SET estado='N' WHERE num_vaca = '".$_POST['idestado']."'";
+						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+						$sqlr="UPDATE  hum_vacaciones_det SET estado='N' WHERE num_vaca='".$_POST['idestado']."' AND estado != 'D'";
+						mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+					}
+					echo"<script>document.form2.cambioestado.value=''</script>";
+				}
+				if($_POST['nocambioestado']!="")
+				{
+					if($_POST['nocambioestado']=="1"){$_POST['lswitch1'][$_POST['idestado']]=1;}
+					else {$_POST['lswitch1'][$_POST['idestado']]=0;}
+					echo"<script>document.form2.nocambioestado.value=''</script>";
+				}
+				if($_POST['vardeshacer']!="")
+				{
+					$sqlr ="DELETE FROM hum_vacaciones WHERE num_vaca='".$_POST['iddeshacer']."'";
+					mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+					$sqlr ="DELETE FROM  hum_vacaciones_det WHERE num_vaca='".$_POST['iddeshacer']."'";
+					mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+					echo"<script>document.form2.vardeshacer.value='N'</script>";
+					echo"<script>document.form2.iddeshacer.value=''</script>";
+				}
+			?>
+			<input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST['iddeshff'];?>"/>
+			<table class="inicio">
+				<tr>
+					<td class="titulos" colspan="5">.: Buscar Vacaciones</td>
+					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
+				</tr>
+				<tr>
+					<td class="saludo1" style="width:3cm;">Funcionario:</td>
+					<td style="width:30%;"><input type="search" style="width:100%; height:30px;" name="numero" id="numero" value="<?php echo $_POST['numero'];?>" /></td>
+					<td colspan="2" style="padding-bottom:0px"><em class="botonflecha" onClick="document.form2.submit();">Buscar</em></td>
+					<td colspan="2"></td>
+				</tr>
+			</table>
+			<input type="hidden" name="oculto" id="oculto" value="1" />
+			<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado'];?>"/>
+			<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>"/>
+			<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado'];?>"/> 
+			<input type="hidden" name="iddeshacer" id="iddeshacer" value="<?php echo $_POST['iddeshacer'];?>"/> 
+			 <input type="hidden" name="vardeshacer" id="vardeshacer" value="<?php echo $_POST['vardeshacer'];?>"/>
+			<input type="hidden" name="desdel" id="desdel" value="<?php echo $_POST['desdel'];?>"/>
+			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
+			<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">
+			<?php
+				if ($_POST['numero']!=""){$crit1="WHERE nom_funcionario like '%".$_POST['numero']."%' ";}
+				else{$crit1=" ";}
 					$sqlr="
 					SELECT num_vaca,nom_funcionario,meses,vigencia,dias_total,valor_total,estado FROM hum_vacaciones $crit1";
-					$resp = mysql_query($sqlr,$linkbd);
-					$_POST[numtop]=mysql_num_rows($resp);
+					$resp = mysqli_query($linkbd,$sqlr);
+					$_POST['numtop']=mysqli_num_rows($resp);
 					$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
                     $cond2="";
 					if ($_POST[numres]!="-1"){$cond2="LIMIT $_POST[numpos], $_POST[numres]"; }

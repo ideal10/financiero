@@ -260,7 +260,7 @@
 					while ($row = mysqli_fetch_row($resp)) 
 					{
 						$numfil = $filas;
-						$idcta = $tablavariables[$x]['num_inca'];
+						$idcta = $row[0];
 						$sqlrti = "SELECT valor_inicial FROM dominios WHERE tipo = 'S' AND nombre_dominio LIKE 'LICENCIAS' AND valor_final = '$row[10]'";
 						$respti = mysqli_query($linkbd,$sqlrti);
 					 	$rowti = mysqli_fetch_row($respti);

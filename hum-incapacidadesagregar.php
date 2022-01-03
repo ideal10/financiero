@@ -5,7 +5,7 @@
 	require "funciones.inc";
 	require "conversor.php";
 	sesion();
-	$linkbd=conectar_v7();
+	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag(@$_GET['codpag'],@$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
@@ -16,8 +16,8 @@
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="ie=edge"/>
 		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
-		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<script type="text/javascript" src="css/calendario.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
@@ -34,7 +34,7 @@
 				}
 				else{despliegamodalm('visible','2','Falta asignar detalles a la incapacidad');}
 				
- 			}
+			}
 			function validar(formulario){document.form2.submit();}
 			function buscater(e)
 			{
@@ -43,7 +43,7 @@
 					document.form2.bt.value='1';
 					document.form2.submit();
 				}
- 			}
+			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
@@ -59,7 +59,7 @@
 						case "3":
 							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
 						case "4":
-							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
 			}
@@ -117,7 +117,6 @@
 						else{despliegamodalm('visible','2','Falta asignar el mes');}
 					}
 					else{despliegamodalm('visible','2','Falta asignar tipo de incapacidad');}
-				
 				}
 				else{despliegamodalm('visible','2','Falta activar la vigencia actual');}
 			}
@@ -215,7 +214,7 @@
 				<tr>
 					<td class="saludo1">Funcionario:</td>
 					<td><input type="text" id="tercero" name="tercero" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['tercero']?>" onChange="buscater(event)" style="width:100%;" class="colordobleclik" autocomplete="off" onDblClick="despliegamodal2('visible');"></td>
-					<td colspan="4"><input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST['ntercero']?>" style="width: 100%;"readonly/></td> 
+					<td colspan="4"><input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST['ntercero']?>" style="width: 100%;"readonly/></td>
 					<input type="hidden" name="bt" id="bt" value="0"/>
 				</tr>
 				<tr>
@@ -318,13 +317,13 @@
 						</div>
 					</td>
 				</tr>
-				<tr>
-					<td><label class="boton01" onClick="fagregar();">&nbsp;&nbsp;Agregar&nbsp;&nbsp;</label></td>
+				<tr >
+					<td style="height:35px;"><em class="botonflecha" onClick="fagregar();">Agragar</em></td>
 				</tr>
 			</table>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
 			<input type="hidden" name="salmin" id="salmin"  value="<?php echo $_POST['salmin']?>"/>
-			<div class="subpantalla" style="height:46.5%; width:50.6%;overflow-x:hidden">
+			<div class="subpantalla" style="height:33%; width:99.5%;overflow-x:hidden" > 
 				<table class="inicio" width="99%">
 					<tr><td class="titulos" colspan="9">Detalles incapacidad</td></tr>
 					<tr>
@@ -340,7 +339,7 @@
 					</tr>
 					<?php
 						if ($_POST['oculto'] == '3')
-						{ 
+						{
 							$posi=$_POST['elimina'];
 							unset($_POST['viginca'][$posi]);
 							unset($_POST['mesinca'][$posi]);
@@ -349,31 +348,32 @@
 							unset($_POST['valorinca'][$posi]);
 							unset($_POST['porvinca'][$posi]);
 							unset($_POST['tipinca'][$posi]);
-							$_POST['viginca']= array_values($_POST['viginca']);
-							$_POST['mesinca']= array_values($_POST['mesinca']);
-							$_POST['diasinca']= array_values($_POST['diasinca']);
-							$_POST['valordiainca']= array_values($_POST['valordiainca']);
-							$_POST['valorinca']= array_values($_POST['valorinca']);
-							$_POST['porvinca']= array_values($_POST['porvinca']);
-							$_POST['tipinca']= array_values($_POST['tipinca']);
-							$_POST['elimina']='';
-						}	 
-						if ($_POST['oculto'] == '4')
+							$_POST['viginca'] = array_values($_POST['viginca']);
+							$_POST['mesinca'] = array_values($_POST['mesinca']);
+							$_POST['diasinca'] = array_values($_POST['diasinca']);
+							$_POST['valordiainca'] = array_values($_POST['valordiainca']);
+							$_POST['valorinca'] = array_values($_POST['valorinca']);
+							$_POST['porvinca'] = array_values($_POST['porvinca']);
+							$_POST['tipinca'] = array_values($_POST['tipinca']);
+							$_POST['elimina'] ='';
+						}
+						if($_POST['oculto'] == '4')
 						{
-							
 							switch($_POST['tipoinca'])
 							{
+								case "EP":
 								case "EG":
 								case "LR":
 									switch($_POST['porcinca'])
 									{ 
 										case 1:
+										{
 											$totaldias = $_POST['diasperiodo'];
 											$saldia = $_POST['salbas'] / 30;
 											$diasalmin = ($_POST['salmin'] / 30);
 											if($totaldias > 2)
 											{
-												$saldo1 = ($saldia) * 2;
+												$saldo1 = $saldia * 2;
 												$saldia2 = ($saldia * 66.667) / 100;
 												if($saldia2 >= $diasalmin){$saldia2g = $saldia2;}
 												else {$saldia2g = $diasalmin;}
@@ -383,7 +383,7 @@
 												$_POST['mesinca'][] = $_POST['periodo'];
 												$_POST['diasinca'][] = 2;
 												$_POST['valordiainca'][] = $saldia;
-												$_POST['valorinca'][] = $saldo1;
+												$_POST['valorinca'][] = round($saldo1);
 												$_POST['porvinca'][] = 100;
 												$_POST['tipinca'][] = $_POST['tipoinca'];
 												//66,667%
@@ -391,7 +391,7 @@
 												$_POST['mesinca'][] = $_POST['periodo'];
 												$_POST['diasinca'][] = $totaldias-2;
 												$_POST['valordiainca'][] = $saldia2g;
-												$_POST['valorinca'][] = $saldo2;
+												$_POST['valorinca'][] = round($saldo2);
 												$_POST['porvinca'][] = 66.667;
 												$_POST['tipinca'][]=$_POST['tipoinca'];
 											}
@@ -402,12 +402,13 @@
 												$_POST['mesinca'][] = $_POST['periodo'];
 												$_POST['diasinca'][] = $totaldias;
 												$_POST['valordiainca'][] = $saldia;
-												$_POST['valorinca'][] = $saldo1;
+												$_POST['valorinca'][] = round($saldo1);
 												$_POST['porvinca'][] = 100;
 												$_POST['tipinca'][] = $_POST['tipoinca'];
 											}
-											break;
+										}break;
 										case 2:
+										{
 											$saldia = $_POST['salbas'] / 30;
 											$totaldias = $_POST['diasperiodo'];
 											$diasalmin = ($_POST['salmin'] / 30);
@@ -420,11 +421,12 @@
 											$_POST['mesinca'][] = $_POST['periodo'];
 											$_POST['diasinca'][] = $totaldias;
 											$_POST['valordiainca'][] = $saldia2g;
-											$_POST['valorinca'][] = $saldo2;
+											$_POST['valorinca'][] = round($saldo2);
 											$_POST['porvinca'][] = 66.667;
 											$_POST['tipinca'][] = $_POST['tipoinca'];
-											break;
+										}break;
 										case 3:
+										{
 											$saldia = $_POST['salbas'] / 30;
 											$totaldias = $_POST['diasperiodo'];
 											$diasalmin = ($_POST['salmin'] / 30);
@@ -437,11 +439,12 @@
 											$_POST['mesinca'][] = $_POST['periodo'];
 											$_POST['diasinca'][] = $totaldias;
 											$_POST['valordiainca'][] = $saldia2g;
-											$_POST['valorinca'][] = $saldo2;
+											$_POST['valorinca'][] = round($saldo2);
 											$_POST['porvinca'][] = 50;
 											$_POST['tipinca'][]=$_POST['tipoinca'];
-											break;
+										}break;
 										case 4:
+										{
 											$_POST['viginca'][] = $_POST['vigenciat'];
 											$_POST['mesinca'][] = $_POST['periodo'];
 											$_POST['diasinca'][] = $_POST['diasperiodo'];
@@ -449,9 +452,10 @@
 											$_POST['valorinca'][] = 0;
 											$_POST['porvinca'][] = 0;
 											$_POST['tipinca'][] = $_POST['tipoinca'];
-									}
-									break;
+										}
+									}break;
 								case "LNR":
+								{
 									$_POST['viginca'][] = $_POST['vigenciat'];
 									$_POST['mesinca'][] = $_POST['periodo'];
 									$_POST['diasinca'][] = $_POST['diasperiodo'];
@@ -459,9 +463,10 @@
 									$_POST['valorinca'][] = 0;
 									$_POST['porvinca'][] = 0;
 									$_POST['tipinca'][] = $_POST['tipoinca'];
-									break;
+								}break;
 								case "LM":
 								case "LP":
+								{
 									$totaldias = $_POST['diasperiodo'];
 									$saldia = $_POST['salbas'] / 30;
 									$saldo1 = $saldia * $totaldias;
@@ -470,10 +475,10 @@
 									$_POST['mesinca'][] = $_POST['periodo'];
 									$_POST['diasinca'][] = $totaldias;
 									$_POST['valordiainca'][] = $saldia;
-									$_POST['valorinca'][] = $saldo1;
+									$_POST['valorinca'][] = round($saldo1);
 									$_POST['porvinca'][] = 100;
 									$_POST['tipinca'][] = $_POST['tipoinca'];
-									break;
+								}break;
 							}
 						}
 					?>
@@ -562,9 +567,9 @@
 				{
 					$consec = selconsecutivo('hum_incapacidades','num_inca');
 					echo"<script>document.getElementById('idcomp').value='$consec'</script>;";
-					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechai'],$fecha);
 					$fechai = "$fecha[3]-$fecha[2]-$fecha[1]";
-					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaf'],$fecha);
 					$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 					if($_POST['swibc'] == 'S'){$pagoibc = 'S';}
 					else {$pagoibc = 'N';}
