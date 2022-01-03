@@ -787,7 +787,7 @@
 							{
 								$cx = 0;
 								$sqlAdicionInversion = "
-								SELECT PD.valorcsf, PD.vigencia_gasto, P.id, PD.indicador_producto, PD.subclase, PD.id_fuente, PD.medio_pago, PD.politicas_publicas, PD.valorssf
+								SELECT PD.valorcsf, PD.vigencia_gasto, P.id, PD.indicador_producto, PD.subclase, PD.id_fuente, PD.medio_pago, PD.politicas_publicas, PD.valorssf, P.codigo
 								FROM ccpetadicion_inversion AS P
 								INNER JOIN ccpetadicion_inversion_detalles AS PD ON P.id = PD.codproyecto
 								INNER JOIN ccpetacuerdos AS CA ON P.id_acuerdo = CA.id_acuerdo
@@ -814,7 +814,8 @@
 										$programatico[] = 'NO APLICA';
 										$programatico2[] = '';
 									}
-									$varbpin[] = 0;
+									if($rowAdicionInversion[9] == ''){$varbpin[] = 0;}
+									else {$varbpin[] = $rowAdicionInversion[9];}
 									if($rowAdicionInversion[4] != '' && $rowAdicionInversion[4] != null)
 									{
 										$varcpc2[] = $rowAdicionInversion[4];
@@ -1317,7 +1318,7 @@
 									$trascredito[] = 0;
 									$trascontracredito[] = 0;
 									$apropiadef[] = 0;
-									if(substr($rowcdp[8],0, 1) == '2'){$disponibilidad[] = round($rowcdp[3]);}
+									if(substr($rowcdp[8],0, 1) == '2' || $rowcdp[8] == ''){$disponibilidad[] = round($rowcdp[3]);}
 									else {$disponibilidad[] = -1 * round($rowrp[3]);}
 									$compromisos[] = 0;
 									$obligaciones[] = 0;
@@ -1418,7 +1419,7 @@
 									$trascontracredito[] = 0;
 									$apropiadef[] = 0;
 									$disponibilidad[] = 0;
-									if(substr($rowrp[8],0, 1) == '2'){$compromisos[] = round($rowrp[3]);}
+									if(substr($rowrp[8],0, 1) == '2' || $rowrp[8] == ''){$compromisos[] = round($rowrp[3]);}
 									else {$compromisos[] = -1 * round($rowrp[3]);}
 									$obligaciones[] = 0;
 									$pagos[] = 0;
@@ -1518,7 +1519,8 @@
 									$apropiadef[] = 0;
 									$disponibilidad[] = 0;
 									$compromisos[] = 0;
-									if(substr($rowcxp[7],0, 1) == '2'){$obligaciones[] = round($rowcxp[8]);}
+									if(substr($rowcxp[7],0, 1) == '2' || $rowcxp[7] == '')
+									{$obligaciones[] = round($rowcxp[8]);}
 									else {$obligaciones[] = -1 * round($rowcxp[8]);}
 									$pagos[] = 0;
 									$tablasinfo[] = "CXP No: $rowcxp[0] (Mov: $rowcxp[7], RP: $rowcxp[9])";
@@ -1717,7 +1719,8 @@
 									$disponibilidad[] = 0;
 									$compromisos[] = 0;
 									$obligaciones[] = 0;
-									if(substr($rowegreso[8],0, 1) == '2'){$pagos[] = round($rowegreso[9]);}
+									if(substr($rowegreso[8],0, 1) == '2' || $rowegreso[8] == '')
+									{$pagos[] = round($rowegreso[9]);}
 									else {$pagos[] = -1 * round($rowegreso[9]);}
 									$tablasinfo[] = "Egreso No: $rowegreso[0] (Mov: $rowegreso[8], CXP: $rowegreso[1], RP: $rowegreso[10])";
 									$tten[] = 0;
@@ -1747,7 +1750,7 @@
 							}
 							//PAGOS EGRESOS NOMINA
 							{
-								$cx=0;
+								$cx = 0;
 								$sqlegresonom ="
 								SELECT T1.id_egreso, T1.id_orden, T2.indicador_producto, T2.bpin, T2.productoservicio, T2.fuente, T2.medio_pago, T2.codigo_politicap, T2.tipo_mov, T2.valordevengado
 								FROM tesoegresosnomina AS T1
@@ -1816,7 +1819,8 @@
 									$disponibilidad[] = 0;
 									$compromisos[] = 0;
 									$obligaciones[] = 0;
-									if(substr($rowegresonom[8],0, 1) == '2'){$pagos[] = round($rowegresonom[9]);}
+									if(substr($rowegresonom[8],0, 1) == '2' || $rowegresonom[8] == '')
+									{$pagos[] = round($rowegresonom[9]);}
 									else {$pagos[] = -1 * round($rowegresonom[9]);}
 									$sqlrpnom = "SELECT rp,cdp FROM hum_nom_cdp_rp WHERE nomina = '$rowegresonom[1]'";
 									$resrpnom = mysqli_query($linkmulti, $sqlrpnom);
