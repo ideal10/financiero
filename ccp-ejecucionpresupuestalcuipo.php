@@ -1926,10 +1926,10 @@
 					else {$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal WHERE codigo = '".$_POST['secpresupuestal']."'";}
 					$resredglobal = mysqli_query($linkbd,$sqlredglobal);
 					while ($rowredglobal = mysqli_fetch_row($resredglobal))
-					{
-						$sqlty="SELECT DISTINCT vigenciagastos FROM $nombretablatemporal WHERE codigocuenta LIKE '$rowcta[0]%' AND seccpresupuestal = '$rowredglobal[0]'";
-						$resty = mysqli_query($linkbd,$sqlty);
-						while ($rowty = mysqli_fetch_row($resty))
+					{ 
+						//$sqlty="SELECT DISTINCT vigenciagastos FROM $nombretablatemporal WHERE codigocuenta LIKE '$rowcta[0]%' AND seccpresupuestal = '$rowredglobal[0]'";
+						//$resty = mysqli_query($linkbd,$sqlty);
+						//while ($rowty = mysqli_fetch_row($resty))
 						{
 							$sqlcta ="SELECT codigo, tipo, nombre FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1 ORDER BY id ASC";
 							$rescta = mysqli_query($linkmulti,$sqlcta);
@@ -1954,7 +1954,7 @@
 											<td></td>
 											<td style='width:10%;' title='Cuenta'>$rowcta[0]</td>
 											<td title='Descripción'>$rowcta[2]</td>
-											<td title='Vigencia Gasto'>$rowty[0]</td>
+											<td title='Vigencia Gasto'>-</td>
 											<td title='Sección Presupuestal'>$rowredglobal[0]</td>
 											<td title='Programatico MGA'>-</td>
 											<td title='CPC'>-</td>
@@ -1983,7 +1983,7 @@
 									SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2, SUM(disponibilidad), SUM(apropiacionini), SUM(apropiaciondef), SUM(adiciones), SUM(reducciones), SUM(trascredito), SUM(trascontracredito)
 									FROM $nombretablatemporal
 									WHERE codigocuenta = '$rowcta[0]' AND seccpresupuestal = '$rowredglobal[0]'
-									GROUP BY codigocuenta, seccpresupuestal, programatico2, cpc2, fuente2, bpin, vigenciagastos
+									GROUP BY codigocuenta, seccpresupuestal, programatico2, cpc2, fuente2, bpin
 									ORDER BY seccpresupuestal, vigenciagastos, id ASC"; 
 									$resver = mysqli_query($linkbd,$sqlver);
 									$totalcli = mysqli_num_rows($resver);
