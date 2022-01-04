@@ -315,9 +315,9 @@
 				}
 				ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha1);
 				$fechaf1=$fecha1[3]."-".$fecha1[2]."-".$fecha1[1];
-				$_POST[vigencia]=$fecha1[3];
-				$vigencia=$fecha1[3];
-				 $vigusu=$fecha1[3];
+				$_POST[vigencia]=2021;
+				$vigencia=2021;
+				 $vigusu=2021;
 				 if(isset($_POST[numerocdp])){
 					 if(!empty($_POST[numerocdp])){
 						// $_POST[saldocdp]=generaSaldoCDPccpet($_POST[numerocdp],$vigusu,$fechaf1);
