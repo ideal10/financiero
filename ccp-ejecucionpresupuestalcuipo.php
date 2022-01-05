@@ -1983,7 +1983,7 @@
 									SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2, SUM(disponibilidad), SUM(apropiacionini), SUM(apropiaciondef), SUM(adiciones), SUM(reducciones), SUM(trascredito), SUM(trascontracredito)
 									FROM $nombretablatemporal
 									WHERE codigocuenta = '$rowcta[0]' AND seccpresupuestal = '$rowredglobal[0]'
-									GROUP BY codigocuenta, seccpresupuestal, programatico2, cpc2, fuente2, bpin
+									GROUP BY codigocuenta, seccpresupuestal, programatico2, cpc2, fuente2, bpin, vigenciagastos
 									ORDER BY seccpresupuestal, vigenciagastos, id ASC"; 
 									$resver = mysqli_query($linkbd,$sqlver);
 									$totalcli = mysqli_num_rows($resver);
