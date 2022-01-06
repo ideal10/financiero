@@ -614,7 +614,7 @@
 		FROM hum_funcionarios 
 		WHERE (valor = '$tipo') AND estado = 'S' AND codfun = '$codfun'
 		GROUP BY codfun
-		ORDER BY CONVERT(codfun, SIGNED INTEGER)";
+		ORDER BY codrad DESC";
 		$resp = mysqli_query($linkbd,$sqlrfun);
 		$row = mysqli_fetch_row($resp);
 		return $row[0];
@@ -627,7 +627,7 @@
 		FROM hum_funcionarios 
 		WHERE (valor = '$tipo') AND estado = 'S' AND codfun = '$codfun'
 		GROUP BY codfun
-		ORDER BY CONVERT(codfun, SIGNED INTEGER)";
+		ORDER BY codrad DESC";
 		$resp = mysqli_query($linkbd,$sqlrfun);
 		$row = mysqli_fetch_row($resp);
 		return $row[0];
@@ -640,7 +640,7 @@
 		FROM hum_funcionarios 
 		WHERE (valor = '$tipo') AND estado = 'S' AND codfun = '$codfun'
 		GROUP BY codfun
-		ORDER BY CONVERT(codfun, SIGNED INTEGER)";
+		ORDER BY codrad DESC";
 		$resp = mysqli_query($linkbd,$sqlrfun);
 		$row = mysqli_fetch_row($resp);
 		return $row[0];

@@ -4,7 +4,6 @@
 	require 'comun.inc';
 	require 'funciones.inc';
 	require 'conversor.php';
-	//require_once '/controllers/HumIncapacidadesController.php';
 	sesion();
 	$linkbd=conectar_v7();
 	$linkbd -> set_charset("utf8");
