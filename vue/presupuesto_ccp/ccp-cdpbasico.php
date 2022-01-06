@@ -93,7 +93,7 @@
 
         $cuentasCcpet = array();
         $inicioCuenta = $_GET['inicioCuenta'];
-        $sqlr = "SELECT * FROM cuentasccpet WHERE version = $maxVersion AND codigo LIKE '$inicioCuenta%'";
+        $sqlr = "SELECT * FROM cuentasccpet WHERE version = $maxVersion AND codigo LIKE '$inicioCuenta%' ORDER BY id ASC";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
             array_push($cuentasCcpet, $row);
@@ -150,7 +150,7 @@
         $cuenta = $_GET['cuenta'];
         $resultBusquedaCuenta = array();
 
-        $sqlr = "SELECT nombre, tipo FROM cuentasccpet WHERE version = $maxVersion AND codigo = '$cuenta'";
+        $sqlr = "SELECT nombre, tipo FROM cuentasccpet WHERE version = $maxVersion AND codigo = '$cuenta' ORDER BY id ASC";
         $res = mysqli_query($linkbd, $sqlr);//echo $sqlr;
         while($row = mysqli_fetch_row($res)){
             array_push($resultBusquedaCuenta, $row);
@@ -201,6 +201,57 @@
         $out['resultBusquedaFuente'] = $resultBusquedaFuente;
     }
 
+    if($action == 'buscarDivipola'){
+        $divipola = $_GET['divipola'];
+        $resultBusquedaDivipola = array();
+
+        $sqlr = "SELECT nombre FROM ccpet_divipolas WHERE version = (SELECT MAX(version) FROM ccpet_divipolas ) AND codigo = '$divipola'";
+        $res = mysqli_query($linkbd, $sqlr);//echo $sqlr;
+        while($row = mysqli_fetch_row($res)){
+            array_push($resultBusquedaDivipola, $row);
+        }
+
+        $out['resultBusquedaDivipola'] = $resultBusquedaDivipola;
+    }
+
+    if($action == 'buscarChip'){
+        $chip = $_GET['chip'];
+        $resultBusquedaChip = array();
+
+        $sqlr = "SELECT nombre FROM ccpet_chip WHERE version = (SELECT MAX(version) FROM ccpet_chip ) AND codigo = '$chip'";
+        $res = mysqli_query($linkbd, $sqlr);//echo $sqlr;
+        while($row = mysqli_fetch_row($res)){
+            array_push($resultBusquedaChip, $row);
+        }
+
+        $out['resultBusquedaChip'] = $resultBusquedaChip;
+    }
+
+    if($action == 'buscarCpc'){
+        $codigoCpc = $_GET['codigoCpc'];
+
+        $resultBusquedaCpc = array();
+
+        $rest = substr($codigoCpc, 0, 1);
+
+        if($rest <= 4){
+            $sqlr = "SELECT titulo FROM ccpetbienestransportables WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables ) AND grupo = '$codigoCpc'";
+            
+        }else{
+            $sqlr = "SELECT titulo FROM ccpetservicios WHERE version = (SELECT MAX(version) FROM ccpetservicios ) AND grupo = '$codigoCpc'";
+        }
+        
+        $res = mysqli_query($linkbd, $sqlr);
+        while($row = mysqli_fetch_row($res)){
+            array_push($resultBusquedaCpc, $row);
+        }
+        
+
+        $out['resultBusquedaCpc'] = $resultBusquedaCpc;
+    }
+
+
+
     if($action == 'filtrarCuentas'){
 
         $keywordCuenta=$_POST['keywordCuenta'];
@@ -208,7 +259,7 @@
         $cuentasCcpet = array();
         $inicioCuenta = $_GET['inicioCuenta'];
 
-        $sqlr = "SELECT * FROM cuentasccpet WHERE version = $maxVersion AND codigo LIKE '$inicioCuenta%' AND concat_ws(' ', codigo, nombre) LIKE '%$keywordCuenta%'";//echo $sqlr;
+        $sqlr = "SELECT * FROM cuentasccpet WHERE version = $maxVersion AND codigo LIKE '$inicioCuenta%' AND concat_ws(' ', codigo, nombre) LIKE '%$keywordCuenta%' ORDER BY id ASC";//echo $sqlr;
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
             array_push($cuentasCcpet, $row);
@@ -247,12 +298,43 @@
 
     }
 
+    if($action == 'cargarDivipolas'){
+
+        $divipolas = array();
+        $sql = "SELECT codigo, nombre FROM ccpet_divipolas WHERE version = (SELECT MAX(version) FROM ccpet_divipolas )";
+        $res = mysqli_query($linkbd, $sql);
+        
+        while($row = mysqli_fetch_row($res))
+        {
+            array_push($divipolas, $row);
+        }
+    
+        $out['divipolas'] = $divipolas;
+
+    }
+
+    if($action == 'cargarChips'){
+
+        $chips = array();
+        $sql = "SELECT codigo, nombre FROM ccpet_chip WHERE version = (SELECT MAX(version) FROM ccpet_chip )";
+        $res = mysqli_query($linkbd, $sql);
+        
+        while($row = mysqli_fetch_row($res))
+        {
+            array_push($chips, $row);
+        }
+    
+        $out['chips'] = $chips;
+
+    }
+
     if($action == 'filtrarFuentes'){
 
         $keywordFuente = $_POST['keywordFuente'];
         
         $sql = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo WHERE concat_ws(' ', codigo_fuente, nombre) LIKE '%$keywordFuente%' AND version = (SELECT MAX(version) FROM ccpet_fuentes_cuipo )";
         $res = mysqli_query($linkbd,$sql);
+        
         $fuentes = array();
     
         while($row = mysqli_fetch_row($res))
@@ -263,6 +345,42 @@
         $out['fuentes'] = $fuentes;
 
     }
+
+    if($action == 'filtrarDivipolas'){
+
+        $keywordDivipola = $_POST['keywordDivipola'];
+        
+        $sql = "SELECT codigo, nombre FROM ccpet_divipolas WHERE concat_ws(' ', codigo, nombre) LIKE '%$keywordDivipola%' AND version = (SELECT MAX(version) FROM ccpet_divipolas )";
+        $res = mysqli_query($linkbd,$sql);
+        $divipolas = array();
+    
+        while($row = mysqli_fetch_row($res))
+        {
+            array_push($divipolas, $row);
+        }
+    
+        $out['divipolas'] = $divipolas;
+
+    }
+
+    if($action == 'filtrarChips'){
+
+        $keywordChip = $_POST['keywordChip'];
+        
+        $sql = "SELECT codigo, nombre FROM ccpet_chip WHERE concat_ws(' ', codigo, nombre) LIKE '%$keywordChip%' AND version = (SELECT MAX(version) FROM ccpet_chip )";
+        $res = mysqli_query($linkbd,$sql);
+        $chips = array();
+    
+        while($row = mysqli_fetch_row($res))
+        {
+            array_push($chips, $row);
+        }
+    
+        $out['chips'] = $chips;
+
+    }
+
+
     //[rubro, fuente, vigencia, tipo_gasto, seccion_presupuestal, medio_pago, vigencia_gasto]
     if($action == 'saldoPorCuenta'){
         
@@ -307,22 +425,73 @@
 
             for($x = 0; $x < count($_POST["detallesCdp"]); $x++){
 
+                $vigencia = '';
+                $consecutivo = '';
                 $rubro = '';
+                $fuente = '';
+                $valor = '';
+                $saldo = '';
+                $indicador_producto = '';
+                $medio_pago = '';
+                $codigo_vigenciag = '';
                 $bpim = '';
+                $seccion_presupuestal = '';
+                $tipo_gasto = '';
+                $divipola = '';
+                $chip = '';
+                $productoservicio = '';
+                
+
+                $vigencia = $_POST["vigencia"];
+                $consecutivo = $_POST["consecutivo"];
+                $rubro = $_POST["detallesCdp"][$x][10];
+                $fuente = $_POST["detallesCdp"][$x][12];
+                $valor = $_POST["detallesCdp"][$x][18];
+                $saldo = $_POST["detallesCdp"][$x][18];
+                $indicador_producto = $_POST["detallesCdp"][$x][8];
+                $medio_pago = $_POST["detallesCdp"][$x][3];
+                $codigo_vigenciag = $_POST["detallesCdp"][$x][4];
+                $bpim = $_POST["detallesCdp"][$x][6];
+                $seccion_presupuestal = $_POST["detallesCdp"][$x][1];
+                $tipo_gasto = $_POST["detallesCdp"][$x][0];
+                $divipola = $_POST["detallesCdp"][$x][16];
+                $chip = $_POST["detallesCdp"][$x][17];
+                $productoservicio = $_POST["detallesCdp"][$x][14];
+
+
+                /* $rubro = $_POST["detallesCdp"][$x][10];
+                $bpim = '';
+
                 if($_POST["detallesCdp"][$x][0] == 'Inversion'){
                     $rubro = '2.99';
                     $bpim = $_POST["detallesCdp"][$x][6];
                 }else{
                     $rubro = $_POST["detallesCdp"][$x][6];
-                }
+                } */
 
-                $sqlrD = "INSERT INTO ccpetcdp_detalle(vigencia, consvigencia, cuenta, fuente, valor, estado, saldo, tipo_mov, indicador_producto, medio_pago, codigo_vigenciag, bpim, seccion_presupuestal, tipo_gasto) VALUES ('".$_POST["vigencia"]."', '".$_POST["consecutivo"]."', '".$rubro."', '".$_POST["detallesCdp"][$x][10]."', '".$_POST["detallesCdp"][$x][12]."', '$estado', '".$_POST["detallesCdp"][$x][12]."', '".$_POST["tipoDeMovimiento"]."', '".$_POST["detallesCdp"][$x][8]."', '".$_POST["detallesCdp"][$x][3]."', '".$_POST["detallesCdp"][$x][4]."', '$bpim', '".$_POST["detallesCdp"][$x][1]."', '".$_POST["detallesCdp"][$x][0]."')";
+                $sqlrD = "INSERT INTO ccpetcdp_detalle(vigencia, consvigencia, cuenta, productoservicio, fuente, valor, estado, saldo, tipo_mov, indicador_producto, medio_pago, codigo_vigenciag, bpim, seccion_presupuestal, tipo_gasto, divipola, chip) VALUES ('".$vigencia."', '".$consecutivo."', '".$rubro."', '".$productoservicio."', '".$fuente."', '".$valor."', '$estado', '".$saldo."', '".$_POST["tipoDeMovimiento"]."', '".$indicador_producto."', '".$medio_pago."', '".$codigo_vigenciag."', '$bpim', '".$seccion_presupuestal."', '".$tipo_gasto."', '".$divipola."', '".$chip."')";
                 mysqli_query($linkbd, $sqlrD);
             }
             $out['insertaBien'] = true;
         }else{
             $out['insertaBien'] = false;
         }
+
+    }
+
+    if($action == 'tieneCpc'){
+
+        $cuenta = $_GET['cuenta'];
+
+        $tieneCpc = '';
+
+        $sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadoresgastos WHERE cuenta = '$cuenta'";
+        $res = mysqli_query($linkbd,$sqlr);
+        $row = mysqli_fetch_row($res);
+    
+        $tieneCpc =  $row[0];
+        
+        $out['tieneCpc'] = $tieneCpc;
 
     }
 

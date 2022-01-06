@@ -50,20 +50,6 @@
 				}
 			}
 
-			function cambioswitch(id,valor)
-			{
-				document.getElementById('idestado').value = id;
-
-				if(valor == 1)
-				{
-					despliegamodalm('visible','4','Desea activar este servicio','1');
-				}
-				else
-				{
-					despliegamodalm('visible','4','Desea desactivar este servicio','2');
-				}
-			}
-
 			function remove(item)
 			{
 				Swal.fire({
@@ -349,26 +335,13 @@
 								$centroCosto = "SIN ASIGNAR";
 							}
 
-							if ($row[4] != '-1')
-							{
-								$queryUnidad = "SELECT nombre FROM srvtipo_unidad WHERE id = '$row[4]'";
-								$respUnidad = mysqli_query($linkbd,$queryUnidad);
-								$rowUnidad = mysqli_fetch_row($respUnidad);
-
-								$tipoUnidad = $rowUnidad[0];
-							}
-							else
-							{
-								$tipoUnidad = "SIN ASIGNAR";
-							}
-
 							echo"
 							<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; text-align:center; $estilo'>
 								<td>$row[0]</td>
 								<td>$row[1]</td>
 								<td>$conceptoContable</td>
 								<td>$centroCosto</td>
-								<td>$tipoUnidad</td>
+								<td>$row[4]</td>
 								<td style='text-align:center;'>
                                     <a onClick='remove($row[0]);' style='cursor:pointer;'>
                                         <img src='imagenes/newdelete.png' style='height:30px;' title='Eliminar'>

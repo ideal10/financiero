@@ -19,7 +19,7 @@
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
-			function fagregar(idserv,nomserv)
+			function fagregar(idserv,nomserv,unidad_medida)
 			{
 				if(document.getElementById('tidserv').value!='' && document.getElementById('tidserv').value != null)
 				{
@@ -31,6 +31,9 @@
 					var tnomserv=document.getElementById('tnomserv').value;
 					parent.document.getElementById(''+tnomserv).value=nomserv
 				}
+
+				parent.document.getElementById('unidadMedida').value = unidad_medida;
+				parent.document.form2.submit();
 				parent.despliegamodal2("hidden");
 			}
 		</script> 
@@ -65,16 +68,23 @@
 					{$crit1="WHERE nombre LIKE '%".$_POST['nombre']."%'";}
 					else {$crit1="";}
 					$sqlr="
-					SELECT id, nombre FROM srvservicios $crit1 ORDER BY id";
+					SELECT id, nombre, unidad_medida FROM srvservicios $crit1 ORDER BY id";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$con=mysqli_num_rows($resp);
 					echo "
 					<table class='inicio' align='center' width='99%'>
-						<tr><td colspan='2' class='titulos'>.: Resultados Busqueda:</td></tr>
-						<tr><td colspan='2'>Servicios Encontrados: $con</td></tr>
-						<tr class='titulos2' >
-							<td width='5%' style='text-align:center'>ID</td>
-							<td '>SERVICIO</td>
+						<tr>
+							<td colspan='3' class='titulos'>.: Resultados Busqueda:</td>
+						</tr>
+						
+						<tr>
+							<td colspan='3'>Servicios Encontrados: $con</td>
+						</tr>
+
+						<tr class='titulos2' style='text-align:center;'>
+							<td style='width:10%;'>Codigo Servicio</td>
+							<td>Servicio</td>
+							<td style='width:15%;'>Unidad Medida</td>
 						</tr>";	
 					$iter='saludo1a';
 					$iter2='saludo2';
@@ -82,9 +92,10 @@
 					while ($row =mysqli_fetch_row($resp))
 					{
 						echo "
-						<tr class='$iter' onClick=\"javascript:fagregar('$row[0]','$row[1]')\">
-							<td style='text-align:center'>$row[0]</td>
+						<tr class='$iter' style='text-align:center; text-transform:uppercase;' onClick=\"javascript:fagregar('$row[0]','$row[1]', '$row[2]')\">
+							<td>$row[0]</td>
 							<td>$row[1]</td>
+							<td>$row[2]</td>
 						</tr>
 						";
 						$aux=$iter;

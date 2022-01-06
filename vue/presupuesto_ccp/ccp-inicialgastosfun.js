@@ -608,7 +608,8 @@ var app = new Vue({
         },
 
         buscaVentanaModal: async function(clasificador){
-            
+            //con este paso quitamos la opcion de agregar ccpc en el presupuesto inicial
+            clasificador = "0";
             switch (clasificador){
                 case "0":
                     this.showModal_Solo_Presupuesto = true;

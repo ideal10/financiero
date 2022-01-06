@@ -38,7 +38,15 @@ var app = new Vue({
         searchProyecto : {keywordProyecto: ''},
 
         showModal_fuentes: false,
+        showModal_divipola: false,
         searchFuente : {keywordFuente: ''},
+        searchDivipola : {keywordDivipola: ''},
+        searchChip : {keywordChip: ''},
+
+
+
+        showModal_chips: false,
+        chips : [],
 
         fuentesCuipo: [],
 
@@ -54,11 +62,94 @@ var app = new Vue({
         showModal_programatico: false,
         programaticos: [],
 
+        divipola: '',
+        nombreDivipola: '',
+
+        chip: '',
+        nombreChip: '',
+
+        codigoCpc: '',
+        nombreCodigoCpc: '',
+        cuentaConCpc: '',
+
+        showModal_bienes_transportables: false,
+        show_table_search: false,
+        secciones: [],
+
+        searchBienes: {keyword: ''},
+        searchDivision: {keywordDivision: ''},
+        searchGrupo: {keywordGrupo: ''},
+        searchClase: {keywordClase: ''},
+        searchSubClase: {keywordSubClase: ''},
+
+        divisiones: [],
+        grupos: [],
+        clases: [],
+        subClases: [],
+        subClasesServicios: [],
+		subClases_captura: [],
+
+        
+
+        division_p: '',
+        division_p_nombre: '',
+        grupo_p: '',
+        grupo_p_nombre: '',
+        clase_p: '',
+        clase_p_nombre: '',
+        subClase_p: '',
+        subClase_p_nombre: '',
+        seccion_p: '',
+        seccion_p_nombre: '',
+
+        mostrarDivision: false,
+        mostrarGrupo: false,
+        mostrarClase: false,
+        mostrarSubClase: false,
+        mostrarSubClaseProducto: false,
+
+        valorTotal: 0,
+        valorBienesTranspotables: 0,
+
+        cuentasSelectSubClase: [],
+        searchGeneral: {keywordGeneral: ''},
+        searchGeneral2: {keywordGeneral: ''},
+
+        cuentaActual: '',
+
+        showModal_servicios: false,
+        seccionesServicios: [],
+
+        gruposServicios: [],
+        clasesServicios: [],
+        subClasesServicios: [],
+        divisionesServicios: [],
+
+        divisionServicios_p: '',
+        grupoServicios_p: '',
+        claseServicios_p: '',
+        subClaseServicios_p: '',
+        subClaseServicios_p_nombre: '',
+        seccionServicios_p: '',
+        seccionServicios_p_nombre: '',
+
+        mostrarGrupoServicios: false,
+        mostrarClaseServicios: false,
+        mostrarSubClaseServicios: false,
+        mostrarDivisionServicios: false,
+
+        searchDivisionServicios: {keywordDivisionServicios: ''},
+        searchGrupoServicios: {keywordGrupoServicios: ''},
+        searchClaseServicios: {keywordClaseServicios: ''},
+        searchSubClaseServicios: {keywordSubClaseServicios: ''},
+
+        divipolas: [],
+
     },
 
-    mounted: function(){
+    mounted: async function(){
 
-        this.cargarVigencia();
+        await this.cargarFecha();
         this.cargarTiposDeMovientoUsuario();
         this.cargarTiposDeGasto();
         
@@ -81,13 +172,22 @@ var app = new Vue({
             this.seleccionarFormulario();
         },
 
-        cargarVigencia: async function(){
+        /* cargarVigencia: async function(){
 
             await axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=cargarVigencia')
             .then((response) => {
                 app.vigencia = response.data.vigencia;
             });
 
+        }, */
+
+        cargarFecha: function(){
+            
+            const fechaAct = new Date().toJSON().slice(0,10).replace(/-/g,'/');
+            const fechaArr = fechaAct.split('/');
+            const fechaV = fechaArr[2]+'/'+fechaArr[1]+'/'+fechaArr[0];
+            document.getElementById('fecha').value = fechaV;
+            this.vigencia = fechaArr[0];
         },
 
         cargarTiposDeGasto: async function(){
@@ -166,6 +266,10 @@ var app = new Vue({
                     if(response.data.resultBusquedaCuenta.length > 0){
                         if(response.data.resultBusquedaCuenta[0][1] == 'C'){
                             app.nombreCuenta = response.data.resultBusquedaCuenta[0][0];
+                            app.codigoCpc = '';
+                            app.nombreCodigoCpc = '';
+                            app.tieneCpc();
+                            
                         }else{
                             Swal.fire(
                             'Tipo de cuenta incorrecto.',
@@ -173,6 +277,11 @@ var app = new Vue({
                             'warning'
                             ).then((result) => {
                                 app.nombreCuenta = '';
+                                app.cuenta = '';
+                                app.codigoCpc = '';
+                                app.nombreCodigoCpc = '';
+                                app.tieneCpc();
+                                
                             });
                         }
                         
@@ -183,6 +292,10 @@ var app = new Vue({
                             'warning'
                             ).then((result) => {
                                 app.nombreCuenta = '';
+                                app.cuenta = '';
+                                app.codigoCpc = '';
+                                app.nombreCodigoCpc = '';
+                                app.tieneCpc();
                             });
                     }
                     
@@ -258,6 +371,18 @@ var app = new Vue({
             this.parametrosCompletos();
         },
 
+        seleccionarDivipola: function(divipolaSelec){
+            this.divipola = divipolaSelec [0];
+            this.nombreDivipola = divipolaSelec [1];
+            this.showModal_divipola = false;
+        },
+
+        seleccionarChip: function(chipSelec){
+            this.chip = chipSelec [0];
+            this.nombreChip = chipSelec [1];
+            this.showModal_chips = false;
+        },
+
         buscarFuente: async function(){
 
             if(this.fuente != ''){
@@ -283,6 +408,106 @@ var app = new Vue({
                 this.nombreFuente = '';
             }
             this.parametrosCompletos();
+        },
+
+        buscarCodigoCpc: async function(){
+
+            if(this.codigoCpc != ''){
+                let iniciCodigoCpc = this.codigoCpc.substr(0,1);
+                let finCuenta = this.cuenta.substr(-1, 1);
+                if (iniciCodigoCpc == finCuenta) {
+                    //if(this.codigoCpc.substr(0,1))
+                    await axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=buscarCpc&codigoCpc=' + this.codigoCpc)
+                    .then((response) => {
+                        
+                        if(response.data.resultBusquedaCpc.length > 0){
+                            
+                            app.nombreCodigoCpc = response.data.resultBusquedaCpc[0][0];
+                            
+                            
+                        }else{
+                            Swal.fire(
+                                'C&oacute;digo CPC incorrecto.',
+                                'Este C&oacute;digo no existe en el catalogo CPC del sistema.',
+                                'warning'
+                                ).then((result) => {
+                                    app.nombreCodigoCpc = '';
+                                    app.codigoCpc = '';
+                                });
+                        }
+                        
+                    });
+                }else{
+                    Swal.fire(
+                        'C&oacute;digo CPC equivocado.',
+                        'Este C&oacute;digo no pertenece a esta esta cuenta ccpet.',
+                        'warning'
+                        ).then((result) => {
+                            app.nombreCodigoCpc = '';
+                            app.codigoCpc = '';
+                        }
+                    );
+                }
+                
+            }else{
+                this.nombreCodigoCpc = '';
+            }
+        },
+
+        buscarChip: async function(){
+
+            if(this.chip != ''){
+                await axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=buscarChip&chip=' + this.chip)
+                .then((response) => {
+                    //console.log(response.data.resultBusquedaFuente);
+                    if(response.data.resultBusquedaChip.length > 0){
+                        
+                        app.nombreChip = response.data.resultBusquedaChip[0][0];
+                        
+                    }else{
+                        Swal.fire(
+                            'Chip incorrecto.',
+                            'Este tercero chip no existe en el sistema.',
+                            'warning'
+                            ).then((result) => {
+                                app.nombreChip = '';
+                                app.chip = '';
+                            });
+                    }
+                    
+                });
+            }else{
+                this.nombreChip = '';
+                this.chip = '';
+            }
+        },
+        
+        buscarDivipola: async function(){
+
+            if(this.divipola != ''){
+                await axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=buscarDivipola&divipola=' + this.divipola)
+                .then((response) => {
+                    //console.log(response.data.resultBusquedaFuente);
+                    if(response.data.resultBusquedaDivipola.length > 0){
+                        
+                        app.nombreDivipola = response.data.resultBusquedaDivipola[0][0];
+                        
+                    }else{
+                        Swal.fire(
+                            'Divipola incorrecto.',
+                            'Este codigo divipola no existe en el sistema.',
+                            'warning'
+                            ).then((result) => {
+                                app.nombreDivipola = '';
+                                app.divipola = '';
+                            });
+                    }
+                    
+                });
+            }else{
+                this.nombreDivipola = '';
+                this.divipola = '';
+            }
         },
 
         ventanaFuente: function(){
@@ -311,8 +536,35 @@ var app = new Vue({
             app.showModal_cuentas = true;
             axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=cargarCuentas&inicioCuenta=' + this.tiposDeGasto[this.tipoGasto-1][2])
                 .then((response) => {
-                    console.log(response.data);
                     app.cuentasCcpet = response.data.cuentasCcpet;
+                    app.tieneCpc();
+                });
+        
+        },
+
+        ventanaCodigoCpc: function(){
+
+            this.buscaVentanaModal(this.cuentaConCpc, this.cuenta);
+        
+        },
+
+        ventanaDivipola: function(){
+
+            app.showModal_divipola = true;
+            axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=cargarDivipolas')
+                .then((response) => {
+                    app.divipolas = response.data.divipolas;
+                });
+        
+        },
+
+        ventanaChip: function(){
+
+            app.showModal_chips = true;
+            axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=cargarChips')
+                .then((response) => {
+
+                    app.chips = response.data.chips;
                 });
         
         },
@@ -343,6 +595,7 @@ var app = new Vue({
                 this.cuenta = cuentaSelec [1];
                 this.nombreCuenta = cuentaSelec [2];
                 this.showModal_cuentas = false;
+                this.tieneCpc();
                 
             }else{
                 
@@ -393,7 +646,7 @@ var app = new Vue({
 
                         if(this.selectVigenciaGasto){
 
-                            if(this.cuenta != '' || this.codProyecto != ''){
+                            if(this.cuenta != '' ){
                                 
                                 if(this.fuente != ''){
 
@@ -402,83 +655,265 @@ var app = new Vue({
                                         if(this.valor <= this.saldo){
 
                                             
+                                            if(this.tipoGasto == '3'){
 
-                                            var detallesAgr = [];
-                                            this.tiposDeGasto.forEach(function logArrayElements(element, index, array) {
-                                                //console.log("a[" + index + "] = " + element);
-                                                if(element[0] == app.tipoGasto){
-                                                    detallesAgr.push(element[1]);
+                                                if(this.codProyecto != ''){
+                                                    
+                                                    if(this.programatico != ''){
+
+                                                        if(this.divipola != ''){
+
+                                                            if(this.chip != ''){
+
+                                                                var detallesAgr = [];
+                                                                this.tiposDeGasto.forEach(function logArrayElements(element, index, array) {
+                                                                    //console.log("a[" + index + "] = " + element);
+                                                                    if(element[0] == app.tipoGasto){
+                                                                        detallesAgr.push(element[1]);
+                                                                    }
+                                                                });
+                                                                /* detallesAgr.push(this.tipoGasto); */
+                                                                detallesAgr.push(this.selectUnidadEjecutora);
+                                                                this.unidadesejecutoras.forEach(function logArrayElements(element, index, array) {
+                                                                    //console.log("a[" + index + "] = " + element);
+                                                                    if(element[0] == app.selectUnidadEjecutora){
+                                                                        detallesAgr.push(element[1].toLowerCase());
+                                                                    }
+                                                                });
+                                                                detallesAgr.push(this.selectMedioPago);
+                                                                detallesAgr.push(this.selectVigenciaGasto);
+                                                                this.vigenciasdelgasto.forEach(function logArrayElements(element, index, array) {
+                                                                    if(element[0] == app.selectVigenciaGasto){
+                                                                        detallesAgr.push(element[2].toLowerCase());
+                                                                    }
+                                                                });
+                                                                
+                                                                detallesAgr.push(this.codProyecto);
+                                                                detallesAgr.push(this.nombreProyecto.toLowerCase().slice(0,30));
+                                                                detallesAgr.push(this.programatico);
+                                                                detallesAgr.push(this.nombreProgramatico.toLowerCase().slice(0,30));
+                                                                detallesAgr.push(this.cuenta);
+                                                                detallesAgr.push(this.nombreCuenta.toLowerCase().slice(0,30));
+
+                                                                /* }else{
+                                                                    detallesAgr.push(this.cuenta);
+                                                                    detallesAgr.push(this.nombreCuenta.toLowerCase().slice(0,15));
+                                                                    detallesAgr.push('');
+                                                                    detallesAgr.push('');
+                                                                } */
+                                                                
+                                                                detallesAgr.push(this.fuente);
+                                                                detallesAgr.push(this.nombreFuente.toLowerCase().slice(0,30));
+
+                                                                detallesAgr.push(this.codigoCpc);
+                                                                detallesAgr.push(this.nombreCodigoCpc.toLowerCase().slice(0,15));
+
+                                                                detallesAgr.push(this.divipola);
+                                                                detallesAgr.push(this.chip);
+                                                                //detallesAgr.push(new Intl.NumberFormat().format(this.valor));
+
+                                                                detallesAgr.push(this.valor);
+                                                                
+                                                                let existeDetalle = 0;
+                                                                this.detalles.forEach(function(elemento){
+                                                                    result = app.comparaArrays(elemento, detallesAgr);
+                                                                    
+                                                                    if(result){
+                                                                        existeDetalle = 1;
+                                                                        return false;
+                                                                    }
+                                                                });
+                                                                
+                                                                if(existeDetalle == 0){
+
+                                                                    this.detalles.push(detallesAgr);
+                                                                    this.cuenta = '';
+                                                                    this.codProyecto = '';
+                                                                    this.nombreProyecto = '';
+                                                                    this.programatico = '';
+                                                                    this.nombreProgramatico = '';
+                                                                    this.nombreCuenta = '';
+                                                                    this.fuente = '';
+                                                                    this.nombreFuente = '';
+                                                                    this.divipola = '';
+                                                                    this.nombreDivipola = '';
+                                                                    this.codigoCpc = '';
+                                                                    this.nombreCodigoCpc = '';
+                                                                    this.chip = '';
+                                                                    this.nombreChip = '';
+
+                                                                    this.totalCdp = parseFloat(this.totalCdp) + parseFloat(this.valor);
+                                                                    this.valor = 0;
+                                                                    this.saldo = 0;
+                                                                    this.cargarTiposDeGasto();
+                                                                    this.tieneCpc();
+
+
+                                                                }else{
+
+                                                                    Swal.fire(
+                                                                        'Detalle repetido.',
+                                                                        'Debe tener el rubro o alguno de sus clasificadores diferentes a los detalles que se han agregado.',
+                                                                        'warning'
+                                                                    );
+
+                                                                }console.log(this.detalles);
+
+                                                            }else{
+                                                                Swal.fire(
+                                                                    'Falta informaci&oacute;n.',
+                                                                    'Falta escoger el c&oacute;digo CHIP.',
+                                                                    'warning'
+                                                                );
+                                                            }
+
+                                                            
+                                                        }else{
+                                                            Swal.fire(
+                                                                'Falta informaci&oacute;n.',
+                                                                'Falta escoger el c&oacute;digo DIVIPOLA.',
+                                                                'warning'
+                                                            );
+                                                        }
+
+
+
+                                                    }else{
+                                                        Swal.fire(
+                                                            'Falta informaci&oacute;n.',
+                                                            'Falta escoger el indicador program&aacute;tico MGA.',
+                                                            'warning'
+                                                        );
+                                                    }
+
+                                                }else{
+                                                    Swal.fire(
+                                                        'Falta informaci&oacute;n.',
+                                                        'Falta escoger el proyecto de inversi&oacute;n.',
+                                                        'warning'
+                                                    );
                                                 }
-                                            });
-                                            /* detallesAgr.push(this.tipoGasto); */
-                                            detallesAgr.push(this.selectUnidadEjecutora);
-                                            this.unidadesejecutoras.forEach(function logArrayElements(element, index, array) {
-                                                //console.log("a[" + index + "] = " + element);
-                                                if(element[0] == app.selectUnidadEjecutora){
-                                                    detallesAgr.push(element[1].toLowerCase());
-                                                }
-                                            });
-                                            detallesAgr.push(this.selectMedioPago);
-                                            detallesAgr.push(this.selectVigenciaGasto);
-                                            this.vigenciasdelgasto.forEach(function logArrayElements(element, index, array) {
-                                                if(element[0] == app.selectVigenciaGasto){
-                                                    detallesAgr.push(element[2].toLowerCase());
-                                                }
-                                            });
-                                            if(this.tipoGasto == 3){
-                                                detallesAgr.push(this.codProyecto);
-                                                detallesAgr.push(this.nombreProyecto.toLowerCase().slice(0,30));
-                                                detallesAgr.push(this.programatico);
-                                                detallesAgr.push(this.nombreProgramatico.toLowerCase().slice(0,30));
+
                                             }else{
-                                                detallesAgr.push(this.cuenta);
-                                                detallesAgr.push(this.nombreCuenta.toLowerCase().slice(0,15));
-                                                detallesAgr.push('');
-                                                detallesAgr.push('');
-                                            }
-                                            
-                                            detallesAgr.push(this.fuente);
-                                            detallesAgr.push(this.nombreFuente.toLowerCase().slice(0,30));
-                                            //detallesAgr.push(new Intl.NumberFormat().format(this.valor));
 
-                                            detallesAgr.push(this.valor);
-                                            
-                                            let existeDetalle = 0;
-                                            this.detalles.forEach(function(elemento){
-                                                result = app.comparaArrays(elemento, detallesAgr);
-                                                
-                                                if(result){
-                                                    existeDetalle = 1;
-                                                    return false;
+                                                if(this.divipola != ''){
+
+                                                    if(this.chip != ''){
+
+                                                        var detallesAgr = [];
+                                                        this.tiposDeGasto.forEach(function logArrayElements(element, index, array) {
+                                                            //console.log("a[" + index + "] = " + element);
+                                                            if(element[0] == app.tipoGasto){
+                                                                detallesAgr.push(element[1]);
+                                                            }
+                                                        });
+                                                        /* detallesAgr.push(this.tipoGasto); */
+                                                        detallesAgr.push(this.selectUnidadEjecutora);
+                                                        this.unidadesejecutoras.forEach(function logArrayElements(element, index, array) {
+                                                            //console.log("a[" + index + "] = " + element);
+                                                            if(element[0] == app.selectUnidadEjecutora){
+                                                                detallesAgr.push(element[1].toLowerCase());
+                                                            }
+                                                        });
+                                                        detallesAgr.push(this.selectMedioPago);
+                                                        detallesAgr.push(this.selectVigenciaGasto);
+                                                        this.vigenciasdelgasto.forEach(function logArrayElements(element, index, array) {
+                                                            if(element[0] == app.selectVigenciaGasto){
+                                                                detallesAgr.push(element[2].toLowerCase());
+                                                            }
+                                                        });
+                                                        
+                                                        detallesAgr.push('');
+                                                        detallesAgr.push('');
+                                                        detallesAgr.push('');
+                                                        detallesAgr.push('');
+                                                        detallesAgr.push(this.cuenta);
+                                                        detallesAgr.push(this.nombreCuenta.toLowerCase().slice(0,30));
+
+                                                        /* }else{
+                                                            detallesAgr.push(this.cuenta);
+                                                            detallesAgr.push(this.nombreCuenta.toLowerCase().slice(0,15));
+                                                            detallesAgr.push('');
+                                                            detallesAgr.push('');
+                                                        } */
+                                                        
+                                                        detallesAgr.push(this.fuente);
+                                                        detallesAgr.push(this.nombreFuente.toLowerCase().slice(0,30));
+
+                                                        detallesAgr.push(this.codigoCpc);
+                                                        detallesAgr.push(this.nombreCodigoCpc.toLowerCase().slice(0,15));
+
+                                                        detallesAgr.push(this.divipola);
+                                                        detallesAgr.push(this.chip);
+                                                        //detallesAgr.push(new Intl.NumberFormat().format(this.valor));
+
+                                                        detallesAgr.push(this.valor);
+                                                        
+                                                        let existeDetalle = 0;
+                                                        this.detalles.forEach(function(elemento){
+                                                            result = app.comparaArrays(elemento, detallesAgr);
+                                                            
+                                                            if(result){
+                                                                existeDetalle = 1;
+                                                                return false;
+                                                            }
+                                                        });
+                                                        
+                                                        if(existeDetalle == 0){
+
+                                                            this.detalles.push(detallesAgr);
+                                                            this.cuenta = '';
+                                                            this.codProyecto = '';
+                                                            this.nombreProyecto = '';
+                                                            this.programatico = '';
+                                                            this.nombreProgramatico = '';
+                                                            this.nombreCuenta = '';
+                                                            this.fuente = '';
+                                                            this.nombreFuente = '';
+                                                            this.divipola = '';
+                                                            this.nombreDivipola = '';
+                                                            this.codigoCpc = '';
+                                                            this.nombreCodigoCpc = '';
+                                                            this.chip = '';
+                                                            this.nombreChip = '';
+
+                                                            this.totalCdp = parseFloat(this.totalCdp) + parseFloat(this.valor);
+                                                            this.valor = 0;
+                                                            this.saldo = 0;
+                                                            this.cargarTiposDeGasto();
+                                                            this.tieneCpc();
+
+                                                            
+                                                        }else{
+
+                                                            Swal.fire(
+                                                                'Detalle repetido.',
+                                                                'Debe tener el rubro o alguno de sus clasificadores diferentes a los detalles que se han agregado.',
+                                                                'warning'
+                                                            );
+
+                                                        }
+
+                                                        console.log(this.detalles);
+
+                                                    }else{
+                                                        Swal.fire(
+                                                            'Falta informaci&oacute;n.',
+                                                            'Falta escoger el c&oacute;digo CHIP.',
+                                                            'warning'
+                                                        );
+                                                    }
+
+                                                    
+                                                }else{
+                                                    Swal.fire(
+                                                        'Falta informaci&oacute;n.',
+                                                        'Falta escoger el c&oacute;digo DIVIPOLA.',
+                                                        'warning'
+                                                    );
                                                 }
-                                            });
-                                            
-                                            if(existeDetalle == 0){
-
-                                                this.detalles.push(detallesAgr);
-                                                this.cuenta = '';
-                                                this.codProyecto = '';
-                                                this.nombreProyecto = '';
-                                                this.programatico = '';
-                                                this.nombreProgramatico = '';
-                                                this.nombreCuenta = '';
-                                                this.fuente = '';
-                                                this.nombreFuente = '';
-                                                this.totalCdp = parseFloat(this.totalCdp) + parseFloat(this.valor);
-                                                this.valor = 0;
-                                                this.saldo = 0;
-                                                this.cargarTiposDeGasto();
-                                            }else{
-
-                                                Swal.fire(
-                                                    'Detalle repetido.',
-                                                    'Debe tener el rubro o alguno de sus clasificadores diferentes a los detalles que se han agregado.',
-                                                    'warning'
-                                                );
 
                                             }
-                                            
-
                                             
 
                                         }else{
@@ -574,10 +1009,22 @@ var app = new Vue({
 
         searchMonitorCuenta: function(){
             var keywordCuenta = app.toFormData(app.searchCuenta);
-            axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=filtrarCuentas&inicioCuenta=' + this.tiposDeGasto[this.tipoGasto][2], keywordCuenta)
+            axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=filtrarCuentas&inicioCuenta=' + this.tiposDeGasto[this.tipoGasto-1][2], keywordCuenta)
             .then((response) => {   
                 //console.log(response.data);
                 app.cuentasCcpet = response.data.cuentasCcpet;
+                
+            });
+        },
+
+        
+
+        searchMonitorChip: function(){
+            var keywordChip = app.toFormData(app.searchChip);
+            axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=filtrarChips', keywordChip)
+            .then((response) => {   
+                //console.log(response.data);
+                app.chips = response.data.chips;
                 
             });
         },
@@ -596,6 +1043,15 @@ var app = new Vue({
             axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=filtrarFuentes', keywordFuente)
             .then((response) => {   
                 app.fuentesCuipo = response.data.fuentes;
+                
+            });
+        },
+
+        searchMonitorDivipola: function(){
+            var keywordDivipola = app.toFormData(app.searchDivipola);
+            axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=filtrarDivipolas', keywordDivipola)
+            .then((response) => {  
+                app.divipolas = response.data.divipolas;
                 
             });
         },
@@ -635,20 +1091,42 @@ var app = new Vue({
         //Revisar si existen todos los parametros
         parametrosCompletos: function(){
             
+            
             if(this.tipoGasto == 3){
                 if(this.codProyecto != '' &&this.programatico != ''  && this.fuente != '' && this.vigencia != '' && this.tipoGasto != '' && this.selectUnidadEjecutora != '' && this.selectMedioPago != '' && this.selectVigenciaGasto != ''){
                     this.calcularSaldoInversion();
+                    this.tieneCpc();
                 }else{
                     this.saldo = 0;
                 }
             }else{
                 if(this.cuenta != '' && this.fuente != '' && this.vigencia != '' && this.tipoGasto != '' && this.selectUnidadEjecutora != '' && this.selectMedioPago != '' && this.selectVigenciaGasto != ''){
                     this.calcularSaldo();
+                    this.tieneCpc();
                 }else{
                     this.saldo = 0;
                 }
             }
             
+        },
+
+        tieneCpc(){
+            if(this.cuenta != ''){
+
+                axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=tieneCpc&cuenta=' + this.cuenta)
+                    .then((response) => {
+                    
+                    if(response.data.tieneCpc == null){
+                        app.cuentaConCpc = '';
+                    }else{
+                        app.cuentaConCpc = response.data.tieneCpc;
+                    }
+                    
+                });
+            }else{
+                
+                this.cuentaConCpc = '';
+            }
         },
 
         //Calcular el saldo de la cuenta
@@ -666,6 +1144,7 @@ var app = new Vue({
             formData.append("vigencia_gasto", this.selectVigenciaGasto);
             axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=saldoPorCuenta', formData)
                  .then((response) => {
+                     console.log(response.data);
                     app.saldo = response.data.saldoPorCuenta;
                  });
         },
@@ -689,6 +1168,754 @@ var app = new Vue({
                     app.saldo = response.data.saldoPorCuenta;
                  });
         },
+
+        buscaVentanaModal: async function(clasificador, cuentaCpc){
+            
+            switch (clasificador){
+                
+                case "2":
+                    this.showModal_bienes_transportables = true;
+                    app.show_table_search = false;
+                    this.fetchMembersBienes();
+                    var ultimoCaracter = cuentaCpc.substr(-1,1);
+                    var cuentaArr = [];
+                    cuentaArr[0] = ultimoCaracter;
+                    cuentaArr[1] = "nombre";
+                    //console.log(cuentaArr);
+                    this.division(cuentaArr);
+                    app.show_table_search = true;
+                break;
+                case "3":
+                    this.showModal_servicios = true;
+                    app.show_table_search = false;
+                    this.fetchMembersServicios();
+                    var ultimoCaracter = cuentaCpc.substr(-1,1);
+                    var cuentaArr = [];
+                    cuentaArr[0] = ultimoCaracter;
+                    cuentaArr[1] = "nombre";
+                    this.divisionServicios(cuentaArr);
+                    app.show_table_search = true;
+                break;
+            }
+            
+        },
+
+        fetchMembersBienes: function(){
+            axios.post('vue/ccp-bienestransportables.php')
+                .then(function(response){
+                    app.secciones = response.data.secciones;
+                });
+        },
+
+        division: function(seccion, scrollArriba = false)
+        {
+            this.searchDivision= {keywordDivision: ''};
+            this.searchGrupo= {keywordGrupo: ''};
+            this.searchClase= {keywordClase: ''};
+            this.searchSubClase= {keywordSubClase: ''};
+            app.divisiones = [];
+            app.grupos = [];
+            app.clases = [];
+            app.subClases = [];
+            this.division_p = '';
+            this.division_p_nombre = '';
+            this.grupo_p = '';
+            this.grupo_p_nombre = '';
+            this.clase_p = '';
+            this.clase_p_nombre = '';
+            //this.subClase_p = '';
+            this.subClase_p_nombre = '';
+            app.mostrarGrupo = false;
+            app.mostrarClase = false;
+            app.mostrarSubClase = false;
+            app.mostrarSubClaseProducto = false;
+            this.seccion_p = seccion[0];
+            this.seccion_p_nombre = seccion[1];
+            axios.post('vue/ccp-bienestransportables.php?seccion='+this.seccion_p)
+                .then(function(response){
+                    app.divisiones = response.data.divisiones;
+                    if(response.data.divisiones == ''){
+                        app.mostrarDivision = false;
+                    }
+                    else{
+                        app.mostrarDivision = true;
+                    }
+                });
+            if(!scrollArriba)
+            {
+                setTimeout(function(){ document.getElementById("end_page").scrollIntoView({block: "end", behavior: "smooth"}); }, 1)
+            }
+            //console.log(this.divisiones);
+        },
+
+        buscarGrupo: function(division, scrollArriba = false)
+        {
+            this.searchGrupo= {keywordGrupo: ''};
+            this.searchClase= {keywordClase: ''};
+            this.searchSubClase = {keywordSubClase: ''};
+            app.grupos = [];
+            app.clases = [];
+            app.subClases = [];
+            app.mostrarSubClaseProducto = false;
+            app.subClases_captura = [];
+            app.mostrarClase = false;
+            app.mostrarSubClase = false;
+            this.grupoServicios_p = '';
+            this.claseServicios_p = '';
+            this.subClaseServicios_p = '';
+            if(this.division_p == '' || this.division_p == division[0] || !app.mostrarGrupo)
+            {
+                app.mostrarGrupo = !app.mostrarGrupo;
+            }
+            
+            if(app.mostrarGrupo)
+            {
+                //app.mostrarSiguienteNivel = !app.mostrarSiguienteNivel;
+                this.division_p = division[0];
+                axios.post('vue/ccp-bienestransportables.php?division='+this.division_p)
+                    .then(function(response){
+                        app.grupos = response.data.grupos;
+                        if(response.data.grupos == ''){
+                            app.mostrarGrupo = false;
+                        }
+                        else{
+                            app.mostrarGrupo = true;
+                        }
+                    });
+            }
+            if(!scrollArriba)
+            {
+                setTimeout(function(){ document.getElementById("end_page").scrollIntoView({behavior: "smooth"}); }, 1)
+
+            }
+        },
+
+        buscarClase: function(grupo, scrollArriba = false)
+        {
+            this.searchClase= {keywordClase: ''};
+            this.searchSubClase= {keywordSubClase: ''};
+            app.mostrarSubClaseProducto = false;
+            app.subClases_captura = [];
+            app.clases = [];
+            app.subClases = [];
+            app.mostrarSubClase = false;
+            app.searchProduct = {keywordProduct: ''};
+            this.clase_p = '';
+            this.clase_p_nombre = '';
+            //this.subClase_p = '';
+            this.subClase_p_nombre = '';
+            //app.productos = [];
+
+
+            if(this.grupo_p == '' || this.grupo_p == grupo[0] || !app.mostrarClase)
+            {
+                app.mostrarClase = !app.mostrarClase;
+            }
+            
+            if(app.mostrarClase)
+            {
+                //app.mostrarSiguienteNivel = !app.mostrarSiguienteNivel;
+                this.grupo_p = grupo[0];
+                this.grupo_p_nombre = grupo[1];
+                axios.post('vue/ccp-bienestransportables.php?grupo='+this.grupo_p)
+                    .then(function(response){
+                        app.clases = response.data.clases;
+                        if(response.data.clases == ''){
+                            app.mostrarClase = false;
+                        }
+                        else{
+                            app.mostrarClase = true;
+                        }
+                    });
+            }
+            if(!scrollArriba)
+            {
+                setTimeout(function(){ document.getElementById("end_page").scrollIntoView({behavior: "smooth"}); }, 1)
+
+            }
+        },
+
+        buscarSubclase: function(clase, scrollArriba = false)
+        {
+            this.searchSubClase = {keywordSubClase: ''};
+            
+            app.subClases = [];
+            
+            app.mostrarSubClase = false;
+            app.mostrarSubClaseProducto = false;
+            app.subClases_captura = [];
+            app.searchProduct = {keywordProduct: ''};
+            
+            this.subClaseServicios_p = '';
+            //app.productos = [];
+            //this.subClase_p = '';
+            this.subClase_p_nombre = '';
+            if(this.clase_p == '' || this.clase_p == clase[0] || !app.mostrarSubClase)
+            {
+                app.mostrarSubClase = !app.mostrarSubClase;
+            }
+            
+            if(app.mostrarSubClase)
+            {
+                //app.mostrarSiguienteNivel = !app.mostrarSiguienteNivel;
+                this.clase_p = clase[0];
+                this.clase_p_nombre = clase[1];
+                axios.post('vue/ccp-bienestransportables.php?clase='+this.clase_p)
+                    .then(function(response){
+                        app.subClases = response.data.subClases;
+                        if(response.data.subClases == ''){
+                            app.mostrarSubClase = false;
+                        }
+                        else{
+                            app.mostrarSubClase = true;
+                        }
+                    });
+            }
+            if(!scrollArriba)
+            {
+                setTimeout(function(){ document.getElementById("end_page").scrollIntoView({behavior: "smooth"}); }, 1)
+
+            }
+        },
+
+        seleccionarSublaseProducto: async function(subClase, scrollArriba = false)
+        {
+            //this.showModal = !this.showModal;
+            this.subClase_p = subClase[0];
+            this.subClase_p_nombre = subClase[1];
+
+            await axios.post('vue/ccp-bienestransportables.php?subClase='+this.subClase_p)
+            .then(function(response){
+                app.subClases_captura = response.data.subClases_captura;
+                if(response.data.subClases_captura == ''){
+                    app.mostrarSubClaseProducto = false;
+                }
+                else{
+                    app.mostrarSubClaseProducto = true;
+                }
+            });
+            if(!scrollArriba)
+            {
+                setTimeout(function(){ document.getElementById("end_page").scrollIntoView({behavior: "smooth"}); }, 1)
+
+            }
+        },
+
+        seleccionarBienes: function(subClase){
+            /*this.cuentasSelectSubClase = [];
+            this.cuin_p = '';*/
+
+            this.cuentasSelectSubClase = subClase;
+            //this.cuin_p = cuin[2];
+
+            this.subClase_p = subClase[0];
+            this.subClase_p_nombre = subClase[1];
+        },
+
+        buscarGeneral: function() 
+		{
+			if(this.cuentaActual.slice(-1)==app.searchGeneral.keywordGeneral.substr(0,1))
+			{
+				var parsedobj = JSON.parse(JSON.stringify(app.searchGeneral))
+				if(parsedobj.keywordGeneral == '')
+				{
+					app.mostrarSeccion = true;
+					app.show_table_search = false;
+					this.fetchMembers();
+				}
+				else
+				{
+					app.grupos = [];
+					app.clases = [];
+					app.subClases = [];
+					app.result_search = [];
+					app.mostrarGrupo = false;
+					app.mostrarClase = false;
+					app.mostrarSubClase = false;
+					app.mostrarSeccion = false;
+					var keywordGeneral = app.toFormData(app.searchGeneral);
+					axios.post('vue/ccp-bienestransportables.php?action=searchGeneral', keywordGeneral)
+						.then(function(response){
+							app.result_search = response.data.subClasesGeneral;
+							//console.log(response.data.subClasesGeneral);
+							if(response.data.subClasesGeneral == ''){
+								app.noMember = true;
+								app.show_table_search = true;
+							}
+							else{
+								app.noMember = false;
+								app.show_levels(app.result_search[0]);
+								app.show_table_search = true;
+							}
+						});
+					// Enviar el scroll al final cuando ya esta definido
+					/*setTimeout(() => {
+						document.getElementById("end_page").scrollIntoView({behavior: 'smooth'});   
+					}, 50);*/
+					setTimeout(function(){ document.getElementById("end_page").scrollIntoView({block: "end", behavior: "smooth"}); }, 1);
+					app.searchGeneral.keywordGeneral = '';
+				}
+			}
+			else
+			{
+                this.showModal_bienes_transportables = false;
+                Swal.fire(
+                'Error en el c&oacute;digo.',
+                'Digite un c&oacute;digo que empiece con el mismo n&uacute;mero que termina la cuenta CCPET.',
+                'error'
+                ).then((result) => {
+                    
+                    if(result.isConfirmed || result.isDismissed){
+                        this.showModal_bienes_transportables = true;
+                    }
+               
+                });
+				
+			}
+		},
+
+        buscarGeneral2: function()
+		{
+			if(this.cuentaActual.slice(-1)==app.searchGeneral2.keywordGeneral.substr(0,1))
+			{
+				var parsedobj = JSON.parse(JSON.stringify(app.searchGeneral2))
+				if(parsedobj.keywordGeneral == '')
+				{
+					app.mostrarSeccion = true;
+					app.show_table_search = false;
+					this.fetchMembers();
+				}
+				else
+				{
+					app.grupos = [];
+					app.clases = [];
+					app.subClases = [];
+					app.result_search = [];
+					app.mostrarGrupo = false;
+					app.mostrarClase = false;
+					app.mostrarSubClase = false;
+					app.mostrarSeccion = false;
+					this.cuentasSelectSubClaseServicios = [];
+					var keywordGeneral = app.toFormData(app.searchGeneral2);
+					axios.post('vue/ccp-servicios.php?action=searchGeneral', keywordGeneral)
+						.then(function(response)
+						{
+							app.result_search = response.data.subClasesGeneral;
+							if(response.data.subClasesGeneral == '')
+							{
+								app.noMember = true;
+								app.show_table_search = true;
+							}
+							else
+							{
+								app.noMember = false;
+								app.show_levels2(app.result_search[0]);
+								app.show_table_search = true;
+							}
+						});
+					setTimeout(function(){ document.getElementById("end_page").scrollIntoView({block: "end", behavior: "smooth"}); }, 1);
+					app.searchGeneral2.keywordGeneral = '';
+				}
+			}
+			else
+			{
+				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
+				this.titulomensaje='Mensaje de Error';
+				this.contenidomensaje='Error en el c\xf3digo, no se puede cambiar el sector';
+			}
+		},
+
+        show_levels: function(codigo){
+            
+            app.mostrarSeccion = true;
+			codigo_final = codigo[0];
+            
+            //this.subClase_p = codigo_final;
+            //console.log(this.subClase_p);
+            codigo_subClase = codigo_final.slice(0,-2);  
+            codigo_Clase = codigo_subClase.slice(0,-1); 
+            codigo_grupo = codigo_Clase.slice(0,-1);
+            codigo_division = codigo_grupo.slice(0,-1);
+            codigo_seccion = codigo_division.slice(0,-1);
+            this.searchHastaSubclase(codigo_final, codigo_subClase, codigo_Clase, codigo_grupo, codigo_division, codigo_seccion, codigo[5]);            
+            // else{
+            //     console.log(" Este item es de otro nivel! el nivel es " + codigo[4])
+            // }
+            /*setTimeout(() => {
+                const start_page = document.getElementById("start_page").scrollIntoView({behavior: 'smooth'});  
+            }, 50);*/
+
+        },
+
+        searchHastaSubclase: async function(codigo_final, codigo_subClase, codigo_Clase, codigo_grupo, codigo_division, codigo_seccion, ud)
+        {
+            app.secciones = [];
+            app.divisiones = [];
+            app.grupos = [];
+            app.clases = [];
+            app.subClases = [];
+
+            this.seccion_general = [];
+            this.division_general = [];
+            this.grupo_general = [];
+            this.clase_general = [];
+            this.subClase_general = [];
+            this.producto_general = [];
+
+            this.seccion_p = codigo_seccion;
+
+            this.fetchMembersBienes();
+
+            // aqui empieza a buscar la seccion 
+            //var seccion_nombre_buscar =  await this.buscarNombre(this.seccion_p);
+
+            this.seccion_general.push(this.seccion_p);
+            //console.log(codigo_seccion);
+            //this.seccion_general.push(seccion_nombre_buscar);
+            //console.log(this.seccion_general);
+            this.division(this.seccion_general, false);
+            // aqui termina
+
+            //aqui empiza a buscar el nombre de la division
+            //var seccion_nombre_buscar =  await this.buscarNombre(codigo_division);
+
+            this.division_general.push(codigo_division);
+            //this.division_general.push(seccion_nombre_buscar);
+            //console.log(this.division_general);
+            this.buscarGrupo(this.division_general, false);
+            //qui termina
+            //aqui empiza a buscar el nombre del grupo
+            //var seccion_nombre_buscar =  await this.buscarNombre(codigo_grupo);
+
+            this.grupo_general.push(codigo_grupo);
+            //this.grupo_general.push(seccion_nombre_buscar);
+
+            this.buscarClase(this.grupo_general, false);
+            //aqui termina
+            //aqui empiza a buscar el nombre de la clase
+            //var seccion_nombre_buscar =  await this.buscarNombre(codigo_Clase);
+
+            this.clase_general.push(codigo_Clase);
+            //this.clase_general.push(seccion_nombre_buscar);
+
+            this.buscarSubclase(this.clase_general, false);
+            //console.log(codigo_final);
+            
+
+            this.producto_general.push(codigo_subClase);
+            //this.producto_general.push(seccion_nombre_buscar);
+
+            this.seleccionarSublaseProducto(this.producto_general);
+
+            var seccion_nombre_buscar =  await this.buscarNombre(codigo_final);
+            this.cuentasSelectSubClase.push(codigo_final);
+            this.cuentasSelectSubClase.push(seccion_nombre_buscar);
+            this.cuentasSelectSubClase.push(ud);
+
+            this.seleccionarBienes(this.cuentasSelectSubClase);
+            
+            //aqui termina
+            //this.subClase_p = codigo_subClase;
+
+           this.searchGeneral = {keywordGeneral: ''};
+        },
+
+        searchMonitorGrupos: function() {
+            var keywordGrupo = app.toFormData(app.searchGrupo);
+            app.clases = [];
+            app.subClases = [];
+            app.mostrarClase = false;
+            app.mostrarSubClase = false;
+            this.searchClase= {keywordClase: ''};
+            this.searchSubClase= {keywordSubClase: ''};
+            axios.post('vue/ccp-bienestransportables.php?action=searchGrupo&divisionSearch='+this.division_p, keywordGrupo)
+                .then(function(response){
+                    app.grupos = response.data.grupos;
+                    if(response.data.grupos == ''){
+                        app.noMember = true;
+                        // app.show_table_search = false
+                    }
+                    else{
+                        app.noMember = false;
+                        //app.show_table_search = true
+                    }
+                    
+                });
+                
+                
+        },
+
+        searchMonitorClases: function() {
+            var keywordClase = app.toFormData(app.searchClase);
+            app.subClases = [];
+            app.mostrarSubClase = false;
+            this.searchSubClase= {keywordSubClase: ''};
+            axios.post('vue/ccp-bienestransportables.php?action=searchClase&grupoSearch='+this.grupo_p, keywordClase)
+                .then(function(response){
+                    app.clases = response.data.clases;
+                    if(response.data.clases == ''){
+                        app.noMember = true;
+                        // app.show_table_search = false
+                    }
+                    else{
+                        app.noMember = false;
+                        //app.show_table_search = true
+                    }
+                    
+                });
+                
+                
+        },
+
+        searchMonitorSubClases: function() {
+            var keywordSubClase = app.toFormData(app.searchSubClase);
+            axios.post('vue/ccp-bienestransportables.php?action=searchSubClase&subClaseSearch='+this.clase_p, keywordSubClase)
+                .then(function(response){
+                    app.subClases = response.data.subClases;
+                    if(response.data.subClases == ''){
+                        app.noMember = true;
+                        // app.show_table_search = false
+                    }
+                    else{
+                        app.noMember = false;
+                        //app.show_table_search = true
+                    }
+                    
+                });
+                
+                
+        },
+
+        seleccionarCpc: function(){
+            if(this.subClase_p != ''){
+                this.codigoCpc = this.subClase_p;
+                this.nombreCodigoCpc = this.subClase_p_nombre;
+                this.subClase = '';
+                this.subClase_p_nombre = '';
+                this.showModal_bienes_transportables = false;
+            }else{
+                Swal.fire(
+                    'Falta informaci&oacute;n.',
+                    'Falta escoger el producto o servicio.',
+                    'warning'
+                );
+            }
+            
+        },
+
+        seleccionarServicioCpc: function(){
+            if(this.subClaseServicios_p != ''){
+                this.codigoCpc = this.subClaseServicios_p;
+                this.nombreCodigoCpc = this.subClaseServicios_p_nombre;
+                this.subClase = '';
+                this.subClaseServicios_p_nombre = '';
+                this.showModal_servicios = false;
+            }else{
+                Swal.fire(
+                    'Falta informaci&oacute;n.',
+                    'Falta escoger el producto o servicio.',
+                    'warning'
+                );
+            }
+            
+        },
+
+        fetchMembersServicios: function(){
+            axios.post('vue/ccp-servicios.php')
+                .then(function(response){
+                    app.seccionesServicios = response.data.secciones;
+                });
+        },
+
+        divisionServicios: function(seccion, scrollArriba = false)
+        {
+            this.searchDivisionServicios = {keywordDivisionServicios: ''};
+            this.searchGrupoServicios = {keywordGrupoServicios: ''};
+            this.searchClaseServicios = {keywordClaseServicios: ''};
+            this.searchSubClaseServicios = {keywordSubClaseServicios: ''};
+            app.gruposServicios = [];
+            app.clasesServicios = [];
+            app.subClasesServicios = [];
+            this.divisionServicios_p = '';
+            this.grupoServicios_p = '';
+            this.claseServicios_p = '';
+            this.subClaseServicios_p = '';
+            app.mostrarGrupoServicios = false;
+            app.mostrarClaseServicios = false;
+            app.mostrarSubClaseServicios = false;
+
+            this.seccionServicios_p = seccion[0];
+            this.seccionServicios_p_nombre = seccion[1];
+
+            axios.post('vue/ccp-servicios.php?seccion='+this.seccionServicios_p)
+                .then(function(response){
+                    app.divisionesServicios = response.data.divisiones;
+                    if(response.data.divisiones == ''){
+                        app.mostrarDivisionServicios = false;
+                    }
+                    else{
+                        app.mostrarDivisionServicios = true;
+                    }
+                });
+            if(!scrollArriba)
+            {
+                setTimeout(function(){ document.getElementById("end_page_servicios").scrollIntoView({block: "end", behavior: "smooth"}); }, 1)
+            }
+        },
+
+        buscarGrupoServicios: function(division, scrollArriba = false)
+        {
+            this.searchGrupoServicios= {keywordGrupoServicios: ''};
+            this.searchClaseServicios= {keywordClaseServicios: ''};
+            this.searchSubClaseServicios = {keywordSubClaseServicios: ''};
+            app.gruposServicios = [];
+            app.clasesServicios = [];
+            app.subClasesServicios = [];
+            app.mostrarClaseServicios = false;
+            app.mostrarSubClaseServicios = false;
+            this.grupoServicios_p = '';
+            this.claseServicios_p = '';
+            this.subClaseServicios_p = '';
+            if(this.divisionServicios_p == '' || this.divisionServicios_p == division[0] || !app.mostrarGrupoServicios)
+            {
+                app.mostrarGrupoServicios = !app.mostrarGrupoServicios;
+            }
+            
+            if(app.mostrarGrupoServicios)
+            {
+                //app.mostrarSiguienteNivel = !app.mostrarSiguienteNivel;
+                this.divisionServicios_p = division[0];
+                axios.post('vue/ccp-servicios.php?division='+this.divisionServicios_p)
+                    .then(function(response){
+                        app.gruposServicios = response.data.grupos;
+                        if(response.data.grupos == ''){
+                            app.mostrarGrupoServicios = false;
+                        }
+                        else{
+                            app.mostrarGrupoServicios = true;
+                        }
+                    });
+            }
+            if(!scrollArriba)
+            {
+                setTimeout(function(){ document.getElementById("end_page_servicios").scrollIntoView({behavior: "smooth"}); }, 1)
+
+            }
+        },
+
+        buscarClaseServicios: function(grupo, scrollArriba = false)
+        {
+            this.searchClaseServicios= {keywordClaseServicios: ''};
+            this.searchSubClaseServicios = {keywordSubClaseServicios: ''};
+            app.clasesServicios = [];
+            app.subClasesServicios = [];
+            app.mostrarSubClaseServicios = false;
+            this.claseServicios_p = '';
+            this.subClaseServicios_p = '';
+            //app.productos = [];
+            if(this.grupoServicios_p == '' || this.grupoServicios_p == grupo[0] || !app.mostrarClaseServicios)
+            {
+                app.mostrarClaseServicios = !app.mostrarClaseServicios;
+            }
+            
+            if(app.mostrarClaseServicios)
+            {
+                //app.mostrarSiguienteNivel = !app.mostrarSiguienteNivel;
+                this.grupoServicios_p = grupo[0];
+                axios.post('vue/ccp-servicios.php?grupo='+this.grupoServicios_p)
+                    .then(function(response){
+                        app.clasesServicios = response.data.clases;
+                        if(response.data.clases == ''){
+                            app.mostrarClaseServicios = false;
+                        }
+                        else{
+                            app.mostrarClaseServicios = true;
+                        }
+                    });
+            }
+            if(!scrollArriba)
+            {
+                setTimeout(function(){ document.getElementById("end_page_servicios").scrollIntoView({behavior: "smooth"}); }, 1)
+
+            }
+        },
+
+        buscarSubclaseServicios: function(clase, scrollArriba = false)
+        {
+
+            this.searchSubClaseServicios = {keywordSubClaseServicios: ''};
+            //app.productos = [];
+            app.subClasesServicios = [];
+            this.subClaseServicios_p = '';
+            if(this.claseServicios_p == '' || this.claseServicios_p == clase[0] || !app.mostrarSubClaseServicios)
+            {
+                app.mostrarSubClaseServicios = !app.mostrarSubClaseServicios;
+            }
+            
+            if(app.mostrarSubClaseServicios)
+            {
+                //app.mostrarSiguienteNivel = !app.mostrarSiguienteNivel;
+                this.claseServicios_p = clase[0];
+                axios.post('vue/ccp-servicios.php?clase='+this.claseServicios_p)
+                    .then(function(response){
+                        app.subClasesServicios = response.data.subClases;
+                        if(response.data.subClases == ''){
+                            app.mostrarSubClaseServicios = false;
+                        }
+                        else{
+                            app.mostrarSubClaseServicios = true;
+                        }
+                    });
+            }
+            if(!scrollArriba)
+            {
+                setTimeout(function(){ document.getElementById("end_page_servicios").scrollIntoView({behavior: "smooth"}); }, 1)
+
+            }
+        },
+
+        seleccionarServicios: function(subClase)
+		{
+			this.cuentasSelectSubClaseServicios = subClase;
+			this.subClaseServicios_p = subClase[0];
+			this.subClaseServicios_p_nombre = subClase[1];
+		},
+
+        searchHastaSubclase2: async function(codigo_final, codigo_subClase, codigo_Clase, codigo_grupo, codigo_division, codigo_seccion)
+		{
+			app.secciones = [];
+			app.divisiones = [];
+			app.grupos = [];
+			app.clases = [];
+			app.subClases = [];
+			this.seccion_general = [];
+			this.division_general = [];
+			this.grupo_general = [];
+			this.clase_general = [];
+			this.subClase_general = [];
+			this.seccion_p = codigo_seccion;
+			// aqui empieza a buscar la seccion 
+			this.seccion_general.push(this.seccion_p);
+			this.divisionServicios(this.seccion_general, false);
+			// aqui termina
+			//aqui empiza a buscar el nombre de la division
+			this.division_general.push(codigo_division);
+			//console.log(this.division_general);
+			this. buscarGrupoServicios(this.division_general, false);
+			//qui termina
+			//aqui empiza a buscar el nombre del grupo
+			this.grupo_general.push(codigo_grupo);
+			this.buscarClaseServicios(this.grupo_general, false);
+			//aqui termina
+			//aqui empiza a buscar el nombre de la clase
+			this.clase_general.push(codigo_Clase);
+			this.buscarSubclaseServicios(this.clase_general, false);
+			this.cuentasSelectSubClaseServicios.push(codigo_final);
+			this.seleccionarServicios(this.cuentasSelectSubClaseServicios);
+			//aqui termina
+			this.searchGeneral = {keywordGeneral: ''};
+		},
 
         //guardar cdp
         guardarCdp: function(){
@@ -725,7 +1952,7 @@ var app = new Vue({
                         
                         axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=guardarCdp', formData)
                         .then((response) => {
-                            
+                            console.log(response.data);
                             if(response.data.insertaBien){
                                 Swal.fire({
                                     position: 'top-end',
@@ -760,11 +1987,15 @@ var app = new Vue({
             
         },
 
+
+
         redireccionar: function(){
             const  cdp = this.consecutivo;
             const  vig = this.vigencia;
             location.href ="ccp-cdpVisualizar.php?is="+cdp+"&vig="+vig;
         },
+
+
 
     }
 });

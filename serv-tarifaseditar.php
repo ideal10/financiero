@@ -23,76 +23,8 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
-		<style>
-			.onoffswitch
-			{
-				position: relative; width: 71px;
-				-webkit-user-select:none;
-				-moz-user-select:none;
-				-ms-user-select: none;
-			}
-			.onoffswitch-checkbox {display: none;}
-			.onoffswitch-label 
-			{
-				display: block;
-				overflow: hidden;
-				cursor: pointer;
-				border: 2px solid #DDE6E2;
-				border-radius: 20px;
-			}
-			.onoffswitch-inner 
-			{
-				display: block;
-				width: 200%;
-				margin-left: -100%;
-				transition: margin 0.3s ease-in 0s;
-			}
-			.onoffswitch-inner:before, .onoffswitch-inner:after
-			{
-				display: block;
-				float: left;
-				width: 50%;
-				height: 23px;
-				padding: 0;
-				line-height: 23px;
-				font-size: 14px;
-				color: white;
-				font-family: Trebuchet, Arial, sans-serif;
-				font-weight: bold;
-				box-sizing: border-box;
-			}
-			.onoffswitch-inner:before
-			{
-				content: "SI";
-				padding-left: 10px;
-				background-color: #51C3E0;
-				color: #FFFFFF;
-			}
-			.onoffswitch-inner:after 
-			{
-				content: "NO";
-				padding-right: 10px;
-				background-color: #EEEEEE; color: #999999;
-				text-align: right;
-			}
-			.onoffswitch-switch 
-			{
-				display: block;
-				width: 17px; 
-				margin: 3px;
-				background: #FFFFFF;
-				position: absolute;
-				top: 0; 
-				bottom: 0;
-				right: 44px;
-				border: 2px solid #DDE6E2;
-				border-radius: 20px;
-				transition: all 0.3s ease-in 0s;
-			}
-			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-inner {margin-left: 0;}
-			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-switch {right: 0px;}
-		</style>
 
 		<script>
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
@@ -129,9 +61,8 @@
 				var codigo = document.getElementById('codban').value;
 				var servicio = document.getElementById('codser').value;
 				var estrato = document.getElementById('id_estrato').value;
-                var tipounidad = document.getElementById('tipounidad').value;
 				
-				if (codigo.trim()!='' && servicio.trim() && estrato != '-1' && tipounidad != '-1') 
+				if (codigo.trim()!='' && servicio.trim() && estrato != '-1') 
 				{
 					despliegamodalm('visible','4','Esta Seguro de modificar la tarifa de consumo con lectura','1');
 				}
@@ -285,24 +216,38 @@
 					$_POST['medini'] 	    = $row[3];
 					$_POST['medfin'] 	    = $row[4];
 					$_POST['valuni'] 	    = $row[5];
-					$_POST['onoffswitch']   = $row[7];
-                    $_POST['tipounidad']    = $row[8];
-					$_POST['concecont']     = $row[9];
-					$_POST['cc'] 		    = $row[10];
+					$_POST['onoffswitch']   = $row[6];
+					$_POST['concecont']     = $row[8];
+					$_POST['cc'] 		    = $row[9];
 
-					$sqlr="SELECT nombre FROM srvservicios WHERE id='$row[1]' ORDER BY id";
-					$resp = mysqli_query($linkbd,$sqlr);
-					$row =mysqli_fetch_row($resp);
-					$_POST['nomser']=$row[0];
+					$sqlServ = "SELECT nombre, unidad_medida FROM srvservicios WHERE id='$row[1]' ORDER BY id";
+					$resServ = mysqli_query($linkbd,$sqlServ);
+					$rowServ =mysqli_fetch_row($resServ);
+
+					$_POST['nomser']=$rowServ[0];
+					$_POST['unidadMedida'] = $rowServ[1];
+
+					if ($rowServ[1] == 'KWH')
+					{
+						$_POST['subsidioRango'] = $row[7];
+					}
 				}
 
 				if(@$_POST['bser']=='1')
 				{
-					$sqlr="SELECT nombre FROM srvservicios WHERE id='".$_POST['codser']."' ORDER BY id";
+					$sqlr="SELECT nombre, unidad_medida FROM srvservicios WHERE id='".$_POST['codser']."' ORDER BY id";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$row =mysqli_fetch_row($resp);
-					if($row[0]!=''){$_POST['nomser']=$row[0];}
-					else {$_POST['nomser']="";}
+
+					if($row[0]!='')
+					{
+						$_POST['nomser'] = $row[0];
+						$_POST['unidadMedida'] = $row[1];
+					}
+					else 
+					{
+						$_POST['nomser']="";
+					}
 				}
 			?>
 
@@ -316,7 +261,7 @@
 				<tr>
 					<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
 
-					<td style="width:15%;">
+					<td style="width:15%; text-align:center;">
 						<a onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="icobut" title="Anterior"><img src="imagenes/back.png"/></a>
 
 						<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['codban'];?>" style="width:60%;height:30px;text-align:center" readonly/>
@@ -327,11 +272,13 @@
 					<td class="tamano01" style="width:3cm;">Servicio:</td>
 
 					<td style="width:15%;">
-						<input type="text" name="codser" id="codser" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['codser'];?>" onChange="buscaservicio();" style="width:100%;" onDblClick="despliegamodal2('visible');" class="colordobleclik" autocomplete="off"/>
+						<input type="text" name="codser" id="codser" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['codser'];?>" onChange="buscaservicio();" style="width:100%;" onDblClick="despliegamodal2('visible');" class="colordobleclik" autocomplete="off" readonly/>
 					</td>
 
 					<td colspan="6">
 						<input type="text" name="nomser" id="nomser" value="<?php echo @ $_POST['nomser'];?>" style="width:100%;height:30px;text-transform:uppercase" readonly/>
+
+						<input type="hidden" name="unidadMedida" id="unidadMedida" value="<?php echo @$_POST['unidadMedida']; ?>">
 					</td>
 				</tr>
 
@@ -355,29 +302,6 @@
 					<td style="width:15%;">
 						<input type="text" name="valuni" id="valuni" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['valuni'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/>
 					</td>
-
-                    <td class="tamano01" style="width:3cm;">Tipo unidad:</td>
-
-					<td>
-                        <select name="tipounidad" id="tipounidad" style="width:100%">
-                            <option value="-1">:: Seleccione unidad de medida ::</option>  
-                            <?php
-								$sqlr="SELECT id,nombre FROM srvtipo_unidad";
-								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp))
-								{
-									if($_POST['tipounidad']==$row[0])
-									{
-										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
-									}
-									else 
-									{
-										echo "<option value='$row[0]'>$row[0] - $row[1]</option>no";
-									}
-								}
-							?>
-                        </select>
-                    </td>
                 </tr>
                 
                 <tr>
@@ -387,9 +311,22 @@
 						<input type="text" name="id_estrato" id="id_estrato" value="<?php echo $_POST['id_estrato'] ?>" class="colordobleclik" style="height: 30px; width: 98%; text-align:center" ondblclick="despliegamodal2('visible', 'estrato')" readonly>
 					</td>
 
-					<td colspan="6">
+					<td colspan="2">
 						<input type="text" name="nombreEstrato" id="nombreEstrato" value="<?php echo $_POST['nombreEstrato'] ?>" style="height: 30px; width:100%;" readonly>
 					</td>
+
+					<?php
+						if (@$_POST['unidadMedida'] == 'KWH' || @$_POST['unidadMedida'] == 'kwh')
+						{
+					?>
+							<td class="tamano01" style="width: 3cm;">Subsidio:</td>
+
+							<td>
+								<input type="text" name="subsidioRango" id="subsidioRango" value="<?php echo @$_POST['subsidioRango'] ?>" style="width: 92%;">%
+							</td>
+					<?php
+						}
+					?>
 				</tr>
 
 				<tr>
@@ -465,7 +402,7 @@
 						$valest='S';
 					}
 
-					$sqlr = "UPDATE srvtarifas SET id_servicio = '".$_POST['codser']."',id_estrato='".$_POST['id_estrato']."', rango_inicial = '".$_POST['medini']."', rango_final = '".$_POST['medfin']."', costo_unidad = '".$_POST['valuni']."',estado = '$valest', id_unidad_medida = '".$_POST['tipounidad']."', concepto_contable='$_POST[concecont]', centro_costo='$_POST[cc]' WHERE id='".$_POST['codban']."'";
+					$sqlr = "UPDATE srvtarifas SET id_servicio = '$_POST[codser]', id_estrato = '$_POST[id_estrato]', rango_inicial	= '$_POST[medini]', rango_final = '$_POST[medfin]', costo_unidad = '$_POST[valuni]', estado = '$valest', subsidio_rango = '$_POST[subsidioRango]', concepto_contable = '$_POST[concecont]', centro_costo = '$_POST[cc]' WHERE id = '$_POST[codban]' ";
                                         
 					if (!mysqli_query($linkbd,$sqlr))
 					{

@@ -119,6 +119,14 @@ function generaSaldoCDPccpet($id_compro,$vigencia,$fecha,$cuenta='%', $fuente='%
 	$row=mysql_fetch_array($result);
 	return $row[0];
 }
+function generaSaldoCDPccpetBasico($id_compro,$vigencia,$fecha,$cuenta='%', $fuente='%', $productoservicio='%', $indicador_producto='%', $bpim='%')
+{
+	global $linkbd;
+	$sqlr = "select fx_ccpet_saldodisponibilidad('$id_compro','$vigencia','$cuenta','$fecha','$fuente', '$productoservicio', '$indicador_producto', '$bpim')";
+	$result=mysqli_query($linkbd, $sqlr);			
+	$row=mysqli_fetch_array($result);
+	return $row[0];
+}
 function generaSaldoRP($id_compro,$vigencia){
 	$fechaf=$vigencia."-01-01";
  	$fechaf2=$vigencia."-12-31";

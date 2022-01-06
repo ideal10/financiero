@@ -83,7 +83,7 @@
 
 					$cond = " AND  (id LIKE'%".$_POST['numero']."%' OR descripcion LIKE '%".($_POST['numero'])."%')";
 					
-					$sqlr = "SELECT id, descripcion, tipo, uso FROM srvestratos WHERE estado = 'S' $cond";
+					$sqlr = "SELECT id, upper(descripcion), tipo, uso FROM srvestratos WHERE estado = 'S' $cond";
 					$resp = mysqli_query($linkbd, $sqlr);			
 
 					$co = 'saludo1a';

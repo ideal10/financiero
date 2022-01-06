@@ -1,292 +1,316 @@
 <?php
-//hola x2
-$host= $_SERVER["HTTP_HOST"];
-$url= $_SERVER["REQUEST_URI"];
-$url2 =$_SERVER["PHP_SELF"];
+    require_once 'comun.inc';
 
-function buscaClasificadorPresupuestal($cuenta,$tipoCuenta)
-{
-    //Funcion que busca el numero clasificador
-    $clasificador = '';
-    $linkbd = conectar_v7();
-   
-    if($tipoCuenta == 1)
+    function buscaClasificadorPresupuestal($cuenta,$tipoCuenta)
     {
-        $sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '$cuenta' ";
-        $resp = mysqli_query($linkbd, $sqlr);
+        //Funcion que busca el numero clasificador
+        $clasificador = '';
+        $linkbd = conectar_v7();
+    
+        if($tipoCuenta == 1)
+        {
+            $sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '$cuenta' ";
+            $resp = mysqli_query($linkbd, $sqlr);
+            $row = mysqli_fetch_row($resp);
+
+            $clasificador = $row[0];
+        }
+
+        if($tipoCuenta == 2)
+        {
+            $sqlr2 = "SELECT clasificadores FROM ccpetprogramarclasificadoresgastos WHERE cuenta = '$cuenta' ";
+            $resp2 = mysqli_query($linkbd, $sqlr2);
+            $row2 = mysqli_fetch_row($resp2);
+
+            $clasificador = $row2[0];
+        }
+
+        return $clasificador;
+    }
+
+    function buscaNombreCLasificador($codigo,$tipo)
+    {
+        $linkbd = conectar_v7();
+
+        $nombreCuenta = '';
+
+        switch($tipo)
+        {
+            case 1:
+                $sqlCuin = "SELECT nombre FROM ccpet_cuin WHERE codigo_cuin = '$codigo' ";
+                $resCuin = mysqli_query($linkbd, $sqlCuin);
+                $rowCuin = mysqli_fetch_row($resCuin);	
+
+                $nombreCuenta = $rowCuin[0];
+            break;
+
+            case 2:
+                $sqlBienesTransportables = "SELECT titulo FROM ccpetbienestransportables WHERE grupo = '$codigo' ";
+                $resBienesTransportables = mysqli_query($linkbd, $sqlBienesTransportables);
+                $rowBienesTransportables = mysqli_fetch_row($resBienesTransportables);
+
+                $nombreCuenta = $rowBienesTransportables[0];
+            break;
+
+            case 3:
+                $sqlServicios = "SELECT titulo FROM ccpetservicios WHERE grupo = '$codigo' ";
+                $resServicios = mysqli_query($linkbd, $sqlServicios);
+                $rowServicios = mysqli_fetch_row($resServicios);
+
+                $nombreCuenta = $rowServicios[0];
+            break;
+        }
+
+        return $nombreCuenta;
+    }
+
+    function buscaNombreTercero($idDocumento)
+    {
+        $linkbd = conectar_v7();
+        $nombreCuenta = '';
+        $datosTerceros = array();
+
+        $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial, id_tercero FROM terceros WHERE cedulanit = $idDocumento ";
+        $resTercero = mysqli_query($linkbd,$sqlTercero);
+        $rowTercero = mysqli_fetch_assoc($resTercero);
+
+        if($rowTercero['razonsocial'] == '')
+        {
+            $nombreTercero = $rowTercero['nombre1']. ' ' .$rowTercero['nombre2']. ' ' .$rowTercero['apellido1']. ' ' .$rowTercero['apellido2'];
+        }
+        else
+        {
+            $nombreTercero = $rowTercero['razonsocial'];
+        }
+        
+        $datosTerceros = [$nombreTercero,$rowTercero['id_tercero']];
+
+        return $datosTerceros;
+    }
+
+    function encuentraNombreTerceroConIdCliente($id)
+    {
+        $linkbd = conectar_v7();
+        $nombreCompleto = '';
+
+        $sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = $id";
+        $resCliente = mysqli_query($linkbd,$sqlCliente);
+        $rowCliente = mysqli_fetch_assoc($resCliente);
+
+        $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE id_tercero = '$rowCliente[id_tercero]' ";
+        $resTercero = mysqli_query($linkbd,$sqlTercero);
+        $rowTercero = mysqli_fetch_assoc($resTercero);
+
+        if (isset($rowTercero))
+        {
+            if($rowTercero['razonsocial'] == '')
+            {
+                $nombreCompleto = $rowTercero['nombre1']. ' ' .$rowTercero['nombre2']. ' ' .$rowTercero['apellido1']. ' ' .$rowTercero['apellido2'];
+            }
+            else
+            {
+                $nombreCompleto = $rowTercero['razonsocial'];
+            }
+        }
+        else
+        {
+            $nombreCompleto = "USUARIO NO ENCONTRADO";
+        }
+            
+        return $nombreCompleto;
+    }
+
+    function encuentraDocumentoTerceroConIdCliente($id)
+    {
+        $linkbd = conectar_v7();
+        $cedulanit = '';
+
+        $sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = $id";
+        $resCliente = mysqli_query($linkbd,$sqlCliente);
+        $rowCliente = mysqli_fetch_assoc($resCliente);
+
+        $sqlTercero = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[id_tercero]' ";
+        $resTercero = mysqli_query($linkbd,$sqlTercero);
+        $rowTercero = mysqli_fetch_assoc($resTercero);
+
+        $cedulanit = $rowTercero['cedulanit'];
+
+        return $cedulanit;
+    }
+
+    function encuentraDireccionConIdCliente($id)
+    {
+        $linkbd = conectar_v7();
+        $direccion = '';
+
+        $sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = '$id'";
+        $resDireccion = mysqli_query($linkbd,$sqlDireccion);
+        $rowDireccion = mysqli_fetch_assoc($resDireccion);
+
+        $direccion = $rowDireccion['direccion'];
+
+        return $direccion;
+    }
+
+    function consultaCortesActivos()
+    {
+        $linkbd = conectar_v7();
+        $bandera = false;
+
+        $sqlCortes = "SELECT COUNT(numero_corte) FROM srvcortes WHERE estado = 'S' ";
+        $resCortes = mysqli_query($linkbd,$sqlCortes);
+        $rowCortes = mysqli_fetch_row($resCortes);
+
+        if($rowCortes[0] == 0)
+        {
+            $bandera = false;
+        }
+        else
+        {
+            $bandera = true;
+        }
+
+        return $bandera;
+    }
+
+    function buscaCuentaEnCuentasnicsp($cuenta)
+    {
+        $linkbd = conectar_v7();
+        $nombreCuenta = '';
+
+        $sql = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$cuenta'";
+        $res = mysqli_query($linkbd,$sql);
+        $row = mysqli_fetch_row($res);
+
+        $nombreCuenta = $row[0];
+
+        return $nombreCuenta;
+    }
+
+    function buscaNombreTipoMovimiento($movimiento)
+    {
+        $linkbd = conectar_v7();
+
+        $codigo = substr($movimiento,1);
+        $tipoMovimiento = substr($movimiento,0,-2);
+
+        $query = "SELECT nombre FROM srvtipo_movimiento WHERE codigo = '$codigo' AND tipo_movimiento = '$tipoMovimiento'";
+        $resp = mysqli_query($linkbd,$query);
         $row = mysqli_fetch_row($resp);
 
-        $clasificador = $row[0];
+        $nombre = $row[0];
+        return $nombre;
     }
 
-    if($tipoCuenta == 2)
+    function buscaEstratoConClase($id)
     {
-        $sqlr2 = "SELECT clasificadores FROM ccpetprogramarclasificadoresgastos WHERE cuenta = '$cuenta' ";
-        $resp2 = mysqli_query($linkbd, $sqlr2);
-        $row2 = mysqli_fetch_row($resp2);
+        $linkbd = conectar_v7();
 
-        $clasificador = $row2[0];
+        $nombreEstrato = '';
+        $sql = "SELECT upper(descripcion), uso FROM srvestratos WHERE id = '$id'";
+        $res = mysqli_query($linkbd,$sql);
+        $row = mysqli_fetch_row($res);
+
+        $sqlClaseUso = "SELECT * FROM srvusosdesuelo WHERE id = '$row[1]'";
+        $resClaseUso = mysqli_query($linkbd,$sqlClaseUso);
+        $rowClaseUso = mysqli_fetch_assoc($resClaseUso);
+
+        $nombreEstrato = $row[0] . ' - ' . $rowClaseUso['nombre'];
+
+        return $nombreEstrato;
     }
 
-    return $clasificador;
-}
-
-function buscaNombreCLasificador($codigo,$tipo)
-{
-    $linkbd = conectar_v7();
-
-    $nombreCuenta = '';
-
-    switch($tipo)
+    function buscaCorteActivo()
     {
-        case 1:
-            $sqlCuin = "SELECT nombre FROM ccpet_cuin WHERE codigo_cuin = '$codigo' ";
-            $resCuin = mysqli_query($linkbd, $sqlCuin);
-            $rowCuin = mysqli_fetch_row($resCuin);	
+        $linkbd = conectar_v7();
 
-            $nombreCuenta = $rowCuin[0];
-        break;
+        $query = "SELECT numero_corte FROM srvcortes WHERE estado = 'S'";
+        $res = mysqli_query($linkbd,$query);
+        $row = mysqli_fetch_assoc($res);
 
-        case 2:
-            $sqlBienesTransportables = "SELECT titulo FROM ccpetbienestransportables WHERE grupo = '$codigo' ";
-            $resBienesTransportables = mysqli_query($linkbd, $sqlBienesTransportables);
-            $rowBienesTransportables = mysqli_fetch_row($resBienesTransportables);
+        $corte = $row['numero_corte'];
 
-            $nombreCuenta = $rowBienesTransportables[0];
-        break;
-
-        case 3:
-            $sqlServicios = "SELECT titulo FROM ccpetservicios WHERE grupo = '$codigo' ";
-            $resServicios = mysqli_query($linkbd, $sqlServicios);
-            $rowServicios = mysqli_fetch_row($resServicios);
-
-            $nombreCuenta = $rowServicios[0];
-        break;
+        return $corte;
     }
 
-    return $nombreCuenta;
-}
-
-function buscaNombreTercero($idDocumento)
-{
-    $linkbd = conectar_v7();
-    $nombreCuenta = '';
-    $datosTerceros = array();
-
-    $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial, id_tercero FROM terceros WHERE cedulanit = $idDocumento ";
-    $resTercero = mysqli_query($linkbd,$sqlTercero);
-    $rowTercero = mysqli_fetch_assoc($resTercero);
-
-    if($rowTercero['razonsocial'] == '')
+    function siguienteCorte()
     {
-        $nombreTercero = $rowTercero['nombre1']. ' ' .$rowTercero['nombre2']. ' ' .$rowTercero['apellido1']. ' ' .$rowTercero['apellido2'];
+        $linkbd = conectar_v7();
+
+        $query = "SELECT numero_corte FROM srvcortes WHERE estado = 'S'";
+        $res = mysqli_query($linkbd,$query);
+        $row = mysqli_fetch_assoc($res);
+
+        $corte = $row['numero_corte'] + 1;
+
+        return $corte;
     }
-    else
+
+    function ultimoCorteFacturado()
     {
-        $nombreTercero = $rowTercero['razonsocial'];
+        $linkbd = conectar_v7();
+
+        $query = "SELECT numero_corte FROM srvcortes WHERE estado = 'C' ORDER BY numero_corte DESC LIMIT 1";
+        $res = mysqli_query($linkbd,$query);
+        $row = mysqli_fetch_assoc($res);
+
+        $corte = $row['numero_corte'];
+
+        return $corte;
     }
-    
-    $datosTerceros = [$nombreTercero,$rowTercero['id_tercero']];
 
-    return $datosTerceros;
-}
-
-function encuentraNombreTerceroConIdCliente($id)
-{
-    $linkbd = conectar_v7();
-    $nombreCompleto = '';
-
-    $sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = $id";
-    $resCliente = mysqli_query($linkbd,$sqlCliente);
-    $rowCliente = mysqli_fetch_assoc($resCliente);
-
-    $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE id_tercero = '$rowCliente[id_tercero]' ";
-    $resTercero = mysqli_query($linkbd,$sqlTercero);
-    $rowTercero = mysqli_fetch_assoc($resTercero);
-
-    if($rowTercero['razonsocial'] == '')
+    function siguienteConsecutivoContabilidad($tipoCombrobante)
     {
-        $nombreCompleto = $rowTercero['nombre1']. ' ' .$rowTercero['nombre2']. ' ' .$rowTercero['apellido1']. ' ' .$rowTercero['apellido2'];
+        $linkbd = conectar_v7();
+
+        $query = "SELECT numerotipo FROM comprobante_cab WHERE tipo_comp = '$tipoCombrobante' ORDER BY numerotipo DESC LIMIT 1";
+        $resp = mysqli_query($linkbd,$query);
+        $row = mysqli_fetch_row($resp);
+
+        $consecutivo = $row[0] + 1;
+
+        return $consecutivo;
     }
-    else
+
+    function validaExistenciaId($tabla, $id)
     {
-        $nombreCompleto = $rowTercero['razonsocial'];
+        $linkbd = conectar_v7();
+        $resultado = '';
+
+        $query = "SELECT id FROM $tabla WHERE id = $id";
+        $resp = mysqli_query($linkbd, $query);
+        $row = mysqli_fetch_row($resp);
+
+        if ($row[0] == '')
+        {
+            $resultado = 1;
+        }
+        else
+        {
+            $resultado = 0;
+        }
+
+        return $resultado;
     }
 
-    return $nombreCompleto;
-}
-
-function encuentraDocumentoTerceroConIdCliente($id)
-{
-    $linkbd = conectar_v7();
-    $cedulanit = '';
-
-    $sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = $id";
-    $resCliente = mysqli_query($linkbd,$sqlCliente);
-    $rowCliente = mysqli_fetch_assoc($resCliente);
-
-    $sqlTercero = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[id_tercero]' ";
-    $resTercero = mysqli_query($linkbd,$sqlTercero);
-    $rowTercero = mysqli_fetch_assoc($resTercero);
-
-    $cedulanit = $rowTercero['cedulanit'];
-
-    return $cedulanit;
-}
-
-function encuentraDireccionConIdCliente($id)
-{
-    $linkbd = conectar_v7();
-    $direccion = '';
-
-    $sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = '$id'";
-    $resDireccion = mysqli_query($linkbd,$sqlDireccion);
-    $rowDireccion = mysqli_fetch_assoc($resDireccion);
-
-    $direccion = $rowDireccion['direccion'];
-
-    return $direccion;
-}
-
-function consultaCortesActivos()
-{
-    $linkbd = conectar_v7();
-    $bandera = false;
-
-    $sqlCortes = "SELECT COUNT(numero_corte) FROM srvcortes WHERE estado = 'S' ";
-    $resCortes = mysqli_query($linkbd,$sqlCortes);
-    $rowCortes = mysqli_fetch_row($resCortes);
-
-    if($rowCortes[0] == 0)
+    function buscarNombreEstrato($id_estrato)
     {
-        $bandera = false;
+        $linkbd = conectar_v7();
+        $resultado = '';
+
+        $query = "SELECT descripcion FROM srvestratos WHERE id = $id_estrato";
+        $resp = mysqli_query($linkbd,$query);
+        $row = mysqli_fetch_row($resp);
+
+        if ($row[0] != '' && isset($row[0]))
+        {
+            $resultado = $row[0];
+        }
+        else 
+        {
+            $resultado = "ESTRATO NO ENCONTRADO";
+        }
+
+        return $resultado;
     }
-    else
-    {
-        $bandera = true;
-    }
-
-    return $bandera;
-}
-
-function buscaCuentaEnCuentasnicsp($cuenta)
-{
-    $linkbd = conectar_v7();
-    $nombreCuenta = '';
-
-    $sql = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$cuenta'";
-    $res = mysqli_query($linkbd,$sql);
-    $row = mysqli_fetch_row($res);
-
-    $nombreCuenta = $row[0];
-
-    return $nombreCuenta;
-}
-
-function buscaNombreTipoMovimiento($movimiento)
-{
-    $linkbd = conectar_v7();
-
-    $codigo = substr($movimiento,1);
-    $tipoMovimiento = substr($movimiento,0,-2);
-
-    $query = "SELECT nombre FROM srvtipo_movimiento WHERE codigo = '$codigo' AND tipo_movimiento = '$tipoMovimiento'";
-    $resp = mysqli_query($linkbd,$query);
-    $row = mysqli_fetch_row($resp);
-
-    $nombre = $row[0];
-    return $nombre;
-}
-
-function buscaEstratoConClase($id)
-{
-    $linkbd = conectar_v7();
-
-    $nombreEstrato = '';
-    $sql = "SELECT * FROM srvestratos WHERE id = '$id'";
-    $res = mysqli_query($linkbd,$sql);
-    $row = mysqli_fetch_assoc($res);
-
-    $sqlClaseUso = "SELECT * FROM srvusosdesuelo WHERE id = '$row[uso]'";
-    $resClaseUso = mysqli_query($linkbd,$sqlClaseUso);
-    $rowClaseUso = mysqli_fetch_assoc($resClaseUso);
-
-    $nombreEstrato = $row['descripcion'] . ' - ' . $rowClaseUso['nombre'];
-
-    return $nombreEstrato;
-}
-
-function buscaCorteActivo()
-{
-    $linkbd = conectar_v7();
-
-    $query = "SELECT numero_corte FROM srvcortes WHERE estado = 'S'";
-    $res = mysqli_query($linkbd,$query);
-    $row = mysqli_fetch_assoc($res);
-
-    $corte = $row['numero_corte'];
-
-    return $corte;
-}
-
-function siguienteCorte()
-{
-    $linkbd = conectar_v7();
-
-    $query = "SELECT numero_corte FROM srvcortes WHERE estado = 'S'";
-    $res = mysqli_query($linkbd,$query);
-    $row = mysqli_fetch_assoc($res);
-
-    $corte = $row['numero_corte'] + 1;
-
-    return $corte;
-}
-
-function ultimoCorteFacturado()
-{
-    $linkbd = conectar_v7();
-
-    $query = "SELECT numero_corte FROM srvcortes WHERE estado = 'C' ORDER BY numero_corte DESC LIMIT 1";
-    $res = mysqli_query($linkbd,$query);
-    $row = mysqli_fetch_assoc($res);
-
-    $corte = $row['numero_corte'];
-
-    return $corte;
-}
-
-function siguienteConsecutivoContabilidad($tipoCombrobante)
-{
-    $linkbd = conectar_v7();
-
-    $query = "SELECT numerotipo FROM comprobante_cab WHERE tipo_comp = '$tipoCombrobante' ORDER BY numerotipo DESC LIMIT 1";
-    $resp = mysqli_query($linkbd,$query);
-    $row = mysqli_fetch_row($resp);
-
-    $consecutivo = $row[0] + 1;
-
-    return $consecutivo;
-}
-
-function validaExistenciaId($tabla, $id)
-{
-    $linkbd = conectar_v7();
-    $resultado = '';
-
-    $query = "SELECT id FROM $tabla WHERE id = $id";
-    $resp = mysqli_query($linkbd, $query);
-    $row = mysqli_fetch_row($resp);
-
-    if ($row[0] == '')
-    {
-        $resultado = 1;
-    }
-    else
-    {
-        $resultado = 0;
-    }
-
-    return $resultado;
-    
-}
 ?>

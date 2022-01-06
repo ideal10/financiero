@@ -90,9 +90,10 @@
 	{
 		$linkmulti = conectar_Multi($rowredglobal[1]);
 		$linkmulti -> set_charset("utf8");
-		$sqlty="SELECT DISTINCT vigenciagastos FROM $nombretablatemporal WHERE codigocuenta LIKE '$rowcta[0]%' AND seccpresupuestal = '$rowredglobal[0]'";
-		$resty = mysqli_query($linkbd,$sqlty);
-		while ($rowty = mysqli_fetch_row($resty))
+		//$sqlty="SELECT DISTINCT vigenciagastos FROM $nombretablatemporal WHERE codigocuenta LIKE '$rowcta[0]%' AND seccpresupuestal = '$rowredglobal[0]'";
+		//$resty = mysqli_query($linkbd,$sqlty);
+		//while ($rowty = mysqli_fetch_row($resty))
+		$rowty[0]="-";
 		{
 			$sqlcta ="SELECT codigo, tipo, nombre FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1 ORDER BY id ASC";
 			$rescta = mysqli_query($linkmulti,$sqlcta);
