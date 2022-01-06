@@ -38,7 +38,8 @@
 			}
 			function excell2(cuenta,seccpresupuestal,programatico,cpc,fuente,bpin,vigengasto)
 			{
-				document.form2.action = "ccp-ejecucionpresupuestalcuipoexcel2.php?cuenta=" + cuenta + "&seccpresupuestal=" + seccpresupuestal + "&programatico=" + programatico + "&cpc=" + cpc + "&fuente=" + fuente + "&bpin=" + bpin + "&vigengasto=" + vigengasto;
+				//document.form2.action = "ccp-ejecucionpresupuestalcuipoexcel2.php?cuenta=" + cuenta + "&seccpresupuestal=" + seccpresupuestal + "&programatico=" + programatico + "&cpc=" + cpc + "&fuente=" + fuente + "&bpin=" + bpin + "&vigengasto=" + vigengasto;
+				document.form2.action = "ccp-ejecucionpresupuestalcuipoexcel3.php?cuenta=" + cuenta;
 				document.form2.target = "_BLANK";
 				document.form2.submit();
 				document.form2.action = "";
@@ -261,6 +262,28 @@
 							elseif($rowver[31] != '0'){$vardobleclick="onDblClick=\"ir_disponibilidad('$rowver[31]','$rowver[32]');\"";}
 						}
 						echo "
+							<input type='hidden' name='infpcelda01[]' value='$rowver[1]'/>
+							<input type='hidden' name='infpcelda02[]' value='$rowver[2]'/>
+							<input type='hidden' name='infpcelda03[]' value='$rowver[4]'/>
+							<input type='hidden' name='infpcelda04[]' value='$rowver[3]'/>
+							<input type='hidden' name='infpcelda05[]' value='$rowver[18] ($rowver[5])'/>
+							<input type='hidden' name='infpcelda06[]' value='$rowver[17] ($rowver[7])'/>
+							<input type='hidden' name='infpcelda07[]' value='$rowver[16] ($rowver[8])'/>
+							<input type='hidden' name='infpcelda08[]' value='$rowver[6]'/>
+							<input type='hidden' name='infpcelda09[]' value='$rowver[9]'/>
+							<input type='hidden' name='infpcelda10[]' value='$rowver[10]'/>
+							<input type='hidden' name='infpcelda11[]' value='$rowver[11]'/>
+							<input type='hidden' name='infpcelda12[]' value='$rowver[20]'/>
+							<input type='hidden' name='infpcelda13[]' value='$rowver[22]'/>
+							<input type='hidden' name='infpcelda14[]' value='$rowver[23]'/>
+							<input type='hidden' name='infpcelda15[]' value='$rowver[24]'/>
+							<input type='hidden' name='infpcelda16[]' value='$rowver[25]'/>
+							<input type='hidden' name='infpcelda17[]' value='$rowver[21]'/>
+							<input type='hidden' name='infpcelda18[]' value='$rowver[19]'/>
+							<input type='hidden' name='infpcelda19[]' value='$rowver[12]'/>
+							<input type='hidden' name='infpcelda20[]' value='$rowver[13]'/>
+							<input type='hidden' name='infpcelda21[]' value='$rowver[14]'/>
+							<input type='hidden' name='infpcelda22[]' value='$rowver[15]'/>
 							<tr class='$iter' $vardobleclick>
 								<td>$rowver[1]</td>
 								<td>$rowver[2]</td>

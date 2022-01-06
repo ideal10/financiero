@@ -90,9 +90,10 @@
 	{
 		$linkmulti = conectar_Multi($rowredglobal[1]);
 		$linkmulti -> set_charset("utf8");
-		$sqlty="SELECT DISTINCT vigenciagastos FROM $nombretablatemporal WHERE codigocuenta LIKE '$rowcta[0]%' AND seccpresupuestal = '$rowredglobal[0]'";
-		$resty = mysqli_query($linkbd,$sqlty);
-		while ($rowty = mysqli_fetch_row($resty))
+		//$sqlty="SELECT DISTINCT vigenciagastos FROM $nombretablatemporal WHERE codigocuenta LIKE '$rowcta[0]%' AND seccpresupuestal = '$rowredglobal[0]'";
+		//$resty = mysqli_query($linkbd,$sqlty);
+		//while ($rowty = mysqli_fetch_row($resty))
+		$rowty[0]="-";
 		{
 			$sqlcta ="SELECT codigo, tipo, nombre FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1 ORDER BY id ASC";
 			$rescta = mysqli_query($linkmulti,$sqlcta);
@@ -150,7 +151,7 @@
 					SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2, SUM(disponibilidad), SUM(apropiacionini), SUM(apropiaciondef), SUM(adiciones), SUM(reducciones), SUM(trascredito), SUM(trascontracredito)
 					FROM $nombretablatemporal
 					WHERE codigocuenta = '$rowcta[0]' AND seccpresupuestal = '$rowredglobal[0]'
-					GROUP BY codigocuenta, seccpresupuestal, programatico, cpc, fuente, bpin, vigenciagastos
+					GROUP BY codigocuenta, seccpresupuestal, programatico2, cpc2, fuente2, bpin, vigenciagastos
 					ORDER BY seccpresupuestal, vigenciagastos, id ASC";
 					$resver = mysqli_query($linkbd,$sqlver);
 					while ($rowver = mysqli_fetch_row($resver))

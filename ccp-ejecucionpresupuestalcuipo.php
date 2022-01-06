@@ -1926,10 +1926,10 @@
 					else {$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal WHERE codigo = '".$_POST['secpresupuestal']."'";}
 					$resredglobal = mysqli_query($linkbd,$sqlredglobal);
 					while ($rowredglobal = mysqli_fetch_row($resredglobal))
-					{
-						$sqlty="SELECT DISTINCT vigenciagastos FROM $nombretablatemporal WHERE codigocuenta LIKE '$rowcta[0]%' AND seccpresupuestal = '$rowredglobal[0]'";
-						$resty = mysqli_query($linkbd,$sqlty);
-						while ($rowty = mysqli_fetch_row($resty))
+					{ 
+						//$sqlty="SELECT DISTINCT vigenciagastos FROM $nombretablatemporal WHERE codigocuenta LIKE '$rowcta[0]%' AND seccpresupuestal = '$rowredglobal[0]'";
+						//$resty = mysqli_query($linkbd,$sqlty);
+						//while ($rowty = mysqli_fetch_row($resty))
 						{
 							$sqlcta ="SELECT codigo, tipo, nombre FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1 ORDER BY id ASC";
 							$rescta = mysqli_query($linkmulti,$sqlcta);
@@ -1954,7 +1954,7 @@
 											<td></td>
 											<td style='width:10%;' title='Cuenta'>$rowcta[0]</td>
 											<td title='Descripción'>$rowcta[2]</td>
-											<td title='Vigencia Gasto'>$rowty[0]</td>
+											<td title='Vigencia Gasto'>-</td>
 											<td title='Sección Presupuestal'>$rowredglobal[0]</td>
 											<td title='Programatico MGA'>-</td>
 											<td title='CPC'>-</td>
