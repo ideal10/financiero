@@ -232,7 +232,7 @@
 				$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 				$cond2="";
 				if (@ $_POST['numres']!="-1"){$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; }
-				$sqlr="SELECT * FROM srvtarifas $crit1 ORDER BY id DESC $cond2";
+				$sqlr="SELECT id, id_servicio, id_estrato, rango_inicial, rango_final, costo_unidad, subsidio_rango, estado FROM srvtarifas $crit1 ORDER BY id DESC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
 				$con=1;
 				$numcontrol=$_POST['nummul']+1;
@@ -260,27 +260,32 @@
 				echo "
 					<table class='inicio'>
 						<tr>
-							<td colspan='7' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='8' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
-							<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-								<option value='10'"; if (@$_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
-								<option value='20'"; if (@$_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
-								<option value='30'"; if (@$_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
-								<option value='50'"; if (@$_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
-								<option value='100'"; if (@$_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
-								<option value='-1'"; if (@$_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
-							</select>
-						</td>
+								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
+									<option value='10'"; if (@$_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
+									<option value='20'"; if (@$_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
+									<option value='30'"; if (@$_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
+									<option value='50'"; if (@$_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
+									<option value='100'"; if (@$_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
+									<option value='-1'"; if (@$_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
+								</select>
+							</td>
 						</tr>
-						<tr><td colspan='8'>Tarifas Encontradas: ".$_POST['numtop']."</td></tr>
+
 						<tr>
-							<td class='titulos2' style='width:5%;text-align:center'>C&oacute;digo</td>
+							<td colspan='9'>Tarifas Encontradas: ".$_POST['numtop']."</td>
+						</tr>
+
+						<tr style='text-align:center;'>
+							<td class='titulos2' style='width:5%;'>C&oacute;digo</td>
 							<td class='titulos2' >Servicio</td>
-							<td class='titulos2' style='width:20%;text-align:center'>Estrato</td>
-							<td class='titulos2' style='width:8%;text-align:center'>Inicial</td>
-							<td class='titulos2' style='width:8%;text-align:center'>Final</td>
-							<td class='titulos2' style='width:8%;text-align:center'>Costo Und.</td>
-							<td class='titulos2' colspan='2' style='width:7%;text-align:center'>Estado</td>
+							<td class='titulos2' style='width:10%;';>Estrato</td>
+							<td class='titulos2' style='width:10%;'>Inicial</td>
+							<td class='titulos2' style='width:10%;'>Final</td>
+							<td class='titulos2' style='width:10%;'>Costo Und.</td>
+							<td class='titulos2' style='width:10%;'>Subsidio del Rango</td>
+							<td class='titulos2' colspan='2' style='width:8%;'>Estado</td>
 						</tr>";
 						$iter='saludo1a';
 						$iter2='saludo2';
@@ -306,24 +311,37 @@
 								else {$estilo="";}
 							}
 							else {$estilo="";}
+
 							$sqlser="SELECT nombre FROM srvservicios WHERE id='$row[1]' ORDER BY id";
 							$resser = mysqli_query($linkbd,$sqlser);
 							$rowser =mysqli_fetch_row($resser);
+
 							$sqlest="SELECT descripcion FROM srvestratos WHERE id='$row[2]' ORDER BY id";
 							$resest = mysqli_query($linkbd,$sqlest);
 							$rowest =mysqli_fetch_row($resest);
+
+							if ($row[6] == '')
+							{
+								$row[6] = "NO TIENE SUBSIDIO";
+							}
+							else
+							{
+								$row[6] = $row[6]." %";
+							}
+
 							$idcta="'$row[0]'";
 							$numfil="'$filas'";
 							$filtro="'".@ $_POST['nombre']."'";
 							echo"
-							<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
-								<td style='text-align:center' class='icoop'>$row[0]</td>
-								<td class='icoop'>$rowser[0]</td>
-								<td style='text-align:center' class='icoop'>$rowest[0]</td>
-								<td style='text-align:center' class='icoop'>$row[3]</td>
-								<td style='text-align:center' class='icoop'>$row[4]</td>
-								<td style='text-align:center' class='icoop'>$row[5]</td>
-								<td class='icoop' style='text-align:center;'><img $imgsem style='width:20px'/></td>
+							<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; text-align:center; $estilo'>
+								<td>$row[0]</td>
+								<td>$rowser[0]</td>
+								<td>$rowest[0]</td>
+								<td>$row[3]</td>
+								<td>$row[4]</td>
+								<td>$row[5]</td>
+								<td>$row[6]</td>
+								<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
 								<td style='text-align:center;'><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[0]\",\"".$_POST['lswitch1'][$row[0]]."\")'/></td>
 							</tr>";
 							$con+=1;
