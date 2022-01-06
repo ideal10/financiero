@@ -101,15 +101,22 @@
         $resTercero = mysqli_query($linkbd,$sqlTercero);
         $rowTercero = mysqli_fetch_assoc($resTercero);
 
-        if($rowTercero['razonsocial'] == '')
+        if (isset($rowTercero))
         {
-            $nombreCompleto = $rowTercero['nombre1']. ' ' .$rowTercero['nombre2']. ' ' .$rowTercero['apellido1']. ' ' .$rowTercero['apellido2'];
+            if($rowTercero['razonsocial'] == '')
+            {
+                $nombreCompleto = $rowTercero['nombre1']. ' ' .$rowTercero['nombre2']. ' ' .$rowTercero['apellido1']. ' ' .$rowTercero['apellido2'];
+            }
+            else
+            {
+                $nombreCompleto = $rowTercero['razonsocial'];
+            }
         }
         else
         {
-            $nombreCompleto = $rowTercero['razonsocial'];
+            $nombreCompleto = "USUARIO NO ENCONTRADO";
         }
-
+            
         return $nombreCompleto;
     }
 
@@ -200,15 +207,15 @@
         $linkbd = conectar_v7();
 
         $nombreEstrato = '';
-        $sql = "SELECT * FROM srvestratos WHERE id = '$id'";
+        $sql = "SELECT upper(descripcion), uso FROM srvestratos WHERE id = '$id'";
         $res = mysqli_query($linkbd,$sql);
-        $row = mysqli_fetch_assoc($res);
+        $row = mysqli_fetch_row($res);
 
-        $sqlClaseUso = "SELECT * FROM srvusosdesuelo WHERE id = '$row[uso]'";
+        $sqlClaseUso = "SELECT * FROM srvusosdesuelo WHERE id = '$row[1]'";
         $resClaseUso = mysqli_query($linkbd,$sqlClaseUso);
         $rowClaseUso = mysqli_fetch_assoc($resClaseUso);
 
-        $nombreEstrato = $row['descripcion'] . ' - ' . $rowClaseUso['nombre'];
+        $nombreEstrato = $row[0] . ' - ' . $rowClaseUso['nombre'];
 
         return $nombreEstrato;
     }
@@ -305,5 +312,26 @@
         }
 
         return $resultado;
+    }
+
+    function c($id_servicio)
+    {
+        $linkbd = conectar_v7();
+        $nombreServicio = '';
+
+        $query = "SELECT nombre FROM srvservicios WHERE id = $id_servicio";
+        $resp = mysqli_query($linkbd,$query);
+        $row = mysqli_fetch_row($resp);
+
+        if (isset($row) && $row != '')
+        {
+            $nombreServicio = $row[0];
+        }
+        else
+        {
+            $nombreServicio = "SERVICIO NO ENCONTRADO";
+        }
+
+        return $nombreServicio;
     }
 ?>
