@@ -10,6 +10,7 @@ var app = new Vue({
     mounted: function(){
 
         this.usuariosDisponibles();
+        //console.log(this.usuarios);
     },
 
     methods: 
@@ -23,8 +24,12 @@ var app = new Vue({
         {
             await axios.post('vue/servicios_publicos/serv-serviciosUsuarios.php')
             .then((response) => {
-                console.log(response);       
+
+                console.log(response.data.usuarios22);
+                //app.usuarios = response.data.usuarios;   
             });
+
+            // console.log(this.usuarios);
         },
     }
 });

@@ -228,6 +228,15 @@
 					$_POST['tipoUnidad'] = $row[3];
 					$_POST['onoffswitch'] = $row[4];
 
+					if ($row[3] != '')
+					{
+						$queryUnidad = "SELECT id FROM srvtipo_unidad WHERE nombre = '$row[3]'";
+						$respUnidad = mysqli_query($linkbd,$queryUnidad);
+						$rowUnidad = mysqli_fetch_row($respUnidad);
+
+						$_POST['tipoUnidad'] = $rowUnidad[0];
+					}
+
 				}
 			?>
 			<table class="inicio ancho">
@@ -240,7 +249,7 @@
 				<tr>
 					<td class="tamano01" style="width:3.5cm;">C&oacute;digo:</td>
 
-					<td style="width:15%;">
+					<td style="width:15%; text-align:center;">
 						<a href="#" onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro, $prev"; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
 
 						<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="text-align:center;width:60%;height:30px;" readonly/>&nbsp;
@@ -312,11 +321,11 @@
 								{
 									if($_POST['tipoUnidad']==$row[0])
 									{
-										echo "<option class='aumentarTamaño' style='text-transform:uppercase;' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+										echo "<option class='aumentarTamaño' style='text-transform:uppercase;' value='$row[1]' SELECTED>$row[0] - $row[1]</option>";
 									}
 									else
 									{
-										echo "<option class='aumentarTamaño' style='text-transform:uppercase;'	 value='$row[0]'>$row[0] - $row[1]</option>no";
+										echo "<option class='aumentarTamaño' style='text-transform:uppercase;'	 value='$row[1]'>$row[0] - $row[1]</option>no";
 									}
 								}
 							?>

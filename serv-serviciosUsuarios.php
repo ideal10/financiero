@@ -4,7 +4,10 @@
 		session_start();
 		cargarcodigopag($_GET['codpag'],$_SESSION['nivel']);
 		header('Cache-control: private'); // Arregla IE 6
+		header("Cache-control: no-cache, no-store, must-revalidate");
+		header("Content-Type: text/html;charset=utf8");
 		date_default_timezone_set('America/Bogota');
+		titlepag();
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -70,6 +73,8 @@
 					</tr>
 				</table>
 	
+				<!------- Modales -------->
+
 				<div v-show="showModalUsuarios">
 				<transition name="modal">
 					<div class="modal-mask">
@@ -99,11 +104,20 @@
 								<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
-											<!-- <tr v-for="(sector,index) in sectores" v-on:click="cargasector(sector[0],sector[1])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
-												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ sector[0] }}</td>
-												<td style="font: 120% sans-serif; padding-left:10px; width:60%;">{{ sector[1] }}</td>
-												<td style="font: 120% sans-serif; padding-left:10px">{{ sector[2] }}</td>
-											</tr> -->
+											<?php
+												$co ='zebra1';
+												$co2='zebra2';
+											?>
+											<tr v-for="usuario in usuarios" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ usuario[0] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ usuario[1] }}</td>
+												
+												<?php
+													$aux=$co;
+													$co=$co2;
+													$co2=$aux;
+												?>
+											</tr>
 										</tbody>
 									</table>
 								</div>
