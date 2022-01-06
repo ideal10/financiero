@@ -25,6 +25,7 @@
         //***SALDO INICIAL */
         if($parametros['tipo_gasto'] == '1'){
             $sqlr = "SELECT SUM(valor) FROM ccpetinicialgastosfun WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND  medio_pago = '".$parametros['medio_pago']."' AND vigencia_gasto = '".$parametros['vigencia_gasto']."' ";
+            /* var_dump($sqlr); */
             
             $resp = mysqli_query($linkbd, $sqlr);
             $row = mysqli_fetch_row($resp);

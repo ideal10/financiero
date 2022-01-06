@@ -84,14 +84,18 @@
 			$this->SetFont('times','B',7);
 			$this->MultiCell(169,4,$_POST[meta].' '.$_POST[nmeta],0,'L',false,1,'','',true,0,false,true,0,'T',false);
 			$this->ln(7);
-            $this->Cell(30,5,'TIPO DE GASTO',1,0,'C',false,'T','C');
-			$this->Cell(40,5,'SEC. PRESUPUESTAL',1,0,'C',false,0,0,false,'T','C');
-			$this->Cell(25,5,'MEDIO DE PAGO',1,0,'C',false,0,0,false,'T','C');
-			$this->Cell(30,5,'VIG. DE GASTO',1,0,'C',false,0,0,false,'T','C');
-			$this->Cell(46,5,'CUENTA',1,0,'C',false,0,0,false,'T','C');
-            $this->Cell(36,5,'PROGRAMATICO',1,0,'C',false,0,0,false,'T','C');
-            $this->Cell(41,5,'FUENTE',1,0,'C',false,0,0,false,'T','C');
-			$this->Cell(32,5,'VALOR',1,1,'C',false,0,0,false,'T','C');
+            $this->Cell(25,5,'tipo gasto',1,0,'C',false,'T','C');
+			$this->Cell(20,5,'sec. presu.',1,0,'C',false,0,0,false,'T','C');
+			$this->Cell(20,5,'Medio pago',1,0,'C',false,0,0,false,'T','C');
+			$this->Cell(25,5,'Vig gasto',1,0,'C',false,0,0,false,'T','C');
+			$this->Cell(20,5,'Proyecto',1,0,'C',false,0,0,false,'T','C');
+			$this->Cell(20,5,'Programatico',1,0,'C',false,0,0,false,'T','C');
+            $this->Cell(30,5,'Cuenta',1,0,'C',false,0,0,false,'T','C');
+            $this->Cell(30,5,'Fuente',1,0,'C',false,0,0,false,'T','C');
+            $this->Cell(20,5,'CPC',1,0,'C',false,0,0,false,'T','C');
+            $this->Cell(20,5,'Divipola',1,0,'C',false,0,0,false,'T','C');
+            $this->Cell(20,5,'CHIP',1,0,'C',false,0,0,false,'T','C');
+			$this->Cell(25,5,'Valor',1,1,'C',false,0,0,false,'T','C');
 			
 		}
 
@@ -212,16 +216,44 @@ EOD;
 		else {$pdf->SetFillColor(255,255,255);$concolor=0;}
 		$pdf->SetFont('times','',9);
         
-        $pdf->MultiCell(30,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['dtipoGasto'][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->Cell(40,$altura,"  ".$_POST['dsecPresupuestal'][$con],1,0,'C',true,0,0,false,'T','C');
+		/* $this->Cell(20,5,'tipo gasto',1,0,'C',false,'T','C');
+			$this->Cell(20,5,'sec. presu.',1,0,'C',false,0,0,false,'T','C');
+			$this->Cell(20,5,'Medio pago',1,0,'C',false,0,0,false,'T','C');
+			$this->Cell(25,5,'Vig gasto',1,0,'C',false,0,0,false,'T','C');
+			$this->Cell(20,5,'Proyecto',1,0,'C',false,0,0,false,'T','C');
+			$this->Cell(20,5,'Programatico',1,0,'C',false,0,0,false,'T','C');
+            $this->Cell(30,5,'Cuenta',1,0,'C',false,0,0,false,'T','C');
+            $this->Cell(30,5,'Fuente',1,0,'C',false,0,0,false,'T','C');
+            $this->Cell(20,5,'CPC',1,0,'C',false,0,0,false,'T','C');
+            $this->Cell(20,5,'Divipola',1,0,'C',false,0,0,false,'T','C');
+            $this->Cell(20,5,'CHIP',1,0,'C',false,0,0,false,'T','C');
+			$this->Cell(20,5,'Valor',1,1,'C',false,0,0,false,'T','C'); */
+
+        $pdf->MultiCell(25,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['dtipoGasto'][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+
+		$pdf->MultiCell(20,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['dsecPresupuestal'][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+
         //$pdf->Cell(25,$altura,"  ".$_POST[dfuentes][$con],1,0,'L',true,0,0,false,'T','C');
-		$pdf->MultiCell(25,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['dmedioPago'][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->MultiCell(30,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['dvigGasto'][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->MultiCell(46,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['dcuenta'][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-        $pdf->MultiCell(36,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['dprogramatico'][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-        $pdf->MultiCell(41,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['dfuente'][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+		$pdf->MultiCell(20,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['dmedioPago'][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+
+		$pdf->MultiCell(25,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['dvigGasto'][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+
+		$pdf->MultiCell(20,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['dbpim'][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+
+		$pdf->MultiCell(20,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['dprogramatico'][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+
+		$pdf->MultiCell(30,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['dcuenta'][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+        
+        $pdf->MultiCell(30,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['dfuente'][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+
+		$pdf->MultiCell(20,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['dproductoservicio'][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+
+		$pdf->MultiCell(20,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['ddivipola'][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+
+		$pdf->MultiCell(20,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['dchip'][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+
         //$pdf->MultiCell(50,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dServProduct][$con].' - '.$_POST[dnServProduct][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->Cell(32,$altura,"$ ".number_format($_POST['dvalor'][$con],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,1,'R',true,0,0,false,'T','C');
+		$pdf->Cell(25,$altura,"$ ".number_format($_POST['dvalor'][$con],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,1,'R',true,0,0,false,'T','C');
 		$con++;
 	}
 
@@ -229,9 +261,9 @@ EOD;
 	$sql="SELECT user FROM pptocdp WHERE consvigencia='$_POST[numero]' AND vigencia='$_POST[vigencia]' ";
 	$res=mysql_query($sql,$linkbd);
 	$row = mysql_fetch_row($res);
-	$pdf->Cell(248,6,'TOTAL:',0,0,'R',false,0,0,false,'T','C');
+	$pdf->Cell(250,6,'TOTAL:',0,0,'R',false,0,0,false,'T','C');
 	$pdf->setFont('times','B',9);
-    $pdf->Cell(32,6,"$ ".number_format($_POST[cuentagas2],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."  ",1,1,'R',false,0,0,false,'T','C');
+    $pdf->Cell(25,6,"$ ".number_format($_POST[cuentagas2],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."  ",1,1,'R',false,0,0,false,'T','C');
 	$pdf->ln(8);
 	$v=$pdf->gety();
 	$pdf->MultiCell(280,8,'SON: '.strtoupper($_POST[letras]." M/CTE"),1,'L',false,1,'','',true,0,false,true,8,'M',false); // Valor letra

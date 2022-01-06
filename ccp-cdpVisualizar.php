@@ -178,6 +178,10 @@
   		<?php
 			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 
+            if($_GET['vig'] != ''){
+                $vigusu = $_GET['vig'];
+            }
+
   			//***************PARTE PARA INSERTAR Y ACTUALIZAR LA INFORMACION
 			$oculto=$_POST['oculto'];
 			
@@ -258,10 +262,14 @@
                 $_POST['dcuenta'] = array();
                 $_POST['dprogramatico'] = array(); 
                 $_POST['dfuente'] = array();
+                $_POST['dproductoservicio'] = array();
+                $_POST['ddivipola'] = array();
+                $_POST['dchip'] = array();
+                $_POST['dbpim'] = array();
                 $_POST['dvalor'] = array();
 
                 $sqlr = "SELECT DISTINCT * FROM ccpetcdp_detalle WHERE ccpetcdp_detalle.consvigencia = $_POST[ncomp] AND ccpetcdp_detalle.vigencia='".$vigusu."' AND ccpetcdp_detalle.tipo_mov = '$codMovimiento' ORDER BY CUENTA ";
-                $res = mysqli_query($linkbd,$sqlr); 
+                $res = mysqli_query($linkbd,$sqlr);
                 $_POST['agregadet']='';
                 $cont=0;
 
@@ -282,20 +290,19 @@
 
                     $_POST['dvigGasto'][$cont] = $row['codigo_vigenciag']. ' - ' .$rowVigencia[0];
 
-                    if ($row['tipo_gasto'] == 'INVERSION' || $row['tipo_gasto'] == 'Inversion' || $row['tipo_gasto'] == 'inversion')
-                    {
-                        $_POST['dcuenta'][$cont] = $row['bpim'];
-                    }
-                    else
-                    {
-                        $sqlCuenta = "SELECT nombre FROM cuentasccpet WHERE codigo = '$row[cuenta]'";
-                        $resCuenta = mysqli_query($linkbd,$sqlCuenta);
-                        $rowCuenta = mysqli_fetch_row($resCuenta);
-    
-                        $_POST['dcuenta'][$cont] = $row['cuenta']. ' - ' .$rowCuenta[0]; 
-                    }
+                    $sqlCuenta = "SELECT nombre FROM cuentasccpet WHERE codigo = '$row[cuenta]'";
+                    $resCuenta = mysqli_query($linkbd,$sqlCuenta);
+                    $rowCuenta = mysqli_fetch_row($resCuenta);
 
+                    $_POST['dcuenta'][$cont] = $row['cuenta']. ' - ' .$rowCuenta[0];
+
+                    $_POST['dbpim'][$cont] = $row['bpim'];
+
+                    
                     $_POST['dprogramatico'][$cont] = $row['indicador_producto'];
+                    $_POST['dproductoservicio'][$cont] = $row['productoservicio'];
+                    $_POST['ddivipola'][$cont] = $row['divipola'];
+                    $_POST['dchip'][$cont] = $row['chip'];
                     
                     $sqlFuente = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$row[fuente]'";
                     $resFuente = mysqli_query($linkbd,$sqlFuente);
@@ -404,7 +411,7 @@
             <div class="subpantalla" style="height:57%; width:99.6%; overflow-x:hidden;">
                 <table class="inicio" width="99%">
                     <tr> 
-                        <td class="titulos" colspan="8">Detalle CDP</td>
+                        <td class="titulos" colspan="12">Detalle CDP</td>
                     </tr>
 
                     <tr style="text-align: center;">
@@ -412,9 +419,13 @@
                         <td class="titulos2">Sec. Presupuestal</td>
                         <td class="titulos2">Medio de Pago</td>
                         <td class="titulos2">Vig. de Gasto</td>
+                        <td class="titulos2">Proyecto</td>
+                        <td class="titulos2">Program&aacute;tico</td>
                         <td class="titulos2">Cuenta</td>
-                        <td class="titulos2">Programatico</td>
                         <td class="titulos2">Fuente</td>
+                        <td class="titulos2">CPC</td>
+                        <td class="titulos2">Divipola</td>
+                        <td class="titulos2">CHIP</td>
                         <td class="titulos2">Valor</td>
                     </tr>
 
@@ -425,13 +436,16 @@
                         {
                             echo "
                             <input type='hidden' name='dtipoGasto[]' value='".$_POST['dtipoGasto'][$x]."'/>
-                            <input type='hidden' name='dtipoGasto[]' value='".$_POST['dtipoGasto'][$x]."'/>
                             <input type='hidden' name='dsecPresupuestal[]' value='".$_POST['dsecPresupuestal'][$x]."'/>
                             <input type='hidden' name='dmedioPago[]' value='".$_POST['dmedioPago'][$x]."'/>
                             <input type='hidden' name='dvigGasto[]' value='".$_POST['dvigGasto'][$x]."'/>
-                            <input type='hidden' name='dcuenta[]' value='".$_POST['dcuenta'][$x]."'/>
+                            <input type='hidden' name='dbpim[]' value='".$_POST['dbpim'][$x]."'/>
                             <input type='hidden' name='dprogramatico[]' value='".$_POST['dprogramatico'][$x]."'/>
+                            <input type='hidden' name='dcuenta[]' value='".$_POST['dcuenta'][$x]."'/>
                             <input type='hidden' name='dfuente[]' value='".$_POST['dfuente'][$x]."'/>
+                            <input type='hidden' name='dproductoservicio[]' value='".$_POST['dproductoservicio'][$x]."'/>
+                            <input type='hidden' name='ddivipola[]' value='".$_POST['ddivipola'][$x]."'/>
+                            <input type='hidden' name='dchip[]' value='".$_POST['dchip'][$x]."'/>
                             <input type='hidden' name='dvalor[]' value='".$_POST['dvalor'][$x]."'/>
 
                             <tr style='text-align:center;' class=$iter1>
@@ -440,9 +454,13 @@
                                 <td style='width:15%;'>".$_POST['dsecPresupuestal'][$x]."</td>
                                 <td style='width:5%;'>".$_POST['dmedioPago'][$x]."</td>
                                 <td style='width:5%;'>".$_POST['dvigGasto'][$x]."</td>
+                                <td style='width:5%;'>".$_POST['dbpim'][$x]."</td>
+                                <td style='width:5%;'>".$_POST['dprogramatico'][$x]."</td>
                                 <td style='width:20%;'>".$_POST['dcuenta'][$x]."</td>
-                                <td style='width:10%;'>".$_POST['dprogramatico'][$x]."</td>
-								<td style='width:20%;'>".$_POST['dfuente'][$x]."</td>
+                                <td style='width:10%;'>".$_POST['dfuente'][$x]."</td>
+								<td style='width:20%;'>".$_POST['dproductoservicio'][$x]."</td>
+								<td style='width:20%;'>".$_POST['ddivipola'][$x]."</td>
+								<td style='width:20%;'>".$_POST['dchip'][$x]."</td>
                                 <td style='width:10%;text-align:right;'>".number_format($_POST['dvalor'][$x],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
                             </tr>";
 
@@ -464,12 +482,12 @@
                         <input type='hidden' name='cuentagas2' id='cuentagas2' value='$_POST[cuentagas2]'/>
                         <input type='hidden' name='letras' id='letras' value='$_POST[letras]'/>
                         <tr class=$iter1>
-                            <td colspan='7' style='text-align:right;'>Total:</td>
+                            <td colspan='11' style='text-align:right;'>Total:</td>
                             <td style='text-align:right;'>$_POST[cuentagas]</td>
                         </tr>
                         <tr>
                             <td class='saludo1'>Son:</td>
-                            <td class='saludo1' colspan= '9'>$resultado</td>
+                            <td class='saludo1' colspan= '11'>$resultado</td>
                         </tr>";
 
                         if($_POST['oculto']=='2')
