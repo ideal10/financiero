@@ -313,25 +313,4 @@
 
         return $resultado;
     }
-
-    function c($id_servicio)
-    {
-        $linkbd = conectar_v7();
-        $nombreServicio = '';
-
-        $query = "SELECT nombre FROM srvservicios WHERE id = $id_servicio";
-        $resp = mysqli_query($linkbd,$query);
-        $row = mysqli_fetch_row($resp);
-
-        if (isset($row) && $row != '')
-        {
-            $nombreServicio = $row[0];
-        }
-        else
-        {
-            $nombreServicio = "SERVICIO NO ENCONTRADO";
-        }
-
-        return $nombreServicio;
-    }
 ?>
