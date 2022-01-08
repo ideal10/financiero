@@ -1807,6 +1807,12 @@
 									$row_rec = mysqli_fetch_row($resp_rec);
 									
 									$tercero = buscatercero($row_rec[0]);
+									if($tercero == ''){
+										$sqlrTer = "SELECT nombrepropietario FROM tesopredios WHERE documento = '$row_rec[0]'";
+										$respTer = mysqli_query($linkbd_V7, $sqlrTer);
+										$rowTer = mysqli_fetch_row($respTer);
+										$tercero = $rowTer[0];
+									}
 
 									$concepto = '';
 
