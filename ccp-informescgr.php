@@ -517,6 +517,9 @@
 								$rowCdp = mysqli_fetch_row($respCdp);
 
 								$tercero = $row[10];
+								if($tercero == ''){
+									$tercero = buscatercero($row[7]);
+								}
 
 								$consecutivo = $row[0]."".str_pad($row[3], 5, '0', STR_PAD_LEFT);
 								
