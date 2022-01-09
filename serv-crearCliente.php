@@ -1,11 +1,12 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
 	require "funcionesSP.inc.php";
 	session_start();
 	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8"); 
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -369,6 +370,11 @@
                         <input type="text" name='ruta' id='ruta'  value="<?php echo $_POST['ruta']?>" style="width:100%;height: 30px;" onclick = "despliegamodal2('visible', 'srvrutas');"  class="colordobleclik" readonly>
                         <input type="hidden" name='id_ruta' id='id_ruta' value="<?php echo $_POST['id_ruta']?>">
                     </td>
+
+					<td class="tamano01" style="width: 3cm;">Código Ruta:</td>
+					<td>
+						<input type="text" name="cod_ruta" id="cod_ruta" value="<?php echo @$_POST['cod_ruta'] ?>" style="width:98%; height: 30px; text-align:center;">
+					</td>
 				</tr>
 				
 			</table>
@@ -403,7 +409,7 @@
 					$row = mysqli_num_rows($resp);
 
 					if ($row == 0) {
-						$sqlr = "INSERT INTO srvclientes (id_tercero, cod_usuario, cod_catastral, fecha_creacion, prefijo, id_barrio, id_vereda, id_zona, id_ruta, id_lado, id_estrato, estado) VALUES ('$_POST[id_tercero]', '$codigoUsuario', '$_POST[catastral]', '$fecha', '$_POST[codprefijo]', '$_POST[id_barrio]', '$_POST[id_vereda]', $id_zona, '$_POST[id_ruta]', $id_lado, '$_POST[id_estrato]', estado = 'S' ) ";	
+						$sqlr = "INSERT INTO srvclientes (id_tercero, cod_usuario, cod_catastral, fecha_creacion, prefijo, id_barrio, id_vereda, id_zona, id_ruta, id_lado, id_estrato, estado, codigo_ruta) VALUES ('$_POST[id_tercero]', '$codigoUsuario', '$_POST[catastral]', '$fecha', '$_POST[codprefijo]', '$_POST[id_barrio]', '$_POST[id_vereda]', $id_zona, '$_POST[id_ruta]', $id_lado, '$_POST[id_estrato]', estado = 'S', '$_POST[cod_ruta]') ";	
 
 						$_POST['codban'] = selconsecutivo('srvclientes','id');
 

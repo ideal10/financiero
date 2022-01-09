@@ -1,11 +1,12 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
 	require "funcionesSP.inc.php";
 	session_start();
 	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8"); 
 	cargarcodigopag($_GET['codpag'],$_SESSION['nivel']);
     date_default_timezone_set("America/Bogota");
     
@@ -315,6 +316,7 @@
                     $_POST['onoffswitch'] = $row['estado'];
 					$_POST['id_tercero']  = $row['id_tercero'];
 					$_POST['id_estrato']  = $row['id_estrato'];
+					$_POST['cod_ruta']	  = $row['codigo_ruta'];
 
 					$_POST['tercero_actual'] = $row['id_tercero'];
 					$_POST['estrato_actual'] = $row['id_estrato'];
@@ -322,6 +324,7 @@
 					$_POST['lado_actual']    = $row['id_lado'];
 					$_POST['ruta_actual']    = $row['id_ruta'];
 					$_POST['cod_usuario_actual'] = $row['cod_usuario'];
+					$_POST['cod_ruta_actual'] = $row['codigo_ruta'];
 
 					$sqlEstrato = "SELECT descripcion FROM srvestratos WHERE id = '$row[id_estrato]' ";
 					$resEstrato = mysqli_query($linkbd,$sqlEstrato);
@@ -559,6 +562,10 @@
 							<input type="hidden" name="ruta_actual" id="ruta_actual" value="<?php echo $_POST['ruta_actual'] ?>">
 						</td>
 						
+						<td class="tamano01" style="width: 3cm;">Código Ruta:</td>
+						<td>
+							<input type="text" name="cod_ruta" id="cod_ruta" value="<?php echo @$_POST['cod_ruta'] ?>" style="width: 98%; height: 30px; text-align:center;">
+						</td>
 					</tr>
 					
 					<tr>
@@ -749,9 +756,9 @@
 						$length = 10;
 						$codigoUsuario = substr(str_repeat(0, $length).$number, - $length);
 
-						if (($_POST['direccion'] != $_POST['direccion_actual']) || ($_POST['id_estrato'] != $_POST['estrato_actual']) || ($_POST['id_zona'] != $_POST['zona_actual']) || ($_POST['id_lado'] != $_POST['lado_actual']) || ($_POST['id_ruta']) != $_POST['ruta_actual']) 
+						if (($_POST['direccion'] != $_POST['direccion_actual']) || ($_POST['id_estrato'] != $_POST['estrato_actual']) || ($_POST['id_zona'] != $_POST['zona_actual']) || ($_POST['id_lado'] != $_POST['lado_actual']) || ($_POST['id_ruta']) != $_POST['ruta_actual'] || ($_POST['cod_ruta'] != $_POST['cod_ruta_actual'])) 
 						{
-							$query = "INSERT srv_historial_clientes (id_cliente, id_tercero, cod_usuario, direccion, id_estrato, id_zona, id_lado, id_ruta, fecha_cambio, usuario) VALUES ('$_POST[codban]', '$_POST[tercero_actual]', '$_POST[cod_usuario_actual]', '$_POST[direccion_actual]', '$_POST[estrato_actual]', '$_POST[zona_actual]', '$_POST[lado_actual]', '$_POST[ruta_actual]', '$fecha', '$usuario')";
+							$query = "INSERT srv_historial_clientes (id_cliente, id_tercero, cod_usuario, direccion, id_estrato, id_zona, id_lado, id_ruta, codigo_ruta, fecha_cambio, usuario) VALUES ('$_POST[codban]', '$_POST[tercero_actual]', '$_POST[cod_usuario_actual]', '$_POST[direccion_actual]', '$_POST[estrato_actual]', '$_POST[zona_actual]', '$_POST[lado_actual]', '$_POST[ruta_actual]', '$_POST[cod_ruta_actual]', '$fecha', '$usuario')";
 							mysqli_query($linkbd, $query);
 						}
 
@@ -761,7 +768,7 @@
 							mysqli_query($linkbd, $sqlr1);
 						}
 						
-						$sqlr = "UPDATE srvclientes SET prefijo='".$_POST['codprefijo']."', id_barrio='".$_POST['id_barrio']."', id_poblacion='".$_POST['poblacion']."', id_vereda='".$_POST['id_vereda']."',id_zona=$id_zona,id_lado=$id_lado,id_ruta='".$_POST['id_ruta']."', id_estrato='".$_POST['id_estrato']."', id_tercero='".$_POST['id_tercero']."', estado='$valest', cod_usuario = '$_POST[cod_usuario]' WHERE id='".$_POST['codban']."' ";
+						$sqlr = "UPDATE srvclientes SET prefijo='".$_POST['codprefijo']."', id_barrio='".$_POST['id_barrio']."', id_poblacion='".$_POST['poblacion']."', id_vereda='".$_POST['id_vereda']."',id_zona=$id_zona,id_lado=$id_lado,id_ruta='".$_POST['id_ruta']."', id_estrato='".$_POST['id_estrato']."', id_tercero='".$_POST['id_tercero']."', estado='$valest', cod_usuario = '$_POST[cod_usuario]', codigo_ruta = '$_POST[cod_ruta]' WHERE id='".$_POST['codban']."' ";
 
 						$sqlr2 = "UPDATE srvdireccion_cliente SET direccion = '$_POST[direccion]' WHERE id_cliente='".$_POST['codban']."'";
 						mysqli_query($linkbd, $sqlr2);
