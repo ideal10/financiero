@@ -98,14 +98,14 @@
 				<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
 				<tr><?php menu_desplegable("ccpet");?></tr>
 				<tr>
-					<td colspan="3" class="cinta"><img src="imagenes/add.png" onClick="location.href='ccp-presupuestoproyectos.php?idr=0'" class="mgbt" title="Nuevo" /><img src="imagenes/guarda.png" title="Guardar" v-on:click="preguntaguardar('1')" class="mgbt"/><img src="imagenes/buscad.png" class="mgbt1" title="Buscar"/><img src="imagenes/nv.png" onClick="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana"></td>
+					<td colspan="3" class="cinta"><img src="imagenes/add.png" onClick="location.href='ccp-presupuestoproyectos.php?idr=0'" class="mgbt" title="Nuevo"/><img src="imagenes/guarda.png" title="Guardar" v-on:click="preguntaguardar('1')" class="mgbt"/><img src="imagenes/busca.png" class="mgbt" title="Buscar" onClick="location.href='ccp-presupuestoproyectosbuscar.php?idr=0'"/><img src="imagenes/nv.png" onClick="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana"></td>
 				</tr>
 			</table>
 			<div class="content" style="display:none;">
 				<table class="inicio ancho">
 					<tr>
 						<td class="titulos" colspan="8" >Ingresar Proyecto</td>
-						<td class="cerrar" style="width:7%" onClick="location.href='plan-principal.php'">Cerrar</td>
+						<td class="cerrar" style="width:7%" onClick="location.href='ccpet-principal.php'">Cerrar</td>
 					</tr>
 					<tr>
 						<td class="tamano01" style="width:3cm">Unidad Ejecutora:</td>
@@ -168,7 +168,7 @@
 			<table class="inicio ancho">
 				<tr>
 					<td class="titulos" colspan="6">Ingresar Presupuesto</td>
-					<td class="cerrar" style="width:7%" onClick="location.href='plan-principal.php'">Cerrar</td>
+					<td class="cerrar" style="width:7%" onClick="location.href='ccp-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:7%">Vigencia:</td>
