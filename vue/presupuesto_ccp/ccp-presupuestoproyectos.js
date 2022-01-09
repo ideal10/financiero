@@ -1873,7 +1873,8 @@ var app = new Vue({
 				for (const auxarray in this.selectbuscar2)
 				{
 					var auxlong=`${this.selectbuscar2[auxarray]}`;
-					var auxbusq=this.cfuentef + '<->' + this.codrubro;
+					var auxbusq=this.cfuentef + '<->' + this.codrubro + '<->' + this.identproducto;
+					//var auxbusq=this.cfuentef + '<->'  + this.codrubro + '<->' + this.nomidentproducto;
 					if(auxlong.includes(auxbusq)==true)
 					{
 						bandera01=1;
