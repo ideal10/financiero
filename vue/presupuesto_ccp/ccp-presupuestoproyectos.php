@@ -86,6 +86,8 @@
 			{
 				$numid = $_POST['idnum'];
 				$codigo = $_POST['infcuentassinclasificador'];
+				$sql = "DELETE FROM ccpproyectospresupuesto_presupuesto WHERE codproyecto = '$numid'";
+				mysqli_query($linkbd,$sql);
 				for($x =0;$x < count($codigo);$x++)
 				{
 					$cuentas = explode(",", $codigo[$x]);
