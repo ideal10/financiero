@@ -1860,7 +1860,6 @@ var app = new Vue({
 		},
 		eliminacuenta1:function(index,valor)
 		{
-			
 			this.valorproyecto = Number(this.valorproyecto) - Number(valor);
 			this.selectcuetasc.splice(index, 1);
 			this.selectcuetasd.splice(index, 1);
