@@ -1288,7 +1288,9 @@
                                                     <div style="margin: 2px 0 0 0; border-radius: 0 0 0 6px; height: 100px; overflow: scroll; overflow-x: hidden; background: white; ">
                                                         <table class='inicio inicio--no-shadow'>
                                                             <tbody>
-                                                                <tr v-for="subclase in subClases_captura" v-on:click="seleccionarBienes(subclase)"  v-bind:class="subclase[0] === subClase_p ? 'background_active_color' : ''" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+                                                                <tr v-for="subclase in subClases_captura" v-on:click="seleccionarBienes(subclase)"  
+                                                                v-on:dblclick="seleccionarCpc"
+                                                                v-bind:class="subclase[0] === subClase_p ? 'background_active_color' : ''" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
                                                                     <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ subclase[0] }}</td>
                                                                     <td width="60%" style="font: 120% sans-serif; padding-left:10px">{{ subclase[1] }}</td>
                                                                     <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ subclase[2] }}</td>
@@ -1486,7 +1488,9 @@
                                                                     $co ='zebra1';
                                                                     $co2='zebra2';
                                                                 ?>
-                                                                <tr v-for="subclase in subClasesServicios" v-on:click="seleccionarServicios(subclase)"  v-bind:class="subclase[0] === subClaseServicios_p ? 'background_active_color' : ''" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+                                                                <tr v-for="subclase in subClasesServicios" v-on:click="seleccionarServicios(subclase)"  
+                                                                v-on:dblclick="seleccionarServicioCpc"
+                                                                v-bind:class="subclase[0] === subClaseServicios_p ? 'background_active_color' : ''" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
                                                                     <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ subclase[0] }}</td>
                                                                     <td width="30%" style="font: 120% sans-serif; padding-left:10px">{{ subclase[1] }}</td>
                                                                     <td width="15%" style="font: 120% sans-serif; padding-left:10px">{{ subclase[2] }}</td>
