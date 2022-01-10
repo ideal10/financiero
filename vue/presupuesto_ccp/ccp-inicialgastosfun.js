@@ -592,14 +592,21 @@ var app = new Vue({
             this.cuentasSubClaseAgr = [];
             this.cuentasSubClaseServiciosAgr = [];
             if(this.cuentasSelectFuentes.length > 0){
-                this.showModal_fuentes = false;
-                if(this.clasificadores[0] != '' && this.clasificadores[0] != undefined){
-                    var parsedobj = JSON.parse(JSON.stringify(this.clasificadores));
-                    var partes = parsedobj[0].toString().split(',');
-                    this.buscaVentanaModal(partes[0]);
+
+                if(this.cuentasSelectFuentes[1].toString().length > 6){
+                    
+                    this.showModal_fuentes = false;
+                    if(this.clasificadores[0] != '' && this.clasificadores[0] != undefined){
+                        var parsedobj = JSON.parse(JSON.stringify(this.clasificadores));
+                        var partes = parsedobj[0].toString().split(',');
+                        this.buscaVentanaModal(partes[0]);
+                    }else{
+                        this.buscaVentanaModal("0");
+                    }
                 }else{
-                    this.buscaVentanaModal("0");
+                    alert('Escoger una fuente cuipo');
                 }
+                
                 
 
             }else{

@@ -1,10 +1,11 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
 	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8"); 
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -232,7 +233,7 @@
 				$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 				$cond2="";
 				if (@ $_POST['numres']!="-1"){$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; }
-				$sqlr="SELECT id, id_servicio, id_estrato, rango_inicial, rango_final, costo_unidad, subsidio_rango, estado FROM srvtarifas $crit1 ORDER BY id DESC $cond2";
+				$sqlr="SELECT id, id_servicio, id_estrato, rango_inicial, rango_final, costo_unidad, estado, subsidio, contribucion FROM srvtarifas $crit1 ORDER BY id DESC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
 				$con=1;
 				$numcontrol=$_POST['nummul']+1;
@@ -260,7 +261,7 @@
 				echo "
 					<table class='inicio'>
 						<tr>
-							<td colspan='8' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='9' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 									<option value='10'"; if (@$_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
@@ -274,7 +275,7 @@
 						</tr>
 
 						<tr>
-							<td colspan='9'>Tarifas Encontradas: ".$_POST['numtop']."</td>
+							<td colspan='10'>Tarifas Encontradas: ".$_POST['numtop']."</td>
 						</tr>
 
 						<tr style='text-align:center;'>
@@ -284,7 +285,8 @@
 							<td class='titulos2' style='width:10%;'>Inicial</td>
 							<td class='titulos2' style='width:10%;'>Final</td>
 							<td class='titulos2' style='width:10%;'>Costo Und.</td>
-							<td class='titulos2' style='width:10%;'>Subsidio del Rango</td>
+							<td class='titulos2' style='width:10%;'>Subsidio</td>
+							<td class='titulos2' style='width:10%;'>Contribución</td>
 							<td class='titulos2' colspan='2' style='width:8%;'>Estado</td>
 						</tr>";
 						$iter='saludo1a';
@@ -293,7 +295,7 @@
 						while ($row =mysqli_fetch_row($resp))
 						{
 							$con2=$con+ $_POST['numpos'];
-							if($row[7]=='S')
+							if($row[6]=='S')
 							{
 								$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";
 								$coloracti="#0F0";
@@ -320,14 +322,9 @@
 							$resest = mysqli_query($linkbd,$sqlest);
 							$rowest =mysqli_fetch_row($resest);
 
-							if ($row[6] == '')
-							{
-								$row[6] = "NO TIENE SUBSIDIO";
-							}
-							else
-							{
-								$row[6] = $row[6]." %";
-							}
+							
+							$row[7] = $row[7]." %";
+							$row[8] = $row[8]." %";
 
 							$idcta="'$row[0]'";
 							$numfil="'$filas'";
@@ -340,7 +337,8 @@
 								<td>$row[3]</td>
 								<td>$row[4]</td>
 								<td>$row[5]</td>
-								<td>$row[6]</td>
+								<td>$row[7]</td>
+								<td>$row[8]</td>
 								<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
 								<td style='text-align:center;'><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[0]\",\"".$_POST['lswitch1'][$row[0]]."\")'/></td>
 							</tr>";

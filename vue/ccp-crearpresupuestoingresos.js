@@ -4,6 +4,9 @@ var app = new Vue({
         secciones: [],
         seccionesServicios: [], 
         unidadesejecutoras: [],
+        selectUnidadEjecutora : '',
+        vigenciasdelgasto: [],
+        selectVigenciaGasto: '',
         selectMedioPago: 'CSF',
         optionsMediosPagos: [
             { text: 'Con situacion de fondos', value: 'CSF' },
@@ -70,8 +73,7 @@ var app = new Vue({
         cuentasClasificadorAgr: [],
         cuentasSelectSubClaseServicios: [],
         cuentasSelectFuentes: [],
-        valorGastoCSF: [],
-        valorGastoSSF: [],
+        valorIngreso: [],
         search: {keyword: ''},
         searchCuin : {keywordCuin: ''},
         searchDivision: {keywordDivision: ''},
@@ -110,9 +112,32 @@ var app = new Vue({
     },
     mounted: function(){
         //this.buscarIngresos();
+        this.seccionPresupuestal();
+        this.vigenciasDelgasto();
         this.cargayears();
     },
     methods: {
+
+        seccionPresupuestal: async function(){
+            await axios.post('vue/presupuesto_ccp/ccp-inicialgastosfun.php?action=secciones')
+                        .then(
+                            (response)=>{
+                                //console.log(response.data.secciones);
+                                this.unidadesejecutoras = response.data.secciones;
+                                this.selectUnidadEjecutora = this.unidadesejecutoras[0][0];
+                            }
+                        );
+        },
+
+        vigenciasDelgasto: async function(){
+            await axios.post('vue/presupuesto_ccp/ccp-inicialgastosfun.php?action=vigenciasDelGasto')
+                        .then(
+                            (response) => {
+                                this.vigenciasdelgasto = response.data.vigenciasDelGasto;
+                                this.selectVigenciaGasto = this.vigenciasdelgasto[0][0];
+                            }
+                        );
+        },
 
         cargayears: async function()
 		{
@@ -143,13 +168,7 @@ var app = new Vue({
                 });
         },
 
-        fetchMembersUnidadEjecutora: function(){
-            axios.post('vue/ccp-unidadejecutora.php')
-                .then(function(response){
-                    app.unidadesejecutoras = response.data.unidades;
-                    //console.log(response.data.unidades);
-                });
-        },
+        
 
         fetchMembersFuente: function(){
             axios.post('vue/ccp-fuentes.php')
@@ -646,16 +665,17 @@ var app = new Vue({
         },
 
         buscarIngresos: function(){
-            axios.post('vue/ccp-crearpresupuestoingresos.php?vigencia='+this.vigencia + '&unidadEjecutora='+this.selected + '&medioPago='+this.selectMedioPago)
+            
+            axios.post('vue/ccp-crearpresupuestoingresos.php?vigencia='+this.vigencia + '&seccionPresupuestal='+this.selectUnidadEjecutora + '&medioPago='+this.selectMedioPago + '&vigenciaDelGasto='+this.selectVigenciaGasto)
                 .then((response) => {
                     app.ingresos = response.data.ingresos;
-                    console.log(response.data);
+                    
                     app.valorIngresoCuenta = response.data.valorPorCuenta;
                     if(app.ingresos == ''){
                         app.mostrar_resultados_ingresos = false;
                     }else{
                         app.mostrar_resultados_ingresos = true;
-                        this.fetchMembersUnidadEjecutora();
+                        
                     }
                 });
         },
@@ -781,6 +801,7 @@ var app = new Vue({
 
 
         buscaVentanaModal: async function(clasificador){
+            clasificador = "0";
             switch (clasificador){
                 case "0":
                     this.showModal_Solo_Presupuesto = true;
@@ -931,7 +952,9 @@ var app = new Vue({
         },
 
         verificarValorSolo: async function(){
-            await axios.post('vue/ccp-crearpresupuestoingresos.php?action=searchValorSolo&cuentaAgr=' + this.cuentaActual + '&fuente=' + this.cuentasSelectFuentes[1] + '&unidadEjecutora=' + this.selected + '&medioPago='+this.selectMedioPago + '&vigencia='+this.vigencia)
+
+            
+            await axios.post('vue/ccp-crearpresupuestoingresos.php?action=searchValorSolo&cuentaAgr=' + this.cuentaActual + '&fuente=' + this.cuentasSelectFuentes[1] + '&unidadEjecutora=' + this.selectUnidadEjecutora + '&medioPago='+this.selectMedioPago + '&vigencia='+this.vigencia + '&vigenciaDelGasto='+this.selectVigenciaGasto)
             .then((response) => {
                 app.valorSolo = response.data.valor;
                 //console.log(response.data);
@@ -1327,11 +1350,19 @@ var app = new Vue({
         guardarValorSolo: function(){
 
             var formData = new FormData();
-            formData.append("cuentaPresupuestal", this.cuentaActual);
+            /* formData.append("cuentaPresupuestal", this.cuentaActual);
             formData.append("fuente", this.cuentasSelectFuentes[1]);
             formData.append("unidadEjecutora", this.selected);
             formData.append("valorSolo", this.valorSolo);
             formData.append("medioPago", this.selectMedioPago);
+            formData.append("vigencia", this.vigencia); */
+
+            formData.append("cuentaPresupuestal", this.cuentaActual);
+            formData.append("fuente", this.cuentasSelectFuentes[1]);
+            formData.append("unidadEjecutora", this.selectUnidadEjecutora);
+            formData.append("valorSolo", this.valorSolo);
+            formData.append("medioPago", this.selectMedioPago);
+            formData.append("vigenciaDelGasto", this.selectVigenciaGasto);
             formData.append("vigencia", this.vigencia);
             //formData.append("cuentas", datosjeison);
             //var cuentaAct = this.cuentaActual;
@@ -1351,20 +1382,26 @@ var app = new Vue({
 
         valorFuenteCSF: function(){
             var formData = new FormData();
-            formData.append("cuentaPresupuestal", this.cuentaActual);
+            /* formData.append("cuentaPresupuestal", this.cuentaActual);
             formData.append("unidadEjecutora", this.selected);
+            formData.append("medioPago", this.selectMedioPago);
+            formData.append("vigencia", this.vigencia); */
+
+            formData.append("cuentaPresupuestal", this.cuentaActual);
+            formData.append("unidadEjecutora", this.selectUnidadEjecutora);
+            formData.append("vigenciaDelGasto", this.selectVigenciaGasto);
             formData.append("medioPago", this.selectMedioPago);
             formData.append("vigencia", this.vigencia);
             //console.log(this.cuentaActual);
             //formData.append("cuentas", datosjeison);
             //var cuentaAct = this.cuentaActual;
-            this.valorGastoCSF = [];
-            axios.post('vue/ccp-crearpresupuestoingresos.php?action=varlorFuenteCSF',
+            this.valorIngreso = [];
+            axios.post('vue/ccp-crearpresupuestoingresos.php?action=varlorFuente',
                     formData
                 )
                 .then(function(response){
                     //console.log(response.data);
-                    app.valorGastoCSF = response.data.valor
+                    app.valorIngreso = response.data.valor
                     if(response.data.valor){
                         //app.buscarGastos();
                         //app.showModal_Solo_Presupuesto = false;

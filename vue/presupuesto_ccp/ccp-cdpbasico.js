@@ -400,12 +400,14 @@ var app = new Vue({
                             'warning'
                             ).then((result) => {
                                 app.nombreFuente = '';
+                                app.fuente = '';
                             });
                     }
                     
                 });
             }else{
                 this.nombreFuente = '';
+                this.fuente = '';
             }
             this.parametrosCompletos();
         },
@@ -662,8 +664,260 @@ var app = new Vue({
                                                     if(this.programatico != ''){
 
                                                         if(this.divipola != ''){
-
+                                                            
                                                             if(this.chip != ''){
+                                                                
+                                                                if(this.cuentaConCpc != ''){
+
+                                                                    if(this.codigoCpc != ''){
+
+                                                                        var detallesAgr = [];
+                                                                        this.tiposDeGasto.forEach(function logArrayElements(element, index, array) {
+                                                                            //console.log("a[" + index + "] = " + element);
+                                                                            if(element[0] == app.tipoGasto){
+                                                                                detallesAgr.push(element[1]);
+                                                                            }
+                                                                        });
+                                                                        /* detallesAgr.push(this.tipoGasto); */
+                                                                        detallesAgr.push(this.selectUnidadEjecutora);
+                                                                        this.unidadesejecutoras.forEach(function logArrayElements(element, index, array) {
+                                                                            //console.log("a[" + index + "] = " + element);
+                                                                            if(element[0] == app.selectUnidadEjecutora){
+                                                                                detallesAgr.push(element[1].toLowerCase());
+                                                                            }
+                                                                        });
+                                                                        detallesAgr.push(this.selectMedioPago);
+                                                                        detallesAgr.push(this.selectVigenciaGasto);
+                                                                        this.vigenciasdelgasto.forEach(function logArrayElements(element, index, array) {
+                                                                            if(element[0] == app.selectVigenciaGasto){
+                                                                                detallesAgr.push(element[2].toLowerCase());
+                                                                            }
+                                                                        });
+                                                                        
+                                                                        detallesAgr.push(this.codProyecto);
+                                                                        detallesAgr.push(this.nombreProyecto.toLowerCase().slice(0,30));
+                                                                        detallesAgr.push(this.programatico);
+                                                                        detallesAgr.push(this.nombreProgramatico.toLowerCase().slice(0,30));
+                                                                        detallesAgr.push(this.cuenta);
+                                                                        detallesAgr.push(this.nombreCuenta.toLowerCase().slice(0,30));
+
+                                                                        /* }else{
+                                                                            detallesAgr.push(this.cuenta);
+                                                                            detallesAgr.push(this.nombreCuenta.toLowerCase().slice(0,15));
+                                                                            detallesAgr.push('');
+                                                                            detallesAgr.push('');
+                                                                        } */
+                                                                        
+                                                                        detallesAgr.push(this.fuente);
+                                                                        detallesAgr.push(this.nombreFuente.toLowerCase().slice(0,30));
+
+                                                                        detallesAgr.push(this.codigoCpc);
+                                                                        detallesAgr.push(this.nombreCodigoCpc.toLowerCase().slice(0,15));
+
+                                                                        detallesAgr.push(this.divipola);
+                                                                        detallesAgr.push(this.chip);
+                                                                        //detallesAgr.push(new Intl.NumberFormat().format(this.valor));
+
+                                                                        detallesAgr.push(this.valor);
+                                                                        
+                                                                        let existeDetalle = 0;
+                                                                        this.detalles.forEach(function(elemento){
+                                                                            result = app.comparaArrays(elemento, detallesAgr);
+                                                                            
+                                                                            if(result){
+                                                                                existeDetalle = 1;
+                                                                                return false;
+                                                                            }
+                                                                        });
+                                                                        
+                                                                        if(existeDetalle == 0){
+
+                                                                            this.detalles.push(detallesAgr);
+                                                                            this.cuenta = '';
+                                                                            this.codProyecto = '';
+                                                                            this.nombreProyecto = '';
+                                                                            this.programatico = '';
+                                                                            this.nombreProgramatico = '';
+                                                                            this.nombreCuenta = '';
+                                                                            this.fuente = '';
+                                                                            this.nombreFuente = '';
+                                                                            this.divipola = '';
+                                                                            this.nombreDivipola = '';
+                                                                            this.codigoCpc = '';
+                                                                            this.nombreCodigoCpc = '';
+                                                                            this.chip = '';
+                                                                            this.nombreChip = '';
+
+                                                                            this.totalCdp = parseFloat(this.totalCdp) + parseFloat(this.valor);
+                                                                            this.valor = 0;
+                                                                            this.saldo = 0;
+                                                                            this.cargarTiposDeGasto();
+                                                                            this.tieneCpc();
+
+
+                                                                        }else{
+
+                                                                            Swal.fire(
+                                                                                'Detalle repetido.',
+                                                                                'Debe tener el rubro o alguno de sus clasificadores diferentes a los detalles que se han agregado.',
+                                                                                'warning'
+                                                                            );
+
+                                                                        }
+
+                                                                    }else{
+
+                                                                        Swal.fire(
+                                                                            'Falta informaci&oacute;n.',
+                                                                            'Falta escoger el c&oacute;digo CPC.',
+                                                                            'warning'
+                                                                        );
+
+                                                                    }
+
+                                                                }else{
+                                                                    
+                                                                    var detallesAgr = [];
+                                                                    this.tiposDeGasto.forEach(function logArrayElements(element, index, array) {
+                                                                        //console.log("a[" + index + "] = " + element);
+                                                                        if(element[0] == app.tipoGasto){
+                                                                            detallesAgr.push(element[1]);
+                                                                        }
+                                                                    });
+                                                                    /* detallesAgr.push(this.tipoGasto); */
+                                                                    detallesAgr.push(this.selectUnidadEjecutora);
+                                                                    this.unidadesejecutoras.forEach(function logArrayElements(element, index, array) {
+                                                                        //console.log("a[" + index + "] = " + element);
+                                                                        if(element[0] == app.selectUnidadEjecutora){
+                                                                            detallesAgr.push(element[1].toLowerCase());
+                                                                        }
+                                                                    });
+                                                                    detallesAgr.push(this.selectMedioPago);
+                                                                    detallesAgr.push(this.selectVigenciaGasto);
+                                                                    this.vigenciasdelgasto.forEach(function logArrayElements(element, index, array) {
+                                                                        if(element[0] == app.selectVigenciaGasto){
+                                                                            detallesAgr.push(element[2].toLowerCase());
+                                                                        }
+                                                                    });
+                                                                    
+                                                                    detallesAgr.push(this.codProyecto);
+                                                                    detallesAgr.push(this.nombreProyecto.toLowerCase().slice(0,30));
+                                                                    detallesAgr.push(this.programatico);
+                                                                    detallesAgr.push(this.nombreProgramatico.toLowerCase().slice(0,30));
+                                                                    detallesAgr.push(this.cuenta);
+                                                                    detallesAgr.push(this.nombreCuenta.toLowerCase().slice(0,30));
+
+                                                                    /* }else{
+                                                                        detallesAgr.push(this.cuenta);
+                                                                        detallesAgr.push(this.nombreCuenta.toLowerCase().slice(0,15));
+                                                                        detallesAgr.push('');
+                                                                        detallesAgr.push('');
+                                                                    } */
+                                                                    
+                                                                    detallesAgr.push(this.fuente);
+                                                                    detallesAgr.push(this.nombreFuente.toLowerCase().slice(0,30));
+
+                                                                    detallesAgr.push(this.codigoCpc);
+                                                                    detallesAgr.push(this.nombreCodigoCpc.toLowerCase().slice(0,15));
+
+                                                                    detallesAgr.push(this.divipola);
+                                                                    detallesAgr.push(this.chip);
+                                                                    //detallesAgr.push(new Intl.NumberFormat().format(this.valor));
+
+                                                                    detallesAgr.push(this.valor);
+                                                                    
+                                                                    let existeDetalle = 0;
+                                                                    this.detalles.forEach(function(elemento){
+                                                                        result = app.comparaArrays(elemento, detallesAgr);
+                                                                        
+                                                                        if(result){
+                                                                            existeDetalle = 1;
+                                                                            return false;
+                                                                        }
+                                                                    });
+                                                                    
+                                                                    if(existeDetalle == 0){
+
+                                                                        this.detalles.push(detallesAgr);
+                                                                        this.cuenta = '';
+                                                                        this.codProyecto = '';
+                                                                        this.nombreProyecto = '';
+                                                                        this.programatico = '';
+                                                                        this.nombreProgramatico = '';
+                                                                        this.nombreCuenta = '';
+                                                                        this.fuente = '';
+                                                                        this.nombreFuente = '';
+                                                                        this.divipola = '';
+                                                                        this.nombreDivipola = '';
+                                                                        this.codigoCpc = '';
+                                                                        this.nombreCodigoCpc = '';
+                                                                        this.chip = '';
+                                                                        this.nombreChip = '';
+
+                                                                        this.totalCdp = parseFloat(this.totalCdp) + parseFloat(this.valor);
+                                                                        this.valor = 0;
+                                                                        this.saldo = 0;
+                                                                        this.cargarTiposDeGasto();
+                                                                        this.tieneCpc();
+
+
+                                                                    }else{
+
+                                                                        Swal.fire(
+                                                                            'Detalle repetido.',
+                                                                            'Debe tener el rubro o alguno de sus clasificadores diferentes a los detalles que se han agregado.',
+                                                                            'warning'
+                                                                        );
+
+                                                                    }
+
+                                                                }
+
+
+                                                            }else{
+                                                                Swal.fire(
+                                                                    'Falta informaci&oacute;n.',
+                                                                    'Falta escoger el c&oacute;digo CHIP.',
+                                                                    'warning'
+                                                                );
+                                                            }
+
+                                                            
+                                                        }else{
+                                                            Swal.fire(
+                                                                'Falta informaci&oacute;n.',
+                                                                'Falta escoger el c&oacute;digo DIVIPOLA.',
+                                                                'warning'
+                                                            );
+                                                        }
+
+
+
+                                                    }else{
+                                                        Swal.fire(
+                                                            'Falta informaci&oacute;n.',
+                                                            'Falta escoger el indicador program&aacute;tico MGA.',
+                                                            'warning'
+                                                        );
+                                                    }
+
+                                                }else{
+                                                    Swal.fire(
+                                                        'Falta informaci&oacute;n.',
+                                                        'Falta escoger el proyecto de inversi&oacute;n.',
+                                                        'warning'
+                                                    );
+                                                }
+
+                                            }else{
+
+                                                if(this.divipola != ''){
+                                                    
+                                                    if(this.chip != ''){
+
+                                                        if(this.cuentaConCpc != ''){
+
+                                                            if(this.codigoCpc != ''){
 
                                                                 var detallesAgr = [];
                                                                 this.tiposDeGasto.forEach(function logArrayElements(element, index, array) {
@@ -688,10 +942,10 @@ var app = new Vue({
                                                                     }
                                                                 });
                                                                 
-                                                                detallesAgr.push(this.codProyecto);
-                                                                detallesAgr.push(this.nombreProyecto.toLowerCase().slice(0,30));
-                                                                detallesAgr.push(this.programatico);
-                                                                detallesAgr.push(this.nombreProgramatico.toLowerCase().slice(0,30));
+                                                                detallesAgr.push('');
+                                                                detallesAgr.push('');
+                                                                detallesAgr.push('');
+                                                                detallesAgr.push('');
                                                                 detallesAgr.push(this.cuenta);
                                                                 detallesAgr.push(this.nombreCuenta.toLowerCase().slice(0,30));
 
@@ -748,7 +1002,7 @@ var app = new Vue({
                                                                     this.cargarTiposDeGasto();
                                                                     this.tieneCpc();
 
-
+                                                                    
                                                                 }else{
 
                                                                     Swal.fire(
@@ -757,144 +1011,115 @@ var app = new Vue({
                                                                         'warning'
                                                                     );
 
-                                                                }console.log(this.detalles);
+                                                                }
 
                                                             }else{
+
                                                                 Swal.fire(
                                                                     'Falta informaci&oacute;n.',
-                                                                    'Falta escoger el c&oacute;digo CHIP.',
+                                                                    'Falta escoger el c&oacute;digo CPC.',
                                                                     'warning'
                                                                 );
+
                                                             }
 
-                                                            
                                                         }else{
-                                                            Swal.fire(
-                                                                'Falta informaci&oacute;n.',
-                                                                'Falta escoger el c&oacute;digo DIVIPOLA.',
-                                                                'warning'
-                                                            );
-                                                        }
 
-
-
-                                                    }else{
-                                                        Swal.fire(
-                                                            'Falta informaci&oacute;n.',
-                                                            'Falta escoger el indicador program&aacute;tico MGA.',
-                                                            'warning'
-                                                        );
-                                                    }
-
-                                                }else{
-                                                    Swal.fire(
-                                                        'Falta informaci&oacute;n.',
-                                                        'Falta escoger el proyecto de inversi&oacute;n.',
-                                                        'warning'
-                                                    );
-                                                }
-
-                                            }else{
-
-                                                if(this.divipola != ''){
-
-                                                    if(this.chip != ''){
-
-                                                        var detallesAgr = [];
-                                                        this.tiposDeGasto.forEach(function logArrayElements(element, index, array) {
-                                                            //console.log("a[" + index + "] = " + element);
-                                                            if(element[0] == app.tipoGasto){
-                                                                detallesAgr.push(element[1]);
-                                                            }
-                                                        });
-                                                        /* detallesAgr.push(this.tipoGasto); */
-                                                        detallesAgr.push(this.selectUnidadEjecutora);
-                                                        this.unidadesejecutoras.forEach(function logArrayElements(element, index, array) {
-                                                            //console.log("a[" + index + "] = " + element);
-                                                            if(element[0] == app.selectUnidadEjecutora){
-                                                                detallesAgr.push(element[1].toLowerCase());
-                                                            }
-                                                        });
-                                                        detallesAgr.push(this.selectMedioPago);
-                                                        detallesAgr.push(this.selectVigenciaGasto);
-                                                        this.vigenciasdelgasto.forEach(function logArrayElements(element, index, array) {
-                                                            if(element[0] == app.selectVigenciaGasto){
-                                                                detallesAgr.push(element[2].toLowerCase());
-                                                            }
-                                                        });
-                                                        
-                                                        detallesAgr.push('');
-                                                        detallesAgr.push('');
-                                                        detallesAgr.push('');
-                                                        detallesAgr.push('');
-                                                        detallesAgr.push(this.cuenta);
-                                                        detallesAgr.push(this.nombreCuenta.toLowerCase().slice(0,30));
-
-                                                        /* }else{
+                                                            var detallesAgr = [];
+                                                            this.tiposDeGasto.forEach(function logArrayElements(element, index, array) {
+                                                                //console.log("a[" + index + "] = " + element);
+                                                                if(element[0] == app.tipoGasto){
+                                                                    detallesAgr.push(element[1]);
+                                                                }
+                                                            });
+                                                            /* detallesAgr.push(this.tipoGasto); */
+                                                            detallesAgr.push(this.selectUnidadEjecutora);
+                                                            this.unidadesejecutoras.forEach(function logArrayElements(element, index, array) {
+                                                                //console.log("a[" + index + "] = " + element);
+                                                                if(element[0] == app.selectUnidadEjecutora){
+                                                                    detallesAgr.push(element[1].toLowerCase());
+                                                                }
+                                                            });
+                                                            detallesAgr.push(this.selectMedioPago);
+                                                            detallesAgr.push(this.selectVigenciaGasto);
+                                                            this.vigenciasdelgasto.forEach(function logArrayElements(element, index, array) {
+                                                                if(element[0] == app.selectVigenciaGasto){
+                                                                    detallesAgr.push(element[2].toLowerCase());
+                                                                }
+                                                            });
+                                                            
+                                                            detallesAgr.push('');
+                                                            detallesAgr.push('');
+                                                            detallesAgr.push('');
+                                                            detallesAgr.push('');
                                                             detallesAgr.push(this.cuenta);
-                                                            detallesAgr.push(this.nombreCuenta.toLowerCase().slice(0,15));
-                                                            detallesAgr.push('');
-                                                            detallesAgr.push('');
-                                                        } */
-                                                        
-                                                        detallesAgr.push(this.fuente);
-                                                        detallesAgr.push(this.nombreFuente.toLowerCase().slice(0,30));
+                                                            detallesAgr.push(this.nombreCuenta.toLowerCase().slice(0,30));
 
-                                                        detallesAgr.push(this.codigoCpc);
-                                                        detallesAgr.push(this.nombreCodigoCpc.toLowerCase().slice(0,15));
-
-                                                        detallesAgr.push(this.divipola);
-                                                        detallesAgr.push(this.chip);
-                                                        //detallesAgr.push(new Intl.NumberFormat().format(this.valor));
-
-                                                        detallesAgr.push(this.valor);
-                                                        
-                                                        let existeDetalle = 0;
-                                                        this.detalles.forEach(function(elemento){
-                                                            result = app.comparaArrays(elemento, detallesAgr);
+                                                            /* }else{
+                                                                detallesAgr.push(this.cuenta);
+                                                                detallesAgr.push(this.nombreCuenta.toLowerCase().slice(0,15));
+                                                                detallesAgr.push('');
+                                                                detallesAgr.push('');
+                                                            } */
                                                             
-                                                            if(result){
-                                                                existeDetalle = 1;
-                                                                return false;
+                                                            detallesAgr.push(this.fuente);
+                                                            detallesAgr.push(this.nombreFuente.toLowerCase().slice(0,30));
+
+                                                            detallesAgr.push(this.codigoCpc);
+                                                            detallesAgr.push(this.nombreCodigoCpc.toLowerCase().slice(0,15));
+
+                                                            detallesAgr.push(this.divipola);
+                                                            detallesAgr.push(this.chip);
+                                                            //detallesAgr.push(new Intl.NumberFormat().format(this.valor));
+
+                                                            detallesAgr.push(this.valor);
+                                                            
+                                                            let existeDetalle = 0;
+                                                            this.detalles.forEach(function(elemento){
+                                                                result = app.comparaArrays(elemento, detallesAgr);
+                                                                
+                                                                if(result){
+                                                                    existeDetalle = 1;
+                                                                    return false;
+                                                                }
+                                                            });
+                                                            
+                                                            if(existeDetalle == 0){
+
+                                                                this.detalles.push(detallesAgr);
+                                                                this.cuenta = '';
+                                                                this.codProyecto = '';
+                                                                this.nombreProyecto = '';
+                                                                this.programatico = '';
+                                                                this.nombreProgramatico = '';
+                                                                this.nombreCuenta = '';
+                                                                this.fuente = '';
+                                                                this.nombreFuente = '';
+                                                                this.divipola = '';
+                                                                this.nombreDivipola = '';
+                                                                this.codigoCpc = '';
+                                                                this.nombreCodigoCpc = '';
+                                                                this.chip = '';
+                                                                this.nombreChip = '';
+
+                                                                this.totalCdp = parseFloat(this.totalCdp) + parseFloat(this.valor);
+                                                                this.valor = 0;
+                                                                this.saldo = 0;
+                                                                this.cargarTiposDeGasto();
+                                                                this.tieneCpc();
+
+                                                                
+                                                            }else{
+
+                                                                Swal.fire(
+                                                                    'Detalle repetido.',
+                                                                    'Debe tener el rubro o alguno de sus clasificadores diferentes a los detalles que se han agregado.',
+                                                                    'warning'
+                                                                );
+
                                                             }
-                                                        });
-                                                        
-                                                        if(existeDetalle == 0){
-
-                                                            this.detalles.push(detallesAgr);
-                                                            this.cuenta = '';
-                                                            this.codProyecto = '';
-                                                            this.nombreProyecto = '';
-                                                            this.programatico = '';
-                                                            this.nombreProgramatico = '';
-                                                            this.nombreCuenta = '';
-                                                            this.fuente = '';
-                                                            this.nombreFuente = '';
-                                                            this.divipola = '';
-                                                            this.nombreDivipola = '';
-                                                            this.codigoCpc = '';
-                                                            this.nombreCodigoCpc = '';
-                                                            this.chip = '';
-                                                            this.nombreChip = '';
-
-                                                            this.totalCdp = parseFloat(this.totalCdp) + parseFloat(this.valor);
-                                                            this.valor = 0;
-                                                            this.saldo = 0;
-                                                            this.cargarTiposDeGasto();
-                                                            this.tieneCpc();
-
-                                                            
-                                                        }else{
-
-                                                            Swal.fire(
-                                                                'Detalle repetido.',
-                                                                'Debe tener el rubro o alguno de sus clasificadores diferentes a los detalles que se han agregado.',
-                                                                'warning'
-                                                            );
-
                                                         }
-
-                                                        console.log(this.detalles);
+                                                        
 
                                                     }else{
                                                         Swal.fire(
@@ -1068,6 +1293,14 @@ var app = new Vue({
         cambiaTipoDeGasto: function(){
             this.cuenta = '';
             this.nombreCuenta = '';
+            this.fuente = '';
+            this.nombreFuente = '';
+            this.saldo = '';
+            this.valor = '';
+            this.programatico = '';
+            this.nombreProgramatico = '';
+            this.codProyecto = '';
+            this.nombreProyecto = '';
 
             if(this.tiposDeGasto[this.tipoGasto-1][2] == 2.3){
                 this.mostrarInversion = true;
@@ -1144,7 +1377,6 @@ var app = new Vue({
             formData.append("vigencia_gasto", this.selectVigenciaGasto);
             axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=saldoPorCuenta', formData)
                  .then((response) => {
-                     console.log(response.data);
                     app.saldo = response.data.saldoPorCuenta;
                  });
         },
@@ -1164,7 +1396,6 @@ var app = new Vue({
             formData.append("vigencia_gasto", this.selectVigenciaGasto);
             axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=saldoPorCuenta', formData)
                  .then((response) => {
-                    console.log(response.data);
                     app.saldo = response.data.saldoPorCuenta;
                  });
         },

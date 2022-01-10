@@ -1,10 +1,11 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
 	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8"); 
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -79,8 +80,6 @@
 				{
 					document.getElementById('myonoffswitch').value='S';
 				}
-
-				document.form2.submit();
 			}
 
 			function despliegamodal2(_valor,_num)
@@ -110,6 +109,39 @@
 				 
  				document.form2.submit();
  			}
+
+			 function deshabilitarinput(tipo)
+			{
+				if (tipo == '1')
+				{
+					var valor = document.getElementById('subsidio').value;
+
+					if (valor != '')
+					{
+						document.form2.contribucion.disabled = true;
+						
+					}
+					else
+					{
+						document.form2.contribucion.disabled = false;
+					}
+				}
+
+				if (tipo == '2')
+				{
+					var valor = document.getElementById('contribucion').value;
+
+					if (valor != '')
+					{
+						document.form2.subsidio.disabled = true;
+						
+					}
+					else
+					{
+						document.form2.subsidio.disabled = false;
+					}
+				}
+			}
 		</script>
 
 		<?php titlepag();?>
@@ -173,13 +205,18 @@
 					<td class="tamano01" style="width:3cm;">Servicio:</td>
 
 					<td style="width:15%;">
-						<input type="text" name="codser" id="codser" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['codser'];?>" onChange="buscaservicio();" style="width:100%;text-align:center" onDblClick="despliegamodal2('visible', 'servicios');" class="colordobleclik" readonly autocomplete="off"/>
-					</td>
+						<input type="text" name="nomser" id="nomser" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['nomser'];?>" onChange="buscaservicio();" style="width:100%;text-align:center" onDblClick="despliegamodal2('visible', 'servicios');" class="colordobleclik" readonly autocomplete="off"/>
 
-					<td colspan="6">
-						<input type="text" name="nomser" id="nomser" value="<?php echo @$_POST['nomser'];?>" style="width:100%;height:30px;text-transform:uppercase" readonly/>
+						<input type="hidden" name="codser" id="codser" value="<?php echo @$_POST['codser'];?>" style="width:100%;height:30px;text-transform:uppercase" readonly/>
 
 						<input type="hidden" name="unidadMedida" id="unidadMedida" value="<?php echo @$_POST['unidadMedida']; ?>">
+					</td>
+
+					<td class="tamano01">Estrato:</td>
+					<td>
+						<input type="text" name="nombreEstrato" id="nombreEstrato" value="<?php echo $_POST['nombreEstrato'] ?>" class="colordobleclik" style="height: 30px; width: 98%; text-align:center;" ondblclick="despliegamodal2('visible', 'estrato')" readonly>
+
+						<input type="hidden" name="id_estrato" id="id_estrato" value="<?php echo $_POST['id_estrato'] ?>" style="height: 30px; width:100%;" readonly>
 					</td>
 				</tr>
 
@@ -197,35 +234,21 @@
 					<td style="width:15%;">
 						<input type="text" name="medfin" id="medfin" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['medfin'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/>
 					</td>
-
-					<td class="tamano01" style="width:3cm;">Valor unidad:</td>
-
+				<tr>
+                	<td class="tamano01" style="width:3cm;">Valor unidad:</td>
 					<td style="width:15%;">
 						<input type="text" name="valuni" id="valuni" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['valuni'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/>
 					</td>
-				<tr>
-                	<td class="tamano01">Estrato:</td>
 
-					<td>
-						<input type="text" name="id_estrato" id="id_estrato" value="<?php echo $_POST['id_estrato'] ?>" class="colordobleclik" style="height: 30px; width: 98%; text-align:center;" ondblclick="despliegamodal2('visible', 'estrato')" readonly>
+					<td class="tamano01" style="width: 3cm;">Subsidio:</td>
+					<td style="width: 15%;">
+						<input type="number" name="subsidio" id="subsidio" value="<?php echo @$_POST['subsidio'] ?>" style="width: 100%; text-align:center; height:30px;" onchange="deshabilitarinput('1')">
 					</td>
-
-					<td colspan="2">
-						<input type="text" name="nombreEstrato" id="nombreEstrato" value="<?php echo $_POST['nombreEstrato'] ?>" style="height: 30px; width:100%;" readonly>
+					
+					<td class="tamano01" style="width: 3cm;">Contribución</td>
+					<td style="width: 15%;">
+						<input type="number" name="contribucion" id="contribucion" value="<?php echo $_POST['contribucion'] ?>" style="width: 98%; text-align:center; height:30px;" onchange="deshabilitarinput('2')">
 					</td>
-
-					<?php
-						if (@$_POST['unidadMedida'] == 'KWH' || @$_POST['unidadMedida'] == 'kwh')
-						{
-					?>
-							<td class="tamano01" style="width: 3cm;">Subsidio:</td>
-
-							<td>
-								<input type="text" name="subsidioRango" id="subsidioRango" value="<?php echo @$_POST['subsidioRango'] ?>" style="width: 92%;">%
-							</td>
-					<?php
-						}
-					?>
 				</tr>
 				
 				<tr>
@@ -302,7 +325,7 @@
 
 					$_POST['codban']=selconsecutivo('srvtarifas','id');
 
-					$sqlr = "INSERT INTO srvtarifas (id,id_servicio,id_estrato,rango_inicial,rango_final,costo_unidad,estado,subsidio_rango,concepto_contable,centro_costo) VALUES ('".$_POST['codban']."','".$_POST['codser']."','".$_POST['id_estrato']."','".$_POST['medini']."','".$_POST['medfin']."','".$_POST['valuni']."','$valest','$_POST[subsidioRango]','$_POST[concecont]','$_POST[cc]')";
+					$sqlr = "INSERT INTO srvtarifas (id,id_servicio,id_estrato,rango_inicial,rango_final,costo_unidad,estado,concepto_contable,centro_costo, subsidio, contribucion) VALUES ('".$_POST['codban']."','".$_POST['codser']."','".$_POST['id_estrato']."','".$_POST['medini']."','".$_POST['medfin']."','".$_POST['valuni']."','$valest','$_POST[concecont]','$_POST[cc]' , '$_POST[subsidio]', '$_POST[contribucion]')";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";

@@ -23,15 +23,7 @@
         $saldoFinal = 0;
 
         //***SALDO INICIAL */
-        if($parametros['tipo_gasto'] == '1'){
-            $sqlr = "SELECT SUM(valor) FROM ccpetinicialgastosfun WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND  medio_pago = '".$parametros['medio_pago']."' AND vigencia_gasto = '".$parametros['vigencia_gasto']."' ";
-            /* var_dump($sqlr); */
-            
-            $resp = mysqli_query($linkbd, $sqlr);
-            $row = mysqli_fetch_row($resp);
-
-            $inicial += $row[0];
-        }else{
+        if($parametros['tipo_gasto'] == '3'){
             $sqlr = "SELECT SUM(TB2.valorcsf), SUM(TB2.valorssf) FROM ccpproyectospresupuesto AS TB1, ccpproyectospresupuesto_presupuesto AS TB2 WHERE TB1.codigo = '".$parametros['codProyecto']."' AND TB2.id_fuente = '".$parametros['fuente']."' AND TB2.indicador_producto = '".$parametros['programatico']."' AND TB1.id = TB2.codproyecto AND TB1.vigencia = '".$parametros['vigencia']."' AND TB2.vigencia_gasto = '".$parametros['vigencia_gasto']."'";
             //var_dump($sqlr);
             $resp = mysqli_query($linkbd, $sqlr);
@@ -42,6 +34,15 @@
             }else{
                 $inicial += $row[1];
             }
+            
+        }else{
+            $sqlr = "SELECT SUM(valor) FROM ccpetinicialgastosfun WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND  medio_pago = '".$parametros['medio_pago']."' AND vigencia_gasto = '".$parametros['vigencia_gasto']."' ";
+            /* var_dump($sqlr); */
+            
+            $resp = mysqli_query($linkbd, $sqlr);
+            $row = mysqli_fetch_row($resp);
+
+            $inicial += $row[0];
         }
         /** FINAL DEL CALCULO DEL SALDO INICIAL */
         

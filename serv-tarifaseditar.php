@@ -1,11 +1,12 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
 	require "funcionesSP.inc.php";
 	session_start();
 	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8"); 
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	$scroll=$_GET['scrtop'];
@@ -216,9 +217,9 @@
 					$_POST['medini'] 	    = $row[3];
 					$_POST['medfin'] 	    = $row[4];
 					$_POST['valuni'] 	    = $row[5];
-					$_POST['onoffswitch']   = $row[6];
-					$_POST['concecont']     = $row[8];
-					$_POST['cc'] 		    = $row[9];
+					$_POST['onoffswitch']   = $row[7];
+					$_POST['concecont']     = $row[9];
+					$_POST['cc'] 		    = $row[10];
 
 					$sqlServ = "SELECT nombre, unidad_medida FROM srvservicios WHERE id='$row[1]' ORDER BY id";
 					$resServ = mysqli_query($linkbd,$sqlServ);
@@ -227,10 +228,10 @@
 					$_POST['nomser']=$rowServ[0];
 					$_POST['unidadMedida'] = $rowServ[1];
 
-					if ($rowServ[1] == 'KWH')
-					{
-						$_POST['subsidioRango'] = $row[7];
-					}
+					
+					$_POST['subsidio'] = $row[11];
+					$_POST['contribucion'] = $row[12];
+					
 				}
 
 				if(@$_POST['bser']=='1')
@@ -270,15 +271,20 @@
 					</td>
 
 					<td class="tamano01" style="width:3cm;">Servicio:</td>
-
 					<td style="width:15%;">
-						<input type="text" name="codser" id="codser" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['codser'];?>" onChange="buscaservicio();" style="width:100%;" onDblClick="despliegamodal2('visible');" class="colordobleclik" autocomplete="off" readonly/>
-					</td>
+						<input type="text" name="nomser" id="nomser" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['nomser'];?>" onChange="buscaservicio();" style="width:100%;" onDblClick="despliegamodal2('visible');" class="colordobleclik" autocomplete="off" readonly/>
 
-					<td colspan="6">
-						<input type="text" name="nomser" id="nomser" value="<?php echo @ $_POST['nomser'];?>" style="width:100%;height:30px;text-transform:uppercase" readonly/>
+						<input type="hidden" name="codser" id="codser" value="<?php echo @ $_POST['codser'];?>" style="width:100%;height:30px;text-transform:uppercase" readonly/>
 
 						<input type="hidden" name="unidadMedida" id="unidadMedida" value="<?php echo @$_POST['unidadMedida']; ?>">
+					</td>
+
+					<td class="tamano01">Estrato:</td>
+
+					<td>
+						<input type="text" name="nombreEstrato" id="nombreEstrato" value="<?php echo $_POST['nombreEstrato'] ?>" class="colordobleclik" style="height: 30px; width: 98%; text-align:center" ondblclick="despliegamodal2('visible', 'estrato')" readonly>
+
+						<input type="hidden" name="id_estrato" id="id_estrato" value="<?php echo $_POST['id_estrato'] ?>" style="height: 30px; width:100%;" readonly>
 					</td>
 				</tr>
 
@@ -297,36 +303,25 @@
 						<input type="text" name="medfin" id="medfin" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['medfin'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/>
 					</td>
 
-					<td class="tamano01" style="width:3cm;">Valor unidad:</td>
-
-					<td style="width:15%;">
-						<input type="text" name="valuni" id="valuni" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['valuni'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/>
-					</td>
+					
                 </tr>
                 
                 <tr>
-					<td class="tamano01">Estrato:</td>
+					<td class="tamano01" style="width:3cm;">Valor unidad:</td>
+					<td style="width:15%;">
+						<input type="text" name="valuni" id="valuni" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['valuni'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/>
+					</td>	
 
-					<td>
-						<input type="text" name="id_estrato" id="id_estrato" value="<?php echo $_POST['id_estrato'] ?>" class="colordobleclik" style="height: 30px; width: 98%; text-align:center" ondblclick="despliegamodal2('visible', 'estrato')" readonly>
+					<td class="tamano01" style="width: 3cm;">Subsidio:</td>
+					<td style="width: 15%;">
+						<input type="number" name="subsidio" id="subsidio" value="<?php echo @$_POST['subsidio'] ?>" style="width: 100%; text-align:center; height:30px;" onchange="deshabilitarinput('1')">
 					</td>
-
-					<td colspan="2">
-						<input type="text" name="nombreEstrato" id="nombreEstrato" value="<?php echo $_POST['nombreEstrato'] ?>" style="height: 30px; width:100%;" readonly>
+					
+					<td class="tamano01" style="width: 3cm;">Contribución</td>
+					<td style="width: 15%;">
+						<input type="number" name="contribucion" id="contribucion" value="<?php echo $_POST['contribucion'] ?>" style="width: 98%; text-align:center; height:30px;" onchange="deshabilitarinput('2')">
 					</td>
-
-					<?php
-						if (@$_POST['unidadMedida'] == 'KWH' || @$_POST['unidadMedida'] == 'kwh')
-						{
-					?>
-							<td class="tamano01" style="width: 3cm;">Subsidio:</td>
-
-							<td>
-								<input type="text" name="subsidioRango" id="subsidioRango" value="<?php echo @$_POST['subsidioRango'] ?>" style="width: 92%;">%
-							</td>
-					<?php
-						}
-					?>
+					
 				</tr>
 
 				<tr>
@@ -402,7 +397,7 @@
 						$valest='S';
 					}
 
-					$sqlr = "UPDATE srvtarifas SET id_servicio = '$_POST[codser]', id_estrato = '$_POST[id_estrato]', rango_inicial	= '$_POST[medini]', rango_final = '$_POST[medfin]', costo_unidad = '$_POST[valuni]', estado = '$valest', subsidio_rango = '$_POST[subsidioRango]', concepto_contable = '$_POST[concecont]', centro_costo = '$_POST[cc]' WHERE id = '$_POST[codban]' ";
+					$sqlr = "UPDATE srvtarifas SET id_servicio = '$_POST[codser]', id_estrato = '$_POST[id_estrato]', rango_inicial	= '$_POST[medini]', rango_final = '$_POST[medfin]', costo_unidad = '$_POST[valuni]', estado = '$valest', concepto_contable = '$_POST[concecont]', centro_costo = '$_POST[cc]', subsidio = '$_POST[subsidio]', contribucion = '$_POST[contribucion]' WHERE id = '$_POST[codban]' ";
                                         
 					if (!mysqli_query($linkbd,$sqlr))
 					{
