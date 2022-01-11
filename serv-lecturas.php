@@ -131,7 +131,7 @@
 							<input type="number" id="lecturaActual" v-model="lecturaActual[index]" v-on:change="calcularConsumo(index)" style="text-align: center;">
 						</td>
 						<td style="font: 120% sans-serif; padding-left:10px;">
-							<input type="number" id="consumo" v-model="consumo[index]" style="text-align: center;">
+							<input type="number" id="consumo" v-model="consumo[index]" v-bind:style="estilos[index]">
 						</td>
 						<td style="font: 120% sans-serif; padding-left:10px;">----</td>
 						<td style="font: 120% sans-serif; padding-left:10px;">
@@ -140,65 +140,7 @@
 					</tr>
 				</tbody>
 			</table>
-		</div>
-	
-				<!------- Modales -------->
-
-				<!-- <div v-show="showModalUsuarios">
-				<transition name="modal">
-					<div class="modal-mask">
-						<div class="modal-wrapper">
-							<div class="modal-container2">
-								<table class="inicio ancho">
-									<tr>
-										<td class="titulos" colspan="2">LISTADO DE USUARIOS</td>
-										<td class="cerrar" style="width:7%" @click="showModalUsuarios = false">Cerrar</td>
-									</tr>
-									<tr>
-										<td class="tamano01" style="width:3cm">Código Usuario:</td>
-										<td><input type="text" class="form-control" placeholder="Buscar por nombre o cod usuario" style="width:100%" /></td>
-									</tr>
-								</table>
-								<table>
-									<thead>
-										<tr style="text-align: center;">
-											<td class='titulos' style="font: 160% sans-serif; border-radius: 5px 0 0 0; width:5%;">ID</td>
-											<td class='titulos' style="font: 160% sans-serif;">Cod Usuario</td>
-											<td class='titulos' style="font: 160% sans-serif;">Nombre</td>
-											<td class='titulos' style="font: 160% sans-serif;">Dirección</td>
-											<td class='titulos' style="font: 160% sans-serif; border-radius: 0 5px 0 0;">Estrato</td>
-										</tr>
-									</thead>
-								</table>
-								<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
-									<table class='inicio inicio--no-shadow'>
-										<tbody>
-											<?php
-												$co ='zebra1';
-												$co2='zebra2';
-											?>
-											<tr v-for="usuario in usuarios" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
-												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ usuario[0] }}</td>
-												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ usuario[1] }}</td>
-												
-												<?php
-													$aux=$co;
-													$co=$co2;
-													$co2=$aux;
-												?>
-											</tr>
-										</tbody>
-									</table>
-								</div>
-							</div>
-						</div>
-					</div>
-				</transition>
-			</div> -->
-				
-			</div>
-		</div>
-		
+		</div>	
 		
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
