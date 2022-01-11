@@ -603,9 +603,9 @@
 								while ($rowProyectos = mysqli_fetch_row($resProyectos))
 								{
 									$cx++;
-									//$numerocuenta[] = $rowcta[0];
+									$numerocuenta[] = $rowcta[0];
 									//$nombrecuenta[] = $rowcta[1];
-									$numerocuenta[] = '2.99';
+									//$numerocuenta[] = '2.99';
 									$nombrecuenta[] = 'INVERSION';
 									$unidadejecutora[] = $rowredglobal[0];
 									$secpresupuestal[] = $rowProyectos[12];
