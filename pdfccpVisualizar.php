@@ -12,7 +12,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=strtoupper($row[1]);}
+			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=$row[1];}
 
             //-------------- RECUADRO DEL ENCABEZADO  --------------------------------
 			$this->Image('imagenes/escudo.jpg', 22, 12, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
@@ -26,7 +26,7 @@
 			if(strlen($rs)<40)
 			{
 				$this->SetX(58);
-				$this->Cell(230,15,"$rs",0,0,'C');  //Posicion Municipio
+				$this->Cell(230,15,$rs,0,0,'C');  //Posicion Municipio
 				$this->SetY(16);
 			}
 			else
@@ -40,7 +40,7 @@
 
 			$this->SetX(58);  //Posicion Numero Nit
 			$this->SetFont('helvetica','B',11);
-			$this->Cell(230,10,"$nit",0,0,'C'); // Posicion Numero Nit
+			$this->Cell(230,10,"NIT: $nit",0,0,'C'); // Posicion Numero Nit
 			$this->SetY(27);                    // Posicion Certificado
 			$this->SetX(60);                    // Posicion Certificado
 			$this->Cell(192,14,"CERTIFICADO DE DISPONIBILIDAD PRESUPUESTAL ",1,0,'C');        // Recuadro del certificado
