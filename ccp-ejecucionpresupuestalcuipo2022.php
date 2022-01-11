@@ -590,22 +590,21 @@
 								</script>";
 							}*/
 							//PROYECTOS PRESUPUESTO
-							{
+							/*{
 								$cx = 0;
 								$sqlrProyectos = "
 								SELECT PD.valorcsf, PD.valorssf, PD.indicador_producto, P.codigo, P.id, PD.vigencia_gasto, PD.indicador_producto, PD.subproducto, PD.subclase, PD.id_fuente, PD.medio_pago, PD.politicas_publicas, P.idunidadej
 								FROM ccpproyectospresupuesto AS P
 								INNER JOIN ccpproyectospresupuesto_presupuesto AS PD
 								ON P.id = PD.codproyecto AND PD.rubro = '$rowcta[0]'
-								WHERE P.vigencia = '$vigusu'";
+								WHERE P.vigencia = '$vigusu'";echo $sqlrProyectos."<br>";
 								$resProyectos = mysqli_query($linkmulti, $sqlrProyectos);
 								$totalcx = mysqli_num_rows($resProyectos);
 								while ($rowProyectos = mysqli_fetch_row($resProyectos))
 								{
 									$cx++;
 									$numerocuenta[] = $rowcta[0];
-									//$nombrecuenta[] = $rowcta[1];
-									//$numerocuenta[] = '2.99';
+									$numerocuenta[] = '2.99';
 									$nombrecuenta[] = 'INVERSION';
 									$unidadejecutora[] = $rowredglobal[0];
 									$secpresupuestal[] = $rowProyectos[12];
@@ -625,25 +624,6 @@
 									}
 									if($rowProyectos[3] != ''){$varbpin[] = $rowProyectos[3];}
 									else{$varbpin[] = 0;}
-									/*if($rowProyectos[7] != '' && $rowProyectos[7] != null)
-									{
-										$varcpc2[] = $rowProyectos[7];
-										$auxcpc = buscarcpccuipo($rowProyectos[7]);
-										if($auxcpc != ''){$varcpc[] = $auxcpc;}
-										else {$varcpc[] = 'NO APLICA';}
-									}
-									elseif($rowProyectos[8] != '' && $rowProyectos[8] != null)
-									{
-										$varcpc2[] = $rowProyectos[8];
-										$auxcpc = buscarcpccuipo($rowProyectos[8]);
-										if($auxcpc != ''){$varcpc[] = $auxcpc;}
-										else {$varcpc[] = 'NO APLICA';}
-									}
-									else
-									{
-										$varcpc[] = 'NO APLICA';
-										$varcpc2[] = '';
-									}*/
 									$varcpc[] = 'NO APLICA';
 									$varcpc2[] = '';
 									if($rowProyectos[9] != '' && $rowProyectos[9] != null)
@@ -697,7 +677,7 @@
 									document.getElementById('progreso2').style.display='none';
 									document.getElementById('titulosubproceso').innerHTML='';
 								</script>";
-							}
+							}*/
 							//ADICIONES
 							/*{
 								$cx = 0;
@@ -1326,7 +1306,7 @@
 								</script>";
 							}
 							//DISPONIBILIDAD (CDP)
-							{
+							/*{
 								$cx = 0;
 								$sqlcdp = "
 								SELECT T1.consvigencia, T1.productoservicio, T1.fuente, T1.valor, T1.medio_pago,T1.codigo_politicap, T1.bpim, T1.indicador_producto, T1.tipo_mov, T1.codigo_vigenciag
@@ -1425,9 +1405,9 @@
 									document.getElementById('progreso2').style.display='none';
 									document.getElementById('titulosubproceso').innerHTML='';
 								</script>";
-							}
+							}*/
 							//COMPROMISOS (RP)
-							{
+							/*{
 								$cx=0;
 								$sqlrp = "
 								SELECT T1.consvigencia, T1.productoservicio, T1.fuente, T1.valor, T1.medio_pago,T1.codigo_politicap, T1.bpim, T1.indicador_producto, T1.tipo_mov, T1.codigo_vigenciag, T2.idcdp
@@ -1525,9 +1505,9 @@
 									document.getElementById('progreso2').style.display='none';
 									document.getElementById('titulosubproceso').innerHTML='';
 								</script>";
-							}
+							}*/
 							//OBLIGACIONES CXP
-							{
+							/*{
 								$cx=0;
 								$sqlcxp = "
 								SELECT T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio , T1.fuente, T1.medio_pago, T1.codigo_politicap, T1.tipo_mov, T1.valor, T2.id_rp, T1.codigo_vigenciag
@@ -1628,9 +1608,9 @@
 									document.getElementById('progreso2').style.display='none';
 									document.getElementById('titulosubproceso').innerHTML='';
 								</script>";
-							}
+							}*/
 							//OBLIGACIONES NOMINA
-							{
+							/*{
 								$cx=0;
 								$sqlcxpnom = "
 								SELECT T1.nomina, T2.indicador, T2.bpin, T2.producto, T2.fuente, T2.medio_pago, T2.valor, T1.rp
@@ -1726,9 +1706,9 @@
 									document.getElementById('progreso2').style.display='none';
 									document.getElementById('titulosubproceso').innerHTML='';
 								</script>";
-							}
+							}*/
 							//PAGOS EGRESOS
-							{
+							/*{
 								$cx=0;
 								$sqlegreso ="
 								SELECT T2.id_egreso, T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio, T1.fuente, T1.medio_pago, T1.codigo_politicap, T2.tipo_mov, T1.valor, T3.id_rp, T1.codigo_vigenciag
@@ -1829,9 +1809,9 @@
 									document.getElementById('progreso2').style.display='none';
 									document.getElementById('titulosubproceso').innerHTML='';
 								</script>";
-							}
+							}*/
 							//PAGOS EGRESOS NOMINA
-							{
+							/*{
 								$cx = 0;
 								$sqlegresonom ="
 								SELECT T1.id_egreso, T1.id_orden, T2.indicador_producto, T2.bpin, T2.productoservicio, T2.fuente, T2.medio_pago, T2.codigo_politicap, T2.tipo_mov, T2.valordevengado
@@ -1931,7 +1911,7 @@
 										document.getElementById('titulosubproceso').innerHTML='';
 									</script>";
 								}
-							}
+							}*/
 							$porcentaje = $c * 100 / $totalcli;
 							echo"
 							<script>
@@ -1942,6 +1922,95 @@
 							flush();
 							ob_flush();
 							usleep(2);
+						}
+						//PROYECTOS PRESUPUESTO
+						{
+							$cx = 0;
+							$sqlrProyectos = "
+							SELECT PD.valorcsf, PD.valorssf, PD.indicador_producto, P.codigo, P.id, PD.vigencia_gasto, PD.indicador_producto, PD.subproducto, PD.subclase, PD.id_fuente, PD.medio_pago, PD.politicas_publicas, P.idunidadej
+							FROM ccpproyectospresupuesto AS P
+							INNER JOIN ccpproyectospresupuesto_presupuesto AS PD
+							ON P.id = PD.codproyecto
+							WHERE P.vigencia = '$vigusu'";
+							$resProyectos = mysqli_query($linkmulti, $sqlrProyectos);
+							$totalcx = mysqli_num_rows($resProyectos);
+							while ($rowProyectos = mysqli_fetch_row($resProyectos))
+							{
+								$cx++;
+								$numerocuenta[] = $rowcta[0];
+								$numerocuenta[] = '2.99';
+								$nombrecuenta[] = 'INVERSION';
+								$unidadejecutora[] = $rowredglobal[0];
+								$secpresupuestal[] = $rowProyectos[12];
+								if($rowProyectos[5]==''){$vigenciagasto[] = 1;}
+								else {$vigenciagasto[] = $rowProyectos[5];}
+								if($rowProyectos[6] != '' && $rowProyectos[6] != null)
+								{
+									$programatico2[] = $rowProyectos[6];
+									$auxprogramatico = buscarprogramatico($rowProyectos[6],'2');
+									if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
+									else {$programatico[] = 'NO APLICA';}
+								}
+								else 
+								{
+									$programatico[] = 'NO APLICA';
+									$programatico2[] = '';
+								}
+								if($rowProyectos[3] != ''){$varbpin[] = $rowProyectos[3];}
+								else{$varbpin[] = 0;}
+								$varcpc[] = 'NO APLICA';
+								$varcpc2[] = '';
+								if($rowProyectos[9] != '' && $rowProyectos[9] != null)
+								{
+									$varfuentes2[] = $rowProyectos[9];
+									$auxfuente = buscarfuentecuipo($rowProyectos[9]);
+									if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
+									else {$varfuentes[] = 'NO APLICA';}
+								}
+								else
+								{
+									$varfuentes[] = 'NO APLICA';
+									$varfuentes2[] = '';
+								}
+								if($rowProyectos[10] == 'CSF'){$situaciondondos[]='1';}
+								else {$situaciondondos[]='2';}
+								if($rowProyectos[11]!=''){$politicapublica[] = $rowProyectos[11];}
+								else {$politicapublica[] = 'NO APLICA';}
+								$terceroschip[] = 0;
+								$apropiaini[] = round($rowProyectos[0]+$rowProyectos[1]);
+								$adiciones[] = 0;
+								$reducciones[] = 0;
+								$trascredito[] = 0;
+								$trascontracredito[] = 0;
+								$apropiadef[] = round($rowProyectos[0]+$rowProyectos[1]);
+								$disponibilidad[] = 0;
+								$compromisos[] = 0;
+								$obligaciones[] = 0;
+								$pagos[] = 0;
+								$tablasinfo[] = "Proyectos No: ".$rowProyectos[4];
+								$tten[] = 0;
+								$tteg[] = 0;
+								$tton[] = 0;
+								$ttob[] = 0;
+								$ttrp[] = 0;
+								$ttcdp[] = 0;
+								$tvigencia[] = $vigusu;
+								$porcentaje2 = $cx * 100 / $totalcx;
+								echo"
+								<script>
+									progres2 = '".round($porcentaje2)."';
+									callprogress2(progres2);
+									document.getElementById('titulosubproceso').innerHTML = 'Inicial Proyectos $rowcta[0]';
+								</script>";
+								flush();
+								ob_flush();
+								usleep(2);
+							}
+							echo "
+							<script>
+								document.getElementById('progreso2').style.display='none';
+								document.getElementById('titulosubproceso').innerHTML='';
+							</script>";
 						}
 					}
 					echo "<script>document.getElementById('titulogento').innerHTML='.: EJECUCI&Oacute;N PRESUPUESTAL';</script>";
@@ -2066,7 +2135,7 @@
 									SELECT id, codigocuenta, nombrecuenta, unidadejecutora, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2, SUM(disponibilidad), SUM(apropiacionini), SUM(apropiaciondef), SUM(adiciones), SUM(reducciones), SUM(trascredito), SUM(trascontracredito)
 									FROM $nombretablatemporal
 									WHERE codigocuenta = '$rowcta[0]' AND unidadejecutora = '$rowredglobal[0]'
-									GROUP BY codigocuenta, unidadejecutora, programatico2, cpc2, fuente2, bpin, vigenciagastos
+									GROUP BY codigocuenta, unidadejecutora,  programatico2, bpin, cpc2, fuente2,  vigenciagastos
 									ORDER BY unidadejecutora, vigenciagastos, id ASC";
 									$resver = mysqli_query($linkbd,$sqlver);
 									$totalcli = mysqli_num_rows($resver);
