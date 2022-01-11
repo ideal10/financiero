@@ -252,7 +252,7 @@
                     ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'],$fecha);
                     $_POST['fecha']=$fecha[3]."/".$fecha[2]."/".$fecha[1];			
                     $_POST['solicita']=$row[6];
-                    $_POST['objeto']=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[7]);
+                    $_POST['objeto']=$row[7];
                     $_POST['numero']=$row[2];
                 }
 
