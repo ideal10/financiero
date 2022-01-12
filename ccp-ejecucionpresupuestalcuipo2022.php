@@ -48,7 +48,7 @@
 			}
 			function excell()
 			{
-				document.form2.action = "ccp-ejecucionpresupuestalcuipoexcel.php";
+				document.form2.action = "ccp-ejecucionpresupuestal2022excel.php";
 				document.form2.target = "_BLANK";
 				document.form2.submit();
 				document.form2.action = "";
