@@ -2155,7 +2155,7 @@ var app = new Vue({
 
                 Swal.fire({
                         title: 'Esta seguro de guardar?',
-                        text: 'Se guardar&aacute; el cdp en la base de datos, confirmar campos!',
+                        text: "Guardar cdp en la base de datos, confirmar campos!",
                         icon: 'question',
                         showCancelButton: true,
                         confirmButtonColor: '#3085d6',
@@ -2183,7 +2183,7 @@ var app = new Vue({
                         
                         axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=guardarCdp', formData)
                         .then((response) => {
-                            console.log(response.data);
+                            
                             if(response.data.insertaBien){
                                 Swal.fire({
                                     position: 'top-end',
