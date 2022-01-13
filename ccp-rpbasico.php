@@ -522,7 +522,7 @@
                                         <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[19] }}</td>
                                         <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[20] }}</td>
                                         <td style="font: 110% sans-serif; padding-left:10px; width: 10%; background-color:coral;" align="right" v-on:dblclick="cambiarValor(index)" >
-                                            {{ valorReg[index] | formatNumber }}
+                                            {{ valorReg[index] }}
                                         </td>
                                         
                                         <?php

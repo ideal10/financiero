@@ -514,13 +514,43 @@ var app = new Vue({
 
         ventanaFuente: function(){
 
-            app.showModal_fuentes = true;
             
-            axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=cargarFuentes')
-                .then((response) => {
-                    
-                    app.fuentesCuipo = response.data.fuentes;
-                });
+            
+            if(this.tipoGasto != '3'){
+                if(this.cuenta != ''){
+                    app.showModal_fuentes = true;
+                    axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=cargarFuentes&cuenta=' + this.cuenta + 'tipoGasto=' + this.tipoGasto)
+                        .then((response) => {
+                            //console.log(response.data);
+                            app.fuentesCuipo = response.data.fuentes;
+                            
+                        });
+                }else{
+                    Swal.fire(
+                        'Falta escoger la cuenta presupuestal CCPET.',
+                        'Escoger la cuenta antes de buscar la fuente, para acotar la busqueda.',
+                        'warning'
+                    )
+                }
+                
+            }else{
+                if(this.codProyecto != '' && this.programatico != ''){
+                    app.showModal_fuentes = true;
+                    axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=cargarFuentes&tipoGasto=' + this.tipoGasto + '&proyecto=' + this.codProyecto + '&programatico = ' + this.programatico)
+                        .then((response) => {
+                            //console.log(response.data);
+                            app.fuentesCuipo = response.data.fuentes;
+                            
+                        });
+                }else{
+                    Swal.fire(
+                        'Falta escoger el proyecto o indicador programatico.',
+                        'Escoger el proyecto o indicador programatico antes de buscar la fuente, para acotar la busqueda.',
+                        'warning'
+                    )
+                }
+            }
+            
             
         },
 
