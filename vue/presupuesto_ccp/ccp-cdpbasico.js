@@ -519,7 +519,7 @@ var app = new Vue({
             if(this.tipoGasto != '3'){
                 if(this.cuenta != ''){
                     app.showModal_fuentes = true;
-                    axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=cargarFuentes&cuenta=' + this.cuenta + 'tipoGasto=' + this.tipoGasto)
+                    axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=cargarFuentes&cuenta=' + this.cuenta + '&tipoGasto=' + this.tipoGasto)
                         .then((response) => {
                             //console.log(response.data);
                             app.fuentesCuipo = response.data.fuentes;

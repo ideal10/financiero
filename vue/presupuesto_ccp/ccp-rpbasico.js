@@ -105,7 +105,7 @@ var app = new Vue({
             const fechaf = fechatAr[2]+'-'+fechatAr[1]+'-'+fechatAr[0];
             await  axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=cargarCdps&vigencia=' + this.vigencia + '&fecha=' + fechaf)
                 .then((response) => {
-
+                    console.log(response.data);
                     app.cdps = response.data.cdps;
                 });
             
