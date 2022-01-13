@@ -76,7 +76,7 @@
 			$this->SetY(65);
 			$this->MultiCell(280,6,'Que de acuerdo con el Presupuesto General de Ingresos y Gastos, para la vigencia fiscal de '.$_POST['vigencia'].', existe saldo disponible y no comprometido, para amparar el compromiso que se pretende adquirir a continuación:',0,'L',false,1,'','',true,0,false,true,0,'T',false);
 			$this->ln(4);
-			$this->SetFont('times','UB',10);
+			$this->SetFont('times','B',10);
 			$this->Cell(41,5,"SOLICITANTE:",0,0,'L');
 			$this->Cell(25,5,$_POST['solicita'],0,1,'C',false,0,0,false,'T','C');
 			$this->Cell(17,5,"OBJETO:",0,0,'L');
