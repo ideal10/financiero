@@ -675,38 +675,45 @@
                                         <td width="10%" class='titulos' style="font: 110% sans-serif; ">CPC</td>
                                         <td width="10%" class='titulos' style="font: 110% sans-serif; ">Divipola</td>
                                         <td width="10%" class='titulos' style="font: 110% sans-serif; ">CHIP</td>
-                                        <td width="10%" class='titulos' style="font: 110% sans-serif; ">Valor</td>
+                                        <td width="15%" class='titulos' style="font: 110% sans-serif; ">Valor</td>
                                         <td width="8%" class='titulos' style="font: 110% sans-serif; padding-right:5px;">Quitar</td>
                                     </tr>
                                 </thead>
-                                    <tbody>
+                                <tbody>
+                                    <?php
+                                        $co ='zebra1';
+                                        $co2='zebra2';
+                                    ?>
+                                    <tr v-for="detalle in detalles"  class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; height: 10px; cursor: pointer !important; style=\"cursor: hand\";'>
+                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[0] }}</td>
+                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[2] }}</td>
+                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[3] }}</td>
+                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[4] }} - {{ detalle[5] }}</td>
+                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[6] }} - {{ detalle[7] }}</td>
+                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[8] }} - {{ detalle[9] }}</td>
+                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[10] }} - {{ detalle[11] }}</td>
+                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[12] }}</td>
+                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[14] }}</td>
+                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[16] }}</td>
+                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[17] }}</td>
+                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[18] }}</td>
+                                        <td>
+                                            <button type="button" class="btn btn-danger" v-on:click="eliminarDetalle(detalle)">Eliminar</button>
+                                        </td>
                                         <?php
-                                            $co ='zebra1';
-                                            $co2='zebra2';
+                                        $aux=$co;
+                                        $co=$co2;
+                                        $co2=$aux;
                                         ?>
-                                        <tr v-for="detalle in detalles"  class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; height: 10px; cursor: pointer !important; style=\"cursor: hand\";'>
-                                            <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[0] }}</td>
-                                            <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[2] }}</td>
-                                            <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[3] }}</td>
-                                            <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[4] }} - {{ detalle[5] }}</td>
-                                            <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[6] }} - {{ detalle[7] }}</td>
-                                            <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[8] }} - {{ detalle[9] }}</td>
-                                            <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[10] }} - {{ detalle[11] }}</td>
-                                            <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[12] }}</td>
-                                            <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[14] }}</td>
-                                            <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[16] }}</td>
-                                            <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[17] }}</td>
-                                            <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[18] }}</td>
-                                            <td>
-                                                <button type="button" class="btn btn-danger" v-on:click="eliminarDetalle(detalle)">Eliminar</button>
-                                            </td>
-                                            <?php
-                                            $aux=$co;
-                                            $co=$co2;
-                                            $co2=$aux;
-                                            ?>
-                                        </tr>
-                                    </tbody>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                <tr class='saludo1'>
+                                    <td colspan = '11' style='font-size:14px; text-align: center; color:gray !important; ' class='saludo1'>TOTAL:</td>   
+                                    <td align="right" style='font-size:12px;'>$  {{ totalCdp }}</td>
+                                    <td></td>
+                                </tr>
+                                </tfoot>
                             </table>
                         </div>
                     </div>

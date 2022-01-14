@@ -241,7 +241,7 @@ var app = new Vue({
                         );
         },
 
-        cambiarParametros: function(){
+        cambiarParametros: async function(){
             //aqui vamos
             var formData = new FormData();
             formData.append("seccionPresupuestal", this.nombre);
@@ -249,13 +249,15 @@ var app = new Vue({
             formData.append("codigo", this.numero);
             formData.append("correlacion", this.correlacion);
 
-            axios.post('vue/presupuesto_ccp/ccp-funciones.php?action=saldoCuentaCcpet')
+            await axios.post('vue/presupuesto_ccp/ccp-funciones.php?action=saldoCuentaCcpet')
                 .then(
                     (response) => {
                         this.saldo = response.data.saldoPorCuenta;
                     }
                 );
 
+            
+            
         },
 
         buscarCta: async function(){
@@ -1242,8 +1244,8 @@ var app = new Vue({
             const array2 = [];
             array1.push(a1);
             array2.push(a2); */
-            array1 = array1.slice(0,-1);
-            array2 = array2.slice(0,-1);
+            array1 = array1.slice(0,-3);
+            array2 = array2.slice(0,-3);
             
             return Array.isArray(array1) &&
                     Array.isArray(array2) &&
@@ -1254,12 +1256,14 @@ var app = new Vue({
 
         eliminarDetalle: function(item){
             //console.log(item);
-            this.totalCdp = parseFloat(this.totalCdp) - parseFloat(item[12]);
+            this.totalCdp = parseFloat(this.totalCdp) - parseFloat(item[18]);
             var i = this.detalles.indexOf( item );
             
             if ( i !== -1 ) {
                 this.detalles.splice( i, 1 );
             }
+
+            this.parametrosCompletos();
         },
 
         searchMonitorCuenta: function(){
@@ -1393,7 +1397,7 @@ var app = new Vue({
         },
 
         //Calcular el saldo de la cuenta
-        calcularSaldo: function(){
+        calcularSaldo: async function(){
             
             var formData = new FormData();
             //guardar cabecera
@@ -1405,13 +1409,25 @@ var app = new Vue({
             formData.append("seccion_presupuestal", this.selectUnidadEjecutora);
             formData.append("medio_pago", this.selectMedioPago);
             formData.append("vigencia_gasto", this.selectVigenciaGasto);
-            axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=saldoPorCuenta', formData)
+            await axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=saldoPorCuenta', formData)
                  .then((response) => {
                     app.saldo = response.data.saldoPorCuenta;
                  });
+            this.calcularSaldoConDetalles();
         },
 
-        calcularSaldoInversion: function(){
+        calcularSaldoConDetalles: function(){
+            
+            this.detalles.forEach(function(elemento){
+
+                if(app.cuenta == elemento[10] && app.fuente == elemento[12] && app.selectUnidadEjecutora == elemento[1] && app.selectMedioPago == elemento[3] && app.selectVigenciaGasto == elemento[4]){
+                    app.saldo -= elemento[18]; 
+                }
+            });
+
+        },
+
+        calcularSaldoInversion: async function(){
             
             var formData = new FormData();
             //guardar cabecera
@@ -1424,10 +1440,22 @@ var app = new Vue({
             formData.append("seccion_presupuestal", this.selectUnidadEjecutora);
             formData.append("medio_pago", this.selectMedioPago);
             formData.append("vigencia_gasto", this.selectVigenciaGasto);
-            axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=saldoPorCuenta', formData)
+            await axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=saldoPorCuenta', formData)
                  .then((response) => {
                     app.saldo = response.data.saldoPorCuenta;
                  });
+            this.calcularSaldoConDetallesInv();
+        },
+
+        calcularSaldoConDetallesInv: function(){
+            
+            this.detalles.forEach(function(elemento){
+                
+                if(app.codProyecto == elemento[6] && app.programatico == elemento[8] && app.fuente == elemento[12] && app.selectUnidadEjecutora == elemento[1] && app.selectMedioPago == elemento[3] && app.selectVigenciaGasto == elemento[4]){
+                    app.saldo -= elemento[18]; 
+                }
+            });
+
         },
 
         buscaVentanaModal: async function(clasificador, cuentaCpc){
