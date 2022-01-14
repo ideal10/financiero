@@ -11,6 +11,7 @@ var app = new Vue({
         lecturaActual: [],
         observaciones: [],
         consumo: [],
+        estilos: []
     },
 
     mounted: function(){
@@ -57,6 +58,14 @@ var app = new Vue({
                                     this.consumo[i] = consumoActual;
                                     this.consumo = Object.values(this.consumo);
                                     
+                                    if (this.consumo[i] < 0)
+                                    {
+                                        this.estilos[i] = "text-align: center; background: red;";
+                                    }
+                                    else
+                                    {
+                                        this.estilos[i] = "text-align: center;";
+                                    }
                                 }
                             });                            
                         }
@@ -99,6 +108,15 @@ var app = new Vue({
             var lecturaAnterior = this.usuariosLecturas[posicion][5];
             var lecturaActual = this.lecturaActual[posicion];
             var consumoActual = lecturaActual - lecturaAnterior;
+
+            if (consumoActual < 0)
+            {
+                this.estilos[posicion] = "text-align: center; background: red;";
+            }
+            else
+            {
+                this.estilos[posicion] = "text-align: center;";
+            }
 
             this.consumo[posicion] = consumoActual;
             this.consumo = Object.values(this.consumo);

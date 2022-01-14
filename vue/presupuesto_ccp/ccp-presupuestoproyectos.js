@@ -177,6 +177,7 @@ var app = new Vue({
 		searchpoliticaspublicas:{keywordpp: ''},
 		codigoidentproducto:[],
 		idProducto: '',
+		preuba: 0,
 	},
 	created()
 	{
@@ -200,6 +201,14 @@ var app = new Vue({
 	},
 	methods:
 	{
+		pholis: function()
+		{
+			return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(this.preuba);
+		},
+		formatonumero: function(valor)
+		{
+			return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
+		},
 		cargayears: async function()
 		{
 			await axios.post('vue/presupuesto_ccp/ccp-presupuestoproyectos.php?buscar=years')
@@ -213,14 +222,14 @@ var app = new Vue({
 		},
 		idinicial: function(idini)
 		{
-			this.inicioproyecto(idini);
-			this.iniciosector(idini);
-			this.iniciprograma(idini);
-			this.inicioproductos(idini);
-			this.iniciosinclasificador(idini);
-			//this.inicioclasificador1(idini);
-			//this.inicioclasificador2(idini);
-			//this.inicioclasificador3(idini);
+			if (idini != 0)
+			{
+				this.inicioproyecto(idini);
+				this.iniciosector(idini);
+				this.iniciprograma(idini);
+				this.inicioproductos(idini);
+				this.iniciosinclasificador(idini);
+			}
 		},
 		inicioproyecto: async function(idini)
 		{
@@ -338,7 +347,8 @@ var app = new Vue({
 						{
 							var valorsinclas = response.data.codigos[x][4];
 						}
-						
+						this.preuba = parseFloat(this.preuba) + parseFloat(valorsinclas);
+						console.log(this.preuba);
 						var varauxia=[codigorubro,nombrerubro,valorsinclas,nombrefuente,tipodepago,nombreIdentificador,nombreMeta,nombrePoliticaPublica,vigencia];
 						var varauxib=[codigorubro,valorsinclas,codigoFuente,tipodepago,identificador,meta,politicapublica,vigencia];
 						this.selectcuetase.push(varauxia);
@@ -347,7 +357,7 @@ var app = new Vue({
 				}
 			);
 		},
-		inicioclasificador1: async function(idini)
+		/*inicioclasificador1: async function(idini)
 		{
 			await axios.post('vue/presupuesto_ccp/ccp-presupuestoproyectos.php?accion=iniciaclasificador1&idproy='+idini)
 			.then(
@@ -516,7 +526,7 @@ var app = new Vue({
 					}
 				}
 			);
-		},
+		},*/
 		validaValor: function(valor)
 		{
 			var regural = '^[0-9]+([,][0-9]+)?$';
@@ -1860,7 +1870,6 @@ var app = new Vue({
 		},
 		eliminacuenta1:function(index,valor)
 		{
-			
 			this.valorproyecto = Number(this.valorproyecto) - Number(valor);
 			this.selectcuetasc.splice(index, 1);
 			this.selectcuetasd.splice(index, 1);
@@ -1898,6 +1907,7 @@ var app = new Vue({
 										this.tabgroup2=1;
 										var unionaux = this.cfuentef + '<->' + this.codrubro;
 										this.valorproyecto = Number(this.valorproyecto) + Number(this.valorsinclasifi);
+										this.preuba = parseFloat(this.preuba) + parseFloat(this.valorsinclasifi);
 										var varauxia=[this.codrubro,this.nrubro,this.valorsinclasifi,this.cfuentef,this.mediopago,this.nomidentproducto,this.metaf,this.nPoliticaPublica,this.vigenciaGasto];
 										var varauxib=[this.codrubro,this.valorsinclasifi,this.cfuentef,this.mediopago,this.idProducto,this.cmetaf,this.codigoPoliticaPublica,this.vigenciaGasto];
 										this.selectcuetase.push(varauxia);
@@ -1966,6 +1976,7 @@ var app = new Vue({
 		eliminacuenta2:function(index,valor)
 		{
 			this.valorproyecto = Number(this.valorproyecto) - Number(valor);
+			this.preuba = parseFloat(this.preuba) - parseFloat(valor);
 			this.selectcuetase.splice(index, 1);
 			this.selectcuetasf.splice(index, 1);
 		},

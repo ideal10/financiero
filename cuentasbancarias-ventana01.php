@@ -19,13 +19,20 @@
 		<script> 
 			function ponprefijo(var01,var02,var03,var04,var05)
 			{
-				parent.document.form2.banco.value =var01;
+				/* parent.document.form2.banco.value =var01;
 				parent.document.form2.nbanco.value =var02;
 				parent.document.form2.ter.value =var03;
 				parent.document.form2.cb.value =var04;
-				parent.document.form2.tcta.value =var05;
+				parent.document.form2.tcta.value =var05; */
+
+				parent.document.getElementById('banco').value =var01 ;
+				parent.document.getElementById('nbanco').value =var02 ;
+				parent.document.getElementById('ter').value =var03 ;
+				parent.document.getElementById('cb').value =var04 ;
+				parent.document.getElementById('tcta').value =var05 ;
 				parent.despliegamodal2("hidden");
-				parent.document.form2.submit();
+				
+				/* parent.document.form2.submit(); */
 			} 
 		</script> 
 		<?php titlepag();?>
@@ -47,7 +54,7 @@
 				<td style="width:7%"><label class="boton02" onClick="parent.despliegamodal2('hidden');">Cerrar</label></td>
 			</tr>
 			<tr>
-        		<td style="width:4.5cm" class="tamano01">:. N&deg; Documento, Nombre o Razón Social:</td>
+        		<td style="width:4.5cm" class="tamano01">:. N&deg; Documento, Nombre o Razï¿½n Social:</td>
 				<td><input type="search" name="nombre" id="nombre" style="width:100%" value="<?php echo $_POST[nombre];?>" class="tamano02"/></td>
 				<td style="padding-bottom:5px"><em class="botonflecha" onClick="limbusquedas();">Buscar</em></td>
        		</tr>                       
@@ -118,7 +125,7 @@
 				<tr><td colspan='7'>Cuentas Bancarias Encontrados: $_POST[numtop]</td></tr>
 				<tr>
 					<td class='titulos2'>Item</td>
-					<td class='titulos2'>Razón Social</td>
+					<td class='titulos2'>Razï¿½n Social</td>
 					<td class='titulos2'>Cuenta</td>
 					<td class='titulos2'>Cuenta Contable</td>
 					<td class='titulos2'>Cuenta Bancaria</td>

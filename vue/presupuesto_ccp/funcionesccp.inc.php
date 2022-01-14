@@ -34,6 +34,13 @@
             }else{
                 $inicial += $row[1];
             }
+
+            //saldo del cdp de inversion
+            $sqlrValorCdp = "SELECT SUM(valor) FROM ccpetcdp_detalle WHERE bpim = '".$parametros['codProyecto']."' AND fuente = '".$parametros['fuente']."' AND indicador_producto = '".$parametros['programatico']."' AND vigencia = '".$parametros['vigencia']."' AND codigo_vigenciag = '".$parametros['vigencia_gasto']."' AND medio_pago = '".$parametros['medio_pago']."'";
+            $respValorCdp = mysqli_query($linkbd, $sqlrValorCdp);
+            $rowValorCdp = mysqli_fetch_row($respValorCdp);
+
+            $saldoCdp = $rowValorCdp[0];
             
         }else{
             $sqlr = "SELECT SUM(valor) FROM ccpetinicialgastosfun WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND  medio_pago = '".$parametros['medio_pago']."' AND vigencia_gasto = '".$parametros['vigencia_gasto']."' ";
@@ -43,6 +50,12 @@
             $row = mysqli_fetch_row($resp);
 
             $inicial += $row[0];
+
+            $sqlrValorCdp = "SELECT SUM(valor) FROM ccpetcdp_detalle WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND codigo_vigenciag = '".$parametros['vigencia_gasto']."' AND medio_pago = '".$parametros['medio_pago']."'";
+            $respValorCdp = mysqli_query($linkbd, $sqlrValorCdp);
+            $rowValorCdp = mysqli_fetch_row($respValorCdp);
+
+            $saldoCdp = $rowValorCdp[0];
         }
         /** FINAL DEL CALCULO DEL SALDO INICIAL */
         

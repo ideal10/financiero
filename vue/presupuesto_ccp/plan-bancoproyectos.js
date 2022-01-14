@@ -188,12 +188,53 @@ var app = new Vue({
 	},
 	methods:
 	{
+		onPaste (evt) 
+		{
+			setTimeout(this.validacodigo, 100);
+		},
+		
 		onlyNumber ($event)
 		{
 			let keyCode = ($event.keyCode ? $event.keyCode : $event.which);
 			if ((keyCode < 48 || keyCode > 57) && keyCode !== 46) 
 			{
 				$event.preventDefault();
+			}
+			setTimeout(this.validarcodrep, 100);
+		},
+		validacodigo: function()
+		{
+			if(isNaN(this.codigo))
+			{
+				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
+				this.titulomensaje='Mensaje de Error';
+				this.contenidomensaje='la informacion que se pego no es un numero';
+				this.codigo = '';
+			}
+			else
+			{
+				this.validarcodrep();
+			}
+		},
+		validarcodrep: async function()
+		{
+			if (this.codigo.length == 13)
+			{
+				await axios.post('vue/presupuesto_ccp/plan-bancoproyectos.php?buscar=validacod&codi=' + this.codigo + '&vigen=' + this.vigencia)
+				.then(
+					(response)=>
+					{
+						if(response.data.codigos > 0)
+						{
+							this.toggleMensaje();
+							this.colortitulosmensaje='crimson';
+							this.titulomensaje='Mensaje de Error';
+							this.contenidomensaje='El numero de código ' + this.codigo + ' ya fue asignado favor ingresar nuevo código';
+							this.codigo = '';
+						}
+					}
+				);
 			}
 		},
 		cargayears: async function()

@@ -89,11 +89,14 @@
 			{
 				text-align: right;
 			}
+			[v-cloak]{
+                display : none;
+            }
 		</style>
 		<?php titlepag();?>
 	</head>
 	<body>
-		<div id="myapp">
+		<div id="myapp" v-cloak>
 			<table>
 				<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
 				<tr><?php menu_desplegable("ccpet");?></tr>
@@ -320,9 +323,11 @@
 							<td style="font: 120% sans-serif; padding-left:10px">{{ vsinclasificador[5] }}</td>
 							<td style="font: 120% sans-serif; padding-left:10px">{{ vsinclasificador[7] }}</td>
 							<td style="font: 120% sans-serif; padding-left:10px">{{ vsinclasificador[8] }}</td>
-							<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vsinclasificador[2] }}</td>
+							<td style="font: 120% sans-serif; padding-left:10px; width:20%; text-align:right;">{{ formatonumero( vsinclasificador[2] ) }}</td>
 							<td style="width:5%;" v-on:click="eliminacuenta2(index,vsinclasificador[2])"><img src='imagenes/del.png'></td>
 						</tr>
+						<td colspan="6"></td>
+						<td class="saludo1f">{{ pholis() }}</td>
 					</tbody>
 				</table>
 			</div>

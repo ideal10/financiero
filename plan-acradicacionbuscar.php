@@ -44,7 +44,7 @@
 			function anularrad(nid,codbar)
 			{
 				document.getElementById('idanul').value=nid;
-				despliegamodalm('visible','4','Esta Seguro de Anular la Radicación N°: '+codbar,'1');
+				despliegamodalm('visible','4','Esta Seguro de Anular la Radicaciï¿½n Nï¿½: '+codbar,'1');
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
@@ -150,13 +150,13 @@
 							<option value="DL" <?php if($_POST[proceso]=='DL') {echo "SELECTED";$_POST[nompro]="Anulados";}?>>Anulados</option>
 						</select>
 					</td>
-					<td class="tamano01" style="width:4cm">:&middot; N° Rad. o Documento:</td>
+					<td class="tamano01" style="width:4cm">:&middot; NÂ° Rad. o Documento:</td>
 					<td><input type="search" name="numero" id="numero" value="<?php echo $_POST[numero]?>" class="tamano02"/></td>
 				</tr>
 				<tr>
 					<td class="tamano01">Tercero:</td>
 					<td colspan="3"><input type="search" name="ntercero" id="ntercero" value="<?php echo $_POST[ntercero]?>" style=" width:100%" class="tamano02"/></td>
-					<td class="tamano01">Tipo Rad.:</td>
+					<td class="tamano01" style="width: 3cm;">Tipo Rad.:</td>
 					<td colspan="3">
 						<select name="tradicacion" id="tradicacion" style="width:100%;text-transform:uppercase;" onKeyUp="return tabular(event,this)" class="tamano02">
 							<option onChange="" value="" >Seleccione....</option>
@@ -205,9 +205,9 @@
 						if(!mysqli_query($linkbd,$sqlr))
 						{
 							$e =mysql_error(mysqli_query($linkbd,$sqlr));
-							echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
+							echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n: $e');</script>";
 						}
-						else {echo "<script>despliegamodalm('visible','3','Se Anulo la Radicación con Exito');</script>";}
+						else {echo "<script>despliegamodalm('visible','3','Se Anulo la Radicaciï¿½n con Exito');</script>";}
 						
 					}
 					if ($_POST[fechaini]!="" xor $_POST[fechafin]!="")

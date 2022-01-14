@@ -155,6 +155,15 @@
 		$buscar=$_GET['buscar'];
 		switch ($buscar)
 		{
+			case 'validacod':
+			{
+				$codigo = $_GET['codi'];
+				$vigencia = $_GET['vigen'];
+				$sql = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$codigo' AND vigencia = '$vigencia'";
+				$res = mysqli_query($linkbd,$sql);
+				$codigos = mysqli_num_rows($res);
+				$out['codigos'] = $codigos;
+			}break;
 			case 'nombregrupo':
 			{
 				$grupo=$_GET['grupo'];

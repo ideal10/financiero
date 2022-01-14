@@ -402,7 +402,7 @@
 
 					$number = $_POST['cod_usuario'];
 					$length = 10;
-				    $codigoUsuario = substr(str_repeat(0, $length).$number, - $length);
+				    $codigoUsuario = $number;
 
                     $query = "SELECT cod_usuario FROM srvclientes WHERE cod_usuario = '$codigoUsuario'";
 					$resp = mysqli_query($linkbd,$query);

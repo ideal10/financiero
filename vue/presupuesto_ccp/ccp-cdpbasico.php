@@ -287,9 +287,25 @@
     if($action == 'cargarFuentes'){
 
         $fuentes = array();
-        $sql = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo WHERE version = (SELECT MAX(version) FROM ccpet_fuentes_cuipo )";
-        $res = mysqli_query($linkbd, $sql);
+        $sqlrMaxFuente = "SELECT MAX(version) FROM ccpet_fuentes_cuipo";
+        $resMaxFuente = mysqli_query($linkbd, $sqlrMaxFuente);
+        $rowMaxFuente = mysqli_fetch_row($resMaxFuente);
+
+        $cuenta = $_GET['cuenta'];
+        $tipoGasto = $_GET['tipoGasto'];
+        $proyecto = $_GET['proyecto'];
+        $programatico = $_GET['programatico'];
+
+        if($tipoGasto != '3'){
+            $sql = "SELECT ccp_f.codigo_fuente, ccp_f.nombre FROM ccpet_fuentes_cuipo AS ccp_f, ccpetinicialgastosfun AS ccp_g_i WHERE ccp_f.version = '$rowMaxFuente[0]' AND ccp_f.codigo_fuente =  ccp_g_i.fuente AND ccp_g_i.cuenta = '$cuenta' ";
         
+        }else{
+            $sql = "SELECT ccp_f.codigo_fuente, ccp_f.nombre FROM ccpet_fuentes_cuipo AS ccp_f, ccpproyectospresupuesto AS ccp_g_i, ccpproyectospresupuesto_presupuesto AS cpp_g_i_d WHERE ccp_f.version = '$rowMaxFuente[0]' AND ccp_f.codigo_fuente =  cpp_g_i_d.id_fuente AND ccp_g_i.codigo = '$proyecto' AND ccp_g_i.id = cpp_g_i_d.codproyecto ";
+        }
+
+        //echo $sql;
+        $res = mysqli_query($linkbd, $sql);
+
         while($row = mysqli_fetch_row($res))
         {
             array_push($fuentes, $row);

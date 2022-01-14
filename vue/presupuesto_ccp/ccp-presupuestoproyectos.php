@@ -86,6 +86,8 @@
 			{
 				$numid = $_POST['idnum'];
 				$codigo = $_POST['infcuentassinclasificador'];
+				$sql = "DELETE FROM ccpproyectospresupuesto_presupuesto WHERE codproyecto = '$numid'";
+				mysqli_query($linkbd,$sql);
 				for($x =0;$x < count($codigo);$x++)
 				{
 					$cuentas = explode(",", $codigo[$x]);
@@ -100,7 +102,7 @@
 						$valssf = $cuentas[1];
 					}
 					$idcuenta=selconsecutivo('ccpproyectospresupuesto_presupuesto','id');
-					$sql="INSERT INTO ccpproyectospresupuesto_presupuesto (id, codproyecto, id_fuente, medio_pago, rubro, clasificacion, seccion, divicion, grupo, clase, subclase, identidad, nitentidad, codigocuin, valorcsf, valorssf, estado, indicador_producto, metas, politicas_publicas, vigencia_gasto) VALUES ('$idcuenta', '$numid', '$cuentas[2]', '$cuentas[3]', '$cuentas[0]', '0', '', '', '', '', '', '', '', '', '$valcsf', 'valssf', 'S', '$cuentas[4]', '$cuentas[5]', '$cuentas[6]', '$cuentas[7]')";
+					$sql="INSERT INTO ccpproyectospresupuesto_presupuesto (id, codproyecto, id_fuente, medio_pago, rubro, clasificacion, seccion, divicion, grupo, clase, subclase, identidad, nitentidad, codigocuin, valorcsf, valorssf, estado, indicador_producto, metas, politicas_publicas, vigencia_gasto) VALUES ('$idcuenta', '$numid', '$cuentas[2]', '$cuentas[3]', '$cuentas[0]', '0', '', '', '', '', '', '', '', '', '$valcsf', '$valssf', 'S', '$cuentas[4]', '$cuentas[5]', '$cuentas[6]', '$cuentas[7]')";
 					mysqli_query($linkbd,$sql);
 					unset($cuentas);
 				}
