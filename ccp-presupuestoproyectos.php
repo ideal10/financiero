@@ -244,7 +244,7 @@
 						<input type="text" v-model="nPoliticaPublica" ref="nPoliticaPublica" v-on:dblclick='toggleModal14' style="width:100%;height:30px;" class="colordobleclik" readonly>
 						<input type="hidden" v-model="codigoPoliticaPublica"/>
 					</td>
-					<td class="tamano01" style="">Vigencia del Gasto:ºº</td>
+					<td class="tamano01" style="">Vigencia del Gasto:</td>
 					<td >
 						<select v-model="vigenciaGasto" style="width:100%">
 							<option disabled value="">Seleccione una vigencia</option>
