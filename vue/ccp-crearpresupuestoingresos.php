@@ -122,7 +122,7 @@ if($action=='guardarValorSolo'){
     $sql = "DELETE FROM ccpetinicialing WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND seccion_presupuestal = '".$_POST['unidadEjecutora']."' AND fuente='".$_POST['fuente']."' AND medio_pago = '".$_POST['medioPago']."' AND vigencia_gasto = '".$_POST['vigenciaDelGasto']."' AND vigencia = '".$_POST['vigencia']."'";
         mysqli_query($linkbd, $sql);
     
-        if($_POST['valorSolo'] > 0){
+        if($_POST['valorSolo'] >= 0){
             
             $sql = "INSERT INTO ccpetinicialing (cuenta, fuente, seccion_presupuestal, vigencia_gasto, medio_pago, vigencia, valor, finalizar) VALUES ('".$_POST['cuentaPresupuestal']."', '".$_POST['fuente']."', '".$_POST['unidadEjecutora']."', '".$_POST['vigenciaDelGasto']."', '".$_POST['medioPago']."', '".$_POST['vigencia']."', '".$_POST['valorSolo']."', 'N')";//echo $sql;
     
