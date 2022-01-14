@@ -1,113 +1,85 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-require"comun.inc";
-require"funciones.inc";
-session_start();
-cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-header("Cache-control: private"); // Arregla IE 6
-date_default_timezone_set("America/Bogota");
-if (!isset($_SESSION["usuario"]))
-{
- //*** verificar el username y el pass
- $users=$_POST['user'];
- $pass=$_POST['pass'];
- $link=conectar_bd();
-  $sqlr="Select usuarios.nom_usu,roles.nom_rol, usuarios.id_rol, usuarios.id_usu, usuarios.foto_usu, usuarios.usu_usu from usuarios, roles where usuarios.usu_usu='$users' and usuarios.pass_usu='$pass' and usuarios.id_rol=roles.id_rol and usuarios.est_usu='1'";
-//echo $sqlr;
- $res=mysql_query($sqlr,$link);
-	while($r=mysql_fetch_row($res))
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+	require"comun.inc";
+	require"funciones.inc";
+	session_start();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	date_default_timezone_set("America/Bogota");
+	if (!isset($_SESSION["usuario"]))//*** verificar el username y el pass
 	{
- 	$user=$r[0];
-    $perf=$r[1];
-    $niv=$r[2];
- 	$idusu=$r[3];
-	$nick=$r[5];
-	$dirfoto=$r[4];
- 	}
-if ($user == "")
-  {
-   //login incorrecto 
-   echo"<br><br><br><br><br><br><br><center><table border='1' cellpadding='0' cellspacing='0' bordercolor='#FFFFFF' width='50%'><tr bgcolor='#000066' colspan='1'><td><center><font color='#FFFFFF' face='Verdana, Arial, Helvetica, sans-serif' size='4' ><b>Contabilidad</b></font></center></td></tr>";
-   echo "<TR bgcolor='#F7E39C' colspan='1'><td>";
-   die("<center><h3><font color='#FFFFFF' face='Verdana, Arial, Helvetica, sans-serif'>Error: Usuario o contraseña Incorrecta, para volver a intentarlo da <a href=index2.php >click aqui</a></font></h3></center></td></TR></table></center>");
-  }
-else
-  {
-   //login correcto
-//   session_start();
-   $_SESSION["usuario"]=array();
-     //session_register("usuario");
-   //$usuario=array();
-   $_SESSION["usuario"]=$user;
-   $_SESSION["perfil"]=$perf;
-   $_SESSION["idusuario"]=$idusu;
-      $_SESSION["nickusu"]=$nick;
-   //session_register("perfil");
-   //$perfil="";
-   //$perfil=$perf;
-   $_SESSION["nivel"]=$niv;
-   //session_register("nivel");
-   //$nivel="";
-   //$nivel=$niv;
-//   $niv=$_SESSION["nivel"];
-   $_SESSION["linksetac"]=array();
-   if($dirfoto=="")
-   {
-   	$dirfoto="blanco.png";
+		$users = $_POST['user'];
+		$pass = $_POST['pass'];
+		$sqlr = "SELECT T1.nom_usu, T2.nom_rol, T1.id_rol, T1.id_usu, T1.foto_usu, T1.usu_usu FROM usuarios AS T1 INNER JOIN roles AS T2 ON T1.id_rol = T2.id_rol WHERE T1.usu_usu = '$users' AND T1.pass_usu = '$pass' AND T1.est_usu = '1'";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res))
+		{
+			$user = $r[0];
+			$perf = $r[1];
+			$niv = $r[2];
+			$idusu = $r[3];
+			$nick = $r[5];
+			$dirfoto = $r[4];
+		}
+		if ($user == "")//login incorrecto 
+		{
+			echo"<br><br><br><br><br><br><br><center><table border='1' cellpadding='0' cellspacing='0' bordercolor='#FFFFFF' width='50%'><tr bgcolor='#000066' colspan='1'><td><center><font color='#FFFFFF' face='Verdana, Arial, Helvetica, sans-serif' size='4' ><b>Contabilidad</b></font></center></td></tr>";
+			echo "<TR bgcolor='#F7E39C' colspan='1'><td>";
+			die("<center><h3><font color='#FFFFFF' face='Verdana, Arial, Helvetica, sans-serif'>Error: Usuario o contraseÃ±a Incorrecta, para volver a intentarlo da <a href=index2.php >click aqui</a></font></h3></center></td></TR></table></center>");
+		}
+		else //login correcto
+		{
+			$_SESSION["usuario"] = array();
+			$_SESSION["usuario"] = $user;
+			$_SESSION["perfil"] = $perf;
+			$_SESSION["idusuario"] =$idusu;
+			$_SESSION["nickusu"] = $nick;
+			$_SESSION["nivel"] = $niv;
+			$_SESSION["linksetac"]=array();
+			if($dirfoto == ""){$dirfoto = "blanco.png";}
+			$_SESSION["fotousuario"] = "fotos/".$dirfoto;
+			//******************* menuss ************************
+			$sqlr = "SELECT DISTINCT (T2.nom_opcion), T2.ruta_opcion, T2.niv_opcion, T2.comando FROM rol_priv AS T1 INNER JOIN opciones AS T2 ON T2.id_opcion = T1.id_opcion WHERE T1.id_rol = '$niv' GROUP BY (T2.nom_opcion), T2.ruta_opcion, T2.niv_opcion, T2.comando ORDER BY T2.orden";
+			$linksetac[$x]="";
+			$res = mysqli_query($linkbd,$sqlr);
+			while($roww = mysqli_fetch_row($res))
+			{
+				$_SESSION['linksetac'][$roww[2]].='<li> <a onClick="location.href=\''.$roww[1].'\'" style="cursor:pointer;">'.$roww[0].' <span style="float:right">'.$roww[3].'</span></a></li>';
+			}
+		}
 	}
-	$_SESSION["fotousuario"]="fotos/".$dirfoto;
-   //******************* menuss ************************
-  	  $sqlr="";
-   $sqlr="Select DISTINCT (opciones.nom_opcion),opciones.ruta_opcion, opciones.niv_opcion,opciones.comando  from rol_priv, opciones where rol_priv.id_rol=$niv and opciones.id_opcion=rol_priv.id_opcion group by (opciones.nom_opcion), opciones.ruta_opcion, opciones.niv_opcion,opciones.comando  order by opciones.orden";
-
-    $linksetac[$x]="";
-	 $res=mysql_query($sqlr,$link);
-	while($roww=mysql_fetch_row($res))
-    {
-	 $_SESSION[linksetac][$roww[2]].='<li> <a onClick="location.href=\''.$roww[1].'\'" style="cursor:pointer;">'.$roww[0].' <span style="float:right">'.$roww[3].'</span></a></li>';
-	}  
- }
-}
-else
- {
- $link=conectar_bd();
-    $_SESSION["linksetpl"]=array();
-    $niv=$_SESSION["nivel"];
-  $sqlr="";
-   $sqlr="Select DISTINCT (opciones.nom_opcion),opciones.ruta_opcion, opciones.niv_opcion,opciones.comando  from rol_priv, opciones where rol_priv.id_rol=$niv and opciones.id_opcion=rol_priv.id_opcion and opciones.modulo='9' group by (opciones.nom_opcion), opciones.ruta_opcion, opciones.niv_opcion,opciones.comando  order by opciones.orden";
-//  echo "sql=".$sqlr;
-    $linksetac[$x]="";
-	 $res=mysql_query($sqlr,$link);
-	while($roww=mysql_fetch_row($res))
-    {
-	 $_SESSION[linksetpl][$roww[2]].='<li> <a onClick="location.href=\''.$roww[1].'\'" style="cursor:pointer;">'.$roww[0].' <span style="float:right">'.$roww[3].'</span></a></li>';
-//	 echo "<br>".$_SESSION[linkset][$roww[2]];
+	else
+	{
+		$_SESSION["linksetpl"]=array();
+		$niv = $_SESSION["nivel"];
+		$sqlr="SELECT DISTINCT (T2.nom_opcion), T2.ruta_opcion, T2.niv_opcion, T2.comando FROM rol_priv AS T1 INNER JOIN opciones AS T2 ON T2.id_opcion = T1.id_opcion WHERE T1.id_rol = '$niv' AND T2.modulo = '9' GROUP BY (T2.nom_opcion), T2.ruta_opcion, T2.niv_opcion, T2.comando ORDER BY T2.orden";
+		$linksetac[$x]="";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($roww = mysqli_fetch_row($res))
+		{
+			$_SESSION['linksetpl'][$roww[2]].='<li> <a onClick="location.href=\''.$roww[1].'\'" style="cursor:pointer;">'.$roww[0].' <span style="float:right">'.$roww[3].'</span></a></li>';
+		}
 	}
- }	
-//**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
-<?php function modificar_acentos($cadena) {$no_permitidas= array ("á","é","í","ó","ú","Á","É","Í","Ó","Ú","ñ","Ñ");
-$permitidas= array ("&aacute;","&eacute;","&iacute;","&oacute;","&uacute;","&Aacute;","&Eacute;","&Iacute;","&Oacute;","&Uacute;","&ntilde;","&Ntilde;");$texto = str_replace($no_permitidas, $permitidas ,$cadena);return $texto;}?>
-<html xmlns="http://www.w3.org/1999/xhtml">
-<head>
-<meta http-equiv="Content-Type" content="text/html"  />
-<meta http-equiv="X-UA-Compatible" content="IE=9" />
-<title>:: Spid - Planeacion Estrategica</title>
-<script>
-  	function buscaratajos(e)
-			{if (document.form2.buscaratajos.value!=""){document.form2.buscaratajos.value='1'; }}
-</script>
-<link href="css/css2.css" rel="stylesheet" type="text/css" />
-<link href="css/css3.css" rel="stylesheet" type="text/css" />
-<script type="text/javascript" src="css/programas.js"></script>
-<?php titlepag();?>
-</head>
-<body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-    <span id="todastablas2"></span>
-	<table>
-        <tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>	 
-        <tr><?php menu_desplegable("plan");?></tr>
-	</table>
-</body>
+<!doctype >
+<html lang="es">
+	<head>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=9">
+		<title>:: Spid - Planeacion Estrategica</title>
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<?php titlepag();?>
+	</head>
+	<body>
+		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+		<span id="todastablas2"></span>
+		<table>
+			<tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("plan");?></tr>
+		</table>
+	</body>
 </html>
