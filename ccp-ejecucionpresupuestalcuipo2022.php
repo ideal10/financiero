@@ -1937,7 +1937,7 @@
 							while ($rowProyectos = mysqli_fetch_row($resProyectos))
 							{
 								$cx++;
-								$numerocuenta[] = $rowcta[0];
+								//$numerocuenta[] = $rowcta[0];
 								$numerocuenta[] = '2.99';
 								$nombrecuenta[] = 'INVERSION';
 								$unidadejecutora[] = $rowredglobal[0];
@@ -2016,6 +2016,10 @@
 					echo "<script>document.getElementById('titulogento').innerHTML='.: EJECUCI&Oacute;N PRESUPUESTAL';</script>";
 					$c=0;
 					$totalcli=count($numerocuenta);
+					
+					/* var_dump($numerocuenta);
+					echo "<br><br>";
+					var_dump($nombrecuenta); */
 					for($xx=0;$xx<$totalcli;$xx++)
 					{
 						$c++;
