@@ -413,7 +413,7 @@
 					<td class="saludo1">Solicita:</td>
 					<td colspan="3"><input name="solicita" type="text" id="solicita" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['solicita']?>" size="75" readonly></td>
 					<td class="saludo1">Objeto:</td>
-					<td colspan='5'><input name="objeto" type="text" id="objeto" onKeyUp="return tabular(event,this)" value="<?php echo htmlspecialchars(strtoupper($_POST['objeto']))?>" size="90" readonly> </td>
+					<td colspan='5'><input name="objeto" type="text" id="objeto" onKeyUp="return tabular(event,this)" value="<?php echo htmlspecialchars($_POST['objeto'])?>" size="90" readonly> </td>
 				</tr>
 				
 
@@ -557,7 +557,7 @@
 		$('#cambioVigencia').change(function(event) {
    		var valor= $('#cambioVigencia').val();
    		var user ="<?php echo $_SESSION['cedulausu']; ?>";
-   		var confirma=confirm('�Realmente desea cambiar la vigencia?');
+   		var confirma=confirm('ï¿½Realmente desea cambiar la vigencia?');
    		if(confirma)
 		{
 			var anobloqueo=bloqueo.split("-");
