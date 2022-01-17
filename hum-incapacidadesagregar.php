@@ -165,7 +165,8 @@
 		<form name="form2" method="post" action="">
 			<?php
 				if(!$_POST['oculto'])
-				{date("Y");
+				{
+					date("Y");
 					$consec = selconsecutivo('hum_incapacidades','num_inca');
 					$_POST['idcomp']=$consec;
 					$_POST['fecha'] = date("Y-m-d");
@@ -189,6 +190,7 @@
 						$resp2 = mysqli_query($linkbd,$sqlr);
 						$row2 = mysqli_fetch_row($resp2);
 						$_POST['salbas'] = $row2[1];
+						$_POST['codfun'] = $row2[0];
 					}
 					else {$_POST['ntercero'] = "";}
 				}
@@ -204,26 +206,26 @@
 				</tr>
 				<tr> 
 					<td class="saludo1" style="width:3.5cm;">No Incapacidad:</td>
-					<td style="width:12%"><input type="text" name="idcomp" id="idcomp" value="<?php echo $_POST['idcomp']?>" style="width:98%;" readonly/></td>
+					<td style="width:12%"><input type="text" name="idcomp" id="idcomp" value="<?php echo $_POST['idcomp']?>" style="width:98%;" readonly></td>
 					<td class="saludo1"  style="width:4cm;">Fecha registro:</td>
-					<td style="width:12%"><input type="date" name="fecha"  value="<?php echo $_POST['fecha']?>" style="width:98%;" readonly/></td>
+					<td style="width:12%"><input type="date" name="fecha"  value="<?php echo $_POST['fecha']?>" style="width:98%;" readonly></td>
 					<td class="saludo1" style="width:3.5cm;">Vigencia:</td>
-					<td style="width:14%"><input type="text" name="vigenciat" id="vigenciat" value="<?php echo $_POST['vigenciat'];?>" style="width:100%;" readonly/></td>
+					<td style="width:14%"><input type="text" name="vigenciat" id="vigenciat" value="<?php echo $_POST['vigenciat'];?>" style="width:100%;" readonly></td>
 					<td rowspan="6" colspan="2" style="background:url(imagenes/incapacidad.png); background-repeat:no-repeat; background-position:center; background-size: 60% 100%;" ></td>
 				</tr>
 				<tr>
 					<td class="saludo1">Funcionario:</td>
 					<td><input type="text" id="tercero" name="tercero" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['tercero']?>" onChange="buscater(event)" style="width:100%;" class="colordobleclik" autocomplete="off" onDblClick="despliegamodal2('visible');"></td>
-					<td colspan="4"><input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST['ntercero']?>" style="width: 100%;"readonly/></td>
+					<td colspan="4"><input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST['ntercero']?>" style="width: 100%;"readonly></td>
 					<input type="hidden" name="bt" id="bt" value="0"/>
 				</tr>
 				<tr>
 					<td class="saludo1">Cod Incapacidad EPS:</td>
-					<td><input type="text" name="incaeps" id="incaeps" value="<?php echo $_POST['incaeps']?>" style="width:98%;"/></td>
+					<td><input type="text" name="incaeps" id="incaeps" value="<?php echo $_POST['incaeps']?>" style="width:98%;"></td>
 					<td class="saludo1">Cod Incapacidad Ant. EPS:</td>
-					<td><input name="incaepsant" type="text"  value="<?php echo $_POST['incaepsant']?>" style="width:98%;"/></td>
+					<td><input name="incaepsant" type="text"  value="<?php echo $_POST['incaepsant']?>" style="width:98%;"></td>
 					<td class="saludo1">Salario basico:</td>
-					<td><input type="text" name="salbas" value="<?php echo $_POST['salbas']?>" style="width:100%;"/></td>
+					<td><input type="text" name="salbas" value="<?php echo $_POST['salbas']?>" style="width:100%;"></td>
 				</tr>
 				<tr>
 					<td class="saludo1">Fecha inicial:</td>
@@ -268,7 +270,7 @@
 						</select> 
 					</td>
 					<td class="saludo1">Dias Incapacidad:</td>
-					<td><input type="text" name="diasperiodo" id="diasperiodo" value="<?php echo $_POST['diasperiodo']?>" style="width:98%;" /></td>
+					<td><input type="text" name="diasperiodo" id="diasperiodo" value="<?php echo $_POST['diasperiodo']?>" style="width:98%;"></td>
 					<td class="saludo1">Incapacidad (%):</td>
 					<td>
 						<select name="porcinca" id="porcinca" style="width:100%;">
@@ -321,9 +323,10 @@
 					<td style="height:35px;"><em class="botonflecha" onClick="fagregar();">Agragar</em></td>
 				</tr>
 			</table>
-			<input type="hidden" name="oculto" id="oculto" value="1"/>
-			<input type="hidden" name="salmin" id="salmin"  value="<?php echo $_POST['salmin']?>"/>
-			<div class="subpantalla" style="height:33%; width:99.5%;overflow-x:hidden" > 
+			<input type="hidden" name="codfun" id="codfun" value="<?php echo $_POST['codfun']?>">
+			<input type="hidden" name="oculto" id="oculto" value="1">
+			<input type="hidden" name="salmin" id="salmin"  value="<?php echo $_POST['salmin']?>">
+			<div class="subpantalla" style="height:33%; width:99.5%;overflow-x:hidden"> 
 				<table class="inicio" width="99%">
 					<tr><td class="titulos" colspan="9">Detalles incapacidad</td></tr>
 					<tr>
@@ -577,14 +580,14 @@
 					else {$pagoarl = 'N';}
 					if($_POST['swparafiscal'] == 'S'){$pagopara = 'S';}
 					else {$pagopara = 'N';}
-					$sqlr = "INSERT INTO hum_incapacidades(num_inca, fecha, vigencia, doc_funcionario, nom_funcionario, cod_inca_n, cod_inca_a, salario, fecha_ini, fecha_fin, tipo_inca, valor_total, paga_ibc, paga_arl, paga_para, meses, dias_total, estado) VALUES ('$consec', '".$_POST['fecha']."','".$_POST['vigenciat']."', '".$_POST['tercero']."', '".$_POST['ntercero']."', '".$_POST['incaeps']."', '".$_POST['incaepsant']."', '".$_POST['salbas']."', '$fechai', '$fechaf', '".$_POST['tipoinca']."', '".$_POST['valinca']."', '$pagoibc', '$pagoarl', '$pagopara', '".$_POST['mesletras']."', '".$_POST['totaldiasinca']."', 'S')";
+					$sqlr = "INSERT INTO hum_incapacidades(num_inca, fecha, vigencia, doc_funcionario, nom_funcionario, cod_inca_n, cod_inca_a, salario, fecha_ini, fecha_fin, tipo_inca, valor_total, paga_ibc, paga_arl, paga_para, meses, dias_total, estado, cod_fun) VALUES ('$consec', '".$_POST['fecha']."','".$_POST['vigenciat']."', '".$_POST['tercero']."', '".$_POST['ntercero']."', '".$_POST['incaeps']."', '".$_POST['incaepsant']."', '".$_POST['salbas']."', '$fechai', '$fechaf', '".$_POST['tipoinca']."', '".$_POST['valinca']."', '$pagoibc', '$pagoarl', '$pagopara', '".$_POST['mesletras']."', '".$_POST['totaldiasinca']."', 'S','".$_POST['codfun']."')";
 					if (mysqli_query($linkbd,$sqlr))
 					{
 						echo "<script>despliegamodalm('visible','1','Incapacidad Almacenada Exitosamente');</script>";
 						for($y = 0; $y < $_POST['totalinca']; $y++)
 						{
 							$consdet = selconsecutivo('hum_incapacidades_det','id_det');
-							$sqlr = "INSERT INTO hum_incapacidades_det (id_det, doc_funcionario, num_inca, tipo_inca, vigencia, mes, dias_inca, porcentaje, valor_dia, valor_total, pagar_ibc, pagar_arl, pagar_para, estado) VALUES ('$consdet', '".$_POST['tercero']."', '$consec', '".$_POST['tipinca'][$y]."', '".$_POST['viginca'][$y]."', '".$_POST['mesinca'][$y]."', '".$_POST['diasinca'][$y]."', '".$_POST['porvinca'][$y]."', '".$_POST['valordiainca'][$y]."', '".$_POST['valorinca'][$y]."', '$pagoibc', '$pagoarl', '$pagopara', 'S')";
+							$sqlr = "INSERT INTO hum_incapacidades_det (id_det, doc_funcionario, num_inca, tipo_inca, vigencia, mes, dias_inca, porcentaje, valor_dia, valor_total, pagar_ibc, pagar_arl, pagar_para, estado,cod_fun) VALUES ('$consdet', '".$_POST['tercero']."', '$consec', '".$_POST['tipinca'][$y]."', '".$_POST['viginca'][$y]."', '".$_POST['mesinca'][$y]."', '".$_POST['diasinca'][$y]."', '".$_POST['porvinca'][$y]."', '".$_POST['valordiainca'][$y]."', '".$_POST['valorinca'][$y]."', '$pagoibc', '$pagoarl', '$pagopara', 'S','".$_POST['codfun']."')";
 							mysqli_query($linkbd,$sqlr);
 						}
 					}

@@ -108,11 +108,9 @@
 		<form name="form2" method="post" action="">
 			<input type="hidden" name="valfocus" id="valfocus" value="0"/>
 			<?php
-				$vigencia=date('Y');
 				if(@ $_POST['oculto']=="")
 				{
-					$fec = date("d/m/Y");
-					$_POST['fecha'] = $fec;
+					$_POST['fecha'] = date("d/m/Y");
 					$_POST['tipo'] = 'S';
 					$_POST['deuda'] = $_POST['cuotas'] = $_POST['vcuotas'] = $_POST['valor'] = 0;
 					$_POST['origencobro'] = 'E';
@@ -132,10 +130,10 @@
 					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
-					<td class="tamano01" style="width:6%;">Codigo:</td>
+					<td class="tamano01" style="width:6%;">C&oacute;digo:</td>
 					<td style="width:5%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo']?>" style="width:90%;" readonly/></td>
 					<td class="tamano01" style="width:6%;">Fecha:</td>
-					<td style="width:14%;"><input type="text" name="fecha" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style="width:75%;"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/></td>
+					<td style="width:10%;"><input type="text" name="fecha" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style="width:100%;" class="colordobleclik" onDblClick="displayCalendarFor('fc_1198971545');"></td>
 					<td class="tamano01" style="width:9%;">Descripcion:</td>
 					<td><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre']?>" onKeyUp="return tabular(event,this)" style="width:100%;"/></td>
 				</tr> 
@@ -204,15 +202,12 @@
 					<td class="tamano01" style="width:9%;">Valor Cuota:</td>
 					<td style="width:15%;"><input type="text" name="vcuotas" id="vcuotas" value="<?php echo $_POST['vcuotas']?>"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" class="tamano02" style="width: 100%;" readonly></td>
 					<td></td>
-					<td>
-						
-					</td>
+					<td></td>
 				</tr>
 			</table>
 			<input type="hidden" name="codfun" id="codfun" value="<?php echo $_POST['codfun'];?>"/>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
 			<input type="hidden" name="bt" id="bt" value="0"/>
-			
 			<?php
 				if(@ $_POST['oculto']=='2')
 				{

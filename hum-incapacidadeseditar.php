@@ -4,9 +4,10 @@
 	require 'comun.inc';
 	require 'funciones.inc';
 	require 'conversor.php';
+	sesion();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag(@$_GET['codpag'],@$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	$scrtop = $_GET['scrtop'];
 	$totreg = $_GET['totreg'];
@@ -22,17 +23,12 @@
 	<head>
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="ie=edge"/>
-		<title>:: Spid - Gestion Humana</title>
+		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<script type="text/javascript" src="css/calendario.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
-		<style>
-			input[type='text']{height:30px;}
-			input[type='search']{height:30px;}
-			select{height:30px;}
-		</style>
 		<script>
 			function guardar()
 			{
@@ -172,7 +168,7 @@
 			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-incapacidadesagregar.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-incapacidadesbuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="nueva ventana"  class="mgbt" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();"><img src='imagenes/iratras.png' title='Men&uacute; Nomina' class='mgbt' onClick="iratras(<?php echo "'$scrtop','$numpag','$limreg','$filtro','$totreg','$altura'"; ?>)"/></td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-incapacidadesagregar.php'" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"><img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-incapacidadesbuscar.php'" class="mgbt"><img src="imagenes/nv.png" title="nueva ventana"  class="mgbt" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();"><img src='imagenes/iratras.png' title='Men&uacute; Nomina' class='mgbt' onClick="iratras(<?php echo "'$scrtop','$numpag','$limreg','$filtro','$totreg','$altura'"; ?>)"></td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -183,7 +179,6 @@
 		</div>
 		<form name="form2" method="post" action="">
 			<?php
-				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 				if(!$_POST['oculto'])
 				{
 					$_POST['idcomp'] = $_GET['idinca'];
@@ -227,14 +222,14 @@
 					$_POST['ideliminar'] = "";
 				}
 			?>
-			<table  class="inicio" align="center" >
+			<table class="inicio ancho">
 				<tr>
 					<td class="titulos" colspan="7">:: Incapacidades y Licencias</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
 				</tr>
 				<tr> 
 					<td class="saludo1" style="width:3.5cm;">No Incapacidad:</td>
-					<td style="width:12%"><img src="imagenes/back.png" onClick="atrasc(<?php echo "'$scrtop', '$numpag', '$limreg', '$filtro', '$totreg', '$altura'"; ?>)" class="icobut" title="Anterior"/>&nbsp;<input type="text" name="idcomp" id="idcomp" value="<?php echo $_POST['idcomp']?>" style="width:60%;" readonly/>&nbsp;<img src="imagenes/next.png" onClick="adelante(<?php echo "'$scrtop', '$numpag', '$limreg', '$filtro', '$totreg', '$altura'"; ?>)" class="icobut" title="Sigiente"/></td>
+					<td style="width:12%"><img src="imagenes/back.png" onClick="atrasc(<?php echo "'$scrtop', '$numpag', '$limreg', '$filtro', '$totreg', '$altura'"; ?>)" class="icobut" title="Anterior">&nbsp;<input type="text" name="idcomp" id="idcomp" value="<?php echo $_POST['idcomp']?>" style="width:60%;" readonly>&nbsp;<img src="imagenes/next.png" onClick="adelante(<?php echo "'$scrtop', '$numpag', '$limreg', '$filtro', '$totreg', '$altura'"; ?>)" class="icobut" title="Sigiente"></td>
 					<td class="saludo1"  style="width:4cm;">Fecha Registro:</td>
 					<td style="width:12%"><input type="date" name="fecha"  value="<?php echo $_POST['fecha']?>" style="width:98%;" readonly/></td>
 					<td class="saludo1" style="width:3.5cm;">Vigencia:</td>

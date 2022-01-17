@@ -395,7 +395,7 @@
 				{$_POST['valdias'] = 0;}
 			?>
 			<input type="hidden" name="lfuncionarios" id="lfuncionarios" value="<?php echo $_POST['lfuncionarios'];?>"/>
-			<table class="inicio" align="center" >
+			<table class="inicio ancho">
 				<tr>
 					<td class="titulos" colspan="11">.: Agregar novedad de pagos funcionario</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
@@ -678,7 +678,9 @@
 							<input type='hidden' name='vnombre[]' value='".$_POST['vnombre'][$x]."'>
 							<input type='hidden' name='vtipopago[]' value='".$_POST['vtipopago'][$x]."'>
 							<input type='hidden' name='vvbasico[]' value='".$_POST['vvbasico'][$x]."'>
-							<input type='hidden' name='vvdias[]' value='".$_POST['vvdias'][$x]."'>
+							
+
+							
 							<input type='hidden' name='vpse[]' value='".$_POST['vpse'][$x]."'>
 							<input type='hidden' name='vpsr[]' value='".$_POST['vpsr'][$x]."'>
 							<input type='hidden' name='vppe[]' value='".$_POST['vppe'][$x]."'>
@@ -729,7 +731,7 @@
 								<td >".$_POST['vnombre'][$x]."</td>
 								<td style='text-align:right;'>$ ".number_format($_POST['vvbasico'][$x],0)."&nbsp;</td>
 								<td style='text-align:right;'><input type='text' name='vdias[]' value='".$_POST['vdias'][$x]."' class='inpnovisibles' style='text-align:right;width:100%;' onkeypress=\"return validanumeros(event);\" onChange=\"calculos('$x');\" autocomplete='off'></td>
-								<td style='text-align:right;'><input type='text' name='vvdias[]' value='".$_POST['vvdias'][$x]."'></td>
+								<td style='text-align:right;'><input type='text' name='vvdias[]' value='".$_POST['vvdias'][$x]."' class='inpnovisibles'></td>
 								<td><div class='rcheck2'><input type='checkbox' id='vpsecheck$x' name='vpsecheck$x' value='".$_POST["vpsecheck$x"]."' ".$_POST["vpsecheck$x"]." onClick=\"cambiocheck('vpse','$x');\"><label for='vpsecheck$x'></label><div></td>
 								<td><div class='rcheck2'><input type='checkbox' id='vpsrcheck$x' name='vpsrcheck$x' value='".$_POST["vpsrcheck$x"]."' ".$_POST["vpsrcheck$x"]." onClick=\"cambiocheck('vpsr','$x');\"><label for='vpsrcheck$x'></label><div></td>
 								<td><div class='rcheck2'><input type='checkbox' id='vppecheck$x' name='vppecheck$x' value='".$_POST["vppecheck$x"]."' ".$_POST["vppecheck$x"]." onClick=\"cambiocheck('vppe','$x');\"><label for='vppecheck$x'></label><div></td>

@@ -19,11 +19,6 @@
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
-		<style>
-			input[type='text']{height:30px;}
-			input[type='search']{height:30px;}
-			select{height:30px;}
-		</style> 
 		<script>
 			var ctrlPressed = false;
 			var tecla01 = 16, tecla02 = 80, tecla03 = 81;
@@ -43,6 +38,17 @@
 					$(document).keyup(function(e){if (e.keyCode ==tecla01){ctrlPressed = false;}})
 					$(document).keyup(function(e){if (e.keyCode ==tecla03){tecla3Pressed = false;}
 				})
+			function verUltimaPos(idcta, filas, filtro)
+			{
+				var scrtop = $('#divdet').scrollTop();
+				var altura = $('#divdet').height();
+				var numpag = $('#nummul').val();
+				var limreg = $('#numres').val();
+				if((numpag <= 0)||(numpag == "")){numpag = 0;}
+				if((limreg == 0)||(limreg == "")){limreg = 10;}
+				numpag++;
+				location.href = "hum-vacacioneseditar.php?idvaca=" + idcta + "&scrtop=" + scrtop + "&totreg=" + filas + "&altura=" + altura + "&numpag=" + numpag + "&limreg=" + limreg + "&filtro=" + filtro;
+			}
 			function cambioswitch(id,valor)
 			{
 				document.getElementById('idestado').value=id;
@@ -97,7 +103,14 @@
 				despliegamodalm('visible','4','Desea deshacer las vacaciones No '+iddelete,'3');
 			}
 		</script>
-		<?php titlepag(); ?>
+		<?php
+			titlepag();
+			$scrtop = $_GET['scrtop'];
+			if($scrtop == "") {$scrtop = 0;}
+			echo"<script>window.onload=function(){ $('#divdet').scrollTop(".$scrtop.") }</script>";
+			$gidcta = $_GET['idban'];
+			if(isset($_GET['filtro'])){$_POST['nombre'] = $_GET['filtro'];}
+		?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -157,7 +170,7 @@
 				}
 			?>
 			<input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST['iddeshff'];?>"/>
-			<table class="inicio">
+			<table class="inicio ancho">
 				<tr>
 					<td class="titulos" colspan="5">.: Buscar Vacaciones</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
@@ -179,7 +192,7 @@
 			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
 			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
-			<div class="subpantalla" style="height:65%; width:99.6%; overflow-x:hidden;">
+			<div class="subpantalla" style="height:65%; width:99.6%; overflow-x:hidden;" id="divdet">
 			<?php
 				if ($_POST['numero']!=""){$crit1="WHERE nom_funcionario like '%".$_POST['numero']."%' ";}
 				else{$crit1=" ";}
@@ -245,8 +258,12 @@
 						</tr>";
 					$iter='saludo1a';
 					$iter2='saludo2';
+					$filas = 1;
+					$filtro = $_POST['numero'];
 					while ($row = mysqli_fetch_row($resp)) 
 					{
+						$numfil = $filas;
+						$idcta = $row[0];
 						$rangactive="";
 						switch($row[6])
 						{
@@ -264,8 +281,14 @@
 										$rangactive="visibility:hidden;";
 										break;	
 						}
+						if($gidcta!="")
+						{
+							if($gidcta == $row[0]){$estilo = 'background-color:yellow;';}
+							else{$estilo = "";}
+						}
+						else{$estilo = "";}
 						echo "
-						<tr class='$iter' style='text-transform:uppercase' onDblClick=\"location.href='hum-vacacioneseditar.php?idvaca=$row[0]'\">
+						<tr class='$iter' onDblClick=\"verUltimaPos('$idcta','$numfil','$filtro')\" style='text-transform:uppercase;$estilo'>
 							<td style='text-align:right;'>$row[0]&nbsp;</td>
 							<td>$row[1]</td>
 							<td>$row[2]</td>

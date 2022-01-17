@@ -15,8 +15,9 @@
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="ie=edge"/>
 		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
-		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
@@ -157,24 +158,24 @@
 					if($_GET['filnum'] != ""){$_POST['numero'] = $_GET['filnum'];}
 				}
 			?>
-			<table class="inicio" align="center" >
+			<table class="inicio ancho">
 				<tr>
 					<td class="titulos" colspan="8">.: Buscar descuentos de nomina</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:2.5cm;">Fecha Inicial:</td>
-					<td style="width:10%;"><input type="search" name="fecha" value="<?php echo $_POST['fecha']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/></td>
-					<td class="tamano01" style="width:2.5cm;">Fecha Final:</td>
-					<td style="width:10%;"><input type="search" name="fecha2" value="<?php echo $_POST['fecha2']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"/></td>
+					<td style="width:10%;"><input type="text" name="fecha" value="<?php echo $_POST['fecha']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:100%;" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off"></td>
+					<td class="tamano01" style="width:2.5cm;" >Fecha Final:</td>
+					<td style="width:10%;"><input type="text" name="fecha2" value="<?php echo $_POST['fecha2']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:100%;" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971546');" class="colordobleclik" autocomplete="off"></td>
 					<td class="tamano01" style="width:1.8cm;">CC/NIT:</td>
-					<td style="width:8%;"><input type="search" name="numero" id="numero" value="<?php echo $_POST['numero'];?>" style="width:100%;height:30px"></td>
+					<td style="width:8%;"><input type="search" name="numero" id="numero" value="<?php echo $_POST['numero'];?>" style="width:100%;"></td>
 					<td class="tamano01" style="width:2.5cm;">Funcionario: </td>
-					<td  style="width:25%;"><input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style="width:100%;height:30px"></td>
+					<td  style="width:25%;"><input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style="width:100%;"></td>
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:2.5cm;">Descripci&oacute;n: </td>
-					<td colspan="4"><input type="search" name="descrip" id="descrip" value="<?php echo $_POST['descrip'];?>" style="width:100%;height:30px"></td>
+					<td colspan="4"><input type="search" name="descrip" id="descrip" value="<?php echo $_POST['descrip'];?>" style="width:100%;"></td>
 					<td colspan="2" style="padding-bottom:0px"><em class="botonflecha" onClick="document.form2.submit();">Buscar</em></td>
 				</tr>
 			</table>

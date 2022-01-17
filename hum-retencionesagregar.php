@@ -135,8 +135,10 @@
 				{
 					$_POST['fecha'] = date("d/m/Y");
 					$_POST['periodo'] = date("m");
-					$_POST['vigencia'] = date("Y");
+					
 				}
+				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha'],$fecha);
+				$_POST['vigencia']= $fecha[3];
 				if($_POST['bt'] == '1')
 				{
 					$nresul = buscatercero($_POST['tercero']);
@@ -162,7 +164,7 @@
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:4cm;">Fecha registro:</td>
-					<td style="width:12%"><input type="text" name="fecha" value="<?php echo $_POST['fecha']?>" style="width:98%;" readonly/></td>
+					<td style="width:12%"><input type="text" name="fecha" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style="width:100%;" class="colordobleclik" onDblClick="displayCalendarFor('fc_1198971545');"></td>
 					<td class="tamano01" style="width:3.5cm;">Tipo Retenci&oacute;n:</td>
 					<td colspan="7">
 						<select name="tiporete" id="tiporete" style="width:100%;" >
@@ -213,10 +215,10 @@
 								}
 							?>
 						</select>
-						<input type="hidden" name="nmes" id="nmes" value="<?php echo $_POST['nmes']?>" />
+						<input type="hidden" name="nmes" id="nmes" value="<?php echo $_POST['nmes']?>">
 					</td>
 					<td class="tamano01" style="width:2.5cm;">Vigencia:</td>
-					<td><input type="text" name="vigencia" id="vigencia" value="<?php echo $_POST['vigencia']?>" maxlength="4" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"/></td>
+					<td><input type="text" name="vigencia" id="vigencia" value="<?php echo $_POST['vigencia']?>" onKeyUp="return tabular(event,this)" readonly></td>
 					<td></td>
 				</tr>
 				<tr><td colspan="2" style="padding-bottom:0px;height:35px;"><em class="botonflecha" onClick="fagregar();">Agregar</em></td></tr>
