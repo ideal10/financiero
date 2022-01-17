@@ -538,7 +538,8 @@ var app = new Vue({
             }else{
                 if(this.codProyecto != '' && this.programatico != ''){
                     app.showModal_fuentes = true;
-                    axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=cargarFuentes&tipoGasto=' + this.tipoGasto + '&proyecto=' + this.codProyecto + '&programatico = ' + this.programatico)
+                    
+                    axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=cargarFuentes&tipoGasto=' + this.tipoGasto + '&proyecto=' + this.codProyecto + '&programatico=' + this.programatico)
                         .then((response) => {
                             //console.log(response.data);
                             app.fuentesCuipo = response.data.fuentes;
