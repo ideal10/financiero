@@ -83,7 +83,7 @@
 			$this->MultiCell(265,16.6,$_POST['objeto'],0,'L',false,1,'','',true,0,false,true,19,'T',false);
 			$this->SetFont('times','B',7);
 			$this->MultiCell(169,4,$_POST['meta'].' '.$_POST['nmeta'],0,'L',false,1,'','',true,0,false,true,0,'T',false);
-			$this->ln(7);
+			$this->ln(2);
 			$this->Cell(25,5,'tipo gasto',1,0,'C',false,'T','C');
 			$this->Cell(20,5,'sec. presu.',1,0,'C',false,0,0,false,'T','C');
 			$this->Cell(20,5,'Medio pago',1,0,'C',false,0,0,false,'T','C');
