@@ -4,6 +4,28 @@
 	require('comun.inc');
 	require"funciones.inc";
 	session_start();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
+	$sqlr = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante='6' AND vigencia='".$_POST['vigencia']."'";
+	$res = mysqli_query($linkbd,$sqlr);
+	while($row=mysqli_fetch_assoc($res))
+	{
+		if($row["id_cargo"] == '0')
+		{
+			$_POST['ppto'][] = buscatercero($_POST['tercero']);
+			$_POST['nomcargo'][]='BENEFICIARIO';
+		}
+		else
+		{
+			$sqlr1="SELECT cedulanit,(SELECT nombrecargo FROM planaccargos WHERE codcargo='".$row["id_cargo"]."') FROM planestructura_terceros WHERE codcargo='".$row["id_cargo"]."' AND estado='S'";
+			$res1 = mysqli_query($linkbd,$sqlr1);
+			$row1 = mysqli_fetch_row($res1);
+			$_POST['ppto'][] = buscatercero($row1[0]);
+			$_POST['nomcargo'][] = $row1[1];
+		}
+	}
+	//var_dump($_POST['nomcargo']);
 	class MYPDF extends TCPDF 
 	{
 		public function Header() 
@@ -68,7 +90,7 @@
 			//------------------ META PDM -----------------------------------
 			$this->SetFont('times','B',12);
 			$this->SetY(44);
-			$this->MultiCell(280,5,'EL SUSCRITO JEFE DE PRESUPUESTO','','C');
+			$this->MultiCell(280,5,'EL SUSCRITO '.$_POST['nomcargo'][0],'','C');
 			$this->Cell(280,12,'CERTIFICA:',0,0,'C');
 			$this->SetY(60);
 			$this->SetFont('times','',10);
@@ -156,29 +178,11 @@ EOD;
 	// ---------------------------------------------------------
 	$pdf->AddPage();
 	$pdf->SetFont('helvetica','I',9);
-	$linkbd = conectar_v7();
-	$linkbd -> set_charset("utf8");
+	
 	$crit1=" ";
 	$crit2=" ";
 	$crit3=" ";
-	$sqlr = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante='6' AND vigencia='".$_POST['vigencia']."'";
-	$res = mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_assoc($res))
-	{
-		if($row["id_cargo"] == '0')
-		{
-			$_POST['ppto'][] = buscatercero($_POST['tercero']);
-			$_POST['nomcargo'][]='BENEFICIARIO';
-		}
-		else
-		{
-			$sqlr1="SELECT cedulanit,(SELECT nombrecargo FROM planaccargos WHERE codcargo='".$row["id_cargo"]."') FROM planestructura_terceros WHERE codcargo='".$row["id_cargo"]."' AND estado='S'";
-			$res1 = mysqli_query($linkbd,$sqlr1);
-			$row1 = mysqli_fetch_row($res1);
-			$_POST['ppto'][] = buscatercero($row1[0]);
-			$_POST['nomcargo'][] = $row1[1];
-		}
-	}
+	
 
 	$vig=vigencia_usuarios($_SESSION['cedulausu']);
 	if ($_POST['vigencia'] != ""){$crit1 = " AND TB1.vigencia ='".$_POST['vigencia']."' ";}
