@@ -1495,16 +1495,18 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
         				<?php 	
 							if($_POST['calculaRetencion'] == 0)
 							{
+								$_POST['ddescuentos'] = [];
+								$_POST['dndescuentos'] = [];
+								$_POST['dporcentajes'] = [];
+								$_POST['ddesvalores'] = [];
+								$_POST['dmanual'] = [];
+								
 								$valorRetencion = 0;
-								$sqlrRetencion = "SELECT idretencion, porcentaje FROM ccpetdc_retenciones WHERE id = '$_POST[idDestinoCompra]'";
+								$sqlrRetencion = "SELECT idretencion, porcentaje FROM ccpetdc_retenciones WHERE iddestino = '$_POST[idDestinoCompra]'";
 								$resRetencion = mysqli_query($linkbd_V7, $sqlrRetencion);
 								while($rowRetencion = mysqli_fetch_row($resRetencion))
 								{
-									$_POST['ddescuentos'] = [];
-									$_POST['dndescuentos'] = [];
-									$_POST['dporcentajes'] = [];
-									$_POST['ddesvalores'] = [];
-									$_POST['dmanual'] = [];
+									
 
 									$sqlr = "SELECT iva FROM tesoretenciones WHERE id = '$idRetencion' AND estado = 'S'";
 									$res = mysqli_query($linkbd_V7, $sqlr);
