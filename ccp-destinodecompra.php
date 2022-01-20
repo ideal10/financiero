@@ -228,9 +228,9 @@
 								$rowter = mysqli_fetch_row($rester);
 								if($rowter[4] != ""){$_POST['nomtercero']= $rowter[4];}
 								else {$_POST['nomtercero']= $rowter[0]." ".$rowter[1]." ".$rowter[2]." ".$rowter[3];}
-								unset ($_POST['codVigenciag'], $_POST['nomVigenciag'], $_POST['codCuenta'], $_POST['nomCuenta'], $_POST['codFuente'], $_POST['codFuente'], $_POST['nomFuente'], $_POST['codProductos'], $_POST['nomProductos'], $_POST['codIndicador'], $_POST['nomIndicador'], $_POST['codPoliticap'],$_POST['nomPoliticap'], $_POST['medioPago'], $_POST['valor'], $_POST['iddestcompra'], $_POST['codsector'], $_POST['nomsector'], $_POST['cuentaDebito'], $_POST['cuentaCredito']);
+								unset ($_POST['codVigenciag'], $_POST['nomVigenciag'], $_POST['seccion_presupuestal'], $_POST['nomSeccion_presupuestal'], $_POST['bpim'], $_POST['codCuenta'], $_POST['nomCuenta'], $_POST['codFuente'], $_POST['codFuente'], $_POST['nomFuente'], $_POST['codProductos'], $_POST['nomProductos'], $_POST['codIndicador'], $_POST['nomIndicador'], $_POST['codPoliticap'],$_POST['nomPoliticap'], $_POST['medioPago'], $_POST['valor'], $_POST['iddestcompra'], $_POST['codsector'], $_POST['nomsector'], $_POST['cuentaDebito'], $_POST['cuentaCredito']);
 								$sqlrcdp = "SELECT solicita, objeto FROM ccpetcdp WHERE id_cdp = $rowrp[3]";
-								$_POST['codVigenciag'] = $_POST['nomVigenciag'] = $_POST['codCuenta'] = $_POST['nomCuenta'] = $_POST['codFuente'] = $_POST['nomFuente'] = $_POST['codProductos'] = $_POST['nomProductos'] = $_POST['codIndicador'] = $_POST['nomIndicador'] = $_POST['codPoliticap'] = $_POST['nomPoliticap'] = $_POST['medioPago'] = $_POST['valor'] = $_POST['iddestcompra'] = $_POST['codsector'] = $_POST['nomsector'] = $_POST['cuentaDebito'] = $_POST['cuentaDebito'] = array();
+								$_POST['codVigenciag'] = $_POST['seccion_presupuestal'] = $_POST['nomSeccion_presupuestal'] = $_POST['bpim'] = $_POST['nomVigenciag'] = $_POST['codCuenta'] = $_POST['nomCuenta'] = $_POST['codFuente'] = $_POST['nomFuente'] = $_POST['codProductos'] = $_POST['nomProductos'] = $_POST['codIndicador'] = $_POST['nomIndicador'] = $_POST['codPoliticap'] = $_POST['nomPoliticap'] = $_POST['medioPago'] = $_POST['valor'] = $_POST['iddestcompra'] = $_POST['codsector'] = $_POST['nomsector'] = $_POST['cuentaDebito'] = $_POST['cuentaDebito'] = array();
 								$d = 0;
 								$sqlrdet = "SELECT * FROM ccpetrp_detalle WHERE consvigencia = '".$_POST['rp']."' AND vigencia = '$vigusu'";
 								$resdet = mysqli_query($linkbd, $sqlrdet);
@@ -241,6 +241,16 @@
 									$rowcodVigenciag = mysqli_fetch_row($rescodVigenciag);
 									$_POST['nomVigenciag'][] = $rowcodVigenciag[0]; 
 									$_POST['codVigenciag'][] = $rowdet[14];
+
+									$sec_presu = intval($rowdet[17]);
+									$sqlSeccion_presupuestal = "SELECT nombre FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = $sec_presu";
+									$resSeccion_presupuestal = mysqli_query($linkbd, $sqlSeccion_presupuestal);
+									$rowSeccion_presupuestal = mysqli_fetch_row($resSeccion_presupuestal);
+									$_POST['seccion_presupuestal'][] = $rowdet[17];
+									$_POST['nomSeccion_presupuestal'][] = $rowSeccion_presupuestal[0];
+
+									$_POST['bpim'][] = $rowdet[16];
+
 									$_POST['codCuenta'][] = $rowdet[3];
 									$nomCuentares = buscacuentaccpetgastos($rowdet[3]);
 									$_POST['nomCuenta'][] = $nomCuentares;
@@ -276,7 +286,7 @@
 							{
 								if($rowBusq1[0]=='SI'){echo "<script>despliegamodalm('visible','2','Este rp ya ha sido creado');</script>";}
 								else {echo "<script>despliegamodalm('visible','2','selecciono un RP de nomina');</script>";}
-								unset($_POST['codVigenciag'],$_POST['nomVigenciag'],$_POST['codCuenta'],$_POST['nomCuenta'],$_POST['codFuente'], $_POST['nomFuente'],$_POST['codFuente'],$_POST['codProductos'],$_POST['nomProductos'],$_POST['codIndicador'], $_POST['nomIndicador'],$_POST['codPoliticap'],$_POST['nomPoliticap'],$_POST['medioPago'],$_POST['valor'], $_POST['letras']);
+								unset($_POST['codVigenciag'],$_POST['nomVigenciag'], $_POST['seccion_presupuestal'], $_POST['nomSeccion_presupuestal'],$_POST['bpim'],$_POST['codCuenta'],$_POST['nomCuenta'],$_POST['codFuente'], $_POST['nomFuente'],$_POST['codFuente'],$_POST['codProductos'],$_POST['nomProductos'],$_POST['codIndicador'], $_POST['nomIndicador'],$_POST['codPoliticap'],$_POST['nomPoliticap'],$_POST['medioPago'],$_POST['valor'], $_POST['letras']);
 								$_POST['fecha'] = "";
 								$_POST['contrato'] = "";
 								$_POST['idcdp'] = "";
@@ -380,9 +390,11 @@
 							<?php
 								echo"
 								<table class='inicio' width='99%'>
-									<tr><td class='titulos' colspan='10'>.: Detalle destino de comprar</td></tr>
+									<tr><td class='titulos' colspan='12'>.: Detalle destino de comprar</td></tr>
 									<tr class='titulos2'>
 										<td style='text-align:center;'>Vigencia del Gasto</td>
+										<td style='text-align:center;'>Sec. presupuestal</td>
+										<td style='text-align:center;'>BPIM</td>
 										<td style='width:10%;text-align:center;'>Cuenta</td>
 										<td style='text-align:center;'>Nombre Cuenta</td>
 										<td style='text-align:center;'>Fuente</td>
@@ -400,6 +412,9 @@
 									<tr class='$co'>
 										<input type='hidden' name='codVigenciag[]' value='".$_POST['codVigenciag'][$x]."'>
 										<input type='hidden' name='nomVigenciag[]' value='".$_POST['nomVigenciag'][$x]."'>
+										<input type='hidden' name='seccion_presupuestal[]' value='".$_POST['seccion_presupuestal'][$x]."'>
+										<input type='hidden' name='nomSeccion_presupuestal[]' value='".$_POST['nomSeccion_presupuestal'][$x]."'>
+										<input type='hidden' name='bpim[]' value='".$_POST['bpim'][$x]."'>
 										<input type='hidden' name='codCuenta[]' value='".$_POST['codCuenta'][$x]."' >
 										<input type='hidden' name='nomCuenta[]' value='".$_POST['nomCuenta'][$x]."'>
 										<input type='hidden' name='codFuente[]' value='".$_POST['codFuente'][$x]."'>
@@ -415,6 +430,8 @@
 										<input type='hidden' name='codsector[]' value='".$_POST['codsector'][$x]."'>
 										<input type='hidden' name='nomsector[]' value='".$_POST['nomsector'][$x]."'>
 										<td style='width=10%'>".$_POST['codVigenciag'][$x]." - ".$_POST['nomVigenciag'][$x]."</td>
+										<td style='width=10%'>".$_POST['seccion_presupuestal'][$x]." - ".$_POST['nomSeccion_presupuestal'][$x]."</td>
+										<td style='width=10%'>".$_POST['bpim'][$x]."</td>
 										<td style='width=10%'>".$_POST['codCuenta'][$x]."</td>
 										<td style='width=10%'>".$_POST['nomCuenta'][$x]."</td>
 										<td style='width=10%'>".$_POST['codFuente'][$x]." - ".$_POST['nomFuente'][$x]."</td>
@@ -451,12 +468,12 @@
 									<input type='hidden' name='cuentagas2' id='cuentagas2' value='".$_POST['cuentagas2']."'/>
 									<input type='hidden'  name='letras' id='letras' value='".$_POST['letras']."'/>
 									<tr class='$co' style='text-align:right;'>
-										<td colspan='8'>Total:</td>
+										<td colspan='10'>Total:</td>
 										<td>$ ".number_format($_POST['cuentagas'],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
 									</tr>
 									<tr>
 										<td class='saludo1'>Son:</td>
-										<td class='saludo1' colspan= '9'>".$_POST['letras']."</td>
+										<td class='saludo1' colspan= '11'>".$_POST['letras']."</td>
 									</tr>
 								</table>";
 							?>
@@ -471,11 +488,13 @@
 							echo"
 							<table class='inicio' width='99%'>
 								<tr>
-									<td class='titulos' colspan='12'>.: Detalle destino de comprar</td>
+									<td class='titulos' colspan='14'>.: Detalle destino de comprar</td>
 									<td class='cerrar' style='width:7%' onClick=\"location.href='ccp-principal.php'\">Cerrar</td>
 								</tr>
 								<tr class='titulos2'>
 									<td style='text-align:center;'>Vigencia del Gasto</td>
+									<td style='text-align:center;'>Sec. presupuestal</td>
+									<td style='text-align:center;'>BPIM</td>
 									<td style='width:10%;text-align:center;'>Cuenta</td>
 									<td style='text-align:center;'>Nombre Cuenta</td>
 									<td style='text-align:center;'>Sector</td>
@@ -494,6 +513,8 @@
 								echo"
 								<tr class='$co'>
 									<td style='width=10%'>".$_POST['codVigenciag'][$x]." - ".$_POST['nomVigenciag'][$x]."</td>
+									<td style='width=10%'>".$_POST['seccion_presupuestal'][$x]." - ".$_POST['nomSeccion_presupuestal'][$x]."</td>
+									<td style='width=10%'>".$_POST['bpim'][$x]."</td>
 									<td style='width=10%'>".$_POST['codCuenta'][$x]."</td>
 									<td style='width=10%'>".$_POST['nomCuenta'][$x]."</td>
 									<td style='width=10%'>".$_POST['codsector'][$x]." - ".$_POST['nomsector'][$x]."</td>
@@ -519,12 +540,12 @@
 								<input type='hidden' name='cuentagas2' id='cuentagas2' value='".$_POST['cuentagas2']."'>
 								<input type='hidden'  name='letras' id='letras' value='".$_POST['letras']."'>
 								<tr class='$co' style='text-align:right;'>
-									<td colspan='9'>Total:</td>
+									<td colspan='11'>Total:</td>
 									<td>$ ".number_format($_POST['cuentagas'],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
 								</tr>
 								<tr>
 									<td class='saludo1'>Son:</td>
-									<td class='saludo1' colspan= '9'>".$_POST['letras']."</td>
+									<td class='saludo1' colspan= '11'>".$_POST['letras']."</td>
 								</tr>
 							</table>";
 							if($_POST['cuendevcre'] != '')
@@ -866,11 +887,13 @@
 							echo"
 							<table class='inicio' width='99%'>
 								<tr>
-									<td class='titulos' colspan='10'>.: Validar Obligaci&oacute;n</td>
+									<td class='titulos' colspan='12'>.: Validar Obligaci&oacute;n</td>
 									<td class='cerrar' style='width:7%' onClick=\"location.href='ccp-principal.php'\">Cerrar</td>
 								</tr>
 								<tr class='titulos2'>
 									<td style='text-align:center;'>Vigencia del Gasto</td>
+									<td style='text-align:center;'>Sec. presupuestal</td>
+									<td style='text-align:center;'>BPIM</td>
 									<td style='width:10%;text-align:center;'>Cuenta</td>
 									<td style='text-align:center;'>Nombre Cuenta</td>
 									<td style='text-align:center;'>Sector</td>
@@ -888,6 +911,8 @@
 								echo"
 								<tr class='$co'>
 									<td style='width=10%'>".$_POST['codVigenciag'][$x]." - ".$_POST['nomVigenciag'][$x]."</td>
+									<td style='width=10%'>".$_POST['seccion_presupuestal'][$x]." - ".$_POST['nomSeccion_presupuestal'][$x]."</td>
+									<td style='width=10%'>".$_POST['bpim'][$x]."</td>
 									<td style='width=10%'>".$_POST['codCuenta'][$x]."</td>
 									<td style='width=10%'>".$_POST['nomCuenta'][$x]."</td>
 									<td style='width=10%'>".$_POST['codsector'][$x]." - ".$_POST['nomsector'][$x]."</td>
@@ -920,12 +945,12 @@
 								<input type='hidden' name='cuentagas2' id='cuentagas2' value='".$_POST['cuentagas2']."'>
 								<input type='hidden'  name='letras' id='letras' value='".$_POST['letras']."'>
 								<tr class='$co' style='text-align:right;'>
-									<td colspan='9'>Total:</td>
+									<td colspan='11'>Total:</td>
 									<td>$ ".number_format($_POST['cuentagas'],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
 								</tr>
 								<tr>
 									<td class='saludo1'>Son:</td>
-									<td class='saludo1' colspan= '9'>".$_POST['letras']."</td>
+									<td class='saludo1' colspan= '11'>".$_POST['letras']."</td>
 								</tr>
 							</table>";
 						?>
@@ -951,7 +976,10 @@
 						if($_POST["idswsino$x"]!='checked'){$vlsino='N';}
 						else {$vlsino='S';}
 						$iddetalle = selconsecutivo('ccpetdc_detalle','id');
-						$sqlDetalle = "INSERT INTO ccpetdc_detalle (id, vigencia, consvigencia, cuenta, productoservicio, fuente, tipo_mov, estado, indicador_producto, cod_politicap, cod_vigenciag, valor,saldo, saldo_liberado, medio_pago,idrp, destino_compra, sector, cuenta_debito, cuenta_credito,contabiliza) values('$iddetalle','".$_POST['vigencia']."','$idCabecera', '".$_POST['codCuenta'][$x]."','".$_POST['codProductos'][$x]."','".$_POST['codFuente'][$x]."','".$_POST['tipomov']."','$estado','".$_POST['codIndicador'][$x]."','".$_POST['codPoliticap'][$x]."','".$_POST['codVigenciag'][$x]."','".$_POST['valor'][$x]."','".$_POST['saldo']."',0,'".$_POST['medioPago'][$x]."','".$_POST['rp']."','".$_POST["destcompra$x"]."','".$_POST['codsector'][$x]."','".$_POST['cuentaDebito'][$x]."','".$_POST['cuentaCredito'][$x]."','$vlsino')";
+
+						$sec_presupuestal = str_pad($_POST['seccion_presupuestal'][$x], 2, '0', STR_PAD_LEFT);
+
+						$sqlDetalle = "INSERT INTO ccpetdc_detalle (id, vigencia, consvigencia, cuenta, productoservicio, fuente, tipo_mov, estado, indicador_producto, cod_politicap, cod_vigenciag, valor,saldo, saldo_liberado, medio_pago,idrp, destino_compra, sector, cuenta_debito, cuenta_credito,contabiliza,seccion_presupuestal,bpim) values('$iddetalle','".$_POST['vigencia']."','$idCabecera', '".$_POST['codCuenta'][$x]."','".$_POST['codProductos'][$x]."','".$_POST['codFuente'][$x]."','".$_POST['tipomov']."','$estado','".$_POST['codIndicador'][$x]."','".$_POST['codPoliticap'][$x]."','".$_POST['codVigenciag'][$x]."','".$_POST['valor'][$x]."','".$_POST['saldo']."',0,'".$_POST['medioPago'][$x]."','".$_POST['rp']."','".$_POST["destcompra$x"]."','".$_POST['codsector'][$x]."','".$_POST['cuentaDebito'][$x]."','".$_POST['cuentaCredito'][$x]."','$vlsino', '$sec_presupuestal','".$_POST['bpim'][$x]."')";
 						if(!mysqli_query($linkbd,$sqlDetalle)){echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la accion:');</script>";}
 						else {echo "<script>despliegamodalm('visible','1','Se ha almacenado con exito');</script>";}
 					}
