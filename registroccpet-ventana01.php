@@ -33,7 +33,7 @@
 				parent.document.form2.tercero.value =tercero ;	
 				parent.document.form2.vigencia.value =vigencia ;
 				parent.document.form2.rp.focus();	
-				parent.document.form2.cc.focus();	
+				parent.document.form2.cdp.focus();	
 				parent.despliegamodal2("hidden");
 			} 
 		</script> 
