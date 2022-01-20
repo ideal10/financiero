@@ -268,26 +268,21 @@
 										<option value="15"<?php if($_POST['tperiodo'] == 15){echo"SELECTED";}?>>QUINCENAL</option>
 									</select>
 								</td>
-								<td class="tamano01">.: Centro de costo:</td>
+								<td class="tamano01">.: Unidad ejecutora</td>
 								<td colspan="3">
-									<select name="numcc" id="numcc" style='text-transform:uppercase; width:70%; height:22px;'>
+									<select name="uniejecutora" id="uniejecutora" style='text-transform:uppercase; width:70%; height:22px;' onChange="document.form2.submit();">
 										<option value="">....</option>
 										<?php
-											$sqlr = "SELECT id_cc, nombre FROM centrocosto WHERE estado='S' ORDER BY CONVERT(id_cc, SIGNED INTEGER)";
-											$resp = mysqli_query($linkbd,$sqlr);
-											while ($row = mysqli_fetch_row($resp)) 
+											$sql="SELECT id_cc, nombre FROM pptouniejecu WHERE estado = 'S' ORDER BY id_cc ASC";
+											$res=mysqli_query($linkbd,$sql);
+											while($row=mysqli_fetch_row($res))
 											{
-												if($row[0] == $_POST['numcc'])
-												{
-													echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
-													$_POST['nomcc'] = $row[1];
-												}
+												if($row[0] == $_POST['uniejecutora'])
+												{echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
 												else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
 											}
 										?>
 									</select>
-									&nbsp;<img class="icobut" src="imagenes/ladd.png" title="Crear Centro de Costo" onClick="mypop=window.open('cont-buscacentrocosto.php','','');mypop.focus();"/>&nbsp;<img class="icorot" src="imagenes/reload.png" title="Actualizar Lista Centro de Costo" onClick="document.form2.submit();"/>
-									<input type="hidden" name="nomcc" id="nomcc" value="<?php echo $_POST['nomcc'];?>"/>
 								</td>
 							</tr>
 							<tr>
@@ -299,16 +294,18 @@
 										<option value="P"<?php if($_POST['pvinculacion'] == 'P'){echo" SELECTED";}?>>PERMANENTE</option>
 									</select>
 								</td>
-								<td class="tamano01">.: Unidad ejecutora</td>
+								<td class="tamano01">.: Secci&oacute;n Presupuestal</td>
 								<td colspan="3">
-									<select name="uniejecutora" id="uniejecutora" style='text-transform:uppercase; width:70%; height:22px;' onChange="document.form2.submit();">
-										<option value="">....</option>
+									<select name="secpresupuestal" id="secpresupuestal" style='text-transform:uppercase; width:70%; height:22px;' onChange="document.form2.submit();">
+										<option value=''>....</option>
 										<?php
-											$sql="SELECT id_cc, nombre FROM pptouniejecu WHERE estado = 'S' ORDER BY id_cc ASC";
-											$res=mysqli_query($linkbd,$sql);
-											while($row=mysqli_fetch_row($res))
+											$sql="SELECT id_seccion_presupuestal, nombre FROM pptoseccion_presupuestal WHERE id_unidad_ejecutora = '".$_POST['uniejecutora']."' ORDER BY id_seccion_presupuestal ASC";
+											$res = mysqli_query($linkbd,$sql);
+											$totalsp = mysqli_affected_rows ($linkbd);
+											while($row = mysqli_fetch_row($res))
 											{
-												if($row[0] == $_POST['uniejecutora']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
+												if($row[0] == $_POST['secpresupuestal'])
+												{echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
 												else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
 											}
 										?>
@@ -358,30 +355,43 @@
 										?>
 									</select>
 								</td>
+								<td class="tamano01">.: Centro de costo:</td>
+								<td colspan="3">
+									<select name="numcc" id="numcc" style='text-transform:uppercase; width:70%; height:22px;'>
+										<option value="">....</option>
+										<?php
+											$sqlr = "
+											SELECT T1.id_cc, T1.nombre FROM centrocosto AS T1 
+											INNER JOIN centrocostos_seccionpresupuestal AS T2 ON T1.id_cc = T2.id_cc
+											INNER JOIN pptoseccion_presupuestal AS T3 ON T3.id_seccion_presupuestal = T2.id_sp
+											WHERE T1.estado = 'S' AND T3.id_seccion_presupuestal = '".$_POST['secpresupuestal']."' ORDER BY CONVERT(T1.id_cc, SIGNED INTEGER)";
+											$resp = mysqli_query($linkbd,$sqlr);
+											while ($row = mysqli_fetch_row($resp)) 
+											{
+												if($row[0] == $_POST['numcc'])
+												{
+													echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+													$_POST['nomcc'] = $row[1];
+												}
+												else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+											}
+										?>
+									</select>
+									&nbsp;<img class="icobut" src="imagenes/ladd.png" title="Crear Centro de Costo" onClick="mypop=window.open('cont-buscacentrocosto.php','','');mypop.focus();"/>&nbsp;<img class="icorot" src="imagenes/reload.png" title="Actualizar Lista Centro de Costo" onClick="document.form2.submit();"/>
+									<input type="hidden" name="nomcc" id="nomcc" value="<?php echo $_POST['nomcc'];?>"/>
+								</td>
+							</tr>
+							<tr>
 								<?php
 									if($_POST['tpresupuesto'] == 'I')
 									{
 										echo"
 										<td class='tamano01'>.: Proyecto:</td>
-										<td colspan='2'><input type='text' name='nomproyecto' id='nomproyecto'  value='".$_POST['nomproyecto']."' style='width:100%;' class='colordobleclik' onDblClick=\"despliegamodal2('visible','7');\" readonly /></td>
+										<td colspan='5'><input type='text' name='nomproyecto' id='nomproyecto'  value='".$_POST['nomproyecto']."' style='width:100%;' class='colordobleclik' onDblClick=\"despliegamodal2('visible','7');\" readonly /></td>
 										<input type='hidden' name='idproyecto' id='idproyecto' value='".$_POST['idproyecto']."'/>
 										";
 									}
 								?>
-								<td class="tamano01">.: Secci&oacute;n Presupuestal</td>
-								<td colspan="3">
-									<select name="secpresupuestal" id="secpresupuestal" style='text-transform:uppercase; width:70%; height:22px;'>
-										<?php
-											$sql="SELECT id_seccion_presupuestal, nombre FROM pptoseccion_presupuestal WHERE id_unidad_ejecutora = '".$_POST['uniejecutora']."' ORDER BY id_seccion_presupuestal ASC";
-											$res = mysqli_query($linkbd,$sql);
-											while($row = mysqli_fetch_row($res))
-											{
-												if($row[0] == $_POST['secpresupuestal']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-												else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
-											}
-										?>
-									</select>
-								</td>
 							</tr>
 						</table>
 						<input type="hidden" name="oculto" id="oculto" value="1"/>

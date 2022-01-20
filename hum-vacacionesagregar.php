@@ -105,7 +105,7 @@
 							}
 							else{despliegamodalm('visible','2','Falta un funcionario con cargo asignado');}
 						}
-						else{despliegamodalm('visible','2','Falta asignar dÃ­as de vacaciones');}
+						else{despliegamodalm('visible','2','Falta asignar días de vacaciones');}
 					}
 					else{despliegamodalm('visible','2','Falta asignar el mes');}
 				}
@@ -167,6 +167,8 @@
 					while ($row =mysqli_fetch_row($resp)){$_POST['salmin'] = $row[0];}
 					$_POST['swibc'] = 'S';
 				}
+				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+				$_POST['vigenciat'] = $fecha[3];
 				if($_POST['bt'] == '1')
 				{
 					$nresul = buscatercero($_POST['tercero']);

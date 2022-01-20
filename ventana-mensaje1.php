@@ -29,7 +29,7 @@
 		<table>
 			<tr>
 				<td style="padding: 14px;text-align:center">
-					<em name="continuar" id="continuar" class="botonflecha" onclick="continuar()">Continuar</em>
+					<em name="continuar" id="continuar" class="botonflechaverde" onclick="continuar()">Continuar</em>
 				</td>
 			</tr>
 		</table>

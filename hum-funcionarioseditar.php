@@ -229,6 +229,7 @@
 					else {$_POST['poresap'] = itemfuncionarios($_POST['idfun'],'40');}
 					$_POST['tpresupuestop'] = itemfuncionarios($_POST['idfun'],'41');
 					$_POST['secpresupuestal'] = itemfuncionarios($_POST['idfun'],'42');
+					
 					$sqlr="SELECT id_tercero FROM terceros where cedulanit = '$datos[5]' AND estado = 'S'";
 					$res = mysqli_query($linkbd,$sqlr);
 					$r = mysqli_fetch_row($res);
@@ -366,12 +367,67 @@
 										<option value="15"<?php if($_POST['tperiodo'] == 15){echo"SELECTED";}?>>QUINCENAL</option>
 									</select>
 								</td>
+								<td class="tamano01">.: Unidad ejecutora</td>
+								<td colspan="3">
+									<select name="uniejecutora" id="uniejecutora" style='text-transform:uppercase; width:70%; height:22px;' onChange="document.form2.submit();">
+										<option value="">....</option>
+										<?php
+											$sql = "SELECT id_cc, nombre FROM pptouniejecu WHERE estado = 'S' ORDER BY id_cc ASC";
+											$res = mysqli_query($linkbd,$sql);
+											while($row = mysqli_fetch_row($res))
+											{
+												if($row[0] == $_POST['uniejecutora']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
+												else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+											}
+										?>
+									</select>
+								</td>
+							</tr>
+							<tr>
+								<td class="tamano01" >.: Vinculaci&oacute;n:</td>
+								<td>
+									<select name="pvinculacion" id="pvinculacion" style="width:100%;">
+										<option value="">Seleccione ....</option>
+										<option value="T"<?php if($_POST['pvinculacion'] == 'T'){echo" SELECTED";}?>>TEMPORAL</option>
+										<option value="P"<?php if($_POST['pvinculacion'] == 'P'){echo" SELECTED";}?>>PERMANENTE</option>
+									</select>
+								</td>
+								<td class="tamano01">.: Secci&oacute;n Presupuestal</td>
+								<td colspan="3">
+									<select name="secpresupuestal" id="secpresupuestal" style='text-transform:uppercase; width:70%; height:22px;' onChange="document.form2.submit();">
+										<option value=''>....</option>
+										<?php
+											$sql = "SELECT id_seccion_presupuestal, nombre FROM pptoseccion_presupuestal WHERE id_unidad_ejecutora = '".$_POST['uniejecutora']."' ORDER BY id_seccion_presupuestal ASC";
+											$res = mysqli_query($linkbd,$sql);
+											while($row = mysqli_fetch_row($res))
+											{
+												if($row[0] == $_POST['secpresupuestal']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
+												else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+											}
+										?>
+									</select>
+								</td>
+							</tr>
+							<tr>
+								<td class="tamano01">.: Tipo presupuesto:</td>
+								<td>
+									<select name="tpresupuesto" id="tpresupuesto" style="width:100%;" onChange="document.form2.submit();" >
+										<option value="">Seleccione ....</option>
+										<option value="F"<?php if($_POST['tpresupuesto'] == 'F'){echo" SELECTED"; $_POST['tpresupuestop'] = 'F';}?>>FUNCIONAMIENTO</option>
+										<option value="I"<?php if($_POST['tpresupuesto'] == 'I'){echo" SELECTED"; if($_POST['tpresupuestop'] == ''){$_POST['tpresupuestop'] = 'I';}}?>>INVERSION</option>
+										<option value="G"<?php if(@$_POST['tpresupuesto'] == 'G'){echo" SELECTED";if($_POST['tpresupuestop'] <> 'G'){$_POST['tpresupuestop'] = 'G';}}?>>GASTOS COMERCIALIZACI&Oacute;N</option>
+									</select>
+								</td>
 								<td class="tamano01">.: Centro de costo:</td>
 								<td colspan="3">
 									<select name="numcc" id="numcc" style='text-transform:uppercase; width:70%; height:22px;'>
 										<option value="">....</option>
 										<?php
-											$sqlr="SELECT id_cc, nombre FROM centrocosto WHERE estado='S' ORDER BY CONVERT(id_cc, SIGNED INTEGER)";
+											$sqlr = "
+											SELECT T1.id_cc, T1.nombre FROM centrocosto AS T1 
+											INNER JOIN centrocostos_seccionpresupuestal AS T2 ON T1.id_cc = T2.id_cc
+											INNER JOIN pptoseccion_presupuestal AS T3 ON T3.id_seccion_presupuestal = T2.id_sp
+											WHERE T1.estado = 'S' AND T3.id_seccion_presupuestal = '".$_POST['secpresupuestal']."' ORDER BY CONVERT(T1.id_cc, SIGNED INTEGER)";
 											$resp = mysqli_query($linkbd,$sqlr);
 											while ($row =mysqli_fetch_row($resp))
 											{
@@ -389,64 +445,16 @@
 								</td>
 							</tr>
 							<tr>
-								<td class="tamano01" >.: Vinculaci&oacute;n:</td>
-								<td>
-									<select name="pvinculacion" id="pvinculacion" style="width:100%;">
-										<option value="">Seleccione ....</option>
-										<option value="T"<?php if($_POST['pvinculacion'] == 'T'){echo" SELECTED";}?>>TEMPORAL</option>
-										<option value="P"<?php if($_POST['pvinculacion'] == 'P'){echo" SELECTED";}?>>PERMANENTE</option>
-									</select>
-								</td>
-								<td class="tamano01">.: Unidad ejecutora</td>
-								<td colspan="3">
-									<select name="uniejecutora" id="uniejecutora" style='text-transform:uppercase; width:70%; height:22px;'>
-										<option value="">....</option>
-										<?php
-											$sql = "SELECT id_cc, nombre FROM pptouniejecu WHERE estado = 'S' ORDER BY id_cc ASC";
-											$res = mysqli_query($linkbd,$sql);
-											while($row = mysqli_fetch_row($res))
-											{
-												if($row[0] == $_POST['uniejecutora']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-												else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
-											}
-										?>
-									</select>
-								</td>
-							</tr>
-							<tr>
-								<td class="tamano01">.: Tipo presupuesto:</td>
-								<td>
-									<select name="tpresupuesto" id="tpresupuesto" style="width:100%;" onChange="document.form2.submit();" >
-										<option value="">Seleccione ....</option>
-										<option value="F"<?php if($_POST['tpresupuesto'] == 'F'){echo" SELECTED"; $_POST['tpresupuestop'] = 'F';}?>>FUNCIONAMIENTO</option>
-										<option value="I"<?php if($_POST['tpresupuesto'] == 'I'){echo" SELECTED"; if($_POST['tpresupuestop'] == ''){$_POST['tpresupuestop'] = 'I';}}?>>INVERSION</option>
-										<option value="G"<?php if(@$_POST['tpresupuesto'] == 'G'){echo" SELECTED";if($_POST['tpresupuestop'] <> 'G'){$_POST['tpresupuestop'] = 'G';}}?>>GASTOS COMERCIALIZACI&Oacute;N</option>
-									</select>
-								</td>
 								<?php
 									if($_POST['tpresupuesto'] == 'I')
 									{
 										echo"
 										<td class='tamano01'>.: Proyecto:</td>
-										<td colspan='2'><input type='text' name='nomproyecto' id='nomproyecto'  value='".$_POST['nomproyecto']."' style='width:100%;' class='colordobleclik' onDblClick=\"despliegamodal2('visible','7');\" readonly /></td>
+										<td colspan='5'><input type='text' name='nomproyecto' id='nomproyecto'  value='".$_POST['nomproyecto']."' style='width:100%;' class='colordobleclik' onDblClick=\"despliegamodal2('visible','7');\" readonly /></td>
 										<input type='hidden' name='idproyecto' id='idproyecto' value='".$_POST['idproyecto']."'/>
 										";
 									}
 								?>
-								<td class="tamano01">.: Secci&oacute;n Presupuestal</td>
-								<td colspan="3">
-									<select name="secpresupuestal" id="secpresupuestal" style='text-transform:uppercase; width:70%; height:22px;'>
-										<?php
-											$sql = "SELECT id_seccion_presupuestal, nombre FROM pptoseccion_presupuestal WHERE id_unidad_ejecutora = '".$_POST['uniejecutora']."' ORDER BY id_seccion_presupuestal ASC";
-											$res = mysqli_query($linkbd,$sql);
-											while($row = mysqli_fetch_row($res))
-											{
-												if($row[0] == $_POST['secpresupuestal']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-												else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
-											}
-										?>
-									</select>
-								</td>
 							</tr>
 						</table>
 						<input type="hidden" name="maximo" id="maximo" value="<?php echo $_POST['maximo']?>"/>

@@ -16,6 +16,7 @@
 		<title>:: SieS</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			function fseltodos()
@@ -63,14 +64,14 @@
 			<?php
 				if($_POST['oculto'] == ""){$_POST['tobjeto'] = $_GET['objeto'];}
 			?>
-				<table class="inicio" style="width:99.5%">
+				<table class="inicio ancho">
 					<tr>
-						<td class="titulos" colspan="3">:: Buscar Funcionario</td>
+						<td class="titulos" colspan="4">:: Buscar Funcionario</td>
 						<td class="cerrar" style="width:7%;" onClick="parent.despliegamodal2('hidden')">&nbsp;Cerrar</td>
 					</tr>
 					<tr>
 						<td class="saludo1" style='width:4cm;'>:: Documento o Nombre:</td>
-						<td colspan="2"><input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style='width:100%;'/></td>
+						<td colspan="3"><input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style='width:100%;'/></td>
 					</tr>
 					<tr>
 						<td class="saludo1">Centro de Costo:</td>
@@ -88,10 +89,8 @@
 								?>
 							</select>
 						</td>
-						<td>
-							<input type="button" name="bboton" onClick="document.form2.submit();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
-							<input type="button" name="bagregar" onClick="fagregar();" value="&nbsp;&nbsp;Agregar&nbsp;&nbsp;" />
-						</td>
+						<td style="padding-bottom:2px;width:13%;"><em class="botonflecha" onClick="document.form2.submit();">Buscar</em></td>
+						<td style="padding-bottom:2px"><em class="botonflechaverde" onClick="fagregar();">Agregar</em></td>
 					</tr>
 				</table>
 				<input type="hidden" name="oculto" id="oculto" value="1"/>
@@ -115,7 +114,7 @@
 					echo "
 					<table class='inicio' align='center' width='99%'>
 						<tr>
-							<td colspan='6' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='7' class='titulos'>.: Resultados Busqueda:</td>
 						</tr>
 						<tr><td colspan='7'>funcionarios Encontrados: $con</td></tr>
 						<tr>
