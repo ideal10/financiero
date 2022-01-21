@@ -446,6 +446,7 @@
 									";
 									$sqldest="SELECT * FROM almdestinocompra WHERE estado='S' ORDER BY codigo";
 									$resdest=mysqli_query($linkbd,$sqldest);
+									
 									while($rowdest = mysqli_fetch_row($resdest))
 									{
 										if($_POST["destcompra$x"]==$rowdest[0]){echo "<option value='$rowdest[0]' SELECTED>$rowdest[1]</option>";}
