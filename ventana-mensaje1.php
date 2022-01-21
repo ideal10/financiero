@@ -23,7 +23,7 @@
 	<body style="overflow:hidden"></br></br>
 		<table id='ventanamensaje1' class='inicio'>
 			<tr>
-				<td class='saludo1' style="text-align:center;width:100%"><?php echo @$_GET['titulos'];?><img src='imagenes\confirm.png'></td>
+				<td class='saludo1' style="text-align:center;width:100%"><center><img src='imagenes\confirmar2.gif'  style='width:30px'>&nbsp;<?php echo $_GET['titulos'];?>&nbsp;<img src='imagenes\confirmar2.gif'  style='width:30px'></center></td>
 			</tr>
 		</table>
 		<table>

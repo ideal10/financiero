@@ -23,13 +23,13 @@
 	<body style="overflow:hidden"></br></br>
 		<table id='ventanamensaje1' class='inicio'>
 			<tr>
-				<td class='saludo1'><center><?php echo $_GET[titulos];?><img src='imagenes\confirm.png'></center></td>
+				<td class='saludo1'><center><img src='imagenes\confirmar2.gif'  style='width:30px'>&nbsp;<?php echo $_GET['titulos'];?>&nbsp;<img src='imagenes\confirmar2.gif'  style='width:30px'></center></td>
 			</tr>
 		</table>
 		<table>
 			<tr>
 				<td style="padding: 15px;text-align:center">
-					<em name="continuar" id="continuar" class="botonflecha" onclick="continuar()">Continuar</em>
+					<em name="continuar" id="continuar" class="botonflechaverde" onclick="continuar()">Continuar</em>
 				</td>
 			</tr>
 		</table>
