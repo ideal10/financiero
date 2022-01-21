@@ -1,0 +1,25 @@
+<?php
+
+require "comun.inc";
+require "funcionesSP.inc.php";
+$linkbd = conectar_v7();
+$linkbd -> set_charset("utf8"); 
+
+
+
+$totalIluminacion = 0;
+	
+$sqlEstratoUso = "SELECT uso FROM srvestratos WHERE id = '1'";
+$resEstratoUso = mysqli_query($linkbd,$sqlEstratoUso);
+$rowEstratoUso = mysqli_fetch_row($resEstratoUso);
+
+$sqlUsosDeSuelo = "SELECT porcentaje_alumbrado FROM srvusosdesuelo WHERE id = '$rowEstratoUso[0]'";
+$resUsosDeSuelo = mysqli_query($linkbd,$sqlUsosDeSuelo);
+$rowUsosDeSuelo = mysqli_fetch_row($linkbd, $sqlUsosDeSuelo);
+
+$totalIluminacion = $rowUsosDeSuelo[0] / 100;
+$totalIluminacion = $totalValorConsumo * $totalIluminacion;
+
+echo $totalIluminacion;
+
+?>
