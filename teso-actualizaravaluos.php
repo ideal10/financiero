@@ -50,7 +50,6 @@
 			}
 			function eliminar(variable)
 			{
-				alert(variable);
 				if (confirm("Esta Seguro de Eliminar"))
 				{
 					document.form2.elimina.value=variable;
