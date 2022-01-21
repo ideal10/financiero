@@ -429,7 +429,7 @@
 								}
 									
 							?>	
-							<input type="text" value="<?php echo $_POST[ultimo]?>" name="ultimo">
+							<input type="hidden" value="<?php echo $_POST[ultimo]?>" name="ultimo">
 					</table>
 					</div>
 				</td>
