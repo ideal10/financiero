@@ -391,6 +391,7 @@
 							  }
 							  $co="zebra1";
 						  	  $co2="zebra2";
+							$_POST[ultimo] = '';
 							  $tam=count($_POST[dvigencias]);
 								for($x=0; $x<$tam; $x++)
 								{
@@ -428,7 +429,7 @@
 								}
 									
 							?>	
-							<input type="hidden" value="<?php echo $_POST[ultimo]?>" name="ultimo">
+							<input type="text" value="<?php echo $_POST[ultimo]?>" name="ultimo">
 					</table>
 					</div>
 				</td>
