@@ -250,7 +250,7 @@ function generaSaldoRPxcuenta($id_compro,$cuenta,$vigencia){
 							
 }
 
-function generaSaldoRPxcuentaccpet($id_compro,$cuenta,$vigencia,$fuente,$producto='', $indicador_producto='', $bpim=''){
+function generaSaldoRPxcuentaccpet($id_compro,$cuenta,$vigencia,$fuente,$producto='', $indicador_producto='', $bpim='', $codigo_vigenciag='', $seccion_presupuestal, $tipo_gasto){
 	$fechaf=$vigencia."-01-01";
  	$fechaf2=$vigencia."-12-31";
 	$datin=datosiniciales();
@@ -272,6 +272,9 @@ function generaSaldoRPxcuentaccpet($id_compro,$cuenta,$vigencia,$fuente,$product
 								AND TD.productoservicio='$producto' 
 								AND TD.indicador_producto='$indicador_producto' 
 								AND TD.bpim='$bpim' 
+								AND TD.codigo_vigenciag='$codigo_vigenciag' 
+								AND TD.seccion_presupuestal='$seccion_presupuestal' 
+								AND TD.tipo_gasto='$tipo_gasto' 
 								AND T.tipo_mov='201' 
 								AND T.id_orden=TD.id_orden 
 								AND TD.tipo_mov='201' 
@@ -291,6 +294,9 @@ function generaSaldoRPxcuentaccpet($id_compro,$cuenta,$vigencia,$fuente,$product
 						AND RD.productoservicio='$producto' 
 						AND RD.indicador_producto='$indicador_producto' 
 						AND RD.bpim='$bpim' 
+						AND RD.codigo_vigenciag='$codigo_vigenciag' 
+						AND RD.seccion_presupuestal='$seccion_presupuestal' 
+						AND RD.tipo_gasto='$tipo_gasto'  
 						AND R.vigencia=$vigencia 
 						AND R.tipo_mov='201' 
 						AND RD.consvigencia=R.consvigencia 
@@ -308,12 +314,12 @@ function generaSaldoRPxcuentaccpet($id_compro,$cuenta,$vigencia,$fuente,$product
 	$entsig=$row[2];
 	$entsig1=$row[3];
 
-    $query2="SELECT SUM(TD.valor) FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_rp=$id_compro AND T.vigencia=$vigencia AND (T.tipo_mov='401' OR T.tipo_mov='402') AND TD.fuente = '$fuente' AND TD.productoservicio='$producto' AND TD.indicador_producto='$indicador_producto' AND TD.bpim='$bpim' AND T.id_orden=TD.id_orden AND (TD.tipo_mov='401' OR TD.tipo_mov='402') AND TD.cuentap='$cuenta' AND T.fecha BETWEEN '$fechaf' AND '$fechaf2' ";
+    $query2="SELECT SUM(TD.valor) FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_rp=$id_compro AND T.vigencia=$vigencia AND (T.tipo_mov='401' OR T.tipo_mov='402') AND TD.fuente = '$fuente' AND TD.productoservicio='$producto' AND TD.indicador_producto='$indicador_producto' AND TD.bpim='$bpim' AND TD.codigo_vigenciag='$codigo_vigenciag' AND TD.seccion_presupuestal='$seccion_presupuestal' AND TD.tipo_gasto='$tipo_gasto' AND T.id_orden=TD.id_orden AND (TD.tipo_mov='401' OR TD.tipo_mov='402') AND TD.cuentap='$cuenta' AND T.fecha BETWEEN '$fechaf' AND '$fechaf2' ";
 	$result=mysql_query($query2,$linkbd);
 	$valorReversado=mysql_fetch_array($result);
 
 
-	$querySaldo="SELECT SUM(RD.valor) FROM ccpetrp R,ccpetrp_detalle RD where  R.consvigencia=$id_compro AND R.vigencia=$vigencia AND (R.tipo_mov='401' OR R.tipo_mov='402') AND RD.consvigencia=R.consvigencia AND (RD.tipo_mov='401' OR RD.tipo_mov='402') AND RD.vigencia=$vigencia  AND NOT(R.estado='N') AND RD.cuenta='$cuenta' AND RD.fuente = '$fuente' AND RD.productoservicio='$producto' AND RD.indicador_producto='$indicador_producto' AND RD.bpim='$bpim' AND RD.valor>0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2'";
+	$querySaldo="SELECT SUM(RD.valor) FROM ccpetrp R,ccpetrp_detalle RD where  R.consvigencia=$id_compro AND R.vigencia=$vigencia AND (R.tipo_mov='401' OR R.tipo_mov='402') AND RD.consvigencia=R.consvigencia AND (RD.tipo_mov='401' OR RD.tipo_mov='402') AND RD.vigencia=$vigencia  AND NOT(R.estado='N') AND RD.cuenta='$cuenta' AND RD.fuente = '$fuente' AND RD.productoservicio='$producto' AND RD.indicador_producto='$indicador_producto' AND RD.bpim='$bpim' AND RD.codigo_vigenciag='$codigo_vigenciag' AND RD.seccion_presupuestal='$seccion_presupuestal' AND RD.tipo_gasto='$tipo_gasto' AND RD.valor>0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 	$result=mysql_query($querySaldo,$linkbd);
 	$valorReversado3=mysql_fetch_array($result);
 
