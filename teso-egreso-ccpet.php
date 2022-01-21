@@ -180,7 +180,7 @@
 									}
 									else
 									{
-										if( document.form2.fecha.value!='' && document.form2.destino.value!='' && document.form2.cc.value!='' && document.form2.medioDePago.value!='-1')
+										if( document.form2.fecha.value!='' && document.form2.destino.value!='' && document.form2.medioDePago.value!='-1')
 										{
 											despliegamodalm('visible','4','Esta Seguro de Guardar','1');					
 										}

@@ -83,7 +83,7 @@
 
 					if(substr($_POST['cuenta'], 0, 5) == '2.1.1')
 					{
-						$sqlrCuentaContable = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND tipo = '$rowconceptoContable[1]' AND destino_compra = '".$_POST['destino']."'";
+						$sqlrCuentaContable = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND tipo = '$rowconceptoContable[1]'";
 						$resCuentaContable = mysqli_query($linkbd, $sqlrCuentaContable);
 						$con=1;
 						echo "
