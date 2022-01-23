@@ -541,11 +541,11 @@
 									$respCxpNom = mysqli_query($linkbd_V7, $sqlrCxpNom);
 									$rowEgreso = mysqli_fetch_row($respCxpNom);
 								}else{
-									$sqlrCxp = "SELECT SUM(TB2.valor) FROM tesoordenpago AS TB1, tesoordenpago_det AS TB2 WHERE TB1.id_rp = '$row[3]' AND TB1.vigencia = '$row[0]' AND TB1.id_orden = TB2.id_orden AND TB1.estado != 'N' AND TB2.cuentap = '$row[1]'";
+									$sqlrCxp = "SELECT SUM(TB2.valor) FROM tesoordenpago AS TB1, tesoordenpago_det AS TB2 WHERE TB1.id_rp = '$row[3]' AND TB1.vigencia = '$row[0]' AND TB1.id_orden = TB2.id_orden AND TB1.estado != 'N' AND TB2.cuentap = '$row[1]' AND TB2.fuente = '$row[2]' ";
 									$respCxp = mysqli_query($linkbd_V7, $sqlrCxp);
 									$rowCxp = mysqli_fetch_row($respCxp);
 
-									$sqlrEgreso = "SELECT SUM(TB2.valor) FROM tesoordenpago AS TB1, tesoordenpago_det AS TB2 WHERE TB1.id_rp = '$row[3]' AND TB1.vigencia = '$row[0]' AND TB1.id_orden = TB2.id_orden AND TB1.estado != 'N' AND TB2.cuentap = '$row[1]' AND TB1.estado = 'P'";
+									$sqlrEgreso = "SELECT SUM(TB2.valor) FROM tesoordenpago AS TB1, tesoordenpago_det AS TB2 WHERE TB1.id_rp = '$row[3]' AND TB1.vigencia = '$row[0]' AND TB1.id_orden = TB2.id_orden AND TB1.estado != 'N' AND TB2.cuentap = '$row[1]' AND TB1.estado = 'P' AND TB2.fuente = '$row[2]' ";
 									$respEgreso = mysqli_query($linkbd_V7, $sqlrEgreso);
 									$rowEgreso = mysqli_fetch_row($respEgreso);
 								}
