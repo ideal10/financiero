@@ -98,8 +98,11 @@
 			{
 				var fechai = document.form2.fechai.value;
 				var fechaf = document.form2.fechaf.value;
+
+				var unidad_ejecutora = document.form2.unidad_ejecutora.value;
+				//alert(unidad_ejecutora);
 				
-				if(fechai != '' && fechaf != '')
+				if(fechai != '' && fechaf != '' && unidad_ejecutora != '-1')
 				{
 					if (!comparar_dos_fechas(fechai, fechaf))
 					{
@@ -226,22 +229,36 @@
 				if($_POST['oculto']=='')
 				{
 					$_POST['vigeactual'] = vigencia_usuarios($_SESSION['cedulausu']);
-					$_POST['secpresupuestal'] = 0;
+					//$_POST['unidad_ejecutora'] = 0;
+					//$_POST['secpresupuestal'] = 0;
 				}
 			?>
 			<table align="center" class="inicio">
 				<tr>
-					<td class="titulos" colspan="9"><p class="neon_titulos">.: Ejecución Presupuestal</p></td>
+					<td class="titulos" colspan="11"><p class="neon_titulos">.: Ejecución Presupuestal</p></td>
 					<td class="cerrar" style="width:7%" onClick="location.href='ccp-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:2.5cm;">Fecha Inicial:</td>
-					<td style="width:12%"><input type="text" name="fechai" value="<?php echo $_POST['fechai'];?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;height:30px;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"></td>
+					<td style="width:12%">
+						<input type="text" 
+								name="fechai" 
+								value="<?php echo $_POST['fechai'];?>" 
+								maxlength="10" 
+								onKeyPress="javascript:return solonumeros(event)" 
+								onKeyUp="return tabular(event,this)" 
+								id="fc_1198971545" 
+								onKeyDown="mascara(this,'/',patron,true)" 
+								title="DD/MM/YYYY" 
+								style="width:80%;height:30px;"
+								onChange="">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut" >
+					</td>
 					<td class="tamano01" style="width:2.5cm;">Fecha Final:</td>
-					<td style="width:12%"><input type="text" name="fechaf" value="<?php echo $_POST['fechaf'];?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;height:30px;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"></td>
-					<td class="tamano01" style="width:2.5cm;">Secci&oacute;n Presupuestal:</td>
+					<td style="width:12%"><input type="text" name="fechaf" value="<?php echo $_POST['fechaf'];?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;height:30px;" onChange="">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"></td>
+					<td class="tamano01" style="width:2.5cm;">Unidad ejecu:</td>
 					<td style="width:18%">
-						<select name="secpresupuestal" id="secpresupuestal"  style="width:98%;height:30px;" onChange="document.form2.submit();" >
+						<select name="unidad_ejecutora" id="unidad_ejecutora"  style="width:98%;height:30px;" onChange="document.form2.submit();" >
+						<option value="-1">Seleccione ....</option>
 							<?php
 								if(($_POST["valcheck1"] == '') && ($_POST["valcheck2"] == ''))
 								{
@@ -249,7 +266,7 @@
 								}
 								elseif($_POST["valcheck1"] == 'checked')
 								{
-									$_POST['secpresupuestal'] = 0;
+									$_POST['unidad_ejecutora'] = 0;
 									echo " <option value='0' SELECTED>0 - TODAS</option>";
 								}
 								else
@@ -259,7 +276,7 @@
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row =mysqli_fetch_row($resp))
 								{
-									if($row[1] == $_POST['secpresupuestal'])
+									if($row[1] == $_POST['unidad_ejecutora'])
 									{
 										echo "<option value='$row[1]' SELECTED>$row[1] -  $row[2]</option>";
 									}
@@ -268,9 +285,39 @@
 							?>
 						</select>
 					</td>
+					<td class="tamano01" style="width:2.5cm;">Secci&oacute;n Presupuestal:</td>
+					<td style="width:18%">
+						<select name="secpresupuestal" id="secpresupuestal"  style="width:98%;height:30px;" onChange="document.form2.submit();" >
+						
+							<?php
+								if(($_POST["valcheck1"] == '') && ($_POST["valcheck2"] == ''))
+								{
+									$sqlr = "SELECT id_seccion_presupuestal, nombre FROM pptoseccion_presupuestal T1 WHERE T1.estado = 'S' AND T1.id_unidad_ejecutora = '$_POST[unidad_ejecutora]' ORDER BY id_seccion_presupuestal ASC";
+								}
+								elseif($_POST["valcheck1"] == 'checked')
+								{
+									$_POST['secpresupuestal'] = 0;
+									echo " <option value='0' SELECTED>0 - TODAS</option>";
+								}
+								
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if($row[0] == $_POST['secpresupuestal'])
+									{
+										echo "<option value='$row[0]' SELECTED>$row[0] -  $row[1]</option>";
+									}
+									else {echo "<option value='$row[0]'>$row[0] -  $row[1]</option>";}
+								}
+							?>
+						</select>
+					</td>
 					<td style="width:8%"><div class='rcheck'><input type='checkbox' id='valcheck1' name='valcheck1' value="<?php echo $_POST["valcheck1"];?>" onClick="cambio_check('1');" <?php echo $_POST["valcheck1"];?>><label for='valcheck1'>Agregado</label><div></td>
 					<td style="width:8%"><div class='rcheck'><input type='checkbox' id='valcheck2' name='valcheck2' value="<?php echo $_POST["valcheck2"];?>" onClick="cambio_check('2');" <?php echo $_POST["valcheck2"];?>><label for='valcheck2'>Externo</label><div></td>
-					<td style="padding-bottom:0px"><em class="botonflecha" onClick="generarreporte();">Generar</em></td>
+
+					<td style="padding-bottom:0px; width:10%;">
+						<em class="botonflecha" onClick="generarreporte();">Generar</em>
+					</td>
 					<input type="hidden" name="vigeactual" id="vigeactual" value="<?php echo $_POST['vigeactual'];?>">
 					<input type="hidden" value="1" name="oculto">
 				</tr>
@@ -341,8 +388,8 @@
 						$sqlr = "CREATE TABLE $nombretablatemporal (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), programatico varchar(50), bpin varchar(20), cpc varchar(100), fuente varchar(10), situacionfondo varchar(1), politicapublica varchar(10), tercerochip varchar(10), disponibilidad double, compromisos double, obligaciones double, pagos double, tipotabla varchar(100), fuente2 varchar(10), cpc2 varchar(100), programatico2 varchar(50), apropiacionini double, apropiaciondef double, adiciones double, reducciones double, trascredito double, trascontracredito double, tten double, tteg double, tton double, ttob double, ttrp double, ttcdp double, tvigencia varchar(5), unidadejecutora varchar(10)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
 						mysqli_query($linkbd,$sqlr);
 					}
-					if($_POST['secpresupuestal'] == '0'){$sqlredglobal = "SELECT codigo, base, nombre FROM redglobal ORDER BY id ASC";}
-					else {$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal WHERE codigo = '".$_POST['secpresupuestal']."'";}
+					if($_POST['unidad_ejecutora'] == '0'){$sqlredglobal = "SELECT codigo, base, nombre FROM redglobal ORDER BY id ASC";}
+					else {$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal WHERE codigo = '".$_POST['unidad_ejecutora']."'";}
 					$resredglobal = mysqli_query($linkbd,$sqlredglobal);
 					while ($rowredglobal = mysqli_fetch_row($resredglobal))
 					{
@@ -1236,7 +1283,8 @@
 							//FUNCIONAMIENTO
 							{
 								$cx = 0;
-								$sqlValorGastos = "SELECT valor, id, fuente, medio_pago,vigencia_gasto, seccion_presupuestal FROM ccpetinicialgastosfun WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu'";
+								$codigo_sec = str_pad($_POST['secpresupuestal'], 2, '0', STR_PAD_LEFT);
+								$sqlValorGastos = "SELECT valor, id, fuente, medio_pago,vigencia_gasto, seccion_presupuestal FROM ccpetinicialgastosfun WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND seccion_presupuestal = '$codigo_sec'";
 								$resValorGastos = mysqli_query($linkmulti, $sqlValorGastos);
 								$totalcx = mysqli_num_rows($resValorGastos);
 								while ($rowValorGastos = mysqli_fetch_row($resValorGastos))
@@ -2038,7 +2086,7 @@
 					}
 					$iter = "zebra1";
 					$iter2 = "zebra2";
-					$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE codigo LIKE '_' AND version='$maxVersion' AND municipio=1 AND tipo = 'A' ORDER BY id ASC";
+					/* $sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE codigo LIKE '_' AND version='$maxVersion' AND municipio=1 AND tipo = 'A' ORDER BY id ASC";
 					$rescta = mysqli_query($linkmulti,$sqlcta);
 					while ($rowcta = mysqli_fetch_row($rescta))
 					{
@@ -2077,9 +2125,10 @@
 							<td style='text-align:right;' title='Pagos'>$".number_format($rowver[9],0,',','.')."</td>
 							<td style='text-align:right;$colorsaldo' title='Saldos'>$".number_format($saldopresu,0,',','.')."</td>
 						</tr>";
-					}
-					if($_POST['secpresupuestal']=='0'){$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal ORDER BY id ASC";}
-					else {$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal WHERE codigo = '".$_POST['secpresupuestal']."'";}
+					} */
+					$codigo_sec = str_pad($_POST['secpresupuestal'], 2, '0', STR_PAD_LEFT);
+					if($_POST['unidad_ejecutora']=='0'){$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal ORDER BY id ASC";}
+					else {$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal WHERE codigo = '".$_POST['unidad_ejecutora']."'";}
 					$resredglobal = mysqli_query($linkbd,$sqlredglobal);
 					while ($rowredglobal = mysqli_fetch_row($resredglobal))
 					{ 
@@ -2095,9 +2144,9 @@
 								if($rowcta[1]=='A')
 								{
 									$sqlver="
-									SELECT SUM(apropiacionini), SUM(adiciones), SUM(reducciones), SUM(trascredito), SUM(trascontracredito), SUM(apropiaciondef), SUM(disponibilidad), SUM(compromisos), SUM(obligaciones), SUM(pagos)
+									SELECT SUM(apropiacionini), SUM(adiciones), SUM(reducciones), SUM(trascredito), SUM(trascontracredito), SUM(apropiaciondef), SUM(disponibilidad), SUM(compromisos), SUM(obligaciones), SUM(pagos), seccpresupuestal 
 									FROM $nombretablatemporal
-									WHERE codigocuenta LIKE '$rowcta[0]%' AND unidadejecutora = '$rowredglobal[0]'";
+									WHERE codigocuenta LIKE '$rowcta[0]%' AND seccpresupuestal = '$codigo_sec'";
 									$resver = mysqli_query($linkbd,$sqlver);
 									$rowver = mysqli_fetch_row($resver);
 									if(($rowver[0] > 0) || ($rowver[1] > 0) || ($rowver[2] > 0) || ($rowver[3] > 0) || ($rowver[4] > 0) || ($rowver[5] > 0) || ($rowver[6] > 0) || ($rowver[7] > 0) || ($rowver[8] > 0) || ($rowver[9] > 0))
@@ -2111,7 +2160,7 @@
 											<td style='width:10%;' title='Cuenta'>$rowcta[0]</td>
 											<td title='Descripción'>$rowcta[2]</td>
 											<td title='Vigencia Gasto'>-</td>
-											<td title='Sección Presupuestal'>$rowredglobal[0]</td>
+											<td title='Sección Presupuestal'>$rowver[10]</td>
 											<td title='Programatico MGA'>-</td>
 											<td title='CPC'>-</td>
 											<td title='Fuente'>-</td>
@@ -2136,9 +2185,9 @@
 								else
 								{
 									$sqlver="
-									SELECT id, codigocuenta, nombrecuenta, unidadejecutora, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2, SUM(disponibilidad), SUM(apropiacionini), SUM(apropiaciondef), SUM(adiciones), SUM(reducciones), SUM(trascredito), SUM(trascontracredito)
+									SELECT id, codigocuenta, nombrecuenta, unidadejecutora, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2, SUM(disponibilidad), SUM(apropiacionini), SUM(apropiaciondef), SUM(adiciones), SUM(reducciones), SUM(trascredito), SUM(trascontracredito), seccpresupuestal
 									FROM $nombretablatemporal
-									WHERE codigocuenta = '$rowcta[0]' AND unidadejecutora = '$rowredglobal[0]'
+									WHERE codigocuenta = '$rowcta[0]' AND seccpresupuestal = '$codigo_sec'
 									GROUP BY codigocuenta, unidadejecutora,  programatico2, bpin, cpc2, fuente2,  vigenciagastos
 									ORDER BY unidadejecutora, vigenciagastos, id ASC";
 									$resver = mysqli_query($linkbd,$sqlver);
@@ -2161,7 +2210,7 @@
 											<td style='width:10%;' title='Cuenta'>$rowver[1]</td>
 											<td title='Descripción'>$rowver[2]</td>
 											<td title='Vigencia Gasto'>$rowver[4]</td>
-											<td title='Sección Presupuestal'>$rowver[3]</td>
+											<td title='Sección Presupuestal'>$rowver[25]</td>
 											<td title='Programatico MGA'>$rowver[17] ($rowver[5])</td>
 											<td title='CPC'>$rowver[16] ($rowver[7])</td>
 											<td title='Fuente'>$rowver[15] ($rowver[8])</td>

@@ -56,19 +56,19 @@
 	$objPHPExcel->getActiveSheet()->getStyle('A2:V2')->applyFromArray($borders);
 	$objPHPExcel->setActiveSheetIndex(0)
 			->setCellValue('A2', 'CUENTA')
-			->setCellValue('B2', utf8_encode('DESCRIPCIÓN'))
+			->setCellValue('B2', utf8_encode('DESCRIPCIï¿½N'))
 			->setCellValue('C2', 'VIGENCIA DEL GASTO')
-			->setCellValue('D2', utf8_encode('SECCIÓN PRESUPUESTAL'))
+			->setCellValue('D2', utf8_encode('SECCIï¿½N PRESUPUESTAL'))
 			->setCellValue('E2', 'PROGRAMATICO MGA')
 			->setCellValue('F2', 'CPC')
-			->setCellValue('G2', utf8_encode('FUENTES DE FINANCIACIÓN'))
+			->setCellValue('G2', utf8_encode('FUENTES DE FINANCIACIï¿½N'))
 			->setCellValue('H2', 'BPIN')
 			->setCellValue('I2', 'SITUACION DE FONDOS')
 			->setCellValue('J2', 'POLITICA PUBLICA')
 			->setCellValue('K2', 'TERCEROS CHIP')
 			->setCellValue('L2', 'INICIAL')
-			->setCellValue('M2', utf8_encode('ADICIÓN'))
-			->setCellValue('N2', utf8_encode('REDUCCIÓN'))
+			->setCellValue('M2', utf8_encode('ADICIï¿½N'))
+			->setCellValue('N2', utf8_encode('REDUCCIï¿½N'))
 			->setCellValue('O2', 'CREDITO')
 			->setCellValue('P2', 'CONTRACREDITO')
 			->setCellValue('Q2', 'DEFINITIVO')
@@ -79,8 +79,9 @@
 			->setCellValue('V2', 'SALDO');
 	$i=3;
 	$nombretablatemporal = $_SESSION['tablatemporal']."EP";
-	if($_POST['secpresupuestal']=='0'){$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal ORDER BY id ASC";}
-	else {$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal WHERE codigo = '".$_POST['secpresupuestal']."'";}
+	$codigo_sec = str_pad($_POST['secpresupuestal'], 2, '0', STR_PAD_LEFT);
+	if($_POST['unidad_ejecutora']=='0'){$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal ORDER BY id ASC";}
+	else {$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal WHERE codigo = '".$_POST['unidad_ejecutora']."'";}
 	$resredglobal = mysqli_query($linkbd,$sqlredglobal);
 	while ($rowredglobal = mysqli_fetch_row($resredglobal))
 	{
@@ -104,7 +105,7 @@
 					$sqlver="
 					SELECT SUM(apropiacionini), SUM(adiciones), SUM(reducciones), SUM(trascredito), SUM(trascontracredito), SUM(apropiaciondef), SUM(disponibilidad), SUM(compromisos), SUM(obligaciones), SUM(pagos)
 					FROM $nombretablatemporal
-					WHERE codigocuenta LIKE '$rowcta[0]%' AND unidadejecutora = '$rowredglobal[0]'";
+					WHERE codigocuenta LIKE '$rowcta[0]%' AND seccpresupuestal = '$codigo_sec' ";
 					$resver = mysqli_query($linkbd,$sqlver);
 					$rowver = mysqli_fetch_row($resver);
 					if(($rowver[0] > 0) || ($rowver[1] > 0) || ($rowver[2] > 0) || ($rowver[3] > 0) || ($rowver[4] > 0) || ($rowver[5] > 0) || ($rowver[6] > 0) || ($rowver[7] > 0) || ($rowver[8] > 0) || ($rowver[9] > 0))
@@ -150,7 +151,7 @@
 					$sqlver="
 					SELECT id, codigocuenta, nombrecuenta, unidadejecutora, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2, SUM(disponibilidad), SUM(apropiacionini), SUM(apropiaciondef), SUM(adiciones), SUM(reducciones), SUM(trascredito), SUM(trascontracredito)
 					FROM $nombretablatemporal
-					WHERE codigocuenta = '$rowcta[0]' AND unidadejecutora = '$rowredglobal[0]'
+					WHERE codigocuenta = '$rowcta[0]' AND seccpresupuestal = '$codigo_sec'
 					GROUP BY codigocuenta, unidadejecutora, programatico2,	 bpin, cpc2, fuente2, bpin, vigenciagastos
 					ORDER BY unidadejecutora, vigenciagastos, id ASC";
 					$resver = mysqli_query($linkbd,$sqlver);
