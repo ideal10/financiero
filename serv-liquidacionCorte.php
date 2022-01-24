@@ -322,7 +322,7 @@
 					$rangoConsumo = $rowParametros[0];
 					$aplicaInteres = $rowParametros[1];
 
-					if($validacionCorteActivo == false)
+					if($validacionCorteActivo == true)
 					{
 						$numeroTipoMovimiento = $_POST['tipoMovimiento'];
 						$contFacturacion = selconsecutivo('srvcortes_detalle','numero_facturacion');
@@ -397,23 +397,23 @@
 
 									if ($rowAsignacionServicio[2] == 'S')
 									{
+                                        $subsidioCargoFijo = 0;
+                                        $contribucionCargoFijo = 0;
+
 										$sqlCargoFijo = "SELECT costo_unidad, subsidio, contribucion FROM srvcargo_fijo WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowCliente[2]' AND estado = 'S'";
 										$resCargoFijo = mysqli_query($linkbd,$sqlCargoFijo);
 										$rowCargoFijo = mysqli_fetch_row($resCargoFijo);
 
-										if ($rowCargoFijo[1] > 0)
+										if ($rowCargoFijo[1] > 0 || $rowCargoFijo[2] > 0)
 										{
 											$subsidioCargoFijo = $rowCargoFijo[1] / 100;
 											$subsidioCargoFijo = $rowCargoFijo[0] * $subsidioCargoFijo;
-											$contribucionCargoFijo = 0;
-										}
-										else if ($rowCargoFijo[2] > 0)
-										{
-											$contribucionCargoFijo = $rowCargoFijo[2] / 100;
+
+                                            $contribucionCargoFijo = $rowCargoFijo[2] / 100;
 											$contribucionCargoFijo = $rowCargoFijo[0] * $contribucionCargoFijo;
-											$subsidioCargoFijo = 0;
 										}
-										else if ($rowCargoFijo[1] == 0 && $rowCargoFijo[2] == 0)
+
+										if ($rowCargoFijo[1] == 0 && $rowCargoFijo[2] == 0)
 										{
 											$subsidioCargoFijo = 0;
 											$contribucionCargoFijo = 0;
@@ -430,6 +430,9 @@
 									}
 									else if($rowAsignacionServicio[2] == 'N')
 									{
+                                        $subsidioCargoFijo = 0;
+                                        $contribucionCargoFijo = 0;
+
 										$id_cliente[] 		  = $rowCliente[0];
 										$numero_facturacion[] = $contFacturacion;
 										$tipoMovimiento[]	  = $_POST['tipoMovimiento'];
@@ -471,8 +474,6 @@
 												}									
 												
 												$totalUnitario = 0;
-												$porcentajeSubsidioConsumo = 0;
-												$porcentajeContribucionConsumo = 0;
 	
 												if ($consumoRestante < 0)
 												{
@@ -489,11 +490,17 @@
 	
 													if ($rowTarifas[3] > 0)
 													{
-														$porcentajeContribucionConsumo = $rowTarifas[2] / 100;
+														$porcentajeContribucionConsumo = $rowTarifas[3] / 100;
 														$totalContribucionConsumo += $totalUnitario * $porcentajeContribucionConsumo;
 														$totalSubsidioConsumo = 0;
 													}
 													
+                                                    if ($rowTarifas[2] == 0 &&  $rowTarifas[3] == 0)
+                                                    {
+                                                        $totalSubsidioConsumo = 0;
+                                                        $totalContribucionConsumo = 0;
+                                                    }
+
 													$band = 1;
 												}
 												else
@@ -510,7 +517,7 @@
 													
 													if ($rowTarifas[3] > 0)
 													{
-														$porcentajeContribucionConsumo = $rowTarifas[2] / 100;
+														$porcentajeContribucionConsumo = $rowTarifas[3] / 100;
 														$totalContribucionConsumo += $totalUnitario * $porcentajeContribucionConsumo;
 														$totalSubsidioConsumo = 0;
 													}
@@ -566,6 +573,9 @@
 									}	
 									else if ($rowAsignacionServicio[3] == 'N')
 									{
+                                        $totalSubsidioConsumo = 0;
+                                        $totalContribucionConsumo = 0;
+
 										$id_cliente[] 		  = $rowCliente[0];
 										$numero_facturacion[] = $contFacturacion;
 										$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
@@ -589,7 +599,6 @@
 												
 
 									//Subsidios
-									
 									$totalSubsidio = 0;
 									$totalSubsidio = $subsidioCargoFijo + $totalSubsidioConsumo;
 
@@ -1266,8 +1275,6 @@
 								break;								
 							}
 						}
-						
-						
 					}
 					else
 					{
