@@ -218,8 +218,8 @@
 					if(itemfuncionarios($_POST['idfun'],'35') == ''){$_POST['porpe'] = buscaporcentajeparafiscalglobal('25');}
 					else {$_POST['porpe'] = itemfuncionarios($_POST['idfun'],'35');;}
 					if(itemfuncionarios($_POST['idfun'],'36') == ''){$_POST['porccf'] = buscaporcentajeparafiscalglobal('28');}
-					else {$_POST['porccf'] = itemfuncionarios($_POST['idfun'],'37');;}
-					if(itemfuncionarios($_POST['idfun'],'37') == ''){$_POST['poricbf'] = buscaporcentajeparafiscalglobal('30');}
+					else {$_POST['porccf'] = itemfuncionarios($_POST['idfun'],'36');;}
+					if(itemfuncionarios($_POST['idfun'],'36') == ''){$_POST['poricbf'] = buscaporcentajeparafiscalglobal('30');}
 					else {$_POST['poricbf'] = itemfuncionarios($_POST['idfun'],'37');}
 					if(itemfuncionarios($_POST['idfun'],'38') == ''){$_POST['porsena'] = buscaporcentajeparafiscalglobal('31');}
 					else {$_POST['porsena'] = itemfuncionarios($_POST['idfun'],'38');}
