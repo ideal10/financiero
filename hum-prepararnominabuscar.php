@@ -129,6 +129,8 @@
 				}
 				if($_POST['vardeshacer']!="")
 				{
+					$sqlnv = "UPDATE hum_novedadespagos_cab SET prenomina = '0' WHERE prenomina='".$_POST['iddeshacer']."'";
+					mysqli_query($linkbd,$sqlnv);
 					$sqlr ="DELETE FROM hum_prenomina WHERE codigo = '".$_POST['iddeshacer']."'";
 					mysqli_query($linkbd,$sqlr);
 					$sqlr ="DELETE FROM hum_prenomina_det WHERE codigo = '".$_POST['iddeshacer']."'";
@@ -221,8 +223,8 @@
 							<td class='titulos2' >Mes</td>
 							<td class='titulos2' style='width:8%'>Vigencia</td>
 							<td class='titulos2' style='width:8%'>Funcionarios</td>
-							<td class='titulos2' style='width:8%'>Vacaciones</td>
 							<td class='titulos2' style='width:8%'>Incapasidades</td>
+							<td class='titulos2' style='width:8%'>Vacaciones</td>
 							<td class='titulos2' style='width:5%;text-align:center;'>Editar</td>
 							<td class='titulos2'  colspan='2' style='width:8%;'>Estado</td>
 							<td class='titulos2' style='width:5%'>Deshacer</td>
@@ -257,12 +259,12 @@
 						}
 						else
 						{
-							$imgedi = "<img src='imagenes/find02.png' title='Visualizar' class='icoop' onClick=\"location.href='hum-prepararnominaeditar.php?idpre=$row[0]'\"/>";
+							$imgedi = "<img src='imagenes/find02.png' title='Visualizar' class='icoop' onClick=\"\"/>";
 							$imgdes = "<img src='imagenes/flechadesd.png' title='Deshacer No: $row[0]' class='icoop'/>";
 							$cargaclick="onClick=\"location.href='hum-prepararnominaeditar.php?idpre=$row[0]'\"";
 						}
 						echo "
-						<tr class='$iter' style='text-transform:uppercase' >
+						<tr class='$iter' style='text-transform:uppercase' onDblClick=\"location.href='hum-prepararnominaeditar.php?idpre=$row[0]'\">
 							<td style='text-align:center;'>$row[0]&nbsp;</td>
 							<td style='text-align:center;'>$row[1]</td>
 							<td>".mesletras($row[2])."</td>

@@ -387,8 +387,10 @@
 											</tr>";
 							//if($_POST[funcionarios01]!="")
 							{
-								$iter = 'saludo1b';
-								$iter2 = 'saludo2b';
+								//$iter = 'saludo1b';
+								//$iter2 = 'saludo2b';
+								$iter = 'saludo1a';
+								$iter2 = 'saludo2';
 								$x = 0;
 								$sqlrf = "SELECT idfun, documento, mes, vigencia, dias FROM hum_novedadespagos WHERE codigo = '".$_POST['novepagos']."' AND tipo = '$vtiponum[$xtipos]' ORDER BY id";
 								$respf = mysqli_query($linkbd,$sqlrf);
@@ -466,6 +468,7 @@
 											<input type='hidden' name='parl01[]' value='".$_POST['parl01'][$x]."'/>
 											<input type='hidden' name='ppar01[]' value='".$_POST['ppar01'][$x]."'/>
 											<input type='hidden' name='retiro01[]' value='".$_POST['retiro01'][$x]."'/>
+											<input type='hidden' name='devengado[]' value='".$_POST['devengado'][$x]."' >
 											<tr class='$iter' style='text-transform:uppercase'>
 												<td style='text-align:right;'>".($x+1)."</td>
 												<td style='text-align:right;'>$rowf[0]&nbsp;</td>
@@ -478,7 +481,7 @@
 												<td style='text-align:right;'><input type='text' name='diast[]' value='".$_POST['diast'][$x]."' style='text-align:right; width:100%;font-size:9px;' class='inpnovisibles' readonly/></td>
 												<td style='text-align:right;'>$diasinca&nbsp;</td>
 												<td style='text-align:right;'>$diasvaca&nbsp;</td>
-												<td style='text-align:right;'><input type='text' name='devengado[]' value='".$_POST['devengado'][$x]."' style='text-align:right; width:100%;font-size:9px;' class='inpnovisibles' readonly/></td>
+												<td style='text-align:right;'>$ ".number_format($_POST['devengado'][$x],0)."&nbsp;</td>
 												<td style='text-align:center;'><img class='icoop' $imgsema onClick=\"cambiosema('psal01','$x');\"/></td>
 												<td style='text-align:center;'><img class='icoop' $imgsemb onClick=\"cambiosema('peps01','$x');\"/></td>
 												<td style='text-align:center;'><img class='icoop' $imgsemc onClick=\"cambiosema('ppen01','$x');\"/></td>
@@ -545,8 +548,10 @@
 							//if($_POST[$nomv]!="")
 							{
 								$x=0;
-								$iter='saludo1b';
-								$iter2='saludo2b';
+								//$iter = 'saludo1b';
+								//$iter2 = 'saludo2b';
+								$iter = 'saludo1a';
+								$iter2 = 'saludo2';
 								$sqlrf="SELECT idfun, documento, mes, vigencia, dias, valorb, valord FROM hum_novedadespagos WHERE codigo = '".$_POST['novepagos']."' AND tipo = '$vtiponum[$xtipos]' ORDER BY id";
 								$respf = mysqli_query($linkbd,$sqlrf);
 								while ($rowf = mysqli_fetch_row($respf))
@@ -616,6 +621,7 @@
 											<input type='hidden' name='ppen".$vtiponum[$xtipos]."[]' value='".$_POST['ppen'.$vtiponum[$xtipos]][$x]."'/>
 											<input type='hidden' name='parl".$vtiponum[$xtipos]."[]' value='".$_POST['parl'.$vtiponum[$xtipos]][$x]."'/>
 											<input type='hidden' name='ppar".$vtiponum[$xtipos]."[]' value='".$_POST['ppar'.$vtiponum[$xtipos]][$x]."'/>
+											<input type='hidden' name='valasig".$vtiponum[$xtipos]."[]' value='".$_POST["valasig".$vtiponum[$xtipos]][$x]."'>
 											<tr class='$iter' style='text-transform:uppercase'>
 												<td>".($x+1)."</td>
 												<td>$rowf[0]</td>
@@ -625,7 +631,7 @@
 												<td>".itemfuncionarios($rowf[0],'23')."</td>
 												<td style='text-align:right;'>$ ".number_format($rowf[5],0)."</td>
 												<td style='text-align:right;'><input type='text' name='hordias".$vtiponum[$xtipos]."[]' value='".$_POST["hordias".$vtiponum[$xtipos]][$x]."' style='text-align:right; width:100%' class='inpnovisibles' readonly/></td>
-												<td style='text-align:right;'><input type='text' name='valasig".$vtiponum[$xtipos]."[]' value='".$_POST["valasig".$vtiponum[$xtipos]][$x]."' style='text-align:right; width:100%' class='inpnovisibles' readonly/></td>
+												<td style='text-align:right;'>$ ".number_format($_POST["valasig".$vtiponum[$xtipos]][$x],0)."</td>
 												<td style='text-align:center;'><img class='icoop' $imgsema onClick=\"cambiosema('psal$vtiponum[$xtipos]','$x');\"/></td>
 												<td style='text-align:center;'><img class='icoop' $imgsemb onClick=\"cambiosema('peps$vtiponum[$xtipos]','$x');\"/></td>
 												<td style='text-align:center;'><img class='icoop' $imgsemc onClick=\"cambiosema('ppen$vtiponum[$xtipos]','$x');\"/></td>
