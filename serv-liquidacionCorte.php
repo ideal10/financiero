@@ -322,7 +322,7 @@
 					$rangoConsumo = $rowParametros[0];
 					$aplicaInteres = $rowParametros[1];
 
-					if($validacionCorteActivo == true)
+					if($validacionCorteActivo == false)
 					{
 						$numeroTipoMovimiento = $_POST['tipoMovimiento'];
 						$contFacturacion = selconsecutivo('srvcortes_detalle','numero_facturacion');
