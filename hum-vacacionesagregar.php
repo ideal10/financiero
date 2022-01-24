@@ -216,9 +216,9 @@
 					<td class="saludo1">No. Resoluci&oacute;n:</td>
 					<td><input type="text" name="incaeps" id="incaeps" value="<?php echo $_POST['incaeps']?>" style="width:98%;"/></td>
 					<td class="saludo1">Fecha Inicial:</td>
-					<td><input type="text" name="fechai" value="<?php echo $_POST['fechai']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/></td>
+					<td><input type="text" name="fechai" value="<?php echo $_POST['fechai']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:100%;" class="colordobleclik" onDblClick="displayCalendarFor('fc_1198971545');" autocomplete="off" onChange=""></td>
 					<td class="saludo1">Fecha Final:</td>
-					<td><input type="text" name="fechaf" value="<?php echo $_POST['fechaf']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"/></td> 
+					<td><input type="text" name="fechaf" value="<?php echo $_POST['fechaf']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY"  style="width:100%;" class="colordobleclik" onDblClick="displayCalendarFor('fc_1198971546');" autocomplete="off" onChange=""></td>
 				</tr>
 				<tr>
 					<td class="saludo1">Salario Basico:</td>
@@ -279,7 +279,7 @@
 					</td>
 				</tr>
 				<tr>
-					<td style="height:35px;"><em class="botonflecha" onClick="fagregar();">Agragar</em></td>
+					<td style="height:35px;"><em class="botonflechaverde" onClick="fagregar();">Agragar</em></td>
 				</tr>
 			</table>
 			<input type="hidden" name="codfun" id="codfun" value="<?php echo $_POST['codfun']?>">

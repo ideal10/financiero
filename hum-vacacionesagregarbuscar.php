@@ -178,7 +178,7 @@
 				<tr>
 					<td class="saludo1" style="width:3cm;">Funcionario:</td>
 					<td style="width:30%;"><input type="search" style="width:100%; height:30px;" name="numero" id="numero" value="<?php echo $_POST['numero'];?>" /></td>
-					<td colspan="2" style="padding-bottom:0px"><em class="botonflecha" onClick="document.form2.submit();">Buscar</em></td>
+					<td colspan="2" style="padding-bottom:0px"><em class="botonflechaverde" onClick="document.form2.submit();">Buscar</em></td>
 					<td colspan="2"></td>
 				</tr>
 			</table>

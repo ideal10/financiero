@@ -179,7 +179,7 @@
 				<tr>
 					<td class="saludo1" style='width:3cm;'>::Funcionario:</td>
 					<td style="width:30%;"><input type="search" name="nombrefun" id="nombrefun" value="<?php echo @$_POST['nombrefun'];?>" style="width:100%;"/></td>
-					<td style="padding-bottom:0px;height:35px;"><em class="botonflecha"  onClick="document.form2.submit();">Buscar</em></td>
+					<td style="padding-bottom:0px;height:35px;"><em class="botonflechaverde" onClick="document.form2.submit();">Buscar</em></td>
 					<td colspan="2"></td>
 				</tr>
 			</table>

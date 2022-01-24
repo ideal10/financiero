@@ -21,8 +21,8 @@
   			<tr>
 				<td style="text-align:center">
 				<br>
-					<em  name="aceptar" id="aceptar" class="botonflecha" onClick=" parent.respuestaconsulta('S','<?php echo $_GET[idresp];?>');parent.despliegamodalm('hidden');" >Aceptar</em>
-					<em name="cancelar" id="cancelar" class="botonflecha" onClick='parent.respuestaconsulta("N","<?php echo $_GET[idresp];?>");parent.despliegamodalm("hidden");' >Cancelar</em>
+					<em  name="aceptar" id="aceptar" class="botonflechaverde" onClick=" parent.respuestaconsulta('S','<?php echo $_GET[idresp];?>');parent.despliegamodalm('hidden');" >Aceptar</em>
+					<em name="cancelar" id="cancelar" class="botonflecharoja" onClick='parent.respuestaconsulta("N","<?php echo $_GET[idresp];?>");parent.despliegamodalm("hidden");' >Cancelar</em>
 				</td>
     		</tr>
   		</table>

@@ -171,7 +171,7 @@
 					<td>
 						<input type="search" name="nombre" id="nombre" value="<?php echo @$_POST['nombre'];?>" style='width:100%;'/>
 					</td>
-					<td colspan="2" style="padding-bottom:0px;height:35px;"><em class="botonflecha" onClick="limbusquedas();">Buscar</em></td>
+					<td colspan="2" style="padding-bottom:0px;height:35px;"><em class="botonflechaverde" onClick="limbusquedas();">Buscar</em></td>
 				</tr> 
 			</table>
 			<div class="subpantallac5" style="height:67%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">

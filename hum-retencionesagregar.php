@@ -14,7 +14,7 @@
 <html lang="es">
 	<head>
 		<meta charset="utf-8">
-		<meta http-equiv="X-UA-Compatible" content="ie=edge"/>
+		<meta http-equiv="X-UA-Compatible" content="ie=edge">
 		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -164,7 +164,7 @@
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:4cm;">Fecha registro:</td>
-					<td style="width:12%"><input type="text" name="fecha" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style="width:100%;" class="colordobleclik" onDblClick="displayCalendarFor('fc_1198971545');"></td>
+					<td style="width:12%"><input type="text" name="fecha" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style="width:100%;" class="colordobleclik" onDblClick="displayCalendarFor('fc_1198971545');" autocomplete="off" onChange=""></td>
 					<td class="tamano01" style="width:3.5cm;">Tipo Retenci&oacute;n:</td>
 					<td colspan="7">
 						<select name="tiporete" id="tiporete" style="width:100%;" >
@@ -209,7 +209,7 @@
 									if($_POST['periodo'] == $row[0])
 									{
 										echo "<option value='$row[0]' SELECTED>$row[1]</option>";
-										$_POST['nmes']=$tablameses[$x]['nombre'];
+										$_POST['nmes'] = $row[1];
 									}
 									else{echo "<option value='$row[0]'>$row[1]</option>";}
 								}
@@ -221,9 +221,9 @@
 					<td><input type="text" name="vigencia" id="vigencia" value="<?php echo $_POST['vigencia']?>" onKeyUp="return tabular(event,this)" readonly></td>
 					<td></td>
 				</tr>
-				<tr><td colspan="2" style="padding-bottom:0px;height:35px;"><em class="botonflecha" onClick="fagregar();">Agregar</em></td></tr>
+				<tr><td colspan="2" style="padding-bottom:0px;height:35px;"><em class="botonflechaverde" onClick="fagregar();">Agregar</em></td></tr>
 			</table>
-			<div class="subpantalla" style="height:50.5%; width:99.5%;overflow-x:hidden;">
+			<div class="subpantalla" style="height:47%; width:99.5%;overflow-x:hidden;">
 				<table class="inicio">
 					<tr><td class="titulos" colspan="9">Retenciones Asignadas a Funcionarios</td></tr>
 					<tr>
