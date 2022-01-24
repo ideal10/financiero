@@ -95,7 +95,16 @@
 				$dirweb=utf8_encode(strtoupper($row[3]));
 				$coemail=utf8_encode(strtoupper($row[2]));
 			}
-			
+
+			$linkbd_v7=conectar_v7();
+			$sqlrUriario = "SELECT nom_usu FROM usuarios WHERE usu_usu = '$_POST[usuario_elaboro]'";
+			$resUsuario = mysqli_query($linkbd_v7, $sqlrUriario);
+			$rowUsuario = mysqli_fetch_row($resUsuario);
+
+			$this->SetY(-25);
+			$this->SetFont('helvetica','I',8);
+			$this->Cell(0, 0, 'Elaboró: '.$rowUsuario[0], 0, false, 'L',  0, '', 0, false, 'T', 'M');
+
 			$this->SetY(-16);
 			$this->SetFont('helvetica', 'BI', 8);
 			$txt = <<<EOD
