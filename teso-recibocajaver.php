@@ -156,7 +156,7 @@
 			}
  			$sqlr="select * from tesoreciboscaja where id_recibos=$_POST[idcomp]";
  			$res=mysqli_query($linkbd,$sqlr); 
-			while($r=mysqli_fetch_row($res)) {$_POST['tiporec']=$r[10]; }
+			while($r=mysqli_fetch_row($res)) {$_POST['tiporec']=$r[10]; $_POST['usuario_elaboro'] = $r[12];}
 			switch($_POST['tiporec']) 
   	 		{
 	  			case 1: //Predial
@@ -379,6 +379,7 @@
 			<input type="hidden" name="vcobrorecibo" value="<?php echo $_POST['vcobrorecibo']?>" >
  			<input type="hidden" name="tcobrorecibo" value="<?php echo $_POST['tcobrorecibo']?>" > 
   			<input type="hidden" name="codcatastral"  value="<?php echo $_POST['codcatastral']?>" >
+  			<input type="hidden" name="usuario_elaboro"  value="<?php echo $_POST['usuario_elaboro']?>" >
 
     		<div class="tabsic" style="height:36%; width:99.6%;">
 				<div class="tab">

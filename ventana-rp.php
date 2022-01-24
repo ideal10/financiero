@@ -111,7 +111,6 @@
 							WHERE rp.vigenciacdp = '".$_POST['vigenciatem']."' AND rp.estado='S' AND dc.consvigencia IS null AND dc.vigencia IS null $crit1 AND rp.fecha BETWEEN '$fechai' AND '$fechaf' ORDER BY rp.consvigencia ASC";
 						}
 					}
-					
 					$resp = mysqli_query($linkbd,$sqlr);
 					$tresultados = mysqli_num_rows($resp);
 					$con=1;

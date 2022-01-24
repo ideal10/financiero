@@ -335,7 +335,7 @@
 							{
 								$con2 = $con + $_POST['numpos'];
 
-								if($row[5] == 'S')
+								if($row[7] == 'S')
 								{
 									$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";
 									$coloracti="#0F0";

@@ -32,7 +32,6 @@
 					parent.document.getElementById(''+tnomserv).value=nomserv
 				}
 
-				parent.document.getElementById('unidadMedida').value = unidad_medida;
 				parent.document.form2.submit();
 				parent.despliegamodal2("hidden");
 			}

@@ -50,7 +50,6 @@
 			}
 			function eliminar(variable)
 			{
-				alert(variable);
 				if (confirm("Esta Seguro de Eliminar"))
 				{
 					document.form2.elimina.value=variable;
@@ -392,6 +391,7 @@
 							  }
 							  $co="zebra1";
 						  	  $co2="zebra2";
+							$_POST[ultimo] = '';
 							  $tam=count($_POST[dvigencias]);
 								for($x=0; $x<$tam; $x++)
 								{
