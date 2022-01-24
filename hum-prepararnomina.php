@@ -365,7 +365,8 @@
 									</table>
 									<div class='subpantalla1' style='height:90%; width:99.6%;overflow-x:hidden'>
 										<table class='inicio' align='center'>
-											<tr  class='titulos2' style='text-align:center;'>
+											<tr class='titulos2' style='text-align:center;'>
+												<td class='titulos2' style='width:3%'>Nº</td>
 												<td style='width:3%'>ID</td>
 												<td style='width:6%'>DOCUMENTO</td>
 												<td>NOMBRE</td>
@@ -466,7 +467,8 @@
 											<input type='hidden' name='ppar01[]' value='".$_POST['ppar01'][$x]."'/>
 											<input type='hidden' name='retiro01[]' value='".$_POST['retiro01'][$x]."'/>
 											<tr class='$iter' style='text-transform:uppercase'>
-												<td style='text-align:right;'>$row[0]&nbsp;</td>
+												<td style='text-align:right;'>".($x+1)."</td>
+												<td style='text-align:right;'>$rowf[0]&nbsp;</td>
 												<td style='text-align:right;'>".number_format(itemfuncionarios($rowf[0],'6'),0)."&nbsp;</td>
 												<td>".itemfuncionarios($rowf[0],'7')."</td>
 												<td>".itemfuncionarios($rowf[0],'2')."</td>
@@ -525,6 +527,7 @@
 									<div class='subpantalla1' style='height:90%; width:99.6%;overflow-x:hidden'>
 										<table class='inicio' align='center'>
 											<tr style='text-align:center;'>
+												<td class='titulos2' style='width:3%'>Nº</td>
 												<td class='titulos2' style='width:3%'>ID</td>
 												<td class='titulos2' style='width:6%'>DOCUMENTO</td>
 												<td class='titulos2' >NOMBRE</td>
@@ -614,7 +617,8 @@
 											<input type='hidden' name='parl".$vtiponum[$xtipos]."[]' value='".$_POST['parl'.$vtiponum[$xtipos]][$x]."'/>
 											<input type='hidden' name='ppar".$vtiponum[$xtipos]."[]' value='".$_POST['ppar'.$vtiponum[$xtipos]][$x]."'/>
 											<tr class='$iter' style='text-transform:uppercase'>
-												<td>$row[0]</td>
+												<td>".($x+1)."</td>
+												<td>$rowf[0]</td>
 												<td>".itemfuncionarios($rowf[0],'6')."</td>
 												<td>".itemfuncionarios($rowf[0],'7')."</td>
 												<td>".itemfuncionarios($rowf[0],'2')."</td>
@@ -650,6 +654,8 @@
 						$consec = selconsecutivo('hum_prenomina','codigo');
 						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
 						$fechap="$fecha[3]-$fecha[2]-$fecha[1]";
+						$sqlnv = "UPDATE hum_novedadespagos_cab SET prenomina = '$consec' WHERE id='".$_POST['novepagos']."'";
+						mysqli_query($linkbd,$sqlnv);
 						$sqlrg="INSERT INTO hum_prenomina (codigo, fecha, mes, vigencia, num_liq, tipo_mov, user, estado) VALUES ('$consec', '$fechap', '".$_POST['periodo']."', '".$_POST['vigencia']."', '0', '201', '".$_SESSION["nickusu"]."', 'S')";
 						if (mysqli_query($linkbd,$sqlrg))
 						{
