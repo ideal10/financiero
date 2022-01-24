@@ -156,19 +156,19 @@
 		<form name="form2" method="post" action="">
 			<?php
 				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
-				if(!$_POST['oculto'])
+				if($_POST['oculto']=='')
 				{
 					$consec = selconsecutivo('hum_vacaciones','num_vaca');
 	 				$_POST['idcomp'] = $consec;
-					$_POST['fecha'] = date("Y-m-d");
+					$_POST['fecha'] = date("d/m/Y");
 					$_POST['vigenciat'] = $vigusu;
 					$sqlr = "SELECT salario FROM admfiscales WHERE vigencia = '$vigusu'";
 					$resp = mysqli_query($linkbd,$sqlr);
 					while ($row =mysqli_fetch_row($resp)){$_POST['salmin'] = $row[0];}
 					$_POST['swibc'] = 'S';
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha'],$fecha1);
+					$_POST['vigenciat'] = $fecha1[3];
 				}
-				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
-				$_POST['vigenciat'] = $fecha[3];
 				if($_POST['bt'] == '1')
 				{
 					$nresul = buscatercero($_POST['tercero']);
@@ -201,7 +201,7 @@
 					<td class="saludo1" style="width:3.5cm;">No Vacaciones:</td>
 					<td style="width:12%"><input name="idcomp" id="idcomp" type="text" value="<?php echo $_POST['idcomp']?>" style="width:98%;" readonly></td>
 					<td class="saludo1" style="width:4cm;">Fecha Registro:</td>
-					<td style="width:12%"><input type="date" name="fecha" value="<?php echo $_POST['fecha']?>" style="width:98%;" readonly></td>
+					<td style="width:12%"><input type="text" name="fecha" value="<?php echo $_POST['fecha']?>" style="width:98%;" readonly></td>
 					<td class="saludo1" style="width:3.5cm;">Vigencia:</td>
 					<td style="width:14%"><input type="text" name="vigenciat" id="vigenciat" value="<?php echo $_POST['vigenciat'];?>" style="width:100%;" readonly></td>
 					<td rowspan="6" colspan="2" style="background:url(imagenes/vacaciones2.png); background-repeat:no-repeat; background-position:center; background-size: 60% 100%;" ></td>
@@ -434,7 +434,7 @@
 		<div id="bgventanamodal2">
 			<div id="ventanamodal2">
 				<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME>
-        	</div>
+			</div>
 		</div>
 	</body>
 </html>
