@@ -29,9 +29,22 @@
 			{
 				var rp = document.form2.rp.value;
 				var tercero = document.form2.ntercero.value;
-
-				if(rp != "" && tercero != ""){despliegamodalm('visible','4','Â¿Esta seguro que desea guardar?','1');}
-				else {despliegamodalm('visible','2','Faltan datos por ingresar');}
+				var retencion = document.form2.retencion.value;
+				var cuentasCont = document.getElementsByName('cuentaDebito[]');
+				var cuentaContable = true;
+				for(var x=0; x < cuentasCont.length; x++){
+					if(cuentasCont[x].value == ''){
+						cuentaContable = false;
+					}
+				}
+				
+				if(retencion != ""){
+					if(rp != "" && tercero != "" && cuentaContable){despliegamodalm('visible','4','¿Esta seguro que desea guardar?','1');}
+					else {despliegamodalm('visible','2','Faltan datos por ingresar');}
+				}else{
+					despliegamodalm('visible','2','Si no tiene retenciones, escoger no aplica en la pestaña de retenciones.');
+				}
+				
 			}
 			function despliegamodalm(_valor, _tip, msj, ask )
 			{
@@ -643,6 +656,7 @@
 								<td>
 									<select name="retencion" id="retencion" onChange="document.form2.submit();" onKeyUp="return tabular(event,this)" style="width:98%;height:30px;">
 										<option value="">Seleccione ...</option>
+										<option value="00" <?php if($_POST['retencion'] == '00'){echo "SELECTED";}?>>NO APLICA</option>
 										<?php
 											$sqlr="SELECT * FROM tesoretenciones WHERE estado='S'";
 											$res = mysqli_query($linkbd, $sqlr);
