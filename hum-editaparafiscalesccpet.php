@@ -202,11 +202,11 @@
 						$_POST['nominversion'][] = nomconceto($row[4],'IN');
 						$_POST['idinversiontemp'][] = $row[5];
 						$_POST['nominversiontemp'][] = nomconceto($row[5],'IT');
-						$_POST['idgastoscomer'] = $row[6];
-						$_POST['nomgastoscomer'] = nomconceto($row[6],'CP');
-						$_POST['idgastoscomertem'] = $row[7];
-						$_POST['nomgastoscomertem'] = nomconceto($row[7],'CT');
-						$_POST['idsector'][] = $row[7];
+						$_POST['idgastoscomerc'][] = $row[6];
+						$_POST['nomgastoscomerc'][] = nomconceto($row[6],'CP');
+						$_POST['idgastoscomerctem'][] = $row[7];
+						$_POST['nomgastoscomerctem'][] = nomconceto($row[7],'CT');
+						$_POST['idsector'][] = $row[8];
 						$cont = $cont + 1;
 					}
 				}
@@ -399,10 +399,10 @@
 							unset($_POST['nominversion'][$posi]);
 							unset($_POST['idinversiontemp'][$posi]);
 							unset($_POST['nominversiontemp'][$posi]);
-							unset($_POST['idgastoscomer'][$posi]);
-							unset($_POST['nomgastoscomer'][$posi]);
-							unset($_POST['idgastoscomertem'][$posi]);
-							unset($_POST['nomgastoscomertem'][$posi]);
+							unset($_POST['idgastoscomerc'][$posi]);
+							unset($_POST['nomgastoscomerc'][$posi]);
+							unset($_POST['idgastoscomerctem'][$posi]);
+							unset($_POST['nomgastoscomerctem'][$posi]);
 							unset($_POST['idsector'][$posi]);
 							$_POST['idfuncionamiento'] = array_values($_POST['idfuncionamiento']);
 							$_POST['nomfuncionamiento'] = array_values($_POST['nomfuncionamiento']);
@@ -412,10 +412,10 @@
 							$_POST['nominversion'] = array_values($_POST['nominversion']);
 							$_POST['idinversiontemp'] = array_values($_POST['idinversiontemp']); 
 							$_POST['nominversiontemp'] = array_values($_POST['nominversiontemp']);
-							$_POST['idgastoscomer'] = array_values($_POST['idgastoscomer']);
-							$_POST['nomgastoscomer'] = array_values($_POST['nomgastoscomer']);
-							$_POST['idgastoscomertem'] = array_values($_POST['idgastoscomertem']); 
-							$_POST['nomgastoscomertem'] = array_values($_POST['nomgastoscomertem']);
+							$_POST['idgastoscomerc'] = array_values($_POST['idgastoscomerc']);
+							$_POST['nomgastoscomerc'] = array_values($_POST['nomgastoscomerc']);
+							$_POST['idgastoscomerctem'] = array_values($_POST['idgastoscomerctem']); 
+							$_POST['nomgastoscomerctem'] = array_values($_POST['nomgastoscomerctem']);
 						}
 						if ($_POST['agregadet']=='1')
 						{
@@ -427,10 +427,10 @@
 							$_POST['nominversion'][]=$_POST['inversionnom'];
 							$_POST['idinversiontemp'][]=$_POST['invtemporal'];
 							$_POST['nominversiontemp'][]=$_POST['invtemporalnom'];
-							$_POST['idgastoscomer'][]=$_POST['gastoscomer'];
-							$_POST['nomgastoscomer'][]=$_POST['gastoscomernom'];
-							$_POST['idgastoscomertem'][]=$_POST['gastoscomertem'];
-							$_POST['nomgastoscomertem'][]=$_POST['gastoscomertemnom'];
+							$_POST['idgastoscomerc'][] = $_POST['gastoscomer'];
+							$_POST['nomgastoscomerc'][] = $_POST['gastoscomernom'];
+							$_POST['idgastoscomerctem'][] = $_POST['gastoscomertem'];
+							$_POST['nomgastoscomerctem'][] = $_POST['gastoscomertemnom'];
 							$_POST['idsector'][]=$_POST['sector'];
 							echo"
 							<script>
@@ -463,18 +463,18 @@
 							<input type='hidden' name='nominversion[]' value='".$_POST['nominversion'][$x]."'/>
 							<input type='hidden' name='idinversiontemp[]' value='".$_POST['idinversiontemp'][$x]."'/>
 							<input type='hidden' name='nominversiontemp[]' value='".$_POST['nominversiontemp'][$x]."'/>
-							<input type='hidden' name='idgastoscomer[]' value='".$_POST['idgastoscomer'][$x]."'/>
-							<input type='hidden' name='nomgastoscomer[]' value='".$_POST['nomgastoscomer'][$x]."'/>
-							<input type='hidden' name='idgastoscomertem[]' value='".$_POST['idgastoscomertem'][$x]."'/>
-							<input type='hidden' name='nomgastoscomertem[]' value='".$_POST['nomgastoscomertem'][$x]."'/>
+							<input type='hidden' name='idgastoscomerc[]' value='".$_POST['idgastoscomerc'][$x]."'/>
+							<input type='hidden' name='nomgastoscomerc[]' value='".$_POST['nomgastoscomerc'][$x]."'/>
+							<input type='hidden' name='idgastoscomerctem[]' value='".$_POST['idgastoscomerctem'][$x]."'/>
+							<input type='hidden' name='nomgastoscomerctem[]' value='".$_POST['nomgastoscomerctem'][$x]."'/>
 							<input type='hidden' name='idsector[]' value='".$_POST['idsector'][$x]."'/>
 							<tr class='$iter'>
 								<td>".$_POST['nomfuncionamiento'][$x]."</td>
 								<td>".$_POST['nomfuncionamientotemp'][$x]."</td>
 								<td>".$_POST['nominversion'][$x]."</td>
 								<td>".$_POST['nominversiontemp'][$x]."</td>
-								<td>".$_POST['nomgastoscomer'][$x]."</td>
-								<td>".$_POST['nomgastoscomertem'][$x]."</td>
+								<td>".$_POST['nomgastoscomerc'][$x]."</td>
+								<td>".$_POST['nomgastoscomerctem'][$x]."</td>
 								<td>".$_POST['idsector'][$x]."</td>
 								<td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
 							</tr>";
@@ -506,7 +506,7 @@
 						for($x = 0; $x < count($_POST['idfuncionamiento']); $x++)
 						{
 							$numid_det = selconsecutivo('humparafiscalesccpet_det','id_det');
-							$sqlr="INSERT INTO humparafiscalesccpet_det (id_det, codigo, funcionamiento, funcionamientotemp, inversion, inversiontemp, gastoscomerc, gastoscomerctemp, sector, estado)VALUES ('$numid_det', '".$_POST['codigo']."', '".$_POST['idfuncionamiento'][$x]."', '".$_POST['idfuncionamientotemp'][$x]."', '".$_POST['idinversion'][$x]."', '".$_POST['idinversiontemp'][$x]."','".$_POST['idgastoscomer'][$x]."', '".$_POST['idgastoscomertem'][$x]."',".$_POST['idsector'][$x]."','S')";
+							$sqlr="INSERT INTO humparafiscalesccpet_det (id_det, codigo, funcionamiento, funcionamientotemp, inversion, inversiontemp, gastoscomerc, gastoscomerctemp, sector, estado)VALUES ('$numid_det', '".$_POST['codigo']."', '".$_POST['idfuncionamiento'][$x]."', '".$_POST['idfuncionamientotemp'][$x]."', '".$_POST['idinversion'][$x]."', '".$_POST['idinversiontemp'][$x]."','".$_POST['idgastoscomerc'][$x]."', '".$_POST['idgastoscomerctem'][$x]."','".$_POST['idsector'][$x]."','S')";echo $sqlr;
 							if (!mysqli_query($linkbd,$sqlr))
 							{despliegamodalm('visible','2','Manejador de errores BD, No se pudo ejecutar la petición humparafiscales_det');}
 							$c = $c + 1;
@@ -519,6 +519,7 @@
 					}
 				}
 				else {despliegamodalm('visible','2','Falta información para crear la variable');}
+				$_POST['oculto']='';
 			}
 			?>
 			<div id="bgventanamodal2">
