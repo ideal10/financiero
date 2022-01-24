@@ -452,7 +452,7 @@
 						else{$valswpesion = 'S';}
 						if($_POST['swarl'] == "" || $_POST['swarl'] == "N"){$valswarl = 'N';}
 						else{$valswarl = 'S';}
-						$sqlr="UPDATE ccpethumvariables SET nombre = '".$_POST['nombre']."', pparafiscal = '$valswparafiscal', estado = 'S', provision = '$valswprovision', psalud = '$valswsalud', ppension = '$valswpesion', parl = '$valswarl', funcionamiento = '".$_POST['funcionamiento']."', funtemporal = '".$_POST['funtemporal']."', inversion = '".$_POST['inversion']."', invtemporal = '".$_POST['invtemporal']."', gastoscomerc = '".$_POST['gastoscomer']."', gastoscomerctemporal = '".$_POST['gastoscomertemnom']."' WHERE codigo = '".$_POST['codigo']."'";
+						$sqlr="UPDATE ccpethumvariables SET nombre = '".$_POST['nombre']."', pparafiscal = '$valswparafiscal', estado = 'S', provision = '$valswprovision', psalud = '$valswsalud', ppension = '$valswpesion', parl = '$valswarl', funcionamiento = '".$_POST['funcionamiento']."', funtemporal = '".$_POST['funtemporal']."', inversion = '".$_POST['inversion']."', invtemporal = '".$_POST['invtemporal']."', gastoscomerc = '".$_POST['gastoscomer']."', gastoscomerctemporal = '".$_POST['gastoscomertem']."' WHERE codigo = '".$_POST['codigo']."'";
 						if (!mysqli_query($linkbd,$sqlr))
 						{
 							echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD ccpethumvariables, No se pudo ejecutar la petición');</script>";
