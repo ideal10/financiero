@@ -610,7 +610,7 @@
 									if($_POST['ppar'.$vtiponum[$xtipos]][$x]=='S'){$imgseme="src='imagenes/sema_verdeON.jpg' title=' Si Pagar'";}
 									else{$imgseme="src='imagenes/sema_rojoON.jpg' title='No Pagar'";}
 									
-									echo "	<input type='hidden' name='codigofun".$vtiponum[$xtipos]."[]' value='$row[0]'/>
+									echo "	<input type='hidden' name='codigofun".$vtiponum[$xtipos]."[]' value='$rowf[0]'/>
 											<input type='hidden' name='documefun".$vtiponum[$xtipos]."[]' value='".itemfuncionarios($rowf[0],'6')."'/>
 											<input type='hidden' name='nombrefun".$vtiponum[$xtipos]."[]' value='".itemfuncionarios($rowf[0],'7')."'/>
 											<input type='hidden' name='cargofun".$vtiponum[$xtipos]."[]' value='".itemfuncionarios($rowf[0],'2')."'/>
