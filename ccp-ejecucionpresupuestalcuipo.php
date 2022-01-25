@@ -1963,17 +1963,17 @@
 											<td title='Situación Fondos'>-</td>
 											<td title='Politica Publica'>-</td>
 											<td title='Terceros CHIP'>-</td>
-											<td style='text-align:right;' title='Inicial'>$".number_format($rowver[0],0,',','.')."</td>
-											<td style='text-align:right;' title='Adiciones'>$".number_format($rowver[1],0,',','.')."</td>
-											<td style='text-align:right;' title='Reducciones'>$".number_format($rowver[2],0,',','.')."</td>
-											<td style='text-align:right;' title='Credito'>$".number_format($rowver[3],0,',','.')."</td>
-											<td style='text-align:right;' title='Contracredito'>$".number_format($rowver[4],0,',','.')."</td>
-											<td style='text-align:right;$colorsaldo' title='Definitivo'>$".number_format($rowver[5],0,',','.')."</td>
-											<td style='text-align:right;$colorsaldo' title='Disponibilidad'>$".number_format($rowver[6],0,',','.')."</td>
-											<td style='text-align:right;' title='Compromisos'>$".number_format($rowver[7],0,',','.')."</td>
-											<td style='text-align:right;' title='Obligaciones'>$".number_format($rowver[8],0,',','.')."</td>
-											<td style='text-align:right;' title='Pagos'>$".number_format($rowver[9],0,',','.')."</td>
-											<td style='text-align:right;$colorsaldo' title='Saldos'>$".number_format($saldopresu,0,',','.')."</td>
+											<td style='text-align:right;' title='Inicial'>$".number_format($rowver[0],2,',','.')."</td>
+											<td style='text-align:right;' title='Adiciones'>$".number_format($rowver[1],2,',','.')."</td>
+											<td style='text-align:right;' title='Reducciones'>$".number_format($rowver[2],2,',','.')."</td>
+											<td style='text-align:right;' title='Credito'>$".number_format($rowver[3],2,',','.')."</td>
+											<td style='text-align:right;' title='Contracredito'>$".number_format($rowver[4],2,',','.')."</td>
+											<td style='text-align:right;$colorsaldo' title='Definitivo'>$".number_format($rowver[5],2,',','.')."</td>
+											<td style='text-align:right;$colorsaldo' title='Disponibilidad'>$".number_format($rowver[6],2,',','.')."</td>
+											<td style='text-align:right;' title='Compromisos'>$".number_format($rowver[7],2,',','.')."</td>
+											<td style='text-align:right;' title='Obligaciones'>$".number_format($rowver[8],2,',','.')."</td>
+											<td style='text-align:right;' title='Pagos'>$".number_format($rowver[9],2,',','.')."</td>
+											<td style='text-align:right;$colorsaldo' title='Saldos'>$".number_format($saldopresu,2,',','.')."</td>
 										</tr>";
 									}
 								}
@@ -2013,17 +2013,17 @@
 											<td title='Situación Fondos'>$rowver[9]</td>
 											<td title='Politica Publica'>$rowver[10]</td>
 											<td title='Terceros CHIP'>$rowver[11]</td>
-											<td style='text-align:right;' title='Inicial'>$".number_format($rowver[19],0,',','.')."</td>
-											<td style='text-align:right;' title='Adiciones'>$".number_format($rowver[21],0,',','.')."</td>
-											<td style='text-align:right;' title='Reducciones'>$".number_format($rowver[22],0,',','.')."</td>
-											<td style='text-align:right;' title='Credito'>$".number_format($rowver[23],0,',','.')."</td>
-											<td style='text-align:right;' title='Contracredito'>$".number_format($rowver[24],0,',','.')."</td>
-											<td style='text-align:right;$colorsaldo' title='Definitivo'>$".number_format($rowver[20],0,',','.')."</td>
-											<td style='text-align:right;$colorsaldo' title='Disponibilidad'>$".number_format($rowver[18],0,',','.')."</td>
-											<td style='text-align:right;' title='Compromisos'>$".number_format($rowver[12],0,',','.')."</td>
-											<td style='text-align:right;' title='Obligaciones'>$".number_format($rowver[13],0,',','.')."</td>
-											<td style='text-align:right;' title='Pagos'>$".number_format($rowver[14],0,',','.')."</td>
-											<td style='text-align:right;$colorsaldo' title='Saldos'>$".number_format($saldopresu,0,',','.')."</td>
+											<td style='text-align:right;' title='Inicial'>$".number_format($rowver[19],2,',','.')."</td>
+											<td style='text-align:right;' title='Adiciones'>$".number_format($rowver[21],2,',','.')."</td>
+											<td style='text-align:right;' title='Reducciones'>$".number_format($rowver[22],2,',','.')."</td>
+											<td style='text-align:right;' title='Credito'>$".number_format($rowver[23],2,',','.')."</td>
+											<td style='text-align:right;' title='Contracredito'>$".number_format($rowver[24],2,',','.')."</td>
+											<td style='text-align:right;$colorsaldo' title='Definitivo'>$".number_format($rowver[20],2,',','.')."</td>
+											<td style='text-align:right;$colorsaldo' title='Disponibilidad'>$".number_format($rowver[18],2,',','.')."</td>
+											<td style='text-align:right;' title='Compromisos'>$".number_format($rowver[12],2,',','.')."</td>
+											<td style='text-align:right;' title='Obligaciones'>$".number_format($rowver[13],2,',','.')."</td>
+											<td style='text-align:right;' title='Pagos'>$".number_format($rowver[14],2,',','.')."</td>
+											<td style='text-align:right;$colorsaldo' title='Saldos'>$".number_format($saldopresu,2,',','.')."</td>
 										</tr>
 										<tr>
 											<td align='center'></td>
