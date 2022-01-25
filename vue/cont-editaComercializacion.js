@@ -346,13 +346,14 @@ var app = new Vue({
         },
 
         eliminarCuentaCredito: function (item ) {
-            for(var j = 0; j < this.cuentasCredito.length; j++)
-            {
-                var i = this.cuentasCredito[j][j].indexOf( item );
-                if ( i !== -1 ) {
-                    this.cuentasCredito.splice( i, 1 );
+            for(var i = 0; i < this.cuentasCredito.length-1; i++) {
+                for(var j = 0; j < this.cuentasCredito[i].length-1; j++) {
+                    var x = this.cuentasCredito[i][j].indexOf( item );
+                    if ( x !== -1 ) {
+                        this.cuentasCredito.splice( x, 1 );
+                    }
                 }
-            }
+            }    
         },
 
         eliminarDetalle: function(detalleEliminar){
