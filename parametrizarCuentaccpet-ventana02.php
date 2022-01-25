@@ -50,6 +50,7 @@
 					$_POST['posicion'] = $_GET['posicion'];
 					$_POST['sector'] = $_GET['sector'];
 					$_POST['destino'] = $_GET['destino'];
+					$_POST['seccion'] = $_GET['seccion'];
 					$_POST['numpos'] = 0;
 					$_POST['numres'] = 10;
 					$_POST['nummul'] = 0;
@@ -65,6 +66,7 @@
 			<input type="hidden" name="posicion" value="<?php echo $_POST['posicion']?>">
 			<input type="hidden" name="sector" value="<?php echo $_POST['sector']?>">
 			<input type="hidden" name="destino" id="destino" value="<?php echo $_POST['destino']?>">
+			<input type="hidden" name="seccion" id="seccion" value="<?php echo $_POST['seccion']?>">
 			<input type="hidden" name="oculto" id="oculto" value="1">
 			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>">
 			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>">
@@ -81,9 +83,14 @@
 					$resconceptoContable = mysqli_query($linkbd, $sqrlconceptoContable);
 					$rowconceptoContable = mysqli_fetch_row($resconceptoContable);
 
+					$sec = intval($_POST['seccion']);
+					$sqlr_seccion_cc = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE id_sp = '$sec'";
+					$res_seccion_cc = mysqli_query($linkbd, $sqlr_seccion_cc);
+					$row_seccion_cc = mysqli_fetch_row($res_seccion_cc);
+
 					if(substr($_POST['cuenta'], 0, 5) == '2.1.1')
 					{
-						$sqlrCuentaContable = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND tipo = '$rowconceptoContable[1]'";
+						$sqlrCuentaContable = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND cc = '$row_seccion_cc[0]' AND tipo = '$rowconceptoContable[1]'";
 						$resCuentaContable = mysqli_query($linkbd, $sqlrCuentaContable);
 						$con=1;
 						echo "
@@ -126,7 +133,7 @@
 					}
 					else if(substr($_POST['cuenta'], 0, 5) == '2.3.1')
 					{
-						$sqlrCuentaContable = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND tipo = '$rowconceptoContable[1]' AND destino_compra = '".$_POST['destino']."'";
+						$sqlrCuentaContable = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND cc = '$row_seccion_cc[0]'  AND tipo = '$rowconceptoContable[1]' AND destino_compra = '".$_POST['destino']."'";
 						$resCuentaContable = mysqli_query($linkbd, $sqlrCuentaContable);
 						$con = 1;
 						echo "
@@ -172,7 +179,7 @@
 					}
 					else
 					{
-						$sqlrCuentaContable = "SELECT cuenta, asociado_a, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND tipo = '$rowconceptoContable[1]' AND debito = 'S' AND destino_compra = '".$_POST['destino']."'";
+						$sqlrCuentaContable = "SELECT cuenta, asociado_a, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND cc = '$row_seccion_cc[0]'  AND tipo = '$rowconceptoContable[1]' AND debito = 'S' AND destino_compra = '".$_POST['destino']."'";
 						$resCuentaContable = mysqli_query($linkbd, $sqlrCuentaContable);
 						$con=1;
 						echo "

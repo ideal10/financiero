@@ -78,7 +78,8 @@
 						break;
 				}
 			}
-			function despliegamodal2(_valor, v, _vaux = '', pos = '', sector = '', destino = '')
+			
+			function despliegamodal2(_valor, v, _vaux = '', pos = '', sector = '', destino = '', seccion = '')
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
 				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
@@ -91,7 +92,7 @@
 							document.getElementById('ventana2').src = "ventana-rp.php?vigencia=" + numvigen;
 							break;
 						case '2':
-							document.getElementById('ventana2').src = "parametrizarCuentaccpet-ventana02.php?cuenta=" + _vaux + "&posicion=" + pos + "&sector=" + sector + "&destino=" + destino;
+							document.getElementById('ventana2').src = "parametrizarCuentaccpet-ventana02.php?cuenta=" + _vaux + "&posicion=" + pos + "&sector=" + sector + "&destino=" + destino + "&seccion=" + seccion;
 							break;
 					}
 				}
@@ -538,8 +539,8 @@
 									<td style='width=10%'>".$_POST['codPoliticap'][$x]." - ".$_POST['nomPoliticap'][$x]."</td>
 									<td style='width=10%'>".$_POST['medioPago'][$x]."</td>
 									<td style='text-align:right;'>$ ".number_format($_POST['valor'][$x],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
-									<td style='width:10%;'><input class='colordobleclik' name='cuentaDebito[]' value='".$_POST['cuentaDebito'][$x]."' style='height:30px;font-weight: bold !important;' onClick=\"despliegamodal2('visible','2','".$_POST['codCuenta'][$x]."','".$x."', '".$_POST['codsector'][$x]."','".$_POST["destcompra$x"]."')\" readonly></td>
-									<td colspan='2' style='width:10%;' ><input class='colordobleclik' name='cuentaCredito[]' value='".$_POST['cuentaCredito'][$x]."' style='height:30px;font-weight: bold !important;' onClick=\"despliegamodal2('visible','2','".$_POST['codCuenta'][$x]."','".$x."', '".$_POST['codsector'][$x]."','".$_POST["destcompra$x"]."')\" readonly></td>
+									<td style='width:10%;'><input class='colordobleclik' name='cuentaDebito[]' value='".$_POST['cuentaDebito'][$x]."' style='height:30px;font-weight: bold !important;' onClick=\"despliegamodal2('visible','2','".$_POST['codCuenta'][$x]."','".$x."', '".$_POST['codsector'][$x]."','".$_POST["destcompra$x"]."','".$_POST["seccion_presupuestal"][$x]."')\" readonly></td>
+									<td colspan='2' style='width:10%;' ><input class='colordobleclik' name='cuentaCredito[]' value='".$_POST['cuentaCredito'][$x]."' style='height:30px;font-weight: bold !important;' onClick=\"despliegamodal2('visible','2','".$_POST['codCuenta'][$x]."','".$x."', '".$_POST['codsector'][$x]."','".$_POST["destcompra$x"]."','".$_POST["seccion_presupuestal"][$x]."')\" readonly></td>
 								</tr>";
 								$gas=$_POST['valor'][$x];
 								$_POST['cuentagas']=$_POST['cuentagas']+$gas;
