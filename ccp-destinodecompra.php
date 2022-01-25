@@ -31,6 +31,7 @@
 				var tercero = document.form2.ntercero.value;
 				var retencion = document.form2.retencion.value;
 				var cuentasCont = document.getElementsByName('cuentaDebito[]');
+				var retenciones_det = document.getElementsByName('ddescuentos[]');
 				var cuentaContable = true;
 				for(var x=0; x < cuentasCont.length; x++){
 					if(cuentasCont[x].value == ''){
@@ -38,7 +39,7 @@
 					}
 				}
 				
-				if(retencion != ""){
+				if(retencion != "" || retenciones_det.length > 0){
 					if(rp != "" && tercero != "" && cuentaContable){despliegamodalm('visible','4','¿Esta seguro que desea guardar?','1');}
 					else {despliegamodalm('visible','2','Faltan datos por ingresar');}
 				}else{
