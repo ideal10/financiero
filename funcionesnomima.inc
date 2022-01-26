@@ -171,22 +171,14 @@
 			if($rowfun2[0]!=''){;return $row2[0]."<_>".$rowfun2[0];}
 			else {return $row2[0]."<_>NO";}
 		}
-		
 	}
 	function porcentajearl($codfun)
 	{
-		$linkbd=conectar_v7();
-		$sqlrfun="
-		SELECT  GROUP_CONCAT(descripcion ORDER BY valor SEPARATOR '<->')
-		FROM hum_funcionarios 
-		WHERE (item = 'NIVELARL') AND estado='S'  AND codfun='$codfun'
-		GROUP BY codfun
-		ORDER BY CONVERT(codfun, SIGNED INTEGER)";
-		$respfun = mysqli_query($linkbd,$sqlrfun);
-		$rowfun =mysqli_fetch_row($respfun);
-		$sqlr="SELECT tarifa FROM hum_nivelesarl WHERE id='$rowfun[0]'";
+		$linkbd = conectar_v7();
+		$nivel = itemfuncionarios($codfun,'27');
+		$sqlr = "SELECT tarifa FROM hum_nivelesarl WHERE id='$nivel'";
 		$res = mysqli_query($linkbd,$sqlr);
-		$r =mysqli_fetch_row($res);
+		$r = mysqli_fetch_row($res);
 		return $r[0];
 	}
 	function porcentajeparafiscales($codfun,$parafiscal)
@@ -644,5 +636,75 @@
 		$resp = mysqli_query($linkbd,$sqlrfun);
 		$row = mysqli_fetch_row($resp);
 		return $row[0];
+	}
+	function numero_novedad($prenomina)
+	{
+		$linkbd = conectar_v7();
+		$sql = "SELECT id FROM hum_novedadespagos_cab WHERE prenomina='$prenomina'";
+		$resp = mysqli_query($linkbd,$sql);
+		$row = mysqli_fetch_row($resp);
+		return $row[0];
+	}
+	function tipopresufuncionario($noveda,$codfunc,$tipo)
+	{
+		$linkbd = conectar_v7();
+		$sql = "SELECT secpresu, tippresu1, tippresu2, pse, psr, ppe, ppr, parl, pccf, picbf, psena, pitec, pesap FROM hum_novedadespagos WHERE codigo = '$noveda' AND idfun = '$codfunc' AND tipo = '$tipo'";
+		$resp = mysqli_query($linkbd,$sql);
+		$row = mysqli_fetch_row($resp);
+		$datos = array();
+		$datos[0] = $row[0];
+		$datos[1] = $row[1];
+		$datos[2] = $row[2];
+		$datos[3] = $row[3];
+		$datos[4] = $row[4];
+		$datos[5] = $row[5];
+		$datos[6] = $row[6];
+		$datos[7] = $row[7];
+		$datos[8] = $row[8];
+		$datos[9] = $row[9];
+		$datos[10] = $row[10];
+		$datos[11] = $row[11];
+		$datos[12] = $row[12];
+		return $datos;
+	}
+	function buscarcuentanuevocatalogo1($tipo,$tpresu)
+	{
+		$linkbd = conectar_v7();
+		switch ($tpresu)
+		{
+			case 'F':	$sql1 = "SELECT funcionamiento FROM ccpethumvariables WHERE codigo = '$tipo'";break;
+			case 'FT':	$sql1 = "SELECT funtemporal FROM ccpethumvariables WHERE codigo = '$tipo'";break;
+			case 'IN':	$sql1 = "SELECT inversion FROM ccpethumvariables WHERE codigo = '$tipo'";break;
+			case 'IT':	$sql1 = "SELECT invtemporal FROM ccpethumvariables WHERE codigo = '$tipo'";break;
+			case 'CP':	$sql1 = "SELECT gastoscomerc FROM ccpethumvariables WHERE codigo = '$tipo'";break;
+			case 'CT':	$sql1 = "SELECT gastoscomerctemporal FROM ccpethumvariables WHERE codigo = '$tipo'";break;
+		}
+		$res1 = mysqli_query($linkbd,$sql1);
+		$row1 = mysqli_fetch_row($res1);
+		$sql2 = "SELECT cuenta_p FROM ccpetcuentas_concepto_contable WHERE concepto_cont = '$row1[0]' AND tipo = '$tpresu' AND estado = 'S'";
+		$res2 = mysqli_query($linkbd,$sql2);
+		$row2 = mysqli_fetch_row($res2);
+		return $row2[0];
+	}
+	function buscarcuentanuevocatalogo2($tipo,$tpresu,$sector)
+	{
+		$linkbd = conectar_v7();
+		if($sector != "N/A"){$nomsector = "privado";}
+		else{$nomsector = $sector;}
+		switch ($tpresu)
+		{
+			case 'F':	$sql1 = "SELECT funcionamiento FROM humparafiscalesccpet_det WHERE codigo = '$tipo' AND sector = '$nomsector'";break;
+			case 'FT':	$sql1 = "SELECT funcionamientotemp FROM humparafiscalesccpet_det WHERE codigo = '$tipo' AND sector = '$nomsector'";break;
+			case 'IN':	$sql1 = "SELECT inversion FROM humparafiscalesccpet_det WHERE codigo = '$tipo' AND sector = '$nomsector'";break;
+			case 'IT':	$sql1 = "SELECT inversiontemp FROM humparafiscalesccpet_dets WHERE codigo = '$tipo' AND sector = '$nomsector'";break;
+			case 'CP':	$sql1 = "SELECT gastoscomerc FROM humparafiscalesccpet_det WHERE codigo = '$tipo' AND sector = '$nomsector'";break;
+			case 'CT':	$sql1 = "SELECT gastoscomerctemp FROM humparafiscalesccpet_det WHERE codigo = '$tipo' AND sector = '$nomsector'";break;
+		}
+		$res1 = mysqli_query($linkbd,$sql1);
+		$row1 = mysqli_fetch_row($res1);
+		$sql2 = "SELECT cuenta_p FROM ccpetcuentas_concepto_contable WHERE concepto_cont = '$row1[0]' AND tipo = '$tpresu' AND estado = 'S'";
+		$res2 = mysqli_query($linkbd,$sql2);
+		$row2 = mysqli_fetch_row($res2);
+		return $row2[0];
 	}
 ?>
