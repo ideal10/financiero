@@ -714,19 +714,19 @@
 										$x++;
 									}
 								}
-								if($numerror==0) {echo "<script>despliegamodalm('visible','1','La Preliquidaciï¿½n Almacenada Exitosamente');</script>";}
-								else {echo"<script>despliegamodalm('visible','2','La Preliquidaciï¿½n Almacenada con $numerror errores');</script>";}
+								if($numerror==0) {echo "<script>despliegamodalm('visible','1','La Preliquidación Almacenada Exitosamente');</script>";}
+								else {echo"<script>despliegamodalm('visible','2','La Preliquidación Almacenada con $numerror errores');</script>";}
 							}
 						}
-						else {echo"<script>despliegamodalm('visible','2','Error al crear la Preliquidaciï¿½n');</script>";}
+						else {echo"<script>despliegamodalm('visible','2','Error al crear la Preliquidación');</script>";}
 					}
-            	?>
-            </div>
+				?>
+			</div>
 		</form>
-        <div id="bgventanamodal2">
+		<div id="bgventanamodal2">
 			<div id="ventanamodal2">
 				<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME>
-        	</div>
+			</div>
 		</div>
 	</body>
 </html>
