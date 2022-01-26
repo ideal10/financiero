@@ -493,7 +493,8 @@
 
                         if($_POST['oculto']=='2')
                         {
-                           
+                           $sqlr = "UPDATE ccpetcdp SET objeto = '$_POST[objeto]' WHERE vigencia = '$_POST[vigencia]' AND consvigencia = '$_POST[idcomp]' AND tipo_mov = '$_POST[tipomov]'";
+                           mysqli_query($linkbd, $sqlr);
                         }
                     ?>
 
