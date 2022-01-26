@@ -336,7 +336,7 @@
 	  				<td style="width:9%;" class="saludo1">Vigencia:</td>
 	  				<td style="width:10%;"><input style="width:100%;" type="text" name="vigencia" value="<?php echo $_POST['vigencia'] ?>" readonly></td>
 	  				<td class="saludo1" style="width:9%;">Fecha:</td>
-        			<td style="width:12%;"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY"  value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style="width:80%;" readonly>&nbsp;<img src="imagenes/calendario04.png" class="icobut" style="width:21px" title="Calendario" onClick="displayCalendarFor('fc_1198971545');"/></a></td>
+        			<td style="width:12%;"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY"  value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style="width:80%;" readonly>&nbsp;</a></td>
 					<input type="hidden" name="chacuerdo" value="1">		  
 					<td  class="saludo1">Estado</td>
 					<td >
@@ -493,7 +493,8 @@
 
                         if($_POST['oculto']=='2')
                         {
-                           
+                           $sqlr = "UPDATE ccpetcdp SET objeto = '$_POST[objeto]' WHERE vigencia = '$_POST[vigencia]' AND consvigencia = '$_POST[idcomp]' AND tipo_mov = '$_POST[tipomov]'";
+                           mysqli_query($linkbd, $sqlr);
                         }
                     ?>
 
