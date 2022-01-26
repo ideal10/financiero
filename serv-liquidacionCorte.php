@@ -597,31 +597,36 @@
 									$saldo[]			  = 0;
 												
 
-									//Subsidios
-									$totalSubsidio = 0;
-									$totalSubsidio = $subsidioCargoFijo + $totalSubsidioConsumo;
+									//Subsidio cargo fijo
+									if ($subsidioCargoFijo > 0)
+									{
+										$id_cliente[] 		  = $rowCliente[0];
+										$numero_facturacion[] = $contFacturacion;
+										$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+										$id_servicio[] 		  = $rowAsignacionServicio[0];	
+										$id_tipo_cobro[]	  = 5;
+										$credito[]		   	  = 0;
+										$debito[]		      = $subsidioCargoFijo;
+										$saldo[]			  = 0;
+									}
+									
+									
 
-									$id_cliente[] 		  = $rowCliente[0];
-									$numero_facturacion[] = $contFacturacion;
-									$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
-									$id_servicio[] 		  = $rowAsignacionServicio[0];	
-									$id_tipo_cobro[]	  = 5;
-									$credito[]		   	  = 0;
-									$debito[]		      = $totalSubsidio;
-									$saldo[]			  = 0;
+									//Subsidio consumo
+									$totalSubsidioConsumo;
 									
+									if ($totalSubsidioConsumo > 0) 
+									{
+										$id_cliente[] 		  = $rowCliente[0];
+										$numero_facturacion[] = $contFacturacion;
+										$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+										$id_servicio[] 		  = $rowAsignacionServicio[0];	
+										$id_tipo_cobro[]	  = 6;
+										$credito[]		   	  = 0;
+										$debito[]		      = $totalSubsidioConsumo;
+										$saldo[]			  = 0;
+									}
 									
-									//Exoneraciones
-															
-									$id_cliente[] 		  = $rowCliente[0];
-									$numero_facturacion[] = $contFacturacion;
-									$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
-									$id_servicio[] 		  = $rowAsignacionServicio[0];	
-									$id_tipo_cobro[]	  = 6;
-									$credito[]		   	  = 0;
-									$debito[]		   	  = 0;
-									$saldo[]			  = 0;
-						
 
 									//Contribuciones 
 
@@ -1037,7 +1042,7 @@
 										{
 											if($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N')
 											{
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[0]','Facturacion Corte $corte de la factura $numero_facturacion[$x] Subsidio $rowServicio[2]','',0,".$debito[$x].",'1' ,'$vigencia')";
+												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[0]','Facturacion Corte $corte de la factura $numero_facturacion[$x] Subsidio cargo fijo $rowServicio[2]','',0,".$debito[$x].",'1' ,'$vigencia')";
 												mysqli_query($linkbd,$sqlr);
 											}
 											if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') 
@@ -1050,15 +1055,7 @@
 	
 									//pendiente
 									case 6:
-										$sqlAsignacionExoneracion = "SELECT id_exoneracion FROM srvasignacion_exoneracion WHERE id_cliente = '$id_cliente[$x]' ";
-										$resAsignacionExoneracion = mysqli_query($linkbd,$sqlAsignacionExoneracion);
-										$rowAsignacionExoneracion = mysqli_fetch_row($resAsignacionExoneracion);
-	
-										$sqlExoneraciones = "SELECT concepto FROM srvexoneraciones WHERE id = '$rowAsignacionExoneracion[0]' ";
-										$resExoneraciones = mysqli_query($linkbd,$sqlExoneraciones);
-										$rowExoneraciones = mysqli_fetch_row($resExoneraciones);
-	
-										$sqlServicio = "SELECT cc FROM srvservicios WHERE id = '$id_servicio[$x]' ";
+										$sqlServicio = "SELECT concepto_subsidio, cc, nombre FROM srvservicios WHERE id = '$id_servicio[$x]' ";
 										$resServicio = mysqli_query($linkbd,$sqlServicio);
 										$rowServicio = mysqli_fetch_row($resServicio);
 	
