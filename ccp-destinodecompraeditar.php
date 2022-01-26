@@ -294,7 +294,15 @@
 						$resnomsector = mysqli_query($linkbd,$sqlnomsector);
 						$rownomsector = mysqli_fetch_row($resnomsector);
 						$_POST['nomsector'][] = $rownomsector[0];
-						if($rowdet[11] = 'S'){$_POST["idswsino$d"] = 'checked';}
+						
+						if($rowdet[11] == 'S')
+						{
+							$_POST["idswsino$d"] = 'checked';
+						}
+						else
+						{
+							$_POST["idswsino$d"] = '';
+						}
 						$_POST['cuentaDebito'][] = $rowdet[12];
 						$_POST['cuentaCredito'][] = $rowdet[13];
 						$d++;

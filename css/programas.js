@@ -249,15 +249,20 @@ function recalcularegreso()
 	}
 	//difs=debs-creds;
 	//alert("base: ".debs)
-	if(regimenes==1)
+	/* if(regimenes==1)
 	{
 		document.getElementById("iva").value = Math.round(debs-(debs/(1.19)));
 		iva2=anteriores-(anteriores/1.19);
 		document.getElementById("iva").value=parseInt(document.getElementById("iva").value)+parseInt(iva2);
 	}
-	else {document.getElementById("iva").value=0;}
-	//alert("A: "+anteriores+" B: "+debs+" I: "+document.getElementById("iva").value);
-	document.getElementById("base").value=debs-parseInt(document.getElementById("iva").value)+parseInt(anteriores);
+	else {document.getElementById("iva").value=0;} */
+	//alert("A: "+debs+" B: "+debs+" I: "+parseInt(document.getElementById("iva").value));
+	if(document.getElementById("iva").value == ''){
+		var ivaVer = 0;
+	}else{
+		var ivaVer = document.getElementById("iva").value;
+	}
+	document.getElementById("base").value=debs-parseInt(ivaVer)+parseInt(anteriores);
 	//alert("qsssui"+debs);
 	document.form2.totalcf.value=debs;
 	document.form2.valor.value=debs;
