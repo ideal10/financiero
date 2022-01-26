@@ -179,7 +179,7 @@
 					}
 					else
 					{
-						$sqlrCuentaContable = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND cc = '$row_seccion_cc[0]'  AND tipo = '$rowconceptoContable[1]' AND debito = 'S' AND destino_compra = '".$_POST['destino']."'";
+						$sqlrCuentaContable = "SELECT cuenta, asociado_a, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND cc = '$row_seccion_cc[0]'  AND tipo = '$rowconceptoContable[1]' AND debito = 'S' AND destino_compra = '".$_POST['destino']."'";
 						$resCuentaContable = mysqli_query($linkbd, $sqlrCuentaContable);
 						$con=1;
 						echo "
@@ -194,7 +194,7 @@
 						$iter2='saludo2'; 
 						while ($rowCuentaContable = mysqli_fetch_row($resCuentaContable)) 
 						{
-							if(substr($rowCuentaContable[0], 0, 4) == $rowCuentaSector[0] || substr($_POST['cuenta'], 0, 3) != '2.3')
+							if(substr($rowCuentaContable[0], 0, 4) == $rowCuentaSector[0] || substr($_POST['cuenta'], 0, 3) != '2.3' || $_POST['destino'] != '00')
 							{
 								$nombreCuentaContable = buscacuenta($rowCuentaContable[0]);
 
