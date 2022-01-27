@@ -305,7 +305,7 @@
                     $_POST['ddivipola'][$cont] = $row['divipola'];
                     $_POST['dchip'][$cont] = $row['chip'];
                     
-                    $sqlFuente = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$row[fuente]'";
+                    $sqlFuente = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$row[fuente]' AND  LENGTH(codigo_fuente) > 6";
                     $resFuente = mysqli_query($linkbd,$sqlFuente);
                     $rowFuente = mysqli_fetch_row($resFuente);
 

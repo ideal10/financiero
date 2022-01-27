@@ -895,6 +895,10 @@ var app = new Vue({
             
         },
 
+        verificarSiTieneCdp: function(){
+
+        },
+
 
         guardarValorSolo: function(){
             
