@@ -1,10 +1,11 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-	require 'comun.inc';
+	require_once 'comun.inc';
 	require 'funciones.inc';
 	require 'funcionesnomima.inc';
 	require 'validaciones.inc';
+	
 	sesion();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -438,7 +439,9 @@
 						{
 							$totaldevengado = $listadevengados[] = $devengadocal;
 							$cuantapresu = buscarcuentanuevocatalogo1($_POST['tsueldo'],$datosnovedad[1]);
-							$pfcp[$cuantapresu] += $totaldevengado;
+							$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[1], $row[4]);
+							$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+							$pfcp[$cuentafuente] += $totaldevengado;
 							if(($datosnovedad[3] == 'S' || $datosnovedad[4] == 'S') && ($datosnovedad[5] == 'S' || $datosnovedad[6] == 'S'))
 							{
 								$listaibceps[] = $veribc01 = aplicaredondeo($devengadocal+calcularibc($_POST['idpreli'],$row[4],'01'), $_POST['redondeoibc'], $_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
@@ -543,7 +546,9 @@
 							$listasaludtotal[] = $valsaludtot = 0;
 						}
 						$cuantapresu =  buscarcuentanuevocatalogo2($_POST['tsaludemr'],$datosnovedad[2],'N/A');
-						$pfcp[$cuantapresu] += $rsaludemp;
+						$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+						$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+						$pfcp[$cuentafuente] += $rsaludemp;
 						//calular PENSION
 						$porcentaje1 = itemfuncionarios($row[4],'35');
 						$porcentaje2 = itemfuncionarios($row[4],'34');
@@ -574,7 +579,9 @@
 							$listapensiontotal[] = $valpensiontot = 0;
 						}
 						$cuantapresu = buscarcuentanuevocatalogo2($_POST['tpensionemr'],$datosnovedad[2],$row[19]);
-						$pfcp[$cuantapresu] += $rpensionemp;
+						$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+						$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+						$pfcp[$cuentafuente] += $rpensionemp;
 						//calcular FONDO SOLIDARIDAD
 						if($datosnovedad[5] == 'S' || $datosnovedad[6] == 'S')
 						{
@@ -610,7 +617,9 @@
 						}
 						else {$listaarp[] = $valorarl = 0;}
 						$cuantapresu = buscarcuentanuevocatalogo2($_POST['tarp'],$datosnovedad[2],'N/A');
-						$pfcp[$cuantapresu] += $valorarl;
+						$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+						$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+						$pfcp[$cuentafuente] += $valorarl;
 						$pf[$_POST['tarp']][$cuantapresu] += $valorarl;
 						$verifica = esta_en_array($pfn[$_POST['tarp']], $cuantapresu);
 						if($verifica == 0){$pfn[$_POST['tarp']][] = $cuantapresu;}
@@ -636,7 +645,9 @@
 						}
 						else {$listaccf[] = $valccf = 0;}
 						$cuantapresu = buscarcuentanuevocatalogo2($_POST['tcajacomp'],$datosnovedad[2],'N/A');
-						$pfcp[$cuantapresu] += $valccf;
+						$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+						$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+						$pfcp[$cuentafuente] += $valccf;
 						$pf[$_POST['tcajacomp']][$cuantapresu] += $valccf;
 						$verifica = esta_en_array($pfn[$_POST['tcajacomp']], $cuantapresu);
 						if($verifica == 0){$pfn[$_POST['tcajacomp']][] = $cuantapresu;}
@@ -647,8 +658,10 @@
 							$listasena[] = $valsena = ceil(($ibcpara * $porcentaje) / 10000) * 100;
 						}
 						else{$listasena[] = $valsena = 0;}
-						$cuantapresu = buscarcuentanuevocatalogo2($_POST['tsena'],$datosnovedad[2],'N/A'); 
-						$pfcp[$cuantapresu] += $valsena;
+						$cuantapresu = buscarcuentanuevocatalogo2($_POST['tsena'],$datosnovedad[2],'N/A');
+						$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+						$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+						$pfcp[$cuentafuente] += $valsena;
 						$pf[$_POST['tsena']][$cuantapresu] += $valsena;
 						$verifica = esta_en_array($pfn[$_POST['tsena']], $cuantapresu);
 						if($verifica == 0){$pfn[$_POST['tsena']][] = $cuantapresu;}
@@ -660,7 +673,9 @@
 						}
 						else {$listaicbf[] = $valicbf = 0;}
 						$cuantapresu = buscarcuentanuevocatalogo2($_POST['ticbf'],$datosnovedad[2],'N/A');
-						$pfcp[$cuantapresu] += $valicbf;
+						$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+						$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+						$pfcp[$cuentafuente] += $valicbf;
 						$pf[$_POST['ticbf']][$cuantapresu] += $valicbf;
 						$verifica = esta_en_array($pfn[$_POST['ticbf']], $cuantapresu);
 						if($verifica == 0){$pfn[$_POST['ticbf']][] = $cuantapresu;}
@@ -672,7 +687,9 @@
 						}
 						else {$listainstecnicos[] = $valinstec = 0;}
 						$cuantapresu = buscarcuentanuevocatalogo2($_POST['titi'],$datosnovedad[2],'N/A');
-						$pfcp[$cuantapresu] += $valinstec;
+						$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+						$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+						$pfcp[$cuentafuente] += $valinstec;
 						$pf[$_POST['titi']][$cuantapresu] += $valinstec;
 						$verifica = esta_en_array($pfn[$_POST['titi']], $cuantapresu);
 						if($verifica == 0){$pfn[$_POST['titi']][] = $cuantapresu;}
@@ -684,7 +701,9 @@
 						}
 						else {$listaesap[] = $valesap = 0;}
 						$cuantapresu = buscarcuentanuevocatalogo2($_POST['tesap'],$datosnovedad[2],'N/A');
-						$pfcp[$cuantapresu] += $valesap;
+						$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+						$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+						$pfcp[$cuentafuente] += $valesap;
 						$pf[$_POST['tesap']][$cuantapresu] += $valesap;
 						$verifica = esta_en_array($pfn[$_POST['tesap']], $cuantapresu);
 						if($verifica == 0){$pfn[$_POST['tesap']][] = $cuantapresu;}
@@ -718,7 +737,9 @@
 									$listadiasliquidados[] = $rowic[4];
 									$totaldevengado = $listadevengados[] = $rowic[3];
 									$cuantapresu = buscarcuentanuevocatalogo1($_POST['tsueldo'],$datosnovedad[1]);
-									$pfcp[$cuantapresu] += $totaldevengado;
+									$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[1], $row[4]);
+									$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+									$pfcp[$cuentafuente] += $totaldevengado;
 									if(($datosnovedad[3] == 'S' || $datosnovedad[4] == 'S') && ($datosnovedad[5] == 'S' || $datosnovedad[6] == 'S') && ($rowic[0] == 'S'))
 									{
 										if($_POST['tipoincapasidad'] == '1')
@@ -831,7 +852,9 @@
 										}
 									}
 									$cuantapresu =  buscarcuentanuevocatalogo2($_POST['tsaludemr'],$datosnovedad[2],'N/A');
-									$pfcp[$cuantapresu] += $rsaludemp;
+									$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+									$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+									$pfcp[$cuentafuente] += $rsaludemp;
 									//calular PENSION
 									$porcentaje1 = itemfuncionarios($row[4],'35');
 									$porcentaje2 = itemfuncionarios($row[4],'34');
@@ -872,7 +895,9 @@
 										}
 									}
 									$cuantapresu = buscarcuentanuevocatalogo2($_POST['tpensionemr'],$datosnovedad[2],$row[19]);
-									$pfcp[$cuantapresu] += $rpensionemp;
+									$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+									$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+									$pfcp[$cuentafuente] += $rpensionemp;
 									//calcular FONDO SOLIDARIDAD
 									$devendadofondo = calcularibcfs($_POST['idpreli'],$row[4]);
 									$sqlrfs="SELECT * FROM humfondosoli WHERE estado='S' AND $devendadofondo BETWEEN (rangoinicial * ".$_POST['salmin'].") AND (rangofinal * ".$_POST['salmin'].")"; 
@@ -908,7 +933,9 @@
 										$listaarp[] = $valorarl = 0;
 									}
 									$cuantapresu = buscarcuentanuevocatalogo2($_POST['tarp'],$datosnovedad[2],'N/A'); 
-									$pfcp[$cuantapresu] += $valorarl;
+									$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+									$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+									$pfcp[$cuentafuente] += $valorarl;
 									$pf[$_POST['tarp']][$cuantapresu] += $valorarl;
 									$verifica = esta_en_array($pfn[$_POST['tarp']], $cuantapresu);
 									if($verifica == 0)
@@ -930,7 +957,9 @@
 										$listaccf[] = $valccf = ceil(($ibcpara*$porcentaje)/10000)*100;
 									}
 									$cuantapresu = buscarcuentanuevocatalogo2($_POST['tcajacomp'],$datosnovedad[2],'N/A');
-									$pfcp[$cuantapresu] += $valccf;
+									$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+									$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+									$pfcp[$cuentafuente] += $valccf;
 									$pf[$_POST['tcajacomp']][$cuantapresu] += $valccf;
 									$verifica = esta_en_array($pfn[$_POST['tcajacomp']], $cuantapresu);
 									if($verifica == 0){$pfn[$_POST['tcajacomp']][] = $cuantapresu;}
@@ -941,7 +970,9 @@
 										$listasena[] = $valsena = ceil(($ibcpara*$porcentaje)/10000)*100;
 									}
 									$cuantapresu = buscarcuentanuevocatalogo2($_POST['tsena'],$datosnovedad[2],'N/A');
-									$pfcp[$cuantapresu] += $valsena;
+									$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+									$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+									$pfcp[$cuentafuente] += $valsena;
 									$pf[$_POST['tsena']][$cuantapresu] += $valsena;
 									$verifica = esta_en_array($pfn[$_POST['tsena']], $cuantapresu);
 									if($verifica == 0){$pfn[$_POST['tsena']][] = $cuantapresu;}
@@ -952,7 +983,9 @@
 										$listaicbf[] = $valicbf = ceil(($ibcpara*$porcentaje)/10000)*100;
 									}
 									$cuantapresu = buscarcuentanuevocatalogo2($_POST['ticbf'],$datosnovedad[2],'N/A');
-									$pfcp[$cuantapresu] += $valicbf;
+									$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+									$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+									$pfcp[$cuentafuente] += $valicbf;
 									$pf[$_POST['ticbf']][$cuantapresu] += $valicbf;
 									$verifica = esta_en_array($pfn[$_POST['ticbf']], $cuantapresu);
 									if($verifica == 0){$pfn[$_POST['ticbf']][] = $cuantapresu;}
@@ -961,7 +994,9 @@
 									{
 										$listainstecnicos[] = $valinstec = 0;
 										$cuantapresu =  buscarcuentanuevocatalogo2($_POST['titi'],$datosnovedad[2],'N/A');
-										$pfcp[$cuantapresu] += $valinstec;
+										$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+										$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+										$pfcp[$cuentafuente] += $valinstec;
 										$pf[$_POST['titi']][$cuantapresu] += $valinstec;
 										$verifica = esta_en_array($pfn[$_POST['titi']], $cuantapresu);
 										if($verifica == 0){$pfn[$_POST['titi']][] = $cuantapresu;}
@@ -974,7 +1009,9 @@
 											$listainstecnicos[] = $valinstec = ceil(($ibcpara*$porcentaje)/10000)*100;
 										}
 										$cuantapresu = buscarcuentanuevocatalogo2($_POST['titi'],$datosnovedad[2],'N/A');
-										$pfcp[$cuantapresu] += $valinstec;
+										$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+										$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+										$pfcp[$cuentafuente] += $valinstec;
 										$pf[$_POST['titi']][$cuantapresu] += $valinstec;
 										$verifica = esta_en_array($pfn[$_POST['titi']], $cuantapresu);
 										if($verifica == 0){$pfn[$_POST['titi']][] = $cuantapresu;}
@@ -984,7 +1021,9 @@
 									{
 										$listaesap[] = $valesap = 0;
 										$cuantapresu = buscarcuentanuevocatalogo2($_POST['tesap'],$datosnovedad[2],'N/A');
-										$pfcp[$cuantapresu] += $valesap;
+										$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+										$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+										$pfcp[$cuentafuente] += $valesap;
 										$pf[$_POST['tesap']][$cuantapresu] += $valesap;
 										$verifica = esta_en_array($pfn[$_POST['tesap']], $cuantapresu);
 										if($verifica == 0){$pfn[$_POST['tesap']][] = $cuantapresu;}
@@ -997,7 +1036,9 @@
 											$listaesap[] = $valesap = ceil(($ibcpara*$porcentaje)/10000)*100;
 										}
 										$cuantapresu = buscarcuentanuevocatalogo2($_POST['tesap'],$datosnovedad[2],'N/A');
-										$pfcp[$cuantapresu] += $valesap;
+										$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+										$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+										$pfcp[$cuentafuente] += $valesap;
 										$pf[$_POST['tesap']][$cuantapresu] += $valesap;
 										$verifica = esta_en_array($pfn[$_POST['tesap']], $cuantapresu);
 										if($verifica == 0){$pfn[$_POST['tesap']][] = $cuantapresu;}
@@ -1031,8 +1072,9 @@
 									$listadiasliquidados[] = $rowic[4];
 									$totaldevengado = $listadevengados[] = $rowic[3];
 									$cuantapresu = buscarcuentanuevocatalogo1($_POST['tsueldo'],$datosnovedad[1]);
-									$pfcp[$cuantapresu] += $totaldevengado;
-									
+									$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[1], $row[4]);
+									$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+									$pfcp[$cuentafuente] += $totaldevengado;
 									if(($datosnovedad[3] == 'S' || $datosnovedad[4] == 'S') && ($datosnovedad[5] == 'S' || $datosnovedad[6] == 'S') && ($rowic[0] == 'S'))
 									{
 										if($_POST['tipoincapasidad'] == '1')
@@ -1145,7 +1187,9 @@
 										}
 									}
 									$cuantapresu = buscarcuentanuevocatalogo2($_POST['tsaludemr'],$datosnovedad[2],'N/A');
-									$pfcp[$cuantapresu] += $rsaludemp;
+									$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+									$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+									$pfcp[$cuentafuente] += $rsaludemp;
 									//calular PENSION
 									$porcentaje1 = itemfuncionarios($row[4],'35');
 									$porcentaje2 = itemfuncionarios($row[4],'34');
@@ -1186,7 +1230,9 @@
 										}
 									}
 									$cuantapresu = buscarcuentanuevocatalogo2($_POST['tpensionemr'],$datosnovedad[2],$row[19]);
-									$pfcp[$cuantapresu] += $rpensionemp;
+									$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+									$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+									$pfcp[$cuentafuente] += $rpensionemp;
 									//calcular FONDO SOLIDARIDAD
 									$devendadofondo = calcularibcfs($_POST['idpreli'],$row[4]);
 									$sqlrfs="SELECT * FROM humfondosoli WHERE estado='S' AND $devendadofondo between (rangoinicial * ".$_POST['salmin'].") AND (rangofinal * ".$_POST['salmin'].")"; 
@@ -1218,7 +1264,9 @@
 									}
 									else {$listaarp[] = $valorarl = 0;}
 									$cuantapresu = buscarcuentanuevocatalogo2($_POST['tarp'],$datosnovedad[2],'N/A');
-									$pfcp[$cuantapresu] += $valorarl;
+									$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+									$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+									$pfcp[$cuentafuente] += $valorarl;
 									$pf[$_POST['tarp']][$cuantapresu] += $valorarl;
 									$verifica = esta_en_array($pfn[$_POST['tarp']], $cuantapresu);
 									if($verifica == 0){$pfn[$_POST['tarp']][] = $cuantapresu;}
@@ -1238,7 +1286,9 @@
 									}
 									else {$listaccf[] = $valccf = 0;}
 									$cuantapresu = buscarcuentanuevocatalogo2($_POST['tcajacomp'],$datosnovedad[2],'N/A');
-									$pfcp[$cuantapresu] += $valccf;
+									$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+									$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+									$pfcp[$cuentafuente] += $valccf;
 									$pf[$_POST['tcajacomp']][$cuantapresu] += $valccf;
 									$verifica = esta_en_array($pfn[$_POST['tcajacomp']], $cuantapresu);
 									if($verifica == 0){$pfn[$_POST['tcajacomp']][] = $cuantapresu;}
@@ -1250,7 +1300,9 @@
 									}
 									else {$listasena[] = $valsena = 0;}
 									$cuantapresu = buscarcuentanuevocatalogo2($_POST['tsena'],$datosnovedad[2],'N/A');
-									$pfcp[$cuantapresu] += $valsena;
+									$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+									$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+									$pfcp[$cuentafuente] += $valsena;
 									$pf[$_POST['tsena']][$cuantapresu] += $valsena;
 									$verifica = esta_en_array($pfn[$_POST['tsena']], $cuantapresu);
 									if($verifica == 0){$pfn[$_POST['tsena']][] = $cuantapresu;}
@@ -1262,7 +1314,9 @@
 									}
 									else {$listaicbf[] = $valicbf = 0;}
 									$cuantapresu = buscarcuentanuevocatalogo2($_POST['ticbf'],$datosnovedad[2],'N/A');
-									$pfcp[$cuantapresu] += $valicbf;
+									$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+									$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+									$pfcp[$cuentafuente] += $valicbf;
 									$pf[$_POST['ticbf']][$cuantapresu] += $valicbf;
 									$verifica = esta_en_array($pfn[$_POST['ticbf']], $cuantapresu);
 									if($verifica == 0){$pfn[$_POST['ticbf']][] = $cuantapresu;}
@@ -1270,7 +1324,11 @@
 									if($rowic[5] == 'LM')
 									{
 										$listainstecnicos[] = $valinstec = 0;
-										$pfcp[buscarcuentanuevocatalogo2($_POST['titi'],$datosnovedad[2],'N/A')] += $valinstec;
+										$cuantapresu = buscarcuentanuevocatalogo2($_POST['titi'],$datosnovedad[2],'N/A');
+										$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+										$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+										$pfcp[$cuentafuente] += $valinstec;
+										
 										$pf[$_POST['titi']][$row[13]] += $valinstec;
 										$verifica = esta_en_array($pfn[$_POST['titi']], $cuantapresu);
 										if($verifica == 0){$pfn[$_POST['titi']][] = $cuantapresu;}
@@ -1284,7 +1342,9 @@
 										}
 										else {$listainstecnicos[] = $valinstec = 0;}
 										$cuantapresu = buscarcuentanuevocatalogo2($_POST['titi'],$datosnovedad[2],'N/A');
-										$pfcp[$cuantapresu] += $valinstec;
+										$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+										$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+										$pfcp[$cuentafuente] += $valinstec;
 										$pf[$_POST['titi']][$cuantapresu] += $valinstec;
 										$verifica = esta_en_array($pfn[$_POST['titi']], $cuantapresu);
 										if($verifica == 0){$pfn[$_POST['titi']][] = $cuantapresu;}
@@ -1294,7 +1354,9 @@
 									{
 										$listaesap[] = $valesap=0;
 										$cuantapresu = buscacuentapresupuestalccp($_POST['tesap'],$row[4],'2','N/A');
-										$pfcp[$cuantapresu] += $valesap;
+										$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+										$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+										$pfcp[$cuentafuente] += $valesap;
 										$pf[$_POST['tesap']][$cuantapresu] += $valesap;
 										$verifica = esta_en_array($pfn[$_POST['tesap']], $cuantapresu);
 										if($verifica == 0){$pfn[$_POST['tesap']][] = $cuantapresu;}
@@ -1307,7 +1369,9 @@
 											$listaesap[] = $valesap = ceil(($ibcpara*$porcentaje)/10000)*100;
 										}
 										$cuantapresu = buscacuentapresupuestalccp($_POST['tesap'],$row[4],'2','N/A');
-										$pfcp[$cuantapresu] += $valesap;
+										$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+										$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+										$pfcp[$cuentafuente] += $valesap;
 										$pf[$_POST['tesap']][$cuantapresu] += $valesap;
 										$verifica = esta_en_array($pfn[$_POST['tesap']], $cuantapresu);
 										if($verifica == 0){$pfn[$_POST['tesap']][] = $cuantapresu;}
@@ -1409,7 +1473,9 @@
 									$listasaludtotal[] = $valsaludtot = 0;
 								}
 								$cuantapresu =  buscarcuentanuevocatalogo2($_POST['tsaludemr'],$datosnovedad[2],'N/A');
-								$pfcp[$cuantapresu] += $rsaludemp;
+								$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+								$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+								$pfcp[$cuentafuente] += $rsaludemp;
 								//calular PENSION
 								$porcentaje1 = itemfuncionarios($row[4],'35');
 								$porcentaje2 = itemfuncionarios($row[4],'34');
@@ -1440,7 +1506,9 @@
 									$listapensiontotal[] = $valpensiontot = 0;
 								}
 								$cuantapresu = buscarcuentanuevocatalogo2($_POST['tpensionemr'],$datosnovedad[2],$row[19]);
-								$pfcp[$cuantapresu] += $rpensionemp;
+								$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+								$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+								$pfcp[$cuentafuente] += $rpensionemp;
 								//calcular FONDO SOLIDARIDAD
 								$devendadofondo = calcularibcfs($_POST['idpreli'],$row[4]);
 								$sqlrfs = "SELECT * FROM humfondosoli WHERE estado='S' AND $devendadofondo between (rangoinicial * ".$_POST['salmin'].") AND (rangofinal * ".$_POST['salmin'].")"; 
@@ -1472,7 +1540,9 @@
 								}
 								else {$listaarp[] = $valorarl = 0;}
 								$cuantapresu = buscarcuentanuevocatalogo2($_POST['tarp'],$datosnovedad[2],'N/A');
-								$pfcp[$cuantapresu] += $valorarl;
+								$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+								$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+								$pfcp[$cuentafuente] += $valorarl;
 								$pf[$_POST['tarp']][$cuantapresu] += $valorarl;
 								$verifica = esta_en_array($pfn[$_POST['tarp']], $cuantapresu);
 								if($verifica == 0){$pfn[$_POST['tarp']][] = $cuantapresu;}
@@ -1492,7 +1562,9 @@
 								}
 								else {$listaccf[] = $valccf = 0;}
 								$cuantapresu = buscarcuentanuevocatalogo2($_POST['tcajacomp'],$datosnovedad[2],'N/A');
-								$pfcp[$cuantapresu] += $valccf;
+								$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+								$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+								$pfcp[$cuentafuente] += $valccf;
 								$pf[$_POST['tcajacomp']][$cuantapresu] += $valccf;
 								$verifica = esta_en_array($pfn[$_POST['tcajacomp']], $cuantapresu);
 								if($verifica == 0){$pfn[$_POST['tcajacomp']][] = $cuantapresu;}
@@ -1504,7 +1576,9 @@
 								}
 								else {$listasena[] = $valsena = 0;}
 								$cuantapresu = buscarcuentanuevocatalogo2($_POST['tsena'],$datosnovedad[2],'N/A');
-								$pfcp[$cuantapresu] += $valsena;
+								$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+								$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+								$pfcp[$cuentafuente] += $valsena;
 								$pf[$_POST['tsena']][$cuantapresu] += $valsena;
 								$verifica = esta_en_array($pfn[$_POST['tsena']], $cuantapresu);
 								if($verifica == 0){$pfn[$_POST['tsena']][] = $cuantapresu;}
@@ -1516,6 +1590,8 @@
 								}
 								else {$listaicbf[] = $valicbf = 0;}
 								$cuantapresu = buscarcuentanuevocatalogo2($_POST['ticbf'],$datosnovedad[2],'N/A');
+								$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+								$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
 								$pfcp[$cuantapresu] += $valicbf;
 								$pf[$_POST['ticbf']][$cuantapresu] += $valicbf;
 								$verifica = esta_en_array($pfn[$_POST['ticbf']], $cuantapresu);
@@ -1528,7 +1604,9 @@
 								}
 								else {$listainstecnicos[] = $valinstec = 0;}
 								$cuantapresu = buscarcuentanuevocatalogo2($_POST['titi'],$datosnovedad[2],'N/A');
-								$pfcp[$cuantapresu] += $valinstec;
+								$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+								$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+								$pfcp[$cuentafuente] += $valinstec;
 								$pf[$_POST['titi']][$cuantapresu] += $valinstec;
 								$verifica = esta_en_array($pfn[$_POST['titi']], $cuantapresu);
 								if($verifica == 0){$pfn[$_POST['titi']][] = $cuantapresu;}
@@ -1540,7 +1618,9 @@
 								}
 								else {$listaesap[] = $valesap = 0;}
 								$cuantapresu = buscarcuentanuevocatalogo2($_POST['tesap'],$datosnovedad[2],'N/A');
-								$pfcp[$cuantapresu] += $valesap;
+								$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
+								$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+								$pfcp[$cuentafuente] += $valesap;
 								$pf[$_POST['tesap']][$cuantapresu] += $valesap;
 								$verifica = esta_en_array($pfn[$_POST['tesap']], $cuantapresu);
 								if($verifica == 0){$pfn[$_POST['tesap']][] = $cuantapresu;}
@@ -1582,7 +1662,9 @@
 								if($totaldevengado > 0)
 								{
 									$cuantapresu = buscarcuentanuevocatalogo1($row[2],$datosnovedad[1]);
-									$pfcp[$cuantapresu] += $totaldevengado;
+									$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[1], $row[5]);
+									$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+									$pfcp[$cuentafuente] += $totaldevengado;
 								}
 							}
 							else{$totaldevengado = $listadevengados[] = 0;}
@@ -1652,7 +1734,9 @@
 								$listasaludtotal[] = $valsaludtot = 0;
 							}
 							$cuantapresu =  buscarcuentanuevocatalogo2($_POST['tsaludemr'],$datosnovedad[2],'N/A');
-							$pfcp[$cuantapresu] += $rsaludemp;
+							$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[5]);
+							$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+							$pfcp[$cuentafuente] += $rsaludemp;
 							//calular PENSION
 							$porcentaje1 = itemfuncionarios($row[5],'35');
 							$porcentaje2 = itemfuncionarios($row[5],'34');
@@ -1682,8 +1766,10 @@
 								$listapensionempresa[] = $rpensionemp = 0;
 								$listapensiontotal[] = $valpensiontot = 0;
 							}
-							$cuantapresu = buscarcuentanuevocatalogo2($_POST['tpensionemr'],$datosnovedad[2],'PR');//revisar
-							$pfcp[$cuantapresu] += $rpensionemp;
+							$cuantapresu = buscarcuentanuevocatalogo2($_POST['tpensionemr'],$datosnovedad[2],'PR');
+							$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[5]);
+							$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+							$pfcp[$cuentafuente] += $rpensionemp;
 							//calcular FONDO SOLIDARIDAD
 							$devendadofondo = calcularibcfs($_POST['idpreli'],$row[4]);
 							$sqlrfs = "SELECT * FROM humfondosoli WHERE estado='S' AND $devendadofondo between (rangoinicial * ".$_POST['salmin'].") AND (rangofinal * ".$_POST['salmin'].")"; 
@@ -1709,7 +1795,9 @@
 							}
 							else{$listaarp[] = $valorarl = 0;}
 							$cuantapresu = buscarcuentanuevocatalogo2($_POST['tarp'],$datosnovedad[2],'N/A');
-							$pfcp[$cuantapresu] += $valorarl;
+							$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[5]);
+							$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+							$pfcp[$cuentafuente] += $valorarl;
 							$pf[$_POST['tarp']][$cuantapresu] += $valorarl;
 							$verifica = esta_en_array($pfn[$_POST['tarp']], $cuantapresu);
 							if($verifica == 0){$pfn[$_POST['tarp']][] = $cuantapresu;}
@@ -1732,7 +1820,9 @@
 							}
 							else {$listaccf[] = $valccf = 0;}
 							$cuantapresu = buscarcuentanuevocatalogo2($_POST['tcajacomp'],$datosnovedad[2],'N/A');
-							$pfcp[$cuantapresu] += $valccf;
+							$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[5]);
+							$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+							$pfcp[$cuentafuente] += $valccf;
 							$pf[$_POST['tcajacomp']][$cuantapresu] += $valccf;
 							$verifica = esta_en_array($pfn[$_POST['tcajacomp']], $cuantapresu);
 							if($verifica == 0){$pfn[$_POST['tcajacomp']][] = $cuantapresu;}
@@ -1744,7 +1834,9 @@
 							}
 							else {$listasena[] = $valsena = 0;}
 							$cuantapresu = buscarcuentanuevocatalogo2($_POST['tsena'],$datosnovedad[2],'N/A');
-							$pfcp[$cuantapresu] += $valsena;
+							$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[5]);
+							$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+							$pfcp[$cuentafuente] += $valsena;
 							$pf[$_POST['tsena']][$cuantapresu] += $valsena;
 							$verifica = esta_en_array($pfn[$_POST['tsena']], $cuantapresu);
 							if($verifica == 0){$pfn[$_POST['tsena']][] = $cuantapresu;}
@@ -1756,7 +1848,9 @@
 							}
 							else{$listaicbf[] = $valicbf = 0;}
 							$cuantapresu = buscarcuentanuevocatalogo2($_POST['ticbf'],$datosnovedad[2],'N/A');
-							$pfcp[$cuantapresu] += $valicbf;
+							$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[5]);
+							$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+							$pfcp[$cuentafuente] += $valicbf;
 							$pf[$_POST['ticbf']][$cuantapresu] += $valicbf;
 							$verifica = esta_en_array($pfn[$_POST['ticbf']], $cuantapresu);
 							if($verifica == 0){$pfn[$_POST['ticbf']][] = $cuantapresu;}
@@ -1768,7 +1862,9 @@
 							}
 							else {$listainstecnicos[] = $valinstec = 0;}
 							$cuantapresu = buscarcuentanuevocatalogo2($_POST['titi'],$datosnovedad[2],'N/A');
-							$pfcp[$cuantapresu] += $valinstec;
+							$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[5]);
+							$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+							$pfcp[$cuentafuente] += $valinstec;
 							$pf[$_POST['titi']][$row[9]] += $valinstec;
 							$verifica = esta_en_array($pfn[$_POST['titi']],$cuantapresu);
 							if($verifica == 0){$pfn[$_POST['titi']][] = $cuantapresu;}
@@ -1780,7 +1876,9 @@
 							}
 							else{$listaesap[] = $valesap = 0;}
 							$cuantapresu = buscarcuentanuevocatalogo2($_POST['tesap'],$datosnovedad[2],'N/A'); 
-							$pfcp[$cuantapresu] += $valesap;
+							$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[5]);
+							$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
+							$pfcp[$cuentafuente] += $valesap;
 							$pf[$_POST['tesap']][$cuantapresu] += $valesap;
 							$verifica = esta_en_array($pfn[$_POST['tesap']], $cuantapresu);
 							if($verifica == 0){$pfn[$_POST['tesap']][] = $cuantapresu;}
@@ -2184,10 +2282,16 @@
 					<div class="content" style="overflow-x:hidden">
 						<table class="inicio">
 							<tr>
+								<td class="titulos">Tipo Gasto</td>
+								<td class="titulos">Sec. Presupuestal</td>
+								<td class="titulos">Medio de Pago</td>
+								<td class="titulos">Vig. de Gasto</td>
+								<td class="titulos">Proyecto</td>
+								<td class="titulos">Programatico</td>
 								<td class="titulos">Cuenta Presupuestal</td>
 								<td class="titulos">Nombre Cuenta Presupuestal</td>
 								<td class="titulos">Fuente</td>
-								<td class="titulos">Proyecto</td>
+								<td class="titulos">CPC</td>
 								<td class="titulos">Valor</td>
 								<td class="titulos" style='width:5%'>Saldo</td>
 							</tr>
@@ -2198,55 +2302,65 @@
 								foreach($pfcp as $k => $valrubros)
 								{
 									$datoscuenta = explode('<_>', $k);
-									$ncta = nombrecuentapresu($datoscuenta[0]);
+									$ncta = nombrecuentapresu($datoscuenta[1]);
 									if($valrubros>0)
 									{
-										$saldo = $fuente = "";
-										$fuente = verificarsaldocuentas($datoscuenta[0],$_POST['vigencia'],$valrubros,$datoscuenta[1]);
-										$conta = count($fuente);
-										for($x=0; $x < $conta; $x++)
+										$valfuente = $valrubros;
+										$tipogasto = substr($datoscuenta[1],0,3);
+										$mediopago = 'CSF';
+										$viggasto = '1';
+										$parametros = array(
+											'rubro' => $datoscuenta[1],
+											'fuente' => $datoscuenta[2],
+											'vigencia' => $_POST['vigencia'],
+											'tipo_gasto' => substr($datoscuenta[1],2,3),
+											'seccion_presupuestal' => $datoscuenta[0],
+											'medio_pago' => $mediopago,
+											'vigencia_gasto' => '1');
+										$valsaldo = saldoPorRubro($parametros);
+										if($valfuente > $valsaldo)
 										{
-											$datosfuente = explode('<->', $fuente[$x]);
-											if(count($datosfuente) == 1)
-											{
-												$verificaNO = explode('-', $datosfuente);
-												if($verificaNO[0] == 'NO'){$nfuente = 'NO';}
-												else {$nfuente = $datosfuente[0];}
-												$_POST['saldocuentas'] = "1";
-												$saldo="SIN SALDO";
-												$color=" style='text-align:center;background-color :#901; color:#fff' ";
-												$nfuente = $datosfuente[0];
-												$valfuente = $valrubros;
-											}
-											else
-											{
-												$saldo = "OK";
-												$color = " style='text-align:center;background-color :#092; color:#fff' ";
-												$nfuente = $datosfuente[0];
-												$valfuente = $datosfuente[1];
-											}
-											if($datoscuenta[1] != ''){$nomproyec = nombreproyecto($datoscuenta[1]);}
-											else {$nomproyec = '';}
-											echo "
-											<input type='hidden' name='rubrosp[]' value='$datoscuenta[0]'/>
-											<input type='hidden' name='nrubrosp[]' value='".strtoupper($ncta)."'/>
-											<input type='hidden' name='fuente[]' value='$nfuente'/>
-											<input type='hidden' name='nproyecto[]' value='$datoscuenta[1]'/>
-											<input type='hidden' name='vrubrosp[]' value='$valfuente'/>
-											<input type='hidden' name='vsaldo[]' value='$saldo'/>
-											<tr class='$iter'>
-												<td>$datoscuenta[0]</td>
-												<td>".strtoupper($ncta)."</td>
-												<td>$nfuente</td>
-												<td>$nomproyec</td>
-												<td style='text-align:right;'>".number_format($valfuente,0)."</td>
-												<td $color>".$saldo."</td>
-											</tr>";
-											$totalrubro += $valfuente;
-											$aux = $iter;
-											$iter = $iter2;
-											$iter2 = $aux;
+											$_POST['saldocuentas'] = "1";
+											$saldo="SIN SALDO";
+											$color=" style='text-align:center;background-color :#901; color:#fff' ";
+
 										}
+										else
+										{
+											$saldo = "OK";
+											$color = " style='text-align:center;background-color :#092; color:#fff' ";
+
+										}
+										if($datoscuenta[1] != ''){$nomproyec = nombreproyecto($datoscuenta[1]);}
+										else {$nomproyec = '';}
+										echo "
+										<input type='hidden' name='valindicadorc[]' value=''/>
+										<input type='hidden' name='valbpinc[]' value=''/>
+										<input type='hidden' name='secpresu[]' value='$datoscuenta[0]'/>
+										<input type='hidden' name='rubrosp[]' value='$datoscuenta[1]'/>
+										<input type='hidden' name='nrubrosp[]' value='".strtoupper($ncta)."'/>
+										<input type='hidden' name='fuente[]' value='$datoscuenta[2]'/>
+										<input type='hidden' name='nproyecto[]' value=''/>
+										<input type='hidden' name='vrubrosp[]' value='$valfuente'/>
+										<input type='hidden' name='vsaldo[]' value='$saldo'/>
+										<tr class='$iter'>
+											<td>$tipogasto</td>
+											<td>$datoscuenta[0]</td>
+											<td>CSF</td>
+											<td>1 - Vigencia Actual</td>
+											<td>$nomproyec</td>
+											<td></td>
+											<td>$datoscuenta[1]</td>
+											<td>".strtoupper($ncta)."</td>
+											<td>$datoscuenta[2]</td>
+											<td></td>
+											<td style='text-align:right;'>".number_format($valfuente,0)."</td>
+											<td $color>".$saldo."</td>
+										</tr>";
+										$totalrubro += $valfuente;
+										$aux = $iter;
+										$iter = $iter2;
+										$iter2 = $aux;
 									}
 								}
 								echo"
@@ -2259,7 +2373,7 @@
 						</table>
 					</div>
 				</div>
-				<!--Pestaï¿½a Vacaciones-->
+				<!--Pestaña Vacaciones-->
 				<div class="tab">
 					<input type="radio" id="tab-4" name="tabgroup1" value="4" <?php echo $check4;?> >
 					<label for="tab-4">Vacaciones</label>
@@ -2426,7 +2540,7 @@
 						</table>
 					</div>
 				</div>
-				<!--Pestaï¿½a Descuentos-->
+				<!--Pestaña Descuentos-->
 				<div class="tab">
 					<input type="radio" id="tab-6" name="tabgroup1" value="6" <?php echo $check6;?>>
 					<label for="tab-6">Descuentos</label>
@@ -2793,11 +2907,15 @@
 						//CARGAR PRESUPUESTO
 						for($rb=0; $rb < count($_POST['rubrosp']); $rb++)
 						{
-							$valrubros = $_POST['vrubrosp'][$rb];
-							$infuentes = $_POST['fuente'][$rb];
 							$incuentap = $_POST['rubrosp'][$rb];
+							$valorrubros = $_POST['vrubrosp'][$rb];
+							$infuentes = $_POST['fuente'][$rb];
 							$numproy = $_POST['nproyecto'][$rb];
-							$sqlrp = "INSERT INTO humnom_presupuestal (id_nom, cuenta, valor, estado, fuente, proyecto) VALUES ($id,'$incuentap', $valrubros, 'S', '$infuentes', '$numproy')";
+							$valbpin = $_POST['valbpinc'][$rb];
+							$valindicaro = $_POST['valindicadorc'][$rb];
+							$valtipogasto = substr($_POST['rubrosp'][$rb],0,3);
+							$valsecpresu = $_POST['secpresu'][$rb];
+							$sqlrp = "INSERT INTO humnom_presupuestal (id_nom, cuenta, valor, estado, fuente, proyecto, medio_pago, producto, indicador, bpin, tipo_gasto, seccion_presupuestal, vigencia_gasto, divipola, chip) VALUES ($id,'$incuentap', $valorrubros, 'S', '$infuentes', '$numproy', 'CSF', '', '$valindicaro', '$valbpin', '$valtipogasto', '$valsecpresu','1','','')";
 							mysqli_query($linkbd,$sqlrp);
 						}
 						echo "<script>funcionmensaje();</script>";

@@ -707,4 +707,68 @@
 		$row2 = mysqli_fetch_row($res2);
 		return $row2[0];
 	}
+	function buscarfuentespres($cuenta, $secpresu, $vigencia, $tpresu, $codfun)
+	{
+		$linkbd = conectar_v7();
+		switch ($tpresu)
+		{
+			case 'F':
+			case 'FT':
+			case 'CP':
+			case 'CT':
+				$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuenta' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";break;
+			case 'IN':
+			case 'IT':
+				$proyecto = itemfuncionarios($row[4],'31');
+				break;
+		}
+		
+		$res = mysqli_query($linkbd,$sql);
+		$row = mysqli_fetch_row($res);
+		$fuentess = $row[0];
+		return $fuentess;
+	}
+	
+	function saldoPorRubro($parametros)//[rubro, fuente, vigencia, tipo_gasto, seccion_presupuestal, medio_pago, vigencia_gasto]
+	{
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		//INICIAL
+		$inicial = 0;
+		$adicion = 0;
+		$reduccion = 0;
+		$credito = 0;
+		$contracredito = 0;
+		$saldoCdp = 0;
+		$saldoFinal = 0;
+		//***SALDO INICIAL */
+		if($parametros['tipo_gasto'] == '3')
+		{
+			$sqlr = "SELECT SUM(TB2.valorcsf), SUM(TB2.valorssf) FROM ccpproyectospresupuesto AS TB1, ccpproyectospresupuesto_presupuesto AS TB2 WHERE TB1.codigo = '".$parametros['codProyecto']."' AND TB2.id_fuente = '".$parametros['fuente']."' AND TB2.indicador_producto = '".$parametros['programatico']."' AND TB1.id = TB2.codproyecto AND TB1.vigencia = '".$parametros['vigencia']."' AND TB2.vigencia_gasto = '".$parametros['vigencia_gasto']."'";
+			$resp = mysqli_query($linkbd, $sqlr);
+			$row = mysqli_fetch_row($resp);
+			if($parametros['medio_pago'] == 'CSF'){$inicial += $row[0];}
+			else {$inicial += $row[1];}
+			//saldo del cdp de inversion
+			$sqlrValorCdp = "SELECT SUM(valor) FROM ccpetcdp_detalle WHERE bpim = '".$parametros['codProyecto']."' AND fuente = '".$parametros['fuente']."' AND indicador_producto = '".$parametros['programatico']."' AND vigencia = '".$parametros['vigencia']."' AND codigo_vigenciag = '".$parametros['vigencia_gasto']."' AND medio_pago = '".$parametros['medio_pago']."'";
+			$respValorCdp = mysqli_query($linkbd, $sqlrValorCdp);
+			$rowValorCdp = mysqli_fetch_row($respValorCdp);
+			$saldoCdp = $rowValorCdp[0];
+		}
+		else
+		{
+			$sqlr = "SELECT SUM(valor) FROM ccpetinicialgastosfun WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND  medio_pago = '".$parametros['medio_pago']."' AND vigencia_gasto = '".$parametros['vigencia_gasto']."' ";
+			$resp = mysqli_query($linkbd, $sqlr);
+			$row = mysqli_fetch_row($resp);
+			$inicial += $row[0];
+			$sqlrValorCdp = "SELECT SUM(valor) FROM ccpetcdp_detalle WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND codigo_vigenciag = '".$parametros['vigencia_gasto']."' AND medio_pago = '".$parametros['medio_pago']."'";
+			$respValorCdp = mysqli_query($linkbd, $sqlrValorCdp);
+			$rowValorCdp = mysqli_fetch_row($respValorCdp);
+			$saldoCdp = $rowValorCdp[0];
+		}
+		/** FINAL DEL CALCULO DEL SALDO INICIAL */
+		//Calculo del saldo final sumando y restando la progrmacion presupuestal menos saldo del cdp.
+		$saldoFinal = round($inicial, 2) +  round($adicion, 2) - round($reduccion, 2) + round($credito, 2) - round($contracredito, 2) - round($saldoCdp, 2);
+		return $saldoFinal;
+	}
 ?>
