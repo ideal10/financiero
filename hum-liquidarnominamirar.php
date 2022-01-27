@@ -673,7 +673,7 @@
 								$resp2 = mysqli_query($linkbd,$sqlr);
 								$co = 0;
 								$totalrubro = 0;
-								while($row2 = mysql_fetch_row($resp2))
+								while($row2 = mysqli_fetch_row($resp2))
 								{
 								$valrubros = $row2[1];
 									if($valrubros>0)
