@@ -125,7 +125,7 @@
 					}
 				}
 			}
-			function funcionmensaje(){document.location.href = "teso-autorizapredial.php";}
+			function funcionmensaje(){;document.location.href = "teso-autorizapredial.php";}
 			function respuestaconsulta(pregunta)
 			{
 				switch(pregunta)
@@ -193,6 +193,10 @@
 					$res = mysqli_query($linkbd, $sqlr);
 					while ($row =mysqli_fetch_row($res)){$_POST['aplicapredial']=$row[0];}
 
+					$sqlr="select valor_inicial,valor_final, tipo from dominios where nombre_dominio='DESCUENTO_CON_DEUDA' ";
+					$res=mysqli_query($linkbd, $sqlr);
+					while ($row =mysqli_fetch_row($res)){$_POST['descuentoConDeuda']=$row[0];}
+
 					$sqlr = "SELECT valor_inicial,valor_final, tipo FROM dominios WHERE nombre_dominio='DESC_INTERESES' ";
 					$res = mysqli_query($linkbd, $sqlr);
 					while ($row = mysqli_fetch_row($res)) 
@@ -235,7 +239,7 @@
 					else{$tasamoratoria[0] = $tasam[3];}						
 					$_POST['tasamora'] = $tasamoratoria[0];   
 					if($_POST['tasamora'] == 0)
-					{echo "<script>despliegamodalm('visible','2','LA TASA DE INTERES DE MORA ES CERO (0) POR FAVOR ACTUALIZAR EL VALOR');</script>";}
+					/* {echo "<script>despliegamodalm('visible','2','LA TASA DE INTERES DE MORA ES CERO (0) POR FAVOR ACTUALIZAR EL VALOR');</script>";} */
 					$_POST['tasa'] = 0;
 					$_POST['predial'] = 0;
 					$_POST['descuento'] = 0;
@@ -340,6 +344,7 @@
 					$condes = 0;
 					$sqlr = "SELECT * FROM tesodescuentoincentivo WHERE vigencia='$vigproy' and ingreso='01' and estado='S'";
 					//echo $sqlr;
+					
 					$res=mysqli_query($linkbd, $sqlr);
 					while($r = mysqli_fetch_row($res))
 					{	
@@ -374,7 +379,7 @@
 				 			$condes=1;				 
 			   			} 
 						else 
-						{	
+						{
 							if($r[24]!="0000-00-00"){$ulfedes=explode("-",$r[24]);}
 							elseif($r[22]!="0000-00-00"){$ulfedes=explode("-",$r[22]);}
 							elseif($r[20]!="0000-00-00"){$ulfedes=explode("-",$r[20]);}
@@ -395,7 +400,7 @@
  				{
 					if ($_POST['ord'] == '' && $_POST['tot'] == '')
 					{
-						$sqlr = "SELECT ord,tot FROM tesoprediosavaluos WHERE codigocatastral='$_POST[codcat]'";
+						$sqlr = "SELECT ord,tot FROM tesopredios WHERE cedulacatastral='$_POST[codcat]'";
 						$rowot = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
 						$_POST['ord'] = $rowot[0];
 						$_POST['tot'] = $rowot[1];
@@ -469,7 +474,7 @@
 	  						<tr>
       							<td class="saludo1" style="width:12%;">Fecha Proy :</td>
                                 <td style="width:8%;">
-									<input name="fechaav" type="text" value="<?php echo $_POST['fechaav']?>"  id="fc_1198971545" title="DD/MM/YYYY" style="width:80%;" readonly>&nbsp;<a onClick="displayCalendarFor('fc_1198971545');" style="cursor:pointer;"><img src="imagenes/calendario04.png" style="width:20px;"></a></td> 
+									<input name="fechaav" type="text" value="<?php echo $_POST['fechaav']?>"  id="fc_1198971545" title="DD/MM/YYYY" style="width:80%;" onchange="" readonly>&nbsp;<a onClick="displayCalendarFor('fc_1198971545');" style="cursor:pointer;"><img src="imagenes/calendario04.png" style="width:20px;"></a></td> 
                                 <td style="width:12%;" class="saludo1">Codigo Catastral:</td>
           						<td colspan="2" >
 									<input id="codcat" type="text" name="codcat"  onKeyUp="return tabular(event,this)" onBlur="buscar(event)" value="<?php echo $_POST['codcat']?>" style="width:50%;">
@@ -669,6 +674,7 @@
 						$interespredial = $rw[0];
 						while($r = mysqli_fetch_row($res))
 						{
+							$totalintereses=0;
 							$sql="SELECT * FROM tesoacuerdopredial_det WHERE idacuerdo='$idacuerdopre[0]' and vigencia='$r[0]'";
 							$rst = mysqli_query($linkbd, $sql);
 							if(!mysqli_fetch_row($rst))
@@ -1479,10 +1485,10 @@
 	   				{
 						for($x=0;$x<count($_POST['dselvigencias']);$x++)
 						{
-			 				$sqlr="insert into tesoautorizapredial_det (id_auto,codcatastral,vigencia,estado) values ('$_POST[numpredial]', '$_POST[codcat]','".$_POST['dselvigencias'][$x]."','S')";
+			 				$sqlr="insert into tesoautorizapredial_det (idpredial,vigliquidada,avaluo,tasav, predial, intpredial, bomberil, intbomb, medioambiente, intmedioambiente, descuentos, totaliquidavig, estado) values ('$_POST[numpredial]', '".$_POST['dvigencias'][$x]."','".$_POST['dvaloravaluo'][$x]."','".$_POST['dtasavig'][$x]."', '".$_POST['dpredial'][$x]."', '".$_POST['dipredial'][$x]."', '".$_POST['dimpuesto1'][$x]."', '".$_POST['dinteres1'][$x]."', '".$_POST['dimpuesto2'][$x]."', '".$_POST['dinteres2'][$x]."', '".$_POST['ddescuentos'][$x]."', '".$_POST['dhavaluos'][$x]."', 'S')";
 							mysqli_query($linkbd, $sqlr);
 						}
-						echo "<script>despliegamodalm('visible','3','>Se ha  Generado La Autorizacion N� $_POST[numpredial] con Exito');</script>";		
+						echo "<script>despliegamodalm('visible','1','>Se ha  Generado La Autorizacion N� $_POST[numpredial] con Exito');</script>";		
 					}
 	 			}
     		?>
