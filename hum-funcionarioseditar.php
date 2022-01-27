@@ -208,7 +208,7 @@
 					$_POST['uniejecutora'] = itemfuncionarios($_POST['idfun'],'29');
 					$_POST['tpresupuesto'] = itemfuncionarios($_POST['idfun'],'30');;
 					$_POST['idproyecto'] = itemfuncionarios($_POST['idfun'],'31');
-					$_POST['nomproyecto'] = nombreproyecto($datos[30]);
+					$_POST['nomproyecto'] = nombreproyecto($_POST['idproyecto']);
 					if(itemfuncionarios($_POST['idfun'],'32') == ''){$_POST['porsf'] = buscaporcentajeparafiscalglobal('34');}
 					else {$_POST['porsf'] = itemfuncionarios($_POST['idfun'],'32');}
 					if(itemfuncionarios($_POST['idfun'],'33') == ''){$_POST['porse'] = buscaporcentajeparafiscalglobal('26');}
