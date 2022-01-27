@@ -415,16 +415,16 @@
 								$listaicbf[] = $rowt[24];
 								$listainstecnicos[]=$rowt[25];
 								$listaesap[] = $rowt[26];
-								$listatipofondopension[]=$rowt[27];
-								$listadiasincapacidad[]=$diasnove;
-								$listadiaslaborados[]=$rowt[3];
-								$listatipopago[]=$rowt[36];
+								$listatipofondopension[] = $rowt[27];
+								$listadiasincapacidad[] = $diasnove;
+								$listadiaslaborados[] = $rowt[3];
+								$listatipopago[] = $rowt[36];
 								$ultimocc=$rowt[1];
 							}
-							$sqlnet="SELECT SUM(devendias),SUM(auxalim),SUM(auxtran),SUM(valhorex),SUM(totaldev),SUM(ibc),SUM(basepara), SUM(basearp),SUM(arp),SUM(salud),SUM(saludemp),SUM(totalsalud),SUM(pension),SUM(pensionemp),SUM(totalpension),SUM(fondosolid),SUM(retefte), SUM(otrasdeduc),SUM(totaldeduc),SUM(netopagar),SUM(cajacf),SUM(sena),SUM(icbf),SUM(instecnicos),SUM(esap) FROM humnomina_det WHERE id_nom='$_POST[idcomp]' AND cedulanit='$ultimocc'";
-							$resnet = mysql_query($sqlnet,$linkbd);
-							$rownet = mysql_fetch_row($resnet);
-							$empleado=buscatercero($numtervar);
+							$sqlnet = "SELECT SUM(devendias),SUM(auxalim),SUM(auxtran),SUM(valhorex),SUM(totaldev),SUM(ibc),SUM(basepara), SUM(basearp),SUM(arp),SUM(salud),SUM(saludemp),SUM(totalsalud),SUM(pension),SUM(pensionemp),SUM(totalpension),SUM(fondosolid),SUM(retefte), SUM(otrasdeduc), SUM(totaldeduc), SUM(netopagar), SUM(cajacf), SUM(sena), SUM(icbf), SUM(instecnicos), SUM(esap) FROM humnomina_det WHERE id_nom='".$_POST['idcomp']."' AND cedulanit='$ultimocc'";
+							$resnet = mysqli_query($linkbd,$sqlnet);
+							$rownet = mysqli_fetch_row($resnet);
+							$empleado = buscatercero($numtervar);
 							echo "
 							<tr  class='$iter' style='font-weight:bold;'>
 								<td style='font-size:10px; text-align:center;'>$con</td>
@@ -462,72 +462,72 @@
 								<td style='text-align:right;font-size:10px;' title='Institutos Tecnicos'>&nbsp;$".number_format($rownet[23],0)."</td>
 								<td style='text-align:right;font-size:10px;' title='ESAP'>&nbsp;$".number_format($rownet[24],0)."</td>
 							</tr>";
-							$con+=1;
-							$aux=$iter;
-							$iter=$iter2;
-							$iter2=$aux;
-							$listaempleados[]=strtoupper($empleado);
-							$listadocumentos[]=$numtervar;
-							$listasalariobasico[]="--";
-							$listadevengados[]=$rownet[0];
-							$listaauxalimentacion[]=$rownet[1];
-							$listaauxtrasporte[]=$rownet[2];
-							$listaotrospagos[]=$rownet[3];
-							$listatotaldevengados[]=$rownet[4];
-							$listaibc[]=$rownet[5];
-							$listabaseparafiscales[]=$rownet[6];
-							$listabasearp[]=$rownet[7];
-							$listaarp[]=$rownet[8];
-							$listasaludempleado[]=$rownet[9];
-							$listasaludempleadog[]=$rownet[9];
-							$listasaludempresa[]=$rownet[10];
-							$listasaludempresag[]=$rownet[10];
-							$listasaludtotal[]=$rownet[11];
-							$listasaludtotalg[]=$rownet[11];
-							$listapensionempleado[]=$rownet[12];
-							$listapensionempleadog[]=$rownet[12];
-							$listapensionempresa[]=$rownet[13];
-							$listapensionempresag[]=$rownet[13];
-							$listapensiontotal[]=$rownet[14];
-							$listapensiontotalg[]=$rownet[14];
-							$listafondosolidaridad[]=$rownet[15];
-							$listafondosolidaridadg[]=$rownet[15];
-							$listaretenciones[]=$rownet[16];
-							$listaotrasdeducciones[]=$rownet[17];
-							$listatotaldeducciones[]=$rownet[18];
-							$listanetoapagar[]=$rownet[19];
-							$listaccf[]=$rownet[20];
-							$listasena[]=$rownet[21];
-							$listaicbf[]=$rownet[22];
-							$listainstecnicos[]=$rownet[23];
-							$listaesap[]=$rownet[24];
-							$listatipofondopension[]="--";
-							$listadiasincapacidad[]="--";
-							$listadiaslaborados[]="--";
-							$listatipopago[]="NN";
-							$numtervar=$rowt[1];
-							$stdeven+=$rownet[0];
-							$stauxa+=$rownet[1];
-							$stauxt+=$rownet[2];
-							$stotp+=$rownet[3];
-							$sttdev+=$rownet[4];
-							$starl+=$rownet[8];
-							$stsfun+=$rownet[9];
-							$stsemr+=$rownet[10];
-							$stsalt+=$rownet[11];
-							$stpfun+=$rownet[12];
-							$stpemr+=$rownet[13];
-							$stpent+=$rownet[14];
-							$stfsol+=$rownet[15];
-							$strete+=$rownet[16];
-							$stodescu+=$rownet[17];
-							$sttdescu+=$rownet[18];
-							$stvneto+=$rownet[19];
-							$stccf+=$rownet[20];
-							$stsena+=$rownet[21];
-							$sticbf+=$rownet[22];
-							$stinstec+=$rownet[23];
-							$stesap+=$rownet[24];
+							$con += 1;
+							$aux = $iter;
+							$iter = $iter2;
+							$iter2 = $aux;
+							$listaempleados[] = strtoupper($empleado);
+							$listadocumentos[] = $numtervar;
+							$listasalariobasico[] = "--";
+							$listadevengados[] = $rownet[0];
+							$listaauxalimentacion[] = $rownet[1];
+							$listaauxtrasporte[] = $rownet[2];
+							$listaotrospagos[] = $rownet[3];
+							$listatotaldevengados[] = $rownet[4];
+							$listaibc[] = $rownet[5];
+							$listabaseparafiscales[] = $rownet[6];
+							$listabasearp[] = $rownet[7];
+							$listaarp[] = $rownet[8];
+							$listasaludempleado[] = $rownet[9];
+							$listasaludempleadog[] = $rownet[9];
+							$listasaludempresa[] = $rownet[10];
+							$listasaludempresag[] = $rownet[10];
+							$listasaludtotal[] = $rownet[11];
+							$listasaludtotalg[] = $rownet[11];
+							$listapensionempleado[] = $rownet[12];
+							$listapensionempleadog[] = $rownet[12];
+							$listapensionempresa[] = $rownet[13];
+							$listapensionempresag[] = $rownet[13];
+							$listapensiontotal[] = $rownet[14];
+							$listapensiontotalg[] = $rownet[14];
+							$listafondosolidaridad[] = $rownet[15];
+							$listafondosolidaridadg[] = $rownet[15];
+							$listaretenciones[] = $rownet[16];
+							$listaotrasdeducciones[] = $rownet[17];
+							$listatotaldeducciones[] = $rownet[18];
+							$listanetoapagar[] = $rownet[19];
+							$listaccf[] = $rownet[20];
+							$listasena[] = $rownet[21];
+							$listaicbf[] = $rownet[22];
+							$listainstecnicos[] = $rownet[23];
+							$listaesap[] = $rownet[24];
+							$listatipofondopension[] = "--";
+							$listadiasincapacidad[] = "--";
+							$listadiaslaborados[] = "--";
+							$listatipopago[] = "NN";
+							$numtervar = $rowt[1];
+							$stdeven += $rownet[0];
+							$stauxa += $rownet[1];
+							$stauxt += $rownet[2];
+							$stotp += $rownet[3];
+							$sttdev += $rownet[4];
+							$starl += $rownet[8];
+							$stsfun += $rownet[9];
+							$stsemr += $rownet[10];
+							$stsalt += $rownet[11];
+							$stpfun += $rownet[12];
+							$stpemr += $rownet[13];
+							$stpent += $rownet[14];
+							$stfsol += $rownet[15];
+							$strete += $rownet[16];
+							$stodescu += $rownet[17];
+							$sttdescu += $rownet[18];
+							$stvneto += $rownet[19];
+							$stccf += $rownet[20];
+							$stsena += $rownet[21];
+							$sticbf += $rownet[22];
+							$stinstec += $rownet[23];
+							$stesap += $rownet[24];
 						echo "
 						<input type='hidden' name='lista_empleados' value='".serialize($listaempleados)."'/>
 						<input type='hidden' name='lista_documento' value='".serialize($listadocumentos)."'/>
@@ -612,15 +612,15 @@
 								<td class="titulos" >descripci&oacute;n</td>
 							</tr>
 							<?php
-								$sqlr="SELECT id_parafiscal, porcentaje, SUM(valor) FROM humnomina_parafiscales WHERE id_nom='$_POST[idcomp]' GROUP BY id_parafiscal";
-								$resp2 = mysql_query($sqlr,$linkbd);
+								$sqlr="SELECT id_parafiscal, porcentaje, SUM(valor) FROM humnomina_parafiscales WHERE id_nom='".$_POST['idcomp']."' GROUP BY id_parafiscal";
+								$resp2 = mysqli_query($linkbd,$sqlr);
 								$iter="zebra1";
 								$iter2="zebra2";
-								while($row2 =mysql_fetch_row($resp2))
+								while($row2 =mysqli_fetch_row($resp2))
 								{
 									$sqlrtipo="SELECT tipo, nombre FROM humparafiscales WHERE codigo='$row2[0]'";
-									$resptipo = mysql_query($sqlrtipo,$linkbd);
-									$rowtipo=mysql_fetch_row($resptipo);
+									$resptipo = mysqli_query($sqlrtipo,$linkbd);
+									$rowtipo=mysqli_fetch_row($resptipo);
 									
 									echo "
 									<tr class='$iter'>
@@ -670,12 +670,12 @@
 							</tr>
 							<?php
 								$sqlr="SELECT cuenta,valor,fuente,proyecto FROM humnom_presupuestal WHERE id_nom='".$_POST['idcomp']."'";
-								$resp2 = mysql_query($sqlr,$linkbd);
-								$co=0;
-								$totalrubro=0;
-								while($row2 =mysql_fetch_row($resp2))
+								$resp2 = mysqli_query($linkbd,$sqlr);
+								$co = 0;
+								$totalrubro = 0;
+								while($row2 = mysql_fetch_row($resp2))
 								{
-								$valrubros=$row2[1];
+								$valrubros = $row2[1];
 									if($valrubros>0)
 									{
 										$ncta=nombrecuentapresu($row2[0]);
