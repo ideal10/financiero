@@ -91,25 +91,26 @@
     function encuentraNombreTerceroConIdCliente($id)
     {
         $linkbd = conectar_v7();
+        $linkbd -> set_charset("utf8"); 
         $nombreCompleto = '';
 
         $sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = $id";
         $resCliente = mysqli_query($linkbd,$sqlCliente);
-        $rowCliente = mysqli_fetch_assoc($resCliente);
+        $rowCliente = mysqli_fetch_row($resCliente);
 
-        $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE id_tercero = '$rowCliente[id_tercero]' ";
+        $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
         $resTercero = mysqli_query($linkbd,$sqlTercero);
-        $rowTercero = mysqli_fetch_assoc($resTercero);
+        $rowTercero = mysqli_fetch_row($resTercero);
 
-        if (isset($rowTercero))
+        if ($rowTercero != '')
         {
-            if($rowTercero['razonsocial'] == '')
+            if($rowTercero[4] == '')
             {
-                $nombreCompleto = $rowTercero['nombre1']. ' ' .$rowTercero['nombre2']. ' ' .$rowTercero['apellido1']. ' ' .$rowTercero['apellido2'];
+                $nombreCompleto = $rowTercero[0]. ' ' .$rowTercero[1]. ' ' .$rowTercero[2]. ' ' .$rowTercero[3];
             }
             else
             {
-                $nombreCompleto = $rowTercero['razonsocial'];
+                $nombreCompleto = $rowTercero[4];
             }
         }
         else
@@ -118,6 +119,25 @@
         }
             
         return $nombreCompleto;
+    }
+
+    function codUsuarioConIdCliente($id)
+    {
+        $linkbd = conectar_v7();
+        $codUsuario = '';
+
+        $sqlCliente = "SELECT cod_usuario FROM srvclientes WHERE id = $id";
+        $resCliente = mysqli_query($linkbd,$sqlCliente);
+        $rowCliente = mysqli_fetch_row($resCliente);
+
+        if ($rowCliente[0] != '') {
+
+            $codUsuario = $rowCliente[0];
+        } else {
+            $codUsuario = "COD USUARIO NO ENCONTRADO";
+        }
+
+        return $codUsuario;
     }
 
     function encuentraDocumentoTerceroConIdCliente($id)
@@ -313,4 +333,108 @@
 
         return $resultado;
     }
+
+    function buscaLectura($id_cliente, $corte) {
+
+        $linkbd = conectar_v7();
+        $lectura = '';
+
+        $sqlLectura = "SELECT lectura_medidor FROM srvlectura WHERE corte = $corte AND id_cliente = $id_cliente";
+        $resLectura = mysqli_query($linkbd,$sqlLectura);
+        $rowLectura = mysqli_fetch_row($resLectura);
+
+        if ($rowLectura[0] != '') {
+            $lectura = $rowLectura[0];
+        } else {
+            $lectura = "LECTURA NO ENCONTRADA";
+        }
+
+        return $lectura;
+    }
+
+    function buscaConsumo($id_cliente, $corte) {
+        
+        $linkbd = conectar_v7();
+        $consumo = '';
+
+        $sqlConsumo = "SELECT consumo FROM srvlectura WHERE corte = $corte AND id_cliente = $id_cliente";
+        $resConsumo = mysqli_query($linkbd,$sqlConsumo);
+        $rowConsumo = mysqli_fetch_row($resConsumo);
+
+        if ($rowConsumo[0] != '') {
+            $consumo = $rowConsumo[0];
+        } else {
+            $consumo = "CONSUMO NO ENCONTRADO";
+        }
+
+        return $consumo;
+    }
+
+    function buscaValorDetalles($numeroFactura,$idCobro,$servicio) {
+
+        $linkbd = conectar_v7();
+        $valor = 0;
+
+        $sql = "SELECT credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND id_servicio = $servicio AND id_tipo_cobro = $idCobro AND tipo_movimiento = '101   '";
+        $res = mysqli_query($linkbd,$sql);
+        $row = mysqli_fetch_row($res);
+
+        
+        if($row[0] == '' || $row[1] == '') {
+
+            $valor = 0;
+        }
+        
+        if ($row[0] > 0 || $row[1] == 0) {
+            
+            $valor = $row[0];
+        }
+        
+        if ($row[0] == 0 || $row[1] > 0){
+            $valor = $row[1];
+        }
+        return $valor;
+    }
+
+    function buscarSaldoInicial ($numeroFactura, $servicio) {
+
+        $linkbd = conectar_v7();
+        $valor = 0;
+
+        $sql = "SELECT debito FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND id_servicio = $servicio AND id_tipo_cobro = 9";
+        $res = mysqli_query($linkbd,$sql);
+        $row = mysqli_fetch_row($res);
+
+        if($row[0] == '') {
+            $row[0] == 0;
+        }
+
+        $sql1 = "SELECT credito FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND id_servicio = $servicio AND id_tipo_cobro = 10";
+        $res1 = mysqli_query($linkbd,$sql1);
+        $row1 = mysqli_fetch_row($res1);
+
+        if ($row1[0] == '') {
+
+            $row1[0] == 0;
+        }
+
+
+        if ($row[0] == 0 && $row1[0] == 0) 
+        {
+            $valor = 0;
+        }
+        
+        if ($row[0] > 0 && $row1[0] == 0)
+        {
+            $valor = $row[0] * -1;
+        }
+
+        if ($row[0] == 0 && $row1[0] > 0) 
+        {
+            $valor = $row1[0];
+        }
+        
+        return $valor;
+    }
+
 ?>
