@@ -1,21 +1,21 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
+	header("Content-Type: text/html;charset=utf8");
 	require 'comun.inc';
 	require 'funciones.inc';
 	require 'funcionesnomima.inc';
 	require 'validaciones.inc';
 	sesion();
-	$linkbd=conectar_bd();
-	//$linkbd -> set_charset("utf8");
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="ie=edge"/>
 		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -49,100 +49,93 @@
 			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-				<td colspan="3" class="cinta">
-                    <a href='hum-nominacrear.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-                    <a class="mgbt"><img src="imagenes/guardad.png"/></a>
-                    <a href='hum-liquidarnominabuscar.php' class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
-                    <a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"/></a>
-                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-                    <a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"/></a>
-                    <a onClick='excell()' class="mgbt"><img src="imagenes/excel.png" title="Excel"/></a>
-                    <a href='hum-liquidarnominabuscar.php' class='mgbt'><img src='imagenes/iratras.png' title="Atr&aacute;s"/></a>
-                </td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-nominacrear.php'" class="mgbt"><img src="imagenes/guardad.png" class="mgbt"><img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-liquidarnominabuscar.php'" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt"><img src="imagenes/excel.png" title="Excel" onClick='excell()' class="mgbt"><img src='imagenes/iratras.png' title="Atr&aacute;s" onClick="location.href='hum-liquidarnominabuscar.php'" class="mgbt"></td>
 			</tr>
 		</table>
  		<form name="form2" method="post" action="">
 			<?php
-				$_POST[idcomp]=$_GET[idnomi];
-				$listaempleados=array();
-				$listadocumentos=array();
-				$listasalariobasico=array();
-				$listadevengados=array();
-				$listaauxalimentacion=array();
-				$listaauxtrasporte=array();
-				$listaotrospagos=array();
-				$listatotaldevengados=array();
-				$listaibc=array();
-				$listabaseparafiscales=array();
-				$listabasearp=array();
-				$listaarp=array();
-				$listasaludempleado=array();
-				$listasaludempresa=array();
-				$listasaludtotal=array();
-				$listapensionempleado=array();
-				$listapensionempresa=array();
-				$listapensiontotal=array();
-				$listafondosolidaridad=array();
-				$listaretenciones=array();
-				$listaotrasdeducciones=array();
-				$listatotaldeducciones=array();
-				$listanetoapagar=array();
-				$listaccf=array();
-				$listasena=array();
-				$listaicbf=array();
-				$listainstecnicos=array();
-				$listaesap=array();
-				$listatotalparafiscales=array();
-				$listadiasincapacidad=array();
-				$listatipofondopension=array();
-				$listadiaslaborados=array();
-				$stesap=$stinstec=$sticbf=$stsena=$stccf=$stvneto=$sttdescu=$stodescu=$strete=$stfsol=$stpent=$stpemr=$stpfun=0;
-				$stsalt=$stsemr=$stsfun=$starl=$sttdev=$stotp=$stauxt=$stauxa=$stdeven=0;
-				$sqlrg="SELECT * FROM humnomina WHERE id_nom='$_POST[idcomp]'";
-				$respg=mysql_query($sqlrg,$linkbd);
-				$rowg=mysql_fetch_row($respg);
-				$_POST[fecha]=$rowg[1];
-				$_POST[vigencia]=$rowg[7];
+				$_POST['idcomp'] = $_GET['idnomi'];
+				$listaempleados = array();
+				$listadocumentos = array();
+				$listasalariobasico = array();
+				$listadevengados = array();
+				$listaauxalimentacion = array();
+				$listaauxtrasporte = array();
+				$listaotrospagos = array();
+				$listatotaldevengados = array();
+				$listaibc = array();
+				$listabaseparafiscales = array();
+				$listabasearp = array();
+				$listaarp = array();
+				$listasaludempleado = array();
+				$listasaludempresa = array();
+				$listasaludtotal = array();
+				$listapensionempleado = array();
+				$listapensionempresa = array();
+				$listapensiontotal = array();
+				$listafondosolidaridad = array();
+				$listaretenciones = array();
+				$listaotrasdeducciones = array();
+				$listatotaldeducciones = array();
+				$listanetoapagar = array();
+				$listaccf = array();
+				$listasena = array();
+				$listaicbf = array();
+				$listainstecnicos = array();
+				$listaesap = array();
+				$listatotalparafiscales = array();
+				$listadiasincapacidad = array();
+				$listatipofondopension = array();
+				$listadiaslaborados = array();
+				$stesap = $stinstec = $sticbf = $stsena = $stccf = $stvneto = $sttdescu = $stodescu = $strete = $stfsol = $stpent = $stpemr = $stpfun = $stsalt = $stsemr = $stsfun = $starl = $sttdev = $stotp = $stauxt = $stauxa = $stdeven = 0;
+				$sqlrg = "SELECT * FROM humnomina WHERE id_nom = '".$_POST['idcomp']."'";
+				$respg = mysqli_query($linkbd,$sqlrg);
+				$rowg = mysqli_fetch_row($respg);
+				$_POST['fecha'] = $rowg[1];
+				$_POST['vigencia'] = $rowg[7];
 				//*****************************************
-				$_POST[diast]=array();
-				$sqlrp="SELECT * FROM humperiodos WHERE id_periodo='$rowg[2]'";
-				$rowp =mysql_fetch_row(mysql_query($sqlrp,$linkbd));
-				$_POST[tperiodo]=$rowg[2];
-				$_POST[tperiodov]=$rowg[2]." - ".$rowp[1];
-				$_POST[tperiodonom]=$rowp[1];
-				$_POST[diasperiodo]=$rowp[2];
-				if ($rowg[6]!='')
+				$_POST['diast'] = array();
+				$sqlrp="SELECT * FROM humperiodos WHERE id_periodo = '$rowg[2]'";
+				$rowp = mysqli_fetch_row(mysqli_query($linkbd,$sqlrp));
+				$_POST['tperiodo'] = $rowg[2];
+				$_POST['tperiodov'] = $rowg[2]." - ".$rowp[1];
+				$_POST['tperiodonom'] = $rowp[1];
+				$_POST['diasperiodo'] = $rowp[2];
+				if ($rowg[6] != '')
 				{
-					$sqlrcc="SELECT * FROM centrocosto WHERE id_cc='$rowg[6]'";
-					$rowcc=mysql_fetch_row(mysql_query($sqlrcc,$linkbd));	
-					$_POST[ccv]= $rowcc[0]." - ".$rowcc[1];
-					$_POST[cc]=$rowcc[0];
+					$sqlrcc = "SELECT * FROM centrocosto WHERE id_cc = '$rowg[6]'";
+					$rowcc = mysqli_fetch_row(mysqli_query($linkbd,$sqlrcc));
+					$_POST['ccv'] = $rowcc[0]." - ".$rowcc[1];
+					$_POST['cc'] = $rowcc[0];
 				}
-				else{$_POST[ccv]='TODOS';$_POST[cc]='';}
-				$sqlrm="SELECT * FROM meses WHERE id=$rowg[3]";
-				$rowm =mysql_fetch_row(mysql_query($sqlrm,$linkbd));
-				$_POST[periodov]=$rowm[1];
-				$_POST[periodo]=$rowm[0];
-				$_POST[periodonom]=$rowm[1];
-				$_POST[periodonom]=$rowm[2]; 
-				if ($rowg[5]=='1'){$_POST[mesnumv]="1 Quincena";}
-				else {$_POST[mesnumv]="2 Quincena";}
-				$_POST[mesnum]=$rowg[5];
-				$_POST[cperiodo]="2";
+				else
+				{
+					$_POST['ccv'] = 'TODOS';
+					$_POST['cc'] = '';
+				}
+				$sqlrm = "SELECT * FROM meses WHERE id = '$rowg[3]'";
+				$rowm = mysqli_fetch_row(mysqli_query($linkbd,$sqlrm));
+				$_POST['periodov'] = $rowm[1];
+				$_POST['periodo'] = $rowm[0];
+				$_POST['periodonom'] = $rowm[1];
+				$_POST['periodonom'] = $rowm[2];
+				if ($rowg[5] == '1'){$_POST['mesnumv'] = "1 Quincena";}
+				else {$_POST['mesnumv'] = "2 Quincena";}
+				$_POST['mesnum'] = $rowg[5];
+				$_POST['cperiodo'] = "2";
 				//*****parametros de nomina
-				$_POST[tabgroup1]=1;
+				$_POST['tabgroup1'] = 1;
 				//*** fin parametros de nomina
-		 	$pf[]=array();
-		 	$pfcp=array();	
-			switch($_POST[tabgroup1])
-			{
-				case 1:$check1='checked';break;
-				case 2:$check2='checked';break;
-				case 3:$check3='checked';break;
-				case 4:$check4='checked';break;
-			}
-		?>
+				$pf[] = array();
+				$pfcp = array();
+				switch($_POST[tabgroup1])
+				{
+					case 1:$check1='checked';break;
+					case 2:$check2='checked';break;
+					case 3:$check3='checked';break;
+					case 4:$check4='checked';break;
+				}
+			?>
 			<table  class="inicio">
 				<tr>
 					<td class="titulos" colspan="8" style='width:93%'>:: Liquidar nomina</td>
@@ -150,36 +143,36 @@
 				</tr>
 				<tr>
 					<td class="saludo1" style='width:10%'>No Liquidacion:</td>
-					<td style='width:12%'><input name="idcomp" type="text" value="<?php echo $_POST[idcomp]?>" style='width:100%' readonly></td>
+					<td style='width:12%'><input name="idcomp" type="text" value="<?php echo $_POST['idcomp']?>" style='width:100%' readonly></td>
 					<td class="saludo1" style='width:5%'>Fecha:</td>
-					<td style='width:10%'><input name="fecha" type="text" value="<?php echo $_POST[fecha]?>" style='width:100%' readonly></td>
+					<td style='width:10%'><input name="fecha" type="text" value="<?php echo $_POST['fecha']?>" style='width:100%' readonly></td>
 					<td class="saludo1" style='width:5%'>Vigencia:</td> 
-					<td colspan="3"><input name="vigencia" type="text"  value="<?php echo $_POST[vigencia]?>" style='width:100%' readonly></td>
+					<td colspan="3"><input name="vigencia" type="text"  value="<?php echo $_POST['vigencia']?>" style='width:100%' readonly></td>
 				</tr>
 				<tr>
 					<td class="saludo1">Periodo Liquidar:</td>
 					<td>
-						<input name="tperiodov" id="tperiodov" type="text" value="<?php echo $_POST[tperiodov];?>" readonly> 
-						<input name="tperiodo" id="tperiodo" type="hidden" value="<?php echo $_POST[tperiodo];?>" >  
-						<input id="tperiodonom" name="tperiodonom" type="hidden" value="<?php echo $_POST[tperiodonom]?>" >
+						<input name="tperiodov" id="tperiodov" type="text" value="<?php echo $_POST['tperiodov'];?>" readonly> 
+						<input name="tperiodo" id="tperiodo" type="hidden" value="<?php echo $_POST['tperiodo'];?>" >  
+						<input id="tperiodonom" name="tperiodonom" type="hidden" value="<?php echo $_POST['tperiodonom']?>" >
 						<input name="cperiodo" type="hidden" value="">
 					</td>
 					<td class="saludo1">Dias:</td>
 					<td>
-						<input name="diasperiodo" type="text" id="diasperiodo" value="<?php echo $_POST[diasperiodo]?>"  readonly>
+						<input name="diasperiodo" type="text" id="diasperiodo" value="<?php echo $_POST['diasperiodo']?>"  readonly>
 						<input name="oculto" type="hidden" value="1">
 					</td>
 					<td class="saludo1">CC:</td>
 					<td>
-						<input type="text" name="ccv" id="ccv" value="<?php echo $_POST[ccv];?>" readonly>
-						<input type="hidden" name="cc" id="cc" value="<?php echo $_POST[cc];?>" >
+						<input type="text" name="ccv" id="ccv" value="<?php echo $_POST['ccv'];?>" readonly>
+						<input type="hidden" name="cc" id="cc" value="<?php echo $_POST['cc'];?>" >
 					</td>
 					<td class="saludo1" colspan="1">Mes:</td>
 					<td>
-						<input type="text" name="periodov" id="periodov" value="<?php echo $_POST[periodov];?>" readonly/>
-						<input type="hidden" name="periodo" id="periodo" value="<?php echo $_POST[periodo];?>" readonly/>
-						<input <?php if($_POST[tperiodo]!='1'){echo "type='text'";}else{echo "type='hidden'";}?> name="mesnumv" id="mesnumv" value="<?php echo $_POST[mesnumv];?>" style='width:30%' readonly> 
-						<input type="hidden" name="mesnum" id="mesnum" value="<?php echo $_POST[mesnum];?>"/> 
+						<input type="text" name="periodov" id="periodov" value="<?php echo $_POST['periodov'];?>" readonly/>
+						<input type="hidden" name="periodo" id="periodo" value="<?php echo $_POST['periodo'];?>" readonly/>
+						<input <?php if($_POST['tperiodo'] != '1'){echo "type='text'";} else {echo "type='hidden'";}?> name="mesnumv" id="mesnumv" value="<?php echo $_POST['mesnumv'];?>" style='width:30%' readonly> 
+						<input type="hidden" name="mesnum" id="mesnum" value="<?php echo $_POST['mesnum'];?>"/> 
 					</td>
 				</tr>
 			</table>
@@ -234,17 +227,17 @@
 						$iter2='zebra2';
 						$con=1;
 						$numtervar="";
-							$sqlrt="SELECT * FROM humnomina_det WHERE id_nom='$_POST[idcomp]' ORDER BY idfuncionario, tipopago";
-							$respt = mysql_query($sqlrt,$linkbd);
-	 						while ($rowt =mysql_fetch_row($respt)) 
+							$sqlrt="SELECT * FROM humnomina_det WHERE id_nom='".$_POST['idcomp']."' ORDER BY idfuncionario, tipopago";
+							$respt = mysqli_query($linkbd,$sqlrt);
+	 						while ($rowt = mysqli_fetch_row($respt)) 
 							{
 								if($numtervar==""){$numtervar=$rowt[1];}
 								if($numtervar!=$rowt[1])
 								{
-									$sqlnet="SELECT SUM(devendias),SUM(auxalim),SUM(auxtran),SUM(valhorex),SUM(totaldev),SUM(ibc),SUM(basepara), SUM(basearp),SUM(arp),SUM(salud),SUM(saludemp),SUM(totalsalud),SUM(pension),SUM(pensionemp),SUM(totalpension),SUM(fondosolid),SUM(retefte), SUM(otrasdeduc),SUM(totaldeduc),SUM(netopagar),SUM(cajacf),SUM(sena),SUM(icbf),SUM(instecnicos),SUM(esap) FROM humnomina_det WHERE id_nom='$_POST[idcomp]' AND cedulanit='$numtervar'";
-									$resnet = mysql_query($sqlnet,$linkbd);
-									$rownet = mysql_fetch_row($resnet);
-									$empleado=buscatercero($numtervar);
+									$sqlnet="SELECT SUM(devendias), SUM(auxalim), SUM(auxtran), SUM(valhorex), SUM(totaldev), SUM(ibc), SUM(basepara), SUM(basearp), SUM(arp), SUM(salud), SUM(saludemp), SUM(totalsalud), SUM(pension), SUM(pensionemp), SUM(totalpension), SUM(fondosolid), SUM(retefte), SUM(otrasdeduc), SUM(totaldeduc), SUM(netopagar), SUM(cajacf), SUM(sena), SUM(icbf), SUM(instecnicos), SUM(esap) FROM humnomina_det WHERE id_nom = '".$_POST['idcomp']."' AND cedulanit = '$numtervar'";
+									$resnet = mysqli_query($linkbd,$sqlnet);
+									$rownet = mysqli_fetch_row($resnet);
+									$empleado = buscatercero($numtervar);
 									echo "
 									<tr  class='$iter' style='font-weight:bold;'>
 										<td style='font-size:10px; text-align:center;'>$con</td>
@@ -282,80 +275,80 @@
 										<td style='text-align:right;font-size:10px;' title='Institutos Tecnicos'>&nbsp;$".number_format($rownet[23],0)."</td>
 										<td style='text-align:right;font-size:10px;' title='ESAP'>&nbsp;$".number_format($rownet[24],0)."</td>
 									</tr>";
-									$con+=1;
-									$aux=$iter;
-									$iter=$iter2;
-									$iter2=$aux;
-									$listaempleados[]=strtoupper($empleado);
-									$listadocumentos[]=$numtervar;
-									$listasalariobasico[]="--";
-									$listadevengados[]=$rownet[0];
-									$listaauxalimentacion[]=$rownet[1];
-									$listaauxtrasporte[]=$rownet[2];
-									$listaotrospagos[]=$rownet[3];
-									$listatotaldevengados[]=$rownet[4];
-									$listaibc[]=$rownet[5];
-									$listabaseparafiscales[]=$rownet[6];
-									$listabasearp[]=$rownet[7];
-									$listaarp[]=$rownet[8];
-									$listasaludempleado[]=$rownet[9];
-									$listasaludempleadog[]=$rownet[9];
-									$listasaludempresa[]=$rownet[10];
-									$listasaludempresag[]=$rownet[10];
-									$listasaludtotal[]=$rownet[11];
-									$listasaludtotalg[]=$rownet[11];
-									$listapensionempleado[]=$rownet[12];
-									$listapensionempleadog[]=$rownet[12];
-									$listapensionempresa[]=$rownet[13];
-									$listapensionempresag[]=$rownet[13];
-									$listapensiontotal[]=$rownet[14];
-									$listapensiontotalg[]=$rownet[14];
-									$listafondosolidaridad[]=$rownet[15];
-									$listafondosolidaridadg[]=$rownet[15];
-									$listaretenciones[]=$rownet[16];
-									$listaotrasdeducciones[]=$rownet[17];
-									$listatotaldeducciones[]=$rownet[18];
-									$listanetoapagar[]=$rownet[19];
-									$listaccf[]=$rownet[20];
-									$listasena[]=$rownet[21];
-									$listaicbf[]=$rownet[22];
-									$listainstecnicos[]=$rownet[23];
-									$listaesap[]=$rownet[24];
-									$listatipofondopension[]="--";
-									$listadiasincapacidad[]="--";
-									$listadiaslaborados[]="--";
-									$listatipopago[]="NN";
-									$numtervar=$rowt[1];
-									$stdeven+=$rownet[0];
-									$stauxa+=$rownet[1];
-									$stauxt+=$rownet[2];
-									$stotp+=$rownet[3];
-									$sttdev+=$rownet[4];
-									$starl+=$rownet[8];
-									$stsfun+=$rownet[9];
-									$stsemr+=$rownet[10];
-									$stsalt+=$rownet[11];
-									$stpfun+=$rownet[12];
-									$stpemr+=$rownet[13];
-									$stpent+=$rownet[14];
-									$stfsol+=$rownet[15];
-									$strete+=$rownet[16];
-									$stodescu+=$rownet[17];
-									$sttdescu+=$rownet[18];
-									$stvneto+=$rownet[19];
-									$stccf+=$rownet[20];
-									$stsena+=$rownet[21];
-									$sticbf+=$rownet[22];
-									$stinstec+=$rownet[23];
-									$stesap+=$rownet[24];
+									$con += 1;
+									$aux = $iter;
+									$iter = $iter2;
+									$iter2 = $aux;
+									$listaempleados[] = strtoupper($empleado);
+									$listadocumentos[] = $numtervar;
+									$listasalariobasico[] = "--";
+									$listadevengados[] = $rownet[0];
+									$listaauxalimentacion[] = $rownet[1];
+									$listaauxtrasporte[] = $rownet[2];
+									$listaotrospagos[] = $rownet[3];
+									$listatotaldevengados[] = $rownet[4];
+									$listaibc[] = $rownet[5];
+									$listabaseparafiscales[] = $rownet[6];
+									$listabasearp[] = $rownet[7];
+									$listaarp[] = $rownet[8];
+									$listasaludempleado[] = $rownet[9];
+									$listasaludempleadog[] = $rownet[9];
+									$listasaludempresa[] = $rownet[10];
+									$listasaludempresag[] = $rownet[10];
+									$listasaludtotal[] = $rownet[11];
+									$listasaludtotalg[] = $rownet[11];
+									$listapensionempleado[] = $rownet[12];
+									$listapensionempleadog[] = $rownet[12];
+									$listapensionempresa[] = $rownet[13];
+									$listapensionempresag[] = $rownet[13];
+									$listapensiontotal[] = $rownet[14];
+									$listapensiontotalg[] = $rownet[14];
+									$listafondosolidaridad[] = $rownet[15];
+									$listafondosolidaridadg[] = $rownet[15];
+									$listaretenciones[] = $rownet[16];
+									$listaotrasdeducciones[] = $rownet[17];
+									$listatotaldeducciones[] = $rownet[18];
+									$listanetoapagar[] = $rownet[19];
+									$listaccf[] = $rownet[20];
+									$listasena[] = $rownet[21];
+									$listaicbf[] = $rownet[22];
+									$listainstecnicos[] = $rownet[23];
+									$listaesap[] = $rownet[24];
+									$listatipofondopension[] = "--";
+									$listadiasincapacidad[] = "--";
+									$listadiaslaborados[] = "--";
+									$listatipopago[] = "NN";
+									$numtervar = $rowt[1];
+									$stdeven += $rownet[0];
+									$stauxa += $rownet[1];
+									$stauxt += $rownet[2];
+									$stotp += $rownet[3];
+									$sttdev += $rownet[4];
+									$starl += $rownet[8];
+									$stsfun += $rownet[9];
+									$stsemr += $rownet[10];
+									$stsalt += $rownet[11];
+									$stpfun += $rownet[12];
+									$stpemr += $rownet[13];
+									$stpent += $rownet[14];
+									$stfsol += $rownet[15];
+									$strete += $rownet[16];
+									$stodescu += $rownet[17];
+									$sttdescu += $rownet[18];
+									$stvneto += $rownet[19];
+									$stccf += $rownet[20];
+									$stsena += $rownet[21];
+									$sticbf += $rownet[22];
+									$stinstec += $rownet[23];
+									$stesap += $rownet[24];
 								}
-								$empleado=buscatercero($rowt[1]);
-								if($rowt[20]==1){$varvacas="X";}
-								else {$varvacas="";}
-								if($rowt[21]!=""){$diasnove="$rowt[21]";}
-								else {$diasnove="0";}
-								if($rowt[36]=='01'){$tipodepago="$rowt[37]";}
-								else {$tipodepago=nombrevariblespagonomina($rowt[36]);}
+								$empleado = buscatercero($rowt[1]);
+								if($rowt[20] == 1){$varvacas = "X";}
+								else {$varvacas = "";}
+								if($rowt[21] != ""){$diasnove = "$rowt[21]";}
+								else {$diasnove = "0";}
+								if($rowt[36] == '01'){$tipodepago = "$rowt[37]";}
+								else {$tipodepago = nombrevariblespagonomina($rowt[36]);}
 								echo "
 								<tr  class='$iter'>
 									<td style='font-size:10px; text-align:center;'>$con</td>
@@ -394,34 +387,34 @@
 									<td style='text-align:right;font-size:10px;' title='ESAP'>&nbsp;$".number_format($rowt[26],0)."</td>
 								</tr>";
 								$con+=1;
-								$listaempleados[]=strtoupper($empleado);
-								$listadocumentos[]=$rowt[1];
-								$listasalariobasico[]=$rowt[2];
-								$listadevengados[]=$rowt[4];
-								$listaauxalimentacion[]=$rowt[6];
-								$listaauxtrasporte[]=$rowt[7];
-								$listaotrospagos[]=$rowt[8];
-								$listatotaldevengados[]=$rowt[9];
-								$listaibc[]=$rowt[5];
-								$listabaseparafiscales[]=$rowt[28];
-								$listabasearp[]=$rowt[29];
-								$listaarp[]=$rowt[30];
-								$listasaludempleado[]=$rowt[10];
-								$listasaludempresa[]=$rowt[11];
-								$listasaludtotal[]=$rowt[31];
-								$listapensionempleado[]=$rowt[12];
-								$listapensionempresa[]=$rowt[13];
-								$listapensiontotal[]=$rowt[32];
-								$listafondosolidaridad[]=$rowt[14];
-								$listaretenciones[]=$rowt[15];
-								$listaotrasdeducciones[]=$rowt[16];
-								$listatotaldeducciones[]=$rowt[17];
-								$listanetoapagar[]=$rowt[18];
-								$listaccf[]=$rowt[22];
-								$listasena[]=$rowt[23];
-								$listaicbf[]=$rowt[24];
+								$listaempleados[] = strtoupper($empleado);
+								$listadocumentos[] = $rowt[1];
+								$listasalariobasico[] = $rowt[2];
+								$listadevengados[] = $rowt[4];
+								$listaauxalimentacion[] = $rowt[6];
+								$listaauxtrasporte[] = $rowt[7];
+								$listaotrospagos[] = $rowt[8];
+								$listatotaldevengados[] = $rowt[9];
+								$listaibc[] = $rowt[5];
+								$listabaseparafiscales[] = $rowt[28];
+								$listabasearp[] = $rowt[29];
+								$listaarp[] = $rowt[30];
+								$listasaludempleado[] = $rowt[10];
+								$listasaludempresa[] = $rowt[11];
+								$listasaludtotal[] = $rowt[31];
+								$listapensionempleado[] = $rowt[12];
+								$listapensionempresa[] = $rowt[13];
+								$listapensiontotal[] = $rowt[32];
+								$listafondosolidaridad[] = $rowt[14];
+								$listaretenciones[] = $rowt[15];
+								$listaotrasdeducciones[] = $rowt[16];
+								$listatotaldeducciones[] = $rowt[17];
+								$listanetoapagar[] = $rowt[18];
+								$listaccf[] = $rowt[22];
+								$listasena[] = $rowt[23];
+								$listaicbf[] = $rowt[24];
 								$listainstecnicos[]=$rowt[25];
-								$listaesap[]=$rowt[26];
+								$listaesap[] = $rowt[26];
 								$listatipofondopension[]=$rowt[27];
 								$listadiasincapacidad[]=$diasnove;
 								$listadiaslaborados[]=$rowt[3];
