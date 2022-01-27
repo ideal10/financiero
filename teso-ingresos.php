@@ -1,19 +1,25 @@
 <?php //V 1000 22/02/2021 ?> 
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
+	require "funcionesSP.inc.php";
 	session_start();
-	$linkbd=conectar_v7();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8"); 
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 	//**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
+	 	<meta http-equiv="Content-Type" content="text/html" charset="utf8"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+		<script type="text/javascript" src="css/programas.js"></script>
 	<title>:: IDEAL 10 - Tesorer&iacute;a</title>
 	<script>
 		function buscacta(e)
@@ -77,17 +83,71 @@
 
 		function guardar()
 		{
-			var validacion01=document.getElementById('codigo').value;
-			var validacion02=document.getElementById('nombre').value;
-			if (validacion01.trim()!='' && validacion02.trim()!='' && document.form2.concecont.value!='' && document.form2.tipo.value!='')
-			{
-				despliegamodalm('visible','4','Esta Seguro de Guardar','1');
+			var validacion01 =document.getElementById('codigo').value;
+			var validacion02 =document.getElementById('nombre').value;
+			var validacion03 = document.getElementById('precio').value;
+			var validacion04 = document.getElementById('concecont').value;
+			var validacion05 = document.getElementById('cuenta').value;
+			var validacion06 = document.getElementById('valor').value;
+
+			if (validacion01 != '' && validacion02 != '') {
+				if(validacion03 != '' && validacion03 != 0) {
+					if(validacion04 != '-1') {
+						if(validacion05 != '') {
+							if (validacion06 != '') {
+								Swal.fire({
+									icon: 'question',
+									title: 'Seguro que quieres guardar?',
+									showDenyButton: true,
+									confirmButtonText: 'Guardar',
+									denyButtonText: 'Cancelar',
+									}).then((result) => {
+									if (result.isConfirmed) {
+										document.form2.oculto.value='2';
+										document.form2.submit();
+									} else if (result.isDenied) {
+										Swal.fire('Guardar cancelado', '', 'info')
+									}
+								})
+							}
+							else {
+								Swal.fire({
+									icon: 'warning',
+									title: 'Falta información',
+									text: 'El porcentaje no puede estar vacio'
+								})	
+							}
+						}
+						else {
+							Swal.fire({
+								icon: 'warning',
+								title: 'Falta información',
+								text: 'La cuenta presupuestal no puede estar vacia'
+							})	
+						}
+					}
+					else {
+						Swal.fire({
+							icon: 'warning',
+							title: 'Falta información',
+							text: 'Seleccione un concepto contable'
+						})
+					}
+				}
+				else {
+					Swal.fire({
+						icon: 'warning',
+						title: 'Falta información',
+						text: 'El precio no puede estar vacio ni en cero.'
+					})	
+				}
 			}
- 			else
-			{
-				despliegamodalm('visible','2','Faltan datos para completar el registro');
-				document.form2.codigo.focus();
-				document.form2.codigo.select();
+ 			else {
+				Swal.fire({
+					icon: 'warning',
+					title: 'Falta información',
+					text: 'Codigo y nombre no pueden estar vacios'
+				})
 			}
 
 		}

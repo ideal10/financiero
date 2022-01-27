@@ -532,24 +532,31 @@ var app = new Vue({
             }
         },
 
+        llenarCampos(codigo,nombre)
+        {
+            parent.document.form2.clasificador.value =codigo;
+            parent.document.form2.nclasificador.value =nombre;
+            parent.document.form2.clasificador.focus();
+            parent.despliegamodal3("hidden");
+        },
+
         toggleModal(subClase) {
 
-            //this.showModal = !this.showModal;
+            console.log('hola');
             this.subClase_p = subClase[0];
             this.subClase_p_nombre = subClase[1];
 
             axios.post('vue/bienesTransportables-ventana.php?subClase='+this.subClase_p)
             .then(function(response){
                 app.subClases_captura = response.data.subClases_captura;
-                if(response.data.subClases_captura == ''){
+                if(app.subClases_captura == ''){
                     app.showModal = false;
+                    app.llenarCampos(subClase[0], subClase[1]);
                 }
                 else{
                     app.showModal = true;
                 }
             });
-            //this.$refs['my-modal'].toggle('#toggle-btn')
-
         },
     }
 });
