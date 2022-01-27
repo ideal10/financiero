@@ -145,18 +145,12 @@
 			<tr>
 				<td colspan="3" class="cinta">
 					<a href="" class="mgbt"><img src="imagenes/add2.png"/></a>
-
 					<a onclick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
-
 					<a href="" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-
 					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-
 					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-
 					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-
-					<a href="serv-menuFacturacion01.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+					<a href="serv-menuLiquidacion.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
 			</tr>
 		</table>
@@ -379,21 +373,36 @@
 										$res = mysqli_query($linkbd,$query);
 										$row = mysqli_fetch_row($res);
 
-										$id_cliente[] 		  = $rowCliente[0];
-										$numero_facturacion[] = $contFacturacion;
-										$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
-										$id_servicio[] 		  = $rowAsignacionServicio[0];	
-										$id_tipo_cobro[]	  = 10;
-										$credito[]		   	  = $row[1];
-										$debito[]		   	  = 0;
+										if ($row[1] > 0) {
+
+											$id_cliente[] 		  = $rowCliente[0];
+											$numero_facturacion[] = $contFacturacion;
+											$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+											$id_servicio[] 		  = $rowAsignacionServicio[0];	
+											$id_tipo_cobro[]	  = 10;
+											$credito[]		   	  = $row[1];
+											$debito[]		   	  = 0;
+										}
+										
+										if ($row[1] < 0) {
+											
+											$saldoInicial = 0;
+											$saldoInicial = $row[1] * -1;
+
+											$id_cliente[] 		  = $rowCliente[0];
+											$numero_facturacion[] = $contFacturacion;
+											$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+											$id_servicio[] 		  = $rowAsignacionServicio[0];	
+											$id_tipo_cobro[]	  = 9;
+											$credito[]		   	  = 0;
+											$debito[]		   	  = $saldoInicial;
+										}
 
 										$query = "UPDATE srvsaldos_iniciales SET estado = 'N' WHERE id = $row[0]";
-										mysqli_query($linkbd,$query);
-											
+										mysqli_query($linkbd,$query);	
 									}
 
 									//Cargo fijo de cada servicio
-
 									if ($rowAsignacionServicio[2] == 'S')
 									{
                                         $subsidioCargoFijo = 0;
@@ -424,20 +433,6 @@
 										$id_servicio[] 		  = $rowAsignacionServicio[0];	
 										$id_tipo_cobro[]	  = 1;
 										$credito[]		   	  = $rowCargoFijo[0];
-										$debito[]		   	  = 0;
-										$saldo[] 			  = 0;
-									}
-									else if($rowAsignacionServicio[2] == 'N')
-									{
-                                        $subsidioCargoFijo = 0;
-                                        $contribucionCargoFijo = 0;
-
-										$id_cliente[] 		  = $rowCliente[0];
-										$numero_facturacion[] = $contFacturacion;
-										$tipoMovimiento[]	  = $_POST['tipoMovimiento'];
-										$id_servicio[] 		  = $rowAsignacionServicio[0];	
-										$id_tipo_cobro[]	  = 1;
-										$credito[]		   	  = 0;
 										$debito[]		   	  = 0;
 										$saldo[] 			  = 0;
 									}
@@ -530,7 +525,7 @@
 											$numero_facturacion[] = $contFacturacion;
 											$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
 											$id_servicio[] 		  = $rowAsignacionServicio[0];	
-											$id_tipo_cobro[]	  = 3;
+											$id_tipo_cobro[]	  = 2;
 											$credito[]		   	  = $totalValorConsumo;
 											$debito[]		   	  = 0;
 											$saldo[]			  = 0;	
@@ -572,29 +567,18 @@
 									}	
 									else if ($rowAsignacionServicio[3] == 'N')
 									{
-                                        $totalSubsidioConsumo = 0;
-                                        $totalContribucionConsumo = 0;
-
-										$id_cliente[] 		  = $rowCliente[0];
-										$numero_facturacion[] = $contFacturacion;
-										$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
-										$id_servicio[] 		  = $rowAsignacionServicio[0];	
-										$id_tipo_cobro[]	  = 3;
-										$credito[]		   	  = 0;
-										$debito[]		   	  = 0;
-										$saldo[]			  = 0;	
+                                        //Consumo sin lectura doce de octubre pendiente
 									}								
 
-									//Otros Cobros
-									
-									$id_cliente[]  		  = $rowCliente[0];
-									$numero_facturacion[] = $contFacturacion;
-									$tipoMovimiento[]  	  = $_POST['tipoMovimiento'];
-									$id_servicio[] 		  = $rowAsignacionServicio[0];	
-									$id_tipo_cobro[]	  = 4;
-									$credito[]		   	  = $rowAsignacionOtroCobro[3];
-									$debito[]		   	  = 0;
-									$saldo[]			  = 0;
+									// //Otros Cobros
+									// $id_cliente[]  		  = $rowCliente[0];
+									// $numero_facturacion[] = $contFacturacion;
+									// $tipoMovimiento[]  	  = $_POST['tipoMovimiento'];
+									// $id_servicio[] 		  = $rowAsignacionServicio[0];	
+									// $id_tipo_cobro[]	  = 4;
+									// $credito[]		   	  = $rowAsignacionOtroCobro[3];
+									// $debito[]		   	  = 0;
+									// $saldo[]			  = 0;
 												
 
 									//Subsidio cargo fijo
@@ -604,42 +588,50 @@
 										$numero_facturacion[] = $contFacturacion;
 										$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
 										$id_servicio[] 		  = $rowAsignacionServicio[0];	
-										$id_tipo_cobro[]	  = 5;
+										$id_tipo_cobro[]	  = 3;
 										$credito[]		   	  = 0;
 										$debito[]		      = $subsidioCargoFijo;
 										$saldo[]			  = 0;
+
+										$subsidioCargoFijo = 0;
 									}
 									
 									
 
 									//Subsidio consumo
-									$totalSubsidioConsumo;
-									
 									if ($totalSubsidioConsumo > 0) 
 									{
 										$id_cliente[] 		  = $rowCliente[0];
 										$numero_facturacion[] = $contFacturacion;
 										$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
 										$id_servicio[] 		  = $rowAsignacionServicio[0];	
-										$id_tipo_cobro[]	  = 6;
+										$id_tipo_cobro[]	  = 4;
 										$credito[]		   	  = 0;
 										$debito[]		      = $totalSubsidioConsumo;
 										$saldo[]			  = 0;
+
+										$totalSubsidioConsumo = 0;
 									}
 									
 
 									//Contribuciones 
+									if ($contribucionCargoFijo != 0) {
 
-									$totalContribucion = $contribucionCargoFijo + $totalContribucionConsumo;
+										$totalContribucion = $contribucionCargoFijo + $totalContribucionConsumo;
 
-									$id_cliente[] 		  = $rowCliente[0];
-									$numero_facturacion[] = $contFacturacion;
-									$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
-									$id_servicio[] 		  = $rowAsignacionServicio[0];	
-									$id_tipo_cobro[]	  = 7;
-									$credito[]		   	  = $totalContribucion;
-									$debito[]		   	  = 0;
-									$saldo[]			  = 0;	
+										$id_cliente[] 		  = $rowCliente[0];
+										$numero_facturacion[] = $contFacturacion;
+										$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+										$id_servicio[] 		  = $rowAsignacionServicio[0];	
+										$id_tipo_cobro[]	  = 5;
+										$credito[]		   	  = $totalContribucion;
+										$debito[]		   	  = 0;
+										$saldo[]			  = 0;	
+
+										$totalContribucion = 0;
+									}
+
+									
 
 
 									//Interes Moratorio
@@ -663,14 +655,14 @@
 										}
 										else 
 										{
-											$id_cliente[] 		  = $rowCliente[0];
-											$numero_facturacion[] = $contFacturacion;
-											$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
-											$id_servicio[] 		  = $rowAsignacionServicio[0];	
-											$id_tipo_cobro[]	  = 11;
-											$credito[]		   	  = 0;
-											$debito[]		   	  = 0;
-											$saldo[]			  = 0;
+										// 	$id_cliente[] 		  = $rowCliente[0];
+										// 	$numero_facturacion[] = $contFacturacion;
+										// 	$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+										// 	$id_servicio[] 		  = $rowAsignacionServicio[0];	
+										// 	$id_tipo_cobro[]	  = 11;
+										// 	$credito[]		   	  = 0;
+										// 	$debito[]		   	  = 0;
+										// 	$saldo[]			  = 0;
 										}
 									}
 
@@ -702,13 +694,17 @@
 										break;
 									}
 
-									$id_cliente[] 		  = $rowCliente[0];
-									$numero_facturacion[] = $contFacturacion;
-									$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
-									$id_servicio[] 		  = $rowAsignacionServicio[0];	
-									$id_tipo_cobro[]	  = 8;
-									$credito[]		   	  = $saldoAnterior;
-									$debito[]		   	  = 0;
+									if ($saldoAnterior != 0) {
+
+										$id_cliente[] 		  = $rowCliente[0];
+										$numero_facturacion[] = $contFacturacion;
+										$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+										$id_servicio[] 		  = $rowAsignacionServicio[0];	
+										$id_tipo_cobro[]	  = 8;
+										$credito[]		   	  = $saldoAnterior;
+										$debito[]		   	  = 0;
+									}
+									
 
 									//Consulta si el cliente tiene acuerdos de pagos activos
 									$sqlAcuerdoPago = "SELECT * FROM srvacuerdos_pago WHERE id_cliente = '$rowCliente[0]' AND estado = 'S'";
@@ -726,7 +722,7 @@
 										$numero_facturacion[] = $contFacturacion;
 										$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
 										$id_servicio[] 		  = $rowAsignacionServicio[0];	
-										$id_tipo_cobro[]	  = 9;
+										$id_tipo_cobro[]	  = 7;
 										$credito[]		   	  = $valorAcuerdoPago;
 										$debito[]		   	  = 0;
 
@@ -811,7 +807,6 @@
 							$totalCabecera = $totalCredito + $totalDebito;
 	
 							$sqlComprobanteCabecera = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ('$enumeradorFacturas[$x]', '$codigoComprobante', '$fechaImpresion', 'Facturacion corte $corte de la factura numero $enumeradorFacturas[$x]', $totalCabecera, $totalCabecera, '1') ";
-							//echo $sqlComprobanteCabecera;
 							mysqli_query($linkbd,$sqlComprobanteCabecera);
 	
 							$totalCredito = 0;
@@ -890,19 +885,19 @@
 							
 							if ($credito[$x] > 0 || $debito[$x] > 0 ) {
 								
+								$sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = '$id_cliente[$x]' ";
+								$resCliente = mysqli_query($linkbd,$sqlCliente);
+								$rowCliente = mysqli_fetch_row($resCliente);
+
+								$sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
+								$resTerceros = mysqli_query($linkbd,$sqlTerceros);
+								$rowTerceros = mysqli_fetch_row($resTerceros);
+
 								switch ($id_tipo_cobro[$x]) {
 									case 1:
 										$sqlServicio = "SELECT concepto_cargo_fijo, cc, nombre FROM srvservicios WHERE id = '$id_servicio[$x]' ";
 										$resServicio = mysqli_query($linkbd,$sqlServicio);
 										$rowServicio = mysqli_fetch_row($resServicio);
-	
-										$sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = '$id_cliente[$x]' ";
-										$resCliente = mysqli_query($linkbd,$sqlCliente);
-										$rowCliente = mysqli_fetch_row($resCliente);
-	
-										$sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
-										$resTerceros = mysqli_query($linkbd,$sqlTerceros);
-										$rowTerceros = mysqli_fetch_row($resTerceros);
 	
 										$concepto = concepto_cuentasn2($rowServicio[0],'SS',10,$rowServicio[1],$fechaImpresion);
 	
@@ -923,51 +918,11 @@
 	
 									//pendiente
 									case 2:
-										$sqlCliente = "SELECT id_tercero, id_estrato FROM srvclientes WHERE id = '$id_cliente[$x]' ";
-										$resCliente = mysqli_query($linkbd,$sqlCliente);
-										$rowCliente = mysqli_fetch_row($resCliente);
-	
-										$sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
-										$resTerceros = mysqli_query($linkbd,$sqlTerceros);
-										$rowTerceros = mysqli_fetch_row($resTerceros);
-	
-										$sqlServicio = "SELECT concepto_contable,centro_costo FROM srvcostos_estandar WHERE id_servicio = '$id_servicio[$x]' AND id_estrato = '$rowCliente[1]' AND vigencia = '$año'";
-										$resServicio = mysqli_query($linkbd,$sqlServicio);
-										$rowServicio = mysqli_fetch_row($resServicio);
-	
-										$concepto = concepto_cuentasn2($rowServicio[0],'CB',10,$rowServicio[1],$fechaImpresion);
-	
-										for($z=0; $z<count($concepto); $z++)
-										{
-											if($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N')
-											{
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $corte de la factura $numero_facturacion[$x] Consumo Basico','',0,".$credito[$x].",'1' ,'$vigencia')";
-												mysqli_query($linkbd,$sqlr);
-											}
-											if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') 
-											{
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $corte de la factura $numero_facturacion[$x] Consumo Basico','',$credito[$x],0,'1' ,'$vigencia')";
-												mysqli_query($linkbd,$sqlr);
-											}
-										}
-									break;
-	
-									case 3:
 										$sqlServicio = "SELECT concepto_consumo, cc, nombre FROM srvservicios WHERE id = '$id_servicio[$x]' ";
 										$resServicio = mysqli_query($linkbd,$sqlServicio);
 										$rowServicio = mysqli_fetch_row($resServicio);
 	
-										$sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = '$id_cliente[$x]' ";
-										$resCliente = mysqli_query($linkbd,$sqlCliente);
-										$rowCliente = mysqli_fetch_row($resCliente);
-	
-										$sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
-										$resTerceros = mysqli_query($linkbd,$sqlTerceros);
-										$rowTerceros = mysqli_fetch_row($resTerceros);
-
 										$concepto = concepto_cuentasn2($rowServicio[0],'CL',10,$rowServicio[1],$fechaImpresion);
-										
-
 
 										for($z=0; $z<count($concepto); $z++)
 										{
@@ -984,57 +939,10 @@
 										}
 									break;
 	
-									//pendiente
-									case 4:
-										$sqlAsignacionOtroCobro = "SELECT id_otro_cobro FROM srvasignacion_otroscobros WHERE id_cliente = '$id_cliente[$x]' ";
-										$resAsignacionOtroCobro = mysqli_query($linkbd,$sqlAsignacionOtroCobro);
-										$rowAsignacionOtroCobro = mysqli_fetch_row($resAsignacionOtroCobro);
-	
-										$sqlOtroCobro = "SELECT concepto FROM srvotroscobros WHERE id = '$rowAsignacionOtroCobro[0]' ";
-										$resOtroCobro = mysqli_query($linkbd,$sqlOtroCobro);
-										$rowOtroCobro = mysqli_fetch_row($resOtroCobro);
-	
-										$sqlServicio = "SELECT cc FROM srvservicios WHERE id = '$id_servicio[$x]' ";
-										$resServicio = mysqli_query($linkbd,$sqlServicio);
-										$rowServicio = mysqli_fetch_row($resServicio);
-	
-										$sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = '$id_cliente[$x]' ";
-										$resCliente = mysqli_query($linkbd,$sqlCliente);
-										$rowCliente = mysqli_fetch_row($resCliente);
-	
-										$sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
-										$resTerceros = mysqli_query($linkbd,$sqlTerceros);
-										$rowTerceros = mysqli_fetch_row($resTerceros);
-	
-										$concepto = concepto_cuentasn2($rowOtroCobro[0],'SO',10,$rowServicio[0],$fechaImpresion);
-	
-										for($z=0; $z<count($concepto); $z++)
-										{
-											if($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N')
-											{
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[0]','Facturacion Corte $corte de la factura $numero_facturacion[$x] Otros Cobros','',0,".$credito[$x].",'1' ,'$vigencia')";
-												mysqli_query($linkbd,$sqlr);                                      
-											}
-											if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') 
-											{
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[0]','Facturacion Corte $corte de la factura $numero_facturacion[$x] Otros Cobros','',$credito[$x],0,'1' ,'$vigencia')";
-												mysqli_query($linkbd,$sqlr);
-											}
-										}
-									break;
-	
-									case 5:
+									case 3:
 										$sqlServicio = "SELECT concepto_subsidio_cf, cc, nombre FROM srvservicios WHERE id = '$id_servicio[$x]' ";
 										$resServicio = mysqli_query($linkbd,$sqlServicio);
 										$rowServicio = mysqli_fetch_row($resServicio);
-	
-										$sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = '$id_cliente[$x]' ";
-										$resCliente = mysqli_query($linkbd,$sqlCliente);
-										$rowCliente = mysqli_fetch_row($resCliente);
-	
-										$sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
-										$resTerceros = mysqli_query($linkbd,$sqlTerceros);
-										$rowTerceros = mysqli_fetch_row($resTerceros);
 	
 										$concepto = concepto_cuentasn2($rowServicio[0],'SB',10,$rowServicio[1],$fechaImpresion);
 	
@@ -1053,18 +961,10 @@
 										}
 									break;
 	
-									case 6:
+									case 4:
 										$sqlServicio = "SELECT concepto_subsidio_cs, cc, nombre FROM srvservicios WHERE id = '$id_servicio[$x]' ";
 										$resServicio = mysqli_query($linkbd,$sqlServicio);
 										$rowServicio = mysqli_fetch_row($resServicio);
-	
-										$sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = '$id_cliente[$x]' ";
-										$resCliente = mysqli_query($linkbd,$sqlCliente);
-										$rowCliente = mysqli_fetch_row($resCliente);
-	
-										$sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
-										$resTerceros = mysqli_query($linkbd,$sqlTerceros);
-										$rowTerceros = mysqli_fetch_row($resTerceros);
 	
 										$concepto = concepto_cuentasn2($rowServicio[0],'SB',10,$rowServicio[1],$fechaImpresion);
 	
@@ -1081,20 +981,13 @@
 												mysqli_query($linkbd,$sqlr);
 											}
 										}
-									break;								
+										
+									break;							
 	
-									case 7:
+									case 5:
 										$sqlServicio = "SELECT concepto_contribucion, cc, nombre FROM srvservicios WHERE id = '$id_servicio[$x]' ";
 										$resServicio = mysqli_query($linkbd,$sqlServicio);
 										$rowServicio = mysqli_fetch_row($resServicio);
-	
-										$sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = '$id_cliente[$x]' ";
-										$resCliente = mysqli_query($linkbd,$sqlCliente);
-										$rowCliente = mysqli_fetch_row($resCliente);
-	
-										$sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
-										$resTerceros = mysqli_query($linkbd,$sqlTerceros);
-										$rowTerceros = mysqli_fetch_row($resTerceros);
 	
 										$concepto = concepto_cuentasn2($rowServicio[0],'SC',10,$rowServicio[1],$fechaImpresion);
 	
@@ -1111,7 +1004,9 @@
 												mysqli_query($linkbd,$sqlr);
 											}
 										}
-									break;								
+									break;	
+									
+									//Faltan los casos 6,7,11,12 y 13
 								}
 							}
 							
