@@ -162,7 +162,7 @@
 				$sqlmax = "SELECT MAX(version) FROM ccpet_fuentes_cuipo";
 				$resmax = mysqli_query($linkbd, $sqlmax);
 				$rowmax = mysqli_fetch_row($resmax);
-				$sql = "SELECT concuipocpc FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$codigo' AND version = '$rowmax[0]'";
+				$sql = "SELECT concuipocpc FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$codigo' AND version = '$rowmax[0]' AND  LENGTH(codigo_fuente) > 6";
 				$res = mysqli_query($linkbd,$sql);
 				$totalcli=mysqli_num_rows($res);
 				$row = mysqli_fetch_row($res);

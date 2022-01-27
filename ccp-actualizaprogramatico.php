@@ -247,7 +247,7 @@
 								$resmax = mysqli_query($linkbd, $sqlmax);
 								$rowmax = mysqli_fetch_row($resmax);
 								$maxVersion = $rowmax[0];
-								$sql = "SELECT codigo_fuente,id FROM ccpet_fuentes_cuipo WHERE version = '$maxVersion' ORDER BY id";
+								$sql = "SELECT codigo_fuente,id FROM ccpet_fuentes_cuipo WHERE version = '$maxVersion' AND  LENGTH(codigo_fuente) > 6 ORDER BY id";
 								$res = mysqli_query($linkbd,$sql);
 								$totalcli=mysqli_num_rows($res);
 								while ($row = mysqli_fetch_row($res))

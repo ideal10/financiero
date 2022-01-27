@@ -193,7 +193,7 @@
         $fuente = $_GET['fuente'];
         $resultBusquedaFuente = array();
 
-        $sqlr = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE version = (SELECT MAX(version) FROM ccpet_fuentes_cuipo ) AND codigo_fuente = '$fuente'";
+        $sqlr = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE version = (SELECT MAX(version) FROM ccpet_fuentes_cuipo ) AND codigo_fuente = '$fuente' ";
         $res = mysqli_query($linkbd, $sqlr);//echo $sqlr;
         while($row = mysqli_fetch_row($res)){
             array_push($resultBusquedaFuente, $row);

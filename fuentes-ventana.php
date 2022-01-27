@@ -90,7 +90,7 @@
                         
                         // (crear funcion para version) $maxVersion = ultimaVersionIngresosCCPET();
 
-                        $sqlr = "SELECT id, codigo_fuente, nombre FROM ccpet_fuentes_cuipo WHERE version = '1' $cond";
+                        $sqlr = "SELECT id, codigo_fuente, nombre FROM ccpet_fuentes_cuipo WHERE version = '1' AND  LENGTH(codigo_fuente) > 6 $cond";
 
                         $resp = mysqli_query($link, $sqlr);			
                         $co = 'saludo1a';

@@ -293,7 +293,7 @@
                     $_POST['nomPoliticap'][$cont] = $rowcodPoliticap[0];
                     $_POST['codPoliticap'][$cont] = $row[15];
 
-                    $sqlcodFuente = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$row[5]'";
+                    $sqlcodFuente = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$row[5]' AND LENGTH(codigo_fuente) > 6";
                     $rescodFuente = mysql_query($sqlcodFuente, $linkbd);
                     $rowcodFuente = mysql_fetch_row($rescodFuente);
                     $_POST['dnfuentes'][$cont] = $rowcodFuente[0];
