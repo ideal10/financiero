@@ -113,6 +113,23 @@
         $out['conSaldo'] = $conSaldo;
     }
 
+    if($action == 'buscarSiEsDeNomina'){
+        
+        $vigencia = $_GET['vigencia'];
+        $cdp = $_GET['cdp'];
+        $cdpDeNomina = false;
+        $sqlr = "SELECT * FROM hum_nom_cdp_rp WHERE vigencia = '$vigencia' AND cdp = '$cdp'";
+        $res = mysqli_query($linkbd, $sqlr);
+        while($row = mysqli_fetch_row($res)){
+            if($row[0] != ''){
+                $cdpDeNomina = true;
+            }
+        }
+
+        $out['cdpDeNomina'] = $cdpDeNomina;
+    }
+    
+
     if($action == 'buscaInformacionCdp'){
 
         $vigencia = $_GET['vigencia'];
@@ -167,6 +184,11 @@
 
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 		$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+
+        if($_POST["cdpNomina"] == 'checked'){
+            $sqlrRp ="UPDATE hum_nom_cdp_rp SET rp='$_POST[consecutivo]' WHERE cdp='$_POST[cdp]' AND vigencia='$_POST[vigencia]'";
+			mysqli_query($linkbd, $sqlrRp);
+        }
 
         $sqlrBanco = "INSERT INTO ccpetrp_banco(vigencia, consvigencia, banco, estado) VALUES('".$_POST["vigencia"]."', '".$_POST["consecutivo"]."', '".$_POST["banco"]."', 'S')";
         mysqli_query($linkbd, $sqlrBanco);

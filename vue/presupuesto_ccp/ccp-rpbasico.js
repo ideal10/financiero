@@ -236,6 +236,7 @@ var app = new Vue({
                 app.detallesCdp = response.data.cdpDet;
                 app.valorReg = response.data.valorReg;
                 app.llenarInformacionCdp();
+                app.validarSiEsDeNomina();
                 //app.consecutivo = response.data.consecutivo;
             });
         },
@@ -247,6 +248,21 @@ var app = new Vue({
                 this.objeto = this.cdpCab[x][3];
             }
             //console.log(this.detallesCdp);
+        },
+
+        validarSiEsDeNomina: function(){
+
+            axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=buscarSiEsDeNomina&cdp=' + this.cdp + '&vigencia=' + this.vigencia)
+                .then((response) => {
+                    console.log(response.data.cdpDeNomina);
+                    if(response.data.cdpDeNomina){
+                        this.checked = 'checked';
+                    }else{
+                        this.checked = '';
+                    }
+                    
+                });
+
         },
 
         cambiarValor: function(index){
@@ -336,10 +352,10 @@ var app = new Vue({
                         formData.append("objeto", this.objeto);
                         formData.append("totalRp", this.totalRp());
                         formData.append("tipoDeMovimiento", this.tipoMovimiento);
+                        formData.append("cdpNomina", this.checked);
                         
                         axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=guardarRp', formData)
                         .then((response) => {
-                            console.log(response.data);
                             if(response.data.insertaBien){
                                 Swal.fire({
                                     position: 'top-end',
