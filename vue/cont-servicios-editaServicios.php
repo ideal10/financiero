@@ -207,8 +207,8 @@
         $out['cuentas'] = $cuentas;
     }
 
-    if($action == 'buscarCuentasDebito'){
-
+    if($action == 'buscarCuentasDebito')
+    {
         $destinoCompra = $_GET['destinoCompra'];
 
         $fec = $_GET['fecha'];

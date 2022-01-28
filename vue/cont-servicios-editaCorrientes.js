@@ -346,8 +346,8 @@ var app = new Vue({
             return form_data;
         },
 
-        eliminarCuentaCredito: function (item ) 
-        {    
+        eliminarCuentaCredito: function (item) 
+        {
             for(var i = 0; i < this.cuentasCredito.length-1; i++) {
                 for(var j = 0; j < this.cuentasCredito[i].length-1; j++) {
                     var x = this.cuentasCredito[i][j].indexOf( item );
@@ -379,8 +379,7 @@ var app = new Vue({
             else
             {
                 alert('NO se puede eliminar una cuenta CREDITO que ya tenga cuenta/s DEBITO asociadas.');
-            }
-             
+            }  
         },
 
         removeItemFromArr: function(item){
@@ -418,6 +417,7 @@ var app = new Vue({
         },
 
         seleccionarCuenta: function(cuentaSelec){
+            console.log(cuentaSelec);
             if(cuentaSelec[5] == 'AUXILIAR' || cuentaSelec[5] == 'Auxiliar' || cuentaSelec[5] == 'auxiliar'){
                 this.cuenta = cuentaSelec [0];
                 this.nombreCuenta = cuentaSelec [1];

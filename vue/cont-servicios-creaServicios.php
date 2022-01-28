@@ -107,7 +107,7 @@
 
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $fec,$fech);
 
-        $fecha = "$fech[3]-$fech[2]-$fech[1]";
+		$fecha = "$fech[3]-$fech[2]-$fech[1]";
 
         $cuentas = array();
 

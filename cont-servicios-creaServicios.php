@@ -278,7 +278,7 @@
                         <tr><?php menu_desplegable("cont");?></tr>
                         <tr>
                             <td colspan="3" class="cinta" style="padding-left: 30px; padding-top: 5px;">
-                                <a href="cont-servicios-creaServicios.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+                                <a class="mgbt"><img src="imagenes/add2.png"/></a>
                                 <a v-on:Click="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
                                 <a href="cont-servicios-buscaServicios.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
                                 <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
@@ -292,7 +292,7 @@
 
                 <div class="row">
 					<div class="col-12">
-						<h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #559CFC">Servicio - Servicio de la Deuda P&uacute;blica Externa</h5>
+						<h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #559CFC">Servicio de la deuda Publica Externa</h5>
 					</div>
 				</div>
 
@@ -342,7 +342,7 @@
                                 <div class="col-md-2" style="padding: 4px">
                                     <div class="row">
                                         <div class="col-md-8" style="padding: 4px">
-                                            <input type="text" id="fecha" name="fecha" class="form-control input" title="DD/MM/YYYY" placeholder="DD/MM/YYYY">
+                                            <input type="text" id="fecha" name="fecha" class="form-control input" onchange="" title="DD/MM/YYYY" placeholder="DD/MM/YYYY">
                                         </div>
                                         <div class="col-md-4" style="padding: 4px; padding-top: 15px">
                                             <a href="#" onClick="displayCalendarFor('fecha');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
@@ -495,7 +495,7 @@
                                 <div class="col-md-2" style="padding: 4px">
                                     <div class="row">
                                         <div class="col-md-8" style="padding: 4px">
-                                            <input type="text" id="fecha2" name="fecha2" class="form-control input" title="DD/MM/YYYY" placeholder="DD/MM/YYYY">
+                                            <input type="text" id="fecha2" name="fecha2" onchange="" class="form-control input" title="DD/MM/YYYY" placeholder="DD/MM/YYYY">
                                         </div>
                                         <div class="col-md-4" style="padding: 4px; padding-top: 15px">
                                             <a href="#" onClick="displayCalendarFor('fecha2');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
@@ -581,6 +581,7 @@
                                         <td width="12.5" class='titulos' style="font: 120% sans-serif; ">Cuenta</td>
                                         <td width="12.5" class='titulos' style="font: 120% sans-serif; ">Nombre</td>
                                         <td width="12.5" class='titulos' style="font: 120% sans-serif; ">Centro Costo</td>
+                                        <td width="12.5" class='titulos' style="font: 120% sans-serif; ">Destino Compra</td>
                                         <td width="12.5" class='titulos' style="font: 120% sans-serif; ">Tipo</td>
                                         <td width="12.5" class='titulos' style="font: 120% sans-serif; ">Cuenta Credito</td>
                                         <td width="12.5" class='titulos' style="font: 120% sans-serif; ">Nombre Cuenta Credito</td>
@@ -597,9 +598,10 @@
                                             <td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[1] }}</td>
                                             <td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[2] }}</td>
                                             <td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[3] }}</td>
+                                            <td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[6] }}</td>
                                             <td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[4] }}</td>
                                             <td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[5] }}</td>
-                                            <td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[6] }}</td>
+                                            <td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[7] }}</td>
                                             <td>
                                                 <button type="button" class="btn btn-danger" v-on:click="eliminarDetalle2(detalle2)">Eliminar</button>
                                             </td>
@@ -634,7 +636,7 @@
                                                         </div>
                                                         
                                                         <div class="col-md-6 col-md-offset-6" style="padding: 4px">
-                                                            <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de la cuenta" v-on:keyup="searchMonitorCuentaDebito" v-model="searchCuenta.keywordCuenta2">
+                                                            <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de la cuenta" v-on:keyup="searchMonitorCuentaDebito" v-model="searchCuenta2.keywordCuenta2">
                                                         </div>
                                                     </div>
                                                     <table>
