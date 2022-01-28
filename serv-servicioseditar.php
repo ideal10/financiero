@@ -205,93 +205,86 @@
 					$_POST['minimo']=$r[0];
 					$_POST['maximo']=$r[1];
 
-					//Siguiente 	
-					$sqln = "SELECT id FROM srvservicios WHERE id > '$_GET[idban]' ORDER BY id ASC LIMIT 1";
-					$resn = mysqli_query($linkbd,$sqln);
-					$row = mysqli_fetch_row($resn);
-					$next = $row[0];
-
-					//Anterior
-					$sqlp = "SELECT id FROM srvservicios WHERE id < '$_GET[idban]' ORDER BY id DESC LIMIT 1";
-					$resp = mysqli_query($linkbd,$sqlp);
-					$row = mysqli_fetch_row($resp);
-					$prev = $row[0];
-
-					$sqlr = "SELECT nombre, concepto, cc, unidad_medida, estado FROM srvservicios WHERE id = '$_GET[idban]'";
+					$sqlr = "SELECT * FROM srvservicios WHERE id = '$_GET[idban]'";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$row = mysqli_fetch_row($resp); 
 
-					$_POST['codban'] = $_GET['idban'];
-					$_POST['nomban'] = $row[0];
-					$_POST['concecont'] = $row[1];
-					$_POST['cc'] = $row[2];
-					$_POST['tipoUnidad'] = $row[3];
-					$_POST['onoffswitch'] = $row[4];
-
-					if ($row[3] != '')
-					{
-						$queryUnidad = "SELECT id FROM srvtipo_unidad WHERE nombre = '$row[3]'";
-						$respUnidad = mysqli_query($linkbd,$queryUnidad);
-						$rowUnidad = mysqli_fetch_row($respUnidad);
-
-						$_POST['tipoUnidad'] = $rowUnidad[0];
-					}
-
+					$_POST['codban'] = $row[0];
+					$_POST['nomban'] = $row[1];
+					$_POST['tipoUnidad'] = $row[2];
+					$_POST['cc'] = $row[3];
+					$_POST['cargoFijoU'] = $row[4];
+					$_POST['cargoFijoR'] = $row[9];
+					$_POST['consumoU'] = $row[5];
+					$_POST['consumoR'] = $row[10];
+					$_POST['subsidioCFU'] = $row[6];
+					$_POST['subsidioCFR'] = $row[11];
+					$_POST['subsidioCSU'] = $row[7];
+					$_POST['subsidioCSR'] = $row[12];
+					$_POST['contribucionU'] = $row[8];
+					$_POST['contribucionR'] = $row[13];
+					$_POST['onoffswitch'] = $row[14];
 				}
 			?>
+			
 			<table class="inicio ancho">
 				<tr>
-					<td class="titulos" colspan="8">.: Editar Servicios</td>
-
+					<td class="titulos" colspan="7">.: Crear Servicios</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
-				
+
 				<tr>
 					<td class="tamano01" style="width:3.5cm;">C&oacute;digo:</td>
-
 					<td style="width:15%; text-align:center;">
 						<a href="#" onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro, $prev"; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
-
 						<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="text-align:center;width:60%;height:30px;" readonly/>&nbsp;
-
 						<a href="#" onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro, $next" ?>);"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
 					</td>
 
 					<td class="tamano01" style="width:3cm;">Nombre:</td>
+					<td>
+						<input type="text" name="nomban" id="nomban" value="<?php echo @ $_POST['nomban'];?>" style="width:100%;height:30px;text-transform:uppercase"/>
+					</td>
 
-					<td colspan="3">
-						<input type="text" name="nomban" id="nomban" value="<?php echo $_POST['nomban'];?>" style="width:100%; height:30px;text-transform:uppercase"/>
+					<td class="tamano01" style="width: 3cm;">Estado:</td>
+					<td style="width: 15%;">
+						<div class="onoffswitch">
+							<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@ $_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
+							<label class="onoffswitch-label" for="myonoffswitch">
+								<span class="onoffswitch-inner"></span>
+								<span class="onoffswitch-switch"></span>
+							</label>
+						</div>
 					</td>
 				</tr>
 
 				<tr>
-					<td class="tamano01" style="width:3cm;">Concepto Contable:</td>
-
-					<td colspan="">
-						<select name="concecont" id="concecont" style="width:100%;" class="centrarSelect">
-							<option class="aumentarTamaño" value="-1">:: Seleccione Concepto ::</option>
+					<td class="tamano01" style="width:3cm;">Unidad medida:</td>
+					<td>
+						<select name="tipoUnidad" id="tipoUnidad" style="width:100%" class="centrarSelect">
+							<option class="aumentarTamaño" value="-1">:: Seleccione unidad de medida ::</option>  
 							<?php
-								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SS' ORDER BY codigo";
+								$sqlr="SELECT id,nombre FROM srvtipo_unidad";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp))
+
+								while ($row = mysqli_fetch_row($resp))
 								{
-									if(@$_POST['concecont']==$row[0])
+									if($_POST['tipoUnidad'] == $row[1])
 									{
-										echo "<option class='aumentarOption' value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";
+										echo "<option class='aumentarTamaño' value='$row[1]' SELECTED>$row[1]</option>";
 									}
 									else
 									{
-										echo "<option class='aumentarOption' value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";
+										echo "<option class='aumentarTamaño' value='$row[1]'>$row[1]</option>no";
 									}
 								}
 							?>
 						</select>
 					</td>
-
+								
 					<td class="tamano01" style="width:3cm;">Centro de Costos:</td>
-
 					<td>
-						<select name="cc" id="cc" style="width:100%;" class="centrarSelect">
+						<select name="cc" id="cc" class="centrarSelect">
 							<option class='aumentarTamaño' value="-1">:: Seleccione Cento de Costos ::</option>
 							<?php
 								$sqlCentroCosto = "SELECT * FROM centrocosto WHERE estado = 'S' AND entidad = 'S' ORDER BY id_cc";
@@ -306,42 +299,243 @@
 								}
 							?>
 						</select>
-					</td>
-					
-					<td class="tamano01" style="width:1.5cm;">Unidad medida:</td>
+					</td>					
+				</tr>
+			</table>
+			<br>
+			<table class="inicio ancho">
+				<tr style="text-align: center;">
+					<td class="titulos" colspan="2">.: Conceptos Contables Urbano</td>
+					<td class="titulos" colspan="2">.: Conceptos Contables Rural</td>
+				</tr>
 
+				<tr>
+					<td class="tamano01" style="width:5cm;">Cargo Fijo:</td>
 					<td>
-						<select name="tipoUnidad" id="tipoUnidad" style="width:100%" class="centrarSelect">
-							<option class="aumentarTamaño" value="-1">:: Seleccione unidad de medida ::</option>  
+						<select name="cargoFijoU" id="cargoFijoU" style="width:100%;" class="centrarSelect">
+							<option class="aumentarTamaño" value="-1">:: Seleccione Concepto ::</option>
 							<?php
-								$sqlr="SELECT id,nombre FROM srvtipo_unidad";
+								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SS' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-
-								while ($row = mysqli_fetch_row($resp))
+								while ($row =mysqli_fetch_row($resp))
 								{
-									if($_POST['tipoUnidad']==$row[0])
+									if(@$_POST['cargoFijoU']==$row[0])
 									{
-										echo "<option class='aumentarTamaño' style='text-transform:uppercase;' value='$row[1]' SELECTED>$row[0] - $row[1]</option>";
+										echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 									}
 									else
 									{
-										echo "<option class='aumentarTamaño' style='text-transform:uppercase;'	 value='$row[1]'>$row[0] - $row[1]</option>no";
+										echo "<option class='aumentarTamaño' value='$row[0]'>$row[0] - $row[1]</option>";
+									}
+								}
+							?>
+						</select>
+					</td>		
+					
+					<td class="tamano01" style="width:5cm;">Cargo Fijo:</td>
+					<td>
+						<select name="cargoFijoR" id="cargoFijoR" style="width:100%;" class="centrarSelect">
+							<option class="aumentarTamaño" value="-1">:: Seleccione Concepto ::</option>
+							<?php
+								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SS' ORDER BY codigo";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if(@$_POST['cargoFijoR']==$row[0])
+									{
+										echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									}
+									else
+									{
+										echo "<option class='aumentarTamaño' value='$row[0]'>$row[0] - $row[1]</option>";
+									}
+								}
+							?>
+						</select>
+					</td>		
+				</tr>
+
+				<tr>
+					<td class="tamano01" style="width:5cm;">Consumo:</td>
+					<td>
+						<select name="consumoU" id="consumoU" style="width:100%;" class="centrarSelect">
+							<option class="aumentarTamaño" value="-1">:: Seleccione Concepto ::</option>
+							<?php
+								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='CL' ORDER BY codigo";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if(@$_POST['consumoU']==$row[0])
+									{
+										echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									}
+									else
+									{
+										echo "<option class='aumentarTamaño' value='$row[0]'>$row[0] - $row[1]</option>";
+									}
+								}
+							?>
+						</select>
+					</td>		
+
+					<td class="tamano01" style="width:5cm;">Consumo:</td>
+					<td>
+						<select name="consumoR" id="consumoR" style="width:100%;" class="centrarSelect">
+							<option class="aumentarTamaño" value="-1">:: Seleccione Concepto ::</option>
+							<?php
+								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='CL' ORDER BY codigo";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if(@$_POST['consumoR']==$row[0])
+									{
+										echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									}
+									else
+									{
+										echo "<option class='aumentarTamaño' value='$row[0]'>$row[0] - $row[1]</option>";
+									}
+								}
+							?>
+						</select>
+					</td>		
+				</tr>
+
+				<tr>
+					<td class="tamano01" style="width:5cm;">Subsidio Cargo Fijo:</td>
+					<td>
+						<select name="subsidioCFU" id="subsidioCFU" style="width:100%;" class="centrarSelect">
+							<option class="aumentarTamaño" value="-1">:: Seleccione Concepto ::</option>
+							<?php
+								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SB' ORDER BY codigo";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if(@$_POST['subsidioCFU']==$row[0])
+									{
+										echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									}
+									else
+									{
+										echo "<option class='aumentarTamaño' value='$row[0]'>$row[0] - $row[1]</option>";
+									}
+								}
+							?>
+						</select>
+					</td>	
+
+					<td class="tamano01" style="width:5cm;">Subsidio Cargo Fijo:</td>
+					<td>
+						<select name="subsidioCFR" id="subsidioCFR" style="width:100%;" class="centrarSelect">
+							<option class="aumentarTamaño" value="-1">:: Seleccione Concepto ::</option>
+							<?php
+								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SB' ORDER BY codigo";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if(@$_POST['subsidioCFR']==$row[0])
+									{
+										echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									}
+									else
+									{
+										echo "<option class='aumentarTamaño' value='$row[0]'>$row[0] - $row[1]</option>";
+									}
+								}
+							?>
+						</select>
+					</td>
+				</tr>
+
+				<tr>
+					<td class="tamano01" style="width:5cm;">Subsidio Consumo:</td>
+					<td>
+						<select name="subsidioCSU" id="subsidioCSU" style="width:100%;" class="centrarSelect">
+							<option class="aumentarTamaño" value="-1">:: Seleccione Concepto ::</option>
+							<?php
+								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SB' ORDER BY codigo";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if(@$_POST['subsidioCSU']==$row[0])
+									{
+										echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									}
+									else
+									{
+										echo "<option class='aumentarTamaño' value='$row[0]'>$row[0] - $row[1]</option>";
 									}
 								}
 							?>
 						</select>
 					</td>
 
-					<td class="tamano01">Estado:</td>
-
+					<td class="tamano01" style="width:5cm;">Subsidio Consumo:</td>
 					<td>
-						<div class="onoffswitch">
-							<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@ $_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
-							<label class="onoffswitch-label" for="myonoffswitch">
-								<span class="onoffswitch-inner"></span>
-								<span class="onoffswitch-switch"></span>
-							</label>
-						</div>
+						<select name="subsidioCSR" id="subsidioCSR" style="width:100%;" class="centrarSelect">
+							<option class="aumentarTamaño" value="-1">:: Seleccione Concepto ::</option>
+							<?php
+								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SB' ORDER BY codigo";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if(@$_POST['subsidioCSR']==$row[0])
+									{
+										echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									}
+									else
+									{
+										echo "<option class='aumentarTamaño' value='$row[0]'>$row[0] - $row[1]</option>";
+									}
+								}
+							?>
+						</select>
+					</td>
+				</tr>
+
+				<tr>
+					<td class="tamano01" style="width:5cm;">Contribución:</td>
+					<td>
+						<select name="contribucionU" id="contribucionU" style="width:100%;" class="centrarSelect">
+							<option class="aumentarTamaño" value="-1">:: Seleccione Concepto ::</option>
+							<?php
+								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SC' ORDER BY codigo";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if(@$_POST['contribucionU']==$row[0])
+									{
+										echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									}
+									else
+									{
+										echo "<option class='aumentarTamaño' value='$row[0]'>$row[0] - $row[1]</option>";
+									}
+								}
+							?>
+						</select>
+					</td>
+
+					<td class="tamano01" style="width:5cm;">Contribución:</td>
+					<td>
+						<select name="contribucionR" id="contribucionR" style="width:100%;" class="centrarSelect">
+							<option class="aumentarTamaño" value="-1">:: Seleccione Concepto ::</option>
+							<?php
+								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SC' ORDER BY codigo";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if(@$_POST['contribucionR']==$row[0])
+									{
+										echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									}
+									else
+									{
+										echo "<option class='aumentarTamaño' value='$row[0]'>$row[0] - $row[1]</option>";
+									}
+								}
+							?>
+						</select>
 					</td>
 				</tr>
 			</table>
@@ -361,8 +555,7 @@
 						$valest='S';
 					}
 
-					$queryServicio = "UPDATE srvservicios SET nombre = '$_POST[nomban]', concepto = '$_POST[concecont]', cc = '$_POST[cc]', unidad_medida = '$_POST[tipoUnidad]', estado = '$valest' WHERE id = '$_GET[idban]'";
-
+					$queryServicio = "UPDATE srvservicios SET nombre = '$_POST[nomban]', cc = '$_POST[cc]', unidad_medida = '$_POST[tipoUnidad]', estado = '$valest', cargo_fijo_u = '$_POST[cargoFijoU]', cargo_fijo_r = '$_POST[cargoFijoR]', consumo_u = '$_POST[consumoU]', consumo_r = '$_POST[consumoR]', subsidio_cf_u = '$_POST[subsidioCFU]', subsidio_cf_r = '$_POST[subsidioCFR]', subsidio_cs_u = '$_POST[subsidioCSU]', subsidio_cs_r = '$_POST[subsidioCSR]', contribucion_u = '$_POST[contribucionU]', contribucion_r = '$_POST[contribucionR]' WHERE id = '$_GET[idban]'";
 					if (mysqli_query($linkbd,$queryServicio))
 					{
 						echo "

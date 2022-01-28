@@ -183,7 +183,7 @@
 
 			<table class="inicio">
 				<tr>
-					<td class="titulos" colspan="4">:: Buscar Servicios</td>
+					<td class="titulos" colspan="3">:: Buscar Servicios</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
 
@@ -224,7 +224,7 @@
 					$cond2 = "LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
 				}
 
-				$sqlr = "SELECT * FROM srvservicios WHERE estado = 'S' $crit1 ORDER BY id ASC $cond2";
+				$sqlr = "SELECT id, nombre, unidad_medida, cc FROM srvservicios $crit1 ORDER BY id ASC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
 				
 				$con=1;
@@ -255,7 +255,7 @@
 				echo "
 					<table class='inicio'>
 						<tr>
-							<td colspan='5' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='4' class='titulos'>.: Resultados Busqueda:</td>
 							
 							<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
@@ -270,15 +270,14 @@
 						</tr>
 
 						<tr>
-							<td colspan='5'>Servicios Encontrados: ".$_POST['numtop']."</td>
+							<td colspan='4'>Servicios Encontrados: ".$_POST['numtop']."</td>
 						</tr>
 
 						<tr style='text-align:center;'>
 							<td class='titulos2' style='width:5%;'>Código</td>
 							<td class='titulos2'>Nombre</td>
-							<td class='titulos2'>Concepto Contable</td>
-							<td class='titulos2'>Centro de Costos</td>
 							<td class='titulos2'>Unidad de medida</td>
+							<td class='titulos2'>Centro de Costos</td>
 							<td class='titulos2' style='width:7%;'>Eliminar</td>
 						</tr>";
 
@@ -309,39 +308,18 @@
 							$numfil = "'$filas'";
 							$filtro = "'".@$_POST['nombre']."'";
 
-							if($row[2] != '-1') 
-							{
-								$queryConcepto = "SELECT nombre FROM conceptoscontables WHERE codigo = '$row[2]' AND tipo = 'SS'";
-								$respConcepto = mysqli_query($linkbd,$queryConcepto);
-								$rowConcepto = mysqli_fetch_row($respConcepto);
+							$queryCentroCosto = "SELECT nombre FROM centrocosto WHERE id_cc = '$row[3]'";
+							$respCentroCosto = mysqli_query($linkbd,$queryCentroCosto);
+							$rowCentroCosto = mysqli_fetch_row($respCentroCosto);
 
-								$conceptoContable = $rowConcepto[0];
-							}
-							else
-							{
-								$conceptoContable = 'SIN ASIGNAR';
-							}
-
-							if ($row[3] != '-1') 
-							{
-								$queryCentroCosto = "SELECT nombre FROM centrocosto WHERE id_cc = '$row[3]'";
-								$respCentroCosto = mysqli_query($linkbd,$queryCentroCosto);
-								$rowCentroCosto = mysqli_fetch_row($respCentroCosto);
-
-								$centroCosto = $rowCentroCosto[0];
-							}
-							else
-							{
-								$centroCosto = "SIN ASIGNAR";
-							}
+							$centroCosto = $rowCentroCosto[0];
 
 							echo"
 							<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; text-align:center; $estilo'>
 								<td>$row[0]</td>
 								<td>$row[1]</td>
-								<td>$conceptoContable</td>
+								<td>$row[2]</td>
 								<td>$centroCosto</td>
-								<td>$row[4]</td>
 								<td style='text-align:center;'>
                                     <a onClick='remove($row[0]);' style='cursor:pointer;'>
                                         <img src='imagenes/newdelete.png' style='height:30px;' title='Eliminar'>

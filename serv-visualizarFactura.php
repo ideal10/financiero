@@ -51,7 +51,7 @@
 			function iratras(scrtop, numpag, limreg, filtro)
 			{
 				var idcta = document.getElementById('codigoFactura').value;
-				location.href="serv-buscarFacturacion.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+ "&filtro="+filtro;
+				location.href="serv-buscarLiquidacion.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+ "&filtro="+filtro;
 			}
 
             function reversar()
@@ -206,6 +206,9 @@
                         $total = ceil($total);
                         $total = $total * 100;
                         
+
+                        $subtotal = $cargoFijo + $consumo + $contribucion - $subsidioCargoFijo - $subsidioConsumo - $exoneracion;
+
                         $_POST['codigoServicio'][]    = $rowAsignacionServicios[0];
                         $_POST['nombreServicio'][]    = $rowServicios[0];
                         $_POST['cargoFijo'][]         = $cargoFijo;
@@ -220,6 +223,7 @@
                         $_POST['saldoEnContra'][]     = $saldoEnContra;
                         $_POST['interesMora'][]       = $interesMora;
                         $_POST['otrosCobros'][]       = $otrosCobros;
+                        $_POST['subtotal'][]          = $subtotal;
                         $_POST['valorServicio'][]     = $total;
                         
 
@@ -235,6 +239,7 @@
                         $_POST['totalEnContra']          = $_POST['totalEnContra'] + $saldoEnContra;
                         $_POST['totalInteresMora']       = $_POST['totalInteresMora'] + $interesMora;
                         $_POST['totalOtrosCobros']       = $_POST['totalOtrosCobros'] + $otrosCobros;
+                        $_POST['totalSubTotal']          = $_POST['totalSubTotal'] + $subtotal;
                         $_POST['totalValorServicio']     = $_POST['totalValorServicio'] + $total;
                     }
                                         
@@ -404,7 +409,7 @@
 
             <div class="subpantalla" style="height: 40%;">
                 <table class="inicio">
-                    <tr><td class="titulos" colspan="16">.: Informaci&oacute;n Servicios</td></tr>
+                    <tr><td class="titulos" colspan="17">.: Informaci&oacute;n Servicios</td></tr>
 
                     <tr class="titulos2">
                         <td style="text-align:center;">Código Servicio</td>
@@ -421,7 +426,8 @@
                         <td style="text-align:center;">Saldo inicial en contra</td>
                         <td style="text-align:center;">Interes moratorio</td>
                         <td style="text-align:center;">Otros Cobros</td>
-                        <td style="text-align:center;">Total Servicio</td>
+                        <td style="text-align:center;">Valor total Corte</td>
+                        <td style="text-align:center;">Valor total Servicio</td>
                     </tr>
 
                     <?php
@@ -443,6 +449,7 @@
                                 <td class='' style='text-align:center;width:5%;'>".number_format($_POST['saldoEnContra'][$x],2,',','.')."</td>
                                 <td class='' style='text-align:center;width:5%;'>".number_format($_POST['interesMora'][$x],2,',','.')."</td>
                                 <td class='' style='text-align:center;width:5%;'>".number_format($_POST['otrosCobros'][$x],2,',','.')."</td>
+                                <td class='' style='text-align:center;width:5%;'>".number_format($_POST['subtotal'][$x],2,',','.')."</td>
                                 <td class='' style='text-align:center;width:5%;'>".number_format($_POST['valorServicio'][$x],2,',','.')."</td>
                             </tr>";
                     }
@@ -462,6 +469,7 @@
                         <td style='text-align:center;'>".number_format($_POST['totalEnContra'],2,',','.')."</td>
                         <td style='text-align:center;'>".number_format($_POST['totalInteresMora'],2,',','.')."</td>
                         <td style='text-align:center;'>".number_format($_POST['totalOtrosCobros'],2,',','.')."</td>
+                        <td style='text-align:center;'>".number_format($_POST['totalSubTotal'],2,',','.')."</td>
                         <td style='text-align:center;'>".number_format($_POST['totalValorServicio'],2,',','.')."</td>
                     </tr>";    
                 ?>

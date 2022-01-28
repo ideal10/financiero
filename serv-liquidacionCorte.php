@@ -438,137 +438,177 @@
 									}
 								
 									//Tarifa con medidor
-									if ($rowAsignacionServicio[3] == 'S')
-									{
-										if ($rangoConsumo == 'multiple')
+									if ($rowAsignacionServicio[1] == 'S') {
+
+										if ($rowAsignacionServicio[3] == 'S')
 										{
-											$band = 0;
-											$totalValorConsumo = 0;
-											$tarifa1 = 0;
-											$totalSubsidioConsumo = 0;
-											$totalContribucionConsumo = 0;
-	
-	
-											$sqlLectura = "SELECT consumo FROM srvlectura WHERE corte = 1 AND id_cliente = '$rowCliente[0]' AND id_servicio = '$rowAsignacionServicio[0]'";
-											$respLectura = mysqli_query($linkbd,$sqlLectura);
-											$rowLectura = mysqli_fetch_row($respLectura);
-	
-											$sqlTarifas = "SELECT rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowCliente[2]' AND estado = 'S'";
-											$resTarifas = mysqli_query($linkbd,$sqlTarifas);
-											while ($rowTarifas = mysqli_fetch_row($resTarifas))
-											{	
-												if($band == 0)
-												{
-													$consumoRestante = $rowTarifas[0] - $rowLectura[0];
-												}
-												else
-												{
-	
-													$consumoRestante = $rowTarifas[0] - $rowLectura[0];
-												}									
-												
-												$totalUnitario = 0;
-	
-												if ($consumoRestante < 0)
-												{
-													$totalUnitario = ($rowTarifas[0]-$tarifa1) * $rowTarifas[1];
-													$totalValorConsumo += ($rowTarifas[0]-$tarifa1) * $rowTarifas[1];
-													$tarifa1 = $rowTarifas[0];
-	
-													if ($rowTarifas[2] > 0)
-													{
-														$porcentajeSubsidioConsumo = $rowTarifas[2] / 100;
-														$totalSubsidioConsumo += $totalUnitario * $porcentajeSubsidioConsumo;
-														$totalContribucionConsumo = 0;
-													}
-	
-													if ($rowTarifas[3] > 0)
-													{
-														$porcentajeContribucionConsumo = $rowTarifas[3] / 100;
-														$totalContribucionConsumo += $totalUnitario * $porcentajeContribucionConsumo;
-														$totalSubsidioConsumo = 0;
-													}
-													
-                                                    if ($rowTarifas[2] == 0 &&  $rowTarifas[3] == 0)
-                                                    {
-                                                        $totalSubsidioConsumo = 0;
-                                                        $totalContribucionConsumo = 0;
-                                                    }
-
-													$band = 1;
-												}
-												else
-												{
-													$totalUnitario = ($rowLectura[0]-$tarifa1) * $rowTarifas[1];
-													$totalValorConsumo += ($rowLectura[0]-$tarifa1) * $rowTarifas[1];
-	
-													if ($rowTarifas[2] > 0)
-													{
-														$porcentajeSubsidioConsumo = $rowTarifas[2] / 100;
-														$totalSubsidioConsumo += $totalUnitario * $porcentajeSubsidioConsumo;
-														$totalContribucionConsumo = 0;
-													}
-													
-													if ($rowTarifas[3] > 0)
-													{
-														$porcentajeContribucionConsumo = $rowTarifas[3] / 100;
-														$totalContribucionConsumo += $totalUnitario * $porcentajeContribucionConsumo;
-														$totalSubsidioConsumo = 0;
-													}
-	
-													break;
-												}
-	
-											}
-	
-											$id_cliente[] 		  = $rowCliente[0];
-											$numero_facturacion[] = $contFacturacion;
-											$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
-											$id_servicio[] 		  = $rowAsignacionServicio[0];	
-											$id_tipo_cobro[]	  = 2;
-											$credito[]		   	  = $totalValorConsumo;
-											$debito[]		   	  = 0;
-											$saldo[]			  = 0;	
-	
-											//Si tiene iluminación
-											$sqlUnidadMedida = "SELECT unidad_medida FROM srvservicios WHERE id = '$rowAsignacionServicio[0]'";											
-											$resUnidadMedida = mysqli_query($linkbd,$sqlUnidadMedida);
-											$rowUnidadMedida = mysqli_fetch_row($resUnidadMedida);
-
-											if ($rowUnidadMedida[0] == "KWH")
+											if ($rangoConsumo == 'multiple')
 											{
-												$totalIluminacion = 0;
-	
-												$sqlEstratoUso = "SELECT uso FROM srvestratos WHERE id = '$rowCliente[2]'";
-												$resEstratoUso = mysqli_query($linkbd,$sqlEstratoUso);
-												$rowEstratoUso = mysqli_fetch_row($resEstratoUso);
-	
-												$sqlUsosDeSuelo = "SELECT porcentaje_alumbrado FROM srvusosdesuelo WHERE id = '$rowEstratoUso[0]'";
-												$resUsosDeSuelo = mysqli_query($linkbd,$sqlUsosDeSuelo);
-												$rowUsosDeSuelo = mysqli_fetch_row($resUsosDeSuelo);
+												$band = 0;
+												$totalValorConsumo = 0;
+												$tarifa1 = 0;
+												$totalSubsidioConsumo = 0;
+												$totalContribucionConsumo = 0;
+		
+		
+												$sqlLectura = "SELECT consumo FROM srvlectura WHERE corte = 1 AND id_cliente = '$rowCliente[0]' AND id_servicio = '$rowAsignacionServicio[0]'";
+												$respLectura = mysqli_query($linkbd,$sqlLectura);
+												$rowLectura = mysqli_fetch_row($respLectura);
+		
+												$sqlTarifas = "SELECT rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowCliente[2]' AND estado = 'S'";
+												$resTarifas = mysqli_query($linkbd,$sqlTarifas);
+												while ($rowTarifas = mysqli_fetch_row($resTarifas))
+												{	
+													if($band == 0)
+													{
+														$consumoRestante = $rowTarifas[0] - $rowLectura[0];
+													}
+													else
+													{
+		
+														$consumoRestante = $rowTarifas[0] - $rowLectura[0];
+													}									
+													
+													$totalUnitario = 0;
+		
+													if ($consumoRestante < 0)
+													{
+														$totalUnitario = ($rowTarifas[0]-$tarifa1) * $rowTarifas[1];
+														$totalValorConsumo += ($rowTarifas[0]-$tarifa1) * $rowTarifas[1];
+														$tarifa1 = $rowTarifas[0];
+		
+														if ($rowTarifas[2] > 0)
+														{
+															$porcentajeSubsidioConsumo = $rowTarifas[2] / 100;
+															$totalSubsidioConsumo += $totalUnitario * $porcentajeSubsidioConsumo;
+															$totalContribucionConsumo = 0;
+														}
+		
+														if ($rowTarifas[3] > 0)
+														{
+															$porcentajeContribucionConsumo = $rowTarifas[3] / 100;
+															$totalContribucionConsumo += $totalUnitario * $porcentajeContribucionConsumo;
+															$totalSubsidioConsumo = 0;
+														}
+														
+														if ($rowTarifas[2] == 0 &&  $rowTarifas[3] == 0)
+														{
+															$totalSubsidioConsumo = 0;
+															$totalContribucionConsumo = 0;
+														}
 
-												$totalIluminacion = $rowUsosDeSuelo[0] / 100;
-
-
-
-												$totalIluminacion = $totalValorConsumo * $totalIluminacion;
-	
+														$band = 1;
+													}
+													else
+													{
+														$totalUnitario = ($rowLectura[0]-$tarifa1) * $rowTarifas[1];
+														$totalValorConsumo += ($rowLectura[0]-$tarifa1) * $rowTarifas[1];
+		
+														if ($rowTarifas[2] > 0)
+														{
+															$porcentajeSubsidioConsumo = $rowTarifas[2] / 100;
+															$totalSubsidioConsumo += $totalUnitario * $porcentajeSubsidioConsumo;
+															$totalContribucionConsumo = 0;
+														}
+														
+														if ($rowTarifas[3] > 0)
+														{
+															$porcentajeContribucionConsumo = $rowTarifas[3] / 100;
+															$totalContribucionConsumo += $totalUnitario * $porcentajeContribucionConsumo;
+															$totalSubsidioConsumo = 0;
+														}
+		
+														break;
+													}
+		
+												}
+		
 												$id_cliente[] 		  = $rowCliente[0];
 												$numero_facturacion[] = $contFacturacion;
 												$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
 												$id_servicio[] 		  = $rowAsignacionServicio[0];	
-												$id_tipo_cobro[]	  = 12;
-												$credito[]		   	  = $totalIluminacion;
+												$id_tipo_cobro[]	  = 2;
+												$credito[]		   	  = $totalValorConsumo;
 												$debito[]		   	  = 0;
 												$saldo[]			  = 0;	
+		
+												//Si tiene iluminación
+												$sqlUnidadMedida = "SELECT unidad_medida FROM srvservicios WHERE id = '$rowAsignacionServicio[0]'";											
+												$resUnidadMedida = mysqli_query($linkbd,$sqlUnidadMedida);
+												$rowUnidadMedida = mysqli_fetch_row($resUnidadMedida);
+
+												if ($rowUnidadMedida[0] == "KWH")
+												{
+													$totalIluminacion = 0;
+		
+													$sqlEstratoUso = "SELECT uso FROM srvestratos WHERE id = '$rowCliente[2]'";
+													$resEstratoUso = mysqli_query($linkbd,$sqlEstratoUso);
+													$rowEstratoUso = mysqli_fetch_row($resEstratoUso);
+		
+													$sqlUsosDeSuelo = "SELECT porcentaje_alumbrado FROM srvusosdesuelo WHERE id = '$rowEstratoUso[0]'";
+													$resUsosDeSuelo = mysqli_query($linkbd,$sqlUsosDeSuelo);
+													$rowUsosDeSuelo = mysqli_fetch_row($resUsosDeSuelo);
+
+													$totalIluminacion = $rowUsosDeSuelo[0] / 100;
+
+
+
+													$totalIluminacion = $totalValorConsumo * $totalIluminacion;
+		
+													$id_cliente[] 		  = $rowCliente[0];
+													$numero_facturacion[] = $contFacturacion;
+													$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+													$id_servicio[] 		  = $rowAsignacionServicio[0];	
+													$id_tipo_cobro[]	  = 12;
+													$credito[]		   	  = $totalIluminacion;
+													$debito[]		   	  = 0;
+													$saldo[]			  = 0;	
+												}
+											}
+											
+										}	
+									}
+									else {
+
+										if ($rowAsignacionServicio[3] == 'S') {
+
+											$totalValorConsumo = 0;
+											$totalSubsidioConsumo = 0;
+											$totalContribucionConsumo = 0;
+
+											$sqlCostoEstandar = "SELECT costo_unidad, subsidio, contribucion FROM srvcostos_estandar WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowCliente[2]'";
+											$resCostoEstandar = mysqli_query($linkbd,$sqlCostoEstandar);
+											$rowCostoEstandar = mysqli_fetch_row($resCostoEstandar);
+
+											if($rowCostoEstandar[0] != '') {
+
+												
+												$totalValorConsumo = $rowCostoEstandar[0];
+
+												if ($rowCostoEstandar[1] > 0) {
+
+													$subsidio = $rowCostoEstandar[1] / 100;
+													$totalSubsidioConsumo = $totalValorConsumo * $subsidio;
+												}
+
+												if($rowCostoEstandar[2] > 0) {
+
+													$contribucion = $rowCostoEstandar[2] / 100;
+													$totalContribucionConsumo = $totalValorConsumo * $contribucion;
+												}
+												
+												$id_cliente[] 		  = $rowCliente[0];
+												$numero_facturacion[] = $contFacturacion;
+												$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+												$id_servicio[] 		  = $rowAsignacionServicio[0];	
+												$id_tipo_cobro[]	  = 2;
+												$credito[]		   	  = $totalValorConsumo;
+												$debito[]		   	  = 0;
+												$saldo[]			  = 0;
 											}
 										}
-										
-									}	
-									else if ($rowAsignacionServicio[3] == 'N')
-									{
-                                        //Consumo sin lectura doce de octubre pendiente
-									}								
+									}
+																		
 
 									// //Otros Cobros
 									// $id_cliente[]  		  = $rowCliente[0];
@@ -885,17 +925,38 @@
 							
 							if ($credito[$x] > 0 || $debito[$x] > 0 ) {
 								
-								$sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = '$id_cliente[$x]' ";
+								//1. Urbano 2. Rural
+
+								$sqlCliente = "SELECT id_tercero, id_estrato FROM srvclientes WHERE id = '$id_cliente[$x]' ";
 								$resCliente = mysqli_query($linkbd,$sqlCliente);
 								$rowCliente = mysqli_fetch_row($resCliente);
 
-								$sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
+								$sqlEstrato = "SELECT tipo FROM srvestratos WHERE id = $rowCliente[1]";
+								$resEstrato = mysqli_query($linkbd,$sqlEstrato);
+								$rowEstrato = mysqli_fetch_row($resEstrato);
+
+								if($rowEstrato[0] == 1) {
+
+									$cargoFijo = "cargo_fijo_u";
+									$consumo = "consumo_u";
+									$subsidioCF = "subsidio_cf_u";
+									$subsidioCS = "subsidio_cs_u";
+									$contribucion = "contribucion_u";
+								} else {
+									$cargoFijo = "cargo_fijo_r";
+									$consumo = "consumo_r";
+									$subsidioCF = "subsidio_cf_r";
+									$subsidioCS = "subsidio_cs_r";
+									$contribucion = "contribucion_r";
+								}
+
+								$sqlTerceros = "SELECT $cargoFijo FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
 								$resTerceros = mysqli_query($linkbd,$sqlTerceros);
 								$rowTerceros = mysqli_fetch_row($resTerceros);
 
 								switch ($id_tipo_cobro[$x]) {
 									case 1:
-										$sqlServicio = "SELECT concepto_cargo_fijo, cc, nombre FROM srvservicios WHERE id = '$id_servicio[$x]' ";
+										$sqlServicio = "SELECT concepto_cargo_fijo_u, cc, nombre FROM srvservicios WHERE id = '$id_servicio[$x]' ";
 										$resServicio = mysqli_query($linkbd,$sqlServicio);
 										$rowServicio = mysqli_fetch_row($resServicio);
 	
@@ -918,7 +979,7 @@
 	
 									//pendiente
 									case 2:
-										$sqlServicio = "SELECT concepto_consumo, cc, nombre FROM srvservicios WHERE id = '$id_servicio[$x]' ";
+										$sqlServicio = "SELECT $consumo, cc, nombre FROM srvservicios WHERE id = '$id_servicio[$x]' ";
 										$resServicio = mysqli_query($linkbd,$sqlServicio);
 										$rowServicio = mysqli_fetch_row($resServicio);
 	
@@ -940,7 +1001,7 @@
 									break;
 	
 									case 3:
-										$sqlServicio = "SELECT concepto_subsidio_cf, cc, nombre FROM srvservicios WHERE id = '$id_servicio[$x]' ";
+										$sqlServicio = "SELECT $subsidioCF, cc, nombre FROM srvservicios WHERE id = '$id_servicio[$x]' ";
 										$resServicio = mysqli_query($linkbd,$sqlServicio);
 										$rowServicio = mysqli_fetch_row($resServicio);
 	
@@ -962,7 +1023,7 @@
 									break;
 	
 									case 4:
-										$sqlServicio = "SELECT concepto_subsidio_cs, cc, nombre FROM srvservicios WHERE id = '$id_servicio[$x]' ";
+										$sqlServicio = "SELECT $subsidioCS, cc, nombre FROM srvservicios WHERE id = '$id_servicio[$x]' ";
 										$resServicio = mysqli_query($linkbd,$sqlServicio);
 										$rowServicio = mysqli_fetch_row($resServicio);
 	
@@ -985,7 +1046,7 @@
 									break;							
 	
 									case 5:
-										$sqlServicio = "SELECT concepto_contribucion, cc, nombre FROM srvservicios WHERE id = '$id_servicio[$x]' ";
+										$sqlServicio = "SELECT $contribucion22, cc, nombre FROM srvservicios WHERE id = '$id_servicio[$x]' ";
 										$resServicio = mysqli_query($linkbd,$sqlServicio);
 										$rowServicio = mysqli_fetch_row($resServicio);
 	
