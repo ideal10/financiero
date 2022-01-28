@@ -2248,6 +2248,7 @@ var app = new Vue({
                         formData.append("objeto", this.objeto);
                         formData.append("totalCdp", this.totalCdp);
                         formData.append("tipoDeMovimiento", this.tipoMovimiento);
+						formData.append("nomina", this.numeronomina);
                         
                         axios.post('vue/presupuesto_ccp/ccp-cdpnomina2022.php?action=guardarCdp', formData)
                         .then((response) => {
