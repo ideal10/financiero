@@ -497,19 +497,19 @@
 
                 $vigencia = $_POST["vigencia"];
                 $consecutivo = $_POST["consecutivo"];
-                $rubro = $_POST["detallesCdp"][$x][10];
-                $fuente = $_POST["detallesCdp"][$x][12];
-                $valor = $_POST["detallesCdp"][$x][18];
-                $saldo = $_POST["detallesCdp"][$x][18];
-                $indicador_producto = $_POST["detallesCdp"][$x][8];
-                $medio_pago = $_POST["detallesCdp"][$x][3];
-                $codigo_vigenciag = $_POST["detallesCdp"][$x][4];
-                $bpim = $_POST["detallesCdp"][$x][6];
-                $seccion_presupuestal = $_POST["detallesCdp"][$x][1];
+                $rubro = $_POST["detallesCdp"][$x][1];
+                $fuente = $_POST["detallesCdp"][$x][4];
+                $valor = $_POST["detallesCdp"][$x][2];
+                $saldo = $_POST["detallesCdp"][$x][2];
+                $indicador_producto = $_POST["detallesCdp"][$x][9];
+                $medio_pago = $_POST["detallesCdp"][$x][6];
+                $codigo_vigenciag = $_POST["detallesCdp"][$x][13];
+                $bpim = $_POST["detallesCdp"][$x][10];
+                $seccion_presupuestal = $_POST["detallesCdp"][$x][12];
                 $tipo_gasto = $_POST["detallesCdp"][$x][0];
-                $divipola = $_POST["detallesCdp"][$x][16];
-                $chip = $_POST["detallesCdp"][$x][17];
-                $productoservicio = $_POST["detallesCdp"][$x][14];
+                $divipola = $_POST["detallesCdp"][$x][14];
+                $chip = $_POST["detallesCdp"][$x][15];
+                $productoservicio = $_POST["detallesCdp"][$x][8];
 
 
                 /* $rubro = $_POST["detallesCdp"][$x][10];

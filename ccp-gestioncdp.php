@@ -1,17 +1,18 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 	require"comun.inc";
 	require"funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
+		<meta http-equiv="Content-type" content="text/html; charset=utf8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: Spid - Presupuesto</title>
 		<link href="css/css2.css" rel="stylesheet" type="text/css" />
@@ -46,6 +47,7 @@
 				<td class='saludo1' width='70%'>
 				<ol id="lista2">
 						<li onClick="location.href='ccp-cdpnomina.php'" style="cursor:pointer">CDP N&oacute;mina</li>
+						<li onClick="location.href='ccp-cdpnomina2022.php'" style="cursor:pointer">CDP N&oacute;mina 2022</li>
 						<li onClick="location.href='ccp-cdp.php'" style="cursor:pointer">CDP B&aacute;sico</li>
 						<li onClick="location.href='ccp-cdpbasico.php'" style="cursor:pointer">CDP B&aacute;sico 2022</li>
 						<li onClick="location.href='ccp-cdpcontra.php'" style="cursor:pointer">Contrataci&oacute;n</li>
