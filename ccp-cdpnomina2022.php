@@ -306,13 +306,11 @@
 						</tr>
 					</table>
 				</div>
-
 				<div class="row">
 					<div class="col-12">
 						<h6 style="padding-left:30px; padding-top:1px; padding-bottom:1px; background-color: #559CFC; color:white">.: Certificado de Disponibilidad Presupuestal</h6>
 					</div>
 				</div>
-
 				<div class="row" style="margin: -6px 0px 2px 0px">
 					<div class="col-12">
 						<div class="row" style="border-radius:2px; background-color: #F6F6F6; ">
@@ -393,7 +391,7 @@
 							
 						</div>
 					</div>
-					<div class="row" style=" height:190px; width:94,6%; overflow-x:hidden;" >
+					<div class="row" style=" height:50%; width:94,6%; overflow-x:hidden;" >
 						<div class="col-12">
 							<table>
 								<thead>
@@ -409,29 +407,29 @@
 										<td width="10%" class='titulos' style="font: 110% sans-serif; ">CPC</td>
 										<td width="10%" class='titulos' style="font: 110% sans-serif; ">Divipola</td>
 										<td width="10%" class='titulos' style="font: 110% sans-serif; ">CHIP</td>
-										<td width="15%" class='titulos' style="font: 110% sans-serif; ">Valor</td>|
+										<td width="15%" class='titulos' style="font: 110% sans-serif; ">Valor</td>
 									</tr>
 								</thead>
 								<tbody>
 									<tr v-for="(detalle, index) in detalles" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; height: 10px; cursor: pointer !important; style=\"cursor: hand\";'>
-										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[11] }}</td>
-										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[12] }}</td>
-										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[6] }}</td>
-										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[13] }}</td>
-										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[5] }}</td>
-										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[9] }}</td>
-										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[1] }}</td>
-										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[4] }}</td>
-										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[8] }}</td>
-										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[14] }}</td>
-										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[15] }}</td>
-										<td style="font: 110% sans-serif; padding-left:10px;text-align:right;">{{ formatonumero(detalle[2]) }}</td>
+										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[11] }}</td><!--Tipo gasto-->
+										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[12] }}</td><!--Sec presu-->
+										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[6] }}</td><!--Medio Pago-->
+										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[13] }}</td><!--vig gasto-->
+										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[5] }}</td><!--proyecto-->
+										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[9] }}</td><!--programati-->
+										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[1] }}</td><!--cuenta-->
+										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[4] }}</td><!--fuente-->
+										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[8] }}</td><!--CPC-->
+										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[14] }}</td><!--divipola-->
+										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[15] }}</td><!--chip-->
+										<td style="font: 110% sans-serif; padding-left:10px;text-align:right;">{{ formatonumero(detalle[2]) }}</td><!--valor-->
 									</tr>
 								</tbody>
 								<tfoot>
 								<tr class='saludo1'>
 									<td colspan = '11' style='font-size:14px; text-align: center; color:gray !important; ' class='saludo1'>TOTAL:</td>   
-									<td align="right" style='font-size:12px;'>$  {{ totalCdp }}</td>
+									<td align="right" style='font-size:12px;'> {{ formatonumero(totalCdp) }}</td>
 									<td></td>
 								</tr>
 								</tfoot>

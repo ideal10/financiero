@@ -212,6 +212,12 @@ var app = new Vue({
 			.then((response) => {
 				app.detalles = response.data.detallesCdp;
 			});
+			var totalsum = 0
+			for(var x = 0; x< this.detalles.length;x++)
+			{
+				totalsum += parseInt(this.detalles[x][2]);
+			}
+			this.totalCdp = totalsum;
 		},
 
         seleccionarFormulario: function(){
@@ -2243,7 +2249,7 @@ var app = new Vue({
                         formData.append("totalCdp", this.totalCdp);
                         formData.append("tipoDeMovimiento", this.tipoMovimiento);
                         
-                        axios.post('vue/presupuesto_ccp/cp-cdpnomina2022.php?action=guardarCdp', formData)
+                        axios.post('vue/presupuesto_ccp/ccp-cdpnomina2022.php?action=guardarCdp', formData)
                         .then((response) => {
                             
                             if(response.data.insertaBien){

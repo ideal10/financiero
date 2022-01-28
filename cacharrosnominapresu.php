@@ -72,6 +72,7 @@
 							<option value="">....</option>
 							<option value='1' <?php if(@$_POST['selecob']=='1'){echo "SELECTED";}?>>1: Separar numero de proyecto del numero decuenta</option>
 							<option value='2' <?php if(@$_POST['selecob']=='2'){echo "SELECTED";}?>>2: Completar la informacion presupuesto nomina</option>
+							<option value='3' <?php if(@$_POST['selecob']=='3'){echo "SELECTED";}?>>3: Completar fuente funcionamiento egreso nomina 2021</option>
 							
 						</select>
 					<td style="padding-bottom:5px" colspan="2"><em class="botonflecha" onClick="procesos();">Correr</em></td>
@@ -161,10 +162,34 @@
 								}
 							}
 						}break;
+						case '3': //Completar fuente funcionamiento egreso nomina 2021
+						{
+							if($_POST['varini'] != '' && $_POST['varfin'] != '')
+							{
+								for($x = $_POST['varini']; $x <= $_POST['varfin']; $x++)
+								{
+									$sql01 ="SELECT cuentap, id_det, fuente FROM tesoegresosnomina_det WHERE id_egreso = '$x'";
+									$res01 = mysqli_query($linkbd,$sql01);
+									while ($row01 = mysqli_fetch_row($res01))
+									{
+										if($row01[2] == '')
+										{
+											$sql02 ="SELECT fuente FROM ccpetinicialvalorgastos WHERE cuenta = '$row01[0]' AND vigencia = '2021'";
+											$res02 = mysqli_query($linkbd,$sql02);
+											$row02 = mysqli_fetch_row($res02);
+											$sql03 = "UPDATE tesoegresosnomina_det SET fuente = '$row02[0]' WHERE id_det = '$row01[1]'";
+											mysqli_query($linkbd,$sql03);
+											echo "$x-";
+										}
+									}
+									
+								}
+							}
+						}
 					}
 				}
 			?> 
-			</div>
+			</div> 
 		</form>
 	</body>
 </html>
