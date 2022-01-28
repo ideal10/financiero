@@ -58,6 +58,17 @@
             $saldoCdp = $rowValorCdp[0];
         }
         /** FINAL DEL CALCULO DEL SALDO INICIAL */
+
+        //***ADICION */
+
+        $sqlrAdd = "SELECT SUM(valor) FROM ccpet_adiciones WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND codigo_vigenciag = '".$parametros['vigencia_gasto']."' AND medio_pago = '".$parametros['medio_pago']."' AND programatico = '".$parametros['programatico']."' AND bpim = '".$parametros['codProyecto']."'";
+
+        $respValorAdd = mysqli_query($linkbd, $sqlrAdd);
+        $rowValorAdd = mysqli_fetch_row($respValorAdd);
+
+        $adicion = $rowValorAdd[0];
+
+        /** FINAL DEL CALCULO DEL SALDO INICIAL */
         
         //Calculo del saldo final sumando y restando la progrmacion presupuestal menos saldo del cdp.
         $saldoFinal = round($inicial, 2) +  round($adicion, 2) - round($reduccion, 2) + round($credito, 2) - round($contracredito, 2) - round($saldoCdp, 2);
