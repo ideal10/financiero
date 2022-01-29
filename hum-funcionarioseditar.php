@@ -44,8 +44,13 @@
 						case "5":	document.getElementById('ventana2').src = "tercerosgral-ventana01.php?objeto=fondocesa&nobjeto=nfondocesa&nfoco=cargo";break;
 						case "6":	document.getElementById('ventana2').src = "nivelsalarial-ventana01.php";break;
 						case "7":	document.getElementById('ventana2').src = "proyinversion-ventana01.php";break;
-						case "8":	document.getElementById('ventana2').src = "proprogramatico-ventana01.php";break;
-						case "9":	document.getElementById('ventana2').src = "profuentes-ventana01.php";break;
+						case "8":
+							var idproy = document.getElementById('idproyecto').value;
+							document.getElementById('ventana2').src = "proprogramatico-ventana01.php?idproy=" + idproy;break;
+						case "9":
+							var idproy = document.getElementById('idproyecto').value;
+							var idprogr = document.getElementById('idprogramatico').value;
+							document.getElementById('ventana2').src = "profuentes-ventana01.php?idproy=" + idproy + "&idprogr=" + idprogr;break;
 					}
 				}
 			}
@@ -144,6 +149,13 @@
 				else
 				{despliegamodalm('visible','2','Debe seleccionar primero un proyecto');}
 			}
+			function validaprogramatico()
+			{
+				if(document.getElementById('idprogramatico').value != '')
+				{despliegamodal2('visible','9');}
+				else
+				{despliegamodalm('visible','2','Debe seleccionar primero un prográmatico');}
+			}
 		</script>
 		<?php titlepag();?>
 	</head>
@@ -238,6 +250,10 @@
 					else {$_POST['poresap'] = itemfuncionarios($_POST['idfun'],'40');}
 					$_POST['tpresupuestop'] = itemfuncionarios($_POST['idfun'],'41');
 					$_POST['secpresupuestal'] = itemfuncionarios($_POST['idfun'],'42');
+					$_POST['idprogramatico'] = itemfuncionarios($_POST['idfun'],'43');
+					$_POST['nomprogramatico'] = nombreprogramatico($_POST['idprogramatico']);
+					$_POST['idfuente'] = itemfuncionarios($_POST['idfun'],'44');
+					$_POST['nomfuente'] = nombrefuentecuipo($_POST['idfuente']);
 					
 					$sqlr="SELECT id_tercero FROM terceros where cedulanit = '$datos[5]' AND estado = 'S'";
 					$res = mysqli_query($linkbd,$sqlr);
@@ -594,24 +610,22 @@
 									</tr>
 									<tr>
 										<td class='tamano01' style='width:3.5cm;'>.: Proyecto:</td>
-										<td><input type='text' name='nomproyecto' id='nomproyecto'  value='".$_POST['nomproyecto']."' style='width:100%;' class='colordobleclik' onDblClick=\"despliegamodal2('visible','7');\" readonly /></td>
+										<td><input type='text' name='nomproyecto' id='nomproyecto' value='".$_POST['nomproyecto']."' style='width:100%;text-transform:uppercase' class='colordobleclik' onDblClick=\"despliegamodal2('visible','7');\" readonly /></td>
 										<input type='hidden' name='idproyecto' id='idproyecto' value='".$_POST['idproyecto']."'/>
 									</tr>
 									<tr>
 										<td class='tamano01' style='width:3.5cm;'>.: Prográmatico:</td>
-										<td><input type='text' name='nomprogramatico' id='nomprogramatico' value='".$_POST['nomprogramatico']."' style='width:100%;' class='colordobleclik' onDblClick='validaproyecto();' readonly /></td>
+										<td><input type='text' name='nomprogramatico' id='nomprogramatico' value='".$_POST['nomprogramatico']."' style='width:100%;text-transform:uppercase' class='colordobleclik' onDblClick='validaproyecto();' readonly /></td>
 										<input type='hidden' name='idprogramatico' id='idprogramatico' value='".$_POST['idprogramatico']."'/>
 									</tr>
 									<tr>
 										<td class='tamano01' style='width:3.5cm;'>.: Fuente:</td>
-										<td><input type='text' name='nomfuente' id='nomfuente' value='".$_POST['nomfuente']."' style='width:100%;' class='colordobleclik' onDblClick=\"despliegamodal2('visible','9');\" readonly /></td>
+										<td><input type='text' name='nomfuente' id='nomfuente' value='".$_POST['nomfuente']."' style='width:100%;text-transform:uppercase' class='colordobleclik' onDblClick='validaprogramatico()' readonly /></td>
 										<input type='hidden' name='idfuente' id='idfuente' value='".$_POST['idfuente']."'/>
 									</tr>
 								</table>
 							</div>
 						</div>
-						
-						
 						";
 					}
 				?>
@@ -978,6 +992,22 @@
 						$sqlr = "UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado = 'N' WHERE codrad = '$bids[42]'";
 						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun, item, descripcion, valor, fechain, fechasal, estado) VALUES ('".$_POST['idfun']."', 'SECCIONPRESUP', '".$_POST['secpresupuestal']."', '42', '".$_POST['fechamodi']."', '0000-00-00', 'S')";
+						mysqli_query($linkbd,$sqlr);
+						$bsave = 1;
+					}
+					if($_POST['idprogramatico'] != $bdatos[43])
+					{
+						$sqlr = "UPDATE hum_funcionarios SET fechasal = '".$_POST['fechamodi']."', estado = 'N' WHERE codrad = '$bids[43]'";
+						mysqli_query($linkbd,$sqlr);
+						$sqlr = "INSERT INTO hum_funcionarios (codfun, item, descripcion, valor, fechain, fechasal, estado) VALUES ('".$_POST['idfun']."', 'PROGRAMATICO', '".$_POST['idprogramatico']."', '43', '".$_POST['fechamodi']."', '0000-00-00', 'S')";
+						mysqli_query($linkbd,$sqlr);
+						$bsave = 1;
+					}
+					if($_POST['idfuente'] != $bdatos[44])
+					{
+						$sqlr = "UPDATE hum_funcionarios SET fechasal = '".$_POST['fechamodi']."', estado = 'N' WHERE codrad = '$bids[44]'";
+						mysqli_query($linkbd,$sqlr);
+						$sqlr = "INSERT INTO hum_funcionarios (codfun, item, descripcion, valor, fechain, fechasal, estado) VALUES ('".$_POST['idfun']."', 'FUENTEINV', '".$_POST['idfuente']."', '44', '".$_POST['fechamodi']."', '0000-00-00', 'S')";
 						mysqli_query($linkbd,$sqlr);
 						$bsave = 1;
 					}

@@ -1,20 +1,19 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
-	require "funciones_nomina.inc";
+	require "funcionesnomima.inc";
 	sesion();
-	$linkbd=conectar_v7();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	//error_reporting(E_ALL);
-	//ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
+		<meta http-equiv="Content-type" content="text/html; charset=utf8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -578,13 +577,13 @@
 						$resp = mysqli_query($linkbd,$sqlr);
 						while ($row =mysqli_fetch_row($resp))
 						{
-							$ccosto=$row[18];
+							$ccosto = $row[18];
 							$empleado=buscatercero($row[0]);
 							if($row[1]!=0)//tipo de pago (Salarios, Subsidios, primas .....)
 							{
 								$ctaconcepto=$ctacont='';
 								//Cuenta debito salario empleado
-								$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($row[19],$row[21],$row[18],$fechaf,'1','');
+								$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($row[19], $row[21], $row[18], $fechaf, '1', '',$id);
 								$nresul=buscacuenta($ctacont);
 								$nomceunta=nombrevariblespagonomina($row[19]);
 								$listacuentas[]=$ctacont;
