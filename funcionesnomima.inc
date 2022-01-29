@@ -339,32 +339,53 @@
 		$nombre = "$rowpro[0] - $rowpro[1]";
 		return($nombre);
 	}
+	function nombreprogramatico($codigo)
+	{
+		$linkbd=conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlpro="SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador = '$codigo'";
+		$respro = mysqli_query($linkbd,$sqlpro);
+		$rowpro = mysqli_fetch_row($respro);
+		$nombre = "$codigo - $rowpro[0]";
+		return($nombre);
+	}
+	function nombrefuentecuipo($codigo)
+	{
+		$linkbd=conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlpro="SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$codigo'";
+		$respro = mysqli_query($linkbd,$sqlpro);
+		$rowpro = mysqli_fetch_row($respro);
+		$nombre = "$codigo - $rowpro[0]";
+		return($nombre);
+	}
+
 	class cuentascontablesccpet
 	{
-		public static function cuentadebito_tipomovccpet($tipo,$codfun,$cc,$fecha,$modo,$mpension)
+		public static function cuentadebito_tipomovccpet($tipo,$codfun,$cc,$fecha,$modo,$mpension,$nomina)
 		{
-			$linkbd=conectar_v7();
-			$tipmov=$tipopresupuesto=$digcuenta='';
-			$sqlrfun="
-			SELECT  GROUP_CONCAT(descripcion ORDER BY valor SEPARATOR '<->')
-			FROM hum_funcionarios 
-			WHERE (item = 'TVINCULACION' OR item = 'TPRESUPUESTO' OR item = 'TPRESUPUESTOPARA' OR item = 'PROYECTOINV') AND estado='S' AND codfun='$codfun'
-			GROUP BY codfun
-			ORDER BY CONVERT(codfun, SIGNED INTEGER)";
-			$respfun = mysqli_query($linkbd,$sqlrfun);
-			$rowfun =mysqli_fetch_row($respfun);
-			$tipos = explode('<->', $rowfun[0]);
-			if($modo=='1')
+			$linkbd = conectar_v7();
+			$tipmov = $tipopresupuesto = $digcuenta='';
+			$tipopagovin = buscartipovinculacion($nomina, $tipo, $codfun);echo "H:$tipopagovin ($nomina, $tipo, $codfun)<->";
+			$tipovinculacion = itemfuncionarios($codfun,'28');
+			$tipopresupuestosueldo = itemfuncionarios($codfun,'30');
+			$tipopresupuestopara = itemfuncionarios($codfun,'41');
+			$nunproyecto = itemfuncionarios($codfun,'31');
+			if($modo == '1')
 			{
-				$tipopresupuesto=$tipos[1];
-				if($tipos[0]=='T')
+				$tipopresupuesto = $tipopresupuestosueldo;
+				if($tipovinculacion == 'T')
 				{
-					if($tipos[1]=='F'){$sqlr1="SELECT funtemporal FROM ccpethumvariables WHERE codigo='$tipo'";$tipmov='FT';}
+					if($tipopresupuestosueldo == 'F')
+					{
+						$sqlr1="SELECT funtemporal FROM ccpethumvariables WHERE codigo='$tipo'";
+						$tipmov='FT';
+					}
 					else 
 					{
 						$sqlr1="SELECT invtemporal FROM ccpethumvariables WHERE codigo='$tipo'";
 						$tipmov='IT';
-						$sqlrtt="SELECT DISTINCT sector FROM ccpproyectospresupuesto_productos WHERE codproyecto='$tipos[2]'";
+						$sqlrtt="SELECT DISTINCT sector FROM ccpproyectospresupuesto_productos WHERE codproyecto='$nunproyecto'";
 						$resptt = mysqli_query($linkbd,$sqlrtt);
 						$rowtt =mysqli_fetch_row($resptt);
 						$sqlrss="SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector='$rowtt[0]'";
@@ -375,12 +396,16 @@
 				}
 				else
 				{
-					if($tipos[1]=='F'){$sqlr1="SELECT funcionamiento FROM ccpethumvariables WHERE codigo='$tipo'";$tipmov='F';}
+					if($tipopresupuestosueldo == 'F')
+					{
+						$sqlr1="SELECT funcionamiento FROM ccpethumvariables WHERE codigo='$tipo'";
+						$tipmov='F';
+					}
 					else 
 					{
 						$sqlr1="SELECT inversion FROM ccpethumvariables WHERE codigo='$tipo'";
 						$tipmov='IN';
-						$sqlrtt="SELECT DISTINCT sector FROM ccpproyectospresupuesto_productos WHERE codproyecto='$tipos[2]'";
+						$sqlrtt="SELECT DISTINCT sector FROM ccpproyectospresupuesto_productos WHERE codproyecto='$nunproyecto'";
 						$resptt = mysqli_query($linkbd,$sqlrtt);
 						$rowtt =mysqli_fetch_row($resptt);
 						$sqlrss="SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector='$rowtt[0]'";
@@ -395,10 +420,10 @@
 				if($mpension=='PR'){$mpension='privado';}
 				elseif($mpension=='PB'){$mpension='publico';}
 				elseif($mpension!='N/A'){$mpension='privado';}
-				$tipopresupuesto=$tipos[3];
-				if($tipos[0]=='T')
+				$tipopresupuesto = $tipopresupuestopara;
+				if($tipovinculacion == 'T')
 				{
-					if($tipos[3]=='F')
+					if($tipopresupuestopara == 'F')
 					{
 						$sqlr1="SELECT funcionamientotemp FROM humparafiscalesccpet_det WHERE codigo='$tipo' AND sector='$mpension' AND estado='S'";
 						$tipmov='FT';
@@ -407,7 +432,7 @@
 					{
 						$sqlr1="SELECT inversiontemp FROM humparafiscalesccpet_det WHERE codigo='$tipo' AND sector='$mpension' AND estado='S'";
 						$tipmov='IT';
-						$sqlrtt="SELECT DISTINCT sector FROM ccpproyectospresupuesto_productos WHERE codproyecto='$tipos[2]'";
+						$sqlrtt="SELECT DISTINCT sector FROM ccpproyectospresupuesto_productos WHERE codproyecto='$nunproyecto'";
 						$resptt = mysqli_query($linkbd,$sqlrtt);
 						$rowtt =mysqli_fetch_row($resptt);
 						$sqlrss="SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector='$rowtt[0]'";
@@ -418,7 +443,7 @@
 				}
 				else
 				{
-					if($tipos[3]=='F')
+					if($tipopresupuestopara == 'F')
 					{
 						$sqlr1="SELECT funcionamiento FROM humparafiscalesccpet_det WHERE codigo='$tipo' AND sector='$mpension' AND estado='S'";
 						$tipmov='F';
@@ -427,7 +452,7 @@
 					{
 						$sqlr1="SELECT inversion FROM humparafiscalesccpet_det WHERE codigo='$tipo' AND sector='$mpension' AND estado='S'";
 						$tipmov='IN';
-						$sqlrtt="SELECT DISTINCT sector FROM ccpproyectospresupuesto_productos WHERE codproyecto='$tipos[2]'";
+						$sqlrtt="SELECT DISTINCT sector FROM ccpproyectospresupuesto_productos WHERE codproyecto='$nunproyecto'";
 						$resptt = mysqli_query($linkbd,$sqlrtt);
 						$rowtt =mysqli_fetch_row($resptt);
 						$sqlrss="SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector='$rowtt[0]'";
@@ -728,7 +753,6 @@
 		$fuentess = $row[0];
 		return $fuentess;
 	}
-	
 	function saldoPorRubro($parametros)//[rubro, fuente, vigencia, tipo_gasto, seccion_presupuestal, medio_pago, vigencia_gasto]
 	{
 		$linkbd = conectar_v7();
@@ -770,5 +794,22 @@
 		//Calculo del saldo final sumando y restando la progrmacion presupuestal menos saldo del cdp.
 		$saldoFinal = round($inicial, 2) +  round($adicion, 2) - round($reduccion, 2) + round($credito, 2) - round($contracredito, 2) - round($saldoCdp, 2);
 		return $saldoFinal;
+	}
+	function buscartipovinculacion($nomina, $concepto, $cod_fun)
+	{
+		$linkbd = conectar_v7();
+		$sql = "
+		SELECT T1.tippresu1, T1.tippresu2 
+		FROM hum_novedadespagos AS T1 
+		INNER JOIN hum_novedadespagos_cab AS T2
+		ON T1.codigo = T2.id
+		INNER JOIN hum_prenomina AS T3
+		ON T2.prenomina = T3.codigo
+		WHERE T3.num_liq = '$nomina' AND T1.tipo = '$concepto' AND T1.idfun = '$cod_fun'";
+		$res = mysqli_query($linkbd,$sql);
+		$row = mysqli_fetch_row($res);
+		$tipos[0] = $row[0];
+		$tipos[1] = $row[1];
+		return $row[0];
 	}
 ?>

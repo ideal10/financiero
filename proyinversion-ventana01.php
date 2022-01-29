@@ -24,6 +24,10 @@
 			{
 				parent.document.form2.idproyecto.value = idproy;
 				parent.document.form2.nomproyecto.value = codproy+" - "+nomproy;
+				parent.document.form2.idprogramatico.value = '';
+				parent.document.form2.nomprogramatico.value = '';
+				parent.document.form2.idfuente.value = ''
+				parent.document.form2.nomfuente.value = '';
 				parent.despliegamodal2("hidden");
 			}
 		</script> 
@@ -147,7 +151,7 @@
 						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[0]','$row[1]','$row[2]')\" >
 							<td>$con2</td>
 							<td >$row[0]</td>
-							<td colspan='2'>$row[1] - ".strtoupper($row[2])."</td>
+							<td colspan='2' style='text-transform:uppercase'>$row[1] - $row[2]</td>
 						</tr>";
 						$con+=1;
 						$aux=$iter;

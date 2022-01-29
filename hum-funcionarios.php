@@ -51,6 +51,13 @@
 						case "5":	document.getElementById('ventana2').src = "tercerosgral-ventana01.php?objeto=fondocesa&nobjeto=nfondocesa&nfoco=cargo";break;
 						case "6":	document.getElementById('ventana2').src = "nivelsalarial-ventana01.php";break;
 						case "7":	document.getElementById('ventana2').src = "proyinversion-ventana01.php";break;
+						case "8":
+							var idproy = document.getElementById('idproyecto').value;
+							document.getElementById('ventana2').src = "proprogramatico-ventana01.php?idproy=" + idproy;break;
+						case "9":
+							var idproy = document.getElementById('idproyecto').value;
+							var idprogr = document.getElementById('idprogramatico').value;
+							document.getElementById('ventana2').src = "profuentes-ventana01.php?idproy=" + idproy + "&idprogr=" + idprogr;break;
 					}
 				}
 			}
@@ -111,6 +118,20 @@
 				{despliegamodalm('visible','4','Esta seguro de guardar','1');}
 				else {despliegamodalm('visible','2','Faltan datos para completar el registro');}
 			}
+			function validaproyecto()
+			{
+				if(document.getElementById('idproyecto').value != '')
+				{despliegamodal2('visible','8');}
+				else
+				{despliegamodalm('visible','2','Debe seleccionar primero un proyecto');}
+			}
+			function validaprogramatico()
+			{
+				if(document.getElementById('idprogramatico').value != '')
+				{despliegamodal2('visible','9');}
+				else
+				{despliegamodalm('visible','2','Debe seleccionar primero un prográmatico');}
+			}
 		</script>
 		<?php titlepag(); ?>
 	</head>
@@ -145,10 +166,9 @@
 				}
 				switch($_POST['tabgroup1'])
 				{
-					case 1:
-						$check1='checked';$check2 = '';break;
-					case 2:
-						$check2='checked';$check1 = '';break;
+					case 1:	$check1 = 'checked';$check2 = $check3 = '';break;
+					case 2:	$check2 = 'checked';$check1 = $check3 = '';break;
+					case 2:	$check3 = 'checked';$check1 = $check2 = '';break;
 				}
 			?>
 			<div class="tabs" style="height:74.5%; width:99.6%" >
@@ -381,18 +401,6 @@
 									<input type="hidden" name="nomcc" id="nomcc" value="<?php echo $_POST['nomcc'];?>"/>
 								</td>
 							</tr>
-							<tr>
-								<?php
-									if($_POST['tpresupuesto'] == 'I')
-									{
-										echo"
-										<td class='tamano01'>.: Proyecto:</td>
-										<td colspan='5'><input type='text' name='nomproyecto' id='nomproyecto'  value='".$_POST['nomproyecto']."' style='width:100%;' class='colordobleclik' onDblClick=\"despliegamodal2('visible','7');\" readonly /></td>
-										<input type='hidden' name='idproyecto' id='idproyecto' value='".$_POST['idproyecto']."'/>
-										";
-									}
-								?>
-							</tr>
 						</table>
 						<input type="hidden" name="oculto" id="oculto" value="1"/>
 						<input type="hidden" name="vbuscar" id="vbuscar" value="0"/>
@@ -522,6 +530,40 @@
 						</table>
 					</div>
 				</div>
+				<?php
+					if($_POST['tpresupuesto'] == 'I')
+					{
+						echo"
+						<div class='tab'>
+							<input type='radio' id='tab-3' name='tabgroup1' value='3' $check3 >
+							<label id='clabel' for='tab-3'>Proyecto</label>
+							<div class='content' style='overflow:hidden;'>
+								<table class='inicio ancho'>
+									<tr>
+										<td class='titulos' colspan='7'>.: Ingresar Información Proyecto</td>
+										<td class='cerrar' style='width:7%' onClick=\"location.href='hum-principal.php'\">Cerrar</td>
+									</tr>
+									<tr>
+										<td class='tamano01' style='width:3.5cm;'>.: Proyecto:</td>
+										<td><input type='text' name='nomproyecto' id='nomproyecto' value='".$_POST['nomproyecto']."' style='width:100%;text-transform:uppercase' class='colordobleclik' onDblClick=\"despliegamodal2('visible','7');\" readonly /></td>
+										<input type='hidden' name='idproyecto' id='idproyecto' value='".$_POST['idproyecto']."'/>
+									</tr>
+									<tr>
+										<td class='tamano01' style='width:3.5cm;'>.: Prográmatico:</td>
+										<td><input type='text' name='nomprogramatico' id='nomprogramatico' value='".$_POST['nomprogramatico']."' style='width:100%;text-transform:uppercase' class='colordobleclik' onDblClick='validaproyecto();' readonly /></td>
+										<input type='hidden' name='idprogramatico' id='idprogramatico' value='".$_POST['idprogramatico']."'/>
+									</tr>
+									<tr>
+										<td class='tamano01' style='width:3.5cm;'>.: Fuente:</td>
+										<td><input type='text' name='nomfuente' id='nomfuente' value='".$_POST['nomfuente']."' style='width:100%;text-transform:uppercase' class='colordobleclik' onDblClick='validaprogramatico()' readonly /></td>
+										<input type='hidden' name='idfuente' id='idfuente' value='".$_POST['idfuente']."'/>
+									</tr>
+								</table>
+							</div>
+						</div>
+						";
+					}
+				?>
 			</div>
 			<?php
 				if(@$_POST['oculto']==2)
@@ -584,7 +626,9 @@
 					('$idfuncionario','PORINTE','".$_POST['porinte']."','39','$fechaini','0000-00-00','S'),
 					('$idfuncionario','PORESAP','".$_POST['poresap']."','40','$fechaini','0000-00-00','S'),
 					('$idfuncionario','TPRESUPUESTOPARA','".$_POST['tpresupuestop']."','41','$fechaini','0000-00-00','S'),
-					('$idfuncionario','SECCIONPRESUP','".$_POST['secpresupuestal']."','42','$fechaini','0000-00-00','S')"; 
+					('$idfuncionario','SECCIONPRESUP','".$_POST['secpresupuestal']."','42','$fechaini','0000-00-00','S'),
+					('$idfuncionario','PROGRAMATICO','".$_POST['idprogramatico']."','43','$fechaini','0000-00-00','S'),
+					('$idfuncionario','FUENTEINV','".$_POST['idfuente']."','44','$fechaini','0000-00-00','S')"; 
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e = mysqli_error(mysqli_query($linkbd,$sqlr));
