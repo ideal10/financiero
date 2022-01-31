@@ -637,7 +637,7 @@
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
 		$sqlrfun="
-		SELECT  GROUP_CONCAT(descripcion ORDER BY valor SEPARATOR '<->')
+		SELECT descripcion
 		FROM hum_funcionarios 
 		WHERE (valor = '$tipo') AND estado = 'S' AND codfun = '$codfun'
 		GROUP BY codfun

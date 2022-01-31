@@ -635,7 +635,7 @@
 				if($_POST['oculto'] == 2)
 				{
 					unset($bdatos,$bfechas,$bids);
-					for($xx = 1; $xx <= 42; $xx++)
+					for($xx = 1; $xx <= 44; $xx++)
 					{
 						$bdatos[$xx] = itemfuncionarios($_POST['idfun'],"$xx");
 						$bfechas[$xx] = fechasfuncionarios($_POST['idfun'],"$xx");

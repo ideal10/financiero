@@ -773,6 +773,8 @@
 							unset($_POST['vvbasico2'][$posi]);
 							unset($_POST['vdias'][$posi]);
 							unset($_POST['vvdias'][$posi]);
+							unset($_POST['vvdias'][$posi]);
+							unset($_POST['vvdias2'][$posi]);
 							unset($_POST['vpse'][$posi]);
 							unset($_POST['vpsr'][$posi]);
 							unset($_POST['vppe'][$posi]);
@@ -798,6 +800,7 @@
 							$_POST['vvbasico2'] = array_values($_POST['vvbasico2']);
 							$_POST['vdias'] = array_values($_POST['vdias']);
 							$_POST['vvdias'] = array_values($_POST['vvdias']);
+							$_POST['vvdias2'] = array_values($_POST['vvdias2']);
 							$_POST['vpse'] = array_values($_POST['vpse']);
 							$_POST['vpsr'] = array_values($_POST['vpsr']);
 							$_POST['vppe'] = array_values($_POST['vppe']);
@@ -908,6 +911,9 @@
 								<td style='text-align:center;'><img src='imagenes/del.png' onclick='eliminar($x)' class='icoop'></td>
 							</tr>";
 						}
+						echo"
+						<tr class='$co' $columvisual>
+						</tr>";
 					?>
 					<input type='hidden' name='elimina' id='elimina'/>
 				<table>
