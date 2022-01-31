@@ -68,33 +68,34 @@
         }
 
         $out['consecutivo'] = $consecutivo;
-    }
+	}
 
-    if($action == 'cargarVigencia'){
+	if($action == 'cargarVigencia'){
 
-        $vigencia = vigencia_usuarios($_SESSION['cedulausu']); 
-        $out['vigencia'] = $vigencia;
+		$vigencia = vigencia_usuarios($_SESSION['cedulausu']); 
+		$out['vigencia'] = $vigencia;
 
-    }
+	}
 
 	if($action == 'cargarnomina')
 	{
-        $numerosdenomina = array();
-        $sqlr = "
+		$numerosdenomina = array();
+		$sqlr = "
 		SELECT T1.nomina, T3.nombre, T2.vigencia
 		FROM hum_nom_cdp_rp AS T1 
 		INNER JOIN humnomina AS T2 
 		ON T1.nomina = T2.id_nom
 		INNER JOIN meses as T3
 		ON T2.mes = T3.id
-		WHERE T1.cdp = '0'";
-        $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
-            array_push($numerosdenomina, $row);
-        }
-
-        $out['numerosdenomina'] = $numerosdenomina;
-    }
+		WHERE T1.cdp = '0'AND T2.estado = 'S'
+		ORDER BY T1.nomina DESC";
+		$res = mysqli_query($linkbd, $sqlr);
+		while($row = mysqli_fetch_row($res))
+		{
+			array_push($numerosdenomina, $row);
+		}
+		$out['numerosdenomina'] = $numerosdenomina;
+	}
 
 	if($action == 'cargarDetallesCdp'){
 		$detallesCdp = array();

@@ -88,7 +88,7 @@
 		$row = mysqli_fetch_row($resp);
 		return $row[0];
 	}
-	function buscacuentapresupuestalccp($tipo,$codfun,$modo,$mpension)
+	function buscacuentapresupuestalccp($tipo,$codfun,$modo,$mpension) //codigo viejo
 	{
 		$linkbd=conectar_v7();
 		$tipmov=$tipopresupuesto='';
