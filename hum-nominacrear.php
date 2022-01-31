@@ -2032,7 +2032,7 @@
 						</table>
 					</div>
 				</div>
-				<!--Pestaï¿½a liquidaciï¿½n de Empleados totales-->
+				<!--Pestaña liquidación de Empleados totales-->
 				<div class="tab">
 					<input type="radio" id="tab-8" name="tabgroup1" value="8" <?php echo $check8;?> >
 					<label for="tab-8">Liquidaci&oacute;n Global</label>
@@ -2291,7 +2291,7 @@
 								<td class="titulos">Cuenta Presupuestal</td>
 								<td class="titulos">Nombre Cuenta Presupuestal</td>
 								<td class="titulos">Fuente</td>
-								<td class="titulos">CPC</td>
+								<td class="titulos">BPIM</td>
 								<td class="titulos">Valor</td>
 								<td class="titulos" style='width:5%'>Saldo</td>
 							</tr>
@@ -2305,6 +2305,18 @@
 									$ncta = nombrecuentapresu($datoscuenta[1]);
 									if($valrubros>0)
 									{
+										if($datoscuenta[4] != '')
+										{
+											$nomproyec = nombreproyecto($datoscuenta[4]);
+											$numbpim = nombrebpim($datoscuenta[4]);
+											$numindicador = $datoscuenta[3];
+										}
+										else 
+										{
+											$nomproyec = '';
+											$numbpim = '';
+											$numindicador = '';
+										}
 										$valfuente = $valrubros;
 										$tipogasto = substr($datoscuenta[1],0,3);
 										$mediopago = 'CSF';
@@ -2313,10 +2325,13 @@
 											'rubro' => $datoscuenta[1],
 											'fuente' => $datoscuenta[2],
 											'vigencia' => $_POST['vigencia'],
-											'tipo_gasto' => substr($datoscuenta[1],2,3),
+											'tipo_gasto' => substr($datoscuenta[1],2,1),
 											'seccion_presupuestal' => $datoscuenta[0],
 											'medio_pago' => $mediopago,
-											'vigencia_gasto' => '1');
+											'vigencia_gasto' => '1',
+											'codProyecto' => $numbpim,
+											'programatico' => $numindicador
+										);
 										$valsaldo = saldoPorRubro($parametros);
 										if($valfuente > $valsaldo)
 										{
@@ -2331,16 +2346,17 @@
 											$color = " style='text-align:center;background-color :#092; color:#fff' ";
 
 										}
-										if($datoscuenta[1] != ''){$nomproyec = nombreproyecto($datoscuenta[1]);}
-										else {$nomproyec = '';}
+										
+										
 										echo "
-										<input type='hidden' name='valindicadorc[]' value=''/>
-										<input type='hidden' name='valbpinc[]' value=''/>
+										<input type='hidden' name='valindicadorc[]' value='$numindicador'/>
+										<input type='hidden' name='valbpinc[]' value='$numbpim'/>
 										<input type='hidden' name='secpresu[]' value='$datoscuenta[0]'/>
 										<input type='hidden' name='rubrosp[]' value='$datoscuenta[1]'/>
 										<input type='hidden' name='nrubrosp[]' value='".strtoupper($ncta)."'/>
 										<input type='hidden' name='fuente[]' value='$datoscuenta[2]'/>
-										<input type='hidden' name='nproyecto[]' value=''/>
+										<input type='hidden' name='nomproyecto[]' value='$nomproyec'/>
+										<input type='hidden' name='numproyecto[]' value='$datoscuenta[4]'/>
 										<input type='hidden' name='vrubrosp[]' value='$valfuente'/>
 										<input type='hidden' name='vsaldo[]' value='$saldo'/>
 										<tr class='$iter'>
@@ -2349,11 +2365,11 @@
 											<td>CSF</td>
 											<td>1 - Vigencia Actual</td>
 											<td>$nomproyec</td>
-											<td></td>
+											<td>$numindicador</td>
 											<td>$datoscuenta[1]</td>
 											<td>".strtoupper($ncta)."</td>
 											<td>$datoscuenta[2]</td>
-											<td></td>
+											<td>$numbpim</td>
 											<td style='text-align:right;'>".number_format($valfuente,0)."</td>
 											<td $color>".$saldo."</td>
 										</tr>";

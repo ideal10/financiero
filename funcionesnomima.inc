@@ -339,6 +339,16 @@
 		$nombre = "$rowpro[0] - $rowpro[1]";
 		return($nombre);
 	}
+	function nombrebpim($id)
+	{
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlpro="SELECT codigo FROM ccpproyectospresupuesto WHERE id='$id'";
+		$respro = mysqli_query($linkbd,$sqlpro);
+		$rowpro = mysqli_fetch_row($respro);
+		$nombre = "$rowpro[0]";
+		return($nombre);
+	}
 	function nombreprogramatico($codigo)
 	{
 		$linkbd=conectar_v7();
@@ -741,16 +751,20 @@
 			case 'FT':
 			case 'CP':
 			case 'CT':
-				$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuenta' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";break;
+			{
+				$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuenta' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
+				$res = mysqli_query($linkbd,$sql);
+				$row = mysqli_fetch_row($res);
+				$fuentess = $row[0];break;
+			}
 			case 'IN':
 			case 'IT':
-				$proyecto = itemfuncionarios($row[4],'31');
+				$proyecto = itemfuncionarios($codfun,'31');
+				$programatico = itemfuncionarios($codfun,'43');
+				$fuente = itemfuncionarios($codfun,'44');
+				$fuentess = $fuente.'<_>'.$programatico.'<_>'.$proyecto;
 				break;
 		}
-		
-		$res = mysqli_query($linkbd,$sql);
-		$row = mysqli_fetch_row($res);
-		$fuentess = $row[0];
 		return $fuentess;
 	}
 	function saldoPorRubro($parametros)//[rubro, fuente, vigencia, tipo_gasto, seccion_presupuestal, medio_pago, vigencia_gasto]
