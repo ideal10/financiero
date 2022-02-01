@@ -94,6 +94,12 @@
 
 				document.form2.submit();
             }
+
+			function atras() {
+				var link = document.referrer;
+
+				location.href = link;
+			}
 		</script>
 
         <?php titlepag();?>
@@ -111,18 +117,12 @@
 			<tr>
 				<td colspan="3" class="cinta">
 					<a class="mgbt"><img src="imagenes/add2.png"/></a>
-
 					<a class="mgbt"><img src="imagenes/guardad.png" title="Guardar"/></a>
-
 					<a class="mgbt"><img src="imagenes/buscad.png" title="Buscar"/></a>
-
 					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-
 					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-
 					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-
-					<a href="serv-menuFacturacion01.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+					<a onclick="atras();" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
                 </td>
 			</tr>
 		</table>

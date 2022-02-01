@@ -84,8 +84,14 @@
 				document.getElementById("titulog1").style.display='block';
 				document.getElementById("progreso").style.display='block';
 				document.getElementById("getProgressBarFill").style.display='block';
+			}
+			
+			function atras() {
+				var link = document.referrer;
+
+				location.href = link;
 			} 
-			fu
+			
 		</script><?php echo $_SESSION['FACTURASP'];?>
 		<?php titlepag();?>
 	</head>
@@ -101,7 +107,7 @@
 					<img src="imagenes/guardad.png" title="Guardar" class="mgbt"/>
 					<img src="imagenes/buscad.png" title="Buscar" class="mgbt"/>
 					<img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt">
-					<img src='imagenes/iratras.png' title="Men&uacute; Nomina" onClick="location.href='serv-menuFacturacion01.php'" class='mgbt'>
+					<img src='imagenes/iratras.png' title="Men&uacute; Nomina" onclick="atras();" class='mgbt'>
 				</td>
 			</tr>
 		</table>
