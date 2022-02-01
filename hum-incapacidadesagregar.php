@@ -378,7 +378,7 @@
 											{
 												$saldo1 = $saldia * 2;
 												$saldia2 = ($saldia * 66.667) / 100;
-												if($saldia2 >= $diasalmin){$saldia2g = $saldia2;}
+												if($saldia2 < $diasalmin){$saldia2g = $saldia2;}
 												else {$saldia2g = $diasalmin;}
 												$saldo2 = $saldia2g * ($totaldias - 2);
 												//100%
