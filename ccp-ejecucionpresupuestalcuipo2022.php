@@ -294,12 +294,12 @@
 								{
 									$sqlr = "SELECT id_seccion_presupuestal, nombre FROM pptoseccion_presupuestal T1 WHERE T1.estado = 'S' AND T1.id_unidad_ejecutora = '$_POST[unidad_ejecutora]' ORDER BY id_seccion_presupuestal ASC";
 								}
-								elseif($_POST["valcheck1"] == 'checked')
+								/* elseif($_POST["valcheck1"] == 'checked')
 								{
 									$_POST['secpresupuestal'] = 0;
-									echo " <option value='0' SELECTED>0 - TODAS</option>";
-								}
-								
+									
+								} */
+								echo " <option value='0' SELECTED>0 - TODAS</option>";
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row =mysqli_fetch_row($resp))
 								{
@@ -1283,9 +1283,16 @@
 							//FUNCIONAMIENTO
 							{
 								$cx = 0;
-								$codigo_sec = str_pad($_POST['secpresupuestal'], 2, '0', STR_PAD_LEFT);
-								$sqlValorGastos = "SELECT valor, id, fuente, medio_pago,vigencia_gasto, seccion_presupuestal FROM ccpetinicialgastosfun WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND seccion_presupuestal = '$codigo_sec'";
-								$resValorGastos = mysqli_query($linkmulti, $sqlValorGastos);
+								$critSecc = '';
+								if($_POST['secpresupuestal'] == '0'){
+									$critSecc = '';
+								}else{
+									$codigo_sec = str_pad($_POST['secpresupuestal'], 2, '0', STR_PAD_LEFT);
+									$critSecc = "AND seccion_presupuestal = '$codigo_sec'";
+								}
+								
+								$sqlValorGastos = "SELECT valor, id, fuente, medio_pago,vigencia_gasto, seccion_presupuestal FROM ccpetinicialgastosfun WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' $critSecc";
+								$resValorGastos = mysqli_query($linkmulti, $sqlValorGastos);//echo $sqlValorGastos."<br>";
 								$totalcx = mysqli_num_rows($resValorGastos);
 								while ($rowValorGastos = mysqli_fetch_row($resValorGastos))
 								{
@@ -2126,7 +2133,15 @@
 							<td style='text-align:right;$colorsaldo' title='Saldos'>$".number_format($saldopresu,0,',','.')."</td>
 						</tr>";
 					} */
-					$codigo_sec = str_pad($_POST['secpresupuestal'], 2, '0', STR_PAD_LEFT);
+					//$codigo_sec = str_pad($_POST['secpresupuestal'], 2, '0', STR_PAD_LEFT);
+					$critSecc = '';
+					if($_POST['secpresupuestal'] == '0'){
+						$critSecc = '';
+					}else{
+						$codigo_sec = str_pad($_POST['secpresupuestal'], 2, '0', STR_PAD_LEFT);
+						$critSecc = "AND seccpresupuestal = '$codigo_sec'";
+					}
+
 					if($_POST['unidad_ejecutora']=='0'){$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal ORDER BY id ASC";}
 					else {$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal WHERE codigo = '".$_POST['unidad_ejecutora']."'";}
 					$resredglobal = mysqli_query($linkbd,$sqlredglobal);
@@ -2146,7 +2161,7 @@
 									$sqlver="
 									SELECT SUM(apropiacionini), SUM(adiciones), SUM(reducciones), SUM(trascredito), SUM(trascontracredito), SUM(apropiaciondef), SUM(disponibilidad), SUM(compromisos), SUM(obligaciones), SUM(pagos), seccpresupuestal 
 									FROM $nombretablatemporal
-									WHERE codigocuenta LIKE '$rowcta[0]%' AND seccpresupuestal = '$codigo_sec'";
+									WHERE codigocuenta LIKE '$rowcta[0]%' $critSecc";
 									$resver = mysqli_query($linkbd,$sqlver);
 									$rowver = mysqli_fetch_row($resver);
 									if(($rowver[0] > 0) || ($rowver[1] > 0) || ($rowver[2] > 0) || ($rowver[3] > 0) || ($rowver[4] > 0) || ($rowver[5] > 0) || ($rowver[6] > 0) || ($rowver[7] > 0) || ($rowver[8] > 0) || ($rowver[9] > 0))
@@ -2160,7 +2175,7 @@
 											<td style='width:10%;' title='Cuenta'>$rowcta[0]</td>
 											<td title='Descripción'>$rowcta[2]</td>
 											<td title='Vigencia Gasto'>-</td>
-											<td title='Sección Presupuestal'>$rowver[10]</td>
+											<td title='Sección Presupuestal'>-</td>
 											<td title='Programatico MGA'>-</td>
 											<td title='CPC'>-</td>
 											<td title='Fuente'>-</td>
@@ -2187,9 +2202,9 @@
 									$sqlver="
 									SELECT id, codigocuenta, nombrecuenta, unidadejecutora, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2, SUM(disponibilidad), SUM(apropiacionini), SUM(apropiaciondef), SUM(adiciones), SUM(reducciones), SUM(trascredito), SUM(trascontracredito), seccpresupuestal
 									FROM $nombretablatemporal
-									WHERE codigocuenta = '$rowcta[0]' AND seccpresupuestal = '$codigo_sec'
-									GROUP BY codigocuenta, unidadejecutora,  programatico2, bpin, cpc2, fuente2,  vigenciagastos
-									ORDER BY unidadejecutora, vigenciagastos, id ASC";
+									WHERE codigocuenta = '$rowcta[0]' $critSecc
+									GROUP BY codigocuenta, unidadejecutora,  programatico2, bpin, cpc2, fuente2,  vigenciagastos, seccpresupuestal
+									ORDER BY seccpresupuestal, vigenciagastos, id ASC";
 									$resver = mysqli_query($linkbd,$sqlver);
 									$totalcli = mysqli_num_rows($resver);
 									while ($rowver = mysqli_fetch_row($resver))

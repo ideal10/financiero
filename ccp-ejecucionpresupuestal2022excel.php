@@ -79,7 +79,15 @@
 			->setCellValue('V2', 'SALDO');
 	$i=3;
 	$nombretablatemporal = $_SESSION['tablatemporal']."EP";
-	$codigo_sec = str_pad($_POST['secpresupuestal'], 2, '0', STR_PAD_LEFT);
+	$critSecc = '';
+	if($_POST['secpresupuestal'] == '0'){
+		$critSecc = '';
+	}else{
+		$codigo_sec = str_pad($_POST['secpresupuestal'], 2, '0', STR_PAD_LEFT);
+		$critSecc = "AND seccpresupuestal = '$codigo_sec'";
+	}
+
+	//$codigo_sec = str_pad($_POST['secpresupuestal'], 2, '0', STR_PAD_LEFT);
 	if($_POST['unidad_ejecutora']=='0'){$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal ORDER BY id ASC";}
 	else {$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal WHERE codigo = '".$_POST['unidad_ejecutora']."'";}
 	$resredglobal = mysqli_query($linkbd,$sqlredglobal);
@@ -103,9 +111,9 @@
 				if($rowcta[1]=='A')
 				{
 					$sqlver="
-					SELECT SUM(apropiacionini), SUM(adiciones), SUM(reducciones), SUM(trascredito), SUM(trascontracredito), SUM(apropiaciondef), SUM(disponibilidad), SUM(compromisos), SUM(obligaciones), SUM(pagos)
+					SELECT SUM(apropiacionini), SUM(adiciones), SUM(reducciones), SUM(trascredito), SUM(trascontracredito), SUM(apropiaciondef), SUM(disponibilidad), SUM(compromisos), SUM(obligaciones), SUM(pagos), seccpresupuestal
 					FROM $nombretablatemporal
-					WHERE codigocuenta LIKE '$rowcta[0]%' AND seccpresupuestal = '$codigo_sec' ";
+					WHERE codigocuenta LIKE '$rowcta[0]%' $critSecc ";
 					$resver = mysqli_query($linkbd,$sqlver);
 					$rowver = mysqli_fetch_row($resver);
 					if(($rowver[0] > 0) || ($rowver[1] > 0) || ($rowver[2] > 0) || ($rowver[3] > 0) || ($rowver[4] > 0) || ($rowver[5] > 0) || ($rowver[6] > 0) || ($rowver[7] > 0) || ($rowver[8] > 0) || ($rowver[9] > 0))
@@ -115,7 +123,7 @@
 						->setCellValueExplicit ("A$i", $rowcta[0], PHPExcel_Cell_DataType :: TYPE_STRING)
 						->setCellValueExplicit ("B$i", $rowcta[2], PHPExcel_Cell_DataType :: TYPE_STRING)
 						->setCellValueExplicit ("C$i", $rowty[0], PHPExcel_Cell_DataType :: TYPE_STRING)
-						->setCellValueExplicit ("D$i", $rowredglobal[0], PHPExcel_Cell_DataType :: TYPE_STRING)
+						->setCellValueExplicit ("D$i", "-", PHPExcel_Cell_DataType :: TYPE_STRING)
 						->setCellValueExplicit ("E$i","-", PHPExcel_Cell_DataType :: TYPE_STRING)
 						->setCellValueExplicit ("F$i","-", PHPExcel_Cell_DataType :: TYPE_STRING)
 						->setCellValueExplicit ("G$i","-", PHPExcel_Cell_DataType :: TYPE_STRING)
@@ -149,11 +157,11 @@
 				else
 				{
 					$sqlver="
-					SELECT id, codigocuenta, nombrecuenta, unidadejecutora, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2, SUM(disponibilidad), SUM(apropiacionini), SUM(apropiaciondef), SUM(adiciones), SUM(reducciones), SUM(trascredito), SUM(trascontracredito)
+					SELECT id, codigocuenta, nombrecuenta, unidadejecutora, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2, SUM(disponibilidad), SUM(apropiacionini), SUM(apropiaciondef), SUM(adiciones), SUM(reducciones), SUM(trascredito), SUM(trascontracredito), seccpresupuestal
 					FROM $nombretablatemporal
-					WHERE codigocuenta = '$rowcta[0]' AND seccpresupuestal = '$codigo_sec'
-					GROUP BY codigocuenta, unidadejecutora, programatico2,	 bpin, cpc2, fuente2, bpin, vigenciagastos
-					ORDER BY unidadejecutora, vigenciagastos, id ASC";
+					WHERE codigocuenta = '$rowcta[0]' $critSecc
+					GROUP BY codigocuenta, seccpresupuestal, programatico2,	 bpin, cpc2, fuente2, bpin, vigenciagastos
+					ORDER BY seccpresupuestal, vigenciagastos, id ASC";
 					$resver = mysqli_query($linkbd,$sqlver);
 					while ($rowver = mysqli_fetch_row($resver))
 					{
@@ -162,7 +170,7 @@
 						->setCellValueExplicit ("A$i", $rowver[1], PHPExcel_Cell_DataType :: TYPE_STRING)
 						->setCellValueExplicit ("B$i", $rowver[2], PHPExcel_Cell_DataType :: TYPE_STRING)
 						->setCellValueExplicit ("C$i", $rowver[4], PHPExcel_Cell_DataType :: TYPE_STRING)
-						->setCellValueExplicit ("D$i", $rowver[3], PHPExcel_Cell_DataType :: TYPE_STRING)
+						->setCellValueExplicit ("D$i", $rowver[25], PHPExcel_Cell_DataType :: TYPE_STRING)
 						->setCellValueExplicit ("E$i","$rowver[17] ($rowver[5])", PHPExcel_Cell_DataType :: TYPE_STRING)
 						->setCellValueExplicit ("F$i","$rowver[16] ($rowver[7])", PHPExcel_Cell_DataType :: TYPE_STRING)
 						->setCellValueExplicit ("G$i","$rowver[15] ($rowver[8])", PHPExcel_Cell_DataType :: TYPE_STRING)
