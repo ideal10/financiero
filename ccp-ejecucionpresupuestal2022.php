@@ -256,7 +256,7 @@
 					<td style="width:10%"><input type="text" name="fechai" value="<?php echo $_POST['fechai'];?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:75%;height:30px;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"></td>
 					<td class="tamano01" style="width:2cm;">Fecha Final:</td>
 					<td style="width:10%"><input type="text" name="fechaf" value="<?php echo $_POST['fechaf'];?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:75%;height:30px;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"></td>
-					<td class="tamano01" style="width:2.5cm;" id="tipobusqueda">Secci&oacute;n Presupuestal:</td>
+					<td class="tamano01" style="width:2.5cm;" id="tipobusqueda">Secci&oacute;n Presupuestal:ddddd</td>
 					<td style="width:18%">
 						<select name="secpresupuestal" id="secpresupuestal"  style="width:98%;height:30px;" onChange="document.form2.submit();" >
 							<?php
@@ -301,7 +301,7 @@
 									else {echo "<option value='$row[0]'>$row[0] -  $row[1]</option>";}
 								}
 							?>
-						</select>
+						</select><?php echo $sqlr."bassss"; ?>
 					</td>
 					<td style="width:8%"><div class='rcheck'><input type='checkbox' id='valcheck1' name='valcheck1' value="<?php echo $_POST["valcheck1"];?>" onClick="cambio_check('1');" <?php echo $_POST["valcheck1"];?>><label for='valcheck1'>Agregado</label><div></td>
 					<td style="width:8%"><div class='rcheck'><input type='checkbox' id='valcheck2' name='valcheck2' value="<?php echo $_POST["valcheck2"];?>" onClick="cambio_check('2');" <?php echo $_POST["valcheck2"];?>><label for='valcheck2'>Externo</label><div></td>
