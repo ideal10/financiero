@@ -78,8 +78,14 @@
                         $co2='saludo2';
                         while ($r =mysql_fetch_row($resp)) 
                         {
-                            if ($r[5]=='Auxiliar'){echo "<tr class='$co' onClick=\"javascript:ponprefijo('$r[0]','$r[1]')\">";} 
-                            else {echo "<tr class='$co'>";} 
+                            if ($r[5]=='Auxiliar' || $r[5] == 'AUXILIAR') {
+
+								echo "<tr class='$co' onClick=\"javascript:ponprefijo('$r[0]','$r[1]')\">";
+							} 
+							else {
+								
+								echo "<tr class='$co'>";
+							} 
                             echo "
                                 <td>$i</td>
                                 <td>$r[0]</td>

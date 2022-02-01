@@ -254,7 +254,7 @@ if(!$_POST[oculto])
 	<tr>
 			<td class="saludo1" style="width:10%">Fecha Inicial:</td>
 			<td style="width:10%;">
-				<input name="fecha1" id="fecha1" type="text" id="fecha1" title="DD/MM/YYYY" style="width:75%;" value="<?php echo $_POST[fecha1]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" tabindex="2"/>&nbsp;<a href="#" onClick="displayCalendarFor('fecha1');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
+				<input name="fecha1" id="fecha1" type="text" id="fecha1" title="DD/MM/YYYY" style="width:75%;" value="<?php echo $_POST[fecha1]; ?>" onchange="" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" tabindex="2"/>&nbsp;<a href="#" onClick="displayCalendarFor('fecha1');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
 			</td>    
 			<td class="saludo1" style="width:8%">Cuenta: </td>
 			<td valign="middle" style="width:15%">
@@ -438,28 +438,43 @@ if(!$_POST[oculto])
 	<?php 
 	//********** GUARDAR EL COMPROBANTE ***********
 	if($_POST[oculto]=='2')	
-		{
+	{
 		//rutina de guardado cabecera
 		$linkbd=conectar_bd();
 		
 		$sqlr="insert into conceptoscontables (codigo,nombre,modulo,tipo) values ('$_POST[numero]','$_POST[nombre]','2','$_POST[tipoc]')";
-		if(!mysql_query($sqlr,$linkbd))
-		 {
-		   echo "<table class='inicio'><tr><td class='saludo1'><center>No Se ha Almacenado con Exito El Concepto Contable, Error: $sqlr </center></td></tr></table>";
-		 }
-		 else
-		 {
-		 echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Almacenado con Exito El Concepto Contable</center></td></tr></table>";
-		  //**** crear el detalle del concepto
-		for($x=0;$x<count($_POST[dcuentas]);$x++) 
-		 {
-		  ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha][$x],$fecha);
-		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-		  $sqlr="insert into conceptoscontables_det (codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo,fechainicial) values ('$_POST[numero]','$_POST[tipoc]','N','".$_POST[dcuentas][$x]."','".$_POST[dccs][$x]."','".$_POST[ddebitos][$x]."','".$_POST[dcreditos][$x]."','S','2','$fechaf')";
-		  $res=mysql_query($sqlr,$linkbd);
-		 }
-		 }	
-	   }
+		if(!mysql_query($sqlr,$linkbd)) {
+		
+			echo "<table class='inicio'><tr><td class='saludo1'><center>No Se ha Almacenado con Exito El Concepto Contable, Error: $sqlr </center></td></tr></table>";
+		}
+		else {
+		 
+			echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Almacenado con Exito El Concepto Contable</center></td></tr></table>";
+		  
+			//**** crear el detalle del concepto
+			for($x=0; $x<count($_POST['dcuentas']); $x++) {
+				
+				ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'][$x],$fecha);
+				$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+
+
+				if($_POST['dcreditos'][$x] == 'N') {
+
+					$sqlr = "insert into conceptoscontables_det (codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo,fechainicial) values ('$_POST[numero]','$_POST[tipoc]','N','".$_POST['dcuentas'][$x]."','".$_POST['dccs'][$x]."','".$_POST['ddebitos'][$x]."','".$_POST['dcreditos'][$x]."','S','2','$fechaf')";
+					$res = mysql_query($sqlr,$linkbd);
+				}
+
+				if($_POST['dcreditos'][$x] == 'S') {
+
+					$sqlr = "insert into conceptoscontables_det (codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo,fechainicial) values ('$_POST[numero]','$_POST[tipoc]','N','".$_POST['dcuentas'][$x]."','".$_POST['dccs'][$x]."','".$_POST['ddebitos'][$x]."','".$_POST['dcreditos'][$x]."','S','2','$fechaf')";
+					$res = mysql_query($sqlr,$linkbd);
+
+					$sqlDebito = "UPDATE conceptoscontables_det SET asociado_a = '".$_POST['dcuentas'][$x]."', destino_compra = '00' WHERE codigo = '$_POST[numero]' AND tipo = '$_POST[tipoc]' AND cc = '".$_POST['dccs'][$x]."' AND debito = 'S'";
+					$resDebito = mysql_query($sqlDebito, $linkbd);
+				}
+			}
+		}	
+	}
 	?>	
 </td></tr>     
 </table>
