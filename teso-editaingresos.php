@@ -77,7 +77,7 @@
 			var validacion06 = document.getElementById('valor').value;
 
 			if (validacion01 != '' && validacion02 != '') {
-				if(validacion03 != '' && validacion03 != 0) {
+				if(validacion03 != '') {
 					if(validacion04 != '-1') {
 						if(validacion05 != '') {
 							if (validacion06 != '') {
@@ -124,7 +124,7 @@
 					Swal.fire({
 						icon: 'warning',
 						title: 'Falta información',
-						text: 'El precio no puede estar vacio ni en cero.'
+						text: 'El precio no puede estar vacio'
 					})	
 				}
 			}
@@ -730,7 +730,7 @@
 			       	</td>
 			        <td style="width:10%" class="saludo1">Nombre Ingreso:        </td>
 			        <td style="width:40%" colspan="5">
-			        	<input name="nombre" type="text" style="width:100%" value="<?php echo $_POST['nombre']?>" onKeyUp="return tabular(event,this)">        
+			        	<input name="nombre" id="nombre" type="text" style="width:100%" value="<?php echo $_POST['nombre']?>" onKeyUp="return tabular(event,this)">        
 			        </td>
 					<td class="saludo1">Precio Venta:</td>
 					<td>

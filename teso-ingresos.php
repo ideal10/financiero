@@ -91,7 +91,7 @@
 			var validacion06 = document.getElementById('valor').value;
 
 			if (validacion01 != '' && validacion02 != '') {
-				if(validacion03 != '' && validacion03 != 0) {
+				if(validacion03 != '') {
 					if(validacion04 != '-1') {
 						if(validacion05 != '') {
 							if (validacion06 != '') {
@@ -138,7 +138,7 @@
 					Swal.fire({
 						icon: 'warning',
 						title: 'Falta información',
-						text: 'El precio no puede estar vacio ni en cero.'
+						text: 'El precio no puede estar vacio.'
 					})	
 				}
 			}
