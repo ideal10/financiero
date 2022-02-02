@@ -258,7 +258,7 @@
 									$_POST['codVigenciag'][] = $rowdet[14];
 
 									$sec_presu = intval($rowdet[17]);
-									$sqlSeccion_presupuestal = "SELECT nombre FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = $sec_presu";
+									$sqlSeccion_presupuestal = "SELECT nombre FROM pptoseccion_presupuestal WHERE (id_seccion_presupuestal = $sec_presu OR id_seccion_presupuestal = $rowdet[17])";
 									$resSeccion_presupuestal = mysqli_query($linkbd, $sqlSeccion_presupuestal);
 									$rowSeccion_presupuestal = mysqli_fetch_row($resSeccion_presupuestal);
 									$_POST['seccion_presupuestal'][] = $rowdet[17];

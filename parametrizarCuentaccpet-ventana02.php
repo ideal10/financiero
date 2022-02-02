@@ -84,7 +84,7 @@
 					$rowconceptoContable = mysqli_fetch_row($resconceptoContable);
 
 					$sec = intval($_POST['seccion']);
-					$sqlr_seccion_cc = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE id_sp = '$sec'";
+					$sqlr_seccion_cc = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE (id_sp = '$sec' OR id_sp = '$_POST[seccion]')";
 					$res_seccion_cc = mysqli_query($linkbd, $sqlr_seccion_cc);
 					$row_seccion_cc = mysqli_fetch_row($res_seccion_cc);
 

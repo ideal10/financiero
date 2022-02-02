@@ -2125,7 +2125,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 											$nomDescuento = $_POST['dndescuentos'][$x];
 											//$cc = $_POST['cc'];
 											$sec_presu = intval($_POST['dseccion_presupuestal'][$x]);
-											$sqlrCc = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE id_sp = $sec_presu ";
+											$sqlrCc = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE (id_sp = $sec_presu OR id_sp = '".$_POST['dseccion_presupuestal'][$x]."')";
 											$resCc = mysqli_query($linkbd_V7, $sqlrCc);
 											$rowCc = mysqli_fetch_assoc($resCc);
 											$cc = $rowCc[0];
@@ -2307,7 +2307,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 								if($_POST['contabiliza'][$x] == 'S')
 								{
 									$sec_presu = intval($_POST['dseccion_presupuestal'][$x]);
-									$sqlrCc = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE id_sp = $sec_presu ";
+									$sqlrCc = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE (id_sp = $sec_presu OR id_sp = '".$_POST['dseccion_presupuestal'][$x]."')";
 									$resCc = mysqli_query($linkbd_V7, $sqlrCc);
 									$rowCc = mysqli_fetch_assoc($resCc);
 									$cc = $rowCc[0];
@@ -2368,7 +2368,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 										mysqli_query($linkbd_V7, $sqlrCuetas);
 
 										$sec_presu = intval($_POST['dseccion_presupuestal'][$x]);
-										$sqlrCc = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE id_sp = $sec_presu ";
+										$sqlrCc = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE (id_sp = $sec_presu OR id_sp = '".$_POST['dseccion_presupuestal'][$x]."')";
 										$resCc = mysqli_query($linkbd_V7, $sqlrCc);
 										$rowCc = mysqli_fetch_assoc($resCc);
 										$cc = $rowCc[0];
