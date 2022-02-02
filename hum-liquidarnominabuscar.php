@@ -244,7 +244,8 @@
 					$sqlrdes="SELECT IF((SELECT id from hum_nom_cdp_rp where nomina='$row[0]' AND (cdp='0' OR cdp='' OR cdp IS NULL)),'SI','NO');";
 					$rowdes =mysql_fetch_row(mysql_query($sqlrdes,$linkbd));
 					$conid=selconsecutivo('humnomina','id_nom')-1;
-					if($conid==$row[0] && $rowdes[0]=="SI")
+					//if($conid==$row[0] && $rowdes[0]=="SI")
+					if($rowdes[0] == "SI")
 					{
 						$imgdes="src='imagenes/flechades.png' title='Deshacer Liquidacion' onClick='deshacerli(\"$row[0]\");'";
 						$imgedi="src='imagenes/b_edit.png' title='Editar' onClick=\"location.href='hum-liquidarnominamirar.php?idnomi=$row[0]'\"";

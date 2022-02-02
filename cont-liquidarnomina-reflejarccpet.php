@@ -289,7 +289,7 @@
 				$crit1=$crit2=" ";
 				$con=1;
 				$mesnnomina=$_POST['periodo'];
-				$meslnomina=mesletras($_POST['periodo']);
+				$meslnomina = mesletras($_POST['periodo']);
 				$vigenomina=$_POST['vigenomi']; 
 				echo "
 				<table class='inicio'>
