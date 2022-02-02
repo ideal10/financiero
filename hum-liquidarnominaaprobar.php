@@ -531,9 +531,9 @@
 					else
 					{
 						$sqlr="UPDATE humnomina SET estado='P' WHERE id_nom='$id'"; 
-						mysqli_query($linkbd,$sqlr);
+					//	mysqli_query($linkbd,$sqlr);
 						$sqlr="UPDATE humnom_presupuestal SET estado='P' WHERE id_nom='$id'";
-						mysqli_query($linkbd,$sqlr);
+					//	mysqli_query($linkbd,$sqlr);
 						$sqlr="SELECT cajas,icbf,sena,esap,iti FROM admfiscales WHERE vigencia = '$vigenomina'";
 						$resp = mysqli_query($linkbd,$sqlr);
 						while ($row =mysqli_fetch_row($resp))
@@ -751,8 +751,8 @@
 								$epsnit=buscadatofuncionario($row[0],'NUMEPS');
 								$epsnom=buscadatofuncionario($row[0],'NOMEPS');
 								//Cuenta debito salud empleador
-								$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($psalud_empleador,$row[21],$row[18], $fechaf,'2','N/A');
-								$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($psalud_empleador,$row[21],$row[18], $fechaf,'2','N/A');
+								$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($psalud_empleador,$row[21],$row[18], $fechaf,'2','N/A',$id);
+								$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($psalud_empleador,$row[21],$row[18], $fechaf,'2','N/A',$id);
 								$nresul=buscacuenta($ctacont);
 								$listacuentas[]=$ctacont;
 								$listanombrecuentas[]=$nresul;
@@ -787,7 +787,7 @@
 								$epsnit=buscadatofuncionario($row[0],'NUMAFP');
 								$epsnom=buscadatofuncionario($row[0],'NOMAFP');
 								//Cuenta debito pension empleador
-								$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($ppension_empleador,$row[21],$row[18], $fechaf,'2',$row[16]);
+								$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($ppension_empleador,$row[21],$row[18], $fechaf,'2',$row[16],$id);
 								$nresul=buscacuenta($ctacont);
 								$listacuentas[]=$ctacont;
 								$listanombrecuentas[]=$nresul;
@@ -817,7 +817,7 @@
 								$epsnit=buscadatofuncionario($row[0],'NUMARL');
 								$epsnom=buscadatofuncionario($row[0],'NOMARL');
 								//Cuenta debito ARL empleador
-								$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($parp,$row[21],$row[18],$fechaf,'2','N/A');
+								$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($parp,$row[21],$row[18],$fechaf,'2','N/A',$id);
 								$nresul=buscacuenta($ctacont);
 								$listacuentas[]=$ctacont;
 								$listanombrecuentas[]=$nresul;
@@ -849,7 +849,7 @@
 								$nitparafiscal=$cajacomp;
 								$valparafiscal=$row[11];
 								//Cuenta debito Caja de compensaci�n familiar
-								$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal,$row[21],$row[18],$fechaf,'2','N/A');
+								$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal,$row[21],$row[18],$fechaf,'2','N/A',$id);
 								$nresul=buscacuenta($ctacont);
 								$listacuentas[]=$ctacont;
 								$listanombrecuentas[]=$nresul;
@@ -880,7 +880,7 @@
 								$nitparafiscal=$sena;
 								$nomparafiscal=buscatercero($sena);
 								//Cuenta debito SENA
-								$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal,$row[21],$row[18],$fechaf,'2','N/A');
+								$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal,$row[21],$row[18],$fechaf,'2','N/A',$id);
 								$nresul=buscacuenta($ctacont);
 								$listacuentas[]=$ctacont;
 								$listanombrecuentas[]=$nresul;
@@ -911,7 +911,7 @@
 								$nomparafiscal = buscatercero($icbf);
 								$nitparafiscal = $icbf;
 								//Cuenta debito ICBF
-								$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal,$row[21],$row[18],$fechaf,'2','N/A');
+								$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal,$row[21],$row[18],$fechaf,'2','N/A',$id);
 								$nresul=buscacuenta($ctacont);
 								$listacuentas[]=$ctacont;
 								$listanombrecuentas[]=$nresul;
@@ -942,7 +942,7 @@
 								$nitparafiscal=$iti;
 								$nomparafiscal=buscatercero($iti);
 								//Cuenta debito Inst tecnicos 
-								$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal,$row[21],$row[18],$fechaf,'2','N/A');
+								$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal,$row[21],$row[18],$fechaf,'2','N/A',$id);
 								$nresul=buscacuenta($ctacont);
 								$listacuentas[]=$ctacont;
 								$listanombrecuentas[]=$nresul;
@@ -973,7 +973,7 @@
 								$nitparafiscal=$esap;
 								$nomparafiscal=buscatercero($esap);
 								//Cuenta debito ESAP
-								$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal,$row[21],$row[18],$fechaf,'2','N/A');
+								$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal,$row[21],$row[18],$fechaf,'2','N/A',$id);
 								$nresul=buscacuenta($ctacont);
 								$listacuentas[]=$ctacont;
 								$listanombrecuentas[]=$nresul;

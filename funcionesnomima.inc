@@ -376,7 +376,8 @@
 		{
 			$linkbd = conectar_v7();
 			$tipmov = $tipopresupuesto = $digcuenta='';
-			$tipopagovin = buscartipovinculacion($nomina, $tipo, $codfun);echo "H:$tipopagovin ($nomina, $tipo, $codfun)<->";
+			$tipopagovin =
+			$tipopagovin = buscartipovinculacion($nomina, $tipo, $codfun);echo " = $tipopagovin[0]0 - $tipopagovin[2]<->";
 			$tipovinculacion = itemfuncionarios($codfun,'28');
 			$tipopresupuestosueldo = itemfuncionarios($codfun,'30');
 			$tipopresupuestopara = itemfuncionarios($codfun,'41');
@@ -823,7 +824,7 @@
 		$res = mysqli_query($linkbd,$sql);
 		$row = mysqli_fetch_row($res);
 		$tipos[0] = $row[0];
-		$tipos[1] = $row[1];
+		$tipos[1] = $row[1];echo "H($nomina, $concepto, $cod_fun): $row[0] - $row[1]<->";
 		return $row[0];
 	}
 ?>
