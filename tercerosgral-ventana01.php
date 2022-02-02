@@ -1,19 +1,23 @@
-<?php //V 1001 20/12/16 Modificado implementacion de Reversion?> 
-<?php //V 1000 12/12/16 ?> 
 <?php 
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 	require"comun.inc";
 	require"funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-		<?php require "head.php";?>
+		<meta http-equiv="Content-type" content="text/html; charset=utf8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: SPID Calidad</title>
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 		function ponprefijo(pref,opc,objeto,nobjeto,nfoco)
 		{   
@@ -57,13 +61,13 @@
 					if ($_POST[nombre]!="")
 					{$crit1="AND concat_ws(' ', nombre1,nombre2,apellido1,apellido2,razonsocial,cedulanit) LIKE '%$_POST[nombre]%'";}
 					$sqlr="SELECT * FROM terceros where estado='S' $crit1 $crit2 ";
-					$resp = mysql_query($sqlr,$linkbd);
-					$_POST[numtop]=mysql_num_rows($resp);
+					$resp = mysqli_query($linkbd,$sqlr);
+					$_POST[numtop]=mysqli_num_rows($resp);
 					$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
 					$cond2="";
 					if ($_POST[numres]!="-1"){$cond2="LIMIT $_POST[numpos], $_POST[numres]";}
 					$sqlr="SELECT * FROM terceros where estado='S' $crit1 ORDER BY apellido1,apellido2,nombre1,nombre2 $cond2";
-					$resp = mysql_query($sqlr,$linkbd);
+					$resp = mysqli_query($linkbd,$sqlr);
 					$con=1;
 					$numcontrol=$_POST[nummul]+1;
 					if(($nuncilumnas==$numcontrol)||($_POST[numres]=="-1"))
@@ -113,20 +117,20 @@
 						</tr>";	
 					$iter='saludo1a';
 					$iter2='saludo2';
-					while ($row =mysql_fetch_row($resp)) 
+					while ($row =mysqli_fetch_row($resp)) 
 					{
 						$con2=$con+ $_POST[numpos];
 						if ($row[11]=='31'){$ntercero=$row[5];}
 						else {$ntercero=$row[3].' '.$row[4].' '.$row[1].' '.$row[2];}
-						$ntercero=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$ntercero);
+						$ntercero=$ntercero;
 						echo "
 						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[12]','$ntercero','$_POST[tobjeto]','$_POST[tnobjeto]', '$_POST[tnfoco]')\">
 							<td>$con2</td>
-							<td>".strtoupper(iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[5]))."</td>
-							<td>".strtoupper(iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[3]))."</td>
-							<td>".strtoupper(iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[4]))."</td>
-							<td>".strtoupper(iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[1]))."</td>
-							<td>".strtoupper(iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[2]))."</td>
+							<td>".strtoupper($row[5])."</td>
+							<td>".strtoupper($row[3])."</td>
+							<td>".strtoupper($row[4])."</td>
+							<td>".strtoupper($row[1])."</td>
+							<td>".strtoupper($row[2])."</td>
 							<td>$row[12]</td>
 						</tr>";
 						$con+=1;

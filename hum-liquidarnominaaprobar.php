@@ -583,7 +583,7 @@
 							{
 								$ctaconcepto = $ctacont = '';
 								//Cuenta debito salario empleado
-								$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($row[19], $row[21], $row[18], $fechaf, 0, '', $id);
+								$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($row[19], $row[21], $row[18], $fechaf, 0, '', $id, $row[19]);
 								$nresul = buscacuenta($ctacont);
 								$nomceunta = nombrevariblespagonomina($row[19]);
 								$listacuentas[] = $ctacont;
@@ -596,7 +596,7 @@
 								$listacreditos[] = 0;
 								$listatipo[] = "$row[19]<->DB";
 								//Cuenta credito salario empleado
-								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $fechaf, 0, '', $id);
+								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $fechaf, 0, '', $id, $row[19]);
 								$nresul = buscacuenta($ctaconcepto);
 								$listacuentas[] = $ctaconcepto;
 								$listanombrecuentas[] = $nresul;
@@ -612,19 +612,19 @@
 							{
 								$ctaconcepto = $ctacont = '';
 								//Cuenta debito salud empleado
-								$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $fechaf, 0, '', $id);
+								$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $fechaf, 0, '', $id, $row[19]);
 								$nresul = buscacuenta($ctacont);
 								$listacuentas[] = $ctacont;
 								$listanombrecuentas[] = $nresul;
 								$listaterceros[] = $row[0];
 								$listanombreterceros[] = $empleado;
 								$listaccs[] = $row[18];
-								$listadetalles[] = "Aporte Salud Empleado Mes $meslnomina";
+								$listadetalles[] = "Aporte Salud Empleado Mes $meslnomina Debito";
 								$listadebitos[] = $row[4];
 								$listacreditos[] = 0;
 								$listatipo[] = "SE<->DB";
 								//Cuenta credito salud empleado
-								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($psalud_empleado, $row[21], $row[18], $fechaf, 1, 'N/A', $id);
+								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($psalud_empleado, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
 								$nresul = buscacuenta($ctaconcepto);
 								$epsnit = itemfuncionarios($row[21],'14');
 								$epsnom = itemfuncionarios($row[21],'15');
@@ -633,7 +633,7 @@
 								$listaterceros[] = $epsnit;
 								$listanombreterceros[] = $epsnom;
 								$listaccs[] = $row[18];
-								$listadetalles[] = "Aporte Salud Empleado Mes $meslnomina";
+								$listadetalles[] = "Aporte Salud Empleado Mes $meslnomina Credito";
 								$listadebitos[] = 0;
 								$listacreditos[] = $row[4];
 								$listatipo[] = "SE<->CR";
@@ -642,7 +642,7 @@
 							{
 								$ctaconcepto = $ctacont = '';
 								//Cuenta debito pension empleado
-								$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $fechaf, 0, '', $id);
+								$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $fechaf, 0, '', $id, $row[19]);
 								$nresul = buscacuenta($ctacont);
 								$listacuentas[] = $ctacont;
 								$listanombrecuentas[] = $nresul;
@@ -654,7 +654,7 @@
 								$listacreditos[] = 0;
 								$listatipo[] = "PE<->DB";
 								//Cuenta credito pension empleado
-								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($ppension_empleado, $row[21], $row[18], $fechaf, 1,'N/A', $id);
+								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($ppension_empleado, $row[21], $row[18], $fechaf, 1,'N/A', $id, $row[19]);
 								$nresul = buscacuenta($ctaconcepto);
 								$epsnit = itemfuncionarios($row[21],'18');
 								$epsnom = itemfuncionarios($row[21],'19');
@@ -672,7 +672,7 @@
 							{
 								$ctaconcepto=$ctacont='';
 								//Cuenta debito fondo solidaridad
-								$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $fechaf, 0, '', $id);
+								$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $fechaf, 0, '', $id, $row[19]);
 								$nresul = buscacuenta($ctacont);
 								$listacuentas[] = $ctacont;
 								$listanombrecuentas[] = $nresul;
@@ -684,7 +684,7 @@
 								$listacreditos[] = 0;
 								$listatipo[] = "FS<->DB";
 								//Cuenta credito fondo solidaridad
-								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($pbfsol, $row[21], $row[18], $fechaf, 1,'N/A', $id);
+								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($pbfsol, $row[21], $row[18], $fechaf, 1,'N/A', $id, $row[19]);
 								$nresul = buscacuenta($ctaconcepto);
 								$epsnit = itemfuncionarios($row[21],'18');
 								$epsnom = itemfuncionarios($row[21],'19');
@@ -707,7 +707,7 @@
 								{
 									//debito
 									$ctaconcepto = $ctacont = '';
-									$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($rowd1[2], $row[21], $row[18], $fechaf, 0, '', $id);
+									$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($rowd1[2], $row[21], $row[18], $fechaf, 0, '', $id, $row[19]);
 									$nresul = buscacuenta($ctacont);
 									$sqlrdes = "SELECT nombre FROM humvariables WHERE estado='S' AND codigo='$row[19]'";
 									$resdes = mysqli_query($linkbd,$sqlrdes);
@@ -756,7 +756,7 @@
 								$epsnit = itemfuncionarios($row[21],'14');
 								$epsnom = itemfuncionarios($row[21],'15');
 								//Cuenta debito salud empleador
-								$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($psalud_empleador, $row[21], $row[18], $fechaf, 1, 'N/A', $id);
+								$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($psalud_empleador, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
 								
 								$nresul = buscacuenta($ctacont);
 								$listacuentas[] = $ctacont;
@@ -773,7 +773,7 @@
 								$iter2 = $aux;
 								$con += 1;
 								//Cuenta credito salud empleador
-								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($psalud_empleador, $row[21], $row[18], $fechaf, 1, 'N/A', $id);
+								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($psalud_empleador, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
 								$nresul = buscacuenta($ctaconcepto);
 								$listacuentas[] = $ctaconcepto;
 								$listanombrecuentas[] = $nresul;
@@ -792,7 +792,7 @@
 								$epsnit = itemfuncionarios($row[21],'18');
 								$epsnom = itemfuncionarios($row[21],'19');
 								//Cuenta debito pension empleador
-								$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($ppension_empleador, $row[21], $row[18], $fechaf, 1, $row[16], $id);
+								$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($ppension_empleador, $row[21], $row[18], $fechaf, 1, $row[16], $id, $row[19]);
 								$nresul = buscacuenta($ctacont);
 								$listacuentas[] = $ctacont;
 								$listanombrecuentas[] = $nresul;
@@ -804,7 +804,7 @@
 								$listacreditos[] = 0;
 								$listatipo[] = "PR<->DB";
 								//Cuenta credito pension empleador
-								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($ppension_empleador, $row[21], $row[18] ,$fechaf, 1,$row[16], $id);
+								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($ppension_empleador, $row[21], $row[18] ,$fechaf, 1,$row[16], $id, $row[19]);
 								$nresul=buscacuenta($ctaconcepto);
 								$listacuentas[] = $ctaconcepto;
 								$listanombrecuentas[] = $nresul;
@@ -822,7 +822,7 @@
 								$epsnit = itemfuncionarios($row[21],'16');
 								$epsnom = itemfuncionarios($row[21],'17');
 								//Cuenta debito ARL empleador
-								$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parp, $row[21], $row[18], $fechaf, 1, 'N/A', $id);
+								$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parp, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
 								$nresul = buscacuenta($ctacont);
 								$listacuentas[] = $ctacont;
 								$listanombrecuentas[] = $nresul;
@@ -834,7 +834,7 @@
 								$listacreditos[] = 0;
 								$listatipo[] = "P6<->DB";
 								//Cuenta credito ARL empleado
-								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parp, $row[21], $row[18], $fechaf, 1, 'N/A', $id);
+								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parp, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
 								$nresul = buscacuenta($ctaconcepto);
 								$listacuentas[] = $ctaconcepto;
 								$listanombrecuentas[] = $nresul;
@@ -854,7 +854,7 @@
 								$nitparafiscal = $cajacomp;
 								$valparafiscal = $row[11];
 								//Cuenta debito Caja de compensaci�n familiar
-								$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id);
+								$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
 								$nresul = buscacuenta($ctacont);
 								$listacuentas[] = $ctacont;
 								$listanombrecuentas[] = $nresul;
@@ -866,7 +866,7 @@
 								$listacreditos[] = 0;
 								$listatipo[] = "P1<->DB";
 								//Cuenta credito Caja de compensaci�n familiar
-								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A',$id);
+								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A',$id, $row[19]);
 								$nresul = buscacuenta($ctaconcepto);
 								$listacuentas[] = $ctaconcepto;
 								$listanombrecuentas[] = $nresul;
@@ -885,7 +885,7 @@
 								$nitparafiscal = $sena;
 								$nomparafiscal = buscatercero($sena);
 								//Cuenta debito SENA
-								$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1,'N/A',$id);
+								$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1,'N/A',$id, $row[19]);
 								$nresul = buscacuenta($ctacont);
 								$listacuentas[] = $ctacont;
 								$listanombrecuentas[] = $nresul;
@@ -897,7 +897,7 @@
 								$listacreditos[] = 0;
 								$listatipo[] = "P3<->DB";
 								//Cuenta credito ICBF
-								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id);
+								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
 								$nresul = buscacuenta($ctaconcepto);
 								$listacuentas[] = $ctaconcepto;
 								$listanombrecuentas[] = $nresul;
@@ -916,7 +916,7 @@
 								$nomparafiscal = buscatercero($icbf);
 								$nitparafiscal = $icbf;
 								//Cuenta debito ICBF
-								$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id);
+								$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
 								$nresul = buscacuenta($ctacont);
 								$listacuentas[] = $ctacont;
 								$listanombrecuentas[] = $nresul;
@@ -928,7 +928,7 @@
 								$listacreditos[] = 0;
 								$listatipo[] = "P2<->DB";
 								//Cuenta credito ICBF
-								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id);
+								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
 								$nresul = buscacuenta($ctaconcepto);
 								$listacuentas[] = $ctaconcepto;
 								$listanombrecuentas[] = $nresul;
@@ -947,7 +947,7 @@
 								$nitparafiscal = $iti;
 								$nomparafiscal = buscatercero($iti);
 								//Cuenta debito Inst tecnicos 
-								$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id);
+								$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
 								$nresul = buscacuenta($ctacont);
 								$listacuentas[] = $ctacont;
 								$listanombrecuentas[] = $nresul;
@@ -959,7 +959,7 @@
 								$listacreditos[] = 0;
 								$listatipo[] = "P4<->DB";
 								//Cuenta credito Inst tecnicos 
-								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id);
+								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
 								$nresul = buscacuenta($ctaconcepto);
 								$listacuentas[] = $ctaconcepto;
 								$listanombrecuentas[] = $nresul;
@@ -978,7 +978,7 @@
 								$nitparafiscal=$esap;
 								$nomparafiscal=buscatercero($esap);
 								//Cuenta debito ESAP
-								$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id);
+								$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
 								$nresul = buscacuenta($ctacont);
 								$listacuentas[] = $ctacont;
 								$listanombrecuentas[] = $nresul;
@@ -990,7 +990,7 @@
 								$listacreditos[] = 0;
 								$listatipo[] = "P5<->DB";
 								//Cuenta credito Inst tecnicos 
-								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id);
+								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
 								$nresul = buscacuenta($ctaconcepto);
 								$listacuentas[] = $ctaconcepto;
 								$listanombrecuentas[] = $nresul;
@@ -1025,7 +1025,7 @@
 										$nomdescu=ucwords(strtolower($rowcu[0])); 
 									}
 									//Cuenta debito otras deducciones
-									$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($rowd1[2], $row[21], $row[18], $fechaf, 0, '', $id);
+									$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($rowd1[2], $row[21], $row[18], $fechaf, 0, '', $id, $row[19]);
 									$nresul = buscacuenta($ctacont);
 									$listacuentas[] = $ctacont;
 									$listanombrecuentas[] = $nresul;
@@ -1050,9 +1050,14 @@
 								}
 							}
 						}
-						$descripgen = "CAUSACION $primanom MES $meslnomina";
-						$sqLlr="INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ($id, 4, '$fechaf', '$descripgen', 0, 0, 0, 0, '1')";
-						mysqli_query($linkbd,$sqlr);
+						$descripgen = "CAUSACION $id MES $meslnomina";
+						$sqlcc="INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ($id, 4, '$fechaf', '$descripgen', 0, 0, 0, 0, '1')";
+						mysqli_query($linkbd,$sqlcc);
+						for ($x=0;$x<count($listacuentas);$x++)
+						{
+							$sqlcd="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('4 $id', '$listacuentas[$x]', '$listaterceros[$x]', '$listaccs[$x]', '".$listadetalles[$x]."', '', '$listadebitos[$x]', '$listacreditos[$x]', '1', '$vigusu')";
+							mysqli_query($linkbd,$sqlcd);
+						}
 						echo"<script>despliegamodalm('visible','3','Registros exitosos:$cex   -   Registros erroneos: $cerr');</script>";
 					}
 				}
