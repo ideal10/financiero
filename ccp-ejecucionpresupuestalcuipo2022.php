@@ -1292,7 +1292,7 @@
 								}
 								
 								$sqlValorGastos = "SELECT valor, id, fuente, medio_pago,vigencia_gasto, seccion_presupuestal FROM ccpetinicialgastosfun WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' $critSecc";
-								$resValorGastos = mysqli_query($linkmulti, $sqlValorGastos);//echo $sqlValorGastos."<br>";
+								$resValorGastos = mysqli_query($linkmulti, $sqlValorGastos);
 								$totalcx = mysqli_num_rows($resValorGastos);
 								while ($rowValorGastos = mysqli_fetch_row($resValorGastos))
 								{
