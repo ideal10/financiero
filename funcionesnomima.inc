@@ -372,11 +372,13 @@
 
 	class cuentascontablesccpet
 	{
-		public static function cuentadebito_tipomovccpet($tipo,$codfun,$cc,$fecha,$modo,$mpension,$nomina)
+		public static function cuentadebito_tipomovccpet($tipo,$codfun,$cc,$fecha,$modo,$mpension,$nomina,$conceptonom)
 		{
 			$linkbd = conectar_v7();
-			$tipopagovin = buscartipovinculacion($nomina, $tipo, $codfun);
+			$tipopagovin = buscartipovinculacion($nomina, $conceptonom, $codfun);
 			$nunproyecto = itemfuncionarios($codfun,'31');
+			if($mpension !='N/A'){$nomsector = 'privado';}
+			else {$nomsector = 'N/A';}
 			if($modo == 0)
 			{
 				switch ($tipopagovin[$modo])
@@ -409,11 +411,13 @@
 			if($row2[0]!=''){return $row2[0];}
 			else {return 'Sin Cuenta';}
 		}
-		public static function cuentacredito_tipomovccpet($tipo,$codfun,$cc,$fecha,$modo,$mpension,$nomina)
+		public static function cuentacredito_tipomovccpet($tipo,$codfun,$cc,$fecha,$modo,$mpension,$nomina,$conceptonom)
 		{
 			$linkbd = conectar_v7();
-			$tipopagovin = buscartipovinculacion($nomina, $tipo, $codfun);
+			$tipopagovin = buscartipovinculacion($nomina, $conceptonom, $codfun);
 			$nunproyecto = itemfuncionarios($codfun,'31');
+			if($mpension !='N/A'){$nomsector = 'privado';}
+			else {$nomsector = 'N/A';}
 			if($modo == 0)
 			{
 				switch ($tipopagovin[$modo])
