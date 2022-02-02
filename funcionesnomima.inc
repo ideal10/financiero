@@ -48,24 +48,24 @@
 	}
 	function nombrevariblespagonomina($codigo)
 	{
-		$linkbd=conectar_v7();
+		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
-		$sql="SELECT nombre FROM ccpethumvariables WHERE codigo='$codigo'";
-		$res=mysqli_query($linkbd,$sql);
+		$sql = "SELECT nombre FROM ccpethumvariables WHERE codigo='$codigo'";
+		$res = mysqli_query($linkbd,$sql);
 		$row = mysqli_fetch_row($res);
 		return $row[0];
 	}
 	function buscaporcentajeparafiscalglobal($codigo)
 	{
-		$linkbd=conectar_v7();
-		$sqlr="SELECT porcentaje FROM humparafiscalesccpet WHERE estado='S' AND codigo='$codigo'";
+		$linkbd = conectar_v7();
+		$sqlr = "SELECT porcentaje FROM humparafiscalesccpet WHERE estado='S' AND codigo='$codigo'";
 		$resp = mysqli_query($linkbd,$sqlr);
-		$row =mysqli_fetch_row($resp);
+		$row = mysqli_fetch_row($resp);
 		return $row[0];
 	}
 	function buscaporcentajeparafiscalindividual($codfun, $tipo)
 	{
-		$linkbd=conectar_v7();
+		$linkbd = conectar_v7();
 		switch ($tipo)
 		{
 			case 'SF': $nompara="item = 'PORSF'";break;

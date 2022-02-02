@@ -531,9 +531,9 @@
 					else
 					{
 						$sqlr="UPDATE humnomina SET estado='P' WHERE id_nom='$id'"; 
-					//	mysqli_query($linkbd,$sqlr);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="UPDATE humnom_presupuestal SET estado='P' WHERE id_nom='$id'";
-					//	mysqli_query($linkbd,$sqlr);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="SELECT cajas,icbf,sena,esap,iti FROM admfiscales WHERE vigencia = '$vigenomina'";
 						$resp = mysqli_query($linkbd,$sqlr);
 						while ($row =mysqli_fetch_row($resp))
