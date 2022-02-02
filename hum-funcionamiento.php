@@ -437,7 +437,7 @@ if(!$_POST[oculto])
 </form>
 	<?php 
 	//********** GUARDAR EL COMPROBANTE ***********
-	if($_POST[oculto]=='2')	
+	if($_POST['oculto']=='2')	
 	{
 		//rutina de guardado cabecera
 		$linkbd=conectar_bd();

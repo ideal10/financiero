@@ -312,7 +312,6 @@
 				else {$valest='S';}
 
                 $query = "UPDATE pptoseccion_presupuestal SET id_seccion_presupuestal = '$_POST[codigo]', id_unidad_ejecutora = '$_POST[unidadEjecutora]', nombre = '$_POST[nombre]', estado = '$valest' WHERE id_seccion_presupuestal = '$_GET[idban]'";
-                echo $query;
                 if (mysqli_query($linkbd,$query)) {
                     echo "<script>despliegamodalm('visible','1','Se ha editado con exito');</script>";
                 }
