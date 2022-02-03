@@ -273,7 +273,7 @@
 						<select name="consumoU" id="consumoU" style="width:100%;" class="centrarSelect">
 							<option class="aumentarTamaño" value="-1">:: Seleccione Concepto ::</option>
 							<?php
-								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND (tipo='CL' OR tipo='CB') ORDER BY codigo";
+								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='CL' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row =mysqli_fetch_row($resp))
 								{
@@ -295,17 +295,17 @@
 						<select name="consumoR" id="consumoR" style="width:100%;" class="centrarSelect">
 							<option class="aumentarTamaño" value="-1">:: Seleccione Concepto ::</option>
 							<?php
-								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND (tipo='CL' OR tipo='CB') ORDER BY codigo";
+								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='CL' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row =mysqli_fetch_row($resp))
 								{
 									if(@$_POST['consumoR']==$row[0])
 									{
-										echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[3] - $row[0] - $row[1]</option>";
+										echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 									}
 									else
 									{
-										echo "<option class='aumentarTamaño' value='$row[0]'>$row[3] - $row[0] - $row[1]</option>";
+										echo "<option class='aumentarTamaño' value='$row[0]'>$row[0] - $row[1]</option>";
 									}
 								}
 							?>
