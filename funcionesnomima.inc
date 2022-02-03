@@ -410,8 +410,15 @@
 			}
 			$res1 = mysqli_query($linkbd,$sql1);
 			$row1 = mysqli_fetch_row($res1);
-			if($numprogramatico != ''){$consl = "AND cuenta LIKE '%$numprogramatico'";}
+			if($numprogramatico != '')
+			{
+				$sqltt="SELECT id_cuanta FROM ccpet_cuentasectores WHERE id_sector = '$numprogramatico'"
+				$restt = mysqli_query($linkbd,$sqltt);
+				$rowtt = mysqli_fetch_row($restt);
+				$consl = "AND cuenta LIKE '%$rowtt[0]'";
+			}
 			else {$consl = "";}
+			
 			$sql2="SELECT cuenta FROM conceptoscontables_det WHERE modulo = '2' AND debito = 'S' AND tipocuenta = 'N' AND codigo = '$row1[0]' AND tipo = '$tipopagovin[$modo]' AND cc  = '$cc' $consl AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo = '2' AND debito = 'S' AND tipocuenta = 'N' AND codigo = '$row1[0]' AND tipo = '$tipopagovin[$modo]' AND cc  = '$cc' $consl)";
 			$res2 = mysqli_query($linkbd,$sql2);
 			$row2 = mysqli_fetch_row($res2);
