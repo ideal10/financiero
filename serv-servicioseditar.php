@@ -109,37 +109,37 @@
 			function adelante(scrtop, numpag, limreg, filtro, next)
 			{
 				var maximo = document.getElementById('maximo').value;
-				var actual = document.getElementById('codban').value;
+				var actual = parseFloat(document.getElementById('codban').value);
 
 				if(parseFloat(maximo)>parseFloat(actual))
 				{
+					actual = actual + 1;
+
 					if(actual < 10)
 					{
 						actual = "0" + actual;
 					}
 
 					document.getElementById('oculto').value = '1';
-					document.getElementById('codban').value = next;
-					var actual = document.getElementById('codban').value;
 					location.href="serv-servicioseditar.php?idban="+actual+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 				}
 			}
 
 			function atrasc(scrtop, numpag, limreg, filtro, prev)
 			{
-				var minimo=document.getElementById('minimo').value;
-				var actual=document.getElementById('codban').value;
+				var minimo = document.getElementById('minimo').value;
+				var actual = parseFloat(document.getElementById('codban').value);
 
 				if(parseFloat(minimo)<parseFloat(actual))
 				{
+					actual = actual - 1;
+
 					if(actual < 10)
 					{
 						actual = "0" + actual;
 					}
 
 					document.getElementById('oculto').value = '1';
-					document.getElementById('codban').value = prev;
-					var actual = document.getElementById('codban').value;
 					location.href="serv-servicioseditar.php?idban="+actual+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 				}
 			}
@@ -361,17 +361,17 @@
 						<select name="consumoU" id="consumoU" style="width:100%;" class="centrarSelect">
 							<option class="aumentarTamaño" value="-1">:: Seleccione Concepto ::</option>
 							<?php
-								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='CL' ORDER BY codigo";
+								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND (tipo='CL' OR tipo='CB') ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row =mysqli_fetch_row($resp))
 								{
 									if(@$_POST['consumoU']==$row[0])
 									{
-										echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+										echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[3] - $row[0] - $row[1]</option>";
 									}
 									else
 									{
-										echo "<option class='aumentarTamaño' value='$row[0]'>$row[0] - $row[1]</option>";
+										echo "<option class='aumentarTamaño' value='$row[0]'>$row[3] - $row[0] - $row[1]</option>";
 									}
 								}
 							?>
@@ -383,17 +383,17 @@
 						<select name="consumoR" id="consumoR" style="width:100%;" class="centrarSelect">
 							<option class="aumentarTamaño" value="-1">:: Seleccione Concepto ::</option>
 							<?php
-								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='CL' ORDER BY codigo";
+								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND (tipo='CL' OR tipo='CB') ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row =mysqli_fetch_row($resp))
 								{
 									if(@$_POST['consumoR']==$row[0])
 									{
-										echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+										echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[3] - $row[0] - $row[1]</option>";
 									}
 									else
 									{
-										echo "<option class='aumentarTamaño' value='$row[0]'>$row[0] - $row[1]</option>";
+										echo "<option class='aumentarTamaño' value='$row[0]'>$row[3] - $row[0] - $row[1]</option>";
 									}
 								}
 							?>
