@@ -376,7 +376,8 @@
 		{
 			$linkbd = conectar_v7();
 			$tipopagovin = buscartipovinculacion($nomina, $conceptonom, $codfun);
-			$nunproyecto = itemfuncionarios($codfun,'31');
+			//$nunproyecto = itemfuncionarios($codfun,'31');
+			$numprogramatico  = '';
 			if($mpension !='N/A'){$nomsector = 'privado';}
 			else {$nomsector = 'N/A';}
 			if($modo == 0)
@@ -385,8 +386,10 @@
 				{
 					case 'F':	$sql1 = "SELECT funcionamiento FROM ccpethumvariables WHERE codigo = '$tipo'";break;
 					case 'FT':	$sql1 = "SELECT funtemporal FROM ccpethumvariables WHERE codigo = '$tipo'";break;
-					case 'IN':	$sql1 = "SELECT inversion FROM ccpethumvariables WHERE codigo = '$tipo'";break;
-					case 'IT':	$sql1 = "SELECT invtemporal FROM ccpethumvariables WHERE codigo = '$tipo'";break;
+					case 'IN':	$sql1 = "SELECT inversion FROM ccpethumvariables WHERE codigo = '$tipo'";
+								$numprogramatico = substr(itemfuncionarios($codfun,'43'),0,2);break;
+					case 'IT':	$sql1 = "SELECT invtemporal FROM ccpethumvariables WHERE codigo = '$tipo'";
+								$numprogramatico = substr(itemfuncionarios($codfun,'43'),0,2);break;
 					case 'CP':	$sql1 = "SELECT gastoscomerc FROM ccpethumvariables WHERE codigo = '$tipo'";break;
 					case 'CT':	$sql1 = "SELECT gastoscomerctemporal FROM ccpethumvariables WHERE codigo = '$tipo'";break;
 				}
@@ -397,15 +400,19 @@
 				{
 					case 'F':	$sql1 = "SELECT funcionamiento FROM humparafiscalesccpet_det WHERE codigo = '$tipo' AND sector = '$nomsector'";break;
 					case 'FT':	$sql1 = "SELECT funcionamientotemp FROM humparafiscalesccpet_det WHERE codigo = '$tipo' AND sector = '$nomsector'";break;
-					case 'IN':	$sql1 = "SELECT inversion FROM humparafiscalesccpet_det WHERE codigo = '$tipo' AND sector = '$nomsector'";break;
-					case 'IT':	$sql1 = "SELECT inversiontemp FROM humparafiscalesccpet_dets WHERE codigo = '$tipo' AND sector = '$nomsector'";break;
+					case 'IN':	$sql1 = "SELECT inversion FROM humparafiscalesccpet_det WHERE codigo = '$tipo' AND sector = '$nomsector'";
+								$numprogramatico = substr(itemfuncionarios($codfun,'43'),0,2);break;
+					case 'IT':	$sql1 = "SELECT inversiontemp FROM humparafiscalesccpet_dets WHERE codigo = '$tipo' AND sector = '$nomsector'";
+								$numprogramatico = substr(itemfuncionarios($codfun,'43'),0,2);break;
 					case 'CP':	$sql1 = "SELECT gastoscomerc FROM humparafiscalesccpet_det WHERE codigo = '$tipo' AND sector = '$nomsector'";break;
 					case 'CT':	$sql1 = "SELECT gastoscomerctemp FROM humparafiscalesccpet_det WHERE codigo = '$tipo' AND sector = '$nomsector'";break;
 				}
 			}
 			$res1 = mysqli_query($linkbd,$sql1);
 			$row1 = mysqli_fetch_row($res1);
-			$sql2="SELECT cuenta FROM conceptoscontables_det WHERE modulo = '2' AND debito = 'S' AND tipocuenta = 'N' AND codigo = '$row1[0]' AND tipo = '$tipopagovin[$modo]' AND cc  = '$cc' AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo = '2' AND debito = 'S' AND tipocuenta = 'N' AND codigo = '$row1[0]' AND tipo = '$tipopagovin[$modo]' AND cc  = '$cc')";
+			if($numprogramatico != ''){$consl = "AND cuenta LIKE '%$numprogramatico'";}
+			else {$consl = "";}
+			$sql2="SELECT cuenta FROM conceptoscontables_det WHERE modulo = '2' AND debito = 'S' AND tipocuenta = 'N' AND codigo = '$row1[0]' AND tipo = '$tipopagovin[$modo]' AND cc  = '$cc' $consl AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo = '2' AND debito = 'S' AND tipocuenta = 'N' AND codigo = '$row1[0]' AND tipo = '$tipopagovin[$modo]' AND cc  = '$cc' $consl)";
 			$res2 = mysqli_query($linkbd,$sql2);
 			$row2 = mysqli_fetch_row($res2);
 			if($row2[0]!=''){return $row2[0];}
