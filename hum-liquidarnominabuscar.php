@@ -5,15 +5,16 @@
 	require "funciones.inc";
 	require 'funcionesnomima.inc';
 	session_start();
-	$linkbd=conectar_bd();	
+	inkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=9">
 		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -23,12 +24,12 @@
 			function deshacerli(idliq)
 			{
 				document.getElementById('desdel').value=idliq;
-				despliegamodalm('visible','4','Esta seguro de DESHACER la liquidación de nomina Nº '+idliq,'1');
+				despliegamodalm('visible','4','Esta seguro de DESHACER la liquidaciÃ³n de nomina NÂº '+idliq,'1');
 			}
 			function botanular(idliq)
 			{
 				document.getElementById('desdel').value=idliq;
-				despliegamodalm('visible','4','Esta seguro de ANULAR la liquidación de nomina Nº '+idliq,'2');
+				despliegamodalm('visible','4','Esta seguro de ANULAR la liquidaciÃ³n de nomina NÂº '+idliq,'2');
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
@@ -107,60 +108,60 @@
 				if($_POST[oculto]=="3")
 				{
 					$sqlr ="DELETE FROM humnomina WHERE id_nom='$_POST[desdel]'";//1
-					mysql_query($sqlr,$linkbd);
+					mysqli_query($linkbd,$sqlr);
 					$sqlr ="DELETE FROM hum_nom_cdp_rp WHERE nomina='$_POST[desdel]'";//2
-					mysql_query($sqlr,$linkbd);
+					mysqli_query($linkbd,$sqlr);
 					$sqlr ="DELETE FROM humcomprobante_cab WHERE numerotipo='$_POST[desdel]'";//3
-					mysql_query($sqlr,$linkbd);
+					mysqli_query($linkbd,$sqlr);
 					$sqlr ="DELETE FROM humnomina_det WHERE id_nom='$_POST[desdel]'";//4
-					mysql_query($sqlr,$linkbd);
+					mysqli_query($linkbd,$sqlr);
 					$sqlr ="DELETE FROM humcomprobante_det WHERE numerotipo='$_POST[desdel]'";//5
-					mysql_query($sqlr,$linkbd);
+					mysqli_query($linkbd,$sqlr);
 					$sqlr ="DELETE FROM humnomina_saludpension WHERE id_nom='$_POST[desdel]'";//6
-					mysql_query($sqlr,$linkbd);
+					mysqli_query($linkbd,$sqlr);
 					$sqlr ="DELETE FROM humnominaretenemp WHERE id_nom='$_POST[desdel]'";//7
-					mysql_query($sqlr,$linkbd);
+					mysqli_query($linkbd,$sqlr);
 					$sqlr ="DELETE FROM humnomina_parafiscales WHERE id_nom='$_POST[desdel]'";//8
-					mysql_query($sqlr,$linkbd);
+					mysqli_query($linkbd,$sqlr);
 					$sqlr ="DELETE FROM humnom_presupuestal WHERE id_nom='$_POST[desdel]'";//9
-					mysql_query($sqlr,$linkbd);
+					mysqli_query($linkbd,$sqlr);
 					$sqlr="UPDATE hum_prenomina SET num_liq='' WHERE num_liq='$_POST[desdel]'";//10
-					mysql_query($sqlr,$linkbd);
+					mysqli_query($linkbd,$sqlr);
 				}
 				if($_POST[oculto]=="4")
 				{
 					$sqlr="UPDATE humnomina SET estado='N' WHERE id_nom='$_POST[desdel]'";//1
-					mysql_query($sqlr,$linkbd);
+					mysqli_query($linkbd,$sqlr);
 					$sqlr="UPDATE hum_nom_cdp_rp SET estado='N' WHERE nomina='$_POST[desdel]'";//2
-					mysql_query($sqlr,$linkbd);
+					mysqli_query($linkbd,$sqlr);
 					$sqlr="UPDATE humcomprobante_cab SET estado='0' WHERE numerotipo='$_POST[desdel]'";//3
-					mysql_query($sqlr,$linkbd);
+					mysqli_query($linkbd,$sqlr);
 					$sqlr="UPDATE humnomina_det SET estado='N' WHERE id_nom='$_POST[desdel]'";//4
-					mysql_query($sqlr,$linkbd);
+					mysqli_query($linkbd,$sqlr);
 					$sqlr="UPDATE humcomprobante_det SET estado='0' WHERE numerotipo='$_POST[desdel]'";//5
-					mysql_query($sqlr,$linkbd);
+					mysqli_query($linkbd,$sqlr);
 					$sqlr="UPDATE humnomina_saludpension SET estado='N' WHERE id_nom='$_POST[desdel]'";//6
-					mysql_query($sqlr,$linkbd);
+					mysqli_query($linkbd,$sqlr);
 					$sqlr="UPDATE humnominaretenemp SET estado='N' WHERE id_nom='$_POST[desdel]'";//7
-					mysql_query($sqlr,$linkbd);
+					mysqli_query($linkbd,$sqlr);
 					$sqlr="UPDATE humnomina_parafiscales SET estado='N' WHERE id_nom='$_POST[desdel]'";//8
-					mysql_query($sqlr,$linkbd);
+					mysqli_query($linkbd,$sqlr);
 					$sqlr="UPDATE humnom_presupuestal SET estado='N' WHERE id_nom='$_POST[desdel]'";//9
-					mysql_query($sqlr,$linkbd);
+					mysqli_query($linkbd,$sqlr);
 				}
 				$crit1=" ";
 				$crit2=" ";
 				if ($_POST[numero]!="")
 				$crit1="AND id_nom like '%$_POST[numero]%'";
 				$sqlr="SELECT * FROM humnomina WHERE estado!='' $crit1";
-				$resp = mysql_query($sqlr,$linkbd);
-				$_POST[numtop]=mysql_num_rows($resp);
+				$resp = mysqli_query($linkbd,$sqlr);
+				$_POST[numtop]=mysqli_num_rows($resp);
 				$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
-                if ($_POST['numres']!="-1"){$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; }
+				if ($_POST['numres']!="-1"){$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; }
 				else{$cond2='';}
 				$sqlr="SELECT * FROM humnomina WHERE estado!='' $crit1 ORDER BY id_nom DESC $cond2";
-				$resp = mysql_query($sqlr,$linkbd);
-				$ntr = mysql_num_rows($resp);
+				$resp = mysqli_query($linkbd,$sqlr);
+				$ntr = mysqli_num_rows($resp);
 				$con=1;
 				$numcontrol=$_POST[nummul]+1;
 				if($nuncilumnas==$numcontrol||($_POST['numres']=="-1"))
@@ -194,7 +195,7 @@
 								<option value='30'"; if ($_POST[renumres]=='30'){echo 'selected';} echo ">30</option>
 								<option value='50'"; if ($_POST[renumres]=='50'){echo 'selected';} echo ">50</option>
 								<option value='100'"; if ($_POST[renumres]=='100'){echo 'selected';} echo ">100</option>
-                                <option value='-1'"; if ($_POST[renumres]=='-1'){echo 'selected';} echo ">Todos</option>
+								<option value='-1'"; if ($_POST[renumres]=='-1'){echo 'selected';} echo ">Todos</option>
 							</select>
 						</td>
 					</tr>
@@ -214,25 +215,25 @@
 					</tr>";	
 				$iter='saludo1a';
 				$iter2='saludo2';
-				while ($row =mysql_fetch_row($resp)) 
+				while ($row =mysqli_fetch_row($resp)) 
 				{
 					$con2=$con+ $_POST[numpos];
 					$sqlr2="select count(*) from humnomina_aprobado where estado='S' and id_nom='$row[0]' ";
-					$resp2 = mysql_query($sqlr2,$linkbd);
-					$row2 =mysql_fetch_row($resp2);
+					$resp2 = mysqli_query($linkbd,$sqlr2);
+					$row2 = mysqli_fetch_row($resp2);
 					$conc=$row2[0];
 					$sqlrp="SELECT nombre FROM humperiodos WHERE id_periodo='$row[2]'";
-					$rowp =mysql_fetch_row(mysql_query($sqlrp,$linkbd));
+					$rowp =mysqli_fetch_row(mysqli_query($linkbd,$sqlrp));
 					$vmes=ucwords(strftime('%B',mktime (0,0,0,$row[3],1,$row[7])));	
 					if ($row[6]!='')
 					{
 						$sqlrcc="SELECT nombre from centrocosto where id_cc='$row[6]' ORDER BY ID_CC	";
-						$rowcc =mysql_fetch_row(mysql_query($sqlrcc,$linkbd));	
+						$rowcc =mysqli_fetch_row(mysqli_query($linkbd,$sqlrcc));
 						$vcc=$rowcc[0];
 					}
 					else{$vcc='TODOS';}
 					$sqlrdel="SELECT IF((SELECT id_nom from humnomina_aprobado where id_nom='$row[0]'),'SI','NO');";
-					$rowdel =mysql_fetch_row(mysql_query($sqlrdel,$linkbd));
+					$rowdel =mysqli_fetch_row(mysqli_query($linkbd,$sqlrdel));
 					if($rowdel[0]=="NO"){$imganu="src='imagenes/anular.png' title='Anular' onClick='botanular(\"$row[0]\");'";}
 					else {$imganu="src='imagenes/anulard.png' title='No se puede Anular'";}
 					switch ($row[8]) 
@@ -242,7 +243,7 @@
 						case "N":	$imgsem="src='imagenes/sema_rojoON.jpg' title='Anulada'";
 					}
 					$sqlrdes="SELECT IF((SELECT id from hum_nom_cdp_rp where nomina='$row[0]' AND (cdp='0' OR cdp='' OR cdp IS NULL)),'SI','NO');";
-					$rowdes =mysql_fetch_row(mysql_query($sqlrdes,$linkbd));
+					$rowdes =mysqli_fetch_row(mysqli_query($linkbd,$sqlrdes));
 					$conid=selconsecutivo('humnomina','id_nom')-1;
 					//if($conid==$row[0] && $rowdes[0]=="SI")
 					if($rowdes[0] == "SI")

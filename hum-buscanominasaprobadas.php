@@ -1,18 +1,18 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-  require "comun.inc";
-  require "funciones.inc"; 
-  session_start();
-  $linkbd=conectar_bd();  
-  cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-  header("Cache-control: private"); // Arregla IE 6
-  date_default_timezone_set("America/Bogota");
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+	require "comun.inc";
+	require "funciones.inc"; 
+	session_start();
+	$linkbd -> set_charset("utf8");
+	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-        <meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=9">
         <title>:: IDEAL 10 - Gesti&oacute;n humana</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -52,7 +52,7 @@
 			function fundeshacer(coddes)
 			{
 				document.getElementById('descod').value=coddes;
-				despliegamodalm('visible','4','Esta seguro de deshacer la aprobación de la nomina Nº:'+coddes,'1');
+				despliegamodalm('visible','4','Esta seguro de deshacer la aprobaciÃ³n de la nomina NÂº:'+coddes,'1');
 			}
 		</script>
 		<?php titlepag();?>
@@ -108,33 +108,43 @@
 					if($_POST[oculto]=="3")
 					{
 						$sqlr ="DELETE FROM humnomina_aprobado WHERE id_nom='$_POST[descod]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr ="DELETE FROM pptocomprobante_cab WHERE numerotipo='$_POST[descod]' AND tipo_comp='9'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr ="DELETE FROM pptocomprobante_det WHERE numerotipo='$_POST[descod]' AND tipo_comp='9'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="UPDATE humnomina SET estado='S' WHERE id_nom='$_POST[descod]'"; 
-	 					mysql_query($sqlr,$linkbd);
+	 					mysqli_query($linkbd,$sqlr);
 						$sqlr="UPDATE humnom_presupuestal SET estado='S' WHERE id_nom='$_POST[descod]'";
-	 					mysql_query($sqlr,$linkbd);
+	 					mysqli_query($linkbd,$sqlr);
 						$sqlr ="DELETE FROM comprobante_cab WHERE numerotipo='$_POST[descod]' AND tipo_comp='4'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr ="DELETE FROM comprobante_det WHERE numerotipo='$_POST[descod]' AND tipo_comp='4'";
-						mysql_query($sqlr,$linkbd);
-						echo"<script>despliegamodalm('visible','3','Se Deshizo la aprobación de la nomina Nº:$_POST[descod]');</script>";
+						mysqli_query($linkbd,$sqlr);
+						echo"<script>despliegamodalm('visible','3','Se Deshizo la aprobaciÃ³n de la nomina NÂº:$_POST[descod]');</script>";
 					}
 					$crit1=" ";
 					$crit2=" ";
-					if ($_POST[numero]!=""){$crit1="and humnomina.id_nom like '%$_POST[numero]%'";}
-					if ($_POST[nombre]!=""){$crit2="and humnomina.mes like '%$_POST[nombre]%' ";}
-					$sqlr="select humnomina.id_nom, humnomina_aprobado.id_aprob, humnomina.fecha, humnomina.fecha, humnomina_aprobado.id_rp, humnomina.mes, humnomina.vigencia, humnomina_aprobado.estado from humnomina,humnomina_aprobado where humnomina.id_nom=humnomina_aprobado.id_nom and  humnomina_aprobado.estado='S' $crit1 $crit2";
-					$resp = mysql_query($sqlr,$linkbd);
-					$_POST[numtop]=mysql_num_rows($resp);
+					if ($_POST[numero]!=""){$crit1="and T1.id_nom like '%$_POST[numero]%'";}
+					if ($_POST[nombre]!=""){$crit2="and T1.mes like '%$_POST[nombre]%' ";}
+					$sqlr="
+					SELECT T1.id_nom, T2.id_aprob, T1.fecha, T1.fecha, T2.id_rp, T1.mes, T1.vigencia, T2.estado
+					FROM humnomina AS T1
+					INNER JOIN humnomina_aprobado AS T2
+					ON T1.id_nom = T2.id_nom
+					WHERE T2.estado='S' $crit1 $crit2";
+					$resp = mysqli_query($linkbd,$sqlr);
+					$_POST[numtop]=mysqli_num_rows($resp);
 					$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
-                    if ($_POST['numres']!="-1"){$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; }
-				    else{$cond2='';}
-					$sqlr="select humnomina.id_nom, humnomina_aprobado.id_aprob, humnomina.fecha, humnomina.fecha, humnomina_aprobado.id_rp, humnomina.mes, humnomina.vigencia, humnomina_aprobado.estado from humnomina,humnomina_aprobado where humnomina.id_nom=humnomina_aprobado.id_nom and  humnomina_aprobado.estado='S' $crit1 $crit2 order by humnomina.id_nom $cond2";
-					$resp = mysql_query($sqlr,$linkbd);
+					if ($_POST['numres']!="-1"){$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; }
+					else{$cond2='';}
+					$sqlr="
+					SELECT T1.id_nom, T2.id_aprob, T1.fecha, T1.fecha, T2.id_rp, T1.mes, T1.vigencia, T2.estado 
+					FROM humnomina AS T1
+					INNER JOIN humnomina_aprobado AS T2
+					ON T1.id_nom = T2.id_nom
+					WHERE T2.estado='S' $crit1 $crit2 ORDER BY T1.id_nom DESC $cond2";
+					$resp = mysqli_query($linkbd,$sqlr);
 					$con=1;
 					$numcontrol=$_POST[nummul]+1;
 					if(($nuncilumnas==$numcontrol)||($_POST[numres]=="-1"))
@@ -168,9 +178,9 @@
 									<option value='30'"; if ($_POST[renumres]=='30'){echo 'selected';} echo ">30</option>
 									<option value='50'"; if ($_POST[renumres]=='50'){echo 'selected';} echo ">50</option>
 									<option value='100'"; if ($_POST[renumres]=='100'){echo 'selected';} echo ">100</option>
-                                    <option value='-1'"; if ($_POST[renumres]=='-1'){echo 'selected';} echo ">Todos</option>
-								  </select>
-							  </td>
+									<option value='-1'"; if ($_POST[renumres]=='-1'){echo 'selected';} echo ">Todos</option>
+								</select>
+							</td>
 						</tr>
 						<tr><td colspan='11'>Nominas Encontradas: $_POST[numtop]</td></tr>
 						<tr>
@@ -188,11 +198,11 @@
 						</tr>";	
 					$iter='saludo1a';
 					$iter2='saludo2';
-					while ($row =mysql_fetch_row($resp)) 
+					while ($row =mysqli_fetch_row($resp)) 
  					{
 						$sqlreg="SELECT id_egreso FROM tesoegresosnomina WHERE id_orden='$row[0]' AND estado='S'";
-						$respeg = mysql_query($sqlreg,$linkbd);
-						$numegr=mysql_num_rows($respeg);
+						$respeg = mysqli_query($linkbd,$sqlreg);
+						$numegr=mysqli_num_rows($respeg);
 						
 						if ($numegr==0)
 						{ 

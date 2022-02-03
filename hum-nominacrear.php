@@ -5,7 +5,6 @@
 	require 'funciones.inc';
 	require 'funcionesnomima.inc';
 	require 'validaciones.inc';
-	
 	sesion();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
