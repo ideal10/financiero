@@ -2095,7 +2095,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 										$dd = $_POST['ddescuentos'][$x];
 
 										$sqlr = "select * from tesoretenciones, tesoretenciones_det where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.id='".$dd."'";
-										
+										//echo $sqlr."<br>";
 										$resdes = mysqli_query($linkbd_V7, $sqlr);
 										$valordes = 0;
 										while($rowdes = mysqli_fetch_assoc($resdes))
@@ -2124,15 +2124,16 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 											//$valorDescuentosDebito += $valordes;
 											$nomDescuento = $_POST['dndescuentos'][$x];
 											//$cc = $_POST['cc'];
-											$sec_presu = intval($_POST['dseccion_presupuestal'][$x]);
-											$sqlrCc = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE (id_sp = $sec_presu OR id_sp = '".$_POST['dseccion_presupuestal'][$x]."')";
+											$sec_presu = intval($_POST['dseccion_presupuestal'][$j]);
+											$sqlrCc = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE (id_sp = $sec_presu OR id_sp = '".$_POST['dseccion_presupuestal'][$j]."')";
 											$resCc = mysqli_query($linkbd_V7, $sqlrCc);
-											$rowCc = mysqli_fetch_assoc($resCc);
+											$rowCc = mysqli_fetch_row($resCc);
 											$cc = $rowCc[0];
-
+											//echo $cc."<br>";
 											$codigoRetencion = 0;
 											$rest = 0;
 											$codigoCausa = 0;
+											
 											if ($_POST['medioDePago']!='1')
 											{
 												//concepto contable //********************************************* */
@@ -2145,7 +2146,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 												}
 
 												$sqlr = "select * from conceptoscontables_det where codigo='".$rowdes['conceptocausa']."' and modulo='".$rowdes['modulo']."' and cc='".$cc."' and tipo='$rest' and fechainicial='".$_POST['fechacausa']."'";	
-												//echo $sqlr." hoal <br>";
+												
 												$rst = mysqli_query($linkbd_V7, $sqlr);
 												$row1 = mysqli_fetch_assoc($rst);
 												if($row1['cuenta'] != '' && $valordes>0)
@@ -2309,7 +2310,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 									$sec_presu = intval($_POST['dseccion_presupuestal'][$x]);
 									$sqlrCc = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE (id_sp = $sec_presu OR id_sp = '".$_POST['dseccion_presupuestal'][$x]."')";
 									$resCc = mysqli_query($linkbd_V7, $sqlrCc);
-									$rowCc = mysqli_fetch_assoc($resCc);
+									$rowCc = mysqli_fetch_row($resCc);
 									$cc = $rowCc[0];
 									if($_POST['dvalores'][$x] > 0 && $_POST['cuentaCredito'][$x] != 'N/A')
 									{
@@ -2370,7 +2371,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 										$sec_presu = intval($_POST['dseccion_presupuestal'][$x]);
 										$sqlrCc = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE (id_sp = $sec_presu OR id_sp = '".$_POST['dseccion_presupuestal'][$x]."')";
 										$resCc = mysqli_query($linkbd_V7, $sqlrCc);
-										$rowCc = mysqli_fetch_assoc($resCc);
+										$rowCc = mysqli_fetch_row($resCc);
 										$cc = $rowCc[0];
 
 										$sqlr = "insert into tesoordenpago_det (id_orden,cuentap,cc,valor,estado,tipo_mov,vigencia,fuente,productoservicio, indicador_producto, medio_pago, codigo_vigenciag, bpim,seccion_presupuestal, tipo_gasto, divipola, chip) values ($idorden,'".$_POST['dcuentas'][$x]."','".$cc."',".$_POST['dvalores'][$x].",'S','201',".$vigusu.",'".$_POST['drecursos'][$x]."','".$_POST['productoServicio'][$x]."', '".$_POST['indicador_producto'][$x]."', '".$_POST['medio_pago'][$x]."', '".$_POST['dvigenciaGasto'][$x]."', '".$_POST['bpim'][$x]."', '".$_POST['dseccion_presupuestal'][$x]."', '".$_POST['dtipo_gasto'][$x]."', '".$_POST['ddivipola'][$x]."', '".$_POST['dchip'][$x]."')";
