@@ -334,7 +334,7 @@ $check3='checked';
 	$_POST[dvalores]=array();
 
 	$linkbd=conectar_bd();
-	$sqlr="select *from tesopredios where cedulacatastral=".$_POST[codcat]." ";
+	$sqlr="select *from tesopredios where cedulacatastral='".$_POST[codcat]."' ";
 	//echo "s:$sqlr";
 	$res=mysql_query($sqlr,$linkbd);
 	while($row=mysql_fetch_row($res)){
