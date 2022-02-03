@@ -412,10 +412,10 @@
 			$row1 = mysqli_fetch_row($res1);
 			if($numprogramatico != '')
 			{
-				$sqltt="SELECT id_cuanta FROM ccpet_cuentasectores WHERE id_sector = '$numprogramatico'"
+				$sqltt="SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector = '$numprogramatico'";
 				$restt = mysqli_query($linkbd,$sqltt);
 				$rowtt = mysqli_fetch_row($restt);
-				$consl = "AND cuenta LIKE '%$rowtt[0]'";
+				$consl = "AND cuenta LIKE '$rowtt[0]%'";
 			}
 			else {$consl = "";}
 			
