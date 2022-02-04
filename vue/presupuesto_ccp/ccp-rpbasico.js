@@ -254,7 +254,6 @@ var app = new Vue({
 
             axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=buscarSiEsDeNomina&cdp=' + this.cdp + '&vigencia=' + this.vigencia)
                 .then((response) => {
-                    console.log(response.data.cdpDeNomina);
                     if(response.data.cdpDeNomina){
                         this.checked = 'checked';
                     }else{
@@ -356,6 +355,7 @@ var app = new Vue({
                         
                         axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=guardarRp', formData)
                         .then((response) => {
+                            console.log(response.data);
                             if(response.data.insertaBien){
                                 Swal.fire({
                                     position: 'top-end',

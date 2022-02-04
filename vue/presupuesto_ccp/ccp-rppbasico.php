@@ -4,6 +4,8 @@
     require '../../funciones.inc';
     require 'funcionesccp.inc.php';
 
+    session_start();
+
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
@@ -190,7 +192,7 @@
 			mysqli_query($linkbd, $sqlrRp);
         }
 
-        $sqlrBanco = "INSERT INTO ccpetrp_banco(vigencia, consvigencia, banco, estado) VALUES('".$_POST["vigencia"]."', '".$_POST["consecutivo"]."', '".$_POST["banco"]."', 'S')";
+        $sqlrBanco = "INSERT INTO ccpetrp_banco(vigencia, consvigencia, banco, estado) VALUES('".$_POST["vigencia"]."', '".$_POST["consecutivo"]."', '".$_POST["banco"]."', 'S')";echo $sqlr;
         mysqli_query($linkbd, $sqlrBanco);
 
         $sqlr = "INSERT INTO ccpetrp (vigencia, consvigencia, idcdp, estado, fecha, tercero, valor, saldo, contrato, vigenciacdp, tipo_mov, detalle, user) VALUES ('".$_POST["vigencia"]."', '".$_POST["consecutivo"]."', '".$_POST["cdp"]."', '$estado', '$fechaf', '".$_POST["tercero"]."', '".$_POST["totalRp"]."', '".$_POST["totalRp"]."', '".$_POST["contrato"]."', '".$_POST["vigencia"]."', '".$_POST["tipoDeMovimiento"]."', '".$_POST["objeto"]."', '$user')";
