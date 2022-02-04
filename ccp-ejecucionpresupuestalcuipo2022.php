@@ -1361,10 +1361,10 @@
 								</script>";
 							}
 							//DISPONIBILIDAD (CDP)
-							/*{
+							{
 								$cx = 0;
 								$sqlcdp = "
-								SELECT T1.consvigencia, T1.productoservicio, T1.fuente, T1.valor, T1.medio_pago,T1.codigo_politicap, T1.bpim, T1.indicador_producto, T1.tipo_mov, T1.codigo_vigenciag
+								SELECT T1.consvigencia, T1.productoservicio, T1.fuente, T1.valor, T1.medio_pago,T1.codigo_politicap, T1.bpim, T1.indicador_producto, T1.tipo_mov, T1.codigo_vigenciag, T1.seccion_presupuestal
 								FROM ccpetcdp_detalle AS T1
 								INNER JOIN ccpetcdp AS T2
 								ON T1.consvigencia = T2.consvigencia AND T1.vigencia = T2.vigencia AND T1.tipo_mov = T2.tipo_mov AND T1.cuenta = '$rowcta[0]'
@@ -1378,7 +1378,7 @@
 									$numerocuenta[] = $rowcta[0];
 									$nombrecuenta[] = $rowcta[1];
 									$unidadejecutora[] = $rowredglobal[0];
-									$secpresupuestal[] = '';
+									$secpresupuestal[] = $rowcdp[10];
 									if($rowcdp[9]==''){$vigenciagasto[] = 1;}
 									else {$vigenciagasto[] = $rowcdp[9];}
 									if($rowcdp[7] != '' && $rowcdp[7] != null)
@@ -1460,12 +1460,12 @@
 									document.getElementById('progreso2').style.display='none';
 									document.getElementById('titulosubproceso').innerHTML='';
 								</script>";
-							}*/
+							}
 							//COMPROMISOS (RP)
-							/*{
+							{
 								$cx=0;
 								$sqlrp = "
-								SELECT T1.consvigencia, T1.productoservicio, T1.fuente, T1.valor, T1.medio_pago,T1.codigo_politicap, T1.bpim, T1.indicador_producto, T1.tipo_mov, T1.codigo_vigenciag, T2.idcdp
+								SELECT T1.consvigencia, T1.productoservicio, T1.fuente, T1.valor, T1.medio_pago,T1.codigo_politicap, T1.bpim, T1.indicador_producto, T1.tipo_mov, T1.codigo_vigenciag, T2.idcdp, T1.seccion_presupuestal
 								FROM ccpetrp_detalle AS T1
 								INNER JOIN ccpetrp AS T2
 								ON T1.consvigencia = T2.consvigencia AND T1.vigencia = T2.vigencia AND T1.tipo_mov = T2.tipo_mov
@@ -1479,7 +1479,7 @@
 									$numerocuenta[] = $rowcta[0];
 									$nombrecuenta[] = $rowcta[1];
 									$unidadejecutora[] = $rowredglobal[0];
-									$secpresupuestal[] = '';
+									$secpresupuestal[] = $rowrp[11];
 									if($rowrp[9]==''){$vigenciagasto[] = 1;}
 									else {$vigenciagasto[] = $rowrp[9];}
 									if($rowrp[7] != '' && $rowrp[7] != null)
@@ -1560,12 +1560,12 @@
 									document.getElementById('progreso2').style.display='none';
 									document.getElementById('titulosubproceso').innerHTML='';
 								</script>";
-							}*/
+							}
 							//OBLIGACIONES CXP
-							/*{
+							{
 								$cx=0;
 								$sqlcxp = "
-								SELECT T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio , T1.fuente, T1.medio_pago, T1.codigo_politicap, T1.tipo_mov, T1.valor, T2.id_rp, T1.codigo_vigenciag
+								SELECT T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio , T1.fuente, T1.medio_pago, T1.codigo_politicap, T1.tipo_mov, T1.valor, T2.id_rp, T1.codigo_vigenciag, T1.seccion_presupuestal
 								FROM tesoordenpago_det AS T1
 								INNER JOIN tesoordenpago AS T2
 								ON T1.id_orden = T2.id_orden AND T1.tipo_mov = T2.tipo_mov
@@ -1579,7 +1579,7 @@
 									$numerocuenta[] = $rowcta[0];
 									$nombrecuenta[] = $rowcta[1];
 									$unidadejecutora[] = $rowredglobal[0];
-									$secpresupuestal[] = '';
+									$secpresupuestal[] = $rowcxp[11];
 									if($rowcxp[10] == ''){$vigenciagasto[] = 1;}
 									else {$vigenciagasto[] = $rowcxp[10];}
 									if($rowcxp[1] != '' && $rowcxp[1] != null)
@@ -1663,12 +1663,12 @@
 									document.getElementById('progreso2').style.display='none';
 									document.getElementById('titulosubproceso').innerHTML='';
 								</script>";
-							}*/
+							}
 							//OBLIGACIONES NOMINA
-							/*{
+							{
 								$cx=0;
 								$sqlcxpnom = "
-								SELECT T1.nomina, T2.indicador, T2.bpin, T2.producto, T2.fuente, T2.medio_pago, T2.valor, T1.rp
+								SELECT T1.nomina, T2.indicador, T2.bpin, T2.producto, T2.fuente, T2.medio_pago, T2.valor, T1.rp, T2.seccion_presupuestal
 								FROM hum_nom_cdp_rp AS T1
 								INNER JOIN humnom_presupuestal AS T2 ON T1.nomina = T2.id_nom
 								INNER JOIN humnomina AS T3 ON T1.nomina = T3.id_nom
@@ -1682,7 +1682,7 @@
 									$numerocuenta[] = $rowcta[0];
 									$nombrecuenta[] = $rowcta[1];
 									$unidadejecutora[] = $rowredglobal[0];
-									$secpresupuestal[] = '';
+									$secpresupuestal[] = $rowcxpnom[8];
 									$vigenciagasto[] = 1;
 									if($rowcxpnom[1] != '' && $rowcxpnom[1] != null)
 									{
@@ -1761,12 +1761,12 @@
 									document.getElementById('progreso2').style.display='none';
 									document.getElementById('titulosubproceso').innerHTML='';
 								</script>";
-							}*/
+							}
 							//PAGOS EGRESOS
-							/*{
+							{
 								$cx=0;
 								$sqlegreso ="
-								SELECT T2.id_egreso, T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio, T1.fuente, T1.medio_pago, T1.codigo_politicap, T2.tipo_mov, T1.valor, T3.id_rp, T1.codigo_vigenciag
+								SELECT T2.id_egreso, T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio, T1.fuente, T1.medio_pago, T1.codigo_politicap, T2.tipo_mov, T1.valor, T3.id_rp, T1.codigo_vigenciag, T1.seccion_presupuestal
 								FROM tesoordenpago_det AS T1
 								INNER JOIN tesoegresos AS T2 ON T1.id_orden = T2.id_orden
 								INNER JOIN tesoordenpago AS T3 ON T1.id_orden = T3.id_orden
@@ -1780,7 +1780,7 @@
 									$numerocuenta[] = $rowcta[0];
 									$nombrecuenta[] = $rowcta[1];
 									$unidadejecutora[] = $rowredglobal[0];
-									$secpresupuestal[] = '';
+									$secpresupuestal[] = $rowegreso[12];
 									if($rowegreso[11] == ''){$vigenciagasto[] = 1;}
 									else {$vigenciagasto[] = $rowegreso[11];}
 									if($rowegreso[2] != '' && $rowegreso[2] != null)
@@ -1864,12 +1864,12 @@
 									document.getElementById('progreso2').style.display='none';
 									document.getElementById('titulosubproceso').innerHTML='';
 								</script>";
-							}*/
+							}
 							//PAGOS EGRESOS NOMINA
-							/*{
+							{
 								$cx = 0;
 								$sqlegresonom ="
-								SELECT T1.id_egreso, T1.id_orden, T2.indicador_producto, T2.bpin, T2.productoservicio, T2.fuente, T2.medio_pago, T2.codigo_politicap, T2.tipo_mov, T2.valordevengado
+								SELECT T1.id_egreso, T1.id_orden, T2.indicador_producto, T2.bpin, T2.productoservicio, T2.fuente, T2.medio_pago, T2.codigo_politicap, T2.tipo_mov, T2.valordevengado, T2.seccion_presupuestal
 								FROM tesoegresosnomina AS T1
 								INNER JOIN tesoegresosnomina_det AS T2
 								ON T1.id_egreso = T2.id_egreso
@@ -1882,7 +1882,7 @@
 									$numerocuenta[] = $rowcta[0];
 									$nombrecuenta[] = $rowcta[1];
 									$unidadejecutora[] = $rowredglobal[0];
-									$secpresupuestal[] = '';
+									$secpresupuestal[] = $rowegresonom[10];
 									$vigenciagasto[] = 1;
 									if($rowegresonom[2] != '' && $rowegresonom[2] != null)
 									{
@@ -1966,7 +1966,7 @@
 										document.getElementById('titulosubproceso').innerHTML='';
 									</script>";
 								}
-							}*/
+							}
 							$porcentaje = $c * 100 / $totalcli;
 							echo"
 							<script>
