@@ -91,7 +91,7 @@
 				<td colspan="3" class="cinta">
                     <a class="mgbt"><img src="imagenes/add2.png"/></a>
 					<a class="mgbt"><img src="imagenes/guardad.png" title="Guardar"/></a>
-					<a href="serv-buscarFacturacion.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+					<a href="serv-buscarLiquidacion.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
 					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
@@ -202,9 +202,6 @@
                         $rowtotal = mysqli_fetch_row($restotal);
 
                         $total = $rowtotal[0] - $rowtotal[1];
-                        $total = ($total / 100);
-                        $total = ceil($total);
-                        $total = $total * 100;
                         
 
                         $subtotal = $cargoFijo + $consumo + $contribucion - $subsidioCargoFijo - $subsidioConsumo - $exoneracion;
@@ -243,6 +240,9 @@
                         $_POST['totalValorServicio']     = $_POST['totalValorServicio'] + $total;
                     }
                                         
+                    $_POST['totalValorServicio'] = ($_POST['totalValorServicio'] / 100);
+                    $_POST['totalValorServicio'] = ceil($_POST['totalValorServicio']);
+                    $_POST['totalValorServicio'] = $_POST['totalValorServicio'] * 100;
                     $_POST['valor_factura'] = number_format($_POST['totalValorServicio'],2,',','.');
                     //Llenado información General de Factura
 
@@ -455,8 +455,8 @@
                     }
                 
                     echo "
-                    <tr class='titulos2'>
-                        <td style='text-align:center;' colspan='2'>Total:</td>
+                    <tr class='titulos2' style='height: 30px;'>
+                        <td style='text-align:center;' colspan='2'>Total Factura:</td>
                         <td style='text-align:center;'>".number_format($_POST['totalCargoFijo'],2,',','.')."</td>
                         <td style='text-align:center;'>".number_format($_POST['totalConsumo'],2,',','.')."</td>
                         <td style='text-align:center;'>".number_format($_POST['totalSubsidioCargoFijo'],2,',','.')."</td>
