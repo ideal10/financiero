@@ -1,4 +1,4 @@
-<?php
+$numnovedad,$row[4],$_POST['tsueldo']<?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 	require_once 'comun.inc';
@@ -1828,7 +1828,7 @@
 							//calcular SENA
 							if($datosnovedad[10] == 'S')
 							{
-								$porcentaje = itemfuncionarios($row[5],'39');
+								$porcentaje = itemfuncionarios($row[5],'38');
 								$listasena[] = $valsena = ceil(($ibcpara*$porcentaje)/10000)*100;
 							}
 							else {$listasena[] = $valsena = 0;}
