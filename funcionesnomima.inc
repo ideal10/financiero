@@ -372,9 +372,184 @@
 
 	class cuentascontablesccpet
 	{
+		public static function cuentadebito_tipomovccpet_2021($tipo,$codfun,$cc,$fecha,$modo,$mpension)
+		{
+			$linkbd=conectar_v7();
+			$tipmov=$tipopresupuesto=$digcuenta='';
+			$sqlrfun="
+			SELECT  GROUP_CONCAT(descripcion ORDER BY valor SEPARATOR '<->')
+			FROM hum_funcionarios 
+			WHERE (item = 'TVINCULACION' OR item = 'TPRESUPUESTO' OR item = 'TPRESUPUESTOPARA' OR item = 'PROYECTOINV') AND estado='S' AND codfun='$codfun'
+			GROUP BY codfun
+			ORDER BY CONVERT(codfun, SIGNED INTEGER)";
+			$respfun = mysqli_query($linkbd,$sqlrfun);
+			$rowfun =mysqli_fetch_row($respfun);
+			$tipos = explode('<->', $rowfun[0]);
+			if($modo=='1')
+			{
+				$tipopresupuesto=$tipos[1];
+				if($tipos[0]=='T')
+				{
+					if($tipos[1]=='F'){$sqlr1="SELECT funtemporal FROM ccpethumvariables WHERE codigo='$tipo'";$tipmov='FT';}
+					else 
+					{
+						$sqlr1="SELECT invtemporal FROM ccpethumvariables WHERE codigo='$tipo'";
+						$tipmov='IT';
+						$sqlrtt="SELECT DISTINCT sector FROM ccpproyectospresupuesto_productos WHERE codproyecto='$tipos[2]'";
+						$resptt = mysqli_query($linkbd,$sqlrtt);
+						$rowtt =mysqli_fetch_row($resptt);
+						$sqlrss="SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector='$rowtt[0]'";
+						$respss = mysqli_query($linkbd,$sqlrss);
+						$rowss =mysqli_fetch_row($respss);
+						$digcuenta=$rowss[0];
+					}
+				}
+				else
+				{
+					if($tipos[1]=='F'){$sqlr1="SELECT funcionamiento FROM ccpethumvariables WHERE codigo='$tipo'";$tipmov='F';}
+					else 
+					{
+						$sqlr1="SELECT inversion FROM ccpethumvariables WHERE codigo='$tipo'";
+						$tipmov='IN';
+						$sqlrtt="SELECT DISTINCT sector FROM ccpproyectospresupuesto_productos WHERE codproyecto='$tipos[2]'";
+						$resptt = mysqli_query($linkbd,$sqlrtt);
+						$rowtt =mysqli_fetch_row($resptt);
+						$sqlrss="SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector='$rowtt[0]'";
+						$respss = mysqli_query($linkbd,$sqlrss);
+						$rowss =mysqli_fetch_row($respss);
+						$digcuenta=$rowss[0];
+					}
+				}
+			}
+			else
+			{
+				if($mpension=='PR'){$mpension='privado';}
+				elseif($mpension=='PB'){$mpension='publico';}
+				elseif($mpension!='N/A'){$mpension='privado';}
+				$tipopresupuesto=$tipos[3];
+				if($tipos[0]=='T')
+				{
+					if($tipos[3]=='F')
+					{
+						$sqlr1="SELECT funcionamientotemp FROM humparafiscalesccpet_det WHERE codigo='$tipo' AND sector='$mpension' AND estado='S'";
+						$tipmov='FT';
+					}
+					else 
+					{
+						$sqlr1="SELECT inversiontemp FROM humparafiscalesccpet_det WHERE codigo='$tipo' AND sector='$mpension' AND estado='S'";
+						$tipmov='IT';
+						$sqlrtt="SELECT DISTINCT sector FROM ccpproyectospresupuesto_productos WHERE codproyecto='$tipos[2]'";
+						$resptt = mysqli_query($linkbd,$sqlrtt);
+						$rowtt =mysqli_fetch_row($resptt);
+						$sqlrss="SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector='$rowtt[0]'";
+						$respss = mysqli_query($linkbd,$sqlrss);
+						$rowss =mysqli_fetch_row($respss);
+						$digcuenta=$rowss[0];
+					}
+				}
+				else
+				{
+					if($tipos[3]=='F')
+					{
+						$sqlr1="SELECT funcionamiento FROM humparafiscalesccpet_det WHERE codigo='$tipo' AND sector='$mpension' AND estado='S'";
+						$tipmov='F';
+					}
+					else 
+					{
+						$sqlr1="SELECT inversion FROM humparafiscalesccpet_det WHERE codigo='$tipo' AND sector='$mpension' AND estado='S'";
+						$tipmov='IN';
+						$sqlrtt="SELECT DISTINCT sector FROM ccpproyectospresupuesto_productos WHERE codproyecto='$tipos[2]'";
+						$resptt = mysqli_query($linkbd,$sqlrtt);
+						$rowtt =mysqli_fetch_row($resptt);
+						$sqlrss="SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector='$rowtt[0]'";
+						$respss = mysqli_query($linkbd,$sqlrss);
+						$rowss =mysqli_fetch_row($respss);
+						$digcuenta=$rowss[0];
+					}
+				}
+			}
+			$res1= mysqli_query($linkbd,$sqlr1);
+			$row1=mysqli_fetch_row($res1);
+			if($digcuenta!=''){$q1tt="AND cuenta LIKE '$digcuenta%'";}
+			else {$q1tt="";}
+			$sqlr2="SELECT cuenta FROM conceptoscontables_det WHERE modulo = '2' AND debito = 'S' AND tipocuenta = 'N' AND codigo = '$row1[0]' AND tipo = '$tipmov' AND cc  = '$cc' $q1tt AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo = '2' AND debito = 'S' AND tipocuenta = 'N' AND codigo = '$row1[0]' AND tipo = '$tipmov' AND cc  = '$cc' $q1tt)";
+			$res2= mysqli_query($linkbd,$sqlr2);
+			$row2=mysqli_fetch_row($res2);
+			if($row2[0]!=''){return $row2[0];}
+			else {return 'Sin Cuenta';}
+		}
+		public static function cuentacredito_tipomovccpet_2021($tipo,$codfun,$cc,$fecha,$modo,$mpension)
+		{
+			$linkbd=conectar_v7();
+			$tipmov=$tipopresupuesto='';
+			$sqlrfun="
+			SELECT  GROUP_CONCAT(descripcion ORDER BY valor SEPARATOR '<->')
+			FROM hum_funcionarios 
+			WHERE (item = 'TVINCULACION' OR item = 'TPRESUPUESTO' OR item = 'TPRESUPUESTOPARA') AND estado='S' AND codfun='$codfun'
+			GROUP BY codfun
+			ORDER BY CONVERT(codfun, SIGNED INTEGER)";
+			$respfun = mysqli_query($linkbd,$sqlrfun);
+			$rowfun =mysqli_fetch_row($respfun);
+			$tipos = explode('<->', $rowfun[0]);
+			if($modo=='1')
+			{
+				$tipopresupuesto=$tipos[1];
+				if($tipos[0]=='T')
+				{
+					if($tipos[1]=='F'){$sqlr1="SELECT funtemporal FROM ccpethumvariables WHERE codigo='$tipo'";$tipmov='FT';}
+					else {$sqlr1="SELECT invtemporal FROM ccpethumvariables WHERE codigo='$tipo'";$tipmov='IT';}
+				}
+				else
+				{
+					if($tipos[1]=='F'){$sqlr1="SELECT funcionamiento FROM ccpethumvariables WHERE codigo='$tipo'";$tipmov='F';}
+					else {$sqlr1="SELECT inversion FROM ccpethumvariables WHERE codigo='$tipo'";$tipmov='IN';}
+				}
+			}
+			else
+			{	
+				if($mpension=='PR'){$mpension='privado';}
+				elseif($mpension=='PB'){$mpension='publico';}
+				elseif($mpension!='N/A'){$mpension='privado';}
+				$tipopresupuesto=$tipos[2];
+				if($tipos[0]=='T')
+				{
+					if($tipos[2]=='F')
+					{
+						$sqlr1="SELECT funcionamientotemp FROM humparafiscalesccpet_det WHERE codigo='$tipo' AND sector='$mpension' AND estado='S'";
+						$tipmov='FT';
+					}
+					else 
+					{
+						$sqlr1="SELECT inversiontemp FROM humparafiscalesccpet_det WHERE codigo='$tipo' AND sector='$mpension' AND estado='S'";
+						$tipmov='IT';
+					}
+				}
+				else
+				{
+					if($tipos[2]=='F')
+					{
+						$sqlr1="SELECT funcionamiento FROM humparafiscalesccpet_det WHERE codigo='$tipo' AND sector='$mpension' AND estado='S'";
+						$tipmov='F';
+					}
+					else 
+					{
+						$sqlr1="SELECT inversion FROM humparafiscalesccpet_det WHERE codigo='$tipo' AND sector='$mpension' AND estado='S'";
+						$tipmov='IN';
+					}
+				}
+			}
+			$res1= mysqli_query($linkbd,$sqlr1);
+			$row1=mysqli_fetch_row($res1);
+			$sqlr2="SELECT cuenta FROM conceptoscontables_det WHERE modulo = '2' AND credito = 'S' AND tipocuenta = 'N' AND codigo = '$row1[0]' AND tipo = '$tipmov' AND cc  = '$cc' AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo = '2' AND credito = 'S' AND tipocuenta = 'N' AND codigo = '$row1[0]' AND tipo = '$tipmov' AND cc  = '$cc')";
+			$res2= mysqli_query($linkbd,$sqlr2);
+			$row2=mysqli_fetch_row($res2);
+			if($row2[0]!=''){return $row2[0];}
+			else {return 'Sin Cuenta';}
+		}
 		public static function cuentadebito_tipomovccpet($tipo,$codfun,$cc,$fecha,$modo,$mpension,$nomina,$conceptonom)
 		{
 			$linkbd = conectar_v7();
+			$linkbd -> set_charset("utf8");
 			$tipopagovin = buscartipovinculacion($nomina, $conceptonom, $codfun);
 			//$nunproyecto = itemfuncionarios($codfun,'31');
 			$numprogramatico  = '';
@@ -739,5 +914,14 @@
 		$tipos[0] = $row[0];
 		$tipos[1] = $row[1];
 		return $tipos;
+	}
+	function cambiocodigosnomina($codentrada)
+	{
+		switch ($codentrada)
+		{
+			case 'PR':	$codsalida = 25;break;
+			case 'SR':	$codsalida = 26;break;
+		}
+		return $codsalida;
 	}
 ?>

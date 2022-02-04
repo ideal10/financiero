@@ -317,7 +317,8 @@
 					{
 						$ctaconcepto=$ctacont='';
 						//Cuenta debito salario empleado
-						$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($row[19],$row[21],$row[18],$_POST['fechafi'],'1','');
+						echo "($row[19],$row[21],$row[18],".$_POST['fechafi'].",'1','')";
+						$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet_2021($row[19],$row[21],$row[18],$_POST['fechafi'],'1','');
 						$nresul=buscacuenta($ctacont);
 						$nomceunta=nombrevariblespagonomina($row[19]);
 						if($ctacont=='Sin Cuenta'){$estilo='background-color: yellow;';}
@@ -348,7 +349,7 @@
 						$iter2=$aux;
 						$con+=1;
 						//Cuenta credito salario empleado
-						$ctaconcepto=cuentascontablesccpet::cuentacredito_tipomovccpet($row[19],$row[21],$row[18],$_POST['fechafi'],'1','');
+						$ctaconcepto=cuentascontablesccpet::cuentacredito_tipomovccpet_2021($row[19],$row[21],$row[18],$_POST['fechafi'],'1','');
 						$nresul=buscacuenta($ctaconcepto);
 						if($ctaconcepto==='Sin Cuenta'){$estilo='background-color: yellow;';}
 						else{$estilo="";}
@@ -382,7 +383,7 @@
 					{
 						$ctaconcepto=$ctacont='';
 						//Cuenta debito salud empleado
-						$ctacont=cuentascontablesccpet::cuentacredito_tipomovccpet($row[19],$row[21],$row[18],$_POST['fechafi'],'1','');
+						$ctacont=cuentascontablesccpet::cuentacredito_tipomovccpet_2021($row[19],$row[21],$row[18],$_POST['fechafi'],'1','');
 						$nresul=buscacuenta($ctacont);
 						if($ctacont=='Sin Cuenta'){$estilo='background-color: yellow;';}
 						else{$estilo="";}
@@ -412,7 +413,7 @@
 						$iter2=$aux;
 						$con+=1;
 						//Cuenta credito salud empleado
-						$ctaconcepto=cuentascontablesccpet::cuentacredito_tipomovccpet($_POST['psalud_empleado'],$row[21],$row[18],$_POST['fechafi'],'2','N/A');
+						$ctaconcepto=cuentascontablesccpet::cuentacredito_tipomovccpet_2021($_POST['psalud_empleado'],$row[21],$row[18],$_POST['fechafi'],'2','N/A');
 						$nresul=buscacuenta($ctaconcepto);
 						$epsnit=buscadatofuncionario($row[0],'NUMEPS');
 						$epsnom=buscadatofuncionario($row[0],'NOMEPS');
@@ -448,7 +449,7 @@
 					{
 						$ctaconcepto=$ctacont='';
 						//Cuenta debito pension empleado
-						$ctacont=cuentascontablesccpet::cuentacredito_tipomovccpet($row[19],$row[21],$row[18],$_POST['fechafi'],'1','');
+						$ctacont=cuentascontablesccpet::cuentacredito_tipomovccpet_2021($row[19],$row[21],$row[18],$_POST['fechafi'],'1','');
 						$nresul=buscacuenta($ctacont);
 						if($ctacont=='Sin Cuenta'){$estilo='background-color: yellow;';}
 						else{$estilo="";}
@@ -478,7 +479,7 @@
 						$iter2=$aux;
 						$con+=1;
 						//Cuenta credito pension empleado
-						$ctaconcepto=cuentascontablesccpet::cuentacredito_tipomovccpet($_POST['ppension_empleado'],$row[21],$row[18],$_POST['fechafi'],'2','N/A');
+						$ctaconcepto=cuentascontablesccpet::cuentacredito_tipomovccpet_2021($_POST['ppension_empleado'],$row[21],$row[18],$_POST['fechafi'],'2','N/A');
 						$nresul=buscacuenta($ctaconcepto);
 						$epsnit=buscadatofuncionario($row[0],'NUMAFP');
 						$epsnom=buscadatofuncionario($row[0],'NOMAFP');
@@ -514,7 +515,7 @@
 					{
 						$ctaconcepto=$ctacont='';
 						//Cuenta debito fondo solidaridad
-						$ctacont=cuentascontablesccpet::cuentacredito_tipomovccpet($row[19],$row[21],$row[18],$_POST['fechafi'],'1','');
+						$ctacont=cuentascontablesccpet::cuentacredito_tipomovccpet_2021($row[19],$row[21],$row[18],$_POST['fechafi'],'1','');
 						$nresul=buscacuenta($ctacont);
 						if($ctacont=='Sin Cuenta'){$estilo='background-color: yellow;';}
 						else{$estilo="";}
@@ -544,7 +545,7 @@
 						$iter2=$aux;
 						$con+=1;
 						//Cuenta credito fondo solidaridad
-						$ctaconcepto=cuentascontablesccpet::cuentacredito_tipomovccpet($_POST['pbfsol'],$row[21],$row[18],$_POST['fechafi'],'2','N/A');
+						$ctaconcepto=cuentascontablesccpet::cuentacredito_tipomovccpet_2021($_POST['pbfsol'],$row[21],$row[18],$_POST['fechafi'],'2','N/A');
 						$nresul=buscacuenta($ctaconcepto);
 						$epsnit=buscadatofuncionario($row[0],'NUMAFP');
 						$epsnom=buscadatofuncionario($row[0],'NOMAFP');
@@ -586,7 +587,7 @@
 						{
 							//debito
 							$ctaconcepto=$ctacont='';
-							$ctacont=cuentascontablesccpet::cuentacredito_tipomovccpet($rowd1[2],$row[21],$row[18],$_POST['fechafi'],'1','');
+							$ctacont=cuentascontablesccpet::cuentacredito_tipomovccpet_2021($rowd1[2],$row[21],$row[18],$_POST['fechafi'],'1','');
 							$nresul=buscacuenta($ctacont);
 							$sqlrdes="SELECT nombre FROM humvariables WHERE estado='S' AND codigo='$row[19]'";
 							$resdes = mysqli_query($linkbd,$sqlrdes);
@@ -666,7 +667,7 @@
 						$epsnit=buscadatofuncionario($row[0],'NUMEPS');
 						$epsnom=buscadatofuncionario($row[0],'NOMEPS');
 						//Cuenta debito salud empleador
-						$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($_POST['psalud_empleador'],$row[21],$row[18],$_POST['fechafi'],'2','N/A');
+						$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet_2021($_POST['psalud_empleador'],$row[21],$row[18],$_POST['fechafi'],'2','N/A');
 						$nresul=buscacuenta($ctacont);
 						if($ctacont=='Sin Cuenta'){$estilo='background-color: yellow;';}
 						else{$estilo="";}
@@ -696,7 +697,7 @@
 						$iter2=$aux;
 						$con+=1;
 						//Cuenta credito salud empleador
-						$ctaconcepto=cuentascontablesccpet::cuentacredito_tipomovccpet($_POST['psalud_empleador'],$row[21],$row[18],$_POST['fechafi'],'2','N/A');
+						$ctaconcepto=cuentascontablesccpet::cuentacredito_tipomovccpet_2021($_POST['psalud_empleador'],$row[21],$row[18],$_POST['fechafi'],'2','N/A');
 						$nresul=buscacuenta($ctaconcepto);
 						if($ctaconcepto==='Sin Cuenta'){$estilo='background-color: yellow;';}
 						else{$estilo="";}
@@ -732,7 +733,7 @@
 						$epsnit=buscadatofuncionario($row[0],'NUMAFP');
 						$epsnom=buscadatofuncionario($row[0],'NOMAFP');
 						//Cuenta debito pension empleador
-						$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($_POST['ppension_empleador'],$row[21],$row[18],$_POST['fechafi'],'2',$row[16]);
+						$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet_2021($_POST['ppension_empleador'],$row[21],$row[18],$_POST['fechafi'],'2',$row[16]);
 						$nresul=buscacuenta($ctacont);
 						if($ctacont=='Sin Cuenta'){$estilo='background-color: yellow;';}
 						else{$estilo="";}
@@ -762,7 +763,7 @@
 						$iter2=$aux;
 						$con+=1;
 						//Cuenta credito pension empleador
-						$ctaconcepto=cuentascontablesccpet::cuentacredito_tipomovccpet($_POST['ppension_empleador'],$row[21],$row[18],$_POST['fechafi'],'2',$row[16]);
+						$ctaconcepto=cuentascontablesccpet::cuentacredito_tipomovccpet_2021($_POST['ppension_empleador'],$row[21],$row[18],$_POST['fechafi'],'2',$row[16]);
 						$nresul=buscacuenta($ctaconcepto);
 						if($ctaconcepto==='Sin Cuenta'){$estilo='background-color: yellow;';}
 						else{$estilo="";}
@@ -798,7 +799,7 @@
 						$epsnit=buscadatofuncionario($row[0],'NUMARL');
 						$epsnom=buscadatofuncionario($row[0],'NOMARL');
 						//Cuenta debito ARL empleador
-						$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($_POST['parp'],$row[21],$row[18],$_POST['fechafi'],'2','N/A');
+						$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet_2021($_POST['parp'],$row[21],$row[18],$_POST['fechafi'],'2','N/A');
 						$nresul=buscacuenta($ctacont);
 						if($ctacont=='Sin Cuenta'){$estilo='background-color: yellow;';}
 						else{$estilo="";}
@@ -828,7 +829,7 @@
 						$iter2=$aux;
 						$con+=1;
 						//Cuenta credito ARL empleado
-						$ctaconcepto=cuentascontablesccpet::cuentacredito_tipomovccpet($_POST['parp'],$row[21],$row[18],$_POST['fechafi'],'2','N/A');
+						$ctaconcepto=cuentascontablesccpet::cuentacredito_tipomovccpet_2021($_POST['parp'],$row[21],$row[18],$_POST['fechafi'],'2','N/A');
 						$nresul=buscacuenta($ctaconcepto);
 						if($ctaconcepto==='Sin Cuenta'){$estilo='background-color: yellow;';}
 						else{$estilo="";}
@@ -866,7 +867,7 @@
 						$nitparafiscal=$_POST['cajacomp'];
 						$valparafiscal=$row[11];
 						//Cuenta debito Caja de compensaci�n familiar
-						$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal,$row[21],$row[18],$_POST['fechafi'],'2','N/A');
+						$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet_2021($parafiscal,$row[21],$row[18],$_POST['fechafi'],'2','N/A');
 						$nresul=buscacuenta($ctacont);
 						if($ctacont=='Sin Cuenta'){$estilo='background-color: yellow;';}
 						else{$estilo="";}
@@ -896,7 +897,7 @@
 						$iter2=$aux;
 						$con+=1;
 						//Cuenta credito Caja de compensaci�n familiar
-						$ctaconcepto=cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal,$row[21],$row[18],$_POST['fechafi'],'2','N/A');
+						$ctaconcepto=cuentascontablesccpet::cuentacredito_tipomovccpet_2021($parafiscal,$row[21],$row[18],$_POST['fechafi'],'2','N/A');
 						$nresul=buscacuenta($ctaconcepto);
 						if($ctaconcepto==='Sin Cuenta'){$estilo='background-color: yellow;';}
 						else{$estilo="";}
@@ -933,7 +934,7 @@
 						$nitparafiscal=$_POST['sena'];
 						$nomparafiscal=buscatercero($_POST['sena']);
 						//Cuenta debito SENA
-						$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal,$row[21],$row[18],$_POST['fechafi'],'2','N/A');
+						$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet_2021($parafiscal,$row[21],$row[18],$_POST['fechafi'],'2','N/A');
 						$nresul=buscacuenta($ctacont);
 						if($ctacont=='Sin Cuenta'){$estilo='background-color: yellow;';}
 						else{$estilo="";}
@@ -963,7 +964,7 @@
 						$iter2=$aux;
 						$con+=1;
 						//Cuenta credito ICBF
-						$ctaconcepto=cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal,$row[21],$row[18],$_POST['fechafi'],'2','N/A');
+						$ctaconcepto=cuentascontablesccpet::cuentacredito_tipomovccpet_2021($parafiscal,$row[21],$row[18],$_POST['fechafi'],'2','N/A');
 						$nresul=buscacuenta($ctaconcepto);
 						if($ctaconcepto==='Sin Cuenta'){$estilo='background-color: yellow;';}
 						else{$estilo="";}
@@ -1000,7 +1001,7 @@
 						$nomparafiscal=buscatercero($_POST['icbf']);
 						$nitparafiscal=$_POST['icbf'];
 						//Cuenta debito ICBF
-						$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal,$row[21],$row[18],$_POST['fechafi'],'2','N/A');
+						$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet_2021($parafiscal,$row[21],$row[18],$_POST['fechafi'],'2','N/A');
 						$nresul=buscacuenta($ctacont);
 						if($ctacont=='Sin Cuenta'){$estilo='background-color: yellow;';}
 						else{$estilo="";}
@@ -1030,7 +1031,7 @@
 						$iter2=$aux;
 						$con+=1;
 						//Cuenta credito ICBF
-						$ctaconcepto=cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal,$row[21],$row[18],$_POST['fechafi'],'2','N/A');
+						$ctaconcepto=cuentascontablesccpet::cuentacredito_tipomovccpet_2021($parafiscal,$row[21],$row[18],$_POST['fechafi'],'2','N/A');
 						$nresul=buscacuenta($ctaconcepto);
 						if($ctaconcepto==='Sin Cuenta'){$estilo='background-color: yellow;';}
 						else{$estilo="";}
@@ -1067,7 +1068,7 @@
 						$nitparafiscal=$_POST['iti'];
 						$nomparafiscal=buscatercero($_POST['iti']);
 						//Cuenta debito Inst tecnicos 
-						$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal,$row[21],$row[18],$_POST['fechafi'],'2','N/A');
+						$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet_2021($parafiscal,$row[21],$row[18],$_POST['fechafi'],'2','N/A');
 						$nresul=buscacuenta($ctacont);
 						if($ctacont=='Sin Cuenta'){$estilo='background-color: yellow;';}
 						else{$estilo="";}
@@ -1097,7 +1098,7 @@
 						$iter2=$aux;
 						$con+=1;
 						//Cuenta credito Inst tecnicos 
-						$ctaconcepto=cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal,$row[21],$row[18],$_POST['fechafi'],'2','N/A');
+						$ctaconcepto=cuentascontablesccpet::cuentacredito_tipomovccpet_2021($parafiscal,$row[21],$row[18],$_POST['fechafi'],'2','N/A');
 						$nresul=buscacuenta($ctaconcepto);
 						if($ctaconcepto==='Sin Cuenta'){$estilo='background-color: yellow;';}
 						else{$estilo="";}
@@ -1134,7 +1135,7 @@
 						$nitparafiscal=$_POST['esap'];
 						$nomparafiscal=buscatercero($_POST['esap']);
 						//Cuenta debito ESAP
-						$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal,$row[21],$row[18],$_POST['fechafi'],'2','N/A');
+						$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet_2021($parafiscal,$row[21],$row[18],$_POST['fechafi'],'2','N/A');
 						$nresul=buscacuenta($ctacont);
 						if($ctacont=='Sin Cuenta'){$estilo='background-color: yellow;';}
 						else{$estilo="";}
@@ -1164,7 +1165,7 @@
 						$iter2=$aux;
 						$con+=1;
 						//Cuenta credito Inst tecnicos 
-						$ctaconcepto=cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal,$row[21],$row[18],$_POST['fechafi'],'2','N/A');
+						$ctaconcepto=cuentascontablesccpet::cuentacredito_tipomovccpet_2021($parafiscal,$row[21],$row[18],$_POST['fechafi'],'2','N/A');
 						$nresul=buscacuenta($ctaconcepto);
 						if($ctaconcepto==='Sin Cuenta'){$estilo='background-color: yellow;';}
 						else{$estilo="";}
@@ -1213,7 +1214,7 @@
 								$nomdescu=ucwords(strtolower($rowcu[0])); 
 							}
 							//Cuenta debito otras deducciones
-							$ctacont=cuentascontablesccpet::cuentacredito_tipomovccpet($rowd1[2],$row[21],$row[18],$_POST['fechafi'],'1','');
+							$ctacont=cuentascontablesccpet::cuentacredito_tipomovccpet_2021($rowd1[2],$row[21],$row[18],$_POST['fechafi'],'1','');
 							$nresul=buscacuenta($ctacont);
 							if($ctacont=='Sin Cuenta'){$estilo='background-color: yellow;';}
 							else{$estilo="";}
