@@ -19,6 +19,19 @@
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
         <script type="text/javascript" src="css/calendario.js"></script>
+
+        <script>
+            function ponprefijo(cod_usuario, id, nombre)
+			{
+				parent.document.form2.codUsuario.value = cod_usuario;
+				parent.document.form2.idCliente.value = id;
+				parent.document.form2.nombreUsuario.value = nombre;
+				parent.document.form2.codUsuario.focus();
+				
+				parent.despliegamodal2("hidden");
+				
+			} 
+        </script>
 		<?php titlepag();?>
 	</head>
 	<body>
@@ -100,7 +113,7 @@
 
                 //Codigo para paginación
 
-                $queryString = "SELECT C.cod_usuario, C.cod_catastral, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit, DC.direccion, E.descripcion, C.id FROM srvclientes AS C INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero INNER JOIN srvdireccion_cliente AS DC ON C.id = DC.id_cliente INNER JOIN srvestratos AS E ON C.id_estrato = E.id INNER JOIN srvcortes_detalle AS CD ON C.id = CD.id_cliente WHERE CD.id_corte = $corte AND CD.estado_pago = 'P' $crit1 ORDER BY C.cod_usuario ASC $cond2";
+                $queryString = "SELECT C.cod_usuario, C.cod_catastral, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit, DC.direccion, E.descripcion, C.id FROM srvclientes AS C INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero INNER JOIN srvdireccion_cliente AS DC ON C.id = DC.id_cliente INNER JOIN srvestratos AS E ON C.id_estrato = E.id INNER JOIN srvcortes_detalle AS CD ON C.id = CD.id_cliente WHERE CD.id_corte = $corte $crit1 ORDER BY C.cod_usuario ASC $cond2";
                 
                 $resp = mysqli_query($linkbd, $queryString);
                 
@@ -113,7 +126,7 @@
 					$cond2 = " LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
 				}
                 
-				$queryString = "SELECT C.cod_usuario, C.cod_catastral, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit, DC.direccion, E.descripcion, C.id FROM srvclientes AS C INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero INNER JOIN srvdireccion_cliente AS DC ON C.id = DC.id_cliente INNER JOIN srvestratos AS E ON C.id_estrato = E.id INNER JOIN srvcortes_detalle AS CD ON C.id = CD.id_cliente WHERE CD.id_corte = $corte AND CD.estado_pago = 'P' $crit1 ORDER BY C.cod_usuario ASC $cond2";
+				$queryString = "SELECT C.cod_usuario, C.cod_catastral, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit, DC.direccion, E.descripcion, C.id FROM srvclientes AS C INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero INNER JOIN srvdireccion_cliente AS DC ON C.id = DC.id_cliente INNER JOIN srvestratos AS E ON C.id_estrato = E.id INNER JOIN srvcortes_detalle AS CD ON C.id = CD.id_cliente WHERE CD.id_corte = $corte $crit1 ORDER BY C.cod_usuario ASC $cond2";
                 
                 $resp = mysqli_query($linkbd, $queryString);
                 
@@ -181,9 +194,9 @@
                         $nombre = $row[2]. ' ' .$row[3]. ' ' .$row[4]. ' ' .$row[5];
                     }
 
-                    echo '
-                    <tr class="'.$iter.'" ondblclick="parent.respuestaModalBusqueda2(\''.$row[10].'\', \''.$nombre.'\');">
-                    ';
+                    echo" <tr class='$iter' ondblclick=\"javascript:ponprefijo('$row[0]','$row[10]','$nombre')\">
+                    ";
+
                     echo "
                         <td class='icoop'>$row[0]</td>
                         <td class='icoop'>$row[1]</td>
