@@ -201,7 +201,7 @@
 					$iter2='saludo2';
 					while ($row =mysqli_fetch_row($resp))
  					{
-						$sqlreg = "SELECT id_egreso FROM tesoegresosnomina WHERE id_orden='$row[1]' AND estado='S'";
+						$sqlreg = "SELECT id_egreso FROM tesoegresosnomina WHERE id_orden='$row[0]' AND estado='S'";
 						$respeg = mysqli_query($linkbd,$sqlreg);
 						$numegr = mysqli_num_rows($respeg);
 						
