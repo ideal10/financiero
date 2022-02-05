@@ -227,7 +227,9 @@
 						$_POST[codigo]=$row[0];
 						$_POST[codinterno]=$row[6];
                         $_POST[cuenta]=$row[2];
-                        $_POST[ncuenta]=buscaproducto($row[2]);
+						$sqlr1="SELECT titulo FROM ccpetbienestransportables  WHERE grupo='$_POST[cuenta]'";
+ 						$row1 =mysql_fetch_row(mysql_query($sqlr1,$linkbd));
+                        $_POST['ncuenta']= $row1[0];
                         $_POST[grupoinv]=$row[3];
                     	if($row[5]!=""){$_POST[nimagen1]=$row[5];}
 						else {$_POST[nimagen1]="";}
@@ -317,8 +319,8 @@
                      </td>
                      <td style="width:1%;">
                      </td>
-                     <td style="width:30%;position: absolute;">
-       					<div class="mfoto02">
+					<td style="width:30%;" rowspan="4">
+       					<div class="mfoto02" style="float: right;">
                             <img id="imagencm1" src="imagenes/usuario_on.png" style="max-height: 110px;">
                         </div>
        				</td>
@@ -369,10 +371,10 @@
 	           	<tr>
 		           	<td class="saludo1" >.: Codigo UNSPSC: </td>
         			<td width="10%">
-                    	<input type="text" name="cuenta" id="cuenta" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[cuenta]?>" style="width:86%; text-align:right;" onBlur="buscar()"/> <a href="#" onClick="despliegamodal2('visible');"><img src="imagenes/find02.png" style="width:20px;" align="absmiddle" class="icobut"></a>
+						<input type="text" name="cuenta" id="cuenta" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['cuenta']?>" style="width:86%; text-align:center;" class="colordobleclik" ondblclick="despliegamodal2('visible')" onblur="buscar();"/>
 		           	</td>
 		           	<td colspan="5">
-                    	<input type="text" name="ncuenta" id="ncuenta" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[ncuenta]?>" style="width:75%; text-align:right;" readonly/>
+                    	<input type="text" name="ncuenta" id="ncuenta" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[ncuenta]?>" style="width:75%; text-align:center;" readonly/>
 						<input type="button" name="agrega" value=" Agregar Unidad " onClick="agregardetalle()" >
             			<input type="hidden" value="0" name="agregadet" id="agregadet">
 		           	</td>
@@ -541,31 +543,21 @@
              	</table>
 			</div>
             <?php
-            	if($_POST[busqueda]=='1')
+            	if($_POST['busqueda']=='1')
 				{
-					$dosdigitos=substr($_POST[cuenta], 6);
-					if($dosdigitos!="00" && $dosdigitos!="")
-					{
-						$nresul=buscaproducto($_POST[cuenta]);
-						if($nresul!=''){echo"<script>document.form2.ncuenta.value='$nresul';</script>";}
-						else
-						{
-							echo"
+					$sqlr1="SELECT titulo FROM ccpetbienestransportables  WHERE grupo='$_POST[cuenta]'";
+ 					$row1 =mysql_fetch_row(mysql_query($sqlr1,$linkbd));
+					
+					if($row1 != '') {
+						$_POST['ncuenta'] == $row1[0];
+					}
+					else {
+						echo"
 							<script>
-								despliegamodalm('visible','2','C�digo Incorrecto');
+								despliegamodalm('visible','2','Codigo Incorrecto');
 								document.form2.ncuenta.value='';
 								document.form2.cuenta.value='';
 							</script>";
-						}
-					}
-					else
-					{
-						echo"
-						<script>
-							despliegamodalm('visible','2','C�digo Incorrecto');
-							document.form2.ncuenta.value='';
-							document.form2.cuenta.value='';
-						</script>";
 					}
 				}
 

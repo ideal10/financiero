@@ -49,7 +49,7 @@
 			function guardar()
 			{
 				var validacion01=document.getElementById('nombre').value;
-				if (validacion01.trim()!='' && document.getElementById('codigo').value !='' && document.getElementById('concent').value !='' && document.getElementById('concentran').value !='')
+				if (validacion01.trim()!='' && document.getElementById('codigo').value !='' && document.getElementById('concent').value !='')
 				{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
  				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}
 			}
@@ -160,11 +160,11 @@
     		<table class="inicio" align="center" >
       			<tr>
         			<td class="titulos" colspan="6">.: Editar Grupo Inventarios</td>
-                    <td class="cerrar"><a href="inve-principal.php">Cerrar</a></td>
+                    <td class="cerrar" style="width:7%;"><a href="inve-principal.php">&nbsp;Cerrar</a></td
       			</tr>
       			<tr>
-                    <td class="saludo1" style="width:2cm;">.: Codigo:</td>
-                    <td style="width:10%;;">
+                    <td class="tamano01" style="width:5%;">.: Codigo:</td>
+                    <td style="width:10%;">
 	        	    	<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
                     	<input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>" onKeyUp="return tabular(event,this)" style="width:30%;" readonly/>
 	    	            <a href="#" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
@@ -172,18 +172,18 @@
 						<input type="hidden" value="<?php echo $_POST[minimo]?>" name="minimo" id="minimo">
 						<input type="hidden" value="<?php echo $_POST[codrec]?>" name="codrec" id="codrec">
                    	</td>
-                    <td class="saludo1" style="width:4.5cm;">.: Nombre Grupo:</td>
+                    <td class="tamano01" style="width:10%;">.: Nombre Grupo:</td>
                     <td><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre]?>" onKeyUp="return tabular(event,this)" style="width:95%;"/></td>
                 </tr>  
                 <tr>
-                	<td class="saludo1" style="width:2cm;">.: Activo:</td>
-                    <td>
+                	<td class="tamano01" style="width:5%;">.: Activo:</td>
+                    <td style="width:10%;">
                         <select name="estado" id="estado" style="width:80%;">
                             <option value="S" <?php if($_POST[estado]=='S') echo "selected" ?>>SI</option>
           					<option value="N" <?php if($_POST[estado]=='N') echo "selected" ?>>NO</option>
                         </select>        
                     </td>
-                    <td class="saludo1" style="width:4.5cm;">.: Concepto Entrada Almacen:</td>
+                    <td class="tamano01" style="width:10%;">.: Concepto Entrada Almacen:</td>
                     <td style="width: 25%"> 
                         <select name="concent" id="concent" style="width:95%;">
                             <option value="">Seleccione ....</option>
@@ -198,28 +198,13 @@
                             ?>
                         </select>
                     </td>
-					 <td class="saludo1" style="width:5cm;">.: Concepto Articulo en Transito:</td>
-                   <td style="width: 25%"> 
-                        <select name="concentran" id="concentran" style="width:95%;">
-                            <option value="">Seleccione ....</option>
-                            <?php
-                                $sqlr="SELECT * FROM conceptoscontables WHERE modulo='5' AND tipo='AT' ORDER BY codigo";
-                                $resp = mysql_query($sqlr,$linkbd);
-                                while ($row =mysql_fetch_row($resp)) 
-                                {
-                                    if($row[0]==$_POST[concentran]){echo "<option value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";}
-                                    else {echo "<option value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";}
-                                }   
-                            ?>
-                        </select>
-                    </td>
                 </tr>                  
 			</table>
     		<input type="hidden" name="oculto" id="oculto" value="1"/>         
 		  	<?php
 				if($_POST[oculto]=="2")
 				{
-					$sqlr="update almgrupoinv SET nombre='$_POST[nombre]',estado='$_POST[estado]',concepent='$_POST[concent]',conceptran='$_POST[concentran]' WHERE codigo='$_POST[codigo]'";echo $sqlr;
+					$sqlr="update almgrupoinv SET nombre='$_POST[nombre]',estado='$_POST[estado]',concepent='$_POST[concent]' WHERE codigo='$_POST[codigo]'";echo $sqlr;
 					if (!mysql_query($sqlr,$linkbd)){echo"<script>despliegamodalm('visible','2',''Error no se almaceno');</script>";}	
 					else {echo"<script>despliegamodalm('visible','3','Se ha Actualizado el Articulo con Exito');</script>";}
 				}
