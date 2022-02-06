@@ -330,7 +330,7 @@
 
 						$facturaInicial = $rowMAXCorte[0] + 1;
 
-						$sqlCliente = "SELECT id, id_tercero, id_estrato FROM srvclientes WHERE estado = 'S' ORDER BY id_ruta ASC, codigo_ruta ASC LIMIT 1";
+						$sqlCliente = "SELECT id, id_tercero, id_estrato FROM srvclientes WHERE estado = 'S' ORDER BY id_ruta ASC, codigo_ruta ASC";
 						$respCliente = mysqli_query($linkbd,$sqlCliente);
 						
 						$totalClientes = mysqli_num_rows($respCliente); //total Clientes
@@ -1061,9 +1061,9 @@
 									}
 								}	
 								
-								$sqlServicios = "SELECT MAX(id) FROM srvservicios";
+								$sqlServicios = "SELECT COUNT(id) FROM srvasignacion_servicio WHERE id_clientes = '$id_cliente2[$x]' AND estado = 'S'";
 								$resServicios = mysqli_query($linkbd,$sqlServicios);
-								$rowServicios = mysqli_fetch_row($resServicios);
+								$rowServicios = mysqli_fetch_row($resServicio);
 								$numeroServicios = $rowServicios[0];
 								$usado2 = $usado / $numeroServicios;
 								
