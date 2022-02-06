@@ -332,6 +332,8 @@
                                             break;
                                 case 'A':	$imgsem="<img src='imagenes/sema_azulON.jpg' title='Acuerdo de Pago' style='width:20px;'/>"
                                             ;break;
+								case 'AB':	$imgsem="<img src='imagenes/sema_verdeR.jpg' title='Abono' style='width:20px;'/>"
+                                            ;break;			
                                 default:	$imgsem="";
 						    }
 

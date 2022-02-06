@@ -74,9 +74,7 @@
 
 			function funcionmensaje()
 			{
-				var idban=document.getElementById('consecutivo').value;
-
-				document.location.href = "serv-recaudoAnticipadoVisualizar.php?idban="+idban;
+				document.location.href = "serv-recaudoAbono.php";
 			}
 
 			function respuestaconsulta(pregunta)
@@ -178,6 +176,7 @@
 						<td style="width: 15%;">
 							<input type="text" name='codUsuario' id='codUsuario'  value="<?php echo @$_POST['codUsuario']?>" style="text-align:center; width:100%;" ondblclick = "despliegamodal2('visible','srvclientes');" class="colordobleclik" readonly>
 							<input type="hidden" name="idCliente" id="idCliente" value="<?php echo @$_POST['idCliente'] ?>">
+							<input type="hidden" name="documento" id="documento" value="<?php echo @$_POST['documento'] ?>">
 						</td>
 
 						<td colspan="3">
@@ -243,6 +242,10 @@
 					$fec = explode("/", $_POST['fecha']);
                 	$fecha = $fec[2].'-'.$fec[1].'-'.$fec[0];
 
+					$sqlConceptoContable = "SELECT cuenta, cc FROM conceptoscontables_det WHERE tipo = 'SA' AND modulo = '10'";
+					$resConceptoContable = mysqli_query($linkbd,$sqlConceptoContable);
+					$rowConceptoContable = mysqli_fetch_row($resConceptoContable);
+
 					if ($_POST['modoRecaudo'] == 'caja') {
 
 						$sqlCuentaCaja = "SELECT cuentacaja FROM tesoparametros";
@@ -255,11 +258,23 @@
 						$cuenta = $_POST['cuentaBancaria'];
 					}
 
-					$sqlCabecera = "INSERT INTO srvabonos_cab (id_abono, id_cliente, cod_usuario, fecha, recaudo_en, cuenta, valor_abono, valor_gastado, estado) VALUES ('$_POST[consecutivo]', '$_POST[idCliente]', '$_POST[codUsuario]', '$fecha', '$_POST[modoRecaudo]', '$cuenta', '$_POST[valor]', 0, 'ACTIVO')";
-
 					$sqlComprobanteCabecera = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ('$_POST[consecutivo]', '$codigoComprobante', '$fecha', 'Pago por Anticipo codigo de usuario $_POST[codUsuario]', '$_POST[valor]', '$_POST[valor]', '1') ";
+					mysqli_query($linkbd,$sqlComprobanteCabecera);
 
-					$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]', '$_POST[cuentaBancaria]','$documentoTercero','$rowConceptoContable[cc]','Pago por Anticipo del cliente $_POST[cliente]', '', '$_POST[valorTotal]', 0, '1', $fecha[3])";
+					$sqlComprobanteDebito = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[consecutivo]', '$cuenta','$_POST[documento]','$rowConceptoContable[cc]','Pago por Anticipo del cliente $_POST[codUsuario]', '', '$_POST[valor]', 0, '1', $fec[2])";
+					mysqli_query($linkbd,$sqlComprobanteDebito);
+
+					$sqlComprobanteCredito = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[consecutivo]', '$rowConceptoContable[0]','$_POST[documento]','$rowConceptoContable[cc]','Pago por Anticipo del cliente $_POST[codUsuario]', '', 0, '$_POST[valor]', '1', $fec[2])";
+					mysqli_query($linkbd,$sqlComprobanteCredito);
+
+					$sqlCabecera = "INSERT INTO srvabonos_cab (id_abono, id_cliente, cod_usuario, fecha, recaudo_en, cuenta, valor_abono, valor_gastado, estado) VALUES ('$_POST[consecutivo]', '$_POST[idCliente]', '$_POST[codUsuario]', '$fecha', '$_POST[modoRecaudo]', '$cuenta', '$_POST[valor]', 0, 'ACTIVO')";
+					
+					if (mysqli_query($linkbd,$sqlCabecera)) {
+						echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
+					}
+					else {
+						echo"<script>despliegamodalm('visible','2','No se pudo realizar el guardado.');</script>";
+					}	
 				}
 			?>
 		</form>

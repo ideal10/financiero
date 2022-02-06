@@ -330,7 +330,7 @@
 
 						$facturaInicial = $rowMAXCorte[0] + 1;
 
-						$sqlCliente = "SELECT id, id_tercero, id_estrato FROM srvclientes WHERE estado = 'S' ORDER BY id_ruta ASC, codigo_ruta ASC";
+						$sqlCliente = "SELECT id, id_tercero, id_estrato FROM srvclientes WHERE estado = 'S' ORDER BY id_ruta ASC, codigo_ruta ASC LIMIT 1";
 						$respCliente = mysqli_query($linkbd,$sqlCliente);
 						
 						$totalClientes = mysqli_num_rows($respCliente); //total Clientes
@@ -395,19 +395,6 @@
 											$credito[]		   	  = $saldoInicial;
 											$debito[]		   	  = 0;
 										}
-										
-										if ($saldoInicial < 0) {
-											
-											$saldoInicial = $saldoInicial * -1;
-
-											$id_cliente[] 		  = $rowCliente[0];
-											$numero_facturacion[] = $contFacturacion;
-											$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
-											$id_servicio[] 		  = $rowAsignacionServicio[0];	
-											$id_tipo_cobro[]	  = 9;
-											$credito[]		   	  = 0;
-											$debito[]		   	  = $saldoInicial;
-										}	
 									}
 
 									if ($rowAsignacionServicio[4] == 'S') {
@@ -842,6 +829,7 @@
 						
 						for ($x=0; $x < count($id_cliente2); $x++) 
 						{
+							//Cabecera contabilidad
 							$totalCredito = 0;
 							$totalDebito = 0;
 							$totalCabecera = 0;
@@ -849,7 +837,7 @@
 							$sqlCreditoDebito = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion = $enumeradorFacturas[$x] AND id_tipo_cobro != 8";
 							$resCreditoDebito = mysqli_query($linkbd,$sqlCreditoDebito);
 							$rowCreditoDebito = mysqli_fetch_row($resCreditoDebito);
-	
+
 							if($rowCreditoDebito != '') {
 
 								$totalCredito = $rowCreditoDebito[0];
@@ -864,70 +852,6 @@
 							}
 						}
 						
-						//Recaudo anticipo
-						for ($i=0; $i < count($id_cliente2); $i++) 
-						{
-
-							$sqlAnticipos = "SELECT * FROM srvrecaudo_anticipo WHERE id_cliente = '$id_cliente2[$i]' AND estado = 'S' ORDER BY fecha ASC, id ASC LIMIT 1 ";
-							$resAnticipos = mysqli_query($linkbd,$sqlAnticipos);
-							$rowAnticipos = mysqli_fetch_row($resAnticipos);
-							
-							$idRecaudoAnticipo = $rowAnticipos[0];
-
-							if($rowAnticipos[0] != '')
-							{
-								$boleano = true;
-							}
-							else
-							{
-								$boleano = false;
-							}
-
-							if($boleano == true)
-							{
-								$sql = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion = '$numero_facturacion2[$i]' AND tipo_movimiento = '101'";
-								$res = mysqli_query($linkbd,$sql);
-								$row = mysqli_fetch_row($res);
-								
-								$valorAnticipoFactura = $row[0] - $row[1];
-
-								$sqlConsultaTipoCobro = "SELECT id_servicio, id_tipo_cobro, credito, debito, numero_facturacion FROM srvdetalles_facturacion WHERE corte = $corte AND numero_facturacion = '$numero_facturacion2[$i]' AND tipo_movimiento = '101' ORDER BY id_tipo_cobro";
-								$resConsultaTipoCobro = mysqli_query($linkbd,$sqlConsultaTipoCobro);
-
-								while($rowConsultaTipoCobro = mysqli_fetch_row($resConsultaTipoCobro))
-								{
-									if($rowConsultaTipoCobro[2] > 0)
-									{
-										$sql = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$corte', '$id_cliente2[$i]', '$rowConsultaTipoCobro[4]', '204', '$fechaImpresion', $rowConsultaTipoCobro[0], $rowConsultaTipoCobro[1], 0, $rowConsultaTipoCobro[2], 0, 'S')";
-										mysqli_query($linkbd,$sql);
-									}
-									elseif($rowConsultaTipoCobro[3] > 0)
-									{
-										$sql = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$corte', '$id_cliente2[$i]', '$rowConsultaTipoCobro[4]', '204', '$fechaImpresion', $rowConsultaTipoCobro[0], $rowConsultaTipoCobro[1], $rowConsultaTipoCobro[3], 0, 0, 'S')";
-										mysqli_query($linkbd,$sql);
-									}
-								}
-
-								$sql = "INSERT INTO srvrecaudo_anticipo_det(id_anticipo, fecha, tipo_movimiento, valor_anticipo) VALUES ('$rowAnticipos[0]', '$fechaImpresion', '101', '$valorAnticipoFactura')";
-								mysqli_query($linkbd,$sql);
-
-								$anticipoFacturado = $rowAnticipos[9] + $valorAnticipoFactura;
-
-								if($rowAnticipos[8] == $anticipoFacturado)
-								{
-									$sql = "UPDATE srvrecaudo_anticipo SET anticipo_facturado = '$anticipoFacturado', estado = 'F' WHERE id = '$idRecaudoAnticipo' AND estado = 'S'";
-									mysqli_query($linkbd,$sql);
-								}
-								else
-								{
-								$sql = "UPDATE srvrecaudo_anticipo SET anticipo_facturado = '$anticipoFacturado' WHERE id = '$idRecaudoAnticipo AND estado = 'S'";
-									mysqli_query($linkbd,$sql);
-								}
-
-								$sql = "UPDATE srvcortes_detalle SET estado_pago = 'P' WHERE numero_facturacion = '$numero_facturacion2[$i]'";
-								mysqli_query($linkbd,$sql);
-							}
-						}
 
 						//la cantidad de tipos de cobro que llego con todos los clientes para clasificar y mandar a comprobantes
 						for($x=0; $x < count($id_cliente); $x++) {
@@ -1083,7 +1007,84 @@
 						}
 
 
-						//Factura con saldo inicial a favor
+						//pago Abonos
+						for ($x=0; $x < count($id_cliente2); $x++) 
+						{
+							$saldo = 0;
+							$valorFactura = 0;
+							$faltaPagar = 0;
+							$valorFactura = consultaValorFactura($enumeradorFacturas[$x]);
+							$valorFactura = ($valorFactura / 100);
+							$valorFactura = ceil($valorFactura);
+							$valorFactura = $valorFactura * 100;
+							$faltaPagar = $valorFactura;
+							$boolean = 0;
+							$usado = 0;
+
+							$sqlAbonos = "SELECT id_abono, cuenta, valor_abono, valor_gastado FROM srvabonos_cab WHERE id_cliente = '$id_cliente2[$x]' AND estado = 'ACTIVO'";
+							$resAbonos = mysqli_query($linkbd,$sqlAbonos);
+							$numAbonos = mysqli_num_rows($resAbonos);
+
+							if ($numAbonos > 0) {
+
+								while($rowAbonos = mysqli_fetch_row($resAbonos)) {
+
+									$abono = 0;
+									$gastado = 0;
+									$saldo2 = 0;
+									$abono = $rowAbonos[2];
+									$gastado = $rowAbonos[3];
+									$saldo2 = $abono - $gastado;
+									$saldo2 = ($saldo2 / 100);
+									$saldo2 = ceil($saldo2);
+									$saldo2 = $saldo2 * 100;
+									$saldo += $saldo2;
+	
+									if($valorFactura >= $saldo) {
+	
+										$sql = "UPDATE srvabonos_cab SET valor_gastado = $abono, estado = 'FINALIZADO' WHERE id_abono = '$rowAbonos[0]'";
+										$res = mysqli_query($linkbd,$sql);
+	 
+										$usado += $saldo2;
+										$faltaPagar = $faltaPagar - $saldo2;
+									}
+									else {
+										$sql = "UPDATE srvabonos_cab SET valor_gastado = $faltaPagar WHERE id_abono = '$rowAbonos[0]'";
+										$res = mysqli_query($linkbd,$sql);
+										
+										$usado += $faltaPagar;
+										$boolean = 1;
+									}
+	
+									if ($boolean == 1) {
+										break;
+									}
+								}	
+								
+								$sqlServicios = "SELECT MAX(id) FROM srvservicios";
+								$resServicios = mysqli_query($linkbd,$sqlServicios);
+								$rowServicios = mysqli_fetch_row($resServicios);
+								$numeroServicios = $rowServicios[0];
+								$usado2 = $usado / $numeroServicios;
+								
+								for ($i=1; $i <= $numeroServicios; $i++) { 
+									$sqlDetalles_Facturacion = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$corte', '$id_cliente2[$x]', '$enumeradorFacturas[$x]', '101', '$fechaImpresion', '$i', '14', '0', '$usado2', '0','S') ";
+									mysqli_query($linkbd,$sqlDetalles_Facturacion);
+								}
+
+								if($usado < $valorFactura) {
+
+									$sqlDetalle = "UPDATE srvcortes_detalle SET estado_pago = 'AB' WHERE numero_facturacion = '$enumeradorFacturas[$x]'";
+									mysqli_query($linkbd,$sqlDetalle);
+								}
+
+								if($usado == $valorFactura) {
+
+									$sqlDetalle = "UPDATE srvcortes_detalle SET estado_pago = 'P' WHERE numero_facturacion = '$enumeradorFacturas[$x]'";
+									mysqli_query($linkbd,$sqlDetalle);
+								}
+							}
+						}
 					}
 					else
 					{

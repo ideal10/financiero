@@ -169,6 +169,9 @@
                         case 'A':	$estado="Acuero de Pago";
                                     $color = "text-align:center; height:30px; background: #137ED8";
                                     break;
+                        case 'AB':	$estado="Abono";
+                                    $color = "text-align:center; height:30px; background: #F2FA49";
+                        break;
                         default:	$estado="";
                     }
 
@@ -192,7 +195,7 @@
                         $exoneracion = buscaValorDetalles($rowCorteDetalles[1], 6, $rowAsignacionServicios[0]); 
                         $acuerdoPago = buscaValorDetalles($rowCorteDetalles[1], 7, $rowAsignacionServicios[0]); 
                         $saldoVencido = buscaValorDetalles($rowCorteDetalles[1], 8, $rowAsignacionServicios[0]); 
-                        $saldoAFavor = buscaValorDetalles($rowCorteDetalles[1], 9, $rowAsignacionServicios[0]); 
+                        $abonos = buscaValorDetalles($rowCorteDetalles[1], 14, $rowAsignacionServicios[0]); 
                         $saldoEnContra = buscaValorDetalles($rowCorteDetalles[1], 10, $rowAsignacionServicios[0]); 
                         $interesMora = buscaValorDetalles($rowCorteDetalles[1], 11, $rowAsignacionServicios[0]); 
                         $otrosCobros = buscaValorDetalles($rowCorteDetalles[1], 13, $rowAsignacionServicios[0]); 
@@ -216,7 +219,7 @@
                         $_POST['exoneracion'][]       = $exoneracion;
                         $_POST['acuerdoPago'][]       = $acuerdoPago;
                         $_POST['saldoVencido'][]      = $saldoVencido;
-                        $_POST['saldoAFavor'][]       = $saldoAFavor;
+                        $_POST['abonos'][]            = $abonos;
                         $_POST['saldoEnContra'][]     = $saldoEnContra;
                         $_POST['interesMora'][]       = $interesMora;
                         $_POST['otrosCobros'][]       = $otrosCobros;
@@ -232,7 +235,7 @@
                         $_POST['totalExoneracion']       = $_POST['totalExoneracion'] + $exoneracion;
                         $_POST['totalAcuerdoPago']       = $_POST['totalAcuerdoPago'] + $acuerdoPago;
                         $_POST['totalSaldoVencido']      = $_POST['totalSaldoVencido'] + $saldoVencido;
-                        $_POST['totalSaldoAFavor']       = $_POST['totalSaldoAFavor'] + $saldoAFavor;
+                        $_POST['totalAbonos']            = $_POST['totalAbonos'] + $abonos;
                         $_POST['totalEnContra']          = $_POST['totalEnContra'] + $saldoEnContra;
                         $_POST['totalInteresMora']       = $_POST['totalInteresMora'] + $interesMora;
                         $_POST['totalOtrosCobros']       = $_POST['totalOtrosCobros'] + $otrosCobros;
@@ -422,7 +425,7 @@
                         <td style="text-align:center;">Exoneración</td>
                         <td style="text-align:center;">Acuerdos de pago</td>
                         <td style="text-align:center;">Saldo Vencido</td>
-                        <td style="text-align:center;">Saldo inicial a favor</td>
+                        <td style="text-align:center;">Abonos</td>
                         <td style="text-align:center;">Saldo inicial en contra</td>
                         <td style="text-align:center;">Interes moratorio</td>
                         <td style="text-align:center;">Otros Cobros</td>
@@ -445,7 +448,7 @@
                                 <td class='' style='text-align:center;width:5%;'>".number_format($_POST['exoneracion'][$x],2,',','.')."</td>
                                 <td class='' style='text-align:center;width:5%;'>".number_format($_POST['acuerdoPago'][$x],2,',','.')."</td>
                                 <td class='' style='text-align:center;width:5%;'>".number_format($_POST['saldoVencido'][$x],2,',','.')."</td>
-                                <td class='' style='text-align:center;width:5%;'>".number_format($_POST['saldoAFavor'][$x],2,',','.')."</td>
+                                <td class='' style='text-align:center;width:5%;'>".number_format($_POST['abonos'][$x],2,',','.')."</td>
                                 <td class='' style='text-align:center;width:5%;'>".number_format($_POST['saldoEnContra'][$x],2,',','.')."</td>
                                 <td class='' style='text-align:center;width:5%;'>".number_format($_POST['interesMora'][$x],2,',','.')."</td>
                                 <td class='' style='text-align:center;width:5%;'>".number_format($_POST['otrosCobros'][$x],2,',','.')."</td>
@@ -465,7 +468,7 @@
                         <td style='text-align:center;'>".number_format($_POST['totalExoneracion'],2,',','.')."</td>
                         <td style='text-align:center;'>".number_format($_POST['totalAcuerdoPago'],2,',','.')."</td>
                         <td style='text-align:center;'>".number_format($_POST['totalSaldoVencido'],2,',','.')."</td>
-                        <td style='text-align:center;'>".number_format($_POST['totalSaldoAFavor'],2,',','.')."</td>
+                        <td style='text-align:center;'>".number_format($_POST['totalAbonos'],2,',','.')."</td>
                         <td style='text-align:center;'>".number_format($_POST['totalEnContra'],2,',','.')."</td>
                         <td style='text-align:center;'>".number_format($_POST['totalInteresMora'],2,',','.')."</td>
                         <td style='text-align:center;'>".number_format($_POST['totalOtrosCobros'],2,',','.')."</td>

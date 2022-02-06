@@ -437,4 +437,19 @@
         return $valor;
     }
 
+
+    function consultaValorFactura($numeroFactura) {
+
+        $linkbd = conectar_v7();
+        $valorFactura = 0;
+
+        $sql = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura";
+        $res = mysqli_query($linkbd,$sql);
+        $row = mysqli_fetch_row($res);
+
+        $valorFactura = $row[0] - $row[1];
+
+        return $valorFactura;
+    }
+
 ?>
