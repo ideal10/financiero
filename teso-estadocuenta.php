@@ -368,8 +368,8 @@
 						$_POST[avaluo2]=number_format($row[11],2);
 						$_POST[vavaluo]=$row[11];
 						$_POST[tipop]=$row[14];
-						if($_POST[tipop]=='urbano'){$_POST[estrato]=$row[15];$tipopp=$row[15];}
-						else{$_POST[rangos]=$row[15];$tipopp=$row[15];}
+						if($_POST[tipop]=='urbano'){$_POST[estrato]=$row[16];$tipopp=$row[16];}
+						else{$_POST[rangos]=$row[16];$tipopp=$row[16];}
 						// $_POST[dcuentas][]=$_POST[estrato];		
 						$_POST[dtcuentas][]=$row[1];		 
 						$_POST[dvalores][]=$row[5];
