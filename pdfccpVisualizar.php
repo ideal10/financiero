@@ -88,36 +88,8 @@
 			$this->Cell(35,5," VIGENCIA: ".$_POST['vigencia'],0,0,'L');
 			
 			//------------------ META PDM -----------------------------------
-			$this->SetFont('times','B',12);
-			$this->SetY(44);
-			$this->MultiCell(280,5,'EL SUSCRITO '.$_POST['nomcargo'][0],'','C');
-			$this->Cell(280,12,'CERTIFICA:',0,0,'C');
-			$this->SetY(60);
-			$this->SetFont('times','',10);
-			$this->cell(0.1);
-			$this->SetY(65);
-			$this->MultiCell(280,6,'Que de acuerdo con el Presupuesto General de Ingresos y Gastos, para la vigencia fiscal de '.$_POST['vigencia'].', existe saldo disponible y no comprometido, para amparar el compromiso que se pretende adquirir a continuación:',0,'L',false,1,'','',true,0,false,true,0,'T',false);
-			$this->ln(4);
-			$this->SetFont('times','B',10);
-			$this->Cell(41,5,"SOLICITANTE:",0,0,'L');
-			$this->Cell(25,5,$_POST['solicita'],0,1,'C',false,0,0,false,'T','C');
-			$this->Cell(17,5,"OBJETO:",0,0,'L');
-			$this->MultiCell(265,16.6,$_POST['objeto'],0,'L',false,1,'','',true,0,false,true,19,'T',false);
-			$this->SetFont('times','B',7);
-			$this->MultiCell(169,4,$_POST['meta'].' '.$_POST['nmeta'],0,'L',false,1,'','',true,0,false,true,0,'T',false);
-			$this->ln(2);
-			$this->Cell(25,5,'tipo gasto',1,0,'C',false,'T','C');
-			$this->Cell(20,5,'sec. presu.',1,0,'C',false,0,0,false,'T','C');
-			$this->Cell(20,5,'Medio pago',1,0,'C',false,0,0,false,'T','C');
-			$this->Cell(25,5,'Vig gasto',1,0,'C',false,0,0,false,'T','C');
-			$this->Cell(20,5,'Proyecto',1,0,'C',false,0,0,false,'T','C');
-			$this->Cell(20,5,'Programatico',1,0,'C',false,0,0,false,'T','C');
-			$this->Cell(30,5,'Cuenta',1,0,'C',false,0,0,false,'T','C');
-			$this->Cell(30,5,'Fuente',1,0,'C',false,0,0,false,'T','C');
-			$this->Cell(20,5,'CPC',1,0,'C',false,0,0,false,'T','C');
-			$this->Cell(20,5,'Divipola',1,0,'C',false,0,0,false,'T','C');
-			$this->Cell(20,5,'CHIP',1,0,'C',false,0,0,false,'T','C');
-			$this->Cell(25,5,'Valor',1,1,'C',false,0,0,false,'T','C');
+			
+			
 		}
 
 		public function Footer() 
@@ -155,17 +127,19 @@ EOD;
 	}
 	
     //----------------------------------------------------------------------
+
+	
     
 	$pdf = new MYPDF('L','mm','Letter', true, 'iso-8859-1', false);// create new PDF document // Orientacion del pdf
 	$pdf->SetDocInfoUnicode (true); 
 	// set document information
 	$pdf->SetCreator(PDF_CREATOR);
-	$pdf->SetAuthor('G&CSAS');
+	$pdf->SetAuthor('Ideal10sas');
 	$pdf->SetTitle('Certificados');
 	$pdf->SetSubject('Certificado de Disponibilidad');
 	$pdf->SetKeywords('TCPDF, PDF, example, test, guide');
-	$pdf->SetMargins(10, 110, 10);// set margins // Posicion de los valores de cada columna
-	$pdf->SetHeaderMargin(101);// set margins
+	$pdf->SetMargins(10, 60, 10);// set margins // Posicion de los valores de cada columna
+	$pdf->SetHeaderMargin(90);// set margins
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
@@ -196,15 +170,68 @@ EOD;
 		$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 		$crit3=" AND TB1.fecha between '$fechai' and '$fechaf'  ";
 	}
+
+	/* $this->Cell(25,5,'tipo gasto',1,0,'C',false,'T','C');
+	$this->Cell(20,5,'sec. presu.',1,0,'C',false,0,0,false,'T','C');
+	$this->Cell(20,5,'Medio pago',1,0,'C',false,0,0,false,'T','C');
+	$this->Cell(25,5,'Vig gasto',1,0,'C',false,0,0,false,'T','C');
+	$this->Cell(20,5,'Proyecto',1,0,'C',false,0,0,false,'T','C');
+	$this->Cell(20,5,'Programatico',1,0,'C',false,0,0,false,'T','C');
+	$this->Cell(30,5,'Cuenta',1,0,'C',false,0,0,false,'T','C');
+	$this->Cell(30,5,'Fuente',1,0,'C',false,0,0,false,'T','C');
+	$this->Cell(20,5,'CPC',1,0,'C',false,0,0,false,'T','C');
+	$this->Cell(20,5,'Divipola',1,0,'C',false,0,0,false,'T','C');
+	$this->Cell(20,5,'CHIP',1,0,'C',false,0,0,false,'T','C');
+	$this->Cell(25,5,'Valor',1,1,'C',false,0,0,false,'T','C'); */
+
+	$pdf->SetFont('times','B',12);
+	$pdf->SetY(44);
+	$pdf->MultiCell(280,5,'EL SUSCRITO '.$_POST['nomcargo'][0],'','C');
+	$pdf->Cell(280,12,'CERTIFICA:',0,0,'C');
+	$pdf->SetY(60);
+	$pdf->SetFont('times','',10);
+	$pdf->cell(0.1);
+	$pdf->SetY(65);
+	$pdf->MultiCell(280,6,'Que de acuerdo con el Presupuesto General de Ingresos y Gastos, para la vigencia fiscal de '.$_POST['vigencia'].', existe saldo disponible y no comprometido, para amparar el compromiso que se pretende adquirir a continuación:',0,'L',false,1,'','',true,0,false,true,0,'T',false);
+	$pdf->ln(4);
+	$pdf->SetFont('times','B',10);
+	$pdf->Cell(41,5,"SOLICITANTE:",0,0,'L');
+	$pdf->SetFont('times','',10);
+	$pdf->Cell(25,5,$_POST['solicita'],0,1,'C',false,0,0,false,'T','C');
+	$pdf->SetFont('times','B',10);
+	$pdf->Cell(17,5,"OBJETO:",0,0,'L');
+	$pdf->SetFont('times','',10);
+	// MultiCell($w, $h, $txt, $border=0, $align='J', $fill=0, $ln=1, $x='', $y='', $reseth=true, $stretch=0, $ishtml=false, $autopadding=true, $maxh=0)
+	$pdf->MultiCell(265,16.6,$_POST['objeto'],0,'L',false,1,40,'',true,0,false,true,19,'T',false);
+	/* $pdf->SetFont('helvetica','B',7);
+	$pdf->MultiCell(169,4,$_POST['meta'].' '.$_POST['nmeta'],0,'L',false,1,'','',true,0,false,true,0,'T',false);
+	$pdf->ln(2); */
+
+	$pdf->SetFont('helvetica','B',6);
+	$posy=$pdf->GetY();
+	$pdf->SetY($posy+1);
+
+	$pdf->Cell(25,5,'tipo gasto',1,0,'C',false,'T','C');
+    $pdf->Cell(20,5,'sec. presu.',1,0,'C',false,0,0,false,'T','C');
+    $pdf->Cell(20,5,'Medio pago',1,0,'C',false,0,0,false,'T','C');
+    $pdf->Cell(25,5,'Vig gasto',1,0,'C',false,0,0,false,'T','C');
+    $pdf->Cell(20,5,'Proyecto',1,0,'C',false,0,0,false,'T','C');
+    $pdf->Cell(20,5,'Programatico',1,0,'C',false,0,0,false,'T','C');
+    $pdf->Cell(30,5,'Cuenta',1,0,'C',false,0,0,false,'T','C');
+    $pdf->Cell(30,5,'Fuente',1,0,'C',false,0,0,false,'T','C');
+    $pdf->Cell(20,5,'CPC',1,0,'C',false,0,0,false,'T','C');
+    $pdf->Cell(20,5,'Divipola',1,0,'C',false,0,0,false,'T','C');
+    $pdf->Cell(20,5,'CHIP',1,0,'C',false,0,0,false,'T','C');
+    $pdf->Cell(25,5,'Valor',1,1,'C',false,0,0,false,'T','C');
 	$con=0;
 	while ($con<count($_POST['dcuenta']))
 	{
 		$altura=6;
 		$altini=6;
-		$ancini=60;
+		$ancini=20;
 		$altaux=0;
 		$colst01=strlen($_POST['dcuenta'][$con]);
-		$colst02=strlen($_POST['dcuenta'][$con]);
+		$colst02=strlen($_POST['dfuente'][$con]);
 		if($colst01>$colst02){$cantidad_lineas= $colst01;}
 		else{$cantidad_lineas= $colst02;}
 		if($cantidad_lineas > $ancini)
@@ -229,6 +256,12 @@ EOD;
             $this->Cell(20,5,'Divipola',1,0,'C',false,0,0,false,'T','C');
             $this->Cell(20,5,'CHIP',1,0,'C',false,0,0,false,'T','C');
 			$this->Cell(20,5,'Valor',1,1,'C',false,0,0,false,'T','C'); */
+
+		// MultiCell($w, $h, $txt, $border=0, $align='J', $fill=0, $ln=1, $x='', $y='', $reseth=true, $stretch=0, $ishtml=false, $autopadding=true, $maxh=0)
+		$v=$pdf->gety();
+		if($v>=160){ 
+			$pdf->AddPage();
+		}
 
 		$pdf->MultiCell(25,$altura,$_POST['dtipoGasto'][$con],1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->MultiCell(20,$altura,$_POST['dsecPresupuestal'][$con],1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
@@ -256,13 +289,17 @@ EOD;
 	$pdf->Cell(25,6,"$ ".number_format($_POST['cuentagas2'],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."  ",1,1,'R',false,0,0,false,'T','C');
 	$pdf->ln(8);
 	$v=$pdf->gety();
+	if($v>=180){ 
+		$pdf->AddPage();
+		$v=$pdf->gety();
+	}
 	$pdf->MultiCell(280,8,'SON: '.strtoupper($_POST['letras']." M/CTE"),1,'L',false,1,'','',true,0,false,true,8,'M',false); // Valor letra
 	
 	for($x=0;$x<count($_POST['ppto']);$x++)
 	{
 		$pdf->ln(20);
 		$v=$pdf->gety();
-		if($v>=251){ 
+		if($v>=180){
 			$pdf->AddPage();
 			$pdf->ln(20);
 			$v=$pdf->gety();

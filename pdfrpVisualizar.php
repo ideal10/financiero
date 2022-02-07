@@ -134,7 +134,7 @@ EOD;
 	$pdf = new MYPDF('L','mm','Letter', true, 'iso-8859-1', false);
 	$pdf->SetDocInfoUnicode (true); 
 	$pdf->SetCreator(PDF_CREATOR);
-	$pdf->SetAuthor('G&CSAS');
+	$pdf->SetAuthor('IDELA10SAS');
 	$pdf->SetTitle('Registro');
 	$pdf->SetSubject('Registro de Disponibilidad');
 	$pdf->SetKeywords('TCPDF, PDF, example, test, guide');
@@ -149,14 +149,18 @@ EOD;
 		$pdf->setLanguageArray($l);
 	}
 	$pdf->AddPage();
-	$pdf->SetFont('helvetica','B',10);
+	$pdf->SetFont('times','B',10);
 	$pdf->Cell(28,5,'BENEFICIARIO:',0,0,'L');
-	$pdf->SetFont('helvetica','',10);
+	$pdf->SetFont('times','',10);
 	$pdf->Cell(252,5,''.$_POST['ntercero'],0,1,'L');
-	$pdf->SetFont('helvetica','B',10);
+	$pdf->SetFont('times','B',10);
+	$pdf->Cell(28,5,'CEDULA/NIT:',0,0,'L');
+	$pdf->SetFont('times','',10);
+	$pdf->Cell(252,5,''.$_POST['tercero'],0,1,'L');
+	$pdf->SetFont('times','B',10);
 	$pdf->Cell(18,5,'OBJETO: ',0,'L');
-	$pdf->SetFont('helvetica','',10);
-	$pdf->MultiCell(262,5,''.$_POST['objeto'],0,'L',false,1,'','',true,4,false,true,60,'T',false);
+	$pdf->SetFont('times','',10);
+	$pdf->MultiCell(262,5,''.$_POST['objeto'],0,'L',false,1,38,'',true,4,false,true,60,'T',false);
     
 	if(isset($_POST['detaller']))
 	{
@@ -247,10 +251,10 @@ EOD;
 
         $altura=6;
 		$altini=6;
-		$ancini=60;
+		$ancini=25;
 		$altaux=0;
 		$colst01=strlen($_POST['dcuenta'][$con]);
-		$colst02=strlen($_POST['dcuenta'][$con]);
+		$colst02=strlen($_POST['dfuente'][$con]);
 		if($colst01>$colst02){$cantidad_lineas= $colst01;}
 		else{$cantidad_lineas= $colst02;}
 		if($cantidad_lineas > $ancini)
@@ -275,6 +279,12 @@ EOD;
             $this->Cell(20,5,'Divipola',1,0,'C',false,0,0,false,'T','C');
             $this->Cell(20,5,'CHIP',1,0,'C',false,0,0,false,'T','C');
 			$this->Cell(20,5,'Valor',1,1,'C',false,0,0,false,'T','C'); */
+
+		$v=$pdf->gety();
+		if($v>=160){ 
+			$pdf->AddPage();
+		}
+
 
 		$pdf->MultiCell(25,$altura,$_POST['dtipoGasto'][$con],1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->MultiCell(20,$altura,$_POST['dsecPresupuestal'][$con],1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
@@ -301,13 +311,23 @@ EOD;
 	$pdf->cell(35,5,'$'.number_format($_POST['cuentagas2'],2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),'T',0,'R');
 	$pdf->SetLineWidth(0.2);
 	$pdf->ln(10);
+
 	$v=$pdf->gety();
+	if($v>=180){ 
+		$pdf->AddPage();
+		$v=$pdf->gety();
+	}
 	$pdf->RoundedRect(8, $v-1, 282, 8, 1.2,'' );
 	$pdf->MultiCell(199,4,'SON: '.$_POST['letras'],0,'L');
 	for($x=0;$x<count($_POST['ppto']);$x++)
 	{
-		$pdf->ln(26);
+		$pdf->ln(20);
 		$v=$pdf->gety();
+		if($v>=180){
+			$pdf->AddPage();
+			$pdf->ln(20);
+			$v=$pdf->gety();
+		}
 		$pdf->setFont('times','B',10);
 		$pdf->Line(100,$v,200,$v);
 		$pdf->Cell(280,4,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
