@@ -193,8 +193,8 @@
                         $nombre = $row[2]. ' ' .$row[3]. ' ' .$row[4]. ' ' .$row[5];
                     }
 
-                    echo" <tr class='$iter' ondblclick=\"javascript:ponprefijo('$row[0]','$row[10]','$nombre')\">
-                    ";
+                    echo' <tr class="'.$iter.'" ondblclick="parent.respuestaModalBusqueda2(\''.$row[10].'\', \''.$nombre.'\');">
+                    ';
 
                     echo "
                         <td class='icoop'>$row[0]</td>
