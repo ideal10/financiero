@@ -32,7 +32,7 @@
                 
                 if (_table == 'srvclientes')
                 {
-                    document.getElementById('ventana2').src = 'serv-ventanaClientesRecaudoAnticipo.php';
+                    document.getElementById('ventana2').src = 'serv-ventanaAnticiposDOCE.php';
                 }
                 else if(_table == 'srvfacturas')
                 {
