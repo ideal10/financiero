@@ -195,7 +195,7 @@
                         $exoneracion = buscaValorDetalles($rowCorteDetalles[1], 6, $rowAsignacionServicios[0]); 
                         $acuerdoPago = buscaValorDetalles($rowCorteDetalles[1], 7, $rowAsignacionServicios[0]); 
                         $saldoVencido = buscaValorDetalles($rowCorteDetalles[1], 8, $rowAsignacionServicios[0]); 
-                        $abonos = buscaValorDetalles($rowCorteDetalles[1], 14, $rowAsignacionServicios[0]); 
+                        $abonos = buscarAbonos($rowCorteDetalles[1],$rowAsignacionServicios[0]); 
                         $saldoEnContra = buscaValorDetalles($rowCorteDetalles[1], 10, $rowAsignacionServicios[0]); 
                         $interesMora = buscaValorDetalles($rowCorteDetalles[1], 11, $rowAsignacionServicios[0]); 
                         $otrosCobros = buscaValorDetalles($rowCorteDetalles[1], 13, $rowAsignacionServicios[0]); 

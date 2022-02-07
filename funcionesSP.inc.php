@@ -396,6 +396,32 @@
         return $valor;
     }
 
+    function buscarAbonos ($numeroFactura, $servicio){
+
+        $linkbd = conectar_v7();
+        $valor = 0;
+
+        $sql = "SELECT credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND id_servicio = $servicio AND id_tipo_cobro = 14";
+        $res = mysqli_query($linkbd,$sql);
+        $row = mysqli_fetch_row($res);
+
+        
+        if($row[0] == '' || $row[1] == '') {
+
+            $valor = 0;
+        }
+        
+        if ($row[0] > 0 || $row[1] == 0) {
+            
+            $valor = $row[0];
+        }
+        
+        if ($row[0] == 0 || $row[1] > 0){
+            $valor = $row[1];
+        }
+        return $valor;
+    }
+
     function buscarSaldoInicial ($numeroFactura, $servicio) {
 
         $linkbd = conectar_v7();
@@ -444,6 +470,18 @@
         $valorFactura = 0;
 
         $sql = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura";
+        $res = mysqli_query($linkbd,$sql);
+        $row = mysqli_fetch_row($res);
+
+        $valorFactura = $row[0] - $row[1];
+
+        return $valorFactura;
+    }
+
+    function consultaValorServicio($numeroFactura, $idServicio) {
+
+        $linkbd = conectar_v7();
+        $sql = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND id_servicio = '$idServicio'";
         $res = mysqli_query($linkbd,$sql);
         $row = mysqli_fetch_row($res);
 
