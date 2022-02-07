@@ -222,15 +222,23 @@
 								if($bancliente != $rowdet[3])
 								{
 									$bancliente = $rowdet[3];
-									$sqlcliente = "SELECT cod_usuario,id_estrato,id_tercero,id_barrio FROM srvclientes WHERE id='$rowdet[3]'";
+									$sqlcliente = "SELECT cod_usuario, id_estrato, id_tercero, id_barrio, cod_catastral, estado, id_ruta FROM srvclientes WHERE id='$rowdet[3]'";
 									$rescliente = mysqli_query($linkbd,$sqlcliente);
 									$rowcliente = mysqli_fetch_row($rescliente);
 									echo "<input type='hidden' name='codigocliente[$x]' id='codigocliente[$x]' value='$rowcliente[0]'/>";
+									
+									echo "<input type='hidden' name='codigocatastral[$x]' id='codigocatastral[$x]' value='$rowcliente[4]'/>";
+									
+									echo "<input type='hidden' name='estadocliente[$x]' id=estadocliente[$x]' value='$rowcliente[5]'/>";
+									
+									echo "<input type='hidden' name='codruta[$x]' id=codruta[$x]' value='$rowcliente[6]'/>";
 									
 									$sqlestrato = "SELECT descripcion,uso FROM srvestratos WHERE id='$rowcliente[1]'";
 									$resestrato = mysqli_query($linkbd,$sqlestrato);
 									$rowestrato = mysqli_fetch_row($resestrato);
 									echo "<input type='hidden' name='estratocliente[$x]' id='estratocliente[$x]' value='$rowestrato[0]'/>";
+									
+									echo "<input type='hidden' name='estratoclientenum[$x]' id='estratoclientenum[$x]' value='$rowcliente[1]'/>";
 									
 									$sqlusosuelo = "SELECT nombre FROM srvusosdesuelo WHERE id='$rowestrato[1]'";
 									$resusosuelo = mysqli_query($linkbd,$sqlusosuelo);
