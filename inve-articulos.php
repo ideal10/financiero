@@ -23,7 +23,7 @@
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
 				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-				else {document.getElementById('ventana2').src="contra-productos-ventana.php";}
+				else {document.getElementById('ventana2').src="inve-ventanaBienesTransportables.php";}
 			}
  			function despliegamodalm(_valor,_tip,mensa,pregunta,variable)
 			{
@@ -189,8 +189,8 @@
                      </td>
                      <td style="width:1%;">
                      </td>
-                     <td style="width:30%;position: absolute;">
-       					<div class="mfoto02">
+                     <td style="width:30%;" rowspan="4">
+       					<div class="mfoto02" style="float: right;">
                             <img id="imagencm1" src="imagenes/usuario_on.png" style="max-height: 110px;">
                         </div>
        				</td>
@@ -238,10 +238,10 @@
               	<tr>
               		<td class="saludo1" >.: Codigo UNSPSC: </td>
         			<td width="10%">
-                    	<input type="text" name="cuenta" id="cuenta" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[cuenta]?>" style="width:86%; text-align:right;" onBlur="buscar()"/> <a href="#" onClick="despliegamodal2('visible');"><img src="imagenes/find02.png" style="width:20px;" align="absmiddle" class="icobut"></a>
+                    	<input type="text" name="cuenta" id="cuenta" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['cuenta']?>" style="width:86%; text-align:center;" class="colordobleclik" ondblclick="despliegamodal2('visible')" onBlur=""/>
 		           	</td>
 		           	<td colspan="5">
-                    	<input type="text" name="ncuenta" id="ncuenta" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[ncuenta]?>" style="width:75%; text-align:right;" readonly/>
+                    	<input type="text" name="ncuenta" id="ncuenta" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['ncuenta']?>" style="width:75%; text-align:center;" readonly/>
 						<input type="button" name="agrega" value=" Agregar Unidad " onClick="agregardetalle()" >
             			<input type="hidden" value="0" name="agregadet" id="agregadet">
 		           	</td>
@@ -298,7 +298,7 @@
 			<div class="subpantallac" style="height:76.5%; width:99.6%">
 				<table class="inicio">
 					<tr>
-				    	<td class="titulos" colspan="4">.:Detalle Art�culos - Unidades de Medida</td>
+				    	<td class="titulos" colspan="4">.:Detalle Articulos - Unidades de Medida</td>
 				   	</tr>
 					<tr>
 				    	<td class="titulos2">Unidad de Medida</td>
@@ -370,31 +370,22 @@
 						document.getElementById('codigo').focus();
 					</script>";
 				}
-				if($_POST[busqueda]=='1')
+
+				if($_POST['busqueda'] == '1')
 				{
-					$dosdigitos=substr($_POST[cuenta], 6);
-					if($dosdigitos!="00" && $dosdigitos!="")
-					{
-						$nresul=buscaproducto($_POST[cuenta]);
-						if($nresul!=''){echo"<script>document.form2.ncuenta.value='$nresul';</script>";}
-						else
-						{
-							echo"
+					$sqlr1="SELECT titulo FROM ccpetbienestransportables  WHERE grupo='$_POST[cuenta]'";
+ 					$row1 =mysql_fetch_row(mysql_query($sqlr1,$linkbd));
+					
+					if($row1 != '') {
+						$_POST['ncuenta'] == $row1[0];
+					}
+					else {
+						echo"
 							<script>
-								despliegamodalm('visible','2','C�digo Incorrecto');
+								despliegamodalm('visible','2','Codigo Incorrecto');
 								document.form2.ncuenta.value='';
 								document.form2.cuenta.value='';
 							</script>";
-						}
-					}
-					else
-					{
-						echo"
-						<script>
-							despliegamodalm('visible','2','C�digo Incorrecto');
-							document.form2.ncuenta.value='';
-							document.form2.cuenta.value='';
-						</script>";
 					}
 				}
  			?> 

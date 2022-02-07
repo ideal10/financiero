@@ -541,8 +541,7 @@ var app = new Vue({
         },
 
         toggleModal(subClase) {
-
-            console.log('hola');
+            
             this.subClase_p = subClase[0];
             this.subClase_p_nombre = subClase[1];
 

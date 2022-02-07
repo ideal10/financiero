@@ -26,6 +26,10 @@
 		<script type="text/javascript" src="css/programas.js"></script>
 
 		<script>
+			$(window).load(function () {
+				$('#cargando').hide();
+			});
+			
 			function verUltimaPos(idcta, corte, filas, filtro)
 			{
 				var scrtop=$('#divdet').scrollTop();
@@ -91,7 +95,7 @@
 				<td colspan="3" class="cinta">
 					<a class="mgbt"><img src="imagenes/add2.png"/></a>
 					<a class="mgbt"><img src="imagenes/guardad.png" title="Guardar"/></a>
-					<a href="serv-buscarFacturacion.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+					<a href="serv-buscarLiquidacion.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
 					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
@@ -185,6 +189,10 @@
 				</tr>
 
 			</table>
+
+			<div id="cargando" style=" position:absolute;left: 46%; bottom: 45%">
+				<img src="imagenes/loading.gif" style=" width: 80px; height: 80px"/>
+			</div>
 
 			<div class="subpantallac5" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
 			<?php
@@ -324,6 +332,8 @@
                                             break;
                                 case 'A':	$imgsem="<img src='imagenes/sema_azulON.jpg' title='Acuerdo de Pago' style='width:20px;'/>"
                                             ;break;
+								case 'AB':	$imgsem="<img src='imagenes/sema_verdeR.jpg' title='Abono' style='width:20px;'/>"
+                                            ;break;			
                                 default:	$imgsem="";
 						    }
 

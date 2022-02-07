@@ -750,7 +750,7 @@
 								$consecutivo = $row[0]."".str_pad($row[6], 5, '0', STR_PAD_LEFT);
 								
 								if($row[0] >= 2021){
-									$sqlrRp = "SELECT fecha, detalle FROM ccpetrp WHERE vigencia = '$row[0]' AND consvigencia = $row[1]";
+									$sqlrRp = "SELECT fecha, detalle FROM ccpetrp WHERE vigencia = '$row[0]' AND consvigencia = $row[6]";
 									$respRp = mysqli_query($linkbd_V7, $sqlrRp);
 									$rowRp = mysqli_fetch_row($respRp);
 

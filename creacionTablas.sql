@@ -1,0 +1,3 @@
+CREATE TABLE `aguas_castillo`.`srvabonos_cab` ( `id_abono` INT NOT NULL AUTO_INCREMENT , `id_cliente` INT(11) NOT NULL , `cod_usuario` VARCHAR(20) NOT NULL , `fecha` DATE NOT NULL , `recaudo_en` ENUM('caja','banco') NOT NULL , `cuenta` VARCHAR(20) NOT NULL , `valor_abono` DOUBLE NOT NULL , `valor_gastado` DOUBLE NOT NULL , `usuario` VARCHAR(15) NOT NULL, `estado` ENUM('ACTIVO','FINALIZADO','ANULADO','') NOT NULL , PRIMARY KEY (`id_abono`)) ENGINE = MyISAM;
+
+CREATE TABLE `aguas_castillo`.`srvabonos_det` ( `id` INT NOT NULL AUTO_INCREMENT , `id_abono` INT(11) NOT NULL , `fecha` DATE NOT NULL , `valor` DOUBLE NOT NULL , PRIMARY KEY (`id`)) ENGINE = MyISAM;

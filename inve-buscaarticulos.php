@@ -241,7 +241,7 @@
 					$filas=1;
  					while ($row =mysql_fetch_row($resp)) 
  					{
-						$sqlr1="SELECT nombre FROM productospaa  WHERE codigo='$row[2]'";
+						$sqlr1="SELECT titulo FROM ccpetbienestransportables  WHERE grupo='$row[2]'";
  						$row1 =mysql_fetch_row(mysql_query($sqlr1,$linkbd));
 						$codUNSPSC="$row[2] - $row1[0]";
 						$sqlr2="SELECT nombre FROM almgrupoinv WHERE codigo='$row[3]'";
