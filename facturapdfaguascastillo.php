@@ -4,7 +4,7 @@
 	include ('jpgraph-4.3.5/src/jpgraph_line.php');//lineas
 	require_once ('jpgraph-4.3.5/src/jpgraph_bar.php');//barras
 	require('comun.inc');
-	require"funciones.inc";
+	require ('funciones.inc');
 	session_start();
 	class MYPDF extends TCPDF 
 	{
@@ -39,7 +39,7 @@
 	ini_set('max_execution_time', 7200);
 	$yy=0;
 	$xx=0;
-	$linkbd=conectar_v7();
+	$linkbd = conectar_v7();
 	for($numfac = $_POST['facturaInicial']; $numfac<=$_POST['facturaFinal']; $numfac++)
 	{
 		$pdf->AddPage();
@@ -65,30 +65,85 @@
 			$diametromedidor = '';
 			$marcamedidor = '';
 			$fechainsmedidor = '';
+			
+			$consumott = explode('<->', $_POST['consumocliente'][$numfac]);
+			if($consumott[0]!=''){$consumo1 = $consumott[0];}
+			else {$consumo1 = 0;}
+			if($consumott[1]!=''){$consumo2 = $consumott[1];}
+			else {$consumo2 = 0;}
+			if($consumott[2]!=''){$consumo3 = $consumott[2];}
+			else {$consumo3 = 0;}
+			if($consumott[3]!=''){$consumo4 = $consumott[3];}
+			else {$consumo4 = 0;}
+			if($consumott[4]!=''){$consumo5 = $consumott[4];}
+			else {$consumo5 = 0;}
+			if($consumott[5]!=''){$consumo6 = $consumott[5];}
+			else {$consumo6 = 0;}
+			if($consumott[6]!=''){$consumo7 = $consumott[6];}
+			else {$consumo7 = 0;}
 
-			$acu_cf_tarifa = 0;
-			$acu_cf_subcont = 0;
-			$acu_cf_vlrsub = 0;
-			$acu_cf_vlrcontr = 0;
-			$acu_cf_precio = 0;
-			$acu_cf_cant = 0;
-			$acu_cf_valor = 0;
+			$acu_cf_tarifa = $_POST["servicio$numfac"][1]['1_101'];
+			$acu_cf_subcont = $_POST['porsubacueductofijo'][$numfac];
+			$acu_cf_vlrsub = -1 * $_POST["servicio$numfac"][1]['3_101'];
+			$acu_cf_vlrcontr = $_POST["servicio$numfac"][1]['5_101'];
+			$acu_cf_precio = $acu_cf_tarifa - $acu_cf_vlrsub + $acu_cf_vlrcontr;
+			$acu_cf_cant = 1;
+			$acu_cf_valor = $acu_cf_precio * $acu_cf_cant;
+			
+			$tarifa_cb = $tarifa_cc = $_POST['costosubacueducto'][$numfac];
+			$valorsub_cc = 0;
+			if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
+			{
+				$porcentaje_cc = 50;
+				$valorcon_cc = ($tarifa_cc * $porcentaje_cc) / 100;
+			}
+			else 
+			{
+				$porcentaje_cc = 0;
+				$valorcon_cc = 0;
+			}
+			if($_POST['porsubacueducto'][$numfac] != '')
+			{
+				$porcentaje_cb = $_POST['porsubacueducto'][$numfac];
+				$valorsub_cb = ($tarifa_cb * $porcentaje_cb) / 100;
+			}
+			else
+			{
+				$porcentaje_cb = 0;
+				$valorsub_cb = 0;
 
-			$acu_cb_tarifa = 0;
-			$acu_cb_subcont = 0;
-			$acu_cb_vlrsub = 0;
+			}
+			if($consumo1 > 16)
+			{
+				$cantidad_cb = 16;
+				$valor_cb = 16 * ($tarifa_cb - $valorsub_cb);
+				$cantidad_cc = $consumo1 - 16;
+				$valor_cc = $cantidad_cc * ($tarifa_cb - $valorsub_cc + $valorcon_cc);
+
+			}
+			else
+			{
+				$cantidad_cb = $consumo1;
+				$valor_cb = $consumo1 * ($tarifa_cb - $valorsub_cb);
+				$cantidad_cc = 0;
+				$valor_cc = 0;
+			}
+			
+			$acu_cb_tarifa = $tarifa_cb;
+			$acu_cb_subcont = $porcentaje_cb;
+			$acu_cb_vlrsub = $valorsub_cb;
 			$acu_cb_vlrcontr = 0;
-			$acu_cb_precio = 0;
-			$acu_cb_cant = 0;
-			$acu_cb_valor = 0;
+			$acu_cb_precio = $acu_cb_tarifa - $acu_cb_vlrsub;
+			$acu_cb_cant = $cantidad_cb;
+			$acu_cb_valor = $valor_cb;
 
-			$acu_cc_tarifa = 0;
-			$acu_cc_subcont = 0;
+			$acu_cc_tarifa = $tarifa_cc;
+			$acu_cc_subcont = $porcentaje_cc;
 			$acu_cc_vlrsub = 0;
-			$acu_cc_vlrcontr = 0;
-			$acu_cc_precio = 0;
-			$acu_cc_cant = 0;
-			$acu_cc_valor = 0;
+			$acu_cc_vlrcontr = $valorcon_cc;
+			$acu_cc_precio = $acu_cc_tarifa + $acu_cc_vlrcontr ;
+			$acu_cc_cant = $cantidad_cc;
+			$acu_cc_valor = $valor_cc;
 
 			$acu_cs_tarifa = 0;
 			$acu_cs_subcont = 0;
@@ -98,39 +153,77 @@
 			$acu_cs_cant = 0;
 			$acu_cs_valor = 0;
 
-			$acu_tu_tarifa = 0;
-			$acu_tu_subcont = 0;
-			$acu_tu_vlrsub = 0;
-			$acu_tu_vlrcontr = 0;
-			$acu_tu_precio = 0;
-			$acu_tu_cant = 0;
-			$acu_tu_valor = 0;
+			$acu_tu_tarifa = '';
+			$acu_tu_subcont = '$2.81/m3';
+			$acu_tu_vlrsub = '';
+			$acu_tu_vlrcontr = '';
+			$acu_tu_precio = '';
+			$acu_tu_cant = '';
+			$acu_tu_valor = '';
 
-			$acu_total = 0;
+			$acu_total = $acu_cf_valor + $acu_cb_valor + $acu_cc_valor + $acu_cs_valor;
 
-			$alc_cf_tarifa = 0;
-			$alc_cf_subcont = 0;
-			$alc_cf_vlrsub = 0;
-			$alc_cf_vlrcontr = 0;
-			$alc_cf_precio = 0;
-			$alc_cf_cant = 0;
-			$alc_cf_valor = 0;
+			$alc_cf_tarifa = $_POST["servicio$numfac"][2]['1_101'];
+			$alc_cf_subcont = $_POST['porsubalcantarilladofijo'][$numfac];;
+			$alc_cf_vlrsub = -1 * $_POST["servicio$numfac"][2]['3_101'];
+			$alc_cf_vlrcontr = $_POST["servicio$numfac"][2]['5_101'];
+			$alc_cf_precio = $alc_cf_tarifa - $alc_cf_vlrsub + $alc_cf_vlrcontr;
+			$alc_cf_cant = 1;
+			$alc_cf_valor = $alc_cf_precio * $alc_cf_cant;
+			
+			$tarifa_ab = $tarifa_ac = $_POST['costosubalcantarillado'][$numfac];
+			$valorsub_ac = 0;
+			if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
+			{
+				$porcentaje_ac = 50;
+				$valorcon_ac = ($tarifa_ac * $porcentaje_ac) / 100;
+			}
+			else 
+			{
+				$porcentaje_ac = 0;
+				$valorcon_ac = 0;
+			}
+			if($_POST['porsubalcantarillado'][$numfac] != '')
+			{
+				$porcentaje_ab = $_POST['porsubalcantarillado'][$numfac];
+				$valorsub_ab = ($tarifa_ab * $porcentaje_ab) / 100;
+			}
+			else
+			{
+				$porcentaje_ab = 0;
+				$valorsub_ab = 0;
+			}
+			if($consumo1 > 16)
+			{
+				$cantidad_ab = 16;
+				$valor_ab = 16 * ($tarifa_ab - $valorsub_ab);
+				$cantidad_ac = $consumo1 - 16;
+				$valor_ac = $cantidad_ac * ($tarifa_ab - $valorsub_ac + $valorcon_ac);
 
-			$alc_cb_tarifa = 0;
-			$alc_cb_subcont = 0;
-			$alc_cb_vlrsub = 0;
+			}
+			else
+			{
+				$cantidad_ab = $consumo1;
+				$valor_ab = $consumo1 * ($tarifa_ab - $valorsub_ab);
+				$cantidad_ac = 0;
+				$valor_ac = 0;
+			}
+			
+			$alc_cb_tarifa = $tarifa_ab;
+			$alc_cb_subcont = $porcentaje_ab;
+			$alc_cb_vlrsub = $valorsub_ab;
 			$alc_cb_vlrcontr = 0;
-			$alc_cb_precio = 0;
-			$alc_cb_cant = 0;
-			$alc_cb_valor = 0;
-
-			$alc_cc_tarifa = 0;
-			$alc_cc_subcont = 0;
+			$alc_cb_precio = $alc_cb_tarifa - $alc_cb_vlrsub;
+			$alc_cb_cant = $cantidad_ab;
+			$alc_cb_valor = $valor_ab;
+			
+			$alc_cc_tarifa = $tarifa_ac;
+			$alc_cc_subcont = $porcentaje_ac;
 			$alc_cc_vlrsub = 0;
-			$alc_cc_vlrcontr = 0;
-			$alc_cc_precio = 0;
-			$alc_cc_cant = 0;
-			$alc_cc_valor = 0;
+			$alc_cc_vlrcontr = $valorcon_ac;
+			$alc_cc_precio = $alc_cc_tarifa + $alc_cc_vlrcontr;
+			$alc_cc_cant = $cantidad_ac;
+			$alc_cc_valor = $valor_ac;
 
 			$alc_cs_tarifa = 0;
 			$alc_cs_subcont = 0;
@@ -140,15 +233,15 @@
 			$alc_cs_cant = 0;
 			$alc_cs_valor = 0;
 
-			$alc_tr_tarifa = 0;
-			$alc_tr_subcont = 0;
-			$alc_tr_vlrsub = 0;
-			$alc_tr_vlrcontr = 0;
-			$alc_tr_precio = 0;
-			$alc_tr_cant = 0;
-			$alc_tr_valor = 0;
+			$alc_tr_tarifa = '';
+			$alc_tr_subcont = '$11.01/m3';
+			$alc_tr_vlrsub = '';
+			$alc_tr_vlrcontr = '';
+			$alc_tr_precio = '';
+			$alc_tr_cant = '';
+			$alc_tr_valor = '';
 
-			$alc_total = 0;
+			$alc_total = $alc_cf_valor + $alc_cb_valor + $alc_cc_valor + $alc_cs_valor;
 
 			$ase_cf_tarifa = 0;
 			$ase_cf_subcont = 0;
@@ -173,7 +266,7 @@
 			$total_servicios = $acu_total + $alc_total + $ase_total;
 			$total_factura = $total_servicios + $total_otros;
 			$fechap = explode('-', $_POST['fechalimite']);
-			
+			$fecha_limite = "$fechap[2]/$fechap[1]/$fechap[0]";
 			//codigo barras
 			$cod00=415;//primer separador
 			$cod01 = '0000000000000';//codigo GS1 Asignado
@@ -200,23 +293,48 @@
 			'fontsize' => 8,
 			'stretchtext' => 1);
 			
-			$lectura_anterior = 0;
-			$lectura_actual = 0;
-			$consumo = 0;
+			$divfechafinal = explode('/',$fechafinal);
+			$opmes = $divfechafinal[1];
+			$mes7 = strtoupper(substr(mesletras($opmes),0,3));
+			$opmes --;
+			if($opmes == 0){$opmes = 12;}
+			$mes6 = strtoupper(substr(mesletras($opmes),0,3));
+			$opmes --;
+			if($opmes == 0){$opmes = 12;}
+			$mes5 = strtoupper(substr(mesletras($opmes),0,3));
+			$opmes --;
+			if($opmes == 0){$opmes = 12;}
+			$mes4 = strtoupper(substr(mesletras($opmes),0,3));
+			$opmes --;
+			if($opmes == 0){$opmes = 12;}
+			$mes3 = strtoupper(substr(mesletras($opmes),0,3));
+			$opmes --;
+			if($opmes == 0){$opmes = 12;}
+			$mes2 = strtoupper(substr(mesletras($opmes),0,3));
+			$opmes --;
+			if($opmes == 0){$opmes = 12;}
+			$mes1 = strtoupper(substr(mesletras($opmes),0,3));
 			
-			$mes1 = 'JUN';
-			$mes2 = 'JUL';
-			$mes3 = 'AGO';
-			$mes4 = 'SEP';
-			$mes5 = 'OCT';
-			$mes6 = 'NOV';
-			$mes7 = 'DIC';
+			$frecuencu_rec = 2;
+			$frecuencu_bar = 1;
+			$val_cft = 4296.81;
+			$val_cvna = 185631.10;
+			$val_trn = 0.06971;
+			$val_tra = 0;
+			$val_tfa = 0;
+			$val_cva = 178205.86;
+			$val_tfn = 0;
 			
+			$valor_ap = 0;
+			$saldo_ap = 0;
+
 		}
 		
 		//cuadro 1 
 		{
+			$pdf->Image('imagenes/aguascastillo.jpg',158,9,40,20);
 			$pdf->SetY(10+$yy);
+			
 			$pdf->SetFont('helvetica', 'B', 8);
 			$pdf->Cell(208,0,'MUNICIPIO DE EL CASTILLO',0,1,'C',false,0,0,false,'T','C');
 			$pdf->Cell(208,0,'AGUAS DEL CASTILLO S.A. E.S.P',0,1,'C',false,0,0,false,'T','C');
@@ -348,13 +466,13 @@
 				$pdf->Cell(15,0,number_format($acu_cs_valor,2,".",","),'R',1,'R',false,0,0,false,'T','C');
 				
 				$pdf->Cell(31,0,'Tasa de Uso de Agua','L',0,'L',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_tu_tarifa,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(19,0,number_format($acu_tu_subcont,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_tu_vlrsub,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_tu_vlrcontr,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_tu_precio,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_tu_cant,0,".",","),'',0,'C',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_tu_valor,2,".",","),'R',1,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,$acu_tu_tarifa,'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(19,0,$acu_tu_subcont,'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,$acu_tu_vlrsub,'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,$acu_tu_vlrcontr,'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,$acu_tu_precio,'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,$acu_tu_cant,'',0,'C',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,$acu_tu_valor,'R',1,'R',false,0,0,false,'T','C');
 				
 				$pdf->Cell(110,0,'Total Acueducto:','L',0,'R',false,0,0,false,'T','C');
 				$pdf->Cell(30,0,number_format($acu_total,2,".",","),1,1,'R',false,0,0,false,'T','C');
@@ -462,6 +580,7 @@
 		}
 		//cuadro 5
 		{
+			$pdf->Cell(110,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', 'B', 8);
 			$pdf->MultiCell(140,0,'Apreciado Usuario: Si usted no cancela la factura al siguiente dia de la fecha limite de pago se SUSPENDERA EL SERVICIO y se generara cobro por suspensión y reinstalción.',0,'C',false,1,'','',true,0,false,true,19,'T',false);
 			$pdf->Cell(140,0,'',0,1,'R',false,0,0,false,'T','C');
@@ -471,9 +590,11 @@
 		//cuadro 6
 		{
 			$pdf->SetFont('helvetica', '', 10);
-			$pdf->Cell(25,0,'Código:','LT',0,'L',false,0,0,false,'T','C');
+			$pdf->Cell(25,0,'','LT',0,'L',false,0,0,false,'T','C');
+			$pdf->Cell(181,0,'','RT',1,'L',false,0,0,false,'T','C');
+			$pdf->Cell(25,0,'Código:','L',0,'L',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', 'B', 10);
-			$pdf->Cell(181,0,$codcliente,'RT',1,'L',false,0,0,false,'T','C');
+			$pdf->Cell(181,0,$codcliente,'R',1,'L',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', '', 10);
 			$pdf->Cell(25,0,'Suscriptor:','L',0,'L',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', 'B', 10);
@@ -493,7 +614,21 @@
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'Banco Agrario Cuenta Corriente 345120000525','RLB',1,'C',false,0,0,false,'T','C');
-			$pdf->write1DBarcode($codtotn, 'C128',50,207,160, 18, 0.25, $style, 'N');
+			$pdf->write1DBarcode($codtotn, 'C128',50,216,160, 18, 0.25, $style, 'N');
+			$pdf->SetY(190+$yy);
+			$pdf->SetX(160+$xx);
+			$pdf->SetFont('helvetica', 'B', 10);
+			$pdf->Cell(40,0,'Factura No','LTR',1,'C',false,0,0,false,'T','C');
+			$pdf->SetX(160+$xx);
+			$pdf->Cell(40,0,$numfac,'LBR',1,'C',false,0,0,false,'T','C');
+			$pdf->SetX(160+$xx);
+			$pdf->SetFont('helvetica', '', 7);
+			$pdf->Cell(40,0,'Fecha de Emisión '.$fechaimpresion,0,1,'C',false,0,0,false,'T','C');
+			$pdf->SetX(160+$xx);
+			$pdf->SetFont('helvetica', 'B', 10);
+			$pdf->Cell(40,0,'TOTAL A PAGAR','LTR',1,'C',false,0,0,false,'T','C');
+			$pdf->SetX(160+$xx);
+			$pdf->Cell(40,0,number_format($total_factura,2,".",","),'LBR',1,'C',false,0,0,false,'T','C');
 		}
 		//cuadro 7
 		{
@@ -505,10 +640,10 @@
 			//$lineplot->SetColor("blue");
 			//$graph->Add($lineplot);
 			
-			$datay = array(11,5,7,12,8,15,6);
+			$datay = array($consumo7,$consumo6,$consumo5,$consumo4,$consumo3,$consumo2,$consumo1);
 			$graph = new Graph(350,220,'auto');
 			$graph->SetScale("textlin");
-			$graph->yaxis->SetTickPositions(array(0,5,10,15,20,25), array(2.5,7.5,12.5,17.5,22.5));
+			$graph->yaxis->SetTickPositions(array(0,5,10,15,20,25,30,35,40,45,50), array(2.5,7.5,12.5,17.5,22.5,27.5,32.5,37.5,42.5,47.5));
 			$graph->SetBox(false);
 			$graph->ygrid->SetFill(false);
 			$graph->xaxis->SetTickLabels(array($mes1,$mes2,$mes3,$mes4,$mes5,$mes6,$mes7));
@@ -520,13 +655,13 @@
 			$b1plot->SetFillGradient("#4B0082","white",GRAD_LEFT_REFLECTION);
 			$b1plot->SetWidth(35);
 			//$graph->title->Set("Bar Gradient(Left reflection)");
-			$grafica = 'graficobarras.jpg';
+			$grafica = 'graficobarras'.$numfac.'.jpg';
 			unlink('informacion/temp/'.$grafica);
 			$sArchivo = 'informacion/temp/'.$grafica;
 			$graph->Stroke($sArchivo);
 			$ruta_relativa = 'informacion/temp/';
 			$html = '
-			<table cellpadding="1" cellspacing="1" border="1" style="text-align:center;width:70%;">
+			<table cellpadding="1" cellspacing="1" border="0" style="text-align:center;width:70%;">
 			<tr><td style="text-align:center;"><img src="'.$ruta_relativa.$grafica.'" border="0" height="120" width="350" align="middle" /></td></tr>
 			</table>';
 			
@@ -549,18 +684,116 @@
 			$pdf->SetX(55+$xx);
 			$pdf->Cell(40,0,'LECTURA INICIAL','',0,'L',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', '', 7);
-			$pdf->Cell(37,0,$lectura_anterior,'',0,'C',false,0,0,false,'T','C');
-			$pdf->Cell(37,0,$lectura_actual,'',0,'C',false,0,0,false,'T','C');
-			$pdf->Cell(37,0,$consumo,'R',1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(37,0,$consumo2,'',0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(37,0,$consumo1,'',0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(37,0,$consumo1,'R',1,'C',false,0,0,false,'T','C');
+			$pdf->Line(206, 43, 206, 97, '');
+			
+			$pdf->SetY(80.3+$yy);
 			$pdf->SetX(55+$xx);
-			$pdf->Cell(151,0,'','R',1,'L',false,0,0,false,'T','C');
+			$pdf->SetFont('helvetica', 'B', 7);
+			$pdf->Cell(151,0,'ASEO','',1,'L',false,0,0,false,'T','C');
 			$pdf->SetX(55+$xx);
-			$pdf->Cell(151,0,'','R',1,'L',false,0,0,false,'T','C');
+			$pdf->SetFont('helvetica', '', 7);
+			$pdf->Cell(33,0,'Frecuencia Recolección:','',0,'L',false,0,0,false,'T','C');
+			$pdf->Cell(10,0,$frecuencu_rec,'',0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(13,0,'CFT:','',0,'L',false,0,0,false,'T','C');
+			$pdf->Cell(15,0,number_format($val_cft,2,".",","),'',0,'R',false,0,0,false,'T','C');
+			$pdf->Cell(13,0,'TRN:','',0,'L',false,0,0,false,'T','C');
+			$pdf->Cell(15,0,number_format($val_trn,5,".",","),'',0,'R',false,0,0,false,'T','C');
+			$pdf->Cell(13,0,'TFA:','',0,'L',false,0,0,false,'T','C');
+			$pdf->Cell(15,0,number_format($val_tfa,2,".",","),'',0,'R',false,0,0,false,'T','C');
+			$pdf->Cell(24,0,'','',1,'L',false,0,0,false,'T','C');
+			
+			$pdf->SetX(55+$xx);
+			$pdf->Cell(33,0,'Frecuencia Barrido:','',0,'L',false,0,0,false,'T','C');
+			$pdf->Cell(10,0,$frecuencu_bar,'',0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(13,0,'CVNA:','',0,'L',false,0,0,false,'T','C');
+			$pdf->Cell(15,0,number_format($val_cvna,2,".",","),'',0,'R',false,0,0,false,'T','C');
+			$pdf->Cell(13,0,'TRA:','',0,'L',false,0,0,false,'T','C');
+			$pdf->Cell(15,0,number_format($val_tra,2,".",","),'',0,'R',false,0,0,false,'T','C');
+			$pdf->Cell(52,0,'','',1,'L',false,0,0,false,'T','C');
+			
+			$pdf->SetX(55+$xx);
+			$pdf->Cell(43,0,'','',0,'L',false,0,0,false,'T','C');
+			$pdf->Cell(13,0,'CVA:','',0,'L',false,0,0,false,'T','C');
+			$pdf->Cell(15,0,number_format($val_cva,2,".",","),'',0,'R',false,0,0,false,'T','C');
+			$pdf->Cell(13,0,'TFN:','',0,'L',false,0,0,false,'T','C');
+			$pdf->Cell(15,0,number_format($val_tfn,2,".",","),'',0,'R',false,0,0,false,'T','C');
+			$pdf->Cell(52,0,'','',1,'L',false,0,0,false,'T','C');
+			
 			$pdf->SetY(43.3+$yy);
 			$pdf->SetX(55+$xx);
 			$pdf->writeHTML($html, 1, 0, 1, 0, '');
 			$pdf->SetX(55+$xx);
+		}
+		//cuadro 8
+		{
+			$pdf->SetY(96.9+$yy);
+			$pdf->SetX(140+$xx);
+			$pdf->SetFont('helvetica', 'B', 7);
+			$pdf->Cell(66,0,'ACUERDO DE PAGO','RT',1,'C',false,0,0,false,'T','C');
+			$pdf->SetX(140+$xx);
+			$pdf->SetFont('helvetica', '', 7);
+			$pdf->Cell(20,0,'Valor: ',0,0,'L',false,0,0,false,'T','C');
+			$pdf->Cell(46,0,number_format($valor_ap,2,".",","),'R',1,'R',false,0,0,false,'T','C');
+			$pdf->SetX(140+$xx);
+			$pdf->Cell(20,0,'Saldo: ',0,0,'L',false,0,0,false,'T','C');
+			$pdf->Cell(46,0,number_format($saldo_ap,2,".",","),'R',1,'R',false,0,0,false,'T','C');
+			$pdf->SetX(140+$xx);
+			$pdf->Cell(66,0,'','RB',1,'C',false,0,0,false,'T','C');
 			
+			$pdf->SetX(140+$xx);
+			$pdf->SetFont('helvetica', 'B', 7);
+			$pdf->Cell(66,0,'OTROS COBROS','R',1,'C',false,0,0,false,'T','C');
+			$pdf->SetX(140+$xx);
+			$pdf->SetFont('helvetica', '', 7);
+			$pdf->Cell(40,0,'CONCEPTO',0,0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(26,0,'VALOR','R',1,'C',false,0,0,false,'T','C');
+			$pdf->SetX(140+$xx);
+			$pdf->Cell(40,0,$concepto_otros[0],0,0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(26,0,number_format($valor_otros[0],2,".",","),'R',1,'R',false,0,0,false,'T','C');
+			$pdf->SetX(140+$xx);
+			$pdf->Cell(40,0,$concepto_otros[1],0,0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(26,0,number_format($valor_otros[1],2,".",","),'R',1,'R',false,0,0,false,'T','C');
+			$pdf->SetX(140+$xx);
+			$pdf->Cell(40,0,$concepto_otros[2],0,0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(26,0,number_format($valor_otros[2],2,".",","),'R',1,'R',false,0,0,false,'T','C');
+			$pdf->SetX(140+$xx);
+			$pdf->Cell(40,0,$concepto_otros[3],0,0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(26,0,number_format($valor_otros[3],2,".",","),'R',1,'R',false,0,0,false,'T','C');
+			$pdf->SetX(140+$xx);
+			$pdf->Cell(40,0,$concepto_otros[4],0,0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(26,0,number_format($valor_otros[4],2,".",","),'R',1,'R',false,0,0,false,'T','C');
+			$pdf->SetX(140+$xx);
+			$pdf->Cell(40,0,$concepto_otros[5],0,0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(26,0,number_format($valor_otros[5],2,".",","),'R',1,'R',false,0,0,false,'T','C');
+			$pdf->SetX(140+$xx);
+			$pdf->Cell(40,0,$concepto_otros[6],0,0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(26,0,number_format($valor_otros[6],2,".",","),'R',1,'R',false,0,0,false,'T','C');
+			$pdf->SetX(140+$xx);
+			$pdf->Cell(40,0,$concepto_otros[7],0,0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(26,0,number_format($valor_otros[7],2,".",","),'R',1,'R',false,0,0,false,'T','C');
+			$pdf->SetX(140+$xx);
+			$pdf->Cell(40,0,$concepto_otros[8],0,0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(26,0,number_format($valor_otros[8],2,".",","),'R',1,'R',false,0,0,false,'T','C');
+			$pdf->SetX(140+$xx);
+			$pdf->Cell(40,0,$concepto_otros[9],0,0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(26,0,number_format($valor_otros[9],2,".",","),'R',1,'R',false,0,0,false,'T','C');
+			$pdf->SetX(140+$xx);
+			$pdf->SetFont('helvetica', 'B', 7);
+			$pdf->Cell(40,0,'Total Otros','B',0,'l',false,0,0,false,'T','C');
+			$pdf->Cell(26,0,number_format($total_otros,2,".",","),'RB',1,'R',false,0,0,false,'T','R');
+			$pdf->SetX(140+$xx);
+			$pdf->SetFont('helvetica', 'B', 12);
+			$pdf->Cell(66,0,'PAGUE HASTA','R',1,'C',false,0,0,false,'T','C');
+			$pdf->SetX(140+$xx);
+			$pdf->Cell(66,0,$fecha_limite,'RB',1,'C',false,0,0,false,'T','R');
+			$pdf->SetX(140+$xx);
+			$pdf->SetFont('helvetica', 'B', 12);
+			$pdf->Cell(66,0,'TOTAL A PAGAR','R',1,'C',false,0,0,false,'T','C');
+			$pdf->SetX(140+$xx);
+			$pdf->Cell(66,0,number_format($total_factura,2,".",","),'RB',1,'C',false,0,0,false,'T','R');
 		}
 	}
 
