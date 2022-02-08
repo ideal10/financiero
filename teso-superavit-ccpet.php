@@ -322,8 +322,8 @@
 		
         <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script src="https://cdn.jsdelivr.net/npm/vue"></script>
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.19.2/axios.min.js"></script>
+		<script src="Librerias/vue/vue.min.js"></script>
+		<script src="Librerias/vue/axios.min.js"></script>
 		<script src="vue/teso-superavit-ccpet.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
     </body>
 </html>

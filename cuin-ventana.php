@@ -179,8 +179,8 @@
 			</div>
 		</div>
 		
-		<script src="https://cdn.jsdelivr.net/npm/vue"></script>
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.19.2/axios.min.js"></script>
+		<script src="Librerias/vue/vue.min.js"></script>
+		<script src="Librerias/vue/axios.min.js"></script>
 		<script src="vue/cuin-ventana.js"></script>
 	</body>
 </html>
