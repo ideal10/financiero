@@ -1521,9 +1521,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 								$resRetencion = mysqli_query($linkbd_V7, $sqlrRetencion);
 								while($rowRetencion = mysqli_fetch_row($resRetencion))
 								{
-									
-
-									$sqlr = "SELECT iva FROM tesoretenciones WHERE id = '$idRetencion' AND estado = 'S'";
+									$sqlr = "SELECT iva FROM tesoretenciones WHERE id = '$rowRetencion[0]' AND estado = 'S'";
 									$res = mysqli_query($linkbd_V7, $sqlr);
 									$row = mysqli_fetch_row($res);
 									if($row[0] == 1)
