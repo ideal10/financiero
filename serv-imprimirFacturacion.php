@@ -287,6 +287,12 @@
 									$rowpordescc = mysqli_fetch_row($respordescc);
 									echo "<input type='hidden' name='porsubalcantarillado[$x]' id='porsubalcantarillado[$x]' value='$rowpordescc[0]'/>";
 									echo "<input type='hidden' name='costosubalcantarillado[$x]' id='costosubalcantarillado[$x]' value='$rowpordescc[1]'/>";
+									
+									$sqlpordesaseo = "SELECT subsidio, costo_unidad FROM srvcostos_estandar WHERE id_estrato = '$rowcliente[1]' AND id_servicio = '3'";
+									$respordesaseo = mysqli_query($linkbd,$sqlpordesaseo);
+									$rowpordesaseo = mysqli_fetch_row($respordesaseo);
+									echo "<input type='hidden' name='porsubaseo[$x]' id='porsubaseo[$x]' value='$rowpordesaseo[0]'/>";
+									echo "<input type='hidden' name='costosubaseo[$x]' id='costosubaseo[$x]' value='$rowpordesaseo[1]'/>";
 								}
 							}
 						}

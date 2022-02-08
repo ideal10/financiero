@@ -164,7 +164,7 @@
 			$acu_total = $acu_cf_valor + $acu_cb_valor + $acu_cc_valor + $acu_cs_valor;
 
 			$alc_cf_tarifa = $_POST["servicio$numfac"][2]['1_101'];
-			$alc_cf_subcont = $_POST['porsubalcantarilladofijo'][$numfac];;
+			$alc_cf_subcont = $_POST['porsubalcantarilladofijo'][$numfac];
 			$alc_cf_vlrsub = -1 * $_POST["servicio$numfac"][2]['3_101'];
 			$alc_cf_vlrcontr = $_POST["servicio$numfac"][2]['5_101'];
 			$alc_cf_precio = $alc_cf_tarifa - $alc_cf_vlrsub + $alc_cf_vlrcontr;
@@ -243,23 +243,37 @@
 
 			$alc_total = $alc_cf_valor + $alc_cb_valor + $alc_cc_valor + $alc_cs_valor;
 
-			$ase_cf_tarifa = 0;
+			$ase_cf_tarifa = $_POST["servicio$numfac"][3]['1_101'];;
 			$ase_cf_subcont = 0;
-			$ase_cf_vlrsub = 0;
+			$ase_cf_vlrsub = -1 * $_POST["servicio$numfac"][3]['3_101'];;
 			$ase_cf_vlrcontr = 0;
-			$ase_cf_precio = 0;
-			$ase_cf_cant = 0;
-			$ase_cf_valor = 0;
+			$ase_cf_precio = $ase_cf_tarifa - $ase_cf_vlrsub;
+			$ase_cf_cant = 1;
+			$ase_cf_valor = $ase_cf_precio - $ase_cf_valor;
 
-			$ase_cv_tarifa = 0;
-			$ase_cv_subcont = 0;
-			$ase_cv_vlrsub = 0;
+			$tarifa_aseo = $_POST['costosubaseo'][$numfac];
+			$porcentaje_aseo = $_POST['porsubaseo'][$numfac];
+			$valorsub_aseo = ($_POST['costosubaseo'][$numfac] *$_POST['porsubaseo'][$numfac]) / 100;
+			if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
+			{
+				$porcentaje_aseo = 50;
+				$valorcon_aseo = ($tarifa_aseo * $porcentaje_aseo) / 100;
+			}
+			else 
+			{
+				$porcentaje_aseo = $_POST['porsubaseo'][$numfac];
+				$valorcon_aseo = 0;
+			}
+			
+			$ase_cv_tarifa = $tarifa_aseo;
+			$ase_cv_subcont = $porcentaje_aseo;
+			$ase_cv_vlrsub = $valorsub_aseo;
 			$ase_cv_vlrcontr = 0;
-			$ase_cv_precio = 0;
-			$ase_cv_cant = 0;
-			$ase_cv_valor = 0;
+			$ase_cv_precio = $ase_cv_tarifa - $ase_cv_vlrsub + $ase_cv_vlrcontr;
+			$ase_cv_cant = 1;
+			$ase_cv_valor = $ase_cv_precio * $ase_cv_cant ;
 
-			$ase_total = 0;
+			$ase_total = $ase_cf_valor +$ase_cv_valor;
 			
 			$total_otros = 0;
 
@@ -581,9 +595,11 @@
 		//cuadro 5
 		{
 			$pdf->Cell(110,0,'',0,1,'R',false,0,0,false,'T','C');
+			$pdf->Cell(110,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', 'B', 8);
 			$pdf->MultiCell(140,0,'Apreciado Usuario: Si usted no cancela la factura al siguiente dia de la fecha limite de pago se SUSPENDERA EL SERVICIO y se generara cobro por suspensión y reinstalción.',0,'C',false,1,'','',true,0,false,true,19,'T',false);
 			$pdf->Cell(140,0,'',0,1,'R',false,0,0,false,'T','C');
+			$pdf->Cell(110,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', '', 6);
 			$pdf->Cell(140,0,'Vigilada por la Superintendencia de Servicios Publicos Domiciliarios S.S.P.D.',0,1,'C',false,0,0,false,'T','C');
 		}
@@ -614,8 +630,8 @@
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'Banco Agrario Cuenta Corriente 345120000525','RLB',1,'C',false,0,0,false,'T','C');
-			$pdf->write1DBarcode($codtotn, 'C128',50,216,160, 18, 0.25, $style, 'N');
-			$pdf->SetY(190+$yy);
+			$pdf->write1DBarcode($codtotn, 'C128',50,225,160, 18, 0.25, $style, 'N');
+			$pdf->SetY(199+$yy);
 			$pdf->SetX(160+$xx);
 			$pdf->SetFont('helvetica', 'B', 10);
 			$pdf->Cell(40,0,'Factura No','LTR',1,'C',false,0,0,false,'T','C');
@@ -628,7 +644,7 @@
 			$pdf->SetFont('helvetica', 'B', 10);
 			$pdf->Cell(40,0,'TOTAL A PAGAR','LTR',1,'C',false,0,0,false,'T','C');
 			$pdf->SetX(160+$xx);
-			$pdf->Cell(40,0,number_format($total_factura,2,".",","),'LBR',1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(40,0,number_format(ceil($total_factura),2,".",","),'LBR',1,'C',false,0,0,false,'T','C');
 		}
 		//cuadro 7
 		{
@@ -793,7 +809,16 @@
 			$pdf->SetFont('helvetica', 'B', 12);
 			$pdf->Cell(66,0,'TOTAL A PAGAR','R',1,'C',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
-			$pdf->Cell(66,0,number_format($total_factura,2,".",","),'RB',1,'C',false,0,0,false,'T','R');
+			$pdf->Cell(66,0,number_format(ceil($total_factura),2,".",","),'RB',1,'C',false,0,0,false,'T','R');
+			$pdf->SetY(171 +$yy);
+			$pdf->SetX(150+$xx);
+			$pdf->SetFont('helvetica', '', 6);
+			$pdf->MultiCell(45,0,'La presente factura presta méritoejecutivo Art. 130 Ley 142/94',0,'C',false,0,'','',true,0,false,true,19,'T',false);
+			$pdf->Image('imagenes/firma.png',150,174,40,18);
+			$pdf->SetY(188 +$yy);
+			$pdf->SetX(152+$xx);
+			$pdf->SetFont('helvetica', 'B', 8);
+			$pdf->MultiCell(40,0,'Sergio Oviedo Solano Gerente',0,'C',false,0,'','',true,0,false,true,19,'T',false);
 		}
 	}
 
