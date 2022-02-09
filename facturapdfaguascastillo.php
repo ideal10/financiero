@@ -65,6 +65,9 @@
 			$marcamedidor = '';
 			$fechainsmedidor = '';
 			
+			$promedio = 0;
+			$divprom = 0;
+
 			$consumott = explode('<->', $_POST['consumocliente'][$numfac]);
 			if($consumott[0]!=''){$consumo1 = $consumott[0];}
 			else {$consumo1 = 0;}
@@ -80,6 +83,23 @@
 			else {$consumo6 = 0;}
 			if($consumott[6]!=''){$consumo7 = $consumott[6];}
 			else {$consumo7 = 0;}
+
+
+			if($consumo1!=0){$promedio+=$consumo1; $divprom++;}
+			if($consumo2!=0){$promedio+=$consumo2; $divprom++;}
+			if($consumo3!=0){$promedio+=$consumo3; $divprom++;}
+			if($consumo4!=0){$promedio+=$consumo4; $divprom++;}
+			if($consumo5!=0){$promedio+=$consumo5; $divprom++;}
+			if($consumo6!=0){$promedio+=$consumo6; $divprom++;}
+			if($consumo7!=0){$promedio+=$consumo7; $divprom++;}
+
+			$resultadoPromedio = number_format($promedio / $divprom,2,".",",");
+
+			$lecturatt = explode('<->', $_POST['lecturaMedidor'][$numfac]);
+			if($lecturatt[0]!=''){$lectura1 = $lecturatt[0];}
+			else {$lectura1 = 0;}
+			if($lecturatt[1]!=''){$lectura2 = $lecturatt[1];}
+			else {$lectura2 = 0;}
 
 			$saldosOtrosPagos = 0;
 			$zyx = 0;
@@ -796,13 +816,20 @@
 			$pdf->SetFont('helvetica', 'B', 7);
 			
 			$pdf->SetX(55+$xx);
-			$pdf->Cell(40,0,'LECTURA INICIAL','',0,'L',false,0,0,false,'T','C');
+			$pdf->Cell(40,0,'LECTURA NORMAL','',0,'L',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', '', 7);
-			$pdf->Cell(37,0,$consumo2,'',0,'C',false,0,0,false,'T','C');
-			$pdf->Cell(37,0,$consumo1,'',0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(37,0,$lectura2,'',0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(37,0,$lectura1,'',0,'C',false,0,0,false,'T','C');
 			$pdf->Cell(37,0,$consumo1,'R',1,'C',false,0,0,false,'T','C');
 			$pdf->Line(206, 43, 206, 97, '');
 			
+			$pdf->SetY(50+$yy);
+			$pdf->SetX(170+$xx);
+			$pdf->SetFont('helvetica', '', 7);
+			$pdf->Cell(35,0,'Promedio','',1,'C',false,0,0,false,'T','C');
+			$pdf->SetX(170+$xx);
+			$pdf->Cell(35,0,$resultadoPromedio,'',1,'C',false,0,0,false,'T','C');
+
 			$pdf->SetY(80.3+$yy);
 			$pdf->SetX(55+$xx);
 			$pdf->SetFont('helvetica', 'B', 7);

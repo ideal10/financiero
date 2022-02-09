@@ -288,6 +288,11 @@
 									$resconsumo = mysqli_query($linkbd,$sqlconsumo);
 									$rowconsumo = mysqli_fetch_row($resconsumo);
 									echo "<input type='hidden' name='consumocliente[$x]' id='consumocliente[$x]' value='$rowconsumo[0]'/>";
+
+									$sqlLectura = "SELECT GROUP_CONCAT(lectura_medidor ORDER BY corte DESC SEPARATOR '<->') FROM srvlectura WHERE id_servicio = '1' AND id_cliente = '$rowdet[3]' AND corte <= ".$_POST['idCorte'];
+									$resLectura = mysqli_query($linkbd,$sqlLectura);
+									$rowLectura = mysqli_fetch_row($resLectura);
+									echo "<input type='hidden' name='lecturaMedidor[$x]' id='lecturaMedidor[$x]' value='$rowLectura[0]'/>";
 									
 									$sqlpordescf = "SELECT subsidio FROM srvcargo_fijo WHERE id_estrato = '$rowcliente[1]' AND id_servicio = '1'";
 									$respordescf = mysqli_query($linkbd,$sqlpordescf);
