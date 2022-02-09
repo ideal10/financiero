@@ -6496,6 +6496,7 @@ function nombrefuncionario($codigo)
 		if($medioPago != '')
 		{
 			$critMedioPago = " AND medioPago='$medioPago' ";
+			$critMedioPagoIng = " AND medio_pago='$medioPago' ";
 			$critMedioPago1 = " AND mediopago='$medioPago' ";
 			$critMed = " AND PD.medio_pago = '$medioPago'";
 		}
@@ -6528,6 +6529,12 @@ function nombrefuncionario($codigo)
 		$rowCuinIng = mysqli_fetch_row($resCuinIng);
 
 		$inicial += $rowCuinIng[0];
+
+		$sqlrValorIng = "SELECT SUM(valor) FROM ccpetinicialing WHERE cuenta LIKE '$rubro' AND seccion_presupuestal like '$unidad' $critMedioPagoIng AND vigencia='$vigencia' AND fuente LIKE '$fuente'";
+		$resValorIng = mysqli_query($linkbd_V7, $sqlrValorIng);
+		$rowValorIng = mysqli_fetch_row($resValorIng);
+
+		$inicial += $rowValorIng[0];
 		
 		
 
