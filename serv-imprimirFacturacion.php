@@ -284,7 +284,7 @@
 									$rowbarrio = mysqli_fetch_row($resbarrio);
 									echo "<input type='hidden' name='barriocliente[$x]' id='barriocliente[$x]' value='$rowbarrio[0]'/>";
 									
-									$sqlconsumo = "SELECT GROUP_CONCAT(consumo ORDER BY corte DESC SEPARATOR '<->') FROM srvlectura WHERE id_servicio = '1' AND id_cliente = '$rowdet[3]'";
+									$sqlconsumo = "SELECT GROUP_CONCAT(consumo ORDER BY corte DESC SEPARATOR '<->') FROM srvlectura WHERE id_servicio = '1' AND id_cliente = '$rowdet[3]' AND corte <= ".$_POST['idCorte'];
 									$resconsumo = mysqli_query($linkbd,$sqlconsumo);
 									$rowconsumo = mysqli_fetch_row($resconsumo);
 									echo "<input type='hidden' name='consumocliente[$x]' id='consumocliente[$x]' value='$rowconsumo[0]'/>";
