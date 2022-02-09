@@ -572,11 +572,13 @@
 										AND RP.estado <> 'N' 
 										AND RP_DET.tipo_mov='201'
 										AND RP.tipo_mov='201'
+										AND RP_DET.cuenta = '$row[1]'
+										AND RP_DET.fuente = '$row[2]'
 										AND RP.consvigencia = '$row[3]'
 										AND RP.tipo_mov = RP_DET.tipo_mov
 										$crit3 
 										GROUP BY RP.vigencia, RP_DET.cuenta, RP_DET.fuente, RP.consvigencia
-									UNION SELECT SELECT SUM(RP_DET.valor), RP.tipo_mov 
+									UNION SELECT SUM(RP_DET.valor), RP.tipo_mov 
 									FROM ccpetrp AS RP, ccpetrp_detalle AS RP_DET 
 									WHERE 
 										RP.vigencia = RP_DET.vigencia 
@@ -584,6 +586,8 @@
 										AND RP.estado <> 'N'
 										AND (RP_DET.tipo_mov='401' OR RP_DET.tipo_mov='402') 
 										AND (RP.tipo_mov='401' OR RP.tipo_mov='402') 
+										AND RP_DET.cuenta = '$row[1]'
+										AND RP_DET.fuente = '$row[2]'
 										AND RP.consvigencia = '$row[3]'
 										AND RP.tipo_mov = RP_DET.tipo_mov
 										$crit3 
@@ -594,11 +598,11 @@
 
 									if($rowSumDet[1]=='201')
 									{
-										$sumaRp += round($rowCdp[0],2);
+										$sumaRp += round($rowSumDet[0],2);
 									}
-									else if( substr($rowCdp[1],0,1) == '4' )
+									else if( substr($rowSumDet[1],0,1) == '4' )
 									{
-										$sumaRp -= round($rowCdp[0],2);
+										$sumaRp -= round($rowSumDet[0],2);
 									}
 
 								}
@@ -628,7 +632,7 @@
 										<td>$tipoDeCuenta</td>
 									</tr>";
 
-								fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|".$nomFuente."|".str_replace(","," ",$nrub)."|".$consecutivo."|".$row[4]."|".$row[5]."|".$rowCdp[0]."|".round($row[6],2)."|".$row[7]."|".$tercero."|".$row[8]."|DA|Contrato|".round($rowCxp[0],2)."|".round($rowEgreso[0],2)."|".$tipoDeCuenta."\r\n");
+								fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|".$nomFuente."|".str_replace(","," ",$nrub)."|".$consecutivo."|".$row[4]."|".$row[5]."|".$rowCdp[0]."|".round($sumaRp,2)."|".$row[7]."|".$tercero."|".$row[8]."|DA|Contrato|".round($rowCxp[0],2)."|".round($rowEgreso[0],2)."|".$tipoDeCuenta."\r\n");
 			
 								$con+=1;
 								$aux=$iter;
