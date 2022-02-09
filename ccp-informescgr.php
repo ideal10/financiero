@@ -330,7 +330,17 @@
                             	$crit3 = " AND RP.fecha BETWEEN '$fechai' AND '$fechaf' ";
 
 								if($fecha[3] >= 2021){
-									$sqlr = "SELECT RP.vigencia, RP_DET.cuenta, RP_DET.fuente, RP.consvigencia, RP.fecha, RP.idcdp, SUM(RP_DET.valor), RP.tercero, RP.detalle, RP_DET.codigo_vigenciag FROM ccpetrp AS RP, ccpetrp_detalle AS RP_DET WHERE RP.vigencia = RP_DET.vigencia AND RP.consvigencia = RP_DET.consvigencia AND RP.estado <> 'N' $crit3 GROUP BY RP.vigencia, RP_DET.cuenta, RP_DET.fuente, RP.consvigencia";
+									$sqlr = "SELECT RP.vigencia, RP_DET.cuenta, RP_DET.fuente, RP.consvigencia, RP.fecha, RP.idcdp, SUM(RP_DET.valor), RP.tercero, RP.detalle, RP_DET.codigo_vigenciag, RP.tipo_mov 
+									FROM ccpetrp AS RP, ccpetrp_detalle AS RP_DET 
+									WHERE 
+										RP.vigencia = RP_DET.vigencia 
+										AND RP.consvigencia = RP_DET.consvigencia 
+										AND RP.estado <> 'N' 
+										AND RP_DET.tipo_mov='201'
+										AND RP.tipo_mov='201'
+										$crit3 
+										GROUP BY RP.vigencia, RP_DET.cuenta, RP_DET.fuente, RP.consvigencia
+									";
 								}else{
 
 									$crit3 = '';
@@ -554,6 +564,44 @@
 
 								//echo $rowCxp[0]."<br>";
 
+								$sqlrSumDet = "SELECT SUM(RP_DET.valor), RP.tipo_mov 
+									FROM ccpetrp AS RP, ccpetrp_detalle AS RP_DET 
+									WHERE 
+										RP.vigencia = RP_DET.vigencia 
+										AND RP.consvigencia = RP_DET.consvigencia 
+										AND RP.estado <> 'N' 
+										AND RP_DET.tipo_mov='201'
+										AND RP.tipo_mov='201'
+										AND RP.consvigencia = '$row[3]'
+										AND RP.tipo_mov = RP_DET.tipo_mov
+										$crit3 
+										GROUP BY RP.vigencia, RP_DET.cuenta, RP_DET.fuente, RP.consvigencia
+									UNION SELECT SELECT SUM(RP_DET.valor), RP.tipo_mov 
+									FROM ccpetrp AS RP, ccpetrp_detalle AS RP_DET 
+									WHERE 
+										RP.vigencia = RP_DET.vigencia 
+										AND RP.consvigencia = RP_DET.consvigencia 
+										AND RP.estado <> 'N'
+										AND (RP_DET.tipo_mov='401' OR RP_DET.tipo_mov='402') 
+										AND (RP.tipo_mov='401' OR RP.tipo_mov='402') 
+										AND RP.consvigencia = '$row[3]'
+										AND RP.tipo_mov = RP_DET.tipo_mov
+										$crit3 
+										GROUP BY RP.vigencia, RP_DET.cuenta, RP_DET.fuente, RP.consvigencia";
+								$sumaRp = 0;
+								$respSumDet = mysqli_query($linkbd_V7, $sqlrSumDet);
+								while($rowSumDet = mysqli_fetch_row($respSumDet)){
+
+									if($rowSumDet[1]=='201')
+									{
+										$sumaRp += round($rowCdp[0],2);
+									}
+									else if( substr($rowCdp[1],0,1) == '4' )
+									{
+										$sumaRp -= round($rowCdp[0],2);
+									}
+
+								}
 								
 								$nrub = str_replace(";"," ",$nrub);
 
@@ -569,7 +617,7 @@
 										<td>$row[4]</td>
 										<td>$row[5]</td>
 										<td>$rowCdp[0]</td>
-										<td>$row[6]</td>
+										<td>$sumaRp</td>
 										<td>$row[7]</td>
 										<td>$tercero</td>
 										<td>$row[8]</td>
