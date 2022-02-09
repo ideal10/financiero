@@ -1,7 +1,6 @@
-<?php
+<?php 
 	require_once("tcpdf2/tcpdf_include.php");
 	include ('jpgraph-4.3.5/src/jpgraph.php');
-	include ('jpgraph-4.3.5/src/jpgraph_line.php');//lineas
 	require_once ('jpgraph-4.3.5/src/jpgraph_bar.php');//barras
 	require('comun.inc');
 	require ('funciones.inc');
@@ -82,76 +81,117 @@
 			if($consumott[6]!=''){$consumo7 = $consumott[6];}
 			else {$consumo7 = 0;}
 
-			$acu_cf_tarifa = $_POST["servicio$numfac"][1]['1_101'];
-			$acu_cf_subcont = $_POST['porsubacueductofijo'][$numfac];
-			$acu_cf_vlrsub = -1 * $_POST["servicio$numfac"][1]['3_101'];
-			$acu_cf_vlrcontr = $_POST["servicio$numfac"][1]['5_101'];
-			$acu_cf_precio = $acu_cf_tarifa - $acu_cf_vlrsub + $acu_cf_vlrcontr;
-			$acu_cf_cant = 1;
-			$acu_cf_valor = $acu_cf_precio * $acu_cf_cant;
-			
-			$tarifa_cb = $tarifa_cc = $_POST['costosubacueducto'][$numfac];
-			$valorsub_cc = 0;
-			if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
+			if($_POST['usoacueductocf'][$numfac] == 'S')
 			{
-				$porcentaje_cc = 50;
-				$valorcon_cc = ($tarifa_cc * $porcentaje_cc) / 100;
-			}
-			else 
-			{
-				$porcentaje_cc = 0;
-				$valorcon_cc = 0;
-			}
-			if($_POST['porsubacueducto'][$numfac] != '')
-			{
-				$porcentaje_cb = $_POST['porsubacueducto'][$numfac];
-				$valorsub_cb = ($tarifa_cb * $porcentaje_cb) / 100;
+				$acu_cf_tarifa = $_POST["servicio$numfac"][1]['1_101'];
+				$acu_cf_subcont = $_POST['porsubacueductofijo'][$numfac];
+				$acu_cf_vlrsub = -1 * $_POST["servicio$numfac"][1]['3_101'];
+				$acu_cf_vlrcontr = $_POST["servicio$numfac"][1]['5_101'];
+				$acu_cf_precio = $acu_cf_tarifa - $acu_cf_vlrsub + $acu_cf_vlrcontr;
+				$acu_cf_cant = 1;
+				$acu_cf_valor = $acu_cf_precio * $acu_cf_cant;
 			}
 			else
 			{
-				$porcentaje_cb = 0;
-				$valorsub_cb = 0;
-
+				$acu_cf_tarifa = 0;
+				$acu_cf_subcont = 0;
+				$acu_cf_vlrsub = 0;
+				$acu_cf_vlrcontr = 0;
+				$acu_cf_precio = 0;
+				$acu_cf_cant = 0;
+				$acu_cf_valor = 0;
 			}
-			if($consumo1 > 16)
+			if($_POST['usoacueductocs'][$numfac] == 'S')
 			{
-				$cantidad_cb = 16;
-				$valor_cb = 16 * ($tarifa_cb - $valorsub_cb);
-				$cantidad_cc = $consumo1 - 16;
-				$valor_cc = $cantidad_cc * ($tarifa_cb - $valorsub_cc + $valorcon_cc);
+				$tarifa_cb = $tarifa_cc = $_POST['costosubacueducto'][$numfac];
+				$valorsub_cc = 0;
+				if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
+				{
+					$porcentaje_cc = 50;
+					$valorcon_cc = ($tarifa_cc * $porcentaje_cc) / 100;
+				}
+				else 
+				{
+					$porcentaje_cc = 0;
+					$valorcon_cc = 0;
+				}
+				if($_POST['porsubacueducto'][$numfac] != '')
+				{
+					$porcentaje_cb = $_POST['porsubacueducto'][$numfac];
+					$valorsub_cb = ($tarifa_cb * $porcentaje_cb) / 100;
+				}
+				else
+				{
+					$porcentaje_cb = 0;
+					$valorsub_cb = 0;
 
+				}
+				if($consumo1 > 16)
+				{
+					$cantidad_cb = 16;
+					$valor_cb = 16 * ($tarifa_cb - $valorsub_cb);
+					$cantidad_cc = $consumo1 - 16;
+					$valor_cc = $cantidad_cc * ($tarifa_cb - $valorsub_cc + $valorcon_cc);
+
+				}
+				else
+				{
+					$cantidad_cb = $consumo1;
+					$valor_cb = $consumo1 * ($tarifa_cb - $valorsub_cb);
+					$cantidad_cc = 0;
+					$valor_cc = 0;
+				}
+				
+				$acu_cb_tarifa = $tarifa_cb;
+				$acu_cb_subcont = $porcentaje_cb;
+				$acu_cb_vlrsub = $valorsub_cb;
+				$acu_cb_vlrcontr = 0;
+				$acu_cb_precio = $acu_cb_tarifa - $acu_cb_vlrsub;
+				$acu_cb_cant = $cantidad_cb;
+				$acu_cb_valor = $valor_cb;
+
+				$acu_cc_tarifa = $tarifa_cc;
+				$acu_cc_subcont = $porcentaje_cc;
+				$acu_cc_vlrsub = 0;
+				$acu_cc_vlrcontr = $valorcon_cc;
+				$acu_cc_precio = $acu_cc_tarifa + $acu_cc_vlrcontr ;
+				$acu_cc_cant = $cantidad_cc;
+				$acu_cc_valor = $valor_cc;
+
+				$acu_cs_tarifa = 0;
+				$acu_cs_subcont = 0;
+				$acu_cs_vlrsub = 0;
+				$acu_cs_vlrcontr = 0;
+				$acu_cs_precio = 0;
+				$acu_cs_cant = 0;
+				$acu_cs_valor = 0;
 			}
 			else
 			{
-				$cantidad_cb = $consumo1;
-				$valor_cb = $consumo1 * ($tarifa_cb - $valorsub_cb);
-				$cantidad_cc = 0;
-				$valor_cc = 0;
+				$acu_cb_tarifa = 0;
+				$acu_cb_subcont = 0;
+				$acu_cb_vlrsub = 0;
+				$acu_cb_vlrcontr = 0;
+				$acu_cb_precio = 0;
+				$acu_cb_cant = 0;
+				$acu_cb_valor = 0;
+
+				$acu_cc_tarifa = 0;
+				$acu_cc_subcont = 0;
+				$acu_cc_vlrsub = 0;
+				$acu_cc_vlrcontr = 0;
+				$acu_cc_precio = 0;
+				$acu_cc_cant = 0;
+				$acu_cc_valor = 0;
+
+				$acu_cs_tarifa = 0;
+				$acu_cs_subcont = 0;
+				$acu_cs_vlrsub = 0;
+				$acu_cs_vlrcontr = 0;
+				$acu_cs_precio = 0;
+				$acu_cs_cant = 0;
+				$acu_cs_valor = 0;
 			}
-			
-			$acu_cb_tarifa = $tarifa_cb;
-			$acu_cb_subcont = $porcentaje_cb;
-			$acu_cb_vlrsub = $valorsub_cb;
-			$acu_cb_vlrcontr = 0;
-			$acu_cb_precio = $acu_cb_tarifa - $acu_cb_vlrsub;
-			$acu_cb_cant = $cantidad_cb;
-			$acu_cb_valor = $valor_cb;
-
-			$acu_cc_tarifa = $tarifa_cc;
-			$acu_cc_subcont = $porcentaje_cc;
-			$acu_cc_vlrsub = 0;
-			$acu_cc_vlrcontr = $valorcon_cc;
-			$acu_cc_precio = $acu_cc_tarifa + $acu_cc_vlrcontr ;
-			$acu_cc_cant = $cantidad_cc;
-			$acu_cc_valor = $valor_cc;
-
-			$acu_cs_tarifa = 0;
-			$acu_cs_subcont = 0;
-			$acu_cs_vlrsub = 0;
-			$acu_cs_vlrcontr = 0;
-			$acu_cs_precio = 0;
-			$acu_cs_cant = 0;
-			$acu_cs_valor = 0;
 
 			$acu_tu_tarifa = '';
 			$acu_tu_subcont = '$2.81/m3';
@@ -160,78 +200,120 @@
 			$acu_tu_precio = '';
 			$acu_tu_cant = '';
 			$acu_tu_valor = '';
-
+			
 			$acu_total = $acu_cf_valor + $acu_cb_valor + $acu_cc_valor + $acu_cs_valor;
-
-			$alc_cf_tarifa = $_POST["servicio$numfac"][2]['1_101'];
-			$alc_cf_subcont = $_POST['porsubalcantarilladofijo'][$numfac];
-			$alc_cf_vlrsub = -1 * $_POST["servicio$numfac"][2]['3_101'];
-			$alc_cf_vlrcontr = $_POST["servicio$numfac"][2]['5_101'];
-			$alc_cf_precio = $alc_cf_tarifa - $alc_cf_vlrsub + $alc_cf_vlrcontr;
-			$alc_cf_cant = 1;
-			$alc_cf_valor = $alc_cf_precio * $alc_cf_cant;
 			
-			$tarifa_ab = $tarifa_ac = $_POST['costosubalcantarillado'][$numfac];
-			$valorsub_ac = 0;
-			if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
+			if($_POST['usoalcantarilladocf'][$numfac] == 'S')
 			{
-				$porcentaje_ac = 50;
-				$valorcon_ac = ($tarifa_ac * $porcentaje_ac) / 100;
-			}
-			else 
-			{
-				$porcentaje_ac = 0;
-				$valorcon_ac = 0;
-			}
-			if($_POST['porsubalcantarillado'][$numfac] != '')
-			{
-				$porcentaje_ab = $_POST['porsubalcantarillado'][$numfac];
-				$valorsub_ab = ($tarifa_ab * $porcentaje_ab) / 100;
+				$alc_cf_tarifa = $_POST["servicio$numfac"][2]['1_101'];
+				$alc_cf_subcont = $_POST['porsubalcantarilladofijo'][$numfac];
+				$alc_cf_vlrsub = -1 * $_POST["servicio$numfac"][2]['3_101'];
+				$alc_cf_vlrcontr = $_POST["servicio$numfac"][2]['5_101'];
+				$alc_cf_precio = $alc_cf_tarifa - $alc_cf_vlrsub + $alc_cf_vlrcontr;
+				$alc_cf_cant = 1;
+				$alc_cf_valor = $alc_cf_precio * $alc_cf_cant;
 			}
 			else
 			{
-				$porcentaje_ab = 0;
-				$valorsub_ab = 0;
+				$alc_cf_tarifa = 0;
+				$alc_cf_subcont = 0;
+				$alc_cf_vlrsub = 0;
+				$alc_cf_vlrcontr = 0;
+				$alc_cf_precio = 0;
+				$alc_cf_cant = 0;
+				$alc_cf_valor = 0;
 			}
-			if($consumo1 > 16)
+			
+			if($_POST['usoalcantarilladocs'][$numfac] == 'S')
 			{
-				$cantidad_ab = 16;
-				$valor_ab = 16 * ($tarifa_ab - $valorsub_ab);
-				$cantidad_ac = $consumo1 - 16;
-				$valor_ac = $cantidad_ac * ($tarifa_ab - $valorsub_ac + $valorcon_ac);
+				$tarifa_ab = $tarifa_ac = $_POST['costosubalcantarillado'][$numfac];
+				$valorsub_ac = 0;
+				if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
+				{
+					$porcentaje_ac = 50;
+					$valorcon_ac = ($tarifa_ac * $porcentaje_ac) / 100;
+				}
+				else 
+				{
+					$porcentaje_ac = 0;
+					$valorcon_ac = 0;
+				}
+				if($_POST['porsubalcantarillado'][$numfac] != '')
+				{
+					$porcentaje_ab = $_POST['porsubalcantarillado'][$numfac];
+					$valorsub_ab = ($tarifa_ab * $porcentaje_ab) / 100;
+				}
+				else
+				{
+					$porcentaje_ab = 0;
+					$valorsub_ab = 0;
+				}
+				if($consumo1 > 16)
+				{
+					$cantidad_ab = 16;
+					$valor_ab = 16 * ($tarifa_ab - $valorsub_ab);
+					$cantidad_ac = $consumo1 - 16;
+					$valor_ac = $cantidad_ac * ($tarifa_ab - $valorsub_ac + $valorcon_ac);
 
+				}
+				else
+				{
+					$cantidad_ab = $consumo1;
+					$valor_ab = $consumo1 * ($tarifa_ab - $valorsub_ab);
+					$cantidad_ac = 0;
+					$valor_ac = 0;
+				}
+
+				$alc_cb_tarifa = $tarifa_ab;
+				$alc_cb_subcont = $porcentaje_ab;
+				$alc_cb_vlrsub = $valorsub_ab;
+				$alc_cb_vlrcontr = 0;
+				$alc_cb_precio = $alc_cb_tarifa - $alc_cb_vlrsub;
+				$alc_cb_cant = $cantidad_ab;
+				$alc_cb_valor = $valor_ab;
+
+				$alc_cc_tarifa = $tarifa_ac;
+				$alc_cc_subcont = $porcentaje_ac;
+				$alc_cc_vlrsub = 0;
+				$alc_cc_vlrcontr = $valorcon_ac;
+				$alc_cc_precio = $alc_cc_tarifa + $alc_cc_vlrcontr;
+				$alc_cc_cant = $cantidad_ac;
+				$alc_cc_valor = $valor_ac;
+
+				$alc_cs_tarifa = 0;
+				$alc_cs_subcont = 0;
+				$alc_cs_vlrsub = 0;
+				$alc_cs_vlrcontr = 0;
+				$alc_cs_precio = 0;
+				$alc_cs_cant = 0;
+				$alc_cs_valor = 0;
 			}
 			else
 			{
-				$cantidad_ab = $consumo1;
-				$valor_ab = $consumo1 * ($tarifa_ab - $valorsub_ab);
-				$cantidad_ac = 0;
-				$valor_ac = 0;
-			}
-			
-			$alc_cb_tarifa = $tarifa_ab;
-			$alc_cb_subcont = $porcentaje_ab;
-			$alc_cb_vlrsub = $valorsub_ab;
-			$alc_cb_vlrcontr = 0;
-			$alc_cb_precio = $alc_cb_tarifa - $alc_cb_vlrsub;
-			$alc_cb_cant = $cantidad_ab;
-			$alc_cb_valor = $valor_ab;
-			
-			$alc_cc_tarifa = $tarifa_ac;
-			$alc_cc_subcont = $porcentaje_ac;
-			$alc_cc_vlrsub = 0;
-			$alc_cc_vlrcontr = $valorcon_ac;
-			$alc_cc_precio = $alc_cc_tarifa + $alc_cc_vlrcontr;
-			$alc_cc_cant = $cantidad_ac;
-			$alc_cc_valor = $valor_ac;
+				$alc_cb_tarifa = 0;
+				$alc_cb_subcont = 0;
+				$alc_cb_vlrsub = 0;
+				$alc_cb_vlrcontr = 0;
+				$alc_cb_precio = 0;
+				$alc_cb_cant = 0;
+				$alc_cb_valor = 0;
 
-			$alc_cs_tarifa = 0;
-			$alc_cs_subcont = 0;
-			$alc_cs_vlrsub = 0;
-			$alc_cs_vlrcontr = 0;
-			$alc_cs_precio = 0;
-			$alc_cs_cant = 0;
-			$alc_cs_valor = 0;
+				$alc_cc_tarifa = 0;
+				$alc_cc_subcont = 0;
+				$alc_cc_vlrsub = 0;
+				$alc_cc_vlrcontr = 0;
+				$alc_cc_precio = 0;
+				$alc_cc_cant = 0;
+				$alc_cc_valor = 0;
+
+				$alc_cs_tarifa = 0;
+				$alc_cs_subcont = 0;
+				$alc_cs_vlrsub = 0;
+				$alc_cs_vlrcontr = 0;
+				$alc_cs_precio = 0;
+				$alc_cs_cant = 0;
+				$alc_cs_valor = 0;
+			}
 
 			$alc_tr_tarifa = '';
 			$alc_tr_subcont = '$11.01/m3';
@@ -343,7 +425,6 @@
 			$saldo_ap = 0;
 
 		}
-		
 		//cuadro 1 
 		{
 			$pdf->Image('imagenes/aguascastillo.jpg',158,9,40,20);
@@ -644,22 +725,14 @@
 			$pdf->SetFont('helvetica', 'B', 10);
 			$pdf->Cell(40,0,'TOTAL A PAGAR','LTR',1,'C',false,0,0,false,'T','C');
 			$pdf->SetX(160+$xx);
-			$pdf->Cell(40,0,number_format(ceil($total_factura),2,".",","),'LBR',1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(40,0,number_format(ceil ($total_factura / 100) * 100,2,".",","),'LBR',1,'C',false,0,0,false,'T','C');
 		}
 		//cuadro 7
 		{
-			//grafico lineal
-			//$ydata = array(11,3,8,12,5,1,9,13,5,7);
-			//$graph = new Graph(350,250,"auto");
-			//$graph->SetScale("textlin");
-			//$lineplot = new LinePlot($ydata);
-			//$lineplot->SetColor("blue");
-			//$graph->Add($lineplot);
-			
 			$datay = array($consumo7,$consumo6,$consumo5,$consumo4,$consumo3,$consumo2,$consumo1);
 			$graph = new Graph(350,220,'auto');
 			$graph->SetScale("textlin");
-			$graph->yaxis->SetTickPositions(array(0,5,10,15,20,25,30,35,40,45,50), array(2.5,7.5,12.5,17.5,22.5,27.5,32.5,37.5,42.5,47.5));
+			$graph->yaxis->SetTickPositions(array(0,1,5,10,15,20,25,30,35,40,45,50), array(2.5,7.5,12.5,17.5,22.5,27.5,32.5,37.5,42.5,47.5));
 			$graph->SetBox(false);
 			$graph->ygrid->SetFill(false);
 			$graph->xaxis->SetTickLabels(array($mes1,$mes2,$mes3,$mes4,$mes5,$mes6,$mes7));
@@ -670,7 +743,6 @@
 			$b1plot->SetColor("white");
 			$b1plot->SetFillGradient("#4B0082","white",GRAD_LEFT_REFLECTION);
 			$b1plot->SetWidth(35);
-			//$graph->title->Set("Bar Gradient(Left reflection)");
 			$grafica = 'graficobarras'.$numfac.'.jpg';
 			unlink('informacion/temp/'.$grafica);
 			$sArchivo = 'informacion/temp/'.$grafica;
@@ -809,7 +881,7 @@
 			$pdf->SetFont('helvetica', 'B', 12);
 			$pdf->Cell(66,0,'TOTAL A PAGAR','R',1,'C',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
-			$pdf->Cell(66,0,number_format(ceil($total_factura),2,".",","),'RB',1,'C',false,0,0,false,'T','R');
+			$pdf->Cell(66,0,number_format(ceil ($total_factura / 100) * 100,2,".",","),'RB',1,'C',false,0,0,false,'T','R');
 			$pdf->SetY(171 +$yy);
 			$pdf->SetX(150+$xx);
 			$pdf->SetFont('helvetica', '', 6);

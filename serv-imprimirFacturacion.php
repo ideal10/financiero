@@ -222,6 +222,29 @@
 								if($bancliente != $rowdet[3])
 								{
 									$bancliente = $rowdet[3];
+									$sqlmedidor = "SELECT id_medidor FROM srvasignacion_servicio WHERE id_clientes = '$rowdet[3]' AND id_servicio = '1' AND estado = 'S'";
+									$resmedidor = mysqli_query($linkbd,$sqlmedidor);
+									$rowmedidor = mysqli_fetch_row($resmedidor);
+									echo "<input type='hidden' name='medidorfactura[$x]' id='medidorfactura[$x]' value='$rowmedidor[0]'/>";
+									
+									$sqlusoacueducto = "SELECT cargo_fijo, consumo FROM srvasignacion_servicio WHERE id_clientes = '$rowdet[3]' AND id_servicio = '1' AND estado = 'S'";
+									$resusoacueducto = mysqli_query($linkbd,$sqlusoacueducto);
+									$rowusoacueducto = mysqli_fetch_row($resusoacueducto);
+									echo "<input type='hidden' name='usoacueductocf[$x]' id='usoacueductocf[$x]' value='$rowusoacueducto[0]'/>";
+									echo "<input type='hidden' name='usoacueductocs[$x]' id='usoacueductocs[$x]' value='$rowusoacueducto[1]'/>";
+									
+									$sqlusoalcantarillado = "SELECT cargo_fijo, consumo FROM srvasignacion_servicio WHERE id_clientes = '$rowdet[3]' AND id_servicio = '2' AND estado = 'S'";
+									$resusoalcantarillado = mysqli_query($linkbd,$sqlusoalcantarillado);
+									$rowusoalcantarillado = mysqli_fetch_row($resusoalcantarillado);
+									echo "<input type='hidden' name='usoalcantarilladocf[$x]' id='usoalcantarilladocf[$x]' value='$rowusoalcantarillado[0]'/>";
+									echo "<input type='hidden' name='usoalcantarilladocs[$x]' id='usoalcantarilladocs[$x]' value='$rowusoalcantarillado[1]'/>";
+									
+									$sqlusaseo = "SELECT cargo_fijo, consumo FROM srvasignacion_servicio WHERE id_clientes = '$rowdet[3]' AND id_servicio = '3' AND estado = 'S'";
+									$resusoaseo = mysqli_query($linkbd,$sqlusoaseo);
+									$rowusoaseo = mysqli_fetch_row($resusoaseo);
+									echo "<input type='hidden' name='usoaseocf[$x]' id='usoaseocf[$x]' value='$rowusoaseo[0]'/>";
+									echo "<input type='hidden' name='usoaseocs[$x]' id='usoaseocs[$x]' value='$rowusoaseo[1]'/>";
+									
 									$sqlcliente = "SELECT cod_usuario, id_estrato, id_tercero, id_barrio, cod_catastral, estado, id_ruta FROM srvclientes WHERE id='$rowdet[3]'";
 									$rescliente = mysqli_query($linkbd,$sqlcliente);
 									$rowcliente = mysqli_fetch_row($rescliente);
