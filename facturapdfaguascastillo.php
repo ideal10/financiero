@@ -379,7 +379,7 @@
 			$ase_cf_vlrcontr = 0;
 			$ase_cf_precio = $ase_cf_tarifa - $ase_cf_vlrsub;
 			$ase_cf_cant = 1;
-			$ase_cf_valor = $ase_cf_precio - $ase_cf_valor;
+			$ase_cf_valor = $ase_cf_precio * $ase_cf_cant;
 
 			$tarifa_aseo = $_POST['costosubaseo'][$numfac];
 			$porcentaje_aseo = $_POST['porsubaseo'][$numfac];
