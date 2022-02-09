@@ -81,6 +81,34 @@
 			if($consumott[6]!=''){$consumo7 = $consumott[6];}
 			else {$consumo7 = 0;}
 
+			$saldosOtrosPagos = 0;
+			$zyx = 0;
+			
+			if($_POST["servicio$numfac"][1]['8_101'] > 0) {
+
+				$concepto_otros[$zyx] = "SALDO AC: ";
+				$valor_otros[$zyx] = $_POST["servicio$numfac"][1]['8_101'];
+				$saldosOtrosPagos += $_POST["servicio$numfac"][1]['8_101'];
+				$zyx++;
+			}
+			
+			if($_POST["servicio$numfac"][2]['8_101'] > 0) {
+
+				$concepto_otros[$zyx] = "SALDO ALC: ";
+				$valor_otros[$zyx] = $_POST["servicio$numfac"][2]['8_101'];
+				$saldosOtrosPagos += $_POST["servicio$numfac"][2]['8_101'];
+				$zyx++;
+			}
+
+			if($_POST["servicio$numfac"][3]['8_101'] > 0) {
+
+				$concepto_otros[$zyx] = "SALDO ASEO: ";
+				$valor_otros[$zyx] = $_POST["servicio$numfac"][3]['8_101'];
+				$saldosOtrosPagos += $_POST["servicio$numfac"][3]['8_101'];
+				$zyx++;
+			}
+
+
 			if($_POST['usoacueductocf'][$numfac] == 'S')
 			{
 				$acu_cf_tarifa = $_POST["servicio$numfac"][1]['1_101'];
@@ -356,11 +384,9 @@
 			$ase_cv_valor = $ase_cv_precio * $ase_cv_cant ;
 
 			$ase_total = $ase_cf_valor +$ase_cv_valor;
-			
-			$total_otros = 0;
 
 			$total_servicios = $acu_total + $alc_total + $ase_total;
-			$total_factura = $total_servicios + $total_otros;
+			$total_factura = $total_servicios + $saldosOtrosPagos;
 			$fechap = explode('-', $_POST['fechalimite']);
 			$fecha_limite = "$fechap[2]/$fechap[1]/$fechap[0]";
 			//codigo barras
@@ -839,39 +865,39 @@
 			$pdf->Cell(40,0,'CONCEPTO',0,0,'C',false,0,0,false,'T','C');
 			$pdf->Cell(26,0,'VALOR','R',1,'C',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
-			$pdf->Cell(40,0,$concepto_otros[0],0,0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(40,0,$concepto_otros[0],0,0,'L',false,0,0,false,'T','C');
 			$pdf->Cell(26,0,number_format($valor_otros[0],2,".",","),'R',1,'R',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
-			$pdf->Cell(40,0,$concepto_otros[1],0,0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(40,0,$concepto_otros[1],0,0,'L',false,0,0,false,'T','C');
 			$pdf->Cell(26,0,number_format($valor_otros[1],2,".",","),'R',1,'R',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
-			$pdf->Cell(40,0,$concepto_otros[2],0,0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(40,0,$concepto_otros[2],0,0,'L',false,0,0,false,'T','C');
 			$pdf->Cell(26,0,number_format($valor_otros[2],2,".",","),'R',1,'R',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
-			$pdf->Cell(40,0,$concepto_otros[3],0,0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(40,0,$concepto_otros[3],0,0,'L',false,0,0,false,'T','C');
 			$pdf->Cell(26,0,number_format($valor_otros[3],2,".",","),'R',1,'R',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
-			$pdf->Cell(40,0,$concepto_otros[4],0,0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(40,0,$concepto_otros[4],0,0,'L',false,0,0,false,'T','C');
 			$pdf->Cell(26,0,number_format($valor_otros[4],2,".",","),'R',1,'R',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
-			$pdf->Cell(40,0,$concepto_otros[5],0,0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(40,0,$concepto_otros[5],0,0,'L',false,0,0,false,'T','C');
 			$pdf->Cell(26,0,number_format($valor_otros[5],2,".",","),'R',1,'R',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
-			$pdf->Cell(40,0,$concepto_otros[6],0,0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(40,0,$concepto_otros[6],0,0,'L',false,0,0,false,'T','C');
 			$pdf->Cell(26,0,number_format($valor_otros[6],2,".",","),'R',1,'R',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
-			$pdf->Cell(40,0,$concepto_otros[7],0,0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(40,0,$concepto_otros[7],0,0,'L',false,0,0,false,'T','C');
 			$pdf->Cell(26,0,number_format($valor_otros[7],2,".",","),'R',1,'R',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
-			$pdf->Cell(40,0,$concepto_otros[8],0,0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(40,0,$concepto_otros[8],0,0,'L',false,0,0,false,'T','C');
 			$pdf->Cell(26,0,number_format($valor_otros[8],2,".",","),'R',1,'R',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
-			$pdf->Cell(40,0,$concepto_otros[9],0,0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(40,0,$concepto_otros[9],0,0,'L',false,0,0,false,'T','C');
 			$pdf->Cell(26,0,number_format($valor_otros[9],2,".",","),'R',1,'R',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
 			$pdf->SetFont('helvetica', 'B', 7);
 			$pdf->Cell(40,0,'Total Otros','B',0,'l',false,0,0,false,'T','C');
-			$pdf->Cell(26,0,number_format($total_otros,2,".",","),'RB',1,'R',false,0,0,false,'T','R');
+			$pdf->Cell(26,0,number_format($saldosOtrosPagos,2,".",","),'RB',1,'R',false,0,0,false,'T','R');
 			$pdf->SetX(140+$xx);
 			$pdf->SetFont('helvetica', 'B', 12);
 			$pdf->Cell(66,0,'PAGUE HASTA','R',1,'C',false,0,0,false,'T','C');
