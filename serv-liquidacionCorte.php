@@ -448,7 +448,7 @@
 													$totalContribucionConsumo = 0;
 			
 			
-													$sqlLectura = "SELECT consumo FROM srvlectura WHERE corte = 1 AND id_cliente = '$rowCliente[0]' AND id_servicio = '$rowAsignacionServicio[0]'";
+													$sqlLectura = "SELECT consumo FROM srvlectura WHERE corte = $corte AND id_cliente = '$rowCliente[0]' AND id_servicio = '$rowAsignacionServicio[0]'";
 													$respLectura = mysqli_query($linkbd,$sqlLectura);
 													$rowLectura = mysqli_fetch_row($respLectura);
 			
