@@ -5846,7 +5846,7 @@ function nombrefuncionario($codigo)
 				}
 				else if( substr($rowRp[4],0,1) == '4')
 				{
-					$totalRPEntArray[$rowRp[5]] += round($rowRp[3],2);
+					$totalRPEntArray[$rowRp[5]] -= round($rowRp[3],2);
 					//$totalRPEnt-=$rowRp[3];
 				}
 			}
@@ -5936,7 +5936,7 @@ function nombrefuncionario($codigo)
 				}
 				else if($rowEgreso[2]=='401')
 				{
-					$totalEgresoEntArray[$rowEgreso[4]] += round($rowEgreso[3],2);
+					$totalEgresoEntArray[$rowEgreso[4]] -= round($rowEgreso[3],2);
 					//$totalEgresoEnt-=$rowEgreso[3];
 				}
 			}
@@ -6067,7 +6067,7 @@ function nombrefuncionario($codigo)
 				}
 				else if( substr($rowRp[4],0,1) == '4')
 				{
-					$totalRPEntArray[$rowRp[5]] += round($rowRp[3],2);
+					$totalRPEntArray[$rowRp[5]] -= round($rowRp[3],2);
 					//$totalRPEnt-=$rowRp[3];
 				}
 			}
@@ -6157,7 +6157,7 @@ function nombrefuncionario($codigo)
 				}
 				else if($rowEgreso[2]=='401')
 				{
-					$totalEgresoEntArray[$rowEgreso[4]] += round($rowEgreso[3],2);
+					$totalEgresoEntArray[$rowEgreso[4]] -= round($rowEgreso[3],2);
 					//$totalEgresoEnt-=$rowEgreso[3];
 				}
 			}
