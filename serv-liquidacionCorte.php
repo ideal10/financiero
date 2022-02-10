@@ -695,38 +695,37 @@
 									//Consultar estado de factura a anterior cliente
 									if($corte != '1')
 									{
+										$saldoAnterior = 0;
 										$corteAnterior = $corte - 1;
-										$sqlConsultaFacturaAnterior = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = $rowCliente[0] AND id_corte = $corteAnterior";
-										//echo $sqlConsultaFacturaAnterior;
-										
+										$facturaAnt = '';
+
+										$sqlConsultaFacturaAnterior = "SELECT estado_pago, numero_facturacion FROM srvcortes_detalle WHERE id_cliente = $rowCliente[0] AND id_corte = $corteAnterior";
 										$resConsultaFacturaAnterior = mysqli_query($linkbd,$sqlConsultaFacturaAnterior);
 										$rowConsultaFacturaAnterior = mysqli_fetch_row($resConsultaFacturaAnterior);
+									
+										$facturaAnt = $rowConsultaFacturaAnterior[1];
+
+										switch ($rowConsultaFacturaAnterior[0]) 
+										{
+											case 'V':
+												$saldoAnterior = consultaValorServicio($facturaAnt, $rowAsignacionServicio[0]);
+											break;
+
+											default:
+												$saldoAnterior = 0;
+											break;
+										}
+
+										$id_cliente[] 		  = $rowCliente[0];
+										$numero_facturacion[] = $contFacturacion;
+										$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+										$id_servicio[] 		  = $rowAsignacionServicio[0];	
+										$id_tipo_cobro[]	  = 8;
+										$credito[]		   	  = $saldoAnterior;
+										$debito[]		   	  = 0;
 									}
 
-									$saldoAnterior = 0;
-
-									switch ($rowConsultaFacturaAnterior[0]) 
-									{
-										case 'V':
-											$sql = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE corte = $corteAnterior AND id_cliente = $rowCliente[0] AND tipo_movimiento = '101' AND id_servicio = $rowAsignacionServicio[0]";
-											$res = mysqli_query($linkbd,$sql);
-											$row = mysqli_fetch_row($res);
-
-											$saldoAnterior = $row[0] - $row[1];
-										break;
-
-										default:
-											$saldoAnterior = 0;
-										break;
-									}
-
-									$id_cliente[] 		  = $rowCliente[0];
-									$numero_facturacion[] = $contFacturacion;
-									$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
-									$id_servicio[] 		  = $rowAsignacionServicio[0];	
-									$id_tipo_cobro[]	  = 8;
-									$credito[]		   	  = $saldoAnterior;
-									$debito[]		   	  = 0;
+									
 								
 									//Consulta si el cliente tiene acuerdos de pagos activos
 									$sqlAcuerdoPago = "SELECT * FROM srvacuerdos_pago WHERE id_cliente = '$rowCliente[0]' AND estado = 'S'";
