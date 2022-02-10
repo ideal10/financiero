@@ -345,19 +345,8 @@
 
 							$c ++;	//contador;
 
-							if ($validaServicio > 0) {
-								/*
-								Tipo de cobro
-								1. CARGO FIJO
-								2. TARIFA SIN MEDIDOR
-								3. TARIFA CON MEDIDOR
-								4. OTROS COBROS
-								5. SUBSIDIOS
-								6. EXONERACIONES
-								7. CONTRIBUCIÓN
-								8. Saldo (Cargo fijo, tarifas, otros cobros, contribuciones -  subsidios y exoneraciones)
-								*/
-
+							if ($validaServicio > 0) 
+							{
 								//srvcortes_detalles
 
 								$id_cliente2[] 		  = $rowCliente[0];

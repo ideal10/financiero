@@ -234,8 +234,10 @@
 									echo "<input type='hidden' name='usoacueductocs[$x]' id='usoacueductocs[$x]' value='$rowusoacueducto[1]'/>";
 									
 									$sqlusoalcantarillado = "SELECT cargo_fijo, consumo FROM srvasignacion_servicio WHERE id_clientes = '$rowdet[3]' AND id_servicio = '2' AND estado = 'S'";
+									echo $sqlusoalcantarillado;
 									$resusoalcantarillado = mysqli_query($linkbd,$sqlusoalcantarillado);
 									$rowusoalcantarillado = mysqli_fetch_row($resusoalcantarillado);
+									echo $rowusoalcantarillado[1];
 									echo "<input type='hidden' name='usoalcantarilladocf[$x]' id='usoalcantarilladocf[$x]' value='$rowusoalcantarillado[0]'/>";
 									echo "<input type='hidden' name='usoalcantarilladocs[$x]' id='usoalcantarilladocs[$x]' value='$rowusoalcantarillado[1]'/>";
 									
