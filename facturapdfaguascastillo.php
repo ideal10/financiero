@@ -103,9 +103,12 @@
 
 			$saldosOtrosPagos = 0;
 			$zyx = 0;
-			
+			$valor_otros[$zyx] = 0;
+			$concepto_otros[$zyx] = '';
+
 			if($_POST["servicio$numfac"][1]['8_101'] > 0) {
 
+				//echo $_POST["servicio$numfac"][1]['8_101']."<br>";
 				$concepto_otros[$zyx] = "SALDO AC: ";
 				$valor_otros[$zyx] = $_POST["servicio$numfac"][1]['8_101'];
 				$saldosOtrosPagos += $_POST["servicio$numfac"][1]['8_101'];
@@ -114,6 +117,7 @@
 			
 			if($_POST["servicio$numfac"][2]['8_101'] > 0) {
 
+				//echo $_POST["servicio$numfac"][2]['8_101']."<br>";
 				$concepto_otros[$zyx] = "SALDO ALC: ";
 				$valor_otros[$zyx] = $_POST["servicio$numfac"][2]['8_101'];
 				$saldosOtrosPagos += $_POST["servicio$numfac"][2]['8_101'];
@@ -122,6 +126,7 @@
 
 			if($_POST["servicio$numfac"][3]['8_101'] > 0) {
 
+				//echo $_POST["servicio$numfac"][3]['8_101']."<br>";
 				$concepto_otros[$zyx] = "SALDO ASEO: ";
 				$valor_otros[$zyx] = $_POST["servicio$numfac"][3]['8_101'];
 				$saldosOtrosPagos += $_POST["servicio$numfac"][3]['8_101'];
@@ -186,6 +191,7 @@
 					$tarifa_cb = $tarifa_cc = 1026.25;
 					$porcentaje_cc = 0;
 					$valorcon_cc = 0;
+					
 				}
 				else 
 				{
@@ -210,6 +216,8 @@
 						$tarifa_cb = $tarifa_cc = 1026.25;
 						$porcentaje_cc = 0;
 						$valorcon_cc = 0;
+						$porcentaje_cb = 0;
+						$valorsub_cb = 0;
 					}
 					else 
 					{
@@ -472,7 +480,7 @@
 			$alc_total = $alc_cf_valor + $alc_cb_valor + $alc_cc_valor + $alc_cs_valor;
 
 			$ase_cf_tarifa = $_POST["servicio$numfac"][3]['1_101'];;
-			$ase_cf_subcont = 0;
+			$ase_cf_subcont = $_POST['porsubaseo'][$numfac];
 			$ase_cf_vlrsub = -1 * $_POST["servicio$numfac"][3]['3_101'];;
 			$ase_cf_vlrcontr = 0;
 			$ase_cf_precio = $ase_cf_tarifa - $ase_cf_vlrsub;
@@ -486,7 +494,7 @@
 				$ase_cf_precio = $ase_cf_tarifa + $ase_cf_vlrcontr;
 				$ase_cf_valor = $ase_cf_precio * $ase_cf_cant;
 			}
-			elseif($_POST['estratoclientenum'][$numfac] == 10)
+			elseif($_POST['estratoclientenum'][$numfac] == 9 || $_POST['estratoclientenum'][$numfac] == 10)
 			{
 				$ase_cf_subcont = 0;
 			}
@@ -495,32 +503,47 @@
 			$porcentaje_aseo = $_POST['porsubaseo'][$numfac];
 			$valorsub_aseo = ($_POST['costosubaseo'][$numfac] *$_POST['porsubaseo'][$numfac]) / 100;
 			
-			
-			$ase_cv_tarifa = $tarifa_aseo;
-			$ase_cv_subcont = $porcentaje_aseo;
-			$ase_cv_vlrsub = $valorsub_aseo;
-			$ase_cv_vlrcontr = 0;
-			$ase_cv_precio = $ase_cv_tarifa - $ase_cv_vlrsub + $ase_cv_vlrcontr;
-			$ase_cv_cant = 1;
-			$ase_cv_valor = $ase_cv_precio * $ase_cv_cant ;
+			//echo $_POST['usoaseocs'][$numfac]."<br>";
 
-			if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
+			if($_POST['usoaseocs'][$numfac] == 'S')
 			{
-				$porcentaje_aseo = 50;
-				$valorcon_aseo = ($tarifa_aseo * $porcentaje_aseo) / 100;
-				$ase_cv_vlrcontr = $tarifa_aseo / 2;
+				$ase_cv_tarifa = $tarifa_aseo;
+				$ase_cv_subcont = $porcentaje_aseo;
+				$ase_cv_vlrsub = $valorsub_aseo;
+				$ase_cv_vlrcontr = 0;
 				$ase_cv_precio = $ase_cv_tarifa - $ase_cv_vlrsub + $ase_cv_vlrcontr;
+				$ase_cv_cant = 1;
 				$ase_cv_valor = $ase_cv_precio * $ase_cv_cant ;
-			}
-			elseif($_POST['estratoclientenum'][$numfac] == 10)
-			{
-				$porcentaje_aseo = 0;
+
+				if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
+				{
+					$porcentaje_aseo = 50;
+					$valorcon_aseo = ($tarifa_aseo * $porcentaje_aseo) / 100;
+					$ase_cv_vlrcontr = $tarifa_aseo / 2;
+					$ase_cv_precio = $ase_cv_tarifa - $ase_cv_vlrsub + $ase_cv_vlrcontr;
+					$ase_cv_valor = $ase_cv_precio * $ase_cv_cant ;
+				}
+				elseif($_POST['estratoclientenum'][$numfac] == 8 || $_POST['estratoclientenum'][$numfac] == 9)
+				{
+					$porcentaje_aseo = 0;
+				}
+				else 
+				{
+					$porcentaje_aseo = 0;
+					$valorcon_aseo = 0;
+				}
 			}
 			else 
 			{
-				$porcentaje_aseo = $_POST['porsubaseo'][$numfac];
-				$valorcon_aseo = 0;
+				$ase_cv_tarifa = 0;
+				$ase_cv_subcont = 0;
+				$ase_cv_vlrsub = 0;
+				$ase_cv_vlrcontr = 0;
+				$ase_cv_precio = 0;
+				$ase_cv_cant = 0;
+				$ase_cv_valor = 0;
 			}
+			
 
 			$ase_total = $ase_cf_valor +$ase_cv_valor;
 
@@ -1063,6 +1086,17 @@
 			$pdf->SetX(152+$xx);
 			$pdf->SetFont('helvetica', 'B', 8);
 			$pdf->MultiCell(40,0,'Sergio Oviedo Solano Gerente',0,'C',false,0,'','',true,0,false,true,19,'T',false);
+
+
+			$concepto_otros[0] = '';
+			$valor_otros[0] = 0;
+			$concepto_otros[1] = '';
+			$valor_otros[1] = 0;
+			$concepto_otros[2] = '';
+			$valor_otros[2] = 0;
+			$concepto_otros[3] = '';
+			$valor_otros[3] = 0;
+			$saldosOtrosPagos = 0;
 		}
 	}
 

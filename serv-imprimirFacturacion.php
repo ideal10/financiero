@@ -240,7 +240,7 @@
 									echo "<input type='hidden' name='usoalcantarilladocs[$x]' id='usoalcantarilladocs[$x]' value='$rowusoalcantarillado[1]'/>";
 									
 									$sqlusaseo = "SELECT cargo_fijo, consumo FROM srvasignacion_servicio WHERE id_clientes = '$rowdet[3]' AND id_servicio = '3' AND estado = 'S'";
-									$resusoaseo = mysqli_query($linkbd,$sqlusoaseo);
+									$resusoaseo = mysqli_query($linkbd,$sqlusaseo);
 									$rowusoaseo = mysqli_fetch_row($resusoaseo);
 									echo "<input type='hidden' name='usoaseocf[$x]' id='usoaseocf[$x]' value='$rowusoaseo[0]'/>";
 									echo "<input type='hidden' name='usoaseocs[$x]' id='usoaseocs[$x]' value='$rowusoaseo[1]'/>";
