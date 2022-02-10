@@ -1991,7 +1991,7 @@
 									{
 										$c++;
 										$porcentaje = $c * 100 / $totalcli;
-										$colorlinea=fcolorlinea($rowver[12],$rowver[13],$rowver[14]);
+										$colorlinea=fcolorlinea(round($rowver[12],2), round($rowver[13],2), round($rowver[14],2));
 										$saldopresu = $rowver[20] - $rowver[18];
 										if($saldopresu < 0){$colorsaldo = 'background-color: #FFAB4C;';}
 										else {$colorsaldo = '';}
