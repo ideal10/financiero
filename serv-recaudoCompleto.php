@@ -225,7 +225,7 @@
                             
                         }
                     
-                        $sqlDetallesFacturacion = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]'";
+                        $sqlDetallesFacturacion = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND tipo_movimiento = '101'";
                         $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
                         $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
                         $_POST['valor'] = $rowDetallesFacturacion[0];
