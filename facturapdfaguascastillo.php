@@ -132,12 +132,34 @@
 			if($_POST['usoacueductocf'][$numfac] == 'S')
 			{
 				$acu_cf_tarifa = $_POST["servicio$numfac"][1]['1_101'];
-				$acu_cf_subcont = $_POST['porsubacueductofijo'][$numfac];
 				$acu_cf_vlrsub = -1 * $_POST["servicio$numfac"][1]['3_101'];
-				$acu_cf_vlrcontr = $_POST["servicio$numfac"][1]['5_101'];
-				$acu_cf_precio = $acu_cf_tarifa - $acu_cf_vlrsub + $acu_cf_vlrcontr;
+				
+				$acu_cf_precio = $acu_cf_tarifa - $acu_cf_vlrsub;
 				$acu_cf_cant = 1;
 				$acu_cf_valor = $acu_cf_precio * $acu_cf_cant;
+
+				if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
+				{
+					$acu_cf_subcont = 50;
+					$valor = $acu_cf_tarifa / 2;
+					$acu_cf_vlrcontr = $valor;
+					$acu_cf_precio = $acu_cf_tarifa + $acu_cf_vlrcontr;
+					$acu_cf_valor = $acu_cf_precio * $acu_cf_cant;
+				}
+				elseif($_POST['estratoclientenum'][$numfac] == 8 || $_POST['estratoclientenum'][$numfac] == 9)
+				{
+					$acu_cf_subcont = 0;
+					$valor = $acu_cf_tarifa / 2;
+					$acu_cf_precio = $acu_cf_tarifa + $acu_cf_vlrcontr;
+					$acu_cf_valor = $acu_cf_precio * $acu_cf_cant;
+				}
+				else 
+				{
+					$acu_cf_subcont = $_POST['porsubacueductofijo'][$numfac];
+					$acu_cf_vlrcontr = $_POST["servicio$numfac"][1]['5_101'];
+					$acu_cf_valor = $acu_cf_precio * $acu_cf_cant;
+				}
+				
 			}
 			else
 			{
@@ -155,8 +177,15 @@
 				$valorsub_cc = 0;
 				if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
 				{
+					$tarifa_cb = $tarifa_cc = 1026.25;
 					$porcentaje_cc = 50;
 					$valorcon_cc = ($tarifa_cc * $porcentaje_cc) / 100;
+				}
+				elseif($_POST['estratoclientenum'][$numfac] == 8 || $_POST['estratoclientenum'][$numfac] == 9)
+				{
+					$tarifa_cb = $tarifa_cc = 1026.25;
+					$porcentaje_cc = 0;
+					$valorcon_cc = 0;
 				}
 				else 
 				{
@@ -170,8 +199,23 @@
 				}
 				else
 				{
-					$porcentaje_cb = 0;
-					$valorsub_cb = 0;
+					if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
+					{
+						$porcentaje_cb = 50;
+						$valorsub_cb = 0;
+					}
+					elseif($_POST['estratoclientenum'][$numfac] == 8 || $_POST['estratoclientenum'][$numfac] == 9)
+					{
+						
+						$tarifa_cb = $tarifa_cc = 1026.25;
+						$porcentaje_cc = 0;
+						$valorcon_cc = 0;
+					}
+					else 
+					{
+						$porcentaje_cb = 0;
+						$valorsub_cb = 0;
+					}
 
 				}
 				if($consumo1 > 16)
@@ -188,13 +232,21 @@
 					$valor_cb = $consumo1 * ($tarifa_cb - $valorsub_cb);
 					$cantidad_cc = 0;
 					$valor_cc = 0;
+
 				}
 				
 				$acu_cb_tarifa = $tarifa_cb;
 				$acu_cb_subcont = $porcentaje_cb;
 				$acu_cb_vlrsub = $valorsub_cb;
-				$acu_cb_vlrcontr = 0;
-				$acu_cb_precio = $acu_cb_tarifa - $acu_cb_vlrsub;
+				if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
+				{
+					$acu_cb_vlrcontr = ($tarifa_cc * $porcentaje_cc) / 100;
+					$valor_cb = 16 * ($tarifa_cb + $acu_cb_vlrcontr);
+				}
+				else {
+					$acu_cb_vlrcontr = 0;
+				}
+				$acu_cb_precio = $acu_cb_tarifa + $acu_cb_vlrcontr - $acu_cb_vlrsub;
 				$acu_cb_cant = $cantidad_cb;
 				$acu_cb_valor = $valor_cb;
 
@@ -260,6 +312,14 @@
 				$alc_cf_precio = $alc_cf_tarifa - $alc_cf_vlrsub + $alc_cf_vlrcontr;
 				$alc_cf_cant = 1;
 				$alc_cf_valor = $alc_cf_precio * $alc_cf_cant;
+
+				if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
+				{
+					$alc_cf_subcont = 50;
+					$alc_cf_vlrcontr = $alc_cf_tarifa / 2;
+					$alc_cf_precio = $alc_cf_tarifa + $alc_cf_vlrcontr;
+					$alc_cf_valor = $alc_cf_precio * $alc_cf_cant;
+				}
 			}
 			else
 			{
@@ -278,8 +338,15 @@
 				$valorsub_ac = 0;
 				if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
 				{
+					$tarifa_ab = 348.9;
+					$tarifa_ac = 348.9;
 					$porcentaje_ac = 50;
 					$valorcon_ac = ($tarifa_ac * $porcentaje_ac) / 100;
+				}
+				elseif($_POST['estratoclientenum'][$numfac] == 8 || $_POST['estratoclientenum'][$numfac] == 9)
+				{
+					$tarifa_ab = 348.9;
+					$porcentaje_ac = 0;
 				}
 				else 
 				{
@@ -295,6 +362,15 @@
 				{
 					$porcentaje_ab = 0;
 					$valorsub_ab = 0;
+
+					if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
+					{
+						$porcentaje_ab = 50;
+					}
+					elseif($_POST['estratoclientenum'][$numfac] == 10)
+					{
+						$porcentaje_ab = 50;
+					}
 				}
 				if($consumo1 > 16)
 				{
@@ -320,6 +396,18 @@
 				$alc_cb_cant = $cantidad_ab;
 				$alc_cb_valor = $valor_ab;
 
+				if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
+				{
+					$alc_cb_vlrcontr = $alc_cb_tarifa / 2;
+					$alc_cb_precio = $alc_cb_tarifa + $alc_cb_vlrcontr;
+					$alc_cb_valor = $alc_cb_precio * $alc_cb_cant;
+				}
+				elseif($_POST['estratoclientenum'][$numfac] == 8 || $_POST['estratoclientenum'][$numfac] == 9)
+				{
+					$alc_cb_vlrcontr = 0;
+					$alc_cb_precio = $alc_cb_tarifa;
+				}
+
 				$alc_cc_tarifa = $tarifa_ac;
 				$alc_cc_subcont = $porcentaje_ac;
 				$alc_cc_vlrsub = 0;
@@ -327,6 +415,16 @@
 				$alc_cc_precio = $alc_cc_tarifa + $alc_cc_vlrcontr;
 				$alc_cc_cant = $cantidad_ac;
 				$alc_cc_valor = $valor_ac;
+
+				if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
+				{
+					$alc_cc_valor = $alc_cc_precio * $alc_cc_cant;
+				}
+				elseif($_POST['estratoclientenum'][$numfac] == 8 || $_POST['estratoclientenum'][$numfac] == 9)
+				{
+					$alc_cc_tarifa = 348.90;
+					$alc_cc_precio = $alc_cc_tarifa + $alc_cc_vlrcontr;
+				}
 
 				$alc_cs_tarifa = 0;
 				$alc_cs_subcont = 0;
@@ -381,19 +479,22 @@
 			$ase_cf_cant = 1;
 			$ase_cf_valor = $ase_cf_precio * $ase_cf_cant;
 
+			if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
+			{
+				$ase_cf_subcont = 50;
+				$ase_cf_vlrcontr = $ase_cf_tarifa / 2;
+				$ase_cf_precio = $ase_cf_tarifa + $ase_cf_vlrcontr;
+				$ase_cf_valor = $ase_cf_precio * $ase_cf_cant;
+			}
+			elseif($_POST['estratoclientenum'][$numfac] == 10)
+			{
+				$ase_cf_subcont = 0;
+			}
+
 			$tarifa_aseo = $_POST['costosubaseo'][$numfac];
 			$porcentaje_aseo = $_POST['porsubaseo'][$numfac];
 			$valorsub_aseo = ($_POST['costosubaseo'][$numfac] *$_POST['porsubaseo'][$numfac]) / 100;
-			if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
-			{
-				$porcentaje_aseo = 50;
-				$valorcon_aseo = ($tarifa_aseo * $porcentaje_aseo) / 100;
-			}
-			else 
-			{
-				$porcentaje_aseo = $_POST['porsubaseo'][$numfac];
-				$valorcon_aseo = 0;
-			}
+			
 			
 			$ase_cv_tarifa = $tarifa_aseo;
 			$ase_cv_subcont = $porcentaje_aseo;
@@ -402,6 +503,24 @@
 			$ase_cv_precio = $ase_cv_tarifa - $ase_cv_vlrsub + $ase_cv_vlrcontr;
 			$ase_cv_cant = 1;
 			$ase_cv_valor = $ase_cv_precio * $ase_cv_cant ;
+
+			if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
+			{
+				$porcentaje_aseo = 50;
+				$valorcon_aseo = ($tarifa_aseo * $porcentaje_aseo) / 100;
+				$ase_cv_vlrcontr = $tarifa_aseo / 2;
+				$ase_cv_precio = $ase_cv_tarifa - $ase_cv_vlrsub + $ase_cv_vlrcontr;
+				$ase_cv_valor = $ase_cv_precio * $ase_cv_cant ;
+			}
+			elseif($_POST['estratoclientenum'][$numfac] == 10)
+			{
+				$porcentaje_aseo = 0;
+			}
+			else 
+			{
+				$porcentaje_aseo = $_POST['porsubaseo'][$numfac];
+				$valorcon_aseo = 0;
+			}
 
 			$ase_total = $ase_cf_valor +$ase_cv_valor;
 
