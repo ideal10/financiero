@@ -106,7 +106,7 @@
 			$valor_otros[$zyx] = 0;
 			$concepto_otros[$zyx] = '';
 
-			if($_POST["servicio$numfac"][1]['8_101'] > 0) {
+			if($_POST["servicio$numfac"][1]['8_101'] != 0) {
 
 				//echo $_POST["servicio$numfac"][1]['8_101']."<br>";
 				$concepto_otros[$zyx] = "SALDO AC: ";
@@ -115,7 +115,7 @@
 				$zyx++;
 			}
 			
-			if($_POST["servicio$numfac"][2]['8_101'] > 0) {
+			if($_POST["servicio$numfac"][2]['8_101'] != 0) {
 
 				//echo $_POST["servicio$numfac"][2]['8_101']."<br>";
 				$concepto_otros[$zyx] = "SALDO ALC: ";
@@ -124,7 +124,7 @@
 				$zyx++;
 			}
 
-			if($_POST["servicio$numfac"][3]['8_101'] > 0) {
+			if($_POST["servicio$numfac"][3]['8_101'] != 0) {
 
 				//echo $_POST["servicio$numfac"][3]['8_101']."<br>";
 				$concepto_otros[$zyx] = "SALDO ASEO: ";
