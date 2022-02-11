@@ -598,7 +598,7 @@ $sqlr="delete from comprobante_det where id_comp='28 $_POST[idcomp]'";
 	for($x=0;$x<count($_POST[dcoding]);$x++)
 	 {
 		 //***** BUSQUEDA INGRESO ********
-		$sqlri="Select * from tesoingresos_det where codigo='".$_POST[dcoding][$x]."'  and vigencia=$_POST[vigencia]";
+		$sqlri="Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' AND id_det= (SELECT MAX(id_det) FROM tesoingresos_det where codigo='".$_POST['dcoding'][$x]."') ";
 	//echo $sqlri.'</br>';
 	 	$resi=mysql_query($sqlri,$linkbd);
 			//echo "$sqlri <br>";	    
