@@ -123,6 +123,7 @@ function eliminar(idr, consec)
           			<a class="mgbt"><img src="imagenes/guardad.png"/></a>
           			<a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
           			<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+					<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='teso-gestioncajamenor.php'" class="mgbt"/>
           		</td>
 			</tr>	
 		</table>
