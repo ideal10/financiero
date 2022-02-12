@@ -239,7 +239,11 @@
 							//$sqlr="select T2.codigocatastral,T2.avaluo,T1.direccion,T1.documento,T1.tipopredio,T1.estratos from tesopredios as T1, tesoprediosavaluos as T2 where  NOT EXIST (SELECT * FROM comprobante_det as T3 WHERE T3.detalle like  '%T2.codigocatastral %') ";
 
 
+<<<<<<< HEAD
 						$sqlr=	"SELECT f.codigocatastral,f.avaluo,g.direccion,g.documento,g.tipopredio,f.estratos FROM tesoprediosavaluos as f,tesopredios as g, tesoliquidapredial as h, tesopredioscodcatastralnuevo as t WHERE f.vigencia=$_POST[vigencias] AND f.codigocatastral = t.cod_nuevo AND t.cod_viejo=h.codigocatastral AND h.fecha between '$_POST[fecha]' and '$_POST[fechaf]' AND h.codigocatastral=f.codigocatastral group by f.codigocatastral";
+=======
+						$sqlr=	"SELECT f.codigocatastral,f.avaluo,g.direccion,g.documento,g.tipopredio,f.estratos FROM tesoprediosavaluos as f,tesopredios as g, tesoliquidapredial as h, tesopredioscodcatastralnuevo as t WHERE f.vigencia=$_POST[vigencias] AND f.codigocatastral = t.cod_nuevo AND t.cod_viejo=g.cedulacatastral AND h.fecha between '$_POST[fecha]' and '$_POST[fechaf]' AND h.codigocatastral=f.codigocatastral group by f.codigocatastral";
+>>>>>>> 838d7fb23cee4ac21134bbc716145a0a0b694fcf
 
 							$res=mysql_query($sqlr,$linkbd);
 							$np=0;
