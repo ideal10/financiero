@@ -252,15 +252,15 @@
 							while ($row =mysql_fetch_row($res)) 
 							{
 								$sqlrCodMult = "SELECT cod_nuevo FROM tesopredioscodcatastralnuevo WHERE cod_viejo = '$row[0]'";
-								$resCodMult=mysql_query($sqlr2,$sqlrCodMult);
+								$resCodMult=mysql_query($sqlrCodMult,$linkbd);
 								$rowCodMult=mysql_fetch_row($resCodMult);
 
 								$sqlrInfo = "SELECT direccion, documento, tipopredio, estratos FROM tesopredios WHERE cedulacatastral = '$rowCodMult[0]'";
-								$resInfo=mysql_query($sqlr2,$sqlrInfo);
+								$resInfo=mysql_query($sqlrInfo,$linkbd);
 								$rowInfo=mysql_fetch_row($resInfo);
 
 									$nter=buscatercero($rowInfo[1]);
-									$sqlr2="select tasa,avaluo from tesoprediosavaluos where vigencia='".$_POST[vigencias]."' and codigocatastral='$rowCodMult[0]'";
+									$sqlr2="select tasa,avaluo from tesoprediosavaluos_pago where vigencia='".$_POST[vigencias]."' and codigocatastral='$row[0]'";//echo $sqlr2."<br>";
 									$res2=mysql_query($sqlr2,$linkbd);
 									$row2=mysql_fetch_row($res2);
 									$base=$row2[1];
