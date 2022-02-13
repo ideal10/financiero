@@ -239,20 +239,32 @@
 							//$sqlr="select T2.codigocatastral,T2.avaluo,T1.direccion,T1.documento,T1.tipopredio,T1.estratos from tesopredios as T1, tesoprediosavaluos as T2 where  NOT EXIST (SELECT * FROM comprobante_det as T3 WHERE T3.detalle like  '%T2.codigocatastral %') ";
 
 						//$sqlr=	"SELECT f.codigocatastral,f.avaluo,g.direccion,g.documento,g.tipopredio,f.estratos FROM tesoprediosavaluos as f,tesopredios as g, tesoliquidapredial as h WHERE f.vigencia=$_POST[vigencias] AND f.codigocatastral=g.cedulacatastral AND h.fecha between '$_POST[fecha]' and '$_POST[fechaf]' AND h.codigocatastral=f.codigocatastral group by f.codigocatastral";
-						$sqlr=	"SELECT f.codigocatastral,f.avaluo,g.direccion,g.documento,g.tipopredio,f.estratos FROM tesoprediosavaluos as f,tesopredios as g, tesoliquidapredial as h, tesopredioscodcatastralnuevo as t WHERE f.vigencia=$_POST[vigencias] AND f.codigocatastral=g.cedulacatastral AND h.fecha between '$_POST[fecha]' and '$_POST[fechaf]' AND f.codigocatastral = t.cod_nuevo AND t.cod_viejo=h.codigocatastral group by f.codigocatastral";
-							$res=mysql_query($sqlr,$linkbd);
-							$np=0;
-							$tpredial=0;
-							$tbomberil=0;
-							$tambiental=0;
+
+						//$sqlr=	"SELECT f.codigocatastral,f.avaluo,g.direccion,g.documento,g.tipopredio,f.estratos FROM tesoprediosavaluos_pago as f,tesopredios as g, tesoliquidapredial as h, tesopredioscodcatastralnuevo as t WHERE f.vigencia=$_POST[vigencias] AND f.codigocatastral=g.cedulacatastral AND h.fecha between '$_POST[fecha]' and '$_POST[fechaf]' AND f.codigocatastral = t.cod_nuevo AND t.cod_viejo=h.codigocatastral group by f.codigocatastral";
+
+						$sqlr = "SELECT codigocatastral FROM tesoliquidapredial WHERE fecha between '$_POST[fecha]' and '$_POST[fechaf]'";
+						$res=mysql_query($sqlr,$linkbd);
+						$np=0;
+						$tpredial=0;
+						$tbomberil=0;
+						$tambiental=0;
 							
 							while ($row =mysql_fetch_row($res)) 
 							{
-									$nter=buscatercero($row[3]);
-									$sqlr2="select tasa from tesoprediosavaluos where vigencia='".$_POST[vigencias]."' and codigocatastral='$row[0]'";
+								$sqlrCodMult = "SELECT cod_nuevo FROM tesopredioscodcatastralnuevo WHERE cod_viejo = '$row[0]'";
+								$resCodMult=mysql_query($sqlr2,$sqlrCodMult);
+								$rowCodMult=mysql_fetch_row($resCodMult);
+
+								$sqlrInfo = "SELECT direccion, documento, tipopredio, estratos FROM tesopredios WHERE cedulacatastral = '$rowCodMult[0]'";
+								$resInfo=mysql_query($sqlr2,$sqlrInfo);
+								$rowInfo=mysql_fetch_row($resInfo);
+
+									$nter=buscatercero($rowInfo[1]);
+									$sqlr2="select tasa,avaluo from tesoprediosavaluos where vigencia='".$_POST[vigencias]."' and codigocatastral='$rowCodMult[0]'";
 									$res2=mysql_query($sqlr2,$linkbd);
 									$row2=mysql_fetch_row($res2);
-									$base=$row[1];
+									$base=$row2[1];
+
 									$predial=$base*($row2[0]/1000);
 									$sqlr2="select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and concepto='03' order by concepto";
 									//echo $sqlr2;
@@ -268,11 +280,11 @@
 									{
 										echo "<tr class='saludo3'>
 														<td>$row[0]</td>
-														<td>$row[2]</td>
-														<td>$row[3]</td>
+														<td>$rowInfo[0]</td>
+														<td>$rowInfo[1]</td>
 														<td>$nter</td>
-														<td>$row[4]</td>
-														<td>$row[1]</td>
+														<td>$rowInfo[3]</td>
+														<td>$row2[1]</td>
 														<td>$predial</td>
 														<td>$bomberil</td>
 														<td>$ambiental</td>
@@ -280,7 +292,7 @@
 										echo "
 										<td>
 											<input type='hidden' name='codcatastral[]' value='".$row[0]."'>
-											<input type='hidden' name='tercero[]' value='".$row[3]."'>
+											<input type='hidden' name='tercero[]' value='".$rowInfo[1]."'>
 											<input type='hidden' name='predial[]' value='".$predial."'>
 											<input type='hidden' name='bomberil[]' value='".$bomberil."'>
 											<input type='hidden' name='ambiental[]' value='".$ambiental."'>
