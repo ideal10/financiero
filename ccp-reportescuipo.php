@@ -565,7 +565,8 @@
 										$nombrecuenta[] = $rowcta[1];
 										if($rowreccaja[2] != '')
 										{
-											$auxcpc = buscarcpccuipo($rowreccaja[2]);
+											//$auxcpc = buscarcpccuipo($rowreccaja[2]);
+											$auxcpc = $rowreccaja[2];
 											if($auxcpc != ''){$varcpc[] = $auxcpc;}
 											else {$varcpc[] = 'NO APLICA';}
 										}
@@ -579,14 +580,15 @@
 										if($rowreccaja[1] != '')
 										{
 											$varfuentes2[] = $rowreccaja[1];
-											$auxfuente = buscarfuentecuipo($rowreccaja[1]);
+											//$auxfuente = buscarfuentecuipo($rowreccaja[1]);
+											$auxfuente = $rowreccaja[1];
 											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
 										}
 										else 
 										{
 											$varfuentes[] = 'NO APLICA';
-											$varfuentes2[] = '';
+											$varfuentes2[] = 'NO APLICA';
 										}
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
@@ -630,7 +632,8 @@
 										$nombrecuenta[] = $rowcta[1];
 										if($rowsinreccaja[2] != '')
 										{
-											$auxcpc = buscarcpccuipo($rowsinreccaja[2]);
+											//$auxcpc = buscarcpccuipo($rowsinreccaja[2]);
+											$auxcpc = $rowsinreccaja[2];
 											if($auxcpc != ''){$varcpc[] = $auxcpc;}
 											else {$varcpc[] = 'NO APLICA';}
 										}
@@ -644,14 +647,15 @@
 										if($rowsinreccaja[1] != '')
 										{
 											$varfuentes2[] = $rowsinreccaja[1];
-											$auxfuente = buscarfuentecuipo($rowsinreccaja[1]);
+											//$auxfuente = buscarfuentecuipo($rowsinreccaja[1]);
+											$auxfuente = $rowsinreccaja[1];
 											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
 										}
 										else 
 										{
 											$varfuentes[] = 'NO APLICA';
-											$varfuentes2[] = '';
+											$varfuentes2[] = 'NO APLICA';
 										}
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
@@ -701,7 +705,7 @@
 										if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowingssf[0]);}
 										else {$valdestiesp[] = 0;}
 										$varfuentes[] = 'NO APLICA';
-										$varfuentes2[] = '';
+										$varfuentes2[] = 'NO APLICA';
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
 										$valrecactualscf[] = 0;
@@ -750,7 +754,7 @@
 										if($rownormas[0] == 'SI'){$valdestiesp[] = round($rownotasban[0]);}
 										else {$valdestiesp[] = 0;}
 										$varfuentes[] = 'NO APLICA';
-										$varfuentes2[] = '';
+										$varfuentes2[] = 'NO APLICA';
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
 										$valrecactualscf[] = 0;
@@ -793,7 +797,8 @@
 										$nombrecuenta[] = $rowcta[1];
 										if($rowrecatrans[2] != '')
 										{
-											$auxcpc = buscarcpccuipo($rowrecatrans[2]);
+											//$auxcpc = buscarcpccuipo($rowrecatrans[2]);
+											$auxcpc = $rowrecatrans[2];
 											if($auxcpc != ''){$varcpc[] = $auxcpc;}
 											else {$varcpc[] = 'NO APLICA';}
 										}
@@ -807,14 +812,15 @@
 										if($rowrecatrans[1] != '')
 										{
 											$varfuentes2[] = $rowrecatrans[1];
-											$auxfuente = buscarfuentecuipo($rowrecatrans[1]);
+											//$auxfuente = buscarfuentecuipo($rowrecatrans[1]);
+											$auxfuente = $rowrecatrans[1];
 											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
 										}
 										else 
 										{
 											$varfuentes[] = 'NO APLICA';
-											$varfuentes2[] = '';
+											$varfuentes2[] = 'NO APLICA';
 										}
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
@@ -888,7 +894,8 @@
 										$nombrecuenta[] = $rowcta[1];
 										if($rowretencionE[2] != '')
 										{
-											$auxcpc = buscarcpccuipo($rowretencionE[2]);
+											//$auxcpc = buscarcpccuipo($rowretencionE[2]);
+											$auxcpc = $rowretencionE[2];
 											if($auxcpc!=''){$varcpc[] = $auxcpc;}
 											else {$varcpc[]='NO APLICA';}
 										}
@@ -902,14 +909,15 @@
 										if($rowretencionE[1] != '')
 										{
 											$varfuentes2[] = $rowretencionE[1];
-											$auxfuente = buscarfuentecuipo($rowretencionE[1]);
+											//$auxfuente = buscarfuentecuipo($rowretencionE[1]);
+											$auxfuente = $rowretencionE[1];
 											if($auxfuente!=''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
 										}
 										else 
 										{
 											$varfuentes[] = 'NO APLICA';
-											$varfuentes2[] = '';
+											$varfuentes2[] = 'NO APLICA';
 										}
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
@@ -953,7 +961,8 @@
 										$nombrecuenta[] = $rowcta[1];
 										if($rowretencionO[2] != '')
 										{
-											$auxcpc = buscarcpccuipo($rowretencionO[2]);
+											//$auxcpc = buscarcpccuipo($rowretencionO[2]);
+											$auxcpc = $rowretencionO[2];
 											if($auxcpc!=''){$varcpc[] = $auxcpc;}
 											else {$varcpc[]='NO APLICA';}
 										}
@@ -967,14 +976,15 @@
 										if($rowretencionO[1] != '')
 										{
 											$varfuentes2[] = $rowretencionO[1];
-											$auxfuente = buscarfuentecuipo($rowretencionO[1]);
+											//$auxfuente = buscarfuentecuipo($rowretencionO[1]);
+											$auxfuente = $rowretencionO[1];
 											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
 										}
 										else 
 										{
 											$varfuentes[] = 'NO APLICA';
-											$varfuentes2[] = '';
+											$varfuentes2[] = 'NO APLICA';
 										}
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
@@ -1032,7 +1042,7 @@
 										if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowsuperavit[0]);}
 										else {$valdestiesp[] = 0;}
 										$varfuentes[] = 'NO APLICA';
-										$varfuentes2[] = '';
+										$varfuentes2[] = 'NO APLICA';
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
 										$valrecactualscf[] = 0;
@@ -1081,7 +1091,7 @@
 										if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowreservas[0]);}
 										else {$valdestiesp[] = 0;}
 										$varfuentes[] = 'NO APLICA';
-										$varfuentes2[] = '';
+										$varfuentes2[] = 'NO APLICA';
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
 										$valrecactualscf[] = 0;
@@ -1154,7 +1164,8 @@
 										$nombrecuenta[] = $rowcta[1];
 										if($rowsp[3] != '')
 										{
-											$auxcpc = buscarcpccuipo($rowsp[3]);
+											//$auxcpc = buscarcpccuipo($rowsp[3]);
+											$auxcpc = $rowsp[3];
 											if($auxcpc !=''){$varcpc[] = $auxcpc;}
 											else {$varcpc[] = 'NO APLICA';}
 										}
@@ -1167,7 +1178,8 @@
 										if($rowsp[2] != '')
 										{
 											$varfuentes2[] = $rowsp[2];
-											$auxfuente = buscarfuentecuipo($rowsp[2]);
+											//$auxfuente = buscarfuentecuipo($rowsp[2]);
+											$auxfuente = $rowsp[2];
 											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
 											$varfuentes[] = $auxfuente;
@@ -1175,7 +1187,7 @@
 										else 
 										{
 											$varfuentes[] = 'NO APLICA';
-											$varfuentes2[] = '';
+											$varfuentes2[] = 'NO APLICA';
 										}
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
@@ -1233,7 +1245,7 @@
 										if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowrsp[0]);}
 										else {$valdestiesp[] = 0;}
 										$varfuentes[] = 'NO APLICA';
-										$varfuentes2[] = '';
+										$varfuentes2[] = 'NO APLICA';
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
 										$valrecactualscf[] = 0;
@@ -1284,14 +1296,15 @@
 										if($rowavit[1] != '')
 										{
 											$varfuentes2[] = $rowavit[1];
-											$auxfuente = buscarfuentecuipo($rowavit[1]);
+											//$auxfuente = buscarfuentecuipo($rowavit[1]);
+											$auxfuente = $rowavit[1];
 											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
 										}
 										else 
 										{
 											$varfuentes[] = 'NO APLICA';
-											$varfuentes2[] = '';
+											$varfuentes2[] = 'NO APLICA';
 										}
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
@@ -1343,14 +1356,15 @@
 										if($rowReservas[1] != '')
 										{
 											$varfuentes2[] = $rowReservas[1];
-											$auxfuente = buscarfuentecuipo($rowReservas[1]);
+											//$auxfuente = buscarfuentecuipo($rowReservas[1]);
+											$auxfuente = $rowReservas[1];
 											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
 										}
 										else 
 										{
 											$varfuentes[] = 'NO APLICA';
-											$varfuentes2[] = '';
+											$varfuentes2[] = 'NO APLICA';
 										}
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
@@ -1442,7 +1456,7 @@
 									<td>$rowver[6]</td>
 									<td>$fechainforme</td>
 									<td style='text-align:right;'>$".number_format($rowver[8],0,',','.')."</td>
-									<td>$rowver[17] ($rowver[9])</td>
+									<td>$rowver[17]</td>
 									<td>$rowver[10]</td>
 									<td>$rowver[11]</td>
 									<td style='text-align:right;'>$".number_format($rowver[12],0,',','.')."</td>
