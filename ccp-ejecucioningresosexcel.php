@@ -232,8 +232,8 @@
 			}
 		}
 
-		$sqlr = "SELECT fuente, medioPago, unidad, valor FROM ccpetinicialvaloringresos WHERE cuenta like '".$_POST['codigo'][$xx]."' AND vigencia='$vigencia' $crit $crit1 GROUP BY fuente, medioPago, unidad UNION SELECT CA.id_fuente, CA.medio_pago, 01, CA.valorcsf FROM ccpetadicion_inversion_detalles AS CA WHERE CA.rubro = '".$_POST['codigo'][$xx]."' AND NOT EXISTS (SELECT 1 FROM ccpetinicialvaloringresos AS CBT WHERE CBT.cuenta = '".$_POST['codigo'][$xx]."' AND CBT.vigencia='$vigencia' AND CA.id_fuente = CBT.fuente AND CBT.medioPago = CA.medio_pago) AND NOT EXISTS (SELECT 1 FROM ccpetinicialvaloringresos AS CS WHERE CS.cuenta = '".$_POST['codigo'][$xx]."' AND CS.vigencia='$vigencia' AND CA.id_fuente = CS.fuente AND CS.medioPago = CA.medio_pago) GROUP BY CA.id_fuente, CA.medio_pago, CA.vigencia_gasto";
-		$result = mysqli_query($linkbd, $sqlr);
+		$sqlr = "SELECT fuente, medioPago, unidad, valor FROM ccpetinicialvaloringresos WHERE cuenta like '".$_POST['codigo'][$xx]."' AND vigencia='$vigencia' $crit $crit1 GROUP BY fuente, medioPago, unidad UNION SELECT CA.id_fuente, CA.medio_pago, 01, CA.valorcsf FROM ccpetadicion_inversion_detalles AS CA WHERE CA.rubro = '".$_POST['codigo'][$xx]."' AND NOT EXISTS (SELECT 1 FROM ccpetinicialvaloringresos AS CBT WHERE CBT.cuenta = '".$_POST['codigo'][$xx]."' AND CBT.vigencia='$vigencia' AND CA.id_fuente = CBT.fuente AND CBT.medioPago = CA.medio_pago) AND NOT EXISTS (SELECT 1 FROM ccpetinicialserviciosingresos AS CS WHERE CS.cuenta = '".$_POST['codigo'][$xx]."' AND CS.vigencia='$vigencia' AND CA.id_fuente = CS.fuente AND CS.medioPago = CA.medio_pago) GROUP BY CA.id_fuente, CA.medio_pago, CA.vigencia_gasto";
+		$result = mysqli_query($linkbd, $sqlr);echo $sqlr."<br><br>";
 		if(mysqli_num_rows($result) > 0){
 			while($row = mysqli_fetch_array($result)){
 
