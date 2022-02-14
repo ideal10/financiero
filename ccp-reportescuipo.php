@@ -2161,8 +2161,8 @@
 												$varfuentes[] = 'NO APLICA';
 												$varfuentes2[] = 'NO APLICA';
 											}
-											if($rowrp[4] == 'CSF'){$situaciondondos[] = 1;}
-											else {$situaciondondos[] = 2;}
+											if($rowrp[4] == 'CSF'){$situaciondondos[] = 'C';}
+											else {$situaciondondos[] = 'S';}
 											//if($rowrp[5]!=''){$politicapublica[] = $rowrp[5];}
 											//else {$politicapublica[] = 'NO APLICA';}
 											$politicapublica[] = 'NO APLICA';
@@ -2250,8 +2250,8 @@
 												$varfuentes[] = 'NO APLICA';
 												$varfuentes2[]= 'NO APLICA';
 											}
-											if($rowcxp[5] == 'CSF'){$situaciondondos[] = 1;}
-											else {$situaciondondos[] = 2;}
+											if($rowcxp[5] == 'CSF'){$situaciondondos[] = 'C';}
+											else {$situaciondondos[] = 'S';}
 											//if($rowcxp[6]!=''){$politicapublica[] = $rowcxp[6];}
 											//else {$politicapublica[] = 'NO APLICA';}
 											$politicapublica[] = 'NO APLICA';
@@ -2338,8 +2338,8 @@
 												$varfuentes[] = 'NO APLICA';
 												$varfuentes2[] = 'NO APLICA';
 											}
-											if($rowcxpnom[5] == 'CSF'){$situaciondondos[] = 1;}
-											else {$situaciondondos[] = 2;}
+											if($rowcxpnom[5] == 'CSF'){$situaciondondos[] = 'C';}
+											else {$situaciondondos[] = 'S';}
 											$politicapublica[] = 'NO APLICA';
 											$terceroschip = 0;
 											$compromisos[] = 0;
@@ -2424,8 +2424,8 @@
 												$varfuentes[] = 'NO APLICA';
 												$varfuentes2[] = 'NO APLICA';
 											}
-											if($rowegreso[6] == 'CSF'){$situaciondondos[] = '1';}
-											else {$situaciondondos[] = '2';}
+											if($rowegreso[6] == 'CSF'){$situaciondondos[] = 'C';}
+											else {$situaciondondos[] = 'S';}
 											//if($rowegreso[7]!=''){$politicapublica[] = $rowegreso[7];}
 											//else {$politicapublica[] = 'NO APLICA';}
 											$politicapublica[] = 'NO APLICA';
@@ -2511,8 +2511,8 @@
 												$varfuentes[] = 'NO APLICA';
 												$varfuentes2[] = 'NO APLICA';
 											}
-											if($rowegresonom[6] == 'CSF'){$situaciondondos[] = 1;}
-											else {$situaciondondos[] = 2;}
+											if($rowegresonom[6] == 'CSF'){$situaciondondos[] = 'C';}
+											else {$situaciondondos[] = 'S';}
 											//if($rowegresonom[7]!=''){$politicapublica[] = $rowegresonom[7];}
 											//else {$politicapublica[] = 'NO APLICA';}
 											$politicapublica[] = 'NO APLICA';
