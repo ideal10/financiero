@@ -1494,7 +1494,9 @@
 								if($rowver[11]==''){$valorpolitica=0;}
 								else {$valorpolitica=$rowver[11];}
 								fputs($Descriptor1, "D;".$rowver[1].";".$valorcpc.";".$valorfuente.";".$valordesesp.";".$rowver[5].";".$valornumnorma.";".$fechainforme.";".$rowver[8].";".$valortercerochip.";".$valorpolitica.";".$rowver[12].";".$rowver[13].";".$rowver[14].";".$rowver[15].";".$rowver[16]."\r\n");
-								fputs($Descriptor2, "D\t".$rowver[1]."\t".$valorcpc."\t".$valorfuente."\t".$valordesesp."\t".$rowver[5]."\t".$valornumnorma."\t".$fechainforme."\t".$rowver[8]."\t".$valortercerochip."\t".$valorpolitica."\t".$rowver[12]."\t". $rowver[13]."\t".$rowver[14]."\t".$rowver[15]."\t".$rowver[16]."\r\n");
+								//fputs($Descriptor2, "D\t".$rowver[1]."\t".$valorcpc."\t".$valorfuente."\t".$valordesesp."\t".$rowver[5]."\t".$valornumnorma."\t".$fechainforme."\t".$rowver[8]."\t".$valortercerochip."\t".$valorpolitica."\t".$rowver[12]."\t". $rowver[13]."\t".$rowver[14]."\t".$rowver[15]."\t".$rowver[16]."\r\n");
+								
+								fputs($Descriptor2, "D\t".$rowver[1]."\t".$valorcpc."\t".'0'."\t".$valorfuente."\t".$valortercerochip."\t".$valorpolitica."\t".$fechainforme."\t".$tiponorma."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\t".$rowver[15]."\t".$rowver[16]."\r\n");
 								fputs($Descriptor3,"D\t".$rowver[1]."\t".$valorcpc."\t".$rowver[17]."\t".$valordesesp."\t".$rowver[5]."\t".$valornumnorma."\t".$fechainforme."\t".$rowver[8]."\t".$valortercerochip."\t".$valorpolitica."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\t".$rowver[15]."\t".$rowver[16]."\r\n");
 							}
 							echo "
