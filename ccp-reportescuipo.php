@@ -1410,7 +1410,7 @@
 								usleep(1);
 							}
 							$c=0;
-							$sqlver = "SELECT id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, SUM(valordestinacionesp), fuente, tercerochip, politicapublica, SUM(recaudoactualscf), SUM(recaudoactualccf), SUM(recaudoanteriorscf), SUM(recaudoanteriorccf), SUM(totalrecaudo),fuente2 FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, cpc, fuente ORDER BY id ASC";
+							$sqlver = "SELECT id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, SUM(valordestinacionesp), fuente, tercerochip, politicapublica, SUM(recaudoactualscf), SUM(recaudoactualccf), SUM(recaudoanteriorscf), SUM(recaudoanteriorccf), SUM(totalrecaudo),fuente2 FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, cpc, fuente2 ORDER BY id ASC";
 							$resver = mysqli_query($linkbd,$sqlver);
 							$totalcli = mysqli_num_rows($resver);
 							while ($rowver = mysqli_fetch_row($resver))
@@ -1430,7 +1430,7 @@
 								echo "
 								<tr class=$iter>
 									<td class='titulos2'>
-										<a onClick=\"detalleb('$c','$rowver[1]','$rowver[3]','$rowver[9]')\" style='cursor:pointer;'>
+										<a onClick=\"detalleb('$c','$rowver[1]','$rowver[3]','$rowver[17]')\" style='cursor:pointer;'>
 											<img id='img$c' src='imagenes/plus.gif'>
 										</a>
 									</td>
@@ -2106,10 +2106,11 @@
 											$secpresupuestal[] = $rowredglobal[0];
 											if($rowrp[9] == ''){$vigenciagasto[] = 1;}
 											else {$vigenciagasto[] = $rowrp[9];}
-											if($rowrp[7] != '' && $rowrp[7] != null)
+											if($rowrp[7] != '' && $rowrp[7] != null && $rowrp[7] != 0)
 											{
 												$programatico2[] = $rowrp[7];
-												$auxprogramatico = buscarprogramatico($rowrp[7],'2');
+												//$auxprogramatico = buscarprogramatico($rowrp[7],'2');
+												$auxprogramatico = '';
 												if ($auxprogramatico != ''){$programatico[] = $auxprogramatico;}
 												else {$programatico[] = 'NO APLICA';}
 											}
@@ -2120,10 +2121,11 @@
 											}
 											if($rowrp[6]!=''){$varbpin[] = $rowrp[6];}
 											else {$varbpin[] = 0;}
-											if($rowrp[1] != '' && $rowrp[1] != null)
+											if($rowrp[1] != '' && $rowrp[1] != null && $rowrp[1] != 0)
 											{
 												$varcpc2[] = $rowrp[1];
-												$auxcpc = buscarcpccuipo($rowrp[1]);
+												//$auxcpc = buscarcpccuipo($rowrp[1]);
+												$auxcpc = '';
 												if($auxcpc != ''){$varcpc[] = $auxcpc;}
 												else {$varcpc[] = 'NO APLICA';}
 											}
@@ -2132,10 +2134,11 @@
 												$varcpc[] = 'NO APLICA';
 												$varcpc2[] = '';
 											}
-											if($rowrp[2] != '' && $rowrp[2] != null)
+											if($rowrp[2] != '' && $rowrp[2] != null && $rowrp[2] != 0)
 											{
 												$varfuentes2[]=$rowrp[2];
-												$auxfuente = buscarfuentecuipo($rowrp[2]);
+												//$auxfuente = buscarfuentecuipo($rowrp[2]);
+												$auxfuente = '';
 												if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 												else {$varfuentes[] = 'NO APLICA';}
 											}
@@ -2192,10 +2195,11 @@
 											$secpresupuestal[] = $rowredglobal[0];
 											if($rowcxp[10] == ''){$vigenciagasto[] = 1;}
 											else {$vigenciagasto[] = $rowcxp[10];}
-											if($rowcxp[1] != '' && $rowcxp[1] != null)
+											if($rowcxp[1] != '' && $rowcxp[1] != null && $rowcxp[1] != 0)
 											{
 												$programatico2[] = $rowcxp[1];
-												$auxprogramatico = buscarprogramatico($rowcxp[1],'2');
+												//$auxprogramatico = buscarprogramatico($rowcxp[1],'2');
+												$auxprogramatico ='';
 												if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 												else {$programatico[] = 'NO APLICA';}
 											}
@@ -2206,10 +2210,11 @@
 											}
 											if($rowcxp[2] != ''){$varbpin[] = $rowcxp[2];}
 											else {$varbpin[] = 0;}
-											if($rowcxp[3] != '' && $rowcxp[3] != null)
+											if($rowcxp[3] != '' && $rowcxp[3] != null && $rowcxp[3] != 0)
 											{
 												$varcpc2[] = $rowcxp[3];
-												$auxcpc = buscarcpccuipo($rowcxp[3]);
+												//$auxcpc = buscarcpccuipo($rowcxp[3]);
+												$auxcpc = '';
 												if($auxcpc != ''){$varcpc[] = $auxcpc;}
 												else {$varcpc[] = 'NO APLICA';}
 											}
@@ -2218,10 +2223,11 @@
 												$varcpc[] = 'NO APLICA';
 												$varcpc2[] = '';
 											}
-											if($rowcxp[4] != '' && $rowcxp[4] != null)
+											if($rowcxp[4] != '' && $rowcxp[4] != null && $rowcxp[4] != 0)
 											{
 												$varfuentes2[] = $rowcxp[4];
-												$auxfuente = buscarfuentecuipo($rowcxp[4]);
+												//$auxfuente = buscarfuentecuipo($rowcxp[4]);
+												$auxfuente = '';
 												if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 												else {$varfuentes[] = 'NO APLICA';}
 											}
@@ -2277,10 +2283,11 @@
 											$nombrecuenta[] = $rowcta[1];
 											$secpresupuestal[] = $rowredglobal[0];
 											$vigenciagasto[] = 1;
-											if($rowcxpnom[1] != '' && $rowcxpnom[1] != null)
+											if($rowcxpnom[1] != '' && $rowcxpnom[1] != null && $rowcxpnom[1] != 0)
 											{
 												$programatico2[] = $rowcxpnom[1];
-												$auxprogramatico = buscarprogramatico($rowcxpnom[1],'2');
+												//$auxprogramatico = buscarprogramatico($rowcxpnom[1],'2');
+												$auxprogramatico = '';
 												if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 												else {$programatico[] = 'NO APLICA';}
 											}
@@ -2291,22 +2298,24 @@
 											}
 											if($rowcxpnom[2] != ''){$varbpin[] = $rowcxpnom[2];}
 											else {$varbpin[] = 0;}
-											if($rowcxpnom[3] != '' && $rowcxpnom[3] != null)
+											if($rowcxpnom[3] != '' && $rowcxpnom[3] != null && $rowcxpnom[3] != 0)
 											{
 												$varcpc2[] = $rowcxpnom[3];
-												$auxcpc = buscarcpccuipo($rowcxpnom[3]);
+												//$auxcpc = buscarcpccuipo($rowcxpnom[3]);
+												$auxcpc = '';
 												if($auxcpc != ''){$varcpc[] = $auxcpc;}
 												else {$varcpc[] = 'NO APLICA';}
 											}
 											else 
 											{
 												$varcpc[] = 'NO APLICA';
-												$varcpc2[] = 0;
+												$varcpc2[] = '';
 											}
-											if($rowcxpnom[4] != '' && $rowcxpnom[4] != null)
+											if($rowcxpnom[4] != '' && $rowcxpnom[4] != null && $rowcxpnom[4] != 0)
 											{
 												$varfuentes2[] = $rowcxpnom[4];
-												$auxfuente = buscarfuentecuipo($rowcxpnom[4]);
+												//$auxfuente = buscarfuentecuipo($rowcxpnom[4]);
+												$auxfuente = '';
 												if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 												else {$varfuentes[] = 'NO APLICA';}
 											}
@@ -2360,10 +2369,11 @@
 											$secpresupuestal[] = $rowredglobal[0];
 											if($rowegreso[11] == ''){$vigenciagasto[] = 1;}
 											else {$vigenciagasto[] = $rowegreso[11];}
-											if($rowegreso[2] != '' && $rowegreso[2] != null)
+											if($rowegreso[2] != '' && $rowegreso[2] != null && $rowegreso[2] != 0)
 											{
 												$programatico2[] = $rowegreso[2];
-												$auxprogramatico = buscarprogramatico($rowegreso[2],'2');
+												//$auxprogramatico = buscarprogramatico($rowegreso[2],'2');
+												$auxprogramatico = '';
 												if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 												else {$programatico[] = 'NO APLICA';}
 											}
@@ -2374,22 +2384,24 @@
 											}
 											if($rowegreso[3] != ''){$varbpin[] = $rowegreso[3];}
 											else {$varbpin[] = 0;}
-											if($rowegreso[4] != '' && $rowegreso[4] != null)
+											if($rowegreso[4] != '' && $rowegreso[4] != null && $rowegreso[4] != 0)
 											{
 												$varcpc2[] = $rowegreso[4];
-												$auxcpc = buscarcpccuipo($rowegreso[4]);
+												//$auxcpc = buscarcpccuipo($rowegreso[4]);
+												$auxcpc = '';
 												if($auxcpc != ''){$varcpc[] = $auxcpc;}
 												else {$varcpc[] = 'NO APLICA';}
 											}
 											else 
 											{
 												$varcpc[] = 'NO APLICA';
-												$varcpc2[] = 0;
+												$varcpc2[] = '';
 											}
-											if($rowegreso[5] != '' && $rowegreso[5] != null)
+											if($rowegreso[5] != '' && $rowegreso[5] != null && $rowegreso[5] != 0)
 											{
 												$varfuentes2[] = $rowegreso[5];
-												$auxfuente = buscarfuentecuipo($rowegreso[5]);
+												//$auxfuente = buscarfuentecuipo($rowegreso[5]);
+												$auxfuente = '';
 												if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 												else {$varfuentes[] = 'NO APLICA';}
 											}
@@ -2444,10 +2456,11 @@
 											$nombrecuenta[] = $rowcta[1];
 											$secpresupuestal[] = $rowredglobal[0];
 											$vigenciagasto[] = 1;
-											if($rowegresonom[2] != '' && $rowegresonom[2] != null)
+											if($rowegresonom[2] != '' && $rowegresonom[2] != null && $rowegresonom[2] != 0)
 											{
 												$programatico2[] = $rowegresonom[2];
-												$auxprogramatico = buscarprogramatico($rowegresonom[2],'2');
+												//$auxprogramatico = buscarprogramatico($rowegresonom[2],'2');
+												$auxprogramatico = '';
 												if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 												else {$programatico[] = 'NO APLICA';}
 											}
@@ -2458,22 +2471,24 @@
 											}
 											if($rowegresonom[3] != ''){$varbpin[] = $rowegresonom[3];}
 											else {$varbpin[] = 0;}
-											if($rowegresonom[4] != '' && $rowegresonom[4] != null)
+											if($rowegresonom[4] != '' && $rowegresonom[4] != null && $rowegresonom[4] != 0)
 											{
 												$varcpc2[] = $rowegresonom[4];
-												$auxcpc = buscarcpccuipo($rowegresonom[4]);
+												//$auxcpc = buscarcpccuipo($rowegresonom[4]);
+												$auxcpc = '';
 												if($auxcpc != ''){$varcpc[] = $auxcpc;}
 												else {$varcpc[] = 'NO APLICA';}
 											}
 											else 
 											{
 												$varcpc[] = 'NO APLICA';
-												$varcpc2[] = 0;
+												$varcpc2[] = '';
 											}
-											if($rowegresonom[5] != '' && $rowegresonom[5] != null)
+											if($rowegresonom[5] != '' && $rowegresonom[5] != null && $rowegresonom[5] != 0)
 											{
 												$varfuentes2[] = $rowegresonom[5];
-												$auxfuente = buscarfuentecuipo($rowegresonom[5]);
+												//$auxfuente = buscarfuentecuipo($rowegresonom[5]);
+												$auxfuente = '';
 												if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 												else {$varfuentes[] = 'NO APLICA';}
 											}
@@ -2549,7 +2564,7 @@
 							$sqlver="
 							SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2
 							FROM ".$_SESSION['tablatemporal']." 
-							GROUP BY codigocuenta, seccpresupuestal, programatico, cpc, fuente, bpin, vigenciagastos
+							GROUP BY codigocuenta, seccpresupuestal, programatico2, cpc2, fuente2, bpin, vigenciagastos
 							ORDER BY seccpresupuestal, vigenciagastos, id ASC";
 							$resver = mysqli_query($linkbd,$sqlver);
 							$totalcli = mysqli_num_rows($resver);
@@ -2561,7 +2576,7 @@
 								echo "
 								<tr class=$iter $colorlinea>
 									<td class='titulos2'>
-										<a onClick=\"detalled('$c','$rowver[1]','$rowver[3]','$rowver[5]','$rowver[7]','$rowver[8]', '$rowver[6]','$rowver[4]')\" style='cursor:pointer;'>
+										<a onClick=\"detalled('$c','$rowver[1]','$rowver[3]','$rowver[17]','$rowver[16]','$rowver[15]', '$rowver[6]','$rowver[4]')\" style='cursor:pointer;'>
 											<img id='img$c' src='imagenes/plus.gif'>
 										</a>
 									</td>
@@ -2569,9 +2584,9 @@
 									<td>$rowver[2]</td>
 									<td>$rowver[4]</td>
 									<td>$rowver[3]</td>
-									<td>$rowver[17] ($rowver[5])</td>
-									<td>$rowver[16] ($rowver[7])</td>
-									<td>$rowver[15] ($rowver[8])</td>
+									<td>$rowver[17]</td>
+									<td>$rowver[16]</td>
+									<td>$rowver[15]</td>
 									<td>$rowver[6]</td>
 									<td>$rowver[9]</td>
 									<td>$rowver[10]</td>

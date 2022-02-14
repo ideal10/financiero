@@ -35,22 +35,22 @@
 	$sqlver="
 	SELECT id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, valordestinacionesp, fuente, tercerochip, politicapublica, recaudoactualscf, recaudoactualccf, recaudoanteriorscf, recaudoanteriorccf, totalrecaudo, tipotabla
 	FROM ".$_SESSION['tablatemporal']."
-	WHERE codigocuenta = '$cuenta' AND cpc = '$cpc' AND fuente = '$fuente'
+	WHERE codigocuenta = '$cuenta' AND cpc = '$cpc' AND fuente2 = '$fuente'
 	ORDER BY id ASC";
 	$resver = mysqli_query($linkbd,$sqlver);
 	while ($rowver = mysqli_fetch_row($resver))
 	{
 		$tabla.="<tr class='cssdeta' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" >
-			<td>$rowver[1]</td>
+			<td>$cuenta</td>
 			<td>$rowver[2]</td>
-			<td>$rowver[3]</td>
+			<td>$cpc</td>
 			<td>$rowver[4]</td>
 			<td>$rowver[5]</td>
 			<td>$rowver[6]</td>
 			<td>$rowver[7]</td>
 			<td>$rowver[8]</td>
-			<td>$rowver[9]</td>
+			<td>$fuente</td>
 			<td>$rowver[10]</td>
 			<td>$rowver[11]</td>
 			<td>$rowver[12]</td>

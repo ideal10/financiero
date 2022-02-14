@@ -37,7 +37,7 @@
 	$sqlver="
 	SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2
 	FROM ".$_SESSION['tablatemporal']."
-	WHERE codigocuenta = '$cuenta'AND seccpresupuestal = '$seccpresupuestal' AND programatico = '$programatico' AND cpc = '$cpc' AND fuente = '$fuente' AND bpin = '$bpin' AND vigenciagastos = $vigengasto
+	WHERE codigocuenta = '$cuenta'AND seccpresupuestal = '$seccpresupuestal' AND programatico2 = '$programatico' AND cpc2 = '$cpc' AND fuente2 = '$fuente' AND bpin = '$bpin' AND vigenciagastos = $vigengasto
 	ORDER BY id ASC";
 	$resver = mysqli_query($linkbd,$sqlver);
 	while ($rowver = mysqli_fetch_row($resver))
@@ -48,9 +48,9 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 			<td>$rowver[2]</td>
 			<td>$rowver[4]</td>
 			<td>$rowver[3]</td>
-			<td>$rowver[18] ($rowver[5])</td>
-			<td>$rowver[17] ($rowver[7])</td>
-			<td>$rowver[16] ($rowver[8])</td>
+			<td>$rowver[18]</td>
+			<td>$rowver[17]</td>
+			<td>$rowver[16]</td>
 			<td>$rowver[6]</td>
 			<td>$rowver[9]</td>
 			<td>$rowver[10]</td>
