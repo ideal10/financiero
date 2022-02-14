@@ -56,19 +56,19 @@
 	$objPHPExcel->getActiveSheet()->getStyle('A2:V2')->applyFromArray($borders);
 	$objPHPExcel->setActiveSheetIndex(0)
 			->setCellValue('A2', 'CUENTA')
-			->setCellValue('B2', utf8_encode('DESCRIPCIÓN'))
+			->setCellValue('B2', utf8_encode('DESCRIPCIï¿½N'))
 			->setCellValue('C2', 'VIGENCIA DEL GASTO')
-			->setCellValue('D2', utf8_encode('SECCIÓN PRESUPUESTAL'))
+			->setCellValue('D2', utf8_encode('SECCIï¿½N PRESUPUESTAL'))
 			->setCellValue('E2', 'PROGRAMATICO MGA')
 			->setCellValue('F2', 'CPC')
-			->setCellValue('G2', utf8_encode('FUENTES DE FINANCIACIÓN'))
+			->setCellValue('G2', utf8_encode('FUENTES DE FINANCIACIï¿½N'))
 			->setCellValue('H2', 'BPIN')
 			->setCellValue('I2', 'SITUACION DE FONDOS')
 			->setCellValue('J2', 'POLITICA PUBLICA')
 			->setCellValue('K2', 'TERCEROS CHIP')
 			->setCellValue('L2', 'INICIAL')
-			->setCellValue('M2', utf8_encode('ADICIÓN'))
-			->setCellValue('N2', utf8_encode('REDUCCIÓN'))
+			->setCellValue('M2', utf8_encode('ADICIï¿½N'))
+			->setCellValue('N2', utf8_encode('REDUCCIï¿½N'))
 			->setCellValue('O2', 'CREDITO')
 			->setCellValue('P2', 'CONTRACREDITO')
 			->setCellValue('Q2', 'DEFINITIVO')
@@ -79,10 +79,7 @@
 			->setCellValue('V2', 'SALDO');
 	$i=3;
 	$nombretablatemporal = $_SESSION['tablatemporal']."EP";
-	$sqlmax = "SELECT MAX(version) FROM cuentasccpet";
-	$resmax = mysqli_query($linkmulti, $sqlmax);
-	$rowmax = mysqli_fetch_row($resmax);
-	$maxVersion = $rowmax[0];
+	
 	if($_POST['secpresupuestal']=='0'){$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal ORDER BY id ASC";}
 	else {$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal WHERE codigo = '".$_POST['secpresupuestal']."'";}
 	$resredglobal = mysqli_query($linkbd,$sqlredglobal);
@@ -90,6 +87,10 @@
 	{
 		$linkmulti = conectar_Multi($rowredglobal[1]);
 		$linkmulti -> set_charset("utf8");
+		$sqlmax = "SELECT MAX(version) FROM cuentasccpet";
+		$resmax = mysqli_query($linkmulti, $sqlmax);
+		$rowmax = mysqli_fetch_row($resmax);
+		$maxVersion = $rowmax[0];
 		//$sqlty="SELECT DISTINCT vigenciagastos FROM $nombretablatemporal WHERE codigocuenta LIKE '$rowcta[0]%' AND seccpresupuestal = '$rowredglobal[0]'";
 		//$resty = mysqli_query($linkbd,$sqlty);
 		//while ($rowty = mysqli_fetch_row($resty))
