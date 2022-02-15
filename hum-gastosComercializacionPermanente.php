@@ -436,30 +436,45 @@ if(!$_POST[oculto])
 	</div>
 </form>
 	<?php 
-	//********** GUARDAR EL COMPROBANTE ***********
-	if($_POST[oculto]=='2')	
+		//********** GUARDAR EL COMPROBANTE ***********
+		if($_POST['oculto']=='2')	
 		{
-		//rutina de guardado cabecera
-		$linkbd=conectar_bd();
-		
-		$sqlr="insert into conceptoscontables (codigo,nombre,modulo,tipo) values ('$_POST[numero]','$_POST[nombre]','2','$_POST[tipoc]')";
-		if(!mysql_query($sqlr,$linkbd))
-		 {
-		   echo "<table class='inicio'><tr><td class='saludo1'><center>No Se ha Almacenado con Exito El Concepto Contable, Error: $sqlr </center></td></tr></table>";
-		 }
-		 else
-		 {
-		 echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Almacenado con Exito El Concepto Contable</center></td></tr></table>";
-		  //**** crear el detalle del concepto
-		for($x=0;$x<count($_POST[dcuentas]);$x++) 
-		 {
-		  ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha][$x],$fecha);
-		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-		  $sqlr="insert into conceptoscontables_det (codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo,fechainicial) values ('$_POST[numero]','$_POST[tipoc]','N','".$_POST[dcuentas][$x]."','".$_POST[dccs][$x]."','".$_POST[ddebitos][$x]."','".$_POST[dcreditos][$x]."','S','2','$fechaf')";
-		  $res=mysql_query($sqlr,$linkbd);
-		 }
-		 }	
-	   }
+			//rutina de guardado cabecera
+			$linkbd=conectar_bd();
+			
+			$sqlr="insert into conceptoscontables (codigo,nombre,modulo,tipo) values ('$_POST[numero]','$_POST[nombre]','2','$_POST[tipoc]')";
+			if(!mysql_query($sqlr,$linkbd)) {
+			
+				echo "<table class='inicio'><tr><td class='saludo1'><center>No Se ha Almacenado con Exito El Concepto Contable, Error: $sqlr </center></td></tr></table>";
+			}
+			else {
+			
+				echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Almacenado con Exito El Concepto Contable</center></td></tr></table>";
+			
+				//**** crear el detalle del concepto
+				for($x=0; $x<count($_POST['dcuentas']); $x++) {
+					
+					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'][$x],$fecha);
+					$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+
+
+					if($_POST['dcreditos'][$x] == 'N') {
+
+						$sqlr = "insert into conceptoscontables_det (codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo,fechainicial) values ('$_POST[numero]','$_POST[tipoc]','N','".$_POST['dcuentas'][$x]."','".$_POST['dccs'][$x]."','".$_POST['ddebitos'][$x]."','".$_POST['dcreditos'][$x]."','S','2','$fechaf')";
+						$res = mysql_query($sqlr,$linkbd);
+					}
+
+					if($_POST['dcreditos'][$x] == 'S') {
+
+						$sqlr = "insert into conceptoscontables_det (codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo,fechainicial) values ('$_POST[numero]','$_POST[tipoc]','N','".$_POST['dcuentas'][$x]."','".$_POST['dccs'][$x]."','".$_POST['ddebitos'][$x]."','".$_POST['dcreditos'][$x]."','S','2','$fechaf')";
+						$res = mysql_query($sqlr,$linkbd);
+
+						$sqlDebito = "UPDATE conceptoscontables_det SET asociado_a = '".$_POST['dcuentas'][$x]."', destino_compra = '00' WHERE codigo = '$_POST[numero]' AND tipo = '$_POST[tipoc]' AND cc = '".$_POST['dccs'][$x]."' AND debito = 'S'";
+						$resDebito = mysql_query($sqlDebito, $linkbd);
+					}
+				}
+			}	
+		}
 	?>	
 </td></tr>     
 </table>
