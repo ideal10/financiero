@@ -47,7 +47,7 @@ while($row=mysql_fetch_row($res))
     $this->Cell(149,31,'',0,1,'C'); 
 	$this->SetY(8);
     $this->Cell(50.1);
-    $this->Cell(149,25,'CERTIFICADO DE RETENCION EN LA FUENTE',0,0,'C'); 
+    $this->Cell(149,25,'CERTIFICADO DE RETENCION',0,0,'C'); 
 	//************************************
     $this->SetFont('times','B',10);	
 	$this->SetY(27);
