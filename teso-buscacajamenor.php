@@ -91,7 +91,7 @@
 				<a class="mgbt"><img src="imagenes/guardad.png"/></a>
 				<a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
 				<a href="#" onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a> 
-				<a href="#" onclick="#" class="mgbt"><img src="imagenes/excel.png" title="Excell"></a></td>
+				<a href="#" onclick="#" class="mgbt"><img src="imagenes/excel.png" title="Excell"></a><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='teso-gestioncajamenor.php'" class="mgbt"/></td>
         	</tr>	
         </table>
         <?php
