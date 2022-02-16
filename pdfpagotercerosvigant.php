@@ -236,7 +236,7 @@ for($x=0;$x<count($_POST[ddescuentos]);$x++)
    }
 $pdf->ln(8);
 $linkbd=conectar_bd();
-	$sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='8' and vigencia='".$_POST[vigencia]."'";
+	$sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='24' and vigencia='".$_POST[vigencia]."'";
 	$res=mysql_query($sqlr,$linkbd);
 	while($row=mysql_fetch_assoc($res))
 	{
