@@ -774,7 +774,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 	   				<div class="content" style="overflow-x:hidden;">
     					<table class="inicio" align="center" >
       						<tr>
-        						<td class="titulos" colspan="7">Liquidacion Orden de Pago CCPET</td>
+        						<td class="titulos" colspan="8">Liquidacion Orden de Pago CCPET</td>
                                 <td class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</td>
       						</tr>
       						<tr>
@@ -795,7 +795,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
         							</select>
 									<input type="hidden" name="vigencia"  value="<?php echo $_POST['vigencia']?>" onKeyUp="return tabular(event,this)" readonly/>
 								</td>
-                                <td rowspan="7" colspan="2" style="background:url(imagenes/factura03.png); background-repeat:no-repeat; background-position:right; background-size: 90% 95%"></td>
+                                <td rowspan="6" colspan="2" style="background:url(imagenes/factura03.png); background-repeat:no-repeat; background-position:right; background-size: 90% 95%"></td>
  							</tr>
         					<tr>
 							<td class="saludo1">Tipo de Entrada:</td>
@@ -903,6 +903,8 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
                                 <td><input type="text" id="base" name="base" value="<?php echo $_POST['base']?>" onKeyUp="return tabular(event,this)" onChange='calcularpago()' readonly> </td>
                                 <td class="saludo1" >Iva:</td>
                                 <td><input type="text" id="iva" name="iva" value="<?php echo $_POST['iva']?>" onKeyUp="return tabular(event,this)" onChange='calcularpago()' onBlur="calcularpago()" style="width:100%;" ><input type="hidden" id="regimen" name="regimen" value="<?php echo $_POST['regimen']?>">
+								<td class="saludo1" >Iva Descontable:</td>
+                                <td><input type="number" id="ivaDescontable" name="ivaDescontable" value="<?php echo $_POST['ivaDescontable']?>" onKeyUp="return tabular(event,this)" style="width:100%;" >
 								<input type="hidden" name="reado" id="reado" value="<?php echo $_POST['reado']; ?>"></td>
                           	</tr>
      					</table>
@@ -2301,8 +2303,36 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 							
 								
 							$cantCuentas = count($_POST['dcuentas']);
+							$valorDesc = 0;
+							$valorDeb = 0;
+							if($_POST['ivaDescontable'] == ''){
+								$_POST['ivaDescontable'] = 0;
+							}
+							$cuentaIvaDesc = '';
+							if($_POST['ivaDescontable'] > 0){
+								$sqlr = "INSERT INTO tesoordenpagoivadescontable (id_orden, valor) VALUES ($consec, $_POST[ivaDescontable])";
+								mysqli_query($linkbd_V7, $sqlr);
+
+
+								$sq = "select fechainicial from conceptoscontables_det where codigo='01' and modulo='4' and tipo='AN' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+								$re = mysqli_query($linkbd_V7, $sq);
+								while($ro = mysqli_fetch_assoc($re))
+								{
+									$_POST['fechacausa'] = $ro["fechainicial"];
+								}
+								$sqlr = "select * from conceptoscontables_det where codigo='01' and modulo='4' and tipo='AN' and fechainicial='".$_POST['fechacausa']."'";	
+								
+								$rst = mysqli_query($linkbd_V7, $sqlr);
+								$row1 = mysqli_fetch_assoc($rst);
+								$cuentaIvaDesc = $row1['cuenta'];
+								
+							}
+
+							
+
 							for($x = 0; $x<$cantCuentas; $x++)
 							{
+								$valorDesc = 0;
 								if($_POST['contabiliza'][$x] == 'S')
 								{
 									$sec_presu = intval($_POST['dseccion_presupuestal'][$x]);
@@ -2314,9 +2344,21 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 									{
 										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','".$_POST['cuentaCredito'][$x]."','".$_POST['tercero']."','".$cc."','Causacion ".$_POST['dncuentas'][$x]."','',0,'".$_POST['dvalores'][$x]."','1','".$vigusu."')";
 										mysqli_query($linkbd_V7, $sqlr);
+										
+										if($cuentaIvaDesc != ''){
+											$valorDesc = round(($_POST['dvalores'][$x]/$_POST['valor'])*$_POST['ivaDescontable'],2);
+										}
+										
 
-										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','".$_POST['cuentaDebito'][$x]."','".$_POST['tercero']."','".$cc."','Causacion ".$_POST['dncuentas'][$x]."','',".$_POST['dvalores'][$x].",0,'1','".$vigusu."')";
+										$valorDeb = $_POST['dvalores'][$x] - $valorDesc;
+										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','".$_POST['cuentaDebito'][$x]."','".$_POST['tercero']."','".$cc."','Causacion ".$_POST['dncuentas'][$x]."','',".$valorDeb.",0,'1','".$vigusu."')";
 										mysqli_query($linkbd_V7, $sqlr);
+
+										if($valorDesc > 0){
+
+											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','".$cuentaIvaDesc."','".$_POST['tercero']."','".$cc."','Iva descontable ".$_POST['dncuentas'][$x]."','',".$valorDesc.",0,'1','".$vigusu."')";
+											mysqli_query($linkbd_V7, $sqlr);
+										}
 									}
 								}
 							}
