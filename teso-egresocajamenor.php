@@ -28,12 +28,8 @@
 
 			
 			function validarTipo(){
-				<?php
-				unset($_POST['dnombreCc']);
-				unset($_POST['dvalor']);
-				unset($_POST['diva']);
-				unset($_POST['dcc']);
-				?>
+				document.form2.validaTipo.value=1;
+				
 				document.form2.submit();
 
 			}
@@ -498,6 +494,7 @@
 							<td colspan="4">
 								<input type="text" id="detallegreso" name="detallegreso" style="width:99%;" value="<?php echo $_POST['detallegreso']?>" >
 								<input type="hidden" value="0" name="buscaReintegro">
+								<input type="hidden" value="0" name="validaTipo">
 							</td>
         				</tr>
 						<?php
@@ -556,6 +553,16 @@
         				<?php   
 					}
 
+					if($_POST['validaTipo'] == '1'){
+						
+						unset($_POST['dnombreCc']);
+						unset($_POST['dvalor']);
+						unset($_POST['diva']);
+						unset($_POST['dcc']);
+
+						$_POST['validaTipo']=0;
+					}
+
 					if($_POST['buscaReintegro'] == '1'){
 
 						$nombreCc = array();
@@ -590,6 +597,7 @@
 							foreach($_POST['dvalor'] as $valor){
 								$totalAgregado += $valor;
 							}
+							
 							/* echo $totalAgregado."<br>";
 							echo $_POST['valor']."<br>"; */
 							$tot = $totalAgregado + $_POST['valor'];
