@@ -1320,7 +1320,7 @@
 									else 
 									{
 										$varcpc[] = 'NO APLICA';
-										$varcpc2[] = '';
+										$varcpc2[] = 'NO APLICA';
 									}
 									if($rowcdp[2] != '' && $rowcdp[2] != null)
 									{
@@ -2051,7 +2051,7 @@
 											<td title='Sección Presupuestal'>$rowver[3]</td>
 											<td title='Programatico MGA'>$rowver[17]</td>
 											<td title='CPC'>$rowver[16]</td>
-											<td title='Fuente'>$rowver[15] ($rowver[8])</td>
+											<td title='Fuente'>$rowver[15]</td>
 											<td title='BPIN'>$rowver[6]</td>
 											<td title='Situación Fondos'>$rowver[9]</td>
 											<td title='Politica Publica'>$rowver[10]</td>
