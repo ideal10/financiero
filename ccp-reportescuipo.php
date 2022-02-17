@@ -2124,9 +2124,9 @@
 											else {$vigenciagasto[] = $rowrp[9];}
 											if($rowrp[7] != '' && $rowrp[7] != null && $rowrp[7] != 0)
 											{
-												$programatico2[] = $rowrp[7];
+												$programatico2[] = substr($rowrp[7],0,7);
 												//$auxprogramatico = buscarprogramatico($rowrp[7],'2');
-												$auxprogramatico = $rowrp[7];
+												$auxprogramatico = substr($rowrp[7],0,7);
 												if ($auxprogramatico != ''){$programatico[] = $auxprogramatico;}
 												else {$programatico[] = 'NO APLICA';}
 											}
@@ -2213,9 +2213,9 @@
 											else {$vigenciagasto[] = $rowcxp[10];}
 											if($rowcxp[1] != '' && $rowcxp[1] != null && $rowcxp[1] != 0)
 											{
-												$programatico2[] = $rowcxp[1];
+												$programatico2[] = substr($rowcxp[1],0,7);
 												//$auxprogramatico = buscarprogramatico($rowcxp[1],'2');
-												$auxprogramatico = $rowcxp[1];
+												$auxprogramatico = substr($rowcxp[1],0,7);
 												if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 												else {$programatico[] = 'NO APLICA';}
 											}
@@ -2301,9 +2301,9 @@
 											$vigenciagasto[] = 1;
 											if($rowcxpnom[1] != '' && $rowcxpnom[1] != null && $rowcxpnom[1] != 0)
 											{
-												$programatico2[] = $rowcxpnom[1];
+												$programatico2[] = substr($rowcxpnom[1],0,7);
 												//$auxprogramatico = buscarprogramatico($rowcxpnom[1],'2');
-												$auxprogramatico = $rowcxpnom[1];
+												$auxprogramatico = substr($rowcxpnom[1],0,7);
 												if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 												else {$programatico[] = 'NO APLICA';}
 											}
@@ -2387,9 +2387,9 @@
 											else {$vigenciagasto[] = $rowegreso[11];}
 											if($rowegreso[2] != '' && $rowegreso[2] != null && $rowegreso[2] != 0)
 											{
-												$programatico2[] = $rowegreso[2];
+												$programatico2[] = substr($rowegreso[2],0,7);
 												//$auxprogramatico = buscarprogramatico($rowegreso[2],'2');
-												$auxprogramatico = $rowegreso[2];
+												$auxprogramatico = substr($rowegreso[2],0,7);
 												if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 												else {$programatico[] = 'NO APLICA';}
 											}
@@ -2474,9 +2474,9 @@
 											$vigenciagasto[] = 1;
 											if($rowegresonom[2] != '' && $rowegresonom[2] != null && $rowegresonom[2] != 0)
 											{
-												$programatico2[] = $rowegresonom[2];
+												$programatico2[] = substr($rowegresonom[2],0,7);
 												//$auxprogramatico = buscarprogramatico($rowegresonom[2],'2');
-												$auxprogramatico = $rowegresonom[2];
+												$auxprogramatico = substr($rowegresonom[2],0,7);
 												if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 												else {$programatico[] = 'NO APLICA';}
 											}
