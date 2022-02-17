@@ -376,31 +376,33 @@
 									$secpresupuestal[] = $rowredglobal[0];
 									$vigenciagasto[] = 1;
 									$programatico[] = 'NO APLICA';
-									$programatico2[] = '';
+									$programatico2[] = 'NO APLICA';
 									$varbpin[] = 0;
 									if($rowBienesTrans[4] != '' && $rowBienesTrans[4] != null)
 									{
 										$varcpc2[] = $rowBienesTrans[4];
-										$auxcpc = buscarcpccuipo($rowBienesTrans[4]);
+										//$auxcpc = buscarcpccuipo($rowBienesTrans[4]);
+										$auxcpc = $rowBienesTrans[4];
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$varcpc[] = 'NO APLICA';
-										$varcpc2[] = '';
+										$varcpc2[] = 'NO APLICA';
 									}
 									if($rowBienesTrans[2] != '' && $rowBienesTrans[2] != null)
 									{
 										$varfuentes2[] = $rowBienesTrans[2];
-										$auxfuente = buscarfuentecuipo($rowBienesTrans[2]);
+										//$auxfuente = buscarfuentecuipo($rowBienesTrans[2]);
+										$auxfuente = $rowBienesTrans[2];
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$varfuentes[] = 'NO APLICA';
-										$varfuentes2[] = '';
+										$varfuentes2[] = 'NO APLICA';
 									}
 									if($rowBienesTrans[3] == 'CSF'){$situaciondondos[]='1';}
 									else {$situaciondondos[]='2';}
@@ -455,31 +457,33 @@
 									$secpresupuestal[] = $rowredglobal[0];
 									$vigenciagasto[] = 1;
 									$programatico[] = 'NO APLICA';
-									$programatico2[] = '';
+									$programatico2[] = 'NO APLICA';
 									$varbpin[] = 0;
 									if($rowServicios[2] != '' && $rowServicios[2] != null)
 									{
 										$varcpc2[] = $rowServicios[2];
-										$auxcpc = buscarcpccuipo($rowServicios[2]);
+										//$auxcpc = buscarcpccuipo($rowServicios[2]);
+										$auxcpc = $rowServicios[2];
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$varcpc[] = 'NO APLICA';
-										$varcpc2[] = '';
+										$varcpc2[] = 'NO APLICA';
 									}
 									if($rowServicios[3] != '' && $rowServicios[3] != null)
 									{
 										$varfuentes2[] = $rowServicios[3];
-										$auxfuente = buscarfuentecuipo($rowServicios[3]);
+										//$auxfuente = buscarfuentecuipo($rowServicios[3]);
+										$auxfuente = $rowServicios[3];
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$varfuentes[] = 'NO APLICA';
-										$varfuentes2[] = '';
+										$varfuentes2[] = 'NO APLICA';
 									}
 									if($rowServicios[4] == 'CSF'){$situaciondondos[]='1';}
 									else {$situaciondondos[]='2';}
@@ -534,21 +538,22 @@
 									$secpresupuestal[] = $rowredglobal[0];
 									$vigenciagasto[] = 1;
 									$programatico[] = 'NO APLICA';
-									$programatico2[] = '';
+									$programatico2[] = 'NO APLICA';
 									$varbpin[] = 0;
 									$varcpc[] = 'NO APLICA';
-									$varcpc2[] = '';
+									$varcpc2[] = 'NO APLICA';
 									if($rowValorGastos[2] != '' && $rowValorGastos[2] != null)
 									{
 										$varfuentes2[] = $rowValorGastos[2];
-										$auxfuente = buscarfuentecuipo($rowValorGastos[2]);
+										//$auxfuente = buscarfuentecuipo($rowValorGastos[2]);
+										$auxfuente = $rowValorGastos[2];
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$varfuentes[] = 'NO APLICA';
-										$varfuentes2[] = '';
+										$varfuentes2[] = 'NO APLICA';
 									}
 									if($rowValorGastos[3] == 'CSF'){$situaciondondos[]='1';}
 									else {$situaciondondos[]='2';}
@@ -611,47 +616,51 @@
 									if($rowProyectos[6] != '' && $rowProyectos[6] != null)
 									{
 										$programatico2[] = $rowProyectos[6];
-										$auxprogramatico = buscarprogramatico($rowProyectos[6],'2');
+										//$auxprogramatico = buscarprogramatico($rowProyectos[6],'2');
+										$auxprogramatico = $rowProyectos[6];
 										if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 										else {$programatico[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$programatico[] = 'NO APLICA';
-										$programatico2[] = '';
+										$programatico2[] = 'NO APLICA';
 									}
 									if($rowProyectos[3] != ''){$varbpin[] = $rowProyectos[3];}
 									else{$varbpin[] = 0;}
 									if($rowProyectos[7] != '' && $rowProyectos[7] != null)
 									{
 										$varcpc2[] = $rowProyectos[7];
-										$auxcpc = buscarcpccuipo($rowProyectos[7]);
+										//$auxcpc = buscarcpccuipo($rowProyectos[7]);
+										$auxcpc = $rowProyectos[7];
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
 									elseif($rowProyectos[8] != '' && $rowProyectos[8] != null)
 									{
 										$varcpc2[] = $rowProyectos[8];
-										$auxcpc = buscarcpccuipo($rowProyectos[8]);
+										//$auxcpc = buscarcpccuipo($rowProyectos[8]);
+										$auxcpc = $rowProyectos[8];
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
 									else
 									{
 										$varcpc[] = 'NO APLICA';
-										$varcpc2[] = '';
+										$varcpc2[] = 'NO APLICA';
 									}
 									if($rowProyectos[9] != '' && $rowProyectos[9] != null)
 									{
 										$varfuentes2[] = $rowProyectos[9];
-										$auxfuente = buscarfuentecuipo($rowProyectos[9]);
+										//$auxfuente = buscarfuentecuipo($rowProyectos[9]);
+										$auxfuente = $rowProyectos[9];
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
 									else
 									{
 										$varfuentes[] = 'NO APLICA';
-										$varfuentes2[] = '';
+										$varfuentes2[] = 'NO APLICA';
 									}
 									if($rowProyectos[10] == 'CSF'){$situaciondondos[]='1';}
 									else {$situaciondondos[]='2';}
@@ -710,39 +719,42 @@
 									if($rowAdicion[3] != '' && $rowAdicion[3] != null)
 									{
 										$programatico2[] = $rowAdicion[3];
-										$auxprogramatico = buscarprogramatico($rowAdicion[3],'2');
+										//$auxprogramatico = buscarprogramatico($rowAdicion[3],'2');
+										$auxprogramatico = $rowAdicion[3];
 										if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 										else {$programatico[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$programatico[] = 'NO APLICA';
-										$programatico2[] = '';
+										$programatico2[] = 'NO APLICA';
 									}
 									$varbpin[] = 0;
 									if($rowAdicion[4] != '' && $rowAdicion[4] != null)
 									{
 										$varcpc2[] = $rowAdicion[4];
-										$auxcpc = buscarcpccuipo($rowAdicion[4]);
+										//$auxcpc = buscarcpccuipo($rowAdicion[4]);
+										$auxcpc = $rowAdicion[4];
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$varcpc[] = 'NO APLICA';
-										$varcpc2[] = '';
+										$varcpc2[] = 'NO APLICA';
 									}
 									if($rowAdicion[5] != '' && $rowAdicion[5] != null)
 									{
 										$varfuentes2[] = $rowAdicion[5];
-										$auxfuente = buscarfuentecuipo($rowAdicion[5]);
+										//$auxfuente = buscarfuentecuipo($rowAdicion[5]);
+										$auxfuente = $rowAdicion[5];
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$varfuentes[] = 'NO APLICA';
-										$varfuentes2[] = '';
+										$varfuentes2[] = 'NO APLICA';
 									}
 									if($rowAdicion[6] == 'CSF'){$situaciondondos[]='1';}
 									else {$situaciondondos[]='2';}
@@ -805,40 +817,43 @@
 									if($rowAdicionInversion[3] != '' && $rowAdicionInversion[3] != null)
 									{
 										$programatico2[] = $rowAdicionInversion[3];
-										$auxprogramatico = buscarprogramatico($rowAdicionInversion[3],'2');
+										//$auxprogramatico = buscarprogramatico($rowAdicionInversion[3],'2');
+										$auxprogramatico = $rowAdicionInversion[3];
 										if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 										else {$programatico[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$programatico[] = 'NO APLICA';
-										$programatico2[] = '';
+										$programatico2[] = 'NO APLICA';
 									}
 									if($rowAdicionInversion[9] == ''){$varbpin[] = 0;}
 									else {$varbpin[] = $rowAdicionInversion[9];}
 									if($rowAdicionInversion[4] != '' && $rowAdicionInversion[4] != null)
 									{
 										$varcpc2[] = $rowAdicionInversion[4];
-										$auxcpc = buscarcpccuipo($rowAdicionInversion[4]);
+										//$auxcpc = buscarcpccuipo($rowAdicionInversion[4]);
+										$auxcpc = $rowAdicionInversion[4];
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$varcpc[] = 'NO APLICA';
-										$varcpc2[] = '';
+										$varcpc2[] = 'NO APLICA';
 									}
 									if($rowAdicionInversion[5] != '' && $rowAdicionInversion[5] != null)
 									{
 										$varfuentes2[] = $rowAdicionInversion[5];
-										$auxfuente = buscarfuentecuipo($rowAdicionInversion[5]);
+										//$auxfuente = buscarfuentecuipo($rowAdicionInversion[5]);
+										$auxfuente = $rowAdicionInversion[5];
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$varfuentes[] = 'NO APLICA';
-										$varfuentes2[] = '';
+										$varfuentes2[] = 'NO APLICA';
 									}
 									if($rowAdicionInversion[6] == 'CSF'){$situaciondondos[]='1';}
 									else {$situaciondondos[]='2';}
@@ -896,39 +911,42 @@
 									if($rowReduccion[2] != '' && $rowReduccion[2] != null)
 									{
 										$programatico2[] = $rowReduccion[2];
-										$auxprogramatico = buscarprogramatico($rowReduccion[2],'2');
+										//$auxprogramatico = buscarprogramatico($rowReduccion[2],'2');
+										$auxprogramatico = $rowReduccion[2];
 										if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 										else {$programatico[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$programatico[] = 'NO APLICA';
-										$programatico2[] = '';
+										$programatico2[] = 'NO APLICA';
 									}
 									$varbpin[] = 0;
 									if($rowReduccion[3] != '' && $rowReduccion[3] != null)
 									{
 										$varcpc2[] = $rowReduccion[3];
-										$auxcpc = buscarcpccuipo($rowReduccion[3]);
+										//$auxcpc = buscarcpccuipo($rowReduccion[3]);
+										$auxcpc = $rowReduccion[3];
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$varcpc[] = 'NO APLICA';
-										$varcpc2[] = '';
+										$varcpc2[] = 'NO APLICA';
 									}
 									if($rowReduccion[4] != '' && $rowReduccion[4] != null)
 									{
 										$varfuentes2[] = $rowReduccion[4];
-										$auxfuente = buscarfuentecuipo($rowReduccion[4]);
+										//$auxfuente = buscarfuentecuipo($rowReduccion[4]);
+										$auxfuente = $rowReduccion[4];
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$varfuentes[] = 'NO APLICA';
-										$varfuentes2[] = '';
+										$varfuentes2[] = 'NO APLICA';
 									}
 									if($rowReduccion[5] == 'CSF'){$situaciondondos[]='1';}
 									else {$situaciondondos[]='2';}
@@ -992,40 +1010,43 @@
 									if($rowReduccion[3] != '' && $rowReduccion[3] != null)
 									{
 										$programatico2[] = $rowReduccion[3];
-										$auxprogramatico = buscarprogramatico($rowReduccion[3],'2');
+										//$auxprogramatico = buscarprogramatico($rowReduccion[3],'2');
+										$auxprogramatico = $rowReduccion[3];
 										if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 										else {$programatico[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$programatico[] = 'NO APLICA';
-										$programatico2[] = '';
+										$programatico2[] = 'NO APLICA';
 									}
 									if($rowReduccion[4] != '' && $rowReduccion[4] != null){$varbpin[] = $rowReduccion[4];}
 									else {$varbpin[] = 0;}
 									if($rowReduccion[5] != '' && $rowReduccion[5] != null)
 									{
 										$varcpc2[] = $rowReduccion[5];
-										$auxcpc = buscarcpccuipo($rowReduccion[5]);
+										//$auxcpc = buscarcpccuipo($rowReduccion[5]);
+										$auxcpc = $rowReduccion[5];
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$varcpc[] = 'NO APLICA';
-										$varcpc2[] = '';
+										$varcpc2[] = 'NO APLICA';
 									}
 									if($rowReduccion[6] != '' && $rowReduccion[6] != null)
 									{
 										$varfuentes2[] = $rowReduccion[6];
-										$auxfuente = buscarfuentecuipo($rowReduccion[6]);
+										//$auxfuente = buscarfuentecuipo($rowReduccion[6]);
+										$auxfuente = $rowReduccion[6];
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$varfuentes[] = 'NO APLICA';
-										$varfuentes2[] = '';
+										$varfuentes2[] = 'NO APLICA';
 									}
 									if($rowReduccion[7] == 'CSF'){$situaciondondos[]='1';}
 									else {$situaciondondos[]='2';}
@@ -1083,40 +1104,43 @@
 									if($rowCredito[2] != '' && $rowCredito[2] != null)
 									{
 										$programatico2[] = $rowCredito[2];
-										$auxprogramatico = buscarprogramatico($rowCredito[2],'2');
+										//$auxprogramatico = buscarprogramatico($rowCredito[2],'2');
+										$auxprogramatico = $rowCredito[2];
 										if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 										else {$programatico[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$programatico[] = 'NO APLICA';
-										$programatico2[] = '';
+										$programatico2[] = 'NO APLICA';
 									}
 									if($rowCredito[6] != '' && $rowCredito[6] != null){$varbpin[] = $rowCredito[6];}
 									else{$varbpin[] = 0;}
 									if($rowCredito[3] != '' && $rowCredito[3] != null)
 									{
 										$varcpc2[] = $rowCredito[3];
-										$auxcpc = buscarcpccuipo($rowCredito[3]);
+										//$auxcpc = buscarcpccuipo($rowCredito[3]);
+										$auxcpc = $rowCredito[3];
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$varcpc[] = 'NO APLICA';
-										$varcpc2[] = '';
+										$varcpc2[] = 'NO APLICA';
 									}
 									if($rowCredito[4] != '' && $rowCredito[4] != null)
 									{
 										$varfuentes2[] = $rowCredito[4];
-										$auxfuente = buscarfuentecuipo($rowCredito[4]);
+										//$auxfuente = buscarfuentecuipo($rowCredito[4]);
+										$auxfuente = $rowCredito[4];
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$varfuentes[] = 'NO APLICA';
-										$varfuentes2[] = '';
+										$varfuentes2[] = 'NO APLICA';
 									}
 									if($rowCredito[5] == 'CSF'){$situaciondondos[]='1';}
 									else {$situaciondondos[]='2';}
@@ -1173,14 +1197,15 @@
 									if($rowContracreditoCredito[2] != '' && $rowContracreditoCredito[2] != null)
 									{
 										$programatico2[] = $rowContracreditoCredito[2];
-										$auxprogramatico = buscarprogramatico($rowContracreditoCredito[2],'2');
+										//$auxprogramatico = buscarprogramatico($rowContracreditoCredito[2],'2');
+										$auxprogramatico = $rowContracreditoCredito[2];
 										if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 										else {$programatico[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$programatico[] = 'NO APLICA';
-										$programatico2[] = '';
+										$programatico2[] = 'NO APLICA';
 									}
 									if($rowContracreditoCredito[6] != '' && $rowContracreditoCredito[6] != null)
 									{$varbpin[] = $rowContracreditoCredito[6];}
@@ -1188,26 +1213,28 @@
 									if($rowContracreditoCredito[3] != '' && $rowContracreditoCredito[3] != null)
 									{
 										$varcpc2[] = $rowContracreditoCredito[3];
-										$auxcpc = buscarcpccuipo($rowContracreditoCredito[3]);
+										//$auxcpc = buscarcpccuipo($rowContracreditoCredito[3]);
+										$auxcpc = $rowContracreditoCredito[3];
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$varcpc[] = 'NO APLICA';
-										$varcpc2[] = '';
+										$varcpc2[] = 'NO APLICA';
 									}
 									if($rowContracreditoCredito[4] != '' && $rowContracreditoCredito[4] != null)
 									{
 										$varfuentes2[] = $rowContracreditoCredito[4];
-										$auxfuente = buscarfuentecuipo($rowContracreditoCredito[4]);
+										//$auxfuente = buscarfuentecuipo($rowContracreditoCredito[4]);
+										$auxfuente = $rowContracreditoCredito[4];
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$varfuentes[] = 'NO APLICA';
-										$varfuentes2[] = '';
+										$varfuentes2[] = 'NO APLICA';
 									}
 									if($rowContracreditoCredito[5] == 'CSF'){$situaciondondos[]='1';}
 									else {$situaciondondos[]='2';}
@@ -1271,14 +1298,15 @@
 									if($rowcdp[7] != '' && $rowcdp[7] != null)
 									{
 										$programatico2[] = $rowcdp[7];
-										$auxprogramatico = buscarprogramatico($rowcdp[7],'2');
+										//$auxprogramatico = buscarprogramatico($rowcdp[7],'2');
+										$auxprogramatico = $rowcdp[7];
 										if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 										else {$programatico[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$programatico[] = 'NO APLICA';
-										$programatico2[] = '';
+										$programatico2[] = 'NO APLICA';
 									}
 									if($rowcdp[6]!=''){$varbpin[] = $rowcdp[6];}
 									else {$varbpin[] = 0;}
@@ -1371,40 +1399,43 @@
 									if($rowrp[7] != '' && $rowrp[7] != null)
 									{
 										$programatico2[] = $rowrp[7];
-										$auxprogramatico = buscarprogramatico($rowrp[7],'2');
+										//$auxprogramatico = buscarprogramatico($rowrp[7],'2');
+										$auxprogramatico = $rowrp[7];
 										if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 										else {$programatico[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$programatico[] = 'NO APLICA';
-										$programatico2[] = '';
+										$programatico2[] = 'NO APLICA';
 									}
 									if($rowrp[6]!=''){$varbpin[] = $rowrp[6];}
 									else {$varbpin[] = 0;}
 									if($rowrp[1] != '' && $rowrp[1] != null)
 									{
 										$varcpc2[] = $rowrp[1];
-										$auxcpc = buscarcpccuipo($rowrp[1]);
+										//$auxcpc = buscarcpccuipo($rowrp[1]);
+										$auxcpc = $rowrp[1];
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$varcpc[] = 'NO APLICA';
-										$varcpc2[] = '';
+										$varcpc2[] = 'NO APLICA';
 									}
 									if($rowrp[2] != '' && $rowrp[2] != null)
 									{
 										$varfuentes2[]=$rowrp[2];
-										$auxfuente = buscarfuentecuipo($rowrp[2]);
+										//$auxfuente = buscarfuentecuipo($rowrp[2]);
+										$auxfuente = $rowrp[2];
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$varfuentes[] = 'NO APLICA';
-										$varfuentes2[] = '';
+										$varfuentes2[] = 'NO APLICA';
 									}
 									if($rowrp[4] == 'CSF'){$situaciondondos[]='1';}
 									else {$situaciondondos[]='2';}
@@ -1470,40 +1501,43 @@
 									if($rowcxp[1] != '' && $rowcxp[1] != null)
 									{
 										$programatico2[] = $rowcxp[1];
-										$auxprogramatico = buscarprogramatico($rowcxp[1],'2');
+										//$auxprogramatico = buscarprogramatico($rowcxp[1],'2');
+										$auxprogramatico = $rowcxp[1];
 										if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 										else {$programatico[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$programatico[] = 'NO APLICA';
-										$programatico2[] = '';
+										$programatico2[] = 'NO APLICA';
 									}
 									if($rowcxp[2] != ''){$varbpin[] = $rowcxp[2];}
 									else {$varbpin[] = 0;}
 									if($rowcxp[3] != '' && $rowcxp[3] != null)
 									{
 										$varcpc2[] = $rowcxp[3];
-										$auxcpc = buscarcpccuipo($rowcxp[3]);
+										//$auxcpc = buscarcpccuipo($rowcxp[3]);
+										$auxcpc = $rowcxp[3];
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$varcpc[] = 'NO APLICA';
-										$varcpc2[] = '';
+										$varcpc2[] = 'NO APLICA';
 									}
 									if($rowcxp[4] != '' && $rowcxp[4] != null)
 									{
 										$varfuentes2[] = $rowcxp[4];
-										$auxfuente = buscarfuentecuipo($rowcxp[4]);
+										//$auxfuente = buscarfuentecuipo($rowcxp[4]);
+										$auxfuente = $rowcxp[4];
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$varfuentes[] = 'NO APLICA';
-										$varfuentes2[]= '';
+										$varfuentes2[]= 'NO APLICA';
 									}
 									if($rowcxp[5] == 'CSF'){$situaciondondos[] = '1';}
 									else {$situaciondondos[] = '2';}
@@ -1571,40 +1605,43 @@
 									if($rowcxpnom[1] != '' && $rowcxpnom[1] != null)
 									{
 										$programatico2[] = $rowcxpnom[1];
-										$auxprogramatico = buscarprogramatico($rowcxpnom[1],'2');
+										//$auxprogramatico = buscarprogramatico($rowcxpnom[1],'2');
+										$auxprogramatico = $rowcxpnom[1];
 										if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 										else {$programatico[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$programatico[] = 'NO APLICA';
-										$programatico2[] = '';
+										$programatico2[] = 'NO APLICA';
 									}
 									if($rowcxpnom[2] != ''){$varbpin[] = $rowcxpnom[2];}
 									else {$varbpin[] = 0;}
 									if($rowcxpnom[3] != '' && $rowcxpnom[3] != null)
 									{
 										$varcpc2[] = $rowcxpnom[3];
-										$auxcpc = buscarcpccuipo($rowcxpnom[3]);
+										//$auxcpc = buscarcpccuipo($rowcxpnom[3]);
+										$auxcpc = $rowcxpnom[3];
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$varcpc[] = 'NO APLICA';
-										$varcpc2[] = '';
+										$varcpc2[] = 'NO APLICA';
 									}
 									if($rowcxpnom[4] != '' && $rowcxpnom[4] != null)
 									{
 										$varfuentes2[] = $rowcxpnom[4];
-										$auxfuente = buscarfuentecuipo($rowcxpnom[4]);
+										//$auxfuente = buscarfuentecuipo($rowcxpnom[4]);
+										$auxfuente = $rowcxpnom[4];
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$varfuentes[] = 'NO APLICA';
-										$varfuentes2[] = '';
+										$varfuentes2[] = 'NO APLICA';
 									}
 									if($rowcxpnom[5] == 'CSF'){$situaciondondos[] = '1';}
 									else {$situaciondondos[] = '2';}
@@ -1669,40 +1706,43 @@
 									if($rowegreso[2] != '' && $rowegreso[2] != null)
 									{
 										$programatico2[] = $rowegreso[2];
-										$auxprogramatico = buscarprogramatico($rowegreso[2],'2');
+										//$auxprogramatico = buscarprogramatico($rowegreso[2],'2');
+										$auxprogramatico = $rowegreso[2];
 										if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 										else {$programatico[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$programatico[] = 'NO APLICA';
-										$programatico2[] = '';
+										$programatico2[] = 'NO APLICA';
 									}
 									if($rowegreso[3] != ''){$varbpin[] = $rowegreso[3];}
 									else {$varbpin[] = 0;}
 									if($rowegreso[4] != '' && $rowegreso[4] != null)
 									{
 										$varcpc2[] = $rowegreso[4];
-										$auxcpc = buscarcpccuipo($rowegreso[4]);
+										//$auxcpc = buscarcpccuipo($rowegreso[4]);
+										$auxcpc = $rowegreso[4];
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$varcpc[] = 'NO APLICA';
-										$varcpc2[] = '';
+										$varcpc2[] = 'NO APLICA';
 									}
 									if($rowegreso[5] != '' && $rowegreso[5] != null)
 									{
 										$varfuentes2[] = $rowegreso[5];
-										$auxfuente = buscarfuentecuipo($rowegreso[5]);
+										//$auxfuente = buscarfuentecuipo($rowegreso[5]);
+										$auxfuente = $rowegreso[5];
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$varfuentes[] = 'NO APLICA';
-										$varfuentes2[] = '';
+										$varfuentes2[] = 'NO APLICA';
 									}
 									if($rowegreso[6] == 'CSF'){$situaciondondos[] = '1';}
 									else {$situaciondondos[] = '2';}
@@ -1769,40 +1809,43 @@
 									if($rowegresonom[2] != '' && $rowegresonom[2] != null)
 									{
 										$programatico2[] = $rowegresonom[2];
-										$auxprogramatico = buscarprogramatico($rowegresonom[2],'2');
+										//$auxprogramatico = buscarprogramatico($rowegresonom[2],'2');
+										$auxprogramatico = $rowegresonom[2];
 										if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 										else {$programatico[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$programatico[] = 'NO APLICA';
-										$programatico2[] = '';
+										$programatico2[] = 'NO APLICA';
 									}
 									if($rowegresonom[3] != ''){$varbpin[] = $rowegresonom[3];}
 									else {$varbpin[] = 0;}
 									if($rowegresonom[4] != '' && $rowegresonom[4] != null)
 									{
 										$varcpc2[] = $rowegresonom[4];
-										$auxcpc = buscarcpccuipo($rowegresonom[4]);
+										//$auxcpc = buscarcpccuipo($rowegresonom[4]);
+										$auxcpc = $rowegresonom[4];
 										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$varcpc[] = 'NO APLICA';
-										$varcpc2[] = '';
+										$varcpc2[] = 'NO APLICA';
 									}
 									if($rowegresonom[5] != '' && $rowegresonom[5] != null)
 									{
 										$varfuentes2[] = $rowegresonom[5];
-										$auxfuente = buscarfuentecuipo($rowegresonom[5]);
+										//$auxfuente = buscarfuentecuipo($rowegresonom[5]);
+										$auxfuente = $rowegresonom[5];
 										if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 										else {$varfuentes[] = 'NO APLICA';}
 									}
 									else 
 									{
 										$varfuentes[] = 'NO APLICA';
-										$varfuentes2[] = '';
+										$varfuentes2[] = 'NO APLICA';
 									}
 									if($rowegresonom[6] == 'CSF'){$situaciondondos[] = '1';}
 									else {$situaciondondos[] = '2';}
@@ -2006,8 +2049,8 @@
 											<td title='Descripción'>$rowver[2]</td>
 											<td title='Vigencia Gasto'>$rowver[4]</td>
 											<td title='Sección Presupuestal'>$rowver[3]</td>
-											<td title='Programatico MGA'>$rowver[17] ($rowver[5])</td>
-											<td title='CPC'>$rowver[16] ($rowver[7])</td>
+											<td title='Programatico MGA'>$rowver[17]</td>
+											<td title='CPC'>$rowver[16]</td>
 											<td title='Fuente'>$rowver[15] ($rowver[8])</td>
 											<td title='BPIN'>$rowver[6]</td>
 											<td title='Situación Fondos'>$rowver[9]</td>
