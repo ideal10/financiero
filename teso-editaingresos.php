@@ -76,10 +76,21 @@
 			var validacion05 = document.getElementById('cuenta').value;
 			var validacion06 = document.getElementById('valor').value;
 
+			if(document.getElementById('destinoIng')){
+				validacion05 = true;
+			}else{
+				if(validacion05 == ''){
+					validacion05 =false;
+				}else{
+					validacion05 = true;
+				}
+			}
+			
+
 			if (validacion01 != '' && validacion02 != '') {
 				if(validacion03 != '') {
 					if(validacion04 != '-1') {
-						if(validacion05 != '') {
+						if(validacion05) {
 							if (validacion06 != '') {
 								Swal.fire({
 									icon: 'question',
@@ -478,7 +489,7 @@
 					$_POST['codigo']=$row[0];
 				 	$_POST['nombre']=$row[1]; 	
 					 $_POST['tipo']=$row[2];
-					if($row[4]!='')
+					if($row[4]!='N')
 					{
 						$_POST['terceros']="1";
 					}
@@ -530,19 +541,19 @@
 				}
 				
 				//$sqlr="select  distinct *from tesoingresos INNER JOIN tesoingresos_det ON tesoingresos.codigo=tesoingresos_det.codigo where   tesoingresos_det.modulo=4 and tesoingresos.codigo='$_POST[codigo]'  group by tesoingresos_det.id_det ORDER BY  tesoingresos_det.id_det desc";
-				 $sqlr="SELECT tesoingresos.tipo, tesoingresos.codigo, tesoingresos_det.cuentapres, tesoingresos_det.porcentaje, tesoingresos_det.concepto  FROM tesoingresos INNER JOIN tesoingresos_det ON tesoingresos.codigo=tesoingresos_det.codigo WHERE   tesoingresos_det.modulo=4 AND tesoingresos.codigo='$_POST[codigo]' AND vigencia='$vigusu' ORDER BY  tesoingresos_det.cuentapres";
+				 $sqlr="SELECT tesoingresos.tipo, tesoingresos.codigo, tesoingresos_det.cuentapres, tesoingresos_det.porcentaje, tesoingresos_det.concepto  FROM tesoingresos INNER JOIN tesoingresos_det ON tesoingresos.codigo=tesoingresos_det.codigo WHERE   tesoingresos_det.modulo=4 AND tesoingresos.codigo='$_POST[codigo]'  AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$_POST[codigo]') ORDER BY  tesoingresos_det.cuentapres";
 				//echo $sqlr;
 				$cont=0;
 				//echo "v:".count($_POST[dcuentas]);
 				$resp = mysqli_query($linkbd, $sqlr);
-				if(mysqli_affected_rows()<=0)
+				/* if(mysqli_affected_rows($linkbd)<=0)
 				{
 				 $sqlri="INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,estado,vigencia)  SELECT DISTINCT codigo,concepto,modulo,tipoconce,porcentaje,estado,'$vigusu' FROM tesoingresos_det WHERE tesoingresos_det.codigo='$_POST[codigo]' AND vigencia=$vigusu-1 ORDER BY vigencia DESC ";
 				//  echo $sqlri;
 				//mysqli_query($linkbd, $sqlri);
-				$sqlr="SELECT tesoingresos.tipo, tesoingresos.codigo, tesoingresos_det.cuentapres, tesoingresos_det.porcentaje, tesoingresos_det.concepto, tesoingresos_det.cuenta_clasificadora FROM tesoingresos INNER JOIN tesoingresos_det ON tesoingresos.codigo=tesoingresos_det.codigo WHERE   tesoingresos_det.modulo=4 AND tesoingresos.codigo='$_POST[codigo]' AND vigencia='$vigusu' ORDER BY  tesoingresos_det.cuentapres";
+				$sqlr="SELECT tesoingresos.tipo, tesoingresos.codigo, tesoingresos_det.cuentapres, tesoingresos_det.porcentaje, tesoingresos_det.concepto, tesoingresos_det.cuenta_clasificadora FROM tesoingresos INNER JOIN tesoingresos_det ON tesoingresos.codigo=tesoingresos_det.codigo WHERE   tesoingresos_det.modulo=4 AND tesoingresos.codigo='$_POST[codigo]' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$_POST[codigo]') ORDER BY  tesoingresos_det.cuentapres";
 				$resp = mysqli_query($linkbd, $sqlr);
-				}
+				} */
 				//echo $sqlr;
 				while ($row =mysqli_fetch_row($resp)){	
 					/* $_POST[codigo]=$row[0];
