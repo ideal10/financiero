@@ -142,7 +142,7 @@
 				}
 				if($_POST[oculto]=='2')
 				{
-					$sqlr="select *from tesopredios where cedulacatastral=".$_POST[codcat]." AND estado='S' order by ord";
+					$sqlr="select *from tesopredios where cedulacatastral='".$_POST[codcat]."' AND estado='S' order by ord";
 					$res=mysql_query($sqlr,$linkbd);
  					while($row=mysql_fetch_row($res))
 					{
@@ -163,7 +163,7 @@
 					$_POST[ords]=array();
 					$_POST[ntercero]=array();
 					$_POST[tercero]=array();
-					$sqlr="select * from tesopredios where cedulacatastral=".$_POST[codcat]." and estado='S' order by ord";
+					$sqlr="select * from tesopredios where cedulacatastral='".$_POST[codcat]."' and estado='S' order by ord";
 					$res=mysql_query($sqlr,$linkbd);
  					while($row=mysql_fetch_row($res))
 	  				{

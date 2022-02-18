@@ -161,6 +161,7 @@
     function encuentraDireccionConIdCliente($id)
     {
         $linkbd = conectar_v7();
+        $linkbd -> set_charset("utf8"); 
         $direccion = '';
 
         $sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = '$id'";
@@ -469,7 +470,7 @@
         $linkbd = conectar_v7();
         $valorFactura = 0;
 
-        $sql = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura";
+        $sql = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND tipo_movimiento = '101'";
         $res = mysqli_query($linkbd,$sql);
         $row = mysqli_fetch_row($res);
 
@@ -488,6 +489,78 @@
         $valorFactura = $row[0] - $row[1];
 
         return $valorFactura;
+    }
+
+    function buscaNombreBarrio($idBarrio)
+    {
+        $linkbd = conectar_v7();
+        $linkbd -> set_charset("utf8"); 
+        $nombreBarrio = 'Barrio no encontrado';
+
+        $sqlBarrio = "SELECT nombre FROM srvbarrios WHERE id = $idBarrio";
+        $rowBarrio = mysqli_fetch_row(mysqli_query($linkbd,$sqlBarrio));
+
+        if($rowBarrio[0] != '')
+        {
+            $nombreBarrio = $rowBarrio[0];
+        }
+
+        return $nombreBarrio;
+    }
+
+    function consultaEstadoServicio($campo, $cliente, $servicio)
+    {
+        $linkbd = conectar_v7();
+        $estado = 'No';
+        
+        $sqlAsignacionServicio = "SELECT $campo FROM srvasignacion_servicio WHERE id_clientes = $cliente AND id_servicio = $servicio";
+        $rowAsignacionServicio = mysqli_fetch_row(mysqli_query($linkbd,$sqlAsignacionServicio));
+
+        if($rowAsignacionServicio[0] == 'S')
+        {
+            $estado = 'Si';
+        }
+
+        return $estado;
+    }
+
+    function consultaIdClienteConFactura($numeroFactura)
+    {
+        $linkbd = conectar_v7();
+        $idCliente = 0;
+
+        $sql = "SELECT id_cliente FROM srvcortes_detalle WHERE numero_facturacion = $numeroFactura";
+        $res = mysqli_query($linkbd,$sql);
+        $row = mysqli_fetch_row($res);
+        
+        if($row[0] != '')
+        {
+            $idCliente = $row[0];
+        }
+
+        return $idCliente;
+    }
+
+    function consultaMedidor($cliente, $servicio)
+    {
+        $linkbd = conectar_v7();
+        $medidor = 0;
+
+        $sql = "SELECT id_medidor FROM srvasignacion_servicio WHERE id_clientes = $cliente AND id_servicio = $servicio";
+        $res = mysqli_query($linkbd,$sql);
+        $row = mysqli_fetch_row($res);
+        
+        if($row[0] != '')
+        {
+            $medidor = $row[0];
+        }
+
+        return $medidor;
+    }
+
+    function Quitar_Espacios($Frase)
+    {
+        return preg_replace("/\s+/", " ", trim($Frase));
     }
 
 ?>

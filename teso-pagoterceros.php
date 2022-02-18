@@ -538,7 +538,7 @@
 												$reten[]= 'R-'.$row[0]; 
 												$nreten[]= 'R - '.$row[1]." - ".$row[2];
 											}	 	
-											$sqlr="select *from tesoingresos where estado='S' and terceros!='N' order by codigo";
+											$sqlr="select *from tesoingresos where estado='S' and terceros!='N' AND terceros != '' order by codigo";
 											$res=mysql_query($sqlr,$linkbd);
 											while ($row =mysql_fetch_row($res)) 
 											{
