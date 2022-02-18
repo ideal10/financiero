@@ -115,7 +115,7 @@
 			<div class="subpantalla" style="height:71%; width:99.2%;">
 				<table class='inicio' align='center' width='99%'>
 					<tr>
-						<td colspan='33' class='titulos'>Resultados Busqueda: </td>
+						<td colspan='90' class='titulos'>Resultados Busqueda: </td>
 					</tr>
 				
 					<tr class='titulos2' style='text-align:center;'>
@@ -152,6 +152,57 @@
 						<td style="width: 5%;">Acuerdo Pago</td>
 						<td style="width: 5%;">Venta Medidores</td>
 						<td style="width: 5%;">Interes Mora</td>
+						<td style="width: 5%;">Servicio</td>
+                        <td style="width: 2%;">Cargo Fijo</td>
+						<td style="width: 2%;">Consumo</td>
+                        <td style="width: 5%;">Medidor</td>
+                        <td style="width: 4%;">Lectura Anterior</td>
+                        <td style="width: 4%;">Lectura Actual</td>
+                        <td style="width: 4%;">Consumo</td>
+						<td style="width: 5%;">Cargo Fijo</td>
+						<td style="width: 5%;">Consumo Basico</td>
+						<td style="width: 5%;">Consumo Complementario</td>
+						<td style="width: 5%;">Consumo Suntuario</td>
+						<td style="width: 5%;">Alumbrado</td>
+                        <td style="width: 5%;">Subsidio CF</td>
+						<td style="width: 5%;">Subsidio CB</td>
+						<td style="width: 5%;">Subsidio CC</td>
+						<td style="width: 5%;">Subsidio CS</td>
+						<td style="width: 5%;">Contribución CF</td>
+						<td style="width: 5%;">Contribución CB</td>
+						<td style="width: 5%;">Contribución CC</td>
+						<td style="width: 5%;">Contribución CS</td>
+						<td style="width: 5%;">Deuda Anterior</td>
+						<td style="width: 5%;">Abonos</td>
+						<td style="width: 5%;">Acuerdo Pago</td>
+						<td style="width: 5%;">Venta Medidores</td>
+						<td style="width: 5%;">Interes Mora</td>
+						<td style="width: 5%;">Servicio</td>
+                        <td style="width: 2%;">Cargo Fijo</td>
+						<td style="width: 2%;">Consumo</td>
+                        <td style="width: 5%;">Medidor</td>
+                        <td style="width: 4%;">Lectura Anterior</td>
+                        <td style="width: 4%;">Lectura Actual</td>
+                        <td style="width: 4%;">Consumo</td>
+						<td style="width: 5%;">Cargo Fijo</td>
+						<td style="width: 5%;">Consumo Basico</td>
+						<td style="width: 5%;">Consumo Complementario</td>
+						<td style="width: 5%;">Consumo Suntuario</td>
+						<td style="width: 5%;">Alumbrado</td>
+                        <td style="width: 5%;">Subsidio CF</td>
+						<td style="width: 5%;">Subsidio CB</td>
+						<td style="width: 5%;">Subsidio CC</td>
+						<td style="width: 5%;">Subsidio CS</td>
+						<td style="width: 5%;">Contribución CF</td>
+						<td style="width: 5%;">Contribución CB</td>
+						<td style="width: 5%;">Contribución CC</td>
+						<td style="width: 5%;">Contribución CS</td>
+						<td style="width: 5%;">Deuda Anterior</td>
+						<td style="width: 5%;">Abonos</td>
+						<td style="width: 5%;">Acuerdo Pago</td>
+						<td style="width: 5%;">Venta Medidores</td>
+						<td style="width: 5%;">Interes Mora</td>
+						<td style="width: 5%;">Total Factura</td>
 					</tr>
 
 					<?php
@@ -160,8 +211,9 @@
 							$iter  = 'saludo1a';
 							$iter2 = 'saludo2';
 							$corteAnt = $_POST['corte'] - 1;
+							$cont = 0;
 
-							$sqlUsuariosCorte = "SELECT DISTINCT id_cliente FROM srvcortes_detalle WHERE id_corte = '$_POST[corte]' ORDER BY numero_facturacion ASC";	
+							$sqlUsuariosCorte = "SELECT DISTINCT id_cliente FROM srvcortes_detalle WHERE id_corte = '$_POST[corte]' AND id_cliente = 1 ORDER BY numero_facturacion ASC";	
 							$resUsuariosCorte = mysqli_query($linkbd,$sqlUsuariosCorte);
 							$encontrados = mysqli_num_rows($resUsuariosCorte);
 							while ($rowUsuariosCorte = mysqli_fetch_row($resUsuariosCorte))
@@ -169,6 +221,78 @@
 								$sqlInformacionUsuario = "SELECT cod_usuario, id_barrio, id_estrato, id_ruta, codigo_ruta FROM srvclientes WHERE id = '$rowUsuariosCorte[0]'";
 								$resInformacionUsuario = mysqli_query($linkbd,$sqlInformacionUsuario);
 								$rowInformacionUsuario = mysqli_fetch_row($resInformacionUsuario);
+
+								$sqlVisualizarFactura = "SELECT num_factura, nombre_suscriptor FROM srvfacturas WHERE cliente = '$rowUsuariosCorte[0]' AND corte = '$_POST[corte]'";
+								$resVisualizarFactura = mysqli_query($linkbd,$sqlVisualizarFactura);
+								$rowVisualizarFactura = mysqli_fetch_row($resVisualizarFactura);
+
+								$numeroFactura = $rowVisualizarFactura[0];
+								$codigoUsuario = $rowInformacionUsuario[0];
+								$nombreSuscriptor = $rowVisualizarFactura[1];
+
+								$query = "SELECT descripcion FROM srvestratos WHERE id = $rowInformacionUsuario[2]";
+								$resp = mysqli_query($linkbd,$query);
+								$row = mysqli_fetch_row($resp);
+
+								if ($row[0] != '' && isset($row[0]))
+								{
+									$resultado = $row[0];
+								}
+								else 
+								{
+									$resultado = "Estrato no encontrado";
+								}
+
+								$estrato = $resultado;
+								
+								$nombreBarrio = 'Barrio no encontrado';
+
+								$sqlBarrio = "SELECT nombre FROM srvbarrios WHERE id = $rowInformacionUsuario[1]";
+								$rowBarrio = mysqli_fetch_row(mysqli_query($linkbd,$sqlBarrio));
+						
+								if($rowBarrio[0] != '')
+								{
+									$nombreBarrio = $rowBarrio[0];
+								}
+
+								$barrio = $nombreBarrio;
+								$ruta = $rowInformacionUsuario[3];
+
+								$codigoRuta = 0;
+
+								if($rowInformacionUsuario[4] != '')
+								{
+									$codigoRuta = $rowInformacionUsuario[4];	
+								}
+
+								$sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = '$rowUsuariosCorte[0]'";
+								$resDireccion = mysqli_query($linkbd,$sqlDireccion);
+								$rowDireccion = mysqli_fetch_assoc($resDireccion);
+						
+								$direccion = $rowDireccion['direccion'];
+
+								echo "
+									<input type='hidden' name='numFactura[]' value='$numeroFactura'>
+									<input type='hidden' name='codUsuario[]' value='$codigoUsuario'>
+									<input type='hidden' name='nombreSus[]' value='$nombreSuscriptor'>
+									<input type='hidden' name='estrato[]' value='$estrato'>
+									<input type='hidden' name='barrio[]' value='$barrio'>
+									<input type='hidden' name='direccion[]' value='$direccion'>
+									<input type='hidden' name='ruta[]' value='$ruta'>
+									<input type='hidden' name='codigoRuta[]' value='$codigoRuta'>
+								";
+					?>			
+								<tr class='<?php echo $iter ?>' style='text-align:center; text-transform:uppercase;'>
+									<td><?php echo $numeroFactura ?></td>
+									<td><?php echo $codigoUsuario ?></td>
+									<td><?php echo $nombreSuscriptor ?></td>
+									<td><?php echo $estrato ?></td>
+									<td><?php echo $barrio ?></td>
+									<td><?php echo $direccion ?></td>
+									<td><?php echo $ruta ?></td>
+									<td><?php echo $codigoRuta ?></td>
+
+					<?php
 
 								$sqlServicios = "SELECT id, nombre FROM srvservicios ORDER BY id ASC";
 								$resServicios = mysqli_query($linkbd,$sqlServicios);
@@ -178,50 +302,6 @@
 									$resVisualizarFactura = mysqli_query($linkbd,$sqlVisualizarFactura);
 									$rowVisualizarFactura = mysqli_fetch_row($resVisualizarFactura);
 
-									$numeroFactura = $rowVisualizarFactura[0];
-									$codigoUsuario = $rowInformacionUsuario[0];
-									$nombreSuscriptor = $rowVisualizarFactura[1];
-
-									$query = "SELECT descripcion FROM srvestratos WHERE id = $rowInformacionUsuario[2]";
-									$resp = mysqli_query($linkbd,$query);
-									$row = mysqli_fetch_row($resp);
-
-									if ($row[0] != '' && isset($row[0]))
-									{
-										$resultado = $row[0];
-									}
-									else 
-									{
-										$resultado = "Estrato no encontrado";
-									}
-
-									$estrato = $resultado;
-									
-									$nombreBarrio = 'Barrio no encontrado';
-
-									$sqlBarrio = "SELECT nombre FROM srvbarrios WHERE id = $rowInformacionUsuario[1]";
-									$rowBarrio = mysqli_fetch_row(mysqli_query($linkbd,$sqlBarrio));
-							
-									if($rowBarrio[0] != '')
-									{
-										$nombreBarrio = $rowBarrio[0];
-									}
-
-									$barrio = $nombreBarrio;
-									$ruta = $rowInformacionUsuario[3];
-
-									$codigoRuta = 0;
-
-									if($rowInformacionUsuario[4] != '')
-									{
-										$codigoRuta = $rowInformacionUsuario[4];	
-									}
-
-									$sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = '$rowUsuariosCorte[0]'";
-									$resDireccion = mysqli_query($linkbd,$sqlDireccion);
-									$rowDireccion = mysqli_fetch_assoc($resDireccion);
-							
-									$direccion = $rowDireccion['direccion'];
 									$servicio = $rowServicios[1];
 
 									$estado = 'No';
@@ -314,54 +394,40 @@
 									$interes_m = number_format($rowFacturas[16], 2);
 									$alumbrado = number_format($rowFacturas[17], 2);
 
+									$total = $cf + $cb + $cc + $cs + $cb_cf + $cb_cb + $cb_cc + $cb_cs + $deuda_anterior + $acuero_p + $venta_m + $interes_m + $alumbrado - $sb_cf - $sb_cb - $sb_cc - $sb_cs - $abonos;
+
 									$conta = 0;
 
 									echo "
-										<input type='hidden' name='numFactura[]' value='$numeroFactura'>
-										<input type='hidden' name='codUsuario[]' value='$codigoUsuario'>
-										<input type='hidden' name='nombreSus[]' value='$nombreSuscriptor'>
-										<input type='hidden' name='estrato[]' value='$estrato'>
-										<input type='hidden' name='barrio[]' value='$barrio'>
-										<input type='hidden' name='direccion[]' value='$direccion'>
-										<input type='hidden' name='ruta[]' value='$ruta'>
-										<input type='hidden' name='codigoRuta[]' value='$codigoRuta'>
-										<input type='hidden' name='estadoCF[]' value='$estadoCF'>
-										<input type='hidden' name='estadoCS[]' value='$estadoCS'>
-										<input type='hidden' name='medidor[]' value='$medidor'>
-										<input type='hidden' name='lecturaAnt[]' value='$lecturaAnt'>
-										<input type='hidden' name='lecturaAct[]' value='$lecturaAct'>
-										<input type='hidden' name='consumo[]' value='$consumo'>
-										<input type='hidden' name='cf[]' value='$cf'>
-										<input type='hidden' name='cb[]' value='$cb'>
-										<input type='hidden' name='cc[]' value='$cc'>
-										<input type='hidden' name='cs[]' value='$cs'>
-										<input type='hidden' name='alumbrado[]' value='$alumbrado'>
-										<input type='hidden' name='sb_cf[]' value='$sb_cf'>
-										<input type='hidden' name='sb_cb[]' value='$sb_cb'>
-										<input type='hidden' name='sb_cc[]' value='$sb_cc'>
-										<input type='hidden' name='sb_cs[]' value='$sb_cs'>
-										<input type='hidden' name='cb_cf[]' value='$cb_cf'>
-										<input type='hidden' name='cb_cb[]' value='$cb_cb'>
-										<input type='hidden' name='cb_cc[]' value='$cb_cc'>
-										<input type='hidden' name='cb_cs[]' value='$cb_cs'>
-										<input type='hidden' name='deuda_anterior[]' value='$deuda_anterior'>
-										<input type='hidden' name='abonos[]' value='$abonos'>
-										<input type='hidden' name='acuero_p[]' value='$acuero_p'>
-										<input type='hidden' name='venta_m[]' value='$venta_m'>
-										<input type='hidden' name='interes_m[]' value='$interes_m'>
-										<input type='hidden' name='servicio[]' value='$servicio'>
+										<input type='hidden' name='estadoCF[$cont][]' value='$estadoCF'>
+										<input type='hidden' name='estadoCS[$cont][]' value='$estadoCS'>
+										<input type='hidden' name='medidor[$cont][]' value='$medidor'>
+										<input type='hidden' name='lecturaAnt[$cont][]' value='$lecturaAnt'>
+										<input type='hidden' name='lecturaAct[$cont][]' value='$lecturaAct'>
+										<input type='hidden' name='consumo[$cont][]' value='$consumo'>
+										<input type='hidden' name='cf[$cont][]' value='$cf'>
+										<input type='hidden' name='cb[$cont][]' value='$cb'>
+										<input type='hidden' name='cc[$cont][]' value='$cc'>
+										<input type='hidden' name='cs[$cont][]' value='$cs'>
+										<input type='hidden' name='alumbrado[$cont][]' value='$alumbrado'>
+										<input type='hidden' name='sb_cf[$cont][]' value='$sb_cf'>
+										<input type='hidden' name='sb_cb[$cont][]' value='$sb_cb'>
+										<input type='hidden' name='sb_cc[$cont][]' value='$sb_cc'>
+										<input type='hidden' name='sb_cs[$cont][]' value='$sb_cs'>
+										<input type='hidden' name='cb_cf[$cont][]' value='$cb_cf'>
+										<input type='hidden' name='cb_cb[$cont][]' value='$cb_cb'>
+										<input type='hidden' name='cb_cc[$cont][]' value='$cb_cc'>
+										<input type='hidden' name='cb_cs[$cont][]' value='$cb_cs'>
+										<input type='hidden' name='deuda_anterior[$cont][]' value='$deuda_anterior'>
+										<input type='hidden' name='abonos[$cont][]' value='$abonos'>
+										<input type='hidden' name='acuero_p[$cont][]' value='$acuero_p'>
+										<input type='hidden' name='venta_m[$cont][]' value='$venta_m'>
+										<input type='hidden' name='interes_m[$cont][]' value='$interes_m'>
+										<input type='hidden' name='servicio[$cont][]' value='$servicio'>
 									";
 
 									?>
-										<tr class='<?php echo $iter ?>' style='text-align:center; text-transform:uppercase;'>
-											<td><?php echo $numeroFactura ?></td>
-											<td><?php echo $codigoUsuario ?></td>
-											<td><?php echo $nombreSuscriptor ?></td>
-											<td><?php echo $estrato ?></td>
-											<td><?php echo $barrio ?></td>
-											<td><?php echo $direccion ?></td>
-											<td><?php echo $ruta ?></td>
-											<td><?php echo $codigoRuta ?></td>
+										
 											<td><?php echo $servicio ?></td>
 											<td><?php echo $estadoCF ?></td>
 											<td><?php echo $estadoCS ?></td>
@@ -387,14 +453,29 @@
 											<td><?php echo $acuero_p ?></td>
 											<td><?php echo $venta_m ?></td>
 											<td><?php echo $interes_m ?></td>
-										</tr>
+											
+										
 									<?php
 								}
 
+								$total = consultaValorFactura($numeroFactura);
+								$total = ($total / 100);
+								$total = ceil($total);
+								$total = $total * 100;	
+								$total = number_format($total, 2);
+
+								echo "
+									<input type='hidden' name='total[]' value='$total'>
+								";
+					?>
+									<td><?php echo $total ?></td>
+								</tr>
+					<?php
 								$aux=$iter;
 								$iter=$iter2;
 								$iter2=$aux;
 								$conta++;
+								$cont++;
 							}
 								
 							if ($encontrados == 0)
