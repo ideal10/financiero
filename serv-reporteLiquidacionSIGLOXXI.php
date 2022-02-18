@@ -127,6 +127,7 @@
                         <td style="width: 9%;">Dirección</td>
 						<td style="width: 2%;">Ruta</td>
 						<td style="width: 9%;">Código Ruta</td>
+						<td style="width: 5%;">Servicio</td>
                         <td style="width: 2%;">Cargo Fijo</td>
 						<td style="width: 2%;">Consumo</td>
                         <td style="width: 5%;">Medidor</td>
@@ -169,7 +170,7 @@
 								$resInformacionUsuario = mysqli_query($linkbd,$sqlInformacionUsuario);
 								$rowInformacionUsuario = mysqli_fetch_row($resInformacionUsuario);
 
-								$sqlServicios = "SELECT id FROM srvservicios ORDER BY id ASC";
+								$sqlServicios = "SELECT id, nombre FROM srvservicios ORDER BY id ASC";
 								$resServicios = mysqli_query($linkbd,$sqlServicios);
 								while ($rowServicios = mysqli_fetch_row($resServicios))
 								{
@@ -221,6 +222,7 @@
 									$rowDireccion = mysqli_fetch_assoc($resDireccion);
 							
 									$direccion = $rowDireccion['direccion'];
+									$servicio = $rowServicios[1];
 
 									$estado = 'No';
         
@@ -347,7 +349,7 @@
 										<input type='hidden' name='acuero_p[]' value='$acuero_p'>
 										<input type='hidden' name='venta_m[]' value='$venta_m'>
 										<input type='hidden' name='interes_m[]' value='$interes_m'>
-
+										<input type='hidden' name='servicio[]' value='$servicio'>
 									";
 
 									?>
@@ -360,6 +362,7 @@
 											<td><?php echo $direccion ?></td>
 											<td><?php echo $ruta ?></td>
 											<td><?php echo $codigoRuta ?></td>
+											<td><?php echo $servicio ?></td>
 											<td><?php echo $estadoCF ?></td>
 											<td><?php echo $estadoCS ?></td>
 											<td><?php echo $medidor ?></td>
