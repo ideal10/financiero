@@ -213,7 +213,7 @@
 							$corteAnt = $_POST['corte'] - 1;
 							$cont = 0;
 
-							$sqlUsuariosCorte = "SELECT DISTINCT id_cliente FROM srvcortes_detalle WHERE id_corte = '$_POST[corte]' AND id_cliente = 1 ORDER BY numero_facturacion ASC";	
+							$sqlUsuariosCorte = "SELECT DISTINCT id_cliente FROM srvcortes_detalle WHERE id_corte = '$_POST[corte]' ORDER BY numero_facturacion ASC";	
 							$resUsuariosCorte = mysqli_query($linkbd,$sqlUsuariosCorte);
 							$encontrados = mysqli_num_rows($resUsuariosCorte);
 							while ($rowUsuariosCorte = mysqli_fetch_row($resUsuariosCorte))
