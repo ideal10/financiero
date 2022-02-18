@@ -84,7 +84,7 @@
 
             
            
-	$i=3;count ($_POST['numFactura']);
+	$i=3;
 	for($ii=0;$ii<count ($_POST['numFactura']);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
@@ -121,7 +121,7 @@
         ->setCellValueExplicit ("AE$i", $_POST['acuero_p'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("AF$i", $_POST['venta_m'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("AG$i", $_POST['interes_m'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING);
-		$objPHPExcel->getActiveSheet()->getStyle("A$i:AF$i")->applyFromArray($borders);
+		$objPHPExcel->getActiveSheet()->getStyle("A$i:AG$i")->applyFromArray($borders);
 		$i++;
 	}
 	$objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
