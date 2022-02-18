@@ -115,7 +115,7 @@
 			<div class="subpantalla" style="height:71%; width:99.2%;">
 				<table class='inicio' align='center' width='99%'>
 					<tr>
-						<td colspan='32' class='titulos'>Resultados Busqueda: </td>
+						<td colspan='33' class='titulos'>Resultados Busqueda: </td>
 					</tr>
 				
 					<tr class='titulos2' style='text-align:center;'>
