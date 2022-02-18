@@ -245,17 +245,18 @@
                 ->setCellValueExplicit ("CE$i", $_POST['interes_m'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING);
             }
         }
+
+        
+        $objPHPExcel->setActiveSheetIndex(0)
+        ->setCellValueExplicit ("CF$i", $_POST['total'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING);
+        
         $i++;
 	}
     
         
 
-    $i=3;
-    for($ii=0;$ii<count ($_POST['servicio']);$ii++)
-	{
-        $objPHPExcel->setActiveSheetIndex(0)
-        ->setCellValueExplicit ("CF$i", $_POST['total'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING);
-    }
+    
+
 
 
 	$objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
