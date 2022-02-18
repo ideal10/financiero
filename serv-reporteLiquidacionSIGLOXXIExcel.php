@@ -15,7 +15,7 @@
 		->setDescription("SP")
 		->setKeywords("SP")
 		->setCategory("SERVICIOS PUBLICOS");
-	$objPHPExcel->getActiveSheet()->mergeCells('A1:AG1');
+	$objPHPExcel->getActiveSheet()->mergeCells('A1:CF1');
 	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'REPORTE LIQUIDACION PERIODO DE FACTURACION: '.$_POST['corte']);
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
 	$objFont->setName('Courier New');
@@ -27,7 +27,7 @@
 	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
 	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 	$objPHPExcel-> getActiveSheet ()
-		-> getStyle ("A2:AG2")
+		-> getStyle ("A2:CF2")
 		-> getFill ()
 		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 		-> getStartColor ()
@@ -80,7 +80,60 @@
             ->setCellValue('AD2', 'Abonos')
             ->setCellValue('AE2', 'Acuerdos de Pago')
             ->setCellValue('AF2', 'Venta de Medidores')
-            ->setCellValue('AG2', 'Interes Moratorio');
+            ->setCellValue('AG2', 'Interes Moratorio')
+            
+            ->setCellValue('AH2', 'Servicio')
+			->setCellValue('AI2', 'Cargo Fijo')
+			->setCellValue('AJ2', 'Consumo')
+			->setCellValue('AK2', 'Medidor')
+			->setCellValue('AL2', 'Lectura Anterior')
+			->setCellValue('AM2', 'Lectura Actual')
+            ->setCellValue('AN2', 'Consumo')
+            ->setCellValue('AO2', 'Cargo Fijo')
+            ->setCellValue('AP2', 'Consumo Basico')
+            ->setCellValue('AQ2', 'Consumo Complementario')
+            ->setCellValue('AR2', 'Consumo Suntuario')
+            ->setCellValue('AS2', 'Alumbrado')
+            ->setCellValue('AT2', 'Subsidio CF')
+            ->setCellValue('AU2', 'Subsidio CB')
+            ->setCellValue('AV2', 'Subsidio CC')
+            ->setCellValue('AW2', 'Subsidio CS')
+            ->setCellValue('AX2', 'Contribucion CF')
+            ->setCellValue('AY2', 'Contribucion CB')
+            ->setCellValue('AZ2', 'Contribucion CC')
+            ->setCellValue('BA2', 'Contribucion CS')
+            ->setCellValue('BB2', 'Deuda Anterior')
+            ->setCellValue('BC2', 'Abonos')
+            ->setCellValue('BE2', 'Acuerdos de Pago')
+            ->setCellValue('BD2', 'Venta de Medidores')
+            ->setCellValue('BF2', 'Interes Moratorio')
+            
+            ->setCellValue('BG2', 'Servicio')
+			->setCellValue('BH2', 'Cargo Fijo')
+			->setCellValue('BI2', 'Consumo')
+			->setCellValue('BJ2', 'Medidor')
+			->setCellValue('BK2', 'Lectura Anterior')
+			->setCellValue('BL2', 'Lectura Actual')
+            ->setCellValue('BM2', 'Consumo')
+            ->setCellValue('BN2', 'Cargo Fijo')
+            ->setCellValue('BO2', 'Consumo Basico')
+            ->setCellValue('BP2', 'Consumo Complementario')
+            ->setCellValue('BQ2', 'Consumo Suntuario')
+            ->setCellValue('BR2', 'Alumbrado')
+            ->setCellValue('BS2', 'Subsidio CF')
+            ->setCellValue('BT2', 'Subsidio CB')
+            ->setCellValue('BU2', 'Subsidio CC')
+            ->setCellValue('BV2', 'Subsidio CS')
+            ->setCellValue('BW2', 'Contribucion CF')
+            ->setCellValue('BX2', 'Contribucion CB')
+            ->setCellValue('BY2', 'Contribucion CC')
+            ->setCellValue('BZ2', 'Contribucion CS')
+            ->setCellValue('CA2', 'Deuda Anterior')
+            ->setCellValue('CB2', 'Abonos')
+            ->setCellValue('CC2', 'Acuerdos de Pago')
+            ->setCellValue('CD2', 'Venta de Medidores')
+            ->setCellValue('CE2', 'Interes Moratorio')
+            ->setCellValue('CF2', 'Total Factura');
 
             
            
@@ -95,35 +148,116 @@
 		->setCellValueExplicit ("E$i", $_POST['barrio'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("F$i", $_POST['direccion'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("G$i", $_POST['ruta'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("H$i", $_POST['codigoRuta'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("I$i", $_POST['servicio'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("J$i", $_POST['estadoCF'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("K$i", $_POST['estadoCS'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("L$i", $_POST['medidor'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("M$i", $_POST['lecturaAnt'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("N$i", $_POST['lecturaAct'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("O$i", $_POST['consumo'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("P$i", $_POST['cf'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("Q$i", $_POST['cb'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("R$i", $_POST['cc'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("S$i", $_POST['cs'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("T$i", $_POST['alumbrado'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("U$i", $_POST['sb_cf'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("V$i", $_POST['sb_cb'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("W$i", $_POST['sb_cc'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("X$i", $_POST['sb_cs'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("Y$i", $_POST['cb_cf'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("Z$i", $_POST['cb_cb'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("AA$i", $_POST['cb_cc'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("AB$i", $_POST['cb_cs'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("AC$i", $_POST['deuda_anterior'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("AD$i", $_POST['abonos'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("AE$i", $_POST['acuero_p'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("AF$i", $_POST['venta_m'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("AG$i", $_POST['interes_m'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING);
+		->setCellValueExplicit ("H$i", $_POST['codigoRuta'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING);
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:AG$i")->applyFromArray($borders);
-		$i++;
+		
+
+        for($jj=0;$jj<count ($_POST['servicio'][$ii]);$jj++)
+        {
+            if($jj == 0)
+            {
+                $objPHPExcel->setActiveSheetIndex(0)
+                ->setCellValueExplicit ("I$i", $_POST['servicio'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("J$i", $_POST['estadoCF'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("K$i", $_POST['estadoCS'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("L$i", $_POST['medidor'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("M$i", $_POST['lecturaAnt'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("N$i", $_POST['lecturaAct'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("O$i", $_POST['consumo'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("P$i", $_POST['cf'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("Q$i", $_POST['cb'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("R$i", $_POST['cc'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("S$i", $_POST['cs'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("T$i", $_POST['alumbrado'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("U$i", $_POST['sb_cf'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("V$i", $_POST['sb_cb'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("W$i", $_POST['sb_cc'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("X$i", $_POST['sb_cs'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("Y$i", $_POST['cb_cf'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("Z$i", $_POST['cb_cb'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("AA$i", $_POST['cb_cc'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("AB$i", $_POST['cb_cs'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("AC$i", $_POST['deuda_anterior'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("AD$i", $_POST['abonos'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("AE$i", $_POST['acuero_p'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("AF$i", $_POST['venta_m'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("AG$i", $_POST['interes_m'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING);
+            }
+
+            if($jj == 1)
+            {
+                $objPHPExcel->setActiveSheetIndex(0)
+                ->setCellValueExplicit ("AH$i", $_POST['servicio'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("AI$i", $_POST['estadoCF'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("AJ$i", $_POST['estadoCS'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("AK$i", $_POST['medidor'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("AL$i", $_POST['lecturaAnt'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("AM$i", $_POST['lecturaAct'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("AN$i", $_POST['consumo'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("AO$i", $_POST['cf'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("AP$i", $_POST['cb'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("AQ$i", $_POST['cc'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("AR$i", $_POST['cs'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("AS$i", $_POST['alumbrado'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("AT$i", $_POST['sb_cf'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("AU$i", $_POST['sb_cb'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("AV$i", $_POST['sb_cc'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("AW$i", $_POST['sb_cs'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("AX$i", $_POST['cb_cf'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("AY$i", $_POST['cb_cb'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("AZ$i", $_POST['cb_cc'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("BA$i", $_POST['cb_cs'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("BB$i", $_POST['deuda_anterior'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("BC$i", $_POST['abonos'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("BD$i", $_POST['acuero_p'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("BE$i", $_POST['venta_m'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("BF$i", $_POST['interes_m'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING);
+            }
+            
+
+            if($jj == 2)
+            {
+                $objPHPExcel->setActiveSheetIndex(0)
+                ->setCellValueExplicit ("BG$i", $_POST['servicio'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("BH$i", $_POST['estadoCF'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("BI$i", $_POST['estadoCS'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("BJ$i", $_POST['medidor'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("BK$i", $_POST['lecturaAnt'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("BL$i", $_POST['lecturaAct'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("BM$i", $_POST['consumo'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("BN$i", $_POST['cf'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("BO$i", $_POST['cb'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("BP$i", $_POST['cc'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("BQ$i", $_POST['cs'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("BR$i", $_POST['alumbrado'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("BS$i", $_POST['sb_cf'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("BT$i", $_POST['sb_cb'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("BU$i", $_POST['sb_cc'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("BV$i", $_POST['sb_cs'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("BW$i", $_POST['cb_cf'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("BX$i", $_POST['cb_cb'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("BY$i", $_POST['cb_cc'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("BZ$i", $_POST['cb_cs'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("CA$i", $_POST['deuda_anterior'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("CB$i", $_POST['abonos'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("CC$i", $_POST['acuero_p'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("CD$i", $_POST['venta_m'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("CE$i", $_POST['interes_m'][$ii][$jj], PHPExcel_Cell_DataType :: TYPE_STRING);
+            }
+        }
+        $i++;
 	}
+    
+        
+
+    $i=3;
+    for($ii=0;$ii<count ($_POST['servicio']);$ii++)
+	{
+        $objPHPExcel->setActiveSheetIndex(0)
+        ->setCellValueExplicit ("CF$i", $_POST['total'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING);
+    }
+
+
 	$objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true);
@@ -157,6 +291,57 @@
     $objPHPExcel->getActiveSheet()->getColumnDimension('AE')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('AF')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('AG')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AH')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AI')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AJ')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AK')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AL')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AM')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AN')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AO')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AP')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AQ')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AR')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AS')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AT')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AU')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AV')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AW')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AX')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AY')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('AZ')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('BA')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('BB')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('BC')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('BD')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('BE')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('BF')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('BG')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('BH')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('BI')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('BJ')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('BK')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('BL')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('BM')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('BN')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('BO')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('BP')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('BQ')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('BR')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('BS')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('BT')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('BU')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('BV')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('BW')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('BX')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('BY')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('BZ')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('CA')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('CB')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('CC')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('CD')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('CE')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('CF')->setAutoSize(true);
 
 	$objPHPExcel->getActiveSheet()->setTitle('SP');
 	header('Content-Type: application/vnd.ms-excel');
