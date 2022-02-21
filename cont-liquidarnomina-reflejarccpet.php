@@ -317,7 +317,6 @@
 					{
 						$ctaconcepto=$ctacont='';
 						//Cuenta debito salario empleado
-						echo "($row[19],$row[21],$row[18],".$_POST['fechafi'].",'1','')";
 						$ctacont=cuentascontablesccpet::cuentadebito_tipomovccpet_2021($row[19],$row[21],$row[18],$_POST['fechafi'],'1','');
 						$nresul=buscacuenta($ctacont);
 						$nomceunta=nombrevariblespagonomina($row[19]);
