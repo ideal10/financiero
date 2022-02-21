@@ -119,7 +119,8 @@
 
 			function funcionmensaje()
 			{
-				document.form2.submit();
+				var x = window.location.search;
+				location.href = "serv-editaUsuario.php"+x;
             }
 
 			function guardar()
@@ -336,7 +337,7 @@
 
 							while($rowServicios = mysqli_fetch_row($resServicios))
 							{
-								$sqlAsignacion = "SELECT cargo_fijo, consumo, id_medidor FROM srvasignacion_servicio WHERE id_clientes = '$rowCliente[0]' AND id_servicio = '$rowServicios[0]'";
+								$sqlAsignacion = "SELECT cargo_fijo, consumo, id_medidor FROM srvasignacion_servicio WHERE id_clientes = '$_POST[id_cliente]' AND id_servicio = '$rowServicios[0]'";
 								$resAsignacion = mysqli_query($linkbd,$sqlAsignacion);
 								$rowAsignacion = mysqli_fetch_row($resAsignacion);
 
@@ -411,7 +412,7 @@
 
 				if($_POST['oculto'] == '2')
 				{
-					$sqlCliente = "UPDATE srvclientes SET cod_usuario = '$_POST[codCastastral]', id_tercero = '$_POST[id_tercero]', id_estrato = '$_POST[id_estrato]', id_barrio = '$_POST[id_barrio]', id_ruta = '$_POST[id_ruta]', codigo_ruta = '$_POST[codigoRuta]', id_zona = '$_POST[id_zona]', id_lado = '$_POST[id_lado]' WHERE id = '$_POST[id_cliente]'";
+					$sqlCliente = "UPDATE srvclientes SET cod_catastral = '$_POST[codCastastral]', id_tercero = '$_POST[id_tercero]', id_estrato = '$_POST[id_estrato]', id_barrio = '$_POST[id_barrio]', id_ruta = '$_POST[id_ruta]', codigo_ruta = '$_POST[codigoRuta]', id_zona = '$_POST[id_zona]', id_lado = '$_POST[id_lado]' WHERE id = '$_POST[id_cliente]'";
 					mysqli_query($linkbd,$sqlCliente);
 
 					$sqlDireccion = "UPDATE srvdireccion_cliente SET direccion = '$_POST[direccion]' WHERE id_cliente = '$_POST[id_cliente]'";
@@ -419,11 +420,18 @@
 
 
 					if(mysqli_query($linkbd,$sqlCliente)) 
-						{
+					{
 						echo "
 							<script>
 								despliegamodalm('visible','1','Se ha Editado con Exito');
 							</script>";
+					}
+					else 
+						{
+							echo"
+								<script>
+									despliegamodalm('visible','2','No se pudo ejecutar la peticion');
+								</script>";
 						}
 
 				}
