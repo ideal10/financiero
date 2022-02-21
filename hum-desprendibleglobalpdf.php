@@ -9,13 +9,14 @@
 	{
 		public function Header() 
 		{
-			$linkbd=conectar_v7();
+			$linkbd = conectar_v7();
+			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res=mysqli_query($linkbd,$sqlr);
 			while($row=mysqli_fetch_row($res))
 			{
-				$nit=$row[0];
-				$rs=$row[1];
+				$nit = $row[0];
+				$rs = $row[1];
 			}
 			$this->Image('imagenes/escudo.jpg', 22, 12, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);

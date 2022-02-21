@@ -7,7 +7,7 @@
 	require "validaciones.inc";
 	require 'funcionesnomima.inc';
 	session_start();
-	$linkbd=conectar_v7();
+	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
@@ -15,7 +15,7 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
+		<meta http-equiv="Content-type" content="text/html; charset=utf8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -213,11 +213,11 @@
 			titlepag();
 			function buscacuentaprespn($cuenta,$vigencia)
 			{
-				$linkbd=conectar_v7();
+				$linkbd = conectar_v7();
 				$linkbd -> set_charset("utf8");
-				$sqlr="SELECT * FROM pptocuentas WHERE cuenta='$cuenta' AND (vigencia='$vigencia' or vigenciaf='$vigencia')";
-				$res=mysql_query($linkbd,$sqlr);
-				while($r=mysql_fetch_row($res))
+				$sqlr = "SELECT * FROM pptocuentas WHERE cuenta = '$cuenta' AND (vigencia = '$vigencia' or vigenciaf = '$vigencia')";
+				$res = mysqli_query($sqlr,$linkbd);
+				while($r = mysqli_fetch_row($res))
 				{
 					$valor2=$r[1];
 				}
@@ -251,147 +251,138 @@
 		</div>
 		<form name="form2" method="post" action="">
 			<?php
-				//$sqlr="select *from cuentapagar where estado='S' ";
-				//$res=mysqli_query($linkbd,$sqlr);
-				//while ($row =mysql_fetch_row($res)){$_POST['cuentapagar']=$row[1];}
-				$sqlr="SELECT sueldo,cajacompensacion,icbf,sena,iti,esap,arp,salud_empleador,salud_empleado,pension_empleador,pension_empleado,sub_alimentacion, aux_transporte,prima_navidad FROM humparametrosliquida";
+				$sqlr="SELECT sueldo, cajacompensacion, icbf, sena, iti, esap, arp, salud_empleador, salud_empleado, pension_empleador, pension_empleado, sub_alimentacion, aux_transporte, prima_navidad FROM humparametrosliquida";
 				$resp = mysqli_query($linkbd,$sqlr);
 				while ($row =mysqli_fetch_row($resp))
 				{
-					$_POST['salmin']=$row[0];
-					$_POST['tprimanav']=$row[13];
-					$_POST['cajacomp']=$row[1];
-					$_POST['icbf']=$row[2];
-					$_POST['sena']=$row[3];
-					$_POST['iti']=$row[4];
-					$_POST['esap']=$row[5];
-					$_POST['arp']=$row[6];
-					$_POST['salud_empleador']=$row[7];
-					$_POST['salud_empleado']=$row[8];
-					$_POST['pension_empleador']=$row[9];
-					$_POST['pension_empleado']=$row[10];
-					$_POST['auxtran']=$row[12];
-					$_POST['auxalim']=$row[11];
+					$_POST['salmin'] = $row[0];
+					$_POST['tprimanav'] = $row[13];
+					$_POST['cajacomp'] = $row[1];
+					$_POST['icbf'] = $row[2];
+					$_POST['sena'] = $row[3];
+					$_POST['iti'] = $row[4];
+					$_POST['esap'] = $row[5];
+					$_POST['arp'] = $row[6];
+					$_POST['salud_empleador'] = $row[7];
+					$_POST['salud_empleado'] = $row[8];
+					$_POST['pension_empleador'] = $row[9];
+					$_POST['pension_empleado'] = $row[10];
+					$_POST['auxtran'] = $row[12];
+					$_POST['auxalim'] = $row[11];
 				}
 				//*********** cuenta origen va al credito y la destino al debito
 				if(!$_POST['oculto'])
 				{
-					//$sqlr="select *from cuentapagar where estado='S' ";
-					//$res=mysql_query($sqlr,$linkbd);
-					//while ($row =mysql_fetch_row($res)){$_POST[cuentapagar]=$row[1];}
-					//$sqlr="select * from tesoegresonomina where estado='S' ";
-					//$res=mysql_query($sqlr,$linkbd);
-					//while ($row =mysql_fetch_row($res)){$_POST[cuentapagar]=$row[1];}
-					$check1="checked";
-					$fec=date("d/m/Y");
-					$_POST['fecha']=$fec;
-					$_POST['vigencia']='';
-					$_POST['egreso']=selconsecutivo('tesoegresosnomina','id_egreso');
-					$_POST['tempdoc']="";
-					$_POST['contadoc']=0;
-					$_POST['tipoegreso']="";
-					$_POST['valtipos']=0;
-					if($_GET['nomina']!='')
+					$check1 = "checked";
+					$fec = date("d/m/Y");
+					$_POST['fecha'] = $fec;
+					$_POST['vigencia'] = '';
+					$_POST['egreso'] = selconsecutivo('tesoegresosnomina','id_egreso');
+					$_POST['tempdoc'] = "";
+					$_POST['contadoc'] = 0;
+					$_POST['tipoegreso'] = "";
+					$_POST['valtipos'] = 0;
+					if($_GET['nomina'] != '')
 					{
-						$_POST['orden']=$_GET['nomina'];
-						$_POST['rp']=$_GET['varp'];
-						$_POST['tabgroup1']=2;
+						$_POST['orden'] = $_GET['nomina'];
+						$_POST['rp'] = $_GET['varp'];
+						$_POST['tabgroup1'] = 2;
 						$sqlr = "SELECT vigencia FROM hum_nom_cdp_rp WHERE nomina='".$_GET['nomina']."'";
 						$res = mysqli_query($linkbd,$sqlr);
 						$row = mysqli_fetch_row($res);
-						$_POST['vigencia']=$row[0];
+						$_POST['vigencia'] = $row[0];
 					}
-					$vigencia=$vigusu=$_POST['vigencia'];
+					$vigencia = $vigusu = $_POST['vigencia'];
 				}
 				
 				switch($_POST['tabgroup1'])
 				{
-					case 1: $check1='checked';break;
+					case 1:	$check1='checked';break;
 					case 2:	$check2='checked';break;
 					case 3:	$check3='checked';
 				}
 			?>
-			<input type="hidden" id="cajacomp" name="cajacomp" value="<?php echo $_POST[cajacomp]?>"/>
-			<input type="hidden" id="icbf" name="icbf" value="<?php echo $_POST[icbf]?>"/>
-			<input type="hidden" id="sena" name="sena" value="<?php echo $_POST[sena]?>"/>
-			<input type="hidden" id="esap" name="esap" value="<?php echo $_POST[esap]?>"/>
-			<input type="hidden" id="iti" name="iti" value="<?php echo $_POST[iti]?>"/>
-			<input type="hidden" id="arp" name="arp" value="<?php echo $_POST[arp]?>"/>
-			<input type="hidden" id="salud_empleador" name="salud_empleador" value="<?php echo $_POST[salud_empleador]?>"/>
-			<input type="hidden" id="salud_empleado" name="salud_empleado" value="<?php echo $_POST[salud_empleado]?>"/>
-			<input type="hidden" id="transp" name="transp" value="<?php echo $_POST[transp]?>"/>
-			<input type="hidden" id="pension_empleador" name="pension_empleador" value="<?php echo $_POST[pension_empleador]?>"/>
-			<input type="hidden" id="pension_empleado" name="pension_empleado" value="<?php echo $_POST[pension_empleado]?>"/>
-			<input type="hidden" id="salmin" name="salmin" value="<?php echo $_POST[salmin]?>"/> 
-			<input type="hidden" id="tprimanav" name="tprimanav" value="<?php echo $_POST[tprimanav]?>"/>
-			<input type="hidden" id="auxalim" name="auxalim" value="<?php echo $_POST[auxalim]?>"/>
-			<input type="hidden" id="auxtran" name="auxtran" value="<?php echo $_POST[auxtran]?>"/>
+			<input type="hidden" id="cajacomp" name="cajacomp" value="<?php echo $_POST['cajacomp']?>"/>
+			<input type="hidden" id="icbf" name="icbf" value="<?php echo $_POST['icbf']?>"/>
+			<input type="hidden" id="sena" name="sena" value="<?php echo $_POST['sena']?>"/>
+			<input type="hidden" id="esap" name="esap" value="<?php echo $_POST['esap']?>"/>
+			<input type="hidden" id="iti" name="iti" value="<?php echo $_POST['iti']?>"/>
+			<input type="hidden" id="arp" name="arp" value="<?php echo $_POST['arp']?>"/>
+			<input type="hidden" id="salud_empleador" name="salud_empleador" value="<?php echo $_POST['salud_empleador']?>"/>
+			<input type="hidden" id="salud_empleado" name="salud_empleado" value="<?php echo $_POST['salud_empleado']?>"/>
+			<input type="hidden" id="transp" name="transp" value="<?php echo $_POST['transp']?>"/>
+			<input type="hidden" id="pension_empleador" name="pension_empleador" value="<?php echo $_POST['pension_empleador']?>"/>
+			<input type="hidden" id="pension_empleado" name="pension_empleado" value="<?php echo $_POST['pension_empleado']?>"/>
+			<input type="hidden" id="salmin" name="salmin" value="<?php echo $_POST['salmin']?>"/> 
+			<input type="hidden" id="tprimanav" name="tprimanav" value="<?php echo $_POST['tprimanav']?>"/>
+			<input type="hidden" id="auxalim" name="auxalim" value="<?php echo $_POST['auxalim']?>"/>
+			<input type="hidden" id="auxtran" name="auxtran" value="<?php echo $_POST['auxtran']?>"/>
 			<!-- Variables tipos procesos adicionales --> 
-			<input type="hidden" name="tipo01" id="tipo01" value="<?php echo $_POST[tipo01];?>"/>
-			<input type="hidden" name="tipo02" id="tipo02" value="<?php echo $_POST[tipo02];?>"/>
+			<input type="hidden" name="tipo01" id="tipo01" value="<?php echo $_POST['tipo01'];?>"/>
+			<input type="hidden" name="tipo02" id="tipo02" value="<?php echo $_POST['tipo02'];?>"/>
 			<?php
 				//***** busca tercero
-				if($_POST['bt']=='1')
+				if($_POST['bt'] == '1')
 				{
-					$nresul=buscatercero($_POST['tercero']);
-					if($nresul!=''){$_POST['ntercero']=$nresul;}
-					else{$_POST['ntercero']="";}
+					$nresul = buscatercero($_POST['tercero']);
+					if($nresul != ''){$_POST['ntercero'] = $nresul;}
+					else{$_POST['ntercero'] = "";}
 				}
-				if($_POST[oculto]=='2')//Inicio Guardar
+				if($_POST['oculto'] == '2')//Inicio Guardar
 				{
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
-					$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
+					$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 					//************CREACION DEL COMPROBANTE CONTABLE ************************
-					$sqlr="SELECT count(*) FROM tesoegresosnomina WHERE id_egreso=".$_POST['egreso']." AND estado ='S'";
-					$res=mysqli_query($linkbd,$sqlr);
-					$row=mysqli_fetch_row($res);
-					$nreg=$row[0];
-					if ($nreg==0)
+					$sqlr = "SELECT count(*) FROM tesoegresosnomina WHERE id_egreso = ".$_POST['egreso']." AND estado = 'S'";
+					$res = mysqli_query($linkbd,$sqlr);
+					$row = mysqli_fetch_row($res);
+					$nreg = $row[0];
+					if ($nreg == 0)
 					{
-						$debitos=array_sum($_POST[devalores]);
-						if($_POST[tipop]=='cheque')
+						$debitos = array_sum($_POST['devalores']);
+						if($_POST['tipop'] == 'cheque')
 						{
-							$sqlr="insert into tesoegresosnomina (id_orden,fecha,vigencia,valortotal,retenciones,valorpago,concepto,banco, cheque,tercero,cuentabanco,estado,pago) values ('$_POST[orden]','$fechaf','".$_POST['vigencia']."','$_POST[valorpagar]',0, '$_POST[valorpagar]','$_POST[concepto]','$_POST[banco]','$_POST[ncheque]','$_POST[tercero]','$_POST[cb]','S','$_POST[tipop]')";
+							$sqlr="INSERT INTO tesoegresosnomina (id_orden, fecha, vigencia, valortotal, retenciones, valorpago, concepto, banco, cheque, tercero, cuentabanco, estado, pago) VALUES ('".$_POST['orden']."', '$fechaf', '".$_POST['vigencia']."', '".$_POST['valorpagar']."', 0, '".$_POST['valorpagar']."', '".$_POST['concepto']."', '".$_POST['banco']."', '".$_POST['ncheque']."', '".$_POST['tercero']."', '".$_POST['cb']."', 'S', '".$_POST['tipop']."')";
 						}
 						else
 						{
-							$sqlr="insert into tesoegresosnomina (id_orden,fecha,vigencia,valortotal,retenciones,valorpago,concepto,banco, cheque,tercero,cuentabanco,estado,pago) values ('$_POST[orden]','$fechaf','".$_POST['vigencia']."','$_POST[valorpagar]',0, '$_POST[valorpagar]','$_POST[concepto]','$_POST[banco]','$_POST[ntransfe]','$_POST[tercero]','$_POST[cb]','S','$_POST[tipop]')";
+							$sqlr="INSERT INTO tesoegresosnomina (id_orden, fecha, vigencia, valortotal, retenciones, valorpago, concepto, banco, cheque, tercero, cuentabanco, estado, pago) VALUES ('".$_POST['orden']."', '$fechaf', '".$_POST['vigencia']."', '".$_POST['valorpagar']."', 0, '".$_POST['valorpagar']."', '".$_POST['concepto']."', '".$_POST['banco']."', '".$_POST['ntransfe']."', '".$_POST['tercero']."', '".$_POST['cb']."', 'S', '".$_POST['tipop']."')";
 						}
 						if (!mysqli_query($linkbd,$sqlr))
 						{
 							echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes\alert.png'>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
-							echo "Ocurri� el siguiente problema:<br>";
+							echo "Ocurrió el siguiente problema:<br>";
 							echo "<pre>";
 							echo "</pre></center></td></tr></table>";
 						}
 						else
 						{
-							//$ideg=mysqli_insert_id();
-							$ideg= $_POST['egreso'];
-							$sqlr="SELECT fecha FROM humnomina WHERE id_nom='$_POST[orden]'";
-							$resp=mysqli_query($linkbd,$sqlr);
-							$row=mysqli_fetch_row($resp);
-							$fechacuantas=$row[0];
+							$ideg = $_POST['egreso'];
+							$sqlr = "SELECT fecha FROM humnomina WHERE id_nom='".$_POST['orden']."'";
+							$resp = mysqli_query($linkbd,$sqlr);
+							$row = mysqli_fetch_row($resp);
+							$fechacuantas = $row[0];
 							echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Egreso con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
-							$sqlr="update tesoegresosnominachequeras set consecutivo=consecutivo+1 where cuentabancaria='$_POST[cb]'  and estado='S'";
+							
+							$sqlr="UPDATE tesoegresosnominachequeras SET consecutivo = consecutivo + 1 WHERE cuentabancaria = '".$_POST['cb']."' AND estado = 'S'";
 							mysqli_query($linkbd,$sqlr);
-							$sqlr="insert into tesoegresosnomina_cheque (id_cheque,id_egreso,estado,motivo) values ('$_POST[ncheque]',$ideg, 'S','')";
+							
+							$sqlr="INSERT INTO tesoegresosnomina_cheque (id_cheque, id_egreso, estado, motivo) VALUES ('".$_POST['ncheque']."', $ideg, 'S', '')";
 							mysqli_query($linkbd,$sqlr);
-							for($y=0;$y<count($_POST[decuentas]);$y++)
+							
+							for($y=0;$y<count($_POST['decuentas']);$y++)
 							{
-								$sqlr="insert into tesoegresosnomina_det (id_egreso,id_orden,tipo,tercero,ntercero_det,cuentap,cc,valor,estado, ndes,valordevengado) values ('$ideg','$_POST[orden]','".$_POST[tedet][$y]."','".$_POST[decuentas][$y]."','".$_POST[dencuentas][$y]."','".$_POST[derecursos][$y]."','".$_POST[deccs][$y]."','".$_POST[devalores][$y]."','S','".$_POST[idedescuento][$y]."','".$_POST[salariodevengado][$y]."')";
+								$sqlr = "INSERT INTO tesoegresosnomina_det (id_egreso, id_orden, tipo, tercero, ntercero_det, cuentap,cc, valor, estado, ndes, valordevengado, fuente, indicador_producto, bpin, productoservicio, medio_pago, codigo_politicap, tipo_mov, proyecto, idborrar, cod_fun) VALUES ('$ideg', '".$_POST['orden']."', '".$_POST['tedet'][$y]."', '".$_POST['decuentas'][$y]."', '".$_POST['dencuentas'][$y]."', '".$_POST['derecursos'][$y]."', '".$_POST['deccs'][$y]."', '".$_POST['devalores'][$y]."', 'S', '".$_POST['idedescuento'][$y]."', '".$_POST['salariodevengado'][$y]."')";
 								mysqli_query($linkbd,$sqlr);
 							}
 							//***********crear el contabilidad
 							
-							//$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia, estado) values ('$ideg','17','$fechaf','$_POST[concepto]',0, '$_POST[valorpagar]','$_POST[valorpagar]',0,'1')";
-							//mysql_query($sqlr,$linkbd);
-							//$idcomp=mysql_insert_id();
-							//$sqlr="update tesoegresos set id_comp=$idcomp where id_egreso=$ideg ";
-							//mysql_query($sqlr,$linkbd);
-							for($y=0;$y<count($_POST[decuentas]);$y++)
+							$sqlr="INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$ideg', '17', '$fechaf', '".$_POST['concepto']."',0, '".$_POST['valorpagar']."','".$_POST['valorpagar']."',0,'1')";
+							mysqli_query($linkbd,$sqlr);
+							$idcomp = mysqli_insert_id();
+							for($y=0;$y<count($_POST['decuentas']);$y++)
 							{
-								switch($_POST[tedet][$y])
+								switch($_POST['tedet'][$y])
 								{
 									case '':	break;
 									case 'SR':	//**** Tipo SR: Pago Salud Empresa ****
@@ -583,30 +574,21 @@
 									}break;
 									default:	//**** Tipo N: Pago Salarios ****
 									{
-										/*$vnom=0;
-										$vauxali=0;
-										$vauxtra=0;	
-										$sqlrnom="Select auxalim, auxtran, devendias from humnomina_det where id_nom=$_POST[orden] and cedulanit='".$_POST[decuentas][$y]."' and netopagar='".$_POST[devalores][$y]."'";
-										$resn = mysql_query($sqlrnom,$linkbd);
-										while($rown=mysql_fetch_row($resn))
-										{
-											$vauxali=$rown[0];
-											$vauxtra=$rown[1];
-										}
+										$vnom=0;
 										$vnom=$_POST[devalores][$y];
 										if($vnom>0)//*****pago salarios y otros tipos de pago
 										{
 											$sqlrdes="SELECT nombre FROM humvariables WHERE estado='S' AND codigo='".$_POST[tedet][$y]."'";
 											$resdes = mysql_query($sqlrdes,$linkbd);
-											$rowdes =mysql_fetch_row($resdes);
-											$concepto=buscapptovarnom($_POST[tedet][$y],'N',$_POST[vigencia]); 
-											$contable=concepto_cuentasn($concepto,'H',2,$_POST[deccs][$y],$fechacuantas);
+											$rowdes  =mysql_fetch_row($resdes);
+											$concepto = buscapptovarnom($_POST[tedet][$y],'N',$_POST[vigencia]); 
+											$contable = concepto_cuentasn($concepto,'H',2,$_POST[deccs][$y],$fechacuantas);
 											$tam=count($contable);
 											for($z=0;$z<$tam;$z++)
 											{
-												if($contable[$z][3]=='S' and $contable[$z][1]=='N')
+												if($contable[$z][3] == 'S' and $contable[$z][1] == 'N')
 												{
-													$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES ('17 $ideg','".$contable[$z][0]."','$_POST[tercero]','".$_POST[deccs][$y]."','Pago $rowdes[0]','', '$vnom',0,'1' ,'$vigusu','17','$ideg')";
+													$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo) VALUES ('17 $ideg','".$contable[$z][0]."','$_POST[tercero]','".$_POST[deccs][$y]."','Pago $rowdes[0]','', '$vnom',0,'1' ,'$vigusu','17','$ideg')";
 													mysql_query($sqlr,$linkbd);
 													//*** banco ***
 													$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES ('17 $ideg','$_POST[banco]','$_POST[tercero]','".$_POST[deccs][$y]."','Pago Banco $rowdes[0]', '$_POST[cheque]  $_POST[ntransfe]','0','$vnom','1','$vigusu','17','$ideg')";
@@ -614,48 +596,8 @@
 												}
 											}
 										}
-										if($vauxali>0)//*****aux alimentacion
-										{
-											$sqlrdes="SELECT nombre FROM humvariables WHERE estado='S' AND codigo='$_POST[auxalim]'";
-											$resdes = mysql_query($sqlrdes,$linkbd);
-											$rowdes =mysql_fetch_row($resdes);
-											$contable=array();	 
-											$concepto=buscapptovarnom($_POST[auxalim],'N',$_POST[vigencia]);
-											$contable=concepto_cuentasn($concepto,'H',2,$_POST[deccs][$y],$fechacuantas);
-											$tam=count($contable);
-											for($z=0;$z<$tam;$z++)
-											{
-												if($contable[$z][3]=='S' and $contable[$z][1]=='N')
-												{
-													$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) values ('17 $ideg','".$contable[$z][0]."','$_POST[tercero]','$_POST[deccs][$y]','Pago $rowdes[0]','','$vauxali','0','1' ,'$vigusu','17','$ideg')";
-													mysql_query($sqlr,$linkbd);
-													//*** banco ***
-													$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) values ('17 $ideg','$_POST[banco]','$_POST[tercero]','$_POST[deccs][$y]','Pago $rowdes[0] Banco','','0','$vauxali','1' ,'$vigusu','17','$ideg')";
-													mysql_query($sqlr,$linkbd);
-												}
-											}
-										}
-										if($vauxtra>0)//*****aux transporte
-										{
-											$sqlrdes="SELECT nombre FROM humvariables WHERE estado='S' AND codigo='$_POST[auxtran]'";
-											$resdes = mysql_query($sqlrdes,$linkbd);
-											$rowdes =mysql_fetch_row($resdes);
-											$contable=array();
-											$concepto=buscapptovarnom($_POST[auxtran],'N',$_POST[vigencia]);
-											$contable=concepto_cuentasn($concepto,'H',2,$_POST[deccs][$y],$fechacuantas);
-											$tam=count($contable);
-											for($z=0;$z<$tam;$z++)
-											{
-												if($contable[$z][3]=='S' and $contable[$z][1]=='N')
-												{
-													$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito, valcredito,estado,vigencia,tipo_comp,numerotipo) values ('17 $ideg','".$contable[$z][0]."','$_POST[tercero]','".$_POST[deccs][$y]."','Pago $rowdes[0]','','$vauxtra','0','1' ,'$vigusu')";
-													mysql_query($sqlr,$linkbd);
-													//*** banco ***
-													$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito, valcredito,estado,vigencia,tipo_comp,numerotipo) values ('17 $ideg','$_POST[banco]','$_POST[tercero]','".$_POST[deccs][$y]."','Pago $rowdes[0] Banco','','0','$vauxtra','1' ,'$vigusu')";
-													mysql_query($sqlr,$linkbd);
-												}
-											}
-										}*/
+										
+										
 										$sqlr="UPDATE humnomina_det SET estado='P' WHERE cedulanit='".$_POST[decuentas][$y]."' AND id_nom='$_POST[orden]'";
 										mysqli_query($linkbd,$sqlr);
 									}
@@ -1737,13 +1679,18 @@
 							?>
 						</table>
 						<table class="inicio">
-							<tr>
-								<td class="titulos2">No /Id Descuento</td>
-								<td class="titulos2">Nit</td>
-								<td class="titulos2">Tercero</td>
-								<td class="titulos2">CC</td>
-								<td class="titulos2">Cta Presupuestal</td>
-								<td class="titulos2">Valor<input type='hidden' name='eliminad' id='eliminad'></td>
+							<tr class="titulos2">
+								<td>No /Id Descuento</td>
+								<td>Nit</td>
+								<td>Tercero</td>
+								<td>CC</td>
+								<td>Cta Presupuestal</td>
+								<td>Sec. Presupuestal</td>
+								<td>Programatico</td>
+								<td>fuente</td>
+								<td>Bpin</td>
+								<td>Proyecto</td>
+								<td>Valor<input type='hidden' name='eliminad' id='eliminad'></td>
 							</tr>
 							<?php
 								$totalpagos=0;
@@ -1776,7 +1723,6 @@
 											<input type='hidden' name='valordeducciones' value='".$_POST[valdeducciones][$jp]."'/>
 										";
 									}
-									//if ($_POST[tdet][$jp]=='01')
 									if($_POST['tdet'][$jp]!='PR' && $_POST['tdet'][$jp]!='SE' && $_POST['tdet'][$jp]!='SR' && $_POST['tdet'][$jp]!='PE' && $_POST['tdet'][$jp]!='FS' && $_POST['tdet'][$jp]!='F' && $_POST['tdet'][$jp]!='DS' && $_POST['tdet'][$jp]!='DR')
 									{
 										$sqlr="SELECT * FROM humnomina WHERE id_nom='".$_POST['orden']."'";
@@ -1785,9 +1731,9 @@
 										$concepegre="Nomina $_POST[orden] Mes $row[3] Vigencia $row[7]";
 										echo"
 		 									<script>	
-		 										document.form2.tercero.value='".$_POST['dcuentas'][$jp]."'; 
-		  										document.form2.ntercero.value='".$_POST['dncuentas'][$jp]."';   
-												document.form2.concepto.value='$concepegre';   
+		 										document.form2.tercero.value='".$_POST['dcuentas'][$jp]."';
+		  										document.form2.ntercero.value='".$_POST['dncuentas'][$jp]."';
+												document.form2.concepto.value='$concepegre';
 											</script>";
 										//$sqlrtt="SELECT SUM(netopagar),cc,tipopago,cedulanit,estado,SUM(totaldev),salbas,SUM(arp), SUM(salud),SUM(pension), SUM(fondosolid),SUM(otrasdeduc) FROM humnomina_det WHERE id_nom='$_POST[orden]' AND cedulanit='".$_POST[dcuentas][$jp]."' GROUP BY tipopago,idfuncionario ORDER BY cedulanit,tipopago";
 										$sqlrtt="SELECT SUM(netopagar),cc,tipopago,cedulanit,estado,SUM(totaldev),salbas,SUM(arp),SUM(salud),SUM(pension), SUM(fondosolid),SUM(otrasdeduc) FROM humnomina_det WHERE id_nom='".$_POST['orden']."' AND idfuncionario = '".$_POST['idfuncionario'][$jp]."' GROUP BY tipopago,idfuncionario ORDER BY cedulanit,tipopago";
@@ -1796,10 +1742,23 @@
 										{
 											if($rowtt[0]>0)
 											{
-												$ntercero=buscatercero($rowtt[3]);
-												//$ctapres=buscavariablepago($rowtt[2],$rowtt[1]);
-												$ctapres=buscacuentapresupuestalccp($rowtt[2],$_POST['idfuncionario'][$jp],'1');
-												$tipopago=nombrevariblespagonomina($rowtt[2]);
+												$ntercero = buscatercero($rowtt[3]);
+												$tipopresupuesto = buscartipovinculacion($_POST['orden'], $rowtt[2], $_POST['idfuncionario'][$jp]);
+												$ctapres = buscarcuentanuevocatalogo1($rowtt[2],$tipopresupuesto[0]);
+												$numseccionpresu = itemfuncionarios($_POST['idfuncionario'][$jp],'42');
+												if($tipopresupuesto[0] == 'IN' || $tipopresupuesto[0] == 'IT')
+												{
+													$numproyecto = itemfuncionarios($_POST['idfuncionario'][$jp],'31');
+													$numprogramatico = itemfuncionarios($_POST['idfuncionario'][$jp],'43');
+													$numfuente = itemfuncionarios($_POST['idfuncionario'][$jp],'44');
+													$numbpin = nombrebpim($numproyecto);
+												}
+												else
+												{
+													$numproyecto = $numprogramatico = $numbpin = '';
+													$numfuente = buscarfuentespres($ctapres, $numseccionpresu, $_POST['vigencia'], $tipopresupuesto[0], $_POST['idfuncionario'][$jp]);
+												}
+												$tipopago = nombrevariblespagonomina($rowtt[2]);
 												echo "
 												<input type='hidden' name='tedet[]' value='$rowtt[2]'/>
 												<input type='hidden' name='idedescuento[]' value=''/>
@@ -1810,12 +1769,24 @@
 												<input type='hidden' name='derecursos[]' value='$ctapres'/>
 												<input type='hidden' name='devalores[]' value='$rowtt[0]'>
 												<input type='hidden' name='salariodevengado[]' value='$rowtt[5]'/>
+												<input type='hidden' name='codigofuncionario[]' value='".$_POST['idfuncionario'][$jp]."'/>
+												<input type='hidden' name='codsecpresupuestal[]' value='$numseccionpresu'/>
+												<input type='hidden' name='codprogramatico[]' value='$numprogramatico'/>
+												<input type='hidden' name='codproyecto[]' value='$numproyecto'/>
+												<input type='hidden' name='codfuente[]' value='$numfuente'/>
+												<input type='hidden' name='codbpin[]' value='$numbpin'/>
+												
 												<tr class='$iter'>
 													<td>$nid-$rowtt[2]-$tipopago </td>
 													<td>$rowtt[3]</td>
 													<td>$ntercero</td>
 													<td>$rowtt[1]</td>
 													<td>$ctapres</td>
+													<td>$numseccionpresu</td>
+													<td>$numprogramatico</td>
+													<td>$numfuente</td>
+													<td>$numbpin</td>
+													<td>$numproyecto</td>
 													<td style='text-align:right;'>$ ".number_format($rowtt[0],2,'.',',')."</td>
 												</tr>";
 												$totalpagos=$totalpagos+($rowtt[0]);
@@ -1827,6 +1798,20 @@
 									}
 									else
 									{
+										
+										$numseccionpresu = itemfuncionarios($_POST['idfuncionario'][$jp],'42');
+										if($tipopresupuesto[0] == 'IN' || $tipopresupuesto[0] == 'IT')
+										{
+											$numproyecto = itemfuncionarios($_POST['idfuncionario'][$jp],'31');
+											$numprogramatico = itemfuncionarios($_POST['idfuncionario'][$jp],'43');
+											$numfuente = itemfuncionarios($_POST['idfuncionario'][$jp],'44');
+											$numbpin = nombrebpim($numproyecto);
+										}
+										else
+										{
+											$numproyecto = $numprogramatico = $numbpin = '';
+											$numfuente = buscarfuentespres($ctapres, $numseccionpresu, $_POST['vigencia'], $tipopresupuesto[0], $_POST['idfuncionario'][$jp]);
+										}
 										echo "
 										<input type='hidden' name='tedet[]' value='".$_POST['tdet'][$jp]."'/>
 										<input type='hidden' name='idedescuento[]' value='".$_POST['iddescuento'][$jp]."'/>
@@ -1834,15 +1819,26 @@
 										<input type='hidden' name='ddescuentos[]' value='".$_POST['ddescuentos'][$jp]."'/>
 										<input type='hidden' name='dencuentas[]' value='".$_POST['dncuentas'][$jp]."'/>
 										<input type='hidden' name='deccs[]' value='".$_POST['dccs'][$jp]."'/>
-										<input type='hidden' name='derecursos[]' value='".$_POST['drecursos'][$jp]."'/>
+										<input type='hidden' name='derecursos[]' value='$ctapres'/>
 										<input type='hidden' name='devalores[]' value='".$_POST['dvalores'][$jp]."'>
 										<input type='hidden' name='salariodevengado[]' value='".$_POST['dvalores'][$jp]."'/>
+										<input type='hidden' name='codigofuncionario[]' value='".$_POST['idfuncionario'][$jp]."'/>
+										<input type='hidden' name='codsecpresupuestal[]' value='$numseccionpresu'/>
+										<input type='hidden' name='codprogramatico[]' value='$numprogramatico'/>
+										<input type='hidden' name='codproyecto[]' value='$numproyecto'/>
+										<input type='hidden' name='codfuente[]' value='$numfuente'/>
+										<input type='hidden' name='codbpin[]' value='$numbpin'/>
 										<tr class='$iter'>
 											<td>$nid-".$_POST['tdet'][$jp]." ".$_POST['iddescuento'][$jp]."</td>
 											<td>".$_POST['dcuentas'][$jp]."</td>
 											<td>".$_POST['dncuentas'][$jp]."</td>
 											<td>".$_POST['dccs'][$jp]."</td>
-											<td>".$_POST['drecursos'][$jp]."</td>
+											<td>$ctapres</td>
+											<td>$numseccionpresu</td>
+											<td>$numprogramatico</td>
+											<td>$numfuente</td>
+											<td>$numbpin</td>
+											<td>$numproyecto</td>
 											<td style='text-align:right;'>$ ".number_format($_POST['dvalores'][$jp],2,'.',',')."</td>
 										</tr>";
 										$totalpagos=$totalpagos+($_POST['dvalores'][$jp]);
