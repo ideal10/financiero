@@ -88,6 +88,46 @@
         return $datosTerceros;
     }
 
+    function buscaNombreTerceroConId($id)
+    {
+        $linkbd = conectar_v7();
+        $nombre = '';
+
+        $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE id_tercero = $id ";
+        $resTercero = mysqli_query($linkbd,$sqlTercero);
+        $rowTercero = mysqli_fetch_assoc($resTercero);
+
+        if($rowTercero['razonsocial'] == '')
+        {
+            $nombre = $rowTercero['nombre1']. ' ' .$rowTercero['nombre2']. ' ' .$rowTercero['apellido1']. ' ' .$rowTercero['apellido2'];
+        }
+        else
+        {
+            $nombre = $rowTercero['razonsocial'];
+        }
+
+        $nombre = Quitar_Espacios($nombre);
+
+        return $nombre;
+    }
+
+    function buscaDocumentoTerceroConId($id)
+    {
+        $linkbd = conectar_v7();
+        $documento = '';
+
+        $sqlTercero = "SELECT cedulanit FROM terceros WHERE id_tercero = $id ";
+        $resTercero = mysqli_query($linkbd,$sqlTercero);
+        $rowTercero = mysqli_fetch_row($resTercero);
+
+        if($rowTercero[0] != '')
+        {
+            $documento = $rowTercero[0];
+        }
+
+        return $documento;
+    }
+
     function encuentraNombreTerceroConIdCliente($id)
     {
         $linkbd = conectar_v7();
@@ -156,6 +196,23 @@
         $cedulanit = $rowTercero['cedulanit'];
 
         return $cedulanit;
+    }
+
+    function validaCodigoUsuario($codigoUsuario)
+    {
+        $linkbd = conectar_v7();
+        $existe = "N";
+
+        $sqlCliente = "SELECT cod_usuario FROM srvclientes WHERE cod_usuario = $codigoUsuario";
+        $resCliente = mysqli_query($linkbd,$sqlCliente);
+        $rowCliente = mysqli_fetch_row($resCliente);
+
+        if($rowCliente[0] != '')
+        {
+            $existe = "S";
+        }
+
+        return $existe;
     }
 
     function encuentraDireccionConIdCliente($id)
@@ -563,4 +620,54 @@
         return preg_replace("/\s+/", " ", trim($Frase));
     }
 
+    function buscaZona($id)
+    {
+        $linkbd = conectar_v7();
+        $zona = '';
+
+        $sql = "SELECT nombre FROM srvzonas WHERE id = $id";
+        $res = mysqli_query($linkbd,$sql);
+        $row = mysqli_fetch_row($res);
+
+        if($row[0] != '')
+        {
+            $zona = $row[0];
+        }
+
+        return $zona;
+    }
+
+    function buscaLado($id)
+    {
+        $linkbd = conectar_v7();
+        $lado = '';
+
+        $sql = "SELECT nombre FROM srvlados WHERE id = $id";
+        $res = mysqli_query($linkbd,$sql);
+        $row = mysqli_fetch_row($res);
+
+        if($row[0] != '')
+        {
+            $lado = $row[0];
+        }
+
+        return $lado;
+    }
+
+    function buscaNombreRuta($id)
+    {
+        $linkbd = conectar_v7();
+        $nombreRuta = '';
+
+        $sql = "SELECT nombre FROM srvrutas WHERE id = $id";
+        $res = mysqli_query($linkbd,$sql);
+        $row = mysqli_fetch_row($res);
+
+        if($row[0] != '')
+        {
+            $nombreRuta = $row[0];
+        }
+
+        return $nombreRuta;
+    }
 ?>

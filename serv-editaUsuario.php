@@ -30,10 +30,24 @@
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
         
 		<script>
-			function buscaSuscriptor()
+			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
-		
-			}
+				document.getElementById("bgventanamodalm").style.visibility=_valor;
+                if(_valor == "hidden")
+                {
+                    document.getElementById('ventanam').src="";
+                }
+				else
+				{
+					switch(_tip)
+					{
+						case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
+						case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
+						case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
+						case "4":	document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+					}
+				}
+            }
 
 			function despliegamodal(estado, modal)
 			{
@@ -75,6 +89,50 @@
 					}
 				}
 			}
+
+			function cambiocheck($tipo,$id)
+			{
+				var namecheck = $tipo + '[]';
+				var estado = document.getElementsByName(namecheck).item($id).value;
+
+				if (estado == 'S')
+				{
+					document.getElementsByName(namecheck).item($id).value = 'N';
+				}
+				else 
+				{
+					document.getElementsByName(namecheck).item($id).value = 'S';
+				}
+			}
+
+			function cambioUsuario()
+			{
+				document.getElementById('cambio').value = "2";
+				document.form2.submit();
+			}
+
+			function redirige()
+			{
+				var x = document.getElementById('codUsuario').value;
+				location.href="serv-editaUsuario.php?codUsuario=" +x;
+			}
+
+			function guardar()
+			{
+                despliegamodalm('visible','4','Esta Seguro de Modificar','1');   
+            }
+
+			function respuestaconsulta(pregunta)
+			{
+				switch(pregunta)
+				{
+					case "1":	
+						document.form2.oculto.value='2';
+						document.form2.submit();
+					break;
+				}
+				document.form2.submit();
+            }
         </script>
                 
 	</head>
@@ -91,11 +149,11 @@
 				<td colspan="3" class="cinta">
 					<a href="" class="mgbt"><img src="imagenes/add.png"/></a>
 					<a onclick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
-					<a href="" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+					<a href="serv-buscaUsuarios.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
 					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-					<a onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atrás"></a>
+					<a href="serv-buscaUsuarios.php" class="mgbt"><img src="imagenes/iratras.png" title="Atrás"></a>
                 </td>
 			</tr>
         </table>
@@ -108,40 +166,45 @@
 
 		<form name="form2" method="post" action="">
 			<?php
-                $_POST['codUsuario'] = $_GET['codUsuario'];
+				if(@ $_POST['oculto'] == '')
+				{
+					
+					$_POST['codUsuario'] = $_GET['codUsuario'];
 
-				$sqlCliente = "SELECT id, cod_catastral, id_tercero, fecha_creacion, id_estrato, id_barrio, id_ruta, codigo_ruta, id_zona, id_lado FROM srvclientes WHERE cod_usuario = '$_POST[codUsuario]'";
-				$rowCliente = mysqli_fetch_row(mysqli_query($linkbd,$sqlCliente));
+					$sqlCliente = "SELECT id, cod_catastral, id_tercero, fecha_creacion, id_estrato, id_barrio, id_ruta, codigo_ruta, id_zona, id_lado FROM srvclientes WHERE cod_usuario = '$_POST[codUsuario]'";
+					$rowCliente = mysqli_fetch_row(mysqli_query($linkbd,$sqlCliente));
 
-				$_POST['codCatastral'] = $rowCliente[1];
-				$_POST['documentoTercero'] = buscaDocumentoTerceroConId($rowCliente[2]);
-				$_POST['nombreTercero'] = buscaNombreTerceroConId($rowCliente[2]);
-				$_POST['id_tercero'] = $rowCliente[2];
-				$_POST['id_tercero_act'] = $rowCliente[2];
-				$_POST['fechaInscripcion'] = date('d/m/Y',strtotime($rowCliente[3]));
-				$_POST['direccion'] = encuentraDireccionConIdCliente($rowCliente[0]);
-				$_POST['direccion_act'] = encuentraDireccionConIdCliente($rowCliente[0]);
-				$_POST['nombreEstrato'] = buscarNombreEstrato($rowCliente[4]);
-				$_POST['id_estrato'] = $rowCliente[4];
-				$_POST['id_estrato_act'] = $rowCliente[4];
-				$_POST['nombreBarrio'] = buscaNombreBarrio($rowCliente[5]);
-				$_POST['id_barrio'] = $rowCliente[5];
-				$_POST['id_barrio_act'] = $rowCliente[5];
-				$_POST['nombreRuta'] = buscaNombreRuta($rowCliente[6]);
-				$_POST['id_ruta'] = $rowCliente[6];
-				$_POST['id_ruta_act'] = $rowCliente[6];
-				$_POST['codigoRuta'] = $rowCliente[7];
-				$_POST['codigoRuta_act'] = $rowCliente[7];
-				$_POST['nombreZona'] = buscaZona($rowCliente[8]);
-				$_POST['id_zona'] = $rowCliente[8];
-				$_POST['id_zona_act'] = $rowCliente[8];
-				$_POST['nombreLado'] = buscaLado($rowCliente[9]);
-				$_POST['id_lado'] = $rowCliente[9];
-				$_POST['id_lado_act'] = $rowCliente[9];
+					$_POST['id_cliente'] = $rowCliente[0];
+					$_POST['codCastastral'] = $rowCliente[1];
+					$_POST['documentoTercero'] = buscaDocumentoTerceroConId($rowCliente[2]);
+					$_POST['nombreTercero'] = buscaNombreTerceroConId($rowCliente[2]);
+					$_POST['id_tercero'] = $rowCliente[2];
+					$_POST['id_tercero_act'] = $rowCliente[2];
+					$_POST['fechaInscripcion'] = date('d/m/Y',strtotime($rowCliente[3]));
+					$_POST['direccion'] = encuentraDireccionConIdCliente($rowCliente[0]);
+					$_POST['direccion_act'] = encuentraDireccionConIdCliente($rowCliente[0]);
+					$_POST['nombreEstrato'] = buscarNombreEstrato($rowCliente[4]);
+					$_POST['id_estrato'] = $rowCliente[4];
+					$_POST['id_estrato_act'] = $rowCliente[4];
+					$_POST['nombreBarrio'] = buscaNombreBarrio($rowCliente[5]);
+					$_POST['id_barrio'] = $rowCliente[5];
+					$_POST['id_barrio_act'] = $rowCliente[5];
+					$_POST['nombreRuta'] = buscaNombreRuta($rowCliente[6]);
+					$_POST['id_ruta'] = $rowCliente[6];
+					$_POST['id_ruta_act'] = $rowCliente[6];
+					$_POST['codigoRuta'] = $rowCliente[7];
+					$_POST['codigoRuta_act'] = $rowCliente[7];
+					$_POST['nombreZona'] = buscaZona($rowCliente[8]);
+					$_POST['id_zona'] = $rowCliente[8];
+					$_POST['id_zona_act'] = $rowCliente[8];
+					$_POST['nombreLado'] = buscaLado($rowCliente[9]);
+					$_POST['id_lado'] = $rowCliente[9];
+					$_POST['id_lado_act'] = $rowCliente[9];
+				} 
             ?>
 
 			<div class="container">
-				<div class="subpantalla" style="height:80%; width:50%; overflow:hidden; float:left;">
+				<div class="subpantalla" style="height:79%; width:49%; overflow:hidden; float:left;">
 					<table class="inicio grande">
 						<tr>
 							<td class="titulos" colspan="4">.: Editar Usuario</td>
@@ -150,7 +213,8 @@
 						<tr>
 							<td class="tamano01" style="width: 10%;">Código Usuario:</td> 
 							<td>
-								<input type="text" name='codUsuario' id='codUsuario' value="<?php echo @$_POST['codUsuario'];?>" style="text-align:center;"/>
+								<input type="text" name='codUsuario' id='codUsuario' value="<?php echo @$_POST['codUsuario'];?>" onblur="cambioUsuario();" style="text-align:center;"/>
+								<input type="hidden" name="id_cliente" id="id_cliente" value="<?php echo $_POST['id_cliente'] ?>">
 							</td>
 
 							<td class="tamano01" style="width: 10%;">Código Catastral:</td>
@@ -175,7 +239,7 @@
 								?>
 
 								<input type="text" name="nombreTercero" id="nombreTercero" value="<?php echo @$_POST['nombreTercero']?>" style="width:75%;" readonly />
-								<img <?php echo $editer; ?> title="Editar Tercero" />
+								<img <?php echo $editer; ?> title="Editar Suscriptor" />
 
 								
 							</td>
@@ -243,17 +307,125 @@
 					</table>
 				</div>
 
-				<div class="subpantalla" style="height:80%; width:50%; overflow:hidden; float:left;">
-				</div>
+				<div class="subpantalla" style="height:79%; width:49%; overflow:hidden; float:left;">
+					<table class="inicio grande">
+						<tr>
+							<td class="titulos" colspan="5">.: Servicios Usuario</td>
+						</tr>
 
+						<tr class="titulos2" style='text-align:center;'>
+							<td style="width: 10%;">Código Servicio</td>
+							<td style="width: 20%;">Nombre Servicio</td>
+							<td style="width: 10%">Cargo Fijo</td>
+							<td style="width: 10%">Consumo</td>
+							<td>Medidor</td>
+						</tr>
+
+						<?php
+							$sqlServicios = "SELECT id, nombre FROM srvservicios WHERE estado = 'S'";
+							$resServicios = mysqli_query($linkbd,$sqlServicios);
+
+							$iter = 'saludo1a';
+							$iter2 = 'saludo2';
+							$filas = 1;
+							$x = 0;
+
+							while($rowServicios = mysqli_fetch_row($resServicios))
+							{
+								$sqlAsignacion = "SELECT cargo_fijo, consumo, id_medidor FROM srvasignacion_servicio WHERE id_clientes = '$rowCliente[0]' AND id_servicio = '$rowServicios[0]'";
+								$resAsignacion = mysqli_query($linkbd,$sqlAsignacion);
+								$rowAsignacion = mysqli_fetch_row($resAsignacion);
+
+								if($rowAsignacion[0] == 'S'){$_POST['cargoFijo'][$x] = $rowAsignacion[0];}
+								else {$_POST['cargoFijo'][$x] = 'N';}
+
+								if($rowAsignacion[1] == 'S'){$_POST['consumo'][$x] = $rowAsignacion[1];}
+								else {$_POST['consumo'][$x] = 'N';}
+
+								$_POST['medidor'][$x] = $rowAsignacion[2];
+
+								echo"
+									<input type='hidden' name='cargoFijo[]' value='".$_POST['cargoFijo'][$x]."'>
+									<input type='hidden' name='consumo[]' value='".$_POST['consumo'][$x]."'>
+								";
+
+								if($_POST['cargoFijo'][$x] == 'S'){$_POST["cfcheck$x"] = 'checked';}
+								else {$_POST["cfcheck$x"] = '';}
+								if($_POST['consumo'][$x] == 'S'){$_POST["cscheck$x"] = 'checked';}
+								else {$_POST["cscheck$x"] = '';}
+						?>
+								<tr class='<?php echo $iter ?>' style='text-transform:uppercase; text-align:center;'>
+									<td><?php echo $rowServicios[0] ?></td>
+									<td><?php echo $rowServicios[1] ?></td>
+						<?php
+								echo "
+									<td>
+										<div class='rcheck2' style='align-items: center;  display: flex; justify-content: center; !important'>
+											<input type='checkbox' id='cfcheck$x' name='cfcheck$x' value='".$_POST["cfcheck$x"]."' ".$_POST["cfcheck$x"]." onClick=\"cambiocheck('cargoFijo','$x');\">
+											<label for='cfcheck$x'></label>
+										<div>
+									</td>
+
+									<td>
+										<div class='rcheck2' style='align-items: center;  display: flex; justify-content: center; !important'>
+											<input type='checkbox' id='cscheck$x' name='cscheck$x' value='".$_POST["cscheck$x"]."' ".$_POST["cscheck$x"]." onClick=\"cambiocheck('consumo','$x');\">
+											<label for='cscheck$x'></label>
+										<div>
+									</td>
+
+									<td>
+										<input type='text' name='medidor[]' value='".$_POST['medidor'][$x]."' style='text-align:center;'>
+									</td>
+								</tr>";
+
+
+								$aux = $iter;
+								$iter = $iter2;
+								$iter2 = $aux;	
+								$x++;
+							}
+						?>
+					</table>
+				</div>
+ 
 			</div>
+
+			<?php
+				if($_POST['cambio'] == '2')
+				{
+					$codigo = "'$_POST[codUsuario]'";
+					$validaCodigo = validaCodigoUsuario($codigo);					
+					if($validaCodigo == 'S')
+					{
+						echo "<script>redirige();</script>";
+					}
+					else
+					{
+						echo"<script>despliegamodalm('visible','2','No se encontro usuario');</script>";
+					}
+				}
+
+				if($_POST['oculto'] == '2')
+				{
+					$sqlCliente = "UPDATE srvclientes SET cod_usuario = '$_POST[codCastastral]', id_tercero = '$_POST[id_tercero]', id_estrato = '$_POST[id_estrato]', id_barrio = '$_POST[id_barrio]', id_ruta = '$_POST[id_ruta]', codigo_ruta = '$_POST[codigoRuta]', id_zona = '$_POST[id_zona]', id_lado = '$_POST[id_lado]' WHERE cod_usuario = '$_POST[id_cliente]'";
+					mysqli_query($linkbd,$sqlCliente);
+
+					$sqlDireccion = "UPDATE srvdireccion_cliente SET direccion = '$_POST[direccion]' WHERE id_cliente = '$_POST[id_cliente]'";
+					mysqli_query($linkbd,$sqlDireccion);
+
+				}
+			?>
+
+			<input type="hidden" name="cambio" id="cambio" value="1"/>
+			<input type="hidden" name="oculto" id="oculto" value="1"/>
 			
 			<div id="bgventanamodal2">
 				<div id="ventanamodal2">
 					<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME>
 				</div>
 			</div>
-
+			
+			
         </form>                          
     </body>   
 </html>
