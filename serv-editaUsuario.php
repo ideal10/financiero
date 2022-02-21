@@ -117,6 +117,11 @@
 				location.href="serv-editaUsuario.php?codUsuario=" +x;
 			}
 
+			function funcionmensaje()
+			{
+				document.form2.submit();
+            }
+
 			function guardar()
 			{
                 despliegamodalm('visible','4','Esta Seguro de Modificar','1');   
@@ -166,11 +171,10 @@
 
 		<form name="form2" method="post" action="">
 			<?php
+				$_POST['codUsuario'] = $_GET['codUsuario'];
+
 				if(@ $_POST['oculto'] == '')
 				{
-					
-					$_POST['codUsuario'] = $_GET['codUsuario'];
-
 					$sqlCliente = "SELECT id, cod_catastral, id_tercero, fecha_creacion, id_estrato, id_barrio, id_ruta, codigo_ruta, id_zona, id_lado FROM srvclientes WHERE cod_usuario = '$_POST[codUsuario]'";
 					$rowCliente = mysqli_fetch_row(mysqli_query($linkbd,$sqlCliente));
 
@@ -407,11 +411,20 @@
 
 				if($_POST['oculto'] == '2')
 				{
-					$sqlCliente = "UPDATE srvclientes SET cod_usuario = '$_POST[codCastastral]', id_tercero = '$_POST[id_tercero]', id_estrato = '$_POST[id_estrato]', id_barrio = '$_POST[id_barrio]', id_ruta = '$_POST[id_ruta]', codigo_ruta = '$_POST[codigoRuta]', id_zona = '$_POST[id_zona]', id_lado = '$_POST[id_lado]' WHERE cod_usuario = '$_POST[id_cliente]'";
+					$sqlCliente = "UPDATE srvclientes SET cod_usuario = '$_POST[codCastastral]', id_tercero = '$_POST[id_tercero]', id_estrato = '$_POST[id_estrato]', id_barrio = '$_POST[id_barrio]', id_ruta = '$_POST[id_ruta]', codigo_ruta = '$_POST[codigoRuta]', id_zona = '$_POST[id_zona]', id_lado = '$_POST[id_lado]' WHERE id = '$_POST[id_cliente]'";
 					mysqli_query($linkbd,$sqlCliente);
 
 					$sqlDireccion = "UPDATE srvdireccion_cliente SET direccion = '$_POST[direccion]' WHERE id_cliente = '$_POST[id_cliente]'";
 					mysqli_query($linkbd,$sqlDireccion);
+
+
+					if(mysqli_query($linkbd,$sqlCliente)) 
+						{
+						echo "
+							<script>
+								despliegamodalm('visible','1','Se ha Editado con Exito');
+							</script>";
+						}
 
 				}
 			?>
