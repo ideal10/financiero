@@ -94,6 +94,11 @@
     font-size: 15px;
 }
 
+.centrarOption
+{
+    text-align: center;
+}
+
 .grande td > [type=text], .ancho td > select, .ancho td > [type=password], .ancho td > input[readonly], .ancho td > [type=date], .ancho td > [type=time], .ancho td > [type=file], .ancho td > [type=search]
 {
 	height: 32px !important;
