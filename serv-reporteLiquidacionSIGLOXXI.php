@@ -405,24 +405,24 @@
 										<input type='hidden' name='lecturaAnt[$cont][]' value='$lecturaAnt'>
 										<input type='hidden' name='lecturaAct[$cont][]' value='$lecturaAct'>
 										<input type='hidden' name='consumo[$cont][]' value='$consumo'>
-										<input type='hidden' name='cf[$cont][]' value='$cf'>
-										<input type='hidden' name='cb[$cont][]' value='$cb'>
-										<input type='hidden' name='cc[$cont][]' value='$cc'>
-										<input type='hidden' name='cs[$cont][]' value='$cs'>
-										<input type='hidden' name='alumbrado[$cont][]' value='$alumbrado'>
-										<input type='hidden' name='sb_cf[$cont][]' value='$sb_cf'>
-										<input type='hidden' name='sb_cb[$cont][]' value='$sb_cb'>
-										<input type='hidden' name='sb_cc[$cont][]' value='$sb_cc'>
-										<input type='hidden' name='sb_cs[$cont][]' value='$sb_cs'>
-										<input type='hidden' name='cb_cf[$cont][]' value='$cb_cf'>
-										<input type='hidden' name='cb_cb[$cont][]' value='$cb_cb'>
-										<input type='hidden' name='cb_cc[$cont][]' value='$cb_cc'>
-										<input type='hidden' name='cb_cs[$cont][]' value='$cb_cs'>
-										<input type='hidden' name='deuda_anterior[$cont][]' value='$deuda_anterior'>
-										<input type='hidden' name='abonos[$cont][]' value='$abonos'>
-										<input type='hidden' name='acuero_p[$cont][]' value='$acuero_p'>
-										<input type='hidden' name='venta_m[$cont][]' value='$venta_m'>
-										<input type='hidden' name='interes_m[$cont][]' value='$interes_m'>
+										<input type='hidden' name='cf[$cont][]' value='$rowFacturas[0]'>
+										<input type='hidden' name='cb[$cont][]' value='$rowFacturas[1]'>
+										<input type='hidden' name='cc[$cont][]' value='$rowFacturas[2]'>
+										<input type='hidden' name='cs[$cont][]' value='$rowFacturas[3]'>
+										<input type='hidden' name='alumbrado[$cont][]' value='$rowFacturas[17]'>
+										<input type='hidden' name='sb_cf[$cont][]' value='$rowFacturas[4]'>
+										<input type='hidden' name='sb_cb[$cont][]' value='$rowFacturas[5]'>
+										<input type='hidden' name='sb_cc[$cont][]' value='$rowFacturas[6]'>
+										<input type='hidden' name='sb_cs[$cont][]' value='$rowFacturas[7]'>
+										<input type='hidden' name='cb_cf[$cont][]' value='$rowFacturas[8]'>
+										<input type='hidden' name='cb_cb[$cont][]' value='$rowFacturas[9]'>
+										<input type='hidden' name='cb_cc[$cont][]' value='$rowFacturas[10]'>
+										<input type='hidden' name='cb_cs[$cont][]' value='$rowFacturas[11]'>
+										<input type='hidden' name='deuda_anterior[$cont][]' value='$rowFacturas[12]'>
+										<input type='hidden' name='abonos[$cont][]' value='$rowFacturas[13]'>
+										<input type='hidden' name='acuero_p[$cont][]' value='$rowFacturas[14]'>
+										<input type='hidden' name='venta_m[$cont][]' value='$rowFacturas[15]'>
+										<input type='hidden' name='interes_m[$cont][]' value='$rowFacturas[16]'>
 										<input type='hidden' name='servicio[$cont][]' value='$servicio'>
 									";
 
