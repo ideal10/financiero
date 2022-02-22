@@ -990,14 +990,14 @@
 						$sqlDetalle = "UPDATE ccpetdc_detalle SET destino_compra = '".$_POST["destcompra$x"]."', cuenta_debito = '".$_POST['cuentaDebito'][$x]."', cuenta_credito = '".$_POST['cuentaCredito'][$x]."', contabiliza = '$vlsino' WHERE id = '".$_POST['iddetalle'][$x]."'";
 						mysqli_query($linkbd,$sqlDetalle);
 					}
+					$sqlrDel = "DELETE FROM ccpetdc_retenciones WHERE iddestino='".$_POST['numero']."'";
+					mysqli_query($linkbd,$sqlrDel);
 					for($x=0;$x<count($_POST['ddescuentos']);$x++)
 					{
-						if ($_POST['iddescuentos'][$x] == 'N')
-						{
-							$idretencion = selconsecutivo('ccpetdc_retenciones','id');
-							$sqlRetencion="INSERT INTO ccpetdc_retenciones (id, iddestino, idretencion, porcentaje, valor, estado) values('$idretencion', '".$_POST['numero']."', '".$_POST['ddescuentos'][$x]."', '".$_POST['dporcentajes'][$x]."', '".$_POST['ddesvalores'][$x]."', 'S')";
-							mysqli_query($linkbd,$sqlRetencion);
-						}
+						$idretencion = selconsecutivo('ccpetdc_retenciones','id');
+						$sqlRetencion="INSERT INTO ccpetdc_retenciones (id, iddestino, idretencion, porcentaje, valor, estado) values('$idretencion', '".$_POST['numero']."', '".$_POST['ddescuentos'][$x]."', '".$_POST['dporcentajes'][$x]."', '".$_POST['ddesvalores'][$x]."', 'S')";
+						mysqli_query($linkbd,$sqlRetencion);
+						
 					}
 					if($_POST['retedel'] == '')
 					{
