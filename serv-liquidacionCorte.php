@@ -544,7 +544,6 @@
 																	$porcentajeSubsidioConsumo = $rowTarifas[2] / 100;
 																	$totalSubsidioConsumo += $totalUnitario * $porcentajeSubsidioConsumo;
 																	$subsidio[] = $totalUnitario * $porcentajeSubsidioConsumo;
-																	$totalContribucionConsumo = 0;
 																	$contribucion[] = 0;
 																}
 				
@@ -553,15 +552,13 @@
 																	$porcentajeContribucionConsumo = $rowTarifas[3] / 100;
 																	$totalContribucionConsumo += $totalUnitario * $porcentajeContribucionConsumo;
 																	$contribucion[] = $totalContribucionConsumo;
-																	$totalSubsidioConsumo = 0;
 																	$subsidio[] = 0;
 																}
 																
 																if ($rowTarifas[2] == 0 &&  $rowTarifas[3] == 0)
 																{
-																	$totalSubsidioConsumo = 0;
-																	$totalContribucionConsumo = 0;
 																	$subsidio[] = 0;
+																	$contribucion[] = 0;
 																}
 
 																$band = 1;
@@ -577,7 +574,6 @@
 																	$porcentajeSubsidioConsumo = $rowTarifas[2] / 100;
 																	$totalSubsidioConsumo += $totalUnitario * $porcentajeSubsidioConsumo;
 																	$subsidio[] = $totalUnitario * $porcentajeSubsidioConsumo;
-																	$totalContribucionConsumo = 0;
 																	$contribucion[] = 0;
 																}
 																
@@ -586,7 +582,6 @@
 																	$porcentajeContribucionConsumo = $rowTarifas[3] / 100;
 																	$totalContribucionConsumo += $totalUnitario * $porcentajeContribucionConsumo;
 																	$contribucion[] = $totalContribucionConsumo;
-																	$totalSubsidioConsumo = 0;
 																	$subsidio[] = 0;
 																}
 				
@@ -829,82 +824,70 @@
 											}
 										}
 
-										//Interes Moratorio
-										if($aplicaInteres == 'S') 
-										{
-											$sqlCobroMora = "SELECT SUM(valor_mora) FROM srvfactura_valor_mora WHERE id_cliente = $rowCliente[0] AND id_servicio = $rowAsignacionServicio[0]";
-											$resCobraMora = mysqli_query($linkbd,$sqlCobroMora);
-											$rowCobroMora = mysqli_fetch_row($resCobraMora);
+										
 
-											if($rowCobroMora[0] != '' && $rowCobroMora[0] != 0) 
-											{
-												
-												$interes = $rowCobroMora[0];
-												$interes_mora[$ind] = $interes;
-												
-												$id_cliente[] 		  = $rowCliente[0];
-												$numero_facturacion[] = $contFacturacion;
-												$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
-												$id_servicio[] 		  = $rowAsignacionServicio[0];	
-												$id_tipo_cobro[]	  = 11;
-												$credito[]		   	  = $rowCobroMora[0];
-												$debito[]		   	  = 0;
-												$saldo[]			  = 0;
-											}
-											else 
-											{
-												$interes_mora[$ind] = 0;
-											}
+										//Consultar estado de factura a anterior cliente
+										
+										$saldoAnterior = 0;
+										$corteAnterior = $corte - 1;
+										$facturaAnt = '';
+
+										$sqlConsultaFacturaAnterior = "SELECT estado_pago, numero_facturacion FROM srvcortes_detalle WHERE id_cliente = $rowCliente[0] AND id_corte = $corteAnterior";
+										$resConsultaFacturaAnterior = mysqli_query($linkbd,$sqlConsultaFacturaAnterior);
+										$rowConsultaFacturaAnterior = mysqli_fetch_row($resConsultaFacturaAnterior);
+									
+										$facturaAnt = $rowConsultaFacturaAnterior[1];
+
+										switch ($rowConsultaFacturaAnterior[0]) 
+										{
+											case 'V':
+												$saldoAnterior = consultaValorServicio($facturaAnt, $rowAsignacionServicio[0]);
+											break;
+
+											default:
+												$saldoAnterior = 0;
+											break;
+										}
+
+										$id_cliente[] 		  = $rowCliente[0];
+										$numero_facturacion[] = $contFacturacion;
+										$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+										$id_servicio[] 		  = $rowAsignacionServicio[0];	
+										$id_tipo_cobro[]	  = 8;
+										$credito[]		   	  = $saldoAnterior;
+										$debito[]		   	  = 0;
+
+
+										$deuda = 0;
+										$deuda = $saldoAnterior + $saldoInicial;
+										$deuda_anterior[$ind] = $deuda;
+
+										//Interes Moratorio
+										if($aplicaInteres == 'S' && $deuda > 0) 
+										{
+											$sqlCobroMora = "SELECT porcentaje FROM srvparametros WHERE id = 1";
+											$resCobroMora = mysqli_query($linkbd,$sqlCobroMora);
+											$rowCobroMora = mysqli_fetch_row($resCobroMora);
+											$interes = 0;
+											$valorInteres = 0;
+											$interes = $rowCobroMora[0] / 100;
+											$valorInteres = $deuda * $interes;
+											$interes_mora[$ind] = $valorInteres;
+											
+											$id_cliente[] 		  = $rowCliente[0];
+											$numero_facturacion[] = $contFacturacion;
+											$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+											$id_servicio[] 		  = $rowAsignacionServicio[0];	
+											$id_tipo_cobro[]	  = 11;
+											$credito[]		   	  = $valorInteres;
+											$debito[]		   	  = 0;
+											$saldo[]			  = 0;
+											
 										}
 										else
 										{
 											$interes_mora[$ind] = 0;
 										}
-
-										//Consultar estado de factura a anterior cliente
-										if($corte != '1')
-										{
-											$saldoAnterior = 0;
-											$corteAnterior = $corte - 1;
-											$facturaAnt = '';
-
-											$sqlConsultaFacturaAnterior = "SELECT estado_pago, numero_facturacion FROM srvcortes_detalle WHERE id_cliente = $rowCliente[0] AND id_corte = $corteAnterior";
-											$resConsultaFacturaAnterior = mysqli_query($linkbd,$sqlConsultaFacturaAnterior);
-											$rowConsultaFacturaAnterior = mysqli_fetch_row($resConsultaFacturaAnterior);
-										
-											$facturaAnt = $rowConsultaFacturaAnterior[1];
-
-											switch ($rowConsultaFacturaAnterior[0]) 
-											{
-												case 'V':
-													$saldoAnterior = consultaValorServicio($facturaAnt, $rowAsignacionServicio[0]);
-												break;
-
-												default:
-													$saldoAnterior = 0;
-												break;
-											}
-
-											$id_cliente[] 		  = $rowCliente[0];
-											$numero_facturacion[] = $contFacturacion;
-											$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
-											$id_servicio[] 		  = $rowAsignacionServicio[0];	
-											$id_tipo_cobro[]	  = 8;
-											$credito[]		   	  = $saldoAnterior;
-											$debito[]		   	  = 0;
-
-
-											$deuda = 0;
-											$deuda = $saldoAnterior + $saldoInicial;
-											$deuda_anterior[$ind] = $deuda;
-										}
-										else
-										{
-											$deuda = 0;
-											$deuda = $saldoInicial;
-											$deuda_anterior[$ind] = $deuda;
-										}
-
 										
 										$acuerdo_pago[$ind] = 0;
 										//Consulta si el cliente tiene acuerdos de pagos activos
