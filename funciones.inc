@@ -6499,6 +6499,7 @@ function nombrefuncionario($codigo)
 			$critMedioPagoIng = " AND medio_pago='$medioPago' ";
 			$critMedioPago1 = " AND mediopago='$medioPago' ";
 			$critMed = " AND PD.medio_pago = '$medioPago'";
+			$critMedRed = " AND CR.medio_pago = '$medioPago'";
 		}
 
 
@@ -6566,6 +6567,12 @@ function nombrefuncionario($codigo)
 		$rowReduccionIng = mysqli_fetch_row($resReduccionIng);
 
 		$reduccion = $rowReduccionIng[0];
+
+		$sqlrReduccionIng = "SELECT SUM(CR.valor) FROM ccpetreduccion AS CR, ccpetacuerdos AS CA WHERE CR.rubro LIKE '$rubro' AND CA.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND CA.id_acuerdo=CR.acuerdo AND CR.vigencia='$vigencia' AND CR.fuente LIKE '$fuente' AND CR.clasificador LIKE '$productoservicio' $critMedRed";
+		$resReduccionIng = mysqli_query($linkbd_V7, $sqlrReduccionIng);
+		$rowReduccionIng = mysqli_fetch_row($resReduccionIng);
+
+		$reduccion += $rowReduccionIng[0];
 
 		//============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA REDUCCION =========//
 
