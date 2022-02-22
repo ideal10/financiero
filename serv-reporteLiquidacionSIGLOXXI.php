@@ -444,7 +444,7 @@
 										<input type='hidden' name='lecturaAnt[$cont][]' value='$lecturaAnt'>
 										<input type='hidden' name='lecturaAct[$cont][]' value='$lecturaAct'>
 										<input type='hidden' name='consumo[$cont][]' value='$consumo'>
-										<input type='hidden' name='cf[$cont][]' value='$cf[0]'>
+										<input type='hidden' name='cf[$cont][]' value='$cf'>
 										<input type='hidden' name='cb[$cont][]' value='$cb'>
 										<input type='hidden' name='cc[$cont][]' value='$cc'>
 										<input type='hidden' name='cs[$cont][]' value='$cs'>
