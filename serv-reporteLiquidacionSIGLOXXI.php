@@ -136,15 +136,12 @@
                         <td style="width: 4%;">Lectura Anterior</td>
                         <td style="width: 4%;">Lectura Actual</td>
                         <td style="width: 4%;">Consumo</td>
-						<td style="width: 5%;">Cargo Fijo</td>
 						<td style="width: 5%;">Consumo Basico</td>
 						<td style="width: 5%;">Consumo Complementario</td>
 						<td style="width: 5%;">Consumo Suntuario</td>
 						<td style="width: 5%;">Alumbrado</td>
-                        <td style="width: 5%;">Subsidio CF</td>
 						<td style="width: 5%;">Subsidio CB</td>
 						<td style="width: 5%;">Subsidio CC</td>
-						<td style="width: 5%;">Subsidio CS</td>
 						<td style="width: 5%;">Deuda Anterior</td>
 						<td style="width: 5%;">Abonos</td>
 						<td style="width: 5%;">Acuerdo Pago</td>
@@ -165,8 +162,6 @@
 						<td style="width: 5%;">Consumo Suntuario</td>
                         <td style="width: 5%;">Subsidio CF</td>
 						<td style="width: 5%;">Subsidio CB</td>
-						<td style="width: 5%;">Subsidio CC</td>
-						<td style="width: 5%;">Subsidio CS</td>
 						<td style="width: 5%;">Contribución CF</td>
 						<td style="width: 5%;">Contribución CB</td>
 						<td style="width: 5%;">Deuda Anterior</td>
@@ -385,14 +380,14 @@
 
 									if($rowServicios[0] == 1)
 									{
-										$cf = number_format($rowFacturas[0], 2, '.', '');
+										$cf = 0;
 										$cb = number_format($rowFacturas[1], 2, '.', '');
 										$cc = number_format($rowFacturas[2], 2, '.', '');
 										$cs = number_format($rowFacturas[3], 2, '.', '');
-										$sb_cf = number_format($rowFacturas[4], 2, '.', '');
+										$sb_cf = 0;
 										$sb_cb = number_format($rowFacturas[5], 2, '.', '');
 										$sb_cc = number_format($rowFacturas[6], 2, '.', '');
-										$sb_cs = number_format($rowFacturas[7], 2, '.', '');
+										$sb_cs = 0;
 										$cb_cf = 0;
 										$cb_cb = 0;
 										$cb_cc = 0;
@@ -413,8 +408,8 @@
 										$cs = number_format($rowFacturas[3], 2, '.', '');
 										$sb_cf = number_format($rowFacturas[4], 2, '.', '');
 										$sb_cb = number_format($rowFacturas[5], 2, '.', '');
-										$sb_cc = number_format($rowFacturas[6], 2, '.', '');
-										$sb_cs = number_format($rowFacturas[7], 2, '.', '');
+										$sb_cc = 0;
+										$sb_cs = 0;
 										$cb_cf = number_format($rowFacturas[8], 2, '.', '');
 										$cb_cb = $rowFacturas[9] + $rowFacturas[10] + $rowFacturas[11];
 										$cb_cb = number_format($cb_cb, 2, '.', '');
@@ -510,15 +505,12 @@
 										<td><?php echo $lecturaAnt ?></td>
 										<td><?php echo $lecturaAct ?></td>
 										<td><?php echo $consumo ?></td>
-										<td><?php echo $cf ?></td>
 										<td><?php echo $cb ?></td>
 										<td><?php echo $cc ?></td>
 										<td><?php echo $cs ?></td>
 										<td><?php echo $alumbrado ?></td>
-										<td><?php echo $sb_cf ?></td>
 										<td><?php echo $sb_cb ?></td>
 										<td><?php echo $sb_cc ?></td>
-										<td><?php echo $sb_cs ?></td>
 										<td><?php echo $deuda_anterior ?></td>
 										<td><?php echo $abonos ?></td>
 										<td><?php echo $acuero_p ?></td>
@@ -543,8 +535,6 @@
 										<td><?php echo $cs ?></td>
 										<td><?php echo $sb_cf ?></td>
 										<td><?php echo $sb_cb ?></td>
-										<td><?php echo $sb_cc ?></td>
-										<td><?php echo $sb_cs ?></td>
 										<td><?php echo $cb_cf ?></td>
 										<td><?php echo $cb_cb ?></td>
 										<td><?php echo $deuda_anterior ?></td>
