@@ -536,6 +536,26 @@
         return $valorFactura;
     }
 
+    function consultaValorTotalSRVFACTURAS($numeroFactura)
+    {
+        $linkbd = conectar_v7();
+        $credito = 0;
+        $debito = 0;
+        $valor = 0;
+
+        $sql = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, abonos, acuerdo_pago, venta_medidor, interes_mora, alumbrado FROM srvfacturas WHERE num_factura = $numeroFactura";
+        $res = mysqli_query($linkbd,$sql);
+        while($row = mysqli_fetch_row($res))
+        {
+            $credito += $row[0] + $row[1] + $row[2] + $row[3] + $row[8] + $row[9] + $row[10] + $row[11] + $row[12] + $row[14] + $row[15] + $row[16] + $row[17];
+            $debito += $row[4] + $row[5] + $row[6] + $row[7] + $row[13];
+        }
+
+        $valor = $credito - $debito;
+
+        return $valor;
+    }
+
     function consultaValorServicio($numeroFactura, $idServicio) {
 
         $linkbd = conectar_v7();
