@@ -19,7 +19,7 @@
     {
         $zonas = array();
         
-        $sqlZonasDeUso = "SELECT id, nombre, estado, porcentaje_alumbrado FROM srvusosdesuelo";   
+        $sqlZonasDeUso = "SELECT id, nombre, estado, alumbrado_publico FROM srvtipo_uso";   
         $resZonasDeUso = mysqli_query($linkbd,$sqlZonasDeUso);
         while($rowZonasDeUso = mysqli_fetch_row($resZonasDeUso))
         {
@@ -35,7 +35,7 @@
 
         for ($i=0; $i < count($_POST['porcentajes']); $i++) 
         {
-            $sql = "UPDATE srvusosdesuelo SET porcentaje_alumbrado = ".$_POST['porcentajes'][$i]." WHERE id = $id";
+            $sql = "UPDATE srvtipo_uso SET alumbrado_publico = ".$_POST['porcentajes'][$i]." WHERE id = $id";
             mysqli_query($linkbd,$sql);
 
             $id++;
