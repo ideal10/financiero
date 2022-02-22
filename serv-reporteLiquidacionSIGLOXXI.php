@@ -145,10 +145,6 @@
 						<td style="width: 5%;">Subsidio CB</td>
 						<td style="width: 5%;">Subsidio CC</td>
 						<td style="width: 5%;">Subsidio CS</td>
-						<td style="width: 5%;">Contribución CF</td>
-						<td style="width: 5%;">Contribución CB</td>
-						<td style="width: 5%;">Contribución CC</td>
-						<td style="width: 5%;">Contribución CS</td>
 						<td style="width: 5%;">Deuda Anterior</td>
 						<td style="width: 5%;">Abonos</td>
 						<td style="width: 5%;">Acuerdo Pago</td>
@@ -167,15 +163,12 @@
 						<td style="width: 5%;">Consumo Basico</td>
 						<td style="width: 5%;">Consumo Complementario</td>
 						<td style="width: 5%;">Consumo Suntuario</td>
-						<td style="width: 5%;">Alumbrado</td>
                         <td style="width: 5%;">Subsidio CF</td>
 						<td style="width: 5%;">Subsidio CB</td>
 						<td style="width: 5%;">Subsidio CC</td>
 						<td style="width: 5%;">Subsidio CS</td>
 						<td style="width: 5%;">Contribución CF</td>
 						<td style="width: 5%;">Contribución CB</td>
-						<td style="width: 5%;">Contribución CC</td>
-						<td style="width: 5%;">Contribución CS</td>
 						<td style="width: 5%;">Deuda Anterior</td>
 						<td style="width: 5%;">Abonos</td>
 						<td style="width: 5%;">Acuerdo Pago</td>
@@ -209,7 +202,7 @@
 							$corteAnt = $_POST['corte'] - 1;
 							$cont = 0;
 
-							$sqlUsuariosCorte = "SELECT DISTINCT id_cliente FROM srvcortes_detalle WHERE id_corte = '$_POST[corte]' ORDER BY numero_facturacion ASC";	
+							$sqlUsuariosCorte = "SELECT DISTINCT id_cliente FROM srvcortes_detalle WHERE id_corte = '$_POST[corte]' ORDER BY numero_facturacion ASC LIMIT 2";	
 							$resUsuariosCorte = mysqli_query($linkbd,$sqlUsuariosCorte);
 							$encontrados = mysqli_num_rows($resUsuariosCorte);
 							while ($rowUsuariosCorte = mysqli_fetch_row($resUsuariosCorte))
@@ -371,6 +364,70 @@
 									$resFacturas = mysqli_query($linkbd,$sqlFacturas);
 									$rowFacturas = mysqli_fetch_row($resFacturas);
 
+									$cf = 0;
+									$cb = 0;
+									$cc = 0;
+									$cs = 0;
+									$sb_cf = 0;
+									$sb_cb = 0;
+									$sb_cc = 0;
+									$sb_cs = 0;
+									$cb_cf = 0;
+									$cb_cb = 0;
+									$cb_cc = 0;
+									$cb_cs = 0;
+									$deuda_anterior = 0;
+									$abonos = 0;
+									$acuero_p = 0;
+									$venta_m = 0;
+									$interes_m = 0;
+									$alumbrado = 0;
+
+									if($rowServicios[0] == 1)
+									{
+										$cf = number_format($rowFacturas[0], 2, '.', '');
+										$cb = number_format($rowFacturas[1], 2, '.', '');
+										$cc = number_format($rowFacturas[2], 2, '.', '');
+										$cs = number_format($rowFacturas[3], 2, '.', '');
+										$sb_cf = number_format($rowFacturas[4], 2, '.', '');
+										$sb_cb = number_format($rowFacturas[5], 2, '.', '');
+										$sb_cc = number_format($rowFacturas[6], 2, '.', '');
+										$sb_cs = number_format($rowFacturas[7], 2, '.', '');
+										$cb_cf = 0;
+										$cb_cb = 0;
+										$cb_cc = 0;
+										$cb_cs = 0;
+										$deuda_anterior = number_format($rowFacturas[12], 2, '.', '');
+										$abonos = number_format($rowFacturas[13], 2, '.', '');
+										$acuero_p = number_format($rowFacturas[14], 2, '.', '');
+										$venta_m = number_format($rowFacturas[15], 2, '.', '');
+										$interes_m = number_format($rowFacturas[16], 2, '.', '');
+										$alumbrado = number_format($rowFacturas[17], 2, '.', '');
+									}
+
+									if($rowServicios[0] == 2)
+									{
+										$cf = number_format($rowFacturas[0], 2, '.', '');
+										$cb = number_format($rowFacturas[1], 2, '.', '');
+										$cc = number_format($rowFacturas[2], 2, '.', '');
+										$cs = number_format($rowFacturas[3], 2, '.', '');
+										$sb_cf = number_format($rowFacturas[4], 2, '.', '');
+										$sb_cb = number_format($rowFacturas[5], 2, '.', '');
+										$sb_cc = number_format($rowFacturas[6], 2, '.', '');
+										$sb_cs = number_format($rowFacturas[7], 2, '.', '');
+										$cb_cf = number_format($rowFacturas[8], 2, '.', '');
+										$cb_cb = $rowFacturas[9] + $rowFacturas[10] + $rowFacturas[11];
+										$cb_cb = number_format($cb_cb, 2, '.', '');
+										$cb_cc = 0;
+										$cb_cs = 0;
+										$deuda_anterior = number_format($rowFacturas[12], 2, '.', '');
+										$abonos = number_format($rowFacturas[13], 2, '.', '');
+										$acuero_p = number_format($rowFacturas[14], 2, '.', '');
+										$venta_m = number_format($rowFacturas[15], 2, '.', '');
+										$interes_m = number_format($rowFacturas[16], 2, '.', '');
+										$alumbrado = 0;
+									}
+
 									if($rowServicios[0] == 3)
 									{	
 										$valor = 0;
@@ -410,28 +467,6 @@
 										$interes_m = number_format($rowFacturas[16], 2, '.', '');
 										$alumbrado = 0;
 									}
-
-									if($rowServicios[0] == 1 OR $rowServicios[0] == 2)
-									{
-										$cf = number_format($rowFacturas[0], 2, '.', '');
-										$cb = number_format($rowFacturas[1], 2, '.', '');
-										$cc = number_format($rowFacturas[2], 2, '.', '');
-										$cs = number_format($rowFacturas[3], 2, '.', '');
-										$sb_cf = number_format($rowFacturas[4], 2, '.', '');
-										$sb_cb = number_format($rowFacturas[5], 2, '.', '');
-										$sb_cc = number_format($rowFacturas[6], 2, '.', '');
-										$sb_cs = number_format($rowFacturas[7], 2, '.', '');
-										$cb_cf = number_format($rowFacturas[8], 2, '.', '');
-										$cb_cb = number_format($rowFacturas[9], 2, '.', '');
-										$cb_cc = number_format($rowFacturas[10], 2, '.', '');
-										$cb_cs = number_format($rowFacturas[11], 2, '.', '');
-										$deuda_anterior = number_format($rowFacturas[12], 2, '.', '');
-										$abonos = number_format($rowFacturas[13], 2, '.', '');
-										$acuero_p = number_format($rowFacturas[14], 2, '.', '');
-										$venta_m = number_format($rowFacturas[15], 2, '.', '');
-										$interes_m = number_format($rowFacturas[16], 2, '.', '');
-										$alumbrado = number_format($rowFacturas[17], 2, '.', '');
-									}
 									
 									$total = $cf + $cb + $cc + $cs + $cb_cf + $cb_cb + $cb_cc + $cb_cs + $deuda_anterior + $acuero_p + $venta_m + $interes_m + $alumbrado - $sb_cf - $sb_cb - $sb_cc - $sb_cs - $abonos;
 
@@ -444,7 +479,7 @@
 										<input type='hidden' name='lecturaAnt[$cont][]' value='$lecturaAnt'>
 										<input type='hidden' name='lecturaAct[$cont][]' value='$lecturaAct'>
 										<input type='hidden' name='consumo[$cont][]' value='$consumo'>
-										<input type='hidden' name='cf[$cont][]' value='$cf[0]'>
+										<input type='hidden' name='cf[$cont][]' value='$cf'>
 										<input type='hidden' name='cb[$cont][]' value='$cb'>
 										<input type='hidden' name='cc[$cont][]' value='$cc'>
 										<input type='hidden' name='cs[$cont][]' value='$cs'>
@@ -464,8 +499,8 @@
 										<input type='hidden' name='interes_m[$cont][]' value='$interes_m'>
 										<input type='hidden' name='servicio[$cont][]' value='$servicio'>
 									";
-										
-									if($rowServicios[0] == 1 OR $rowServicios[0] == 2)
+									
+									if($rowServicios[0] == 1)
 									{
 								?>
 										<td><?php echo $servicio ?></td>
@@ -484,10 +519,34 @@
 										<td><?php echo $sb_cb ?></td>
 										<td><?php echo $sb_cc ?></td>
 										<td><?php echo $sb_cs ?></td>
+										<td><?php echo $deuda_anterior ?></td>
+										<td><?php echo $abonos ?></td>
+										<td><?php echo $acuero_p ?></td>
+										<td><?php echo $venta_m ?></td>
+										<td><?php echo $interes_m ?></td>
+								<?php
+									}
+
+									if($rowServicios[0] == 2)
+									{
+								?>	
+										<td><?php echo $servicio ?></td>
+										<td><?php echo $estadoCF ?></td>
+										<td><?php echo $estadoCS ?></td>
+										<td><?php echo $medidor ?></td>
+										<td><?php echo $lecturaAnt ?></td>
+										<td><?php echo $lecturaAct ?></td>
+										<td><?php echo $consumo ?></td>
+										<td><?php echo $cf ?></td>
+										<td><?php echo $cb ?></td>
+										<td><?php echo $cc ?></td>
+										<td><?php echo $cs ?></td>
+										<td><?php echo $sb_cf ?></td>
+										<td><?php echo $sb_cb ?></td>
+										<td><?php echo $sb_cc ?></td>
+										<td><?php echo $sb_cs ?></td>
 										<td><?php echo $cb_cf ?></td>
 										<td><?php echo $cb_cb ?></td>
-										<td><?php echo $cb_cc ?></td>
-										<td><?php echo $cb_cs ?></td>
 										<td><?php echo $deuda_anterior ?></td>
 										<td><?php echo $abonos ?></td>
 										<td><?php echo $acuero_p ?></td>
@@ -516,11 +575,11 @@
 									}
 								}
 
-								$total = consultaValorFactura($numeroFactura);
+								$total = consultaValorTotalSRVFACTURAS($numeroFactura);
 								$total = ($total / 100);
 								$total = ceil($total);
 								$total = $total * 100;	
-								$total = number_format($total, 2);
+								$total = number_format($total, 2, '.', '');
 
 								echo "
 									<input type='hidden' name='total[]' value='$total'>
