@@ -649,30 +649,41 @@
 
 														if ($rowUnidadMedida[0] == "KWH")
 														{
-															$totalIluminacion = 0;
-				
-															$sqlEstratoUso = "SELECT uso FROM srvestratos WHERE id = '$rowCliente[2]'";
-															$resEstratoUso = mysqli_query($linkbd,$sqlEstratoUso);
-															$rowEstratoUso = mysqli_fetch_row($resEstratoUso);
-				
-															$sqlUsosDeSuelo = "SELECT alumbrado_publico FROM srvtipo_uso WHERE id = '$rowEstratoUso[0]'";
-															$resUsosDeSuelo = mysqli_query($linkbd,$sqlUsosDeSuelo);
-															$rowUsosDeSuelo = mysqli_fetch_row($resUsosDeSuelo);
+															$sqlvalidaZona = "SELECT zona_uso FROM srvclientes WHERE id = '$rowCliente[0]'";
+															$resvalidaZona = mysqli_query($linkbd,$sqlvalidaZona);
+															$rowvalidaZona = mysqli_fetch_row($resvalidaZona);
 
-															$totalIluminacion = $rowUsosDeSuelo[0] / 100;
-
-															$totalIluminacion = $totalValorConsumo * $totalIluminacion;
+															if($rowvalidaZona[0] == 1)
+															{
+																$totalIluminacion = 0;
 				
-															$alumbrado[$ind] = $totalIluminacion;
-
-															$id_cliente[] 		  = $rowCliente[0];
-															$numero_facturacion[] = $contFacturacion;
-															$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
-															$id_servicio[] 		  = $rowAsignacionServicio[0];	
-															$id_tipo_cobro[]	  = 12;
-															$credito[]		   	  = $totalIluminacion;
-															$debito[]		   	  = 0;
-															$saldo[]			  = 0;	
+																$sqlEstratoUso = "SELECT tipo FROM srvestratos WHERE id = '$rowCliente[2]'";
+																$resEstratoUso = mysqli_query($linkbd,$sqlEstratoUso);
+																$rowEstratoUso = mysqli_fetch_row($resEstratoUso);
+					
+																$sqlTipoUso = "SELECT alumbrado_publico FROM srvtipo_uso WHERE id = '$rowEstratoUso[0]'";
+																$resTipoUso = mysqli_query($linkbd,$sqlTipoUso);
+																$rowTipoUso = mysqli_fetch_row($resTipoUso);
+	
+																$totalIluminacion = $rowTipoUso[0] / 100;
+	
+																$totalIluminacion = $totalValorConsumo * $totalIluminacion;
+					
+																$alumbrado[$ind] = $totalIluminacion;
+	
+																$id_cliente[] 		  = $rowCliente[0];
+																$numero_facturacion[] = $contFacturacion;
+																$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+																$id_servicio[] 		  = $rowAsignacionServicio[0];	
+																$id_tipo_cobro[]	  = 12;
+																$credito[]		   	  = $totalIluminacion;
+																$debito[]		   	  = 0;
+																$saldo[]			  = 0;	
+															}
+															else
+															{
+																$alumbrado[$ind] = 0;
+															}		
 														}
 													}
 												}
@@ -1047,6 +1058,7 @@
 								$resCliente = mysqli_query($linkbd,$sqlCliente);
 								$rowCliente = mysqli_fetch_row($resCliente);
 
+								//pendiente arreglo, zona de uso ahora esta en srvcliente.
 								$sqlEstrato = "SELECT tipo FROM srvestratos WHERE id = $rowCliente[1]";
 								$resEstrato = mysqli_query($linkbd,$sqlEstrato);
 								$rowEstrato = mysqli_fetch_row($resEstrato);
