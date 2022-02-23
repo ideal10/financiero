@@ -489,7 +489,7 @@
 					$_POST['codigo']=$row[0];
 				 	$_POST['nombre']=$row[1]; 	
 					 $_POST['tipo']=$row[2];
-					if($row[4]!='N')
+					if($row[4]!='')
 					{
 						$_POST['terceros']="1";
 					}
@@ -1279,6 +1279,7 @@
     	</form>
   			<?php
 				$oculto=$_POST['oculto'];
+
 				if($_POST['oculto']=='2')
 				{
 					$linkbd=conectar_v7();
