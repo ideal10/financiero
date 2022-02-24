@@ -775,7 +775,7 @@
 									for($x = 0; $x < $conta; $x++)
 									{
 										$idnompresu = selconsecutivo('humnom_presupuestal','id');
-										$incuentap = $_POST['rubrosp'][$x;
+										$incuentap = $_POST['rubrosp'][$x];
 										$valorrubros = $_POST['vrubrosp'][$x];
 										$infuentes = $_POST['fuente'][$x];
 										$numproy = $_POST['nproyecto'][$x];
