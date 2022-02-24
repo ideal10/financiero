@@ -17,7 +17,7 @@
 
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
+		<meta http-equiv="Content-type" content="text/html; charset=utf8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -111,10 +111,9 @@
 				document.form2.submit();
 			}
 
-			function redirige()
+			function redirige(id)
 			{
-				var x = document.getElementById('codUsuario').value;
-				location.href="serv-editaUsuario.php?codUsuario=" +x;
+				location.href="serv-editaUsuario.php?id=" +id;
 			}
 
 			function funcionmensaje()
@@ -172,14 +171,15 @@
 
 		<form name="form2" method="post" action="">
 			<?php
-				$_POST['codUsuario'] = $_GET['codUsuario'];
-
 				if(@ $_POST['oculto'] == '')
 				{
-					$sqlCliente = "SELECT id, cod_catastral, id_tercero, fecha_creacion, id_estrato, id_barrio, id_ruta, codigo_ruta, id_zona, id_lado FROM srvclientes WHERE cod_usuario = '$_POST[codUsuario]'";
+					$_POST['id_cliente'] = $_GET['id'];
+
+					$sqlCliente = "SELECT id, cod_catastral, id_tercero, fecha_creacion, id_estrato, id_barrio, id_ruta, codigo_ruta, id_zona, id_lado, cod_usuario FROM srvclientes WHERE id = '$_POST[id_cliente]'";
 					$rowCliente = mysqli_fetch_row(mysqli_query($linkbd,$sqlCliente));
 
-					$_POST['id_cliente'] = $rowCliente[0];
+					$_POST['codUsuario'] = $rowCliente[10];
+					$_POST['cod_usuario_act'] = $rowCliente[10];
 					$_POST['codCastastral'] = $rowCliente[1];
 					$_POST['documentoTercero'] = buscaDocumentoTerceroConId($rowCliente[2]);
 					$_POST['nombreTercero'] = buscaNombreTerceroConId($rowCliente[2]);
@@ -205,11 +205,115 @@
 					$_POST['nombreLado'] = buscaLado($rowCliente[9]);
 					$_POST['id_lado'] = $rowCliente[9];
 					$_POST['id_lado_act'] = $rowCliente[9];
-				} 
+
+					$corteActual = buscaCorteActivo();
+					$corteAnterior = $corteActual - 1;
+					
+					$x = 0;
+					$sqlServicios = "SELECT id, nombre FROM srvservicios WHERE estado = 'S' ORDER BY id ASC";
+					$resServicios = mysqli_query($linkbd,$sqlServicios);
+
+					while($rowServicios = mysqli_fetch_row($resServicios))
+					{
+						$sqlAsignacion = "SELECT cargo_fijo, consumo, id_medidor, tarifa_medidor, id_servicio FROM srvasignacion_servicio WHERE id_clientes = '$_POST[id_cliente]' AND id_servicio = '$rowServicios[0]'";
+						$resAsignacion = mysqli_query($linkbd,$sqlAsignacion);
+						$rowAsignacion = mysqli_fetch_row($resAsignacion);
+						
+						if($rowAsignacion[0] == 'S'){$_POST['cargoFijo'][$x] = $rowAsignacion[0];}
+						else {$_POST['cargoFijo'][$x] = 'N';}
+
+						if($rowAsignacion[1] == 'S'){$_POST['consumo'][$x] = $rowAsignacion[1];}
+						else {$_POST['consumo'][$x] = 'N';}
+
+						if($rowAsignacion[2] != ''){$_POST['medidor'][$x] = $rowAsignacion[2];}
+						else {$_POST['medidor'][$x] = '';}
+
+						if($rowAsignacion[3] == 'S'){$_POST['tarifa'][$x] = $rowAsignacion[3];}
+						else {$_POST['tarifa'][$x] = 'N';}
+
+						echo"
+							<input type='hidden' name='cargoFijo[]' value='".$_POST['cargoFijo'][$x]."'>
+							<input type='hidden' name='consumo[]' value='".$_POST['consumo'][$x]."'>
+							<input type='hidden' name='tarifa[]' value='".$_POST['tarifa'][$x]."'>
+						";
+
+						if($_POST['cargoFijo'][$x] == 'S'){$_POST["cfcheck$x"] = 'checked';}
+						else {$_POST["cfcheck$x"] = '';}
+
+						if($_POST['consumo'][$x] == 'S'){$_POST["cscheck$x"] = 'checked';}
+						else {$_POST["cscheck$x"] = '';}
+
+						if($_POST['tarifa'][$x] == 'S'){$_POST["tfcheck$x"] = 'checked';}
+						else {$_POST["tfcheck$x"] = '';}
+
+						$x++;
+					} 
+
+
+					$x = 0;
+					$sqlServicios = "SELECT id, nombre FROM srvservicios WHERE estado = 'S' AND unidad_medida <> 'GASTOS DE OPERACION' ORDER BY id ASC";
+					$resServicios = mysqli_query($linkbd,$sqlServicios);
+
+					while($rowServicios = mysqli_fetch_row($resServicios))
+					{
+						$sqlCorteAct = "SELECT lectura_medidor, consumo FROM srvlectura WHERE corte = $corteActual AND id_cliente = '$_POST[id_cliente]' AND id_servicio = '$rowServicios[0]'";
+						$resCorteAct = mysqli_query($linkbd,$sqlCorteAct);
+						$rowCorteAct = mysqli_fetch_row($resCorteAct);
+
+						if($rowCorteAct[0] != ''){$_POST['lecturaAct'][$x] = $rowCorteAct[0];}
+						else {$_POST['lecturaAct'][$x] = 0;}
+
+						if($rowCorteAct[1] != ''){$_POST['consumoAct'][$x] = $rowCorteAct[1];}
+						else {$_POST['consumoAct'][$x] = 0;}
+
+
+						$sqlCorteAnt = "SELECT lectura_medidor, consumo FROM srvlectura WHERE corte = $corteAnterior AND id_cliente = '$_POST[id_cliente]' AND id_servicio = '$rowServicios[0]'";
+						$resCorteAnt = mysqli_query($linkbd,$sqlCorteAnt);
+						$rowCorteAnt = mysqli_fetch_row($resCorteAnt);
+
+						if($rowCorteAnt[0] != ''){$_POST['lecturaAnt'][$x] = $rowCorteAnt[0];}
+						else {$_POST['lecturaAnt'][$x] = 0;}
+
+						$x++;
+					}
+
+
+					$_POST['tabgroup1'] = 1;
+
+					switch($_POST['tabgroup1'])
+					{
+						case 1:	
+							$check1='checked';
+						break;
+
+						case 2:	
+							$check2='checked';
+						break;
+					}
+				}
+				
             ?>
 
 			<div class="container">
-				<div class="subpantalla" style="height:79%; width:49%; overflow:hidden; float:left;">
+				<table class="inicio">
+					<tr>
+						<td class="titulos" colspan="7">Buscar Usuarios</td>
+						<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
+					</tr>
+
+					<tr>
+						<td class="tamano01" style='width:4cm;'>C&oacute;digo de Usuario:</td>
+						<td>
+							<input type="search" name="busqueda_cliente" id="busqueda_cliente" value="<?php echo @$_POST['busqueda_cliente'];?>" style='width:100%;height:30px;' onkeydown = "if (event.keyCode == 13){cambioUsuario()}";/>
+						</td>
+
+						<td style="padding-bottom:0px">
+							<em class="botonflecha" id="filtro" onclick="cambioUsuario();">Buscar</em>
+						</td>
+					</tr> 
+				</table>
+
+				<div class="subpantalla" style="height:70%; width:49%; overflow:hidden; float:left;">
 					<table class="inicio grande">
 						<tr>
 							<td class="titulos" colspan="4">.: Editar Usuario</td>
@@ -218,7 +322,8 @@
 						<tr>
 							<td class="tamano01" style="width: 10%;">Código Usuario:</td> 
 							<td>
-								<input type="text" name='codUsuario' id='codUsuario' value="<?php echo @$_POST['codUsuario'];?>" onblur="cambioUsuario();" style="text-align:center;"/>
+								<input type="text" name='codUsuario' id='codUsuario' value="<?php echo @$_POST['codUsuario'];?>" style="text-align:center;"/>
+								<input type="hidden" name="cod_usuario_act" id="cod_usuario_act" value="<?php echo $_POST['cod_usuario_act'] ?>">
 								<input type="hidden" name="id_cliente" id="id_cliente" value="<?php echo $_POST['id_cliente'] ?>">
 							</td>
 
@@ -240,10 +345,10 @@
 							<td colspan="2">
 								<?php
 									if($_POST['nombreTercero'] == ""){$editer = " class='icobut1' src='imagenes/usereditd.png'";}
-									else{$editer = " class='icobut' src='imagenes/useredit.png' onClick=\"mypop=window.open('serv-tercerosEditar	.php?idter=".$_POST['id_tercero']."','','');mypop.focus();\"";}
+									else{$editer = " class='icobut' src='imagenes/useredit.png' onClick=\"mypop=window.open('serv-tercerosEditar.php?idter=".$_POST['id_tercero']."','','');mypop.focus();\"";}
 								?>
 
-								<input type="text" name="nombreTercero" id="nombreTercero" value="<?php echo @$_POST['nombreTercero']?>" style="width:75%;" readonly />
+								<input type="text" name="nombreTercero" id="nombreTercero" value="<?php echo @$_POST['nombreTercero']?>" style="width:76%;" readonly />
 								<img <?php echo $editer; ?> title="Editar Suscriptor" />
 
 								
@@ -312,128 +417,277 @@
 					</table>
 				</div>
 
-				<div class="subpantalla" style="height:79%; width:49%; overflow:hidden; float:left;">
-					<table class="inicio grande">
-						<tr>
-							<td class="titulos" colspan="5">.: Servicios Usuario</td>
-						</tr>
+				<div class="tabscontra" style="height:70%; width:49%; float:left;">
+					<div class="tab">
+						<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?>/>
+						<label for="tab-1">Asignación Servicios</label>
 
-						<tr class="titulos2" style='text-align:center;'>
-							<td style="width: 10%;">Código Servicio</td>
-							<td style="width: 20%;">Nombre Servicio</td>
-							<td style="width: 10%">Cargo Fijo</td>
-							<td style="width: 10%">Consumo</td>
-							<td>Medidor</td>
-						</tr>
+						<div class="content" style="overflow:hidden">
+							<table class="inicio grande">
+								<tr>
+									<td class="titulos" colspan="6">.: Servicios Usuario</td>
+								</tr>
 
-						<?php
-							$sqlServicios = "SELECT id, nombre FROM srvservicios WHERE estado = 'S'";
-							$resServicios = mysqli_query($linkbd,$sqlServicios);
+								<tr class="titulos2" style='text-align:center;'>
+									<td style="width: 10%;">Código Servicio</td>
+									<td style="width: 20%;">Nombre Servicio</td>
+									<td style="width: 10%">Cargo Fijo</td>
+									<td style="width: 10%">Consumo</td>
+									<td style="width: 10%">Tarifa Medidor</td>
+									<td>Numero Medidor</td>
+								</tr>
 
-							$iter = 'saludo1a';
-							$iter2 = 'saludo2';
-							$filas = 1;
-							$x = 0;
+								<?php
+									$sqlServicios = "SELECT id, nombre FROM srvservicios WHERE estado = 'S' ORDER BY id ASC";
+									$resServicios = mysqli_query($linkbd,$sqlServicios);
+				
+									$iter = 'saludo1a';
+									$iter2 = 'saludo2';
+									$filas = 1;
+									$x = 0;
+				
+									while($rowServicios = mysqli_fetch_row($resServicios))
+									{
+								?>
+										<tr class='<?php echo $iter ?>' style='text-transform:uppercase; text-align:center;'>
+											<td><?php echo $rowServicios[0] ?></td>
+											<td><?php echo $rowServicios[1] ?></td>
+								<?php
+										echo "
+											<td>
+												<div class='rcheck2' style='align-items: center;  display: flex; justify-content: center; !important'>
+													<input type='checkbox' id='cfcheck$x' name='cfcheck$x' value='".$_POST["cfcheck$x"]."' ".$_POST["cfcheck$x"]." onClick=\"cambiocheck('cargoFijo','$x');\">
+													<label for='cfcheck$x'></label>
+												<div>
+											</td>
 
-							while($rowServicios = mysqli_fetch_row($resServicios))
-							{
-								$sqlAsignacion = "SELECT cargo_fijo, consumo, id_medidor FROM srvasignacion_servicio WHERE id_clientes = '$_POST[id_cliente]' AND id_servicio = '$rowServicios[0]'";
-								$resAsignacion = mysqli_query($linkbd,$sqlAsignacion);
-								$rowAsignacion = mysqli_fetch_row($resAsignacion);
+											<td>
+												<div class='rcheck2' style='align-items: center;  display: flex; justify-content: center; !important'>
+													<input type='checkbox' id='cscheck$x' name='cscheck$x' value='".$_POST["cscheck$x"]."' ".$_POST["cscheck$x"]." onClick=\"cambiocheck('consumo','$x');\">
+													<label for='cscheck$x'></label>
+												<div>
+											</td>
 
-								if($rowAsignacion[0] == 'S'){$_POST['cargoFijo'][$x] = $rowAsignacion[0];}
-								else {$_POST['cargoFijo'][$x] = 'N';}
+											<td>
+												<div class='rcheck2' style='align-items: center;  display: flex; justify-content: center; !important'>
+													<input type='checkbox' id='tfcheck$x' name='tfcheck$x' value='".$_POST["tfcheck$x"]."' ".$_POST["tfcheck$x"]." onClick=\"cambiocheck('tarifa','$x');\">
+													<label for='tfcheck$x'></label>
+												<div>
+											</td>
 
-								if($rowAsignacion[1] == 'S'){$_POST['consumo'][$x] = $rowAsignacion[1];}
-								else {$_POST['consumo'][$x] = 'N';}
-
-								$_POST['medidor'][$x] = $rowAsignacion[2];
-
-								echo"
-									<input type='hidden' name='cargoFijo[]' value='".$_POST['cargoFijo'][$x]."'>
-									<input type='hidden' name='consumo[]' value='".$_POST['consumo'][$x]."'>
-								";
-
-								if($_POST['cargoFijo'][$x] == 'S'){$_POST["cfcheck$x"] = 'checked';}
-								else {$_POST["cfcheck$x"] = '';}
-								if($_POST['consumo'][$x] == 'S'){$_POST["cscheck$x"] = 'checked';}
-								else {$_POST["cscheck$x"] = '';}
-						?>
-								<tr class='<?php echo $iter ?>' style='text-transform:uppercase; text-align:center;'>
-									<td><?php echo $rowServicios[0] ?></td>
-									<td><?php echo $rowServicios[1] ?></td>
-						<?php
-								echo "
-									<td>
-										<div class='rcheck2' style='align-items: center;  display: flex; justify-content: center; !important'>
-											<input type='checkbox' id='cfcheck$x' name='cfcheck$x' value='".$_POST["cfcheck$x"]."' ".$_POST["cfcheck$x"]." onClick=\"cambiocheck('cargoFijo','$x');\">
-											<label for='cfcheck$x'></label>
-										<div>
-									</td>
-
-									<td>
-										<div class='rcheck2' style='align-items: center;  display: flex; justify-content: center; !important'>
-											<input type='checkbox' id='cscheck$x' name='cscheck$x' value='".$_POST["cscheck$x"]."' ".$_POST["cscheck$x"]." onClick=\"cambiocheck('consumo','$x');\">
-											<label for='cscheck$x'></label>
-										<div>
-									</td>
-
-									<td>
-										<input type='text' name='medidor[]' value='".$_POST['medidor'][$x]."' style='text-align:center;'>
-									</td>
-								</tr>";
+											<td>
+												<input type='text' name='medidor[]' value='".$_POST['medidor'][$x]."' style='text-align:center;'>
+											</td>
+										</tr>";
 
 
-								$aux = $iter;
-								$iter = $iter2;
-								$iter2 = $aux;	
-								$x++;
-							}
-						?>
-					</table>
+										$aux = $iter;
+										$iter = $iter2;
+										$iter2 = $aux;	
+										$x++;
+									}
+								?>
+							</table>
+						</div>
+					</div>
+
+					<div class="tab">
+						<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?>/>
+						<label for="tab-2">Historico Lecturas</label>
+
+						<div class="content" style="overflow:hidden">
+							<table class="inicio grande">
+								<tr>
+									<td class="titulos" colspan="6">.: Lecturas Usuario</td>
+								</tr>
+
+								<tr class="titulos2" style='text-align:center;'>
+									<td style="width: 10%;">Código Servicio</td>
+									<td style="width: 30%;">Nombre Servicio</td>
+									<td style="width: 10%">Lectura Anterior</td>
+									<td style="width: 10%">Lectura Actual</td>
+									<td style="width: 10%">Consumo</td>
+								</tr>
+
+								<?php
+									$sqlServicios = "SELECT id, nombre FROM srvservicios WHERE estado = 'S' AND unidad_medida <> 'GASTOS DE OPERACION' ORDER BY id ASC";
+									$resServicios = mysqli_query($linkbd,$sqlServicios);
+				
+									$iter = 'saludo1a';
+									$iter2 = 'saludo2';
+									$filas = 1;
+									$x = 0;
+				
+									echo"
+										<input type='hidden' name='lecturaAct[]' value='".$_POST['lecturaAct'][$x]."'>
+										<input type='hidden' name='lecturaAnt[]' value='".$_POST['lecturaAnt'][$x]."'>
+										<input type='hidden' name='consumoAct[]' value='".$_POST['consumoAct'][$x]."'>
+									";
+									while($rowServicios = mysqli_fetch_row($resServicios))
+									{
+								?>
+										<tr class='<?php echo $iter ?>' style='text-transform:uppercase; text-align:center;'>
+											<td><?php echo $rowServicios[0] ?></td>
+											<td><?php echo $rowServicios[1] ?></td>
+								<?php
+										echo "
+											<td>
+												<input type='text' name='lecturaAnt[]' value='".$_POST['lecturaAnt'][$x]."' style='text-align:center;' readonly>
+											</td>
+
+											<td>
+												<input type='text' name='lecturaAct[]' value='".$_POST['lecturaAct'][$x]."' style='text-align:center;'>
+											</td>
+
+											<td>
+												<input type='text' name='consumoAct[]' value='".$_POST['consumoAct'][$x]."' style='text-align:center;'>
+											</td>
+										</tr>";
+
+
+										$aux = $iter;
+										$iter = $iter2;
+										$iter2 = $aux;	
+										$x++;
+									}
+								?>
+							</table>
+						</div>
 				</div>
+
+				
  
 			</div>
 
 			<?php
 				if($_POST['cambio'] == '2')
 				{
-					$codigo = "'$_POST[codUsuario]'";
-					$validaCodigo = validaCodigoUsuario($codigo);					
+					$codigo = "'$_POST[busqueda_cliente]'";
+					$validaCodigo = validaCodigoUsuario($codigo);		
+
 					if($validaCodigo == 'S')
 					{
-						echo "<script>redirige();</script>";
+						$h = encontrarIdClienteCodUsuario($_POST['busqueda_cliente']);
+						echo "<script>redirige($h);</script>";
 					}
 					else
 					{
-						echo"<script>despliegamodalm('visible','2','No se encontro usuario');</script>";
+						echo"<script>despliegamodalm('visible','2','No se encontro a este usuario');</script>";
 					}
 				}
 
 				if($_POST['oculto'] == '2')
 				{
-					$sqlCliente = "UPDATE srvclientes SET cod_catastral = '$_POST[codCastastral]', id_tercero = '$_POST[id_tercero]', id_estrato = '$_POST[id_estrato]', id_barrio = '$_POST[id_barrio]', id_ruta = '$_POST[id_ruta]', codigo_ruta = '$_POST[codigoRuta]', id_zona = '$_POST[id_zona]', id_lado = '$_POST[id_lado]' WHERE id = '$_POST[id_cliente]'";
-					mysqli_query($linkbd,$sqlCliente);
-
-					$sqlDireccion = "UPDATE srvdireccion_cliente SET direccion = '$_POST[direccion]' WHERE id_cliente = '$_POST[id_cliente]'";
-					mysqli_query($linkbd,$sqlDireccion);
-
-
-					if(mysqli_query($linkbd,$sqlCliente)) 
+					if($_POST['codUsuario'] == $_POST['cod_usuario_act'])
 					{
-						echo "
-							<script>
-								despliegamodalm('visible','1','Se ha Editado con Exito');
-							</script>";
-					}
-					else 
-						{
-							echo"
-								<script>
-									despliegamodalm('visible','2','No se pudo ejecutar la peticion');
-								</script>";
+						$sqlCliente = "UPDATE srvclientes SET cod_catastral = '$_POST[codCastastral]', id_tercero = '$_POST[id_tercero]', id_estrato = '$_POST[id_estrato]', id_barrio = '$_POST[id_barrio]', id_ruta = '$_POST[id_ruta]', codigo_ruta = '$_POST[codigoRuta]', id_zona = '$_POST[id_zona]', id_lado = '$_POST[id_lado]' WHERE id = '$_POST[id_cliente]'";
+						mysqli_query($linkbd,$sqlCliente);
+
+						$sqlDireccion = "UPDATE srvdireccion_cliente SET direccion = '$_POST[direccion]' WHERE id_cliente = '$_POST[id_cliente]'";
+						mysqli_query($linkbd,$sqlDireccion);
+
+						$sqlEliminasServicios = "DELETE FROM srvasignacion_servicio WHERE id_clientes = '$_POST[id_cliente]'";
+						mysqli_query($linkbd,$sqlEliminasServicios);
+
+
+						$sql = "SELECT MIN(id) FROM srvservicios ORDER BY id ASC";
+						$res = mysqli_query($linkbd,$sql);
+						$row = mysqli_fetch_row($res);
+
+						$servicio = $row[0];
+
+						for ($x=0; $x < count($_POST['cargoFijo']); $x++) 
+						{ 
+							$sqlAsigna = "INSERT INTO srvasignacion_servicio (id_clientes, id_servicio, id_medidor, tarifa_medidor, cargo_fijo, consumo, estado) VALUES ('$_POST[id_cliente]', '$servicio', '".$_POST['medidor'][$x]."', '".$_POST['tarifa'][$x]."', '".$_POST['cargoFijo'][$x]."', '".$_POST['consumo'][$x]."', 'S')";
+							mysqli_query($linkbd,$sqlAsigna);
+
+							$servicio++;
 						}
 
+
+						$sql2 = "SELECT MIN(id) FROM srvservicios WHERE unidad_medida <> 'GASTOS DE OPERACION' ORDER BY id ASC";
+						$res2 = mysqli_query($linkbd,$sql2);
+						$row2 = mysqli_fetch_row($res2);
+
+						$servicio2 = $row2[0];
+
+						for ($x=0; $x < count($_POST['lecturaAct']); $x++) 
+						{ 
+							$sqlLectura1 = "UPDATE srvlectura SET lectura_medidor = '".$_POST['lecturaAct'][$x]."', consumo = '".$_POST['consumoAct'][$x]."' WHERE corte = $corteActual AND id_cliente = '$_POST[id_cliente]' AND id_servicio = '$servicio2'";
+							mysqli_query($linkbd,$sqlLectura1);
+
+							$servicio2++;
+						}
+						
+						if(mysqli_query($linkbd,$sqlCliente)) 
+						{
+							echo "<script>despliegamodalm('visible','1','Se ha Editado con Exito');</script>";
+						}
+						else 
+						{
+							echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";
+						}
+					}
+					else
+					{
+						$query = "SELECT cod_usuario FROM srvclientes WHERE cod_usuario = '$_POST[codUsuario]'";
+						$resp = mysqli_query($linkbd,$query);
+						$row = mysqli_num_rows($resp);
+
+						if($row == 0)
+						{
+							$sqlCliente = "UPDATE srvclientes SET cod_catastral = '$_POST[codCastastral]', id_tercero = '$_POST[id_tercero]', id_estrato = '$_POST[id_estrato]', id_barrio = '$_POST[id_barrio]', id_ruta = '$_POST[id_ruta]', codigo_ruta = '$_POST[codigoRuta]', id_zona = '$_POST[id_zona]', id_lado = '$_POST[id_lado]', cod_usuario = '$_POST[codUsuario]' WHERE id = '$_POST[id_cliente]'";
+							mysqli_query($linkbd,$sqlCliente);
+
+							$sqlDireccion = "UPDATE srvdireccion_cliente SET direccion = '$_POST[direccion]' WHERE id_cliente = '$_POST[id_cliente]'";
+							mysqli_query($linkbd,$sqlDireccion);
+
+							$sqlEliminasServicios = "DELETE FROM srvasignacion_servicio WHERE id_clientes = '$_POST[id_cliente]'";
+							mysqli_query($linkbd,$sqlEliminasServicios);
+
+
+							$sql = "SELECT MIN(id) FROM srvservicios ORDER BY id ASC";
+							$res = mysqli_query($linkbd,$sql);
+							$row = mysqli_fetch_row($res);
+
+							$servicio = $row[0];
+
+							for ($x=0; $x < count($_POST['cargoFijo']); $x++) 
+							{ 
+								$sqlAsigna = "INSERT INTO srvasignacion_servicio (id_clientes, id_servicio, id_medidor, tarifa_medidor, cargo_fijo, consumo, estado) VALUES ('$_POST[id_cliente]', '$servicio', '".$_POST['medidor'][$x]."', '".$_POST['tarifa'][$x]."', '".$_POST['cargoFijo'][$x]."', '".$_POST['consumo'][$x]."', 'S')";
+								mysqli_query($linkbd,$sqlAsigna);
+
+								$servicio++;
+							}
+
+							$sql2 = "SELECT MIN(id) FROM srvservicios WHERE unidad_medida <> 'GASTOS DE OPERACION' ORDER BY id ASC";
+							$res2 = mysqli_query($linkbd,$sql2);
+							$row2 = mysqli_fetch_row($res2);
+
+							$servicio2 = $row2[0];
+
+							for ($x=0; $x < count($_POST['lecturaAct']); $x++) 
+							{ 
+								$sqlLectura1 = "UPDATE srvlectura SET lectura_medidor = '".$_POST['lecturaAct'][$x]."', consumo = '".$_POST['consumoAct'][$x]."' WHERE corte = $corteActual AND id_cliente = '$_POST[id_cliente]' AND id_servicio = '$servicio2'";
+								mysqli_query($linkbd,$sqlLectura1);
+
+								$servicio2++;
+							}
+							
+							if(mysqli_query($linkbd,$sqlCliente)) 
+							{
+								echo "<script>despliegamodalm('visible','1','Se ha Editado con Exito');</script>";
+							}
+							else 
+							{
+								echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";
+							}
+						}
+						else
+						{
+							echo "<script>despliegamodalm('visible', '2', 'Codigo de usuario ya esta en uso.');</script>";
+						}
+					}
 				}
 			?>
 

@@ -91,6 +91,7 @@
     function buscaNombreTerceroConId($id)
     {
         $linkbd = conectar_v7();
+        $linkbd -> set_charset("utf8"); 
         $nombre = '';
 
         $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE id_tercero = $id ";
@@ -213,6 +214,20 @@
         }
 
         return $existe;
+    }
+
+    function encontrarIdClienteCodUsuario($codigoUsuario)
+    {
+        $linkbd = conectar_v7();
+        $id = "";
+
+        $sqlCliente = "SELECT id FROM srvclientes WHERE cod_usuario = $codigoUsuario";
+        $resCliente = mysqli_query($linkbd,$sqlCliente);
+        $rowCliente = mysqli_fetch_row($resCliente);
+
+        $id = $rowCliente[0];
+
+        return $id;
     }
 
     function encuentraDireccionConIdCliente($id)

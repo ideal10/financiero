@@ -128,7 +128,7 @@
 						<select name="idCorte" id="idCorte" class="orderby" style="width:98%;height:30px;align-content:center;" onchange="actualizar()">
 							<option value="-1">Seleccione Corte</option>
 							<?php
-								$sqlCorte= "SELECT numero_corte,fecha_inicial,fecha_final,fecha_limite_pago,fecha_impresion,servicio FROM srvcortes ORDER BY numero_corte DESC";
+								$sqlCorte= "SELECT numero_corte,fecha_inicial,fecha_final,fecha_limite_pago,fecha_impresion,servicio FROM srvcortes WHERE numero_corte > 0 ORDER BY numero_corte DESC";
 								$respCorte = mysqli_query($linkbd,$sqlCorte);
 								while ($rowCorte =mysqli_fetch_row($respCorte))
 								{

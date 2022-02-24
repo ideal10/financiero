@@ -355,7 +355,7 @@
 
 						$facturaInicial = $rowMAXCorte[0] + 1;
 
-						$sqlCliente = "SELECT id, id_tercero, id_estrato FROM srvclientes WHERE estado = 'S' ORDER BY id_ruta ASC, codigo_ruta ASC";
+						$sqlCliente = "SELECT id, id_tercero, id_estrato, zona_uso FROM srvclientes WHERE estado = 'S' ORDER BY id_ruta ASC, codigo_ruta ASC";
 						$respCliente = mysqli_query($linkbd,$sqlCliente);
 						
 						$totalClientes = mysqli_num_rows($respCliente); //total Clientes
@@ -456,7 +456,7 @@
 												$subsidioCargoFijo = 0;
 												$contribucionCargoFijo = 0;
 
-												$sqlCargoFijo = "SELECT costo_unidad, subsidio, contribucion FROM srvcargo_fijo WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowCliente[2]' AND estado = 'S'";
+												$sqlCargoFijo = "SELECT costo_unidad, subsidio, contribucion FROM srvcargo_fijo WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowCliente[2]' AND zona_uso = '$rowCliente[3]' AND estado = 'S'";
 												$resCargoFijo = mysqli_query($linkbd,$sqlCargoFijo);
 												$rowCargoFijo = mysqli_fetch_row($resCargoFijo);
 
@@ -516,7 +516,7 @@
 														$respLectura = mysqli_query($linkbd,$sqlLectura);
 														$rowLectura = mysqli_fetch_row($respLectura);
 				
-														$sqlTarifas = "SELECT rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowCliente[2]' AND estado = 'S'";
+														$sqlTarifas = "SELECT rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowCliente[2]' AND zona_uso = '$rowCliente[3]' AND estado = 'S'";
 														$resTarifas = mysqli_query($linkbd,$sqlTarifas);
 														while ($rowTarifas = mysqli_fetch_row($resTarifas))
 														{	

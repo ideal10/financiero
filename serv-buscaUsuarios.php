@@ -24,9 +24,9 @@
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script>
-			function editaUsuario(codUsuario)
+			function editaUsuario(id)
 			{
-				location.href="serv-editaUsuario.php?codUsuario="+codUsuario;
+				location.href="serv-editaUsuario.php?id="+id;
 			}
 
 		</script>
@@ -205,7 +205,7 @@
                 <div class="subpantalla" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden">
 					<table class='inicio'>
 						<tr>
-							<td colspan='9' class='titulos'>.: Resultados Busqueda: <label style='float:right;'><img src='imagenes/sema_verdeON.jpg' style='width:16px'/> Usuario activo &nbsp;&nbsp;&nbsp;<img src='imagenes/sema_rojoON.jpg' style='width:16px'/> Usuario desactivado&nbsp;&nbsp;&nbsp;</label></td>
+							<td colspan='10' class='titulos'>.: Resultados Busqueda: <label style='float:right;'><img src='imagenes/sema_verdeON.jpg' style='width:16px'/> Usuario activo &nbsp;&nbsp;&nbsp;<img src='imagenes/sema_rojoON.jpg' style='width:16px'/> Usuario desactivado&nbsp;&nbsp;&nbsp;</label></td>
 							    <td class='submenu'>
                                     <select name='renumres' id='renumres' onChange='cambionum();' style='width:100%' class='centrarSelect'>
                                         <option class='centrarOption' value='10' <?php if (@$_POST['renumres']=='10'){echo 'selected';} ?>>10</option>
@@ -223,6 +223,7 @@
 						</tr>
 
 						<tr class="titulos2" style='text-align:center;'>
+							<td>ID</td>
 							<td>Código Usuario</td>
 							<td>Código Catastral</td>
 							<td>Nombre Suscriptor</td>
@@ -264,7 +265,8 @@
 							$estrato = buscarNombreEstrato($row[12]);
 							$codigoUsuario = "'$row[11]'";
                     ?>
-							<tr class='<?php echo $iter ?>' ondblclick="editaUsuario(<?php echo $codigoUsuario; ?>)" style='text-transform:uppercase; <?php echo $estilo ?>; text-align:center;'>
+							<tr class='<?php echo $iter ?>' ondblclick="editaUsuario(<?php echo $row[0]; ?>)" style='text-transform:uppercase; <?php echo $estilo ?>; text-align:center;'>
+								<td><?php echo $row[0] ?></td>
 								<td><?php echo $row[11] ?></td>
 								<td><?php echo $row[1] ?></td>
 								<td><?php echo $nombreCompleto ?></td>

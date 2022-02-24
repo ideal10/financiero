@@ -68,6 +68,7 @@
 						if (@$_POST['codnom']!=""){$crit1 = "WHERE CONCAT_WS(' ', ES.id, ES.descripcion) LIKE '%$_POST[codnom]%'";}
 
 						$sqlEstrato = "SELECT ES.id, ES.descripcion, TU.nombre, UZ.nombre FROM srvestratos AS ES INNER JOIN srvtipo_uso AS TU ON ES.tipo = TU.id INNER JOIN srvusozona AS UZ ON ES.uso = UZ.id $crit1 ORDER BY ES.id";
+						echo $sqlEstrato;
 						$resEstrato = mysqli_query($linkbd,$sqlEstrato);
 						$encontrados = mysqli_num_rows($resEstrato);
 
