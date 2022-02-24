@@ -357,7 +357,7 @@
                             mysql_query($sqlr,$linkbd);
                             for($x=0;$x<count($_POST['atercero']);$x++)
                             {
-                                $sqlr = "INSERT INTO tesocontabilizacajamenor_det (id_cajamenor,tercero,detalle,cc,valor,conceptocontable,estado,cuenta_caja) VALUES ($_POST[codigo],'".$_POST['atercero'][$x]."','".$_POST['adetalle'][$x]."','".$_POST['acc'][$x]."','".$_POST['avalor'][$x]."','".$_POST['acuenta'][$x]."','1','".$_POST['acuentaCaja'][$x]."')";
+                                $sqlr = "INSERT INTO tesocontabilizacajamenor_det (id_cajamenor,tercero,detalle,cc,valor,conceptocontable,estado,cuenta_cja) VALUES ($_POST[codigo],'".$_POST['atercero'][$x]."','".$_POST['adetalle'][$x]."','".$_POST['acc'][$x]."','".$_POST['avalor'][$x]."','".$_POST['acuenta'][$x]."','1','".$_POST['acuentaCaja'][$x]."')";
                                 if (!mysql_query($sqlr,$linkbd)){echo"<script>despliegamodalm('visible','2','Error no se almaceno en tesocontabilizacajamenor_det');</script>";$cont=$cont+1;}
                                 else
                                 {
