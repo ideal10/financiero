@@ -775,14 +775,14 @@
 									for($x = 0; $x < $conta; $x++)
 									{
 										$idnompresu = selconsecutivo('humnom_presupuestal','id');
-										$incuentap = $_POST['rubrosp'][$rb];
-										$valorrubros = $_POST['vrubrosp'][$rb];
-										$infuentes = $_POST['fuente'][$rb];
-										$numproy = $_POST['nproyecto'][$rb];
-										$valbpin = $_POST['valbpinc'][$rb];
-										$valindicaro = $_POST['valindicadorc'][$rb];
-										$valtipogasto = substr($_POST['rubrosp'][$rb],0,3);
-										$valsecpresu = $_POST['secpresu'][$rb];
+										$incuentap = $_POST['rubrosp'][$x;
+										$valorrubros = $_POST['vrubrosp'][$x];
+										$infuentes = $_POST['fuente'][$x];
+										$numproy = $_POST['nproyecto'][$x];
+										$valbpin = $_POST['valbpinc'][$x];
+										$valindicaro = $_POST['valindicadorc'][$x];
+										$valtipogasto = substr($_POST['rubrosp'][$x],0,3);
+										$valsecpresu = $_POST['secpresu'][$x];
 										$sqlhum_presu = "INSERT INTO humnom_presupuestal (id_nom, cuenta, valor, estado, fuente, proyecto, medio_pago, id, producto, indicador, bpin, tipo_gasto, seccion_presupuestal, vigencia_gasto, divipola, chip) VALUES ('$numnomi', '$incuentap', '$valorrubros', 'S', '$infuentes', '$numproy', 'CSF', '$idnompresu', '', '$valindicaro', '$valbpin', '$valtipogasto', '$valsecpresu','1','','')";
 										mysqli_query($linkbd,$sqlhum_presu);
 									}
@@ -800,14 +800,14 @@
 										$conta = count($_POST['rubrosp']);
 										for($x = 0; $x < $conta; $x++)
 										{
-											$incuentap = $_POST['rubrosp'][$rb];
-											$valorrubros = $_POST['vrubrosp'][$rb];
-											$infuentes = $_POST['fuente'][$rb];
-											$numproy = $_POST['nproyecto'][$rb];
-											$valbpin = $_POST['valbpinc'][$rb];
-											$valindicaro = $_POST['valindicadorc'][$rb];
-											$valtipogasto = substr($_POST['rubrosp'][$rb],0,3);
-											$valsecpresu = $_POST['secpresu'][$rb];
+											$incuentap = $_POST['rubrosp'][$x];
+											$valorrubros = $_POST['vrubrosp'][$x];
+											$infuentes = $_POST['fuente'][$x];
+											$numproy = $_POST['nproyecto'][$x];
+											$valbpin = $_POST['valbpinc'][$x];
+											$valindicaro = $_POST['valindicadorc'][$x];
+											$valtipogasto = substr($_POST['rubrosp'][$x],0,3);
+											$valsecpresu = $_POST['secpresu'][$x];
 											
 											$sqlcdp_det = "INSERT INTO ccpetcdp_detalle (id_cdpdetalle, vigencia, consvigencia, cuenta, productoservicio, fuente, valor, estado, saldo, saldo_liberado, tipo_mov, indicador_producto, medio_pago, proyecto, codigo_vigenciag, codigo_politicap, bpim, seccion_presupuestal, tipo_gasto, divipola, chip) VALUES (null, '$vigencia', '$numcdp', '$incuentap', '', '$infuentes', '$valorrubros', 'S', '0', '0', '201', '$valindicaro', 'CSF', '$numproy', '1', '$productoservicio[3]', '$productoservicio[4]')";
 											mysqli_query($linkbd,$sqlcdp_det);
