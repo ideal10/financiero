@@ -2,6 +2,7 @@
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require"comun.inc";
 	require"funciones.inc";
+	require 'funcionesnomima.inc';
 	session_start();
 	$listatipopago=unserialize($_POST['lista_tipopago']);
 	$listatcodigofuncionario=unserialize($_POST['lista_codigofuncionario']);
@@ -120,15 +121,9 @@
 	$i=3;
 	for($ii=0;$ii<count ($listaempleados);$ii++)
 	{	
-		$nomfuncionario=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$listaempleados[$ii]);
-		if($listatipopago[$ii]=='NN'){$tipopa='NETO TOTAL';}
-		else
-		{
-			$sqlt="SELECT nombre FROM humvariables WHERE codigo='$listatipopago[$ii]'";
-			$rest = mysql_query($sqlt,$linkbd);
-			$rowt=mysql_fetch_row($rest);
-			$tipopa=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$rowt[0]);
-		}
+		$nomfuncionario = $listaempleados[$ii];
+		if($listatipopago[$ii] == 'NN'){$tipopa = 'NETO TOTAL';}
+		else{$tipopa = nombrevariblespagonomina($listatipopago[$ii]);}
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $tipopa, PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("B$i", $listadocumentos[$ii], PHPExcel_Cell_DataType :: TYPE_STRING)

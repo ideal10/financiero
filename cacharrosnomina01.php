@@ -74,9 +74,12 @@
 							<option value="">....</option>
 							<option value='1' <?php if(@$_POST['selecob']=='1'){echo "SELECTED";}?>>1: Recalcular Salud y Pension (ingresar No Nomina)</option>
 							<option value='2' <?php if(@$_POST['selecob']=='2'){echo "SELECTED";}?>>2: Recalcular Parafiscales (ingresar No Nomina)</option>
-							<option value='3' <?php if(@$_POST['selecob']=='3'){echo "SELECTED";}?>>3: Recalcular Presupuesto (ingresar No Nomina)</option>
-							<option value='4' <?php if(@$_POST['selecob']=='4'){echo "SELECTED";}?>>4: Agregar Fuente a egresos de nomina (ingresar egreso ini y egreso fin)</option>
-							<option value='5' <?php if(@$_POST['selecob']=='5'){echo "SELECTED";}?>>5: Agregar indicador producto en presupuesto nomina (ingresar SI en ini)</option>
+							<option value='3' <?php if(@$_POST['selecob']=='3'){echo "SELECTED";}?>>3: Recalcular Cuentas Nomina (ingresar No Nomina)</option>
+							<option value='4' <?php if(@$_POST['selecob']=='4'){echo "SELECTED";}?>>4: Recalcular Presupuesto (ingresar No Nomina)</option>
+							<option value='5' <?php if(@$_POST['selecob']=='5'){echo "SELECTED";}?>>5: Recalcular Descuentos Nomina (ingresar No Nomina)</option>
+							<option value='7' <?php if(@$_POST['selecob']=='7'){echo "SELECTED";}?>>7: Agregar cod usuario y tipo a descuentos nomina (ingresar No Nomina inicio y fin)</option>
+							<option value='8' <?php if(@$_POST['selecob']=='8'){echo "SELECTED";}?>>8: Agregar Fuente a egresos de nomina (ingresar egreso ini y egreso fin)</option>
+							<option value='9' <?php if(@$_POST['selecob']=='9'){echo "SELECTED";}?>>9: Agregar indicador producto en presupuesto nomina (ingresar SI en ini)</option>
 						</select>
 					<td style="padding-bottom:5px" colspan="2"><em class="botonflecha" onClick="procesos();">Correr</em></td>
 					<td></td>
@@ -85,7 +88,7 @@
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
 			<div class="subpantalla" style="height:68.5%; width:99.6%;overflow-x:hidden" id="divdet">
 			<?php
-				if(@$_POST['oculto']==2)
+				if($_POST['oculto'] == 2)
 				{
 					switch ($_POST['selecob'])
 					{
@@ -497,7 +500,75 @@
 							}
 							else{echo "<h3 class='example1'>Error agrega numero de nomina en inicio</h3>";}
 						}break;
-						case '3':	//Recalcular presupuesto
+						case '3':	//Recalcular Cuentas Nomina
+						{
+							if($_POST['varini'] != '')
+							{
+								echo"
+								<div class='content' style='overflow-x:hidden'>
+										<table class='inicio'>
+											<tr class='titulos'>
+												<td>Funcionario</td>
+												<td>Tipo</td>
+												<td>Cuenta</td>
+												<td>Fuente</td>
+												<td>Programatico</td>
+												<td>Bpin</td>
+												<td>Proyecto</td>
+												<td>Sec. Presupuestal</td>
+											</tr>";
+								$numnomina = $_POST['varini'];
+								$sql = "SELECT id, idfuncionario, tipopago FROM humnomina_det WHERE id_nom='$numnomina'";
+								$resp = mysqli_query($linkbd,$sql);
+								while ($row = mysqli_fetch_row($resp))
+								{
+									$nombrefun = itemfuncionarios($row[1],'7');
+									$nomtipopago = nombrevariblespagonomina($row[2]);
+									$tipopresupuesto = buscartipovinculacion($numnomina, $row[2], $row[1]);
+									$cuantapresu = buscarcuentanuevocatalogo1($row[2],$tipopresupuesto[0]);
+									$secpresu = itemfuncionarios($row[1],'42');
+									if($tipopresupuesto[0] == 'IN' || $tipopresupuesto[0] == 'IT')
+									{
+										$fuente = $programatico = $proyecto = '';
+										$fuente = itemfuncionarios($row[1],'44');
+										$programatico = itemfuncionarios($row[1],'43');
+										$proyecto = itemfuncionarios($row[1],'31');
+										$bpim = nombrebpim($proyecto);
+									}
+									else
+									{
+										$bpim = $programatico = $proyecto = $fuente = '';
+										$sqlvg = "SELECT vigencia FROM humnomina WHERE id_nom='$numnomina'";
+										$resvg = mysqli_query($linkbd,$sqlvg);
+										$rowvg = mysqli_fetch_row($resvg);
+										$sqlfu = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$rowvg[0]'";
+										$resfu = mysqli_query($linkbd,$sqlfu);
+										$rowfu = mysqli_fetch_row($resfu);
+										$fuente = $rowfu[0];
+									}
+									echo "
+									<tr>
+										<td>($row[1]) $nombrefun</td>
+										<td>($row[2]) $nomtipopago</td>
+										<td>$cuantapresu</td>
+										<td>$fuente</td>
+										<td>$programatico</td>
+										<td>$bpim</td>
+										<td>$proyecto</td>
+										<td>$secpresu</td>
+									</tr>";
+									if($_POST['varfin'] == 'SI')
+									{
+										$sqlup = "UPDATE humnomina_det SET fuente = '$fuente', indicador_producto = '$programatico', bpin = '$bpim', productoservicio = '', medio_pago = 'CSF', codigo_politicap = '1', tipo_mov = '201', proyecto = '$proyecto', seccion_presupuestal = '$secpresu', cuenta_presu = '$cuantapresu' WHERE id = '$row[0]'";
+										$resup = mysqli_query($linkbd,$sqlup);
+									}
+								}
+								echo"
+									</table>
+								</div>";
+							}
+						}break;
+						case '4':	//Recalcular presupuesto
 						{
 							if($_POST['varini'] != '')
 							{
@@ -522,7 +593,7 @@
 								$cont = 0;
 								$sqlrt = "SELECT idfuncionario, tipopago, totaldev, saludemp, pensionemp, tipofondopension, arp, cajacf, sena, icbf, instecnicos, esap FROM humnomina_det WHERE id_nom='".$_POST['varini']."'";
 								$respt = mysqli_query($linkbd,$sqlrt);
-								while ($rowt = mysqli_fetch_row($respt)) 
+								while ($rowt = mysqli_fetch_row($respt))
 								{
 									$cont++;
 									$tipopresupuesto = buscartipovinculacion($_POST['varini'], $rowt[1], $rowt[0]);
@@ -760,7 +831,46 @@
 								}
 							}
 						}break;
-						case '4':	//
+						case '5':	//Recalcular Descuentos Nomina
+						{
+							if($_POST['varini'] != '')
+							{
+								$sql1 = "SELECT id_des, tipopago, cod_fun FROM humnominaretenemp WHERE id_nom = '".$_POST['varini']."'";
+								$res1 = mysqli_query($linkbd,$sql1);
+								while ($row1 = mysqli_fetch_row($res1))
+								{
+									$sql2 = "SELECT fuente, indicador_producto, bpin, proyecto, seccion_presupuestal, cuenta_presu FROM humnomina_det WHERE id_nom = '".$_POST['varini']."' AND tipopago = '$row1[1]' AND idfuncionario = '$row1[2]'";
+									$res2 = mysqli_query($linkbd,$sql2);
+									$row2 = mysqli_fetch_row($res2);
+									
+									$sql3 = "UPDATE humnominaretenemp SET fuente ='$row2[0]', indicador_producto = '$row2[1]', bpin = '$row2[2]', codigo_politicap = '1', tipo_mov = '201', proyecto = '$row2[3]', seccion_presupuestal = '$row2[4]', cuenta_presu = '$row2[5]' WHERE id_des = '$row1[0]'";
+									$res3 = mysqli_query($linkbd,$sql3);
+									$row3 = mysqli_fetch_row($res3);
+								}
+							}
+						}break;
+						case '7':	//Agregar cod usuario y tipo a descuentos nomina
+						{
+							if($_POST['varini'] != '' && $_POST['varfin'] != '')
+							{
+								for($x = $_POST['varini']; $x <= $_POST['varfin']; $x++)
+								{
+									$sql1 = "SELECT id, id_des FROM humnominaretenemp WHERE id_nom = '$x'";
+									$res1 = mysqli_query($linkbd,$sql1);
+									while ($row1 = mysqli_fetch_row($res1))
+									{
+										$sql2 = "SELECT tipopago, idfuncionario, id_retencion FROM humretenempleados WHERE id = '$row1[0]'";
+										$res2 = mysqli_query($linkbd,$sql2);
+										$row2 = mysqli_fetch_row($res2);
+
+										$sql3 = "UPDATE humnominaretenemp SET tipopago = '$row2[0]', cod_fun = '$row2[1]', idtercero = '$row2[2]' WHERE id_des = '$row1[1]'";
+										$res3 = mysqli_query($linkbd,$sql3);
+										$row3 = mysqli_fetch_row($res3);
+									}
+								}
+							}
+						}break;
+						case '8':	//
 						{
 							if($_POST['varini']!='' && $_POST['varfin']!='')
 							{
@@ -777,7 +887,7 @@
 								echo "<h3 class='example1'>Ajustes realizados</h3>";
 							}
 						}break;
-						case '5':	//
+						case '9':	//
 						{
 							if($_POST['varini']=='SI')
 							{

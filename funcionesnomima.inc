@@ -1,16 +1,16 @@
 <?php
 	function traercuentapresu2($tipo,$cc,$vigencia)//ANTIGUO PRESUPUESTO
 	{
-		$linkbd=conectar_v7();
-		$sqlr="SELECT cuentapres FROM humvariables_det WHERE codigo='$tipo' AND cc='$cc' AND estado='S' AND vigencia='$vigencia'";
-		$res= mysqli_query($linkbd,$sqlr);
-		$r=mysqli_fetch_row($res);
+		$linkbd = conectar_v7();
+		$sqlr = "SELECT cuentapres FROM humvariables_det WHERE codigo='$tipo' AND cc='$cc' AND estado='S' AND vigencia='$vigencia'";
+		$res = mysqli_query($linkbd,$sqlr);
+		$r = mysqli_fetch_row($res);
 		return $r[0];
 	}
 	function traercuentapresu($tipo,$cc,$vigencia,$sector)//ANTIGUO PRESUPUESTO
 	{
-		$linkbd=conectar_v7();
-		if($sector!='')
+		$linkbd = conectar_v7();
+		if($sector != '')
 		{
 			if($sector=='PR'){$tpf='privado';}
 			else {$tpf='publico';}
