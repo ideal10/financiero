@@ -259,6 +259,7 @@
                         $corteAnt = $_POST['corte'] - 1;
                         $x = 0;
                         $sqlLectura = "SELECT CL.id, CL.cod_usuario, CL.id_tercero, CL.id_ruta, CL.codigo_ruta, DC.direccion, LC.lectura_medidor, LC.consumo, LC.observacion FROM srvlectura AS LC INNER JOIN srvclientes AS CL ON LC.id_cliente = CL.id INNER JOIN srvdireccion_cliente AS DC ON DC.id_cliente = CL.id WHERE LC.corte = $_POST[corte] AND LC.id_servicio = $_POST[servicio] $crit1 ORDER BY CL.id_ruta ASC, CL.codigo_ruta ASC";
+                        echo $sqlLectura;
                         $resLectura = mysqli_query($linkbd,$sqlLectura);
                         while ($rowLectura = mysqli_fetch_row($resLectura)) 
                         {
