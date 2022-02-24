@@ -2,6 +2,7 @@
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require"comun.inc";
 	require"funciones.inc";
+	require 'funcionesnomima.inc';
 	session_start();
 	$listatipopago=unserialize($_POST['lista_tipopago']);
 	$listatcodigofuncionario=unserialize($_POST['lista_codigofuncionario']);
