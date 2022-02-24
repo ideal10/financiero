@@ -160,7 +160,7 @@ EOD;
 	$pdf->SetFont('times','B',10);
 	$pdf->Cell(18,5,'OBJETO: ',0,'L');
 	$pdf->SetFont('times','',10);
-	$pdf->MultiCell(262,5,''.$_POST['objeto'],0,'L',false,1,38,'',true,4,false,true,60,'T',false);
+	$pdf->MultiCell(252,5,''.$_POST['objeto'],0,'L',false,1,38,'',true,4,false,true,60,'T',false);
     
 	if(isset($_POST['detaller']))
 	{
