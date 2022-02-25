@@ -79,6 +79,11 @@ $numnovedad,$row[4],$_POST['tsueldo']<?php
 				}
 				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}
 			}
+			function cambiovigencia($fecha)
+			{
+				var fechat = document.getElementById("fc_1198971545").value.split('/');
+				document.getElementById("vigencia").value = fechat[2]
+			}
 		</script>
 		<?php 
 			titlepag();
@@ -317,21 +322,21 @@ $numnovedad,$row[4],$_POST['tsueldo']<?php
 					case 7:	$check6 = 'checked';break;
 				}
 			?>
-			<table  class="inicio" align="center" >
+			<table class="inicio ancho">
 				<tr>
 					<td class="titulos" colspan="8">:: Liquidar Nomina</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:3cm;">No Liquidaci&oacute;n:</td>
-					<td style="width:10%"><input type="text" name="idcomp" id="idcomp" value="<?php echo $_POST['idcomp'];?>" style="width:98%;height:30px;" readonly></td>
+					<td style="width:10%"><input type="text" name="idcomp" id="idcomp" value="<?php echo $_POST['idcomp'];?>" style="width:98%;" readonly></td>
 					<td class="tamano01" style="width:3cm;">Fecha:</td>
-					<td style="width:15%"><input type="text" name="fecha" value="<?php echo $_POST['fecha'];?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;height:30px;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"></td>
+					<td style="width:15%"><input type="text" name="fecha" value="<?php echo $_POST['fecha'];?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:100%;" onChange="cambiovigencia();" class="colordobleclik" onDblClick="displayCalendarFor('fc_1198971545');" autocomplete="off"></td>
 					<td class="tamano01" style="width:3cm;">Vigencia:</td> 
-					<td style="width:10%"><input type="text" name="vigencia" id="vigencia" value="<?php echo $_POST['vigencia']?>" style="width:98%;height:30px;" readonly></td>
+					<td style="width:10%"><input type="text" name="vigencia" id="vigencia" value="<?php echo $_POST['vigencia']?>" style="width:98%;" readonly></td>
 					<td class="tamano01" style="width:3cm;">No Preliquidaci&oacute;n:</td> 
 					<td>
-						<select name="idpreli" id="idpreli"  style="height:30px;" onChange="document.form2.submit();" >
+						<select name="idpreli" id="idpreli" onChange="document.form2.submit();" >
 							<option value="-1">Sel ...</option>
 							<?php
 								$sqlr="SELECT codigo,mes,vigencia FROM hum_prenomina T1 WHERE estado='S' AND num_liq='0' ORDER BY codigo DESC";

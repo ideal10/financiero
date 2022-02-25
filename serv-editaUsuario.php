@@ -138,6 +138,14 @@
 				}
 				document.form2.submit();
             }
+
+			function cambioConsumo(pos)
+			{
+				var ant = document.getElementsByName('lecturaAnt[]').item(pos).value;
+				var act = document.getElementsByName('lecturaAct[]').item(pos).value;
+				var consumo = act - ant;
+				document.getElementsByName('consumoAct[]').item(pos).value = consumo;
+			}
         </script>
                 
 	</head>
@@ -273,6 +281,13 @@
 
 						if($rowCorteAnt[0] != ''){$_POST['lecturaAnt'][$x] = $rowCorteAnt[0];}
 						else {$_POST['lecturaAnt'][$x] = 0;}
+
+						if($rowCorteAnt[1] != ''){$_POST['consumoAnt'][$x] = $rowCorteAnt[1];}
+						else {$_POST['consumoAnt'][$x] = 0;}
+
+						echo"
+							<input type='hidden' name='consumoAnt[]' value='".$_POST['consumoAnt'][$x]."'>
+						";
 
 						$x++;
 					}
@@ -417,7 +432,7 @@
 					</table>
 				</div>
 
-				<div class="tabscontra" style="height:70%; width:49%; float:left;">
+				<div class="tabscontra" style="height:50%; width:49%; float:left;">
 					<div class="tab">
 						<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?>/>
 						<label for="tab-1">Asignación Servicios</label>
@@ -518,11 +533,6 @@
 									$filas = 1;
 									$x = 0;
 				
-									echo"
-										<input type='hidden' name='lecturaAct[]' value='".$_POST['lecturaAct'][$x]."'>
-										<input type='hidden' name='lecturaAnt[]' value='".$_POST['lecturaAnt'][$x]."'>
-										<input type='hidden' name='consumoAct[]' value='".$_POST['consumoAct'][$x]."'>
-									";
 									while($rowServicios = mysqli_fetch_row($resServicios))
 									{
 								?>
@@ -532,11 +542,11 @@
 								<?php
 										echo "
 											<td>
-												<input type='text' name='lecturaAnt[]' value='".$_POST['lecturaAnt'][$x]."' style='text-align:center;' readonly>
+												<input type='text' name='lecturaAnt[]' value='".$_POST['lecturaAnt'][$x]."' style='text-align:center;'>
 											</td>
 
 											<td>
-												<input type='text' name='lecturaAct[]' value='".$_POST['lecturaAct'][$x]."' style='text-align:center;'>
+												<input type='text' name='lecturaAct[]' value='".$_POST['lecturaAct'][$x]."' style='text-align:center;' onblur='cambioConsumo($x);'>
 											</td>
 
 											<td>
@@ -578,7 +588,10 @@
 
 				if($_POST['oculto'] == '2')
 				{
-					if($_POST['codUsuario'] == $_POST['cod_usuario_act'])
+					$corteActual = buscaCorteActivo();
+					$corteAnterior = $corteActual - 1;
+
+					if($_POST['codUsuario'] === $_POST['cod_usuario_act'])
 					{
 						$sqlCliente = "UPDATE srvclientes SET cod_catastral = '$_POST[codCastastral]', id_tercero = '$_POST[id_tercero]', id_estrato = '$_POST[id_estrato]', id_barrio = '$_POST[id_barrio]', id_ruta = '$_POST[id_ruta]', codigo_ruta = '$_POST[codigoRuta]', id_zona = '$_POST[id_zona]', id_lado = '$_POST[id_lado]' WHERE id = '$_POST[id_cliente]'";
 						mysqli_query($linkbd,$sqlCliente);
@@ -589,6 +602,11 @@
 						$sqlEliminasServicios = "DELETE FROM srvasignacion_servicio WHERE id_clientes = '$_POST[id_cliente]'";
 						mysqli_query($linkbd,$sqlEliminasServicios);
 
+						$sqlEliminaLecturaAct = "DELETE FROM srvlectura WHERE corte = $corteActual AND id_cliente = '$_POST[id_cliente]'";
+						mysqli_query($linkbd,$sqlEliminaLecturaAct);
+
+						$sqlEliminaLecturaAnt = "DELETE FROM srvlectura WHERE corte = $corteAnterior AND id_cliente = '$_POST[id_cliente]'";
+						mysqli_query($linkbd,$sqlEliminaLecturaAct);
 
 						$sql = "SELECT MIN(id) FROM srvservicios ORDER BY id ASC";
 						$res = mysqli_query($linkbd,$sql);
@@ -613,10 +631,24 @@
 
 						for ($x=0; $x < count($_POST['lecturaAct']); $x++) 
 						{ 
-							$sqlLectura1 = "UPDATE srvlectura SET lectura_medidor = '".$_POST['lecturaAct'][$x]."', consumo = '".$_POST['consumoAct'][$x]."' WHERE corte = $corteActual AND id_cliente = '$_POST[id_cliente]' AND id_servicio = '$servicio2'";
+							$sqlLectura1 = "INSERT INTO srvlectura (corte, id_cliente, id_servicio, lectura_medidor, consumo) VALUES ($corteActual, '$_POST[id_cliente]', $servicio2, '".$_POST['lecturaAct'][$x]."', '".$_POST['consumoAct'][$x]."')";
 							mysqli_query($linkbd,$sqlLectura1);
 
 							$servicio2++;
+						}
+
+						$sql3 = "SELECT MIN(id) FROM srvservicios WHERE unidad_medida <> 'GASTOS DE OPERACION' ORDER BY id ASC";
+						$res3 = mysqli_query($linkbd,$sql3);
+						$row3 = mysqli_fetch_row($res3);
+
+						$servicio3 = $row3[0];
+
+						for ($x=0; $x < count($_POST['lecturaAnt']); $x++) 
+						{ 
+							$sqlLectura2 = "INSERT INTO srvlectura (corte, id_cliente, id_servicio, lectura_medidor, consumo) VALUES ($corteAnterior, '$_POST[id_cliente]', $servicio3, '".$_POST['lecturaAnt'][$x]."', '".$_POST['consumoAnt'][$x]."')";
+							mysqli_query($linkbd,$sqlLectura2);
+
+							$servicio3++;
 						}
 						
 						if(mysqli_query($linkbd,$sqlCliente)) 
@@ -645,6 +677,11 @@
 							$sqlEliminasServicios = "DELETE FROM srvasignacion_servicio WHERE id_clientes = '$_POST[id_cliente]'";
 							mysqli_query($linkbd,$sqlEliminasServicios);
 
+							$sqlEliminaLecturaAct = "DELETE FROM srvlectura WHERE corte = $corteActual AND id_cliente = '$_POST[id_cliente]'";
+							mysqli_query($linkbd,$sqlEliminaLecturaAct);
+
+							$sqlEliminaLecturaAnt = "DELETE FROM srvlectura WHERE corte = $corteAnterior AND id_cliente = '$_POST[id_cliente]'";
+							mysqli_query($linkbd,$sqlEliminaLecturaAct);
 
 							$sql = "SELECT MIN(id) FROM srvservicios ORDER BY id ASC";
 							$res = mysqli_query($linkbd,$sql);
@@ -668,10 +705,24 @@
 
 							for ($x=0; $x < count($_POST['lecturaAct']); $x++) 
 							{ 
-								$sqlLectura1 = "UPDATE srvlectura SET lectura_medidor = '".$_POST['lecturaAct'][$x]."', consumo = '".$_POST['consumoAct'][$x]."' WHERE corte = $corteActual AND id_cliente = '$_POST[id_cliente]' AND id_servicio = '$servicio2'";
+								$sqlLectura1 = "INSERT INTO srvlectura (corte, id_cliente, id_servicio, lectura_medidor, consumo) VALUES ($corteActual, $_POST[id_cliente], $servicio2, '".$_POST['lecturaAct'][$x]."', '".$_POST['consumoAct'][$x]."')";
 								mysqli_query($linkbd,$sqlLectura1);
 
 								$servicio2++;
+							}
+
+							$sql3 = "SELECT MIN(id) FROM srvservicios WHERE unidad_medida <> 'GASTOS DE OPERACION' ORDER BY id ASC";
+							$res3 = mysqli_query($linkbd,$sql3);
+							$row3 = mysqli_fetch_row($res3);
+
+							$servicio3 = $row3[0];
+
+							for ($x=0; $x < count($_POST['lecturaAnt']); $x++) 
+							{ 
+								$sqlLectura2 = "INSERT INTO srvlectura (corte, id_cliente, id_servicio, lectura_medidor, consumo) VALUES ($corteAnterior, $_POST[id_cliente], $servicio3, '".$_POST['lecturaAnt'][$x]."', '".$_POST['consumoAnt'][$x]."')";
+								mysqli_query($linkbd,$sqlLectura2);
+
+								$servicio3++;
 							}
 							
 							if(mysqli_query($linkbd,$sqlCliente)) 
