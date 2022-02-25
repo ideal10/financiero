@@ -705,7 +705,7 @@
 
 							for ($x=0; $x < count($_POST['lecturaAct']); $x++) 
 							{ 
-								$sqlLectura1 = "INSERT INTO srvlectura (corte, id_cliente, id_servicio, lectura_medidor, consumo) VALUES ($corteActual, $_POST[id_cliente], $servicio3, '".$_POST['lecturaAct'][$x]."', '".$_POST['consumoAct'][$x]."')";
+								$sqlLectura1 = "INSERT INTO srvlectura (corte, id_cliente, id_servicio, lectura_medidor, consumo) VALUES ($corteActual, $_POST[id_cliente], $servicio2, '".$_POST['lecturaAct'][$x]."', '".$_POST['consumoAct'][$x]."')";
 								mysqli_query($linkbd,$sqlLectura1);
 
 								$servicio2++;
