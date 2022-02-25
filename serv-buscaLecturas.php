@@ -249,7 +249,7 @@
 
                         if($_POST['ruta'] != '0')
                         {
-                            $crit1 = "AND CL.id_ruta = $_POST[ruta]";
+                            $crit1 = "AND C.id_ruta = $_POST[ruta]";
                         }
     
                         $sqlServicios = "SELECT nombre FROM srvservicios WHERE id = $_POST[servicio]";
@@ -258,16 +258,21 @@
     
                         $corteAnt = $_POST['corte'] - 1;
                         $x = 0;
-                        $sqlLectura = "SELECT CL.id, CL.cod_usuario, CL.id_tercero, CL.id_ruta, CL.codigo_ruta, DC.direccion, LC.lectura_medidor, LC.consumo, LC.observacion FROM srvlectura AS LC INNER JOIN srvclientes AS CL ON LC.id_cliente = CL.id INNER JOIN srvdireccion_cliente AS DC ON DC.id_cliente = CL.id WHERE LC.corte = $_POST[corte] AND LC.id_servicio = $_POST[servicio] $crit1 ORDER BY CL.id_ruta ASC, CL.codigo_ruta ASC";
-                        echo $sqlLectura;
+
+                        $sqlLectura = "SELECT DISTINCT L.id_cliente, L.lectura_medidor, L.consumo, L.observacion, C.id_tercero, C.id_ruta, C.codigo_ruta, C.cod_usuario FROM srvlectura AS L INNER JOIN srvclientes AS C ON L.id_cliente = C.id WHERE corte = $_POST[corte] AND id_servicio = $_POST[servicio] $crit1 ORDER BY C.id_ruta ASC, C.codigo_ruta ASC";
                         $resLectura = mysqli_query($linkbd,$sqlLectura);
+                        $encontrados = mysqli_num_rows($resLectura);
                         while ($rowLectura = mysqli_fetch_row($resLectura)) 
                         {
                             $sqlLecturaAnt = "SELECT lectura_medidor FROM srvlectura WHERE corte = $_POST[corte] AND id_servicio = $_POST[servicio] AND id_cliente = $rowLectura[0]";
                             $resLecturaAnt = mysqli_query($linkbd,$sqlLecturaAnt);
                             $rowLecturaAnt = mysqli_fetch_row($resLecturaAnt);
+
+                            $sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = $rowLectura[0]";
+                            $resDireccion = mysqli_query($linkbd,$sqlDireccion);
+                            $rowDireccion = mysqli_fetch_row($resDireccion);
     
-                            $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE id_tercero = '$rowLectura[2]' ";
+                            $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE id_tercero = '$rowLectura[4]' ";
                             $resTercero = mysqli_query($linkbd,$sqlTercero);
                             $rowTercero = mysqli_fetch_row($resTercero);
     
@@ -277,19 +282,19 @@
                                 else{$nombreCompleto = $rowTercero[4];}
                             }
     
-                            if($rowLectura[1] != ''){$_POST['codUsuarios'][$x] = $rowLectura[1];}
+                            if($rowLectura[7] != ''){$_POST['codUsuarios'][$x] = $rowLectura[7];}
                             else {$_POST['codUsuarios'][$x] = '';}
     
                             if($nombreCompleto != ''){$_POST['nombres'][$x] = $nombreCompleto;}
                             else {$_POST['nombres'][$x] = '';}
     
-                            if($rowLectura[3] != ''){$_POST['rutas'][$x] = $rowLectura[3];}
+                            if($rowLectura[5] != ''){$_POST['rutas'][$x] = $rowLectura[5];}
                             else {$_POST['rutas'][$x] = '';}
     
-                            if($rowLectura[4] != ''){$_POST['codigoRutas'][$x] = $rowLectura[4];}
+                            if($rowLectura[6] != ''){$_POST['codigoRutas'][$x] = $rowLectura[6];}
                             else {$_POST['codigoRutas'][$x] = '';}
     
-                            if($rowLectura[5] != ''){$_POST['direcciones'][$x] = $rowLectura[5];}
+                            if($rowDireccion[0] != ''){$_POST['direcciones'][$x] = $rowDireccion[0];}
                             else {$_POST['direcciones'][$x] = '';}
     
                             $_POST['servicios'][$x] = $rowServicios[0];
@@ -297,13 +302,13 @@
                             if($rowLecturaAnt[0] != ''){$_POST['lecturasAnt'][$x] = $rowLecturaAnt[0];}
                             else {$_POST['lecturasAnt'][$x] = '';}
     
-                            if($rowLectura[6] != ''){$_POST['lecturasAct'][$x] = $rowLectura[6];}
+                            if($rowLectura[1] != ''){$_POST['lecturasAct'][$x] = $rowLectura[1];}
                             else {$_POST['lecturasAct'][$x] = '';}
     
-                            if($rowLectura[7] != ''){$_POST['consumos'][$x] = $rowLectura[7];}
+                            if($rowLectura[2] != ''){$_POST['consumos'][$x] = $rowLectura[2];}
                             else {$_POST['consumos'][$x] = '';}
     
-                            if($rowLectura[8] != ''){$_POST['observaciones'][$x] = $rowLectura[8];}
+                            if($rowLectura[3] != ''){$_POST['observaciones'][$x] = $rowLectura[3];}
                             else {$_POST['observaciones'][$x] = '';}
     
                             echo"
@@ -329,6 +334,10 @@
                         <tr>
                             <td class="titulos" colspan="11">.: Lecturas Usuario</td>
                         </tr>
+
+                        <tr>
+							<td colspan='4'>Barrios Encontrados: <?php echo $encontrados ?></td>
+						</tr>
 
                         <tr class="titulos2" style='text-align:center;'>
                             <td style="width: 7%">Código usuario</td>
