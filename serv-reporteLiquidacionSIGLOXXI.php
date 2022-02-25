@@ -83,22 +83,22 @@
 				
 				<tr>
 					<td class="tamano01" style="width: 3cm;">Corte Liquidado:</td>
-                    <td>
+                    <td style="width: 20%;">
                         <select name="corte" id="corte" class="centrarSelect" style="width: 100%;" onchange="actualizar();">
                             <option value="-1" class="aumentarTamaño">SELECCIONE CORTE</option>
                             <?php
                                 $sql = "SET lc_time_names = 'es_ES'";
                                 mysqli_query($linkbd,$sql);
 
-								$sqlr = "SELECT numero_corte, UPPER(MONTHNAME(fecha_inicial)), UPPER(MONTHNAME(fecha_final)) FROM srvcortes";
+								$sqlr = "SELECT numero_corte, UPPER(MONTHNAME(fecha_inicial)), UPPER(MONTHNAME(fecha_final)), YEAR(fecha_inicial), YEAR(fecha_final) FROM srvcortes WHERE numero_corte > 0";
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row = mysqli_fetch_row($resp))
 								{
 									if(@ $_POST['corte'] == $row[0])
 									{
-										echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1] - $row[2]</option>";
+										echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[1] $row[3] - $row[2] $row[4]</option>";
 									}
-									else{echo "<option class='aumentarTamaño' value='$row[0]'>$row[0] - $row[1] - $row[2]</option>";}
+									else{echo "<option class='aumentarTamaño' value='$row[0]'>$row[1] $row[3] - $row[2] $row[4]</option>";}
 								}
 							?>
                         </select>
