@@ -364,7 +364,7 @@
                         <tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
                             <td>$row[0]</td>
-                            <td>".buscacuenta($row[0])."</td>
+                            <td></td>
                             <td>$row[1]</td>
                             <td></td>
                             <td>$row[2]</td>
