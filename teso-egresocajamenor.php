@@ -180,7 +180,8 @@
 			{
 				switch(pregunta)
 				{
-					case "1":	document.form2.oculto.value="2";
+					case "1":	
+								document.form2.oculto.value="2";
 								document.form2.submit();
 								break;
 					case "2": 	
@@ -495,6 +496,8 @@
 								<input type="text" id="detallegreso" name="detallegreso" style="width:99%;" value="<?php echo $_POST['detallegreso']?>" >
 								<input type="hidden" value="0" name="buscaReintegro">
 								<input type="hidden" value="0" name="validaTipo">
+								<input type="hidden" value="1" name="oculto">
+								<input type="hidden" name="escuentas" id="escuentas" value="<?php echo $_POST['escuentas'];?>"/>
 							</td>
         				</tr>
 						<?php
@@ -528,8 +531,8 @@
 							<td style="width:8%;" class="saludo1" >Valor apertura:</td>
 							<td style="width:10%;">
 								<input type="text" id="valor" name="valor" value="<?php echo $_POST['valor']?>" > 
-								<input type="hidden" value="1" name="oculto">
-								<input type="hidden" name="escuentas" id="escuentas" value="<?php echo $_POST['escuentas'];?>"/>
+								
+								
 								<input type="hidden" value="0" name="agregadet">
 								
 
@@ -786,7 +789,7 @@
 									else{$valtipo=$_POST['ntransfe'];}
 									///*******INCIO DE TABLAS DE TESORERIA **************
 									//**** ENCABEZADO ORDEN DE PAGO
-									$sqlr = "insert into tesoegresocajamenor (id,fecha,vigencia,id_rp,tipo_egreso,actoadministrativo,valoracto,reintegro,valor_reintegro,cuentabanco,cc,tercero,detalle,valorrp,valorpagar,cuentapagar,estado,formapago,numformapago) values($consec,'$fechaf',".$_POST['vigencia'].",'','$_POST[tipoegreso]','$_POST[acuerdo]','$_POST[valorac2]','$_POST[reintegro]','$_POST[valorreintegro2]',$_POST[banco],'','$_POST[tercero]','$_POST[detallegreso]','',$_POST[totalc],'','S','$_POST[tipop]','$valtipo')";
+									$sqlr = "insert into tesoegresocajamenor (id,fecha,vigencia,id_rp,tipo_egreso,actoadministrativo,valoracto,reintegro,valor_reintegro,cuentabanco,cc,tercero,detalle,valorrp,valorpagar,cuentapagar,estado,formapago,numformapago) values($consec,'$fechaf','".$_POST['vigencia']."','','$_POST[tipoegreso]','$_POST[acuerdo]','$_POST[valorac2]','$_POST[reintegro]','$_POST[valorreintegro2]','$_POST[banco]','','$_POST[tercero]','$_POST[detallegreso]','',$_POST[totalc],'','S','$_POST[tipop]','$valtipo')";
 									if (!mysqli_query($linkbd_V7, $sqlr)){
 
 										echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes\alert.png'>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
