@@ -26,6 +26,14 @@
         <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
         <script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
 
+        <script>
+            function cambiaFecha(){
+                var fecha = document.getElementById('fecha').value;
+                fecArray = fecha.split('/');
+                document.getElementById('vigencia').value = fecArray[2];
+            }
+        </script>
+
         <style>
             .c9 input[type="checkbox"]:not(:checked),
             .c9 input[type="checkbox"]:checked {
@@ -356,7 +364,7 @@
                                 <div class="col-md-2" style="padding: 1px">
                                     <div class="row">
                                         <div class="col-md-8" style="padding: 1px; margin-left: 15px;">
-                                            <input type="text" id="fecha" name="fecha" class="form-control input" title="DD/MM/YYYY" placeholder="DD/MM/YYYY">
+                                            <input type="text" id="fecha" name="fecha" class="form-control input" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" onchange="cambiaFecha();">
                                         </div>
                                         <div class="col-md-2" style="padding: 2px; padding-top: 8px">
                                             <a href="#" onClick="displayCalendarFor('fecha');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
@@ -369,7 +377,7 @@
                                     <label for="" style="margin-bottom: 0;">Vigencia:</label>
                                 </div>
                                 <div class="col-md-1" style="padding: 1px">
-                                    <input type="text" id="vigencia" name="vigencia" class="form-control" style = "text-align:center;" v-model="vigencia" readonly>
+                                    <input type="text" id="vigencia" name="vigencia" class="form-control" style = "text-align:center;" readonly>
                                 </div>
                             
                                 

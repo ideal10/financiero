@@ -402,7 +402,8 @@
 								<select name="tipop" id="tipop" onChange="validar();" onKeyUp="return tabular(event,this)" style="width:100%">
 									<option value="">Seleccione ...</option>
 									<option value="cheque" <?php if($_POST['tipop']=='cheque') echo "SELECTED"?>>Cheque</option>
-										<option value="transferencia" <?php if($_POST['tipop']=='transferencia') echo "SELECTED"?>>Transferencia</option>
+									<option value="transferencia" <?php if($_POST['tipop']=='transferencia') echo "SELECTED"?>>Transferencia</option>
+									<option value="caja" <?php if($_POST['tipop']=='caja') echo "SELECTED"?>>Efectivo</option>
 								</select> 
 							</td>
 							</tr>
@@ -483,6 +484,22 @@
 								<input type='hidden' name='tcta' id='tcta' value='$_POST[tcta]'/>
 								<input type='hidden' name='ter' id='ter' value='$_POST[ter]'/>";
 						}//cierre del if de cheques
+						if($_POST['tipop']=='caja')
+						{
+							$sqlr = "select cuentacaja from tesoparametros where estado='S'";
+							$res = mysqli_query($linkbd_V7, $sqlr);
+							$row = mysqli_fetch_row($res);
+							$_POST['banco']=$row[0];
+							// echo $_POST[banco];
+							
+							echo "
+								<input type='hidden' name='cb' id='cb' value='$_POST[cb]' style='width:80%;'/>
+								<input type='hidden' id='nbanco' name='nbanco' style='width:100%;' value='$_POST[nbanco]'  readonly>
+								<input type='hidden' id='ntransfe' name='ntransfe' value='$_POST[ntransfe]' style='width:100%;'>
+								<input type='hidden' name='banco' id='banco' value='$_POST[banco]'/>
+								<input type='hidden' id='ter' name='ter' value='$_POST[ter]'/>";
+							
+						}
         				?>
         
 	  					<tr>
