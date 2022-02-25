@@ -9,7 +9,6 @@ var app = new Vue({
         mostrarReversionCdp : false,
         mostrarInversion : false,
         mostrarFuncionamiento : true,
-        vigencia: '',
         solicita: '',
         objeto: '',
         tiposDeGasto: [],
@@ -187,7 +186,8 @@ var app = new Vue({
             const fechaArr = fechaAct.split('/');
             const fechaV = fechaArr[2]+'/'+fechaArr[1]+'/'+fechaArr[0];
             document.getElementById('fecha').value = fechaV;
-            this.vigencia = fechaArr[0];
+            document.getElementById('vigencia').value = fechaArr[0];
+            //this.vigencia = fechaArr[0];
         },
 
         cargarTiposDeGasto: async function(){
@@ -559,7 +559,8 @@ var app = new Vue({
 
         ventanaProyecto: function(){
             app.showModal_proyectos = true;
-            axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=cargarProyecto&vigencia='+this.vigencia)
+            var vig = document.getElementById('vigencia').value;
+            axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=cargarProyecto&vigencia='+vig)
                 .then((response) => {
                     
                     app.proyectos = response.data.proyectosCcpet;
@@ -1291,7 +1292,8 @@ var app = new Vue({
 
         searchMonitorProyecto: function(){
             var keywordProyecto = app.toFormData(app.searchProyecto);
-            axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=filtrarProyectos&vigencia=' + this.vigencia, keywordProyecto)
+            var vig = document.getElementById('vigencia').value;
+            axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=filtrarProyectos&vigencia=' + vig, keywordProyecto)
             .then((response) => {
                 //console.log(response.data);
                 app.proyectos = response.data.proyectosCcpet;
@@ -1317,8 +1319,8 @@ var app = new Vue({
         },
 
         seleccioncarConsecutivo: function(){
-            
-            axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=seleccionarConsecutivo&vigencia=' + this.vigencia)
+            var vig = document.getElementById('vigencia').value;
+            axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=seleccionarConsecutivo&vigencia=' + vig)
             .then((response) => {
                 
                 app.consecutivo = response.data.consecutivo;
@@ -1361,14 +1363,16 @@ var app = new Vue({
             
             
             if(this.tipoGasto == 3){
-                if(this.codProyecto != '' &&this.programatico != ''  && this.fuente != '' && this.vigencia != '' && this.tipoGasto != '' && this.selectUnidadEjecutora != '' && this.selectMedioPago != '' && this.selectVigenciaGasto != ''){
+                var vig = document.getElementById('vigencia').value;
+                if(this.codProyecto != '' &&this.programatico != ''  && this.fuente != '' && vig != '' && this.tipoGasto != '' && this.selectUnidadEjecutora != '' && this.selectMedioPago != '' && this.selectVigenciaGasto != ''){
                     this.calcularSaldoInversion();
                     this.tieneCpc();
                 }else{
                     this.saldo = 0;
                 }
             }else{
-                if(this.cuenta != '' && this.fuente != '' && this.vigencia != '' && this.tipoGasto != '' && this.selectUnidadEjecutora != '' && this.selectMedioPago != '' && this.selectVigenciaGasto != ''){
+                var vig = document.getElementById('vigencia').value;
+                if(this.cuenta != '' && this.fuente != '' && vig != '' && this.tipoGasto != '' && this.selectUnidadEjecutora != '' && this.selectMedioPago != '' && this.selectVigenciaGasto != ''){
                     this.calcularSaldo();
                     this.tieneCpc();
                 }else{
@@ -1403,9 +1407,10 @@ var app = new Vue({
             var formData = new FormData();
             //guardar cabecera
             //[rubro, fuente, vigencia, tipo_gasto, seccion_presupuestal, medio_pago, vigencia_gasto]
+            var vig = document.getElementById('vigencia').value;
             formData.append("rubro",this.cuenta);
             formData.append("fuente", this.fuente);
-            formData.append("vigencia", this.vigencia);
+            formData.append("vigencia", vig);
             formData.append("tipo_gasto", this.tipoGasto);
             formData.append("seccion_presupuestal", this.selectUnidadEjecutora);
             formData.append("medio_pago", this.selectMedioPago);
@@ -1433,10 +1438,11 @@ var app = new Vue({
             var formData = new FormData();
             //guardar cabecera
             //[rubro, fuente, vigencia, tipo_gasto, seccion_presupuestal, medio_pago, vigencia_gasto]
+            var vig = document.getElementById('vigencia').value;
             formData.append("codProyecto",this.codProyecto);
             formData.append("programatico",this.programatico);
             formData.append("fuente", this.fuente);
-            formData.append("vigencia", this.vigencia);
+            formData.append("vigencia", vig);
             formData.append("tipo_gasto", this.tipoGasto);
             formData.append("seccion_presupuestal", this.selectUnidadEjecutora);
             formData.append("medio_pago", this.selectMedioPago);
@@ -2232,8 +2238,9 @@ var app = new Vue({
                             }
                             
                         }
+                        var vig = document.getElementById('vigencia').value;
                         formData.append("consecutivo", this.consecutivo);
-                        formData.append("vigencia", this.vigencia);
+                        formData.append("vigencia", vig);
                         formData.append("fecha", document.getElementById('fecha').value);
                         formData.append("solicita", this.solicita);
                         formData.append("objeto", this.objeto);
@@ -2277,11 +2284,14 @@ var app = new Vue({
             
         },
 
-
+        cambiaFec: function(){
+            alert();
+        },
 
         redireccionar: function(){
             const  cdp = this.consecutivo;
-            const  vig = this.vigencia;
+            const vig = document.getElementById('vigencia').value;
+            //const  vig = this.vigencia;
             location.href ="ccp-cdpVisualizar.php?is="+cdp+"&vig="+vig;
         },
 

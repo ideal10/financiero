@@ -111,7 +111,7 @@
 			}
 		}
 		?>
- 		<form name="form2" method="post" action="teso-buscacajamenor.php">
+ 		<form name="form2" method="post" action="teso-buscacajamenor1.php">
  		<?php 
 				if ($_POST[oculto]==""){$_POST[iddeshff]=0;$_POST[tabgroup1]=1;}
 				 switch($_POST[tabgroup1])

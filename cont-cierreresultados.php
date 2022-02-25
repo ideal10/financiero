@@ -366,7 +366,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
                             <td>$row[0]</td>
                             <td>".buscacuenta($row[0])."</td>
                             <td>$row[1]</td>
-                            <td>".buscatercero($row[1])."</td>
+                            <td></td>
                             <td>$row[2]</td>
                             <td>$row[3]</td><td>$saldo</td>
                         </tr>";
