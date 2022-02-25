@@ -6,7 +6,6 @@ var app = new Vue({
         mostrarCrearRp : false,
         mostrarReversionrp : false,
         consecutivo : 0,
-        vigencia: '',
         contrato: '',
         checked: false,
         cdp: '',
@@ -80,8 +79,8 @@ var app = new Vue({
 
 
         seleccioncarConsecutivo: function(){
-            
-            axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=seleccionarConsecutivo&vigencia=' + this.vigencia)
+            var vig = document.getElementById('vigencia').value;
+            axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=seleccionarConsecutivo&vigencia=' + vig)
             .then((response) => {
                 app.consecutivo = response.data.consecutivo;
             });
@@ -94,7 +93,8 @@ var app = new Vue({
             const fechaArr = fechaAct.split('/');
             const fechaV = fechaArr[2]+'/'+fechaArr[1]+'/'+fechaArr[0];
             document.getElementById('fecha').value = fechaV;
-            this.vigencia = fechaArr[0];
+            document.getElementById('vigencia').value = fechaArr[0];
+            //this.vigencia = fechaArr[0];
         },
 
         ventanaCdp: async function(){
@@ -103,7 +103,8 @@ var app = new Vue({
             const fechat = document.getElementById('fecha').value;
             const fechatAr = fechat.split('/');
             const fechaf = fechatAr[2]+'-'+fechatAr[1]+'-'+fechatAr[0];
-            await  axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=cargarCdps&vigencia=' + this.vigencia + '&fecha=' + fechaf)
+            var vig = document.getElementById('vigencia').value;
+            await  axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=cargarCdps&vigencia=' + vig + '&fecha=' + fechaf)
                 .then((response) => {
                     console.log(response.data);
                     app.cdps = response.data.cdps;
@@ -116,7 +117,8 @@ var app = new Vue({
                 const fechat = document.getElementById('fecha').value;
                 const fechatAr = fechat.split('/');
                 const fechaf = fechatAr[2]+'-'+fechatAr[1]+'-'+fechatAr[0];
-                await axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=buscarCdp&cdp=' + this.cdp + '&vigencia=' + this.vigencia + '&fecha=' + fechaf)
+                var vig = document.getElementById('vigencia').value;
+                await axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=buscarCdp&cdp=' + this.cdp + '&vigencia=' + vig + '&fecha=' + fechaf)
                 .then((response) => {
                     if(response.data.conSaldo){
                         app.buscaInformacionCdp();
@@ -212,8 +214,8 @@ var app = new Vue({
             const fechat = document.getElementById('fecha').value;
             const fechatAr = fechat.split('/');
             const fechaf = fechatAr[2]+'-'+fechatAr[1]+'-'+fechatAr[0];
-
-            axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=filtrarCdp&vigencia=' + this.vigencia + '&fecha=' + fechaf, keywordCdp)
+            var vig = document.getElementById('vigencia').value;
+            axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=filtrarCdp&vigencia=' + vig + '&fecha=' + fechaf, keywordCdp)
             .then((response) => {   
                app.cdps = response.data.cdps;
                 
@@ -228,8 +230,8 @@ var app = new Vue({
         },
 
         buscaInformacionCdp: function(){
-            
-            axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=buscaInformacionCdp&vigencia=' + this.vigencia + '&consvigencia=' +  this.cdp)
+            var vig = document.getElementById('vigencia').value;
+            axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=buscaInformacionCdp&vigencia=' + vig + '&consvigencia=' +  this.cdp)
             .then((response) => {
                 //console.log(response.data);
                 app.cdpCab = response.data.cdpCab;
@@ -251,8 +253,8 @@ var app = new Vue({
         },
 
         validarSiEsDeNomina: function(){
-
-            axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=buscarSiEsDeNomina&cdp=' + this.cdp + '&vigencia=' + this.vigencia)
+            var vig = document.getElementById('vigencia').value;
+            axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=buscarSiEsDeNomina&cdp=' + this.cdp + '&vigencia=' + vig)
                 .then((response) => {
                     if(response.data.cdpDeNomina){
                         this.checked = 'checked';
@@ -340,9 +342,10 @@ var app = new Vue({
                             }
                             
                         }
+                        var vig = document.getElementById('vigencia').value;
                         formData.append("consecutivo", this.consecutivo);
                         formData.append("cdp", this.cdp);
-                        formData.append("vigencia", this.vigencia);
+                        formData.append("vigencia", vig);
                         formData.append("contrato", this.contrato);
                         formData.append("fecha", document.getElementById('fecha').value);
                         formData.append("tercero", document.getElementById('tercero').value);
@@ -413,7 +416,8 @@ var app = new Vue({
 
         redireccionar: function(){
             const  rp = this.consecutivo;
-            const  vig = this.vigencia;
+            const vig = document.getElementById('vigencia').value;
+            //const  vig = this.vigencia;
             location.href ="ccp-rpVisualizar.php?is="+rp+"&vig="+vig;
         },
 
