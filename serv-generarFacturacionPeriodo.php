@@ -918,7 +918,7 @@
 								}
 								else
 								{
-								$sql = "UPDATE srvrecaudo_anticipo SET anticipo_facturado = '$anticipoFacturado' WHERE id = '$idRecaudoAnticipo AND estado = 'S'";
+									$sql = "UPDATE srvrecaudo_anticipo SET anticipo_facturado = '$anticipoFacturado' WHERE id = '$idRecaudoAnticipo' AND estado = 'S'";
 									mysqli_query($linkbd,$sql);
 								}
 
