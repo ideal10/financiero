@@ -49,7 +49,7 @@
 				}
             }
 
-			function despliegamodal(estado, modal)
+			function despliegamodal(estado, modal, pos)
 			{
 				document.getElementById("bgventanamodal2").style.visibility=estado;
 
@@ -82,6 +82,10 @@
 
 						case 'lados':
 							document.getElementById('ventana2').src = 'serv-modalLados.php';
+						break;
+
+						case 'estratos2':
+							document.getElementById('ventana2').src = 'serv-modalestratos-servicios.php?pos='+pos;
 						break;
 
 						default:
@@ -179,6 +183,19 @@
 
 		<form name="form2" method="post" action="">
 			<?php
+				$_POST['tabgroup1'] = 1;
+
+				switch($_POST['tabgroup1'])
+				{
+					case 1:	
+						$check1='checked';
+					break;
+
+					case 2:	
+						$check2='checked';
+					break;
+				}
+
 				if(@ $_POST['oculto'] == '')
 				{
 					$_POST['id_cliente'] = $_GET['id'];
@@ -223,7 +240,7 @@
 
 					while($rowServicios = mysqli_fetch_row($resServicios))
 					{
-						$sqlAsignacion = "SELECT cargo_fijo, consumo, id_medidor, tarifa_medidor, id_servicio FROM srvasignacion_servicio WHERE id_clientes = '$_POST[id_cliente]' AND id_servicio = '$rowServicios[0]'";
+						$sqlAsignacion = "SELECT cargo_fijo, consumo, id_medidor, tarifa_medidor, id_servicio, aforo, id_estrato FROM srvasignacion_servicio WHERE id_clientes = '$_POST[id_cliente]' AND id_servicio = '$rowServicios[0]'";
 						$resAsignacion = mysqli_query($linkbd,$sqlAsignacion);
 						$rowAsignacion = mysqli_fetch_row($resAsignacion);
 						
@@ -239,10 +256,24 @@
 						if($rowAsignacion[3] == 'S'){$_POST['tarifa'][$x] = $rowAsignacion[3];}
 						else {$_POST['tarifa'][$x] = 'N';}
 
+						if($rowAsignacion[5] == 'S'){$_POST['promedio'][$x] = $rowAsignacion[5];}
+						else {$_POST['promedio'][$x] = 'N';}
+
+						if($rowAsignacion[6] != ''){$_POST['id_estrato2'][$x] = $rowAsignacion[6];}
+						else {$_POST['id_estrato2'][$x] = '0';}
+
+						$sqlEstratos = "SELECT descripcion FROM srvestratos WHERE id = '".$_POST['id_estrato2'][$x]."' ";
+						$resEstratos = mysqli_query($linkbd,$sqlEstratos);
+						$rowEstratos = mysqli_fetch_row($resEstratos);
+
+						if($rowEstratos[0] != ''){$_POST['estrato2'][$x] = $rowEstratos[0];}
+						else {$_POST['estrato2'][$x] = 'No Aplica';}
+					
 						echo"
 							<input type='hidden' name='cargoFijo[]' value='".$_POST['cargoFijo'][$x]."'>
 							<input type='hidden' name='consumo[]' value='".$_POST['consumo'][$x]."'>
 							<input type='hidden' name='tarifa[]' value='".$_POST['tarifa'][$x]."'>
+							<input type='hidden' name='aforo[]' value='".$_POST['aforo'][$x]."'>
 						";
 
 						if($_POST['cargoFijo'][$x] == 'S'){$_POST["cfcheck$x"] = 'checked';}
@@ -253,6 +284,9 @@
 
 						if($_POST['tarifa'][$x] == 'S'){$_POST["tfcheck$x"] = 'checked';}
 						else {$_POST["tfcheck$x"] = '';}
+
+						if($_POST['aforo'][$x] == 'S'){$_POST["afcheck$x"] = 'checked';}
+						else {$_POST["afcheck$x"] = '';}
 
 						$x++;
 					} 
@@ -290,20 +324,6 @@
 						";
 
 						$x++;
-					}
-
-
-					$_POST['tabgroup1'] = 1;
-
-					switch($_POST['tabgroup1'])
-					{
-						case 1:	
-							$check1='checked';
-						break;
-
-						case 2:	
-							$check2='checked';
-						break;
 					}
 				}
 				
@@ -432,7 +452,7 @@
 					</table>
 				</div>
 
-				<div class="tabscontra" style="height:50%; width:49%; float:left;">
+				<div class="tabscontra" style="height:70%; width:49%; float:left;">
 					<div class="tab">
 						<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?>/>
 						<label for="tab-1">Asignación Servicios</label>
@@ -440,16 +460,19 @@
 						<div class="content" style="overflow:hidden">
 							<table class="inicio grande">
 								<tr>
-									<td class="titulos" colspan="6">.: Servicios Usuario</td>
+									<td class="titulos" colspan="9">.: Servicios Usuario</td>
 								</tr>
 
 								<tr class="titulos2" style='text-align:center;'>
-									<td style="width: 10%;">Código Servicio</td>
+									<td style="width: 5%;">Código Servicio</td>
 									<td style="width: 20%;">Nombre Servicio</td>
+									<td style="width: 10%">Estrato</td>
 									<td style="width: 10%">Cargo Fijo</td>
 									<td style="width: 10%">Consumo</td>
 									<td style="width: 10%">Tarifa Medidor</td>
-									<td>Numero Medidor</td>
+									<td style="width: 10%">Aforo</td>
+									<td style="width: 10%">Numero Medidor</td>
+									<td style="width: 10%">Promedio por Aforo</td>
 								</tr>
 
 								<?php
@@ -467,6 +490,10 @@
 										<tr class='<?php echo $iter ?>' style='text-transform:uppercase; text-align:center;'>
 											<td><?php echo $rowServicios[0] ?></td>
 											<td><?php echo $rowServicios[1] ?></td>
+											<td>
+												<input type='text' name='estrato2[]' value="<?php echo $_POST['estrato2'][$x] ?>" style='text-align:center; width: 100%' class='colordobleclik' ondblclick="despliegamodal('visible', 'estratos2', <?php echo $x ?>)" readonly>
+												<input type='hidden' name='id_estrato2[]' value="<?php echo $_POST['id_estrato2'][$x] ?>" style='text-align:center; width: 100%' class='colordobleclik'>
+											</td>
 								<?php
 										echo "
 											<td>
@@ -491,10 +518,22 @@
 											</td>
 
 											<td>
-												<input type='text' name='medidor[]' value='".$_POST['medidor'][$x]."' style='text-align:center;'>
+												<div class='rcheck2' style='align-items: center;  display: flex; justify-content: center; !important'>
+													<input type='checkbox' id='afcheck$x' name='afcheck$x' value='".$_POST["afcheck$x"]."' ".$_POST["afcheck$x"]." onClick=\"cambiocheck('aforo','$x');\">
+													<label for='afcheck$x'></label>
+												<div>
 											</td>
-										</tr>";
 
+											<td>
+												<input type='text' name='medidor[]' value='".$_POST['medidor'][$x]."' style='text-align:center; width: 100%'>
+											</td>
+
+											<td>
+												<input type='text' name='consumoPromedio[]' value='".$_POST['consumoPromedio'][$x]."' style='text-align:center; width: 100%'>
+											</td>
+										
+										</tr>
+										";
 
 										$aux = $iter;
 										$iter = $iter2;
@@ -616,7 +655,7 @@
 
 						for ($x=0; $x < count($_POST['cargoFijo']); $x++) 
 						{ 
-							$sqlAsigna = "INSERT INTO srvasignacion_servicio (id_clientes, id_servicio, id_medidor, tarifa_medidor, cargo_fijo, consumo, estado) VALUES ('$_POST[id_cliente]', '$servicio', '".$_POST['medidor'][$x]."', '".$_POST['tarifa'][$x]."', '".$_POST['cargoFijo'][$x]."', '".$_POST['consumo'][$x]."', 'S')";
+							$sqlAsigna = "INSERT INTO srvasignacion_servicio (id_clientes, id_servicio, id_medidor, tarifa_medidor, cargo_fijo, consumo, estado, id_estrato) VALUES ('$_POST[id_cliente]', '$servicio', '".$_POST['medidor'][$x]."', '".$_POST['tarifa'][$x]."', '".$_POST['cargoFijo'][$x]."', '".$_POST['consumo'][$x]."', 'S', '".$_POST['id_estrato2'][$x]."')";
 							mysqli_query($linkbd,$sqlAsigna);
 
 							$servicio++;
@@ -691,7 +730,7 @@
 
 							for ($x=0; $x < count($_POST['cargoFijo']); $x++) 
 							{ 
-								$sqlAsigna = "INSERT INTO srvasignacion_servicio (id_clientes, id_servicio, id_medidor, tarifa_medidor, cargo_fijo, consumo, estado) VALUES ('$_POST[id_cliente]', '$servicio', '".$_POST['medidor'][$x]."', '".$_POST['tarifa'][$x]."', '".$_POST['cargoFijo'][$x]."', '".$_POST['consumo'][$x]."', 'S')";
+								$sqlAsigna = "INSERT INTO srvasignacion_servicio (id_clientes, id_servicio, id_medidor, tarifa_medidor, cargo_fijo, consumo, estado, id_estrato) VALUES ('$_POST[id_cliente]', '$servicio', '".$_POST['medidor'][$x]."', '".$_POST['tarifa'][$x]."', '".$_POST['cargoFijo'][$x]."', '".$_POST['consumo'][$x]."', 'S', '".$_POST['id_estrato2'][$x]."')";
 								mysqli_query($linkbd,$sqlAsigna);
 
 								$servicio++;

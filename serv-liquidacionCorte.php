@@ -385,7 +385,7 @@
 								$resServicios = mysqli_query($linkbd,$sqlServicios);
 								while($rowServicios = mysqli_fetch_row($resServicios))
 								{
-									$sqlAsignacionServicio = "SELECT id_servicio, tarifa_medidor, cargo_fijo, consumo, estado FROM srvasignacion_servicio WHERE id_clientes = '$rowCliente[0]' AND id_servicio = $rowServicios[0]";
+									$sqlAsignacionServicio = "SELECT id_servicio, tarifa_medidor, cargo_fijo, consumo, estado, id_estrato FROM srvasignacion_servicio WHERE id_clientes = '$rowCliente[0]' AND id_servicio = $rowServicios[0]";
 									$respAsignacionServicio = mysqli_query($linkbd,$sqlAsignacionServicio);
 									$rowAsignacionServicio = mysqli_fetch_row($respAsignacionServicio);
 									
@@ -456,7 +456,7 @@
 												$subsidioCargoFijo = 0;
 												$contribucionCargoFijo = 0;
 
-												$sqlCargoFijo = "SELECT costo_unidad, subsidio, contribucion FROM srvcargo_fijo WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowCliente[2]' AND zona_uso = '$rowCliente[3]' AND estado = 'S'";
+												$sqlCargoFijo = "SELECT costo_unidad, subsidio, contribucion FROM srvcargo_fijo WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowAsignacionServicio[5]' AND zona_uso = '$rowCliente[3]' AND estado = 'S'";
 												$resCargoFijo = mysqli_query($linkbd,$sqlCargoFijo);
 												$rowCargoFijo = mysqli_fetch_row($resCargoFijo);
 
@@ -516,7 +516,7 @@
 														$respLectura = mysqli_query($linkbd,$sqlLectura);
 														$rowLectura = mysqli_fetch_row($respLectura);
 				
-														$sqlTarifas = "SELECT rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowCliente[2]' AND zona_uso = '$rowCliente[3]' AND estado = 'S'";
+														$sqlTarifas = "SELECT rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowAsignacionServicio[5]' AND zona_uso = '$rowCliente[3]' AND estado = 'S'";
 														$resTarifas = mysqli_query($linkbd,$sqlTarifas);
 														while ($rowTarifas = mysqli_fetch_row($resTarifas))
 														{	
@@ -657,7 +657,7 @@
 															{
 																$totalIluminacion = 0;
 				
-																$sqlEstratoUso = "SELECT tipo FROM srvestratos WHERE id = '$rowCliente[2]'";
+																$sqlEstratoUso = "SELECT tipo FROM srvestratos WHERE id = '$rowAsignacionServicio[5]'";
 																$resEstratoUso = mysqli_query($linkbd,$sqlEstratoUso);
 																$rowEstratoUso = mysqli_fetch_row($resEstratoUso);
 					
@@ -709,7 +709,7 @@
 													$totalSubsidioConsumo = 0;
 													$totalContribucionConsumo = 0;
 
-													$sqlCostoEstandar = "SELECT costo_unidad, subsidio, contribucion FROM srvcostos_estandar WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowCliente[2]'";
+													$sqlCostoEstandar = "SELECT costo_unidad, subsidio, contribucion FROM srvcostos_estandar WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowAsignacionServicio[5]'";
 													$resCostoEstandar = mysqli_query($linkbd,$sqlCostoEstandar);
 													$rowCostoEstandar = mysqli_fetch_row($resCostoEstandar);
 

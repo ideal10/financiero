@@ -122,7 +122,6 @@
                         <td style="width: 5%;">Numero Factura</td>
 						<td style="width: 5%;">Código Usuario</td>
 						<td>Nombre Suscriptor</td>
-						<td style="width: 5%;">Estrato</td>
 						<td style="width: 5%;">Barrio</td>
                         <td style="width: 9%;">Dirección</td>
 						<td style="width: 2%;">Ruta</td>
@@ -130,6 +129,7 @@
 
 						<!-- servicio 1 -->
 						<td style="width: 5%;">Servicio</td>
+						<td style="width: 5%;">Estrato</td>
                         <td style="width: 2%;">Cargo Fijo</td>
 						<td style="width: 2%;">Consumo</td>
                         <td style="width: 5%;">Medidor</td>
@@ -150,6 +150,7 @@
 
 						<!-- servicio 2 -->
 						<td style="width: 5%;">Servicio</td>
+						<td style="width: 5%;">Estrato</td>
                         <td style="width: 2%;">Cargo Fijo</td>
 						<td style="width: 2%;">Consumo</td>
                         <td style="width: 5%;">Medidor</td>
@@ -172,6 +173,7 @@
 
 						<!-- servicio 3 -->
 						<td style="width: 5%;">Servicio</td>
+						<td style="width: 5%;">Estrato</td>
                         <td style="width: 2%;">Cargo Fijo</td>
 						<td style="width: 2%;">Consumo</td>
 						<td style="width: 5%;">TBL</td>
@@ -213,21 +215,6 @@
 								$numeroFactura = $rowVisualizarFactura[0];
 								$codigoUsuario = $rowInformacionUsuario[0];
 								$nombreSuscriptor = $rowVisualizarFactura[1];
-
-								$query = "SELECT descripcion FROM srvestratos WHERE id = $rowInformacionUsuario[2]";
-								$resp = mysqli_query($linkbd,$query);
-								$row = mysqli_fetch_row($resp);
-
-								if ($row[0] != '' && isset($row[0]))
-								{
-									$resultado = $row[0];
-								}
-								else 
-								{
-									$resultado = "Estrato no encontrado";
-								}
-
-								$estrato = $resultado;
 								
 								$nombreBarrio = 'Barrio no encontrado';
 
@@ -259,7 +246,6 @@
 									<input type='hidden' name='numFactura[]' value='$numeroFactura'>
 									<input type='hidden' name='codUsuario[]' value='$codigoUsuario'>
 									<input type='hidden' name='nombreSus[]' value='$nombreSuscriptor'>
-									<input type='hidden' name='estrato[]' value='$estrato'>
 									<input type='hidden' name='barrio[]' value='$barrio'>
 									<input type='hidden' name='direccion[]' value='$direccion'>
 									<input type='hidden' name='ruta[]' value='$ruta'>
@@ -270,7 +256,6 @@
 									<td><?php echo $numeroFactura ?></td>
 									<td><?php echo $codigoUsuario ?></td>
 									<td><?php echo $nombreSuscriptor ?></td>
-									<td><?php echo $estrato ?></td>
 									<td><?php echo $barrio ?></td>
 									<td><?php echo $direccion ?></td>
 									<td><?php echo $ruta ?></td>
@@ -282,6 +267,24 @@
 								$resServicios = mysqli_query($linkbd,$sqlServicios);
 								while ($rowServicios = mysqli_fetch_row($resServicios))
 								{
+									$sqlAsignacionServicio = "SELECT id_estrato FROM srvasignacion_servicio WHERE id_clientes = $rowUsuariosCorte[0] AND id_servicio = $rowServicios[0]";
+									$rowAsignacionServicio = mysqli_fetch_row(mysqli_query($linkbd,$sqlAsignacionServicio));
+
+									$query = "SELECT descripcion FROM srvestratos WHERE id = $rowAsignacionServicio[0]";
+									$resp = mysqli_query($linkbd,$query);
+									$row = mysqli_fetch_row($resp);
+
+									if ($row[0] != '' && isset($row[0]))
+									{
+										$resultado = $row[0];
+									}
+									else 
+									{
+										$resultado = "NO APLICA";
+									}
+
+									$estrato = $resultado;
+
 									$sqlVisualizarFactura = "SELECT num_factura, nombre_suscriptor FROM srvfacturas WHERE cliente = '$rowUsuariosCorte[0]' AND corte = '$_POST[corte]' AND id_servicio = '$rowServicios[0]'";
 									$resVisualizarFactura = mysqli_query($linkbd,$sqlVisualizarFactura);
 									$rowVisualizarFactura = mysqli_fetch_row($resVisualizarFactura);
@@ -493,12 +496,14 @@
 										<input type='hidden' name='venta_m[$cont][]' value='$venta_m'>
 										<input type='hidden' name='interes_m[$cont][]' value='$interes_m'>
 										<input type='hidden' name='servicio[$cont][]' value='$servicio'>
+										<input type='hidden' name='estrato[$cont][]' value='$estrato'>
 									";
 									
 									if($rowServicios[0] == 1)
 									{
 								?>
 										<td><?php echo $servicio ?></td>
+										<td><?php echo $estrato ?></td>
 										<td><?php echo $estadoCF ?></td>
 										<td><?php echo $estadoCS ?></td>
 										<td><?php echo $medidor ?></td>
@@ -523,6 +528,7 @@
 									{
 								?>	
 										<td><?php echo $servicio ?></td>
+										<td><?php echo $estrato ?></td>
 										<td><?php echo $estadoCF ?></td>
 										<td><?php echo $estadoCS ?></td>
 										<td><?php echo $medidor ?></td>
@@ -549,6 +555,7 @@
 									{
 								?>	
 										<td><?php echo $servicio ?></td>
+										<td><?php echo $estrato ?></td>
 										<td><?php echo $estadoCF ?></td>
 										<td><?php echo $estadoCS ?></td>
 										<td><?php echo $cf ?></td>
