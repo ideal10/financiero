@@ -78,7 +78,7 @@
 			<table class="inicio ancho" style="width:99.5%">
 				<tr>
 					<td class="titulos" colspan="3">Reporte Liquidación Servicios Públicos</td>
-					<td class="cerrar" style="width:7%" onClick="parent.despliegamodal('hidden');">Cerrar</td>
+					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
 				
 				<tr>
