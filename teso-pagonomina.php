@@ -18,11 +18,12 @@
 		<meta http-equiv="Content-type" content="text/html; charset=utf8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
-		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="css/programas.js"></script>
-		<script type="text/javascript" src="css/calendario.js"></script>
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			function buscacta(e){if (document.form2.cuenta.value!=""){document.form2.bc.value='1';document.form2.submit();}}
 			function validar(){document.form2.submit();}
@@ -121,7 +122,7 @@
 				for (x=0;x<vvigencias.length;x++){if(vvigencias.item(x).checked){sumacd=sumacd+parseFloat(valores.item(x).value);sumach=sumach+1;}}
 				saldofinal=parseFloat(document.form2.valororden.value); 
 				document.form2.valorpagar.value=sumacd;
-				document.form2.saldopagar.value=saldofinal-sumacd;
+				//document.form2.saldopagar.value=saldofinal-sumacd;
 				if(sumach>1){document.form2.tercero.value='';document.form2.ntercero.value='';}
 			}
 			function eliminar(variable)
@@ -216,7 +217,7 @@
 				$linkbd = conectar_v7();
 				$linkbd -> set_charset("utf8");
 				$sqlr = "SELECT * FROM pptocuentas WHERE cuenta = '$cuenta' AND (vigencia = '$vigencia' or vigenciaf = '$vigencia')";
-				$res = mysqli_query($sqlr,$linkbd);
+				$res = mysqli_query($linkbd,$sqlr);
 				while($r = mysqli_fetch_row($res))
 				{
 					$valor2=$r[1];
@@ -232,15 +233,7 @@
 			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
-				<td colspan="3" class="cinta">
-					<a onClick="location.href='teso-pagonomina.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-					<a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
-					<a onClick="location.href='teso-buscapagonomina.php'" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
-					<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-					<a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"/></a>
-				</td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-pagonomina.php'" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"><img src="imagenes/busca.png" title="Buscar" onClick="location.href='teso-buscapagonomina.php'" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt"></td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -610,177 +603,134 @@
 						echo "<table class='inicio'><tr><td class='saludo1'><center>No se puede almacenar, ya existe un egreso para esta orden <img src='imagenes\alert.png'></center></td></tr></table>";
 					}
 				}
-				if($_POST['bop']=='1')
+				if($_POST['bop'] == '1')
 				{
 					if($_POST['orden']!='')
 					{
 						//carga tipos procesos adicionales
-						$sqlr="SELECT rp,vigencia FROM hum_nom_cdp_rp WHERE nomina='".$_POST['orden']."' AND estado='S'";
+						$sqlr="SELECT rp, vigencia FROM hum_nom_cdp_rp WHERE nomina = '".$_POST['orden']."' AND estado = 'S'";
 						$resp = mysqli_query($linkbd,$sqlr);
-						$row =mysqli_fetch_row($resp);
-						$_POST['bop']="";
-						$_POST['rp']=$row[0];
-						$vigencia=$vigusu=$_POST['vigencia']=$row[1];
-						/*$sqlr="SELECT codigo FROM hum_prenomina WHERE num_liq='$_POST[orden]' AND estado='S'";
-						$resp = mysql_query($sqlr,$linkbd);
-						$row =mysql_fetch_row($resp);
-						$sqlr="SELECT * FROM humnomina WHERE id_nom=$_POST[orden] AND estado='P'";
-						$resp = mysql_query($sqlr,$linkbd);
-						$row =mysql_fetch_row($resp);
-						if($_POST[tipo01]=='S'){$_POST[concepto]="Nomina $_POST[orden] Mes $row[3] Vigencia $row[7]";}
-						elseif($_POST[tipo02]=='S'){$_POST[concepto]="Pago Prima de Navidad $row[7] Liquidaci�n $_POST[orden]";}
-						$_POST[valororden]=$row[10];
-						$_POST[retenciones]=$row[12];
-						$_POST[totaldes]=number_format($_POST[retenciones],2);
-						$_POST[bop]="";
-						$_POST[vigencia]=$row[7];	
-						$_POST[valtipos]="1";
-						*/
+						$row = mysqli_fetch_row($resp);
+						$_POST['bop'] = "";
+						$_POST['rp'] = $row[0];
+						$vigencia = $vigusu = $_POST['vigencia'] = $row[1];
 					}
 					else
 					{
-						$_POST['cdp']="";
-						$_POST['detallecdp']="";
-						$_POST['tercero']="";
-						$_POST['ntercero']="";
-						$_POST['bop']="";
+						$_POST['cdp'] = "";
+						$_POST['detallecdp'] = "";
+						$_POST['tercero'] = "";
+						$_POST['ntercero'] = "";
+						$_POST['bop'] = "";
 					}
 				}
 			?>
 			<div class="tabsctas" style="height:70.5%; width:99.6%;">
-				<div class="tab"> 
+				<div class="tab">
 					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
 					<label for="tab-1">Nomina</label>
 					<div class="content" style="overflow-x:hidden;">
-						<table class="inicio" align="center">
+						<table class="inicio ancho">
 							<tr>
-								<td colspan="6" class="titulos">Comprobante de Egreso</td>
-								<td class="cerrar" style="width:7%;"><a onClick="location.href='teso-principal.php'">&nbsp;Cerrar</a></td>
+								<td colspan="8" class="titulos">Comprobante de Egreso</td>
+								<td class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</td>
 							</tr>
 							<tr>
-								<td class="saludo1" >No Egreso:</td>
-								<td>
-									<input name="vigencia" type="hidden" value="<?php echo $_POST['vigencia']?>" >
-									<input name="cuentapagar" type="hidden" value="<?php echo $_POST['cuentapagar']?>" >
-									<input name="egreso" type="text" value="<?php echo $_POST['egreso']?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" onBlur="buscarp(event)" readonly >
+								<td class="saludo1" style="width:3.2cm;">No Egreso:</td>
+								<td style="width:15%;">
+									<input type="hidden" name="vigencia" value="<?php echo $_POST['vigencia']?>">
+									<input type="hidden" name="cuentapagar" value="<?php echo $_POST['cuentapagar']?>">
+									<input type="text" name="egreso" value="<?php echo $_POST['egreso']?>" style="width:100%;" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" onBlur="buscarp(event)" readonly>
 								</td>
-								<td class="saludo1">Liquidacion Nomina:</td>
-								<td >
-									<input name="orden" type="text" value="<?php echo $_POST['orden']?>"  onKeyUp="return tabular(event,this)" onBlur="buscaop(event)"/>
-									<input type="hidden" value="0" name="bop"> <a href="#" onClick="mypop=window.open('nomina-ventana.php?vigencia=<?php echo $_POST['vigencia']?>','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
+								<td class="saludo1" style="width:3.2cm;">Liquidacion Nomina:</td>
+								<td style="width:15%;">
+									<input type="text" name="orden" value="<?php echo $_POST['orden']?>"  onKeyUp="return tabular(event,this)" onBlur="buscaop(event)" class="colordobleclik" onDblClick = "mypop=window.open('nomina-ventana.php?vigencia=<?php echo $_POST['vigencia']?>','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px'); mypop.focus();" autocomplete="off" style="width:100%;">
+									<input type="hidden" value="0" name="bop">
 								</td>
-							</tr> 
-							<tr>
-								<td class="saludo1">Valor Liquidacion:</td>
-								<td>
-									<input name="valororden" type="text" id="valororden" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['valororden']?>" readonly>
-								</td> 
-								<td class="saludo1">RP:</td>
-								<td><input name="rp" type="text" id="rp" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['rp']?>"  readonly></td>
-								<td class="saludo1">Saldo RP:</td>
-								<td><input name="saldopagar" type="text" id="saldopagar" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['saldopagar']?>"  readonly> <input type="hidden" value="1" name="oculto"><input type="hidden" value="0" name="agregadetegre"></td>
-							</tr>	
+								<td class="saludo1" style="width:3.2cm;">RP:</td>
+								<td style="width:15%;"><input name="rp" type="text" id="rp" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['rp']?>" style="width:100%;" readonly></td>
+								<td></td>
+							</tr>
 						</table>
+						<input type="hidden" value="1" name="oculto">
+						
+						<!--Evaluar variables para eliminarlas-->
+						<input type="hidden" value="0" name="agregadetegre">
+						<input type="hidden" name="saldopagar" id="saldopagar" value="<?php echo $_POST['saldopagar']?>">
+						<input type="hidden"  name="valororden" id="valororden" value="<?php echo $_POST['valororden']?>">
+						
 						<?php
 							//***MOSTRAR REGISTRO PRESUPUESTAL
-							$_POST['brp']=0;
+							$_POST['brp'] = 0;
+
 							//*** busca contenido del rp
-							$_POST['drcuentas']=array();
-							$_POST['drncuentas']=array();
-							$_POST['drvalores']=array();
-							$_POST['drsaldos']=array();
-							$_POST['drrecursos']=array();
-							$_POST['drnrecursos']=array();
-							$_POST['drubros']=array();
-							$sqlr="SELECT * FROM ccpetrp_detalle WHERE consvigencia='".$_POST['rp']."' AND vigencia='".$_POST['vigencia']."' AND tipo_mov='201' AND consvigencia !=0";
-							$res=mysqli_query($linkbd,$sqlr);
-							while($r=mysqli_fetch_row($res))
+							$_POST['drcuentas'] = array();
+							$_POST['drncuentas'] = array();
+							$_POST['drvalores'] = array();
+							$_POST['drsaldos'] = array();
+							$_POST['drubros'] = array();
+
+							$sqlr="SELECT * FROM ccpetrp_detalle WHERE consvigencia = '".$_POST['rp']."' AND vigencia = '".$_POST['vigencia']."' AND tipo_mov = '201' AND consvigencia != 0";
+							$res = mysqli_query($linkbd,$sqlr);
+							while($r = mysqli_fetch_row($res))
 							{
-								$consec=$r[0];
-								$_POST['drcuentas'][]=$r[3];
-								$_POST['drvalores'][]=$r[6];
-								$_POST['drsaldos'][]=$r[8];
-								$_POST['drncuentas'][]=nombrecuentapresu($r[3]);
-								$_POST['drubros'][]=$r[3];
-								$ind=substr($r[3],0,1);
-								if ($ind=='2')
-								{
-									$sqlr="
-									SELECT T1.futfuentefunc,T2.saldoscdprp,T3.nombre 
-									FROM pptocuentas AS T1,pptocuentaspptoinicial AS T2,pptofutfuentefunc AS T3 
-									WHERE T1.cuenta = '$r[3]' AND T1.cuenta = T2.cuenta AND T1.futfuentefunc = T3.codigo";
-								}
-								if ($ind=='3' || $ind=='4')
-								{
-									$sqlr="
-									SELECT T1.futfuenteinv,T2.saldoscdprp,T3.nombre 
-									FROM pptocuentas AS T1,pptocuentaspptoinicial AS T2,pptofutfuenteinv AS T3 
-									WHERE T1.cuenta = '$r[3]' AND T1.cuenta = T2.cuenta AND T3.codigo = T1.futfuenteinv";
-								}
-								$res2=mysqli_query($linkbd,$sqlr);
-								$row=mysqli_fetch_row($res2);
-								if($row[1]!='' || $row[1]!=0)
-								{
-									$_POST['drrecursos'][]=$row[0];
-									$_POST['drnrecursos'][]=$row[2];
-								}
-								else
-								{
-									$_POST['drrecurso'][]="";
-									$_POST['drnrecurso'][]="";
-								}
+								$consec = $r[0];
+								$_POST['drcuentas'][] = $r[3];
+								$_POST['drvalores'][] = $r[6];
+								$_POST['drsaldos'][] = $r[8];
+								$_POST['drncuentas'][] = nombrecuentapresu($r[3]);
+								$_POST['drubros'][] = $r[3];
 							}
 						?>
 						<table class="inicio">
-							<tr><td colspan="8" class="titulos">Detalle Registro Presupuestal</td></tr>
+							<tr><td colspan="4" class="titulos">Detalle Registro Presupuestal</td></tr>
 							<?php
-								if($_POST[todos]==1){$checkt='checked';}
-								else {$checkt='';}
-							?>
-							<tr>
-								<td class="titulos2">Cuenta</td>
-								<td class="titulos2">Nombre Cuenta</td>
-								<td class="titulos2">Recurso</td>
-								<td class="titulos2">Valor</td>
-								<td class="titulos2">Saldo</td>
-							</tr>
-							<?php
-								$_POST['totalv']=0;
-								$_POST['totals']=0;
-								$iter="zebra1";
-								$iter2="zebra2";
-								for ($x=0;$x<count($_POST['drcuentas']);$x++)
+								if($_POST['todos'] == 1){$checkt = 'checked';}
+								else {$checkt = '';}
+								echo"
+								<tr>
+									<td class='titulos2'>Cuenta</td>
+									<td class='titulos2'>Nombre Cuenta</td>
+									<td class='titulos2'>Valor</td>
+									<td class='titulos2'>Cancelado</td>
+								</tr>";
+								$_POST['totalv'] = 0;
+								$_POST['totals'] = 0;
+								$totalpagos = 0;
+								$iter = "zebra1";
+								$iter2 = "zebra2";
+								for ($x = 0; $x < count($_POST['drcuentas']); $x++)
 								{
-									$chk=''; 
-									$ch=esta_en_array($_POST['drubros'],$_POST['drcuentas'][$x]);
-									if($ch=='1')
+									$chk = '';
+									$ch = esta_en_array($_POST['drubros'],$_POST['drcuentas'][$x]);
+									if($ch == '1')
 									{
-										$chk="checked";
-										$_POST['totalv']=$_POST['totalv']+$_POST['drvalores'][$x];
-										$_POST['totals']=$_POST['totals']+$_POST['drsaldos'][$x];
+										$chk = "checked";
+										$_POST['totalv'] = $_POST['totalv'] + $_POST['drvalores'][$x];
 									}
+									$sqlpago = "SELECT SUM(valor) FROM tesoegresosnomina_det WHERE id_orden = '".$_POST['orden']."' AND cuentap = '".$_POST['drcuentas'][$x]."'";
+									$respago = mysqli_query($linkbd,$sqlpago);
+									$rowpago = mysqli_fetch_row($respago);
+									$totalpagos += $rowpago[0];
 									echo "
 									<input type='hidden' name='drcuentas[]' value='".$_POST['drcuentas'][$x]."'/>
 									<input type='hidden' name='drncuentas[]' value='".$_POST['drncuentas'][$x]."'/>
-									<input type='hidden' name='drrecursos[]' value='".$_POST['drrecursos'][$x]."'/>
-									<input type='hidden' name='drnrecursos[]' value='".$_POST['drnrecursos'][$x]."'/>
 									<input type='hidden' name='drvalores[]' value='".$_POST['drvalores'][$x]."'/>
 									<input type='hidden' name='drsaldos[]' value='".$_POST['drsaldos'][$x]."'/>
 									<tr class='$iter'>
 										<td >".$_POST['drcuentas'][$x]."</td>
 										<td style='text-transform:uppercase'>".$_POST['drncuentas'][$x]."</td>
-										<td style='text-transform:uppercase'>".$_POST['drnrecursos'][$x]."</td>
 										<td align='right'>".number_format($_POST['drvalores'][$x],2,".",",")."</td>
-										<td align='right'>".number_format($_POST['drsaldos'][$x],2,".",",")."</td>
+										<td align='right'>".number_format($rowpago[0],2,".",",")."</td>
 									</tr>";
-									$aux=$iter2;
-									$iter2=$iter;
-									$iter=$aux;
+									$aux = $iter2;
+									$iter2 = $iter;
+									$iter = $aux;
 								}
-								$resultado = convertir($_POST['totalc']);
-								$_POST['letras']=$resultado." PESOS M/CTE";
-								$_POST['totalvf']=number_format($_POST['totalv'],2,".",",");
-								$_POST['totalsf']=number_format($_POST['totals'],2,".",",");
+								$resultado = convertir($_POST['totalv']);
+								$_POST['letras'] = $resultado." PESOS M/CTE";
+								$_POST['totalvf'] = number_format($_POST['totalv'],2,".",",");
+								$_POST['totalsf'] = number_format($totalpagos,2,".",",");
 								echo "
 								<input type='hidden' name='totalvf' value='".$_POST['totalvf']."'/>
 								<input type='hidden' name='totalv' value='".$_POST['totalv']."'/>
@@ -788,7 +738,7 @@
 								<input type='hidden' name='totals' value='".$_POST['totals']."'/>
 								<input type='hidden' name='letras' value='".$_POST['letras']."'/>
 								<tr class='$iter'>
-									<td colspan='2'></td>
+									<td ></td>
 									<td style='text-align:right;'>TOTAL:</td>
 									<td style='text-align:right;'>".$_POST['totalvf']."</td>
 									<td style='text-align:right;'>".$_POST['totalsf']."</td>
@@ -819,29 +769,28 @@
 					<table class="inicio">
 						<tr>
 							<td class="titulos2" style="width:6%">No - Tipo</td>
-							<td class="titulos2">Nit</td>
+							<td class="titulos2" style="width:7%">Nit</td>
 							<td class="titulos2">Tercero</td>
-							<td class="titulos2">CC</td>
-							<td class="titulos2">Item</td>
-							<td class="titulos2">Cuenta Presupuestal</td>
-							<td class="titulos2" style="width:15%">Valor</td>
+							<td class="titulos2" style="width:3%">CC</td>
+							<td class="titulos2" style="width:20%">Item</td>
+							<td class="titulos2" style="width:15%">Cuenta Presupuestal</td>
+							<td class="titulos2" style="width:10%">Valor</td>
 							<td class="titulos2" style="width:4%">-</td>
 						</tr>
 					<?php
-						if ($_POST[elimina]!='')
+						if ($_POST['elimina'] != '')
 						{ 
-							$posi=$_POST['elimina'];
+							$posi = $_POST['elimina'];
 							unset($_POST['dccs'][$posi]);
-							unset($_POST[dvalores][$posi]);
-							$_POST['dccs']= array_values($_POST['dccs']);
+							unset($_POST['dvalores'][$posi]);
+							$_POST['dccs'] = array_values($_POST['dccs']);
 						}
-						if ($_POST['agregadet']=='1')
+						if ($_POST['agregadet'] == '1')
 						{
-							$_POST[dccs][]=$_POST[cc];
-							$_POST['agregadet']='0';
+							$_POST['dccs'][] = $_POST['cc'];
+							$_POST['agregadet'] = '0';
 							echo"
 							<script>
-								//document.form2.cuenta.focus();
 								document.form2.banco.value='';
 								document.form2.nbanco.value='';
 								document.form2.banco2.value='';
@@ -855,54 +804,71 @@
 								document.form2.numero.focus();
 							</script>";
 						}
-						$iter='saludo1a';
-						$iter2='saludo2';
-						$_POST['totalc']=0;
-						$veps[]=array();
-						$veps2[]=array();
-						$vafp[]=array();
-						$vafp2[]=array();
-						$vasec[]=array();
-						$varp[]=array();
-						$vcpemp=array();
-						$vccemp=array();
+						$iter = 'saludo1a';
+						$iter2 = 'saludo2';
+						$_POST['totalc'] = 0;
+						$veps[] = array();
+						$veps2[] = array();
+						$vafp[] = array();
+						$vafp2[] = array();
+						$vasec[] = array();
+						$varp[] = array();
 						
 						//primera parte de los detalles de la orden de pago DATOS EMPLEADOS
-						$sqlr="SELECT SUM(netopagar),cc,MIN(tipopago),cedulanit,estado,totaldev,salbas,SUM(arp),SUM(salud),SUM(pension),SUM(fondosolid), SUM(otrasdeduc),idfuncionario FROM humnomina_det WHERE id_nom='".$_POST['orden']."' AND 'P'=(SELECT estado FROM humnomina WHERE id_nom='".$_POST['orden']."') GROUP BY idfuncionario ORDER BY cedulanit";
+						$sqlr = "
+						SELECT SUM(netopagar), cc, GROUP_CONCAT(tipopago ORDER BY tipopago SEPARATOR ', '), cedulanit, estado, totaldev, salbas, SUM(arp), SUM(salud), SUM(pension), SUM(fondosolid), SUM(otrasdeduc), idfuncionario, fuente, indicador_producto, bpin, proyecto, seccion_presupuestal, GROUP_CONCAT(cuenta_presu ORDER BY tipopago SEPARATOR '<->'), GROUP_CONCAT(netopagar ORDER BY tipopago SEPARATOR '<->') 
+						FROM humnomina_det 
+						WHERE id_nom = '".$_POST['orden']."' AND 'P' = (SELECT estado FROM humnomina WHERE id_nom = '".$_POST['orden']."') GROUP BY idfuncionario ORDER BY cedulanit";
 						$resp2 = mysqli_query($linkbd,$sqlr);
-						$i=1;
-						while($row2=mysqli_fetch_row($resp2))
+						$i = 1;
+						while($row2 = mysqli_fetch_row($resp2))//buaca tipos de pago 
 						{
-							if($row2[0]>0)
+							if($row2[0] > 0)
 							{
-								$chk="";
-								$ccpersona=$row2[1];
-								//***parafiscales *** aportes ***
-								$ctapres=buscacuentapresupuestalccp($row2[2],$row2[12],'1');
-								$tipop=$row2[2];
-								$tipopnom=nombrevariblespagonomina($row2[2]);
-								$vcpemp[$row2[3]]=$ctapres;
-								$vccemp[$row2[3]]=$ccpersona;
-								$ch=esta_en_array($_POST['conciliados'], $i);
-								if($ch==1){$chk="checked";$tipclase='saludo1v';}
-								else {$tipclase=$iter;}
-								$ntercero=buscatercero($row2[3]);
-								$dsb="";
-								$dsb2="<img src='imagenes/dinerob1.png' title='NO PAGO' style='width:18px;' />";
-								if($row2[4]=='P')
+								$chk = $tipopnom = $ctapresver = $netosver = $dsb = '';
+								$ccpersona = $row2[1];
+								$doctercero = $row2[3];
+								$ntercero = buscatercero($row2[3]);
+								$ctapres = $row2[18];
+								$netosge = $row2[19];
+								$tipop = $row2[2];
+								
+								$ctapresdiv = explode('<->', $row2[18]);
+								$netosdiv = explode('<->', $row2[19]);
+								$tipodiv = explode(', ', $row2[2]);
+								for($xy = 0; $xy < count($tipodiv); $xy++)
 								{
-									$dsb=" disabled";
-									$dsb2="<img src='imagenes/dinero1.png' title='PAGO' style='width:18px' />";	
-								}	
+									if($tipopnom == ''){$tipopnom = "($tipodiv[$xy])".nombrevariblespagonomina($tipodiv[$xy]);}
+									else {$tipopnom = $tipopnom.'<br>'."($tipodiv[$xy])".nombrevariblespagonomina($tipodiv[$xy]);}
+								}
+								for($xy = 0; $xy < count($ctapresdiv); $xy++)
+								{
+									if($ctapresver == ''){$ctapresver = "($tipodiv[$xy]) ".$ctapresdiv[$xy];}
+									else {$ctapresver = $ctapresver.'<br>'."($tipodiv[$xy]) ".$ctapresdiv[$xy];}
+								}
+								for($xy = 0; $xy < count($netosdiv); $xy++)
+								{
+									if($netosver == ''){$netosver = "($tipodiv[$xy]) ".'$ '.number_format($netosdiv[$xy], 2, '.', ',');}
+									else {$netosver = $netosver."<br>($tipodiv[$xy]) $ ".number_format($netosdiv[$xy], 2, '.', ',');}
+								}
+								$ch = esta_en_array($_POST['conciliados'], $i);
+								if($ch == 1){$chk = "checked"; $tipclase = 'saludo1v';}
+								else {$tipclase = $iter;}
+								$dsb2 = "<img src='imagenes/dinerob1.png' title='NO PAGO' style='width:18px;' />";
+								if($row2[4] == 'P')
+								{
+									$dsb = " disabled";
+									$dsb2 = "<img src='imagenes/dinero1.png' title='PAGO' style='width:18px' />";
+								}
 								echo "
 								<input type='hidden' name='idfuncionario[]' value='$row2[12]'/>
-								<input type='hidden' name='codigos[]' value='$row2[3]'/>
 								<input type='hidden' name='tdet[]' value='$tipop'/>
-								<input type='hidden' name='dcuentas[]' value='$row2[3]'/>
+								<input type='hidden' name='dcuentas[]' value='$doctercero'/>
 								<input type='hidden' name='dncuentas[]' value='$ntercero'/>
-								<input type='hidden' name='dccs[]' value='$ccpersona'/>
 								<input type='hidden' name='drecursos[]' value='$ctapres'/>
+								<input type='hidden' name='dccs[]' value='$ccpersona'/>
 								<input type='hidden' name='dvalores[]' value='".round($row2[0], 0, PHP_ROUND_HALF_UP)."'/>
+								
 								<input type='hidden' name='detalles[]' value='$row2[6]'/>
 								<input type='hidden' name='iddescuento[]' value=''/>
 								<input type='hidden' name='codfuncionario[]' value='$row2[13]'>
@@ -913,18 +879,18 @@
 								<input type='hidden' name='valfondosol[]' value='$row2[10]'/>
 								<input type='hidden' name='valdeducciones[]' value='$row2[11]'/>
 								<tr class='$tipclase' id='filas$i'>
-									<td>$i $tipop</td>
+									<td>$i: $tipop</td>
 									<td>$row2[3]</td>
 									<td>$ntercero</td>
 									<td>$ccpersona</td>
 									<td>$tipopnom</td>
-									<td>$ctapres</td>
-									<td style='text-align:right;'>$ ".number_format(round($row2[0], 0, PHP_ROUND_HALF_UP),2,'.',',')."</td>
+									<td>$ctapresver</td>
+									<td style='text-align:right;'>$netosver<br>$ ".number_format(round($row2[0], 0, PHP_ROUND_HALF_UP), 2, '.', ',')."</td>
 									<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($row2[3],$i);'  $dsb  class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 								</tr>";
-								$_POST['totalc']=$_POST['totalc']+$row2[0];
-								$_POST['totalcf']=number_format($_POST['totalc'],2,".",",");
-								$i+=1;
+								$_POST['totalc'] = $_POST['totalc'] + $row2[0];
+								$_POST['totalcf'] = number_format($_POST['totalc'],2,".",",");
+								$i += 1;
 								$aux=$iter;
 								$iter=$iter2;
 								$iter2=$aux;
@@ -932,43 +898,46 @@
 						}
 						//Segunda parte de los detalles de la orden de pago DESCUENTOS Y LIBRANZAS
 						$sqlrdesc="
-						SELECT DISTINCT T1.id_nom,T1.id,T1.cedulanit,T1.valor,T2.id,T2.id_retencion,T2.valorcuota,T3.beneficiario,T1.estado,T2.descripcion, T2.idfuncionario
-						FROM humnominaretenemp AS T1, humretenempleados AS T2, humvariablesretenciones AS T3
-						WHERE T1.id=T2.id AND T2.id_retencion=T3.codigo and T1.id_nom='".$_POST['orden']."' AND T1.tipo_des='DS'";
+						SELECT T1.id_nom, T1.id, T1.cedulanit, T1.valor, T1.estado, T1.fuente, T1.indicador_producto, T1.bpin, T1.proyecto, T1.seccion_presupuestal, T1.cuenta_presu, T1.cod_fun, T1.id_des, T1.descripcion, T3.beneficiario
+						FROM humnominaretenemp AS T1
+						INNER JOIN humvariablesretenciones AS T3
+						ON T1.idtercero = T3.codigo
+						WHERE T1.id_nom='".$_POST['orden']."' AND T1.tipo_des='DS'";
 						$resp2 = mysqli_query($linkbd,$sqlrdesc);
-						while($row2=mysqli_fetch_row($resp2))
+						while($row2 = mysqli_fetch_row($resp2))
 						{
-							$dsb=" ";
-							$dsb2="<img src='imagenes/dinerob1.png' title='NO PAGO' style='width:18px;' />";
-							$chk="";
-							if($row2[8]=='P')
+							$dsb = " ";
+							$dsb2 = "<img src='imagenes/dinerob1.png' title='NO PAGO' style='width:18px;' />";
+							$chk = "";
+							if($row2[4] == 'P')
 							{
 								$dsb=" disabled";
 								$dsb2="<img src='imagenes/dinero1.png' title='PAGO' style='width:18px' />";	
 							}	
-							$ch=esta_en_array($_POST['conciliados'], $i);
-							if($ch==1){$chk="checked";}	
-							$ntercero=buscatercero($row2[7]);
-							$deudor=buscatercero($row2[2]);
-							$valores=$row2[6]; 
-							$descripdes=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row2[9]);
+							$ch = esta_en_array($_POST['conciliados'], $i);
+							if($ch == 1){$chk = "checked";}
+							$ntercero = buscatercero($row2[14]);
+							$deudor = buscatercero($row2[2]);
+							$valores = $row2[3]; 
+							$descripdes = $row2[13];
+							$numccdeudor = itemfuncionarios($row2[11],'22');
 							echo "
 							<input type='hidden' name='tdet[]' value='DS'/>
-							<input type='hidden' name='dcuentas[]' value='$row2[7]'/>
+							<input type='hidden' name='dcuentas[]' value='$row2[14]'/>
 							<input type='hidden' name='dncuentas[]' value='$ntercero - $descripdes - $deudor'/>
-							<input type='hidden' name='dccs[]' value='".$vccemp[$row2[2]]."'/>
-							<input type='hidden' name='drecursos[]' value='".$vcpemp[$row2[2]]."'/>
+							<input type='hidden' name='dccs[]' value='$numccdeudor'/>
+							<input type='hidden' name='drecursos[]' value='$row2[10]'/>
 							<input type='hidden' name='dvalores[]' value='".round($row2[3], 0, PHP_ROUND_HALF_UP)."'>
 							<input type='hidden' name='detalles[]' value='$row2[2]'>
 							<input type='hidden' name='iddescuento[]' value='$row2[1]'>
-							<input type='hidden' name='codfuncionario[]' value='$row2[10]'>
+							<input type='hidden' name='codfuncionario[]' value='$row2[11]'>
 							<tr class='$iter' id='filas$i'>
 								<td>$i DS</td>
-								<td>$row2[7]</td>
+								<td>$row2[2]</td>
 								<td>$ntercero - $descripdes - $deudor</td>
-								<td>".$vccemp[$row2[2]]."</td>
+								<td>$numccdeudor</td>
 								<td>Descuantos y Libranzas</td>
-								<td>".$vcpemp[$row2[2]]."</td>
+								<td>$row2[10]</td>
 								<td style='text-align:right;'>$ ".number_format(round($row2[3], 0, PHP_ROUND_HALF_UP),2,'.',',')."</td>
 								<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($k,$i);'   $dsb class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 							</tr>";
@@ -981,7 +950,7 @@
 						}
 						//tercera parte de los detalles de la orden de pago RETENCIONES LIBRANZAS
 						$sqlrdesc="
-						SELECT DISTINCT T1.id_nom,T1.id,T1.cedulanit,T1.valor,T2.id,T2.tiporetencion,T2.valorretencion,T3.beneficiario, T1.estado,T2.nomfuncionario  
+						SELECT DISTINCT T1.id_nom,T1.id,T1.cedulanit,T1.valor,T2.id,T2.tiporetencion,T2.valorretencion,T3.beneficiario, T1.estado,T2.nomfuncionario 
 						FROM humnominaretenemp T1, hum_retencionesfun T2, humvariablesretenciones T3
 						WHERE T1.id=T2.id AND T2.tiporetencion=T3.codigo AND T1.id_nom='".$_POST['orden']."' AND T1.tipo_des='RE'";
 						$resp2 = mysqli_query($linkbd,$sqlrdesc);
@@ -1038,9 +1007,9 @@
 							$dsb2="<img src='imagenes/dinerob1.png' title='NO PAGO' style='width:18px;' />";
 							$ch=esta_en_array($_POST['conciliados'], $i);
 							if($ch==1){$chk="checked";}
-							$ctapres=$rowcc[10];
+							$ctapres = $rowcc[10];
 							$ntercero=buscatercero($rowcc[3]);
-							$nfuncionario=buscatercero($rowcc[2]);
+							$nfuncionario = buscatercero($rowcc[2]);
 							$estadop=$rowcc[6];
 							if($estadop=='P')
 							{
@@ -1048,7 +1017,6 @@
 								$dsb2="<img src='imagenes/dinero1.png' title='PAGO' style='width:18px' />";	
 							}
 							echo "
-							<input type='hidden' name='codigos[]' value='$row2[1]'/>
 							<input type='hidden' name='tdet[]' value='SR'/>
 							<input type='hidden' name='dcuentas[]' value='$rowcc[3]'/>
 							<input type='hidden' name='dncuentas[]' value='$ntercero - $nfuncionario'/>
@@ -1095,7 +1063,6 @@
 								$dsb2="<img src='imagenes/dinero1.png' title='PAGO' style='width:18px' />";	
 							}
 							echo "
-							<input type='hidden' name='codigos[]' value='$row2[1]'/>
 							<input type='hidden' name='tdet[]' value='SE'/>
 							<input type='hidden' name='dcuentas[]' value='$rowcc[3]'/>
 							<input type='hidden' name='dncuentas[]' value='$ntercero - $nfuncionario'/>
@@ -1142,7 +1109,6 @@
 								$dsb2="<img src='imagenes/dinero1.png' title='PAGO' style='width:18px' />";	
 							}
 							echo "
-							<input type='hidden' name='codigos[]' value='$row2[1]'/>
 							<input type='hidden' name='tdet[]' value='PR'/>
 							<input type='hidden' name='dcuentas[]' value='$rowcc[3]'/>
 							<input type='hidden' name='dncuentas[]' value='$ntercero - $nfuncionario'/>
@@ -1189,7 +1155,6 @@
 								$dsb2="<img src='imagenes/dinero1.png' title='PAGO' style='width:18px' />";	
 							}
 							echo "
-							<input type='hidden' name='codigos[]' value='$row2[1]'/>
 							<input type='hidden' name='tdet[]' value='PE'/>
 							<input type='hidden' name='dcuentas[]' value='$rowcc[3]'/>
 							<input type='hidden' name='dncuentas[]' value='$ntercero - $nfuncionario'/>
@@ -1236,7 +1201,6 @@
 								$dsb2="<img src='imagenes/dinero1.png' title='PAGO' style='width:18px' />";	
 							}
 							echo "
-							<input type='hidden' name='codigos[]' value='$row2[1]'/>
 							<input type='hidden' name='tdet[]' value='FS'/>
 							<input type='hidden' name='dcuentas[]' value='$rowcc[3]'/>
 							<input type='hidden' name='dncuentas[]' value='$ntercero - $nfuncionario'/>
@@ -1613,7 +1577,7 @@
 								<td><input name="valorpagar" type="text" id="valorpagar" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[valorpagar]?>"  readonly> </td>
 							</tr>
 							<?php 
-								if($_POST[tipop]=='cheque')//**** if del cheques
+								if($_POST['tipop']=='cheque')//**** if del cheques
 								{
 									echo "<tr>
 									<td style='width:10%;' class='saludo1'>Cuenta :</td>
@@ -1641,7 +1605,7 @@
 										if($rowc[0]!=''){echo "<script>document.form2.ncheque.value='$rowc[0]';</script>";}
 									}
 								}//cierre del if de cheques
-								if($_POST[tipop]=='transferencia')//**** if del transferencias
+								if($_POST['tipop']=='transferencia')//**** if del transferencias
 								{
 									echo "<tr>
 									<td style='width:10%;' class='saludo1'>Cuenta :</td>
@@ -1652,13 +1616,13 @@
 										</a>
 									</td>
 									<td colspan='2'>
-											<input type='text' id='nbanco' name='nbanco' style='width:100%;' value='$_POST[nbanco]'  readonly>
+											<input type='text' id='nbanco' name='nbanco' style='width:100%;' value='".$_POST['nbanco']."' readonly>
 									<td class='saludo1'>No Transferencia:</td>
 									<td >
-										<input type='text' id='ntransfe' name='ntransfe' value='$_POST[ntransfe]' style='width:30%;'>
+										<input type='text' id='ntransfe' name='ntransfe' value='".$_POST['ntransfe']."' style='width:30%;'>
 									</td>
-										<input type='hidden' name='banco' id='banco' value='$_POST[banco]'/>
-										<input type='hidden' id='ter' name='ter' value='$_POST[ter]'/>
+										<input type='hidden' name='banco' id='banco' value='".$_POST['banco']."'/>
+										<input type='hidden' id='ter' name='ter' value='".$_POST['ter']."'/>
 									</tr>";
 								}//cierre del if de transferencia
 								if($_POST[bt]=='1')//***** busca tercero
@@ -1699,20 +1663,9 @@
 								$cutotal=0;
 								foreach($_POST['conciliados'] as $jp)
 								{
-									$nid=$jp;
+									$nid = $jp;
 									$jp-=1;
-									if($_POST['tdet'][$jp]!='PR' && $_POST['tdet'][$jp]!='SE' && $_POST['tdet'][$jp]!='SR' && $_POST['tdet'][$jp]!='PE' && $_POST['tdet'][$jp]!='FS' && $_POST['tdet'][$jp]!='F' && $_POST['tdet'][$jp]!='DS' && $_POST['tdet'][$jp]!='DR')
-									{
-
-									}
-									else
-									{
-		 								echo"
-			 							<script>	
-		  									//document.form2.tercero.value='';
-		  									//document.form2.ntercero.value='';
-										</script>";
-		 							}
+									
 									if ($_POST['tdet'][$jp]=="nn")
 									{
 										echo "
@@ -1730,13 +1683,13 @@
 										$row =mysqli_fetch_row($resp);
 										$concepegre="Nomina $_POST[orden] Mes $row[3] Vigencia $row[7]";
 										echo"
-		 									<script>	
+		 									<script>
 		 										document.form2.tercero.value='".$_POST['dcuentas'][$jp]."';
 		  										document.form2.ntercero.value='".$_POST['dncuentas'][$jp]."';
 												document.form2.concepto.value='$concepegre';
 											</script>";
-										//$sqlrtt="SELECT SUM(netopagar),cc,tipopago,cedulanit,estado,SUM(totaldev),salbas,SUM(arp), SUM(salud),SUM(pension), SUM(fondosolid),SUM(otrasdeduc) FROM humnomina_det WHERE id_nom='$_POST[orden]' AND cedulanit='".$_POST[dcuentas][$jp]."' GROUP BY tipopago,idfuncionario ORDER BY cedulanit,tipopago";
-										$sqlrtt="SELECT SUM(netopagar),cc,tipopago,cedulanit,estado,SUM(totaldev),salbas,SUM(arp),SUM(salud),SUM(pension), SUM(fondosolid),SUM(otrasdeduc) FROM humnomina_det WHERE id_nom='".$_POST['orden']."' AND idfuncionario = '".$_POST['idfuncionario'][$jp]."' GROUP BY tipopago,idfuncionario ORDER BY cedulanit,tipopago";
+										
+										$sqlrtt="SELECT SUM(netopagar), cc,tipopago, cedulanit, estado, SUM(totaldev), salbas, SUM(arp), SUM(salud), SUM(pension), SUM(fondosolid), SUM(otrasdeduc), id FROM humnomina_det WHERE id_nom='".$_POST['orden']."' AND idfuncionario = '".$_POST['idfuncionario'][$jp]."' GROUP BY tipopago,idfuncionario ORDER BY cedulanit,tipopago";
 										$restt= mysqli_query($linkbd,$sqlrtt);
 										while($rowtt=mysqli_fetch_row($restt))
 										{
@@ -1776,6 +1729,7 @@
 												<input type='hidden' name='codfuente[]' value='$numfuente'/>
 												<input type='hidden' name='codbpin[]' value='$numbpin'/>
 												
+												<input type='hidden' name='codigofuncionario[]' value='".$_POST['idfuncionario'][$jp]."'/>
 												<tr class='$iter'>
 													<td>$nid-$rowtt[2]-$tipopago </td>
 													<td>$rowtt[3]</td>
@@ -1798,7 +1752,6 @@
 									}
 									else
 									{
-										
 										$numseccionpresu = itemfuncionarios($_POST['idfuncionario'][$jp],'42');
 										if($tipopresupuesto[0] == 'IN' || $tipopresupuesto[0] == 'IT')
 										{
