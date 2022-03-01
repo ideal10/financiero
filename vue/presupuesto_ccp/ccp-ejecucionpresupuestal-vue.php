@@ -26,13 +26,18 @@
 
     if($action == 'presupuestoInicial'){
 
-
+        //echo $_POST['seccionPresupuestal'];
         $seccionPresupuestal = $_POST['seccionPresupuestal'];
         $medioDePago = $_POST['medioDePago'];
         $vigenciaDelGasto = $_POST['vigenciaDelGasto'];
         $vigencia = $_POST['vigencia'];
 
         $crit1 = '';
+        $crit1_inv = '';
+        $crit1_inv_P5 = '';
+        $crit1_Ad = '';
+        $crit1_Nom = '';
+        $crit1_egresp_Nom = '';
         $crit2 = '';
         $crit3 = '';
 
@@ -193,7 +198,7 @@
         }
 
         //Cxp Inversion
-        $sqlrCxpInv = "SELECT DISTINCT seccion_presupuestal, bpim, fuente, medio_pago, indicador_producto, SUM(valor), codigo_vigenciag FROM tesoordenpago_det WHERE vigencia = '$vigencia' AND SUBSTRING(cuentap, 1, 3) = '2.3' GROUP BY seccion_presupuestal, bpim, fuente, medio_pago, indicador_producto, codigo_vigenciag ";
+        $sqlrCxpInv = "SELECT DISTINCT seccion_presupuestal, bpim, fuente, medio_pago, indicador_producto, SUM(valor), codigo_vigenciag FROM tesoordenpago_det WHERE vigencia = '$vigencia' AND SUBSTRING(cuentap, 1, 3) = '2.3' $crit1 GROUP BY seccion_presupuestal, bpim, fuente, medio_pago, indicador_producto, codigo_vigenciag ";
         $respCxpInv = mysqli_query($linkbd, $sqlrCxpInv);
         while($rowCxpInv = mysqli_fetch_row($respCxpInv)){
             array_push($cuentasCcpetUsadasCxpInv, $rowCxpInv);

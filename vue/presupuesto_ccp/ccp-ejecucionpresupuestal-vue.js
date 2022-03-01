@@ -8,9 +8,8 @@ var app = new Vue({
             "Direccin de la casa": "1706 Wulian Road, Jinqiao Town, Pudong New Area"
         }],
 
-        cuentasCcpet: [],
-        cuentasCcpetUsadas: [],
-        cuentasCcpetUsadasProy: [],
+        
+        
         seccionesPresupuestales: [],
         selectSeccion: '-1',
         optionsMediosPagos: [
@@ -35,8 +34,10 @@ var app = new Vue({
         nombreProductos: [],
         nombreProgramatico: [],
 
+        cuentasCcpetUsadas: [],
+        cuentasCcpetUsadasProy: [],
         cuentasCcpetUsadasAd: [],
-
+        cuentasCcpet: [],
         cuentasCcpetUsadasCdp: [],
         cuentasCcpetUsadasCdpInv: [],
         cuentasCcpetUsadasRpInv: [],
@@ -61,6 +62,24 @@ var app = new Vue({
     methods: {
 
         cambiaCriteriosBusqueda: function(){
+            this.arbol = [];
+            this.arbolFuncionamiento = [];
+            this.arbolInversion = [];
+            this.presupuestoInicial = [];
+            this.cuentasCcpetUsadas = [];
+            this.cuentasCcpetUsadasProy = [];
+            this.cuentasCcpetUsadasAd = [];
+            this.cuentasCcpet = [];
+            this.cuentasCcpetUsadasCdp = [];
+            this.cuentasCcpetUsadasCdpInv = [];
+            this.cuentasCcpetUsadasRpInv = [];
+            this.cuentasCcpetUsadasCxpInv = [];
+            this.cuentasCcpetUsadasEgresoInv = [];
+            this.cuentasCcpetUsadasRp = [];
+            this.cuentasCcpetUsadasCxp = [];
+            this.cuentasCcpetUsadasEgreso = [];
+            this.cuentasCcpetUsadasIniInv = [];
+            this.cuentasCcpetUsadasAdInv = [];
 
         },
 
@@ -84,7 +103,7 @@ var app = new Vue({
             .then(
                 (response)=>{
 
-                    console.log(response);
+                    console.log(response.data);
                     app.cuentasCcpet = response.data.cuentasCcpet;
                     app.cuentasCcpetUsadas = response.data.cuentasCcpetUsadas;
                     app.cuentasCcpetUsadasAd = response.data.cuentasCcpetUsadasAd;
