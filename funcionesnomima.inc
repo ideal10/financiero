@@ -55,6 +55,15 @@
 		$row = mysqli_fetch_row($res);
 		return $row[0];
 	}
+	function buscarnombreparafiscal($codigo)
+	{
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr = "SELECT nombre FROM humparafiscalesccpet WHERE estado='S' AND codigo='$codigo'";
+		$resp = mysqli_query($linkbd,$sqlr);
+		$row = mysqli_fetch_row($resp);
+		return $row[0];
+	}
 	function buscaporcentajeparafiscalglobal($codigo)
 	{
 		$linkbd = conectar_v7();
