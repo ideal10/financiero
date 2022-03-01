@@ -1825,7 +1825,7 @@
 										$sqlr="SELECT * FROM humnomina WHERE id_nom='".$_POST['orden']."'";
 										$resp = mysqli_query($linkbd,$sqlr);
 										$row =mysqli_fetch_row($resp);
-										$concepegre="Nomina $_POST[orden] Mes $row[3] Vigencia $row[7]";
+										if ($concepegre == '') {$concepegre="Nomina $_POST[orden] Mes $row[3] Vigencia $row[7]";}
 										echo"
 		 									<script>
 		 										document.form2.tercero.value='".$_POST['dcuentas'][$jp]."';
