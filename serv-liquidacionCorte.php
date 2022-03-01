@@ -1264,7 +1264,7 @@
 								
 								for ($i=1; $i <= $numeroServicios; $i++) { 
 									$sqlDetalles_Facturacion = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$corte', '$id_cliente2[$x]', '$enumeradorFacturas[$x]', '101', '$fechaImpresion', '$i', '14', '0', '$usado2', '0','S') ";
-									mysqli_query($linkbd,$sqlDetalles_Facturacion);
+									//mysqli_query($linkbd,$sqlDetalles_Facturacion);
 								}
 
 								if($usado < $valorFactura) {

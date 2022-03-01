@@ -365,12 +365,12 @@
 							
 							for($y=0;$y<count($_POST['decuentas']);$y++)
 							{
-								$sqlr = "INSERT INTO tesoegresosnomina_det (id_egreso, id_orden, tipo, tercero, ntercero_det, cuentap,cc, valor, estado, ndes, valordevengado, fuente, indicador_producto, bpin, productoservicio, medio_pago, codigo_politicap, tipo_mov, proyecto, idborrar, cod_fun) VALUES ('$ideg', '".$_POST['orden']."', '".$_POST['tedet'][$y]."', '".$_POST['decuentas'][$y]."', '".$_POST['dencuentas'][$y]."', '".$_POST['derecursos'][$y]."', '".$_POST['deccs'][$y]."', '".$_POST['devalores'][$y]."', 'S', '".$_POST['idedescuento'][$y]."', '".$_POST['salariodevengado'][$y]."')";
+								$sqlr = "INSERT INTO tesoegresosnomina_det (id_egreso, id_orden, tipo, tercero, ntercero_det, cuentap, cc, valor, estado, ndes, valordevengado, fuente, indicador_producto, bpin, medio_pago, codigo_politicap, tipo_mov, proyecto, idborrar, cod_fun, seccion_presupuestal, vigencia_gasto) VALUES ('$ideg', '".$_POST['orden']."', '".$_POST['tedet'][$y]."', '".$_POST['decuentas'][$y]."', '".$_POST['dencuentas'][$y]."', '".$_POST['derecursos'][$y]."', '".$_POST['deccs'][$y]."', '".$_POST['devalores'][$y]."', 'S', '".$_POST['idedescuento'][$y]."', '".$_POST['salariodevengado'][$y]."', '".$_POST['codfuente'][$y]."', '".$_POST['codprogramatico'][$y]."', '".$_POST['codbpin'][$y]."', 'CSF', '1', '201', '".$_POST['codproyecto'][$y]."', '".$_POST['codborrar'][$y]."','".$_POST['codigofuncionario'][$y]."','".$_POST['codsecpresupuestal'][$y]."','1')";
 								mysqli_query($linkbd,$sqlr);
 							}
 							//***********crear el contabilidad
 							
-							$sqlr="INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$ideg', '17', '$fechaf', '".$_POST['concepto']."',0, '".$_POST['valorpagar']."','".$_POST['valorpagar']."',0,'1')";
+							$sqlr="INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$ideg', '17', '$fechaf', '".$_POST['concepto']."',0, '".$_POST['valorpagar']."','".$_POST['valorpagar']."',0,'1')";
 							mysqli_query($linkbd,$sqlr);
 							$idcomp = mysqli_insert_id();
 							for($y=0;$y<count($_POST['decuentas']);$y++)
@@ -380,122 +380,81 @@
 									case '':	break;
 									case 'SR':	//**** Tipo SR: Pago Salud Empresa ****
 									{
-										$cuentap=buscapptovarnom_ppto($_POST[salud_empleador], $_POST[tedet][$y],$_POST[deccs][$y],$_POST[vigencia]);
-										$concepto=buscapptovarnom($_POST[salud_empleador], $_POST[tedet][$y],$_POST[vigencia]);
-										$contable=concepto_cuentasn($concepto,'H',2,$_POST[deccs][$y],$fechacuantas);
-										$tam=count($contable);
-										for($z=0;$z<$tam;$z++)
-										{
-											if($contable[$z][3]=='S' and $contable[$z][1]=='N')
-											{
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('17 $ideg','".$contable[$z][0]."','$_POST[tercero]','".$_POST[deccs][$y]."','Pago Salud Empleador','',".$_POST[devalores][$y].",0,'1','".$_POST['vigencia']."')";
-												mysqli_query($linkbd,$sqlr);
-												//**BANCO
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('17 $ideg','$_POST[banco]','$_POST[tercero]','".$_POST[deccs][$y]."','Pago Salud Empleador Banco', '$_POST[cheque]  $_POST[ntransfe]',0,".$_POST[devalores][$y].",'1','".$_POST['vigencia']."')";
-												mysqli_query($linkbd,$sqlr);
-											}
-										}
-										$sqlr="UPDATE humnomina_saludpension SET estado='P' WHERE tercero='".$_POST[decuentas][$y]."' AND id_nom='$_POST[orden]' AND cc='".$_POST[deccs][$y]."' AND tipo='SR'";
+										$ctaconcepto = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y], $_POST['deccs'][$y], $fechaf, '');
+										//Cuanta Origen
+										$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('17 $ideg', '$ctaconcepto', '".$_POST['tercero']."', '".$_POST['deccs'][$y]."', 'Pago Salud Empleador', '', ".$_POST['devalores'][$y].", 0, '1', '".$_POST['vigencia']."')";
+										mysqli_query($linkbd,$sqlr);
+										//**Cuenta Banco
+										$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('17 $ideg', '".$_POST['banco']."', '".$_POST['tercero']."', '".$_POST['deccs'][$y]."', 'Pago Salud Empleador Banco', '".$_POST['cheque']." ".$_POST['ntransfe']."', 0,".$_POST['devalores'][$y].", '1', '".$_POST['vigencia']."')";
+										mysqli_query($linkbd,$sqlr);
+										//Desactivar Pago
+										$sqlr="UPDATE humnomina_saludpension SET estado='P' WHERE tercero='".$_POST['decuentas'][$y]."' AND id_nom='".$_POST['orden']."' AND cc='".$_POST['deccs'][$y]."' AND tipo='SR'";
 										mysqli_query($linkbd,$sqlr);
 									}break;
 									case 'SE':	//**** Tipo SE: Pago Salud Empleado ****
-									{ 
-										$cuentap=buscapptovarnom_ppto($_POST[salmin], $_POST[tedet][$y],$_POST[deccs][$y],$_POST[vigencia]);
-										$concepto=buscapptovarnom($_POST[salud_empleado], $_POST[tedet][$y],$_POST[vigencia]);
-										$contable=concepto_cuentasn($concepto,'H',2,$_POST[deccs][$y],$fechacuantas);
-										$tam=count($contable);
-										for($z=0;$z<$tam;$z++)
-										{
-											if($contable[$z][3]=='S' and $contable[$z][1]=='N')
-											{
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) VALUES ('17 $ideg','".$contable[$z][0]."','$_POST[tercero]','".$_POST[deccs][$y]."','Pago Salud Empleado','',".$_POST[devalores][$y].",0,'1','".$_POST['vigencia']."')";
-												mysqli_query($linkbd,$sqlr);//**BANCO
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('17 $ideg','$_POST[banco]','$_POST[tercero]','".$_POST[deccs][$y]."','Pago Salud Empleado Banco', '$_POST[cheque]  $_POST[ntransfe]',0,".$_POST[devalores][$y].",'1' ,'".$_POST['vigencia']."')";
-												mysqli_query($linkbd,$sqlr);
-											}
-										}
-										$sqlr="UPDATE humnomina_saludpension SET estado='P' WHERE tercero='".$_POST[decuentas][$y]."' AND id_nom='$_POST[orden]' AND cc='".$_POST[deccs][$y]."' AND tipo='SE'";
+									{
+										$ctaconcepto = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y], $_POST['deccs'][$y], $fechaf, $_POST['salud_empleado']);
+										//Cuenta Origen
+										$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('17 $ideg', '$ctaconcepto', '".$_POST['tercero']."', '".$_POST['deccs'][$y]."', 'Pago Salud Empleado', '', ".$_POST['devalores'][$y].", 0, '1', '".$_POST['vigencia']."')";
+										mysqli_query($linkbd,$sqlr);
+										//Cuenta Banco
+										$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('17 $ideg', '".$_POST['banco']."', '".$_POST['tercero']."', '".$_POST['deccs'][$y]."', 'Pago Salud Empleado Banco', '".$_POST['cheque']." ".$_POST['ntransfe']."', 0, ".$_POST['devalores'][$y].", '1' ,'".$_POST['vigencia']."')";
+										mysqli_query($linkbd,$sqlr);
+										//Desactivar Pago
+										$sqlr="UPDATE humnomina_saludpension SET estado='P' WHERE tercero='".$_POST['decuentas'][$y]."' AND id_nom='".$_POST['orden']."' AND cc='".$_POST['deccs'][$y]."' AND tipo='SE'";
 										mysqli_query($linkbd,$sqlr);
 									}break;
 									case 'PR':	//**** Tipo PR: Pago Pension Empresa ****
 									{
-										$cuentap=buscapptovarnom_ppto($_POST[pension_empleador], $_POST[tedet][$y],$_POST[deccs][$y],$_POST[vigencia]);
-										$concepto=buscapptovarnom($_POST[pension_empleador], $_POST[tedet][$y],$_POST[vigencia]);
-										$contable=concepto_cuentasn($concepto,'H',2,$_POST[deccs][$y],$fechacuantas);
-										$tam=count($contable);
-										for($z=0;$z<$tam;$z++)
-										{
-											if($contable[$z][3]=='S' and $contable[$z][1]=='N')
-											{
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('17 $ideg','".$contable[$z][0]."','$_POST[tercero]' ,'".$_POST[deccs][$y]."','Pago Pension Empleador','',".$_POST[devalores][$y].",0,'1','".$_POST['vigencia']."')";
-												mysqli_query($linkbd,$sqlr);
-												//**BANCO
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('17 $ideg','$_POST[banco]','$_POST[tercero]' ,'".$_POST[deccs][$y]."','Pago Pension Empleador Banco', '$_POST[cheque]  $_POST[ntransfe]',0,".$_POST[devalores][$y].",'1' ,'".$_POST['vigencia']."')";
-												mysqli_query($linkbd,$sqlr);
-											}
-										}
-										$sqlr="UPDATE humnomina_saludpension SET estado='P' WHERE tercero='".$_POST[decuentas][$y]."' AND id_nom='$_POST[orden]' AND cc='".$_POST[deccs][$y]."' AND tipo='PR'";
+										$ctaconcepto = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y],$_POST['deccs'][$y],$fechaf, $_POST['pension_empleado']);
+										//Cuenta Origen
+										$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('17 $ideg', '$ctaconcepto', '".$_POST['tercero']."', '".$_POST['deccs'][$y]."', 'Pago Pension Empleador', '', ".$_POST['devalores'][$y].", 0, '1', '".$_POST['vigencia']."')";
+										mysqli_query($linkbd,$sqlr);
+										//Cuenta Banco
+										$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('17 $ideg', '".$_POST['banco']."', '".$_POST['tercero']."' ,'".$_POST['deccs'][$y]."','Pago Pension Empleador Banco', '".$_POST['cheque']." ".$_POST['ntransfe']."', 0, ".$_POST['devalores'][$y].", '1' ,'".$_POST['vigencia']."')";
+										mysqli_query($linkbd,$sqlr);
+										//Desactivar Pago
+										$sqlr="UPDATE humnomina_saludpension SET estado='P' WHERE tercero='".$_POST['decuentas'][$y]."' AND id_nom='".$_POST['orden']."' AND cc='".$_POST['deccs'][$y]."' AND tipo='PR'";
 										mysqli_query($linkbd,$sqlr);
 									}break;
 									case 'PE':	//**** Tipo PE: Pago Pension Empleado ****
 									{ 
-										$cuentap=buscapptovarnom_ppto($_POST[salmin], $_POST[tedet][$y],$_POST[deccs][$y],$_POST[vigencia]);
-										$concepto=buscapptovarnom($_POST[pension_empleado], $_POST[tedet][$y],$_POST[vigencia]);
-										$contable=concepto_cuentasn($concepto,'H',2,$_POST[deccs][$y],$fechacuantas);
-										$tam=count($contable);
-										for($z=0;$z<$tam;$z++)
-										{
-											if($contable[$z][3]=='S' and $contable[$z][1]=='N')
-											{
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('17 $ideg','".$contable[$z][0]."','$_POST[tercero]' ,'".$_POST[deccs][$y]."','Pago Pension Empleado','', ".$_POST[devalores][$y].",0,'1' ,'".$_POST['vigencia']."')";
-												mysqli_query($linkbd,$sqlr);//**BANCO
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('17 $ideg','$_POST[banco]','$_POST[tercero]' ,'".$_POST[deccs][$y]."','Pago Pension Empleado Banco', '$_POST[cheque]  $_POST[ntransfe]',0,".$_POST[devalores][$y].",'1' ,'".$_POST['vigencia']."')";
-												mysqli_query($linkbd,$sqlr);
-											}
-										}
-										$sqlr="UPDATE humnomina_saludpension SET estado='P' WHERE tercero='".$_POST[decuentas][$y]."' AND id_nom='$_POST[orden]' AND cc='".$_POST[deccs][$y]."' AND tipo='PE'";
+										$ctaconcepto = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y],$_POST['deccs'][$y],$fechaf,$_POST['pension_empleador']);
+										//Cuenta Origen
+										$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('17 $ideg', '$ctaconcepto', '".$_POST['tercero']."', '".$_POST['deccs'][$y]."', 'Pago Pension Empleado','', ".$_POST['devalores'][$y].", 0, '1', '".$_POST['vigencia']."')";
+										mysqli_query($linkbd,$sqlr);
+										//Cuenta Banco
+										$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('17 $ideg', '".$_POST['banco']."','".$_POST['tercero']."' ,'".$_POST['deccs'][$y]."','Pago Pension Empleado Banco', '".$_POST['cheque']." ".$_POST['ntransfe']."', 0, ".$_POST['devalores'][$y].", '1', '".$_POST['vigencia']."')";
+										mysqli_query($linkbd,$sqlr);
+										//Desactivar Pago
+										$sqlr="UPDATE humnomina_saludpension SET estado='P' WHERE tercero='".$_POST['decuentas'][$y]."' AND id_nom='".$_POST['orden']."' AND cc='".$_POST['deccs'][$y]."' AND tipo='PE'";
 										mysqli_query($linkbd,$sqlr);
 									}break;
 									case 'FS':	//**** Tipo PE: Pago Fondo de Solidaridad ****
-									{ 
-										$cuentap=buscapptovarnom_ppto($_POST[salmin], $_POST[tedet][$y],$_POST[deccs][$y],$_POST[vigencia]);
-										$concepto=buscapptovarnom($_POST[pension_empleado], $_POST[tedet][$y],$_POST[vigencia]);
-										$contable=concepto_cuentasn($concepto,'H',2,$_POST[deccs][$y],$fechacuantas);
-										$tam=count($contable);
-										for($z=0;$z<$tam;$z++)
-										{
-											if($contable[$z][3]=='S' and $contable[$z][1]=='N')
-											{
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('17 $ideg','".$contable[$z][0]."','$_POST[tercero]' ,'".$_POST[deccs][$y]."','Pago Fondo de Solidaridad','', ".$_POST[devalores][$y].",0,'1' ,'".$_POST['vigencia']."')";
-												mysqli_query($linkbd,$sqlr);//**BANCO
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('17 $ideg','$_POST[banco]','$_POST[tercero]' ,'".$_POST[deccs][$y]."','Pago Fondo de solidaridad Banco', '$_POST[cheque]  $_POST[ntransfe]',0,".$_POST[devalores][$y].",'1' ,'".$_POST['vigencia']."')";
-												mysqli_query($linkbd,$sqlr);
-											}
-										}
-										$sqlr="UPDATE humnomina_saludpension SET estado='P' WHERE tercero='".$_POST[decuentas][$y]."' AND id_nom='$_POST[orden]' AND cc='".$_POST[deccs][$y]."' AND tipo='FS'";
+									{
+										$ctaconcepto = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y],$_POST['deccs'][$y],$fechaf, $_POST['pension_empleado']);
+										//Cuenta Origen
+										$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('17 $ideg', '$ctaconcepto', '".$_POST['tercero']."', '".$_POST['deccs'][$y]."', 'Pago Fondo de Solidaridad','', ".$_POST['devalores'][$y].",0,'1' ,'".$_POST['vigencia']."')";
+										mysqli_query($linkbd,$sqlr);
+										//Cuenta Banco
+										$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('17 $ideg', '".$_POST['banco']."', '".$_POST['tercero']."', '".$_POST['deccs'][$y]."', 'Pago Fondo de solidaridad Banco', '".$_POST['cheque']." ".$_POST['ntransfe']."', 0, ".$_POST['devalores'][$y].", '1', '".$_POST['vigencia']."')";
+										mysqli_query($linkbd,$sqlr);
+										//Desactivar Pago
+										$sqlr="UPDATE humnomina_saludpension SET estado='P' WHERE tercero='".$_POST['decuentas'][$y]."' AND id_nom='".$_POST['orden']."' AND cc='".$_POST['deccs'][$y]."' AND tipo='FS'";
 										mysqli_query($linkbd,$sqlr);
 									}break;
 									case 'F':	//**** Tipo F: Pago Parafiscales ****
 									{
-										$concepto=buscapptovarnom($_POST[idedescuento][$y], $_POST[tedet][$y],$_POST['vigencia']); 
-										$cuentas=concepto_cuentasn($concepto,'H',2,$_POST[deccs][$y],$fechacuantas);
-										$tam=count($cuentas);
-										for ($zt=0;$zt<$tam;$zt++) 
-										{
-											$ctacont=$cuentas[$zt][0];
-											if('S'==$cuentas[$zt][3])
-											{
-												$ncppto=buscacuentapres($_POST[derecursos][$y],2);
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) VALUES ('17 $ideg','$ctacont','$_POST[tercero]','".$_POST[deccs][$y]."','Pago parafiscales $ncppto', '',".$_POST[devalores][$y].",0,'1','".$_POST['vigencia']."')";
-												mysqli_query($linkbd,$sqlr);
-											}
-											if('S'==$cuentas[$zt][2])
-											{
-												$valorp=$_POST[devalores][$y];
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) VALUES ('17 $ideg','$_POST[banco]','$_POST[tercero]','".$_POST[deccs][$y]."','Pago parafiscales Banco $ncppto','$_POST[cheque]  $_POST[ntransfe]',0,'$valorp','1', '".$_POST['vigencia']."')";
-												mysqli_query($linkbd,$sqlr);
-											}
-										}
+										$ctaconcepto = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y],$_POST['deccs'][$y], $fechaf,'');
+										$ncppto = buscarnombreparafiscal($_POST['tedet'][$y]);
+										//Cuenta Origen
+										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) VALUES ('17 $ideg','$ctaconcepto','$_POST[tercero]','".$_POST[deccs][$y]."','Pago parafiscales $ncppto', '',".$_POST[devalores][$y].",0,'1','".$_POST['vigencia']."')";
+										mysqli_query($linkbd,$sqlr);
+										//Cuenta Banco
+										$valorp = $_POST['devalores'][$y];
+										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) VALUES ('17 $ideg','$_POST[banco]','$_POST[tercero]','".$_POST[deccs][$y]."','Pago parafiscales Banco $ncppto','$_POST[cheque]  $_POST[ntransfe]',0,'$valorp','1', '".$_POST['vigencia']."')";
+										mysqli_query($linkbd,$sqlr);
+										//Desactivar Pago
 										$sqlr="UPDATE humnomina_parafiscales SET estado='P' WHERE id_nom='$_POST[orden]' AND cc='".$_POST[deccs][$y]."' AND id_parafiscal='".$_POST[idedescuento][$y]."'";
 										mysqli_query($linkbd,$sqlr);
 									}break;
@@ -567,29 +526,14 @@
 									}break;
 									default:	//**** Tipo N: Pago Salarios ****
 									{
-										$vnom=0;
-										$vnom=$_POST[devalores][$y];
-										if($vnom>0)//*****pago salarios y otros tipos de pago
-										{
-											$sqlrdes="SELECT nombre FROM humvariables WHERE estado='S' AND codigo='".$_POST[tedet][$y]."'";
-											$resdes = mysql_query($sqlrdes,$linkbd);
-											$rowdes  =mysql_fetch_row($resdes);
-											$concepto = buscapptovarnom($_POST[tedet][$y],'N',$_POST[vigencia]); 
-											$contable = concepto_cuentasn($concepto,'H',2,$_POST[deccs][$y],$fechacuantas);
-											$tam=count($contable);
-											for($z=0;$z<$tam;$z++)
-											{
-												if($contable[$z][3] == 'S' and $contable[$z][1] == 'N')
-												{
-													$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo) VALUES ('17 $ideg','".$contable[$z][0]."','$_POST[tercero]','".$_POST[deccs][$y]."','Pago $rowdes[0]','', '$vnom',0,'1' ,'$vigusu','17','$ideg')";
-													mysql_query($sqlr,$linkbd);
-													//*** banco ***
-													$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES ('17 $ideg','$_POST[banco]','$_POST[tercero]','".$_POST[deccs][$y]."','Pago Banco $rowdes[0]', '$_POST[cheque]  $_POST[ntransfe]','0','$vnom','1','$vigusu','17','$ideg')";
-													mysql_query($sqlr,$linkbd);	
-												}
-											}
-										}
-										
+										$vnom = $_POST['devalores'][$y];
+										$ctaconcepto = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y],$_POST['deccs'][$y],$fechaf,'');
+										$ncppto=nombrevariblespagonomina($_POST['tedet'][$y]);
+										$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo) VALUES ('17 $ideg','$ctaconcepto','$_POST[tercero]','".$_POST[deccs][$y]."','Pago $ncppto','', '$vnom',0,'1' ,'$vigusu','17','$ideg')";
+										mysqli_query($linkbd,$sqlr);
+												//*** banco ***
+										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES ('17 $ideg','$_POST[banco]','$_POST[tercero]','".$_POST[deccs][$y]."','Pago Banco $ncppto', '$_POST[cheque]  $_POST[ntransfe]','0','$vnom','1','$vigusu','17','$ideg')";
+										mysqli_query($linkbd,$sqlr);
 										
 										$sqlr="UPDATE humnomina_det SET estado='P' WHERE cedulanit='".$_POST[decuentas][$y]."' AND id_nom='$_POST[orden]'";
 										mysqli_query($linkbd,$sqlr);
@@ -860,6 +804,7 @@
 									$dsb = " disabled";
 									$dsb2 = "<img src='imagenes/dinero1.png' title='PAGO' style='width:18px' />";
 								}
+								$idnomina = $vfuentes = $vprogramatico = $vbpin = $vproyecto = $vproyecto = '';
 								echo "
 								<input type='hidden' name='idfuncionario[]' value='$row2[12]'/>
 								<input type='hidden' name='tdet[]' value='$tipop'/>
@@ -878,6 +823,14 @@
 								<input type='hidden' name='valpension[]' value='$row2[9]'/>
 								<input type='hidden' name='valfondosol[]' value='$row2[10]'/>
 								<input type='hidden' name='valdeducciones[]' value='$row2[11]'/>
+								
+								<input type='hidden' name='nvidborrar[]' value='$idnomina'>
+								<input type='hidden' name='nvfuente[]' value='$vfuentes'>
+								<input type='hidden' name='nvprogramatico[]' value='$vprogramatico'>
+								<input type='hidden' name='nvbpin[]' value='$vbpin'>
+								<input type='hidden' name='nvproyecto[]' value='$vproyecto'>
+								<input type='hidden' name='nvsecpresu[]' value='$vsecpresu'>
+								
 								<tr class='$tipclase' id='filas$i'>
 									<td>$i: $tipop</td>
 									<td>$row2[3]</td>
@@ -921,6 +874,13 @@
 							$valores = $row2[3]; 
 							$descripdes = $row2[13];
 							$numccdeudor = itemfuncionarios($row2[11],'22');
+							$idnomina = $vfuentes = $vprogramatico = $vbpin = $vproyecto = $vproyecto = '';
+							$idnomina = $row2[12];
+							$vfuentes = $row2[5];
+							$vprogramatico = $row2[6];
+							$vbpin = $row2[7];
+							$vproyecto = $row2[8];
+							$vsecpresu = $row2[9];
 							echo "
 							<input type='hidden' name='tdet[]' value='DS'/>
 							<input type='hidden' name='dcuentas[]' value='$row2[14]'/>
@@ -931,6 +891,14 @@
 							<input type='hidden' name='detalles[]' value='$row2[2]'>
 							<input type='hidden' name='iddescuento[]' value='$row2[1]'>
 							<input type='hidden' name='codfuncionario[]' value='$row2[11]'>
+							
+							<input type='hidden' name='nvidborrar[]' value='$idnomina'>
+							<input type='hidden' name='nvfuente[]' value='$vfuentes'>
+							<input type='hidden' name='nvprogramatico[]' value='$vprogramatico'>
+							<input type='hidden' name='nvbpin[]' value='$vbpin'>
+							<input type='hidden' name='nvproyecto[]' value='$vproyecto'>
+							<input type='hidden' name='nvsecpresu[]' value='$vsecpresu'>
+							
 							<tr class='$iter' id='filas$i'>
 								<td>$i DS</td>
 								<td>$row2[2]</td>
@@ -969,7 +937,9 @@
 							$ntercero=buscatercero($row2[7]);
 							$deudor=buscatercero($row2[2]);
 							$valores=$row2[6]; 
-							$descripdes=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row2[9]);
+							$descripdes=$row2[9];
+							$idnomina = $vfuentes = $vprogramatico = $vbpin = $vproyecto = $vproyecto = '';
+							
 							echo "
 							<input type='hidden' name='tdet[]' value='RE'/>
 							<input type='hidden' name='dcuentas[]' value='$row2[7]'/>
@@ -980,6 +950,14 @@
 							<input type='hidden' name='detalles[]' value='$row2[2]'>
 							<input type='hidden' name='codfuncionario[]' value='$rowcc[9]'>
 							<input type='hidden' name='iddescuento[]' value='$row2[1]'>
+							
+							<input type='hidden' name='nvidborrar[]' value='$idnomina'>
+							<input type='hidden' name='nvfuente[]' value='$vfuentes'>
+							<input type='hidden' name='nvprogramatico[]' value='$vprogramatico'>
+							<input type='hidden' name='nvbpin[]' value='$vbpin'>
+							<input type='hidden' name='nvproyecto[]' value='$vproyecto'>
+							<input type='hidden' name='nvsecpresu[]' value='$vsecpresu'>
+							
 							<tr class='$iter' id='filas$i'>
 								<td>$i RE</td>
 								<td>$row2[7]</td>
@@ -1016,6 +994,13 @@
 								$dsb=" disabled";
 								$dsb2="<img src='imagenes/dinero1.png' title='PAGO' style='width:18px' />";	
 							}
+							$idnomina = $vfuentes = $vprogramatico = $vbpin = $vproyecto = $vproyecto = '';
+							$idnomina = $rowcc[8];
+							$vfuentes = $rowcc[12];
+							$vprogramatico = $rowcc[13];
+							$vbpin = $rowcc[14];
+							$vproyecto = $rowcc[19];
+							$vsecpresu = $rowcc[20];
 							echo "
 							<input type='hidden' name='tdet[]' value='SR'/>
 							<input type='hidden' name='dcuentas[]' value='$rowcc[3]'/>
@@ -1026,6 +1011,14 @@
 							<input type='hidden' name='detalles[]' value='$row2[2]'>
 							<input type='hidden' name='codfuncionario[]' value='$rowcc[9]'>
 							<input type='hidden' name='iddescuento[]' value=''>
+							
+							<input type='hidden' name='nvidborrar[]' value='$idnomina'>
+							<input type='hidden' name='nvfuente[]' value='$vfuentes'>
+							<input type='hidden' name='nvprogramatico[]' value='$vprogramatico'>
+							<input type='hidden' name='nvbpin[]' value='$vbpin'>
+							<input type='hidden' name='nvproyecto[]' value='$vproyecto'>
+							<input type='hidden' name='nvsecpresu[]' value='$vsecpresu'>
+							
 							<tr class='$iter' id='filas$i'>
 								<td>$i SR</td>
 								<td>$rowcc[3]</td>
@@ -1062,6 +1055,13 @@
 								$dsb=" disabled";
 								$dsb2="<img src='imagenes/dinero1.png' title='PAGO' style='width:18px' />";	
 							}
+							$idnomina = $vfuentes = $vprogramatico = $vbpin = $vproyecto = $vproyecto = '';
+							$idnomina = $rowcc[8];
+							$vfuentes = $rowcc[12];
+							$vprogramatico = $rowcc[13];
+							$vbpin = $rowcc[14];
+							$vproyecto = $rowcc[19];
+							$vsecpresu = $rowcc[20];
 							echo "
 							<input type='hidden' name='tdet[]' value='SE'/>
 							<input type='hidden' name='dcuentas[]' value='$rowcc[3]'/>
@@ -1072,6 +1072,14 @@
 							<input type='hidden' name='detalles[]' value='$row2[2]'>
 							<input type='hidden' name='codfuncionario[]' value='$rowcc[9]'>
 							<input type='hidden' name='iddescuento[]' value=''>
+							
+							<input type='hidden' name='nvidborrar[]' value='$idnomina'>
+							<input type='hidden' name='nvfuente[]' value='$vfuentes'>
+							<input type='hidden' name='nvprogramatico[]' value='$vprogramatico'>
+							<input type='hidden' name='nvbpin[]' value='$vbpin'>
+							<input type='hidden' name='nvproyecto[]' value='$vproyecto'>
+							<input type='hidden' name='nvsecpresu[]' value='$vsecpresu'>
+							
 							<tr class='$iter' id='filas$i'>
 								<td>$i SE</td>
 								<td>$rowcc[3]</td>
@@ -1108,6 +1116,13 @@
 								$dsb=" disabled";
 								$dsb2="<img src='imagenes/dinero1.png' title='PAGO' style='width:18px' />";	
 							}
+							$idnomina = $vfuentes = $vprogramatico = $vbpin = $vproyecto = $vproyecto = '';
+							$idnomina = $rowcc[8];
+							$vfuentes = $rowcc[12];
+							$vprogramatico = $rowcc[13];
+							$vbpin = $rowcc[14];
+							$vproyecto = $rowcc[19];
+							$vsecpresu = $rowcc[20];
 							echo "
 							<input type='hidden' name='tdet[]' value='PR'/>
 							<input type='hidden' name='dcuentas[]' value='$rowcc[3]'/>
@@ -1118,6 +1133,14 @@
 							<input type='hidden' name='detalles[]' value='$row2[2]'>
 							<input type='hidden' name='codfuncionario[]' value='$rowcc[9]'>
 							<input type='hidden' name='iddescuento[]' value=''>
+							
+							<input type='hidden' name='nvidborrar[]' value='$idnomina'>
+							<input type='hidden' name='nvfuente[]' value='$vfuentes'>
+							<input type='hidden' name='nvprogramatico[]' value='$vprogramatico'>
+							<input type='hidden' name='nvbpin[]' value='$vbpin'>
+							<input type='hidden' name='nvproyecto[]' value='$vproyecto'>
+							<input type='hidden' name='nvsecpresu[]' value='$vsecpresu'>
+							
 							<tr class='$iter' id='filas$i'>
 								<td>$i PR </td>
 								<td>$rowcc[3]</td>
@@ -1154,6 +1177,13 @@
 								$dsb=" disabled";
 								$dsb2="<img src='imagenes/dinero1.png' title='PAGO' style='width:18px' />";	
 							}
+							$idnomina = $vfuentes = $vprogramatico = $vbpin = $vproyecto = $vproyecto = '';
+							$idnomina = $rowcc[8];
+							$vfuentes = $rowcc[12];
+							$vprogramatico = $rowcc[13];
+							$vbpin = $rowcc[14];
+							$vproyecto = $rowcc[19];
+							$vsecpresu = $rowcc[20];
 							echo "
 							<input type='hidden' name='tdet[]' value='PE'/>
 							<input type='hidden' name='dcuentas[]' value='$rowcc[3]'/>
@@ -1164,6 +1194,14 @@
 							<input type='hidden' name='detalles[]' value='$row2[2]'>
 							<input type='hidden' name='codfuncionario[]' value='$rowcc[9]'>
 							<input type='hidden' name='iddescuento[]' value=''>
+							
+							<input type='hidden' name='nvidborrar[]' value='$idnomina'>
+							<input type='hidden' name='nvfuente[]' value='$vfuentes'>
+							<input type='hidden' name='nvprogramatico[]' value='$vprogramatico'>
+							<input type='hidden' name='nvbpin[]' value='$vbpin'>
+							<input type='hidden' name='nvproyecto[]' value='$vproyecto'>
+							<input type='hidden' name='nvsecpresu[]' value='$vsecpresu'>
+							
 							<tr class='$iter' id='filas$i'>
 								<td>$i PE</td>
 								<td>$rowcc[3]</td>
@@ -1200,6 +1238,13 @@
 								$dsb=" disabled";
 								$dsb2="<img src='imagenes/dinero1.png' title='PAGO' style='width:18px' />";	
 							}
+							$idnomina = $vfuentes = $vprogramatico = $vbpin = $vproyecto = $vproyecto = '';
+							$idnomina = $rowcc[8];
+							$vfuentes = $rowcc[12];
+							$vprogramatico = $rowcc[13];
+							$vbpin = $rowcc[14];
+							$vproyecto = $rowcc[19];
+							$vsecpresu = $rowcc[20];
 							echo "
 							<input type='hidden' name='tdet[]' value='FS'/>
 							<input type='hidden' name='dcuentas[]' value='$rowcc[3]'/>
@@ -1210,6 +1255,14 @@
 							<input type='hidden' name='detalles[]' value='$row2[2]'>
 							<input type='hidden' name='codfuncionario[]' value='$rowcc[9]'>
 							<input type='hidden' name='iddescuento[]' value=''>
+							
+							<input type='hidden' name='nvidborrar[]' value='$idnomina'>
+							<input type='hidden' name='nvfuente[]' value='$vfuentes'>
+							<input type='hidden' name='nvprogramatico[]' value='$vprogramatico'>
+							<input type='hidden' name='nvbpin[]' value='$vbpin'>
+							<input type='hidden' name='nvproyecto[]' value='$vproyecto'>
+							<input type='hidden' name='nvsecpresu[]' value='$vsecpresu'>
+							
 							<tr class='$iter' id='filas$i'>
 								<td>$i FS</td>
 								<td>$rowcc[3]</td>
@@ -1274,10 +1327,18 @@
 									}
 									$ch=esta_en_array($_POST[conciliados], $i);
 									if($ch==1){$chk="checked";}
-									$numcc=$row2[4];
-									$ctapres=$row2[6];
-									$valores=$row2[3];
-									$ntercero=buscatercero($cajascom);
+									$numcc = $row2[4];
+									$ctapres = $row2[6];
+									$valores = $row2[3];
+									$ntercero = buscatercero($cajascom);
+									$idnomina = $vfuentes = $vprogramatico = $vbpin = $vproyecto = $vsecpresu = '';
+									$idnomina = $row2[7];
+									$vfuentes = $row2[10];
+									$vprogramatico = $row2[11];
+									$vbpin = $row2[12];
+									$vproyecto = $row2[17];
+									$vsecpresu = $row2[18];
+									
 									echo "
 										<input type='hidden' name='tdet[]' value='F'/>
 										<input type='hidden' name='dcuentas[]' value='$cajascom'/>
@@ -1287,6 +1348,14 @@
 										<input type='hidden' name='dvalores[]' value='".round($valores, 0, PHP_ROUND_HALF_UP)."'/>
 										<input type='hidden' name='detalles[]' value='$row2[2]'/>
 										<input type='hidden' name='iddescuento[]' value='$row2[1]'/>
+										
+										<input type='hidden' name='nvidborrar[]' value='$idnomina'>
+										<input type='hidden' name='nvfuente[]' value='$vfuentes'>
+										<input type='hidden' name='nvprogramatico[]' value='$vprogramatico'>
+										<input type='hidden' name='nvbpin[]' value='$vbpin'>
+										<input type='hidden' name='nvproyecto[]' value='$vproyecto'>
+										<input type='hidden' name='nvsecpresu[]' value='$vsecpresu'>
+										
 										<tr class='$iter'  id='filas$i'>
 											<td>$i F</td>
 											<td>$cajascom</td>
@@ -1319,6 +1388,13 @@
 									$ctapres=$row2[6];
 									$valores=$row2[3]; 
 									$ntercero=buscatercero($icbf);
+									$idnomina = $vfuentes = $vprogramatico = $vbpin = $vproyecto = $vproyecto = '';
+									$idnomina = $row2[7];
+									$vfuentes = $row2[10];
+									$vprogramatico = $row2[11];
+									$vbpin = $row2[12];
+									$vproyecto = $row2[17];
+									$vsecpresu = $row2[18];
 									echo "
 										<input type='hidden' name='tdet[]' value='F'/>
 										<input type='hidden' name='dcuentas[]' value='$icbf'/>
@@ -1328,6 +1404,14 @@
 										<input type='hidden' name='dvalores[]' value='".round($valores, 0, PHP_ROUND_HALF_UP)."'/>
 										<input type='hidden' name='detalles[]' value='$row2[2]'>
 										<input type='hidden' name='iddescuento[]' value='$row2[1]'>
+										
+										<input type='hidden' name='nvidborrar[]' value='$idnomina'>
+										<input type='hidden' name='nvfuente[]' value='$vfuentes'>
+										<input type='hidden' name='nvprogramatico[]' value='$vprogramatico'>
+										<input type='hidden' name='nvbpin[]' value='$vbpin'>
+										<input type='hidden' name='nvproyecto[]' value='$vproyecto'>
+										<input type='hidden' name='nvsecpresu[]' value='$vsecpresu'>
+										
 										<tr class='$iter'  id='filas$i'>
 											<td>$i F</td>
 											<td>$icbf</td>
@@ -1360,6 +1444,13 @@
 									$ctapres=$row2[6];
 									$valores=$row2[3];
 									$ntercero=buscatercero($sena);
+									$idnomina = $vfuentes = $vprogramatico = $vbpin = $vproyecto = $vproyecto = '';
+									$idnomina = $row2[7];
+									$vfuentes = $row2[10];
+									$vprogramatico = $row2[11];
+									$vbpin = $row2[12];
+									$vproyecto = $row2[17];
+									$vsecpresu = $row2[18];
 									echo "
 										<input type='hidden' name='tdet[]' value='F'/>
 										<input type='hidden' name='dcuentas[]' value='$sena'/>
@@ -1369,6 +1460,14 @@
 										<input type='hidden' name='dvalores[]' value='".round($valores, 0, PHP_ROUND_HALF_UP)."'/>
 										<input type='hidden' name='detalles[]' value='$row2[2]'>
 										<input type='hidden' name='iddescuento[]' value='$row2[1]'>
+										
+										<input type='hidden' name='nvidborrar[]' value='$idnomina'>
+										<input type='hidden' name='nvfuente[]' value='$vfuentes'>
+										<input type='hidden' name='nvprogramatico[]' value='$vprogramatico'>
+										<input type='hidden' name='nvbpin[]' value='$vbpin'>
+										<input type='hidden' name='nvproyecto[]' value='$vproyecto'>
+										<input type='hidden' name='nvsecpresu[]' value='$vsecpresu'>
+							
 										<tr class='$iter' id='filas$i'>
 											<td>$i F</td>
 											<td>$sena</td>
@@ -1401,6 +1500,13 @@
 									$ctapres=$row2[6];
 									$valores=$row2[3];
 									$ntercero=buscatercero($iti);
+									$idnomina = $vfuentes = $vprogramatico = $vbpin = $vproyecto = $vproyecto = '';
+									$idnomina = $row2[7];
+									$vfuentes = $row2[10];
+									$vprogramatico = $row2[11];
+									$vbpin = $row2[12];
+									$vproyecto = $row2[17];
+									$vsecpresu = $row2[18];
 									echo "
 										<input type='hidden' name='tdet[]' value='F'/>
 										<input type='hidden' name='dcuentas[]' value='$iti'/>
@@ -1410,6 +1516,14 @@
 										<input type='hidden' name='dvalores[]' value='".round($valores, 0, PHP_ROUND_HALF_UP)."'/>
 										<input type='hidden' name='detalles[]' value='$row2[2]'/>
 										<input type='hidden' name='iddescuento[]' value='$row2[1]'/>
+										
+										<input type='hidden' name='nvidborrar[]' value='$idnomina'>
+										<input type='hidden' name='nvfuente[]' value='$vfuentes'>
+										<input type='hidden' name='nvprogramatico[]' value='$vprogramatico'>
+										<input type='hidden' name='nvbpin[]' value='$vbpin'>
+										<input type='hidden' name='nvproyecto[]' value='$vproyecto'>
+										<input type='hidden' name='nvsecpresu[]' value='$vsecpresu'>
+							
 										<tr class='$iter'  id='filas$i'>
 											<td>$i F</td>
 											<td>$iti</td>
@@ -1442,6 +1556,13 @@
 									$ctapres=$row2[6];
 									$valores=$row2[3];
 									$ntercero=buscatercero($esap);
+									$idnomina = $vfuentes = $vprogramatico = $vbpin = $vproyecto = $vproyecto = '';
+									$idnomina = $row2[7];
+									$vfuentes = $row2[10];
+									$vprogramatico = $row2[11];
+									$vbpin = $row2[12];
+									$vproyecto = $row2[17];
+									$vsecpresu = $row2[18];
 									echo "
 										<input type='hidden' name='tdet[]' value='F'/>
 										<input type='hidden' name='dcuentas[]' value='$esap'/>
@@ -1451,6 +1572,14 @@
 										<input type='hidden' name='dvalores[]' value='".round($valores, 0, PHP_ROUND_HALF_UP)."'/>
 										<input type='hidden' name='detalles[]' value='$row2[2]'>
 										<input type='hidden' name='iddescuento[]' value='$row2[1]'>
+										
+										<input type='hidden' name='nvidborrar[]' value='$idnomina'>
+										<input type='hidden' name='nvfuente[]' value='$vfuentes'>
+										<input type='hidden' name='nvprogramatico[]' value='$vprogramatico'>
+										<input type='hidden' name='nvbpin[]' value='$vbpin'>
+										<input type='hidden' name='nvproyecto[]' value='$vproyecto'>
+										<input type='hidden' name='nvsecpresu[]' value='$vsecpresu'>
+							
 										<tr class='$iter'  id='filas$i'>
 											<td>$i F</td>
 											<td>$esap</td>
@@ -1477,12 +1606,19 @@
 										$dsb=" disabled";
 										$dsb2="<img src='imagenes/dinero1.png' title='PAGO' style='width:18px' />";	
 									}
-									$ch=esta_en_array($_POST[conciliados], $i);
+									$ch=esta_en_array($_POST['conciliados'], $i);
 									if($ch==1){$chk="checked";}	
-									$numcc=$row2[4];
-									$ctapres=$row2[6];
-									$ntercero=buscatercero($arp);
-									$valores=$row2[3];
+									$numcc = $row2[4];
+									$ctapres = $row2[6];
+									$ntercero = buscatercero($arp);
+									$valores = $row2[3];
+									$idnomina = $vfuentes = $vprogramatico = $vbpin = $vproyecto = $vproyecto = '';
+									$idnomina = $row2[7];
+									$vfuentes = $row2[10];
+									$vprogramatico = $row2[11];
+									$vbpin = $row2[12];
+									$vproyecto = $row2[17];
+									$vsecpresu = $row2[18];
 									echo "
 										<input type='hidden' name='tdet[]' value='F'/>
 										<input type='hidden' name='dcuentas[]' value='$arp'/>
@@ -1492,6 +1628,14 @@
 										<input type='hidden' name='dvalores[]' value='".round($valores, 0, PHP_ROUND_HALF_UP)."'/>
 										<input type='hidden' name='detalles[]' value='$row2[2]'>
 										<input type='hidden' name='iddescuento[]' value='$row2[1]'>
+										
+										<input type='hidden' name='nvidborrar[]' value='$idnomina'>
+										<input type='hidden' name='nvfuente[]' value='$vfuentes'>
+										<input type='hidden' name='nvprogramatico[]' value='$vprogramatico'>
+										<input type='hidden' name='nvbpin[]' value='$vbpin'>
+										<input type='hidden' name='nvproyecto[]' value='$vproyecto'>
+										<input type='hidden' name='nvsecpresu[]' value='$vsecpresu'>
+										
 										<tr class='$iter' id='filas$i'>
 											<td>$i F</td>
 											<td>$arp</td>
@@ -1681,7 +1825,7 @@
 										$sqlr="SELECT * FROM humnomina WHERE id_nom='".$_POST['orden']."'";
 										$resp = mysqli_query($linkbd,$sqlr);
 										$row =mysqli_fetch_row($resp);
-										$concepegre="Nomina $_POST[orden] Mes $row[3] Vigencia $row[7]";
+										if ($concepegre == '') {$concepegre="Nomina $_POST[orden] Mes $row[3] Vigencia $row[7]";}
 										echo"
 		 									<script>
 		 										document.form2.tercero.value='".$_POST['dcuentas'][$jp]."';
@@ -1727,9 +1871,9 @@
 												<input type='hidden' name='codprogramatico[]' value='$numprogramatico'/>
 												<input type='hidden' name='codproyecto[]' value='$numproyecto'/>
 												<input type='hidden' name='codfuente[]' value='$numfuente'/>
-												<input type='hidden' name='codbpin[]' value='$numbpin'/>
+												<input type='hidden' name='savbpin[]' value='$numbpin'/>
+												<input type='hidden' name='codborrar[]' value=''/>
 												
-												<input type='hidden' name='codigofuncionario[]' value='".$_POST['idfuncionario'][$jp]."'/>
 												<tr class='$iter'>
 													<td>$nid-$rowtt[2]-$tipopago </td>
 													<td>$rowtt[3]</td>
@@ -1752,19 +1896,15 @@
 									}
 									else
 									{
-										$numseccionpresu = itemfuncionarios($_POST['idfuncionario'][$jp],'42');
-										if($tipopresupuesto[0] == 'IN' || $tipopresupuesto[0] == 'IT')
-										{
-											$numproyecto = itemfuncionarios($_POST['idfuncionario'][$jp],'31');
-											$numprogramatico = itemfuncionarios($_POST['idfuncionario'][$jp],'43');
-											$numfuente = itemfuncionarios($_POST['idfuncionario'][$jp],'44');
-											$numbpin = nombrebpim($numproyecto);
-										}
-										else
-										{
-											$numproyecto = $numprogramatico = $numbpin = '';
-											$numfuente = buscarfuentespres($ctapres, $numseccionpresu, $_POST['vigencia'], $tipopresupuesto[0], $_POST['idfuncionario'][$jp]);
-										}
+										$ctapres = $numseccionpresu = $numprogramatico = $numproyecto = $numfuente = $numbpin = $numborrar = '';
+										$ctapres = $_POST['drecursos'][$jp];
+										$numseccionpresu = $_POST['nvsecpresu'][$jp];
+										$numprogramatico = $_POST['nvprogramatico'][$jp];
+										$numproyecto = $_POST['nvproyecto'][$jp];
+										$numfuente = $_POST['nvfuente'][$jp];
+										$numbpin = $_POST['nvbpin'][$jp];
+										$numborrar = $_POST['nvidborrar'][$jp];
+										
 										echo "
 										<input type='hidden' name='tedet[]' value='".$_POST['tdet'][$jp]."'/>
 										<input type='hidden' name='idedescuento[]' value='".$_POST['iddescuento'][$jp]."'/>
@@ -1781,6 +1921,7 @@
 										<input type='hidden' name='codproyecto[]' value='$numproyecto'/>
 										<input type='hidden' name='codfuente[]' value='$numfuente'/>
 										<input type='hidden' name='codbpin[]' value='$numbpin'/>
+										<input type='hidden' name='codborrar[]' value='$numborrar'/>
 										<tr class='$iter'>
 											<td>$nid-".$_POST['tdet'][$jp]." ".$_POST['iddescuento'][$jp]."</td>
 											<td>".$_POST['dcuentas'][$jp]."</td>
