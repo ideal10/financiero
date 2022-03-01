@@ -1,0 +1,256 @@
+<?php
+	require_once '../../comun.inc';
+    require '../../funciones.inc';
+    require 'funcionesccp.inc.php';
+    session_start();
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
+    $maxVersion = ultimaVersionGastosCCPET();
+
+
+    $out = array('error' => false);
+
+    $action = "show";
+
+    if(isset($_GET['action'])){
+        $action = $_GET['action'];
+    }
+
+    if($action == 'show'){
+
+        
+        
+    }
+
+    if($action == 'presupuestoInicial'){
+
+
+        $seccionPresupuestal = $_POST['seccionPresupuestal'];
+        $medioDePago = $_POST['medioDePago'];
+        $vigenciaDelGasto = $_POST['vigenciaDelGasto'];
+        $vigencia = $_POST['vigencia'];
+
+        $crit1 = '';
+        $crit2 = '';
+        $crit3 = '';
+
+        if($seccionPresupuestal != '-1'){
+            $crit1 = "AND seccion_presupuestal = '$seccionPresupuestal'";
+        }
+
+        if($medioDePago != '-1'){
+            $crit2 = "AND medio_pago = '$medioDePago'";
+        }
+
+        if($vigenciaDelGasto != '-1'){
+            $crit3 = "AND vigencia_gasto = '$vigenciaDelGasto'";
+        }
+
+        $cuentasCcpet = array();
+        $cuentasCcpetUsadas = array();
+        $cuentasCcpetUsadasAd = array();
+        $cuentasCcpetUsadasProy = array();
+        $nombreSectores = array();
+        $nombreProgramas = array();
+        $nombreSubProgramas = array();
+        $nombreProductos = array();
+        $nombreProgramatico = array();
+        $cuentasCcpetUsadasCdp = array();
+        $cuentasCcpetUsadasCdpInv = array();
+        $cuentasCcpetUsadasRpInv = array();
+        $cuentasCcpetUsadasRp = array();
+        $cuentasCcpetUsadasCxpInv = array();
+        $cuentasCcpetUsadasCxp = array();
+        $cuentasCcpetUsadasEgreso = array();
+        $cuentasCcpetUsadasEgresoInv = array();
+        $cuentasCcpetUsadasIniInv = array();
+        $cuentasCcpetUsadasAdInv = array();
+
+        $sqlr = "SELECT cuenta, fuente, seccion_presupuestal, vigencia_gasto, medio_pago, valor FROM ccpetinicialgastosfun WHERE vigencia = '$vigencia' ORDER BY cuenta ASC";
+        $resp = mysqli_query($linkbd, $sqlr);
+        while($row = mysqli_fetch_row($resp)){
+            array_push($cuentasCcpetUsadas, $row);
+        }
+
+        $sqlrAd = "SELECT cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, valor FROM ccpet_adiciones WHERE vigencia = '$vigencia' AND tipo_gasto = 'Funcionamiento' ORDER BY cuenta ASC";
+        $respAd = mysqli_query($linkbd, $sqlrAd);
+        while($rowAd = mysqli_fetch_row($respAd)){
+            array_push($cuentasCcpetUsadasAd, $rowAd);
+        }
+
+
+        $sqlrProy = "SELECT P2.*, P1.codigo, P1.nombre, P3.id_fuente, P1.idunidadej, P3.vigencia_gasto, P3.medio_pago FROM ccpproyectospresupuesto AS P1, ccpproyectospresupuesto_productos AS P2, ccpproyectospresupuesto_presupuesto AS P3 WHERE P1.vigencia = '$vigencia' AND P1.id = P2.codproyecto AND P1.id=P3.codproyecto AND P2.indicador = P3.indicador_producto UNION SELECT P4.*, P5.codigo, P5.nombre, P6.fuente, P5.idunidadej, P6.codigo_vigenciag, P6.medio_pago FROM ccpproyectospresupuesto AS P5, ccpproyectospresupuesto_productos AS P4, ccpet_adiciones AS P6 WHERE P5.vigencia = '$vigencia' AND P5.id = P4.codproyecto AND P5.codigo=P6.bpim AND P4.indicador = P6.programatico ORDER BY indicador ASC";
+
+        $respProy = mysqli_query($linkbd, $sqlrProy);
+        while($rowProy = mysqli_fetch_row($respProy)){
+            array_push($cuentasCcpetUsadasProy, $rowProy);
+        }
+
+        //Inicial inversion
+        $sqlrIniInv = "SELECT CP.idunidadej, CP.codigo, CPD.id_fuente, CPD.medio_pago, CPD.indicador_producto, CPD.valorcsf, CPD.valorssf, CPD.vigencia_gasto FROM ccpproyectospresupuesto AS CP, ccpproyectospresupuesto_presupuesto AS CPD WHERE CP.vigencia = '$vigencia' AND CP.id=CPD.codproyecto";
+        $respIniInv = mysqli_query($linkbd, $sqlrIniInv);
+        while($rowIniInv = mysqli_fetch_row($respIniInv)){
+            array_push($cuentasCcpetUsadasIniInv, $rowIniInv);
+        }
+
+        //Adicional inversion
+        $sqlrAdInv = "SELECT CA.seccion_presupuestal, CA.bpim, CA.fuente, CA.medio_pago, CA.programatico, SUM(CA.valor), CA.codigo_vigenciag FROM ccpet_adiciones AS CA WHERE CA.vigencia = '$vigencia' GROUP BY CA.seccion_presupuestal, CA.bpim, CA.fuente, CA.medio_pago, CA.programatico";
+        //$sqlrIniInv = "SELECT CP.idunidadej, CP.codigo, CPD.id_fuente, CPD.medio_pago, CPD.indicador_producto, CPD.valorcsf, CPD.valorssf, CPD.vigencia_gasto FROM ccpproyectospresupuesto AS CP, ccpproyectospresupuesto_presupuesto AS CPD WHERE CP.vigencia = '$vigencia' AND CP.id=CPD.codproyecto";
+        $respAdInv = mysqli_query($linkbd, $sqlrAdInv);
+        while($rowAdInv = mysqli_fetch_row($respAdInv)){
+            array_push($cuentasCcpetUsadasAdInv, $rowAdInv);
+        }
+
+        $sqlr = "SELECT * FROM cuentasccpet WHERE version = $maxVersion";
+        $resp = mysqli_query($linkbd, $sqlr);
+
+        while($row = mysqli_fetch_row($resp)){
+            array_push($cuentasCcpet, $row);
+        }
+
+        $sqlrSectores = "SELECT codigo, nombre FROM ccpetsectores WHERE version = (SELECT MAX(version) FROM ccpetsectores)";
+        $respSectores = mysqli_query($linkbd, $sqlrSectores);
+
+        while($rowSectores = mysqli_fetch_row($respSectores)){
+            array_push($nombreSectores, $rowSectores);
+        }
+
+        $sqlrProgramas = "SELECT codigo, nombre FROM ccpetprogramas WHERE version = (SELECT MAX(version) FROM ccpetprogramas)";
+        $respProgramas = mysqli_query($linkbd, $sqlrProgramas);
+
+        while($rowProgramas = mysqli_fetch_row($respProgramas)){
+            array_push($nombreProgramas, $rowProgramas);
+        }
+
+        $sqlrSubProgramas = "SELECT codigo_subprograma, nombre_subprograma FROM ccpetprogramas WHERE version = (SELECT MAX(version) FROM ccpetprogramas) GROUP BY codigo_subprograma";
+        $respSubProgramas = mysqli_query($linkbd, $sqlrSubProgramas);
+
+        while($rowSubProgramas = mysqli_fetch_row($respSubProgramas)){
+            array_push($nombreSubProgramas, $rowSubProgramas);
+        }
+
+        $sqlrProductos = "SELECT cod_producto, producto FROM ccpetproductos WHERE version = (SELECT MAX(version) FROM ccpetproductos) GROUP BY cod_producto";
+        $respProductos = mysqli_query($linkbd, $sqlrProductos);
+
+        while($rowProductos = mysqli_fetch_row($respProductos)){
+            array_push($nombreProductos, $rowProductos);
+        }
+
+        $sqlrProgramatico = "SELECT codigo_indicador, indicador_producto FROM ccpetproductos WHERE version = (SELECT MAX(version) FROM ccpetproductos) GROUP BY codigo_indicador";
+        $respProgramatico = mysqli_query($linkbd, $sqlrProgramatico);
+
+        while($rowProgramatico = mysqli_fetch_row($respProgramatico)){
+            array_push($nombreProgramatico, $rowProgramatico);
+        }
+
+        //Cdp funcionamiento, sercicio a la deuda
+        $sqlrCdp = "SELECT DISTINCT cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor) FROM ccpetcdp_detalle WHERE vigencia = '$vigencia' AND ( SUBSTRING(cuenta, 1, 3) = '2.1' OR SUBSTRING(cuenta, 1, 3) = '2.2') GROUP BY cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago ORDER BY cuenta ASC ";
+        $respCdp = mysqli_query($linkbd, $sqlrCdp);
+        while($rowCdp = mysqli_fetch_row($respCdp)){
+            array_push($cuentasCcpetUsadasCdp, $rowCdp);
+        }
+
+        //Cdp Inversion
+        $sqlrCdpInv = "SELECT DISTINCT seccion_presupuestal, bpim, fuente, medio_pago, indicador_producto, SUM(valor), codigo_vigenciag FROM ccpetcdp_detalle WHERE vigencia = '$vigencia' AND SUBSTRING(cuenta, 1, 3) = '2.3' GROUP BY seccion_presupuestal, bpim, fuente, medio_pago, indicador_producto, codigo_vigenciag ";
+        $respCdpInv = mysqli_query($linkbd, $sqlrCdpInv);
+        while($rowCdpInv = mysqli_fetch_row($respCdpInv)){
+            array_push($cuentasCcpetUsadasCdpInv, $rowCdpInv);
+        }
+
+        //Rp Inversion
+        $sqlrRpInv = "SELECT DISTINCT seccion_presupuestal, bpim, fuente, medio_pago, indicador_producto, SUM(valor), codigo_vigenciag FROM ccpetcdp_detalle WHERE vigencia = '$vigencia' AND SUBSTRING(cuenta, 1, 3) = '2.3' GROUP BY seccion_presupuestal, bpim, fuente, medio_pago, indicador_producto, codigo_vigenciag ";
+        $respRpInv = mysqli_query($linkbd, $sqlrRpInv);
+        while($rowRpInv = mysqli_fetch_row($respRpInv)){
+            array_push($cuentasCcpetUsadasRpInv, $rowRpInv);
+        }
+
+        
+
+
+        $sqlrRp = "SELECT DISTINCT cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor) FROM ccpetrp_detalle WHERE vigencia = '$vigencia' AND ( SUBSTRING(cuenta, 1, 3) = '2.1' OR SUBSTRING(cuenta, 1, 3) = '2.2') GROUP BY cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago ORDER BY cuenta ASC ";
+        $respRp = mysqli_query($linkbd, $sqlrRp);
+        while($rowRp = mysqli_fetch_row($respRp)){
+            array_push($cuentasCcpetUsadasRp, $rowRp);
+        }
+
+        $sqlrCxp = "SELECT DISTINCT cuentap, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor) FROM tesoordenpago_det WHERE vigencia = '$vigencia' AND ( SUBSTRING(cuentap, 1, 3) = '2.1' OR SUBSTRING(cuentap, 1, 3) = '2.2') GROUP BY cuentap, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago ORDER BY cuentap ASC ";
+        $respCxp = mysqli_query($linkbd, $sqlrCxp);
+        while($rowCxp = mysqli_fetch_row($respCxp)){
+            array_push($cuentasCcpetUsadasCxp, $rowCxp);
+        }
+
+        $sqlrCxpN = "SELECT DISTINCT HD.cuenta, HD.fuente, HD.seccion_presupuestal, HD.vigencia_gasto, HD.medio_pago, SUM(HD.valor) FROM humnom_presupuestal AS HD, humnomina AS HN WHERE HN.id_nom = HD.id_nom AND  HN.vigencia = '$vigencia' AND ( SUBSTRING(HD.cuenta, 1, 3) = '2.1' OR SUBSTRING(HD.cuenta, 1, 3) = '2.2') GROUP BY HD.cuenta, HD.fuente, HD.seccion_presupuestal, HD.vigencia_gasto, HD.medio_pago ORDER BY HD.cuenta ASC ";
+        $respCxpN = mysqli_query($linkbd, $sqlrCxpN);
+        while($rowCxpN = mysqli_fetch_row($respCxpN)){
+            array_push($cuentasCcpetUsadasCxp, $rowCxpN);
+        }
+
+        //Cxp Inversion
+        $sqlrCxpInv = "SELECT DISTINCT seccion_presupuestal, bpim, fuente, medio_pago, indicador_producto, SUM(valor), codigo_vigenciag FROM tesoordenpago_det WHERE vigencia = '$vigencia' AND SUBSTRING(cuentap, 1, 3) = '2.3' GROUP BY seccion_presupuestal, bpim, fuente, medio_pago, indicador_producto, codigo_vigenciag ";
+        $respCxpInv = mysqli_query($linkbd, $sqlrCxpInv);
+        while($rowCxpInv = mysqli_fetch_row($respCxpInv)){
+            array_push($cuentasCcpetUsadasCxpInv, $rowCxpInv);
+        }
+
+        //Cxp Inversion Nomina
+        $sqlrCxpInvN = "SELECT DISTINCT HD.seccion_presupuestal, HD.bpin, HD.fuente, HD.medio_pago, HD.indicador, SUM(HD.valor), HD.vigencia_gasto FROM humnom_presupuestal AS HD, humnomina AS HN WHERE HN.id_nom = HD.id_nom AND  HN.vigencia = '$vigencia' AND SUBSTRING(HD.cuenta, 1, 3) = '2.3' GROUP BY HD.seccion_presupuestal, HD.bpin, HD.fuente, HD.medio_pago, HD.indicador, HD.vigencia_gasto";
+        $respCxpInvN = mysqli_query($linkbd, $sqlrCxpInvN);
+        while($rowCxpInvN = mysqli_fetch_row($respCxpInvN)){
+            array_push($cuentasCcpetUsadasCxpInv, $rowCxpInvN);
+        }
+
+        $sqlrEgreso = "SELECT DISTINCT TD.cuentap, TD.fuente, TD.seccion_presupuestal, TD.codigo_vigenciag, TD.medio_pago, SUM(TD.valor) FROM tesoordenpago_det AS TD, tesoegresos AS TE WHERE TD.vigencia = '$vigencia' AND TD.id_orden = TE.id_orden AND ( SUBSTRING(TD.cuentap, 1, 3) = '2.1' OR SUBSTRING(TD.cuentap, 1, 3) = '2.2') GROUP BY TD.cuentap, TD.fuente, TD.seccion_presupuestal, TD.codigo_vigenciag, TD.medio_pago ORDER BY TD.cuentap ASC ";
+        $respEgreso = mysqli_query($linkbd, $sqlrEgreso);
+        while($rowEgreso = mysqli_fetch_row($respEgreso)){
+            array_push($cuentasCcpetUsadasEgreso, $rowEgreso);
+        }
+
+        
+
+
+        $sqlrEgreso = "SELECT DISTINCT TD.cuentap, TD.fuente, TD.seccion_presupuestal, TD.vigencia_gasto, TD.medio_pago, SUM(TD.valordevengado) FROM tesoegresosnomina_det AS TD, tesoegresosnomina AS TE WHERE TE.vigencia = '$vigencia' AND TD.id_orden = TE.id_orden AND ( SUBSTRING(TD.cuentap, 1, 3) = '2.1' OR SUBSTRING(TD.cuentap, 1, 3) = '2.2') GROUP BY TD.cuentap, TD.fuente, TD.seccion_presupuestal, TD.vigencia_gasto, TD.medio_pago ORDER BY TD.cuentap ASC ";
+        $respEgreso = mysqli_query($linkbd, $sqlrEgreso);
+        while($rowEgreso = mysqli_fetch_row($respEgreso)){
+            array_push($cuentasCcpetUsadasEgreso, $rowEgreso);
+        }
+
+        //Egreso Inversion
+        $sqlrEgresoInv = "SELECT DISTINCT TD.seccion_presupuestal, TD.bpim, TD.fuente, TD.medio_pago, TD.indicador_producto, SUM(TD.valor), TD.codigo_vigenciag FROM tesoordenpago_det AS TD, tesoegresos AS TE WHERE TD.vigencia = '$vigencia' AND TD.id_orden = TE.id_orden AND SUBSTRING(TD.cuentap, 1, 3) = '2.3' GROUP BY TD.seccion_presupuestal, TD.bpim, TD.fuente, TD.medio_pago, TD.indicador_producto, TD.codigo_vigenciag ";
+        $respEgresoInv = mysqli_query($linkbd, $sqlrEgresoInv);
+        while($rowEgresoInv = mysqli_fetch_row($respEgresoInv)){
+            array_push($cuentasCcpetUsadasEgresoInv, $rowEgresoInv);
+        }
+
+        $sqlrEgresoInvN = "SELECT DISTINCT TD.seccion_presupuestal, TD.bpin, TD.fuente, TD.medio_pago, TD.indicador_producto, SUM(TD.valordevengado), TD.vigencia_gasto FROM tesoegresosnomina_det AS TD, tesoegresosnomina AS TE WHERE TE.vigencia = '$vigencia' AND TD.id_orden = TE.id_orden AND SUBSTRING(TD.cuentap, 1, 3) = '2.3' GROUP BY TD.seccion_presupuestal, TD.bpin, TD.fuente, TD.medio_pago, TD.indicador_producto,TD.vigencia_gasto";
+        $respEgresoInvN = mysqli_query($linkbd, $sqlrEgresoInvN);
+        while($rowEgresoInvN = mysqli_fetch_row($respEgresoInvN)){
+            array_push($cuentasCcpetUsadasEgresoInv, $rowEgresoInvN);
+        }
+
+        $out['cuentasCcpet'] = $cuentasCcpet;
+        $out['cuentasCcpetUsadas'] = $cuentasCcpetUsadas;
+        $out['cuentasCcpetUsadasAd'] = $cuentasCcpetUsadasAd;
+        $out['cuentasCcpetUsadasProy'] = $cuentasCcpetUsadasProy;
+        $out['nombreSectores'] = $nombreSectores;
+        $out['nombreProgramas'] = $nombreProgramas;
+        $out['nombreSubProgramas'] = $nombreSubProgramas;
+        $out['nombreProductos'] = $nombreProductos;
+        $out['nombreProgramatico'] = $nombreProgramatico;
+        $out['cuentasCcpetUsadasCdp'] = $cuentasCcpetUsadasCdp;
+        $out['cuentasCcpetUsadasCdpInv'] = $cuentasCcpetUsadasCdpInv;
+        $out['cuentasCcpetUsadasRpInv'] = $cuentasCcpetUsadasRpInv;
+        $out['cuentasCcpetUsadasRp'] = $cuentasCcpetUsadasRp;
+        $out['cuentasCcpetUsadasCxp'] = $cuentasCcpetUsadasCxp;
+        $out['cuentasCcpetUsadasCxpInv'] = $cuentasCcpetUsadasCxpInv;
+        $out['cuentasCcpetUsadasEgreso'] = $cuentasCcpetUsadasEgreso;
+        $out['cuentasCcpetUsadasEgresoInv'] = $cuentasCcpetUsadasEgresoInv;
+        $out['cuentasCcpetUsadasIniInv'] = $cuentasCcpetUsadasIniInv;
+        $out['cuentasCcpetUsadasAdInv'] = $cuentasCcpetUsadasAdInv;
+
+    }
+
+    header("Content-type: application/json");
+    echo json_encode($out);
+    die();
