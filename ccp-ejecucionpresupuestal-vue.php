@@ -173,7 +173,7 @@
                             </div>
                         </div>
                     </div>
-                    <div id="tableId" style="height: 374px; overflow: scroll;">
+                    <div id="tableId" style="height: 364px; overflow: scroll;">
                         <table class="table table-striped table-bordered table-hover" style="min-width: 100%;" >
                             <thead class="thead-dark">
                                 <tr>
