@@ -92,6 +92,26 @@ var app = new Vue({
 
 
         cargaPresuInicial: async function(){
+
+            this.arbol = [];
+            this.arbolFuncionamiento = [];
+            this.arbolInversion = [];
+            this.presupuestoInicial = [];
+            this.cuentasCcpetUsadas = [];
+            this.cuentasCcpetUsadasProy = [];
+            this.cuentasCcpetUsadasAd = [];
+            this.cuentasCcpet = [];
+            this.cuentasCcpetUsadasCdp = [];
+            this.cuentasCcpetUsadasCdpInv = [];
+            this.cuentasCcpetUsadasRpInv = [];
+            this.cuentasCcpetUsadasCxpInv = [];
+            this.cuentasCcpetUsadasEgresoInv = [];
+            this.cuentasCcpetUsadasRp = [];
+            this.cuentasCcpetUsadasCxp = [];
+            this.cuentasCcpetUsadasEgreso = [];
+            this.cuentasCcpetUsadasIniInv = [];
+            this.cuentasCcpetUsadasAdInv = [];
+
             var formData = new FormData();
             formData.append("seccionPresupuestal", this.selectSeccion);
             formData.append("medioDePago", this.selectMedioPago);
@@ -103,7 +123,6 @@ var app = new Vue({
             .then(
                 (response)=>{
 
-                    console.log(response.data);
                     app.cuentasCcpet = response.data.cuentasCcpet;
                     app.cuentasCcpetUsadas = response.data.cuentasCcpetUsadas;
                     app.cuentasCcpetUsadasAd = response.data.cuentasCcpetUsadasAd;
@@ -231,6 +250,7 @@ var app = new Vue({
                             let arregloSum = this.cuentasCcpetUsadas.filter(elementSum => 
                                 (elementSum[0].substring(0, largoCuenta) == resultadoBusqueda[1])
                             );
+
                             var total = 0;
                             arregloSum.forEach(elementSuma => {
                                 //total += elementSuma.reduce((a, b) => a + b);
@@ -313,8 +333,10 @@ var app = new Vue({
                         
                         this.arbolFuncionamiento.push(ramas);
                     }else{
-                        resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4]));
+                        
+                        resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[0] == element[0] && cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4]));
                         if(resultArbolFuente == undefined){
+                            
                             if(resultadoBusqueda[6] == 'C'){
                                 var ramas = [];
                                 ramas.push(resultadoBusqueda[1]);
