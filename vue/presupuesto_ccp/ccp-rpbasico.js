@@ -109,7 +109,7 @@ var app = new Vue({
                     console.log(response.data);
                     app.cdps = response.data.cdps;
                 });
-            
+            this.seleccioncarConsecutivo();
         },
 
         buscarCdp: async function(){
@@ -145,6 +145,7 @@ var app = new Vue({
                 this.objeto = '';
                 this.detallesCdp = [];
             }
+            this.seleccioncarConsecutivo();
             //this.parametrosCompletos();
         },
 
