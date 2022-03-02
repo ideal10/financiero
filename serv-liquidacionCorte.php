@@ -1208,13 +1208,9 @@
 							$saldo = 0;
 							$valorFactura = 0;
 							$faltaPagar = 0;
-							$valorFactura = consultaValorFactura($enumeradorFacturas[$x]);
-							$valorFactura = ($valorFactura / 100);
-							$valorFactura = ceil($valorFactura);
-							$valorFactura = $valorFactura * 100;
-							$faltaPagar = $valorFactura;
 							$boolean = 0;
 							$usado = 0;
+							$numeroFactura = 0;
 
 							$sqlAbonos = "SELECT id_abono, cuenta, valor_abono, valor_gastado FROM srvabonos_cab WHERE id_cliente = '$id_cliente2[$x]' AND estado = 'ACTIVO'";
 							$resAbonos = mysqli_query($linkbd,$sqlAbonos);
@@ -1222,11 +1218,19 @@
 
 							if ($numAbonos > 0) {
 
+								$numeroFactura = consultaNumeroFacturaConId($id_cliente2[$x], $corte);
+								$valorFactura = consultaValorFactura($numeroFactura);
+								$valorFactura = ($valorFactura / 100);
+								$valorFactura = ceil($valorFactura);
+								$valorFactura = $valorFactura * 100;
+								$faltaPagar = $valorFactura;
+
 								while($rowAbonos = mysqli_fetch_row($resAbonos)) {
 
 									$abono = 0;
 									$gastado = 0;
 									$saldo2 = 0;
+									$saldo = 0;
 									$abono = $rowAbonos[2];
 									$gastado = $rowAbonos[3];
 									$saldo2 = $abono - $gastado;
@@ -1234,7 +1238,7 @@
 									$saldo2 = ceil($saldo2);
 									$saldo2 = $saldo2 * 100;
 									$saldo += $saldo2;
-	
+
 									if($valorFactura >= $saldo) {
 	
 										$sql = "UPDATE srvabonos_cab SET valor_gastado = $abono, estado = 'FINALIZADO' WHERE id_abono = '$rowAbonos[0]'";

@@ -705,4 +705,21 @@
 
         return $nombreRuta;
     }
+
+    function consultaNumeroFacturaConId($id, $corte)
+    {
+        $linkbd = conectar_v7();
+        $codigoFactura = 0;
+
+        $sql = "SELECT numero_facturacion FROM srvcortes_detalle WHERE id_cliente = $id AND id_corte = $corte";
+        $res = mysqli_query($linkbd, $sql);
+        $row = mysqli_fetch_row($res);
+
+        if($row[0] != '')
+        {
+            $codigoFactura = $row[0];
+        }
+
+        return $codigoFactura;
+    }
 ?>
