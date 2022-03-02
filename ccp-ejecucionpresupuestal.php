@@ -41,7 +41,7 @@
 						<ol id="lista2">
 							<li onClick="location.href='ccp-ejecucionpresupuestalcuipo.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal CCPET - Gastos</li>
 							<li onClick="location.href='ccp-ejecucionpresupuestalcuipo2022.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal CCPET - Gastos 2022</li>
-							<li onClick="location.href='ccp-ejecucionpresupuestal-vue.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal CCPET - Gastos 2022 - vue</li>
+							<li onClick="location.href='ccp-ejecucionpresupuestal-vue.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal CCPET - Por Sectores</li>
 							<li onClick="location.href='ccp-ejecucionpresupuestalcuipo_porcuenta.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal CCPET - Auxiliar por Cuentas Gastos</li>
 							<li onClick="location.href='ccp-ejecucioningresos.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuesto ingresos</li>
 							<li onClick="location.href='ccp-ejecuciongastos.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuesto gastos a nivel cuentas</li>
