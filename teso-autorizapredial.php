@@ -173,11 +173,11 @@
 					$_POST['cobro_ambiental'] = $row[0];
 				}
 
-				if(0 < diferenciamesesfechas_f2($_POST['fecha'], $_POST['fechaav']))
+				/* if(0 < diferenciamesesfechas_f2($_POST['fecha'], $_POST['fechaav']))
 				{
  					echo"<script>despliegamodalm('visible','2','La fecha de proyecci�n de liquidaci�n no puede ser mayor a la fecha actual');</script>";
 					$_POST['fechaav']=$_POST['fecha'];
-				}
+				} */
 	  			//*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
 				if(!$_POST['oculto'])
 				{
@@ -424,9 +424,9 @@
 		  				$_POST['avaluo'] = number_format($row[11],2);
 		  				$_POST['avaluo2'] = number_format($row[11],2);
 		  				$_POST['vavaluo'] = $row[11];
-		  				$_POST['tipop'] = $row[15];
+		  				$_POST['tipop'] = $row[14];
 						$_POST['rangos'] = $row[16];
-						$tipopp = $row[15];	
+						$tipopp = $row[14];	
 		 				$_POST['dtcuentas'][] = $row[1];		 
 		 				$_POST['dvalores'][] = $row[5];
 		 				$_POST['buscav'] = "";
@@ -535,8 +535,13 @@
 		 						<td width="82" class="saludo1">Avaluo:</td>
 	  							<td ><input type="text" name="avaluo" id="avaluo" value="<?php echo $_POST['avaluo']?>" size="20" readonly/></td>
 								<td width="119" class="saludo1">Tipo:</td>
-                                 <td width="250" ><select name="tipop" onChange="validar();" id="tipop" style="width: 80%">
-							   <option value="">Seleccione ...</option>
+                                <td width="202">
+                                	<select name="tipop" onChange="validar();" disabled>
+       									<option value="">Seleccione ...</option>
+				  						<option value="urbano" <?php if($_POST['tipop']=='urbano') echo "SELECTED"?>>Urbano</option>
+  				 						<option value="rural" <?php if($_POST['tipop']=='rural') echo "SELECTED"?>>Rural</option>
+				 					 </select>
+                 				</td>
 								<?php
 								if(!empty($_POST['tipop']))
 								{
