@@ -1063,7 +1063,7 @@ var app = new Vue({
                 if(resultArbol == undefined){
 
                     var ramas = [];
-                    ramas.push(programaticoBpim);
+                    ramas.push(programatico_Bpim_Fuente_Sec_Vig_Med);
                     ramas.push('Proyecto: ' + element[10]);
                     ramas.push('C');
                     ramas.push(element[11]);
