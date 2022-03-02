@@ -1237,7 +1237,7 @@ var app = new Vue({
                 );
             }
 
-            
+            this.seleccioncarConsecutivo();
 
         },
 
