@@ -30,16 +30,9 @@
 				$('#cargando').hide();
 			});
 			
-			function verUltimaPos(idcta, corte, filas, filtro)
+			function verUltimaPos(cliente, factura)
 			{
-				var scrtop=$('#divdet').scrollTop();
-				var altura=$('#divdet').height();
-				var numpag=$('#nummul').val();
-				var limreg=$('#numres').val();
-				if((numpag<=0)||(numpag=="")){numpag=0;}
-				if((limreg==0)||(limreg=="")){limreg=10;}
-				numpag++;
-				location.href="serv-visualizarFactura.php?idban="+idcta+"&corte="+corte+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+				location.href="serv-visualizarFactura.php?cliente="+cliente+"&factura="+factura;
 			}
 
             function limbusquedas1()
@@ -353,13 +346,13 @@
 								$estilo="";
 							}
 
-							$idcta  = "'$row[3]'";
-							$corte  = "'$row[2]'";
+							$cliente = "'$row[1]'";
+							$factura = "'$row[3]'";
 							$numfil = "'$filas'";
 							$filtro = "'".@ $_POST['nombre']."'";
 
 							echo"
-							<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $corte, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
+							<tr class='$iter' onDblClick=\"verUltimaPos($cliente,$factura)\" style='text-transform:uppercase; $estilo'>
 								<td class='icoop' style='height: 35px;text-align:center;'>$row[2]</td>
 								<td class='icoop' style='text-align:center;'>$row[3]</td>
 								<td class='icoop' style='text-align:center;'>$row[1]</td>

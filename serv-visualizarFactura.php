@@ -28,48 +28,7 @@
 		<script type="text/javascript" src="css/programas.js"></script>
 
 		<script>	
-            function despliegamodalm(_valor,_tip,mensa,pregunta)
-            {
-                document.getElementById("bgventanamodalm").style.visibility=_valor;
-
-                if(_valor=="hidden")
-                {
-                    document.getElementById('ventanam').src="";
-                }
-                else
-                {
-                    switch(_tip)
-                    {
-                        case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
-                        case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-                        case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-                        case "4":	document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
-                    }
-                }
-            }
-
-			function iratras(scrtop, numpag, limreg, filtro)
-			{
-				var idcta = document.getElementById('codigoFactura').value;
-				location.href="serv-buscarLiquidacion.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+ "&filtro="+filtro;
-			}
-
-            function reversar()
-            {
-                var estado = document.getElementById('estado').value;
-                var numeroFactura = document.getElementById('codigoFactura').value;
-                var corte = document.getElementById('codigoCorte').value;
-
-                if(estado == 'Pago Pendiente')
-                {
-                    location.href="serv-reversarFactura.php?cd="+numeroFactura+'&corte='+corte;
-                }
-                else
-                {
-                    despliegamodalm('visible','2','No se puede realizar reversion a esta factura');
-                }
-                
-            }
+           
 		</script>
 
 		<?php titlepag();?>
@@ -79,11 +38,6 @@
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
-		<?php
-			$numpag=@ $_GET['numpag'];
-			$limreg=@ $_GET['limreg'];
-			$scrtop=26*$totreg;
-		?>
 		<table>
 			<tr><script>barra_imagenes("serv");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("serv");?></tr>
@@ -95,7 +49,7 @@
 					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-					<a onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+					<a onclick="" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
                 </td>
 			</tr>
 		</table>
@@ -108,380 +62,315 @@
 
 		<form name="form2" method="post" action="">
 			<?php
+                $idCliente = $_GET['cliente'];
+                $numeroFactura = $_GET['factura'];
+
 				if(@$_POST['oculto'] == "")
 				{
-					$sqlCorte = "SELECT numero_corte,fecha_inicial,fecha_final,fecha_limite_pago,fecha_impresion,servicio FROM srvcortes WHERE numero_corte = '".$_GET['corte']."' ";
-                    $resCorte = mysqli_query($linkbd,$sqlCorte);
-                    $rowCorte = mysqli_fetch_row($resCorte);
+					$sqlCliente = "SELECT id_tercero, cod_usuario, cod_catastral, id_estrato, zona_uso, id_ruta, codigo_ruta FROM srvclientes WHERE id = '$idCliente'";
+                    $rowCliente = mysqli_fetch_row(mysqli_query($linkbd,$sqlCliente));
 
-                    $sqlCorteDetalles = "SELECT id_cliente,numero_facturacion,estado_pago FROM srvcortes_detalle WHERE id_corte = '".$_GET['corte']."' AND numero_facturacion = '".$_GET['idban']."' ";
-                    $resCorteDetalles = mysqli_query($linkbd,$sqlCorteDetalles);
-                    $rowCorteDetalles = mysqli_fetch_row($resCorteDetalles);
+                    $sqlEstrato = "SELECT descripcion, tipo FROM srvestratos WHERE id = $rowCliente[3]";
+                    $rowEstrato = mysqli_fetch_row(mysqli_query($linkbd,$sqlEstrato));
 
-                    $sqlCliente = "SELECT id_tercero,cod_usuario,cod_catastral,id_barrio,id_estrato,id_vereda FROM srvclientes WHERE id = '$rowCorteDetalles[0]' ";
-                    $resCliente = mysqli_query($linkbd,$sqlCliente);
-                    $rowCliente = mysqli_fetch_row($resCliente);
+                    $sqlTipoUso = "SELECT nombre FROM srvtipo_uso WHERE id = $rowEstrato[1]";
+                    $rowTipoUso = mysqli_fetch_row(mysqli_query($linkbd,$sqlTipoUso));
 
-                    $sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = '$rowCorteDetalles[0]' ";
-                    $resDireccion = mysqli_query($linkbd,$sqlDireccion);
-                    $rowDireccion = mysqli_fetch_row($resDireccion);
+                    $sqlZonaUso = "SELECT nombre FROM srvusozona WHERE id = $rowCliente[4]";
+                    $rowZonaUso = mysqli_fetch_row(mysqli_query($linkbd,$sqlZonaUso));
 
-                    $sqlTercero = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
-                    $resTercero = mysqli_query($linkbd,$sqlTercero);
-                    $rowTercero = mysqli_fetch_row($resTercero);
+                    $sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id = $idCliente";
+                    $rowDireccion = mysqli_fetch_row(mysqli_query($linkbd,$sqlDireccion));
 
-                    $nombreCompleto = encuentraNombreTerceroConIdCliente($rowCorteDetalles[0]);
+                    $sqlRuta = "SELECT nombre FROM srvrutas WHERE id = $rowCliente[5]";
+                    $rowRuta = mysqli_fetch_row(mysqli_query($linkbd,$sqlRuta));
 
-                    $sqlBarrio = "SELECT nombre FROM srvbarrios WHERE id = '$rowCliente[3]' ";
-                    $resBarrio = mysqli_query($linkbd,$sqlBarrio);
-                    $rowBarrio = mysqli_fetch_row($resBarrio);
-                    
-                    if($rowBarrio[0] == '')
-                    {
-                        $sqlBarrio = "SELECT nombre FROM srvveredas WHERE id = '$rowCliente[5]' ";
-                        $resBarrio = mysqli_query($linkbd,$sqlBarrio);
-                        $rowBarrio = mysqli_fetch_row($resBarrio);
-                    }
+                    $sqlCorteDet = "SELECT id_corte, estado_pago FROM srvcortes_detalle WHERE numero_facturacion = $numeroFactura";
+                    $rowCorteDet = mysqli_fetch_row(mysqli_query($linkbd,$sqlCorteDet));
 
-                    $sqlEstrato = "SELECT descripcion,uso FROM srvestratos WHERE id = '$rowCliente[4]' ";
-                    $resEstrato = mysqli_query($linkbd,$sqlEstrato);
-                    $rowEstrato = mysqli_fetch_row($resEstrato);
+                    $sqlCorte = "SELECT fecha_inicial, fecha_final, fecha_limite_pago FROM srvcortes WHERE numero_corte = $rowCorteDet[0]";
+                    $rowCorte = mysqli_fetch_row(mysqli_query($linkbd,$sqlCorte));
 
-                    $sqlUsoDeSuelo = "SELECT nombre FROM srvusosdesuelo WHERE id = '$rowEstrato[1]' ";
-                    $resUsoDeSuelo = mysqli_query($linkbd,$sqlUsoDeSuelo);
-                    $rowUsoDeSuelo = mysqli_fetch_row($resUsoDeSuelo);
-
-                    //Validacion de estado de pago
-                    switch ($rowCorteDetalles[2]) 
-                    {
-                        case 'S': 	$estado="Pago Pendiente";
-                                    $color = "text-align:center; height:30px; background: #F2FA49";
-                                    break;
-                        case 'P':	$estado="Pago Realizado";
-                                    $color = "text-align:center; height:30px; background: #8FFF4B";
-                                    break;
-                        case 'V':	$estado="Pago Vencido";
-                                    $color = "text-align:center; height:30px; background: #FA4949";
-                                    break;
-                        case 'R':	$estado="Factura Reversada";
-                                    $color = "text-align:center; height:30px; background: #ACACAC";
-                                    break;
-                        case 'A':	$estado="Acuero de Pago";
-                                    $color = "text-align:center; height:30px; background: #137ED8";
-                                    break;
-                        case 'AB':	$estado="Abono";
-                                    $color = "text-align:center; height:30px; background: #F2FA49";
-                        break;
-                        default:	$estado="";
-                    }
-
-                    //Variables para guardar en detalles facturacion
-                    $saldos = array();
-                    $abonos = array();
-
-                    $sqlAsignacionServicios = "SELECT id_servicio FROM srvasignacion_servicio WHERE id_clientes = '$rowCorteDetalles[0]' AND estado = 'S' ";
-                    $resAsignacionServicios = mysqli_query($linkbd,$sqlAsignacionServicios);
-                    while($rowAsignacionServicios = mysqli_fetch_row($resAsignacionServicios))
-                    {
-                        $sqlServicios = "SELECT nombre FROM srvservicios WHERE id = '$rowAsignacionServicios[0]' ";
-                        $resServicios = mysqli_query($linkbd,$sqlServicios);
-                        $rowServicios = mysqli_fetch_row($resServicios);
-
-                        $cargoFijo = buscaValorDetalles($rowCorteDetalles[1], 1, $rowAsignacionServicios[0]); 
-                        $consumo = buscaValorDetalles($rowCorteDetalles[1], 2, $rowAsignacionServicios[0]); 
-                        $subsidioCargoFijo = buscaValorDetalles($rowCorteDetalles[1], 3, $rowAsignacionServicios[0]); 
-                        $subsidioConsumo = buscaValorDetalles($rowCorteDetalles[1], 4, $rowAsignacionServicios[0]); 
-                        $contribucion = buscaValorDetalles($rowCorteDetalles[1], 5, $rowAsignacionServicios[0]); 
-                        $exoneracion = buscaValorDetalles($rowCorteDetalles[1], 6, $rowAsignacionServicios[0]); 
-                        $acuerdoPago = buscaValorDetalles($rowCorteDetalles[1], 7, $rowAsignacionServicios[0]); 
-                        $saldoVencido = buscaValorDetalles($rowCorteDetalles[1], 8, $rowAsignacionServicios[0]); 
-                        $abonos = buscarAbonos($rowCorteDetalles[1],$rowAsignacionServicios[0]); 
-                        $saldoEnContra = buscaValorDetalles($rowCorteDetalles[1], 10, $rowAsignacionServicios[0]); 
-                        $interesMora = buscaValorDetalles($rowCorteDetalles[1], 11, $rowAsignacionServicios[0]); 
-                        $otrosCobros = buscaValorDetalles($rowCorteDetalles[1], 13, $rowAsignacionServicios[0]); 
-
-                        $sqltotal = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion = $rowCorteDetalles[1] AND id_servicio = $rowAsignacionServicios[0]";
-                        $restotal = mysqli_query($linkbd,$sqltotal);
-                        $rowtotal = mysqli_fetch_row($restotal);
-
-                        $total = $rowtotal[0] - $rowtotal[1];
-                        
-
-                        $subtotal = $cargoFijo + $consumo + $contribucion - $subsidioCargoFijo - $subsidioConsumo - $exoneracion;
-
-                        $_POST['codigoServicio'][]    = $rowAsignacionServicios[0];
-                        $_POST['nombreServicio'][]    = $rowServicios[0];
-                        $_POST['cargoFijo'][]         = $cargoFijo;
-                        $_POST['consumo'][]           = $consumo;
-                        $_POST['subsidioCargoFijo'][] = $subsidioCargoFijo;
-                        $_POST['subsidioConsumo'][]   = $subsidioConsumo;
-                        $_POST['contribucion'][]      = $contribucion;
-                        $_POST['exoneracion'][]       = $exoneracion;
-                        $_POST['acuerdoPago'][]       = $acuerdoPago;
-                        $_POST['saldoVencido'][]      = $saldoVencido;
-                        $_POST['abonos'][]            = $abonos;
-                        $_POST['saldoEnContra'][]     = $saldoEnContra;
-                        $_POST['interesMora'][]       = $interesMora;
-                        $_POST['otrosCobros'][]       = $otrosCobros;
-                        $_POST['subtotal'][]          = $subtotal;
-                        $_POST['valorServicio'][]     = $total;
-                        
-
-                        $_POST['totalCargoFijo']         = $_POST['totalCargoFijo'] + $cargoFijo;
-                        $_POST['totalConsumo']           = $_POST['totalConsumo'] + $consumo;
-                        $_POST['totalSubsidioCargoFijo'] = $_POST['totalSubsidioCargoFijo'] + $subsidioCargoFijo;
-                        $_POST['totalSubsidioConsumo']   = $_POST['totalSubsidioConsumo'] + $subsidioConsumo;
-                        $_POST['totalContribucion']      = $_POST['totalContribucion'] + $contribucion;
-                        $_POST['totalExoneracion']       = $_POST['totalExoneracion'] + $exoneracion;
-                        $_POST['totalAcuerdoPago']       = $_POST['totalAcuerdoPago'] + $acuerdoPago;
-                        $_POST['totalSaldoVencido']      = $_POST['totalSaldoVencido'] + $saldoVencido;
-                        $_POST['totalAbonos']            = $_POST['totalAbonos'] + $abonos;
-                        $_POST['totalEnContra']          = $_POST['totalEnContra'] + $saldoEnContra;
-                        $_POST['totalInteresMora']       = $_POST['totalInteresMora'] + $interesMora;
-                        $_POST['totalOtrosCobros']       = $_POST['totalOtrosCobros'] + $otrosCobros;
-                        $_POST['totalSubTotal']          = $_POST['totalSubTotal'] + $subtotal;
-                        $_POST['totalValorServicio']     = $_POST['totalValorServicio'] + $total;
-                    }
-                                        
-                    $_POST['totalValorServicio'] = ($_POST['totalValorServicio'] / 100);
-                    $_POST['totalValorServicio'] = ceil($_POST['totalValorServicio']);
-                    $_POST['totalValorServicio'] = $_POST['totalValorServicio'] * 100;
-                    $_POST['valor_factura'] = number_format($_POST['totalValorServicio'],2,',','.');
-                    //Llenado información General de Factura
-
-                    $_POST['codigoFactura']  = $rowCorteDetalles[1];
-                    $_POST['fechaImpresion'] = $rowCorte[4];
-                    $_POST['codigoCorte']    = $rowCorte[0];
-                    $_POST['estado']         = $estado;
-                    $_POST['codigoUsuario']  = $rowCliente[1];
-                    $_POST['fechaInicial']   = $rowCorte[1];
-                    $_POST['fechaFinal']     = $rowCorte[2];
-
-
-                    //Llenado informacion General Usuario
-                    $_POST['documentoUsuario'] = $rowTercero[0];
-                    $_POST['nombre'] = $nombreCompleto;
-                    $_POST['codigoCatastral'] = $rowCliente[2];
-                    $_POST['barrio'] = $rowBarrio[0];
-                    $_POST['usoDeSuelo'] = $rowUsoDeSuelo[0];
+                    $_POST['documentoSuscriptor'] = buscaDocumentoTerceroConId($rowCliente[0]);
+                    $_POST['nombreSuscriptor'] = buscaNombreTerceroConId($rowCliente[0]);
+                    $_POST['codUsuario'] = $rowCliente[1];
+                    $_POST['codCatastral'] = $rowEstrato[0];
                     $_POST['estrato'] = $rowEstrato[0];
+                    $_POST['tipoUso'] = $rowTipoUso[0];
+                    $_POST['zonaUso'] = $rowZonaUso[0];
                     $_POST['direccion'] = $rowDireccion[0];
+                    $_POST['ruta'] = $rowRuta[0];
+                    $_POST['codigoRuta'] = $rowCliente[6];
+                    $_POST['numeroFactura'] = $numeroFactura;
+                    $_POST['fechaInicial'] = $rowCorte[0];
+                    $_POST['fechaFinal'] = $rowCorte[1];
+                    $_POST['fechaLimite'] = $rowCorte[2];
+                    switch ($rowCorteDet[1]) {
+                        case 'S':
+                            $_POST['estadoPago'] = "PENDIENTE";
+                            break;
+                        
+                        case 'P':
+                            $_POST['estadoPago'] = "PAGO";
+                            break;                            
+
+                        case 'V':
+                            $_POST['estadoPago'] = "VENCIDO";
+                            break;
+
+                        case 'R':
+                            $_POST['estadoPago'] = "REVERSADO";
+                            break;
+
+                        case 'A':
+                            $_POST['estadoPago'] = "ACUERDO PAGO";
+                            break;
+
+                        default:
+                            $_POST['estadoPago'] = "NO APLICA";
+                            break;
+                    }
+
+                    $sqlFacturas = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, abonos, acuerdo_pago, venta_medidor, interes_mora, alumbrado, estado, id_servicio FROM srvfacturas WHERE num_factura = $numeroFactura AND estado = 'ACTIVO'";
+                    $resFacturas = mysqli_query($linkbd,$sqlFacturas);
+                    while($rowFacturas = mysqli_fetch_row($resFacturas))
+                    {
+                        $cf = number_format($rowFacturas[0], 2, '.', '');
+                        $cb = number_format($rowFacturas[1], 2, '.', '');
+                        $cc = number_format($rowFacturas[2], 2, '.', '');
+                        $cs = number_format($rowFacturas[3], 2, '.', '');
+                        $sb_cf = number_format($rowFacturas[4], 2, '.', '');
+                        $sb_cb = number_format($rowFacturas[5], 2, '.', '');
+                        $sb_cc = number_format($rowFacturas[6], 2, '.', '');
+                        $sb_cs = number_format($rowFacturas[7], 2, '.', '');
+                        $cb_cf = number_format($rowFacturas[8], 2, '.', '');
+                        $cb_cb = $rowFacturas[9] + $rowFacturas[10] + $rowFacturas[11];
+                        $cb_cb = number_format($cb_cb, 2, '.', '');
+                        $deuda_anterior = number_format($rowFacturas[12], 2, '.', '');
+                        $abonos = number_format($rowFacturas[13], 2, '.', '');
+                        $acuero_p = number_format($rowFacturas[14], 2, '.', '');
+                        $venta_m = number_format($rowFacturas[15], 2, '.', '');
+                        $interes_m = number_format($rowFacturas[16], 2, '.', '');
+                        $alumbrado = number_format($rowFacturas[17], 2, '.', '');
+
+                        $subTotal = $cf + $cb + $cc + $cs + $cb_cf + $cb_cb + $cb_cc + $cb_cs + $deuda_anterior + $acuero_p + $venta_m + $interes_m + $alumbrado - $sb_cf - $sb_cb - $sb_cc - $sb_cs - $abonos;
+                        $subTotal = ($subTotal / 100);
+                        $subTotal = ceil($subTotal);
+                        $subTotal = $subTotal * 100;	
+                        $total += $subTotal;
+                        $total = number_format($total, 2, '.', '');
+                    }
+
+                    $_POST['valorTotal'] = $total;
 				}
 			?>
             <div>
                 <table class="inicio grande">
                     <tr>
-                        <td class="titulos" colspan="9">.: Informaci&oacute;n General de Factura</td>
-
-                        <td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
+                        <td class="titulos" colspan="10">.: Datos de Usuario</td>
                     </tr>
                     
                     <tr>
-                        <td class="tamano01" style="width:3cm;">C&oacute;digo de Factura</td>
-                        <td style="width: 15%;">
-                            <input type="text" name="codigoFactura" id="codigoFactura" style="text-align:center;height:30px;" value="<?php echo @ $_POST['codigoFactura'];?>"  readonly/>
+                        <td class="tamano01" style="width: 10%;">Documento Usuario</td>
+                        <td style="width: 9%;">
+                            <input type="text" name="documentoSuscriptor" id="documentoSuscriptor" value="<?php echo @ $_POST['documentoSuscriptor'];?>" style="text-align:center;" readonly/>
                         </td>
 
-                        <td class="tamano01" style="width:3cm;">Fecha de Impresi&oacute;n</td>
-                        <td style="width: 15%;">
-                            <input type="date" name="fechaImpresion" style="text-align:center;height:30px;" value="<?php echo @$_POST['fechaImpresion']; ?>" readonly/>
+                        <td class="tamano01" style="width: 10%;">Nombre Suscriptor</td>
+                        <td style="width: 9%;">
+                            <input type="text" name="nombreSuscriptor" id="nombreSuscriptor" value="<?php echo @ $_POST['nombreSuscriptor'];?>" style="width: 309%;" readonly/>
                         </td>
 
-                        <td class="tamano01" style="text-align:center;width:3cm;">N&deg; Corte</td>
-                        <td style="width: 15%;">
-                            <input type="text" name="codigoCorte" id="codigoCorte" style="text-align:center;height:30px;" value="<?php echo @ $_POST['codigoCorte'];?>"  readonly/>
-                        </td>
+                        <td style="width: 28%;" colspan="2"></td>
 
-                        <td class="tamano01" style="text-align:center;width:3cm;">Estado</td>
-                        <td style="width: 15%;">
-                            <input type="text" name="estado" id="estado" style="<?php echo $color ?>" value="<?php echo @ $_POST['estado'];?>"  readonly/>
+                        <td rowspan="10">
+                            <img src="imagenes/usuario-factura.png" height="100px" alt="Usuario">
                         </td>
                     </tr>
 
                     <tr>
-                        <td class="tamano01" style="width:3cm;">C&oacute;digo Usuario</td>
-
-                        <td style="width: 15%;">
-                            <input type="text" name="codigoUsuario" style="text-align:center;height:30px;" value="<?php echo @ $_POST['codigoUsuario'];?>" readonly/>
+                        <td class="tamano01" style="width: 10%;">Código Usuario</td>
+                        <td>
+                            <input type="text" name="codUsuario" id="codUsuario" value="<?php echo @ $_POST['codUsuario'];?>" style="text-align:center;" readonly/>
                         </td>
 
-                        <td class="tamano01" style="width:3cm;">Fecha Inicial de Corte</td>
+                        <td class="tamano01" style="width: 10%;">Código Catastral</td>
+                        <td>
+                            <input type="text" name="codCatastral" id="codCatastral" value="<?php echo @ $_POST['codCatastral'];?>" style="text-align:center;" readonly/>
+                        </td>
+                    </tr>   
 
-                        <td style="width: 15%;">
-                            <input type="date" name="fechaInicial" style="text-align:center;height:30px;" value="<?php echo @$_POST['fechaInicial']; ?>" readonly/> 
+                    <tr>
+                        <td class="tamano01" style="width: 10%;">Estrato</td>
+                        <td>
+                            <input type="text" name="estrato" id="estrato" value="<?php echo @ $_POST['estrato'];?>" style="text-align:center;" readonly/>
                         </td>
 
-                        <td class="tamano01" style="width:3cm;">Fecha Final de Corte</td>
+                        <td class="tamano01" style="width: 10%;">Tipo de uso</td>
+                        <td>
+                            <input type="text" name="tipoUso" id="tipoUso" value="<?php echo @ $_POST['tipoUso'];?>" style="text-align:center;" readonly/>
+                        </td>
 
-                        <td style="width: 15%;">
-                            <input type="date" name="fechaFinal" style="text-align:center;height:30px;" value="<?php echo @$_POST['fechaFinal']; ?>" readonly/> 
+                        <td class="tamano01" style="width: 10%;">Zona de uso</td>
+                        <td style="width: 28%;">
+                            <input type="text" name="zonaUso" id="zonaUso" value="<?php echo @ $_POST['zonaUso'];?>" style="text-align:center;" readonly/>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="tamano01" style="width: 10%;">Dirección</td>
+                        <td>
+                            <input type="text" name="direccion" id="direccion" value="<?php echo @ $_POST['direccion'];?>"  readonly/>
+                        </td>
+
+                        <td class="tamano01" style="width: 10%;">Ruta</td>
+                        <td>
+                            <input type="text" name="ruta" id="ruta" value="<?php echo @ $_POST['ruta'];?>" style="text-align:center;" readonly/>
+                        </td>
+
+                        <td class="tamano01" style="width: 10%;">Código Ruta</td>
+                        <td style="width: 28%;">
+                            <input type="text" name="codigoRuta" id="codigoRuta" value="<?php echo @ $_POST['codigoRuta'];?>" style="text-align:center;" readonly/>
+                        </td>
+                    </tr>
+                </table>
+
+                <table class="inicio grande">
+                    <tr>
+                        <td class="titulos" colspan="7">.: Información de Factura</td>
+                    </tr>
+                    
+                    <tr>
+                        <td class="tamano01" style="width: 10%;">Número Factura</td>
+                        <td style="width: 9%;">
+                            <input type="text" name="numeroFactura" id="numeroFactura" value="<?php echo @ $_POST['numeroFactura'];?>" style="text-align: center;" readonly/>
+                        </td>
+
+                        <td class="tamano01" style="width: 10%;">Valor Total</td>
+                        <td style="width: 9%;">
+                            <input type="text" name="valorTotal" id="valorTotal" value="<?php echo @ $_POST['valorTotal'];?>" style="text-align: center;" readonly/>
+                        </td>
+
+                        <td class="tamano01" style="width: 10%;">Estado Pago</td>
+                        <td style="width: 29%;">
+                            <input type="text" name="estadoPago" id="estadoPago" value="<?php echo @ $_POST['estadoPago'];?>" style="text-align: center;" readonly/>
+                        </td>
+
+                        <td rowspan="10">
+                            <img src="imagenes/factura-liquidacion.png" height="60px" alt="Usuario">
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="tamano01" style="width: 10%;">Inicio Periodo Liquidación</td>
+                        <td>
+                            <input type="text" name="fechaInicial" id="fechaInicial" value="<?php echo @ $_POST['fechaInicial'];?>" style="text-align: center;" readonly/>
+                        </td>
+
+                        <td class="tamano01" style="width: 10%;">Final Periodo Liquidación</td>
+                        <td>
+                            <input type="text" name="fechaFinal" id="fechaFinal" value="<?php echo @ $_POST['fechaFinal'];?>" style="text-align: center;" readonly/>
+                        </td>
+
+                        <td class="tamano01" style="width: 10%;">Fecha Limite de Pago</td>
+                        <td style="width: 29%;">
+                            <input type="text" name="fechaLimite" id="fechaLimite" value="<?php echo @ $_POST['fechaLimite'];?>" style="text-align: center;" readonly/>
                         </td>
                     </tr>
                 </table>
             </div>
-            
-            <div>
-                <table class="inicio ancho">
-                    <tr>
-                        <td class="titulos" colspan="6">.: Informaci&oacute;n General Usuario</td>
-                    </tr>
-                    
-                    <tr>
-                        <td class="tamano01" style="width:3.5cm;">Documento Usuario</td>
 
-                        <td style="width:13%;">
-                            <input type="text" name="documentoUsuario" style="text-align:center; height:30px;" value="<?php echo @ $_POST['documentoUsuario'];?>"  readonly/>
-                        </td>
-
-                        <td class="tamano01" style="text-align:center;width:3.5cm;">Nombre</td>
-
-                        <td colspan="3">
-                            <input type="text" name="nombre" style="width:90%;height:30px;" value="<?php echo @ $_POST['nombre'];?>" readonly/>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td class="tamano01">C&oacute;odigo Catastral</td>
-
-                        <td>
-                            <input type="text" name="codigoCatastral" style="text-align:center;height:30px;" value="<?php echo @ $_POST['codigoCatastral'];?>" readonly/>
-                        </td>
-
-                        <td class="tamano01" style="text-align:center;width:3.5cm;">Uso</td>
-
-                        <td style="width:11.5%;">
-                            <input type="text" name="usoDeSuelo" style="text-align:center;width:90%;height:30px;" value="<?php echo @ $_POST['usoDeSuelo'];?>" readonly/>
-                        </td>
-
-                        <td class="tamano01" style="text-align:center;width:3.5cm;">Sitio de Residencia:</td>
-
-                        <td >
-                            <input type="text" name="barrio" style="text-align:center;width:98%;height:30px;" value="<?php echo @ $_POST['barrio'];?>" readonly/>
-                        </td>
-                    </tr>
-                    
-                    <tr>
-                        <td class="tamano01" style="width: 3cm;">Valor a Pagar</td>
-
-                        <td>
-                            <input type="text" name="valor_factura" id="valor_factura" value="<?php echo @$_POST['valor_factura'] ?>" style="text-align: center;" readonly>
-                        </td>
-
-                        <td class="tamano01" style="text-align:center;width:3.5cm;">Estrato</td>
-
-                        <td style="width:13%;">
-                            <input type="text" name="estrato" style="text-align:center;width:93%;height:30px;" value="<?php echo @ $_POST['estrato'];?>"  readonly/>
-                        </td>
-
-                        <td class="tamano01" style="text-align:center;width:3.5cm;">Direcci&oacute;n</td>
-
-                        <td colspan="">
-                            <input type="text" name="direccion" style="width:98%;height:30px;" value="<?php echo @ $_POST['direccion'];?>" readonly/>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <?php
-                        if($_POST['estado'] == 'Factura Reversada')
-                        {
-                            $sql = "SELECT motivo,fecha FROM srvreversion_factura WHERE factura_origen = '$_POST[codigoFactura]'";
-                            $res = mysqli_query($linkbd,$sql);
-                            $row = mysqli_fetch_row($res);
-                            $_POST['motivo'] = $row[0];
-                            $_POST['fecha_reversion'] = $row[1];
-                        ?>
-                            <td class="tamano01">Fecha Reversi&oacute;n</td>
-
-                            <td>
-                                <input type="text" name="fecha_reversion" id="fecha_reversion" value="<?php echo $_POST['fecha_reversion'] ?>" style="width: 98%; height: 30px; text-align:center;" readonly/>
-                            </td>
-
-                            <td class="tamano01" style="width: 3cm; text-align:center;">Motivo:</td>
-
-                            <td colspan="3">
-                                <input type="text" id="motivo" name="motivo" value="<?php echo $_POST['motivo'] ?>" style="width: 98%;" readonly>
-                            </td>
-
-
-                        <?php
-                        }
-                        ?>    
-                    </tr>
-                </table>
-            </div>
-
-            <div class="subpantalla" style="height: 40%;">
+            <div class="subpantalla" style="overflow-x: hidden;">
                 <table class="inicio">
-                    <tr><td class="titulos" colspan="17">.: Informaci&oacute;n Servicios</td></tr>
+                    <tr><td class="titulos" colspan="18">.: Informaci&oacute;n Servicios</td></tr>
 
-                    <tr class="titulos2">
-                        <td style="text-align:center;">Código Servicio</td>
-                        <td style="text-align:center;">Servicio</td>
-                        <td style="text-align:center;">Cargo Fijo</td>
-                        <td style="text-align:center;">Consumo</td>
-                        <td style="text-align:center;">Subsidio Cargo Fijo</td>
-                        <td style="text-align:center;">Subsidio Consumo</td>
-                        <td style="text-align:center;">Contribución</td>
-                        <td style="text-align:center;">Exoneración</td>
-                        <td style="text-align:center;">Acuerdos de pago</td>
-                        <td style="text-align:center;">Saldo Vencido</td>
-                        <td style="text-align:center;">Abonos</td>
-                        <td style="text-align:center;">Saldo inicial en contra</td>
-                        <td style="text-align:center;">Interes moratorio</td>
-                        <td style="text-align:center;">Otros Cobros</td>
-                        <td style="text-align:center;">Valor total Corte</td>
-                        <td style="text-align:center;">Valor total Servicio</td>
+                    <tr class="titulos2" style="text-align: center; height: 30px;">
+                        <td>Servicio</td>
+                        <td>Cargo Fijo</td>
+                        <td>Consumo Basico</td>
+                        <td>Consumo Complementario</td>
+                        <td>Consumo Suntuario</td>
+                        <td>Subsidio CF</td>
+                        <td>Subsidio CB</td>
+                        <td>Subsidio CC</td>
+                        <td>Subsidio CS</td>
+                        <td>Contribución CF</td>
+                        <td>Contribución Consumo</td>
+                        <td>Acuerdo de Pago</td>
+                        <td>Venta Medidor</td>
+                        <td>Alumbrado</td>
+                        <td>Deuda Anterior</td>
+                        <td>Interes mora</td>
+                        <td>Abono</td>
+                        <td>Total</td>
                     </tr>
 
                     <?php
-                    for ($x=0;$x< count($_POST['codigoServicio']);$x++)
-                    {
-                        echo "
-                            <tr class='saludo1a'>
-                                <td class='' style='text-align:center;width:3%;height:30px;'>".$_POST['codigoServicio'][$x]."</td>
-                                <td class='' style='text-align:center;width:10%;'>".$_POST['nombreServicio'][$x]."</td>
-                                <td class='' style='text-align:center;width:5%;'>".number_format($_POST['cargoFijo'][$x],2,',','.')."</td>
-                                <td class='' style='text-align:center;width:5%;'>".number_format($_POST['consumo'][$x],2,',','.')."</td>
-                                <td class='' style='text-align:center;width:5%;'>".number_format($_POST['subsidioCargoFijo'][$x],2,',','.')."</td>
-                                <td class='' style='text-align:center;width:5%;'>".number_format($_POST['subsidioConsumo'][$x],2,',','.')."</td>
-                                <td class='' style='text-align:center;width:5%;'>".number_format($_POST['contribucion'][$x],2,',','.')."</td>
-                                <td class='' style='text-align:center;width:5%;'>".number_format($_POST['exoneracion'][$x],2,',','.')."</td>
-                                <td class='' style='text-align:center;width:5%;'>".number_format($_POST['acuerdoPago'][$x],2,',','.')."</td>
-                                <td class='' style='text-align:center;width:5%;'>".number_format($_POST['saldoVencido'][$x],2,',','.')."</td>
-                                <td class='' style='text-align:center;width:5%;'>".number_format($_POST['abonos'][$x],2,',','.')."</td>
-                                <td class='' style='text-align:center;width:5%;'>".number_format($_POST['saldoEnContra'][$x],2,',','.')."</td>
-                                <td class='' style='text-align:center;width:5%;'>".number_format($_POST['interesMora'][$x],2,',','.')."</td>
-                                <td class='' style='text-align:center;width:5%;'>".number_format($_POST['otrosCobros'][$x],2,',','.')."</td>
-                                <td class='' style='text-align:center;width:5%;'>".number_format($_POST['subtotal'][$x],2,',','.')."</td>
-                                <td class='' style='text-align:center;width:5%;'>".number_format($_POST['valorServicio'][$x],2,',','.')."</td>
-                            </tr>";
-                    }
-                
-                    echo "
-                    <tr class='titulos2' style='height: 30px;'>
-                        <td style='text-align:center;' colspan='2'>Total Factura:</td>
-                        <td style='text-align:center;'>".number_format($_POST['totalCargoFijo'],2,',','.')."</td>
-                        <td style='text-align:center;'>".number_format($_POST['totalConsumo'],2,',','.')."</td>
-                        <td style='text-align:center;'>".number_format($_POST['totalSubsidioCargoFijo'],2,',','.')."</td>
-                        <td style='text-align:center;'>".number_format($_POST['totalSubsidioConsumo'],2,',','.')."</td>
-                        <td style='text-align:center;'>".number_format($_POST['totalContribucion'],2,',','.')."</td>
-                        <td style='text-align:center;'>".number_format($_POST['totalExoneracion'],2,',','.')."</td>
-                        <td style='text-align:center;'>".number_format($_POST['totalAcuerdoPago'],2,',','.')."</td>
-                        <td style='text-align:center;'>".number_format($_POST['totalSaldoVencido'],2,',','.')."</td>
-                        <td style='text-align:center;'>".number_format($_POST['totalAbonos'],2,',','.')."</td>
-                        <td style='text-align:center;'>".number_format($_POST['totalEnContra'],2,',','.')."</td>
-                        <td style='text-align:center;'>".number_format($_POST['totalInteresMora'],2,',','.')."</td>
-                        <td style='text-align:center;'>".number_format($_POST['totalOtrosCobros'],2,',','.')."</td>
-                        <td style='text-align:center;'>".number_format($_POST['totalSubTotal'],2,',','.')."</td>
-                        <td style='text-align:center;'>".number_format($_POST['totalValorServicio'],2,',','.')."</td>
-                    </tr>";    
-                ?>
+                        $iter  = 'saludo1a';
+                        $iter2 = 'saludo2';
+                        
+                        $sqlFacturas = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, abonos, acuerdo_pago, venta_medidor, interes_mora, alumbrado, estado, id_servicio FROM srvfacturas WHERE num_factura = $numeroFactura AND estado = 'ACTIVO'";
+                        $resFacturas = mysqli_query($linkbd,$sqlFacturas);
+                        while($rowFacturas = mysqli_fetch_row($resFacturas))
+                        {
+                            $cf = number_format($rowFacturas[0], 2, '.', '');
+                            $cb = number_format($rowFacturas[1], 2, '.', '');
+                            $cc = number_format($rowFacturas[2], 2, '.', '');
+                            $cs = number_format($rowFacturas[3], 2, '.', '');
+                            $sb_cf = number_format($rowFacturas[4], 2, '.', '');
+                            $sb_cb = number_format($rowFacturas[5], 2, '.', '');
+                            $sb_cc = number_format($rowFacturas[6], 2, '.', '');
+                            $sb_cs = number_format($rowFacturas[7], 2, '.', '');
+                            $cb_cf = number_format($rowFacturas[8], 2, '.', '');
+                            $cb_cb = $rowFacturas[9] + $rowFacturas[10] + $rowFacturas[11];
+                            $cb_cb = number_format($cb_cb, 2, '.', '');
+                            $deuda_anterior = number_format($rowFacturas[12], 2, '.', '');
+                            $abonos = number_format($rowFacturas[13], 2, '.', '');
+                            $acuero_p = number_format($rowFacturas[14], 2, '.', '');
+                            $venta_m = number_format($rowFacturas[15], 2, '.', '');
+                            $interes_m = number_format($rowFacturas[16], 2, '.', '');
+                            $alumbrado = number_format($rowFacturas[17], 2, '.', '');
+
+                            $sqlServicio = "SELECT nombre FROM srvservicios WHERE id = $rowFacturas[19]";
+                            $rowServicio = mysqli_fetch_row(mysqli_query($linkbd,$sqlServicio));
+
+                            $servicio = $rowServicio[0];
+
+                            $subTotal = $cf + $cb + $cc + $cs + $cb_cf + $cb_cb + $cb_cc + $cb_cs + $deuda_anterior + $acuero_p + $venta_m + $interes_m + $alumbrado - $sb_cf - $sb_cb - $sb_cc - $sb_cs - $abonos;
+                            $subTotal = number_format($subTotal, 2, '.', '');
+                    ?>
+                        <tr class='<?php echo $iter ?>' style='text-align:center; text-transform:uppercase; height: 30px;'>
+                            <td><?php echo $servicio ?></td>
+                            <td><?php echo $cf ?></td>
+                            <td><?php echo $cb ?></td>
+                            <td><?php echo $cc ?></td>
+                            <td><?php echo $cs ?></td>
+                            <td><?php echo $sb_cf ?></td>
+                            <td><?php echo $sb_cb ?></td>
+                            <td><?php echo $sb_cc ?></td>
+                            <td><?php echo $sb_cs ?></td>
+                            <td><?php echo $cb_cf ?></td>
+                            <td><?php echo $cb_cb ?></td>
+                            <td><?php echo $acuero_p ?></td>
+                            <td><?php echo $venta_m ?></td>
+                            <td><?php echo $alumbrado ?></td>
+                            <td><?php echo $deuda_anterior ?></td>
+                            <td><?php echo $interes_m ?></td>
+                            <td><?php echo $abonos ?></td>
+                            <td><?php echo $subTotal ?></td>
+                        </tr>
+                    <?php
+                            $total += $subTotal;
+                            $aux=$iter;
+                            $iter=$iter2;
+                            $iter2=$aux;
+                        }
+
+                        $_POST['valorTotal'] = $total;
+                    ?>
                 </table>
             </div>
 
-			<input type="hidden" name="maximo" id="maximo" value="<?php echo @ $_POST['maximo']?>"/>
-			<input type="hidden" name="minimo" id="minimo" value="<?php echo @ $_POST['minimo']?>"/>
-			<input type="hidden" name="bc" id="bc" value=""/>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
 
 			<?php
