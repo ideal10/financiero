@@ -311,21 +311,32 @@ var app = new Vue({
                             var Saldo = 0;
                             def = parseFloat(total) + parseFloat(totalAd);
                             Saldo = parseFloat(def) - parseFloat(totalCdp);
+
+                            total = Number(total.toFixed(2));
+                            totalAd = Number(totalAd.toFixed(2));
+                            def = Number(def.toFixed(2));
+                            totalCdp = Number(totalCdp.toFixed(2));
+                            totalRp = Number(totalRp.toFixed(2));
+                            totalCxp = Number(totalCxp.toFixed(2));
+
+                            totalEgreso = Number(totalEgreso.toFixed(2));
+                            Saldo = Number(Saldo.toFixed(2));
+                            //total = Math.round10(total, 2);
                             ramas.push('');
                             ramas.push('');
                             ramas.push('');
                             ramas.push('');
-                            ramas.push(total);
-                            ramas.push(totalAd);
-                            ramas.push(0);
-                            ramas.push(0);
-                            ramas.push(0);
-                            ramas.push(def);
-                            ramas.push(totalCdp);
-                            ramas.push(totalRp);
-                            ramas.push(totalCxp);
-                            ramas.push(totalEgreso);
-                            ramas.push(Saldo);
+                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(total));
+                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalAd));
+                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(def));
+                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCdp));
+                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalRp));
+                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCxp));
+                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalEgreso));
+                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(Saldo));
                         }
                         
 

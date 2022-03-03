@@ -44,6 +44,12 @@
             .captura{
                 font-weight: normal;
             }
+
+            .colorFila{
+                background-color: FA6B9A !important;
+            }
+            
+
             .agregado{
                 font-weight: 700;
             }
@@ -174,7 +180,7 @@
                     </div>
                     <div id="tableId" style="height: 364px; overflow: scroll;">
                         <table class="table table-striped table-bordered table-hover" style="min-width: 100%;" >
-                            <thead class="thead-dark">
+                            <thead class="thead-dark sticky-top">
                                 <tr>
                                     <th>Vig. gasto</th>
                                     <th>Sec. Presupuestal</th>
@@ -197,7 +203,8 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="(row,index) in arbol" :key="index" v-bind:class="row[2] === 'C' ? 'captura' : 'agregado'" >
+                                
+                                <tr v-for="(row,index) in arbol" :key="index" v-bind:class="[row[2] === 'C' ? 'captura' : 'agregado', row[17] < 0 ? 'colorFila' : '']" >
                                     <td >{{ row[5] }}</td>
                                     <td >{{ row[4] }}</td>
                                     <td >{{row[0]}}</td>
