@@ -105,7 +105,6 @@
                                 <div class="col-md-1" style="padding: 4px">
 
                                     <select v-model="selectMedioPago" v-on:change="cambiaCriteriosBusqueda" class="form-control select" style = "font-size: 10px; margin-top:4px">
-                                        <option value="-1">Todas</option>
                                         <option v-for="option in optionsMediosPagos" v-bind:value="option.value">
                                             {{ option.text }}
                                         </option>
@@ -206,8 +205,8 @@
                                     <td >{{row[2]}}</td>
                                     <td >{{row[3]}}</td>
                                     <td >{{row[6]}}</td>
-                                    <td >{{row[7] | formatNumber}}</td>
-                                    <td >{{row[8] | formatNumber}}</td>
+                                    <td >{{row[7]}}</td>
+                                    <td >{{row[8]}}</td>
                                     <td >{{row[9]}}</td>
                                     <td >{{row[10]}}</td>
                                     <td >{{row[11]}}</td>
