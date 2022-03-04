@@ -400,7 +400,7 @@
 				if($tipos[0]=='T')
 				{
 					if($tipos[1]=='F'){$sqlr1="SELECT funtemporal FROM ccpethumvariables WHERE codigo='$tipo'";$tipmov='FT';}
-					else 
+					else
 					{
 						$sqlr1="SELECT invtemporal FROM ccpethumvariables WHERE codigo='$tipo'";
 						$tipmov='IT';
