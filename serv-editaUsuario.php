@@ -269,7 +269,7 @@
 						if($rowEstratos[0] != ''){$_POST['estrato2'][$x] = $rowEstratos[0];}
 						else {$_POST['estrato2'][$x] = 'No Aplica';}
 					
-						echo"
+						echo";
 							<input type='hidden' name='cargoFijo[]' value='".$_POST['cargoFijo'][$x]."'>
 							<input type='hidden' name='consumo[]' value='".$_POST['consumo'][$x]."'>
 							<input type='hidden' name='tarifa[]' value='".$_POST['tarifa'][$x]."'>
@@ -325,11 +325,36 @@
 
 						$x++;
 					}
+
+					$sqlCortesDet = "SELECT id_corte, numero_facturacion FROM srvcortes_detalle WHERE id_cliente = $_POST[id_cliente]";
+					$resCortesDet = mysqli_query($linkbd, $sqlCortesDet);
+					while($rowCortesDet = mysqli_fetch_row($resCortesDet))
+					{
+						echo";
+							<input type='hidden' name='corteLiquidado[]' value='".$_POST['corteLiquidado'][$x]."'>
+							<input type='hidden' name='numeroFactura[]' value='".$_POST['numeroFactura'][$x]."'>
+							<input type='hidden' name='periodoLiquidado[]' value='".$_POST['periodoLiquidado'][$x]."'>
+						";
+
+						$sql = "SET lc_time_names = 'es_ES'";
+                        mysqli_query($linkbd,$sql);
+						$sqlPeriodoLiquidado = "SELECT UPPER(MONTHNAME(fecha_inicial)), UPPER(MONTHNAME(fecha_final)), YEAR(fecha_inicial), YEAR(fecha_final) FROM srvcortes WHERE numero_corte = $rowCortesDet[0]";
+						$rowPeriodoLiquidado = mysqli_fetch_row(mysqli_query($linkbd, $sqlPeriodoLiquidado));
+
+						if($rowCortesDet[0] != ''){$_POST['corteLiquidado'] = $rowCortesDet[0];}
+						else{$_POST['corteLiquidado'] = '';}
+
+						if($rowCortesDet[1] != ''){$_POST['numeroFactura'] = $rowCortesDet[1];}
+						else{$_POST['numeroFactura'] = '';}
+						
+						if($rowPeriodoLiquidado[0] != ''){$_POST['periodoLiquidado'] = $rowPeriodoLiquidado[0]. " " .$rowPeriodoLiquidado[2]. " - " .$rowPeriodoLiquidado[1]. " " .$rowPeriodoLiquidado[3];}
+						else{$_POST['periodoLiquidado'] = '';}
+					}
 				}
 				
             ?>
 
-			<div class="container">
+			<div>
 				<table class="inicio">
 					<tr>
 						<td class="titulos" colspan="7">Buscar Usuarios</td>
@@ -450,164 +475,199 @@
 							</td>
 						</tr>
 					</table>
-				</div>
+				</div>	
 
-				<div class="tabscontra" style="height:70%; width:49%; float:left;">
-					<div class="tab">
-						<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?>/>
-						<label for="tab-1">Asignación Servicios</label>
+				<div class="subpantalla" style="height:25%; width:50%; overflow:hidden; float:left;">
+					<div class="tabscontra" style="height: 100%; width:100%; float:left;">
+						<div class="tab">
+							<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?>/>
+							<label for="tab-1">Asignación Servicios</label>
 
-						<div class="content" style="overflow:hidden">
-							<table class="inicio grande">
-								<tr>
-									<td class="titulos" colspan="9">.: Servicios Usuario</td>
-								</tr>
+							<div class="content" style="overflow:hidden">
+								<table class="inicio grande" style="width:99%;">
+									<tr>
+										<td class="titulos" colspan="9">.: Servicios Usuario</td>
+									</tr>
 
-								<tr class="titulos2" style='text-align:center;'>
-									<td style="width: 5%;">Código Servicio</td>
-									<td style="width: 20%;">Nombre Servicio</td>
-									<td style="width: 10%">Estrato</td>
-									<td style="width: 10%">Cargo Fijo</td>
-									<td style="width: 10%">Consumo</td>
-									<td style="width: 10%">Tarifa Medidor</td>
-									<td style="width: 10%">Aforo</td>
-									<td style="width: 10%">Numero Medidor</td>
-									<td style="width: 10%">Promedio por Aforo</td>
-								</tr>
+									<tr class="titulos2" style='text-align:center;'>
+										<td style="width: 5%;">Código Servicio</td>
+										<td style="width: 20%;">Nombre Servicio</td>
+										<td style="width: 10%">Estrato</td>
+										<td style="width: 10%">Cargo Fijo</td>
+										<td style="width: 10%">Consumo</td>
+										<td style="width: 10%">Tarifa Medidor</td>
+										<td style="width: 10%">Aforo</td>
+										<td style="width: 10%">Numero Medidor</td>
+										<td style="width: 10%">Promedio por Aforo</td>
+									</tr>
 
-								<?php
-									$sqlServicios = "SELECT id, nombre FROM srvservicios WHERE estado = 'S' ORDER BY id ASC";
-									$resServicios = mysqli_query($linkbd,$sqlServicios);
-				
-									$iter = 'saludo1a';
-									$iter2 = 'saludo2';
-									$filas = 1;
-									$x = 0;
-				
-									while($rowServicios = mysqli_fetch_row($resServicios))
-									{
-								?>
-										<tr class='<?php echo $iter ?>' style='text-transform:uppercase; text-align:center;'>
-											<td><?php echo $rowServicios[0] ?></td>
-											<td><?php echo $rowServicios[1] ?></td>
-											<td>
-												<input type='text' name='estrato2[]' value="<?php echo $_POST['estrato2'][$x] ?>" style='text-align:center; width: 100%' class='colordobleclik' ondblclick="despliegamodal('visible', 'estratos2', <?php echo $x ?>)" readonly>
-												<input type='hidden' name='id_estrato2[]' value="<?php echo $_POST['id_estrato2'][$x] ?>" style='text-align:center; width: 100%' class='colordobleclik'>
-											</td>
-								<?php
-										echo "
-											<td>
-												<div class='rcheck2' style='align-items: center;  display: flex; justify-content: center; !important'>
-													<input type='checkbox' id='cfcheck$x' name='cfcheck$x' value='".$_POST["cfcheck$x"]."' ".$_POST["cfcheck$x"]." onClick=\"cambiocheck('cargoFijo','$x');\">
-													<label for='cfcheck$x'></label>
-												<div>
-											</td>
+									<?php
+										$sqlServicios = "SELECT id, nombre FROM srvservicios WHERE estado = 'S' ORDER BY id ASC";
+										$resServicios = mysqli_query($linkbd,$sqlServicios);
+					
+										$iter = 'saludo1a';
+										$iter2 = 'saludo2';
+										$filas = 1;
+										$x = 0;
+					
+										while($rowServicios = mysqli_fetch_row($resServicios))
+										{
+									?>
+											<tr class='<?php echo $iter ?>' style='text-transform:uppercase; text-align:center;'>
+												<td><?php echo $rowServicios[0] ?></td>
+												<td><?php echo $rowServicios[1] ?></td>
+												<td>
+													<input type='text' name='estrato2[]' value="<?php echo $_POST['estrato2'][$x] ?>" style='text-align:center; width: 100%' class='colordobleclik' ondblclick="despliegamodal('visible', 'estratos2', <?php echo $x ?>)" readonly>
+													<input type='hidden' name='id_estrato2[]' value="<?php echo $_POST['id_estrato2'][$x] ?>" style='text-align:center; width: 100%' class='colordobleclik'>
+												</td>
+									<?php
+											echo "
+												<td>
+													<div class='rcheck2' style='align-items: center;  display: flex; justify-content: center; !important'>
+														<input type='checkbox' id='cfcheck$x' name='cfcheck$x' value='".$_POST["cfcheck$x"]."' ".$_POST["cfcheck$x"]." onClick=\"cambiocheck('cargoFijo','$x');\">
+														<label for='cfcheck$x'></label>
+													<div>
+												</td>
 
-											<td>
-												<div class='rcheck2' style='align-items: center;  display: flex; justify-content: center; !important'>
-													<input type='checkbox' id='cscheck$x' name='cscheck$x' value='".$_POST["cscheck$x"]."' ".$_POST["cscheck$x"]." onClick=\"cambiocheck('consumo','$x');\">
-													<label for='cscheck$x'></label>
-												<div>
-											</td>
+												<td>
+													<div class='rcheck2' style='align-items: center;  display: flex; justify-content: center; !important'>
+														<input type='checkbox' id='cscheck$x' name='cscheck$x' value='".$_POST["cscheck$x"]."' ".$_POST["cscheck$x"]." onClick=\"cambiocheck('consumo','$x');\">
+														<label for='cscheck$x'></label>
+													<div>
+												</td>
 
-											<td>
-												<div class='rcheck2' style='align-items: center;  display: flex; justify-content: center; !important'>
-													<input type='checkbox' id='tfcheck$x' name='tfcheck$x' value='".$_POST["tfcheck$x"]."' ".$_POST["tfcheck$x"]." onClick=\"cambiocheck('tarifa','$x');\">
-													<label for='tfcheck$x'></label>
-												<div>
-											</td>
+												<td>
+													<div class='rcheck2' style='align-items: center;  display: flex; justify-content: center; !important'>
+														<input type='checkbox' id='tfcheck$x' name='tfcheck$x' value='".$_POST["tfcheck$x"]."' ".$_POST["tfcheck$x"]." onClick=\"cambiocheck('tarifa','$x');\">
+														<label for='tfcheck$x'></label>
+													<div>
+												</td>
 
-											<td>
-												<div class='rcheck2' style='align-items: center;  display: flex; justify-content: center; !important'>
-													<input type='checkbox' id='afcheck$x' name='afcheck$x' value='".$_POST["afcheck$x"]."' ".$_POST["afcheck$x"]." onClick=\"cambiocheck('aforo','$x');\">
-													<label for='afcheck$x'></label>
-												<div>
-											</td>
+												<td>
+													<div class='rcheck2' style='align-items: center;  display: flex; justify-content: center; !important'>
+														<input type='checkbox' id='afcheck$x' name='afcheck$x' value='".$_POST["afcheck$x"]."' ".$_POST["afcheck$x"]." onClick=\"cambiocheck('aforo','$x');\">
+														<label for='afcheck$x'></label>
+													<div>
+												</td>
 
-											<td>
-												<input type='text' name='medidor[]' value='".$_POST['medidor'][$x]."' style='text-align:center; width: 100%'>
-											</td>
+												<td>
+													<input type='text' name='medidor[]' value='".$_POST['medidor'][$x]."' style='text-align:center; width: 100%'>
+												</td>
 
-											<td>
-												<input type='text' name='consumoPromedio[]' value='".$_POST['consumoPromedio'][$x]."' style='text-align:center; width: 100%'>
-											</td>
-										
-										</tr>
-										";
+												<td>
+													<input type='text' name='consumoPromedio[]' value='".$_POST['consumoPromedio'][$x]."' style='text-align:center; width: 100%'>
+												</td>
+											
+											</tr>
+											";
 
-										$aux = $iter;
-										$iter = $iter2;
-										$iter2 = $aux;	
-										$x++;
-									}
-								?>
-							</table>
+											$aux = $iter;
+											$iter = $iter2;
+											$iter2 = $aux;	
+											$x++;
+										}
+									?>
+								</table>
+							</div>
+						</div>
+
+						<div class="tab">
+							<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?>/>
+							<label for="tab-2">Historico Lecturas</label>
+
+							<div class="content" style="overflow:hidden">
+								<table class="inicio grande" style="width:99%;">
+									<tr>
+										<td class="titulos" colspan="6">.: Lecturas Usuario</td>
+									</tr>
+
+									<tr class="titulos2" style='text-align:center;'>
+										<td style="width: 10%;">Código Servicio</td>
+										<td style="width: 30%;">Nombre Servicio</td>
+										<td style="width: 10%">Lectura Anterior</td>
+										<td style="width: 10%">Lectura Actual</td>
+										<td style="width: 10%">Consumo</td>
+									</tr>
+
+									<?php
+										$sqlServicios = "SELECT id, nombre FROM srvservicios WHERE estado = 'S' AND unidad_medida <> 'GASTOS DE OPERACION' ORDER BY id ASC";
+										$resServicios = mysqli_query($linkbd,$sqlServicios);
+					
+										$iter = 'saludo1a';
+										$iter2 = 'saludo2';
+										$filas = 1;
+										$x = 0;
+					
+										while($rowServicios = mysqli_fetch_row($resServicios))
+										{
+									?>
+											<tr class='<?php echo $iter ?>' style='text-transform:uppercase; text-align:center;'>
+												<td><?php echo $rowServicios[0] ?></td>
+												<td><?php echo $rowServicios[1] ?></td>
+									<?php
+											echo "
+												<td>
+													<input type='text' name='lecturaAnt[]' value='".$_POST['lecturaAnt'][$x]."' style='text-align:center;'>
+												</td>
+
+												<td>
+													<input type='text' name='lecturaAct[]' value='".$_POST['lecturaAct'][$x]."' style='text-align:center;' onblur='cambioConsumo($x);'>
+												</td>
+
+												<td>
+													<input type='text' name='consumoAct[]' value='".$_POST['consumoAct'][$x]."' style='text-align:center;'>
+												</td>
+											</tr>";
+
+
+											$aux = $iter;
+											$iter = $iter2;
+											$iter2 = $aux;	
+											$x++;
+										}
+									?>
+								</table>
+							</div>
 						</div>
 					</div>
-
-					<div class="tab">
-						<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?>/>
-						<label for="tab-2">Historico Lecturas</label>
-
-						<div class="content" style="overflow:hidden">
-							<table class="inicio grande">
-								<tr>
-									<td class="titulos" colspan="6">.: Lecturas Usuario</td>
-								</tr>
-
-								<tr class="titulos2" style='text-align:center;'>
-									<td style="width: 10%;">Código Servicio</td>
-									<td style="width: 30%;">Nombre Servicio</td>
-									<td style="width: 10%">Lectura Anterior</td>
-									<td style="width: 10%">Lectura Actual</td>
-									<td style="width: 10%">Consumo</td>
-								</tr>
-
-								<?php
-									$sqlServicios = "SELECT id, nombre FROM srvservicios WHERE estado = 'S' AND unidad_medida <> 'GASTOS DE OPERACION' ORDER BY id ASC";
-									$resServicios = mysqli_query($linkbd,$sqlServicios);
-				
-									$iter = 'saludo1a';
-									$iter2 = 'saludo2';
-									$filas = 1;
-									$x = 0;
-				
-									while($rowServicios = mysqli_fetch_row($resServicios))
-									{
-								?>
-										<tr class='<?php echo $iter ?>' style='text-transform:uppercase; text-align:center;'>
-											<td><?php echo $rowServicios[0] ?></td>
-											<td><?php echo $rowServicios[1] ?></td>
-								<?php
-										echo "
-											<td>
-												<input type='text' name='lecturaAnt[]' value='".$_POST['lecturaAnt'][$x]."' style='text-align:center;'>
-											</td>
-
-											<td>
-												<input type='text' name='lecturaAct[]' value='".$_POST['lecturaAct'][$x]."' style='text-align:center;' onblur='cambioConsumo($x);'>
-											</td>
-
-											<td>
-												<input type='text' name='consumoAct[]' value='".$_POST['consumoAct'][$x]."' style='text-align:center;'>
-											</td>
-										</tr>";
-
-
-										$aux = $iter;
-										$iter = $iter2;
-										$iter2 = $aux;	
-										$x++;
-									}
-								?>
-							</table>
-						</div>
 				</div>
 
-				
- 
-			</div>
+				<div class="subpantalla" style="width: 50%; overflow:hidden; float:left;">
+					<table class="inicio">
+						<tr>
+							<td colspan='7' class='titulos'>.: Facturas liquidadas:</td>
+						</tr>
+						
+						<tr class="titulos2" style="text-align: center;">
+							<td style='width:5%;'>Corte Liquidado</td>
+							<td style='width:5%;'>Numero de Factura</td>
+							<td>Periodo Facturado</td>
+							<td>Valor Factura</td>
+							<td>Estado Pago</td>
+							<td>Visualizar</td>
+						</tr>
 
+						<?php
+							$iter = 'saludo1a';
+							$iter2 = 'saludo2';
+								
+							for ($i=0; $i < count($_POST['numeroFactura']); $i++) 
+							{ 
+						?>
+								<tr class="<?php echo $iter ?>" style="text-align: center;">
+									<td><?php echo $_POST['corteLiquidado'] ?></td>
+									<td><?php echo $_POST['numeroFactura'] ?></td>
+									<td><?php echo $_POST['periodoLiquidado'] ?></td>
+								</tr>
+						<?php
+								$aux = $iter;
+								$iter = $iter2;
+								$iter2 = $aux;
+							}
+						?>
+					</table>
+				</div>
+			</div>	
 			<?php
 				if($_POST['cambio'] == '2')
 				{
@@ -629,6 +689,7 @@
 				{
 					$corteActual = buscaCorteActivo();
 					$corteAnterior = $corteActual - 1;
+					$fecha = date('d-m-Y');
 
 					if($_POST['codUsuario'] === $_POST['cod_usuario_act'])
 					{
@@ -645,7 +706,7 @@
 						mysqli_query($linkbd,$sqlEliminaLecturaAct);
 
 						$sqlEliminaLecturaAnt = "DELETE FROM srvlectura WHERE corte = $corteAnterior AND id_cliente = '$_POST[id_cliente]'";
-						mysqli_query($linkbd,$sqlEliminaLecturaAct);
+						mysqli_query($linkbd,$sqlEliminaLecturaAnt);
 
 						$sql = "SELECT MIN(id) FROM srvservicios ORDER BY id ASC";
 						$res = mysqli_query($linkbd,$sql);
@@ -670,7 +731,7 @@
 
 						for ($x=0; $x < count($_POST['lecturaAct']); $x++) 
 						{ 
-							$sqlLectura1 = "INSERT INTO srvlectura (corte, id_cliente, id_servicio, lectura_medidor, consumo) VALUES ($corteActual, '$_POST[id_cliente]', $servicio2, '".$_POST['lecturaAct'][$x]."', '".$_POST['consumoAct'][$x]."')";
+							$sqlLectura1 = "INSERT INTO srvlectura (corte, id_cliente, id_servicio, lectura_medidor, consumo, fecha_medicion) VALUES ($corteActual, '$_POST[id_cliente]', $servicio2, '".$_POST['lecturaAct'][$x]."', '".$_POST['consumoAct'][$x]."', '$fecha')";
 							mysqli_query($linkbd,$sqlLectura1);
 
 							$servicio2++;
@@ -684,7 +745,7 @@
 
 						for ($x=0; $x < count($_POST['lecturaAnt']); $x++) 
 						{ 
-							$sqlLectura2 = "INSERT INTO srvlectura (corte, id_cliente, id_servicio, lectura_medidor, consumo) VALUES ($corteAnterior, '$_POST[id_cliente]', $servicio3, '".$_POST['lecturaAnt'][$x]."', '".$_POST['consumoAnt'][$x]."')";
+							$sqlLectura2 = "INSERT INTO srvlectura (corte, id_cliente, id_servicio, lectura_medidor, consumo, fecha) VALUES ($corteAnterior, '$_POST[id_cliente]', $servicio3, '".$_POST['lecturaAnt'][$x]."', '".$_POST['consumoAnt'][$x]."', '$fecha')";
 							mysqli_query($linkbd,$sqlLectura2);
 
 							$servicio3++;
