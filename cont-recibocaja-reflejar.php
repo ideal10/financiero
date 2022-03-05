@@ -925,7 +925,7 @@
 															{
 																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Ingreso Impuesto Predial Vigente $vig','','".round($valordeb,0)."','".round($valorcred,0)."','1','$_POST[vigencia]')";
 																mysql_query($sqlr,$linkbd);
-																$valordeb=round($valorcred-$descpredial,2);
+																$valordeb=round($valorcred,0)-round($descpredial,0);
 																$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$rowc[5]','Ingreso Impuesto Predial Vigente $vig','','".round($valordeb,0)."','0','1','$_POST[vigencia]')";
 																mysql_query($sqlr,$linkbd);
 																//******MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO ******
@@ -1042,6 +1042,7 @@
 													{	
 														if($_POST[tipo]=='1'){$valordeb=round(($row[9]/$_POST[tcuotas])*round(($porce/100),2),2);}
 														else{$valordeb=round($row[10]*round(($porce/100),2),2);}
+														
 														$valorcred=0;
 														if($rowc[3]=='N')
 														{
