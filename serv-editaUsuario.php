@@ -326,6 +326,8 @@
 						$x++;
 					}
 
+					$x = 0;
+
 					$sqlCortesDet = "SELECT id_corte, numero_facturacion FROM srvcortes_detalle WHERE id_cliente = $_POST[id_cliente]";
 					$resCortesDet = mysqli_query($linkbd, $sqlCortesDet);
 					while($rowCortesDet = mysqli_fetch_row($resCortesDet))
@@ -334,6 +336,7 @@
 							<input type='hidden' name='corteLiquidado[]' value='".$_POST['corteLiquidado'][$x]."'>
 							<input type='hidden' name='numeroFactura[]' value='".$_POST['numeroFactura'][$x]."'>
 							<input type='hidden' name='periodoLiquidado[]' value='".$_POST['periodoLiquidado'][$x]."'>
+							<input type='hidden' name='valorFacturas[]' value='".$_POST['valorFacturas'][$x]."'>
 						";
 
 						$sql = "SET lc_time_names = 'es_ES'";
@@ -341,14 +344,18 @@
 						$sqlPeriodoLiquidado = "SELECT UPPER(MONTHNAME(fecha_inicial)), UPPER(MONTHNAME(fecha_final)), YEAR(fecha_inicial), YEAR(fecha_final) FROM srvcortes WHERE numero_corte = $rowCortesDet[0]";
 						$rowPeriodoLiquidado = mysqli_fetch_row(mysqli_query($linkbd, $sqlPeriodoLiquidado));
 
-						if($rowCortesDet[0] != ''){$_POST['corteLiquidado'] = $rowCortesDet[0];}
-						else{$_POST['corteLiquidado'] = '';}
+						if($rowCortesDet[0] != ''){$_POST['corteLiquidado'][$x] = $rowCortesDet[0];}
+						else{$_POST['corteLiquidado'][$x] = '';}
 
-						if($rowCortesDet[1] != ''){$_POST['numeroFactura'] = $rowCortesDet[1];}
-						else{$_POST['numeroFactura'] = '';}
-						
-						if($rowPeriodoLiquidado[0] != ''){$_POST['periodoLiquidado'] = $rowPeriodoLiquidado[0]. " " .$rowPeriodoLiquidado[2]. " - " .$rowPeriodoLiquidado[1]. " " .$rowPeriodoLiquidado[3];}
-						else{$_POST['periodoLiquidado'] = '';}
+						if($rowCortesDet[1] != ''){$_POST['numeroFactura'][$x] = $rowCortesDet[1];}
+						else{$_POST['numeroFactura'][$x] = '';}
+
+						if($rowPeriodoLiquidado[0] != ''){$_POST['periodoLiquidado'][$x] = $rowPeriodoLiquidado[0]. " " .$rowPeriodoLiquidado[2]. " - " .$rowPeriodoLiquidado[1]. " " .$rowPeriodoLiquidado[3];}
+						else{$_POST['periodoLiquidado'][$x] = '';}
+
+						$_POST['valorFacturas'][$x] = 
+
+						$x++;
 					}
 				}
 				
@@ -655,9 +662,9 @@
 							{ 
 						?>
 								<tr class="<?php echo $iter ?>" style="text-align: center;">
-									<td><?php echo $_POST['corteLiquidado'] ?></td>
-									<td><?php echo $_POST['numeroFactura'] ?></td>
-									<td><?php echo $_POST['periodoLiquidado'] ?></td>
+									<td><?php echo $_POST['corteLiquidado'][$x] ?></td>
+									<td><?php echo $_POST['numeroFactura'][$x] ?></td>
+									<td><?php echo $_POST['periodoLiquidado'][$x] ?></td>
 								</tr>
 						<?php
 								$aux = $iter;
