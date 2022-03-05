@@ -407,37 +407,37 @@
         return $resultado;
     }
 
-    function buscaLectura($id_cliente, $corte) {
+    function buscaLectura($id_cliente, $corte, $servicio) {
 
         $linkbd = conectar_v7();
         $lectura = '';
 
-        $sqlLectura = "SELECT lectura_medidor FROM srvlectura WHERE corte = $corte AND id_cliente = $id_cliente";
+        $sqlLectura = "SELECT lectura_medidor FROM srvlectura WHERE corte = $corte AND id_cliente = $id_cliente AND id_servicio = $servicio";
         $resLectura = mysqli_query($linkbd,$sqlLectura);
         $rowLectura = mysqli_fetch_row($resLectura);
 
         if ($rowLectura[0] != '') {
             $lectura = $rowLectura[0];
         } else {
-            $lectura = "LECTURA NO ENCONTRADA";
+            $lectura = "N/E";
         }
 
         return $lectura;
     }
 
-    function buscaConsumo($id_cliente, $corte) {
+    function buscaConsumo($id_cliente, $corte, $servicio) {
         
         $linkbd = conectar_v7();
         $consumo = '';
 
-        $sqlConsumo = "SELECT consumo FROM srvlectura WHERE corte = $corte AND id_cliente = $id_cliente";
+        $sqlConsumo = "SELECT consumo FROM srvlectura WHERE corte = $corte AND id_cliente = $id_cliente AND id_servicio = $servicio";
         $resConsumo = mysqli_query($linkbd,$sqlConsumo);
         $rowConsumo = mysqli_fetch_row($resConsumo);
 
         if ($rowConsumo[0] != '') {
             $consumo = $rowConsumo[0];
         } else {
-            $consumo = "CONSUMO NO ENCONTRADO";
+            $consumo = "N/E";
         }
 
         return $consumo;

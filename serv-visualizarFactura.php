@@ -282,10 +282,13 @@
 
             <div class="subpantalla" style="overflow-x: hidden;">
                 <table class="inicio">
-                    <tr><td class="titulos" colspan="18">.: Informaci&oacute;n Servicios</td></tr>
+                    <tr><td class="titulos" colspan="21">.: Informaci&oacute;n Servicios</td></tr>
 
                     <tr class="titulos2" style="text-align: center; height: 30px;">
                         <td>Servicio</td>
+                        <td>Lectura Anterior</td>
+                        <td>Lectura Actual</td>
+                        <td>Consumo</td>
                         <td>Cargo Fijo</td>
                         <td>Consumo Basico</td>
                         <td>Consumo Complementario</td>
@@ -308,11 +311,19 @@
                     <?php
                         $iter  = 'saludo1a';
                         $iter2 = 'saludo2';
-                        
+
+                        $sqlCorteDet = "SELECT id_corte, estado_pago FROM srvcortes_detalle WHERE numero_facturacion = $numeroFactura";
+                        $rowCorteDet = mysqli_fetch_row(mysqli_query($linkbd,$sqlCorteDet));
+                        $corteActual = $rowCorteDet[0];
+                        $corteAnterior = $corteActual - 1;
+
                         $sqlFacturas = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, abonos, acuerdo_pago, venta_medidor, interes_mora, alumbrado, estado, id_servicio FROM srvfacturas WHERE num_factura = $numeroFactura AND estado = 'ACTIVO'";
                         $resFacturas = mysqli_query($linkbd,$sqlFacturas);
                         while($rowFacturas = mysqli_fetch_row($resFacturas))
                         {
+                            $lecturaAnt = buscaLectura($idCliente, $corteAnterior, $rowFacturas[19]);
+                            $lecturaAct = buscaLectura($idCliente, $corteActual, $rowFacturas[19]);
+                            $consumo = buscaConsumo($idCliente, $corteActual, $rowFacturas[19]);
                             $cf = number_format($rowFacturas[0], 2, '.', '');
                             $cb = number_format($rowFacturas[1], 2, '.', '');
                             $cc = number_format($rowFacturas[2], 2, '.', '');
@@ -340,7 +351,11 @@
                             $subTotal = number_format($subTotal, 2, '.', '');
                     ?>
                         <tr class='<?php echo $iter ?>' style='text-align:center; text-transform:uppercase; height: 30px;'>
+                            
                             <td><?php echo $servicio ?></td>
+                            <td><?php echo $lecturaAnt ?></td>
+                            <td><?php echo $lecturaAct ?></td>
+                            <td><?php echo $consumo ?></td>
                             <td><?php echo $cf ?></td>
                             <td><?php echo $cb ?></td>
                             <td><?php echo $cc ?></td>
