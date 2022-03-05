@@ -109,6 +109,15 @@
         </div>
 		
  		<form name="form2" method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">  
+			<?php
+				$sqlr="select cuentacaja, cobro_ambiental from tesoparametros";
+				$res=mysql_query($sqlr,$linkbd);
+				while ($row =mysql_fetch_row($res))
+				{
+					$_POST['cuentacaja']=$row[0];
+					$_POST['cobro_ambiental'] = $row[1];
+				}
+			?>
 			<input type="hidden" name="cuentacaja" value="<?php echo $_POST[cuentacaja]?>" />
 			<input type="hidden" name="cobrorecibo" value="<?php echo $_POST[cobrorecibo]?>" >
 			<input type="hidden" name="vcobrorecibo" value="<?php echo $_POST[vcobrorecibo]?>" >
@@ -703,6 +712,7 @@
 									mysql_query($sqlr,$linkbd);
 									
 									//******parte para el recaudo del cobro por recibo de caja
+									
 									for($x=0;$x<count($_POST[dcoding]);$x++)
 									{
 										if($_POST[dcoding][$x]==$_POST[cobrorecibo])
@@ -821,7 +831,12 @@
 															$porce=$rowi[5];
 															if($rowc[6]=='S')
 															{	
-																if($_POST[tipo]=='1'){$valorcred=round($row[2]*$dat[0][porcentaje_valor],2);} 
+																if($_POST[tipo]=='1')
+																{
+																	/* echo $row[2]."<br>";
+																	echo $dat[0][porcentaje_valor]."<br>"; */
+																	$valorcred=round($row[2],0)*round($dat[0][porcentaje_valor],0);
+																} 
 																else{$valorcred=$row[4];}
 																$valordeb=0;
 																if($rowc[3]=='N')
@@ -842,6 +857,10 @@
 																		//************ FIN MODIFICACION PPTAL		
 																	}
 																}
+															}
+															else
+															{
+																$cuentaAmb = $rowc[4];
 															}
 														}
 													}break;  
@@ -864,10 +883,20 @@
 																{
 																	if($valorcred>0)
 																	{
+																		$cuentaBanco = '';
+																		if($_POST['cobro_ambiental'] == 'S')
+																		{
+																			$cuentaBanco = $cuentaAmb;
+																		}
+																		else
+																		{
+																			$cuentaBanco = $cuentacb;
+																		}
+
 																		$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Ingreso Sobretasa Ambiental $vig','','".round($valordeb,0)."','".round($valorcred,0)."','1','$_POST[vigencia]')";
 																		mysql_query($sqlr,$linkbd);
 																		$valordeb=$valorcred;
-																		$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$cuentacb','$_POST[tercero]', '$rowc[5]','Ingreso Sobretasa Ambiental $vig','','".round($valordeb,0)."','0','1','$_POST[vigencia]')";
+																		$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$cuentaBanco','$_POST[tercero]', '$rowc[5]','Ingreso Sobretasa Ambiental $vig','','".round($valordeb,0)."','0','1','$_POST[vigencia]')";
 																		mysql_query($sqlr,$linkbd);
 																		//*******MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *******
 																		$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia=$vigusu";
@@ -1130,11 +1159,20 @@
 																if($rowc[3]=='N')
 																{
 																	if($valorcred>0)
-																	{						
+																	{			
+																		$cuentaBanco = '';
+																		if($_POST['cobro_ambiental'] == 'S')
+																		{
+																			$cuentaBanco = $cuentaAmb;
+																		}
+																		else
+																		{
+																			$cuentaBanco = $cuentacb;
+																		}			
 																		$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]', '$rowc[5]','Intereses Sobtretasa Ambiental $vig','','".round($valordeb,0)."','".round($valorcred,0)."','1','$_POST[vigencia]')";
 																		mysql_query($sqlr,$linkbd);
 																		$valordeb=$valorcred;
-																		$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$cuentacb','$_POST[tercero]', '$rowc[5]','Intereses Sobtretasa Ambiental $vig','','".round($valordeb,0)."','0','1','$_POST[vigencia]')";
+																		$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$cuentaBanco','$_POST[tercero]', '$rowc[5]','Intereses Sobtretasa Ambiental $vig','','".round($valordeb,0)."','0','1','$_POST[vigencia]')";
 																		mysql_query($sqlr,$linkbd);
 																		//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																		$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia='$vigusu'";
@@ -1322,11 +1360,20 @@
 																if($rowc[3]=='N')
 																{
 																	if($valorcred>0)
-																	{						
+																	{	
+																		$cuentaBanco = '';
+																		if($_POST['cobro_ambiental'] == 'S')
+																		{
+																			$cuentaBanco = $cuentaAmb;
+																		}
+																		else
+																		{
+																			$cuentaBanco = $cuentacb;
+																		}					
 																		$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Ingreso Sobretasa Ambiental $vig','', '".round($valordeb,0)."','".round($valorcred,0)."','1','$_POST[vigencia]')";
 																		mysql_query($sqlr,$linkbd);
 																		$valordeb=$valorcred;
-																		$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$rowc[5]','Ingreso Sobretasa Ambiental $vig','', '".round($valordeb,0)."',0,'1','$_POST[vigencia]')";
+																		$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentaBanco','$_POST[tercero]','$rowc[5]','Ingreso Sobretasa Ambiental $vig','', '".round($valordeb,0)."',0,'1','$_POST[vigencia]')";
 																		mysql_query($sqlr,$linkbd);
 																		//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																		$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia=$vigusu";
@@ -1567,11 +1614,20 @@
 																if($rowc[3]=='N')
 																{
 																	if($valorcred>0)
-																	{						
+																	{		
+																		$cuentaBanco = '';
+																		if($_POST['cobro_ambiental'] == 'S')
+																		{
+																			$cuentaBanco = $cuentaAmb;
+																		}
+																		else
+																		{
+																			$cuentaBanco = $cuentacb;
+																		}				
 																		$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Intereses Sobtretasa Ambiental $vig','', '".round($valordeb,0)."','".round($valorcred,0)."','1','$_POST[vigencia]')";
 																		mysql_query($sqlr,$linkbd);
 																		$valordeb=$valorcred;
-																		$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$rowc[5]','Intereses Sobtretasa Ambiental $vig','','".round($valordeb,0)."',0,'1','$_POST[vigencia]')";
+																		$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc','$cuentaBanco','$_POST[tercero]','$rowc[5]','Intereses Sobtretasa Ambiental $vig','','".round($valordeb,0)."',0,'1','$_POST[vigencia]')";
 																		mysql_query($sqlr,$linkbd);
 																		//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																		$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='".$rowi[6]."' and vigencia=$vigusu";
