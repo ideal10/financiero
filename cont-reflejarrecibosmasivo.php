@@ -830,14 +830,14 @@
 														{
 															$porce=$rowi[5];
 															if($rowc[6]=='S')
-															{	
+															{
 																if($_POST[tipo]=='1')
 																{
-																	/* echo $row[2]."<br>";
-																	echo $dat[0][porcentaje_valor]."<br>"; */
 																	$valorcred=round($row[2],0)*round($dat[0][porcentaje_valor],0);
 																} 
 																else{$valorcred=$row[4];}
+																
+
 																$valordeb=0;
 																if($rowc[3]=='N')
 																{
@@ -845,7 +845,7 @@
 																	{
 																		$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Ingreso Impuesto Predial Vigente $vig','','".round($valordeb,0)."','".round($valorcred,0)."','1','$_POST[vigencia]')";
 																		mysql_query($sqlr,$linkbd);
-																		$valordeb=round($valorcred-$descpredial,2);
+																		$valordeb=round($valorcred,0)-round($descpredial,0);
 																		$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$rowc[5]','Ingreso Impuesto Predial Vigente $vig','','".round($valordeb,0)."','0','1','$_POST[vigencia]')";
 																		mysql_query($sqlr,$linkbd);
 																		//******MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO ******
