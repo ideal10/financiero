@@ -17,6 +17,7 @@
 
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
+        <script src="css/programas.js"></script>
         <script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="css/calendario.js"></script>
 		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
@@ -62,6 +63,8 @@
         <?php titlepag();?>
     </head>
     <body>
+        <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+        <span id="todastablas2"></span>
         <div class="subpantalla" style="height:640px; width:99.6%; overflow:hidden;">
             <div id="myapp" style="height:inherit;" v-cloak>
 
@@ -148,7 +151,7 @@
                                 <div class="col-md-2" style="padding: 1px">
                                     <div class="row">
                                         <div class="col-md-8" style="padding: 1px; margin-left: 15px;">
-                                            <input type="text" id="fc_1198971545" name="fechaini" class="form-control input" title="DD/MM/YYYY" placeholder="DD/MM/YYYY">
+                                            <input type="text" id="fc_1198971545" name="fechaini" class="form-control input" title="DD/MM/YYYY" onChange = ""  placeholder="DD/MM/YYYY">
                                         </div>
                                         <div class="col-md-2" style="padding: 2px; padding-top: 8px">
                                             <a href="#" onClick="displayCalendarFor('fc_1198971545');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
@@ -158,12 +161,12 @@
                                 </div>
 
                                 <div class="col-md-1" style="display: grid; align-content:center;">
-                                    <label for="" style="margin-bottom: 0;">Fecha inicial:</label>
+                                    <label for="" style="margin-bottom: 0;">Fecha Final:</label>
                                 </div>
                                 <div class="col-md-2" style="padding: 1px">
                                     <div class="row">
                                         <div class="col-md-8" style="padding: 1px; margin-left: 15px;">
-                                            <input type="text" id="fc_1198971546" name="fechafin" class="form-control input" title="DD/MM/YYYY" placeholder="DD/MM/YYYY">
+                                            <input type="text" id="fc_1198971546" name="fechafin" class="form-control input" title="DD/MM/YYYY" onChange = "" placeholder="DD/MM/YYYY">
                                         </div>
                                         <div class="col-md-2" style="padding: 2px; padding-top: 8px">
                                             <a href="#" onClick="displayCalendarFor('fc_1198971546');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
@@ -178,8 +181,8 @@
                             </div>
                         </div>
                     </div>
-                    <div id="tableId" style="height: 364px; overflow: scroll;">
-                        <table class="table table-striped table-bordered table-hover" style="min-width: 100%;" >
+                    <div v-show="mostrarEjecucion" style="height: 364px; overflow: scroll;">
+                        <table id="tableId" class="table table-striped table-bordered table-hover" style="min-width: 100%;" >
                             <thead class="thead-dark sticky-top">
                                 <tr>
                                     <th>Vig. gasto</th>
