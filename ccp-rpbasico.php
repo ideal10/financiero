@@ -526,7 +526,7 @@
                                         <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[16] }} </td>
                                         <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[11] }} </td>
                                         <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[5] }}</td>
-                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[6] }}</td>
+                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[4] }}</td>
                                         <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[19] }}</td>
                                         <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[20] }}</td>
                                         <td style="font: 110% sans-serif; padding-left:10px; width: 10%; background-color:coral;" align="right" v-on:dblclick="cambiarValor(index)" >
