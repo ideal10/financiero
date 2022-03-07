@@ -180,6 +180,8 @@
 
 								if($tot == 1){
 
+									
+									$total = $totSubsidio-$totContribucion;
 									echo "
 										<input type='hidden' name='totUsuarios[$cont]' value='$totUsuarios'>
 										<input type='hidden' name='totConsumoM3[$cont]' value='$totConsumoM3'>
@@ -189,7 +191,6 @@
 										<input type='hidden' name='totContribucion[$cont]' value='$totContribucion'>
 										<input type='hidden' name='total[$cont]' value='$total'>
 									";
-									$total = $totSubsidio-$totContribucion;
 									?>		
 										
 									<tr class='<?php echo $iter ?>' style='text-align:center; text-transform:uppercase;font-weight: 700;'>
