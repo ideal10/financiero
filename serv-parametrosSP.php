@@ -112,6 +112,13 @@
                             <input type="number" id="facturasVencidas" v-model="facturasVencidas" v-show="showDesactivacion" style="width: 98%; height: 30px; text-align:center;">
                         </td>
                     </tr>
+
+					<tr>
+						<td class="tamano01" style="width: 10%;" v-show="showIntereses">Porcentaje Minimo para Acuerdo de Pago:</td>
+                        <td style="width: 15%;">
+                            <input type="number" name="porcentajeAcuerdo" id="porcentajeAcuerdo" v-model="porcentajeAcuerdo" v-show="showIntereses" style="width: 98%; height: 30px; text-align:center;">
+                        </td>
+					</tr>
 				</table>
 
 			</div>

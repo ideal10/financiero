@@ -17,7 +17,7 @@
 
     if($action == 'show')
     {
-        $sql = "SELECT rango_consumo, periodo_facturado, aplica_interes, porcentaje, desactivacion_servicios, facturas_vencidas FROM srvparametros WHERE id = 1";
+        $sql = "SELECT rango_consumo, periodo_facturado, aplica_interes, porcentaje, desactivacion_servicios, facturas_vencidas, porcentaje_acuerdo_pago FROM srvparametros WHERE id = 1";
         $res = mysqli_query($linkbd, $sql);
         $row = mysqli_fetch_row($res);
 
@@ -35,10 +35,12 @@
         $porcentaje = '';
         $desactivacion_servicios = '';
         $facturas_vencidas = '';
+        $porcentaje_acuerdo_pago = '';
 
         $rango_consumo = $_POST['rangoConsumo'];
         $periodo_facturado = $_POST['periodoFacturado'];
         $aplica_interes = $_POST['interesesMora'];
+        $porcentaje_acuerdo_pago = $_POST['porcentajeAcuerdo'];
 
         if ($aplica_interes == 'S')
         {
@@ -61,7 +63,7 @@
         }
 
         
-        $query = "INSERT INTO srvparametros (id, rango_consumo, periodo_facturado, aplica_interes, porcentaje, desactivacion_servicios, facturas_vencidas) VALUES (1, '$rango_consumo', '$periodo_facturado', '$aplica_interes', $porcentaje, '$desactivacion_servicios', $facturas_vencidas)";
+        $query = "INSERT INTO srvparametros (id, rango_consumo, periodo_facturado, aplica_interes, porcentaje, desactivacion_servicios, facturas_vencidas, porcentaje_acuerdo_pago) VALUES (1, '$rango_consumo', '$periodo_facturado', '$aplica_interes', $porcentaje, '$desactivacion_servicios', $facturas_vencidas, '$porcentaje_acuerdo_pago')";
         if(mysqli_query($linkbd,$query))
         {
             $out['insertaBien'] = true;    

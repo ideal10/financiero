@@ -10,6 +10,7 @@ var app = new Vue({
         showIntereses: false,
         showDesactivacion: false,
         porcentajeIntereses: '',
+        porcentajeAcuerdo: '',
         facturasVencidas: '',
     },
 
@@ -42,6 +43,8 @@ var app = new Vue({
                     this.facturasVencidas = app.datosGuardados[5];
                     this.showDesactivacion = true;
                 }
+
+                this.porcentajeAcuerdo = app.datosGuardados[6];
             });
         },
 
@@ -104,6 +107,7 @@ var app = new Vue({
                                                 formData.append("porcentajeIntereses", this.porcentajeIntereses);
                                                 formData.append("desactivacionAutomatica", this.desactivacionServicios);
                                                 formData.append("facturasVencidas", this.facturasVencidas);
+                                                formData.append("porcentajeAcuerdo", this.porcentajeAcuerdo);
                                                 
                                                 axios.post('vue/servicios_publicos/serv-parametrosSP.php?action=guardar', formData)
                                                 .then((response) => {
