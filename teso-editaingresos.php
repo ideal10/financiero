@@ -753,7 +753,7 @@
 							<option value="S" <?php if($_POST['tipo']=='S') echo "SELECTED"?>>Simple</option>
 				  			<option value="C" <?php if($_POST['tipo']=='C') echo "SELECTED"?>>Compuesto</option>
 						</select>
-						<input name="oculto" id="oculto" type="text" value="1">		  
+						<input name="oculto" id="oculto" type="hidden" value="1">		  
 					</td>
 			        <td width="" class="saludo1">Terceros:        </td>
 					<td> 
