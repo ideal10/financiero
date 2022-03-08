@@ -3691,6 +3691,8 @@ input[type='date'][readonly]
 	opacity: 0.9;
 	transition: all 0.5s ease;
 	box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(.7, transparent), to(rgba(0,0,0,0.1)));
+	border-radius: 5px;
+	text-align:center;
 }
 .colordobleclik:hover
 {
@@ -3699,6 +3701,8 @@ input[type='date'][readonly]
 	opacity: 1;
 	box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(.7, transparent), to(rgba(0,0,0,0.4)));
 	box-shadow: 0px 0px 20px rgba(200,0,200,0.8);
+	border-radius: 5px;
+	text-align:center;
 }
 .parpadea
 {

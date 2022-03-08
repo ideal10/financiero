@@ -13,18 +13,17 @@
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=9">
 		<title>:: IDEAL 10 - Presupuesto</title>
-
-		<link href="css/css2.css" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="css/programas.js"></script>
-		<script type="text/javascript" src="css/calendario.js"></script>
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
 
 		<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
 
 		<link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
 		<script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
-
 		<style>
 			.c9 input[type="checkbox"]:not(:checked),
 			.c9 input[type="checkbox"]:checked {
@@ -282,7 +281,15 @@
 			}
 
 		</style>
-
+		<script>
+			function cambiaFecha()
+			{
+				var fecha = document.getElementById('fecha').value;
+				fecArray = fecha.split('/');
+				document.getElementById('vigencia').value = fecArray[2];
+			}
+		</script>
+		
 		<?php titlepag();?>
 	</head>
 	<body>
@@ -348,10 +355,7 @@
 								<div class="col-md-2" style="padding: 1px">
 									<div class="row">
 										<div class="col-md-8" style="padding: 1px; margin-left: 15px;">
-											<input type="text" id="fecha" name="fecha" class="form-control input" title="DD/MM/YYYY" placeholder="DD/MM/YYYY">
-										</div>
-										<div class="col-md-2" style="padding: 2px; padding-top: 8px">
-											<a href="#" onClick="displayCalendarFor('fecha');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
+											<input type="text" id="fecha" name="fecha"  title="DD/MM/YYYY" placeholder="DD/MM/YYYY" onchange="cambiaFecha();" class="colordobleclik" onDblClick="displayCalendarFor('fecha');" autocomplete="off">
 										</div>
 									</div>
 								</div>
@@ -359,7 +363,7 @@
 									<label for="" style="margin-bottom: 0;">Vigencia:</label>
 								</div>
 								<div class="col-md-1" style="padding: 1px">
-									<input type="text" id="vigencia" name="vigencia" class="form-control" style = "text-align:center;" v-model="vigencia" readonly>
+									<input type="text" id="vigencia" name="vigencia" class="form-control" style = "text-align:center;" readonly>
 								</div>
 								<div class="col-md-1" style="display: grid; align-content:center;">
 									<label for="" style="margin-bottom: 0; ">Nomina Nº:</label>

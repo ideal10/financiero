@@ -147,7 +147,6 @@ var app = new Vue({
 		divipolas: [],
 
 	},
-
 	mounted: async function(){
 
 		await this.cargarFecha();
@@ -155,16 +154,21 @@ var app = new Vue({
 		this.cargarpresupupuestonomina();
 
 	},
-
-    methods: {
-
+	updated()
+	{
+		if(this.vigencia != document.getElementById('vigencia').value)
+		{this.vigencia = document.getElementById('vigencia').value;}
+	},
+	methods: 
+	{
 		formatonumero: function(valor)
 		{
 			return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
 		},
-        cargarTiposDeMovientoUsuario: async function(){
-            await axios.post('vue/presupuesto_ccp/ccp-cdpnomina2022.php')
-            .then((response) => {
+		cargarTiposDeMovientoUsuario: async function()
+		{
+			await axios.post('vue/presupuesto_ccp/ccp-cdpnomina2022.php')
+				.then((response) => {
                 //console.log(response.data);
                 app.tiposDeMovimiento = response.data.tiposDeMovimiento;
 
@@ -185,29 +189,17 @@ var app = new Vue({
 			});
 		},
 		
-
-        /* cargarVigencia: async function(){
-
-            await axios.post('vue/presupuesto_ccp/cp-cdpnomina2022.php?action=cargarVigencia')
-            .then((response) => {
-                app.vigencia = response.data.vigencia;
-            });
-
-        }, */
-
-        cargarFecha: function(){
-            
-            const fechaAct = new Date().toJSON().slice(0,10).replace(/-/g,'/');
-            const fechaArr = fechaAct.split('/');
-            const fechaV = fechaArr[2]+'/'+fechaArr[1]+'/'+fechaArr[0];
-            document.getElementById('fecha').value = fechaV;
-            this.vigencia = fechaArr[0];
-        },
-
-        
+		cargarFecha: function()
+		{
+			const fechaAct = new Date().toJSON().slice(0,10).replace(/-/g,'/');
+			const fechaArr = fechaAct.split('/');
+			const fechaV = fechaArr[2]+'/'+fechaArr[1]+'/'+fechaArr[0];
+			document.getElementById('fecha').value = fechaV;
+			this.vigencia = document.getElementById('vigencia').value = fechaArr[0];
+		},
 		
-		cargarDetalles: async function(){
-			
+		cargarDetalles: async function()
+		{
 			await axios.post('vue/presupuesto_ccp/ccp-cdpnomina2022.php?action=cargarDetallesCdp&numNomina=' + this.numeronomina)
 			.then((response) => {
 				app.detalles = response.data.detallesCdp;
@@ -220,136 +212,142 @@ var app = new Vue({
 			this.totalCdp = totalsum;
 		},
 
-        seleccionarFormulario: function(){
-            
-            if(this.tipoMovimiento == '201'){
-                this.mostrarCrearCdp = true;
-                this.mostrarReversionCdp = false;
-                this.seleccioncarConsecutivo();
-                this.seccionPresupuestal();
-                this.vigenciasDelgasto();
-            }else if(this.tipoMovimiento == '401' || this.tipoMovimiento == '402'){
-                this.mostrarReversionCdp = true;
-                this.mostrarCrearCdp = false;
-            }else{
+		seleccionarFormulario: function()
+		{
+			if(this.tipoMovimiento == '201')
+			{
+				this.mostrarCrearCdp = true;
+				this.mostrarReversionCdp = false;
+				this.seleccioncarConsecutivo();
+				this.seccionPresupuestal();
+				this.vigenciasDelgasto();
+			}
+			else if(this.tipoMovimiento == '401' || this.tipoMovimiento == '402')
+			{
+				this.mostrarReversionCdp = true;
+				this.mostrarCrearCdp = false;
+			}
+			else{}
+		},
 
-            }
-        },
+		seccionPresupuestal: async function()
+		{
+			await axios.post('vue/presupuesto_ccp/ccp-inicialgastosfun.php?action=secciones')
+			.then(
+				(response) => {
+					this.unidadesejecutoras = response.data.secciones;
+					this.selectUnidadEjecutora = this.unidadesejecutoras[0][0];
+				}
+			);
+		},
 
-        seccionPresupuestal: async function(){
-            await axios.post('vue/presupuesto_ccp/ccp-inicialgastosfun.php?action=secciones')
-                        .then(
-                            (response)=>{
-                                //console.log(response.data.secciones);
-                                this.unidadesejecutoras = response.data.secciones;
-                                this.selectUnidadEjecutora = this.unidadesejecutoras[0][0];
-                            }
-                        );
-        },
+		vigenciasDelgasto: async function()
+		{
+			await axios.post('vue/presupuesto_ccp/ccp-inicialgastosfun.php?action=vigenciasDelGasto')
+			.then(
+				(response) => {
+					this.vigenciasdelgasto = response.data.vigenciasDelGasto;
+					this.selectVigenciaGasto = this.vigenciasdelgasto[0][0];
+				}
+			);
+		},
+		
+		cambiarParametros: async function()
+		{
+			//aqui vamos
+			var formData = new FormData();
+			formData.append("seccionPresupuestal", this.nombre);
+			formData.append("tipo", this.tipogf);
+			formData.append("codigo", this.numero);
+			formData.append("correlacion", this.correlacion);
+			await axios.post('vue/presupuesto_ccp/ccp-funciones.php?action=saldoCuentaCcpet')
+			.then(
+				(response) => {
+					this.saldo = response.data.saldoPorCuenta;
+				}
+			);
+		},
 
-        vigenciasDelgasto: async function(){
-            await axios.post('vue/presupuesto_ccp/ccp-inicialgastosfun.php?action=vigenciasDelGasto')
-                        .then(
-                            (response) => {
-                                this.vigenciasdelgasto = response.data.vigenciasDelGasto;
-                                this.selectVigenciaGasto = this.vigenciasdelgasto[0][0];
-                            }
-                        );
-        },
+		buscarCta: async function()
+		{
+			if(this.cuenta != '')
+			{
+				await axios.post('vue/presupuesto_ccp/cp-cdpnomina2022.php?action=buscarCuenta&cuenta=' + this.cuenta)
+				.then(
+					(response) => {
+					if(response.data.resultBusquedaCuenta.length > 0)
+					{
+						if(response.data.resultBusquedaCuenta[0][1] == 'C')
+						{
+							app.nombreCuenta = response.data.resultBusquedaCuenta[0][0];
+							app.codigoCpc = '';
+							app.nombreCodigoCpc = '';
+							app.tieneCpc();
 
-        cambiarParametros: async function(){
-            //aqui vamos
-            var formData = new FormData();
-            formData.append("seccionPresupuestal", this.nombre);
-            formData.append("tipo", this.tipogf);
-            formData.append("codigo", this.numero);
-            formData.append("correlacion", this.correlacion);
-
-            await axios.post('vue/presupuesto_ccp/ccp-funciones.php?action=saldoCuentaCcpet')
-                .then(
-                    (response) => {
-                        this.saldo = response.data.saldoPorCuenta;
-                    }
-                );
-
-            
-            
-        },
-
-        buscarCta: async function(){
-            if(this.cuenta != ''){
-                await axios.post('vue/presupuesto_ccp/cp-cdpnomina2022.php?action=buscarCuenta&cuenta=' + this.cuenta)
-                .then((response) => {
-                    //console.log(response.data.resultBusquedaCuenta);
-                    if(response.data.resultBusquedaCuenta.length > 0){
-                        if(response.data.resultBusquedaCuenta[0][1] == 'C'){
-                            app.nombreCuenta = response.data.resultBusquedaCuenta[0][0];
-                            app.codigoCpc = '';
-                            app.nombreCodigoCpc = '';
-                            app.tieneCpc();
-                            
-                        }else{
-                            Swal.fire(
-                            'Tipo de cuenta incorrecto.',
-                            'Escoger una cuenta de captura (C)',
-                            'warning'
-                            ).then((result) => {
-                                app.nombreCuenta = '';
-                                app.cuenta = '';
-                                app.codigoCpc = '';
-                                app.nombreCodigoCpc = '';
-                                app.tieneCpc();
-                                
-                            });
-                        }
-                        
-                    }else{
-                        Swal.fire(
-                            'Cuenta incorrecta.',
-                            'Esta cuenta no existe en el catalogo CCPET.',
-                            'warning'
-                            ).then((result) => {
-                                app.nombreCuenta = '';
-                                app.cuenta = '';
-                                app.codigoCpc = '';
-                                app.nombreCodigoCpc = '';
-                                app.tieneCpc();
-                            });
-                    }
-                    
-                });
-                
-            }else{
-                this.nombreCuenta = '';
-            }
-            this.parametrosCompletos();
-        },
-
-        buscarProyecto: async function(){
-            if(this.codProyecto != ''){
-                await axios.post('vue/presupuesto_ccp/cp-cdpnomina2022.php?action=buscarProyecto&proyecto=' + this.codProyecto)
-                .then((response) => {
-                    if(response.data.resultBusquedaProyecto.length > 0){
-                            app.nombreProyecto = response.data.resultBusquedaProyecto[0][0];
-                    }else{
-                        Swal.fire(
-                            'Proyecto incorrecto.',
-                            'Este proyecto no existe.',
-                            'warning'
-                            ).then((result) => {
-                                app.nombreProyecto = '';
-                            });
-                    }
-                    
-                });
-                
-            }else{
-                this.nombreProyecto = '';
-            }
-            this.parametrosCompletos();
-        },
-
-        buscarProgramatico: async function(){
+						}
+						else
+						{
+							Swal.fire(
+							'Tipo de cuenta incorrecto.',
+							'Escoger una cuenta de captura (C)',
+							'warning'
+							).then((result) => {
+								app.nombreCuenta = '';
+								app.cuenta = '';
+								app.codigoCpc = '';
+								app.nombreCodigoCpc = '';
+								app.tieneCpc();
+							});
+						}
+					}
+					else
+					{
+						Swal.fire(
+						'Cuenta incorrecta.',
+						'Esta cuenta no existe en el catalogo CCPET.',
+						'warning'
+						).then((result) => {
+							app.nombreCuenta = '';
+							app.cuenta = '';
+							app.codigoCpc = '';
+							app.nombreCodigoCpc = '';
+							app.tieneCpc();
+						});
+					}
+				});
+			}
+			else {this.nombreCuenta = '';}
+			this.parametrosCompletos();
+		},
+		
+		buscarProyecto: async function()
+		{
+			if(this.codProyecto != '')
+			{
+				await axios.post('vue/presupuesto_ccp/cp-cdpnomina2022.php?action=buscarProyecto&proyecto=' + this.codProyecto)
+				.then((response) => {
+					if(response.data.resultBusquedaProyecto.length > 0)
+					{
+						app.nombreProyecto = response.data.resultBusquedaProyecto[0][0];
+					}
+					else
+					{
+						Swal.fire(
+						'Proyecto incorrecto.',
+						'Este proyecto no existe.',
+						'warning'
+						).then((result) => {
+							app.nombreProyecto = '';
+						});
+					}
+				});
+			}
+			else {this.nombreProyecto = '';}
+			this.parametrosCompletos();
+		},
+		
+		buscarProgramatico: async function()
+		{
             if(this.programatico != ''){
                 if(this.codProyecto != ''){
                     await axios.post('vue/presupuesto_ccp/cp-cdpnomina2022.php?action=buscarProgramatico&programatico=' + this.programatico)
@@ -382,12 +380,13 @@ var app = new Vue({
             this.parametrosCompletos();
         },
 
-        seleccionarFuente: function(fuenteSelec){
-            this.fuente = fuenteSelec [0];
-            this.nombreFuente = fuenteSelec [1];
-            this.showModal_fuentes = false;
-            this.parametrosCompletos();
-        },
+		seleccionarFuente: function(fuenteSelec)
+		{
+			this.fuente = fuenteSelec [0];
+			this.nombreFuente = fuenteSelec [1];
+			this.showModal_fuentes = false;
+			this.parametrosCompletos();
+		},
 
         seleccionarDivipola: function(divipolaSelec){
             this.divipola = divipolaSelec [0];
