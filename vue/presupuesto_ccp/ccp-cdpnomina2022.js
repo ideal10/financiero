@@ -195,7 +195,6 @@ var app = new Vue({
 			const fechaArr = fechaAct.split('/');
 			const fechaV = fechaArr[2]+'/'+fechaArr[1]+'/'+fechaArr[0];
 			document.getElementById('fecha').value = fechaV;
-			
 			this.vigencia = document.getElementById('vigencia').value = fechaArr[0];
 		},
 		
@@ -381,12 +380,13 @@ var app = new Vue({
             this.parametrosCompletos();
         },
 
-        seleccionarFuente: function(fuenteSelec){
-            this.fuente = fuenteSelec [0];
-            this.nombreFuente = fuenteSelec [1];
-            this.showModal_fuentes = false;
-            this.parametrosCompletos();
-        },
+		seleccionarFuente: function(fuenteSelec)
+		{
+			this.fuente = fuenteSelec [0];
+			this.nombreFuente = fuenteSelec [1];
+			this.showModal_fuentes = false;
+			this.parametrosCompletos();
+		},
 
         seleccionarDivipola: function(divipolaSelec){
             this.divipola = divipolaSelec [0];
