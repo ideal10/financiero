@@ -1303,7 +1303,7 @@ $check6='checked';
 
 				//$totdes=$valorades-$valopb;
 
-				$totdes = $_POST['dvalores'][$x] - round(($_POST['dvalores'][$x]/$_POST['valororden'])*$valopb,0);
+				$totdes = $valneto;
 
 				if($_POST['codingreso']!='')
 				{
