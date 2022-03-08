@@ -157,7 +157,7 @@ var app = new Vue({
 	updated()
 	{
 		if(this.vigencia != document.getElementById('vigencia').value)
-		{this.vigencia = document.getElementById('vigencia').value;console.log(this.vigencia);}
+		{this.vigencia = document.getElementById('vigencia').value;}
 	},
 	methods: 
 	{
