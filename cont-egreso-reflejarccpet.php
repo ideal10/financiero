@@ -1058,7 +1058,7 @@
 											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('11 $consec','".$row1['cuenta']."','".$_POST['tercero']."' ,'".$cc."' , 'Descuento ".$nomDescuento."','',0,".$valordes.",'1' ,'".$vigencia."')";
 											mysqli_query($linkbd_V7, $sqlr);
 
-											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('11 $consec','".$_POST['cuentaCredito'][$j]."','$_POST[tercero]','$_POST[cc]','Causacion ".$_POST['dncuentas'][$j]."','','".$valordes."','0','1', '$_POST[vigencia]')";
+											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('11 $consec','".$_POST['cuentaCredito'][$j]."','$_POST[tercero]','".$cc."','Causacion ".$_POST['dncuentas'][$j]."','','".$valordes."','0','1', '$_POST[vigencia]')";
 											mysqli_query($linkbd_V7, $sqlr);
 										}
 
@@ -1113,7 +1113,7 @@
 										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('11 $consec','".$row1['cuenta']."','".$_POST['tercero']."' ,'".$cc."' , 'Descuento ".$nomDescuento."','',0,".$valordes.",'1' ,'".$vigencia."')";
 									//	echo $sqlr."<br>";
 										mysqli_query($linkbd_V7, $sqlr);
-										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('11 $consec','".$_POST['cuentaCredito'][$j]."','$_POST[tercero]','$_POST[cc]','Causacion ".$_POST['dncuentas'][$j]."','','".$valordes."','0','1', '$_POST[vigencia]')";
+										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('11 $consec','".$_POST['cuentaCredito'][$j]."','$_POST[tercero]','".$cc."','Causacion ".$_POST['dncuentas'][$j]."','','".$valordes."','0','1', '$_POST[vigencia]')";
 										mysqli_query($linkbd_V7, $sqlr);
 									}
 
