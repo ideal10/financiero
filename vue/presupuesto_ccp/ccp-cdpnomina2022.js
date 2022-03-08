@@ -157,7 +157,10 @@ var app = new Vue({
 	updated()
 	{
 		if(this.vigencia != document.getElementById('vigencia').value)
-		{this.vigencia = document.getElementById('vigencia').value;}
+		{
+			this.vigencia = document.getElementById('vigencia').value;
+			this.seleccioncarConsecutivo();
+		}
 	},
 	methods: 
 	{
