@@ -529,7 +529,7 @@
                                         <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[4] }}</td>
                                         <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[19] }}</td>
                                         <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[20] }}</td>
-                                        <td style="font: 110% sans-serif; padding-left:10px; width: 10%; background-color:coral;" align="right" v-on:dblclick="cambiarValor(index)" >
+                                        <td style="font: 110% sans-serif; padding-left:10px; width: 10%; background-color:#29FFA3;" align="right" v-on:dblclick="cambiarValor(index)" >
                                             {{ valorReg[index] }}
                                         </td>
                                         
