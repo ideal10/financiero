@@ -1,0 +1,420 @@
+<?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+	require "comun.inc";
+	require "funciones.inc";
+	require "funcionesSP.inc.php";
+	session_start();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8"); 
+	cargarcodigopag($_GET['codpag'],$_SESSION['nivel']);
+    date_default_timezone_set("America/Bogota");
+	titlepag();
+			
+?>
+
+<!DOCTYPE >
+
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+	<head>
+		<meta http-equiv="Content-type" content="text/html; charset=utf8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<script type="text/javascript" src="css/calendario.js"></script>
+        <script type="text/javascript" src="css/programas.js"></script>
+		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
+		<script type="text/javascript" src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+        
+		<script>
+			function despliegamodalm(_valor,_tip,mensa,pregunta)
+			{
+				document.getElementById("bgventanamodalm").style.visibility=_valor;
+                if(_valor == "hidden")
+                {
+                    document.getElementById('ventanam').src="";
+                }
+				else
+				{
+					switch(_tip)
+					{
+						case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
+						case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
+						case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
+						case "4":	document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+					}
+				}
+            }
+
+			function despliegamodal(estado, modal)
+			{
+				document.getElementById("bgventanamodal2").style.visibility=estado;
+
+				if(estado == "hidden")
+				{
+					document.getElementById('ventana2').src="";
+				}
+				else
+				{
+					switch (modal) {
+						case 'usuarios':
+							document.getElementById('ventana2').src = 'serv-modalUsuariosAcuerdoPago.php';
+						break;
+
+						default:
+							break;
+					}
+				}
+			}
+
+			function funcionmensaje()
+			{
+				var x = window.location.search;
+				location.href = "serv-editaUsuario.php"+x;
+            }
+
+			function guardar()
+			{
+                despliegamodalm('visible','4','Esta Seguro de Modificar','1');   
+            }
+
+			function respuestaconsulta(pregunta)
+			{
+				switch(pregunta)
+				{
+					case "1":	
+						document.form2.oculto.value='2';
+						document.form2.submit();
+					break;
+				}
+				document.form2.submit();
+            }
+
+			function validaAbono()
+			{
+				var validacion01 = document.getElementById('valorAbono').value;
+
+				if(validacion01 != '' && validacion01 != 0)
+				{
+					document.form2.oculto.value='3';
+					document.form2.submit();
+				}
+			}
+
+			function calculaCuota() 
+			{
+				var validacion01 = document.getElementById('numeroCuotas').value;
+
+				if(validacion01 != '' && validacion01 != 0)
+				{
+					document.form2.oculto.value='4';
+					document.form2.submit();
+				}
+			}
+
+			function actualizar()
+			{
+				document.form2.submit();
+			}
+
+			function despliegamodal2(_valor, _table)
+			{
+                document.getElementById('bgventanamodal2').style.visibility = _valor;
+                
+                
+					if(_table == 'srvcuentasbancarias')
+				{
+					document.getElementById('ventana2').src = 'cuentasBancarias-ventana.php';
+				}
+            }
+
+			jQuery(function($){ $('#valorvl').autoNumeric('init');});
+        </script>
+                
+	</head>
+	<body>
+		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+		<span id="todastablas2"></span>
+		<table>
+			<tr>
+                <script>barra_imagenes("serv");</script><?php cuadro_titulos();?>
+            </tr>
+
+			<tr><?php menu_desplegable("serv");?></tr>
+			<tr>
+				<td colspan="3" class="cinta">
+					<a href="serv-crearCliente.php" class="mgbt"><img src="imagenes/add.png"/></a>
+					<a onclick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+					<a href="serv-buscaUsuarios.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+					<a href="serv-buscaUsuarios.php" class="mgbt"><img src="imagenes/iratras.png" title="Atrás"></a>
+                </td>
+			</tr>
+        </table>
+        
+		<div id="bgventanamodalm" class="bgventanamodalm">
+			<div id="ventanamodalm" class="ventanamodalm">
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"></IFRAME>
+			</div>
+		</div>
+
+		<form name="form2" method="post" action="">
+			<?php
+				if(@ $_POST['oculto'] == '')
+				{
+					$_POST['numeroAcuerdo'] = selconsecutivo('srv_acuerdo_cab', 'codigo_acuerdo');
+
+					$sqlParametros = "SELECT porcentaje_acuerdo_pago FROM srvparametros WHERE id = 1";
+					$rowParametros = mysqli_fetch_row(mysqli_query($linkbd, $sqlParametros));
+
+					$_POST['porcentaje_abono'] = $rowParametros[0];
+				}
+				
+				if(@ $_POST['oculto'] == '3')
+				{
+					$porcentajeAbono = $_POST['porcentaje_abono'] / 100;
+					$valorFactura = $_POST['valorFactura'];
+					$valorMinimo = $valorFactura * $porcentajeAbono;
+					$valorAbono = $_POST['valorAbono'];
+
+					if($valorAbono < $valorMinimo)
+					{
+						echo "
+							<script>
+								Swal.fire({
+									icon: 'warning',
+									title: 'Error en Abono',
+									text: 'El valor del abono es menor al requerido'
+								})
+							</script>
+						";
+
+						$_POST['valorAbono'] = '';
+						$_POST['valorvl'] = '';
+					}
+					else
+					{
+						$valorAcuerdo = $valorFactura - $valorAbono;
+						$_POST['valorAcuerdo'] = $valorAcuerdo;
+					}
+				}
+
+				if(@$_POST['oculto'] == '4')
+				{
+					$valorAcuerdo = $_POST['valorAcuerdo'];
+					$numeroDeCuotas = $_POST['numeroCuotas'];
+
+					$valorPorCuotas = $valorAcuerdo / $numeroDeCuotas;
+					$valorPorCuotas = round($valorPorCuotas);
+
+					$_POST['valorCuota'] = $valorPorCuotas;
+				}
+            ?>
+
+			<div>
+				<table class="inicio">
+					<tr>
+						<td class="titulos" colspan="7">Crear Acuerdo de Pago</td>
+						<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
+					</tr>
+				</table>
+
+				<div class="subpantalla" style="height:30%; width:99.5%; float:left; overflow: hidden;">
+					<table class="inicio grande">
+                        <tr>
+                            <td class="titulos" colspan="9">Datos Acuerdo: </td>
+                        </tr>
+						<tr>
+                            <td class="tamano01" style="width: 10%;">Número de Acuerdo: </td>
+                            <td style="width: 5%">
+                                <input type="text" name="numeroAcuerdo" id="numeroAcuerdo" onclick="" value="<?php echo $_POST['numeroAcuerdo'] ?>" style="text-align:center;" readonly/>
+								<input type="hidden" name="porcentaje_abono" id="porcentaje_abono" value="<?php echo $_POST['porcentaje_abono'] ?>">
+                            </td>
+
+							<td class="tamano01" style="width: 10%;">Código Usuario:</td> 
+							<td style="width: 5%">
+								<input type="text" name='codUsuario' id='codUsuario' value="<?php echo @$_POST['codUsuario'];?>" style="text-align:center;" class="colordobleclik" ondblclick="despliegamodal('visible', 'usuarios')" />
+
+								<input type="hidden" name="id_cliente" id="id_cliente" value="<?php echo $_POST['id_cliente'] ?>">
+							</td>
+
+							<td class="tamano01" style="width: 10%;">Nombre del Suscriptor: </td>
+							<td>
+								<input type="text" name="nombreSuscriptor" id="nombreSuscriptor" value="<?php echo @ $_POST['nombreSuscriptor'];?>" style="text-align: center; width: 100%;" readonly/>
+							</td>
+
+							<td class="tamano01" style="width: 10%;">Documento Suscriptor: </td>
+							<td>
+								<input type="text" name="documento" id="documento" value="<?php echo @ $_POST['documento'];?>" style="text-align: center;" readonly/>
+							</td>
+						</tr>
+
+						<tr>
+							<td class="tamano01">Numero Factura: </td>
+							<td>
+								<input type="text" name="numeroFactura" id="numeroFactura" value="<?php echo $_POST['numeroFactura'] ?>" style="text-align:center;" readonly>	
+							</td>
+
+							<td class="tamano01">Valor Factura: </td>
+							<td>
+								<input type="text" name="valorFactura" id="valorFactura" value="<?php echo $_POST['valorFactura'] ?>" style="text-align:center;" readonly>	
+							</td>
+
+							<td class="tamano01">Valor Abono: </td>
+							<td>
+								<input type="hidden" id="valorAbono" name="valorAbono" value="<?php echo $_POST['valorAbono']?>">
+                            	<input type="text" name="valorvl" id="valorvl" data-a-sign="$" data-a-dec="<?php echo $_SESSION["spdecimal"];?>" data-a-sep="<?php echo $_SESSION["spmillares"];?>" data-v-min='0' onKeyUp="sinpuntitos2('valorAbono','valorvl');return tabular(event,this);" value="<?php echo $_POST['valorvl']; ?>" style='text-align:center; width: 100%;' onblur="validaAbono();" />
+							</td>
+
+							<td class="tamano01">Valor Acuerdo: </td>
+							<td>
+								<input type="text" name="valorAcuerdo" id="valorAcuerdo" value="<?php echo $_POST['valorAcuerdo'] ?>" style="text-align:center;" readonly>
+							</td>
+						</tr>
+
+						<tr>
+							<td class="tamano01">Numero de cuotas: </td>
+							<td>
+								<input type="text" name="numeroCuotas" id="numeroCuotas" value="<?php echo $_POST['numeroCuotas'] ?>" style="text-align:center;" onblur="calculaCuota();">
+							</td>
+
+							<td class="tamano01">Valor de cuota: </td>
+							<td>
+								<input type="text" name="valorCuota" id="valorCuota" value="<?php echo $_POST['valorCuota'] ?>" style="text-align:center;" readonly>
+							</td>
+						</tr>
+
+						<tr>
+							<td class="tamano01">Recaudo en:</td>
+							<td>
+								<select  name="modoRecaudo" id="modoRecaudo" style="width:100%;" onChange="actualizar()" class="centrarSelect">
+									<option class="aumentarTamaño" value="-1">:: SELECCIONE TIPO DE RECAUDO ::</option>
+									<option class="aumentarTamaño" value="caja" <?php if(@$_POST['modoRecaudo']=='caja') echo "SELECTED"; ?>>Caja</option>
+									<option class="aumentarTamaño" value="banco" <?php if(@$_POST['modoRecaudo']=='banco') echo "SELECTED"; ?>>Banco</option>
+								</select>
+							</td>
+
+							<?php
+								if (@$_POST['modoRecaudo'] == 'banco')
+								{
+							?>
+									<td class="tamano01" style="width: 3cm;">Cuenta Banco: </td> 
+									<td>
+										<input type="text" id="banco" name="banco" style="text-align:center; width: 85%;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['banco']?>" onClick="document.getElementById('banco').focus();document.getElementById('banco').select();" readonly>
+										<input type="hidden" name="cuentaBancaria" id="cuentaBancaria" value="">
+										<a title="Bancos" onClick="despliegamodal2('visible','srvcuentasbancarias');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
+									</td>	
+
+									<td colspan="2">
+										<input type="text" name="nbanco" id="nbanco" style="width:100%;" value="<?php echo $_POST['nbanco']?>"  readonly>
+									</td>	
+							<?php
+								}
+							?>
+
+							<td class="tamano01" style="width:10%;">Fecha:</td>
+							<td style="width:15%;">
+								<input type="date" name="fecha" id="fecha" style="height: 30px; text-align:center;" value="<?php echo $_POST['fecha'] ?>">
+							</td>
+						</tr>
+					</table>
+				</div>	
+			</div>	
+			<?php
+
+				if($_POST['oculto'] == '2')
+				{
+					$codAcuerdo = $_POST['numeroAcuerdo'];
+					$idCliente = $_POST['id_cliente'];
+					$codUsuario = $_POST['codUsuario'];
+					$nombre = $_POST['nombreSuscriptor'];
+					$documento = $_POST['documento'];
+					$fecha = $_POST['fecha'];
+					$numeroFactura = $_POST['numeroFactura'];
+					$valorFactura = $_POST['valorFactura'];
+					$valorAbono = $_POST['valorAbono'];
+					$valorAcuerdo = $_POST['valorAcuerdo'];
+					$numeroCuotas = $_POST['numeroCuotas'];
+					$valorCuota = $_POST['valorCuota'];
+					$medioPago = $_POST['modoRecaudo'];
+
+					if ($medioPago == 'caja') 
+					{
+						$sqlCuentaCaja = "SELECT cuentacaja FROM tesoparametros";
+						$resCuentaCaja = mysqli_query($linkbd,$sqlCuentaCaja);
+						$rowCuentaCaja = mysqli_fetch_row($resCuentaCaja);
+						$numeroCuenta = $rowCuentaCaja[0];
+					} 
+					else {$numeroCuenta = $_POST['cuentaBancaria'];}
+
+					$sqlAcuerdoCab = "INSERT INTO srv_acuerdo_cab (codigo_acuerdo, id_cliente, cod_usuario, nombre_suscriptor, documento, fecha_acuerdo, codigo_factura, valor_factura, valor_abonado, valor_acuerdo, numero_cuotas, valor_cuota, cuotas_liquidadas, valor_liquidado, medio_pago, numero_cuenta, estado_acuerdo) VALUES ($codAcuerdo, $idCliente, '$codUsuario', '$nombre', '$documento', '$fecha', $numeroFactura, $valorFactura, $valorAbono, $valorAcuerdo, $numeroCuotas, $valorCuota, 0, 0, '$medioPago', '$numeroCuenta', 'Activo')";
+					//mysqli_query($linkbd, $sqlAcuerdoCab);
+
+					$sqlZonadeUso = "SELECT zona_uso FROM srvclientes WHERE id = $idCliente ";
+					$resCliente = mysqli_query($linkbd,$sqlCliente);
+					$rowCliente = mysqli_fetch_row($resCliente);
+
+					if($rowCliente[0] == 1) {
+
+						$cargoFijo = "cargo_fijo_u";
+						$consumo = "consumo_u";
+						$subsidioCF = "subsidio_cf_u";
+						$subsidioCS = "subsidio_cs_u";
+						$contribucion = "contribucion_u";
+					} else {
+						$cargoFijo = "cargo_fijo_r";
+						$consumo = "consumo_r";
+						$subsidioCF = "subsidio_cf_r";
+						$subsidioCS = "subsidio_cs_r";
+						$contribucion = "contribucion_r";
+					}
+					
+					$sqlDetallesCuenta = "SELECT corte, id_servicio, id_tipo_cobro, credito FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND tipo_movimiento = '101' AND credito > 0 AND estado = 'S'";
+					$resDetallesCuenta = mysqli_query($linkbd, $sqlDetallesCuenta);
+					while($rowDetallesCuenta = mysqli_fetch_row($resDetallesCuenta))
+					{
+						$sqlSaldaDeuda = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, estado) VALUES ($rowDetallesCuenta[0], $idCliente, $numeroFactura, '202', '$fecha', $rowDetallesCuenta[1], $rowDetallesCuenta[2], 0, $rowDetallesCuenta[3], 'S')";
+						//mysqli_query($linkbd, $sqlSaldaDeuda);
+
+						switch ($rowDetallesCuenta[2]) {
+							case 1:
+								$sqlServicio = "SELECT $cargoFijo, cc, nombre FROM srvservicios WHERE id = $rowDetallesCuenta[1]";
+								$resServicio = mysqli_query($linkbd,$sqlServicio);
+								$rowServicio = mysqli_fetch_row($resServicio);
+
+								$concepto = concepto_cuentasn2($rowServicio[0],'SS',10,$rowServicio[1],$fecha);
+								
+								var_dump($concepto);
+							break;
+							
+						}						
+					}
+
+					$sqlCambiaEstado = "UPDATE srvcortes_detalle SET estado_pago = 'A' WHERE numero_facturacion = $numeroFactura";
+					//mysqli_query($linkbd, $sqlCambiaEstado);
+
+
+				}
+			?>
+
+			<input type="hidden" name="cambio" id="cambio" value="1"/>
+			<input type="hidden" name="oculto" id="oculto" value="1"/>
+			
+			<div id="bgventanamodal2">
+				<div id="ventanamodal2">
+					<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME>
+				</div>
+			</div>
+			
+			
+        </form>                          
+    </body>   
+</html>
