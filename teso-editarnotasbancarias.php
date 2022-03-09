@@ -146,6 +146,15 @@
             var idcta=document.getElementById('numeroNota').value;
             location.href="teso-buscanotasbancarias.php?idr="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
         }
+
+        function pdf()
+        {
+            document.form2.action="teso-pdfnotasbancarias1.php";
+            document.form2.target="_BLANK";
+            document.form2.submit(); 
+            document.form2.action="";
+            document.form2.target="";
+        }
         
     </script>
     <body>
@@ -163,6 +172,7 @@
                         </a>
                         <a onClick="mypop=window.open('teso-principal.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
                         <a href="#" class="mgbt" onClick="<?php echo paginasnuevas("teso");?>"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+                        <img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt" >
                         <a href="#" onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $totreg; ?>, <?php echo $altura; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s" class="mgbt"></a>
                     </td>
                 </tr>
