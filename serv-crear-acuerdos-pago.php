@@ -113,7 +113,7 @@
 
 				if(validacion01 != '' && validacion01 != 0)
 				{
-					document.form2.oculto.value='4';
+					document.form2.oculto.value = '4';
 					document.form2.submit();
 				}
 			}
@@ -133,6 +133,12 @@
 					document.getElementById('ventana2').src = 'cuentasBancarias-ventana.php';
 				}
             }
+
+			function buscaLiquidacion()
+			{
+				document.form2.oculto.value = '5';
+				document.form2.submit();
+			}
 
 			jQuery(function($){ $('#valorvl').autoNumeric('init');});
         </script>
@@ -217,6 +223,65 @@
 
 					$_POST['valorCuota'] = $valorPorCuotas;
 				}
+
+				if(@$_POST['oculto'] == '5')
+				{
+					$codUsuario = $_POST['codUsuario'];
+
+					$sqlCliente = "SELECT id, id_tercero FROM srvclientes WHERE cod_usuario = '$codUsuario'";
+					$rowCliente = mysqli_fetch_row(mysqli_query($linkbd, $sqlCliente));
+
+					if($rowCliente[0] != '')
+					{
+						$corteActivo = buscaCorteActivo();
+
+						$sqlEstadoFactura = "SELECT estado_pago, numero_facturacion FROM srvcortes_detalle WHERE id_cliente = $rowCliente[0] AND id_corte = $corteActivo";
+						$rowEstadoFactura = mysqli_fetch_row(mysqli_query($linkbd, $sqlEstadoFactura));
+
+						if($rowEstadoFactura[0] == 'S')
+						{
+							$idCliente = $rowCliente[0];
+							$idTercero = $rowCliente[1];
+							$numeroFactura = $rowEstadoFactura[1];
+							$nombre = buscaNombreTerceroConId($idTercero);
+							$documento = buscaDocumentoTerceroConId($idTercero);
+							$valorFactura = consultaValorTotalSRVFACTURAS($numeroFactura);
+							$valorFactura = ($valorFactura / 100);
+                            $valorFactura = ceil($valorFactura);
+                            $valorFactura = $valorFactura * 100;
+
+							$_POST['id_cliente'] = $idCliente;
+							$_POST['nombreSuscriptor'] = $nombre;
+							$_POST['documento'] = $documento;
+							$_POST['numeroFactura'] = $numeroFactura;
+							$_POST['valorFactura'] = $valorFactura;
+						}
+						if($rowEstadoFactura[0] == 'P')
+						{
+							echo "
+								<script>
+									Swal.fire({
+										icon: 'warning',
+										title: 'Error factura',
+										text: 'La factura tiene pago'
+									})
+								</script>
+							";
+						}
+					}
+					else
+					{
+						echo "
+							<script>
+								Swal.fire({
+									icon: 'warning',
+									title: 'Error en código de usuario',
+									text: 'Código de usuario no encontrado'
+								})
+							</script>
+						";
+					}
+				}
             ?>
 
 			<div>
@@ -234,61 +299,26 @@
                         </tr>
 						<tr>
                             <td class="tamano01" style="width: 10%;">Número de Acuerdo: </td>
-                            <td style="width: 5%">
-                                <input type="text" name="numeroAcuerdo" id="numeroAcuerdo" onclick="" value="<?php echo $_POST['numeroAcuerdo'] ?>" style="text-align:center;" readonly/>
+                            <td style="width: 15%">
+                                <input type="text" name="numeroAcuerdo" id="numeroAcuerdo" value="<?php echo $_POST['numeroAcuerdo'] ?>" style="text-align:center; width: 100%;" readonly/>
 								<input type="hidden" name="porcentaje_abono" id="porcentaje_abono" value="<?php echo $_POST['porcentaje_abono'] ?>">
                             </td>
 
 							<td class="tamano01" style="width: 10%;">Código Usuario:</td> 
-							<td style="width: 5%">
-								<input type="text" name='codUsuario' id='codUsuario' value="<?php echo @$_POST['codUsuario'];?>" style="text-align:center;" class="colordobleclik" ondblclick="despliegamodal('visible', 'usuarios')" />
+							<td style="width: 10%">
+								<input type="text" name='codUsuario' id='codUsuario' value="<?php echo @$_POST['codUsuario'];?>" style="text-align:center; width: 100%;" class="colordobleclik" ondblclick="despliegamodal('visible', 'usuarios')" onchange="buscaLiquidacion();"/>
 
 								<input type="hidden" name="id_cliente" id="id_cliente" value="<?php echo $_POST['id_cliente'] ?>">
 							</td>
 
 							<td class="tamano01" style="width: 10%;">Nombre del Suscriptor: </td>
-							<td>
+							<td style="width: 19%">
 								<input type="text" name="nombreSuscriptor" id="nombreSuscriptor" value="<?php echo @ $_POST['nombreSuscriptor'];?>" style="text-align: center; width: 100%;" readonly/>
 							</td>
 
 							<td class="tamano01" style="width: 10%;">Documento Suscriptor: </td>
 							<td>
 								<input type="text" name="documento" id="documento" value="<?php echo @ $_POST['documento'];?>" style="text-align: center;" readonly/>
-							</td>
-						</tr>
-
-						<tr>
-							<td class="tamano01">Numero Factura: </td>
-							<td>
-								<input type="text" name="numeroFactura" id="numeroFactura" value="<?php echo $_POST['numeroFactura'] ?>" style="text-align:center;" readonly>	
-							</td>
-
-							<td class="tamano01">Valor Factura: </td>
-							<td>
-								<input type="text" name="valorFactura" id="valorFactura" value="<?php echo $_POST['valorFactura'] ?>" style="text-align:center;" readonly>	
-							</td>
-
-							<td class="tamano01">Valor Abono: </td>
-							<td>
-								<input type="hidden" id="valorAbono" name="valorAbono" value="<?php echo $_POST['valorAbono']?>">
-                            	<input type="text" name="valorvl" id="valorvl" data-a-sign="$" data-a-dec="<?php echo $_SESSION["spdecimal"];?>" data-a-sep="<?php echo $_SESSION["spmillares"];?>" data-v-min='0' onKeyUp="sinpuntitos2('valorAbono','valorvl');return tabular(event,this);" value="<?php echo $_POST['valorvl']; ?>" style='text-align:center; width: 100%;' onblur="validaAbono();" />
-							</td>
-
-							<td class="tamano01">Valor Acuerdo: </td>
-							<td>
-								<input type="text" name="valorAcuerdo" id="valorAcuerdo" value="<?php echo $_POST['valorAcuerdo'] ?>" style="text-align:center;" readonly>
-							</td>
-						</tr>
-
-						<tr>
-							<td class="tamano01">Numero de cuotas: </td>
-							<td>
-								<input type="text" name="numeroCuotas" id="numeroCuotas" value="<?php echo $_POST['numeroCuotas'] ?>" style="text-align:center;" onblur="calculaCuota();">
-							</td>
-
-							<td class="tamano01">Valor de cuota: </td>
-							<td>
-								<input type="text" name="valorCuota" id="valorCuota" value="<?php echo $_POST['valorCuota'] ?>" style="text-align:center;" readonly>
 							</td>
 						</tr>
 
@@ -302,27 +332,68 @@
 								</select>
 							</td>
 
+							<td class="tamano01" style="width:10%;">Fecha:</td>
+							<td style="width:15%;">
+								<input type="text" name="fecha" id="fecha" value="<?php echo @ $_POST['fecha']?>" onchange="" maxlength="10" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" style="height:30px;text-align:center;width:87%;"/>
+								
+								<a href="#" onClick="displayCalendarFor('fecha');" title="Calendario">
+									<img src="imagenes/calendario04.png" style="width:25px;">
+								</a>
+							</td>
+
 							<?php
 								if (@$_POST['modoRecaudo'] == 'banco')
 								{
 							?>
 									<td class="tamano01" style="width: 3cm;">Cuenta Banco: </td> 
 									<td>
-										<input type="text" id="banco" name="banco" style="text-align:center; width: 85%;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['banco']?>" onClick="document.getElementById('banco').focus();document.getElementById('banco').select();" readonly>
+										<input type="text" id="banco" name="banco" style="text-align:center; width: 90%;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['banco']?>" onClick="document.getElementById('banco').focus();document.getElementById('banco').select();" readonly>
 										<input type="hidden" name="cuentaBancaria" id="cuentaBancaria" value="">
 										<a title="Bancos" onClick="despliegamodal2('visible','srvcuentasbancarias');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 									</td>	
 
 									<td colspan="2">
-										<input type="text" name="nbanco" id="nbanco" style="width:100%;" value="<?php echo $_POST['nbanco']?>"  readonly>
+										<input type="text" name="nbanco" id="nbanco" style="text-align:center; width:100%;" value="<?php echo $_POST['nbanco']?>"  readonly>
 									</td>	
 							<?php
 								}
 							?>
+						</tr>
 
-							<td class="tamano01" style="width:10%;">Fecha:</td>
-							<td style="width:15%;">
-								<input type="date" name="fecha" id="fecha" style="height: 30px; text-align:center;" value="<?php echo $_POST['fecha'] ?>">
+						<tr>
+							<td class="tamano01">Numero Factura: </td>
+							<td>
+								<input type="text" name="numeroFactura" id="numeroFactura" value="<?php echo $_POST['numeroFactura'] ?>" style="text-align:center; width: 100%;" readonly>	
+							</td>
+
+							<td class="tamano01">Valor Factura: </td>
+							<td>
+								<input type="text" name="valorFactura" id="valorFactura" value="<?php echo $_POST['valorFactura'] ?>" style="text-align:center; width: 100%;" readonly>	
+							</td>
+						</tr>
+
+						<tr>
+							<td class="tamano01">Valor Abono: </td>
+							<td>
+								<input type="hidden" id="valorAbono" name="valorAbono" value="<?php echo $_POST['valorAbono']?>">
+                            	<input type="text" name="valorvl" id="valorvl" data-a-sign="$" data-a-dec="<?php echo $_SESSION["spdecimal"];?>" data-a-sep="<?php echo $_SESSION["spmillares"];?>" data-v-min='0' onKeyUp="sinpuntitos2('valorAbono','valorvl');return tabular(event,this);" value="<?php echo $_POST['valorvl']; ?>" style='text-align:center; width: 100%;' onblur="validaAbono();" />
+							</td>
+
+							<td class="tamano01">Valor Acuerdo: </td>
+							<td>
+								<input type="text" name="valorAcuerdo" id="valorAcuerdo" value="<?php echo $_POST['valorAcuerdo'] ?>" style="text-align:center; width: 100%;" readonly>
+							</td>
+						</tr>
+
+						<tr>
+							<td class="tamano01">Numero de cuotas: </td>
+							<td>
+								<input type="text" name="numeroCuotas" id="numeroCuotas" value="<?php echo $_POST['numeroCuotas'] ?>" style="text-align:center; width: 100%;" onblur="calculaCuota();">
+							</td>
+
+							<td class="tamano01">Valor de cuota: </td>
+							<td>
+								<input type="text" name="valorCuota" id="valorCuota" value="<?php echo $_POST['valorCuota'] ?>" style="text-align:center; width: 100%;" readonly>
 							</td>
 						</tr>
 					</table>
@@ -337,7 +408,8 @@
 					$codUsuario = $_POST['codUsuario'];
 					$nombre = $_POST['nombreSuscriptor'];
 					$documento = $_POST['documento'];
-					$fecha = $_POST['fecha'];
+					$fec = explode("/", $_POST['fecha']);
+                	$fecha = $fec[2].'-'.$fec[1].'-'.$fec[0];
 					$numeroFactura = $_POST['numeroFactura'];
 					$valorFactura = $_POST['valorFactura'];
 					$valorAbono = $_POST['valorAbono'];
@@ -345,6 +417,7 @@
 					$numeroCuotas = $_POST['numeroCuotas'];
 					$valorCuota = $_POST['valorCuota'];
 					$medioPago = $_POST['modoRecaudo'];
+					$codigoComprobante = '39';
 
 					if ($medioPago == 'caja') 
 					{
@@ -358,7 +431,7 @@
 					$sqlAcuerdoCab = "INSERT INTO srv_acuerdo_cab (codigo_acuerdo, id_cliente, cod_usuario, nombre_suscriptor, documento, fecha_acuerdo, codigo_factura, valor_factura, valor_abonado, valor_acuerdo, numero_cuotas, valor_cuota, cuotas_liquidadas, valor_liquidado, medio_pago, numero_cuenta, estado_acuerdo) VALUES ($codAcuerdo, $idCliente, '$codUsuario', '$nombre', '$documento', '$fecha', $numeroFactura, $valorFactura, $valorAbono, $valorAcuerdo, $numeroCuotas, $valorCuota, 0, 0, '$medioPago', '$numeroCuenta', 'Activo')";
 					//mysqli_query($linkbd, $sqlAcuerdoCab);
 
-					$sqlZonadeUso = "SELECT zona_uso FROM srvclientes WHERE id = $idCliente ";
+					$sqlCliente = "SELECT zona_uso FROM srvclientes WHERE id = $idCliente ";
 					$resCliente = mysqli_query($linkbd,$sqlCliente);
 					$rowCliente = mysqli_fetch_row($resCliente);
 
@@ -377,10 +450,79 @@
 						$contribucion = "contribucion_r";
 					}
 					
-					$sqlDetallesCuenta = "SELECT corte, id_servicio, id_tipo_cobro, credito FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND tipo_movimiento = '101' AND credito > 0 AND estado = 'S'";
+					$sqlDetallesCuenta = "SELECT corte, id_servicio, id_tipo_cobro, credito FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND tipo_movimiento = '101' AND credito > 0 AND estado = 'S' ORDER BY id_servicio ASC, id_tipo_cobro ASC";
 					$resDetallesCuenta = mysqli_query($linkbd, $sqlDetallesCuenta);
 					while($rowDetallesCuenta = mysqli_fetch_row($resDetallesCuenta))
 					{
+
+						$sql = "SELECT * FROM srvcortes_detalle WHERE estado_pago = 'P' AND id_cliente = '$_POST[id_cliente]' ORDER BY id DESC LIMIT 1"; //buscamos el ultimo corte que se pago
+                        $res = mysqli_query($linkbd,$sql);
+                        $row = mysqli_fetch_row($res);
+
+                        if($row[0] != '')//si el cliente ya tiene pagos solo tomara las facturas que tenga vencida y aún no ha pagado
+                        {
+                            $sql = "SELECT * FROM srvcortes_detalle WHERE estado_pago = 'V' AND id_cliente = '$_POST[id_cliente]' AND id > $row[0] ";//buscamos los cortes vencidos luego del que se pago
+                            $res = mysqli_query($linkbd,$sql);
+                            while($row = mysqli_fetch_row($res))
+                            {
+                                $sqlDetalles = "SELECT id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = '$row[3]' ";
+                                $resDetalles = mysqli_query($linkbd,$sqlDetalles);
+                                while($rowDetalles = mysqli_fetch_row($resDetalles))
+                                {
+                                    //var_dump($rowDetalles);
+                                    switch($rowDetalles[0]) 
+                                    {
+                                        case 1:
+                                            $saldoCargoFijo = $saldoCargoFijo + $rowDetalles[1];
+                                            break;
+                                        case 2:
+                                            $saldoConsumo = $saldoConsumo + $rowDetalles[1];
+                                            break;
+                                        case 5:
+                                            $saldoContribucion = $saldoContribucion + $rowDetalles[1];
+                                            break;
+                                        case 11:
+                                            $saldoInteres = $saldoInteres + $rowDetalles[1];
+											break;
+										case 12:
+											$saldoAlumbrado = $saldoAlumbrado + $rowDetalles[1];
+											break;
+                                    }
+                                }
+                            }
+                        }
+                        else //Si el cliente no ha tenido ningun pago el programa tomara todas las facturas vencidas
+                        {
+                            $sql = "SELECT * FROM srvcortes_detalle WHERE estado_pago = 'V' AND id_cliente = '$_POST[id_cliente]'";//buscamos los cortes vencidos luego del que se pago
+                            $res = mysqli_query($linkbd,$sql);
+                            while($row = mysqli_fetch_row($res))
+                            {
+                                $sqlDetalles = "SELECT id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = '$row[3]' ";
+                                $resDetalles = mysqli_query($linkbd,$sqlDetalles);
+                                while($rowDetalles = mysqli_fetch_row($resDetalles))
+                                {
+                                    switch($rowDetalles[0]) 
+                                    {
+										case 1:
+                                            $saldoCargoFijo = $saldoCargoFijo + $rowDetalles[1];
+                                            break;
+                                        case 2:
+                                            $saldoConsumo = $saldoConsumo + $rowDetalles[1];
+                                            break;
+                                        case 5:
+                                            $saldoContribucion = $saldoContribucion + $rowDetalles[1];
+                                            break;
+                                        case 11:
+                                            $saldoInteres = $saldoInteres + $rowDetalles[1];
+											break;
+										case 12:
+											$saldoAlumbrado = $saldoAlumbrado + $rowDetalles[1];
+											break;
+                                    }
+                                }
+                            }
+                        }
+
 						$sqlSaldaDeuda = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, estado) VALUES ($rowDetallesCuenta[0], $idCliente, $numeroFactura, '202', '$fecha', $rowDetallesCuenta[1], $rowDetallesCuenta[2], 0, $rowDetallesCuenta[3], 'S')";
 						//mysqli_query($linkbd, $sqlSaldaDeuda);
 
@@ -392,7 +534,15 @@
 
 								$concepto = concepto_cuentasn2($rowServicio[0],'SS',10,$rowServicio[1],$fecha);
 								
-								var_dump($concepto);
+								for ($i=0; $i < count($concepto); $i++) 
+								{ 
+									if($concepto[$i][2] == 'S')
+									{
+										$cuentaDebito = $concepto[$i][0];
+									}
+								}
+
+
 							break;
 							
 						}						
@@ -400,8 +550,6 @@
 
 					$sqlCambiaEstado = "UPDATE srvcortes_detalle SET estado_pago = 'A' WHERE numero_facturacion = $numeroFactura";
 					//mysqli_query($linkbd, $sqlCambiaEstado);
-
-
 				}
 			?>
 
