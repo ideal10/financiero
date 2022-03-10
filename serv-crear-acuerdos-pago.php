@@ -240,21 +240,46 @@
 
 						if($rowEstadoFactura[0] == 'S')
 						{
-							$idCliente = $rowCliente[0];
-							$idTercero = $rowCliente[1];
-							$numeroFactura = $rowEstadoFactura[1];
-							$nombre = buscaNombreTerceroConId($idTercero);
-							$documento = buscaDocumentoTerceroConId($idTercero);
-							$valorFactura = consultaValorTotalSRVFACTURAS($numeroFactura);
-							$valorFactura = ($valorFactura / 100);
-                            $valorFactura = ceil($valorFactura);
-                            $valorFactura = $valorFactura * 100;
+							$acuerdoPago = "N";
 
-							$_POST['id_cliente'] = $idCliente;
-							$_POST['nombreSuscriptor'] = $nombre;
-							$_POST['documento'] = $documento;
-							$_POST['numeroFactura'] = $numeroFactura;
-							$_POST['valorFactura'] = $valorFactura;
+							$sqlBuscaAcuerdo = "SELECT estado_acuerdo FROM srv_acuerdo_cab WHERE id_cliente = $rowCliente[1] AND estado_acuerdo = 'Activo'";
+							$rowBuscaAcuerdo = mysqli_num_rows(mysqli_query($linkbd, $sqlBuscaAcuerdo));
+
+							if($rowBuscaAcuerdo != 0)
+							{
+								$acuerdoPago = "S";
+							}
+
+							if($acuerdoPago == 'N')
+							{
+								$idCliente = $rowCliente[0];
+								$idTercero = $rowCliente[1];
+								$numeroFactura = $rowEstadoFactura[1];
+								$nombre = buscaNombreTerceroConId($idTercero);
+								$documento = buscaDocumentoTerceroConId($idTercero);
+								$valorFactura = consultaValorTotalSRVFACTURAS($numeroFactura);
+								$valorFactura = ($valorFactura / 100);
+								$valorFactura = ceil($valorFactura);
+								$valorFactura = $valorFactura * 100;
+	
+								$_POST['id_cliente'] = $idCliente;
+								$_POST['nombreSuscriptor'] = $nombre;
+								$_POST['documento'] = $documento;
+								$_POST['numeroFactura'] = $numeroFactura;
+								$_POST['valorFactura'] = $valorFactura;
+							}
+							else
+							{
+								echo "
+								<script>
+									Swal.fire({
+										icon: 'warning',
+										title: 'El usuario tiene un acuerdo de pago activo',
+									})
+								</script>
+							";
+							}
+							
 						}
 						if($rowEstadoFactura[0] == 'P')
 						{
@@ -410,6 +435,7 @@
 					$documento = $_POST['documento'];
 					$fec = explode("/", $_POST['fecha']);
                 	$fecha = $fec[2].'-'.$fec[1].'-'.$fec[0];
+					$año = $fec[2];
 					$numeroFactura = $_POST['numeroFactura'];
 					$valorFactura = $_POST['valorFactura'];
 					$valorAbono = $_POST['valorAbono'];
@@ -418,6 +444,20 @@
 					$valorCuota = $_POST['valorCuota'];
 					$medioPago = $_POST['modoRecaudo'];
 					$codigoComprobante = '39';
+
+					$sqlServicio = "SELECT $cargoFijo, cc, nombre FROM srvservicios WHERE id = $rowDetallesCuenta[1]";
+					$resServicio = mysqli_query($linkbd,$sqlServicio);
+					$rowServicio = mysqli_fetch_row($resServicio);
+
+					$acuerdoPago = concepto_cuentasn2('01','AP',10,'01',$fecha);
+
+					for ($i=0; $i < count($acuerdoPago); $i++) 
+					{ 
+						if($acuerdoPago[$i][2] == 'S')
+						{
+							$cuentaAcuerdoPago = $acuerdoPago[$i][0];
+						}
+					}
 
 					if ($medioPago == 'caja') 
 					{
@@ -450,79 +490,78 @@
 						$contribucion = "contribucion_r";
 					}
 					
+					$sql = "SELECT * FROM srvcortes_detalle WHERE estado_pago = 'P' AND id_cliente = $idCliente ORDER BY id DESC LIMIT 1"; //buscamos el ultimo corte que se pago
+					$res = mysqli_query($linkbd,$sql);
+					$row = mysqli_fetch_row($res);
+
+					if($row[0] != '')//si el cliente ya tiene pagos solo tomara las facturas que tenga vencida y aún no ha pagado
+					{
+						$sql = "SELECT * FROM srvcortes_detalle WHERE estado_pago = 'V' AND id_cliente = '$idCliente' AND id > $row[0] ";//buscamos los cortes vencidos luego del que se pago
+						$res = mysqli_query($linkbd,$sql);
+						while($row = mysqli_fetch_row($res))
+						{
+							$sqlDetalles = "SELECT id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = $row[3] ";
+							$resDetalles = mysqli_query($linkbd,$sqlDetalles);
+							while($rowDetalles = mysqli_fetch_row($resDetalles))
+							{
+								//var_dump($rowDetalles);
+								switch($rowDetalles[0]) 
+								{
+									case 1:
+										$saldoCargoFijo = $saldoCargoFijo + $rowDetalles[1];
+										break;
+									case 2:
+										$saldoConsumo = $saldoConsumo + $rowDetalles[1];
+										break;
+									case 5:
+										$saldoContribucion = $saldoContribucion + $rowDetalles[1];
+										break;
+									case 11:
+										$saldoInteres = $saldoInteres + $rowDetalles[1];
+										break;
+									case 12:
+										$saldoAlumbrado = $saldoAlumbrado + $rowDetalles[1];
+										break;
+								}
+							}
+						}
+					}
+					else //Si el cliente no ha tenido ningun pago el programa tomara todas las facturas vencidas
+					{
+						$sql = "SELECT * FROM srvcortes_detalle WHERE estado_pago = 'V' AND id_cliente = $idCliente"; //buscamos los cortes vencidos luego del que se pago
+						$res = mysqli_query($linkbd,$sql);
+						while($row = mysqli_fetch_row($res))
+						{
+							$sqlDetalles = "SELECT id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = $row[3] ";
+							$resDetalles = mysqli_query($linkbd,$sqlDetalles);
+							while($rowDetalles = mysqli_fetch_row($resDetalles))
+							{
+								switch($rowDetalles[0]) 
+								{
+									case 1:
+										$saldoCargoFijo = $saldoCargoFijo + $rowDetalles[1];
+										break;
+									case 2:
+										$saldoConsumo = $saldoConsumo + $rowDetalles[1];
+										break;
+									case 5:
+										$saldoContribucion = $saldoContribucion + $rowDetalles[1];
+										break;
+									case 11:
+										$saldoInteres = $saldoInteres + $rowDetalles[1];
+										break;
+									case 12:
+										$saldoAlumbrado = $saldoAlumbrado + $rowDetalles[1];
+										break;
+								}
+							}
+						}
+					}
+
 					$sqlDetallesCuenta = "SELECT corte, id_servicio, id_tipo_cobro, credito FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND tipo_movimiento = '101' AND credito > 0 AND estado = 'S' ORDER BY id_servicio ASC, id_tipo_cobro ASC";
 					$resDetallesCuenta = mysqli_query($linkbd, $sqlDetallesCuenta);
 					while($rowDetallesCuenta = mysqli_fetch_row($resDetallesCuenta))
 					{
-
-						$sql = "SELECT * FROM srvcortes_detalle WHERE estado_pago = 'P' AND id_cliente = '$_POST[id_cliente]' ORDER BY id DESC LIMIT 1"; //buscamos el ultimo corte que se pago
-                        $res = mysqli_query($linkbd,$sql);
-                        $row = mysqli_fetch_row($res);
-
-                        if($row[0] != '')//si el cliente ya tiene pagos solo tomara las facturas que tenga vencida y aún no ha pagado
-                        {
-                            $sql = "SELECT * FROM srvcortes_detalle WHERE estado_pago = 'V' AND id_cliente = '$_POST[id_cliente]' AND id > $row[0] ";//buscamos los cortes vencidos luego del que se pago
-                            $res = mysqli_query($linkbd,$sql);
-                            while($row = mysqli_fetch_row($res))
-                            {
-                                $sqlDetalles = "SELECT id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = '$row[3]' ";
-                                $resDetalles = mysqli_query($linkbd,$sqlDetalles);
-                                while($rowDetalles = mysqli_fetch_row($resDetalles))
-                                {
-                                    //var_dump($rowDetalles);
-                                    switch($rowDetalles[0]) 
-                                    {
-                                        case 1:
-                                            $saldoCargoFijo = $saldoCargoFijo + $rowDetalles[1];
-                                            break;
-                                        case 2:
-                                            $saldoConsumo = $saldoConsumo + $rowDetalles[1];
-                                            break;
-                                        case 5:
-                                            $saldoContribucion = $saldoContribucion + $rowDetalles[1];
-                                            break;
-                                        case 11:
-                                            $saldoInteres = $saldoInteres + $rowDetalles[1];
-											break;
-										case 12:
-											$saldoAlumbrado = $saldoAlumbrado + $rowDetalles[1];
-											break;
-                                    }
-                                }
-                            }
-                        }
-                        else //Si el cliente no ha tenido ningun pago el programa tomara todas las facturas vencidas
-                        {
-                            $sql = "SELECT * FROM srvcortes_detalle WHERE estado_pago = 'V' AND id_cliente = '$_POST[id_cliente]'";//buscamos los cortes vencidos luego del que se pago
-                            $res = mysqli_query($linkbd,$sql);
-                            while($row = mysqli_fetch_row($res))
-                            {
-                                $sqlDetalles = "SELECT id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = '$row[3]' ";
-                                $resDetalles = mysqli_query($linkbd,$sqlDetalles);
-                                while($rowDetalles = mysqli_fetch_row($resDetalles))
-                                {
-                                    switch($rowDetalles[0]) 
-                                    {
-										case 1:
-                                            $saldoCargoFijo = $saldoCargoFijo + $rowDetalles[1];
-                                            break;
-                                        case 2:
-                                            $saldoConsumo = $saldoConsumo + $rowDetalles[1];
-                                            break;
-                                        case 5:
-                                            $saldoContribucion = $saldoContribucion + $rowDetalles[1];
-                                            break;
-                                        case 11:
-                                            $saldoInteres = $saldoInteres + $rowDetalles[1];
-											break;
-										case 12:
-											$saldoAlumbrado = $saldoAlumbrado + $rowDetalles[1];
-											break;
-                                    }
-                                }
-                            }
-                        }
-
 						$sqlSaldaDeuda = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, estado) VALUES ($rowDetallesCuenta[0], $idCliente, $numeroFactura, '202', '$fecha', $rowDetallesCuenta[1], $rowDetallesCuenta[2], 0, $rowDetallesCuenta[3], 'S')";
 						//mysqli_query($linkbd, $sqlSaldaDeuda);
 
@@ -533,6 +572,8 @@
 								$rowServicio = mysqli_fetch_row($resServicio);
 
 								$concepto = concepto_cuentasn2($rowServicio[0],'SS',10,$rowServicio[1],$fecha);
+
+								$valorcf = $saldoCargoFijo + $rowDetallesCuenta[3];
 								
 								for ($i=0; $i < count($concepto); $i++) 
 								{ 
@@ -542,6 +583,9 @@
 									}
 								}
 
+								$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ($codigoComprobante $codAcuerdo, $cuentaAcuerdoPago, $documento, '$rowServicio[1]', 'Acuerdo de pago, salda deuda cargo fijo numero factura $numeroFactura', '', $valorcf, 0, '1', '$año')";
+								echo $sqlr;
+								//mysqli_query($linkbd,$sqlr);
 
 							break;
 							

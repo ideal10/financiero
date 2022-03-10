@@ -21,21 +21,34 @@
         <link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
         <script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
 		<script>
-			function agregar(nombre, documento, numeroFactura, valor, id_cliente, codUsuario, valor2)
+			function agregar(nombre, documento, numeroFactura, valor, id_cliente, codUsuario, valor2, validaAcuerdo)
 			{
-				parent.document.form2.id_cliente.value = id_cliente;
-                parent.document.form2.nombreSuscriptor.value = nombre;
-                parent.document.form2.documento.value = documento;
-                parent.document.form2.numeroFactura.value = numeroFactura;
-                parent.document.form2.codUsuario.value = codUsuario;
-                parent.document.form2.valorFactura.value = valor2;
-                parent.document.form2.valorAbono.value = '';
-                parent.document.form2.valorvl.value = '';
-                parent.document.form2.valorAcuerdo.value = '';
-                parent.document.form2.numeroCuotas.value = '';
-                parent.document.form2.valorCuota.value = '';
-                parent.despliegamodal("hidden");
+				if(validaAcuerdo == 'N')
+				{
+					parent.document.form2.id_cliente.value = id_cliente;
+					parent.document.form2.nombreSuscriptor.value = nombre;
+					parent.document.form2.documento.value = documento;
+					parent.document.form2.numeroFactura.value = numeroFactura;
+					parent.document.form2.codUsuario.value = codUsuario;
+					parent.document.form2.valorFactura.value = valor2;
+					parent.document.form2.valorAbono.value = '';
+					parent.document.form2.valorvl.value = '';
+					parent.document.form2.valorAcuerdo.value = '';
+					parent.document.form2.numeroCuotas.value = '';
+					parent.document.form2.valorCuota.value = '';
+					parent.despliegamodal("hidden");
+				}
+				else
+				{
+					Swal.fire({
+						icon: 'error',
+						title: 'El usuario tiene un acuerdo de pago activo'
+					})
+				}
+				
 			}
 
             $(window).load(function () {
@@ -106,8 +119,18 @@
                             $valor = $valor * 100;
                             $valor2 = $valor;
                             $valor = number_format($valor, 2, ',', '.');	
+
+							$acuerdoPago = "N";
+
+							$sqlBuscaAcuerdo = "SELECT estado_acuerdo FROM srv_acuerdo_cab WHERE id_cliente = $rowUsuarios[0] AND estado_acuerdo = 'Activo'";
+							$rowBuscaAcuerdo = mysqli_num_rows(mysqli_query($linkbd, $sqlBuscaAcuerdo));
+
+							if($rowBuscaAcuerdo != 0)
+							{
+								$acuerdoPago = "S";
+							}
 					?>
-							<tr class='<?php echo $iter ?>' style='text-align:center; text-transform:uppercase;' onclick="agregar('<?php echo $nombreSuscriptor; ?>', '<?php echo $documentoSuscriptor; ?>', '<?php echo $rowUsuarios[1]; ?>', '<?php echo $valor; ?>', '<?php echo $rowUsuarios[0]; ?>', '<?php echo $rowUsuarios[2]; ?>', '<?php echo $valor2; ?>')">
+							<tr class='<?php echo $iter ?>' style='text-align:center; text-transform:uppercase;' onclick="agregar('<?php echo $nombreSuscriptor; ?>', '<?php echo $documentoSuscriptor; ?>', '<?php echo $rowUsuarios[1]; ?>', '<?php echo $valor; ?>', '<?php echo $rowUsuarios[0]; ?>', '<?php echo $rowUsuarios[2]; ?>', '<?php echo $valor2; ?>', '<?php echo $acuerdoPago; ?>')">
 
                                 <td><?php echo $rowUsuarios[2] ?></td>
                                 <td><?php echo $nombreSuscriptor ?></td>
