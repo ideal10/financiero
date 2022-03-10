@@ -295,20 +295,19 @@
 	<body>
 		<div class="subpantalla" style="height:640px; width:99.6%; overflow:hidden;">
 			<div id="myapp" style="height:inherit;" v-cloak>
-
 				<div class="row">
 					<table>
 						<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
 						<tr><?php menu_desplegable("ccpet");?></tr>
 						<tr>
 							<td colspan="3" class="cinta" style="padding-left: 30px; padding-top: 5px;">
-								<a href="ccp-cdpbasico.php" class="mgbt"><img src="imagenes/add.png"/></a>
-								<a v-on:Click="guardarCdp" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
-								<a href="ccp-buscarcdp.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-								<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-								<a onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-								<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
-								<a href="ccp-gestioncdp.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+								<img src="imagenes/add.png" onClick="location.href='ccp-cdpnomina2022.php'" class="mgbt">
+								<img src="imagenes/guarda.png" title="Guardar" v-on:Click="guardarCdp" class="mgbt">
+								<img src="imagenes/busca.png" title="Buscar" onClick="location.href='ccp-buscarcdp.php'" class="mgbt">
+								<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt">
+								<img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt">
+								<img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt">
+								<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='ccp-gestioncdp.php'" class="mgbt">
 							</td>
 						</tr>
 					</table>

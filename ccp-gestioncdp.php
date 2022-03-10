@@ -30,10 +30,10 @@
 			<tr><?php menu_desplegable("ccpet");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
-				<a class="mgbt1"><img src="imagenes/add2.png" /></a>
-				<a class="mgbt1"><img src="imagenes/guardad.png" style="width:24px;"/></a>
-				<a class="mgbt1"><img src="imagenes/buscad.png"/></a>
-				<a onClick="<?php echo paginasnuevas("ccpet");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+					<img src="imagenes/add2.png" class="mgbt1">
+					<img src="imagenes/guardad.png" class="mgbt1">
+					<img src="imagenes/busca.png" title="Buscar" onClick="location.href='ccp-buscarcdp.php'" class="mgbt">
+					<img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("ccpet");?>" class="mgbt">
 				</td>
 			</tr>
 		</table>
@@ -41,16 +41,14 @@
 			<table class="inicio">
 				<tr>
 					<td class="titulos" colspan="2">.: Gesti&oacute;n CDP</td>
-					<td class="cerrar" style="width:7%"><a onClick="location.href='ccp-principal.php'">Cerrar</a></td>
+					<td class="cerrar" style='width:7%' onClick="location.href='ccp-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
 				<td class='saludo1' width='70%'>
 				<ol id="lista2">
-						<li onClick="location.href='ccp-cdpnomina.php'" style="cursor:pointer">CDP N&oacute;mina</li>
-						<li onClick="location.href='ccp-cdpnomina2022.php'" style="cursor:pointer">CDP N&oacute;mina 2022</li>
-						<li onClick="location.href='ccp-cdp.php'" style="cursor:pointer">CDP B&aacute;sico</li>
-						<li onClick="location.href='ccp-cdpbasico.php'" style="cursor:pointer">CDP B&aacute;sico 2022</li>
-						<li onClick="location.href='ccp-cdpcontra.php'" style="cursor:pointer">Contrataci&oacute;n</li>
+					<li onClick="location.href='ccp-cdpnomina2022.php'" style="cursor:pointer">CDP N&oacute;mina</li>
+					<li onClick="location.href='ccp-cdpbasico.php'" style="cursor:pointer">CDP B&aacute;sico</li>
+					<li onClick="location.href='ccp-cdpcontra.php'" style="cursor:pointer">Contrataci&oacute;n</li>
 				</ol>
 				</tr>
 			</table>
