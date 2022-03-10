@@ -37,6 +37,7 @@ var app = new Vue({
         cuentasCcpetUsadas: [],
         cuentasCcpetUsadasProy: [],
         cuentasCcpetUsadasAd: [],
+        cuentasCcpetUsadasCred: [],
         cuentasCcpet: [],
         cuentasCcpetUsadasCdp: [],
         cuentasCcpetUsadasCdpInv: [],
@@ -48,6 +49,7 @@ var app = new Vue({
         cuentasCcpetUsadasEgreso: [],
         cuentasCcpetUsadasIniInv: [],
         cuentasCcpetUsadasAdInv: [],
+        cuentasCcpetUsadasTrasladoCredInv: [],
 
     },
 
@@ -69,6 +71,7 @@ var app = new Vue({
             this.cuentasCcpetUsadas = [];
             this.cuentasCcpetUsadasProy = [];
             this.cuentasCcpetUsadasAd = [];
+            this.cuentasCcpetUsadasCred = [];
             this.cuentasCcpet = [];
             this.cuentasCcpetUsadasCdp = [];
             this.cuentasCcpetUsadasCdpInv = [];
@@ -80,6 +83,7 @@ var app = new Vue({
             this.cuentasCcpetUsadasEgreso = [];
             this.cuentasCcpetUsadasIniInv = [];
             this.cuentasCcpetUsadasAdInv = [];
+            this.cuentasCcpetUsadasTrasladoCredInv = [];
 
         },
 
@@ -100,6 +104,7 @@ var app = new Vue({
             this.cuentasCcpetUsadas = [];
             this.cuentasCcpetUsadasProy = [];
             this.cuentasCcpetUsadasAd = [];
+            this.cuentasCcpetUsadasCred = [];
             this.cuentasCcpet = [];
             this.cuentasCcpetUsadasCdp = [];
             this.cuentasCcpetUsadasCdpInv = [];
@@ -111,6 +116,7 @@ var app = new Vue({
             this.cuentasCcpetUsadasEgreso = [];
             this.cuentasCcpetUsadasIniInv = [];
             this.cuentasCcpetUsadasAdInv = [];
+            this.cuentasCcpetUsadasTrasladoCredInv = [];
 
             var formData = new FormData();
             formData.append("seccionPresupuestal", this.selectSeccion);
@@ -122,10 +128,11 @@ var app = new Vue({
             formData)
             .then(
                 (response)=>{
-                    console.log(response.data);
+                    //console.log(response.data);
                     app.cuentasCcpet = response.data.cuentasCcpet;
                     app.cuentasCcpetUsadas = response.data.cuentasCcpetUsadas;
                     app.cuentasCcpetUsadasAd = response.data.cuentasCcpetUsadasAd;
+                    app.cuentasCcpetUsadasCred = response.data.cuentasCcpetUsadasCred;
                     app.cuentasCcpetUsadasProy = response.data.cuentasCcpetUsadasProy;
                     app.nombreSectores = response.data.nombreSectores;
                     app.nombreProgramas = response.data.nombreProgramas;
@@ -142,6 +149,7 @@ var app = new Vue({
                     app.cuentasCcpetUsadasEgreso = response.data.cuentasCcpetUsadasEgreso;
                     app.cuentasCcpetUsadasIniInv = response.data.cuentasCcpetUsadasIniInv;
                     app.cuentasCcpetUsadasAdInv = response.data.cuentasCcpetUsadasAdInv;
+                    app.cuentasCcpetUsadasTrasladoCredInv = response.data.cuentasCcpetUsadasTrasladoCredInv;
                 }
             );
             this.cuentasMayoresAux();
@@ -268,6 +276,19 @@ var app = new Vue({
                                 //total += elementSuma.reduce((a, b) => a + b);
                                 total = parseFloat(total) + parseFloat(elementSuma[5]);
                             });
+
+                            //TraskadiCredito
+                            
+                            let arregloSumCred = this.cuentasCcpetUsadasCred.filter(elementSumCred => 
+                                (elementSumCred[0].substring(0, largoCuenta) == resultadoBusqueda[1])
+                            );
+                            var totalCred = 0;
+
+                            arregloSumCred.forEach(elementSumaCred => {
+                                //total += elementSuma.reduce((a, b) => a + b);
+                                totalCred = parseFloat(totalCred) + parseFloat(elementSumaCred[5]);
+                            });
+                            
                             //Adicion 
                             let arregloSumAd = this.cuentasCcpetUsadasAd.filter(elementSumAd => 
                                 (elementSumAd[0].substring(0, largoCuenta) == resultadoBusqueda[1])
@@ -321,15 +342,18 @@ var app = new Vue({
 
                             var def = 0;
                             var Saldo = 0;
-                            def = parseFloat(total) + parseFloat(totalAd);
+
+                            def = parseFloat(total) + parseFloat(totalAd) + parseFloat(totalCred);
                             Saldo = parseFloat(def) - parseFloat(totalCdp);
 
                             total = Number(total.toFixed(2));
                             totalAd = Number(totalAd.toFixed(2));
+                            totalCred = Number(totalCred.toFixed(2));
                             def = Number(def.toFixed(2));
                             totalCdp = Number(totalCdp.toFixed(2));
                             totalRp = Number(totalRp.toFixed(2));
                             totalCxp = Number(totalCxp.toFixed(2));
+                            
 
                             totalEgreso = Number(totalEgreso.toFixed(2));
                             Saldo = Number(Saldo.toFixed(2));
@@ -341,7 +365,7 @@ var app = new Vue({
                             ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(total));
                             ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalAd));
                             ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCred));
                             ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
                             ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(def));
                             ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCdp));
@@ -349,6 +373,7 @@ var app = new Vue({
                             ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCxp));
                             ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalEgreso));
                             ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(Saldo));
+                            
                         }
                         
                         this.arbolFuncionamiento.push(ramas);
@@ -377,6 +402,8 @@ var app = new Vue({
                 });
                 
             });
+
+            
 
             this.cuentasCcpetUsadasAd.forEach(element => {
 
@@ -469,26 +496,156 @@ var app = new Vue({
             });
 
             
+
+            this.cuentasCcpetUsadasCred.forEach(element => {
+
+                var resultado = this.cuentasCcpet.find( cuenta => cuenta[1] === element[0] );
+                //console.log(ordenPorNiveles[0]);
+                var niveles = ordenPorNiveles.filter(niv => niv.nivel <= resultado[4]);
+                
+                var restante = 0;
+                niveles.forEach(elementNiv => {
+                    var resultArbol = [];
+                    var largo =  resultado[1].length-restante;
+                    
+                    var cuentaABuscar = resultado[1].substring(0, largo);
+                    
+                    var resultadoBusqueda = this.cuentasCcpet.find( cuenta => cuenta[1] === cuentaABuscar );
+                    
+                    resultArbol = this.arbolFuncionamiento.find(cuentaArbol => cuentaArbol[0] == resultadoBusqueda[1]);
+
+                    if(resultArbol == undefined){
+                        var ramas = [];
+                        ramas.push(resultadoBusqueda[1]);
+                        ramas.push(resultadoBusqueda[2]);
+                        ramas.push(resultadoBusqueda[6]);
+                        if(resultadoBusqueda[6] == 'C'){
+                            ramas.push(element[1]);
+                            ramas.push(element[2]);
+                            ramas.push(element[3]);
+                            ramas.push(element[4]);
+                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(element[5]));
+
+                        }else{
+
+                            largoCuenta = resultadoBusqueda[1].length;
+                            let arregloSum = this.cuentasCcpetUsadasCred.filter(elementSum => 
+                                (elementSum[0].substring(0, largoCuenta) == resultadoBusqueda[1])
+                            );
+                            var total = 0;
+                            arregloSum.forEach(elementSuma => {
+                                //total += elementSuma.reduce((a, b) => a + b);
+                                total = parseFloat(total) + parseFloat(elementSuma[5]);
+                            });
+                            ramas.push('');
+                            ramas.push('');
+                            ramas.push('');
+                            ramas.push('');
+                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(total));
+                        }
+                        
+                        this.arbolFuncionamiento.push(ramas);
+                    }else{
+                        
+                        resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4]));
+                        if(resultArbolFuente == undefined){
+                            
+                            if(resultadoBusqueda[6] == 'C'){
+                                var ramas = [];
+                                ramas.push(resultadoBusqueda[1]);
+                                ramas.push(resultadoBusqueda[2]);
+                                ramas.push(resultadoBusqueda[6]);
+                                ramas.push(element[1]);
+                                ramas.push(element[2]);
+                                ramas.push(element[3]);
+                                ramas.push(element[4]);
+                                ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                                ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                                ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                                ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(element[5]));
+                                
+
+                                this.arbolFuncionamiento.push(ramas);
+                            }
+                        }else{
+                            this.arbolFuncionamiento.forEach((elementCred, index) => {
+
+                                if(elementCred[0] == resultadoBusqueda[1] && elementCred[3] == element[1] && elementCred[4] == element[2] && elementCred[5] == element[3] && elementCred[6] == element[4]){
+                                    
+                                    this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(element[5]));
+                                }else{
+                                    
+                                    //this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                                }
+                                
+                                
+                            });
+                        }
+                    }
+                    restante += elementNiv.descontar;
+                });
+                
+            });
+
+
             this.arbolFuncionamiento.forEach((elemnt, index) => {
+                
                 if(elemnt.length == 8){
+                    this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                    this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
                     this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
                 }
                 if(elemnt[2] == 'C'){
-                    this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                    this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
                     this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
                 }
                 
             });
 
+
             this.arbolFuncionamiento.forEach((element, index) => {
                 var def = 0;
                 if(element[2] == 'C'){
-                    var inicial = this.quitarPesosYComas(element[7]);
-                    var adicion = this.quitarPesosYComas(element[8]);
-                    var reduccion = this.quitarPesosYComas(element[9].toString());
-                    var credito = this.quitarPesosYComas(element[10].toString());
-                    var contracredito = this.quitarPesosYComas(element[11].toString());
+
+                    if(typeof element[7] == 'string'){
+                        
+                        var inicial = this.quitarPesosYComas(element[7]);
+                    }else{
+                        var inicial = this.quitarPesosYComas(element[7].toString());
+                    }
+
+                    if(typeof element[8] == 'string'){
+                        var adicion = this.quitarPesosYComas(element[8]);
+                    }else{
+                        var adicion = this.quitarPesosYComas(element[8].toString());
+                    }
+
+
+                    if(typeof element[9] == 'string'){
+                        var reduccion = this.quitarPesosYComas(element[9]);
+                    }else{
+                        var reduccion = this.quitarPesosYComas(element[9].toString());
+                    }
+
+                    if(typeof element[10] == 'string'){
+                        var credito = this.quitarPesosYComas(element[10]);
+                    }else{
+                        var credito = this.quitarPesosYComas(element[10]);
+                    }
+
+                    
+                    if(typeof element[11] == 'string'){
+                        var contracredito = this.quitarPesosYComas(element[11]);
+                    }else{
+
+                        var contracredito = this.quitarPesosYComas(element[11]);
+                    }
+                    
                     
                     def = parseFloat(inicial) + parseFloat(adicion) - parseFloat(reduccion) + parseFloat(credito) - parseFloat(contracredito);
                     this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(def));
@@ -606,6 +763,7 @@ var app = new Vue({
 
             this.arbolFuncionamiento.sort();
 
+
             this.cuentasCcpetUsadasProy.forEach(element => {
 
                 var resultArbol = [];
@@ -644,6 +802,8 @@ var app = new Vue({
                     });
                     ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalAdInv));
 
+                    
+
                     //Reduccion
 
                     var totalRedInv = 0;
@@ -652,8 +812,13 @@ var app = new Vue({
 
                     //Credito
 
+                    //Traslado Cred
                     var totalCredInv = 0;
-
+                    this.cuentasCcpetUsadasTrasladoCredInv.forEach(elementCredInv => {
+                        if(elementCredInv[4].substring(0, 2) == element[2]){
+                            totalCredInv = parseFloat(totalCredInv) + parseFloat(elementCredInv[5]);
+                        }
+                    });
                     ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCredInv));
 
                     //Contracredito
@@ -757,6 +922,12 @@ var app = new Vue({
 
                     var totalCredInv = 0;
 
+                    this.cuentasCcpetUsadasTrasladoCredInv.forEach(elementCredInv => {
+                        if(elementCredInv[4].substring(0, 4) == element[3]){
+                            totalCredInv = parseFloat(totalCredInv) + parseFloat(elementCredInv[5]);
+                        }
+                    });
+
                     ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCredInv));
 
                     //Contracredito
@@ -857,6 +1028,12 @@ var app = new Vue({
                     //Credito
 
                     var totalCredInv = 0;
+
+                    this.cuentasCcpetUsadasTrasladoCredInv.forEach(elementCredInv => {
+                        if(elementCredInv[4].substring(0, 4) == element[3]){
+                            totalCredInv = parseFloat(totalCredInv) + parseFloat(elementCredInv[5]);
+                        }
+                    });
 
                     ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCredInv));
 
@@ -959,6 +1136,13 @@ var app = new Vue({
                     //Credito
 
                     var totalCredInv = 0;
+                    //console.log(this.cuentasCcpetUsadasTrasladoCredInv);
+                    this.cuentasCcpetUsadasTrasladoCredInv.forEach(elementCredInv => {
+                        if(elementCredInv[4].substring(0, 7) == element[5]){
+                            console.log(elementCredInv[5]);
+                            totalCredInv = parseFloat(totalCredInv) + parseFloat(elementCredInv[5]);
+                        }
+                    });
 
                     ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCredInv));
 
@@ -1060,6 +1244,12 @@ var app = new Vue({
                     //Credito
 
                     var totalCredInv = 0;
+
+                    this.cuentasCcpetUsadasTrasladoCredInv.forEach(elementCredInv => {
+                        if(elementCredInv[4] == element[6]){
+                            totalCredInv = parseFloat(totalCredInv) + parseFloat(elementCredInv[5]);
+                        }
+                    });
 
                     ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCredInv));
 
@@ -1168,6 +1358,13 @@ var app = new Vue({
                     //Credito
 
                     var totalCredInv = 0;
+
+                    this.cuentasCcpetUsadasTrasladoCredInv.forEach(elementCredInv => {
+                        var detProy = elementCredInv[4]+'-'+elementCredInv[1]+'-'+elementCredInv[2]+'-'+elementCredInv[0]+'-'+elementCredInv[6]+'-'+elementCredInv[3];
+                        if(detProy == programatico_Bpim_Fuente_Sec_Vig_Med){
+                            totalCredInv = parseFloat(totalCredInv) + parseFloat(elementCredInv[5]);
+                        }
+                    });
 
                     ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCredInv));
 
