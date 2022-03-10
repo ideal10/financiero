@@ -1309,7 +1309,7 @@
 												{
 													$rowcAlumbrado = 0;
 													//$valorAlumbrado=round($row[2]*($vcobroalumbrado/1000),0);
-													$sqlrAlumbrado = "SELECT val_alumbrado FROM tesoliquidapredial_desc WHERE id_predial='".$_POST[idrecaudo]."'";
+													$sqlrAlumbrado = "SELECT val_alumbrado FROM tesoliquidapredial_desc WHERE id_predial='".$_POST[idrecaudo]."' AND vigencia = '$vig'";
 													$rescAlumbrado = mysql_query($sqlrAlumbrado,$linkbd);	  
 													$rowcAlumbrado = mysql_fetch_row($rescAlumbrado);
 													$valorAlumbrado = $rowcAlumbrado[0];
@@ -1756,7 +1756,7 @@
 												{
 													$rowcAlumbrado = 0;
 													//$valorAlumbrado=round($row[2]*($vcobroalumbrado/1000),0);
-													$sqlrAlumbrado = "SELECT val_alumbrado FROM tesoliquidapredial_desc WHERE id_predial='".$_POST[idrecaudo]."'";
+													$sqlrAlumbrado = "SELECT val_alumbrado FROM tesoliquidapredial_desc WHERE id_predial='".$_POST[idrecaudo]."' AND vigencia = '$vig'";
 													$rescAlumbrado = mysql_query($sqlrAlumbrado,$linkbd);	  
 													$rowcAlumbrado = mysql_fetch_row($rescAlumbrado);
 													$valorAlumbrado = $rowcAlumbrado[0];
