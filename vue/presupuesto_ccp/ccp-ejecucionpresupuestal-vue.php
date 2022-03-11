@@ -89,6 +89,7 @@
 
             $crit3 = "AND vigencia_gasto = '$vigenciaDelGasto'";
             $crit3_inv = "AND P3.vigencia_gasto = '$vigenciaDelGasto'";
+            $crit3_inv_cdp = "AND codigo_vigenciag = '$vigenciaDelGasto'";
             $crit3_inv_ini = "AND CPD.vigencia_gasto = '$vigenciaDelGasto'";
             $crit3_inv_P6 = "AND P6.codigo_vigenciag = '$vigenciaDelGasto'";
             $crit3_inv_P9 = "AND P9.codigo_vigenciag = '$vigenciaDelGasto'";
@@ -216,35 +217,35 @@
         }
 
         //Cdp funcionamiento, sercicio a la deuda
-        $sqlrCdp = "SELECT DISTINCT cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor) FROM ccpetcdp_detalle WHERE vigencia = '$vigencia' AND ( SUBSTRING(cuenta, 1, 3) = '2.1' OR SUBSTRING(cuenta, 1, 3) = '2.2' OR SUBSTRING(cuenta, 1, 3) = '2.4') $crit1 $crit2 $crit3 GROUP BY cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago ORDER BY cuenta ASC ";
+        $sqlrCdp = "SELECT DISTINCT cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor) FROM ccpetcdp_detalle WHERE vigencia = '$vigencia' AND ( SUBSTRING(cuenta, 1, 3) = '2.1' OR SUBSTRING(cuenta, 1, 3) = '2.2' OR SUBSTRING(cuenta, 1, 3) = '2.4') $crit1 $crit2 $crit3_inv_cdp GROUP BY cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago ORDER BY cuenta ASC ";
         $respCdp = mysqli_query($linkbd, $sqlrCdp);
         while($rowCdp = mysqli_fetch_row($respCdp)){
             array_push($cuentasCcpetUsadasCdp, $rowCdp);
         }
 
         //Cdp Inversion
-        $sqlrCdpInv = "SELECT DISTINCT seccion_presupuestal, bpim, fuente, medio_pago, indicador_producto, SUM(valor), codigo_vigenciag FROM ccpetcdp_detalle WHERE vigencia = '$vigencia' AND SUBSTRING(cuenta, 1, 3) = '2.3' $crit1 $crit2 $crit3 GROUP BY seccion_presupuestal, bpim, fuente, medio_pago, indicador_producto, codigo_vigenciag ";
+        $sqlrCdpInv = "SELECT DISTINCT seccion_presupuestal, bpim, fuente, medio_pago, indicador_producto, SUM(valor), codigo_vigenciag FROM ccpetcdp_detalle WHERE vigencia = '$vigencia' AND SUBSTRING(cuenta, 1, 3) = '2.3' $crit1 $crit2 $crit3_inv_cdp GROUP BY seccion_presupuestal, bpim, fuente, medio_pago, indicador_producto, codigo_vigenciag ";
         $respCdpInv = mysqli_query($linkbd, $sqlrCdpInv);
         while($rowCdpInv = mysqli_fetch_row($respCdpInv)){
             array_push($cuentasCcpetUsadasCdpInv, $rowCdpInv);
         }
 
         //Rp Inversion
-        $sqlrRpInv = "SELECT DISTINCT seccion_presupuestal, bpim, fuente, medio_pago, indicador_producto, SUM(valor), codigo_vigenciag FROM ccpetrp_detalle WHERE vigencia = '$vigencia' AND SUBSTRING(cuenta, 1, 3) = '2.3' $crit1 $crit2 $crit3 GROUP BY seccion_presupuestal, bpim, fuente, medio_pago, indicador_producto, codigo_vigenciag ";
+        $sqlrRpInv = "SELECT DISTINCT seccion_presupuestal, bpim, fuente, medio_pago, indicador_producto, SUM(valor), codigo_vigenciag FROM ccpetrp_detalle WHERE vigencia = '$vigencia' AND SUBSTRING(cuenta, 1, 3) = '2.3' $crit1 $crit2 $crit3_inv_cdp GROUP BY seccion_presupuestal, bpim, fuente, medio_pago, indicador_producto, codigo_vigenciag ";
         $respRpInv = mysqli_query($linkbd, $sqlrRpInv);
         while($rowRpInv = mysqli_fetch_row($respRpInv)){
             array_push($cuentasCcpetUsadasRpInv, $rowRpInv);
         }
 
         //rp funcionamiento
-        $sqlrRp = "SELECT DISTINCT cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor) FROM ccpetrp_detalle WHERE vigencia = '$vigencia' AND ( SUBSTRING(cuenta, 1, 3) = '2.1' OR SUBSTRING(cuenta, 1, 3) = '2.2' OR SUBSTRING(cuenta, 1, 3) = '2.4') $crit1 $crit2 $crit3 GROUP BY cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago ORDER BY cuenta ASC ";
+        $sqlrRp = "SELECT DISTINCT cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor) FROM ccpetrp_detalle WHERE vigencia = '$vigencia' AND ( SUBSTRING(cuenta, 1, 3) = '2.1' OR SUBSTRING(cuenta, 1, 3) = '2.2' OR SUBSTRING(cuenta, 1, 3) = '2.4') $crit1 $crit2 $crit3_inv_cdp GROUP BY cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago ORDER BY cuenta ASC ";
         $respRp = mysqli_query($linkbd, $sqlrRp);
         while($rowRp = mysqli_fetch_row($respRp)){
             array_push($cuentasCcpetUsadasRp, $rowRp);
         }
 
         //cxp funcionamiento 
-        $sqlrCxp = "SELECT DISTINCT cuentap, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor) FROM tesoordenpago_det WHERE vigencia = '$vigencia' AND ( SUBSTRING(cuentap, 1, 3) = '2.1' OR SUBSTRING(cuentap, 1, 3) = '2.2' OR SUBSTRING(cuentaP, 1, 3) = '2.4') $crit1 $crit2 $crit3 GROUP BY cuentap, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago ORDER BY cuentap ASC ";
+        $sqlrCxp = "SELECT DISTINCT cuentap, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor) FROM tesoordenpago_det WHERE vigencia = '$vigencia' AND ( SUBSTRING(cuentap, 1, 3) = '2.1' OR SUBSTRING(cuentap, 1, 3) = '2.2' OR SUBSTRING(cuentaP, 1, 3) = '2.4') $crit1 $crit2 $crit3_inv_cdp GROUP BY cuentap, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago ORDER BY cuentap ASC ";
         $respCxp = mysqli_query($linkbd, $sqlrCxp);
         while($rowCxp = mysqli_fetch_row($respCxp)){
             array_push($cuentasCcpetUsadasCxp, $rowCxp);
