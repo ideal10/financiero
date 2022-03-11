@@ -24,3 +24,5 @@ CREATE TABLE srv_acuerdo_cab ( id INT NOT NULL AUTO_INCREMENT , numero_acuerdo I
 CREATE TABLE srv_acuerdo_det ( id INT NOT NULL AUTO_INCREMENT , numero_acuerdo INT(11) NOT NULL , cuota_liquidada INT(11) NOT NULL , valor_cuota DOUBLE NOT NULL , fecha DATE NOT NULL , estado ENUM('S','N') NOT NULL , PRIMARY KEY (id)) ENGINE = MyISAM;
 
 ALTER TABLE srvparametros ADD porcentaje_acuerdo_pago DOUBLE NOT NULL AFTER facturas_vencidas;
+
+CREATE TABLE srv_recaudo_factura ( id INT(11) NOT NULL AUTO_INCREMENT , codigo_recaudo INT(11) NOT NULL , id_cliente INT(11) NOT NULL , cod_usuario VARCHAR(20) NOT NULL , suscriptor VARCHAR(100) NOT NULL , documento VARCHAR(20) NOT NULL , fecha_recaudo DATE NOT NULL , medio_pago ENUM('caja','banco') NOT NULL , numero_cuenta VARCHAR(25) NOT NULL , concepto VARCHAR(200) NOT NULL , valor_pago DOUBLE NOT NULL , usuario VARCHAR(100) NOT NULL , estado VARCHAR(12) NOT NULL , PRIMARY KEY (id)) ENGINE = MyISAM;
