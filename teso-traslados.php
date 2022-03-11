@@ -232,7 +232,7 @@
 						<select id="banco" name="banco" onChange="validar()" onKeyUp="return tabular(event,this)" style="width:98%;height:30px;">
 							<option value="">Seleccione....</option>
 							<?php
-								$sqlr = "SELECT T1.estado, T1.cuenta, T1.ncuentaban, T1.tipo, T2.razonsocial, T1.tercero FROM tesobancosctas AS T1, terceros AS T2 WHERE T1.tercero = T2.cedulanit AND T1.estado = 'S'";
+								$sqlr = "SELECT T1.estado, T1.cuenta, T1.ncuentaban, T1.tipo, T2.razonsocial, T1.tercero FROM tesobancosctas AS T1, terceros AS T2, cuentasnicsp AS T3 WHERE T1.tercero = T2.cedulanit AND T1.estado = 'S' AND T3.cuenta = T1.cuenta";
 								$res = mysqli_query($linkbd,$sqlr);
 								while ($row = mysqli_fetch_row($res))
 								{
@@ -299,7 +299,14 @@
 							<?php
 								if($_POST['tipotras'] == 1)
 								{
-									$sqlr="SELECT T1.estado, T1.cuenta, T1.ncuentaban, T1.tipo, T2.razonsocial, T1.tercero FROM tesobancosctas AS T1 INNER JOIN terceros AS T2 ON T1.tercero = T2.cedulanit WHERE T1.estado = 'S' ";
+									$sqlr="
+									SELECT T1.estado, T1.cuenta, T1.ncuentaban, T1.tipo, T2.razonsocial, T1.tercero
+									FROM tesobancosctas AS T1
+									INNER JOIN terceros AS T2
+									ON T1.tercero = T2.cedulanit
+									INNER JOIN cuentasnicsp AS T3
+									ON T3.cuenta = T1.cuenta
+									WHERE T1.estado = 'S' ";
 									$res = mysqli_query($linkbd,$sqlr);
 									while ($row = mysqli_fetch_row($res))
 									{
@@ -317,7 +324,14 @@
 								{
 									$linkmulti = conectar_Multi($_POST['baseext']);
 									$linkmulti -> set_charset("utf8");
-									$sqlr="SELECT T1.estado, T1.cuenta, T1.ncuentaban, T1.tipo, T2.razonsocial, T1.tercero FROM tesobancosctas AS T1 INNER JOIN terceros AS T2 ON T1.tercero = T2.cedulanit WHERE T1.estado = 'S' ";
+									$sqlr="
+									SELECT T1.estado, T1.cuenta, T1.ncuentaban, T1.tipo, T2.razonsocial, T1.tercero
+									FROM tesobancosctas AS T1
+									INNER JOIN terceros AS T2
+									ON T1.tercero = T2.cedulanit
+									INNER JOIN cuentasnicsp AS T3
+									ON T3.cuenta = T1.cuenta
+									WHERE T1.estado = 'S' ";
 									$res = mysqli_query($linkmulti,$sqlr);
 									while ($row = mysqli_fetch_row($res))
 									{
