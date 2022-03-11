@@ -246,6 +246,7 @@
 
         //cxp funcionamiento 
         $sqlrCxp = "SELECT DISTINCT cuentap, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor) FROM tesoordenpago_det WHERE vigencia = '$vigencia' AND ( SUBSTRING(cuentap, 1, 3) = '2.1' OR SUBSTRING(cuentap, 1, 3) = '2.2' OR SUBSTRING(cuentap, 1, 3) = '2.4') $crit1 $crit2 $crit3_inv_cdp GROUP BY cuentap, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago ORDER BY cuentap ASC ";
+
         $respCxp = mysqli_query($linkbd, $sqlrCxp);
         while($rowCxp = mysqli_fetch_row($respCxp)){
             array_push($cuentasCcpetUsadasCxp, $rowCxp);
