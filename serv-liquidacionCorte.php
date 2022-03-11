@@ -1054,16 +1054,11 @@
 								
 								//1. Urbano 2. Rural
 
-								$sqlCliente = "SELECT id_tercero, id_estrato FROM srvclientes WHERE id = '$id_cliente[$x]' ";
+								$sqlCliente = "SELECT id_tercero, zona_uso FROM srvclientes WHERE id = '$id_cliente[$x]' ";
 								$resCliente = mysqli_query($linkbd,$sqlCliente);
 								$rowCliente = mysqli_fetch_row($resCliente);
 
-								//pendiente arreglo, zona de uso ahora esta en srvcliente.
-								$sqlEstrato = "SELECT tipo FROM srvestratos WHERE id = $rowCliente[1]";
-								$resEstrato = mysqli_query($linkbd,$sqlEstrato);
-								$rowEstrato = mysqli_fetch_row($resEstrato);
-
-								if($rowEstrato[0] == 1) {
+								if($rowCliente[1] == 1) {
 
 									$cargoFijo = "cargo_fijo_u";
 									$consumo = "consumo_u";
@@ -1268,7 +1263,7 @@
 								
 								for ($i=1; $i <= $numeroServicios; $i++) { 
 									$sqlDetalles_Facturacion = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$corte', '$id_cliente2[$x]', '$enumeradorFacturas[$x]', '101', '$fechaImpresion', '$i', '14', '0', '$usado2', '0','S') ";
-									//mysqli_query($linkbd,$sqlDetalles_Facturacion);
+									mysqli_query($linkbd,$sqlDetalles_Facturacion);
 								}
 
 								if($usado < $valorFactura) {
