@@ -118,34 +118,34 @@
 					$_POST['cobro_ambiental'] = $row[1];
 				}
 			?>
-			<input type="hidden" name="cuentacaja" value="<?php echo $_POST[cuentacaja]?>" />
-			<input type="hidden" name="cobrorecibo" value="<?php echo $_POST[cobrorecibo]?>" >
-			<input type="hidden" name="vcobrorecibo" value="<?php echo $_POST[vcobrorecibo]?>" >
- 			<input type="hidden" name="tcobrorecibo" value="<?php echo $_POST[tcobrorecibo]?>" > 
-			<input type="hidden" name="vigencia" value="<?php echo $_POST[vigencia]?>" >
-			<input type="hidden" name="ncomp" id="ncomp" value="<?php echo $_POST[ncomp]?>"/>
-			<input type="hidden" name="idcomp" id="idcomp" value="<?php echo $_POST[idcomp]?>"/>
-			<input type="hidden" name="idrecaudo" id="idrecaudo" value="<?php echo $_POST[idrecaudo]?>"/>
-			<input type="hidden" name="tiporec" id="tiporec" value="<?php echo $_POST[tiporec]?>"/>
-			<input type="hidden" name="modorec" id="modorec" value="<?php echo $_POST[modorec]?>"/>
-			<input type="hidden" name="codcatastral"  value="<?php echo $_POST[codcatastral]?>" >
-			<input type="hidden" name="tipo"  value="<?php echo $_POST[tipo]?>" >
-			<input type="hidden" name="encontro"  value="<?php echo $_POST[encontro]?>" >
-			<input type="hidden" name="cuotas"  value="<?php echo $_POST[cuotas]?>" >
-			<input type="hidden" name="tcuotas"  value="<?php echo $_POST[tcuotas]?>" >
-			<input type="hidden" name="concepto"  value="<?php echo $_POST[concepto]?>" >
-			<input type="hidden" name="valorecaudo"  value="<?php echo $_POST[valorecaudo]?>" >
-			<input type="hidden" name="totalc"  value="<?php echo $_POST[totalc]?>" >
-			<input type="hidden" name="tercero"  value="<?php echo $_POST[tercero]?>" >
-			<input type="hidden" name="fecha"  value="<?php echo $_POST[fecha]?>" >
-			<input type="hidden" name="banco"  value="<?php echo $_POST[banco]?>" >
-			<input type="hidden" name="estadoc"  value="<?php echo $_POST[estadoc]?>" >
-			<input type="hidden" name="trec"  value="<?php echo $_POST[trec]?>" >
-			<input type="hidden" name="totalcf"  value="<?php echo $_POST[totalcf]?>" >
-			<input type="hidden" name="vguardar"  value="<?php echo $_POST[vguardar]?>" >
-			<input type="hidden" name="numero"  value="<?php echo $_POST[numero]?>" >
-			<input type="hidden" name="valor"  value="<?php echo $_POST[valor]?>" >
-			<input type="hidden" name="fechacausa"  value="<?php echo $_POST[fechacausa]?>" >
+			<input type="hidden" name="cuentacaja" value="<?php echo $_POST['cuentacaja']?>" />
+			<input type="hidden" name="cobrorecibo" value="<?php echo $_POST['cobrorecibo']?>" >
+			<input type="hidden" name="vcobrorecibo" value="<?php echo $_POST['vcobrorecibo']?>" >
+ 			<input type="hidden" name="tcobrorecibo" value="<?php echo $_POST['tcobrorecibo']?>" > 
+			<input type="hidden" name="vigencia" value="<?php echo $_POST['vigencia']?>" >
+			<input type="hidden" name="ncomp" id="ncomp" value="<?php echo $_POST['ncomp']?>"/>
+			<input type="hidden" name="idcomp" id="idcomp" value="<?php echo $_POST['idcomp']?>"/>
+			<input type="hidden" name="idrecaudo" id="idrecaudo" value="<?php echo $_POST['idrecaudo']?>"/>
+			<input type="hidden" name="tiporec" id="tiporec" value="<?php echo $_POST['tiporec']?>"/>
+			<input type="hidden" name="modorec" id="modorec" value="<?php echo $_POST['modorec']?>"/>
+			<input type="hidden" name="codcatastral"  value="<?php echo $_POST['codcatastral']?>" >
+			<input type="hidden" name="tipo"  value="<?php echo $_POST['tipo']?>" >
+			<input type="hidden" name="encontro"  value="<?php echo $_POST['encontro']?>" >
+			<input type="hidden" name="cuotas"  value="<?php echo $_POST['cuotas']?>" >
+			<input type="hidden" name="tcuotas"  value="<?php echo $_POST['tcuotas']?>" >
+			<input type="hidden" name="concepto"  value="<?php echo $_POST['concepto']?>" >
+			<input type="hidden" name="valorecaudo"  value="<?php echo $_POST['valorecaudo']?>" >
+			<input type="hidden" name="totalc"  value="<?php echo $_POST['totalc']?>" >
+			<input type="hidden" name="tercero"  value="<?php echo $_POST['tercero']?>" >
+			<input type="hidden" name="fecha"  value="<?php echo $_POST['fecha']?>" >
+			<input type="hidden" name="banco"  value="<?php echo $_POST['banco']?>" >
+			<input type="hidden" name="estadoc"  value="<?php echo $_POST['estadoc']?>" >
+			<input type="hidden" name="trec"  value="<?php echo $_POST['trec']?>" >
+			<input type="hidden" name="totalcf"  value="<?php echo $_POST['totalcf']?>" >
+			<input type="hidden" name="vguardar"  value="<?php echo $_POST['vguardar']?>" >
+			<input type="hidden" name="numero"  value="<?php echo $_POST['numero']?>" >
+			<input type="hidden" name="valor"  value="<?php echo $_POST['valor']?>" >
+			<input type="hidden" name="fechacausa"  value="<?php echo $_POST['fechacausa']?>" >
 				<?php
 			
 			function obtenerTipoPredio($catastral)
@@ -199,27 +199,27 @@
 			
 			<?php
 				
-				if($_POST[oculto]==3)
+				if($_POST['oculto']==3)
 				{
 					//Variables ocultas para información de tablas
-					unset($_POST[recaudocc]);
-					unset($_POST[conceptocc]);
-					unset($_POST[valtotaltescc]);
-					unset($_POST[valtotalcontcc]);
-					unset($_POST[diferenciacc]);
+					unset($_POST['recaudocc']);
+					unset($_POST['conceptocc']);
+					unset($_POST['valtotaltescc']);
+					unset($_POST['valtotalcontcc']);
+					unset($_POST['diferenciacc']);
 					
-					$_POST[recaudocc]= array_values($_POST[recaudocc]);
-					$_POST[conceptocc]= array_values($_POST[conceptocc]);
-					$_POST[valtotaltescc]= array_values($_POST[valtotaltescc]);
-					$_POST[valtotalcontcc]= array_values($_POST[valtotalcontcc]);
-					$_POST[diferenciacc]= array_values($_POST[diferenciacc]);
+					$_POST['recaudocc']= array_values($_POST['recaudocc']);
+					$_POST['conceptocc']= array_values($_POST['conceptocc']);
+					$_POST['valtotaltescc']= array_values($_POST['valtotaltescc']);
+					$_POST['valtotalcontcc']= array_values($_POST['valtotalcontcc']);
+					$_POST['diferenciacc']= array_values($_POST['diferenciacc']);
 				
 					$queryDate="";
-					if(isset($_POST[fechafin]) and isset($_POST[fechaini])){
+					if(isset($_POST['fechafin']) and isset($_POST['fechaini'])){
 
-						if(!empty($_POST[fechaini]) and !empty($_POST[fechafin])){
-							$fechaInicial=date('Y-m-d',strtotime($_POST[fechaini]));
-							$fechaFinal=date('Y-m-d',strtotime($_POST[fechafin]));
+						if(!empty($_POST['fechaini']) and !empty($_POST['fechafin'])){
+							$fechaInicial=date('Y-m-d',strtotime($_POST['fechaini']));
+							$fechaFinal=date('Y-m-d',strtotime($_POST['fechafin']));
 							$queryDate="AND T.fecha>='".$fechaInicial."' and T.fecha<='".$fechaFinal."'";
 						}
 					}
@@ -250,18 +250,37 @@
 							$difround = round($dif);
 							if ($difround!=0)
 							{
-								$_POST[recaudocc][] = $row[0];
-								$_POST[conceptocc][] = $row[4];
-								$_POST[valtotaltescc][] = $row[1];
-								$_POST[valtotalcontcc][] = $rw[1];
-								$_POST[diferenciacc][] = round($dif);
+								$_POST['recaudocc'][] = $row[0];
+								$_POST['conceptocc'][] = $row[4];
+								$_POST['valtotaltescc'][] = $row[1];
+								$_POST['valtotalcontcc'][] = $rw[1];
+								$_POST['diferenciacc'][] = round($dif);
+							}else{
+								$sqlDifTotal="select C.numerotipo,sum(C.valdebito)-sum(C.valcredito) from comprobante_det C  where C.numerotipo='$row[0]' and C.tipo_comp='5'";
+								$rsDifTotal=mysql_query($sqlDifTotal,$linkbd);
+								$rwDifTotal=mysql_fetch_row($rsDifTotal);
+								
+								//Se verifica si existe el recibo en contabilidad
+								if($rwDifTotal[0] != null){
+									//$difTotal=$rwDifTotal[1];
+								
+									$difTotalround = round($rwDifTotal[1]);
+									if ($difTotalround!=0)
+									{
+										$_POST['recaudocc'][] = $row[0];
+										$_POST['conceptocc'][] = $row[4];
+										$_POST['valtotaltescc'][] = $row[1];
+										$_POST['valtotalcontcc'][] = $rw[1];
+										$_POST['diferenciacc'][] = round($rwDifTotal[1]);
+									}
+								}
 							}
 						}else{
-							$_POST[recaudocc][] = $row[0];
-								$_POST[conceptocc][] = $row[4];
-								$_POST[valtotaltescc][] = $row[1];
-								$_POST[valtotalcontcc][] = 0;
-								$_POST[diferenciacc][] = $row[1];
+							$_POST['recaudocc'][] = $row[0];
+								$_POST['conceptocc'][] = $row[4];
+								$_POST['valtotaltescc'][] = $row[1];
+								$_POST['valtotalcontcc'][] = 0;
+								$_POST['diferenciacc'][] = $row[1];
 						}
 						
 						
@@ -272,7 +291,7 @@
 			echo "<div class='subpantallac5' style='height:55%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
 				<table class='inicio' align='center' id='valores' >
 				<tbody>";
-				echo "<tr class='titulos'><td colspan='5'>.:Resultados: ".count($_POST[recaudocc])."</td></tr>";
+				echo "<tr class='titulos'><td colspan='5'>.:Resultados: ".count($_POST['recaudocc'])."</td></tr>";
 				echo "<tr class='titulos ' style='text-align:center;'>
 							<td ></td>
 							<td ></td>
@@ -288,21 +307,21 @@
 							<td id='col7'>Diferencia</td>
 						</tr>";
 						
-				for($k=0; $k<count($_POST[recaudocc]);$k++){
+				for($k=0; $k<count($_POST['recaudocc']);$k++){
 					
-					echo "<input type='hidden' name='recaudocc[]' value='".$_POST[recaudocc][$k]."'/>";
-					echo "<input type='hidden' name='conceptocc[]' value='".$_POST[conceptocc][$k]."'/>";
-					echo "<input type='hidden' name='valtotaltescc[]' value='".$_POST[valtotaltescc][$k]."'/>";
-					echo "<input type='hidden' name='valtotalcontcc[]' value='".$_POST[valtotalcontcc][$k]."'/>";
-					echo "<input type='hidden' name='diferenciacc[]' value='".$_POST[diferenciacc][$k]."'/>";
-					echo "<input type='hidden' name='estilocc[]' value='".$_POST[estilocc][$k]."'/>";
+					echo "<input type='hidden' name='recaudocc[]' value='".$_POST['recaudocc'][$k]."'/>";
+					echo "<input type='hidden' name='conceptocc[]' value='".$_POST['conceptocc'][$k]."'/>";
+					echo "<input type='hidden' name='valtotaltescc[]' value='".$_POST['valtotaltescc'][$k]."'/>";
+					echo "<input type='hidden' name='valtotalcontcc[]' value='".$_POST['valtotalcontcc'][$k]."'/>";
+					echo "<input type='hidden' name='diferenciacc[]' value='".$_POST['diferenciacc'][$k]."'/>";
+					echo "<input type='hidden' name='estilocc[]' value='".$_POST['estilocc'][$k]."'/>";
 					
 					echo"<tr class='$iter' style='text-transform:uppercase;background-color:yellow; ' >
-						<td style='width:7%;' id='1'>".$_POST[recaudocc][$k]."</td>
-						<td style='width:32%;' id='2'>".$_POST[conceptocc][$k]."</td>
-						<td style='text-align:right;width:3%;' id='3'>$".number_format($_POST[valtotaltescc][$k],2,',','.')."</td>
-						<td  style='text-align:right;width:4.5%;' id='6'>$".number_format($_POST[valtotalcontcc][$k],2,',','.')."</td>
-						<td  style='text-align:right;width:4.5%;' id='7'>$".number_format($_POST[diferenciacc][$k],2,',','.')."</td></tr>";
+						<td style='width:7%;' id='1'>".$_POST['recaudocc'][$k]."</td>
+						<td style='width:32%;' id='2'>".$_POST['conceptocc'][$k]."</td>
+						<td style='text-align:right;width:3%;' id='3'>$".number_format($_POST['valtotaltescc'][$k],2,',','.')."</td>
+						<td  style='text-align:right;width:4.5%;' id='6'>$".number_format($_POST['valtotalcontcc'][$k],2,',','.')."</td>
+						<td  style='text-align:right;width:4.5%;' id='7'>$".number_format($_POST['diferenciacc'][$k],2,',','.')."</td></tr>";
 					$aux=$iter;
 					$iter=$iter2;
 					$iter2=$aux;
@@ -997,6 +1016,7 @@
 																if($_POST[tipo]=='1'){$valordeb=round(round($row[9]*$dat[0][porcentaje_valor],2)*round(($porce/100),2),2);}
 																else{$valordeb=round($row[10]*round($porce/100,2),2);}
 																$valorcred=0;
+																
 																if($rowc[3]=='N')
 																{
 																	if($valordeb>0)
