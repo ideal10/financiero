@@ -944,7 +944,7 @@
 															$porce=$rowi[5];
 															if($rowc[6]=='S')
 															{	
-																if($_POST[tipo]=='1'){$valorcred=round($row[5]*$dat[0][porcentaje_valor],2);}
+																if($_POST[tipo]=='1'){$valorcred=round($row[5],0)*round($dat[0][porcentaje_valor],0);}
 																else{$valorcred=$row[6];}
 																$valordeb=0;
 																if($rowc[3]=='N')
@@ -981,7 +981,7 @@
 															if($rowc[6]=='S')
 															{	
 																if($_POST[tipo]=='1'){$valordeb=round(round($row[9]*$dat[0][porcentaje_valor],2)*round(($porce/100),2),2);}
-																else{$valordeb=round($row[10]*round(($porce/100),2),2);}
+																else{$valordeb=round($row[10],0)*round(($porce/100),0);}
 																$valorcred=0;
 																if($rowc[3]=='N')
 																{
@@ -1013,8 +1013,12 @@
 															$porce=$rowi[5];
 															if($rowc[6]=='S')
 															{	
-																if($_POST[tipo]=='1'){$valordeb=round(round($row[9]*$dat[0][porcentaje_valor],2)*round(($porce/100),2),2);}
-																else{$valordeb=round($row[10]*round($porce/100,2),2);}
+																if($_POST[tipo]=='1'){
+																	$valordeb=round(round($row[9]*$dat[0]['porcentaje_valor'],2)*round(($porce/100),2),2);
+																}
+																else{
+																	$valordeb=round($row[10],0)*round(($porce/100),0);
+																}
 																$valorcred=0;
 																
 																if($rowc[3]=='N')
@@ -1321,8 +1325,8 @@
 																$valdescuento = 0;
 																if($_POST[tipo]=='1')
 																{
-																	$valdescuento = round($row[9]*$dat[0][porcentaje_valor],2);
-																	$valorcred=round($row[2]*$dat[0][porcentaje_valor],2)-$valdescuento;
+																	$valdescuento = round($row[9],0)*round($dat[0]['porcentaje_valor'],0);
+																	$valorcred=round($row[2],0)*round($dat[0]['porcentaje_valor'],0)-$valdescuento;
 																	
 																}
 																else{

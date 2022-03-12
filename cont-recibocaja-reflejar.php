@@ -1040,8 +1040,8 @@
 													$porce=$rowi[5];
 													if($rowc[6]=='S')
 													{	
-														if($_POST[tipo]=='1'){$valordeb=round(($row[9]/$_POST[tcuotas])*round(($porce/100),2),2);}
-														else{$valordeb=round($row[10]*round(($porce/100),2),2);}
+														if($_POST['tipo']=='1'){$valordeb=round(($row[9]/$_POST['tcuotas'])*round(($porce/100),2),2);}
+														else{$valordeb=round($row[10],0)*round(($porce/100),0);}
 														
 														$valorcred=0;
 														if($rowc[3]=='N')
@@ -1075,7 +1075,7 @@
 													if($rowc[6]=='S')
 													{
 														if($_POST[tipo]=='1'){$valordeb=round(($row[9]/$_POST[tcuotas])*round(($porce/100),2),2);}
-														else{$valordeb=round($row[10]*round($porce/100,2),2);}
+														else{$valordeb=round($row[10],0)*round($porce/100,0);}
 														$valorcred=0;
 														if($rowc[3]=='N')
 														{

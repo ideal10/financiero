@@ -1031,7 +1031,7 @@
 															$porce=$rowi[5];
 															if($_POST[tipo]=='1')
 															{$valordeb=round(($row[9]*$dat[0][porcentaje_valor])*round(($porce/100),2),2);}
-															else{$valordeb=round($row[10]*round(($porce/100),2),2);}
+															else{$valordeb=round($row[10],0)*round(($porce/100),0);}
 
 															if($rowc[6]=='S')
 			 	  											{	
@@ -1099,7 +1099,7 @@
 															$porce=$rowi[5];
 															if($_POST[tipo]=='1')
 															{$valordeb=round(($row[9]*$dat[0][porcentaje_valor])*round(($porce/100),2),2);}
-															else {$valordeb=round($row[10]*round($porce/100,2),2);}
+															else {$valordeb=round($row[10],0)*round($porce/100,0);}
 															if($rowc[6]=='S')
 															{	
 																// $descpredial=round($vlrdesc*round($rowds[5]/100,2),2);
