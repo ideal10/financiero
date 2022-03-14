@@ -269,7 +269,7 @@
 						if($rowEstratos[0] != ''){$_POST['estrato2'][$x] = $rowEstratos[0];}
 						else {$_POST['estrato2'][$x] = 'No Aplica';}
 					
-						echo";
+						echo"
 							<input type='hidden' name='cargoFijo[]' value='".$_POST['cargoFijo'][$x]."'>
 							<input type='hidden' name='consumo[]' value='".$_POST['consumo'][$x]."'>
 							<input type='hidden' name='tarifa[]' value='".$_POST['tarifa'][$x]."'>
@@ -353,8 +353,6 @@
 						if($rowPeriodoLiquidado[0] != ''){$_POST['periodoLiquidado'][$x] = $rowPeriodoLiquidado[0]. " " .$rowPeriodoLiquidado[2]. " - " .$rowPeriodoLiquidado[1]. " " .$rowPeriodoLiquidado[3];}
 						else{$_POST['periodoLiquidado'][$x] = '';}
 
-						$_POST['valorFacturas'][$x] = 
-
 						$x++;
 					}
 				}
@@ -380,7 +378,7 @@
 					</tr> 
 				</table>
 
-				<div class="subpantalla" style="height:70%; width:49%; overflow:hidden; float:left;">
+				<div class="subpantalla" style="height:68%; width:49%; overflow:hidden; float:left;">
 					<table class="inicio grande">
 						<tr>
 							<td class="titulos" colspan="4">.: Editar Usuario</td>
@@ -484,7 +482,7 @@
 					</table>
 				</div>	
 
-				<div class="subpantalla" style="height:25%; width:50%; overflow:hidden; float:left;">
+				<div class="subpantalla" style="height:30%; width:50%; overflow:hidden; float:left;">
 					<div class="tabscontra" style="height: 100%; width:100%; float:left;">
 						<div class="tab">
 							<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?>/>
@@ -639,7 +637,7 @@
 					</div>
 				</div>
 
-				<div class="subpantalla" style="width: 50%; overflow:hidden; float:left;">
+				<div class="subpantalla" style="width: 50%; height: 37%; overflow:hidden; float:left;">
 					<table class="inicio">
 						<tr>
 							<td colspan='7' class='titulos'>.: Facturas liquidadas:</td>
