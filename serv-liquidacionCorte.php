@@ -271,6 +271,8 @@
 				//variables mostrar factura -- se guardan en una tabla que se usa solo para mostrar la factura ya que una factura una vez emitida no puede ser cambiada.
 				$cliente = array();
 				$num_factura = array();
+				$codUsuario = array();
+				$idRuta = array();
 				$nombre_suscriptor = array();
 				$documento = array();
 				$servicio = array();
@@ -355,7 +357,7 @@
 
 						$facturaInicial = $rowMAXCorte[0] + 1;
 
-						$sqlCliente = "SELECT id, id_tercero, id_estrato, zona_uso FROM srvclientes WHERE estado = 'S' ORDER BY id_ruta ASC, codigo_ruta ASC";
+						$sqlCliente = "SELECT id, id_tercero, id_estrato, zona_uso, cod_usuario, id_ruta FROM srvclientes WHERE estado = 'S' ORDER BY id_ruta ASC, codigo_ruta ASC";
 						$respCliente = mysqli_query($linkbd,$sqlCliente);
 						
 						$totalClientes = mysqli_num_rows($respCliente); //total Clientes
@@ -391,7 +393,10 @@
 									
 									//datos basicos factura
 									$cliente[$ind] = $rowCliente[0];
+									$codUsuario[$ind] = $rowCliente[4];
+									$idRuta[$ind] = $rowCliente[5];
 									$num_factura[$ind] = $contFacturacion;
+
 									$sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit FROM terceros WHERE id_tercero = '$rowCliente[1]' ";
 									$resTercero = mysqli_query($linkbd,$sqlTercero);
 									$rowTercero = mysqli_fetch_row($resTercero);
@@ -434,17 +439,6 @@
 
 												$query = "UPDATE srvsaldos_iniciales SET estado = 'N' WHERE id = $row[0]";
 												mysqli_query($linkbd,$query);
-											}
-
-											if ($saldoInicial > 0) {
-
-												$id_cliente[] 		  = $rowCliente[0];
-												$numero_facturacion[] = $contFacturacion;
-												$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
-												$id_servicio[] 		  = $rowAsignacionServicio[0];	
-												$id_tipo_cobro[]	  = 10;
-												$credito[]		   	  = $saldoInicial;
-												$debito[]		   	  = 0;
 											}
 										}
 
@@ -633,15 +627,18 @@
 														$contribucion_cc[$ind] = $contribucion[1];
 														$contribucion_cs[$ind] = $contribucion[2];
 
-														$id_cliente[] 		  = $rowCliente[0];
-														$numero_facturacion[] = $contFacturacion;
-														$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
-														$id_servicio[] 		  = $rowAsignacionServicio[0];	
-														$id_tipo_cobro[]	  = 2;
-														$credito[]		   	  = $totalValorConsumo;
-														$debito[]		   	  = 0;
-														$saldo[]			  = 0;	
-				
+														if($totalValorConsumo >  0)
+														{
+															$id_cliente[] 		  = $rowCliente[0];
+															$numero_facturacion[] = $contFacturacion;
+															$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+															$id_servicio[] 		  = $rowAsignacionServicio[0];	
+															$id_tipo_cobro[]	  = 2;
+															$credito[]		   	  = $totalValorConsumo;
+															$debito[]		   	  = 0;
+															$saldo[]			  = 0;	
+														}
+															
 														//Si tiene iluminación
 														$sqlUnidadMedida = "SELECT unidad_medida FROM srvservicios WHERE id = '$rowAsignacionServicio[0]'";											
 														$resUnidadMedida = mysqli_query($linkbd,$sqlUnidadMedida);
@@ -671,14 +668,17 @@
 					
 																$alumbrado[$ind] = $totalIluminacion;
 	
-																$id_cliente[] 		  = $rowCliente[0];
-																$numero_facturacion[] = $contFacturacion;
-																$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
-																$id_servicio[] 		  = $rowAsignacionServicio[0];	
-																$id_tipo_cobro[]	  = 12;
-																$credito[]		   	  = $totalIluminacion;
-																$debito[]		   	  = 0;
-																$saldo[]			  = 0;	
+																if($totalIluminacion > 0)
+																{
+																	$id_cliente[] 		  = $rowCliente[0];
+																	$numero_facturacion[] = $contFacturacion;
+																	$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+																	$id_servicio[] 		  = $rowAsignacionServicio[0];	
+																	$id_tipo_cobro[]	  = 11;
+																	$credito[]		   	  = $totalIluminacion;
+																	$debito[]		   	  = 0;
+																	$saldo[]			  = 0;	
+																}			
 															}
 															else
 															{
@@ -860,18 +860,22 @@
 											break;
 										}
 
-										$id_cliente[] 		  = $rowCliente[0];
-										$numero_facturacion[] = $contFacturacion;
-										$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
-										$id_servicio[] 		  = $rowAsignacionServicio[0];	
-										$id_tipo_cobro[]	  = 8;
-										$credito[]		   	  = $saldoAnterior;
-										$debito[]		   	  = 0;
-
-
 										$deuda = 0;
 										$deuda = $saldoAnterior + $saldoInicial;
 										$deuda_anterior[$ind] = $deuda;
+
+										if($deuda > 0)
+										{
+											$id_cliente[] 		  = $rowCliente[0];
+											$numero_facturacion[] = $contFacturacion;
+											$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+											$id_servicio[] 		  = $rowAsignacionServicio[0];	
+											$id_tipo_cobro[]	  = 8;
+											$credito[]		   	  = $deuda;
+											$debito[]		   	  = 0;
+										}
+
+										
 
 										//Interes Moratorio
 										if($aplicaInteres == 'S' && $deuda > 0) 
@@ -889,7 +893,7 @@
 											$numero_facturacion[] = $contFacturacion;
 											$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
 											$id_servicio[] 		  = $rowAsignacionServicio[0];	
-											$id_tipo_cobro[]	  = 11;
+											$id_tipo_cobro[]	  = 10;
 											$credito[]		   	  = $valorInteres;
 											$debito[]		   	  = 0;
 											$saldo[]			  = 0;
@@ -1015,7 +1019,7 @@
 
 						for($x = 0; $x < count($cliente); $x++)
 						{
-							$sqlVisualizarFactura = "INSERT INTO srvfacturas (corte, cliente, num_factura, nombre_suscriptor, documento, id_servicio, cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, abonos, acuerdo_pago, venta_medidor, interes_mora, alumbrado, estado) VALUES ('$corte', '$cliente[$x]', '$num_factura[$x]', '$nombre_suscriptor[$x]', '$documento[$x]', '$servicio[$x]', '$cargo_f[$x]', '$consumo_b[$x]', '$consumo_c[$x]', '$consumo_s[$x]', '$subsidio_cf[$x]', '$subsidio_cb[$x]', '$subsidio_cc[$x]', '$subsidio_cs[$x]', '$contribucion_cf[$x]', '$contribucion_cb[$x]', '$contribucion_cc[$x]', '$contribucion_cs[$x]', '$deuda_anterior[$x]', '$abonos[$x]', '$acuerdo_pago[$x]', '$venta_medidor[$x]', '$interes_mora[$x]', '$alumbrado[$x]', 'ACTIVO')";
+							$sqlVisualizarFactura = "INSERT INTO srvfacturas (corte, cliente, cod_usuario, id_ruta, num_factura, nombre_suscriptor, documento, id_servicio, cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, abonos, acuerdo_pago, venta_medidor, interes_mora, alumbrado, estado) VALUES ('$corte', '$cliente[$x]', '$codUsuario[$x]', '$idRuta[$x]', '$num_factura[$x]', '$nombre_suscriptor[$x]', '$documento[$x]', '$servicio[$x]', '$cargo_f[$x]', '$consumo_b[$x]', '$consumo_c[$x]', '$consumo_s[$x]', '$subsidio_cf[$x]', '$subsidio_cb[$x]', '$subsidio_cc[$x]', '$subsidio_cs[$x]', '$contribucion_cf[$x]', '$contribucion_cb[$x]', '$contribucion_cc[$x]', '$contribucion_cs[$x]', '$deuda_anterior[$x]', '$abonos[$x]', '$acuerdo_pago[$x]', '$venta_medidor[$x]', '$interes_mora[$x]', '$alumbrado[$x]', 'ACTIVO')";
 							//echo $sqlVisualizarFactura."<br>";
 							mysqli_query($linkbd, $sqlVisualizarFactura);
 						}
@@ -1188,7 +1192,29 @@
 												mysqli_query($linkbd,$sqlr);
 											}
 										}
-									break;	
+									break;
+									
+									case 10:
+										$sqlServicio = "SELECT interes_moratorio, cc, nombre FROM srvservicios WHERE id = '$id_servicio[$x]' ";
+										$resServicio = mysqli_query($linkbd,$sqlServicio);
+										$rowServicio = mysqli_fetch_row($resServicio);
+	
+										$concepto = concepto_cuentasn2($rowServicio[0],'SM',10,$rowServicio[1],$fechaImpresion);
+	
+										for($z=0; $z<count($concepto); $z++)
+										{
+											if($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N')
+											{
+												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $corte de la factura $numero_facturacion[$x] Contribucion $rowServicio[2]','',0,".$credito[$x].",'1' ,'$vigencia')";
+												mysqli_query($linkbd,$sqlr);
+											}
+											if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') 
+											{
+												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $corte de la factura $numero_facturacion[$x] Contribucion $rowServicio[2]','',$credito[$x],0,'1' ,'$vigencia')";
+												mysqli_query($linkbd,$sqlr);
+											}
+										}
+									break;
 									
 									//Faltan los casos 6,7,11,12 y 13
 								}
@@ -1262,7 +1288,7 @@
 								$usado2 = $usado / $numeroServicios;
 								
 								for ($i=1; $i <= $numeroServicios; $i++) { 
-									$sqlDetalles_Facturacion = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$corte', '$id_cliente2[$x]', '$enumeradorFacturas[$x]', '101', '$fechaImpresion', '$i', '14', '0', '$usado2', '0','S') ";
+									$sqlDetalles_Facturacion = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$corte', '$id_cliente2[$x]', '$enumeradorFacturas[$x]', '101', '$fechaImpresion', '$i', '13', '0', '$usado2', '0','S') ";
 									mysqli_query($linkbd,$sqlDetalles_Facturacion);
 								}
 

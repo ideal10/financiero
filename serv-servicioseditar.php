@@ -223,7 +223,8 @@
 					$_POST['subsidioCSR'] = $row[12];
 					$_POST['contribucionU'] = $row[8];
 					$_POST['contribucionR'] = $row[13];
-					$_POST['onoffswitch'] = $row[14];
+					$_POST['interesMoratorio'] = $row[14];
+					$_POST['onoffswitch'] = $row[16];
 				}
 			?>
 			
@@ -540,6 +541,36 @@
 				</tr>
 			</table>
 
+			<table class="inicio ancho">
+				<tr style="text-align: center;">
+					<td class="titulos" colspan="4">.: Concepto Interes Mora</td>
+				</tr>
+
+				<tr>
+					<td class="tamano01" style="width:5cm;">Interes Moratorio:</td>
+					<td>
+						<select name="interesMoratorio" id="interesMoratorio" style="width:100%;" class="centrarSelect">
+							<option class="aumentarTamaño" value="-1">:: Seleccione Concepto ::</option>
+							<?php
+								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SM' ORDER BY codigo";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if(@$_POST['interesMoratorio']==$row[0])
+									{
+										echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									}
+									else
+									{
+										echo "<option class='aumentarTamaño' value='$row[0]'>$row[0] - $row[1]</option>";
+									}
+								}
+							?>
+						</select>
+					</td>
+				</tr>
+			</table>
+
 			<input type="hidden" name="maximo" id="maximo" value="<?php echo @ $_POST['maximo']?>"/>
 			<input type="hidden" name="minimo" id="minimo" value="<?php echo @ $_POST['minimo']?>"/>
 			<input type="hidden" name="bc" id="bc" value=""/>
@@ -555,7 +586,7 @@
 						$valest='S';
 					}
 
-					$queryServicio = "UPDATE srvservicios SET nombre = '$_POST[nomban]', cc = '$_POST[cc]', unidad_medida = '$_POST[tipoUnidad]', estado = '$valest', cargo_fijo_u = '$_POST[cargoFijoU]', cargo_fijo_r = '$_POST[cargoFijoR]', consumo_u = '$_POST[consumoU]', consumo_r = '$_POST[consumoR]', subsidio_cf_u = '$_POST[subsidioCFU]', subsidio_cf_r = '$_POST[subsidioCFR]', subsidio_cs_u = '$_POST[subsidioCSU]', subsidio_cs_r = '$_POST[subsidioCSR]', contribucion_u = '$_POST[contribucionU]', contribucion_r = '$_POST[contribucionR]' WHERE id = '$_GET[idban]'";
+					$queryServicio = "UPDATE srvservicios SET nombre = '$_POST[nomban]', cc = '$_POST[cc]', unidad_medida = '$_POST[tipoUnidad]', estado = '$valest', cargo_fijo_u = '$_POST[cargoFijoU]', cargo_fijo_r = '$_POST[cargoFijoR]', consumo_u = '$_POST[consumoU]', consumo_r = '$_POST[consumoR]', subsidio_cf_u = '$_POST[subsidioCFU]', subsidio_cf_r = '$_POST[subsidioCFR]', subsidio_cs_u = '$_POST[subsidioCSU]', subsidio_cs_r = '$_POST[subsidioCSR]', contribucion_u = '$_POST[contribucionU]', contribucion_r = '$_POST[contribucionR]', interes_moratorio = '$_POST[interesMoratorio]' WHERE id = '$_GET[idban]'";
 					if (mysqli_query($linkbd,$queryServicio))
 					{
 						echo "

@@ -65,7 +65,7 @@
 				</tr>
 				
 				<tr>
-					<td class="tamano01" style='width:3cm;'>Código Usuario:</td>
+					<td class="tamano01" style='width:3cm;'>Código Usuario o Número Factura:</td>
 					<td>
 						<input type="search" name="codnom" id="codnom" value="<?php echo @$_POST['codnom'];?>" style='width:100%;'/>
 					</td>

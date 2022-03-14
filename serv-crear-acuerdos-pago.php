@@ -348,7 +348,7 @@
 						</tr>
 
 						<tr>
-							<td class="tamano01">Recaudo en:</td>
+							<td class="tamano01">Recaudo En:</td>
 							<td>
 								<select  name="modoRecaudo" id="modoRecaudo" style="width:100%;" onChange="actualizar()" class="centrarSelect">
 									<option class="aumentarTamaño" value="-1">:: SELECCIONE TIPO DE RECAUDO ::</option>
@@ -444,10 +444,6 @@
 					$valorCuota = $_POST['valorCuota'];
 					$medioPago = $_POST['modoRecaudo'];
 					$codigoComprobante = '39';
-
-					$sqlServicio = "SELECT $cargoFijo, cc, nombre FROM srvservicios WHERE id = $rowDetallesCuenta[1]";
-					$resServicio = mysqli_query($linkbd,$sqlServicio);
-					$rowServicio = mysqli_fetch_row($resServicio);
 
 					$acuerdoPago = concepto_cuentasn2('01','AP',10,'01',$fecha);
 
