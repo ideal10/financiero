@@ -465,7 +465,7 @@
 					else {$numeroCuenta = $_POST['cuentaBancaria'];}
 
 					$sqlAcuerdoCab = "INSERT INTO srv_acuerdo_cab (codigo_acuerdo, id_cliente, cod_usuario, nombre_suscriptor, documento, fecha_acuerdo, codigo_factura, valor_factura, valor_abonado, valor_acuerdo, numero_cuotas, valor_cuota, cuotas_liquidadas, valor_liquidado, medio_pago, numero_cuenta, estado_acuerdo) VALUES ($codAcuerdo, $idCliente, '$codUsuario', '$nombre', '$documento', '$fecha', $numeroFactura, $valorFactura, $valorAbono, $valorAcuerdo, $numeroCuotas, $valorCuota, 0, 0, '$medioPago', '$numeroCuenta', 'Activo')";
-					//mysqli_query($linkbd, $sqlAcuerdoCab);
+					mysqli_query($linkbd, $sqlAcuerdoCab);
 
 					$sqlCliente = "SELECT zona_uso FROM srvclientes WHERE id = $idCliente ";
 					$resCliente = mysqli_query($linkbd,$sqlCliente);
