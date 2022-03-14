@@ -391,7 +391,7 @@ var app = new Vue({
                                 ramas.push(element[2]);
                                 ramas.push(element[3]);
                                 ramas.push(element[4]);
-                                ramas.push(element[5]);
+                                ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(element[5]));
                                 
 
                                 this.arbolFuncionamiento.push(ramas);
@@ -404,7 +404,7 @@ var app = new Vue({
             });
 
             
-
+            
             this.cuentasCcpetUsadasAd.forEach(element => {
 
                 var resultado = this.cuentasCcpet.find( cuenta => cuenta[1] === element[0] );
@@ -472,7 +472,7 @@ var app = new Vue({
                                 ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
                                 ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(element[5]));
                                 
-
+                                
                                 this.arbolFuncionamiento.push(ramas);
                             }
                         }else{
@@ -513,7 +513,7 @@ var app = new Vue({
                     var resultadoBusqueda = this.cuentasCcpet.find( cuenta => cuenta[1] === cuentaABuscar );
                     
                     resultArbol = this.arbolFuncionamiento.find(cuentaArbol => cuentaArbol[0] == resultadoBusqueda[1]);
-
+                    //console.log(this.arbolFuncionamiento);
                     if(resultArbol == undefined){
                         var ramas = [];
                         ramas.push(resultadoBusqueda[1]);
@@ -593,9 +593,19 @@ var app = new Vue({
                 
             });
 
-
             this.arbolFuncionamiento.forEach((elemnt, index) => {
-                
+                if(elemnt[2] == 'C'){
+                    var cant = 12 - elemnt.length;
+                    if(cant>=0){
+                        while(cant != 0){
+                            this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                            cant-=1;
+                        }
+                    }
+                }
+            });
+
+            /* this.arbolFuncionamiento.forEach((elemnt, index) => {
                 if(elemnt.length == 8){
                     this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
                     this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
@@ -605,7 +615,7 @@ var app = new Vue({
                     this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
                 }
                 
-            });
+            }); */
 
 
             this.arbolFuncionamiento.forEach((element, index) => {
