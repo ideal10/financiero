@@ -373,7 +373,7 @@
 									<td class="tamano01" style="width: 3cm;">Cuenta Banco: </td> 
 									<td>
 										<input type="text" id="banco" name="banco" style="text-align:center; width: 90%;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['banco']?>" onClick="document.getElementById('banco').focus();document.getElementById('banco').select();" readonly>
-										<input type="hidden" name="cuentaBancaria" id="cuentaBancaria" value="">
+										<input type="hidden" name="cuentaBancaria" id="cuentaBancaria" value="<?php echo $_POST['cuentaBancaria']; ?>">
 										<a title="Bancos" onClick="despliegamodal2('visible','srvcuentasbancarias');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 									</td>	
 
