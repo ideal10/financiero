@@ -76,7 +76,7 @@
 			function funcionmensaje()
 			{
 				var x = window.location.search;
-				location.href = "serv-editaUsuario.php"+x;
+				location.href = "serv-crear-acuerdos-pago.php";
             }
 
 			function guardar()
@@ -317,7 +317,7 @@
 					</tr>
 				</table>
 
-				<div class="subpantalla" style="height:30%; width:99.5%; float:left; overflow: hidden;">
+				<div class="subpantalla" style="height:40%; width:99.5%; float:left; overflow: hidden;">
 					<table class="inicio grande">
                         <tr>
                             <td class="titulos" colspan="9">Datos Acuerdo: </td>
@@ -554,42 +554,63 @@
 						}
 					}
 
-					$sqlDetallesCuenta = "SELECT corte, id_servicio, id_tipo_cobro, credito FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND tipo_movimiento = '101' AND credito > 0 AND estado = 'S' ORDER BY id_servicio ASC, id_tipo_cobro ASC";
-					$resDetallesCuenta = mysqli_query($linkbd, $sqlDetallesCuenta);
-					while($rowDetallesCuenta = mysqli_fetch_row($resDetallesCuenta))
-					{
-						$sqlSaldaDeuda = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, estado) VALUES ($rowDetallesCuenta[0], $idCliente, $numeroFactura, '202', '$fecha', $rowDetallesCuenta[1], $rowDetallesCuenta[2], 0, $rowDetallesCuenta[3], 'S')";
-						//mysqli_query($linkbd, $sqlSaldaDeuda);
+					// $sqlDetallesCuenta = "SELECT corte, id_servicio, id_tipo_cobro, credito FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND tipo_movimiento = '101' AND credito > 0 AND estado = 'S' ORDER BY id_servicio ASC, id_tipo_cobro ASC";
+					// $resDetallesCuenta = mysqli_query($linkbd, $sqlDetallesCuenta);
+					// while($rowDetallesCuenta = mysqli_fetch_row($resDetallesCuenta))
+					// {
+					// 	$sqlSaldaDeuda = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, estado) VALUES ($rowDetallesCuenta[0], $idCliente, $numeroFactura, '202', '$fecha', $rowDetallesCuenta[1], $rowDetallesCuenta[2], 0, $rowDetallesCuenta[3], 'S')";
+					// 	//mysqli_query($linkbd, $sqlSaldaDeuda);
 
-						switch ($rowDetallesCuenta[2]) {
-							case 1:
-								$sqlServicio = "SELECT $cargoFijo, cc, nombre FROM srvservicios WHERE id = $rowDetallesCuenta[1]";
-								$resServicio = mysqli_query($linkbd,$sqlServicio);
-								$rowServicio = mysqli_fetch_row($resServicio);
+					// 	switch ($rowDetallesCuenta[2]) {
+					// 		case 1:
+					// 			$sqlServicio = "SELECT $cargoFijo, cc, nombre FROM srvservicios WHERE id = $rowDetallesCuenta[1]";
+					// 			$resServicio = mysqli_query($linkbd,$sqlServicio);
+					// 			$rowServicio = mysqli_fetch_row($resServicio);
 
-								$concepto = concepto_cuentasn2($rowServicio[0],'SS',10,$rowServicio[1],$fecha);
+					// 			$concepto = concepto_cuentasn2($rowServicio[0],'SS',10,$rowServicio[1],$fecha);
 
-								$valorcf = $saldoCargoFijo + $rowDetallesCuenta[3];
+					// 			$valorcf = $saldoCargoFijo + $rowDetallesCuenta[3];
 								
-								for ($i=0; $i < count($concepto); $i++) 
-								{ 
-									if($concepto[$i][2] == 'S')
-									{
-										$cuentaDebito = $concepto[$i][0];
-									}
-								}
+					// 			for ($i=0; $i < count($concepto); $i++) 
+					// 			{ 
+					// 				if($concepto[$i][2] == 'S')
+					// 				{
+					// 					$cuentaDebito = $concepto[$i][0];
+					// 				}
+					// 			}
 
-								$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ($codigoComprobante $codAcuerdo, $cuentaAcuerdoPago, $documento, '$rowServicio[1]', 'Acuerdo de pago, salda deuda cargo fijo numero factura $numeroFactura', '', $valorcf, 0, '1', '$año')";
-								echo $sqlr;
-								//mysqli_query($linkbd,$sqlr);
+					// 			$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ($codigoComprobante $codAcuerdo, $cuentaAcuerdoPago, $documento, '$rowServicio[1]', 'Acuerdo de pago, salda deuda cargo fijo numero factura $numeroFactura', '', $valorcf, 0, '1', '$año')";
+					// 			echo $sqlr;
+					// 			//mysqli_query($linkbd,$sqlr);
 
-							break;
+					// 		break;
 							
-						}						
-					}
+					// 	}						
+					// }
 
 					$sqlCambiaEstado = "UPDATE srvcortes_detalle SET estado_pago = 'A' WHERE numero_facturacion = $numeroFactura";
-					//mysqli_query($linkbd, $sqlCambiaEstado);
+
+					if (mysqli_query($linkbd,$sqlCambiaEstado))
+					{
+						echo "
+							<script>
+								Swal.fire({
+									icon: 'success',
+									title: 'Guardado exitoso!',
+									}).then((result) => {
+									if (result.value) {
+										document.location.href = 'serv-crear-acuerdos-pago.php';
+									} 
+								})
+							</script>";
+					}
+					else 
+					{
+						echo"
+							<script>
+								Swal.fire('Error en el guardar', '', 'error');
+							</script>";
+					}
 				}
 			?>
 
