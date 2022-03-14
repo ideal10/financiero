@@ -414,7 +414,7 @@
 											<input type='text' style='width:100%' name='dtots[]' value='".$_POST[dtots][$x]."' readonly>
 										</td>
 										<td class='$co' style='width:12%'>
-											<input type='text' style='width:100%' name='dtasa[]' value='".$_POST[dtasa][$x]."' readonly>
+											<input type='text' style='width:100%' name='dtasa[]' value='".$_POST[dtasa][$x]."'>
 										</td>
 										<td class='$co' style='width:5%;'>
 											<a href='#' onclick='eliminar($x)' style='100%'>
