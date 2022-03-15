@@ -332,7 +332,7 @@
 					$resCortesDet = mysqli_query($linkbd, $sqlCortesDet);
 					while($rowCortesDet = mysqli_fetch_row($resCortesDet))
 					{
-						echo";
+						echo"
 							<input type='hidden' name='corteLiquidado[]' value='".$_POST['corteLiquidado'][$x]."'>
 							<input type='hidden' name='numeroFactura[]' value='".$_POST['numeroFactura'][$x]."'>
 							<input type='hidden' name='periodoLiquidado[]' value='".$_POST['periodoLiquidado'][$x]."'>
