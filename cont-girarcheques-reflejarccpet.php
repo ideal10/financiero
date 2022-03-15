@@ -431,6 +431,16 @@ $check6='checked';
 			$_POST['dnrecursos'][] = $nfuente;	
 			$_POST['sector'][]=$indicadorProducto;
 			$_POST['nombreSector'][]=buscaNombreSector($indicadorProducto);	
+
+			$tamProductoServicio = strlen($r[9]);
+			if($tamProductoServicio == 5)
+			{
+				$_POST['nombreProductoServicio'][] = buscaservicioccpetgastos($r[9]);
+			}
+			else
+			{
+				$_POST['nombreProductoServicio'][] = buscaproductoccpetgastos($r[9]);
+			}
 		}
 	}
 	else{
@@ -884,7 +894,7 @@ $check6='checked';
         <label for="tab-3" style="background-color: #D93C31; color: white;">Contabilidad</label>
         <div class="content" style="overflow-x:hidden; height:250px;"> 
             <table class="inicio">
-                <tr><td colspan="11" class="titulos">Parametrizar Progranacion Contable</td></tr>                  
+                <tr><td colspan="14" class="titulos">Parametrizar Progranacion Contable</td></tr>                  
                 <?php 
                     if($_POST['todos']==1){$checkt='checked';}
                     else {$checkt='';}
