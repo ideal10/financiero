@@ -104,6 +104,7 @@
         $cuentasCcpetUsadas = array();
         $cuentasCcpetUsadasAd = array();
         $cuentasCcpetUsadasCred = array();
+        $cuentasCcpetUsadasContraCred = array();
         $cuentasCcpetUsadasProy = array();
         $nombreSectores = array();
         $nombreProgramas = array();
@@ -121,6 +122,7 @@
         $cuentasCcpetUsadasIniInv = array();
         $cuentasCcpetUsadasAdInv = array();
         $cuentasCcpetUsadasTrasladoCredInv = array();
+        $cuentasCcpetUsadasTrasladoContraCredInv = array();
 
         $sqlr = "SELECT cuenta, fuente, seccion_presupuestal, vigencia_gasto, medio_pago, valor FROM ccpetinicialgastosfun WHERE vigencia = '$vigencia' $crit1 $crit2 $crit3 ORDER BY cuenta ASC";
         $resp = mysqli_query($linkbd, $sqlr);
@@ -129,22 +131,29 @@
         }
 
         //adicion funcionamiento
-        $sqlrAd = "SELECT cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, valor FROM ccpet_adiciones WHERE vigencia = '$vigencia' $crit1 $crit2 $crit3 AND ( SUBSTRING(cuenta, 1, 3) = '2.1' OR SUBSTRING(cuenta, 1, 3) = '2.2' OR SUBSTRING(cuenta, 1, 3) = '2.4') ORDER BY cuenta ASC";
+        $sqlrAd = "SELECT cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor) FROM ccpet_adiciones WHERE vigencia = '$vigencia' $crit1 $crit2 $crit3 AND ( SUBSTRING(cuenta, 1, 3) = '2.1' OR SUBSTRING(cuenta, 1, 3) = '2.2' OR SUBSTRING(cuenta, 1, 3) = '2.4') GROUP BY cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago ORDER BY cuenta ASC";
         $respAd = mysqli_query($linkbd, $sqlrAd);
         while($rowAd = mysqli_fetch_row($respAd)){
             array_push($cuentasCcpetUsadasAd, $rowAd);
         }
 
         //Traslado credito funcionamiento
-        $sqlrCred = "SELECT cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, valor FROM ccpet_traslados WHERE vigencia = '$vigencia' $crit1 $crit2 $crit3 AND ( SUBSTRING(cuenta, 1, 3) = '2.1' OR SUBSTRING(cuenta, 1, 3) = '2.2' OR SUBSTRING(cuenta, 1, 3) = '2.4') ORDER BY cuenta ASC";
+        $sqlrCred = "SELECT cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor) FROM ccpet_traslados WHERE vigencia = '$vigencia' $crit1 $crit2 $crit3 AND ( SUBSTRING(cuenta, 1, 3) = '2.1' OR SUBSTRING(cuenta, 1, 3) = '2.2' OR SUBSTRING(cuenta, 1, 3) = '2.4') AND tipo='C' GROUP BY cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago ORDER BY cuenta ASC";
         $respCred = mysqli_query($linkbd, $sqlrCred);
         while($rowCred = mysqli_fetch_row($respCred)){
             array_push($cuentasCcpetUsadasCred, $rowCred);
         }
 
+        //Traslado contracredito funcionamiento
+        $sqlrContraCred = "SELECT cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor) FROM ccpet_traslados WHERE vigencia = '$vigencia' $crit1 $crit2 $crit3 AND ( SUBSTRING(cuenta, 1, 3) = '2.1' OR SUBSTRING(cuenta, 1, 3) = '2.2' OR SUBSTRING(cuenta, 1, 3) = '2.4') AND tipo='R' GROUP BY cuenta, fuente, seccion_presupuestal, codigo_vigenciag, medio_pago ORDER BY cuenta ASC";
+        $respContraCred = mysqli_query($linkbd, $sqlrContraCred);
+        while($rowContraCred = mysqli_fetch_row($respContraCred)){
+            array_push($cuentasCcpetUsadasContraCred, $rowContraCred);
+        }
+
 
         //adicion inversion
-        $sqlrProy = "SELECT P2.*, P1.codigo, P1.nombre, P3.id_fuente, P1.idunidadej, P3.vigencia_gasto, P3.medio_pago FROM ccpproyectospresupuesto AS P1, ccpproyectospresupuesto_productos AS P2, ccpproyectospresupuesto_presupuesto AS P3 WHERE P1.vigencia = '$vigencia' AND P1.id = P2.codproyecto AND P1.id=P3.codproyecto AND  P2.indicador = P3.indicador_producto $crit1_inv $crit2_inv $crit3_inv UNION SELECT P4.*, P5.codigo, P5.nombre, P6.fuente, P5.idunidadej, P6.codigo_vigenciag, P6.medio_pago FROM ccpproyectospresupuesto AS P5, ccpproyectospresupuesto_productos AS P4, ccpet_adiciones AS P6 WHERE P5.vigencia = '$vigencia' AND P5.id = P4.codproyecto AND P5.codigo=P6.bpim AND P4.indicador = P6.programatico $crit1_inv_P5 $crit2_inv_P6 $crit3_inv_P6 UNION SELECT P7.*, P8.codigo, P8.nombre, P9.fuente, P8.idunidadej, P9.codigo_vigenciag, P9.medio_pago FROM ccpproyectospresupuesto AS P8, ccpproyectospresupuesto_productos AS P7, ccpet_traslados AS P9 WHERE P8.vigencia = '$vigencia' AND P8.id = P7.codproyecto AND P8.codigo=P9.bpim AND P7.indicador = P9.programatico AND P9.tipo='C' $crit1_inv_P8 $crit2_inv_P9 $crit3_inv_P9 ORDER BY indicador ASC";
+        $sqlrProy = "SELECT P2.*, P1.codigo, P1.nombre, P3.id_fuente, P1.idunidadej, P3.vigencia_gasto, P3.medio_pago FROM ccpproyectospresupuesto AS P1, ccpproyectospresupuesto_productos AS P2, ccpproyectospresupuesto_presupuesto AS P3 WHERE P1.vigencia = '$vigencia' AND P1.id = P2.codproyecto AND P1.id=P3.codproyecto AND  P2.indicador = P3.indicador_producto $crit1_inv $crit2_inv $crit3_inv UNION SELECT P4.*, P5.codigo, P5.nombre, P6.fuente, P5.idunidadej, P6.codigo_vigenciag, P6.medio_pago FROM ccpproyectospresupuesto AS P5, ccpproyectospresupuesto_productos AS P4, ccpet_adiciones AS P6 WHERE P5.vigencia = '$vigencia' AND P5.id = P4.codproyecto AND P5.codigo=P6.bpim AND P4.indicador = P6.programatico $crit1_inv_P5 $crit2_inv_P6 $crit3_inv_P6 UNION SELECT P7.*, P8.codigo, P8.nombre, P9.fuente, P8.idunidadej, P9.codigo_vigenciag, P9.medio_pago FROM ccpproyectospresupuesto AS P8, ccpproyectospresupuesto_productos AS P7, ccpet_traslados AS P9 WHERE P8.vigencia = '$vigencia' AND P8.id = P7.codproyecto AND P8.codigo=P9.bpim AND P7.indicador = P9.programatico $crit1_inv_P8 $crit2_inv_P9 $crit3_inv_P9 ORDER BY indicador ASC";
 
         $respProy = mysqli_query($linkbd, $sqlrProy);
         while($rowProy = mysqli_fetch_row($respProy)){
@@ -166,12 +175,20 @@
             array_push($cuentasCcpetUsadasAdInv, $rowAdInv);
         }
 
-        //Traslados inversion
-        $sqlrTrasladoInv = "SELECT CA.seccion_presupuestal, CA.bpim, CA.fuente, CA.medio_pago, CA.programatico, SUM(CA.valor), CA.codigo_vigenciag FROM ccpet_traslados AS CA WHERE CA.vigencia = '$vigencia' AND CA.bpim!='' $crit1_Ad $crit2_Ad $crit3_Ad GROUP BY CA.seccion_presupuestal, CA.bpim, CA.fuente, CA.medio_pago, CA.programatico";
+        //Traslados credito inversion
+        $sqlrTrasladoInv = "SELECT CA.seccion_presupuestal, CA.bpim, CA.fuente, CA.medio_pago, CA.programatico, SUM(CA.valor), CA.codigo_vigenciag FROM ccpet_traslados AS CA WHERE CA.vigencia = '$vigencia' AND CA.bpim!='' AND CA.tipo = 'C' $crit1_Ad $crit2_Ad $crit3_Ad GROUP BY CA.seccion_presupuestal, CA.bpim, CA.fuente, CA.medio_pago, CA.programatico";
         //$sqlrIniInv = "SELECT CP.idunidadej, CP.codigo, CPD.id_fuente, CPD.medio_pago, CPD.indicador_producto, CPD.valorcsf, CPD.valorssf, CPD.vigencia_gasto FROM ccpproyectospresupuesto AS CP, ccpproyectospresupuesto_presupuesto AS CPD WHERE CP.vigencia = '$vigencia' AND CP.id=CPD.codproyecto";
         $respTrasladoInv = mysqli_query($linkbd, $sqlrTrasladoInv);
         while($rowTrasladoInv = mysqli_fetch_row($respTrasladoInv)){
             array_push($cuentasCcpetUsadasTrasladoCredInv, $rowTrasladoInv);
+        }
+
+        //Traslados contra credito inversion
+        $sqlrTrasladoContraInv = "SELECT CA.seccion_presupuestal, CA.bpim, CA.fuente, CA.medio_pago, CA.programatico, SUM(CA.valor), CA.codigo_vigenciag FROM ccpet_traslados AS CA WHERE CA.vigencia = '$vigencia' AND CA.bpim!='' AND CA.tipo = 'R' $crit1_Ad $crit2_Ad $crit3_Ad GROUP BY CA.seccion_presupuestal, CA.bpim, CA.fuente, CA.medio_pago, CA.programatico";
+        //$sqlrIniInv = "SELECT CP.idunidadej, CP.codigo, CPD.id_fuente, CPD.medio_pago, CPD.indicador_producto, CPD.valorcsf, CPD.valorssf, CPD.vigencia_gasto FROM ccpproyectospresupuesto AS CP, ccpproyectospresupuesto_presupuesto AS CPD WHERE CP.vigencia = '$vigencia' AND CP.id=CPD.codproyecto";
+        $respTrasladoContraInv = mysqli_query($linkbd, $sqlrTrasladoContraInv);
+        while($rowTrasladoContraInv = mysqli_fetch_row($respTrasladoContraInv)){
+            array_push($cuentasCcpetUsadasTrasladoContraCredInv, $rowTrasladoContraInv);
         }
 
         $sqlr = "SELECT * FROM cuentasccpet WHERE version = $maxVersion";
@@ -310,6 +327,7 @@
         $out['cuentasCcpetUsadas'] = $cuentasCcpetUsadas;
         $out['cuentasCcpetUsadasAd'] = $cuentasCcpetUsadasAd;
         $out['cuentasCcpetUsadasCred'] = $cuentasCcpetUsadasCred;
+        $out['cuentasCcpetUsadasContraCred'] = $cuentasCcpetUsadasContraCred;
         $out['cuentasCcpetUsadasProy'] = $cuentasCcpetUsadasProy;
         $out['nombreSectores'] = $nombreSectores;
         $out['nombreProgramas'] = $nombreProgramas;
@@ -327,6 +345,7 @@
         $out['cuentasCcpetUsadasIniInv'] = $cuentasCcpetUsadasIniInv;
         $out['cuentasCcpetUsadasAdInv'] = $cuentasCcpetUsadasAdInv;
         $out['cuentasCcpetUsadasTrasladoCredInv'] = $cuentasCcpetUsadasTrasladoCredInv;
+        $out['cuentasCcpetUsadasTrasladoContraCredInv'] = $cuentasCcpetUsadasTrasladoContraCredInv;
 
     }
 
