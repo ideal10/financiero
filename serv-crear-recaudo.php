@@ -672,25 +672,25 @@
 										break;
 
 									case 7:
-										$acuerdoPago = concepto_cuentasn2('01','AP',10,'01',$fecha);
+										// $acuerdoPago = concepto_cuentasn2('01','AP',10,'01',$fecha);
 
-										for ($i=0; $i < count($acuerdoPago); $i++) 
-										{ 
-											if($acuerdoPago[$i][2] == 'S')
-											{
-												$cuentaAcuerdoPago = $acuerdoPago[$i][0];
-											}
-										}
+										// for ($i=0; $i < count($acuerdoPago); $i++) 
+										// { 
+										// 	if($acuerdoPago[$i][2] == 'S')
+										// 	{
+										// 		$cuentaAcuerdoPago = $acuerdoPago[$i][0];
+										// 	}
+										// }
 
-										$acuerdoPago = $rowDetallesFactura[0] + $saldoAcuerdoPago;
+										// $acuerdoPago = $rowDetallesFactura[0] + $saldoAcuerdoPago;
 
-										$query = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$numeroCuenta', '$documento', '$rowServicio[1]', '$concepto', '', $acuerdoPago, 0, '1', '$año')";
-										mysqli_query($linkbd, $query);
-										break;
+										// $query = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$numeroCuenta', '$documento', '$rowServicio[1]', '$concepto', '', $acuerdoPago, 0, '1', '$año')";
+										// mysqli_query($linkbd, $query);
+										// break;
 
-										$query = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$cuentaAcuerdoPago', '$documento', '$rowServicio[1]', '$concepto', '', 0, $acuerdoPago, '1', '$año')";
-										mysqli_query($linkbd, $query);
-										break;
+										// $query = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$cuentaAcuerdoPago', '$documento', '$rowServicio[1]', '$concepto', '', 0, $acuerdoPago, '1', '$año')";
+										// mysqli_query($linkbd, $query);
+										// break;
 
 									case 10:
 										$sqlServicio = "SELECT interes_moratorio, cc, nombre FROM srvservicios WHERE id = $rowDetallesFactura[3] ";
