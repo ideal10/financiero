@@ -479,12 +479,12 @@ if($_POST[oculto]=='2')
 						}
 						else
 						{
-                            if($_POST[dcoding][$x] == 'P08')
+                            /* if($_POST[dcoding][$x] == 'P08')
                             {
                                 $valordeb=$_POST[dvalores][$x]*($porce/100);
                                 $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) values ('2 $consec','".$cuentaCredito."','".$_POST[tercero]."','".$rowc[5]."','Causacion ".strtoupper($_POST[dncoding][$x])."','',".$valordeb.",'0','1','".$_POST[vigencia]."')";
-                                mysql_query($sqlr,$linkbd);
-                            }
+                                //mysql_query($sqlr,$linkbd);
+                            } */
 							$valorcred=$_POST[dvalores][$x]*($porce/100);
 							$valordeb=0;
 						}
