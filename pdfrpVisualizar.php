@@ -281,7 +281,7 @@ EOD;
 			$this->Cell(20,5,'Valor',1,1,'C',false,0,0,false,'T','C'); */
 
 		$v=$pdf->gety();
-		if($v>=160){ 
+		if($v>=155){ 
 			$pdf->AddPage();
 		}
 
