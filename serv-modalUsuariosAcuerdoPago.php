@@ -34,6 +34,7 @@
 					parent.document.form2.numeroFactura.value = numeroFactura;
 					parent.document.form2.codUsuario.value = codUsuario;
 					parent.document.form2.valorFactura.value = valor2;
+					parent.document.form2.valorFacturaVisible.value = valor;
 					parent.document.form2.valorAbono.value = '';
 					parent.document.form2.valorvl.value = '';
 					parent.document.form2.valorAcuerdo.value = '';
@@ -118,7 +119,7 @@
                             $valor = ceil($valor);
                             $valor = $valor * 100;
                             $valor2 = $valor;
-                            $valor = number_format($valor, 2, ',', '.');	
+                            $valor = number_format($valor, 2, '.', ',');	
 
 							$acuerdoPago = "N";
 

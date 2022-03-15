@@ -81,7 +81,149 @@
 
 			function guardar()
 			{
-                despliegamodalm('visible','4','Esta Seguro de Modificar','1');   
+				var numeroAcuerdo = document.getElementById('numeroAcuerdo').value;
+
+				if(numeroAcuerdo != '')
+				{
+					var codUsuario = document.getElementById('codUsuario').value;
+
+					if(codUsuario != '')
+					{
+						var fecha = document.getElementById('fecha').value;
+
+						if(fecha != '')
+						{
+							var medioRecaudo = document.getElementById('modoRecaudo').value;
+
+							if(medioRecaudo != '-1')
+							{
+								if(medioRecaudo == 'banco')
+								{
+									var cuentaBancaria = document.getElementById('cuentaBancaria').value;
+
+									if(cuentaBancaria != '')
+									{
+										var abono = document.getElementById('valorAbono').value;
+
+										if(abono != '')
+										{
+											var cuotas = document.getElementById('numeroCuotas').value;
+
+											if(cuotas != '')
+											{
+												Swal.fire({
+													icon: 'question',
+													title: 'Seguro que quieres guardar?',
+													showDenyButton: true,
+													confirmButtonText: 'Guardar',
+													denyButtonText: 'Cancelar',
+													}).then((result) => {
+													if (result.isConfirmed) {
+														document.form2.oculto.value='2';
+														document.form2.submit();
+													} else if (result.isDenied) {
+														Swal.fire('Guardar cancelado', '', 'info')
+													}
+												})
+											}
+											else
+											{
+												Swal.fire({
+													icon: 'warning',
+													title: 'Ingrese el número de cuotas para el acuerdo de pago'
+												})	
+											}
+										}
+										else
+										{
+											Swal.fire({
+												icon: 'warning',
+												title: 'Se debe ingresar un abono para realizar el acuerdo de pago'
+											})	
+										}
+									}
+									else
+									{
+										Swal.fire({
+											icon: 'warning',
+											title: 'Cuenta bancaría vacía'
+										})	
+									}
+								}
+								
+								if(medioRecaudo == 'caja')
+								{
+									var abono = document.getElementById('valorAbono').value;
+
+									if(abono != '')
+									{
+										var cuotas = document.getElementById('numeroCuotas').value;
+
+										if(cuotas != '')
+										{
+											Swal.fire({
+												icon: 'question',
+												title: 'Seguro que quieres guardar?',
+												showDenyButton: true,
+												confirmButtonText: 'Guardar',
+												denyButtonText: 'Cancelar',
+												}).then((result) => {
+												if (result.isConfirmed) {
+													document.form2.oculto.value='2';
+													document.form2.submit();
+												} else if (result.isDenied) {
+													Swal.fire('Guardar cancelado', '', 'info')
+												}
+											})
+										}
+										else
+										{
+											Swal.fire({
+												icon: 'warning',
+												title: 'Ingrese el número de cuotas para el acuerdo de pago'
+											})	
+										}
+									}
+									else
+									{
+										Swal.fire({
+											icon: 'warning',
+											title: 'Se debe ingresar un abono para realizar el acuerdo de pago'
+										})	
+									}
+								}
+							}
+							else
+							{
+								Swal.fire({
+									icon: 'warning',
+									title: 'Selecciona el medio de recaudo'
+								})	
+							}
+						}
+						else
+						{
+							Swal.fire({
+								icon: 'warning',
+								title: 'La fecha esta vacío'
+							})	
+						}
+					}
+					else
+					{
+						Swal.fire({
+							icon: 'warning',
+							title: 'Código de usuario vacío'
+						})
+					}
+				}
+				else
+				{
+					Swal.fire({
+						icon: 'warning',
+						title: 'No hay número de acuerdo, contacte a soporte'
+					})
+				}
             }
 
 			function respuestaconsulta(pregunta)
@@ -210,6 +352,8 @@
 					{
 						$valorAcuerdo = $valorFactura - $valorAbono;
 						$_POST['valorAcuerdo'] = $valorAcuerdo;
+						$valorAcuerdo = number_format($valorAcuerdo, 2, '.', ',');
+						$_POST['valorAcuerdoVisible'] = $valorAcuerdo;	
 					}
 				}
 
@@ -219,9 +363,11 @@
 					$numeroDeCuotas = $_POST['numeroCuotas'];
 
 					$valorPorCuotas = $valorAcuerdo / $numeroDeCuotas;
-					$valorPorCuotas = round($valorPorCuotas);
+					$valorPorCuotas = round($valorPorCuotas, 2);
 
 					$_POST['valorCuota'] = $valorPorCuotas;
+					$valorPorCuotas = number_format($valorPorCuotas, 2, '.', ',');
+					$_POST['valorCuotaVisible'] = $valorPorCuotas;
 				}
 
 				if(@$_POST['oculto'] == '5')
@@ -242,7 +388,7 @@
 						{
 							$acuerdoPago = "N";
 
-							$sqlBuscaAcuerdo = "SELECT estado_acuerdo FROM srv_acuerdo_cab WHERE id_cliente = $rowCliente[1] AND estado_acuerdo = 'Activo'";
+							$sqlBuscaAcuerdo = "SELECT estado_acuerdo FROM srv_acuerdo_cab WHERE id_cliente = $rowCliente[0] AND estado_acuerdo = 'Activo'";
 							$rowBuscaAcuerdo = mysqli_num_rows(mysqli_query($linkbd, $sqlBuscaAcuerdo));
 
 							if($rowBuscaAcuerdo != 0)
@@ -267,17 +413,20 @@
 								$_POST['documento'] = $documento;
 								$_POST['numeroFactura'] = $numeroFactura;
 								$_POST['valorFactura'] = $valorFactura;
+								$valorFactura = number_format($valorFactura, 2, '.', ',');
+								$_POST['valorFacturaVisible'] = $valorFactura;
 							}
 							else
 							{
 								echo "
-								<script>
-									Swal.fire({
-										icon: 'warning',
-										title: 'El usuario tiene un acuerdo de pago activo',
-									})
-								</script>
-							";
+									<script>
+										Swal.fire({
+											icon: 'warning',
+											title: 'El usuario tiene un acuerdo de pago activo',
+										})
+									</script>
+								";
+								$_POST['codUsuario'] = '';
 							}
 							
 						}
@@ -288,11 +437,28 @@
 									Swal.fire({
 										icon: 'warning',
 										title: 'Error factura',
-										text: 'La factura tiene pago'
+										text: 'La factura actual de este usuario tiene pago realizado'
 									})
 								</script>
 							";
+
+							$_POST['codUsuario'] = '';
 						}
+
+						// if($rowEstadoFactura[0] == 'A')
+						// {
+						// 	echo "
+						// 		<script>
+						// 			Swal.fire({
+						// 				icon: 'warning',
+						// 				title: 'Error factura',
+						// 				text: 'La factura actual de ese usuario tiene un acuerdo de pago'
+						// 			})
+						// 		</script>
+						// 	";
+
+						// 	$_POST['codUsuario'] = '';
+						// }
 					}
 					else
 					{
@@ -305,6 +471,8 @@
 								})
 							</script>
 						";
+
+						$_POST['codUsuario'] = '';
 					}
 				}
             ?>
@@ -330,7 +498,7 @@
                             </td>
 
 							<td class="tamano01" style="width: 10%;">Código Usuario:</td> 
-							<td style="width: 10%">
+							<td style="width: 15%">
 								<input type="text" name='codUsuario' id='codUsuario' value="<?php echo @$_POST['codUsuario'];?>" style="text-align:center; width: 100%;" class="colordobleclik" ondblclick="despliegamodal('visible', 'usuarios')" onchange="buscaLiquidacion();"/>
 
 								<input type="hidden" name="id_cliente" id="id_cliente" value="<?php echo $_POST['id_cliente'] ?>">
@@ -348,15 +516,6 @@
 						</tr>
 
 						<tr>
-							<td class="tamano01">Recaudo En:</td>
-							<td>
-								<select  name="modoRecaudo" id="modoRecaudo" style="width:100%;" onChange="actualizar()" class="centrarSelect">
-									<option class="aumentarTamaño" value="-1">:: SELECCIONE TIPO DE RECAUDO ::</option>
-									<option class="aumentarTamaño" value="caja" <?php if(@$_POST['modoRecaudo']=='caja') echo "SELECTED"; ?>>Caja</option>
-									<option class="aumentarTamaño" value="banco" <?php if(@$_POST['modoRecaudo']=='banco') echo "SELECTED"; ?>>Banco</option>
-								</select>
-							</td>
-
 							<td class="tamano01" style="width:10%;">Fecha:</td>
 							<td style="width:15%;">
 								<input type="text" name="fecha" id="fecha" value="<?php echo @ $_POST['fecha']?>" onchange="" maxlength="10" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" style="height:30px;text-align:center;width:87%;"/>
@@ -366,6 +525,15 @@
 								</a>
 							</td>
 
+							<td class="tamano01">Recaudo En:</td>
+							<td>
+								<select  name="modoRecaudo" id="modoRecaudo" style="width:100%;" onChange="actualizar()" class="centrarSelect">
+									<option class="aumentarTamaño" value="-1">:: SELECCIONE TIPO DE RECAUDO ::</option>
+									<option class="aumentarTamaño" value="caja" <?php if(@$_POST['modoRecaudo']=='caja') echo "SELECTED"; ?>>Caja</option>
+									<option class="aumentarTamaño" value="banco" <?php if(@$_POST['modoRecaudo']=='banco') echo "SELECTED"; ?>>Banco</option>
+								</select>
+							</td>
+							
 							<?php
 								if (@$_POST['modoRecaudo'] == 'banco')
 								{
@@ -393,7 +561,8 @@
 
 							<td class="tamano01">Valor Factura: </td>
 							<td>
-								<input type="text" name="valorFactura" id="valorFactura" value="<?php echo $_POST['valorFactura'] ?>" style="text-align:center; width: 100%;" readonly>	
+								<input type="text" name="valorFacturaVisible" id="valorFacturaVisible" value="<?php echo $_POST['valorFacturaVisible'] ?>" style="text-align:center; width: 100%;" readonly>
+								<input type="hidden" name="valorFactura" id="valorFactura" value="<?php echo $_POST['valorFactura'] ?>">	
 							</td>
 						</tr>
 
@@ -406,7 +575,8 @@
 
 							<td class="tamano01">Valor Acuerdo: </td>
 							<td>
-								<input type="text" name="valorAcuerdo" id="valorAcuerdo" value="<?php echo $_POST['valorAcuerdo'] ?>" style="text-align:center; width: 100%;" readonly>
+								<input type="text" name="valorAcuerdoVisible" id="valorAcuerdoVisible" value="<?php echo $_POST['valorAcuerdoVisible'] ?>" style="text-align:center; width: 100%;" readonly>
+								<input type="hidden" name="valorAcuerdo" id="valorAcuerdo" value="<?php echo $_POST['valorAcuerdo'] ?>" >
 							</td>
 						</tr>
 
@@ -418,7 +588,8 @@
 
 							<td class="tamano01">Valor de cuota: </td>
 							<td>
-								<input type="text" name="valorCuota" id="valorCuota" value="<?php echo $_POST['valorCuota'] ?>" style="text-align:center; width: 100%;" readonly>
+								<input type="text" name="valorCuotaVisible" id="valorCuotaVisible" value="<?php echo $_POST['valorCuotaVisible'] ?>" style="text-align:center; width: 100%;" readonly>
+								<input type="hidden" name="valorCuota" id="valorCuota" value="<?php echo $_POST['valorCuota'] ?>">
 							</td>
 						</tr>
 					</table>
@@ -554,42 +725,38 @@
 						}
 					}
 
-					// $sqlDetallesCuenta = "SELECT corte, id_servicio, id_tipo_cobro, credito FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND tipo_movimiento = '101' AND credito > 0 AND estado = 'S' ORDER BY id_servicio ASC, id_tipo_cobro ASC";
-					// $resDetallesCuenta = mysqli_query($linkbd, $sqlDetallesCuenta);
-					// while($rowDetallesCuenta = mysqli_fetch_row($resDetallesCuenta))
-					// {
-					// 	$sqlSaldaDeuda = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, estado) VALUES ($rowDetallesCuenta[0], $idCliente, $numeroFactura, '202', '$fecha', $rowDetallesCuenta[1], $rowDetallesCuenta[2], 0, $rowDetallesCuenta[3], 'S')";
-					// 	//mysqli_query($linkbd, $sqlSaldaDeuda);
+					$sqlServicios = "SELECT id FROM srvservicios";
+					$resServicios = mysqli_query($linkbd, $sqlServicios);
+					while($rowServicios = mysqli_fetch_row($resServicios))
+					{
+						$sqlValorXServicio = "SELECT SUM(credito), SUM(debito), corte FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND id_servicio = $rowServicios[0] AND (credito > 0 OR debito > 0) AND tipo_movimiento = '101'";
+						$sqlValorXServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlValorXServicio));
 
-					// 	switch ($rowDetallesCuenta[2]) {
-					// 		case 1:
-					// 			$sqlServicio = "SELECT $cargoFijo, cc, nombre FROM srvservicios WHERE id = $rowDetallesCuenta[1]";
-					// 			$resServicio = mysqli_query($linkbd,$sqlServicio);
-					// 			$rowServicio = mysqli_fetch_row($resServicio);
+						if(($sqlValorXServicio[0] != '' AND $sqlValorXServicio[0] != NULL) || ($sqlValorXServicio[1] != '' AND $sqlValorXServicio[1] != NULL))
+						{
+							$valorServicio = $sqlValorXServicio[0] - $sqlValorXServicio[1];
 
-					// 			$concepto = concepto_cuentasn2($rowServicio[0],'SS',10,$rowServicio[1],$fecha);
-
-					// 			$valorcf = $saldoCargoFijo + $rowDetallesCuenta[3];
-								
-					// 			for ($i=0; $i < count($concepto); $i++) 
-					// 			{ 
-					// 				if($concepto[$i][2] == 'S')
-					// 				{
-					// 					$cuentaDebito = $concepto[$i][0];
-					// 				}
-					// 			}
-
-					// 			$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ($codigoComprobante $codAcuerdo, $cuentaAcuerdoPago, $documento, '$rowServicio[1]', 'Acuerdo de pago, salda deuda cargo fijo numero factura $numeroFactura', '', $valorcf, 0, '1', '$año')";
-					// 			echo $sqlr;
-					// 			//mysqli_query($linkbd,$sqlr);
-
-					// 		break;
-							
-					// 	}						
-					// }
-
+							$valorServicio = round($valorServicio, 2, PHP_ROUND_HALF_UP);
+	
+							$abonoValorServicio = ($valorServicio / $valorFactura) * $valorAbono;
+	
+							$valorServicioMenosAbono = $valorServicio - $abonoValorServicio;
+	
+							$valorServicioMenosAbono = round($valorServicioMenosAbono, 2, PHP_ROUND_HALF_UP);
+	
+							$valorCuotaServicio = $valorServicioMenosAbono / $numeroCuotas;
+	
+							$valorCuotaServicio = round($valorCuotaServicio, 2, PHP_ROUND_HALF_UP);
+	
+							$sqlAcuerdoDet = "INSERT INTO srv_acuerdo_det (codigo_acuerdo, id_servicio, valor_cuota_servicio) VALUES ($codAcuerdo, $rowServicios[0], $valorCuotaServicio)";
+							mysqli_query($linkbd, $sqlAcuerdoDet);
+	
+							$sqlSaldaFactura = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, estado) VALUES ($sqlValorXServicio[2], $idCliente, $numeroFactura, '202', '$fecha', $rowServicios[0], 12, 0, $valorServicio, 'S')";
+							mysqli_query($linkbd, $sqlSaldaFactura);
+						}	
+					}	
+					
 					$sqlCambiaEstado = "UPDATE srvcortes_detalle SET estado_pago = 'A' WHERE numero_facturacion = $numeroFactura";
-
 					if (mysqli_query($linkbd,$sqlCambiaEstado))
 					{
 						echo "
