@@ -5180,22 +5180,23 @@ function nombrefuncionario($codigo)
 	}
 	function buscarfirmaspdf($tipo,$fecha,$tercero,$documento)
 	{
-		$x=0;
-		$linkbd=conectar_v7();
-		$sqlr="SELECT funcionario,nomcargo FROM firmaspdf_det WHERE idfirmas='$tipo,' AND estado ='S' AND fecha < '$fecha' ORDER BY orden";
-		$res=mysqli_query($linkbd,$sqlr);
-		while($row=mysqli_fetch_row($res))
+		$x = 0;
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas = '$tipo,' AND estado = 'S' AND fecha < '$fecha' ORDER BY orden";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($row = mysqli_fetch_row($res))
 		{
-			if ($row[0]=='BENEFICIARIO')
+			if ($row[0] == 'BENEFICIARIO')
 			{
 				
-				$firmas[0][]=strtoupper($tercero).' CC/NIT '.$documento;
-				$firmas[1][]=$row[1];
+				$firmas[0][] = strtoupper($tercero).' CC/NIT '.$documento;
+				$firmas[1][] = $row[1];
 			}
 			else
 			{
-				$firmas[0][]=$row[0];
-				$firmas[1][]=$row[1];
+				$firmas[0][] = $row[0];
+				$firmas[1][] = $row[1];
 			}
 		}
 		return $firmas;

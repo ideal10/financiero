@@ -11,7 +11,7 @@
 	{
 		public function Header()//Cabecera de página
 		{
-			$linkbd=conectar_v7();
+			$linkbd =conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res=mysqli_query($linkbd,$sqlr);
@@ -228,8 +228,8 @@ EOD;
 	}
 	$pdf->ln(10);
 	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
-	$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
-	$firmas=buscarfirmaspdf('2',$fechaf,$_POST['ntercero'],$_POST['tercero']);
+	$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
+	$firmas = buscarfirmaspdf('2',$fechaf,$_POST['ntercero'],$_POST['tercero']);
 	for($x=0;$x<count($firmas[0]);$x++)
 	{
 		$pdf->ln(14);
