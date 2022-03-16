@@ -515,22 +515,24 @@
 								while($rowc=mysql_fetch_row($resc))
 		 						{
 			  						$porce=$rowi[5];
-                                    $valorcred=0;
+                                    //$valorcred=0;
 									if($rowc[6]=='S')
 			  						{
 										$valordeb=$_POST[dvalores][$x]*($porce/100);
+
+										$valorcred=0;
 
                                         $cuentaCredito = $rowc[4];
 
 			 						}
 			  						else
 			   						{
-                                        if($_POST[dcoding][$x] == 'P08')
+                                        /* if($_POST[dcoding][$x] == 'P08')
                                         {
                                             $valordeb=$_POST[dvalores][$x]*($porce/100);
                                             $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) values ('2 $consec','".$cuentaCredito."','".$_POST[tercero]."','".$rowc[5]."','Causacion ".strtoupper($_POST[dncoding][$x])."','',".$valordeb.",'0','1','".$_POST[vigencia]."')";
-                                            mysql_query($sqlr,$linkbd);
-                                        }
+                                            //mysql_query($sqlr,$linkbd);
+                                        } */
 
 										$valorcred=$_POST[dvalores][$x]*($porce/100);
 										$valordeb=0;				   
