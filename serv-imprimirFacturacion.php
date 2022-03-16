@@ -289,6 +289,30 @@
 									$rowconsumo = mysqli_fetch_row($resconsumo);
 									echo "<input type='hidden' name='consumocliente[$x]' id='consumocliente[$x]' value='$rowconsumo[0]'/>";
 
+									$sqlobservacion = "SELECT observacion FROM srvlectura WHERE id_servicio = '1' AND id_cliente = '$rowdet[3]' AND corte = ".$_POST['idCorte'];
+									$resobservacion = mysqli_query($linkbd,$sqlobservacion);
+									$rowobservacion = mysqli_fetch_row($resobservacion);
+
+									echo "<input type='hidden' name='observacion[$x]' id='observacion[$x]' value='$rowobservacion[0]'/>";
+
+									$sqlAcuerdoPago = "SELECT valor_cuota, valor_acuerdo, valor_liquidado FROM srv_acuerdo_cab WHERE id_cliente = '$rowdet[3]'";
+									$resAcuerdoPago = mysqli_query($linkbd,$sqlAcuerdoPago);
+									$rowAcuerdoPago = mysqli_fetch_row($resAcuerdoPago);
+
+									if($rowAcuerdoPago[0] != '')
+									{
+										$valorCuota = $rowAcuerdoPago[0];
+										$saldoPendiente = $rowAcuerdoPago[1] - $rowAcuerdoPago[2];
+									}
+									else
+									{
+										$valorCuota = 0;
+										$saldoPendiente = 0;
+									}
+
+									echo "<input type='hidden' name='valorCuota[$x]' id='valorCuota[$x]' value='$valorCuota'/>";
+									echo "<input type='hidden' name='saldoPendiente[$x]' id='saldoPendiente[$x]' value='$saldoPendiente'/>";
+
 									$sqlLectura = "SELECT GROUP_CONCAT(lectura_medidor ORDER BY corte DESC SEPARATOR '<->') FROM srvlectura WHERE id_servicio = '1' AND id_cliente = '$rowdet[3]' AND corte <= ".$_POST['idCorte'];
 									$resLectura = mysqli_query($linkbd,$sqlLectura);
 									$rowLectura = mysqli_fetch_row($resLectura);

@@ -560,8 +560,8 @@
 
 							<td class="tamano01">Valor Factura: </td>
 							<td>
-								<input type="text" name="valorFacturaVisible" id="valorFacturaVisible" value="<?php echo $_POST['valorFacturaVisible'] ?>" style="text-align:center; width: 100%;">
-								<input type="text" name="valorFactura" id="valorFactura" value="<?php echo $_POST['valorFactura'] ?>" >	
+								<input type="text" name="valorFacturaVisible" id="valorFacturaVisible" value="<?php echo $_POST['valorFacturaVisible'] ?>" style="text-align:center; width: 100%;" readonly>
+								<input type="hidden" name="valorFactura" id="valorFactura" value="<?php echo $_POST['valorFactura'] ?>" >	
 							</td>
 						</tr>
 

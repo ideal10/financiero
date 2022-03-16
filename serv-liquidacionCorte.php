@@ -913,7 +913,7 @@
 
 										if($rowAcuerdoPago[0] != '')
 										{
-											$sqlDetalleCuotaServicio = "SELECT valor_cuota_servicio FROM srv_acuerdo_det WHERE codigo_acuerdo = $rowAcuerdoPago[0]";
+											$sqlDetalleCuotaServicio = "SELECT valor_cuota_servicio FROM srv_acuerdo_det WHERE codigo_acuerdo = $rowAcuerdoPago[0] AND id_servicio = $rowAsignacionServicio[0]";
 											$rowDetalleCuotaServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlDetalleCuotaServicio));
 
 											$id_cliente[] 		  = $rowCliente[0];
@@ -1235,7 +1235,7 @@
 									$estadoAcuerdo = "Finalizado";
 								}
 
-								$query = "UPDATE srv_acuerdo_cab SET cuotas_liquidadas = $cuotaActual, valor_liquidado = $totalCuotas, estado_acuerdo = '$estadoAcuerdo' WHERE codigo_acuerdo = $codigoAcuerdo";
+								$query = "UPDATE srv_acuerdo_cab SET cuotas_liquidadas = $cuotaActual, valor_liquidado = $valorLiquidado, estado_acuerdo = '$estadoAcuerdo' WHERE codigo_acuerdo = $codigoAcuerdo";
 								mysqli_query($linkbd, $query);
 							}
 

@@ -39,6 +39,7 @@
 	$yy=0;
 	$xx=0;
 	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	for($numfac = $_POST['facturaInicial']; $numfac<=$_POST['facturaFinal']; $numfac++)
 	{
 		$pdf->AddPage();
@@ -67,6 +68,21 @@
 			
 			$promedio = 0;
 			$divprom = 0;
+
+			$sql = "SELECT descripcion FROM srv_tipo_observacion WHERE codigo_observacion = '".$_POST['observacion'][$numfac]."'";
+			$row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+
+			if($row[0] != '')
+			{
+				$observacion = $row[0];
+			}
+			else
+			{
+				$observacion = 'MEDICION NORMAL';
+			}
+
+			$valor_ap = $_POST['valorCuota'][$numfac];
+			$saldo_ap = $_POST['saldoPendiente'][$numfac];
 
 			$consumott = explode('<->', $_POST['consumocliente'][$numfac]);
 			if($consumott[0]!=''){$consumo1 = $consumott[0];}
@@ -548,7 +564,7 @@
 			$ase_total = $ase_cf_valor +$ase_cv_valor;
 
 			$total_servicios = $acu_total + $alc_total + $ase_total;
-			$total_factura = $total_servicios + $saldosOtrosPagos;
+			$total_factura = $total_servicios + $saldosOtrosPagos + $valor_ap;
 			$fechap = explode('-', $_POST['fechalimite']);
 			$fecha_limite = "$fechap[2]/$fechap[1]/$fechap[0]";
 			//codigo barras
@@ -608,10 +624,6 @@
 			$val_tfa = 0;
 			$val_cva = 178205.86;
 			$val_tfn = 0;
-			
-			$valor_ap = 0;
-			$saldo_ap = 0;
-
 		}
 		//cuadro 1 
 		{
@@ -958,7 +970,7 @@
 			$pdf->SetFont('helvetica', 'B', 7);
 			
 			$pdf->SetX(55+$xx);
-			$pdf->Cell(40,0,'LECTURA NORMAL','',0,'L',false,0,0,false,'T','C');
+			$pdf->Cell(40,0,$observacion,'',0,'L',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', '', 7);
 			$pdf->Cell(37,0,$lectura2,'',0,'C',false,0,0,false,'T','C');
 			$pdf->Cell(37,0,$lectura1,'',0,'C',false,0,0,false,'T','C');
