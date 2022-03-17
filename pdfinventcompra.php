@@ -2,19 +2,22 @@
 //V 1000 12/12/16 
 require('fpdf.php');
 require('comun.inc');
+require('funciones.inc');
 session_start();
-$nomuser=$_SESSION[usuario];
+$nomuser=$_SESSION['usuario'];
 date_default_timezone_set("America/Bogota");
 $linkbd=conectar_bd();
+$linkbd_v7 = conectar_v7();
 //*****las variables con los contenidos***********
 //**********pdf*******
 //$pdf=new FPDF('P','mm','Letter'); 
 class PDF extends FPDF{
 	//Cabecera de página
 	function Header(){	
+		$linkbd_v7 = conectar_v7();
 		$sqlr="select *from configbasica where estado='S'";
-		$res=mysql_query($sqlr,$linkbd);
-		while($row=mysql_fetch_row($res)){
+		$res=mysqli_query($linkbd_v7, $sqlr);
+		while($row=mysqli_fetch_row($res)){
 	  		$nit=$row[0];
   			$rs=$row[1];
  		}
@@ -27,28 +30,28 @@ class PDF extends FPDF{
     	$this->Cell(50,38,'','R',0,'C'); 
 		$this->SetY(31);
     	$this->Cell(0.1);
-    	$this->Cell(50,5,''.$rs,0,0,'C'); 
+    	$this->Cell(50,15,''.$rs,0,0,'C'); 
 		$this->SetFont('Arial','B',8);
 		$this->SetY(35);
     	$this->Cell(0.1);
-    	$this->Cell(50,5,''.$nit,0,0,'C'); //Cuadro Izquierda
+    	$this->Cell(50,15,''.$nit,0,0,'C'); //Cuadro Izquierda
 //*****************************************************************************************************************************
 		$this->SetFont('Arial','B',14);
 		$this->SetY(7);
 	    $this->Cell(50.1);
-		if($_POST[tipomov]==1){
+		if($_POST['tipomov']==1){
 			$this->Cell(149,20,'Entrada de almacen',0,1,'C'); 
 		}
 		else{
-			if($_POST[tipomov]==2){
+			if($_POST['tipomov']==2){
 				$this->Cell(149,31,'Salida',0,1,'C');
 			}
 			else{
-				if($_POST[tipomov]==3){
+				if($_POST['tipomov']==3){
 					$this->Cell(149,31,'Reversion de Entrada',0,1,'C');
 				}else{
-					if($_POST[tipomov]==4){
-						$this->Cell(149,31,'Reversion de Salida'.$_POST[tipomov],0,1,'C');
+					if($_POST['tipomov']==4){
+						$this->Cell(149,31,'Reversion de Salida'.$_POST['tipomov'],0,1,'C');
 					}
 				}
 			}
@@ -56,13 +59,13 @@ class PDF extends FPDF{
 
 		$this->SetY(8);
     	$this->Cell(50.1);
-	    $this->Cell(149,20,''.$_POST[ntipoentra],0,0,'C'); 
+	    $this->Cell(149,20,''.$_POST['ntipoentra'],0,0,'C'); 
 //************************************
 	    $this->SetFont('Arial','B',10);
 	
 		$this->SetY(27);
 		$this->Cell(50.2);
-		$this->multiCell(209.5,4,''.$_POST[nombre],'T','L');
+		$this->multiCell(209.5,4,''.$_POST['nombre'],'T','L');
 	
 		$this->SetY(10);
     	$this->Cell(222.1);
@@ -72,49 +75,94 @@ class PDF extends FPDF{
 	
 		$this->SetY(12);
 		$this->Cell(223);
-		$this->Cell(35,5,'NUMERO : '.$_POST[numero],0,0,'L');
+		$this->Cell(35,5,'NUMERO : '.$_POST['numero'],0,0,'L');
 
 		$this->SetY(16);
 		$this->Cell(223);
-		$this->Cell(35,5,'SOLICITUD : '.$_POST[docum],0,0,'L');
+		$this->Cell(35,5,'SOLICITUD : '.$_POST['docum'],0,0,'L');
 	
 		$this->SetY(20);
 	    $this->Cell(223);
-		$this->Cell(35,5,'FECHA: '.date('d-m-Y',strtotime($_POST[fecha])),0,0,'L');
+		$this->Cell(35,5,'FECHA: '.date('d-m-Y',strtotime($_POST['fecha'])),0,0,'L');
 
 		$this->SetY(27);
 		$this->Cell(50.2);
 
 		$this->MultiCell(110.7,4,'',0,'L');		
+
+		$this->ln(4);
+
+		$fec = explode("-", $_POST['fecha']);
+
+		$sqlr = "SELECT tercero FROM ccpetrp WHERE consvigencia = '$_POST[docum]' AND vigencia = $fec[0] ";
+		$res = mysqli_query($linkbd_v7, $sqlr);
+		$row = mysqli_fetch_row($res);
+
+		$nresul=buscatercero($row[0]);
+
+		$sqlrTer = "SELECT direccion, depto, mnpio FROM terceros  WHERE cedulanit = '$row[0]'";
+		$resTer = mysqli_query($linkbd_v7, $sqlrTer);
+		$rowTer = mysqli_fetch_row($resTer);
+
+		$this->SetFont('Arial','B',10);
+		$this->Cell(30,34,'Proveedor: ',0,0,'L');
+		$this->SetFont('Arial','',10);
+		$this->Cell(125,34,$nresul,0,0,'L');
+		
+		$this->ln(2);
+		$this->SetFont('Arial','B',10);
+		$this->Cell(30,40,'Nit/Cedula: ',0,0,'L');
+		$this->SetFont('Arial','',10);
+		$this->Cell(125,40,$row[0],0,0,'L');
+
+
+		$this->ln(2);
+		$this->SetFont('Arial','B',10);
+		$this->Cell(30,46,'Direccion: ',0,0,'L');
+		$this->SetFont('Arial','',10);
+		$this->Cell(125,46,$rowTer[0],0,0,'L');
+
+		$sqlrCiudad = "SELECT nom_mnpio FROM danemnpio WHERE danedpto = '$rowTer[1]' AND danemnpio = '$rowTer[2]'";
+		$resCiudad = mysqli_query($linkbd_v7, $sqlrCiudad);
+		$rowCiudad = mysqli_fetch_row($resCiudad);
+
+		$this->ln(2);
+		$this->SetFont('Arial','B',10);
+		$this->Cell(30,52,'Ciudad: ',0,0,'L');
+		$this->SetFont('Arial','',10);
+		$this->Cell(125,52,$rowCiudad[0],0,0,'L');
+
+		
 	
 //********************************************************************************************************************************
-		$this->line(10.1,52,269,52);
-		$this->RoundedRect(10,53, 260, 9, 1.2,'' );	
+		$this->ln(14);
+		$this->line(10.1,72,269,72);
+		$this->RoundedRect(10,73, 260, 9, 1.2,'' );	
         $this->SetFont('Arial','B',9);
         $this->SetY(55);
-    	$this->Cell(15,5,'Item ',0,0,'C'); 
+    	$this->Cell(15,45,'Item ',0,0,'C'); 
 		$this->SetY(55);
     	$this->Cell(7);
-    	$this->Cell(30,5,'UNSPSC ',0,0,'C'); 
+    	$this->Cell(30,45,'UNSPSC ',0,0,'C'); 
 		$this->SetY(55);
    		$this->Cell(26);
-		$this->Cell(55,5,'Codigo Articulo',0,0,'C');
+		$this->Cell(55,45,'Codigo Articulo',0,0,'C');
 		$this->SetY(55);
    		$this->Cell(80.1);
-		$this->Cell(41,5,'Nombre del Articulo',0,0,'C');
+		$this->Cell(41,45,'Nombre del Articulo',0,0,'C');
 		$this->SetY(55);
    		$this->Cell(110.1);
-		$this->Cell(75,5,'Cantidad',0,0,'C');			
+		$this->Cell(75,45,'Cantidad',0,0,'C');			
 		$this->SetY(55);
    		$this->Cell(155.1);
-		$this->Cell(31,5,'U. Medida',0,0,'C');
+		$this->Cell(31,45,'U. Medida',0,0,'C');
 		$this->SetY(55);
    		$this->Cell(182.1);
-		$this->Cell(31,5,'Vr.Unitario',0,0,'C');
+		$this->Cell(31,45,'Vr.Unitario',0,0,'C');
 		$this->SetY(55);
        	$this->Cell(198);
-		$this->Cell(62,5,'Vr.Total',0,0,'C');
-		$this->line(10.1,63,269,63);
+		$this->Cell(62,45,'Vr.Total',0,0,'C');
+		$this->line(10.1,83,269,83);
 		$this->ln(4);
 //********************************************************************************************************************************
 	}
@@ -143,7 +191,7 @@ $res=mysql_query($sql, $linkbd);
 $cant=0;
 $cont=1;
 while($row=mysql_fetch_array($res)){
-
+	$pdf->ln(20);
 	$v=$pdf->gety();
     if($v>=160){
         $pdf->AddPage();
@@ -160,14 +208,19 @@ while($row=mysql_fetch_array($res)){
 	$cant=$row[3];
 	if($cant==0)
 		$cant=$row[4];
+	
+	
+	$pdf->SetY($v);
     $pdf->Cell(2);
     $pdf->Cell(15,4,$cont,0,0,'L',1);//descrip
     $pdf->Cell(30,4,$row[0],0,0,'L',1);//descrip
     $pdf->Cell(30,4,$row[1],0,0,'L',1);//descrip
 	$pdf->MultiCell(63,4,$row[2],0,'L',true);//descrip
-	$w=$pdf->gety();
+	
+	
 	$pdf->SetY($v);
 	$pdf->SetX(155);
+	
 	$pdf->Cell(24,4,$cant,0,0,'L',1);//descrip
 	$pdf->Cell(8,4,$row[7],0,0,'R',1);//descrip
     $pdf->Cell(30,4,number_format($row[5]),0,0,'R',1);//descrip
@@ -175,6 +228,7 @@ while($row=mysql_fetch_array($res)){
 	$total=$total+$row[6];		
     $con=$con+1;
 	$cont+=1;
+	$w=$pdf->gety();
 	$pdf->SetY($w);
 }
 $pdf->ln(4);
@@ -231,7 +285,7 @@ if($_POST[tipomov]==1)
 	$pdf->line(160,$w+4,225,$w+4);
     $pdf->ln(5.5);
 
-	for($x=0; $x<$_GET[beneficiario];$x++)
+	for($x=0; $x<$_GET['beneficiario'];$x++)
 	{
 		$v=$pdf->gety();
 		if($v>=160){
@@ -320,7 +374,7 @@ else
 	$pdf->line(160,$w+4,225,$w+4);
     $pdf->ln(5.5);
 
-	$contabene = $_GET[beneficiario]-1;
+	$contabene = $_GET['beneficiario']-1;
 	for($z=0; $z<$contabene;$z++)
 	{
 		$v=$pdf->gety();
