@@ -272,7 +272,7 @@
 
                 <div class="row">
 					<div class="col-12">
-						<h6 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #559CFC; color:white">.: Tipo de Movimiento Disponibilidad Presupuestal</h6>
+						<h6 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #559CFC; color:white">.: Tipo de Movimiento Registro Presupuestal</h6>
 					</div>
 				</div>
 
