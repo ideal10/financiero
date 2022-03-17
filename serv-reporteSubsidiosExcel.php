@@ -180,14 +180,15 @@
             ->setCellValueExplicit ("B$i", $_POST['totUsuarios1'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
             ->setCellValueExplicit ("C$i", $_POST['totalTarifaCobrada1'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
             ->setCellValueExplicit ("D$i", $_POST['totSubsidio1'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("E$i", $_POST['total1'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
-            $objPHPExcel->getActiveSheet()->getStyle("A$i:E$i")->applyFromArray($styleArray);
+            ->setCellValueExplicit ("E$i", $_POST['totContribucion1'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("F$i", $_POST['total1'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+            $objPHPExcel->getActiveSheet()->getStyle("A$i:F$i")->applyFromArray($styleArray);
             $i++;
         }
 
         if($tablaPorServicio == 1){
 
-            $objPHPExcel->getActiveSheet()->mergeCells("A$i:E$i");
+            $objPHPExcel->getActiveSheet()->mergeCells("A$i:F$i");
             $objPHPExcel->setActiveSheetIndex(0)->setCellValue("A$i", 'REPORTE SUBSIDIO PERIODO DE FACTURACION: '.$_POST['corte'].' - '.$_POST['nombreServ1'][$ij]);
             $objFont=$objPHPExcel->getActiveSheet()->getStyle("A$i")->getFont();
             $objFont->setName('Courier New');
@@ -206,19 +207,20 @@
                 -> setRGB ('A6E5F3');
             $i+=1;
             $objPHPExcel-> getActiveSheet ()
-                -> getStyle ("A$i:E$i")
+                -> getStyle ("A$i:F$i")
                 -> getFill ()
                 -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
                 -> getStartColor ()
                 -> setRGB ('A6E5F3');
 
-            $objPHPExcel->getActiveSheet()->getStyle("A$i:E$i")->applyFromArray($borders);
+            $objPHPExcel->getActiveSheet()->getStyle("A$i:F$i")->applyFromArray($borders);
             $objPHPExcel->setActiveSheetIndex(0)
                 ->setCellValue("A$i", 'Clase de uso')
                 ->setCellValue("B$i", 'Usuarios')
                 ->setCellValue("C$i", 'Valor Total Tarifa Cobrada')
-                ->setCellValue("D$i", 'Valor Subsidio / Contribución Facturaci&oacute;n de consumo')
-                ->setCellValue("E$i", 'Valor a pagar (Diferencia Sub. menos Cont.)');
+                ->setCellValue("D$i", 'Valor Subsidio')
+                ->setCellValue("E$i", 'Contribución Facturaci&oacute;n de consumo')
+                ->setCellValue("F$i", 'Valor a pagar (Diferencia Sub. menos Cont.)');
 
             $serv = $_POST['servicio1'][$ij];
 			$tablaPorServicio = 0;
@@ -232,7 +234,8 @@
             ->setCellValueExplicit ("B$i", $_POST['rowCargoFijo1'][$ij], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
             ->setCellValueExplicit ("C$i", $_POST['totalTarifaCobradaD1'][$ij], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
             ->setCellValueExplicit ("D$i", $_POST['subsidio1'][$ij], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("E$i", $_POST['servicio1'][$ij], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+            ->setCellValueExplicit ("E$i", $_POST['contribucion1'][$ij], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("F$i", '', PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 
         $i++;
         
@@ -242,8 +245,9 @@
             ->setCellValueExplicit ("B$i", $_POST['totUsuarios1'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
             ->setCellValueExplicit ("C$i", $_POST['totalTarifaCobrada1'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
             ->setCellValueExplicit ("D$i", $_POST['totSubsidio1'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("E$i", $_POST['total1'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
-            $objPHPExcel->getActiveSheet()->getStyle("A$i:E$i")->applyFromArray($styleArray);
+            ->setCellValueExplicit ("E$i", $_POST['totContribucion1'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("F$i", $_POST['total1'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+            $objPHPExcel->getActiveSheet()->getStyle("A$i:F$i")->applyFromArray($styleArray);
             $i++;
         }
     }
@@ -254,6 +258,7 @@
 	$objPHPExcel->getActiveSheet()->getColumnDimension('C')->setWidth(20);
 	$objPHPExcel->getActiveSheet()->getColumnDimension('D')->setWidth(20);
 	$objPHPExcel->getActiveSheet()->getColumnDimension('E')->setWidth(20);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('F')->setWidth(30);
 
 	$objPHPExcel->getActiveSheet()->setTitle('Subsidios');
 	header('Content-Type: application/vnd.ms-excel');
