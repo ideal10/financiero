@@ -366,7 +366,8 @@
 										<td>Clase de uso </td>
 										<td>Usuarios</td>
 										<td>Valor Total Tarifa Cobrada</td>
-										<td>Valor Subsidio / Contribución Facturaci&oacute;n de consumo</td>
+										<td>Valor Subsidio </td>
+										<td>Contribución Facturaci&oacute;n de consumo</td>
 										<td>Valor a pagar (Diferencia Sub. menos Cont.)</td>
 										
 										
@@ -384,6 +385,7 @@
 										<input type='hidden' name='rowCargoFijo1[]' value='$rowCargoFijo[0]'>
 										<input type='hidden' name='totalTarifaCobradaD1[]' value='$totalTarifaCobradaD'>
 										<input type='hidden' name='subsidio1[]' value='$subsidio'>
+										<input type='hidden' name='contribucion1[]' value='$contribucion[0]'>
 										<input type='hidden' name='servicio1[]' value='$rowConsumoM3[0]'>
 										<input type='hidden' name='nombreServ1[]' value='$rowConsumoM3[1]'>
 									";
@@ -393,6 +395,7 @@
 										<td><?php echo $rowCargoFijo[0] ?></td>
 										<td><?php echo $totalTarifaCobradaD ?></td>
 										<td><?php echo $subsidio ?></td>
+										<td><?php echo $contribucion ?></td>
 										<td><?php echo '' ?></td>
 									</tr>
 									<?php
@@ -416,6 +419,7 @@
 										<input type='hidden' name='totUsuarios1[$contador]' value='$totUsuarios'>
 										<input type='hidden' name='totalTarifaCobrada1[$contador]' value='$totalTarifaCobrada'>
 										<input type='hidden' name='totSubsidio1[$contador]' value='$totSubsidio'>
+										<input type='hidden' name='totContribucion1[$contador]' value='$totContribucion'>
 										<input type='hidden' name='total1[$contador]' value='$total'>
 									";
 
@@ -426,6 +430,7 @@
 										<td><?php echo $totUsuarios ?></td>
 										<td><?php echo $totalTarifaCobrada ?></td>
 										<td><?php echo $totSubsidio ?></td>
+										<td><?php echo $totContribucion ?></td>
 										<td><?php echo $total ?></td>
 									</tr>
 									<?php
