@@ -3,8 +3,9 @@
 	require"comun.inc";
 	require"funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_bd();
+	$linkbd_7=conectar_v7();
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -33,15 +34,15 @@
 	<body>
 		<form name="form2" method="post">
         	<?php
-				if($_POST[oculto]=="")
+				if($_POST['oculto']=="")
 				{
-					$_POST[numpos]=0;
-					$_POST[numres]=10;
-					$_POST[nummul]=0;
+					$_POST['numpos']=0;
+					$_POST['numres']=10;
+					$_POST['nummul']=0;
 				}
-				if($_GET[bodega])
+				if($_GET['bodega'])
 				{
-					$_POST[bodega] = $_GET[bodega];
+					$_POST['bodega'] = $_GET['bodega'];
 				}
 			?>
  			<table  class="inicio ancho" style="width:99.4%;" >
@@ -51,32 +52,32 @@
                 </tr>
      			<tr>
                 	<td class="saludo1" style="width:2cm;">:: C&oacute;digo:</td>
-                    <td style="width:15%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo];?>" style="width:100%;"/></td>
+                    <td style="width:15%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo'];?>" style="width:100%;"/></td>
         			<td class="saludo1" style="width:2cm;">:: Nombre:</td>
         			<td>
-                    	<input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre];?>" style="width:65%"/>&nbsp;
+                    	<input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style="width:65%"/>&nbsp;
                         <em class="botonflecha" name="Submit" onClick="document.form2.submit();">Buscar</em>
                     </td>
  				</tr>
  			</table>
             <input type="hidden" name="oculto" id="oculto" value="1"/>
-            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-       		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-         	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
-         	<input type="hidden" name="bodega" id="bodega" value="<?php echo $_POST[bodega];?>"/>
+            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+       		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+         	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
+         	<input type="hidden" name="bodega" id="bodega" value="<?php echo $_POST['bodega'];?>"/>
             <div class="subpantallac" style="height:87%; width:99.1%; overflow-x:hidden;">
 			<?php
  					$co='saludo1a';
  					$co2='saludo2';
 					$crit1="";
                     $crit2="";
-					if ($_POST[codigo]!=""){$crit1="AND concat_ws('', grupoinven, codigo) LIKE '%$_POST[codigo]%'";}
-                    if ($_POST[nombre]!=""){$crit2="AND nombre LIKE '%$_POST[nombre]%'";}
+					if ($_POST['codigo']!=""){$crit1="AND concat_ws('', grupoinven, codigo) LIKE '%$_POST[codigo]%'";}
+                    if ($_POST['nombre']!=""){$crit2="AND nombre LIKE '%$_POST[nombre]%'";}
 
 					$sqlr="SELECT * FROM almarticulos WHERE estado='S' $crit1 $crit2 ORDER BY length(grupoinven),grupoinven ASC, length(codigo),codigo ASC";
-					$resp=mysql_query($sqlr,$linkbd);
+					$resp=mysqli_query($linkbd_7, $sqlr);
 
-					if($_POST[numpos]==0)
+					if($_POST['numpos']==0)
 					{
 						$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
 						$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
@@ -97,13 +98,13 @@
 							<td class='titulos2' style='width:8%'>Unidad</td>
 							<td class='titulos2' style='width:8%'>CC</td>
 						</tr>";
-					while($row=mysql_fetch_row($resp))
+					while($row=mysqli_fetch_row($resp))
   					{
 						$sqlr1="SELECT nombre FROM productospaa  WHERE codigo='$row[2]' AND tipo='5'";
- 						$row1 =mysql_fetch_row(mysql_query($sqlr1,$linkbd));
+ 						$row1 =mysqli_fetch_row(mysqli_query($linkbd_7, $sqlr1));
 						$codUNSPSC="$row[2] - $row1[0]";
 						$sqlr2="SELECT nombre FROM almgrupoinv WHERE codigo='$row[3]'";
-						$row2 =mysql_fetch_row(mysql_query($sqlr2,$linkbd));
+						$row2 =mysqli_fetch_row(mysqli_query($linkbd_7, $sqlr2));
 						$grupinv="$row2[0]";
 						$codart="$row[3]$row[0]";
 						$unprinart=almconculta_um_principal($codart);
@@ -115,16 +116,16 @@
 						{*/
 							$nombreBodega = '';
 							$sqlrBodegas="SELECT * FROM almbodegas WHERE estado='S' AND id_cc = '$_POST[bodega]' ORDER BY id_cc";
-							$respBodegas = mysql_query($sqlrBodegas,$linkbd);
-							$rowBodegas =mysql_fetch_row($respBodegas);
+							$respBodegas = mysqli_query($linkbd_7, $sqlrBodegas);
+							$rowBodegas =mysqli_fetch_row($respBodegas);
 							$nombreBodega = $rowBodegas[0]." - ".$rowBodegas[1];;
 							$totalreserva=0;
-							$disponible=totalinventarioConRutina($codart,$_POST[bodega]);
+							$disponible=totalinventarioConRutina($codart,$_POST['bodega']);
 							$ponePrefijo = '';
 							if($disponible>0)
 							{
 								$ponePrefijo = "\"ponprefijo('$row[3]$row[0]','$row[1]','$row[2]','$disponible','$unprinart','$nombreBodega')\"";
-							}
+							
 								echo"
 								<tr class='$co' onClick=$ponePrefijo style='text-transform:uppercase'>
 									<td>$row[3]$row[0]</td>
@@ -137,14 +138,14 @@
 								$aux=$co;
 								$co=$co2;
 								$co2=$aux;
-							
+							}
 						//}
   					}
  					echo"
 						</table>";
  			?>
  			</div>
-            <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
+            <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
  		</form>
 	</body>
 </html>

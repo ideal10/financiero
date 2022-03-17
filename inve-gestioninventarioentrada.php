@@ -1158,7 +1158,7 @@
 												$respcum=mysql_query($sqlrcum,$linkbd);
 												$rowcum=mysql_fetch_row($respcum);
 
-												$sqlrCuentaDestino = "SELECT cuenta_credito FROM ccpetdc_detalle WHERE idrp = '$_POST[docum]'";
+												$sqlrCuentaDestino = "SELECT cuenta_debito FROM ccpetdc_detalle WHERE idrp = '$_POST[docum]'";
 												$respCuentaDestino=mysql_query($sqlrCuentaDestino,$linkbd);
 												$rowCuentaDestino=mysql_fetch_row($respCuentaDestino);
 
