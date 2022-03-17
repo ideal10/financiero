@@ -105,6 +105,12 @@
 								mypop=window.open('cont-terceros.php','','');break;
 				}
 			}
+			function cambiovigencia($fecha)
+			{
+				var fechat = document.getElementById("fc_1198971545").value.split('/');
+				document.getElementById("vigencia").value = fechat[2];
+				document.form2.submit();
+			}
 		</script>
 		<?php titlepag();?>
 	</head>
@@ -137,9 +143,9 @@
 		<form name="form2" method="post" action="">
 			<input type="hidden" name="valfocus" id="valfocus" value="0"/>
 			<?php
-				$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
-				if(@ $_POST['oculto']=="")
+				if( $_POST['oculto'] == "")
 				{
+					$_POST['vigencia'] = date('Y');
 					$_POST['tabgroup1']=1;
 					$_POST['idcomp']=selconsecutivo('humnomina_aprobado','id_aprob');
 					$_POST['fecha']=date("d/m/Y");
@@ -158,6 +164,7 @@
 					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo @ $check1;?> >
 					<label for="tab-1">Liquidaciones</label>
 					<div class="content" style="overflow-y:hidden">
+						<input type="hidden"  name="vigencia" id="vigencia" value="<?php echo @ $_POST['vigencia']?>" style="width:100%" readonly>
 						<table  class="inicio" align="center" >
 							<tr>
 								<td class="titulos" colspan="10">:: Buscar liquidaciones</td>
@@ -171,7 +178,7 @@
 									<select name="idliq" id="idliq" onChange="document.form2.submit();" style="width:100%;">
 										<option value="-1">Sel ...</option>
 										<?php
-											$sqlr="SELECT TB1.*,TB2.cdp,TB2.rp FROM humnomina TB1, hum_nom_cdp_rp TB2 WHERE TB1.estado='S' AND TB1.id_nom=TB2.nomina AND TB2.vigencia='$vigusu'";
+											$sqlr="SELECT TB1.*,TB2.cdp,TB2.rp FROM humnomina TB1, hum_nom_cdp_rp TB2 WHERE TB1.estado='S' AND TB1.id_nom=TB2.nomina AND TB2.vigencia='".$_POST['vigencia']."'";
 											$resp = mysqli_query($linkbd,$sqlr);
 											while ($row =mysqli_fetch_row($resp))
 											{
@@ -193,7 +200,7 @@
 									</select>
 								</td>
 								<td class="saludo1" style="width:3cm;">Fecha: </td>
-								<td style="width:10%;"><input id="fc_1198971545" name="fecha" type="text" value="<?php echo @ $_POST['fecha']?>" maxlength="10" title="DD/MM/YYYY"onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width:75%;"/>&nbsp;<img src="imagenes/calendario04.png" class="icobut" onClick="displayCalendarFor('fc_1198971545');"></td>
+								<td style="width:10%;"><input id="fc_1198971545" name="fecha" type="text" value="<?php echo @ $_POST['fecha']?>" maxlength="10" title="DD/MM/YYYY" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width:100%;" onChange="cambiovigencia();" class="colordobleclik" onDblClick="displayCalendarFor('fc_1198971545');" autocomplete="off"></td>
 							<td colspan="3"></td>
 							</tr>
 							<tr>
@@ -202,7 +209,7 @@
 									<select name="rp" id="rp" onChange="validar()" style="width:100%">
 										<option value="-1">Sel ...</option>
 										<?php
-											$sqlr="SELECT DISTINCT TB1.rp,TB2.valor,TB2.idcdp,TB1.vigencia,TB3.objeto FROM hum_nom_cdp_rp TB1 INNER JOIN ccpetrp TB2 ON TB1.rp=TB2.consvigencia AND TB1.estado='S' AND TB1.vigencia='$vigusu' AND TB2.vigencia='$vigusu' INNER JOIN ccpetcdp TB3 ON TB3.consvigencia=TB2.idcdp AND TB3.vigencia='$vigusu'";
+											$sqlr="SELECT DISTINCT TB1.rp,TB2.valor,TB2.idcdp,TB1.vigencia,TB3.objeto FROM hum_nom_cdp_rp TB1 INNER JOIN ccpetrp TB2 ON TB1.rp=TB2.consvigencia AND TB1.estado='S' AND TB1.vigencia='".$_POST['vigencia']."' AND TB2.vigencia='".$_POST['vigencia']."' INNER JOIN ccpetcdp TB3 ON TB3.consvigencia=TB2.idcdp AND TB3.vigencia='".$_POST['vigencia']."'";
 											$resp = mysqli_query($linkbd,$sqlr);
 											while ($row =mysqli_fetch_row($resp))
 											{
@@ -519,7 +526,7 @@
 				}
 				if(@ $_POST['oculto']=="2")
 				{
-					$vigenomina = $vigusu;
+					$vigenomina = $_POST['vigencia'];
 					$mesnnomina = $_POST['periodo'];
 					$meslnomina = mesletras($_POST['periodo']);
 					$id = $_POST['idliq'];
@@ -1055,7 +1062,7 @@
 						mysqli_query($linkbd,$sqlcc);
 						for ($x=0;$x<count($listacuentas);$x++)
 						{
-							$sqlcd="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('4 $id', '$listacuentas[$x]', '$listaterceros[$x]', '$listaccs[$x]', '".$listadetalles[$x]."', '', '$listadebitos[$x]', '$listacreditos[$x]', '1', '$vigusu')";
+							$sqlcd="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('4 $id', '$listacuentas[$x]', '$listaterceros[$x]', '$listaccs[$x]', '".$listadetalles[$x]."', '', '$listadebitos[$x]', '$listacreditos[$x]', '1', '".$_POST['vigencia']."')";
 							mysqli_query($linkbd,$sqlcd);
 						}
 						echo"<script>despliegamodalm('visible','3','Registros exitosos:$cex   -   Registros erroneos: $cerr');</script>";
