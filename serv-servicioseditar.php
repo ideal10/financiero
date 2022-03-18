@@ -223,7 +223,7 @@
 					$_POST['subsidioCSR'] = $row[11];
 					$_POST['contribucionU'] = $row[7];
 					$_POST['contribucionR'] = $row[12];
-					$_POST['interesMoratorio'] = $row[14];
+					$_POST['interesMoratorio'] = $row[13];
 					$_POST['onoffswitch'] = $row[15];
 				}
 			?>
