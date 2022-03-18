@@ -90,49 +90,51 @@ class PDF extends FPDF{
 
 		$this->MultiCell(110.7,4,'',0,'L');		
 
-		$this->ln(4);
+		if($_POST['tipomov']==1)
+		{
+			$this->ln(4);
 
-		$fec = explode("-", $_POST['fecha']);
+			$fec = explode("-", $_POST['fecha']);
 
-		$sqlr = "SELECT tercero FROM ccpetrp WHERE consvigencia = '$_POST[docum]' AND vigencia = $fec[0] ";
-		$res = mysqli_query($linkbd_v7, $sqlr);
-		$row = mysqli_fetch_row($res);
+			$sqlr = "SELECT tercero FROM ccpetrp WHERE consvigencia = '$_POST[docum]' AND vigencia = $fec[0] ";
+			$res = mysqli_query($linkbd_v7, $sqlr);
+			$row = mysqli_fetch_row($res);
 
-		$nresul=buscatercero($row[0]);
+			$nresul=buscatercero($row[0]);
 
-		$sqlrTer = "SELECT direccion, depto, mnpio FROM terceros  WHERE cedulanit = '$row[0]'";
-		$resTer = mysqli_query($linkbd_v7, $sqlrTer);
-		$rowTer = mysqli_fetch_row($resTer);
+			$sqlrTer = "SELECT direccion, depto, mnpio FROM terceros  WHERE cedulanit = '$row[0]'";
+			$resTer = mysqli_query($linkbd_v7, $sqlrTer);
+			$rowTer = mysqli_fetch_row($resTer);
 
-		$this->SetFont('Arial','B',10);
-		$this->Cell(30,34,'Proveedor: ',0,0,'L');
-		$this->SetFont('Arial','',10);
-		$this->Cell(125,34,$nresul,0,0,'L');
-		
-		$this->ln(2);
-		$this->SetFont('Arial','B',10);
-		$this->Cell(30,40,'Nit/Cedula: ',0,0,'L');
-		$this->SetFont('Arial','',10);
-		$this->Cell(125,40,$row[0],0,0,'L');
+			$this->SetFont('Arial','B',10);
+			$this->Cell(30,34,'Proveedor: ',0,0,'L');
+			$this->SetFont('Arial','',10);
+			$this->Cell(125,34,$nresul,0,0,'L');
+			
+			$this->ln(2);
+			$this->SetFont('Arial','B',10);
+			$this->Cell(30,40,'Nit/Cedula: ',0,0,'L');
+			$this->SetFont('Arial','',10);
+			$this->Cell(125,40,$row[0],0,0,'L');
 
 
-		$this->ln(2);
-		$this->SetFont('Arial','B',10);
-		$this->Cell(30,46,'Direccion: ',0,0,'L');
-		$this->SetFont('Arial','',10);
-		$this->Cell(125,46,$rowTer[0],0,0,'L');
+			$this->ln(2);
+			$this->SetFont('Arial','B',10);
+			$this->Cell(30,46,'Direccion: ',0,0,'L');
+			$this->SetFont('Arial','',10);
+			$this->Cell(125,46,$rowTer[0],0,0,'L');
 
-		$sqlrCiudad = "SELECT nom_mnpio FROM danemnpio WHERE danedpto = '$rowTer[1]' AND danemnpio = '$rowTer[2]'";
-		$resCiudad = mysqli_query($linkbd_v7, $sqlrCiudad);
-		$rowCiudad = mysqli_fetch_row($resCiudad);
+			$sqlrCiudad = "SELECT nom_mnpio FROM danemnpio WHERE danedpto = '$rowTer[1]' AND danemnpio = '$rowTer[2]'";
+			$resCiudad = mysqli_query($linkbd_v7, $sqlrCiudad);
+			$rowCiudad = mysqli_fetch_row($resCiudad);
 
-		$this->ln(2);
-		$this->SetFont('Arial','B',10);
-		$this->Cell(30,52,'Ciudad: ',0,0,'L');
-		$this->SetFont('Arial','',10);
-		$this->Cell(125,52,$rowCiudad[0],0,0,'L');
+			$this->ln(2);
+			$this->SetFont('Arial','B',10);
+			$this->Cell(30,52,'Ciudad: ',0,0,'L');
+			$this->SetFont('Arial','',10);
+			$this->Cell(125,52,$rowCiudad[0],0,0,'L');
 
-		
+		}
 	
 //********************************************************************************************************************************
 		$this->ln(14);
@@ -187,10 +189,10 @@ $pdf->SetY(65);
 $con=0;
 $total=0;
 $sql="SELECT almginventario_det.unspsc, almginventario_det.codart, almarticulos.nombre, almginventario_det.cantidad_entrada,almginventario_det.cantidad_salida, almginventario_det.valorunit, almginventario_det.valortotal,almginventario_det.unidad FROM almginventario_det INNER JOIN almarticulos ON almginventario_det.codart=CONCAT(almarticulos.grupoinven, almarticulos.codigo) WHERE almginventario_det.codigo='$_POST[numero]' AND almginventario_det.tipomov='$_POST[tipomov]' AND almginventario_det.tiporeg='$_POST[entr]' ORDER BY almginventario_det.codart";
-$res=mysql_query($sql, $linkbd);
+$res=mysqli_query($linkbd_v7, $sql);
 $cant=0;
 $cont=1;
-while($row=mysql_fetch_array($res)){
+while($row=mysqli_fetch_array($res)){
 	$pdf->ln(20);
 	$v=$pdf->gety();
     if($v>=160){
@@ -241,7 +243,7 @@ $pdf->Cell(30,4,'Total',0,0,'C');
 $pdf->Cell(26,4,''.number_format($total),0,1,'C');
 $pdf->ln(3);
 
-if($_POST[tipomov]==1)
+if($_POST['tipomov']==1)
 {
     $v=$pdf->gety();
     if($v>=160){
@@ -249,40 +251,52 @@ if($_POST[tipomov]==1)
         $pdf->ln(10);
         $v=$pdf->gety();
     }
+
+	$fec = explode("-", $_POST['fecha']);
+
+	$sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='26' and vigencia='".$fec[0]."'";
+	$res=mysqli_query($linkbd_v7, $sqlr);
+	while($row=mysqli_fetch_assoc($res))
+	{
+		$sqlr1="select cedulanit,(select nombrecargo from planaccargos where codcargo='".$row["id_cargo"]."') from planestructura_terceros where codcargo='".$row["id_cargo"]."' and estado='S'";
+		$res1=mysqli_query($linkbd_v7, $sqlr1);
+		$row1=mysqli_fetch_row($res1);
+		$nombreAlmacenista = buscatercero($row1[0]);
+		$cedulaAlmacenista = $row1[0];
+		$nomcargo = $row1[1];
+	}
+
     $x=$pdf->getx();
 	$pdf->RoundedRect($x+7, $v, 120 , 32, 1.2,'' );
-	$pdf->RoundedRect($x+130, $v, 120 , 32, 1.2,'' );
     $pdf->Cell(8);
-    $pdf->Cell(125,6,'ENTREGA: ',0,0,'L');
-    $pdf->Cell(200,6,'RECIBIO: ',0,0,'L');
-    $pdf->ln(5.5);
+    $pdf->Cell(125,6,'RESPONSABLE: ',0,0,'L');
+    $pdf->ln(8.5);
     $pdf->Cell(8);
     $pdf->Cell(125,6,'Firma: ',0,0,'L');
-    $pdf->Cell(125,6,'Firma: ',0,0,'L');
     $w=$pdf->gety();
-    $pdf->line(35,$w+4,100,$w+4);
-    $pdf->line(160,$w+4,225,$w+4);
+    $pdf->line(45,$w+4,120,$w+4);
     $pdf->ln(5.5);
     $pdf->Cell(8);
-    $pdf->Cell(125,6,'Nombre: ',0,0,'L');
-    $pdf->Cell(200,6,'Nombre: ',0,0,'L');
+    $pdf->Cell(30,6,'Nombre: ',0,0,'L');
     $w=$pdf->gety();
-	$pdf->line(35,$w+4,100,$w+4);
-	$pdf->line(160,$w+4,225,$w+4);
+	$pdf->SetFont('Arial','',8);
+	$pdf->Cell(125,6,$nombreAlmacenista,0,0,'L');
+	
     $pdf->ln(5.5);
     $pdf->Cell(8);
-    $pdf->Cell(125,6,'C.C: ',0,0,'L');
-    $pdf->Cell(200,6,'C.C: ',0,0,'L');
+	$pdf->SetFont('Arial','B',9);
+    $pdf->Cell(30,6,'C.C: ',0,0,'L');
     $w=$pdf->gety();
-	$pdf->line(35,$w+4,100,$w+4);
-	$pdf->line(160,$w+4,225,$w+4);
+	$pdf->SetFont('Arial','',8);
+	$pdf->Cell(125,6,$cedulaAlmacenista,0,0,'L');
 	$pdf->ln(5.5);
 	$pdf->Cell(8);
-    $pdf->Cell(125,6,'Cargo: ',0,0,'L');
-    $pdf->Cell(200,6,'Cargo: ',0,0,'L');
+	$pdf->SetFont('Arial','B',9);
+    $pdf->Cell(30,6,'Cargo: ',0,0,'L');
+	
     $w=$pdf->gety();
-	$pdf->line(35,$w+4,100,$w+4);
-	$pdf->line(160,$w+4,225,$w+4);
+	$pdf->SetFont('Arial','',8);
+	$pdf->Cell(125,6,$nomcargo,0,0,'L');
     $pdf->ln(5.5);
 
 	for($x=0; $x<$_GET['beneficiario'];$x++)
