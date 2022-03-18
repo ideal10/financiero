@@ -214,7 +214,7 @@
 					$_POST['tipoUnidad'] = $row[14];
 					$_POST['cc'] = $row[2];
 					$_POST['cargoFijoU'] = $row[3];
-					$_POST['cargoFijoR'] = $row[9];
+					$_POST['cargoFijoR'] = $row[8];
 					$_POST['consumoU'] = $row[4];
 					$_POST['consumoR'] = $row[9];
 					$_POST['subsidioCFU'] = $row[5];
