@@ -211,20 +211,20 @@
 
 					$_POST['codban'] = $row[0];
 					$_POST['nomban'] = $row[1];
-					$_POST['tipoUnidad'] = $row[2];
-					$_POST['cc'] = $row[3];
-					$_POST['cargoFijoU'] = $row[4];
+					$_POST['tipoUnidad'] = $row[14];
+					$_POST['cc'] = $row[2];
+					$_POST['cargoFijoU'] = $row[3];
 					$_POST['cargoFijoR'] = $row[9];
-					$_POST['consumoU'] = $row[5];
-					$_POST['consumoR'] = $row[10];
-					$_POST['subsidioCFU'] = $row[6];
-					$_POST['subsidioCFR'] = $row[11];
-					$_POST['subsidioCSU'] = $row[7];
-					$_POST['subsidioCSR'] = $row[12];
-					$_POST['contribucionU'] = $row[8];
-					$_POST['contribucionR'] = $row[13];
+					$_POST['consumoU'] = $row[4];
+					$_POST['consumoR'] = $row[9];
+					$_POST['subsidioCFU'] = $row[5];
+					$_POST['subsidioCFR'] = $row[10];
+					$_POST['subsidioCSU'] = $row[6];
+					$_POST['subsidioCSR'] = $row[11];
+					$_POST['contribucionU'] = $row[7];
+					$_POST['contribucionR'] = $row[12];
 					$_POST['interesMoratorio'] = $row[14];
-					$_POST['onoffswitch'] = $row[16];
+					$_POST['onoffswitch'] = $row[15];
 				}
 			?>
 			
