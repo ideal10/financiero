@@ -1206,6 +1206,24 @@
 											}
 										}
 									break;
+
+									case 11:
+											$concepto = concepto_cuentasn2('01','AL',10,'04',$fechaImpresion);
+		
+											for($z=0; $z<count($concepto); $z++)
+											{
+												if($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N')
+												{
+													$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $corte de la factura $numero_facturacion[$x] Alumbrado $rowServicio[2]','',0,".$credito[$x].",'1' ,'$vigencia')";
+													mysqli_query($linkbd,$sqlr);
+												}
+												if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') 
+												{
+													$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $corte de la factura $numero_facturacion[$x] Alumbrado $rowServicio[2]','',$credito[$x], 0, '1','$vigencia')";
+													mysqli_query($linkbd,$sqlr);
+												}
+											}
+										break;
 									
 									//Faltan los casos 6,7,11,12 y 13
 								}
