@@ -600,7 +600,7 @@ $row=mysql_fetch_row($res);
 				 	$sumaambint=$rowcon[5];
 				 	$sumadesc=$rowcon[6];
 					
-					if($_POST['cobro_ambiental'] != 'S')
+					if($_POST['cobro_ambiental'] == 'S')
 					{
 						$sumaamb=0;
 				 		$sumaambint=0;
@@ -664,7 +664,7 @@ $row=mysql_fetch_row($res);
 				$sumabombint=$rowcon[3];
 				$sumaamb=$rowcon[4];
 				$sumaambint=$rowcon[5];
-				if($_POST['cobro_ambiental'] != 'S')
+				if($_POST['cobro_ambiental'] == 'S')
 				{
 					$sumaamb=0;
 					$sumaambint=0;
@@ -1178,7 +1178,7 @@ $row=mysql_fetch_row($res);
 										if( $_POST[basepredialamb]==1)	
 										{
 											$valoringreso[1]=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));
-											if($_POST['cobro_ambiental'] == 'S')
+											if($_POST['cobro_ambiental'] != 'S')
 											{
 					  							$valoringresos+=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));	
 											}
@@ -1187,12 +1187,12 @@ $row=mysql_fetch_row($res);
 										if( $_POST[basepredialamb]==2)
 										{	
 					  						$valoringreso[1]=round($predial*($r3[5]/100),0);
-											if($_POST['cobro_ambiental'] == 'S')
+											if($_POST['cobro_ambiental'] != 'S')
 											{
 												$valoringresos+=round($predial*($r3[5]/100),0);
 											}
 										}
-										if($_POST['cobro_ambiental'] != 'S')
+										if($_POST['cobro_ambiental'] == 'S')
 										{
 											$valoringreso[1] = 0;
 										}
@@ -1266,9 +1266,9 @@ $row=mysql_fetch_row($res);
 												$vigcal+=1;
 											}
 
-											if($_POST['cobro_ambiental'] != 'S')
+											if($_POST['cobro_ambiental'] == 'S')
 											{
-												$intereses[1];
+												$intereses[1] = 0;
 											}
 					  					$totalintereses+=$intereses[1];
 					   				}	
