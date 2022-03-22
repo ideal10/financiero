@@ -311,6 +311,13 @@ $vigencia=$vigusu;
 			$_POST[tasa]=0;
 			$_POST[predial]=0;
 			$_POST[descuento]=0;
+
+			$sqlr="select cobro_ambiental from tesoparametros";
+			$res=mysql_query($sqlr,$linkbd);
+			while ($row =mysql_fetch_row($res))
+			{ 
+				$_POST['cobro_ambiental'] = $row[0];
+			}
 			//***** BUSCAR FECHAS DE INCENTIVOS
 			ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
 			$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
@@ -418,6 +425,7 @@ $row=mysql_fetch_row($res);
                                 <input type="hidden" name="vigmaxdescint" value="<?php echo  $_POST[vigmaxdescint] ?>"/>
                                 <input type="hidden" name="porcdescint" value="<?php echo  $_POST[porcdescint] ?>"/>
                                 <input type="hidden" name="aplicadescint" value="<?php echo  $_POST[aplicadescint] ?>"/>
+								<input name="cobro_ambiental" type="hidden" value="<?php echo @ $_POST['cobro_ambiental']?>" >
 			</td>
 		
 		<td class="saludo1" style="width:9%;">Avaluo Vigente:</td>
@@ -488,8 +496,10 @@ $row=mysql_fetch_row($res);
 		  <td  class="titulos2">Desc. Intereses</td>           
 		  <td  class="titulos2">Sobretasa Bombe</td>
           <td  class="titulos2">Intereses</td>
-		  <td class="titulos2">Sobretasa Amb</td>
-          <td  class="titulos2">Intereses</td>
+		  
+			<td class='titulos2'>Sobretasa Amb</td>
+			<td class='titulos2'>Intereses</td>
+			
           <td  class="titulos2">Descuentos</td>
           <td  class="titulos2">Valor Total</td>
           </tr>
@@ -589,6 +599,13 @@ $row=mysql_fetch_row($res);
 				 	$sumaamb=$rowcon[4];
 				 	$sumaambint=$rowcon[5];
 				 	$sumadesc=$rowcon[6];
+					
+					if($_POST['cobro_ambiental'] != 'S')
+					{
+						$sumaamb=0;
+				 		$sumaambint=0;
+					}
+						
 				 	$valtotal=$sumapredial+$sumapredialint+$sumabomb+$sumabombint+$sumaamb+$sumaambint-$sumadesc;
 				 	$varcol='resaltar01';
 		 		echo "<tr class='$varcol' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
@@ -647,6 +664,11 @@ $row=mysql_fetch_row($res);
 				$sumabombint=$rowcon[3];
 				$sumaamb=$rowcon[4];
 				$sumaambint=$rowcon[5];
+				if($_POST['cobro_ambiental'] != 'S')
+				{
+					$sumaamb=0;
+					$sumaambint=0;
+				}
 				$sumadesc=$rowcon[6];
 				$valtotal=$sumapredial+$sumapredialint+$sumabomb+$sumabombint+$sumaamb+$sumaambint-$sumadesc;
 				$varcol='resaltar01';
@@ -1156,12 +1178,23 @@ $row=mysql_fetch_row($res);
 										if( $_POST[basepredialamb]==1)	
 										{
 											$valoringreso[1]=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));
-					  						$valoringresos+=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));	
+											if($_POST['cobro_ambiental'] == 'S')
+											{
+					  							$valoringresos+=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));	
+											}
+											
 										}	
 										if( $_POST[basepredialamb]==2)
 										{	
 					  						$valoringreso[1]=round($predial*($r3[5]/100),0);
-					  						$valoringresos+=round($predial*($r3[5]/100),0);
+											if($_POST['cobro_ambiental'] == 'S')
+											{
+												$valoringresos+=round($predial*($r3[5]/100),0);
+											}
+										}
+										if($_POST['cobro_ambiental'] != 'S')
+										{
+											$valoringreso[1] = 0;
 										}
 										$totdiastri = 0;
 										//Antes del 2017 se cobran intereses trimestrales
@@ -1231,6 +1264,11 @@ $row=mysql_fetch_row($res);
 													}
 												}
 												$vigcal+=1;
+											}
+
+											if($_POST['cobro_ambiental'] != 'S')
+											{
+												$intereses[1];
 											}
 					  					$totalintereses+=$intereses[1];
 					   				}	
