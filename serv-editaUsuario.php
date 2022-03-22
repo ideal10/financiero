@@ -736,7 +736,7 @@
 
 						for ($x=0; $x < count($_POST['lecturaAct']); $x++) 
 						{ 
-							$sqlLectura1 = "INSERT INTO srvlectura (corte, id_cliente, id_servicio, lectura_medidor, consumo, fecha_medicion) VALUES ($corteActual, '$_POST[id_cliente]', $servicio2, '".$_POST['lecturaAct'][$x]."', '".$_POST['consumoAct'][$x]."', '$fecha')";
+							$sqlLectura1 = "INSERT INTO srvlectura (corte, id_cliente, id_servicio, lectura_medidor, consumo) VALUES ($corteActual, '$_POST[id_cliente]', $servicio2, '".$_POST['lecturaAct'][$x]."', '".$_POST['consumoAct'][$x]."')";
 							mysqli_query($linkbd,$sqlLectura1);
 
 							$servicio2++;
@@ -750,7 +750,7 @@
 
 						for ($x=0; $x < count($_POST['lecturaAnt']); $x++) 
 						{ 
-							$sqlLectura2 = "INSERT INTO srvlectura (corte, id_cliente, id_servicio, lectura_medidor, consumo, fecha) VALUES ($corteAnterior, '$_POST[id_cliente]', $servicio3, '".$_POST['lecturaAnt'][$x]."', '".$_POST['consumoAnt'][$x]."', '$fecha')";
+							$sqlLectura2 = "INSERT INTO srvlectura (corte, id_cliente, id_servicio, lectura_medidor, consumo) VALUES ($corteAnterior, '$_POST[id_cliente]', $servicio3, '".$_POST['lecturaAnt'][$x]."', '".$_POST['consumoAnt'][$x]."')";
 							mysqli_query($linkbd,$sqlLectura2);
 
 							$servicio3++;
