@@ -103,7 +103,7 @@
 			//***************************************
 			function guardar()
 			{
-				if (document.form2.fecha.value!='' && document.form2.cc.value!=''  && document.form2.tipop.value!='' && document.form2.tercero.value!='')
+				if (document.form2.fecha.value!='' && document.form2.cc.value!=''  && document.form2.tipop.value!='' && document.form2.tercero.value!='' && document.form2.nbanco.value!='')
 				{
 					// if (confirm("Esta Seguro de Guardar"))
 					// {
