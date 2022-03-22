@@ -67,14 +67,15 @@
 
 			function agregardetalled()
 			{
-				if(document.form2.retencion.value!="" &&  document.form2.vporcentaje.value!=""  )
+				if(document.form2.retencion.value!="" &&  document.form2.valor.value!=""  &&  document.form2.cc.value!="")
 				{ 
 					document.form2.agregadetdes.value=1;
 					document.form2.submit();
 				}
 				else 
 				{
-					alert("Falta informacion para poder Agregar");
+					despliegamodalm('visible','2','Falta informacion para poder Agregar');
+					//alert("Falta informacion para poder Agregar");
 				}
 			}
 
@@ -132,7 +133,7 @@
 
 			}
 
-			function agregardetalled()
+			/* function agregardetalled()
 			{
 				if(document.form2.retencion.value!="" )
 				{ 
@@ -144,7 +145,7 @@
 				{
 					alert("Seleccione una retencion");
 				}
-			}
+			} */
 
 			function eliminard(variable)
 			{
@@ -225,7 +226,7 @@
 			function funcionmensaje()
 			{
 				var numdocar=document.getElementById('idcomp').value;
-				document.location.href = "teso-editapagoterceros.php?idpago="+numdocar;
+				document.location.href = "teso-editapagotercerosvigant.php?idpago="+numdocar;
 			}
 			function respuestaconsulta(pregunta)
 			{
@@ -319,7 +320,7 @@
 										<tr>
 											<td  class="saludo1" style="width:15%;">Numero Pago:</td>
 											<td style="width:12%;">
-												<input name="idcomp" type="text" style="width:96%; text-align:center;" value="<?php echo $_POST['idcomp']?>" readonly>
+												<input name="idcomp" id="idcomp" type="text" style="width:96%; text-align:center;" value="<?php echo $_POST['idcomp']?>" readonly>
 											</td>
 											<td class="saludo1" style="width:6%;">Fecha:</td>
 											<td style="width:10%;">
@@ -543,44 +544,19 @@
 									$_POST['dndescuentos'] = array_values($_POST['dndescuentos']); 
 									$_POST['dfvalores'] = array_values($_POST['dfvalores']); 
 									$_POST['dvalores'] = array_values($_POST['dvalores']); 
-								}	 
+								}	
+								
 								if ($_POST['agregadetdes'] == '1')
 								{
-									$_POST['dtdescuentos'][] = substr($_POST['retencion'],0,1);
-									$_POST['ddescuentos'][] = $_POST['retencion'];
-									$_POST['dndescuentos'][] = $_POST['nretencion'];
-									$_POST['dvalores'][] = $_POST['valor'];
-									$_POST['dfvalores'][] = number_format($_POST['valor'],2);
-									$_POST['agregadetdes'] = '0';
-									?> 
-									<script>
-										document.form2.porcentaje.value = 0;
-										document.form2.vporcentaje.value = 0;	
-										document.form2.retencion.value = '';
-										document.form2.valor.value = '';			
-									</script>
-									<?php
-								}
-								?>
-								<tr>
-									<td class="titulos">Retenciones e Ingresos</td>
-									<td class="titulos">Contable</td>
-									<td class="titulos">Valor</td>
-									<td class="titulos2"><img src="imagenes/del.png" ><input type='hidden' name='eliminad' id='eliminad'></td>
-								</tr>
-								<?php
+									preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
+									$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 
-								$totalpagar=0;
+									$vcont='';
+									$tm = strlen($_POST['retencion']); 
 
-								preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
-								$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
-								
-								for ($x = 0; $x < count($_POST['ddescuentos']); $x++)
-								{
-									$tm = strlen($_POST['ddescuentos'][$x]);
-									if(substr($_POST['ddescuentos'][$x],0,1) == 'R')
+									if(substr($_POST['retencion'],0,1) == 'R')
 									{
-										$sqlr = "SELECT conceptoingreso, modulo, tipoconce FROM tesoretenciones_det WHERE codigo = '".substr($_POST['ddescuentos'][$x],2,$tm-2)."'";
+										$sqlr = "SELECT conceptoingreso, modulo, tipoconce FROM tesoretenciones_det WHERE codigo = '".substr($_POST['retencion'],2,$tm-2)."'";
 										$res2 = mysqli_query($linkbd, $sqlr);
 										while($row2 = mysqli_fetch_row($res2))
 										{
@@ -601,11 +577,10 @@
 										}
 									}
 									//************
-									if(substr($_POST['ddescuentos'][$x],0,1)=='I')
+									if(substr($_POST['retencion'],0,1)=='I')
 									{
-										$sqlr = "SELECT concepto, porcentaje FROM tesoingresos_det WHERE codigo = '".substr($_POST['ddescuentos'][$x],2,$tm-2)."' AND vigencia = $_POST[vigencia]";
+										$sqlr = "SELECT concepto, porcentaje FROM tesoingresos_det WHERE codigo = '".substr($_POST['retencion'],2,$tm-2)."' AND vigencia = $_POST[vigencia]";
 
-										//$sqlr="select *from  tesoingresos_det where codigo='".substr($_POST['ddescuentos'][$x],2,$tm-2)."'  and vigencia=$vigusu ";
 										$res2 = mysqli_query($linkbd, $sqlr);	
 										// echo "<br>$row[0] - ".$sqlr;
 										while($row2 =mysqli_fetch_row($res2))
@@ -624,33 +599,51 @@
 													$vcont = $cuentaCont[0];
 												}
 											}
-											/* $sq="select fechainicial from conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and 	cuenta!='' order by fechainicial asc";
-											$re=mysql_query($sq,$linkbd);
-											while($ro=mysql_fetch_assoc($re))
-											{
-												$_POST[fechacausa]=$ro["fechainicial"];
-											}
-											$sqlr="select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' and fechainicial='".$_POST[fechacausa]."'";
-											$res3=mysql_query($sqlr,$linkbd);	
-											//echo "<br>$row2[1] - ".$sqlr;
-											while($row3 =mysql_fetch_row($res3))
-											{
-												if(substr($row3[4],0,1)=='2')
-												{
-													$vpor=$row2[5];
-													//$_POST[dtdescuentos][]='I';
-													//$_POST[dvalores][]=$row[1]*($vpor/100);
-													//$_POST[dfvalores][]=$row[1]*($vpor/100);		   
-													//$_POST[ddescuentos][]=$row[0];
-													$vcont=$row3[4];
-													//$_POST[dndescuentos][]=buscaingreso($row[0]);
-													//$totalpagar+=$row[1]*($vpor/100);		   
-													//$nv=buscaingreso($row[0]);
-													// echo "ing:$row3[4]";
-												}
-											} */
+											
 										}
 									}
+
+									if($vcont != ''){
+
+										$_POST['dtdescuentos'][] = substr($_POST['retencion'],0,1);
+										$_POST['ddescuentos'][] = $_POST['retencion'];
+										$_POST['dndescuentos'][] = $_POST['nretencion'];
+										$_POST['dcontable'][] = $vcont;
+										$_POST['dvalores'][] = $_POST['valor'];
+										$_POST['dcc'][] = $_POST['cc'];
+										$_POST['dfvalores'][] = number_format($_POST['valor'],2);
+										$_POST['agregadetdes'] = '0';
+										?> 
+										<script>
+											document.form2.retencion.value = '';
+											document.form2.valor.value = '';			
+										</script>
+										<?php
+
+									}else{
+
+										echo "<script>despliegamodalm('visible','2','No hay parametrizacion contable para este codigo de  ingreso/retencion o centro de costo');</script>";
+										//echodespliegamodalm('visible','2', "");
+										
+									}
+								}
+								?>
+								<tr>
+									<td class="titulos">Retenciones e Ingresos</td>
+									<td class="titulos">Contable</td>
+									<td class="titulos">Centro costo</td>
+									<td class="titulos">Valor</td>
+									<td class="titulos2"><img src="imagenes/del.png" ><input type='hidden' name='eliminad' id='eliminad'></td>
+								</tr>
+								<?php
+
+								$totalpagar=0;
+
+								
+								
+								for ($x = 0; $x < count($_POST['ddescuentos']); $x++)
+								{
+									
 									//**********
 									echo "<tr>
 												<td class='saludo2'>
@@ -659,7 +652,10 @@
 													<input name='ddescuentos[]' value='".$_POST['ddescuentos'][$x]."' type='hidden'>
 												</td>
 												<td class='saludo2'>
-													<input name='dcontable[]' value='".$vcont."' class='inpnovisibles' type='text' size='20' readonly>
+													<input name='dcontable[]' value='".$_POST['dcontable'][$x]."' class='inpnovisibles' type='text' size='20' readonly>
+												</td>
+												<td class='saludo2'>
+													<input name='dcc[]' value='".$_POST['dcc'][$x]."' class='inpnovisibles' type='text' size='20' readonly>
 												</td>
 												<td class='saludo2'>
 													<input name='dfvalores[]' value='".$_POST['dfvalores'][$x]."' class='inpnovisibles' type='text' size='20' readonly>
@@ -673,6 +669,7 @@
 								$resultado = convertir($totalpagar);
 								$_POST['letras'] = $resultado." PESOS M/CTE";
 								echo "<tr>
+											<td></td>
 											<td></td>
 											<td>Total:</td>
 											<td class='saludo2'>
@@ -708,7 +705,7 @@
 								$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 
 								//************CREACION DEL COMPROBANTE CONTABLE ************************
-								$sqlr = "INSERT INTO tesopagotercerosvigant (`id_pago`, `tercero`, `banco`, `cheque`, `transferencia`, `valor`, `mes`, `concepto`, `cc`, `estado`, `fecha`) VALUES ($_POST[idcomp], '$_POST[tercero]', '$_POST[banco]', '$_POST[ncheque]', '$_POST[ntransfe]', $totalpagar, '$_POST[mes]', '$_POST[concepto]', '$_POST[cc]', 'S', '$fechaf')";
+								$sqlr = "INSERT INTO tesopagotercerosvigant (`id_pago`, `tercero`, `banco`, `cheque`, `transferencia`, `valor`, `mes`, `concepto`, `cc`, `estado`, `fecha`) VALUES ($_POST[idcomp], '$_POST[tercero]', '$_POST[banco]', '$_POST[ncheque]', '$_POST[ntransfe]', $totalpagar, '$_POST[mes]', '".$_POST['concepto']."', '$_POST[cc]', 'S', '$fechaf')";
 								mysqli_query($linkbd, $sqlr);
 									
 								//***busca el consecutivo del comprobante contable
@@ -717,18 +714,20 @@
 
 								for ($x = 0; $x < count($_POST['ddescuentos']); $x++)
 								{
-									$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('15 $_POST[idcomp]', '".$_POST['dcontable'][$x]."', '".$_POST['tercero']."', '".$_POST['cc']."', 'OTROS EGRESOS MES ".$meses[$_POST['mes']]."', '$_POST[ncheque]$_POST[ntransfe]', ".$_POST['dvalores'][$x].", 0, '1', '".$_POST['vigencia']."')";
+									$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('15 $_POST[idcomp]', '".$_POST['dcontable'][$x]."', '".$_POST['tercero']."', '".$_POST['dcc'][$x]."', 'OTROS EGRESOS MES ".$meses[$_POST['mes']]."', '$_POST[ncheque]$_POST[ntransfe]', ".$_POST['dvalores'][$x].", 0, '1', '".$_POST['vigencia']."')";
 									mysqli_query($linkbd, $sqlr);  
 							
 									//*** Cuenta BANCO **
-									$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('15 $_POST[idcomp]', '".$_POST['banco']."', '".$_POST['tercero']."', '".$_POST['cc']."', 'PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."', '$_POST[ncheque]$_POST[ntransfe]', 0, ".$_POST['dvalores'][$x].", '1', '".$_POST['vigencia']."')";
+									$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('15 $_POST[idcomp]', '".$_POST['banco']."', '".$_POST['tercero']."', '".$_POST['dcc'][$x]."', 'PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."', '$_POST[ncheque]$_POST[ntransfe]', 0, ".$_POST['dvalores'][$x].", '1', '".$_POST['vigencia']."')";
 									mysqli_query($linkbd, $sqlr);
-									
+
+									$tm = strlen($_POST['ddescuentos'][$x]); 
 									$sqlr = "INSERT INTO tesopagotercerosvigant_det (`id_pago`, `movimiento`, `tipo`, `valor`, `cuenta`, `estado`) VALUES ($_POST[idcomp], '".substr($_POST['ddescuentos'][$x],2,$tm-2)."', '".$_POST['dtdescuentos'][$x]."', ".$_POST['dvalores'][$x].", '".$_POST['dcontable'][$x]."','S')";
 									mysqli_query($linkbd, $sqlr);					  
 									
 								}
-								echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo a Terceros con Exito <img src='imagenes/confirm.png'><script>pdf()</script></center></td></tr></table>";
+								echo "<script>despliegamodalm('visible','1','Se ha almacenado el Egreso con Exito');</script>";
+								//echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo a Terceros con Exito <img src='imagenes/confirm.png'><script>pdf()</script></center></td></tr></table>";
 							}//*** if de guardado
 							else
 							{
