@@ -202,7 +202,7 @@
 
                     $_POST['codban'] = $_GET['idban'];
 
-                    $sqlr = "SELECT id_cliente, numero_factura, fecha, cuotas_inicial, valor_inicial, cuotas_pagadas, valor_pagado, estado, tipo_movimiento FROM srvacuerdos_pago WHERE id = '$_POST[codban]'";
+                    $sqlr = "SELECT id_cliente, numero_factura, fecha, cuotas_inicial, valor_inicial, cuotas_pagadas, valor_pagado, estado, tipo_movimiento, valor_abono, valor_acuerdo FROM srvacuerdos_pago WHERE id = '$_POST[codban]'";
                     $resp = mysqli_query($linkbd,$sqlr);
                     $row  = mysqli_fetch_row($resp);
 
@@ -212,7 +212,7 @@
                     $_POST['fecha'] = $row[2];
                     $_POST['valor'] = $row[4];
                     $_POST['cuotas'] = $row[3];
-                    $valorCuota = $row[4] / $row[3];
+                    $valorCuota = $row[10] / $row[3];
 					$valorCuota = ($valorCuota / 100);
 					$valorCuota = ceil($valorCuota);
 					$valorCuota = $valorCuota * 100;
@@ -227,6 +227,8 @@
                     $_POST['cedulanit'] = encuentraDocumentoTerceroConIdCliente($row[0]);
                     $totalg = number_format($_POST['valor'],2,'.','');
                     $_POST['letras'] = convertirdecimal($totalg,'.');
+					$_POST['abono'] = $row[9];
+					$_POST['valorAcuerdo'] = $row[10];
                     
                     switch($row[7])
                     {
@@ -300,19 +302,27 @@
 
 				<tr>
 					<td class="tamano01">Valor de la factura:</td>
-
 					<td>
 						<input type="text" name="valor" id="valor" value="<?php echo @$_POST['valor']?>" style="height:30px; width: 197px; text-align:center;" readonly>
 					</td>
 
-                    <td class="tamano01" style="width: 68px; height: 30px">Numero de Cuotas</td>
+					<td class="tamano01">Valor Abonado:</td>
+					<td>
+						<input type="text" name="abono" id="abono" value="<?php echo $_POST['abono'] ?>" style="height:30px; width: 197px; text-align:center;" readonly>
+					</td>
 
-                    <td>
-                        <input type="text" name="cuotas" id="cuotas" value="<?php echo $_POST['cuotas'] ?>" maxlength="2" style="text-align:center; height: 30px;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="valorcuotas(event);" readonly>
-                    </td>
+					<td class="tamano01">Valor Acuerdo:</td>
+					<td>
+						<input type="text" name="valorAcuerdo" id="valorAcuerdo" value="<?php echo $_POST['valorAcuerdo'] ?>" style="height:30px; width: 197px; text-align:center;" readonly>
+					</td>
                 </tr>
 
                 <tr>
+					<td class="tamano01" style="width: 68px; height: 30px">Numero de Cuotas</td>
+                    <td>
+                        <input type="text" name="cuotas" id="cuotas" value="<?php echo $_POST['cuotas'] ?>" maxlength="2" style="text-align:center; height: 30px;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="valorcuotas(event);" readonly>
+                    </td>
+
                     <td class="tamano01">Valor de la cuota:</td>
 
                     <td>
