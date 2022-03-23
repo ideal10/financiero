@@ -752,7 +752,7 @@
 									if(isset($rowAcuerdoPago['id']))
 									{
 										$cuotaActual = $rowAcuerdoPago['cuotas_inicial'] - $rowAcuerdoPago['cuotas_pagadas'];
-										$valorActual = $rowAcuerdoPago['valor_inicial'] - $rowAcuerdoPago['valor_pagado'];
+										$valorActual = $rowAcuerdoPago['valor_acuerdo'] - $rowAcuerdoPago['valor_pagado'];
 
 										$valorAcuerdoPago = $valorActual / $cuotaActual;
 

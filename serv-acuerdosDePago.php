@@ -170,6 +170,17 @@
                     despliegamodalm('visible','2','No puede colocar cuotas menores o iguales a cero');
                 }
             }
+
+			function calculaValorAcuerdo()
+			{
+				var validacion01 = document.getElementById('abono').value;
+
+				if(validacion01 != '' && validacion01 != 0)
+				{
+					document.form2.oculto.value='3';
+					document.form2.submit();
+				}
+			}
 		</script>
 
 		<?php titlepag();?>
@@ -220,13 +231,24 @@
 
                 if(@$_POST['oculto'] == '1')
                 {
-                    $valorFactura = $_POST['valor'];
+                    $valorFactura = $_POST['valorAcuerdo'];
                     $numeroCuotas = $_POST['cuotas'];
 					$valorCuota = $valorFactura / $numeroCuotas;
 					$valorCuota = ($valorCuota / 100);
 					$valorCuota = ceil ($valorCuota);
 					$valorCuota = $valorCuota * 100;
 					$_POST['valorCuota'] = $valorCuota;
+                }
+
+				if(@$_POST['oculto'] == '3')
+                {
+                    
+					$valorFactura = $_POST['valor'];
+					$abono = $_POST['abono'];
+
+					$valorAcuerdo = $valorFactura - $abono;
+
+					$_POST['valorAcuerdo'] = $valorAcuerdo;
                 }
 			?>
 
@@ -277,23 +299,20 @@
 						<input type="text" name="valor" id="valor" value="<?php echo @$_POST['valor']?>" style="height:30px; width: 197px; text-align:center;" readonly>
 					</td>
 
-                    <td class="saludo1" style="width: 68px; height: 30px">Numero de Cuotas</td>
-
+                    <td class="saludo1" style="width: 68px; height: 30px">Valor de Abono: </td>
                     <td>
-                        <input type="text" name="cuotas" id="cuotas" value="<?php echo $_POST['cuotas'] ?>" maxlength="2" style="text-align:center; height: 30px;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="valorcuotas(event);">
+                        <input type="text" name="abono" id="abono" value="<?php echo $_POST['abono'] ?>" style="text-align:center; height: 30px;" onblur="calculaValorAcuerdo();">
                     </td>
                 </tr>
 
-                <tr>
-                    <td class="saludo1">Valor de la cuota:</td>
-
+				<tr>
+					<td class="saludo1" style="width: 68px; height: 30px">Valor Acuerdo: </td>
                     <td>
-                        <input type="text" name="valorCuota" id="valorCuota" value="<?php echo @$_POST['valorCuota']?>" style="height:30px; width: 197px; text-align:center;" readonly>
+                        <input type="text" name="valorAcuerdo" id="valorAcuerdo" value="<?php echo $_POST['valorAcuerdo'] ?>" style="text-align:center; height: 30px;" readonly>
                     </td>
 
-                    <td class="tamano01">Tipo de Movimiento:</td>
-
-                    <td>
+					<td class="tamano01">Tipo de Movimiento:</td>
+					<td>
                         <select  name="tipoMovimiento" id="tipoMovimiento" style="width:100%;height:30px;">
 							<option class='aumentarTamaño' value="-1">:: SELECCIONE MOVIMIENTO ::</option>
 							<?php
@@ -310,6 +329,19 @@
 							?>
 						</select>
                     </td>
+				</tr>
+
+                <tr>
+					<td class="saludo1" style="width: 68px; height: 30px">Numero de Cuotas</td>
+                    <td>
+                        <input type="text" name="cuotas" id="cuotas" value="<?php echo $_POST['cuotas'] ?>" maxlength="2" style="text-align:center; height: 30px;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onblur="valorcuotas(event);">
+                    </td>
+
+                    <td class="saludo1">Valor de la cuota:</td>
+
+                    <td>
+                        <input type="text" name="valorCuota" id="valorCuota" value="<?php echo @$_POST['valorCuota']?>" style="height:30px; width: 197px; text-align:center;" readonly>
+                    </td>
                 </tr>
 			</table>
 
@@ -321,6 +353,13 @@
 				{
                     preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 					$fechaAcuerdo="$fecha[3]-$fecha[2]-$fecha[1]";
+
+					$sqlCuentaCaja = "SELECT cuentacaja FROM tesoparametros";
+                    $resCuentaCaja = mysqli_query($linkbd,$sqlCuentaCaja);
+                    $rowCuentaCaja = mysqli_fetch_row($resCuentaCaja);
+
+					$cuentaCaja = $rowCuentaCaja[0];
+					
 
 					//Cuenta puente para extinción
 					$concepto2 = concepto_cuentasn2('01','AP',10,'02',$fechaAcuerdo);
@@ -671,6 +710,9 @@
 								mysqli_query($linkbd,$sqlr);						
 							}
 						}
+
+						$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]', '$cuentaPuente','$rowTerceros[0]','$rowServicio[1]','Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Consumo con Lectura', '', '$consumoConLectura', 0, '1', $fecha[3])";
+						mysqli_query($linkbd,$sqlr);
 						
 						$totalCabecera = $cargoFijo + $consumoBasico + $consumoConLectura + $otroCobro + $contribucion;
 
@@ -693,7 +735,16 @@
 							}
 						}
 
-						$sqlAcuerdo = "INSERT INTO srvacuerdos_pago (id_cliente, numero_factura, fecha, cuotas_inicial, valor_inicial, estado, tipo_movimiento) VALUES ('$_POST[cliente]', '$_POST[numeroFactura]', '$fechaAcuerdo', '$_POST[cuotas]', '$_POST[valor]', 'S', '202')";
+						if($_POST['abono'] > 0)
+						{
+							$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]', '$cuentaCaja','$rowTerceros[0]','$rowServicio[1]','Abono de Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte]', '', '$_POST[abono]', 0, '1', $fecha[3])";
+							mysqli_query($linkbd,$sqlr);
+
+							$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]', '$cuentaPuente','$rowTerceros[0]','$rowServicio[1]','Abono de Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte]', '', 0, '$_POST[abono]', '1', $fecha[3])";
+							mysqli_query($linkbd,$sqlr);
+						}
+
+						$sqlAcuerdo = "INSERT INTO srvacuerdos_pago (id_cliente, numero_factura, fecha, cuotas_inicial, valor_inicial, estado, tipo_movimiento, valor_abono, valor_acuerdo) VALUES ('$_POST[cliente]', '$_POST[numeroFactura]', '$fechaAcuerdo', '$_POST[cuotas]', '$_POST[valor]', 'S', '202', '$_POST[abono]', '$_POST[valorAcuerdo]')";
 						if(!mysqli_query($linkbd,$sqlAcuerdo))
 						{
 							echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";

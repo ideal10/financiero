@@ -205,11 +205,11 @@
                     $cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
                 }
 
-				$sqlr = "SELECT AC.id, AC.id_cliente, AC.numero_factura, AC.fecha, AC.cuotas_inicial, AC.valor_inicial, AC.cuotas_pagadas, AC.valor_pagado, AC.estado, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, C.cod_usuario FROM srvacuerdos_pago AS AC INNER JOIN srvclientes AS C ON AC.id_cliente = C.id INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero WHERE AC.id != '' $crit1 ORDER BY id DESC";
+				$sqlr = "SELECT AC.id, AC.id_cliente, AC.numero_factura, AC.fecha, AC.cuotas_inicial, AC.valor_inicial, AC.cuotas_pagadas, AC.valor_pagado, AC.estado, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, C.cod_usuario, AC.valor_abono, AC.valor_acuerdo FROM srvacuerdos_pago AS AC INNER JOIN srvclientes AS C ON AC.id_cliente = C.id INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero WHERE AC.id != '' $crit1 ORDER BY id DESC";
 				$resp = mysqli_query($linkbd,$sqlr);
 				$_POST['numtop'] = mysqli_num_rows($resp);
 
-				$sqlr="SELECT AC.id, AC.id_cliente, AC.numero_factura, AC.fecha, AC.cuotas_inicial, AC.valor_inicial, AC.cuotas_pagadas, AC.valor_pagado, AC.estado, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, C.cod_usuario FROM srvacuerdos_pago AS AC INNER JOIN srvclientes AS C ON AC.id_cliente = C.id INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero WHERE AC.id != '' $crit1 ORDER BY id DESC $cond2";	
+				$sqlr="SELECT AC.id, AC.id_cliente, AC.numero_factura, AC.fecha, AC.cuotas_inicial, AC.valor_inicial, AC.cuotas_pagadas, AC.valor_pagado, AC.estado, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, C.cod_usuario, AC.valor_abono, AC.valor_acuerdo FROM srvacuerdos_pago AS AC INNER JOIN srvclientes AS C ON AC.id_cliente = C.id INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero WHERE AC.id != '' $crit1 ORDER BY id DESC $cond2";	
 				$resp1 = mysqli_query($linkbd,$sqlr);
 
 				$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
@@ -261,7 +261,9 @@
 							<td class='titulos2'>C&oacute;digo Usuario</td>
 							<td class='titulos2'>Numero Factura</td>
 							<td class='titulos2'>Cuota inicial</td>
-							<td class='titulos2'>Valor Inicial</td>
+							<td class='titulos2'>Valor Factura</td>
+							<td class='titulos2'>Valor Abono</td>
+							<td class='titulos2'>Valor Acuerdo</td>
 							<td class='titulos2'>Cuotas Cobradas</td>
 							<td class='titulos2'>Valor Cobrado</td>
                             <td class='titulos2'>Fecha de Acuerdo</td>
@@ -317,6 +319,8 @@
                                 <td style='text-align:center;'>".$row[2]."</td>
 								<td style='text-align:center;'>".$row[4]."</td>
 								<td style='text-align:center;'>".$row[5]."</td>
+								<td style='text-align:center;'>".$row[15]."</td>
+								<td style='text-align:center;'>".$row[16]."</td>
 								<td style='text-align:center;'>".$row[6]."</td>
 								<td style='text-align:center;'>".$row[7]."</td>
                                 <td style='text-align:center;'>".$row[3]."</td>
