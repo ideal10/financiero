@@ -51,7 +51,6 @@
 								<table>
 									<tr>
 										<td>
-											<li><a href='cont-liquidarnomina-reflejarccpet.php'>Liquidaci&oacute;n de N&oacute;mina</a></li>
 											<li><a href='cont-liquidarnomina-reflejarccpet2022.php'>Liquidaci&oacute;n de N&oacute;mina 2022</a></li>
 											<li><a href='cont-egresosnomina-reflejarccpet.php'>Egresos de N&oacute;mina</a></li>
 											<li><a href='cont-egreso-reflejarccpet.php'>Liquidaci&oacute;n de cuentas por pagar</a></li>
