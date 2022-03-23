@@ -117,7 +117,7 @@ document.form2.target="";
         <td width="70" class="saludo1">Ciclo:</td>
         <td ><input name="numero" type="text" id="numero" value="<?php echo $_POST[numero]; ?>" onBlur="buscaciclo()" >
         <?php
-			if($_POST[bt]=='1')
+			if($_POST['bt']=='1')
 			{
 			  $fila=buscames($_POST[numero]);
 			  $_POST[mes1] = $fila[0];

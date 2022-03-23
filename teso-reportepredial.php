@@ -864,7 +864,9 @@ $row=mysql_fetch_row($res);
 						{		
 							$banderapre++;
 							$otros=0; 
-							$sqlr2="select *from tesotarifaspredial where vigencia='$r[0]' and tipo='$r[5]' and estratos='$r[6]'";
+							//$sqlr2="select *from tesotarifaspredial where vigencia='$r[0]' and tipo='$r[5]' and estratos='$r[6]'";
+
+							$sqlr2="select IF(tasa='-1',0,tasa) from tesoprediosavaluos where vigencia='$r[0]' and codigocatastral='$r[1]' " ;
 							
 			 				$res2=mysql_query($sqlr2,$linkbd);
 	 						$row2=mysql_fetch_row($res2);
@@ -873,8 +875,8 @@ $row=mysql_fetch_row($res);
 							$valorperiodo=$base*($row2[5]/1000)-$base*($row2[5]/1000)*($_POST[deduccion]/100);
 					
 							$tasav=$row2[5];
-							$predial=round($base*($row2[5]/1000)-$base*($row2[5]/1000)*($_POST[deduccion]/100),2);
-					
+							//$predial=round($base*($row2[5]/1000)-$base*($row2[5]/1000)*($_POST[deduccion]/100),2);
+							$predial=round($base*($row2[0]/1000),2);
 							//**validacion normatividad predial *****
 							if($_POST[aplicapredial]=='S')
 							{
