@@ -309,265 +309,280 @@
 					{
 						$ctaconcepto=$ctacont='';
 						//Cuenta debito salario empleado
-						$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($row[19], $row[21], $row[18], $_POST['fechafi'], '0', '', $numnomina, $row[19]);
-						$nresul = buscacuenta($ctacont);
-						$nomceunta = nombrevariblespagonomina($row[19]);
-						if($ctacont == 'Sin Cuenta'){$estilo='background-color: yellow;';}
-						else{$estilo="";}
-						echo "
-						<tr class='$iter' style='$estilo'>
-							<td>$con</td>
-							<td>$ctacont</td>
-							<td>$nresul</td>
-							<td>$row[0]</td>
-							<td>$empleado</td>
-							<td>$row[18]</td>
-							<td>$nomceunta Mes $meslnomina </td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[1],0)."</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
-						</tr>";
-						$listacuentas[]=$ctacont;
-						$listanombrecuentas[]=$nresul;
-						$listaterceros[]=$row[0];
-						$listanombreterceros[]=$empleado;
-						$listaccs[]=$row[18];
-						$listadetalles[]="$nomceunta Mes $meslnomina";
-						$listadebitos[]=$row[1];
-						$listacreditos[]=0;
-						$listatipo[]="$row[19]<->DB";
-						$aux=$iter;
-						$iter=$iter2;
-						$iter2=$aux;
-						$con+=1;
+						{
+							$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($row[19], $row[21], $row[18], $_POST['fechafi'], '0', '', $numnomina, $row[19]);
+							$nresul = buscacuenta($ctacont);
+							$nomceunta = nombrevariblespagonomina($row[19]);
+							if($ctacont == 'Sin Cuenta'){$estilo='background-color: yellow;';}
+							else{$estilo="";}
+							echo "
+							<tr class='$iter' style='$estilo'>
+								<td>$con</td>
+								<td>$ctacont</td>
+								<td>$nresul</td>
+								<td>$row[0]</td>
+								<td>$empleado</td>
+								<td>$row[18]</td>
+								<td>$nomceunta Mes $meslnomina </td>
+								<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[1],0)."</td>
+								<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
+							</tr>";
+							$listacuentas[]=$ctacont;
+							$listanombrecuentas[]=$nresul;
+							$listaterceros[]=$row[0];
+							$listanombreterceros[]=$empleado;
+							$listaccs[]=$row[18];
+							$listadetalles[]="$nomceunta Mes $meslnomina";
+							$listadebitos[]=$row[1];
+							$listacreditos[]=0;
+							$listatipo[]="$row[19]<->DB";
+							$aux=$iter;
+							$iter=$iter2;
+							$iter2=$aux;
+							$con+=1;
+						}
 						//Cuenta credito salario empleado
-						
-						$ctaconcepto=cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $_POST['fechafi'], '0', '', $numnomina, $row[19]);
-						$nresul=buscacuenta($ctaconcepto);
-						if($ctaconcepto==='Sin Cuenta'){$estilo='background-color: yellow;';}
-						else{$estilo="";}
-						echo "
-						<tr class='$iter' style='$estilo'>
-							<td>$con</td>
-							<td>$ctaconcepto</td>
-							<td>$nresul</td>
-							<td>$row[0]</td>
-							<td>$empleado</td>
-							<td>$row[18]</td>
-							<td>$nomceunta Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[1],0)."</td>
-						</tr>";
-						$listacuentas[]=$ctaconcepto;
-						$listanombrecuentas[]=$nresul;
-						$listaterceros[]=$row[0];
-						$listanombreterceros[]=$empleado;
-						$listaccs[]=$row[18];
-						$listadetalles[]="$nomceunta Mes $meslnomina";
-						$listadebitos[]=0;
-						$listacreditos[]=$row[1];
-						$listatipo[]="$row[19]<->CR";
-						$aux=$iter;
-						$iter=$iter2;
-						$iter2=$aux;
-						$con+=1;
+						{
+							$ctaconcepto=cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $_POST['fechafi'], '0', '', $numnomina, $row[19]);
+							$nresul=buscacuenta($ctaconcepto);
+							if($ctaconcepto==='Sin Cuenta'){$estilo='background-color: yellow;';}
+							else{$estilo="";}
+							echo "
+							<tr class='$iter' style='$estilo'>
+								<td>$con</td>
+								<td>$ctaconcepto</td>
+								<td>$nresul</td>
+								<td>$row[0]</td>
+								<td>$empleado</td>
+								<td>$row[18]</td>
+								<td>$nomceunta Mes $meslnomina</td>
+								<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
+								<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[1],0)."</td>
+							</tr>";
+							$listacuentas[]=$ctaconcepto;
+							$listanombrecuentas[]=$nresul;
+							$listaterceros[]=$row[0];
+							$listanombreterceros[]=$empleado;
+							$listaccs[]=$row[18];
+							$listadetalles[]="$nomceunta Mes $meslnomina";
+							$listadebitos[]=0;
+							$listacreditos[]=$row[1];
+							$listatipo[]="$row[19]<->CR";
+							$aux=$iter;
+							$iter=$iter2;
+							$iter2=$aux;
+							$con+=1;
+						}
 					}
 					if($row[4]!=0)//Salud Empleado
 					{
 						$ctaconcepto=$ctacont='';
 						//Cuenta debito salud empleado
-						$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $_POST['fechafi'], '0', '', $numnomina, $row[19]);
-						$nresul = buscacuenta($ctacont);
-						if($ctacont == 'Sin Cuenta'){$estilo = 'background-color: yellow;';}
-						else{$estilo = "";}
-						echo "
-						<tr class='$iter' style='$estilo'>
-							<td>$con</td>
-							<td>$ctacont</td>
-							<td>$nresul</td>
-							<td>$row[0]</td>
-							<td>$empleado</td>
-							<td>$row[18]</td>
-							<td>Aporte Salud Empleado Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[4],0)."</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
-						</tr>";
-						$listacuentas[] = $ctacont;
-						$listanombrecuentas[] = $nresul;
-						$listaterceros[] = $row[0];
-						$listanombreterceros[] = $empleado;
-						$listaccs[] = $row[18];
-						$listadetalles[] = "Aporte Salud Empleado Mes $meslnomina";
-						$listadebitos[] = $row[4];
-						$listacreditos[] = 0;
-						$listatipo[] = "SE<->DB";
-						$aux = $iter;
-						$iter = $iter2;
-						$iter2 = $aux;
-						$con += 1;
+						{
+							$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $_POST['fechafi'], '0', '', $numnomina, $row[19]);
+							$nresul = buscacuenta($ctacont);
+							if($ctacont == 'Sin Cuenta'){$estilo = 'background-color: yellow;';}
+							else{$estilo = "";}
+							echo "
+							<tr class='$iter' style='$estilo'>
+								<td>$con</td>
+								<td>$ctacont</td>
+								<td>$nresul</td>
+								<td>$row[0]</td>
+								<td>$empleado</td>
+								<td>$row[18]</td>
+								<td>Aporte Salud Empleado Mes $meslnomina</td>
+								<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[4],0)."</td>
+								<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
+							</tr>";
+							$listacuentas[] = $ctacont;
+							$listanombrecuentas[] = $nresul;
+							$listaterceros[] = $row[0];
+							$listanombreterceros[] = $empleado;
+							$listaccs[] = $row[18];
+							$listadetalles[] = "Aporte Salud Empleado Mes $meslnomina";
+							$listadebitos[] = $row[4];
+							$listacreditos[] = 0;
+							$listatipo[] = "SE<->DB";
+							$aux = $iter;
+							$iter = $iter2;
+							$iter2 = $aux;
+							$con += 1;
+						}
 						//Cuenta credito salud empleado
-						$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($_POST['psalud_empleado'], $row[21], $row[18], $_POST['fechafi'], '1', 'N/A', $numnomina, $row[19]);
-						$nresul = buscacuenta($ctaconcepto);
-						$epsnit = buscadatofuncionario($row[0],'NUMEPS');
-						$epsnom = buscadatofuncionario($row[0],'NOMEPS');
-						if($ctaconcepto === 'Sin Cuenta'){$estilo = 'background-color: yellow;';}
-						else{$estilo = "";}
-						echo "
-						<tr class='$iter' style='$estilo'>
-							<td>$con</td>
-							<td>$ctaconcepto</td>
-							<td>$nresul</td>
-							<td>$epsnit</td>
-							<td>$epsnom</td>
-							<td>$row[18]</td>
-							<td>Aporte Salud Empleado Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[4],0)."</td>
-						</tr>";
-						$listacuentas[] = $ctaconcepto;
-						$listanombrecuentas[] = $nresul;
-						$listaterceros[] = $epsnit;
-						$listanombreterceros[] = $epsnom;
-						$listaccs[] = $row[18];
-						$listadetalles[] = "Aporte Salud Empleado Mes $meslnomina";
-						$listadebitos[] = 0;
-						$listacreditos[] = $row[4];
-						$listatipo[] = "SE<->CR";
-						$aux = $iter;
-						$iter = $iter2;
-						$iter2 = $aux;
-						$con += 1;
+						{
+							$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($_POST['psalud_empleado'], $row[21], $row[18], $_POST['fechafi'], '1', 'N/A', $numnomina, $row[19]);
+							$nresul = buscacuenta($ctaconcepto);
+							$epsnit = buscadatofuncionario($row[0],'NUMEPS');
+							$epsnom = buscadatofuncionario($row[0],'NOMEPS');
+							if($ctaconcepto === 'Sin Cuenta'){$estilo = 'background-color: yellow;';}
+							else{$estilo = "";}
+							echo "
+							<tr class='$iter' style='$estilo'>
+								<td>$con</td>
+								<td>$ctaconcepto</td>
+								<td>$nresul</td>
+								<td>$epsnit</td>
+								<td>$epsnom</td>
+								<td>$row[18]</td>
+								<td>Aporte Salud Empleado Mes $meslnomina</td>
+								<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
+								<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[4],0)."</td>
+							</tr>";
+							$listacuentas[] = $ctaconcepto;
+							$listanombrecuentas[] = $nresul;
+							$listaterceros[] = $epsnit;
+							$listanombreterceros[] = $epsnom;
+							$listaccs[] = $row[18];
+							$listadetalles[] = "Aporte Salud Empleado Mes $meslnomina";
+							$listadebitos[] = 0;
+							$listacreditos[] = $row[4];
+							$listatipo[] = "SE<->CR";
+							$aux = $iter;
+							$iter = $iter2;
+							$iter2 = $aux;
+							$con += 1;
+						}
 					}
 					if($row[6]!=0)//Pension Empleado
 					{
 						$ctaconcepto=$ctacont='';
 						//Cuenta debito pension empleado
-						$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $_POST['fechafi'], '0', '', $numnomina, $row[19]);
-						$nresul = buscacuenta($ctacont);
-						if($ctacont == 'Sin Cuenta'){$estilo = 'background-color: yellow;';}
-						else{$estilo = "";}
-						echo "
-						<tr class='$iter' style='$estilo'>
-							<td>$con</td>
-							<td>$ctacont</td>
-							<td>$nresul</td>
-							<td>$row[0]</td>
-							<td>$empleado</td>
-							<td>$row[18]</td>
-							<td>Aporte Pensi&oacute;n Empleado Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[6],0)."</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
-						</tr>";
-						$listacuentas[] = $ctacont;
-						$listanombrecuentas[] = $nresul;
-						$listaterceros[] = $row[0];
-						$listanombreterceros[] = $empleado;
-						$listaccs[] = $row[18];
-						$listadetalles[] = "Aporte Pensión Empleado Mes $meslnomina";
-						$listadebitos[] = $row[6];
-						$listacreditos[] = 0;
-						$listatipo[] = "PE<->DB";
-						$aux = $iter;
-						$iter = $iter2;
-						$iter2 = $aux;
-						$con += 1;
+						{
+							$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $_POST['fechafi'], '0', '', $numnomina, $row[19]);
+							$nresul = buscacuenta($ctacont);
+							if($ctacont == 'Sin Cuenta'){$estilo = 'background-color: yellow;';}
+							else{$estilo = "";}
+							echo "
+							<tr class='$iter' style='$estilo'>
+								<td>$con</td>
+								<td>$ctacont</td>
+								<td>$nresul</td>
+								<td>$row[0]</td>
+								<td>$empleado</td>
+								<td>$row[18]</td>
+								<td>Aporte Pensi&oacute;n Empleado Mes $meslnomina</td>
+								<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[6],0)."</td>
+								<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
+							</tr>";
+							$listacuentas[] = $ctacont;
+							$listanombrecuentas[] = $nresul;
+							$listaterceros[] = $row[0];
+							$listanombreterceros[] = $empleado;
+							$listaccs[] = $row[18];
+							$listadetalles[] = "Aporte Pensión Empleado Mes $meslnomina";
+							$listadebitos[] = $row[6];
+							$listacreditos[] = 0;
+							$listatipo[] = "PE<->DB";
+							$aux = $iter;
+							$iter = $iter2;
+							$iter2 = $aux;
+							$con += 1;
+						}
 						//Cuenta credito pension empleado
-						$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($_POST['ppension_empleado'], $row[21], $row[18], $_POST['fechafi'], '1', 'N/A', $numnomina, $row[19]);
-						$nresul = buscacuenta($ctaconcepto);
-						$epsnit = buscadatofuncionario($row[0],'NUMAFP');
-						$epsnom = buscadatofuncionario($row[0],'NOMAFP');
-						if($ctaconcepto==='Sin Cuenta'){$estilo = 'background-color: yellow;';}
-						else{$estilo="";}
-						echo "
-						<tr class='$iter' style='$estilo'>
-							<td>$con</td>
-							<td>$ctaconcepto</td>
-							<td>$nresul</td>
-							<td>$epsnit</td>
-							<td>$epsnom</td>
-							<td>$row[18]</td>
-							<td>Aporte Pension Empleado Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[6],0)."</td>
-						</tr>";
-						$listacuentas[] = $ctaconcepto;
-						$listanombrecuentas[] = $nresul;
-						$listaterceros[] = $epsnit;
-						$listanombreterceros[] = $epsnom;
-						$listaccs[] = $row[18];
-						$listadetalles[] = "Aporte Pension Empleado Mes $meslnomina";
-						$listadebitos[] = 0;
-						$listacreditos[] = $row[6];
-						$listatipo[] = "PE<->CR";
-						$aux = $iter;
-						$iter = $iter2;
-						$iter2 = $aux;
-						$con += 1;
+						{
+							$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($_POST['ppension_empleado'], $row[21], $row[18], $_POST['fechafi'], '1', 'N/A', $numnomina, $row[19]);
+							$nresul = buscacuenta($ctaconcepto);
+							$epsnit = buscadatofuncionario($row[0],'NUMAFP');
+							$epsnom = buscadatofuncionario($row[0],'NOMAFP');
+							if($ctaconcepto==='Sin Cuenta'){$estilo = 'background-color: yellow;';}
+							else{$estilo="";}
+							echo "
+							<tr class='$iter' style='$estilo'>
+								<td>$con</td>
+								<td>$ctaconcepto</td>
+								<td>$nresul</td>
+								<td>$epsnit</td>
+								<td>$epsnom</td>
+								<td>$row[18]</td>
+								<td>Aporte Pension Empleado Mes $meslnomina</td>
+								<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
+								<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[6],0)."</td>
+							</tr>";
+							$listacuentas[] = $ctaconcepto;
+							$listanombrecuentas[] = $nresul;
+							$listaterceros[] = $epsnit;
+							$listanombreterceros[] = $epsnom;
+							$listaccs[] = $row[18];
+							$listadetalles[] = "Aporte Pension Empleado Mes $meslnomina";
+							$listadebitos[] = 0;
+							$listacreditos[] = $row[6];
+							$listatipo[] = "PE<->CR";
+							$aux = $iter;
+							$iter = $iter2;
+							$iter2 = $aux;
+							$con += 1;
+						}
 					}
 					if($row[8] != 0)//Fondo Solidaridad
 					{
 						$ctaconcepto=$ctacont='';
 						//Cuenta debito fondo solidaridad
-						$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $_POST['fechafi'], '0', '', $numnomina, $row[19]);
-						$nresul = buscacuenta($ctacont);
-						if($ctacont == 'Sin Cuenta'){$estilo = 'background-color: yellow;';}
-						else{$estilo = "";}
-						echo "
-						<tr class='$iter' style='$estilo'>
-							<td>$con</td>
-							<td>$ctacont</td>
-							<td>$nresul</td>
-							<td>$row[0]</td>
-							<td>$empleado</td>
-							<td>$row[18]</td>
-							<td>Aporte Fondo Solidaridad Empleado Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[8],0)."</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
-						</tr>";
-						$listacuentas[] = $ctacont;
-						$listanombrecuentas[] = $nresul;
-						$listaterceros[] = $row[0];
-						$listanombreterceros[] = $empleado;
-						$listaccs[] = $row[18];
-						$listadetalles[] = "Aporte Fondo Solidaridad Empleado Mes $meslnomina";
-						$listadebitos[] = $row[8];
-						$listacreditos[] = 0;
-						$listatipo[] = "FS<->DB";
-						$aux = $iter;
-						$iter = $iter2;
-						$iter2 = $aux;
-						$con += 1;
+						{
+							$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $_POST['fechafi'], '0', '', $numnomina, $row[19]);
+							$nresul = buscacuenta($ctacont);
+							if($ctacont == 'Sin Cuenta'){$estilo = 'background-color: yellow;';}
+							else{$estilo = "";}
+							echo "
+							<tr class='$iter' style='$estilo'>
+								<td>$con</td>
+								<td>$ctacont</td>
+								<td>$nresul</td>
+								<td>$row[0]</td>
+								<td>$empleado</td>
+								<td>$row[18]</td>
+								<td>Aporte Fondo Solidaridad Empleado Mes $meslnomina</td>
+								<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[8],0)."</td>
+								<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
+							</tr>";
+							$listacuentas[] = $ctacont;
+							$listanombrecuentas[] = $nresul;
+							$listaterceros[] = $row[0];
+							$listanombreterceros[] = $empleado;
+							$listaccs[] = $row[18];
+							$listadetalles[] = "Aporte Fondo Solidaridad Empleado Mes $meslnomina";
+							$listadebitos[] = $row[8];
+							$listacreditos[] = 0;
+							$listatipo[] = "FS<->DB";
+							$aux = $iter;
+							$iter = $iter2;
+							$iter2 = $aux;
+							$con += 1;
+						}
 						//Cuenta credito fondo solidaridad
-						$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($_POST['pbfsol'], $row[21], $row[18], $_POST['fechafi'], '1', 'N/A', $numnomina, $row[19]);
-						$nresul = buscacuenta($ctaconcepto);
-						$epsnit = buscadatofuncionario($row[0],'NUMAFP');
-						$epsnom = buscadatofuncionario($row[0],'NOMAFP');
-						if($ctaconcepto === 'Sin Cuenta'){$estilo = 'background-color: yellow;';}
-						else{$estilo = "";}
-						echo "
-						<tr class='$iter' style='$estilo'>
-							<td>$con</td>
-							<td>$ctaconcepto</td>
-							<td>$nresul</td>
-							<td>$epsnit</td>
-							<td>$epsnom</td>
-							<td>$row[18]</td>
-							<td>Aporte Fondo Solidaridad Empleado Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[8],0)."</td>
-						</tr>";
-						$listacuentas[] = $ctaconcepto;
-						$listanombrecuentas[] = $nresul;
-						$listaterceros[] = $epsnit;
-						$listanombreterceros[] = $epsnom;
-						$listaccs[] = $row[18];
-						$listadetalles[] = "Aporte Fondo Solidaridado Mes $meslnomina";
-						$listadebitos[] = 0;
-						$listacreditos[] = $row[8];
-						$listatipo[] = "FS<->CR";
-						$aux = $iter;
-						$iter = $iter2;
-						$iter2 = $aux;
-						$con += 1;
+						{
+							$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($_POST['pbfsol'], $row[21], $row[18], $_POST['fechafi'], '1', 'N/A', $numnomina, $row[19]);
+							$nresul = buscacuenta($ctaconcepto);
+							$epsnit = buscadatofuncionario($row[0],'NUMAFP');
+							$epsnom = buscadatofuncionario($row[0],'NOMAFP');
+							if($ctaconcepto === 'Sin Cuenta'){$estilo = 'background-color: yellow;';}
+							else{$estilo = "";}
+							echo "
+							<tr class='$iter' style='$estilo'>
+								<td>$con</td>
+								<td>$ctaconcepto</td>
+								<td>$nresul</td>
+								<td>$epsnit</td>
+								<td>$epsnom</td>
+								<td>$row[18]</td>
+								<td>Aporte Fondo Solidaridad Empleado Mes $meslnomina</td>
+								<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
+								<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[8],0)."</td>
+							</tr>";
+							$listacuentas[] = $ctaconcepto;
+							$listanombrecuentas[] = $nresul;
+							$listaterceros[] = $epsnit;
+							$listanombreterceros[] = $epsnom;
+							$listaccs[] = $row[18];
+							$listadetalles[] = "Aporte Fondo Solidaridado Mes $meslnomina";
+							$listadebitos[] = 0;
+							$listacreditos[] = $row[8];
+							$listatipo[] = "FS<->CR";
+							$aux = $iter;
+							$iter = $iter2;
+							$iter2 = $aux;
+							$con += 1;
+						}
 					}
 					if($row[9]!=0)//Otras Deducciones
 					{
