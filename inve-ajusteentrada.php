@@ -104,11 +104,11 @@
 					if(valg08 == 0){
 						despliegamodalm('visible','2','Faltan registrar participantes');
 					}else{
-						if(total!=valg04){
+						/* if(total!=valg04){
 							despliegamodalm('visible','2','El valor total no coincide con el valor total de los articulos');
-						}else{
+						}else{ */
 							despliegamodalm('visible','4','Esta Seguro de Guardar','1');
-						}
+						/* } */
 						
 					}
 					
