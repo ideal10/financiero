@@ -102,7 +102,7 @@ $pdf->SetY(46);
 $pdf->cell(120);
 $pdf->cell(27,8,'VALOR: ',0,0,'R');
 $pdf->RoundedRect(157, 46 ,48 , 8, 2,'' );
-$pdf->cell(48,8,'$'.$_POST['valor'],0,0,'R');
+$pdf->cell(48,8,'$'.$_POST['valorAcuerdo'],0,0,'R');
 
 
 
@@ -157,12 +157,17 @@ $con=0;
 
 $pdf->SetFillColor(245,245,245);
 
-$pdf->Cell(156,4,'ACUERDO DE PAGO NUMERO '.$_POST['codban']." - FACTURA NUMERO ".$_POST['numeroFactura'],0,0,'L',1);//descrip
+$pdf->Cell(156,4,"FACTURA NUMERO ".$_POST['numeroFactura']. " CON VALOR DE ",0,0,'L',1);//descrip
 $pdf->Cell(39,4,''.number_format($_POST['valor'],2),0,0,'R',1);
 $pdf->ln(4);  
-$pdf->Cell(156,4,'NUMERO DE CUOTAS '.$_POST['cuotas'].' Y EL VALOR DE CADA CUOTA '.$_POST['valorCuota'].' PESOS',0,0,'L',1);//descrip
+$pdf->Cell(156,4,"ABONO CON VALOR DE",0,0,'L',1);//descrip
+$pdf->Cell(39,4,'-'.number_format($_POST['abono'],2),0,0,'R',1);
+$pdf->ln(4);  
+$pdf->Cell(156,4,'NUMERO DE CUOTAS '.$_POST['cuotas'].' CON VALOR DE CUOTA ',0,0,'L',1);//descrip
+$pdf->Cell(39,4,''.number_format($_POST['valorCuota'],2),0,0,'R',1);
+$pdf->ln(4);
 $niy=$pdf->Gety();
-$pdf->RoundedRect(10, 73 ,195 ,15 , 2,'' );
+$pdf->RoundedRect(10, 73 ,195 ,20 , 2,'' );
 $pdf->SetFont('Arial','B',7);
 	$pdf->ln(50);
 	$pdf->cell(30);

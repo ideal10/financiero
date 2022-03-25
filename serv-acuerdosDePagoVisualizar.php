@@ -225,10 +225,10 @@
 					$_POST['valorActual'] = $valorActual;
                     $_POST['cuotaActual'] = $row[5];
                     $_POST['cedulanit'] = encuentraDocumentoTerceroConIdCliente($row[0]);
-                    $totalg = number_format($_POST['valor'],2,'.','');
-                    $_POST['letras'] = convertirdecimal($totalg,'.');
 					$_POST['abono'] = $row[9];
 					$_POST['valorAcuerdo'] = $row[10];
+					$totalg = number_format($_POST['valorAcuerdo'],2,'.','');
+                    $_POST['letras'] = convertirdecimal($totalg,'.');
                     
                     switch($row[7])
                     {
