@@ -32,33 +32,6 @@
 		</style>
 
 		<script>
-            function despliegamodal2(_valor, _table, cliente)
-			{
-                document.getElementById('bgventanamodal2').style.visibility = _valor;
-                var cliente = document.getElementById('cliente').value;
-                
-                if (_table == 'srvclientes')
-                {
-                    document.getElementById('ventana2').src = 'ventana-clienteservicio.php?table=' + _table;
-                }
-                else if(_table == 'srvfacturas')
-                {
-                    if(cliente != '')
-                    {
-                        document.getElementById('ventana2').src = 'serv-facturasDisponiblesCliente-ventana.php?cliente=' + cliente;
-                    }
-                    else
-                    {
-                        despliegamodalm('visible','2','Falta seleccionar el cliente');
-                        parent.despliegamodal2("hidden");
-                    }
-                }
-				else if(_table == 'srvcuentasbancarias')
-				{
-					document.getElementById('ventana2').src = 'cuentasBancarias-ventana.php';
-				}
-            }
-
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;

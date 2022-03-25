@@ -112,7 +112,7 @@
 
                 //Codigo para paginación
 
-                $queryString = "SELECT C.cod_usuario, C.cod_catastral, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit, DC.direccion, E.descripcion, C.id FROM srvclientes AS C INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero INNER JOIN srvdireccion_cliente AS DC ON C.id = DC.id_cliente INNER JOIN srvestratos AS E ON C.id_estrato = E.id INNER JOIN srvcortes_detalle AS CD ON C.id = CD.id_cliente WHERE CD.id_corte = $corte $crit1 ORDER BY C.cod_usuario ASC $cond2";
+                $queryString = "SELECT C.cod_usuario, C.cod_catastral, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit, DC.direccion, E.descripcion, C.id FROM srvclientes AS C INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero INNER JOIN srvdireccion_cliente AS DC ON C.id = DC.id_cliente INNER JOIN srvestratos AS E ON C.id_estrato = E.id INNER JOIN srvcortes_detalle AS CD ON C.id = CD.id_cliente WHERE CD.id_corte = $corte AND CD.estado_pago = 'P' $crit1 ORDER BY C.cod_usuario ASC $cond2";
                 
                 $resp = mysqli_query($linkbd, $queryString);
                 
@@ -125,7 +125,7 @@
 					$cond2 = " LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
 				}
                 
-				$queryString = "SELECT C.cod_usuario, C.cod_catastral, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit, DC.direccion, E.descripcion, C.id FROM srvclientes AS C INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero INNER JOIN srvdireccion_cliente AS DC ON C.id = DC.id_cliente INNER JOIN srvestratos AS E ON C.id_estrato = E.id INNER JOIN srvcortes_detalle AS CD ON C.id = CD.id_cliente WHERE CD.id_corte = $corte $crit1 ORDER BY C.cod_usuario ASC $cond2";
+				$queryString = "SELECT C.cod_usuario, C.cod_catastral, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit, DC.direccion, E.descripcion, C.id FROM srvclientes AS C INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero INNER JOIN srvdireccion_cliente AS DC ON C.id = DC.id_cliente INNER JOIN srvestratos AS E ON C.id_estrato = E.id INNER JOIN srvcortes_detalle AS CD ON C.id = CD.id_cliente WHERE CD.id_corte = $corte AND CD.estado_pago = 'P' $crit1 ORDER BY C.cod_usuario ASC $cond2";
                 
                 $resp = mysqli_query($linkbd, $queryString);
                 
