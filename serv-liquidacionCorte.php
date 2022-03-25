@@ -1107,7 +1107,7 @@
 										{
 											if($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N')
 											{
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $corte de la factura $numero_facturacion[$x] Consumo con Lectura $rowServicio[2]','',0,".$credito[$x].",'1' ,'$vigencia')";
+												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $corte de la factura $num	ero_facturacion[$x] Consumo con Lectura $rowServicio[2]','',0,".$credito[$x].",'1' ,'$vigencia')";
 												mysqli_query($linkbd,$sqlr);
 											}
 											if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') 
@@ -1235,6 +1235,11 @@
 						//pago Abonos
 						for ($x=0; $x < count($id_cliente2); $x++) 
 						{
+							$cuotaActual = 0;
+							$valorCuota = 0;
+							$valorLiquidado = 0;
+							$totalCuotas = 0;
+
 							$sqlAcuerdoPago = "SELECT codigo_acuerdo, numero_cuotas, valor_cuota, cuotas_liquidadas, valor_liquidado FROM srv_acuerdo_cab WHERE id_cliente = '$id_cliente2[$x]' AND estado_acuerdo = 'Activo'";
 							$resAcuerdoPago = mysqli_query($linkbd,$sqlAcuerdoPago);
 							$rowAcuerdoPago = mysqli_fetch_row($resAcuerdoPago);
