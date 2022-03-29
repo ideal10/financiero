@@ -1840,7 +1840,7 @@
 										$listaicbf[] = $valicbf = ceil(($ibcpara*$porcentaje)/10000)*100;
 									}
 									else {$listaicbf[] = $valicbf = 0;}
-									$listacuentapresuicbf = $cuantapresu = buscarcuentanuevocatalogo2($_POST['ticbf'],$datosnovedad[2], 'N/A');
+									$listacuentapresuicbf[] = $cuantapresu = buscarcuentanuevocatalogo2($_POST['ticbf'],$datosnovedad[2], 'N/A');
 									$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[2], $row[4]);
 									$datosagrupados = explode('<_>', $fuentepre);
 									$listafuentesicbf[] = $datosagrupados[0];
