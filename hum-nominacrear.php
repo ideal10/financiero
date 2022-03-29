@@ -1852,7 +1852,7 @@
 									}
 									else {$listaprogramaticoicbf[] = $listaproyectoicbf[] = $listabpinicbf[] = '';}
 									$cuentafuente = $datosnovedad[0].'<_>'.$cuantapresu.'<_>'.$fuentepre;
-									$pfcp[$cuantapresu] += $valicbf;
+									$pfcp[$cuentafuente] += $valicbf;
 									$pf[$_POST['ticbf']][$cuantapresu] += $valicbf;
 									$verifica = esta_en_array($pfn[$_POST['ticbf']], $cuantapresu);
 									if($verifica == 0){$pfn[$_POST['ticbf']][] = $cuantapresu;}
