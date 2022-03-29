@@ -343,7 +343,7 @@
                     </tr>
                 </table>
 
-                <div class="subpantalla" style="height:24%; width:99.5%; float:left; overflow: hidden;">
+                <div class="subpantalla" style="height:30%; width:99.5%; float:left; overflow: hidden;">
 					<table class="inicio grande">
                         <tr>
                             <td class="titulos" colspan="9">Datos Recaudo: </td>
@@ -437,7 +437,6 @@
 
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
             <input type="hidden" name="bc" id="bc" value="1"/>
-            <input type="hidden" name="id_cliente" id="id_cliente" value="<?php echo $_POST['id_cliente'] ?>"/>
 
 			<?php 
 				if(@$_POST['oculto']=="2")
@@ -722,7 +721,21 @@
 										break;
 								}	
 
-								
+								$sqlEstadoFactura = "UPDATE srvcortes_detalle SET estado_pago = 'P' WHERE numero_facturacion = $numeroFactura";
+								if(mysqli_query($linkbd, $sqlEstadoFactura));
+								{
+									echo "
+										<script>
+											Swal.fire({
+												icon: 'success',
+												title: 'Guardado exitoso!',
+												}).then((result) => {
+												if (result.value) {
+													document.location.href = 'serv-crear-recaudo.php';
+												} 
+											})
+										</script>";
+								}
 							}
 						}
 						else
