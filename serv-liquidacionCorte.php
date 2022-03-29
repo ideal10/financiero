@@ -889,17 +889,20 @@
 											$valorInteres = 0;
 											$interes = $rowCobroMora[0] / 100;
 											$valorInteres = $deuda * $interes;
-											$interes_mora[$ind] = $valorInteres;
-											
-											$id_cliente[] 		  = $rowCliente[0];
-											$numero_facturacion[] = $contFacturacion;
-											$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
-											$id_servicio[] 		  = $rowAsignacionServicio[0];	
-											$id_tipo_cobro[]	  = 10;
-											$credito[]		   	  = $valorInteres;
-											$debito[]		   	  = 0;
-											$saldo[]			  = 0;
-											
+
+											if($valorInteres != '')
+											{
+												$id_cliente[] 		  = $rowCliente[0];
+												$numero_facturacion[] = $contFacturacion;
+												$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+												$id_servicio[] 		  = $rowAsignacionServicio[0];	
+												$id_tipo_cobro[]	  = 10;
+												$credito[]		   	  = $valorInteres;
+												$debito[]		   	  = 0;
+												$saldo[]			  = 0;
+												
+												$interes_mora[$ind] = $valorInteres;
+											}
 										}
 										else
 										{
@@ -913,21 +916,22 @@
 
 										if($rowAcuerdoPago[0] != '')
 										{
-											$sqlDetalleCuotaServicio = "SELECT valor_cuota_servicio FROM srv_acuerdo_det WHERE codigo_acuerdo = $rowAcuerdoPago[0] AND id_servicio = $rowAsignacionServicio[0]";
+											$sqlDetalleCuotaServicio = "SELECT valor_cuota_servicio, id_servicio FROM srv_acuerdo_det WHERE codigo_acuerdo = $rowAcuerdoPago[0] AND id_servicio = $rowAsignacionServicio[0]";
 											$rowDetalleCuotaServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlDetalleCuotaServicio));
 
-											$id_cliente[] 		  = $rowCliente[0];
-											$numero_facturacion[] = $contFacturacion;
-											$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
-											$id_servicio[] 		  = $rowDetalleCuotaServicio[0];	
-											$id_tipo_cobro[]	  = 7;
-											$credito[]		   	  = 0;
-											$debito[]		   	  = 0;
-											$saldo[]			  = 0;
-
-											$acuerdo_pago[$ind] = $rowDetalleCuotaServicio[0];
-
-											 
+											if($rowDetalleCuotaServicio[1] != '')
+											{
+												$id_cliente[] 		  = $rowCliente[0];
+												$numero_facturacion[] = $contFacturacion;
+												$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+												$id_servicio[] 		  = $rowDetalleCuotaServicio[1];	
+												$id_tipo_cobro[]	  = 7;
+												$credito[]		   	  = $rowDetalleCuotaServicio[0];
+												$debito[]		   	  = 0;
+												$saldo[]			  = 0;
+	
+												$acuerdo_pago[$ind] = $rowDetalleCuotaServicio[0];
+											}	 
 										}			
 										else
 										{
@@ -1268,78 +1272,6 @@
 							$boolean = 0;
 							$usado = 0;
 							$numeroFactura = 0;
-
-							$sqlAbonos = "SELECT id_abono, cuenta, valor_abono, valor_gastado FROM srvabonos_cab WHERE id_cliente = '$id_cliente2[$x]' AND estado = 'ACTIVO'";
-							$resAbonos = mysqli_query($linkbd,$sqlAbonos);
-							$numAbonos = mysqli_num_rows($resAbonos);
-
-							if ($numAbonos > 0) {
-
-								$numeroFactura = consultaNumeroFacturaConId($id_cliente2[$x], $corte);
-								$valorFactura = consultaValorFactura($numeroFactura);
-								$valorFactura = ($valorFactura / 100);
-								$valorFactura = ceil($valorFactura);
-								$valorFactura = $valorFactura * 100;
-								$faltaPagar = $valorFactura;
-
-								while($rowAbonos = mysqli_fetch_row($resAbonos)) {
-
-									$abono = 0;
-									$gastado = 0;
-									$saldo2 = 0;
-									$saldo = 0;
-									$abono = $rowAbonos[2];
-									$gastado = $rowAbonos[3];
-									$saldo2 = $abono - $gastado;
-									$saldo2 = ($saldo2 / 100);
-									$saldo2 = ceil($saldo2);
-									$saldo2 = $saldo2 * 100;
-									$saldo += $saldo2;
-
-									if($valorFactura >= $saldo) {
-	
-										$sql = "UPDATE srvabonos_cab SET valor_gastado = $abono, estado = 'FINALIZADO' WHERE id_abono = '$rowAbonos[0]'";
-										$res = mysqli_query($linkbd,$sql);
-	 
-										$usado += $saldo2;
-										$faltaPagar = $faltaPagar - $saldo2;
-									}
-									else {
-										$sql = "UPDATE srvabonos_cab SET valor_gastado = $faltaPagar WHERE id_abono = '$rowAbonos[0]'";
-										$res = mysqli_query($linkbd,$sql);
-										
-										$usado += $faltaPagar;
-										$boolean = 1;
-									}
-	
-									if ($boolean == 1) {
-										break;
-									}
-								}	
-								
-								$sqlServicios = "SELECT COUNT(id) FROM srvasignacion_servicio WHERE id_clientes = '$id_cliente2[$x]' AND estado = 'S'";
-								$resServicios = mysqli_query($linkbd,$sqlServicios);
-								$rowServicios = mysqli_fetch_row($resServicio);
-								$numeroServicios = $rowServicios[0];
-								$usado2 = $usado / $numeroServicios;
-								
-								for ($i=1; $i <= $numeroServicios; $i++) { 
-									$sqlDetalles_Facturacion = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$corte', '$id_cliente2[$x]', '$enumeradorFacturas[$x]', '101', '$fechaImpresion', '$i', '13', '0', '$usado2', '0','S') ";
-									mysqli_query($linkbd,$sqlDetalles_Facturacion);
-								}
-
-								if($usado < $valorFactura) {
-
-									$sqlDetalle = "UPDATE srvcortes_detalle SET estado_pago = 'AB' WHERE numero_facturacion = '$enumeradorFacturas[$x]'";
-									mysqli_query($linkbd,$sqlDetalle);
-								}
-
-								if($usado == $valorFactura) {
-
-									$sqlDetalle = "UPDATE srvcortes_detalle SET estado_pago = 'P' WHERE numero_facturacion = '$enumeradorFacturas[$x]'";
-									mysqli_query($linkbd,$sqlDetalle);
-								}
-							}
 						}
 					}
 					else
