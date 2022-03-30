@@ -123,7 +123,7 @@
 						$co2="zebra2";
 						while($row=mysql_fetch_row($res))
 						{
-							if(round($row[5],2)!= round($row[6],2))
+							if((round($row[5],2)!= round($row[6],2)) || $row[7] == '')
 							{
 								$sqlr="SELECT * FROM tipo_comprobante WHERE codigo=$row[1]";
 								$res2=mysql_query($sqlr);
