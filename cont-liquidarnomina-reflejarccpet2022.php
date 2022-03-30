@@ -1104,7 +1104,7 @@
 						$iter2=$aux;
 						$con+=1;
 						//Cuenta credito Inst tecnicos 
-						$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal, $row[21], $row[18], $_POST['fechafi'], '2', 'N/A', $numnomina, $formapago[1]);
+						$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal, $row[21], $row[18], $_POST['fechafi'], '1', 'N/A', $numnomina, $row[19]);
 						$nresul=buscacuenta($ctaconcepto);
 						if($ctaconcepto==='Sin Cuenta'){$estilo='background-color: yellow;';}
 						else{$estilo="";}
