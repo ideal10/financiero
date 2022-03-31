@@ -33,6 +33,7 @@
 						case "9":	document.getElementById('ventana2').src="inve-ventana-ajustesalida.php";break;
 						case "10":	document.getElementById('ventana2').src="inve-ventana-articulos.php";break;
 						case "11":	document.getElementById('ventana2').src="inve-ventana-reserva.php";break;
+						case "12":	document.getElementById('ventana2').src="cuentas-ventana07.php?cuenta=cuentaContable&ncuenta=ncuenta";break;
 					}
 				}
 			}
@@ -445,7 +446,7 @@
 				var um = document.getElementById("unidadmedidaart").value;
 				var cantidadBodega = parseInt(document.getElementById("cbodega").value);
 				var cc = document.getElementById("cc").value;
-				var cuentacont = document.getElementById("cuenta").value;
+				var cuentacont = document.getElementById("cuentaContable").value;
 				if(articulo && cantidadSalida > 0 && bodega!="-1" && um!="-1" && cc!="" && cuentacont!=""){
 					if(cantidadBodega>=cantidadSalida){
 						document.form2.agregadet.value=1;
@@ -2746,34 +2747,20 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 							</tr>
 							<tr>
 								<td class="saludo1">.: Cantidad Bodega:</td>
-								<td ><input type="text" name="cbodega" id="cbodega" value="<?php echo $_POST[cbodega];?>" style="width:100%;" readonly/></td>
+								<td ><input type="text" name="cbodega" id="cbodega" value="<?php echo $_POST['cbodega'];?>" style="width:100%;" readonly/></td>
 								<td class="saludo1">.: Unidad de Medida:</td>
 								<td>
-									<input type="text" name="unidadmedidaart" id="unidadmedidaart" value="<?php echo $_POST[unidadmedidaart];?>" style="width:100%;" readonly/>
+									<input type="text" name="unidadmedidaart" id="unidadmedidaart" value="<?php echo $_POST['unidadmedidaart'];?>" style="width:100%;" readonly/>
 								</td>
 								<td class="saludo1">.: Cantidad Salida:</td>
-								<td ><input type="text" name="cbodegasalida" id="cbodegasalida" value="<?php echo $_POST[cbodegasalida];?>" onKeyPress="javascript:return solonumerossinpuntos(event)" style="width:100%;"/></td>
+								<td ><input type="text" name="cbodegasalida" id="cbodegasalida" value="<?php echo $_POST['cbodegasalida'];?>" onKeyPress="javascript:return solonumerossinpuntos(event)" style="width:100%;"/></td>
 
-								<td class="saludo1" style="width:3.6cm;">.: Conceptos Contables:</td>
-								<td ><select id="cuenta" name="cuenta" style="width:100%">
-									<option value="">Seleccione...</option>
-									<?php
-									$sqlm="SELECT * FROM conceptoscontables WHERE almacen='S' AND modulo=3 ORDER BY codigo";
-									$resm=mysql_query($sqlm,$linkbd);
-									while($rowm=mysql_fetch_array($resm))
-									{
-										if("$rowm[0]"==$_POST[cuenta])
-										{
-											$_POST[ncuenta]=$rowm[1];
-											echo "<option value='$rowm[0]' style='text-transform:uppercase' SELECTED>$rowm[0] - $rowm[1]</option>";										
-										}
-										else {
-											echo "<option value='$rowm[0]' style='text-transform:uppercase'>$rowm[0] - $rowm[1]</option>";
-										}
-									}
-									?>
-								</select>
-								<input type="hidden" name="ncuenta" id="ncuenta" value="<?php echo $_POST[ncuenta]?>" >
+								<td class="saludo1" style="width:3.6cm;">.: Cuenta contable:</td>
+								<td>
+									<input class="colordobleclik" type="text" id="cuentaContable" name="cuentaContable" style="width:100%; height: 30px;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onChange="buscacta(event)" onDblClick="despliegamodal2('visible','12');" value="<?php echo $_POST['cuentaContable']?>" autocomplete="off" readonly/>
+
+									
+									<input type="hidden" name="ncuenta" id="ncuenta" value="<?php echo $_POST['ncuenta']?>" >
 								</td>
 								<td colspan="2"><center><em class='botonflecha' onClick="agregararticulo();" style='float:rigth;'>Agregar articulo</em></center></td>
 							</tr>
@@ -2838,9 +2825,9 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 								
 								if($_POST[agregadet]=='1'){
 									//DEFINIR DISPONIBILIDAD DEL TOTAL DE PRODUCTOS
-									$cantmp = str_replace('.','',$_POST[cbodegasalida]);
-									$disponible = totalinventario1($_POST[codigoarticulo]);
-									$fact = almconsulta_factorarticulo($_POST[codigoarticulo],$_POST[unidadmedidaart]);
+									$cantmp = str_replace('.','',$_POST['cbodegasalida']);
+									$disponible = totalinventario1($_POST['codigoarticulo']);
+									$fact = almconsulta_factorarticulo($_POST['codigoarticulo'],$_POST['unidadmedidaart']);
 									$numcon = $cantmp/$fact;
 									if($numcon>$disponible)
 										$supero=1;
@@ -2851,7 +2838,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 										
 										$numart=0; $posicion=-1; $numbod=0;
 										//DEFINIR DISPONIBILIDAD DEL TOTAL DE PRODUCTOS POR BODEGA
-										$disponible = totalinventario1($_POST[codigoarticulo]);
+										$disponible = totalinventario1($_POST['codigoarticulo']);
 										$totbod=$disponible;
 										$numbod=$cantmp/$fact;
 
@@ -2863,44 +2850,44 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 										//FIN DISPONIBILIDAD
 										if($supbod<1){
 											//VALIDA1: QUE NO SUPERE LAS CANTIDAD REGISTRADAS EN LA ENTRADA
-											for ($x=0;$x < count($_POST[codinard]);$x++){
-												if($_POST[codart]==$_POST[codinard][$x]){
-													$f = almconsulta_factorarticulo($_POST[codigoarticulo],$_POST[undadd][$x]);
-													$numart+=($_POST[cantidadd][$x]/$f);
+											for ($x=0;$x < count($_POST['codinard']);$x++){
+												if($_POST['codart']==$_POST['codinard'][$x]){
+													$f = almconsulta_factorarticulo($_POST['codigoarticulo'],$_POST['undadd'][$x]);
+													$numart+=($_POST['cantidadd'][$x]/$f);
 												}
 											}
-											$numart+=($_POST[cbodegasalida]/$fact);
+											$numart+=($_POST['cbodegasalida']/$fact);
 
 											//VALIDA2: QUE SUME CANTIDADES AL SACAR EL MISMO ARTICULO
-											for ($x=0;$x < count($_POST[codinard]);$x++){
-												if(($_POST[codigoarticulo]==$_POST[codinard][$x])&&($_POST[bodega]==$_POST[codbodd][$x])){
+											for ($x=0;$x < count($_POST['codinard']);$x++){
+												if(($_POST['codigoarticulo']==$_POST['codinard'][$x])&&($_POST['bodega']==$_POST['codbodd'][$x])){
 													$posicion=$x;
-													$totalart=$_POST[cantidadd][$x];
+													$totalart=$_POST['cantidadd'][$x];
 												}
 											}
 											//CONVERTIR A UNIDAD PRINCIPAL 
-											$f = almconsulta_factorarticulo($_POST[codigoarticulo],$_POST[unidadmedidaart]);
+											$f = almconsulta_factorarticulo($_POST['codigoarticulo'],$_POST['unidadmedidaart']);
 											//FIN CONVERTIR A UNIDAD PRINCIPAL 
-											$totalart+=($_POST[cbodegasalida]/$fact)*$f;
+											$totalart+=($_POST['cbodegasalida']/$fact)*$f;
 											//FIN VALIDA2
 											
-											if($numart<=($_POST[cbodega]/$f)){
+											if($numart<=($_POST['cbodega']/$f)){
 												if($posicion<=-1){
-													$_POST[codunsd][]=$_POST[codigounspsc];
-													$_POST[codinard][]=$_POST[codigoarticulo];
-													$_POST[nomartd][]=$_POST[narticulo];
-													$_POST[reservad][]=$_POST[cbodega];
+													$_POST['codunsd'][]=$_POST['codigounspsc'];
+													$_POST['codinard'][]=$_POST['codigoarticulo'];
+													$_POST['nomartd'][]=$_POST['narticulo'];
+													$_POST['reservad'][]=$_POST['cbodega'];
 													//$_POST[unidadd][]=$_POST[unidadmedidaart];
-													$_POST[cantidadd][]=($_POST[cbodegasalida]/$fact)*$f;
-													$_POST[undadd][]=$_POST[unidadmedidaart];
-													$_POST[codbodd][]=$_POST[bodega];
-													$_POST[bodegad][]=$_POST[nombodega];
-													$_POST[agcuen][]=$_POST[cuenta];
-													$_POST[agncue][]=$_POST[ncuenta]; 
-													$_POST[ccd][]=$_POST[cc];
+													$_POST['cantidadd'][]=($_POST['cbodegasalida']/$fact)*$f;
+													$_POST['undadd'][]=$_POST['unidadmedidaart'];
+													$_POST['codbodd'][]=$_POST['bodega'];
+													$_POST['bodegad'][]=$_POST['nombodega'];
+													$_POST['agcuen'][]=$_POST['cuentaContable'];
+													$_POST['agncue'][]=$_POST['ncuenta']; 
+													$_POST['ccd'][]=$_POST['cc'];
 												}	
 												else{
-													$_POST[cantidadd][$posicion]=$totalart;
+													$_POST['cantidadd'][$posicion]=$totalart;
 												}
 											}
 											else{
@@ -2910,9 +2897,9 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 											}
 											echo"<script>
 												document.getElementById('agregadet').value='0';
-												document.getElementById('contad').value=".count($_POST[codinard]).";
+												document.getElementById('contad').value=".count($_POST['codinard']).";
 												document.getElementById('cbodegasalida').value='0';
-												document.getElementById('cuenta').value='';
+												document.getElementById('cuentaContable').value='';
 												document.getElementById('docum').value='';
 												document.getElementById('ndocum').value='';
 												document.getElementById('cbodega').value='';
@@ -3773,25 +3760,25 @@ if($_POST[tipomov]>2)
 							//Aqui logica para almacenar salida directa
 							$valtotf=0;
 							$totalcab=0;
-							for($x=0;$x<count($_POST[codinard]);$x++){
-								$valtotf=str_replace('.','',$_POST[cantidadd][$x]);
+							for($x=0;$x<count($_POST['codinard']);$x++){
+								$valtotf=str_replace('.','',$_POST['cantidadd'][$x]);
 								$totalcab+=$valtotf;
 								//CACULAR VALOR DE SALIDA KARDEX PROMEDIO PONDERADO
 								if($valtotf>0){
-									$sqlpp = "SELECT T2.valorunit,T2.cantidad_entrada,T2.cantidad_salida,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov)=CONCAT(T2.codigo,T2.tipomov) WHERE T2.codart='".$_POST[codinard][$x]."'";
+									$sqlpp = "SELECT T2.valorunit,T2.cantidad_entrada,T2.cantidad_salida,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov)=CONCAT(T2.codigo,T2.tipomov) WHERE T2.codart='".$_POST['codinard'][$x]."'";
 									//echo $sqlpp;
 									$data = view($sqlpp);
 									$valtotal = 0;
 									$canttotal = 0;
 									foreach ($data as $key => $val) {
-										$f1 = almconsulta_factorarticulo($_POST[codinard][$x],$val[unidad]);
+										$f1 = almconsulta_factorarticulo($_POST['codinard'][$x],$val['unidad']);
 										$rec = 1/$f1;
-										$rec_val = $val[valorunit];
-										$f2 = almconsulta_factorarticulo($_POST[codinard][$x],$_POST[undadd][$x]);
+										$rec_val = $val['valorunit'];
+										$f2 = almconsulta_factorarticulo($_POST['codinard'][$x],$_POST['undadd'][$x]);
 										$res = 1/$f2;
 										$res_val = ($rec_val*$res)/$rec;
-										$cantidad_entrada = ($val[cantidad_entrada]*$rec)/$res;
-										$cantidad_salida = ($val[cantidad_salida]*$rec)/$res;
+										$cantidad_entrada = ($val['cantidad_entrada']*$rec)/$res;
+										$cantidad_salida = ($val['cantidad_salida']*$rec)/$res;
 										$valtotal += ($res_val*$cantidad_entrada)-($res_val*$cantidad_salida);
 										$canttotal += $cantidad_entrada-$cantidad_salida;
 									}
@@ -3802,20 +3789,20 @@ if($_POST[tipomov]>2)
 								$valtotall = $valtotf*$valor_unit;
 								
 								//COMPROBANTE DEBITO
-								$sql="SELECT T3.fechainicial,T3.cuenta,T3.cc FROM conceptoscontables T2 INNER JOIN conceptoscontables_det T3 ON T3.codigo = T2.codigo WHERE T2.almacen='S' AND T3.tipo='C' AND T3.cuenta<>'' AND T3.modulo='3' AND T3.cc='".$_POST[ccd][$x]."' AND T3.fechainicial<'".$nfecha."' AND T2.codigo='".$_POST[agcuen][$x]."' ORDER BY T3.fechainicial DESC LIMIT 1";
-								$row = view($sql);
-								$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('$rowTipoComp[0] $_POST[numero]','".$row[0][cuenta]."','".$tercero[0]."','".$row[0][cc]."','$_POST[nombre]',$valtotall,0,1,'$vigusu','$rowTipoComp[0]','$_POST[numero]','".$_POST[codinard][$x]."','".$_POST[cantidadd][$x]."')";
+								/* $sql="SELECT T3.fechainicial,T3.cuenta,T3.cc FROM conceptoscontables T2 INNER JOIN conceptoscontables_det T3 ON T3.codigo = T2.codigo WHERE T2.almacen='S' AND T3.tipo='C' AND T3.cuenta<>'' AND T3.modulo='3' AND T3.cc='".$_POST[ccd][$x]."' AND T3.fechainicial<'".$nfecha."' AND T2.codigo='".$_POST[agcuen][$x]."' ORDER BY T3.fechainicial DESC LIMIT 1";
+								$row = view($sql); */
+								$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('$rowTipoComp[0] $_POST[numero]','".$_POST['agcuen'][$x]."','".$tercero[0]."','".$_POST['ccd'][$x]."','$_POST[nombre]',".round($valtotall,2).",0,1,'$vigusu','$rowTipoComp[0]','$_POST[numero]','".$_POST['codinard'][$x]."','".$_POST['cantidadd'][$x]."')";
 								view($sql);
 								
 								//COMPROBANTE CREDITO
-								$ginv = substr($_POST[codinard][$x], 0, 4);
+								$ginv = substr($_POST['codinard'][$x], 0, 4);
 								$sql="SELECT T2.fechainicial,T2.cuenta,T2.cc FROM almgrupoinv T1 INNER JOIN conceptoscontables_det T2 ON T2.codigo = T1.concepent WHERE T2.modulo='5' AND T2.tipo='AE' AND T2.cuenta<>'' AND T1.codigo='".$ginv."' AND T2.fechainicial<'".$nfecha."' ORDER BY T2.fechainicial DESC LIMIT 1";
 								$row = view($sql);
-								$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('$rowTipoComp[0] $_POST[numero]','".$row[0][cuenta]."','".$tercero[0]."','".$row[0][cc]."','$_POST[nombre]',0,$valtotall,1,'$vigusu','$rowTipoComp[0]','$_POST[numero]','".$_POST[codinard][$x]."','".$_POST[cantidadd][$x]."')";
+								$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('$rowTipoComp[0] $_POST[numero]','".$row[0]['cuenta']."','".$tercero[0]."','".$_POST['ccd'][$x]."','$_POST[nombre]',0,".round($valtotall,2).",1,'$vigusu','$rowTipoComp[0]','$_POST[numero]','".$_POST['codinard'][$x]."','".$_POST['cantidadd'][$x]."')";
 								view($sql);
 
 								//DETALLES INVENTARIO
-								$sqlr="INSERT INTO almginventario_det (codigo,unspsc,codart,solicitud,cantidad_salida,valorunit,valortotal,unidad,tipomov,tiporeg, bodega,codcuentacre,cc,concepto) VALUES ('$_POST[numero]', '".$_POST[codunsd][$x]."','".$_POST[codinard][$x]."','$_POST[docum]','".$_POST[cantidadd][$x]."','".$valor_unit."','".$valtotall."','".$_POST[undadd][$x]."', '$_POST[tipomov]','$_POST[tipoentra]','".$_POST[codbodd][$x]."','".$row[0][cuenta]."','".$row[0][cc]."','".$_POST[agcuen][$x]."')";
+								$sqlr="INSERT INTO almginventario_det (codigo,unspsc,codart,solicitud,cantidad_salida,valorunit,valortotal,unidad,tipomov,tiporeg, bodega,codcuentacre,cc,concepto) VALUES ('$_POST[numero]', '".$_POST['codunsd'][$x]."','".$_POST['codinard'][$x]."','$_POST[docum]','".$_POST['cantidadd'][$x]."','".$valor_unit."','".round($valtotall,2)."','".$_POST['undadd'][$x]."', '$_POST[tipomov]','$_POST[tipoentra]','".$_POST['codbodd'][$x]."','".$row[0]['cuenta']."','".$_POST['ccd'][$x]."','".$_POST['agcuen'][$x]."')";
 								view($sqlr);
 
 							}
