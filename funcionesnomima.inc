@@ -903,6 +903,34 @@
 			$saldoCdp = $rowValorCdp[0];
 		}
 		/** FINAL DEL CALCULO DEL SALDO INICIAL */
+		$sqlrAdd = "SELECT SUM(valor) FROM ccpet_adiciones WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND codigo_vigenciag = '".$parametros['vigencia_gasto']."' AND medio_pago = '".$parametros['medio_pago']."' AND programatico = '".$parametros['programatico']."' AND bpim = '".$parametros['codProyecto']."'";
+
+        $respValorAdd = mysqli_query($linkbd, $sqlrAdd);
+        $rowValorAdd = mysqli_fetch_row($respValorAdd);
+
+        $adicion = $rowValorAdd[0];
+
+        /** FINAL DEL CALCULO DEL SALDO ADICION */
+
+        //***TRASLADO CREDITO */
+
+        $sqlrCredito = "SELECT SUM(valor) FROM ccpet_traslados WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND codigo_vigenciag = '".$parametros['vigencia_gasto']."' AND medio_pago = '".$parametros['medio_pago']."' AND programatico = '".$parametros['programatico']."' AND bpim = '".$parametros['codProyecto']."' AND tipo = 'C'";
+
+        $respValorCredito = mysqli_query($linkbd, $sqlrCredito);
+        $rowValorCredito = mysqli_fetch_row($respValorCredito);
+
+        $credito = $rowValorCredito[0];
+
+        /** FINAL DEL CALCULO DEL SALDO TRASLADO CREDITO */
+
+        //***TRASLADO CONTRA CREDITO */
+
+        $sqlrContraCredito = "SELECT SUM(valor) FROM ccpet_traslados WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND codigo_vigenciag = '".$parametros['vigencia_gasto']."' AND medio_pago = '".$parametros['medio_pago']."' AND programatico = '".$parametros['programatico']."' AND bpim = '".$parametros['codProyecto']."' AND tipo = 'R'";
+
+        $respValorContraCredito = mysqli_query($linkbd, $sqlrContraCredito);
+        $rowValorContraCredito = mysqli_fetch_row($respValorContraCredito);
+
+        $contracredito = $rowValorContraCredito[0];
 		//Calculo del saldo final sumando y restando la progrmacion presupuestal menos saldo del cdp.
 		$saldoFinal = round($inicial, 2) +  round($adicion, 2) - round($reduccion, 2) + round($credito, 2) - round($contracredito, 2) - round($saldoCdp, 2);
 		return $saldoFinal;
