@@ -26,14 +26,13 @@
 		<script>
 			function agregar(nombre, documento, numeroFactura, valor, id_cliente, codUsuario, valor2)
 			{
-				
-				parent.document.form2.id_cliente.value = id_cliente;
 				parent.document.form2.codUsuario.value = codUsuario;
 				parent.document.form2.numeroFactura.value = numeroFactura;
 				parent.document.form2.nombreSuscriptor.value = nombre;
 				parent.document.form2.documento.value = documento;
 				parent.document.form2.valorFactura.value = valor2;
 				parent.document.form2.valorFacturaVisible.value = valor;
+				parent.document.form2.id_cliente.value = id_cliente;
 				parent.document.form2.concepto.value = "Pago completo de la factura numero "+numeroFactura+" del codigo de usuario "+codUsuario;
 				parent.despliegamodal("hidden");		
 			}
@@ -138,7 +137,7 @@
                             $valor = number_format($valor, 2, ',', '.');	
 		
 					?>
-							<tr class='<?php echo $iter ?>' style='text-align:center; text-transform:uppercase;' onclick="agregar('<?php echo $nombreSuscriptor; ?>', '<?php echo $documentoSuscriptor; ?>', '<?php echo $rowUsuarios[1]; ?>', '<?php echo $valor; ?>', '<?php echo $rowUsuarios[0]; ?>', '<?php echo $rowUsuarios[2]; ?>', '<?php echo $valor2; ?>', '<?php echo $acuerdoPago; ?>')">
+							<tr class='<?php echo $iter ?>' style='text-align:center; text-transform:uppercase;' onclick="agregar('<?php echo $nombreSuscriptor; ?>', '<?php echo $documentoSuscriptor; ?>', '<?php echo $rowUsuarios[1]; ?>', '<?php echo $valor; ?>', '<?php echo $rowUsuarios[0]; ?>', '<?php echo $rowUsuarios[2]; ?>', '<?php echo $valor2; ?>')">
 
                                 <td><?php echo $rowUsuarios[2] ?></td>
                                 <td><?php echo $nombreSuscriptor ?></td>
