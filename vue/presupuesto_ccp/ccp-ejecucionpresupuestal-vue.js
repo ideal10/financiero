@@ -129,6 +129,10 @@ var app = new Vue({
             formData.append("medioDePago", this.selectMedioPago);
             formData.append("vigenciaDelGasto", this.selectVigenciaGasto);
             formData.append("vigencia", this.vigencia);
+            let fechaIni = document.getElementsByName('fechaini').value;
+            let fechaFin = document.getElementsByName('fechafin').value;
+            formData.append("fechaIni", this.vigencia);
+            formData.append("fechaFin", this.vigencia);
 
             await axios.post('vue/presupuesto_ccp/ccp-ejecucionpresupuestal-vue.php?action=presupuestoInicial',
             formData)
