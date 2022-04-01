@@ -215,9 +215,9 @@ if ($ct%$control==0)
 	$pdf->SetLineWidth(0.4);	
 	$pdf->ln(2);
 	$pdf->cell(6);
-	$pdf->Cell(54,5,'IDEAL 10','B',0,'C');
+	$pdf->Cell(54,5,$_SESSION['usuario'],'B',0,'C');
 	$pdf->cell(12);
-	$pdf->Cell(54,5,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_SESSION[usuario]),'B',0,'C');
+	$pdf->Cell(54,5,'','B',0,'C');
 	$pdf->cell(12);
 	$pdf->Cell(54,5,'','B',1,'L');
 	
