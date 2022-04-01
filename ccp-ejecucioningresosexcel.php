@@ -128,7 +128,7 @@
 			$objPHPExcel->getActiveSheet()->getStyle("A$i:Q$i");
 		}
 
-		$sqlr = "SELECT fuente, medioPago, subclase, unidad, valor FROM ccpetinicialingresosbienestransportables  WHERE cuenta = '".$_POST['codigo'][$xx]."' AND vigencia='$vigencia' $crit $crit1";
+		$sqlr = "SELECT fuente, medio_pago, producto_servicio, seccion_presupuestal, valor FROM ccpetinicialing  WHERE cuenta = '".$_POST['codigo'][$xx]."' AND vigencia='$vigencia' $crit $crit1";
 		$result = mysqli_query($linkbd, $sqlr);
 		if(mysqli_num_rows($result) > 0){
 			while($row = mysqli_fetch_array($result)){
@@ -142,7 +142,7 @@
 				$saldoPorRecaudar = $arregloGastos[3] - $totalRecaudoCuenta;
 				$enEjecucion = round((($totalRecaudoCuenta/$arregloGastos[3])*100),0);
 
-				$sqlr_fuente = "SELECT fuente_financiacion FROM ccpet_fuentes WHERE id_fuente = '$row[0]'";
+				$sqlr_fuente = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$row[0]'";
 				$result_fuente = mysqli_query($linkbd, $sqlr_fuente);
 				$row_fuente = mysqli_fetch_array($result_fuente);
 
@@ -150,7 +150,7 @@
 				$result_bienes = mysqli_query($linkbd, $sqlr_bienes);
 				$row_bienes = mysqli_fetch_array($result_bienes);
 
-				$sqlr_unidad = "SELECT nombre FROM pptouniejecu WHERE id_cc = '$row[3]'";
+				$sqlr_unidad = "SELECT nombre FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = '$row[3]'";
 				$result_unidad = mysqli_query($linkbd, $sqlr_unidad);
 				$row_unidad = mysqli_fetch_array($result_unidad);
 
@@ -195,7 +195,7 @@
 				$saldoPorRecaudar = $arregloGastos[3] - $totalRecaudoCuenta;
 				$enEjecucion = round((($totalRecaudoCuenta/$arregloGastos[3])*100),0);
 
-				$sqlr_fuente = "SELECT fuente_financiacion FROM ccpet_fuentes WHERE id_fuente = '$row[0]'";
+				$sqlr_fuente = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$row[0]'";
 				$result_fuente = mysqli_query($linkbd, $sqlr_fuente);
 				$row_fuente = mysqli_fetch_array($result_fuente);
 
@@ -251,7 +251,7 @@
 				$saldoPorRecaudar = $arregloGastos[3] - $totalRecaudoCuenta;
 				$enEjecucion = round((($totalRecaudoCuenta/$arregloGastos[3])*100),0);
 
-				$sqlr_fuente = "SELECT fuente_financiacion FROM ccpet_fuentes WHERE id_fuente = '$row[0]'";
+				$sqlr_fuente = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$row[0]'";
 				$result_fuente = mysqli_query($linkbd, $sqlr_fuente);
 				$row_fuente = mysqli_fetch_array($result_fuente);
 
