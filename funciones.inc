@@ -6506,7 +6506,7 @@ function nombrefuncionario($codigo)
 
 		
 		//============= AQUI INICIA EL PROCESO PARA CALCULAR EL SALDO INICIAL =========//
-
+		/*
 
 		$sqlrBienesTransportablesIng = "SELECT SUM(valor) FROM ccpetinicialingresosbienestransportables WHERE cuenta LIKE '$rubro' AND unidad like '$unidad' $critMedioPago AND vigencia='$vigencia' AND fuente LIKE '$fuente' AND subclase LIKE '$productoservicio' ";
 		$resBienesTransportablesIng = mysqli_query($linkbd_V7, $sqlrBienesTransportablesIng);
@@ -6530,7 +6530,7 @@ function nombrefuncionario($codigo)
 		$resCuinIng = mysqli_query($linkbd_V7, $sqlrCuinIng);
 		$rowCuinIng = mysqli_fetch_row($resCuinIng);
 
-		$inicial += $rowCuinIng[0];
+		$inicial += $rowCuinIng[0];*/
 
 		$sqlrValorIng = "SELECT SUM(valor) FROM ccpetinicialing WHERE cuenta LIKE '$rubro' AND seccion_presupuestal like '$unidad' $critMedioPagoIng AND vigencia='$vigencia' AND fuente LIKE '$fuente'";
 		$resValorIng = mysqli_query($linkbd_V7, $sqlrValorIng);
@@ -6551,6 +6551,12 @@ function nombrefuncionario($codigo)
 		$rowAdicionIng = mysqli_fetch_row($resAdicionIng);
 
 		$adicion = $rowAdicionIng[0];
+
+		$sqlrAdicionIng = "SELECT SUM(valor) FROM ccpet_adiciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND tipo_cuenta='I' AND fuente LIKE '$fuente' $critMedioPagoIng";
+		$resAdicionIng = mysqli_query($linkbd_V7, $sqlrAdicionIng);
+		$rowAdicionIng = mysqli_fetch_row($resAdicionIng);
+
+		$adicion += $rowAdicionIng[0];
 
 
 		$sqlrAdicionInversionIng = "SELECT SUM(PD.valorcsf) FROM ccpetadicion_inversion AS P, ccpetadicion_inversion_detalles AS PD, ccpetacuerdos AS CA WHERE P.id = PD.codproyecto AND P.id_acuerdo = CA.id_acuerdo AND CA.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND PD.rubro LIKE '$rubro' AND P.vigencia='$vigencia' AND PD.id_fuente LIKE '$fuente' AND pd.subclase LIKE '$productoservicio' $critMed";
