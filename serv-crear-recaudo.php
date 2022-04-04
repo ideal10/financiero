@@ -434,7 +434,7 @@
 			<?php 
 				if(@$_POST['oculto']=="2")
 				{
-                    $codRecaudo = $_POST['numeroRecaudo'];
+                    $codRecaudo = selconsecutivo('srv_recaudo_factura','codigo_recaudo');
 					$idCliente = $_POST['id_cliente'];
 					$codUsuario = $_POST['codUsuario'];
 					$suscriptor = $_POST['nombreSuscriptor'];
