@@ -103,21 +103,41 @@
 			//***************************************
 			function guardar()
 			{
-				if (document.form2.fecha.value!='' && document.form2.cc.value!=''  && document.form2.tipop.value!='' && document.form2.tercero.value!='' && document.form2.nbanco.value!='')
-				{
-					// if (confirm("Esta Seguro de Guardar"))
-					// {
-					// document.form2.oculto.value=2;
-					// document.form2.submit();
-					// }
-					despliegamodalm('visible','4','Esta Seguro de Guardar','2');
-				}
-				else
-				{
-				// alert('Faltan datos para completar el registro');
-					// document.form2.fecha.focus();
-					// document.form2.fecha.select();
-					despliegamodalm('visible','2','Faltan datos para completar el registro');
+				var tipo_pago = document.form2.tipop.value;
+				if(tipo_pago == 'transferencia'){
+					if (document.form2.fecha.value!='' && document.form2.cc.value!=''  && document.form2.tipop.value!='' && document.form2.tercero.value!='' && document.form2.nbanco.value!='' && document.form2.ntransfe.value != '')
+					{
+						// if (confirm("Esta Seguro de Guardar"))
+						// {
+						// document.form2.oculto.value=2;
+						// document.form2.submit();
+						// }
+						despliegamodalm('visible','4','Esta Seguro de Guardar','2');
+					}
+					else
+					{
+					// alert('Faltan datos para completar el registro');
+						// document.form2.fecha.focus();
+						// document.form2.fecha.select();
+						despliegamodalm('visible','2','Faltan datos para completar el registro');
+					}
+				}else{
+					if (document.form2.fecha.value!='' && document.form2.cc.value!=''  && document.form2.tipop.value!='' && document.form2.tercero.value!='' && document.form2.nbanco.value!='')
+					{
+						// if (confirm("Esta Seguro de Guardar"))
+						// {
+						// document.form2.oculto.value=2;
+						// document.form2.submit();
+						// }
+						despliegamodalm('visible','4','Esta Seguro de Guardar','2');
+					}
+					else
+					{
+					// alert('Faltan datos para completar el registro');
+						// document.form2.fecha.focus();
+						// document.form2.fecha.select();
+						despliegamodalm('visible','2','Faltan datos para completar el registro');
+					}
 				}
 			}
 

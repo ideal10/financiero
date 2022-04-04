@@ -104,20 +104,37 @@
 			//***************************************
 			function guardar()
 			{
-
-				if (document.form2.fecha.value!='' && document.form2.tercero.value!='' && document.form2.banco.value!='')
-				{
-					if (confirm("Esta Seguro de Guardar"))
+				var tipo_pago = document.form2.tipop.value;
+				if(tipo_pago == 'transferencia'){
+					if (document.form2.fecha.value!='' && document.form2.tercero.value!='' && document.form2.banco.value!='' && document.form2.ntransfe.value != '')
 					{
-						document.form2.oculto.value=2;
-						document.form2.submit();
+						if (confirm("Esta Seguro de Guardar"))
+						{
+							document.form2.oculto.value=2;
+							document.form2.submit();
+						}
+					}
+					else{
+						alert('Faltan datos para completar el registro');
+						document.form2.fecha.focus();
+						document.form2.fecha.select();
+					}
+				}else{
+					if (document.form2.fecha.value!='' && document.form2.tercero.value!='' && document.form2.banco.value!='')
+					{
+						if (confirm("Esta Seguro de Guardar"))
+						{
+							document.form2.oculto.value=2;
+							document.form2.submit();
+						}
+					}
+					else{
+						alert('Faltan datos para completar el registro');
+						document.form2.fecha.focus();
+						document.form2.fecha.select();
 					}
 				}
-				else{
-					alert('Faltan datos para completar el registro');
-					document.form2.fecha.focus();
-					document.form2.fecha.select();
-				}
+				
 			}
 
 			function calcularpago()
@@ -432,7 +449,7 @@
 											$valuees="PAGO";
 											$stylest="width:67%; background-color:#0404B4; color:white; text-align:center;";
 										}
-										echo "<input type='text' name='estado' id='estado' value='$valuees' style='$stylest' readonly />";
+										echo "<input type='text' name='estadoC' id='estadoC' value='$valuees' style='$stylest' readonly />";
 								?>
 							</td>
 							<td class="saludo1">Forma de Pago:</td>
@@ -441,6 +458,7 @@
 									<option value="">Seleccione ...</option>
 									<option value="cheque" <?php if($_POST['tipop']=='cheque') echo "SELECTED"?>>Cheque</option>
 									<option value="transferencia" <?php if($_POST['tipop']=='transferencia') echo "SELECTED"?>>Transferencia</option>
+									<option value="caja" <?php if($_POST['tipop']=='caja') echo "SELECTED"?>>Efectivo</option>
 								</select>
 							</td>
 						</tr>
@@ -460,20 +478,21 @@
 										$res=mysql_query($sqlr,$linkbd);
 										while ($row =mysql_fetch_row($res)) 
 										{
-													echo "<option value=$row[1] ";
-													$i=$row[1];
-													if($i==$_POST['banco'])
-														{
-														echo "SELECTED";
-														$_POST['nbanco']=$row[4];
-														$_POST['ter']=$row[5];
-														$_POST['cb']=$row[2];
-														}
-													echo ">".$row[2]." - Cuenta ".$row[3]."</option>";	 	 
-													}	 	
+											echo "<option value=$row[1] ";
+											$i=$row[1];
+											if($i==$_POST['banco'])
+												{
+												echo "SELECTED";
+												$_POST['nbanco']=$row[4];
+												$_POST['ter']=$row[5];
+												$_POST['cb']=$row[2];
+												}
+											echo ">".$row[2]." - Cuenta ".$row[3]."</option>";	 	 
+										}	 	
 										?>
 									</select>
 									<?php 
+									
 									$sqlr="select count(*) from tesochequeras where banco='$_POST[ter]' and cuentabancaria='$_POST[cb]' and estado='S' ";
 									$res2=mysqli_query($linkbd_v7, $sqlr);
 									$row2 =mysqli_fetch_row($res2);
@@ -504,7 +523,7 @@
 								</td>
 							</tr>
 		      				<?php
-			     		}//cie	rre del if de cheques
+			     		} //cie	rre del if de cheques
 		      
 						//**** if del transferencias
 						if($_POST['tipop']=='transferencia')
@@ -548,6 +567,39 @@
 	  						</tr>
       						<?php
 	     				}//cierre del if de cheques
+
+						if($_POST['tipop']=='caja')
+						{
+							if($_POST['escuentas']=='' || $_POST['escuentas']=='che')
+							{
+								$_POST['escuentas']='tran';
+								$_POST['cb']='';
+								$_POST['nbanco']='';
+								$_POST['banco']='';
+								$_POST['tcta']='';
+								$_POST['ter']='';
+								$_POST['ntransfe']='';
+							}
+
+							$sqlr = "SELECT cuentacaja FROM tesoparametros";
+							$res = mysqli_query($linkbd, $sqlr);
+							while ($row = mysqli_fetch_row($res)) 
+							{
+								$_POST['banco'] = $row[0];
+								$_POST['nbanco'] = buscacuenta($row[0]);
+							}
+							echo"
+							<tr>
+								<td class='saludo1'>Cuenta Caja:</td>
+								<td>
+									<input type='text' name='banco' id='banco' value='$_POST[banco]' style='width:80%' readonly/>
+								&nbsp;
+								</td>
+								<td colspan='6'><input type='text' id='nbanco' name='nbanco' value='$_POST[nbanco]' style='width:100%' readonly></td>
+								
+							</tr>
+							<input type='hidden' name='banco' id='banco' value='$_POST[banco]'/>";
+						}
       					?> 
 						<tr> 
 							<td  class="saludo1">Tercero:</td>
@@ -804,7 +856,6 @@
 					?>
 					<script>
 						document.form2.valorpagar.value=<?php echo round($totalpagar,0);?>;	
-						document.form2.valorpagarmil.value=<?php echo $vmil;?>;	
 						document.form2.diferencia.value=<?php echo round($dif,0);?>;			//calcularpago();
 					</script>
         		</table>
