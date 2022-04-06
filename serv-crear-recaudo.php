@@ -516,7 +516,7 @@
 							$resDetallesFactura = mysqli_query($linkbd, $sqlDetallesFactura);
 							while ($rowDetallesFactura = mysqli_fetch_row($resDetallesFactura))
 							{
-								$sql = "SELECT * FROM srvcortes_detalle WHERE estado_pago = 'P' AND id_cliente = $idCliente ORDER BY id DESC LIMIT 1"; //buscamos el ultimo corte que se pago
+								$sql = "SELECT * FROM srvcortes_detalle WHERE (estado_pago = 'P' OR estado_pago = 'A') AND id_cliente = $idCliente ORDER BY id DESC LIMIT 1"; //buscamos el ultimo corte que se pago
 								$res = mysqli_query($linkbd,$sql);
 								$row = mysqli_fetch_row($res);
 
