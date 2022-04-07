@@ -3802,7 +3802,7 @@ if($_POST[tipomov]>2)
 								view($sql);
 
 								//DETALLES INVENTARIO
-								$sqlr="INSERT INTO almginventario_det (codigo,unspsc,codart,solicitud,cantidad_salida,valorunit,valortotal,unidad,tipomov,tiporeg, bodega,codcuentacre,cc,concepto) VALUES ('$_POST[numero]', '".$_POST['codunsd'][$x]."','".$_POST['codinard'][$x]."','$_POST[docum]','".$_POST['cantidadd'][$x]."','".$valor_unit."','".round($valtotall,2)."','".$_POST['undadd'][$x]."', '$_POST[tipomov]','$_POST[tipoentra]','".$_POST['codbodd'][$x]."','".$row[0]['cuenta']."','".$_POST['ccd'][$x]."','".$_POST['agcuen'][$x]."')";
+								$sqlr="INSERT INTO almginventario_det (codigo,unspsc,codart,solicitud,cantidad_salida,valorunit,valortotal,unidad,tipomov,tiporeg, bodega,codcuentacre,cc,concepto) VALUES ('$_POST[numero]', '".$_POST['codunsd'][$x]."','".$_POST['codinard'][$x]."','$_POST[docum]','".$_POST['cantidadd'][$x]."','".$valor_unit."','".round($valtotall,2)."','".$_POST['undadd'][$x]."', '$_POST[tipomov]','$_POST[tipoentra]','".$_POST['bodegad'][$x]."','".$row[0]['cuenta']."','".$_POST['ccd'][$x]."','".$_POST['agcuen'][$x]."')";
 								view($sqlr);
 
 							}
