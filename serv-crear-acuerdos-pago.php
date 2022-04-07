@@ -299,7 +299,7 @@
 				<td colspan="3" class="cinta">
 					<a href="serv-crear-acuerdos-pago.php" class="mgbt"><img src="imagenes/add.png"/></a>
 					<a onclick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
-					<a href="serv-buscaUsuarios.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+					<a href="serv-buscar-acuerdosPago.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
 					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
@@ -490,7 +490,7 @@
                             <td class="titulos" colspan="9">Datos Acuerdo: </td>
                         </tr>
 						<tr>
-                            <td class="tamano01" style="width: 10%;">Número de Acuerdo: </td>
+                            <td class="tamano01" style="width: 10%;">Códigoz de Acuerdo: </td>
                             <td style="width: 15%">
                                 <input type="text" name="numeroAcuerdo" id="numeroAcuerdo" value="<?php echo $_POST['numeroAcuerdo'] ?>" style="text-align:center; width: 100%;" readonly/>
 								<input type="hidden" name="porcentaje_abono" id="porcentaje_abono" value="<?php echo $_POST['porcentaje_abono'] ?>">

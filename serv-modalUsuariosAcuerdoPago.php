@@ -59,6 +59,16 @@
 	</head>
 	<body>
 		<form name="form2" method="post">
+
+			<?php
+				if(@ $_POST['oculto'] == "")
+				{
+					$_POST['numres'] = 10;
+					$_POST['numpos'] = 0;
+					$_POST['nummul'] = 0;
+				}
+			?>
+
 			<table class="inicio ancho" style="width:99.5%">
 				<tr>
 					<td class="titulos" colspan="3">Usuarios - Servicios Publicos</td>
@@ -81,8 +91,19 @@
 
 			<div class="subpantalla" style="height:82%; width:99.2%; overflow-x:hidden;">
 				<table class='inicio' align='center' width='99%'>	
-                    <tr>
-						<td colspan='6' class='titulos'>Resultados Busqueda: </td>
+					<tr>
+						<td colspan='4' class='titulos'>.: Resultados Busqueda:</td>
+							<td class='submenu' style="width: 10%;">
+								<select name="renumres" id="renumres" class="centrarSelect" onchange="cambionum();" style="width: 99%;">
+									<option value='10' class="aumentarTamaño" <?php if ($_POST['renumres'] == '10') echo 'selected'; ?> >10</option>
+									<option value='20' class="aumentarTamaño" <?php if ($_POST['renumres'] == '20') echo 'selected'; ?>>20</option>
+									<option value='30' class="aumentarTamaño" <?php if ($_POST['renumres'] == '30') echo 'selected'; ?>>30</option>
+									<option value='50' class="aumentarTamaño" <?php if ($_POST['renumres'] == '50') echo 'selected'; ?>>50</option>
+									<option value='100' class="aumentarTamaño" <?php if ($_POST['renumres'] == '100') echo 'selected'; ?>>100</option>
+									<option value='-1' class="aumentarTamaño" <?php if ($_POST['renumres'] == '100') echo 'selected'; ?>>Todos</option>
+								</select>
+							</td>
+						</td>
 					</tr>
 
 					<tr class='titulos2' style='text-align:center;'>
@@ -100,9 +121,16 @@
                             $crit1 = "AND C.cod_usuario LIKE '$_POST[codnom]' ";
                         }
 
+						$cond2 = "";
+
+						if (@ $_POST['numres'] != "-1")
+						{
+							$cond2 = " LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
+						}
+
                         $corteActual = buscaCorteActivo();
 
-						$sqlUsuarios = "SELECT CD.id_cliente, CD.numero_facturacion, C.cod_usuario, C.id_tercero FROM srvcortes_detalle AS CD INNER JOIN srvclientes AS C ON CD.id_cliente = C.id WHERE CD.id_corte = $corteActual AND CD.estado_pago = 'S' $crit1";
+						$sqlUsuarios = "SELECT CD.id_cliente, CD.numero_facturacion, C.cod_usuario, C.id_tercero FROM srvcortes_detalle AS CD INNER JOIN srvclientes AS C ON CD.id_cliente = C.id WHERE CD.id_corte = $corteActual AND CD.estado_pago = 'S' $crit1 ORDER BY CD.numero_facturacion ASC $cond2";
 						$resUsuarios = mysqli_query($linkbd,$sqlUsuarios);
 						$encontrados = mysqli_num_rows($resUsuarios);
 
@@ -161,6 +189,11 @@
 					?>
 				</table>
 			</div>
+
+			<input type="hidden" name="oculto" id="oculto" value="1">
+			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
 		</form>
 	</body>
 </html>
