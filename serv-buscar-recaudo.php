@@ -120,7 +120,7 @@
 
 			<table class="inicio">
 				<tr>
-					<td class="titulos" colspan="10">Buscar Usuarios</td>
+					<td class="titulos" colspan="10">Buscar recaudos por ventanilla</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
 
