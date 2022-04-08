@@ -1252,7 +1252,8 @@
 							{
 								$codigoAcuerdo = $rowAcuerdoPago[0];
 								$valorCuota = $rowAcuerdoPago[2];
-								$cuotaActual = $rowAcuerdoPago[3] + 1;
+								$cuotaActual = $rowAcuerdoPago[3];
+								$cuotaActual = $cuotaActual + 1;
 								$valorLiquidado = $rowAcuerdoPago[4] + $valorCuota;
 								$totalCuotas = $rowAcuerdoPago[1];
 								$estadoAcuerdo = "Activo";
