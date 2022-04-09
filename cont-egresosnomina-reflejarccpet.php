@@ -23,6 +23,7 @@
 		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="css/calendario.js"></script>
+		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
 		<script>
 			function validar(){document.form2.submit();}
 			function buscaop(e)
@@ -114,6 +115,24 @@
 				}
 			}
 			function funcionmensaje(){}
+			var ctrlPressed = false;
+			var tecla01 = 17, tecla02 = 37, tecla03 = 39;
+			$(document).keydown(function(e){
+			if (e.keyCode == tecla01){ctrlPressed = true;}
+			if (ctrlPressed && (e.keyCode == tecla02))
+			{
+				atrasc();
+			}
+			});
+			$(document).keydown(function(e){
+			if (ctrlPressed && (e.keyCode == tecla03))
+			{
+				adelante();
+			}
+			});
+			$(document).keyup(function(e){
+			if (e.keyCode ==tecla01){ctrlPressed = false;}
+			});
 		</script>
 		<?php titlepag();?>
 	</head>
@@ -230,6 +249,7 @@
 									if($vnom>0)
 									{
 										$ctacont1 = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y],$_POST['deccs'][$y],$_POST['fechafi'], $_POST['salud_empleado']);
+										echo "($ctacont1) ".$_POST['derecursos'][$y].",".$_POST['deccs'][$y].",".$_POST['fechafi'].", ".$_POST['salud_empleado']." <-> ";
 										$ccosto = $_POST['deccs'][$y];
 										$ncppto=nombrevariblespagonomina($_POST['tedet'][$y]);
 										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Salud Funcionario','','$vnom','0','1','".$_POST['vigencia']."','0','0')";
