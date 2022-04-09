@@ -573,12 +573,20 @@
 
     function consultaValorServicio($numeroFactura, $idServicio) {
 
+        $valorFactura = 0;
+        
         $linkbd = conectar_v7();
-        $sql = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND id_servicio = '$idServicio'";
+        $sql = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND id_servicio = '$idServicio' AND tipo_movimiento = '101'";
         $res = mysqli_query($linkbd,$sql);
         $row = mysqli_fetch_row($res);
 
-        $valorFactura = $row[0] - $row[1];
+        if($row[0] != '') {
+            $valorFactura = $row[0] - $row[1];
+        }
+        else {
+            $valorFactura = 0;
+        }
+        
 
         return $valorFactura;
     }

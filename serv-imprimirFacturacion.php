@@ -295,7 +295,7 @@
 
 									echo "<input type='hidden' name='observacion[$x]' id='observacion[$x]' value='$rowobservacion[0]'/>";
 
-									$sqlAcuerdoPago = "SELECT valor_cuota, valor_acuerdo, valor_liquidado FROM srv_acuerdo_cab WHERE id_cliente = '$rowdet[3]'";
+									$sqlAcuerdoPago = "SELECT valor_cuota, valor_acuerdo, valor_liquidado FROM srv_acuerdo_cab WHERE id_cliente = '$rowdet[3]' AND estado_acuerdo = 'Activo'";
 									$resAcuerdoPago = mysqli_query($linkbd,$sqlAcuerdoPago);
 									$rowAcuerdoPago = mysqli_fetch_row($resAcuerdoPago);
 

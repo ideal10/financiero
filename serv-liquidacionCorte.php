@@ -1000,6 +1000,35 @@
 						{
 							$sqlCortesDetalles = "INSERT INTO srvcortes_detalle (id_cliente, id_corte, numero_facturacion, estado_pago) VALUES ('$id_cliente2[$x]', '$id_corte[$x]', '$numero_facturacion2[$x]', '$estado_pago[$x]') ";
 							mysqli_query($linkbd,$sqlCortesDetalles);
+
+
+							$cuotaActual = 0;
+							$valorCuota = 0;
+							$valorLiquidado = 0;
+							$totalCuotas = 0;
+
+							$sqlAcuerdoPago = "SELECT codigo_acuerdo, numero_cuotas, valor_cuota, cuotas_liquidadas, valor_liquidado FROM srv_acuerdo_cab WHERE id_cliente = '$id_cliente2[$x]' AND estado_acuerdo = 'Activo'";
+							$resAcuerdoPago = mysqli_query($linkbd,$sqlAcuerdoPago);
+							$rowAcuerdoPago = mysqli_fetch_row($resAcuerdoPago);
+
+							if($rowAcuerdoPago[0] != '')
+							{
+								$codigoAcuerdo = $rowAcuerdoPago[0];
+								$valorCuota = $rowAcuerdoPago[2];
+								$cuotaActual = $rowAcuerdoPago[3];
+								$cuotaActual = $cuotaActual + 1;
+								$valorLiquidado = $rowAcuerdoPago[4] + $valorCuota;
+								$totalCuotas = $rowAcuerdoPago[1];
+								$estadoAcuerdo = "Activo";
+
+								if($totalCuotas == $cuotaActual)
+								{
+									$estadoAcuerdo = "Finalizado";
+								}
+
+								$query = "UPDATE srv_acuerdo_cab SET cuotas_liquidadas = $cuotaActual, valor_liquidado = $valorLiquidado, estado_acuerdo = '$estadoAcuerdo' WHERE codigo_acuerdo = $codigoAcuerdo";
+								mysqli_query($linkbd, $query);
+							}
 						}
 						
 
@@ -1233,46 +1262,6 @@
 								}
 							}
 							
-						}
-
-
-						//pago Abonos
-						for ($x=0; $x < count($id_cliente2); $x++) 
-						{
-							$cuotaActual = 0;
-							$valorCuota = 0;
-							$valorLiquidado = 0;
-							$totalCuotas = 0;
-
-							$sqlAcuerdoPago = "SELECT codigo_acuerdo, numero_cuotas, valor_cuota, cuotas_liquidadas, valor_liquidado FROM srv_acuerdo_cab WHERE id_cliente = '$id_cliente2[$x]' AND estado_acuerdo = 'Activo'";
-							$resAcuerdoPago = mysqli_query($linkbd,$sqlAcuerdoPago);
-							$rowAcuerdoPago = mysqli_fetch_row($resAcuerdoPago);
-
-							if($rowAcuerdoPago[0] != '')
-							{
-								$codigoAcuerdo = $rowAcuerdoPago[0];
-								$valorCuota = $rowAcuerdoPago[2];
-								$cuotaActual = $rowAcuerdoPago[3];
-								$cuotaActual = $cuotaActual + 1;
-								$valorLiquidado = $rowAcuerdoPago[4] + $valorCuota;
-								$totalCuotas = $rowAcuerdoPago[1];
-								$estadoAcuerdo = "Activo";
-
-								if($totalCuotas == $cuotaActual)
-								{
-									$estadoAcuerdo = "Finalizado";
-								}
-
-								$query = "UPDATE srv_acuerdo_cab SET cuotas_liquidadas = $cuotaActual, valor_liquidado = $valorLiquidado, estado_acuerdo = '$estadoAcuerdo' WHERE codigo_acuerdo = $codigoAcuerdo";
-								mysqli_query($linkbd, $query);
-							}
-
-							$saldo = 0;
-							$valorFactura = 0;
-							$faltaPagar = 0;
-							$boolean = 0;
-							$usado = 0;
-							$numeroFactura = 0;
 						}
 					}
 					else
