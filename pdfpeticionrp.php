@@ -20,12 +20,9 @@
 			$sqlr="SELECT codnovedad FROM hum_prenomina WHERE num_liq ='".$_POST['idcomp']."'";
 			$res=mysqli_query($linkbd,$sqlr);
 			$row=mysqli_fetch_row($res);
-			$sqlr2="SELECT descripcion FROM hum_novedadespagos WHERE codigo ='$row[0]'";
-			$res2=mysqli_query($linkbd,$sqlr2);
-			while($row2=mysqli_fetch_row($res2))
-			{
-				if($row2[0]!=''){$descrip=$row2[0];}
-			}
+			$sqlrcc = "SELECT T1.descripcion FROM hum_novedadespagos_cab AS T1 INNER JOIN hum_prenomina AS T2 ON T1.prenomina = T2.codigo WHERE num_liq = '".$_POST['idcomp']."'";
+			$rowcc = mysqli_fetch_row(mysqli_query($linkbd,$sqlrcc));
+			$descrip = $rowcc[0];
 			$this->Image('imagenes/escudo.jpg', 22, 12, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// 
 			$this->SetFont('helvetica','B',7);
 			$this->SetY(10);

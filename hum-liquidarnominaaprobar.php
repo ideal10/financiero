@@ -22,75 +22,96 @@
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
-			function buscater(e){if (document.form2.tercero.value!=""){document.form2.bt.value='1';document.form2.submit();}}
+			function buscater(e)
+			{
+				if (document.form2.tercero.value != "")
+				{
+					document.form2.bt.value = '1';
+					document.form2.submit();
+				}
+			}
 			function guardar()
 			{
-				if (document.getElementById('idliq').value!='-1' && document.getElementById('rp').value!='-1' && document.getElementById('ntercero').value!=''){despliegamodalm('visible','4','Esta Seguro de Guardar','1')}
-				else{despliegamodalm('visible','2','Faltan datos para completar el registro'); }
+				if (document.getElementById('idliq').value != '-1' && document.getElementById('rp').value != '-1' && document.getElementById('ntercero').value != '')
+				{
+					despliegamodalm('visible','4','Esta Seguro de Guardar','1')
+				}
+				else
+				{
+					despliegamodalm('visible','2','Faltan datos para completar el registro');
+				}
 			}
 			function validar(formulario)
 			{
-				document.form2.cperiodo.value='2';
-				document.form2.action="hum-liquidarnominaaprobar.php";
+				document.form2.cperiodo.value = '2';
+				document.form2.action = "hum-liquidarnominaaprobar.php";
 				document.form2.submit();
 			}
 			function marcar(indice,posicion)
 			{
-				vvigencias=document.getElementsByName('empleados[]');
-				vtabla=document.getElementById('fila'+indice);
-				clase=vtabla.className;
-				if(vvigencias.item(posicion).checked){vtabla.style.backgroundColor='#3399bb';}
-	 			else
-	 			{
-					e=vvigencias.item(posicion).value;
-					document.getElementById('fila'+e).style.backgroundColor='#ffffff';
-	 			}
-	 			sumarconc();
- 			}
+				vvigencias = document.getElementsByName('empleados[]');
+				vtabla = document.getElementById('fila'+indice);
+				clase = vtabla.className;
+				if(vvigencias.item(posicion).checked)
+				{
+					vtabla.style.backgroundColor = '#3399bb';
+				}
+				else
+				{
+					e = vvigencias.item(posicion).value;
+					document.getElementById('fila'+e).style.backgroundColor = '#ffffff';
+				}
+				sumarconc();
+			}
 			function excell()
 			{
-				document.form2.action="hum-liquidarnominaexcel.php";
-				document.form2.target="_BLANK";
+				document.form2.action = "hum-liquidarnominaexcel.php";
+				document.form2.target = "_BLANK";
 				document.form2.submit(); 
-				document.form2.action="";
-				document.form2.target="";
+				document.form2.action = "";
+				document.form2.target = "";
 			}
 			function pdf()
 			{
-				document.form2.action="pdfpeticionrp2.php";
-				document.form2.target="_BLANK";
-				document.form2.submit(); 
-				document.form2.action="";
-				document.form2.target="";
+				document.form2.action = "pdfpeticionrp2.php";
+				document.form2.target = "_BLANK";
+				document.form2.submit();
+				document.form2.action = "";
+				document.form2.target = "";
 			}
 			function despliegamodal2(_valor)
 			{
-				document.getElementById("bgventanamodal2").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-				else 
-				{document.getElementById('ventana2').src="tercerosgral-ventana01.php?objeto=tercero&nobjeto=ntercero&nfoco=";}
+				document.getElementById("bgventanamodal2").style.visibility = _valor;
+				if(_valor == "hidden")
+				{
+					document.getElementById('ventana2').src = "";
+				}
+				else
+				{
+					document.getElementById('ventana2').src = "tercerosgral-ventana01.php?objeto=tercero&nobjeto=ntercero&nfoco=";
+				}
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
-				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden")
+				document.getElementById("bgventanamodalm").style.visibility = _valor;
+				if(_valor == "hidden")
 				{
-					document.getElementById('ventanam').src="";
-					if(document.getElementById('valfocus').value=="1")
+					document.getElementById('ventanam').src = "";
+					if(document.getElementById('valfocus').value == "1")
 					{
-						document.getElementById('valfocus').value='0';
-						document.getElementById('ntercero').value='';
-						document.getElementById('bt').value='0';
+						document.getElementById('valfocus').value = '0';
+						document.getElementById('ntercero').value = '';
+						document.getElementById('bt').value = '0';
 					}
 				}
 				else
 				{
 					switch(_tip)
 					{
-						case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
-						case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-						case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":	document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+						case "1":	document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos="+mensa;break;
+						case "2":	document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos="+mensa;break;
+						case "3":	document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos="+mensa;break;
+						case "4":	document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta; break;
 					}
 				}
 			}
@@ -714,7 +735,7 @@
 								{
 									//debito
 									$ctaconcepto = $ctacont = '';
-									$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($rowd1[2], $row[21], $row[18], $fechaf, 0, '', $id, $row[19]);
+									$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $fechaf, 0, '', $id, $row[19]);
 									$nresul = buscacuenta($ctacont);
 									$sqlrdes = "SELECT nombre FROM humvariables WHERE estado='S' AND codigo='$row[19]'";
 									$resdes = mysqli_query($linkbd,$sqlrdes);
@@ -1062,7 +1083,7 @@
 						mysqli_query($linkbd,$sqlcc);
 						for ($x=0;$x<count($listacuentas);$x++)
 						{
-							$sqlcd="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('4 $id', '$listacuentas[$x]', '$listaterceros[$x]', '$listaccs[$x]', '".$listadetalles[$x]."', '', '$listadebitos[$x]', '$listacreditos[$x]', '1', '".$_POST['vigencia']."')";
+							$sqlcd="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('4 $id', '$listacuentas[$x]', '$listaterceros[$x]', '$listaccs[$x]', '".$listadetalles[$x]."', '', '$listadebitos[$x]', '$listacreditos[$x]', '1', '".$_POST['vigencia']."')";echo $sqlcd;
 							mysqli_query($linkbd,$sqlcd);
 						}
 						echo"<script>despliegamodalm('visible','3','Registros exitosos:$cex   -   Registros erroneos: $cerr');</script>";
