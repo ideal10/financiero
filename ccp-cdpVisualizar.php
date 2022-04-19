@@ -24,7 +24,7 @@
 		<script>
 			function guardar()
 			{
-				if (document.form2.vigencia.value!='' && document.form2.fecha.value!='' && document.form2.solicita.value!='')
+				if (document.form2.vigencia.value != '' && document.form2.fecha.value != '' && document.form2.solicita.value != '')
 				{
 					if (confirm("Esta Seguro de Guardar"))
 					{
@@ -87,7 +87,6 @@
 					document.form2.submit();
 				}
 			}
-
 			function atrasc()
 			{
 				if(document.form2.ncomp.value>1)
@@ -136,6 +135,24 @@
 					document.getElementById('ventana2').src = "politicaP-ventana.php?pos="+pos;
 				}
 			}
+			var ctrlPressed = false;
+			var tecla01 = 17, tecla02 = 37, tecla03 = 39;
+			$(document).keydown(function(e){
+			if (e.keyCode == tecla01){ctrlPressed = true;}
+			if (ctrlPressed && (e.keyCode == tecla02))
+			{
+				atrasc();
+			}
+			});
+			$(document).keydown(function(e){
+			if (ctrlPressed && (e.keyCode == tecla03))
+			{
+				adelante();
+			}
+			});
+			$(document).keyup(function(e){
+			if (e.keyCode ==tecla01){ctrlPressed = false;}
+			});
 		</script>
 		<?php titlepag();?>
 	</head>
@@ -148,7 +165,7 @@
 			<tr>
 				<td colspan="3" class="cinta">
 					<img src="imagenes/add.png" title="Nuevo" onClick="location.href='ccp-gestioncdp.php'" class="mgbt">
-					<img src="imagenes/guarda.png" href="#" title="Guardar" onClick="guardar()" class="mgbt1">
+					<img src="imagenes/guarda.png" href="#" title="Guardar" onClick="guardar()" class="mgbt">
 					<img src="imagenes/busca.png" title="Buscar" onClick="location.href='ccp-buscarcdp.php'" class="mgbt">
 					<img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("ccpet");?>" class="mgbt">
 					<img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt">
