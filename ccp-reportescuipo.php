@@ -330,11 +330,9 @@
 							$fechai="$fecha[3]-$fecha[2]-$fecha[1]";
 							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
 							$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
-							
 							fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";A_PROGRAMACION_DE_INGRESOS\r\n");
 							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS; PRESUPUESTO INICIAL; PRESUPUESTO DEFINITIVO\r\n");
 							fputs($Descriptor2, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS\r\n");
-							
 							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null)
 							{
 								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
