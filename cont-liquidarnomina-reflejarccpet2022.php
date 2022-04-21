@@ -80,7 +80,7 @@
 			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" onClick="location.href='cont-liquidarnomina-reflejarccpet.php'" class='mgbt' title="Nuevo"><img src="imagenes/guardad.png" class='mgbt1'><img src="imagenes/buscad.png" class='mgbt1'><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class='mgbt'><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/reflejar1.png" title="Reflejar" style="width:24px;" onClick="guardar()" class='mgbt'><img src="imagenes/excel.png" title="Excel" onClick='excell()' class='mgbt'><img src="imagenes/iratras.png" title="Atr&aacute;s" href="cont-reflejardocsccpet.php" class='mgbt'></td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" onClick="location.href='cont-liquidarnomina-reflejarccpet.php'" class='mgbt' title="Nuevo"><img src="imagenes/guardad.png" class='mgbt1'><img src="imagenes/buscad.png" class='mgbt1'><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class='mgbt'><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/reflejar1.png" title="Reflejar" style="width:24px;" onClick="guardar()" class='mgbt'><img src="imagenes/excel.png" title="Excel" onClick='excell()' class='mgbt'><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='cont-reflejardocsccpet.php'" class='mgbt'></td>
 			</tr>
 		</table>
 		<form name="form2" method="post" action="">
@@ -587,7 +587,12 @@
 					if($row[9]!=0)//Otras Deducciones
 					{
 						$ctaconcepto=$ctacont='';
-						$sqlrd1="SELECT T1.valor,T2.id_retencion,T2.tipopago FROM humnominaretenemp AS T1 INNER JOIN humretenempleados AS T2 ON T1.id=T2.id WHERE T1.id_nom='".$_POST['idliq']."' AND T1.cedulanit='$row[0]' AND T1.tipo_des='DS' AND T2.tipopago='".$row[19]."' AND T2.empleado='$row[0]'";
+						$sqlrd1="
+						SELECT T1.valor,T2.id_retencion,T2.tipopago 
+						FROM humnominaretenemp AS T1 
+						INNER JOIN humretenempleados AS T2 
+						ON T1.id = T2.id 
+						WHERE T1.id_nom='".$_POST['idliq']."' AND T1.cedulanit='$row[0]' AND T1.tipo_des='DS' AND T1.tipopago='".$row[19]."' AND T2.empleado='$row[0]'";
 						$respd1=mysqli_query($linkbd,$sqlrd1);
 						while ($rowd1=mysqli_fetch_row($respd1))
 						{
