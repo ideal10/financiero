@@ -932,7 +932,7 @@
 						if($rt[0] == 'N') //**** validacion tipo comprobante
 						{	
 							$fechaf = $_POST['fecha'];
-							$sqlr = "update comprobante_cab set numerotipo = '".$_POST['ncomp']."', tipo_comp = '".$_POST['tipocomprobante']."', fecha = '$fechaf', concepto = '".$_POST['concepto']."',total = 0, total_debito = '".$_POST['cuentadeb2']."', total_credito = '".$_POST['cuentadeb2']."',v diferencia = '".$_POST['diferencia']."', estado = '".$_POST['estado']."' WHERE tipo_comp = '".$_POST['tipocomprobante']."' AND numerotipo = '".$_POST['ncomp']."'";
+							$sqlr = "update comprobante_cab set numerotipo = '".$_POST['ncomp']."', tipo_comp = '".$_POST['tipocomprobante']."', fecha = '$fechaf', concepto = '".$_POST['concepto']."',total = 0, total_debito = '".$_POST['cuentadeb2']."', total_credito = '".$_POST['cuentadeb2']."', diferencia = '".$_POST['diferencia']."', estado = '".$_POST['estado']."' WHERE tipo_comp = '".$_POST['tipocomprobante']."' AND numerotipo = '".$_POST['ncomp']."'";
 							if (!mysqli_query($linkbd,$sqlr))
 							{
 								echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>Ocurri? el siguiente problema:<br><pre></pre></center></td></tr></table>";
