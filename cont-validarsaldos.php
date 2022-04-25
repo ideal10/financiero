@@ -89,7 +89,7 @@
 			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
-					<a href="cont-validorsaldos.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
+					<a href="cont-validarsaldos.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
 					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
 					<a href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
