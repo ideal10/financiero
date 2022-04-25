@@ -462,113 +462,116 @@ $check3='checked';
 	   	</table>
    	</div>
 	<?php
-if($_POST[oculto]=='2')
-{
-	$linkbd=conectar_bd();
- 	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
-	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	
-	
-	$anioact=split("/", $_POST[fecha]);
-			$_POST[anioact]=$anioact[2];
-			//echo $anioact[2]." anio: ".count($_POST[anio]);
-			for($x=0;$x<count($_POST[anio]);$x++)
+	if($_POST[oculto]=='2')
+	{
+		$linkbd=conectar_bd();
+		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+		$anioact=split("/", $_POST['fecha']);
+		$_POST['anioact']=$anioact[2];
+		//echo $anioact[2]." anio: ".count($_POST[anio]);
+		for($x=0;$x<count($_POST['anio']);$x++)
+		{
+			if($_POST['anioact']==$_POST['anio'][$x])
 			{
-				if($_POST[anioact]==$_POST[anio][$x])
+				//echo "anio: ".$_POST[anio][$x]."<br>";
+				if($_POST['bloqueo'][$x]=='S')
 				{
-					//echo "anio: ".$_POST[anio][$x]."<br>";
-					if($_POST[bloqueo][$x]=='S')
-					{
-						$bloquear="S";
-					}else
-					{
-						$bloquear="N";
-					}
+					$bloquear="S";
+				}
+				else
+				{
+					$bloquear="N";
 				}
 			}
-			//echo $bloquear;
-	if($bloquear=="N"){
-		/*	$p1=substr($_POST[fecha],0,2);
-		$p2=substr($_POST[fecha],3,2);
-		$p3=substr($_POST[fecha],6,4);
-		$fechaf=$p3."-".$p2."-".$p1;	*/
-		$bloq=bloqueos($_SESSION[cedulausu],$fechaf);	
-		if($bloq>=1)
-		{
-		if($_POST[causacion]=='2')
-			{$_POST[concepto]="ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE - ".$_POST[concepto];}
-		//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
-	//***busca el consecutivo del comprobante contable
-		if ($_POST[estadoc]=='ANULADO')
-		{
-		$sqlr="update comprobante_cab set estado=0 where tipo_comp=36 and numerotipo=$_POST[idcomp]";
-		mysql_query($sqlr,$linkbd);			
-		$sqlr="update comprobante_det set valcredito=0, valcredito=0 where tipo_comp=36 and numerotipo=$_POST[idcomp]";
-		mysql_query($sqlr,$linkbd);		
 		}
-		else
-		{
-		if($_POST[causacion]!='2')
-		{
-			//		$sqlr="update comprobante_det set tercero='$_POST[tercero]' where id_comp='11 $_POST[idcomp]'";
-		$sqlr="update comprobante_cab set estado=1 where tipo_comp=36 and numerotipo=$_POST[idcomp]";
-		mysql_query($sqlr,$linkbd);			
-		$sqlr="delete from comprobante_det where id_comp='36 $_POST[idcomp]'";
-		mysql_query($sqlr,$linkbd);
-		
-	//***cabecera comprobante
-		echo "<input type='hidden' name='ncomp' value='$idcomp'>";
-		//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-		for($x=0;$x<count($_POST[dcoding]);$x++)
-		 {
-			 //***** BUSQUEDA INGRESO ********
-			$sqlri="Select * from tesoingresos_det where codigo=".$_POST[dcoding][$x]." and vigencia=$_POST[vigencia]";
-			$resi=mysql_query($sqlri,$linkbd);
-			//	echo "$sqlri <br>";	    
-			while($rowi=mysql_fetch_row($resi))
-			 {
-			//**** busqueda concepto contable*****
-			$sq="select fechainicial from conceptoscontables_det where codigo='".$rowi[2]."' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
-			$re=mysql_query($sq,$linkbd);
-			while($ro=mysql_fetch_assoc($re))
+		//echo $bloquear;
+		if($bloquear=="N"){
+			/*	$p1=substr($_POST[fecha],0,2);
+			$p2=substr($_POST[fecha],3,2);
+			$p3=substr($_POST[fecha],6,4);
+			$fechaf=$p3."-".$p2."-".$p1;	*/
+			$bloq=bloqueos($_SESSION['cedulausu'],$fechaf);	
+			if($bloq>=1)
 			{
-				$_POST[fechacausa]=$ro["fechainicial"];
-			}
-			 $sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=".$rowi[2]." and tipo='C' and fechainicial='".$_POST[fechacausa]."'";
-			 $resc=mysql_query($sqlrc,$linkbd);	  
-				//	echo "con: $sqlrc <br>";	      
-			while($rowc=mysql_fetch_row($resc))
-			 {
-				  $porce=$rowi[5];
-				if($rowc[6]=='S')
-				  {				 
-					$valordeb=$_POST[dvalores][$x]*($porce/100);
-					$valorcred=0;
-				  }
-				  else
-				   {
-					$valorcred=$_POST[dvalores][$x]*($porce/100);
-					$valordeb=0;				   
-				   }
-				   
-				$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('36 $_POST[idcomp]','".$rowc[4]."','".$_POST[tercero]."','".$rowc[5]."','Causacion ".$_POST[dncoding][$x]."','',".$valordeb.",".$valorcred.",'1','".$_POST[vigencia]."')";
-				mysql_query($sqlr,$linkbd);
-				//echo "Conc: $sqlr <br>";
-			 }
-			 }
-		 }
-		}	
+				if($_POST['causacion']=='2')
+				{
+					$_POST['concepto']="ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE - ".$_POST['concepto'];
+				}
+					//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
+					//***busca el consecutivo del comprobante contable
+				if ($_POST['estadoc']=='ANULADO')
+				{
+					$sqlr="update comprobante_cab set estado=0 where tipo_comp=36 and numerotipo=$_POST[idcomp]";
+					mysql_query($sqlr,$linkbd);			
+					$sqlr="update comprobante_det set valcredito=0, valcredito=0 where tipo_comp=36 and numerotipo=$_POST[idcomp]";
+					mysql_query($sqlr,$linkbd);		
+				}
+				else
+				{
+					$sqlr="update comprobante_cab set estado=1, concepto='".$_POST['concepto']."' where tipo_comp=36 and numerotipo=$_POST[idcomp]";
+					mysql_query($sqlr,$linkbd);			
+					$sqlr="delete from comprobante_det where id_comp='36 $_POST[idcomp]'";
+					mysql_query($sqlr,$linkbd);
 
-			  echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
-			  ?>
-			  <script>
-			  despliegamodalm('visible','1',"Se ha almacenado el Recaudo con Exito");
-			  document.form2.numero.value="";
-			  document.form2.valor.value=0;
-			  </script>
-			  <?php 
-		}	  
-	   } 
+					if($_POST['causacion']!='2')
+					{
+						//		$sqlr="update comprobante_det set tercero='$_POST[tercero]' where id_comp='11 $_POST[idcomp]'";
+						
+				
+						//***cabecera comprobante
+						echo "<input type='hidden' name='ncomp' value='$idcomp'>";
+						//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
+						for($x=0;$x<count($_POST['dcoding']);$x++)
+						{
+							//***** BUSQUEDA INGRESO ********
+							$sqlri="Select * from tesoingresos_det where codigo=".$_POST['dcoding'][$x]." and vigencia=$_POST[vigencia]";
+							$resi=mysql_query($sqlri,$linkbd);
+							//	echo "$sqlri <br>";	    
+							while($rowi=mysql_fetch_row($resi))
+							{
+								//**** busqueda concepto contable*****
+								$sq="select fechainicial from conceptoscontables_det where codigo='".$rowi[2]."' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+								$re=mysql_query($sq,$linkbd);
+								while($ro=mysql_fetch_assoc($re))
+								{
+									$_POST['fechacausa']=$ro["fechainicial"];
+								}
+								$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=".$rowi[2]." and tipo='C' and fechainicial='".$_POST['fechacausa']."'";
+								$resc=mysql_query($sqlrc,$linkbd);	  
+								//	echo "con: $sqlrc <br>";	      
+								while($rowc=mysql_fetch_row($resc))
+								{
+									$porce=$rowi[5];
+									if($rowc[6]=='S')
+									{				 
+										$valordeb=$_POST['dvalores'][$x]*($porce/100);
+										$valorcred=0;
+									}
+									else
+									{
+										$valorcred=$_POST['dvalores'][$x]*($porce/100);
+										$valordeb=0;				   
+									}
+				   
+									$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('36 $_POST[idcomp]','".$rowc[4]."','".$_POST['tercero']."','".$rowc[5]."','Causacion ".$_POST['dncoding'][$x]."','',".$valordeb.",".$valorcred.",'1','".$_POST['vigencia']."')";
+									mysql_query($sqlr,$linkbd);
+									//echo "Conc: $sqlr <br>";
+								}
+			 				}
+		 				}
+					}	
+
+					echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
+					?>
+					<script>
+					despliegamodalm('visible','1',"Se ha almacenado el Recaudo con Exito");
+					document.form2.numero.value="";
+					document.form2.valor.value=0;
+					</script>
+					<?php 
+				}	  
+	   		} 
 	}
 	else
 			{

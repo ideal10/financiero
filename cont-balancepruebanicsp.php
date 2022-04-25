@@ -485,11 +485,11 @@
       			</td>
        	 		<td class="saludo1" style="width:10%;">Mes Inicial:</td>
         		<td style="width:10%;">
-					<input name="fecha" type="text" id="fecha" title="DD/MM/YYYY" style="width:80%;" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" tabindex="2"/>&nbsp;<a href="#" onClick="displayCalendarFor('fecha');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
+					<input name="fecha" type="text" id="fecha" title="DD/MM/YYYY" style="width:80%;" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" onChange = "" maxlength="10" tabindex="2"/>&nbsp;<a href="#" onClick="displayCalendarFor('fecha');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
 				</td>
         		<td class="saludo1" style="width:10%;">Mes Final:</td>
         		<td style="width:10%;">
-					<input type="text" name="fecha2" id="fecha2" title="DD/MM/YYYY" style="width:80%;" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" tabindex="4"/>&nbsp;<a href="#" onClick="displayCalendarFor('fecha2');" tabindex="5" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
+					<input type="text" name="fecha2" id="fecha2" title="DD/MM/YYYY" style="width:80%;" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" onChange = "" maxlength="10" tabindex="4"/>&nbsp;<a href="#" onClick="displayCalendarFor('fecha2');" tabindex="5" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
 				</td>
             	<td class="saludo1">
 
@@ -560,9 +560,9 @@
 						{
 							?>
 							<input type="hidden" name='cc'>
-							<div class="multiselect">
+							<div class="multiselect" id="multiselct">
 								<div class="selectBox" <?php if($_POST['consolidado'] != '1'){?> onclick='showCheckboxes()'; <?php } ?> >
-									<select>
+									<select >
 										<option id="texto" >Selecciona...</option>
 									</select>
 									<div class="overSelect"></div>
@@ -573,7 +573,8 @@
 										$query=mysqli_query($linkbd_v7, $sql);
 										while ($row = mysqli_fetch_array($query))
 										{
-											echo "<label for='".$row[0]."'><input type='checkbox' class='".$row[0]."' id='$row[0]' name='tipocc'/>$row[0] - ".utf8_encode($row[1])." </label>";
+											echo "<label for='".$row[0]."'>
+													<input type='checkbox' class='".$row[0]."' id='$row[0]' name='tipocc'/>$row[0] - ".utf8_encode($row[1])." </label>";
 										}
 									?>
 								</div>
@@ -581,7 +582,7 @@
 							<div class='generar-report'>
 								<input type="button" name="generar" value="Generar" onClick="validar()" tabindex="13">
 							</div>
-							<input type="hidden" name="filtros" id="filtros" value="">
+							<input type="hidden" name="filtros" id="filtros" value = "<?php echo $_POST['filtros']; ?>" value="">
 							
 						<?php
 						}
@@ -1142,6 +1143,8 @@
        	 	</div>
 </form>
 <script type="text/javascript">
+		let ftr = document.getElementById('filtros').value;
+		
 			jQuery(function($)
 			{
 				if(jQuery)
@@ -1161,8 +1164,30 @@
 					};
 					countChecked();
 					$( "input[name=tipocc][type=checkbox]" ).on( "click", countChecked );
+
+					if(ftr){
+						let texto=ftr;
+						$( "#texto" ).text(texto.substring(0,texto.length));
+					}
+					console.log('filtros: ' + ftr);
+					
 				}
 			});	
+
+			$(document).on("click",function(e) {
+				
+				var container = $("#multiselct");
+				
+				if (!container.is(e.target) && container.has(e.target).length === 0) { 
+				//Se ha pulsado en cualquier lado fuera de los elementos contenidos en la variable container
+					$('#checkboxes',this).css('visibility', 'hidden');
+
+					//Fuente: https://www.iteramos.com/pregunta/18306/haga-clic-fuera-de-menu-para-cerrar-en-jquery  
+
+				}else{
+					$('#checkboxes',this).css('visibility', 'visible');
+				}
+			});
 		</script>
 	</body>
 </html>
