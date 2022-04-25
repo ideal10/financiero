@@ -27,6 +27,11 @@
         <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
         <script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
 
+        <script>
+            function ocultarTabla(){
+                app.mostrarEjecucion = false;
+            }
+        </script>
         <style>
             [v-cloak]{
                 display : none;
@@ -47,7 +52,11 @@
             }
 
             .colorFila{
-                background-color: FA6B9A !important;
+                background-color: #F0FFFD !important;
+            }
+
+            .colorFila1{
+                background-color: #FFF02A !important;
             }
             
 
@@ -154,7 +163,7 @@
                                             <input type="text" id="fc_1198971545" name="fechaini" class="form-control input" title="DD/MM/YYYY" onChange = ""  placeholder="DD/MM/YYYY">
                                         </div>
                                         <div class="col-md-2" style="padding: 2px; padding-top: 8px">
-                                            <a href="#" onClick="displayCalendarFor('fc_1198971545');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
+                                            <a href="#" onClick="displayCalendarFor('fc_1198971545'); ocultarTabla()" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
                                         </div>
                                     </div>
                                     
@@ -169,7 +178,7 @@
                                             <input type="text" id="fc_1198971546" name="fechafin" class="form-control input" title="DD/MM/YYYY" onChange = "" placeholder="DD/MM/YYYY">
                                         </div>
                                         <div class="col-md-2" style="padding: 2px; padding-top: 8px">
-                                            <a href="#" onClick="displayCalendarFor('fc_1198971546');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
+                                            <a href="#" onClick="displayCalendarFor('fc_1198971546'); ocultarTabla()" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
                                         </div>
                                     </div>
                                     
@@ -207,25 +216,25 @@
                             </thead>
                             <tbody>
                                 
-                                <tr v-for="(row,index) in arbol" :key="index" v-bind:class="[row[2] === 'C' ? 'captura' : 'agregado', row[17] < 0 ? 'colorFila' : '']" >
-                                    <td >{{ row[5] }}</td>
+                                <tr v-for="(row,index) in arbol" :key="index" v-bind:class="[row[2] === 'C' ? 'captura' : 'agregado', row[18] < 0 ? 'colorFila1' : 'colorFila']">
+                                    <td >{{ row[5] }} </td>
                                     <td >{{ row[4] }}</td>
-                                    <td >{{row[0]}}</td>
-                                    <td >{{row[1]}}</td>
-                                    <td >{{row[2]}}</td>
-                                    <td >{{row[3]}}</td>
-                                    <td >{{row[6]}}</td>
-                                    <td >{{row[7]}}</td>
-                                    <td >{{row[8]}}</td>
-                                    <td >{{row[9]}}</td>
-                                    <td >{{row[10]}}</td>
-                                    <td >{{row[11]}}</td>
-                                    <td >{{row[12]}}</td>
-                                    <td >{{row[13]}}</td>
-                                    <td >{{row[14]}}</td>
-                                    <td >{{row[15]}}</td>
-                                    <td >{{row[16]}}</td>
-                                    <td >{{row[17]}}</td>
+                                    <td >{{ row[0] }}</td>
+                                    <td >{{ row[1] }}</td>
+                                    <td >{{ row[2] }}</td>
+                                    <td >{{ row[3] }}</td>
+                                    <td >{{ row[6] }}</td>
+                                    <td >{{ row[7] }}</td>
+                                    <td >{{ row[8] }}</td>
+                                    <td >{{ row[9] }}</td>
+                                    <td >{{ row[10] }}</td>
+                                    <td >{{ row[11] }}</td>
+                                    <td >{{ row[12] }}</td>
+                                    <td >{{ row[13] }}</td>
+                                    <td >{{ row[14] }}</td>
+                                    <td >{{ row[15] }}</td>
+                                    <td >{{ row[16] }}</td>
+                                    <td >{{ row[17] }}</td>
                                 </tr>
                             </tbody>
                         </table>

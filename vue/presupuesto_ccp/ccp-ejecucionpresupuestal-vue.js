@@ -51,9 +51,11 @@ var app = new Vue({
         cuentasCcpetUsadasIniInv: [],
         cuentasCcpetUsadasAdInv: [],
         cuentasCcpetUsadasTrasladoCredInv: [],
-        cuentasCcpetUsadasTrasladoContraCredInv: [],
+        cuentasCcpetUsadasTrasladoContraCredInv: []
 
     },
+
+    
 
     mounted: async function(){
         await this.cargayears();
@@ -88,11 +90,12 @@ var app = new Vue({
             this.cuentasCcpetUsadasAdInv = [];
             this.cuentasCcpetUsadasTrasladoCredInv = [];
             this.cuentasCcpetUsadasTrasladoContraCredInv = [];
+            this.mostrarEjecucion = false;
 
         },
 
         generarEjecucion: function(){
-            this.mostrarEjecucion = true;
+            
             this.cargaPresuInicial();
             
         },
@@ -129,42 +132,64 @@ var app = new Vue({
             formData.append("medioDePago", this.selectMedioPago);
             formData.append("vigenciaDelGasto", this.selectVigenciaGasto);
             formData.append("vigencia", this.vigencia);
-            let fechaIni = document.getElementsByName('fechaini').value;
-            let fechaFin = document.getElementsByName('fechafin').value;
-            formData.append("fechaIni", this.vigencia);
-            formData.append("fechaFin", this.vigencia);
+            let fechaIni = document.getElementById('fc_1198971545').value;
+            let fechaFin = document.getElementById('fc_1198971546').value;
+            let fechaInicial = '';
+            let fechaFinal = '';
+            
+            if(fechaIni != undefined && fechaIni != '' && fechaFin != undefined && fechaFin != ''){
+                this.mostrarEjecucion = true;
+                
+                let fecI = fechaIni.split('/');
+                let fecF = fechaFin.split('/');
+                fechaInicial = `${fecI[2]}-${fecI[1]}-${fecI[0]}`;
+                fechaFinal = `${fecF[2]}-${fecF[1]}-${fecF[0]}`;
 
-            await axios.post('vue/presupuesto_ccp/ccp-ejecucionpresupuestal-vue.php?action=presupuestoInicial',
-            formData)
-            .then(
-                (response)=>{
-                    //console.log(response.data);
-                    app.cuentasCcpet = response.data.cuentasCcpet;
-                    app.cuentasCcpetUsadas = response.data.cuentasCcpetUsadas;
-                    app.cuentasCcpetUsadasAd = response.data.cuentasCcpetUsadasAd;
-                    app.cuentasCcpetUsadasCred = response.data.cuentasCcpetUsadasCred;
-                    app.cuentasCcpetUsadasContraCred = response.data.cuentasCcpetUsadasContraCred;
-                    app.cuentasCcpetUsadasProy = response.data.cuentasCcpetUsadasProy;
-                    app.nombreSectores = response.data.nombreSectores;
-                    app.nombreProgramas = response.data.nombreProgramas;
-                    app.nombreSubProgramas = response.data.nombreSubProgramas;
-                    app.nombreProductos = response.data.nombreProductos;
-                    app.nombreProgramatico = response.data.nombreProgramatico;
-                    app.cuentasCcpetUsadasCdp = response.data.cuentasCcpetUsadasCdp;
-                    app.cuentasCcpetUsadasCdpInv = response.data.cuentasCcpetUsadasCdpInv;
-                    app.cuentasCcpetUsadasRpInv = response.data.cuentasCcpetUsadasRpInv;
-                    app.cuentasCcpetUsadasCxpInv = response.data.cuentasCcpetUsadasCxpInv;
-                    app.cuentasCcpetUsadasEgresoInv = response.data.cuentasCcpetUsadasEgresoInv;
-                    app.cuentasCcpetUsadasRp = response.data.cuentasCcpetUsadasRp;
-                    app.cuentasCcpetUsadasCxp = response.data.cuentasCcpetUsadasCxp;
-                    app.cuentasCcpetUsadasEgreso = response.data.cuentasCcpetUsadasEgreso;
-                    app.cuentasCcpetUsadasIniInv = response.data.cuentasCcpetUsadasIniInv;
-                    app.cuentasCcpetUsadasAdInv = response.data.cuentasCcpetUsadasAdInv;
-                    app.cuentasCcpetUsadasTrasladoCredInv = response.data.cuentasCcpetUsadasTrasladoCredInv;
-                    app.cuentasCcpetUsadasTrasladoContraCredInv = response.data.cuentasCcpetUsadasTrasladoContraCredInv;
-                }
-            );
-            this.cuentasMayoresAux();
+                formData.append("fechaIni", fechaInicial);
+                formData.append("fechaFin", fechaFinal);
+
+                await axios.post('vue/presupuesto_ccp/ccp-ejecucionpresupuestal-vue.php?action=presupuestoInicial',
+                formData)
+                .then(
+                    (response)=>{
+                        console.log(response.data);
+                        app.cuentasCcpet = response.data.cuentasCcpet;
+                        app.cuentasCcpetUsadas = response.data.cuentasCcpetUsadas;
+                        app.cuentasCcpetUsadasAd = response.data.cuentasCcpetUsadasAd;
+                        app.cuentasCcpetUsadasCred = response.data.cuentasCcpetUsadasCred;
+                        app.cuentasCcpetUsadasContraCred = response.data.cuentasCcpetUsadasContraCred;
+                        app.cuentasCcpetUsadasProy = response.data.cuentasCcpetUsadasProy;
+                        app.nombreSectores = response.data.nombreSectores;
+                        app.nombreProgramas = response.data.nombreProgramas;
+                        app.nombreSubProgramas = response.data.nombreSubProgramas;
+                        app.nombreProductos = response.data.nombreProductos;
+                        app.nombreProgramatico = response.data.nombreProgramatico;
+                        app.cuentasCcpetUsadasCdp = response.data.cuentasCcpetUsadasCdp;
+                        app.cuentasCcpetUsadasCdpInv = response.data.cuentasCcpetUsadasCdpInv;
+                        app.cuentasCcpetUsadasRpInv = response.data.cuentasCcpetUsadasRpInv;
+                        app.cuentasCcpetUsadasCxpInv = response.data.cuentasCcpetUsadasCxpInv;
+                        app.cuentasCcpetUsadasEgresoInv = response.data.cuentasCcpetUsadasEgresoInv;
+                        app.cuentasCcpetUsadasRp = response.data.cuentasCcpetUsadasRp;
+                        app.cuentasCcpetUsadasCxp = response.data.cuentasCcpetUsadasCxp;
+                        app.cuentasCcpetUsadasEgreso = response.data.cuentasCcpetUsadasEgreso;
+                        app.cuentasCcpetUsadasIniInv = response.data.cuentasCcpetUsadasIniInv;
+                        app.cuentasCcpetUsadasAdInv = response.data.cuentasCcpetUsadasAdInv;
+                        app.cuentasCcpetUsadasTrasladoCredInv = response.data.cuentasCcpetUsadasTrasladoCredInv;
+                        app.cuentasCcpetUsadasTrasladoContraCredInv = response.data.cuentasCcpetUsadasTrasladoContraCredInv;
+                    }
+                );
+                this.cuentasMayoresAux();
+
+            }else{
+
+                Swal.fire(
+                    'Falta escoger fechas.',
+                    'Escoja la fecha inicial y fecha final',
+                    'warning'
+                    )
+
+            }
+            
         },
 
         
@@ -398,6 +423,7 @@ var app = new Vue({
                             ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCxp));
                             ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalEgreso));
                             ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(Saldo));
+                            ramas.push(Saldo);
                             
                         }
                         
@@ -904,7 +930,7 @@ var app = new Vue({
                     }
                 }
             });
-
+            
             this.arbolFuncionamiento.forEach((element, index) => {
                 var saldo = 0;
                 if(element[2] == 'C'){
@@ -912,6 +938,9 @@ var app = new Vue({
                     var cdps = this.quitarPesosYComas(element[13]);
                     saldo = parseFloat(definitivo) - parseFloat(cdps);
                     this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(saldo));
+
+                    this.arbolFuncionamiento[index].push(saldo);
+
                 }
                 
 
@@ -1033,6 +1062,8 @@ var app = new Vue({
 
                     ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(saldoInv));
 
+                    ramas.push(saldoInv);
+
                     this.arbolInversion.push(ramas);
                 }
 
@@ -1148,6 +1179,8 @@ var app = new Vue({
                     var saldoInv = totalInv - totalCdpInv;
 
                     ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(saldoInv));
+
+                    ramas.push(saldoInv);
 
                     this.arbolInversion.push(ramas);
                 }
@@ -1265,6 +1298,8 @@ var app = new Vue({
 
                     ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(saldoInv));
 
+                    ramas.push(saldoInv);
+
                     this.arbolInversion.push(ramas);
                 }
 
@@ -1381,6 +1416,8 @@ var app = new Vue({
 
                     ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(saldoInv));
 
+                    ramas.push(saldoInv);
+
                     this.arbolInversion.push(ramas);
                 }
 
@@ -1493,6 +1530,8 @@ var app = new Vue({
                     var saldoInv = totalInv - totalCdpInv;
 
                     ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(saldoInv));
+
+                    ramas.push(saldoInv);
 
                     this.arbolInversion.push(ramas);
                 }
@@ -1624,7 +1663,8 @@ var app = new Vue({
                     var saldoInv = totalInv - totalCdpInv;
 
                     ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(saldoInv));
-
+                    
+                    ramas.push(saldoInv);
 
                     this.arbolInversion.push(ramas);
                 }
