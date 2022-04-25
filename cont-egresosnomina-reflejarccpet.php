@@ -249,7 +249,6 @@
 									if($vnom>0)
 									{
 										$ctacont1 = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y],$_POST['deccs'][$y],$_POST['fechafi'], $_POST['salud_empleado']);
-										echo "($ctacont1) ".$_POST['derecursos'][$y].",".$_POST['deccs'][$y].",".$_POST['fechafi'].", ".$_POST['salud_empleado']." <-> ";
 										$ccosto = $_POST['deccs'][$y];
 										$ncppto=nombrevariblespagonomina($_POST['tedet'][$y]);
 										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Salud Funcionario','','$vnom','0','1','".$_POST['vigencia']."','0','0')";
@@ -667,7 +666,7 @@
 							if (mysqli_num_rows($respul)>0)
 							{$sqlr="SELECT * FROM tesoegresosnomina_det WHERE id_egreso='".$_POST['egreso']."' AND estado='S'";}
 							else
-							{$sqlr="SELECT id_det,id_egreso,id_orden,tipo,tercero,ntercero_det,cuentap,cc,SUM(valor),estado,ndes,valordevengado FROM tesoegresosnomina_det WHERE id_egreso='".$_POST['egreso']."' AND estado='S' GROUP BY tipo,cuentap ";}
+							{$sqlr="SELECT id_det,id_egreso,id_orden,tipo,tercero,ntercero_det,cuentap,cc,valor,estado,ndes,valordevengado FROM tesoegresosnomina_det WHERE id_egreso='".$_POST['egreso']."' AND estado='S' ";}
 							$dcuentas[]=array();
 							$dncuentas[]=array();
 							$resp2 = mysqli_query($linkbd,$sqlr);

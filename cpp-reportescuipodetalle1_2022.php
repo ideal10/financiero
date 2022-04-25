@@ -14,13 +14,12 @@
 	<tr style='text-align:center;'>
 		<td class='titulos2'>Cuenta</td>
 		<td class='titulos2'>Descripción</td>
-		<td class='titulos2'>Ingresos inicialgastosfun</td>
-		<td class='titulos2'>Ingresos inicialing</td>
+		<td class='titulos2'>Ingresos</td>
 		<td class='titulos2'>Adiciones</td>
 		<td class='titulos2'>Reducciones</td>
 	</tr>";
 	$sqlver="
-	SELECT id, codigocuenta, nombrecuenta, vinicialgastosfun, vinicialing, vadicion, vreduccion
+	SELECT id, codigocuenta, nombrecuenta, vinicialing, vadicion, vreduccion
 	FROM ".$_SESSION['tablatemporal']."
 	WHERE codigocuenta = '$cuenta'
 	ORDER BY id ASC";
@@ -34,7 +33,6 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 			<td>$".number_format($rowver[3],0,',','.')."</td>
 			<td>$".number_format($rowver[4],0,',','.')."</td>
 			<td>$".number_format($rowver[5],0,',','.')."</td>
-			<td>$".number_format($rowver[6],0,',','.')."</td>
 		</tr>";
 	}
 $tabla.='</table>';
