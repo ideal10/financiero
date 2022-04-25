@@ -480,7 +480,7 @@
 							$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 
 							fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";B_EJECUCION_DE_INGRESOS\r\n");
-							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;CPC;FUENTES DE FINANCIACION;APLICA DESTINACIÓN ESPECIFICA;TIPO DE NORMA QUE DEFINE LA DESTINACION;NUMERO DE LA NORMA;FECHA DE LA NORMA;VALOR DESTINACION ESPECIFICA;TERCEROS (CODIGO CHIP);POLITICA PUBLICA;RECAUDO DE VIGENCIA ACTUAL SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ACTUAL CON SITUACIÓN DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR CON SITUACION DE FONDOS;TOTAL RECAUDO\r\n");
+							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;CPC;DETALLE SECTORIAL;FUENTES DE FINANCIACION;TIPO DE NORMA QUE DEFINE LA DESTINACION;NUMERO Y FECHA DE LA NORMA;TERCEROS (CODIGO CHIP);POLITICA PUBLICA;RECAUDO DE VIGENCIA ACTUAL SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ACTUAL CON SITUACIÓN DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR CON SITUACION DE FONDOS;TOTAL RECAUDO\r\n");
 							fputs($Descriptor2, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tB_EJECUCION_DE_INGRESOS\r\n");
 							fputs($Descriptor3, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tB_EJECUCION_DE_INGRESOS\r\n");
 							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null)
@@ -1385,11 +1385,9 @@
 								else {$valortercerochip=$rowver[10];}
 								if($rowver[11]==''){$valorpolitica=0;}
 								else {$valorpolitica=$rowver[11];}
-								fputs($Descriptor1, "D;".$rowver[1].";".$valorcpc.";".$valorfuente.";".$valordesesp.";".$rowver[5].";".$valornumnorma.";".$fechainforme.";".$rowver[8].";".$valortercerochip.";".$valorpolitica.";".$rowver[12].";".$rowver[13].";".$rowver[14].";".$rowver[15].";".$rowver[16]."\r\n");
-								//fputs($Descriptor2, "D\t".$rowver[1]."\t".$valorcpc."\t".$valorfuente."\t".$valordesesp."\t".$rowver[5]."\t".$valornumnorma."\t".$fechainforme."\t".$rowver[8]."\t".$valortercerochip."\t".$valorpolitica."\t".$rowver[12]."\t". $rowver[13]."\t".$rowver[14]."\t".$rowver[15]."\t".$rowver[16]."\r\n");
-								
+								fputs($Descriptor1, "D;".$rowver[1].";".$valorcpc.";0;".$valorfuente.";".$valortercerochip.";".$valorpolitica.";".$fechainforme.";".$tiponorma.";".$rowver[12].";".$rowver[13].";".$rowver[14].";".$rowver[15].";".$rowver[16]."\r\n");
 								fputs($Descriptor2, "D\t".$rowver[1]."\t".$valorcpc."\t".'0'."\t".$valorfuente."\t".$valortercerochip."\t".$valorpolitica."\t".$fechainforme."\t".$tiponorma."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\t".$rowver[15]."\t".$rowver[16]."\r\n");
-								fputs($Descriptor3,"D\t".$rowver[1]."\t".$valorcpc."\t".$rowver[17]."\t".$valordesesp."\t".$rowver[5]."\t".$valornumnorma."\t".$fechainforme."\t".$rowver[8]."\t".$valortercerochip."\t".$valorpolitica."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\t".$rowver[15]."\t".$rowver[16]."\r\n");
+								fputs($Descriptor3, "D\t".$rowver[1]."\t".$valorcpc."\t".'0'."\t".$rowver[17]."\t".$valordesesp."\t".$rowver[5]."\t".$valornumnorma."\t".$fechainforme."\t".$rowver[8]."\t".$valortercerochip."\t".$valorpolitica."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\t".$rowver[15]."\t".$rowver[16]."\r\n");
 							}
 							echo "
 								</table>
@@ -1781,7 +1779,7 @@
 							$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 
 							fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";D_EJECUCION_DE_GASTOS\r\n");
-							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;VIGENCIA DEL GASTO;SECCION PRESUPUESTAL;PROGRAMATICO MGA;CPC;FUENTES DE FINANCIACIÓN;BPIN;SITUACION DE FONDOS;POLITICA PUBLICA;TERCEROS CHIP;COMPROMISOS; OBLIGACIONES;PAGOS\r\n");
+							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;VIGENCIA DEL GASTO;SECCION PRESUPUESTAL;PROGRAMATICO MGA;CPC;SECTORIAL;FUENTES DE FINANCIACIÓN;BPIN;SITUACION DE FONDOS;POLITICA PUBLICA;TERCEROS CHIP;COMPROMISOS; OBLIGACIONES;PAGOS\r\n");
 							fputs($Descriptor2, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tD_EJECUCION_DE_GASTOS\r\n");
 							
 							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null)
@@ -1812,7 +1810,7 @@
 									{
 										$cx = 0;
 										$sqlrp = "
-										SELECT T1.consvigencia, T1.productoservicio, T1.fuente, T1.valor, T1.medio_pago,T1.codigo_politicap, T1.bpim, T1.indicador_producto, T1.tipo_mov, T1.codigo_vigenciag
+										SELECT T1.consvigencia, T1.productoservicio, T1.fuente, T1.valor, T1.medio_pago, T1.codigo_politicap, T1.bpim, T1.indicador_producto, T1.tipo_mov, T1.codigo_vigenciag
 										FROM ccpetrp_detalle AS T1
 										INNER JOIN ccpetrp AS T2
 										ON T1.consvigencia = T2.consvigencia AND T1.vigencia = T2.vigencia AND T1.tipo_mov = T2.tipo_mov AND T1.cuenta = '$rowcta[0]'
@@ -1868,10 +1866,10 @@
 											}
 											if($rowrp[4] == 'CSF'){$situaciondondos[] = 'C';}
 											else {$situaciondondos[] = 'S';}
-											//if($rowrp[5]!=''){$politicapublica[] = $rowrp[5];}
-											//else {$politicapublica[] = 'NO APLICA';}
-											$politicapublica[] = 'NO APLICA';
-											$terceroschip=0;
+											if($rowrp[5]!=''){$politicapublica[] = $rowrp[5];}
+											else {$politicapublica[] = 'NO APLICA';}
+											//$politicapublica[] = 'NO APLICA';
+											$terceroschip = 0;
 											if(substr($rowrp[8],0, 1) == '2'){$compromisos[] = round($rowrp[3]);}
 											else {$compromisos[] = -1 * round($rowrp[3]);}
 											$obligaciones[] = 0;
@@ -1917,7 +1915,6 @@
 											if($rowcxp[1] != '' && $rowcxp[1] != null && $rowcxp[1] != 0)
 											{
 												$programatico2[] = substr($rowcxp[1],0,7);
-												//$auxprogramatico = buscarprogramatico($rowcxp[1],'2');
 												$auxprogramatico = substr($rowcxp[1],0,7);
 												if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 												else {$programatico[] = 'NO APLICA';}
@@ -1932,7 +1929,6 @@
 											if($rowcxp[3] != '' && $rowcxp[3] != null && $rowcxp[3] != 0)
 											{
 												$varcpc2[] = $rowcxp[3];
-												//$auxcpc = buscarcpccuipo($rowcxp[3]);
 												$auxcpc = $rowcxp[3];
 												if($auxcpc != ''){$varcpc[] = $auxcpc;}
 												else {$varcpc[] = 'NO APLICA';}
@@ -1945,7 +1941,6 @@
 											if($rowcxp[4] != '' && $rowcxp[4] != null && $rowcxp[4] != 0)
 											{
 												$varfuentes2[] = $rowcxp[4];
-												//$auxfuente = buscarfuentecuipo($rowcxp[4]);
 												$auxfuente = $rowcxp[4];
 												if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 												else {$varfuentes[] = 'NO APLICA';}
@@ -1957,9 +1952,9 @@
 											}
 											if($rowcxp[5] == 'CSF'){$situaciondondos[] = 'C';}
 											else {$situaciondondos[] = 'S';}
-											//if($rowcxp[6]!=''){$politicapublica[] = $rowcxp[6];}
-											//else {$politicapublica[] = 'NO APLICA';}
-											$politicapublica[] = 'NO APLICA';
+											if($rowcxp[6]!=''){$politicapublica[] = $rowcxp[6];}
+											else {$politicapublica[] = 'NO APLICA';}
+											//$politicapublica[] = 'NO APLICA';
 											$terceroschip=0;
 											$compromisos[]=0;
 											if(substr($rowcxp[7],0, 1) == '2'){$obligaciones[] = round($rowcxp[8]);}
@@ -2005,7 +2000,6 @@
 											if($rowcxpnom[1] != '' && $rowcxpnom[1] != null && $rowcxpnom[1] != 0)
 											{
 												$programatico2[] = substr($rowcxpnom[1],0,7);
-												//$auxprogramatico = buscarprogramatico($rowcxpnom[1],'2');
 												$auxprogramatico = substr($rowcxpnom[1],0,7);
 												if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 												else {$programatico[] = 'NO APLICA';}
@@ -2020,7 +2014,6 @@
 											if($rowcxpnom[3] != '' && $rowcxpnom[3] != null && $rowcxpnom[3] != 0)
 											{
 												$varcpc2[] = $rowcxpnom[3];
-												//$auxcpc = buscarcpccuipo($rowcxpnom[3]);
 												$auxcpc = $rowcxpnom[3];
 												if($auxcpc != ''){$varcpc[] = $auxcpc;}
 												else {$varcpc[] = 'NO APLICA';}
@@ -2033,7 +2026,6 @@
 											if($rowcxpnom[4] != '' && $rowcxpnom[4] != null && $rowcxpnom[4] != 0)
 											{
 												$varfuentes2[] = $rowcxpnom[4];
-												//$auxfuente = buscarfuentecuipo($rowcxpnom[4]);
 												$auxfuente = $rowcxpnom[4];
 												if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 												else {$varfuentes[] = 'NO APLICA';}
@@ -2106,7 +2098,6 @@
 											if($rowegreso[4] != '' && $rowegreso[4] != null && $rowegreso[4] != 0)
 											{
 												$varcpc2[] = $rowegreso[4];
-												//$auxcpc = buscarcpccuipo($rowegreso[4]);
 												$auxcpc = $rowegreso[4];
 												if($auxcpc != ''){$varcpc[] = $auxcpc;}
 												else {$varcpc[] = 'NO APLICA';}
@@ -2119,7 +2110,6 @@
 											if($rowegreso[5] != '' && $rowegreso[5] != null && $rowegreso[5] != 0)
 											{
 												$varfuentes2[] = $rowegreso[5];
-												//$auxfuente = buscarfuentecuipo($rowegreso[5]);
 												$auxfuente = $rowegreso[5];
 												if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 												else {$varfuentes[] = 'NO APLICA';}
@@ -2131,9 +2121,9 @@
 											}
 											if($rowegreso[6] == 'CSF'){$situaciondondos[] = 'C';}
 											else {$situaciondondos[] = 'S';}
-											//if($rowegreso[7]!=''){$politicapublica[] = $rowegreso[7];}
-											//else {$politicapublica[] = 'NO APLICA';}
-											$politicapublica[] = 'NO APLICA';
+											if($rowegreso[7]!=''){$politicapublica[] = $rowegreso[7];}
+											else {$politicapublica[] = 'NO APLICA';}
+											//$politicapublica[] = 'NO APLICA';
 											$terceroschip = 0;
 											$compromisos[] = 0;
 											$obligaciones[] = 0;
@@ -2341,9 +2331,9 @@
 									else {$valfuented=$rowver[8];}
 									if($rowver[10]=='NO APLICA'){$valppd=0;}
 									else {$valppd=$rowver[10];}
-									fputs($Descriptor1, "D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$valpromga.";".$valcpcd."; ".$valfuented.";".$rowver[6].";".$rowver[9].";".$valppd.";".$rowver[11].";".$rowver[12].";".$rowver[13].";".$rowver[14]."\r\n");
-									fputs($Descriptor2, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".$valfuented."\t".$rowver[6]."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
-									fputs($Descriptor3, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".$rowver[15]."\t".$rowver[6]."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
+									fputs($Descriptor1, "D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$valpromga.";".$valcpcd.";0;".$valfuented.";".$rowver[6].";".$rowver[9].";".$valppd.";".$rowver[11].";".$rowver[12].";".$rowver[13].";".$rowver[14]."\r\n");
+									fputs($Descriptor2, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".'0'."\t".$valfuented."\t".$rowver[6]."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
+									fputs($Descriptor3, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".'0'."\t".$rowver[15]."\t".$rowver[6]."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
 								}
 							}
 							echo "
