@@ -366,8 +366,7 @@
 			<?php
 			if ($_POST['oculto']=='2')
 			{
-				ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaf'],$fecha);
-				$fechaf=$_POST['fecha'];
+				$fechaf = $_POST['vigencias']."-01-15";
 				
 				$maximo=0;
 				$numecomp=round(count($_POST['codcatastral'])/40,0);
