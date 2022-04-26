@@ -1274,11 +1274,16 @@
 						$valact=str_replace(',','.',str_replace('.','',$_POST[dvalor][$x]));
 						//$fechaBase = cambiarFormatoFecha($_POST[fecha]);
 						//echo $_POST[fecha];
-						$cuentaCredito = buscaCuentaContable('01','CT',"$_POST[cc]",5,$_POST[fecha]);
-						if($cuentaCredito["cuenta"]!='')
+						//$cuentaCredito = buscaCuentaContable('01','CT',"$_POST[cc]",5,$_POST[fecha]);
+
+						$sqlrCuentaDestino = "SELECT cuenta_debito FROM ccpetdc_detalle WHERE idrp = '$_POST[docgen]'";
+						$respCuentaDestino = mysql_query($sqlrCuentaDestino,$linkbd);
+						$rowCuentaDestino = mysql_fetch_row($respCuentaDestino);
+
+						if($rowCuentaDestino[0]!='')
 						{
 							/**** concepto contable */
-							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','".$cuentaCredito["cuenta"]."','".$nit."','".$_POST[cc]."','Cta Destino compra ".$origen."','',0,".$valact.",'$estadc','".$vigusu."')";
+							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','".$rowCuentaDestino[0]."','".$nit."','".$_POST[cc]."','Cta Destino compra ".$origen."','',0,".$valact.",'$estadc','".$vigusu."')";
 							//	echo "$sqlr <br>";
 							mysql_query($sqlr,$linkbd); 
 							

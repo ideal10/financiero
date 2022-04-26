@@ -130,15 +130,15 @@ date_default_timezone_set("America/Bogota");
 				else {
 					if(v=='T'){	document.getElementById('ventana2').src="terceros-ventana1.php";}
 					if(v=='01'){
-						document.getElementById('ventana2').src="activentana-compra-activos.php";
+						document.getElementById('ventana2').src="activentana-compra-activosrp.php";
 					}
 					else if(v=='02')
 					{
-						document.getElementById('ventana2').src="activentana-construccion.php";
+						document.getElementById('ventana2').src="activentana-compra-activosrp.php";
 					}
 					else if(v=='03')
 					{
-						document.getElementById('ventana2').src="activentana-montaje.php";
+						document.getElementById('ventana2').src="activentana-compra-activosrp.php";
 					}
 					else if(v=='04')
 					{
@@ -821,12 +821,12 @@ date_default_timezone_set("America/Bogota");
 							</td>
 							<td style="width:10%" class="saludo1">Fecha Compra: </td>
 							<td style="width:8%">
-								<input name="fechac" type="text" value="<?php echo $_POST[fechac]?>" maxlength="10" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971547" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fc_1198971547');" class="icobut"/>
+								<input name="fechac" type="text" value="<?php echo $_POST[fechac]?>" maxlength="10" size="15" onChange="" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971547" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fc_1198971547');" class="icobut"/>
 							</td>
 							<td></td>
 							<td class="saludo1">Fecha Activacion:</td>
 							<td>
-								<input name="fechact" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fechact]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fc_1198971546');" class="icobut"/>
+								<input name="fechact" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fechact]; ?>" onKeyUp="return tabular(event,this) " onChange="" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fc_1198971546');" class="icobut"/>
 							</td>
 							<td class="saludo1">Unidad Medida:</td>
 							<td>
@@ -1299,10 +1299,33 @@ date_default_timezone_set("America/Bogota");
 					{
 						$fechaBase = cambiarFormatoFecha($_POST[fecha]);
 						$cuentaCredito = buscaCuentaContable('01','CT',"$_POST[cc]",5,$fechaBase);
+
 						if($cuentaCredito["cuenta"]!='')
 						{
 							/**** concepto contable */
 							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','".$cuentaCredito["cuenta"]."','".$nit."','".$_POST[cc]."','Cta Destino compra ".$origen."','',0,".$_POST[valor].",'$estadc','".$vigusu."')";
+							//	echo "$sqlr <br>";
+							mysql_query($sqlr,$linkbd); 
+							
+						}						
+						$sqlr="Select * from acti_activos_det where disposicion_activos='".$_POST[ddispo][$x]."' AND centro_costos='$_POST[cc]' and tipo like '".substr($_POST[dplaca][$x],0,6)."'";
+						$resp = mysql_query($sqlr,$link);
+						//echo $sqlr;
+						while ($row =mysql_fetch_row($resp)) 
+						{
+							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','".$row[3]."','".$nit."','".$_POST[cc]."','Cta Clasificacion Activo ".$_POST[clasificacion]."','',".$_POST[valor].",0,'$estadc','".$vigusu."')";
+							//echo "$sqlr <br>";
+							mysql_query($sqlr,$linkbd);  				
+						}
+					}else{
+						$sqlrCuentaDestino = "SELECT cuenta_debito FROM ccpetdc_detalle WHERE idrp = '$_POST[docgen]'";
+						$respCuentaDestino = mysql_query($sqlrCuentaDestino,$linkbd);
+						$rowCuentaDestino = mysql_fetch_row($respCuentaDestino);
+
+						if($rowCuentaDestino[0]!='')
+						{
+							/**** concepto contable */
+							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','".$rowCuentaDestino[0]."','".$nit."','".$_POST[cc]."','Cta Destino compra ".$origen."','',0,".$_POST[valor].",'$estadc','".$vigusu."')";
 							//	echo "$sqlr <br>";
 							mysql_query($sqlr,$linkbd); 
 							
