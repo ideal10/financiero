@@ -6,6 +6,7 @@
 	require "conversor.php";
 	session_start();
 	$linkbd=conectar_bd();	
+	$linkbd_v7=conectar_v7();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
@@ -178,42 +179,75 @@
 			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
-			  <td colspan="3" class="cinta"><a href="teso-causacionpredial.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a> <a href="#" class="mgbt" onClick="guardar()" ><img src="imagenes/guarda.png" title="Guardar"/></a> <a href="teso-buscapredial.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a> <a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a> <a href="#" <?php if($_POST[oculto]==2) { ?> onClick="pdf()" <?php } ?> class="mgbt"><img src="imagenes/print.png" title="Buscar" /></a> <a href="teso-gestionpredial.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
+			  <td colspan="3" class="cinta"><a href="teso-causacionpredial.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a> <a href="#" class="mgbt" onClick="guardar()" ><img src="imagenes/guarda.png" title="Guardar"/></a> <a href="teso-buscapredial.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a> <a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a> <a href="#" <?php if($_POST['oculto']==2) { ?> onClick="pdf()" <?php } ?> class="mgbt"><img src="imagenes/print.png" title="Buscar" /></a> <a href="teso-gestionpredial.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
 			</tr>		  
 		</table>
-		<?php
-		$vigencia=vigencia_usuarios($_SESSION[cedulausu]);;
-		$vact=vigencia_usuarios($_SESSION[cedulausu]);; 
-		?>	
-
+			
 		<form name="form2" method="post" action="">
 			<table class="inicio">
 				<tr><td class="titulos" colspan="6">Causacion Predial</td><td  class="cerrar" ><a href="teso-principal.php">Cerrar</a></td></tr>
 				<tr>
-					<td class="saludo3">Fecha</td>
+					<?php
+						$sqlrCobroAmb = "select cobro_ambiental from tesoparametros";
+						$resCobroAmb = mysqli_query($linkbd_v7, $sqlrCobroAmb);
+						while ($rowCobroAmb = mysqli_fetch_row($resCobroAmb))
+						{ 
+							$_POST['cobro_ambiental'] = $rowCobroAmb[0];
+						}
+
+						$sqlr="select valor_inicial,valor_final, tipo from dominios where nombre_dominio='BASE_PREDIAL' ";
+						$res=mysqli_query($linkbd_v7, $sqlr);
+						while ($row =mysqli_fetch_row($res)){$_POST['basepredial']=$row[0];}
+
+						$sqlr="select valor_inicial,valor_final, tipo from dominios where nombre_dominio='BASE_PREDIALAMB' ";
+						$res=mysqli_query($linkbd_v7, $sqlr);
+						while ($row =mysqli_fetch_row($res)){$_POST['basepredialamb']=$row[0];}
+					?>
+					<!-- <td class="saludo3">Fecha</td>
 					<td>
-						<input name="fecha" type="text" id="fecha" title="YYYY-MM-DD" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">         <a href="#" onClick="displayCalendarFor('fecha');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a>
+						<input name="fecha" type="text" id="fecha" title="YYYY-MM-DD" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">         <a href="#" onClick="displayCalendarFor('fecha');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a>
 					</td>
 					<td class="saludo3">Fecha Final</td>
 					<td>
-						<input name="fechaf" type="text" id="fechaf" title="YYYY-MM-DD" size="10" value="<?php echo $_POST[fechaf]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">         <a href="#" onClick="displayCalendarFor('fechaf');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a>
+						<input name="fechaf" type="text" id="fechaf" title="YYYY-MM-DD" size="10" value="<?php echo $_POST['fechaf']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">         <a href="#" onClick="displayCalendarFor('fechaf');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a>
+					</td> -->
+					<td class="saludo3" style= "width:15%;">Causar Vigencia: </td>
+					<td> 
+						<select name="vigencias" id="vigencias" 	>
+							<option value="">Sel..</option>
+							<?php	 
+								$sqlr="SELECT anio FROM admbloqueoanio WHERE bloqueado='N' ORDER BY anio DESC";
+								$res = mysqli_query($linkbd_v7, $sqlr);
+								while($row=mysqli_fetch_row($res))
+								{
+									$i=$row[0];  
+									echo "<option  value=$i ";
+									if($i==$_POST['vigencias'])
+									{
+										echo " SELECTED";
+									}
+									echo " >".$i."</option>";	  
+								}
+								
+								/* for($x=$vact;$x>=$vact-2;$x--)
+								{
+									$i=$x;  
+									echo "<option  value=$x ";
+									if($i==$_POST[vigencias])
+									{
+										echo " SELECTED";
+									}
+									echo " >".$x."</option>";	    
+								} */
+							?>
+						</select> 
+						<input name="buscapredios" type="button" value=" Buscar Predios " onClick="buscaprediales()"> 
+						<input name="cobro_ambiental" type="hidden" value="<?php echo @ $_POST['cobro_ambiental']?>" >
+						<input type="hidden" name="basepredial" value="<?php echo  $_POST['basepredial'] ?>"/>
+                        <input type="hidden" name="basepredialamb" value="<?php echo  $_POST['basepredialamb'] ?>"/>
+						<input name="oculto" type="hidden" value="<?php echo $_POST['oculto'] ?>">
 					</td>
-					<td class="saludo3">Causar Vigencia</td><td> 
-				<select name="vigencias" id="vigencias" 	>
-					<option value="">Sel..</option>
-					<?php	  
-						for($x=$vact;$x>=$vact-2;$x--)
-						{
-							$i=$x;  
-							echo "<option  value=$x ";
-							if($i==$_POST[vigencias])
-							{
-								echo " SELECTED";
-							}
-							echo " >".$x."</option>";	    
-						}
-					?>
-				</select> <input name="buscapredios" type="button" value=" Buscar Predios " onClick="buscaprediales()"> <input name="oculto" type="hidden" value="<?php echo $_POST[oculto] ?>"></td></tr>
+				</tr>
 			</table>
 			<div class="subpantallac" style="height:66.8%; width:99.6%; overflow-x:hidden;">
 				<table class="inicio">
@@ -221,74 +255,92 @@
 					<tr><td class="titulos2">Cod Catastral</td><td class="titulos2">Direccion</td><td class="titulos2">Cedula/Nit</td><td class="titulos2">Propietario</td><td class="titulos2">Tipo Predio</td><td class="titulos2">Avaluo</td><td class="titulos2">Predial</td><td class="titulos2">Bomberil</td><td class="titulos2">Ambiental</td></tr>
 					<?php
 						$fec="";
-						if($_POST[fechaf]!='')
+						/* if($_POST['fechaf']!='')
 						{
 							$fec=" AND tesoliquidapredial.fecha between '$_POST[fecha]' and '$_POST[fechaf]'";
-						}
-						if($_POST[oculto]==1)
+						} */
+						if($_POST['oculto']==1)
 						{
-							$linkbd=conectar_bd();
 							//***verificacion si ya se causo esta vigencia ******************************************
-							$sqlr="select count(*) from dominios where nombre_dominio='CAUSACION_PREDIAL' and valor_inicial='$vigusu'";
-							$res=mysql_query($sqlr,$linkbd);
-							while ($row =mysql_fetch_row($res)) 
+							/* $sqlr="select count(*) from dominios where nombre_dominio='CAUSACION_PREDIAL' and valor_inicial='$vigusu'";
+							$res=mysqli_query($linkbd_v7, $sqlr);
+							while ($row =mysqli_fetch_row($res)) 
 							{ 
 								$ya=$row[0];	
-							}
+							} */
 							//***************************************************************************************
 							//$sqlr="select T2.codigocatastral,T2.avaluo,T1.direccion,T1.documento,T1.tipopredio,T1.estratos from tesopredios as T1, tesoprediosavaluos as T2 where  NOT EXIST (SELECT * FROM comprobante_det as T3 WHERE T3.detalle like  '%T2.codigocatastral %') ";
 
-						//$sqlr=	"SELECT f.codigocatastral,f.avaluo,g.direccion,g.documento,g.tipopredio,f.estratos FROM tesoprediosavaluos as f,tesopredios as g, tesoliquidapredial as h WHERE f.vigencia=$_POST[vigencias] AND f.codigocatastral=g.cedulacatastral AND h.fecha between '$_POST[fecha]' and '$_POST[fechaf]' AND h.codigocatastral=f.codigocatastral group by f.codigocatastral";
+							//$sqlr=	"SELECT f.codigocatastral,f.avaluo,g.direccion,g.documento,g.tipopredio,f.estratos FROM tesoprediosavaluos as f,tesopredios as g, tesoliquidapredial as h WHERE f.vigencia=$_POST[vigencias] AND f.codigocatastral=g.cedulacatastral AND h.fecha between '$_POST[fecha]' and '$_POST[fechaf]' AND h.codigocatastral=f.codigocatastral group by f.codigocatastral";
 
-						//$sqlr=	"SELECT f.codigocatastral,f.avaluo,g.direccion,g.documento,g.tipopredio,f.estratos FROM tesoprediosavaluos_pago as f,tesopredios as g, tesoliquidapredial as h, tesopredioscodcatastralnuevo as t WHERE f.vigencia=$_POST[vigencias] AND f.codigocatastral=g.cedulacatastral AND h.fecha between '$_POST[fecha]' and '$_POST[fechaf]' AND f.codigocatastral = t.cod_nuevo AND t.cod_viejo=h.codigocatastral group by f.codigocatastral";
+							//$sqlr=	"SELECT f.codigocatastral,f.avaluo,g.direccion,g.documento,g.tipopredio,f.estratos FROM tesoprediosavaluos_pago as f,tesopredios as g, tesoliquidapredial as h, tesopredioscodcatastralnuevo as t WHERE f.vigencia=$_POST[vigencias] AND f.codigocatastral=g.cedulacatastral AND h.fecha between '$_POST[fecha]' and '$_POST[fechaf]' AND f.codigocatastral = t.cod_nuevo AND t.cod_viejo=h.codigocatastral group by f.codigocatastral";
 
-						$sqlr = "SELECT codigocatastral FROM tesoliquidapredial WHERE fecha between '$_POST[fecha]' and '$_POST[fechaf]'";
-						$res=mysql_query($sqlr,$linkbd);
-						$np=0;
-						$tpredial=0;
-						$tbomberil=0;
-						$tambiental=0;
+							/* $sqlr = "SELECT codigocatastral FROM tesoliquidapredial WHERE fecha between '$_POST[fecha]' and '$_POST[fechaf]'";
+							$res=mysqli_query($linkbd_v7, $sqlr);
+							$np=0;
+							$tpredial=0;
+							$tbomberil=0;
+							$tambiental=0;
 							
-							while ($row =mysql_fetch_row($res)) 
-							{
+							while ($row =mysqli_fetch_row($res)) 
+							{ 
 								$sqlrCodMult = "SELECT cod_nuevo FROM tesopredioscodcatastralnuevo WHERE cod_viejo = '$row[0]'";
-								$resCodMult=mysql_query($sqlrCodMult,$linkbd);
-								$rowCodMult=mysql_fetch_row($resCodMult);
+								$resCodMult=mysqli_query($linkbd_v7, $sqlrCodMult);
+								$rowCodMult=mysqli_fetch_row($resCodMult);*/
 
-								$sqlrInfo = "SELECT direccion, documento, tipopredio, estratos FROM tesopredios WHERE cedulacatastral = '$rowCodMult[0]'";
-								$resInfo=mysql_query($sqlrInfo,$linkbd);
-								$rowInfo=mysql_fetch_row($resInfo);
+								$sqlrInfo = "SELECT direccion, documento, tipopredio, estratos, cedulacatastral FROM tesopredios WHERE estado = 'S' AND vigencia = '$_POST[vigencias]'  ";
+								$resInfo = mysqli_query($linkbd_v7, $sqlrInfo);
+								while($rowInfo = mysqli_fetch_row($resInfo))
+								{
 
-									$nter=buscatercero($rowInfo[1]);
-									$sqlr2="select tasa,avaluo from tesoprediosavaluos_pago where vigencia='".$_POST[vigencias]."' and codigocatastral='$row[0]'";//echo $sqlr2."<br>";
-									$res2=mysql_query($sqlr2,$linkbd);
-									$row2=mysql_fetch_row($res2);
-									$base=$row2[1];
+									$nter = buscatercero($rowInfo[1]);
+									$sqlr2 = "select tasa,avaluo from tesoprediosavaluos where vigencia='".$_POST['vigencias']."' and codigocatastral='$rowInfo[4]'";//echo $sqlr2."<br>";
+									$res2 = mysqli_query($linkbd_v7, $sqlr2);
+									$row2 = mysqli_fetch_row($res2);
+									$base = $row2[1];
+									$predial = $base*($row2[0]/1000);
 
-									$predial=$base*($row2[0]/1000);
-									$sqlr2="select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and concepto='03' order by concepto";
+
+									$sqlr2 = "select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and concepto='03' order by concepto";
 									//echo $sqlr2;
-									$res3=mysql_query($sqlr2,$linkbd);
-									$r3=mysql_fetch_row($res3);
-									$bomberil=ceil($base*($r3[5]/100));
-									$sqlr2="select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and concepto='02' order by concepto";
-									//echo $sqlr2;
-									$res3=mysql_query($sqlr2,$linkbd);
-									$r3=mysql_fetch_row($res3);
-									$ambiental=ceil($base*($r3[5]/100));
-									if($predial>0 && $bomberil>0 && $ambiental>0)
+									$res3=mysqli_query($linkbd_v7, $sqlr2);
+									$r3=mysqli_fetch_row($res3);
+									if( $_POST['basepredial'] == 1){
+										$cobroBom = $base;
+									}else{
+										$cobroBom = $predial;
+									}
+
+									$bomberil=ceil($cobroBom*($r3[5]/100));
+
+									
+									if($_POST['cobro_ambiental'] != 'S')
+									{
+										$sqlr2="select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and concepto='02' order by concepto";
+										//echo $sqlr2;
+										$res3=mysqli_query($linkbd_v7, $sqlr2);
+										$r3=mysqli_fetch_row($res3);
+										if( $_POST['basepredialamb'] == 1){
+											$cobroAmb = $base;
+										}else{
+											$cobroAmb = $predial;
+										}
+										$ambiental=ceil($cobroAmb*($r3[5]/100));
+									}
+
+									if($predial>0 && $bomberil>0)
 									{
 										echo "<tr class='saludo3'>
-														<td>$row[0]</td>
-														<td>$rowInfo[0]</td>
-														<td>$rowInfo[1]</td>
-														<td>$nter</td>
-														<td>$rowInfo[3]</td>
-														<td>$row2[1]</td>
-														<td>$predial</td>
-														<td>$bomberil</td>
-														<td>$ambiental</td>
-													";
+												<td>$rowInfo[4]</td>
+												<td>$rowInfo[0]</td>
+												<td>$rowInfo[1]</td>
+												<td>$nter</td>
+												<td>$rowInfo[3]</td>
+												<td>$row2[1]</td>
+												<td>$predial</td>
+												<td>$bomberil</td>
+												<td>$ambiental</td>
+											";
 										echo "
 										<td>
 											<input type='hidden' name='codcatastral[]' value='".$row[0]."'>
@@ -304,118 +356,119 @@
 										
 									}
 									$np+=1;
-							}
+								}
+							//}
 							echo "<tr class='saludo3'><td colspan='6'></td><td>".number_format($tpredial,2)."</td><td>".number_format($tbomberil,2)."</td><td>".number_format($tambiental,2)."</td></tr>";
 						}
 					?>
 				</table>
 			</div>      
 			<?php
-			if ($_POST[oculto]=='2')
+			if ($_POST['oculto']=='2')
 			{
-				ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaf],$fecha);
-				$fechaf=$_POST[fecha];
-				$linkbd=conectar_bd();
+				ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaf'],$fecha);
+				$fechaf=$_POST['fecha'];
+				
 				$maximo=0;
-				$numecomp=round(count($_POST[codcatastral])/40,0);
-				echo $numecomp." - ".$np."<br>";
+				$numecomp=round(count($_POST['codcatastral'])/40,0);
+				
 				$numecomp=$numecomp+1;
 				$np1=0;
 				for($x=0;$x<$numecomp;$x++)
 				{
 					$sqlr="select max(numerotipo) from comprobante_cab where tipo_comp=1 ";
-					$res=mysql_query($sqlr,$linkbd);
+					$res=mysqli_query($linkbd_v7, $sqlr);
 					//echo $sqlr;
-					while($r=mysql_fetch_row($res))
+					while($r=mysqli_fetch_row($res))
 					{
 						$maximo=$r[0];
 					}
 					$maximo+=1;
 
 					$sqlr2="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($maximo,'1','$fechaf','CAUSACION PREDIAL VIGENCIA $_POST[vigencias]',0,0,0,0,'1')";
-					if (mysql_query($sqlr2,$linkbd))
+					
+					if (mysqli_query($linkbd_v7, $sqlr2))
 					{
 						$lim=$x*40;
 						$limite=40+$lim;
-						echo $limite." -- ".$lim."<br>";
 						for($xy=$lim; $xy<$limite; $xy++)
 						{
 							$sqlre = "SELECT * FROM comprobante_det WHERE detalle LIKE '%$_POST[codcatastral][$xy]%' AND tipo_comp='1' AND vigencia='$_POST[vigencias]'";
-							$rs3=mysql_query($sqlre,$linkbd);
-							$row2=mysql_fetch_row($rs3);
+							$rs3=mysqli_query($linkbd_v7, $sqlre);
+							$row2=mysqli_fetch_row($rs3);
 							if($row2[0]=='')
 							{
 									$sq="select fechainicial from conceptoscontables_det where codigo='P09' and modulo='4' and tipo='C' and fechainicial<='$fechaf' and cuenta!='' order by fechainicial asc";
-									$re=mysql_query($sq,$linkbd);
-									while($ro=mysql_fetch_assoc($re))
+									$re=mysqli_query($linkbd_v7, $sq);
+									while($ro=mysqli_fetch_assoc($re))
 									{
-										$_POST[fechacausa]=$ro["fechainicial"];
+										$_POST['fechacausa']=$ro["fechainicial"];
 									}
-									$sqlr2="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='03' and tipo='C' and fechainicial='".$_POST[fechacausa]."'";
-									$res2=mysql_query($sqlr2,$linkbd);
-									while($row2=mysql_fetch_row($res2))
+									$sqlr2="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='03' and tipo='C' and fechainicial='".$_POST['fechacausa']."'";
+									$res2=mysqli_query($linkbd_v7, $sqlr2);
+									while($row2=mysqli_fetch_row($res2))
 									{
 										if($row2[3]=='N')
 										{				 					  		
 											if($row2[6]=='S')
 											{
-												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('1 $maximo','".$row2[4]."','".$_POST[tercero][$xy]."','".$row2[5]."','CAUSACION BOMBERIL COD CAT ".$_POST[codcatastral][$xy]."','',".$_POST[bomberil][$xy].",0,'1','".$_POST[vigencias]."')";
-												mysql_query($sqlr,$linkbd);
+												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('1 $maximo','".$row2[4]."','".$_POST['tercero'][$xy]."','".$row2[5]."','CAUSACION BOMBERIL COD CAT ".$_POST['codcatastral'][$xy]." - ".$_POST['vigencias']."','',".$_POST['bomberil'][$xy].",0,'1','".$_POST['vigencias']."')";
+												mysqli_query($linkbd_v7, $sqlr);
 											}
 											if($row2[6]=='N')
 											{
-												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('1 $maximo','".$row2[4]."','".$_POST[tercero][$xy]."','".$row2[5]."','CAUSACION BOMBERIL COD CAT ".$_POST[codcatastral][$xy]."','',0,".$_POST[bomberil][$xy].",'1','".$_POST[vigencias]."')";
-												mysql_query($sqlr,$linkbd);
+												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('1 $maximo','".$row2[4]."','".$_POST['tercero'][$xy]."','".$row2[5]."','CAUSACION BOMBERIL COD CAT ".$_POST['codcatastral'][$xy]." - ".$_POST['vigencias']."','',0,".$_POST['bomberil'][$xy].",'1','".$_POST['vigencias']."')";
+												mysqli_query($linkbd_v7, $sqlr);
 											}				
 										}
 									}
 									$sq="select fechainicial from conceptoscontables_det where codigo='P09' and modulo='4' and tipo='C' and fechainicial<='$fechaf' and cuenta!='' order by fechainicial asc";
-									$re=mysql_query($sq,$linkbd);
-									while($ro=mysql_fetch_assoc($re))
+									$re = mysqli_query($linkbd_v7, $sq);
+									while($ro = mysqli_fetch_assoc($re))
 									{
-										$_POST[fechacausa]=$ro["fechainicial"];
+										$_POST['fechacausa']=$ro["fechainicial"];
 									}
-									$sqlr2="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='P09' and tipo='C' and fechainicial='".$_POST[fechacausa]."'";
-									$res2=mysql_query($sqlr2,$linkbd);
-									while($row2=mysql_fetch_row($res2))
+									$sqlr2="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='P09' and tipo='C' and fechainicial='".$_POST['fechacausa']."'";
+									$res2=mysqli_query($linkbd_v7, $sqlr2);
+									while($row2=mysqli_fetch_row($res2))
 									{
 										if($row2[3]=='N')
 										{				 					  		
 											if($row2[6]=='S')
 											{
-												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('1 $maximo','".$row2[4]."','".$_POST[tercero][$xy]."','".$row2[5]."','CAUSACION AMBIENTAL CUENTAS DE ORDEN COD CAT ".$_POST[codcatastral][$xy]."','',".$_POST[ambiental][$xy].",0,'1','".$_POST[vigencias]."')";
-												mysql_query($sqlr,$linkbd);
+												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('1 $maximo','".$row2[4]."','".$_POST['tercero'][$xy]."','".$row2[5]."','CAUSACION AMBIENTAL CUENTAS DE ORDEN COD CAT ".$_POST['codcatastral'][$xy]." - ".$_POST['vigencias']."','',".$_POST['ambiental'][$xy].",0,'1','".$_POST['vigencias']."')";
+												mysqli_query($linkbd_v7, $sqlr);
 											}
 											if($row2[6]=='N')
 											{
-												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('1 $maximo','".$row2[4]."','".$_POST[tercero][$xy]."','".$row2[5]."','CAUSACION AMBIENTAL CUENTAS DE ORDEN COD CAT ".$_POST[codcatastral][$xy]."','',0,".$_POST[ambiental][$xy].",'1','".$_POST[vigencias]."')";
-												mysql_query($sqlr,$linkbd);
+												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('1 $maximo','".$row2[4]."','".$_POST['tercero'][$xy]."','".$row2[5]."','CAUSACION AMBIENTAL CUENTAS DE ORDEN COD CAT ".$_POST['codcatastral'][$xy]." - ".$_POST['vigencias']."','',0,".$_POST['ambiental'][$xy].",'1','".$_POST['vigencias']."')";
+												mysqli_query($linkbd_v7,$sqlr);
 											}
 								
 											//echo "<tr class='saludo3'><td>$row[0]</td><td>$row[2]</td><td>$row[3]</td><td>$nter</td><td>$row[4]</td><td>$row[1]</td><td>$predial</td><td>$ambiental</td></tr>";
 										}
 									}	
 									$sq="select fechainicial from conceptoscontables_det where codigo='P09' and modulo='4' and cc='$cc' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
-									$re=mysql_query($sq,$linkbd);
-									while($ro=mysql_fetch_assoc($re))
+									$re=mysqli_query($linkbd_v7, $sq);
+									while($ro=mysqli_fetch_assoc($re))
 									{
-										$_POST[fechacausa]=$ro["fechainicial"];
+										$_POST['fechacausa']=$ro["fechainicial"];
 									}
-									$sqlr2="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='01' and tipo='C' and fechainicial='".$_POST[fechacausa]."'";
-									$res2=mysql_query($sqlr2,$linkbd);
-									while($row2=mysql_fetch_row($res2))
+									$sqlr2="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='01' and tipo='C' and fechainicial='".$_POST['fechacausa']."'";
+									$res2=mysqli_query($linkbd_v7, $sqlr2);
+									while($row2=mysqli_fetch_row($res2))
 									{
 										if($row2[3]=='N')
 										{				 					  		
 											if($row2[6]=='S')
 											{
-												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('1 $maximo','".$row2[4]."','".$_POST[tercero][$xy]."','".$row2[5]."','CAUSACION PREDIAL COD CAT $".$_POST[codcatastral][$xy]."','',".$_POST[predial][$xy].",0,'1','".$_POST[vigencias]."')";
-												mysql_query($sqlr,$linkbd);
+												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('1 $maximo','".$row2[4]."','".$_POST['tercero'][$xy]."','".$row2[5]."','CAUSACION PREDIAL COD CAT $".$_POST['codcatastral'][$xy]." - ".$_POST['vigencias']."','',".$_POST['predial'][$xy].",0,'1','".$_POST['vigencias']."')";
+												mysqli_query($linkbd_v7, $sqlr);
 											}
 											if($row2[6]=='N')
 											{
-												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('1 $maximo','".$row2[4]."','".$_POST[tercero][$xy]."','".$row2[5]."','CAUSACION PREDIAL COD CAT ".$_POST[codcatastral][$xy]."','',0,".$_POST[predial][$xy].",'1','".$_POST[vigencias]."')";
-												mysql_query($sqlr,$linkbd);
+												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('1 $maximo','".$row2[4]."','".$_POST['tercero'][$xy]."','".$row2[5]."','CAUSACION PREDIAL COD CAT ".$_POST['codcatastral'][$xy]." - ".$_POST['vigencias']."','',0,".$_POST['predial'][$xy].",'1','".$_POST['vigencias']."')";
+												mysqli_query($linkbd_v7, $sqlr);
 											}						
 											//	echo "<tr class='saludo3'><td>$row[0]</td><td>$row[2]</td><td>$row[3]</td><td>$nter</td><td>$row[4]</td><td>$row[1]</td><td>$predial</td><td>$bomberil</td></tr>";
 										}
