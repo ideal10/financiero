@@ -90,7 +90,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 			function guardar()
 			{
 
-				if (document.form2.fecha.value!='' && ((document.form2.modorec.value=='banco' && document.form2.banco.value!='') || (document.form2.modorec.value=='caja' && document.form2.cuentacaja.value!='')) )
+				if (document.form2.fecha.value!='' && ((document.form2.modorec.value=='banco' && document.form2.banco.value!='') || (document.form2.modorec.value=='caja' && document.form2.cuentacaja.value!='') || document.form2.modorec.value=='ssf') )
 				{
 					if (confirm("Esta Seguro de Guardar"))
 					{
@@ -290,8 +290,11 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	 				}
 					$consec+=1;
 					$_POST['idcomp'] = $consec;	
-					$fec=date("d/m/Y");
-					$_POST['fecha']=$fec; 		 		  			 
+					if($_POST['fecha'] == ''){
+						$fec=date("d/m/Y");
+						$_POST['fecha']=$fec; 	
+					}
+						 		  			 
 					$_POST['valor']=0;		 
 		 			// echo "ddd";
 				}
@@ -348,7 +351,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
         				<td width="203"  > <input name="cuentacaja" type="hidden" value="<?php echo $_POST['cuentacaja']?>" ><input name="idcomp" id="idcomp" type="text" size="5" value="<?php echo $_POST['idcomp']?>" onKeyUp="return tabular(event,this) "  readonly></td>
 	  					<td width="103"   class="saludo1">Fecha:        </td>
         				<td width="229" >
-							<input name="fecha" type="text" value="<?php echo $_POST['fecha']?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY">   <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>          
+							<input name="fecha" type="text" value="<?php echo $_POST['fecha']?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onChange="" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY">   <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>          
 						</td>
          				<td width="101" class="saludo1">Vigencia:</td>
 		  				<td width="350">
@@ -375,6 +378,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 							<select name="modorec" id="modorec" onKeyUp="return tabular(event,this)" onChange="validarBanco()" >
          						<option value="caja" <?php if($_POST['modorec']=='caja') echo "SELECTED"; ?>>Caja</option>
           						<option value="banco" <?php if($_POST['modorec']=='banco') echo "SELECTED"; ?>>Banco</option>
+								<option value="ssf" <?php if($_POST['modorec']=='ssf') echo "SELECTED"; ?>>Ssf</option>
         					</select>
 							<?php
 							if ($_POST['modorec']=='banco')
@@ -697,6 +701,14 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 															$cajas="";
 															$cbancos=$_POST['banco'];
 														}
+
+														if($_POST['modorec']=='ssf')
+														{				 
+															$cuentacb='190690001';
+															$cajas='190690001';
+															$cbancos="";
+														}
+
 														//$valordeb=$_POST[dvalores][$x]*($porce/100);
 														//$valorcred=0;
 														//echo "bc:$_POST[modorec] - $cuentacb";
