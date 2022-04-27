@@ -1810,7 +1810,7 @@
 									{
 										$cx = 0;
 										$sqlrp = "
-										SELECT T1.consvigencia, T1.productoservicio, T1.fuente, T1.valor, T1.medio_pago, T1.codigo_politicap, T1.bpim, T1.indicador_producto, T1.tipo_mov, T1.codigo_vigenciag
+										SELECT T1.consvigencia, T1.productoservicio, T1.fuente, T1.valor, T1.medio_pago, T1.codigo_politicap, T1.bpim, T1.indicador_producto, T1.tipo_mov, T1.codigo_vigenciag, T1.seccion_presupuestal
 										FROM ccpetrp_detalle AS T1
 										INNER JOIN ccpetrp AS T2
 										ON T1.consvigencia = T2.consvigencia AND T1.vigencia = T2.vigencia AND T1.tipo_mov = T2.tipo_mov AND T1.cuenta = '$rowcta[0]'
@@ -1823,7 +1823,7 @@
 											$cx++;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
-											$secpresupuestal[] = $rowredglobal[0];
+											$secpresupuestal[] = $rowrp[10];
 											if($rowrp[9] == ''){$vigenciagasto[] = 1;}
 											else {$vigenciagasto[] = $rowrp[9];}
 											if($rowrp[7] != '' && $rowrp[7] != null && $rowrp[7] != 0)
@@ -1896,7 +1896,7 @@
 									{
 										$cx = 0;
 										$sqlcxp = "
-										SELECT T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio , T1.fuente, T1.medio_pago, T1.codigo_politicap, T1.tipo_mov, T1.valor, T2.id_rp, T1.codigo_vigenciag
+										SELECT T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio , T1.fuente, T1.medio_pago, T1.codigo_politicap, T1.tipo_mov, T1.valor, T2.id_rp, T1.codigo_vigenciag, T1.seccion_presupuestal
 										FROM tesoordenpago_det AS T1
 										INNER JOIN tesoordenpago AS T2
 										ON T1.id_orden = T2.id_orden AND T1.tipo_mov = T2.tipo_mov AND T1.cuentap = '$rowcta[0]'
@@ -1909,7 +1909,7 @@
 											$cx++;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
-											$secpresupuestal[] = $rowredglobal[0];
+											$secpresupuestal[] = $rowcxp[11];
 											if($rowcxp[10] == ''){$vigenciagasto[] = 1;}
 											else {$vigenciagasto[] = $rowcxp[10];}
 											if($rowcxp[1] != '' && $rowcxp[1] != null && $rowcxp[1] != 0)
@@ -1982,7 +1982,7 @@
 									{
 										$cx = 0;
 										$sqlcxpnom = "
-										SELECT T1.nomina, T2.indicador, T2.bpin, T2.producto, T2.fuente, T2.medio_pago, T2.valor, T1.rp
+										SELECT T1.nomina, T2.indicador, T2.bpin, T2.producto, T2.fuente, T2.medio_pago, T2.valor, T1.rp, T2.seccion_presupuestal
 										FROM hum_nom_cdp_rp AS T1
 										INNER JOIN humnom_presupuestal AS T2 ON T1.nomina = T2.id_nom
 										INNER JOIN humnomina AS T3 ON T1.nomina = T3.id_nom
@@ -1995,7 +1995,7 @@
 											$cx++;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
-											$secpresupuestal[] = $rowredglobal[0];
+											$secpresupuestal[] = $rowcxpnom[8];
 											$vigenciagasto[] = 1;
 											if($rowcxpnom[1] != '' && $rowcxpnom[1] != null && $rowcxpnom[1] != 0)
 											{
@@ -2064,7 +2064,7 @@
 									{
 										$cx = 0;
 										$sqlegreso ="
-										SELECT T2.id_egreso, T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio, T1.fuente, T1.medio_pago, T1.codigo_politicap, T2.tipo_mov, T1.valor, T3.id_rp, T1.codigo_vigenciag
+										SELECT T2.id_egreso, T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio, T1.fuente, T1.medio_pago, T1.codigo_politicap, T2.tipo_mov, T1.valor, T3.id_rp, T1.codigo_vigenciag, T1.seccion_presupuestal
 										FROM tesoordenpago_det AS T1
 										INNER JOIN tesoegresos AS T2 ON T1.id_orden = T2.id_orden
 										INNER JOIN tesoordenpago AS T3 ON T1.id_orden = T3.id_orden
@@ -2077,7 +2077,7 @@
 											$cx++;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
-											$secpresupuestal[] = $rowredglobal[0];
+											$secpresupuestal[] = $rowegreso[12];
 											if($rowegreso[11] == ''){$vigenciagasto[] = 1;}
 											else {$vigenciagasto[] = $rowegreso[11];}
 											if($rowegreso[2] != '' && $rowegreso[2] != null && $rowegreso[2] != 0)
@@ -2151,7 +2151,7 @@
 									{
 										$cx = 0;
 										$sqlegresonom ="
-										SELECT T1.id_egreso, T1.id_orden, T2.indicador_producto, T2.bpin, T2.productoservicio, T2.fuente, T2.medio_pago, T2.codigo_politicap, T2.tipo_mov, T2.valordevengado
+										SELECT T1.id_egreso, T1.id_orden, T2.indicador_producto, T2.bpin, T2.productoservicio, T2.fuente, T2.medio_pago, T2.codigo_politicap, T2.tipo_mov, T2.valordevengado, T1.seccion_presupuestal
 										FROM tesoegresosnomina AS T1
 										INNER JOIN tesoegresosnomina_det AS T2
 										ON T1.id_egreso = T2.id_egreso
@@ -2163,7 +2163,7 @@
 											$cx++;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
-											$secpresupuestal[] = $rowredglobal[0];
+											$secpresupuestal[] = $rowegresonom[10];
 											$vigenciagasto[] = 1;
 											if($rowegresonom[2] != '' && $rowegresonom[2] != null && $rowegresonom[2] != 0)
 											{
@@ -2183,7 +2183,6 @@
 											if($rowegresonom[4] != '' && $rowegresonom[4] != null && $rowegresonom[4] != 0)
 											{
 												$varcpc2[] = $rowegresonom[4];
-												//$auxcpc = buscarcpccuipo($rowegresonom[4]);
 												$auxcpc = $rowegresonom[4];
 												if($auxcpc != ''){$varcpc[] = $auxcpc;}
 												else {$varcpc[] = 'NO APLICA';}
@@ -2196,7 +2195,6 @@
 											if($rowegresonom[5] != '' && $rowegresonom[5] != null && $rowegresonom[5] != 0)
 											{
 												$varfuentes2[] = $rowegresonom[5];
-												//$auxfuente = buscarfuentecuipo($rowegresonom[5]);
 												$auxfuente = $rowegresonom[5];
 												if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 												else {$varfuentes[] = 'NO APLICA';}
@@ -2208,9 +2206,9 @@
 											}
 											if($rowegresonom[6] == 'CSF'){$situaciondondos[] = 'C';}
 											else {$situaciondondos[] = 'S';}
-											//if($rowegresonom[7]!=''){$politicapublica[] = $rowegresonom[7];}
-											//else {$politicapublica[] = 'NO APLICA';}
-											$politicapublica[] = 'NO APLICA';
+											if($rowegresonom[7]!=''){$politicapublica[] = $rowegresonom[7];}
+											else {$politicapublica[] = 'NO APLICA';}
+											//$politicapublica[] = 'NO APLICA';
 											$terceroschip = 0;
 											$compromisos[] = 0;
 											$obligaciones[] = 0;
