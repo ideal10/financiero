@@ -2151,7 +2151,7 @@
 									{
 										$cx = 0;
 										$sqlegresonom ="
-										SELECT T1.id_egreso, T1.id_orden, T2.indicador_producto, T2.bpin, T2.productoservicio, T2.fuente, T2.medio_pago, T2.codigo_politicap, T2.tipo_mov, T2.valordevengado, T1.seccion_presupuestal
+										SELECT T1.id_egreso, T1.id_orden, T2.indicador_producto, T2.bpin, T2.productoservicio, T2.fuente, T2.medio_pago, T2.codigo_politicap, T2.tipo_mov, T2.valordevengado, T2.seccion_presupuestal
 										FROM tesoegresosnomina AS T1
 										INNER JOIN tesoegresosnomina_det AS T2
 										ON T1.id_egreso = T2.id_egreso
