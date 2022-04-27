@@ -393,7 +393,7 @@ $check3='checked';
  		 	$_POST[dcoding]= array(); 		 
 		 	$_POST[dncoding]= array(); 		 
 		 	$_POST[dvalores]= array(); 
-  			$sqlr="select *from tesosinrecaudossp_det where tesosinrecaudossp_det.id_recaudo=$_POST[idrecaudo] and estado ='S'  and 3=$_POST[tiporec]";
+  			$sqlr="select *from tesosinreciboscajasp_det where tesosinreciboscajasp_det.id_recibos=$_POST[idcomp] and estado ='S'  and 3=$_POST[tiporec]";
   			$res=mysql_query($sqlr,$linkbd);
 			while ($row =mysql_fetch_row($res)) {
 				$_POST[dcoding][]=$row[2];
