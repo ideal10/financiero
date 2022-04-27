@@ -2,6 +2,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
+session_start();
 cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
  	$linkbd=conectar_bd();
