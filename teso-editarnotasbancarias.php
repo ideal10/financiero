@@ -1,6 +1,7 @@
 <?php 
     require 'comun.inc';
     require 'funciones.inc';
+    session_start();
     require_once ('/Controllers/PermisoMovimientoControllers.php');
     require_once ('/controllers/TipoMovimientoControllerTesoController.php');
     require_once ('/controllers/CentroCostoController.php');
