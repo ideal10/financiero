@@ -3,6 +3,8 @@
 	require"comun.inc";
 	require"funciones.inc";
 	require"validaciones.inc";
+
+	session_start();
 	//$linkbd=conectar_bd();	
 
 	$linkbd_v7 = conectar_v7();
