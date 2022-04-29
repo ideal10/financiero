@@ -301,7 +301,7 @@
 									$predial = $base*($row2[0]/1000);
 
 
-									$sqlr2 = "select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and concepto='03' order by concepto";
+									$sqlr2 = "select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and concepto='03' order by vigencia DESC";
 									//echo $sqlr2;
 									$res3=mysqli_query($linkbd_v7, $sqlr2);
 									$r3=mysqli_fetch_row($res3);
@@ -316,7 +316,7 @@
 									
 									if($_POST['cobro_ambiental'] != 'S')
 									{
-										$sqlr2="select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and concepto='02' order by concepto";
+										$sqlr2="select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and concepto='02' order by vigencia DESC";
 										//echo $sqlr2;
 										$res3=mysqli_query($linkbd_v7, $sqlr2);
 										$r3=mysqli_fetch_row($res3);
