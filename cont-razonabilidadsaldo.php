@@ -380,12 +380,12 @@
 				mysql_query($sqlr,$linkbd);
 				$i=1;
 				foreach($pctasb as $k => $valores )
-				{	 
+				{
 					if(($pctasb[$k][1]<0 || $pctasb[$k][1]>0) || ($pctasb[$k][2]<0 || $pctasb[$k][2]>0) || ($pctasb[$k][3]<0 || $pctasb[$k][3]>0))
 					{
 						$saldofinal=$pctasb[$k][1]+$pctasb[$k][2]-$pctasb[$k][3];
 						$nomc=existecuentanicsp($pctasb[$k][0]);	 
-						$sqlr="insert into usr_session (id,cuenta,nombrecuenta,saldoinicial,debito,credito,saldofinal, fecha) values($i,'".$pctasb[$k][0]."','".$nomc."',".$pctasb[$k][1].",".$pctasb[$k][2].",".$pctasb[$k][3].",".$saldofinal.",".$pctasb[$k][4].")";
+						$sqlr="insert into usr_session (id,cuenta,nombrecuenta,saldoinicial,debito,credito,saldofinal, fecha) values($i,'".$pctasb[$k][0]."','".$nomc."','".$pctasb[$k][1]."','".$pctasb[$k][2]."','".$pctasb[$k][3]."','".$saldofinal."',".$pctasb[$k][4].")";
 						mysql_query($sqlr,$linkbd);
 						$i+=1;
 					}
@@ -401,7 +401,7 @@
 				$co='saludo1a';
 				$co2='saludo2';
 				while($row=mysql_fetch_row($res))
-				{	  
+				{
 					if(strlen($row[1])==6)
 					{
 						$sqlrchip="select count(*) from chipcuentas where cuenta=$row[1]";
