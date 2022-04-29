@@ -1782,7 +1782,7 @@
 								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), programatico varchar(50), bpin varchar(20), cpc varchar(100), fuente varchar(10), situacionfondo varchar(1), politicapublica varchar(10), tercerochip varchar(10), compromisos double, obligaciones double, pagos double, tipotabla varchar(100), fuente2 varchar(10), cpc2 varchar(100), programatico2 varchar(50)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
 								mysqli_query($linkbd,$sqlr);
 							}
-							$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal ORDER BY id ASC";
+							$sqlredglobal ="SELECT codigo, base, nombre, tipo FROM redglobal ORDER BY id ASC";
 							$resredglobal = mysqli_query($linkbd,$sqlredglobal);
 							while ($rowredglobal = mysqli_fetch_row($resredglobal))
 							{
@@ -1816,7 +1816,12 @@
 											$cx++;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
-											$secpresupuestal[] = $rowrp[10];
+											if($rowredglobal[3] == 'IN')
+											{
+												if($rowrp[10] != ''){$secpresupuestal[] = $rowrp[10];}
+												else {$secpresupuestal[] = $rowredglobal[0];}
+											}
+											else {$secpresupuestal[] = $rowredglobal[0];}
 											if($rowrp[9] == ''){$vigenciagasto[] = 1;}
 											else {$vigenciagasto[] = $rowrp[9];}
 											if($rowrp[7] != '' && $rowrp[7] != null && $rowrp[7] != 0)
@@ -1902,7 +1907,12 @@
 											$cx++;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
-											$secpresupuestal[] = $rowcxp[11];
+											if($rowredglobal[3] == 'IN')
+											{
+												if($rowcxp[11] != ''){$secpresupuestal[] = $rowcxp[11];}
+												else {$secpresupuestal[] = $rowredglobal[0];}
+											}
+											else {$secpresupuestal[] = $rowredglobal[0];}
 											if($rowcxp[10] == ''){$vigenciagasto[] = 1;}
 											else {$vigenciagasto[] = $rowcxp[10];}
 											if($rowcxp[1] != '' && $rowcxp[1] != null && $rowcxp[1] != 0)
@@ -1988,7 +1998,12 @@
 											$cx++;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
-											$secpresupuestal[] = $rowcxpnom[8];
+											if($rowredglobal[3] == 'IN')
+											{
+												if($rowcxpnom[8] != ''){$secpresupuestal[] = $rowcxpnom[8];}
+												else {$secpresupuestal[] = $rowredglobal[0];}
+											}
+											else {$secpresupuestal[] = $rowredglobal[0];}
 											$vigenciagasto[] = 1;
 											if($rowcxpnom[1] != '' && $rowcxpnom[1] != null && $rowcxpnom[1] != 0)
 											{
@@ -2070,7 +2085,12 @@
 											$cx++;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
-											$secpresupuestal[] = $rowegreso[12];
+											if($rowredglobal[3] == 'IN')
+											{
+												if($rowegreso[12] != ''){$secpresupuestal[] = $rowegreso[12];}
+												else {$secpresupuestal[] = $rowredglobal[0];}
+											}
+											else {$secpresupuestal[] = $rowredglobal[0];}
 											if($rowegreso[11] == ''){$vigenciagasto[] = 1;}
 											else {$vigenciagasto[] = $rowegreso[11];}
 											if($rowegreso[2] != '' && $rowegreso[2] != null && $rowegreso[2] != 0)
@@ -2156,7 +2176,12 @@
 											$cx++;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
-											$secpresupuestal[] = $rowegresonom[10];
+											if($rowredglobal[3] == 'IN')
+											{
+												if($rowegresonom[10] != ''){$secpresupuestal[] = $rowegresonom[10];}
+												else  {$secpresupuestal[] = $rowredglobal[0];}
+											}
+											else {$secpresupuestal[] = $rowredglobal[0];}
 											$vigenciagasto[] = 1;
 											if($rowegresonom[2] != '' && $rowegresonom[2] != null && $rowegresonom[2] != 0)
 											{
