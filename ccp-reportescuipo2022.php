@@ -1471,7 +1471,7 @@
 									$c++;
 									//INICIAL GASTOS
 									{
-										$sqlinicialgastosfun = "SELECT vigencia_gasto, valor, id FROM ccpetinicialgastosfun WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND ccpetinicialgastosfun <> '2'";
+										$sqlinicialgastosfun = "SELECT vigencia_gasto, valor, id FROM ccpetinicialgastosfun WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu'";
 										$resinicialgastosfun = mysqli_query($linkmulti,$sqlinicialgastosfun);
 										while ($rowinicialgastosfun = mysqli_fetch_row($resinicialgastosfun))
 										{
@@ -1498,8 +1498,7 @@
 											$nombrecuenta[] = $rowcta[1];
 											$numerocuentaaux[] = $rowcta[0];
 											$secpresupuestal[] = $rowredglobal[0];
-											if($rowAdicion[2] != ''){$vigenciagasto[] = $rowAdicion[2];}
-											else {$vigenciagasto[] = 1;}
+											$vigenciagasto[] = $rowAdicion[2];
 											$sector[] = 0;
 											$programatico[] = 0;
 											$bpin[] = 0;
@@ -1552,8 +1551,7 @@
 											$nombrecuenta[] = $rowcta[1];
 											$numerocuentaaux[] = $rowcta[0];
 											$secpresupuestal[] = $rowredglobal[0];
-											if($rowCredito[2] != ''){$vigenciagasto[] = $rowCredito[2];}
-											else {$vigenciagasto[] = 1;}
+											$vigenciagasto[] = $rowCredito[2];
 											$sector[] = 0;
 											$programatico[] = 0;
 											$bpin[] = 0;
@@ -1592,8 +1590,7 @@
 										if($codm1 == ''){$programatico[] = 0;}
 										else {$programatico[] = $codm1;}
 										$secpresupuestal[] = $rowredglobal[0];
-										if($rowProyectos[5] != ''){$vigenciagasto[] = $rowProyectos[5];}
-										else {$vigenciagasto[] = 1;}
+										$vigenciagasto[] = $rowProyectos[5];
 										$vigenciagasto[] = 1;
 										if($rowProyectos[3] == ''){$bpin[] = 0;}
 										else {$bpin[] = $rowProyectos[3];}
@@ -1604,7 +1601,7 @@
 								}
 								//ADICIONES POR PROYECTO
 								{
-									$sqlAdicion = "SELECT valor, id_adicion, codigo_vigenciag, programatico, bpim FROM ccpet_adiciones WHERE cuenta = '' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf' ";
+									$sqlAdicion = "SELECT valor, id_adicion, codigo_vigenciag, programatico, bpim FROM ccpet_adiciones WHERE cuenta = '' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf'";
 									$resAdicion = mysqli_query($linkmulti, $sqlAdicion);
 									while ($rowAdicion = mysqli_fetch_row($resAdicion))
 									{
@@ -1612,8 +1609,7 @@
 										$nombrecuenta[] = 'CONSOLIDADO';
 										$numerocuentaaux[] = '2.99';
 										$secpresupuestal[] = $rowredglobal[0];
-										if($rowAdicion[2] != ''){$vigenciagasto[] = $rowAdicion[2];}
-										else {$vigenciagasto[] = 1;}
+										$vigenciagasto[] = $rowAdicion[2];
 										$sector[] = substr($rowAdicion[3],0, 2);
 										$codm1 = substr($rowAdicion[3],0,4);
 										if($codm1 == ''){$programatico[] = 0;}
@@ -1635,8 +1631,7 @@
 										$nombrecuenta[] = 'CONSOLIDADO';
 										$numerocuentaaux[] = '2.99';
 										$secpresupuestal[] = $rowredglobal[0];
-										if($rowCredito[2] != ''){$vigenciagasto[] = $rowCredito[2];}
-										else {$vigenciagasto[] = 1;}
+										$vigenciagasto[] = $rowCredito[2];
 										$sector[] = 0;
 										$programatico[] = 0;
 										$bpin[] = 0;
