@@ -4911,6 +4911,7 @@ function totalinventario($codpro,$bodega='',$cc='')
 	$total=$sumentradas-$sumsalidas;
 	return $total;
 }
+
 function totalinventarioConRutina($articulo,$bodega='%',$cc='%')
 {
 	global $linkbd;
