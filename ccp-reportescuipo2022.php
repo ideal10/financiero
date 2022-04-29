@@ -1604,7 +1604,7 @@
 								}
 								//ADICIONES POR PROYECTO
 								{
-									$sqlAdicion = "SELECT valor, id_adicion, codigo_vigenciag, programatico, bpim FROM ccpet_adiciones WHERE cuenta = '' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf'";
+									$sqlAdicion = "SELECT valor, id_adicion, codigo_vigenciag, programatico, bpim FROM ccpet_adiciones WHERE cuenta = '' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> '2";
 									$resAdicion = mysqli_query($linkmulti, $sqlAdicion);
 									while ($rowAdicion = mysqli_fetch_row($resAdicion))
 									{
@@ -1627,7 +1627,7 @@
 								}
 								//TRASLADOS Proyectos
 								{
-									$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag FROM ccpet_traslados WHERE fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C'";
+									$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag FROM ccpet_traslados WHERE fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C' AND codigo_vigenciag <> '2'";
 									$resCredito = mysqli_query($linkmulti, $sqlCredito);
 									while ($rowCredito = mysqli_fetch_row($resCredito))
 									{
