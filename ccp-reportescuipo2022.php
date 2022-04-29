@@ -340,7 +340,7 @@
 								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11),codigocuenta varchar(100), nombrecuenta varchar(200), vinicialing double, vadicion double, vreduccion double) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci";
 								mysqli_query($linkbd,$sqlr);
 							}
-							$sqlcta ="SELECT codigo, nombre FROM cuentasingresosccpet WHERE municipio=1 AND version = '$maxVersion' AND tipo = 'C' AND codigo <> '1.2.10.01' ORDER BY id ASC";
+							$sqlcta ="SELECT codigo, nombre FROM cuentasingresosccpet WHERE municipio = '1' AND version = '$maxVersion' AND tipo = 'C' AND codigo <> '1.2.10.01' ORDER BY id ASC";
 							$rescta = mysqli_query($linkbd,$sqlcta);
 							$totalcli=mysqli_num_rows($rescta);
 							while ($rowcta = mysqli_fetch_row($rescta))
@@ -348,14 +348,14 @@
 								$numid++;
 								$c++;
 								
-								$sqlinicialing = "SELECT SUM(valor) FROM ccpetinicialing WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu'";
+								$sqlinicialing = "SELECT SUM(valor) FROM ccpetinicialing WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND vigencia_gasto <> '2'";
 								$resinicialing = mysqli_query($linkbd,$sqlinicialing);
 								$rowinicialing = mysqli_fetch_row($resinicialing);
 								if($rowinicialing[0] != ''){$valinicialing= round($rowinicialing[0]);}
 								else {$valinicialing = 0;}
 								
 								$sqladiciones = "
-								SELECT SUM(valor) FROM ccpet_adiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf'";
+								SELECT SUM(valor) FROM ccpet_adiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> '2'";
 								$resadiciones= mysqli_query($linkbd,$sqladiciones);
 								$rowadiciones = mysqli_fetch_row($resadiciones);
 								if($rowadiciones[0] != ''){$valadiciones = round($rowadiciones[0]);}
@@ -423,7 +423,7 @@
 						case 2: //EJECUCION INGRESOS
 						{
 							$maxVersion = ultimaVersionIngresosCCPET();
-							unset ($numerocuenta,$nombrecuenta,$varcpc,$varnorma1,$varnorma2,$varnorma3,$varnorma4,$valdestiesp, $varfuentes,$vartercerochip,$varpolpublicas,$valrecactualscf,$valrecactualccf,$valrecanteriorscf, $valrecanteriorccf,$valtotalcuenta,$tablasinfo,$varfuentes2);
+							unset ($numerocuenta, $nombrecuenta, $varcpc, $varnorma1, $varnorma2, $varnorma3, $varnorma4, $valdestiesp, $varfuentes, $vartercerochip, $varpolpublicas, $valrecactualscf, $valrecactualccf, $valrecanteriorscf, $valrecanteriorccf, $valtotalcuenta, $tablasinfo, $varfuentes2);
 							$numid=$c=$idtemporal=0;
 							$namearch = "archivos/".$_SESSION['usuario']."informecgr".$fec.".csv";
 							$Descriptor1 = fopen($namearch, "w+");
@@ -1401,7 +1401,7 @@
 						}break;
 						case 3: //PROGRAMACION DE GASTOS
 						{
-							unset ($numerocuenta,$nombrecuenta,$secpresupuestal,$vigenciagasto,$sector,$programatico,$bpin,$apropiaini, $apropiadef,$registroinfo,$numerocuentaaux);
+							unset ($numerocuenta, $nombrecuenta, $secpresupuestal, $vigenciagasto, $sector, $programatico, $bpin, $apropiaini, $apropiadef, $registroinfo, $numerocuentaaux);
 							$numid = $c = $idtemporal = 0;
 							$namearch = "archivos/".$_SESSION['usuario']."informecgr".$fec.".csv";
 							$Descriptor1 = fopen($namearch, "w+");
@@ -1471,7 +1471,7 @@
 									$c++;
 									//INICIAL GASTOS
 									{
-										$sqlinicialgastosfun = "SELECT vigencia_gasto, valor, id FROM ccpetinicialgastosfun WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu'";
+										$sqlinicialgastosfun = "SELECT vigencia_gasto, valor, id FROM ccpetinicialgastosfun WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND ccpetinicialgastosfun <> '2'";
 										$resinicialgastosfun = mysqli_query($linkmulti,$sqlinicialgastosfun);
 										while ($rowinicialgastosfun = mysqli_fetch_row($resinicialgastosfun))
 										{
@@ -1490,7 +1490,7 @@
 									}
 									//ADICIONES POR CUENTA
 									{
-										$sqlAdicion = "SELECT valor, id_adicion, codigo_vigenciag FROM ccpet_adiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf'";
+										$sqlAdicion = "SELECT valor, id_adicion, codigo_vigenciag FROM ccpet_adiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> '2'";
 										$resAdicion = mysqli_query($linkmulti, $sqlAdicion);
 										while ($rowAdicion = mysqli_fetch_row($resAdicion))
 										{
@@ -1544,7 +1544,7 @@
 									
 									//TRASLADOS CREDITO
 									{
-										$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag FROM ccpet_traslados WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C'";
+										$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag FROM ccpet_traslados WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C' AND codigo_vigenciag <> '2'";
 										$resCredito = mysqli_query($linkmulti, $sqlCredito);
 										while ($rowCredito = mysqli_fetch_row($resCredito))
 										{
