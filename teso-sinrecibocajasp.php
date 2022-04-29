@@ -253,7 +253,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 				$linkbd=conectar_bd();
 				$linkbd_v7 = conectar_v7();
 
-				$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_CAJA'";
+				$sqlr="SELECT cuentacaja FROM tesoparametros";
 				$res=mysqli_query($linkbd_v7, $sqlr);
 				while ($row =mysqli_fetch_row($res)) 
 				{
@@ -266,7 +266,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 					$check1="checked";
 					$fec=date("d/m/Y");
 					$_POST['vigencia']=$vigencia;
-					$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_CAJA'";
+					$sqlr="SELECT cuentacaja FROM tesoparametros";
 					$res=mysqli_query($linkbd_v7, $sqlr);
 					while ($row = mysqli_fetch_row($res)) 
 					{
@@ -348,7 +348,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 					</tr>
       				<tr>
         				<td  class="saludo1" >No Recibo:</td>
-        				<td width="203"  > <input name="cuentacaja" type="hidden" value="<?php echo $_POST['cuentacaja']?>" ><input name="idcomp" id="idcomp" type="text" size="5" value="<?php echo $_POST['idcomp']?>" onKeyUp="return tabular(event,this) "  readonly></td>
+        				<td width="203"  > <input name="cuentacaja" type="text" value="<?php echo $_POST['cuentacaja']?>" ><input name="idcomp" id="idcomp" type="text" size="5" value="<?php echo $_POST['idcomp']?>" onKeyUp="return tabular(event,this) "  readonly></td>
 	  					<td width="103"   class="saludo1">Fecha:        </td>
         				<td width="229" >
 							<input name="fecha" type="text" value="<?php echo $_POST['fecha']?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onChange="" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY">   <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>          
