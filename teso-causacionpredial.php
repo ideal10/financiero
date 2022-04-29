@@ -288,7 +288,7 @@
 								$resCodMult=mysqli_query($linkbd_v7, $sqlrCodMult);
 								$rowCodMult=mysqli_fetch_row($resCodMult);*/
 
-								$sqlrInfo = "SELECT direccion, documento, tipopredio, estratos, cedulacatastral FROM tesopredios WHERE estado = 'S' AND vigencia = '$_POST[vigencias]'  ";
+								$sqlrInfo = "SELECT direccion, documento, tipopredio, estratos, cedulacatastral FROM tesopredios WHERE estado = 'S' AND vigencia = '$_POST[vigencias]' ";
 								$resInfo = mysqli_query($linkbd_v7, $sqlrInfo);
 								while($rowInfo = mysqli_fetch_row($resInfo))
 								{
@@ -397,7 +397,7 @@
 							$row2=mysqli_fetch_row($rs3);
 							if($row2[0]=='')
 							{
-									$sq="select fechainicial from conceptoscontables_det where codigo='P09' and modulo='4' and tipo='C' and fechainicial<='$fechaf' and cuenta!='' order by fechainicial asc";
+									$sq="select fechainicial from conceptoscontables_det where codigo='03' and modulo='4' and tipo='C' and fechainicial<='$fechaf' and cuenta!='' order by fechainicial asc";
 									$re=mysqli_query($linkbd_v7, $sq);
 									while($ro=mysqli_fetch_assoc($re))
 									{
@@ -447,7 +447,7 @@
 											//echo "<tr class='saludo3'><td>$row[0]</td><td>$row[2]</td><td>$row[3]</td><td>$nter</td><td>$row[4]</td><td>$row[1]</td><td>$predial</td><td>$ambiental</td></tr>";
 										}
 									}	
-									$sq="select fechainicial from conceptoscontables_det where codigo='P09' and modulo='4' and cc='$cc' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+									$sq="select fechainicial from conceptoscontables_det where codigo='01' and modulo='4' and cc='$cc' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 									$re=mysqli_query($linkbd_v7, $sq);
 									while($ro=mysqli_fetch_assoc($re))
 									{
