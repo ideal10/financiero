@@ -1589,7 +1589,6 @@
 										else {$programatico[] = $codm1;}
 										$secpresupuestal[] = $rowredglobal[0];
 										$vigenciagasto[] = $rowProyectos[5];
-										$vigenciagasto[] = 1;
 										if($rowProyectos[3] == ''){$bpin[] = 0;}
 										else {$bpin[] = $rowProyectos[3];}
 										$apropiaini[] = round($rowProyectos[0]+$rowProyectos[1]);
@@ -1660,7 +1659,8 @@
 								usleep(1);
 							}
 							$c=0;
-							$sqlver="SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, SUM(apropiacionini), SUM(apropiaciondef) FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, vigenciagastos, seccpresupuestal, programatico,bpin ORDER BY seccpresupuestal,vigenciagastos,id ASC";
+							$sqlver="SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, SUM(apropiacionini), SUM(apropiaciondef) FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, seccpresupuestal, programatico,bpin, vigenciagastos ORDER BY seccpresupuestal,vigenciagastos,id ASC";
+							//$sqlver="SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, apropiacionini, apropiaciondef FROM ".$_SESSION['tablatemporal']." ORDER BY seccpresupuestal,vigenciagastos,id ASC";
 							$resver = mysqli_query($linkbd,$sqlver);
 							$totalcli=mysqli_num_rows($resver);
 							while ($rowver = mysqli_fetch_row($resver))
