@@ -1507,7 +1507,6 @@
 											$registroinfo[] = "Adiciones por Cuenta No: ".$rowAdicion[1];
 										}
 									}
-									
 									//REDUCCIONES
 									/*{
 										$sqlReduccion = "SELECT valor, id_reduccion FROM ccpetreducciones WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N'";
@@ -1540,7 +1539,6 @@
 											$registroinfo[] = "Reducciones No: ".$rowReduccion[1];
 										}
 									}*/
-									
 									//TRASLADOS CREDITO
 									{
 										$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag FROM ccpet_traslados WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C'";
@@ -1662,7 +1660,7 @@
 								usleep(1);
 							}
 							$c=0;
-							$sqlver="SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, SUM(apropiacionini), SUM(apropiaciondef) FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, seccpresupuestal, programatico,bpin,vigenciagastos ORDER BY seccpresupuestal,vigenciagastos,id ASC";
+							$sqlver="SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, SUM(apropiacionini), SUM(apropiaciondef) FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, vigenciagastos, seccpresupuestal, programatico,bpin ORDER BY seccpresupuestal,vigenciagastos,id ASC";
 							$resver = mysqli_query($linkbd,$sqlver);
 							$totalcli=mysqli_num_rows($resver);
 							while ($rowver = mysqli_fetch_row($resver))
