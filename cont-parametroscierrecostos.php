@@ -188,7 +188,7 @@
        			<?php
 					if($_POST[bcr]==1)
 					{
-						$nresul=buscacuentacont($_POST[cuentacerrar]);
+						$nresul=existecuentanicsp($_POST[cuentacerrar]);
 						if($nresul!='')
 						{
 							echo "
@@ -210,7 +210,7 @@
 					} 
 					if($_POST[bcre]==1)
 					{			 
-						$nresul=buscacuenta($_POST[cuentacierre]);
+						$nresul=existecuentanicsp($_POST[cuentacierre]);
 						if($nresul!='')
 						{
 							echo "
@@ -232,7 +232,7 @@
 					} 
 					if($_POST[bct]==1)
 					{
-						$nresul=buscacuenta($_POST[cuentatras]);
+						$nresul=existecuentanicsp($_POST[cuentatras]);
 						if($nresul!='')
 						{
 							echo "
@@ -287,9 +287,9 @@
 						echo "
 						<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
-							<td style='width:30%;'><input type='hidden' name='dcuentacerrar[]' value='".$_POST[dcuentacerrar][$x]."'> ".$_POST[dcuentacerrar][$x]." - ".buscacuenta($_POST[dcuentacerrar][$x])."</td>
-							<td style='width:30%;'><input type='hidden' name='dcuentacierre[]' value='".$_POST[dcuentacierre][$x]."'>".$_POST[dcuentacierre][$x]." - ".buscacuenta($_POST[dcuentacierre][$x])."</td>
-								<td><input type='hidden' name='dcuentatras[]' value='".$_POST[dcuentatras][$x]."'>".$_POST[dcuentatras][$x]." - ".buscacuenta($_POST[dcuentatras][$x])."</td>
+							<td style='width:30%;'><input type='hidden' name='dcuentacerrar[]' value='".$_POST[dcuentacerrar][$x]."'> ".$_POST[dcuentacerrar][$x]." - ".existecuentanicsp($_POST[dcuentacerrar][$x])."</td>
+							<td style='width:30%;'><input type='hidden' name='dcuentacierre[]' value='".$_POST[dcuentacierre][$x]."'>".$_POST[dcuentacierre][$x]." - ".existecuentanicsp($_POST[dcuentacierre][$x])."</td>
+								<td><input type='hidden' name='dcuentatras[]' value='".$_POST[dcuentatras][$x]."'>".$_POST[dcuentatras][$x]." - ".existecuentanicsp($_POST[dcuentatras][$x])."</td>
 							<td><a href='#' onclick='eliminar($x);'><img src='imagenes/del.png'></a></td>
 						</tr>";			 
 						$aux=$co;
