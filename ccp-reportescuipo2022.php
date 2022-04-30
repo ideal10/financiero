@@ -1558,6 +1558,25 @@
 											$registroinfo[] = "Traslados Credito No: ".$rowCredito[1];
 										}
 									}
+									//TRASLADOS contracredito
+									{
+										$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag FROM ccpet_traslados WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'R'";
+										$resCredito = mysqli_query($linkmulti, $sqlCredito);
+										while ($rowCredito = mysqli_fetch_row($resCredito))
+										{
+											$numerocuenta[] = $rowcta[0];
+											$nombrecuenta[] = $rowcta[1];
+											$numerocuentaaux[] = $rowcta[0];
+											$secpresupuestal[] = $rowredglobal[0];
+											$vigenciagasto[] = $rowCredito[2];
+											$sector[] = 0;
+											$programatico[] = 0;
+											$bpin[] = 0;
+											$apropiaini[] = 0;
+											$apropiadef[] = -1 * round($rowCredito[0]);
+											$registroinfo[] = "Traslados Credito No: ".$rowCredito[1];
+										}
+									}
 									
 									$porcentaje = $c * 100 / $totalcli;
 									echo"
@@ -1620,7 +1639,26 @@
 								}
 								//TRASLADOS Proyectos
 								{
-									$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag FROM ccpet_traslados WHERE fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C'";
+									$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag FROM ccpet_traslados WHERE cuenta = '' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C'";
+									$resCredito = mysqli_query($linkmulti, $sqlCredito);
+									while ($rowCredito = mysqli_fetch_row($resCredito))
+									{
+										$numerocuenta[] = '2.99';
+										$nombrecuenta[] = 'CONSOLIDADO';
+										$numerocuentaaux[] = '2.99';
+										$secpresupuestal[] = $rowredglobal[0];
+										$vigenciagasto[] = $rowCredito[2];
+										$sector[] = 0;
+										$programatico[] = 0;
+										$bpin[] = 0;
+										$apropiaini[] = 0;
+										$apropiadef[] = round($rowCredito[0]);
+										$registroinfo[] = "Traslados Proyectos No: ".$rowCredito[1];
+									}
+								}
+								//TRASLADOS Proyectos
+								{
+									$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag FROM ccpet_traslados WHERE cuenta = '' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'R'";
 									$resCredito = mysqli_query($linkmulti, $sqlCredito);
 									while ($rowCredito = mysqli_fetch_row($resCredito))
 									{
