@@ -1452,7 +1452,7 @@
 								mysqli_query($linkbd,$sqlr);
 							}
 							
-							$sqlredglobal ="SELECT codigo,base,nombre FROM redglobal ORDER BY id ASC";
+							$sqlredglobal ="SELECT codigo, base, nombre, tipo FROM redglobal ORDER BY id ASC";
 							$resredglobal = mysqli_query($linkbd,$sqlredglobal);
 							while ($rowredglobal = mysqli_fetch_row($resredglobal))
 							{
@@ -1471,14 +1471,19 @@
 									$c++;
 									//INICIAL GASTOS
 									{
-										$sqlinicialgastosfun = "SELECT vigencia_gasto, valor, id FROM ccpetinicialgastosfun WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu'";
+										$sqlinicialgastosfun = "SELECT vigencia_gasto, valor, id, seccion_presupuestal FROM ccpetinicialgastosfun WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu'";
 										$resinicialgastosfun = mysqli_query($linkmulti,$sqlinicialgastosfun);
 										while ($rowinicialgastosfun = mysqli_fetch_row($resinicialgastosfun))
 										{
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$numerocuentaaux[] = $rowcta[0];
-											$secpresupuestal[] = $rowredglobal[0];
+											if($rowredglobal[3] == 'IN')
+											{
+												if($rowinicialgastosfun[3] != ''){$secpresupuestal[] = $rowinicialgastosfun[3];}
+												else {$secpresupuestal[] = $rowredglobal[0];}
+											}
+											else {$secpresupuestal[] = $rowredglobal[0];}
 											$vigenciagasto[] = $rowinicialgastosfun[0];
 											$sector[] = 0;
 											$programatico[] = 0;
@@ -1490,14 +1495,19 @@
 									}
 									//ADICIONES POR CUENTA
 									{
-										$sqlAdicion = "SELECT valor, id_adicion, codigo_vigenciag FROM ccpet_adiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf'";
+										$sqlAdicion = "SELECT valor, id_adicion, codigo_vigenciag, seccion_presupuestal FROM ccpet_adiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf'";
 										$resAdicion = mysqli_query($linkmulti, $sqlAdicion);
 										while ($rowAdicion = mysqli_fetch_row($resAdicion))
 										{
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$numerocuentaaux[] = $rowcta[0];
-											$secpresupuestal[] = $rowredglobal[0];
+											if($rowredglobal[3] == 'IN')
+											{
+												if($rowAdicion[3] != ''){$secpresupuestal[] = $rowAdicion[3];}
+												else {$secpresupuestal[] = $rowredglobal[0];}
+											}
+											else {$secpresupuestal[] = $rowredglobal[0];}
 											$vigenciagasto[] = $rowAdicion[2];
 											$sector[] = 0;
 											$programatico[] = 0;
@@ -1541,14 +1551,19 @@
 									}*/
 									//TRASLADOS CREDITO
 									{
-										$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag FROM ccpet_traslados WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C'";
+										$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal FROM ccpet_traslados WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C'";
 										$resCredito = mysqli_query($linkmulti, $sqlCredito);
 										while ($rowCredito = mysqli_fetch_row($resCredito))
 										{
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$numerocuentaaux[] = $rowcta[0];
-											$secpresupuestal[] = $rowredglobal[0];
+											if($rowredglobal[3] == 'IN')
+											{
+												if($rowCredito[3] != ''){$secpresupuestal[] = $rowCredito[3];}
+												else {$secpresupuestal[] = $rowredglobal[0];}
+											}
+											else {$secpresupuestal[] = $rowredglobal[0];}
 											$vigenciagasto[] = $rowCredito[2];
 											$sector[] = 0;
 											$programatico[] = 0;
@@ -1560,14 +1575,19 @@
 									}
 									//TRASLADOS contracredito
 									{
-										$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag FROM ccpet_traslados WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'R'";
+										$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal FROM ccpet_traslados WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'R'";
 										$resCredito = mysqli_query($linkmulti, $sqlCredito);
 										while ($rowCredito = mysqli_fetch_row($resCredito))
 										{
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$numerocuentaaux[] = $rowcta[0];
-											$secpresupuestal[] = $rowredglobal[0];
+											if($rowredglobal[3] == 'IN')
+											{
+												if($rowCredito[3] != ''){$secpresupuestal[] = $rowCredito[3];}
+												else {$secpresupuestal[] = $rowredglobal[0];}
+											}
+											else {$secpresupuestal[] = $rowredglobal[0];}
 											$vigenciagasto[] = $rowCredito[2];
 											$sector[] = 0;
 											$programatico[] = 0;
@@ -1617,14 +1637,19 @@
 								}
 								//ADICIONES POR PROYECTO
 								{
-									$sqlAdicion = "SELECT valor, id_adicion, codigo_vigenciag, programatico, bpim FROM ccpet_adiciones WHERE cuenta = '' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf'";
+									$sqlAdicion = "SELECT valor, id_adicion, codigo_vigenciag, programatico, bpim, seccion_presupuestal FROM ccpet_adiciones WHERE cuenta = '' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf'";
 									$resAdicion = mysqli_query($linkmulti, $sqlAdicion);
 									while ($rowAdicion = mysqli_fetch_row($resAdicion))
 									{
 										$numerocuenta[] = '2.99';
 										$nombrecuenta[] = 'CONSOLIDADO';
 										$numerocuentaaux[] = '2.99';
-										$secpresupuestal[] = $rowredglobal[0];
+										if($rowredglobal[3] == 'IN')
+										{
+											if($rowAdicion[5] != ''){$secpresupuestal[] = $rowAdicion[5];}
+											else {$secpresupuestal[] = $rowredglobal[0];}
+										}
+										else {$secpresupuestal[] = $rowredglobal[0];}
 										$vigenciagasto[] = $rowAdicion[2];
 										$sector[] = substr($rowAdicion[3],0, 2);
 										$codm1 = substr($rowAdicion[3],0,4);
@@ -1639,7 +1664,7 @@
 								}
 								//TRASLADOS Proyectos
 								{
-									$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag FROM ccpet_traslados WHERE cuenta = '' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C'";
+									$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal, bpim, programatico FROM ccpet_traslados WHERE cuenta = '' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C'";
 									$resCredito = mysqli_query($linkmulti, $sqlCredito);
 									while ($rowCredito = mysqli_fetch_row($resCredito))
 									{
@@ -1647,10 +1672,17 @@
 										$nombrecuenta[] = 'CONSOLIDADO';
 										$numerocuentaaux[] = '2.99';
 										$secpresupuestal[] = $rowredglobal[0];
-										$vigenciagasto[] = $rowCredito[2];
+										if($rowredglobal[3] == 'IN')
+										{
+											if($rowCredito[3] != ''){$secpresupuestal[] = $rowCredito[3];}
+											else {$secpresupuestal[] = $rowredglobal[0];}
+										}
+										else {$secpresupuestal[] = $rowredglobal[0];}
 										$sector[] = 0;
-										$programatico[] = 0;
-										$bpin[] = 0;
+										$codm1 = substr($rowCredito[5],0,4);
+										if($codm1 == ''){$programatico[] = 0;}
+										else {$programatico[] = $codm1;}
+										$bpin[] = $rowCredito[4];
 										$apropiaini[] = 0;
 										$apropiadef[] = round($rowCredito[0]);
 										$registroinfo[] = "Traslados Proyectos No: ".$rowCredito[1];
@@ -1658,18 +1690,24 @@
 								}
 								//TRASLADOS Proyectos
 								{
-									$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag FROM ccpet_traslados WHERE cuenta = '' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'R'";
+									$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal, bpim, programatico FROM ccpet_traslados WHERE cuenta = '' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'R'";
 									$resCredito = mysqli_query($linkmulti, $sqlCredito);
 									while ($rowCredito = mysqli_fetch_row($resCredito))
 									{
 										$numerocuenta[] = '2.99';
 										$nombrecuenta[] = 'CONSOLIDADO';
 										$numerocuentaaux[] = '2.99';
-										$secpresupuestal[] = $rowredglobal[0];
+										if($rowredglobal[3] == 'IN')
+										{
+											if($rowCredito[3] != ''){$secpresupuestal[] = $rowCredito[3];}
+											else {$secpresupuestal[] = $rowredglobal[0];}
+										}
+										else {$secpresupuestal[] = $rowredglobal[0];}
 										$vigenciagasto[] = $rowCredito[2];
 										$sector[] = 0;
-										$programatico[] = 0;
-										$bpin[] = 0;
+										if($codm1 == ''){$programatico[] = 0;}
+										else {$programatico[] = $codm1;}
+										$bpin[] = $rowCredito[4];
 										$apropiaini[] = 0;
 										$apropiadef[] = round($rowCredito[0]);
 										$registroinfo[] = "Traslados Proyectos No: ".$rowCredito[1];
