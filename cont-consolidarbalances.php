@@ -5,6 +5,8 @@
 	require"funciones.inc";
 	require"validaciones.inc";
 
+	session_start();
+	
 	$linkbd_v7 = conectar_v7();
 
 	$linkbd_concejo_v7 = conectar_concejo_V7();
