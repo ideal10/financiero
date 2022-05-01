@@ -6,6 +6,7 @@
 	require "funciones.inc";
 	require "validaciones.inc";
 	$linkbd=conectar_bd();	
+	session_start();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
