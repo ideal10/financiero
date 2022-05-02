@@ -1457,7 +1457,7 @@
 							while ($rowredglobal = mysqli_fetch_row($resredglobal))
 							{
 								$c = $numid = $uniejecuaux = 0;
-								$sqlunieje = "SELECT codigo FROM pptouniejecu WHERE estado  = 'S' AND entiodad = 'S'";
+								$sqlunieje = "SELECT id_cc FROM pptouniejecu WHERE estado = 'S' AND entiodad = 'S'";
 								$resunieje = mysqli_query($linkmulti,$sqlunieje);
 								$rowunieje = mysqli_fetch_row($resunieje);
 								$uniejecuaux = $rowunieje[0];
@@ -1875,7 +1875,7 @@
 							while ($rowredglobal = mysqli_fetch_row($resredglobal))
 							{
 								$c = $numid = $uniejecuaux = 0;
-								$sqlunieje = "SELECT codigo FROM pptouniejecu WHERE estado  = 'S' AND entiodad = 'S'";
+								$sqlunieje = "SELECT id_cc FROM pptouniejecu WHERE estado = 'S' AND entiodad = 'S'";
 								$resunieje = mysqli_query($linkmulti,$sqlunieje);
 								$rowunieje = mysqli_fetch_row($resunieje);
 								$uniejecuaux = $rowunieje[0];
