@@ -1456,7 +1456,11 @@
 							$resredglobal = mysqli_query($linkbd,$sqlredglobal);
 							while ($rowredglobal = mysqli_fetch_row($resredglobal))
 							{
-								$c = $numid = 0;
+								$c = $numid = $uniejecuaux = 0;
+								$sqlunieje = "SELECT codigo FROM pptouniejecu WHERE estado  = 'S' AND entiodad = 'S'";
+								$resunieje = mysqli_query($linkmulti,$sqlunieje);
+								$rowunieje = mysqli_fetch_row($resunieje);
+								$uniejecuaux = $rowunieje[0];
 								echo"
 								<script>document.getElementById('titulogento').innerHTML='.: C. PROGRAMACI&Oacute;N DE GASTOS: $rowredglobal[2]';</script>";
 								$linkmulti = conectar_Multi($rowredglobal[1]);
@@ -1478,12 +1482,13 @@
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$numerocuentaaux[] = $rowcta[0];
-											if($rowredglobal[3] == 'IN')
+											$secpresupuestal[] = $uniejecuaux;
+											/*if($rowredglobal[3] == 'IN')
 											{
 												if($rowinicialgastosfun[3] != ''){$secpresupuestal[] = $rowinicialgastosfun[3];}
 												else {$secpresupuestal[] = $rowredglobal[0];}
 											}
-											else {$secpresupuestal[] = $rowredglobal[0];}
+											else {$secpresupuestal[] = $rowredglobal[0];}*/
 											$vigenciagasto[] = $rowinicialgastosfun[0];
 											$sector[] = 0;
 											$programatico[] = 0;
@@ -1502,12 +1507,13 @@
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$numerocuentaaux[] = $rowcta[0];
-											if($rowredglobal[3] == 'IN')
+											$secpresupuestal[] = $uniejecuaux;
+											/*if($rowredglobal[3] == 'IN')
 											{
 												if($rowAdicion[3] != ''){$secpresupuestal[] = $rowAdicion[3];}
 												else {$secpresupuestal[] = $rowredglobal[0];}
 											}
-											else {$secpresupuestal[] = $rowredglobal[0];}
+											else {$secpresupuestal[] = $rowredglobal[0];}*/
 											$vigenciagasto[] = $rowAdicion[2];
 											$sector[] = 0;
 											$programatico[] = 0;
@@ -1558,12 +1564,13 @@
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$numerocuentaaux[] = $rowcta[0];
-											if($rowredglobal[3] == 'IN')
+											$secpresupuestal[] = $uniejecuaux;
+											/*if($rowredglobal[3] == 'IN')
 											{
 												if($rowCredito[3] != ''){$secpresupuestal[] = $rowCredito[3];}
 												else {$secpresupuestal[] = $rowredglobal[0];}
 											}
-											else {$secpresupuestal[] = $rowredglobal[0];}
+											else {$secpresupuestal[] = $rowredglobal[0];}*/
 											$vigenciagasto[] = $rowCredito[2];
 											$sector[] = 0;
 											$programatico[] = 0;
@@ -1582,12 +1589,13 @@
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$numerocuentaaux[] = $rowcta[0];
-											if($rowredglobal[3] == 'IN')
+											$secpresupuestal[] = $uniejecuaux;
+											/*if($rowredglobal[3] == 'IN')
 											{
 												if($rowCredito[3] != ''){$secpresupuestal[] = $rowCredito[3];}
 												else {$secpresupuestal[] = $rowredglobal[0];}
 											}
-											else {$secpresupuestal[] = $rowredglobal[0];}
+											else {$secpresupuestal[] = $rowredglobal[0];}*/
 											$vigenciagasto[] = $rowCredito[2];
 											$sector[] = 0;
 											$programatico[] = 0;
@@ -1622,11 +1630,12 @@
 										$numerocuenta[] = '2.99';
 										$nombrecuenta[] = 'CONSOLIDADO';
 										$numerocuentaaux[] = '2.99';
+										$secpresupuestal[] = $uniejecuaux;
 										$sector[] = substr($rowProyectos[2],0, 2);
 										$codm1 = substr($rowProyectos[2],0,4);
 										if($codm1 == ''){$programatico[] = 0;}
 										else {$programatico[] = $codm1;}
-										$secpresupuestal[] = $rowredglobal[0];
+										//$secpresupuestal[] = $rowredglobal[0];
 										$vigenciagasto[] = $rowProyectos[5];
 										if($rowProyectos[3] == ''){$bpin[] = 0;}
 										else {$bpin[] = $rowProyectos[3];}
@@ -1644,12 +1653,13 @@
 										$numerocuenta[] = '2.99';
 										$nombrecuenta[] = 'CONSOLIDADO';
 										$numerocuentaaux[] = '2.99';
-										if($rowredglobal[3] == 'IN')
+										$secpresupuestal[] = $uniejecuaux;
+										/*if($rowredglobal[3] == 'IN')
 										{
 											if($rowAdicion[5] != ''){$secpresupuestal[] = $rowAdicion[5];}
 											else {$secpresupuestal[] = $rowredglobal[0];}
 										}
-										else {$secpresupuestal[] = $rowredglobal[0];}
+										else {$secpresupuestal[] = $rowredglobal[0];}*/
 										$vigenciagasto[] = $rowAdicion[2];
 										$sector[] = substr($rowAdicion[3],0, 2);
 										$codm1 = substr($rowAdicion[3],0,4);
@@ -1672,12 +1682,13 @@
 										$nombrecuenta[] = 'CONSOLIDADO';
 										$numerocuentaaux[] = '2.99';
 										$secpresupuestal[] = $rowredglobal[0];
-										if($rowredglobal[3] == 'IN')
+										$secpresupuestal[] = $uniejecuaux;
+										/*if($rowredglobal[3] == 'IN')
 										{
 											if($rowCredito[3] != ''){$secpresupuestal[] = $rowCredito[3];}
 											else {$secpresupuestal[] = $rowredglobal[0];}
 										}
-										else {$secpresupuestal[] = $rowredglobal[0];}
+										else {$secpresupuestal[] = $rowredglobal[0];}*/
 										$sector[] = 0;
 										$codm1 = substr($rowCredito[5],0,4);
 										if($codm1 == ''){$programatico[] = 0;}
@@ -1697,12 +1708,13 @@
 										$numerocuenta[] = '2.99';
 										$nombrecuenta[] = 'CONSOLIDADO';
 										$numerocuentaaux[] = '2.99';
-										if($rowredglobal[3] == 'IN')
+										$secpresupuestal[] = $uniejecuaux;
+										/*if($rowredglobal[3] == 'IN')
 										{
 											if($rowCredito[3] != ''){$secpresupuestal[] = $rowCredito[3];}
 											else {$secpresupuestal[] = $rowredglobal[0];}
 										}
-										else {$secpresupuestal[] = $rowredglobal[0];}
+										else {$secpresupuestal[] = $rowredglobal[0];}*/
 										$vigenciagasto[] = $rowCredito[2];
 										$sector[] = 0;
 										if($codm1 == ''){$programatico[] = 0;}
@@ -1862,7 +1874,11 @@
 							$resredglobal = mysqli_query($linkbd,$sqlredglobal);
 							while ($rowredglobal = mysqli_fetch_row($resredglobal))
 							{
-								$c = $numid = 0;
+								$c = $numid = $uniejecuaux = 0;
+								$sqlunieje = "SELECT codigo FROM pptouniejecu WHERE estado  = 'S' AND entiodad = 'S'";
+								$resunieje = mysqli_query($linkmulti,$sqlunieje);
+								$rowunieje = mysqli_fetch_row($resunieje);
+								$uniejecuaux = $rowunieje[0];
 								echo"
 								<script>document.getElementById('titulogento').innerHTML='.: C. EJECUCI&Oacute;N DE GASTOS: $rowredglobal[2]';</script>";
 								$linkmulti = conectar_Multi($rowredglobal[1]);
@@ -1892,12 +1908,13 @@
 											$cx++;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
-											if($rowredglobal[3] == 'IN')
+											$secpresupuestal[] = $uniejecuaux;
+											/*if($rowredglobal[3] == 'IN')
 											{
 												if($rowrp[10] != ''){$secpresupuestal[] = $rowrp[10];}
 												else {$secpresupuestal[] = $rowredglobal[0];}
 											}
-											else {$secpresupuestal[] = $rowredglobal[0];}
+											else {$secpresupuestal[] = $rowredglobal[0];}*/
 											if($rowrp[9] == ''){$vigenciagasto[] = 1;}
 											else {$vigenciagasto[] = $rowrp[9];}
 											if($rowrp[7] != '' && $rowrp[7] != null && $rowrp[7] != 0)
@@ -1983,12 +2000,13 @@
 											$cx++;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
-											if($rowredglobal[3] == 'IN')
+											$secpresupuestal[] = $uniejecuaux;
+											/*if($rowredglobal[3] == 'IN')
 											{
 												if($rowcxp[11] != ''){$secpresupuestal[] = $rowcxp[11];}
 												else {$secpresupuestal[] = $rowredglobal[0];}
 											}
-											else {$secpresupuestal[] = $rowredglobal[0];}
+											else {$secpresupuestal[] = $rowredglobal[0];}*/
 											if($rowcxp[10] == ''){$vigenciagasto[] = 1;}
 											else {$vigenciagasto[] = $rowcxp[10];}
 											if($rowcxp[1] != '' && $rowcxp[1] != null && $rowcxp[1] != 0)
@@ -2074,12 +2092,13 @@
 											$cx++;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
-											if($rowredglobal[3] == 'IN')
+											$secpresupuestal[] = $uniejecuaux;
+											/*if($rowredglobal[3] == 'IN')
 											{
 												if($rowcxpnom[8] != ''){$secpresupuestal[] = $rowcxpnom[8];}
 												else {$secpresupuestal[] = $rowredglobal[0];}
 											}
-											else {$secpresupuestal[] = $rowredglobal[0];}
+											else {$secpresupuestal[] = $rowredglobal[0];}*/
 											$vigenciagasto[] = 1;
 											if($rowcxpnom[1] != '' && $rowcxpnom[1] != null && $rowcxpnom[1] != 0)
 											{
@@ -2161,12 +2180,13 @@
 											$cx++;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
-											if($rowredglobal[3] == 'IN')
+											$secpresupuestal[] = $uniejecuaux;
+											/*if($rowredglobal[3] == 'IN')
 											{
 												if($rowegreso[12] != ''){$secpresupuestal[] = $rowegreso[12];}
 												else {$secpresupuestal[] = $rowredglobal[0];}
 											}
-											else {$secpresupuestal[] = $rowredglobal[0];}
+											else {$secpresupuestal[] = $rowredglobal[0];}*/
 											if($rowegreso[11] == ''){$vigenciagasto[] = 1;}
 											else {$vigenciagasto[] = $rowegreso[11];}
 											if($rowegreso[2] != '' && $rowegreso[2] != null && $rowegreso[2] != 0)
@@ -2252,12 +2272,13 @@
 											$cx++;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
-											if($rowredglobal[3] == 'IN')
+											$secpresupuestal[] = $uniejecuaux;
+											/*if($rowredglobal[3] == 'IN')
 											{
 												if($rowegresonom[10] != ''){$secpresupuestal[] = $rowegresonom[10];}
 												else  {$secpresupuestal[] = $rowredglobal[0];}
 											}
-											else {$secpresupuestal[] = $rowredglobal[0];}
+											else {$secpresupuestal[] = $rowredglobal[0];}*/
 											$vigenciagasto[] = 1;
 											if($rowegresonom[2] != '' && $rowegresonom[2] != null && $rowegresonom[2] != 0)
 											{
