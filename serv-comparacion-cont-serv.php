@@ -60,6 +60,10 @@
                 //alert(tipo_compro);
 				window.open("cont-buscacomprobantes.php?idCat="+idCat+"&tipo_compro="+tipo_compro+"&num_compro="+num_compro);
 			}
+
+            $(window).load(function () {
+				$('#cargando').hide();
+			});
 		</script>
 
 		<?php
