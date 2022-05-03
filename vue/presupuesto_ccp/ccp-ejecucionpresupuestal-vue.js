@@ -507,8 +507,8 @@ var app = new Vue({
                         
                         this.arbolFuncionamiento.push(ramas);
                     }else{
-                        
-                        resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4]));
+
+                        resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[0] == element[0] && cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4]));
                         if(resultArbolFuente == undefined){
                             
                             if(resultadoBusqueda[6] == 'C'){
@@ -573,6 +573,7 @@ var app = new Vue({
                     
                     var resultadoBusqueda = this.cuentasCcpet.find( cuenta => cuenta[1] === cuentaABuscar );
                     
+                    
                     resultArbol = this.arbolFuncionamiento.find(cuentaArbol => cuentaArbol[0] == resultadoBusqueda[1]);
                     //console.log(this.arbolFuncionamiento);
                     if(resultArbol == undefined){
@@ -614,7 +615,7 @@ var app = new Vue({
                         this.arbolFuncionamiento.push(ramas);
                     }else{
                         
-                        resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4]));
+                        resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[0] == element[0] && cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4]));
                         if(resultArbolFuente == undefined){
                             
                             if(resultadoBusqueda[6] == 'C'){
@@ -724,7 +725,7 @@ var app = new Vue({
                         this.arbolFuncionamiento.push(ramas);
                     }else{
                         
-                        resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4]));
+                        resultArbolFuente = this.arbolFuncionamiento.find(cuentaArbol => (cuentaArbol[0] == element[0] && cuentaArbol[3] == element[1] && cuentaArbol[4] == element[2] && cuentaArbol[5] == element[3] && cuentaArbol[6] == element[4]));
                         if(resultArbolFuente == undefined){
                             
                             if(resultadoBusqueda[6] == 'C'){

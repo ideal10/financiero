@@ -2,6 +2,13 @@
     require_once '../../comun.inc';
 
     //[rubro, fuente, vigencia, tipo_gasto, seccion_presupuestal, medio_pago, vigencia_gasto]
+    /**
+     * It takes a bunch of parameters, and returns a number
+     * 
+     * @param parametros {
+     * 
+     * @return the value of .
+     */
     function saldoPorRubro($parametros){
 
         $linkbd = conectar_v7();
