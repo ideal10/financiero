@@ -77,6 +77,17 @@
 
         /** FINAL DEL CALCULO DEL SALDO ADICION */
 
+        //***REDUCCION */
+
+        $sqlrRed = "SELECT SUM(valor) FROM ccpet_reducciones WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND codigo_vigenciag = '".$parametros['vigencia_gasto']."' AND medio_pago = '".$parametros['medio_pago']."' AND programatico = '".$parametros['programatico']."' AND bpim = '".$parametros['codProyecto']."'";
+
+        $respValorRed = mysqli_query($linkbd, $sqlrRed);
+        $rowValorRed = mysqli_fetch_row($respValorRed);
+
+        $reduccion = $rowValorRed[0];
+
+        /** FINAL DEL CALCULO DEL SALDO REDUCCION */
+
         //***TRASLADO CREDITO */
 
         $sqlrCredito = "SELECT SUM(valor) FROM ccpet_traslados WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND codigo_vigenciag = '".$parametros['vigencia_gasto']."' AND medio_pago = '".$parametros['medio_pago']."' AND programatico = '".$parametros['programatico']."' AND bpim = '".$parametros['codProyecto']."' AND tipo = 'C'";
