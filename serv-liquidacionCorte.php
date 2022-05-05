@@ -1197,7 +1197,7 @@
 									break;							
 	
 									case 5:
-										$sqlServicio = "SELECT $contribucion22, cc, nombre FROM srvservicios WHERE id = '$id_servicio[$x]' ";
+										$sqlServicio = "SELECT $contribucion, cc, nombre FROM srvservicios WHERE id = '$id_servicio[$x]' ";
 										$resServicio = mysqli_query($linkbd,$sqlServicio);
 										$rowServicio = mysqli_fetch_row($resServicio);
 	

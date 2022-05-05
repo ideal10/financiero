@@ -301,16 +301,13 @@
 
 									if($rowAcuerdoPago[0] != '')
 									{
-										$valorCuota = $rowAcuerdoPago[0];
 										$saldoPendiente = $rowAcuerdoPago[1] - $rowAcuerdoPago[2];
 									}
 									else
 									{
-										$valorCuota = 0;
 										$saldoPendiente = 0;
 									}
 
-									echo "<input type='hidden' name='valorCuota[$x]' id='valorCuota[$x]' value='$valorCuota'/>";
 									echo "<input type='hidden' name='saldoPendiente[$x]' id='saldoPendiente[$x]' value='$saldoPendiente'/>";
 
 									$sqlLectura = "SELECT GROUP_CONCAT(lectura_medidor ORDER BY corte DESC SEPARATOR '<->') FROM srvlectura WHERE id_servicio = '1' AND id_cliente = '$rowdet[3]' AND corte <= ".$_POST['idCorte'];
