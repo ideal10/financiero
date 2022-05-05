@@ -81,7 +81,16 @@
 				$observacion = 'MEDICION NORMAL';
 			}
 
-			$valor_ap = $_POST['valorCuota'][$numfac];
+			$valorCuota = 0;
+			$valorCuota += $_POST["servicio$numfac"][1]['7_101'];
+			$valorCuota += $_POST["servicio$numfac"][2]['7_101'];
+			$valorCuota += $_POST["servicio$numfac"][3]['7_101'];
+			
+			$valorCuota = $valorCuota / 100;
+			$valorCuota = ceil($valorCuota);
+			$valorCuota = $valorCuota * 100;
+
+			$valor_ap = $valorCuota;
 			$saldo_ap = $_POST['saldoPendiente'][$numfac];
 
 			$consumott = explode('<->', $_POST['consumocliente'][$numfac]);
