@@ -568,7 +568,12 @@
 
         $valor = $credito - $debito;
 
-        return $valor;
+        $valorFactura = ($valor / 100);
+        $valorFactura = ceil($valorFactura);
+        $valorFactura = $valorFactura * 100;
+        $valorFactura = number_format($valorFactura, 2, ',', '.');	
+
+        return $valorFactura;
     }
 
     function consultaValorServicio($numeroFactura, $idServicio) {
