@@ -489,10 +489,6 @@
 									$vigenciaGasto = $vigenciasDelGasto[1];
 								}
 								
-
-								
-								
-
 								if($row[0] >= 2021){
 									
 									$nrub = str_replace(","," ",buscacuentaccpetgastos($row[1]));
@@ -528,10 +524,11 @@
 								$respCdp = mysqli_query($linkbd_V7, $sqlrCdp);
 								$rowCdp = mysqli_fetch_row($respCdp);
 
-								$tercero = $row[10];
-								if($tercero == ''){
+								/* $tercero = $row[10]; */
+								$tercero = buscatercero($row[7]);
+								/* if($tercero == ''){
 									$tercero = buscatercero($row[7]);
-								}
+								} */
 
 								$consecutivo = $row[0]."".str_pad($row[3], 5, '0', STR_PAD_LEFT);
 								
