@@ -290,8 +290,17 @@
 				$acu_cb_vlrsub = $valorsub_cb;
 				if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
 				{
-					$acu_cb_vlrcontr = ($tarifa_cc * $porcentaje_cc) / 100;
-					$valor_cb = 16 * ($tarifa_cb + $acu_cb_vlrcontr);
+					if($consumo1 > 16) {
+
+						$acu_cb_vlrcontr = ($tarifa_cc * $porcentaje_cc) / 100;
+						$valor_cb = 16 * ($tarifa_cb + $acu_cb_vlrcontr);
+						$cantidad_cc = $consumo1 - 16;
+						$valor_cc = $cantidad_cc * ($tarifa_cb + $acu_cb_vlrcontr);;
+					}
+					else {
+						$acu_cb_vlrcontr = ($tarifa_cc * $porcentaje_cc) / 100;
+						$valor_cb = $consumo1 * ($tarifa_cb + $acu_cb_vlrcontr);
+					}	
 				}
 				else {
 					$acu_cb_vlrcontr = 0;
