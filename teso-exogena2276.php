@@ -418,7 +418,6 @@
 					$sqlr="insert into exogena_cab_2276 (id_exo,fecha,vigencia,descripcion,estado) values ('$idtabla','$fechaf','$_POST[vigencias]', '$_POST[concepto]','S')";
 					if(mysql_query($sqlr,$linkbd))
 					{
-						//$id=mysql_insert_id($linkbd);
 						$id=$idtabla;
 	 					echo"<script>despliegamodalm('visible','3','Se ha almacenado La Exogena con Exito');</script>";
 						$conta=count($_POST[conexogena]);
