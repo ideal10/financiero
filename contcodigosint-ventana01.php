@@ -41,7 +41,7 @@
 			</table>
 			<div class="subpantalla" style="height:86.5%; width:99.6%; overflow-x:hidden;">
 				<?php
-					$sqlr="SELECT codigo,nombre,concepto FROM humvariables ORDER BY codigo";
+					$sqlr="SELECT codigo,nombre,concepto FROM ccpethumvariables ORDER BY codigo";
 					$resp = mysql_query($sqlr,$linkbd);
 					$numero = mysql_num_rows($resp);
 					$co='saludo1a';
