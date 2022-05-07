@@ -240,8 +240,8 @@
 					fputs($Descriptor2,"Concepto;Tipo de documento;N�mero identificaci�n del informado;DV;Primer apellido del informado;Segundo apellido del informado;Primer nombre del informado;Otros nombres del informado;Raz�n social informado;Direcci�n;C�digo dpto;C�digo mcp;Pa�s de residencia o domicilio;Pago o abono en cuenta deducible;Pago o abono en cuenta no deducible;Iva mayor valor del costo o gasto deducible;Iva mayor valor del costo o gasto no deducible;Retenci�n en la fuente practicada en renta;Retenci�n en la fuente asumida en renta;Retenci�n en la fuente practicada IVA r�gimen com�n;Retenci�n en la fuente asumida  IVA r�gimen simplificado;Retenci�n en la fuente practicada IVA no domiciliados;Retenci�n en la fuente practicadas CREE;Retenci�n en la fuente asumidas CREE\r\n");
 					echo "
 					<table class='inicio' align='center' >
-					<tr><td colspan='11' class='titulos'>.: Resultados Busqueda:</td></tr>
-					<tr><td colspan='11' class='saludo3'>Pagos Encontrados: ".($ntr+$ntr2+$ntr3+$ntr4)."</td></tr>
+					<tr><td colspan='12' class='titulos'>.: Resultados Busqueda:</td></tr>
+					<tr><td colspan='12' class='saludo3'>Pagos Encontrados: ".($ntr+$ntr2+$ntr3+$ntr4)."</td></tr>
 					<tr>
 						<td  class='titulos2'>CONCEPTO</td>
 						<td  class='titulos2'>EGRESO</td>
@@ -266,7 +266,7 @@
 						<tr class='$iter'>
 							<td ><input type='text' name='conexogena[]' value='".$_POST[conexogena][$x]."' size='4' onDblClick='despliegamodal3(\"visible\",$x)'></td>
 							<td ><input type='hidden' name='egresos[]' value='".$_POST[egresos][$x]."'>".$_POST[egresos][$x]."</td>
-							<td ><input type='hidden' name='egresos[]' value='".$_POST[egresos][$x]."'>".$_POST[tipo][$x]."</td>
+							<td ><input type='hidden' name='tipo[]' value='".$_POST[tipo][$x]."'>".$_POST[tipo][$x]."</td>
 							<td ><input type='hidden' name='ordenes[]' value='".$_POST[ordenes][$x]."'>".$_POST[ordenes][$x]."</td>
 							<td ><input type='hidden' name='terceros[]' value='".$_POST[terceros][$x]."'>".$_POST[terceros][$x]."</td>
 							<td ><input type='hidden' name='nterceros[]' value='".$_POST[nterceros][$x]."'>".$_POST[nterceros][$x]."</td>
