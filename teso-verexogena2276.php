@@ -181,6 +181,7 @@
 						$_POST[valores][]=$row[8];
 						$_POST[valoresiv][]=$row[9];	 
 						$_POST[estados][]=$row[10];	 
+						$_POST[tipo][]=$row[11];	 
 					}
  				}
  				$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
@@ -244,6 +245,7 @@
 					<tr>
 						<td  class='titulos2'>CONCEPTO</td>
 						<td  class='titulos2'>EGRESO</td>
+						<td  class='titulos2'>TIPO</td>
 						<td  class='titulos2'>ORDEN</td>
 						<td class='titulos2'>DOC TERCERO</td>
 						<td class='titulos2'>TERCERO</td>
@@ -264,6 +266,7 @@
 						<tr class='$iter'>
 							<td ><input type='text' name='conexogena[]' value='".$_POST[conexogena][$x]."' size='4' onDblClick='despliegamodal3(\"visible\",$x)'></td>
 							<td ><input type='hidden' name='egresos[]' value='".$_POST[egresos][$x]."'>".$_POST[egresos][$x]."</td>
+							<td ><input type='hidden' name='egresos[]' value='".$_POST[egresos][$x]."'>".$_POST[tipo][$x]."</td>
 							<td ><input type='hidden' name='ordenes[]' value='".$_POST[ordenes][$x]."'>".$_POST[ordenes][$x]."</td>
 							<td ><input type='hidden' name='terceros[]' value='".$_POST[terceros][$x]."'>".$_POST[terceros][$x]."</td>
 							<td ><input type='hidden' name='nterceros[]' value='".$_POST[nterceros][$x]."'>".$_POST[nterceros][$x]."</td>
@@ -298,7 +301,7 @@
 	 						$conta=count($_POST[conexogena]);
 	 						for($x=0;$x<$conta;$x++)
 	 						{
-	  							$sqlr="insert into exogena_det_2276 (id_exo, concepto, id_egre, id_cxp, fecha, tercero, detalle, valor, retefte,reteiva, tipoegre) values ($_POST[idexo],'".$_POST[conexogena][$x]."','".$_POST[egresos][$x]."','".$_POST[ordenes][$x]."','".$_POST[fechas][$x]."','".$_POST[terceros][$x]."','".$_POST[conceptos][$x]."','".$_POST[valoresb][$x]."','".$_POST[valores][$x]."','".$_POST[valoresiv][$x]."','".$_POST[estados][$x]."')";
+	  							$sqlr="insert into exogena_det_2276 (id_exo, concepto, id_egre, id_cxp, fecha, tercero, detalle, valor, retefte,reteiva, tipoegre, tipo) values ($_POST[idexo],'".$_POST[conexogena][$x]."','".$_POST[egresos][$x]."','".$_POST[ordenes][$x]."','".$_POST[fechas][$x]."','".$_POST[terceros][$x]."','".$_POST[conceptos][$x]."','".$_POST[valoresb][$x]."','".$_POST[valores][$x]."','".$_POST[valoresiv][$x]."','".$_POST[estados][$x]."','".$_POST[tipo][$x]."')";
 	  							mysql_query($sqlr,$linkbd);
 	 						}
 	   						if($_POST[oculto]==3)
