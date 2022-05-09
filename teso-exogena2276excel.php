@@ -906,10 +906,10 @@
 		->setCellValueExplicit ("AE".$xy, utf8_encode(round($row[11])), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("AF".$xy, utf8_encode(round(0)), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("AG".$xy, utf8_encode(round(0)), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("AH".$xy, utf8_encode(round(0)), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("AI".$xy, utf8_encode(round(0)), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("AJ".$xy, utf8_encode(round(0)), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("AK".$xy, utf8_encode(round(0)), PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("AH".$xy, utf8_encode(''), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("AI".$xy, utf8_encode(''), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("AJ".$xy, utf8_encode(''), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("AK".$xy, utf8_encode(''), PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 		$xy++;
 	}
 	
