@@ -240,7 +240,7 @@
 							$sqlr2="SELECT * FROM contexoconceptos_det WHERE estado='S' AND idnum='$row[0]'";
 							$resp2 = mysql_query($sqlr2,$linkbd);
 							$concep=mysql_num_rows($resp2);
-							if($row[3]=='S'){$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";$_POST[lswitch1][$row[0]]=0;}
+							if($row[4]=='S'){$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";$_POST[lswitch1][$row[0]]=0;}
 							else{$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";$_POST[lswitch1][$row[0]]=1;}
 							if($gidcta!="")
 							{

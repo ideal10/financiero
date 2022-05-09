@@ -167,7 +167,7 @@
 					{
 						
 						$_POST['idnum']=selconsecutivo('contexoformatos','idnum');
-						$sqlr="INSERT INTO contexoformatos (idnum,codigo,nombre,monto,estado) VALUES ('".$_POST['idnum']."','".$_POST['codigo']."','".iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$_POST['nombre'])."','".$_POST['monto']."','S')";
+						$sqlr="INSERT INTO contexoformatos (idnum,codigo,nombre,monto,estado) VALUES ('".$_POST['idnum']."','".$_POST['codigo']."','".iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$_POST['nombre'])."','".$_POST['monto']."','S')";echo $sqlr;
 						if (!mysql_query($sqlr,$linkbd))
 						{
 							echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD humvariables, No se pudo ejecutar la petici�n');</script>";
