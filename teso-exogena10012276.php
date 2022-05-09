@@ -316,7 +316,7 @@
 					$arreglo = mysqli_fetch_row($resultado);
 					$opcion = $arreglo[0];
 					
-					$sqlr2="SELECT tesoegresosnomina_det.tipo, tesoegresosnomina_det.ndes, tesoegresosnomina.vigencia, tesoegresosnomina_det.tercero, tesoegresosnomina.id_egreso, tesoegresosnomina.fecha, SUM(tesoegresosnomina_det.valor), tesoegresosnomina.concepto, tesoegresosnomina.estado FROM tesoegresosnomina,tesoegresosnomina_det WHERE tesoegresosnomina.id_egreso=tesoegresosnomina_det.id_egreso and tesoegresosnomina.id_egreso>-1 $crit4 $crit7 $crit10  AND YEAR(tesoegresosnomina.fecha) = '$_POST[vigencias]' and tesoegresosnomina.estado='S' and tesoegresosnomina_det.tipo IN ('DS','SR', 'PR', 'F', 'FS') group by tesoegresosnomina.id_egreso, tesoegresosnomina_det.tipo order by tesoegresosnomina.id_egreso DESC";
+					$sqlr2="SELECT tesoegresosnomina_det.tipo, tesoegresosnomina_det.ndes, tesoegresosnomina.vigencia, tesoegresosnomina_det.tercero, tesoegresosnomina.id_egreso, tesoegresosnomina.fecha, SUM(tesoegresosnomina_det.valor), tesoegresosnomina.concepto, tesoegresosnomina.estado FROM tesoegresosnomina,tesoegresosnomina_det WHERE tesoegresosnomina.id_egreso=tesoegresosnomina_det.id_egreso and tesoegresosnomina.id_egreso>-1 $crit4 $crit7 $crit10  AND YEAR(tesoegresosnomina.fecha) = '$_POST[vigencias]' and tesoegresosnomina.estado='S' and tesoegresosnomina_det.tipo IN ('DS','SR', 'PR', 'F', 'FS') group by tesoegresosnomina.id_egreso, tesoegresosnomina_det.tipo,  tesoegresosnomina_det.tercero,  tesoegresosnomina_det.ndes order by tesoegresosnomina.id_egreso DESC";
 					$resp2 = mysqli_query($linkbd_v7, $sqlr2);
 					$ntr2 = mysqli_num_rows($resp2);
 					
