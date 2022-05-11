@@ -3,7 +3,8 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
+	$linkbd=conectar_bd();
+	$linkbd_v7 = conectar_v7();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
@@ -251,12 +252,16 @@
                 <td style="width:7%">
                 	<select name="vigencias" id="vigencias" style="width:100%;">
       					<option value="">Sel..</option>
-	  						<?php	  
-     							for($x=$vact;$x>=$vact-4;$x--)
-	  							{
-		 							if($x==$_POST[vigencias]){echo "<option value='$x' SELECTED>$x</option>";}
-									else {echo "<option value='$x'>$x</option>";}
-								}
+	  						<?php	
+							  $sqlr="SELECT anio FROM admbloqueoanio WHERE bloqueado='N'";
+							  $res = mysqli_query($linkbd_v7,$sqlr);
+							  while($row=mysqli_fetch_row($res))
+							  {
+								if($row[0]==$_POST['vigencias']){echo "<option value='$row[0]' SELECTED>$row[0]</option>";}
+								else {echo "<option value='$row[0]'>$row[0]</option>";}
+								  
+							  }  
+     							
 	  						?>
       					</select>     
              	</td>

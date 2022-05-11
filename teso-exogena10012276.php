@@ -253,11 +253,15 @@
                 	<select name="vigencias" id="vigencias" style="width:100%;">
       					<option value="">Sel..</option>
 	  						<?php	  
-     							for($x=$vact;$x>=$vact-4;$x--)
-	  							{
-		 							if($x==$_POST['vigencias']){echo "<option value='$x' SELECTED>$x</option>";}
-									else {echo "<option value='$x'>$x</option>";}
-								}
+							  $sqlr="SELECT anio FROM admbloqueoanio WHERE bloqueado='N'";
+							  $res = mysqli_query($linkbd_v7,$sqlr);
+							  while($row=mysqli_fetch_row($res))
+							  {
+								if($row[0]==$_POST['vigencias']){echo "<option value='$row[0]' SELECTED>$row[0]</option>";}
+								else {echo "<option value='$row[0]'>$row[0]</option>";}
+								  
+							  }
+							  
 	  						?>
       					</select>     
              	</td>
