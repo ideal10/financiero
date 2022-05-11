@@ -245,7 +245,7 @@
             	<td class="saludo1" style="width:2.5cm;">No Exogena:</td>
                 <td style="width:8%"><input type="text" id="idexo" name="idexo" value="<?php echo $_POST['idexo']?>" style="width:100%" readonly></td>
                 <td class="saludo1"  style="width:2cm;">Fecha:</td>
-                <td style="width:10%"><input type="text" name="fecha"  value="<?php echo $_POST['fecha']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<a onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px; cursor:pointer"></a></td>
+                <td style="width:10%"><input type="text" name="fecha"  value="<?php echo $_POST['fecha']?>" maxlength="10" onchange="" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<a onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px; cursor:pointer"></a></td>
                 <td class="saludo1"  style="width:2cm;">Concepto:</td>
                 <td style="width:30%"><input type="text" name="concepto" id="concepto" value="<?php echo $_POST['concepto']?>" style="width:100%"/></td>
                 <td class="saludo1"  style="width:3.5cm;">Vigencia Exogena:</td>
@@ -405,7 +405,7 @@
 							<tr class='$iter'>
 							<td ><input type='text' name='conexogena[]' value='$valorExogena' size='4' ></td>
 							<td ><input type='hidden' name='egresos[]' value='$row2[4]'>$row2[4]</td>
-							<td ><input type='hidden' name='ordenes[]' value='$row2[0]'>$row2[0]</td>
+							<td ><input type='hidden' name='ordenes[]' value='$row2[1]'>$row2[0]</td>
 							<td ><input type='hidden' name='terceros[]' value='$documento'>$documento</td>
 							<td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
 							<td ><input type='hidden' name='fechas[]' value='$row2[5]'>$row2[5]</td>
@@ -428,7 +428,7 @@
 							  <tr class='$iter'>
 							 <td ><input type='text' name='conexogena[]' value='$valorExogena' size='4' ></td>
 							 <td ><input type='hidden' name='egresos[]' value='$row2[4]'>$row2[4]</td>
-							 <td ><input type='hidden' name='ordenes[]' value='$row2[0]'>$row2[0]</td>
+							 <td ><input type='hidden' name='ordenes[]' value='$row2[1]'>$row2[0]</td>
 							 <td ><input type='hidden' name='terceros[]' value='$documento'>$documento</td>
 							 <td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
 							 <td ><input type='hidden' name='fechas[]' value='$row2[5]'>$row2[5]</td>
