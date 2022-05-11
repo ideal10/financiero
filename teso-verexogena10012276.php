@@ -170,17 +170,17 @@
 					$resp=mysql_query($sqlr,$linkbd);
  					while($row=mysql_fetch_row($resp))
 					{
-	 					$_POST[conexogena][]=$row[1];
-						$_POST[egresos][]=$row[2];
-						$_POST[ordenes][]=$row[3];
-						$_POST[fechas][]=$row[4];	 
-						$_POST[terceros][]=$row[5];
-						$_POST[nterceros][]=buscatercero($row[5]);
-						$_POST[conceptos][]=$row[6];	 
-						$_POST[valoresb][]=$row[7];	 	 	 	 	 	 
-						$_POST[valores][]=$row[8];
-						$_POST[valoresiv][]=$row[9];	 
-						$_POST[estados][]=$row[10];	 
+	 					$_POST[conexogena][]=$row[2];
+						$_POST[egresos][]=$row[1];
+						$_POST[ordenes][]=$row[4];
+						$_POST[fechas][]=$row[5];	 
+						$_POST[terceros][]=$row[6];
+						$_POST[nterceros][]=buscatercero($row[6]);
+						$_POST[conceptos][]=$row[7];	 
+						$_POST[valoresb][]=$row[8];	 	 	 	 	 	 
+						$_POST[valores][]=$row[9];
+						$_POST[valoresiv][]=$row[10];	 
+						$_POST[estados][]=$row[11];	 
 					}
  				}
  				$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
