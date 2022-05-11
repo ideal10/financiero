@@ -333,7 +333,7 @@
 								</td>
 							</tr>
 							<tr>
-								<td class="tamano01">.: Tipo presupuesto:</td>
+								<td class="tamano01">.: Tipo presupuesto Salarios:</td>
 								<td>
 									<select name="tpresupuesto" id="tpresupuesto" style="width:100%;" onChange="document.form2.submit();" >
 										<?php
@@ -399,6 +399,17 @@
 									</select>
 									&nbsp;<img class="icobut" src="imagenes/ladd.png" title="Crear Centro de Costo" onClick="mypop=window.open('cont-buscacentrocosto.php','','');mypop.focus();"/>&nbsp;<img class="icorot" src="imagenes/reload.png" title="Actualizar Lista Centro de Costo" onClick="document.form2.submit();"/>
 									<input type="hidden" name="nomcc" id="nomcc" value="<?php echo $_POST['nomcc'];?>"/>
+								</td>
+							</tr>
+							<tr>
+								<td class="tamano01">.: Tipo presupuesto Otros Pagos:</td>
+								<td>
+									<select name="tpresupuestoOP" id="tpresupuestoOP" style="width:100%;" onChange="document.form2.submit();" >
+										<option value="">Seleccione ....</option>
+										<option value="F"<?php if($_POST['tpresupuestoOP'] == 'F'){echo" SELECTED";}?>>FUNCIONAMIENTO</option>
+										<option value="I"<?php if($_POST['tpresupuestoOP'] == 'I'){echo" SELECTED";}?>>INVERSION</option>
+										<option value="G"<?php if($_POST['tpresupuestoOP'] == 'G'){echo" SELECTED";}?>>GASTOS COMERCIALIZACI&Oacute;N</option>
+									</select>
 								</td>
 							</tr>
 						</table>
@@ -628,7 +639,8 @@
 					('$idfuncionario','TPRESUPUESTOPARA','".$_POST['tpresupuestop']."','41','$fechaini','0000-00-00','S'),
 					('$idfuncionario','SECCIONPRESUP','".$_POST['secpresupuestal']."','42','$fechaini','0000-00-00','S'),
 					('$idfuncionario','PROGRAMATICO','".$_POST['idprogramatico']."','43','$fechaini','0000-00-00','S'),
-					('$idfuncionario','FUENTEINV','".$_POST['idfuente']."','44','$fechaini','0000-00-00','S')"; 
+					('$idfuncionario','FUENTEINV','".$_POST['idfuente']."','44','$fechaini','0000-00-00','S'),
+					('$idfuncionario','TPRESUPUESTOOTROS','".$_POST['tpresupuestoOP']."','45','$fechaini','0000-00-00','S')"; 
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e = mysqli_error(mysqli_query($linkbd,$sqlr));

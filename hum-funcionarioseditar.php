@@ -254,6 +254,7 @@
 					$_POST['nomprogramatico'] = nombreprogramatico($_POST['idprogramatico']);
 					$_POST['idfuente'] = itemfuncionarios($_POST['idfun'],'44');
 					$_POST['nomfuente'] = nombrefuentecuipo($_POST['idfuente']);
+					$_POST['tpresupuestoOP'] = itemfuncionarios($_POST['idfun'],'45');
 					
 					$sqlr="SELECT id_tercero FROM terceros where cedulanit = '$datos[5]' AND estado = 'S'";
 					$res = mysqli_query($linkbd,$sqlr);
@@ -435,7 +436,7 @@
 								</td>
 							</tr>
 							<tr>
-								<td class="tamano01">.: Tipo presupuesto:</td>
+								<td class="tamano01">.: Tipo presupuesto Salario:</td>
 								<td>
 									<select name="tpresupuesto" id="tpresupuesto" style="width:100%;" onChange="document.form2.submit();" >
 										<option value="">Seleccione ....</option>
@@ -468,6 +469,17 @@
 									</select>
 									&nbsp;<img class="icobut" src="imagenes/ladd.png" title="Crear Centro de Costo" onClick="mypop=window.open('cont-buscacentrocosto.php','','');mypop.focus();"/>&nbsp;<img class="icorot" src="imagenes/reload.png" title="Actualizar Lista Centro de Costo" onClick="document.form2.submit();"/>
 									<input type="hidden" name="nomcc" id="nomcc" value="<?php echo $_POST['nomcc'];?>"/>
+								</td>
+							</tr>
+							<tr>
+								<td class="tamano01">.: Tipo presupuesto Otros Pagos:</td>
+								<td>
+									<select name="tpresupuestoOP" id="tpresupuestoOP" style="width:100%;" onChange="document.form2.submit();" >
+										<option value="">Seleccione ....</option>
+										<option value="F"<?php if($_POST['tpresupuestoOP'] == 'F'){echo" SELECTED";}?>>FUNCIONAMIENTO</option>
+										<option value="I"<?php if($_POST['tpresupuestoOP'] == 'I'){echo" SELECTED";}?>>INVERSION</option>
+										<option value="G"<?php if($_POST['tpresupuestoOP'] == 'G'){echo" SELECTED";}?>>GASTOS COMERCIALIZACI&Oacute;N</option>
+									</select>
 								</td>
 							</tr>
 						</table>
@@ -635,7 +647,7 @@
 				if($_POST['oculto'] == 2)
 				{
 					unset($bdatos,$bfechas,$bids);
-					for($xx = 1; $xx <= 44; $xx++)
+					for($xx = 1; $xx <= 45; $xx++)
 					{
 						$bdatos[$xx] = itemfuncionarios($_POST['idfun'],"$xx");
 						$bfechas[$xx] = fechasfuncionarios($_POST['idfun'],"$xx");
@@ -1008,6 +1020,14 @@
 						$sqlr = "UPDATE hum_funcionarios SET fechasal = '".$_POST['fechamodi']."', estado = 'N' WHERE codrad = '$bids[44]'";
 						mysqli_query($linkbd,$sqlr);
 						$sqlr = "INSERT INTO hum_funcionarios (codfun, item, descripcion, valor, fechain, fechasal, estado) VALUES ('".$_POST['idfun']."', 'FUENTEINV', '".$_POST['idfuente']."', '44', '".$_POST['fechamodi']."', '0000-00-00', 'S')";
+						mysqli_query($linkbd,$sqlr);
+						$bsave = 1;
+					}
+					if($_POST['tpresupuestoOP'] != $bdatos[45])
+					{
+						$sqlr = "UPDATE hum_funcionarios SET fechasal = '".$_POST['fechamodi']."', estado = 'N' WHERE codrad = '$bids[45]'";
+						mysqli_query($linkbd,$sqlr);
+						$sqlr = "INSERT INTO hum_funcionarios (codfun, item, descripcion, valor, fechain, fechasal, estado) VALUES ('".$_POST['idfun']."', 'TPRESUPUESTOOTROS', '".$_POST['tpresupuestoOP']."', '45', '".$_POST['fechamodi']."', '0000-00-00', 'S')";
 						mysqli_query($linkbd,$sqlr);
 						$bsave = 1;
 					}

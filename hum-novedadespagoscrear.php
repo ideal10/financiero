@@ -11,6 +11,7 @@
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
+
 <html lang="es">
 	<head>
 		<meta charset="utf-8">
@@ -486,6 +487,22 @@
 								else {$_POST['tpresu2'][] = '';}
 							}
 							else {$_POST['tpresu2'][] = '';}
+							$tipopres3 = itemfuncionarios($codfun[$x],'45');
+							if($vincula1 == 'P')
+							{
+								if($tipopres3 == 'F'){$_POST['tpresu3'][] = 'F';}
+								elseif($tipopres3 == 'I'){$_POST['tpresu3'][] = 'IN';}
+								elseif($tipopres3 == 'G'){$_POST['tpresu3'][] = 'CP';}
+								else {$_POST['tpresu3'][] = '';}
+							}
+							elseif($vincula1 == 'T')
+							{
+								if($tipopres3 == 'F'){$_POST['tpresu3'][] = 'FT';}
+								elseif($tipopres3 == 'I'){$_POST['tpresu3'][] = 'IT';}
+								elseif($tipopres3 == 'G'){$_POST['tpresu3'][] = 'CT';}
+								else {$_POST['tpresu3'][] = '';}
+							}
+							else {$_POST['tpresu3'][] = '';}
 						}
 					}
 					$_POST['lfuncionarios'] = '';
@@ -510,43 +527,40 @@
 				{
 					switch($_POST['variablepago'])
 					{
-						case '01':	$sqlr="SELECT codfun, GROUP_CONCAT(descripcion ORDER BY CONVERT(valor, SIGNED INTEGER) SEPARATOR '<->')
-									FROM hum_funcionarios
-									WHERE (item = 'VALESCALA') AND codfun = '".$_POST['codfun']."' AND estado = 'S'
-									GROUP BY codfun";
-									$resp2 = mysqli_query($linkbd,$sqlr);
-									$row2 = mysqli_fetch_row($resp2);
-									$_POST['salbasico'] = $row2[1];
-									$vlectura = "readonly";
-									break;
-						case '04':	$sqlr="SELECT codfun, GROUP_CONCAT(descripcion ORDER BY CONVERT(valor, SIGNED INTEGER) SEPARATOR '<->')
-									FROM hum_funcionarios
-									WHERE (item = 'VALESCALA') AND codfun = '".$_POST['codfun']."' AND estado = 'S'
-									GROUP BY codfun";
-									$resp2 = mysqli_query($linkbd,$sqlr);
-									$row2 = mysqli_fetch_row($resp2);
-									$salbasico = $row2[1];
-									$sqlr="SELECT alimentacion, balimentacion FROM admfiscales WHERE vigencia = '".$_POST['vigencia']."'";
-									$resp = mysqli_query($linkbd,$sqlr);
-									$row = mysqli_fetch_row($resp);
-									if($salbasico <= $row[1]){$_POST['salbasico'] = $row[0];}
-									else{$_POST['salbasico'] = 0;}
-									$vlectura = "readonly";
-									break;
-						case '05':	$sqlr="SELECT codfun, GROUP_CONCAT(descripcion ORDER BY CONVERT(valor, SIGNED INTEGER) SEPARATOR '<->')
-									FROM hum_funcionarios
-									WHERE (item = 'VALESCALA') AND codfun = '".$_POST['codfun']."' AND estado = 'S'
-									GROUP BY codfun";
-									$resp2 = mysqli_query($linkbd,$sqlr);
-									$row2 = mysqli_fetch_row($resp2);
-									$salbasico = $row2[1];
-									$sqlr = "SELECT transporte, btransporte FROM admfiscales WHERE vigencia = '".$_POST['vigencia']."'";
-									$resp = mysqli_query($linkbd,$sqlr);
-									$row = mysqli_fetch_row($resp);
-									if($salbasico <= $row[1]){$_POST['salbasico'] = $row[0];}
-									else{$_POST['salbasico'] = 0;}
-									$vlectura = "readonly";
-									break;
+						case '01':
+						{
+							$sqlr=" SELECT codfun, GROUP_CONCAT(descripcion ORDER BY CONVERT(valor, SIGNED INTEGER) SEPARATOR '<->') FROM hum_funcionarios WHERE (item = 'VALESCALA') AND codfun = '".$_POST['codfun']."' AND estado = 'S' GROUP BY codfun";
+							$resp2 = mysqli_query($linkbd,$sqlr);
+							$row2 = mysqli_fetch_row($resp2);
+							$_POST['salbasico'] = $row2[1];
+							$vlectura = "readonly";
+						}break;
+						case '04':
+						{
+							$sqlr="SELECT codfun, GROUP_CONCAT(descripcion ORDER BY CONVERT(valor, SIGNED INTEGER) SEPARATOR '<->') FROM hum_funcionarios WHERE (item = 'VALESCALA') AND codfun = '".$_POST['codfun']."' AND estado = 'S' GROUP BY codfun";
+								$resp2 = mysqli_query($linkbd,$sqlr);
+							$row2 = mysqli_fetch_row($resp2);
+							$salbasico = $row2[1];
+							$sqlr="SELECT alimentacion, balimentacion FROM admfiscales WHERE vigencia = '".$_POST['vigencia']."'";
+							$resp = mysqli_query($linkbd,$sqlr);
+							$row = mysqli_fetch_row($resp);
+							if($salbasico <= $row[1]){$_POST['salbasico'] = $row[0];}
+							else{$_POST['salbasico'] = 0;}
+							$vlectura = "readonly";
+						}break;
+						case '05':
+						{
+							$sqlr="SELECT codfun, GROUP_CONCAT(descripcion ORDER BY CONVERT(valor, SIGNED INTEGER) SEPARATOR '<->') FROM hum_funcionarios WHERE (item = 'VALESCALA') AND codfun = '".$_POST['codfun']."' AND estado = 'S' GROUP BY codfun";
+							$resp2 = mysqli_query($linkbd,$sqlr);
+							$row2 = mysqli_fetch_row($resp2);
+							$salbasico = $row2[1];
+							$sqlr = "SELECT transporte, btransporte FROM admfiscales WHERE vigencia = '".$_POST['vigencia']."'";
+							$resp = mysqli_query($linkbd,$sqlr);
+							$row = mysqli_fetch_row($resp);
+							if($salbasico <= $row[1]){$_POST['salbasico'] = $row[0];}
+							else{$_POST['salbasico'] = 0;}
+							$vlectura = "readonly";
+						}break;
 						default:	$_POST['salbasico'] = 0;
 					}
 				}
@@ -731,7 +745,7 @@
 			</table>
 			<div class="subpantalla" style="height:45%; width:99.6%; overflow-x:hidden;">
 				<table class="inicio" width="99%">
-					<tr><td class="titulos" colspan="21">Funcionarios agregados</td></tr>
+					<tr><td class="titulos" colspan="22">Funcionarios agregados</td></tr>
 					<tr>
 						<td class="titulos2" style="width:4%">No</td>
 						<td class="titulos2" style="width:4%">Tipo</td>
@@ -743,6 +757,7 @@
 						<td class="titulos2">SecPre</td>
 						<td class="titulos2">Presu1</td>
 						<td class="titulos2">Presu2</td>
+						<td class="titulos2">Presu3</td>
 						<td class="titulos2" style="width:3%">SE</td>
 						<td class="titulos2" style="width:3%">SR</td>
 						<td class="titulos2" style="width:3%">PE</td>
@@ -844,6 +859,7 @@
 							<input type='hidden' name='vvdias[]' value='".$_POST['vvdias'][$x]."'>
 							<input type='hidden' name='tpresu1[]' value='".$_POST['tpresu1'][$x]."'>
 							<input type='hidden' name='tpresu2[]' value='".$_POST['tpresu2'][$x]."'>
+							<input type='hidden' name='tpresu3[]' value='".$_POST['tpresu3'][$x]."'>
 							<input type='hidden' name='secpresu[]' value='".$_POST['secpresu'][$x]."'>
 							";
 							if($_POST['vtipopago'][$x] == $_POST['variablepago'])
@@ -881,6 +897,8 @@
 							else {$estilo1 = '';}
 							if($_POST['tpresu2'][$x] == ''){$estilo2 = 'background-color:red';}
 							else {$estilo2 = '';}
+							if($_POST['tpresu3'][$x] == ''){$estilo3 = 'background-color:red';}
+							else {$estilo3 = '';}
 							echo"
 							<tr class='$co' $columvisual>
 								<td style='text-align:right;'>".($x+1)."&nbsp;</td>
@@ -897,6 +915,7 @@
 								<td style='text-align:center;$estilo'>".$_POST['secpresu'][$x]."&nbsp;</td>
 								<td style='text-align:center;$estilo1'>".$_POST['tpresu1'][$x]."&nbsp;</td>
 								<td style='text-align:center;$estilo2'>".$_POST['tpresu2'][$x]."&nbsp;</td>
+								<td style='text-align:center;$estilo3'>".$_POST['tpresu3'][$x]."&nbsp;</td>
 								
 								<td><div class='rcheck2'><input type='checkbox' id='vpsecheck$x' name='vpsecheck$x' value='".$_POST["vpsecheck$x"]."' ".$_POST["vpsecheck$x"]." onClick=\"cambiocheck('vpse','$x');\"><label for='vpsecheck$x'></label><div></td>
 								<td><div class='rcheck2'><input type='checkbox' id='vpsrcheck$x' name='vpsrcheck$x' value='".$_POST["vpsrcheck$x"]."' ".$_POST["vpsrcheck$x"]." onClick=\"cambiocheck('vpsr','$x');\"><label for='vpsrcheck$x'></label><div></td>
@@ -933,7 +952,7 @@
 						$conid = selconsecutivo('hum_novedadespagos','id');
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['vfecha'][$x],$fecha);
 						$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
-						$sqlr="INSERT INTO hum_novedadespagos (id, codigo, fecha, mes, vigencia, tipo, descripcion, idfun, documento, nombrefun, valorb, dias, valord, pse, psr, ppe, ppr, parl, pccf, picbf, psena, pitec, pesap, codpre, estado, secpresu, tippresu1, tippresu2) VALUES ('$conid', '".$_POST['codigo']."', '$fechaf', '".$_POST['vmes'][$x]."', '".$_POST['vvigencia'][$x]."', '".$_POST['vtipopago'][$x]."', '".$_POST['vdescrip'][$x]."', '".$_POST['vidfun'][$x]."', '".$_POST['vdocum'][$x]."', '".$_POST['vnombre'][$x]."', '".$_POST['vvbasico'][$x]."', '".$_POST['vdias'][$x]."', '".$_POST['vvdias'][$x]."', '".$_POST['vpse'][$x]."', '".$_POST['vpsr'][$x]."', '".$_POST['vppe'][$x]."', '".$_POST['vppr'][$x]."', '".$_POST['vparl'][$x]."', '".$_POST['vpccf'][$x]."', '".$_POST['vpicbf'][$x]."', '".$_POST['vpsena'][$x]."', '".$_POST['vpitec'][$x]."', '".$_POST['vpesap'][$x]."', '0', 'S', '".$_POST['secpresu'][$x]."', '".$_POST['tpresu1'][$x]."', '".$_POST['tpresu2'][$x]."')";
+						$sqlr="INSERT INTO hum_novedadespagos (id, codigo, fecha, mes, vigencia, tipo, descripcion, idfun, documento, nombrefun, valorb, dias, valord, pse, psr, ppe, ppr, parl, pccf, picbf, psena, pitec, pesap, codpre, estado, secpresu, tippresu1, tippresu2, tippresu3) VALUES ('$conid', '".$_POST['codigo']."', '$fechaf', '".$_POST['vmes'][$x]."', '".$_POST['vvigencia'][$x]."', '".$_POST['vtipopago'][$x]."', '".$_POST['vdescrip'][$x]."', '".$_POST['vidfun'][$x]."', '".$_POST['vdocum'][$x]."', '".$_POST['vnombre'][$x]."', '".$_POST['vvbasico'][$x]."', '".$_POST['vdias'][$x]."', '".$_POST['vvdias'][$x]."', '".$_POST['vpse'][$x]."', '".$_POST['vpsr'][$x]."', '".$_POST['vppe'][$x]."', '".$_POST['vppr'][$x]."', '".$_POST['vparl'][$x]."', '".$_POST['vpccf'][$x]."', '".$_POST['vpicbf'][$x]."', '".$_POST['vpsena'][$x]."', '".$_POST['vpitec'][$x]."', '".$_POST['vpesap'][$x]."', '0', 'S', '".$_POST['secpresu'][$x]."', '".$_POST['tpresu1'][$x]."', '".$_POST['tpresu2'][$x]."', '".$_POST['tpresu3'][$x]."')";
 						mysqli_query($linkbd,$sqlr);
 					}
 					echo "<script>despliegamodalm('visible','1','Se ha almacenado con Éxito');</script>";

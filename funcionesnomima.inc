@@ -1,4 +1,28 @@
 <?php
+	function terceroparafiscal ($codigo,$vigencia)
+	{
+		$linkbd = conectar_v7();
+		$sqlr = "SELECT cajacompensacion, icbf, sena, iti, esap, arp FROM humparametrosliquida";
+		$res = mysqli_query($linkbd, $sqlr);
+		$row = mysqli_fetch_row($res);
+		switch($codigo)
+		{
+			case $row[0]: $vpara = 'cajas'; break;//CCF
+			case $row[1]: $vpara = 'icbf'; break;//icbf
+			case $row[2]: $vpara = 'sena'; break;//sena
+			case $row[3]: $vpara = 'iti'; break;//institutos tecnicos
+			case $row[4]: $vpara = 'esap'; break;//esap
+			case $row[5]: $vpara = 'indiceinca'; break;//arl
+			default:$vpara = '';//otro codigo que no es parafiscal
+		}
+		if ($vpara != '' && $vigencia !='')
+		{
+			$sqlr = "SELECT $vpara FROM admfiscales WHERE vigencia = '$vigencia'";
+			$res = mysqli_query($linkbd, $sqlr);
+			$row = mysqli_fetch_row($res);
+			return $row[0];
+		}
+	}
 	function traercuentapresu2($tipo,$cc,$vigencia)//ANTIGUO PRESUPUESTO
 	{
 		$linkbd = conectar_v7();
