@@ -53,7 +53,7 @@
 				<td class='saludo1' width='70%'>
 				<ol id="lista2">
 					<li onClick="location.href='cont-codigosintbuscar.php'" style="cursor:pointer">Columnas 2276</li>
-					<li onClick="location.href='teso-exogena10012276.php'" style="cursor:pointer">Formato Ex&oacute;gena 1001 - 2276</li>
+					<li onClick="location.href='teso-exogena10012276.php'" style="cursor:pointer">Formato Ex&oacute;gena 1001 - Parafiscales</li>
 					<li onClick="location.href='teso-exogena1001.php'" style="cursor:pointer">Formato Ex&oacute;gena 1001</li>
 					
 					<li onClick="location.href='teso-exogena1009.php'" style="cursor:pointer">Formato Ex&oacute;gena 1009</li>
