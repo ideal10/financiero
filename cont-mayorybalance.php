@@ -272,6 +272,7 @@ session_start();
 							$pctasb["$row[0]"][1]=0;
 							$pctasb["$row[0]"][2]=0;
 							$pctasb["$row[0]"][3]=0;
+							$pctasb["$row[0]"][4]=0;
  						}
 						mysql_free_result($rescta);
 						for($mini=$_POST[periodo1];$mini<=$_POST[periodo2];$mini++)
@@ -287,6 +288,7 @@ session_start();
 								$pctasb[$k][1]=0;
 								$pctasb[$k][2]=0;
 								$pctasb[$k][3]=0;	
+								$pctasb[$k][4]=0;	
 							}
 							//unset($pctas);
 							//unset($pctasb);
@@ -307,8 +309,8 @@ session_start();
 							$fechafa2=date('Y-m-d',$fechafa2-((24*60*60)));
 							$mesinicial="CONCAT(YEAR(fecha),'-',MONTH(fecha))";
 							$mesinicial="CONCAT(YEAR(fecha),'-',MONTH(fecha))";
-  							echo "<table class='inicio'><tr><td colspan='6' class='titulos'>Balance de Prueba MES: $mini - $mf   $_POST[fecha] $_POST[fecha2]</td></tr>";
-  							echo "<tr><td class='titulos2'>Codigo</td><td class='titulos2'>Cuenta</td><td class='titulos2'>Saldo Anterior</td><td class='titulos2'>Debito</td><td class='titulos2'>Credito</td><td class='titulos2'>Saldo Final</td></tr>";
+  							echo "<table class='inicio'><tr><td colspan='8' class='titulos'>Balance de Prueba MES: $mini - $mf   $_POST[fecha] $_POST[fecha2]</td></tr>";
+  							echo "<tr><td class='titulos2'>Codigo</td><td class='titulos2'>Cuenta</td><td class='titulos2'>Saldo Anterior deb</td><td class='titulos2'>Saldo Anterior cred</td><td class='titulos2'>Debito</td><td class='titulos2'>Credito</td><td class='titulos2'>Saldo Final Deb</td><td class='titulos2'>Saldo Final Cred</td></tr>";
     						$tam=$niveles[$_POST[nivel]-1];
 							//$crit1=" and left(cuenta,$tam)>='$_POST[cuenta1]' and left(cuenta,$tam)<='$_POST[cuenta2]' ";
 
@@ -354,7 +356,7 @@ session_start();
 								//**** SALDO INICIAL ***
 								$sqlr3="SELECT DISTINCT
 								SUBSTR(comprobante_det.cuenta,1,$tam),
-								sum(comprobante_det.valdebito)-
+								sum(comprobante_det.valdebito),
 								sum(comprobante_det.valcredito)
      							FROM comprobante_det, comprobante_cab
     							WHERE  comprobante_cab.tipo_comp = comprobante_det.tipo_comp
@@ -372,6 +374,7 @@ session_start();
 								{
 									$pctasb["$row[0]"][0]=$row[0];
 									$pctasb["$row[0]"][1]=$row[1];
+									$pctasb["$row[0]"][4]=$row[2];
  								}
 								//*******MOVIMIENTOS PREVIOS PERIODO
 								if($fechafa2>='2018-01-01')
@@ -379,7 +382,7 @@ session_start();
 									$fecini='2018-01-01';
 									$sqlr3="SELECT DISTINCT
 									SUBSTR(comprobante_det.cuenta,1,$tam),
-									sum(comprobante_det.valdebito)-
+									sum(comprobante_det.valdebito),
 									sum(comprobante_det.valcredito)
 									FROM comprobante_det, comprobante_cab
 									WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
@@ -404,6 +407,7 @@ session_start();
 									{
 										$pctasb["$row[0]"][0]=$row[0];
 										$pctasb["$row[0]"][1]+=$row[1]; 
+										$pctasb["$row[0]"][4]+=$row[2]; 
 									} 
 								}
 								for ($y=0;$y<$_POST[nivel];$y++)
@@ -424,13 +428,14 @@ session_start();
 												$pctasb["$ncuenta"][1]+=$pctasb[$k][1];
 												$pctasb["$ncuenta"][2]+=$pctasb[$k][2];
 												$pctasb["$ncuenta"][3]+=$pctasb[$k][3];
+												$pctasb["$ncuenta"][4]+=$pctasb[$k][4];
 												//echo "<br>N:".$niveles[$y-1]." : cuenta:".$k." NC:".$ncuenta."  ".$pctasb["$ncuenta"][1]."  ".$pctasb["$ncuenta"][2]."  ".$pctasb["$ncuenta"][3];	
 	  										}
 	 									}
 	   									$k++;
 									}
  								}
-								$sqlr="create  temporary table usr_session (id int(11),cuenta varchar(20),nombrecuenta varchar(100),saldoinicial double,debito double,credito double,saldofinal double)";
+								$sqlr="create  temporary table usr_session (id int(11),cuenta varchar(20),nombrecuenta varchar(100),saldoinicialdeb double, saldoinicialcred double,debito double,credito double,saldofinalcred double, saldofinaldeb double)";
 								mysql_query($sqlr,$linkbd);
 								$i=1;
 								$sqlr="delete from usr_session";
@@ -439,9 +444,16 @@ session_start();
 								{
 									if($pctasb[$k][0]!=' ' && ($pctasb[$k][1]<0 || $pctasb[$k][1]>0) || ($pctasb[$k][2]<0 || $pctasb[$k][2]>0) || ($pctasb[$k][3]<0 || $pctasb[$k][3]>0))
 									{
-										$saldofinal=$pctasb[$k][1]+$pctasb[$k][2]-$pctasb[$k][3];
+										$saldofinal=$pctasb[$k][1]-$pctasb[$k][4]+$pctasb[$k][2]-$pctasb[$k][3];
+										$saldofinalCred = 0;
+										$saldofinalDeb = 0;
+										if($saldofinal<0){
+											$saldofinalCred = $saldofinal*(-1);
+										}else{
+											$saldofinalDeb = $saldofinal;
+										}
 										$nomc=existecuentanicsp($pctasb[$k][0]);
-										$sqlr="insert into usr_session (id,cuenta,nombrecuenta,saldoinicial,debito,credito,saldofinal) values($i,'".$pctasb[$k][0]."','".$nomc."',".$pctasb[$k][1].",".$pctasb[$k][2].",".$pctasb[$k][3].",".$saldofinal.")";
+										$sqlr="insert into usr_session (id,cuenta,nombrecuenta,saldoinicialdeb, saldoinicialcred,debito,credito,saldofinaldeb,saldofinalcred) values($i,'".$pctasb[$k][0]."','".$nomc."',".$pctasb[$k][1].",".$pctasb[$k][4].",".$pctasb[$k][2].",".$pctasb[$k][3].",".$saldofinalDeb.",".$saldofinalCred.")";
 										mysql_query($sqlr,$linkbd);
 										//echo "<br>".$sqlr;
 										$i+=1;
@@ -450,10 +462,12 @@ session_start();
 								}
 								$sqlr="SELECT *from usr_session order by cuenta";
 								$res=mysql_query($sqlr,$linkbd);
-								$_POST[tsaldoant]=0;
+								$_POST[tsaldoantdeb]=0;
+								$_POST[tsaldoantcred]=0;
 								$_POST[tdebito]=0;
 								$_POST[tcredito]=0;
-								$_POST[tsaldofinal]=0;
+								$_POST[tsaldofinaldeb]=0;
+								$_POST[tsaldofinalcred]=0;
 	 
 								$namearch="archivos/".$_SESSION[usuario]."balanceprueba-nivel$_POST[nivel].csv";
 								$Descriptor1 = fopen($namearch,"w+"); 
@@ -477,10 +491,12 @@ session_start();
 										$negrilla=" "; 
 										$puntero="style=\"cursor: hand\" ";
 										$dobleclick="ondblclick='direccionaCuentaGastos(this)'";			  
-										$_POST[tsaldoant]+=$row[3];
-										$_POST[tdebito]+=$row[4];
-										$_POST[tcredito]+=$row[5];			  
-										$_POST[tsaldofinal]+=$row[6];			  	
+										$_POST[tsaldoantdeb]+=$row[3];
+										$_POST[tsaldoantcred]+=$row[4];
+										$_POST[tdebito]+=$row[5];
+										$_POST[tcredito]+=$row[6];			  
+										$_POST[tsaldofinaldeb]+=$row[7];			  	
+										$_POST[tsaldofinalcred]+=$row[8];			  	
 									}
 									echo "
 										<tr class='$co' $puntero $dobleclick>
@@ -490,17 +506,28 @@ session_start();
 											<td $negrilla align='right'>".number_format($row[4],2,".",",")."</td>
 											<td $negrilla align='right'>".number_format($row[5],2,".",",")."</td>
 											<td $negrilla align='right'>".number_format($row[6],2,".",",")."</td>
+											<td $negrilla align='right'>".number_format($row[7],2,".",",")."</td>
+											<td $negrilla align='right'>".number_format($row[8],2,".",",")."</td>
 										</tr>";
-	 									echo "<input type='hidden' name='dcuentas[]' value= '$row[1]'> <input type='hidden' name='dncuentas[]' value= '$row[2]'><input type='hidden' name='dsaldoant[]' value= '$row[3]'> <input type='hidden' name='ddebitos[]' value= '$row[4]'> <input type='hidden' name='dcreditos[]' value= '$row[5]'><input type='hidden' name='dsaldo[]' value= '$row[6]'></tr>" ;
+	 									echo "<input type='hidden' name='dcuentas[]' value= '$row[1]'> <input type='hidden' name='dncuentas[]' value= '$row[2]'><input type='hidden' name='dsaldoantdeb[]' value= '$row[3]'><input type='hidden' name='dsaldoantcred[]' value= '$row[4]'> <input type='hidden' name='ddebitos[]' value= '$row[5]'> <input type='hidden' name='dcreditos[]' value= '$row[6]'><input type='hidden' name='dsaldodeb[]' value= '$row[7]'><input type='hidden' name='dsaldocred[]' value= '$row[8]'></tr>" ;
 	 
-	  								fputs($Descriptor1,$row[1].";".$row[2].";".number_format($row[3],2,",","").";".number_format($row[4],2,",","").";".number_format($row[5],2,",","").";".number_format($row[6],2,",","")."\r\n");
+	  								fputs($Descriptor1,$row[1].";".$row[2].";".number_format($row[3],2,",","").";".number_format($row[4],2,",","").";".number_format($row[5],2,",","").";".number_format($row[6],2,",","").";".number_format($row[7],2,",","").";".number_format($row[8],2,",","")."\r\n");
 									$aux=$co;
 									$co=$co2;
 									$co2=$aux;
 									$i=1+$i;
   								}
 								fclose($Descriptor1);
-  								echo "<tr class='$co'><td colspan='2'></td><td class='$co' align='right'>".number_format($_POST[tsaldoant],2,".",",")."<input type='hidden' name='tsaldoant' value= '$_POST[tsaldoant]'></td><td class='$co' align='right'>".number_format($_POST[tdebito],2,".",",")."<input type='hidden' name='tdebito' value= '$_POST[tdebito]'></td><td class='$co' align='right'>".number_format($_POST[tcredito],2,".",",")."<input type='hidden' name='tcredito' value= '$_POST[tcredito]'></td><td class='$co' align='right'>".number_format($_POST[tsaldofinal],2,".",",")."<input type='hidden' name='tsaldofinal' value= '$_POST[tsaldofinal]'></td></tr>";  
+  								echo "<tr class='$co'>
+								  		<td colspan='2'></td>
+										<td class='$co' align='right'>".number_format($_POST['tsaldoantdeb'],2,".",",")."<input type='hidden' name='tsaldoantdeb' value= '$_POST[tsaldoantdeb]'><td class='$co' align='right'>".number_format($_POST['tsaldoantcred'],2,".",",")."<input type='hidden' name='tsaldoantcred' value= '$_POST[tsaldoantcred]'></td>
+										<td class='$co' align='right'>".number_format($_POST['tdebito'],2,".",",")."<input type='hidden' name='tdebito' value= '$_POST[tdebito]'></td>
+										<td class='$co' align='right'>".number_format($_POST['tcredito'],2,".",",")."<input type='hidden' name='tcredito' value= '$_POST[tcredito]'></td>
+										<td class='$co' align='right'>".number_format($_POST['tsaldofinaldeb'],2,".",",")."<input type='hidden' name='tsaldofinaldeb' value= '$_POST[tsaldofinaldeb]'>
+										</td>
+										<td class='$co' align='right'>".number_format($_POST['tsaldofinalcred'],2,".",",")."<input type='hidden' name='tsaldofinalcred' value= '$_POST[tsaldofinalcred]'>
+										</td>
+									</tr>";  
 						}
 						$horafin=date('h:i:s');	
 						echo "<DIV class='ejemplo'>INICIO:$horaini FINALIZO: $horafin</DIV> <script>document.getElementById('divcarga').style.display='none';</script>";
