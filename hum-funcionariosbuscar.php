@@ -3,6 +3,7 @@
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
+	require 'funcionesnomima.inc';
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -203,7 +204,7 @@
 					echo "
 					<table class='inicio' align='center' >
 						<tr>
-							<td colspan='6' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='10' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 									<option value='10'"; if ($_POST['renumres'] == '10'){echo 'selected';} echo ">10</option>
@@ -215,7 +216,7 @@
 								</select>
 							</td>
 						</tr>
-						<tr><td colspan='7'>Funcionarios Encontrados: ".$_POST['numtop']."</td></tr>
+						<tr><td colspan='11'>Funcionarios Encontrados: ".$_POST['numtop']."</td></tr>
 						<tr>
 							<td class='titulos2' style='width:5%'>ID</td>
 							<td class='titulos2' style='width:8%'>DOCUMENTO</td>
@@ -223,6 +224,10 @@
 							<td class='titulos2'>CARGO</td>
 							<td class='titulos2' style='width:18%'>CENTRO DE COSTO</td>
 							<td class='titulos2' style='width:8%'>VALOR ESCALA</td>
+							<td class='titulos2' style='width:5%'>VINCULACION</td>
+							<td class='titulos2' style='width:5%'>PRESU1</td>
+							<td class='titulos2' style='width:5%'>PRESU2</td>
+							<td class='titulos2' style='width:5%'>PRESU3</td>
 							<td class='titulos2' style='width:5%;text-align:center;'>ESTADO</td>
 							
 						</tr>";	
@@ -243,15 +248,23 @@
 							else {$estilo = "";}
 						}
 						else {$estilo = "";}
+						$tipovincu = itemfuncionarios($row[0],'28');
+						$tipopres1 = itemfuncionarios($row[0],'30');
+						$tipopres2 = itemfuncionarios($row[0],'41');
+						$tipopres3 = itemfuncionarios($row[0],'45');
 						echo "
 						<tr class='$iter' style='text-transform:uppercase;$estilo' onDblClick=\"verUltimaPos('$idcta', '$numfil', '$filtro')\" >
-							<td class='icoop'>$row[0]</td>
-							<td class='icoop'>$datos[2]</td>
-							<td class='icoop'>$datos[3]</td>
-							<td class='icoop'>$datos[0]</td>
-							<td class='icoop'>$datos[4]</td>
-							<td class='icoop' style='text-align:right;'>$".number_format($datos[1],0,',','.')."</td>
-							<td class='icoop' style='text-align:center;'><img $imgsem style='width:20px'/> </td>
+							<td>$row[0]</td>
+							<td>$datos[2]</td>
+							<td>$datos[3]</td>
+							<td>$datos[0]</td>
+							<td>$datos[4]</td>
+							<td style='text-align:right;'>$".number_format($datos[1],0,',','.')."</td>
+							<td style='text-align:center;'>$tipovincu</td>
+							<td style='text-align:center;'>$tipopres1</td>
+							<td style='text-align:center;'>$tipopres2</td>
+							<td style='text-align:center;'>$tipopres3</td>
+							<td style='text-align:center;'><img $imgsem style='width:20px'/> </td>
 						</tr>";
 						$aux = $iter;
 						$iter = $iter2;

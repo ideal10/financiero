@@ -24,7 +24,7 @@
 		<script>
 			function verUltimaPos(idcta)
 			{
-				//location.href="hum-novedadespagoseditar.php?codig="+idcta;
+				location.href="hum-novedadespagoseditar.php?codig="+idcta;
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{

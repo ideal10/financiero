@@ -96,8 +96,7 @@
 			function funcionmensaje()
 			{
 				var codi = document.form2.codigo.value;
-				//document.location.href = "hum-novedadespagoseditar.php?codig=" + codi;
-				document.location.href = "hum-novedadespagoscrear.php";
+				document.location.href = "hum-novedadespagoseditar.php?codig=" + codi;
 			}
 			function respuestaconsulta(pregunta)
 			{
@@ -614,15 +613,15 @@
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row = mysqli_fetch_row($resp))
 								{
-									if(in_array($row[0], $vtiponum)){$vartip = "S";}
-									else{$vartip = "N";}
+									if(in_array($row[0], $_POST['vtipopago'])){$vartip = "background-color:yellowgreen;";}
+									else{$vartip = "";}
 									if($row[0] == $_POST['variablepago'])
 									{
-										if($vartip == "N"){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
+										echo "<option value='$row[0]' SELECTED style='$vartip'>$row[0] - $row[1]</option>";
 									}
 									else 
 									{
-										if($vartip == "N"){echo "<option value='$row[0]' >$row[0] - $row[1]</option>";}
+										echo "<option value='$row[0]' style='$vartip'>$row[0] - $row[1]</option>";
 									}
 								}
 							?>
