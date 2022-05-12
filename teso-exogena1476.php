@@ -158,6 +158,14 @@
 							$valimp=$row[2]*($rowtp[0]/1000);
 							if ("$row[3]"=="urbano"){$tipre=2;}
 							if ("$row[3]"=="rural"){$tipre=1;}
+
+							$sqlrPredialAnt = "SELECT cod_viejo FROM tesopredioscodcatastralnuevo WHERE cod_nuevo = '$row[5]'";
+							$resPredialAnt=mysql_query($sqlrPredialAnt,$linkbd);
+							$rowPredialAnt = mysql_fetch_row($resPredialAnt);
+
+							$npm = $rowf[0]."".$rowf[1]."0000000000".$rowPredialAnt[0];
+							$matriculoInmo = $rowf[0]."".$rowf[1]."".$rowPredialAnt[0];
+
 							echo"
 							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase;'>
@@ -178,9 +186,9 @@
 								<td>$row[2]</td>
 								<td>0</td>
 								<td>$valimp</td>
-								<td>0</td>
-								<td>$row[5]</td>
-								<td>0</td>
+								<td>$npm</td>
+								<td>$rowPredialAnt[0]</td>
+								<td>$matriculoInmo</td>
 								<td>0</td>
 								<td>$tipre</td>
 								<td>1</td>

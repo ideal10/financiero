@@ -42,6 +42,14 @@
 		$valimp=$row[2]*($rowtp[0]/1000);
 		if ("$row[3]"=="urbano"){$tipre=2;}
 		if ("$row[3]"=="rural"){$tipre=1;}
+
+		$sqlrPredialAnt = "SELECT cod_viejo FROM tesopredioscodcatastralnuevo WHERE cod_nuevo = '$row[5]'";
+		$resPredialAnt=mysql_query($sqlrPredialAnt,$linkbd);
+		$rowPredialAnt = mysql_fetch_row($resPredialAnt);
+
+		$npm = $rowf[0]."".$rowf[1]."0000000000".$rowPredialAnt[0];
+		$matriculoInmo = $rowf[0]."".$rowf[1]."".$rowPredialAnt[0];
+
 		$filbor="A".$xy.":U".$xy;
 		$objPHPExcel-> getActiveSheet ()
         -> getStyle ($filbor)
@@ -66,10 +74,10 @@
 		->setCellValueExplicit ("K".$xy, utf8_encode($rowf[1]), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("L".$xy, utf8_encode($row[2]), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("M".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("N".$xy, utf8_encode($valimp), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("O".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("P".$xy, utf8_encode($row[5]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("Q".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("N".$xy, utf8_encode(round($valimp,0)), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("O".$xy, $npm, PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("P".$xy, utf8_encode($rowPredialAnt[0]), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("Q".$xy, $matriculoInmo, PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("R".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("S".$xy, utf8_encode($tipre), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("T".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
