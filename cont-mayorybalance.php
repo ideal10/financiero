@@ -311,7 +311,11 @@ session_start();
 							$mesinicial="CONCAT(YEAR(fecha),'-',MONTH(fecha))";
   							echo "<table class='inicio'><tr><td colspan='8' class='titulos'>Balance de Prueba MES: $mini - $mf   $_POST[fecha] $_POST[fecha2]</td></tr>";
   							echo "<tr><td class='titulos2'>Codigo</td><td class='titulos2'>Cuenta</td><td class='titulos2'>Saldo Anterior deb</td><td class='titulos2'>Saldo Anterior cred</td><td class='titulos2'>Debito</td><td class='titulos2'>Credito</td><td class='titulos2'>Saldo Final Deb</td><td class='titulos2'>Saldo Final Cred</td></tr>";
-    						$tam=$niveles[$_POST[nivel]-1];
+    						/* $tam=$niveles[$_POST[nivel]-1]; */
+							if(empty($_POST['cuenta1']) || empty($_POST['cuenta2'])){
+								$_POST['cuenta1']="1";
+								$_POST['cuenta2']="99999999999";
+							}
 							//$crit1=" and left(cuenta,$tam)>='$_POST[cuenta1]' and left(cuenta,$tam)<='$_POST[cuenta2]' ";
 
 							$tam=$niveles[$_POST[nivel]-1];
@@ -328,6 +332,7 @@ session_start();
 								AND comprobante_cab.estado = 1
 								AND (   comprobante_det.valdebito > 0
                					OR comprobante_det.valcredito > 0)
+								AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'
 		    					AND comprobante_cab.fecha BETWEEN '$fechaf1' AND '$fechaf2'
           						AND comprobante_det.tipo_comp <> 7  AND comprobante_det.tipo_comp <> 102 AND comprobante_det.tipo_comp <> 100 AND comprobante_det.tipo_comp <> 101 AND comprobante_det.tipo_comp <> 103 AND comprobante_det.tipo_comp<>104 ".$critcons." ".$critconscierre."         
 		  		  				AND comprobante_det.centrocosto like '%$_POST[cc]%'
@@ -366,6 +371,7 @@ session_start();
                					OR comprobante_det.valcredito > 0)         
           						AND comprobante_det.tipo_comp = $tipo_comp 
 		  		  				AND comprobante_det.centrocosto like '%$_POST[cc]%'
+								AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'
 		  						GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 								ORDER BY comprobante_det.cuenta";
    								$res=mysql_query($sqlr3,$linkbd);
@@ -396,6 +402,7 @@ session_start();
 									AND comprobante_det.tipo_comp <> 102
 									AND comprobante_det.tipo_comp <> 104
 									AND comprobante_det.cuenta!=''
+									AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'
 									AND comprobante_det.tipo_comp <> 7  $critcons $critcons2
 									AND comprobante_cab.fecha BETWEEN '$fecini' AND '$fechafa2'
 									AND comprobante_det.centrocosto like '%$_POST[cc]%'
@@ -442,7 +449,7 @@ session_start();
 								mysql_query($sqlr,$linkbd);
 								foreach($pctasb as $k => $valores )
 								{
-									if($pctasb[$k][0]!=' ' && ($pctasb[$k][1]<0 || $pctasb[$k][1]>0) || ($pctasb[$k][2]<0 || $pctasb[$k][2]>0) || ($pctasb[$k][3]<0 || $pctasb[$k][3]>0))
+									if($pctasb[$k][0]!=' ' && ($pctasb[$k][1]<0 || $pctasb[$k][1]>0 || $pctasb[$k][4]<0 || $pctasb[$k][4]>0) || ($pctasb[$k][2]<0 || $pctasb[$k][2]>0) || ($pctasb[$k][3]<0 || $pctasb[$k][3]>0))
 									{
 										$saldofinal=$pctasb[$k][1]-$pctasb[$k][4]+$pctasb[$k][2]-$pctasb[$k][3];
 										$saldofinalCred = 0;
@@ -486,11 +493,14 @@ session_start();
 										//$_POST[tdebito]+=$row[4];
 										//$_POST[tcredito]+=$row[5];
 									}
-									if($niveles[$_POST[nivel]-1]==strlen($row[1]))
+									
+									if($niveles[$_POST['nivel']-1]==strlen($row[1]))
 									{
-										$negrilla=" "; 
+										//$negrilla=" "; 
+										$negrilla="style='font-weight:normal'";
 										$puntero="style=\"cursor: hand\" ";
-										$dobleclick="ondblclick='direccionaCuentaGastos(this)'";			  
+										$dobleclick="ondblclick='direccionaCuentaGastos(this)'";	
+										 
 										$_POST[tsaldoantdeb]+=$row[3];
 										$_POST[tsaldoantcred]+=$row[4];
 										$_POST[tdebito]+=$row[5];
