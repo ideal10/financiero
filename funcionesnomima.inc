@@ -183,7 +183,8 @@
 		}
 		$res1= mysqli_query($linkbd,$sqlr1);
 		$row1=mysqli_fetch_row($res1);
-		$sqlr2="SELECT cuenta_p FROM ccpetcuentas_concepto_contable WHERE concepto_cont='$row1[0]' AND tipo='$tipmov' AND estado='S'";
+		//$sqlr2="SELECT cuenta_p FROM ccpetcuentas_concepto_contable WHERE concepto_cont='$row1[0]' AND tipo='$tipmov' AND estado='S'";
+		$sqlr2="SELECT cuenta_p FROM ccpetcuentas_concepto_contable WHERE concepto_nom = '$row1[0]' AND tipo = '$tipmov' AND estado = 'S'";
 		$res2= mysqli_query($linkbd,$sqlr2);
 		$row2=mysqli_fetch_row($res2);
 		if($row2[0]=='')
@@ -676,7 +677,8 @@
 		{
 			$linkbd=conectar_v7();
 			$divcuenta = explode('<_>', $cuentap);
-			$sqlr1="SELECT concepto_cont,tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '$divcuenta[0]' AND estado='S'";
+			//$sqlr1="SELECT concepto_cont,tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '$divcuenta[0]' AND estado='S'";
+			$sqlr1="SELECT concepto_nom, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '$divcuenta[0]' AND estado = 'S'";
 			$res1= mysqli_query($linkbd,$sqlr1);
 			$row1=mysqli_fetch_row($res1);
 			if ($concepto==''){$valconc=$row1[0];}
@@ -691,7 +693,8 @@
 		{
 			$linkbd=conectar_v7();
 			$divcuenta = explode('<_>', $cuentap);
-			$sqlr1="SELECT concepto_cont,tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '$divcuenta[0]' AND estado='S'";
+			//$sqlr1="SELECT concepto_cont,tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '$divcuenta[0]' AND estado='S'";
+			$sqlr1="SELECT concepto_nom, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '$divcuenta[0]' AND estado = 'S'";
 			$res1= mysqli_query($linkbd,$sqlr1);
 			$row1=mysqli_fetch_row($res1);
 			if ($concepto==''){$valconc=$row1[0];}
@@ -838,7 +841,8 @@
 		}
 		$res1 = mysqli_query($linkbd,$sql1);
 		$row1 = mysqli_fetch_row($res1);
-		$sql2 = "SELECT cuenta_p FROM ccpetcuentas_concepto_contable WHERE concepto_cont = '$row1[0]' AND tipo = '$tpresu' AND estado = 'S'";
+		//$sql2 = "SELECT cuenta_p FROM ccpetcuentas_concepto_contable WHERE concepto_cont = '$row1[0]' AND tipo = '$tpresu' AND estado = 'S'";
+		$sql2 = "SELECT cuenta_p FROM ccpetcuentas_concepto_contable WHERE concepto_nom = '$row1[0]' AND tipo = '$tpresu' AND estado = 'S'";
 		$res2 = mysqli_query($linkbd,$sql2);
 		$row2 = mysqli_fetch_row($res2);
 		return $row2[0];
@@ -859,7 +863,8 @@
 		}
 		$res1 = mysqli_query($linkbd,$sql1);
 		$row1 = mysqli_fetch_row($res1);
-		$sql2 = "SELECT cuenta_p FROM ccpetcuentas_concepto_contable WHERE concepto_cont = '$row1[0]' AND tipo = '$tpresu' AND estado = 'S'";
+		//$sql2 = "SELECT cuenta_p FROM ccpetcuentas_concepto_contable WHERE concepto_cont = '$row1[0]' AND tipo = '$tpresu' AND estado = 'S'";
+		$sql2 = "SELECT cuenta_p FROM ccpetcuentas_concepto_contable WHERE concepto_nom = '$row1[0]' AND tipo = '$tpresu' AND estado = 'S'";
 		$res2 = mysqli_query($linkbd,$sql2);
 		$row2 = mysqli_fetch_row($res2);
 		return $row2[0];
