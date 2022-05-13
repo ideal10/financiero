@@ -156,7 +156,7 @@ if($action == 'buscarClasificadoresNom'){
         $tipo='F';
     }
     elseif ($cuenta_tipo3=='2.1.1.02') {
-        $tipo='';
+        $tipo='FT';
     }
     elseif($cuenta_tipo2=='2.1.2'){
         $tipo=''; 
