@@ -23,18 +23,21 @@ if($action == 'show'){
     $res = mysqli_query($linkbd,$sql);
     $gastos = array();
     $valorPorCuenta = array();
+    $valorPorCuentaNom = array();
 
     while($row=mysqli_fetch_row($res))
     {
-        $sql_cuenta = "SELECT concepto_cont FROM ccpetcuentas_concepto_contable WHERE estado='S' AND cuenta_p LIKE '%$row[0]%'";
+        $sql_cuenta = "SELECT concepto_cont, concepto_nom FROM ccpetcuentas_concepto_contable WHERE estado='S' AND cuenta_p LIKE '%$row[0]%'";
         $res_cuenta = mysqli_query($linkbd, $sql_cuenta);
         $row_cuenta = mysqli_fetch_row($res_cuenta);
         $valorPorCuenta[$row[0]] = $row_cuenta[0];
+        $valorPorCuentaNom[$row[0]] = $row_cuenta[1];
 
         array_push($gastos, $row);
     }
     $out['gastos'] = $gastos;
     $out['valorPorCuenta'] = $valorPorCuenta;
+    $out['valorPorCuentaNom'] = $valorPorCuentaNom;
 }
 
 if($action == 'buscarClasificadores'){
@@ -50,10 +53,10 @@ if($action == 'buscarClasificadores'){
         $tipo='S2';
     }
     elseif ($cuenta_tipo3=='2.1.1.01') {
-        $tipo='F';
+        $tipo='';
     }
     elseif ($cuenta_tipo3=='2.1.1.02') {
-        $tipo='FT';
+        $tipo='';
     }
     elseif($cuenta_tipo2=='2.1.2'){
         $tipo='F2'; 
@@ -77,10 +80,10 @@ if($action == 'buscarClasificadores'){
         $tipo='F8'; 
     }
     elseif($cuenta_tipo3=='2.3.1.01'){
-        $tipo='IN';
+        $tipo='';
     }
     elseif($cuenta_tipo3=='2.3.1.02'){
-        $tipo='IT';
+        $tipo='';
     }
     elseif($cuenta_tipo2=='2.3.2'){
         $tipo='I2';
@@ -105,6 +108,106 @@ if($action == 'buscarClasificadores'){
     }
     elseif($cuenta_tipo3=='2.4.1.01')
     {
+        $tipo='';
+    }
+    elseif($cuenta_tipo3=='2.4.1.02')
+    {
+        $tipo='';
+    }
+    elseif($cuenta_tipo2=='2.4.5')
+    {
+        $tipo='G1';
+    }
+    else{
+        $tipo='404';
+        array_push($out['insertaBien'], "404 TYPE NOT FOUND", " ");
+        array_push($out['insertaBienDebug'], "[guardarTotal] 404 TYPE NOT FOUND");
+    }
+
+    $sql1 = "SELECT codigo, nombre, tipo FROM conceptoscontables WHERE tipo = '$tipo' ORDER BY codigo ASC";
+    $res1 = mysqli_query($linkbd, $sql1); 
+    //echo $sql1;
+    //var_dump($sql);
+    $codigosDet = array();
+
+
+    while ($row1 = mysqli_fetch_row($res1)) 
+    {
+        array_push($codigosDet, $row1);
+    }
+
+    $out['codigo'] = $codigosDet;
+    
+}
+
+if($action == 'buscarClasificadoresNom'){
+    $cuenta = $_GET['cuentaIngreso'];
+    $cuenta_tipo = substr($cuenta, 0, 3);
+    $cuenta_tipo2 = substr($cuenta,0, 5);
+    $cuenta_tipo3 = substr($cuenta,0, 8);
+    $tipo="";
+    if ($cuenta_tipo2=='2.2.1'){
+        $tipo='';
+    }
+    elseif($cuenta_tipo2=='2.2.2'){
+        $tipo='';
+    }
+    elseif ($cuenta_tipo3=='2.1.1.01') {
+        $tipo='F';
+    }
+    elseif ($cuenta_tipo3=='2.1.1.02') {
+        $tipo='';
+    }
+    elseif($cuenta_tipo2=='2.1.2'){
+        $tipo=''; 
+    }
+    elseif($cuenta_tipo2=='2.1.3'){
+        $tipo=''; 
+    }
+    elseif($cuenta_tipo2=='2.1.4'){
+        $tipo=''; 
+    }
+    elseif($cuenta_tipo2=='2.1.5'){
+        $tipo=''; 
+    }
+    elseif($cuenta_tipo2=='2.1.6'){
+        $tipo=''; 
+    }
+    elseif($cuenta_tipo2=='2.1.7'){
+        $tipo='F'; 
+    }
+    elseif($cuenta_tipo2=='2.1.8'){
+        $tipo=''; 
+    }
+    elseif($cuenta_tipo3=='2.3.1.01'){
+        $tipo='IN';
+    }
+    elseif($cuenta_tipo3=='2.3.1.02'){
+        $tipo='IT';
+    }
+    elseif($cuenta_tipo2=='2.3.2'){
+        $tipo='';
+    }
+    elseif($cuenta_tipo2=='2.3.3'){
+        $tipo='';
+    }
+    elseif($cuenta_tipo2=='2.3.4'){
+        $tipo='';
+    }
+    elseif($cuenta_tipo2=='2.3.5'){
+        $tipo='';
+    }
+    elseif($cuenta_tipo2=='2.3.6'){
+        $tipo='';
+    }
+    elseif($cuenta_tipo2=='2.3.7'){
+        $tipo='IN';
+    }
+    elseif($cuenta_tipo2=='2.3.8'){
+        $tipo='';
+    }
+    elseif($cuenta_tipo3=='2.4.1.01')
+    {
         $tipo='CP';
     }
     elseif($cuenta_tipo3=='2.4.1.02')
@@ -113,7 +216,7 @@ if($action == 'buscarClasificadores'){
     }
     elseif($cuenta_tipo2=='2.4.5')
     {
-        $tipo='G1';
+        $tipo='';
     }
     else{
         $tipo='404';
@@ -231,7 +334,29 @@ if($action == 'guardarValorSolo'){
 
     $now = date("Y-m-d");
 
-    $sql = "INSERT INTO ccpetcuentas_concepto_contable (cuenta_p, concepto_cont, tipo, estado, fecha) VALUE ('".$_POST['cuentaPresupuestal']."', '".$_POST['conceptoContable']."', '".$_POST['tipo']."', 'S', '".$now."')";
+    $sql = "INSERT INTO ccpetcuentas_concepto_contable (cuenta_p, concepto_cont, tipo, estado, fecha, concepto_nom) VALUE ('".$_POST['cuentaPresupuestal']."', '".$_POST['conceptoContable']."', '".$_POST['tipo']."', 'S', '".$now."', '".$_POST['nomina']."')";
+    if(mysqli_query($linkbd, $sql))
+    {
+        array_push($out['insertaBien'], "200 OK", " ");
+        array_push($out['insertaBienDebug'], "[guardarValorSolo] 200 OK");
+    }
+    else
+    {
+        array_push($out['insertaBienDebug'], "[guardarValorSolo] 400 INSERT ERROR");
+    }
+}
+
+if($action == 'guardarValorSoloNom'){
+
+    $out['insertaBien'] = [];
+    $out['insertaBienDebug'] = [];
+
+    $sqlr = "UPDATE ccpetcuentas_concepto_contable SET estado = 'N' WHERE cuenta_p='".$_POST['cuentaPresupuestal']."'";
+    mysqli_query($linkbd, $sqlr);//echo $sqlr;
+
+    $now = date("Y-m-d");
+
+    $sql = "INSERT INTO ccpetcuentas_concepto_contable (cuenta_p, concepto_nom, tipo, estado, fecha, concepto_cont) VALUE ('".$_POST['cuentaPresupuestal']."', '".$_POST['conceptoContable']."', '".$_POST['tipo']."', 'S', '".$now."', '".$_POST['general']."')";
     if(mysqli_query($linkbd, $sql))
     {
         array_push($out['insertaBien'], "200 OK", " ");

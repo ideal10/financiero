@@ -129,7 +129,7 @@
 				<tr>
 					<td colspan="3" class="cinta">
 						<a class="mgbt"><img src="imagenes/add2.png"/></a>
-						<a v-on:Click="guardarTotal()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+						<a class="mgbt"><img src="imagenes/guardad.png" title="Guardar"/></a>
 						<a class="mgbt"><img src="imagenes/buscad.png"/></a>
                         <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
 						<a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
@@ -152,11 +152,11 @@
 								<table>
 									<thead>
 										<tr>
-											<td class='titulos' width="20%"  style="padding-left: 10px; font: 160% sans-serif; border-radius: 5px 0px 0px 0px;">C&oacute;digo</td>
-											<td class='titulos' width="33%"  style="font: 160% sans-serif;">Nombre</td>
-											<td class='titulos' width="29%" style="font: 160% sans-serif; ">Tipo</td>
-											
-											<td class='titulos' width="18%" style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px;">Valor</td>
+											<td class='titulos' width="18%" style="padding-left: 10px; font: 160% sans-serif; border-radius: 5px 0px 0px 0px;">C&oacute;digo</td>
+											<td class='titulos' width="30%" style="font: 160% sans-serif;">Nombre</td>
+											<td class='titulos' width="18%" style="font: 160% sans-serif; ">Tipo</td>
+											<td class='titulos' width="19%" style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px;">General</td>
+											<td class='titulos' style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px;">Nomina</td>
 										</tr>
 									</thead>
 								</table>
@@ -172,10 +172,12 @@
 											<td width="10%" style="padding-left: 10px; ">{{ gasto[0] }}</td>
 											<td width="32%" >{{ gasto[1] }}</td>
 											<td width="10%" >{{ gasto[2] }}</td>
-											<td width="30%" v-if="gasto[2] == 'C' " v-on:dblclick="agregarPresupuesto(gasto[0])" style='text-rendering: optimizeLegibility; cursor: pointer !important; text-align:center;  style=\"cursor: hand\"'>
-												<input type="number" id="fname" min="00" v-model="valorIngresoCuenta[gasto[0]]" v-on:blur="guardarTotal" style="text-align:center;background-color:FBE71B;border: none !important;"></td>
-											<td width="30%" v-else style='text-rendering: optimizeLegibility; text-align:center; '></td>
-											<td width="30%" v-else style='text-rendering: optimizeLegibility; text-align:center; '></td>
+											<td v-if="gasto[2] == 'C' " v-on:dblclick="agregarPresupuesto(gasto[0], valorIngresoCuentaNom[gasto[0]])" style='text-rendering: optimizeLegibility; cursor: pointer !important; text-align:center; width: 20%	'>
+												<input type="number" id="fname" min="00" v-model="valorIngresoCuenta[gasto[0]]" readonly style="text-align:center; background-color: #F7FF59 !important;">
+											</td>
+											<td v-if="gasto[2] == 'C' " v-on:dblclick="agregarPresupuestoNom(gasto[0], valorIngresoCuenta[gasto[0]])" style='text-rendering: optimizeLegibility; cursor: pointer !important; text-align:center; width: 20%	'>
+												<input type="number" id="fname" min="00" v-model="valorIngresoCuentaNom[gasto[0]]" readonly style="text-align:center; background-color: #F7FF59 !important;">
+											</td>
 											
 											<?php
 											$aux=$co;
@@ -237,7 +239,7 @@
 																$co ='zebra1';
 																$co2='zebra2';
 															?>
-															<tr v-for="codigo in codigosDet" v-on:click="seleccionarCuenta(codigo[0], codigo[2])"  v-bind:class="codigo[0] === codigo_p ? 'background_active_color' : ''"  v-on:dblclick= "guardar" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+															<tr v-for="codigo in codigosDet" v-on:click="seleccionarCuenta(codigo[0], codigo[2])"  v-bind:class="codigo[0] === codigo_p ? 'background_active_color' : ''"  class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
 																<td id= width="22%" style="text-align:left; font: 120% sans-serif; padding-left:10px">{{ codigo[0] }}</td>
 																<td width="78%" style="text-align: left; font: 120% sans-serif; padding-left:10px"> {{ codigo[1] }}<td>															
 																<?php
@@ -260,6 +262,71 @@
 							</div>
 						</transition>
 					</div>
+
+					<div v-show="showModal_fuentes_nomina">
+						<transition name="modal">
+							<div class="modal-mask">
+								<div class="modal-wrapper">
+									<div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
+										<div class="modal-content"  style = "width: 1200px !important;" scrollable>
+											<div class="modal-header">
+												<h5 class="modal-title">Programaciones Contables</h5>
+												<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+													<span aria-hidden="true" @click="cerrarModalCuentaNom()">&times;</span>
+												</button>
+											</div>
+											<div class="modal-body">
+												<div style="margin: 2px 0 0 0;">
+													<div class="row" style="margin: 4px; border-radius:4px; background-color: #E1E2E2; ">
+														<div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
+															<label for="">Programaci&oacute;n contable:</label>
+														</div>
+														
+														<div class="col-md-6 col-md-offset-6" style="padding: 28px">
+															<input type="text" class="form-control" placeholder="Buscar por nombre de cuenta." v-on:keyup="searchMonitorFuente" v-model="searchFuente.keywordFuente">
+														</div>
+													</div>
+													<table>
+														<thead>
+															<tr>
+																<td width="20%" class='titulos' style="text-align:left; font: 120% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">C&oacute;digo</td>
+																<td width="80%" class='titulos' style="text-align:left; font: 120% sans-serif; ">Cuenta</td>
+														
+															</tr>
+														</thead>
+													</table>
+												</div>
+												<div style="margin: 2px 0 0 0; border-radius: 0 0 0 6px; height: 200px; overflow: scroll; overflow-x: hidden; background: white; ">
+													<table class='inicio inicio--no-shadow'>
+														<tbody>
+															<?php
+																$co ='zebra1';
+																$co2='zebra2';
+															?>
+															<tr v-for="codigo in codigosDet" v-on:click="seleccionarCuentaNom(codigo[0], codigo[2])"  v-bind:class="codigo[0] === codigo_p_nom ? 'background_active_color' : ''"  class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+																<td id= width="22%" style="text-align:left; font: 120% sans-serif; padding-left:10px">{{ codigo[0] }}</td>
+																<td width="78%" style="text-align: left; font: 120% sans-serif; padding-left:10px"> {{ codigo[1] }}<td>															
+																<?php
+																$aux=$co;
+																$co=$co2;
+																$co2=$aux;
+																?>
+															</tr>
+														</tbody>
+													</table>
+												</div>
+											</div>
+											<div class="modal-footer">
+												<button type="button" class="btn btn-primary" v-on:click="guardarNomina">Guardar</button>
+												<button type="button" class="btn btn-secondary" @click="cerrarModalCuentaNom()">Cerrar</button>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</transition>
+					</div>
+
 				</div>	
 			</div>
 		</div>

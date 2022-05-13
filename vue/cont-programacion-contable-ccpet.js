@@ -7,6 +7,7 @@ var app = new Vue({
         codigos_cuentap:[],
         mostrar_resultados_gastos: false,
         showModal_fuentes: false,
+        showModal_fuentes_nomina: false,
         searchFuente: {keywordFuente: ''},
         selected: '01',
         cuentaActual: '',
@@ -15,8 +16,13 @@ var app = new Vue({
         tipoCuenta: '',
         fecha: '',
         valorIngresoCuenta: [],
+        valorIngresoCuentaNom: [],
         fuentes: [],
         tipoCuentaPresupuestal: [],
+        codigo_p_nom: '',
+        tipoCuentaContable_nom: '',
+        valorNomina: '',
+        valorGeneral: '',
     },
     mounted: function(){
         this.buscarGastos();
@@ -100,6 +106,7 @@ var app = new Vue({
                 .then((response) => {
                     app.gastos = response.data.gastos;
                     app.valorIngresoCuenta = response.data.valorPorCuenta;
+                    app.valorIngresoCuentaNom = response.data.valorPorCuentaNom;
 
                     if(app.gastos == ''){
                         app.mostrar_resultados_gastos = false;
@@ -110,10 +117,11 @@ var app = new Vue({
                 });
           },
           
-        agregarPresupuesto: async function(cuenta){
+        agregarPresupuesto: async function(cuenta, nomina){
             
             this.tipoCuenta = cuenta;
-            
+            this.valorNomina = nomina;
+ 
             if(this.vigencia != 0 && this.vigencia != ''){
                 await axios.post('vue/cont-programacion-contable-ccpet.php?action=buscarClasificadores&cuentaIngreso=' + cuenta)
                     .then(function(response){
@@ -132,8 +140,36 @@ var app = new Vue({
             }
         },
 
+
+        agregarPresupuestoNom: async function(cuenta, general){
+            
+            this.tipoCuenta = cuenta;
+            this.valorGeneral = general;
+            
+            if(this.vigencia != 0 && this.vigencia != ''){
+                await axios.post('vue/cont-programacion-contable-ccpet.php?action=buscarClasificadoresNom&cuentaIngreso=' + cuenta)
+                    .then(function(response){
+                        app.codigosDet = response.data.codigo;
+                        
+
+                        if(response.data.ingresosBuscados == ''){
+                        }
+                        else{
+            
+                        }                    
+                    });
+                    this.buscarFuenteNom();
+            }else{
+                this.buscarFuenteNom();
+            }
+        },
+
         buscarFuente: function(){
             this.showModal_fuentes = true;
+        },
+
+        buscarFuenteNom: function(){
+            this.showModal_fuentes_nomina = true;
         },
         
         guardarTotal: function()
@@ -183,9 +219,10 @@ var app = new Vue({
             if(this.codigo_p != null){
                 var formData = new FormData();
 
-                formData.append("cuentaPresupuestal",this.tipoCuenta );
+                formData.append("cuentaPresupuestal",this.tipoCuenta);
                 formData.append("conceptoContable", this.codigo_p);
                 formData.append("tipo", this.tipoCuentaContable);
+                formData.append("nomina", this.valorNomina);
                 axios.post('vue/cont-programacion-contable-ccpet.php?action=guardarValorSolo',
                         formData
                     )
@@ -201,14 +238,48 @@ var app = new Vue({
             }
         },
 
+        guardarNomina: function(){
+            if(this.codigo_p_nom != null){
+                var formData = new FormData();
+
+                formData.append("cuentaPresupuestal",this.tipoCuenta);
+                formData.append("conceptoContable", this.codigo_p_nom);
+                formData.append("tipo", this.tipoCuentaContable_nom);
+                formData.append("general", this.valorGeneral);
+                axios.post('vue/cont-programacion-contable-ccpet.php?action=guardarValorSoloNom',
+                        formData
+                    )
+                    .then(function(response){
+                        
+                        if(response.data.insertaBien[0] == "200 OK"){
+                            app.showModal_fuentes_nomina = false;
+                            app.buscarGastos();
+                        }
+                });
+
+                this.codigo_p_nom = null;
+            }
+        },
+
         seleccionarCuenta: function(cuenta, cuenta2){
             this.codigo_p = cuenta;
             this.tipoCuentaContable = cuenta2;
         },
 
+        seleccionarCuentaNom: function(cuenta, cuenta2){
+            
+            this.codigo_p_nom = cuenta;
+            this.tipoCuentaContable_nom = cuenta2;
+        },
+
         cerrarModalCuenta: function(){
             this.showModal_fuentes = false;
             this.codigo_p = null;
+        },
+
+        cerrarModalCuentaNom: function(){
+            this.showModal_fuentes_nomina = false;
+            this.codigo_p_nom = null;
         },
     },
 });
