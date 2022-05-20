@@ -22,7 +22,7 @@
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-        <script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
+        <script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
 		<script type="text/javascript" src="css/programas.js"></script>
         <script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
@@ -81,6 +81,37 @@
 						}
 					})
 				} 
+			}
+
+			function reflejarMasivo() 
+			{
+				var fechaInicial = document.getElementById('fechaini').value;
+                var fechaFinal = document.getElementById('fechafin').value;
+
+				if (fechaInicial != '' && fechaFinal != '') {
+
+					Swal.fire({
+						icon: 'question',
+						title: 'Seguro que quieres hacer reflejo masivo?',
+						showDenyButton: true,
+						confirmButtonText: 'Reflejar todos',
+						denyButtonText: 'Cancelar',
+						}).then((result) => {
+						if (result.isConfirmed) {
+							document.form2.oculto.value = '4';
+							document.form2.submit();
+						} else if (result.isDenied) {
+							Swal.fire('reflejo masivo cancelado', '', 'info')
+						}
+					})
+				}
+				else {
+
+					Swal.fire({
+                        icon: 'warning',
+                        title: 'Ingrese ambas fechas'
+                    })
+				}
 			}
 
             $(window).load(function () {
@@ -145,7 +176,9 @@
 					<td style="padding-bottom:0px">
                         <em class="botonflechaverde" id="filtro" onclick="generarInforme();">Generar Informe</em>
                     </td>
-					
+				</tr>
+
+				<tr>
 					<?php
 						echo"
 							<td>
@@ -177,7 +210,7 @@
                         <td>Valor contabilidad</td>
                         <td>Diferencia</td>
                         <td>Visualizar</td>
-						<td>Reflejar</td>
+						<td>Reflejar <img src='imagenes/reflejar1.png' class='icoop' title='Reflejar' onclick="reflejarMasivo();"/></td>
                     </tr>
 
                     <?php 
@@ -210,7 +243,7 @@
 							$sqlUsuario = "SELECT cod_usuario FROM srvclientes WHERE id = $rowReciboCaja[id_cliente]";
 							$rowUsuario = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlUsuario));
 
-							$diferencia = round($rowReciboCaja['valor_pago']) - round($valorBanco);
+							$diferencia = $rowReciboCaja['valor_pago'] - $valorBanco;
 
 							$estilo = "";
 
@@ -320,6 +353,82 @@
 								</script>
 							";
 					}	
+				}
+
+				if ($_POST['oculto'] == '4') {
+
+					$sqlsp = "SELECT codigo_recaudo, valor_pago, id_cliente, fecha_recaudo, YEAR(fecha_recaudo), documento, concepto FROM srv_recaudo_factura WHERE fecha_recaudo BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY codigo_recaudo ASC";
+					$ressp = mysqli_query($linkbd, $sqlsp);
+					while ($rowsp = mysqli_fetch_assoc($ressp)) {
+
+						$diferencia = 0; 
+						$validacion01 = 0;
+						
+						$sqlComprobanteCab = "SELECT * FROM comprobante_cab WHERE tipo_comp = $codigoComprobante AND numerotipo = $rowsp[codigo_recaudo]";
+						$validacion01 = mysqli_num_rows(mysqli_query($linkbd, $sqlComprobanteCab));
+
+						$sqlComprobanteDet = "SELECT SUM(valdebito), SUM(valcredito) FROM comprobante_det WHERE tipo_comp = $codigoComprobante AND numerotipo = $rowsp[codigo_recaudo] AND LEFT(cuenta,2)='11'"; 
+						$rowComprobanteDet = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobanteDet));
+
+						$valorBanco = $rowComprobanteDet['SUM(valdebito)'] - $rowComprobanteDet['SUM(valcredito)'];
+
+						$diferencia = $rowsp['valor_pago'] - $valorBanco;
+
+						if ($validacion01 == 0) {
+
+							//crea cabecera en comprobantes
+							$sqlComprobanteCab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) VALUES ('$rowsp[codigo_recaudo]', $codigoComprobante, '$rowsp[fecha_recaudo]', '$rowsp[concepto]', '1')";
+							mysqli_query($linkbd, $sqlComprobanteCab);
+						}
+
+						if ($diferencia != 0) {
+
+							//arregla diferencia
+
+							$sqlServicio = "SELECT cargo_fijo_u, cc, nombre FROM srvservicios WHERE id = 1";
+							$resServicio = mysqli_query($linkbd,$sqlServicio);
+							$rowServicio = mysqli_fetch_row($resServicio);
+
+							$concepto = concepto_cuentasn2($rowServicio[0],'SS',10,$rowServicio[1],$rowsp['fecha_recaudo']);
+							
+							for ($i=0; $i < count($concepto); $i++) 
+							{ 
+								if($concepto[$i][2] == 'S')
+								{
+									$cuentaDebito = $concepto[$i][0];
+								}
+							}
+
+							$cuentaBancaria = "111005001";
+
+							if ($diferencia > 0){
+
+								$diferencia = round($diferencia, 2);
+
+								$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $rowsp[codigo_recaudo]', '$cuentaBancaria', '$rowsp[documento]', '$rowServicio[1]', '$rowsp[concepto]', '$diferencia', 0, '1', '$vigencia')";
+								mysqli_query($linkbd, $sqlComprobanteDet);
+
+								$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $rowsp[codigo_recaudo]', '$cuentaDebito', '$rowsp[documento]', '$rowServicio[1]', '$rowsp[concepto]', 0, '$diferencia', '1', '$vigencia')";
+								mysqli_query($linkbd, $sqlComprobanteDet);
+							}
+							else {
+
+								$diferencia = $diferencia * -1;
+								$diferencia = round($diferencia, 2);
+
+								$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $rowsp[codigo_recaudo]', '$cuentaDebito', '$rowsp[documento]', '$rowServicio[1]', '$rowsp[concepto]', '$diferencia', 0, '1', '$vigencia')";
+								mysqli_query($linkbd, $sqlComprobanteDet);
+
+								$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $rowsp[codigo_recaudo]', '$cuentaBancaria', '$rowsp[documento]', '$rowServicio[1]', '$rowsp[concepto]', 0, '$diferencia', '1', '$vigencia')";
+								mysqli_query($linkbd, $sqlComprobanteDet);
+							}
+						}
+					}
+
+					echo "
+						<script>
+							document.form2.submit();
+						</script>";
 				}
 			?>
 
