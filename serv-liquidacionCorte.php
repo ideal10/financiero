@@ -383,7 +383,7 @@
 								$estado_pago[]		  = 'S';
 								
 
-								$sqlServicios = "SELECT id FROM srvservicios ORDER BY id";
+								$sqlServicios = "SELECT id, tarifa_medidor FROM srvservicios ORDER BY id";
 								$resServicios = mysqli_query($linkbd,$sqlServicios);
 								while($rowServicios = mysqli_fetch_row($resServicios))
 								{
@@ -490,7 +490,7 @@
 											}
 										
 											//Tarifa con medidor
-											if ($rowAsignacionServicio[1] == 'S') 
+											if ($rowServicios[1] == 'S') 
 											{
 
 												if ($rowAsignacionServicio[3] == 'S')

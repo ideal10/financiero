@@ -97,14 +97,28 @@
 					})
 				}
 			}
-			function cambiocheck()
+			function cambiocheck(tipo)
 			{
-				if(document.getElementById('myonoffswitch').value=='S') {
-					document.getElementById('myonoffswitch').value='N';
+				if (tipo == 'estado') {
+					
+					if(document.getElementById('myonoffswitch').value=='S') {
+						document.getElementById('myonoffswitch').value='N';
+					}
+					else {
+						document.getElementById('myonoffswitch').value='S';
+					}
 				}
-				else {
-					document.getElementById('myonoffswitch').value='S';
+
+				if (tipo == 'medidor') {
+
+					if(document.getElementById('tarifaMedidor').value=='S') {
+						document.getElementById('tarifaMedidor').value='N';
+					}
+					else {
+						document.getElementById('tarifaMedidor').value='S';
+					}
 				}
+				
 			}
 		</script>
 		<?php titlepag();?>
@@ -137,7 +151,8 @@
 			<?php 
 				if(@ $_POST['oculto']=="")
 				{
-					$_POST['onoffswitch']="S";
+					$_POST['onoffswitch'] = "S";
+					$_POST['tarifaMedidor']  = 'S';
 					$_POST['codban']=selconsecutivo('srvservicios','id');
 				}
 			?>
@@ -161,7 +176,7 @@
 					<td class="tamano01" style="width: 3cm;">Estado:</td>
 					<td style="width: 15%;">
 						<div class="onoffswitch">
-							<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@ $_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
+							<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@ $_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck('estado');"/>
 							<label class="onoffswitch-label" for="myonoffswitch">
 								<span class="onoffswitch-inner"></span>
 								<span class="onoffswitch-switch"></span>
@@ -195,7 +210,7 @@
 					</td>
 
 					<td class="tamano01" style="width:3cm;">Centro de Costos:</td>
-					<td>
+					<td style="width: 3cm;">
 						<select name="cc" id="cc" class="centrarSelect">
 							<option class='aumentarTamaño' value="-1">:: Seleccione Cento de Costos ::</option>
 							<?php
@@ -211,7 +226,18 @@
 								}
 							?>
 						</select>
-					</td>					
+					</td>			
+					
+					<td class="tamano01" style="width: 3cm;">Uso de medidor:</td>
+					<td style="width: 15%;">
+						<div class="onoffswitch">
+							<input type="checkbox" name="tarifaMedidor" class="onoffswitch-checkbox" id="tarifaMedidor" value="<?php echo @ $_POST['tarifaMedidor'];?>" <?php if(@ $_POST['tarifaMedidor']=='S'){echo "checked";}?> onChange="cambiocheck('medidor');"/>
+							<label class="onoffswitch-label" for="tarifaMedidor">
+								<span class="onoffswitch-inner"></span>
+								<span class="onoffswitch-switch"></span>
+							</label>
+						</div>
+					</td>
 				</tr>
 			</table>
 			<br>
@@ -465,10 +491,18 @@
 						$valest='S';
 					}
 
+					if (@$_POST['tarifaMedidor'] != 'S') {
+
+						$tarifaMedidor = 'N';
+					}
+					else {
+
+						$tarifaMedidor = 'S';
+					}
+
 					$_POST['codban'] = selconsecutivo('srvservicios','id');
 
-					$sqlr="INSERT INTO srvservicios (nombre, unidad_medida, cc, cargo_fijo_u, cargo_fijo_r, consumo_u, consumo_r, subsidio_cf_u, subsidio_cf_r, subsidio_cs_u, subsidio_cs_r, contribucion_u, contribucion_r, estado) VALUES ('$_POST[nomban]', '$_POST[tipounidad]', '$_POST[cc]', '$_POST[cargoFijoU]', '$_POST[cargoFijoR]', '$_POST[consumoU]', '$_POST[consumoR]', '$_POST[subsidioCFU]', '$_POST[subsidioCFR]', '$_POST[subsidioCSU]', '$_POST[subsidioCSR]', '$_POST[contribucionU]', '$_POST[contribucionR]', '$valest')";
-					echo $sqlr;
+					$sqlr="INSERT INTO srvservicios (nombre, unidad_medida, cc, cargo_fijo_u, cargo_fijo_r, consumo_u, consumo_r, subsidio_cf_u, subsidio_cf_r, subsidio_cs_u, subsidio_cs_r, contribucion_u, contribucion_r, estado, tarifa_medidor) VALUES ('$_POST[nomban]', '$_POST[tipounidad]', '$_POST[cc]', '$_POST[cargoFijoU]', '$_POST[cargoFijoR]', '$_POST[consumoU]', '$_POST[consumoR]', '$_POST[subsidioCFU]', '$_POST[subsidioCFR]', '$_POST[subsidioCSU]', '$_POST[subsidioCSR]', '$_POST[contribucionU]', '$_POST[contribucionR]', '$valest', '$tarifaMedidor')";
 					if (mysqli_query($linkbd,$sqlr))
 					{
 						echo "

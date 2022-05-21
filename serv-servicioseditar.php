@@ -88,16 +88,28 @@
 				}
 			}
 
-			function cambiocheck()
+			function cambiocheck(tipo)
 			{
-				if(document.getElementById('myonoffswitch').value=='S')
-				{
-					document.getElementById('myonoffswitch').value='N';
+				if (tipo == 'estado') {
+					
+					if(document.getElementById('myonoffswitch').value=='S') {
+						document.getElementById('myonoffswitch').value='N';
+					}
+					else {
+						document.getElementById('myonoffswitch').value='S';
+					}
 				}
-				else
-				{
-					document.getElementById('myonoffswitch').value='S';
+
+				if (tipo == 'medidor') {
+
+					if(document.getElementById('tarifaMedidor').value=='S') {
+						document.getElementById('tarifaMedidor').value='N';
+					}
+					else {
+						document.getElementById('tarifaMedidor').value='S';
+					}
 				}
+				
 			}
 			
 			function iratras(scrtop, numpag, limreg, filtro)
@@ -211,20 +223,21 @@
 
 					$_POST['codban'] = $row[0];
 					$_POST['nomban'] = $row[1];
-					$_POST['tipoUnidad'] = $row[14];
-					$_POST['cc'] = $row[2];
-					$_POST['cargoFijoU'] = $row[3];
-					$_POST['cargoFijoR'] = $row[8];
-					$_POST['consumoU'] = $row[4];
-					$_POST['consumoR'] = $row[9];
-					$_POST['subsidioCFU'] = $row[5];
-					$_POST['subsidioCFR'] = $row[10];
-					$_POST['subsidioCSU'] = $row[6];
-					$_POST['subsidioCSR'] = $row[11];
-					$_POST['contribucionU'] = $row[7];
-					$_POST['contribucionR'] = $row[12];
-					$_POST['interesMoratorio'] = $row[13];
+					$_POST['tipoUnidad'] = $row[2];
+					$_POST['cc'] = $row[3];
+					$_POST['cargoFijoU'] = $row[4];
+					$_POST['cargoFijoR'] = $row[9];
+					$_POST['consumoU'] = $row[5];
+					$_POST['consumoR'] = $row[10];
+					$_POST['subsidioCFU'] = $row[6];
+					$_POST['subsidioCFR'] = $row[11];
+					$_POST['subsidioCSU'] = $row[7];
+					$_POST['subsidioCSR'] = $row[12];
+					$_POST['contribucionU'] = $row[8];
+					$_POST['contribucionR'] = $row[13];
+					$_POST['interesMoratorio'] = $row[14];
 					$_POST['onoffswitch'] = $row[15];
+					$_POST['tarifaMedidor'] = $row[16];
 				}
 			?>
 			
@@ -250,7 +263,7 @@
 					<td class="tamano01" style="width: 3cm;">Estado:</td>
 					<td style="width: 15%;">
 						<div class="onoffswitch">
-							<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@ $_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
+							<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@ $_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck('estado');"/>
 							<label class="onoffswitch-label" for="myonoffswitch">
 								<span class="onoffswitch-inner"></span>
 								<span class="onoffswitch-switch"></span>
@@ -284,7 +297,7 @@
 					</td>
 								
 					<td class="tamano01" style="width:3cm;">Centro de Costos:</td>
-					<td>
+					<td style="width: 3cm;">
 						<select name="cc" id="cc" class="centrarSelect">
 							<option class='aumentarTamaño' value="-1">:: Seleccione Cento de Costos ::</option>
 							<?php
@@ -300,7 +313,18 @@
 								}
 							?>
 						</select>
-					</td>					
+					</td>		
+					
+					<td class="tamano01" style="width: 3cm;">Uso de medidor:</td>
+					<td style="width: 15%;">
+						<div class="onoffswitch">
+							<input type="checkbox" name="tarifaMedidor" class="onoffswitch-checkbox" id="tarifaMedidor" value="<?php echo @ $_POST['tarifaMedidor'];?>" <?php if(@ $_POST['tarifaMedidor']=='S'){echo "checked";}?> onChange="cambiocheck('medidor');"/>
+							<label class="onoffswitch-label" for="tarifaMedidor">
+								<span class="onoffswitch-inner"></span>
+								<span class="onoffswitch-switch"></span>
+							</label>
+						</div>
+					</td>
 				</tr>
 			</table>
 			<br>
@@ -586,7 +610,16 @@
 						$valest='S';
 					}
 
-					$queryServicio = "UPDATE srvservicios SET nombre = '$_POST[nomban]', cc = '$_POST[cc]', unidad_medida = '$_POST[tipoUnidad]', estado = '$valest', cargo_fijo_u = '$_POST[cargoFijoU]', cargo_fijo_r = '$_POST[cargoFijoR]', consumo_u = '$_POST[consumoU]', consumo_r = '$_POST[consumoR]', subsidio_cf_u = '$_POST[subsidioCFU]', subsidio_cf_r = '$_POST[subsidioCFR]', subsidio_cs_u = '$_POST[subsidioCSU]', subsidio_cs_r = '$_POST[subsidioCSR]', contribucion_u = '$_POST[contribucionU]', contribucion_r = '$_POST[contribucionR]', interes_moratorio = '$_POST[interesMoratorio]' WHERE id = '$_GET[idban]'";
+					if (@$_POST['tarifaMedidor'] != 'S') {
+
+						$tarifaMedidor = 'N';
+					}
+					else {
+
+						$tarifaMedidor = 'S';
+					}
+
+					$queryServicio = "UPDATE srvservicios SET nombre = '$_POST[nomban]', cc = '$_POST[cc]', unidad_medida = '$_POST[tipoUnidad]', estado = '$valest', cargo_fijo_u = '$_POST[cargoFijoU]', cargo_fijo_r = '$_POST[cargoFijoR]', consumo_u = '$_POST[consumoU]', consumo_r = '$_POST[consumoR]', subsidio_cf_u = '$_POST[subsidioCFU]', subsidio_cf_r = '$_POST[subsidioCFR]', subsidio_cs_u = '$_POST[subsidioCSU]', subsidio_cs_r = '$_POST[subsidioCSR]', contribucion_u = '$_POST[contribucionU]', contribucion_r = '$_POST[contribucionR]', interes_moratorio = '$_POST[interesMoratorio]', tarifa_medidor = '$tarifaMedidor' WHERE id = '$_GET[idban]'";
 					if (mysqli_query($linkbd,$queryServicio))
 					{
 						echo "
