@@ -99,6 +99,15 @@
 				document.form2.action="";
 				document.form2.target="";
 			}
+
+            function crearexcel(){
+				document.form2.action="teso-buscanotasbancariasexcel.php";
+				document.form2.target="_BLANK";
+				document.form2.submit();
+                document.form2.action="";
+				document.form2.target="";
+				//refrescar();
+			}
 		</script>
 		<?php 
 			titlepag();
@@ -118,10 +127,12 @@
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
   				<td colspan="3" class="cinta">
-				<a href="teso-notasbancarias.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-				<a class="mgbt"><img src="imagenes/guardad.png" title="Guardar" /></a>
-				<a onClick="document.form2.submit();" class="mgbt" href="#"><img src="imagenes/busca.png" title="Buscar" /></a>
-				<a href="#" class="mgbt" onClick="<?php echo paginasnuevas("teso");?>"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
+                    <a href="teso-notasbancarias.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+                    <a class="mgbt"><img src="imagenes/guardad.png" title="Guardar" /></a>
+                    <a onClick="document.form2.submit();" class="mgbt" href="#"><img src="imagenes/busca.png" title="Buscar" /></a>
+                    <a href="#" class="mgbt" onClick="<?php echo paginasnuevas("teso");?>"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+                    <a onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excell"></a>
+                </td>
         	</tr>	
 		</table>
  		<form name="form2" method="post" action="teso-buscanotasbancarias.php">
@@ -144,7 +155,7 @@
                         </div>
                         <div class="col-2 container--crear__datos container row">
                             <div class="col-9">
-                                <input type="text" name="fechaini" value="<?php echo @$_POST[fechaini]; ?>" class="form-control imput--fecha" aria-describedby="basic-addon1" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" placeholder="DD/MM/YYYY">
+                                <input type="text" name="fechaini" value="<?php echo @$_POST['fechaini']; ?>" class="form-control imput--fecha" aria-describedby="basic-addon1" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" placeholder="DD/MM/YYYY">
                             </div>
                             <div class="col-2 container--crear__datos--a">
                                 <a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a>
@@ -155,7 +166,7 @@
                         </div>
                         <div class="col-2 container--crear__datos container row">
                             <div class="col-9">
-                                <input type="text" name="fechafin" value="<?php echo @$_POST[fechafin]; ?>" class="form-control imput--fecha" aria-describedby="basic-addon1" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" placeholder="DD/MM/YYYY">
+                                <input type="text" name="fechafin" value="<?php echo @$_POST['fechafin']; ?>" class="form-control imput--fecha" aria-describedby="basic-addon1" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" placeholder="DD/MM/YYYY">
                             </div>
                             <div class="col-2 container--crear__datos--a">
                                 <a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a>
@@ -343,6 +354,12 @@ $filas=1;
                         <img src='imagenes/lupa02.png' style='width:18px' title='Editar'>
                     </a>
                 </td>
+
+                <input type='hidden' name='notaBancaria[]' id='notaBancaria[]' value='".$row[1]."'>
+                <input type='hidden' name='fechaNota[]' id='fechaNota[]' value='".$row[2]."'>
+                <input type='hidden' name='conceptoNota[]' id='conceptoNota[]' value='".$row[5]."'>
+                <input type='hidden' name='valorNota[]' id='valorNota[]' value='".$rn[0]."'>
+                <input type='hidden' name='estadoNota[]' id='estadoNota[]' value='".$row[4]."'>
             </tr>
         ";
 	 $con+=1;
