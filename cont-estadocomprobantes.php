@@ -64,7 +64,7 @@
 									<li onClick="location.href='cont-compincompleto.php'" style="cursor:pointer;">Comprobante Incompleto</li>
 									<li onClick="location.href='cont-compcompleto.php'" style="cursor:pointer;">Comprobante Completos</li>
 									<li onClick="location.href='cont-razonabilidadsaldofinal.php'" style="cursor:pointer;">Razonabilidad saldos finales</li>
-									<li onClick="location.href='cont-cuentasdiferentesvig.php'" style="cursor:pointer;">Cuentas de otra vigencia</li>
+									<li onClick="location.href='cont-cuentasdiferentesvig.php'" style="cursor:pointer;">Cuentas no auxiliares</li>
 								</td>
 								<td>
 									<li onClick="location.href='cont-comparabancoegreso.php'" style="cursor:pointer;">Comparar Valor Banco - Egreso Neto</li>
