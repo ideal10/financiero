@@ -67,7 +67,56 @@
 
 			function guardar() {	
                
+				var codObservacion = document.getElementById('codObservacion').value;
 
+				if (codObservacion != '') {
+
+					var nombreObservacion = document.getElementById('nombreObservacion').value;
+
+					if (nombreObservacion != '') {
+
+						var estado = document.getElementById('estado').value;
+
+						if (estado != '') {
+
+							Swal.fire({
+								icon: 'question',
+								title: 'Seguro que quieres guardar?',
+								showDenyButton: true,
+								confirmButtonText: 'Guardar',
+								denyButtonText: 'Cancelar',
+								}).then((result) => {
+								if (result.isConfirmed) {
+									document.form2.oculto.value = '2';
+									document.form2.submit();
+								} else if (result.isDenied) {
+									Swal.fire('Guardar cancelado', '', 'info')
+								}
+							})							
+						}
+						else {
+
+							Swal.fire({
+								icon: 'warning',
+								title: 'Error en estado'
+							})
+						}
+					}
+					else {
+
+						Swal.fire({
+							icon: 'warning',
+							title: 'Nombre vacío'
+						})
+					}
+				}
+				else {
+
+					Swal.fire({
+						icon: 'warning',
+						title: 'Codigó de observación vacío'
+					})
+				}
 			}
 
             function respuestaconsulta(pregunta)
@@ -95,12 +144,16 @@
 
                 if (tipo == 'facturacion') {
 					
-					if(document.getElementById('afectaFacturacion').value=='S') {
-						document.getElementById('afectaFacturacion').value='N';
+					if(document.getElementById('afectaFacturacion').value == 'S') 
+					{
+						document.getElementById('afectaFacturacion').value = 'N';
 					}
-					else {
-						document.getElementById('afectaFacturacion').value='S';
+					else 
+					{
+						document.getElementById('afectaFacturacion').value = 'S';
 					}
+
+					document.form2.submit();
 				}
 			}
 
@@ -115,6 +168,21 @@
                 }
             }
 
+			function cambiocheck2($tipo,$id)
+			{
+				var namecheck = $tipo + '[]';
+				var estado = document.getElementsByName(namecheck).item($id).value;
+
+				if (estado == 'S')
+				{
+					document.getElementsByName(namecheck).item($id).value = 'N';
+				}
+				else 
+				{
+					document.getElementsByName(namecheck).item($id).value = 'S';
+				}
+			}
+
 		</script>
 		<?php titlepag();?>
 	</head>
@@ -128,9 +196,9 @@
 
 			<tr>
 				<td colspan="3" class="cinta">
-                    <a href="serv-crear-recaudo.php" class="mgbt"><img src="imagenes/add.png"/></a>
+                    <a href="serv-crear-observacion.php" class="mgbt"><img src="imagenes/add.png"/></a>
 					<a onclick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
-					<a href="serv-buscar-recaudo.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+					<a href="serv-buscar-observacion.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
 					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
@@ -151,6 +219,7 @@
 				if (@$_POST['oculto'] == "") {
 
                     $_POST['estado'] = 'S';
+					$_POST['afectaFacturacion'] = 'N';
 				}				
 
                 if (@$_POST['oculto'] == '3') {
@@ -182,7 +251,7 @@
                     </tr>
                 </table>
 
-                <div class="subpantalla" style="height:30%; width:99.5%; float:left; overflow: hidden;">
+                <div class="subpantalla" style="height:35%; width:99.5%; float:left; overflow: hidden;">
 					<table class="inicio grande">
                         <tr>
                             <td class="titulos" colspan="8">Datos Observación: </td>
@@ -200,7 +269,7 @@
                                 <input type="text" name="nombreObservacion" id="nombreObservacion" value="<?php echo $_POST['nombreObservacion'] ?>" style="width: 100%;">
                             </td>
 
-                            <td class="tamano01" style="width: 10%;">Uso de medidor:</td>
+                            <td class="tamano01" style="width: 10%;">Estado:</td>
                             <td>
                                 <div class="onoffswitch">
                                     <input type="checkbox" name="estado" class="onoffswitch-checkbox" id="estado" value="<?php echo @ $_POST['estado'];?>" <?php if(@ $_POST['estado']=='S'){echo "checked";}?> onChange="cambiocheck('estado');"/>
@@ -214,7 +283,7 @@
                             <td class="tamano01" style="width: 10%;">Afecta Facturación:</td>
                             <td>
                                 <div class="onoffswitch">
-                                    <input type="checkbox" name="afectaFacturacion" class="onoffswitch-checkbox" id="afectaFacturacion" value="<?php echo @ $_POST['afectaFacturacion'];?>" <?php if(@ $_POST['afectaFacturacion']=='S'){echo "checked";}?> onChange="cambiocheck('facturacion');"/>
+                                    <input type="checkbox" name="afectaFacturacion" class="onoffswitch-checkbox" id="afectaFacturacion" value="<?php echo @ $_POST['afectaFacturacion'];?>" <?php if(@ $_POST['afectaFacturacion'] == 'S'){echo "checked";}?> onChange="cambiocheck('facturacion');"/>
                                     <label class="onoffswitch-label" for="afectaFacturacion">
                                         <span class="onoffswitch-inner"></span>
                                         <span class="onoffswitch-switch"></span>
@@ -222,16 +291,142 @@
                                 </div>
                             </td>
                         </tr>
-                    </table>
+                    </table class="inicio grande">
+
+					<?php
+						if ($_POST['afectaFacturacion'] == 'S') {
+					?>
+							<table>
+								<tr>
+									<td class="titulos" colspan="8">Afecta Facturación: </td>
+								</tr>
+
+								<tr class="titulos2" style='text-align:center;'>
+									<td>Código servicio</td>
+									<td>Nombre Servicio</td>
+									<td>Cargo Fio</td>
+									<td>Consumo</td>
+								</tr>
+					<?php
+								$iter = 'saludo1a';
+								$iter2 = 'saludo2';
+								$filas = 1;
+								$x = 0;
+
+								$sqlServicios = "SELECT id, nombre FROM srvservicios WHERE estado = 'S'";
+								$resServicios = mysqli_query($linkbd, $sqlServicios);
+								while ($rowServicios = mysqli_fetch_assoc($resServicios)) {		
+
+									$_POST['id_servicio'][$x] = $rowServicios['id'];
+
+									echo"
+										<input type='hidden' name='cargoFijo[]' value='".$_POST['cargoFijo'][$x]."'>
+										<input type='hidden' name='consumo[]' value='".$_POST['consumo'][$x]."'>
+										<input type='hidden' name='id_servicio[]' value='".$_POST['id_servicio'][$x]."'>
+										";
+
+									if($_POST['cargoFijo'][$x] == 'S'){$_POST["cfcheck$x"] = 'checked';}
+									else {$_POST["cfcheck$x"] = '';}
+			
+									if($_POST['consumo'][$x] == 'S'){$_POST["cscheck$x"] = 'checked';}
+									else {$_POST["cscheck$x"] = '';}
+					?>
+									<tr class='<?php echo $iter ?>' style='text-transform:uppercase; text-align:center;'>
+										<td><?php echo $rowServicios['id'] ?></td>
+										<td><?php echo $rowServicios['nombre'] ?></td>
+
+					<?php
+										echo "
+											<td>
+												<div class='rcheck2' style='align-items: center;  display: flex; justify-content: center; !important'>
+													<input type='checkbox' id='cfcheck$x' name='cfcheck$x' value='".$_POST["cfcheck$x"]."' ".$_POST["cfcheck$x"]." onClick=\"cambiocheck2('cargoFijo','$x');\">
+													<label for='cfcheck$x'></label>
+												<div>
+											</td>
+
+											<td>
+												<div class='rcheck2' style='align-items: center;  display: flex; justify-content: center; !important'>
+													<input type='checkbox' id='cscheck$x' name='cscheck$x' value='".$_POST["cscheck$x"]."' ".$_POST["cscheck$x"]." onClick=\"cambiocheck2('consumo','$x');\">
+													<label for='cscheck$x'></label>
+												<div>
+											</td>
+										"
+					?>
+									</tr>
+					<?php
+									$aux = $iter;
+									$iter = $iter2;
+									$iter2 = $aux;
+									$x++;
+								}
+					?>
+							</table>
+					<?php
+						} 
+					?>
                 </div>
             </div>
 
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
 
 			<?php 
-				if(@$_POST['oculto']=="2")
-				{
-                    
+				if (@$_POST['oculto'] == "2") {
+            
+					$idCab = selconsecutivo('srv_tipo_observacion', 'id');
+					$codigo_observacion = $_POST['codObservacion'];
+					$descripcion = strtoupper($_POST['nombreObservacion']);
+					if (@$_POST['afectaFacturacion'] != 'S') {
+						$afecta_facturacion = 'N';
+					} else {
+						$afecta_facturacion = 'S';
+					}
+
+					if (@$_POST['estado'] != 'S') {
+						$estado = 'N';
+					} else {
+						$estado = 'S';
+					}
+
+					if ($afecta_facturacion == 'S') {
+
+						for ($x=0; $x < count($_POST['cargoFijo']); $x++) {
+
+							$idDet = selconsecutivo('srv_observacion_det', 'id');
+							$id_servicio = $_POST['id_servicio'][$x];
+
+							if (@$_POST['cargoFijo'][$x] != 'S') {
+								$cargo_fijo = 'N';
+							} else {
+								$cargo_fijo = 'S';
+							}
+
+							if (@$_POST['consumo'][$x] != 'S') {
+								$consumo = 'N';
+							} else {
+								$consumo = 'S';
+							}							
+							
+							$sqlObservacionDet = "INSERT INTO srv_observacion_det (id, codigo_observacion, id_servicio, cargo_fijo, consumo, estado) VALUES ($idDet, '$codigo_observacion', '$id_servicio', '$cargo_fijo', '$consumo', 'S')";
+							mysqli_query($linkbd, $sqlObservacionDet);
+						} 
+					}
+
+					$sqlObservacionCab = "INSERT INTO srv_tipo_observacion (id, codigo_observacion, descripcion, afecta_facturacion, estado) VALUES ($idCab, '$codigo_observacion', '$descripcion', '$afecta_facturacion', '$estado')";
+		
+					if(mysqli_query($linkbd, $sqlObservacionCab));
+					{
+						echo "
+							<script>
+								Swal.fire({
+									icon: 'success',
+									title: 'Guardado exitoso!',
+									}).then((result) => {
+									if (result.value) {
+										document.location.href = 'serv-crear-observacion.php';
+									} 
+								})
+							</script>";
+					}
 				}
 			?>
 		</form>
