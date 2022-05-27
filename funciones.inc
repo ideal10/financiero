@@ -4914,10 +4914,10 @@ function totalinventario($codpro,$bodega='',$cc='')
 
 function totalinventarioConRutina($articulo,$bodega='%',$cc='%')
 {
-	global $linkbd;
+	$linkbd = conectar_v7();
 	$sqlr = "select fx_alm_cantbodegadisponible('$articulo','$bodega','$cc')";
-	$result=mysql_query($sqlr, $linkbd);			
-	$row=mysql_fetch_array($result);
+	$result=mysqli_query($linkbd,$sqlr);
+	$row=mysqli_fetch_array($result);
 	return $row[0];
 }
 function totalinventario1($codpro,$bodega='',$cc='')
