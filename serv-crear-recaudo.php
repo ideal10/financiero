@@ -666,7 +666,7 @@
 										break;
 
 									case 7:
-										$acuerdoPago = concepto_cuentasn2('01','AP',10,'01',$fecha);
+										$acuerdoPago = concepto_cuentasn2('01','AP',10,'02',$fecha);
 
 										for ($i=0; $i < count($acuerdoPago); $i++) 
 										{ 
