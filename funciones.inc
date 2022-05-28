@@ -170,7 +170,7 @@ function generaRecaudo($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2){
 	$total=$totreccaja+$totsinreccaja+$totingssf+$totnotasban+$totrecatrans+$totrecatransgr+$totretencionEgre+$totsuperavit+$totretencionOrden+$totsp+$totrsp+$totregalias+$totreservas + $totingresopresupuesto + $valorRecaudadoEntidadExterna;
 	return $total;
 	}
-function generaRecaudoCcpet($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2, $fuente = '%', $productoServicio = '%',  $medioPagoTranferencia = '')
+function generaRecaudoCcpet($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2, $fuente = '%', $productoServicio = '%',  $medioPagoTranferencia = '', $seccion_presupuestal = '%')
 {
 	global $linkbd;
 	//////////////////////////////// YA!!
@@ -240,7 +240,7 @@ function generaRecaudoCcpet($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2, $fuen
 	$row=mysqli_fetch_row($result);
 	$totsp=$row[0];
 	//////////////////// YA!  fuente
-	$queryrsp="SELECT SUM( servreciboscaja_det.valor ) FROM servreciboscaja_det, servreciboscaja WHERE servreciboscaja.estado =  'S' AND servreciboscaja.id_recibos = servreciboscaja_det.id_recibos AND servreciboscaja.vigencia =  $vigencia AND servreciboscaja_det.cuentapres LIKE  '$cuenta%' AND servreciboscaja_det.fuente LIKE '$fuente' AND servreciboscaja.fecha BETWEEN  '$fechaf' AND  '$fechaf2' ";
+	$queryrsp="SELECT SUM( servreciboscaja_det.valor ) FROM servreciboscaja_det, servreciboscaja WHERE servreciboscaja.estado =  'S' AND servreciboscaja.id_recibos = servreciboscaja_det.id_recibos AND servreciboscaja.vigencia =  $vigencia AND servreciboscaja_det.cuentapres LIKE  '$cuenta%' AND servreciboscaja_det.fuente LIKE '$fuente' AND servreciboscaja_det.seccion_presupuestal LIKE '$seccion_presupuestal' AND servreciboscaja.fecha BETWEEN  '$fechaf' AND  '$fechaf2' ";
 	$result=mysqli_query($linkbd, $queryrsp);
 	$row=mysqli_fetch_row($result);
 	$totrsp=$row[0];
