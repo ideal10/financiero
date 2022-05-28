@@ -6553,7 +6553,7 @@ function nombrefuncionario($codigo)
 
 		$adicion = $rowAdicionIng[0];
 
-		$sqlrAdicionIng = "SELECT SUM(valor) FROM ccpet_adiciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND tipo_cuenta='I' AND fuente LIKE '$fuente' $critMedioPagoIng";
+		$sqlrAdicionIng = "SELECT SUM(valor) FROM ccpet_adiciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND seccion_presupuestal LIKE '$unidad' AND estado!='N' AND tipo_cuenta='I' AND fuente LIKE '$fuente' $critMedioPagoIng";
 		$resAdicionIng = mysqli_query($linkbd_V7, $sqlrAdicionIng);
 		$rowAdicionIng = mysqli_fetch_row($resAdicionIng);
 
