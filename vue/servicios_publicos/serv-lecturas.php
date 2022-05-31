@@ -62,91 +62,86 @@
         $idServicio = $_GET['servicio'];
         $idRuta = $_GET['ruta'];
         $corteActual = $_GET['corte'];
-
-        $querycorte = "SELECT numero_corte FROM srvcortes WHERE estado = 'S' LIMIT 1";
-        $respcorte = mysqli_query($linkbd,$querycorte);
-        $rowcorte = mysqli_fetch_row($respcorte);
-
-        if (isset($rowcorte) || $rowcorte == '')
-        {
-            $corteAnterior = 0;
-        }
-        else
-        {
-            $corteAnterior = $rowcorte[0] - 1;
-        }
-
-        $usuariosLecturas = array();
-        $lecturasGuardadas = array(); 
-
-        $sqlUsuarios = "SELECT C.id, C.cod_usuario, DC.direccion, L.lectura_medidor FROM srvclientes AS C INNER JOIN srvasignacion_servicio AS S ON C.id = S.id_clientes INNER JOIN srvdireccion_cliente AS DC ON C.id = DC.id_cliente INNER JOIN srvlecturas AS L ON L.id_cliente = C.id WHERE C.id_ruta = '$idRuta' AND S.id_servicio = '$idServicio' AND L.corte = '$corteAnterior' AND L.id_servicio = '$idServicio'";
-        $resUsuarios = mysqli_query($linkbd, $sqlUsuarios);
-        while ($rowUsuarios = mysqli_fetch_row($resUsuarios))
-        {
-            $datosUsuarios = array();
-            $lecturasActuales = array();
-            $nombresUsuarios = encuentraNombreTerceroConIdCliente($rowUsuarios[0]);
-            
-            $query = "SELECT nombre FROM srvservicios WHERE id = $idServicio";
-            $resp = mysqli_query($linkbd,$query);
-            $row = mysqli_fetch_row($resp);
-
-            if (isset($row) && $row != '')
-            {
-                $nombreServicio = $row[0];
-            }
-            else
-            {
-                $nombreServicio = "SERVICIO NO ENCONTRADO";
-            }        
-
-            $sqlLecturasActuales = "SELECT lectura_medidor FROM srvlecturas WHERE corte = '$corteActual' AND id_servicio = '$idServicio' AND id_cliente = '$rowUsuarios[0]'";
-            $resLecturasActuales = mysqli_query($linkbd,$sqlLecturasActuales);
-            $rowLecturasActuales = mysqli_fetch_row($resLecturasActuales);
-
-            if ($rowLecturasActuales[0] == '' || !isset($rowLecturasActuales[0]))
-            {
-                $rowLecturasActuales[0] = 0;
-            }
-
-            array_push($datosUsuarios, $rowUsuarios[1]);
-            array_push($datosUsuarios, $nombresUsuarios);
-            array_push($datosUsuarios, $nombreServicio);
-            array_push($datosUsuarios, $rowUsuarios[2]);
-            array_push($datosUsuarios, $rowUsuarios[0]);
-            array_push($datosUsuarios, $rowUsuarios[3]);
-
-            array_push($usuariosLecturas, $datosUsuarios);
-
-
-            array_push($lecturasActuales, $rowLecturasActuales[0]);
-            array_push($lecturasGuardadas, $lecturasActuales);
-        }
+        $datosUsuarios = array();
         
-        $out['datosUsuariosLecturas'] = $usuariosLecturas;
-        $out['lecturasActuales'] = $lecturasGuardadas;
+        $sqlServicio = "SELECT S.id_clientes, C.cod_usuario, C.codigo_ruta, S.id_medidor, C.id_tercero, DC.direccion FROM srvasignacion_servicio AS S INNER JOIN srvclientes AS C ON S.id_clientes = C.id INNER JOIN srvdireccion_cliente AS DC ON S.id_clientes = DC.id_cliente WHERE S.id_servicio = $idServicio AND S.consumo = 'S' AND S.estado = 'S' AND C.id_ruta = $idRuta";
+        $resServicio = mysqli_query($linkbd, $sqlServicio);
+        while ($rowServicio = mysqli_fetch_assoc($resServicio)) {
+
+            $datos = array();
+
+            $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE id_tercero = $rowServicio[id_tercero]";
+            $resTercero = mysqli_query($linkbd,$sqlTercero);
+            $rowTercero = mysqli_fetch_assoc($resTercero);
+
+            if($rowTercero['razonsocial'] == '') {
+                $nombre = $rowTercero['nombre1']. ' ' .$rowTercero['nombre2']. ' ' .$rowTercero['apellido1']. ' ' .$rowTercero['apellido2'];
+            } else {
+                $nombre = $rowTercero['razonsocial'];
+            }
+
+            $nombre = Quitar_Espacios($nombre);
+
+            $sqlLecturaAnt = "SELECT L.lectura_medidor, L.observacion, TN.descripcion FROM srvlectura AS L INNER JOIN srv_tipo_observacion AS TN ON L.observacion = TN.codigo_observacion WHERE L.id_cliente = $rowServicio[id_clientes] AND L.id_servicio = $idServicio AND L.corte = $corteActual-1 AND L.estado = 'S'";
+            $rowLecturaAnt = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlLecturaAnt));
+            
+            $novedadAnt = $rowLecturaAnt['observacion']." - ".$rowLecturaAnt['descripcion'];
+
+            $sqlLecturaAct = "SELECT lectura_medidor, consumo, observacion FROM srvlectura WHERE id_cliente = $rowServicio[id_clientes] AND id_servicio = $idServicio AND corte = $corteActual AND estado = 'S'";
+            $rowLecturaAct = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlLecturaAct));
+
+            if ($rowLecturaAct['lectura_medidor'] == '') {
+                $lecturaActual = '0';
+                $consumo = '0';
+                $novedad = '0';
+            } else {
+                $lecturaActual = $rowLecturaAct['lectura_medidor'];
+                $consumo = $rowLecturaAct['consumo'];
+                $novedad = $rowLecturaAct['observacion'];
+            }
+
+            array_push($datos, $rowServicio['codigo_ruta']);
+            array_push($datos, $rowServicio['cod_usuario']);
+            array_push($datos, $nombre);
+            array_push($datos, $rowServicio['direccion']);
+            array_push($datos, $rowServicio['id_medidor']);
+            array_push($datos, $rowLecturaAnt['lectura_medidor']);
+            array_push($datos, $novedadAnt);
+            array_push($datos, $rowServicio['id_clientes']);
+            array_push($datos, $lecturaActual);
+            array_push($datos, $consumo);
+            array_push($datos, $novedad);
+            array_push($datosUsuarios, $datos);
+        }
+
+        $out['datosUsuarios'] = $datosUsuarios;
+    }
+
+    if ($action == 'cargaNovedades') {
+
+        $listadoNovedades = array();
+
+        $sqlNovedades = "SELECT codigo_observacion, descripcion, afecta_facturacion FROM srv_tipo_observacion WHERE estado = 'S'";
+        $resNovedades = mysqli_query($linkbd, $sqlNovedades);
+        while ($rowNovedades = mysqli_fetch_row($resNovedades)) {
+            
+            array_push($listadoNovedades,$rowNovedades);
+        }
+
+        $out['listadoNovedades'] = $listadoNovedades;
     }
 
     if ($action == 'guardar')
     {
         $usuario = $_SESSION['usuario'];
-        $corte = intval($_POST['corte']);
+        
+        $sqlVal01 = "UPDATE srvlectura SET estado = 'N' WHERE corte = '$_POST[corte]'";
+        mysqli_query($linkbd, $sqlVal01);
 
-        $fec = explode("/", $_POST['fecha']);
-
-        $fecha = $fec[2].'-'.$fec[1].'-'.$fec[0];
-
-
-        for ($i=0; $i < count($_POST['lecturas']) ; $i++) 
-        { 
-            $sql = "DELETE FROM srvlecturas WHERE corte = '$corte' AND id_servicio = '$_POST[servicio]' AND id_cliente = ".$_POST['idClientes'][$i]."";
-            mysqli_query($linkbd,$sql);
-        }
-
-        for ($i = 0; $i < count($_POST['lecturas']); $i++)
-        {        
-            $query = "INSERT INTO srvlecturas (corte, id_servicio, id_cliente, lectura_medidor, consumo, fecha_medicion, observacion, usuario) VALUES ('$corte', '$_POST[servicio]', '".$_POST['idClientes'][$i]."', '".$_POST['lecturas'][$i]."', '".$_POST['consumo'][$i]."', '$fecha', '".$_POST['observaciones'][$i]."', '$usuario')";
-            mysqli_query($linkbd,$query);
+        for ($i=0; $i < count($_POST['lecturas']); $i++) { 
+            
+            $sqlLectura = "INSERT INTO srvlectura (corte, id_cliente, id_servicio, lectura_medidor, consumo, observacion, usuario, estado) VALUES ('$_POST[corte]', '".$_POST["clientes"][$i]."', '$_POST[servicio]', '".$_POST["lecturas"][$i]."', '".$_POST["consumos"][$i]."', '".$_POST["novedades"][$i]."', '$usuario', 'S')";
+            mysqli_query($linkbd, $sqlLectura);
         }
 
         $out['insertaBien'] = true;

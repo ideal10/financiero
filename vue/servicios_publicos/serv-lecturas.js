@@ -9,9 +9,12 @@ var app = new Vue({
         rutas: [],
         usuariosLecturas: [],
         lecturaActual: [],
-        observaciones: [],
         consumo: [],
-        estilos: []
+        estilos: [],
+        novedad: [],
+        showModal_novedades: false,
+        listadoNovedades: [],
+        posicionActual: '',
     },
 
     mounted: function(){
@@ -31,52 +34,32 @@ var app = new Vue({
             });
         },
 
+        llenadoNovedad: function() {
+
+            for (let i = 0; i < app.usuariosLecturas.length; i++) {
+                            
+                this.lecturaActual[i] = app.usuariosLecturas[i][8];
+                this.consumo[i] = app.usuariosLecturas[i][9];
+                this.novedad[i] = app.usuariosLecturas[i][10];
+            }
+        },
+
         buscaUsuarios: async function()
         {
-            var fecha = document.getElementById('fecha').value;
-
             if (this.corte != '')
             {
                 if (this.servicio != '')
                 {
                     if (this.ruta != '')
                     {
-                        if (fecha != '')
-                        {
-                            axios.post('vue/servicios_publicos/serv-lecturas.php?action=listausuarios&servicio='+this.servicio+'&ruta='+this.ruta+'&corte='+this.corte)
-                            .then((response) => {
-                                
-                                app.usuariosLecturas = response.data.datosUsuariosLecturas;
-                                app.lecturaActual = response.data.lecturasActuales;
+                        await axios.post('vue/servicios_publicos/serv-lecturas.php?action=listausuarios&servicio='+this.servicio+'&ruta='+this.ruta+'&corte='+this.corte)
+                        .then((response) => {
 
-                                for (let i = 0; i <= app.lecturaActual.length-1; i++) 
-                                {
-                                    var lecturaAnterior = this.usuariosLecturas[i][5];
-                                    var lecturaActual = this.lecturaActual[i];
-                                    var consumoActual = lecturaActual - lecturaAnterior;
-
-                                    this.consumo[i] = consumoActual;
-                                    this.consumo = Object.values(this.consumo);
-                                    
-                                    if (this.consumo[i] < 0)
-                                    {
-                                        this.estilos[i] = "text-align: center; background: red;";
-                                    }
-                                    else
-                                    {
-                                        this.estilos[i] = "text-align: center;";
-                                    }
-                                }
-                            });                            
-                        }
-                        else
-                        {
-                            Swal.fire({
-                                icon: 'warning',
-                                title: 'Falta infomación',
-                                text: 'Digite la fecha con la que se guardara la lectura'
-                            })        
-                        }
+                            app.usuariosLecturas = response.data.datosUsuarios;
+                            app.llenadoNovedad();
+                        });       
+    
+                        
                     }
                     else
                     {
@@ -138,46 +121,22 @@ var app = new Vue({
                         if (result.isConfirmed) {
                             var formData = new FormData();
     
-                            var lecturas = [];
-                            var observaciones = [];
-                            var idClientes = []; 
-                            var consumo = [];
-
-                            for(let i=0; i <= this.lecturaActual.length-1; i++)
+                            for(let i=0; i <= this.usuariosLecturas.length-1; i++)
                             {
-                                if (this.observaciones[i] == undefined)
-                                {
-                                    this.observaciones[i] = '';
-                                }
-
-                                if (this.consumo[i] == undefined)
-                                {
-                                    this.observaciones[i] = '';
-                                }
-
-                                lecturas[i] = this.lecturaActual[i];
-                                formData.append('lecturas[]', lecturas[i]);   
-                                
-                                consumo[i] = this.consumo[i];
-                                formData.append('consumo[]', consumo[i]);
-
-                                observaciones[i] = this.observaciones[i];
-                                formData.append('observaciones[]', observaciones[i]);
-
-                                idClientes[i] = this.usuariosLecturas[i][4];
-                                formData.append('idClientes[]', idClientes[i]);
+                                formData.append('lecturas[]', this.lecturaActual[i]);   
+                                formData.append('consumos[]', this.consumo[i]);
+                                formData.append('novedades[]', this.novedad[i]);
+                                formData.append('clientes[]', this.usuariosLecturas[i][7]);
                             }
-                            
-                            var fecha = document.getElementById('fecha').value;
 
                             formData.append("corte", this.corte);
                             formData.append("servicio", this.servicio);
                             formData.append("ruta", this.ruta);
-                            formData.append("fecha", fecha);
                             
                             axios.post('vue/servicios_publicos/serv-lecturas.php?action=guardar', formData)
                             .then((response) => {
 
+                                console.log(response.data);
                                 if(response.data.insertaBien){
                                     Swal.fire({
                                         icon: 'success',
@@ -195,7 +154,6 @@ var app = new Vue({
                                         'error'
                                     );
                                 }
-                                
                             });
                             
                         }
@@ -219,7 +177,24 @@ var app = new Vue({
         redireccionar: function()
         {
             location.href = "serv-lecturas.php";
-        }
+        },
 
+        ventanaCuenta: function(posicion){
+
+            app.showModal_novedades = true;
+            this.posicionActual = posicion;
+
+            axios.post('vue/servicios_publicos/serv-lecturas.php?action=cargaNovedades')
+            .then((response) => {
+
+                app.listadoNovedades = response.data.listadoNovedades;
+            });     
+        },
+
+        seleccionarNovedad: function(novedad) {
+
+            this.novedad[this.posicionActual] = novedad[0];
+            app.showModal_novedades = false;
+        }
     }
 });
