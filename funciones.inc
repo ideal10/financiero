@@ -4915,49 +4915,51 @@ function totalinventario($codpro,$bodega='',$cc='')
 function totalinventarioConRutina($articulo,$bodega='%',$cc='%')
 {
 	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	$sqlr = "select fx_alm_cantbodegadisponible('$articulo','$bodega','$cc')";
-	$result=mysqli_query($linkbd,$sqlr);
-	$row=mysqli_fetch_array($result);
+	$result = mysqli_query($linkbd,$sqlr);
+	$row = mysqli_fetch_array($result);
 	return $row[0];
 }
 function totalinventario1($codpro,$bodega='',$cc='')
 {
-	global $linkbd;
-	if($bodega!=""){$crit2="AND T2.bodega='$bodega' ";}
-	else{$crit2="";}
-	if($cc!=""){$crit1="AND T2.cc='$cc' ";}
-	else{$crit1="";}
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	if($bodega != ""){$crit2 = "AND T2.bodega='$bodega' ";}
+	else{$crit2 = "";}
+	if($cc != ""){$crit1 = "AND T2.cc='$cc' ";}
+	else{$crit1 = "";}
 	//ENTRADAS
 	$sumentradas=$sumsalidas=$sumreserva=0;
-	$sqls="SELECT T2.cantidad_entrada,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov,T1.tiporeg) = CONCAT(T2.codigo,T2.tipomov,T2.tiporeg) WHERE T1.estado='S' and T2.codart='$codpro' AND T1.tipomov='1' $crit1 $crit2";
-	$res=mysql_query($sqls,$linkbd);
-	while ($row =mysql_fetch_row($res))
-    {
-	    $factor=almconsulta_factorarticulo($codpro,$row[1]);
-		$canti=$row[0]/$factor;
+	$sqls = "SELECT T2.cantidad_entrada,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov,T1.tiporeg) = CONCAT(T2.codigo,T2.tipomov,T2.tiporeg) WHERE T1.estado='S' and T2.codart='$codpro' AND T1.tipomov='1' $crit1 $crit2";
+	$res = mysqli_query($linkbd,$sqls);
+	while ($row =mysqli_fetch_row($res))
+	{
+		$factor=almconsulta_factorarticulo($codpro,$row[1]);
+		$canti = $row[0]/$factor;
 		$sumentradas+=$canti;
 	}
 	//SALIDAS
-	$sqls="SELECT T2.cantidad_salida,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov) = CONCAT(T2.codigo,T2.tipomov) WHERE T1.estado='S' and T2.codart='$codpro' AND T2.tipomov='2' $crit1 $crit2";
-	$res=mysql_query($sqls,$linkbd);
+	$sqls = "SELECT T2.cantidad_salida,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov) = CONCAT(T2.codigo,T2.tipomov) WHERE T1.estado='S' and T2.codart='$codpro' AND T2.tipomov='2' $crit1 $crit2";
+	$res = mysqli_query($linkbd,$sqls);
 
-	while ($row =mysql_fetch_row($res))
-    {
-	    $factor=almconsulta_factorarticulo($codpro,$row[1]);
-		$canti=$row[0]/$factor;
+	while ($row = mysqli_fetch_row($res))
+	{
+		$factor = almconsulta_factorarticulo($codpro,$row[1]);
+		$canti = $row[0]/$factor;
 		$sumsalidas+=$canti;
 	}
 	//RESERVAS
-	$sqls="SELECT T1.cantidad,T1.unidad FROM almreservas_det T1 INNER JOIN almreservas T2 ON T1.codreserva=T2.codigo WHERE T2.estado='S' AND T1.articulo='$codpro' ";
-	$res=mysql_query($sqls,$linkbd);
+	$sqls = "SELECT T1.cantidad,T1.unidad FROM almreservas_det T1 INNER JOIN almreservas T2 ON T1.codreserva=T2.codigo WHERE T2.estado='S' AND T1.articulo='$codpro' ";
+	$res = mysqli_query($linkbd,$sqls);
 
-	while($row=mysql_fetch_row($res))
+	while($row = mysqli_fetch_row($res))
 	{
-		 $factor=almconsulta_factorarticulo($codpro,$row[1]);
-		 $canti=$row[0]/$factor;
-		 $sumreserva+=$canti;
+		$factor = almconsulta_factorarticulo($codpro,$row[1]);
+		$canti = $row[0]/$factor;
+		$sumreserva+=$canti;
 	}
-	$total=$sumentradas-$sumsalidas-$sumreserva;
+	$total = $sumentradas-$sumsalidas-$sumreserva;
 	return $total;
 }
 function totalinventario2($codpro)
@@ -5008,16 +5010,18 @@ function consultar_origen()
 }
 function almconculta_um_principal($articulo)
 {
-	$linkbd=conectar_v7();
-	$sqlr="SELECT unidad FROM almarticulos_det WHERE articulo='$articulo' AND principal='1'";
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	$sqlr="SELECT unidad FROM almarticulos_det WHERE articulo = '$articulo' AND principal = '1'";
 	$resp = mysqli_query($linkbd,$sqlr);
-	$row =mysqli_fetch_row($resp);
+	$row = mysqli_fetch_row($resp);
 	return $row[0];
 }
 function almconsulta_factorarticulo($articulo,$unidad)
 {
 	$linkbd=conectar_v7();
-	$sqlr="SELECT factor FROM almarticulos_det WHERE articulo='$articulo' AND unidad='$unidad'";
+	$linkbd -> set_charset("utf8");
+	$sqlr="SELECT factor FROM almarticulos_det WHERE articulo = '$articulo' AND unidad = '$unidad'";
 	$resp = mysqli_query($linkbd,$sqlr);
 	$row =mysqli_fetch_row($resp);
 	return $row[0];
