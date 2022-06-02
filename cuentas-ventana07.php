@@ -7,10 +7,10 @@
 	$linkbd -> set_charset("utf8");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-type" content="text/html; charset=utf8"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<title>:: IDEAL 10 - Contabilidad</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -69,7 +69,7 @@
 					if($_POST['objlimite']!='')
 					{
 						unset ($vectorbandera);$yy=0;
-						$sqlr="SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar'  AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  '%' ) WHERE cn1.tipo='Mayor' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar') AS tabla ORDER BY 1";
+						$sqlr="SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar' AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  '%' ) WHERE cn1.tipo='Mayor' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar') AS tabla ORDER BY 1";
 						$resp = mysqli_query($linkbd,$sqlr);
 						$_POST['numtop']=mysqli_num_rows($resp);
 						while ($r = mysqli_fetch_row($resp)){$vectorbandera[$r[0]]=$yy;$yy++;}
@@ -131,13 +131,15 @@
 							</tr>";
 					while ($r = mysqli_fetch_row($resp))
 					{
-						$con2=$i+ $_POST['numpos'];
-						echo "<tr class='$co' style='text-transform:uppercase'";
-						if ($vectorbandera[$r[0]] >= $vectorbandera[$_POST['objlimite']])
+						
+						$con2 = $i+ $_POST['numpos'];
+						
+						if ($vectorbandera[$r[0]] >= $vectorbandera[$_POST['objlimite']] && $r[5] == 'AUXILIAR')
 						{
-							echo "onClick=\"javascript:ponprefijo('".$_POST['objcuenta']."','$r[0]','".$_POST['objncuenta']."','$r[1]', '$r[0]')\"";
+							echo "<tr class='$co' style='text-transform:uppercase;' onClick=\"javascript:ponprefijo('".$_POST['objcuenta']."','$r[0]','".$_POST['objncuenta']."','$r[1]', '$r[0]')\" >";
 						}
-						echo"><td>$con2</td>
+						else{echo "<tr class='$co' style='text-transform:uppercase;font-weight: bold;'>";}
+						echo"<td>$con2</td>
 						<td>$r[0]</td>
 						<td>$r[1]</td>
 						<td>$r[5]</td>
@@ -147,7 +149,6 @@
 						$co2=$aux;
 						$i=1+$i;
 					}
-
 					if ($_POST['numtop']==0)
 					{
 						echo "
@@ -157,7 +158,6 @@
 							</tr>
 						</table>";
 					}
-
 					$_POST['oculto']="";
 					 echo"
 					</table>
