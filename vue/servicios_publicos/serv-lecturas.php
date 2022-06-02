@@ -64,7 +64,7 @@
         $corteActual = $_GET['corte'];
         $datosUsuarios = array();
         
-        $sqlServicio = "SELECT S.id_clientes, C.cod_usuario, C.codigo_ruta, S.id_medidor, C.id_tercero, DC.direccion FROM srvasignacion_servicio AS S INNER JOIN srvclientes AS C ON S.id_clientes = C.id INNER JOIN srvdireccion_cliente AS DC ON S.id_clientes = DC.id_cliente WHERE S.id_servicio = $idServicio AND S.consumo = 'S' AND S.estado = 'S' AND C.id_ruta = $idRuta";
+        $sqlServicio = "SELECT S.id_clientes, C.cod_usuario, C.codigo_ruta, S.id_medidor, C.id_tercero, DC.direccion FROM srvasignacion_servicio AS S INNER JOIN srvclientes AS C ON S.id_clientes = C.id INNER JOIN srvdireccion_cliente AS DC ON S.id_clientes = DC.id_cliente WHERE S.id_servicio = $idServicio AND S.consumo = 'S' AND S.estado = 'S' AND C.id_ruta = $idRuta ORDER BY C.id_ruta ASC, C.codigo_ruta ASC";
         $resServicio = mysqli_query($linkbd, $sqlServicio);
         while ($rowServicio = mysqli_fetch_assoc($resServicio)) {
 
