@@ -198,7 +198,6 @@
 								<td style="text-align: center; width: 7%">Novedad Anterior</td>
 								<td style="text-align: center; width: 3%">Lectura Actual</td>
 								<td style="text-align: center; width: 3%">Consumo</td>
-								<td style="text-align: center; width: 7%">Novedad</td>
 							</tr>
 						</thead>
 						
@@ -223,9 +222,6 @@
 								<td style="font: 120% sans-serif; padding-left:10px;">
 									<input type="number" id="consumo" v-model="consumo[index]" v-bind:style="estilos[index]" style="text-align: center; width: 100%;">
 								</td>
-								<td style="font: 120% sans-serif; padding-left:10px;">
-									<input type="number" id="novedad" v-model="novedad[index]" class="form-control colordobleclik" style="text-align: center; width: 100%;" v-on:dblclick="ventanaCuenta(index);" readonly>
-								</td>
 								<?php
 									$aux=$co;
 									$co=$co2;
@@ -236,70 +232,6 @@
 					</table>
 				</div>
 
-				<div v-show="showModal_novedades">
-					<transition name="modal">
-						<div class="modal-mask">
-							<div class="modal-wrapper">
-								<div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
-									<div class="modal-content"  style = "width: 1200px !important;" scrollable>
-										<div class="modal-header">
-											<h5 class="modal-title">Novedades de lectura</h5>
-											<button type="button" class="close" data-dismiss="modal" aria-label="Close">
-												<span aria-hidden="true" @click="showModal_novedades = false">&times;</span>
-											</button>
-										</div>
-										<div class="modal-body">
-											<div style="margin: 2px 0 0 0;">
-												<div class="row" style="margin: 4px; border-radius:4px; background-color: #F6F6F6; ">
-													<div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
-														<label for="">Código de novedad:</label>
-													</div>
-													
-													<div class="col-md-6 col-md-offset-6" style="padding: 4px">
-														<input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de la cuenta" style="font: sans-serif; " >
-													</div>
-												</div>
-												<table>
-													<thead>
-														<tr class='titulos'>
-															<td width="20%" style="font: 120% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">Codigo Novedad</td>
-															<td style="font: 120% sans-serif; ">Descripcion</td>
-															<td width="20%" style="font: 120% sans-serif; ">Afecta Facturacion</td>
-
-														</tr>
-													</thead>
-												</table>
-											</div>
-											<div style="margin: 2px 0 0 0; border-radius: 0 0 0 6px; height: 200px; overflow: scroll; overflow-x: hidden; background: white; ">
-												<table class='inicio inicio--no-shadow'>
-													<tbody>
-														<?php
-															$co ='zebra1';
-															$co2='zebra2';
-														?>
-														<tr v-for="novedad in listadoNovedades" v-on:click="seleccionarNovedad(novedad)" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
-															<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ novedad[0] }}</td>
-															<td style="font: 120% sans-serif; padding-left:10px">{{ novedad[1] }}</td>
-															<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ novedad[2] }}</td>
-															<?php
-															$aux=$co;
-															$co=$co2;
-															$co2=$aux;
-															?>
-														</tr>
-													</tbody>
-												</table>
-											</div>
-										</div>
-										<div class="modal-footer">
-											<button type="button" class="btn btn-secondary" @click="showModal_novedades = false">Cerrar</button>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</transition>
-				</div>
 			</div>	
 		</div>
 		

@@ -11,9 +11,7 @@ var app = new Vue({
         lecturaActual: [],
         consumo: [],
         estilos: [],
-        novedad: [],
         showModal_novedades: false,
-        listadoNovedades: [],
         posicionActual: '',
     },
 
@@ -40,7 +38,6 @@ var app = new Vue({
                             
                 this.lecturaActual[i] = app.usuariosLecturas[i][8];
                 this.consumo[i] = app.usuariosLecturas[i][9];
-                this.novedad[i] = app.usuariosLecturas[i][10];
             }
         },
 
@@ -125,7 +122,6 @@ var app = new Vue({
                             {
                                 formData.append('lecturas[]', this.lecturaActual[i]);   
                                 formData.append('consumos[]', this.consumo[i]);
-                                formData.append('novedades[]', this.novedad[i]);
                                 formData.append('clientes[]', this.usuariosLecturas[i][7]);
                             }
 
@@ -136,7 +132,6 @@ var app = new Vue({
                             axios.post('vue/servicios_publicos/serv-lecturas.php?action=guardar', formData)
                             .then((response) => {
 
-                                console.log(response.data);
                                 if(response.data.insertaBien){
                                     Swal.fire({
                                         icon: 'success',
@@ -146,8 +141,8 @@ var app = new Vue({
                                       }).then((response) => {
                                             app.redireccionar();
                                         });
-                                }else{
-                                    
+                                }
+                                else {
                                     Swal.fire(
                                         'Error!',
                                         'No se pudo guardar.',
@@ -178,23 +173,5 @@ var app = new Vue({
         {
             location.href = "serv-lecturas.php";
         },
-
-        ventanaCuenta: function(posicion){
-
-            app.showModal_novedades = true;
-            this.posicionActual = posicion;
-
-            axios.post('vue/servicios_publicos/serv-lecturas.php?action=cargaNovedades')
-            .then((response) => {
-
-                app.listadoNovedades = response.data.listadoNovedades;
-            });     
-        },
-
-        seleccionarNovedad: function(novedad) {
-
-            this.novedad[this.posicionActual] = novedad[0];
-            app.showModal_novedades = false;
-        }
     }
 });

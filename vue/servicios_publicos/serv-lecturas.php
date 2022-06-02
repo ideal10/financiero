@@ -97,7 +97,6 @@
             } else {
                 $lecturaActual = $rowLecturaAct['lectura_medidor'];
                 $consumo = $rowLecturaAct['consumo'];
-                $novedad = $rowLecturaAct['observacion'];
             }
 
             array_push($datos, $rowServicio['codigo_ruta']);
@@ -110,37 +109,22 @@
             array_push($datos, $rowServicio['id_clientes']);
             array_push($datos, $lecturaActual);
             array_push($datos, $consumo);
-            array_push($datos, $novedad);
             array_push($datosUsuarios, $datos);
         }
 
         $out['datosUsuarios'] = $datosUsuarios;
     }
 
-    if ($action == 'cargaNovedades') {
-
-        $listadoNovedades = array();
-
-        $sqlNovedades = "SELECT codigo_observacion, descripcion, afecta_facturacion FROM srv_tipo_observacion WHERE estado = 'S'";
-        $resNovedades = mysqli_query($linkbd, $sqlNovedades);
-        while ($rowNovedades = mysqli_fetch_row($resNovedades)) {
-            
-            array_push($listadoNovedades,$rowNovedades);
-        }
-
-        $out['listadoNovedades'] = $listadoNovedades;
-    }
-
     if ($action == 'guardar')
     {
         $usuario = $_SESSION['usuario'];
-        
-        $sqlVal01 = "UPDATE srvlectura SET estado = 'N' WHERE corte = '$_POST[corte]'";
-        mysqli_query($linkbd, $sqlVal01);
-
+    
         for ($i=0; $i < count($_POST['lecturas']); $i++) { 
             
-            $sqlLectura = "INSERT INTO srvlectura (corte, id_cliente, id_servicio, lectura_medidor, consumo, observacion, usuario, estado) VALUES ('$_POST[corte]', '".$_POST["clientes"][$i]."', '$_POST[servicio]', '".$_POST["lecturas"][$i]."', '".$_POST["consumos"][$i]."', '".$_POST["novedades"][$i]."', '$usuario', 'S')";
+            $sqlVal01 = "UPDATE srvlectura SET estado = 'N' WHERE id_cliente = '".$_POST["clientes"][$i]."' AND id_servicio = '$_POST[servicio]' AND corte = '$_POST[corte]'";
+            mysqli_query($linkbd, $sqlVal01);
+
+            $sqlLectura = "INSERT INTO srvlectura (corte, id_cliente, id_servicio, lectura_medidor, consumo, observacion, usuario, estado) VALUES ('$_POST[corte]', '".$_POST["clientes"][$i]."', '$_POST[servicio]', '".$_POST["lecturas"][$i]."', '".$_POST["consumos"][$i]."', '0', '$usuario', 'S')";
             mysqli_query($linkbd, $sqlLectura);
         }
 

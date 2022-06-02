@@ -1,0 +1,131 @@
+<?php
+
+use Illuminate\Support\Arr;
+
+    require_once '../../comun.inc';
+    require '../../funciones.inc';
+    require '../../funcionesSP.inc.php';
+
+    $linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
+    $out = array('error' => false);
+
+    $action = "show";
+
+    if(isset($_GET['action'])){
+        $action = $_GET['action'];
+    }
+
+    if($action == 'show')
+    {
+        //Corte 
+        $siguienteCorte = '';
+        $siguienteCorte = siguienteCorte();
+        
+        if ($siguienteCorte < 10)
+        {
+            $siguienteCorte = '0'.$siguienteCorte;
+        }
+        
+        $out['corte'] = $siguienteCorte;
+
+        $rutas = array();
+
+        $sqlRutas = "SELECT id, nombre FROM srvrutas WHERE estado = 'S'";
+        $resRutas = mysqli_query($linkbd,$sqlRutas);
+        while($rowRutas = mysqli_fetch_row($resRutas))
+        {
+            array_push($rutas, $rowRutas);
+        }
+
+        $out['rutas'] = $rutas;
+    }
+
+    if ($action == 'cargaNovedades') {
+         
+        $listadoNovedades = array();
+
+        $sqlNovedades = "SELECT codigo_observacion, descripcion, afecta_facturacion FROM srv_tipo_observacion WHERE estado = 'S'";
+        $resNovedades = mysqli_query($linkbd, $sqlNovedades);
+        while ($rowNovedades = mysqli_fetch_row($resNovedades)) {
+            
+            array_push($listadoNovedades,$rowNovedades);
+        }
+
+        $out['listadoNovedades'] = $listadoNovedades;
+    }
+
+    if ($action == 'listausuarios') {
+
+        if ($_GET['ruta'] == 0) {
+            $filtro01 = "";
+        } else {
+            $filtro01 = "AND C.id_ruta = '$_GET[ruta]'";
+        }
+
+        $corte = $_GET['corte'];
+
+        $datosUsuarios = array();
+
+        $sqlUsuarios = "SELECT C.id, C.cod_usuario, DC.direccion, C.id_tercero FROM srvclientes AS C INNER JOIN srvdireccion_cliente AS DC ON C.id = DC.id_cliente WHERE C.estado = 'S' $filtro01 ORDER BY C.id_ruta ASC, C.codigo_ruta ASC";
+        $resUsuarios = mysqli_query($linkbd, $sqlUsuarios);
+        while ($rowUsuarios = mysqli_fetch_assoc($resUsuarios)) {
+            
+            $datos = array();
+
+            $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE id_tercero = $rowUsuarios[id_tercero]";
+            $resTercero = mysqli_query($linkbd,$sqlTercero);
+            $rowTercero = mysqli_fetch_assoc($resTercero);
+
+            if($rowTercero['razonsocial'] == '') {
+                $nombre = $rowTercero['nombre1']. ' ' .$rowTercero['nombre2']. ' ' .$rowTercero['apellido1']. ' ' .$rowTercero['apellido2'];
+            } else {
+                $nombre = $rowTercero['razonsocial'];
+            }
+
+            $nombre = Quitar_Espacios($nombre);
+
+            $sqlNovedades = "SELECT codigo_observacion FROM srv_asigna_novedades WHERE id_cliente = '$rowUsuarios[id]' AND corte = $corte AND estado = 'S'";
+            $rowNovedades = mysqli_fetch_assoc(mysqli_query($linkbd ,$sqlNovedades));
+
+            if ($rowNovedades['codigo_observacion'] == '') {
+                $codigoNovedad = 0;
+            } else {
+                $codigoNovedad = $rowNovedades['codigo_observacion'];
+            }
+
+            $sqlNombreNovedad = "SELECT descripcion FROM srv_tipo_observacion WHERE codigo_observacion = $codigoNovedad";
+            $rowNombre = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlNombreNovedad));
+
+            $novedad = $codigoNovedad." - ".$rowNombre['descripcion'];
+
+            array_push($datos, $rowUsuarios['cod_usuario']);
+            array_push($datos, $nombre);
+            array_push($datos, $rowUsuarios['direccion']);
+            array_push($datos, $codigoNovedad);
+            array_push($datos, $novedad);
+            array_push($datos, $rowUsuarios['id']);
+            array_push($datosUsuarios, $datos);
+        }
+
+        $out['datosUsuarios'] = $datosUsuarios;
+    }
+
+    if ($action == 'guardar')
+    {
+        for ($i=0; $i < count($_POST['clientes']); $i++) { 
+
+            $sqlVal01 = "UPDATE srv_asigna_novedades SET estado = 'N' WHERE id_cliente = '".$_POST['clientes'][$i]."' AND corte = '$_POST[corte]'";
+            mysqli_query($linkbd, $sqlVal01);
+
+            $sqlNovedades = "INSERT INTO srv_asigna_novedades (corte, id_cliente, codigo_observacion, estado) VALUES ('$_POST[corte]', '".$_POST['clientes'][$i]."', '".$_POST['codigoNovedad'][$i]."', 'S')"; 
+            mysqli_query($linkbd, $sqlNovedades);
+        }
+
+        $out['insertaBien'] = true;
+    }
+
+    header("Content-type: application/json");
+    echo json_encode($out);
+    die();

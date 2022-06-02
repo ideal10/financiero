@@ -128,7 +128,7 @@
 			<tr><?php menu_desplegable("serv");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
-					<a href="" class="mgbt"><img src="imagenes/add.png"/></a>
+					<a href="serv-lecturas.php" class="mgbt"><img src="imagenes/add.png"/></a>
 					<a onclick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
 					<a href="serv-buscaLecturas.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
 					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
