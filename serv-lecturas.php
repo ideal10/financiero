@@ -116,6 +116,27 @@
             }
 
         </style>
+
+		<style scoped>
+			#axiosForm{  /* Components Root Element ID */
+				position: relative;
+			}
+			.loader{  /* Loader Div Class */
+				position: absolute;
+				top:0px;
+				right:0px;
+				width:100%;
+				height:100%;
+				background-color:#eceaea;
+				background-image: url('../assets/ajax-loader.gif');
+				background-size: 50px;
+				background-repeat:no-repeat;
+				background-position:center;
+				z-index:10000000;
+				opacity: 0.4;
+				filter: alpha(opacity=40);
+			}
+		</style>
 	</head>
 	<body>
 		<div class="subpantalla" style="height:640px; width:99.6%; overflow:hidden;">
@@ -180,6 +201,10 @@
                         <td style=" height: 30px;"><em class="botonflecha" v-on:click="buscaUsuarios()">Mostrar Listado</em></td>
 					</tr>
 				</table>
+
+				<div id="cargando" v-if="loading" style=" position:absolute;left: 46%; bottom: 45%">
+					<img src="imagenes/loading.gif" style=" width: 160px; height: 160px"/>
+				</div>
 
                 <div class="subpantalla" style="height: 65%;">
 					<table>

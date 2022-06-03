@@ -33,7 +33,7 @@
 
         $listadoServicios = array();
 
-        $sqlServicios = "SELECT id, upper(nombre) FROM srvservicios WHERE estado = 'S'";
+        $sqlServicios = "SELECT id, upper(nombre) FROM srvservicios WHERE estado = 'S' AND tarifa_medidor = 'S'";
         $resServicios = mysqli_query($linkbd,$sqlServicios);
         while($rowServicios = mysqli_fetch_row($resServicios))
         {

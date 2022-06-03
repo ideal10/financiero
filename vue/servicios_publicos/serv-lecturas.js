@@ -13,6 +13,8 @@ var app = new Vue({
         estilos: [],
         showModal_novedades: false,
         posicionActual: '',
+        loading: false,
+        error: '',
     },
 
     mounted: function(){
@@ -49,14 +51,18 @@ var app = new Vue({
                 {
                     if (this.ruta != '')
                     {
+                        this.loading = true;
+
                         await axios.post('vue/servicios_publicos/serv-lecturas.php?action=listausuarios&servicio='+this.servicio+'&ruta='+this.ruta+'&corte='+this.corte)
                         .then((response) => {
-
                             app.usuariosLecturas = response.data.datosUsuarios;
                             app.llenadoNovedad();
-                        });       
-    
-                        
+                        }).catch((error) => {
+                            this.error = true;
+                            console.log(error)
+                        }).finally(() => {
+                            this.loading =  false;
+                        });     
                     }
                     else
                     {
@@ -129,10 +135,13 @@ var app = new Vue({
                             formData.append("servicio", this.servicio);
                             formData.append("ruta", this.ruta);
                             
+                            this.loading = true;
+                            
                             axios.post('vue/servicios_publicos/serv-lecturas.php?action=guardar', formData)
                             .then((response) => {
 
                                 if(response.data.insertaBien){
+                                    this.loading = false;
                                     Swal.fire({
                                         icon: 'success',
                                         title: 'Se ha guardado con exito',

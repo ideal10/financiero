@@ -12,6 +12,8 @@ var app = new Vue({
         busqueda_codigos: '',
         ruta: '',
         rutas: [],
+        error: '',
+        loading: false,
     },
 
     mounted: function(){
@@ -47,12 +49,19 @@ var app = new Vue({
             {
                 if (this.ruta != '')
                 {
+                    this.loading =  true;
+
                     await axios.post('vue/servicios_publicos/serv-asigna-novedades.php?action=listausuarios&ruta='+this.ruta+'&corte='+this.corte)
                     .then((response) => {
 
                         app.datosUsuarios = response.data.datosUsuarios;
                         app.llenadoNovedad();
-                    });       
+                    }).catch((error) => {
+                        this.error = true;
+                        console.log(error)
+                    }).finally(() => {
+                        this.loading =  false
+                    });     
                 }
                 else
                 {
@@ -110,10 +119,13 @@ var app = new Vue({
 
                     formData.append("corte", this.corte);
 
+                    this.loading =  true;
+
                     axios.post('vue/servicios_publicos/serv-asigna-novedades.php?action=guardar', formData)
-                        .then((response) => {
-                            //console.log(response.data);
+                    .then((response) => {
+                        //console.log(response.data);
                         if(response.data.insertaBien){
+                            this.loading =  false;
                             Swal.fire({
                                 icon: 'success',
                                 title: 'Se ha guardado con exito',
@@ -122,7 +134,7 @@ var app = new Vue({
                                 }).then((response) => {
                                     app.redireccionar();
                                 });
-                            }
+                        }
                         else{
                                 
                             Swal.fire(
