@@ -52,7 +52,8 @@
 							<li onClick="location.href='cont-auxiliarcuentatercero.php'" style="cursor:pointer;">Auxiliar por cuenta y tercero</li>
 							<li onClick="location.href='cont-auxiliartercerocuenta.php'" style="cursor:pointer;">Auxiliar por tercero y cuenta</li>
                             <li onClick="location.href='cont-auxiliarmovimientos.php'" style="cursor:pointer;">Movimientos por periodos</li>                                                 
-                            <li onClick="location.href='cont-auxiliarcuentas.php'" style="cursor:pointer;">Auxiliar de varias cuentas</li>                                                 
+                            <li onClick="location.href='cont-auxiliarcuentas.php'" style="cursor:pointer;">Auxiliar de varias cuentas</li>      
+							<li onClick="location.href='cont-balanceportercero.php'" style="cursor:pointer;">Balance de prueba por terceros</li>                                            
                         </ol>
 				</td>                 
 				</tr>							
