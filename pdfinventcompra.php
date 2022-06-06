@@ -94,9 +94,9 @@ class PDF extends FPDF{
 		{
 			$this->ln(4);
 
-			$fec = explode("-", $_POST['fecha']);
+			$fec = explode("/", $_POST['fecha']);
 
-			$sqlr = "SELECT tercero FROM ccpetrp WHERE consvigencia = '$_POST[docum]' AND vigencia = $fec[0] ";
+			$sqlr = "SELECT tercero FROM ccpetrp WHERE consvigencia = '".$_POST['docum']."' AND vigencia = $fec[2] ";
 			$res = mysqli_query($linkbd_v7, $sqlr);
 			$row = mysqli_fetch_row($res);
 
