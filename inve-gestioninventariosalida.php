@@ -3547,7 +3547,7 @@
 					$rowTipoComp = mysqli_fetch_row($resTipoComp);
 					if($rowTipoComp[0] != '' && $rowTipoComp[0] != 0)//rutina de guardado cabecera
 					{
-						$sqlr="INSERT INTO almginventario (consec, fecha, tipomov, tiporeg, codmov, valortotal, usuario, estado, nombre, bodega1, bodega2, vigenciadoc) VALUES ('".$_POST['numero']."', '$nfecha', '".$_POST['tipomov']."', '".$_POST['tipoentra']."', '".$_POST['docum']."','0', '".$_SESSION['cedulausu']."', 'S', '".$_POST['nombre']."', '".$_POST['codbod']."', '$numacta', '$vigusu')";
+						$sqlr="INSERT INTO almginventario (consec, fecha, tipomov, tiporeg, codmov, valortotal, usuario, estado, nombre, bodega1, bodega2, vigenciadoc) VALUES ('".$_POST['numero']."', '$nfecha', '".$_POST['tipomov']."', '".$_POST['tipoentra']."', '".$_POST['docum']."','0', '".$_SESSION['cedulausu']."', 'S', '".$_POST['nombre']."', '".$_POST['codbod']."', '$numacta', '".$_POST['vigencia']."')";
 						if(!view($sqlr,'confirm'))
 						{
 							echo"<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
@@ -3595,13 +3595,13 @@
 											//COMPROBANTE DEBITO
 											$sql="SELECT T3.fechainicial,T3.cuenta,T3.cc FROM almreservas_det T1 INNER JOIN conceptoscontables T2 ON T1.cuenta = T2.codigo INNER JOIN conceptoscontables_det T3 ON T3.codigo = T2.codigo WHERE T2.almacen='S' AND T3.tipo='C' AND T3.cuenta<>'' AND T3.modulo='3' AND T1.cc=T3.cc AND T1.codreserva='".$_POST['docum']."' AND T1.articulo = '".$_POST['codinard'][$x]."' AND T3.fechainicial<'".$nfecha."' ORDER BY T3.fechainicial DESC LIMIT 1";
 											$row = view($sql);
-											$sql="INSERT INTO comprobante_det(id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo) VALUES ('$rowTipoComp[0] ".$_POST['numero']."','".$row[0]['cuenta']."', '".$tercero[0]."', '".$row[0]['cc']."', '".$_POST['nombre']."', $valtotall, 0, 1, '$vigusu', '$rowTipoComp[0]', '".$_POST['numero']."', '".$_POST['codinard'][$x]."', '".$_POST['cantidadd'][$x]."')";
+											$sql="INSERT INTO comprobante_det(id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo) VALUES ('$rowTipoComp[0] ".$_POST['numero']."','".$row[0]['cuenta']."', '".$tercero[0]."', '".$row[0]['cc']."', '".$_POST['nombre']."', $valtotall, 0, 1, '".$_POST['vigencia']."', '$rowTipoComp[0]', '".$_POST['numero']."', '".$_POST['codinard'][$x]."', '".$_POST['cantidadd'][$x]."')";
 											view($sql);
 											//COMPROBANTE CREDITO
 											$ginv = substr($_POST['codinard'][$x], 0, 4);
 											$sql="SELECT T2.fechainicial,T2.cuenta,T2.cc FROM almgrupoinv T1 INNER JOIN conceptoscontables_det T2 ON T2.codigo = T1.concepent INNER JOIN almreservas_det T3 ON T3.cc = T2.cc WHERE T2.modulo='5' AND T2.tipo='AE' AND T2.cuenta<>'' AND T1.codigo='".$ginv."' AND T3.codreserva='".$_POST['docum']."' AND T2.fechainicial<'".$nfecha."' ORDER BY T2.fechainicial DESC LIMIT 1";
 											$row = view($sql);
-											$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('$rowTipoComp[0] ".$_POST['numero']."', '".$row[0]['cuenta']."','".$tercero[0]."','".$row[0]['cc']."', '".$_POST['nombre']."', 0, $valtotall, 1, '$vigusu', '$rowTipoComp[0]', '".$_POST['numero']."', '".$_POST['codinard'][$x]."','".$_POST['cantidadd'][$x]."')";
+											$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('$rowTipoComp[0] ".$_POST['numero']."', '".$row[0]['cuenta']."','".$tercero[0]."','".$row[0]['cc']."', '".$_POST['nombre']."', 0, $valtotall, 1, '".$_POST['vigencia']."', '$rowTipoComp[0]', '".$_POST['numero']."', '".$_POST['codinard'][$x]."','".$_POST['cantidadd'][$x]."')";
 											view($sql);
 											//DETALLES INVENTARIO
 											$sqlr="INSERT INTO almginventario_det (codigo, unspsc, codart, solicitud, cantidad_salida, valorunit, valortotal, unidad, tipomov, tiporeg, bodega, codcuentacre, cc) VALUES ('".$_POST['numero']."', '".$_POST['codunsd'][$x]."', '".$_POST['codinard'][$x]."', '".$_POST['docum']."','".$_POST['cantidadd'][$x]."', '".$valor_unit."', '".$valtotall."', '".$_POST['undadd'][$x]."', '".$_POST['tipomov']."', '".$_POST['tipoentra']."','".$_POST['codbodd'][$x]."','".$row[0]['cuenta']."', '".$row[0]['cc']."')";
@@ -3655,25 +3655,25 @@
 											//CONCEPTO CONTABLE TRASLADOS
 											if($_POST['cuentacon'][$x]!="")
 											{
-												$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo) VALUES ('$rowTipoComp[0] $codinv', '".$_POST['cuentacon'][$x]."', '$tercero[0]', '".$_POST['codcc'][$x]."', '".$_POST['nombre']."', '', '0', '".$_POST['valortotal2'][$x]."', '1', '$vigusu', '$rowTipoComp[0]', '$codinv', '".$_POST['codinard'][$x]."', '".$_POST['cantidadd'][$x]."')";
+												$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo) VALUES ('$rowTipoComp[0] $codinv', '".$_POST['cuentacon'][$x]."', '$tercero[0]', '".$_POST['codcc'][$x]."', '".$_POST['nombre']."', '', '0', '".$_POST['valortotal2'][$x]."', '1', '".$_POST['vigencia']."', '$rowTipoComp[0]', '$codinv', '".$_POST['codinard'][$x]."', '".$_POST['cantidadd'][$x]."')";
 												mysqli_query($linkbd,$sqlr) or die($varcontable1=1);
 											}
 											else{$varcontable1 = 1;}
 											if($_POST['cuentacre'][$x]!="")
 											{
-												$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo) VALUES ('$rowTipoComp[0] $codinv','".$_POST['cuentacre'][$x]."', '".$tercero[0]."', '".$_POST['codcc'][$x]."', '".$_POST['nombre']."', '', '".$_POST['valortotal2'][$x]."', '0', '1', '$vigusu', '$rowTipoComp[0]', '$codinv', '".$_POST['codinard'][$x]."', '".$_POST['cantidadd'][$x]."')";
+												$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo) VALUES ('$rowTipoComp[0] $codinv','".$_POST['cuentacre'][$x]."', '".$tercero[0]."', '".$_POST['codcc'][$x]."', '".$_POST['nombre']."', '', '".$_POST['valortotal2'][$x]."', '0', '1', '".$_POST['vigencia']."', '$rowTipoComp[0]', '$codinv', '".$_POST['codinard'][$x]."', '".$_POST['cantidadd'][$x]."')";
 												mysql_query($sqlr,$linkbd) or die($varcontable2=1);
 											}
 											else{$varcontable2 = 1;}
 											if($_POST['cuentacon'][$x]!="")
 											{
-												$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo) VALUES ('$rowTipoComp[0] $codinv', '".$_POST['cuentacon'][$x]."', '".$tercero[0]."', '".$_POST['codcc2'][$x]."', '".$_POST['nombre']."', '', '".$_POST['valortotal2'][$x]."', '0', '1', '$vigusu', '$rowTipoComp[0]', '$codinv', '".$_POST['codinard'][$x]."', '".$_POST['cantidadd'][$x]."')";
+												$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo) VALUES ('$rowTipoComp[0] $codinv', '".$_POST['cuentacon'][$x]."', '".$tercero[0]."', '".$_POST['codcc2'][$x]."', '".$_POST['nombre']."', '', '".$_POST['valortotal2'][$x]."', '0', '1', '".$_POST['vigencia']."', '$rowTipoComp[0]', '$codinv', '".$_POST['codinard'][$x]."', '".$_POST['cantidadd'][$x]."')";
 												mysql_query($linkbd,$sqlr) or die($varcontable3=1);
 											}
 											else {$varcontable3 = 1;}
 											if($_POST['cuentacre'][$x]!="")
 											{
-												$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo) VALUES ('$rowTipoComp[0] $codinv','".$_POST['cuentacre'][$x]."', '$tercero[0]', '".$_POST['codcc2'][$x]."', '".$_POST['nombre']."', '', '0', '".$_POST['valortotal2'][$x]."', '1', '$vigusu', '$rowTipoComp[0]', '$codinv', '".$_POST['codinard'][$x]."', '".$_POST['cantidadd'][$x]."')";
+												$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo) VALUES ('$rowTipoComp[0] $codinv','".$_POST['cuentacre'][$x]."', '$tercero[0]', '".$_POST['codcc2'][$x]."', '".$_POST['nombre']."', '', '0', '".$_POST['valortotal2'][$x]."', '1', '".$_POST['vigencia']."', '$rowTipoComp[0]', '$codinv', '".$_POST['codinard'][$x]."', '".$_POST['cantidadd'][$x]."')";
 												mysql_query($sqlr,$linkbd) or die($varcontable4=1);
 											}
 											else{$varcontable4 = 1;}
@@ -3697,13 +3697,13 @@
 											$res = mysqli_query($linkbd,$sqlr) or die($varinventario1=1);
 											if($_POST['cuentacon'][$x]!="")//CREDITO
 											{
-												$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo) VALUES ('$rowTipoComp[0] $codinv','".$_POST['cuentacon'][$x]."', '".$_POST['tercero']."','".$_POST['dcc'][$x]."', '".$_POST['nombre']."', '', '0', '".$_POST['valortotal1'][$x]."', '1', '$vigusu', '$rowTipoComp[0]', '$codinv', '".$_POST['codinard'][$x]."','".$_POST['cantidadd'][$x]."')";
+												$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo) VALUES ('$rowTipoComp[0] $codinv','".$_POST['cuentacon'][$x]."', '".$_POST['tercero']."','".$_POST['dcc'][$x]."', '".$_POST['nombre']."', '', '0', '".$_POST['valortotal1'][$x]."', '1', '".$_POST['vigencia']."', '$rowTipoComp[0]', '$codinv', '".$_POST['codinard'][$x]."','".$_POST['cantidadd'][$x]."')";
 												mysqli_query($linkbd,$sqlr) or die($varcontable1=1);
 											}
 											else{$varcontable1 = 1;}
 											if($conceptoscont[2]!="")//DEBITO
 											{
-												$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo) VALUES ('$rowTipoComp[0] $codinv', '".$conceptoscont[2]."', '".$_POST['tercero']."', '".$_POST['dcc'][$x]."', '".$_POST['nombre']."', '', '".$_POST['valortotal1'][$x]."', '0', '1', '$vigusu', '$rowTipoComp[0]', '$codinv', '".$_POST['codinard'][$x]."', '".$_POST['cantidadd'][$x]."')";
+												$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo) VALUES ('$rowTipoComp[0] $codinv', '".$conceptoscont[2]."', '".$_POST['tercero']."', '".$_POST['dcc'][$x]."', '".$_POST['nombre']."', '', '".$_POST['valortotal1'][$x]."', '0', '1', '".$_POST['vigencia']."', '$rowTipoComp[0]', '$codinv', '".$_POST['codinard'][$x]."', '".$_POST['cantidadd'][$x]."')";
 												mysqli_query($linkbd,$sqlr) or die($varcontable2=1);
 											}
 											else {$varcontable2 = 1;}
@@ -3752,13 +3752,13 @@
 											else {$valor_unit = 0;}
 											$valtotall = $valtotf*$valor_unit;
 											//COMPROBANTE DEBITO
-											$sql="INSERT INTO comprobante_det(id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo) VALUES ('$rowTipoComp[0] ".$_POST['numero']."','".$_POST['agcuen'][$x]."', '$tercero[0]','".$_POST['ccd'][$x]."', '".$_POST['nombre']."', ".round($valtotall,2).", 0, 1, '$vigusu', '$rowTipoComp[0]', '".$_POST['numero']."','".$_POST['codinard'][$x]."', '".$_POST['cantidadd'][$x]."')";
+											$sql="INSERT INTO comprobante_det(id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo) VALUES ('$rowTipoComp[0] ".$_POST['numero']."','".$_POST['agcuen'][$x]."', '$tercero[0]', '".$_POST['ccd'][$x]."', '".$_POST['nombre']."', ".round($valtotall,2).", 0, 1, '".$_POST['vigencia']."', '$rowTipoComp[0]', '".$_POST['numero']."', '".$_POST['codinard'][$x]."', '".$_POST['cantidadd'][$x]."')";
 											view($sql);
 											//COMPROBANTE CREDITO
 											$ginv = substr($_POST['codinard'][$x], 0, 4);
 											$sql = "SELECT T2.fechainicial,T2.cuenta,T2.cc FROM almgrupoinv T1 INNER JOIN conceptoscontables_det T2 ON T2.codigo = T1.concepent WHERE T2.modulo = '5' AND T2.tipo = 'AE' AND T2.cuenta <> '' AND T1.codigo = '".$ginv."' AND T2.fechainicial < '".$nfecha."' ORDER BY T2.fechainicial DESC LIMIT 1";
 											$row = view($sql);
-											$sql="INSERT INTO comprobante_det(id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo) VALUES ('$rowTipoComp[0] ".$_POST['numero']."', '".$row[0]['cuenta']."', '$tercero[0]', '".$_POST['ccd'][$x]."', '".$_POST['nombre']."', 0, ".round($valtotall,2).", 1, '$vigusu', '$rowTipoComp[0]', '".$_POST['numero']."', '".$_POST['codinard'][$x]."', '".$_POST['cantidadd'][$x]."')";
+											$sql="INSERT INTO comprobante_det(id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo) VALUES ('$rowTipoComp[0] ".$_POST['numero']."', '".$row[0]['cuenta']."', '$tercero[0]', '".$_POST['ccd'][$x]."', '".$_POST['nombre']."', 0, ".round($valtotall,2).", 1, '".$_POST['vigencia']."', '$rowTipoComp[0]', '".$_POST['numero']."', '".$_POST['codinard'][$x]."', '".$_POST['cantidadd'][$x]."')";
 											view($sql);
 											//DETALLES INVENTARIO
 											$sqlr="INSERT INTO almginventario_det (codigo, unspsc, codart, solicitud, cantidad_salida, valorunit, valortotal, unidad, tipomov, tiporeg, bodega, codcuentacre, cc, concepto) VALUES ('".$_POST['numero']."', '".$_POST['codunsd'][$x]."', '".$_POST['codinard'][$x]."', '".$_POST['docum']."', '".$_POST['cantidadd'][$x]."', '".$valor_unit."', '".round($valtotall,2)."', '".$_POST['undadd'][$x]."', '".$_POST['tipomov']."', '".$_POST['tipoentra']."', '".$_POST['bodegad'][$x]."', '".$row[0]['cuenta']."', '".$_POST['ccd'][$x]."', '".$_POST['agcuen'][$x]."')";
@@ -3793,14 +3793,14 @@
 											$sql="SELECT T3.fechainicial, T3.cuenta, T3.cc FROM almreservas_det T1 INNER JOIN conceptoscontables T2 ON T1.cuenta = T2.codigo INNER JOIN conceptoscontables_det T3 ON T3.codigo = T2.codigo WHERE T2.almacen='S' AND T3.tipo='C' AND T3.cuenta<>'' AND T3.modulo='3' AND T1.cc=T3.cc AND T1.codreserva='".$data[0]['solicitud']."' AND T1.articulo = '".$_POST['codinard'][$x]."' AND T3.fechainicial<'".$nfecha."' ORDER BY T3.fechainicial DESC LIMIT 1";
 											$row = view($sql);
 											//COMPROBANTE DEBITO
-											$sql="INSERT INTO comprobante_det(id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo) VALUES ('$rowTipoComp[0] ".$_POST['numero']."', '".$row[0]['cuenta']."', '$tercero[0]', '".$row[0]['cc']."', '".$_POST['nombre']."', $valtotall, 0, 1, '$vigusu', '$rowTipoComp[0]', '".$_POST['numero']."','".$_POST['codinard'][$x]."', '".$_POST['cantidadd'][$x]."')";
+											$sql="INSERT INTO comprobante_det(id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo) VALUES ('$rowTipoComp[0] ".$_POST['numero']."', '".$row[0]['cuenta']."', '$tercero[0]', '".$row[0]['cc']."', '".$_POST['nombre']."', $valtotall, 0, 1, '".$_POST['vigencia']."', '$rowTipoComp[0]', '".$_POST['numero']."','".$_POST['codinard'][$x]."', '".$_POST['cantidadd'][$x]."')";
 											view($sql);
 											//CUENTA DEL CONCEPTO
 											$ginv = substr($_POST['codinard'][$x], 0, 4);
 											$sql = "SELECT T2.fechainicial,T2.cuenta,T2.cc FROM almgrupoinv T1 INNER JOIN conceptoscontables_det T2 ON T2.codigo = T1.concepent INNER JOIN almreservas_det T3 ON T3.cc = T2.cc WHERE T2.modulo='5' AND T2.tipo='AE' AND T2.cuenta<>'' AND T1.codigo = '".$ginv."' AND T3.codreserva = '".$data[0]['solicitud']."' AND T2.fechainicial<'".$nfecha."' ORDER BY T2.fechainicial DESC LIMIT 1";
 											$row = view($sql);
 											//COMPROBANTE CREDITO
-											$sql="INSERT INTO comprobante_det(id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo) VALUES ('$rowTipoComp[0] ".$_POST['numero']."', '".$row[0]['cuenta']."', '$tercero[0]', '".$row[0]['cc']."', '".$_POST['nombre']."', 0, $valtotall, 1, '$vigusu', '$rowTipoComp[0]', '".$_POST['numero']."', '".$_POST['codinard'][$x]."', '".$_POST['cantidadd'][$x]."')";
+											$sql="INSERT INTO comprobante_det(id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo) VALUES ('$rowTipoComp[0] ".$_POST['numero']."', '".$row[0]['cuenta']."', '$tercero[0]', '".$row[0]['cc']."', '".$_POST['nombre']."', 0, $valtotall, 1, '".$_POST['vigencia']."', '$rowTipoComp[0]', '".$_POST['numero']."', '".$_POST['codinard'][$x]."', '".$_POST['cantidadd'][$x]."')";
 											view($sql);
 											//***RESERVA ENTREGADA REVERSADA***
 											//ACTUALIZAR ESTADO DEL DETALLE DE LA RESERVA

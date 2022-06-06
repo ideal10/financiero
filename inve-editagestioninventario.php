@@ -39,11 +39,11 @@
 				{
 					switch(_tip)
 					{
-						case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
-						case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-						case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":	document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
-						case "5":	document.getElementById('ventanam').src="ventana-elimina1.php?titulos="+mensa+"&idresp="+pregunta+"&variable="+variable;break;	
+						case "1":	document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos="+mensa;break;
+						case "2":	document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos="+mensa;break;
+						case "3":	document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos="+mensa;break;
+						case "4":	document.getElementById('ventanam').src = "ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+						case "5":	document.getElementById('ventanam').src = "ventana-elimina1.php?titulos="+mensa+"&idresp="+pregunta+"&variable="+variable;break;
 					}
 				}
 			}
@@ -51,63 +51,63 @@
 			{
 				switch(pregunta)
 				{
-					case "1":	document.getElementById('oculto').value="2";
+					case "1":	document.getElementById('oculto').value = "2";
 								document.form2.submit();
 								break;
 					case "2":	document.form2.elimina.value=variable;
 								vvend=document.getElementById('elimina');
 								vvend.value=variable;
-								document.form2.sw.value=document.getElementById('tipomov').value ;
+								document.form2.sw.value = document.getElementById('tipomov').value ;
 								document.form2.submit();
 								break;
 				}
 			}
 			function pdf()
 			{
-				document.form2.action="pdfinventcompra.php";
-				document.form2.target="_BLANK";
+				document.form2.action = "pdfinventcompra.php";
+				document.form2.target = "_BLANK";
 				document.form2.submit(); 
-				document.form2.action="";
-				document.form2.target="";
+				document.form2.action = "";
+				document.form2.target = "";
 			}
 			function pdf2()
 			{
-				var tipo=document.getElementById('tipomov').value;
-				if(tipo=='2')
+				var tipo = document.getElementById('tipomov').value;
+				if(tipo == '2')
 				{
 					var beneficiario = prompt("Digite el numero de firmas que necesita:");
-					document.form2.action="pdfinventcompra2.php?beneficiario="+beneficiario;
+					document.form2.action = "pdfinventcompra2.php?beneficiario="+beneficiario;
 				}
-				else {document.form2.action="pdfinventcompra2.php";}
-				document.form2.target="_BLANK";
+				else {document.form2.action = "pdfinventcompra2.php";}
+				document.form2.target = "_BLANK";
 				document.form2.submit(); 
-				document.form2.action="";
-				document.form2.target="";
+				document.form2.action = "";
+				document.form2.target = "";
 			}
 			function acta()
 			{
-				var tipo=document.getElementById('tipomov').value;
-				if(tipo=='2')
+				var tipo = document.getElementById('tipomov').value;
+				if(tipo == '2')
 				{
 					var beneficiario = prompt("Digite el numero de firmas que necesita:");
-					document.form2.action="pdfacta.php?beneficiario="+beneficiario;
+					document.form2.action = "pdfacta.php?beneficiario="+beneficiario;
 				}
 				else
 				{
-					document.form2.action="pdfacta.php";
+					document.form2.action = "pdfacta.php";
 				}
-				document.form2.target="_BLANK";
+				document.form2.target = "_BLANK";
 				document.form2.submit(); 
-				document.form2.action="";
-				document.form2.target="";
+				document.form2.action = "";
+				document.form2.target = "";
 			}
 			function crearexcel()
 			{
-				document.form2.action="inve-editagestioninventarioexcel.php";
-				document.form2.target="_BLANK";
+				document.form2.action = "inve-editagestioninventarioexcel.php";
+				document.form2.target = "_BLANK";
 				document.form2.submit();
-				document.form2.action="";
-				document.form2.target="";
+				document.form2.action = "";
+				document.form2.target = "";
 			}
 			function funcionmensaje(){document.location.href = "inve-gestioninventario.php";}
 			function validar(){document.form2.submit();}
@@ -139,7 +139,7 @@
 			<tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("inve");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='inve-gestioninventarioentrada.php'" class="mgbt"/><img src="imagenes/guardad.png" title="Guardar" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" class="mgbt" onClick="location.href='inve-buscagestioninventario.php'"/><img src="imagenes/nv.png" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();" title="nueva ventana" class="mgbt" /><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt"/><img src="imagenes/print111.png"   title="Imprimir_v2" onClick="pdf2()" class="mgbt"/><img src="imagenes/excel.png" title="Excell" onclick="crearexcel()" class="mgbt"><img  src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='inve-buscagestioninventario.php'" class="mgbt"/></td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='inve-gestioninventarioentrada.php'" class="mgbt"><img src="imagenes/guardad.png" title="Guardar" class="mgbt"><img src="imagenes/busca.png" title="Buscar" class="mgbt" onClick="location.href='inve-buscagestioninventario.php'"><img src="imagenes/nv.png" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();" title="nueva ventana" class="mgbt"><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt"><img src="imagenes/print111.png"   title="Imprimir_v2" onClick="pdf2()" class="mgbt"><img src="imagenes/excel.png" title="Excell" onclick="crearexcel()" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='inve-buscagestioninventario.php'" class="mgbt"></td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -151,167 +151,144 @@
 			<?php
 				if(!$_POST['oculto'])
 				{
-					$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
-					$vigencia=$vigusu;
-					$_POST[entr]=$_GET[ent];
-					$_POST[movr]=$_GET[mov];
-					$sqlb="SELECT MIN(consec),MAX(consec) FROM almginventario WHERE tipomov='$_GET[mov]' AND tiporeg='$_GET[ent]'";
-					$resb=mysql_query($sqlb,$linkbd);
-					$rowb=mysql_fetch_array($resb);
-					$_POST[maximo]=$rowb[1];
-					$_POST[minimo]=$rowb[0];
-					$sqlb="SELECT * FROM almginventario WHERE consec='$_GET[is]' AND tipomov='$_GET[mov]' AND tiporeg='$_GET[ent]' ";
-					$resb=mysql_query($sqlb,$linkbd);
-					$rowb=mysql_fetch_array($resb);
-					$_POST[numacta]=$rowb[11];
+					$_POST['entr'] = $_GET['ent'];
+					$_POST['movr'] = $_GET['mov'];
+					$sqlb = "SELECT MIN(consec),MAX(consec) FROM almginventario WHERE tipomov='".$_GET['mov']."' AND tiporeg='".$_GET['ent']."'";
+					$resb = mysqli_query($linkbd,$sqlb);
+					$rowb = mysqli_fetch_array($resb);
+					$_POST['maximo'] = $rowb[1];
+					$_POST['minimo'] = $rowb[0];
+					$sqlb = "SELECT * FROM almginventario WHERE consec='".$_GET['is']."' AND tipomov='".$_GET['mov']."' AND tiporeg='".$_GET['ent']."' ";
+					$resb = mysqli_query($linkbd,$sqlb);
+					$rowb = mysqli_fetch_array($resb);
+					$_POST['numacta'] = $rowb[11];
+					$_POST['vigencia'] = $rowb[12];
+					$_POST['fecha'] = date('d/m/Y',strtotime($rowb[1]));
+					$_POST['numero'] = $rowb[9];
+					$_POST['nombre'] = $rowb[8];
+					$_POST['nombre2'] = $rowb[8];
+					$_POST['tipomov'] = $rowb[2];
+					$_POST['tip'] = $rowb[2];
+					$_POST['tipoentra'] = $rowb[3];
+					$_POST['docum'] = $rowb[4];
 				}
 			?>
-			<input type="hidden" name="entr" id="entr" value="<?php echo $_POST[entr]?>"/>
-			<input type="hidden" name="movr" id="movr" value="<?php echo $_POST[movr]?>"/>
-			<table class="inicio" align="center" >
+			<input type="hidden" name="entr" id="entr" value="<?php echo $_POST['entr']?>">
+			<input type="hidden" name="movr" id="movr" value="<?php echo $_POST['movr']?>">
+			<table class="inicio ancho" align="center" >
 				<tr>
 					<td class="titulos" colspan="8">.: Gesti&oacute;n de Inventarios </td>
-					<td class="cerrar" style="width:7%;"><a onClick="location.href='inve-principal.php'">&nbsp;Cerrar</a></td>
+					<td class="cerrar" style="width:7%" onClick="location.href='inve-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
 					<td class="saludo1" style="width:2.2cm">Consecutivo:</td>
-					<td><img src="imagenes/back.png" onClick="atrasc()" class="icobut" title="Anterior"/>&nbsp;<input type="text" id="numero" name="numero" style="width:35%; text-align:center;" value="<?php echo $rowb[9]?>" onClick="document.getElementById('numero').focus(); document.getElementById('numero').select();"/>&nbsp;<img src="imagenes/next.png" onClick="adelante()" class="icobut" title="Sigiente"/></td>
+					<td><img src="imagenes/back.png" onClick="atrasc()" class="icobut" title="Anterior">&nbsp;<input type="text" id="numero" name="numero" style="width:35%; text-align:center;" value="<?php echo $_POST['numero']?>" onClick="document.getElementById('numero').focus(); document.getElementById('numero').select();">&nbsp;<img src="imagenes/next.png" onClick="adelante()" class="icobut" title="Sigiente"></td>
 					<td class="saludo1" style="width:10%" >Fecha Registro:</td>
-					<td style="width:9%"><input type="date" name="fecha"  style="width:100%;" value="<?php echo $rowb[1];?>"/></td>
+					<td style="width:9%"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width: 100%" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onChange="cambiovigencia();"></td>
 					<td class="saludo1" width="8%">Descripci&oacute;n:</td>
-					<td width="25%"><input type="text" id="nombre" name="nombre" style="width:100%;" onKeyUp="return tabular(event,this)" value="<?php echo $rowb[8]?>"/></td>
+					<td width="25%"><input type="text" id="nombre" name="nombre" style="width:100%;" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['nombre']?>"></td>
 					<td class="saludo1" width="14%">Tipo de Movimiento: </td>
-				<td colspan="1" >
-					<select name="tipomov" id="tipomov" onChange="validar()"  style="width:100%;" >
-						<option value="1" <?php if($rowb[2]=='1') echo "SELECTED"; ?>>1 - Entrada</option>
-						<option value="2" <?php if($rowb[2]=='2') echo "SELECTED"; ?>>2 - Salida</option>
-						<option value="3" <?php if($rowb[2]=='3') echo "SELECTED"; ?>>3 - Reversi&oacute;n de Entrada</option>
-						<option value="4" <?php if($rowb[2]=='4') echo "SELECTED"; ?>>4 - Reversi&oacute;n de Salida</option>
-					</select>
-					<input type="hidden" name="sw" id="sw" value="<?php echo $_POST[tipomov] ?>"/>
-					<input type="hidden" name="tip" value="<?php echo $rowb[2] ?>"/>
-				</td>
-				<td></td>
-			</tr>
-		</table>
-			<input type="hidden" name="maximo" id="maximo" value="<?php echo $_POST[maximo] ?>"/>
-			<input type="hidden" name="minimo" id="minimo" value="<?php echo $_POST[minimo] ?>"/>
-		<table class="inicio">
-			<tr><td colspan="6" class="titulos2">Gesti&oacute;n Inventario</td></tr>
-			<tr>
-				<td class="saludo1" style="width:3cm;">Tipo Entrada:</td>
-				<td >
-					<select name="tipoentra" id="tipoentra" >
-						<?php
-					 		$sqlr="Select * from almtipomov where tipom='$rowb[2]'";
-		 					$resp = mysql_query($sqlr,$linkbd);
-							while($row =mysql_fetch_row($resp)) 
-							{
-							$i=$row[0];
-							if($i==$rowb[3]){echo "<option value=$row[0] SELECTED>".$row[1].$row[0]." - ".$row[2]."</option>";}
-							else {echo "<option value=$row[0]>".$row[1].$row[0]." - ".$row[2]."</option>";}
-			     		}   
-						?>
-				</select> 
-         	</td>
-	    	<td class="saludo1a" >Documento de Cruce</td>
-           	<td >
-               	<input type="text" name="docum" id="docum"  value="<?php echo $rowb[4];?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="guiabuscar('1');" style="width:80%; text-align:center;"/>
-            </td>
-	    	<td class="saludo1a" >Descripci&oacute;n</td>
-           	<td >
-               	<input type="text" name="nombre" id="nombre" value="<?php echo $rowb[8]?>" style="width:100%" readonly/>
-				
-            </td>
-		</tr>
-		<tr>
-			
-			</td>
-				<td class="saludo1a">Cargo:</td>
-			<td>
-				<input type="text" name="cargo"  style="width:100%;" value="<?php echo $_POST[cargo];?>">
-			</td>
-			<td class="saludo1a">Numero de Acta:</td>
-			<td>
-            	<input type="text" name="numacta"  style="width:100%;" value="<?php echo $_POST[numacta];?>">
-           	</td>
-			<td>
-				<input name="generaracta" id="generaracta" type="button" value="Generar Acta" style="width:80%; height:22px" onClick="acta()" >
-			</td>
-		</tr>
-	</table>
-    <input type="hidden" name="oculto" id="oculto" value="1"/>
-		<div class="subpantallac" style="height:50%; overflow-x:hidden;">
-			<table class='inicio'>
-				<tr>
-    				<td class="titulos" colspan="7">Detalle Gesti&oacute;n Inventario - Entrada</td>
-			    </tr>
-				<tr>
-        			<td class="titulos2">Codigo UNSPSC</td>
-			       	<td class="titulos2">Codigo Articulo</td>
-			        <td class="titulos2">Nombre Articulo</td>
-							<td class="titulos2">Cantidad</td>
-							<td class="titulos2">U.M</td>
-							<td class="titulos2">Valor Unitario</td>
-							<td class="titulos2">Valor Total</td>
+					<td colspan="1" >
+						<select name="tipomov" id="tipomov" onChange="validar()"  style="width:100%;" >
+							<option value="1" <?php if($_POST['tipomov'] == '1') echo "SELECTED"; ?>>1 - Entrada</option>
+							<option value="2" <?php if($_POST['tipomov'] == '2') echo "SELECTED"; ?>>2 - Salida</option>
+							<option value="3" <?php if($_POST['tipomov'] == '3') echo "SELECTED"; ?>>3 - Reversi&oacute;n de Entrada</option>
+							<option value="4" <?php if($_POST['tipomov'] == '4') echo "SELECTED"; ?>>4 - Reversi&oacute;n de Salida</option>
+						</select>
+						<input type="hidden" name="sw" id="sw" value="<?php echo $_POST['tipomov']?>">
+						<input type="hidden" name="tip" value="<?php echo $_POST['tip']?>">
+					</td>
+					<td></td>
 				</tr>
-  			<?php
-			  //FIN BUSQUEDA
-				$cant=0;
-				$sqld="SELECT * FROM almginventario_det WHERE codigo='$_GET[is]' AND tipomov='$_GET[mov]' AND tiporeg='$_GET[ent]'  ORDER BY id_det";
-				$resd=mysql_query($sqld,$linkbd);
-				$sumvalortotal=0;
-				$iter='saludo1a';
-        $iter2='saludo2';
-				while($rowd=mysql_fetch_array($resd)){
-					$cant=$rowd[5];
-					if($cant==0)
-						$cant=$rowd[6];
-					echo"<tr class='$iter'>
-						<td  style='width:10%'>
-							<input class='inpnovisibles' name='codunsd[]' value='".$rowd[2]."' type='text'  style='width:100%' readonly>	
-						</td> 
-						<td  style='width:10%'>
-							<input class='inpnovisibles' name='codinard[]' value='".$rowd[3]."' type='text'  style='width:100%' readonly>	
-						</td>";
-						$crit1="WHERE concat_ws(' ', nombre, concat_ws('', grupoinven, codigo)) LIKE '%$rowd[3]'";
-						$sqlr="SELECT * FROM almarticulos $crit1 ORDER BY length(grupoinven),grupoinven ASC, length(codigo),codigo ASC";
-						$rart=mysql_query($sqlr,$linkbd);
-						$wart=mysql_fetch_array($rart);
-						echo"<td style='width:10%'>
-							<input class='inpnovisibles' name='nomartd[]' value='".$wart[1]."' type='text'  style='width:100%;' readonly>	
-						</td>
-						<td style='width:10%'>
-							<input class='inpnovisibles' name='cantidadd[]' value='".$cant."' type='text'  style='width:100%; text-align:left;' readonly>	
-						</td> 
-						<td style='width:10%'>
-							<input class='inpnovisibles' name='unidadd[]' value='".$rowd[9]."' type='text'  style='width:100%; text-align:left;' readonly>
-						</td>
-						<td style='text-align:right; width:10%'>
-							$ ".number_format($rowd[7],0,',','.')."
-							<input class='inpnovisibles' type='hidden' name='valunit[]' value='".$rowd[7]."'>
-						</td>
-						<td style='text-align:right; width:10%'>
-							$ ".number_format($rowd[8],0,',','.')."
-							<input class='inpnovisibles' type='hidden' name='valtotal[]' value='".$rowd[8]."'>
-						</td>
-					 </tr>";
-					 $sumvalortotal+=$rowd[8];
-					 $aux=$iter;
-						$iter=$iter2;
-						$iter2=$aux;
-			}
-			//$sumvalortotal=array_sum($_POST[valtotal]);
-			echo"
-				<tr class='$iter'>
-						<td colspan='6'><h2>Total:</h2></td>
-						<td style='text-align:right;'>$ ".number_format($sumvalortotal,0,',','.')."</td>
-				</tr>";
-		echo "</table>";
-		?>
-	</div>
-</form>
-</td></tr>     
-</table>
-</body>
+			</table>
+			<input type="hidden" name="maximo" id="maximo" value="<?php echo $_POST['maximo'] ?>">
+			<input type="hidden" name="minimo" id="minimo" value="<?php echo $_POST['minimo'] ?>">
+			<input type="hidden" name="vigencia" id="vigencia" value="<?php echo $_POST['vigencia']?>">
+			<table class="inicio ancho">
+				<tr><td colspan="6" class="titulos2">Gesti&oacute;n Inventario</td></tr>
+				<tr>
+					<td class="saludo1" style="width:3cm;">Tipo Entrada:</td>
+					<td>
+						<select name="tipoentra" id="tipoentra">
+							<?php
+								$sqlr="SELECT * FROM almtipomov WHERE tipom = '$rowb[2]'";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while($row = mysqli_fetch_row($resp))
+								{
+									if($row[0] == $_POST['tipoentra']){echo "<option value='$row[0]' SELECTED> $row[1]$row[0] - $row[2]</option>";}
+									else {echo "<option value='$row[0]'>$row[1]$row[0] - $row[2]</option>";}
+								}
+							?>
+						</select>
+					</td>
+					<td class="saludo1a">Documento de Cruce</td>
+					<td><input type="text" name="docum" id="docum" value="<?php echo $_POST['docum']?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="guiabuscar('1');" style="width:80%; text-align:center;"></td>
+					<td class="saludo1a" >Descripci&oacute;n</td>
+					<td ><input type="text" name="nombre2" id="nombre2" value="<?php echo $_POST['nombre2']?>" style="width:100%" readonly/></td>
+				</tr>
+				<tr>
+					<td class="saludo1a">Cargo:</td>
+					<td><input type="text" name="cargo"  style="width:100%;" value="<?php echo $_POST['cargo'];?>"></td>
+					<td class="saludo1a">Numero de Acta:</td>
+					<td><input type="text" name="numacta"  style="width:100%;" value="<?php echo $_POST['numacta'];?>"></td>
+					<td><input name="generaracta" id="generaracta" type="button" value="Generar Acta" style="width:80%; height:22px" onClick="acta()"></td>
+				</tr>
+			</table>
+			<input type="hidden" name="oculto" id="oculto" value="1"/>
+			<div class="subpantallac" style="height:50%; overflow-x:hidden;">
+				<table class='inicio ancho'>
+					<tr><td class="titulos" colspan="7">Detalle Gesti&oacute;n Inventario - Entrada</td></tr>
+					<tr>
+						<td class="titulos2">Codigo UNSPSC</td>
+						<td class="titulos2">Codigo Articulo</td>
+						<td class="titulos2">Nombre Articulo</td>
+						<td class="titulos2">Cantidad</td>
+						<td class="titulos2">U.M</td>
+						<td class="titulos2">Valor Unitario</td>
+						<td class="titulos2">Valor Total</td>
+					</tr>
+					<?php
+					//FIN BUSQUEDA
+						$cant = 0;
+						$sqld = "SELECT * FROM almginventario_det WHERE codigo='".$_GET['is']."' AND tipomov='".$_GET['mov']."' AND tiporeg='".$_GET['ent']."'  ORDER BY id_det";
+						$resd = mysqli_query($linkbd,$sqld);
+						$sumvalortotal = 0;
+						$iter = 'saludo1a';
+						$iter2 = 'saludo2';
+						while($rowd = mysqli_fetch_array($resd))
+						{
+
+							if($rowd[5] == 0){$cant = $rowd[6];}
+							else {$cant = $rowd[5];}
+							echo"
+							<tr class='$iter'>
+								<td  style='width:10%'><input class='inpnovisibles' name='codunsd[]' value='".$rowd[2]."' type='text'  style='width:100%' readonly></td>
+								<td  style='width:10%'><input class='inpnovisibles' name='codinard[]' value='".$rowd[3]."' type='text'  style='width:100%' readonly></td>";
+							$crit1 = "WHERE concat_ws(' ', nombre, concat_ws('', grupoinven, codigo)) LIKE '%$rowd[3]'";
+							$sqlr = "SELECT * FROM almarticulos $crit1 ORDER BY length(grupoinven),grupoinven ASC, length(codigo),codigo ASC";
+							$rart = mysqli_query($linkbd,$sqlr);
+							$wart = mysqli_fetch_array($rart);
+							echo"
+								<td style='width:10%'><input class='inpnovisibles' name='nomartd[]' value='".$wart[1]."' type='text'  style='width:100%;' readonly></td>
+								<td style='width:10%'><input class='inpnovisibles' name='cantidadd[]' value='".$cant."' type='text'  style='width:100%; text-align:left;' readonly></td>
+								<td style='width:10%'><input class='inpnovisibles' name='unidadd[]' value='".$rowd[9]."' type='text'  style='width:100%; text-align:left;' readonly></td>
+								<td style='text-align:right; width:10%'>$ ".number_format($rowd[7],0,',','.')."<input class='inpnovisibles' type='hidden' name='valunit[]' value='".$rowd[7]."'></td>
+								<td style='text-align:right; width:10%'>$ ".number_format($rowd[8],0,',','.')."<input class='inpnovisibles' type='hidden' name='valtotal[]' value='".$rowd[8]."'></td>
+							</tr>";
+							$sumvalortotal += $rowd[8];
+							$aux = $iter;
+							$iter = $iter2;
+							$iter2 = $aux;
+						}
+						echo"
+							<tr class='$iter'>
+								<td colspan='6'><h2>Total:</h2></td>
+								<td style='text-align:right;'>$ ".number_format($sumvalortotal,0,',','.')."</td>
+							</tr>
+						</table>";
+					?>
+				</table>
+			</div>
+		</form>
+	</body>
 </html>
