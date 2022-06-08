@@ -8,11 +8,11 @@
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	$scroll=$_GET['scrtop'];
-	$totreg=$_GET['totreg'];
-	$idcta=$_GET['idcta'];
-	$altura=$_GET['altura'];
-	$filtro="'".$_GET['filtro']."'";
+	$scroll = $_GET['scrtop'];
+	$totreg = $_GET['totreg'];
+	$idcta = $_GET['idcta'];
+	$altura = $_GET['altura'];
+	$filtro = $_GET['filtro'];
 ?>
 <!DOCTYPE >
 <html lang="es">
@@ -65,24 +65,11 @@
 			}
 			function adelante(scrtop, numpag, limreg, filtro, next)
 			{
-				if(parseFloat(document.form2.idcomp.value) < parseFloat(document.form2.maximo.value))
-				{
-					document.getElementById('oculto').value = '1';
-					document.getElementById('idcomp').value = next;
-					document.getElementById('codigo').value = next;
-					var idcta = document.getElementById('codigo').value;
-					document.form2.action = "cont-editarcentrocosto.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
-					document.form2.submit();
-				}
+				location.href = "cont-editarcentrocosto.php?idtipocom="+next+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
 			function atrasc(scrtop, numpag, limreg, filtro, prev)
 			{
-				document.getElementById('oculto').value = '1';
-				document.getElementById('idcomp').value = prev;
-				document.getElementById('codigo').value = prev;
-				var idcta = document.getElementById('codigo').value;
-				document.form2.action = "cont-editarcentrocosto.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
-				document.form2.submit();
+				location.href = "cont-editarcentrocosto.php?idtipocom="+prev+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
 			function iratras(scrtop, numpag, limreg, filtro)
 			{
@@ -124,7 +111,7 @@
 					<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt">
 					<img src="imagenes/nv.png" title="Nueva ventana" onClick="<?php echo paginasnuevas("cont");?>" class="mgbt">
 					<img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt">
-					<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="mgbt">
+					<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras(<?php echo "'$scrtop', '$numpag', '$limreg', '$filtro'"?>)" class="mgbt">
 				</td>
 			</tr>
 		</table>
@@ -136,23 +123,28 @@
 		</div>
 		<form name="form2" method="post" action="">
 			<?php
-				if ($_GET['idtipocom']!=""){echo "<script>document.getElementById('codrec').value=".$_GET['idtipocom'].";</script>";}
-				$sqlr = "select * from  centrocosto ORDER BY id_cc DESC";
-				$res = mysqli_query($linkbd,$sqlr);
-				$r = mysqli_fetch_row($res);
-				$_POST['maximo'] = $r[0];
+				unset($numcc);
+				$concc = 0;
+				$indicc = '';
+				$sqlx = "SELECT id_cc FROM centrocosto ORDER BY id_cc ASC";
+				$resx = mysqli_query($linkbd,$sqlx);
+				while($rowx = mysqli_fetch_row($resx))
+				{
+					$numcc[] = $rowx[0];
+					if($rowx[0] == $_GET['idtipocom'])
+					{
+						$indicc = $concc;
+					}
+					$concc++;
+				}
+				$concc--;
+				if(($indicc - 1) >= 0){$mincc = $indicc - 1;}
+				else{$mincc = $indicc;}
+				if(($indicc +1)<= $concc){$maxcc = $indicc +1;}
+				else{$maxcc = $indicc;}
 				if(!$_POST['oculto'])
 				{
-					if ($_POST['codrec'] != "" || $_GET['idtipocom'] != "")
-					{
-						if($_POST['codrec'] != ""){$sqlr = "select * from centrocosto where id_cc='".$_POST['codrec']."'";}
-						else{$sqlr = "select * from centrocosto where id_cc ='".$_GET['idtipocom']."'";}
-					}
-					else{$sqlr = "select * from  centrocosto ORDER BY id_cc DESC";}
-					$res = mysqli_query($linkbd,$sqlr);
-					$row = mysqli_fetch_row($res);
-					$_POST['idcomp'] = $row[0];
-					$sqlr = "Select * from centrocosto where id_cc='".$_POST['idcomp']."'";
+					$sqlr = "Select * from centrocosto where id_cc='".$_GET['idtipocom']."'";
 					$res = mysqli_query($linkbd,$sqlr);
 					while($row = mysqli_fetch_row($res))
 					{
@@ -191,9 +183,9 @@
 				<tr>
 					<td class="saludo1" style="width:8%;">.: C&oacute;digo:</td>
 					<td style="width:13%;">
-						<a onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"  style="cursor:pointer;"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
+						<a onClick="atrasc(<?php echo "'$scrtop', '$numpag', '$limreg', '$filtro', '".$numcc[$mincc]."'"?>)"  style="cursor:pointer;"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
 						<input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo']?>" style="width:50%;" maxlength="2" readonly/>
-						<a onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"  style="cursor:pointer;"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
+						<a onClick="adelante(<?php echo "'$scrtop', '$numpag', '$limreg', '$filtro', '".$numcc[$maxcc]."'"?>)"  style="cursor:pointer;"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
 						<input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo">
 						<input type="hidden" value="<?php echo $_POST[$linkbd]?>" name="codrec" id="codrec">
 					</td>
