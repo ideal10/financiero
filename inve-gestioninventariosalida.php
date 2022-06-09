@@ -158,7 +158,7 @@
 			}
 			function buscarReserva(opc1,opc2,opc3)
 			{
-				document.getElementById('docum').value=opc1;	
+				document.getElementById('docum').value=opc1;
 				document.getElementById('ndocum').value=opc2+' - '+opc3;
 				vartdoc(2);
 			}
@@ -187,20 +187,17 @@
 			function validarAux(pos)
 			{
 				var factor = document.getElementById("factor[" + pos + ']').value;
-				//alert(factor);
 				document.getElementById('vmed['+pos+']').value=document.getElementById('saler['+pos+']').value/factor;
 				document.getElementById('saler['+pos+']').value=document.getElementById('vmed['+pos+']').value*factor;
 			}
 			function cambioCheck(pos,e)
 			{
 				var check = document.getElementById("reservasal[" + pos + "]");
-				//alert("Checked: " + check.checked);
 				if(e.checked){
-					check.checked = true;	
+					check.checked = true;
 				}else{
 					check.checked = false;
 				}
-				//alert(e.checked); 
 			}
 			function reiniciar()
 			{
@@ -258,7 +255,6 @@
 					document.form2.umedida.value=document.getElementById('unimed['+pos+']').value;
 					document.form2.codbod.value=document.getElementById('bodega['+pos+']').value;
 					document.form2.agregadet.value=1;
-					//document.form2.busqueda.value=1;
 					document.form2.submit();
 				}
 				else {despliegamodalm('visible','2','Faltan datos para completar el registro');}
@@ -304,7 +300,6 @@
 					document.form2.nombod.value=document.form2.recbod.options[document.form2.recbod.selectedIndex].text;
 					document.form2.codbod2.value=document.getElementById('bodega2['+pos+']').value;
 					document.form2.agregadet.value=1;
-					//document.form2.busqueda.value=1;
 					document.form2.submit();
 				}
 				else {despliegamodalm('visible','2','Faltan datos para completar el registro');}
@@ -449,8 +444,6 @@
 					else {despliegamodalm('visible','2','Faltan datos para completar el registro');}
 					
 				}
-
-				
 			}
 			//*************** DETALLE SALIDA DIRECTA
 			function agregararticulo()
@@ -499,7 +492,6 @@
 					document.form2.codbod.value=document.getElementById('codbodega['+pos+']').value;
 					document.form2.nombod.value=document.getElementById('nombodega['+pos+']').value;
 					document.form2.agregadet.value=1;
-					//document.form2.busqueda.value=1;
 					document.form2.submit();
 				}
 				else {despliegamodalm('visible','2','Faltan datos para completar el registro');}
@@ -522,7 +514,6 @@
 					document.form2.nombod.value=document.getElementById('nombodega['+pos+']').value;
 					document.form2.coddetalle.value=document.getElementById('coddet['+pos+']').value;
 					document.form2.agregadet.value=1;
-					//document.form2.busqueda.value=1;
 					document.form2.submit();
 				}
 				else {despliegamodalm('visible','2','Faltan datos para completar el registro');}
@@ -544,7 +535,6 @@
 					document.form2.codbod.value=document.getElementById('salbod').value;
 					document.form2.nombod.value=document.form2.salbod.options[document.form2.salbod.selectedIndex].text;
 					document.form2.agregadet.value=1;
-					//document.form2.busqueda.value=1;
 					document.form2.submit();
 				}
 				else {despliegamodalm('visible','2','Faltan datos para completar el registro');}
@@ -570,7 +560,6 @@
 					id= document.getElementById('codunsd').value;
 				}
 				console.log(id);
-				//if(validacion01!='-1' && validacion02!='-1' && validacion03.trim()!='' && validacion04.trim()!='')
 				if(validacion01!='-1' && validacion02!='-1' && validacion04.trim()!='' )
 				{despliegamodalm('visible','4','Esta Seguro de Guardar','1','0');}
 				else
@@ -592,7 +581,6 @@
 			function verep(idfac){document.form1.oculto.value=idfac;document.form1.submit();}
 			function swtch()
 			{
-				//alert("Balance Descuadrado");
 				document.form2.sw.value=document.getElementById('tipomov').value ;
 				document.form2.submit();
 			}
