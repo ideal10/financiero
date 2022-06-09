@@ -14,6 +14,7 @@
 <html lang="es">
 	<head>
 		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
@@ -423,45 +424,73 @@
 						}
 						if ($_POST['agregadet'] == '1')
 						{
-							$_POST['dccs'][] = $_POST['cc'];
-							$_POST['dccs2'][] = $_POST['cc2'];
-							$_POST['dconsig'][] = $_POST['numero'];
-							$_POST['dbancos'][] = $_POST['banco'];
-							$_POST['dnbancos'][] = $_POST['nbanco'];
-							$_POST['dbancos2'][] = $_POST['banco2'];
-							$_POST['dnbancos2'][] = $_POST['nbanco2'];
-							$_POST['dcbs'][] = $_POST['cb'];
-							$_POST['dcbs2'][] = $_POST['cb2'];
-							$_POST['dcts'][] = $_POST['ter'];
-							$_POST['dcts2'][] = $_POST['ter2'];
-							$_POST['dvalores'][] = $_POST['valor'];
-							$_POST['dtipotraslado'][] = $_POST['tipotras'];
-							$_POST['ddestino'][] = $_POST['tipotrasext'];
-							$_POST['dndestino'][] = $_POST['ndestino'];
-							$_POST['dbase'][] = $_POST['baseext'];
-							$_POST['dccnombre'][] = $_POST['ccnombre'];
-							$_POST['dccnombre2'][] = $_POST['ccnombre2'];
-							$_POST['agregadet'] = '0';
-							echo"
-							<script>
-								document.form2.cc.value = '';
-								document.form2.cc2.value = '';
-								document.form2.banco.value = '';
-								document.form2.nbanco.value = '';
-								document.form2.banco2.value = '';
-								document.form2.nbanco2.value = '';
-								document.form2.cb.value = '';
-								document.form2.cb2.value = '';
-								document.form2.ter.value = '';
-								document.form2.ter2.value = '';
-								document.form2.valor.value = '';
-								document.form2.numero.value = '';
-								document.form2.ccnombre.value = '';
-								document.form2.ccnombre2.value = '';
-								document.form2.agregadet.value = '0';
-								document.form2.numero.select();
-								document.form2.numero.focus();
-							</script>";
+							$cpatri1 = $cpatri2 = $bansi = '';
+							if(($_POST['tipotras'] == '1') && ($_POST['cc'] != $_POST['cc2']))
+							{
+								$cpatri1 = buscarcuentapatrimonio($_POST['cc']);
+								$cpatri2 = buscarcuentapatrimonio($_POST['cc2']);
+								if($cpatri1 != '' && $cpatri2 != '' ){$bansi = '0';}
+								elseif($cpatri1 != ''){$bansi = '2';}
+								else {$bansi = '1';}
+							}
+							switch($bansi)
+							{ 
+								case '':
+								{
+									$_POST['dccs'][] = $_POST['cc'];
+									$_POST['dccs2'][] = $_POST['cc2'];
+									$_POST['dconsig'][] = $_POST['numero'];
+									$_POST['dbancos'][] = $_POST['banco'];
+									$_POST['dnbancos'][] = $_POST['nbanco'];
+									$_POST['dbancos2'][] = $_POST['banco2'];
+									$_POST['dnbancos2'][] = $_POST['nbanco2'];
+									$_POST['dcbs'][] = $_POST['cb'];
+									$_POST['dcbs2'][] = $_POST['cb2'];
+									$_POST['dcts'][] = $_POST['ter'];
+									$_POST['dcts2'][] = $_POST['ter2'];
+									$_POST['dvalores'][] = $_POST['valor'];
+									$_POST['dtipotraslado'][] = $_POST['tipotras'];
+									$_POST['ddestino'][] = $_POST['tipotrasext'];
+									$_POST['dndestino'][] = $_POST['ndestino'];
+									$_POST['dbase'][] = $_POST['baseext'];
+									$_POST['dccnombre'][] = $_POST['ccnombre'];
+									$_POST['dccnombre2'][] = $_POST['ccnombre2'];
+									$_POST['agregadet'] = '0';
+									echo"
+									<script>
+										document.form2.cc.value = '';
+										document.form2.cc2.value = '';
+										document.form2.banco.value = '';
+										document.form2.nbanco.value = '';
+										document.form2.banco2.value = '';
+										document.form2.nbanco2.value = '';
+										document.form2.cb.value = '';
+										document.form2.cb2.value = '';
+										document.form2.ter.value = '';
+										document.form2.ter2.value = '';
+										document.form2.valor.value = '';
+										document.form2.numero.value = '';
+										document.form2.ccnombre.value = '';
+										document.form2.ccnombre2.value = '';
+										document.form2.agregadet.value = '0';
+										document.form2.numero.select();
+										document.form2.numero.focus();
+									</script>";
+								}break;
+								case '0':
+								{
+									echo "<script>despliegamodalm('visible','2','Falta por parametrizar las cuentas de patrimonio de los dos centros de costo');</script>";
+								}break;
+								case '1':
+								{
+									echo "<script>despliegamodalm('visible','2','Falta parametrizar la cuenta de patrimonio del centro de costo: ".$_POST['cc']."');</script>";
+								}break;
+								case '2':
+								{
+										echo "<script>despliegamodalm('visible','2','Falta parametrizar la cuenta de patrimonio del centro de costo: ".$_POST['cc2']."');</script>";
+								}break;
+							}
+							
 						}
 						$_POST['totalc'] = 0;
 						$iter = 'saludo1a';
@@ -529,7 +558,7 @@
 					?>
 				</table>
 			</div>
-			<?php
+			<?php 
 				if($_POST['oculto']=='2')
 				{
 					$sqlr="select count(*) from tesotraslados_cab where id_consignacion = '".$_POST['idcomp']."'";
@@ -561,6 +590,17 @@
 								//*** Cuenta CAJA **
 								$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$_POST['dbancos2'][$x]."', '".$_POST['dcts2'][$x]."', '".$_POST['dccs2'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos2'][$x]."', '', ".$_POST['dvalores'][$x].", 0, '1', '".$_POST['vigencia']."')";
 								mysqli_query($linkbd,$sqlr);
+								if($_POST['dccs'][$x] != $_POST['dccs2'][$x])
+								{
+									//**** consignacion  BANCARIA*****
+									$cuentapatrimonio1 = buscarcuentapatrimonio($_POST['dccs'][$x]);
+									$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '$cuentapatrimonio1', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '', ".$_POST['dvalores'][$x].", 0, '1', '".$_POST['vigencia']."')";
+									mysqli_query($linkbd,$sqlr);
+									//*** Cuenta CAJA **
+									$cuentapatrimonio2 = buscarcuentapatrimonio($_POST['dccs2'][$x]);
+									$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '$cuentapatrimonio2', '".$_POST['dcts2'][$x]."', '".$_POST['dccs2'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos2'][$x]."', '', 0, ".$_POST['dvalores'][$x].", '1', '".$_POST['vigencia']."')";
+									mysqli_query($linkbd,$sqlr);
+								}
 							}
 							for($x = 0; $x < count($_POST['dbancos']); $x++)
 							{

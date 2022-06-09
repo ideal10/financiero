@@ -6625,4 +6625,12 @@ function nombrefuncionario($codigo)
 
 		return $nombreConCodigo;
 	}
+	function buscarcuentapatrimonio($cc)
+	{
+		$linkbd_V7 = conectar_v7();
+		$sqlr = "SELECT cuenta_patrimonio FROM centrocosto WHERE id_cc = '$cc'";
+		$res = mysqli_query($linkbd_V7, $sqlr);
+		$row = mysqli_fetch_row($res);
+		return $row[0];
+	}
 ?>
