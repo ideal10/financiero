@@ -454,9 +454,9 @@
 							{
 								$cpatri1 = buscarcuentapatrimonio($_POST['cc']);
 								$cpatri2 = buscarcuentapatrimonio($_POST['cc2']);
-								if($cpatri1 != '' && $cpatri2 != '' ){$bansi = '0';}
-								elseif($cpatri1 != ''){$bansi = '2';}
-								else {$bansi = '1';}
+								if($cpatri1 == '' && $cpatri2 == '' ){$bansi = '0';}
+								elseif($cpatri1 == ''){$bansi = '1';}
+								elseif($cpatri2 == ''){$bansi = '2';}
 							}
 							switch($bansi)
 							{ 
