@@ -202,8 +202,8 @@
 					</tr>
 				</table>
 
-				<div id="cargando" v-if="loading" style=" position:absolute;left: 46%; bottom: 45%">
-					<img src="imagenes/loading.gif" style=" width: 160px; height: 160px"/>
+				<div id="cargando" v-if="loading" class="loading">
+					<span>Cargando...</span>
 				</div>
 
                 <div class="subpantalla" style="height: 65%;">

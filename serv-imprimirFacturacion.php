@@ -289,11 +289,45 @@
 									$rowconsumo = mysqli_fetch_row($resconsumo);
 									echo "<input type='hidden' name='consumocliente[$x]' id='consumocliente[$x]' value='$rowconsumo[0]'/>";
 
-									$sqlobservacion = "SELECT observacion FROM srvlectura WHERE id_servicio = '1' AND id_cliente = '$rowdet[3]' AND corte = ".$_POST['idCorte'];
+									$sqlobservacion = "SELECT codigo_observacion FROM srv_asigna_novedades WHERE id_cliente = '$rowdet[3]' AND corte = '$_POST[idCorte]' AND estado = 'S' ";
 									$resobservacion = mysqli_query($linkbd,$sqlobservacion);
 									$rowobservacion = mysqli_fetch_row($resobservacion);
+									
+									$sqlNovedadCab = "SELECT descripcion, afecta_facturacion FROM srv_tipo_observacion WHERE codigo_observacion = '$rowobservacion[0]'";
+									$rowNovedadCab = mysqli_fetch_row(mysqli_query($linkbd, $sqlNovedadCab));
 
-									echo "<input type='hidden' name='observacion[$x]' id='observacion[$x]' value='$rowobservacion[0]'/>";
+									echo "<input type='hidden' name='observacion[$x]' id='observacion[$x]' value='$rowNovedadCab[0]'/>";
+
+									if ($rowNovedadCab[1] == 'S') {
+
+										$sqlNovedadDet = "SELECT cargo_fijo, consumo FROM srv_observacion_det WHERE codigo_observacion = '$rowobservacion[0]' AND id_servicio = 1 AND estado = 'S' ";
+										$rowNovedadDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlNovedadDet));
+
+										echo "<input type='hidden' name='novedadAcueductoCF[$x]' id='novedadAcueductoCF[$x]' value='$rowNovedadDet[0]'/>";
+										echo "<input type='hidden' name='novedadAcueductoCS[$x]' id='novedadAcueductoCS[$x]' value='$rowNovedadDet[1]'/>";
+
+										$sqlNovedadDet = "SELECT cargo_fijo, consumo FROM srv_observacion_det WHERE codigo_observacion = '$rowobservacion[0]' AND id_servicio = 2 AND estado = 'S' ";
+										$rowNovedadDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlNovedadDet));
+
+										echo "<input type='hidden' name='novedadAlcantarilladoCF[$x]' id='novedadAlcantarilladoCF[$x]' value='$rowNovedadDet[0]'/>";
+										echo "<input type='hidden' name='novedadAlcantarilladoCS[$x]' id='novedadAlcantarilladoCS[$x]' value='$rowNovedadDet[1]'/>";
+
+										$sqlNovedadDet = "SELECT cargo_fijo, consumo FROM srv_observacion_det WHERE codigo_observacion = '$rowobservacion[0]' AND id_servicio = 3 AND estado = 'S' ";
+										$rowNovedadDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlNovedadDet));
+
+										echo "<input type='hidden' name='novedadAseoCF[$x]' id='novedadAseoCF[$x]' value='$rowNovedadDet[0]'/>";
+										echo "<input type='hidden' name='novedadAseoCS[$x]' id='novedadAseoCS[$x]' value='$rowNovedadDet[1]'/>";
+									}
+									else {
+										echo "<input type='hidden' name='novedadAcueductoCF[$x]' id='novedadAcueductoCF[$x]' value='S'/>";
+										echo "<input type='hidden' name='novedadAcueductoCS[$x]' id='novedadAcueductoCS[$x]' value='S'/>";
+
+										echo "<input type='hidden' name='novedadAlcantarilladoCF[$x]' id='novedadAlcantarilladoCF[$x]' value='S'/>";
+										echo "<input type='hidden' name='novedadAlcantarilladoCS[$x]' id='novedadAlcantarilladoCS[$x]' value='S'/>";
+
+										echo "<input type='hidden' name='novedadAseoCF[$x]' id='novedadAseoCF[$x]' value='S'/>";
+										echo "<input type='hidden' name='novedadAseoCS[$x]' id='novedadAseoCS[$x]' value='S'/>";
+									}
 
 									$sqlAcuerdoPago = "SELECT valor_cuota, valor_acuerdo, valor_liquidado FROM srv_acuerdo_cab WHERE id_cliente = '$rowdet[3]' AND estado_acuerdo = 'Activo'";
 									$resAcuerdoPago = mysqli_query($linkbd,$sqlAcuerdoPago);
