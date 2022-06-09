@@ -313,12 +313,37 @@
 									{
 										if($_POST['banco2'] == $row[1])
 										{
-											echo "<option value='$row[1]' SELECTED>$row[2] - Cuenta $row[3]</option>";
-											$_POST['nbanco2'] = $row[4];
-											$_POST['cb2'] = $row[2];
-											$_POST['ter2'] = $row[5];
+											if($_POST['cc'] == $_POST['cc2'])
+											{
+												if($_POST['banco'] != $row[1])
+												{
+													echo "<option value='$row[1]' SELECTED>$row[2] - Cuenta $row[3]</option>";
+													$_POST['nbanco2'] = $row[4];
+													$_POST['cb2'] = $row[2];
+													$_POST['ter2'] = $row[5];
+												}
+												else
+												{
+													$_POST['nbanco2'] = '';
+													$_POST['cb2'] = '';
+													$_POST['ter2'] = '';
+												}
+											}
+											else
+											{
+												echo "<option value='$row[1]' SELECTED>$row[2] - Cuenta $row[3]</option>";
+												$_POST['nbanco2'] = $row[4];
+												$_POST['cb2'] = $row[2];
+												$_POST['ter2'] = $row[5];
+											}
+											
 										}
-										else{echo "<option value='$row[1]'>$row[2] - Cuenta $row[3]</option>";}
+										elseif($_POST['cc'] == $_POST['cc2'])
+										{
+											if($_POST['banco'] != $row[1])
+											{echo "<option value='$row[1]'>$row[2] - Cuenta $row[3]</option>";}
+										}
+										else {echo "<option value='$row[1]'>$row[2] - Cuenta $row[3]</option>";}
 									}
 								}
 								else
