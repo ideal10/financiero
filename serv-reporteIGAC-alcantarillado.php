@@ -180,13 +180,7 @@
 							$numeroPredio = substr($rowUsuariosFacturados[4],8,4);
 							$condicionPredio = substr($rowUsuariosFacturados[4],12,3);
 
-							if ($rowUsuariosFacturados[8] <= 6) {
-								
-								$claseDeUso = $rowUsuariosFacturados[8]. " " .$rowUsuariosFacturados[9];
-							}
-							else {
-								$claseDeUso = "No Residencial";
-							}
+							$claseDeUso = $rowUsuariosFacturados[8]. " " .$rowUsuariosFacturados[9];						
 
 							$sqlCorteActual = "SELECT consumo FROM srvlectura WHERE corte = $_POST[corte] AND id_cliente = $rowUsuariosFacturados[0] AND id_servicio = $codigoAcueducto";
 							$resCorteActual = mysqli_query($linkbd,$sqlCorteActual);
@@ -199,16 +193,32 @@
 							$rowCargoFijo = mysqli_fetch_row($resCargoFijo);
 
 							$valorCargoFijo = $rowCargoFijo[0];
-							$porcentajeSubsidioCF = -$rowCargoFijo[1] / 100;
+							
+							if ($rowUsuariosFacturados[8] <= 6) {
 
-							$sqlConsumo = "SELECT costo_unidad, subsidio FROM srvtarifas WHERE id_estrato = $rowUsuariosFacturados[8] AND id_servicio = $codigoAcueducto LIMIT 1";
+								$porcentajeSubsidioCF = -$rowCargoFijo[1] / 100;
+							}
+							else {
+
+								$porcentajeSubsidioCF = $rowCargoFijo[2] / 100;
+							}
+
+							$sqlConsumo = "SELECT costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_estrato = $rowUsuariosFacturados[8] AND id_servicio = $codigoAcueducto LIMIT 1";
 							$resConsumo = mysqli_query($linkbd, $sqlConsumo);
 							$rowConsumo = mysqli_fetch_row($resConsumo);
 
 							$valorCB = $rowConsumo[0];
 							$valorCC = $rowConsumo[0];
 							$valorCS = $rowConsumo[0];
-							$porcentajeSubsidioCS = -$rowConsumo[1] / 100;
+							
+							if ($rowUsuariosFacturados[8] <= 6) {
+
+								$porcentajeSubsidioCS = -$rowConsumo[1] / 100;
+							}
+							else {
+
+								$porcentajeSubsidioCS = $rowConsumo[2] / 100;
+							}
 
 							$sqlFacturado = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion = $rowUsuariosFacturados[7] AND tipo_movimiento = '101' AND (id_tipo_cobro = 1 OR id_tipo_cobro = 2)";
 							$resFacturado = mysqli_query($linkbd,$sqlFacturado);
