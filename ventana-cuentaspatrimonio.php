@@ -29,24 +29,22 @@
 	</head>
 	<body>
 		<form name="form1" action="" method="post">
-			<table class="inicio" style="width:99.6%;">
+			<table class="inicio ancho" style="width:99.6%;">
 				<tr>
-					<td colspan="4" class="titulos" >Buscar Cuenta de Patrimonio</td>
+					<td colspan="5" class="titulos" >Buscar Cuenta de Patrimonio</td>
 					<td class="cerrar" style="width:7%" onClick="parent.despliegamodal2('hidden');">Cerrar</td>
 				</tr>
 				<tr><td colspan="6" class="titulos2" >:&middot; Por Descripcion </td></tr>
-				<tr >
-					<td class="saludo1" >:&middot; Numero Cuenta:</td>
-					<td  colspan="3">
-						<input name="numero" type="text" size="30" >
-						<input type="button" name="bboton" onClick="document.form1.submit();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;">
+				<tr>
+					<td class="saludo1" style="width:3cm;">:&middot; Numero Cuenta:</td>
+					<td colspan="3">
+						<input type="text" name="numero" id="numero" style="width: 100%;">
 					</td>
+					<td><em class="botonflechaverde" onClick="document.form1.submit();">Buscar</em></td>
 				</tr>
 			</table>
 			<input name="oculto" type="hidden" id="oculto" value="1" >
-			<input name="tobjeto" type="hidden" value="<?php echo $_POST[tobjeto]?>">
-			<input name="tnobjeto" type="hidden" value="<?php echo $_POST[tnobjeto]?>">
-			<div class="subpantalla" style="height:78.5%; width:99.3%; overflow-x:hidden;">
+			<div class="subpantalla" style="height:80.5%; width:99.3%; overflow-x:hidden;">
 				<table class="inicio">
 					<tr ><td height="25" colspan="5" class="titulos" >Resultados Busqueda </td></tr>
 					<tr>
