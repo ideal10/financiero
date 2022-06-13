@@ -199,6 +199,20 @@ div.upload input
 	background-color:transparent !important;
 	border: none !important;
 }
+.mgbt3
+{
+	margin-right:0.4cm;
+	cursor:pointer;
+	border: 1px solid #eee;
+	/* transition: all 0.5s ease; */
+	box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(.7, transparent), to(rgba(0,0,0,0.1)));
+}
+.mgbt3:hover
+{
+	cursor:pointer;
+	box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(.7, transparent), to(rgba(0,0,0,0.4)));
+	box-shadow: 0px 0px 20px rgba(50,50,255,0.8);
+}
 .mgbt12
 {
 	margin-right:0.3cm;

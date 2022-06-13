@@ -10,30 +10,30 @@
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 		<title>:: IDEAL 10 - Contabilidad</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="css/programas.js"></script>
+		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
-					<a class="mgbt"><img src="imagenes/add2.png" /></a>
-					<a class="mgbt"><img src="imagenes/guardad.png" style="width:24px;"/></a>
-					<a class="mgbt"><img src="imagenes/buscad.png"/></a>
-					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
+					<img src="imagenes/add2.png" class="mgbt1">
+					<img src="imagenes/guardad.png" class="mgbt1">
+					<img src="imagenes/buscad.png" class="mgbt1">
+					<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt">
+					<img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt">
+					<img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt">
 				</td>
 			</tr>
 		</table>
@@ -51,10 +51,11 @@
 								<table>
 									<tr>
 										<td>
-											<li><a href='cont-liquidarnomina-reflejarccpet2022.php'>Liquidaci&oacute;n de N&oacute;mina 2022</a></li>
-											<li><a href='cont-egresosnomina-reflejarccpet.php'>Egresos de N&oacute;mina</a></li>
-											<li><a href='cont-egreso-reflejarccpet.php'>Liquidaci&oacute;n de cuentas por pagar</a></li>
-											<li><a href='cont-girarcheques-reflejarccpet.php'>Egresos</a></li>
+											<li onClick="location.href='cont-liquidarnomina-reflejarccpet2022.php'" class="mgbt3">Liquidaci&oacute;n de N&oacute;mina 2022</li>
+											<li onClick="location.href='cont-egresosnomina-reflejarccpet.php'" class="mgbt3">Egresos de N&oacute;mina</li>
+											<li onClick="location.href='cont-egreso-reflejarccpet.php'" class="mgbt3">Liquidaci&oacute;n de cuentas por pagar</li>
+											<li onClick="location.href='cont-girarcheques-reflejarccpet.php'" class="mgbt3">Egresos</li>
+											<li onClick="location.href='cont-trasladosreflejar.php'" class="mgbt3">Traslados Bancarios</li>
 										</td>
 									</tr>
 								</table>

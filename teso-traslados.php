@@ -140,6 +140,8 @@
 				$_POST['fecha'] = $fec;
 				$_POST['valor'] = 0;
 				$_POST['idcomp'] = selconsecutivo('tesotraslados_cab','id_consignacion');
+				$sqlr = "SELECT MAX(id_consignacion) FROM tesotraslados_cab";
+				$res = mysqli_query($linkbd,$sqlr);
 				$sqlr = "SELECT codigo FROM redglobal WHERE tipo = 'IN'";
 				$res = mysqli_query($linkbd,$sqlr);
 				$row = mysqli_fetch_row($res);
