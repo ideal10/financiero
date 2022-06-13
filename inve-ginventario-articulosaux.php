@@ -83,7 +83,7 @@
 					$crit2="";
 					if ($_POST['codigo']!=""){$crit1="AND concat_ws('', grupoinven, codigo) LIKE '%".$_POST['codigo']."%'";}
 					if ($_POST['nombre']!=""){$crit2="AND nombre LIKE '%".$_POST['nombre']."%'";}
-					$sqlr="SELECT * FROM almarticulos WHERE estado='S' $crit1 $crit2 ORDER BY length(grupoinven), grupoinven ASC, length(codigo),codigo ASC";
+					$sqlr = "SELECT * FROM almarticulos WHERE estado='S' $crit1 $crit2 ORDER BY length(grupoinven), grupoinven ASC, length(codigo),codigo ASC";
 					$resp = mysqli_query($linkbd, $sqlr);
 					if($_POST['numpos']==0)
 					{
@@ -117,7 +117,7 @@
 						$sqlrBodegas = "SELECT * FROM almbodegas WHERE estado='S' AND id_cc = '".$_POST['bodega']."' ORDER BY id_cc";
 						$respBodegas = mysqli_query($linkbd, $sqlrBodegas);
 						$rowBodegas = mysqli_fetch_row($respBodegas);
-						$nombreBodega = $rowBodegas[0]." - ".$rowBodegas[1];;
+						$nombreBodega = $rowBodegas[0]." - ".$rowBodegas[1];
 						$totalreserva = 0;
 						$disponible = totalinventarioConRutina($codart,$_POST['bodega'],$_POST['cc']);
 						$ponePrefijo = '';

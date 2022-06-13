@@ -18,7 +18,7 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
-		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>gen
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			function despliegamodalm(_valor,_tip,mensa,pregunta, variable)
@@ -231,7 +231,7 @@
 					<td><input type="text" name="cargo"  style="width:100%;" value="<?php echo $_POST['cargo'];?>"></td>
 					<td class="saludo1a">Numero de Acta:</td>
 					<td><input type="text" name="numacta"  style="width:100%;" value="<?php echo $_POST['numacta'];?>"></td>
-					<td><input name="generaracta" id="generaracta" type="button" value="Generar Acta" style="width:80%; height:22px" onClick="acta()"></td>
+					<td><em class="botonflechaverde" onClick="acta();">Generar Acta</em></td>
 				</tr>
 			</table>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>

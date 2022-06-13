@@ -1068,7 +1068,7 @@
 								</td>
 								<td width='50%'>
 									<input type='text' name='ndocum' id='ndocum' value='".$_POST['ndocum']."' style='width:70%; text-transform:uppercase' readonly/>
-									<em type='button' class='botonflecha' onClick='agregardetreserva()' style='float:rigth;'>Agregar Productos</em>
+									<em type='button' class='botonflechaverde' onClick='agregardetreserva()' style='float:rigth;'>Agregar Productos</em>
 								</td>
 							</tr>
 						</table>
@@ -2743,8 +2743,8 @@
 							</td>
 						</tr>
 					</table>
-					<div class='subpantalla' style='height:54%; width:99.5%; overflow:hidden;'>
-						<div class='subpantallac' style='height:20%; width:99.5%; overflow:hidden;'>";
+					<div class='subpantalla' style='height:52%; width:99.5%; overflow:hidden;'>
+						<div class='subpantallac' style='height:22%; width:99.5%; overflow:hidden;'>";
 						//BUSQUEDA
 						if(!isset($_POST['cbodegasalida']))
 						{
@@ -2773,11 +2773,11 @@
 										<input class='colordobleclik' type='text' id='cuentaContable' name='cuentaContable' style='width:100%; height: 30px;' onKeyPress=\"javascript:return solonumeros(event)\" onKeyUp=\"return tabular(event,this)\" onChange=\"buscacta(event)\" onDblClick=\"despliegamodal2('visible','12');\" value='".$_POST['cuentaContable']."' autocomplete='off' readonly>
 										<input type='hidden' name='ncuenta' id='ncuenta' value='".$_POST['ncuenta']."'>
 									</td>
-									<td colspan'=2'><em class='botonflecha' onClick='agregararticulo();' style='float:rigth;'>Agregar articulo</em></td>
+									<td colspan'=2'><em class='botonflechaverde' onClick='agregararticulo();' style='float:rigth;'>Agregar articulo</em></td>
 								</tr>
 							</table>
 						</div>
-						<div class='subpantallac' style='height:75.5%; width:99.5%; overflow-x:hidden;'>
+						<div class='subpantallac' style='height:72.5%; width:99.5%; overflow-x:hidden;'>
 							<table class='inicio'>
 								<tr>
 									<td class='titulos' colspan='13'>Detalle Gesti&oacute;n Inventario - Salida</td>

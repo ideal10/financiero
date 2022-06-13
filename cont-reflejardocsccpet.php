@@ -42,7 +42,7 @@
 				<table class="inicio">
 					<tr>
 						<td class="titulos" colspan="2">.: Reflejar Documentos Contabilidad</td>
-						<td class="cerrar" style="width:7%;" ><a href="cont-principal.php">&nbsp;Cerrar</a></td>
+						<td class="cerrar" style="width:7%" onClick="location.href='cont-principal.php'">Cerrar</td>
 					</tr>
 					<tr><td class="titulos2" colspan="3">Reflejar Contabilidad</td></tr>
 					<tr>
