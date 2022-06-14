@@ -134,7 +134,7 @@
 						
 						$con2 = $i+ $_POST['numpos'];
 						
-						if ($vectorbandera[$r[0]] >= $vectorbandera[$_POST['objlimite']] && $r[5] == 'AUXILIAR')
+						if ($vectorbandera[$r[0]] >= $vectorbandera[$_POST['objlimite']] && strtoupper($r[5]) == 'AUXILIAR' )
 						{
 							echo "<tr class='$co' style='text-transform:uppercase;' onClick=\"javascript:ponprefijo('".$_POST['objcuenta']."','$r[0]','".$_POST['objncuenta']."','$r[1]', '$r[0]')\" >";
 						}
