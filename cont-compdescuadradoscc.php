@@ -57,11 +57,11 @@
       			<tr>
        				<td class="saludo1" style="width:2cm;">Mes Inicial:</td>
         			<td style="width:15%;">
-						<input name="fecha" type="text" id="fecha" title="DD/MM/YYYY" style="width:50%;" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" tabindex="2"/>&nbsp;<a href="#" onClick="displayCalendarFor('fecha');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
+						<input name="fecha" type="text" id="fecha" title="DD/MM/YYYY" style="width:50%;" value="<?php echo $_POST[fecha]; ?>" onchange="" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" tabindex="2"/>&nbsp;<a href="#" onClick="displayCalendarFor('fecha');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
 					</td>
         			<td class="saludo1" style="width:2cm;">Mes Final: </td>
         			<td style="width:15%;">
-						<input name="fecha2" type="text" id="fecha2" title="DD/MM/YYYY" style="width:50%;" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" tabindex="2"/>&nbsp;<a href="#" onClick="displayCalendarFor('fecha2');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
+						<input name="fecha2" type="text" id="fecha2" title="DD/MM/YYYY" style="width:50%;" value="<?php echo $_POST[fecha2]; ?>" onchange="" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" tabindex="2"/>&nbsp;<a href="#" onClick="displayCalendarFor('fecha2');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
 					</td>
 		 			<td  class="saludo1" style="width:3cm;">Tipo Comprobante:</td>
           			<td style="width:25%;">
@@ -123,7 +123,7 @@
 						$co2="zebra2";
 						while($row=mysql_fetch_row($res))
 						{
-							if((round($row[5],2)!= round($row[6],2)) || $row[7] == '')
+							if((round($row[5],2)!= round($row[6],2)) || $row[7] == '' || strlen($row[7]) != 2)
 							{
 								$sqlr="SELECT * FROM tipo_comprobante WHERE codigo=$row[1]";
 								$res2=mysql_query($sqlr);
