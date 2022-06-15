@@ -151,6 +151,10 @@ $pdf->ln(1);
 $pdf->cell(0.1);
 $pdf->SetFont('Arial','I',10);
 $con=0;
+$cant = count($_POST[dcoding]);
+if($cant < 10){
+    $cant = $cant;
+}
 //while ($con<<count($_POST[balan]))
 while ($con<10)
 {	if ($con%2==0)
