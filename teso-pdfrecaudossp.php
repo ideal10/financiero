@@ -151,12 +151,12 @@ $pdf->ln(1);
 $pdf->cell(0.1);
 $pdf->SetFont('Arial','I',10);
 $con=0;
-$cant = count($_POST[dcoding]);
+$cant = count($_POST[dcoding]) ;
 if($cant < 10){
-    $cant = $cant;
+    $cant = 10;
 }
 //while ($con<<count($_POST[balan]))
-while ($con<10)
+while ($con <= $cant)
 {	if ($con%2==0)
 	{$pdf->SetFillColor(245,245,245);
 	}
