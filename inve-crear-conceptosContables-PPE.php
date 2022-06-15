@@ -96,36 +96,23 @@
 				document.form2.submit();
 			}
 			
-			function despliegamodal2(_valor,v)
+			function despliegamodal2(_valor,cod)
 			{
 				if (document.form2.fecha1.value!='')
 				{
 					document.getElementById("bgventanamodal2").style.visibility=_valor;
-					if(_valor=="hidden"){
+					if(_valor=="hidden") {
 						document.getElementById('ventana2').src="";
 						document.form2.submit();
 					}
 					else {
-						if(v==1){
-							document.getElementById('ventana2').src="cuentasin-ventana1.php?fecha="+document.form2.fecha1.value;
-						}
-						else if(v==2)
-						{
-							document.getElementById('ventana2').src="cuentas-ventana2.php?fecha="+document.form2.fecha1.value;
-						}
-						else if(v==3)
-						{
-							document.getElementById('ventana2').src="cuentas-ventana3.php?fecha="+document.form2.fecha1.value;
-						}
-						else if(v==4)
-						{
-							document.getElementById('ventana2').src="cuentas-ventana4.php?fecha="+document.form2.fecha1.value;
-						}
+
+						document.getElementById('ventana2').src="inve-modalCuentasNISCP.php?fecha="+document.form2.fecha1.value+"&cod="+cod;
 					}
 				}
 				else
 				{
-					alert ("Falta digitar la fehca");
+					alert ("Falta digitar la fecha");
 				}
 			}
 		</script>
@@ -182,25 +169,32 @@
 	    		</tr>
     		</table>
 			<table class="inicio">
-				<tr><td colspan="5" class="titulos2">Crear Detalle Concepto</td></tr>
 				<tr>
-				
-						<td class="saludo1" style="width:10%">Fecha Inicial:</td>
-						<td style="width:10%;">
+					<td colspan="5" class="titulos2">Crear Detalle Concepto</td>
+				</tr>
+
+				<tr>
+					<td class="saludo1" style="width:10%">Fecha Inicial:</td>
+					<td style="width:10%;">
 						<input name="fecha1" id="fecha1" type="text" id="fecha1" title="DD/MM/YYYY" style="width:75%;" value="<?php echo $_POST['fecha1']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" onchange="" maxlength="10" tabindex="2"/>&nbsp;<a href="#" onClick="displayCalendarFor('fecha1');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
-						</td>
-						<td class="saludo1" style="width:2cm;">Cuenta: </td>
-						<td style="width:12%;" >
-						<input name="cuenta" id="cuenta" type="text"  value="<?php echo $_POST['cuenta']?>" onKeyUp="return tabular(event,this) " style="width:75%;" onBlur="buscacta(event)"><input type="hidden" value="" name="bc" id="bc">
-						<input name="cuenta_" type="hidden" value="<?php echo $_POST['cuenta_']?>">&nbsp;<img src="imagenes/find02.png" style="width:20px;" onClick="despliegamodal2('visible',1);" title="Buscar cuenta" class="icobut" />
-						</td>
-						<td><input type="text" name="ncuenta" id="ncuenta" value="<?php echo $_POST['ncuenta']?>" style="width:70%;" readonly></td>
+					</td>
+
+					<td class="saludo1" style="width:2cm;">Cuenta: </td>
+					<td style="width:12%;">
+						<input name="cuenta" id="cuenta" type="text"  value="<?php echo $_POST['cuenta']?>" onKeyUp="return tabular(event,this) " style="width:75%;" onBlur="buscacta(event)" class="colordobleclik" ondblclick="despliegamodal2('visible','02');">
+						<input type="hidden" value="" name="bc" id="bc">
+						<input name="cuenta_" type="hidden" value="<?php echo $_POST['cuenta_']?>">
+					</td>
+
+					<td>
+						<input type="text" name="ncuenta" id="ncuenta" value="<?php echo $_POST['ncuenta']?>" style="width:70%;" readonly>
+					</td>
 				</tr>
 				<tr>
 					<td class="saludo1" style="width:2cm;">Tipo:</td>
                     <td>
                     	<select name="debcred" style='width:75%;text-transform:uppercase'>
-		   					<option value="1" <?php if($_POST['debcred']=='1') echo "SELECTED";?>>Credito</option>
+		   					<option value="1" <?php if($_POST['debcred']=='1') echo "SELECTED";?>>Debito</option>
 		  				</select>
           			</td>
                 	<td class="saludo1" style="width:2cm;">CC:</td>
@@ -277,8 +271,8 @@
 							$_POST['fecha'][]=$_POST['fecha1'];
 		 					$_POST['dcuentas'][]=$_POST['cuenta'];
 		 					$_POST['dncuentas'][]=$_POST['ncuenta'];
-		 					$_POST['dcreditos'][]='S';
-							$_POST['ddebitos'][]="N";
+		 					$_POST['dcreditos'][]='N';
+							$_POST['ddebitos'][]="S";
 		 					$_POST['agregadet']=0;
 		  					echo"<script>document.getElementById('ncuenta').value='';document.getElementById('cuenta').value='';</script>";
 		 				}
