@@ -49,7 +49,7 @@
 						    <li onClick="location.href='inve-buscaconceconentalmacen.php'" style="cursor:pointer;">Parametros Contables Entradas de Almacen </li>
 							<li onClick="location.href='inve-buscaconcecontablesalmacen.php'" style="cursor:pointer;"> Parametros Contables Deterioros NICSP </li>
 							<li onClick="location.href='inve-buscaconceconsalalmacen.php'" style="cursor:pointer;">Parametros Contables Ajuste Cobro a Responsable</li>
-							<li onClick="location.href='inve-buscaconcecontransito.php'" style="cursor:pointer;">Parametros Contables Articulos en Transitos</li>
+							<li onClick="location.href='inve-destinoSalidas.php'" style="cursor:pointer;">Parametros Contables Destino Salidas de Almacen</li>
 							<li onClick="location.href='inve-buscaconcecondonacion.php' " style="cursor:pointer;">Parametros Contables Entrada por Donacion</li>
 							<li onClick="location.href='inve-buscaconceconajuste.php'" style="cursor:pointer;">Parametros Contables Entrada por Ajuste</li>
 						</ol>
