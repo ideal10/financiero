@@ -19,6 +19,7 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<style>
@@ -126,10 +127,12 @@
 				<tr>
 					<td class="tamano01" style='width:3cm;'>Generar Corte:</td>
 					<td style='width:10%;'>
-						<select name="idCorte" id="idCorte" class="orderby" style="width:98%;height:30px;align-content:center;" onchange="actualizar()">
-							<option value="-1">Seleccione Corte</option>
+						<select name="idCorte" id="idCorte" class="centrarSelect" style="width:98%;height:30px;align-content:center;" onchange="actualizar()">
+							<option class='aumentarTamaño' value="-1">Seleccione Corte</option>
 							<?php
-								$sqlCorte= "SELECT numero_corte,fecha_inicial,fecha_final,fecha_limite_pago,fecha_impresion,servicio FROM srvcortes WHERE numero_corte > 0 ORDER BY numero_corte DESC";
+								$sql = "SET lc_time_names = 'es_ES'";
+								mysqli_query($linkbd,$sql);
+								$sqlCorte= "SELECT numero_corte,fecha_inicial,fecha_final,fecha_limite_pago,fecha_impresion,servicio, UPPER(MONTHNAME(fecha_inicial)), UPPER(MONTHNAME(fecha_final)), YEAR(fecha_inicial), YEAR(fecha_final) FROM srvcortes WHERE numero_corte > 0 ORDER BY numero_corte DESC";
 								$respCorte = mysqli_query($linkbd,$sqlCorte);
 								while ($rowCorte =mysqli_fetch_row($respCorte))
 								{
@@ -145,7 +148,7 @@
 									}
 									if($_POST['idCorte'] == $rowCorte[0])
 									{
-										echo "<option value='$rowCorte[0]' SELECTED>$rowCorte[0]</option>";
+										echo "<option value='$rowCorte[0]' SELECTED>$rowCorte[0]'>$rowCorte[0]: $rowCorte[6] $rowCorte[8] - $rowCorte[7] $rowCorte[9]</option>";
 										if($rowCorte[0] != $_POST['idCorteaux'])
 										{
 											$_POST['servicios'] = $rowServicio[0];
@@ -156,7 +159,7 @@
 										}
 										
 									}
-									else {echo "<option value='$rowCorte[0]'>$rowCorte[0]</option>no";}
+									else {echo "<option value='$rowCorte[0]'>$rowCorte[0]: $rowCorte[6] $rowCorte[8] - $rowCorte[7] $rowCorte[9]</option>no";}
 								}
 							?>
 						</select>
