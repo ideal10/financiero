@@ -107,7 +107,7 @@
                         }
 
                         //Codigo de destino de compra y la fecha igual que en creaAdquision
-						$sqlAlmacen = "SELECT cuenta_inicial, cuenta_final FROM `almdestinocompra_det` WHERE fecha = (SELECT MAX(fecha) FROM almdestinocompra_det WHERE fecha <= '$fecha') AND codigo = '$codigoDestino'";
+						$sqlAlmacen = "SELECT cuenta_inicial, cuenta_final FROM `almdestinocompra_det_almacen` WHERE fecha = (SELECT MAX(fecha) FROM almdestinocompra_det_almacen WHERE fecha <= '$fecha') AND codigo = '$codigoDestino'";
 						$resAlmacen = mysqli_query($linkbd,$sqlAlmacen);
 
 						$iter  = 'saludo1a';
