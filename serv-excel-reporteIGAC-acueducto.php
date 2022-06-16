@@ -62,7 +62,7 @@
         ->setCellValueExplicit ("AB$i", $_POST['costoCS'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("AC$i", "2,81", PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("AD$i", $_POST['valorM3'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("AE$i", $_POST['valorFacturado'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AE$i", $_POST['valorConsumo'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("AF$i", $_POST['subsidioFacturado'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("AG$i", $_POST['contribucionFacturado'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("AH$i", $_POST['porcentajeSubCF'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
