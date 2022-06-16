@@ -148,7 +148,7 @@
 									}
 									if($_POST['idCorte'] == $rowCorte[0])
 									{
-										echo "<option value='$rowCorte[0]' SELECTED>$rowCorte[0]'>$rowCorte[0]: $rowCorte[6] $rowCorte[8] - $rowCorte[7] $rowCorte[9]</option>";
+										echo "<option value='$rowCorte[0]' SELECTED>$rowCorte[0]: $rowCorte[6] $rowCorte[8] - $rowCorte[7] $rowCorte[9]</option>";
 										if($rowCorte[0] != $_POST['idCorteaux'])
 										{
 											$_POST['servicios'] = $rowServicio[0];
