@@ -175,6 +175,7 @@
 							$deudaAnterior = 0;
 							$valorTotalFactura = 0;
 							$valorPagado = 0;
+							$valorConsumo = 0;
 
 							$zona = substr($rowUsuariosFacturados[4],0,2);
 							$sector = substr($rowUsuariosFacturados[4],2,2);
@@ -229,13 +230,19 @@
 							}
 							
 
-							$sqlFacturado = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion = $rowUsuariosFacturados[7] AND tipo_movimiento = '101' AND (id_tipo_cobro = 1 OR id_tipo_cobro = 2)";
+							$sqlFacturado = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion = $rowUsuariosFacturados[7] AND id_servicio = $codigoAcueducto AND tipo_movimiento = '101' AND (id_tipo_cobro = 1 OR id_tipo_cobro = 2) ";
 							$resFacturado = mysqli_query($linkbd,$sqlFacturado);
 							$rowFacturado = mysqli_fetch_row($resFacturado);
 
 							$valorFacturado = $rowFacturado[0];
 
-							$sqlValorSubsidio = "SELECT SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion = $rowUsuariosFacturados[7] AND tipo_movimiento = '101' AND (id_tipo_cobro = 3  OR id_tipo_cobro = 4)";
+							$sqlConsumo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion = $rowUsuariosFacturados[7] AND id_servicio = $codigoAcueducto AND tipo_movimiento = '101' AND id_tipo_cobro = 2 ";
+							$resConsumo = mysqli_query($linkbd,$sqlConsumo);
+							$rowConsumo = mysqli_fetch_row($resConsumo);
+
+							$valorConsumo = $rowConsumo[0];
+
+							$sqlValorSubsidio = "SELECT SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion = $rowUsuariosFacturados[7] AND id_servicio = $codigoAcueducto AND tipo_movimiento = '101' AND (id_tipo_cobro = 3  OR id_tipo_cobro = 4)";
 							$resValorSubsidio = mysqli_query($linkbd, $sqlValorSubsidio);
 							$rowValorSubsidio = mysqli_fetch_row($resValorSubsidio);
 
@@ -243,7 +250,7 @@
 								$valorSubsidiado = $rowValorSubsidio[0];
 							} else { $valorSubsidiado = 0;}
 
-							$sqlValorContribucion = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion = $rowUsuariosFacturados[7] AND tipo_movimiento = '101' AND id_tipo_cobro = 5";
+							$sqlValorContribucion = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion = $rowUsuariosFacturados[7] AND id_servicio = $codigoAcueducto AND tipo_movimiento = '101' AND id_tipo_cobro = 5";
 							$resValorContribucion = mysqli_query($linkbd, $sqlValorContribucion);
 							$rowValorContribucion = mysqli_fetch_row($resValorContribucion);
 
@@ -251,11 +258,11 @@
 								$valorContribuido = $rowValorContribucion[0];
 							} else { $valorContribuido = 0;}
 							
-							$sqlDeudaAnterior = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion = $rowUsuariosFacturados[7] AND tipo_movimiento = '101' AND (id_tipo_cobro = 8 OR id_tipo_cobro = 10)";
+							$sqlDeudaAnterior = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion = $rowUsuariosFacturados[7] AND id_servicio = $codigoAcueducto AND tipo_movimiento = '101' AND (id_tipo_cobro = 8 OR id_tipo_cobro = 10)";
 							$resDeudaAnterior = mysqli_query($linkbd, $sqlDeudaAnterior);
 							$rowDeudaAnterior = mysqli_fetch_row($resDeudaAnterior);
 
-							if($rowDeudaAnterior[0] <> "") {
+							if($rowDeudaAnterior[0] <> "" && $rowDeudaAnterior[0] > 0) {
 
 								$deudaAnterior = $rowDeudaAnterior[0];
 
@@ -329,6 +336,7 @@
 								<input type='hidden' name='deudaAnterior[]' value='$deudaAnterior'>
 								<input type='hidden' name='valorTotal[]' value='$valorTotalFactura'> 
 								<input type='hidden' name='valorPago[]' value='$valorPagado'> 
+								<input type='hidden' name='valorConsumo[]' value='$valorConsumo'> 
 							";
 
 							$contador++;
