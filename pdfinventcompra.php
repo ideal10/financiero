@@ -150,8 +150,7 @@
 			$this->line(10.1,83,269,83);
 			$this->ln(4);
 		}
-//Pie de página
-		function Footer()
+		function Footer()//Pie de página
 		{
 			$this->SetY(-15);
 			$this->SetFont('Arial','I',10);
@@ -163,10 +162,10 @@
 	$pdf->AddPage();
 	$pdf->SetFont('Times','',8);
 	$pdf->SetAutoPageBreak(true,20);
-	$pdf->SetY(65);   
+	$pdf->SetY(65);
 	$con=0;
 	$total=0;
-	$sql=  "SELECT almginventario_det.unspsc, almginventario_det.codart, almarticulos.nombre, almginventario_det.cantidad_entrada,almginventario_det.cantidad_salida, almginventario_det.valorunit, almginventario_det.valortotal,almginventario_det.unidad FROM almginventario_det INNER JOIN almarticulos ON almginventario_det.codart=CONCAT(almarticulos.grupoinven, almarticulos.codigo) WHERE almginventario_det.codigo='$_POST[numero]' AND almginventario_det.tipomov='$_POST[tipomov]' AND almginventario_det.tiporeg='$_POST[entr]' ORDER BY almginventario_det.codart";
+	$sql=  "SELECT almginventario_det.unspsc, almginventario_det.codart, almarticulos.nombre, almginventario_det.cantidad_entrada,almginventario_det.cantidad_salida, almginventario_det.valorunit, almginventario_det.valortotal,almginventario_det.unidad FROM almginventario_det INNER JOIN almarticulos ON almginventario_det.codart=CONCAT(almarticulos.grupoinven, almarticulos.codigo) WHERE almginventario_det.codigo='".$_POST['numero']."' AND almginventario_det.tipomov='".$_POST['tipomov']."' AND almginventario_det.tiporeg='".$_POST['entr']."' ORDER BY almginventario_det.codart";
 	$res = mysqli_query($linkbd_v7, $sql);
 	$cant = 0;
 	$cont = 1;
@@ -206,7 +205,7 @@
 		$pdf->Cell(8,4,$row[7],0,0,'R',1);//descrip
 		$pdf->Cell(30,4,number_format($row[5]),0,0,'R',1);//descrip
 		$pdf->Cell(30,4,number_format($row[6]),0,1,'R',1);//descrip
-		$total=$total+$row[6];		
+		$total=$total+$row[6];
 		$con=$con+1;
 		$cont+=1;
 		$w=$pdf->gety();
@@ -274,6 +273,8 @@
 		$pdf->ln(5.5);
 		for($x=0; $x<$_GET['beneficiario'];$x++)
 		{
+			if($x == 0){$nombretercero = $_POST['nombre2'];$numcc = $_POST['doctercero'];}
+			else{$nombretercero = '';$numcc = '';}
 			$v=$pdf->gety();
 			if($v>=160)
 			{
@@ -296,15 +297,17 @@
 			$pdf->line(160,$w+4,225,$w+4);
 			$pdf->ln(5.5);
 			$pdf->Cell(8);
-			$pdf->Cell(125,6,'Nombre: ',0,0,'L');
-			$pdf->Cell(200,6,'Nombre: ',0,0,'L');
+			$pdf->Cell(125,6,"Nombre: ",0,0,'L');
+			$pdf->Cell(16,"Nombre:",0,0,'L');
+			$pdf->Cell(100,6,$nombretercero,0,0,'L');
 			$w=$pdf->gety();
 			$pdf->line(35,$w+4,100,$w+4);
 			$pdf->line(160,$w+4,225,$w+4);
 			$pdf->ln(5.5);
 			$pdf->Cell(8);
 			$pdf->Cell(125,6,'C.C: ',0,0,'L');
-			$pdf->Cell(200,6,'C.C: ',0,0,'L');
+			$pdf->Cell(16,6,"C.C:",0,0,'L');
+			$pdf->Cell(100,6,$numcc,0,0,'L');
 			$w=$pdf->gety();
 			$pdf->line(35,$w+4,100,$w+4);
 			$pdf->line(160,$w+4,225,$w+4);
@@ -327,6 +330,8 @@
 			$pdf->ln(10);
 			$v=$pdf->gety();
 		}
+		$nombretercero = $_POST['nombre2'];
+		$numcc = $_POST['doctercero'];
 		$x=$pdf->getx();
 		$pdf->RoundedRect($x+7, $v, 120 , 32, 1.2,'' );
 		$pdf->RoundedRect($x+130, $v, 120 , 32, 1.2,'' );
@@ -342,15 +347,17 @@
 		$pdf->line(160,$w+4,225,$w+4);
 		$pdf->ln(5.5);
 		$pdf->Cell(8);
-		$pdf->Cell(125,6,'Nombre: ',0,0,'L');
-		$pdf->Cell(200,6,'Nombre: ',0,0,'L');
+		$pdf->Cell(125,6,'Nombre:',0,0,'L');
+		$pdf->Cell(16,6,"Nombre:",0,0,'L');
+		$pdf->Cell(100,6,$nombretercero,0,0,'L');
 		$w=$pdf->gety();
 		$pdf->line(35,$w+4,100,$w+4);
 		$pdf->line(160,$w+4,225,$w+4);
 		$pdf->ln(5.5);
 		$pdf->Cell(8);
 		$pdf->Cell(125,6,'C.C: ',0,0,'L');
-		$pdf->Cell(200,6,'C.C: ',0,0,'L');
+		$pdf->Cell(16,6,"C.C:",0,0,'L');
+		$pdf->Cell(100,6,$numcc,0,0,'L');
 		$w=$pdf->gety();
 		$pdf->line(35,$w+4,100,$w+4);
 		$pdf->line(160,$w+4,225,$w+4);
@@ -389,15 +396,17 @@
 				$pdf->line(160,$w+4,225,$w+4);
 				$pdf->ln(5.5);
 				$pdf->Cell(8);
-				$pdf->Cell(125,6,'Nombre: ',0,0,'L');
-				$pdf->Cell(200,6,'Nombre: ',0,0,'L');
+				$pdf->Cell(125,6,"Nombre:",0,0,'L');
+				$pdf->Cell(16,6,"Nombre: ",0,0,'L');
+				$pdf->Cell(100,6,$nombretercero,0,0,'L');
 				$w=$pdf->gety();
 				$pdf->line(35,$w+4,100,$w+4);
 				$pdf->line(160,$w+4,225,$w+4);
 				$pdf->ln(5.5);
 				$pdf->Cell(8);
 				$pdf->Cell(125,6,'C.C: ',0,0,'L');
-				$pdf->Cell(200,6,'C.C: ',0,0,'L');
+				$pdf->Cell(200,6,"C.C:",0,0,'L');
+				$pdf->Cell(100,6,$numcc,0,0,'L');
 				$w=$pdf->gety();
 				$pdf->line(35,$w+4,100,$w+4);
 				$pdf->line(160,$w+4,225,$w+4);
@@ -425,12 +434,14 @@
 					$pdf->line(30,$w+4,80,$w+4);
 					$pdf->ln(5.5);
 					$pdf->Cell(8);
-					$pdf->Cell(125,6,'Nombre: ',0,0,'L');
+					$pdf->Cell(16,6,"Nombre:",0,0,'L');
+					$pdf->Cell(100,6,$nombretercero,0,0,'L');
 					$w=$pdf->gety();
 					$pdf->line(35,$w+4,130,$w+4);
 					$pdf->ln(5.5);
 					$pdf->Cell(8);
-					$pdf->Cell(125,6,'C.C: ',0,0,'L');
+					$pdf->Cell(16,6,"C.C:",0,0,'L');
+					$pdf->Cell(100,6,$numcc,0,0,'L');
 					$pdf->line(50,$w+4,130,$w+4);
 					$pdf->ln(10);
 				}
@@ -450,15 +461,17 @@
 					$pdf->line(155,$w+4,210,$w+4);
 					$pdf->ln(5.5);
 					$pdf->Cell(8);
-					$pdf->Cell(125,6,'Nombre: ',0,0,'L');
-					$pdf->Cell(200,6,'Nombre: ',0,0,'L');
+					$pdf->Cell(125,6,"Nombre:",0,0,'L');
+					$pdf->Cell(16,6,"Nombre:",0,0,'L');
+					$pdf->Cell(100,6,$nombretercero,0,0,'L');
 					$w=$pdf->gety();
 					$pdf->line(35,$w+4,130,$w+4);
 					$pdf->line(250,$w+4,160,$w+4);
 					$pdf->ln(5.5);
 					$pdf->Cell(8);
 					$pdf->Cell(125,6,'C.C: ',0,0,'L');
-					$pdf->Cell(200,6,'C.C:',0,0,'L');
+					$pdf->Cell(16,6,"C.C:",0,0,'L');
+					$pdf->Cell(100,6,$numcc,0,0,'L');
 					$pdf->line(50,$w+4,130,$w+4);
 					$pdf->ln(10);
 					$z=$z+1;

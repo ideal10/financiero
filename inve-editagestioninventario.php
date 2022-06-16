@@ -18,7 +18,7 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
-		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>gen
+		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			function despliegamodalm(_valor,_tip,mensa,pregunta, variable)
@@ -52,12 +52,6 @@
 				switch(pregunta)
 				{
 					case "1":	document.getElementById('oculto').value = "2";
-								document.form2.submit();
-								break;
-					case "2":	document.form2.elimina.value=variable;
-								vvend=document.getElementById('elimina');
-								vvend.value=variable;
-								document.form2.sw.value = document.getElementById('tipomov').value ;
 								document.form2.submit();
 								break;
 				}
@@ -129,6 +123,28 @@
 				vid=parseFloat(vid)+1;
 				if(vid <= maxim){document.location.href = "inve-editagestioninventario.php?is="+vid+"&mov="+vmov+"&ent="+vent;}
 			}
+			function despliegamodal2(_valor,_num)
+			{
+				document.getElementById("bgventanamodal2").style.visibility = _valor;
+				if(_valor == "hidden"){document.getElementById('ventana2').src = "";}
+				else 
+				{
+					switch(_num)
+					{
+						case '0':	document.getElementById('ventana2').src = "tercerosgral-ventana01.php?objeto=doctercero&nobjeto=nombre2"; break;
+					
+					}
+				}
+			}
+			function guardar()
+			{
+				var doctercero = document.getElementById('doctercero').value;
+				if (doctercero != '')
+				{
+					despliegamodalm('visible','4','Esta Seguro de editar el tercero','1','0');
+				}
+				else {despliegamodalm('visible','2','Faltan ingresar un tercero');}
+			}
 		</script>
 		<?php titlepag();?>
 	</head>
@@ -139,7 +155,7 @@
 			<tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("inve");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='inve-gestioninventarioentrada.php'" class="mgbt"><img src="imagenes/guardad.png" title="Guardar" class="mgbt"><img src="imagenes/busca.png" title="Buscar" class="mgbt" onClick="location.href='inve-buscagestioninventario.php'"><img src="imagenes/nv.png" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();" title="nueva ventana" class="mgbt"><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt"><img src="imagenes/print111.png"   title="Imprimir_v2" onClick="pdf2()" class="mgbt"><img src="imagenes/excel.png" title="Excell" onclick="crearexcel()" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='inve-buscagestioninventario.php'" class="mgbt"></td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='inve-gestioninventarioentrada.php'" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" onClick="guardar();" class="mgbt"><img src="imagenes/busca.png" title="Buscar" class="mgbt" onClick="location.href='inve-buscagestioninventario.php'"><img src="imagenes/nv.png" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();" title="nueva ventana" class="mgbt"><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt"><img src="imagenes/print111.png" title="Imprimir_v2" onClick="pdf2()" class="mgbt"><img src="imagenes/excel.png" title="Excell" onclick="crearexcel()" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='inve-buscagestioninventario.php'" class="mgbt"></td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -166,10 +182,10 @@
 					$_POST['fecha'] = date('d/m/Y',strtotime($rowb[1]));
 					$_POST['numero'] = $rowb[9];
 					$_POST['nombre'] = $rowb[8];
-					$_POST['nombre2'] = $rowb[8];
+					$_POST['nombre2'] = '';
 					$_POST['tipomov'] = $rowb[2];
 					$_POST['tip'] = $rowb[2];
-					$_POST['tipoentra'] = $rowb[3];
+					$_POST['tipoentra'] = $rowb[2];
 					$_POST['docum'] = $rowb[4];
 				}
 			?>
@@ -182,56 +198,62 @@
 				</tr>
 				<tr>
 					<td class="saludo1" style="width:2.2cm">Consecutivo:</td>
-					<td><img src="imagenes/back.png" onClick="atrasc()" class="icobut" title="Anterior">&nbsp;<input type="text" id="numero" name="numero" style="width:35%; text-align:center;" value="<?php echo $_POST['numero']?>" onClick="document.getElementById('numero').focus(); document.getElementById('numero').select();">&nbsp;<img src="imagenes/next.png" onClick="adelante()" class="icobut" title="Sigiente"></td>
-					<td class="saludo1" style="width:10%" >Fecha Registro:</td>
+					<td style="width: 14%" ><img src="imagenes/back.png" onClick="atrasc()" class="icobut" title="Anterior">&nbsp;<input type="text" id="numero" name="numero" style="width:70%; text-align:center;" value="<?php echo $_POST['numero']?>" onClick="document.getElementById('numero').focus(); document.getElementById('numero').select();">&nbsp;<img src="imagenes/next.png" onClick="adelante()" class="icobut" title="Sigiente"></td>
+					<td class="saludo1" style="width:2.5cm">Fecha Registro:</td>
 					<td style="width:9%"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width: 100%" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onChange="cambiovigencia();"></td>
-					<td class="saludo1" width="8%">Descripci&oacute;n:</td>
-					<td width="25%"><input type="text" id="nombre" name="nombre" style="width:100%;" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['nombre']?>"></td>
-					<td class="saludo1" width="14%">Tipo de Movimiento: </td>
-					<td colspan="1" >
+					<td class="saludo1" style="width:3cm">Tipo de Movimiento: </td>
+					<td style="width: 10%">
 						<select name="tipomov" id="tipomov" onChange="validar()"  style="width:100%;" >
-							<option value="1" <?php if($_POST['tipomov'] == '1') echo "SELECTED"; ?>>1 - Entrada</option>
-							<option value="2" <?php if($_POST['tipomov'] == '2') echo "SELECTED"; ?>>2 - Salida</option>
-							<option value="3" <?php if($_POST['tipomov'] == '3') echo "SELECTED"; ?>>3 - Reversi&oacute;n de Entrada</option>
-							<option value="4" <?php if($_POST['tipomov'] == '4') echo "SELECTED"; ?>>4 - Reversi&oacute;n de Salida</option>
+							<?php
+								switch ($_POST['tipomov'])
+								{
+									case '1': echo"<option value='1' SELECTED>1 - Entrada</option>";break;
+									case '2': echo"<option value='2' SELECTED>2 - Salida</option>";break;
+									case '3': echo"<option value='3' SELECTED>3 - Reversión de Entrada</option>";break;
+									case '4': echo"<option value='4' SELECTED> - Reversión de Salida</option>";break;
+								}
+							?>
 						</select>
 						<input type="hidden" name="sw" id="sw" value="<?php echo $_POST['tipomov']?>">
 						<input type="hidden" name="tip" value="<?php echo $_POST['tip']?>">
 					</td>
-					<td></td>
+				
+					<td class="saludo1" style="width:2.5cm">Descripci&oacute;n:</td>
+					<td ><input type="text" id="nombre" name="nombre" style="width:100%;" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['nombre']?>" readonly></td>
 				</tr>
+				
 			</table>
 			<input type="hidden" name="maximo" id="maximo" value="<?php echo $_POST['maximo'] ?>">
 			<input type="hidden" name="minimo" id="minimo" value="<?php echo $_POST['minimo'] ?>">
 			<input type="hidden" name="vigencia" id="vigencia" value="<?php echo $_POST['vigencia']?>">
 			<table class="inicio ancho">
-				<tr><td colspan="6" class="titulos2">Gesti&oacute;n Inventario</td></tr>
+				<tr><td colspan="7" class="titulos2">Gesti&oacute;n Inventario</td></tr>
 				<tr>
 					<td class="saludo1" style="width:3cm;">Tipo Entrada:</td>
-					<td>
-						<select name="tipoentra" id="tipoentra">
+					<td style="width: 19%">
+						<select name="tipoentra" id="tipoentra" style="width: 100%;">
 							<?php
-								$sqlr="SELECT * FROM almtipomov WHERE tipom = '$rowb[2]'";
+								$sqlr="SELECT * FROM almtipomov WHERE tipom = '".$_POST['tipomov']."'";
 								$resp = mysqli_query($linkbd,$sqlr);
 								while($row = mysqli_fetch_row($resp))
 								{
 									if($row[0] == $_POST['tipoentra']){echo "<option value='$row[0]' SELECTED> $row[1]$row[0] - $row[2]</option>";}
-									else {echo "<option value='$row[0]'>$row[1]$row[0] - $row[2]</option>";}
 								}
 							?>
 						</select>
 					</td>
-					<td class="saludo1a">Documento de Cruce</td>
-					<td><input type="text" name="docum" id="docum" value="<?php echo $_POST['docum']?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="guiabuscar('1');" style="width:80%; text-align:center;"></td>
-					<td class="saludo1a" >Descripci&oacute;n</td>
-					<td ><input type="text" name="nombre2" id="nombre2" value="<?php echo $_POST['nombre2']?>" style="width:100%" readonly/></td>
+					<td class="saludo1" style="width: 4cm;">Documento de Cruce:</td>
+					<td style="width: 10%"><input type="text" name="docum" id="docum" value="<?php echo $_POST['docum']?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="guiabuscar('1');" style="width:100%; text-align:center;"></td>
+					<td class="saludo1" style="width: 3cm;">Tercero:</td>
+					<td style="width: 10%"><input type="text" name="doctercero" id="doctercero" value="<?php echo $_POST['doctercero']?>" style="width:100%" title="Listado Terceros" class="colordobleclik" onDblClick="despliegamodal2('visible','0');" autocomplete="off" readonly></td>
+					<td><input type="text" name="nombre2" id="nombre2" value="<?php echo $_POST['nombre2']?>" style="width:100%" readonly></td>
 				</tr>
 				<tr>
 					<td class="saludo1a">Cargo:</td>
 					<td><input type="text" name="cargo"  style="width:100%;" value="<?php echo $_POST['cargo'];?>"></td>
 					<td class="saludo1a">Numero de Acta:</td>
 					<td><input type="text" name="numacta"  style="width:100%;" value="<?php echo $_POST['numacta'];?>"></td>
-					<td><em class="botonflechaverde" onClick="acta();">Generar Acta</em></td>
+					<td colspan="2"><em class="botonflechaverde" onClick="acta();">Generar Acta</em></td>
 				</tr>
 			</table>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
@@ -257,7 +279,6 @@
 						$iter2 = 'saludo2';
 						while($rowd = mysqli_fetch_array($resd))
 						{
-
 							if($rowd[5] == 0){$cant = $rowd[6];}
 							else {$cant = $rowd[5];}
 							echo"
@@ -289,6 +310,19 @@
 					?>
 				</table>
 			</div>
+			<?php
+				if($_POST['oculto'] == '2')
+				{
+					$sqlr = "UPDATE almginventario SET tercero = '".$_POST['doctercero']."' WHERE tipomov='".$_GET['mov']."' AND tiporeg='".$_GET['ent']."' AND consec = '".$_POST['numero']."'";
+					mysqli_query($linkbd,$sqlr);
+					echo"<script>despliegamodalm('visible','3','Se modifico correctamente el tercero');</script>";
+				}
+			?>
 		</form>
+		<div id="bgventanamodal2">
+			<div id="ventanamodal2">
+				<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME>
+			</div>
+		</div>
 	</body>
 </html>
