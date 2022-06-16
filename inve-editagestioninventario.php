@@ -182,7 +182,8 @@
 					$_POST['fecha'] = date('d/m/Y',strtotime($rowb[1]));
 					$_POST['numero'] = $rowb[9];
 					$_POST['nombre'] = $rowb[8];
-					$_POST['nombre2'] = '';
+					$_POST['doctercero'] = $rowb[14];
+					$_POST['nombre2'] = buscatercero($rowb[14]);
 					$_POST['tipomov'] = $rowb[2];
 					$_POST['tip'] = $rowb[2];
 					$_POST['tipoentra'] = $rowb[2];
