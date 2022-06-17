@@ -753,51 +753,67 @@
 
 												if ($rowAsignacionServicio[3] == 'S') 
 												{
-													$totalValorConsumo = 0;
-													$totalSubsidioConsumo = 0;
-													$totalContribucionConsumo = 0;
+													if ($novedadCS == 'S') {
 
-													$sqlCostoEstandar = "SELECT costo_unidad, subsidio, contribucion FROM srvcostos_estandar WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowAsignacionServicio[5]'";
-													$resCostoEstandar = mysqli_query($linkbd,$sqlCostoEstandar);
-													$rowCostoEstandar = mysqli_fetch_row($resCostoEstandar);
+														$totalValorConsumo = 0;
+														$totalSubsidioConsumo = 0;
+														$totalContribucionConsumo = 0;
 
-													if($rowCostoEstandar[0] != '') {
+														$sqlCostoEstandar = "SELECT costo_unidad, subsidio, contribucion FROM srvcostos_estandar WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowAsignacionServicio[5]'";
+														$resCostoEstandar = mysqli_query($linkbd,$sqlCostoEstandar);
+														$rowCostoEstandar = mysqli_fetch_row($resCostoEstandar);
 
-														
-														$totalValorConsumo = $rowCostoEstandar[0];
+														if($rowCostoEstandar[0] != '') {
 
-														if ($rowCostoEstandar[1] > 0) {
+															
+															$totalValorConsumo = $rowCostoEstandar[0];
 
-															$subsidio = $rowCostoEstandar[1] / 100;
-															$totalSubsidioConsumo = $totalValorConsumo * $subsidio;
+															if ($rowCostoEstandar[1] > 0) {
+
+																$subsidio = $rowCostoEstandar[1] / 100;
+																$totalSubsidioConsumo = $totalValorConsumo * $subsidio;
+															}
+
+															if($rowCostoEstandar[2] > 0) {
+
+																$contribucion = $rowCostoEstandar[2] / 100;
+																$totalContribucionConsumo = $totalValorConsumo * $contribucion;
+															}
+															
+															$consumo_b[$ind] = $totalValorConsumo;
+															$consumo_c[$ind] = 0;
+															$consumo_s[$ind] = 0;
+															$subsidio_cb[$ind] = $totalSubsidioConsumo;
+															$subsidio_cc[$ind] = 0;
+															$subsidio_cs[$ind] = 0;
+															$contribucion_cb[$ind] = $totalContribucionConsumo;
+															$contribucion_cc[$ind] = 0;
+															$contribucion_cs[$ind] = 0;
+															$alumbrado[$ind] = 0;
+
+															$id_cliente[] 		  = $rowCliente[0];
+															$numero_facturacion[] = $contFacturacion;
+															$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+															$id_servicio[] 		  = $rowAsignacionServicio[0];	
+															$id_tipo_cobro[]	  = 2;
+															$credito[]		   	  = $totalValorConsumo;
+															$debito[]		   	  = 0;
+															$saldo[]			  = 0;
 														}
-
-														if($rowCostoEstandar[2] > 0) {
-
-															$contribucion = $rowCostoEstandar[2] / 100;
-															$totalContribucionConsumo = $totalValorConsumo * $contribucion;
-														}
-														
-														$consumo_b[$ind] = $totalValorConsumo;
+													}
+													else {
+														$consumo_b[$ind] = 0;
 														$consumo_c[$ind] = 0;
 														$consumo_s[$ind] = 0;
-														$subsidio_cb[$ind] = $totalSubsidioConsumo;
+														$subsidio_cb[$ind] = 0;
 														$subsidio_cc[$ind] = 0;
 														$subsidio_cs[$ind] = 0;
-														$contribucion_cb[$ind] = $totalContribucionConsumo;
+														$contribucion_cb[$ind] = 0;
 														$contribucion_cc[$ind] = 0;
 														$contribucion_cs[$ind] = 0;
 														$alumbrado[$ind] = 0;
-
-														$id_cliente[] 		  = $rowCliente[0];
-														$numero_facturacion[] = $contFacturacion;
-														$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
-														$id_servicio[] 		  = $rowAsignacionServicio[0];	
-														$id_tipo_cobro[]	  = 2;
-														$credito[]		   	  = $totalValorConsumo;
-														$debito[]		   	  = 0;
-														$saldo[]			  = 0;
 													}
+													
 												}
 												else
 												{
