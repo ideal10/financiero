@@ -141,7 +141,6 @@
 						$fechaExpedicion = date('d-m-Y',strtotime($rowCorte[0]));
 						$fechaInicial = date('d-m-Y',strtotime($rowCorte[1]));
 						$diasFacturados = $rowCorte[2];
-						$estadoMedidor = 1;
 						$determinacionConsumo = 1;
 						$corteAnterior = $_POST['corte'] - 1;
 
@@ -216,9 +215,23 @@
 							$resConsumo = mysqli_query($linkbd, $sqlConsumo);
 							$rowConsumo = mysqli_fetch_row($resConsumo);
 
-							$valorCB = $rowConsumo[0];
-							$valorCC = $rowConsumo[0];
-							$valorCS = $rowConsumo[0];
+							if ($consumo > 16) {
+								if ($consumo > 32) {
+									$valorCB = $rowConsumo[0];
+									$valorCC = $rowConsumo[0];
+									$valorCS = $rowConsumo[0];	
+								}
+								else {
+									$valorCB = $rowConsumo[0];
+									$valorCC = $rowConsumo[0];
+									$valorCS = 0;	
+								}
+							}
+							else {
+								$valorCB = $rowConsumo[0];
+								$valorCC = 0;
+								$valorCS = 0;
+							}
 
 							if ($rowUsuariosFacturados[8] <= 6) {
 
@@ -298,6 +311,18 @@
 							else
 							{
 								$valorPagado = 0;
+							}
+
+							$estadoMedidor = 0;
+
+							$sqlMedidor = "SELECT id_medidor FROM srvasignacion_servicio WHERE id_cliente = $rowUsuariosFacturados[0] AND id_servicio = $codigoAcueducto";
+							$rowMedidor = mysqli_fetch_row(mysqli_query($linkbd, $sqlMedidor));
+
+							if ($rowMedidor[0] != '') {
+								$estadoMedidor = 1;
+							}
+							else {
+								$estadoMedidor = 3;
 							}
 
 							echo "

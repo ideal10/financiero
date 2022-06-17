@@ -208,9 +208,23 @@
 							$resConsumo = mysqli_query($linkbd, $sqlConsumo);
 							$rowConsumo = mysqli_fetch_row($resConsumo);
 
-							$valorCB = $rowConsumo[0];
-							$valorCC = $rowConsumo[0];
-							$valorCS = $rowConsumo[0];
+							if ($consumo > 16) {
+								if ($consumo > 32) {
+									$valorCB = $rowConsumo[0];
+									$valorCC = $rowConsumo[0];
+									$valorCS = $rowConsumo[0];	
+								}
+								else {
+									$valorCB = $rowConsumo[0];
+									$valorCC = $rowConsumo[0];
+									$valorCS = 0;	
+								}
+							}
+							else {
+								$valorCB = $rowConsumo[0];
+								$valorCC = 0;
+								$valorCS = 0;
+							}
 							
 							if ($rowUsuariosFacturados[8] <= 6) {
 
