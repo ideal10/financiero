@@ -48,6 +48,7 @@
 					<td>
 						<ol id="lista2">
 						    <li onClick="location.href='inve-buscar-conceptosContables-gastos.php'" style="cursor:pointer;">Parametros Contables Gastos </li>
+							<li onClick="location.href='inve-buscar-conceptosContables-costos.php'" style="cursor:pointer;">Parametros Contables Costos </li>
 							<li onClick="location.href='inve-buscar-conceptosContables-inversion.php'" style="cursor:pointer;"> Parametros Contables Inversión </li>
 							<li onClick="location.href='inve-buscar-conceptosContables-PPE.php'" style="cursor:pointer;">Parametros Contables Propiedad Planta y Equipo </li>
 						</ol>

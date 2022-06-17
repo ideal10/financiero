@@ -180,7 +180,7 @@
 
 					<td class="saludo1" style="width:2cm;">Cuenta: </td>
 					<td style="width:12%;" >
-						<input name="cuenta" id="cuenta" type="text"  value="<?php echo $_POST['cuenta']?>" onKeyUp="return tabular(event,this) " style="width:75%;" onBlur="buscacta(event)" class="colordobleclik" ondblclick="despliegamodal2('visible','00');">
+						<input name="cuenta" id="cuenta" type="text"  value="<?php echo $_POST['cuenta']?>" onKeyUp="return tabular(event,this) " style="width:75%;" onBlur="buscacta(event)" class="colordobleclik" ondblclick="despliegamodal2('visible','03');">
 						<input type="hidden" value="" name="bc" id="bc">
 						<input name="cuenta_" type="hidden" value="<?php echo $_POST['cuenta_']?>">
 					</td>

@@ -373,7 +373,7 @@
 				</div>
 				<div class="tab" >
 					<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?> >
-					<label for="tab-2">Destino Compra Almacen</label>
+					<label for="tab-2">Destino Salida Almacen</label>
 					<div class="content" style="overflow:hidden;">
 					<table  class="inicio" align="center" >
 							<tr>

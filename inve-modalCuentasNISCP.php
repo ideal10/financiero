@@ -93,11 +93,11 @@
 					</tr>
 
 					<?php
-                        // $codigoDestino = $_GET['cod'];
-                        // $fecha = $_GET['fecha'];
+                        $codigoDestino = $_GET['cod'];
+                        $fecha = $_GET['fecha'];
 
-                        $codigoDestino = '00';
-                        $fecha = "2022-01-01";
+                        /* $codigoDestino = '00';
+                        $fecha = "2022-01-01"; */
 
 						$crit1="";
 						
@@ -105,9 +105,11 @@
                         {
                             $crit1 = "WHERE tabla.cuenta = '$_POST[codnom]' ";
                         }
+						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $fecha, $fecha);
+						$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 
                         //Codigo de destino de compra y la fecha igual que en creaAdquision
-						$sqlAlmacen = "SELECT cuenta_inicial, cuenta_final FROM `almdestinocompra_det_almacen` WHERE fecha = (SELECT MAX(fecha) FROM almdestinocompra_det_almacen WHERE fecha <= '$fecha') AND codigo = '$codigoDestino'";
+						$sqlAlmacen = "SELECT cuenta_inicial, cuenta_final FROM `almdestinocompra_det_almacen` WHERE fecha = (SELECT MAX(fecha) FROM almdestinocompra_det_almacen WHERE fecha <= '$fechaf' AND codigo = '$codigoDestino') AND codigo = '$codigoDestino'";
 						$resAlmacen = mysqli_query($linkbd,$sqlAlmacen);
 
 						$iter  = 'saludo1a';
