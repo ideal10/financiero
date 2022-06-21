@@ -9,7 +9,7 @@
 		date_default_timezone_set('America/Bogota');
 		titlepag();
 ?>
-<!DOCTYPE >
+<!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
 		<meta http-equiv="Content-type" content="text/html; charset=utf8"/>
@@ -116,7 +116,7 @@
 		
 	</head>
 	<body>
-		<div class="subpantalla" style="height:640px; width:99.6%; overflow:hidden;">
+		<div class="subpantalla" style="height:98%; width:99.6%; overflow:hidden;">
 			<div id="myapp" style="height:inherit;" v-cloak>
 				<div>
 					<table>
@@ -131,9 +131,9 @@
 
 						<tr>
 							<td colspan="3" class="cinta">
-								<a href="serv-lecturas.php" class="mgbt"><img src="imagenes/add.png"/></a>
+								<a href="serv-cierreDiarioDOCE.php" class="mgbt"><img src="imagenes/add.png"/></a>
 								<a v-on:click="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
-								<a href="serv-buscaLecturas.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+								<a href="serv-buscar-cierresDoce.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
 								<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 								<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 								<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
@@ -174,29 +174,29 @@
 					<tr>
 						<td class="tamano01" style="width: 15%;">Conteo billetes:</td>
 						<td style="width: 15%;">
-							<input type="text" name='numBilletes' id='numBilletes' v-model='numBilletes' v-on:keyup="operacion();" style="width: 100%; height: 30px; text-align:center;">
+							<input type="number" name='numBilletes' id='numBilletes' v-model='numBilletes' v-on:keyup="operacion();" style="width: 100%; height: 30px; text-align:center;">
 						</td>
 
 						<td class="tamano01" style="width: 15%;">Conteo monedas:</td>
 						<td style="width: 15%;">
-							<input type="text" name='numMonedas' id='numMonedas' v-model='numMonedas' v-on:keyup="operacion();" style="width: 100%; height: 30px; text-align:center;">
+							<input type="number" name='numMonedas' id='numMonedas' v-model='numMonedas' v-on:keyup="operacion();" style="width: 100%; height: 30px; text-align:center;">
 						</td>
 
 						<td class="tamano01" style="width: 15%;">Conteo consignaciones:</td>
 						<td style="width: 15%;">
-							<input type="text" name='numConsignaciones' id='numConsignaciones' v-model='numConsignaciones' v-on:keyup="operacion();" style="width: 100%; height: 30px; text-align:center;">
+							<input type="number" name='numConsignaciones' id='numConsignaciones' v-model='numConsignaciones' v-on:keyup="operacion();" style="width: 100%; height: 30px; text-align:center;">
 						</td>
 					</tr>
 
 					<tr>
 						<td class="tamano01" style="width: 15%;">Conteo cheques:</td>
 						<td style="width: 15%;">
-							<input type="text" name='numCheques' id='numCheques' v-model='numCheques' v-on:keyup="operacion();" style="width: 100%; height: 30px; text-align:center;">
+							<input type="number" name='numCheques' id='numCheques' v-model='numCheques' v-on:keyup="operacion();" style="width: 100%; height: 30px; text-align:center;">
 						</td>
 
 						<td class="tamano01" style="width: 15%;">Total conteo:</td>
 						<td style="width: 15%;">
-							<input type="text" name='totalConteo' id='totalConteo' v-model='totalConteo' style="width: 100%; height: 30px; text-align:center;" readonly>
+							<input type="number" name='totalConteo' id='totalConteo' v-model='totalConteo' style="width: 100%; height: 30px; text-align:center;" readonly>
 						</td>
 					
 						<td style="padding-bottom:0px; text-align:center;">
@@ -209,7 +209,7 @@
 					<span>Cargando...</span>
 				</div>
 
-                <div class="subpantalla" style="height: 65%;">
+                <div class="subpantalla" style="height: 45%;">
 					<table>
 						<thead>
 							<tr>
@@ -231,8 +231,12 @@
 								$co2='zebra2';
 								$x = 0;
 							?>
-							<tr v-for="" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; text-align:center;'>
-								
+							<tr v-for="(ingreso,index) in ingresos" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; text-align:center;'>
+								<td style="font: 110% sans-serif; padding-left:10px">{{ ingreso[0] }}</td>
+								<td style="font: 110% sans-serif; padding-left:10px; text-align:left;">{{ ingreso[1] }}</td>
+								<td style="font: 110% sans-serif; padding-left:10px">{{ ingreso[2] }}</td>
+								<td style="font: 110% sans-serif; padding-left:10px">{{ ingreso[3] }}</td>
+								<td style="font: 110% sans-serif; padding-left:10px">{{ ingreso[4] }}</td>
 								<?php
 									$aux=$co;
 									$co=$co2;
@@ -242,6 +246,29 @@
 						</tbody>
 					</table>
 				</div>
+
+				<table class="inicio grande">
+					<tr>
+						<td class="titulos" colspan="9">.: Resumen</td>
+					</tr>
+
+					<tr>
+						<td class="tamano01" style="width: 15%;">Total recaudado:</td>
+						<td style="width: 15%;">
+							<input type="text" name='totalRecaudo' id='totalRecaudo' v-model='totalRecaudo' style="width: 100%; height: 30px; text-align:center;" readonly>
+						</td>
+
+						<td class="tamano01" style="width: 15%;">Total caja:</td>
+						<td style="width: 15%;">
+							<input type="text" name='totalCaja' id='totalCaja' v-model='totalCaja' style="width: 100%; height: 30px; text-align:center;" readonly>
+						</td>
+
+						<td class="tamano01" style="width: 15%;">Total banco:</td>
+						<td style="width: 15%;">
+							<input type="text" name='totalBanco' id='totalBanco' v-model='totalBanco' style="width: 100%; height: 30px; text-align:center;" readonly>
+						</td>	
+					</tr>
+				</table>
 
 			</div>	
 		</div>
