@@ -140,15 +140,16 @@
 				
 					<tr class='titulos2' style='text-align:center;'>
 						<td style="width: 10%;">Código de usuario </td>
-						<td style="width: 40%;">Nombre completo </td>
-						<td style="width: 30%;">Dirección </td>
+						<td style="width: 30%;">Nombre completo </td>
+						<td style="width: 15%;">Barrio </td>
+						<td style="width: 25%;">Dirección </td>
 						<td style="width: 10%;">Cantidad de facturas con mora </td>
 						<td style="width: 10%;">Total deuda </td>
 					</tr>
 					<?php
 							$corte = $_POST['corte'];
 
-							$sqlFiltro = "SELECT C.cod_usuario, C.id_tercero, DC.direccion, CD.id_cliente, CD.numero_facturacion FROM srvcortes_detalle AS CD INNER JOIN srvclientes AS C ON CD.id_cliente = C.id INNER JOIN srvdireccion_cliente AS DC ON CD.id_cliente = DC.id_cliente WHERE CD.id_corte = $corte AND (CD.estado_pago = 'S' OR CD.estado_pago = 'V')";
+							$sqlFiltro = "SELECT C.cod_usuario, C.id_tercero, DC.direccion, CD.id_cliente, CD.numero_facturacion, C.id_barrio FROM srvcortes_detalle AS CD INNER JOIN srvclientes AS C ON CD.id_cliente = C.id INNER JOIN srvdireccion_cliente AS DC ON CD.id_cliente = DC.id_cliente WHERE CD.id_corte = $corte AND (CD.estado_pago = 'S' OR CD.estado_pago = 'V')";
 							$resFiltro = mysqli_query($linkbd, $sqlFiltro);
 							while ($rowFiltro = mysqli_fetch_row($resFiltro)) {
 
@@ -186,9 +187,13 @@
 								$totalDeuda = $rowDetallesFactura[0] - $rowDetallesFactura[1];
 								$total = round($totalDeuda);
 
+								$sqlBarrio = "SELECT nombre FROM srvbarrios WHERE id = $rowFiltro[5]";
+								$rowBarrio = mysqli_fetch_row(mysqli_query($linkbd, $sqlBarrio));
+
 								echo "
 								<input type='hidden' name='codUsuario[]' value='$rowFiltro[0]'>
 								<input type='hidden' name='nombre[]' value='$nombre'>
+								<input type='hidden' name='barrio[]' value='$rowBarrio[0]'>
 								<input type='hidden' name='direccion[]' value='$rowFiltro[2]'>
 								<input type='hidden' name='numFacturas[]' value='$mesesVencidos'>
 								<input type='hidden' name='valorDeuda[]' value='$total'> 
@@ -197,6 +202,7 @@
 								<tr class='<?php echo $iter ?>' style='text-align:center; text-transform:uppercase;'>
 									<td> <?php echo $rowFiltro[0] ?> </td>
 									<td> <?php echo $nombre ?> </td>
+									<td> <?php echo $rowBarrio[0] ?> </td>
 									<td> <?php echo $rowFiltro[2] ?> </td>
 									<td> <?php echo $mesesVencidos ?> </td>
 									<td> <?php echo number_format(round($totalDeuda),2,',','.') ?> </td>
