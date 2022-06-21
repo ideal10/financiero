@@ -145,7 +145,7 @@
 			if($_POST["servicio$numfac"][1]['9_101'] != 0) {
 
 				//echo $_POST["servicio$numfac"][3]['8_101']."<br>";
-				$concepto_otros[$zyx] = "VENTA MEDIDOR AC: ";
+				$concepto_otros[$zyx] = "OTROS COBROS AC: ";
 				$valor_otros[$zyx] = $_POST["servicio$numfac"][1]['9_101'];
 				$saldosOtrosPagos += $_POST["servicio$numfac"][1]['9_101'];
 				$zyx++;
@@ -154,7 +154,7 @@
 			if($_POST["servicio$numfac"][2]['9_101'] != 0) {
 
 				//echo $_POST["servicio$numfac"][3]['8_101']."<br>";
-				$concepto_otros[$zyx] = "VENTA MEDIDOR AL: ";
+				$concepto_otros[$zyx] = "OTROS COBROS AL: ";
 				$valor_otros[$zyx] = $_POST["servicio$numfac"][2]['9_101'];
 				$saldosOtrosPagos += $_POST["servicio$numfac"][2]['9_101'];
 				$zyx++;
