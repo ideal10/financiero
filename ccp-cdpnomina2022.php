@@ -470,7 +470,6 @@
 																<td width="20%" class='titulos' style="font: 120% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">Cuenta</td>
 																<td class='titulos' style="font: 120% sans-serif; ">Nombre</td>
 																<td width="20%" class='titulos' style="font: 120% sans-serif; ">Tipo</td>
-
 															</tr>
 														</thead>
 													</table>
