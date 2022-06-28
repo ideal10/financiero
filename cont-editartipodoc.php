@@ -108,6 +108,7 @@
 			   		$_POST[codigo]=$row[3];
 			   		$_POST[fijo]=$row[4];
 					$_POST[categoria]=$row[5];
+					$_POST['tipomov'] = $row[6];
 			  	}
 			}
 		?>
@@ -151,15 +152,28 @@
 							
                         </select>   
                     </td>
-                </tr> 				
+                </tr> 	
+				<tr>
+                   	<td class="saludo1" colspan="4" style="background-color: white"></td>
+
+                    <td class="saludo1" style="width:8%;" >.: Tipo Movimiento:</td>
+
+                    <td style="width:15%;">
+                        <select name="tipomov" id="tipomov" style="width:100%;">
+						<option value="1" <?php if($_POST['tipomov']=='0') echo "SELECTED"; ?> >Seleccione movimiento </option>
+							<option value="1" <?php if($_POST['tipomov']=='1') echo "SELECTED"; ?> >1 - Entrada </option>
+							<option value="2" <?php if($_POST['tipomov']=='2') echo "SELECTED"; ?> >2 -	Salida </option>
+                        </select>   
+                    </td>
+                </tr> 			
     		</table>
             <input name="oculto" id="oculto" type="hidden" value="1">  
             <input name="idcomp" id="idcomp" type="hidden" value="<?php echo $_POST[idcomp]?>" >
             <?php
                 if($_POST[oculto])
                 {
-                    $sqlr="update tipo_comprobante set nombre='$_POST[nombre]',estado='$_POST[estado]',codigo='$_POST[codigo]',id_cat=$_POST[categoria] where id_tipo=$_POST[idcomp]";
-                    if (!mysql_query($sqlr,$linkbd)){echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";}
+                    $sqlr="update tipo_comprobante set nombre='$_POST[nombre]',estado='$_POST[estado]',codigo='$_POST[codigo]',id_cat=$_POST[categoria], tipo_movimiento = '$_POST[tipomov]' where id_tipo=$_POST[idcomp]";
+                    if (!mysql_query($sqlr,$linkbd)){echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n');</script>";}
                     else {echo "<script>despliegamodalm('visible','3','Se ha actualizado con Exito');</script>";}
                  }
             ?> 

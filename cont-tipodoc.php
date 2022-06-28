@@ -178,7 +178,20 @@
 							?>
                         </select>   
                     </td>
-                </tr> 				
+                </tr> 		
+				
+				<tr>
+                   	<td class="saludo1" colspan="4" style="background-color: white"></td>
+
+                    <td class="saludo1" style="width:8%;" >.: Tipo Movimiento:</td>
+
+                    <td style="width:15%;">
+                        <select name="tipomov" id="tipomov" style="width:100%;">
+							<option value="1" <?php if($_POST['tipomov']=='1') echo "SELECTED"; ?> >1 - Entrada </option>
+							<option value="2" <?php if($_POST['tipomov']=='2') echo "SELECTED"; ?> >2 -	Salida </option>
+                        </select>   
+                    </td>
+                </tr> 		
     		</table>
 
             <input type="hidden" name="oculto"  value="1"> 
@@ -211,11 +224,11 @@
 						$nombreReversar = "Reversion $_POST[nombre]";
 						$mxa2 = $mxa + 1;
 
-						$sqlr="INSERT INTO tipo_comprobante (id_tipo,nombre,estado,codigo,fijo,id_cat) VALUES ('$mxa','$_POST[nombre]','$_POST[estado]', '$_POST[codigo]','S','$_POST[categoria]')";
+						$sqlr="INSERT INTO tipo_comprobante (id_tipo,nombre,estado,codigo,fijo,id_cat,tipo_movimiento) VALUES ('$mxa','$_POST[nombre]','$_POST[estado]', '$_POST[codigo]','S','$_POST[categoria]', '$_POST[tipomov]')";
 
 						mysqli_query($linkbd,$sqlr);
 
-						$sqlReversar="INSERT INTO tipo_comprobante (id_tipo,nombre,estado,codigo,fijo,id_cat) VALUES ('$mxa2','$nombreReversar','$_POST[estado]', '$codigoReversar','S','$_POST[categoria]')";
+						$sqlReversar="INSERT INTO tipo_comprobante (id_tipo,nombre,estado,codigo,fijo,id_cat,tipo_movimiento) VALUES ('$mxa2','$nombreReversar','$_POST[estado]', '$codigoReversar','S','$_POST[categoria]', '$_POST[tipomov]')";
 
                         if (!mysqli_query($linkbd,$sqlReversar))
 						{
