@@ -3209,7 +3209,7 @@
 									$iter="zebra1";
 									$iter2="zebra2";
 									$con=1;
-									$sqlr = "SELECT mes, vigencia, salarifun, documefun, nombrefun,  FROM hum_prenomina_det WHERE codigo = '".$_POST['idpreli']."' ORDER BY id_det";
+									$sqlr = "SELECT mes, vigencia, salarifun, documefun, nombrefun FROM hum_prenomina_det WHERE codigo = '".$_POST['idpreli']."' ORDER BY id_det";
 									$resp = mysqli_query($linkbd,$sqlr);
 									while ($row = mysqli_fetch_row($resp))
 									{
