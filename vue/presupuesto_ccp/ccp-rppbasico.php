@@ -136,6 +136,7 @@
 
         $vigencia = $_GET['vigencia'];
         $consvigencia = $_GET['consvigencia'];
+        $fechaf = $_GET['fecha'];
         $conSaldo = false;
         $cdpCab = array();
         $cdpDet = array();
@@ -154,7 +155,7 @@
         $resD = mysqli_query($linkbd, $sqlrD);
         while($rowD = mysqli_fetch_row($resD)){
 
-            $saldo = generaSaldoCDPccpetBasico($rowD[2], $vigencia, $fecha, $rowD[3], $rowD[5], $rowD[4], $rowD[11], $rowD[16], $rowD[17], $rowD[12], $rowD[14]);
+            $saldo = generaSaldoCDPccpetBasico($rowD[2], $vigencia, $fechaf, $rowD[3], $rowD[5], $rowD[4], $rowD[11], $rowD[16], $rowD[17], $rowD[12], $rowD[14]);
             array_push($valorReg, $saldo);
 
             array_push($cdpDet, $rowD);

@@ -232,7 +232,12 @@ var app = new Vue({
 
         buscaInformacionCdp: function(){
             var vig = document.getElementById('vigencia').value;
-            axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=buscaInformacionCdp&vigencia=' + vig + '&consvigencia=' +  this.cdp)
+
+            const fechat = document.getElementById('fecha').value;
+            const fechatAr = fechat.split('/');
+            const fechaf = fechatAr[2]+'-'+fechatAr[1]+'-'+fechatAr[0];
+
+            axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=buscaInformacionCdp&vigencia=' + vig + '&consvigencia=' +  this.cdp + '&fecha=' + fechaf)
             .then((response) => {
                 //console.log(response.data);
                 app.cdpCab = response.data.cdpCab;
