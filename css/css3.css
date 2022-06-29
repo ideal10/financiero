@@ -199,6 +199,15 @@ div.upload input
 	background-color:transparent !important;
 	border: none !important;
 }
+.inpnovisibles2
+{
+	background-color:transparent !important;
+	border: none !important;
+}
+.inpnovisibles2:hover
+{
+	background-color: #BEFF69 !important;
+}
 .mgbt3
 {
 	margin-right:0.4cm;

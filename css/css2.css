@@ -377,6 +377,26 @@ border-radius: 1px;
 {
 background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
 }
+.saludo1r
+{
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+	font-size:12px;
+	background-color: red;
+	font-weight:normal;
+	border:#eeeeee 1px solid;
+	padding-left:3px;
+	padding-right:3px;
+	margin-bottom:1px;
+	margin-top:1px;
+	height:23.5px;
+	border-radius: 1px;
+}
+.saludo1r:hover
+{
+	background: -webkit-linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+	background: -o-linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+	background: linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+}
 .saludo11{
 font-family:Verdana, Arial, Helvetica, sans-serif;
 font-size:9px;

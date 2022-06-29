@@ -21,24 +21,19 @@
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
-			function despliegamodalm(_valor,_tip,mensa,pregunta, variable)
-			{
+			function despliegamodalm(_valor,_tip,mensa,pregunta, variable){
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden")
-				{
+				if(_valor=="hidden"){
 					document.getElementById('ventanam').src="";
-					switch(document.getElementById('valfocus').value)
-					{
+					switch(document.getElementById('valfocus').value){
 						case "1":	document.getElementById('docum').focus();
 									document.getElementById('docum').select();
 									break;
 					}
 					document.getElementById('valfocus').value='0';
 				}
-				else
-				{
-					switch(_tip)
-					{
+				else{
+					switch(_tip){
 						case "1":	document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos="+mensa;break;
 						case "2":	document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos="+mensa;break;
 						case "3":	document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos="+mensa;break;
@@ -47,28 +42,23 @@
 					}
 				}
 			}
-			function respuestaconsulta(pregunta, variable)
-			{
-				switch(pregunta)
-				{
+			function respuestaconsulta(pregunta, variable){
+				switch(pregunta){
 					case "1":	document.getElementById('oculto').value = "2";
 								document.form2.submit();
 								break;
 				}
 			}
-			function pdf()
-			{
+			function pdf(){
 				document.form2.action = "pdfinventcompra.php";
 				document.form2.target = "_BLANK";
 				document.form2.submit(); 
 				document.form2.action = "";
 				document.form2.target = "";
 			}
-			function pdf2()
-			{
+			function pdf2(){
 				var tipo = document.getElementById('tipomov').value;
-				if(tipo == '2')
-				{
+				if(tipo == '2'){
 					var beneficiario = prompt("Digite el numero de firmas que necesita:");
 					document.form2.action = "pdfinventcompra2.php?beneficiario="+beneficiario;
 				}
@@ -78,25 +68,19 @@
 				document.form2.action = "";
 				document.form2.target = "";
 			}
-			function acta()
-			{
+			function acta(){
 				var tipo = document.getElementById('tipomov').value;
-				if(tipo == '2')
-				{
+				if(tipo == '2'){
 					var beneficiario = prompt("Digite el numero de firmas que necesita:");
 					document.form2.action = "pdfacta.php?beneficiario="+beneficiario;
 				}
-				else
-				{
-					document.form2.action = "pdfacta.php";
-				}
+				else {document.form2.action = "pdfacta.php";}
 				document.form2.target = "_BLANK";
 				document.form2.submit(); 
 				document.form2.action = "";
 				document.form2.target = "";
 			}
-			function crearexcel()
-			{
+			function crearexcel(){
 				document.form2.action = "inve-editagestioninventarioexcel.php";
 				document.form2.target = "_BLANK";
 				document.form2.submit();
@@ -105,8 +89,7 @@
 			}
 			function funcionmensaje(){document.location.href = "inve-gestioninventario.php";}
 			function validar(){document.form2.submit();}
-			function atrasc()
-			{
+			function atrasc(){
 				var vid = document.form2.numero.value;
 				var vmov = document.form2.movr.value;
 				var vent = document.form2.entr.value;
@@ -114,8 +97,7 @@
 				vid=parseFloat(vid)-1;
 				if(vid => minim){document.location.href = "inve-editagestioninventario.php?is="+vid+"&mov="+vmov+"&ent="+vent;}
 			}
-			function adelante()
-			{
+			function adelante(){
 				var vid = document.form2.numero.value;
 				var vmov = document.form2.movr.value;
 				var vent = document.form2.entr.value;
@@ -123,27 +105,21 @@
 				vid=parseFloat(vid)+1;
 				if(vid <= maxim){document.location.href = "inve-editagestioninventario.php?is="+vid+"&mov="+vmov+"&ent="+vent;}
 			}
-			function despliegamodal2(_valor,_num)
-			{
+			function despliegamodal2(_valor,_num){
 				document.getElementById("bgventanamodal2").style.visibility = _valor;
 				if(_valor == "hidden"){document.getElementById('ventana2').src = "";}
-				else 
-				{
-					switch(_num)
-					{
+				else{
+					switch(_num){
 						case '0':	document.getElementById('ventana2').src = "tercerosgral-ventana01.php?objeto=doctercero&nobjeto=nombre2"; break;
 					
 					}
 				}
 			}
-			function guardar()
-			{
-				var doctercero = document.getElementById('doctercero').value;
-				if (doctercero != '')
-				{
-					despliegamodalm('visible','4','Esta Seguro de editar el tercero','1','0');
-				}
-				else {despliegamodalm('visible','2','Faltan ingresar un tercero');}
+			function guardar(){
+				//var doctercero = document.getElementById('doctercero').value;
+				//if (doctercero != '')
+				{despliegamodalm('visible','4','Esta Seguro de editar el tercero','1','0');}
+			//	else {despliegamodalm('visible','2','Faltan ingresar un tercero');}
 			}
 		</script>
 		<?php titlepag();?>
@@ -165,8 +141,7 @@
 		</div>	
 		<form name="form2" method="post" action=""> 
 			<?php
-				if(!$_POST['oculto'])
-				{
+				if(!$_POST['oculto']){
 					$_POST['entr'] = $_GET['ent'];
 					$_POST['movr'] = $_GET['mov'];
 					$sqlb = "SELECT MIN(consec),MAX(consec) FROM almginventario WHERE tipomov='".$_GET['mov']."' AND tiporeg='".$_GET['ent']."'";
@@ -206,8 +181,7 @@
 					<td style="width: 10%">
 						<select name="tipomov" id="tipomov" onChange="validar()"  style="width:100%;" >
 							<?php
-								switch ($_POST['tipomov'])
-								{
+								switch ($_POST['tipomov']){
 									case '1': echo"<option value='1' SELECTED>1 - Entrada</option>";break;
 									case '2': echo"<option value='2' SELECTED>2 - Salida</option>";break;
 									case '3': echo"<option value='3' SELECTED>3 - Reversión de Entrada</option>";break;
@@ -236,8 +210,7 @@
 							<?php
 								$sqlr="SELECT * FROM almtipomov WHERE tipom = '".$_POST['tipomov']."'";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while($row = mysqli_fetch_row($resp))
-								{
+								while($row = mysqli_fetch_row($resp)){
 									if($row[0] == $_POST['tipoentra']){echo "<option value='$row[0]' SELECTED> $row[1]$row[0] - $row[2]</option>";}
 								}
 							?>
@@ -250,9 +223,9 @@
 					<td><input type="text" name="nombre2" id="nombre2" value="<?php echo $_POST['nombre2']?>" style="width:100%" readonly></td>
 				</tr>
 				<tr>
-					<td class="saludo1a">Cargo:</td>
+					<td class="saludo1">Cargo:</td>
 					<td><input type="text" name="cargo"  style="width:100%;" value="<?php echo $_POST['cargo'];?>"></td>
-					<td class="saludo1a">Numero de Acta:</td>
+					<td class="saludo1">Numero de Acta:</td>
 					<td><input type="text" name="numacta"  style="width:100%;" value="<?php echo $_POST['numacta'];?>"></td>
 					<td colspan="2"><em class="botonflechaverde" onClick="acta();">Generar Acta</em></td>
 				</tr>
@@ -260,11 +233,14 @@
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
 			<div class="subpantallac" style="height:50%; overflow-x:hidden;">
 				<table class='inicio ancho'>
-					<tr><td class="titulos" colspan="7">Detalle Gesti&oacute;n Inventario - Entrada</td></tr>
+					<tr><td class="titulos" colspan="10">Detalle Gesti&oacute;n Inventario - Entrada</td></tr>
 					<tr>
 						<td class="titulos2">Codigo UNSPSC</td>
 						<td class="titulos2">Codigo Articulo</td>
 						<td class="titulos2">Nombre Articulo</td>
+						<td class="titulos2">Marca</td>
+						<td class="titulos2">Modelo</td>
+						<td class="titulos2">Serial</td>
 						<td class="titulos2">Cantidad</td>
 						<td class="titulos2">U.M</td>
 						<td class="titulos2">Valor Unitario</td>
@@ -275,47 +251,65 @@
 						$cant = 0;
 						$sqld = "SELECT * FROM almginventario_det WHERE codigo='".$_GET['is']."' AND tipomov='".$_GET['mov']."' AND tiporeg='".$_GET['ent']."'  ORDER BY id_det";
 						$resd = mysqli_query($linkbd,$sqld);
-						$sumvalortotal = 0;
+						$sumvalortotal = $contart = 0;
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
-						while($rowd = mysqli_fetch_array($resd))
-						{
+						while($rowd = mysqli_fetch_array($resd)){
 							if($rowd[5] == 0){$cant = $rowd[6];}
 							else {$cant = $rowd[5];}
-							echo"
-							<tr class='$iter'>
-								<td  style='width:10%'><input class='inpnovisibles' name='codunsd[]' value='".$rowd[2]."' type='text'  style='width:100%' readonly></td>
-								<td  style='width:10%'><input class='inpnovisibles' name='codinard[]' value='".$rowd[3]."' type='text'  style='width:100%' readonly></td>";
 							$crit1 = "WHERE concat_ws(' ', nombre, concat_ws('', grupoinven, codigo)) LIKE '%$rowd[3]'";
 							$sqlr = "SELECT * FROM almarticulos $crit1 ORDER BY length(grupoinven),grupoinven ASC, length(codigo),codigo ASC";
 							$rart = mysqli_query($linkbd,$sqlr);
 							$wart = mysqli_fetch_array($rart);
+							if($_POST['marcaart'][$contart]==''){$_POST['marcaart'][$contart] = $rowd[16];}
+							if($_POST['modeloart'][$contart]==''){$_POST['modeloart'][$contart] = $rowd[17];}
+							if($_POST['serieart'][$contart]==''){$_POST['serieart'][$contart] = $rowd[18];}
 							echo"
-								<td style='width:10%'><input class='inpnovisibles' name='nomartd[]' value='".$wart[1]."' type='text'  style='width:100%;' readonly></td>
-								<td style='width:10%'><input class='inpnovisibles' name='cantidadd[]' value='".$cant."' type='text'  style='width:100%; text-align:left;' readonly></td>
-								<td style='width:10%'><input class='inpnovisibles' name='unidadd[]' value='".$rowd[9]."' type='text'  style='width:100%; text-align:left;' readonly></td>
-								<td style='text-align:right; width:10%'>$ ".number_format($rowd[7],0,',','.')."<input class='inpnovisibles' type='hidden' name='valunit[]' value='".$rowd[7]."'></td>
-								<td style='text-align:right; width:10%'>$ ".number_format($rowd[8],0,',','.')."<input class='inpnovisibles' type='hidden' name='valtotal[]' value='".$rowd[8]."'></td>
+							<input type='hidden' name='iddetalle[]' value='$rowd[0]'>
+							<input type='hidden' name='codunsd[]' value='$rowd[2]'>
+							<input type='hidden' name='codinard[]' value='$rowd[3]'>
+							<input type='hidden' name='nomartd[]' value='$wart[1]'>
+							<input type='hidden' name='cantidadd[]' value='$cant'>
+							<input type='hidden' name='unidadd[]' value='$rowd[9]'>
+							<input type='hidden' name='valunit[]' value='$rowd[7]'>
+							<input type='hidden' name='valtotal[]' value='$rowd[8]'>
+							<tr class='$iter'>
+								<td style='width:10%'>$rowd[2]</td>
+								<td style='width:10%'>$rowd[3]</td>
+								<td style='width:10%'>$wart[1]</td>
+								<td style='width:10%'><input type='text' name='marcaart[]' value='".$_POST['marcaart'][$contart]."' style='width:100%' class='inpnovisibles2' onChange=''></td>
+								<td style='width:10%'><input type='text' name='modeloart[]' value='".$_POST['modeloart'][$contart]."' style='width:100%' class='inpnovisibles2' onChange=''></td>
+								<td style='width:10%'><input type='text' name='serieart[]' value='".$_POST['serieart'][$contart]."' style='width:100%' class='inpnovisibles2' onChange=''></td>
+								<td style='width:10%'>$cant</td>
+								<td style='width:10%'>$rowd[9]</td>
+								<td style='text-align:right; width:10%'>$ ".number_format($rowd[7],0,',','.')."</td>
+								<td style='text-align:right; width:10%'>$ ".number_format($rowd[8],0,',','.')."</td>
 							</tr>";
 							$sumvalortotal += $rowd[8];
 							$aux = $iter;
 							$iter = $iter2;
 							$iter2 = $aux;
+							$contart++;
 						}
 						echo"
 							<tr class='$iter'>
-								<td colspan='6'><h2>Total:</h2></td>
+								<td colspan='9'><h2>Total:</h2></td>
 								<td style='text-align:right;'>$ ".number_format($sumvalortotal,0,',','.')."</td>
 							</tr>
-						</table>";
+						</table>
+						<input type='hidden' name='totalart' value='$sumvalortotal'>";
 					?>
 				</table>
 			</div>
 			<?php
-				if($_POST['oculto'] == '2')
-				{
+				if($_POST['oculto'] == '2'){
 					$sqlr = "UPDATE almginventario SET tercero = '".$_POST['doctercero']."' WHERE tipomov='".$_GET['mov']."' AND tiporeg='".$_GET['ent']."' AND consec = '".$_POST['numero']."'";
 					mysqli_query($linkbd,$sqlr);
+					for($xy = 0; $xy < count($_POST['iddetalle']);$xy++)
+					{
+						$sqlr = "UPDATE almginventario_det SET marca = '".$_POST['marcaart'][$xy]."',  modelo = '".$_POST['modeloart'][$xy]."',  serie = '".$_POST['serieart'][$xy]."' WHERE id_det = '".$_POST['iddetalle'][$xy]."'";
+						mysqli_query($linkbd,$sqlr);echo $sqlr;
+					}
 					echo"<script>despliegamodalm('visible','3','Se modifico correctamente el tercero');</script>";
 				}
 			?>

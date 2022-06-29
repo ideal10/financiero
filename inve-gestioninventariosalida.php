@@ -739,7 +739,7 @@
 					<td class="saludo1" width="6%" style="font-weight: bold">Descripci&oacute;n:</td>
 					<td><input type="text" id="nombre" name="nombre" style="width:100%;" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['nombre']?>"></td>
 					<td class="saludo1" width="10%" style="font-weight: bold">Tipo de Movimiento: </td>
-					<td colspan="1"  valign="middle"  width="8%">
+					<td colspan="1" valign="middle"  width="8%">
 						<select name="tipomov" id="tipomov" onChange="validar()"  style="width:100%;" >
 							<option value="-1">Seleccione ....</option>
 							<option value="2" <?php if($_POST['tipomov']=='2') echo "SELECTED"; ?>>1 - Salida</option>

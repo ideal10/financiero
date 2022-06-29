@@ -1,79 +1,36 @@
 <?php
-	require('fpdf.php');
+	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require('funciones.inc');
 	session_start();
 	$nomuser = $_SESSION['usuario'];
-	date_default_timezone_set("America/Bogota");
-	$linkbd = conectar_bd();
 	$linkbd_v7 = conectar_v7();
 	$linkbd_v7 -> set_charset("utf8");
-	class PDF extends FPDF
-	{
-		function Header()//Cabecera de página
-		{
+	class MYPDF extends TCPDF {
+		public function Header(){
 			$linkbd_v7 = conectar_v7();
 			$linkbd_v7 -> set_charset("utf8");
-			$sqlr="select *from configbasica where estado='S'";
+			$sqlr = "SELECT * FROM configbasica WHERE estado='S'";
 			$res = mysqli_query($linkbd_v7, $sqlr);
 			while($row = mysqli_fetch_row($res))
 			{
-				$nit=$row[0];
-				$rs=$row[1];
+				$nit = $row[0];
+				$rs = $row[1];
 			}
-			//Parte Izquierda
-			$this->Image('imagenes/eng.jpg',23,10,25,25);
-			$this->SetFont('Arial','B',10);
+			$this->Image('imagenes/escudo.jpg', 22, 12, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);
+			$this->SetFont('helvetica','B',7);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 260, 38, 5,'' );
-			$this->Cell(0.1);
-			$this->Cell(50,38,'','R',0,'C'); 
-			$this->SetY(31);
-			$this->Cell(0.1);
-			$this->Cell(50,15,''.$rs,0,0,'C'); 
-			$this->SetFont('Arial','B',8);
-			$this->SetY(35);
-			$this->Cell(0.1);
-			$this->Cell(50,15,''.$nit,0,0,'C'); //Cuadro Izquierda
-			$this->SetFont('Arial','B',14);
-			$this->SetY(7);
-			$this->Cell(50.1);
-			if($_POST['tipomov']==1)
-			{
-				$this->Cell(149,20,'Entrada de almacen',0,1,'C');
-			}
-			else
-			{
-				if($_POST['tipomov']==2)
-				{
-					$this->Cell(149,31,'Salida',0,1,'C');
-				}
-				else
-				{
-					if($_POST['tipomov']==3)
-					{
-						$this->Cell(149,31,'Reversion de Entrada',0,1,'C');
-					}
-					else
-					{
-						if($_POST['tipomov']==4)
-						{
-							$this->Cell(149,31,'Reversion de Salida'.$_POST['tipomov'],0,1,'C');
-						}
-					}
-				}
-			}
-			$this->SetY(8);
-			$this->Cell(50.1);
-			$this->Cell(149,20,''.$_POST['ntipoentra'],0,0,'C'); 
-			$this->SetFont('Arial','B',10);
-			$this->SetY(27);
-			$this->Cell(50.2);
-			$this->multiCell(209.5,4,''.$_POST['nombre'],'T','L');
+			$this->Line(60,10,60,48);
 			$this->SetY(10);
-			$this->Cell(222.1);
-			$this->Cell(37.8,17,'','L',0,'L');
-			$this->SetFont('Arial','B',8);
+			$this->SetX(60);
+			$this->SetFont('helvetica','B',12);
+			$this->Cell(170,15,"$rs",0,0,'C'); 
+			$this->SetY(16);
+			$this->SetX(58);
+			$this->SetFont('helvetica','B',11);
+			$this->Cell(170,10,"$nit",0,0,'C');
+			$this->SetFont('helvetica','B',8);
 			$this->SetY(12);
 			$this->Cell(223);
 			$this->Cell(35,5,'NUMERO : '.$_POST['numero'],0,0,'L');
@@ -83,6 +40,26 @@
 			$this->SetY(20);
 			$this->Cell(223);
 			$this->Cell(35,5,'FECHA: '.date('d-m-Y',strtotime($_POST['fecha'])),0,0,'L');
+			$this->Line(230,10,230,27);
+			//*****************************************************************************************************************************
+			if($_POST['tipomov']==1){$tipomov = 'Entrada de almacen';}
+			else{
+				if($_POST['tipomov']==2){$tipomov = 'Salida';}
+				else{
+					if($_POST['tipomov']==3){$tipomov = 'Reversion de Entrada';}
+					else{
+						if($_POST['tipomov']==4){$tipomov = 'Reversion de Salida'.$_POST['tipomov'];}
+					}
+				}
+			}
+			$this->SetY(27);
+			$this->Cell(50.2);
+			$this->SetFont('helvetica','B',12);
+			$this->Cell(210,8,$tipomov,'T',1,'C');
+			$this->Cell(50.2);
+			$this->SetFont('helvetica','B',10);
+			$this->MultiCell(210,11,$_POST['nombre'],0,'C');
+			//*****************************************************************************************************************************
 			$this->SetY(27);
 			$this->Cell(50.2);
 			$this->MultiCell(110.7,4,'',0,'L');
@@ -97,115 +74,124 @@
 				$sqlrTer = "SELECT direccion, depto, mnpio FROM terceros  WHERE cedulanit = '$row[0]'";
 				$resTer = mysqli_query($linkbd_v7, $sqlrTer);
 				$rowTer = mysqli_fetch_row($resTer);
-				$this->SetFont('Arial','B',10);
+				$this->SetFont('helvetica','B',10);
 				$this->Cell(30,34,'Proveedor: ',0,0,'L');
-				$this->SetFont('Arial','',10);
+				$this->SetFont('helvetica','',10);
 				$this->Cell(125,34,$nresul,0,0,'L');
 				$this->ln(2);
-				$this->SetFont('Arial','B',10);
+				$this->SetFont('helvetica','B',10);
 				$this->Cell(30,40,'Nit/Cedula: ',0,0,'L');
-				$this->SetFont('Arial','',10);
+				$this->SetFont('helvetica','',10);
 				$this->Cell(125,40,$row[0],0,0,'L');
 				$this->ln(2);
-				$this->SetFont('Arial','B',10);
+				$this->SetFont('helvetica','B',10);
 				$this->Cell(30,46,'Direccion: ',0,0,'L');
-				$this->SetFont('Arial','',10);
+				$this->SetFont('helvetica','',10);
 				$this->Cell(125,46,$rowTer[0],0,0,'L');
 				$sqlrCiudad = "SELECT nom_mnpio FROM danemnpio WHERE danedpto = '$rowTer[1]' AND danemnpio = '$rowTer[2]'";
 				$resCiudad = mysqli_query($linkbd_v7, $sqlrCiudad);
 				$rowCiudad = mysqli_fetch_row($resCiudad);
 				$this->ln(2);
-				$this->SetFont('Arial','B',10);
+				$this->SetFont('helvetica','B',10);
 				$this->Cell(30,52,'Ciudad: ',0,0,'L');
-				$this->SetFont('Arial','',10);
+				$this->SetFont('helvetica','',10);
 				$this->Cell(125,52,$rowCiudad[0],0,0,'L');
 			}
+			//*****************************************************************************************************************************
 			$this->ln(14);
 			$this->line(10.1,72,269,72);
 			$this->RoundedRect(10,73, 260, 9, 1.2,'' );	
-			$this->SetFont('Arial','B',9);
-			$this->SetY(55);
-			$this->Cell(15,45,'Item ',0,0,'C'); 
-			$this->SetY(55);
-			$this->Cell(7);
-			$this->Cell(30,45,'UNSPSC ',0,0,'C'); 
-			$this->SetY(55);
-			$this->Cell(26);
-			$this->Cell(55,45,'Codigo Articulo',0,0,'C');
-			$this->SetY(55);
-			$this->Cell(80.1);
-			$this->Cell(41,45,'Nombre del Articulo',0,0,'C');
-			$this->SetY(55);
-			$this->Cell(110.1);
-			$this->Cell(75,45,'Cantidad',0,0,'C');
-			$this->SetY(55);
-			$this->Cell(155.1);
-			$this->Cell(31,45,'U. Medida',0,0,'C');
-			$this->SetY(55);
-			$this->Cell(182.1);
-			$this->Cell(31,45,'Vr.Unitario',0,0,'C');
-			$this->SetY(55);
-			$this->Cell(198);
-			$this->Cell(62,45,'Vr.Total',0,0,'C');
+			$this->SetFont('helvetica','B',9);
+			$this->SetY(75);
+			$this->Cell(10,5,'Item',0,0,'C'); 
+			$this->Cell(20,5,'UNSPSC ',0,0,'C'); 
+			$this->Cell(27,5,'Codigo Articulo',0,0,'C');
+			$this->Cell(40,5,'Nombre del Articulo',0,0,'C');
+			$this->Cell(26,5,'Marca',0,0,'C');
+			$this->Cell(26,5,'Modelo',0,0,'C');
+			$this->Cell(26,5,'Serial',0,0,'C');
+			$this->Cell(15,5,'Cantidad',0,0,'C');
+			$this->Cell(20,5,'U. Medida',0,0,'C');
+			$this->Cell(25,5,'Vr.Unitario',0,0,'C');
+			$this->Cell(25,5,'Vr.Total',0,0,'C');
 			$this->line(10.1,83,269,83);
 			$this->ln(4);
 		}
-		function Footer()//Pie de página
-		{
-			$this->SetY(-15);
-			$this->SetFont('Arial','I',10);
-			$this->Cell(0,10,'Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb} 
+		public function Footer(){
+			$linkbd=conectar_v7();
+			$linkbd -> set_charset("utf8");
+			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
+			$resp=mysqli_query($linkbd,$sqlr);
+			while($row=mysqli_fetch_row($resp))
+			{
+				$direcc = strtoupper($row[0]);
+				$telefonos = $row[1];
+				$dirweb = strtoupper($row[3]);
+				$coemail = strtoupper($row[2]);
+			}
+			if($direcc!=''){$vardirec="Dirección: $direcc, ";}
+			else {$vardirec="";}
+			if($telefonos!=''){$vartelef="Telefonos: $telefonos";}
+			else{$vartelef="";}
+			if($dirweb!=''){$varemail="Email: $dirweb, ";}
+			else {$varemail="";}
+			if($coemail!=''){$varpagiw="Pagina Web: $coemail";}
+			else{$varpagiw="";}
+			$this->SetFont('helvetica', 'I', 8);
+			$txt = <<< EOD
+			$vardirec $vartelef
+			$varemail $varpagiw
+EOD;
+			$this->Write(0, $txt, '', 0, 'C', true, 0, false, false, 0);
+			$this->Cell(0, 10, 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			
 		}
 	}
-	$pdf=new PDF('L','mm','Letter'); 
-	$pdf->AliasNbPages();
+	
+	$pdf = new MYPDF('L','mm','Letter', true, 'UTF-8', false);
+	$pdf->SetDocInfoUnicode (true); 
+	$pdf->SetCreator(PDF_CREATOR);
+	$pdf->SetAuthor('IDEAL10');
+	$pdf->SetMargins(10, 101, 10);
+	$pdf->SetHeaderMargin(101);
+	$pdf->SetFooterMargin(20);
+	$pdf->SetAutoPageBreak(TRUE, 20);
+	if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
+	{
+		require_once(dirname(__FILE__).'/lang/spa.php');
+		$pdf->setLanguageArray($l);
+	}
 	$pdf->AddPage();
 	$pdf->SetFont('Times','',8);
-	$pdf->SetAutoPageBreak(true,20);
-	$pdf->SetY(65);
-	$con=0;
-	$total=0;
-	$sql=  "SELECT almginventario_det.unspsc, almginventario_det.codart, almarticulos.nombre, almginventario_det.cantidad_entrada,almginventario_det.cantidad_salida, almginventario_det.valorunit, almginventario_det.valortotal,almginventario_det.unidad FROM almginventario_det INNER JOIN almarticulos ON almginventario_det.codart=CONCAT(almarticulos.grupoinven, almarticulos.codigo) WHERE almginventario_det.codigo='".$_POST['numero']."' AND almginventario_det.tipomov='".$_POST['tipomov']."' AND almginventario_det.tiporeg='".$_POST['entr']."' ORDER BY almginventario_det.codart";
-	$res = mysqli_query($linkbd_v7, $sql);
-	$cant = 0;
+	$pdf->SetY(80);
+	$con = 0;
+	$total = 0;
 	$cont = 1;
-	$pdf->ln(15);
-	while($row = mysqli_fetch_array($res))
-	{
+	$totalart = count($_POST['codunsd']);
+	for($xx = 0; $xx < $totalart; $xx++){
 		$pdf->ln(5);
 		$v = $pdf->gety();
-		if($v >= 160)
-		{
+		if($v >= 160){
 			$pdf->AddPage();
 			$pdf->ln(10);
 			$v = $pdf->gety();
 		}
-		if ($con%2==0)
-		{
-			$pdf->SetFillColor(255,255,255);
-		}
-		else
-		{
-			$pdf->SetFillColor(245,245,245);
-		}
-		$cant=$row[3];
-		if($cant==0)
-		{
-			$cant = $row[4];
-		}
+		if ($con%2==0){$pdf->SetFillColor(255,255,255);}
+		else{$pdf->SetFillColor(245,245,245);}
 		$pdf->SetY($v);
-		$pdf->Cell(2);
-		$pdf->Cell(15,4,$cont,0,0,'L',1);//descrip
-		$pdf->Cell(30,4,$row[0],0,0,'L',1);//descrip
-		$pdf->Cell(30,4,$row[1],0,0,'L',1);//descrip
-		$pdf->MultiCell(63,4,$row[2],0,'L',true);//descrip
+		$pdf->Cell(10,4,$cont,0,0,'L',1);//Item
+		$pdf->Cell(20,4,$_POST['codunsd'][$xx],0,0,'L',1);//UNSPSC
+		$pdf->Cell(27,4,$_POST['codinard'][$xx],0,0,'L',1);//Codigo Articulo
+		$pdf->MultiCell(40,4,$_POST['nomartd'][$xx],0,'L',true);//Nombre del Articulo
 		$pdf->SetY($v);
-		$pdf->SetX(155);
-		$pdf->Cell(24,4,$cant,0,0,'L',1);//descrip
-		$pdf->Cell(8,4,$row[7],0,0,'R',1);//descrip
-		$pdf->Cell(30,4,number_format($row[5]),0,0,'R',1);//descrip
-		$pdf->Cell(30,4,number_format($row[6]),0,1,'R',1);//descrip
-		$total=$total+$row[6];
+		$pdf->SetX(107);
+		$pdf->Cell(26,4,$_POST['marcaart'][$xx],0,0,'L',1);//Marca
+		$pdf->Cell(26,4,$_POST['modeloart'][$xx],0,0,'L',1);//Modelo
+		$pdf->Cell(26,4,$_POST['serieart'][$xx],0,0,'L',1);//Serial
+		$pdf->Cell(15,4,$_POST['cantidadd'][$xx],0,0,'L',1);//Cantidad
+		$pdf->Cell(20,4,$_POST['unidadd'][$xx],0,0,'R',1);//U. Medida
+		$pdf->Cell(25,4,number_format($_POST['valunit'][$xx]),0,0,'R',1);//Vr.Unitario
+		$pdf->Cell(25,4,number_format($_POST['valtotal'][$xx]),0,1,'R',1);//Vr.Total
 		$con=$con+1;
 		$cont+=1;
 		$w=$pdf->gety();
@@ -215,11 +201,12 @@
 	$v=$pdf->gety();
 	$x=$pdf->getx();
 	$pdf->line(10.1,$v-2,269,$v-2);
-	$pdf->Cell(185);
-	$pdf->SetFont('Arial','B',9);
+	$pdf->Cell(208);
+	$pdf->SetFont('Times','B',9);
 	$pdf->Cell(30,4,'Total',0,0,'C');
-	$pdf->Cell(26,4,''.number_format($total),0,1,'C');
+	$pdf->Cell(26,4,''.number_format($_POST['totalart']),0,1,'C');
 	$pdf->ln(3);
+
 	if($_POST['tipomov']==1)
 	{
 		$v=$pdf->gety();
@@ -254,21 +241,21 @@
 		$pdf->Cell(8);
 		$pdf->Cell(30,6,'Nombre: ',0,0,'L');
 		$w=$pdf->gety();
-		$pdf->SetFont('Arial','',8);
+		$pdf->SetFont('helvetica','',8);
 		$pdf->Cell(125,6,$nombreAlmacenista,0,0,'L');
 		$pdf->ln(5.5);
 		$pdf->Cell(8);
-		$pdf->SetFont('Arial','B',9);
+		$pdf->SetFont('helvetica','B',9);
 		$pdf->Cell(30,6,'C.C: ',0,0,'L');
 		$w=$pdf->gety();
-		$pdf->SetFont('Arial','',8);
+		$pdf->SetFont('helvetica','',8);
 		$pdf->Cell(125,6,$cedulaAlmacenista,0,0,'L');
 		$pdf->ln(5.5);
 		$pdf->Cell(8);
-		$pdf->SetFont('Arial','B',9);
+		$pdf->SetFont('helvetica','B',9);
 		$pdf->Cell(30,6,'Cargo: ',0,0,'L');
 		$w=$pdf->gety();
-		$pdf->SetFont('Arial','',8);
+		$pdf->SetFont('helvetica','',8);
 		$pdf->Cell(125,6,$nomcargo,0,0,'L');
 		$pdf->ln(5.5);
 		for($x=0; $x<$_GET['beneficiario'];$x++)
@@ -479,6 +466,5 @@
 			}
 		}
 	}
-
 $pdf->Output();
 ?> 
