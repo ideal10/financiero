@@ -6487,7 +6487,7 @@ function nombrefuncionario($codigo)
 		return $arregloPorCuentaGastos;
 	}
 
-	function reporteIngresosCcpet($rubro, $unidad = '%', $medioPago, $vigencia, $fechaIni, $fechaFin, $fuente = '%', $productoservicio = '%')
+	function reporteIngresosCcpet($rubro, $unidad = '%', $medioPago, $vigencia, $fechaIni, $fechaFin, $fuente = '%', $vigencia_gasto = '%')
 	{
 		$inicial = 0;
 		$adicion = 0;
@@ -6496,20 +6496,31 @@ function nombrefuncionario($codigo)
 
 		$linkbd_V7 = conectar_v7();
 
-		$critMedioPago = '';
-		$critMedioPago1 = '';
+		$critMedioPagoIng = '';
 
 		if($medioPago != '')
 		{
-			$critMedioPago = " AND medioPago='$medioPago' ";
 			$critMedioPagoIng = " AND medio_pago='$medioPago' ";
-			$critMedioPago1 = " AND mediopago='$medioPago' ";
-			$critMed = " AND PD.medio_pago = '$medioPago'";
-			$critMedRed = " AND CR.medio_pago = '$medioPago'";
 		}
 
+		$sqlrValorIng = "SELECT SUM(valor) FROM ccpetinicialing WHERE cuenta LIKE '$rubro' AND seccion_presupuestal LIKE '$unidad' AND vigencia_gasto LIKE '$vigencia_gasto' $critMedioPagoIng AND vigencia='$vigencia' AND fuente LIKE '$fuente'";
+		$resValorIng = mysqli_query($linkbd_V7, $sqlrValorIng);
+		$rowValorIng = mysqli_fetch_row($resValorIng);
 
-		
+		$inicial += $rowValorIng[0];
+
+		$sqlrAdicionIng = "SELECT SUM(valor) FROM ccpet_adiciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND seccion_presupuestal LIKE '$unidad' AND codigo_vigenciag LIKE '$vigencia_gasto' AND estado!='N' AND tipo_cuenta='I' AND fuente LIKE '$fuente' $critMedioPagoIng";
+		$resAdicionIng = mysqli_query($linkbd_V7, $sqlrAdicionIng);
+		$rowAdicionIng = mysqli_fetch_row($resAdicionIng);
+
+		$adicion += $rowAdicionIng[0];
+
+		$sqlrReduccionIng = "SELECT SUM(valor) FROM ccpet_reducciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND seccion_presupuestal LIKE '$unidad' AND codigo_vigenciag LIKE '$vigencia_gasto' AND estado!='N' AND tipo_cuenta='I' AND fuente LIKE '$fuente' $critMedioPagoIng";
+		$resReduccionIng = mysqli_query($linkbd_V7, $sqlrReduccionIng);
+		$rowReduccionIng = mysqli_fetch_row($resReduccionIng);
+
+		$reduccion += $rowReduccionIng[0];
+
 		//============= AQUI INICIA EL PROCESO PARA CALCULAR EL SALDO INICIAL =========//
 		/*
 
@@ -6537,11 +6548,7 @@ function nombrefuncionario($codigo)
 
 		$inicial += $rowCuinIng[0];*/
 
-		$sqlrValorIng = "SELECT SUM(valor) FROM ccpetinicialing WHERE cuenta LIKE '$rubro' AND seccion_presupuestal like '$unidad' $critMedioPagoIng AND vigencia='$vigencia' AND fuente LIKE '$fuente'";
-		$resValorIng = mysqli_query($linkbd_V7, $sqlrValorIng);
-		$rowValorIng = mysqli_fetch_row($resValorIng);
-
-		$inicial += $rowValorIng[0];
+		
 		
 		
 
@@ -6551,30 +6558,26 @@ function nombrefuncionario($codigo)
 		//============= AQUI INICIA EL PROCESO PARA CALCULAR LA ADICION =========//
 
 
-		$sqlrAdicionIng = "SELECT SUM(valor) FROM ccpetadiciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND tipo='I' AND fuente LIKE '$fuente' AND cuenta_clasificadora LIKE '$productoservicio' $critMedioPago1";
+		/*$sqlrAdicionIng = "SELECT SUM(valor) FROM ccpetadiciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND tipo='I' AND fuente LIKE '$fuente' AND cuenta_clasificadora LIKE '$productoservicio' $critMedioPago1";
 		$resAdicionIng = mysqli_query($linkbd_V7, $sqlrAdicionIng);
 		$rowAdicionIng = mysqli_fetch_row($resAdicionIng);
 
-		$adicion = $rowAdicionIng[0];
+		$adicion = $rowAdicionIng[0];*/
 
-		$sqlrAdicionIng = "SELECT SUM(valor) FROM ccpet_adiciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND seccion_presupuestal LIKE '$unidad' AND estado!='N' AND tipo_cuenta='I' AND fuente LIKE '$fuente' $critMedioPagoIng";
-		$resAdicionIng = mysqli_query($linkbd_V7, $sqlrAdicionIng);
-		$rowAdicionIng = mysqli_fetch_row($resAdicionIng);
+		
 
-		$adicion += $rowAdicionIng[0];
-
-
-		$sqlrAdicionInversionIng = "SELECT SUM(PD.valorcsf) FROM ccpetadicion_inversion AS P, ccpetadicion_inversion_detalles AS PD, ccpetacuerdos AS CA WHERE P.id = PD.codproyecto AND P.id_acuerdo = CA.id_acuerdo AND CA.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND PD.rubro LIKE '$rubro' AND P.vigencia='$vigencia' AND PD.id_fuente LIKE '$fuente' AND pd.subclase LIKE '$productoservicio' $critMed";
-		//echo $sqlrAdicionInversionIng."<br>";
+		
+		/*$sqlrAdicionInversionIng = "SELECT SUM(PD.valorcsf) FROM ccpetadicion_inversion AS P, ccpetadicion_inversion_detalles AS PD, ccpetacuerdos AS CA WHERE P.id = PD.codproyecto AND P.id_acuerdo = CA.id_acuerdo AND CA.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND PD.rubro LIKE '$rubro' AND P.vigencia='$vigencia' AND PD.id_fuente LIKE '$fuente' AND pd.subclase LIKE '$productoservicio' $critMed";
+		echo $sqlrAdicionInversionIng."<br>";
 		$resAdicionInversionIng = mysqli_query($linkbd_V7, $sqlrAdicionInversionIng);
 		$rowAdicionInversionIng = mysqli_fetch_row($resAdicionInversionIng);
-		$adicion += $rowAdicionInversionIng[0];
+		$adicion += $rowAdicionInversionIng[0];*/
 
 		//============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA ADICION =========//
 
 		//============= AQUI INICIA EL PROCESO PARA CALCULAR LA REDUCCION =========//
 
-		$sqlrReduccionIng = "SELECT SUM(valor) FROM ccpetreducciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND fuente LIKE '$fuente' AND cuenta_clasificadora LIKE '$productoservicio' $critMedioPago1";
+		/*$sqlrReduccionIng = "SELECT SUM(valor) FROM ccpetreducciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND fuente LIKE '$fuente' AND cuenta_clasificadora LIKE '$productoservicio' $critMedioPago1";
 		$resReduccionIng = mysqli_query($linkbd_V7, $sqlrReduccionIng);
 		$rowReduccionIng = mysqli_fetch_row($resReduccionIng);
 
@@ -6584,7 +6587,7 @@ function nombrefuncionario($codigo)
 		$resReduccionIng = mysqli_query($linkbd_V7, $sqlrReduccionIng);
 		$rowReduccionIng = mysqli_fetch_row($resReduccionIng);
 
-		$reduccion += $rowReduccionIng[0];
+		$reduccion += $rowReduccionIng[0];*/
 
 		//============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA REDUCCION =========//
 
