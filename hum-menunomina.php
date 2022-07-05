@@ -12,7 +12,7 @@
 <html lang="es">
 	<head>
 		<meta charset="utf-8">
-		<meta http-equiv="X-UA-Compatible" content="ie=edge"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -42,22 +42,22 @@
 				<tr>
 					<td class='saludo1' width='45%'>
 						<ol id="lista2">
-							<li class='icoom' onClick="location.href='hum-buscadescuentosnom.php'">Descuentos Nomina</li>
-							<li class='icoom' onClick="location.href='hum-retencionesbuscar.php'">Ingresar Retenciones</li>
-							<li class='icoom' onClick="location.href='hum-incapacidadesbuscar.php'">Ingresar Incapacidades</li>
-							<li class='icoom' onClick="location.href='hum-vacacionesagregarbuscar.php'">Ingresar Vacaciones</li>
-							<li class='icoom' onClick="location.href='hum-novedadespagosbuscar.php'">Novedad de Pagos Funcionario</li>
-							<li class='icoom' onClick="location.href='hum-prepararnomina.php'">Preparar Liquidaci&oacute;n</li>
-							<li class='icoom' onClick="location.href='hum-nominacrear.php'">Crear Liquidaci&oacute;n</li>
-							<li class='icoom' onClick="location.href='hum-liquidarnominaaprobar.php'">Aprobar Nomina</li>
+							<li class='mgbt3' onClick="location.href='hum-buscadescuentosnom.php'">Descuentos Nomina</li>
+							<li class='mgbt3' onClick="location.href='hum-retencionesbuscar.php'">Ingresar Retenciones</li>
+							<li class='mgbt3' onClick="location.href='hum-incapacidadesbuscar.php'">Ingresar Incapacidades</li>
+							<li class='mgbt3' onClick="location.href='hum-vacacionesagregarbuscar.php'">Ingresar Vacaciones</li>
+							<li class='mgbt3' onClick="location.href='hum-novedadespagosbuscar.php'">Novedad de Pagos Funcionario</li>
+							<li class='mgbt3' onClick="location.href='hum-prepararnomina.php'">Preparar Liquidaci&oacute;n</li>
+							<li class='mgbt3' onClick="location.href='hum-nominacrear.php'">Crear Liquidaci&oacute;n</li>
+							<li class='mgbt3' onClick="location.href='hum-liquidarnominaaprobar.php'">Aprobar Nomina</li>
 						</ol>
 					</td>
 					<td class='saludo1'>
 						<ol id="lista2">
-							<li class='icoom' onClick="location.href='hum-buscaterceros.php'">Terceros</li>
-							<li class='icoom' onClick="location.href='hum-bancosbuscar.php'">Bancos</li>
-							<li class='icoom' onClick="location.href='hum-nivelesarlbuscar.php'">Tarifas ARL</li>
-							<li class='icoom' onClick="location.href='hum-funcionariosbuscar.php'">Funcionarios</li>
+							<li class='mgbt3' onClick="location.href='hum-buscaterceros.php'">Terceros</li>
+							<li class='mgbt3' onClick="location.href='hum-bancosbuscar.php'">Bancos</li>
+							<li class='mgbt3' onClick="location.href='hum-nivelesarlbuscar.php'">Tarifas ARL</li>
+							<li class='mgbt3' onClick="location.href='hum-funcionariosbuscar.php'">Funcionarios</li>
 						</ol>
 					<td>
 				</tr>

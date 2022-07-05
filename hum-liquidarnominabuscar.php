@@ -14,31 +14,27 @@
 <html lang="es">
 	<head>
 		<meta charset="utf-8">
-		<meta http-equiv="X-UA-Compatible" content="IE=9">
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
-		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
-			function deshacerli(idliq)
-			{
+			function deshacerli(idliq){
 				document.getElementById('desdel').value=idliq;
 				despliegamodalm('visible','4','Esta seguro de DESHACER la liquidación de nomina Nº '+idliq,'1');
 			}
-			function botanular(idliq)
-			{
+			function botanular(idliq){
 				document.getElementById('desdel').value=idliq;
 				despliegamodalm('visible','4','Esta seguro de ANULAR la liquidación de nomina Nº '+idliq,'2');
 			}
-			function despliegamodalm(_valor,_tip,mensa,pregunta)
-			{
+			function despliegamodalm(_valor,_tip,mensa,pregunta){
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
 				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
-				else
-				{
-					switch(_tip)
-					{
+				else{
+					switch(_tip){
 						case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
 						case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
 						case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
@@ -49,8 +45,7 @@
 			function funcionmensaje(){document.location.href = "";}
 			function respuestaconsulta(pregunta)
 			{
-				switch(pregunta)
-				{
+				switch(pregunta){
 					case "1":	document.getElementById('oculto').value='3';
 								document.getElementById('form2').submit();
 								break;
@@ -69,7 +64,12 @@
 			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-nominacrear.php'" class="mgbt"><img src="imagenes/guardad.png" class="mgbt1"><img src="imagenes/buscad.png" class="mgbt1"><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"  onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src='imagenes/iratras.png' title="Atr&aacute;s" onClick="location.href='hum-nominacrear.php'" class="mgbt"></td>
+				<td colspan="3" class="cinta">
+					<img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-nominacrear.php'" class="mgbt">
+					<img src="imagenes/guardad.png" class="mgbt1"><img src="imagenes/buscad.png" class="mgbt1">
+					<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt">
+					<img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt">
+					<img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src='imagenes/iratras.png' title="Atr&aacute;s" onClick="location.href='hum-nominacrear.php'" class="mgbt"></td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -97,8 +97,7 @@
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
 			<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">
 			<?php
-				if($_POST['oculto'] == "3")
-				{
+				if($_POST['oculto'] == "3"){
 					$sqlr = "DELETE FROM humnomina WHERE id_nom = '".$_POST['desdel']."'";//1
 					mysqli_query($linkbd,$sqlr);
 					$sqlr = "DELETE FROM hum_nom_cdp_rp WHERE nomina = '".$_POST['desdel']."'";//2
@@ -120,8 +119,7 @@
 					$sqlr = "UPDATE hum_prenomina SET num_liq = '' WHERE num_liq = '".$_POST['desdel']."'";//10
 					mysqli_query($linkbd,$sqlr);
 				}
-				if($_POST['oculto'] == "4")
-				{
+				if($_POST['oculto'] == "4"){
 					$sqlr = "UPDATE humnomina SET estado = 'N' WHERE id_nom = '".$_POST['desdel']."'";//1
 					mysqli_query($linkbd,$sqlr);
 					$sqlr = "UPDATE hum_nom_cdp_rp SET estado = 'N' WHERE nomina = '".$_POST['desdel']."'";//2
@@ -154,23 +152,19 @@
 				$ntr = mysqli_num_rows($resp);
 				$con = 1;
 				$numcontrol = $_POST['nummul']+1;
-				if($nuncilumnas == $numcontrol || ($_POST['numres'] == "-1"))
-				{
+				if($nuncilumnas == $numcontrol || ($_POST['numres'] == "-1")){
 					$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
 					$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
 				}
-				else 
-				{
+				else{
 					$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 					$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 				}
-				if($_POST['numpos'] == 0 || ($_POST['numres'] == "-1"))
-				{
+				if($_POST['numpos'] == 0 || ($_POST['numres'] == "-1")){
 					$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 					$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 				}
-				else
-				{
+				else{
 					$imagenback = "<img src='imagenes/back01.png' style='width:17px' title='Anterior' onClick='numanterior();'>";
 					$imagensback = "<img src='imagenes/skip_back01.png' style='width:16px' title='Inicio' onClick='saltocol(\"1\")'>";
 				}
@@ -204,8 +198,7 @@
 					</tr>";	
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				while ($row = mysqli_fetch_row($resp))
-				{
+				while ($row = mysqli_fetch_row($resp)){
 					$con2 = $con + $_POST['numpos'];
 					$sqlr2 = "SELECT count(*) FROM humnomina_aprobado WHERE estado = 'S' AND id_nom = '$row[0]'";
 					$resp2 = mysqli_query($linkbd,$sqlr2);
@@ -221,8 +214,7 @@
 					$rowdel = mysqli_fetch_row(mysqli_query($linkbd,$sqlrdel));
 					if($rowdel[0] == "NO"){$imganu = "src='imagenes/anular.png' title='Anular' onClick='botanular(\"$row[0]\");'";}
 					else {$imganu = "src='imagenes/anulard.png' title='No se puede Anular'";}
-					switch ($row[8]) 
-					{
+					switch ($row[8]){
 						case "P":	$imgsem = "src='imagenes/sema_verdeON.jpg' title='Aprobada'";break;
 						case "S":	$imgsem = "src='imagenes/sema_amarilloON.jpg' title='Activa'";break;
 						case "N":	$imgsem = "src='imagenes/sema_rojoON.jpg' title='Anulada'";
@@ -231,13 +223,11 @@
 					$rowdes = mysqli_fetch_row(mysqli_query($linkbd,$sqlrdes));
 					$conid = selconsecutivo('humnomina','id_nom')-1;
 					//if($conid==$row[0] && $rowdes[0]=="SI")
-					if($rowdes[0] == "SI")
-					{
+					if($rowdes[0] == "SI"){
 						$imgdes = "src='imagenes/flechades.png' title='Deshacer Liquidacion' onClick='deshacerli(\"$row[0]\");'";
-						$imgedi = "src='imagenes/b_edit.png' title='Editar' onClick=\"location.href='hum-liquidarnominamirar.php?idnomi=$row[0]'\"";
+						$imgedi = "src='imagenes/b_edit.png' title='Editar' onClick=\"location.href='hum-ajusteredondeos.php?idnomi=$row[0]'\"";
 					}
-					else
-					{
+					else{
 						$imgdes = "src='imagenes/flechadesd.png' title='No se puede Deshacer'";
 						$imgedi = "src='imagenes/lupa02.png' title='Ver' onClick=\"location.href='hum-liquidarnominamirar.php?idnomi=$row[0]'\"";
 					}
@@ -268,8 +258,7 @@
 								<a href='#'>$imagenback</a>&nbsp;&nbsp;";
 				if($nuncilumnas<=9){$numfin=$nuncilumnas;}
 				else{$numfin=9;}
-				for($xx = 1; $xx <= $numfin; $xx++)
-				{
+				for($xx = 1; $xx <= $numfin; $xx++){
 					if($numcontrol<=9){$numx=$xx;}
 					else{$numx=$xx+($numcontrol-9);}
 					if($numcontrol==$numx){echo"<a href='#' onClick='saltocol(\"$numx\")'; style='color:#24D915'> $numx </a>";}
@@ -282,7 +271,7 @@
 					</table>";
 			?>
 			</div>
-			<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
+			<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
 		</form> 
 	</body>
 </html>

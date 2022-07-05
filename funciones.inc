@@ -3182,7 +3182,7 @@ function menu_desplegable($modulo)
 		{
 			echo ('
 				<ul class="navmenu">
-					<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;"">Inicio</a></li>
+					<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
 					<li><a style="cursor:pointer;">Archivos Maestros</a>');
 						$estilos=ajustar_menu(@$_SESSION['linksethu'][1],'hu',1);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksethu'][1]);
