@@ -216,10 +216,10 @@ EOD;
 			$pdf->ln(10);
 			$v=$pdf->gety();
 		}
-		$fec = explode("-", $_POST['fecha']);
-		$sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='26' and vigencia='".$fec[0]."'";
+		$fec = explode("/", $_POST['fecha']);
+		$sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='26' and vigencia='".$fec[2]."'";
 		$res=mysqli_query($linkbd_v7, $sqlr);
-		while($row=mysqli_fetch_assoc($res))
+		while($row = mysqli_fetch_assoc($res))
 		{
 			$sqlr1="select cedulanit,(select nombrecargo from planaccargos where codcargo='".$row["id_cargo"]."') from planestructura_terceros where codcargo='".$row["id_cargo"]."' and estado='S'";
 			$res1=mysqli_query($linkbd_v7, $sqlr1);
