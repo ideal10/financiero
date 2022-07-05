@@ -152,10 +152,10 @@ EOD;
 	$pdf->SetDocInfoUnicode (true); 
 	$pdf->SetCreator(PDF_CREATOR);
 	$pdf->SetAuthor('IDEAL10');
-	$pdf->SetMargins(10, 101, 10);
+	$pdf->SetMargins(10, 76, 10);
 	$pdf->SetHeaderMargin(101);
 	$pdf->SetFooterMargin(20);
-	$pdf->SetAutoPageBreak(TRUE, 20);
+	$pdf->SetAutoPageBreak(TRUE, 10);
 	if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
 	{
 		require_once(dirname(__FILE__).'/lang/spa.php');
@@ -169,9 +169,9 @@ EOD;
 	$cont = 1;
 	$totalart = count($_POST['codunsd']);
 	for($xx = 0; $xx < $totalart; $xx++){
-		$pdf->ln(5);
+		$pdf->ln(6);
 		$v = $pdf->gety();
-		if($v >= 160){
+		if($v >= 180){
 			$pdf->AddPage();
 			$pdf->ln(10);
 			$v = $pdf->gety();
