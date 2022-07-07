@@ -4,8 +4,8 @@ var app = new Vue({
 		numnomina:'',
 		vcnomina:'',
 		error:'',
+		vcambios:0,
 		infonomina:[],
-		infonominaR:[],
 		valsaludtotal:[],
 		valpensiontotal:[],
 		valfondosoli:[],
@@ -26,17 +26,14 @@ var app = new Vue({
 			.then(
 				(response)=>{
 					this.infonomina = response.data.datosfuncionarios;
-					this.infonominaR = response.data.datosfuncionarios;
 					this.ingresardatosiniciales();
 				}
 			).catch((error) => {
 				this.error = true;
-				console.log(error)
 			});
 		},
 		ingresardatosiniciales: function(){
-
-			for (let i = 0; i < app.infonomina.length; i++) {				
+			for (let i = 0; i < app.infonomina.length; i++){				
 				this.valsaludtotal[i] = app.infonomina[i][6];
 				this.valpensiontotal[i] = app.infonomina[i][9];
 				this.valfondosoli[i] = app.infonomina[i][10];
@@ -366,8 +363,120 @@ var app = new Vue({
 					}
 				}break;
 			}
-
 		},
+		validacambios: async function(){
+			this.vcambios = 0;
+			var xsaldo = 0;
+			var formData = new FormData();
+			for (let i = 0; i < app.infonomina.length; i++){
+				var valsaludfun = app.infonomina[i][4];
+				var valsaludemp = app.infonomina[i][5];
+				var valpensionfun = app.infonomina[i][7];
+				var valpensionemp = app.infonomina[i][8];
+				var valtotaldeduc = app.infonomina[i][18];
+				var valnetopagar = app.infonomina[i][19];
+				var valid = app.infonomina[i][20];
+				var concambios = 0;
+				if(this.valsaludtotal[i] != app.infonomina[i][6]){
+					xsaldo = 0;
+					concambios++;
+					xsaldo = parseInt(this.valsaludtotal[i]) - parseInt(app.infonomina[i][6]);
+					if(app.infonomina[i][5] != 0){valsaludemp = parseInt(valsaludemp) + parseInt(xsaldo);}
+					else{
+						valsaludfun = parseInt(valsaludfun) + parseInt(xsaldo);
+						valtotaldeduc = parseInt(valtotaldeduc) + parseInt(xsaldo);
+						valnetopagar = parseInt(valnetopagar) - parseInt(xsaldo);
+					}	
+				}
+				if(this.valpensiontotal[i] != app.infonomina[i][9]){
+					xsaldo = 0;
+					concambios++;
+					xsaldo = parseInt(this.valpensiontotal[i]) - parseInt(app.infonomina[i][9]);
+					if(app.infonomina[i][8] != 0){valpensionemp = parseInt(valpensionemp) + parseInt(xsaldo);}
+					else{
+						valpensionfun = parseInt(valpensionfun) + parseInt(xsaldo);
+						valtotaldeduc = parseInt(valtotaldeduc) + parseInt(xsaldo);
+						valnetopagar = parseInt(valnetopagar) - parseInt(xsaldo);
+					}
+				}
+				if(this.valfondosoli[i] = app.infonomina[i][10]){
+					xsaldo = 0;
+					concambios++;
+					xsaldo = parseInt(this.valfondosoli[i]) - parseInt(app.infonomina[i][10]);
+					valtotaldeduc = parseInt(valtotaldeduc) + parseInt(xsaldo);
+					valnetopagar = parseInt(valnetopagar) - parseInt(xsaldo);
+				}
+				if(this.valarl[i] != app.infonomina[i][11]){concambios++;}
+				if(this.valccf[i] != app.infonomina[i][12]){concambios++;}
+				if(this.valsena[i] != app.infonomina[i][13]){concambios++;}
+				if(this.valicbf[i] != app.infonomina[i][14]){concambios++;}
+				if(this.valinte[i] != app.infonomina[i][15]){concambios++;}
+				if(this.valesap[i] != app.infonomina[i][16]){concambios++;}
+				if(concambios > 0){
+					formData.append('vsaludfun[]', valsaludfun);
+					formData.append('vsaludemp[]', valsaludemp);
+					formData.append('vsaludtotal[]', this.valsaludtotal[i]);
+					formData.append('vpensionfun[]', valpensionfun);
+					formData.append('vpensionemp[]', valpensionemp);
+					formData.append('vpensiontotal[]', this.valpensiontotal[i]);
+					formData.append('vfondosoli[]', this.valfondosoli[i]);
+					formData.append('varl[]', this.valarl[i]);
+					formData.append('vccf[]', this.valccf[i]);
+					formData.append('vsena[]', this.valsena[i]);
+					formData.append('vicbf[]', this.valicbf[i]);
+					formData.append('vinte[]', this.valinte[i]);
+					formData.append('vesap[]', this.valesap[i]);
+					formData.append('vtotaldeduc[]', valtotaldeduc);
+					formData.append('vnetopagar[]', valnetopagar);
+					formData.append('vid[]', valid);
+					this.vcambios = this.vcambios + concambios;
+				}
+			}
+			if(this.vcambios > 0){
+				await axios.post('vue/gestion_humana/hum-ajusteredondeos.php?accion=guardar&numnomina='+this.numnomina, formData)
+				.then(
+					(response) => {
+						if(response.data.insertaBien){
+							this.loading = false;
+							Swal.fire({
+								icon: 'success',
+								title: 'Se ha modificado con exito',
+								showConfirmButton: false,
+								timer: 1500
+							})
+						}
+						else {
+							Swal.fire(
+								'Error!',
+								'No se pudo modificar.',
+								'error'
+							);
+						}
+					}
+				);
+			}
+			
+		},
+		guardar: function(){
+			Swal.fire({
+				icon: 'question',
+				title: 'Seguro que quieres modificar la información?',
+				showDenyButton: true,
+				confirmButtonText: 'Guardar',
+				denyButtonText: 'Cancelar',
+			}).then(
+				(result) => {
+					if (result.isConfirmed) 
+					{
+						this.validacambios();
+					}
+					else if (result.isDenied) 
+					{
+						Swal.fire('No se modifico la información', '', 'info');
+					}
+				}
+			)
+        },
 		
 		
 	},
