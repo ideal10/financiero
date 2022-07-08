@@ -51,12 +51,22 @@
 				$sqlrtp = "SELECT * FROM humparametrosliquida";
 				$resptp = mysqli_query($linkbd,$sqlrtp);
 				$rowtp = mysqli_fetch_row($resptp);
+				$tcajacomp = $rowtp[17];
+				$ticbf = $rowtp[18];
+				$tsena = $rowtp[19];
+				$titi = $rowtp[20];
+				$tesap = $rowtp[21];
+				$tarp = $rowtp[22];
 				$tsaludemr = $rowtp[23];
 				$tsaludemp = $rowtp[24];
 				$tpensionemr = $rowtp[25];
 				$tpensionemp = $rowtp[26];
 				
+				//******Borrar tabla Salud y Pension
 				$sqld = "DELETE FROM humnomina_saludpension WHERE id_nom = '$numnomina'";
+				$resd = mysqli_query($linkbd,$sqld);
+				//******Borrar tabla parafiscales
+				$sqld = "DELETE FROM humnomina_parafiscales WHERE id_nom='$numnomina'";
 				$resd = mysqli_query($linkbd,$sqld);
 				
 				$sqlrg = "SELECT * FROM humnomina WHERE id_nom = '$numnomina'";
@@ -71,26 +81,23 @@
 					$tipopresupuesto = buscartipovinculacion($rowt[0], $rowt[36], $rowt[38]);
 					$cuantapresu = $porcentaje = $secpresu =  $programaticopara = $proyectopara = $bpimpara = '';
 					$secpresu = itemfuncionarios($rowt[38],'42');
-					if($tipopresupuesto[1] == 'IN' || $tipopresupuesto[1] == 'IT')
-					{
+					if($tipopresupuesto[1] == 'IN' || $tipopresupuesto[1] == 'IT'){
 						$fuentepara = itemfuncionarios($rowt[38],'44');
 						$programaticopara = itemfuncionarios($rowt[38],'43');
 						$proyectopara = itemfuncionarios($rowt[38],'31');
 						$bpimpara = nombrebpim($proyectopara);
 					}
-					else
-					{
+					else{
 						$bpimpara = '';
 						$programaticopara ='';
 						$proyectopara = '';
 					}
-					if($rowt[10] > 0)//********SALUD EMPLEADO *****
-					{
+					//********SALUD EMPLEADO *****
+					if($rowt[10] > 0){
 						$idsalud = selconsecutivo('humnomina_saludpension','id');
 						$cuantapresu = buscarcuentanuevocatalogo1($rowt[36],$tipopresupuesto[1]);
 						$doceps = itemfuncionarios($rowt[38],'14');
-						if($tipopresupuesto[1] != 'IN' && $tipopresupuesto[1] != 'IT')
-						{
+						if($tipopresupuesto[1] != 'IN' && $tipopresupuesto[1] != 'IT'){
 							$fuentepara = '';
 							$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
 							$res = mysqli_query($linkbd,$sql);
@@ -100,13 +107,12 @@
 						$sqlrins="INSERT INTO humnomina_saludpension (id_nom, tipo, empleado, tercero, cc, valor, estado, sector, id, cod_fun, cuenta_presu, tipopago, fuente, indicador_producto, bpin, productoservicio, medio_pago, codigo_politicap, tipo_mov, proyecto, seccion_presupuestal) VALUES ('$numnomina', 'SE', '$rowt[1]', '$doceps', '$rowt[34]', '$rowt[10]', 'S', '', '$idsalud', '$rowt[38]', '$cuantapresu', '$rowt[36]', '$fuentepara', '$programaticopara', '$bpimpara', '', 'CSF', '1', '201', '$proyectopara', '$secpresu')";
 						mysqli_query($linkbd,$sqlrins);
 					}
-					if($rowt[12]>0)//********PENSION EMPLEADO *****
-					{
+					//********PENSION EMPLEADO *****
+					if($rowt[12]>0){
 						$idsalud=selconsecutivo('humnomina_saludpension','id');
 						$cuantapresu = buscarcuentanuevocatalogo1($rowt[36],$tipopresupuesto[1]);
 						$docfp = itemfuncionarios($rowt[38],'18');
-						if($tipopresupuesto[1] != 'IN' && $tipopresupuesto[1] != 'IT')
-						{
+						if($tipopresupuesto[1] != 'IN' && $tipopresupuesto[1] != 'IT'){
 							$fuentepara = '';
 							$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
 							$res = mysqli_query($linkbd,$sql);
@@ -116,13 +122,12 @@
 						$sqlrins="INSERT INTO humnomina_saludpension (id_nom, tipo, empleado, tercero, cc, valor, estado, sector, id, cod_fun, cuenta_presu, tipopago, fuente, indicador_producto, bpin, productoservicio, medio_pago, codigo_politicap, tipo_mov, proyecto, seccion_presupuestal) VALUES ('$numnomina', 'PE', '$rowt[1]', '$docfp', '$rowt[34]', '$rowt[12]', 'S', 'PR', '$idsalud', '$rowt[38]', '$cuantapresu', '$rowt[36]', '$fuentepara', '$programaticopara', '$bpimpara', '', 'CSF', '1', '201', '$proyectopara', '$secpresu')";
 						mysqli_query($linkbd,$sqlrins);
 					}
-					if($rowt[14]>0)//********FONDO SOLIDARIDAD EMPLEADO *****
-					{
+					//********FONDO SOLIDARIDAD EMPLEADO *****
+					if($rowt[14]>0){
 						$idsalud = selconsecutivo('humnomina_saludpension','id');
 						$cuantapresu = buscarcuentanuevocatalogo1($rowt[36],$tipopresupuesto[1]);
 						$docfp = itemfuncionarios($rowt[38],'18');
-						if($tipopresupuesto[1] != 'IN' && $tipopresupuesto[1] != 'IT')
-						{
+						if($tipopresupuesto[1] != 'IN' && $tipopresupuesto[1] != 'IT'){
 							$fuentepara = '';
 							$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
 							$res = mysqli_query($linkbd,$sql);
@@ -132,13 +137,12 @@
 						$sqlrins ="INSERT INTO  humnomina_saludpension (id_nom,tipo,empleado,tercero,cc,valor,estado,sector,id,cod_fun,cuenta_presu, tipopago, fuente, indicador_producto, bpin, productoservicio, medio_pago, codigo_politicap, tipo_mov, proyecto, seccion_presupuestal) VALUES ('$numnomina','FS','$rowt[1]','$docfp','$rowt[34]','$rowt[14]','S','PR','$idsalud','$rowt[38]', '$cuantapresu', '$rowt[36]', '$fuentepara', '$programaticopara', '$bpimpara', '', 'CSF', '1', '201', '$proyectopara', '$secpresu')";
 						mysqli_query($linkbd,$sqlrins);
 					}
-					if($rowt[11]>0)//******** SALUD EMPLEADOR *******
-					{
+					//******** SALUD EMPLEADOR *******
+					if($rowt[11]>0){
 						$idsalud = selconsecutivo('humnomina_saludpension','id');
 						$cuantapresu = buscarcuentanuevocatalogo2($tsaludemr,$tipopresupuesto[1],"N/A");
 						$doceps = itemfuncionarios($rowt[38],'14');
-						if($tipopresupuesto[1] != 'IN' && $tipopresupuesto[1] != 'IT')
-						{
+						if($tipopresupuesto[1] != 'IN' && $tipopresupuesto[1] != 'IT'){
 							$fuentepara = '';
 							$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
 							$res = mysqli_query($linkbd,$sql);
@@ -148,13 +152,12 @@
 						$sqlrins="INSERT INTO  humnomina_saludpension (id_nom, tipo, empleado, tercero, cc, valor, estado, sector, id, cod_fun, cuenta_presu, tipopago, fuente, indicador_producto, bpin, productoservicio, medio_pago, codigo_politicap, tipo_mov, proyecto, seccion_presupuestal) VALUES ('$numnomina', 'SR','$rowt[1]', '$doceps', '$rowt[34]', '$rowt[11]', 'S', '', '$idsalud', '$rowt[38]', '$cuantapresu', '$rowt[36]', '$fuentepara', '$programaticopara', '$bpimpara', '', 'CSF', '1', '201', '$proyectopara', '$secpresu')";
 						mysqli_query($linkbd,$sqlrins);
 					}
-					if($rowt[13]>0)//******** PENSIONES EMPLEADOR *******
-					{
+					//******** PENSIONES EMPLEADOR *******
+					if($rowt[13]>0){
 						$idsalud=selconsecutivo('humnomina_saludpension','id');
 						$cuantapresu = buscarcuentanuevocatalogo2($tpensionemr,$tipopresupuesto[1],"PR");
 						$docfp = itemfuncionarios($rowt[38],'18');
-						if($tipopresupuesto[1] != 'IN' && $tipopresupuesto[1] != 'IT')
-						{
+						if($tipopresupuesto[1] != 'IN' && $tipopresupuesto[1] != 'IT'){
 							$fuentepara = '';
 							$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
 							$res = mysqli_query($linkbd,$sql);
@@ -165,8 +168,97 @@
 						$sqlrins="INSERT INTO  humnomina_saludpension (id_nom, tipo, empleado, tercero, cc, valor ,estado, sector, id, cod_fun, cuenta_presu, tipopago, fuente, indicador_producto, bpin, productoservicio, medio_pago, codigo_politicap, tipo_mov, proyecto, seccion_presupuestal) VALUES ('$numnomina','PR','$rowt[1]','$docfp','$rowt[34]','$rowt[13]','S','PR','$idsalud','$rowt[38]', '$cuantapresu', '$rowt[36]', '$fuentepara', '$programaticopara', '$bpimpara', '', 'CSF', '1', '201', '$proyectopara', '$secpresu')";
 						mysqli_query($linkbd,$sqlrins);
 					}
+					//CAJAS DE COMPENSACION
+					if($rowt[22] > 0){
+						$cuantapresu = buscarcuentanuevocatalogo2($tcajacomp,$tipopresupuesto[1],"N/A");
+						$porcentaje = itemfuncionarios($rowt[38],'36');
+						if($tipopresupuesto[1] != 'IN' && $tipopresupuesto[1] != 'IT'){
+							$fuentepara = 0;
+							$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
+							$res = mysqli_query($linkbd,$sql);
+							$row = mysqli_fetch_row($res);
+							$fuentepara = $row[0];
+						}
+						$nuevoid = selconsecutivo('humnomina_parafiscales','id');
+						$sqlr="INSERT INTO humnomina_parafiscales (id_nom, id_parafiscal, porcentaje, valor, cc, estado, cuentapresu, id, codfun, tipopago, fuente, indicador_producto, bpin, productoservicio, medio_pago, codigo_politicap, tipo_mov, proyecto, seccion_presupuestal) VALUES ('$numnomina', '$tcajacomp', '$porcentaje', '$rowt[22]', '$rowt[34]', 'S', '$cuantapresu', '$nuevoid', '$rowt[38]', '$rowt[36]', '$fuentepara', '$programaticopara', '$bpimpara', '', 'CSF', '1', '201', '$proyectopara', '$secpresu')";
+						mysqli_query($linkbd,$sqlr);
+					}
+					//ICBF
+					if($rowt[24] > 0){
+						$cuantapresu = buscarcuentanuevocatalogo2($ticbf,$tipopresupuesto[1],"N/A");
+						$porcentaje = itemfuncionarios($rowt[38],'37');
+						if($tipopresupuesto[1] != 'IN' && $tipopresupuesto[1] != 'IT'){
+							$fuentepara = 0;
+							$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
+							$res = mysqli_query($linkbd,$sql);
+							$row = mysqli_fetch_row($res);
+							$fuentepara = $row[0];
+						}
+						$nuevoid = selconsecutivo('humnomina_parafiscales','id');
+						$sqlr = "INSERT INTO humnomina_parafiscales (id_nom, id_parafiscal, porcentaje, valor, cc, estado, cuentapresu, id, codfun, tipopago, fuente, indicador_producto, bpin, productoservicio, medio_pago, codigo_politicap, tipo_mov, proyecto, seccion_presupuestal) VALUES ('$numnomina', '$ticbf', '$porcentaje', '$rowt[24]', '$rowt[34]', 'S', '$cuantapresu', '$nuevoid', '$rowt[38]', '$rowt[36]', '$fuentepara', '$programaticopara', '$bpimpara', '', 'CSF', '1', '201', '$proyectopara', '$secpresu')";
+						mysqli_query($linkbd,$sqlr);
+					}
+					//SENA
+					if($rowt[23] > 0){
+						$cuantapresu = buscarcuentanuevocatalogo2($tsena,$tipopresupuesto[1],"N/A");
+						$porcentaje = itemfuncionarios($rowt[38],'38');
+						if($tipopresupuesto[1] != 'IN' && $tipopresupuesto[1] != 'IT'){
+							$fuentepara = 0;
+							$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
+							$res = mysqli_query($linkbd,$sql);
+							$row = mysqli_fetch_row($res);
+							$fuentepara = $row[0];
+						}
+						$nuevoid = selconsecutivo('humnomina_parafiscales','id');
+						$sqlr = "INSERT INTO humnomina_parafiscales (id_nom, id_parafiscal, porcentaje, valor, cc, estado, cuentapresu, id, codfun, tipopago, fuente, indicador_producto, bpin, productoservicio, medio_pago, codigo_politicap, tipo_mov, proyecto, seccion_presupuestal) VALUES ('$numnomina', '$tsena', '$porcentaje', '$rowt[23]', '$rowt[34]', 'S', '$cuantapresu','$nuevoid','$rowt[38]', '$rowt[36]', '$fuentepara', '$programaticopara', '$bpimpara', '', 'CSF', '1', '201', '$proyectopara', '$secpresu')";
+						mysqli_query($linkbd,$sqlr);
+					}
+					//ITI
+					if($rowt[25] > 0){
+						$cuantapresu = buscarcuentanuevocatalogo2($titi,$tipopresupuesto[1],"N/A");
+						$porcentaje = itemfuncionarios($rowt[38],'39');
+						if($tipopresupuesto[1] != 'IN' && $tipopresupuesto[1] != 'IT'){
+							$fuentepara = 0;
+							$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
+							$res = mysqli_query($linkbd,$sql);
+							$row = mysqli_fetch_row($res);
+							$fuentepara = $row[0];
+						}
+						$nuevoid = selconsecutivo('humnomina_parafiscales','id');
+						$sqlr = "INSERT INTO humnomina_parafiscales (id_nom, id_parafiscal, porcentaje, valor, cc, estado, cuentapresu, id, codfun, tipopago, fuente, indicador_producto, bpin, productoservicio, medio_pago, codigo_politicap, tipo_mov, proyecto, seccion_presupuestal) VALUES ('$numnomina', '$titi', '$porcentaje', '$rowt[25]', '$rowt[34]', 'S', '$cuantapresu','$nuevoid','$rowt[38]', '$rowt[36]', '$fuentepara', '$programaticopara', '$bpimpara', '', 'CSF', '1', '201', '$proyectopara', '$secpresu')";
+						mysqli_query($linkbd,$sqlr);
+					}
+					//ESAP
+					if($rowt[26] > 0){
+						$cuantapresu = buscarcuentanuevocatalogo2($tesap,$tipopresupuesto[1],"N/A");
+						$porcentaje = itemfuncionarios($rowt[38],'40');
+						if($tipopresupuesto[1] != 'IN' && $tipopresupuesto[1] != 'IT'){
+							$fuentepara = 0;
+							$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
+							$res = mysqli_query($linkbd,$sql);
+							$row = mysqli_fetch_row($res);
+							$fuentepara = $row[0];
+						}
+						$nuevoid = selconsecutivo('humnomina_parafiscales','id');
+						$sqlr = "INSERT INTO humnomina_parafiscales (id_nom, id_parafiscal, porcentaje, valor, cc, estado, cuentapresu, id, codfun, tipopago, fuente, indicador_producto, bpin, productoservicio, medio_pago, codigo_politicap, tipo_mov, proyecto, seccion_presupuestal) VALUES ('$numnomina', '$tesap', '$porcentaje', '$rowt[26]', '$rowt[34]', 'S','$cuantapresu','$nuevoid','$rowt[38]', '$rowt[36]', '$fuentepara', '$programaticopara', '$bpimpara', '', 'CSF', '1', '201', '$proyectopara', '$secpresu')";
+						mysqli_query($linkbd,$sqlr);
+					}
+					//ARL
+					if($rowt[30] > 0){
+						$cuantapresu = buscarcuentanuevocatalogo2($tarp,$tipopresupuesto[1],"N/A");
+						$porcentaje = porcentajearl($rowt[38]);
+						if($tipopresupuesto[1] != 'IN' && $tipopresupuesto[1] != 'IT'){
+							$fuentepara = 0;
+							$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
+							$res = mysqli_query($linkbd,$sql);
+							$row = mysqli_fetch_row($res);
+							$fuentepara = $row[0];
+						}
+						$nuevoid = selconsecutivo('humnomina_parafiscales','id');
+						$sqlr="INSERT INTO humnomina_parafiscales (id_nom, id_parafiscal, porcentaje, valor, cc, estado, cuentapresu, id, codfun, tipopago, fuente, indicador_producto, bpin, productoservicio, medio_pago, codigo_politicap, tipo_mov, proyecto, seccion_presupuestal) VALUES ('$numnomina', '$tarp', '$porcentaje', '$rowt[30]', '$rowt[34]', 'S', '$cuantapresu','$nuevoid','$rowt[38]', '$rowt[36]', '$fuentepara', '$programaticopara', '$bpimpara', '', 'CSF', '1', '201', '$proyectopara', '$secpresu')";
+						mysqli_query($linkbd,$sqlr);
+					}
 				}
-
 
 
 				$out['insertaBien'] = true;
