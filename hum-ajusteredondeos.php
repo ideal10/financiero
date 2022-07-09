@@ -122,7 +122,11 @@
 						</tbody>
 					</table>
 				</div>
+				<div id="cargando" v-if="loading" class="loading">
+					<span>Cargando...</span>
+				</div>
 			</article>
+
 			<input type="hidden" v-model="numnomina" :value="numnomina=<?php echo $_GET['idnomi']; ?>"/>
 		</section>
 		<script src="Librerias/vue/vue.min.js"></script>

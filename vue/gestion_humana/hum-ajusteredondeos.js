@@ -3,6 +3,7 @@ var app = new Vue({
 	data:{
 		numnomina:'',
 		vcnomina:'',
+		loading: false,
 		error:'',
 		vcambios:0,
 		infonomina:[],
@@ -18,6 +19,7 @@ var app = new Vue({
 	},
 	mounted:
 	function(){
+		this.loading = true;
 		this.cargarInformacionFuncionarios();
 	},
 	methods:{
@@ -44,6 +46,7 @@ var app = new Vue({
 				this.valinte[i] = app.infonomina[i][15];
 				this.valesap[i] = app.infonomina[i][16];
 			}
+			this.loading = false;
 		},
 		validaringreso: async function(tipo,index){
 			switch (tipo){
@@ -399,7 +402,7 @@ var app = new Vue({
 						valnetopagar = parseInt(valnetopagar) - parseInt(xsaldo);
 					}
 				}
-				if(this.valfondosoli[i] = app.infonomina[i][10]){
+				if(this.valfondosoli[i] != app.infonomina[i][10]){
 					xsaldo = 0;
 					concambios++;
 					xsaldo = parseInt(this.valfondosoli[i]) - parseInt(app.infonomina[i][10]);
@@ -444,6 +447,7 @@ var app = new Vue({
 								showConfirmButton: false,
 								timer: 1500
 							})
+							this.loading = false;
 						}
 						else {
 							Swal.fire(
@@ -468,6 +472,7 @@ var app = new Vue({
 				(result) => {
 					if (result.isConfirmed) 
 					{
+						this.loading = true;
 						this.validacambios();
 					}
 					else if (result.isDenied) 
