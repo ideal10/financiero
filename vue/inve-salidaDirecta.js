@@ -1,0 +1,265 @@
+var app = new Vue({
+    el: '#myapp',
+	data:{
+
+        consecutivo: '',
+        descripcion: '',
+        tipoMovimiento: '',
+        bodega: '',
+        bodegas: [],
+        cc: '',
+        centroCostos: [],
+        articulo: '',
+        nombreArticulo: '',
+        unidadMedida: '',
+        cantidadBodega: '',
+        cantidadSalida: '',
+        destinoSalida: '',
+        cuentaContable: '',
+        cuenta: '',
+        ccDestino : '',
+        destinosSalida: [],
+        showModal_articulos: false,
+        showModal_cuentas: false,
+        cuentas: [],
+        posicionActual: '',
+        listadoArticulos:  [],
+        datosUsuarios: [],
+        detalleInventario: [],
+        ccArticulo: '',
+        bodegaArticulo: '',
+        valorUnitario: '',
+        error: '',
+        loading: false,
+    },
+
+    mounted: function(){
+
+        this.valoresIniciales();
+        this.cargarFecha();
+    },
+
+    methods: 
+    {
+        cargarFecha: function(){
+            
+            const fechaAct = new Date().toJSON().slice(0,10).replace(/-/g,'/');
+            const fechaArr = fechaAct.split('/');
+            const fechaV = fechaArr[2]+'/'+fechaArr[1]+'/'+fechaArr[0];
+            document.getElementById('fecha').value = fechaV;
+            document.getElementById('vigencia').value = fechaArr[0];
+        },
+
+        valoresIniciales: async function()
+        {
+            await axios.post('vue/inve-salidaDirecta.php')
+            .then((response) => {
+                
+                app.bodegas = response.data.bodegas;
+                app.centroCostos = response.data.centroCostos;
+                app.destinosSalida = response.data.destinosSalida;
+            });
+        },
+
+        buscaConsecutivo: function() {
+            axios.post('vue/inve-salidaDirecta.php?action=consecutivo&movimiento='+this.tipoMovimiento)
+            .then((response) => {
+               app.consecutivo = response.data.consecutivo;
+                
+            });
+        },
+
+        ventanaArticulo: async function() {
+
+            if (this.bodega != '' && this.cc != '') {
+                this.loading = true;
+                await axios.post('vue/inve-salidaDirecta.php?action=listaArticulos&bodega='+this.bodega+'&cc='+this.cc)
+                .then((response) => {
+                    //console.log(response.data);
+                    app.listadoArticulos = response.data.articulos;
+                }).catch((error) => {
+                    this.error = true;
+                    console.log(error)
+                }).finally(() => {
+                    this.loading =  false;
+                    this.showModal_articulos = true;
+                });     
+
+            }
+            else {
+                Swal.fire("Error", "Debes seleccionar la bodega y centro de costos", "error");
+            }
+        },
+
+        seleccionaArticulo: function(articulo) {
+
+            this.articulo = articulo[0];
+            this.nombreArticulo = articulo[1];
+            this.unidadMedida = articulo[4];
+            this.cantidadBodega = articulo[3];
+            this.showModal_articulos = false;
+            this.ccArticulo = articulo[6];
+            this.bodegaArticulo = articulo[5];
+            this.valorUnitario = articulo[7];
+        },
+
+        validaCantidadSalida: function() {
+
+            if (this.articulo != '') {
+
+                var cantidadArticuloSalida = 0;
+                var cantidadSalida = parseInt(this.cantidadSalida);
+
+                for (let i = 0; i < app.detalleInventario.length; i++) {
+                    
+                    if (this.detalleInventario[i][0] == this.articulo) {
+
+                        cantidadArticuloSalida += parseInt(this.detalleInventario[i][3]);
+                    }
+                }
+
+                cantidadArticuloSalida = parseInt(cantidadArticuloSalida) + parseInt(cantidadSalida);
+
+                if (cantidadArticuloSalida > this.cantidadBodega || this.cantidadSalida <= 0 ) {
+
+                    this.cantidadSalida = '';
+                    Swal.fire("Error", "Error en la cantidad de salida", "error");
+                }
+            }
+            else {
+                this.cantidadSalida = '';
+                Swal.fire("Error", "Seleccione un articulo", "error");
+            }
+            
+        },
+
+        ventanaCuentaContable: function() {
+
+            if (this.destinoSalida != '') {
+                this.showModal_cuentas = true;    
+            }
+            else {
+                Swal.fire("Error", "Debes seleccionar un destino de salida", "error");
+            }
+        },
+
+        precargaCuentas: async function() {
+
+            if (this.destinoSalida != '') {
+
+                var fecha = document.getElementById('fecha').value;
+
+                await axios.post('vue/inve-salidaDirecta.php?action=buscarCuentasDebito&fecha='+fecha+'&destino='+this.destinoSalida)
+                .then((response) => {
+                    app.cuentas = response.data.cuentas;
+                }).catch((error) => {
+                    this.error = true;
+                    console.log(error)
+                }).finally(() => {
+                    
+                });     
+            }
+        },
+
+        seleccionaCuenta: function(cuenta) {
+            
+            if(cuenta[5] == 'AUXILIAR' || cuenta[5] == 'Auxiliar' || cuenta[5] == 'auxiliar') {
+                this.cuentaContable = cuenta[0]+" - " +cuenta[1];
+                this.cuenta = cuenta[0];
+                this.showModal_cuentas = false;   
+            }
+            else {
+                alert('Debe seleccionar una cuenta de tipo Auxiliar');
+            }
+             
+        },
+
+        agregararticulo: function() {
+
+            if (this.articulo != '' 
+                && this.nombreArticulo != ''
+                && this.unidadMedida != '' 
+                && this.cantidadBodega 
+                && this.cantidadSalida != '' 
+                && this.cuentaContable != '' 
+                && this.cuenta != '' 
+                && this.ccDestino != ''
+            ) {
+              
+                var detalles = [];
+                var valorTotal = 0;
+                detalles.push(this.articulo);
+                detalles.push(this.nombreArticulo);
+                detalles.push(this.cantidadBodega);
+                detalles.push(this.cantidadSalida);
+                detalles.push(this.unidadMedida);
+                detalles.push(this.bodegaArticulo);
+                detalles.push(this.ccArticulo);
+                detalles.push(this.cuenta);
+                detalles.push(this.cuentaContable);
+                detalles.push(this.ccDestino);
+                detalles.push(this.valorUnitario);
+                valorTotal = this.valorUnitario * this.cantidadSalida;
+                detalles.push(valorTotal);
+                this.detalleInventario.push(detalles);
+                this.articulo = ''; 
+                this.nombreArticulo = '';
+                this.cantidadBodega = '';
+                this.cantidadSalida = '';
+                this.unidadMedida = '';
+                this.bodegaArticulo = '';
+                this.ccArticulo = '';
+                this.cuenta = '';
+                this.cuentaContable = '';
+                this.ccDestino = '';
+                this.valorUnitario = '';
+                this.valorUnitario = '';
+            }
+            else {
+                Swal.fire("Error", "Faltan datos para poder agregar articulo", "error");
+            }
+        },
+
+        eliminarArticulo: function(item) {
+            var i = this.detalleInventario.indexOf( item );
+            
+            if ( i !== -1 ) {
+                this.detalleInventario.splice( i, 1 );
+            }
+        },
+
+        guardar: function() {
+
+            var fecha = document.getElementById('fecha').value;
+            var vigencia = document.getElementById('vigencia').value;
+
+            if (this.tipoMovimiento != '' && this.consecutivo != '' && fecha != '' && vigencia != '' && this.descripcion != '' && this.detalleInventario != '') {
+
+                Swal.fire({
+                    icon: 'question',
+                    title: 'Seguro que quieres guardar?',
+                    showDenyButton: true,
+                    confirmButtonText: 'Guardar',
+                    denyButtonText: 'Cancelar',
+                    }).then((result) => {
+                    if (result.isConfirmed) {
+    
+                        
+                    } 
+                    else if (result.isDenied) {
+                        Swal.fire('Guardar cancelado', '', 'info')
+                    }
+                })  
+            }
+            else {
+                Swal.fire("Error", "Faltan datos para poder realizar el guardado", "error");
+            }
+            
+        },
+
+        redireccionar: function()
+        {
+            location.href = "serv-asigna-novedades.php";
+        },
+    }
+});
