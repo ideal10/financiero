@@ -88,13 +88,14 @@
         $crit1 = "AND medioPago = '$_POST[medioDePago]'";
 	}
 	
-	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'],$fecha);
 	$fechaIni=''.$fecha[3].'-'.$fecha[2].'-'.$fecha[1].'';
 
 	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechafin'],$fechaf);
 	$fechaFin=''.$fechaf[3].'-'.$fechaf[2].'-'.$fechaf[1].'';
 
 	$vigencia = $fecha[3];
+
 
     for($xx=0; $xx<count($_POST['codigo']); $xx++)
     {
@@ -128,14 +129,14 @@
 			$objPHPExcel->getActiveSheet()->getStyle("A$i:Q$i");
 		}
 
-		$sqlr = "SELECT fuente, medio_pago, producto_servicio, seccion_presupuestal, valor FROM ccpetinicialing  WHERE cuenta = '".$_POST['codigo'][$xx]."' AND vigencia='$vigencia' $crit $crit1";
+		$sqlr = "SELECT fuente, medio_pago, producto_servicio, seccion_presupuestal, valor, vigencia_gasto FROM ccpetinicialing  WHERE cuenta = '".$_POST['codigo'][$xx]."' AND vigencia='$vigencia' $crit $crit1";
 		$result = mysqli_query($linkbd, $sqlr);
 		if(mysqli_num_rows($result) > 0){
 			while($row = mysqli_fetch_array($result)){
 
-				$arregloGastos = reporteIngresosCcpet($_POST['codigo'][$xx], $row[3], $row[1], $vigencia, $fechaIni, $fechaFin, $row[0], $row[2]);
+				$arregloGastos = reporteIngresosCcpet($_POST['codigo'][$xx], $row[3], $row[1], $vigencia, $fechaIni, $fechaFin, $row[0], $row[5]);
 
-				$recaudoPorCuenta = generaRecaudoCcpet($_POST['codigo'][$xx],$vigencia,$vigencia,$fechaIni,$fechaFin, $row[0], $row[2], '', $row[3]);
+				$recaudoPorCuenta = generaRecaudoCcpet($_POST['codigo'][$xx],$vigencia,$vigencia,$fechaIni,$fechaFin, $row[0], $row[2], $row[1], $row[3]);
 
 				$totalRecaudoCuenta = $recaudoPorCuenta;
 

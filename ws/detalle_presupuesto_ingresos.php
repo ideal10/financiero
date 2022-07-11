@@ -26,7 +26,7 @@
 
     
 
-    $sqlr = "SELECT fuente, medio_pago, producto_servicio, seccion_presupuestal, valor FROM ccpetinicialing WHERE cuenta = '$cuenta' AND vigencia='$vigencia' $crit $crit1";
+    $sqlr = "SELECT fuente, medio_pago, producto_servicio, seccion_presupuestal, valor, vigencia_gasto FROM ccpetinicialing WHERE cuenta = '$cuenta' AND vigencia='$vigencia' $crit $crit1";
     $result = mysqli_query($linkbd, $sqlr);
     if(mysqli_num_rows($result) > 0){
         $tabla.='<tr>
@@ -65,9 +65,9 @@
                 $medioPago = 'Sin situacion de fondos';
             }
 
-            $arregloGastos = reporteIngresosCcpet($cuenta, $row[3], $row[1], $vigencia, $fechaIni, $fechaFin, $row[0], $row[2]);
+            $arregloGastos = reporteIngresosCcpet($cuenta, $row[3], $row[1], $vigencia, $fechaIni, $fechaFin, $row[0], $row[5]);
 
-			$recaudoPorCuenta = generaRecaudoCcpet($cuenta,$vigencia,$vigencia,$fechaIni,$fechaFin, $row[0], $row[2], '', $row[3]);
+			$recaudoPorCuenta = generaRecaudoCcpet($cuenta,$vigencia,$vigencia,$fechaIni,$fechaFin, $row[0], $row[2], $row[1], $row[3]);
 
             $totalRecaudoCuenta = $recaudoPorCuenta;
 
