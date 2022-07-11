@@ -1,5 +1,6 @@
 <?php
     require '../comun.inc';
+    require '../funciones.inc';
 
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -38,10 +39,7 @@
             
             array_push($destinoSalida, $rowDestinoSalida);
         }
-
-        //Nit empresa
-        
-
+    
         $out['bodegas'] = $bodegas;
         $out['centroCostos'] = $centroCostos;
         $out['destinosSalida'] = $destinoSalida;
@@ -82,7 +80,7 @@
             $codigosSalida[] = $rowComprobanteSalida[0];
         }
 
-        $sqlArticulos = "SELECT codigo, grupoinven, nombre FROM almarticulos WHERE estado = 'S' ";
+        $sqlArticulos = "SELECT codigo, grupoinven, nombre, codunspsc FROM almarticulos WHERE estado = 'S' ";
         $resArticulos = mysqli_query($linkbd, $sqlArticulos);
         while ($rowArticulos = mysqli_fetch_assoc($resArticulos)) {
             $codArticulo = $rowArticulos['grupoinven'].$rowArticulos['codigo'];
@@ -120,8 +118,11 @@
                 $saldoValorTotal = 0;
                 $valorUnitario = 0;
 
-                $sqlGrupoInventario = "SELECT nombre FROM almgrupoinv WHERE codigo = '$rowArticulos[grupoinven]'";
+                $sqlGrupoInventario = "SELECT nombre, concepent FROM almgrupoinv WHERE codigo = '$rowArticulos[grupoinven]'";
                 $rowGrupoInventario = mysqli_fetch_row(mysqli_query($linkbd, $sqlGrupoInventario));
+
+                $sqlCuentaContableArticulo = "SELECT cuenta FROM conceptoscontables_det WHERE codigo = '$rowGrupoInventario[1]' AND tipo = 'AE' AND debito = 'S' ";
+                $rowCuentaContableArticulo = mysqli_fetch_row(mysqli_query($linkbd, $sqlCuentaContableArticulo));
 
                 $sqlArticulosDet = "SELECT unidad FROM almarticulos_det WHERE articulo = '$codArticulo'";
                 $rowArticulosDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulosDet));
@@ -137,6 +138,8 @@
                 array_push($datos, $bodega);
                 array_push($datos, $cc);
                 array_push($datos, round($valorUnitario,2));
+                array_push($datos, $rowArticulos['codunspsc']);
+                array_push($datos, $rowCuentaContableArticulo[0]);
                 array_push($listadoArticulos, $datos);
             }
         }
@@ -170,6 +173,70 @@
 
     if ($action == 'guardar') {
         
+        //Nit entidad
+        $sqlEntidad = "SELECT nit FROM configbasica";
+        $rowEntidad = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntidad));
+
+        $nitEntidad = $rowEntidad[0];
+        $tipoComprobante = '65';
+
+        $usuario = $_SESSION['cedulausu'];
+        $tipoMovimiento = $_POST['tipoMovimiento'];
+        $consecutivo = $_POST['consecutivo'];
+        $vigencia = $_POST['vigencia'];
+        $descripcion = $_POST['descripcion'];
+        $totalSalida = $_POST['totalSalida'];
+        $bodega = $_POST['bodega'];
+
+        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $f);
+		$fecha = $f[3]."-".$f[2]."-".$f[1];
+        //var_dump($_POST['detalles']);
+        $sqlInventarioCabecera = "INSERT INTO almginventario (consec, fecha, tipomov, tiporeg, valortotal, usuario, estado, nombre, bodega1, bodega2, vigenciadoc) VALUES ('$consecutivo', '$fecha', '$tipoMovimiento', '06', $totalSalida, '$usuario', 'S', '$descripcion', '$bodega', '$bodega', '$vigencia')";
+        mysqli_query($linkbd, $sqlInventarioCabecera);        
+
+        $sqlCabeceraContabilidad = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$consecutivo', '$tipoComprobante', '$fecha', '$descripcion', $totalSalida, $totalSalida, $totalSalida, 0, 'S')";
+        mysqli_query($linkbd, $sqlCabeceraContabilidad);
+        
+        for($x = 0; $x < count($_POST["detalles"]); $x++) {
+            
+            //Inicializa variables
+            $codigoArticulo = '';
+            $unspsc = '';
+            $cantidadSalida = '';
+            $valorUnitario = '';
+            $valorTotal = '';
+            $unidad = '';
+            $bodega = '';
+            $codigoCuentaContable = '';
+            $centroCostosArticulo = '';
+            $cuentaContableArticulo = '';
+
+            //Rellena variable
+            $codigoArticulo = $_POST['detalles'][$x][0];
+            $unspsc = $_POST['detalles'][$x][12];
+            $cantidadSalida = $_POST['detalles'][$x][3];
+            $valorUnitario = $_POST['detalles'][$x][10];
+            $valorTotal = $_POST['detalles'][$x][11];
+            $unidad = $_POST['detalles'][$x][4];
+            $bodega = $_POST['detalles'][$x][5];
+            $codigoCuentaContable = $_POST['detalles'][$x][7];
+            $centroCostosArticulo = $_POST['detalles'][$x][6];
+            $cuentaContableArticulo = $_POST['detalles'][$x][13];
+
+            $sqlInventarioDetalles = "INSERT INTO almginventario_det (codigo, unspsc, codart, cantidad_salida, valorunit, valortotal, unidad, tipomov, tiporeg, bodega, codcuentacre, cc, concepto) VALUES ('$consecutivo', '$unspsc', '$codigoArticulo', $cantidadSalida, $valorUnitario, $valorTotal, '$unidad', '$tipoMovimiento', '06', '$bodega', '$codigoCuentaContable', '$centroCostosArticulo', '$cuentaContableArticulo')";
+            mysqli_query($linkbd, $sqlInventarioDetalles);
+
+
+            //ComprobanteDebito
+            $sqlDetallesContabilidad = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo, bodega_ubicacion) VALUES ('$tipoComprobante $consecutivo', '$codigoCuentaContable', '$nitEntidad', '$centroCostosArticulo', '$descripcion', $valorTotal, 0, '1', '$vigencia', '$tipoComprobante', '$consecutivo', '$codigoArticulo', '$cantidadSalida', '$bodega')";
+            mysqli_query($linkbd, $sqlDetallesContabilidad);
+
+            //ComprobanteCredito
+            $sqlDetallesContabilidad = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo, bodega_ubicacion) VALUES ('$tipoComprobante $consecutivo', '$cuentaContableArticulo', '$nitEntidad', '$centroCostosArticulo', '$descripcion', 0, $valorTotal, '1', '$vigencia', '$tipoComprobante', '$consecutivo', '$codigoArticulo', '$cantidadSalida', '$bodega')";
+            mysqli_query($linkbd, $sqlDetallesContabilidad);
+        }
+
+        $out['insertaBien'] = true;
     }
 
     header("Content-type: application/json");

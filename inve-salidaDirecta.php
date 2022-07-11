@@ -164,7 +164,6 @@
                         <td>
                             <select name="tipoMovimiento" id="tipoMovimiento" v-model="tipoMovimiento" class="centrarSelect" style="width: 98%;" v-on:change="buscaConsecutivo">
 								<option class="aumentarOption" v-bind:value = "2">1 - Salida</option>
-								<option class="aumentarOption" v-bind:value = "4">2 - Reversión de Salida</option>
                             </select>
                         </td>
 
@@ -274,7 +273,7 @@
 					<tr>
 						<td class="tamano01" style="width: 8%;">Cuenta contable: </td>
                         <td style="width: 15%;">
-                            <input type="text" name='cuentaContable' id='cuentaContable' v-model='cuentaContable' style="width: 100%; height: 30px; text-align:center;" class="colordobleclik" v-on:dblclick="ventanaCuentaContable">
+                            <input type="text" name='cuentaContable' id='cuentaContable' v-model='cuentaContable' style="width: 100%; height: 30px; text-align:center;" class="colordobleclik" v-on:dblclick="ventanaCuentaContable" readonly>
 							<input type="hidden" name="cuenta" id="cuenta" v-model="cuenta">
                         </td>
 

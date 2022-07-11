@@ -29,6 +29,8 @@ var app = new Vue({
         ccArticulo: '',
         bodegaArticulo: '',
         valorUnitario: '',
+        codunspsc: '',
+        cuentaContableArticulo: '',
         error: '',
         loading: false,
     },
@@ -101,6 +103,9 @@ var app = new Vue({
             this.ccArticulo = articulo[6];
             this.bodegaArticulo = articulo[5];
             this.valorUnitario = articulo[7];
+            this.codunspsc = articulo[8];
+            this.cuentaContableArticulo = articulo[9];
+            this.ccDestino = articulo[6];
         },
 
         validaCantidadSalida: function() {
@@ -184,6 +189,8 @@ var app = new Vue({
                 && this.cuentaContable != '' 
                 && this.cuenta != '' 
                 && this.ccDestino != ''
+                && this.codunspsc != ''
+                && this.cuentaContableArticulo != ''
             ) {
               
                 var detalles = [];
@@ -200,7 +207,10 @@ var app = new Vue({
                 detalles.push(this.ccDestino);
                 detalles.push(this.valorUnitario);
                 valorTotal = this.valorUnitario * this.cantidadSalida;
+                valorTotal = Math.round((valorTotal + Number.EPSILON) * 100) / 100;
                 detalles.push(valorTotal);
+                detalles.push(this.codunspsc);
+                detalles.push(this.cuentaContableArticulo);
                 this.detalleInventario.push(detalles);
                 this.articulo = ''; 
                 this.nombreArticulo = '';
@@ -214,6 +224,8 @@ var app = new Vue({
                 this.ccDestino = '';
                 this.valorUnitario = '';
                 this.valorUnitario = '';
+                this.codunspsc = '';
+                this.cuentaContableArticulo = '';
             }
             else {
                 Swal.fire("Error", "Faltan datos para poder agregar articulo", "error");
@@ -244,7 +256,50 @@ var app = new Vue({
                     }).then((result) => {
                     if (result.isConfirmed) {
     
+                        var totalSalida = 0;
+                        var formData = new FormData();
                         
+                        formData.append("tipoMovimiento", this.tipoMovimiento);
+                        formData.append("consecutivo", this.consecutivo);
+                        formData.append("fecha", document.getElementById('fecha').value);
+                        formData.append("vigencia", document.getElementById('vigencia').value);
+                        formData.append("descripcion", this.descripcion);
+                        formData.append("bodega", this.bodega);
+                        
+                        for(let i=0; i <= this.detalleInventario.length-1; i++) {
+
+                            const val = Object.values(this.detalleInventario[i]).length-1;
+    
+                            for(let x = 0; x <= val; x++) {
+                                formData.append("detalles["+i+"][]", Object.values(this.detalleInventario[i])[x]);
+                            }
+
+                            totalSalida += this.detalleInventario[i][11];
+                        }
+
+                        formData.append("totalSalida", totalSalida);
+
+                        axios.post('vue/inve-salidaDirecta.php?action=guardar', formData)
+                        .then((response) => {
+                            if(response.data.insertaBien){
+                                //this.loading = false;
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Se ha guardado con exito',
+                                    showConfirmButton: false,
+                                    timer: 1500
+                                }).then((response) => {
+                                    app.redireccionar();
+                                });
+                            }
+                            else {
+                                Swal.fire(
+                                    'Error!',
+                                    'No se pudo guardar.',
+                                    'error'
+                                );
+                            }
+                        });
                     } 
                     else if (result.isDenied) {
                         Swal.fire('Guardar cancelado', '', 'info')
@@ -259,7 +314,7 @@ var app = new Vue({
 
         redireccionar: function()
         {
-            location.href = "serv-asigna-novedades.php";
+            location.href = "inve-salidaDirecta.php";
         },
     }
 });
