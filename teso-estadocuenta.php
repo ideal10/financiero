@@ -701,12 +701,26 @@
 									$sqlrfd="SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
 									$resfd=mysql_query($sqlrfd,$linkbd);
 									$rowfd=mysql_fetch_row($resfd);
-									if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
+									/* if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
 									elseif($rowfd[22]!="0000-00-00"){$ulfedes01=$rowfd[22];}
 									elseif($rowfd[20]!="0000-00-00"){$ulfedes01=$rowfd[20];}
 									elseif($rowfd[12]!="0000-00-00"){$ulfedes01=$rowfd[12];}
 									elseif($rowfd[10]!="0000-00-00"){$ulfedes01=$rowfd[10];}
-									else {$ulfedes01=$rowfd[8];}
+									else {$ulfedes01=$rowfd[8];} */
+
+									if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
+									elseif($rowfd[23]!="0000-00-00"){$ulfedes01=$rowfd[23];}
+									elseif($rowfd[22]!="0000-00-00"){$ulfedes01=$rowfd[22];}
+									elseif($rowfd[21]!="0000-00-00"){$ulfedes01=$rowfd[21];}
+									elseif($rowfd[20]!="0000-00-00"){$ulfedes01=$rowfd[20];}
+									elseif($rowfd[19]!="0000-00-00"){$ulfedes01=$rowfd[19];}
+									elseif($rowfd[12]!="0000-00-00"){$ulfedes01=$rowfd[12];}
+									elseif($rowfd[11]!="0000-00-00"){$ulfedes01=$rowfd[11];}
+									elseif($rowfd[10]!="0000-00-00"){$ulfedes01=$rowfd[10];}
+									elseif($rowfd[9]!="0000-00-00"){$ulfedes01=$rowfd[9];}
+									elseif($rowfd[8]!="0000-00-00"){$ulfedes01=$rowfd[8];}
+									else {$ulfedes01=$rowfd[7];}
+
 									ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", date('d/m/Y',strtotime($ulfedes01)),$fechafd);
 									$fechainiciocobro=$fecha[2];
 									$vigenciacobro=$fecha[3];
@@ -745,12 +759,26 @@
 									$sqlrfd="SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
 									$resfd=mysql_query($sqlrfd,$linkbd);
 									$rowfd=mysql_fetch_row($resfd);
-									if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
+									/* if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
 									elseif($rowfd[22]!="0000-00-00"){$ulfedes01=$rowfd[22];}
 									elseif($rowfd[20]!="0000-00-00"){$ulfedes01=$rowfd[20];}
 									elseif($rowfd[12]!="0000-00-00"){$ulfedes01=$rowfd[12];}
 									elseif($rowfd[10]!="0000-00-00"){$ulfedes01=$rowfd[10];}
-									else {$ulfedes01=$rowfd[8];}
+									else {$ulfedes01=$rowfd[8];} */
+
+									if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
+									elseif($rowfd[23]!="0000-00-00"){$ulfedes01=$rowfd[23];}
+									elseif($rowfd[22]!="0000-00-00"){$ulfedes01=$rowfd[22];}
+									elseif($rowfd[21]!="0000-00-00"){$ulfedes01=$rowfd[21];}
+									elseif($rowfd[20]!="0000-00-00"){$ulfedes01=$rowfd[20];}
+									elseif($rowfd[19]!="0000-00-00"){$ulfedes01=$rowfd[19];}
+									elseif($rowfd[12]!="0000-00-00"){$ulfedes01=$rowfd[12];}
+									elseif($rowfd[11]!="0000-00-00"){$ulfedes01=$rowfd[11];}
+									elseif($rowfd[10]!="0000-00-00"){$ulfedes01=$rowfd[10];}
+									elseif($rowfd[9]!="0000-00-00"){$ulfedes01=$rowfd[9];}
+									elseif($rowfd[8]!="0000-00-00"){$ulfedes01=$rowfd[8];}
+									else {$ulfedes01=$rowfd[7];}
+
 									ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", date('d/m/Y',strtotime($ulfedes01)),$fechafd);
 									$fechainiciocobro=$fecha[2];
 									$vigenciacobro=$fecha[3];
@@ -816,12 +844,28 @@
 														$sqlrfd="SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
 														$resfd=mysql_query($sqlrfd,$linkbd);
 														$rowfd=mysql_fetch_row($resfd);
-														if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
+														/* if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
 														elseif($rowfd[22]!="0000-00-00"){$ulfedes01=$rowfd[22];}
 														elseif($rowfd[20]!="0000-00-00"){$ulfedes01=$rowfd[20];}
 														elseif($rowfd[12]!="0000-00-00"){$ulfedes01=$rowfd[12];}
 														elseif($rowfd[10]!="0000-00-00"){$ulfedes01=$rowfd[10];}
-														else {$ulfedes01=$rowfd[8];}
+														else {$ulfedes01=$rowfd[8];} */
+
+
+														if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
+														elseif($rowfd[23]!="0000-00-00"){$ulfedes01=$rowfd[23];}
+														elseif($rowfd[22]!="0000-00-00"){$ulfedes01=$rowfd[22];}
+														elseif($rowfd[21]!="0000-00-00"){$ulfedes01=$rowfd[21];}
+														elseif($rowfd[20]!="0000-00-00"){$ulfedes01=$rowfd[20];}
+														elseif($rowfd[19]!="0000-00-00"){$ulfedes01=$rowfd[19];}
+														elseif($rowfd[12]!="0000-00-00"){$ulfedes01=$rowfd[12];}
+														elseif($rowfd[11]!="0000-00-00"){$ulfedes01=$rowfd[11];}
+														elseif($rowfd[10]!="0000-00-00"){$ulfedes01=$rowfd[10];}
+														elseif($rowfd[9]!="0000-00-00"){$ulfedes01=$rowfd[9];}
+														elseif($rowfd[8]!="0000-00-00"){$ulfedes01=$rowfd[8];}
+														else {$ulfedes01=$rowfd[7];}
+
+
 														ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", date('d/m/Y',strtotime($ulfedes01)),$fechafd);
 														$fechainiciocobro=$fecha[2];
 														$vigenciacobro=$fecha[3];
@@ -920,12 +964,25 @@
 														$sqlrfd="SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
 														$resfd=mysql_query($sqlrfd,$linkbd);
 														$rowfd=mysql_fetch_row($resfd);
-														if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
+														/* if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
 														elseif($rowfd[22]!="0000-00-00"){$ulfedes01=$rowfd[22];}
 														elseif($rowfd[20]!="0000-00-00"){$ulfedes01=$rowfd[20];}
 														elseif($rowfd[12]!="0000-00-00"){$ulfedes01=$rowfd[12];}
 														elseif($rowfd[10]!="0000-00-00"){$ulfedes01=$rowfd[10];}
-														else {$ulfedes01=$rowfd[8];}
+														else {$ulfedes01=$rowfd[8];} */
+
+														if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
+														elseif($rowfd[23]!="0000-00-00"){$ulfedes01=$rowfd[23];}
+														elseif($rowfd[22]!="0000-00-00"){$ulfedes01=$rowfd[22];}
+														elseif($rowfd[21]!="0000-00-00"){$ulfedes01=$rowfd[21];}
+														elseif($rowfd[20]!="0000-00-00"){$ulfedes01=$rowfd[20];}
+														elseif($rowfd[19]!="0000-00-00"){$ulfedes01=$rowfd[19];}
+														elseif($rowfd[12]!="0000-00-00"){$ulfedes01=$rowfd[12];}
+														elseif($rowfd[11]!="0000-00-00"){$ulfedes01=$rowfd[11];}
+														elseif($rowfd[10]!="0000-00-00"){$ulfedes01=$rowfd[10];}
+														elseif($rowfd[9]!="0000-00-00"){$ulfedes01=$rowfd[9];}
+														elseif($rowfd[8]!="0000-00-00"){$ulfedes01=$rowfd[8];}
+														else {$ulfedes01=$rowfd[7];}
 														ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", date('d/m/Y',strtotime($ulfedes01)),$fechafd);
 														$fechainiciocobro=$fecha[2];
 														$vigenciacobro=$fecha[3];
@@ -1006,12 +1063,26 @@
 										$sqlrfd="SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
 										$resfd=mysql_query($sqlrfd,$linkbd);
 										$rowfd=mysql_fetch_row($resfd);
-										if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
+										/* if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
 										elseif($rowfd[22]!="0000-00-00"){$ulfedes01=$rowfd[22];}
 										elseif($rowfd[20]!="0000-00-00"){$ulfedes01=$rowfd[20];}
 										elseif($rowfd[12]!="0000-00-00"){$ulfedes01=$rowfd[12];}
 										elseif($rowfd[10]!="0000-00-00"){$ulfedes01=$rowfd[10];}
-										else {$ulfedes01=$rowfd[8];}
+										else {$ulfedes01=$rowfd[8];} */
+
+										if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
+										elseif($rowfd[23]!="0000-00-00"){$ulfedes01=$rowfd[23];}
+										elseif($rowfd[22]!="0000-00-00"){$ulfedes01=$rowfd[22];}
+										elseif($rowfd[21]!="0000-00-00"){$ulfedes01=$rowfd[21];}
+										elseif($rowfd[20]!="0000-00-00"){$ulfedes01=$rowfd[20];}
+										elseif($rowfd[19]!="0000-00-00"){$ulfedes01=$rowfd[19];}
+										elseif($rowfd[12]!="0000-00-00"){$ulfedes01=$rowfd[12];}
+										elseif($rowfd[11]!="0000-00-00"){$ulfedes01=$rowfd[11];}
+										elseif($rowfd[10]!="0000-00-00"){$ulfedes01=$rowfd[10];}
+										elseif($rowfd[9]!="0000-00-00"){$ulfedes01=$rowfd[9];}
+										elseif($rowfd[8]!="0000-00-00"){$ulfedes01=$rowfd[8];}
+										else {$ulfedes01=$rowfd[7];}
+
 										ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", date('d/m/Y',strtotime($ulfedes01)),$fechafd);
 										$fechainiciocobro=$fecha[2];
 										$vigenciacobro=$fecha[3];
