@@ -87,10 +87,9 @@
 					{
 						echo 
 						"<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" "; 
-						if ($r[2]=='C')
-						{
-							echo" onClick=\"javascript:ponprefijo('$r[0]','$r[1]')\"";
-						} 
+						
+						echo" onClick=\"javascript:ponprefijo('$r[0]','$r[1]')\"";
+						 
 						echo"
 						<td></td>
 						<td>$i</td>
