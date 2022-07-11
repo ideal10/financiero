@@ -971,7 +971,7 @@
 			$cuentaClasificadora = '';
 		}
 
-		if($_POST['cuenta'] != ''){
+		if($_POST['cuenta'] != '' && $_POST['fuente'] != ''){
 			$sqlrFuente = "SELECT fuente FROM ccpetinicialing WHERE cuenta = '".$_POST['cuenta']."' "; 
 			$respFuente = mysqli_query($linkbd, $sqlrFuente);
 			$cantFuente = mysqli_num_rows($respFuente);
