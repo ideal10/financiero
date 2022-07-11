@@ -1845,7 +1845,7 @@ function buscaNombreFuenteCCPET($codigo)
 
 	if($valor2 == '')
 	{
-		$sqlr = "select nombre from ccpet_fuentes_cuipo where codigo_fuente='$fuente'";
+		$sqlr = "select nombre from ccpet_fuentes_cuipo where codigo_fuente='$codigo'";
 		$res  =mysqli_query($conexion,$sqlr);
 		while($r=mysqli_fetch_row($res))
 		{

@@ -64,8 +64,21 @@
                 document.form2.submit();
             }
         </script>
+
+        <style>
+            label{
+                font-size:13px;
+            }
+
+            input{
+                height: calc(1em + 0.6rem + 0.5px) !important; 
+                font-size: 14px !important; 
+                margin-top: 4px !important;
+            }
+        </style>
     </head>
     <body>
+        <div class="loading" id="divcarga"><span>Cargando...</span></div>
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <table>
@@ -82,83 +95,124 @@
 				</td>
         	</tr>
 		</table>
-        <div class="row" style="margin: 5px 4px 0px">
-            <div class="col-12">
+        
                 <form name="form2" method="post">
-                    <div class="loading" id="divcarga"><span>Cargando...</span></div>
+                    
                     <input type="hidden" name="oculto" value="<?php echo $_POST['oculto'] ?>">
 
-                <div class="row" style="border-radius:2px; background-color: #E1E2E2; ">
+                    <div class="row" style="margin: 1px 10px 0px;">
+                        <div class="col-12">
+                            <div class="row" style="border-radius:2px; background-color: #E1E2E2;">
+                                <div class="col-md-2" style="display: grid; align-content:center;">
+                                    <label for="" style="margin-bottom: 0;">Secci&oacute;n Presupuestal: </label>
+                                </div>
+                                <div class="col-md-2" style="padding: 4px">
 
-                    <div class="col-md-1" style="display: grid; align-content:center;">
-                        <label for="" style="margin-bottom: 0; font-weight: bold">Fecha ini: </label>
-                    </div>
-                    <div class="col-2 container--crear__datos container row">
-                        <div class="col-9">
-                            <input type="text" name="fecha" value="<?php echo @$_POST['fecha']; ?>" class="form-control imput--fecha" aria-describedby="basic-addon1" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" style = "margin-top:5px;">
-                        </div>
-                        <div class="col-2">
-                            <a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario">
-                            <img src="imagenes/calendario04.png" style="width:30px; padding-top:5px;padding-left: -5px;"/></a>
-                        </div>
-                    </div>
-                    
-                    <div class="col-md-1" style="display: grid; align-content:center;">
-                        <label for="" style="margin-bottom: 0; font-weight: bold">Fecha fin: </label>
-                    </div>
-                    <div class="col-2 container--crear__datos container row">
-                        <div class="col-9">
-                            <input type="text" name="fechafin" value="<?php echo @$_POST['fechafin']; ?>" class="form-control imput--fecha" aria-describedby="basic-addon1" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" style = "margin-top:5px;">
-                        </div>
-                        <div class="col-2">
-                            <a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario">
-                            <img src="imagenes/calendario04.png" style="width:30px; padding-top:5px;padding-left: -5px;"/></a>
-                        </div>
-                    </div>
+                                    <select name="unidadEjecutora" id="unidadEjecutora" style="font-size: 10px; margin-top:4px" class="form-control select" onChange="validar()" onKeyUp="return tabular(event,this)">
+                                        <option value=''>Todos</option>
+                                        <?php
+                                            $sqlr = "select *from pptoseccion_presupuestal where estado='S'";
+                                            $res = mysqli_query($linkbd, $sqlr);
+                                            while ($row = mysqli_fetch_row($res))
+                                            {
+                                                echo "<option value=$row[0] ";
+                                                $i=$row[0];
+                                                if($i==$_POST['unidadEjecutora'])
+                                                {
+                                                    echo "SELECTED";
+                                                }
+                                                echo ">".$row[0]." - ".$row[2]."</option>";	 	 
+                                            }
+                                        ?>
+                                    </select>
+                                </div>
+                                <div class="col-md-1" style="display: grid; align-content:center;">
+                                    <label for="" style="margin-bottom: 0;">Medio pago: </label>
+                                </div>
+                                <div class="col-md-1" style="padding: 4px">
 
+                                    <select name="medioDePago" id="medioDePago" style="font-size: 10px; margin-top:4px" class="form-control select" onChange="validar()" onKeyUp="return tabular(event,this)">
+                                        <option value=''>Todos</option>
+                                        <option value='CSF' <?php if($_POST['medioDePago']=='CSF') echo "SELECTED"; ?>>CSF</option>
+                                        <option value='SSF' <?php if($_POST['medioDePago']=='SSF') echo "SELECTED"; ?>>SSF</option>
+                                    </select>
 
-                    <div class="col-md-1" style="display: grid; align-content:center;">
-                        <label for="" style="margin-bottom: 0; font-weight: bold">Unidad: </label>
-                    </div>
-                    <div class="col-md-1" style="padding: 4px">
-                        <select name="unidadEjecutora" id="unidadEjecutora" style="width:85%;" class="form-control select" onChange="validar()" onKeyUp="return tabular(event,this)">
-                            <option value=''>Todos</option>
-				            <?php
-                                $sqlr = "select *from pptouniejecu where estado='S'";
-                                $res = mysqli_query($linkbd, $sqlr);
-                                while ($row = mysqli_fetch_row($res))
-                                {
-                                    echo "<option value=$row[0] ";
-                                    $i=$row[0];
-                                    if($i==$_POST['unidadEjecutora'])
-                                    {
-                                        echo "SELECTED";
-                                    }
-                                    echo ">".$row[0]." - ".$row[1]."</option>";	 	 
-                                }
-				            ?>
-			            </select>
-                    </div>
-                    <div class="col-md-2" style="display: grid; align-content:center;">
-                        <label for="" style="margin-bottom: 0; font-weight: bold">Medio de pago: </label>
-                    </div>
-                    <div class="col-md-1" style="padding: 4px">
-                        <select name="medioDePago" id="medioDePago" style="width:85%;" class="form-control select" onChange="validar()" onKeyUp="return tabular(event,this)">
-                            <option value=''>Todos</option>
-                            <option value='CSF' <?php if($_POST['medioDePago']=='CSF') echo "SELECTED"; ?>>CSF</option>
-                            <option value='SSF' <?php if($_POST['medioDePago']=='SSF') echo "SELECTED"; ?>>SSF</option>
-			            </select>
-                    </div>
+                                </div>
 
-                    <div class="col-md-1" style="display: grid; align-content:center;">
-                        <button type="button" class="btn btn-primary" name="Generar" id="Generar" onClick="generarEjecucion()">
-                        Generar
-                        </button>
+                                <div class="col-md-2" style="display: grid; align-content:center;">
+                                    <label for="" style="margin-bottom: 0; ">Vigencia del gasto: </label>
+                                </div>
+                                <div class="col-md-2" style="padding: 4px">
+                                    <select name = "selectVigenciaGasto"  id = "selectVigenciaGasto" onChange="validar()" class="form-control select" style = "font-size: 10px; margin-top:4px">
+                                        <option value=''>Todas</option>
+                                        <?php
+                                            $sqlr = "select *from ccpet_vigenciadelgasto ";
+                                            $res = mysqli_query($linkbd, $sqlr);
+                                            while ($row = mysqli_fetch_row($res))
+                                            {
+                                                echo "<option value=$row[1] ";
+                                                $i=$row[1];
+                                                if($i==$_POST['selectVigenciaGasto'])
+                                                {
+                                                    echo "SELECTED";
+                                                }
+                                                echo ">".$row[1]." - ".$row[2]."</option>";	 	 
+                                            }
+                                        ?>
+                                    </select>
+                                </div>
+
+                                <!-- <div class="col-md-1" style="display: grid; align-content:center;">
+                                    <label for="" style="margin-bottom: 0;">Vigencia: </label>
+                                </div>
+                                <div class="col-md-1" style="display: grid; align-content:center;">
+                                    <select v-model="vigencia" style="width:100%" v-on:Change="cambiaCriteriosBusqueda" class="form-control" style = "font-size: 10px; margin-top:4px">
+                                        
+                                        <option v-for="year in years" :value="year[0]">{{ year[0] }}</option>
+                                    </select>
+                                </div> -->
+
+                            </div>
+
+                            <div class="row" style="border-radius:2px; background-color: #E1E2E2; ">
+                                <div class="col-md-2" style="display: grid; align-content:center;">
+                                    <label for="" style="margin-bottom: 0;">Fecha inicial:</label>
+                                </div>
+                                <div class="col-md-2" style="padding: 1px">
+                                    <div class="row">
+                                        <div class="col-md-8" style="padding: 1px; margin-left: 15px;">
+                                            <input type="text" id="fc_1198971545" name="fechaini" value = "<?php echo $_POST['fechaini']; ?>" class="form-control input" title="DD/MM/YYYY" onChange = ""  placeholder="DD/MM/YYYY">
+                                        </div>
+                                        <div class="col-md-2" style="padding: 2px; padding-top: 8px">
+                                            <a href="#" onClick="displayCalendarFor('fc_1198971545'); ocultarTabla()" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
+                                        </div>
+                                    </div>
+                                    
+                                </div>
+
+                                <div class="col-md-1" style="display: grid; align-content:center;">
+                                    <label for="" style="margin-bottom: 0;">Fecha Final:</label>
+                                </div>
+                                <div class="col-md-2" style="padding: 1px">
+                                    <div class="row">
+                                        <div class="col-md-8" style="padding: 1px; margin-left: 15px;">
+                                            <input type="text" id="fc_1198971546" name="fechafin" class="form-control input" value = "<?php echo $_POST['fechafin']; ?>" title="DD/MM/YYYY" onChange = "" placeholder="DD/MM/YYYY">
+                                        </div>
+                                        <div class="col-md-2" style="padding: 2px; padding-top: 8px">
+                                            <a href="#" onClick="displayCalendarFor('fc_1198971546'); ocultarTabla()" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
+                                        </div>
+                                    </div>
+                                    
+                                </div>
+                                <div class="col-md-2">
+                                    <button type="button" class="btn btn-success btn-sm" onClick="generarEjecucion()">Generar</button>
+                                </div>
+
+                            </div>
+                        </div>
                     </div>
-                </div>
-            </div>
-        </div>
-        <div class="subpantalla" style="height:450px; width:99.6%; padding:10px !important; background-color: white;">
+                
+            <div class="subpantalla" style="height:420px; width:99.6%; padding:10px !important; background-color: white;">
             <table v-if="show_table_search" class="table table-hover">
                 <thead >
                     <tr style="font-size: 90%; background-color: #2ECCFA; ">
@@ -188,7 +242,7 @@
                             $vigencia = '';
                             $critinv2 = '';
 
-                            preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+                            preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'],$fecha);
 					        $fechaIni=''.$fecha[3].'-'.$fecha[2].'-'.$fecha[1].'';
 
                             preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechafin'],$fechaf);
@@ -197,6 +251,7 @@
                             $vigencia = $fecha[3];
 
                             $sql = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1 AND version='$maxVersion' ORDER BY id ASC";
+                            
                             $res = mysqli_query($linkbd, $sql);
                             $i = 0;
                 
@@ -219,8 +274,13 @@
                                 {
                                     $_POST['unidadEjecutora'] = '%';
                                 }
+                                
+                                if($_POST['selectVigenciaGasto'] == '')
+                                {
+                                    $_POST['selectVigenciaGasto'] = '%';
+                                }
 
-                                $arregloGastos = reporteIngresosCcpet($rubro, $_POST['unidadEjecutora'], $_POST['medioDePago'], $vigencia, $fechaIni, $fechaFin);
+                                $arregloGastos = reporteIngresosCcpet($rubro, $_POST['unidadEjecutora'], $_POST['medioDePago'], $vigencia, $fechaIni, $fechaFin, '%', $_POST['selectVigenciaGasto']);
 
                                 $recaudoPorCuenta = generaRecaudoCcpet($row[0],$vigencia,$vigencia,$fechaIni,$fechaFin);
 
