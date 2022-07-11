@@ -415,7 +415,7 @@ document.form2.submit();
   			switch($_POST[tiporec]){	 	 
 	  			case 3: ///*****************otros recaudos *******************
 	  		 		$_POST[trec]='OTROS RECAUDOS';	 
-  					$sqlr="select *from tesosinreciboscajasp_det where tesosinreciboscajasp_det.id_recibos=$_POST[idrecaudo] ";
+  					$sqlr="select *from tesosinreciboscajasp_det where tesosinreciboscajasp_det.id_recibos=$_POST[idcomp] ";
  //echo $sqlr;
 		 			$_POST[dcoding]= array(); 		 
 		 			$_POST[dncoding]= array(); 		 
