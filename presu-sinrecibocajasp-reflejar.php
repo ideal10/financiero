@@ -1,4 +1,4 @@
-<?php
+	<?php
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
@@ -498,64 +498,51 @@ if($_POST[oculto]=='2')
 	switch($_POST[tiporec]) 
   	 {	  
 	  case 3: //**************OTROS RECAUDOS
-	
-    $sqlr="delete from pptocomprobante_cab where numerotipo=$_POST[idcomp] and tipo_comp='18' ";
-	  mysql_query($sqlr,$linkbd);
-	    $sqlr="delete from pptocomprobante_det where  numerotipo=$_POST[idcomp] and tipo_comp='18'";
-		//echo $sqlr;
-		mysql_query($sqlr,$linkbd);
+	    
 		$sqlr="delete from pptosinrecibocajaspppto where idrecibo=$_POST[idcomp]";
 		//echo $sqlr;		
 		mysql_query($sqlr,$linkbd);
- 	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
-	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
-//***busca el consecutivo del comprobante contable
-	$consec=$_POST[idcomp];
-//***cabecera comprobante
-	  $sqlr="insert into  pptocomprobante_cab (numerotipo,tipo_comp,fecha,concepto,vigencia,total_debito,total_credito,diferencia,estado) values($consec,18,'$fechaf','INGRESOS PROPIOS',$_POST[vigencia],0,0,0,'$_POST[estadoc]')";
-	 	  mysql_query($sqlr,$linkbd);
-	$idcomp=$consec;
-	 echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Ingreso Propio con Exito <img src='imagenes/confirm.png'><script></script></center></td></tr></table>";
-//	echo "<input type='hidden' name='ncomp' value='$idcomp'>";
+ 		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+		//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
+		//***busca el consecutivo del comprobante contable
+		$consec=$_POST[idcomp];
 		
-		  $sqlr="delete from pptosinrecibocajaspppto where idrecibo=$consec ";
-			 mysql_query($sqlr,$linkbd);	
-	//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-	for($x=0;$x<count($_POST[dcoding]);$x++)
-	 {
-		 //***** BUSQUEDA INGRESO ********
-		$sqlri="Select * from tesoingresos_det where codigo='".$_POST[dcoding][$x]."' and vigencia=$vigusu";
-	 	$resi=mysql_query($sqlri,$linkbd);
-		//	echo "$sqlri <br>";	    
-		while($rowi=mysql_fetch_row($resi))
-		 {
-			if($rowi[6]!="")
-		    {
-	    //**** busqueda cuenta presupuestal*****
-		 $porce=$rowi[5];
-		 $valorcred=$_POST[dvalores][$x]*($porce/100);
-		 $valordeb=0;
-			   //*****inserta del concepto contable  
-			   //***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
-			 $sqlrpto="Select * from pptocuentas where estado='S' and cuenta='".$rowi[6]."' and vigencia=$vigusu";
-		 	 $respto=mysql_query($sqlrpto,$linkbd);	  
-			 //echo "con: $sqlrpto <br>";	      
-			$rowpto=mysql_fetch_row($respto);			
-			$vi=$_POST[dvalores][$x]*($porce/100);
-			$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
-			//mysql_query($sqlr,$linkbd);	
-			//****creacion documento presupuesto ingresos		
-	  $sqlr="insert into pptosinrecibocajaspppto (cuenta,idrecibo,valor,vigencia,productoservicio,medio_pago) values('$rowi[6]',$consec,$vi,'".$vigusu."', '$rowi[7]', 'CSF')";
-	  mysql_query($sqlr,$linkbd);	
-	  $sqlr="insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,tipomovimiento,uniejecutora,doc_receptor,fecha) values('".$rowi[6]."','".$_POST[tercero]."','INGRESO PROPIO',".$vi.",0,'$_POST[estadoc]','$_POST[vigencia]',18,'$consec',1,'','','$fechaf')";
-	  mysql_query($sqlr,$linkbd); 		
-			//echo "ppt:$sqlr";
-			//************ FIN MODIFICACION PPTAL		
-			}
-		 }
-	}		
-	   break;
+		$idcomp=$consec;
+	 	echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Ingreso Propio con Exito <img src='imagenes/confirm.png'><script></script></center></td></tr></table>";
+		//	echo "<input type='hidden' name='ncomp' value='$idcomp'>";
+		
+		$sqlr="delete from pptosinrecibocajaspppto where idrecibo=$consec ";
+		mysql_query($sqlr,$linkbd);	
+		//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
+		for($x=0;$x<count($_POST[dcoding]);$x++)
+	 	{
+		 	//***** BUSQUEDA INGRESO ********
+			$sqlri="Select * from tesoingresos_det where codigo='".$_POST[dcoding][$x]."' and vigencia=$vigusu";
+	 		$resi=mysql_query($sqlri,$linkbd);
+			//	echo "$sqlri <br>";	    
+			while($rowi=mysql_fetch_row($resi))
+		 	{
+				if($rowi[6]!="")
+				{
+	    			//**** busqueda cuenta presupuestal*****
+					$porce=$rowi[5];
+					$valorcred=$_POST[dvalores][$x]*($porce/100);
+					$valordeb=0;
+							
+					$vi=$_POST[dvalores][$x]*($porce/100);
+					
+					//mysql_query($sqlr,$linkbd);	
+					//****creacion documento presupuesto ingresos		
+	  				$sqlr="insert into pptosinrecibocajaspppto (cuenta,idrecibo,valor,vigencia,fuente,productoservicio,medio_pago) values('$rowi[6]',$consec,$vi,'".$vigusu."','$rowi[10]', '$rowi[7]', 'CSF')";//echo $sqlr;
+					mysql_query($sqlr,$linkbd);	
+					 		
+					//echo "ppt:$sqlr";
+					//************ FIN MODIFICACION PPTAL		
+				}
+		 	}
+		}		
+	   	break;
 	   //********************* INDUSTRIA Y COMERCIO
 	} //*****fin del switch
 	}//***bloqueo
