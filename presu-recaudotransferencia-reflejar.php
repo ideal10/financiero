@@ -517,28 +517,19 @@ $check3='checked';
 		?> 
 	   </table></div>
 	  <?php
-if($_POST[oculto]=='2')
-{
-	$linkbd=conectar_bd();
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
-	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
-	$sqlr="DELETE from pptocomprobante_cab where numerotipo='$_POST[idcomp]' and tipo_comp='19'";
-	mysql_query($sqlr,$linkbd);
-	//***busca el consecutivo del comprobante contable
-	$consec=$_POST[idcomp];	
-	//***cabecera comprobante
-	$sqlr="INSERT into pptocomprobante_cab (numerotipo,tipo_comp,fecha,concepto,vigencia,total_debito,total_credito,diferencia,estado) values ($consec,19,'$fechaf','".strtoupper($_POST[concepto])."',$_POST[vigencia],0,0,0,'$_POST[estadoc]')";
-	//echo $sqlr;
-	if(mysql_query($sqlr,$linkbd))	
+	if($_POST['oculto']=='2')
 	{
-		$idcomp=mysql_insert_id();
-		$sqlr="DELETE from pptocomprobante_det where  numerotipo='$_POST[idcomp]' and tipo_comp='19'";
-		mysql_query($sqlr,$linkbd);
+		$linkbd=conectar_bd();
+		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+		//***busca el consecutivo del comprobante contable
+		$consec=$_POST['idcomp'];	
+		
+		
 		$sqlr="DELETE from pptoingtranppto where idrecibo=$consec";
 		mysql_query($sqlr,$linkbd);	
 		//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-		for($x=0;$x<count($_POST[dcoding]);$x++)
+		for($x=0;$x<count($_POST['dcoding']);$x++)
 		{
 			//***** BUSQUEDA INGRESO ********
 			$sqlri="SELECT * from tesoingresos_det where codigo='".$_POST[dcoding][$x]."' and vigencia=$vigusu";
@@ -550,26 +541,20 @@ if($_POST[oculto]=='2')
 				if($rowi[6]!="")
 				{
 					$porce=$rowi[5];
-					$vi=$_POST[dvalores][$x]*($porce/100);
+					$vi=$_POST['dvalores'][$x]*($porce/100);
 					$valordeb=0;
-				 	
-					// echo "<br>".$sqlr;
-					$sqlr="UPDATE pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' AND VIGENCIA='$vigusu'";
-					//mysql_query($sqlr,$linkbd);	
-					 //****creacion documento presupuesto ingresos
-					$fuenteIngreso = consularFuenteIngresos($rowi[6], $_POST[vigencia]);
-					$sqlr="INSERT into pptoingtranppto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowi[6]',$consec,$vi,'".$_POST[vigencia]."', '$fuenteIngreso')";
-					 mysql_query($sqlr,$linkbd);				  
-					//echo "Conc: $sqlr <br>";
+					
+					//****creacion documento presupuesto ingresos
+					//$fuenteIngreso = consularFuenteIngresos($rowi[6], $_POST['vigencia']);
+					$sqlr="INSERT into pptoingtranppto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowi[6]',$consec,$vi,'".$_POST['vigencia']."', '$rowi[10]')";
+					mysql_query($sqlr,$linkbd);				  
+					
 				}
 			}
 		}
 		echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo con Exito <img src='imagenes/confirm.png'><script></script></center></td></tr></table>";
+		
 	}
-	else{
-		echo "<table class='inicio'><tr><td class='saludo1'><center>No Se ha almacenado el Recaudo con Exito <img src='imagenes/alert.png'><script></script></center></td></tr></table>";
-	}
-}
 ?>	
 </form>
  </td></tr>
