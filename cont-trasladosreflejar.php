@@ -392,7 +392,7 @@
 							$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consecsal', '$rowct[0]', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '', $credito, $debito, '1', '".$_POST['vigencia']."')";
 							mysqli_query($linkmulti,$sqlr);
 						}
-						//echo"<script>despliegamodalm('visible','1','Se ha almacenado los Traslados con Exito');</script>";
+						echo"<script>despliegamodalm('visible','1','Se ha almacenado los Traslados con Exito');</script>";
 					}
 				}
 			?>
