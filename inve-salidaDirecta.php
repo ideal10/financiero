@@ -263,9 +263,10 @@
 						<td class="tamano01" style="width: 10%;">Destino salida: </td>
                         <td style="width: 15%;">
                             <select name="destinoSalida" id="destinoSalida" v-model="destinoSalida" v-on:change="precargaCuentas" class="centrarSelect" style="width: 98%;">
-								<option class="aumentarOption" v-for="destino in destinosSalida" v-bind:value = "destino[0]">
-									{{ destino[0] }} - {{ destino[1] }}
-                                </option>
+								<option class="aumentarOption" value = "AG">Gastos</option>
+								<option class="aumentarOption" value = "AC">Costos</option>
+								<option class="aumentarOption" value = "AI">Inversión</option>
+								<option class="aumentarOption" value = "AP">Propiedad, Planta y Equipo</option>
                             </select>
                         </td>
 					</tr>
@@ -430,10 +431,8 @@
 												<table>
 													<thead>
 														<tr class='titulos'>
-															<td width="10%" style="font: 120% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">Cuenta </td>
+															<td width="10%" style="font: 120% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">Codigo </td>
 															<td width="20%" style="font: 120% sans-serif; ">Nombre </td>
-															<td width="20%" style="font: 120% sans-serif; ">Naturaleza </td>
-															<td width="10%" style="font: 120% sans-serif; ">Tipo </td>
 														</tr>
 													</thead>
 												</table>
@@ -444,8 +443,6 @@
 														<tr v-for="(cuenta,index) in cuentas" v-on:click="seleccionaCuenta(cuenta)" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
 															<td width="10%" style="font: 110% sans-serif; padding-left:10px">{{ cuenta[0] }}</td>
 															<td width="20%" style="font: 110% sans-serif; padding-left:10px">{{ cuenta[1] }}</td>
-															<td width="20%" style="font: 110% sans-serif; padding-left:10px">{{ cuenta[2] }}</td>
-															<td width="10%" style="font: 110% sans-serif; padding-left:10px">{{ cuenta[5] }}</td>
 														</tr>
 													</tbody>
 												</table>

@@ -18,7 +18,6 @@ var app = new Vue({
         cuentaContable: '',
         cuenta: '',
         ccDestino : '',
-        destinosSalida: [],
         showModal_articulos: false,
         showModal_cuentas: false,
         cuentas: [],
@@ -59,7 +58,6 @@ var app = new Vue({
                 
                 app.bodegas = response.data.bodegas;
                 app.centroCostos = response.data.centroCostos;
-                app.destinosSalida = response.data.destinosSalida;
             });
         },
 
@@ -86,7 +84,7 @@ var app = new Vue({
                     this.loading =  false;
                     this.showModal_articulos = true;
                 });     
-
+                this.cantidadSalida = '';
             }
             else {
                 Swal.fire("Error", "Debes seleccionar la bodega y centro de costos", "error");
@@ -152,9 +150,7 @@ var app = new Vue({
 
             if (this.destinoSalida != '') {
 
-                var fecha = document.getElementById('fecha').value;
-
-                await axios.post('vue/inve-salidaDirecta.php?action=buscarCuentasDebito&fecha='+fecha+'&destino='+this.destinoSalida)
+                await axios.post('vue/inve-salidaDirecta.php?action=buscarCuentasDebito&destino='+this.destinoSalida)
                 .then((response) => {
                     app.cuentas = response.data.cuentas;
                 }).catch((error) => {
@@ -168,15 +164,9 @@ var app = new Vue({
 
         seleccionaCuenta: function(cuenta) {
             
-            if(cuenta[5] == 'AUXILIAR' || cuenta[5] == 'Auxiliar' || cuenta[5] == 'auxiliar') {
-                this.cuentaContable = cuenta[0]+" - " +cuenta[1];
-                this.cuenta = cuenta[0];
-                this.showModal_cuentas = false;   
-            }
-            else {
-                alert('Debe seleccionar una cuenta de tipo Auxiliar');
-            }
-             
+            this.cuentaContable = cuenta[0]+" - " +cuenta[1];
+            this.cuenta = cuenta[2];
+            this.showModal_cuentas = false;   
         },
 
         agregararticulo: function() {
