@@ -127,7 +127,7 @@
                     </tr>
                 </table>
 
-                <div class="subpantalla" style="height:50%; width:99.5%; float:left; overflow: hidden;">
+                <div class="subpantalla" style="height:50%; width:99.5%; float:left; overflow-x:hidden;">
 					<table class="inicio grande">
                         <tr>
                             <td class="titulos" colspan="20">Detalles salida directa: </td>
