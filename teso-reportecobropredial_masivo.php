@@ -4,7 +4,7 @@
 	require "conversor.php";
 	sesion();
 	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 	ini_set('max_execution_time', 100000);
@@ -183,46 +183,46 @@
             </div>
         </div>
 		<?php
-		$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
+		$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 		$vigencia=$vigusu;
 		 ?>	
 		<?php
-		if(0>diferenciamesesfechas_f2($_POST[fecha],$_POST[fechaav]))
+		if(0>diferenciamesesfechas_f2($_POST['fecha'],$_POST['fechaav']))
 			{
 			 ?>
 			 <script>
 			 	alert("LA FECHA DE PROYECCION DE LIQUIDACION NO PUEDE SER MENOR A LA FECHA ACTUAL")
 			 </script>
 			 <?php
-			 $_POST[fechaav]=$_POST[fecha];
+			 $_POST['fechaav']=$_POST['fecha'];
 			}
 				  //*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
-				if(!$_POST[oculto])
+				if(!$_POST['oculto'])
 				{
 					$linkbd=conectar_bd();
-					$_POST[var1]=0;
-					$_POST[var2]=0;
+					$_POST['var1']=0;
+					$_POST['var2']=0;
 					$sqlr="select valor_inicial,valor_final, tipo from dominios where nombre_dominio='BASE_PREDIAL' ";
 					$res=mysql_query($sqlr,$linkbd);
-					while ($row =mysql_fetch_row($res)){$_POST[basepredial]=$row[0];}
+					while ($row =mysql_fetch_row($res)){$_POST['basepredial']=$row[0];}
 					$sqlr="select valor_inicial,valor_final, tipo from dominios where nombre_dominio='BASE_PREDIALAMB' ";
 					$res=mysql_query($sqlr,$linkbd);
-					while ($row =mysql_fetch_row($res)){$_POST[basepredialamb]=$row[0];}	
+					while ($row =mysql_fetch_row($res)){$_POST['basepredialamb']=$row[0];}	
 	 				$sqlr="select valor_inicial,valor_final, tipo from dominios where nombre_dominio='NORMA_PREDIAL' ";
 					$res=mysql_query($sqlr,$linkbd);
-					while ($row =mysql_fetch_row($res)){$_POST[aplicapredial]=$row[0];}
+					while ($row =mysql_fetch_row($res)){$_POST['aplicapredial']=$row[0];}
 					$sqlr="select valor_inicial,valor_final, tipo from dominios where nombre_dominio='DESC_INTERESES' ";
 					$res=mysql_query($sqlr,$linkbd);
 					while ($row =mysql_fetch_row($res)) 
 					{
-	 					$_POST[vigmaxdescint]=$row[0];
- 	 					$_POST[porcdescint]=$row[1];
-	 					$_POST[aplicadescint]=$row[2];
+	 					$_POST['vigmaxdescint']=$row[0];
+ 	 					$_POST['porcdescint']=$row[1];
+	 					$_POST['aplicadescint']=$row[2];
 					}
 					$fec=date("d/m/Y");
-		 			$_POST[fecha]=$fec; 		
-					$_POST[fechaav]=$_POST[fecha]; 		  			 
- 					$_POST[vigencia]=$vigusu; 		
+		 			$_POST['fecha']=$fec; 		
+					$_POST['fechaav']=$_POST['fecha']; 		  			 
+ 					$_POST['vigencia']=$vigusu; 		
 					$check1="checked";
 					$sqlr="select *from tesotasainteres where vigencia='$vigusu'";
 					$res=mysql_query($sqlr,$linkbd);
@@ -235,7 +235,7 @@
 					$tasam[2]=$r[16];
 					$tasam[3]=$r[17];
 					$tasamoratoria[0]=0;
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
 					//$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 					//$fecha[2]=round($fecha[2],0);
 					//echo "<br>ve:".round($fecha[2],0);
@@ -249,15 +249,15 @@
 							else {$tasamoratoria[0]=$tasam[3];}						
 						}
 				   	}
-					$_POST[tasamora]=$tasamoratoria[0];   
-					if($_POST[tasamora]==0)
+					$_POST['tasamora']=$tasamoratoria[0];   
+					if($_POST['tasamora']==0)
 					{echo"<script>despliegamodalm('visible','2','LA TASA DE INTERES DE MORA ES CERO (0) POR FAVOR ACTUALIZAR EL VALOR');</script>";}
-					$_POST[tasa]=0;
-					$_POST[predial]=0;
-					$_POST[descuento]=0;
+					$_POST['tasa']=0;
+					$_POST['predial']=0;
+					$_POST['descuento']=0;
 			 		$condes=0;
 					//***** BUSCAR FECHAS DE INCENTIVOS
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
 					$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 					$sqlr="select *from tesodescuentoincentivo where vigencia='$vigusu' and ingreso='01' and estado='S'";
 					$res=mysql_query($sqlr,$linkbd);
@@ -265,32 +265,32 @@
 					{	
 			  			if($r[7]<=$fechaactual && $fechaactual <= $r[8])
 			   			{
-				 			$_POST[descuento]=$r[2];	
+				 			$_POST['descuento']=$r[2];	
  				 			$condes=1;   
 			   			}
 			  			elseif($fechaactual>$r[9] && $fechaactual <= $r[10])
 			   			{
-				 			$_POST[descuento]=$r[3];	   
+				 			$_POST['descuento']=$r[3];	   
 				 			$condes=1;
 			   			}
 			  			elseif($fechaactual>$r[11] && $fechaactual <= $r[12])
 			   			{
-				 			$_POST[descuento]=$r[4];	   
+				 			$_POST['descuento']=$r[4];	   
 				 			$condes=1;				 
 			   			}  
 						elseif($fechaactual>$r[19] && $fechaactual <= $r[20])
 			   			{
-				 			$_POST[descuento]=$r[16];	   
+				 			$_POST['descuento']=$r[16];	   
 				 			$condes=1;				 
 			   			} 
 						elseif($fechaactual>$r[21] && $fechaactual <= $r[22])
 			   			{
-				 			$_POST[descuento]=$r[17];	   
+				 			$_POST['descuento']=$r[17];	   
 				 			$condes=1;				 
 			   			} 
 						elseif($fechaactual>$r[23] && $fechaactual <= $r[24] )
 			   			{
-				 			$_POST[descuento]=$r[18];	   
+				 			$_POST['descuento']=$r[18];	   
 				 			$condes=1;				 
 			   			} 
 						else 
@@ -306,17 +306,17 @@
 					//*************cuenta caja
 					$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_CAJA'";
 					$res=mysql_query($sqlr,$linkbd);
-					while ($row =mysql_fetch_row($res)){$_POST[cuentacaja]=$row[0];}
+					while ($row =mysql_fetch_row($res)){$_POST['cuentacaja']=$row[0];}
 					$sqlr="select max(numerotipo) from comprobante_cab where tipo_comp='8' ";
 					$res=mysql_query($sqlr,$linkbd);
 					$consec=0;
 					while($r=mysql_fetch_row($res)){$consec=$r[0];}
 	 				$consec+=1;
-	 				$_POST[idcomp]=$consec;	
+	 				$_POST['idcomp']=$consec;	
  		 			$fec=date("d/m/Y");
-		 			$_POST[fecha]=$fec; 	
-		 			$_POST[fechaav]=$fec; 		 		  			 
-		 			$_POST[valor]=0;	
+		 			$_POST['fecha']=$fec; 	
+		 			$_POST['fechaav']=$fec; 		 		  			 
+		 			$_POST['valor']=0;	
 						
 					}
 					
@@ -340,7 +340,7 @@
 					$tasam[2]=$r[16];
 					$tasam[3]=$r[17];
 					$tasamoratoria[0]=0;
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaav],$fecha);
+					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaav'],$fecha);
 					//$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 					//echo $fecha[2];
 					if($fecha[2]<=3){$tasamoratoria[0]=$tasam[0];}
@@ -354,7 +354,7 @@
 						}
 				   	}
 					$_POST[tasamora]=$tasamoratoria[0]; 
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaav],$fecha);
+					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaav'],$fecha);
 					$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 					$condes=0;
 					$sqlr="select *from tesodescuentoincentivo where vigencia='$vigusu' and ingreso='01' and estado='S'";
@@ -363,32 +363,32 @@
 					{	
 						if($r[7]<=$fechaactual && $fechaactual <= $r[8])
 						{
-							$_POST[descuento]=$r[2];	
+							$_POST['descuento']=$r[2];	
 							$condes=1;   
 						}
 						elseif($fechaactual>$r[9] && $fechaactual <= $r[10])
 						{
-							$_POST[descuento]=$r[3];	   
+							$_POST['descuento']=$r[3];	   
 							$condes=1;
 						}
 						elseif($fechaactual>$r[11] && $fechaactual <= $r[12])
 						{
-							$_POST[descuento]=$r[4];	   
+							$_POST['descuento']=$r[4];	   
 							$condes=1;				 
 						}  
 						elseif($fechaactual>$r[19] && $fechaactual <= $r[20])
 						{
-							$_POST[descuento]=$r[16];	   
+							$_POST['descuento']=$r[16];	   
 							$condes=1;				 
 						} 
 						elseif($fechaactual>$r[21] && $fechaactual <= $r[22])
 						{
-							$_POST[descuento]=$r[17];	   
+							$_POST['descuento']=$r[17];	   
 							$condes=1;				 
 						} 
 						elseif($fechaactual>$r[23] && $fechaactual <= $r[24] )
 						{
-							$_POST[descuento]=$r[18];	   
+							$_POST['descuento']=$r[18];	   
 							$condes=1;				 
 						} 
 						else 
@@ -404,7 +404,7 @@
 					
 				}
 
-				switch($_POST[tabgroup1])
+				switch($_POST['tabgroup1'])
 				{
 					case 1:
 					$check1='checked';
@@ -422,7 +422,7 @@
 			$sqlr="Select max(idconsulta) from tesocobroreporte";
 			$res=mysql_query($sqlr,$linkbd);
 			$row=mysql_fetch_row($res);
-		  	$_POST[idconsul]=$row[0]+1;
+		  	$_POST['idconsul']=$row[0]+1;
 
 			$sqlr="select *from configbasica where estado='S'";
 			$res=mysql_query($sqlr,$linkbd);
@@ -438,35 +438,35 @@
 		        	<td class="titulos" colspan="9">Liquidar Predial Masivo</td><td width="72" class="cerrar" ><a href="teso-principal.php">Cerrar</a></td>
 		     	</tr>
 		     	<tr>
-		     		<td class="saludo1">Busqueda No:</td><td><input name="numpredial" type="text" value="<?php echo $_POST[idconsul]?>"  size="8" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly></td>
+		     		<td class="saludo1">Busqueda No:</td><td><input name="numpredial" type="text" value="<?php echo $_POST['idconsul']?>"  size="8" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly></td>
 
-		     		<td class="saludo1">Fecha:</td><td><input name="fecha" type="text" value="<?php echo $_POST[fecha]?>" style="width: 65%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly></td>
+		     		<td class="saludo1">Fecha:</td><td><input name="fecha" type="text" value="<?php echo $_POST['fecha']?>" style="width: 65%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly></td>
 
-		     		<td class="saludo1">Vigencia:</td><td><input name="vigencia" type="text" value="<?php echo $_POST[vigencia]?>" maxlength="2" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly></td>
+		     		<td class="saludo1">Vigencia:</td><td><input name="vigencia" type="text" value="<?php echo $_POST['vigencia']?>" maxlength="2" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly></td>
 
-		     		<td class="saludo1">Tasa Interes Mora:</td><td><input name="tasamora" type="text" value="<?php echo $_POST[tasamora]?>" size="5" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly>%</td>
+		     		<td class="saludo1">Tasa Interes Mora:</td><td><input name="tasamora" type="text" value="<?php echo $_POST['tasamora']?>" size="5" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly>%</td>
 		    	</tr>
 			  	<tr>
-			  		<td class="saludo1">Proy Liquidaci&oacuten:</td><td><input name="fechaav" type="text" value="<?php echo $_POST[fechaav]?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" readonly>   <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a></td> 
+			  		<td class="saludo1">Proy Liquidaci&oacuten:</td><td><input name="fechaav" type="text" value="<?php echo $_POST['fechaav']?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" readonly>   <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a></td> 
 
 			  		<td width="128" class="saludo1">Codigo Catastral Inicial:</td>
-		          	<td  ><input id="codcat" type="text" name="codcat" size="20" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[codcat]?>" ><input type="hidden" value="0" name="bt">  <a href="#" onClick="	mypop=window.open('catastral-ventana2.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a><input type="hidden" name="chacuerdo" value="1"><input type="hidden" value="1" name="oculto"></td>
+		          	<td  ><input id="codcat" type="text" name="codcat" size="20" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['codcat']?>" ><input type="hidden" value="0" name="bt">  <a href="#" onClick="	mypop=window.open('catastral-ventana2.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a><input type="hidden" name="chacuerdo" value="1"><input type="hidden" value="1" name="oculto"></td>
 
 
 				  	<td width="128" class="saludo1">Codigo Catastral Final:</td>
-		          	<td><input id="codcat2" type="text" name="codcat2" size="20" onKeyUp="return tabular(event,this)"  value="<?php echo $_POST[codcat2]?>" ><a href="#" onClick="mypop=window.open('catastral-ventana3.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
+		          	<td><input id="codcat2" type="text" name="codcat2" size="20" onKeyUp="return tabular(event,this)"  value="<?php echo $_POST['codcat2']?>" ><a href="#" onClick="mypop=window.open('catastral-ventana3.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
 					<input type="hidden" name="chacuerdo" value="1"/>
                     <input type="hidden" name="bt" value="0"/>
-                    <input type="hidden" name="basepredial" value="<?php echo  $_POST[basepredial] ?>"/>
-					<input type="hidden" name="basepredialamb" value="<?php echo  $_POST[basepredialamb] ?>"/>
-					<input type="hidden" name="aplicapredial" value="<?php echo  $_POST[aplicapredial] ?>"/>
-					<input type="hidden" name="vigmaxdescint" value="<?php echo  $_POST[vigmaxdescint] ?>"/>
-					<input type="hidden" name="porcdescint" value="<?php echo  $_POST[porcdescint] ?>"/>
-					<input type="hidden" name="aplicadescint" value="<?php echo  $_POST[aplicadescint] ?>"/>
+                    <input type="hidden" name="basepredial" value="<?php echo  $_POST['basepredial'] ?>"/>
+					<input type="hidden" name="basepredialamb" value="<?php echo  $_POST['basepredialamb'] ?>"/>
+					<input type="hidden" name="aplicapredial" value="<?php echo  $_POST['aplicapredial'] ?>"/>
+					<input type="hidden" name="vigmaxdescint" value="<?php echo  $_POST['vigmaxdescint'] ?>"/>
+					<input type="hidden" name="porcdescint" value="<?php echo  $_POST['porcdescint'] ?>"/>
+					<input type="hidden" name="aplicadescint" value="<?php echo  $_POST['aplicadescint'] ?>"/>
 		         	 <td class="saludo1">Deuda superior a:</td><td><input name="deudasuperior" id="deudasuperior" type="text" value="<?php echo "$_POST[deudasuperior]"; ?>" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"></td>
 						
 				 	 <td>
-				  		<input type="hidden" value="<?php echo $_POST[buscav]?>" name="buscav" id="buscav">
+				  		<input type="hidden" value="<?php echo $_POST['buscav']?>" name="buscav" id="buscav">
 						<input type="button" name="buscarb" id="buscarb" value="   Buscar   " onclick="buscar()" >
 					</td>
 		        </tr>
@@ -475,42 +475,42 @@
                 	<td>
                     	<select name="tipop">
        						<option value="">Seleccione ...</option>
-				  			<option value="urbano" <?php if($_POST[tipop]=='urbano') echo "SELECTED"?>>Urbano</option>
-  				  			<option value="rural" <?php if($_POST[tipop]=='rural') echo "SELECTED"?>>Rural</option>
+				  			<option value="urbano" <?php if($_POST['tipop']=='urbano') echo "SELECTED"?>>Urbano</option>
+  				  			<option value="rural" <?php if($_POST['tipop']=='rural') echo "SELECTED"?>>Rural</option>
 				 		</select>
                     </td>
 					<td class="saludo1" style='width:10%'>Cantidad vigencias Deuda:</td>
                 	<td>
                     	<select name="anosdeuda" style="width: 65%">
        						<option value="">Seleccione ...</option>
-				  			<option value="1" <?php if($_POST[anosdeuda]=='1') echo "SELECTED"?> >1</option>
-  				  			<option value="2" <?php if($_POST[anosdeuda]=='2') echo "SELECTED"?> >2</option>
-							<option value="3" <?php if($_POST[anosdeuda]=='3') echo "SELECTED"?> >3</option>
-							<option value="4" <?php if($_POST[anosdeuda]=='4') echo "SELECTED"?> >4</option>
-							<option value="5" <?php if($_POST[anosdeuda]=='5') echo "SELECTED"?> >5</option>
-							<option value="6" <?php if($_POST[anosdeuda]=='6') echo "SELECTED"?> >6</option>
-							<option value="7" <?php if($_POST[anosdeuda]=='7') echo "SELECTED"?> >7</option>
-							<option value="8" <?php if($_POST[anosdeuda]=='8') echo "SELECTED"?> >8</option>
-							<option value="9" <?php if($_POST[anosdeuda]=='9') echo "SELECTED"?> >9</option>
-							<option value="11" <?php if($_POST[anosdeuda]=='11') echo "SELECTED"?> >11</option>
-							<option value="12" <?php if($_POST[anosdeuda]=='12') echo "SELECTED"?> >12</option>
-							<option value="13" <?php if($_POST[anosdeuda]=='13') echo "SELECTED"?> >13</option>
-							<option value="14" <?php if($_POST[anosdeuda]=='14') echo "SELECTED"?> >14</option>
-							<option value="15" <?php if($_POST[anosdeuda]=='15') echo "SELECTED"?> >15</option>
-							<option value="16" <?php if($_POST[anosdeuda]=='16') echo "SELECTED"?> >16</option>
+				  			<option value="1" <?php if($_POST['anosdeuda']=='1') echo "SELECTED"?> >1</option>
+  				  			<option value="2" <?php if($_POST['anosdeuda']=='2') echo "SELECTED"?> >2</option>
+							<option value="3" <?php if($_POST['anosdeuda']=='3') echo "SELECTED"?> >3</option>
+							<option value="4" <?php if($_POST['anosdeuda']=='4') echo "SELECTED"?> >4</option>
+							<option value="5" <?php if($_POST['anosdeuda']=='5') echo "SELECTED"?> >5</option>
+							<option value="6" <?php if($_POST['anosdeuda']=='6') echo "SELECTED"?> >6</option>
+							<option value="7" <?php if($_POST['anosdeuda']=='7') echo "SELECTED"?> >7</option>
+							<option value="8" <?php if($_POST['anosdeuda']=='8') echo "SELECTED"?> >8</option>
+							<option value="9" <?php if($_POST['anosdeuda']=='9') echo "SELECTED"?> >9</option>
+							<option value="11" <?php if($_POST['anosdeuda']=='11') echo "SELECTED"?> >11</option>
+							<option value="12" <?php if($_POST['anosdeuda']=='12') echo "SELECTED"?> >12</option>
+							<option value="13" <?php if($_POST['anosdeuda']=='13') echo "SELECTED"?> >13</option>
+							<option value="14" <?php if($_POST['anosdeuda']=='14') echo "SELECTED"?> >14</option>
+							<option value="15" <?php if($_POST['anosdeuda']=='15') echo "SELECTED"?> >15</option>
+							<option value="16" <?php if($_POST['anosdeuda']=='16') echo "SELECTED"?> >16</option>
 				 		</select>
                     </td>
 					<td class="saludo1" style='width:10%'>Vigencia Limite</td>
                 	<td>
                     	<select name="tipov">
-							<option value="2020">2020</option>
-							<option value="2019" <?php if($_POST[tipov]=='2019') echo "SELECTED"?>>2019</option>
-							<option value="2018" <?php if($_POST[tipov]=='2018') echo "SELECTED"?>>2018</option>
-				  			<option value="2017" <?php if($_POST[tipov]=='2017') echo "SELECTED"?>>2017</option>
-  				  			<option value="2016" <?php if($_POST[tipov]=='2016') echo "SELECTED"?>>2016</option>
-  				  			<option value="2015" <?php if($_POST[tipov]=='2015') echo "SELECTED"?>>2015</option>
-  				  			<option value="2014" <?php if($_POST[tipov]=='2014') echo "SELECTED"?>>2014</option>
-  				  			<option value="2013" <?php if($_POST[tipov]=='2013') echo "SELECTED"?>>2013</option>
+							<option value="2022">2022</option>
+							<option value="2021" <?php if($_POST['tipov']=='2021') echo "SELECTED"?>>2021</option>
+							<option value="2020" <?php if($_POST['tipov']=='2020') echo "SELECTED"?>>2020</option>
+				  			<option value="2019" <?php if($_POST['tipov']=='2019') echo "SELECTED"?>>2019</option>
+  				  			<option value="2018" <?php if($_POST['tipov']=='2018') echo "SELECTED"?>>2018</option>
+  				  			<option value="2017" <?php if($_POST['tipov']=='2017') echo "SELECTED"?>>2017</option>
+  				  			<option value="2016" <?php if($_POST['tipov']=='2016') echo "SELECTED"?>>2016</option>
+  				  			<option value="2015" <?php if($_POST['tipov']=='2015') echo "SELECTED"?>>2015</option>
 				 		</select>
                     </td>
 		        </tr>
@@ -537,13 +537,13 @@
 
 				<?php
 				
-					if ($_POST[buscav]=='1') 
+					if ($_POST['buscav']=='1') 
 					{
 						$iter='saludo1a';
 						$iter2='saludo2';
 						$crit01='';
-						if ($_POST[tipop]!='') {$crit01="AND tesopredios.tipopredio='$_POST[tipop]'";}
-						$cantidad=$_POST[anosdeuda];
+						if ($_POST['tipop']!='') {$crit01="AND tesopredios.tipopredio='$_POST[tipop]'";}
+						$cantidad=$_POST['anosdeuda'];
 						
 						if(!empty($cantidad)){
 							$sqlr="select tesopredios.cedulacatastral, tesopredios.clasifica,tesopredios.tipopredio,tesopredios.nombrepropietario,tesopredios.vigencia from tesopredios where tesopredios.cedulacatastral between '$_POST[codcat]' and '$_POST[codcat2]' and tesopredios.estado='S' AND tesopredios.DOCUMENTO<>'$nit' AND tesopredios.nombrepropietario NOT LIKE '%NACION%' AND tesopredios.nombrepropietario NOT LIKE '%MUNICIPIO%' $crit01 GROUP BY tesopredios.cedulacatastral  ORDER BY tesopredios.cedulacatastral  ";
@@ -569,10 +569,10 @@
 							if(!mysql_fetch_row($rst))
 							{
 								//echo "$rp[0] <br>";
-								ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaav],$fecha);
+								ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaav'],$fecha);
 								$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];					
 								//$tasaintdiaria=(pow((1+$_POST[tasamora]/100),(1/365))-1); Compuesta
-								$tasaintdiaria=($_POST[tasamora]/100);
+								$tasaintdiaria=($_POST['tasamora']/100);
 								$cuentavigencias=0;
 								$tdescuentos=0;
 								$totalpagar=0;
@@ -587,10 +587,10 @@
 								$base=$r[2];
 								$tasaxmil=$r[8];
 								//$_POST[vavaluo]=$row[2];
-								$valorperiodo=$base*($tasaxmil/1000)-$base*($tasaxmil/1000)*($_POST[deduccion]/100);
+								$valorperiodo=$base*($tasaxmil/1000)-$base*($tasaxmil/1000)*($_POST['deduccion']/100);
 								//echo "$valorperiodo=$base*($row2[5]/1000)-$base*($row2[5]/1000)*($_POST[deduccion]/100) </br>";
 								$tasav=$row2[5];
-								$predial=round($base*($tasaxmil/1000)-$base*($tasaxmil/1000)*($_POST[deduccion]/100),2);
+								$predial=round($base*($tasaxmil/1000)-$base*($tasaxmil/1000)*($_POST['deduccion']/100),2);
 								$sqlr1="
 								SELECT DISTINCT TB1.vigencia,TB1.codigocatastral,TB1.avaluo,TB1.pago,TB1.estado,TB1.tipopredio,TB1.estratos,TB1.areacon
 								FROM tesoprediosavaluos TB1
@@ -611,7 +611,11 @@
 								//****buscar en el concepto del ingreso *******
 								$intereses=array();
 								$valoringreso=array();
-								$in=0;							
+								$in=0;					
+								
+								$intereses[0] = 0;
+								$intereses[1] = 0;
+								$tdescuentos=0;
 								//echo $cuentavigencias;
 								if($cuentavigencias>0)
 								{ 
@@ -621,10 +625,10 @@
 									$res2=mysql_query($sqlr2,$linkbd);
 									$row2=mysql_fetch_row($res2);
 									$base=$r[2];
-									$valorperiodo=$base*($row2[0]/1000)-$base*($row2[0]/1000)*($_POST[deduccion]/100);
+									$valorperiodo=$base*($row2[0]/1000)-$base*($row2[0]/1000)*($_POST['deduccion']/100);
 									$tasav=$row2[0];
-									$predial=round($base*($row2[0]/1000)-$base*($row2[0]/1000)*($_POST[deduccion]/100),2);
-									if($_POST[aplicapredial]=='S')
+									$predial=round($base*($row2[0]/1000)-$base*($row2[0]/1000)*($_POST['deduccion']/100),2);
+									if($_POST['aplicapredial']=='S')
 									{
 										$sqlrp="select distinct * from tesoprediosavaluos where tesoprediosavaluos.codigocatastral='$r[1]' and vigencia=".($r[0]-1)." ";		
 										//echo $sqlrp;
@@ -684,9 +688,9 @@
 								$totalintereses=0; 
 								 $tdescuentos=0;
 								$sidescuentos=1;
-								if($vigusu==$r[0] && ($_POST[descuento]>0 or $condes==1) )
+								if($vigusu==$r[0] && ($_POST['descuento']>0 or $condes==1) )
 				 				{
-				 					$pdescuento=$_POST[descuento]/100; 					
+				 					$pdescuento=$_POST['descuento']/100; 					
 									$tdescuentos+=round(($predial)*$pdescuento,0);
 				  				}
 				  				elseif ($interespredial=='inicioanio')//Si se cuentan los dias desde el principio del a�o 
@@ -766,13 +770,22 @@
 									$totalintereses=0; 
 								}
 			 				}
-							$y1=12;
+							/* $y1=12;
 							$diascobro1=0;
 							if($vigenciacobro==$r[0])
 							{
 								$y1=$fechainiciocobro;
 								$diascobro1=$diascobro;
+							} */
+
+							$y1=12;
+							$diascobro1=0;
+							if($vigenciacobro==$r[0])
+							{
+								$y1=$fechainiciocobro;
+								
 							}
+							$diascobro1=$diascobro;
 							$sqlr2="select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and vigencia=$vigusu";
 
 							$res3=mysql_query($sqlr2,$linkbd);
@@ -815,12 +828,24 @@
 														$sqlrfd="SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
 														$resfd=mysql_query($sqlrfd,$linkbd);
 														$rowfd=mysql_fetch_row($resfd);
-														if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
+														/* if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
 														elseif($rowfd[22]!="0000-00-00"){$ulfedes01=$rowfd[22];}
 														elseif($rowfd[20]!="0000-00-00"){$ulfedes01=$rowfd[20];}
 														elseif($rowfd[12]!="0000-00-00"){$ulfedes01=$rowfd[12];}
 														elseif($rowfd[10]!="0000-00-00"){$ulfedes01=$rowfd[10];}
-														else {$ulfedes01=$rowfd[8];}
+														else {$ulfedes01=$rowfd[8];} */
+														if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
+														elseif($rowfd[23]!="0000-00-00"){$ulfedes01=$rowfd[23];}
+														elseif($rowfd[22]!="0000-00-00"){$ulfedes01=$rowfd[22];}
+														elseif($rowfd[21]!="0000-00-00"){$ulfedes01=$rowfd[21];}
+														elseif($rowfd[20]!="0000-00-00"){$ulfedes01=$rowfd[20];}
+														elseif($rowfd[19]!="0000-00-00"){$ulfedes01=$rowfd[19];}
+														elseif($rowfd[12]!="0000-00-00"){$ulfedes01=$rowfd[12];}
+														elseif($rowfd[11]!="0000-00-00"){$ulfedes01=$rowfd[11];}
+														elseif($rowfd[10]!="0000-00-00"){$ulfedes01=$rowfd[10];}
+														elseif($rowfd[9]!="0000-00-00"){$ulfedes01=$rowfd[9];}
+														elseif($rowfd[8]!="0000-00-00"){$ulfedes01=$rowfd[8];}
+														else {$ulfedes01=$rowfd[7];}
 														ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", date('d/m/Y',strtotime($ulfedes01)),$fechafd);
 														$fechainiciocobro=$fecha[2];
 														$vigenciacobro=$fecha[3];
@@ -844,48 +869,51 @@
 														elseif($rowfd['fechafin3']!="0000-00-00"){$ulfedes01=$rowfd['fechafin3'];}
 														elseif($rowfd['fechafin2']!="0000-00-00"){$ulfedes01=$rowfd['fechafin2'];}
 														else {$ulfedes01=$rowfd['fechafin1'];}
-														$mesesIntereses = explode('-',$ulfedes01);
-														if($i <= $mesesIntereses[1] && $inicioCobro1==0)
-														{
-															continue;
-														}
 														
+														$mesesIntereses = explode('-',$ulfedes01);
+														if($i <= $mesesIntereses[1])
+															continue;
 													}
+
 													$numdias = cal_days_in_month(CAL_GREGORIAN, $i, $vigcal);
 													$totdiastri += $numdias;
-													if($i==$fechainiciocobro && $vigcal==$fechafd[3])
+
+													
+													if($i==$fechainiciocobro && $vigcal==$fecha[3] )
 														$numdias=$diascobro1;
-													if($vigcal>'2006' && $vigcal<'2017')
-													{
-														if($i % 3 == 0){
-															$intereses[0]+=round(($valoringreso[0]*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
-															$totdiastri = 0;
-															$x1+=2;
-														}
-														
-													}
-													elseif($vigcal=='2017')
-													{
-														if($i <= 7)
+													
+														if($vigcal>'2006' && $vigcal<'2017')
 														{
 															if($i % 3 == 0){
 																$intereses[0]+=round(($valoringreso[0]*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
 																$totdiastri = 0;
 																$x1+=2;
 															}
+															
+														}
+														elseif($vigcal=='2017')
+														{
+															if($i <= 7)
+															{
+																if($i % 3 == 0){
+																	$intereses[0]+=round(($valoringreso[0]*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
+																	$totdiastri = 0;
+																	$x1+=2;
+																}
+															}
+															else{
+																$totdiastri = $numdias;
+																$intereses[0]+=round(($valoringreso[0]*$totdiastri*($rowinteres[$i-1]/100))/365,0);
+															}
 														}
 														else{
-															$totdiastri = $numdias;
-															$intereses[0]+=round(($valoringreso[0]*$totdiastri*($rowinteres[$i-1]/100))/365,0);
+																$totdiastri = $numdias;
+																$intereses[0]+=round(($valoringreso[0]*$totdiastri*($rowinteres[$i-1]/100))/365,0);
+																
 														}
+														$inicioCobro1 = 1;
 													}
-													else{
-															$totdiastri = $numdias;
-															$intereses[0]+=round(($valoringreso[0]*$totdiastri*($rowinteres[$i-1]/100))/365,0);
-													}
-													$inicioCobro1 = 1;
-												}
-												$vigcal+=1;
+													$vigcal+=1;
 											}
 					  					$totalintereses+=$intereses[0];						
 					    			}
@@ -919,12 +947,26 @@
 														$sqlrfd="SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
 														$resfd=mysql_query($sqlrfd,$linkbd);
 														$rowfd=mysql_fetch_row($resfd);
-														if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
+														/* if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
 														elseif($rowfd[22]!="0000-00-00"){$ulfedes01=$rowfd[22];}
 														elseif($rowfd[20]!="0000-00-00"){$ulfedes01=$rowfd[20];}
 														elseif($rowfd[12]!="0000-00-00"){$ulfedes01=$rowfd[12];}
 														elseif($rowfd[10]!="0000-00-00"){$ulfedes01=$rowfd[10];}
-														else {$ulfedes01=$rowfd[8];}
+														else {$ulfedes01=$rowfd[8];} */
+
+														if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
+														elseif($rowfd[23]!="0000-00-00"){$ulfedes01=$rowfd[23];}
+														elseif($rowfd[22]!="0000-00-00"){$ulfedes01=$rowfd[22];}
+														elseif($rowfd[21]!="0000-00-00"){$ulfedes01=$rowfd[21];}
+														elseif($rowfd[20]!="0000-00-00"){$ulfedes01=$rowfd[20];}
+														elseif($rowfd[19]!="0000-00-00"){$ulfedes01=$rowfd[19];}
+														elseif($rowfd[12]!="0000-00-00"){$ulfedes01=$rowfd[12];}
+														elseif($rowfd[11]!="0000-00-00"){$ulfedes01=$rowfd[11];}
+														elseif($rowfd[10]!="0000-00-00"){$ulfedes01=$rowfd[10];}
+														elseif($rowfd[9]!="0000-00-00"){$ulfedes01=$rowfd[9];}
+														elseif($rowfd[8]!="0000-00-00"){$ulfedes01=$rowfd[8];}
+														else {$ulfedes01=$rowfd[7];}
+
 														ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", date('d/m/Y',strtotime($ulfedes01)),$fechafd);
 														$fechainiciocobro=$fecha[2];
 														$vigenciacobro=$fecha[3];
@@ -937,7 +979,7 @@
 															$rowinteres[$i-1]=0;
 														}
 													}
-													if($interespredial!='inicioanio')
+													/*if($interespredial!='inicioanio')
 													{
 														$sqlrfd="SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
 														$resfd=mysql_query($sqlrfd,$linkbd);
@@ -949,46 +991,62 @@
 														elseif($rowfd['fechafin2']!="0000-00-00"){$ulfedes01=$rowfd['fechafin2'];}
 														else {$ulfedes01=$rowfd['fechafin1'];}
 														$mesesIntereses = explode('-',$ulfedes01);
-														if($i <= $mesesIntereses[1] && $inicioCobro2==0)
+														if($i <= $mesesIntereses[1])
 														{
 															continue;
 															
 														}
-													}
+													}*/
 													$numdias = cal_days_in_month(CAL_GREGORIAN, $i, $vigcal);
 													$totdiastri += $numdias;
-													if($i==$fechainiciocobro && $vigcal==$fechafd[3])
+													if($i==$fechainiciocobro && $vigcal==$fecha[3])
 														$numdias=$diascobro1;
-													if($vigcal<'2017')
-													{
-														if($i % 3 == 0){
-															$intereses[1]+=round(($valoringreso[1]*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
-															$totdiastri = 0;
-															$x1+=2;
-														}
-													}
-													elseif($vigcal=='2017')
-													{
-														if($i <= 7)
+														if($vigcal<'2017')
 														{
 															if($i % 3 == 0){
-																$intereses[1]+=round(($valoringreso[1]*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
+																if($_POST['cobro_ambiental'] != 'S')
+																{
+																	$intereses[1]+=round(($valoringreso[1]*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
+																}
+																
 																$totdiastri = 0;
 																$x1+=2;
 															}
 														}
-														else{
-															$totdiastri = $numdias;
-															$intereses[1]+=round(($valoringreso[1]*$totdiastri*($rowinteres[$i-1]/100))/365,0);
+														elseif($vigcal=='2017')
+														{
+															if($i <= 7)
+															{
+																if($i % 3 == 0){
+																	if($_POST['cobro_ambiental'] != 'S')
+																	{
+																		$intereses[1]+=round(($valoringreso[1]*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
+																	}
+																	
+																	$totdiastri = 0;
+																	$x1+=2;
+																}
+															}
+															else{
+																$totdiastri = $numdias;
+																if($_POST['cobro_ambiental'] != 'S')
+																{
+																	$intereses[1]+=round(($valoringreso[1]*$totdiastri*($rowinteres[$i-1]/100))/365,0);
+																}
+																
+															}
 														}
+														else{
+																$totdiastri = $numdias;
+																if($_POST['cobro_ambiental'] != 'S')
+																{
+																	$intereses[1]+=round(($valoringreso[1]*$totdiastri*($rowinteres[$i-1]/100))/365,0);
+																}
+																
+														}
+														$inicioCobro2 = 1;
 													}
-													else{
-															$totdiastri = $numdias;
-															$intereses[1]+=round(($valoringreso[1]*$totdiastri*($rowinteres[$i-1]/100))/365,0);
-													}
-													$inicioCobro2 = 1;
-												}
-												$vigcal+=1;
+													$vigcal+=1;
 											}
 					  					$totalintereses+=$intereses[1];
 					   				}	
@@ -1011,17 +1069,31 @@
 								$x1=3;
 								for($i = 1; $i <= $y1 ; $i++)
 								{
+									
 									if($interespredial!='inicioanio')
 									{
 										$sqlrfd="SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
 										$resfd=mysql_query($sqlrfd,$linkbd);
 										$rowfd=mysql_fetch_row($resfd);
-										if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
+										/* if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
 										elseif($rowfd[22]!="0000-00-00"){$ulfedes01=$rowfd[22];}
 										elseif($rowfd[20]!="0000-00-00"){$ulfedes01=$rowfd[20];}
 										elseif($rowfd[12]!="0000-00-00"){$ulfedes01=$rowfd[12];}
 										elseif($rowfd[10]!="0000-00-00"){$ulfedes01=$rowfd[10];}
-										else {$ulfedes01=$rowfd[8];}
+										else {$ulfedes01=$rowfd[8];} */
+
+										if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
+										elseif($rowfd[23]!="0000-00-00"){$ulfedes01=$rowfd[23];}
+										elseif($rowfd[22]!="0000-00-00"){$ulfedes01=$rowfd[22];}
+										elseif($rowfd[21]!="0000-00-00"){$ulfedes01=$rowfd[21];}
+										elseif($rowfd[20]!="0000-00-00"){$ulfedes01=$rowfd[20];}
+										elseif($rowfd[19]!="0000-00-00"){$ulfedes01=$rowfd[19];}
+										elseif($rowfd[12]!="0000-00-00"){$ulfedes01=$rowfd[12];}
+										elseif($rowfd[11]!="0000-00-00"){$ulfedes01=$rowfd[11];}
+										elseif($rowfd[10]!="0000-00-00"){$ulfedes01=$rowfd[10];}
+										elseif($rowfd[9]!="0000-00-00"){$ulfedes01=$rowfd[9];}
+										elseif($rowfd[8]!="0000-00-00"){$ulfedes01=$rowfd[8];}
+										else {$ulfedes01=$rowfd[7];}
 										ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", date('d/m/Y',strtotime($ulfedes01)),$fechafd);
 										$fechainiciocobro=$fecha[2];
 										$vigenciacobro=$fecha[3];
@@ -1031,10 +1103,10 @@
 										$difecha=$fechafin-$fechaini;
 										if($difecha<'0')
 										{
-											//$rowinteres[$i-1]=0;
+											$rowinteres[$i-1]=0;
 										}
 									}
-									if($interespredial!='inicioanio')
+									/* if($interespredial!='inicioanio')
 									{
 										$sqlrfd="SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
 										$resfd=mysql_query($sqlrfd,$linkbd);
@@ -1052,11 +1124,19 @@
 										}
 										
 										
-									}
-									$numdias = cal_days_in_month(CAL_GREGORIAN, $i, $vigcal);
+									} */
+									/* $numdias = cal_days_in_month(CAL_GREGORIAN, $i, $vigcal);
 									$totdiastri += $numdias;
 									if($i==$fechainiciocobro && $vigcal==$fechafd[3])
+										$numdias=$diascobro1; */
+
+									$numdias = cal_days_in_month(CAL_GREGORIAN, $i, $vigcal);
+									$totdiastri += $numdias;
+									if($i==$fechainiciocobro && $vigcal==$fecha[3])
+									{
+										//echo $i." --> ".$fechainiciocobro." --> ".$vigcal." --> ".$fecha[3]."----------------><br>";
 										$numdias=$diascobro1;
+									}
 									if($vigcal<'2017')
 									{
 										if($i % 3 == 0){
