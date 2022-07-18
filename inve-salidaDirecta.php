@@ -14,6 +14,7 @@
 	<head>
 		<meta http-equiv="Content-type" content="text/html; charset=utf8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Almacen</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -126,7 +127,7 @@
         </style>
 	</head>
 	<body>
-		<div class="subpantalla" style="height:640px; width:99.6%; overflow:hidden;height: 95%;">
+		<div class="subpantalla" style="height:640px; width:99.6%; overflow:hidden; height: 95%;">
 			<div id="myapp" style="height:inherit;" v-cloak>
 				<div>
 					<table>
@@ -295,7 +296,7 @@
 					<span>Cargando...</span>
 				</div>
 
-                <div class="subpantalla" style="height: 65%;">
+                <div class="subpantalla" style="height: 30%; overflow-x:hidden;">
 					<table>
 						<thead>
 							<tr>
