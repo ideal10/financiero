@@ -30,6 +30,7 @@ var app = new Vue({
         valorUnitario: '',
         codunspsc: '',
         cuentaContableArticulo: '',
+        valorTotal: 0,
         error: '',
         loading: false,
     },
@@ -198,6 +199,8 @@ var app = new Vue({
                 detalles.push(this.valorUnitario);
                 valorTotal = this.valorUnitario * this.cantidadSalida;
                 valorTotal = Math.round((valorTotal + Number.EPSILON) * 100) / 100;
+                this.valorTotal += valorTotal;
+                this.valorTotal = Math.round((this.valorTotal + Number.EPSILON) * 100) / 100;
                 detalles.push(valorTotal);
                 detalles.push(this.codunspsc);
                 detalles.push(this.cuentaContableArticulo);

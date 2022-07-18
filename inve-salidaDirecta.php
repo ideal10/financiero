@@ -340,6 +340,16 @@
                                 </td>
 							</tr>
 						</tbody>
+
+						<thead>
+							<tr class='titulos2' style='text-align:right;'>
+								<td colspan='11'>Total: </td>
+								
+								<td>
+									<input type="text" name="valorTotal" id="valorTotal" v-model="valorTotal" readonly>
+								</td>
+							</tr>
+						</thead>
 					</table>
 				</div>
 
