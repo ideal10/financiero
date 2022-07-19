@@ -31,6 +31,7 @@ var app = new Vue({
         codunspsc: '',
         cuentaContableArticulo: '',
         valorTotal: 0,
+        searchArticulo : '',
         error: '',
         loading: false,
     },
@@ -43,6 +44,15 @@ var app = new Vue({
 
     methods: 
     {
+        //Desglosar array
+        toFormData: function(obj){
+            var form_data = new FormData();
+            for(var key in obj){
+                form_data.append(key, obj[key]);
+            }
+            return form_data;
+        },
+
         cargarFecha: function(){
             
             const fechaAct = new Date().toJSON().slice(0,10).replace(/-/g,'/');
@@ -105,6 +115,22 @@ var app = new Vue({
             this.codunspsc = articulo[8];
             this.cuentaContableArticulo = articulo[9];
             this.ccDestino = articulo[6];
+        },
+
+        searchCodigoArticulos: async function() {
+
+            var formData = new FormData();
+            
+            formData.append("keywordArticulo", this.searchArticulo);
+            formData.append("bodega", this.bodega);
+            formData.append("cc", this.cc);
+
+            await axios.post('vue/inve-salidaDirecta.php?action=filtrarArticulos', formData)
+            .then((response) => {   
+                //console.log(response.data);
+                app.listadoArticulos = response.data.articulos;
+                
+            });
         },
 
         validaCantidadSalida: function() {

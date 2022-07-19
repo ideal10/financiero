@@ -373,7 +373,7 @@
 													</div>
 													
 													<div class="col-md-6 col-md-offset-6" style="padding: 4px">
-														<input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de la cuenta" style="font: sans-serif; " >
+														<input type="text" class="form-control" v-model="searchArticulo" v-on:keyup="searchCodigoArticulos" placeholder="Buscar por nombre o código de la cuenta" style="font: sans-serif; " >
 													</div>
 												</div>
 												<table>
