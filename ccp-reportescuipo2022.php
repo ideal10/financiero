@@ -14,7 +14,7 @@
 <html lang="es">
 	<head>
 		<meta charset="utf-8">
-		<meta http-equiv="X-UA-Compatible" content="IE=9">
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 		<title>:: Ideal - Presupuesto</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
@@ -23,46 +23,39 @@
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s');?>'></script>
 		<script>
-			function pdf()
-			{
+			function pdf(){
 				document.form2.action = "pdfejecuciongastos.php";
 				document.form2.target = "_BLANK";
 				document.form2.submit();
 				document.form2.action = "";
 				document.form2.target = "";
 			}
-			function excell()
-			{
+			function excell(){
 				document.form2.action = "presu-ejecuciongastosexcel.php";
 				document.form2.target = "_BLANK";
 				document.form2.submit();
 				document.form2.action = "";
 				document.form2.target = "";
 			}
-			function callprogress(vValor)
-			{
+			function callprogress(vValor){
 				document.getElementById("getprogress").innerHTML = vValor;
 				document.getElementById("getProgressBarFill").innerHTML = '<div class="ProgressBarFill" style="width: '+vValor+'%;"></div>';
 				//document.getElementById("titulog1").style.display='block';
 				document.getElementById("progreso").style.display='block';
 				document.getElementById("getProgressBarFill").style.display='block';
 			}
-			function callprogress2(vValor)
-			{
+			function callprogress2(vValor){
 				document.getElementById("getprogress2").innerHTML = vValor;
 				document.getElementById("getProgressBarFill2").innerHTML = '<div class="ProgressBarFill2" style="width: '+vValor+'%;"></div>';
 				document.getElementById("progreso2").style.display='block';
 				document.getElementById("getProgressBarFill2").style.display='block';
 			}
-			function detallea(id, cuenta)
-			{
-				if($('#detalle'+id).css('display')=='none')
-				{
+			function detallea(id, cuenta){
+				if($('#detalle'+id).css('display')=='none'){
 					$('#detalle'+id).css('display','block');
 					$('#img'+id).attr('src','imagenes/minus.gif');
 				}
-				else
-				{
+				else{
 					$('#detalle'+id).css('display','none');
 					$('#img'+id).attr('src','imagenes/plus.gif');
 				}
@@ -72,15 +65,12 @@
 					return false;
 				},'json');
 			}
-			function detalleb(id, cuenta, cpc, fuente)
-			{
-				if($('#detalle'+id).css('display')=='none')
-				{
+			function detalleb(id, cuenta, cpc, fuente){
+				if($('#detalle'+id).css('display')=='none'){
 					$('#detalle'+id).css('display','block');
 					$('#img'+id).attr('src','imagenes/minus.gif');
 				}
-				else
-				{
+				else{
 					$('#detalle'+id).css('display','none');
 					$('#img'+id).attr('src','imagenes/plus.gif');
 				}
@@ -90,15 +80,12 @@
 					return false;
 				},'json');
 			}
-			function detallec(id, cuenta, vigengasto, seccpresu, progrmga, bpin)
-			{
-				if($('#detalle'+id).css('display')=='none')
-				{
+			function detallec(id, cuenta, vigengasto, seccpresu, progrmga, bpin){
+				if($('#detalle'+id).css('display')=='none'){
 					$('#detalle'+id).css('display','block');
 					$('#img'+id).attr('src','imagenes/minus.gif');
 				}
-				else
-				{
+				else{
 					$('#detalle'+id).css('display','none');
 					$('#img'+id).attr('src','imagenes/plus.gif');
 				}
@@ -108,15 +95,12 @@
 					return false;
 				},'json');
 			}
-			function detalled(id, cuenta, seccpresupuestal, programatico, cpc, fuente, bpin,vigengasto)
-			{
-				if($('#detalle'+id).css('display')=='none')
-				{
+			function detalled(id, cuenta, seccpresupuestal, programatico, cpc, fuente, bpin,vigengasto){
+				if($('#detalle'+id).css('display')=='none'){
 					$('#detalle'+id).css('display','block');
 					$('#img'+id).attr('src','imagenes/minus.gif');
 				}
-				else
-				{
+				else{
 					$('#detalle'+id).css('display','none');
 					$('#img'+id).attr('src','imagenes/plus.gif');
 				}
@@ -128,8 +112,7 @@
 			}
 		</script>
 		<?php
-			function buscarfuentecuipo($codigo)
-			{
+			function buscarfuentecuipo($codigo){
 				$linkbd = conectar_v7();
 				$linkbd -> set_charset("utf8");
 				$sqlmax = "SELECT MAX(version) FROM ccpet_fuentes_cuipo";
@@ -141,19 +124,16 @@
 				$row = mysqli_fetch_row($res);
 				return($row[0]);
 			}
-			function buscarcpccuipo($codigo)//0-4
-			{
+			function buscarcpccuipo($codigo){
 				$linkbd=conectar_v7();
 				$linkbd -> set_charset("utf8");
-				if(substr($codigo,0,1) <= 4)
-				{
+				if(substr($codigo,0,1) <= 4){
 					$sqlmax = "SELECT MAX(version) FROM ccpetbienestransportables";
 					$resmax = mysqli_query($linkbd, $sqlmax);
 					$rowmax = mysqli_fetch_row($resmax);
 					$sql = "SELECT concuipocpc FROM ccpetbienestransportables WHERE cpc = '$codigo' AND version = '$rowmax[0]'";
 				}
-				else
-				{
+				else{
 					$sqlmax = "SELECT MAX(version) FROM ccpetservicios";
 					$resmax = mysqli_query($linkbd, $sqlmax);
 					$rowmax = mysqli_fetch_row($resmax);
@@ -163,8 +143,7 @@
 				$row = mysqli_fetch_row($res);
 				return($row[0]);
 			}
-			function buscarprogramatico($codigo,$tipo)
-			{
+			function buscarprogramatico($codigo,$tipo){
 				$linkbd=conectar_v7();
 				$linkbd -> set_charset("utf8");
 				//$codm1=substr($codigo,0,7);
@@ -176,8 +155,7 @@
 				$rowproducto = mysqli_fetch_row($resproducto);
 				return($rowproducto[0]);
 			}
-			function fcolorlinea($valor1,$valor2,$valor3)
-			{
+			function fcolorlinea($valor1,$valor2,$valor3){
 				if($valor1 == $valor2 && $valor2 == $valor3){$color='';}
 				else if($valor1 >= $valor2 && $valor2 >= $valor3){$color="style='background-color:rgba(25,151,255,1.00) !important;'";}
 				else {$color="style='background-color:rgba(246,17,21,0.93) !important;'";}
@@ -202,7 +180,9 @@
 					$informes[4] = "D_EJECUCION_DE_GASTOS";
 					$informes[5] = "E_ID_SECCIONES_PRESUPUESTALES_ADICIONALES";
 				?>
-				<td colspan="3" class="cinta"><img src='imagenes/add.png' title='Nuevo' onClick="location.href='ccp-reportescuipo2022.php'" class="mgbt"><img src="imagenes/guardad.png" title="Guardar" class="mgbt1"><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit()" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/print.png" title="imprimir" onClick="pdf()" class="mgbt">
+				<td colspan="3" class="cinta">
+					<img src='imagenes/add.png' title='Nuevo' onClick="location.href='ccp-reportescuipo2022.php'" class="mgbt">
+					<img src="imagenes/guardad.png" title="Guardar" class="mgbt1"><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit()" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/print.png" title="imprimir" onClick="pdf()" class="mgbt">
 					<a href="<?php echo "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv"; ?>"
 							target="_blank" class="mgbt"><img src="imagenes/csv.png" title="cs"></a>
 					<a href="descargartxt.php?id=<?php echo $informes[$_POST['reporte']] . ".txt"; ?>&dire=archivos" target="_blank" class="mgbt"><img src="imagenes/contraloria.png" title="contraloria"></a>
@@ -212,17 +192,14 @@
 		</table>
 		<form name="form2" method="post" action="">
 			<?php
-				
 				$sqlr = "SELECT * FROM configbasica WHERE estado='S'";
 				$res = mysqli_query($linkbd,$sqlr);
-				while ($row = mysqli_fetch_row($res))
-				{
+				while ($row = mysqli_fetch_row($res)){
 					$_POST['nitentidad'] = $row[0];
 					$_POST['entidad'] = $row[1];
 					$_POST['codent'] = $row[8];
 				}
-				if($_POST['oculto']=='')
-				{
+				if($_POST['oculto']==''){
 					$_POST['vigeactual'] = vigencia_usuarios($_SESSION['cedulausu']);
 				}
 				$vigusu = $_POST['vigeactual'];
@@ -250,8 +227,7 @@
 						<select name="vigeactual" style="width:98%;height:30px;">
 							<option value="0">Año</option>
 							<?php
-								for($i=2050;$i>=1950;$i--)
-								{
+								for($i=2050;$i>=1950;$i--){
 									echo "<option value='$i'";
 									if ($_POST['vigeactual'] == $i) echo "selected";
 									echo">$i</option>";
@@ -266,10 +242,8 @@
 							<?php
 								$sqlr = "SELECT * FROM periodos_cuipo WHERE estado='S' ORDER BY id";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row = mysqli_fetch_row($resp))
-								{
-									if ($row[0] == $_POST['periodos'])
-									{
+								while ($row = mysqli_fetch_row($resp)){
+									if ($row[0] == $_POST['periodos']){
 										echo "<option value=$row[0] SELECTED>$row[2]</option>";
 										$_POST['periodo'] = $row[1];
 										$_POST['cperiodo'] = $row[2];
@@ -289,13 +263,11 @@
 			</table>
 			<?php
 				$oculto = $_POST['oculto'];
-				if ($_POST['oculto'])
-				{
+				if ($_POST['oculto']){
 					$acumulado = 0;
-					switch ($_POST['reporte'])
-					{
-						case 1: //PROGRAMACIÓN DE INGRESOS
-						{
+					switch ($_POST['reporte']){
+						//PROGRAMACIÓN DE INGRESOS
+						case 1:{
 							$numid = $c = 0;
 							$maxVersion = ultimaVersionIngresosCCPET();
 							$namearch = "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv";
@@ -333,8 +305,7 @@
 							fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";A_PROGRAMACION_DE_INGRESOS\r\n");
 							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS; PRESUPUESTO INICIAL; PRESUPUESTO DEFINITIVO\r\n");
 							fputs($Descriptor2, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS\r\n");
-							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null)
-							{
+							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null){
 								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
 								mysqli_query($linkbd,$sqlr);
 								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11),codigocuenta varchar(100), nombrecuenta varchar(200), vinicialing double, vadicion double, vreduccion double) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci";
@@ -343,8 +314,7 @@
 							$sqlcta ="SELECT codigo, nombre FROM cuentasingresosccpet WHERE municipio = '1' AND version = '$maxVersion' AND tipo = 'C' AND codigo <> '1.2.10.01' ORDER BY id ASC";
 							$rescta = mysqli_query($linkbd,$sqlcta);
 							$totalcli=mysqli_num_rows($rescta);
-							while ($rowcta = mysqli_fetch_row($rescta))
-							{
+							while ($rowcta = mysqli_fetch_row($rescta)){
 								$numid++;
 								$c++;
 								
@@ -380,12 +350,10 @@
 							$iter2 = "filas02";
 							$sqlver="SELECT * FROM ".$_SESSION['tablatemporal']." ORDER BY id ASC";
 							$resver = mysqli_query($linkbd,$sqlver);
-							while ($rowver = mysqli_fetch_row($resver))
-							{
+							while ($rowver = mysqli_fetch_row($resver)){
 								$sumaini = $rowver[3] ;
 								$sumatotal = $sumaini + $rowver[4] - $rowver[5];
-								if(($sumaini > 0)||($sumatotal > 0))
-								{
+								if(($sumaini > 0)||($sumatotal > 0)){
 									echo "
 									<tr class=$iter>
 										<td class='titulos2'>
@@ -420,8 +388,8 @@
 							echo "<script>document.getElementById('progreso').style.display='none';</script>";
 							
 						}break;
-						case 2: //EJECUCION INGRESOS
-						{
+						//EJECUCION INGRESOS
+						case 2:{
 							$maxVersion = ultimaVersionIngresosCCPET();
 							unset ($numerocuenta, $nombrecuenta, $varcpc, $varnorma1, $varnorma2, $varnorma3, $varnorma4, $valdestiesp, $varfuentes, $vartercerochip, $varpolpublicas, $valrecactualscf, $valrecactualccf, $valrecanteriorscf, $valrecanteriorccf, $valtotalcuenta, $tablasinfo, $varfuentes2);
 							$numid=$c=$idtemporal=0;
@@ -483,19 +451,17 @@
 							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;CPC;DETALLE SECTORIAL;FUENTES DE FINANCIACION;TIPO DE NORMA QUE DEFINE LA DESTINACION;NUMERO Y FECHA DE LA NORMA;TERCEROS (CODIGO CHIP);POLITICA PUBLICA;RECAUDO DE VIGENCIA ACTUAL SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ACTUAL CON SITUACIÓN DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR CON SITUACION DE FONDOS;TOTAL RECAUDO\r\n");
 							fputs($Descriptor2, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tB_EJECUCION_DE_INGRESOS\r\n");
 							fputs($Descriptor3, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tB_EJECUCION_DE_INGRESOS\r\n");
-							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null)
-							{
+							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null){
 								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
 								mysqli_query($linkbd,$sqlr);
-								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), cpc varchar(100), aplicadestinacion varchar(2),tiponorma int(11), numeronorma varchar(50), fechanorma date, valordestinacionesp double, fuente varchar(10), tercerochip varchar(10), politicapublica varchar(10), recaudoactualscf double, recaudoactualccf double, recaudoanteriorscf double, recaudoanteriorccf double, totalrecaudo double, tipotabla varchar(100), fuente2 varchar(10)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
+								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), cpc varchar(100), aplicadestinacion varchar(2),tiponorma int(11), numeronorma varchar(50), fechanorma date, valordestinacionesp double, fuente varchar(20), tercerochip varchar(10), politicapublica varchar(10), recaudoactualscf double, recaudoactualccf double, recaudoanteriorscf double, recaudoanteriorccf double, totalrecaudo double, tipotabla varchar(100), fuente2 varchar(20)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
 								mysqli_query($linkbd,$sqlr);
 							}
 							
 							$sqlcta ="SELECT codigo, nombre FROM cuentasingresosccpet WHERE municipio=1 AND version = '$maxVersion' AND tipo = 'C' ORDER BY id ASC";
 							$rescta = mysqli_query($linkbd,$sqlcta);
 							$totalcli=mysqli_num_rows($rescta);
-							while ($rowcta = mysqli_fetch_row($rescta))
-							{
+							while ($rowcta = mysqli_fetch_row($rescta)){
 								$numid++;
 								$c++;
 								$sqlnormas = "SELECT aplicade,tiponorma,numeronorma,fechanorma FROM ccpecuentastiponormas WHERE cuenta = '$rowcta[0]' AND estado='S'";
@@ -512,13 +478,11 @@
 									WHERE prc.vigencia = '$vigusu' AND NOT(trc.estado = 'N' OR trc.estado = 'R') AND NOT(prc.tipo = 'R' OR prc.tipo = 'P') AND trc.fecha BETWEEN '$fechai' AND '$fechaf'";//1
 									$resreccaja = mysqli_query($linkbd, $sqlreccaja);
 									$totalcx = mysqli_num_rows($resreccaja);
-									while ($rowreccaja = mysqli_fetch_row($resreccaja))
-									{
+									while ($rowreccaja = mysqli_fetch_row($resreccaja)){
 										$cx++;
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										if($rowreccaja[2] != '')
-										{
+										if($rowreccaja[2] != ''){
 											//$auxcpc = buscarcpccuipo($rowreccaja[2]);
 											$auxcpc = $rowreccaja[2];
 											if($auxcpc != ''){$varcpc[] = $auxcpc;}
@@ -531,16 +495,14 @@
 										$varnorma4[] = $rownormas[3];
 										if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowreccaja[0]);}
 										else {$valdestiesp[] = 0;}
-										if($rowreccaja[1] != '')
-										{
+										if($rowreccaja[1] != ''){
 											$varfuentes2[] = $rowreccaja[1];
 											//$auxfuente = buscarfuentecuipo($rowreccaja[1]);
 											$auxfuente = $rowreccaja[1];
 											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
 										}
-										else 
-										{
+										else{
 											$varfuentes[] = 'NO APLICA';
 											$varfuentes2[] = 'NO APLICA';
 										}
@@ -580,12 +542,10 @@
 									WHERE psrc.vigencia = '$vigusu' AND NOT(tsrc.estado = 'N' OR tsrc.estado = 'R') AND tsrc.fecha BETWEEN '$fechai' AND '$fechaf'";//2
 									$ressinreccaja = mysqli_query($linkbd, $ressinreccaja);
 									$totalcx = mysqli_num_rows($ressinreccaja);
-									while ($rowsinreccaja = mysqli_fetch_row($ressinreccaja))
-									{
+									while ($rowsinreccaja = mysqli_fetch_row($ressinreccaja)){
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										if($rowsinreccaja[2] != '')
-										{
+										if($rowsinreccaja[2] != ''){
 											//$auxcpc = buscarcpccuipo($rowsinreccaja[2]);
 											$auxcpc = $rowsinreccaja[2];
 											if($auxcpc != ''){$varcpc[] = $auxcpc;}
@@ -598,16 +558,14 @@
 										$varnorma4[] = $rownormas[3];
 										if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowsinreccaja[0]);}
 										else {$valdestiesp[] = 0;}
-										if($rowsinreccaja[1] != '')
-										{
+										if($rowsinreccaja[1] != ''){
 											$varfuentes2[] = $rowsinreccaja[1];
 											//$auxfuente = buscarfuentecuipo($rowsinreccaja[1]);
 											$auxfuente = $rowsinreccaja[1];
 											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
 										}
-										else 
-										{
+										else{
 											$varfuentes[] = 'NO APLICA';
 											$varfuentes2[] = 'NO APLICA';
 										}
@@ -647,8 +605,7 @@
 									WHERE pissf.vigencia = '$vigusu' AND NOT(tissf.estado = 'N' OR tissf.estado = 'R') AND tissf.vigencia = '$vigusu' AND tissf.fecha BETWEEN '$fechai' AND '$fechaf'";//3
 									$resingssf = mysqli_query($linkbd, $sqlingssf);
 									$totalcx = mysqli_num_rows($resingssf);
-									while ($rowingssf = mysqli_fetch_row($resingssf))
-									{
+									while ($rowingssf = mysqli_fetch_row($resingssf)){
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$varcpc[] = 'NO APLICA';
@@ -696,8 +653,7 @@
 									WHERE pnb.vigencia = '$vigusu' AND NOT(tnp.estado = 'R' OR tnp.estado = 'N') AND tnp.vigencia = '$vigusu' AND tnp.fecha BETWEEN '$fechai' AND '$fechaf'";//4
 									$resnotasban = mysqli_query($linkbd, $sqlnotasban);
 									$totalcx = mysqli_num_rows($resnotasban);
-									while ($rownotasban = mysqli_fetch_row($resnotasban))
-									{
+									while ($rownotasban = mysqli_fetch_row($resnotasban)){
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$varcpc[] = 'NO APLICA';
@@ -745,12 +701,10 @@
 									WHERE pitp.vigencia = '$vigusu' AND NOT(titp.estado = 'N' OR titp.estado = 'R') AND titp.fecha BETWEEN '$fechai' AND '$fechaf' ";//5
 									$resrecatrans = mysqli_query($linkbd, $sqlrecatrans);
 									$totalcx = mysqli_num_rows($resrecatrans);
-									while ($rowrecatrans=mysqli_fetch_row($resrecatrans))
-									{
+									while ($rowrecatrans=mysqli_fetch_row($resrecatrans)){
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										if($rowrecatrans[2] != '')
-										{
+										if($rowrecatrans[2] != ''){
 											//$auxcpc = buscarcpccuipo($rowrecatrans[2]);
 											$auxcpc = $rowrecatrans[2];
 											if($auxcpc != ''){$varcpc[] = $auxcpc;}
@@ -763,16 +717,14 @@
 										$varnorma4[] = $rownormas[3];
 										if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowrecatrans[0]);}
 										else {$valdestiesp[] = 0;}
-										if($rowrecatrans[1] != '')
-										{
+										if($rowrecatrans[1] != ''){
 											$varfuentes2[] = $rowrecatrans[1];
 											//$auxfuente = buscarfuentecuipo($rowrecatrans[1]);
 											$auxfuente = $rowrecatrans[1];
 											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
 										}
-										else 
-										{
+										else{
 											$varfuentes[] = 'NO APLICA';
 											$varfuentes2[] = 'NO APLICA';
 										}
@@ -812,12 +764,10 @@
 									WHERE prc.vigencia = '$vigusu' AND NOT(trc.estado='N') AND trc.fecha BETWEEN '$fechai' AND '$fechaf' AND trc.tipo_mov = '201' AND prc.tipo = 'egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso = trc.id_egreso AND tra.tipo_mov = '401') ";//7
 									$resretencionE = mysqli_query($linkbd, $sqlretencionE);
 									$totalcx = mysqli_num_rows($resretencionE);
-									while ($rowretencionE = mysqli_fetch_row($resretencionE))
-									{
+									while ($rowretencionE = mysqli_fetch_row($resretencionE)){
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										if($rowretencionE[2] != '')
-										{
+										if($rowretencionE[2] != ''){
 											$auxcpc = $rowretencionE[2];
 											if($auxcpc!=''){$varcpc[] = $auxcpc;}
 											else {$varcpc[]='NO APLICA';}
@@ -829,15 +779,13 @@
 										$varnorma4[] = $rownormas[3];
 										if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowretencionE[0]);}
 										else {$valdestiesp[] = 0;}
-										if($rowretencionE[1] != '')
-										{
+										if($rowretencionE[1] != ''){
 											$varfuentes2[] = $rowretencionE[1];
 											$auxfuente = $rowretencionE[1];
 											if($auxfuente!=''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
 										}
-										else 
-										{
+										else{
 											$varfuentes[] = 'NO APLICA';
 											$varfuentes2[] = 'NO APLICA';
 										}
@@ -877,12 +825,10 @@
 									WHERE AND prc.vigencia = '$vigusu' AND NOT(trc.estado='N') AND trc.fecha BETWEEN '$fechai' AND '$fechaf' AND trc.tipo_mov = '201' AND prc.tipo = 'orden' AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden = trc.id_orden  AND tca.tipo_mov = '401') ";//8
 									$resretencionO = mysqli_query($linkbd, $sqlretencionO);
 									$totalcx = mysqli_num_rows($resretencionO);
-									while ($rowretencionO = mysqli_fetch_row($resretencionO))
-									{
+									while ($rowretencionO = mysqli_fetch_row($resretencionO)){
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										if($rowretencionO[2] != '')
-										{
+										if($rowretencionO[2] != ''){
 											//$auxcpc = buscarcpccuipo($rowretencionO[2]);
 											$auxcpc = $rowretencionO[2];
 											if($auxcpc!=''){$varcpc[] = $auxcpc;}
@@ -895,28 +841,24 @@
 										$varnorma4[] = $rownormas[3];
 										if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowretencionO[0]);}
 										else {$valdestiesp[] = 0;}
-										if($rowretencionO[1] != '')
-										{
+										if($rowretencionO[1] != ''){
 											$varfuentes2[] = $rowretencionO[1];
 											//$auxfuente = buscarfuentecuipo($rowretencionO[1]);
 											$auxfuente = $rowretencionO[1];
 											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
 										}
-										else 
-										{
+										else{
 											$varfuentes[] = 'NO APLICA';
 											$varfuentes2[] = 'NO APLICA';
 										}
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
-										if($resretencionO[4] == '2')
-										{
+										if($resretencionO[4] == '2'){
 											$valrecactualscf[] = round($rowretencionO[0]);
 											$valrecactualccf[] = 0;
 										}
-										else
-										{
+										else{
 											$valrecactualscf[] = 0;
 											$valrecactualccf[] = round($rowretencionO[0]);
 										}
@@ -952,8 +894,7 @@
 									WHERE psd.vigencia = '$vigusu' AND NOT(ps.estado = 'N' OR psd.estado = 'R') AND ps.fecha BETWEEN '$fechai' AND '$fechaf' ";//9
 									$ressuperavit = mysqli_query($linkbd, $sqlsuperavit);
 									$totalcx = mysqli_num_rows($ressuperavit);
-									while ($rowsuperavit = mysqli_fetch_row($ressuperavit))
-									{
+									while ($rowsuperavit = mysqli_fetch_row($ressuperavit)){
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$varcpc[] = 'NO APLICA';
@@ -1001,8 +942,7 @@
 									WHERE psd.vigencia = '$vigusu' AND NOT(ps.estado = 'N' OR psd.estado = 'R') AND ps.fecha BETWEEN '$fechai' AND '$fechaf'";//10
 									$resreservas = mysqli_query($linkbd, $sqlreservas);
 									$totalcx = mysqli_num_rows($resreservas);
-									while ($rowreservas = mysqli_fetch_row($resreservas))
-									{
+									while ($rowreservas = mysqli_fetch_row($resreservas)){
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$varcpc[] = 'NO APLICA';
@@ -1050,12 +990,10 @@
 									WHERE TB1.estado = 'S' AND TB2.vigencia = '$vigusu' AND TB1.fecha BETWEEN '$fechai' AND '$fechaf' ";//12
 									$ressp = mysqli_query($linkbd, $sqlsp);
 									$totalcx = mysqli_num_rows($ressp);
-									while ($rowsp = mysqli_fetch_row($ressp))
-									{
+									while ($rowsp = mysqli_fetch_row($ressp)){
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										if($rowsp[3] != '')
-										{
+										if($rowsp[3] != ''){
 											//$auxcpc = buscarcpccuipo($rowsp[3]);
 											$auxcpc = $rowsp[3];
 											if($auxcpc !=''){$varcpc[] = $auxcpc;}
@@ -1067,8 +1005,7 @@
 										$varnorma4[] = $rownormas[3];
 										if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowsp[0]);}
 										else {$valdestiesp[] = 0;}
-										if($rowsp[2] != '')
-										{
+										if($rowsp[2] != ''){
 											$varfuentes2[] = $rowsp[2];
 											//$auxfuente = buscarfuentecuipo($rowsp[2]);
 											$auxfuente = $rowsp[2];
@@ -1076,20 +1013,17 @@
 											else {$varfuentes[] = 'NO APLICA';}
 											$varfuentes[] = $auxfuente;
 										}
-										else 
-										{
+										else{
 											$varfuentes[] = 'NO APLICA';
 											$varfuentes2[] = 'NO APLICA';
 										}
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
-										if($rowsp[4] == "SSF")
-										{
+										if($rowsp[4] == "SSF"){
 											$valrecactualscf[] = round($rowsp[0]);
 											$valrecactualccf[] = 0;
 										}
-										else
-										{
+										else{
 											$valrecactualscf[] = 0;
 											$valrecactualccf[] = round($rowsp[0]);
 										}
@@ -1125,8 +1059,7 @@
 									WHERE T2.estado = 'S' AND T2.vigencia = '$vigusu' AND T2.fecha BETWEEN '$fechai' AND '$fechaf'";//13
 									$resrsp = mysqli_query($linkbd, $sqlrsp);
 									$totalcx = mysqli_num_rows($resrsp);
-									while ($rowrsp = mysqli_fetch_row($resrsp))
-									{
+									while ($rowrsp = mysqli_fetch_row($resrsp)){
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$varcpc[] = 'NO APLICA';
@@ -1174,8 +1107,7 @@
 									WHERE tsa.estado = 'S' AND tsa.vigencia = '$vigusu' AND tsa.fecha BETWEEN '$fechai' AND '$fechaf'";//14
 									$resavit = mysqli_query($linkbd, $sqlavit);
 									$totalcx = mysqli_num_rows($resavit);
-									while ($rowavit = mysqli_fetch_row($resavit))
-									{
+									while ($rowavit = mysqli_fetch_row($resavit)){
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$varcpc[] = 'NO APLICA';
@@ -1185,16 +1117,14 @@
 										$varnorma4[] = $rownormas[3];
 										if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowavit[0]);}
 										else {$valdestiesp[] = 0;}
-										if($rowavit[1] != '')
-										{
+										if($rowavit[1] != ''){
 											$varfuentes2[] = $rowavit[1];
 											//$auxfuente = buscarfuentecuipo($rowavit[1]);
 											$auxfuente = $rowavit[1];
 											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
 										}
-										else 
-										{
+										else{
 											$varfuentes[] = 'NO APLICA';
 											$varfuentes2[] = 'NO APLICA';
 										}
@@ -1234,8 +1164,7 @@
 									WHERE tsa.estado = 'S' AND tsa.vigencia = '$vigusu' AND tsa.fecha BETWEEN '$fechai' AND '$fechaf'";//15
 									$resReservas = mysqli_query($linkbd, $sqlReservas);
 									$totalcx = mysqli_num_rows($resReservas);
-									while ($rowReservas = mysqli_fetch_row($resReservas))
-									{
+									while ($rowReservas = mysqli_fetch_row($resReservas)){
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$varcpc[] = 'NO APLICA';
@@ -1245,16 +1174,14 @@
 										$varnorma4[] = $rownormas[3];
 										if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowReservas[0]);}
 										else {$valdestiesp[] = 0;}
-										if($rowReservas[1] != '')
-										{
+										if($rowReservas[1] != ''){
 											$varfuentes2[] = $rowReservas[1];
 											//$auxfuente = buscarfuentecuipo($rowReservas[1]);
 											$auxfuente = $rowReservas[1];
 											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
 										}
-										else 
-										{
+										else{
 											$varfuentes[] = 'NO APLICA';
 											$varfuentes2[] = 'NO APLICA';
 										}
@@ -1297,8 +1224,7 @@
 							$iter2 = "zebra2";
 							$c=0;
 							$totalcli=count($numerocuenta);
-							for($xx=0;$xx<$totalcli;$xx++)
-							{
+							for($xx=0;$xx<$totalcli;$xx++){
 								$c++;
 								$idtemporal++;
 								if($varnorma4[$xx]==0 || $varnorma4[$xx]=="0000-00-00"){$fechacott="1900-01-01";}
@@ -1319,12 +1245,10 @@
 							$sqlver = "SELECT id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, SUM(valordestinacionesp), fuente, tercerochip, politicapublica, SUM(recaudoactualscf), SUM(recaudoactualccf), SUM(recaudoanteriorscf), SUM(recaudoanteriorccf), SUM(totalrecaudo),fuente2 FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, cpc, fuente2 ORDER BY id ASC";
 							$resver = mysqli_query($linkbd,$sqlver);
 							$totalcli = mysqli_num_rows($resver);
-							while ($rowver = mysqli_fetch_row($resver))
-							{
+							while ($rowver = mysqli_fetch_row($resver)){
 								$c++;
 								$porcentaje = $c * 100 / $totalcli;
-								switch ($rowver[5])
-								{
+								switch ($rowver[5]){
 									case "0":	$tiponorma = "No Aplica"; break;
 									case "1":	$tiponorma = "Decreto"; break;
 									case "2":	$tiponorma = "Acuerdo"; break;
@@ -1399,8 +1323,8 @@
 							<script>document.getElementById('progreso').style.display='none';</script>";
 							
 						}break;
-						case 3: //PROGRAMACION DE GASTOS
-						{
+						//PROGRAMACION DE GASTOS
+						case 3:{
 							unset ($numerocuenta, $nombrecuenta, $secpresupuestal, $vigenciagasto, $sector, $programatico, $bpin, $apropiaini, $apropiadef, $registroinfo, $numerocuentaaux);
 							$numid = $c = $idtemporal = 0;
 							$namearch = "archivos/".$_SESSION['usuario']."informecgr".$fec.".csv";
@@ -1444,8 +1368,7 @@
 							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;VIGENCIA DEL GASTO;SECCION PRESUPUESTAL;PROGRAMATICO MGA; BPIN;APROPIACION INICIAL;APROPIACION DEFINITIVA\r\n");
 							fputs($Descriptor2, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tC_PROGRAMACION_DE_GASTOS\r\n");
 							
-							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null)
-							{
+							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null){
 								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
 								mysqli_query($linkbd,$sqlr);
 								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), sector varchar(10), programatico varchar(50), bpin varchar(20),apropiacionini double, apropiaciondef double, registro varchar(100), codigocuentaaux varchar(100))";
@@ -1454,8 +1377,7 @@
 							
 							$sqlredglobal ="SELECT codigo, base, nombre, tipo FROM redglobal ORDER BY id ASC";
 							$resredglobal = mysqli_query($linkbd,$sqlredglobal);
-							while ($rowredglobal = mysqli_fetch_row($resredglobal))
-							{
+							while ($rowredglobal = mysqli_fetch_row($resredglobal)){
 								$c = $numid = 0;
 								echo"
 								<script>document.getElementById('titulogento').innerHTML='.: C. PROGRAMACI&Oacute;N DE GASTOS: $rowredglobal[2]';</script>";
@@ -1465,21 +1387,18 @@
 								$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE version = '$maxVersion' AND municipio = '1' AND tipo = 'C' ORDER BY id ASC";
 								$rescta = mysqli_query($linkmulti,$sqlcta);
 								$totalcli= mysqli_num_rows($rescta);
-								while ($rowcta = mysqli_fetch_row($rescta))
-								{
+								while ($rowcta = mysqli_fetch_row($rescta)){
 									$numid++;
 									$c++;
 									//INICIAL GASTOS
 									{
 										$sqlinicialgastosfun = "SELECT vigencia_gasto, valor, id, seccion_presupuestal FROM ccpetinicialgastosfun WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu'";
 										$resinicialgastosfun = mysqli_query($linkmulti,$sqlinicialgastosfun);
-										while ($rowinicialgastosfun = mysqli_fetch_row($resinicialgastosfun))
-										{
+										while ($rowinicialgastosfun = mysqli_fetch_row($resinicialgastosfun)){
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$numerocuentaaux[] = $rowcta[0];
-											if($rowredglobal[3] == 'IN')
-											{
+											if($rowredglobal[3] == 'IN'){
 												if($rowinicialgastosfun[3] != ''){$uniejecuaux = $rowinicialgastosfun[3];}
 												else {$uniejecuaux = $rowredglobal[0];}
 											}
@@ -1501,13 +1420,11 @@
 									{
 										$sqlAdicion = "SELECT valor, id_adicion, codigo_vigenciag, seccion_presupuestal FROM ccpet_adiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf'";
 										$resAdicion = mysqli_query($linkmulti, $sqlAdicion);
-										while ($rowAdicion = mysqli_fetch_row($resAdicion))
-										{
+										while ($rowAdicion = mysqli_fetch_row($resAdicion)){
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$numerocuentaaux[] = $rowcta[0];
-											if($rowredglobal[3] == 'IN')
-											{
+											if($rowredglobal[3] == 'IN'){
 												if($rowAdicion[3] != ''){$uniejecuaux = $rowAdicion[3];}
 												else {$uniejecuaux = $rowredglobal[0];}
 											}
@@ -1561,13 +1478,11 @@
 									{
 										$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal FROM ccpet_traslados WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C'";
 										$resCredito = mysqli_query($linkmulti, $sqlCredito);
-										while ($rowCredito = mysqli_fetch_row($resCredito))
-										{
+										while ($rowCredito = mysqli_fetch_row($resCredito)){
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$numerocuentaaux[] = $rowcta[0];
-											if($rowredglobal[3] == 'IN')
-											{
+											if($rowredglobal[3] == 'IN'){
 												if($rowCredito[3] != ''){$uniejecuaux = $rowCredito[3];}
 												else {$uniejecuaux = $rowredglobal[0];}
 											}
@@ -1589,13 +1504,11 @@
 									{
 										$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal FROM ccpet_traslados WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'R'";
 										$resCredito = mysqli_query($linkmulti, $sqlCredito);
-										while ($rowCredito = mysqli_fetch_row($resCredito))
-										{
+										while ($rowCredito = mysqli_fetch_row($resCredito)){
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$numerocuentaaux[] = $rowcta[0];
-											if($rowredglobal[3] == 'IN')
-											{
+											if($rowredglobal[3] == 'IN'){
 												if($rowCredito[3] != ''){$uniejecuaux = $rowCredito[3];}
 												else {$uniejecuaux = $rowredglobal[0];}
 											}
@@ -1633,8 +1546,7 @@
 									ON P.id = PD.codproyecto
 									WHERE P.vigencia = '$vigusu'";
 									$resProyectos = mysqli_query($linkmulti, $sqlrProyectos);
-									while ($rowProyectos = mysqli_fetch_row($resProyectos))
-									{
+									while ($rowProyectos = mysqli_fetch_row($resProyectos)){
 										$numerocuenta[] = '2.99';
 										$nombrecuenta[] = 'CONSOLIDADO';
 										$numerocuentaaux[] = '2.99';
@@ -1659,13 +1571,11 @@
 								{
 									$sqlAdicion = "SELECT valor, id_adicion, codigo_vigenciag, programatico, bpim, seccion_presupuestal FROM ccpet_adiciones WHERE cuenta = '' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf'";
 									$resAdicion = mysqli_query($linkmulti, $sqlAdicion);
-									while ($rowAdicion = mysqli_fetch_row($resAdicion))
-									{
+									while ($rowAdicion = mysqli_fetch_row($resAdicion)){
 										$numerocuenta[] = '2.99';
 										$nombrecuenta[] = 'CONSOLIDADO';
 										$numerocuentaaux[] = '2.99';
-										if($rowredglobal[3] == 'IN')
-										{
+										if($rowredglobal[3] == 'IN'){
 											if($rowAdicion[5] != ''){$uniejecuaux = $rowAdicion[5];}
 											else {$uniejecuaux = $rowredglobal[0];}
 										}
@@ -1690,13 +1600,11 @@
 								{
 									$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal, bpim, programatico FROM ccpet_traslados WHERE cuenta = '' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C'";
 									$resCredito = mysqli_query($linkmulti, $sqlCredito);
-									while ($rowCredito = mysqli_fetch_row($resCredito))
-									{
+									while ($rowCredito = mysqli_fetch_row($resCredito)){
 										$numerocuenta[] = '2.99';
 										$nombrecuenta[] = 'CONSOLIDADO';
 										$numerocuentaaux[] = '2.99';
-										if($rowredglobal[3] == 'IN')
-										{
+										if($rowredglobal[3] == 'IN'){
 											if($rowCredito[3] != ''){$uniejecuaux = $rowCredito[3];}
 											else {$uniejecuaux = $rowredglobal[0];}
 										}
@@ -1719,13 +1627,11 @@
 								{
 									$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal, bpim, programatico FROM ccpet_traslados WHERE cuenta = '' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'R'";
 									$resCredito = mysqli_query($linkmulti, $sqlCredito);
-									while ($rowCredito = mysqli_fetch_row($resCredito))
-									{
+									while ($rowCredito = mysqli_fetch_row($resCredito)){
 										$numerocuenta[] = '2.99';
 										$nombrecuenta[] = 'CONSOLIDADO';
 										$numerocuentaaux[] = '2.99';
-										if($rowredglobal[3] == 'IN')
-										{
+										if($rowredglobal[3] == 'IN'){
 											if($rowCredito[3] != ''){$uniejecuaux = $rowCredito[3];}
 											else {$uniejecuaux = $rowredglobal[0];}
 										}
@@ -1748,8 +1654,7 @@
 							$iter2 = "zebra2";
 							$c=0;
 							$totalcli=count($numerocuenta);
-							for($xx=0;$xx<$totalcli;$xx++)
-							{
+							for($xx=0;$xx<$totalcli;$xx++){
 								$c++;
 								$idtemporal++;
 								$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, apropiacionini, apropiaciondef, registro, codigocuentaaux) VALUES ('$idtemporal', '$numerocuenta[$xx]', '$nombrecuenta[$xx]', '$secpresupuestal[$xx]', '$vigenciagasto[$xx]', '$sector[$xx]', '$programatico[$xx]', '$bpin[$xx]', '$apropiaini[$xx]', '$apropiadef[$xx]','$registroinfo[$xx]','$numerocuentaaux[$xx]')";
@@ -1769,8 +1674,7 @@
 							//$sqlver="SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, apropiacionini, apropiaciondef FROM ".$_SESSION['tablatemporal']." ORDER BY seccpresupuestal,vigenciagastos,id ASC";
 							$resver = mysqli_query($linkbd,$sqlver);
 							$totalcli=mysqli_num_rows($resver);
-							while ($rowver = mysqli_fetch_row($resver))
-							{
+							while ($rowver = mysqli_fetch_row($resver)){
 								$c++;
 								$porcentaje = $c * 100 / $totalcli;
 								echo "
@@ -1806,8 +1710,7 @@
 								$iter=$iter2;
 								$iter2=$aux;
 								if(($rowver[8] == 0) && ($rowver[9] == 0)){}
-								else
-								{
+								else{
 									fputs($Descriptor1,"D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$rowver[6].";".$rowver[7].";".$rowver[8].";".$rowver[9]."\r\n");
 									fputs($Descriptor2,"D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[7]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
 								}
@@ -1881,17 +1784,15 @@
 							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;VIGENCIA DEL GASTO;SECCION PRESUPUESTAL;PROGRAMATICO MGA;CPC;SECTORIAL;FUENTES DE FINANCIACIÓN;BPIN;SITUACION DE FONDOS;POLITICA PUBLICA;TERCEROS CHIP;COMPROMISOS; OBLIGACIONES;PAGOS\r\n");
 							fputs($Descriptor2, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tD_EJECUCION_DE_GASTOS\r\n");
 							
-							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null)
-							{
+							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null){
 								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
 								mysqli_query($linkbd,$sqlr);
-								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), programatico varchar(50), bpin varchar(20), cpc varchar(100), fuente varchar(10), situacionfondo varchar(1), politicapublica varchar(10), tercerochip varchar(10), compromisos double, obligaciones double, pagos double, tipotabla varchar(100), fuente2 varchar(10), cpc2 varchar(100), programatico2 varchar(50)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
+								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), programatico varchar(50), bpin varchar(20), cpc varchar(100), fuente varchar(20), situacionfondo varchar(1), politicapublica varchar(10), tercerochip varchar(10), compromisos double, obligaciones double, pagos double, tipotabla varchar(100), fuente2 varchar(20), cpc2 varchar(100), programatico2 varchar(50)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
 								mysqli_query($linkbd,$sqlr);
 							}
 							$sqlredglobal ="SELECT codigo, base, nombre, tipo FROM redglobal ORDER BY id ASC";
 							$resredglobal = mysqli_query($linkbd,$sqlredglobal);
-							while ($rowredglobal = mysqli_fetch_row($resredglobal))
-							{
+							while ($rowredglobal = mysqli_fetch_row($resredglobal)){
 								$c = $numid = 0;
 								echo"
 								<script>document.getElementById('titulogento').innerHTML='.: C. EJECUCI&Oacute;N DE GASTOS: $rowredglobal[2]';</script>";
@@ -1901,8 +1802,7 @@
 								$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE version = '$maxVersion' AND municipio=1 AND tipo = 'C' ORDER BY id ASC";
 								$rescta = mysqli_query($linkmulti,$sqlcta);
 								$totalcli=mysqli_num_rows($rescta);
-								while ($rowcta = mysqli_fetch_row($rescta))
-								{
+								while ($rowcta = mysqli_fetch_row($rescta)){
 									$numid++;
 									$c++;
 									//COMPROMISOS (RP)
@@ -2107,13 +2007,11 @@
 										ORDER BY T1.nomina";
 										$rescxpnom = mysqli_query($linkmulti, $sqlcxpnom);
 										$totalcx = mysqli_num_rows($rescxpnom);
-										while($rowcxpnom = mysqli_fetch_row($rescxpnom))
-										{
+										while($rowcxpnom = mysqli_fetch_row($rescxpnom)){
 											$cx++;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
-											if($rowredglobal[3] == 'IN')
-											{
+											if($rowredglobal[3] == 'IN'){
 												if($rowcxpnom[8] != ''){$uniejecuaux = $rowcxpnom[8];}
 												else {$uniejecuaux = $rowredglobal[0];}
 											}
@@ -2123,41 +2021,35 @@
 											$rowunieje = mysqli_fetch_row($resunieje);
 											$secpresupuestal[] = $rowunieje[0];
 											$vigenciagasto[] = 1;
-											if($rowcxpnom[1] != '' && $rowcxpnom[1] != null && $rowcxpnom[1] != 0)
-											{
+											if($rowcxpnom[1] != '' && $rowcxpnom[1] != null && $rowcxpnom[1] != 0){
 												$programatico2[] = substr($rowcxpnom[1],0,7);
 												$auxprogramatico = substr($rowcxpnom[1],0,7);
 												if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 												else {$programatico[] = 'NO APLICA';}
 											}
-											else 
-											{
+											else{
 												$programatico[] = 'NO APLICA';
 												$programatico2[] = 'NO APLICA';
 											}
 											if($rowcxpnom[2] != ''){$varbpin[] = $rowcxpnom[2];}
 											else {$varbpin[] = 0;}
-											if($rowcxpnom[3] != '' && $rowcxpnom[3] != null && $rowcxpnom[3] != 0)
-											{
+											if($rowcxpnom[3] != '' && $rowcxpnom[3] != null && $rowcxpnom[3] != 0){
 												$varcpc2[] = $rowcxpnom[3];
 												$auxcpc = $rowcxpnom[3];
 												if($auxcpc != ''){$varcpc[] = $auxcpc;}
 												else {$varcpc[] = 'NO APLICA';}
 											}
-											else 
-											{
+											else{
 												$varcpc[] = 'NO APLICA';
 												$varcpc2[] = 'NO APLICA';
 											}
-											if($rowcxpnom[4] != '' && $rowcxpnom[4] != null && $rowcxpnom[4] != 0)
-											{
+											if($rowcxpnom[4] != '' && $rowcxpnom[4] != null && $rowcxpnom[4] != 0){
 												$varfuentes2[] = $rowcxpnom[4];
 												$auxfuente = $rowcxpnom[4];
 												if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 												else {$varfuentes[] = 'NO APLICA';}
 											}
-											else 
-											{
+											else{
 												$varfuentes[] = 'NO APLICA';
 												$varfuentes2[] = 'NO APLICA';
 											}
@@ -2198,13 +2090,11 @@
 										ORDER BY T1.id_orden";
 										$resegreso = mysqli_query($linkmulti,$sqlegreso);
 										$totalcx = mysqli_num_rows($resegreso);
-										while($rowegreso = mysqli_fetch_row($resegreso))
-										{
+										while($rowegreso = mysqli_fetch_row($resegreso)){
 											$cx++;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
-											if($rowredglobal[3] == 'IN')
-											{
+											if($rowredglobal[3] == 'IN'){
 												if($rowegreso[12] != ''){$uniejecuaux = $rowegreso[12];}
 												else {$uniejecuaux = $rowredglobal[0];}
 											}
@@ -2215,42 +2105,36 @@
 											$secpresupuestal[] = $rowunieje[0];
 											if($rowegreso[11] == ''){$vigenciagasto[] = 1;}
 											else {$vigenciagasto[] = $rowegreso[11];}
-											if($rowegreso[2] != '' && $rowegreso[2] != null && $rowegreso[2] != 0)
-											{
+											if($rowegreso[2] != '' && $rowegreso[2] != null && $rowegreso[2] != 0){
 												$programatico2[] = substr($rowegreso[2],0,7);
 												//$auxprogramatico = buscarprogramatico($rowegreso[2],'2');
 												$auxprogramatico = substr($rowegreso[2],0,7);
 												if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 												else {$programatico[] = 'NO APLICA';}
 											}
-											else 
-											{
+											else{
 												$programatico[] = 'NO APLICA';
 												$programatico2[] = 'NO APLICA';
 											}
 											if($rowegreso[3] != ''){$varbpin[] = $rowegreso[3];}
 											else {$varbpin[] = 0;}
-											if($rowegreso[4] != '' && $rowegreso[4] != null && $rowegreso[4] != 0)
-											{
+											if($rowegreso[4] != '' && $rowegreso[4] != null && $rowegreso[4] != 0){
 												$varcpc2[] = $rowegreso[4];
 												$auxcpc = $rowegreso[4];
 												if($auxcpc != ''){$varcpc[] = $auxcpc;}
 												else {$varcpc[] = 'NO APLICA';}
 											}
-											else 
-											{
+											else{
 												$varcpc[] = 'NO APLICA';
 												$varcpc2[] = 'NO APLICA';
 											}
-											if($rowegreso[5] != '' && $rowegreso[5] != null && $rowegreso[5] != 0)
-											{
+											if($rowegreso[5] != '' && $rowegreso[5] != null && $rowegreso[5] != 0){
 												$varfuentes2[] = $rowegreso[5];
 												$auxfuente = $rowegreso[5];
 												if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 												else {$varfuentes[] = 'NO APLICA';}
 											}
-											else 
-											{
+											else{
 												$varfuentes[] = 'NO APLICA';
 												$varfuentes2[] = 'NO APLICA';
 											}
@@ -2293,13 +2177,11 @@
 										WHERE T2.cuentap = '$rowcta[0]' AND T1.vigencia = '$vigusu' AND NOT(T1.estado='N' OR T1.estado='R') AND NOT(T2.tipo='SE' OR T2.tipo='PE' OR T2.tipo='DS' OR T2.tipo='RE' OR T2.tipo='FS') AND T1.fecha BETWEEN '$fechai' AND '$fechaf'";
 										$resegresonom = mysqli_query($linkmulti,$sqlegresonom);
 										$totalcx = mysqli_num_rows($resegresonom);
-										while($rowegresonom = mysqli_fetch_row($resegresonom))
-										{
+										while($rowegresonom = mysqli_fetch_row($resegresonom)){
 											$cx++;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
-											if($rowredglobal[3] == 'IN')
-											{
+											if($rowredglobal[3] == 'IN'){
 												if($rowegresonom[10] != ''){$uniejecuaux = $rowegresonom[10];}
 												else  {$uniejecuaux = $rowredglobal[0];}
 											}
@@ -2309,42 +2191,36 @@
 											$rowunieje = mysqli_fetch_row($resunieje);
 											$secpresupuestal[] = $rowunieje[0];
 											$vigenciagasto[] = 1;
-											if($rowegresonom[2] != '' && $rowegresonom[2] != null && $rowegresonom[2] != 0)
-											{
+											if($rowegresonom[2] != '' && $rowegresonom[2] != null && $rowegresonom[2] != 0){
 												$programatico2[] = substr($rowegresonom[2],0,7);
 												//$auxprogramatico = buscarprogramatico($rowegresonom[2],'2');
 												$auxprogramatico = substr($rowegresonom[2],0,7);
 												if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 												else {$programatico[] = 'NO APLICA';}
 											}
-											else 
-											{
+											else{
 												$programatico[] = 'NO APLICA';
 												$programatico2[] = 'NO APLICA';
 											}
 											if($rowegresonom[3] != ''){$varbpin[] = $rowegresonom[3];}
 											else {$varbpin[] = 0;}
-											if($rowegresonom[4] != '' && $rowegresonom[4] != null && $rowegresonom[4] != 0)
-											{
+											if($rowegresonom[4] != '' && $rowegresonom[4] != null && $rowegresonom[4] != 0){
 												$varcpc2[] = $rowegresonom[4];
 												$auxcpc = $rowegresonom[4];
 												if($auxcpc != ''){$varcpc[] = $auxcpc;}
 												else {$varcpc[] = 'NO APLICA';}
 											}
-											else 
-											{
+											else{
 												$varcpc[] = 'NO APLICA';
 												$varcpc2[] = 'NO APLICA';
 											}
-											if($rowegresonom[5] != '' && $rowegresonom[5] != null && $rowegresonom[5] != 0)
-											{
+											if($rowegresonom[5] != '' && $rowegresonom[5] != null && $rowegresonom[5] != 0){
 												$varfuentes2[] = $rowegresonom[5];
 												$auxfuente = $rowegresonom[5];
 												if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 												else {$varfuentes[] = 'NO APLICA';}
 											}
-											else 
-											{
+											else{
 												$varfuentes[] = 'NO APLICA';
 												$varfuentes2[] = 'NO APLICA';
 											}
@@ -2393,8 +2269,7 @@
 							echo "<script>document.getElementById('titulogento').innerHTML='.: C. EJECUCI&Oacute;N DE GASTOS';</script>";
 							$c=0;
 							$totalcli=count($numerocuenta);
-							for($xx=0;$xx<$totalcli;$xx++)
-							{
+							for($xx=0;$xx<$totalcli;$xx++){
 								$c++;
 								$idtemporal++;
 								$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2) VALUES ('$idtemporal', '$numerocuenta[$xx]', '$nombrecuenta[$xx]', '$secpresupuestal[$xx]', '$vigenciagasto[$xx]', '$programatico[$xx]', '$varbpin[$xx]', '$varcpc[$xx]', '$varfuentes[$xx]', '$situaciondondos[$xx]', '$politicapublica[$xx]', '$terceroschip', '$compromisos[$xx]', '$obligaciones[$xx]','$pagos[$xx]', '$tablasinfo[$xx]', '$varfuentes2[$xx]', '$varcpc2[$xx]', '$programatico2[$xx]')";
@@ -2419,8 +2294,7 @@
 							ORDER BY seccpresupuestal, vigenciagastos, id ASC";
 							$resver = mysqli_query($linkbd,$sqlver);
 							$totalcli = mysqli_num_rows($resver);
-							while ($rowver = mysqli_fetch_row($resver))
-							{
+							while ($rowver = mysqli_fetch_row($resver)){
 								$c++;
 								$porcentaje = $c * 100 / $totalcli;
 								$colorlinea=fcolorlinea($rowver[12],$rowver[13],$rowver[14]);
