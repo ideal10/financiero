@@ -10,8 +10,6 @@
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	//error_reporting(E_ALL);
-	//ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -80,6 +78,7 @@
 							<option value='7' <?php if(@$_POST['selecob']=='7'){echo "SELECTED";}?>>7: Agregar cod usuario y tipo a descuentos nomina (ingresar No Nomina inicio y fin)</option>
 							<option value='8' <?php if(@$_POST['selecob']=='8'){echo "SELECTED";}?>>8: Agregar Fuente a egresos de nomina (ingresar egreso ini y egreso fin)</option>
 							<option value='9' <?php if(@$_POST['selecob']=='9'){echo "SELECTED";}?>>9: Agregar indicador producto en presupuesto nomina (ingresar SI en ini)</option>
+							<option value='10' <?php if(@$_POST['selecob']=='10'){echo "SELECTED";}?>>10: Borrar Politicas Publicas en nomina</option>
 						</select>
 					<td style="padding-bottom:5px" colspan="2"><em class="botonflecha" onClick="procesos();">Correr</em></td>
 					<td></td>
@@ -688,7 +687,7 @@
 									$ncta=nombrecuentapresu($datoscuenta[1]);
 									if($valrubros>0)
 									{
-										$saldo="";
+										$saldo = "";
 										if($datoscuenta[4] != '')
 										{
 											$nomproyec = nombreproyecto($datoscuenta[4]);
@@ -739,6 +738,7 @@
 										<input type='hidden' name='numproyecto[]' value='$datoscuenta[4]'/>
 										<input type='hidden' name='vrubrosp[]' value='$valfuente'/>
 										<input type='hidden' name='vsaldo[]' value='$saldo'/>
+										<input type='hidden' name='nproyecto[]' value='$saldo'/>
 										<tr class='$iter'>
 											<td>$tipogasto</td>
 											<td>$datoscuenta[0]</td>
@@ -778,7 +778,7 @@
 										$incuentap = $_POST['rubrosp'][$x];
 										$valorrubros = $_POST['vrubrosp'][$x];
 										$infuentes = $_POST['fuente'][$x];
-										$numproy = $_POST['nproyecto'][$x];
+										$numproy = $_POST['numproyecto'][$x];
 										$valbpin = $_POST['valbpinc'][$x];
 										$valindicaro = $_POST['valindicadorc'][$x];
 										$valtipogasto = substr($_POST['rubrosp'][$x],0,3);
@@ -803,7 +803,7 @@
 											$incuentap = $_POST['rubrosp'][$x];
 											$valorrubros = $_POST['vrubrosp'][$x];
 											$infuentes = $_POST['fuente'][$x];
-											$numproy = $_POST['nproyecto'][$x];
+											$numproy = $_POST['numproyecto'][$x];
 											$valbpin = $_POST['valbpinc'][$x];
 											$valindicaro = $_POST['valindicadorc'][$x];
 											$valtipogasto = substr($_POST['rubrosp'][$x],0,3);
@@ -902,6 +902,26 @@
 									$sqlr2="UPDATE humnom_presupuestal SET producto = '$producto',indicador = '$row1[0]' WHERE id = '$row[0]'";
 									$res2 = mysqli_query($linkbd,$sqlr2);
 								}echo "<h3 class='example1'>Ajustes realizados</h3>";
+							}
+						}break;
+						//Borrar Politicas Publicas en nomina
+						case '10':{
+							if($_POST['varini'] != ''){
+								$sql = "SELECT cdp, rp, vigencia, nomina FROM hum_nom_cdp_rp WHERE nomina >= '".$_POST['varini']."'";
+								$res = mysqli_query($linkbd,$sql);
+								while ($row = mysqli_fetch_row($res)){
+									if($row[0] != 0 && $row[1] != 0){
+										//cdp
+										$sqlup = "UPDATE ccpetcdp_detalle SET codigo_politicap = '' WHERE vigencia = '$row[2]' and consvigencia = '$row[0]';";
+										mysqli_query($linkbd,$sqlup);
+										//rp
+										$sqlup = "UPDATE ccpetrp_detalle SET codigo_politicap = '' WHERE vigencia = '$row[2]' and consvigencia = '$row[1]';";
+										mysqli_query($linkbd,$sqlup);
+										//egreso nomina
+										$sqlup = "UPDATE tesoegresosnomina_det SET codigo_politicap = '' WHERE 	id_orden = '$row[3]';";
+										mysqli_query($linkbd,$sqlup);
+									}
+								}
 							}
 						}break;
 					}
