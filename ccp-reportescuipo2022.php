@@ -95,7 +95,7 @@
 					return false;
 				},'json');
 			}
-			function detalled(id, cuenta, seccpresupuestal, programatico, cpc, fuente, bpin,vigengasto){
+			function detalled(id, cuenta, seccpresupuestal, programatico, cpc, fuente, bpin, vigengasto, numrp){
 				if($('#detalle'+id).css('display')=='none'){
 					$('#detalle'+id).css('display','block');
 					$('#img'+id).attr('src','imagenes/minus.gif');
@@ -105,7 +105,7 @@
 					$('#img'+id).attr('src','imagenes/plus.gif');
 				}
 				var toLoad= 'cpp-reportescuipodetalle4.php';
-				$.post(toLoad,{cuenta:cuenta,seccpresupuestal:seccpresupuestal,programatico:programatico,cpc:cpc,fuente:fuente,bpin:bpin, vigengasto:vigengasto},function (data){
+				$.post(toLoad,{cuenta:cuenta,seccpresupuestal:seccpresupuestal,programatico:programatico,cpc:cpc,fuente:fuente,bpin:bpin, vigengasto:vigengasto, numrp:numrp},function (data){
 					$('#detalle'+id).html(data.detalle);
 					return false;
 				},'json');
@@ -201,6 +201,7 @@
 				}
 				if($_POST['oculto']==''){
 					$_POST['vigeactual'] = vigencia_usuarios($_SESSION['cedulausu']);
+					$_POST['tipodepago'] = '1';
 				}
 				$vigusu = $_POST['vigeactual'];
 				
@@ -258,6 +259,12 @@
 					<td class="tamano01" style="width:2.5cm;">Codigo Entidad:</td>
 					<td style="width:16%;"><input name="codent" type="text" value="<?php echo $_POST['codent'] ?>" style="width:98%;height:30px;"></td>
 					<td style="padding-bottom:0px"><em class="botonflecha" onClick="document.form2.submit()">Generar</em></td>
+					<td>
+						<select name="tipodepago" id="tipodepago" style="width:98%;height:30px;">
+							<option value="1" <?php if ($_POST['tipodepago'] == '1') echo "selected" ?>>A</option>
+							<option value="2" <?php if ($_POST['tipodepago'] == '2') echo "selected" ?>>B</option>
+						</select>
+					</td>
 					<input type="hidden" value="1" name="oculto">
 				</tr>
 			</table>
@@ -1726,7 +1733,7 @@
 						}break;
 						case 4: //EJECUCION DE GASTOS - RESERVAS
 						{
-							unset ($numerocuenta, $nombrecuenta, $secpresupuestal, $vigenciagasto, $programatico, $varbpin, $varcpc, $varfuentes, $situaciondondos, $politicapublica, $terceroschip, $compromisos, $obligaciones, $pagos, $tablasinfo, $varfuentes2, $varcpc2, $programatico2);
+							unset ($numerocuenta, $nombrecuenta, $secpresupuestal, $vigenciagasto, $programatico, $varbpin, $varcpc, $varfuentes, $situaciondondos, $politicapublica, $terceroschip, $compromisos, $obligaciones, $pagos, $tablasinfo, $varfuentes2, $varcpc2, $programatico2, $numero_rp);
 							$numid = $c = $idtemporal = 0;
 							$namearch = "archivos/".$_SESSION['usuario']."informecgr".$fec.".csv";
 							$Descriptor1 = fopen($namearch, "w+");
@@ -1787,7 +1794,7 @@
 							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null){
 								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
 								mysqli_query($linkbd,$sqlr);
-								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), programatico varchar(50), bpin varchar(20), cpc varchar(100), fuente varchar(20), situacionfondo varchar(1), politicapublica varchar(10), tercerochip varchar(10), compromisos double, obligaciones double, pagos double, tipotabla varchar(100), fuente2 varchar(20), cpc2 varchar(100), programatico2 varchar(50)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
+								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), programatico varchar(50), bpin varchar(20), cpc varchar(100), fuente varchar(20), situacionfondo varchar(1), politicapublica varchar(10), tercerochip varchar(10), compromisos double, obligaciones double, pagos double, tipotabla varchar(100), fuente2 varchar(20), cpc2 varchar(100), programatico2 varchar(50), numrp varchar(10)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
 								mysqli_query($linkbd,$sqlr);
 							}
 							$sqlredglobal ="SELECT codigo, base, nombre, tipo FROM redglobal ORDER BY id ASC";
@@ -1882,6 +1889,7 @@
 											else {$compromisos[] = -1 * round($rowrp[3]);}
 											$obligaciones[] = 0;
 											$pagos[] = 0;
+											$numero_rp[] = $rowrp[0];
 											$tablasinfo[] = "RP No: $rowrp[0] (Mov: $rowrp[8])";
 											$porcentaje2 = $cx * 100 / $totalcx;
 											echo"
@@ -1977,6 +1985,7 @@
 											if(substr($rowcxp[7],0, 1) == '2'){$obligaciones[] = round($rowcxp[8]);}
 											else {$obligaciones[] = -1 * round($rowcxp[8]);}
 											$pagos[] = 0;
+											$numero_rp[] = $rowcxp[9];
 											$tablasinfo[] = "CXP No: $rowcxp[0] (Mov: $rowcxp[7], RP: $rowcxp[9])";
 											$porcentaje2 = $cx * 100 / $totalcx;
 											echo"
@@ -2060,6 +2069,7 @@
 											$compromisos[] = 0;
 											$obligaciones[] = round($rowcxpnom[6]);
 											$pagos[] = 0;
+											$numero_rp[] = $rowcxpnom[7];
 											$tablasinfo[] = "CXPN No: $rowcxpnom[0] (Mov: 201, RP: $rowcxpnom[7])";
 											$porcentaje2 = $cx * 100 / $totalcx;
 											echo"
@@ -2148,6 +2158,7 @@
 											$obligaciones[] = 0;
 											if(substr($rowegreso[8],0, 1) == '2'){$pagos[] = round($rowegreso[9]);}
 											else {$pagos[] = -1 * round($rowegreso[9]);}
+											$numero_rp[] = $rowegreso[10];
 											$tablasinfo[] = "Egreso No: $rowegreso[0] (Mov: $rowegreso[8], CXP: $rowegreso[1], RP: $rowegreso[10])";
 											$porcentaje2 = $cx * 100 / $totalcx;
 											echo"
@@ -2169,12 +2180,22 @@
 									//PAGOS EGRESOS NOMINA
 									{
 										$cx = 0;
-										$sqlegresonom ="
-										SELECT T1.id_egreso, T1.id_orden, T2.indicador_producto, T2.bpin, T2.productoservicio, T2.fuente, T2.medio_pago, T2.codigo_politicap, T2.tipo_mov, T2.valordevengado, T2.seccion_presupuestal
-										FROM tesoegresosnomina AS T1
-										INNER JOIN tesoegresosnomina_det AS T2
-										ON T1.id_egreso = T2.id_egreso
-										WHERE T2.cuentap = '$rowcta[0]' AND T1.vigencia = '$vigusu' AND NOT(T1.estado='N' OR T1.estado='R') AND NOT(T2.tipo='SE' OR T2.tipo='PE' OR T2.tipo='DS' OR T2.tipo='RE' OR T2.tipo='FS') AND T1.fecha BETWEEN '$fechai' AND '$fechaf'";
+										if ($_POST['tipodepago'] == '1'){
+											$sqlegresonom ="
+											SELECT T1.id_egreso, T1.id_orden, T2.indicador_producto, T2.bpin, T2.productoservicio, T2.fuente, T2.medio_pago, T2.codigo_politicap, T2.tipo_mov, T2.valordevengado, T2.seccion_presupuestal
+											FROM tesoegresosnomina AS T1
+											INNER JOIN tesoegresosnomina_det AS T2
+											ON T1.id_egreso = T2.id_egreso
+											WHERE T2.cuentap = '$rowcta[0]' AND T1.vigencia = '$vigusu' AND NOT(T1.estado='N' OR T1.estado='R') AND NOT(T2.tipo='SE' OR T2.tipo='PE' OR T2.tipo='DS' OR T2.tipo='RE' OR T2.tipo='FS') AND T1.fecha BETWEEN '$fechai' AND '$fechaf'";
+										}
+										else{
+											$sqlegresonom ="
+											SELECT T1.id_egreso, T1.id_orden, T2.indicador_producto, T2.bpin, T2.productoservicio, T2.fuente, T2.medio_pago, T2.codigo_politicap, T2.tipo_mov, T2.valor, T2.seccion_presupuestal
+											FROM tesoegresosnomina AS T1
+											INNER JOIN tesoegresosnomina_det AS T2
+											ON T1.id_egreso = T2.id_egreso
+											WHERE T2.cuentap = '$rowcta[0]' AND T1.vigencia = '$vigusu' AND NOT(T1.estado='N' OR T1.estado='R') AND T1.fecha BETWEEN '$fechai' AND '$fechaf'";
+										}
 										$resegresonom = mysqli_query($linkmulti,$sqlegresonom);
 										$totalcx = mysqli_num_rows($resegresonom);
 										while($rowegresonom = mysqli_fetch_row($resegresonom)){
@@ -2237,6 +2258,7 @@
 											$sqlrpnom = "SELECT rp FROM hum_nom_cdp_rp WHERE nomina = '$rowegresonom[1]'";
 											$resrpnom = mysqli_query($linkmulti, $sqlrpnom);
 											$rowrpnom = mysqli_fetch_row($resrpnom);
+											$numero_rp[] = $rowrpnom[0];
 											$tablasinfo[] = "Egreso Nomina No: $rowegresonom[0] (Mov: $rowegresonom[8], CXPN: $rowegresonom[1], RP: $rowrpnom[0])";
 											$porcentaje2 = $cx * 100 / $totalcx;
 											echo"
@@ -2272,7 +2294,7 @@
 							for($xx=0;$xx<$totalcli;$xx++){
 								$c++;
 								$idtemporal++;
-								$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2) VALUES ('$idtemporal', '$numerocuenta[$xx]', '$nombrecuenta[$xx]', '$secpresupuestal[$xx]', '$vigenciagasto[$xx]', '$programatico[$xx]', '$varbpin[$xx]', '$varcpc[$xx]', '$varfuentes[$xx]', '$situaciondondos[$xx]', '$politicapublica[$xx]', '$terceroschip', '$compromisos[$xx]', '$obligaciones[$xx]','$pagos[$xx]', '$tablasinfo[$xx]', '$varfuentes2[$xx]', '$varcpc2[$xx]', '$programatico2[$xx]')";
+								$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp) VALUES ('$idtemporal', '$numerocuenta[$xx]', '$nombrecuenta[$xx]', '$secpresupuestal[$xx]', '$vigenciagasto[$xx]', '$programatico[$xx]', '$varbpin[$xx]', '$varcpc[$xx]', '$varfuentes[$xx]', '$situaciondondos[$xx]', '$politicapublica[$xx]', '$terceroschip', '$compromisos[$xx]', '$obligaciones[$xx]','$pagos[$xx]', '$tablasinfo[$xx]', '$varfuentes2[$xx]', '$varcpc2[$xx]', '$programatico2[$xx]', '$numero_rp[$xx]')";
 								mysqli_query($linkbd,$sqltabla2);
 								$porcentaje = $c * 100 / $totalcli;
 								echo"
@@ -2288,7 +2310,7 @@
 							$iter2 = "zebra2";
 							$c=0;
 							$sqlver="
-							SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2
+							SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2, numrp
 							FROM ".$_SESSION['tablatemporal']." 
 							GROUP BY codigocuenta, seccpresupuestal, programatico2, cpc2, fuente2, bpin, vigenciagastos
 							ORDER BY seccpresupuestal, vigenciagastos, id ASC";
@@ -2301,7 +2323,7 @@
 								echo "
 								<tr class=$iter $colorlinea>
 									<td class='titulos2'>
-										<a onClick=\"detalled('$c','$rowver[1]','$rowver[3]','$rowver[17]','$rowver[16]','$rowver[15]', '$rowver[6]','$rowver[4]')\" style='cursor:pointer;'>
+										<a onClick=\"detalled('$c','$rowver[1]','$rowver[3]','$rowver[17]','$rowver[16]','$rowver[15]', '$rowver[6]','$rowver[4]','$rowver[18]')\" style='cursor:pointer;'>
 											<img id='img$c' src='imagenes/plus.gif'>
 										</a>
 									</td>

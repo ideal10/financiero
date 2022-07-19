@@ -33,17 +33,17 @@
 		<td class='titulos2'>Obligaciones</td>
 		<td class='titulos2'>Pagos</td>
 		<td class='titulos2'>Tipo Tabla</td>
+		<td class='titulos2'>RP</td>
 	</tr>";
 	$sqlver="
-	SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2
+	SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp
 	FROM ".$_SESSION['tablatemporal']."
 	WHERE codigocuenta = '$cuenta'AND seccpresupuestal = '$seccpresupuestal' AND programatico2 = '$programatico' AND cpc2 = '$cpc' AND fuente2 = '$fuente' AND bpin = '$bpin' AND vigenciagastos = $vigengasto
 	ORDER BY id ASC";
 	$resver = mysqli_query($linkbd,$sqlver);
 	while ($rowver = mysqli_fetch_row($resver))
 	{
-		$tabla.="<tr class='cssdeta' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-onMouseOut=\"this.style.backgroundColor=anterior\" >
+		$tabla.="<tr class='cssdeta'>
 			<td>$rowver[1]</td>
 			<td>$rowver[2]</td>
 			<td>$rowver[4]</td>
@@ -59,6 +59,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 			<td style='text-align:right;'>$".number_format($rowver[13],2,',','.')."</td>
 			<td style='text-align:right;'>$".number_format($rowver[14],2,',','.')."</td>
 			<td>$rowver[15]</td>
+			<td>$rowver[19]</td>
 		</tr>";
 	}
 $tabla.='</table>';
