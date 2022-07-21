@@ -374,7 +374,7 @@
 												$fuentepara = $row[0];
 											}
 											$nuevoid = selconsecutivo('humnomina_parafiscales','id');
-											$sqlr = "INSERT INTO humnomina_parafiscales (id_nom, id_parafiscal, porcentaje, valor, cc, estado, cuentapresu, id, codfun, tipopago, fuente, indicador_producto, bpin, productoservicio, medio_pago, codigo_politicap, tipo_mov, proyecto, seccion_presupuestal) VALUES ('".$_POST['varini']."', '$tsena', '$porcentaje', '$rowt[23]', '$rowt[34]', 'S', '$cuantapresu','$nuevoid','$rowt[38]', '$rowt[36]', '$fuentepara', '$programaticopara', '$bpimpara', '', 'CSF', '1', '201', '$proyectopara', '$secpresu')";
+											$sqlr = "INSERT INTO humnomina_parafiscales (id_nom, id_parafiscal, porcentaje, valor, cc, estado, cuentapresu, id, codfun, tipopago, fuente, indicador_producto, bpin, productoservicio, medio_pago, codigo_politicap, tipo_mov, proyecto, seccion_presupuestal) VALUES ('".$_POST['varini']."', '$tsena', '$porcentaje', '$rowt[23]', '$rowt[34]', 'S', '$cuantapresu','$nuevoid','$rowt[38]', '$rowt[36]', '$fuentepara', '$programaticopara', '$bpimpara', '', 'CSF', '1', '201', '$proyectopara', '$secpresu')";echo 
 											mysqli_query($linkbd,$sqlr);
 										}
 										if($rowt[25] > 0)//ITI
@@ -882,7 +882,7 @@
 										$sumtotalcdp = 0;
 										$sqld = "DELETE FROM ccpetcdp_detalle WHERE vigencia = '$row[2]' AND consvigencia = '$row[0]'";
 										mysqli_query($linkbd,$sqld);
-										$sqlh = "SELECT cuenta_presu, producto, fuente, valor, indicador, medio_pago, proyecto, vigencia_gasto, bpin, seccion_presupuestal, tipo_gasto FROM humnom_presupuestal WHERE id_nom = '$row[3]'";
+										$sqlh = "SELECT cuenta, producto, fuente, valor, indicador, medio_pago, proyecto, vigencia_gasto, bpin, seccion_presupuestal, tipo_gasto FROM humnom_presupuestal WHERE id_nom = '$row[3]'";
 										$resh = mysqli_query($linkbd,$sqlh);
 										while ($rowh = mysqli_fetch_row($resh)){
 											$sqlupcdp = "INSERT INTO ccpetcdp_detalle (id_cdpdetalle, vigencia, consvigencia, cuenta, productoservicio, fuente, valor, estado, saldo, saldo_liberado, tipo_mov, indicador_producto, medio_pago, proyecto, codigo_vigenciag, codigo_politicap, bpim, seccion_presupuestal, tipo_gasto, divipola, chip) VALUES (null, '$row[2]', '$row[0]', '$rowh[0]', '$rowh[1]', '$rowh[2]', '$rowh[3]', 'S', '$rowh[3]', '0', '201', '$rowh[4]', '$rowh[5]', '$rowh[6]', '$rowh[7]', '', '$rowh[8]', '$rowh[9]', '$rowh[10]','','')";
@@ -896,7 +896,7 @@
 										$sumtotalrp = 0;
 										$sqld = "DELETE FROM ccpetrp_detalle WHERE vigencia = '$row[2]' AND consvigencia = '$row[1]'";
 										mysqli_query($linkbd,$sqld);
-										$sqlh = "SELECT cuenta_presu, producto, fuente, valor, indicador, medio_pago, proyecto, vigencia_gasto, bpin, seccion_presupuestal, tipo_gasto FROM humnom_presupuestal WHERE id_nom = '$row[3]'";
+										$sqlh = "SELECT cuenta, producto, fuente, valor, indicador, medio_pago, proyecto, vigencia_gasto, bpin, seccion_presupuestal, tipo_gasto FROM humnom_presupuestal WHERE id_nom = '$row[3]'";
 										$resh = mysqli_query($linkbd,$sqlh);
 										while ($rowh = mysqli_fetch_row($resh)){
 											$sqluprp= "INSERT INTO ccpetrp_detalle (id_cdpdetalle, vigencia, consvigencia, cuenta, productoservicio, fuente, valor, estado, saldo, saldo_liberado, tipo_mov, indicador_producto, 	medio_pago, proyecto, codigo_vigenciag, codigo_politicap, bpim, seccion_presupuestal, tipo_gasto, 	divipola, chip) VALUES (null, '$row[2]', '$row[1]', '$rowh[0]', '$rowh[1]', '$rowh[2]', '$rowh[3]', 'S', '$rowh[3]', '0', '201', '$rowh[4]', '$rowh[5]', '$rowh[6]', '$rowh[7]', '', '$rowh[8]', '$rowh[9]', '$rowh[10]', '', '')";
