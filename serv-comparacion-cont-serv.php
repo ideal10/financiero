@@ -228,7 +228,7 @@
 						$fec = explode("/", $_POST['fechafin']);
 						$fechaFinal = $fec[2].'-'.$fec[1].'-'.$fec[0];
 						
-						$sqlReciboCaja = "SELECT codigo_recaudo, valor_pago, id_cliente, fecha_recaudo FROM srv_recaudo_factura WHERE fecha_recaudo BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY codigo_recaudo ASC";
+						$sqlReciboCaja = "SELECT codigo_recaudo, valor_pago, id_cliente, fecha_recaudo FROM srv_recaudo_factura WHERE estado = 'ACTIVO' AND fecha_recaudo BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY codigo_recaudo ASC";
 						$resReciboCaja = mysqli_query($linkbd, $sqlReciboCaja);
 						while ($rowReciboCaja = mysqli_fetch_assoc($resReciboCaja)) {
 
