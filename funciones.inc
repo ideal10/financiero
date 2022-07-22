@@ -195,18 +195,21 @@ function generaRecaudoCcpet($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2, $fuen
 	$row=mysqli_fetch_row($result);
 	$totnotasban=$row[0];
 	/////////////////////// YA!!
-	if(medioPagoTranferencia != '')
+	$critMedio = '';
+	if($medioPagoTranferencia != '')
 	{
 		$medioP = 0;
 		if($medioPagoTranferencia == 'SSF'){
-			$medioP = 2;
+			$medioP = 1;
+			$critMedio = "AND titp.mediopago NOT LIKE '%$medioP'";
 		}else{
 			$medioP = 1;
+			$critMedio = "AND titp.mediopago LIKE '%$medioP'";
 		}
-		$critMedio = "AND titp.mediopago LIKE '%$medioP'";
+		
 	}
 	$queryrecatrans="SELECT SUM(pitp.valor) FROM pptoingtranppto pitp,tesorecaudotransferencia titp WHERE pitp.cuenta LIKE '$cuenta%' AND pitp.vigencia=$vigencia AND pitp.idrecibo=titp.id_recaudo AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$fechaf' AND '$fechaf2' AND pitp.fuente LIKE '$fuente' AND pitp.productoservicio LIKE '$productoServicio' $critMedio";
-	$result=mysqli_query($linkbd, $queryrecatrans);
+	$result=mysqli_query($linkbd, $queryrecatrans);//echo $queryrecatrans."<br><br>";
 	$row=mysqli_fetch_row($result);
 	$totrecatrans=$row[0];
 	/////////////////////// YA!!
