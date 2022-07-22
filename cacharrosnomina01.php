@@ -903,7 +903,7 @@
 											mysqli_query($linkbd,$sqluprp);
 											$sumtotalrp += $rowh[3];
 										}
-										$sqlresrp = "UPDATE ccpetrp SET valor = '$sumtotalrp, saldo = '$sumtotalrp' WHERE vigencia = '$row[2]' AND consvigencia = '$row[1]'";
+										$sqlresrp = "UPDATE ccpetrp SET valor = '$sumtotalrp', saldo = '$sumtotalrp' WHERE vigencia = '$row[2]' AND consvigencia = '$row[1]'";
 										mysqli_query($linkbd,$sqlresrp);
 									}
 									echo "<h3 class='example1'>Ajustes realizados</h3>";
