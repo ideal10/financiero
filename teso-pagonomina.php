@@ -610,6 +610,9 @@
 							$_POST['drvalores'] = array();
 							$_POST['drsaldos'] = array();
 							$_POST['drubros'] = array();
+							$_POST['drfuentes'] = array();
+							$_POST['drprogramatico'] = array();
+							$_POST['drbpim'] = array();
 
 							$sqlr="SELECT * FROM ccpetrp_detalle WHERE consvigencia = '".$_POST['rp']."' AND vigencia = '".$_POST['vigencia']."' AND tipo_mov = '201' AND consvigencia != 0";
 							$res = mysqli_query($linkbd,$sqlr);
@@ -621,10 +624,13 @@
 								$_POST['drsaldos'][] = $r[8];
 								$_POST['drncuentas'][] = nombrecuentapresu($r[3]);
 								$_POST['drubros'][] = $r[3];
+								$_POST['drfuentes'][] = $r[5];
+								$_POST['drprogramatico'] = $r[11];
+								$_POST['drbpim'] = $r[16];
 							}
 						?>
 						<table class="inicio">
-							<tr><td colspan="4" class="titulos">Detalle Registro Presupuestal</td></tr>
+							<tr><td colspan="7" class="titulos">Detalle Registro Presupuestal</td></tr>
 							<?php
 								if($_POST['todos'] == 1){$checkt = 'checked';}
 								else {$checkt = '';}
@@ -632,6 +638,9 @@
 								<tr>
 									<td class='titulos2'>Cuenta</td>
 									<td class='titulos2'>Nombre Cuenta</td>
+									<td class='titulos2'>Fuente</td>
+									<td class='titulos2'>Programatico</td>
+									<td class='titulos2'>Bpim</td>
 									<td class='titulos2'>Valor</td>
 									<td class='titulos2'>Cancelado</td>
 								</tr>";
@@ -649,7 +658,7 @@
 										$chk = "checked";
 										$_POST['totalv'] = $_POST['totalv'] + $_POST['drvalores'][$x];
 									}
-									$sqlpago = "SELECT SUM(valor) FROM tesoegresosnomina_det WHERE id_orden = '".$_POST['orden']."' AND cuentap = '".$_POST['drcuentas'][$x]."'";
+									$sqlpago = "SELECT SUM(valor) FROM tesoegresosnomina_det WHERE id_orden = '".$_POST['orden']."' AND cuentap = '".$_POST['drcuentas'][$x]."' AND fuente = '".$_POST['drfuentes'][$x]."' AND indicador_producto = '".$_POST['drprogramatico'][$x]."' AND bpin = '".$_POST['drbpim'][$x]."'";
 									$respago = mysqli_query($linkbd,$sqlpago);
 									$rowpago = mysqli_fetch_row($respago);
 									$totalpagos += $rowpago[0];
@@ -658,9 +667,15 @@
 									<input type='hidden' name='drncuentas[]' value='".$_POST['drncuentas'][$x]."'/>
 									<input type='hidden' name='drvalores[]' value='".$_POST['drvalores'][$x]."'/>
 									<input type='hidden' name='drsaldos[]' value='".$_POST['drsaldos'][$x]."'/>
+									<input type='hidden' name='drfuentes[]' value='".$_POST['drfuentes'][$x]."'/>
+									<input type='hidden' name='drprogramatico[]' value='".$_POST['drprogramatico'][$x]."'/>
+									<input type='hidden' name='drbpim[]' value='".$_POST['drbpim'][$x]."'/>
 									<tr class='$iter'>
-										<td >".$_POST['drcuentas'][$x]."</td>
+										<td>".$_POST['drcuentas'][$x]."</td>
 										<td style='text-transform:uppercase'>".$_POST['drncuentas'][$x]."</td>
+										<td>".$_POST['drfuentes'][$x]."</td>
+										<td>".$_POST['drprogramatico'][$x]."</td>
+										<td>".$_POST['drbpim'][$x]."</td>
 										<td align='right'>".number_format($_POST['drvalores'][$x],2,".",",")."</td>
 										<td align='right'>".number_format($rowpago[0],2,".",",")."</td>
 									</tr>";
