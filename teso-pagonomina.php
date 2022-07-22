@@ -625,8 +625,8 @@
 								$_POST['drncuentas'][] = nombrecuentapresu($r[3]);
 								$_POST['drubros'][] = $r[3];
 								$_POST['drfuentes'][] = $r[5];
-								$_POST['drprogramatico'] = $r[11];
-								$_POST['drbpim'] = $r[16];
+								$_POST['drprogramatico'][] = $r[11];
+								$_POST['drbpim'][] = $r[16];
 							}
 						?>
 						<table class="inicio">
