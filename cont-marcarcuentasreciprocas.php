@@ -242,7 +242,7 @@
 						echo "<tr class='$iter'>
 							<td><input name='dcuentas[]' id='dcuentas[]' value='".$_POST['dcuentas'][$x]."' type='text' size='8' readonly class='inpnovisibles'></td>
 							<td><input name='dncuentas[]' id='dncuentas[]' value='".$_POST['dncuentas'][$x]."' type='text' size='70' readonly class='inpnovisibles'></td>
-							<td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a>$x</td>
+							<td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
 						</tr>";
 						$aux=$iter;
 						$iter=$iter2;
