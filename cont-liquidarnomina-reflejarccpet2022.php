@@ -1325,7 +1325,7 @@
 								<td>$row[0]</td>
 								<td>$empleado</td>
 								<td>$row[18]</td>
-								<td>Retenci�n $rowcodi[1] Mes $meslnomina</td>
+								<td>Retención $rowcodi[1] Mes $meslnomina</td>
 								<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($rowd1[0],0)."</td>
 								<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
 							</tr>";
@@ -1354,7 +1354,7 @@
 								<td>$row[0]</td>
 								<td>$empleado</td>
 								<td>$row[18]</td>
-								<td>Retenci�n $rowcodi[1] Mes $meslnomina</td>
+								<td>Retención $rowcodi[1] Mes $meslnomina</td>
 								<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
 								<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($rowd1[0],0)."</td>
 							</tr>";
@@ -1387,8 +1387,7 @@
 			?>
 		</div>
 		<?php
-			if($_POST['oculto']==2)
-			{
+			if($_POST['oculto']==2){
 				$id=$_POST['idliq'];
 				$sqlr="DELETE FROM comprobante_cab WHERE numerotipo='$id' AND tipo_comp='4'";
 				mysqli_query($linkbd,$sqlr);
@@ -1401,15 +1400,13 @@
 				else {$descripgen="ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE";}
 				$sqlr="INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) VALUES ($id,4,'$fechaf','$descripgen',0,0,0,0,'1')";
 				mysqli_query($linkbd,$sqlr);
-				if($_POST['causacion']!='2')
-				{
-					for ($x=0;$x<count($listacuentas);$x++)
-					{
+				if($_POST['causacion']!='2'){
+					for ($x=0;$x<count($listacuentas);$x++){
 						$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('4 $id','$listacuentas[$x]','$listaterceros[$x]','$listaccs[$x]','".utf8_encode($listadetalles[$x])."','','$listadebitos[$x]','$listacreditos[$x]','1', '".$_POST['vigenomi']."')";
 						mysqli_query($linkbd,$sqlr);
 					}
 				}
- 			}
+			}
 		?>
 		</form>
 	</body>
