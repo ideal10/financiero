@@ -62,7 +62,7 @@
                 <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 				<a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"></a>
 				<a href="<?php echo "formatos/FMT_PLAN_DE_CUENTAS_CGR.csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="Csv"></a>
-				<a href="cont-agregarbalances.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+				<a href="cont-gestioninformecgr.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 			</td>
 		</tr>
 	</table>
