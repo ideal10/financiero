@@ -13,10 +13,10 @@
 	ini_set('max_execution_time', 7200);
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" charset="utf8"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 		<title>:: IDEAL 10 - Contabilidad</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -24,46 +24,42 @@
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="css/calendario.js"></script>
 		<script>
-			function guardar()
-			{
-				if (document.form2.idliq.value!='')
-				{
-					if (confirm("Esta Seguro de Guardar"))
-					{
+			function guardar(){
+				if (document.form2.idliq.value!=''){
+					if (confirm("Esta Seguro de Guardar")){
 						document.form2.oculto.value=2;
 						document.form2.submit();
 					}
 				}
-				else { alert('Faltan datos para completar el registro');}
+				else{ 
+					alert('Faltan datos para completar el registro');
+				}
 			}
-			function validar(formulario)
-			{
+			function validar(formulario){
 				document.form2.action="cont-liquidarnomina-reflejarccpet2022.php";
 				document.form2.submit();
 			}
-			function marcar(indice,posicion)
-			{
+			function marcar(indice,posicion){
 				vvigencias=document.getElementsByName('empleados[]');
 				vtabla=document.getElementById('fila'+indice);
 				clase=vtabla.className;
-				if(vvigencias.item(posicion).checked){vtabla.style.backgroundColor='#3399bb';}
-				else
-				{
+				if(vvigencias.item(posicion).checked){
+					vtabla.style.backgroundColor='#3399bb';
+				}
+				else{
 					e=vvigencias.item(posicion).value;
 					document.getElementById('fila'+e).style.backgroundColor='#ffffff';
 				}
 				sumarconc();
- 			}
-			function excell()
-			{
+			}
+			function excell(){
 				document.form2.action="hum-liquidarnominaexcel.php";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
 				document.form2.action="";
 				document.form2.target="";
 			}
-			function pdf()
-			{
+			function pdf(){
 				document.form2.action="pdfplanillapago.php";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
@@ -102,10 +98,8 @@
 							<?php
 								$sqlr="SELECT T1.id_nom,T1.fecha,T1.periodo,T1.mes,T1.cc,T1.vigencia FROM humnomina AS T1 INNER JOIN humnomina_aprobado AS T2 ON T1.id_nom=T2.id_nom AND T2.estado='S' WHERE T1.vigencia >= '2021' ORDER BY T1.id_nom DESC";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row = mysqli_fetch_row($resp))
-								{
-									if($row[0]==$_POST['idliq'])
-									{
+								while ($row = mysqli_fetch_row($resp)){
+									if($row[0]==$_POST['idliq']){
 										echo "<option value='$row[0]' SELECTED>$row[0]</option>";
 										$_POST['periodo'] = $row[3];
 										$_POST['cc'] = $row[4];
@@ -128,7 +122,9 @@
 										$_POST['tercero'] = $row3[2];
 										$_POST['ntercero'] = buscatercero($row3[2]);
 									}
-									else {echo "<option value='$row[0]'>$row[0]</option>";}
+									else{
+										echo "<option value='$row[0]'>$row[0]</option>";
+									}
 								}
 							?>
 						</select>
@@ -159,16 +155,14 @@
 						</select>
 					</td>
 					<?php
-						if(!$_POST['oculto'])
-						{
+						if(!$_POST['oculto']){
 							$_POST['diast'] = array();
 							$_POST['devengado'] = array();
 							$_POST['empleados'] = array();
 						}
 						$sqlr="SELECT balimentacion,btransporte,bfsol,alimentacion,transporte,salario,cajas,icbf,sena,esap,iti FROM admfiscales WHERE vigencia = '".$_POST['vigenomi']."'";
 						$resp = mysqli_query($linkbd,$sqlr);
-						while ($row =mysqli_fetch_row($resp))
-						{
+						while ($row =mysqli_fetch_row($resp)){
 							$_POST['balim'] = $row[0];
 							$_POST['btrans'] = $row[1];
 							$_POST['bfsol'] = $row[2];
@@ -183,8 +177,7 @@
 						}
 						$sqlr="SELECT sueldo,cajacompensacion,icbf,sena,iti,esap,arp,salud_empleador,salud_empleado,pension_empleador,pension_empleado, sub_alimentacion,aux_transporte,prima_navidad FROM humparametrosliquida";
 						$resp = mysqli_query($linkbd,$sqlr);
-						while ($row =mysqli_fetch_row($resp))
-						{
+						while ($row =mysqli_fetch_row($resp)){
 							$_POST['psalmin'] = $row[0];
 							$_POST['pcajacomp'] = $row[1];
 							$_POST['picbf'] = $row[2];
@@ -238,8 +231,7 @@
 							<?php
 								$sqlr="SELECT * FROM centrocosto WHERE estado='S'";
 								$res=mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($res))
-								{
+								while ($row =mysqli_fetch_row($res)){
 									if($row[0] == $_POST['cc']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
 								}
 							?>
@@ -251,8 +243,7 @@
 							<?php
 								$sqlr="SELECT * FROM meses WHERE estado='S'";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row = mysqli_fetch_row($resp))
-								{
+								while ($row = mysqli_fetch_row($resp)){
 									if($row[0] == $_POST['periodo']){echo "<option value='$row[0]' SELECTED>$row[1]</option>";}
 								}
 							?>
@@ -300,21 +291,24 @@
 				$iter2 = "zebra2";
 				$sqlr = "SELECT cedulanit, SUM(devendias), SUM(auxalim), SUM(auxtran), SUM(salud), SUM(saludemp), SUM(pension), SUM(pensionemp), SUM(fondosolid), SUM(otrasdeduc), SUM(arp), SUM(cajacf), SUM(sena), SUM(icbf), SUM(instecnicos), SUM(esap), tipofondopension, prima_navi, cc, tipopago, SUM(retefte), idfuncionario FROM humnomina_det WHERE id_nom='".$_POST['idliq']."' GROUP BY idfuncionario, tipopago ORDER BY tipopago, cc";
 				$resp = mysqli_query($linkbd,$sqlr);
-				while ($row = mysqli_fetch_row($resp))
-				{
+				while ($row = mysqli_fetch_row($resp)){
 					$ccosto = $row[18];
 					$empleado = buscatercero($row[0]);
 					$formapago = buscartipovinculacion($numnomina, $row[19], $row[21]);
-					if($row[1]!=0)//tipo de pago (Salarios, Subsidios, primas .....)
-					{
+					//tipo de pago (Salarios, Subsidios, primas .....)
+					if($row[1] != 0){
 						$ctaconcepto=$ctacont='';
 						//Cuenta debito salario empleado
 						{
 							$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($row[19], $row[21], $row[18], $_POST['fechafi'], '0', '', $numnomina, $row[19]);
 							$nresul = buscacuenta($ctacont);
 							$nomceunta = nombrevariblespagonomina($row[19]);
-							if($ctacont == 'Sin Cuenta'){$estilo='background-color: yellow;';}
-							else{$estilo="";}
+							if($ctacont == 'Sin Cuenta'){
+								$estilo='background-color: yellow;';
+							}
+							else{
+								$estilo="";
+							}
 							echo "
 							<tr class='$iter' style='$estilo'>
 								<td>$con</td>
@@ -345,8 +339,12 @@
 						{
 							$ctaconcepto=cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $_POST['fechafi'], '0', '', $numnomina, $row[19]);
 							$nresul=buscacuenta($ctaconcepto);
-							if($ctaconcepto==='Sin Cuenta'){$estilo='background-color: yellow;';}
-							else{$estilo="";}
+							if($ctaconcepto==='Sin Cuenta'){
+								$estilo='background-color: yellow;';
+							}
+							else{
+								$estilo="";
+							}
 							echo "
 							<tr class='$iter' style='$estilo'>
 								<td>$con</td>
@@ -374,15 +372,19 @@
 							$con+=1;
 						}
 					}
-					if($row[4]!=0)//Salud Empleado
-					{
+					//Salud Empleado
+					if($row[4] != 0){
 						$ctaconcepto=$ctacont='';
 						//Cuenta debito salud empleado
 						{
 							$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $_POST['fechafi'], '0', '', $numnomina, $row[19]);
 							$nresul = buscacuenta($ctacont);
-							if($ctacont == 'Sin Cuenta'){$estilo = 'background-color: yellow;';}
-							else{$estilo = "";}
+							if($ctacont == 'Sin Cuenta'){
+								$estilo = 'background-color: yellow;';
+							}
+							else{
+								$estilo = "";
+							}
 							echo "
 							<tr class='$iter' style='$estilo'>
 								<td>$con</td>
@@ -415,8 +417,12 @@
 							$nresul = buscacuenta($ctaconcepto);
 							$epsnit = buscadatofuncionario($row[0],'NUMEPS');
 							$epsnom = buscadatofuncionario($row[0],'NOMEPS');
-							if($ctaconcepto === 'Sin Cuenta'){$estilo = 'background-color: yellow;';}
-							else{$estilo = "";}
+							if($ctaconcepto === 'Sin Cuenta'){
+								$estilo = 'background-color: yellow;';
+							}
+							else{
+								$estilo = "";
+							}
 							echo "
 							<tr class='$iter' style='$estilo'>
 								<td>$con</td>
@@ -444,15 +450,19 @@
 							$con += 1;
 						}
 					}
-					if($row[6]!=0)//Pension Empleado
-					{
+					//Pension Empleado
+					if($row[6] != 0){
 						$ctaconcepto=$ctacont='';
 						//Cuenta debito pension empleado
 						{
 							$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $_POST['fechafi'], '0', '', $numnomina, $row[19]);
 							$nresul = buscacuenta($ctacont);
-							if($ctacont == 'Sin Cuenta'){$estilo = 'background-color: yellow;';}
-							else{$estilo = "";}
+							if($ctacont == 'Sin Cuenta'){
+								$estilo = 'background-color: yellow;';
+							}
+							else{
+								$estilo = "";
+							}
 							echo "
 							<tr class='$iter' style='$estilo'>
 								<td>$con</td>
@@ -485,8 +495,12 @@
 							$nresul = buscacuenta($ctaconcepto);
 							$epsnit = buscadatofuncionario($row[0],'NUMAFP');
 							$epsnom = buscadatofuncionario($row[0],'NOMAFP');
-							if($ctaconcepto==='Sin Cuenta'){$estilo = 'background-color: yellow;';}
-							else{$estilo="";}
+							if($ctaconcepto==='Sin Cuenta'){
+								$estilo = 'background-color: yellow;';
+							}
+							else{
+								$estilo="";
+							}
 							echo "
 							<tr class='$iter' style='$estilo'>
 								<td>$con</td>
@@ -495,7 +509,7 @@
 								<td>$epsnit</td>
 								<td>$epsnom</td>
 								<td>$row[18]</td>
-								<td>Aporte Pension Empleado Mes $meslnomina</td>
+								<td>Aporte Pensión Empleado Mes $meslnomina</td>
 								<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
 								<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[6],0)."</td>
 							</tr>";
@@ -514,15 +528,19 @@
 							$con += 1;
 						}
 					}
-					if($row[8] != 0)//Fondo Solidaridad
-					{
+					//Fondo Solidaridad
+					if($row[8] != 0){
 						$ctaconcepto=$ctacont='';
 						//Cuenta debito fondo solidaridad
 						{
 							$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $_POST['fechafi'], '0', '', $numnomina, $row[19]);
 							$nresul = buscacuenta($ctacont);
-							if($ctacont == 'Sin Cuenta'){$estilo = 'background-color: yellow;';}
-							else{$estilo = "";}
+							if($ctacont == 'Sin Cuenta'){
+								$estilo = 'background-color: yellow;';
+							}
+							else{
+								$estilo = "";
+							}
 							echo "
 							<tr class='$iter' style='$estilo'>
 								<td>$con</td>
@@ -555,8 +573,12 @@
 							$nresul = buscacuenta($ctaconcepto);
 							$epsnit = buscadatofuncionario($row[0],'NUMAFP');
 							$epsnom = buscadatofuncionario($row[0],'NOMAFP');
-							if($ctaconcepto === 'Sin Cuenta'){$estilo = 'background-color: yellow;';}
-							else{$estilo = "";}
+							if($ctaconcepto === 'Sin Cuenta'){
+								$estilo = 'background-color: yellow;';
+							}
+							else{
+								$estilo = "";
+							}
 							echo "
 							<tr class='$iter' style='$estilo'>
 								<td>$con</td>
@@ -584,8 +606,8 @@
 							$con += 1;
 						}
 					}
-					if($row[9]!=0)//Otras Deducciones
-					{
+					//Otras Deducciones
+					if($row[9]!=0){
 						$ctaconcepto=$ctacont='';
 						$sqlrd1="
 						SELECT T1.valor,T2.id_retencion,T2.tipopago 
@@ -604,8 +626,12 @@
 							$resdes = mysqli_query($linkbd,$sqlrdes);
 							$rowdes =mysqli_fetch_row($resdes);
 							$nomceunta=ucwords(strtolower($rowdes[0]));
-							if($ctacont=='Sin Cuenta'){$estilo='background-color: yellow;';}
-							else{$estilo="";}
+							if($ctacont=='Sin Cuenta'){
+								$estilo='background-color: yellow;';
+							}
+							else{
+								$estilo="";
+							}
 							echo "
 							<tr class='$iter' style='$estilo'>
 								<td>$con</td>
@@ -634,8 +660,7 @@
 							//credito
 							$sqlrcu="SELECT DISTINCT T1.nombre,T1.beneficiario,T2.cuenta FROM humvariablesretenciones T1, humvariablesretenciones_det T2 WHERE T1.codigo = '$rowd1[1]' AND T1.codigo = T2.codigo AND T2.credito = 'S' AND fechainicial=(SELECT MAX(T3.fechainicial) FROM humvariablesretenciones_det T3 WHERE T3.codigo=T2.codigo AND T3.credito = 'S' AND T3.fechainicial<='".$_POST['fechafi']."')";
 							$respcu = mysqli_query($linkbd,$sqlrcu);
-							while ($rowcu =mysqli_fetch_row($respcu))
-							{
+							while ($rowcu =mysqli_fetch_row($respcu)){
 								$ctaconcepto=$rowcu[2];
 								$docbenefi=$rowcu[1];
 								$nomdescu=ucwords(strtolower($rowcu[0])); 
@@ -672,16 +697,20 @@
 							$con+=1;
 						}
 					}
-					if($row[5]!=0)//Salud Empleador
-					{
+					//Salud Empleador
+					if($row[5] != 0){
 						$ctaconcepto=$ctacont='';
 						$epsnit=buscadatofuncionario($row[0],'NUMEPS');
 						$epsnom=buscadatofuncionario($row[0],'NOMEPS');
 						//Cuenta debito salud empleador
 						$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($_POST['psalud_empleador'], $row[21], $row[18], $_POST['fechafi'], '1', 'N/A', $numnomina,$row[19]);
 						$nresul = buscacuenta($ctacont);
-						if($ctacont=='Sin Cuenta'){$estilo='background-color: yellow;';}
-						else{$estilo="";}
+						if($ctacont=='Sin Cuenta'){
+							$estilo='background-color: yellow;';
+						}
+						else{
+							$estilo="";
+						}
 						echo "
 						<tr class='$iter' style='$estilo'>
 							<td>$con</td>
@@ -738,16 +767,20 @@
 						$iter2=$aux;
 						$con+=1;
 					}
-					if($row[7]!=0)//Pension Empleador
-					{
+					//Pension Empleador
+					if($row[7]!=0){
 						$ctaconcepto=$ctacont='';
 						$epsnit=buscadatofuncionario($row[0],'NUMAFP');
 						$epsnom=buscadatofuncionario($row[0],'NOMAFP');
 						//Cuenta debito pension empleador
 						$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($_POST['ppension_empleador'], $row[21], $row[18], $_POST['fechafi'], '1', $row[16], $numnomina, $row[19]);
 						$nresul=buscacuenta($ctacont);
-						if($ctacont=='Sin Cuenta'){$estilo='background-color: yellow;';}
-						else{$estilo="";}
+						if($ctacont=='Sin Cuenta'){
+							$estilo='background-color: yellow;';
+						}
+						else{
+							$estilo="";
+						}
 						echo "
 						<tr class='$iter' style='$estilo'>
 							<td>$con</td>
@@ -765,7 +798,7 @@
 						$listaterceros[]=$epsnit;	
 						$listanombreterceros[]=$epsnom;	
 						$listaccs[]=$row[18];
-						$listadetalles[]="Aporte Pensi�n Empleador Mes $meslnomina";
+						$listadetalles[]="Aporte Pensión Empleador Mes $meslnomina";
 						$listadebitos[]=$row[7];
 						$listacreditos[]=0;
 						$listatipo[]="PR<->DB";
@@ -776,8 +809,12 @@
 						//Cuenta credito pension empleador
 						$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($_POST['ppension_empleador'], $row[21], $row[18], $_POST['fechafi'], '1', $row[16], $numnomina, $row[19]);
 						$nresul=buscacuenta($ctaconcepto);
-						if($ctaconcepto==='Sin Cuenta'){$estilo='background-color: yellow;';}
-						else{$estilo="";}
+						if($ctaconcepto==='Sin Cuenta'){
+							$estilo='background-color: yellow;';
+						}
+						else{
+							$estilo="";
+						}
 						echo "
 						<tr class='$iter' style='$estilo'>
 							<td>$con</td>
@@ -795,7 +832,7 @@
 						$listaterceros[]=$epsnit;
 						$listanombreterceros[]=$epsnom;
 						$listaccs[]=$row[18];
-						$listadetalles[]="Aporte Pensi�n Empleador Mes $meslnomina";
+						$listadetalles[]="Aporte Pensión Empleador Mes $meslnomina";
 						$listadebitos[]=0;
 						$listacreditos[]=$row[7];
 						$listatipo[]="PR<->CR";
@@ -804,16 +841,20 @@
 						$iter2=$aux;
 						$con+=1;
 					}
-					if($row[10]!=0)//ARL
-					{
+					//ARL
+					if($row[10]!=0){
 						$ctaconcepto=$ctacont='';
 						$epsnit=buscadatofuncionario($row[0],'NUMARL');
 						$epsnom=buscadatofuncionario($row[0],'NOMARL');
 						//Cuenta debito ARL empleador
 						$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($_POST['parp'], $row[21], $row[18], $_POST['fechafi'], '1', 'N/A', $numnomina, $row[19]);
 						$nresul=buscacuenta($ctacont);
-						if($ctacont=='Sin Cuenta'){$estilo='background-color: yellow;';}
-						else{$estilo="";}
+						if($ctacont=='Sin Cuenta'){
+							$estilo='background-color: yellow;';
+						}
+						else{
+							$estilo="";
+						}
 						echo "
 						<tr class='$iter' style='$estilo'>
 							<td>$con</td>
@@ -842,8 +883,12 @@
 						//Cuenta credito ARL empleado
 						$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($_POST['parp'], $row[21], $row[18], $_POST['fechafi'], '1', 'N/A', $numnomina, $row[19]);
 						$nresul=buscacuenta($ctaconcepto);
-						if($ctaconcepto==='Sin Cuenta'){$estilo='background-color: yellow;';}
-						else{$estilo="";}
+						if($ctaconcepto==='Sin Cuenta'){
+							$estilo='background-color: yellow;';
+						}
+						else{
+							$estilo="";
+						}
 						echo "
 						<tr class='$iter' style='$estilo'>
 							<td>$con</td>
@@ -870,18 +915,22 @@
 						$iter2=$aux;
 						$con+=1;
 					}
-					if($row[11]!=0)//COFREM
-					{
+					//COFREM
+					if($row[11]!=0){
 						$ctaconcepto=$ctacont='';
 						$parafiscal=$_POST['pcajacomp'];
 						$nomparafiscal=buscatercero($_POST['cajacomp']);
 						$nitparafiscal=$_POST['cajacomp'];
 						$valparafiscal=$row[11];
-						//Cuenta debito Caja de compensaci�n familiar
+						//Cuenta debito Caja de compensación familiar
 						$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal, $row[21], $row[18], $_POST['fechafi'], '1', 'N/A', $numnomina, $row[19]);
 						$nresul=buscacuenta($ctacont);
-						if($ctacont=='Sin Cuenta'){$estilo='background-color: yellow;';}
-						else{$estilo="";}
+						if($ctacont=='Sin Cuenta'){
+							$estilo='background-color: yellow;';
+						}
+						else{
+							$estilo="";
+						}
 						echo "
 						<tr class='$iter' style='$estilo'>
 							<td>$con</td>
@@ -899,7 +948,7 @@
 						$listaterceros[]=$nitparafiscal;
 						$listanombreterceros[]=$nomparafiscal;
 						$listaccs[]=$row[18];
-						$listadetalles[]="Aportes Caja Compensaci�n Mes $meslnomina";
+						$listadetalles[]="Aportes Caja Compensación Mes $meslnomina";
 						$listadebitos[]=$row[11];
 						$listacreditos[]=0;
 						$listatipo[]="P1<->DB";
@@ -907,11 +956,15 @@
 						$iter=$iter2;
 						$iter2=$aux;
 						$con+=1;
-						//Cuenta credito Caja de compensaci�n familiar
+						//Cuenta credito Caja de compensación familiar
 						$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal, $row[21], $row[18], $_POST['fechafi'], '1', 'N/A', $numnomina, $row[19]);
 						$nresul=buscacuenta($ctaconcepto);
-						if($ctaconcepto==='Sin Cuenta'){$estilo='background-color: yellow;';}
-						else{$estilo="";}
+						if($ctaconcepto==='Sin Cuenta'){
+							$estilo='background-color: yellow;';
+						}
+						else{
+							$estilo="";
+						}
 						echo "
 						<tr class='$iter' style='$estilo'>
 							<td>$con</td>
@@ -929,7 +982,7 @@
 						$listaterceros[]=$nitparafiscal;
 						$listanombreterceros[]=$nomparafiscal;
 						$listaccs[]=$row[18];
-						$listadetalles[]="Aportes Caja Compensaci�n Mes $meslnomina";
+						$listadetalles[]="Aportes Caja Compensación Mes $meslnomina";
 						$listadebitos[]=0;
 						$listacreditos[]=$row[11];
 						$listatipo[]="P1<->CR";
@@ -938,8 +991,8 @@
 						$iter2=$aux;
 						$con+=1;
 					}
-					if($row[12]!=0)//SENA
-					{
+					//SENA
+					if($row[12]!=0){
 						$ctaconcepto=$ctacont='';
 						$parafiscal=$_POST['psena'];
 						$nitparafiscal=$_POST['sena'];
@@ -947,8 +1000,12 @@
 						//Cuenta debito SENA
 						$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal, $row[21], $row[18], $_POST['fechafi'], '1', 'N/A', $numnomina, $row[19]);
 						$nresul=buscacuenta($ctacont);
-						if($ctacont=='Sin Cuenta'){$estilo='background-color: yellow;';}
-						else{$estilo="";}
+						if($ctacont=='Sin Cuenta'){
+							$estilo='background-color: yellow;';
+						}
+						else{
+							$estilo="";
+						}
 						echo "
 						<tr class='$iter' style='$estilo'>
 							<td>$con</td>
@@ -977,8 +1034,12 @@
 						//Cuenta credito ICBF
 						$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal, $row[21], $row[18], $_POST['fechafi'], '1', 'N/A', $numnomina, $row[19]);
 						$nresul=buscacuenta($ctaconcepto);
-						if($ctaconcepto==='Sin Cuenta'){$estilo='background-color: yellow;';}
-						else{$estilo="";}
+						if($ctaconcepto==='Sin Cuenta'){
+							$estilo='background-color: yellow;';
+						}
+						else{
+							$estilo="";
+						}
 						echo "
 						<tr class='$iter' style='$estilo'>
 							<td>$con</td>
@@ -1005,8 +1066,8 @@
 						$iter2=$aux;
 						$con+=1;
 					}
-					if($row[13]!=0)//ICBF
-					{
+					//ICBF
+					if($row[13]!=0){
 						$ctaconcepto=$ctacont='';
 						$parafiscal=$_POST['picbf'];
 						$nomparafiscal=buscatercero($_POST['icbf']);
@@ -1014,8 +1075,12 @@
 						//Cuenta debito ICBF
 						$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal, $row[21], $row[18], $_POST['fechafi'], '1', 'N/A', $numnomina, $row[19]);
 						$nresul=buscacuenta($ctacont);
-						if($ctacont=='Sin Cuenta'){$estilo='background-color: yellow;';}
-						else{$estilo="";}
+						if($ctacont=='Sin Cuenta'){
+							$estilo='background-color: yellow;';
+						}
+						else{
+							$estilo="";
+						}
 						echo "
 						<tr class='$iter' style='$estilo'>
 							<td>$con</td>
@@ -1044,8 +1109,12 @@
 						//Cuenta credito ICBF
 						$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal, $row[21], $row[18], $_POST['fechafi'], '1', 'N/A', $numnomina, $row[19]);
 						$nresul = buscacuenta($ctaconcepto);
-						if($ctaconcepto==='Sin Cuenta'){$estilo='background-color: yellow;';}
-						else{$estilo="";}
+						if($ctaconcepto==='Sin Cuenta'){
+							$estilo='background-color: yellow;';
+						}
+						else{
+							$estilo="";
+						}
 						echo "
 						<tr class='$iter' style='$estilo'>
 							<td>$con</td>
@@ -1072,8 +1141,8 @@
 						$iter2=$aux;
 						$con+=1;
 					}
-					if($row[14]!=0)//INSTITUTOS TEC
-					{
+					//INSTITUTOS TEC
+					if($row[14]!=0){
 						$ctaconcepto=$ctacont='';
 						$parafiscal=$_POST['piti'];
 						$nitparafiscal=$_POST['iti'];
@@ -1081,8 +1150,12 @@
 						//Cuenta debito Inst tecnicos 
 						$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal, $row[21], $row[18], $_POST['fechafi'], '1', 'N/A', $numnomina, $row[19]);
 						$nresul=buscacuenta($ctacont);
-						if($ctacont=='Sin Cuenta'){$estilo='background-color: yellow;';}
-						else{$estilo="";}
+						if($ctacont=='Sin Cuenta'){
+							$estilo='background-color: yellow;';
+						}
+						else{
+							$estilo="";
+						}
 						echo "
 						<tr class='$iter' style='$estilo'>
 							<td>$con</td>
@@ -1111,8 +1184,12 @@
 						//Cuenta credito Inst tecnicos 
 						$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal, $row[21], $row[18], $_POST['fechafi'], '1', 'N/A', $numnomina, $row[19]);
 						$nresul=buscacuenta($ctaconcepto);
-						if($ctaconcepto==='Sin Cuenta'){$estilo='background-color: yellow;';}
-						else{$estilo="";}
+						if($ctaconcepto==='Sin Cuenta'){
+							$estilo='background-color: yellow;';
+						}
+						else{
+							$estilo="";
+						}
 						echo "
 						<tr class='$iter' style='$estilo'>
 							<td>$con</td>
@@ -1139,8 +1216,8 @@
 						$iter2=$aux;
 						$con+=1;
 					}
-					if($row[15]!=0)//ESAP
-					{
+					//ESAP
+					if($row[15]!=0){
 						$ctaconcepto=$ctacont='';
 						$parafiscal=$_POST['pesap'];
 						$nitparafiscal=$_POST['esap'];
@@ -1148,8 +1225,12 @@
 						//Cuenta debito ESAP
 						$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal, $row[21], $row[18], $_POST['fechafi'], '1', 'N/A', $numnomina, $row[19]);
 						$nresul=buscacuenta($ctacont);
-						if($ctacont=='Sin Cuenta'){$estilo='background-color: yellow;';}
-						else{$estilo="";}
+						if($ctacont=='Sin Cuenta'){
+							$estilo='background-color: yellow;';
+						}
+						else{
+							$estilo="";
+						}
 						echo "
 						<tr class='$iter' style='$estilo'>
 							<td>$con</td>
@@ -1178,8 +1259,12 @@
 						//Cuenta credito Inst tecnicos 
 						$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal, $row[21], $row[18], $_POST['fechafi'], '1', 'N/A', $numnomina, $row[19]);
 						$nresul=buscacuenta($ctaconcepto);
-						if($ctaconcepto==='Sin Cuenta'){$estilo='background-color: yellow;';}
-						else{$estilo="";}
+						if($ctaconcepto==='Sin Cuenta'){
+							$estilo='background-color: yellow;';
+						}
+						else{
+							$estilo="";
+						}
 						echo "
 						<tr class='$iter' style='$estilo'>
 							<td>$con</td>
@@ -1206,29 +1291,32 @@
 						$iter2=$aux;
 						$con+=1;
 					}
-					if($row[20]!=0)//Retenciones
-					{
+					//Retenciones
+					if($row[20]!=0){
 						$ctaconcepto=$ctacont='';
 						$sqlrd1="SELECT T1.valor,T2.tiporetencion FROM humnominaretenemp T1, hum_retencionesfun T2 WHERE T1.id_nom='".$_POST['idliq']."' AND T1.cedulanit='$row[0]' AND T1.id=T2.id AND T1.tipo_des='RE'";
 						$respd1=mysqli_query($linkbd,$sqlrd1);
-						while ($rowd1=mysqli_fetch_row($respd1))
-						{
+						while ($rowd1=mysqli_fetch_row($respd1))	{
 							$sqlcodi="SELECT T2.conceptoingreso,T1.nombre FROM tesoretenciones T1,tesoretenciones_det T2 WHERE T1.id=T2.codigo AND T1.id='$rowd1[1]'";
 							$rescodi=mysqli_query($linkbd,$sqlcodi);
 							$rowcodi=mysqli_fetch_row($rescodi);
 							$sqlrcu="SELECT DISTINCT cuenta, debito, credito FROM conceptoscontables_det WHERE modulo='4' AND tipo='RI' AND cc='$row[18]' AND tipocuenta='N' AND codigo='$rowcodi[0]' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <=  '".$_POST['fechafi']."' AND modulo='4' AND tipo='RI' AND cc='$row[18]' AND tipocuenta='N' AND codigo='$rowcodi[0]')  ORDER BY credito";
 							$respcu = mysqli_query($linkbd,$sqlrcu);
-							while ($rowcu =mysqli_fetch_row($respcu))
-							{
+							while ($rowcu =mysqli_fetch_row($respcu)){
 								$ctaconcepto=$rowcu[0];
 								$docbenefi=$rowcu[1];
 								$nomdescu=ucwords(strtolower($rowcu[0])); 
 							}
 							//Cuenta debito otras deducciones
-							$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($rowd1[2], $row[21], $row[18], $_POST['fechafi'], '0', '', $numnomina, $row[19]);
+							$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($row[19], $row[21], $row[18], $_POST['fechafi'], '0', '', $numnomina, $row[19]);
+							//$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($rowd1[2], $row[21], $row[18], $_POST['fechafi'], '0', '', $numnomina, $row[19]);
 							$nresul=buscacuenta($ctacont);
-							if($ctacont=='Sin Cuenta'){$estilo='background-color: yellow;';}
-							else{$estilo="";}
+							if($ctacont=='Sin Cuenta'){
+								$estilo='background-color: yellow;';
+							}
+							else{
+								$estilo="";
+							}
 							echo "
 							<tr class='$iter' style='$estilo'>
 								<td>$con</td>
