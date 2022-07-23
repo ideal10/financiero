@@ -2,8 +2,9 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd = conectar_bd();	
+	$linkbd_v7 = conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -34,6 +35,7 @@
 			if (confirm("Esta Seguro de Eliminar"))
 			{
 				document.form2.elimina.value=variable;
+				document.form2.oculto.value=9;
 				document.form2.submit();
 			}
 		}
@@ -129,60 +131,60 @@
 		<form name="form2" action="cont-marcarcuentasreciprocas.php"  method="post" enctype="multipart/form-data" >
 			<div class="loading" id="divcarga"><span>Cargando...</span></div>
  			<?php
- 				$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
- 				if($_POST[reglas]==1){$chkchip=" checked";}
- 				else {$chkchip=" ";}
-				if(!$_POST[oculto])
+ 				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+ 				if($_POST['reglas'] == 1){$chkchip = " checked";}
+ 				else {$chkchip = " ";}
+				if(!$_POST['oculto'])
 				{
-					$_POST[oculto]=1;
+					$_POST['oculto']=1;
 					echo"<script>document.getElementById('divcarga').style.display='none';</script>";
 				}
-				if($_POST[oculto] == 1)
+				if($_POST['oculto'] == 1)
 				{
 					echo"<script>document.getElementById('divcarga').style.display='none';</script>";
 				}
-   				$vact=$vigusu;  
+   				$vact = $vigusu;  
 	  			//*** PASO 2		  
 				$sqlr="select *from configbasica where estado='S'";
-				$res=mysql_query($sqlr,$linkbd);
-				while($row=mysql_fetch_row($res))
+				$res = mysqli_query($linkbd_v7, $sqlr);
+				while($row = mysqli_fetch_row($res))
 	 			{
-  					$_POST[nitentidad]=$row[0];
-  					$_POST[entidad]=$row[1];
-					$_POST[codent]=$row[8];
-				 }
-				if($_POST[ncuen]==1)
+  					$_POST['nitentidad'] = $row[0];
+  					$_POST['entidad'] = $row[1];
+					$_POST['codent'] = $row[8];
+				}
+				if($_POST['ncuen'] == 1)
 				{
-					if(!empty($_POST[cuenta]))
+					if(!empty($_POST['cuenta']))
 					{
-						$sqlr="SELECT distinct nombre from cuentasnicsp where  cuenta like'%".$_POST[cuenta]."%' order by cuenta";
-						$res=mysql_query($sqlr,$linkbd);
-						$row = mysql_fetch_row($res);
-						$_POST[ncuenta]=$row[0];
+						$sqlr="SELECT distinct nombre from cuentasnicsp where  cuenta like'%".$_POST['cuenta']."%' order by cuenta";
+						$res = mysqli_query($linkbd_v7, $sqlr);
+						$row = mysqli_fetch_row($res);
+						$_POST['ncuenta']=$row[0];
 					}
 					else
 					{
-						$_POST[ncuenta]="";
+						$_POST['ncuenta']="";
 					}
 				
 				}
-				if(($_POST[oculto]!="2")&&($_POST[oculto]!="9"))
+				if(($_POST['oculto']!="2")&&($_POST['oculto']!="9"))
 				{
-					unset($_POST[dcuentas]);
-					unset($_POST[dncuentas]);
+					unset($_POST['dcuentas']);
+					unset($_POST['dncuentas']);
 					$sqlr="SELECT cuenta FROM  cuentasreciprocas  WHERE estado='S' ORDER BY id desc";
-					$res=mysql_query($sqlr,$linkbd); 
-					$cont=0;
-					while ($row=mysql_fetch_assoc($res)) 
+					$res = mysqli_query($linkbd_v7, $sqlr); 
+					$cont = 0;
+					while ($row = mysqli_fetch_assoc($res)) 
 					{
-						$_POST[dcuentas][$cont]=$row["cuenta"];
-						$_POST[dncuentas][$cont]=buscacuenta($row["cuenta"]);
+						$_POST['dcuentas'][$cont]=$row["cuenta"];
+						$_POST['dncuentas'][$cont]=buscacuenta($row["cuenta"]);
 						$cont=$cont+1;
 					}
 				}
 	 		?> 
-            <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto] ?>">
-            <input type="hidden" name="periodo" id="periodo" value="<?php echo $_POST[periodo] ?>"> 
+            <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto'] ?>">
+            <input type="hidden" name="periodo" id="periodo" value="<?php echo $_POST['periodo'] ?>"> 
 			<table class="inicio" align="center">
 				<tr>
 					<td class="titulos" colspan="10">Marcar cuentas reciprocas</td>
@@ -191,13 +193,13 @@
 				<tr>
 					<td class="saludo1" style="width:8%">Cuenta: </td>
           			<td style="width:15%" valign="middle" >
-						<input name="cuenta" id="cuenta" type="text"  value="<?php echo $_POST[cuenta]?>" onKeyUp="return tabular(event,this) " style="width:75%;" onBlur="validar3()" ondblclick="despliegamodal2('visible',1);">
-						<input name="cuenta_" type="hidden" value="<?php echo $_POST[cuenta_]?>" >
-						<input type="hidden" name="ncuen" value="<?php echo $_POST[ncuen]; ?>" />
+						<input name="cuenta" id="cuenta" type="text"  value="<?php echo $_POST['cuenta']?>" onKeyUp="return tabular(event,this) " style="width:75%;" onBlur="validar3()" ondblclick="despliegamodal2('visible',1);">
+						<input name="cuenta_" type="hidden" value="<?php echo $_POST['cuenta_']?>" >
+						<input type="hidden" name="ncuen" value="<?php echo $_POST['ncuen']; ?>" />
 					</td>
 					<td>
-						<input name="ncuenta" type="text" value="<?php echo $_POST[ncuenta]?>" style="width:76%" readonly>
-						<input name="defecto" type="hidden" value="<?php echo $_POST[defecto]?>">
+						<input name="ncuenta" type="text" value="<?php echo $_POST['ncuenta']?>" style="width:76%" readonly>
+						<input name="defecto" type="hidden" value="<?php echo $_POST['defecto']?>">
 					</td>
 					<td><input type="button" name="agrega" value="  Agregar  " onClick="agregardetalle()" ><input type="hidden" value="0" name="agregadet">
 				</tr>
@@ -212,34 +214,35 @@
 					</tr>
 					<?php
 					
-					if ($_POST[elimina]!='')
-		 			{ 
-						$posi=$_POST[elimina];
-						unset($_POST[dcuentas][$posi]);
-						unset($_POST[dncuentas][$posi]);	 
-						$_POST[dcuentas]= array_values($_POST[dcuentas]); 
-						$_POST[dncuentas]= array_values($_POST[dncuentas]); 		 		 		 		 
+					if ($_POST['elimina']!='')
+		 			{
+						$posi=$_POST['elimina'];
+						unset($_POST['dcuentas'][$posi]);
+						unset($_POST['dncuentas'][$posi]);	 
+						$_POST['dcuentas']= array_values($_POST['dcuentas']); 
+						$_POST['dncuentas'] = array_values($_POST['dncuentas']);
+						$_POST['elimina']='';	 
 		 			}
 	
-					if ($_POST[agregadet]=='1')
+					if ($_POST['agregadet']=='1')
 		 			{
-						$_POST[dcuentas][]=$_POST[cuenta];
-						$_POST[dncuentas][]=$_POST[ncuenta];
+						$_POST['dcuentas'][]=$_POST['cuenta'];
+						$_POST['dncuentas'][]=$_POST['ncuenta'];
 						echo "
 							<script>
 								document.form2.cuenta.value='';
 								document.form2.ncuenta.value='';
 							</script>";
-		 				$_POST[agregadet]=0;
+		 				$_POST['agregadet']=0;
 		 			}
 		 			$iter='saludo1a';
 		 			$iter2='saludo2';
-		 			for ($x=0;$x< count($_POST[dcuentas]);$x++)
+		 			for ($x=0;$x< count($_POST['dcuentas']);$x++)
 		 			{
 						echo "<tr class='$iter'>
-							<td><input name='dcuentas[]' id='dcuentas[]' value='".$_POST[dcuentas][$x]."' type='text' size='8' readonly class='inpnovisibles'></td>
-							<td><input name='dncuentas[]' id='dncuentas[]' value='".$_POST[dncuentas][$x]."' type='text' size='70' readonly class='inpnovisibles'></td>
-							<td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
+							<td><input name='dcuentas[]' id='dcuentas[]' value='".$_POST['dcuentas'][$x]."' type='text' size='8' readonly class='inpnovisibles'></td>
+							<td><input name='dncuentas[]' id='dncuentas[]' value='".$_POST['dncuentas'][$x]."' type='text' size='70' readonly class='inpnovisibles'></td>
+							<td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a>$x</td>
 						</tr>";
 						$aux=$iter;
 						$iter=$iter2;
@@ -254,21 +257,20 @@
 		</form>
 		<?php 
 		//********** GUARDAR EL COMPROBANTE ***********
-		if($_POST[oculto]=='2')	
+		if($_POST['oculto']=='2')	
 		{
 			//rutina de guardado cabecera
-			$linkbd=conectar_bd();
 			$sql = "DELETE FROM cuentasreciprocas WHERE estado='S'";
-			mysql_query($sql,$linkbd);
+			mysqli_query($linkbd_v7, $sql);
 			//**** crear el detalle del concepto
-			for($x=0;$x<count($_POST[dcuentas]);$x++) 
+			for($x=0;$x<count($_POST['dcuentas']);$x++) 
 			{
-				$sqlr="INSERT INTO cuentasreciprocas (cuenta,estado) VALUES ('".$_POST[dcuentas][$x]."','S')";
-				$res=mysql_query($sqlr,$linkbd);
+				$sqlr="INSERT INTO cuentasreciprocas (cuenta,estado) VALUES ('".$_POST['dcuentas'][$x]."','S')";
+				$res = mysqli_query($linkbd_v7, $sqlr);
 			}
 			echo "<table class='inicio'><tr><td class='saludo1a'><center>Se ha Almacenado con Exito Las Cuenas Reciprocas</center></td></tr></table>";
 			echo "<script>document.form2.oculto.value='';</script>";
-	   }
+	   	}
 	?>	
 		<div id="bgventanamodal2">
 			<div id="ventanamodal2">

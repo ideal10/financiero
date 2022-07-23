@@ -40,51 +40,53 @@
         </table>
  		
 		<form name="form2" method="post" action="">
-    		<table class="inicio">
-      			<tr>
-        			<td class="titulos" colspan="2">.: Estado Comprobantes</td>
-        			<td class="cerrar" style="width:7%;" ><a href="cont-principal.php">&nbsp;Cerrar</a></td>
-      			</tr>
-      			<tr>
-					<td class="titulos2" colspan="3">Estado Comprobantes</td></tr>
-     			
-				<tr>
-				<td class='saludo1'>
+			<div style="height:76%; width:99.6%; overflow-x:hidden;">
+				<table class="inicio">
+					<tr>
+						<td class="titulos" colspan="2">.: Estado Comprobantes</td>
+						<td class="cerrar" style="width:7%;" ><a href="cont-principal.php">&nbsp;Cerrar</a></td>
+					</tr>
+					<tr>
+						<td class="titulos2" colspan="3">Estado Comprobantes</td></tr>
+					
+					<tr>
+					<td class='saludo1'>
 
-					<ol id="lista2">
-						<table>
-							<tr>
-								<td>
-									<li onClick="location.href='cont-compdescuadrados.php'" style="cursor:pointer;">Comprobantes Descuadrados</li>
-									<li onClick="location.href='cont-compdescuadradoscc.php'" style="cursor:pointer;">Comprobantes Descuadrados por centros de costos</li>
-									<li onClick="location.href='cont-comprobantessincontabilizacion.php'" style="cursor:pointer;">Comprobantes sin Contabilizaci&oacute;n</li>
-									<li onClick="location.href='cont-compsincuenta.php'" style="cursor:pointer;">Comprobantes Sin Cuenta Contable</li>
-									<li onClick="location.href='cont-compsinutilizar.php'" style="cursor:pointer;">Comprobante Sin Utilizar</li>
-									<li onClick="location.href='cont-companulados.php'" style="cursor:pointer;">Comprobante Anulados</li>
-									<li onClick="location.href='cont-compincompleto.php'" style="cursor:pointer;">Comprobante Incompleto</li>
-									<li onClick="location.href='cont-compcompleto.php'" style="cursor:pointer;">Comprobante Completos</li>
-									<li onClick="location.href='cont-razonabilidadsaldofinal.php'" style="cursor:pointer;">Razonabilidad saldos finales</li>
-									<li onClick="location.href='cont-cuentasdiferentesvig.php'" style="cursor:pointer;">Cuentas no auxiliares</li>
-								</td>
-								<td>
-									<li onClick="location.href='cont-comparabancoegreso.php'" style="cursor:pointer;">Comparar Valor Banco - Egreso Neto</li>
-									<li onClick="location.href='cont-comparacxp.php'" style="cursor:pointer;">Comparar Valor CXP contabilidad - CXP Tesoreria</li>	
-									<li onClick="location.href='cont-comparabancoegresonomina.php'" style="cursor:pointer;">Comparar Valor Banco - Egreso Nomina Neto</li>
-									<li onClick="location.href='adm-reciboscaja-cont.php'" style="cursor:pointer;">Comparar Recibo de ingreso - Contabilidad</li>
-                                    <li onClick="location.href='cont-reportenom_liquidacion_egresos.php'" style="cursor:pointer;">Comparar Nomina - Egresos </li>
-									<li onClick="location.href='cont-comparaegresocxp.php'" style="cursor:pointer;">Comparar cuentas de egreso y cxp en contabilidad </li>
-									<li onClick="location.href='cont-comparasalidasalmacencontabilidad.php'" style="cursor:pointer;">Comparar salida por reservas de almacen - contabilidad </li>
-									<li onClick="location.href='cont-comparasalidasdirectacontabilidad.php'" style="cursor:pointer;">Comparar salida directa de almacen - contabilidad </li>
-									<li onClick="location.href='cont-comparaentradacontabilidad.php'" style="cursor:pointer;">Comparar entrada de almacen - contabilidad </li>
-									<li onClick="location.href='cont-recibocajasp-cont.php'" style="cursor:pointer;">Comparar recaudo servicios publicos - Contabilidad</li>
-									<li onClick="location.href='serv-comparacion-cont-serv.php'" style="cursor:pointer;">Comparar recaudo completo servicios publicos nuevo - Contabilidad</li>
-								</td>
-							</tr>
-						</table>
-					</ol>
-				</td>  
-				</tr>							
-    		</table>
+						<ol id="lista2">
+							<table >
+								<tr>
+									<td>
+										<li onClick="location.href='cont-compdescuadrados.php'" style="cursor:pointer;">Comprobantes Descuadrados</li>
+										<li onClick="location.href='cont-compdescuadradoscc.php'" style="cursor:pointer;">Comprobantes Descuadrados por centros de costos</li>
+										<li onClick="location.href='cont-comprobantessincontabilizacion.php'" style="cursor:pointer;">Comprobantes sin Contabilizaci&oacute;n</li>
+										<li onClick="location.href='cont-compsincuenta.php'" style="cursor:pointer;">Comprobantes Sin Cuenta Contable</li>
+										<li onClick="location.href='cont-compsinutilizar.php'" style="cursor:pointer;">Comprobante Sin Utilizar</li>
+										<li onClick="location.href='cont-companulados.php'" style="cursor:pointer;">Comprobante Anulados</li>
+										<li onClick="location.href='cont-compincompleto.php'" style="cursor:pointer;">Comprobante Incompleto</li>
+										<li onClick="location.href='cont-compcompleto.php'" style="cursor:pointer;">Comprobante Completos</li>
+										<li onClick="location.href='cont-razonabilidadsaldofinal.php'" style="cursor:pointer;">Razonabilidad saldos finales</li>
+										<li onClick="location.href='cont-cuentasdiferentesvig.php'" style="cursor:pointer;">Cuentas no auxiliares</li>
+									</td>
+									<td>
+										<li onClick="location.href='cont-comparabancoegreso.php'" style="cursor:pointer;">Comparar Valor Banco - Egreso Neto</li>
+										<li onClick="location.href='cont-comparacxp.php'" style="cursor:pointer;">Comparar Valor CXP contabilidad - CXP Tesoreria</li>	
+										<li onClick="location.href='cont-comparabancoegresonomina.php'" style="cursor:pointer;">Comparar Valor Banco - Egreso Nomina Neto</li>
+										<li onClick="location.href='adm-reciboscaja-cont.php'" style="cursor:pointer;">Comparar Recibo de ingreso - Contabilidad</li>
+										<li onClick="location.href='cont-reportenom_liquidacion_egresos.php'" style="cursor:pointer;">Comparar Nomina - Egresos </li>
+										<li onClick="location.href='cont-comparaegresocxp.php'" style="cursor:pointer;">Comparar cuentas de egreso y cxp en contabilidad </li>
+										<li onClick="location.href='cont-comparasalidasalmacencontabilidad.php'" style="cursor:pointer;">Comparar salida por reservas de almacen - contabilidad </li>
+										<li onClick="location.href='cont-comparasalidasdirectacontabilidad.php'" style="cursor:pointer;">Comparar salida directa de almacen - contabilidad </li>
+										<li onClick="location.href='cont-comparaentradacontabilidad.php'" style="cursor:pointer;">Comparar entrada de almacen - contabilidad </li>
+										<li onClick="location.href='cont-recibocajasp-cont.php'" style="cursor:pointer;">Comparar recaudo servicios publicos - Contabilidad</li>
+										<li onClick="location.href='serv-comparacion-cont-serv.php'" style="cursor:pointer;">Comparar recaudo completo servicios publicos nuevo - Contabilidad</li>
+									</td>
+								</tr>
+							</table>
+						</ol>
+					</td>  
+					</tr>							
+				</table>
+			</div>
 		</form>
 	</body>
 </html>
