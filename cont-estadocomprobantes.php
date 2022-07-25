@@ -72,6 +72,9 @@
 										<li onClick="location.href='cont-comparacxp.php'" style="cursor:pointer;">Comparar Valor CXP contabilidad - CXP Tesoreria</li>	
 										<li onClick="location.href='cont-comparabancoegresonomina.php'" style="cursor:pointer;">Comparar Valor Banco - Egreso Nomina Neto</li>
 										<li onClick="location.href='adm-reciboscaja-cont.php'" style="cursor:pointer;">Comparar Recibo de ingreso - Contabilidad</li>
+										<li onClick="location.href='cont-comparacion-ingresosInternos-contabilidad.php'" style="cursor:pointer;">Comparar Ingresos internos - Contabilidad</li>
+										<li onClick="location.href='cont-comparacion-ingresosClasificar-contabilidad.php'" style="cursor:pointer;">Comparar Recaudo por clasificar - Contabilidad</li>
+										<li onClick="location.href='cont-comparacion-ingresosTransferencias-contabilidad.php'" style="cursor:pointer;">Comparar Recaudo por transferencias - Contabilidad</li>
 										<li onClick="location.href='cont-reportenom_liquidacion_egresos.php'" style="cursor:pointer;">Comparar Nomina - Egresos </li>
 										<li onClick="location.href='cont-comparaegresocxp.php'" style="cursor:pointer;">Comparar cuentas de egreso y cxp en contabilidad </li>
 										<li onClick="location.href='cont-comparasalidasalmacencontabilidad.php'" style="cursor:pointer;">Comparar salida por reservas de almacen - contabilidad </li>
