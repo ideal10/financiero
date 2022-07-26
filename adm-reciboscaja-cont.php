@@ -147,21 +147,19 @@
 								$co2="zebra2";
 								while ($row =mysqli_fetch_row($resp)) 
 								{
-									$valorReciboCaja = 0;
+									//$valorReciboCaja = 0;
 
 									$sq="select TD.ingreso,T.codigo,T.terceros, SUM(TD.valor) from tesoreciboscaja_det TD,tesoingresos T where id_recibos='$row[0]' and TD.ingreso=T.codigo AND TD.estado = 'S'";
 									$re=mysqli_query($linkbd,$sq);
 									$ro=mysqli_fetch_row($re);
 										$estilo="";
 										$stado="";
-										
-									$valorReciboCaja = $ro[3];
 
 									$sql="select C.numerotipo,sum(C.valdebito),C.cuenta,T.estado,sum(C.valcredito) from comprobante_det C, comprobante_cab T  where T.numerotipo=C.numerotipo and T.tipo_comp=C.tipo_comp and C.numerotipo='$row[0]' and C.tipo_comp='5' and LEFT(cuenta,2)='11'";
 									$rs=mysqli_query($linkbd,$sql);
 									$rw=mysqli_fetch_row($rs);
 
-									$dif=round($valorReciboCaja)-round($rw[1])+round($rw[4]);
+									$dif=round($row[1])-round($rw[1])+round($rw[4]);
 
 									if($row[2]=='N')
 									{
@@ -191,7 +189,7 @@
 									<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$row[0])' style='text-transform:uppercase; $estilo; $stado' >
 										<td style='width:7%;' id='1'>$row[0]</td>
 										<td style='width:32%;' id='2'>$row[4]</td>
-										<td style='text-align:right;width:3%;' id='3'>$".number_format(round($valorReciboCaja),2,',','.')."</td>
+										<td style='text-align:right;width:3%;' id='3'>$".number_format(round($row[1]),2,',','.')."</td>
 										<td  style='text-align:right;width:4.5%;' id='6'>$".number_format(round($rw[1]),2,',','.')."</td>
 										<td  style='text-align:right;width:4.5%;' id='7'>$".number_format($dif,2,',','.')."</td>		
 									</tr>";
