@@ -249,15 +249,8 @@ function generaRecaudoCcpet($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2, $fuen
 	{
 		$crit_Medio = "AND TB2.medio_pago LIKE '%$medioPagoTranferencia'";
 	}
-	
 
-	$crit_sec = '';
-	if($seccion_presupuestal != ''){
-		$crit_sec = " AND TB3.cuentapres LIKE '%$seccion_presupuestal'";
-	}
-
-
-	$querysp="select sum(TB2.valor) from tesosinreciboscajasp TB1,pptosinrecibocajaspppto TB2, tesosinreciboscajasp_det TB3 WHERE TB1.id_recibos=TB2.idrecibo AND TB1.estado='S' AND TB2.cuenta LIKE '$cuenta%' AND TB2.vigencia=$vigencia AND TB1.vigencia=TB2.vigencia AND TB1.fecha between '$fechaf' AND '$fechaf2' AND TB1.id_recibos = TB3.id_recibos AND TB3.id_recibos = TB2.idrecibo AND SUM(TB1.valor) = SUM(TB3.valor) $crit_sec $crit_Medio ";
+	$querysp="select sum(TB2.valor) from tesosinreciboscajasp TB1,pptosinrecibocajaspppto TB2 WHERE TB1.id_recibos=TB2.idrecibo AND TB1.estado='S' AND TB2.cuenta LIKE '$cuenta%' AND TB2.vigencia=$vigencia AND TB1.vigencia=TB2.vigencia AND TB1.fecha between '$fechaf' AND '$fechaf2' $crit_Medio";
 	//echo $querysp;
 	$result=mysqli_query($linkbd, $querysp);
 	$row=mysqli_fetch_row($result);
