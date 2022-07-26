@@ -41,6 +41,8 @@
 				{
 					case "1":
 						document.form2.oculto.value="2";
+						document.form2.buscav.value='';
+						
 						document.form2.submit();
 						break;
 				}
@@ -1295,7 +1297,7 @@
 				ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
 				$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 				$xy=0;
-			  	$disc=count($_POST[dcodcatas]);
+			  	$disc=count($_POST[dcodcatas1]);
 			  	$nuevo="";
 				$actual="";
 				$id=$id+1;
@@ -1303,37 +1305,39 @@
 				$nr=selconsecutivo('tesocobroreporte','numresolucion ');
 				$conta=$nr;
 				$error=0;
-			  	for ($v=0; $v <$zz ; $v++)
+				echo $disc;
+			  	for ($v=0; $v < $disc ; $v++)
 			  	{ 
-				$query= mysql_query("SELECT vigencia, codcatastral FROM tesocobroreporte where vigencia=".$_POST[dvigencias1][$v]." AND codcatastral=".$_POST[dcodcatas1][$v]);
-				$row = mysql_fetch_row($query);
- 				if ($row != ""){
-					$errorcar[count($errorcar)]=$_POST[dcodcatas1][$v];
-					$errorvig[count($errorvig)]=$_POST[dvigencias1][$v];
-					$valconta++;
-					$nr=$nr+1;
-					$error=$error+1;}
-				else{
-					if($_POST[dcodcatas1][$v]==$_POST[dcodcatas1][$v+1])
-					{
-						$conta=$conta;
-						$res=quitarcomas($_POST[davaluos1][$v]);
-						$sqlr="INSERT INTO tesocobroreporte (idconsulta,vigencia,codcatastral,predial,intereses1,sobretasabombe,intereses2,sobretasamb,intereses3,descuentos,totalinteres,valortotal,diasmora,tasavig, avaluo,numresolucion,fecha) VALUES ('$id','".$_POST[dvigencias1][$v]."','".$_POST[dcodcatas1][$v]."','".$_POST[dpredial1][$v]."','".$_POST[dipredial1][$v]."','".$_POST[dimpuesto11][$v]."','".$_POST[dinteres11][$v]."','".$_POST[dimpuesto21][$v]."','".$_POST[dinteres21][$v]."','".$_POST[ddescuentos1][$v]."','$totalint','$res','".$_POST[dias1][$v]."','".$_POST[dtasavig1][$v]."','".$_POST[dvaloravaluo1][$v]."','$conta','$fechaf')";
-						mysql_query($sqlr,$linkbd);
+					$query= mysql_query("SELECT vigencia, codcatastral FROM tesocobroreporte where vigencia=".$_POST[dvigencias1][$v]." AND codcatastral=".$_POST[dcodcatas1][$v]);
+					$row = mysql_fetch_row($query);
+ 					if ($row != ""){
+						$errorcar[count($errorcar)]=$_POST[dcodcatas1][$v];
+						$errorvig[count($errorvig)]=$_POST[dvigencias1][$v];
 						$valconta++;
 						$nr=$nr+1;
+						$error=$error+1;
 					}
-					else
-					{
-						$conta=$conta;
-						$res=quitarcomas($_POST[davaluos1][$v]);
-						$sqlr="INSERT INTO tesocobroreporte (idconsulta,vigencia,codcatastral,predial,intereses1,sobretasabombe,intereses2,sobretasamb,intereses3,descuentos,totalinteres,valortotal,diasmora,tasavig, avaluo,numresolucion,fecha) VALUES ('$id','".$_POST[dvigencias1][$v]."','".$_POST[dcodcatas1][$v]."','".$_POST[dpredial1][$v]."','".$_POST[dipredial1][$v]."','".$_POST[dimpuesto11][$v]."','".$_POST[dinteres11][$v]."','".$_POST[dimpuesto21][$v]."','".$_POST[dinteres21][$v]."','".$_POST[ddescuentos1][$v]."','$totalint','$res','".$_POST[dias1][$v]."','".$_POST[dtasavig1][$v]."','".$_POST[dvaloravaluo1][$v]."','$conta','$fechaf')";
-						mysql_query($sqlr,$linkbd);
-						$valconta++;
-						$nr=$nr+1;
-						$conta=$conta+1;
+					else{
+						if($_POST[dcodcatas1][$v]==$_POST[dcodcatas1][$v+1])
+						{
+							$conta=$conta;
+							$res=quitarcomas($_POST[davaluos1][$v]);
+							$sqlr="INSERT INTO tesocobroreporte (idconsulta,vigencia,codcatastral,predial,intereses1,sobretasabombe,intereses2,sobretasamb,intereses3,descuentos,totalinteres,valortotal,diasmora,tasavig, avaluo,numresolucion,fecha) VALUES ('$id','".$_POST[dvigencias1][$v]."','".$_POST[dcodcatas1][$v]."','".$_POST[dpredial1][$v]."','".$_POST[dipredial1][$v]."','".$_POST[dimpuesto11][$v]."','".$_POST[dinteres11][$v]."','".$_POST[dimpuesto21][$v]."','".$_POST[dinteres21][$v]."','".$_POST[ddescuentos1][$v]."','$totalint','$res','".$_POST[dias1][$v]."','".$_POST[dtasavig1][$v]."','".$_POST[dvaloravaluo1][$v]."','$conta','$fechaf')";
+							mysql_query($sqlr,$linkbd);
+							$valconta++;
+							$nr=$nr+1;
+						}
+						else
+						{
+							$conta=$conta;
+							$res=quitarcomas($_POST[davaluos1][$v]);
+							$sqlr="INSERT INTO tesocobroreporte (idconsulta,vigencia,codcatastral,predial,intereses1,sobretasabombe,intereses2,sobretasamb,intereses3,descuentos,totalinteres,valortotal,diasmora,tasavig, avaluo,numresolucion,fecha) VALUES ('$id','".$_POST[dvigencias1][$v]."','".$_POST[dcodcatas1][$v]."','".$_POST[dpredial1][$v]."','".$_POST[dipredial1][$v]."','".$_POST[dimpuesto11][$v]."','".$_POST[dinteres11][$v]."','".$_POST[dimpuesto21][$v]."','".$_POST[dinteres21][$v]."','".$_POST[ddescuentos1][$v]."','$totalint','$res','".$_POST[dias1][$v]."','".$_POST[dtasavig1][$v]."','".$_POST[dvaloravaluo1][$v]."','$conta','$fechaf')";
+							mysql_query($sqlr,$linkbd);
+							$valconta++;
+							$nr=$nr+1;
+							$conta=$conta+1;
+						}
 					}
-				}
 				}
 				if ($error==0){
 					if ($valconta==0){echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petici�n');</script>";}
