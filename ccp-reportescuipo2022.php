@@ -163,7 +163,7 @@
 			}
 			titlepag();
 		?>
-</head>
+	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
@@ -1217,6 +1217,75 @@
 										document.getElementById('titulosubproceso').innerHTML='';
 									</script>";
 								}
+								//SIN RECIBO DE CAJA
+								{
+									$cx = 0;
+									$sqlsp="
+									SELECT TB2.valor, TB2.idrecibo, TB2.fuente, TB2.productoservicio, TB2.medio_pago
+									FROM tesosinreciboscaja AS TB1
+									INNER JOIN pptosinrecibocajappto AS TB2
+									ON TB1.id_recibos = TB2.idrecibo AND TB1.vigencia = TB2.vigencia AND TB2.cuenta = '$rowcta[0]'
+									WHERE TB1.estado = 'S' AND TB2.vigencia = '$vigusu' AND TB1.fecha BETWEEN '$fechai' AND '$fechaf' ";
+									$ressp = mysqli_query($linkbd, $sqlsp);
+									$totalcx = mysqli_num_rows($ressp);
+									while ($rowsp = mysqli_fetch_row($ressp)){
+										$numerocuenta[] = $rowcta[0];
+										$nombrecuenta[] = $rowcta[1];
+										if($rowsp[3] != ''){
+											//$auxcpc = buscarcpccuipo($rowsp[3]);
+											$auxcpc = $rowsp[3];
+											if($auxcpc !=''){$varcpc[] = $auxcpc;}
+											else {$varcpc[] = 'NO APLICA';}
+										}
+										$varnorma1[] = $rownormas[0];
+										$varnorma2[] = $rownormas[1];
+										$varnorma3[] = $rownormas[2];
+										$varnorma4[] = $rownormas[3];
+										if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowsp[0]);}
+										else {$valdestiesp[] = 0;}
+										if($rowsp[2] != ''){
+											$varfuentes2[] = $rowsp[2];
+											//$auxfuente = buscarfuentecuipo($rowsp[2]);
+											$auxfuente = $rowsp[2];
+											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
+											else {$varfuentes[] = 'NO APLICA';}
+											$varfuentes[] = $auxfuente;
+										}
+										else{
+											$varfuentes[] = 'NO APLICA';
+											$varfuentes2[] = 'NO APLICA';
+										}
+										$vartercerochip[] = '';
+										$varpolpublicas[] = '';
+										if($rowsp[4] == "SSF"){
+											$valrecactualscf[] = round($rowsp[0]);
+											$valrecactualccf[] = 0;
+										}
+										else{
+											$valrecactualscf[] = 0;
+											$valrecactualccf[] = round($rowsp[0]);
+										}
+										$valrecanteriorscf[] = 0;
+										$valrecanteriorccf[] = 0;
+										$valtotalcuenta[] = round($rowsp[0]);
+										$tablasinfo[] = "Sin Recibo de Caja No: $rowsp[1]";
+										$porcentaje2 = $cx * 100 / $totalcx;
+										echo"
+										<script>
+											progres2 = '".round($porcentaje2)."';
+											callprogress2(progres2);
+											document.getElementById('titulosubproceso').innerHTML = 'Sin Recibo de Caja No: $rowsp[1] ($rowcta[0])';
+										</script>";
+										flush();
+										ob_flush();
+										usleep(1);
+									}
+									echo "
+									<script>
+										document.getElementById('progreso2').style.display='none';
+										document.getElementById('titulosubproceso').innerHTML='';
+									</script>";
+								}
 								$porcentaje = $c * 100 / $totalcli;
 								echo"
 								<script>
@@ -1421,6 +1490,9 @@
 											$apropiaini[] = round($rowinicialgastosfun[1]);
 											$apropiadef[] = round($rowinicialgastosfun[1]);
 											$registroinfo[] = "Gasto No: ".$rowinicialgastosfun[2];
+											if($rowcta[0] == '2.1.5.02.08'){
+												echo "Gasto No: $rowinicialgastosfun[2] - $rowunieje[0] - $rowinicialgastosfun[0] <> ";
+											}
 										}
 									}
 									//ADICIONES POR CUENTA
@@ -1450,7 +1522,7 @@
 										}
 									}
 									//REDUCCIONES
-									/*{
+									/*{  ccpet_reducciones
 										$sqlReduccion = "SELECT valor, id_reduccion FROM ccpetreducciones WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N'";
 										$resReduccion = mysqli_query($linkmulti, $sqlReduccion);
 										while ($rowReduccion = mysqli_fetch_row($resReduccion))
@@ -2011,7 +2083,7 @@
 										SELECT T1.nomina, T2.indicador, T2.bpin, T2.producto, T2.fuente, T2.medio_pago, T2.valor, T1.rp, T2.seccion_presupuestal
 										FROM hum_nom_cdp_rp AS T1
 										INNER JOIN humnom_presupuestal AS T2 ON T1.nomina = T2.id_nom
-										INNER JOIN humnomina AS T3 ON T1.nomina = T3.id_nom
+										INNER JOIN humnomina_aprobado AS T3 ON T1.nomina = T3.id_nom
 										WHERE T2.cuenta = '$rowcta[0]' AND T1.vigencia = '$vigusu' AND NOT(T1.estado='N' OR T1.estado='R') AND T2.estado = 'P' AND T3.fecha BETWEEN '$fechai' AND '$fechaf'
 										ORDER BY T1.nomina";
 										$rescxpnom = mysqli_query($linkmulti, $sqlcxpnom);
@@ -2096,7 +2168,7 @@
 										FROM tesoordenpago_det AS T1
 										INNER JOIN tesoegresos AS T2 ON T1.id_orden = T2.id_orden
 										INNER JOIN tesoordenpago AS T3 ON T1.id_orden = T3.id_orden
-										WHERE T1.cuentap = '$rowcta[0]' AND T3.vigencia='$vigusu' AND NOT(T1.estado='N') AND T2.fecha BETWEEN '$fechai' AND '$fechaf'
+										WHERE T1.cuentap = '$rowcta[0]' AND T3.vigencia='$vigusu' AND NOT(T2.estado='N') AND T2.fecha BETWEEN '$fechai' AND '$fechaf'
 										ORDER BY T1.id_orden";
 										$resegreso = mysqli_query($linkmulti,$sqlegreso);
 										$totalcx = mysqli_num_rows($resegreso);
