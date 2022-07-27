@@ -22,34 +22,26 @@
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
-			function buscacta(e)
-			{
-				if (document.form2.cuenta.value != "")
-				{
+			function buscacta(e){
+				if (document.form2.cuenta.value != ""){
 					document.form2.bc.value = '1';
 					document.form2.submit();
 				}
 			}
-			function validar()
-			{
+			function validar(){
 				document.form2.submit();
 			}
-			function buscater(e)
-			{
-				if (document.form2.tercero.value != "")
-				{
+			function buscater(e){
+				if (document.form2.tercero.value != ""){
 					document.form2.bt.value = '1';
 					document.form2.submit();
 				}
 			}
-			function despliegamodalm(_valor,_tip,mensa,pregunta)
-			{
+			function despliegamodalm(_valor,_tip,mensa,pregunta){
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
 				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
-				else
-				{
-					switch(_tip)
-					{
+				else{
+					switch(_tip){
 						case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
 						case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
 						case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
@@ -57,37 +49,35 @@
 					}
 				}
 			}
-			function funcionmensaje()
-			{
+			function funcionmensaje(){
 				var codig = document.form2.idcomp.value;
 				location.href = "cont-trasladosreflejar.php?idr=" + codig;
 			}
-			function respuestaconsulta(pregunta)
-			{
-				switch(pregunta)
-				{
+			function respuestaconsulta(pregunta){
+				switch(pregunta){
 					case "1":
 						document.form2.oculto.value = 2;
 						document.form2.submit();
 						break;
 				}
 			}
-			function atrasc(scrtop,numpag,limreg,filtro,numcelt,feini,fefin,filnum)
-			{
+			function atrasc(scrtop,numpag,limreg,filtro,numcelt,feini,fefin,filnum){
 				var codig = document.form2.idcomp.value;
 				var minim = document.form2.minimo.value;
 				codig = parseFloat(codig)-1;
-				if(codig >= minim){location.href = "cont-trasladosreflejar.php?idr=" + codig;}
+				if(codig >= minim){
+					location.href = "cont-trasladosreflejar.php?idr=" + codig;
+				}
 			}
-			function adelante(scrtop,numpag,limreg,filtro,numcelt,feini,fefin,filnum)
-			{
+			function adelante(scrtop,numpag,limreg,filtro,numcelt,feini,fefin,filnum){
 				var codig = document.form2.idcomp.value;
 				var maxim = document.form2.maximo.value;
 				codig=parseFloat(codig)+1;
-				if(codig <= maxim){location.href = "cont-trasladosreflejar.php?idr=" + codig;}
+				if(codig <= maxim){
+					location.href = "cont-trasladosreflejar.php?idr=" + codig;
+				}
 			}
-			function guardar()
-			{
+			function guardar(){
 				despliegamodalm('visible','4','Esta seguro de guardar','1')
 			}
 		</script>
@@ -117,22 +107,27 @@
 			</div>
 		</div>
 		<?php
-			if(!$_POST['oculto'])
-			{
+			if(!$_POST['oculto']){
 				$sqlr = "SELECT cuentatraslado FROM tesoparametros WHERE estado = 'S'";
 				$res = mysqli_query($linkbd,$sqlr);
-				while ($row = mysqli_fetch_row($res)){$_POST['cuentatraslado'] = $row[0];}
+				while ($row = mysqli_fetch_row($res)){
+					$_POST['cuentatraslado'] = $row[0];
+				}
 				$sqlr = "SELECT MAX(id_consignacion), MIN(id_consignacion) FROM tesotraslados_cab";
 				$res = mysqli_query($linkbd,$sqlr);
 				$row = mysqli_fetch_row($res);
 				$_POST['maximo'] = $row[0];
 				$_POST['minimo'] = $row[1];
-				if ($_GET['idr']==''){$_POST['idcomp'] = $_POST['maximo'];}
-				else {$_POST['idcomp'] = $_GET['idr'];}
+				if ($_GET['idr']==''){
+					$_POST['idcomp'] = $_POST['maximo'];
+				}
+				else{
+					$_POST['idcomp'] = $_GET['idr'];
+				}
 				$sqltt = "SELECT codigo FROM redglobal WHERE tipo = 'IN'";
 				$restt = mysqli_query($linkbd,$sqltt);
 				$rowtt = mysqli_fetch_row($restt);
-				$unidadlocal = $rowtt[0];
+				$_POST['unilocal'] = $rowtt[0];
 				$sqlr = "SELECT fecha, concepto, origen FROM tesotraslados_cab WHERE id_consignacion = '".$_POST['idcomp']."'";
 				$res = mysqli_query($linkbd,$sqlr);
 				$row = mysqli_fetch_row($res);
@@ -148,8 +143,7 @@
 				$linkmulti -> set_charset("utf8");
 				$sqlr = "SELECT tipo_traslado, destino_ext, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor FROM tesotraslados WHERE id_trasladocab = '".$_POST['idcomp']."'";
 				$res = mysqli_query($linkbd,$sqlr);
-				while ($row = mysqli_fetch_row($res))
-				{
+				while ($row = mysqli_fetch_row($res)){
 					$_POST['dtipotraslado'][] = $row[0];
 					$_POST['ddestino'][] = $row[1];
 					$sqldest = "SELECT nombre, base FROM redglobal WHERE codigo = '$row[1]'";
@@ -175,8 +169,12 @@
 					$_POST['dnbancos'][] = $rowcuen1[0];
 					$_POST['dccs2'][] = $row[6];
 					$sqlcc2 = "SELECT nombre FROM centrocosto WHERE estado = 'S' AND id_cc = '$row[6]'";
-					if($row[1]!=''){$rescc2 = mysqli_query($linkmulti,$sqlcc2);}
-					else {$rescc2 = mysqli_query($linkbd,$sqlcc2);}
+					if($row[1]!=''){
+						$rescc2 = mysqli_query($linkmulti,$sqlcc2);
+					}
+					else{
+						$rescc2 = mysqli_query($linkbd,$sqlcc2);
+					}
 					$rowcc2 = mysqli_fetch_row($rescc2);
 					$_POST['dccnombre2'][] = $rowcc2[0];
 					$_POST['dcbs2'][] = $row[7];
@@ -186,19 +184,27 @@
 					$_POST['dbancos2'][] = $rownumcuen2[0];
 					$_POST['dcts2'][] = $row[8];
 					$sqlcuen2 = "SELECT razonsocial FROM terceros AS T2 WHERE T2.cedulanit = '$row[8]'";
-					if($row[1]!=''){$rescuen2 = mysqli_query($linkmulti,$sqlcuen2);}
-					else {$rescuen2 = mysqli_query($linkbd,$sqlcuen2);}
+					if($row[1]!=''){
+						$rescuen2 = mysqli_query($linkmulti,$sqlcuen2);
+					}
+					else{
+						$rescuen2 = mysqli_query($linkbd,$sqlcuen2);
+					}
 					$rowcuen2 = mysqli_fetch_row($rescuen2);
 					$_POST['dnbancos2'][] = $rowcuen2[0];
 					$_POST['dvalores'][] = $row[9];
 				}
-				if($_POST['dorigen'] != '')
-				{
-					if($unidadlocal == $_POST['dorigen']){$imagentipo = "<img src='imagenes/salida01.gif' style='height:30px;'>";}
-					else {$imagentipo = "<img src='imagenes/entrada01.gif' style='height:30px;'>";}
+				if($_POST['dorigen'] != ''){
+					if($_POST['unilocal'] == $_POST['dorigen']){
+						$imagentipo = "<img src='imagenes/salida01.gif' style='height:30px;'>";
+					}
+					else{
+						$imagentipo = "<img src='imagenes/entrada01.gif' style='height:30px;'>";
+					}
 				}
-				else {$imagentipo = '';}
-				
+				else{
+					$imagentipo = '';
+				}
 			}
 			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
 			$_POST['vigencia'] = $fecha[3];
@@ -232,6 +238,7 @@
 			<input type='hidden' name='dorigen' value="<?php echo $_POST['dorigen'];?>">
 			<input type='hidden' name='norigen' value="<?php echo $_POST['norigen'];?>">
 			<input type='hidden' name='baseorigen' value="<?php echo $_POST['baseorigen'];?>">
+			<input type='hidden' name='unilocal' value="<?php echo $_POST['unilocal'];?>">
 			
 			<script>
 				document.form2.valor.focus();
@@ -257,8 +264,7 @@
 						$iter2 = 'saludo2';
 						for ($x = 0; $x < count($_POST['dtipotraslado']); $x++)
 						{
-							switch($_POST['dtipotraslado'][$x])
-							{
+							switch($_POST['dtipotraslado'][$x]){
 								case "INT": 
 									$tipotraslado = 'Interno';
 									$nomorigen = $_POST['dorigen']." - ".$_POST['norigen'];
@@ -342,18 +348,15 @@
 					$idcomp = mysqli_insert_id($linkbd);
 					$idtraslados = mysqli_insert_id($linkbd);
 					echo "<input type='hidden' name='ncomp' value='$idcomp'>";
-					if($tipotraslado == 'Interno')
-					{
-						for($x = 0; $x < count($_POST['dbancos']); $x++)
-						{
+					if($tipotraslado == 'Interno'){
+						for($x = 0; $x < count($_POST['dbancos']); $x++){
 							//**** consignacion  BANCARIA*****
 							$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$_POST['dbancos'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '', 0, ".$_POST['dvalores'][$x].", '1', '".$_POST['vigencia']."')";
 							mysqli_query($linkbd,$sqlr);
 							//*** Cuenta CAJA **
 							$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$_POST['dbancos2'][$x]."', '".$_POST['dcts2'][$x]."', '".$_POST['dccs2'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos2'][$x]."', '', ".$_POST['dvalores'][$x].", 0, '1', '".$_POST['vigencia']."')";
 							mysqli_query($linkbd,$sqlr);
-							if($_POST['dccs'][$x] != $_POST['dccs2'][$x])
-							{
+							if($_POST['dccs'][$x] != $_POST['dccs2'][$x]){
 								//**** consignacion  BANCARIA*****
 								$cuentapatrimonio1 = buscarcuentapatrimonio($_POST['dccs'][$x]);
 								$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '$cuentapatrimonio1', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '', ".$_POST['dvalores'][$x].", 0, '1', '".$_POST['vigencia']."')";
@@ -366,8 +369,7 @@
 						}
 						echo"<script>despliegamodalm('visible','1','Se ha almacenado los Traslados con Exito');</script>";
 					}
-					else
-					{
+					else{
 						$linkmulti = conectar_Multi($_POST['baseext']);
 						$linkmulti -> set_charset("utf8");
 						$consecsal = selconsecutivomulti('tesotraslados_cab','id_consignacion',$_POST['baseext']);
@@ -377,19 +379,20 @@
 						$sqlr = "INSERT INTO tesotraslados_cab (id_comp, fecha, vigencia, estado, concepto, origen) VALUES ('$idcompsal', '$fechaf', '".$_POST['vigencia']."', 'S', '".$_POST['concepto']."','".$_POST['dorigen']."')";
 						mysqli_query($linkmulti ,$sqlr);
 						$idtrasladossal = mysqli_insert_id($linkmulti);
-						for($x = 0; $x < count($_POST['dbancos']); $x++)
-						{
-							$debito = 0;
-							$credito = $_POST['dvalores'][$x];
-							$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$_POST['dbancos'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '',$debito, $credito, '1', '".$_POST['vigencia']."')";
+						for($x = 0; $x < count($_POST['dbancos']); $x++){
+							
+							$debito1 = $credito2 = 0;
+							$credito1 = $debito2 = $_POST['dvalores'][$x];
+							$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$_POST['dbancos'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '',$debito1, $credito1, '1', '".$_POST['vigencia']."')";
 							mysqli_query($linkbd,$sqlr);
-							$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$_POST['cuentatraslado']."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '', $credito, $debito, '1', '".$_POST['vigencia']."')";
+							$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$_POST['cuentatraslado']."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '', $debito2, $credito2, '1', '".$_POST['vigencia']."')";
 							mysqli_query($linkbd,$sqlr);
-							$debito = $_POST['dvalores'][$x];
-							$credito = 0;
-							$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consecsal', '".$_POST['dbancos2'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '',$debito, $credito, '1', '".$_POST['vigencia']."')";
+
+							$debito1 = $credito2 = 0;
+							$credito1 = $debito2 = $_POST['dvalores'][$x];
+							$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consecsal', '".$_POST['dbancos2'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '',$debito1, $credito1, '1', '".$_POST['vigencia']."')";
 							mysqli_query($linkmulti,$sqlr);
-							$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consecsal', '$rowct[0]', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '', $credito, $debito, '1', '".$_POST['vigencia']."')";
+							$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consecsal', '$rowct[0]', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '', $debito2, $credito2, '1', '".$_POST['vigencia']."')";
 							mysqli_query($linkmulti,$sqlr);
 						}
 						echo"<script>despliegamodalm('visible','1','Se ha almacenado los Traslados con Exito');</script>";
