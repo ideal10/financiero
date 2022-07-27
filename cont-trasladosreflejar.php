@@ -133,7 +133,7 @@
 				$row = mysqli_fetch_row($res);
 				$_POST['fecha'] = date('d/m/Y',strtotime($row[0]));
 				$_POST['concepto'] = $row[1];
-				$_POST['dorigen'] = $row[2];
+				$_POST['dorigent'] = $row[2];
 				$sqlorigen = "SELECT base, nombre FROM redglobal WHERE codigo = '$row[2]'";
 				$resorigen = mysqli_query($linkbd,$sqlorigen);
 				$roworigen = mysqli_fetch_row($resorigen);
@@ -194,8 +194,8 @@
 					$_POST['dnbancos2'][] = $rowcuen2[0];
 					$_POST['dvalores'][] = $row[9];
 				}
-				if($_POST['dorigen'] != ''){
-					if($_POST['unilocal'] == $_POST['dorigen']){
+				if($_POST['dorigent'] != ''){
+					if($_POST['unilocal'] == $_POST['dorigent']){
 						$imagentipo = "<img src='imagenes/salida01.gif' style='height:30px;'>";
 					}
 					else{
@@ -235,7 +235,7 @@
 			<input type="hidden" name="maximo" id="maximo" value="<?php echo $_POST['maximo'] ?>">
 			<input type="hidden" name="minimo" id="minimo" value="<?php echo $_POST['minimo'] ?>">
 			<input type="hidden" name="vigencia" value="<?php echo $_POST['vigencia'];?>">
-			<input type='hidden' name='dorigen' value="<?php echo $_POST['dorigen'];?>">
+			<input type='hidden' name='dorigent' value="<?php echo $_POST['dorigent'];?>">
 			<input type='hidden' name='norigen' value="<?php echo $_POST['norigen'];?>">
 			<input type='hidden' name='baseorigen' value="<?php echo $_POST['baseorigen'];?>">
 			<input type='hidden' name='unilocal' value="<?php echo $_POST['unilocal'];?>">
@@ -267,12 +267,12 @@
 							switch($_POST['dtipotraslado'][$x]){
 								case "INT": 
 									$tipotraslado = 'Interno';
-									$nomorigen = $_POST['dorigen']." - ".$_POST['norigen'];
-									$nomdestino = $_POST['dorigen']." - ".$_POST['norigen'];;
+									$nomorigen = $_POST['dorigent']." - ".$_POST['norigen'];
+									$nomdestino = $_POST['dorigent']." - ".$_POST['norigen'];;
 									break;
 								case "EXT":	
 									$tipotraslado = 'Externo';
-									$nomorigen = $_POST['dorigen']." - ".$_POST['norigen'];
+									$nomorigen = $_POST['dorigent']." - ".$_POST['norigen'];
 									$nomdestino = $_POST['ddestino'][$x]." - ".$_POST['dndestino'][$x];
 									break;
 								case "sdf":
@@ -376,11 +376,11 @@
 						$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$consecsal','10', '$fechaf', '".$_POST['concepto']."', '0', '".$_POST['totalc']."', '".$_POST['totalc']."', '0', '1')";
 						mysqli_query($linkmulti,$sqlr);
 						$idcompsal = mysqli_insert_id($linkmulti);
-						$sqlr = "INSERT INTO tesotraslados_cab (id_comp, fecha, vigencia, estado, concepto, origen) VALUES ('$idcompsal', '$fechaf', '".$_POST['vigencia']."', 'S', '".$_POST['concepto']."','".$_POST['dorigen']."')";
+						$sqlr = "INSERT INTO tesotraslados_cab (id_comp, fecha, vigencia, estado, concepto, origen) VALUES ('$idcompsal', '$fechaf', '".$_POST['vigencia']."', 'S', '".$_POST['concepto']."','".$_POST['dorigent']."')";
 						mysqli_query($linkmulti ,$sqlr);
 						$idtrasladossal = mysqli_insert_id($linkmulti);
 						for($x = 0; $x < count($_POST['dbancos']); $x++){
-							if($_POST['unilocal'] == $_POST['dorigen']){
+							if($_POST['unilocal'] == $_POST['dorigent']){
 								$debito1 = $credito2 = 0;
 								$credito1 = $debito2 = $_POST['dvalores'][$x];
 							}
