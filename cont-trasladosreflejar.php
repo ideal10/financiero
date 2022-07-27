@@ -380,20 +380,25 @@
 						mysqli_query($linkmulti ,$sqlr);
 						$idtrasladossal = mysqli_insert_id($linkmulti);
 						for($x = 0; $x < count($_POST['dbancos']); $x++){
-							
-							$debito1 = $credito2 = 0;
-							$credito1 = $debito2 = $_POST['dvalores'][$x];
+							if($_POST['unilocal'] == $_POST['dorigen']){
+								$debito1 = $credito2 = 0;
+								$credito1 = $debito2 = $_POST['dvalores'][$x];
+							}
+							else{
+								$debito1 = $credito2 = $_POST['dvalores'][$x];
+								$credito1 = $debito2 = 0;
+							}
 							$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$_POST['dbancos'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '',$debito1, $credito1, '1', '".$_POST['vigencia']."')";
 							mysqli_query($linkbd,$sqlr);
 							$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$_POST['cuentatraslado']."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '', $debito2, $credito2, '1', '".$_POST['vigencia']."')";
 							mysqli_query($linkbd,$sqlr);
 
-							$debito1 = $credito2 = 0;
-							$credito1 = $debito2 = $_POST['dvalores'][$x];
+							/*$debito1 = $credito2 = $_POST['dvalores'][$x];
+							$credito1 = $debito2 = 0;
 							$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consecsal', '".$_POST['dbancos2'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '',$debito1, $credito1, '1', '".$_POST['vigencia']."')";
 							mysqli_query($linkmulti,$sqlr);
 							$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consecsal', '$rowct[0]', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '', $debito2, $credito2, '1', '".$_POST['vigencia']."')";
-							mysqli_query($linkmulti,$sqlr);
+							mysqli_query($linkmulti,$sqlr);*/
 						}
 						echo"<script>despliegamodalm('visible','1','Se ha almacenado los Traslados con Exito');</script>";
 					}
