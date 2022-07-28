@@ -1490,9 +1490,6 @@
 											$apropiaini[] = round($rowinicialgastosfun[1]);
 											$apropiadef[] = round($rowinicialgastosfun[1]);
 											$registroinfo[] = "Gasto No: ".$rowinicialgastosfun[2];
-											if($rowcta[0] == '2.1.5.02.08'){
-												echo "Gasto No: $rowinicialgastosfun[2] - $rowunieje[0] - $rowinicialgastosfun[0] <> ";
-											}
 										}
 									}
 									//ADICIONES POR CUENTA
