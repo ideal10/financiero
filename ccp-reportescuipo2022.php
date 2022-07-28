@@ -1474,11 +1474,13 @@
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$numerocuentaaux[] = $rowcta[0];
-											if($rowredglobal[3] == 'IN'){
+											if($rowinicialgastosfun[3] != ''){$uniejecuaux = $rowinicialgastosfun[3];}
+											else {$uniejecuaux = $rowredglobal[0];}
+											/*if($rowredglobal[3] == 'IN'){
 												if($rowinicialgastosfun[3] != ''){$uniejecuaux = $rowinicialgastosfun[3];}
 												else {$uniejecuaux = $rowredglobal[0];}
 											}
-											else {$uniejecuaux = $rowredglobal[0];}
+											else {$uniejecuaux = $rowredglobal[0];}*/
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti,$sqlunieje);
 											$rowunieje = mysqli_fetch_row($resunieje);
@@ -1500,11 +1502,13 @@
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$numerocuentaaux[] = $rowcta[0];
-											if($rowredglobal[3] == 'IN'){
+											if($rowAdicion[3] != ''){$uniejecuaux = $rowAdicion[3];}
+											else {$uniejecuaux = $rowredglobal[0];}
+											/*if($rowredglobal[3] == 'IN'){
 												if($rowAdicion[3] != ''){$uniejecuaux = $rowAdicion[3];}
 												else {$uniejecuaux = $rowredglobal[0];}
 											}
-											else {$uniejecuaux = $rowredglobal[0];}
+											else {$uniejecuaux = $rowredglobal[0];}*/
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti,$sqlunieje);
 											$rowunieje = mysqli_fetch_row($resunieje);
@@ -1519,7 +1523,7 @@
 										}
 									}
 									//REDUCCIONES
-									{  
+									/*{  
 										//$sqlReduccion = "SELECT valor, id_reduccion FROM ccpetreducciones WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N'";
 										$sqlReduccion = "SELECT valor, id_adicion FROM ccpet_reducciones WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N'";
 										$resReduccion = mysqli_query($linkmulti, $sqlReduccion);
@@ -1550,7 +1554,7 @@
 											$apropiadef[] = -1 * round($rowReduccion[0]);
 											$registroinfo[] = "Reducciones No: ".$rowReduccion[1];
 										}
-									}
+									}*/
 									//TRASLADOS CREDITO
 									{
 										$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal FROM ccpet_traslados WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C'";
@@ -1559,11 +1563,13 @@
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$numerocuentaaux[] = $rowcta[0];
-											if($rowredglobal[3] == 'IN'){
+											if($rowCredito[3] != ''){$uniejecuaux = $rowCredito[3];}
+											else {$uniejecuaux = $rowredglobal[0];}
+											/*if($rowredglobal[3] == 'IN'){
 												if($rowCredito[3] != ''){$uniejecuaux = $rowCredito[3];}
 												else {$uniejecuaux = $rowredglobal[0];}
 											}
-											else {$uniejecuaux = $rowredglobal[0];}
+											else {$uniejecuaux = $rowredglobal[0];}*/
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti,$sqlunieje);
 											$rowunieje = mysqli_fetch_row($resunieje);
@@ -1585,11 +1591,13 @@
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$numerocuentaaux[] = $rowcta[0];
-											if($rowredglobal[3] == 'IN'){
+											if($rowCredito[3] != ''){$uniejecuaux = $rowCredito[3];}
+											else {$uniejecuaux = $rowredglobal[0];}
+											/*if($rowredglobal[3] == 'IN'){
 												if($rowCredito[3] != ''){$uniejecuaux = $rowCredito[3];}
 												else {$uniejecuaux = $rowredglobal[0];}
 											}
-											else {$uniejecuaux = $rowredglobal[0];}
+											else {$uniejecuaux = $rowredglobal[0];}*/
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti,$sqlunieje);
 											$rowunieje = mysqli_fetch_row($resunieje);
@@ -1652,11 +1660,13 @@
 										$numerocuenta[] = '2.99';
 										$nombrecuenta[] = 'CONSOLIDADO';
 										$numerocuentaaux[] = '2.99';
-										if($rowredglobal[3] == 'IN'){
+										if($rowAdicion[5] != ''){$uniejecuaux = $rowAdicion[5];}
+										else {$uniejecuaux = $rowredglobal[0];}
+										/*if($rowredglobal[3] == 'IN'){
 											if($rowAdicion[5] != ''){$uniejecuaux = $rowAdicion[5];}
 											else {$uniejecuaux = $rowredglobal[0];}
 										}
-										else {$uniejecuaux = $rowredglobal[0];}
+										else {$uniejecuaux = $rowredglobal[0];}*/
 										$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 										$resunieje = mysqli_query($linkmulti,$sqlunieje);
 										$rowunieje = mysqli_fetch_row($resunieje);
@@ -1681,11 +1691,13 @@
 										$numerocuenta[] = '2.99';
 										$nombrecuenta[] = 'CONSOLIDADO';
 										$numerocuentaaux[] = '2.99';
-										if($rowredglobal[3] == 'IN'){
+										if($rowCredito[3] != ''){$uniejecuaux = $rowCredito[3];}
+										else {$uniejecuaux = $rowredglobal[0];}
+										/*if($rowredglobal[3] == 'IN'){
 											if($rowCredito[3] != ''){$uniejecuaux = $rowCredito[3];}
 											else {$uniejecuaux = $rowredglobal[0];}
 										}
-										else {$uniejecuaux = $rowredglobal[0];}
+										else {$uniejecuaux = $rowredglobal[0];}*/
 										$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 										$resunieje = mysqli_query($linkmulti,$sqlunieje);
 										$rowunieje = mysqli_fetch_row($resunieje);
@@ -1708,11 +1720,13 @@
 										$numerocuenta[] = '2.99';
 										$nombrecuenta[] = 'CONSOLIDADO';
 										$numerocuentaaux[] = '2.99';
-										if($rowredglobal[3] == 'IN'){
+										if($rowCredito[3] != ''){$uniejecuaux = $rowCredito[3];}
+										else {$uniejecuaux = $rowredglobal[0];}
+										/*if($rowredglobal[3] == 'IN'){
 											if($rowCredito[3] != ''){$uniejecuaux = $rowCredito[3];}
 											else {$uniejecuaux = $rowredglobal[0];}
 										}
-										else {$uniejecuaux = $rowredglobal[0];}
+										else {$uniejecuaux = $rowredglobal[0];}*/
 										$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 										$resunieje = mysqli_query($linkmulti,$sqlunieje);
 										$rowunieje = mysqli_fetch_row($resunieje);
