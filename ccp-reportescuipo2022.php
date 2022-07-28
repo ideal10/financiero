@@ -547,7 +547,7 @@
 									INNER JOIN tesosinreciboscaja AS tsrc
 									ON tsrc.id_recibos = psrc.idrecibo AND psrc.cuenta = '$rowcta[0]'
 									WHERE psrc.vigencia = '$vigusu' AND NOT(tsrc.estado = 'N' OR tsrc.estado = 'R') AND tsrc.fecha BETWEEN '$fechai' AND '$fechaf'";//2
-									$ressinreccaja = mysqli_query($linkbd, $ressinreccaja);
+									$ressinreccaja = mysqli_query($linkbd, $sqlsinreccaja);
 									$totalcx = mysqli_num_rows($ressinreccaja);
 									while ($rowsinreccaja = mysqli_fetch_row($ressinreccaja)){
 										$numerocuenta[] = $rowcta[0];
@@ -1522,8 +1522,9 @@
 										}
 									}
 									//REDUCCIONES
-									/*{  ccpet_reducciones
-										$sqlReduccion = "SELECT valor, id_reduccion FROM ccpetreducciones WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N'";
+									{  
+										//$sqlReduccion = "SELECT valor, id_reduccion FROM ccpetreducciones WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N'";
+										$sqlReduccion = "SELECT valor, id_adicion FROM ccpet_reducciones WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N'";
 										$resReduccion = mysqli_query($linkmulti, $sqlReduccion);
 										while ($rowReduccion = mysqli_fetch_row($resReduccion))
 										{
@@ -1552,7 +1553,7 @@
 											$apropiadef[] = -1 * round($rowReduccion[0]);
 											$registroinfo[] = "Reducciones No: ".$rowReduccion[1];
 										}
-									}*/
+									}
 									//TRASLADOS CREDITO
 									{
 										$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal FROM ccpet_traslados WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C'";
