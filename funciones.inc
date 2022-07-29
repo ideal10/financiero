@@ -6652,4 +6652,22 @@ function nombrefuncionario($codigo)
 		$row = mysqli_fetch_row($res);
 		return $row[0];
 	}
+
+	//****** cuentas contables ***
+	function buscacun($entidad)
+	{
+		$datin=datosiniciales();
+		if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
+		die("no se puede conectar");
+		if(!mysql_select_db($datin[0]))
+		die("no se puede seleccionar bd");
+		$co=0;
+		$sqlr="select * from codigoscun where id_entidad='$entidad' ";
+		$res=mysql_query($sqlr,$conexion);
+		while($r=mysql_fetch_row($res)){$valor=$r[0];$valor2=$r[3];$co+=1;}
+		if ($co>0){$nombre=$valor2;}
+		else {$nombre="";}
+		//echo $sqlr;
+		return $nombre;
+	}
 ?>

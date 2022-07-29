@@ -71,7 +71,7 @@
 				}
 				else if(v==2)
 				{
-					document.getElementById('ventana2').src="tercerosgral-ventana01.php?objeto=tercero&nobjeto=ntercero";
+					document.getElementById('ventana2').src="cun-ventana01.php?objeto=tercero&nobjeto=ntercero";
 				}
 				else if(v==3)
 				{
@@ -182,7 +182,7 @@
 						$_POST['dcuentas'][$cont]=$row["cuenta"];
 						$_POST['dncuentas'][$cont]=existecuentanicsp($row["cuenta"]);
 						$_POST['dterceros'][$cont]=$row["tercero"];
-						$_POST['dnterceros'][$cont]=buscatercero($row["tercero"]);
+						$_POST['dnterceros'][$cont]=buscacun($row["tercero"]);
 						$cont=$cont+1;
 					}
 				}
@@ -204,9 +204,9 @@
 					<td>
 						<input name="ncuenta" type="text" value="<?php echo $_POST['ncuenta']?>" style="width:98%;height:25px!important;" readonly>
 					</td>
-					<td class="saludo1" style="width:8%">Tercero: </td>
+					<td class="saludo1" style="width:8%">Entidad: </td>
           			<td style="width:10%" valign="middle" >
-						<input name="tercero" id="tercero" type="text"  value="<?php echo $_POST['tercero']?>" onKeyUp="return tabular(event,this) " style="background-color:#40f3ff;width:98%;height:25px!important;" onBlur="validar3()" autocomplete="off" ondblclick="despliegamodal2('visible',2);">
+						<input name="tercero" id="tercero" type="text"  value="<?php echo $_POST['tercero']?>" onKeyUp="return tabular(event,this) " style="background-color:#40f3ff;width:98%;height:25px!important;" onchange="validar3()" autocomplete="off" ondblclick="despliegamodal2('visible',2);">
 					</td>
 					<td>
 						<input name="ntercero" id="ntercero" type="text" value="<?php echo $_POST['ntercero']?>" style="width:98%;height:25px!important;" readonly>

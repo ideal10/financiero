@@ -790,15 +790,11 @@
 								$sqlr3="SELECT DISTINCT
 								SUBSTR(comprobante_det.cuenta,1,$tam),
 								sum(comprobante_det.valdebito),
-								sum(comprobante_det.valcredito),
-								codigoscun.id_entidad
-								FROM comprobante_det, comprobante_cab, codigoscun,cuentasreciprocas
+								sum(comprobante_det.valcredito)
+								FROM comprobante_det, comprobante_cab
 								WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
 								AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-								AND cuentasreciprocas.cuenta = SUBSTR(comprobante_det.cuenta,1,$tam)
 								AND comprobante_cab.estado = 1
-								AND comprobante_det.tercero LIKE '%$rowM[1]%'
-								AND codigoscun.nit = comprobante_det.tercero
 								AND (comprobante_det.valdebito > 0
 								OR comprobante_det.valcredito > 0)
 								AND comprobante_cab.fecha BETWEEN '$fechaf1' AND '$fechaf2'
@@ -823,7 +819,7 @@
 									$pctasb["$row[0]"][0]=$row[0];
 									$pctasb["$row[0]"][2]=$row[1];
 									$pctasb["$row[0]"][3]=$row[2];
-									$pctasb["$row[0]"][4]=$row[3];
+									$pctasb["$row[0]"][4]=$rowM[1];
 								}
 
 								//concejo
@@ -833,7 +829,7 @@
 									$pctasb["$row[0]"][0]=$row[0];
 									$pctasb["$row[0]"][2]+=$row[1];
 									$pctasb["$row[0]"][3]+=$row[2];
-									$pctasb["$row[0]"][4]=$row[3];
+									$pctasb["$row[0]"][4]=$rowM[1];
 								}
 
 								//personeria
@@ -843,7 +839,7 @@
 									$pctasb["$row[0]"][0]=$row[0];
 									$pctasb["$row[0]"][2]+=$row[1];
 									$pctasb["$row[0]"][3]+=$row[2];
-									$pctasb["$row[0]"][4]=$row[3];
+									$pctasb["$row[0]"][4]=$rowM[1];
 								}
 
 								//servicios publicos
@@ -853,7 +849,7 @@
 									$pctasb["$row[0]"][0]=$row[0];
 									$pctasb["$row[0]"][2]+=$row[1];
 									$pctasb["$row[0]"][3]+=$row[2];
-									$pctasb["$row[0]"][4]=$row[3];
+									$pctasb["$row[0]"][4]=$rowM[1];
 								}
 
 								//regalias
@@ -863,22 +859,18 @@
 									$pctasb["$row[0]"][0]=$row[0];
 									$pctasb["$row[0]"][2]+=$row[1];
 									$pctasb["$row[0]"][3]+=$row[2];
-									$pctasb["$row[0]"][4]=$row[3];
+									$pctasb["$row[0]"][4]=$rowM[1];
 								}
 								
 								//**** SALDO INICIAL ***
 								$sqlr3="SELECT DISTINCT
 								SUBSTR(comprobante_det.cuenta,1,$tam),
 								sum(comprobante_det.valdebito)-
-								sum(comprobante_det.valcredito),
-								codigoscun.id_entidad
-								FROM comprobante_det, comprobante_cab, codigoscun,cuentasreciprocas
+								sum(comprobante_det.valcredito)
+								FROM comprobante_det, comprobante_cab
 								WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
 								AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-								AND cuentasreciprocas.cuenta = SUBSTR(comprobante_det.cuenta,1,$tam)
 								AND comprobante_cab.estado = 1
-								AND comprobante_det.tercero LIKE '%$rowM[1]%'
-								AND codigoscun.nit = comprobante_det.tercero
 								AND (comprobante_det.valdebito > 0
 								OR comprobante_det.valcredito > 0)         
 								AND comprobante_det.tipo_comp = 102 
@@ -901,7 +893,7 @@
 								{
 									$pctasb["$row[0]"][0]=$row[0];
 									$pctasb["$row[0]"][1]=$row[1];
-									$pctasb["$row[0]"][4]=$row[2];
+									$pctasb["$row[0]"][4]=$rowM[1];
 								}
 
 								//concejo
@@ -910,7 +902,7 @@
 								{
 									$pctasb["$row[0]"][0]=$row[0];
 									$pctasb["$row[0]"][1]+=$row[1];
-									$pctasb["$row[0]"][4]=$row[2];
+									$pctasb["$row[0]"][4]=$rowM[1];
 								}
 								//personeria
 								$res = mysqli_query($linkbd_personeria_v7, $sqlr3);
@@ -918,7 +910,7 @@
 								{
 									$pctasb["$row[0]"][0]=$row[0];
 									$pctasb["$row[0]"][1]+=$row[1];
-									$pctasb["$row[0]"][4]=$row[2];
+									$pctasb["$row[0]"][4]=$rowM[1];
 								}
 								//servicios publicos
 								$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
@@ -926,7 +918,7 @@
 								{
 									$pctasb["$row[0]"][0]=$row[0];
 									$pctasb["$row[0]"][1]+=$row[1];
-									$pctasb["$row[0]"][4]=$row[2];
+									$pctasb["$row[0]"][4]=$rowM[1];
 								}
 
 								//regalias
@@ -935,7 +927,7 @@
 								{
 									$pctasb["$row[0]"][0]=$row[0];
 									$pctasb["$row[0]"][1]+=$row[1];
-									$pctasb["$row[0]"][4]=$row[2];
+									$pctasb["$row[0]"][4]=$rowM[1];
 								}
 		
 								//*******MOVIMIENTOS PREVIOS PERIODO
@@ -946,15 +938,11 @@
 									$sqlr3="SELECT DISTINCT
 									SUBSTR(comprobante_det.cuenta,1,$tam),
 									sum(comprobante_det.valdebito)-
-									sum(comprobante_det.valcredito),
-									codigoscun.id_entidad
-									FROM comprobante_det, comprobante_cab, codigoscun,cuentasreciprocas
+									sum(comprobante_det.valcredito)
+									FROM comprobante_det, comprobante_cab
 									WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
 									AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-									AND cuentasreciprocas.cuenta = SUBSTR(comprobante_det.cuenta,1,$tam)
 									AND comprobante_cab.estado = 1
-									AND comprobante_det.tercero LIKE '%$rowM[1]%'
-									AND codigoscun.nit = comprobante_det.tercero
 									AND (comprobante_det.valdebito > 0
 									OR comprobante_det.valcredito > 0)
 									AND comprobante_det.tipo_comp <> 100
@@ -985,7 +973,7 @@
 									{
 										$pctasb["$row[0]"][0]=$row[0];
 										$pctasb["$row[0]"][1]+=$row[1]; 
-										$pctasb["$row[0]"][4]=$row[2];
+										$pctasb["$row[0]"][4]=$rowM[1];
 									}
 
 									//concejo
@@ -994,7 +982,7 @@
 									{
 										$pctasb["$row[0]"][0]=$row[0];
 										$pctasb["$row[0]"][1]+=$row[1]; 
-										$pctasb["$row[0]"][4]=$row[2];
+										$pctasb["$row[0]"][4]=$rowM[1];
 									}
 									//personeria
 									$res = mysqli_query($linkbd_personeria_v7, $sqlr3);
@@ -1002,7 +990,7 @@
 									{
 										$pctasb["$row[0]"][0]=$row[0];
 										$pctasb["$row[0]"][1]+=$row[1]; 
-										$pctasb["$row[0]"][4]=$row[2];
+										$pctasb["$row[0]"][4]=$rowM[1];
 									}
 									//servicios publicos
 									$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
@@ -1010,7 +998,7 @@
 									{
 										$pctasb["$row[0]"][0]=$row[0];
 										$pctasb["$row[0]"][1]+=$row[1]; 
-										$pctasb["$row[0]"][4]=$row[2]; 
+										$pctasb["$row[0]"][4]=$rowM[1]; 
 									}
 									//regalias
 									$res = mysqli_query($linkbd_regalias_v7, $sqlr3);
@@ -1018,7 +1006,7 @@
 									{
 										$pctasb["$row[0]"][0]=$row[0];
 										$pctasb["$row[0]"][1]+=$row[1]; 
-										$pctasb["$row[0]"][4]=$row[2];
+										$pctasb["$row[0]"][4]=$rowM[1];
 									}
 								} 
 							}
