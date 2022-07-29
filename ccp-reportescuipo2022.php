@@ -489,11 +489,8 @@
 										$cx++;
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										if(trim($rowreccaja[2]) != ''){
-											$auxcpc = $rowreccaja[2];
-											if($auxcpc != ''){$varcpc[] = $auxcpc;}
-											else {$varcpc[] = 'NO APLICA';}
-										}
+										$auxcpc = trim($rowreccaja[2]);
+										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 										$varnorma1[] = $rownormas[0];
 										$varnorma2[] = $rownormas[1];
@@ -551,12 +548,9 @@
 									while ($rowsinreccaja = mysqli_fetch_row($ressinreccaja)){
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										if(trim($rowsinreccaja[2]) != ''){
-											$auxcpc = $rowsinreccaja[2];
-											if($auxcpc != ''){$varcpc[] = $auxcpc;}
-											else {$varcpc[] = 'NO APLICA';}
-										}
-										else {$varcpc[]='NO APLICA';}
+										$auxcpc = trim($rowsinreccaja[2]);
+										if($auxcpc != ''){$varcpc[] = $auxcpc;}
+										else {$varcpc[] = 'NO APLICA';}
 										$varnorma1[] = $rownormas[0];
 										$varnorma2[] = $rownormas[1];
 										$varnorma3[] = $rownormas[2];
@@ -709,11 +703,8 @@
 									while ($rowrecatrans=mysqli_fetch_row($resrecatrans)){
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										if(trim($rowrecatrans[2]) != ''){
-											$auxcpc = $rowrecatrans[2];
-											if($auxcpc != ''){$varcpc[] = $auxcpc;}
-											else {$varcpc[] = 'NO APLICA';}
-										}
+										$auxcpc = trim($rowrecatrans[2]);
+										if($auxcpc != ''){$varcpc[] = $auxcpc;}
 										else {$varcpc[] = 'NO APLICA';}
 										$varnorma1[] = $rownormas[0];
 										$varnorma2[] = $rownormas[1];
@@ -771,12 +762,9 @@
 									while ($rowretencionE = mysqli_fetch_row($resretencionE)){
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										if(trim($rowretencionE[2]) != ''){
-											$auxcpc = $rowretencionE[2];
-											if($auxcpc!=''){$varcpc[] = $auxcpc;}
-											else {$varcpc[]='NO APLICA';}
-										}
-										else {$varcpc[] = 'NO APLICA';}
+										$auxcpc = trim($rowretencionE[2]);
+										if($auxcpc!=''){$varcpc[] = $auxcpc;}
+										else {$varcpc[]='NO APLICA';}
 										$varnorma1[] = $rownormas[0];
 										$varnorma2[] = $rownormas[1];
 										$varnorma3[] = $rownormas[2];
@@ -832,12 +820,9 @@
 									while ($rowretencionO = mysqli_fetch_row($resretencionO)){
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										if(trim($rowretencionO[2]) != ''){
-											$auxcpc = $rowretencionO[2];
-											if($auxcpc!=''){$varcpc[] = $auxcpc;}
-											else {$varcpc[]='NO APLICA';}
-										}
-										{$varcpc[] = 'NO APLICA';}
+										$auxcpc = trim($rowretencionO[2]);
+										if($auxcpc!=''){$varcpc[] = $auxcpc;}
+										else {$varcpc[]='NO APLICA';}
 										$varnorma1[] = $rownormas[0];
 										$varnorma2[] = $rownormas[1];
 										$varnorma3[] = $rownormas[2];
@@ -996,11 +981,9 @@
 									while ($rowsp = mysqli_fetch_row($ressp)){
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										if(trim($rowsp[3]) != ''){
-											$auxcpc = $rowsp[3];
-											if($auxcpc !=''){$varcpc[] = $auxcpc;}
-											else {$varcpc[] = 'NO APLICA';}
-										}
+										$auxcpc = trim($rowsp[3]);
+										if($auxcpc !=''){$varcpc[] = $auxcpc;}
+										else {$varcpc[] = 'NO APLICA';}
 										$varnorma1[] = $rownormas[0];
 										$varnorma2[] = $rownormas[1];
 										$varnorma3[] = $rownormas[2];
@@ -1226,11 +1209,9 @@
 									while ($rowsp = mysqli_fetch_row($ressp)){
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										if(trim($rowsp[3]) != ''){
-											$auxcpc = $rowsp[3];
-											if($auxcpc !=''){$varcpc[] = $auxcpc;}
-											else {$varcpc[] = 'NO APLICA';}
-										}
+										$auxcpc = trim($rowsp[3]);
+										if($auxcpc !=''){$varcpc[] = $auxcpc;}
+										else {$varcpc[] = 'NO APLICA';}
 										$varnorma1[] = $rownormas[0];
 										$varnorma2[] = $rownormas[1];
 										$varnorma3[] = $rownormas[2];
