@@ -25,6 +25,7 @@ use Illuminate\Support\Arr;
 
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fechaIni'], $f);
 		$fechaInicial = $f[3]."-".$f[2]."-".$f[1];
+        $vigencia = $f[1];
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fechaFin'], $f);
 		$fechaFinal = $f[3]."-".$f[2]."-".$f[1];
         $datosDestino = array();
@@ -59,7 +60,7 @@ use Illuminate\Support\Arr;
             $valortotalOrden = 0;
             $valortotalEntrada = 0;
 
-            $sqlOrdenPago = "SELECT id_orden, fecha, valorpagar, valorretenciones FROM tesoordenpago WHERE id_rp = $rp ORDER BY fecha ASC ";
+            $sqlOrdenPago = "SELECT id_orden, fecha, valorpagar, valorretenciones FROM tesoordenpago WHERE id_rp = $rp AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY fecha ASC ";
             $resOrdenPago = mysqli_query($linkbd, $sqlOrdenPago);
             while ($rowOrdenPago = mysqli_fetch_row($resOrdenPago)) {
 
