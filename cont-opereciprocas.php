@@ -1,4 +1,5 @@
 <?php
+	ini_set('max_execution_time',3600);
 	require "comun.inc";
 	require "funciones.inc";
 	require "validaciones.inc";
@@ -28,7 +29,16 @@
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/calendario.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
+
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+        <script type="text/javascript" src="css/programas.js"></script>
+        <script type="text/javascript" src="css/funciones.js"></script>
+        <script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
+        <script type="text/javascript" src="JQuery/jquery-1.12.0.min.js"></script> 
 		<script>
+
+			$(window).load(function () { $('#cargando').hide();});
+
 			function pdf()
 			{
 				document.form2.action="pdfbalance.php";
@@ -68,6 +78,7 @@
 		<?php titlepag();?>
 	</head>
 	<body>
+		<div class="loading" id="divcarga"><span>Cargando...</span></div>
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
 		<table>
@@ -237,6 +248,7 @@
     	</table>   
 		<div class="subpantallap" style="height:62.2%; width:99.6%; overflow-x:hidden;"> 	
    			<?php
+				if($_POST['oculto']==""){echo"<script>document.getElementById('divcarga').style.display='none';</script>";}
 				//echo "$_POST[genbal]";
   				//**** para sacar la consulta del balance se necesitan estos datos ********
   				//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
@@ -1127,6 +1139,8 @@
 							</tr>";  
 							$horafin=date('h:i:s');	
 							echo "<DIV class='ejemplo'>INICIO:$horaini FINALIZO: $horafin</DIV>";
+
+							echo"<script>document.getElementById('divcarga').style.display='none';</script>";
 						}
 						?> 
 						<?php
