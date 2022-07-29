@@ -180,7 +180,7 @@
 					while ($row = mysqli_fetch_assoc($res)) 
 					{
 						$_POST['dcuentas'][$cont]=$row["cuenta"];
-						$_POST['dncuentas'][$cont]=buscacuenta($row["cuenta"]);
+						$_POST['dncuentas'][$cont]=existecuentanicsp($row["cuenta"]);
 						$_POST['dterceros'][$cont]=$row["tercero"];
 						$_POST['dnterceros'][$cont]=buscatercero($row["tercero"]);
 						$cont=$cont+1;
