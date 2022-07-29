@@ -489,8 +489,7 @@
 										$cx++;
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										if($rowreccaja[2] != ''){
-											//$auxcpc = buscarcpccuipo($rowreccaja[2]);
+										if(trim($rowreccaja[2]) != ''){
 											$auxcpc = $rowreccaja[2];
 											if($auxcpc != ''){$varcpc[] = $auxcpc;}
 											else {$varcpc[] = 'NO APLICA';}
@@ -552,8 +551,7 @@
 									while ($rowsinreccaja = mysqli_fetch_row($ressinreccaja)){
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										if($rowsinreccaja[2] != ''){
-											//$auxcpc = buscarcpccuipo($rowsinreccaja[2]);
+										if(trim($rowsinreccaja[2]) != ''){
 											$auxcpc = $rowsinreccaja[2];
 											if($auxcpc != ''){$varcpc[] = $auxcpc;}
 											else {$varcpc[] = 'NO APLICA';}
@@ -711,8 +709,7 @@
 									while ($rowrecatrans=mysqli_fetch_row($resrecatrans)){
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										if($rowrecatrans[2] != ''){
-											//$auxcpc = buscarcpccuipo($rowrecatrans[2]);
+										if(trim($rowrecatrans[2]) != ''){
 											$auxcpc = $rowrecatrans[2];
 											if($auxcpc != ''){$varcpc[] = $auxcpc;}
 											else {$varcpc[] = 'NO APLICA';}
@@ -774,7 +771,7 @@
 									while ($rowretencionE = mysqli_fetch_row($resretencionE)){
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										if($rowretencionE[2] != ''){
+										if(trim($rowretencionE[2]) != ''){
 											$auxcpc = $rowretencionE[2];
 											if($auxcpc!=''){$varcpc[] = $auxcpc;}
 											else {$varcpc[]='NO APLICA';}
@@ -835,8 +832,7 @@
 									while ($rowretencionO = mysqli_fetch_row($resretencionO)){
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										if($rowretencionO[2] != ''){
-											//$auxcpc = buscarcpccuipo($rowretencionO[2]);
+										if(trim($rowretencionO[2]) != ''){
 											$auxcpc = $rowretencionO[2];
 											if($auxcpc!=''){$varcpc[] = $auxcpc;}
 											else {$varcpc[]='NO APLICA';}
@@ -1000,8 +996,7 @@
 									while ($rowsp = mysqli_fetch_row($ressp)){
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										if($rowsp[3] != ''){
-											//$auxcpc = buscarcpccuipo($rowsp[3]);
+										if(trim($rowsp[3]) != ''){
 											$auxcpc = $rowsp[3];
 											if($auxcpc !=''){$varcpc[] = $auxcpc;}
 											else {$varcpc[] = 'NO APLICA';}
@@ -1231,8 +1226,7 @@
 									while ($rowsp = mysqli_fetch_row($ressp)){
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										if($rowsp[3] != ''){
-											//$auxcpc = buscarcpccuipo($rowsp[3]);
+										if(trim($rowsp[3]) != ''){
 											$auxcpc = $rowsp[3];
 											if($auxcpc !=''){$varcpc[] = $auxcpc;}
 											else {$varcpc[] = 'NO APLICA';}
@@ -1584,6 +1578,7 @@
 										}
 									}
 									
+									
 									$porcentaje = $c * 100 / $totalcli;
 									echo"
 									<script>
@@ -1698,6 +1693,10 @@
 										$apropiadef[] = round($rowCredito[0]);
 										$registroinfo[] = "Traslados Proyectos No: ".$rowCredito[1];
 									}
+								}
+								//Reducciones Proyectos
+								{
+									$sqlreduccproy = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal, bpim, programatico FROM ccpet_traslados WHERE cuenta = '' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C'";
 								}
 							}
 							$iter = "zebra1";
