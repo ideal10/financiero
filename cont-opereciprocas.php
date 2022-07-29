@@ -758,17 +758,18 @@
 							$i=0;
 							$pctas=array();
 							$pctasb[]=array();
+							while ($row =mysqli_fetch_row($rescta)) 
+							{
+								$pctas[]=$row[0];
+								$pctasb["$row[0]"][0]=$row[0];
+								$pctasb["$row[0]"][1]=0;
+								$pctasb["$row[0]"][2]=0;
+								$pctasb["$row[0]"][3]=0;
+								$pctasb["$row[0]"][4]=0;
+							}
 							while($rowM =mysqli_fetch_row($rescta)){
 
-								while ($row =mysqli_fetch_row($rescta)) 
-								{
-									$pctas[]=$row[0];
-									$pctasb["$row[0]"][0]=$row[0];
-									$pctasb["$row[0]"][1]=0;
-									$pctasb["$row[0]"][2]=0;
-									$pctasb["$row[0]"][3]=0;
-									$pctasb["$row[0]"][4]=0;
-								}
+								
 								mysqli_free_result($rescta);
 								$tam=$niveles[$_POST['nivel']-1];
 								//echo "tc:".count($pctas);
