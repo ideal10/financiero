@@ -82,6 +82,7 @@
 										<li onClick="location.href='cont-comparaentradacontabilidad.php'" style="cursor:pointer;">Comparar entrada de almacen - contabilidad </li>
 										<li onClick="location.href='cont-recibocajasp-cont.php'" style="cursor:pointer;">Comparar recaudo servicios publicos - Contabilidad</li>
 										<li onClick="location.href='serv-comparacion-cont-serv.php'" style="cursor:pointer;">Comparar recaudo completo servicios publicos nuevo - Contabilidad</li>
+										<li onClick="location.href='cont-trazabilidadRadicados.php'" style="cursor:pointer;">Trazabilidad documentos radicados stock de almacen</li>
 									</td>
 								</tr>
 							</table>
