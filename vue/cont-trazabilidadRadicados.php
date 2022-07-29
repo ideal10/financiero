@@ -31,14 +31,13 @@ use Illuminate\Support\Arr;
         $datosDestino = array();
         $rps = array();
 
-        $sqlDestinoCompra = "SELECT consvigencia, fecha FROM ccpetdc WHERE fecha BETWEEN '$fechaInicial' AND '$fechaFinal' AND estado = 'S' ORDER BY consvigencia ASC";
+        $sqlDestinoCompra = "SELECT id, fecha FROM ccpetdc WHERE fecha BETWEEN '$fechaInicial' AND '$fechaFinal' AND estado = 'S' ORDER BY id ASC";
         $resDestinoCompra = mysqli_query($linkbd, $sqlDestinoCompra);
         while ($rowDestinoCompra = mysqli_fetch_row($resDestinoCompra)) {
             
             $datos = array();
 
             $sqlDestinoCompraDet = "SELECT SUM(valor), idrp FROM ccpetdc_detalle WHERE consvigencia = $rowDestinoCompra[0] AND destino_compra = '01'";
-            //echo "\n" . $sqlDestinoCompraDet;
             $rowDestinoCompraDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlDestinoCompraDet));
 
             if ($rowDestinoCompraDet[0] != '') {
@@ -117,6 +116,66 @@ use Illuminate\Support\Arr;
         $out['entradas'] = $datosEntrada;
     }
 
+    if ($action == 'buscarEntradas') {
+
+        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fechaIni'], $f);
+		$fechaInicial = $f[3]."-".$f[2]."-".$f[1];
+        $vigencia = $f[1];
+        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fechaFin'], $f);
+		$fechaFinal = $f[3]."-".$f[2]."-".$f[1];
+
+        $almacen = array();
+        $rps = array();
+        $codigoEntrada = array();
+
+        $sqlEntradaAlmacen = "SELECT consec, tiporeg, fecha FROM almginventario WHERE tipomov = 1 AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY consec ASC ";
+        $resEntradaAlmacen = mysqli_query($linkbd, $sqlEntradaAlmacen);
+        while ($rowEntradaAlmacen = mysqli_fetch_row($resEntradaAlmacen)) {
+            
+            $datos = array();
+
+            $sqlEntradaAlmacenDet = "SELECT DISTINCT solicitud, SUM(valortotal) FROM almginventario_det WHERE codigo = $rowEntradaAlmacen[0] AND tipomov = 1 AND tiporeg = '$rowEntradaAlmacen[1]'";
+            $rowEntradaAlmacenDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntradaAlmacenDet));
+
+            array_push($datos, $rowEntradaAlmacen[0]);
+            $codigoEntrada[] = $rowEntradaAlmacen[0];
+            array_push($datos, $rowEntradaAlmacen[1]);
+            array_push($datos, $rowEntradaAlmacen[2]);
+            array_push($datos, number_format($rowEntradaAlmacenDet[1], 2));
+            array_push($datos, $rowEntradaAlmacenDet[0]);
+            $rps[] = $rowEntradaAlmacenDet[0];
+            array_push($almacen, $datos);
+        }
+
+        $datosDestinoCompra = array();
+
+        foreach ($rps as $key => $rp) {
+            
+            $sqlDestinoCompra = "SELECT id FROM ccpetdc WHERE consvigencia = $rp";
+            $resDestinoCompra = mysqli_query($linkbd, $sqlDestinoCompra);
+            while ($rowDestinoCompra = mysqli_fetch_row($resDestinoCompra)) {
+                
+                $sqlDestinoCompraDet = "SELECT cuenta, destino_compra FROM ccpetdc_detalle WHERE consvigencia = $rowDestinoCompra[0]";
+                $resDestinoCompraDet = mysqli_query($linkbd, $sqlDestinoCompraDet);
+                while ($rowDestinoCompraDet = mysqli_fetch_row($resDestinoCompraDet)) {
+                    
+                    $datos = array();
+
+                    $sqlTipoCompra = "SELECT nombre FROM almdestinocompra WHERE codigo = '$rowDestinoCompraDet[1]'";
+                    $rowTipoCompra = mysqli_fetch_row(mysqli_query($linkbd, $sqlTipoCompra));
+
+                    array_push($datos, $codigoEntrada[$key]);
+                    array_push($datos, $rowDestinoCompra[0]);
+                    array_push($datos, $rowDestinoCompraDet[0]);
+                    array_push($datos, $rowTipoCompra[0]);
+                    array_push($datosDestinoCompra, $datos);
+                }
+            }
+        }
+
+        $out['almacen'] = $almacen;
+        $out['datosDestinoCompra'] = $datosDestinoCompra;
+    }
 
     header("Content-type: application/json");
     echo json_encode($out);
