@@ -1140,7 +1140,7 @@
 							$horafin=date('h:i:s');	
 							echo "<DIV class='ejemplo'>INICIO:$horaini FINALIZO: $horafin</DIV>";
 
-							echo"<script>document.getElementById('divcarga').style.display='none';</script>";
+							
 						}
 						?> 
 						<?php
@@ -1157,6 +1157,7 @@
 					}
  					
      		}
+			echo"<script>document.getElementById('divcarga').style.display='none';</script>";
 			if($_POST['gbalance']==1 && $_POST['gchip']!='1' )
 			{
 				$fechab=date('Y-m-d');
