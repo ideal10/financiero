@@ -151,7 +151,7 @@ use Illuminate\Support\Arr;
 
         foreach ($rps as $key => $rp) {
             
-            $sqlDestinoCompra = "SELECT id FROM ccpetdc WHERE consvigencia = $rp";
+            $sqlDestinoCompra = "SELECT id FROM ccpetdc WHERE consvigencia = $rp AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal'";
             $resDestinoCompra = mysqli_query($linkbd, $sqlDestinoCompra);
             while ($rowDestinoCompra = mysqli_fetch_row($resDestinoCompra)) {
                 
