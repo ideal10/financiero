@@ -31,14 +31,13 @@ use Illuminate\Support\Arr;
         $datosDestino = array();
         $rps = array();
 
-        $sqlDestinoCompra = "SELECT consvigencia, fecha FROM ccpetdc WHERE fecha BETWEEN '$fechaInicial' AND '$fechaFinal' AND estado = 'S' ORDER BY consvigencia ASC";
+        $sqlDestinoCompra = "SELECT id, fecha, consvigencia FROM ccpetdc WHERE fecha BETWEEN '$fechaInicial' AND '$fechaFinal' AND estado = 'S' ORDER BY id ASC";
         $resDestinoCompra = mysqli_query($linkbd, $sqlDestinoCompra);
         while ($rowDestinoCompra = mysqli_fetch_row($resDestinoCompra)) {
             
             $datos = array();
 
-            $sqlDestinoCompraDet = "SELECT SUM(valor), idrp FROM ccpetdc_detalle WHERE consvigencia = $rowDestinoCompra[0] AND destino_compra = '01'";
-            //echo "\n" . $sqlDestinoCompraDet;
+            $sqlDestinoCompraDet = "SELECT SUM(valor), idrp FROM ccpetdc_detalle WHERE consvigencia = $rowDestinoCompra[2] AND destino_compra = '01'";
             $rowDestinoCompraDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlDestinoCompraDet));
 
             if ($rowDestinoCompraDet[0] != '') {
