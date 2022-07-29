@@ -60,14 +60,14 @@ use Illuminate\Support\Arr;
             $valortotalOrden = 0;
             $valortotalEntrada = 0;
 
-            $sqlOrdenPago = "SELECT id_orden, fecha, valorpagar, valorretenciones FROM tesoordenpago WHERE id_rp = $rp AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY fecha ASC ";
+            $sqlOrdenPago = "SELECT id_orden, fecha, valorpagar FROM tesoordenpago WHERE id_rp = $rp AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY fecha ASC ";
             $resOrdenPago = mysqli_query($linkbd, $sqlOrdenPago);
             while ($rowOrdenPago = mysqli_fetch_row($resOrdenPago)) {
 
                 $datos = array();
 
                 $valor = 0;
-                $valor = $rowOrdenPago[2] - $rowOrdenPago[3];
+                $valor = $rowOrdenPago[2];
                 $valortotalOrden += $valor;
 
                 array_push($datos, $rp);
@@ -85,7 +85,7 @@ use Illuminate\Support\Arr;
             array_push($datos3, number_format($valortotalOrden, 2));
             array_push($datosOrdenPago, $datos3);
 
-            $sqlEntrada = "SELECT codigo, fecha, valortotal  FROM almginventario WHERE codmov = $rp AND tipomov = 1 AND (tiporeg = '01' OR tiporeg = '02' OR tiporeg = '03' OR tiporeg = '04' OR tiporeg = '05' OR tiporeg = '06') ORDER BY codigo ASC";
+            $sqlEntrada = "SELECT consec, fecha, valortotal  FROM almginventario WHERE codmov = $rp AND tipomov = 1 AND (tiporeg = '01' OR tiporeg = '02' OR tiporeg = '03' OR tiporeg = '04' OR tiporeg = '05' OR tiporeg = '06') ORDER BY consec ASC";
             $resEntrada = mysqli_query($linkbd, $sqlEntrada);
             while ($rowEntrada = mysqli_fetch_row($resEntrada)) {
                 
