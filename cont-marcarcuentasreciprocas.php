@@ -42,7 +42,7 @@
 
 		function agregardetalle()
 		{
-			if(document.form2.cuenta.value!="" && document.form2.tercero.value!="")
+			if(document.form2.cuenta.value!="")
 			{
 				/* var cuentasAgregadas = document.getElementsByClassName("dcuentas");
 				console.log(cuentasAgregadas); */
