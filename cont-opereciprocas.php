@@ -751,14 +751,14 @@
 										<td class='titulos2'>Saldo Final</td>
 								</tr>";
 							$tam=$niveles[$_POST['nivel']-1];
-							$crit1=" and left(cuenta,$tam)>='$_POST[cuenta1]' and left(cuenta,$tam)<='$_POST[cuenta2]' ";
+							//$crit1=" and left(cuenta,$tam)>='$_POST[cuenta1]' and left(cuenta,$tam)<='$_POST[cuenta2]' ";
 
-							$sqlr2="select distinct cuenta, tercero from cuentasreciprocas where estado ='S' and length(cuenta)=$tam ".$crit1." group by cuenta order by cuenta ";
+							$sqlr2="select distinct cuenta, tercero from cuentasreciprocas where estado ='S' group by cuenta order by cuenta ";
 							$rescta=mysqli_query($linkbd_v7, $sqlr2);
 							$i=0;
 							$pctas=array();
 							$pctasb[]=array();
-							while ($row =mysqli_fetch_row($rescta)) 
+							/* while ($row =mysqli_fetch_row($rescta)) 
 							{
 								$pctas[]=$row[0];
 								$pctasb["$row[0]"][0]=$row[0];
@@ -766,11 +766,12 @@
 								$pctasb["$row[0]"][2]=0;
 								$pctasb["$row[0]"][3]=0;
 								$pctasb["$row[0]"][4]=0;
-							}
-							while($rowM =mysqli_fetch_row($rescta)){
+							} */
+							//echo $sqlr2;
+							while($rowM = mysqli_fetch_row($rescta)){
 
 								
-								mysqli_free_result($rescta);
+								//mysqli_free_result($rescta);
 								$tam=$niveles[$_POST['nivel']-1];
 								//echo "tc:".count($pctas);
 								//******MOVIMIENTOS PERIODO
