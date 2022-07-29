@@ -42,14 +42,14 @@
 
 		function agregardetalle()
 		{
-			if(document.form2.cuenta.value!="")
+			if(document.form2.cuenta.value!="" && document.form2.tercero.value!="")
 			{
-				var cuentasAgregadas = document.getElementsByClassName("dcuentas");
-				console.log(cuentasAgregadas);
+				/* var cuentasAgregadas = document.getElementsByClassName("dcuentas");
+				console.log(cuentasAgregadas); */
 
 				document.form2.agregadet.value=1;
 				document.form2.oculto.value=9;
-				//document.form2.submit();
+				document.form2.submit();
 			}
 			else 
 			{
@@ -71,7 +71,7 @@
 				}
 				else if(v==2)
 				{
-					document.getElementById('ventana2').src="cuentas-ventana2.php?fecha="+document.form2.fecha1.value;
+					document.getElementById('ventana2').src="tercerosgral-ventana01.php?objeto=tercero&nobjeto=ntercero";
 				}
 				else if(v==3)
 				{
@@ -172,13 +172,17 @@
 				{
 					unset($_POST['dcuentas']);
 					unset($_POST['dncuentas']);
-					$sqlr="SELECT cuenta FROM  cuentasreciprocas  WHERE estado='S' ORDER BY id desc";
+					unset($_POST['dterceros']);
+					unset($_POST['dnterceros']);
+					$sqlr="SELECT cuenta, tercero FROM  cuentasreciprocas  WHERE estado='S' ORDER BY id desc";
 					$res = mysqli_query($linkbd_v7, $sqlr); 
 					$cont = 0;
 					while ($row = mysqli_fetch_assoc($res)) 
 					{
 						$_POST['dcuentas'][$cont]=$row["cuenta"];
 						$_POST['dncuentas'][$cont]=buscacuenta($row["cuenta"]);
+						$_POST['dterceros'][$cont]=$row["tercero"];
+						$_POST['dnterceros'][$cont]=buscatercero($row["tercero"]);
 						$cont=$cont+1;
 					}
 				}
@@ -192,16 +196,26 @@
 				</tr>
 				<tr>
 					<td class="saludo1" style="width:8%">Cuenta: </td>
-          			<td style="width:15%" valign="middle" >
-						<input name="cuenta" id="cuenta" type="text"  value="<?php echo $_POST['cuenta']?>" onKeyUp="return tabular(event,this) " style="width:75%;" onBlur="validar3()" ondblclick="despliegamodal2('visible',1);">
+          			<td style="width:10%" valign="middle" >
+						<input name="cuenta" id="cuenta" type="text"  value="<?php echo $_POST['cuenta']?>" onKeyUp="return tabular(event,this) " style="background-color:#40f3ff;width:98%;height:25px!important;" onBlur="validar3()" autocomplete="off" ondblclick="despliegamodal2('visible',1);">
 						<input name="cuenta_" type="hidden" value="<?php echo $_POST['cuenta_']?>" >
 						<input type="hidden" name="ncuen" value="<?php echo $_POST['ncuen']; ?>" />
 					</td>
 					<td>
-						<input name="ncuenta" type="text" value="<?php echo $_POST['ncuenta']?>" style="width:76%" readonly>
+						<input name="ncuenta" type="text" value="<?php echo $_POST['ncuenta']?>" style="width:98%;height:25px!important;" readonly>
+					</td>
+					<td class="saludo1" style="width:8%">Tercero: </td>
+          			<td style="width:10%" valign="middle" >
+						<input name="tercero" id="tercero" type="text"  value="<?php echo $_POST['tercero']?>" onKeyUp="return tabular(event,this) " style="background-color:#40f3ff;width:98%;height:25px!important;" onBlur="validar3()" autocomplete="off" ondblclick="despliegamodal2('visible',2);">
+					</td>
+					<td>
+						<input name="ntercero" id="ntercero" type="text" value="<?php echo $_POST['ntercero']?>" style="width:98%;height:25px!important;" readonly>
 						<input name="defecto" type="hidden" value="<?php echo $_POST['defecto']?>">
 					</td>
-					<td><input type="button" name="agrega" value="  Agregar  " onClick="agregardetalle()" ><input type="hidden" value="0" name="agregadet">
+					<td>
+						<input type="button" name="agrega" value="  Agregar  " onClick="agregardetalle()" >
+						<input type="hidden" value="0" name="agregadet">
+					</td>
 				</tr>
 			</table>
 			<div class="subpantallap" style="height:60%; width:99.6%; overflow-x:hidden;">
@@ -210,6 +224,8 @@
 					<tr>
 						<td class="titulos2">Cuenta</td>
 						<td class="titulos2">Nombre Cuenta</td>
+						<td class="titulos2">Tercero</td>
+						<td class="titulos2">Nombre Tercero</td>
 						<td class="titulos2"><img src="imagenes/del.png" ><input type='hidden' name='elimina' id='elimina'></td>
 					</tr>
 					<?php
@@ -219,19 +235,27 @@
 						$posi=$_POST['elimina'];
 						unset($_POST['dcuentas'][$posi]);
 						unset($_POST['dncuentas'][$posi]);	 
+						unset($_POST['dterceros'][$posi]);	 
+						unset($_POST['dnterceros'][$posi]);	 
 						$_POST['dcuentas']= array_values($_POST['dcuentas']); 
 						$_POST['dncuentas'] = array_values($_POST['dncuentas']);
+						$_POST['dterceros'] = array_values($_POST['dterceros']);
+						$_POST['dnterceros'] = array_values($_POST['dnterceros']);
 						$_POST['elimina']='';	 
 		 			}
-	
+					
 					if ($_POST['agregadet']=='1')
 		 			{
 						$_POST['dcuentas'][]=$_POST['cuenta'];
 						$_POST['dncuentas'][]=$_POST['ncuenta'];
+						$_POST['dterceros'][]=$_POST['tercero'];
+						$_POST['dnterceros'][]=$_POST['ntercero'];
 						echo "
 							<script>
 								document.form2.cuenta.value='';
 								document.form2.ncuenta.value='';
+								document.form2.tercero.value='';
+								document.form2.ntercero.value='';
 							</script>";
 		 				$_POST['agregadet']=0;
 		 			}
@@ -240,8 +264,18 @@
 		 			for ($x=0;$x< count($_POST['dcuentas']);$x++)
 		 			{
 						echo "<tr class='$iter'>
-							<td><input name='dcuentas[]' id='dcuentas[]' value='".$_POST['dcuentas'][$x]."' type='text' size='8' readonly class='inpnovisibles'></td>
-							<td><input name='dncuentas[]' id='dncuentas[]' value='".$_POST['dncuentas'][$x]."' type='text' size='70' readonly class='inpnovisibles'></td>
+								<td>
+									<input name='dcuentas[]' id='dcuentas[]' value='".$_POST['dcuentas'][$x]."' type='text' size='8' readonly class='inpnovisibles'>
+								</td>
+								<td>
+									<input name='dncuentas[]' id='dncuentas[]' value='".$_POST['dncuentas'][$x]."' type='text' size='70' readonly class='inpnovisibles'>
+								</td>
+								<td>
+									<input name='dterceros[]' id='dterceros[]' value='".$_POST['dterceros'][$x]."' type='text' size='8' readonly class='inpnovisibles'>
+								</td>
+								<td>
+									<input name='dnterceros[]' id='dnterceros[]' value='".$_POST['dnterceros'][$x]."' type='text' size='70' readonly class='inpnovisibles'>
+								</td>
 							<td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
 						</tr>";
 						$aux=$iter;
@@ -265,7 +299,7 @@
 			//**** crear el detalle del concepto
 			for($x=0;$x<count($_POST['dcuentas']);$x++) 
 			{
-				$sqlr="INSERT INTO cuentasreciprocas (cuenta,estado) VALUES ('".$_POST['dcuentas'][$x]."','S')";
+				$sqlr="INSERT INTO cuentasreciprocas (cuenta,tercero, estado) VALUES ('".$_POST['dcuentas'][$x]."','".$_POST['dterceros'][$x]."','S')";
 				$res = mysqli_query($linkbd_v7, $sqlr);
 			}
 			echo "<table class='inicio'><tr><td class='saludo1a'><center>Se ha Almacenado con Exito Las Cuenas Reciprocas</center></td></tr></table>";
