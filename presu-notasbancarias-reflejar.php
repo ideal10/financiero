@@ -492,7 +492,7 @@ $res=mysql_query($sql,$linkbd);
 	 {
 	//******Busca el concepto contable de los gastos bancarios
 		 //*****SI ES DE GASTO *****
-		 if($r[8]=='G')
+		 if($r[9]=='G')
 		  {
 	      //**** NOTA  BANCARIA DETALLE CONTABLE*****
 			if($r[5]!='')
@@ -511,7 +511,7 @@ $res=mysql_query($sql,$linkbd);
 			  }
 		 }//*****FIN GASTO
 		//*****SI ES DE INGRESO *****
-		 if($r[8]=='I')
+		 if($r[9]=='I')
 		  {
 		  //**** NOTA  BANCARIA DETALLE CONTABLE*****
 			if($r[5]!='')
