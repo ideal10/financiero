@@ -486,13 +486,13 @@ $res=mysql_query($sql,$linkbd);
 	 {	 
 	 //** Busca  Gastos Bancarios ****
 	$sqlr="select tesogastosbancarios_det.*,tesogastosbancarios.tipo from tesogastosbancarios_det,tesogastosbancarios where tesogastosbancarios_det.tipoconce='GB' and tesogastosbancarios_det.modulo='4' and tesogastosbancarios_det.codigo='".$_POST[dgbancarios][$x]."' and tesogastosbancarios_det.estado='S' and tesogastosbancarios_det.vigencia='$vigusu' and tesogastosbancarios_det.codigo=tesogastosbancarios.codigo";
-	
+	//echo "$sqlr";
 	$res=mysql_query($sqlr,$linkbd);
 	while($r=mysql_fetch_row($res))
 	 {
 	//******Busca el concepto contable de los gastos bancarios
 		 //*****SI ES DE GASTO *****
-		 if($r[9]=='G')
+		 if($r[8]=='G')
 		  {
 	      //**** NOTA  BANCARIA DETALLE CONTABLE*****
 			if($r[5]!='')
@@ -511,14 +511,14 @@ $res=mysql_query($sql,$linkbd);
 			  }
 		 }//*****FIN GASTO
 		//*****SI ES DE INGRESO *****
-		 if($r[9]=='I')
+		 if($r[8]=='I')
 		  {
 		  //**** NOTA  BANCARIA DETALLE CONTABLE*****
 			if($r[5]!='')
 			  {
 				if($nrev<2)
 				  {
-				$sqlr="insert into pptonotasbanppto  (cuenta,idrecibo,valor,vigencia,rp,fuente) values ('$r[5]',$consec,".$_POST[dvalores][$x].",'".$_POST[vigencia]."','".$_POST[drps][$x]."', '$r[8]')";				
+				$sqlr="insert into pptonotasbanppto  (cuenta,idrecibo,valor,vigencia,rp, fuente) values ('$r[5]',$consec,".$_POST[dvalores][$x].",'".$_POST[vigencia]."','".$_POST[drps][$x]."', '$r[8]')";				
 				mysql_query($sqlr,$linkbd);
 				
 				  }
@@ -526,7 +526,7 @@ $res=mysql_query($sql,$linkbd);
 				  {
 					$sqlr="insert into pptonotasbanppto  (cuenta,idrecibo,valor,vigencia,rp, fuente) values ('$r[5]',$consec,0,'".$_POST[vigencia]."','".$_POST[drps][$x]."', '$r[8]')";				
 					mysql_query($sqlr,$linkbd);
-				  }teso-gastosbancarios.php
+				  }
 			  }
 		}//*****FIN INGRESO	  
 	 }
