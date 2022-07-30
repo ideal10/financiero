@@ -145,6 +145,7 @@
 					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a onclick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+					<a href="cont-estadoComprobantesComparacion.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
 				</td>
 			</tr>
 		</table>
@@ -257,7 +258,7 @@
 								<td> <?php echo date('d-m-Y',strtotime($rowReciboCaja['fecha_recaudo'])) ?> </td>
 								<td> <?php echo $rowUsuario['cod_usuario'] ?> </td>
 								<td> $ <?php echo number_format(round($rowReciboCaja['valor_pago']),2,',','.') ?> </td>
-								<td> $ <?php echo number_format(round($valorBanco),2,',','.') ?> </td>
+								<td> $ <?php echo number_format($valorBanco,2,',','.') ?> </td>
 								<td style="<?php echo $estilo; ?>"> $ <?php echo number_format(round($diferencia),2,',','.') ?> </td>
 								<td style='text-align:center;'>
 									<img src='imagenes/find02.png' class='icoop' title='Visualizar' onclick="direccionaComprobante(<?php echo $rowIdCat['id_cat'] ?>, <?php echo $codigoComprobante ?>, <?php echo $rowReciboCaja['codigo_recaudo'] ?>);" />
