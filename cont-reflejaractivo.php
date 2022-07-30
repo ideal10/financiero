@@ -247,7 +247,7 @@
 								$valor=$row['valor']+$row['valorcorrec'];
 								
 								$placar=SUBSTR($row['placa'],0,6);
-								$sqlr1="SELECT cuenta_activo FROM acti_activos_det WHERE tipo='$placar' and disposicion_activos='".$row['dispoact']."'";
+								$sqlr1="SELECT cuenta_activo FROM acti_activos_det WHERE tipo='$placar' and disposicion_activos='".$row['dispoact']."' AND centro_costos = '$centrocosto'";
 								$res1=mysql_query($sqlr1,$linkbd);
 								$row1=mysql_fetch_row($res1);	
 								if($row1[0]!='')
