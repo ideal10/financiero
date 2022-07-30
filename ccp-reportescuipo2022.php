@@ -500,7 +500,6 @@
 										else {$valdestiesp[] = 0;}
 										if($rowreccaja[1] != ''){
 											$varfuentes2[] = $rowreccaja[1];
-											//$auxfuente = buscarfuentecuipo($rowreccaja[1]);
 											$auxfuente = $rowreccaja[1];
 											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
@@ -559,7 +558,6 @@
 										else {$valdestiesp[] = 0;}
 										if($rowsinreccaja[1] != ''){
 											$varfuentes2[] = $rowsinreccaja[1];
-											//$auxfuente = buscarfuentecuipo($rowsinreccaja[1]);
 											$auxfuente = $rowsinreccaja[1];
 											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
@@ -693,14 +691,14 @@
 								{
 									$cx = 0;
 									$sqlrecatrans="
-									SELECT pitp.valor, pitp.fuente, pitp.productoservicio, pitp.idrecibo
+									SELECT pitp.valor, pitp.fuente, pitp.productoservicio, pitp.idrecibo, titp.mediopago
 									FROM pptoingtranppto AS pitp
 									INNER JOIN tesorecaudotransferencia AS titp
 									ON pitp.idrecibo = titp.id_recaudo AND pitp.cuenta = '$rowcta[0]'
 									WHERE pitp.vigencia = '$vigusu' AND NOT(titp.estado = 'N' OR titp.estado = 'R') AND titp.fecha BETWEEN '$fechai' AND '$fechaf' ";//5
 									$resrecatrans = mysqli_query($linkbd, $sqlrecatrans);
 									$totalcx = mysqli_num_rows($resrecatrans);
-									while ($rowrecatrans=mysqli_fetch_row($resrecatrans)){
+									while ($rowrecatrans = mysqli_fetch_row($resrecatrans)){
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$auxcpc = trim($rowrecatrans[2]);
@@ -714,7 +712,6 @@
 										else {$valdestiesp[] = 0;}
 										if($rowrecatrans[1] != ''){
 											$varfuentes2[] = $rowrecatrans[1];
-											//$auxfuente = buscarfuentecuipo($rowrecatrans[1]);
 											$auxfuente = $rowrecatrans[1];
 											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
@@ -725,8 +722,15 @@
 										}
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
-										$valrecactualscf[] = 0;
-										$valrecactualccf[] = round($rowrecatrans[0]);
+										if($rowrecatrans[4] == '1'){
+											$valrecactualscf[] = 0;
+											$valrecactualccf[] = round($rowrecatrans[0]);
+										}
+										else{
+											$valrecactualscf[] = round($rowrecatrans[0]);
+											$valrecactualccf[] = 0;
+										}
+										
 										$valrecanteriorscf[] = 0;
 										$valrecanteriorccf[] = 0;
 										$valtotalcuenta[] = round($rowrecatrans[0]);
@@ -831,7 +835,6 @@
 										else {$valdestiesp[] = 0;}
 										if($rowretencionO[1] != ''){
 											$varfuentes2[] = $rowretencionO[1];
-											//$auxfuente = buscarfuentecuipo($rowretencionO[1]);
 											$auxfuente = $rowretencionO[1];
 											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
@@ -992,7 +995,6 @@
 										else {$valdestiesp[] = 0;}
 										if($rowsp[2] != ''){
 											$varfuentes2[] = $rowsp[2];
-											//$auxfuente = buscarfuentecuipo($rowsp[2]);
 											$auxfuente = $rowsp[2];
 											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
@@ -1104,7 +1106,6 @@
 										else {$valdestiesp[] = 0;}
 										if($rowavit[1] != ''){
 											$varfuentes2[] = $rowavit[1];
-											//$auxfuente = buscarfuentecuipo($rowavit[1]);
 											$auxfuente = $rowavit[1];
 											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
@@ -1161,7 +1162,6 @@
 										else {$valdestiesp[] = 0;}
 										if($rowReservas[1] != ''){
 											$varfuentes2[] = $rowReservas[1];
-											//$auxfuente = buscarfuentecuipo($rowReservas[1]);
 											$auxfuente = $rowReservas[1];
 											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
@@ -1220,7 +1220,6 @@
 										else {$valdestiesp[] = 0;}
 										if($rowsp[2] != ''){
 											$varfuentes2[] = $rowsp[2];
-											//$auxfuente = buscarfuentecuipo($rowsp[2]);
 											$auxfuente = $rowsp[2];
 											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
@@ -1488,8 +1487,7 @@
 										}
 									}
 									//REDUCCIONES
-									{  
-										//$sqlReduccion = "SELECT valor, id_reduccion FROM ccpetreducciones WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N'";
+									{
 										$sqlReduccion = "SELECT valor, id_adicion, codigo_vigenciag, seccion_presupuestal FROM ccpet_reducciones WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N'";
 										$resReduccion = mysqli_query($linkmulti, $sqlReduccion);
 										while ($rowReduccion = mysqli_fetch_row($resReduccion))
@@ -1558,8 +1556,6 @@
 											$registroinfo[] = "Traslados Credito No: ".$rowCredito[1];
 										}
 									}
-									
-									
 									$porcentaje = $c * 100 / $totalcli;
 									echo"
 									<script>
