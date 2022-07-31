@@ -3,6 +3,9 @@
 <?php
 	require "comun.inc";
 	require"funciones.inc";
+	
+	session_start();
+
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
@@ -53,7 +56,7 @@
 				<td style="width:7%" class="cerrar" ><a onClick="parent.despliegamodal2('hidden');" style="cursor:pointer;">Cerrar</a></td>
 			</tr>
       		<tr >
-        		<td style="width:4.5cm" class="saludo1">:. N&deg; Documento, Nombre o Razón Social:
+        		<td style="width:4.5cm" class="saludo1">:. N&deg; Documento, Nombre o Razï¿½n Social:
                 	<input name="nombre" id="nombre" type="search" style="width:60%" value="<?php echo $_POST[nombre]; ?>">
                 	<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
               	</td>
@@ -130,7 +133,7 @@
 				<tr><td colspan='7'>Cuentas Bancarias Encontrados: $_POST[numtop]</td></tr>
 				<tr>
 					<td class='titulos2'>Item</td>
-					<td class='titulos2'>Razón Social</td>
+					<td class='titulos2'>Razï¿½n Social</td>
 					<td class='titulos2'>Cuenta</td>
 					<td class='titulos2'>Cuenta Contable</td>
 					<td class='titulos2'>Cuenta Bancaria</td>
