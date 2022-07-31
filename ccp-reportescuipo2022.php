@@ -277,10 +277,12 @@
 						case 1:{
 							$numid = $c = 0;
 							$maxVersion = ultimaVersionIngresosCCPET();
-							$namearch = "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv";
+							$namearch = "archivos/".$_SESSION['usuario']."informecgr".$fec.".csv";
 							$Descriptor1 = fopen($namearch, "w+");
-							$namearch2 = "archivos/" . $informes[$_POST['reporte']] . ".txt";
+							$namearch2 = "archivos/".$informes[$_POST['reporte']].".txt";
 							$Descriptor2 = fopen($namearch2, "w+");
+							$namearch3 = "archivos/".$informes[$_POST['reporte']]."b.txt";
+							$Descriptor3 = fopen($namearch3, "w+");
 							echo "
 							<div class='subpantallap' style='height:66.5%; width:99.6%;overflow-x:hidden'>
 								<table class='inicio' align='center'>
@@ -1385,7 +1387,7 @@
 							$namearch2 = "archivos/".$informes[$_POST['reporte']].".txt";
 							$Descriptor2 = fopen($namearch2, "w+");
 							$namearch3 = "archivos/".$informes[$_POST['reporte']]."b.txt";
-							$Descriptor3 = fopen($namearch2, "w+");
+							$Descriptor3 = fopen($namearch3, "w+");
 							echo "
 							<div class='subpantallap' style='height:66.5%; width:99.6%;'>
 								<table class='inicio' align='center'>
