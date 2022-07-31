@@ -312,6 +312,7 @@
 							fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";A_PROGRAMACION_DE_INGRESOS\r\n");
 							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS; PRESUPUESTO INICIAL; PRESUPUESTO DEFINITIVO\r\n");
 							fputs($Descriptor2, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS\r\n");
+							fputs($Descriptor3, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS\r\n");
 							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null){
 								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
 								mysqli_query($linkbd,$sqlr);
@@ -384,6 +385,7 @@
 									$iter2=$aux;
 									fputs($Descriptor1,"D;".$rowver[1].";".$sumaini.";".$sumatotal."\r\n");
 									fputs($Descriptor2,"D\t".$rowver[1]."\t".$sumaini."\t".$sumatotal."\r\n");
+									fputs($Descriptor3,"D\t".$rowver[1]."\t".$sumaini."\t".$sumatotal."\r\n");
 									$xy++;
 								}
 							}
@@ -392,6 +394,7 @@
 							</div>";
 							fclose($Descriptor1);
 							fclose($Descriptor2);
+							fclose($Descriptor3);
 							echo "<script>document.getElementById('progreso').style.display='none';</script>";
 							
 						}break;
@@ -1381,6 +1384,8 @@
 							$Descriptor1 = fopen($namearch, "w+");
 							$namearch2 = "archivos/".$informes[$_POST['reporte']].".txt";
 							$Descriptor2 = fopen($namearch2, "w+");
+							$namearch3 = "archivos/".$informes[$_POST['reporte']]."b.txt";
+							$Descriptor3 = fopen($namearch2, "w+");
 							echo "
 							<div class='subpantallap' style='height:66.5%; width:99.6%;'>
 								<table class='inicio' align='center'>
@@ -1417,6 +1422,7 @@
 							fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";C_PROGRAMACION_DE_GASTOS\r\n");
 							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;VIGENCIA DEL GASTO;SECCION PRESUPUESTAL;PROGRAMATICO MGA; BPIN;APROPIACION INICIAL;APROPIACION DEFINITIVA\r\n");
 							fputs($Descriptor2, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tC_PROGRAMACION_DE_GASTOS\r\n");
+							fputs($Descriptor3, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tC_PROGRAMACION_DE_GASTOS\r\n");
 							
 							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null){
 								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
@@ -1739,6 +1745,7 @@
 								else{
 									fputs($Descriptor1,"D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$rowver[6].";".$rowver[7].";".$rowver[8].";".$rowver[9]."\r\n");
 									fputs($Descriptor2,"D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[7]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
+									fputs($Descriptor3,"D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[7]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
 								}
 							}
 							echo "
@@ -1746,6 +1753,7 @@
 							</div>";
 							fclose($Descriptor1);
 							fclose($Descriptor2);
+							fclose($Descriptor3);
 							echo "
 							<script>document.getElementById('progreso').style.display='none';</script>";
 							
