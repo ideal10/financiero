@@ -365,7 +365,7 @@
 					{
 						$sqlr3="INSERT INTO acti_deprecia_inicial_det (codigo, placa,nombre, fechact, valor, mesesdeptot, valdepmes, mesesdepdic, valdepdic,saldo, estado) VALUES ('".$_POST[codigo]."', '".$_POST[dplaca][$x]."','".$_POST[dnombre][$x]."', '".cambiar_fecha($_POST[dfecact][$x])."', '".$_POST[dvalact][$x]."','".$_POST[dmesesdept][$x]."', '".$_POST[dvalordepm][$x]."', '".$_POST[dmesesdic][$x]."', ".$_POST[dvalordic][$x].",".$_POST[dsaldo][$x].",'S')";
 						mysql_query($sqlr3,$linkbd);
-						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('22 $cod','".$_POST[cuentact]."','$tercero','".$_POST[dcc][$x]."' , '".$_POST[dplaca][$x].$_POST[dnombre][$x]."','','".$_POST[dvalordic][$x]."','0','1','$vigenciaG','22','$cod','".$_POST[dplaca][$x]."')";
+						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('22 $cod','".$row['cuenta_debito']."','$tercero','".$_POST[dcc][$x]."' , '".$_POST[dplaca][$x].$_POST[dnombre][$x]."','','".$_POST[dvalordic][$x]."','0','1','$vigenciaG','22','$cod','".$_POST[dplaca][$x]."')";
 						mysql_query($sqlr,$linkbd);
 						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('22 $cod','".$row['cuenta_credito']."','$tercero','".$_POST[dcc][$x]."' , '".$_POST[dplaca][$x]."-".$_POST[dnombre][$x]."','','0','".$_POST[dvalordic][$x]."','1','$vigenciaG','22','$cod','".$_POST[dplaca][$x]."')";
 						mysql_query($sqlr,$linkbd);
