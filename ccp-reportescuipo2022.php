@@ -1646,7 +1646,7 @@
 										if($rowAdicion[4] == ''){$bpin[] = 0;}
 										else {$bpin[] = $rowAdicion[4];}
 										$apropiaini[] = 0;
-										$apropiadef[] = -1 * round($rowAdicion[0]);
+										$apropiadef[] = round($rowAdicion[0]);
 										$registroinfo[] = "Adiciones por Proyecto No: ".$rowAdicion[1];
 									}
 								}
@@ -1695,7 +1695,7 @@
 										else {$programatico[] = $codm1;}
 										$bpin[] = $rowCredito[4];
 										$apropiaini[] = 0;
-										$apropiadef[] = round($rowCredito[0]);
+										$apropiadef[] = -1 * round($rowCredito[0]);
 										$registroinfo[] = "Traslados Proyectos No: ".$rowCredito[1];
 									}
 								}
