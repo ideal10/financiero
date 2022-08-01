@@ -32,6 +32,7 @@ var app = new Vue({
         cuentaContableArticulo: '',
         valorTotal: 0,
         searchArticulo : '',
+        articulo2: '',
         error: '',
         loading: false,
     },
@@ -102,9 +103,37 @@ var app = new Vue({
             }
         },
 
+        buscarArticulo: async function() {
+
+            // if (this.bodega != '' && this.cc != '' && this.articulo != '') {
+
+            //     let grupo = this.articulo.slice(0,4);
+            //     let codigo = this.articulo.slice(4,9);
+            //     //alert(grupo);
+
+            //     // this.loading = true;
+            //     // await axios.post('vue/inve-salidaDirecta.php?action=buscarArticulos&bodega='+this.bodega+'&cc='+this.cc+'&articulo='+this.articulo)
+            //     // .then((response) => {
+            //     //     console.log(response.data);
+
+            //     // }).catch((error) => {
+            //     //     this.error = true;
+            //     //     console.log(error)
+            //     // }).finally(() => {
+            //     //     this.loading =  false;
+            //     // });     
+
+            //     // this.cantidadSalida = '';
+            // }
+            // else {
+            //     Swal.fire("Error", "Debes seleccionar la bodega y centro de costos", "error");
+            // }
+        },
+
         seleccionaArticulo: function(articulo) {
 
             this.articulo = articulo[0];
+            this.articulo2 = articulo[0];
             this.nombreArticulo = articulo[1];
             this.unidadMedida = articulo[4];
             this.cantidadBodega = articulo[3];
@@ -135,14 +164,14 @@ var app = new Vue({
 
         validaCantidadSalida: function() {
 
-            if (this.articulo != '') {
+            if (this.articulo2 != '') {
 
                 var cantidadArticuloSalida = 0;
                 var cantidadSalida = parseInt(this.cantidadSalida);
 
                 for (let i = 0; i < app.detalleInventario.length; i++) {
                     
-                    if (this.detalleInventario[i][0] == this.articulo) {
+                    if (this.detalleInventario[i][0] == this.articulo2) {
 
                         cantidadArticuloSalida += parseInt(this.detalleInventario[i][3]);
                     }
@@ -198,7 +227,7 @@ var app = new Vue({
 
         agregararticulo: function() {
 
-            if (this.articulo != '' 
+            if (this.articulo2 != '' 
                 && this.nombreArticulo != ''
                 && this.unidadMedida != '' 
                 && this.cantidadBodega 
@@ -212,7 +241,7 @@ var app = new Vue({
               
                 var detalles = [];
                 var valorTotal = 0;
-                detalles.push(this.articulo);
+                detalles.push(this.articulo2);
                 detalles.push(this.nombreArticulo);
                 detalles.push(this.cantidadBodega);
                 detalles.push(this.cantidadSalida);
@@ -232,6 +261,7 @@ var app = new Vue({
                 detalles.push(this.cuentaContableArticulo);
                 this.detalleInventario.push(detalles);
                 this.articulo = ''; 
+                this.articulo2 = '';
                 this.nombreArticulo = '';
                 this.cantidadBodega = '';
                 this.cantidadSalida = '';
