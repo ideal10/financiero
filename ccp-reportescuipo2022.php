@@ -1701,6 +1701,7 @@
 										$secpresupuestal[] = $rowunieje[0];
 										$vigenciagasto[] = $rowCredito[2];
 										$sector[] = 0;
+										$codm1 = substr($rowCredito[5],0,4);
 										if($codm1 == ''){$programatico[] = 0;}
 										else {$programatico[] = $codm1;}
 										$bpin[] = $rowCredito[4];
