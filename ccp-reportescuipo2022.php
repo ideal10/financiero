@@ -370,7 +370,7 @@
 							$xy=1;
 							$iter = "filas01";
 							$iter2 = "filas02";
-							$sqlver="SELECT * FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta ORDER BY id ASC";
+							$sqlver="SELECT id, codigocuenta, nombrecuenta, SUM(vinicialing), SUM(vadicion), SUM(vreduccion) FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta ORDER BY id ASC";
 							$resver = mysqli_query($linkbd,$sqlver);
 							while ($rowver = mysqli_fetch_row($resver)){
 								$sumaini = $rowver[3] ;
