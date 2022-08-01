@@ -513,7 +513,7 @@
 											$varfuentes[] = 'NO APLICA';
 											$varfuentes2[] = 'NO APLICA';
 										}
-										$vartercerochip[] = '';
+										$vartercerochip[] = 1;
 										$varpolpublicas[] = '';
 										$valrecactualscf[] = 0;
 										$valrecactualccf[] = round($rowreccaja[0]);
@@ -571,7 +571,7 @@
 											$varfuentes[] = 'NO APLICA';
 											$varfuentes2[] = 'NO APLICA';
 										}
-										$vartercerochip[] = '';
+										$vartercerochip[] = 1;
 										$varpolpublicas[] = '';
 										$valrecactualscf[] = 0;
 										$valrecactualccf[] = round($rowsinreccaja[0]);
@@ -619,7 +619,7 @@
 										else {$valdestiesp[] = 0;}
 										$varfuentes[] = 'NO APLICA';
 										$varfuentes2[] = 'NO APLICA';
-										$vartercerochip[] = '';
+										$vartercerochip[] = 1;
 										$varpolpublicas[] = '';
 										$valrecactualscf[] = 0;
 										$valrecactualccf[] = round($rowingssf[0]);
@@ -648,7 +648,7 @@
 								{
 									$cx = 0;
 									$sqlnotasban="
-									SELECT pnb.valor, pnb.idrecibo
+									SELECT pnb.valor, pnb.idrecibo, pnb.fuente
 									FROM pptonotasbanppto AS pnb
 									INNER JOIN tesonotasbancarias_cab AS tnp
 									ON tnp.id_comp = pnb.idrecibo AND pnb.cuenta = '$rowcta[0]'
@@ -665,9 +665,14 @@
 										$varnorma4[] = $rownormas[3];
 										if($rownormas[0] == 'SI'){$valdestiesp[] = round($rownotasban[0]);}
 										else {$valdestiesp[] = 0;}
-										$varfuentes[] = 'NO APLICA';
+										if(trim($rownotasban[2]) == ''){
+											$varfuentes[] = 'NO APLICA';
+										}
+										else{
+											$varfuentes[] = $rownotasban[2];
+										}
 										$varfuentes2[] = 'NO APLICA';
-										$vartercerochip[] = '';
+										$vartercerochip[] = 1;
 										$varpolpublicas[] = '';
 										$valrecactualscf[] = 0;
 										$valrecactualccf[] = round($rownotasban[0]);
@@ -725,7 +730,7 @@
 											$varfuentes[] = 'NO APLICA';
 											$varfuentes2[] = 'NO APLICA';
 										}
-										$vartercerochip[] = '';
+										$vartercerochip[] = 1;
 										$varpolpublicas[] = '';
 										if($rowrecatrans[4] == '1'){
 											$valrecactualscf[] = 0;
@@ -790,7 +795,7 @@
 											$varfuentes[] = 'NO APLICA';
 											$varfuentes2[] = 'NO APLICA';
 										}
-										$vartercerochip[] = '';
+										$vartercerochip[] = 1;
 										$varpolpublicas[] = '';
 										$valrecactualscf[] = 0;
 										$valrecactualccf[] = round($rowretencionE[0]);
@@ -848,7 +853,7 @@
 											$varfuentes[] = 'NO APLICA';
 											$varfuentes2[] = 'NO APLICA';
 										}
-										$vartercerochip[] = '';
+										$vartercerochip[] = 1;
 										$varpolpublicas[] = '';
 										if($resretencionO[4] == '2'){
 											$valrecactualscf[] = round($rowretencionO[0]);
@@ -902,7 +907,7 @@
 										else {$valdestiesp[] = 0;}
 										$varfuentes[] = 'NO APLICA';
 										$varfuentes2[] = 'NO APLICA';
-										$vartercerochip[] = '';
+										$vartercerochip[] = 1;
 										$varpolpublicas[] = '';
 										$valrecactualscf[] = 0;
 										$valrecactualccf[] = round($rowsuperavit[0]);
@@ -950,7 +955,7 @@
 										else {$valdestiesp[] = 0;}
 										$varfuentes[] = 'NO APLICA';
 										$varfuentes2[] = 'NO APLICA';
-										$vartercerochip[] = '';
+										$vartercerochip[] = 1;
 										$varpolpublicas[] = '';
 										$valrecactualscf[] = 0;
 										$valrecactualccf[] = round($rowreservas[0]);
@@ -1009,7 +1014,7 @@
 											$varfuentes[] = 'NO APLICA';
 											$varfuentes2[] = 'NO APLICA';
 										}
-										$vartercerochip[] = '';
+										$vartercerochip[] = 1;
 										$varpolpublicas[] = '';
 										if($rowsp[4] == "SSF"){
 											$valrecactualscf[] = round($rowsp[0]);
@@ -1063,7 +1068,7 @@
 										else {$valdestiesp[] = 0;}
 										$varfuentes[] = 'NO APLICA';
 										$varfuentes2[] = 'NO APLICA';
-										$vartercerochip[] = '';
+										$vartercerochip[] = 1;
 										$varpolpublicas[] = '';
 										$valrecactualscf[] = 0;
 										$valrecactualccf[] = round($rowrsp[0]);
@@ -1119,7 +1124,7 @@
 											$varfuentes[] = 'NO APLICA';
 											$varfuentes2[] = 'NO APLICA';
 										}
-										$vartercerochip[] = '';
+										$vartercerochip[] = 1;
 										$varpolpublicas[] = '';
 										$valrecactualscf[] = 0;
 										$valrecactualccf[] = round($rowavit[0]);
@@ -1175,7 +1180,7 @@
 											$varfuentes[] = 'NO APLICA';
 											$varfuentes2[] = 'NO APLICA';
 										}
-										$vartercerochip[] = '';
+										$vartercerochip[] = 1;
 										$varpolpublicas[] = '';
 										$valrecactualscf[] = 0;
 										$valrecactualccf[] = round($rowReservas[0]);
@@ -1234,7 +1239,7 @@
 											$varfuentes[] = 'NO APLICA';
 											$varfuentes2[] = 'NO APLICA';
 										}
-										$vartercerochip[] = '';
+										$vartercerochip[] = 1;
 										$varpolpublicas[] = '';
 										if($rowsp[4] == "SSF"){
 											$valrecactualscf[] = round($rowsp[0]);
@@ -1846,7 +1851,7 @@
 									{
 										$cx = 0;
 										$sqlrp = "
-										SELECT T1.consvigencia, T1.productoservicio, T1.fuente, T1.valor, T1.medio_pago, T1.codigo_politicap, T1.bpim, T1.indicador_producto, T1.tipo_mov, T1.codigo_vigenciag, T1.seccion_presupuestal
+										SELECT T1.consvigencia, T1.productoservicio, T1.fuente, T1.valor, T1.medio_pago, T1.codigo_politicap, T1.bpim, T1.indicador_producto, T1.tipo_mov, T1.codigo_vigenciag, T1.seccion_presupuestal, T1.chip
 										FROM ccpetrp_detalle AS T1
 										INNER JOIN ccpetrp AS T2
 										ON T1.consvigencia = T2.consvigencia AND T1.vigencia = T2.vigencia AND T1.tipo_mov = T2.tipo_mov AND T1.cuenta = '$rowcta[0]'
@@ -1864,11 +1869,6 @@
 											else{
 												$uniejecuaux = $rowredglobal[0];
 											}
-											/*if($rowredglobal[3] == 'IN'){
-												if($rowrp[10] != ''){$uniejecuaux = $rowrp[10];}
-												else{$uniejecuaux = $rowredglobal[0];}
-											}
-											else{$uniejecuaux = $rowredglobal[0];}*/
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti,$sqlunieje);
 											$rowunieje = mysqli_fetch_row($resunieje);
@@ -1937,7 +1937,12 @@
 											else{
 												$politicapublica[] = 'NO APLICA';
 											}
-											$terceroschip = 0;
+											if($rowrp[11] != '' && $rowrp[11] != 0){
+												$terceroschip = $rowrp[11];
+											}
+											else{
+												$terceroschip = 1;
+											}
 											if(substr($rowrp[8],0, 1) == '2'){
 												$compromisos[] = round($rowrp[3]);
 											}
@@ -1969,7 +1974,7 @@
 									{
 										$cx = 0;
 										$sqlcxp = "
-										SELECT T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio , T1.fuente, T1.medio_pago, T1.codigo_politicap, T1.tipo_mov, T1.valor, T2.id_rp, T1.codigo_vigenciag, T1.seccion_presupuestal
+										SELECT T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio , T1.fuente, T1.medio_pago, T1.codigo_politicap, T1.tipo_mov, T1.valor, T2.id_rp, T1.codigo_vigenciag, T1.seccion_presupuestal, T1.chip
 										FROM tesoordenpago_det AS T1
 										INNER JOIN tesoordenpago AS T2
 										ON T1.id_orden = T2.id_orden AND T1.tipo_mov = T2.tipo_mov AND T1.cuentap = '$rowcta[0]'
@@ -1987,11 +1992,6 @@
 											else{
 												$uniejecuaux = $rowredglobal[0];
 											}
-											/*if($rowredglobal[3] == 'IN'){
-												if($rowcxp[11] != ''){$uniejecuaux = $rowcxp[11];}
-												else {$uniejecuaux = $rowredglobal[0];}
-											}
-											else {$uniejecuaux = $rowredglobal[0];}*/
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti,$sqlunieje);
 											$rowunieje = mysqli_fetch_row($resunieje);
@@ -2062,8 +2062,13 @@
 											else{
 												$politicapublica[] = 'NO APLICA';
 											}
-											$terceroschip=0;
-											$compromisos[]=0;
+											if($rowcxp[12] != '' && $rowcxp[12] != 0){
+												$terceroschip = $rowcxp[12];
+											}
+											else{
+												$terceroschip = 1;
+											}
+											$compromisos[] = 0;
 											if(substr($rowcxp[7],0, 1) == '2'){
 												$obligaciones[] = round($rowcxp[8]);
 											}
@@ -2094,7 +2099,7 @@
 									{
 										$cx = 0;
 										$sqlcxpnom = "
-										SELECT T1.nomina, T2.indicador, T2.bpin, T2.producto, T2.fuente, T2.medio_pago, T2.valor, T1.rp, T2.seccion_presupuestal
+										SELECT T1.nomina, T2.indicador, T2.bpin, T2.producto, T2.fuente, T2.medio_pago, T2.valor, T1.rp, T2.seccion_presupuestal, T2.chip
 										FROM hum_nom_cdp_rp AS T1
 										INNER JOIN humnom_presupuestal AS T2 ON T1.nomina = T2.id_nom
 										INNER JOIN humnomina_aprobado AS T3 ON T1.nomina = T3.id_nom
@@ -2112,11 +2117,6 @@
 											else{
 												$uniejecuaux = $rowredglobal[0];
 											}
-											/*if($rowredglobal[3] == 'IN'){
-												if($rowcxpnom[8] != ''){$uniejecuaux = $rowcxpnom[8];}
-												else {$uniejecuaux = $rowredglobal[0];}
-											}
-											else {$uniejecuaux = $rowredglobal[0];}*/
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti,$sqlunieje);
 											$rowunieje = mysqli_fetch_row($resunieje);
@@ -2157,7 +2157,12 @@
 											if($rowcxpnom[5] == 'CSF'){$situaciondondos[] = 'C';}
 											else {$situaciondondos[] = 'S';}
 											$politicapublica[] = 'NO APLICA';
-											$terceroschip = 0;
+											if($rowcxpnom[9] != 'CSF' && $rowcxpnom[9] != 0){
+												$terceroschip = $rowcxpnom[9];
+											}
+											else{
+												$terceroschip = 1;
+											}
 											$compromisos[] = 0;
 											$obligaciones[] = round($rowcxpnom[6]);
 											$pagos[] = 0;
@@ -2184,7 +2189,7 @@
 									{
 										$cx = 0;
 										$sqlegreso ="
-										SELECT T2.id_egreso, T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio, T1.fuente, T1.medio_pago, T1.codigo_politicap, T2.tipo_mov, T1.valor, T3.id_rp, T1.codigo_vigenciag, T1.seccion_presupuestal
+										SELECT T2.id_egreso, T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio, T1.fuente, T1.medio_pago, T1.codigo_politicap, T2.tipo_mov, T1.valor, T3.id_rp, T1.codigo_vigenciag, T1.seccion_presupuestal, T1.chip
 										FROM tesoordenpago_det AS T1
 										INNER JOIN tesoegresos AS T2 ON T1.id_orden = T2.id_orden
 										INNER JOIN tesoordenpago AS T3 ON T1.id_orden = T3.id_orden
@@ -2198,11 +2203,6 @@
 											$nombrecuenta[] = $rowcta[1];
 											if($rowegreso[12] != ''){$uniejecuaux = $rowegreso[12];}
 											else {$uniejecuaux = $rowredglobal[0];}
-											/*if($rowredglobal[3] == 'IN'){
-												if($rowegreso[12] != ''){$uniejecuaux = $rowegreso[12];}
-												else {$uniejecuaux = $rowredglobal[0];}
-											}
-											else {$uniejecuaux = $rowredglobal[0];}*/
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti,$sqlunieje);
 											$rowunieje = mysqli_fetch_row($resunieje);
@@ -2211,7 +2211,6 @@
 											else {$vigenciagasto[] = $rowegreso[11];}
 											if($rowegreso[2] != '' && $rowegreso[2] != null && $rowegreso[2] != 0){
 												$programatico2[] = substr($rowegreso[2],0,7);
-												//$auxprogramatico = buscarprogramatico($rowegreso[2],'2');
 												$auxprogramatico = substr($rowegreso[2],0,7);
 												if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 												else {$programatico[] = 'NO APLICA';}
@@ -2246,8 +2245,12 @@
 											else {$situaciondondos[] = 'S';}
 											if($rowegreso[7]!=''){$politicapublica[] = $rowegreso[7];}
 											else {$politicapublica[] = 'NO APLICA';}
-											//$politicapublica[] = 'NO APLICA';
-											$terceroschip = 0;
+											if($rowegreso[13] != '' && $rowegreso[13] != 0){
+												$terceroschip = $rowegreso[13];
+											}
+											else{
+												$terceroschip = 1;
+											}
 											$compromisos[] = 0;
 											$obligaciones[] = 0;
 											if(substr($rowegreso[8],0, 1) == '2'){$pagos[] = round($rowegreso[9]);}
@@ -2298,11 +2301,6 @@
 											$nombrecuenta[] = $rowcta[1];
 											if($rowegresonom[10] != ''){$uniejecuaux = $rowegresonom[10];}
 											else  {$uniejecuaux = $rowredglobal[0];}
-											/*if($rowredglobal[3] == 'IN'){
-												if($rowegresonom[10] != ''){$uniejecuaux = $rowegresonom[10];}
-												else  {$uniejecuaux = $rowredglobal[0];}
-											}
-											else {$uniejecuaux = $rowredglobal[0];}*/
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti,$sqlunieje);
 											$rowunieje = mysqli_fetch_row($resunieje);
@@ -2310,7 +2308,6 @@
 											$vigenciagasto[] = 1;
 											if($rowegresonom[2] != '' && $rowegresonom[2] != null && $rowegresonom[2] != 0){
 												$programatico2[] = substr($rowegresonom[2],0,7);
-												//$auxprogramatico = buscarprogramatico($rowegresonom[2],'2');
 												$auxprogramatico = substr($rowegresonom[2],0,7);
 												if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
 												else {$programatico[] = 'NO APLICA';}
@@ -2345,8 +2342,7 @@
 											else {$situaciondondos[] = 'S';}
 											if($rowegresonom[7]!=''){$politicapublica[] = $rowegresonom[7];}
 											else {$politicapublica[] = 'NO APLICA';}
-											//$politicapublica[] = 'NO APLICA';
-											$terceroschip = 0;
+											$terceroschip = 1;
 											$compromisos[] = 0;
 											$obligaciones[] = 0;
 											if(substr($rowegresonom[8],0, 1) == '2'){$pagos[] = round($rowegresonom[9]);}
@@ -2457,14 +2453,30 @@
 								if(($rowver[12] == 0) && ($rowver[13] == 0) && ($rowver[14] == 0)){}
 								else
 								{
-									if($rowver[5]=='NO APLICA'){$valpromga=0;}
-									else {$valpromga=$rowver[5];}
-									if($rowver[7]=='NO APLICA'){$valcpcd=0;}
-									else {$valcpcd=$rowver[7];}
-									if($rowver[8]=='NO APLICA'){$valfuented=0;}
-									else {$valfuented=$rowver[8];}
-									if($rowver[10]=='NO APLICA'){$valppd=0;}
-									else {$valppd=$rowver[10];}
+									if($rowver[5] == 'NO APLICA'){
+										$valpromga = 0;
+									}
+									else{
+										$valpromga = $rowver[5];
+									}
+									if($rowver[7] == 'NO APLICA'){
+										$valcpcd=0;
+									}
+									else{
+										$valcpcd = $rowver[7];
+									}
+									if($rowver[8] == 'NO APLICA'){
+										$valfuented=0;
+									}
+									else{
+										$valfuented = $rowver[8];
+									}
+									if($rowver[10] == 'NO APLICA'){
+										$valppd = 0;
+									}
+									else{
+										$valppd = $rowver[10];
+									}
 									fputs($Descriptor1, "D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$valpromga.";".$valcpcd.";0;".$valfuented.";".$rowver[6].";".$rowver[9].";".$valppd.";".$rowver[11].";".$rowver[12].";".$rowver[13].";".$rowver[14]."\r\n");
 									fputs($Descriptor2, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".'0'."\t".$valfuented."\t".$rowver[6]."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
 									fputs($Descriptor3, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".$valfuented."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
