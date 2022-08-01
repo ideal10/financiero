@@ -119,7 +119,7 @@
 						$sqlr="Delete from chipcuentas";
 						mysql_query($sqlr,$linkbd);
 						$fich=$archivoF;
-						echo "Archivo: $fich <br>";
+						//echo "Archivo: $fich <br>";
 						$contenido = fopen($fich,"r+"); 
 						$exito=0;
 						$errores=0;
