@@ -130,17 +130,19 @@
 							$buffer = fgets($contenido,4096);
 							$datos = explode(";",$buffer);
 							$tama=count($datos);
-							if($datos[0]!='' && true==is_numeric($datos[0]) && $tama=='2' && strlen($datos[0])<=6)
+							$cuentaSinPuntos = str_replace('.', '', $datos[0]);
+							$cuentaSinPuntos = str_replace(',', '', $cuentaSinPuntos);
+							if($datos[0]!='' && true==is_numeric($cuentaSinPuntos) && $tama=='2' && strlen($cuentaSinPuntos)<=6)
 							{
-								$consulta = "INSERT INTO chipcuentas (cuenta,nombre) VALUES ('".trim($datos[0])."','".trim(ucfirst(strtolower($datos[1])))."')"; 
+								$consulta = "INSERT INTO chipcuentas (cuenta,nombre) VALUES ('".trim($cuentaSinPuntos)."','".trim(ucfirst(strtolower($datos[1])))."')"; 
 								if (!mysql_query($consulta,$linkbd))
 								{
 									$errores+=1;
-									echo "<tr class='$co'><td><img src='imagenes\alert.png'></td><td>".trim($datos[0])."</td><td>".trim(ucfirst(strtolower($datos[1])))."</td></tr>"; 
+									echo "<tr class='$co'><td><img src='imagenes\alert.png'></td><td>".trim($cuentaSinPuntos)."</td><td>".trim(ucfirst(strtolower($datos[1])))."</td></tr>"; 
 								}
 								else
 								{
-									echo "<tr class='$co'><td><img src='imagenes\confirm.png'></td><td>".trim($datos[0])."</td><td>".trim(ucfirst(strtolower($datos[1])))."</td></tr>";
+									echo "<tr class='$co'><td><img src='imagenes\confirm.png'></td><td>".trim($cuentaSinPuntos)."</td><td>".trim(ucfirst(strtolower($datos[1])))."</td></tr>";
 									$exito+=1;
 								}
 								$aux=$co;
