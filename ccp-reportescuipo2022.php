@@ -667,11 +667,13 @@
 										else {$valdestiesp[] = 0;}
 										if(trim($rownotasban[2]) == ''){
 											$varfuentes[] = 'NO APLICA';
+											$varfuentes2[] = 'NO APLICA';
 										}
 										else{
 											$varfuentes[] = $rownotasban[2];
+											$varfuentes2[] = $rownotasban[2];
 										}
-										$varfuentes2[] = 'NO APLICA';
+										
 										$vartercerochip[] = 1;
 										$varpolpublicas[] = '';
 										$valrecactualscf[] = 0;
