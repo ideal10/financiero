@@ -322,7 +322,7 @@
 								mysqli_query($linkbd,$sqlr);
 							}
 							if($_POST['tipodepago'] == '1'){
-								$sqlredglobal ="SELECT codigo, base, nombre, tipo FROM redglobal ORDER BY id ASC";
+								$sqlredglobal ="SELECT codigo, base, nombre, tipo FROM redglobal WHERE tipo = 'IN'  ORDER BY id ASC";
 							}
 							else{
 								$sqlredglobal ="SELECT codigo, base, nombre, tipo FROM redglobal WHERE unirreporte = 'S' ORDER BY id ASC";
@@ -1646,7 +1646,7 @@
 										if($rowAdicion[4] == ''){$bpin[] = 0;}
 										else {$bpin[] = $rowAdicion[4];}
 										$apropiaini[] = 0;
-										$apropiadef[] = round($rowAdicion[0]);
+										$apropiadef[] = -1 * round($rowAdicion[0]);
 										$registroinfo[] = "Adiciones por Proyecto No: ".$rowAdicion[1];
 									}
 								}
