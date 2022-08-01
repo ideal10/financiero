@@ -66,8 +66,11 @@ var app = new Vue({
 					'error'
 				);
 			}
-		}
-		
+		},
+		formatonumero: function(valor)
+		{
+			return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
+		},
 
 		
 		

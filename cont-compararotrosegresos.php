@@ -24,6 +24,7 @@
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<style>
+			
 			input[type=number]::-webkit-inner-spin-button,
 			input[type=number]::-webkit-outer-spin-button { 
 				-webkit-appearance: none; 
@@ -84,34 +85,34 @@
 					<td></td>
 				</tr>
 				</table>
-				<div class='subpantalla' style='height:68vh; width:99.5%; margin-top:0px; overflow-x:hidden'>
-					<table class='inicio inicio--no-shadow'>
+				<div class='subpantalla' style='height:66vh; width:99.5%; margin-top:0px; overflow:hidden'>
+					<table class='tablamv'>
 						<thead>
-							<tr class="titulos2" style="text-align:Center;">
-								<td>Código</td>
-								<td>Fecha</td>
-								<td>Cuenta</td>
-								<td>Tercero</td>
-								<td>Tipo</td>
-								<td>Valor</td>
-								<td>Descripción</td>
-								<td>cuenta B.</td>
-								<td>Debito</td>
-								<td>Credito</td>
+							<tr style="text-align:Center;">
+								<th class="titulosnew00" style="width:6%;">Código</th>
+								<th class="titulosnew00" style="width:8%;">Fecha</th>
+								<th class="titulosnew00" style="width:10%;">Cuenta</th>
+								<th class="titulosnew00" style="width:8%;">Tercero</th>
+								<th class="titulosnew00" style="width:6%;">Tipo</th>
+								<th class="titulosnew00" style="width:10%;">Valor</th>
+								<th class="titulosnew00" >Descripción</th>
+								<th class="titulosnew00" style="width:8%;">cuenta B.</th>
+								<th class="titulosnew00" style="width:10%;">Debito</th>
+								<th class="titulosnew00" style="width:10%;">Credito</th>
 							</tr>
 						</thead>
 						<tbody>
-							<tr v-for="(vcinfo1, index) in infobasico1" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
-								<td style="width:8%; font: 120% sans-serif; padding-left:5px;">{{ vcinfo1[0] }}</td>
+							<tr v-for="(vcinfo1, index) in infobasico1" v-bind:class="vcinfo1[5] == (vcinfo1[11]-vcinfo1[10]) ? index % 2 ? 'saludo1a' : 'saludo2' : 'saludo1r'"  style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
+								<td style="width:6%; font: 120% sans-serif; padding-left:5px;">{{ vcinfo1[0] }}</td>
 								<td style="width:8%; font: 120% sans-serif; padding-left:5px;">{{ vcinfo1[1] }}</td>
-								<td style="width:8%; font: 120% sans-serif; padding-left:5px;">{{ vcinfo1[2] }}</td>
+								<td style="width:10%; font: 120% sans-serif; padding-left:5px;">{{ vcinfo1[2] }}</td>
 								<td style="width:8%; font: 120% sans-serif; padding-left:5px;">{{ vcinfo1[3] }}</td>
-								<td style="width:8%; font: 120% sans-serif; padding-left:5px;">{{ vcinfo1[4] }}</td>
-								<td style="width:8%; font: 120% sans-serif; padding-left:5px;">{{ vcinfo1[5] }}</td>
+								<td style="width:6%; font: 120% sans-serif; padding-left:5px;">{{ vcinfo1[4] }}</td>
+								<td style="width:10%; font: 120% sans-serif; padding-left:5px; text-align:right;">{{ formatonumero(vcinfo1[5]) }}</td>
 								<td style="font: 120% sans-serif; padding-left:5px">{{ vcinfo1[6] }}</td>
 								<td style="width:8%; font: 120% sans-serif; padding-left:5px;">{{ vcinfo1[8] }}</td>
-								<td style="width:8%; font: 120% sans-serif; padding-left:5px;">{{ vcinfo1[10] }}</td>
-								<td style="width:8%; font: 120% sans-serif; padding-left:5px;">{{ vcinfo1[11] }}</td>
+								<td style="width:10%; font: 120% sans-serif; padding-left:5px; text-align:right;">{{ formatonumero(vcinfo1[10]) }}</td>
+								<td style="width:10%; font: 120% sans-serif; padding-left:5px; text-align:right;">{{ formatonumero(vcinfo1[11]) }}</td>
 							</tr>
                         </tbody>
 					</table>
