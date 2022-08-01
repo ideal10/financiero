@@ -546,7 +546,7 @@
 					<?php
 					foreach($cuentachipno as $cch)
 					{		
-						$ncta=existecuenta($cch);
+						$ncta=existecuentanicsp($cch);
 						echo "<div class='saludo3'>".strtoupper($cch)."  -  ".strtoupper($ncta)."</div>";		
 					}
 					?>
