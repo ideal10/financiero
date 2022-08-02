@@ -1,4 +1,5 @@
 <?php
+	session_start();
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	require_once 'PHPExcel/Classes/PHPExcel.php';
     ini_set('max_execution_time',36000);

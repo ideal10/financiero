@@ -50,12 +50,18 @@
 
     if ($action == 'listaArticulos') {
 
+        //Inicializa variables
         $bodega = $_GET['bodega'];
         $cc = $_GET['cc'];
         $modulo = 3;
+        $listadoArticulos = array();
+
         $codigosEntrada = array();
         $codigosSalida = array();
-        $listadoArticulos = array();
+
+        $articulosEntrada = array();
+        $articulosSalida = array();
+
         //Tipo de comprobantes
         
         //Entrada
@@ -65,6 +71,17 @@
             $codigosEntrada[] = $rowComprobanteEntrada[0];
         }
 
+        //En grupa todos los tipos de comprobantes de entrada
+        $entrada = implode(",", $codigosEntrada);
+
+        //Busca todos los movimientos de entrada con la cantidad de articulos y su valor total
+        $sqlComprobantesEntrada = "SELECT numacti, SUM(cantarticulo), SUM(valdebito) FROM comprobante_det WHERE tipo_comp IN ($entrada) AND centrocosto = '$cc' AND bodega_ubicacion = '$bodega' AND valdebito != 0 AND numacti != '' GROUP BY (numacti)";
+        $resComprobantesEntrada = mysqli_query($linkbd, $sqlComprobantesEntrada);
+        while ($rowComprobantesEntrada = mysqli_fetch_row($resComprobantesEntrada)) {
+            
+            array_push($articulosEntrada, $rowComprobantesEntrada);
+        }
+
         //Salida
         $sqlComprobanteSalida = "SELECT codigo FROM tipo_comprobante WHERE id_cat = $modulo AND tipo_movimiento = 2";
         $resComprobanteSalida = mysqli_query($linkbd, $sqlComprobanteSalida);
@@ -72,65 +89,71 @@
             $codigosSalida[] = $rowComprobanteSalida[0];
         }
 
-        $sqlArticulos = "SELECT codigo, grupoinven, nombre, codunspsc FROM almarticulos WHERE estado = 'S' ";
-        $resArticulos = mysqli_query($linkbd, $sqlArticulos);
-        while ($rowArticulos = mysqli_fetch_assoc($resArticulos)) {
-            $codArticulo = $rowArticulos['grupoinven'].$rowArticulos['codigo'];
-            $valorEntradas = 0;
-            $valorSalidas = 0;
+        //En grupa todos los tipos de comprobantes de salida
+        $salida = implode(",", $codigosSalida);
+
+        $sqlComprobantesSalida = "SELECT numacti, SUM(cantarticulo), SUM(valcredito) FROM comprobante_det WHERE tipo_comp IN ($salida) AND centrocosto = '$cc' AND bodega_ubicacion = '$bodega' AND valcredito != 0 AND numacti != '' GROUP BY (numacti)";
+        $resComprobantesSalida = mysqli_query($linkbd, $sqlComprobantesSalida);
+        while ($rowComprobantesSalida = mysqli_fetch_row($resComprobantesSalida)) {
+            
+            array_push($articulosSalida, $rowComprobantesSalida);
+        }
+
+        foreach ($articulosEntrada as $key => $articulo) {
+            
+            //Saldo de articulo, valor unitario 100800027
+
+            $cantidadSalida = 0;
+            $valorSalida = 0;
             $saldoArticulo = 0;
-            $valorTotalEntradas = 0;
-            $valorTotalSalidas = 0;
-            $datos = array();
 
-            for ($i=0; $i < count($codigosEntrada); $i++) { 
-                $sqlComprobantesEntrada = "SELECT SUM(cantarticulo), SUM(valdebito) FROM comprobante_det WHERE tipo_comp = $codigosEntrada[$i] AND numacti = '$codArticulo' AND centrocosto = '$cc' AND bodega_ubicacion = '$bodega' AND valdebito != 0";
-                $rowComprobantesEntrada = mysqli_fetch_row(mysqli_query($linkbd, $sqlComprobantesEntrada));
+            $posicion = array_search($articulo, $articulosSalida);
+            
+            if ($posicion != NULL) { 
+                
+                $cantidadSalida = $articulosSalida[$posicion][1];
+                $valorSalida = $articulosSalida[$posicion][2];
+            }   
 
-                if ($rowComprobantesEntrada[0] != NULL) {
-                    $valorEntradas += $rowComprobantesEntrada[0];
-                    $valorTotalEntradas += $rowComprobantesEntrada[1];
-                }
-            }
+            $saldoArticulo = $articulo[1] - $cantidadSalida;
 
-            for ($i=0; $i < count($codigosSalida); $i++) { 
-                $sqlComprobantesSalida = "SELECT SUM(cantarticulo), SUM(valcredito) FROM comprobante_det WHERE tipo_comp = $codigosSalida[$i] AND numacti = '$codArticulo' AND centrocosto = '$cc' AND bodega_ubicacion = '$bodega' AND valcredito != 0";
-                $rowComprobantesSalida = mysqli_fetch_row(mysqli_query($linkbd, $sqlComprobantesSalida));
+            if ($saldoArticulo > 0) {
 
-                if ($rowComprobantesSalida[0] != NULL) {
-                    $valorSalidas += $rowComprobantesSalida[0]; 
-                    $valorTotalSalidas += $rowComprobantesSalida[1];
-                }
-            }
-
-            $saldoArticulo = $valorEntradas - $valorSalidas;
-
-            if($saldoArticulo > 0) {
-
+                $datos = array();
+                $codigoarticulo = "";
+                $codigo = "";
                 $saldoValorTotal = 0;
                 $valorUnitario = 0;
+                $grupo = "";
 
-                $sqlGrupoInventario = "SELECT nombre, concepent FROM almgrupoinv WHERE codigo = '$rowArticulos[grupoinven]'";
+                $saldoValorTotal = $articulo[2] - $valorSalida;
+                $valorUnitario = $saldoValorTotal / $saldoArticulo;
+
+                $codigoarticulo = $articulo[0];
+                $grupo = substr($codigoarticulo, 0, -5);
+                $codigo = substr($codigoarticulo, 4);
+                
+                $sqlGrupoInventario = "SELECT nombre, concepent FROM almgrupoinv WHERE codigo = '$grupo'";
                 $rowGrupoInventario = mysqli_fetch_row(mysqli_query($linkbd, $sqlGrupoInventario));
 
                 $sqlCuentaContableArticulo = "SELECT cuenta FROM conceptoscontables_det WHERE codigo = '$rowGrupoInventario[1]' AND tipo = 'AE' AND debito = 'S' ";
                 $rowCuentaContableArticulo = mysqli_fetch_row(mysqli_query($linkbd, $sqlCuentaContableArticulo));
 
-                $sqlArticulosDet = "SELECT unidad FROM almarticulos_det WHERE articulo = '$codArticulo'";
+                $sqlArticulos = "SELECT nombre, codunspsc FROM almarticulos WHERE codigo = '$codigo' AND grupoinven = '$grupo'";
+                $rowArticulos = mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulos));
+
+                $sqlArticulosDet = "SELECT unidad FROM almarticulos_det WHERE articulo = '$codigoarticulo'";
                 $rowArticulosDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulosDet));
 
-                $saldoValorTotal = $valorTotalEntradas - $valorTotalSalidas;
-                $valorUnitario = $saldoValorTotal / $saldoArticulo;
-
-                array_push($datos, $codArticulo);
-                array_push($datos, $rowArticulos['nombre']);
+                array_push($datos, $codigoarticulo);
+                array_push($datos, $rowArticulos[0]);
                 array_push($datos, $rowGrupoInventario[0]);
                 array_push($datos, $saldoArticulo);
                 array_push($datos, $rowArticulosDet[0]);
                 array_push($datos, $bodega);
                 array_push($datos, $cc);
                 array_push($datos, round($valorUnitario,2));
-                array_push($datos, $rowArticulos['codunspsc']);
+                array_push($datos, $rowArticulos[1]);
                 array_push($datos, $rowCuentaContableArticulo[0]);
                 array_push($listadoArticulos, $datos);
             }
@@ -235,6 +258,90 @@
         }
 
         $out['articulos'] = $listadoArticulos;
+    }
+
+    if ($action == 'buscarArticulos') {
+
+        $bodega = $_GET['bodega'];
+        $cc = $_GET['cc'];
+        $articulo = $_GET['articulo'];
+        $modulo = 3;
+        $codigosEntrada = array();
+        $codigosSalida = array();
+        $listadoArticulos = array();
+        //Tipo de comprobantes
+        
+        //Entrada
+        $sqlComprobanteEntrada = "SELECT codigo FROM tipo_comprobante WHERE id_cat = $modulo AND tipo_movimiento = 1";
+        $resComprobanteEntrada = mysqli_query($linkbd, $sqlComprobanteEntrada);
+        while ($rowComprobanteEntrada = mysqli_fetch_row($resComprobanteEntrada)) {
+            $codigosEntrada[] = $rowComprobanteEntrada[0];
+        }
+
+        //Salida
+        $sqlComprobanteSalida = "SELECT codigo FROM tipo_comprobante WHERE id_cat = $modulo AND tipo_movimiento = 2";
+        $resComprobanteSalida = mysqli_query($linkbd, $sqlComprobanteSalida);
+        while ($rowComprobanteSalida = mysqli_fetch_row($resComprobanteSalida)) {
+            $codigosSalida[] = $rowComprobanteSalida[0];
+        }
+
+        $sqlArticulos = "SELECT codigo, grupoinven, nombre, codunspsc FROM almarticulos WHERE estado = 'S' AND concat_ws('', grupoinven, codigo) LIKE '%$articulo%'";
+        $resArticulos = mysqli_query($linkbd, $sqlArticulos);
+        while ($rowArticulos = mysqli_fetch_assoc($resArticulos)) {
+            $codArticulo = $rowArticulos['grupoinven'].$rowArticulos['codigo'];
+            $valorEntradas = 0;
+            $valorSalidas = 0;
+            $saldoArticulo = 0;
+            $valorTotalEntradas = 0;
+            $valorTotalSalidas = 0;
+            $datos = array();
+
+            for ($i=0; $i < count($codigosEntrada); $i++) { 
+                $sqlComprobantesEntrada = "SELECT SUM(cantarticulo), SUM(valdebito) FROM comprobante_det WHERE tipo_comp = $codigosEntrada[$i] AND numacti = '$codArticulo' AND centrocosto = '$cc' AND bodega_ubicacion = '$bodega' AND valdebito != 0";
+                $rowComprobantesEntrada = mysqli_fetch_row(mysqli_query($linkbd, $sqlComprobantesEntrada));
+
+                if ($rowComprobantesEntrada[0] != NULL) {
+                    $valorEntradas += $rowComprobantesEntrada[0];
+                    $valorTotalEntradas += $rowComprobantesEntrada[1];
+                }
+            }
+
+            for ($i=0; $i < count($codigosSalida); $i++) { 
+                $sqlComprobantesSalida = "SELECT SUM(cantarticulo), SUM(valcredito) FROM comprobante_det WHERE tipo_comp = $codigosSalida[$i] AND numacti = '$codArticulo' AND centrocosto = '$cc' AND bodega_ubicacion = '$bodega' AND valcredito != 0";
+                $rowComprobantesSalida = mysqli_fetch_row(mysqli_query($linkbd, $sqlComprobantesSalida));
+
+                if ($rowComprobantesSalida[0] != NULL) {
+                    $valorSalidas += $rowComprobantesSalida[0]; 
+                    $valorTotalSalidas += $rowComprobantesSalida[1];
+                }
+            }
+
+            $saldoArticulo = $valorEntradas - $valorSalidas;
+
+            if($saldoArticulo > 0) {
+
+                $saldoValorTotal = 0;
+                $valorUnitario = 0;
+
+                $sqlGrupoInventario = "SELECT nombre, concepent FROM almgrupoinv WHERE codigo = '$rowArticulos[grupoinven]'";
+                $rowGrupoInventario = mysqli_fetch_row(mysqli_query($linkbd, $sqlGrupoInventario));
+
+                $sqlCuentaContableArticulo = "SELECT cuenta FROM conceptoscontables_det WHERE codigo = '$rowGrupoInventario[1]' AND tipo = 'AE' AND debito = 'S' ";
+                $rowCuentaContableArticulo = mysqli_fetch_row(mysqli_query($linkbd, $sqlCuentaContableArticulo));
+
+                $sqlArticulosDet = "SELECT unidad FROM almarticulos_det WHERE articulo = '$codArticulo'";
+                $rowArticulosDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulosDet));
+
+                $saldoValorTotal = $valorTotalEntradas - $valorTotalSalidas;
+                $valorUnitario = $saldoValorTotal / $saldoArticulo;
+
+                
+            }
+            else {
+
+            }
+        }
+
     }
 
     if($action == 'buscarCuentasDebito') {
