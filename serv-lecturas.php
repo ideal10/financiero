@@ -167,7 +167,7 @@
 
 				<table class="inicio grande">
 					<tr>
-						<td class="titulos" colspan="9">.: Ingresar Lecturas</td>
+						<td class="titulos" colspan="9">.: Ingresar Lecturas Acueducto y Alcantarillado</td>
 						<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 					</tr>
 
@@ -177,16 +177,6 @@
 						<td style="width: 5%;">
 							<input type="text" name='corte' id='corte' v-model='corte' style="width: 100%; height: 30px; text-align:center;" readonly>
 						</td>
-
-                        <td class="tamano01" style="width: 3cm;">Servicio:</td>
-
-                        <td>
-                            <select v-model="servicio" class="centrarSelect" v-on:change="" style="width: 98%;">
-                                <option class="aumentarOption" v-for="servicio in serviciosDisponibles" v-bind:value = "servicio[0]">
-                                    {{ servicio[0] }} - {{ servicio[1] }}
-                                </option>
-                            </select>
-                        </td>
 
                         <td class="tamano01" style="width: 3cm;">Ruta:</td>
 
@@ -220,7 +210,6 @@
 								<td style="text-align: center; width: 7%">Dirección</td>
 								<td style="text-align: center; width: 7%">Seral Medidor</td>
 								<td style="text-align: center; width: 3%">Lectura Anterior</td>
-								<td style="text-align: center; width: 7%">Novedad Anterior</td>
 								<td style="text-align: center; width: 3%">Lectura Actual</td>
 								<td style="text-align: center; width: 3%">Consumo</td>
 							</tr>
@@ -240,7 +229,6 @@
 								<td style="font: 110% sans-serif; padding-left:10px">{{ usuario[3] }}</td>
 								<td style="font: 110% sans-serif; padding-left:10px">{{ usuario[4] }}</td>
 								<td style="font: 110% sans-serif; padding-left:10px">{{ usuario[5] }}</td>
-								<td style="font: 110% sans-serif; padding-left:10px">{{ usuario[6] }}</td>
 								<td style="font: 120% sans-serif; padding-left:10px;">
 									<input type="number" id="lecturaActual" v-model="lecturaActual[index]" v-on:change="calcularConsumo(index)" style="text-align: center; width: 100%;">
 								</td>
