@@ -595,14 +595,13 @@
                     <tr><td class="titulos" colspan="13">Activos</td></tr>
                     <tr>
 						
-                        <td class="titulos2">Fecha Ini.</td>
-						<td class="titulos2">Cc</td>
-                        <td class="titulos2">Tipo</td>
-                        <td class="titulos2">Disp.</td>
-                        <td class="titulos2">Cuent Debito</td>
-                        <td class="titulos2">Nombre Cuenta</td>
-                        <td class="titulos2">Cuenta Credito</td>
-                        <td class="titulos2">Nombre Cuenta</td>
+                        <td class="titulos2" style="width: 10%;">Fecha Ini.</td>
+						<td class="titulos2" style="width: 5%;">Cc</td>
+                        <td class="titulos2" style="width: 5%;">Tipo</td>
+                        <td class="titulos2" style="width: 10%;">Cuent Debito</td>
+                        <td class="titulos2" style="width: 30%;">Nombre Cuenta</td>
+                        <td class="titulos2" style="width: 10%;">Cuenta Credito</td>
+                        <td class="titulos2" style="width: 30%;">Nombre Cuenta</td>
 
                         <td class="titulos2" style="width: 10px;"><img src="imagenes/del.png"></td>
                     </tr>    
@@ -625,7 +624,6 @@
 					<td class='$style'>".$_POST[dfecha][$x]."</td>
                     <td class='$style'>".$_POST[dcc][$x]."</td>
 					<td class='$style'>".$_POST[dtipo][$x]."</td>
-					<td class='$style'>0</td>
                     <td class='$style'>".$_POST[ddebito][$x]."</td>	 
                     <td class='$style'>".$_POST[dndebito][$x]."</td>		 
                     <td class='$style'>".$_POST[dcredito][$x]."</td>	 
