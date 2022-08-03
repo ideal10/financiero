@@ -595,14 +595,14 @@
                     <tr><td class="titulos" colspan="13">Activos</td></tr>
                     <tr>
 						
-                        <td class="titulos2" style="width: 10px;">Fecha Ini.</td>
+                        <td class="titulos2">Fecha Ini.</td>
 						<td class="titulos2">Cc</td>
-                        <td class="titulos2" style='width: 10px;'>Tipo</td>
-                        <td class="titulos2" style="width: 10px;">Disp.</td>
-                        <td class="titulos2" style="width: 10px;">Cuent Debito</td>
-                        <td class="titulos2" style="width: 10px;">Nombre Cuenta</td>
-                        <td class="titulos2" style="width: 10px;">Cuenta Credito</td>
-                        <td class="titulos2" style="width: 10px;">Nombre Cuenta</td>
+                        <td class="titulos2">Tipo</td>
+                        <td class="titulos2">Disp.</td>
+                        <td class="titulos2">Cuent Debito</td>
+                        <td class="titulos2">Nombre Cuenta</td>
+                        <td class="titulos2">Cuenta Credito</td>
+                        <td class="titulos2">Nombre Cuenta</td>
 
                         <td class="titulos2" style="width: 10px;"><img src="imagenes/del.png"></td>
                     </tr>    
