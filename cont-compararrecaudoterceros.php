@@ -98,7 +98,7 @@
 							</tr>
 						</thead>
 						<tbody>
-							<tr v-for="(vcinfo1, index) in infobasico1" v-bind:class="(vcinfo1[6]+vcinfo1[8]) == 'SS' ? (vcinfo1[11] == 0 ? (index % 2 ? 'contenidonew00' : 'contenidonew01') : 'contenidonew04' ) : ((vcinfo1[6]+vcinfo1[8]) == 'NN' ? (vcinfo1[11] == 0 ? 'contenidonew02' : 'contenidonew03') : 'contenidonew03')"  style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
+							<tr v-for="(vcinfo1, index) in infobasico1" v-bind:class="(vcinfo1[6]+vcinfo1[8]) == 'SS' ? (vcinfo1[11] == 0 ? (index % 2 ? 'contenidonew00' : 'contenidonew01') : 'contenidonew04' ) : ((vcinfo1[6]+vcinfo1[8]) == 'NN' ? (vcinfo1[11] == 0 ? 'contenidonew02' : 'contenidonew03') : 'contenidonew03')"  style='text-rendering: optimizeLegibility; cursor: pointer !important;' v-on:dblClick ="direccionaComprobante('1','12',vcinfo1[0])">
 								<td style="width:4%; font: 120% sans-serif; padding-left:5px; text-align:Center;">{{ vcinfo1[6] }}</td>
 								<td style="width:6%; font: 120% sans-serif; padding-left:5px; text-align:Center;">{{ vcinfo1[0] }}</td>
 								<td style="width:6%; font: 120% sans-serif; padding-left:5px; text-align:Center;">{{ vcinfo1[1] }}</td>

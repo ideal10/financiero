@@ -409,7 +409,7 @@
 }
 .tablamv tbody {
 	display: block;
-	max-height: 60vh;
+	max-height: 56vh;
 	overflow-y: scroll;
 }
 .tablamv th {

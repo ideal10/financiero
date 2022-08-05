@@ -72,9 +72,11 @@ var app = new Vue({
 				);
 			}
 		},
-		formatonumero: function(valor)
-		{
+		formatonumero: function(valor){
 			return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
+		},
+		direccionaComprobante(idCat,tipo_compro,num_compro){
+			window.open("cont-buscacomprobantes.php?idCat="+idCat+"&tipo_compro="+tipo_compro+"&num_compro="+num_compro);
 		},
 
 		
