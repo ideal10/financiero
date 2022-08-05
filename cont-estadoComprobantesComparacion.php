@@ -3,9 +3,9 @@
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
-	sesion();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
+	titlepag();
 ?>
 <!DOCTYPE html>
 <html lang=es>
@@ -18,7 +18,6 @@
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<header>
@@ -30,11 +29,11 @@
 					<tr><?php menu_desplegable("cont");?></tr>
 					<tr>
 						<td colspan="3" class="cinta">
-							<a href="#"><img src="imagenes/add2.png" class="mgbt1"/></a>
-							<a href="#"><img src="imagenes/guardad.png" class="mgbt1" style="width:24px;"/></a>
-							<a href="#"><img src="imagenes/buscad.png" class="mgbt1"/></a>
-							<a href="#"><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"/></a>
-							<a href="cont-estadocomprobantes.php"><img src="imagenes/iratras.png" title="Atrás"></a>
+							<img src="imagenes/add2.png" class="mgbt1"/>
+							<img src="imagenes/guardad.png" class="mgbt1" style="width:24px;"/>
+							<img src="imagenes/buscad.png" class="mgbt1"/>
+							<img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"/>
+							<img src="imagenes/iratras.png" class="mgbt" onClick="location.href='cont-estadocomprobantes.php'" title="Atrás"/>
 						</td>
 					</tr>
 				</table>
@@ -43,7 +42,7 @@
 			<span id="todastablas2"></span>
 		</header>
 		<section>
-			<div style="height:79vh; width:99.6%; overflow-x:hidden;">
+			<div style="height:79vh; width:99.9%; overflow-x:hidden;">
 				<table class="inicio">
 					<tr>
 						<td class="titulos" colspan="2">.: Comparación frente a documento origen </td>
