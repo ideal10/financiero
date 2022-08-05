@@ -407,6 +407,7 @@
 							$resp = mysql_query($sqlr,$linkbd);
 							while ($row =mysql_fetch_row($resp)) 
 							{
+								
 								echo "<option value=$row[0] ";
 								$i=$row[0];
 								if($i==$_POST[clasificacion])
@@ -443,7 +444,7 @@
              			<select id="tipo" name="tipo" onChange="document.form2.submit()" style="width:100%">
 							<option value="">...</option>
 							<?php
-								$sqlr="SELECT * from actipo where niveluno='$_POST[grupo]' and niveldos='$_POST[clasificacion]' and estado='S' and deprecia<>'0'";
+								$sqlr="SELECT * from actipo where niveluno='$_POST[grupo]' and niveldos='$_POST[clasificacion]' and estado='S' ";
 								$resp = mysql_query($sqlr,$linkbd);
 								while ($row =mysql_fetch_row($resp)) 
 								{
