@@ -10,11 +10,17 @@ var app = new Vue({
 		this.loading = false;
 	},
 	methods:{
-		buscarinformacion1: async function(fecha1,fecha2){
+		buscarinformacion: async function(fecha1,fecha2,treporte){
 			var formData = new FormData();
+			let dirreporte;
 			formData.append('fecha1', fecha1);
 			formData.append('fecha2', fecha2);
-			await axios.post('vue/contabilidad/cont-compararotrosegresos.php?accion=sel1', formData)
+			switch (treporte){
+				case '1': dirreporte = 'vue/contabilidad/cont-compararotrosegresos.php?accion=sel1';break;
+				case '2': dirreporte = 'vue/contabilidad/cont-compararotrosegresos.php?accion=sel2';break;
+				case '3': dirreporte = 'vue/contabilidad/cont-compararotrosegresos.php?accion=sel3';break;
+			}
+			await axios.post(dirreporte, formData)
 			.then(
 				(response)=>{
 					this.infobasico1 = response.data.datosproceso1;
@@ -22,19 +28,7 @@ var app = new Vue({
 			).catch((error) => {
 				this.error = true;
 			});
-		},
-		buscarinformacion2: async function(fecha1,fecha2){
-			var formData = new FormData();
-			formData.append('fecha1', fecha1);
-			formData.append('fecha2', fecha2);
-			await axios.post('vue/contabilidad/cont-compararotrosegresos.php?accion=sel2', formData)
-			.then(
-				(response)=>{
-					this.infobasico1 = response.data.datosproceso1;
-				}
-			).catch((error) => {
-				this.error = true;
-			});
+			this.loading = false;
 		},
 		iniciabuscar: function(tipopago){
 			let fecha1 = document.getElementById('fc_1198971545').value;
@@ -48,22 +42,19 @@ var app = new Vue({
 				let fecha2b = divfecha2[2]+"-"+divfecha2[1]+"-"+divfecha2[0];
 				if(f1 <= f2){
 					switch (tipopago){
-						case '':
-							Swal.fire(
-								'Error!',
-								'Debe seleccionar el tipo de pago para poder comparar',
-								'error'
-							);
-							break;
 						case 1:
-							this.buscarinformacion1(fecha1b,fecha2b);
+							this.loading = true;
+							this.buscarinformacion(fecha1b,fecha2b,'1');
 							break;
 						case 2:
-							this.buscarinformacion2(fecha1b,fecha2b);
+							this.loading = true;
+							this.buscarinformacion(fecha1b,fecha2b,'2');
 							break;
-						
+						case 3:
+							this.loading = true;
+							this.buscarinformacion(fecha1b,fecha2b,'3');
+							break;
 					}
-					//
 				}
 				else{
 					Swal.fire(
