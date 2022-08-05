@@ -589,7 +589,7 @@
 											
 											foreach($cuentasContables as $cuentaCont)
 											{
-												if(substr($cuentaCont[0],0,1) == 2 || substr($cuentaCont[0],0,1) == 3 || substr($cuentaCont[0],0,2) == 19)
+												if(substr($cuentaCont[0],0,1) == 2 || substr($cuentaCont[0],0,1) == 3 || substr($cuentaCont[0],0,1) == 1 || substr($cuentaCont[0],0,2) == 19)
 												{
 													$vcont = $cuentaCont[0];
 												}
