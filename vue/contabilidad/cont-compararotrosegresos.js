@@ -22,6 +22,7 @@ var app = new Vue({
 			).catch((error) => {
 				this.error = true;
 			});
+			this.loading = false;
 		},
 		buscarinformacion2: async function(fecha1,fecha2){
 			var formData = new FormData();
@@ -35,6 +36,7 @@ var app = new Vue({
 			).catch((error) => {
 				this.error = true;
 			});
+			this.loading = false;
 		},
 		iniciabuscar: function(tipopago){
 			let fecha1 = document.getElementById('fc_1198971545').value;
@@ -56,9 +58,11 @@ var app = new Vue({
 							);
 							break;
 						case 1:
+							this.loading = true;
 							this.buscarinformacion1(fecha1b,fecha2b);
 							break;
 						case 2:
+							this.loading = true;
 							this.buscarinformacion2(fecha1b,fecha2b);
 							break;
 						

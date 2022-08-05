@@ -71,6 +71,7 @@
                                 <li onClick="location.href='cont-recibocajasp-cont.php'" class='mgbt3'>Comparar recaudo servicios publicos - Contabilidad</li>
                                 <li onClick="location.href='serv-comparacion-cont-serv.php'" class='mgbt3'>Comparar recaudo completo servicios publicos nuevo - Contabilidad</li>
 								<li onClick="location.href='cont-comparartrasladosbancos.php'" class='mgbt3'>Comparar traslados bancarios - Contabilidad</li>
+								<li onClick="location.href='cont-compararrecaudoterceros.php'" class='mgbt3'>Comparar pagos recaudos terceros - Contabilidad</li>
                             </ol>
                         </td>
                     </tr>

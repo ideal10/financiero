@@ -56,63 +56,36 @@
 			}break;
 			case 'sel2':{
 				$datosproceso1 = array();
-				$sql = "SELECT T1.id_pago, T2.fecha, T1.cuenta, T2.tercero, T1.tipo, T1.valor, T2.concepto, T2.anos, T1.movimiento, T2.banco, T2.estado FROM tesopagoterceros_det AS T1 INNER JOIN tesopagoterceros AS T2 ON T1.id_pago = T2.id_pago WHERE T2.fecha BETWEEN '".$_POST['fecha1']."' AND '".$_POST['fecha2']."' ORDER BY T1.id_pago ASC";
+				$sql = "SELECT id_pago, fecha, banco, cc, valor, concepto, estado FROM tesopagoterceros WHERE fecha BETWEEN '".$_POST['fecha1']."' AND '".$_POST['fecha2']."' ORDER BY id_pago DESC";
 				$res = mysqli_query($linkbd,$sql);
 				while($row = mysqli_fetch_row($res)){
-					$varestadocab = $varbanco = $vartipo = $varcuenta = $vardebito = $varcredito = '';
+					$diferencia = $vardebito = $varcredito = '';
 					$datos = array();
 					$sqlcab = "SELECT estado FROM comprobante_cab WHERE tipo_comp = '12' AND numerotipo = '$row[0]'";
 					$rescab = mysqli_query($linkbd,$sqlcab);
 					$rowcab = mysqli_fetch_row($rescab);
-					if($rowcab[0] == 0){
-						$varestadocab = 'N';
-					}
-					else{
-						$varestadocab = 'S';
-					}
-					$sqlcomp = "SELECT cuenta, detalle, valdebito, valcredito FROM comprobante_det WHERE tipo_comp = '12' AND vigencia ='$row[7]' AND numerotipo = '$row[0]' AND cuenta = '$row[9]' AND valcredito = '$row[5]'";
+					if($rowcab[0] == 0){$varestadocab = 'N';}
+					else{$varestadocab = 'S';}
+					$sqlcomp = "SELECT SUM(valdebito), SUM(valcredito) FROM comprobante_det WHERE tipo_comp = '12' AND numerotipo = '$row[0]' AND cuenta = '$row[2]'";
 					$rescomp = mysqli_query($linkbd,$sqlcomp);
-					$totdet = mysqli_num_rows($rescomp);
-					if($totdet == 0){
-						$sqlcomp = "SELECT cuenta, detalle, valdebito, valcredito FROM comprobante_det WHERE tipo_comp = '12' AND vigencia ='$row[7]' AND numerotipo = '$row[0]' AND cuenta = '$row[9]' AND valdebito = '$row[5]'";
-						$rescomp = mysqli_query($linkbd,$sqlcomp);
-					}
 					$rowcomp = mysqli_fetch_row($rescomp);
-					if(trim($rowcomp[0]) != ''){
-						$varcuenta = trim($rowcomp[0]);
-					}
-					else{
-						$varcuenta = '-';
-					}
-					if($rowcomp[2] != ''){
-						$vardebito = $rowcomp[2];
-					}
-					else{
-						$vardebito = 0;
-					}
-					if($rowcomp[3] != ''){
-						$varcredito = $rowcomp[3];
-					}
-					else{
-						$varcredito = 0;
-					}
-					$varbanco = "$row[2] - $row[9]";
-					$vartipo = "$row[8] - $row[4]";
-					array_push($datos, $row[0]);
-					array_push($datos, $row[1]);
-					array_push($datos, $row[2]);
-					array_push($datos, $row[3]);
-					array_push($datos, $vartipo);
-					array_push($datos, $row[5]);
-					array_push($datos, $row[6]);
-					array_push($datos, $row[7]);
-					array_push($datos, $varcuenta);
-					array_push($datos, $rowcomp[1]);
-					array_push($datos, $vardebito);
-					array_push($datos, $varcredito);
-					array_push($datos, $row[10]);
-					array_push($datos, $varestadocab);
-					array_push($datos, $row[9]);
+					if($rowcomp[0] != ''){$vardebito = $rowcomp[0];}
+					else{$vardebito = 0;}
+					if($rowcomp[1] != ''){$varcredito = $rowcomp[1];}
+					else{$varcredito = 0;}
+					$diferencia = (float) $row[4] - ((float)$varcredito - (float)$vardebito);
+					array_push($datos, $row[0]);//0 id traslado
+					array_push($datos, $row[1]);//1 fecha traslado
+					array_push($datos, $row[2]);//2 cuanta banco
+					array_push($datos, $row[3]);//3 cc
+					array_push($datos, $row[4]);//4 valor
+					array_push($datos, $row[5]);//5 concepto
+					array_push($datos, $row[6]);//6 estado egreso
+					array_push($datos, $row[2]);//7 cuenta contable
+					array_push($datos, $varestadocab);//8 estado contabilidad
+					array_push($datos, $vardebito);//9 debito
+					array_push($datos, $varcredito);//10 credito
+					array_push($datos, $diferencia);//11 diferencia
 					array_push($datosproceso1, $datos);
 				}
 				$out['datosproceso1'] = $datosproceso1;
