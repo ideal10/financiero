@@ -2,7 +2,6 @@ var app = new Vue({
 	el: '#myapp',
 	data:{
 		loading: false,
-		tipopago: '',
 		infobasico1:[],
 	
 	},
@@ -19,13 +18,25 @@ var app = new Vue({
 			.then(
 				(response)=>{
 					this.infobasico1 = response.data.datosproceso1;
-					//this.ingresardatosiniciales();
 				}
 			).catch((error) => {
 				this.error = true;
 			});
 		},
-		iniciabuscar: function(){
+		buscarinformacion2: async function(fecha1,fecha2){
+			var formData = new FormData();
+			formData.append('fecha1', fecha1);
+			formData.append('fecha2', fecha2);
+			await axios.post('vue/contabilidad/cont-compararotrosegresos.php?accion=sel2', formData)
+			.then(
+				(response)=>{
+					this.infobasico1 = response.data.datosproceso1;
+				}
+			).catch((error) => {
+				this.error = true;
+			});
+		},
+		iniciabuscar: function(tipopago){
 			let fecha1 = document.getElementById('fc_1198971545').value;
 			let fecha2 = document.getElementById('fc_1198971546').value;
 			if(fecha1 != ''&& fecha2 != ''){
@@ -33,8 +44,10 @@ var app = new Vue({
 				let divfecha2 = fecha2.split('/');
 				let f1 = new Date(divfecha1[2], divfecha1[1], divfecha1[0]);
 				let f2 = new Date(divfecha2[2], divfecha2[1], divfecha2[0]);
+				let fecha1b = divfecha1[2]+"-"+divfecha1[1]+"-"+divfecha1[0];
+				let fecha2b = divfecha2[2]+"-"+divfecha2[1]+"-"+divfecha2[0];
 				if(f1 <= f2){
-					switch (this.tipopago){
+					switch (tipopago){
 						case '':
 							Swal.fire(
 								'Error!',
@@ -43,9 +56,10 @@ var app = new Vue({
 							);
 							break;
 						case 1:
-							let fecha1b = divfecha1[2]+"-"+divfecha1[1]+"-"+divfecha1[0];
-							let fecha2b = divfecha2[2]+"-"+divfecha2[1]+"-"+divfecha2[0];
 							this.buscarinformacion1(fecha1b,fecha2b);
+							break;
+						case 2:
+							this.buscarinformacion2(fecha1b,fecha2b);
 							break;
 						
 					}

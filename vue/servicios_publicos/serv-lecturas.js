@@ -38,8 +38,8 @@ var app = new Vue({
 
             for (let i = 0; i < app.usuariosLecturas.length; i++) {
                             
-                this.lecturaActual[i] = app.usuariosLecturas[i][8];
-                this.consumo[i] = app.usuariosLecturas[i][9];
+                this.lecturaActual[i] = app.usuariosLecturas[i][7];
+                this.consumo[i] = app.usuariosLecturas[i][8];
             }
         },
 
@@ -47,39 +47,28 @@ var app = new Vue({
         {
             if (this.corte != '')
             {
-                if (this.servicio != '')
+                if (this.ruta != '')
                 {
-                    if (this.ruta != '')
-                    {
-                        this.loading = true;
+                    this.loading = true;
 
-                        await axios.post('vue/servicios_publicos/serv-lecturas.php?action=listausuarios&servicio='+this.servicio+'&ruta='+this.ruta+'&corte='+this.corte)
-                        .then((response) => {
-                            app.usuariosLecturas = response.data.datosUsuarios;
-                            app.llenadoNovedad();
-                        }).catch((error) => {
-                            this.error = true;
-                            console.log(error)
-                        }).finally(() => {
-                            this.loading =  false;
-                        });     
-                    }
-                    else
-                    {
-                        Swal.fire({
-                            icon: 'warning',
-                            title: 'Falta infomación',
-                            text: 'Seleccione una ruta'
-                        })    
-                    }
+                    await axios.post('vue/servicios_publicos/serv-lecturas.php?action=listausuarios&ruta='+this.ruta+'&corte='+this.corte)
+                    .then((response) => {
+                        app.usuariosLecturas = response.data.datosUsuarios;
+                        app.llenadoNovedad();
+                    }).catch((error) => {
+                        this.error = true;
+                        console.log(error)
+                    }).finally(() => {
+                        this.loading =  false;
+                    });     
                 }
                 else
                 {
                     Swal.fire({
                         icon: 'warning',
                         title: 'Falta infomación',
-                        text: 'Seleccione el servicio'
-                    })
+                        text: 'Seleccione una ruta'
+                    })    
                 }
             }
             else
@@ -128,7 +117,7 @@ var app = new Vue({
                             {
                                 formData.append('lecturas[]', this.lecturaActual[i]);   
                                 formData.append('consumos[]', this.consumo[i]);
-                                formData.append('clientes[]', this.usuariosLecturas[i][7]);
+                                formData.append('clientes[]', this.usuariosLecturas[i][6]);
                             }
 
                             formData.append("corte", this.corte);
