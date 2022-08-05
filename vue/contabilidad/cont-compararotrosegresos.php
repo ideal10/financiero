@@ -19,6 +19,7 @@
 						if($row[6] == $unidadlocal){
 							$diferencia = $varcuenta = $vardebito = $varcredito = '';
 							$datos = array();
+							$fechaorden = date('d/m/Y',strtotime($row[1]));
 							$sqlcuen = "SELECT cuenta FROM tesobancosctas WHERE ncuentaban = '$row[2]'";
 							$rescuen = mysqli_query($linkbd,$sqlcuen);
 							$rowcuen = mysqli_fetch_row($rescuen);
@@ -37,7 +38,7 @@
 							else{$varcredito = 0;}
 							$diferencia = (float) $row[4] - ((float)$varcredito - (float)$vardebito);
 							array_push($datos, $row[0]);//0 id traslado
-							array_push($datos, $row[1]);//1 fecha traslado
+							array_push($datos, $fechaorden);//1 fecha traslado
 							array_push($datos, $row[2]);//2 cuanta banco
 							array_push($datos, $row[3]);//3 tipo traslado
 							array_push($datos, $row[4]);//4 valor
@@ -61,6 +62,7 @@
 				while($row = mysqli_fetch_row($res)){
 					$diferencia = $vardebito = $varcredito = '';
 					$datos = array();
+					$fechaorden = date('d/m/Y',strtotime($row[1]));
 					$sqlcab = "SELECT estado FROM comprobante_cab WHERE tipo_comp = '12' AND numerotipo = '$row[0]'";
 					$rescab = mysqli_query($linkbd,$sqlcab);
 					$rowcab = mysqli_fetch_row($rescab);
@@ -75,7 +77,7 @@
 					else{$varcredito = 0;}
 					$diferencia = (float) $row[4] - ((float)$varcredito - (float)$vardebito);
 					array_push($datos, $row[0]);//0 id traslado
-					array_push($datos, $row[1]);//1 fecha traslado
+					array_push($datos, $fechaorden);//1 fecha traslado
 					array_push($datos, $row[2]);//2 cuanta banco
 					array_push($datos, $row[3]);//3 cc
 					array_push($datos, $row[4]);//4 valor
