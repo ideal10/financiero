@@ -92,6 +92,43 @@
 				}
 				$out['datosproceso1'] = $datosproceso1;
 			}break;
+			case 'sel3':{
+				$datosproceso1 = array();
+				$sql = "SELECT id_pago, fecha, banco, cc, valor, concepto, estado FROM tesopagotercerosvigant WHERE fecha BETWEEN '".$_POST['fecha1']."' AND '".$_POST['fecha2']."' ORDER BY id_pago DESC";
+				$res = mysqli_query($linkbd,$sql);
+				while($row = mysqli_fetch_row($res)){
+					$diferencia = $vardebito = $varcredito = '';
+					$datos = array();
+					$fechaorden = date('d/m/Y',strtotime($row[1]));
+					$sqlcab = "SELECT estado FROM comprobante_cab WHERE tipo_comp = '15' AND numerotipo = '$row[0]'";
+					$rescab = mysqli_query($linkbd,$sqlcab);
+					$rowcab = mysqli_fetch_row($rescab);
+					if($rowcab[0] == 0){$varestadocab = 'N';}
+					else{$varestadocab = 'S';}
+					$sqlcomp = "SELECT SUM(valdebito), SUM(valcredito) FROM comprobante_det WHERE tipo_comp = '15' AND numerotipo = '$row[0]' AND cuenta = '$row[2]'";
+					$rescomp = mysqli_query($linkbd,$sqlcomp);
+					$rowcomp = mysqli_fetch_row($rescomp);
+					if($rowcomp[0] != ''){$vardebito = $rowcomp[0];}
+					else{$vardebito = 0;}
+					if($rowcomp[1] != ''){$varcredito = $rowcomp[1];}
+					else{$varcredito = 0;}
+					$diferencia = (float) $row[4] - ((float)$varcredito - (float)$vardebito);
+					array_push($datos, $row[0]);//0 id traslado
+					array_push($datos, $fechaorden);//1 fecha traslado
+					array_push($datos, $row[2]);//2 cuanta banco
+					array_push($datos, $row[3]);//3 cc
+					array_push($datos, $row[4]);//4 valor
+					array_push($datos, $row[5]);//5 concepto
+					array_push($datos, $row[6]);//6 estado egreso
+					array_push($datos, $row[2]);//7 cuenta contable
+					array_push($datos, $varestadocab);//8 estado contabilidad
+					array_push($datos, $vardebito);//9 debito
+					array_push($datos, $varcredito);//10 credito
+					array_push($datos, $diferencia);//11 diferencia
+					array_push($datosproceso1, $datos);
+				}
+				$out['datosproceso1'] = $datosproceso1;
+			}break;
 		}
 	}
 
