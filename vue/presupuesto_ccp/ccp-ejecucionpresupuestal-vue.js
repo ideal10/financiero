@@ -153,6 +153,8 @@ var app = new Vue({
 
                 formData.append("fechaIni", fechaInicial);
                 formData.append("fechaFin", fechaFinal);
+                formData.append("vigencia_ini", fecI[2]);
+                formData.append("vigencia_fin", fecF[2]);
 
                 await axios.post('vue/presupuesto_ccp/ccp-ejecucionpresupuestal-vue.php?action=presupuestoInicial',
                 formData)
