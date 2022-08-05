@@ -245,8 +245,8 @@
                         </td>
 
 						<td class="tamano01" style="width: 8%;">Unidad medida:</td>
-						<td>
-							<input type="text" name='unidadMedida' id='unidadMedida' v-model='unidadMedida' style="width: 20%; height: 30px; text-align:center;" readonly>
+						<td style="width: 8;">
+							<input type="text" name='unidadMedida' id='unidadMedida' v-model='unidadMedida' style="height: 30px; text-align:center;" readonly>
 						</td>
 					</tr>
 
@@ -262,14 +262,22 @@
 						</td>
 
 						<td class="tamano01" style="width: 10%;">Destino salida: </td>
-                        <td style="width: 15%;">
-                            <select name="destinoSalida" id="destinoSalida" v-model="destinoSalida" v-on:change="precargaCuentas" class="centrarSelect" style="width: 98%;">
+                        <td style="width: 8%;">
+                            <select name="destinoSalida" id="destinoSalida" v-model="destinoSalida" v-on:change="validaDestino" class="centrarSelect" style="width: 98%;">
 								<option class="aumentarOption" value = "AG">Gastos</option>
 								<option class="aumentarOption" value = "AC">Costos</option>
 								<option class="aumentarOption" value = "AI">Inversión</option>
 								<option class="aumentarOption" value = "AP">Propiedad, Planta y Equipo</option>
                             </select>
                         </td>
+
+						<td v-show="sector_cuentas" class="tamano01" style="width: 8%;">Sector: </td>
+						<td v-show="sector_cuentas" style="width: 20%;">
+							<select name="sector" id="sector" v-model="sector" class="centrarSelect" style="width: 98%;">
+								<option class="aumentarOption" v-for="sector in sectores" v-bind:value = "sector[1]">{{ sector[0] }}</option>
+							</select>
+						</td>
+
 					</tr>
 
 					<tr>

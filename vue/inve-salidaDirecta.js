@@ -35,6 +35,9 @@ var app = new Vue({
         articulo2: '',
         error: '',
         loading: false,
+        sector_cuentas: false,
+        sector: '',
+        sectores: [],
     },
 
     mounted: function(){
@@ -70,6 +73,7 @@ var app = new Vue({
                 
                 app.bodegas = response.data.bodegas;
                 app.centroCostos = response.data.centroCostos;
+                app.sectores = response.data.sectores;
             });
         },
 
@@ -192,29 +196,76 @@ var app = new Vue({
             
         },
 
-        ventanaCuentaContable: function() {
+        validaDestino: function() {
+    
+            if (this.cc != '') {
+
+                if (this.destinoSalida == 'AI') {
+                
+                    this.sector_cuentas = true;
+                    this.cuentaContable = '';
+                    this.cuenta = '';
+                }
+                else {
+                    this.sector_cuentas = false;
+                    this.sector = '';
+                    this.cuentaContable = '';
+                    this.cuenta = '';
+                }
+            }
+            else {
+                Swal.fire("Error", "Debe seleccionar un centro de costos", "error");
+                this.destinoSalida = '';
+            }
+            
+        },
+
+        ventanaCuentaContable: async function() {
 
             if (this.destinoSalida != '') {
-                this.showModal_cuentas = true;    
+
+                //Destino de salida gasto, costo y ppp
+                if (this.destinoSalida == 'AG' || this.destinoSalida == 'AC' || this.destinoSalida == 'AP') {
+
+                    this.loading = true;
+
+                    await axios.post('vue/inve-salidaDirecta.php?action=buscarCuentasDebito&destino='+this.destinoSalida+'&cc='+this.cc)
+                    .then((response) => {
+                        app.cuentas = response.data.cuentas;
+                    }).catch((error) => {
+                        this.error = true;
+                        console.log(error)
+                    }).finally(() => {
+                        this.loading = false;
+                        this.showModal_cuentas = true;        
+                    });  
+                }
+                   
+                //Destino de salida inversión
+                if (this.destinoSalida == 'AI') {
+
+                    if (this.sector != '') {
+
+                        this.loading = true;
+
+                        await axios.post('vue/inve-salidaDirecta.php?action=buscarCuentasDebito&destino='+this.destinoSalida+'&cc='+this.cc+'&sector='+this.sector)
+                        .then((response) => {
+                            app.cuentas = response.data.cuentas;
+                        }).catch((error) => {
+                            this.error = true;
+                            console.log(error)
+                        }).finally(() => {
+                            this.loading = false;
+                            this.showModal_cuentas = true;        
+                        });  
+                    }
+                    else {
+                        Swal.fire("Error", "Debe seleccionar un sector", "error");
+                    }
+                }
             }
             else {
                 Swal.fire("Error", "Debes seleccionar un destino de salida", "error");
-            }
-        },
-
-        precargaCuentas: async function() {
-
-            if (this.destinoSalida != '') {
-
-                await axios.post('vue/inve-salidaDirecta.php?action=buscarCuentasDebito&destino='+this.destinoSalida)
-                .then((response) => {
-                    app.cuentas = response.data.cuentas;
-                }).catch((error) => {
-                    this.error = true;
-                    console.log(error)
-                }).finally(() => {
-                    
-                });     
             }
         },
 

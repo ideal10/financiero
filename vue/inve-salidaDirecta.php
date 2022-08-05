@@ -18,6 +18,7 @@
         $bodegas = array();
         $centroCostos = array();
         $destinoSalida = array();
+        $sectores = array();
 
         $sqlBodegas = "SELECT id_cc, nombre FROM almbodegas WHERE estado = 'S'";
         $resBodegas = mysqli_query($linkbd, $sqlBodegas);
@@ -32,9 +33,17 @@
             
             array_push($centroCostos, $rowCentroCosto);
         }
+
+        $sqlSectores = "SELECT S.nombre, CS.id_cuenta FROM ccpet_cuentasectores AS CS INNER JOIN ccpetsectores AS S ON CS.id_sector = S.codigo";
+        $resSectores = mysqli_query($linkbd, $sqlSectores);
+        while ($rowSectores = mysqli_fetch_row($resSectores)) {
+
+            array_push($sectores, $rowSectores);
+        }
     
         $out['bodegas'] = $bodegas;
         $out['centroCostos'] = $centroCostos;
+        $out['sectores'] = $sectores;
     }
 
     if ($action == 'consecutivo') {
@@ -346,18 +355,39 @@
 
     if($action == 'buscarCuentasDebito') {
 
-        $cuentas = array();
-        $destino = $_GET['destino'];
         $modulo = "5";
-
-        $sqlConceptosContables = "SELECT CC.codigo, CC.nombre, CCD.cuenta FROM conceptoscontables AS CC INNER JOIN conceptoscontables_det AS CCD ON CCD.codigo = CC.codigo WHERE CC.modulo = $modulo AND CC.tipo = '$destino' AND CCD.tipo = '$destino'";
-        $resConceptosContables = mysqli_query($linkbd, $sqlConceptosContables);
-        while ($rowConceptosContables = mysqli_fetch_row($resConceptosContables)) {
-            
-            array_push($cuentas, $rowConceptosContables);
-        }
+        $destino = $_GET['destino'];
         
-        $out['cuentas'] = $cuentas;
+        if ($destino == 'AG' || $destino == 'AC' || $destino == 'AP') {
+
+            $cuentas = array();
+            $cc = $_GET['cc'];
+
+            $sqlConceptosContables = "SELECT CC.codigo, CC.nombre, CCD.cuenta FROM conceptoscontables AS CC INNER JOIN conceptoscontables_det AS CCD ON CCD.codigo = CC.codigo WHERE CC.modulo = $modulo AND CC.tipo = '$destino' AND CCD.tipo = '$destino' AND CCD.cc = '$cc' ORDER BY CCD.fechainicial DESC";
+            $resConceptosContables = mysqli_query($linkbd, $sqlConceptosContables);
+            while ($rowConceptosContables = mysqli_fetch_row($resConceptosContables)) {
+                
+                array_push($cuentas, $rowConceptosContables);
+            }
+            
+            $out['cuentas'] = $cuentas;
+        }
+
+        if ($destino == 'AI') {
+
+            $cuentas = array();
+            $sector = $_GET['sector'];
+            $cc = $_GET['cc'];
+
+            $sqlConceptosContables = "SELECT CC.codigo, CC.nombre, CCD.cuenta FROM conceptoscontables AS CC INNER JOIN conceptoscontables_det AS CCD ON CCD.codigo = CC.codigo WHERE CC.modulo = $modulo AND CC.tipo = '$destino' AND CCD.tipo = '$destino' AND CCD.cc = '$cc' AND CCD.cuenta LIKE '$sector%' ORDER BY CCD.fechainicial DESC";
+            $resConceptosContables = mysqli_query($linkbd, $sqlConceptosContables);
+            while ($rowConceptosContables = mysqli_fetch_row($resConceptosContables)) {
+                
+                array_push($cuentas, $rowConceptosContables);
+            }
+            
+            $out['cuentas'] = $cuentas;
+        }
     }
 
     if ($action == 'guardar') {
