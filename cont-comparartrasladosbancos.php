@@ -102,7 +102,7 @@
 								<td style="width:4%; font: 120% sans-serif; padding-left:5px; text-align:Center;">{{ vcinfo1[6] }}</td>
 								<td style="width:6%; font: 120% sans-serif; padding-left:5px; text-align:Center;">{{ vcinfo1[0] }}</td>
 								<td style="width:6%; font: 120% sans-serif; padding-left:5px; text-align:Center;">{{ vcinfo1[1] }}</td>
-								<td style="width:10%; font: 120% sans-serif; padding-left:5px; text-align:Center;">{{ vcinfo1[2] }}<br>({{ vcinfo1[7] }})</td>
+								<td style="width:10%; font: 120% sans-serif; padding-left:5px; text-align:Center;">{{ vcinfo1[12] }}</td>
 								<td style="width:6%; font: 120% sans-serif; padding-left:5px; text-align:Center;">{{ vcinfo1[3] }}</td>
 								<td style="font: 120% sans-serif; padding-left:5px; text-align:justify;">{{ vcinfo1[5] }}</td>
 								<td style="width:10%; font: 120% sans-serif; padding-left:5px; text-align:right;">{{ formatonumero(vcinfo1[4]) }}</td>
