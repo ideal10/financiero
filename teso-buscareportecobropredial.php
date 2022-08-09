@@ -67,7 +67,7 @@ session_start();
 				}
 				function excell()
 				{
-					document.form2.action="teso-buscapredialexcel.php";
+					document.form2.action="teso-buscareportecobropredialexcel.php";
 					//document.form2.excel.value=1;
 					document.form2.target="_BLANK";
 					document.form2.submit();
@@ -304,7 +304,12 @@ session_start();
 				}
 				
 				$idcta="'".$row[0]."'";
-				$sqlr1="select sum(valortotal) from tesocobroreporte where numresolucion='$row[16]'";
+
+				$sqlrDoc = "SELECT documento, nombrepropietario, direccion FROM tesopredios WHERE cedulacatastral = '$row[3]'";
+				$respDoc = mysql_query($sqlrDoc,$linkbd);
+				$rowDoc=mysql_fetch_row($respDoc);
+
+				$sqlr1="select sum(valortotal), MIN(vigencia), MAX(vigencia) from tesocobroreporte where numresolucion='$row[16]'";
 				$resp1 = mysql_query($sqlr1,$linkbd);
 				$row1=mysql_fetch_row($resp1);
 				$numfil="'".$filas."'";
@@ -318,8 +323,14 @@ session_start();
 					<td align='center'><img src='$p2luzcem1' title='Persuasivo' width='16' height='16'><img src='$p2luzcem2' title='Coactivo' width='16' height='16'><img src='$p2luzcem3' title='Mandamiento de Pago' width='16' height='16'></td>
 					<td><a href='teso-reportecobropredialver.php?resolucion=$row[16]'><center><img src='imagenes/buscarep.png'></center></a></td>
 				</tr>";
-				echo "<td ><input name='codcatastral[]' value='".$row[3]."' type='hidden' style='width:100%;' readonly></td>
-						<td ><input name='codigo[]' value='".$row[16]."' type='hidden' style='width:100%;' readonly></td>";
+				echo "<td >
+						<input name='vigencias[]' value='".$row1[1]."-".$row1[2]."' type='hidden' style='width:100%;' readonly>
+						<input name='codcatastral[]' value='".$row[3]."' type='hidden' style='width:100%;' readonly>
+						<input name='documento[]' value='".$rowDoc[0]."' type='hidden' style='width:100%;' readonly>
+						<input name='nombrepropietario[]' value='".$rowDoc[1]."' type='hidden' style='width:100%;' readonly>
+						<input name='direccion[]' value='".$rowDoc[2]."' type='hidden' style='width:100%;' readonly>
+						<input name='codigo[]' value='".$row[16]."' type='hidden' style='width:100%;' readonly>
+					</td>";
                 $con+=1;
                 $con+=1;
                 $aux=$iter;
