@@ -324,7 +324,8 @@ session_start();
 					<td><a href='teso-reportecobropredialver.php?resolucion=$row[16]'><center><img src='imagenes/buscarep.png'></center></a></td>
 				</tr>";
 				echo "<td >
-						<input name='vigencias[]' value='".$row1[1]."-".$row1[2]."' type='hidden' style='width:100%;' readonly>
+						<input name='vigencias1[]' value='".$row1[1]."' type='hidden' style='width:100%;' readonly>
+						<input name='vigencias2[]' value='".$row1[2]."' type='hidden' style='width:100%;' readonly>
 						<input name='codcatastral[]' value='".$row[3]."' type='hidden' style='width:100%;' readonly>
 						<input name='documento[]' value='".$rowDoc[0]."' type='hidden' style='width:100%;' readonly>
 						<input name='nombrepropietario[]' value='".$rowDoc[1]."' type='hidden' style='width:100%;' readonly>

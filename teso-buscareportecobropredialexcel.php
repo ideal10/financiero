@@ -82,7 +82,7 @@
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		
-		->setCellValueExplicit ("A$i", $_POST['vigencias'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("A$i", $_POST['vigencias1'][$x].'-'.$_POST['vigencias2'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("B$i", $_POST['codCatastral'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("C$i", $_POST['documento'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("D$i", $_POST['nombrepropietario'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
