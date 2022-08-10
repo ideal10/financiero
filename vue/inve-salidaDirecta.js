@@ -38,6 +38,12 @@ var app = new Vue({
         sector_cuentas: false,
         sector: '',
         sectores: [],
+        contrucciones: false,
+        descripcionOrdenConstruccion: '',
+        ordenContruccion: '',
+        montaje: false,
+        ordenMontaje: '',
+        descripcionOrdenMontaje: '',
     },
 
     mounted: function(){
@@ -200,17 +206,39 @@ var app = new Vue({
     
             if (this.cc != '') {
 
-                if (this.destinoSalida == 'AI') {
+                switch (this.destinoSalida) {
+                    case 'AI':
+                        this.sector_cuentas = true;
+                        this.contrucciones = false;
+                        this.montaje = false;
+                        this.cuentaContable = '';   
+                        this.cuenta = '';
+                        break;
                 
-                    this.sector_cuentas = true;
-                    this.cuentaContable = '';
-                    this.cuenta = '';
-                }
-                else {
-                    this.sector_cuentas = false;
-                    this.sector = '';
-                    this.cuentaContable = '';
-                    this.cuenta = '';
+                    case 'ACC':
+                        this.contrucciones = true;
+                        this.sector_cuentas = false;
+                        this.montaje = false;
+                        this.cuentaContable = '';
+                        this.cuenta = '';
+                        break;
+
+                    case 'AM':
+                        this.montaje = true;
+                        this.contrucciones = false;
+                        this.sector_cuentas = false;
+                        this.cuentaContable = '';
+                        this.cuenta = '';
+                        break;
+
+                    default:
+                        this.sector_cuentas = false;
+                        this.contrucciones = false,
+                        this.montaje = false,
+                        this.sector = '';
+                        this.cuentaContable = '';
+                        this.cuenta = '';
+                        break;
                 }
             }
             else {
@@ -311,6 +339,7 @@ var app = new Vue({
                 detalles.push(this.codunspsc);
                 detalles.push(this.cuentaContableArticulo);
                 this.detalleInventario.push(detalles);
+                //console.log(this.detalleInventario);
                 this.articulo = ''; 
                 this.articulo2 = '';
                 this.nombreArticulo = '';

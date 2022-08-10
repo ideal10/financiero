@@ -109,25 +109,28 @@
         }
 
         foreach ($articulosEntrada as $key => $articulo) {
-            
-            //Saldo de articulo, valor unitario 100800027
 
             $cantidadSalida = 0;
             $valorSalida = 0;
             $saldoArticulo = 0;
-
-            $posicion = array_search($articulo, $articulosSalida);
+            $codigoArticulo2 = "";
+            $codigoArticulo2 = $articulo[0];
             
-            if ($posicion != NULL) { 
+            $posicion = array_search($codigoArticulo2, array_column($articulosSalida, 0));
+
+            if ($posicion >= 0) { 
                 
                 $cantidadSalida = $articulosSalida[$posicion][1];
                 $valorSalida = $articulosSalida[$posicion][2];
             }   
-
+            else {
+                //echo "No encontro " . $codigoArticulo2 . "\n";
+            }
+            
             $saldoArticulo = $articulo[1] - $cantidadSalida;
-
+            
             if ($saldoArticulo > 0) {
-
+                
                 $datos = array();
                 $codigoarticulo = "";
                 $codigo = "";
@@ -392,6 +395,7 @@
 
     if ($action == 'guardar') {
         
+        //var_dump($_POST);
         //Nit entidad
         $sqlEntidad = "SELECT nit FROM configbasica";
         $rowEntidad = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntidad));
