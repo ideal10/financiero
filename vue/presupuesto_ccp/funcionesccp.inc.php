@@ -1,5 +1,7 @@
 <?php
-    require_once '../../comun.inc';
+    $URL = $URL_BBDD ?  '../../../comun.inc' :  '../../comun.inc';
+
+    require_once "$URL";
 
     //[rubro, fuente, vigencia, tipo_gasto, seccion_presupuestal, medio_pago, vigencia_gasto]
     /**

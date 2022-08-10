@@ -1,7 +1,9 @@
 <?php
-	require_once '../../comun.inc';
-    require '../../funciones.inc';
-    require 'funcionesccp.inc.php';
+    $URL_BBDD = true;
+	require_once '../../../comun.inc';
+    require '../../../funciones.inc';
+    //require '../../../vue/presupuesto_ccp/funcionesccp.inc.php';
+    require_once '../../../vue/presupuesto_ccp/funcionesccp.inc.php';
     session_start();
 
 	$linkbd = conectar_v7();
@@ -124,7 +126,7 @@
             array_push($cuentasCcpet, $row);
         }
 
-        $out['cuentasCcpet'] = $cuentasCcpet;
+        $out['cuentasCcpet'] = $va;
 
     }
 
@@ -159,7 +161,7 @@
 
     if($action == 'actosAdm'){
         $actosAdm = array();
-        $sqlr = "SELECT * FROM ccpetacuerdos WHERE estado='S' AND vigencia='".$_GET['vig']."' AND tipo<>'I'";
+        $sqlr = "SELECT * FROM ccpetacuerdos WHERE estado='S' AND vigencia='".$_GET['vig']."' AND tipo<>'I' AND valoradicion > 0";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
             array_push($actosAdm, $row);

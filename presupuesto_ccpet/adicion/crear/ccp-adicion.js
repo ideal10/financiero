@@ -98,8 +98,7 @@ var app = new Vue({
         },
 
         actosAdministrativos: function(){
-            
-            axios.post('vue/presupuesto_ccp/ccp-adicion.php?action=actosAdm&vig=' + this.vigencia)
+            axios.post('presupuesto_ccpet/adicion/crear/ccp-adicion.php?action=actosAdm&vig=' + this.vigencia)
             .then(
                 (response)=>{
                     this.actos_administrativo = response.data.actosAdm;
@@ -117,7 +116,7 @@ var app = new Vue({
                 }
             });
 
-            await axios.post('vue/presupuesto_ccp/ccp-adicion.php?action=cargarDet&idAcuerdo=' + this.acto_administrativo)
+            await axios.post('presupuesto_ccpet/adicion/crear/ccp-adicion.php?action=cargarDet&idAcuerdo=' + this.acto_administrativo)
             .then((response) => {
                 app.detalles = response.data.detallesAd;
                 app.totalGastos = new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(response.data.totalIng);
@@ -593,7 +592,7 @@ var app = new Vue({
 
                             formData.append("finalizar", this.checked);
                             
-                            axios.post('vue/presupuesto_ccp/ccp-adicion.php?action=guardarAd', formData)
+                            axios.post('presupuesto_ccpet/adicion/crear/ccp-adicion.php?action=guardarAd', formData)
                             .then((response) => {
                                 console.log(response.data);
                                 if(response.data.insertaBien){
@@ -697,13 +696,13 @@ var app = new Vue({
             if(this.tipo_cuenta != '-1'){
                 if(this.tipo_cuenta == 'I'){
                     app.showModal_cuentas = true;
-                    axios.post('vue/presupuesto_ccp/ccp-adicion.php?action=cargarCuentasIng')
+                    axios.post('presupuesto_ccpet/adicion/crear/ccp-adicion.php?action=cargarCuentasIng')
                         .then((response) => {
                             app.cuentasCcpet = response.data.cuentasCcpet;
                         });
                 }else{
                     app.showModal_cuentas = true;
-                    axios.post('vue/presupuesto_ccp/ccp-adicion.php?action=cargarCuentas&inicioCuenta=' + this.tiposDeGasto[this.tipoGasto-1][2])
+                    axios.post('presupuesto_ccpet/adicion/crear/ccp-adicion.php?action=cargarCuentas&inicioCuenta=' + this.tiposDeGasto[this.tipoGasto-1][2])
                         .then((response) => {
                             app.cuentasCcpet = response.data.cuentasCcpet;
                         });
@@ -832,14 +831,14 @@ var app = new Vue({
         searchMonitorCuenta: function(){
             var keywordCuenta = app.toFormData(app.searchCuenta);
             if(this.tipo_cuenta == 'I'){
-                axios.post('vue/presupuesto_ccp/ccp-adicion.php?action=filtrarCuentasIngreso', keywordCuenta)
+                axios.post('presupuesto_ccpet/adicion/crear/ccp-adicion.php?action=filtrarCuentasIngreso', keywordCuenta)
                 .then((response) => {   
                     //console.log(response.data);
                     app.cuentasCcpet = response.data.cuentasCcpet;
                     
                 });
             }else{
-                axios.post('vue/presupuesto_ccp/ccp-adicion.php?action=filtrarCuentas&inicioCuenta=' + this.tiposDeGasto[this.tipoGasto-1][2], keywordCuenta)
+                axios.post('presupuesto_ccpet/adicion/crear/ccp-adicion.php?action=filtrarCuentas&inicioCuenta=' + this.tiposDeGasto[this.tipoGasto-1][2], keywordCuenta)
                 .then((response) => {   
                     //console.log(response.data);
                     app.cuentasCcpet = response.data.cuentasCcpet;
@@ -853,7 +852,7 @@ var app = new Vue({
             if(this.tipoGasto != '3'){
                 if(this.cuenta != ''){
                     app.showModal_fuentes = true;
-                    axios.post('vue/presupuesto_ccp/ccp-adicion.php?action=cargarFuentes')
+                    axios.post('presupuesto_ccpet/adicion/crear/ccp-adicion.php?action=cargarFuentes')
                         .then((response) => {
                             //console.log(response.data);
                             app.fuentesCuipo = response.data.fuentes;
@@ -871,7 +870,7 @@ var app = new Vue({
                 if(this.codProyecto != '' && this.programatico != ''){
                     app.showModal_fuentes = true;
                     
-                    axios.post('vue/presupuesto_ccp/ccp-adicion.php?action=cargarFuentes')
+                    axios.post('presupuesto_ccpet/adicion/crear/ccp-adicion.php?action=cargarFuentes')
                         .then((response) => {
                             //console.log(response.data);
                             app.fuentesCuipo = response.data.fuentes;
@@ -984,7 +983,7 @@ var app = new Vue({
         ventanaProgramatico: function(){
             if(this.codProyecto != ''){
                 app.showModal_programatico = true;
-                axios.post('vue/presupuesto_ccp/ccp-adicion.php?action=cargarProgramaticos&proyecto=' + this.codProyecto)
+                axios.post('presupuesto_ccpet/adicion/crear/ccp-adicion.php?action=cargarProgramaticos&proyecto=' + this.codProyecto)
                 .then((response) => {
                     app.programaticos = response.data.programaticos;
                 });
