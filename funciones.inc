@@ -1,924 +1,795 @@
 <?php
-
-$host= $_SERVER["HTTP_HOST"];
-$url= $_SERVER["REQUEST_URI"];
-$url2 =$_SERVER["PHP_SELF"];
-
-//include "comun.inc";
+	$host= $_SERVER["HTTP_HOST"];
+	$url= $_SERVER["REQUEST_URI"];
+	$url2 =$_SERVER["PHP_SELF"];
 //****** BLOQUEOS USUARIO Y PERIODOS
-function generaSuperavit($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2){
-	global $linkbd;
-	$query="SELECT SUM(psd.valor) FROM pptosuperavit ps, pptosuperavit_detalle psd WHERE psd.cuenta='$cuenta' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2' GROUP BY psd.cuenta";
-	$result=mysql_query($query,$linkbd);
-	$row=mysql_fetch_row($result);
-	return $row[0];
-}
-function generaReporteIngresos($numCuenta,$vigencia,$fechaf,$fechaf2,$agregado = ''){
-	$ejecucionxcuenta=Array();
-	global $linkbd;
-	$queryPresupuesto="SELECT valor,vigencia FROM pptocuentaspptoinicial WHERE cuenta='$numCuenta' AND vigencia=$vigencia";
-
-	$result=mysql_query($queryPresupuesto, $linkbd);
-
-				while($row=mysql_fetch_array($result)){
-
-					$presuDefinitivo+=$row[0];
-				 }
-
-				$ejecucionxcuenta[0]=$presuDefinitivo;
-
-			$queryAdiciones="SELECT SUM(pad.valor),pad.id_adicion,pa.fecha FROM pptoadiciones pad,pptoacuerdos pa WHERE pad.cuenta='$numCuenta' AND pad.vigencia=$vigencia AND pa.id_acuerdo=pad.id_acuerdo AND pad.id_acuerdo>0 AND NOT(pa.estado='N') AND pad.tipomovimiento<>'S' AND  pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY cuenta";
-
-			$result=mysql_query($queryAdiciones, $linkbd);
-			$totentAdicion=0.0;
-			$totsalAdicion=0.0;
-				if(mysql_num_rows($result)!=0){
-					while($row=mysql_fetch_array($result)){
-					$presuDefinitivo+=$row[0];
-					$totentAdicion+=$row[0];
-					$totsalAdicion+=0.0;
-				}
-				}
-	$ejecucionxcuenta[1]=$totentAdicion;
-
-
-
-				$queryReducciones="SELECT SUM(pr.valor),pr.id_reduccion,pa.fecha FROM pptoreducciones pr,pptoacuerdos pa WHERE pr.cuenta='$numCuenta' AND pr.vigencia=$vigencia AND pr.id_acuerdo=pa.id_acuerdo AND pr.id_acuerdo>0 AND NOT(pa.estado='N') AND pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY pr.cuenta";
-
-				$result=mysql_query($queryReducciones, $linkbd);
-				$totentReduccion=0.0;
-				$totsalReduccion=0.0;
-				if(mysql_num_rows($result)!=0){
-					while($row=mysql_fetch_array($result)){
-					$presuDefinitivo-=$row[0];
-					$totentReduccion+=$row[0];
-					$totsalReduccion+=0.0;
-				}
-			}
-	$queryDispo="SELECT SUM(pad.valor),pad.id_adicion,pa.fecha FROM pptoadiciones pad,pptoacuerdos pa WHERE pad.cuenta='$numCuenta' AND pad.vigencia=$vigencia AND pa.id_acuerdo=pad.id_acuerdo AND pad.id_acuerdo>0 AND NOT(pa.estado='N') AND pad.tipomovimiento='S' AND  pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY cuenta";
-
-			$result=mysql_query($queryDispo, $linkbd);
-			$totentDisponibilidad=0.0;
-				if(mysql_num_rows($result)!=0){
-					while($row=mysql_fetch_array($result)){
-					$presuDefinitivo+=$row[0];
-					$totentDisponibilidad+=$row[0];
-				}
-			}
-
-	$supertavitdef=generaSuperavit($numCuenta,$vigencia,$vigencia,$fechaf,$fechaf2);
-	$ejecucionxcuenta[2]=$totentReduccion;
-	$presuDefinitivoSalida=$valCDP+$presuSalida;
-	$ejecucionxcuenta[3]=$presuDefinitivo;
-	$nuevafecha = strtotime ( '-1 day' , strtotime ( $fechaf ) ) ;
-	$nuevafecha = date ( 'Y-m-j' , $nuevafecha );
-	$ejecucionxcuenta[4]=generaRecaudo($numCuenta,$vigencia,$vigencia,$vigencia."-01-01",$nuevafecha);
-	$ejecucionxcuenta[5]=generaRecaudo($numCuenta,$vigencia,$vigencia,$fechaf,$fechaf2);
-	$ejecucionxcuenta[6]=$ejecucionxcuenta[4]+$ejecucionxcuenta[5];
-	$ejecucionxcuenta[7]=$supertavitdef;
-	$ejecucionxcuenta[8]=$totentDisponibilidad;
-	if($agregado=="S")
-	{
-		$arreglo=generaReporteExternoIngreso($numCuenta,$vigencia,$fechaf,$fechaf2);
-		$ejecucionxcuenta[0]+=$arreglo[0];  //INICIAL
-		$ejecucionxcuenta[1]+=$arreglo[1];  //ADICION
-		$ejecucionxcuenta[2]+=$arreglo[2];  //REDUCCION
+	function generaSuperavit($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$query = "SELECT SUM(psd.valor) FROM pptosuperavit ps, pptosuperavit_detalle psd WHERE psd.cuenta='$cuenta' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2' GROUP BY psd.cuenta";
+		$result = mysqli_query($linkbd,$query);
+		$row = mysqli_fetch_row($result);
+		return $row[0];
 	}
-
-	return $ejecucionxcuenta;
-
-	}
-
-function generaRecaudo($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2){
-	global $linkbd;
-	//////////////////////////////// YA!!
-	$queryreccaja="SELECT SUM(prc.valor) FROM pptorecibocajappto prc,tesoreciboscaja trc WHERE prc.cuenta='$cuenta' AND prc.vigencia=$vigencia AND trc.id_recibos=prc.idrecibo AND NOT(trc.estado='N' OR trc.estado='R') AND NOT(prc.tipo='R' OR prc.tipo='P') AND trc.fecha between '$fechaf' AND '$fechaf2' GROUP BY prc.cuenta";
-	$result=mysql_query($queryreccaja,$linkbd);
-	$row=mysql_fetch_row($result);
-	$totreccaja=$row[0];
-	////////////////////////////////// YA!!
-	$queryregalias="SELECT SUM(prd.valor) FROM pptoregalias_cab prc ,pptoregalias_det prd WHERE prc.codigo=prd.codigo AND prc.estado='S' AND prc.fecha between '$fechaf' AND '$fechaf2' AND prc.vigencia='$vigencia' AND prc.tipo_mov='101' AND prd.rubro='$cuenta' GROUP BY prd.rubro ";
-	$result=mysql_query($queryregalias,$linkbd);
-	$row=mysql_fetch_row($result);
-	$totregalias=$row[0];
-	////////////////////////////////// YA!!
-	$querysinreccaja="SELECT SUM(psrc.valor) FROM pptosinrecibocajappto psrc,tesosinreciboscaja tsrc WHERE psrc.cuenta='$cuenta' AND psrc.vigencia=$vigencia AND tsrc.id_recibos=psrc.idrecibo AND NOT(tsrc.estado='N' OR tsrc.estado='R') AND tsrc.fecha between '$fechaf' AND '$fechaf2' GROUP BY psrc.cuenta";
-
-	$result=mysql_query($querysinreccaja,$linkbd);
-	$row=mysql_fetch_row($result);
-	$totsinreccaja=$row[0];
-	/////////////////////////////// YA!!
-	$queryingssf="SELECT SUM(pissf.valor) FROM pptoingssf pissf,tesossfingreso_cab tissf WHERE pissf.cuenta='$cuenta' AND pissf.vigencia=$vigencia AND pissf.idrecibo=tissf.id_recaudo AND NOT(tissf.estado='N' OR tissf.estado='R') AND tissf.vigencia=$vigencia AND tissf.fecha between '$fechaf' AND '$fechaf2' GROUP BY pissf.cuenta";
-	$result=mysql_query($queryingssf,$linkbd);
-	$row=mysql_fetch_row($result);
-	$totingssf=$row[0];
-	/////////////////////// YA!!
-	$querynotasban="SELECT SUM(pnb.valor) FROM pptonotasbanppto pnb,tesonotasbancarias_cab tnp WHERE pnb.cuenta='$cuenta' AND pnb.vigencia=$vigencia AND tnp.id_comp=pnb.idrecibo AND NOT(tnp.estado='R' OR tnp.estado='N')  AND tnp.vigencia=$vigencia AND tnp.fecha between '$fechaf' AND '$fechaf2' GROUP BY pnb.cuenta";
-	$result=mysql_query($querynotasban,$linkbd);
-	$row=mysql_fetch_row($result);
-	$totnotasban=$row[0];
-	/////////////////////// YA!!
-	$queryrecatrans="SELECT SUM(pitp.valor) FROM pptoingtranppto pitp,tesorecaudotransferencia titp WHERE pitp.cuenta='$cuenta' AND pitp.vigencia=$vigencia AND pitp.idrecibo=titp.id_recaudo AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$fechaf' AND '$fechaf2' GROUP BY pitp.cuenta";
-	$result=mysql_query($queryrecatrans,$linkbd);
-	$row=mysql_fetch_row($result);
-	$totrecatrans=$row[0];
-	/////////////////////// YA!!
-	$queryrecatrans="SELECT SUM(pitp.valor) FROM pptoingtranpptosgr pitp,tesorecaudotransferenciasgr titp WHERE pitp.cuenta='$cuenta' AND pitp.vigencia=$vigencia AND pitp.idrecibo=titp.id_recaudo AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$fechaf' AND '$fechaf2' GROUP BY pitp.cuenta";
-	$result=mysql_query($queryrecatrans,$linkbd);
-	$row=mysql_fetch_row($result);
-	$totrecatransgr=$row[0];
-	////////////////////// YA!!
-	$queryretencionE="SELECT SUM(prc.valor) FROM pptoretencionpago prc,tesoegresos trc WHERE prc.cuenta='$cuenta' AND prc.vigencia=$vigencia AND trc.id_egreso=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaf' AND '$fechaf2' AND trc.tipo_mov='201' AND prc.tipo='egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso=trc.id_egreso  AND tra.tipo_mov='401') GROUP BY prc.cuenta";
-	$result=mysql_query($queryretencionE,$linkbd);
-	$row=mysql_fetch_row($result);
-	$totretencionEgre=$row[0];
-	///////////////////// YA!!
-	$queryretencionO="SELECT SUM(prc.valor) FROM pptoretencionpago prc,tesoordenpago trc WHERE prc.cuenta='$cuenta' AND prc.vigencia=$vigencia AND trc.id_orden=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaf' AND '$fechaf2' AND trc.tipo_mov='201' AND prc.tipo='orden' AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden=trc.id_orden  AND tca.tipo_mov='401') GROUP BY prc.cuenta";
-	$result=mysql_query($queryretencionO,$linkbd);
-	$row=mysql_fetch_row($result);
-	$totretencionOrden=$row[0];
-	//////////////////// YA!!
-	$querysuperavit="SELECT SUM(psd.valor) FROM pptosuperavit ps, pptosuperavit_detalle psd WHERE psd.cuenta='$cuenta' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2' GROUP BY psd.cuenta";
-	$result=mysql_query($querysuperavit,$linkbd);
-	$row=mysql_fetch_row($result);
-	$totsuperavit=$row[0];
-	/////////////////////// YA!
-	$querysuperavit="SELECT SUM(psd.valor) FROM pptoreservas ps, pptoreservas_det psd WHERE psd.cuenta='$cuenta' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2' GROUP BY psd.cuenta";
-	$result=mysql_query($querysuperavit,$linkbd);
-	$row=mysql_fetch_row($result);
-	$totreservas=$row[0];
-	/////////////////////// YA!
-	$querysuperavit="SELECT SUM(psd.valor) FROM pptoingresopresupuesto ps, pptoingresopresupuesto_det psd WHERE psd.cuenta='$cuenta' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2' GROUP BY psd.cuenta";
-	$result=mysql_query($querysuperavit,$linkbd);
-	$row=mysql_fetch_row($result);
-	$totingresopresupuesto=$row[0];
-	//////////////////////// YA!
-	$querysp="select sum(TB2.valor) from tesosinreciboscajasp TB1,pptosinrecibocajaspppto TB2 WHERE TB1.id_recibos=TB2.idrecibo AND TB1.estado='S' AND TB2.cuenta='$cuenta' AND TB2.vigencia=$vigencia AND TB1.vigencia=TB2.vigencia AND TB1.fecha between '$fechaf' AND '$fechaf2'  GROUP BY TB2.cuenta";
-	//echo $querysp;
-	$result=mysql_query($querysp,$linkbd);
-	$row=mysql_fetch_row($result);
-	$totsp=$row[0];
-	//////////////////// YA!
-	$queryrsp="SELECT SUM( servreciboscaja_det.valor ) FROM servreciboscaja_det, servreciboscaja WHERE servreciboscaja.estado =  'S' AND servreciboscaja.id_recibos = servreciboscaja_det.id_recibos AND servreciboscaja.vigencia =  $vigencia AND servreciboscaja_det.cuentapres =  '$cuenta' AND servreciboscaja.fecha BETWEEN  '$fechaf' AND  '$fechaf2' ";
-	$result=mysql_query($queryrsp,$linkbd);
-	$row=mysql_fetch_row($result);
-	$totrsp=$row[0];
-
-	$arreglo=generaReporteExternoIngreso($cuenta,$vigencia,$fechaf,$fechaf2);
-	$valorRecaudadoEntidadExterna = $arreglo[3]; 
-
-	$total=$totreccaja+$totsinreccaja+$totingssf+$totnotasban+$totrecatrans+$totrecatransgr+$totretencionEgre+$totsuperavit+$totretencionOrden+$totsp+$totrsp+$totregalias+$totreservas + $totingresopresupuesto + $valorRecaudadoEntidadExterna;
-	return $total;
-	}
-function generaRecaudoCcpet($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2, $fuente = '%', $productoServicio = '%',  $medioPagoTranferencia = '', $seccion_presupuestal = '%')
-{
-	global $linkbd;
-	//////////////////////////////// YA!!
-	$queryreccaja="SELECT SUM(prc.valor) FROM pptorecibocajappto prc,tesoreciboscaja trc WHERE prc.cuenta LIKE '$cuenta%' AND prc.vigencia=$vigencia AND trc.id_recibos=prc.idrecibo AND NOT(trc.estado='N' OR trc.estado='R') AND NOT(prc.tipo='R' OR prc.tipo='P') AND trc.fecha between '$fechaf' AND '$fechaf2' AND prc.fuente LIKE '$fuente' AND prc.productoservicio LIKE '$productoServicio'";
-	$result=mysqli_query($linkbd, $queryreccaja);
-	$row=mysqli_fetch_row($result);
-	$totreccaja=$row[0];
-	////////////////////////////////// YA!!
-	$querysinreccaja="SELECT SUM(psrc.valor) FROM pptosinrecibocajappto psrc,tesosinreciboscaja tsrc WHERE psrc.cuenta LIKE '$cuenta%' AND psrc.vigencia=$vigencia AND tsrc.id_recibos=psrc.idrecibo AND NOT(tsrc.estado='N' OR tsrc.estado='R') AND tsrc.fecha between '$fechaf' AND '$fechaf2' AND psrc.fuente LIKE '$fuente' AND psrc.productoservicio LIKE '$productoServicio'";
-
-	$result=mysqli_query($linkbd, $querysinreccaja);
-	$row=mysqli_fetch_row($result);
-	$totsinreccaja=$row[0];
-	/////////////////////////////// YA!!
-	$queryingssf="SELECT SUM(pissf.valor) FROM pptoingssf pissf,tesossfingreso_cab tissf WHERE pissf.cuenta LIKE '$cuenta%' AND pissf.vigencia=$vigencia AND pissf.idrecibo=tissf.id_recaudo AND NOT(tissf.estado='N' OR tissf.estado='R') AND tissf.vigencia=$vigencia AND tissf.fecha between '$fechaf' AND '$fechaf2'";
-	$result=mysqli_query($linkbd, $queryingssf);
-	$row=mysqli_fetch_row($result);
-	$totingssf=$row[0];
-	/////////////////////// YA!!
-	$querynotasban="SELECT SUM(pnb.valor) FROM pptonotasbanppto pnb,tesonotasbancarias_cab tnp WHERE pnb.cuenta LIKE '$cuenta%' AND pnb.vigencia=$vigencia AND tnp.id_comp=pnb.idrecibo AND NOT(tnp.estado='R' OR tnp.estado='N')  AND tnp.vigencia=$vigencia AND tnp.fecha between '$fechaf' AND '$fechaf2' ";
-	$result=mysqli_query($linkbd, $querynotasban);
-	$row=mysqli_fetch_row($result);
-	$totnotasban=$row[0];
-	/////////////////////// YA!!
-	$critMedio = '';
-	if($medioPagoTranferencia != '')
-	{
-		$medioP = 0;
-		if($medioPagoTranferencia == 'SSF'){
-			$medioP = 1;
-			$critMedio = "AND titp.mediopago NOT LIKE '%$medioP'";
-		}else{
-			$medioP = 1;
-			$critMedio = "AND titp.mediopago LIKE '%$medioP'";
+	function generaReporteIngresos($numCuenta,$vigencia,$fechaf,$fechaf2,$agregado = ''){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$ejecucionxcuenta = Array();
+		$valCDP = $presuSalida = $presuDefinitivo = 0;
+		$queryPresupuesto = "SELECT valor,vigencia FROM pptocuentaspptoinicial WHERE cuenta='$numCuenta' AND vigencia=$vigencia";
+		$result = mysqli_query($linkbd,$queryPresupuesto);
+		while($row=mysqli_fetch_array($result)){
+			$presuDefinitivo+= $row[0];
 		}
-		
+		$ejecucionxcuenta[0] = $presuDefinitivo;
+		$queryAdiciones="SELECT SUM(pad.valor),pad.id_adicion,pa.fecha FROM pptoadiciones pad,pptoacuerdos pa WHERE pad.cuenta='$numCuenta' AND pad.vigencia=$vigencia AND pa.id_acuerdo=pad.id_acuerdo AND pad.id_acuerdo>0 AND NOT(pa.estado='N') AND pad.tipomovimiento<>'S' AND  pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY cuenta";
+		$result = mysqli_query($linkbd,$queryAdiciones);
+		$totentAdicion = 0.0;
+		$totsalAdicion = 0.0;
+		if(mysqli_num_rows($result) != 0){
+			while($row = mysqli_fetch_array($result)){
+				$presuDefinitivo+= $row[0];
+				$totentAdicion+= $row[0];
+				$totsalAdicion+= 0.0;
+			}
+		}
+		$ejecucionxcuenta[1] = $totentAdicion;
+		$queryReducciones="SELECT SUM(pr.valor),pr.id_reduccion,pa.fecha FROM pptoreducciones pr,pptoacuerdos pa WHERE pr.cuenta='$numCuenta' AND pr.vigencia=$vigencia AND pr.id_acuerdo=pa.id_acuerdo AND pr.id_acuerdo>0 AND NOT(pa.estado='N') AND pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY pr.cuenta";
+		$result = mysqli_query($linkbd,$queryReducciones);
+		$totentReduccion = 0.0;
+		$totsalReduccion = 0.0;
+		if(mysqli_num_rows($result) != 0){
+			while($row = mysqli_fetch_array($result)){
+				$presuDefinitivo-= $row[0];
+				$totentReduccion+= $row[0];
+				$totsalReduccion+= 0.0;
+			}
+		}
+		$queryDispo="SELECT SUM(pad.valor),pad.id_adicion,pa.fecha FROM pptoadiciones pad,pptoacuerdos pa WHERE pad.cuenta='$numCuenta' AND pad.vigencia=$vigencia AND pa.id_acuerdo=pad.id_acuerdo AND pad.id_acuerdo>0 AND NOT(pa.estado='N') AND pad.tipomovimiento='S' AND  pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY cuenta";
+		$result = mysqli_query($linkbd,$queryDispo);
+		$totentDisponibilidad = 0.0;
+		if(mysqli_num_rows($result) != 0){
+			while($row = mysqli_fetch_array($result)){
+				$presuDefinitivo+= $row[0];
+				$totentDisponibilidad+= $row[0];
+			}
+		}
+		$supertavitdef = generaSuperavit($numCuenta,$vigencia,$vigencia,$fechaf,$fechaf2);
+		$ejecucionxcuenta[2] = $totentReduccion;
+		$presuDefinitivoSalida = $valCDP + $presuSalida;
+		$ejecucionxcuenta[3] = $presuDefinitivo;
+		$nuevafecha = strtotime ( '-1 day' , strtotime ( $fechaf ) ) ;
+		$nuevafecha = date ( 'Y-m-j' , $nuevafecha );
+		$ejecucionxcuenta[4] = generaRecaudo($numCuenta,$vigencia,$vigencia,$vigencia."-01-01",$nuevafecha);
+		$ejecucionxcuenta[5] = generaRecaudo($numCuenta,$vigencia,$vigencia,$fechaf,$fechaf2);
+		$ejecucionxcuenta[6] = $ejecucionxcuenta[4]+$ejecucionxcuenta[5];
+		$ejecucionxcuenta[7] = $supertavitdef;
+		$ejecucionxcuenta[8] = $totentDisponibilidad;
+		if($agregado == "S"){
+			$arreglo = generaReporteExternoIngreso($numCuenta,$vigencia,$fechaf,$fechaf2);
+			$ejecucionxcuenta[0]+= $arreglo[0];  //INICIAL
+			$ejecucionxcuenta[1]+= $arreglo[1];  //ADICION
+			$ejecucionxcuenta[2]+= $arreglo[2];  //REDUCCION
+		}
+		return $ejecucionxcuenta;
 	}
-	$queryrecatrans="SELECT SUM(pitp.valor) FROM pptoingtranppto pitp,tesorecaudotransferencia titp WHERE pitp.cuenta LIKE '$cuenta%' AND pitp.vigencia=$vigencia AND pitp.idrecibo=titp.id_recaudo AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$fechaf' AND '$fechaf2' AND pitp.fuente LIKE '$fuente' AND pitp.productoservicio LIKE '$productoServicio' $critMedio";
-	$result=mysqli_query($linkbd, $queryrecatrans);//echo $queryrecatrans."<br><br>";
-	$row=mysqli_fetch_row($result);
-	$totrecatrans=$row[0];
-	/////////////////////// YA!!
-	$queryrecatrans="SELECT SUM(pitp.valor) FROM pptoingtranpptosgr pitp,tesorecaudotransferenciasgr titp WHERE pitp.cuenta LIKE '$cuenta%' AND pitp.vigencia=$vigencia AND pitp.idrecibo=titp.id_recaudo AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$fechaf' AND '$fechaf2' ";
-	$result=mysqli_query($linkbd, $queryrecatrans);
-	$row=mysqli_fetch_row($result);
-	$totrecatransgr=$row[0];
-	////////////////////// YA!!
-	$queryretencionE="SELECT SUM(prc.valor) FROM pptoretencionpago prc,tesoegresos trc WHERE prc.cuenta LIKE '$cuenta%' AND prc.vigencia=$vigencia AND trc.id_egreso=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaf' AND '$fechaf2' AND trc.tipo_mov='201' AND prc.tipo='egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso=trc.id_egreso  AND tra.tipo_mov='401') AND prc.fuente LIKE '$fuente' AND prc.productoservicio LIKE '$productoServicio'";
-	$result=mysqli_query($linkbd, $queryretencionE);
-	$row=mysqli_fetch_row($result);
-	$totretencionEgre=$row[0];
-	///////////////////// YA!!
-	$queryretencionO="SELECT SUM(prc.valor) FROM pptoretencionpago prc,tesoordenpago trc WHERE prc.cuenta LIKE '$cuenta%' AND prc.vigencia=$vigencia AND trc.id_orden=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaf' AND '$fechaf2' AND trc.tipo_mov='201' AND prc.tipo='orden' AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden=trc.id_orden  AND tca.tipo_mov='401') AND prc.fuente LIKE '$fuente' AND prc.productoservicio LIKE '$productoServicio'";
-	$result=mysqli_query($linkbd, $queryretencionO);
-	$row=mysqli_fetch_row($result);
-	$totretencionOrden=$row[0];
-	//////////////////// YA!!
-	$querysuperavit="SELECT SUM(psd.valor) FROM pptosuperavit ps, pptosuperavit_detalle psd WHERE psd.cuenta LIKE '$cuenta%' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2' ";
-	$result=mysqli_query($linkbd, $querysuperavit);
-	$row=mysqli_fetch_row($result);
-	$totsuperavit=$row[0];
-	/////////////////////// YA!
-	$querysuperavit="SELECT SUM(psd.valor) FROM pptoreservas ps, pptoreservas_det psd WHERE psd.cuenta LIKE '$cuenta%' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2' ";
-	$result=mysqli_query($linkbd, $querysuperavit);
-	$row=mysqli_fetch_row($result);
-	$totreservas=$row[0];
-	
-	$querysuperavit="SELECT SUM(psd.valor) FROM pptoingresopresupuesto ps, pptoingresopresupuesto_det psd WHERE psd.cuenta LIKE '$cuenta%' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2'";
-	$result=mysqli_query($linkbd, $querysuperavit);
-	$row=mysqli_fetch_row($result);
-	$totingresopresupuesto=$row[0];
-	//////////////////////// YA!
-
-	$crit_Medio = '';
-	if(medioPagoTranferencia != '')
-	{
-		$crit_Medio = "AND TB2.medio_pago LIKE '%$medioPagoTranferencia'";
+	function generaRecaudo($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		//////////////////////////////// YA!!
+		$queryreccaja = "SELECT SUM(prc.valor) FROM pptorecibocajappto prc,tesoreciboscaja trc WHERE prc.cuenta='$cuenta' AND prc.vigencia=$vigencia AND trc.id_recibos=prc.idrecibo AND NOT(trc.estado='N' OR trc.estado='R') AND NOT(prc.tipo='R' OR prc.tipo='P') AND trc.fecha between '$fechaf' AND '$fechaf2' GROUP BY prc.cuenta";
+		$result = mysqli_query($linkbd,$queryreccaja);
+		$row = mysqli_fetch_row($result);
+		$totreccaja = $row[0];
+		////////////////////////////////// YA!!
+		$queryregalias = "SELECT SUM(prd.valor) FROM pptoregalias_cab prc ,pptoregalias_det prd WHERE prc.codigo=prd.codigo AND prc.estado='S' AND prc.fecha between '$fechaf' AND '$fechaf2' AND prc.vigencia='$vigencia' AND prc.tipo_mov='101' AND prd.rubro='$cuenta' GROUP BY prd.rubro ";
+		$result = mysqli_query($linkbd,$queryregalias);
+		$row = mysqli_fetch_row($result);
+		$totregalias = $row[0];
+		////////////////////////////////// YA!!
+		$querysinreccaja = "SELECT SUM(psrc.valor) FROM pptosinrecibocajappto psrc,tesosinreciboscaja tsrc WHERE psrc.cuenta='$cuenta' AND psrc.vigencia=$vigencia AND tsrc.id_recibos=psrc.idrecibo AND NOT(tsrc.estado='N' OR tsrc.estado='R') AND tsrc.fecha between '$fechaf' AND '$fechaf2' GROUP BY psrc.cuenta";
+		$result = mysqli_query($linkbd,$querysinreccaja);
+		$row = mysqli_fetch_row($result);
+		$totsinreccaja = $row[0];
+		/////////////////////////////// YA!!
+		$queryingssf = "SELECT SUM(pissf.valor) FROM pptoingssf pissf,tesossfingreso_cab tissf WHERE pissf.cuenta='$cuenta' AND pissf.vigencia=$vigencia AND pissf.idrecibo=tissf.id_recaudo AND NOT(tissf.estado='N' OR tissf.estado='R') AND tissf.vigencia=$vigencia AND tissf.fecha between '$fechaf' AND '$fechaf2' GROUP BY pissf.cuenta";
+		$result = mysqli_query($linkbd,$queryingssf);
+		$row = mysqli_fetch_row($result);
+		$totingssf = $row[0];
+		/////////////////////// YA!!
+		$querynotasban = "SELECT SUM(pnb.valor) FROM pptonotasbanppto pnb,tesonotasbancarias_cab tnp WHERE pnb.cuenta='$cuenta' AND pnb.vigencia=$vigencia AND tnp.id_comp=pnb.idrecibo AND NOT(tnp.estado='R' OR tnp.estado='N')  AND tnp.vigencia=$vigencia AND tnp.fecha between '$fechaf' AND '$fechaf2' GROUP BY pnb.cuenta";
+		$result = mysqli_query($linkbd,$querynotasban);
+		$row = mysqli_fetch_row($result);
+		$totnotasban = $row[0];
+		/////////////////////// YA!!
+		$queryrecatrans = "SELECT SUM(pitp.valor) FROM pptoingtranppto pitp,tesorecaudotransferencia titp WHERE pitp.cuenta='$cuenta' AND pitp.vigencia=$vigencia AND pitp.idrecibo=titp.id_recaudo AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$fechaf' AND '$fechaf2' GROUP BY pitp.cuenta";
+		$result = mysqli_query($linkbd,$queryrecatrans);
+		$row = mysqli_fetch_row($result);
+		$totrecatrans = $row[0];
+		/////////////////////// YA!!
+		$queryrecatrans = "SELECT SUM(pitp.valor) FROM pptoingtranpptosgr pitp,tesorecaudotransferenciasgr titp WHERE pitp.cuenta='$cuenta' AND pitp.vigencia=$vigencia AND pitp.idrecibo=titp.id_recaudo AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$fechaf' AND '$fechaf2' GROUP BY pitp.cuenta";
+		$result = mysqli_query($linkbd,$queryrecatrans);
+		$row = mysqli_fetch_row($result);
+		$totrecatransgr = $row[0];
+		////////////////////// YA!!
+		$queryretencionE = "SELECT SUM(prc.valor) FROM pptoretencionpago prc,tesoegresos trc WHERE prc.cuenta='$cuenta' AND prc.vigencia=$vigencia AND trc.id_egreso=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaf' AND '$fechaf2' AND trc.tipo_mov='201' AND prc.tipo='egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso=trc.id_egreso  AND tra.tipo_mov='401') GROUP BY prc.cuenta";
+		$result = mysqli_query($linkbd,$queryretencionE);
+		$row = mysqli_fetch_row($result);
+		$totretencionEgre = $row[0];
+		///////////////////// YA!!
+		$queryretencionO = "SELECT SUM(prc.valor) FROM pptoretencionpago prc,tesoordenpago trc WHERE prc.cuenta='$cuenta' AND prc.vigencia=$vigencia AND trc.id_orden=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaf' AND '$fechaf2' AND trc.tipo_mov='201' AND prc.tipo='orden' AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden=trc.id_orden  AND tca.tipo_mov='401') GROUP BY prc.cuenta";
+		$result = mysqli_query($linkbd,$queryretencionO);
+		$row = mysqli_fetch_row($result);
+		$totretencionOrden=$row[0];
+		//////////////////// YA!!
+		$querysuperavit="SELECT SUM(psd.valor) FROM pptosuperavit ps, pptosuperavit_detalle psd WHERE psd.cuenta='$cuenta' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2' GROUP BY psd.cuenta";
+		$result = mysqli_query($linkbd,$querysuperavit);
+		$row = mysqli_fetch_row($result);
+		$totsuperavit = $row[0];
+		/////////////////////// YA!
+		$querysuperavit = "SELECT SUM(psd.valor) FROM pptoreservas ps, pptoreservas_det psd WHERE psd.cuenta='$cuenta' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2' GROUP BY psd.cuenta";
+		$result=mysqli_query($linkbd,$querysuperavit);
+		$row = mysqli_fetch_row($result);
+		$totreservas = $row[0];
+		/////////////////////// YA!
+		$querysuperavit = "SELECT SUM(psd.valor) FROM pptoingresopresupuesto ps, pptoingresopresupuesto_det psd WHERE psd.cuenta='$cuenta' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2' GROUP BY psd.cuenta";
+		$result = mysqli_query($linkbd,$querysuperavit);
+		$row = mysqli_fetch_row($result);
+		$totingresopresupuesto = $row[0];
+		//////////////////////// YA!
+		$querysp = "select sum(TB2.valor) from tesosinreciboscajasp TB1,pptosinrecibocajaspppto TB2 WHERE TB1.id_recibos=TB2.idrecibo AND TB1.estado='S' AND TB2.cuenta='$cuenta' AND TB2.vigencia=$vigencia AND TB1.vigencia=TB2.vigencia AND TB1.fecha between '$fechaf' AND '$fechaf2'  GROUP BY TB2.cuenta";
+		$result = mysqli_query($linkbd,$querysp);
+		$row = mysqli_fetch_row($result);
+		$totsp = $row[0];
+		//////////////////// YA!
+		$queryrsp = "SELECT SUM( servreciboscaja_det.valor ) FROM servreciboscaja_det, servreciboscaja WHERE servreciboscaja.estado =  'S' AND servreciboscaja.id_recibos = servreciboscaja_det.id_recibos AND servreciboscaja.vigencia =  $vigencia AND servreciboscaja_det.cuentapres =  '$cuenta' AND servreciboscaja.fecha BETWEEN  '$fechaf' AND  '$fechaf2' ";
+		$result = mysqli_query($linkbd,$queryrsp);
+		$row = mysqli_fetch_row($result);
+		$totrsp = $row[0];
+		$arreglo = generaReporteExternoIngreso($cuenta,$vigencia,$fechaf,$fechaf2);
+		$valorRecaudadoEntidadExterna = $arreglo[3]; 
+		$total = $totreccaja+$totsinreccaja + $totingssf + $totnotasban + $totrecatrans + $totrecatransgr + $totretencionEgre + $totsuperavit + $totretencionOrden + $totsp + $totrsp + $totregalias + $totreservas + $totingresopresupuesto + $valorRecaudadoEntidadExterna;
+		return $total;
 	}
-
-	$querysp="select sum(TB2.valor) from tesosinreciboscajasp TB1,pptosinrecibocajaspppto TB2 WHERE TB1.id_recibos=TB2.idrecibo AND TB1.estado='S' AND TB2.cuenta LIKE '$cuenta%' AND TB2.vigencia=$vigencia AND TB1.vigencia=TB2.vigencia AND TB1.fecha between '$fechaf' AND '$fechaf2' $crit_Medio";
-	//echo $querysp;
-	$result=mysqli_query($linkbd, $querysp);
-	$row=mysqli_fetch_row($result);
-	$totsp=$row[0];
-	//////////////////// YA!  fuente
-	$queryrsp="SELECT SUM( servreciboscaja_det.valor ) FROM servreciboscaja_det, servreciboscaja WHERE servreciboscaja.estado =  'S' AND servreciboscaja.id_recibos = servreciboscaja_det.id_recibos AND servreciboscaja.vigencia =  $vigencia AND servreciboscaja_det.cuentapres LIKE  '$cuenta%' AND servreciboscaja_det.fuente LIKE '$fuente' AND servreciboscaja_det.seccion_presupuestal LIKE '$seccion_presupuestal' AND servreciboscaja.fecha BETWEEN  '$fechaf' AND  '$fechaf2' ";
-	$result=mysqli_query($linkbd, $queryrsp);
-	$row=mysqli_fetch_row($result);
-	$totrsp=$row[0];
-	/////////////////////////// YA!
-
-	$queryavit = "SELECT SUM(tsad.valor) FROM tesosuperavit AS tsa, tesosuperavit_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_tesosuperavit AND tsa.vigencia = $vigencia AND tsa.fecha BETWEEN  '$fechaf' AND  '$fechaf2' AND tsad.rubro LIKE '$cuenta%' AND tsad.fuente LIKE '$fuente'";
-	$result=mysqli_query($linkbd, $queryavit);
-	$row=mysqli_fetch_row($result);
-	$totavit=$row[0];
-	///////////////////////////yaaaa!
-	$queryReservas = "SELECT SUM(tsad.valor) FROM tesoreservas AS tsa, tesoreservas_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_reserva AND tsa.vigencia = $vigencia AND tsa.fecha BETWEEN  '$fechaf' AND  '$fechaf2' AND tsad.rubro LIKE '$cuenta%' AND tsad.fuente LIKE '$fuente'";
-	$result=mysqli_query($linkbd, $queryReservas);
-	$row=mysqli_fetch_row($result);
-	$totReser=$row[0];
-
-	$arreglo=generaReporteExternoIngreso($cuenta,$vigencia,$fechaf,$fechaf2);
-	$valorRecaudadoEntidadExterna = $arreglo[3]; 
-
-	$total=$totreccaja+$totsinreccaja+$totingssf+$totnotasban+$totrecatrans+$totrecatransgr+$totretencionEgre+$totsuperavit+$totretencionOrden+$totsp+$totrsp+$totregalias+$totreservas + $totingresopresupuesto + $valorRecaudadoEntidadExterna + $totavit + $totReser;
-	return $total;
-}
-function generaReporteExterno($cuenta,$vigencia,$f1,$f2){
-global $linkbd;
-$ejecucionxcuenta=Array();
-$sql="SELECT * FROM entidadesgastos,pptocuentashomologacion WHERE entidadesgastos.vigencia='$vigencia' AND pptocuentashomologacion.cuentacentral='$cuenta' AND pptocuentashomologacion.cuentaexterna=entidadesgastos.cuenta  AND pptocuentashomologacion.vigencia='$vigencia' AND entidadesgastos.trimestre=(SELECT MAX(ent.trimestre) FROM  entidadesgastos ent WHERE ent.vigencia='$vigencia' ) AND entidadesgastos.fecha between '$f1' AND '$f2' AND pptocuentashomologacion.unidad=entidadesgastos.unidad";
-$res=mysql_query($sql,$linkbd);
-while ($row = mysql_fetch_row($res)){
-	$ejecucionxcuenta[0]=$row[2];  //Inicial
-	$ejecucionxcuenta[1]=$row[3];  //Adicion
-	$ejecucionxcuenta[2]=$row[4];  //Reduccion
-	$ejecucionxcuenta[3]=$row[5];  //Creditos
-	$ejecucionxcuenta[4]=$row[6];  //Contracredito
-	$ejecucionxcuenta[5]=$row[7];  //Definitivo
-	$ejecucionxcuenta[6]=$row[8];  //cdp
-	$ejecucionxcuenta[7]=$row[9];  //rp
-	$ejecucionxcuenta[8]=$row[10];  //cxp
-	$ejecucionxcuenta[9]=$row[11];  //compromiso en ejec.
-	$ejecucionxcuenta[10]=$row[12];  //egreso
-	$ejecucionxcuenta[11]=$row[14];  //saldo
-	$ejecucionxcuenta[12]=$row[15];  //unidad
-	$ejecucionxcuenta[13]=$row[16];  //vigencia
-	$ejecucionxcuenta[14]=$row[17];  //trimestre
-}
-return $ejecucionxcuenta;
-}
-function generaReporteExternoIngreso($cuenta,$vigencia,$f1,$f2)
-{
-	global $linkbd;
-	$ejecucionxcuenta=Array();
-	$sqlr = "SELECT * FROM entidadesing WHERE  vigencia='$vigencia' AND cuenta='$cuenta' AND trimestre=(SELECT MAX(ent.trimestre) FROM  entidadesgastos ent WHERE ent.vigencia='$vigencia' ) AND fecha between '$f1' AND '$f2'";
-	
-	$res=mysql_query($sqlr,$linkbd);
-	while ($row = mysql_fetch_row($res)){
-		$ejecucionxcuenta[0]=$row[1];  //Inicial
-		$ejecucionxcuenta[1]=$row[2];  //Adicion
-		$ejecucionxcuenta[2]=$row[4];  //Reduccion
-		$ejecucionxcuenta[3]=$row[7];  //Reduccion
+	function generaRecaudoCcpet($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2, $fuente = '%', $productoServicio = '%',  $medioPagoTranferencia = '', $seccion_presupuestal = '%'){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$totregalias = 0;
+		//////////////////////////////// YA!!
+		$queryreccaja = "SELECT SUM(prc.valor) FROM pptorecibocajappto prc,tesoreciboscaja trc WHERE prc.cuenta LIKE '$cuenta%' AND prc.vigencia=$vigencia AND trc.id_recibos=prc.idrecibo AND NOT(trc.estado='N' OR trc.estado='R') AND NOT(prc.tipo='R' OR prc.tipo='P') AND trc.fecha between '$fechaf' AND '$fechaf2' AND prc.fuente LIKE '$fuente' AND prc.productoservicio LIKE '$productoServicio'";
+		$result = mysqli_query($linkbd, $queryreccaja);
+		$row=mysqli_fetch_row($result);
+		$totreccaja=$row[0];
+		////////////////////////////////// YA!!
+		$querysinreccaja = "SELECT SUM(psrc.valor) FROM pptosinrecibocajappto psrc,tesosinreciboscaja tsrc WHERE psrc.cuenta LIKE '$cuenta%' AND psrc.vigencia=$vigencia AND tsrc.id_recibos=psrc.idrecibo AND NOT(tsrc.estado='N' OR tsrc.estado='R') AND tsrc.fecha between '$fechaf' AND '$fechaf2' AND psrc.fuente LIKE '$fuente' AND psrc.productoservicio LIKE '$productoServicio'";
+		$result = mysqli_query($linkbd, $querysinreccaja);
+		$row = mysqli_fetch_row($result);
+		$totsinreccaja=$row[0];
+		/////////////////////////////// YA!!
+		$queryingssf = "SELECT SUM(pissf.valor) FROM pptoingssf pissf,tesossfingreso_cab tissf WHERE pissf.cuenta LIKE '$cuenta%' AND pissf.vigencia=$vigencia AND pissf.idrecibo=tissf.id_recaudo AND NOT(tissf.estado='N' OR tissf.estado='R') AND tissf.vigencia=$vigencia AND tissf.fecha between '$fechaf' AND '$fechaf2'";
+		$result = mysqli_query($linkbd, $queryingssf);
+		$row = mysqli_fetch_row($result);
+		$totingssf = $row[0];
+		/////////////////////// YA!!
+		$querynotasban = "SELECT SUM(pnb.valor) FROM pptonotasbanppto pnb,tesonotasbancarias_cab tnp WHERE pnb.cuenta LIKE '$cuenta%' AND pnb.vigencia=$vigencia AND tnp.id_comp=pnb.idrecibo AND NOT(tnp.estado='R' OR tnp.estado='N')  AND tnp.vigencia=$vigencia AND tnp.fecha between '$fechaf' AND '$fechaf2' ";
+		$result = mysqli_query($linkbd, $querynotasban);
+		$row = mysqli_fetch_row($result);
+		$totnotasban = $row[0];
+		/////////////////////// YA!!
+		$critMedio = '';
+		if($medioPagoTranferencia != '')
+		{
+			$medioP = 0;
+			if($medioPagoTranferencia == 'SSF'){
+				$medioP = 1;
+				$critMedio = "AND titp.mediopago NOT LIKE '%$medioP'";
+			}
+			else{
+				$medioP = 1;
+				$critMedio = "AND titp.mediopago LIKE '%$medioP'";
+			}
+		}
+		$queryrecatrans = "SELECT SUM(pitp.valor) FROM pptoingtranppto pitp,tesorecaudotransferencia titp WHERE pitp.cuenta LIKE '$cuenta%' AND pitp.vigencia=$vigencia AND pitp.idrecibo=titp.id_recaudo AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$fechaf' AND '$fechaf2' AND pitp.fuente LIKE '$fuente' AND pitp.productoservicio LIKE '$productoServicio' $critMedio";
+		$result = mysqli_query($linkbd, $queryrecatrans);
+		$row = mysqli_fetch_row($result);
+		$totrecatrans = $row[0];
+		/////////////////////// YA!!
+		$queryrecatrans = "SELECT SUM(pitp.valor) FROM pptoingtranpptosgr pitp,tesorecaudotransferenciasgr titp WHERE pitp.cuenta LIKE '$cuenta%' AND pitp.vigencia=$vigencia AND pitp.idrecibo=titp.id_recaudo AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$fechaf' AND '$fechaf2' ";
+		$result = mysqli_query($linkbd, $queryrecatrans);
+		$row = mysqli_fetch_row($result);
+		$totrecatransgr = $row[0];
+		////////////////////// YA!!
+		$queryretencionE = "SELECT SUM(prc.valor) FROM pptoretencionpago prc,tesoegresos trc WHERE prc.cuenta LIKE '$cuenta%' AND prc.vigencia=$vigencia AND trc.id_egreso=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaf' AND '$fechaf2' AND trc.tipo_mov='201' AND prc.tipo='egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso=trc.id_egreso  AND tra.tipo_mov='401') AND prc.fuente LIKE '$fuente' AND prc.productoservicio LIKE '$productoServicio'";
+		$result = mysqli_query($linkbd, $queryretencionE);
+		$row = mysqli_fetch_row($result);
+		$totretencionEgre = $row[0];
+		///////////////////// YA!!
+		$queryretencionO = "SELECT SUM(prc.valor) FROM pptoretencionpago prc,tesoordenpago trc WHERE prc.cuenta LIKE '$cuenta%' AND prc.vigencia=$vigencia AND trc.id_orden=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaf' AND '$fechaf2' AND trc.tipo_mov='201' AND prc.tipo='orden' AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden=trc.id_orden  AND tca.tipo_mov='401') AND prc.fuente LIKE '$fuente' AND prc.productoservicio LIKE '$productoServicio'";
+		$result = mysqli_query($linkbd, $queryretencionO);
+		$row = mysqli_fetch_row($result);
+		$totretencionOrden = $row[0];
+		//////////////////// YA!!
+		$querysuperavit = "SELECT SUM(psd.valor) FROM pptosuperavit ps, pptosuperavit_detalle psd WHERE psd.cuenta LIKE '$cuenta%' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2' ";
+		$result = mysqli_query($linkbd, $querysuperavit);
+		$row = mysqli_fetch_row($result);
+		$totsuperavit = $row[0];
+		/////////////////////// YA!
+		$querysuperavit = "SELECT SUM(psd.valor) FROM pptoreservas ps, pptoreservas_det psd WHERE psd.cuenta LIKE '$cuenta%' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2' ";
+		$result = mysqli_query($linkbd, $querysuperavit);
+		$row = mysqli_fetch_row($result);
+		$totreservas = $row[0];
+		/////////////////////// YA!
+		$querysuperavit="SELECT SUM(psd.valor) FROM pptoingresopresupuesto ps, pptoingresopresupuesto_det psd WHERE psd.cuenta LIKE '$cuenta%' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2'";
+		$result = mysqli_query($linkbd, $querysuperavit);
+		$row = mysqli_fetch_row($result);
+		$totingresopresupuesto = $row[0];
+		//////////////////////// YA!
+		$crit_Medio = '';
+		if($medioPagoTranferencia != ''){
+			$crit_Medio = "AND TB2.medio_pago LIKE '%$medioPagoTranferencia'";
+		}
+		$querysp = "select sum(TB2.valor) from tesosinreciboscajasp TB1,pptosinrecibocajaspppto TB2 WHERE TB1.id_recibos=TB2.idrecibo AND TB1.estado='S' AND TB2.cuenta LIKE '$cuenta%' AND TB2.vigencia=$vigencia AND TB1.vigencia=TB2.vigencia AND TB1.fecha between '$fechaf' AND '$fechaf2' $crit_Medio";
+		$result = mysqli_query($linkbd, $querysp);
+		$row = mysqli_fetch_row($result);
+		$totsp = $row[0];
+		//////////////////// YA!  fuente
+		$queryrsp = "SELECT SUM( servreciboscaja_det.valor ) FROM servreciboscaja_det, servreciboscaja WHERE servreciboscaja.estado =  'S' AND servreciboscaja.id_recibos = servreciboscaja_det.id_recibos AND servreciboscaja.vigencia =  $vigencia AND servreciboscaja_det.cuentapres LIKE  '$cuenta%' AND servreciboscaja_det.fuente LIKE '$fuente' AND servreciboscaja_det.seccion_presupuestal LIKE '$seccion_presupuestal' AND servreciboscaja.fecha BETWEEN  '$fechaf' AND  '$fechaf2' ";
+		$result = mysqli_query($linkbd, $queryrsp);
+		$row = mysqli_fetch_row($result);
+		$totrsp = $row[0];
+		/////////////////////////// YA!
+		$queryavit = "SELECT SUM(tsad.valor) FROM tesosuperavit AS tsa, tesosuperavit_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_tesosuperavit AND tsa.vigencia = $vigencia AND tsa.fecha BETWEEN  '$fechaf' AND  '$fechaf2' AND tsad.rubro LIKE '$cuenta%' AND tsad.fuente LIKE '$fuente'";
+		$result = mysqli_query($linkbd, $queryavit);
+		$row = mysqli_fetch_row($result);
+		$totavit = $row[0];
+		///////////////////////////yaaaa!
+		$queryReservas = "SELECT SUM(tsad.valor) FROM tesoreservas AS tsa, tesoreservas_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_reserva AND tsa.vigencia = $vigencia AND tsa.fecha BETWEEN  '$fechaf' AND  '$fechaf2' AND tsad.rubro LIKE '$cuenta%' AND tsad.fuente LIKE '$fuente'";
+		$result = mysqli_query($linkbd, $queryReservas);
+		$row = mysqli_fetch_row($result);
+		$totReser = $row[0];
+		$arreglo = generaReporteExternoIngreso($cuenta,$vigencia,$fechaf,$fechaf2);
+		$valorRecaudadoEntidadExterna = $arreglo[3]; 
+		$total = $totreccaja + $totsinreccaja + $totingssf + $totnotasban + $totrecatrans + $totrecatransgr + $totretencionEgre + $totsuperavit + $totretencionOrden + $totsp + $totrsp + $totregalias + $totreservas + $totingresopresupuesto + $valorRecaudadoEntidadExterna + $totavit + $totReser;
+		return $total;
 	}
-	return $ejecucionxcuenta;
-}
-function generaReporteGastos($numCuenta,$vigencia,$fechaf,$fechaf2,$regalias,$vigenciari,$vigenciarf,$agregado){
-	global $linkbd;
-	$ejecucionxcuenta=Array();
-	global $linkbd;
-	$queryPresupuesto="SELECT valor,vigencia FROM pptocuentaspptoinicial WHERE cuenta='$numCuenta' AND vigencia=$vigencia";
-	$result=mysql_query($queryPresupuesto, $linkbd);
-
-		while($row=mysql_fetch_array($result)){
-
-			$presuDefinitivo+=$row[0];
-		 }
-
-		$ejecucionxcuenta[0]=$presuDefinitivo;
-		if($regalias=='S'){
-			$fecha1=split("-",$fechaf);
-			$fecha2=split("-",$fechaf2);
-			$fechar1=$vigenciari."-".$fecha1[1]."-".$fecha1[2];
-			$fechar2=$vigenciari."-".$fecha2[1]."-".$fecha2[2];
-			$fechar3=$vigenciarf."-".$fecha1[1]."-".$fecha1[2];
-			$fechar4=$vigenciarf."-".$fecha2[1]."-".$fecha2[2];
-			$querySalidaPresuDefi="SELECT SUM(D.valor) FROM pptocdp C, pptocdp_detalle D WHERE D.cuenta='$numCuenta' AND (D.vigencia=$vigenciari OR D.vigencia=$vigenciarf) AND D.tipo_mov='201' AND D.consvigencia=C.consvigencia AND C.tipo_mov='201' AND (C.vigencia=$vigenciari OR C.vigencia=$vigenciarf) AND NOT(D.estado='N' OR D.estado='R') GROUP BY D.cuenta";
+	function generaReporteExterno($cuenta,$vigencia,$f1,$f2){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$ejecucionxcuenta = Array();
+		$sql = "SELECT * FROM entidadesgastos,pptocuentashomologacion WHERE entidadesgastos.vigencia='$vigencia' AND pptocuentashomologacion.cuentacentral='$cuenta' AND pptocuentashomologacion.cuentaexterna=entidadesgastos.cuenta  AND pptocuentashomologacion.vigencia='$vigencia' AND entidadesgastos.trimestre=(SELECT MAX(ent.trimestre) FROM  entidadesgastos ent WHERE ent.vigencia='$vigencia' ) AND entidadesgastos.fecha between '$f1' AND '$f2' AND pptocuentashomologacion.unidad=entidadesgastos.unidad";
+		$res = mysqli_query($linkbd,$sql);
+		while ($row = mysqli_fetch_row($res)){
+			$ejecucionxcuenta[0]=$row[2];  //Inicial
+			$ejecucionxcuenta[1]=$row[3];  //Adicion
+			$ejecucionxcuenta[2]=$row[4];  //Reduccion
+			$ejecucionxcuenta[3]=$row[5];  //Creditos
+			$ejecucionxcuenta[4]=$row[6];  //Contracredito
+			$ejecucionxcuenta[5]=$row[7];  //Definitivo
+			$ejecucionxcuenta[6]=$row[8];  //cdp
+			$ejecucionxcuenta[7]=$row[9];  //rp
+			$ejecucionxcuenta[8]=$row[10];  //cxp
+			$ejecucionxcuenta[9]=$row[11];  //compromiso en ejec.
+			$ejecucionxcuenta[10]=$row[12];  //egreso
+			$ejecucionxcuenta[11]=$row[14];  //saldo
+			$ejecucionxcuenta[12]=$row[15];  //unidad
+			$ejecucionxcuenta[13]=$row[16];  //vigencia
+			$ejecucionxcuenta[14]=$row[17];  //trimestre
+		}
+		return $ejecucionxcuenta;
+	}
+	function generaReporteExternoIngreso($cuenta,$vigencia,$f1,$f2){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$ejecucionxcuenta = Array();
+		$sqlr = "SELECT * FROM entidadesing WHERE  vigencia='$vigencia' AND cuenta='$cuenta' AND trimestre=(SELECT MAX(ent.trimestre) FROM  entidadesgastos ent WHERE ent.vigencia='$vigencia' ) AND fecha between '$f1' AND '$f2'";
+		$res = mysqli_query($linkbd,$sqlr);
+		while ($row = mysqli_fetch_row($res)){
+			$ejecucionxcuenta[0]=$row[1];  //Inicial
+			$ejecucionxcuenta[1]=$row[2];  //Adicion
+			$ejecucionxcuenta[2]=$row[4];  //Reduccion
+			$ejecucionxcuenta[3]=$row[7];  //Reduccion
+		}
+		return $ejecucionxcuenta;
+	}
+	function generaReporteGastos($numCuenta,$vigencia,$fechaf,$fechaf2,$regalias,$vigenciari,$vigenciarf,$agregado){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$ejecucionxcuenta = Array();
+		$presuDefinitivo = 0;
+		$queryPresupuesto = "SELECT valor,vigencia FROM pptocuentaspptoinicial WHERE cuenta='$numCuenta' AND vigencia=$vigencia";
+		$result = mysqli_query($linkbd,$queryPresupuesto);
+		while($row = mysqli_fetch_array($result)){
+			$presuDefinitivo+= $row[0];
+		}
+		$ejecucionxcuenta[0] = $presuDefinitivo;
+		if($regalias == 'S'){
+			$fecha1 = split("-",$fechaf);
+			$fecha2 = split("-",$fechaf2);
+			$fechar1 = $vigenciari."-".$fecha1[1]."-".$fecha1[2];
+			$fechar2 = $vigenciari."-".$fecha2[1]."-".$fecha2[2];
+			$fechar3 = $vigenciarf."-".$fecha1[1]."-".$fecha1[2];
+			$fechar4 = $vigenciarf."-".$fecha2[1]."-".$fecha2[2];
+			$querySalidaPresuDefi = "SELECT SUM(D.valor) FROM pptocdp C, pptocdp_detalle D WHERE D.cuenta='$numCuenta' AND (D.vigencia=$vigenciari OR D.vigencia=$vigenciarf) AND D.tipo_mov='201' AND D.consvigencia=C.consvigencia AND C.tipo_mov='201' AND (C.vigencia=$vigenciari OR C.vigencia=$vigenciarf) AND NOT(D.estado='N' OR D.estado='R') GROUP BY D.cuenta";
 		}else{
 			$querySalidaPresuDefi="SELECT SUM(D.valor) FROM pptocdp C, pptocdp_detalle D WHERE D.cuenta='$numCuenta' AND D.vigencia=$vigencia AND D.tipo_mov='201' AND D.consvigencia=C.consvigencia AND C.tipo_mov='201' AND C.vigencia=$vigencia AND NOT(D.estado='N' OR D.estado='R') AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY D.cuenta";
 		}
-
-		$valCDP=0.0;
-		$result=mysql_query($querySalidaPresuDefi, $linkbd);
-		if(mysql_num_rows($result)!=0){
-			while($row=mysql_fetch_array($result)){
-		$valCDP=$row[0];
+		$valCDP = 0.0;
+		$result = mysqli_query($linkbd,$querySalidaPresuDefi);
+		if(mysqli_num_rows($result) != 0){
+			while($row = mysqli_fetch_array($result)){
+				$valCDP=$row[0];
 			}
 		}
-	if($regalias=='S'){
-		$fecha1=split("-",$fechaf);
-			$fecha2=split("-",$fechaf2);
-			$fechar1=$vigenciari."-".$fecha1[1]."-".$fecha1[2];
-			$fechar2=$vigenciari."-".$fecha2[1]."-".$fecha2[2];
-			$fechar3=$vigenciarf."-".$fecha1[1]."-".$fecha1[2];
-			$fechar4=$vigenciarf."-".$fecha2[1]."-".$fecha2[2];
-
-		$queryAdiciones="SELECT SUM(pad.valor),pad.id_adicion,pa.fecha FROM pptoadiciones pad,pptoacuerdos pa WHERE pad.cuenta='$numCuenta' AND (pad.vigencia=$vigenciari OR pad.vigencia=$vigenciarf) AND pa.id_acuerdo=pad.id_acuerdo AND pad.id_acuerdo>0 AND NOT(pa.estado='N') AND  pad.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY cuenta";
-	}else{
-		$queryAdiciones="SELECT SUM(pad.valor),pad.id_adicion,pa.fecha FROM pptoadiciones pad,pptoacuerdos pa WHERE pad.cuenta='$numCuenta' AND pad.vigencia=$vigencia AND pa.id_acuerdo=pad.id_acuerdo AND pad.id_acuerdo>0 AND NOT(pa.estado='N') AND  pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY cuenta";
-	}
-
-
-	$result=mysql_query($queryAdiciones, $linkbd);
-	$totentAdicion=0.0;
-	$totsalAdicion=0.0;
-		if(mysql_num_rows($result)!=0){
-			while($row=mysql_fetch_array($result)){
-			$presuDefinitivo+=$row[0];
-			$totentAdicion+=$row[0];
-			$totsalAdicion+=0.0;
+		if($regalias == 'S'){
+			$fecha1 = split("-",$fechaf);
+			$fecha2 = split("-",$fechaf2);
+			$fechar1 = $vigenciari."-".$fecha1[1]."-".$fecha1[2];
+			$fechar2 = $vigenciari."-".$fecha2[1]."-".$fecha2[2];
+			$fechar3 = $vigenciarf."-".$fecha1[1]."-".$fecha1[2];
+			$fechar4 = $vigenciarf."-".$fecha2[1]."-".$fecha2[2];
+			$queryAdiciones = "SELECT SUM(pad.valor),pad.id_adicion,pa.fecha FROM pptoadiciones pad,pptoacuerdos pa WHERE pad.cuenta='$numCuenta' AND (pad.vigencia=$vigenciari OR pad.vigencia=$vigenciarf) AND pa.id_acuerdo=pad.id_acuerdo AND pad.id_acuerdo>0 AND NOT(pa.estado='N') AND  pad.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY cuenta";
+		}else{
+			$queryAdiciones = "SELECT SUM(pad.valor),pad.id_adicion,pa.fecha FROM pptoadiciones pad,pptoacuerdos pa WHERE pad.cuenta='$numCuenta' AND pad.vigencia=$vigencia AND pa.id_acuerdo=pad.id_acuerdo AND pad.id_acuerdo>0 AND NOT(pa.estado='N') AND  pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY cuenta";
 		}
+		$result = mysqli_query($linkbd,$queryAdiciones);
+		$totentAdicion = 0.0;
+		$totsalAdicion = 0.0;
+		if(mysqli_num_rows($result) != 0){
+			while($row = mysqli_fetch_array($result)){
+				$presuDefinitivo+= $row[0];
+				$totentAdicion+= $row[0];
+				$totsalAdicion+= 0.0;
+			}
 		}
 		$ejecucionxcuenta[1]=$totentAdicion;
 		if($regalias=='S'){
-			$fecha1=split("-",$fechaf);
-			$fecha2=split("-",$fechaf2);
-			$fechar1=$vigenciari."-".$fecha1[1]."-".$fecha1[2];
-			$fechar2=$vigenciari."-".$fecha2[1]."-".$fecha2[2];
-			$fechar3=$vigenciarf."-".$fecha1[1]."-".$fecha1[2];
-			$fechar4=$vigenciarf."-".$fecha2[1]."-".$fecha2[2];
-			$queryReducciones="SELECT SUM(pr.valor),pr.id_reduccion,pa.fecha FROM pptoreducciones pr,pptoacuerdos pa WHERE pr.cuenta='$numCuenta' AND (pr.vigencia=$vigenciari OR pr.vigencia=$vigenciarf) AND pr.id_acuerdo=pa.id_acuerdo AND pr.id_acuerdo>0 AND NOT(pa.estado='N') GROUP BY pr.cuenta";
-
+			$fecha1 = split("-",$fechaf);
+			$fecha2 = split("-",$fechaf2);
+			$fechar1 = $vigenciari."-".$fecha1[1]."-".$fecha1[2];
+			$fechar2 = $vigenciari."-".$fecha2[1]."-".$fecha2[2];
+			$fechar3 = $vigenciarf."-".$fecha1[1]."-".$fecha1[2];
+			$fechar4 = $vigenciarf."-".$fecha2[1]."-".$fecha2[2];
+			$queryReducciones = "SELECT SUM(pr.valor),pr.id_reduccion,pa.fecha FROM pptoreducciones pr,pptoacuerdos pa WHERE pr.cuenta='$numCuenta' AND (pr.vigencia=$vigenciari OR pr.vigencia=$vigenciarf) AND pr.id_acuerdo=pa.id_acuerdo AND pr.id_acuerdo>0 AND NOT(pa.estado='N') GROUP BY pr.cuenta";
 		}else{
-			$queryReducciones="SELECT SUM(pr.valor),pr.id_reduccion,pa.fecha FROM pptoreducciones pr,pptoacuerdos pa WHERE pr.cuenta='$numCuenta' AND pr.vigencia=$vigencia AND pr.id_acuerdo=pa.id_acuerdo AND pr.id_acuerdo>0 AND NOT(pa.estado='N') AND pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY pr.cuenta";
-
+			$queryReducciones = "SELECT SUM(pr.valor),pr.id_reduccion,pa.fecha FROM pptoreducciones pr,pptoacuerdos pa WHERE pr.cuenta='$numCuenta' AND pr.vigencia=$vigencia AND pr.id_acuerdo=pa.id_acuerdo AND pr.id_acuerdo>0 AND NOT(pa.estado='N') AND pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY pr.cuenta";
 		}
-
-
-		$result=mysql_query($queryReducciones, $linkbd);
-		$totentReduccion=0.0;
-		$totsalReduccion=0.0;
-		if(mysql_num_rows($result)!=0){
-			while($row=mysql_fetch_array($result)){
-			$presuDefinitivo-=$row[0];
-			$totentReduccion+=$row[0];
-			$totsalReduccion+=0.0;
+		$result = mysqli_query($linkbd,$queryReducciones);
+		$totentReduccion = 0.0;
+		$totsalReduccion = 0.0;
+		if(mysqli_num_rows($result) != 0){
+			while($row = mysqli_fetch_array($result)){
+				$presuDefinitivo-= $row[0];
+				$totentReduccion+= $row[0];
+				$totsalReduccion+= 0.0;
+			}
 		}
-		}
-
-$ejecucionxcuenta[2]=$totentReduccion;
-		if($regalias=='S'){
-			$fecha1=split("-",$fechaf);
-			$fecha2=split("-",$fechaf2);
-			$fechar1=$vigenciari."-".$fecha1[1]."-".$fecha1[2];
-			$fechar2=$vigenciari."-".$fecha2[1]."-".$fecha2[2];
-			$fechar3=$vigenciarf."-".$fecha1[1]."-".$fecha1[2];
-			$fechar4=$vigenciarf."-".$fecha2[1]."-".$fecha2[2];
-			$queryTraslados="SELECT pt.id_acuerdo,pt.tipo,SUM(pt.valor),pa.fecha FROM pptotraslados pt,pptoacuerdos pa WHERE pt.cuenta='$numCuenta' AND (pt.vigencia=$vigenciari OR pt.vigencia=$vigenciarf) AND pt.id_acuerdo>0 AND  pt.id_acuerdo=pa.id_acuerdo AND NOT(pa.estado='N')  GROUP BY pt.id_acuerdo,pt.tipo";
+		$ejecucionxcuenta[2] = $totentReduccion;
+		if($regalias == 'S'){
+			$fecha1 = split("-",$fechaf);
+			$fecha2 = split("-",$fechaf2);
+			$fechar1 = $vigenciari."-".$fecha1[1]."-".$fecha1[2];
+			$fechar2 = $vigenciari."-".$fecha2[1]."-".$fecha2[2];
+			$fechar3 = $vigenciarf."-".$fecha1[1]."-".$fecha1[2];
+			$fechar4 = $vigenciarf."-".$fecha2[1]."-".$fecha2[2];
+			$queryTraslados = "SELECT pt.id_acuerdo,pt.tipo,SUM(pt.valor),pa.fecha FROM pptotraslados pt,pptoacuerdos pa WHERE pt.cuenta='$numCuenta' AND (pt.vigencia=$vigenciari OR pt.vigencia=$vigenciarf) AND pt.id_acuerdo>0 AND  pt.id_acuerdo=pa.id_acuerdo AND NOT(pa.estado='N')  GROUP BY pt.id_acuerdo,pt.tipo";
 		}else{
-			$queryTraslados="SELECT pt.id_acuerdo,pt.tipo,SUM(pt.valor),pa.fecha FROM pptotraslados pt,pptoacuerdos pa WHERE pt.cuenta='$numCuenta' AND pt.vigencia=$vigencia AND pt.id_acuerdo>0 AND  pt.id_acuerdo=pa.id_acuerdo AND NOT(pa.estado='N') AND pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY pt.id_acuerdo,pt.tipo";
+			$queryTraslados = "SELECT pt.id_acuerdo,pt.tipo,SUM(pt.valor),pa.fecha FROM pptotraslados pt,pptoacuerdos pa WHERE pt.cuenta='$numCuenta' AND pt.vigencia=$vigencia AND pt.id_acuerdo>0 AND  pt.id_acuerdo=pa.id_acuerdo AND NOT(pa.estado='N') AND pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY pt.id_acuerdo,pt.tipo";
 		}
-
-
-
-		$presuSalida=0.0;
-		$totentTraslado=0.0;
-		$totsalTraslado=0.0;
-		$result=mysql_query($queryTraslados, $linkbd);
-		if(mysql_num_rows($result)!=0){
-			while($row=mysql_fetch_array($result)){
-
-			if($row[1]=='R'){
-			$presuSalida+=$row[2];
-			$totsalTraslado+=$row[2];
-			$presuDefinitivo-=$row[2];
+		$presuSalida = 0.0;
+		$totentTraslado = 0.0;
+		$totsalTraslado = 0.0;
+		$result = mysqli_query($linkbd,$queryTraslados);
+		if(mysqli_num_rows($result) != 0){
+			while($row = mysqli_fetch_array($result)){
+				if($row[1] == 'R'){
+					$presuSalida+= $row[2];
+					$totsalTraslado+= $row[2];
+					$presuDefinitivo-= $row[2];
+				}
+				else{
+					$presuDefinitivo+= $row[2];
+					$totentTraslado+= $row[2];
+				}
+				echo "</tr>";
 			}
-			else{
-
-			$presuDefinitivo+=$row[2];
-			$totentTraslado+=$row[2];
-			}
-		echo "</tr>";
 		}
-	}
-	$ejecucionxcuenta[3]=$totentTraslado;
-	$ejecucionxcuenta[4]=$totsalTraslado;
-
-	$presuDefinitivoSalida=round($valCDP,2)+round($presuSalida,2);
-	$ejecucionxcuenta[5]=round($presuDefinitivo,2);
-
-	$totalCDPEnt=0;
-	$totalCDPSal=0;
-	$pos=0;
-	$pos1=0;
-	if($regalias=='S'){
-		$fecha1=split("-",$fechaf);
-		$fecha2=split("-",$fechaf2);
-		$fechar1=$vigenciari."-".$fecha1[1]."-".$fecha1[2];
-		$fechar2=$vigenciari."-".$fecha2[1]."-".$fecha2[2];
-		$fechar3=$vigenciarf."-".$fecha1[1]."-".$fecha1[2];
-		$fechar4=$vigenciarf."-".$fecha2[1]."-".$fecha2[2];
-		$queryTraslados="SELECT D.consvigencia,SUM(D.valor),D.tipo_mov FROM  pptocdp DC, pptocdp_detalle D WHERE D.cuenta='$numCuenta' AND (D.vigencia=$vigenciari OR D.vigencia=$vigenciarf)  AND NOT(D.estado='N') AND D.valor>0 AND DC.fecha BETWEEN '$fechaf' AND '$fechaf2' AND DC.consvigencia=D.consvigencia AND DC.vigencia = D.vigencia GROUP BY D.consvigencia,D.tipo_mov";
+		$ejecucionxcuenta[3] = $totentTraslado;
+		$ejecucionxcuenta[4] = $totsalTraslado;
+		$presuDefinitivoSalida = round($valCDP,2)+round($presuSalida,2);
+		$ejecucionxcuenta[5] = round($presuDefinitivo,2);
+		$totalCDPEnt = 0;
+		$totalCDPSal = 0;
+		$pos = 0;
+		$pos1 = 0;
+		if($regalias == 'S'){
+			$fecha1 = split("-",$fechaf);
+			$fecha2 = split("-",$fechaf2);
+			$fechar1 = $vigenciari."-".$fecha1[1]."-".$fecha1[2];
+			$fechar2 = $vigenciari."-".$fecha2[1]."-".$fecha2[2];
+			$fechar3 = $vigenciarf."-".$fecha1[1]."-".$fecha1[2];
+			$fechar4 = $vigenciarf."-".$fecha2[1]."-".$fecha2[2];
 		
-		$queryTraslados="SELECT C.consvigencia,C.fecha,C.objeto,C.tipo_mov,SUM(D.valor),D.tipo_mov FROM pptocdp C, pptocdp_detalle D WHERE D.cuenta='$numCuenta' AND (D.vigencia=$vigenciari OR D.vigencia=$vigenciarf) AND D.consvigencia=C.consvigencia AND C.vigencia = D.vigencia AND (C.vigencia=$vigenciari OR C.vigencia=$vigenciarf) AND NOT(D.estado='N') AND D.valor>0 AND D.tipo_mov=C.tipo_mov AND D.tipo_mov='201' AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY C.consvigencia,C.tipo_mov UNION SELECT C.consvigencia,C.fecha,C.objeto,C.tipo_mov,SUM(D.valor),D.tipo_mov FROM pptocdp C, pptocdp_detalle D WHERE D.cuenta='$numCuenta' AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' AND C.vigencia = D.vigencia AND (D.vigencia=$vigenciari OR D.vigencia=$vigenciarf) AND D.consvigencia=C.consvigencia AND (C.vigencia=$vigenciari OR C.vigencia=$vigenciarf) AND NOT(D.estado='N') AND D.valor>0 AND D.tipo_mov=C.tipo_mov AND (D.tipo_mov='401' OR D.tipo_mov='402') AND EXISTS(SELECT 1 FROM pptocdp DAUX WHERE DAUX.consvigencia=D.consvigencia AND DAUX.tipo_mov='201') GROUP BY C.consvigencia,C.tipo_mov";
-		//echo $queryTraslados."<br><BR>";
-		$pos=4;
-		$pos1=5;
-	}else{
-		$queryTraslados="SELECT C.consvigencia,C.fecha,C.objeto,C.tipo_mov,SUM(D.valor),D.tipo_mov FROM pptocdp C, pptocdp_detalle D WHERE D.cuenta='$numCuenta' AND D.vigencia=$vigencia AND D.consvigencia=C.consvigencia AND C.vigencia=$vigencia AND NOT(D.estado='N') AND D.valor>0 AND D.tipo_mov=C.tipo_mov AND D.tipo_mov='201' AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY C.consvigencia,C.tipo_mov UNION SELECT C.consvigencia,C.fecha,C.objeto,C.tipo_mov,SUM(D.valor),D.tipo_mov FROM pptocdp C, pptocdp_detalle D WHERE D.cuenta='$numCuenta' AND D.vigencia=$vigencia AND D.consvigencia=C.consvigencia AND C.vigencia=$vigencia AND NOT(D.estado='N') AND D.valor>0 AND D.tipo_mov=C.tipo_mov AND (D.tipo_mov='401' OR D.tipo_mov='402') AND EXISTS(SELECT 1 FROM pptocdp DAUX WHERE DAUX.consvigencia=D.consvigencia AND DAUX.tipo_mov='201' AND DAUX.fecha BETWEEN '$fechaf' AND '$fechaf2') GROUP BY C.consvigencia,C.tipo_mov";
-		$pos=4;
-		$pos1=5;
-	}
-	//echo $queryTraslados."<br>";
-		$result=mysql_query($queryTraslados, $linkbd);
-				if(mysql_num_rows($result)!=0){
-					while($row=mysql_fetch_array($result)){
-					if($row[$pos1]=='201'){
-						$totalCDPEnt+=round($row[$pos],2);
-					}else if(($row[$pos1]=='401') || ($row[$pos1]=='402')){
-						$totalCDPEnt-=round($row[$pos],2);
-					}
-
+			$queryTraslados = "SELECT D.consvigencia,SUM(D.valor),D.tipo_mov FROM  pptocdp DC, pptocdp_detalle D WHERE D.cuenta='$numCuenta' AND (D.vigencia=$vigenciari OR D.vigencia=$vigenciarf)  AND NOT(D.estado='N') AND D.valor>0 AND DC.fecha BETWEEN '$fechaf' AND '$fechaf2' AND DC.consvigencia=D.consvigencia AND DC.vigencia = D.vigencia GROUP BY D.consvigencia,D.tipo_mov";
+			
+			$queryTraslados = "SELECT C.consvigencia,C.fecha,C.objeto,C.tipo_mov,SUM(D.valor),D.tipo_mov FROM pptocdp C, pptocdp_detalle D WHERE D.cuenta='$numCuenta' AND (D.vigencia=$vigenciari OR D.vigencia=$vigenciarf) AND D.consvigencia=C.consvigencia AND C.vigencia = D.vigencia AND (C.vigencia=$vigenciari OR C.vigencia=$vigenciarf) AND NOT(D.estado='N') AND D.valor>0 AND D.tipo_mov=C.tipo_mov AND D.tipo_mov='201' AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY C.consvigencia,C.tipo_mov UNION SELECT C.consvigencia,C.fecha,C.objeto,C.tipo_mov,SUM(D.valor),D.tipo_mov FROM pptocdp C, pptocdp_detalle D WHERE D.cuenta='$numCuenta' AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' AND C.vigencia = D.vigencia AND (D.vigencia=$vigenciari OR D.vigencia=$vigenciarf) AND D.consvigencia=C.consvigencia AND (C.vigencia=$vigenciari OR C.vigencia=$vigenciarf) AND NOT(D.estado='N') AND D.valor>0 AND D.tipo_mov=C.tipo_mov AND (D.tipo_mov='401' OR D.tipo_mov='402') AND EXISTS(SELECT 1 FROM pptocdp DAUX WHERE DAUX.consvigencia=D.consvigencia AND DAUX.tipo_mov='201') GROUP BY C.consvigencia,C.tipo_mov";
+			$pos = 4;
+			$pos1 = 5;
+		}else{
+			$queryTraslados = "SELECT C.consvigencia,C.fecha,C.objeto,C.tipo_mov,SUM(D.valor),D.tipo_mov FROM pptocdp C, pptocdp_detalle D WHERE D.cuenta='$numCuenta' AND D.vigencia=$vigencia AND D.consvigencia=C.consvigencia AND C.vigencia=$vigencia AND NOT(D.estado='N') AND D.valor>0 AND D.tipo_mov=C.tipo_mov AND D.tipo_mov='201' AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY C.consvigencia,C.tipo_mov UNION SELECT C.consvigencia,C.fecha,C.objeto,C.tipo_mov,SUM(D.valor),D.tipo_mov FROM pptocdp C, pptocdp_detalle D WHERE D.cuenta='$numCuenta' AND D.vigencia=$vigencia AND D.consvigencia=C.consvigencia AND C.vigencia=$vigencia AND NOT(D.estado='N') AND D.valor>0 AND D.tipo_mov=C.tipo_mov AND (D.tipo_mov='401' OR D.tipo_mov='402') AND EXISTS(SELECT 1 FROM pptocdp DAUX WHERE DAUX.consvigencia=D.consvigencia AND DAUX.tipo_mov='201' AND DAUX.fecha BETWEEN '$fechaf' AND '$fechaf2') GROUP BY C.consvigencia,C.tipo_mov";
+			$pos = 4;
+			$pos1 = 5;
+		}
+		$result = mysqli_query($linkbd,$queryTraslados);
+		if(mysqli_num_rows($result) != 0){
+			while($row=mysqli_fetch_array($result)){
+				if($row[$pos1] == '201'){
+					$totalCDPEnt+= round($row[$pos],2);
+				}else if(($row[$pos1]=='401') || ($row[$pos1]=='402')){
+					$totalCDPEnt-= round($row[$pos],2);
 				}
-				}
-		$ejecucionxcuenta[6]=$totalCDPEnt;
-
-				$totalRPEnt=0;
-				$totalRPSal=0;
-				$arregloRP=Array();
-				$pos=0;
-				$pos1=0;
-				if($regalias=='S'){
-					$fecha1=split("-",$fechaf);
-					$fecha2=split("-",$fechaf2);
-					$fechar1=$vigenciari."-".$fecha1[1]."-".$fecha1[2];
-					$fechar2=$vigenciari."-".$fecha2[1]."-".$fecha2[2];
-					$fechar3=$vigenciarf."-".$fecha1[1]."-".$fecha1[2];
-					$fechar4=$vigenciarf."-".$fecha2[1]."-".$fecha2[2];
-					$queryTraslados="SELECT RD.consvigencia,RD.tipo_mov,SUM(RD.valor) FROM pptorp_detalle RD where RD.cuenta='$numCuenta' AND (RD.vigencia=$vigenciari OR RD.vigencia=$vigenciarf)  AND NOT(RD.estado='N') AND RD.valor>0  GROUP BY RD.consvigencia,RD.tipo_mov";
-
-					$queryTraslados="SELECT R.consvigencia,R.fecha,R.tipo_mov,SUM(RD.valor),RD.tipo_mov FROM pptorp R,pptorp_detalle RD where  (R.vigencia=$vigenciari OR R.vigencia=$vigenciarf) AND RD.cuenta='$numCuenta' AND RD.consvigencia=R.consvigencia AND (RD.vigencia=$vigenciari OR RD.vigencia=$vigenciarf)  AND R.vigencia = RD.vigencia AND NOT(R.estado='N') AND R.tipo_mov=RD.tipo_mov AND R.tipo_mov='201' AND RD.valor>0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY R.consvigencia,R.tipo_mov UNION SELECT R.consvigencia,R.fecha,R.tipo_mov,SUM(RD.valor),RD.tipo_mov FROM pptorp R,pptorp_detalle RD where  (R.vigencia=$vigenciari OR R.vigencia=$vigenciarf) AND RD.cuenta='$numCuenta' AND RD.consvigencia=R.consvigencia AND (RD.vigencia=$vigenciari OR RD.vigencia=$vigenciarf)  AND NOT(R.estado='N') AND R.tipo_mov=RD.tipo_mov AND R.vigencia = RD.vigencia AND (R.tipo_mov='401' OR R.tipo_mov='402') AND RD.valor>0 AND EXISTS(SELECT 1 FROM pptorp RAUX WHERE RAUX.consvigencia=R.consvigencia AND RAUX.tipo_mov='201' AND RAUX.fecha BETWEEN '$fechaf' AND '$fechaf2')  GROUP BY R.consvigencia,R.tipo_mov";
-					$pos=3;
-					$pos1=4;
-				}else{
-					$queryTraslados="SELECT R.consvigencia,R.fecha,R.tipo_mov,SUM(RD.valor),RD.tipo_mov FROM pptorp R,pptorp_detalle RD where  R.vigencia=$vigencia AND RD.cuenta='$numCuenta' AND RD.consvigencia=R.consvigencia AND RD.vigencia=$vigencia  AND NOT(R.estado='N') AND R.tipo_mov=RD.tipo_mov AND R.tipo_mov='201' AND RD.valor>0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY R.consvigencia,R.tipo_mov UNION SELECT R.consvigencia,R.fecha,R.tipo_mov,SUM(RD.valor),RD.tipo_mov FROM pptorp R,pptorp_detalle RD where  R.vigencia=$vigencia AND RD.cuenta='$numCuenta' AND RD.consvigencia=R.consvigencia AND RD.vigencia=$vigencia  AND NOT(R.estado='N') AND R.tipo_mov=RD.tipo_mov AND (R.tipo_mov='401' OR R.tipo_mov='402') AND RD.valor>0 AND EXISTS(SELECT 1 FROM pptorp RAUX WHERE RAUX.consvigencia=R.consvigencia AND RAUX.tipo_mov='201' AND RAUX.fecha BETWEEN '$fechaf' AND '$fechaf2')  GROUP BY R.consvigencia,R.tipo_mov";
-					$pos=3;
-					$pos1=4;
-				}
-
-				$result=mysql_query($queryTraslados, $linkbd);
-				if(mysql_num_rows($result)!=0){
-
-					while($row=mysql_fetch_array($result)){
-						if( $row[$pos1]=='201'){
-						$totalRPEnt+=$row[$pos];
-						$arregloRP[]=$row[0];
-					}else if(( $row[$pos1]=='401') || ($row[$pos1]=='402')){
-						$totalRPEnt-=$row[$pos];
-					}
-
-
-
-				}
-				}
-	$ejecucionxcuenta[7]=$totalRPEnt;
-
-				$totalCxPEnt=0.0;
-				$totalCxPSal=0.0;
-				if($regalias=='S'){
-					$fecha1=split("-",$fechaf);
-					$fecha2=split("-",$fechaf2);
-					$fechar1=$vigenciari."-".$fecha1[1]."-".$fecha1[2];
-					$fechar2=$vigenciari."-".$fecha2[1]."-".$fecha2[2];
-					$fechar3=$vigenciarf."-".$fecha1[1]."-".$fecha1[2];
-					$fechar4=$vigenciarf."-".$fecha1[1]."-".$fecha1[2];
-					$queryTraslados="SELECT T.id_orden,T.fecha,T.tipo_mov,TD.valor,T.estado,TD.tipo_mov FROM tesoordenpago T,tesoordenpago_det TD WHERE (T.vigencia=$vigenciari OR T.vigencia=$vigenciarf)  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap='$numCuenta' AND T.tipo_mov=TD.tipo_mov ";
-
-					$queryTraslados="SELECT T.id_orden,T.fecha,T.tipo_mov,TD.valor,T.estado,TD.tipo_mov FROM tesoordenpago T,tesoordenpago_det TD WHERE (T.vigencia=$vigenciari OR T.vigencia=$vigenciarf)  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap='$numCuenta' AND T.tipo_mov=TD.tipo_mov AND T.tipo_mov='201' AND T.fecha BETWEEN '$fechaf' AND '$fechaf2' UNION SELECT T.id_orden,T.fecha,T.tipo_mov,TD.valor,T.estado,TD.tipo_mov FROM tesoordenpago T,tesoordenpago_det TD WHERE (T.vigencia=$vigenciari OR T.vigencia=$vigenciarf)  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap='$numCuenta' AND T.tipo_mov=TD.tipo_mov AND (T.tipo_mov='401' OR T.tipo_mov='402') AND EXISTS(SELECT 1 FROM tesoordenpago TAUX WHERE TAUX.id_orden=T.id_orden AND TAUX.tipo_mov='201' AND TAUX.fecha BETWEEN '$fechaf' AND '$fechaf2') ";
-
-				}else{
-					$queryTraslados="SELECT T.id_orden,T.fecha,T.tipo_mov,TD.valor,T.estado,TD.tipo_mov FROM tesoordenpago T,tesoordenpago_det TD WHERE T.vigencia=$vigencia  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap='$numCuenta' AND T.tipo_mov=TD.tipo_mov AND T.tipo_mov='201' AND T.fecha BETWEEN '$fechaf' AND '$fechaf2' UNION SELECT T.id_orden,T.fecha,T.tipo_mov,TD.valor,T.estado,TD.tipo_mov FROM tesoordenpago T,tesoordenpago_det TD WHERE T.vigencia=$vigencia  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap='$numCuenta' AND T.tipo_mov=TD.tipo_mov AND (T.tipo_mov='401' OR T.tipo_mov='402') AND EXISTS(SELECT 1 FROM tesoordenpago TAUX WHERE TAUX.id_orden=T.id_orden AND TAUX.tipo_mov='201' AND TAUX.fecha BETWEEN '$fechaf' AND '$fechaf2') ";
-				}
-
-				$result=mysql_query($queryTraslados, $linkbd);
-				if(mysql_num_rows($result)!=0){
-					$salida=0.0;
-					while($row=mysql_fetch_array($result)){
-
-					if($row[5]=='201'){
-						$totalCxPEnt+=$row[3];
-					}else if($row[5]=='401'){
-						$totalCxPEnt-=$row[3];
-					}
-
-
-
-				}
-				}
-		$totalEgresoEnt=0.0;
-
-		$queryssf="SELECT E.id_orden,SUM(ED.valor) FROM  tesossfegreso_cab E, tesossfegreso_det ED WHERE E.id_orden=ED.id_egreso AND E.vigencia=$vigencia AND E.fecha BETWEEN '$fechaf' AND '$fechaf2' AND ED.cuentap='$numCuenta' AND E.estado='S' GROUP BY E.id_orden";
-
-			$result=mysql_query($queryssf, $linkbd);
-				if(mysql_num_rows($result)!=0){
-					$salida=0.0;
-					while($row=mysql_fetch_array($result)){
-
-
-						$totalCxPEnt+=$row[1];
-						$totalEgresoEnt+=$row[1];
-
-
-
-				}
-				}
-		$queryEgresoCAjaMenor = "SELECT EC.id, SUM(ECD.valor) FROM tesoegresocajamenor EC, tesoegresocajamenor_det ECD WHERE EC.id = ECD.id_egreso AND EC.vigencia=$vigencia AND EC.fecha BETWEEN '$fechaf' AND '$fechaf2' AND ECD.cuentap='$numCuenta' 	AND EC.estado='S' GROUP BY EC.id";
-		$result=mysql_query($queryEgresoCAjaMenor, $linkbd);
-		if(mysql_num_rows($result)!=0)
-		{
-			$salida=0.0;
-			while($row=mysql_fetch_array($result))
-			{
-				$totalCxPEnt+=$row[1];
-				$totalEgresoEnt+=$row[1];
 			}
 		}
+		$ejecucionxcuenta[6] = $totalCDPEnt;
+		$totalRPEnt = 0;
+		$totalRPSal = 0;
+		$arregloRP = Array();
+		$pos = 0;
+		$pos1 = 0;
+		if($regalias == 'S'){
+			$fecha1 = split("-",$fechaf);
+			$fecha2 = split("-",$fechaf2);
+			$fechar1 = $vigenciari."-".$fecha1[1]."-".$fecha1[2];
+			$fechar2 = $vigenciari."-".$fecha2[1]."-".$fecha2[2];
+			$fechar3 = $vigenciarf."-".$fecha1[1]."-".$fecha1[2];
+			$fechar4 = $vigenciarf."-".$fecha2[1]."-".$fecha2[2];
 
-		for ($i=0; $i <sizeof($arregloRP); $i++) 
+			$queryTraslados = "SELECT RD.consvigencia,RD.tipo_mov,SUM(RD.valor) FROM pptorp_detalle RD where RD.cuenta='$numCuenta' AND (RD.vigencia=$vigenciari OR RD.vigencia=$vigenciarf)  AND NOT(RD.estado='N') AND RD.valor>0  GROUP BY RD.consvigencia,RD.tipo_mov";
+			
+			$queryTraslados = "SELECT R.consvigencia,R.fecha,R.tipo_mov,SUM(RD.valor),RD.tipo_mov FROM pptorp R,pptorp_detalle RD where  (R.vigencia=$vigenciari OR R.vigencia=$vigenciarf) AND RD.cuenta='$numCuenta' AND RD.consvigencia=R.consvigencia AND (RD.vigencia=$vigenciari OR RD.vigencia=$vigenciarf)  AND R.vigencia = RD.vigencia AND NOT(R.estado='N') AND R.tipo_mov=RD.tipo_mov AND R.tipo_mov='201' AND RD.valor>0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY R.consvigencia,R.tipo_mov UNION SELECT R.consvigencia,R.fecha,R.tipo_mov,SUM(RD.valor),RD.tipo_mov FROM pptorp R,pptorp_detalle RD where  (R.vigencia=$vigenciari OR R.vigencia=$vigenciarf) AND RD.cuenta='$numCuenta' AND RD.consvigencia=R.consvigencia AND (RD.vigencia=$vigenciari OR RD.vigencia=$vigenciarf)  AND NOT(R.estado='N') AND R.tipo_mov=RD.tipo_mov AND R.vigencia = RD.vigencia AND (R.tipo_mov='401' OR R.tipo_mov='402') AND RD.valor>0 AND EXISTS(SELECT 1 FROM pptorp RAUX WHERE RAUX.consvigencia=R.consvigencia AND RAUX.tipo_mov='201' AND RAUX.fecha BETWEEN '$fechaf' AND '$fechaf2')  GROUP BY R.consvigencia,R.tipo_mov";
+			$pos = 3;
+			$pos1 = 4;
+		}else{
+			$queryTraslados = "SELECT R.consvigencia,R.fecha,R.tipo_mov,SUM(RD.valor),RD.tipo_mov FROM pptorp R,pptorp_detalle RD where  R.vigencia=$vigencia AND RD.cuenta='$numCuenta' AND RD.consvigencia=R.consvigencia AND RD.vigencia=$vigencia  AND NOT(R.estado='N') AND R.tipo_mov=RD.tipo_mov AND R.tipo_mov='201' AND RD.valor>0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY R.consvigencia,R.tipo_mov UNION SELECT R.consvigencia,R.fecha,R.tipo_mov,SUM(RD.valor),RD.tipo_mov FROM pptorp R,pptorp_detalle RD where  R.vigencia=$vigencia AND RD.cuenta='$numCuenta' AND RD.consvigencia=R.consvigencia AND RD.vigencia=$vigencia  AND NOT(R.estado='N') AND R.tipo_mov=RD.tipo_mov AND (R.tipo_mov='401' OR R.tipo_mov='402') AND RD.valor>0 AND EXISTS(SELECT 1 FROM pptorp RAUX WHERE RAUX.consvigencia=R.consvigencia AND RAUX.tipo_mov='201' AND RAUX.fecha BETWEEN '$fechaf' AND '$fechaf2')  GROUP BY R.consvigencia,R.tipo_mov";
+			$pos = 3;
+			$pos1 = 4;
+		}
+		$result = mysqli_query($linkbd,$queryTraslados);
+		if(mysqli_num_rows($result) != 0){
+			while($row = mysqli_fetch_array($result)){
+				if( $row[$pos1] == '201'){
+					$totalRPEnt+= $row[$pos];
+					$arregloRP[] = $row[0];
+				}else if(($row[$pos1] == '401') || ($row[$pos1] == '402')){
+					$totalRPEnt-=$row[$pos];
+				}
+			}
+		}
+		$ejecucionxcuenta[7] = $totalRPEnt;
+		$totalCxPEnt = 0.0;
+		$totalCxPSal = 0.0;
+		if($regalias == 'S'){
+			$fecha1 = split("-",$fechaf);
+			$fecha2 = split("-",$fechaf2);
+			$fechar1 = $vigenciari."-".$fecha1[1]."-".$fecha1[2];
+			$fechar2 = $vigenciari."-".$fecha2[1]."-".$fecha2[2];
+			$fechar3 = $vigenciarf."-".$fecha1[1]."-".$fecha1[2];
+			$fechar4 = $vigenciarf."-".$fecha1[1]."-".$fecha1[2];
+
+			$queryTraslados = "SELECT T.id_orden,T.fecha,T.tipo_mov,TD.valor,T.estado,TD.tipo_mov FROM tesoordenpago T,tesoordenpago_det TD WHERE (T.vigencia=$vigenciari OR T.vigencia=$vigenciarf)  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap='$numCuenta' AND T.tipo_mov=TD.tipo_mov ";
+
+			$queryTraslados = "SELECT T.id_orden,T.fecha,T.tipo_mov,TD.valor,T.estado,TD.tipo_mov FROM tesoordenpago T,tesoordenpago_det TD WHERE (T.vigencia=$vigenciari OR T.vigencia=$vigenciarf)  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap='$numCuenta' AND T.tipo_mov=TD.tipo_mov AND T.tipo_mov='201' AND T.fecha BETWEEN '$fechaf' AND '$fechaf2' UNION SELECT T.id_orden,T.fecha,T.tipo_mov,TD.valor,T.estado,TD.tipo_mov FROM tesoordenpago T,tesoordenpago_det TD WHERE (T.vigencia=$vigenciari OR T.vigencia=$vigenciarf)  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap='$numCuenta' AND T.tipo_mov=TD.tipo_mov AND (T.tipo_mov='401' OR T.tipo_mov='402') AND EXISTS(SELECT 1 FROM tesoordenpago TAUX WHERE TAUX.id_orden=T.id_orden AND TAUX.tipo_mov='201' AND TAUX.fecha BETWEEN '$fechaf' AND '$fechaf2') ";
+		}else{
+			$queryTraslados = "SELECT T.id_orden,T.fecha,T.tipo_mov,TD.valor,T.estado,TD.tipo_mov FROM tesoordenpago T,tesoordenpago_det TD WHERE T.vigencia=$vigencia  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap='$numCuenta' AND T.tipo_mov=TD.tipo_mov AND T.tipo_mov='201' AND T.fecha BETWEEN '$fechaf' AND '$fechaf2' UNION SELECT T.id_orden,T.fecha,T.tipo_mov,TD.valor,T.estado,TD.tipo_mov FROM tesoordenpago T,tesoordenpago_det TD WHERE T.vigencia=$vigencia  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap='$numCuenta' AND T.tipo_mov=TD.tipo_mov AND (T.tipo_mov='401' OR T.tipo_mov='402') AND EXISTS(SELECT 1 FROM tesoordenpago TAUX WHERE TAUX.id_orden=T.id_orden AND TAUX.tipo_mov='201' AND TAUX.fecha BETWEEN '$fechaf' AND '$fechaf2') ";
+		}
+		$result = mysqli_query($linkbd,$queryTraslados);
+		if(mysqli_num_rows($result) != 0){
+			$salida = 0.0;
+			while($row=mysqli_fetch_array($result)){
+				if($row[5] == '201'){
+					$totalCxPEnt+= $row[3];
+				}else if($row[5] == '401'){
+					$totalCxPEnt-= $row[3];
+				}
+			}
+		}
+		$totalEgresoEnt=0.0;
+		$queryssf = "SELECT E.id_orden,SUM(ED.valor) FROM  tesossfegreso_cab E, tesossfegreso_det ED WHERE E.id_orden=ED.id_egreso AND E.vigencia=$vigencia AND E.fecha BETWEEN '$fechaf' AND '$fechaf2' AND ED.cuentap='$numCuenta' AND E.estado='S' GROUP BY E.id_orden";
+		$result = mysqli_query($linkbd,$queryssf);
+		if(mysqli_num_rows($result) != 0){
+			$salida = 0.0;
+			while($row = mysqli_fetch_array($result)){
+				$totalCxPEnt+= $row[1];
+				$totalEgresoEnt+= $row[1];
+			}
+		}
+		$queryEgresoCAjaMenor = "SELECT EC.id, SUM(ECD.valor) FROM tesoegresocajamenor EC, tesoegresocajamenor_det ECD WHERE EC.id = ECD.id_egreso AND EC.vigencia=$vigencia AND EC.fecha BETWEEN '$fechaf' AND '$fechaf2' AND ECD.cuentap='$numCuenta' 	AND EC.estado='S' GROUP BY EC.id";
+		$result = mysqli_query($linkbd,$queryEgresoCAjaMenor);
+		if(mysqli_num_rows($result) != 0)
 		{
-			$queryTraslados="SELECT HN.id_nom,HN.periodo,SUM(HNP.valor),HN.fecha FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP,humnomina HN WHERE HNR.rp=$arregloRP[$i] AND HNR.nomina=HNP.id_nom AND HNP.cuenta='$numCuenta' AND HNR.vigencia=$vigencia AND  NOT(HNR.estado='N' OR HNR.estado='R') AND HNP.valor>0 AND HN.id_nom=HNR.nomina AND HN.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY HNP.id_nom";
-			//echo $queryTraslados."<br>";
-			$result=mysql_query($queryTraslados, $linkbd);
-
-			if(mysql_num_rows($result)==0)
-				echo "";
+			$salida = 0.0;
+			while($row = mysqli_fetch_array($result)){
+				$totalCxPEnt+= $row[1];
+				$totalEgresoEnt+= $row[1];
+			}
+		}
+		for ($i=0; $i <sizeof($arregloRP); $i++){
+			$queryTraslados = "SELECT HN.id_nom,HN.periodo,SUM(HNP.valor),HN.fecha FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP,humnomina HN WHERE HNR.rp=$arregloRP[$i] AND HNR.nomina=HNP.id_nom AND HNP.cuenta='$numCuenta' AND HNR.vigencia=$vigencia AND  NOT(HNR.estado='N' OR HNR.estado='R') AND HNP.valor>0 AND HN.id_nom=HNR.nomina AND HN.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY HNP.id_nom";
+			$result = mysqli_query($linkbd,$queryTraslados);
+			if(mysqli_num_rows($result) == 0){echo "";}
 			else
 			{
-				while($row=mysql_fetch_array($result))
+				while($row = mysqli_fetch_array($result))
 				{
-					$queryegreso="SELECT SUM(TEND.valordevengado) FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$row[0]." AND TEN.vigencia=$vigencia AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaf' AND '$fechaf2' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE') AND TEND.cuentap='$numCuenta' ";
-					//echo $queryegreso."<br>";
-					$resultegre=mysql_query($queryegreso, $linkbd);
-					$rowegre=mysql_fetch_array($resultegre);
-					$totalCxPEnt+=$row[2];
-					$totalEgresoEnt+=$rowegre[0];
-					//echo $totalCxPEnt."<br>";
+					$queryegreso = "SELECT SUM(TEND.valordevengado) FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$row[0]." AND TEN.vigencia=$vigencia AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaf' AND '$fechaf2' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE') AND TEND.cuentap='$numCuenta' ";
+					$resultegre = mysqli_query($linkbd,$queryegreso);
+					$rowegre = mysqli_fetch_array($resultegre);
+					$totalCxPEnt+= $row[2];
+					$totalEgresoEnt+= $rowegre[0];
 				}
 			}
-
 		}
-
 		for ($i=0; $i <sizeof($arregloRP); $i++) {
-			$queryTraslados="SELECT TEN.id_orden,TEN.concepto,TEN.id_egreso,TEN.fecha,SUM(TEND.valordevengado) FROM hum_nom_cdp_rp HNR,tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE HNR.rp=$arregloRP[$i]  AND HNR.vigencia=$vigencia  AND NOT(HNR.estado='N' OR HNR.estado='R') AND TEN.id_orden=HNR.nomina AND  TEN.vigencia=$vigencia AND NOT(TEN.estado='N' OR TEN.estado='R') AND TEN.fecha BETWEEN '$fechaf' AND '$fechaf2' AND TEN.id_egreso=TEND.id_egreso AND TEND.cuentap='$numCuenta' AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE') GROUP BY TEN.id_egreso";
-
-			$result=mysql_query($queryTraslados, $linkbd);
-		if(mysql_num_rows($result)==0)
-			echo "";
-		else{
-			while($row=mysql_fetch_array($result)){
-			$arregloEgresosNom[]=@Array("id" => "$row[2]",
-				"concepto" => "Egreso de nomina",
-				"valor" => "$row[4]",
-				"fecha" => "$row[3]");
-
-
+			$queryTraslados = "SELECT TEN.id_orden,TEN.concepto,TEN.id_egreso,TEN.fecha,SUM(TEND.valordevengado) FROM hum_nom_cdp_rp HNR,tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE HNR.rp=$arregloRP[$i]  AND HNR.vigencia=$vigencia  AND NOT(HNR.estado='N' OR HNR.estado='R') AND TEN.id_orden=HNR.nomina AND  TEN.vigencia=$vigencia AND NOT(TEN.estado='N' OR TEN.estado='R') AND TEN.fecha BETWEEN '$fechaf' AND '$fechaf2' AND TEN.id_egreso=TEND.id_egreso AND TEND.cuentap='$numCuenta' AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE') GROUP BY TEN.id_egreso";
+			$result = mysqli_query($linkbd,$queryTraslados);
+			if(mysqli_num_rows($result) == 0){echo "";}
+			else{
+				while($row = mysqli_fetch_array($result)){
+					$arregloEgresosNom[]=@Array("id" => "$row[2]",
+					"concepto" => "Egreso de nomina",
+					"valor" => "$row[4]",
+					"fecha" => "$row[3]");
+				}
 			}
 		}
-
-	}
-
-	$ejecucionxcuenta[8]=$totalCxPEnt;
-
-
-				$totalEgresoSal=0.0;
-				if($regalias=='S'){
-					$fecha1=split("-",$fechaf);
-					$fecha2=split("-",$fechaf2);
-					$fechar1=$vigenciari."-".$fecha1[1]."-".$fecha1[2];
-					$fechar2=$vigenciari."-".$fecha2[1]."-".$fecha2[2];
-					$fechar3=$vigenciarf."-".$fecha1[1]."-".$fecha1[2];
-					$fechar4=$vigenciarf."-".$fecha2[1]."-".$fecha2[2];
-					$queryTraslados="SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD where (TE.vigencia=$vigenciari OR TE.vigencia=$vigenciarf) AND TD.cuentap='$numCuenta' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 ";
+		$ejecucionxcuenta[8] = $totalCxPEnt;
+		$totalEgresoSal = 0.0;
+		if($regalias == 'S'){
+			$fecha1 = split("-",$fechaf);
+			$fecha2 = split("-",$fechaf2);
+			$fechar1 = $vigenciari."-".$fecha1[1]."-".$fecha1[2];
+			$fechar2 = $vigenciari."-".$fecha2[1]."-".$fecha2[2];
+			$fechar3 = $vigenciarf."-".$fecha1[1]."-".$fecha1[2];
+			$fechar4 = $vigenciarf."-".$fecha2[1]."-".$fecha2[2];
+			
+			$queryTraslados = "SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD where (TE.vigencia=$vigenciari OR TE.vigencia=$vigenciarf) AND TD.cuentap='$numCuenta' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 ";
 					
-					$queryTraslados="SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD, tesoordenpago TIA where (TIA.vigencia=$vigenciari OR TIA.vigencia=$vigenciarf) AND TIA.id_orden=TD.id_orden AND TD.cuentap='$numCuenta' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TE.fecha BETWEEN '$fechaf' AND '$fechaf2' UNION SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD,tesoordenpago TIO where (TIO.vigencia=$vigenciari OR TIO.vigencia=$vigenciarf) AND TIO.id_orden=TD.id_orden AND TD.cuentap='$numCuenta' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='401'  AND EXISTS(SELECT 1 FROM tesoegresos TEAUX WHERE TEAUX.id_egreso=TE.id_egreso AND TEAUX.tipo_mov='201' AND TEAUX.fecha BETWEEN '$fechaf' AND '$fechaf2')";
-
-				}else{
-					$queryTraslados="SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD, tesoordenpago TIA where TIA.vigencia=$vigencia AND TIA.id_orden=TD.id_orden AND TD.cuentap='$numCuenta' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TE.fecha BETWEEN '$fechaf' AND '$fechaf2' UNION SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD,tesoordenpago TIO where TIO.vigencia=$vigencia AND TIO.id_orden=TD.id_orden AND TD.cuentap='$numCuenta' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='401'  AND EXISTS(SELECT 1 FROM tesoegresos TEAUX WHERE TEAUX.id_egreso=TE.id_egreso AND TEAUX.tipo_mov='201' AND TEAUX.fecha BETWEEN '$fechaf' AND '$fechaf2')";
+			$queryTraslados = "SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD, tesoordenpago TIA where (TIA.vigencia=$vigenciari OR TIA.vigencia=$vigenciarf) AND TIA.id_orden=TD.id_orden AND TD.cuentap='$numCuenta' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TE.fecha BETWEEN '$fechaf' AND '$fechaf2' UNION SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD,tesoordenpago TIO where (TIO.vigencia=$vigenciari OR TIO.vigencia=$vigenciarf) AND TIO.id_orden=TD.id_orden AND TD.cuentap='$numCuenta' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='401'  AND EXISTS(SELECT 1 FROM tesoegresos TEAUX WHERE TEAUX.id_egreso=TE.id_egreso AND TEAUX.tipo_mov='201' AND TEAUX.fecha BETWEEN '$fechaf' AND '$fechaf2')";
+		}else{
+			$queryTraslados="SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD, tesoordenpago TIA where TIA.vigencia=$vigencia AND TIA.id_orden=TD.id_orden AND TD.cuentap='$numCuenta' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TE.fecha BETWEEN '$fechaf' AND '$fechaf2' UNION SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD,tesoordenpago TIO where TIO.vigencia=$vigencia AND TIO.id_orden=TD.id_orden AND TD.cuentap='$numCuenta' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='401'  AND EXISTS(SELECT 1 FROM tesoegresos TEAUX WHERE TEAUX.id_egreso=TE.id_egreso AND TEAUX.tipo_mov='201' AND TEAUX.fecha BETWEEN '$fechaf' AND '$fechaf2')";
+		}
+		$result = mysqli_query($linkbd,$queryTraslados);
+		if(mysqli_num_rows($result) != 0){
+			while($row = mysqli_fetch_array($result)){
+				if($row[2]=='201'){
+					$totalEgresoEnt+= $row[3];
+				}else if($row[2]=='401'){
+					$totalEgresoEnt-= $row[3];
 				}
-
-				$result=mysql_query($queryTraslados, $linkbd);
-				if(mysql_num_rows($result)!=0){
-					while($row=mysql_fetch_array($result)){
-					if($row[2]=='201'){
-						$totalEgresoEnt+=$row[3];
-					}else if($row[2]=='401'){
-						$totalEgresoEnt-=$row[3];
-					}
-
-
-
+			}
+		}
+		for($i=0;$i<sizeof($arregloEgresosNom);$i++){
+			$valor = $arregloEgresosNom[$i]['valor'];
+		}
+		$ejecucionxcuenta[9] = $totalEgresoEnt;
+		$ejecucionxcuenta[10] = $presuDefinitivo-$totalCDPEnt;
+		$ejecucionxcuenta[11] = $numCuenta;
+		$sql="SELECT 1 FROM pptocuentashomologacion WHERE cuentacentral='$numCuenta' ";
+		$res = mysqli_query($linkbd,$sql);
+		$num = mysqli_num_rows($res);
+		if($agregado=="S" && $num>0){
+			$arreglo = generaReporteExterno($numCuenta,$vigencia,$fechaf,$fechaf2);
+			$ejecucionxcuenta[0] = $arreglo[0];  //INICIAL
+			$ejecucionxcuenta[1] = $arreglo[1];  //ADICION
+			$ejecucionxcuenta[2] = $arreglo[2];  //REDUCCION
+			$ejecucionxcuenta[3] = $arreglo[3];  //CREDITO
+			$ejecucionxcuenta[4]= $arreglo[4];  //CONTRACREDITO
+			$ejecucionxcuenta[5] = $arreglo[5];  //DEFINITIVO
+			$ejecucionxcuenta[6]= $arreglo[6];  //CDP
+			$ejecucionxcuenta[7] = $arreglo[7];  //RP
+			$ejecucionxcuenta[8] = $arreglo[8];  //CXP
+			$ejecucionxcuenta[9] = $arreglo[10];  //EGRESO
+			$ejecucionxcuenta[10] = $arreglo[11]; //SALDO
+		}
+		return $ejecucionxcuenta;
+	}
+	function generaReporteSinPagos($codcatastral,$vigusu1)
+	{
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$_POST['var1'] = 0;
+		$_POST['var2'] = 0;
+		$sqlr = "select valor_inicial,valor_final, tipo from dominios where nombre_dominio='BASE_PREDIAL' ";
+		$res = mysqli_query($linkbd,$sqlr);
+		while ($row = mysqli_fetch_row($res)){
+			$_POST['basepredial'] = $row[0];
+		}
+		$sqlr = "select valor_inicial,valor_final, tipo from dominios where nombre_dominio='BASE_PREDIALAMB' ";
+		$res = mysqli_query($linkbd,$sqlr);
+		while ($row = mysqli_fetch_row($res)){
+			$_POST['basepredialamb'] = $row[0];
+		}
+		$sqlr = "select valor_inicial,valor_final, tipo from dominios where nombre_dominio='NORMA_PREDIAL' ";
+		$res = mysqli_query($linkbd,$sqlr);
+		while ($row = mysqli_fetch_row($res)){
+			$_POST['aplicapredial'] = $row[0];
+		}
+		$sqlr = "select valor_inicial,valor_final, tipo from dominios where nombre_dominio='DESC_INTERESES' ";
+		$res = mysqli_query($linkbd,$sqlr);
+		while ($row = mysqli_fetch_row($res)){
+			$_POST['vigmaxdescint'] = $row[0];
+			$_POST['porcdescint'] = $row[1];
+			$_POST['aplicadescint'] = $row[2];
+		}
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+		$fec = date("d/m/Y");
+		$_POST['fecha'] = $fec;
+		$_POST['fechaav'] = $_POST['fecha'];
+		$_POST['vigencia'] = $vigusu;
+		$sqlr = "select *from tesotasainteres where vigencia=".$vigusu;
+		$res = mysqli_query($linkbd,$sqlr);
+		$r = mysqli_fetch_row($res);
+		$tasam = array();
+		$tasam[0] = $r[14];
+		$tasam[1] = $r[15];
+		$tasam[2] = $r[16];
+		$tasam[3] = $r[17];
+		$tasamoratoria[0] = 0;
+		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+		if($fecha[2] <= 3){
+			$tasamoratoria[0] = $tasam[0];
+		}else{
+			if($fecha[2] <= 6){$tasamoratoria[0] = $tasam[1];}
+			else{
+				if($fecha[2] <= 9){$tasamoratoria[0] = $tasam[2];}
+				else {$tasamoratoria[0] = $tasam[3];}
+			}
+		}
+		$_POST['tasamora'] = $tasamoratoria[0];
+		if($_POST['tasamora'] == 0){
+			echo"<script>despliegamodalm('visible','2','LA TASA DE INTERES DE MORA ES CERO (0) POR FAVOR ACTUALIZAR EL VALOR');</script>";
+		}
+		$_POST['tasa'] = 0;
+		$_POST['predial'] = 0;
+		$_POST['descuento'] = 0;
+		$condes = 0;
+		//***** BUSCAR FECHAS DE INCENTIVOS
+		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+		$fechaactual = "$fecha[3]-$fecha[2]-$fecha[1]";
+		$sqlr = "select * from tesodescuentoincentivo where vigencia='$vigusu' and ingreso='01' and estado='S'";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			if($r[7]<=$fechaactual && $fechaactual <= $r[8]){
+				$_POST['descuento'] = $r[2];
+				$condes = 1;
+			}elseif($fechaactual > $r[9] && $fechaactual <= $r[10]){
+				$_POST['descuento'] = $r[3];
+				$condes = 1;
+			}
+			elseif($fechaactual > $r[11] && $fechaactual <= $r[12]){
+				$_POST['descuento'] = $r[4];
+				$condes = 1;
+			}elseif($fechaactual > $r[19] && $fechaactual <= $r[20]){
+				$_POST['descuento'] = $r[16];
+				$condes = 1;
+			}elseif($fechaactual > $r[21] && $fechaactual <= $r[22]){
+				$_POST['descuento'] = $r[17];
+				$condes = 1;
+			}elseif($fechaactual>$r[23] && $fechaactual <= $r[24] ){
+				$_POST['descuento'] = $r[18];
+				$condes = 1;
+			}else{
+				if($r[24] != "0000-00-00"){$ulfedes = explode("-",$r[24]);}
+				elseif($r[22] != "0000-00-00"){$ulfedes = explode("-",$r[22]);}
+				elseif($r[20] != "0000-00-00"){$ulfedes = explode("-",$r[20]);}
+				elseif($r[12] != "0000-00-00"){$ulfedes = explode("-",$r[12]);}
+				elseif($r[10] != "0000-00-00"){$ulfedes = explode("-",$r[10]);}
+				else {$ulfedes = explode("-",$r[8]);}
+			}
+		}
+		//**FINALIZA
+		$sqlr = "select * from tesotasainteres where vigencia='$vigusu'";
+		$res = mysqli_query($linkbd,$sqlr);
+		$r = mysqli_fetch_row($res);
+		$tasam = array();
+		$tasam[0] = $r[14];
+		$tasam[1] = $r[15];
+		$tasam[2] = $r[16];
+		$tasam[3] = $r[17];
+		$tasamoratoria[0] = 0;
+		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaav'],$fecha);
+		if($fecha[2] <= 3){$tasamoratoria[0] = $tasam[0];}
+		else{
+			if($fecha[2] <= 6){$tasamoratoria[0] = $tasam[1];}
+			else{
+				if($fecha[2] <= 9){$tasamoratoria[0] = $tasam[2];}
+				else {$tasamoratoria[0] = $tasam[3];}
+			}
+		}
+		$_POST['tasamora'] = $tasamoratoria[0];
+		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaav'],$fecha);
+		$fechaactual = "$fecha[3]-$fecha[2]-$fecha[1]";
+		$condes = 0;
+		$sqlr = "select * from tesodescuentoincentivo where vigencia='$vigusu' and ingreso='01' and estado='S'";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			if($r[7] <= $fechaactual && $fechaactual <= $r[8]){
+				$_POST['descuento'] = $r[2];
+				$condes = 1;
+			}elseif($fechaactual > $r[9] && $fechaactual <= $r[10]){
+				$_POST['descuento'] = $r[3];
+				$condes = 1;
+			}elseif($fechaactual > $r[11] && $fechaactual <= $r[12]){
+				$_POST['descuento'] = $r[4];
+				$condes = 1;
+			}elseif($fechaactual > $r[19] && $fechaactual <= $r[20]){
+				$_POST['descuento'] = $r[16];
+				$condes = 1;
+			}elseif($fechaactual > $r[21] && $fechaactual <= $r[22]){
+				$_POST['descuento'] = $r[17];
+				$condes = 1;
+			}elseif($fechaactual > $r[23] && $fechaactual <= $r[24]){
+				$_POST['descuento'] = $r[18];
+				$condes = 1;
+			}else{
+				if($r[24] != "0000-00-00"){$ulfedes = explode("-",$r[24]);}
+				elseif($r[22] != "0000-00-00"){$ulfedes = explode("-",$r[22]);}
+				elseif($r[20] != "0000-00-00"){$ulfedes = explode("-",$r[20]);}
+				elseif($r[12] != "0000-00-00"){$ulfedes = explode("-",$r[12]);}
+				elseif($r[10] != "0000-00-00"){$ulfedes = explode("-",$r[10]);}
+				else {$ulfedes = explode("-",$r[8]);}
+			}
+		}
+		if($codcatastral != '')
+		{
+			$sqlr = "SELECT ord,tot FROM tesoprediosavaluos WHERE codigocatastral='$codcatastral' AND vigencia='$vigusu1'";
+			$rowot = mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+			$ord = $rowot[0];
+			$tot = $rowot[1];
+			$sqlr = "select * from tesopredios where cedulacatastral='$codcatastral' and ord='$ord'  and tot='$tot' ";
+			$res = mysqli_query($linkbd,$sqlr);
+			while($row = mysqli_fetch_row($res))
+			{
+				$_POST['catastral'] = $row[0];
+				$_POST['ntercero'] = $row[6];
+				$_POST['tercero'] = $row[5];
+				$_POST['direccion'] = $row[7];
+				$_POST['ha'] = $row[8];
+				$_POST['mt2'] = $row[9];
+				$_POST['areac'] = $row[10];
+				$_POST['avaluo'] = number_format($row[11],2);
+				$_POST['avaluo2'] = number_format($row[11],2);
+				$_POST['vavaluo'] = $row[11];
+				$_POST['tipop'] = $row[15];
+				$_POST['rangos'] = $row[16];
+				$tipopp = $row[15];
+				$_POST['dtcuentas'][] = $row[1];
+				$_POST['dvalores'][] = $row[5];
+				$_POST['buscav'] = "";
+				$sqlr2 = "select tasa from tesoprediosavaluos where vigencia='$vigusu' AND codigocatastral='$row[0]' ";
+				$res2 = mysqli_query($linkbd,$sqlr2);
+				while($row2 = mysqli_fetch_row($res2)){
+					$_POST['tasa'] = $row2[0];
+					$_POST['predial'] = ($row2[0]/1000)*$_POST['vavaluo'];
+					$_POST['predial'] = number_format($_POST['predial'],2);
 				}
-				}
-
-				for($i=0;$i<sizeof($arregloEgresosNom);$i++){
-					$valor=$arregloEgresosNom[$i]['valor'];
-					//$totalEgresoEnt+=$valor;
-				}
-	$ejecucionxcuenta[9]=$totalEgresoEnt;
-	$ejecucionxcuenta[10]=$presuDefinitivo-$totalCDPEnt;
-	$ejecucionxcuenta[11]=$numCuenta;
-	$sql="SELECT 1 FROM pptocuentashomologacion WHERE cuentacentral='$numCuenta' ";
-	$res=mysql_query($sql,$linkbd);
-	$num = mysql_num_rows($res);
-
-	if($agregado=="S" && $num>0){
-		$arreglo=generaReporteExterno($numCuenta,$vigencia,$fechaf,$fechaf2);
-		$ejecucionxcuenta[0]=$arreglo[0];  //INICIAL
-		$ejecucionxcuenta[1]=$arreglo[1];  //ADICION
-		$ejecucionxcuenta[2]=$arreglo[2];  //REDUCCION
-		$ejecucionxcuenta[3]=$arreglo[3];  //CREDITO
-		$ejecucionxcuenta[4]=$arreglo[4];  //CONTRACREDITO
-		$ejecucionxcuenta[5]=$arreglo[5];  //DEFINITIVO
-		$ejecucionxcuenta[6]=$arreglo[6];  //CDP
-		$ejecucionxcuenta[7]=$arreglo[7];  //RP
-		$ejecucionxcuenta[8]=$arreglo[8];  //CXP
-		$ejecucionxcuenta[9]=$arreglo[10];  //EGRESO
-		$ejecucionxcuenta[10]=$arreglo[11]; //SALDO
-
-	}
-
-	return $ejecucionxcuenta;
-
-}
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-function generaReporteSinPagos($codcatastral,$vigusu1)
-{
-	global $linkbd,$Descriptor1;
-	$_POST[var1]=0;
-	$_POST[var2]=0;
-	$sqlr="select valor_inicial,valor_final, tipo from dominios where nombre_dominio='BASE_PREDIAL' ";
-	$res=mysql_query($sqlr,$linkbd);
-	while ($row =mysql_fetch_row($res)){$_POST[basepredial]=$row[0];}
-	$sqlr="select valor_inicial,valor_final, tipo from dominios where nombre_dominio='BASE_PREDIALAMB' ";
-	$res=mysql_query($sqlr,$linkbd);
-	while ($row =mysql_fetch_row($res)){$_POST[basepredialamb]=$row[0];}
-	$sqlr="select valor_inicial,valor_final, tipo from dominios where nombre_dominio='NORMA_PREDIAL' ";
-	$res=mysql_query($sqlr,$linkbd);
-	while ($row =mysql_fetch_row($res)){
-		$_POST[aplicapredial]=$row[0];}
-	$sqlr="select valor_inicial,valor_final, tipo from dominios where nombre_dominio='DESC_INTERESES' ";
-	$res=mysql_query($sqlr,$linkbd);
-	while ($row =mysql_fetch_row($res))
-	{
-		$_POST[vigmaxdescint]=$row[0];
-		$_POST[porcdescint]=$row[1];
-		$_POST[aplicadescint]=$row[2];
-	}
-	$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
-	$fec=date("d/m/Y");
-	$_POST[fecha]=$fec;
-	$_POST[fechaav]=$_POST[fecha];
-	$_POST[vigencia]=$vigusu;
-	$sqlr="select *from tesotasainteres where vigencia=".$vigusu;
-
-	$res=mysql_query($sqlr,$linkbd);
-	$r=mysql_fetch_row($res);
-	$tasam=array();
-	$tasam[0]=$r[14];
-	$tasam[1]=$r[15];
-	$tasam[2]=$r[16];
-	$tasam[3]=$r[17];
-	$tasamoratoria[0]=0;
-
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
-
-	if($fecha[2]<=3){$tasamoratoria[0]=$tasam[0];}
-	else
-	{
-		if($fecha[2]<=6){$tasamoratoria[0]=$tasam[1];}
-		else
-		{
-			if($fecha[2]<=9){$tasamoratoria[0]=$tasam[2];}
-			else {$tasamoratoria[0]=$tasam[3];}
+			}
 		}
-	}
-	$_POST[tasamora]=$tasamoratoria[0];
-	if($_POST[tasamora]==0)
-	{echo"<script>despliegamodalm('visible','2','LA TASA DE INTERES DE MORA ES CERO (0) POR FAVOR ACTUALIZAR EL VALOR');</script>";}
-	$_POST[tasa]=0;
-	$_POST[predial]=0;
-	$_POST[descuento]=0;
-	$condes=0;
-	//***** BUSCAR FECHAS DE INCENTIVOS
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
-	$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	$sqlr="select *from tesodescuentoincentivo where vigencia='$vigusu' and ingreso='01' and estado='S'";
-	$res=mysql_query($sqlr,$linkbd);
-	while($r=mysql_fetch_row($res))
-	{
-		if($r[7]<=$fechaactual && $fechaactual <= $r[8])
-		{
-			$_POST[descuento]=$r[2];
-			$condes=1;
-		}
-		elseif($fechaactual>$r[9] && $fechaactual <= $r[10])
-		{
-			$_POST[descuento]=$r[3];
-			$condes=1;
-		}
-		elseif($fechaactual>$r[11] && $fechaactual <= $r[12])
-		{
-			$_POST[descuento]=$r[4];
-			$condes=1;
-		}
-		elseif($fechaactual>$r[19] && $fechaactual <= $r[20])
-		{
-			$_POST[descuento]=$r[16];
-			$condes=1;
-		}
-		elseif($fechaactual>$r[21] && $fechaactual <= $r[22])
-		{
-			$_POST[descuento]=$r[17];
-			$condes=1;
-		}
-		elseif($fechaactual>$r[23] && $fechaactual <= $r[24] )
-		{
-			$_POST[descuento]=$r[18];
-			$condes=1;
-		}
-		else
-		{
-			if($r[24]!="0000-00-00"){$ulfedes=explode("-",$r[24]);}
-			elseif($r[22]!="0000-00-00"){$ulfedes=explode("-",$r[22]);}
-			elseif($r[20]!="0000-00-00"){$ulfedes=explode("-",$r[20]);}
-			elseif($r[12]!="0000-00-00"){$ulfedes=explode("-",$r[12]);}
-			elseif($r[10]!="0000-00-00"){$ulfedes=explode("-",$r[10]);}
-			else {$ulfedes=explode("-",$r[8]);}
-		}
-	}
-	//**FINALIZA
-	$sqlr="select * from tesotasainteres where vigencia='$vigusu'";
-	$res=mysql_query($sqlr,$linkbd);
-	$r=mysql_fetch_row($res);
-	$tasam=array();
-	$tasam[0]=$r[14];
-	$tasam[1]=$r[15];
-	$tasam[2]=$r[16];
-	$tasam[3]=$r[17];
-	$tasamoratoria[0]=0;
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaav],$fecha);
-	//$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	//echo $fecha[2];
-	if($fecha[2]<=3){$tasamoratoria[0]=$tasam[0];}
-	else
-	{
-		if($fecha[2]<=6){$tasamoratoria[0]=$tasam[1];}
-		else
-		{
-			if($fecha[2]<=9){$tasamoratoria[0]=$tasam[2];}
-			else {$tasamoratoria[0]=$tasam[3];}
-		}
-	}
-	$_POST[tasamora]=$tasamoratoria[0];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaav],$fecha);
-	$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	$condes=0;
-	$sqlr="select *from tesodescuentoincentivo where vigencia='$vigusu' and ingreso='01' and estado='S'";
-	$res=mysql_query($sqlr,$linkbd);
-	while($r=mysql_fetch_row($res))
-	{
-		if($r[7]<=$fechaactual && $fechaactual <= $r[8] )
-		{
-			$_POST[descuento]=$r[2];
-			$condes=1;
-		}
-		elseif($fechaactual>$r[9] && $fechaactual <= $r[10] )
-		{
-			$_POST[descuento]=$r[3];
-			$condes=1;
-		}
-		elseif($fechaactual>$r[11] && $fechaactual <= $r[12] )
-		{
-			$_POST[descuento]=$r[4];
-			$condes=1;
-		}
-		elseif($fechaactual>$r[19] && $fechaactual <= $r[20]  )
-		{
-			$_POST[descuento]=$r[16];
-			$condes=1;
-		}
-		elseif($fechaactual>$r[21] && $fechaactual <= $r[22] )
-		{
-			$_POST[descuento]=$r[17];
-			$condes=1;
-		}
-		elseif($fechaactual>$r[23] && $fechaactual <= $r[24] )
-		{
-			$_POST[descuento]=$r[18];
-			$condes=1;
-		}
-		else
-		{
-			if($r[24]!="0000-00-00"){$ulfedes=explode("-",$r[24]);}
-			elseif($r[22]!="0000-00-00"){$ulfedes=explode("-",$r[22]);}
-			elseif($r[20]!="0000-00-00"){$ulfedes=explode("-",$r[20]);}
-			elseif($r[12]!="0000-00-00"){$ulfedes=explode("-",$r[12]);}
-			elseif($r[10]!="0000-00-00"){$ulfedes=explode("-",$r[10]);}
-			else {$ulfedes=explode("-",$r[8]);}
-		}
-	}
-	if($codcatastral!='')
-	{
-
-		$sqlr="SELECT ord,tot FROM tesoprediosavaluos WHERE codigocatastral='$codcatastral' AND vigencia='$vigusu1'";
-		//echo $sqlr;
-		$rowot=mysql_fetch_row(mysql_query($sqlr,$linkbd));
-		$ord=$rowot[0];
-		$tot=$rowot[1];
-
-	$sqlr="select * from tesopredios where cedulacatastral='$codcatastral' and ord='$ord'  and tot='$tot' ";
-	$res=mysql_query($sqlr,$linkbd);
-	while($row=mysql_fetch_row($res))
-	{
-		$_POST[catastral]=$row[0];
-		$_POST[ntercero]=$row[6];
-		$_POST[tercero]=$row[5];
-		$_POST[direccion]=$row[7];
-		$_POST[ha]=$row[8];
-		$_POST[mt2]=$row[9];
-		$_POST[areac]=$row[10];
-		$_POST[avaluo]=number_format($row[11],2);
-		$_POST[avaluo2]=number_format($row[11],2);
-		$_POST[vavaluo]=$row[11];
-		$_POST[tipop]=$row[15];
-		$_POST[rangos]=$row[16];
-		$tipopp=$row[15];
-
-		// $_POST[dcuentas][]=$_POST[estrato];
-		$_POST[dtcuentas][]=$row[1];
-		$_POST[dvalores][]=$row[5];
-		$_POST[buscav]="";
-		$sqlr2="select tasa from tesoprediosavaluos where vigencia='$vigusu' AND codigocatastral='$row[0]' ";
-		$res2=mysql_query($sqlr2,$linkbd);
-		while($row2=mysql_fetch_row($res2))
-		{
-			$_POST[tasa]=$row2[0];
-			$_POST[predial]=($row2[0]/1000)*$_POST[vavaluo];
-			$_POST[predial]=number_format($_POST[predial],2);
-		}
-	 }
-	}
-	///******* aparicion campos
-
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
-		$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-		$tasaintdiaria=($_POST[tasamora]/100);
-		$valoringreso[0]=0;
-		$valoringreso[1]=0;
-		$intereses[1]=0;
-		$intereses[0]=0;
-		$valoringresos=0;
-		$cuentavigencias=0;
-		$tdescuentos=0;
-		$baseant=0;
-		$npredialant=0;
-		$banderapre=0;
-		$co="zebra1";
-		$co2="zebra2";
+		///******* aparicion campos
+		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+		$fechaactual = "$fecha[3]-$fecha[2]-$fecha[1]";
+		$tasaintdiaria = ($_POST['tasamora']/100);
+		$valoringreso[0] = 0;
+		$valoringreso[1] = 0;
+		$intereses[1] = 0;
+		$intereses[0] = 0;
+		$valoringresos = 0;
+		$cuentavigencias = 0;
+		$tdescuentos = 0;
+		$baseant = 0;
+		$npredialant = 0;
+		$banderapre = 0;
+		$co = "zebra1";
+		$co2 = "zebra2";
 		$sqlrxx="
 		SELECT DISTINCT TB1.vigencia,TB1.codigocatastral,TB1.avaluo,TB1.pago,TB1.estado,TB1.tipopredio,TB1.estratos,TB1.areacon
 		FROM tesoprediosavaluos TB1
@@ -926,9 +797,8 @@ function generaReporteSinPagos($codcatastral,$vigusu1)
 		AND TB1.estado = 'S'
 		AND TB1.pago = 'N'
 		ORDER BY TB1.vigencia ASC";
-		//echo $sqlrxx;
-		$resxx=mysql_query($sqlrxx,$linkbd);
-		$cuentavigencias= mysql_num_rows($resxx);
+		$resxx = mysqli_query($linkbd,$sqlrxx);
+		$cuentavigencias = mysqli_num_rows($resxx);
 		$sqlr="
 		SELECT DISTINCT TB1.vigencia,TB1.codigocatastral,TB1.avaluo,TB1.pago,TB1.estado,TB1.tipopredio,TB1.estratos,TB1.areacon
 		FROM tesoprediosavaluos TB1
@@ -936,546 +806,433 @@ function generaReporteSinPagos($codcatastral,$vigusu1)
 		AND TB1.estado = 'S'
 		AND (TB1.pago = 'N' OR TB1.pago = 'P' OR TB1.pago = 'S')
 		ORDER BY TB1.vigencia ASC ";
-		//echo $sqlr;
-		$res=mysql_query($sqlr,$linkbd);
-		$cv=0;
-		$xpm=0;
-		$sq="select interespredial from tesoparametros ";
-		$result=mysql_query($sq,$linkbd);
-		$rw=mysql_fetch_row($result);
-		$interespredial=$rw[0];
-		while($r=mysql_fetch_row($res))
-		{
+		$res = mysqli_query($linkbd,$sqlr);
+		$cv = 0;
+		$xpm = 0;
+		$sq = "select interespredial from tesoparametros ";
+		$result = mysqli_query($linkbd,$sq);
+		$rw = mysqli_fetch_row($result);
+		$interespredial = $rw[0];
+		while($r = mysqli_fetch_row($res)){
 			$banderapre++;
-			$otros=0;
-			$sqlr2="select IF(tasa='-1',0,tasa) from tesoprediosavaluos where vigencia='$r[0]' and codigocatastral='$r[1]' " ;
-			//echo $sqlr2."<br>";
-			$res2=mysql_query($sqlr2,$linkbd);
-			$row2=mysql_fetch_row($res2);
-			$base=$r[2];
-
-			//$valorperiodo=$base*($row2[0]/1000)-$base*($row2[0]/1000)*($_POST[deduccion]/100);
-			$valorperiodo=$base*($row2[0]/1000);
-			$tasav=$row2[0];
-			//$predial=round($base*($row2[0]/1000)-$base*($row2[0]/1000)*($_POST[deduccion]/100),2);
-			$predial=round($base*($row2[0]/1000),2);
-			//echo "$base $row2[0] <br>";
+			$otros = 0;
+			$sqlr2 = "select IF(tasa='-1',0,tasa) from tesoprediosavaluos where vigencia='$r[0]' and codigocatastral='$r[1]' " ;
+			$res2 = mysqli_query($linkbd,$sqlr2);
+			$row2 = mysqli_fetch_row($res2);
+			$base = $r[2];
+			$valorperiodo = $base*($row2[0]/1000);
+			$tasav = $row2[0];
+			$predial = round($base*($row2[0]/1000),2);
 			//**validacion normatividad predial ****
-			if($_POST[aplicapredial]=='S')
-			{
+			if($_POST['aplicapredial'] == 'S'){
 				$sqlrp="select distinct * from tesoprediosavaluos where tesoprediosavaluos.codigocatastral='$r[1]' and vigencia=".($r[0]-1)." ";
-				$respr=mysql_query($sqlrp,$linkbd);
-				$rowpr=mysql_fetch_row($respr);
-				$baseant=0;
-				$estant=$rowpr[3];
-				$baseant=$rowpr[2]+0;
-				$predialant=$baseant*($rowpr[10]/1000);
-				//echo "$baseant - $rowpr[10] <br>";
-				$areaanterior=$rowpr[9];
-				if($estant=='S')
-				{
+				$respr = mysqli_query($linkbd,$sqlrp);
+				$rowpr = mysqli_fetch_row($respr);
+				$baseant = 0;
+				$estant = $rowpr[3];
+				$baseant = $rowpr[2]+0;
+				$predialant = $baseant*($rowpr[10]/1000);
+				$areaanterior = $rowpr[9];
+				if($estant == 'S'){
 					$sqlrav="select distinct tesoliquidapredial_det.predial,tesoliquidapredial_det.avaluo from tesoliquidapredial_det,tesoliquidapredial where tesoliquidapredial_det.idpredial=tesoliquidapredial.idpredial and tesoliquidapredial.codigocatastral='$_POST[codcat]' and tesoliquidapredial.estado='P' AND tesoliquidapredial_det.vigliquidada='".($r[0]-1)."'";
-					$resav=mysql_query($sqlrav,$linkbd);
-					while($rowav=mysql_fetch_row($resav))
-					{
-						if($predialant<($rowav[0]*2))
-						{
-							$baseant=$rowav[1]+0;
-							$predialant=$rowav[0]+0;
+					$resav = mysqli_query($linkbd,$sqlrav);
+					while($rowav = mysqli_fetch_row($resav)){
+						if($predialant < ($rowav[0]*2)){
+							$baseant = $rowav[1] + 0;
+							$predialant = $rowav[0] + 0;
 						}
 					}
+				}else{
+					$baseant = $rowpr[2] + 0;
+					$predialant = $baseant*($rowpr[10]/1000);
 				}
-				else
-				{
-					$baseant=$rowpr[2]+0;
-					$predialant=$baseant*($rowpr[10]/1000);
-				}
-				if ($baseant<=0)
-				{
+				if ($baseant <= 0){
 					//echo "<br>bas ".$baseant;
-				}
-				else
-				{
-					if(($predialant>($npredialant*2)) && ($npredialant>0))
-					{
-						//echo "<br> PA:".$npredialant;
-						$predialant=$npredialant;
+				}else{
+					if(($predialant > ($npredialant*2)) && ($npredialant > 0)){
+						$predialant = $npredialant;
 					}
-					//echo "if($predial>($predialant*2) && $r[7]==$areaanterior) <br>";
-					if($predial>($predialant*2) && $r[7]==$areaanterior)
-					{
-						//echo "<br>PPP ".$predialant." ".$predial;
-						$predial=$predialant*2;
-
+					if($predial > ($predialant*2) && $r[7] == $areaanterior){
+						$predial = $predialant*2;
 					}
 				}
-				$npredialant=$predial;
+				$npredialant = $predial;
 			}
-
-			//echo "NP:".$npredialant;
-			//*******
-			$valoringresos=0;
-			//echo "vp:".$valorperiodo.' - Pr:'.$predial;
-			$sidescuentos=0;
+			$valoringresos = 0;
+			$sidescuentos = 0;
 			//****buscar en el concepto del ingreso *******
-			$intereses=array();
-			$valoringreso=array();
+			$intereses = array();
+			$valoringreso = array();
 			//Inicializando intereses a cero
 			$intereses[0] = 0;
 			$intereses[1] = 0;
-
-			$in=0;
-			if($cuentavigencias>1)
-			{
-				if($vigusu==$r[0] && ($_POST[descuento]>0 or $condes==1) )
-				{
-					$pdescuento=$_POST[descuento]/100;
-					$tdescuentos+=round(($predial)*$pdescuento,0);
-				}
-				elseif ($interespredial=='inicioanio')//Si se cuentan los dias desde el principio del a�o
-				{
-					$fechaini=mktime(0,0,0,1,1,$r[0]);
-					$fechafin=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
-					$difecha=$fechafin-$fechaini;
-					$vigenciacobro=$fecha[3];
-					$diasd=$difecha/(24*60*60);
-					$diasd=floor($diasd);
-					$totalintereses=0;
-				}
-				else //Si se cuentan los dias desde el principio del a�o
-				{
-					$sqlrfd="SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
-					$resfd=mysql_query($sqlrfd,$linkbd);
-					$rowfd=mysql_fetch_row($resfd);
-					if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
-					elseif($rowfd[22]!="0000-00-00"){$ulfedes01=$rowfd[22];}
-					elseif($rowfd[20]!="0000-00-00"){$ulfedes01=$rowfd[20];}
-					elseif($rowfd[12]!="0000-00-00"){$ulfedes01=$rowfd[12];}
-					elseif($rowfd[10]!="0000-00-00"){$ulfedes01=$rowfd[10];}
+			$in = 0;
+			if($cuentavigencias > 1){
+				if($vigusu == $r[0] && ($_POST['descuento'] > 0 or $condes == 1)){
+					$pdescuento = $_POST['descuento']/100;
+					$tdescuentos+= round(($predial)*$pdescuento,0);
+				}elseif ($interespredial == 'inicioanio'){
+					//Si se cuentan los dias desde el principio del año
+					$fechaini = mktime(0,0,0,1,1,$r[0]);
+					$fechafin = mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
+					$difecha = $fechafin-$fechaini;
+					$vigenciacobro = $fecha[3];
+					$diasd = $difecha/(24*60*60);
+					$diasd = floor($diasd);
+					$totalintereses = 0;
+				}else{
+					//Si se cuentan los dias desde el principio del año
+					$sqlrfd = "SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
+					$resfd = mysqli_query($linkbd,$sqlrfd);
+					$rowfd = mysqli_fetch_row($resfd);
+					if($rowfd[24] != "0000-00-00"){$ulfedes01 = $rowfd[24];}
+					elseif($rowfd[22] != "0000-00-00"){$ulfedes01 = $rowfd[22];}
+					elseif($rowfd[20] != "0000-00-00"){$ulfedes01 = $rowfd[20];}
+					elseif($rowfd[12] != "0000-00-00"){$ulfedes01 = $rowfd[12];}
+					elseif($rowfd[10] != "0000-00-00"){$ulfedes01 = $rowfd[10];}
 					else {$ulfedes01=$rowfd[8];}
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", date('d/m/Y',strtotime($ulfedes01)),$fechafd);
-					$fechainiciocobro=$fecha[2];
-					$vigenciacobro=$fecha[3];
-					$diascobro=$fecha[1];
-					$fechaini=mktime(0,0,0,$fechafd[2],$fechafd[1],$fechafd[3]);
-					$fechafin=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
-					$difecha=$fechafin-$fechaini;
-					if($difecha<'0')
-					{
-						$ulfedes01=$rowfd[7];
-						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", date('d/m/Y',strtotime($ulfedes01)),$fechafd);
-						$fechainiciocobro=$fecha[2];
-						$vigenciacobro=$fecha[3];
-						$diascobro=$fecha[1];
-						$fechaini=mktime(0,0,0,$fechafd[2],$fechafd[1],$fechafd[3]);
-						$fechafin=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
-						$difecha=$fechafin-$fechaini;
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", date('d/m/Y',strtotime($ulfedes01)),$fechafd);
+					$fechainiciocobro = $fecha[2];
+					$vigenciacobro = $fecha[3];
+					$diascobro = $fecha[1];
+					$fechaini = mktime(0,0,0,$fechafd[2],$fechafd[1],$fechafd[3]);
+					$fechafin = mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
+					$difecha = $fechafin - $fechaini;
+					if($difecha < '0'){
+						$ulfedes01 = $rowfd[7];
+						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", date('d/m/Y',strtotime($ulfedes01)),$fechafd);
+						$fechainiciocobro = $fecha[2];
+						$vigenciacobro = $fecha[3];
+						$diascobro = $fecha[1];
+						$fechaini = mktime(0,0,0,$fechafd[2],$fechafd[1],$fechafd[3]);
+						$fechafin = mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
+						$difecha = $fechafin - $fechaini;
 					}
-					$diasd=$difecha/(24*60*60);
-					$diasd=floor($diasd);
-					$totalintereses=0;
+					$diasd = $difecha/(24*60*60);
+					$diasd = floor($diasd);
+					$totalintereses = 0;
 				}
-			}
-			else //********* si solo debe la actual vigencia
-			{
-				$diasd=0;
-				$totalintereses=0;
-				$tdescuentos=0;
-				$sidescuentos=1;
-				if($vigusu==$r[0] && ($_POST[descuento]>0 or $condes==1))
-				{
-					$pdescuento=$_POST[descuento]/100;
-					$tdescuentos+=round(($predial)*$pdescuento,0);
-				}
-				elseif ($interespredial=='inicioanio')//Si se cuentan los dias desde el principio del a�o
-				{
-					$fechaini=mktime(0,0,0,1,1,$r[0]);
-					$fechafin=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
-					$difecha=$fechafin-$fechaini;
-					$diasd=$difecha/(24*60*60);
-					$diasd=floor($diasd);
-					$totalintereses=0;
-				}
-				else //Si se cuentan los dias desde el principio del a�o
-				{
-					$sqlrfd="SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
-					$resfd=mysql_query($sqlrfd,$linkbd);
-					$rowfd=mysql_fetch_row($resfd);
-					if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
-					elseif($rowfd[22]!="0000-00-00"){$ulfedes01=$rowfd[22];}
-					elseif($rowfd[20]!="0000-00-00"){$ulfedes01=$rowfd[20];}
-					elseif($rowfd[12]!="0000-00-00"){$ulfedes01=$rowfd[12];}
-					elseif($rowfd[10]!="0000-00-00"){$ulfedes01=$rowfd[10];}
-					else {$ulfedes01=$rowfd[8];}
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", date('d/m/Y',strtotime($ulfedes01)),$fechafd);
-					$fechainiciocobro=$fecha[2];
-					$vigenciacobro=$fecha[3];
-					$diascobro=$fecha[1];
-					$fechaini=mktime(0,0,0,$fechafd[2],$fechafd[1],$fechafd[3]);
-					$fechafin=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
-					$difecha=$fechafin-$fechaini;
-					if($difecha<'0')
-					{
-						$ulfedes01=$rowfd[7];
-						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", date('d/m/Y',strtotime($ulfedes01)),$fechafd);
-						$fechainiciocobro=$fecha[2];
-						$vigenciacobro=$fecha[3];
-						$diascobro=$fecha[1];
-						$fechaini=mktime(0,0,0,$fechafd[2],$fechafd[1],$fechafd[3]);
-						$fechafin=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
-						$difecha=$fechafin-$fechaini;
+			}else{
+				//********* si solo debe la actual vigencia
+				$diasd = 0;
+				$totalintereses = 0;
+				$tdescuentos = 0;
+				$sidescuentos = 1;
+				if($vigusu == $r[0] && ($_POST['descuento'] > 0 or $condes == 1)){
+					$pdescuento = $_POST['descuento']/100;
+					$tdescuentos+= round(($predial)*$pdescuento,0);
+				}elseif ($interespredial == 'inicioanio'){
+					//Si se cuentan los dias desde el principio del año
+					$fechaini = mktime(0,0,0,1,1,$r[0]);
+					$fechafin = mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
+					$difecha = $fechafin-$fechaini;
+					$diasd = $difecha/(24*60*60);
+					$diasd = floor($diasd);
+					$totalintereses = 0;
+				}else{
+					 //Si se cuentan los dias desde el principio del año
+					$sqlrfd = "SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
+					$resfd = mysqli_query($linkbd,$sqlrfd);
+					$rowfd=mysqli_fetch_row($resfd);
+					if($rowfd[24] != "0000-00-00"){$ulfedes01 = $rowfd[24];}
+					elseif($rowfd[22] != "0000-00-00"){$ulfedes01 = $rowfd[22];}
+					elseif($rowfd[20] != "0000-00-00"){$ulfedes01 = $rowfd[20];}
+					elseif($rowfd[12] != "0000-00-00"){$ulfedes01 = $rowfd[12];}
+					elseif($rowfd[10] != "0000-00-00"){$ulfedes01 = $rowfd[10];}
+					else {$ulfedes01 = $rowfd[8];}
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", date('d/m/Y',strtotime($ulfedes01)),$fechafd);
+					$fechainiciocobro = $fecha[2];
+					$vigenciacobro = $fecha[3];
+					$diascobro = $fecha[1];
+					$fechaini = mktime(0,0,0,$fechafd[2],$fechafd[1],$fechafd[3]);
+					$fechafin = mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
+					$difecha = $fechafin - $fechaini;
+					if($difecha < '0'){
+						$ulfedes01 = $rowfd[7];
+						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", date('d/m/Y',strtotime($ulfedes01)),$fechafd);
+						$fechainiciocobro = $fecha[2];
+						$vigenciacobro = $fecha[3];
+						$diascobro = $fecha[1];
+						$fechaini = mktime(0,0,0,$fechafd[2],$fechafd[1],$fechafd[3]);
+						$fechafin = mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
+						$difecha = $fechafin-$fechaini;
 					}
-					$diasd=$difecha/(24*60*60);
-					$diasd=floor($diasd);
+					$diasd = $difecha/(24*60*60);
+					$diasd = floor($diasd);
 					$totalintereses=0;
 
 				}
 			}
-			$y1=12;
-			$diascobro1=0;
-			if($vigenciacobro==$r[0])
-			{
-				$y1=$fechainiciocobro;
-				$diascobro1=$diascobro;
+			$y1 = 12;
+			$diascobro1 = 0;
+			if($vigenciacobro == $r[0]){
+				$y1 = $fechainiciocobro;
+				$diascobro1 = $diascobro;
 			}
 			$sqlr2="select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and vigencia=$vigusu";
-			//echo $sqlr2."hola";
-			$res3=mysql_query($sqlr2,$linkbd);
-			while($r3=mysql_fetch_row($res3))
-			{
-
-				if($r3[5]>0 && $r3[5]<100)
-				{
-					if($r3[2]=='03')
-					{
-
-						if( $_POST[basepredial]==1)
-						{
-
-							//$valoringreso[0]=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));
+			$res3 = mysqli_query($linkbd,$sqlr2);
+			while($r3 = mysqli_fetch_row($res3)){
+				if($r3[5] > 0 && $r3[5] < 100){
+					if($r3[2] == '03'){
+						if( $_POST['basepredial'] == 1){
 							$valoringreso[0]=round($base*($r3[5]/1000),0);
-							//$valoringresos+=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));
 							$valoringresos+=round($base*($r3[5]/1000),0);
 						}
-						if( $_POST[basepredial]==2)
-						{
-							$valoringreso[0]=round($predial*($r3[5]/100),0);
-							$valoringresos+=round($predial*($r3[5]/100),0);
+						if( $_POST['basepredial'] == 2){
+							$valoringreso[0] = round($predial*($r3[5]/100),0);
+							$valoringresos+= round($predial*($r3[5]/100),0);
 						}
-
-
 						$totdiastri = 0;
 						//Antes del 2017 se cobran intereses trimestrales
-						$vig=$vigenciacobro-$r[0];
-						$vigcal=$r[0];
-						for($j=0;$j<=$vig;$j++)
-						{
+						$vig = $vigenciacobro-$r[0];
+						$vigcal = $r[0];
+						for($j=0; $j <= $vig; $j++){
 							//Se consultan los interes de la vigencia por mes
 							$sqlintereses = "SELECT inmopri,inmoseg,inmoter,inmocua,inmoquin,inmosex,inmosep,inmooct,inmonov,inmodec,inmoonc,inmodoc from tesotasainteres WHERE vigencia = '".$vigcal."'";
-							$resinteres = mysql_query($sqlintereses, $linkbd);
-							$rowinteres = mysql_fetch_row($resinteres);
-							$x1=3;
-							for($i = 1; $i <= $y1 ; $i++)
-							{
-								if($interespredial!='inicioanio')
-								{
-									$sqlrfd="SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
-									$resfd=mysql_query($sqlrfd,$linkbd);
-									$rowfd=mysql_fetch_row($resfd);
-									if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
-									elseif($rowfd[22]!="0000-00-00"){$ulfedes01=$rowfd[22];}
-									elseif($rowfd[20]!="0000-00-00"){$ulfedes01=$rowfd[20];}
-									elseif($rowfd[12]!="0000-00-00"){$ulfedes01=$rowfd[12];}
-									elseif($rowfd[10]!="0000-00-00"){$ulfedes01=$rowfd[10];}
+							$resinteres = mysqli_query($linkbd,$sqlintereses);
+							$rowinteres = mysqli_fetch_row($resinteres);
+							$x1 = 3;
+							for($i = 1; $i <= $y1 ; $i++){
+								if($interespredial!='inicioanio'){
+									$sqlrfd = "SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
+									$resfd = mysqli_query($linkbd,$sqlrfd);
+									$rowfd = mysqli_fetch_row($resfd);
+									if($rowfd[24] != "0000-00-00"){$ulfedes01 = $rowfd[24];}
+									elseif($rowfd[22] != "0000-00-00"){$ulfedes01 = $rowfd[22];}
+									elseif($rowfd[20] != "0000-00-00"){$ulfedes01 = $rowfd[20];}
+									elseif($rowfd[12] != "0000-00-00"){$ulfedes01 = $rowfd[12];}
+									elseif($rowfd[10] != "0000-00-00"){$ulfedes01 = $rowfd[10];}
 									else {$ulfedes01=$rowfd[8];}
-									ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", date('d/m/Y',strtotime($ulfedes01)),$fechafd);
-									$fechainiciocobro=$fecha[2];
-									$vigenciacobro=$fecha[3];
-									$diascobro=$fecha[1];
-									$fechaini=mktime(0,0,0,$fechafd[2],$fechafd[1],$fechafd[3]);
-									$fechafin=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
-									$difecha=$fechafin-$fechaini;
-									if($difecha<'0')
-									{
-										$rowinteres[$i-1]=0;
+									preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", date('d/m/Y',strtotime($ulfedes01)),$fechafd);
+									$fechainiciocobro = $fecha[2];
+									$vigenciacobro = $fecha[3];
+									$diascobro = $fecha[1];
+									$fechaini = mktime(0,0,0,$fechafd[2],$fechafd[1],$fechafd[3]);
+									$fechafin = mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
+									$difecha = $fechafin - $fechaini;
+									if($difecha < '0'){
+										$rowinteres[$i-1] = 0;
 									}
 								}
-								if($interespredial!='inicioanio')
-								{
+								if($interespredial != 'inicioanio'){
 									$sqlrfd="SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
-									$resfd=mysql_query($sqlrfd,$linkbd);
-									$rowfd=mysql_fetch_assoc($resfd);
-									if($rowfd['fechafin4']!="0000-00-00"){$ulfedes01=$rowfd['fechafin4'];}
-									elseif($rowfd['fechafin5']!="0000-00-00"){$ulfedes01=$rowfd['fechafin5'];}
-									elseif($rowfd['fechafin6']!="0000-00-00"){$ulfedes01=$rowfd['fechafin6'];}
-									elseif($rowfd['fechafin3']!="0000-00-00"){$ulfedes01=$rowfd['fechafin3'];}
-									elseif($rowfd['fechafin2']!="0000-00-00"){$ulfedes01=$rowfd['fechafin2'];}
-									else {$ulfedes01=$rowfd['fechafin1'];}
+									$resfd = mysqli_query($linkbd,$sqlrfd);
+									$rowfd = mysqli_fetch_assoc($resfd);
+									if($rowfd['fechafin4'] != "0000-00-00"){$ulfedes01 = $rowfd['fechafin4'];}
+									elseif($rowfd['fechafin5'] != "0000-00-00"){$ulfedes01 = $rowfd['fechafin5'];}
+									elseif($rowfd['fechafin6'] != "0000-00-00"){$ulfedes01 = $rowfd['fechafin6'];}
+									elseif($rowfd['fechafin3'] != "0000-00-00"){$ulfedes01 = $rowfd['fechafin3'];}
+									elseif($rowfd['fechafin2'] != "0000-00-00"){$ulfedes01 = $rowfd['fechafin2'];}
+									else {$ulfedes01 = $rowfd['fechafin1'];}
 									$mesesIntereses = explode('-',$ulfedes01);
-									if($i <= $mesesIntereses[1])
-										continue;
+									if($i <= $mesesIntereses[1]){continue;}
 								}
 								$numdias = cal_days_in_month(CAL_GREGORIAN, $i, $vigcal);
-								$totdiastri += $numdias;
-								//echo $fecha[3]."<br>";
-								if($i==$fechainiciocobro && $vigcal==$fechafd[3] )
-									$numdias=$diascobro1;
-								if($vigcal>'2006' && $vigcal<'2017')
-								{
+								$totdiastri+= $numdias;
+								if($i == $fechainiciocobro && $vigcal == $fechafd[3]){$numdias=$diascobro1;}
+								if($vigcal > '2006' && $vigcal < '2017'){
 									if($i % 3 == 0){
-										$intereses[0]+=round(($valoringreso[0]*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
+										$intereses[0]+= round(($valoringreso[0]*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
 										$totdiastri = 0;
-										$x1+=2;
+										$x1+= 2;
 									}
-
-								}
-								elseif($vigcal=='2017')
-								{
-									if($i <= 7)
-									{
+								}elseif($vigcal == '2017'){
+									if($i <= 7){
 										if($i % 3 == 0){
-											$intereses[0]+=round(($valoringreso[0]*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
+											$intereses[0]+= round(($valoringreso[0]*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
 											$totdiastri = 0;
 											$x1+=2;
 										}
-									}
-									else{
+									}else{
 										$totdiastri = $numdias;
-										$intereses[0]+=round(($valoringreso[0]*$totdiastri*($rowinteres[$i-1]/100))/365,0);
+										$intereses[0]+= round(($valoringreso[0]*$totdiastri*($rowinteres[$i-1]/100))/365,0);
 									}
-								}
-								else{
+								}else{
 										$totdiastri = $numdias;
-										$intereses[0]+=round(($valoringreso[0]*$totdiastri*($rowinteres[$i-1]/100))/365,0);
+										$intereses[0]+= round(($valoringreso[0]*$totdiastri*($rowinteres[$i-1]/100))/365,0);
 								}
-
 							}
-							$vigcal+=1;
+							$vigcal+= 1;
 						}
-					$totalintereses+=$intereses[0];
+					$totalintereses+= $intereses[0];
 				}
-				if($r3[2]=='02')
-				{
-					if( $_POST[basepredialamb]==1)
-					{
-
-						$valoringreso[1]=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));
-						$valoringresos+=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));
+				if($r3[2] == '02'){
+					if( $_POST['basepredialamb'] == 1){
+						$valoringreso[1] = round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST['deduccion']/100));
+						$valoringresos+= round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST['deduccion']/100));
 					}
-					if( $_POST[basepredialamb]==2)
-					{
-						$valoringreso[1]=round($predial*($r3[5]/100),0);
-						$valoringresos+=round($predial*($r3[5]/100),0);
+					if( $_POST['basepredialamb'] == 2){
+						$valoringreso[1] = round($predial*($r3[5]/100),0);
+						$valoringresos+= round($predial*($r3[5]/100),0);
 					}
 					$totdiastri = 0;
 					//Antes del 2017 se cobran intereses trimestrales
-					$vig=$vigenciacobro-$r[0];
-					$vigcal=$r[0];
-						for($j=0;$j<=$vig;$j++)
-						{
+					$vig = $vigenciacobro - $r[0];
+					$vigcal = $r[0];
+						for($j=0; $j <= $vig; $j++){
 							$sqlintereses = "SELECT inmopri,inmoseg,inmoter,inmocua,inmoquin,inmosex,inmosep,inmooct,inmonov,inmodec,inmoonc,inmodoc from tesotasainteres WHERE vigencia = '".$vigcal."'";
-							$resinteres = mysql_query($sqlintereses, $linkbd);
-							$rowinteres = mysql_fetch_row($resinteres);
-							$x1=3;
-							for($i = 1; $i <= $y1 ; $i++)
-							{
-								if($interespredial!='inicioanio')
-								{
-									$sqlrfd="SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
-									$resfd=mysql_query($sqlrfd,$linkbd);
-									$rowfd=mysql_fetch_row($resfd);
-									if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
-									elseif($rowfd[22]!="0000-00-00"){$ulfedes01=$rowfd[22];}
-									elseif($rowfd[20]!="0000-00-00"){$ulfedes01=$rowfd[20];}
-									elseif($rowfd[12]!="0000-00-00"){$ulfedes01=$rowfd[12];}
-									elseif($rowfd[10]!="0000-00-00"){$ulfedes01=$rowfd[10];}
-									else {$ulfedes01=$rowfd[8];}
-									ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", date('d/m/Y',strtotime($ulfedes01)),$fechafd);
-									$fechainiciocobro=$fecha[2];
-									$vigenciacobro=$fecha[3];
-									$diascobro=$fecha[1];
-									$fechaini=mktime(0,0,0,$fechafd[2],$fechafd[1],$fechafd[3]);
-									$fechafin=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
-									$difecha=$fechafin-$fechaini;
-									if($difecha<'0')
-									{
-										$rowinteres[$i-1]=0;
-									}
+							$resinteres = mysqli_query($linkbd,$sqlintereses);
+							$rowinteres = mysqli_fetch_row($resinteres);
+							$x1 = 3;
+							for($i = 1; $i <= $y1 ; $i++){
+								if($interespredial != 'inicioanio'){
+									$sqlrfd = "SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
+									$resfd = mysqli_query($linkbd,$sqlrfd);
+									$rowfd = mysqli_fetch_row($resfd);
+									if($rowfd[24] != "0000-00-00"){$ulfedes01 = $rowfd[24];}
+									elseif($rowfd[22] != "0000-00-00"){$ulfedes01 = $rowfd[22];}
+									elseif($rowfd[20] != "0000-00-00"){$ulfedes01 = $rowfd[20];}
+									elseif($rowfd[12] != "0000-00-00"){$ulfedes01 = $rowfd[12];}
+									elseif($rowfd[10] != "0000-00-00"){$ulfedes01 = $rowfd[10];}
+									else {$ulfedes01 = $rowfd[8];}
+									preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", date('d/m/Y',strtotime($ulfedes01)),$fechafd);
+									$fechainiciocobro = $fecha[2];
+									$vigenciacobro = $fecha[3];
+									$diascobro = $fecha[1];
+									$fechaini = mktime(0,0,0,$fechafd[2],$fechafd[1],$fechafd[3]);
+									$fechafin = mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
+									$difecha = $fechafin - $fechaini;
+									if($difecha < '0'){$rowinteres[$i-1] = 0;}
 								}
 								$numdias = cal_days_in_month(CAL_GREGORIAN, $i, $vigcal);
-								$totdiastri += $numdias;
-								if($i==$fechainiciocobro && $vigcal==$fechafd[3])
-									$numdias=$diascobro1;
-								if($vigcal<'2017')
-								{
+								$totdiastri+= $numdias;
+								if($i == $fechainiciocobro && $vigcal == $fechafd[3]){$numdias = $diascobro1;}
+								if($vigcal < '2017'){
 									if($i % 3 == 0){
-										$intereses[1]+=round(($valoringreso[1]*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
+										$intereses[1]+= round(($valoringreso[1]*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
 										$totdiastri = 0;
-										$x1+=2;
+										$x1+= 2;
 									}
-								}
-								elseif($vigcal=='2017')
-								{
-									if($i <= 7)
-									{
+								}elseif($vigcal == '2017'){
+									if($i <= 7){
 										if($i % 3 == 0){
-											$intereses[1]+=round(($valoringreso[1]*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
+											$intereses[1]+= round(($valoringreso[1]*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
 											$totdiastri = 0;
-											$x1+=2;
+											$x1+= 2;
 										}
-									}
-									else{
+									}else{
 										$totdiastri = $numdias;
-										$intereses[1]+=round(($valoringreso[1]*$totdiastri*($rowinteres[$i-1]/100))/365,0);
+										$intereses[1]+= round(($valoringreso[1]*$totdiastri*($rowinteres[$i-1]/100))/365,0);
 									}
-								}
-								else{
+								}else{
 										$totdiastri = $numdias;
-										$intereses[1]+=round(($valoringreso[1]*$totdiastri*($rowinteres[$i-1]/100))/365,0);
+										$intereses[1]+= round(($valoringreso[1]*$totdiastri*($rowinteres[$i-1]/100))/365,0);
 								}
 							}
-							$vigcal+=1;
+							$vigcal+= 1;
 						}
-					$totalintereses+=$intereses[1];
+						$totalintereses+= $intereses[1];
 					}
-
 				}
-
 			}
-
-			$otros+=$valoringresos;
+			$otros+= $valoringresos;
 			$ipredial = 0;
 			$totdiastri = 0;
 			//Antes del 2017 se cobran intereses trimestrales
-			$vig=$vigenciacobro-$r[0];
-			$vigcal=$r[0];
-			for($j=0;$j<=$vig;$j++)
-			{
-
+			$vig = $vigenciacobro - $r[0];
+			$vigcal = $r[0];
+			for($j=0; $j <= $vig; $j++){
 				$sqlintereses = "SELECT inmopri,inmoseg,inmoter,inmocua,inmoquin,inmosex,inmosep,inmooct,inmonov,inmodec,inmoonc,inmodoc from tesotasainteres WHERE vigencia = '".$vigcal."'";
-				$resinteres = mysql_query($sqlintereses, $linkbd);
-				$rowinteres = mysql_fetch_row($resinteres);
-				$x1=3;
-				for($i = 1; $i <= $y1 ; $i++)
-				{
-					if($interespredial!='inicioanio')
-					{
-						$sqlrfd="SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
-						$resfd=mysql_query($sqlrfd,$linkbd);
-						$rowfd=mysql_fetch_row($resfd);
-						if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
-						elseif($rowfd[22]!="0000-00-00"){$ulfedes01=$rowfd[22];}
-						elseif($rowfd[20]!="0000-00-00"){$ulfedes01=$rowfd[20];}
-						elseif($rowfd[12]!="0000-00-00"){$ulfedes01=$rowfd[12];}
-						elseif($rowfd[10]!="0000-00-00"){$ulfedes01=$rowfd[10];}
-						else {$ulfedes01=$rowfd[8];}
-						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", date('d/m/Y',strtotime($ulfedes01)),$fechafd);
-						$fechainiciocobro=$fecha[2];
-						$vigenciacobro=$fecha[3];
-						$diascobro=$fecha[1];
-						$fechaini=mktime(0,0,0,$fechafd[2],$fechafd[1],$fechafd[3]);
-						$fechafin=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
-						$difecha=$fechafin-$fechaini;
-						if($difecha<'0')
-						{
-							$rowinteres[$i-1]=0;
-						}
+				$resinteres = mysqli_query($linkbd,$sqlintereses);
+				$rowinteres = mysqli_fetch_row($resinteres);
+				$x1 = 3;
+				for($i = 1; $i <= $y1 ; $i++){
+					if($interespredial != 'inicioanio'){
+						$sqlrfd = "SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
+						$resfd = mysqli_query($linkbd,$sqlrfd);
+						$rowfd = mysqli_fetch_row($resfd);
+						if($rowfd[24] != "0000-00-00"){$ulfedes01 = $rowfd[24];}
+						elseif($rowfd[22] != "0000-00-00"){$ulfedes01 = $rowfd[22];}
+						elseif($rowfd[20] != "0000-00-00"){$ulfedes01 = $rowfd[20];}
+						elseif($rowfd[12] != "0000-00-00"){$ulfedes01 = $rowfd[12];}
+						elseif($rowfd[10] != "0000-00-00"){$ulfedes01 = $rowfd[10];}
+						else {$ulfedes01 = $rowfd[8];}
+						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", date('d/m/Y',strtotime($ulfedes01)),$fechafd);
+						$fechainiciocobro = $fecha[2];
+						$vigenciacobro = $fecha[3];
+						$diascobro = $fecha[1];
+						$fechaini = mktime(0,0,0,$fechafd[2],$fechafd[1],$fechafd[3]);
+						$fechafin = mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
+						$difecha = $fechafin - $fechaini;
+						if($difecha < '0'){$rowinteres[$i-1] = 0;}
 					}
 					$numdias = cal_days_in_month(CAL_GREGORIAN, $i, $vigcal);
 					$totdiastri += $numdias;
-					if($i==$fechainiciocobro && $vigcal==$fechafd[3])
-						$numdias=$diascobro1;
-					if($vigcal<'2017')
-					{
+					if($i == $fechainiciocobro && $vigcal == $fechafd[3]){$numdias = $diascobro1;}
+					if($vigcal < '2017'){
 						if($i % 3 == 0){
-							$ipredial+=round(($predial*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
+							$ipredial+= round(($predial*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
 							$totdiastri = 0;
-							$x1+=2;
+							$x1+= 2;
 						}
-					}
-					elseif($vigcal=='2017')
-					{
-						if($i <= 7)
-						{
+					}elseif($vigcal == '2017'){
+						if($i <= 7){
 							if($i % 3 == 0){
-								$iipredial+=round(($predial*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
+								$ipredial+= round(($predial*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
 								$totdiastri = 0;
-								$x1+=2;
+								$x1+= 2;
 							}
-						}
-						else{
+						}else{
 							$totdiastri = $numdias;
-							$ipredial+=round(($predial*$totdiastri*($rowinteres[$i-1]/100))/365,0);
+							$ipredial+= round(($predial*$totdiastri*($rowinteres[$i-1]/100))/365,0);
 
 						}
+					}else{
+						$totdiastri = $numdias;
+						$ipredial+= round(($predial*$totdiastri*($rowinteres[$i-1]/100))/365,0);
 					}
-					else{
-							$totdiastri = $numdias;
-							$ipredial+=round(($predial*$totdiastri*($rowinteres[$i-1]/100))/365,0);
-					}
-
 				}
-				$vigcal+=1;
+				$vigcal+= 1;
 			}
-			$chk='';
-			$ch=esta_en_array($_POST[dselvigencias], $r[0]);
-			if($ch==1){$chk=" checked";}
-			$descipred=0;
-			if($r[0]<=$_POST[vigmaxdescint] && $_POST[aplicadescint]=='S')
+			$chk= '';
+			$ch = esta_en_array($_POST['dselvigencias'], $r[0]);
+			if($ch == 1){$chk=" checked";}
+			$descipred = 0;
+			if($r[0] <= $_POST['vigmaxdescint'] && $_POST['aplicadescint'] == 'S')
 			{
-				$descipred=$ipredial*($_POST[porcdescint]/100)+$intereses[0]*($_POST[porcdescint]/100)+$intereses[1]*($_POST[porcdescint]/100);
+				$descipred = $ipredial*($_POST['porcdescint']/100)+$intereses[0]*($_POST['porcdescint']/100)+$intereses[1]*($_POST['porcdescint']/100);
 			}
-			$totalpredial=round($predial+$otros+$totalintereses-$descipred+$ipredial,0);
-			//echo "hola".$predial;
-			$totalpagar=round($totalpredial- round($tdescuentos,0),0);
-
-			$sqlrat="SELECT TB1.idpredial FROM tesoliquidapredial_det TB1, tesoliquidapredial TB2 WHERE TB1.idpredial=TB2.idpredial AND TB2.codigocatastral='$r[1]' AND TB1.vigliquidada='$r[0]' AND TB2.estado='S'";
-			$resat=mysql_fetch_row(mysql_query($sqlrat,$linkbd));
-			if($resat[0]!="")
-			{
-				$varcol='resaltar01';
-				$clihis="onDblClick='hisliquidacion(\"$resat[0]\");'";
-				$titvig="title='Periodo con Liquidaci�n vigente N� $resat[0]'";
-				$_POST[var1]=$resat[0];
-			}
-			else
-			{
-				$sqlrat2="SELECT TB1.id_auto FROM tesoautorizapredial_det TB1, tesoautorizapredial TB2 WHERE TB1.id_auto=TB2.id_auto AND TB2.codcatastral='$r[1]' AND TB1.vigencia='$r[0]' AND TB2.estado='S'";
-				$resat2=mysql_fetch_row(mysql_query($sqlrat2,$linkbd));
-				if($resat2[0]!="")
+			$totalpredial = round($predial+$otros+$totalintereses-$descipred+$ipredial,0);
+			$totalpagar = round($totalpredial- round($tdescuentos,0),0);
+			$sqlrat = "SELECT TB1.idpredial FROM tesoliquidapredial_det TB1, tesoliquidapredial TB2 WHERE TB1.idpredial=TB2.idpredial AND TB2.codigocatastral='$r[1]' AND TB1.vigliquidada='$r[0]' AND TB2.estado='S'";
+			$resat = mysqli_fetch_row(mysqli_query($linkbd,$sqlrat));
+			if($resat[0] != ""){
+				$varcol = 'resaltar01';
+				$clihis = "onDblClick='hisliquidacion(\"$resat[0]\");'";
+				$titvig = "title='Periodo con Liquidación vigente Nº $resat[0]'";
+				$_POST['var1'] = $resat[0];
+			}else{
+				$sqlrat2 = "SELECT TB1.id_auto FROM tesoautorizapredial_det TB1, tesoautorizapredial TB2 WHERE TB1.id_auto=TB2.id_auto AND TB2.codcatastral='$r[1]' AND TB1.vigencia='$r[0]' AND TB2.estado='S'";
+				$resat2 = mysqli_fetch_row(mysqli_query($linkbd,$sqlrat2));
+				if($resat2[0] != "")
 				{
-					$varcol='resaltar01';
-					$clihis="onDblClick='hisautorizacion(\"$resat2[0]\");'";
-					$titvig="title='Periodo con Autorizaci�n de Liquidaci�n vigente N� $resat2[0]'";
-					$_POST[var2]=$resat2[0];
-				}
-				else{$varcol=$co;$clihis=""; $titvig="";}
+					$varcol = 'resaltar01';
+					$clihis = "onDblClick='hisautorizacion(\"$resat2[0]\");'";
+					$titvig = "title='Periodo con Autorización de Liquidación vigente Nº $resat2[0]'";
+					$_POST['var2'] = $resat2[0];
+				}else{$varcol=$co; $clihis=""; $titvig="";}
 			}
-			//echo $intereses[1]."<br>";
-			if($r[3]=="N")
-			{
-				$tipopredio=$_POST[tipop];
-				$arreglofinal[]=Array("catastro" => $r[1],
-									   "tercero" => $_POST[tercero],
-									   "ntercero" => $_POST[ntercero],
-									   "predial" => $predial,
-									   "ipredial" =>$ipredial,
-									   "descipred" => $descipred,
-									   "bomberil" => $valoringreso[0],
-									   "ibomberil" => $intereses[0],
-									   "ambiental" => $valoringreso[1],
-									   "iambiental" => $intereses[1],
-									   "descuentos" => $tdescuentos,
-									   "total" => $totalpagar,
-									   "tipopredio" => $tipopredio,
-									   "vigencia" => $r[0]);
-
+			if($r[3]=="N"){
+				$tipopredio = $_POST['tipop'];
+				$arreglofinal[] = Array("catastro" => $r[1],
+				"tercero" => $_POST['tercero'],
+				"ntercero" => $_POST['ntercero'],
+				"predial" => $predial,
+				"ipredial" =>$ipredial,
+				"descipred" => $descipred,
+				"bomberil" => $valoringreso[0],
+				"ibomberil" => $intereses[0],
+				"ambiental" => $valoringreso[1],
+				"iambiental" => $intereses[1],
+				"descuentos" => $tdescuentos,
+				"total" => $totalpagar,
+				"tipopredio" => $tipopredio,
+				"vigencia" => $r[0]);
 			}
 		}
-	//***terminacion campos
-	return $arreglofinal;
+		//***terminacion campos
+		return $arreglofinal;
 	}
-
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 function bloqueos($usuario,$fechadoc)
  {
