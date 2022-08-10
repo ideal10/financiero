@@ -291,6 +291,7 @@ echo "
 	<tr>
 		<td class='titulos2' style='width:6%;'>Codigo</td>
 		<td class='titulos2'  >Nombre</td>
+		<td class='titulos2'  style='width:10%;'>Cuenta</td>
 		<td class='titulos2'  style='width:10%;'>Tipo</td>
 		<td class='titulos2' colspan='2' style='width:6%;'>Estado</td>
 		<td class='titulos2'  style='width:6%;'>Editar</td>
@@ -330,6 +331,11 @@ $filas=1;
 		{
 			$estilo="";
 		}	
+
+		$sqlrPresu = "SELECT * FROM `tesoretenciones_det_presu` WHERE `codigo` LIKE '$row[0]' ORDER BY vigencia DESC LIMIT 1";
+		$resPresu = mysql_query($sqlrPresu, $linkbd);
+		$rowPresu = mysql_fetch_row($resPresu);
+
 		$idcta="'".$row[0]."'";
 		$numfil="'".$filas."'";
 		$filtro="'".$_POST[nombre]."'";
@@ -337,6 +343,7 @@ $filas=1;
 				<td>$row[1]</td>
 				<td>".strtoupper($row[2])."</td>
 				<td>$t</td>
+				<td>$rowPresu[0]</td>
 				<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
 				<td>
 					<input type='range' name='lswitch1[]' value='".$_POST[lswitch1][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"".$row[0]."\",\"".$_POST[lswitch1][$row[0]]."\")' />
