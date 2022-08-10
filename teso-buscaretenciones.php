@@ -332,7 +332,7 @@ $filas=1;
 			$estilo="";
 		}	
 
-		$sqlrPresu = "SELECT * FROM `tesoretenciones_det_presu` WHERE `codigo` LIKE '$row[0]' ORDER BY vigencia DESC LIMIT 1";
+		$sqlrPresu = "SELECT cuentapres FROM `tesoretenciones_det_presu` WHERE `codigo` LIKE '$row[0]' ORDER BY vigencia DESC LIMIT 1";
 		$resPresu = mysql_query($sqlrPresu, $linkbd);
 		$rowPresu = mysql_fetch_row($resPresu);
 
@@ -342,8 +342,8 @@ $filas=1;
 		echo"<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
 				<td>$row[1]</td>
 				<td>".strtoupper($row[2])."</td>
-				<td>$t</td>
 				<td>$rowPresu[0]</td>
+				<td>$t</td>
 				<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
 				<td>
 					<input type='range' name='lswitch1[]' value='".$_POST[lswitch1][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"".$row[0]."\",\"".$_POST[lswitch1][$row[0]]."\")' />
