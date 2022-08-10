@@ -273,7 +273,7 @@ $con=1;
 echo "
 	<table class='inicio' align='center' width='80%'>
 	<tr>
-		<td colspan='5' class='titulos'>.: Resultados Busqueda:</td>
+		<td colspan='6' class='titulos'>.: Resultados Busqueda:</td>
 									<td class='submenu'>
 										<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 											<option value='10'"; if ($_POST[renumres]=='10'){echo 'selected';} echo ">10</option>
