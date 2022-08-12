@@ -157,6 +157,7 @@
                     <?php
                         $iter = 'saludo1a';
                         $iter2 = 'saludo2';
+                        $total = 0;
 
                         while ($rowInventarioDet = mysqli_fetch_row($resInventarioDet)) {
 
@@ -169,6 +170,8 @@
                             $sqlCuentaCre = "SELECT nombre FROM cuentasnicsp WHERE cuenta = $rowInventarioDet[6]";
                             $rowCuentaCre = mysqli_fetch_row(mysqli_query($linkbd, $sqlCuentaCre));
 
+                            $total += $rowInventarioDet[8];
+
                             echo "
 							    <input type='hidden' name='codunsd[]' value='$rowInventarioDet[1]'>
                                 <input type='hidden' name='codinard[]' value='$rowInventarioDet[0]'>
@@ -177,6 +180,7 @@
                                 <input type='hidden' name='unidadd[]' value='$rowInventarioDet[3]'>
                                 <input type='hidden' name='valunit[]' value='$rowInventarioDet[7]'>
                                 <input type='hidden' name='valtotal[]' value='$rowInventarioDet[8]'>
+                                <input type='hidden' name='totalart[]' value='$total'>
                             ";
                     ?>
                             <tr class='<?php echo $iter ?>' style='text-transform:uppercase;' >
