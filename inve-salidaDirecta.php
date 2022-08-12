@@ -17,9 +17,9 @@ titlepag();
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
 	<meta name="viewport" content="user-scalable=no">
 	<title>:: IDEAL 10 - Almacen</title>
-	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
+	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
+	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
 	<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
@@ -294,12 +294,12 @@ titlepag();
 
 					<td v-show="contrucciones" class="tamano01" style="width: 8%;">Construcciones en curso: </td>
 					<td v-show="contrucciones" style="width: 20%;">
-						<input type="text" name="descripcionOrdenConstruccion" id="descripcionOrdenConstruccion" v-model="descripcionOrdenConstruccion" style="width: 100%;" class="colordobleclik" autocomplete="off" readonly>
+						<input type="text" name="descripcionOrdenConstruccion" id="descripcionOrdenConstruccion" v-model="descripcionOrdenConstruccion" v-on:dblclick="desplegaModalContrucciones" style="width: 100%;" class="colordobleclik" autocomplete="off" readonly>
 					</td>
 
 					<td v-show="montaje" class="tamano01" style="width: 8%;">Maquinaria en montaje: </td>
 					<td v-show="montaje" style="width: 20%;">
-						<input type="text" name="descripcionOrdenMontaje" id="descripcionOrdenMontaje" v-model="descripcionOrdenMontaje" style="width: 100%;" class="colordobleclik" autocomplete="off" readonly>
+						<input type="text" name="descripcionOrdenMontaje" id="descripcionOrdenMontaje" v-model="descripcionOrdenMontaje" v-on:dblclick="desplegaModalMontajes" style="width: 100%;" class="colordobleclik" autocomplete="off" readonly>
 					</td>
 				</tr>
 
@@ -500,6 +500,117 @@ titlepag();
 				</transition>
 			</div>
 
+			<div v-show="showModal_contrucciones" id="showModal_contrucciones">
+				<transition name="modal">
+					<div class="modal-mask">
+						<div class="modal-wrapper">
+							<div class="modal-dialog modal-lg" style="max-width: 1200px !important;" role="document">
+								<div class="modal-content" style="width: 1200px !important;" scrollable>
+									<div class="modal-header">
+										<h5 class="modal-title">Contrucciones en curso</h5>
+										<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+											<span aria-hidden="true" @click="showModal_contrucciones = false">&times;</span>
+										</button>
+									</div>
+									<div class="modal-body">
+										<div style="margin: 2px 0 0 0;">
+											<div class="row" style="margin: 4px; border-radius:4px; background-color: #F6F6F6; ">
+												<div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
+													<label for="">Orden de contrucción:</label>
+												</div>
+
+												<div class="col-md-6 col-md-offset-6" style="padding: 4px">
+													<input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de la cuenta" style="font: sans-serif; ">
+												</div>
+											</div>
+											<table>
+												<thead>
+													<tr class='titulos'>
+														<td width="10%" style="font: 120% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">Orden </td>
+														<td width="10%" style="font: 120% sans-serif; ">Fecha </td>
+														<td width="80%" style="font: 120% sans-serif; ">Descripción </td>
+													</tr>
+												</thead>
+											</table>
+										</div>
+										<div style="margin: 2px 0 0 0; border-radius: 0 0 0 6px; height: 200px; overflow: scroll; overflow-x: hidden; background: white; ">
+											<table class='inicio inicio--no-shadow'>
+												<tbody>
+													<tr v-for="(contruccion,index) in todasContrucciones" v-on:dblclick="seleccionaConstruccion(contruccion)" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
+														<td width="9%" style="font: 110% sans-serif; padding-left:10px">{{ contruccion[0] }}</td>
+														<td width="10%" style="font: 110% sans-serif; padding-left:10px">{{ contruccion[1] }}</td>
+														<td  style="font: 110% sans-serif; padding-left:10px">{{ contruccion[2] }}</td>
+													</tr>
+												</tbody>
+											</table>
+										</div>
+									</div>
+									<div class="modal-footer">
+										<button type="button" class="btn btn-secondary" @click="showModal_contrucciones = false">Cerrar</button>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</transition>
+			</div>
+
+			<div v-show="showModal_montajes" id="showModal_montajes">
+				<transition name="modal">
+					<div class="modal-mask">
+						<div class="modal-wrapper">
+							<div class="modal-dialog modal-lg" style="max-width: 1200px !important;" role="document">
+								<div class="modal-content" style="width: 1200px !important;" scrollable>
+									<div class="modal-header">
+										<h5 class="modal-title">Maquinaria, planta y equipo en montaje</h5>
+										<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+											<span aria-hidden="true" @click="showModal_montajes = false">&times;</span>
+										</button>
+									</div>
+									<div class="modal-body">
+										<div style="margin: 2px 0 0 0;">
+											<div class="row" style="margin: 4px; border-radius:4px; background-color: #F6F6F6; ">
+												<div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
+													<label for="">Orden de montaje:</label>
+												</div>
+
+												<div class="col-md-6 col-md-offset-6" style="padding: 4px">
+													<input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de la cuenta" style="font: sans-serif; ">
+												</div>
+											</div>
+											<table>
+												<thead>
+													<tr class='titulos'>
+														<td width="10%" style="font: 120% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">Orden </td>
+														<td width="10%" style="font: 120% sans-serif; ">Fecha </td>
+														<td width="60%" style="font: 120% sans-serif; ">Descripción </td>
+														<td width="20%" style="font: 120% sans-serif; ">Supervisor </td>
+													</tr>
+												</thead>
+											</table>
+										</div>
+										<div style="margin: 2px 0 0 0; border-radius: 0 0 0 6px; height: 200px; overflow: scroll; overflow-x: hidden; background: white; ">
+											<table class='inicio inicio--no-shadow'>
+												<tbody>
+													<tr v-for="(montaje,index) in todosMontajes" v-on:dblclick="seleccionaMontaje(montaje)" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
+														<td width="9%" style="font: 110% sans-serif; padding-left:10px">{{ montaje[0] }}</td>
+														<td width="10%" style="font: 110% sans-serif; padding-left:10px">{{ montaje[1] }}</td>
+														<td width="61%" style="font: 110% sans-serif; padding-left:10px">{{ montaje[2] }}</td>
+														<td  style="font: 110% sans-serif; padding-left:10px">{{ montaje[3] }}</td>
+													</tr>
+												</tbody>
+											</table>
+										</div>
+									</div>
+									<div class="modal-footer">
+										<button type="button" class="btn btn-secondary" @click="showModal_montajes = false">Cerrar</button>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</transition>
+			</div>
 		</div>
 	</div>
 

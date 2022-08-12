@@ -44,6 +44,10 @@ var app = new Vue({
         montaje: false,
         ordenMontaje: '',
         descripcionOrdenMontaje: '',
+        showModal_contrucciones: false,
+        todasContrucciones: [],
+        showModal_montajes: false,
+        todosMontajes: [],
     },
 
     mounted: function(){
@@ -246,6 +250,59 @@ var app = new Vue({
                 this.destinoSalida = '';
             }
             
+        },
+
+        modalContrucciones: async function() {
+            
+            await axios.post('vue/inve-salidaDirecta.php?action=buscarContrucciones')
+            .then((response) => {
+                //console.log(response.data);
+                app.todasContrucciones = response.data.contrucciones;
+            }).catch((error) => {
+                this.error = true;
+                console.log(error)
+            }).finally(() => {
+                
+            });  
+        },
+
+        desplegaModalContrucciones: function() {
+
+            this.modalContrucciones();
+            this.showModal_contrucciones = true;
+        },
+
+        seleccionaConstruccion: function(contruccion) {
+
+            this.cuentaContable = contruccion[0] + " - " + contruccion[2];
+            this.cuenta = contruccion[3];
+            this.showModal_contrucciones = false;
+        },
+
+        modalMontajes: async function() {
+
+            await axios.post('vue/inve-salidaDirecta.php?action=buscarMontajes')
+            .then((response) => {
+                //console.log(response.data);
+                app.todosMontajes = response.data.montajes;
+            }).catch((error) => {
+                this.error = true;
+                console.log(error)
+            }).finally(() => {
+                
+            });  
+        },
+
+        desplegaModalMontajes: function() {
+
+            this.modalMontajes();
+            this.showModal_montajes = true;
+        },
+
+        seleccionaMontaje: function(montaje) {
+            this.cuentaContable = montaje[0] + " - " + montaje[2];
+            this.cuenta = montaje[4];
+            this.showModal_montajes = false;
         },
 
         ventanaCuentaContable: async function() {

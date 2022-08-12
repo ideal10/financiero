@@ -27,7 +27,13 @@
 		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
 
 		<script>
-            
+            function pdf(){
+				document.form2.action = "inve-pdfSalidaDirecta.php";
+				document.form2.target = "_BLANK";
+				document.form2.submit(); 
+				document.form2.action = "";
+				document.form2.target = "";
+			}
 		</script>
 
 		<?php titlepag();?>
@@ -48,6 +54,7 @@
 					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a onclick="mypop=window.open('inve-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                    <a onclick="pdf()"><img src="imagenes/print.png" title="Imprimir" class="mgbt"></a>
                     <a href="inve-buscar-salidasDirectas.php" class="mgbt"><img src="imagenes/iratras.png" title="Atrás"></a>
                 </td>
 			</tr>
@@ -161,6 +168,16 @@
 
                             $sqlCuentaCre = "SELECT nombre FROM cuentasnicsp WHERE cuenta = $rowInventarioDet[6]";
                             $rowCuentaCre = mysqli_fetch_row(mysqli_query($linkbd, $sqlCuentaCre));
+
+                            echo "
+							    <input type='hidden' name='codunsd[]' value='$rowInventarioDet[1]'>
+                                <input type='hidden' name='codinard[]' value='$rowInventarioDet[0]'>
+                                <input type='hidden' name='nomartd[]' value='$rowArticulos[0]'>
+                                <input type='hidden' name='cantidadd[]' value='$rowInventarioDet[2]'>
+                                <input type='hidden' name='unidadd[]' value='$rowInventarioDet[3]'>
+                                <input type='hidden' name='valunit[]' value='$rowInventarioDet[7]'>
+                                <input type='hidden' name='valtotal[]' value='$rowInventarioDet[8]'>
+                            ";
                     ?>
                             <tr class='<?php echo $iter ?>' style='text-transform:uppercase;' >
                                 <td> <?php echo $rowInventarioDet[0] ?> </td>

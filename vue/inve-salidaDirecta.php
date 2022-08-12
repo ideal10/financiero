@@ -108,6 +108,7 @@
             array_push($articulosSalida, $rowComprobantesSalida);
         }
 
+        //Recorre el array de articulos de entrada
         foreach ($articulosEntrada as $key => $articulo) {
 
             $cantidadSalida = 0;
@@ -116,8 +117,10 @@
             $codigoArticulo2 = "";
             $codigoArticulo2 = $articulo[0];
             
+            //Busca el codigo de articulo en el array de salidas en la columna codigo y obtiene su  posicion
             $posicion = array_search($codigoArticulo2, array_column($articulosSalida, 0));
 
+            //Si encuentra la posicion va y busca en el array de salidas y toma la cantidad de articulos de salida y el valor total de esas salidas
             if ($posicion >= 0) { 
                 
                 $cantidadSalida = $articulosSalida[$posicion][1];
@@ -354,6 +357,33 @@
             }
         }
 
+    }
+
+    if ($action == 'buscarContrucciones') {
+        
+        $contrucciones = array();
+
+        $sqlContruccion = "SELECT orden, fecha, descripcion, cuenta FROM acti_construccion WHERE estado = 'S' ORDER BY orden ASC";
+        $resContruccion = mysqli_query($linkbd, $sqlContruccion);
+        while ($rowContruccion = mysqli_fetch_row($resContruccion)) {
+            array_push($contrucciones, $rowContruccion);
+        }
+
+        $out['contrucciones'] = $contrucciones;
+    }
+
+    if ($action == 'buscarMontajes') {
+        
+        $montajes = array();
+
+        $sqlMontajes = "SELECT orden, fecha, descripcion, supervisor, cuenta FROM acti_montajes WHERE estado = 'S' ORDER BY orden ASC";
+        $resMontajes = mysqli_query($linkbd, $sqlMontajes);
+        while ($rowMontajes = mysqli_fetch_row($resMontajes)) {
+
+            array_push($montajes, $rowMontajes);
+        }
+
+        $out['montajes'] = $montajes;
     }
 
     if($action == 'buscarCuentasDebito') {
