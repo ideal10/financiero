@@ -1015,6 +1015,7 @@
 											  $totalpagar+=$row[1]*($vpor/100);		   
 											  //$nv=buscaingreso($row[0]);
 											  //echo "ing:$nv";
+											  break;
 									   }
 									 }
 								 }
