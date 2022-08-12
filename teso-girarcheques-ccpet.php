@@ -36,7 +36,7 @@
 						case '2':	document.getElementById('ventana2').src="cuentasbancarias-ventana01.php?tipoc=C";break;
 						case '3':	document.getElementById('ventana2').src="cuentasbancarias-ventana01.php?tipoc=D";break;
 						case '4':	document.getElementById('ventana2').src="reversar-egreso.php?vigencia="+document.form2.vigencia.value;break;
-						case '5':	document.getElementById('ventana2').src="ingresosgral-ventana01.php?objeto=codingreso&nobjeto=ningreso&medioDePago=sgr";break;
+						case '5':	document.getElementById('ventana2').src="mediosPago-ventana01.php?objeto=codingreso&nobjeto=ningreso&medioDePago=sgr";break;
 					}
 				}
 			}
