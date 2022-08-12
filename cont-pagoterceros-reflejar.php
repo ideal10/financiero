@@ -493,19 +493,18 @@
 							if($_POST['centroCosto'][$x] == ''){
 								$_POST['centroCosto'][$x] = $_POST['cc'];
 							}
-							
 							if(substr($_POST['mdndescuentos'][$x],0,1)=='R'){
 								$sqlr="select *from tesoretenciones_det,tesoretenciones where tesoretenciones.id='".$_POST['ddescuentos'][$x]."'  and tesoretenciones_det.codigo=tesoretenciones.id";
 								$res2 = mysqli_query($linkbd_v7, $sqlr);	
 								while($row2 = mysqli_fetch_row($res2)){
 									$rest=substr($row2[6],-2);
-									$sq="select fechainicial from conceptoscontables_det where codigo='$row2[4]' and modulo='$row2[5]' and tipo='$rest' and fechainicial<'$fechaf' and cc = '".$_POST['centroCosto']."' and cuenta!='' order by fechainicial asc";
+									$sq="select fechainicial from conceptoscontables_det where codigo='$row2[4]' and modulo='$row2[5]' and tipo='$rest' and fechainicial<'$fechaf' and cc = '".$_POST['centroCosto'][$x]."' and cuenta!='' order by fechainicial asc";
 									$re = mysqli_query($linkbd_v7, $sq);
 									while($ro = mysqli_fetch_assoc($re))
 									{
 										$_POST['fechacausa']=$ro["fechainicial"];
 									}
-									$sqlr="select * from conceptoscontables_det where codigo='$row2[4]' and modulo='$row2[5]' and tipo='$rest' and cc = '".$_POST['centroCosto']."' and fechainicial='".$_POST['fechacausa']."'";
+									$sqlr="select * from conceptoscontables_det where codigo='$row2[4]' and modulo='$row2[5]' and tipo='$rest' and cc = '".$_POST['centroCosto'][$x]."' and fechainicial='".$_POST['fechacausa']."'";
 									$rst = mysqli_query($linkbd_v7, $sqlr);
 									$row1 = mysqli_fetch_assoc($rst);
 									$vpor=$row1['cc'];
@@ -517,7 +516,7 @@
 								$sqlr="select *from  tesoingresos_det where codigo='".$_POST['ddescuentos'][$x]."'";
 								$res2 = mysqli_query($linkbd_v7, $sqlr);
 								while($row2 = mysqli_fetch_row($res2)){
-									$sqlr="select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and cc = '".$_POST['centroCosto']."' and tipo='C' ";
+									$sqlr="select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and cc = '".$_POST['centroCosto'][$x]."' and tipo='C' ";
 									$res3 = mysqli_query($linkbd_v7, $sqlr);	
 									while($row3 = mysqli_fetch_row($res3)){
 										if(substr($row3[4],0,1)=='2'){
