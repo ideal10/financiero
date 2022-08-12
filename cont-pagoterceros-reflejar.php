@@ -281,8 +281,8 @@
 					$_POST['ddescuentos'][] = $r[1];
 					$_POST['dndescuentos'][] = $r[2].'-'.$r[1];
 					$_POST['mtdescuentos'][] = $r[2];
-					if($r[2] == 'I'){$_POST['mdndescuentos'][] = buscaingreso($r[1]);}
-					else{$_POST['mdndescuentos'][] = buscaretencion($r[1]);}
+					if($r[2] == 'I'){$_POST['mdndescuentos'][] = $r[2].'-'.buscaingreso($r[1]);}
+					else{$_POST['mdndescuentos'][] = $r[2].'-'.buscaretencion($r[1]);}
 					$_POST['mddesvalores'][] = $r[3];
 					$_POST['mddesvalores2'][] = $r[3];
 					$_POST['mddescuentos'][] = $r[1];
@@ -483,8 +483,51 @@
 						//**** buscar movimientos
 						$iter='saludo1a';
 						$iter2='saludo2';
+						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+						$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 						for ($x=0;$x<count($_POST['mddescuentos']);$x++)
 						{
+
+							$tm=strlen($_POST['dndescuentos'][$x]);
+							
+							if(substr($_POST['mdndescuentos'][$x],0,1)=='R'){
+								$sqlr="select *from tesoretenciones_det,tesoretenciones where tesoretenciones.id='".$_POST['ddescuentos'][$x]."'  and tesoretenciones_det.codigo=tesoretenciones.id";
+								$res2 = mysqli_query($linkbd_v7, $sqlr);	
+								while($row2 = mysqli_fetch_row($res2)){
+									$rest=substr($row2[6],-2);
+									$sq="select fechainicial from conceptoscontables_det where codigo='$row2[4]' and modulo='$row2[5]' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+									$re = mysqli_query($linkbd_v7, $sq);
+									while($ro = mysqli_fetch_assoc($re))
+									{
+										$_POST['fechacausa']=$ro["fechainicial"];
+									}
+									$sqlr="select * from conceptoscontables_det where codigo='$row2[4]' and modulo='$row2[5]' and tipo='$rest' and fechainicial='".$_POST['fechacausa']."'";
+									$rst = mysqli_query($linkbd_v7, $sqlr);
+									$row1 = mysqli_fetch_assoc($rst);
+									$vpor=$row1['cc'];
+									$vcont=$row1['cuenta'];
+								}
+							}
+							if(substr($_POST['mdndescuentos'][$x],0,1)=='I')
+							{
+								$sqlr="select *from  tesoingresos_det where codigo='".$_POST['ddescuentos'][$x]."'";
+								$res2 = mysqli_query($linkbd_v7, $sqlr);
+								while($row2 = mysqli_fetch_row($res2)){
+									$sqlr="select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' ";
+									$res3 = mysqli_query($linkbd_v7, $sqlr);	
+									while($row3 = mysqli_fetch_row($res3)){
+										if(substr($row3[4],0,1)=='2'){
+											$vpor=$row2[5];
+											$vcont=$row3[4];
+										}
+									}
+								}
+							}
+
+							if($_POST['centroCosto'][$x] == ''){
+								$_POST['centroCosto'][$x] = $vpor;
+							}
+
 							echo"
 							<tr class='$iter'>
 								<td>
@@ -493,7 +536,7 @@
 									<input name='mtdescuentos[]' value='".$_POST['mtdescuentos'][$x]."' type='hidden'>
 								</td>
 								<td>
-									<input name='mdctas[]' value='".$_POST['mdctas'][$x]."' type='hidden'>".$_POST['mdctas'][$x]."
+									<input name='mdctas[]' value='".$vcont."' type='hidden'>".$vcont."
 								</td>
 								<td>
 									<input name='centroCosto[]' value='".$_POST['centroCosto'][$x]."' type='hidden'>".$_POST['centroCosto'][$x]."
