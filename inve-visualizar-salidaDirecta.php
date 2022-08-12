@@ -180,7 +180,6 @@
                                 <input type='hidden' name='unidadd[]' value='$rowInventarioDet[3]'>
                                 <input type='hidden' name='valunit[]' value='$rowInventarioDet[7]'>
                                 <input type='hidden' name='valtotal[]' value='$rowInventarioDet[8]'>
-                                <input type='hidden' name='totalart[]' value='$total'>
                             ";
                     ?>
                             <tr class='<?php echo $iter ?>' style='text-transform:uppercase;' >
@@ -197,6 +196,10 @@
                                 <td> <?php echo "$".number_format($rowInventarioDet[8],2) ?> </td>
                             </tr>
                     <?php
+                        echo "
+                            <input type='hidden' name='totalart' value='$total'>
+                        ";
+                    
                         }
                     ?>
                     </table>
