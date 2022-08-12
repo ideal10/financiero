@@ -962,7 +962,7 @@
 		  								$res3=mysql_query($sqlr_cont,$linkbd);
 		   								while($row3 =mysql_fetch_row($res3))
 		   								{
-		   									if(substr($row3[4],0,1)=='2')
+		   									if(substr($row3[4],0,1)=='2' || substr($row3[4],0,1) == 3 || substr($row3[4],0,1) == 1)
 		    								{
 		   										$vpor=$row2[5];
 		   										$_POST[mtdescuentos][]='I';
@@ -1001,7 +1001,7 @@
 									 $res3=mysql_query($sqlr,$linkbd);	
 									  while($row3 =mysql_fetch_row($res3))
 									  {
-										  if(substr($row3[4],0,1)=='2')
+										  if(substr($row3[4],0,1)=='2' || substr($row3[4],0,1) == 3 || substr($row3[4],0,1) == 1)
 									   {
 											 $vpor=$row2[5];
 											  $_POST[mtdescuentos][]='I';
@@ -1041,7 +1041,7 @@
 										$res3=mysql_query($sqlr,$linkbd);	
 										while($row3 =mysql_fetch_row($res3))
 										{
-											if(substr($row3[4],0,1)=='2' || substr($row3[4],0,1)=='4')
+											if(substr($row3[4],0,1)=='2' || substr($row3[4],0,1)=='4' || substr($row3[4],0,1) == 3 || substr($row3[4],0,1) == 1)
 										{
 												$vpor=$row2[5];
 												$_POST[mtdescuentos][]='I';
