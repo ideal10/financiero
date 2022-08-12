@@ -286,7 +286,7 @@
 					$_POST['mddesvalores'][] = $r[3];
 					$_POST['mddesvalores2'][] = $r[3];
 					$_POST['mddescuentos'][] = $r[1];
-					$_POST['mdctas'][] = $r[4];
+					//$_POST['mdctas'][] = $r[4];
 					$_POST['centroCosto'][] = $r[9];
 				}
 				switch($_POST['tabgroup1'])
