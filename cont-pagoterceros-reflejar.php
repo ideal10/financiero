@@ -509,7 +509,7 @@
 									$rst = mysqli_query($linkbd_v7, $sqlr);
 									$row1 = mysqli_fetch_assoc($rst);
 									$vpor=$row1['cc'];
-									$vcont=$row1['cuenta'];
+									$_POST['mddescuentos'][$x]=$row1['cuenta'];
 								}
 							}
 							if(substr($_POST['mdndescuentos'][$x],0,1)=='I')
@@ -522,7 +522,7 @@
 									while($row3 = mysqli_fetch_row($res3)){
 										if(substr($row3[4],0,1)=='2'){
 											$vpor=$row2[5];
-											$vcont=$row3[4];
+											$_POST['mddescuentos'][$x]=$row3[4];
 										}
 									}
 								}
@@ -536,7 +536,7 @@
 									<input name='mtdescuentos[]' value='".$_POST['mtdescuentos'][$x]."' type='hidden'>
 								</td>
 								<td>
-									<input name='mdctas[]' value='".$vcont."' type='hidden'>".$vcont."
+									<input name='mdctas[]' value='".$_POST['mddescuentos'][$x]."' type='hidden'>".$_POST['mddescuentos'][$x]."
 								</td>
 								<td>
 									<input name='centroCosto[]' value='".$_POST['centroCosto'][$x]."' type='hidden'>".$_POST['centroCosto'][$x]."
