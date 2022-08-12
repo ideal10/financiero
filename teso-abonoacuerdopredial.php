@@ -449,7 +449,7 @@
 							$iter2='zebra2';	
 							$varcol=$co;
 							$chek=" checked";
-							$sqlr="SELECT *FROM tesoacuerdopredial_det WHERE idacuerdo='$_POST[codacuerdo]' AND estado='P'";
+							$sqlr="SELECT *FROM tesoacuerdopredial_det WHERE idacuerdo='$_POST[codacuerdo]' AND estado='P' ORDER BY vigencia ASC";
 							$res=mysql_query($sqlr,$linkbd);
 							while($row=mysql_fetch_assoc($res))
 							{
@@ -473,7 +473,7 @@
 								$iter=$iter2;
 								$iter2=$aux;
 							}
-							$sqlr="SELECT *FROM tesoacuerdopredial_det WHERE idacuerdo='$_POST[codacuerdo]' AND estado='S'";
+							$sqlr="SELECT *FROM tesoacuerdopredial_det WHERE idacuerdo='$_POST[codacuerdo]' AND estado='S'  ORDER BY vigencia ASC";
 							$res=mysql_query($sqlr,$linkbd);
 							while($row=mysql_fetch_assoc($res))
 							{
