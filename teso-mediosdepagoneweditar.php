@@ -50,9 +50,9 @@
 				</table>
 			</nav>
 			<article>
-				<div class="tabsmeci" style="height:74.5%; width:99.6%" >
+				<div class="tabsmeci" style="height:74.5vh; width:99.6%" >
 					<div class="tab" >
-						<input type="radio" id="tab-1" name="tabgroup1"  v-model="tabgroup1"  value="1" >
+						<input type="radio" id="tab-1" name="tabgroup1"  v-model="tabgroup1"  value="1" disabled>
 						<label for="tab-1">Tesoreria</label>
 						<div class="content" style="overflow:hidden;">
 							<table class="inicio ancho">
@@ -94,7 +94,7 @@
 						</div>
 					</div>
 					<div class="tab" >
-						<input type="radio" id="tab-2" name="tabgroup1" v-model="tabgroup1" value="2" >
+						<input type="radio" id="tab-2" name="tabgroup1" v-model="tabgroup1" value="2" disabled>
 						<label for="tab-2">Nomina</label>
 						<div class="content" style="overflow:hidden;">
 							<table class="inicio ancho">
@@ -220,6 +220,7 @@
 				</div>
 			</article>
 			<input type="hidden" v-model="idmedio" :value="idmedio=<?php echo $_GET['idr']; ?>"/>
+			<input type="hidden" v-model="idtipo" :value="idtipo=<?php echo $_GET['tipo']; ?>"/>
 		</section>
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>

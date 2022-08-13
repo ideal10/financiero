@@ -19,22 +19,29 @@ var app = new Vue({
 		infoterceros:[],
 		infocodigo:'',
 		infocodigos:[],
+		infocodigo1:'',
+		infocodigos1:[],
 		showModalCuentas: false,
 		showModalTerceros: false,
 		searchCuenta: {keywordCuenta: ''},
 		searchTercero: {keywordTercero: ''},
 		searchCodigo: {keywordCodigo: ''},
+		searchCodigo1: {keywordCodigo1: ''},
 		idmedio:'',
 		idbuscar:'',
+		idtipo:'',
 	},
 	mounted:
 	function(){
 		if(this.idmedio != ''){this.inicioeditar();}
-		if(this.idbuscar == '1'){this.buscarCodigo();}
+		if(this.idbuscar == '1'){
+			this.buscarCodigo();
+			this.buscarCodigo1();
+		}
 	},
 	methods:{
 		inicioeditar: async function(){
-			await axios.post('vue/tesoreria/teso-mediosdepagonew.php?accion=cargar&idmedio='+this.idmedio)
+			await axios.post('vue/tesoreria/teso-mediosdepagonew.php?accion=cargar&idmedio='+this.idmedio+'&idtipo='+this.idtipo)
 			.then(
 				(response)=>
 				{
@@ -108,6 +115,19 @@ var app = new Vue({
 				{
 					if (response.data.infocodigos.length > 0){
 						this.infocodigos = response.data.infocodigos;
+					}
+				}
+			);
+		},
+		buscarCodigo1: async function(){
+			this.loading = true;
+			var keywordCodigo1 = this.toFormData(this.searchCodigo1);
+			await axios.post('vue/tesoreria/teso-mediosdepagonew.php?accion=buscar1', keywordCodigo1)
+			.then(
+				(response)=>
+				{
+					if (response.data.infocodigos.length > 0){
+						this.infocodigos1 = response.data.infocodigos;
 					}
 				}
 			);
@@ -389,8 +409,8 @@ var app = new Vue({
 			);
 			this.loading = false;
 		},
-		moveraeditar: function(codigo){
-			location.href="teso-mediosdepagoneweditar.php?idr="+codigo;
+		moveraeditar: function(codigo,tipo){
+			location.href="teso-mediosdepagoneweditar.php?idr=" + codigo + "&tipo="+tipo;
 		},
 		toFormData: function(obj)
 		{

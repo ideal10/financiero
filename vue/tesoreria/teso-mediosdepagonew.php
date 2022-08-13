@@ -53,7 +53,8 @@
 			}break;
 			case 'cargar':{
 				$infoinicial = array();
-				$sql = "SELECT * FROM tesomediodepago WHERE id = '".$_GET['idmedio']."'";
+				if($_GET['idtipo'] == '1'){$sql = "SELECT * FROM tesomediodepago WHERE id = '".$_GET['idmedio']."'";}
+				else {$sql = "SELECT * FROM tesomediodepagossf WHERE id = '".$_GET['idmedio']."'";}
 				$res = mysqli_query($linkbd,$sql);
 				while($row = mysqli_fetch_row($res)){
 					array_push($infoinicial, $row);
@@ -61,16 +62,23 @@
 				$out['infoinicial'] = $infoinicial;
 			}break;
 			case 'guardar':{
-				if($_POST['tipo'] == '1'){$tipoc = 'O';}
-				else{$tipoc = 'N';}
-				$sql = "INSERT INTO tesomediodepago (id, nombre, cuentacontable, tercero, estado, tipo) VALUES ('".$_POST['codigo']."', '".$_POST['nombre']."', '".$_POST['cuenta']."', '".$_POST['tercero']."', 'S', '$tipoc')";
+				if($_POST['tipo'] == '1'){
+					$tipoc = 'O';
+					$sql = "INSERT INTO tesomediodepago (id, nombre, cuentacontable, tercero, estado, tipo) VALUES ('".$_POST['codigo']."', '".$_POST['nombre']."', '".$_POST['cuenta']."', '".$_POST['tercero']."', 'S', '$tipoc')";
+				}else{
+					$tipoc = 'N';
+					$sql = "INSERT INTO tesomediodepagossf (id, nombre, cuentacontable, tercero, estado, tipo) VALUES ('".$_POST['codigo']."', '".$_POST['nombre']."', '".$_POST['cuenta']."', '".$_POST['tercero']."', 'S', '$tipoc')";
+				}
 				if (!mysqli_query($linkbd,$sql)) {$out['insertaBien'] = false;}
 				else{$out['insertaBien'] = true;}
 			}break;
 			case 'editar':{
-				if($_POST['tipo'] == '1'){$tipoc = 'O';}
-				else{$tipoc = 'N';}
-				$sql = "UPDATE tesomediodepago SET nombre = '".$_POST['nombre']."', cuentacontable = '".$_POST['cuenta']."', tercero = '".$_POST['tercero']."',  tipo = '$tipoc' WHERE id = '".$_POST['codigo']."'";
+				if($_POST['tipo'] == '1'){
+					$sql = "UPDATE tesomediodepago SET nombre = '".$_POST['nombre']."', cuentacontable = '".$_POST['cuenta']."', tercero = '".$_POST['tercero']."' WHERE id = '".$_POST['codigo']."'";
+				}
+				else{
+					$sql = "UPDATE tesomediodepagossf SET nombre = '".$_POST['nombre']."', cuentacontable = '".$_POST['cuenta']."', tercero = '".$_POST['tercero']."' WHERE id = '".$_POST['codigo']."'";
+				}
 				if (!mysqli_query($linkbd,$sql)) {$out['insertaBien'] = false;}
 				else{$out['insertaBien'] = true;}
 			}break;
@@ -78,6 +86,16 @@
 				$infocodigos = array();
 				$keyword = $_POST['keywordCodigo'];
 				$sql = "SELECT * FROM tesomediodepago WHERE nombre LIKE '%$keyword%' ORDER BY id DESC";
+				$res = mysqli_query($linkbd,$sql);
+				while($row = mysqli_fetch_row($res)){
+					array_push($infocodigos, $row);
+				}
+				$out['infocodigos'] = $infocodigos;
+			}break;
+			case 'buscar1':{
+				$infocodigos = array();
+				$keyword = $_POST['keywordCodigo1'];
+				$sql = "SELECT * FROM tesomediodepagossf WHERE nombre LIKE '%$keyword%' ORDER BY id DESC";
 				$res = mysqli_query($linkbd,$sql);
 				while($row = mysqli_fetch_row($res)){
 					array_push($infocodigos, $row);
