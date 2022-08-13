@@ -768,7 +768,7 @@
 							$tam=$niveles[$_POST['nivel']-1];
 							//$crit1=" and left(cuenta,$tam)>='$_POST[cuenta1]' and left(cuenta,$tam)<='$_POST[cuenta2]' ";
 
-							$sqlr2="select distinct cuenta, tercero from cuentasreciprocas where estado ='S' group by cuenta order by cuenta ";
+							$sqlr2="select distinct cuenta, tercero, valor from cuentasreciprocas where estado ='S' group by cuenta order by cuenta ";
 							$rescta=mysqli_query($linkbd_v7, $sqlr2);
 							$i=0;
 							$pctas=array();
@@ -820,8 +820,15 @@
 								while ($row =mysqli_fetch_row($res)) 
 								{
 									$pctasb["$row[0]"][0]=$row[0];
-									$pctasb["$row[0]"][2]=$row[1];
-									$pctasb["$row[0]"][3]=$row[2];
+
+									if($rowM[2] > 0){
+										$pctasb["$row[0]"][2]=$rowM[2];
+										$pctasb["$row[0]"][3]=0;
+									}else{
+										$pctasb["$row[0]"][2]=$row[1];
+										$pctasb["$row[0]"][3]=$row[2];
+									}
+									
 									$pctasb["$row[0]"][4]=$rowM[1];
 								}
 
@@ -830,8 +837,16 @@
 								while ($row =mysqli_fetch_row($res)) 
 								{
 									$pctasb["$row[0]"][0]=$row[0];
-									$pctasb["$row[0]"][2]+=$row[1];
-									$pctasb["$row[0]"][3]+=$row[2];
+
+									if($rowM[2] > 0){
+										$pctasb["$row[0]"][2]=$rowM[2];
+										$pctasb["$row[0]"][3]=0;
+									}else{
+										$pctasb["$row[0]"][2]+=$row[1];
+										$pctasb["$row[0]"][3]+=$row[2];
+									}
+
+									
 									$pctasb["$row[0]"][4]=$rowM[1];
 								}
 
@@ -840,8 +855,15 @@
 								while ($row =mysqli_fetch_row($res)) 
 								{
 									$pctasb["$row[0]"][0]=$row[0];
-									$pctasb["$row[0]"][2]+=$row[1];
-									$pctasb["$row[0]"][3]+=$row[2];
+
+									if($rowM[2] > 0){
+										$pctasb["$row[0]"][2]=$rowM[2];
+										$pctasb["$row[0]"][3]=0;
+									}else{
+										$pctasb["$row[0]"][2]+=$row[1];
+										$pctasb["$row[0]"][3]+=$row[2];
+									}
+
 									$pctasb["$row[0]"][4]=$rowM[1];
 								}
 
@@ -850,8 +872,16 @@
 								while ($row =mysqli_fetch_row($res)) 
 								{
 									$pctasb["$row[0]"][0]=$row[0];
-									$pctasb["$row[0]"][2]+=$row[1];
-									$pctasb["$row[0]"][3]+=$row[2];
+
+									if($rowM[2] > 0){
+										$pctasb["$row[0]"][2]=$rowM[2];
+										$pctasb["$row[0]"][3]=0;
+									}else{
+										$pctasb["$row[0]"][2]+=$row[1];
+										$pctasb["$row[0]"][3]+=$row[2];
+									}
+
+									
 									$pctasb["$row[0]"][4]=$rowM[1];
 								}
 
@@ -860,8 +890,15 @@
 								while ($row =mysqli_fetch_row($res)) 
 								{
 									$pctasb["$row[0]"][0]=$row[0];
-									$pctasb["$row[0]"][2]+=$row[1];
-									$pctasb["$row[0]"][3]+=$row[2];
+
+									if($rowM[2] > 0){
+										$pctasb["$row[0]"][2]=$rowM[2];
+										$pctasb["$row[0]"][3]=0;
+									}else{
+										$pctasb["$row[0]"][2]+=$row[1];
+										$pctasb["$row[0]"][3]+=$row[2];
+									}
+
 									$pctasb["$row[0]"][4]=$rowM[1];
 								}
 								
@@ -895,7 +932,12 @@
 								while ($row =mysqli_fetch_row($res)) 
 								{
 									$pctasb["$row[0]"][0]=$row[0];
-									$pctasb["$row[0]"][1]=$row[1];
+
+									if($rowM[2] == 0){
+										$pctasb["$row[0]"][1]=$row[1];
+									}
+
+									
 									$pctasb["$row[0]"][4]=$rowM[1];
 								}
 
@@ -904,7 +946,11 @@
 								while ($row =mysqli_fetch_row($res)) 
 								{
 									$pctasb["$row[0]"][0]=$row[0];
-									$pctasb["$row[0]"][1]+=$row[1];
+
+									if($rowM[2] == 0){
+										$pctasb["$row[0]"][1]+=$row[1];
+									}
+									
 									$pctasb["$row[0]"][4]=$rowM[1];
 								}
 								//personeria
@@ -912,7 +958,11 @@
 								while ($row =mysqli_fetch_row($res)) 
 								{
 									$pctasb["$row[0]"][0]=$row[0];
-									$pctasb["$row[0]"][1]+=$row[1];
+
+									if($rowM[2] == 0){
+										$pctasb["$row[0]"][1]+=$row[1];
+									}
+
 									$pctasb["$row[0]"][4]=$rowM[1];
 								}
 								//servicios publicos
@@ -920,7 +970,11 @@
 								while ($row =mysqli_fetch_row($res)) 
 								{
 									$pctasb["$row[0]"][0]=$row[0];
-									$pctasb["$row[0]"][1]+=$row[1];
+
+									if($rowM[2] == 0){
+										$pctasb["$row[0]"][1]+=$row[1];
+									}
+
 									$pctasb["$row[0]"][4]=$rowM[1];
 								}
 
@@ -929,7 +983,11 @@
 								while ($row =mysqli_fetch_row($res)) 
 								{
 									$pctasb["$row[0]"][0]=$row[0];
-									$pctasb["$row[0]"][1]+=$row[1];
+
+									if($rowM[2] == 0){
+										$pctasb["$row[0]"][1]+=$row[1];
+									}
+
 									$pctasb["$row[0]"][4]=$rowM[1];
 								}
 		
@@ -975,7 +1033,11 @@
 									while ($row =mysqli_fetch_row($res)) 
 									{
 										$pctasb["$row[0]"][0]=$row[0];
-										$pctasb["$row[0]"][1]+=$row[1]; 
+
+										if($rowM[2] == 0){
+											$pctasb["$row[0]"][1]+=$row[1];
+										}
+										 
 										$pctasb["$row[0]"][4]=$rowM[1];
 									}
 
@@ -984,7 +1046,11 @@
 									while ($row =mysqli_fetch_row($res)) 
 									{
 										$pctasb["$row[0]"][0]=$row[0];
-										$pctasb["$row[0]"][1]+=$row[1]; 
+
+										if($rowM[2] == 0){
+											$pctasb["$row[0]"][1]+=$row[1];
+										}
+										
 										$pctasb["$row[0]"][4]=$rowM[1];
 									}
 									//personeria
@@ -992,7 +1058,11 @@
 									while ($row =mysqli_fetch_row($res)) 
 									{
 										$pctasb["$row[0]"][0]=$row[0];
-										$pctasb["$row[0]"][1]+=$row[1]; 
+
+										if($rowM[2] == 0){
+											$pctasb["$row[0]"][1]+=$row[1];
+										}
+										 
 										$pctasb["$row[0]"][4]=$rowM[1];
 									}
 									//servicios publicos
@@ -1000,7 +1070,11 @@
 									while ($row =mysqli_fetch_row($res)) 
 									{
 										$pctasb["$row[0]"][0]=$row[0];
-										$pctasb["$row[0]"][1]+=$row[1]; 
+
+										if($rowM[2] == 0){
+											$pctasb["$row[0]"][1]+=$row[1];
+										}
+										 
 										$pctasb["$row[0]"][4]=$rowM[1]; 
 									}
 									//regalias
@@ -1008,7 +1082,11 @@
 									while ($row =mysqli_fetch_row($res)) 
 									{
 										$pctasb["$row[0]"][0]=$row[0];
-										$pctasb["$row[0]"][1]+=$row[1]; 
+
+										if($rowM[2] == 0){
+											$pctasb["$row[0]"][1]+=$row[1];
+										}
+										 
 										$pctasb["$row[0]"][4]=$rowM[1];
 									}
 								} 

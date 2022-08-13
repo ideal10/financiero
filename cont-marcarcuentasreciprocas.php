@@ -173,8 +173,9 @@
 					unset($_POST['dcuentas']);
 					unset($_POST['dncuentas']);
 					unset($_POST['dterceros']);
+					unset($_POST['dvalores']);
 					unset($_POST['dnterceros']);
-					$sqlr="SELECT cuenta, tercero FROM  cuentasreciprocas  WHERE estado='S' ORDER BY id desc";
+					$sqlr="SELECT cuenta, tercero, valor FROM  cuentasreciprocas  WHERE estado='S' ORDER BY id desc";
 					$res = mysqli_query($linkbd_v7, $sqlr); 
 					$cont = 0;
 					while ($row = mysqli_fetch_assoc($res)) 
@@ -182,6 +183,7 @@
 						$_POST['dcuentas'][$cont]=$row["cuenta"];
 						$_POST['dncuentas'][$cont]=existecuentanicsp($row["cuenta"]);
 						$_POST['dterceros'][$cont]=$row["tercero"];
+						$_POST['dvalores'][$cont]=$row["valor"];
 						$_POST['dnterceros'][$cont]=buscacun($row["tercero"]);
 						$cont=$cont+1;
 					}
@@ -220,12 +222,13 @@
 			</table>
 			<div class="subpantallap" style="height:60%; width:99.6%; overflow-x:hidden;">
 				<table class="inicio">
-					<tr><td class="titulos" colspan="7">Detalle Cuentas reciprocas agregadas</td></tr>
+					<tr><td class="titulos" colspan="8">Detalle Cuentas reciprocas agregadas</td></tr>
 					<tr>
 						<td class="titulos2">Cuenta</td>
 						<td class="titulos2">Nombre Cuenta</td>
 						<td class="titulos2">Tercero</td>
 						<td class="titulos2">Nombre Tercero</td>
+						<td class="titulos2">Valor reciproca</td>
 						<td class="titulos2"><img src="imagenes/del.png" ><input type='hidden' name='elimina' id='elimina'></td>
 					</tr>
 					<?php
@@ -237,10 +240,12 @@
 						unset($_POST['dncuentas'][$posi]);	 
 						unset($_POST['dterceros'][$posi]);	 
 						unset($_POST['dnterceros'][$posi]);	 
+						unset($_POST['dvalores'][$posi]);	 
 						$_POST['dcuentas']= array_values($_POST['dcuentas']); 
 						$_POST['dncuentas'] = array_values($_POST['dncuentas']);
 						$_POST['dterceros'] = array_values($_POST['dterceros']);
 						$_POST['dnterceros'] = array_values($_POST['dnterceros']);
+						$_POST['dvalores'] = array_values($_POST['dvalores']);
 						$_POST['elimina']='';	 
 		 			}
 					
@@ -250,6 +255,7 @@
 						$_POST['dncuentas'][]=$_POST['ncuenta'];
 						$_POST['dterceros'][]=$_POST['tercero'];
 						$_POST['dnterceros'][]=$_POST['ntercero'];
+						$_POST['dvalores'][]=0;
 						echo "
 							<script>
 								document.form2.cuenta.value='';
@@ -276,6 +282,9 @@
 								<td>
 									<input name='dnterceros[]' id='dnterceros[]' value='".$_POST['dnterceros'][$x]."' type='text' size='70' readonly class='inpnovisibles'>
 								</td>
+								<td>
+									<input name='dvalores[]' id='dvalores[]' value='".$_POST['dvalores'][$x]."' type='text' size='70' class='inpnovisibles'>
+								</td>
 							<td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
 						</tr>";
 						$aux=$iter;
@@ -299,7 +308,7 @@
 			//**** crear el detalle del concepto
 			for($x=0;$x<count($_POST['dcuentas']);$x++) 
 			{
-				$sqlr="INSERT INTO cuentasreciprocas (cuenta,tercero, estado) VALUES ('".$_POST['dcuentas'][$x]."','".$_POST['dterceros'][$x]."','S')";
+				$sqlr="INSERT INTO cuentasreciprocas (cuenta,tercero, valor, estado) VALUES ('".$_POST['dcuentas'][$x]."','".$_POST['dterceros'][$x]."','".$_POST['dvalores'][$x]."','S')";
 				$res = mysqli_query($linkbd_v7, $sqlr);
 			}
 			echo "<table class='inicio'><tr><td class='saludo1a'><center>Se ha Almacenado con Exito Las Cuenas Reciprocas</center></td></tr></table>";
