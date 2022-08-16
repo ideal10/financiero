@@ -601,6 +601,16 @@
 									<td><input type='text' id='ntransfe' name='ntransfe' value='".$_POST['ntransfe']."' style='width:100%' readonly/></td>
 								</tr>";
 							}
+							if($_POST['tipop'] == 'caja'){
+								echo"
+								<tr>
+									<td class='saludo1'>Cuenta:</td>
+									<td colspan='5'>
+										<input type='text' name='tcta' value='".$_POST['tcta']."'  style='width:100%;'/>
+										<input type='hidden' name='cb' value='".$_POST['cb']."'/>
+									</td>
+								</tr>";							
+							}
 						}else{
 							echo"
 							<tr>
