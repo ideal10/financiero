@@ -217,11 +217,12 @@
                     <?php 
 						$co="zebra1";
 						$co2="zebra2";
+						$valorTotal = 0;
 
 						$codigoComprobante = 30;
 						$sqlIdCat = "SELECT id_cat FROM tipo_comprobante WHERE codigo = '$codigoComprobante'";
 						$rowIdCat = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlIdCat));
-						
+				
 
 						$fec = explode("/", $_POST['fechaini']);
 						$fechaInicial = $fec[2].'-'.$fec[1].'-'.$fec[0];
@@ -232,6 +233,8 @@
 						$sqlReciboCaja = "SELECT codigo_recaudo, valor_pago, id_cliente, fecha_recaudo FROM srv_recaudo_factura WHERE estado = 'ACTIVO' AND fecha_recaudo BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY codigo_recaudo ASC";
 						$resReciboCaja = mysqli_query($linkbd, $sqlReciboCaja);
 						while ($rowReciboCaja = mysqli_fetch_assoc($resReciboCaja)) {
+
+							$valorTotal += $rowReciboCaja['valor_pago'];
 
 							$sqlComprobanteCab = "SELECT fecha FROM comprobante_cab WHERE tipo_comp = $codigoComprobante AND numerotipo = $rowReciboCaja[codigo_recaudo]";
 							$rowComprobanteCab = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobanteCab));
@@ -267,13 +270,19 @@
 									<img src='imagenes/reflejar1.png' class='icoop' title='Reflejar' onclick="reflejar(<?php echo $diferencia ?>, <?php echo $rowReciboCaja['codigo_recaudo'] ?>)"/>
 								</td>
 							</tr>
+							
                     <?php
 							$aux=$co;
 							$co=$co2;
 							$co2=$aux;
 						}
                     ?>
+							<tr>
+								<td colspan='2'></td>
+								<td>Totales:</td>
+								<td class='saludo3'  style='text-align:right;'><?php echo "$" . number_format(round($valorTotal),2,',','.') ?><input type='hidden' name='valorTotal' value="<?php echo $valorTotal ?>"></td>
 
+							</tr>
                 </table>
             </div>
 
