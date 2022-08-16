@@ -40,6 +40,8 @@
 		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
 	</head>
 	<body>
+		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+		<span id="todastablas2"></span>
 		<header>
 			<table>
 				<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
