@@ -1,0 +1,83 @@
+<?php
+
+	require_once '../../comun.inc';
+    require '../../funciones.inc';
+    session_start();
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
+    $out = array('error' => false);
+
+    $action = "show";
+
+    if(isset($_GET['action'])){
+        $action = $_GET['action'];
+    }
+    
+    if($action == 'buscarContratos'){
+
+        $contratos = array();
+
+        $critFecha = '';
+        $critNumContrato = '';
+
+        if($_POST['fechaInicial'] != '' && $_POST['fechaFinal'] != ''){
+            $critFecha = " AND fecha BETWEEN '".$_POST['fechaInicial']."' AND '".$_POST['fechaFinal']."'";
+        }
+
+        if($_POST['numContrato'] != ''){
+            $critNumContrato = " AND contrato LIKE '%".$_POST['numContrato']."%' ";
+        }
+
+        $sqlr = "SELECT vigencia, consvigencia, fecha, detalle, tercero, contrato, idcdp FROM ccpetrp WHERE estado!='N' $critFecha $critNumContrato ORDER BY consvigencia DESC";
+        $res = mysqli_query($linkbd, $sqlr);
+        while($row = mysqli_fetch_assoc($res)){
+            $sqlr_det = "SELECT cuenta, productoservicio, fuente, valor, tipo_mov, medio_pago, codigo_vigenciag, bpim, indicador_producto, seccion_presupuestal FROM ccpetrp_detalle WHERE vigencia = '".$row['vigencia']."' AND consvigencia= '".$row['consvigencia']."'";
+            $res_det = mysqli_query($linkbd, $sqlr_det);
+            while($row_det = mysqli_fetch_assoc($res_det)){
+
+                $saldoPorEjecu = 0;
+                $det = array();
+
+                array_push($det, $row['contrato']);
+                array_push($det, $row['consvigencia']);
+                array_push($det, $row['vigencia']);
+                array_push($det, $row['idcdp']);
+                array_push($det, $row['detalle']);
+                array_push($det, $row['fecha']);
+                array_push($det, $row['tercero']);
+                array_push($det, buscatercero($row['tercero']));
+                array_push($det, $row_det['cuenta']);
+                array_push($det, buscacuentaccpetgastos($row_det['cuenta']));
+                array_push($det, $row_det['fuente']);
+                array_push($det, buscafuenteccpet($row_det['fuente']));
+                array_push($det, $row_det['productoservicio']);
+                array_push($det, $row_det['medio_pago']);
+                array_push($det, $row_det['codigo_vigenciag']);
+                array_push($det, $row_det['bpim']);
+                array_push($det, $row_det['indicador_producto']);
+                array_push($det, $row_det['seccion_presupuestal']);
+                array_push($det, $row_det['valor']);
+
+                $sqlr_cxp = "SELECT SUM(valor) FROM tesoordenpago AS TB1, tesoordenpago_det AS TB2 WHERE TB1.id_orden = TB2.id_orden AND TB1.vigencia = '".$row['vigencia']."' AND TB1.id_rp = '".$row['consvigencia']."' AND TB2.cuentap = '".$row_det['cuenta']."' AND TB2.tipo_mov = '201' AND TB2.fuente = '".$row_det['fuente']."' AND TB2.productoservicio = '".$row_det['productoservicio']."' AND TB2.indicador_producto = '".$row_det['indicador_producto']."' AND TB2.medio_pago = '".$row_det['medio_pago']."' AND TB2.codigo_vigenciag = '".$row_det['codigo_vigenciag']."' AND TB2.bpim = '".$row_det['bpim']."' AND TB2.seccion_presupuestal = '".$row_det['seccion_presupuestal']."' GROUP BY TB1.id_rp";
+
+                $res_cxp = mysqli_query($linkbd, $sqlr_cxp);
+                $row_cxp = mysqli_fetch_row($res_cxp);
+
+                array_push($det, $row_cxp[0]);
+                $saldoPorEjecu = $row_det['valor'] - $row_cxp[0];
+                array_push($det, $saldoPorEjecu);
+
+                array_push($contratos, $det);
+
+            }
+            /* array_push($contratos, $row); */
+        }
+        $out['contratos'] = $contratos;
+    }
+
+   
+    header("Content-type: application/json");
+    echo json_encode($out);
+    die();
