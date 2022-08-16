@@ -171,62 +171,48 @@ var app = new Vue({
 		vigenciasdeGastos: [],
 	},
 	mounted: 
-	function()
-	{
+	function(){
 		this.fetchMembers();
 		this.fetchMembersUnidadEj();
 		this.cargayears();
 		this.buscarvigencias();
 	},
-	computed:
-	{
+	computed:{
 		/*years22()
 		{
 			const year = new Date().getFullYear() + 50
 			return Array.from({length: year - 1980}, (value, index) => 1951 + index)
 		}*/
 	},
-	methods:
-	{
-		cargayears: async function()
-		{
+	methods:{
+		cargayears: async function(){
 			await axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=years')
 			.then(
-				(response)=>
-				{
+				(response)=>{
 					app.years=response.data.anio;
 				}
 			);
 		},
-		validaValor: function(valor)
-		{
+		validaValor: function(valor){
 			var regural = '^[0-9]+([,][0-9]+)?$';
 			var OK = regural.exec(valor);
-			if (!OK) {
-			  console.error(phoneInput.value + ' isn\'t a phone number with area code!'); 
-			} else {
-			  console.log('Gracias, tu número de teléfono es ' + OK[0]);}
+			if (!OK){console.error(phoneInput.value + ' isn\'t a phone number with area code!');} 
+			else{console.log('Gracias, tu número de teléfono es ' + OK[0]);}
 		},
-		toggleMensajeSN:function(preg,resp)
-		{
+		toggleMensajeSN:function(preg,resp){
 			this.showMensajeSN = !this.showMensajeSN;
-			if(this.showMensajeSN==false)
-			{
-				switch (preg)
-				{
+			if(this.showMensajeSN==false){
+				switch (preg){
 					case '1': 
 						if(resp=='S'){this.guardarglobal();}
 						break;
 				}
 			}
 		},
-		toggleMensaje: function()
-		{
+		toggleMensaje: function(){
 			this.showMensaje = !this.showMensaje;
-			if(this.opcionmensaje!='' && this.showMensaje== false)
-			{
-				switch (this.opcionmensaje)
-				{
+			if(this.opcionmensaje!='' && this.showMensaje== false){
+				switch (this.opcionmensaje){
 					case '1': 
 						this.opcionmensaje='';
 						this.$refs.codigo.focus();
@@ -250,43 +236,32 @@ var app = new Vue({
 				}
 			}
 		},
-		toggleModalUnidadEje: function()
-		{
-			if(this.selecproductosa.length==0)
-			{
+		toggleModalUnidadEje: function(){
+			if(this.selecproductosa.length==0){
 				this.sectordobleclick='colordobleclik',
 				this.showModalUnidadEj = !this.showModalUnidadEj;
 			}
 		},
-		toggleModal: function()
-		{
-			if(this.selecproductosa.length==0)
-			{
+		toggleModal: function(){
+			if(this.selecproductosa.length==0){
 				this.sectordobleclick='colordobleclik',
 				this.showModal = !this.showModal;
 			}
-			else 
-			{
+			else{
 				this.toggleMensaje();
 				this.colortitulosmensaje='crimson';
 				this.titulomensaje='Mensaje de Error';
 				this.contenidomensaje='Ya se ingresaron productos no se puede cambiar el sector';
 			}
 		},
-		toggleModal2: function()
-		{
-			if(this.selecproductosa.length==0)
-			{
+		toggleModal2: function(){
+			if(this.selecproductosa.length==0){
 				this.programadobleclick='colordobleclik';
-				if(this.csector!='')
-				{
-					
+				if(this.csector!=''){
 					this.showModal2 = !this.showModal2;
-					if(this.showModal2== true)
-					{this.programasp(this.csector);}
+					if(this.showModal2== true){this.programasp(this.csector);}
 				}
-				else
-				{
+				else{
 					this.toggleMensaje();
 					this.colortitulosmensaje='crimson';
 					this.titulomensaje='Mensaje de Error';
@@ -294,36 +269,29 @@ var app = new Vue({
 					this.sectordobleclick='parpadea colordobleclik';
 				}
 			}
-			else
-			{
+			else{
 				this.toggleMensaje();
 				this.colortitulosmensaje='crimson';
 				this.titulomensaje='Mensaje de Error';
 				this.contenidomensaje='Ya se ingresaron productos no se puede cambiar el Programa';
 			}
 		},
-		toggleModal3: function()
-		{
-			if(this.cprograma!='')
-			{
+		toggleModal3: function(){
+			if(this.cprograma!=''){
 				this.showModal3 = !this.showModal3;
-				if(this.showModal3== true)
-				{this.buscarProductos(this.cprograma);}
+				if(this.showModal3== true){this.buscarProductos(this.cprograma);}
 			}
-			else
-				{
-					this.toggleMensaje();
-					this.colortitulosmensaje='crimson';
-					this.titulomensaje='Mensaje de Error';
-					this.contenidomensaje='Se debe ingresar primero un programa';
-					this.programadobleclick='parpadea colordobleclik';
+			else{
+				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
+				this.titulomensaje='Mensaje de Error';
+				this.contenidomensaje='Se debe ingresar primero un programa';
+				this.programadobleclick='parpadea colordobleclik';
 				}
 		},
-		toggleModal4: function()
-		{
+		toggleModal4: function(){
 			this.showModal4 = !this.showModal4;
-			if(this.showModal4== true)
-			{
+			if(this.showModal4== true){
 				this.buscarcuentas('2.3');
 				this.showopcion1=false;
 				this.showopcion2=false;
@@ -331,27 +299,20 @@ var app = new Vue({
 				this.clasificador='';
 			}
 		},
-		toggleModal5: function()
-		{
+		toggleModal5: function(){
 			this.secciondobleclick='colordobleclik';
-			if(this.deshabilitar_seccion == false)
-			{
+			if(this.deshabilitar_seccion == false){
 				this.showModal5 = !this.showModal5;
-				if(this.showModal5== true)
-				{this.buscarsectores();}
+				if(this.showModal5== true){this.buscarsectores();}
 			}
 		},
-		toggleModal6: function()
-		{
+		toggleModal6: function(){
 			this.divisiondobleclick='colordobleclik';
-			if(this.cseccion!='')
-			{
+			if(this.cseccion!=''){
 				this.showModal6 = !this.showModal6;
-				if(this.showModal6== true)
-				{this.buscardivisiones();}
+				if(this.showModal6== true){this.buscardivisiones();}
 			}
-			else
-			{
+			else{
 				this.secciondobleclick='parpadea colordobleclik';
 				this.toggleMensaje();
 				this.colortitulosmensaje='crimson';
@@ -359,17 +320,14 @@ var app = new Vue({
 				this.contenidomensaje='Se debe seleccionar primero una Secci\xf3n';
 			}
 		},
-		toggleModal7: function()
-		{
+		toggleModal7: function(){
 			this.grupodobleclick='colordobleclik';
-			if(this.cdivision!='')
-			{
+			if(this.cdivision!=''){
 				this.showModal7 = !this.showModal7;
 				if(this.showModal7== true)
 				{this.buscargrupos();}
 			}
-			else
-			{
+			else{
 				this.divisiondobleclick='parpadea colordobleclik';
 				this.toggleMensaje();
 				this.colortitulosmensaje='crimson';
@@ -377,17 +335,13 @@ var app = new Vue({
 				this.contenidomensaje='Se debe seleccionar primero una Divisi\xf3n';
 			}
 		},
-		toggleModal8: function()
-		{
+		toggleModal8: function(){
 			this.clasedobleclick='colordobleclik';
-			if(this.cgrupo!='')
-			{
+			if(this.cgrupo!=''){
 				this.showModal8 = !this.showModal8;
-				if(this.showModal8== true)
-				{this.buscarclases();}
+				if(this.showModal8== true){this.buscarclases();}
 			}
-			else
-			{
+			else{
 				this.grupodobleclick='parpadea colordobleclik';
 				this.toggleMensaje();
 				this.colortitulosmensaje='crimson';
@@ -395,70 +349,51 @@ var app = new Vue({
 				this.contenidomensaje='Se debe seleccionar primero un Grupo';
 			}
 		},
-		toggleModal9: function()
-		{
+		toggleModal9: function(){
 			this.subclasedobleclick='colordobleclik';
 			this.showModal9 = !this.showModal9;
-			if(this.showModal9== true)
-			{this.buscarsubclases();}
+			if(this.showModal9== true){this.buscarsubclases();}
 		},
-		toggleModal10: function()
-		{
+		toggleModal10: function(){
 			this.fuentedobleclick='colordobleclik';
 			this.showModal10 = !this.showModal10;
-			if(this.showModal10== true)
-			{this.buscarfuentes()}
+			if(this.showModal10== true){this.buscarfuentes()}
 		},
-		toggleModal11: function()
-		{
+		toggleModal11: function(){
 			this.showModal11 = !this.showModal11;
-			if(this.showModal11== true)
-			{this.buscarcodigocuin()}
+			if(this.showModal11== true){this.buscarcodigocuin()}
 		},
-		toggleModal12: function()
-		{
+		toggleModal12: function(){
 			this.showModal12 = !this.showModal12;
-			if(this.showModal12== true)
-			{this.buscarsubproductos()}
+			if(this.showModal12== true){this.buscarsubproductos()}
 		},
-		toggleModal13: function()
-		{
+		toggleModal13: function(){
 			this.showModal13 = !this.showModal13;
-			if(this.showModal13== true)
-			{this.buscarmetas()}
+			if(this.showModal13== true){this.buscarmetas()}
 		},
-		toggleModal14: function()
-		{
+		toggleModal14: function(){
 			this.showModal14 = !this.showModal14;
-			if(this.showModal14 == true)
-			{
-				this.buscarpoliticaspublicas()
-			}
+			if(this.showModal14 == true){this.buscarpoliticaspublicas()}
 		},
-		fetchMembers: async function()
-		{
+		fetchMembers: async function(){
 			await axios.post('vue/ccp-producto.php')
 			.then(
-				(response)=>
-				{
+				(response)=>{
 					this.sectores = response.data.codigos;
 				}
 			);
 		},
-		fetchMembersUnidadEj: async function()
-		{
+		fetchMembersUnidadEj: async function(){
 			await axios.post('vue/ccp-producto.php?action=unidadejecutora')
 			.then(
-				(response)=>
-				{
+				(response)=>{
 					this.unidadesejecutoras = response.data.unidadesejecutoras;
 					this.unidadejecutora = app.unidadesejecutoras[0][0] + " - " + app.unidadesejecutoras[0][1];
 					this.cunidadejecutora = app.unidadesejecutoras[0][0];
 				}
 			);
 		},
-		programasp: function(sector)
-		{
+		programasp: function(sector){
 			app.searchProgram = {keywordProgram: ''};
 			app.programas_subprogramas = [];
 			app.productos = [];
@@ -466,14 +401,14 @@ var app = new Vue({
 			app.mostrarProductos = false;
 			this.sector_p = sector;
 			axios.post('vue/ccp-producto.php?sector='+this.sector_p)
-			.then(function(response)
-			{
-				app.programas_subprogramas = response.data.programas;
-			});
+			.then(
+				function(response){
+					app.programas_subprogramas = response.data.programas;
+				}
+			);
 			
 		},
-		buscarProductos: function(programa)
-		{
+		buscarProductos: function(programa){
 			app.searchProduct = {keywordProduct: ''};
 			app.productos = [];
 			this.programa_p = programa;
