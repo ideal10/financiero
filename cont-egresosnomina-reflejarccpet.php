@@ -340,12 +340,12 @@
 										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago $rowdes[0] $ncppto','','$vnom','0','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
 										//***************************
-										if($_POST['modopago'] == 'CSF'){
+										if($_POST['tipop'] != 'caja'){
 										$valorp = $_POST['devalores'][$y];
 											$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, numacti, cantarticulo) values ('17 $ideg', '".$_POST['banco']."', '".$_POST['tercero']."', '".$_POST['deccs'][$y]."', 'Pago Banco $rowdes[0] $ncppto', '".$_POST['cheque']." ".$_POST['ntransfe']."', '0', '$vnom', '1', '".$_POST['vigencia']."', '0', '0')";
 											mysqli_query($linkbd,$sqlr);
 										}else{
-											$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, numacti, cantarticulo) values ('17 $ideg', '".$_POST['cb']."', '".$_POST['tercero']."', '".$_POST['deccs'][$y]."', 'Pago Sin SF', '', '0', '$vnom', '1', '".$_POST['vigencia']."', '0', '0')";
+											$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, numacti, cantarticulo) values ('17 $ideg', '".$_POST['cb']."', '".$_POST['tercero']."', '".$_POST['deccs'][$y]."', 'Pago Caja ".$_POST['tcta']."', '', '0', '$vnom', '1', '".$_POST['vigencia']."', '0', '0')";
 											mysqli_query($linkbd,$sqlr);
 										}
 									}
@@ -395,11 +395,20 @@
 						if($r[13] == 'N'){$_POST['estadoc'] = 0;}
 						$_POST['tipop'] = $r[14];
 						if($r[15] == 'CSF'){
-							$_POST['banco'] = $r[9];
-							$_POST['ncheque'] = $r[10];
-							$_POST['cb'] = $r[12];
-							$_POST['transferencia'] = $r[12];
-							$_POST['ntransfe'] = $r[10];
+							if($_POST['tipop'] == 'caja'){
+								$sqlcuenta = "SELECT nombre, cuentacontable FROM tesomediodepago WHERE id = '$r[12]'";
+								$rescuenta = mysqli_query($linkbd,$sqlcuenta);
+								$rowcuenta = mysqli_fetch_row($rescuenta);
+								$_POST['tcta'] = $rowcuenta[1].' - '.$rowcuenta[0];
+								$_POST['cb'] = $rowcuenta[1];
+							}else{
+								$_POST['banco'] = $r[9];
+								$_POST['ncheque'] = $r[10];
+								$_POST['cb'] = $r[12];
+								$_POST['transferencia'] = $r[12];
+								$_POST['ntransfe'] = $r[10];
+							}
+
 						}else{
 							$sqlcuenta = "SELECT nombre, cuentacontable FROM tesomediodepagossf WHERE id = '$r[12]'";
 							$rescuenta = mysqli_query($linkbd,$sqlcuenta);
