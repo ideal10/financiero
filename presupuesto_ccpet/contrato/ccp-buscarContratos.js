@@ -10,6 +10,7 @@ const app = createApp({
         detalles: [],
         numContrato: '',
         loading: false,
+        checked: '',
       }
     },
 
@@ -76,8 +77,9 @@ const app = createApp({
           formData.append("fechaInicial", fechaInicial);
           formData.append("fechaFinal", fechaFinal);
           formData.append("numContrato", this.numContrato);
+          formData.append("check", this.checked);
 
-          
+          console.log(this.checked);
 
           const URL = `${DIR_FULL}presupuesto_ccpet/contrato/ccp-buscarContratos.php?action=buscarContratos`;
 
@@ -112,22 +114,12 @@ const app = createApp({
         return form_data;
       },
 
-      comprobarEstado(estado){
-        switch(estado){
-          case 'S':
-            return 'Activo'
-          break;
-          case 'N':
-            return 'Anulado'
-          break;
-          case 'F':
-            return 'Finalizado'
-          break;
-        }
-      },
-
       formatonumero: function(valor){
         return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
+      },
+
+      reiniciarVariable(){
+        this.detalles = [];
       },
 
     }
