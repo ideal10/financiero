@@ -323,7 +323,7 @@
 											mysqli_query($linkbd,$sqlr);
 										}else{
 											$valorp = $_POST['devalores'][$y];
-											$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, numacti, cantarticulo) values ('17 $ideg', '".$_POST['banco']."', '".$_POST['tercero']."', '".$_POST['deccs'][$y]."', 'Pago Sin SF', '', '0', '$vnom', '1', '".$_POST['vigencia']."','0','0')";
+											$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, numacti, cantarticulo) values ('17 $ideg', '".$_POST['cb']."', '".$_POST['tercero']."', '".$_POST['deccs'][$y]."', 'Pago Sin SF', '', '0', '$vnom', '1', '".$_POST['vigencia']."','0','0')";
 											mysqli_query($linkbd,$sqlr);
 										}
 									}
