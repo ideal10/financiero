@@ -3,7 +3,6 @@ var app = new Vue({
 	data:{
 
         vigencia: '',
-
         acto_administrativo: '',
         actos_administrativo: [],
 
