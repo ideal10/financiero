@@ -649,7 +649,7 @@ var app = new Vue({
 
             if(parseFloat(valorAcuerdo) > 0){
                 if(parseFloat(valorAcuerdo) == parseFloat(ingresos) && parseFloat(valorAcuerdo) == parseFloat(gastos)){
-                    //this.checked = 'checked';
+                    this.checked = 'checked';
                 }else{
                     Swal.fire(
                         'No se puede finalizar acto administrativo.',
