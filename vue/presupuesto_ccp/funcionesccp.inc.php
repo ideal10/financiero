@@ -118,3 +118,60 @@
         return $saldoFinal;
         
     }
+
+    function saldoPorRubroIngreso($parametros){
+
+        $linkbd = conectar_v7();
+	    $linkbd -> set_charset("utf8");
+        //Calcular los saldos iniciales de cada rubro, fuente, seccion presupuestal, medio de pago, vigencia del gasto.
+        // Inicial: ccpetinicialing.
+        //adicion
+        //reduccion
+        //definitivo = inicial + adicion - reduccion.
+
+        //INICIAL
+        $inicial = 0;
+        $adicion = 0;
+        $reduccion = 0;
+        $saldoFinal = 0;
+
+        //***SALDO INICIAL */
+        
+        $sqlr = "SELECT SUM(valor) FROM ccpetinicialing WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND  medio_pago = '".$parametros['medio_pago']."' AND vigencia_gasto = '".$parametros['vigencia_gasto']."' ";
+        /* var_dump($sqlr); */
+        
+        $resp = mysqli_query($linkbd, $sqlr);
+        $row = mysqli_fetch_row($resp);
+
+        $inicial = $row[0];
+
+        /** FINAL DEL CALCULO DEL SALDO INICIAL */
+
+        //***ADICION */
+
+        $sqlrAdd = "SELECT SUM(valor) FROM ccpet_adiciones WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND codigo_vigenciag = '".$parametros['vigencia_gasto']."' AND medio_pago = '".$parametros['medio_pago']."' AND programatico = '".$parametros['programatico']."' AND bpim = '".$parametros['codProyecto']."'";
+
+        $respValorAdd = mysqli_query($linkbd, $sqlrAdd);
+        $rowValorAdd = mysqli_fetch_row($respValorAdd);
+
+        $adicion = $rowValorAdd[0];
+
+        /** FINAL DEL CALCULO DEL SALDO ADICION */
+
+        //***REDUCCION */
+
+        $sqlrRed = "SELECT SUM(valor) FROM ccpet_reducciones WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND codigo_vigenciag = '".$parametros['vigencia_gasto']."' AND medio_pago = '".$parametros['medio_pago']."' AND programatico = '".$parametros['programatico']."' AND bpim = '".$parametros['codProyecto']."'";
+
+        $respValorRed = mysqli_query($linkbd, $sqlrRed);
+        $rowValorRed = mysqli_fetch_row($respValorRed);
+
+        $reduccion = $rowValorRed[0];
+
+        /** FINAL DEL CALCULO DEL SALDO REDUCCION */
+
+        //Calculo del saldo final sumando y restando la progrmacion presupuestal menos saldo del cdp.
+        $saldoFinal = round($inicial, 2) +  round($adicion, 2) - round($reduccion, 2);
+
+        return $saldoFinal;
+        
+    }

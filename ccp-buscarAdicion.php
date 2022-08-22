@@ -86,7 +86,6 @@
 							<img src="imagenes/guardad.png" title="Guardar"  class="mgbt1">
 							<img src="imagenes/busca.png" onClick="location.href='ccp-buscarAdicion.php'" class="mgbt" title="Buscar">
 							<img src="imagenes/nv.png" onClick="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-							<img src="imagenes/iratras.png" title="Atr&aacute;s" class="mgbt">
 						</td>
 					</tr>
 				</table>

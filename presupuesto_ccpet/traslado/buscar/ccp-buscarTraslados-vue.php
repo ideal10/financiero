@@ -1,0 +1,48 @@
+<?php
+    //$URL_BBDD = true;
+	require_once '../../../comun.inc';
+    require '../../../funciones.inc';
+    //require_once '../../../vue/presupuesto_ccp/funcionesccp.inc.php';
+    session_start();
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
+
+    $out = array('error' => false);
+
+    $action = "show";
+
+    if(isset($_GET['action'])){
+        $action = $_GET['action'];
+    }
+    
+    if($action == 'buscarTraslados'){
+
+        /* $out['errorS'] = var_dump('envuarl'); */
+        //echo "shola";
+        $traslados = array();
+
+        $critFecha = '';
+        $critNumAcuerdo = '';
+
+        if($_POST['fechaInicial'] != '' && $_POST['fechaFinal'] != ''){
+            $critFecha = " AND fecha BETWEEN '".$_POST['fechaInicial']."' AND '".$_POST['fechaFinal']."'";
+        }
+
+        if($_POST['numActo'] != ''){
+            $critNumAcuerdo = " AND consecutivo = ".$_POST['numActo']."";
+        }
+
+        $sqlr = "SELECT * FROM ccpetacuerdos WHERE valortraslado > 0 $critFecha $critNumAcuerdo";
+        $res = mysqli_query($linkbd, $sqlr);
+        while($row = mysqli_fetch_row($res)){
+            array_push($traslados, $row);
+        }
+        $out['traslados'] = $traslados;
+    }
+
+   
+    header("Content-type: application/json");
+    echo json_encode($out);
+    die();
