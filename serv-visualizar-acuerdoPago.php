@@ -70,6 +70,9 @@
 						}
 					})
 				}
+				else {
+					Swal.fire("Error", "Debe tener la factura vigente con pago", "error");
+				}
 			}
         </script>
                 
