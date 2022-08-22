@@ -6,7 +6,7 @@
 	require "conversor.php";
 	require 'funcionesnomima.inc';
 	session_start();
-	$linkbd=conectar_v7();
+	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
@@ -492,10 +492,10 @@
 						<input type="hidden" name="fechafi" id="fechafi" value="<?php echo $_POST['fechafi'];?>"/>
 						<td style="width:3.5cm;" class="saludo1">Modo de Pago:</td>
 						<td style="width:10%;">
-							<select name="modopago" onChange="validar();" ="return tabular(event,this)" style="width:100%">
+							<select name="modopago" onChange="validar();" style="width:100%">
 								<?php
-									if($_POST['modopago'] == 'CSF'){echo'<option value="cheque" selected>Con SF</option>'; }
-									else {echo'<option value="transferencia" selected>Sin SF</option>';}
+									if($_POST['modopago'] == 'CSF'){echo'<option value="CSF" selected>Con SF</option>'; }
+									else {echo'<option value="SSF" selected>Sin SF</option>';}
 								?>
 							</select>
 						</td>
