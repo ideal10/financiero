@@ -210,7 +210,7 @@
                                 <th class="titulosnew00" >Program&aacute;tico</th>
                                 <th class="titulosnew00" >Secci&oacute;n</th>
                                 <th class="titulosnew00" >Valor Rp</th>
-                                <th class="titulosnew00" >Valor CXP</th>
+                                <th class="titulosnew00" >Pagos</th>
                                 <th class="titulosnew00" >Saldo por ejecutar</th>
                             </tr>
                         </thead>
@@ -224,7 +224,7 @@
                                 <th class="titulosnew00" >Fecha rp</th>
                                 <th class="titulosnew00" >Tercero</th>
                                 <th class="titulosnew00" >Valor Rp</th>
-                                <th class="titulosnew00" >Valor CXP</th>
+                                <th class="titulosnew00" >Pagos</th>
                                 <th class="titulosnew00" >Saldo por ejecutar</th>
                             </tr>
                         </thead>

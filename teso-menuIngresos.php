@@ -52,7 +52,7 @@
                     <td>
                         <ol id="lista2">
                             <?php
-                                $sqlOpciones = "SELECT nom_opcion, ruta_opcion FROM opciones WHERE modulo = '4' AND niv_opcion = '1' AND vinculado_menu = '1'";
+                                $sqlOpciones = "SELECT nom_opcion, ruta_opcion FROM opciones WHERE modulo = '4' AND niv_opcion = '1' AND vinculado_menu = '1' ORDER BY orden_sub_menu ASC";
                                 $resOpciones = mysqli_query($linkbd, $sqlOpciones);
                                 while($rowOpciones = mysqli_fetch_row($resOpciones))
                                 {   

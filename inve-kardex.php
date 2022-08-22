@@ -197,156 +197,195 @@
 				{
 					$crit1="";
 					$crit2="";
-					$fecha1=explode("/",$_POST[fechain]);
-					$fecha2=explode("/",$_POST[fechafi]);
-					$fecha1g=gregoriantojd($fecha1[1],$fecha1[0],$fecha1[2]);
-					$fecha2g=gregoriantojd($fecha2[1],$fecha2[0],$fecha2[2]);
+					$fecha1 = explode("/",$_POST['fechain']);
+					$fecha2 = explode("/",$_POST['fechafi']);
+					
+					
+					$fecha1g = $fecha1[2].'-'.$fecha1[1].'-'.$fecha1[0];
+					$fecha2g = $fecha2[2].'-'.$fecha2[1].'-'.$fecha2[0];
+
+					if($_POST['narticulo']!="") {
+						$crit1=" AND CONCAT(T1.grupoinven,T1.codigo) = '$_POST[articulo]'";
+					}
+
+					if($_POST['bodega']!="-1")
 					{
 						if($_POST['narticulo']!="") {
-							$crit1=" AND CONCAT(T1.grupoinven,T1.codigo) = '$_POST[articulo]'";
+							$crit2=" AND T2.bodega = '$_POST[bodega]' ";
 						}
-
-						if($_POST['bodega']!="-1")
-						{
-							if($_POST['narticulo']!="") {
-								$crit2=" AND T2.bodega = '$_POST[bodega]' ";
-							}
-							else {
-								$crit2="AND T2.bodega = '$_POST[bodega]' ";
-							}
-						}
-						$sqlr="SELECT T1.grupoinven,T1.codigo,T1.nombre FROM almarticulos T1 INNER JOIN (almginventario_det T2 INNER JOIN almginventario T3 ON CONCAT(T2.codigo,T2.tipomov)=CONCAT(T3.consec,T3.tipomov)) ON CONCAT(T1.grupoinven,T1.codigo)=T2.codart where T3.estado='S' $crit1 $crit2 GROUP BY T1.grupoinven, T1.codigo, T1.nombre ORDER BY T1.grupoinven ASC, T1.codigo ASC ";
-						//echo $sqlr;
-						$resp = mysql_query($sqlr,$linkbd);
-						while($row =mysql_fetch_row($resp))
-						{
-							echo"<table class='inicio' style='text-align:center;'>
-								<tr class='tkardes01'>
-									<td colspan='4'>
-										Articulo: ".ucwords(strtolower($row[2]))."<br>C&oacute;digo:&nbsp;&nbsp;$row[0]$row[1]
-									</td>
-									<td colspan='4' style='text-align:center;'>Entradas</td>
-									<td colspan='4' style='text-align:center;'>Salidas</td>
-									<td colspan='4' style='text-align:center;'>Saldo</td>
-								</tr>
-								<tr>
-									<td class='titulos2' style='width:6%'>Fecha</td>
-									<td class='titulos2' style='width:5%'>Documento<br>Soporte</td>
-									<td class='titulos2' style='width:5%'>Movimiento</td>
-									<td class='titulos2' style='width:3%'>CC</td>
-									<td class='titulos2' style='width:5.5%'>Cantidad</td>
-									<td class='titulos2' style='width:5%'>Unidad de Medida</td>
-									<td class='titulos2' style='width:8%'>Valor Unitario</td>
-									<td class='titulos2' style='width:9.5%'>Costo Total</td>
-									<td class='titulos2' style='width:5.5%'>Cantidad</td>
-									<td class='titulos2' style='width:5%'>Unidad de Medida</td>
-									<td class='titulos2' style='width:8%'>Valor Unitario</td>
-									<td class='titulos2' style='width:9.5%'>Costo Total</td>
-									<td class='titulos2' style='width:5.5%'>Cantidad</td>
-									<td class='titulos2' style='width:5%'>Unidad de Medida</td>
-									<td class='titulos2' style='width:8%'>Valor Unitario</td>
-									<td class='titulos2' >Costo Total</td>
-								</tr>";
-								//BUSCAR KARDEX
-								$sqlkar="SELECT DISTINCT T2.cantarticulo,T2.valcredito,T1.tipomov,T1.tiporeg,T4.fecha,T1.codigo,T1.unidad,T1.valorunit, T1.cc FROM almginventario T4,almginventario_det T1 INNER JOIN comprobante_det T2 ON T1.codigo=T2.numerotipo AND T1.codart=T2.numacti INNER JOIN almtipomov T3 ON T3.tipo_comp=T2.tipo_comp AND CONCAT(T1.tipomov,T1.tiporeg)=CONCAT(T3.tipom,T3.codigo) WHERE T1.codart='$row[0]$row[1]' AND T2.valcredito<>0 AND CONCAT(T1.tipomov,T1.tiporeg,T1.codigo)=CONCAT(T4.tipomov,T4.tiporeg,T4.consec) ORDER BY T4.fecha,T1.codigo";
-								//echo $sqlkar;
-								$reskar=mysql_query($sqlkar,$linkbd);
-								$sumarent=0;
-								$sumarsal=0;
-								$canbod=0;
-								$cansal=0;
-								$totalcantidad=$totalcosto=$valunitariopro=0;
-								$iter1='saludo1c';
-								$iter2='saludo2c';
-								while($rowkar=mysql_fetch_array($reskar))
-								{
-									$sqlCC = "SELECT nombre FROM centrocosto WHERE id_cc = $rowkar[8]";
-									$resCC = mysql_query($sqlCC,$linkbd);
-									$rowCC = mysql_fetch_row($resCC);
-
-									$fecha3=explode("-",date('d-m-Y',strtotime($rowkar[4])));
-									$fecha3g=gregoriantojd($fecha3[1],$fecha3[0],$fecha3[2]);
-									switch($rowkar[2])
-									{
-										case '1':
-										case '4':
-										{
-											$totalcantidad+=$rowkar[0];
-											$totalcosto+=$rowkar[1];
-											$valunitariopro=$totalcosto/$totalcantidad;
-											if((($fecha1g <= $fecha3g) && ($fecha3g <= $fecha2g))|| ($fecha1g==$fecha2g))
-											{
-												$sqlrtmv="SELECT nombre FROM almtipomov WHERE concat_ws('', tipom,codigo)='$wkar[3]$wkar[4]'";
-												$rowtmv =mysql_fetch_row(mysql_query($sqlrtmv,$linkbd));
-												echo"
-												<tr class='$iter1'>
-													<td style='text-align:center;'>".date('d-m-Y',strtotime($rowkar[4]))."</td>
-													<td style='text-align:center;'>$rowkar[5]</td>
-													<td style='text-align:center;' title='$rowtmv[0]'>$rowkar[2]$rowkar[3]</td>
-													<td style='text-align:center;'>$rowCC[0]</td>
-													<td style='text-align:center;'>$rowkar[0]</td>
-													<td style='text-align:center;'>$rowkar[6]</td>
-													<td style='text-align:right;'>$".number_format($rowkar[7],2,',','.')."</td>
-													<td style='text-align:right;'>$".number_format($rowkar[1],2,',','.')."</td>
-													<td style='text-align:center;'>-</td>
-													<td style='text-align:center;'>-</td>
-													<td style='text-align:right;'>$".number_format(0,2,',','.')."</td>
-													<td style='text-align:right;'>$".number_format(0,2,',','.')."</td>
-													<td style='text-align:center;'>$totalcantidad</td>
-													<td style='text-align:center;'>$rowkar[6]</td>
-													<td style='text-align:right;'>$".number_format($valunitariopro,2,',','.')."</td>
-													<td style='text-align:right;'>$".number_format($totalcosto,2,',','.')."</td>
-												</tr>";
-											}
-										}break;
-										case '2':
-										case '3':
-										{
-											$totalcantidad-=$rowkar[0];
-											$totalcosto=$totalcosto-$rowkar[1];
-											$valunitariopro=$totalcosto/$totalcantidad;
-											if((($fecha1g <= $fecha3g) && ($fecha3g <= $fecha2g))|| ($fecha1g==$fecha2g))
-											{
-												$sqlrtmv="SELECT nombre FROM almtipomov WHERE concat_ws('', tipom,codigo)='$rowkar[3]$rowkar[4]'";
-												$rowtmv =mysql_fetch_row(mysql_query($sqlrtmv,$linkbd));
-												echo"
-												<tr class='$iter1'>
-													<td style='text-align:center;'>".date('d-m-Y',strtotime($rowkar[4]))."</td>
-													<td style='text-align:center;'>$rowkar[5]</td>
-													<td style='text-align:center;' title='$rowtmv[0]'>$rowkar[2]$rowkar[3]</td>
-													<td style='text-align:center;'>$rowCC[0]</td>
-													<td style='text-align:center;'>-</td>
-													<td style='text-align:center;'>-</td>
-													<td style='text-align:right;'>$".number_format(0,2,',','.')."</td>
-													<td style='text-align:right;'>$".number_format(0,2,',','.')."</td>
-													<td style='text-align:center;'>$rowkar[0]</td>
-													<td style='text-align:center;'>$rowkar[6]</td>
-													<td style='text-align:right;'>$".number_format($rowkar[7],2,',','.')."</td>
-													<td style='text-align:right;'>$".number_format($rowkar[1],2,',','.')."</td>
-													<td style='text-align:center;'>$totalcantidad</td>
-													<td style='text-align:center;'>$rowkar[6]</td>
-													<td style='text-align:right;'>$".number_format($valunitariopro,2,',','.')."</td>
-													<td style='text-align:right;'>$".number_format($totalcosto,2,',','.')."</td>
-												</tr>";
-											
-											}
-										}break;
-									}
-									$aux=$iter1;
-									$iter1=$iter2;
-									$iter2=$aux;
-								}
-								echo"
-									<tr>
-										<td colspan='11' style='text-align:right;'>Cantidad en Bodega:</td>
-										<td style='text-align:left;'>&nbsp;&nbsp;$totalcantidad</td>
-										<td style='text-align:right;'>Valor:</td>
-										<td colspan='2' style='text-align:left;'>&nbsp;&nbsp;$".number_format($totalcosto,2,',','.')."</td>
-									</tr>
-								</table>";
+						else {
+							$crit2="AND T2.bodega = '$_POST[bodega]' ";
 						}
 					}
-					//else {echo "<script>despliegamodalm('visible','2','Ingrese el Rango de Fechas para Su Busqueda');</script>";}
+					$sqlr="SELECT T1.grupoinven,T1.codigo,T1.nombre FROM almarticulos T1 INNER JOIN (almginventario_det T2 INNER JOIN almginventario T3 ON CONCAT(T2.codigo,T2.tipomov)=CONCAT(T3.consec,T3.tipomov)) ON CONCAT(T1.grupoinven,T1.codigo)=T2.codart where T3.estado='S' $crit1 $crit2 GROUP BY T1.grupoinven, T1.codigo, T1.nombre ORDER BY T1.grupoinven ASC, T1.codigo ASC ";
+					//echo $sqlr;
+					$resp = mysql_query($sqlr,$linkbd);
+					while($row =mysql_fetch_row($resp))
+					{
+						echo"<table class='inicio' style='text-align:center;'>
+							<tr class='tkardes01'>
+								<td colspan='4'>
+									Articulo: ".ucwords(strtolower($row[2]))."<br>C&oacute;digo:&nbsp;&nbsp;$row[0]$row[1]
+								</td>
+								<td colspan='4' style='text-align:center;'>Entradas</td>
+								<td colspan='4' style='text-align:center;'>Salidas</td>
+								<td colspan='4' style='text-align:center;'>Saldo</td>
+							</tr>
+							<tr>
+								<td class='titulos2' style='width:6%'>Fecha</td>
+								<td class='titulos2' style='width:5%'>Documento<br>Soporte</td>
+								<td class='titulos2' style='width:5%'>Movimiento</td>
+								<td class='titulos2' style='width:3%'>CC</td>
+								<td class='titulos2' style='width:5.5%'>Cantidad</td>
+								<td class='titulos2' style='width:5%'>Unidad de Medida</td>
+								<td class='titulos2' style='width:8%'>Valor Unitario</td>
+								<td class='titulos2' style='width:9.5%'>Costo Total</td>
+								<td class='titulos2' style='width:5.5%'>Cantidad</td>
+								<td class='titulos2' style='width:5%'>Unidad de Medida</td>
+								<td class='titulos2' style='width:8%'>Valor Unitario</td>
+								<td class='titulos2' style='width:9.5%'>Costo Total</td>
+								<td class='titulos2' style='width:5.5%'>Cantidad</td>
+								<td class='titulos2' style='width:5%'>Unidad de Medida</td>
+								<td class='titulos2' style='width:8%'>Valor Unitario</td>
+								<td class='titulos2' >Costo Total</td>
+							</tr>";
+
+							$sqlSaldo = "SELECT SUM(T1.cantidad_entrada), SUM(T1.valorunit), SUM(T1.valortotal), T1.unidad FROM almginventario T4,almginventario_det T1 INNER JOIN comprobante_det T2 ON T1.codigo=T2.numerotipo AND T1.codart=T2.numacti INNER JOIN almtipomov T3 ON T3.tipo_comp=T2.tipo_comp AND CONCAT(T1.tipomov,T1.tiporeg)=CONCAT(T3.tipom,T3.codigo) WHERE T1.codart='$row[0]$row[1]' AND T2.valcredito<>0 AND CONCAT(T1.tipomov,T1.tiporeg,T1.codigo)=CONCAT(T4.tipomov,T4.tiporeg,T4.consec) AND T4.fecha < '$fecha1g' AND T4.tipomov = '1' ORDER BY T4.fecha,T1.codigo";
+							$resSaldo = mysql_query($sqlSaldo,$linkbd);
+							$rowSaldo = mysql_fetch_row($resSaldo);
+
+							$sqlSaldo2 = "SELECT SUM(T1.cantidad_salida), SUM(T1.valorunit), SUM(T1.valortotal), T1.unidad FROM almginventario T4,almginventario_det T1 INNER JOIN comprobante_det T2 ON T1.codigo=T2.numerotipo AND T1.codart=T2.numacti INNER JOIN almtipomov T3 ON T3.tipo_comp=T2.tipo_comp AND CONCAT(T1.tipomov,T1.tiporeg)=CONCAT(T3.tipom,T3.codigo) WHERE T1.codart='$row[0]$row[1]' AND T2.valcredito<>0 AND CONCAT(T1.tipomov,T1.tiporeg,T1.codigo)=CONCAT(T4.tipomov,T4.tiporeg,T4.consec) AND T4.fecha < '$fecha1g' AND T4.tipomov = '2' ORDER BY T4.fecha,T1.codigo";
+							$resSaldo2 = mysql_query($sqlSaldo2,$linkbd);
+							$rowSaldo2 = mysql_fetch_row($resSaldo2);
+
+							$saldo = $rowSaldo[0] - $rowSaldo2[0];
+							$valorUnit = $rowSaldo[1] - $rowSaldo2[1];
+							$valorTotal = $rowSaldo[2] - $rowSaldo2[2];
+
+							echo"
+							<tr class='$iter1'>
+								<td style='text-align:center;'>-</td>
+								<td style='text-align:center;'>-</td>
+								<td style='text-align:center;'>-</td>
+								<td style='text-align:center;'>-</td>
+								<td style='text-align:center;'>-</td>
+								<td style='text-align:center;'>-</td>
+								<td style='text-align:right;'>-</td>
+								<td style='text-align:right;'>-</td>
+								<td style='text-align:center;'>-</td>
+								<td style='text-align:center;'>-</td>
+								<td style='text-align:right;'>-</td>
+								<td style='text-align:right;'>-</td>
+								<td style='text-align:center;'>$saldo</td>
+								<td style='text-align:center;'>$rowSaldo[3]</td>
+								<td style='text-align:right;'>$".number_format($valorUnit,2,',','.')."</td>
+								<td style='text-align:right;'>$".number_format($valorTotal,2,',','.')."</td>
+							</tr>";
+								
+							//BUSCAR KARDEX
+							$sqlkar="SELECT DISTINCT T2.cantarticulo,T2.valcredito,T1.tipomov,T1.tiporeg,T4.fecha,T1.codigo,T1.unidad,T1.valorunit, T1.cc FROM almginventario T4,almginventario_det T1 INNER JOIN comprobante_det T2 ON T1.codigo=T2.numerotipo AND T1.codart=T2.numacti INNER JOIN almtipomov T3 ON T3.tipo_comp=T2.tipo_comp AND CONCAT(T1.tipomov,T1.tiporeg)=CONCAT(T3.tipom,T3.codigo) WHERE T1.codart='$row[0]$row[1]' AND T2.valcredito<>0 AND CONCAT(T1.tipomov,T1.tiporeg,T1.codigo)=CONCAT(T4.tipomov,T4.tiporeg,T4.consec) AND T4.fecha >= '$fecha1g' AND T4.fecha <= '$fecha2g' ORDER BY T4.fecha,T1.codigo";
+							//echo $sqlkar;
+							$reskar=mysql_query($sqlkar,$linkbd);
+							$sumarent=0;
+							$sumarsal=0;
+							$canbod=0;
+							$cansal=0;
+							$totalcantidad = $saldo;
+							$totalcosto = $valorTotal;
+							$valunitariopro= $valorUnit;
+							$iter1='saludo1c';
+							$iter2='saludo2c';
+							while($rowkar=mysql_fetch_array($reskar))
+							{
+								$sqlCC = "SELECT nombre FROM centrocosto WHERE id_cc = $rowkar[8]";
+								$resCC = mysql_query($sqlCC,$linkbd);
+								$rowCC = mysql_fetch_row($resCC);
+
+
+
+
+								$fecha3 = $rowkar[4];
+								$fecha3g = $rowkar[4];
+
+								switch($rowkar[2])
+								{
+									case '1':
+									case '4':
+									{
+										$totalcantidad+=$rowkar[0];
+										$totalcosto+=$rowkar[1];
+										$valunitariopro=$totalcosto/$totalcantidad;
+										if((($fecha1g <= $fecha3g) && ($fecha3g <= $fecha2g))|| ($fecha1g==$fecha2g))
+										{
+											$sqlrtmv="SELECT nombre FROM almtipomov WHERE concat_ws('', tipom,codigo)='$wkar[3]$wkar[4]'";
+											$rowtmv =mysql_fetch_row(mysql_query($sqlrtmv,$linkbd));
+											echo"
+											<tr class='$iter1'>
+												<td style='text-align:center;'>".date('d-m-Y',strtotime($rowkar[4]))."</td>
+												<td style='text-align:center;'>$rowkar[5]</td>
+												<td style='text-align:center;' title='$rowtmv[0]'>$rowkar[2]$rowkar[3]</td>
+												<td style='text-align:center;'>$rowCC[0]</td>
+												<td style='text-align:center;'>$rowkar[0]</td>
+												<td style='text-align:center;'>$rowkar[6]</td>
+												<td style='text-align:right;'>$".number_format($rowkar[7],2,',','.')."</td>
+												<td style='text-align:right;'>$".number_format($rowkar[1],2,',','.')."</td>
+												<td style='text-align:center;'>-</td>
+												<td style='text-align:center;'>-</td>
+												<td style='text-align:right;'>$".number_format(0,2,',','.')."</td>
+												<td style='text-align:right;'>$".number_format(0,2,',','.')."</td>
+												<td style='text-align:center;'>$totalcantidad</td>
+												<td style='text-align:center;'>$rowkar[6]</td>
+												<td style='text-align:right;'>$".number_format($valunitariopro,2,',','.')."</td>
+												<td style='text-align:right;'>$".number_format($totalcosto,2,',','.')."</td>
+											</tr>";
+										}
+									}break;
+									case '2':
+									case '3':
+									{
+										$totalcantidad-=$rowkar[0];
+										$totalcosto=$totalcosto-$rowkar[1];
+										$valunitariopro=$totalcosto/$totalcantidad;
+										if((($fecha1g <= $fecha3g) && ($fecha3g <= $fecha2g))|| ($fecha1g==$fecha2g))
+										{
+											$sqlrtmv="SELECT nombre FROM almtipomov WHERE concat_ws('', tipom,codigo)='$rowkar[3]$rowkar[4]'";
+											$rowtmv =mysql_fetch_row(mysql_query($sqlrtmv,$linkbd));
+											echo"
+											<tr class='$iter1'>
+												<td style='text-align:center;'>".date('d-m-Y',strtotime($rowkar[4]))."</td>
+												<td style='text-align:center;'>$rowkar[5]</td>
+												<td style='text-align:center;' title='$rowtmv[0]'>$rowkar[2]$rowkar[3]</td>
+												<td style='text-align:center;'>$rowCC[0]</td>
+												<td style='text-align:center;'>-</td>
+												<td style='text-align:center;'>-</td>
+												<td style='text-align:right;'>$".number_format(0,2,',','.')."</td>
+												<td style='text-align:right;'>$".number_format(0,2,',','.')."</td>
+												<td style='text-align:center;'>$rowkar[0]</td>
+												<td style='text-align:center;'>$rowkar[6]</td>
+												<td style='text-align:right;'>$".number_format($rowkar[7],2,',','.')."</td>
+												<td style='text-align:right;'>$".number_format($rowkar[1],2,',','.')."</td>
+												<td style='text-align:center;'>$totalcantidad</td>
+												<td style='text-align:center;'>$rowkar[6]</td>
+												<td style='text-align:right;'>$".number_format($valunitariopro,2,',','.')."</td>
+												<td style='text-align:right;'>$".number_format($totalcosto,2,',','.')."</td>
+											</tr>";
+										
+										}
+									}break;
+								}
+								$aux=$iter1;
+								$iter1=$iter2;
+								$iter2=$aux;
+							}
+							echo"
+								<tr>
+									<td colspan='12' style='text-align:right;'>Cantidad en Bodega:</td>
+									<td style='text-align:left;'>&nbsp;&nbsp;$totalcantidad</td>
+									<td style='text-align:right;'>Valor:</td>	
+									<td colspan='2' style='text-align:left;'>&nbsp;&nbsp;&nbsp;$".number_format($totalcosto,2,',','.')."</td>
+								</tr>
+							</table>";
+					}
 				}
 				?>
 			</div>
