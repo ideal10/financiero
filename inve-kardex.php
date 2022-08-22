@@ -204,8 +204,6 @@
 					$fecha1g = $fecha1[2].'-'.$fecha1[1].'-'.$fecha1[0];
 					$fecha2g = $fecha2[2].'-'.$fecha2[1].'-'.$fecha2[0];
 
-					echo $fecha1g;
-
 					if($_POST['narticulo']!="") {
 						$crit1=" AND CONCAT(T1.grupoinven,T1.codigo) = '$_POST[articulo]'";
 					}
