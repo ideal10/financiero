@@ -11,7 +11,7 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
+		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: IDEAL 10 - Contabilidad</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -23,7 +23,7 @@
 			function agregardetalle()
 			{
 				if(document.form2.ncuenta.value!=""){document.form2.agregadet.value=1;document.form2.submit();}
- 				else {despliegamodalm('visible','2','Falta informaci�n para poder Agregar Detalle');}
+				else {despliegamodalm('visible','2','Falta informaci�n para poder Agregar Detalle');}
 			}
 			function eliminar(variable)
 			{
@@ -34,8 +34,8 @@
 			{
 				var validacion01=document.getElementById('nombre').value;
 				if (document.form2.codigo.value!='' && validacion01.trim()!='' && document.getElementById('ntercero').value!="" && document.getElementById('condeta').value != "0"){despliegamodalm('visible','4','�Esta Seguro de Guardar?','3')}
- 				else {despliegamodalm('visible','2','Faltan datos para completar el registro');}
- 			}
+				else {despliegamodalm('visible','2','Faltan datos para completar el registro');}
+			}
 			function validar(){document.form2.submit();}
 			function buscater(e){if (document.form2.tercero.value!=""){document.form2.bt.value='1';document.form2.submit();}}
 			function despliegamodal2(_valor,_nven)
@@ -104,7 +104,7 @@
     		<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
     		<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta">
+				<td colspan="3" class="cinta">
                     <a href="hum-variablesretenciones.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
                     <a onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
                     <a href="hum-buscavariablesretenciones.php" class="mgbt"><img src="imagenes/busca.png"  title="Buscar" /></a>
@@ -124,66 +124,66 @@
 			$vigencia=date(Y);
 			if(!$_POST[oculto])
 			{
- 		 		$fec=date("d/m/Y");
-		 		$_POST[fecha]=$fec; 	
-		 		$_POST[valoradicion]=0;
-		 		$_POST[valorreduccion]=0;
-		 		$_POST[valortraslados]=0;		 		  			 
-		 		$_POST[valor]=0;	
-		  		$sqlr="SELECT MAX(RIGHT(codigo,2)) FROM humvariablesretenciones ORDER BY codigo Desc";
-		  		$res=mysql_query($sqlr,$linkbd);
-		  		$row=mysql_fetch_row($res);
-		  		$_POST[codigo]=$row[0]+1;
-		  		if(strlen($_POST[codigo])==1){$_POST[codigo]='0'.$_POST[codigo];}	 
+				$fec=date("d/m/Y");
+				$_POST[fecha]=$fec; 	
+				$_POST[valoradicion]=0;
+				$_POST[valorreduccion]=0;
+				$_POST[valortraslados]=0;		 		  			 
+				$_POST[valor]=0;	
+				$sqlr="SELECT MAX(RIGHT(codigo,2)) FROM humvariablesretenciones ORDER BY codigo Desc";
+				$res=mysql_query($sqlr,$linkbd);
+				$row=mysql_fetch_row($res);
+				$_POST[codigo]=$row[0]+1;
+				if(strlen($_POST[codigo])==1){$_POST[codigo]='0'.$_POST[codigo];}	 
 			}
 		?>
- 		<form name="form2" method="post" action="">
-        	<input type="hidden" name="valfocus" id="valfocus" value="0"/>
-    		<table class="inicio" align="center" >
-      			<tr>
-        			<td class="titulos" colspan="6">.: Agregar Variable de Retencion</td>
-                    <td class="cerrar" style="width:7%;"><a href="hum-principal.php">&nbsp;Cerrar</a></td>
-      			</tr>
-      			<tr>
-	  				<td class="saludo1" style="width:8%;">Codigo:</td>
-        			<td style="width:12%;"><input name="codigo" type="text" value="<?php echo $_POST[codigo]?>" maxlength="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width:90%;" readonly/></td>
-        			<td class="saludo1" style="width:13%;">Nombre Retencion:</td>
-        			<td style="width:45%;"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre]?>" onKeyUp="return tabular(event,this)" style="width:100%;"/></td>
-                    <td></td>
-        		</tr> 
-        		<tr>
-                	<td class="saludo1">Tercero:</td>
+		<form name="form2" method="post" action="">
+			<input type="hidden" name="valfocus" id="valfocus" value="0"/>
+			<table class="inicio" align="center" >
+				<tr>
+					<td class="titulos" colspan="6">.: Agregar Variable de Retencion</td>
+					<td class="cerrar" style="width:7%;"><a href="hum-principal.php">&nbsp;Cerrar</a></td>
+				</tr>
+				<tr>
+					<td class="saludo1" style="width:8%;">Codigo:</td>
+					<td style="width:12%;"><input name="codigo" type="text" value="<?php echo $_POST[codigo]?>" maxlength="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width:90%;" readonly/></td>
+					<td class="saludo1" style="width:13%;">Nombre Retencion:</td>
+					<td style="width:45%;"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre]?>" onKeyUp="return tabular(event,this)" style="width:100%;"/></td>
+					<td></td>
+				</tr> 
+				<tr>
+					<td class="saludo1">Tercero:</td>
 					<td>
 						<input class="colordobleclik" id="tercero" type="text" name="tercero"  onKeyUp="return tabular(event,this)" onChange="buscater(event)" value="<?php echo $_POST[tercero]?>" style="width:90%;" ondblClick="despliegamodal2('visible','1');" autocomplete="off"/>&nbsp;
 						<!-- <a href="#" onClick="despliegamodal2('visible','1');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> -->
 					</td>
-          			<td colspan="2"><input  id="ntercero"  name="ntercero" type="text" value="<?php echo $_POST[ntercero]?>" style="width:100%;" readonly></td>
-                    <td></td>
-            	</tr>
-      		</table>
-	  		<table class="inicio">
+					<td colspan="2"><input  id="ntercero"  name="ntercero" type="text" value="<?php echo $_POST[ntercero]?>" style="width:100%;" readonly></td>
+					<td></td>
+				</tr>
+			</table>
+			<table class="inicio">
 				<tr>
-	  				<td colspan="4" class="titulos2">Crear Detalle Variable Retencion</td></tr>
+					<td colspan="4" class="titulos2">Crear Detalle Variable Retencion</td></tr>
 				<tr>
 					<td class="saludo1" style="width:8%;">Cuenta: </td>
 					<td style="width:12%;">
 						<input class="colordobleclik" type="text" id="cuenta" name="cuenta" onKeyPress="javascript:return solonumeros(event)" 
-							  onKeyUp="return tabular(event,this)" onChange="buscacta(event)" value="<?php echo $_POST[cuenta]?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();"  style="width:90%;" ondblclick="despliegamodal2('visible','2');" autocomplete="off"/>&nbsp;
+								onKeyUp="return tabular(event,this)" onChange="buscacta(event)" value="<?php echo $_POST[cuenta]?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();"  style="width:90%;" ondblclick="despliegamodal2('visible','2');" autocomplete="off"/>&nbsp;
 						<!-- <a href="#" onClick="despliegamodal2('visible','2');"><img src="imagenes/buscarep.png" align="absmiddle"></a> -->
 					</td>
-          			<td style="width:57.8%;"><input type="text" name="ncuenta" id="ncuenta" value="<?php echo $_POST[ncuenta]?>"  style="width:100%;" readonly></td>
-                    <td></td>
+					<td style="width:57.8%;"><input type="text" name="ncuenta" id="ncuenta" value="<?php echo $_POST[ncuenta]?>"  style="width:100%;" readonly></td>
+					<td></td>
 				</tr>
 				<tr>
 					<td class="saludo1">Tipo:</td>
-                    <td>
-                    	<select name="debcred" style="width:90%;">
-		   					<option value="1" <?php if($_POST[debcred]=='1') echo "SELECTED"; ?>>Debito</option>
-             				<option value="2" <?php if($_POST[debcred]=='2') echo "SELECTED"; ?>>Credito</option>
-		  				</select>
-                 	</td>
-                    <td><input type="button" name="agrega" value="  Agregar  " onClick="agregardetalle()" ><input type="hidden" value="0" name="agregadet"></td>
-                    <td></td>
+					<td>
+						<select name="debcred" style="width:90%;">
+							<option value="1" <?php if($_POST[debcred]=='1') echo "SELECTED"; ?>>Debito</option>
+							<option value="2" <?php if($_POST[debcred]=='2') echo "SELECTED"; ?>>Credito</option>
+						</select>
+					</td>
+					<td><input type="button" name="agrega" value="  Agregar  " onClick="agregardetalle()" ><input type="hidden" value="0" name="agregadet"></td>
+					<td></td>
 				</tr>
 			</table>
             <input type="hidden" name="bc" id="bc" value="0"/>
@@ -237,8 +237,8 @@
                     <input type='hidden' name='elimina' id='elimina'>
 					<?php
 						if ($_POST[oculto]=='6')
-		 				{ 
-		 					$posi=$_POST[elimina];
+						{ 
+							$posi=$_POST[elimina];
 							unset($_POST[dcuentas][$posi]);
 							unset($_POST[dncuentas][$posi]);
 							unset($_POST[dccs][$posi]);
@@ -251,77 +251,77 @@
 							$_POST[ddebitos]= array_values($_POST[ddebitos]); 		 		 		 		 
 						}
 						if ($_POST[agregadet]=='1')
-		 				{
-		  					$cuentacred=0;
-		  					$cuentadeb=0;
-		  					$diferencia=0;
-		 					$_POST[dcuentas][]=$_POST[cuenta];
-		 					$_POST[dncuentas][]=$_POST[ncuenta];
-		 					$_POST[dccs][]=$_POST[cc];		 
-		 					if ($_POST[debcred]==1){$_POST[dcreditos][]='N';$_POST[ddebitos][]="S";}
+						{
+							$cuentacred=0;
+							$cuentadeb=0;
+							$diferencia=0;
+							$_POST[dcuentas][]=$_POST[cuenta];
+							$_POST[dncuentas][]=$_POST[ncuenta];
+							$_POST[dccs][]=$_POST[cc];		 
+							if ($_POST[debcred]==1){$_POST[dcreditos][]='N';$_POST[ddebitos][]="S";}
 							else {$_POST[dcreditos][]='S';$_POST[ddebitos][]="N";}
-		 					$_POST[agregadet]=0;
-		  					echo"
+							$_POST[agregadet]=0;
+							echo"
 							<script>
 								document.form2.cuenta.select();
 								document.getElementById('cuenta').value='';
 								document.getElementById('ncuenta').value='';
 							</script>";
-		 				}
+						}
 						$iter='saludo1a';
 						$iter2='saludo2';
 						$cdtll=count($_POST[dcuentas]);
 						$_POST[condeta]=$cdtll;
-		 				for ($x=0;$x< $cdtll;$x++)
-		 				{
+						for ($x=0;$x< $cdtll;$x++)
+						{
 							echo "
 							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-onMouseOut=\"this.style.backgroundColor=anterior\">
+	onMouseOut=\"this.style.backgroundColor=anterior\">
 								<td><input name='dcuentas[]' value='".$_POST[dcuentas][$x]."' type='text' class='inpnovisibles' style='width:100%;' readonly></td>
 								<td><input name='dncuentas[]' value='".$_POST[dncuentas][$x]."' type='text' class='inpnovisibles' style='width:100%;' readonly></td>
 								<td><input name='ddebitos[]' value='".$_POST[ddebitos][$x]."' type='text' onDblClick='llamarventanadeb(this,$x)' class='inpnovisibles' style='width:100%;' readonly></td>
 								<td><input name='dcreditos[]' value='".$_POST[dcreditos][$x]."' type='text' onDblClick='llamarventanacred(this,$x)' class='inpnovisibles' style='width:100%;' readonly></td>
 								<td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
 							</tr>";
-							 $aux=$iter;
-							 $iter=$iter2;
-							 $iter2=$aux;
-		 				}	 
-		 			?>
+								$aux=$iter;
+								$iter=$iter2;
+								$iter2=$aux;
+						}	 
+					?>
 				</table>
 			</div>
             <input type="hidden" name="condeta" id="condeta" value="<?php echo $_POST[condeta];?>"/>
- 			<?php
+			<?php
 				if($_POST[oculto]=='2')
 				{
 					if ($_POST[nombre]!="")
- 					{
- 						$nr="1";
- 						$sqlr="INSERT INTO humvariablesretenciones (codigo,nombre,beneficiario,estado)VALUES ('$_POST[codigo]','".utf8_decode($_POST[nombre])."','$_POST[tercero]','S')";
-  						if (!mysql_query($sqlr,$linkbd))
+					{
+						$nr="1";
+						$sqlr="INSERT INTO humvariablesretenciones (codigo,nombre,beneficiario,estado)VALUES ('$_POST[codigo]','".utf8_decode($_POST[nombre])."','$_POST[tercero]','S')";
+						if (!mysql_query($sqlr,$linkbd))
 						{
-	 						echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD, No se pudo ejecutar la petici�n: humvariablesretenciones');</script>";
+							echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD, No se pudo ejecutar la petici�n: humvariablesretenciones');</script>";
 						}
-  						else
-  						{
+						else
+						{
 							
 							//****COMPUESTO	
 							for($x=0;$x<count($_POST[dcuentas]);$x++)
-		 					{
+							{
 								$sqlr="insert into humvariablesretenciones_det (codigo,tipo,tipocuenta,cuenta,debito,credito,estado,modulo) values ('$_POST[codigo]','R','N','".$_POST[dcuentas][$x]."','".$_POST[ddebitos][$x]."','".$_POST[dcreditos][$x]."','S','2')";
-  								if (!mysql_query($sqlr,$linkbd))
-  								{
+								if (!mysql_query($sqlr,$linkbd))
+								{
 									echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD, No se pudo ejecutar la petici�n: humvariablesretenciones_det');</script>";
 								}
- 		 						else
-  								{echo "<script>despliegamodalm('visible','1','Se ha almacenado el Detalle de la Variable con Exito');</script>";}
+								else
+								{echo "<script>despliegamodalm('visible','1','Se ha almacenado el Detalle de la Variable con Exito');</script>";}
 							}//***** fin del for	
-  						}
+						}
 					}
 					else
 					{
-  						echo "<table class='inicio'><tr><td class='saludo1'><center>Falta informacion para Crear la Variable <img src='imagenes/confirm.png' ></center></td></tr></table>";
- 					}
+						echo "<table class='inicio'><tr><td class='saludo1'><center>Falta informacion para Crear la Variable <img src='imagenes/confirm.png' ></center></td></tr></table>";
+					}
 				}
 			?> 
             <div id="bgventanamodal2">

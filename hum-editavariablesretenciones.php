@@ -71,7 +71,7 @@
 						
 							if(_nven=="1")
 							{document.getElementById('ventana2').src="tercerosgral-ventana01.php?objeto=tercero&nobjeto=ntercero&nfoco=cuenta";}
-							else {document.getElementById('ventana2').src="cuentasin-ventana1.php?fecha="+document.form2.fecha1.value;}
+							else {document.getElementById('ventana2').src="cuentasgral-ventana01.php?objeto=cuenta&nobjeto=ncuenta";}
 						
 					}
 				}
