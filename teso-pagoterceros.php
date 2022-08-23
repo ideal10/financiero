@@ -973,7 +973,8 @@
 												$_POST[consecutivo][]=$row[4];
 												$_POST[centroCosto][]=$row3[5];
 											   	$_POST[mdndescuentos][]=buscaingreso($row[0]);
-											   	$totalpagar+=$row[1]*($vpor/100);		   
+											   	$totalpagar+=$row[1]*($vpor/100);	
+												break;	   
 											   	//$nv=buscaingreso($row[0]);
 											   	//echo "ing:$nv";
 											}
