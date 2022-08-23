@@ -202,7 +202,7 @@ EOD;
 	$pdf->Cell(17,5,"OBJETO:",0,0,'L');
 	$pdf->SetFont('times','',10);
 	// MultiCell($w, $h, $txt, $border=0, $align='J', $fill=0, $ln=1, $x='', $y='', $reseth=true, $stretch=0, $ishtml=false, $autopadding=true, $maxh=0)
-	$pdf->MultiCell(265,16.6,$_POST['objeto'],0,'L',false,1,40,'',true,0,false,true,19,'T',false);
+	$pdf->MultiCell(250,16.6,$_POST['objeto'],0,'L',false,1,40,'',true,0,false,true,19,'T',false);
 	/* $pdf->SetFont('helvetica','B',7);
 	$pdf->MultiCell(169,4,$_POST['meta'].' '.$_POST['nmeta'],0,'L',false,1,'','',true,0,false,true,0,'T',false);
 	$pdf->ln(2); */
