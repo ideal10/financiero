@@ -208,7 +208,7 @@
 				$row=mysql_fetch_row($res);
 			   	$_POST[codigo]=$row[0];
 			}
-			if(($_POST[oculto]!="2")&&($_POST[oculto]!="9"))
+			if(($_POST[oculto]!="2")&&($_POST[oculto]!="9") && ($_POST[oculto]!='6'))
 			{
 				$linkbd=conectar_bd();
 				$sqlr="SELECT * FROM humvariablesretenciones where codigo='$_POST[numero]'";
@@ -221,7 +221,7 @@
 					$_POST[nombre]=$row["nombre"];
 				}
 			}
- 			if(($_POST[oculto]!="2")&&($_POST[oculto]!="9"))
+ 			if(($_POST[oculto]!="2")&&($_POST[oculto]!="9") && ($_POST[oculto]!='6'))
 			{	
 				$sqlr="SELECT * FROM humvariablesretenciones WHERE codigo='$_POST[codigo]' ";
  				$cont=0;
@@ -385,10 +385,10 @@
                         <td class="titulos2" style='width:8%;'>Credito</td>
                         <td class="titulos2" style='width:5%;'><img src="imagenes/del.png" ></td>
                 	</tr>
-                    <input type='hidden' name='elimina' id='elimina'>
+                    <input type='hidden' name='elimina' id='elimina' value="<?php echo $_POST[elimina]?>">
 					<?php
 						if ($_POST[oculto]=='6')
-		 				{ 
+		 				{
 		 					$posi=$_POST[elimina];
 							unset($_POST[dcuentas][$posi]);
 							unset($_POST[dncuentas][$posi]);
@@ -402,6 +402,7 @@
 							$_POST[dcreditos]= array_values($_POST[dcreditos]); 
 							$_POST[ddebitos]= array_values($_POST[ddebitos]); 	
 							$_POST[fechainicial]= array_values($_POST[fechainicial]);
+							$_POST[elimina]='';
 						}
 						if ($_POST[agregadet]=='1')
 		 				{
@@ -439,13 +440,12 @@
 		 				}
 						$iter='saludo1a';
 						$iter2='saludo2';
-						$cdtll=count($_POST[dcuentas]);
+						$cdtll=count($_POST['dcuentas']);
 						$_POST[condeta]=$cdtll;
 		 				for ($x=0;$x< $cdtll;$x++)
 		 				{
 							echo "
-							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-onMouseOut=\"this.style.backgroundColor=anterior\">
+							<tr class='$iter'>
 								<td><input name='fechainicial[]' value='".$_POST[fechainicial][$x]."' type='text' class='inpnovisibles' style='width:100%;' readonly></td>
 								<td><input name='dcuentas[]' value='".$_POST[dcuentas][$x]."' type='text' class='inpnovisibles' style='width:100%;' readonly></td>
 								<td><input name='dncuentas[]' value='".$_POST[dncuentas][$x]."' type='text' class='inpnovisibles' style='width:100%;' readonly></td>
