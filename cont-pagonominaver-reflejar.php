@@ -112,7 +112,29 @@
 			}
 			function funcionmensaje(){}
 		</script>
-		<?php titlepag();?>
+		<?php 
+			titlepag();
+			function buscapptovarnom_bleidy($codigo,$tipo,$vigencia,$cc){
+				$datin=datosiniciales();
+				if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
+				die("no se puede conectar");
+				if(!mysql_select_db($datin[0]))
+				die("no se puede seleccionar bd");
+				$co=0;
+				if($tipo=='N')
+				{
+					$sqlr="SELECT DISTINCT T1.concepto FROM humvariables_det T1,humvariables T2 WHERE T1.codigo='$codigo' AND T1.codigo=T2.codigo AND T2.estado='S' AND T1.vigencia='$vigencia'";
+				}
+				if($tipo=='F' || $tipo=='SR' || $tipo=='SE' || $tipo=='PR' || $tipo=='PE')
+				{
+					$sqlr="SELECT DISTINCT T1.concepto FROM humparafiscales_det T1 ,humparafiscales T2 WHERE T1.codigo='$codigo' AND T1.codigo=T2.codigo AND T1.estado='S' AND T1.vigencia='$vigencia' AND T1.cc = $cc";
+				}
+				$res=mysql_query($sqlr,$conexion);
+				while($r=mysql_fetch_row($res)){$valor=$r[0];}
+				return $valor;
+			}
+		
+		?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -157,7 +179,7 @@
 			$resp = mysql_query($sqlr,$linkbd);
 			while ($row =mysql_fetch_row($resp))
 			{
-				$_POST[salmin]='01';
+				/*$_POST[salmin]='01';
 				$_POST[cajacomp]=$row[1];
 				$_POST[icbf]=$row[2];
 				$_POST[sena]=$row[3];
@@ -169,7 +191,21 @@
 				$_POST[pension_empleador]=$row[9];
 				$_POST[pension_empleado]=$row[10];
 				$_POST[auxtran]=$row[12];
+				$_POST[auxalim]=$row[11];*/
+				$_POST[salmin]='01';
+				$_POST[cajacomp]='01';
+				$_POST[icbf]='02';
+				$_POST[sena]='03';
+				$_POST[iti]='04';
+				$_POST[esap]='05';
+				$_POST[arp]='06';
+				$_POST[salud_empleador]='07';
+				$_POST[salud_empleado]='08';
+				$_POST[pension_empleador]='09';
+				$_POST[pension_empleado]='10';
+				$_POST[auxtran]=$row[12];
 				$_POST[auxalim]=$row[11];
+				
 			}
 			if($_POST[oculto]=='2')
 			{
@@ -218,7 +254,7 @@
 								case '':	break;
 								case 'SR':	//**** Tipo SR: Pago Salud Empresa ****
 								{
-									$concepto=buscapptovarnom($_POST[salud_empleador], $_POST[tedet][$y],$vigusu);
+									$concepto=buscapptovarnom_bleidy($_POST[salud_empleador], $_POST[tedet][$y],'2020',$_POST[deccs][$y]);
 									$cuentas=concepto_cuentasn($concepto,'H',2,$_POST[deccs][$y],$_POST[fechafl]);
 									$tam=count($cuentas);
 									for ($zt=0;$zt<$tam;$zt++)
@@ -243,7 +279,7 @@
 								}break;
 								case 'SE':	//**** Tipo SE: Pago Salud Empleado ****
 								{
-								 	$concepto=buscapptovarnom($_POST[salud_empleado], $_POST[tedet][$y],$vigusu);
+								 	$concepto=buscapptovarnom_bleidy($_POST[salud_empleado], $_POST[tedet][$y],'2020',$_POST[deccs][$y]);
 									$ccosto=$_POST[deccs][$y];
 									$sqlr="SELECT * FROM conceptoscontables_det WHERE codigo='$concepto' AND modulo='2' AND cc='$ccosto' and tipo='H' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$_POST[fechafl]' AND modulo='2' AND tipo='H' AND CC='$ccosto' AND codigo='$concepto')";
 									$respc = mysql_query($sqlr,$linkbd);
@@ -269,7 +305,7 @@
 								}break;
 								case 'PE':	//**** Tipo PE: Pago Pension Empleado ****
 								{
-									$concepto=buscapptovarnom($_POST[pension_empleado], $_POST[tedet][$y],$vigusu);
+									$concepto=buscapptovarnom_bleidy($_POST[pension_empleado], $_POST[tedet][$y],'2020',$_POST[deccs][$y]);
 									$ccosto=$_POST[deccs][$y];
 									$sqlr="SELECT * FROM conceptoscontables_det WHERE codigo='$concepto' AND modulo='2' AND cc='$ccosto' AND tipo='H' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$_POST[fechafl]' AND modulo='2' AND tipo='H' AND CC='$ccosto' AND codigo='$concepto')";
 									$respc = mysql_query($sqlr,$linkbd);
@@ -295,7 +331,7 @@
 								}break;
 								case 'PR':	//**** Tipo PR: Pago Pension Empresa ****
 								{
-									$concepto=buscapptovarnom($_POST[pension_empleador], $_POST[tedet][$y],$vigusu);
+									$concepto=buscapptovarnom_bleidy($_POST[pension_empleador], $_POST[tedet][$y],'2020',$_POST[deccs][$y]);
 									$cuentas=concepto_cuentasn($concepto,'H',2,$_POST[deccs][$y],$_POST[fechafl]);
 									$tam=count($cuentas);
 									for ($zt=0;$zt<$tam;$zt++)
