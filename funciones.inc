@@ -592,8 +592,7 @@
 		}
 		return $ejecucionxcuenta;
 	}
-	function generaReporteSinPagos($codcatastral,$vigusu1)
-	{
+	function generaReporteSinPagos($codcatastral,$vigusu1){
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
 		$_POST['var1'] = 0;
@@ -739,16 +738,14 @@
 				else {$ulfedes = explode("-",$r[8]);}
 			}
 		}
-		if($codcatastral != '')
-		{
+		if($codcatastral != ''){
 			$sqlr = "SELECT ord,tot FROM tesoprediosavaluos WHERE codigocatastral='$codcatastral' AND vigencia='$vigusu1'";
 			$rowot = mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
 			$ord = $rowot[0];
 			$tot = $rowot[1];
 			$sqlr = "select * from tesopredios where cedulacatastral='$codcatastral' and ord='$ord'  and tot='$tot' ";
 			$res = mysqli_query($linkbd,$sqlr);
-			while($row = mysqli_fetch_row($res))
-			{
+			while($row = mysqli_fetch_row($res)){
 				$_POST['catastral'] = $row[0];
 				$_POST['ntercero'] = $row[6];
 				$_POST['tercero'] = $row[5];
@@ -1233,177 +1230,191 @@
 		//***terminacion campos
 		return $arreglofinal;
 	}
-//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-function bloqueos($usuario,$fechadoc)
- {
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="Select count(*) From dominios dom  where dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  and dom.valor_final <= '$fechadoc'  AND dom.valor_inicial =  '$usuario' ";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0];}
-	return $valor;
-}
-function vigencia_usuarios($usuario)
- {
-	$conexion = conectar_v7();
-	$sqlr="Select dom.tipo From dominios dom  where dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  AND dom.valor_inicial =  '$usuario'";
-	$res=mysqli_query($conexion,$sqlr);
-	while($r=mysqli_fetch_row($res)){$valor=$r[0];}
-	return @$valor;
-}
-//****** cuentas contables ***
-function buscacuentacont($cuenta)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	$sqlr="select * from cuentas where cuenta='$cuenta' ";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0];$valor2=$r[1];$co+=1;}
-	if ($co>0){$nombre=$valor2;}
-	else {$nombre="";}
-	//echo $sqlr;
-	return $nombre;
-}
-function buscacuenta($cuenta)
-{
-	$co=0;
-	$conexion=conectar_v7();
-	$conexion -> set_charset("utf8");
-	$sqlr="select * from cuentas where cuenta='$cuenta' and tipo='Auxiliar'";
-	$res=mysqli_query($conexion,$sqlr);
-	while($r=mysqli_fetch_row($res)){$valor=$r[0];$valor2=$r[1];$co+=1;}
-	if ($co>0){$nombre=$valor2;}
-	else {$nombre="";}
-	if($nombre=='')
-	{
-		$sqlr="select * from cuentasnicsp where cuenta='$cuenta' and tipo='Auxiliar'";
-		$res=mysqli_query($conexion,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[0];$valor2=$r[1];$co+=1;}
-		if ($co>0){$nombre=$valor2;}
-		else {$nombre="";}
-	}
-	return $nombre;
-}
-
-function buscagasto_valoriva($gasto)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-//***
-$co=0;
-$sqlr="select porcentaje from tesogastos_det where codigo='$gasto'";
-//echo $sqlr;
-$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res))
-	{
-	 $valor=$r[0];
-	}
-return $valor;
-}
-
-function buscarpcxpactiva($rp,$vigencia)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	$sqlr="select count(id_orden) from tesoordenpago where tesoordenpago.id_rp=$rp and vigencia='$vigencia' and estado<>'N'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0];$co+=1;}
-	return $valor;
-}
-//**** busca tercero
-function buscatercero($cuenta)
-{
-	$co=0;
-	$linkbd=conectar_v7();
-	$linkbd -> set_charset("utf8");
-	$sqlr="select * from terceros where cedulanit='$cuenta' and estado='S'";
-	$res=mysqli_query($linkbd,$sqlr);
-	while($r=mysqli_fetch_row($res))
-	{
-		if ($r[16]=='1'){$ntercero=$r[5];}
-		else {$ntercero="$r[3] $r[4] $r[1] $r[2]";}
-		$valor=$r[12];
-		$valor2=$ntercero;
-		$co+=1;
-	}
-	if ($co>0){$nombre=$valor2;}
-	else {$nombre="";}
-	return $nombre;
-}
-//**********************
-function codifica($cadena,$cadena2)
-{
- 	$tam=strlen($cadena);
- 	$tam2=strlen($cadena2);
-	$con=0;
-	$nuevacadena='';
- 	for ($x=0;$x<$tam;$x++)
-  	{
-		$asci=  abs(((ord(substr($cadena,$x,1))+ord(substr($cadena2,$con,1)))));
-		$asci=abs($asci-255);
-   		$nuevacadena.=chr($asci);
-    	if($con<($tam2-1)){$con+=1;}
-  	 	else{$con=0;}
-  	}
- 	return $nuevacadena;
-}
-function decodifica($cadena,$cadena2)
-{
- 	$tam=strlen($cadena);
- 	$tam2=strlen($cadena2);
-	$con=0;
-	$nuevacadena='';
- 	for ($x=0;$x<$tam;$x++)
-  	{
-		$asci=abs(ord(substr($cadena,$x,1))-255);
-		$asci=abs($asci-ord(substr($cadena2,$con,1)));
-   		$nuevacadena.=chr($asci);
-      	if($con<$tam2-1){$con+=1;}
-   		else{$con=0;}
-  	}
- 	return $nuevacadena;
-}
-function software()
-{
-	$conexion=conectar_v7();
-	$sqlr="select * from admcon where  id=1 ";
-	$res=mysqli_query($conexion,$sqlr);
-	$fec=date("d/m/Y");
-	while ($row =mysqli_fetch_row($res)){$f1=$row[1];$f2=$row[2];$cadena2=$row[3];$estado=$row[4];}
-	if($estado=='N')
-	{
-		die("<br><br><br><div style='background-color:#0555aa;color:fff';><h4><img src='imagenes/gyc.png'  align='middle' >&nbsp;&nbsp;<img src='imagenes/pagar.png' widht='100' height='100' align='middle'  >&nbsp;&nbsp; &iexcl;&iexcl;&iexcl; EL SISTEMA ESTA DESACTIVADO !!!. COMUNIQUESE CON LA EMPRESA DISTRIBUIDORA DEL SOFTWARE  &nbsp;&nbsp; <img src='imagenes/alert.png' align='middle'  ></h4></div>");
-	}
-	if($estado=='A')
-	{
-		$decfin=decodifica($f2,$cadena2);
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $fec,$fecha);
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $decfin,$fecha2);
-		$fechafin=mktime(0,0,0,$fecha2[2],$fecha2[1],$fecha2[3]);
-		$fechactual=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
-		if(($fechafin-$fechactual)<0)
-		{
-			die("<br><br><br><div style='background-color:#0555aa;color:fff';><h4><img src='imagenes/gyc.png'  align='middle' >&nbsp;&nbsp;<img src='imagenes/pagar.png' widht='100' height='100' align='middle'  >&nbsp;&nbsp; &iexcl;&iexcl;&iexcl; EL SISTEMA ESTA DESACTIVADO !!!. COMUNIQUESE CON LA EMPRESA DISTRIBUIDORA DEL SOFTWARE  &nbsp;&nbsp; <img src='imagenes/alert.png' align='middle'></h4></div>");
-			$sqlr='UPDATE admcon SET estado="N", WHERE id=1 ';
-			mysql_query($sqlr,$conexion);
+	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	function bloqueos($usuario,$fechadoc){
+		$linkbd = conectar_v7();
+		$sqlr = "Select count(*) From dominios dom  where dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  and dom.valor_final <= '$fechadoc'  AND dom.valor_inicial =  '$usuario' ";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			$valor = $r[0];
 		}
-		$resultado=codifica($cadena,$cadena2);
+		return $valor;
 	}
-}
+	function vigencia_usuarios($usuario){
+		$conexion = conectar_v7();
+		$sqlr = "Select dom.tipo From dominios dom  where dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  AND dom.valor_inicial =  '$usuario'";
+		$res = mysqli_query($conexion,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			$valor = $r[0];
+		}
+		return @$valor;
+	}
+	//****** cuentas contables ***
+	function buscacuentacont($cuenta){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co = 0;
+		$sqlr = "select * from cuentas where cuenta='$cuenta' ";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			$valor = $r[0];
+			$valor2 = $r[1];
+			$co+= 1;
+		}
+		if ($co>0){
+			$nombre=$valor2;
+		}else {
+			$nombre="";
+		}
+		return $nombre;
+	}
+	function buscacuenta($cuenta){
+		$co = 0;
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr = "select * from cuentas where cuenta='$cuenta' and tipo='Auxiliar'";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			$valor = $r[0];
+			$valor2 = $r[1];
+			$co+= 1;
+		}
+		if ($co>0){
+			$nombre = $valor2;
+		}else{
+			$nombre="";
+		}
+		if($nombre==''){
+			$sqlr = "select * from cuentasnicsp where cuenta='$cuenta' and tipo='Auxiliar'";
+			$res = mysqli_query($linkbd,$sqlr);
+			while($r = mysqli_fetch_row($res)){
+				$valor = $r[0];
+				$valor2 = $r[1];
+				$co+= 1;
+			}
+			if ($co > 0){
+				$nombre=$valor2;
+			}else {
+				$nombre="";
+			}
+		}
+		return $nombre;
+	}
+	function buscagasto_valoriva($gasto){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co = 0;
+		$sqlr = "select porcentaje from tesogastos_det where codigo='$gasto'";
+		$res = mysqli_query($linkbd,$sqlr);
+			while($r = mysqli_fetch_row($res)){
+				$valor = $r[0];
+			}
+		return $valor;
+	}
+	function buscarpcxpactiva($rp,$vigencia){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co = 0;
+		$sqlr = "select count(id_orden) from tesoordenpago where tesoordenpago.id_rp=$rp and vigencia='$vigencia' and estado<>'N'";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			$valor = $r[0];$co+=1;}
+		return $valor;
+	}
+	//**** busca tercero
+	function buscatercero($cuenta){
+		$co = 0;
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr= "select * from terceros where cedulanit='$cuenta' and estado='S'";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res))
+		{
+			if ($r[16] == '1'){
+				$ntercero = $r[5];
+			}else {
+				$ntercero = "$r[3] $r[4] $r[1] $r[2]";
+			}
+			$valor = $r[12];
+			$valor2 = $ntercero;
+			$co+= 1;
+		}
+		if ($co > 0){
+			$nombre = $valor2;
+		}else{
+			$nombre = "";
+		}
+		return $nombre;
+	}
+	//**********************
+	function codifica($cadena,$cadena2){
+		$tam = strlen($cadena);
+		$tam2 = strlen($cadena2);
+		$con = 0;
+		$nuevacadena = '';
+		for ($x = 0; $x < $tam; $x++){
+			$asci =  abs(((ord(substr($cadena,$x,1))+ord(substr($cadena2,$con,1)))));
+			$asci = abs($asci-255);
+			$nuevacadena.=chr($asci);
+			if($con<($tam2-1)){
+				$con+= 1;
+			}else{
+				$con = 0;
+			}
+		}
+		return $nuevacadena;
+	}
+	function decodifica($cadena,$cadena2){
+		$tam = strlen($cadena);
+		$tam2 = strlen($cadena2);
+		$con = 0;
+		$nuevacadena='';
+		for ($x=0; $x<$tam; $x++){
+			$asci = abs(ord(substr($cadena,$x,1))-255);
+			$asci = abs($asci-ord(substr($cadena2,$con,1)));
+			$nuevacadena.=chr($asci);
+			if($con<$tam2-1){
+				$con+= 1;
+			}
+			else{
+				$con = 0;
+			}
+		}
+		return $nuevacadena;
+	}
+	function software(){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr = "select * from admcon where  id=1 ";
+		$res = mysqli_query($linkbd,$sqlr);
+		$fec = date("d/m/Y");
+		while ($row = mysqli_fetch_row($res)){
+			$f1 = $row[1];
+			$f2 = $row[2];
+			$cadena2 = $row[3];
+			$estado = $row[4];
+		}
+		if($estado=='N')
+		{
+			die("<br><br><br><div style='background-color:#0555aa;color:fff';><h4><img src='imagenes/gyc.png'  align='middle' >&nbsp;&nbsp;<img src='imagenes/pagar.png' widht='100' height='100' align='middle'  >&nbsp;&nbsp; &iexcl;&iexcl;&iexcl; EL SISTEMA ESTA DESACTIVADO !!!. COMUNIQUESE CON LA EMPRESA DISTRIBUIDORA DEL SOFTWARE  &nbsp;&nbsp; <img src='imagenes/alert.png' align='middle'  ></h4></div>");
+		}
+		if($estado=='A')
+		{
+			$decfin = decodifica($f2,$cadena2);
+			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $fec,$fecha);
+
+			ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $decfin,$fecha2);
+			$fechafin=mktime(0,0,0,$fecha2[2],$fecha2[1],$fecha2[3]);
+			$fechactual=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
+			if(($fechafin-$fechactual)<0)
+			{
+				die("<br><br><br><div style='background-color:#0555aa;color:fff';><h4><img src='imagenes/gyc.png'  align='middle' >&nbsp;&nbsp;<img src='imagenes/pagar.png' widht='100' height='100' align='middle'  >&nbsp;&nbsp; &iexcl;&iexcl;&iexcl; EL SISTEMA ESTA DESACTIVADO !!!. COMUNIQUESE CON LA EMPRESA DISTRIBUIDORA DEL SOFTWARE  &nbsp;&nbsp; <img src='imagenes/alert.png' align='middle'></h4></div>");
+				$sqlr='UPDATE admcon SET estado="N", WHERE id=1 ';
+				mysqli_query($linkbd,$sqlr);
+			}
+			//$resultado=codifica($cadena,$cadena2);
+		}
+	}
 //**** busca centro costo
 function buscacentro($cuenta)
 {
@@ -4831,6 +4842,24 @@ function getUserIpAddr()
 	else {$ip = $_SERVER['REMOTE_ADDR']; }
     return $ip;
 }
+function get_client_ip() {
+	$ipaddress = '';
+	if (getenv('HTTP_CLIENT_IP'))
+		$ipaddress = getenv('HTTP_CLIENT_IP');
+	else if(getenv('HTTP_X_FORWARDED_FOR'))
+		$ipaddress = getenv('HTTP_X_FORWARDED_FOR');
+	else if(getenv('HTTP_X_FORWARDED'))
+		$ipaddress = getenv('HTTP_X_FORWARDED');
+	else if(getenv('HTTP_FORWARDED_FOR'))
+		$ipaddress = getenv('HTTP_FORWARDED_FOR');
+	else if(getenv('HTTP_FORWARDED'))
+	   $ipaddress = getenv('HTTP_FORWARDED');
+	else if(getenv('REMOTE_ADDR'))
+		$ipaddress = getenv('REMOTE_ADDR');
+	else
+		$ipaddress = 'UNKNOWN';
+	return $ipaddress;
+}
 function buscasipagaparafiscales($codigo,$tipo)
 {
 	$datin=datosiniciales();
@@ -6426,5 +6455,19 @@ function nombrefuncionario($codigo)
 		else {$nombre="";}
 		//echo $sqlr;
 		return $nombre;
+	}
+	function cargartrazas($modulo, $nomtabla, $tmodificacion, $codigo, $tipo_comp, $num_comp, $vigencia, $descripcion, $codigo_sql){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$numid = selconsecutivo('trazas','id');
+		$fechaanulada = date("Y-m-d H:i:s");
+		$ipequipo = get_client_ip();
+		$codigo_sql2 = str_replace( "'", "\'",$codigo_sql);
+		$sql = "INSERT INTO trazas (id, modulo, nombre_tabla, tipo_modificacion, codigo, tipo_comp, num_comp, vigencia,	descripcion, usuario, fecha_hora, ip_usuario, codigo_sql) VALUES ('$numid', '$modulo', '$nomtabla', '$tmodificacion', '$codigo', '$tipo_comp', '$num_comp', '$vigencia', '$descripcion', '".$_SESSION["usuario"]."', '$fechaanulada', '$ipequipo','$codigo_sql2')";
+		mysqli_query($linkbd, $sql);
+		$namearch = "logs/logs.txt";
+		$infoarchivo = fopen($namearch, "a+");
+		fputs($infoarchivo, $numid."\t".$modulo."\t".$nomtabla."\t".$tmodificacion."\t".$codigo."\t".$tipo_comp."\t".$num_comp."\t".$vigencia."\t".$descripcion."\t".$_SESSION["usuario"]."\t".$fechaanulada."\t".$ipequipo."\t".$codigo_sql."\r\n");
+		fclose($infoarchivo);
 	}
 ?>

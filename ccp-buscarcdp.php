@@ -11,25 +11,21 @@
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html lang="es">
+<html lang=es>
 	<head>
-		<meta charset="utf-8">
-		<meta http-equiv="X-UA-Compatible" content="IE=9">
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Presupuesto</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
- 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
 		<script>
-			function validar(formulario)
-			{
-				document.form2.action="ccp-buscarcdp.php";document.form2.submit();
-			}
-			function verUltimaPos(is, filas, filtro)
-			{
+			function verUltimaPos(is, filas, filtro){
 				var scrtop = $('#divdet').scrollTop();
 				var altura = $('#divdet').height();
 				var numpag = $('#nummul').val();
@@ -39,38 +35,9 @@
 				numpag++;
 				location.href = "ccp-cdpVisualizar.php?is="+is+"&vig="+vigusu;
 			}
-			function fundeshacer(iddesha)
-			{
-				if (confirm("Esta Seguro de Deshacer el CDP No "+iddesha))
-				{
-					document.getElementById('oculto').value='4';
-					document.getElementById('iddesh').value=iddesha;
-					document.form2.submit();
-				}
-			}
-			var ctrlPressed = false;
-			var tecla01 = 16, tecla02 = 80, tecla03 = 81;
-			$(document).keydown(
-				function(e){
-					
-					if (e.keyCode == tecla01){ctrlPressed = true;}
-					if (e.keyCode == tecla03){tecla3Pressed = true;}
-					if (ctrlPressed && (e.keyCode == tecla02) && tecla3Pressed)
-					{
-						
-						if(document.form2.iddeshff.value=="0"){document.form2.iddeshff.value="1";}
-						else {document.form2.iddeshff.value="0";}
-						document.form2.submit();
-					}
-					})
-					$(document).keyup(function(e){if (e.keyCode ==tecla01){ctrlPressed = false;}})
-					$(document).keyup(function(e){if (e.keyCode ==tecla03){tecla3Pressed = false;}
-				})
-			function selexcel()
-			{
+			function selexcel(){
 				tipocdp = document.form2.tabgroup1.value;
-				switch(tipocdp)
-				{
+				switch(tipocdp)	{
 					case "1":	document.form2.action="ccp-buscacdpexcel.php";break;
 					case "2":	document.form2.action="ccp-buscacdpexcelr.php";break;
 					case "3":	document.form2.action="ccp-buscacdpexcelpr.php";break;
@@ -80,11 +47,9 @@
 				document.form2.action="";
 				document.form2.target="";
 			}
-			function selpdf()
-			{
+			function selpdf(){
 				tipocdp = document.form2.tabgroup1.value;
-				switch(tipocdp)
-				{
+				switch(tipocdp){
 					case "1":	document.form2.action="ccp-buscacdppdf.php";break;
 					case "2":	document.form2.action="ccp-buscacdppdfr.php";break;
 					case "3":	document.form2.action="ccp-buscacdppdfpr.php";break;
@@ -105,8 +70,9 @@
 				}
 			</script>";
 			$gidcta=$_GET['idcta'];
-			if(isset($_GET['filtro']))
+			if(isset($_GET['filtro'])){
 				$_POST['nombre']=$_GET['filtro'];
+			}
 		?>
 	</head>
 	<body>
@@ -123,7 +89,8 @@
 					<img src="imagenes/add.png" title="Nuevo" onClick="location.href='ccp-gestioncdp.php'" class="mgbt">
 					<img src="imagenes/guardad.png" class="mgbt1">
 					<img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit();" class="mgbt">
-					<img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("ccpet");?>" class="mgbt"><img src="imagenes/print.png" title="Imprimir" style="width:29px;" onClick="selpdf()" class="mgbt">
+					<img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("ccpet");?>" class="mgbt">
+					<img src="imagenes/print.png" title="Imprimir" style="width:29px;" onClick="selpdf()" class="mgbt">
 					<img src="imagenes/excel.png" title="Excell"  onclick="selexcel()" class="mgbt">
 					<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='#'" class="mgbt">
 				</td>
@@ -131,13 +98,11 @@
 		</table>
 		<form name="form2" method="post" action="ccp-buscarcdp.php">
 			<?php
-				if ($_POST['oculto'] == "")
-				{
+				if ($_POST['oculto'] == "")	{
 					$_POST['iddeshff'] = 0;
 					$_POST['tabgroup1'] = 1;
 				}
-				switch($_POST['tabgroup1'])
-				{
+				switch($_POST['tabgroup1']){
 					case 1:	$check1 = 'checked';break;
 					case 2:	$check2 = 'checked';break;
 					case 3:	$check3 = 'checked';break;
@@ -169,8 +134,7 @@
 			<input type="hidden" name="iddesh" id="iddesh" value="<?php echo $_POST['iddesh'];?>">
 			<?php
 				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
-				if($_POST['oculto'] == '4')
-				{
+				if($_POST['oculto'] == '4'){
 					$sqlr="SELECT * FROM ccpetcdp WHERE idcdp='".$_POST['iddesh']."' AND vigencia='$vigusu'";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$row = mysqli_fetch_row($resp);
@@ -178,8 +142,7 @@
 						$idrp = $row[1];
 						$sqlr = "SELECT * FROM ccpetcdp_detalle WHERE consvigencia = '".$_POST['iddesh']."' AND vigencia = '$vigusu'";
 						$resp2 = mysqli_query($linkbd,$sqlr);
-						while($row2 = mysqli_fetch_row($resp2))
-						{
+						while($row2 = mysqli_fetch_row($resp2)){
 							$sqlr = "UPDATE ccpet_cuentasccpet_inicial SET saldos= saldos + $row2[5] WHERE cuenta='$row2[3]' AND vigencia = '$vigusu'";
 							mysqli_query($linkbd,$sqlr);
 							$sqlr = "UPDATE ccpet_cuentasccpet_inicial SET saldoscdprp= saldoscdprp + $row2[5] WHERE cuenta = '$row2[3]' AND vigencia = '$vigusu'";
@@ -197,315 +160,209 @@
 					$sqlr = "UPDATE hum_nom_cdp_rp SET rp = '0', cdp = '0' WHERE rp = '$idrp' AND cdp = '".$_POST['iddesh']."' AND vigencia = '$vigusu'";
 					mysqli_query($linkbd,$sqlr);
 				}
-
-				$crit1 = " ";
-				$crit2 = " ";
-				$crit3 = " ";
-				$crit4 = " ";
-				$crit5 = " ";
-
-					if ($_POST['vigencia'] != "")
-					{
-						$crit1 = " AND TB1.vigencia = '".$_POST['vigencia']."' ";
-					}
-					else
-					{
-						$crit1 = " AND TB1.vigencia = '$vigusu' ";
-					}
-
-					if ($_POST['numero'] != "")
-					{
-						$crit2 = " AND TB1.consvigencia like '%$_POST[numero]%' ";
-					}
-					if ($_POST['fechaini'] != "" and $_POST['fechafin'] != "")
-					{
-						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaini'],$fecha);
-						$fechai = $fecha[3]."-".$fecha[2]."-".$fecha[1];
-						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechafin'],$fecha);
-						$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
-						$crit3 = " AND TB1.fecha between '$fechai' and '$fechaf'  ";
-					}
-				?>
-          	<div class="tabsmeci" style="height:64.5%; width:99.6%;">
-             	<div class="tab">
-                    <input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
-                    <label for="tab-1">CDP General</label>
-                    <div class="content" style="overflow-x:hidden;">        
+				if ($_POST['vigencia'] != ""){
+					$crit1 = " AND vigencia = '".$_POST['vigencia']."' ";
+				}else{
+					$crit1 = " AND vigencia = '$vigusu' ";
+				}
+				if ($_POST['numero'] != ""){
+					$crit2 = " AND consvigencia like '%".$_POST['numero']."%' ";
+				}else{
+					$crit2 = " ";
+				}
+				if ($_POST['fechaini'] != "" and $_POST['fechafin'] != ""){
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'],$fecha);
+					$fechai = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechafin'],$fecha);
+					$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+					$crit3 = " AND fecha between '$fechai' and '$fechaf'  ";
+				}else{
+					$crit3 = " ";
+				}
+			?>
+			<div class="tabsmeci" style="height:64.5%; width:99.6%;">
+				<div class="tab">
+					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
+					<label for="tab-1">CDP General</label>
+					<div class="content" style="overflow:hidden;">        
 						<?php
-                            $sqlr="SELECT TB1.* FROM ccpetcdp TB1 WHERE TB1.estado<>'R' AND TB1.tipo_mov='201' $crit1 $crit2 $crit3  ORDER BY TB1.consvigencia DESC";
-                            $resp = mysqli_query($linkbd,$sqlr);
-                            $ntr = mysqli_num_rows($resp);
-                           
-                            $con=1;
-                            if($_POST['iddeshff']==1)
-                            {
-                                $tff01=9;$tff02=10;
-                            }
-                            else
-                            {
-                                $tff01=8;$tff02=9;
-                            }
-
-                            echo "
-                            <table class='inicio' align='center'>
-                                <tr><td colspan='$tff01' class='titulos'>.: Resultados Busqueda:</td></tr>
-                                <tr><td colspan='$tff02'>Certificado Disponibilidad Presupuestal Encontrados: $ntr</td></tr>
-                                <tr>
-                                    <td class='titulos2' style='width:5%'>Vigencia</td>
-                                    <td class='titulos2' style='width:4%'>Numero</td>
-                                    <td class='titulos2' >Valor</td>
-                                    <td class='titulos2' style='width:10%'>Solicita</td>
-                                    <td class='titulos2'>Objeto</td>
-                                    <td class='titulos2' style='width:7%'>Fecha</td>
-                                    <td class='titulos2' style='width:4%'>Estado</td>";
-                            if(strtoupper($_SESSION["perfil"])=="SUPERMAN" && $_POST['iddeshff']==1)
-                            {
-                                echo"<td class='titulos2' style='width:4%'>Deshacer</td>";
-                            }
-
-                            echo"<td class='titulos2' style='width:4%'>Ver</td></tr>";	
-
-                            $iter='zebra1';
-                            $iter2='zebra2';
-							$filas=1;
-                            while ($row =mysqli_fetch_row($resp)) 
-                            {
-                                switch ($row[5]) 
-                                {
-                                    case "S":	$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";break;
-                                    case "N":	$imgsem="src='imagenes/sema_verdeR.jpg' title='Anulado'";break;
-                                    case "C":	$imgsem="src='imagenes/sema_amarilloON.jpg' title='Completo'";break;
-                                    case "R":	$imgsem="src='imagenes/sema_rojoON.jpg' title='Reversado'";break;
-                                }
-								if($gidcta!="")
-								{
-									if($gidcta==$row[0]){$estilo='background-color:#FF9';}
-									else {$estilo="";}
+							$sqlr = "SELECT * FROM ccpetcdp WHERE estado<>'R' AND tipo_mov='201' $crit1 $crit2 $crit3  ORDER BY consvigencia DESC";
+							$resp = mysqli_query($linkbd,$sqlr);
+							$ntr = mysqli_num_rows($resp);
+							$con = 1;
+							echo "
+							<table class='tablamv'>
+								<thead>
+									<tr style='text-align:left;'><th class='titulos' colspan='7'>.: Resultados Busqueda: $ntr</th></tr>
+									<tr>
+										<th class='titulosnew00' style='width:5%'>Vigencia</th>
+										<th class='titulosnew00' style='width:4%'>Numero</th>
+										<th class='titulosnew00' style='width:10%'>Valor CDP</th>
+										<th class='titulosnew00' style='width:10%'>Saldo</th>
+										<th class='titulosnew00' style='width:15%'>Solicita</th>
+										<th class='titulosnew00'>Objeto</th>
+										<th class='titulosnew00' style='width:7%'>Fecha</th>
+										<th class='titulosnew00' style='width:4%'>Estado</th>
+									</tr>
+								</thead>
+								<tbody style='max-height: 49vh;'>";	
+							$iter = 'saludo1a';
+							$iter2 = 'saludo2';
+							$filas = 1;
+							while ($row = mysqli_fetch_row($resp)){
+								switch ($row[5]){
+									case "S":	$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";break;
+									case "N":	$imgsem = "src='imagenes/sema_verdeR.jpg' title='Anulado'";break;
+									case "C":	$imgsem = "src='imagenes/sema_amarilloON.jpg' title='Completo'";break;
+									case "R":	$imgsem = "src='imagenes/sema_rojoON.jpg' title='Reversado'";break;
 								}
-								else{$estilo="";}
-								$idcta="'$row[0]'";				
-								$is="'$row[2]'";
-								$numfil="'$filas'";
-                                echo "
-                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='ccp-cdpVisualizar.php?is=$row[2]&vig=$row[1]'\" style='text-transform:uppercase; $estilo' >
-                                    <td>$row[1]</td>
-                                    <td>$row[2]</td>
-                                    <td style='text-align:right;'>$".number_format($row[4],2)."</td>
-                                    <td>$row[6]</td>
-
-                                    <td>$row[7]</td>
-                                    
-                                    <td style='text-align:center;'>".date('d-m-Y',strtotime($row[3]))."</td>
-                                    <td style='text-align:center;'><img $imgsem style='width:18px'/></td>";
-									if(strtoupper($_SESSION["perfil"])=="SUPERMAN" && $_POST['iddeshff']==1)
-									{	echo"<td style='text-align:center;'><img src='imagenes/flechades.png' title='Deshacer No: $row[2]' style='width:18px;cursor:pointer;' onClick=\"fundeshacer('$row[2]')\" /></td>";}
-									echo"
-                                    <td style='text-align:center;'><img src='imagenes/lupa02.png' style='width:20px' class='icoop' title='Ver' onClick=\"location.href='ccp-cdpVisualizar.php?is=$row[2]&vig=$row[1]'\"/></td>
-                                </tr>";
-                                $con+=1;
-                                $aux=$iter;
-                                $iter=$iter2;
-                                $iter2=$aux;
-                            }
-                            echo"</table>";
+								if($gidcta != ""){
+									if($gidcta == $row[0]){$estilo = 'background-color:#FF9';}
+									else {$estilo = "";}
+								}
+								else{$estilo = "";}
+								$idcta = "'$row[0]'";				
+								$is = "'$row[2]'";
+								$numfil = "'$filas'";
+								$sqlrp = "SELECT SUM(valor) FROM ccpetrp WHERE estado <> 'N' AND estado <> 'R' AND tipo_mov = '201' AND vigencia = '$row[1]' AND idcdp = '$row[2]'";
+								$resrp = mysqli_query($linkbd,$sqlrp);
+								$numrp = mysqli_num_rows($resrp);
+								$rowrp = mysqli_fetch_row($resrp);
+								if($numrp > 0){
+									$valtotalrp = $rowrp[0];
+								}else{
+									$valtotalrp = 0;
+								}
+								$saldocdp = $row[4] - $valtotalrp;
+								echo "
+								<tr class='$iter' onDblClick=\"location.href='ccp-cdpVisualizar.php?is=$row[2]&vig=$row[1]'\" style='text-transform:uppercase; $estilo' >
+										<td style='width:5%'>$row[1]</td>
+										<td style='width:4%'>$row[2]</td>
+										<td style='text-align:right; width:10%'>$".number_format($row[4],2)."</td>
+										<td style='text-align:right; width:10%'>$".number_format($saldocdp,2)."</td>
+										<td style='width:15%'>$row[6]</td>
+										<td>$row[7]</td>
+										<td style='text-align:center; width:7%;'>".date('d-m-Y',strtotime($row[3]))."</td>
+										<td style='text-align:center; width:4%;'><img $imgsem style='width:18px'/></td>
+									</tr>";
+								$con+= 1;
+								$aux = $iter;
+								$iter = $iter2;
+								$iter2 = $aux;
+							}
+							echo"</tbody>
+							</table>";
 						?>
-                	</div>
-            	</div>
-                <div class="tab">
-                    <input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?> >
-                    <label for="tab-2">CDP Reversados</label>
-                    <div class="content" style="overflow-x:hidden;">       
-                    	<?php
-							$sqlr="SELECT TB1.*,(SELECT TB2.valor FROM ccpet_cdp TB2 WHERE TB2.consvigencia=TB1.consvigencia AND TB2.estado<>'R' AND TB2.tipo_mov='201' AND TB2.vigencia=TB1.vigencia) FROM ccpet_cdp TB1 WHERE TB1.estado='R' AND TB1.tipo_mov='401' $crit1 $crit2 $crit3 ORDER BY TB1.consvigencia DESC";
-							
-                            $resp = mysqli_query($linkbd,$sqlr);
-                            $ntr = mysqli_num_rows($resp);
-                            $con=1;
-                            if($_POST['iddeshff']==1){$tff01=10;$tff02=11;}
-                            else {$tff01=9;$tff02=10;}
-                            echo "
-                            <table class='inicio' align='center'>
-                                <tr><td colspan='$tff01' class='titulos'>.: Resultados Busqueda:</td></tr>
-                                <tr><td colspan='$tff02'>Certificado Disponibilidad Presupuestal Encontrados: $ntr</td></tr>
-                                <tr>
-                                    <td class='titulos2' style='width:5%'>Vigencia</td>
-                                    <td class='titulos2' style='width:4%'>Numero</td>
-                                    <td class='titulos2' style='width:10%'>Valor CDP</td>
-									<td class='titulos2' style='width:10%'>Valor Reintegrado</td>
-                                    <td class='titulos2'>Reintegrado Por:</td>
-                                    <td class='titulos2'>Detalle</td>
-                                    <td class='titulos2' style='width:14%'>Fecha Reintegro</td>
-                                    <td class='titulos2' style='width:4%'>Estado</td>";
-                            if(strtoupper($_SESSION["perfil"])=="SUPERMAN" && $_POST['iddeshff']==1)
-                            {echo"<td class='titulos2' style='width:4%'>Deshacer</td>";}
-                            echo"<td class='titulos2' style='width:4%'>Ver</td></tr>";	
-                            $iter='zebra1';
-                            $iter2='zebra2';
-                            while ($row =mysqli_fetch_row($resp)) 
-                            {
-								$sqlr1="SELECT sum(saldo) from ccpetcdp_detalle where consvigencia=$row[2] and vigencia=$row[1] AND (tipo_mov='401' OR tipo_mov='402')";
-
+					</div>
+				</div>
+				<div class="tab">
+					<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?> >
+					<label for="tab-2">CDP Reversados</label>
+					<div class="content" style="overflow-x:hidden;">       
+						<?php
+							$sqlr = "SELECT TB1.*, (SELECT TB2.valor FROM ccpet_cdp TB2 WHERE TB2.consvigencia = TB1.consvigencia AND TB2.estado <> 'R' AND TB2.tipo_mov = '201' AND TB2.vigencia = TB1.vigencia) FROM ccpet_cdp TB1 WHERE TB1.estado = 'R' AND TB1.tipo_mov = '401' $crit1 $crit2 $crit3 ORDER BY TB1.consvigencia DESC";
+							$resp = mysqli_query($linkbd,$sqlr);
+							$ntr = mysqli_num_rows($resp);
+							$con = 1;
+							echo "
+							<table class='tablamv'>
+								<thead>
+									<tr style='text-align:left;'><th colspan='8' class='titulos'>.: Resultados Busqueda: $ntr</th></tr>
+									<tr>
+										<th class='titulosnew00' style='width:5%'>Vigencia</th>
+										<th class='titulosnew00' style='width:4%'>Numero</th>
+										<th class='titulosnew00' style='width:10%'>Valor CDP</th>
+										<th class='titulosnew00' style='width:10%'>Valor Reintegrado</th>
+										<th class='titulosnew00' style='width:15%'>Reintegrado Por:</th>
+										<th class='titulosnew00'>Detalle</th>
+										<th class='titulosnew00' style='width:14%'>Fecha Reintegro</th>
+										<th class='titulosnew00' style='width:4%'>Estado</th>
+									</tr>
+								</thead>
+								<tbody style='max-height: 49vh;'>";
+							$iter = 'saludo1a';
+							$iter2 = 'saludo2';
+							while ($row =mysqli_fetch_row($resp)){
+								$sqlr1 = "SELECT sum(saldo) from ccpetcdp_detalle where consvigencia = $row[2] and vigencia = $row[1] AND (tipo_mov = '401' OR tipo_mov = '402')";
 								$resp1 = mysqli_query($linkbd,$sqlr1);
-								$row1 =mysqli_fetch_row($resp1);
-                                echo "
-                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='ccp-cdpVisualizar.php?is=$row[2]&vig=$row[1]'\" style='text-transform:uppercase; $estilo' >
-                                    <td>$row[1]</td>
-                                    <td>$row[2]</td>
-                                    <td style='text-align:right;'>$".number_format($row[10],2)."</td>
-									<td style='text-align:right;'>$".number_format($row1[0],2)."</td>
-                                    <td>&nbsp;$row[6]</td>
-                                    <td>$row[7]</td>
-                                    <td style='text-align:center;'>".date('d-m-Y',strtotime($row[3]))."</td>
-                                    <td style='text-align:center;'><img src='imagenes/sema_rojoON.jpg' title='Reversado' style='width:18px'/></td>";
-                                if(strtoupper($_SESSION["perfil"])=="SUPERMAN" && $_POST['iddeshff']==1)
-                                {echo"<td style='text-align:center;'><img src='imagenes/flechades.png' title='Deshacer No: $row[2]' style='width:18px;cursor:pointer;' onClick=\"fundeshacer('$row[2]')\" /></td>";}
-                                echo"
-                                    <td style='text-align:center;'><img src='imagenes/lupa02.png' class='icoop' title='Ver' onClick=\"location.href='ccp-cdpVisualizar.php?is=$row[2]&vig=$row[1]'\"/></td>
-                                </tr>";
-                                $con+=1;
-                                $aux=$iter;
-                                $iter=$iter2;
-                                $iter2=$aux;
-                            }
-                            echo"</table>";
+								$row1 = mysqli_fetch_row($resp1);
+								echo "
+									<tr class='$iter' onDblClick=\"location.href='ccp-cdpVisualizar.php?is=$row[2]&vig=$row[1]'\" style='text-transform:uppercase; $estilo'>
+										<td style='width:5%'>$row[1]</td>
+										<td style='width:4%'>$row[2]</td>
+										<td style='text-align:right; width:10%;'>$".number_format($row[10],2)."</td>
+										<td style='text-align:right; width:10%;'>$".number_format($row1[0],2)."</td>
+										<td style='width:15%'>&nbsp;$row[6]</td>
+										<td>$row[7]</td>
+										<td style='text-align:center; width:14%;'>".date('d-m-Y',strtotime($row[3]))."</td>
+										<td style='text-align:center; width:4%;'><img src='imagenes/sema_rojoON.jpg' title='Reversado' style='width:18px'/></td>
+									</tr>";
+								$con += 1;
+								$aux = $iter;
+								$iter = $iter2;
+								$iter = $aux;
+							}
+							echo"
+								</tbody>
+							</table>";
 						?> 
-                    </div>
-               	</div>
-
-                <div class="tab">
-                    <input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> >
-                    <label for="tab-3">CDP Reversados Parciales</label>
-                    <div class="content" style="overflow-x:hidden;">    
-                    	<?php
+					</div>
+				</div>
+				<div class="tab">
+					<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> >
+					<label for="tab-3">CDP Reversados Parciales</label>
+					<div class="content" style="overflow:hidden;">    
+						<?php
 							$sqlr="SELECT TB1.*,(SELECT TB2.valor FROM ccpet_cdp TB2 WHERE TB2.consvigencia=TB1.consvigencia AND TB2.estado<>'R' AND TB2.tipo_mov='201' AND TB2.vigencia=TB1.vigencia) FROM ccpet_cdp TB1 WHERE TB1.estado='R' AND TB1.tipo_mov='402' $crit1 $crit2 $crit3 ORDER BY TB1.consvigencia DESC";
-							
-                            $resp = mysqli_query($linkbd,$sqlr);
-                            $ntr = mysqli_num_rows($resp);
-                            $con=1;
-                            if($_POST['iddeshff']==1)
-                            {
-                                $tff01=10;$tff02=11;
-                            }
-                            else 
-                            {
-                                $tff01=9;$tff02=10;
-                            }
-
-                            echo "
-                            <table class='inicio' align='center'>
-                                <tr><td colspan='$tff01' class='titulos'>.: Resultados Busqueda:</td></tr>
-                                <tr><td colspan='$tff02'>Certificado Disponibilidad Presupuestal Encontrados: $ntr</td></tr>
-                                <tr>
-                                    <td class='titulos2' style='width:5%'>Vigencia</td>
-                                    <td class='titulos2' style='width:4%'>Numero</td>
-                                    <td class='titulos2' style='width:10%'>Valor CDP</td>
-									<td class='titulos2' style='width:10%'>Valor Reintegrado</td>
-                                    <td class='titulos2'>Reintegrado Por:</td>
-                                    <td class='titulos2'>Detalle</td>
-                                    <td class='titulos2' style='width:14%'>Fecha Reintegro</td>
-                                    <td class='titulos2' style='width:4%'>Estado</td>";
-
-                            if(strtoupper($_SESSION["perfil"])=="SUPERMAN" && $_POST['iddeshff']==1)
-                            {
-                                echo"<td class='titulos2' style='width:4%'>Deshacer</td>";
-                            }
-
-                            echo"<td class='titulos2' style='width:4%'>Ver</td></tr>";	
-
-                            $iter='zebra1';
-                            $iter2='zebra2';
-
-                            while ($row =mysqli_fetch_row($resp)) 
-                            {
+							$resp = mysqli_query($linkbd,$sqlr);
+							$ntr = mysqli_num_rows($resp);
+							$con = 1;
+							echo "
+							<table class='tablamv'>
+								<thead>
+									<tr style='text-align:left;'><th colspan='8' class='titulos'>.: Resultados Busqueda: $ntr</th></tr>
+									<tr>
+										<th class='titulosnew00' style='width:5%'>Vigencia</th>
+										<th class='titulosnew00' style='width:4%'>Numero</th>
+										<th class='titulosnew00' style='width:10%'>Valor CDP</th>
+										<th class='titulosnew00' style='width:10%'>Valor Reintegrado</th>
+										<th class='titulosnew00' style='width:15%'>Reintegrado Por:</th>
+										<th class='titulosnew00'>Detalle</th>
+										<th class='titulosnew00' style='width:14%'>Fecha Reintegro</th>
+										<th class='titulosnew00' style='width:4%'>Estado</th>
+									</tr>
+								</thead>
+								<tbody style='max-height: 49vh;'>";	
+							$iter = 'saludo1a';
+							$iter2 = 'saludo2';
+							while ($row = mysqli_fetch_row($resp)){
 								$sqlr1="SELECT sum(saldo) from ccpetcdp_detalle where consvigencia=$row[2] and vigencia=$row[1] AND (tipo_mov='401' OR tipo_mov='402')";
 								$resp1 = mysqli_query($linkbd,$sqlr1);
-								$row1 =mysqli_fetch_row($resp1);
-
-                                echo "
-                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='ccp-cdpVisualizar.php?is=$row[2]&vig=$row[1]'\" style='text-transform:uppercase; $estilo' >
-                                    <td>$row[1]</td>
-                                    <td>$row[2]</td>
-                                    <td style='text-align:right;'>$".number_format($row[10],2)."</td>
-									<td style='text-align:right;'>$".number_format($row1[0],2)."</td>
-                                    <td>&nbsp;$row[6]</td>
-                                    <td>$row[7]</td>
-                                    <td style='text-align:center;'>".date('d-m-Y',strtotime($row[3]))."</td>
-                                    <td style='text-align:center;'><img src='imagenes/sema_rojoON.jpg' title='Reversado' style='width:18px'/></td>";
-
-                                if(strtoupper($_SESSION["perfil"])=="SUPERMAN" && $_POST['iddeshff']==1)
-                                {
-                                    echo"
-                                    <td style='text-align:center;'>
-                                        <img src='imagenes/flechades.png' title='Deshacer No: $row[2]' style='width:18px;cursor:pointer;' onClick=\"fundeshacer('$row[2]')\" />
-                                    </td>";
-                                }
-
-                                echo"
-                                    <td style='text-align:center;'>
-                                        <img src='imagenes/lupa02.png' class='icoop' title='Ver' onClick=\"location.href='ccp-cdpVisualizar.php?is=$row[2]&vig=$row[1]'\"/>
-                                    </td>
-                                </tr>";
-                                $con+=1;
-                                $aux=$iter;
-                                $iter=$iter2;
-                                $iter2=$aux;
-                            }
-                            echo"</table>";
+								$row1 = mysqli_fetch_row($resp1);
+								echo "
+								<tr class='$iter' onDblClick=\"location.href='ccp-cdpVisualizar.php?is=$row[2]&vig=$row[1]'\" style='text-transform:uppercase; $estilo' >
+									<td style='width:5%'>$row[1]</td>
+									<td style='width:4%'>$row[2]</td>
+									<td style='text-align:right; width:10%;'>$".number_format($row[10],2)."</td>
+									<td style='text-align:right; width:10%;'>$".number_format($row1[0],2)."</td>
+									<td style='width:15%'>&nbsp;$row[6]</td>
+									<td>$row[7]</td>
+									<td style='text-align:center; width:14%;'>".date('d-m-Y',strtotime($row[3]))."</td>
+									<td style='text-align:center; width:4%;'><img src='imagenes/sema_rojoON.jpg' title='Reversado' style='width:18px'/></td>
+								</tr>";
+								$con+=1;
+								$aux=$iter;
+								$iter=$iter2;
+								$iter2=$aux;
+							}
+							echo"
+								</tbody>
+							</table>";
 						?>   
-                    </div>
-               	</div>
-              
+					</div>
+				</div>
+				
 			</div> 
 		</form>
-
-		<script>
- jQuery(function($){
-  var user ="<?php echo $_SESSION['cedulausu']; ?>";
-  var bloque='';
-  $.post('peticionesjquery/seleccionavigencia.php',{usuario: user},selectresponse);
-  
-
- $('#cambioVigencia').change(function(event) {
-   var valor= $('#cambioVigencia').val();
-   var user ="<?php echo $_SESSION['cedulausu']; ?>";
-   var confirma=confirm('Â¿Realmente desea cambiar la vigencia?');
-   if(confirma){
-    var anobloqueo=bloqueo.split("-");
-    var ano=anobloqueo[0];
-    if(valor < ano){
-      if(confirm("Tenga en cuenta va a entrar a un periodo bloqueado. Desea continuar")){
-        $.post('peticionesjquery/cambiovigencia.php',{valor: valor,usuario: user},updateresponse);
-      }else{
-        location.reload();
-      }
-
-    }else{
-      $.post('peticionesjquery/cambiovigencia.php',{valor: valor,usuario: user},updateresponse);
-    }
-    
-   }else{
-   	location.reload();
-   }
-   
- });
-
- function updateresponse(data){
-  json=eval(data);
-  if(json[0].respuesta=='2'){
-    alert("Vigencia modificada con exito");
-  }else if(json[0].respuesta=='3'){
-    alert("Error al modificar la vigencia");
-  }
-  location.reload();
- }
- function selectresponse(data){ 
-  json=eval(data);
-  $('#cambioVigencia').val(json[0].vigencia);
-  bloqueo=json[0].bloqueo;
- }
-
- }); 
-</script>
 	</body>
 </html>

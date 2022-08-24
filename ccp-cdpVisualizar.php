@@ -25,7 +25,7 @@
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
-		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">	
 		<script>
 			function guardar(){
 				if (document.form2.vigencia.value != '' && document.form2.fecha.value != '' && document.form2.solicita.value != ''){
@@ -100,14 +100,39 @@
 				document.form2.action="ccp-cdpVisualizar.php";
 				document.form2.submit();
 			}
-			function despliegamodal3(_valor,_tip){
-				document.getElementById("bgventanamodal2").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-				else{
-					switch(_tip){
-						case "1": document.getElementById('ventana2').src = "ventana_anulargeneral.php";break;
-					}
-				}
+			function anular(){
+				Swal.fire({
+					title: 'ANULAR CDP:',
+					input: 'text',
+					inputLabel: '¿por que desea anular el CDP?',
+					width: 500,
+					inputAttributes: {
+						autocapitalize: 'off',
+						step: 'any'
+					},
+					showCancelButton: true,
+					confirmButtonColor: '#01CC42',
+					cancelButtonColor: '#FF121A',
+					confirmButtonText: 'Aceptar',
+					cancelButtonText: 'Cancelar',
+					showLoaderOnConfirm: true,
+					preConfirm: (observacion) => {
+						let digitos = observacion.length;
+						if(digitos > 10){
+							procesoanular(observacion);
+						}else {
+							Swal.showValidationMessage(
+                            `La descripción debe contener por lo menos 10 caracteres`
+							)
+						}
+						
+					},
+				});
+			}
+			function procesoanular(observacion){
+				document.form2.oculto.value = 3;
+				document.form2.obanular.value = observacion;
+				document.form2.submit();
 			}
 			var ctrlPressed = false;
 			var tecla01 = 17, tecla02 = 37, tecla03 = 39;
@@ -260,6 +285,7 @@
 				</tr>
 				<tr>
 					<td style="width:9%;" class="saludo1">N&uacute;mero:</td>
+					<input type="hidden" name="obanular" id="obanular" value="<?php echo $_POST['obanular']?>"/>
 					<input type="hidden" name="cuentacaja" value="<?php echo $_POST['cuentacaja']?>"/>
 					<input type="hidden" name="ncomp" value="<?php echo $_POST['ncomp']?>"/>
 					<input type="hidden" name="numrp" id='numrp' value="<?php echo $_POST['numrp']?>"/>
@@ -310,14 +336,15 @@
 				</tr>
 				<tr>
 					<td class="saludo1"><input type="hidden" value="1" name="oculto">Solicita:</td>
-					<?php
-						if($_POST['numrp'] > 0){
-							echo "
-							<td colspan='8'><input type='text' name='solicita' id='solicita' onKeyUp='return tabular(event,this)' style='width:100%;' value='".$_POST['solicita']."'></td>";
-						}else{
+					<?php 
+						if(($_POST['numrp'] == 0 ) && ($_POST['estadoc'] == 'ACTIVO')){
 							echo "
 							<td colspan='7'><input type='text' name='solicita' id='solicita' onKeyUp='return tabular(event,this)' style='width:100%;' value='".$_POST['solicita']."'></td>
-							<td><em class='botonflecharoja' onClick=\"despliegamodal3('visible','1')\">Anular</em></td>";
+							<td><em class='botonflecharoja' onClick='anular();'>Anular</em></td>";
+							
+						}else{
+							echo "
+							<td colspan='8'><input type='text' name='solicita' id='solicita' onKeyUp='return tabular(event,this)' style='width:100%;' value='".$_POST['solicita']."'></td>";
 						}
 					?>
 				</tr>
@@ -424,19 +451,34 @@
 							<td class='saludo1'>Son:</td>
 							<td class='saludo1' colspan= '11'>$resultado</td>
 						</tr>";
-						if($_POST['oculto']=='2')
+						if($_POST['oculto'] == '2')
 						{
 							$sqlr = "UPDATE ccpetcdp SET objeto = '$_POST[objeto]' WHERE vigencia = '$_POST[vigencia]' AND consvigencia = '$_POST[idcomp]' AND tipo_mov = '$_POST[tipomov]'";
 							mysqli_query($linkbd, $sqlr);
 						}
+						if($_POST['oculto'] == '3')
+						{
+							$sqlr = "UPDATE ccpetcdp SET estado = 'N' WHERE vigencia = '$_POST[vigencia]' AND consvigencia = '$_POST[idcomp]' AND tipo_mov = '$_POST[tipomov]'";
+							if(!mysqli_query($linkbd, $sqlr)){
+								echo"<script>Swal.fire('No se pudo anular', '', 'error');</script>
+								";
+							}else{
+								cargartrazas('presu', 'ccpetcdp', 'anular', $_POST['idcomp'], '0', '0', $_POST['vigencia'], $_POST['obanular'], $sqlr);
+								echo"
+								<script>
+									Swal.fire({
+										icon: 'success',
+										title: 'Se anulo con exito el CDP Nº ".$_POST['idcomp']."',
+										showConfirmButton: false,
+										timer: 2500
+									}).then((response) => {
+										validar2();
+									});
+								</script>";
+							}
+						}
 					?>
 				</table>
-			</div>
-			<div id="bgventanamodal2">
-				<div id="ventanamodal2">
-					<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
-					</IFRAME>
-				</div>
 			</div>
 		</form>
 	</body>
