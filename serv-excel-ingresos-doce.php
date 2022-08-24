@@ -10,13 +10,13 @@
 	$objPHPExcel->getProperties()
 		->setCreator("IDEAL10")
 		->setLastModifiedBy("IDEAL10")
-		->setTitle("Listado de recaudos")
+		->setTitle("Listado de recaudos pago completo")
 		->setSubject("SP")
 		->setDescription("SP")
 		->setKeywords("SP")
 		->setCategory("SERVICIOS PUBLICOS");
 	$objPHPExcel->getActiveSheet()->mergeCells('A1:D1');
-	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'Listado de recaudos');
+	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'Listado de recaudos facturas');
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
 	$objFont->setName('Courier New');
 	$objFont->setSize(15);
@@ -74,7 +74,7 @@
 
 	$objPHPExcel->getActiveSheet()->setTitle('SP');
 	header('Content-Type: application/vnd.ms-excel');
-	header('Content-Disposition: attachment;filename="ListadoRecaudos.xlsx"');
+	header('Content-Disposition: attachment;filename="ListadoAnticipos.xlsx"');
 	header('Cache-Control: max-age=0');
 	$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
 	$objWriter->save('php://output');
