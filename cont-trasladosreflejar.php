@@ -7,7 +7,7 @@
 	sesion();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -77,6 +77,10 @@
 					location.href = "cont-trasladosreflejar.php?idr=" + codig;
 				}
 			}
+			function cargarnuevo(){
+				var codig = document.form2.idcomp.value;
+				location.href = "cont-trasladosreflejar.php?idr=" + codig;
+			}
 			function guardar(){
 				despliegamodalm('visible','4','Esta seguro de guardar','1')
 			}
@@ -120,20 +124,37 @@
 				$_POST['minimo'] = $row[1];
 				if ($_GET['idr']==''){
 					$_POST['idcomp'] = $_POST['maximo'];
-				}
-				else{
+				}else{
 					$_POST['idcomp'] = $_GET['idr'];
 				}
+				
 				$sqltt = "SELECT codigo FROM redglobal WHERE tipo = 'IN'";
 				$restt = mysqli_query($linkbd,$sqltt);
 				$rowtt = mysqli_fetch_row($restt);
 				$_POST['unilocal'] = $rowtt[0];
-				$sqlr = "SELECT fecha, concepto, origen FROM tesotraslados_cab WHERE id_consignacion = '".$_POST['idcomp']."'";
+				$sqlr = "SELECT fecha, concepto, origen, estado FROM tesotraslados_cab WHERE id_consignacion = '".$_POST['idcomp']."'";
 				$res = mysqli_query($linkbd,$sqlr);
 				$row = mysqli_fetch_row($res);
 				$_POST['fecha'] = date('d/m/Y',strtotime($row[0]));
 				$_POST['concepto'] = $row[1];
 				$_POST['dorigent'] = $row[2];
+				switch($row[3]){
+					case 'S':	
+						$_POST['estadoc'] = 'ACTIVO';
+						$color=" style='background-color:#0CD02A ;color:#fff'";
+						$_POST['estadonew'] = 1;
+						break;
+					case 'N':	
+						$_POST['estadoc'] = 'ANULADO';
+						$color=" style='background-color:#aa0000 ; color:#fff'";
+						$_POST['estadonew'] = 0;
+						break;
+					case 'R':	
+						$_POST['estadoc'] = 'REVERSADO';
+						$color=" style='background-color:#aa0000 ; color:#fff'";
+						$_POST['estadonew'] = 1;
+						break;
+				}
 				$sqlorigen = "SELECT base, nombre FROM redglobal WHERE codigo = '$row[2]'";
 				$resorigen = mysqli_query($linkbd,$sqlorigen);
 				$roworigen = mysqli_fetch_row($resorigen);
@@ -197,12 +218,10 @@
 				if($_POST['dorigent'] != ''){
 					if($_POST['unilocal'] == $_POST['dorigent']){
 						$imagentipo = "<img src='imagenes/salida01.gif' style='height:30px;'>";
-					}
-					else{
+					}else{
 						$imagentipo = "<img src='imagenes/entrada01.gif' style='height:30px;'>";
 					}
-				}
-				else{
+				}else{
 					$imagentipo = '';
 				}
 			}
@@ -212,22 +231,25 @@
 			$linkmulti -> set_charset("utf8");
 		?>
 		<form name="form2" method="post" action="">
-			<table class="inicio ancho" align="center">
+			<table class="inicio ancho" >
 				<tr>
-					<td class="titulos" colspan="5">.: Agregar Traslados</td>
+					<td class="titulos" colspan="6">.: Agregar Traslados</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='cont-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:2.5cm;">Numero Comp:</td>
-					<td style="width:10%"><img src="imagenes/back.png" onClick="atrasc(<?php echo "'$scrtop','$numpag','$limreg','$filtro','$numcelt','$fechaini', '$fechafin','$filnum'"; ?>)" class="icobut" title="Anterior"/>&nbsp;<input type="text" name="idcomp" value="<?php echo $_POST['idcomp']?>" style="width:50%;" readonly>&nbsp;<img src="imagenes/next.png" onClick="adelante(<?php echo "'$scrtop','$numpag','$limreg','$filtro', '$numcelt','$fechaini','$fechafin','$filnum'"; ?>)" class="icobut" title="Sigiente"/></td>
+					<td style="width:10%"><img src="imagenes/back.png" onClick="atrasc(<?php echo "'$scrtop','$numpag','$limreg','$filtro','$numcelt','$fechaini', '$fechafin','$filnum'"; ?>)" class="icobut" title="Anterior"/>&nbsp;<input type="text" name="idcomp" value="<?php echo $_POST['idcomp']?>" style="width:50%;" onchange="cargarnuevo();">&nbsp;<img src="imagenes/next.png" onClick="adelante(<?php echo "'$scrtop','$numpag','$limreg','$filtro', '$numcelt','$fechaini','$fechafin','$filnum'"; ?>)" class="icobut" title="Sigiente"/></td>
 					<input type="hidden" name="cuentatraslado" value="<?php echo $_POST['cuentatraslado']?>">
 					<td class="tamano01" style="width:3cm;">Fecha:</td>
 					<td style="width:12%"><input type="text" id="fecha" name="fecha" value="<?php echo $_POST['fecha']?>" style="width:98%;" readonly></td>
+					<td style="width:12%">
+						<input name="estadoc" type="text" id="estadoc" value="<?php echo $_POST['estadoc'] ?>" <?php echo $color; ?> readonly>
+					</td>
 					<td><?php echo $imagentipo;?></td>
 				</tr>
 				<tr>
 					<td class="tamano01">Concepto Traslado:</td>
-					<td colspan="4"><input type="text" name="concepto" value="<?php echo $_POST['concepto']?>"onKeyUp="return tabular(event,this)" style="width:100%;" readonly></td>
+					<td colspan="5"><input type="text" name="concepto" value="<?php echo $_POST['concepto']?>"onKeyUp="return tabular(event,this)" style="width:100%;" readonly></td>
 				</tr>
 			</table>
 			<input type="hidden" name="agregadet" value="0">
@@ -239,7 +261,7 @@
 			<input type='hidden' name='norigen' value="<?php echo $_POST['norigen'];?>">
 			<input type='hidden' name='baseorigen' value="<?php echo $_POST['baseorigen'];?>">
 			<input type='hidden' name='unilocal' value="<?php echo $_POST['unilocal'];?>">
-			
+			<input type='hidden' name='estadonew' value="<?php echo $_POST['estadonew'];?>">
 			<script>
 				document.form2.valor.focus();
 				document.form2.valor.select();
@@ -343,7 +365,7 @@
 					$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 					$consec = 0;
 					$consec = $_POST['idcomp'];
-					$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$consec','10', '$fechaf', '".$_POST['concepto']."', '0', '".$_POST['totalc']."', '".$_POST['totalc']."', '0', '1')";
+					$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$consec','10', '$fechaf', '".$_POST['concepto']."', '0', '".$_POST['totalc']."', '".$_POST['totalc']."', '0', '".$_POST['estadonew']."')";
 					mysqli_query($linkbd,$sqlr);
 					$idcomp = mysqli_insert_id($linkbd);
 					$idtraslados = mysqli_insert_id($linkbd);
@@ -373,7 +395,7 @@
 						$linkmulti = conectar_Multi($_POST['baseext']);
 						$linkmulti -> set_charset("utf8");
 						$consecsal = selconsecutivomulti('tesotraslados_cab','id_consignacion',$_POST['baseext']);
-						$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$consecsal','10', '$fechaf', '".$_POST['concepto']."', '0', '".$_POST['totalc']."', '".$_POST['totalc']."', '0', '1')";
+						$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$consecsal','10', '$fechaf', '".$_POST['concepto']."', '0', '".$_POST['totalc']."', '".$_POST['totalc']."', '0', '".$_POST['estadonew']."')";
 						mysqli_query($linkmulti,$sqlr);
 						$idcompsal = mysqli_insert_id($linkmulti);
 						$sqlr = "INSERT INTO tesotraslados_cab (id_comp, fecha, vigencia, estado, concepto, origen) VALUES ('$idcompsal', '$fechaf', '".$_POST['vigencia']."', 'S', '".$_POST['concepto']."','".$_POST['dorigent']."')";

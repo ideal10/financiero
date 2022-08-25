@@ -61,7 +61,7 @@
 			}break;
 			case 'sel2':{
 				$datosproceso1 = array();
-				$sql = "SELECT id_pago, fecha, banco, cc, valor, concepto, estado FROM tesopagoterceros WHERE fecha BETWEEN '".$_POST['fecha1']."' AND '".$_POST['fecha2']."' ORDER BY id_pago DESC";
+				$sql = "SELECT id_pago, fecha, banco, cc, valor, concepto, estado, ajuste FROM tesopagoterceros WHERE fecha BETWEEN '".$_POST['fecha1']."' AND '".$_POST['fecha2']."' ORDER BY id_pago DESC";
 				$res = mysqli_query($linkbd,$sql);
 				while($row = mysqli_fetch_row($res)){
 					$diferencia = $vardebito = $varcredito = '';
@@ -75,16 +75,21 @@
 					$sqlcomp = "SELECT SUM(valdebito), SUM(valcredito) FROM comprobante_det WHERE tipo_comp = '12' AND numerotipo = '$row[0]' AND cuenta = '$row[2]'";
 					$rescomp = mysqli_query($linkbd,$sqlcomp);
 					$rowcomp = mysqli_fetch_row($rescomp);
+					if($row[7] == ''){
+						$valortercero = $row[4];
+					}else{//$valortercero = $row[4];
+						$valortercero = round($row[4]/1000)*1000;
+					}
 					if($rowcomp[0] != ''){$vardebito = $rowcomp[0];}
 					else{$vardebito = 0;}
 					if($rowcomp[1] != ''){$varcredito = $rowcomp[1];}
 					else{$varcredito = 0;}
-					$diferencia = (float) $row[4] - ((float)$varcredito - (float)$vardebito);
+					$diferencia = (float) $valortercero - ((float)$varcredito - (float)$vardebito);
 					array_push($datos, $row[0]);//0 id traslado
 					array_push($datos, $fechaorden);//1 fecha traslado
 					array_push($datos, $row[2]);//2 cuanta banco
 					array_push($datos, $row[3]);//3 cc
-					array_push($datos, $row[4]);//4 valor
+					array_push($datos, $valortercero);//4 valor
 					array_push($datos, $row[5]);//5 concepto
 					array_push($datos, $row[6]);//6 estado egreso
 					array_push($datos, $row[2]);//7 cuenta contable

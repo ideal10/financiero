@@ -7,7 +7,7 @@
 	sesion();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -22,42 +22,34 @@
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
-			function buscacta(e)
-			{
-				if (document.form2.cuenta.value != "")
-				{
+			function buscacta(e){
+				if (document.form2.cuenta.value != ""){
 					document.form2.bc.value = '1';
 					document.form2.submit();
 				}
 			}
-			function validar()
-			{
+			function validar(){
 				document.form2.submit();
 			}
-			function buscater(e)
-			{
-				if (document.form2.tercero.value != "")
-				{
+			function buscater(e){
+				if (document.form2.tercero.value != ""){
 					document.form2.bt.value = '1';
 					document.form2.submit();
 				}
 			}
-			function pdf()
-			{
+			function pdf(){
 				document.form2.action = "teso-pdftraslados.php";
 				document.form2.target = "_BLANK";
 				document.form2.submit();
 				document.form2.action = "";
 				document.form2.target = "";
 			}
-			function despliegamodalm(_valor,_tip,mensa,pregunta)
-			{
+			function despliegamodalm(_valor,_tip,mensa,pregunta){
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
-				else
-				{
-					switch(_tip)
-					{
+				if(_valor=="hidden"){
+					document.getElementById('ventanam').src="";
+				}else{
+					switch(_tip){
 						case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
 						case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
 						case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
@@ -65,14 +57,11 @@
 					}
 				}
 			}
-			function funcionmensaje()
-			{
+			function funcionmensaje(){
 				//document.location.href = "hum-liquidarnominamirar.php?idnomi="+document.form2.idcomp.value;
 			}
-			function respuestaconsulta(pregunta)
-			{
-				switch(pregunta)
-				{
+			function respuestaconsulta(pregunta){
+				switch(pregunta){
 					case "1":
 						document.form2.oculto.value = 2;
 						document.form2.submit();
@@ -82,6 +71,24 @@
 						document.form2.submit();
 						break;
 				}
+			}
+			function atrasc(){
+				let codig = document.form2.idcomp.value;
+				let minim = document.form2.minimo.value;
+				codig = parseFloat(codig)-1;
+				if(codig >= minim){location.href = "teso-trasladosvisualizar.php?idr=" + codig + "&dc=" + codig; }
+			}
+			function adelante(){
+				let codig = document.form2.idcomp.value;
+				let maxim = document.form2.maximo.value;
+				codig = parseFloat(codig)+1;
+				if(codig <= maxim){location.href = "teso-trasladosvisualizar.php?idr=" + codig + "&dc=" + codig;}
+			}
+			function iratras()
+			{
+				let codig  = document.form2.idcomp.value;
+				let scrtop = document.form2.scrtop.value;
+				location.href = "teso-buscatraslados.php?idr=" + codig + "&scrtop=" + scrtop;
 			}
 		</script>
 		<?php titlepag();?>
@@ -93,7 +100,15 @@
 			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr class="cinta">
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-traslados.php'" class="mgbt"><img src="imagenes/guardad.png" title="Guardar" class="mgbt1"><img src="imagenes/busca.png" title="Buscar" onClick="location.href='teso-buscatraslados.php'" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/print.png"  title="Imprimir" onClick="pdf()" class="mgbt"></td>
+				<td colspan="3" class="cinta">
+					<img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-traslados.php'" class="mgbt"><img src="imagenes/guardad.png" title="Guardar" class="mgbt1">
+					<img src="imagenes/busca.png" title="Buscar" onClick="location.href='teso-buscatraslados.php'" class="mgbt">
+					<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt">
+					<img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt">
+					<img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt">
+					<img src="imagenes/print.png"  title="Imprimir" onClick="pdf()" class="mgbt">
+					<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras()" class="mgbt">
+				</td>
 			</tr>
 		</table>
 			<div id="bgventanamodalm" class="bgventanamodalm">
@@ -105,16 +120,40 @@
 			if(!$_POST['oculto'])
 			{
 				$_POST['idcomp'] = $_GET['idr'];
+				$_POST['scrtop'] = $_GET['scrtop'];
 				$sqltt = "SELECT codigo FROM redglobal WHERE tipo = 'IN'";
 				$restt = mysqli_query($linkbd,$sqltt);
 				$rowtt = mysqli_fetch_row($restt);
 				$unidadlocal = $rowtt[0];
-				$sqlr = "SELECT fecha, concepto, origen FROM tesotraslados_cab WHERE id_consignacion = '".$_POST['idcomp']."'";
+				$sqlr = "SELECT fecha, concepto, origen, estado FROM tesotraslados_cab WHERE id_consignacion = '".$_POST['idcomp']."'";
 				$res = mysqli_query($linkbd,$sqlr);
 				$row = mysqli_fetch_row($res);
 				$_POST['fecha'] = $row[0];
 				$_POST['concepto'] = $row[1];
 				$_POST['dorigen'] = $row[2];
+				switch($row[3]){
+					case 'S':	
+						$_POST['estadoc'] = 'ACTIVO';
+						$color=" style='background-color:#0CD02A ;color:#fff'";    
+						break;
+					case 'C':	
+						$_POST['estadoc'] = 'COMPLETO'; 	 				
+						$color=" style='background-color:#00CCFF ; color:#fff'"; 
+						break;
+					case 'N':	
+						$_POST['estadoc'] = 'ANULADO'; 
+						$color=" style='background-color:#aa0000 ; color:#fff'";
+						break;
+					case 'R':	
+						$_POST['estadoc'] = 'REVERSADO'; 
+						$color=" style='background-color:#aa0000 ; color:#fff'";
+						break;
+				}
+				$sqlb = "SELECT MIN(id_consignacion),MAX(id_consignacion) FROM tesotraslados_cab";
+				$resb = mysqli_query($linkbd,$sqlb);
+				$rowb = mysqli_fetch_array($resb);
+				$_POST['maximo'] = $rowb[1];
+				$_POST['minimo'] = $rowb[0];
 				$sqlorigen = "SELECT base, nombre FROM redglobal WHERE codigo = '$row[2]'";
 				$resorigen = mysqli_query($linkbd,$sqlorigen);
 				$roworigen = mysqli_fetch_row($resorigen);
@@ -172,22 +211,25 @@
 			$linkmulti -> set_charset("utf8");
 		?>
 		<form name="form2" method="post" action="">
-			<table class="inicio" align="center">
+			<table class="inicio ancho">
 				<tr>
-					<td class="titulos" colspan="5">.: Agregar Traslados</td>
+					<td class="titulos" colspan="6">.: Agregar Traslados</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:2.5cm;">Numero Comp:</td>
-					<td style="width:20%"><input type="text" name="idcomp" value="<?php echo $_POST['idcomp']?>" style="width:98%;height:30px;" readonly></td>
+					<td style="width:12%"><img src="imagenes/back.png" onClick="atrasc()" class="icobut" title="Anterior"/>&nbsp;<input type="text" name="idcomp" id="idcomp" value="<?php echo $_POST['idcomp']?>" style="width:60%;" readonly>&nbsp;<img src="imagenes/next.png" onClick="adelante()" class="icobut" title="Sigiente"/></td>
 					<input type="hidden" name="cuentatraslado" value="<?php echo $_POST['cuentatraslado']?>">
 					<td class="tamano01" style="width:3cm;">Fecha:</td>
-					<td style="width:12%"><input type="text" id="fecha" name="fecha" value="<?php echo $_POST['fecha']?>" m style="width:98%;height:30px;" readonly></td>
+					<td style="width:12%"><input type="text" id="fecha" name="fecha" value="<?php echo $_POST['fecha']?>" m style="width:98%;" readonly></td>
+					<td style="width:12%">
+						<input name="estadoc" type="text" id="estadoc" value="<?php echo $_POST['estadoc'] ?>" <?php echo $color; ?> readonly>
+					</td>
 					<td><?php echo $imagentipo;?></td>
 				</tr>
 				<tr>
 					<td class="tamano01">Concepto Traslado:</td>
-					<td colspan="4"><input type="text" name="concepto" value="<?php echo $_POST['concepto']?>"onKeyUp="return tabular(event,this)" style="width:100%;height:30px;" readonly></td>
+					<td colspan="5"><input type="text" name="concepto" value="<?php echo $_POST['concepto']?>"onKeyUp="return tabular(event,this)" style="width:100%;height:30px;" readonly></td>
 				</tr>
 			</table>
 			<input type="hidden" name="agregadet" value="0">
@@ -196,6 +238,9 @@
 			<input type='hidden' name='dorigen' value="<?php echo $_POST['dorigen'];?>">
 			<input type='hidden' name='norigen' value="<?php echo $_POST['norigen'];?>">
 			<input type='hidden' name='baseorigen' value="<?php echo $_POST['baseorigen'];?>">
+			<input type="hidden" name="maximo" id="maximo" value="<?php echo $_POST['maximo'] ?>"/>
+			<input type="hidden" name="minimo" id="minimo" value="<?php echo $_POST['minimo'] ?>"/>
+			<input type="hidden" name="scrtop" id="scrtop" value="<?php echo $_POST['scrtop'] ?>"/>
 			
 			<script>
 				document.form2.valor.focus();
@@ -272,8 +317,8 @@
 							$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
 							$_POST['totalcf'] = number_format($_POST['totalc'],2,".",",");
 							$aux = $iter;
-	 						$iter = $iter2;
-	 						$iter2 = $aux;
+							$iter = $iter2;
+							$iter2 = $aux;
 						}
 						$resultado = convertir($_POST['totalc']);
 						$_POST['letras'] = $resultado." Pesos";
