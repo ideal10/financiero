@@ -14,7 +14,7 @@
         <meta http-equiv="Content-Type" content="text/html" />
         <meta http-equiv="X-UA-Compatible" content="IE=9" />
         <title>:: IDEAL 10 - Contabilidad</title>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
+        <link href="css/css2z.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -210,9 +210,14 @@
           			<td style="width:10%" valign="middle" >
 						<input name="tercero" id="tercero" type="text"  value="<?php echo $_POST['tercero']?>" onKeyUp="return tabular(event,this) " style="background-color:#40f3ff;width:98%;height:25px!important;" onchange="validar3()" autocomplete="off" ondblclick="despliegamodal2('visible',2);">
 					</td>
+					
 					<td>
 						<input name="ntercero" id="ntercero" type="text" value="<?php echo $_POST['ntercero']?>" style="width:98%;height:25px!important;" readonly>
 						<input name="defecto" type="hidden" value="<?php echo $_POST['defecto']?>">
+					</td>
+					<td class="saludo1" style="width:8%">Valor: </td>
+          			<td style="width:10%" valign="middle" >
+						<input name="valor" id="valor" type="text"  value="<?php echo $_POST['valor']?>" onKeyUp="return tabular(event,this) " style="width:98%;height:25px!important;"  autocomplete="off">
 					</td>
 					<td>
 						<input type="button" name="agrega" value="  Agregar  " onClick="agregardetalle()" >
@@ -222,7 +227,9 @@
 			</table>
 			<div class="subpantallap" style="height:60%; width:99.6%; overflow-x:hidden;">
 				<table class="inicio">
-					<tr><td class="titulos" colspan="8">Detalle Cuentas reciprocas agregadas</td></tr>
+					<tr>
+						<td class="titulos" colspan="8">Detalle Cuentas reciprocas agregadas</td>
+					</tr>
 					<tr>
 						<td class="titulos2">Cuenta</td>
 						<td class="titulos2">Nombre Cuenta</td>
@@ -255,13 +262,14 @@
 						$_POST['dncuentas'][]=$_POST['ncuenta'];
 						$_POST['dterceros'][]=$_POST['tercero'];
 						$_POST['dnterceros'][]=$_POST['ntercero'];
-						$_POST['dvalores'][]=0;
+						$_POST['dvalores'][]=$_POST['valor'];
 						echo "
 							<script>
 								document.form2.cuenta.value='';
 								document.form2.ncuenta.value='';
 								document.form2.tercero.value='';
 								document.form2.ntercero.value='';
+								document.form2.valor.value='';
 							</script>";
 		 				$_POST['agregadet']=0;
 		 			}
@@ -271,21 +279,23 @@
 		 			{
 						echo "<tr class='$iter'>
 								<td>
-									<input name='dcuentas[]' id='dcuentas[]' value='".$_POST['dcuentas'][$x]."' type='text' size='8' readonly class='inpnovisibles'>
+									<input name='dcuentas[]' id='dcuentas[]' value='".$_POST['dcuentas'][$x]."' type='text' readonly class='inpnovisibles'>
 								</td>
 								<td>
-									<input name='dncuentas[]' id='dncuentas[]' value='".$_POST['dncuentas'][$x]."' type='text' size='70' readonly class='inpnovisibles'>
+									<input name='dncuentas[]' id='dncuentas[]' value='".$_POST['dncuentas'][$x]."' type='text' readonly class='inpnovisibles'>
 								</td>
 								<td>
-									<input name='dterceros[]' id='dterceros[]' value='".$_POST['dterceros'][$x]."' type='text' size='8' readonly class='inpnovisibles'>
+									<input name='dterceros[]' id='dterceros[]' value='".$_POST['dterceros'][$x]."' type='text' readonly class='inpnovisibles'>
 								</td>
 								<td>
-									<input name='dnterceros[]' id='dnterceros[]' value='".$_POST['dnterceros'][$x]."' type='text' size='70' readonly class='inpnovisibles'>
+									<input name='dnterceros[]' id='dnterceros[]' value='".$_POST['dnterceros'][$x]."' type='text' readonly class='inpnovisibles'>
 								</td>
 								<td>
-									<input name='dvalores[]' id='dvalores[]' value='".$_POST['dvalores'][$x]."' type='text' size='70' class='inpnovisibles'>
+									<input name='dvalores[]' id='dvalores[]' value='".$_POST['dvalores'][$x]."' type='text' class='inpnovisibles'>
 								</td>
-							<td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
+								<td>
+									<a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a>
+								</td>
 						</tr>";
 						$aux=$iter;
 						$iter=$iter2;
