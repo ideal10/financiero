@@ -564,6 +564,40 @@
 .contenidonew04:hover{
 	background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
 }
+.contenidonew05{
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+	color:red;
+	font-size:10px;
+	background-color: #efF;
+	font-weight:normal;
+	border:#eeeeee 1px solid;
+	padding-left:3px;
+	padding-right:3px;
+	margin-bottom:1px;
+	margin-top:1px;
+	height:23.5px;
+	border-radius: 1px;
+}
+.contenidonew05:hover{
+	background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
+}
+.contenidonew06{
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+	color:red;
+	font-size:10px;
+	background-color:#eee;
+	font-weight:normal;
+	border:#CCCCCC 1px solid;
+	padding-left:3px;
+	padding-right:3px;
+	margin-bottom:1px;
+	margin-top:1px;
+	height:23.5px;
+	border-radius: 2px;
+}
+.contenidonew06:hover{
+	background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
+}
 #listamenus{
 	counter-reset: li;
 	list-style: none;
