@@ -41,16 +41,16 @@
 					else{despliegamodalm('visible','2','Faltan datos para completar la incapacidad');}
 				}
 				else{despliegamodalm('visible','2','Falta asignar detalles a la incapacidad');}
- 			}
+			}
 			function validar(formulario){document.form2.submit();}
 			function buscater(e)
 			{
 				if (document.form2.tercero.value != "")
 				{
- 					document.form2.bt.value = '1';
- 					document.form2.submit();
- 				}
- 			}
+					document.form2.bt.value = '1';
+					document.form2.submit();
+				}
+			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
 				document.getElementById("bgventanamodalm").style.visibility = _valor;

@@ -375,7 +375,10 @@
 								$actual=$rown[0];
 								$codcat=buscar_codcatservicios($rown[5]);
 								$tipoliqser=buscaservicio_liquida($row[4]);
-								$nomter=buscar_nomtercerosp($rown[5]);
+								$sqlr="SELECT nombretercero FROM servclientes WHERE codigo='$codigo'";
+								$res=mysql_query($sqlr,$linkbd);
+								while($r=mysql_fetch_row($res)){$nomter=$r[0];};
+								//$nomter=buscar_nomtercerosp($rown[5]);
 								$subsidio=buscasubsidio_valor($row[4],$row[5],$tipoliqser,0);
 								$porsubsidio=$subsidio/100;
 								//hacer funcion de calculo deudas

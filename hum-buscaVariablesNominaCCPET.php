@@ -13,7 +13,7 @@
 <html lang="es">
 	<head>
 		<meta charset="utf-8">
-		<meta http-equiv="X-UA-Compatible" content="ie=edge"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
 		<link href = "css/css2.css? <?php echo date('d_m_Y_h_i_s');?> " rel = "stylesheet" type = "text/css" />
 		<link href = "css/css3.css? <?php echo date('d_m_Y_h_i_s');?> " rel = "stylesheet" type = "text/css" />
@@ -166,7 +166,7 @@
 				<tr>
 					<td class="tamano01" style='width:4cm;'>::N&deg; C&oacute;digo o Nombre:</td>
 					<td><input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>"  style='width:100%;height:30px;'/></td>
-					<td><em class="botonflecha" onClick="limbusquedas();">Buscar</em></td>
+					<td><em class="botonflechaverde" onClick="limbusquedas();">Buscar</em></td>
 					<td></td>
 				</tr>
 				<tr></tr>
