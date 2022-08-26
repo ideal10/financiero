@@ -33,7 +33,7 @@
 			<table class="inicio">
 				<tr>
 					<td class="titulos" colspan="2">.: Men&uacute; Tramites Nomina</td>
-					<td class="cerrar" style="width:7%"><a onClick="location.href='hum-principal.php'">Cerrar</a></td>
+					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
 					<td class="titulos2">&nbsp;Gesti&oacute;n Nomina</td>

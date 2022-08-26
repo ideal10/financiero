@@ -91,7 +91,7 @@
 								<th class="titulosnew00" style="width:6%;">Fecha</th>
 								<th class="titulosnew00" style="width:10%;">Cuenta</th>
 								<th class="titulosnew00" style="width:6%;">Tipo</th>
-								<th class="titulosnew00" >Descripción</th>
+								<th class="titulosnew00">Descripción</th>
 								<th class="titulosnew00" style="width:10%;">Valor</th>
 								<th class="titulosnew01" style="width:4%;">Estado</th>
 								<th class="titulosnew01" style="width:10%;">Debito</th>

@@ -1402,8 +1402,7 @@
 		{
 			$decfin = decodifica($f2,$cadena2);
 			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $fec,$fecha);
-
-			ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $decfin,$fecha2);
+			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $decfin,$fecha2);
 			$fechafin=mktime(0,0,0,$fecha2[2],$fecha2[1],$fecha2[3]);
 			$fechactual=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
 			if(($fechafin-$fechactual)<0)
@@ -1415,60 +1414,57 @@
 			//$resultado=codifica($cadena,$cadena2);
 		}
 	}
-//**** busca centro costo
-function buscacentro($cuenta)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	$sqlr="select * from centrocosto where id_cc='$cuenta' and estado='S'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$ncc=$r[1];$valor=$r[0];$valor2=$ncc;$co+=1;}
-	if ($co>0){$nombre=$valor2;}
-	else {$nombre="";}
-	return $nombre;
-}
-function buscaNombreCuenta($cuenta,$vigencia)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	$criterio=" and (vigencia=$vigencia or vigenciaf=$vigencia)";
-	$sqlr="select * from pptocuentas where cuenta='$cuenta'  ".$criterio;
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res))
-	{
-		$valor=$r[0];
-		$valor2=$r[1];
-		$co+=1;
+	//**** busca centro costo
+	function buscacentro($cuenta){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co = 0;
+		$sqlr = "select * from centrocosto where id_cc='$cuenta' and estado='S'";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			$ncc = $r[1];
+			$valor = $r[0];
+			$valor2 = $ncc;
+			$co+= 1;
+		}
+		if ($co>0){
+			$nombre=$valor2;
+		}else{
+			$nombre="";
+		}
+		return $nombre;
 	}
-	$nombre=$valor2;
-	return $nombre;
-}
-//***** busca cuentas presupuestales
-function buscacuentapres($cuenta,$tipo)
-{
-	$co=0;
-	$conexion=conectar_v7();
-	$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
-	$criterio=" and (vigencia=$vigusu or vigenciaf=$vigusu)";
-	$sqlr="select * from pptocuentas where cuenta='$cuenta'  ".$criterio;
-	$res=mysqli_query($conexion,$sqlr);
-	while($r=mysqli_fetch_row($res))
-	{
-		$valor=$r[0];
-		$valor2=$r[1];
-		$co+=1;
+	function buscaNombreCuenta($cuenta,$vigencia){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co = 0;
+		$criterio = " and (vigencia=$vigencia or vigenciaf=$vigencia)";
+		$sqlr = "select * from pptocuentas where cuenta='$cuenta'  ".$criterio;
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			$valor = $r[0];
+			$valor2 = $r[1];
+			$co+= 1;
+		}
+		$nombre = $valor2;
+		return $nombre;
 	}
-	$nombre=@$valor2;
-	return $nombre;
-}
+	//***** busca cuentas presupuestales
+	function buscacuentapres($cuenta,$tipo){
+		$co = 0;
+		$linkbd = conectar_v7();
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+		$criterio = " and (vigencia=$vigusu or vigenciaf=$vigusu)";
+		$sqlr = "select * from pptocuentas where cuenta='$cuenta'  ".$criterio;
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			$valor = $r[0];
+			$valor2 = $r[1];
+			$co+=1;
+		}
+		$nombre = $valor2;
+		return $nombre;
+	}
 
 function buscaservicioccpetgastos($cuenta)
 {
@@ -1477,7 +1473,7 @@ function buscaservicioccpetgastos($cuenta)
 	$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 	$sqlr = "select titulo from ccpetservicios where grupo='$cuenta'";
 
-	$res  =mysqli_query($conexion,$sqlr);
+	$res = mysqli_query($conexion,$sqlr);
 
 	while($r=mysqli_fetch_row($res))
 	{

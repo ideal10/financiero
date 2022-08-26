@@ -8,7 +8,7 @@
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE html>
@@ -66,56 +66,56 @@
 					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
 				</tr>
 				</table>
-				<div class='subpantalla' style='height:68vh; width:99.5%; margin-top:0px; overflow-x:hidden'>
-					<table class='inicio inicio--no-shadow'>
+				<div class='subpantalla' style='height:68vh; width:99.5%; margin-top:0px; overflow:hidden'>
+					<table class='tablamv'>
 						<thead>
-							<tr class="titulos2" style="text-align:Center;">
-								<td>CLASE</td>
-								<td>TIPO</td>
-								<td>DOC.</td>
-								<td>FUNCIONARIO</td>
-								<td>SALUD</td>
-								<td>PENSION</td>
-								<td>FONDO SOLIDARIDAD</td>
-								<td>ARL</td>
-								<td>CCF</td>
-								<td>SENA</td>
-								<td>ICBF</td>
-								<td>INS. TEC.</td>
-								<td>ESAP</td>
+							<tr style="text-align:Center;">
+								<th class="titulosnew00" style="width:7%;">CLASE</th>
+								<th class="titulosnew00" style="width:7%;">TIPO</th>
+								<th class="titulosnew00" style="width:7%;">DOC.</th>
+								<th class="titulosnew00">FUNCIONARIO</th>
+								<th class="titulosnew00" style="width:7%;">SALUD</th>
+								<th class="titulosnew00" style="width:7%;">PENSION</th>
+								<th class="titulosnew00" style="width:7%;">FONDO SOLIDARIDAD</th>
+								<th class="titulosnew00" style="width:7%;">ARL</th>
+								<th class="titulosnew00" style="width:7%;">CCF</td>
+								<th class="titulosnew00" style="width:7%;">SENA</th>
+								<th class="titulosnew00" style="width:7%;">ICBF</th>
+								<th class="titulosnew00" style="width:7%;">INS. TEC.</th>
+								<th class="titulosnew00" style="width:7%;">ESAP</th>
 							</tr>
 						</thead>
-						<tbody>
+						<tbody style='max-height: 60vh;'>
 							<tr v-for="(vcnomina, index) in infonomina" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
-								<td style="width:8%; font: 120% sans-serif; padding-left:5px;">{{ vcnomina[0] }}</td>
-								<td style="width:8%; font: 120% sans-serif; padding-left:5px;">{{ vcnomina[1] }}</td>
-								<td style="width:8%; font: 120% sans-serif; padding-left:5px;">{{ vcnomina[2] }}</td>
+								<td style="width:7%; font: 120% sans-serif; padding-left:5px;">{{ vcnomina[0] }}</td>
+								<td style="width:7%; font: 120% sans-serif; padding-left:5px;">{{ vcnomina[1] }}</td>
+								<td style="width:7%; font: 120% sans-serif; padding-left:5px;">{{ vcnomina[2] }}</td>
 								<td style="font: 120% sans-serif; padding-left:5px">{{ vcnomina[3] }}</td>
-								<td style="width:8%;">
+								<td style="width:7%;">
 									<input type="number" id="valsaludtotal" v-model="valsaludtotal[index]" v-on:change="validaringreso('6',index)" class='inpnovisibles2' step="100">
 								</td>
-								<td style="width:8%;">
+								<td style="width:7%;">
 									<input type="number" id="valpensiontotal" v-model="valpensiontotal[index]" v-on:change="validaringreso('9',index)" class='inpnovisibles2' step="100">
 								</td>
-								<td style="width:8%;">
+								<td style="width:7%;">
 									<input type="number" id="valfondosoli" v-model="valfondosoli[index]" v-on:change="validaringreso('10',index)" class='inpnovisibles2' step="100">
 								</td>
-								<td style="width:8%;">
+								<td style="width:7%;">
 									<input type="number" id="valarl" v-model="valarl[index]" v-on:change="validaringreso('11',index)" class='inpnovisibles2' step="100">
 								</td>
-								<td style="width:8%;">
+								<td style="width:7%;">
 									<input type="number" id="valccf" v-model="valccf[index]" v-on:change="validaringreso('12',index)" class='inpnovisibles2' step="100">
 								</td>
-								<td style="width:8%;">
+								<td style="width:7%;">
 									<input type="number" id="valsena" v-model="valsena[index]" v-on:change="validaringreso('13',index)" class='inpnovisibles2' step="100">
 								</td>
-								<td style="width:8%;">
+								<td style="width:7%;">
 									<input type="number" id="valicbf" v-model="valicbf[index]" v-on:change="validaringreso('14',index)" class='inpnovisibles2' step="100">
 								</td>
-								<td style="width:8%;">
+								<td style="width:7%;">
 									<input type="number" id="valinte" v-model="valinte[index]" v-on:change="validaringreso('15',index)" class='inpnovisibles2' step="100">
 								</td>
-								<td style="width:8%;">
+								<td style="width:7%;">
 									<input type="number" id="valesap" v-model="valesap[index]" v-on:change="validaringreso('16',index)" class='inpnovisibles2' step="100">
 								</td>
 							</tr>
