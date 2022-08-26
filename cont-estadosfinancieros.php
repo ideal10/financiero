@@ -47,7 +47,7 @@
       			</tr>
 					<td style="background-repeat:no-repeat; background-position:center;">
 						<ol id="lista2">
-							<li onClick="location.href='ayuda.html'" style="cursor:pointer;">Balance general</li>
+							<li onClick="location.href='cont-balanceGeneral.php'" style="cursor:pointer;">Balance general</li>
                             <li onClick="location.href='ayuda.html'" style="cursor:pointer;">Estado de resultados</li>
                                                                              
                         </ol>
