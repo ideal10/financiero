@@ -588,109 +588,118 @@
 			<?php 
 				if($_POST['oculto']=='2')
 				{
-					$sqlr="select count(*) from tesotraslados_cab where id_consignacion = '".$_POST['idcomp']."'";
-					$res = mysqli_query($linkbd,$sqlr);
-					while($r = mysql_fetch_row($res))
-					{
-						$numerorecaudos = $r[0];
-					}
-					if($numerorecaudos == 0)
-					{
-						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
-						$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
-						$consec = 0;
-						$consec = $_POST['idcomp'];
-						$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$consec','10', '$fechaf', '".$_POST['concepto']."', '0', '".$_POST['totalc']."', '".$_POST['totalc']."', '0', '1')";
-						mysqli_query($linkbd,$sqlr);
-						$idcomp = mysqli_insert_id($linkbd);
-						$sqlr = "INSERT INTO tesotraslados_cab (id_comp, fecha, vigencia, estado, concepto, origen) VALUES ('$idcomp', '$fechaf', '".$_POST['vigencia']."', 'S', '".$_POST['concepto']."','".$_POST['dorigen']."')";
-						mysqli_query($linkbd,$sqlr);
-						$idtraslados = mysqli_insert_id($linkbd);
-						echo "<input type='hidden' name='ncomp' value='$idcomp'>";
-						if($_POST['tipotras'] == '1')
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
+					$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+
+					$bloq = bloqueos($_SESSION['cedulausu'],$fechaf);
+
+					if($bloq >= 1){
+
+						$sqlr="select count(*) from tesotraslados_cab where id_consignacion = '".$_POST['idcomp']."'";
+						$res = mysqli_query($linkbd,$sqlr);
+						while($r = mysql_fetch_row($res))
 						{
-							for($x = 0; $x < count($_POST['dbancos']); $x++)
+							$numerorecaudos = $r[0];
+						}
+						if($numerorecaudos == 0)
+						{
+							
+							$consec = 0;
+							$consec = $_POST['idcomp'];
+							$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$consec','10', '$fechaf', '".$_POST['concepto']."', '0', '".$_POST['totalc']."', '".$_POST['totalc']."', '0', '1')";
+							mysqli_query($linkbd,$sqlr);
+							$idcomp = mysqli_insert_id($linkbd);
+							$sqlr = "INSERT INTO tesotraslados_cab (id_comp, fecha, vigencia, estado, concepto, origen) VALUES ('$idcomp', '$fechaf', '".$_POST['vigencia']."', 'S', '".$_POST['concepto']."','".$_POST['dorigen']."')";
+							mysqli_query($linkbd,$sqlr);
+							$idtraslados = mysqli_insert_id($linkbd);
+							echo "<input type='hidden' name='ncomp' value='$idcomp'>";
+							if($_POST['tipotras'] == '1')
 							{
-								//**** consignacion  BANCARIA*****
-								$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$_POST['dbancos'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '', 0, ".$_POST['dvalores'][$x].", '1', '".$_POST['vigencia']."')";
-								mysqli_query($linkbd,$sqlr);
-								//*** Cuenta CAJA **
-								$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$_POST['dbancos2'][$x]."', '".$_POST['dcts2'][$x]."', '".$_POST['dccs2'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos2'][$x]."', '', ".$_POST['dvalores'][$x].", 0, '1', '".$_POST['vigencia']."')";
-								mysqli_query($linkbd,$sqlr);
-								if($_POST['dccs'][$x] != $_POST['dccs2'][$x])
+								for($x = 0; $x < count($_POST['dbancos']); $x++)
 								{
 									//**** consignacion  BANCARIA*****
-									$cuentapatrimonio1 = buscarcuentapatrimonio($_POST['dccs'][$x]);
-									$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '$cuentapatrimonio1', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '', ".$_POST['dvalores'][$x].", 0, '1', '".$_POST['vigencia']."')";
+									$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$_POST['dbancos'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '', 0, ".round($_POST['dvalores'][$x],2).", '1', '".$_POST['vigencia']."')";
 									mysqli_query($linkbd,$sqlr);
 									//*** Cuenta CAJA **
-									$cuentapatrimonio2 = buscarcuentapatrimonio($_POST['dccs2'][$x]);
-									$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '$cuentapatrimonio2', '".$_POST['dcts2'][$x]."', '".$_POST['dccs2'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos2'][$x]."', '', 0, ".$_POST['dvalores'][$x].", '1', '".$_POST['vigencia']."')";
+									$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$_POST['dbancos2'][$x]."', '".$_POST['dcts2'][$x]."', '".$_POST['dccs2'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos2'][$x]."', '', ".round($_POST['dvalores'][$x],2).", 0, '1', '".$_POST['vigencia']."')";
 									mysqli_query($linkbd,$sqlr);
+									if($_POST['dccs'][$x] != $_POST['dccs2'][$x])
+									{
+										//**** consignacion  BANCARIA*****
+										$cuentapatrimonio1 = buscarcuentapatrimonio($_POST['dccs'][$x]);
+										$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '$cuentapatrimonio1', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '', ".round($_POST['dvalores'][$x],2).", 0, '1', '".$_POST['vigencia']."')";
+										mysqli_query($linkbd,$sqlr);
+										//*** Cuenta CAJA **
+										$cuentapatrimonio2 = buscarcuentapatrimonio($_POST['dccs2'][$x]);
+										$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '$cuentapatrimonio2', '".$_POST['dcts2'][$x]."', '".$_POST['dccs2'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos2'][$x]."', '', 0, ".round($_POST['dvalores'][$x],2).", '1', '".$_POST['vigencia']."')";
+										mysqli_query($linkbd,$sqlr);
+									}
+								}
+								for($x = 0; $x < count($_POST['dbancos']); $x++)
+								{
+									$sqlr="INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov) VALUES ('$idtraslados', '$fechaf','".$_POST['dconsig'][$x]."', '".$_POST['dccs'][$x]."', '".$_POST['dcbs'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs2'][$x]."', '".$_POST['dcbs2'][$x]."', '".$_POST['dcts2'][$x]."', ".$_POST['dvalores'][$x].", 'S','INT','','201')";
+									if (!mysqli_query($linkbd,$sqlr))
+									{
+										echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";
+									}
+									else
+									{
+										echo "
+										<script>
+											document.form2.numero.value = '';
+											document.form2.valor.value = 0;
+											document.form2.oculto.value = 1;
+											despliegamodalm('visible','3','Se ha almacenado los Traslados con Exito');
+										</script>";
+									}
 								}
 							}
-							for($x = 0; $x < count($_POST['dbancos']); $x++)
+							else
 							{
-								$sqlr="INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov) VALUES ('$idtraslados', '$fechaf','".$_POST['dconsig'][$x]."', '".$_POST['dccs'][$x]."', '".$_POST['dcbs'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs2'][$x]."', '".$_POST['dcbs2'][$x]."', '".$_POST['dcts2'][$x]."', ".$_POST['dvalores'][$x].", 'S','INT','','201')";
-								if (!mysqli_query($linkbd,$sqlr))
+								$linkmulti = conectar_Multi($_POST['baseext']);
+								$linkmulti -> set_charset("utf8");
+								$consecsal = selconsecutivomulti('tesotraslados_cab','id_consignacion',$_POST['baseext']);
+								$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$consecsal','10', '$fechaf', '".$_POST['concepto']."', '0', '".$_POST['totalc']."', '".$_POST['totalc']."', '0', '1')";
+								mysqli_query($linkmulti,$sqlr);
+								$idcompsal = mysqli_insert_id($linkmulti);
+								$sqlr = "INSERT INTO tesotraslados_cab (id_comp, fecha, vigencia, estado, concepto, origen) VALUES ('$idcompsal', '$fechaf', '".$_POST['vigencia']."', 'S', '".$_POST['concepto']."','".$_POST['dorigen']."')";
+								mysqli_query($linkmulti ,$sqlr);
+								$idtrasladossal = mysqli_insert_id($linkmulti);
+								for($x = 0; $x < count($_POST['dbancos']); $x++)
 								{
-									echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";
+									$debito = 0;
+									$credito = $_POST['dvalores'][$x];
+									$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$_POST['dbancos'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '',".round($debito, 2).", ".round($credito, 2).", '1', '".$_POST['vigencia']."')";
+									mysqli_query($linkbd,$sqlr);
+									$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$_POST['cuentatraslado']."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '',".round($credito,2).", ".round($debito, 2).", '1', '".$_POST['vigencia']."')";
+									mysqli_query($linkbd,$sqlr);
+									$debito = $_POST['dvalores'][$x];
+									$credito = 0;
+									$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consecsal', '".$_POST['dbancos2'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '',".round($debito, 2).", ".round($credito, 2).", '1', '".$_POST['vigencia']."')";
+									mysqli_query($linkmulti,$sqlr);
+									$sqlct = "SELECT cuentatraslado FROM tesoparametros WHERE estado = 'S'";
+									$resct = mysqli_query($linkmulti,$sqlct);
+									$rowct = mysqli_fetch_row($resct);
+									$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consecsal', '$rowct[0]', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '', ".round($credito, 2).", ".round($debito, 2).", '1', '".$_POST['vigencia']."')";
+									mysqli_query($linkmulti,$sqlr);
 								}
-								else
+								//***************CREACION DE LA TABLA EN CTRASLADOS *********************
+								for($x=0; $x < count($_POST['dbancos']); $x++)
 								{
-									echo "
-									<script>
-										document.form2.numero.value = '';
-										document.form2.valor.value = 0;
-										document.form2.oculto.value = 1;
-										despliegamodalm('visible','3','Se ha almacenado los Traslados con Exito');
-									</script>";
+									$sqlr="INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov) VALUES ('$idtraslados', '$fechaf', '".$_POST['dconsig'][$x]."', '".$_POST['dccs'][$x]."', '".$_POST['dcbs'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs2'][$x]."', '".$_POST['dcbs2'][$x]."', '".$_POST['dcts2'][$x]."', ".round($_POST['dvalores'][$x], 2).", 'S', 'EXT','".$_POST['ddestino'][$x]."','201')";
+									mysqli_query($linkbd,$sqlr);
+									$sqlr="INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov) VALUES ('$idtrasladossal', '$fechaf', '".$_POST['dconsig'][$x]."', '".$_POST['dccs'][$x]."', '".$_POST['dcbs'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs2'][$x]."', '".$_POST['dcbs2'][$x]."', '".$_POST['dcts2'][$x]."', ".round($_POST['dvalores'][$x], 2).", 'S', 'EXT','".$_POST['ddestino'][$x]."','201')";
+									mysqli_query($linkmulti,$sqlr);
 								}
+									echo"<script>despliegamodalm('visible','1','Se ha almacenado los Traslados con Exito');</script>";
 							}
 						}
 						else
 						{
-							$linkmulti = conectar_Multi($_POST['baseext']);
-							$linkmulti -> set_charset("utf8");
-							$consecsal = selconsecutivomulti('tesotraslados_cab','id_consignacion',$_POST['baseext']);
-							$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$consecsal','10', '$fechaf', '".$_POST['concepto']."', '0', '".$_POST['totalc']."', '".$_POST['totalc']."', '0', '1')";
-							mysqli_query($linkmulti,$sqlr);
-							$idcompsal = mysqli_insert_id($linkmulti);
-							$sqlr = "INSERT INTO tesotraslados_cab (id_comp, fecha, vigencia, estado, concepto, origen) VALUES ('$idcompsal', '$fechaf', '".$_POST['vigencia']."', 'S', '".$_POST['concepto']."','".$_POST['dorigen']."')";
-							mysqli_query($linkmulti ,$sqlr);
-							$idtrasladossal = mysqli_insert_id($linkmulti);
-							for($x = 0; $x < count($_POST['dbancos']); $x++)
-							{
-								$debito = 0;
-								$credito = $_POST['dvalores'][$x];
-								$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$_POST['dbancos'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '',$debito, $credito, '1', '".$_POST['vigencia']."')";
-								mysqli_query($linkbd,$sqlr);
-								$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$_POST['cuentatraslado']."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '', $credito, $debito, '1', '".$_POST['vigencia']."')";
-								mysqli_query($linkbd,$sqlr);
-								$debito = $_POST['dvalores'][$x];
-								$credito = 0;
-								$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consecsal', '".$_POST['dbancos2'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '',$debito, $credito, '1', '".$_POST['vigencia']."')";
-								mysqli_query($linkmulti,$sqlr);
-								$sqlct = "SELECT cuentatraslado FROM tesoparametros WHERE estado = 'S'";
-								$resct = mysqli_query($linkmulti,$sqlct);
-								$rowct = mysqli_fetch_row($resct);
-								$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consecsal', '$rowct[0]', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '', $credito, $debito, '1', '".$_POST['vigencia']."')";
-								mysqli_query($linkmulti,$sqlr);
-							}
-							//***************CREACION DE LA TABLA EN CTRASLADOS *********************
-							for($x=0; $x < count($_POST['dbancos']); $x++)
-							{
-								$sqlr="INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov) VALUES ('$idtraslados', '$fechaf', '".$_POST['dconsig'][$x]."', '".$_POST['dccs'][$x]."', '".$_POST['dcbs'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs2'][$x]."', '".$_POST['dcbs2'][$x]."', '".$_POST['dcts2'][$x]."', ".$_POST['dvalores'][$x].", 'S', 'EXT','".$_POST['ddestino'][$x]."','201')";
-								mysqli_query($linkbd,$sqlr);
-								$sqlr="INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov) VALUES ('$idtrasladossal', '$fechaf', '".$_POST['dconsig'][$x]."', '".$_POST['dccs'][$x]."', '".$_POST['dcbs'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs2'][$x]."', '".$_POST['dcbs2'][$x]."', '".$_POST['dcts2'][$x]."', ".$_POST['dvalores'][$x].", 'S', 'EXT','".$_POST['ddestino'][$x]."','201')";
-								mysqli_query($linkmulti,$sqlr);
-							}
-								echo"<script>despliegamodalm('visible','1','Se ha almacenado los Traslados con Exito');</script>";
+							echo "<script>despliegamodalm('visible','2','Ya existe un traslado con este consecutivo ');</script>";
 						}
-					}
-					else
-					{
-						echo "<script>despliegamodalm('visible','2','Ya existe un traslado con este consecutivo ');</script>";
+					}else{
+						echo "<script>despliegamodalm('visible','2','Periodo bloqueado, iforme enviado.');</script>";
 					}
 				}
 			?>
