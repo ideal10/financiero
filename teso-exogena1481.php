@@ -99,7 +99,7 @@
                     if($_POST[oculto])
                     {
 						$vigenciaAnt = $_POST[vigencias]-1;
-						$sqlr="SELECT TB1.tercero,TB2.codigociiu,TB2.ingreso,TB3.industria FROM tesoindustria TB1, tesoindustria_ciiu TB2, tesoindustria_det TB3 WHERE TB1.estado='P' AND TB1.ageliquidado='$vigenciaAnt' AND year(TB1.fecha)='$_POST[vigencias]' AND TB1.id_industria=TB2.id_industria AND TB1.id_industria=TB3.id_industria GROUP BY TB1.tercero";
+						$sqlr="SELECT TB1.tercero,TB2.codigociiu,TB2.ingreso,TB3.industria,TB3.avisos,TB3.bomberil FROM tesoindustria TB1, tesoindustria_ciiu TB2, tesoindustria_det TB3 WHERE TB1.estado='P' AND TB1.ageliquidado='$vigenciaAnt' AND year(TB1.fecha)='$_POST[vigencias]' AND TB1.id_industria=TB2.id_industria AND TB1.id_industria=TB3.id_industria GROUP BY TB1.tercero";
 						$res=mysql_query($sqlr,$linkbd);
 						$talbus=mysql_num_rows($res);
 						echo"
@@ -125,6 +125,8 @@
 								<td class='titulos2'>Ingresos Netos Jurisdicci&oacute;n</td>
 								<td class='titulos2'>Impuesto Industria y Comercio a cargo</td>
 								<td class='titulos2'>Impuesto Industria y Comercio pagado</td>
+								<td class='titulos2'>Avisos y tableros</td>
+								<td class='titulos2'>Bomberil</td>
 							</tr>";
 						$iter='saludo1a';
 						$iter2='saludo2';
@@ -138,8 +140,7 @@
 							$rowf = mysql_fetch_row($resf);
 							
 							echo"
-							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-			onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase;'>
+							<tr class='$iter' style='text-transform:uppercase;'>
 								<td>$rowt[0]</td>
 								<td>$row[0]</td>
 								<td>$rowt[1]</td>
@@ -158,6 +159,8 @@
 								<td>$row[2]</td>
 								<td>$row[3]</td>
 								<td>$row[3]</td>
+								<td>$row[4]</td>
+								<td>$row[5]</td>
 							</tr>
 							";
 							$aux=$iter;

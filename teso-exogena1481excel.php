@@ -19,7 +19,7 @@
     );
 	// Agregar Informacion
 	$vigenciaAnt = $_POST[vigencias]-1;
-	$sqlr="SELECT TB1.tercero,TB2.codigociiu,TB2.ingreso,TB3.industria FROM tesoindustria TB1, tesoindustria_ciiu TB2, tesoindustria_det TB3 WHERE TB1.estado='P' AND TB1.ageliquidado='$vigenciaAnt' AND year(TB1.fecha)='$_POST[vigencias]' AND TB1.id_industria=TB2.id_industria AND TB1.id_industria=TB3.id_industria GROUP BY TB1.tercero";
+	$sqlr="SELECT TB1.tercero,TB2.codigociiu,TB2.ingreso,TB3.industria,TB3.avisos,TB3.bomberil FROM tesoindustria TB1, tesoindustria_ciiu TB2, tesoindustria_det TB3 WHERE TB1.estado='P' AND TB1.ageliquidado='$vigenciaAnt' AND year(TB1.fecha)='$_POST[vigencias]' AND TB1.id_industria=TB2.id_industria AND TB1.id_industria=TB3.id_industria GROUP BY TB1.tercero";
 	$res=mysql_query($sqlr,$linkbd);
 	$xy=3;
 	while ($row = mysql_fetch_row($res)) 
@@ -30,7 +30,7 @@
 		$sqlrf="SELECT depto,mnpio FROM configbasica ";
 		$resf=mysql_query($sqlrf,$linkbd);
 		$rowf = mysql_fetch_row($resf);
-		$filbor="A".$xy.":R".$xy;
+		$filbor="A".$xy.":T".$xy;
 		$objPHPExcel-> getActiveSheet ()
         -> getStyle ($filbor)
 		-> getFont ()
@@ -58,7 +58,9 @@
 		->setCellValueExplicit ("O".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("P".$xy, "$row[2]", PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("Q".$xy, "$row[3]", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("R".$xy, "$row[3]", PHPExcel_Cell_DataType :: TYPE_STRING);
+		->setCellValueExplicit ("R".$xy, "$row[3]", PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("S".$xy, "$row[4]", PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("T".$xy, "$row[5]", PHPExcel_Cell_DataType :: TYPE_STRING);
 		$xy++;
 	}
 	// Renombrar Hoja
