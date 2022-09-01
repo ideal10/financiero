@@ -104,7 +104,7 @@
 								$tpensionemp = $rowtp[26];
 								if($_POST['varfin'] == 'SI'){
 									$sqld = "DELETE FROM humnomina_saludpension WHERE id_nom = '".$_POST['varini']."'";
-									$resd = mysqli_query($linkbd,$sqld);
+										mysqli_query($linkbd,$sqld);
 								}
 								$sqlrg = "SELECT * FROM humnomina WHERE id_nom = '".$_POST['varini']."'";
 								$respg = mysqli_query($linkbd,$sqlrg);

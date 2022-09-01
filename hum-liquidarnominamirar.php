@@ -227,7 +227,8 @@
 						$iter2='zebra2';
 						$con=1;
 						$numtervar="";
-							$sqlrt="SELECT * FROM humnomina_det WHERE id_nom='".$_POST['idcomp']."' ORDER BY idfuncionario, tipopago";
+							//$sqlrt="SELECT * FROM humnomina_det WHERE id_nom='".$_POST['idcomp']."' ORDER BY idfuncionario, tipopago";
+							$sqlrt="SELECT * FROM humnomina_det WHERE id_nom='".$_POST['idcomp']."' ORDER BY cedulanit, tipopago";
 							$respt = mysqli_query($linkbd,$sqlrt);
 	 						while ($rowt = mysqli_fetch_row($respt)) 
 							{
@@ -420,6 +421,7 @@
 								$listadiaslaborados[] = $rowt[3];
 								$listatipopago[] = $rowt[36];
 								$ultimocc=$rowt[1];
+								$ultimocodfun=$rowt[38];
 							}
 							$sqlnet = "SELECT SUM(devendias),SUM(auxalim),SUM(auxtran),SUM(valhorex),SUM(totaldev),SUM(ibc),SUM(basepara), SUM(basearp),SUM(arp),SUM(salud),SUM(saludemp),SUM(totalsalud),SUM(pension),SUM(pensionemp),SUM(totalpension),SUM(fondosolid),SUM(retefte), SUM(otrasdeduc), SUM(totaldeduc), SUM(netopagar), SUM(cajacf), SUM(sena), SUM(icbf), SUM(instecnicos), SUM(esap) FROM humnomina_det WHERE id_nom='".$_POST['idcomp']."' AND cedulanit='$ultimocc'";
 							$resnet = mysqli_query($linkbd,$sqlnet);
