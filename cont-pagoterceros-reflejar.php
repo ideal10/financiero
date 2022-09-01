@@ -495,7 +495,7 @@
 							}
 							$vcont = '';
 							if(substr($_POST['mdndescuentos'][$x],0,1)=='R'){
-								$sqlr="select *from tesoretenciones_det,tesoretenciones where tesoretenciones.id='".$_POST['ddescuentos'][$x]."'  and tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.destino != 'M'";
+								$sqlr="select *from tesoretenciones_det,tesoretenciones where tesoretenciones.id='".$_POST['ddescuentos'][$x]."'  and tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones_det.destino != 'M'";
 								$res2 = mysqli_query($linkbd_v7, $sqlr);	
 								while($row2 = mysqli_fetch_row($res2)){
 									$rest=substr($row2[6],-2);
