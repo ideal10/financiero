@@ -24,13 +24,15 @@
 	$xy=3;
 	while ($row = mysql_fetch_row($res)) 
 	{
-		$sqlrt="SELECT tipodoc,apellido1,apellido2,nombre1,nombre2,razonsocial,direccion,depto,mnpio FROM terceros WHERE cedulanit='$row[0]'";
+		$sqlrt="SELECT tipodoc,apellido1,apellido2,nombre1,nombre2,razonsocial,direccion,depto,mnpio,telefono,celular,email FROM terceros WHERE cedulanit='$row[0]'";
 		$rest=mysql_query($sqlrt,$linkbd);
 		$rowt = mysql_fetch_row($rest);
+		if($rowt[11] != ''){$telefono = $rowt[10];}
+		else {$telefono = $rowt[9];}
 		$sqlrf="SELECT depto,mnpio FROM configbasica ";
 		$resf=mysql_query($sqlrf,$linkbd);
 		$rowf = mysql_fetch_row($resf);
-		$filbor="A".$xy.":T".$xy;
+		$filbor="A".$xy.":V".$xy;
 		$objPHPExcel-> getActiveSheet ()
         -> getStyle ($filbor)
 		-> getFont ()
@@ -60,7 +62,9 @@
 		->setCellValueExplicit ("Q".$xy, "$row[3]", PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("R".$xy, "$row[3]", PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("S".$xy, "$row[4]", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("T".$xy, "$row[5]", PHPExcel_Cell_DataType :: TYPE_STRING);
+		->setCellValueExplicit ("T".$xy, "$row[5]", PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("U".$xy, "$telefono", PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("V".$xy, utf8_encode($rowt[11]), PHPExcel_Cell_DataType :: TYPE_STRING);
 		$xy++;
 	}
 	// Renombrar Hoja

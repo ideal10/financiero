@@ -127,18 +127,21 @@
 								<td class='titulos2'>Impuesto Industria y Comercio pagado</td>
 								<td class='titulos2'>Avisos y tableros</td>
 								<td class='titulos2'>Bomberil</td>
+								<td class='titulos2'>Telefono</td>
+								<td class='titulos2'>correo</td>
 							</tr>";
 						$iter='saludo1a';
 						$iter2='saludo2';
 						while ($row = mysql_fetch_row($res)) 
 						{
-							$sqlrt="SELECT tipodoc,apellido1,apellido2,nombre1,nombre2,razonsocial,direccion,depto,mnpio FROM terceros WHERE cedulanit='$row[0]'";
+							$sqlrt="SELECT tipodoc,apellido1,apellido2,nombre1,nombre2,razonsocial,direccion,depto,mnpio,telefono,celular,email FROM terceros WHERE cedulanit='$row[0]'";
 							$rest=mysql_query($sqlrt,$linkbd);
 							$rowt = mysql_fetch_row($rest);
 							$sqlrf="SELECT depto,mnpio FROM configbasica ";
 							$resf=mysql_query($sqlrf,$linkbd);
 							$rowf = mysql_fetch_row($resf);
-							
+							if($rowt[11] != ''){$telefono = $rowt[10];}
+							else {$telefono = $rowt[9];}
 							echo"
 							<tr class='$iter' style='text-transform:uppercase;'>
 								<td>$rowt[0]</td>
@@ -161,6 +164,8 @@
 								<td>$row[3]</td>
 								<td>$row[4]</td>
 								<td>$row[5]</td>
+								<td>$telefono</td>
+								<td>$rowt[11]</td>
 							</tr>
 							";
 							$aux=$iter;
