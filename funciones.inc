@@ -1465,43 +1465,29 @@
 		$nombre = $valor2;
 		return $nombre;
 	}
-
-function buscaservicioccpetgastos($cuenta)
-{
-	$conexion = conectar_v7();
-
-	$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
-	$sqlr = "select titulo from ccpetservicios where grupo='$cuenta'";
-
-	$res = mysqli_query($conexion,$sqlr);
-
-	while($r=mysqli_fetch_row($res))
-	{
-		$valor2=$r[0];
+	function buscaservicioccpetgastos($cuenta){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr = "select titulo from ccpetservicios where grupo='$cuenta'";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			$valor2 = $r[0];
+		}
+		$nombre = $valor2;
+		return $nombre;
 	}
-
-	$nombre=@$valor2;
-
-	return $nombre;
-}
-function buscaproductoccpetgastos($cuenta)
-{
-	$conexion = conectar_v7();
-
-	$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
-	$sqlr = "select titulo from ccpetbienestransportables where grupo='$cuenta'";
-
-	$res  =mysqli_query($conexion,$sqlr);
-
-	while($r=mysqli_fetch_row($res))
+	function buscaproductoccpetgastos($cuenta)
 	{
-		$valor2=$r[0];
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr = "select titulo from ccpetbienestransportables where grupo='$cuenta'";
+		$res  = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			$valor2=$r[0];
+		}
+		$nombre = $valor2;
+		return $nombre;
 	}
-
-	$nombre=@$valor2;
-
-	return $nombre;
-}
 function buscacuentaccpetgastos($cuenta)
 {
 	$conexion = conectar_v7();

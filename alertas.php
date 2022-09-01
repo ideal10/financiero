@@ -130,7 +130,9 @@
 				document.form2.action = "";
 				document.form2.target = "";
 			}
-			function reiniciar(){document.formula.submit();}
+			function reiniciar(){
+				document.formula.submit();
+			}
 			function revisarusuarioactivo(){
 				var usuario = "<?php $banusuario = $_SESSION['cedulausu'];echo $banusuario; ?>";
 				if (usuario==""){
