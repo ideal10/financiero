@@ -245,7 +245,7 @@
 				$res = mysqli_query($linkbd,$sqlr);
 				$_POST['agregadet']='';
 				$cont=0;
-				while ($row=mysqli_fetch_assoc($res)){	
+				while ($row = mysqli_fetch_assoc($res)){	
 					$_POST['dtipoGasto'][$cont] = $row['tipo_gasto'];
 					$sqlSeccionPresupuestal = "SELECT nombre FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = '$row[seccion_presupuestal]'";
 					$resSeccionPresupuestal = mysqli_query($linkbd,$sqlSeccionPresupuestal);
@@ -453,17 +453,28 @@
 						</tr>";
 						if($_POST['oculto'] == '2')
 						{
-							$sqlr = "UPDATE ccpetcdp SET objeto = '$_POST[objeto]' WHERE vigencia = '$_POST[vigencia]' AND consvigencia = '$_POST[idcomp]' AND tipo_mov = '$_POST[tipomov]'";
+							$sqlr = "UPDATE ccpetcdp SET objeto = '".$_POST['objeto']."' WHERE vigencia = '".$_POST['vigencia']."' AND consvigencia = '".$_POST['idcomp']."' AND tipo_mov = '".$_POST['tipomov']."'";
 							mysqli_query($linkbd, $sqlr);
 						}
 						if($_POST['oculto'] == '3')
 						{
-							$sqlr = "UPDATE ccpetcdp SET estado = 'N' WHERE vigencia = '$_POST[vigencia]' AND consvigencia = '$_POST[idcomp]' AND tipo_mov = '$_POST[tipomov]'";
+							$sqlr = "UPDATE ccpetcdp SET estado = 'N' WHERE vigencia = '".$_POST['vigencia']."' AND consvigencia = '".$_POST['idcomp']."' AND tipo_mov = '".$_POST['tipomov']."'";
 							if(!mysqli_query($linkbd, $sqlr)){
 								echo"<script>Swal.fire('No se pudo anular', '', 'error');</script>
 								";
 							}else{
+								$sqldet = "UPDATE ccpetcdp_detalle SET valor = '0' WHERE vigencia = '".$_POST['vigencia']."' AND consvigencia = '".$_POST['idcomp']."'";
+								mysqli_query($linkbd, $sqldet);
 								cargartrazas('presu', 'ccpetcdp', 'anular', $_POST['idcomp'], '0', '0', $_POST['vigencia'], $_POST['obanular'], $sqlr);
+								cargartrazas('presu', 'ccpetcdp_detalle', 'anular', $_POST['idcomp'], '0', '0', $_POST['vigencia'], $_POST['obanular'], $sqldet);
+								$sqlunion = "SELECT nomina FROM hum_nom_cdp_rp WHERE vigencia = '$vigusu' AND cdp = '".$_POST['idcomp']."'";
+								$resunion = mysqli_query($linkbd, $sqldet);
+								$rowunion = mysqli_num_rows($resunion);
+								if($rowunion[0] != ''){
+									$sqluni = "UPDATE hum_nom_cdp_rp SET cdp = '0' WHERE nomina = '$rowunion[0]'";
+									mysqli_query($linkbd, $sqluni);
+									cargartrazas('hum', 'hum_nom_cdp_rp', 'anular', $rowunion[0], '0', '0', $_POST['vigencia'], $_POST['obanular'], $sqldet);
+								}
 								echo"
 								<script>
 									Swal.fire({
