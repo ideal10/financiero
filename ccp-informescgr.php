@@ -1131,7 +1131,7 @@
 							$_POST['nombrearchivo'] = $namearch;
 
 							$Descriptor1 = fopen($namearch,"w+"); 
-                            fputs($Descriptor1,"Anio_reporte| Vigencia| NIT_Entidad_reportante| Nombre_Entidad_reportante| Codigo_Presupuestal| Macro_campo_nivel_agregado| Nombre_Rubro| Presupuesto_Inicial| Adiciones_del_periodo| Adiciones_Acumuladas| Reducciones_del_periodo| Reducciones_Acumuladas|Creditos|Contra_creditos|Apropiacion_definitiva|Reconocimientos_del_periodo|Reconocimientos_acumulados|Recaudos_del_periodo|Recaudos_Acumulados|Porcentaje_Ejecucion|Fecha_reporte\r\n");
+                            fputs($Descriptor1,"Anio_reporte| Vigencia| NIT_Entidad_reportante| Nombre_Entidad_reportante| Codigo_Presupuestal| Macro_campo_nivel_agregado| Nombre_Rubro| Presupuesto_Inicial| Adiciones_del_periodo| Adiciones_Acumuladas| Reducciones_del_periodo| Reducciones_Acumuladas|Apropiacion_definitiva|Reconocimientos_del_periodo|Reconocimientos_acumulados|Recaudos_del_periodo|Recaudos_Acumulados|Fecha_reporte\r\n");
 
 							echo "<table class='inicio' align='center' width='80%'>
 									<tr>
@@ -1150,14 +1150,11 @@
 										<td class='titulos2'>Adiciones_Acumuladas</td>
 										<td class='titulos2'>Reducciones_del_periodo</td>
 										<td class='titulos2'>Reducciones_Acumuladas</td>
-										<td class='titulos2'>Creditos</td>
-										<td class='titulos2'>Contra_creditos</td>
 										<td class='titulos2'>Apropiacion_definitiva</td>
 										<td class='titulos2'>Reconocimientos_del_periodo</td>
 										<td class='titulos2'>Reconocimientos_acumulados</td>
 										<td class='titulos2'>Recaudos_del_periodo</td>
 										<td class='titulos2'>Recaudos_Acumulados</td>
-										<td class='titulos2'>Porcentaje_Ejecucion</td>
 										<td class='titulos2'>Fecha_reporte</td>
 									</tr>";	
                             
@@ -1276,23 +1273,20 @@
 											<td>$numeroCuenta</td>								
 											<td>DA</td>								
 											<td>".str_replace(","," ",$nombreCuenta)."</td>			
-											<td>$presupuestoInicial</td>										
-											<td>$adicion</td>					
-											<td>$adicion</td>							
-											<td>$reduccion</td>								
-											<td>$reduccion</td>						
-											<td>0</td>	 							
-											<td>0</td>								
-											<td>$presupuestoDefinitivo</td>								
-											<td>$recaudoPorCuenta</td>							
-											<td>$recaudoPorCuenta</td>									
-											<td>$recaudoPorCuenta</td>							
-											<td>$totalRecaudo</td>								
-											<td>$enEjecucion</td>								
+											<td>".str_replace(".", ",", round($presupuestoInicial,2))."</td>										
+											<td>".str_replace(".", ",", round($adicion,2))."</td>					
+											<td>".str_replace(".", ",", round($adicion,2))."</td>							
+											<td>".str_replace(".", ",", round($reduccion,2))."</td>								
+											<td>".str_replace(".", ",", round($reduccion,2))."</td>							
+											<td>".str_replace(".", ",", round($presupuestoDefinitivo,2))."</td>								
+											<td>".str_replace(".", ",", round($recaudoPorCuenta,2))."</td>							
+											<td>".str_replace(".", ",", round($recaudoPorCuenta,2))."</td>									
+											<td>".str_replace(".", ",", round($recaudoPorCuenta,2))."</td>							
+											<td>".str_replace(".", ",", round($totalRecaudo,2))."</td>						
 											<td>$fechaf</td>								
 										</tr>";
 
-									fputs($Descriptor1,$vigencia."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$numeroCuenta."|DA|".str_replace("|"," ",$nombreCuenta)."|".$presupuestoInicial."|".$adicion."|".$adicion."|".$reduccion."|".$reduccion."|0|0|".$presupuestoDefinitivo."|".$recaudoPorCuenta."|".$recaudoPorCuenta."|".$recaudoPorCuenta."|".$totalRecaudo."|".$enEjecucion."|".$fechaf."\r\n");
+									fputs($Descriptor1,$vigencia."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$numeroCuenta."|DA|".str_replace("|"," ",$nombreCuenta)."|".str_replace(".", ",", round($presupuestoInicial,2))."|".str_replace(".", ",", round($adicion,2))."|".str_replace(".", ",", round($adicion,2))."|".str_replace(".", ",", round($reduccion,2))."|".str_replace(".", ",", round($reduccion,2))."|".str_replace(".", ",", round($presupuestoDefinitivo,2))."|".str_replace(".", ",", round($recaudoPorCuenta,2))."|".str_replace(".", ",", round($recaudoPorCuenta,2))."|".str_replace(".", ",", round($recaudoPorCuenta,2))."|".str_replace(".", ",", round($totalRecaudo,2))."|".$fechaf."\r\n");
 				
 									$con+=1;
 									$aux=$iter;
