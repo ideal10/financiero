@@ -272,7 +272,7 @@
 					$_POST['dvalor'][$cont] = $row['valor'];
 					$cont++;
 				}
-				$sqlrp = "SELECT valor FROM ccpetrp WHERE estado <> 'R' AND tipo_mov = '201' AND vigencia = '$vigusu' AND idcdp = '".$_POST['ncomp']."'";
+				$sqlrp = "SELECT valor FROM ccpetrp WHERE estado <> 'R' AND estado <> 'N' AND tipo_mov = '201' AND vigencia = '$vigusu' AND idcdp = '".$_POST['ncomp']."'";
 				$resrp = mysqli_query($linkbd,$sqlrp);
 				$_POST['numrp'] = mysqli_num_rows($resrp);
 			}
