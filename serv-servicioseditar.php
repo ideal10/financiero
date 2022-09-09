@@ -156,7 +156,7 @@
 				}
 			}
 			
-			function despliegamodal2(_valor)
+			function despliegamodal2(_valor, tipo)
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
 				if(_valor=="hidden")
@@ -165,7 +165,45 @@
 				}
 				else 
 				{
-					document.getElementById('ventana2').src="cuentasppto-ventana1.php?ti=1";
+					if (tipo == 'cuenta') {
+						
+						document.getElementById('ventana2').src="serv-cuentasppto.php?ti=1";
+					}
+
+					if (tipo == 'fuente') {
+
+						var cuentaPres = document.getElementById('cuenta').value;
+
+						if (cuentaPres != '') {
+							document.getElementById('ventana2').src="fuentes-ventana1.php?cuenta=" + cuentaPres;
+						}
+						else {
+							parent.despliegamodal2("hidden");
+							Swal.fire("Error", "Debes seleccionar primero la cuenta", "error");
+						}
+					}
+				}
+			}
+
+			function buscacta(e)
+			{
+				if (document.form2.cuenta.value!="")
+				{
+					document.form2.bc.value='1';
+					document.form2.submit();
+				}
+			}
+
+			function despliegamodal4(_valor)
+			{
+				document.getElementById("bgventanamodal2").style.visibility=_valor;
+				if(_valor=="hidden")
+				{
+					document.getElementById('ventana2').src="";
+				}
+				else 
+				{
+					document.getElementById('ventana2').src="servicios-ventana.php";
 				}
 			}
 		</script>
@@ -238,6 +276,34 @@
 					$_POST['interesMoratorio'] = $row[14];
 					$_POST['onoffswitch'] = $row[15];
 					$_POST['tarifaMedidor'] = $row[16];
+					$_POST['cuenta'] = $row[17];
+					$_POST['fuente'] = $row[18];
+					$_POST['clasificadorServicios'] = $row[19];
+
+					if ($row[17] != '') {
+
+						$sqlCuenta = "SELECT nombre FROM cuentasingresosccpet WHERE codigo = '$row[17]'";
+						$rowCuenta = mysqli_fetch_row(mysqli_query($linkbd, $sqlCuenta));
+
+						$_POST['nombreCuenta'] = $rowCuenta[0];
+					}
+
+					if ($row[18] != '') {
+
+						$sqlFuente = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$row[18]'";
+						$rowFuente = mysqli_fetch_row(mysqli_query($linkbd, $sqlFuente));
+
+						$_POST['nfuente'] = $rowFuente[0];
+					}
+
+					if ($row[19] != '') {
+
+						$sqlProductoServicio = "SELECT titulo FROM ccpetservicios WHERE grupo = '$row[19]' ";
+						$rowProductoServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlProductoServicio));
+
+						$_POST['nclasificadorServicios'] = $rowProductoServicio[0];
+
+					}
 				}
 			?>
 			
@@ -595,6 +661,65 @@
 				</tr>
 			</table>
 
+			<table class="inicio ancho">
+				<tr style="text-align: center;">
+					<td class="titulos" colspan="4">.: Presupuesto</td>
+				</tr>
+				
+				<tr>
+					<td class="tamano01" style="width:10%;">Cuenta:</td>
+
+					<td style="width:15%;">
+						<input type="text" name="cuenta" id="cuenta" value="<?php echo @ $_POST['cuenta'];?>" style="text-align:center; width:100%;" class="colordobleclik" ondblclick="despliegamodal2('visible', 'cuenta')" onBlur="buscacta(event)"/>
+					</td>
+
+					<td colspan="2">
+						<input type="text" name="nombreCuenta" id="nombreCuenta" value="<?php echo @ $_POST['nombreCuenta'];?>" style="width:100%;" readonly>
+					</td>
+				</tr>
+
+				<tr>
+					<td class="tamano01" style="width:10%;">Fuente:</td>
+
+					<td style="width:15%;">
+						<input type="text" name="fuente" id="fuente" value="<?php echo @ $_POST['fuente'];?>" style="text-align:center; width:100%;" class="colordobleclik" ondblclick="despliegamodal2('visible', 'fuente')" />
+					</td>
+
+					<td colspan="2">
+						<input type="text" name="nfuente" id="nfuente" value="<?php echo @ $_POST['nfuente'];?>" style="width:100%;" readonly>
+					</td>
+				</tr>
+
+				<?php
+					$buscarClasificador = '';
+					$sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '".$_POST['cuenta']."' ";
+					$resp = mysqli_query($linkbd, $sqlr);
+					$row = mysqli_fetch_row($resp);
+
+					if($row[0] == '3')
+					{		
+						$buscarClasificador = '3';
+					}
+
+					if($buscarClasificador == '3')
+					{
+				?>
+						<tr>
+							<td class="tamano01" style="width:10%;">Servicios: </td> 
+
+							<td style="width:15%;">
+								<input type="text" id="clasificadorServicios" name="clasificadorServicios" style="text-align:center; width:100%;" value="<?php echo $_POST['clasificadorServicios']?>" class="colordobleclik" ondblclick="despliegamodal4('visible');">
+							</td>
+
+							<td>
+								<input type="text" name="nclasificadorServicios" id="nclasificadorServicios" style="width:100%;" value="<?php echo $_POST['nclasificadorServicios']?>"  readonly>
+							</td>
+						</tr>
+				<?php
+					}
+				?>
+			</table>
+
 			<input type="hidden" name="maximo" id="maximo" value="<?php echo @ $_POST['maximo']?>"/>
 			<input type="hidden" name="minimo" id="minimo" value="<?php echo @ $_POST['minimo']?>"/>
 			<input type="hidden" name="bc" id="bc" value=""/>
@@ -619,7 +744,7 @@
 						$tarifaMedidor = 'S';
 					}
 
-					$queryServicio = "UPDATE srvservicios SET nombre = '$_POST[nomban]', cc = '$_POST[cc]', unidad_medida = '$_POST[tipoUnidad]', estado = '$valest', cargo_fijo_u = '$_POST[cargoFijoU]', cargo_fijo_r = '$_POST[cargoFijoR]', consumo_u = '$_POST[consumoU]', consumo_r = '$_POST[consumoR]', subsidio_cf_u = '$_POST[subsidioCFU]', subsidio_cf_r = '$_POST[subsidioCFR]', subsidio_cs_u = '$_POST[subsidioCSU]', subsidio_cs_r = '$_POST[subsidioCSR]', contribucion_u = '$_POST[contribucionU]', contribucion_r = '$_POST[contribucionR]', interes_moratorio = '$_POST[interesMoratorio]', tarifa_medidor = '$tarifaMedidor' WHERE id = '$_GET[idban]'";
+					$queryServicio = "UPDATE srvservicios SET nombre = '$_POST[nomban]', cc = '$_POST[cc]', unidad_medida = '$_POST[tipoUnidad]', estado = '$valest', cargo_fijo_u = '$_POST[cargoFijoU]', cargo_fijo_r = '$_POST[cargoFijoR]', consumo_u = '$_POST[consumoU]', consumo_r = '$_POST[consumoR]', subsidio_cf_u = '$_POST[subsidioCFU]', subsidio_cf_r = '$_POST[subsidioCFR]', subsidio_cs_u = '$_POST[subsidioCSU]', subsidio_cs_r = '$_POST[subsidioCSR]', contribucion_u = '$_POST[contribucionU]', contribucion_r = '$_POST[contribucionR]', interes_moratorio = '$_POST[interesMoratorio]', tarifa_medidor = '$tarifaMedidor', cuenta = '$_POST[cuenta]', fuente = '$_POST[fuente]', productoservicio = '$_POST[clasificadorServicios]' WHERE id = '$_GET[idban]'";
 					if (mysqli_query($linkbd,$queryServicio))
 					{
 						echo "
