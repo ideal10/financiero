@@ -151,7 +151,7 @@
 		$total = $totreccaja+$totsinreccaja + $totingssf + $totnotasban + $totrecatrans + $totrecatransgr + $totretencionEgre + $totsuperavit + $totretencionOrden + $totsp + $totrsp + $totregalias + $totreservas + $totingresopresupuesto + $valorRecaudadoEntidadExterna;
 		return $total;
 	}
-	function generaRecaudoCcpet($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2, $fuente = '%', $productoServicio = '%',  $medioPagoTranferencia = '', $seccion_presupuestal = '%'){
+	function generaRecaudoCcpet($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2, $fuente = '%', $productoServicio = '%',  $medioPagoTranferencia = '%', $seccion_presupuestal = '%'){
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
 		$totregalias = 0;
@@ -250,7 +250,7 @@
 
 		/////////////////////////////////////////
 		
-		$querySrv = "SELECT SUM(prc.valor_pago) FROM srv_recaudo_factura prc,srv_recaudo_factura trc WHERE prc.cuenta LIKE '$cuenta%' AND prc.vigencia=$vigencia AND trc.codigo_recaudo=prc.codigo_recaudo AND NOT(trc.estado='REVERSADO') AND trc.fecha_recaudo between '$fechaf' AND '$fechaf2' AND prc.fuente LIKE '$fuente' AND prc.producto_servicio LIKE '$productoServicio' AND prc.seccion_presupuestal LIKE '$seccion_presupuestal' AND prc.medio_pago LIKE '$medioPagoTranferencia'";
+		$querySrv = "SELECT SUM(prc.valor) FROM srv_recaudo_factura_ppto prc,srv_recaudo_factura trc WHERE prc.cuenta LIKE '$cuenta%' AND prc.vigencia=$vigencia AND trc.codigo_recaudo=prc.codigo_recaudo AND NOT(trc.estado='REVERSADO') AND trc.fecha_recaudo between '$fechaf' AND '$fechaf2' AND prc.fuente LIKE '$fuente' AND prc.producto_servicio LIKE '$productoServicio' AND prc.seccion_presupuestal LIKE '$seccion_presupuestal' AND prc.medio_pago LIKE '$medioPagoTranferencia'";
 		$resultSrv = mysqli_query($linkbd, $querySrv);
 		$rowSrv = mysqli_fetch_row($resultSrv);
 		$totRecaudoSrv = $rowSrv[0];
