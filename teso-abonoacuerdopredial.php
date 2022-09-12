@@ -636,7 +636,7 @@
 					$vigAcuerdo = $fecha[3];
 					$bloq = bloqueos($_SESSION['cedulausu'],$fechaf);	
 					if($bloq >= 1){
-						$sqlblfecha = "SELECT fecha FROM tesoabono WHERE tipomovimiento = 201 ORDER BY id_abono DESC LIMIT 1;";
+						$sqlblfecha = "SELECT fecha FROM tesoabono WHERE tipomovimiento = 201 AND estado = 'S' ORDER BY id_abono DESC LIMIT 1;";
 						$resblfecha = mysqli_query($linkbd,$sqlblfecha);
 						$rowblfecha = mysqli_fetch_row($resblfecha);
 						$fechamin = date('Ymd',strtotime($rowblfecha[0]));
