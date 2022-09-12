@@ -619,64 +619,82 @@
 				$res=mysql_query($sqlr);
 				$row=mysql_fetch_row($res);
 				$_POST[codigo]=$consec=selconsecutivo('actidepactivo_cab','id_dep');
-				$lastday = mktime (0,0,0,$_POST[periodo],1,$_POST[vigdep]);
-				$ultdiadep=$_POST[vigdep]."-".$_POST[periodo]."-01";
-				$sq="insert into actidepactivo_cab (id_dep,mes,vigencia,fecha,estado,tipo_mov) values ($consec,$_POST[periodo],$_POST[vigdep],'$fechaf','S',201)";
-				mysql_query($sq,$linkbd);
-				$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,78,'$fechaf','DEPRECIACION ACTIVOS MES ".strtoupper(strftime("%B",$lastday))."',0,0,0,0,'1')";
-				mysql_query($sqlr,$linkbd);
-				$idcomp=mysql_insert_id();
-				$total=0;
-				for($x=0;$x<count($_POST[dplaca]);$x++)
-				{
-					$tipo=substr($_POST[dplaca][$x],0,6);
-					$sqlr="SELECT * FROM acti_depreciacionactivos_det WHERE tipo='$tipo'";
-					$res=mysql_query($sqlr,$linkbd);
-					$row=mysql_fetch_assoc($res);
-					if($row["cuenta_debito"]!='')
+
+				$sqlValidacion = "SELECT fecha FROM actidepactivo_cab WHERE id_dep = $consec-1";
+				$resValidacion = mysql_query($sqlValidacion,$linkbd);
+				$rowValidacion = mysql_fetch_row($resValidacion);
+
+				if ($rowValidacion[0] == '') {
+					$rowValidacion[0] == $fechaf;
+				}
+
+				if ($fechaf >= $rowValidacion[0]) {
+
+					$lastday = mktime (0,0,0,$_POST[periodo],1,$_POST[vigdep]);
+					$ultdiadep=$_POST[vigdep]."-".$_POST[periodo]."-01";
+					$sq="insert into actidepactivo_cab (id_dep,mes,vigencia,fecha,estado,tipo_mov) values ($consec,$_POST[periodo],$_POST[vigdep],'$fechaf','S',201)";
+					mysql_query($sq,$linkbd);
+					$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,78,'$fechaf','DEPRECIACION ACTIVOS MES ".strtoupper(strftime("%B",$lastday))."',0,0,0,0,'1')";
+					mysql_query($sqlr,$linkbd);
+					$idcomp=mysql_insert_id();
+					$total=0;
+					for($x=0;$x<count($_POST[dplaca]);$x++)
 					{
-						$sql="update acticrearact_det set fechact='$ultdiadep' where placa = '".$_POST[dplaca][$x]."'";
-						mysql_query($sql,$linkbd);
-						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('78 $consec','".$row['cuenta_debito']."','$tercero','".$_POST[dcc][$x]."' , '".$_POST[dplaca][$x].$_POST[dnombre][$x]."','','".$_POST[dvalmen][$x]."','0','1','$_POST[vigdep]','78','$consec','".$_POST[dplaca][$x]."')";
-						mysql_query($sqlr,$linkbd);
-						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('78 $consec','".$row['cuenta_credito']."','$tercero','".$_POST[dcc][$x]."' , '".$_POST[dplaca][$x]."-".$_POST[dnombre][$x]."','','0','".$_POST[dvalmen][$x]."','1','$_POST[vigdep]','78','$consec','".$_POST[dplaca][$x]."')";
-						mysql_query($sqlr,$linkbd);
+						$tipo=substr($_POST[dplaca][$x],0,6);
+						$sqlr="SELECT * FROM acti_depreciacionactivos_det WHERE tipo='$tipo'";
+						$res=mysql_query($sqlr,$linkbd);
+						$row=mysql_fetch_assoc($res);
+						if($row["cuenta_debito"]!='')
+						{
+							$sql="update acticrearact_det set fechact='$ultdiadep' where placa = '".$_POST[dplaca][$x]."'";
+							mysql_query($sql,$linkbd);
+							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('78 $consec','".$row['cuenta_debito']."','$tercero','".$_POST[dcc][$x]."' , '".$_POST[dplaca][$x].$_POST[dnombre][$x]."','','".$_POST[dvalmen][$x]."','0','1','$_POST[vigdep]','78','$consec','".$_POST[dplaca][$x]."')";
+							mysql_query($sqlr,$linkbd);
+							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('78 $consec','".$row['cuenta_credito']."','$tercero','".$_POST[dcc][$x]."' , '".$_POST[dplaca][$x]."-".$_POST[dnombre][$x]."','','0','".$_POST[dvalmen][$x]."','1','$_POST[vigdep]','78','$consec','".$_POST[dplaca][$x]."')";
+							mysql_query($sqlr,$linkbd);
+						}
+						$sq="insert into actidepactivo_det (id_dep,vigencia,mes,placa,fechact,nombre,clase,grupo,tipo,valor,valord,valorad,valdep, estado,tipo_mov) values ('$consec','$_POST[vigdep]','$_POST[periodo]','".$_POST[dplaca][$x]."','".$_POST[dfecact][$x]."','".$_POST[dnombre][$x]."','".$_POST[dclase][$x]."','".$_POST[dgrupo][$x]."','".$_POST[dtipop][$x]."','".$_POST[dvalact][$x]."','".$_POST[dvaldep][$x]."','".$_POST[dvalx][$x]."','".$_POST[dvalmen][$x]."','S',201)";
+						if(!mysql_query($sq,$linkbd))
+						{
+							$cuentanp[]=$_POST[dplaca][$x];
+						}
+						
 					}
-					$sq="insert into actidepactivo_det (id_dep,vigencia,mes,placa,fechact,nombre,clase,grupo,tipo,valor,valord,valorad,valdep, estado,tipo_mov) values ('$consec','$_POST[vigdep]','$_POST[periodo]','".$_POST[dplaca][$x]."','".$_POST[dfecact][$x]."','".$_POST[dnombre][$x]."','".$_POST[dclase][$x]."','".$_POST[dgrupo][$x]."','".$_POST[dtipop][$x]."','".$_POST[dvalact][$x]."','".$_POST[dvaldep][$x]."','".$_POST[dvalx][$x]."','".$_POST[dvalmen][$x]."','S',201)";
-					if(!mysql_query($sq,$linkbd))
+					if(count($cuentanp)<1)
 					{
-						$cuentanp[]=$_POST[dplaca][$x];
+						echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
+						echo "<script>funcionmensaje();</script>";
 					}
 					
+					//$total=array_sum($k[1]); 	  
+					//
+					//echo "t:".$total;
+					// $sqlr="insert into actidepactivo_cab (`id_dep`, `age`, `mes`, `fecha`, `valordep`, `estado`) values ($consec,'$_POST[vigdep]','$_POST[periodo]','$_POST[fecha]',,)";			
+					/*$_POST[valor]=str_replace(".","",$_POST[valor]);
+					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+					$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechact],$fecha);
+					$fechafact=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+					$nmesesdep=$_POST[agedep]/12;
+					$vmendep=$_POST[valor]/$nmesesdep;
+					$sqlr="insert into actidepactivo (`placa`, age, `mes`,  `fecha`, `valordep`, `estado`) values ('$_POST[consecutivo]','$_POST[placa]', '$_POST[nombre]', '$_POST[referencia]','$_POST[modelo]','$_POST[serial]', '$_POST[unimed]','$fechaf', '$fechafact','$_POST[clasificacion]','$_POST[origen]','$_POST[area]','$_POST[ubicacion]','$_POST[grupo]','$_POST[cc]',$_POST[valor],$nmesesdep,0,$nmesesdep,$_POST[valor],$_POST[valor],$vmendep,'S')";
+					echo $sqlr;
+					if(!mysql_query($sqlr,$linkbd))
+					{
+					echo "<table class='inicio'><tr><td class='saludo1'><center>No Se ha Almacenado el Nuevo Activo, <img src='imagenes\alert.png'> Error:".mysql_error()."</center></td></tr></table>";
+					}
+					else
+					{
+					echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Almacenado con Exito el Nuevo Activo <img src='imagenes\confirm.png'></center></td></tr></table>";
+					
+					}*/
 				}
-				if(count($cuentanp)<1)
-				{
-					echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
-					echo "<script>funcionmensaje();</script>";
+				else {
+					echo "<script>despliegamodalm('visible', '2', 'Fecha de actual documento inferior a la del anterior documento');</script>";
 				}
-				
-				//$total=array_sum($k[1]); 	  
-				//
-				//echo "t:".$total;
-				// $sqlr="insert into actidepactivo_cab (`id_dep`, `age`, `mes`, `fecha`, `valordep`, `estado`) values ($consec,'$_POST[vigdep]','$_POST[periodo]','$_POST[fecha]',,)";			
-				/*$_POST[valor]=str_replace(".","",$_POST[valor]);
-				ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
-				$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-				ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechact],$fecha);
-				$fechafact=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-				$nmesesdep=$_POST[agedep]/12;
-				$vmendep=$_POST[valor]/$nmesesdep;
-				$sqlr="insert into actidepactivo (`placa`, age, `mes`,  `fecha`, `valordep`, `estado`) values ('$_POST[consecutivo]','$_POST[placa]', '$_POST[nombre]', '$_POST[referencia]','$_POST[modelo]','$_POST[serial]', '$_POST[unimed]','$fechaf', '$fechafact','$_POST[clasificacion]','$_POST[origen]','$_POST[area]','$_POST[ubicacion]','$_POST[grupo]','$_POST[cc]',$_POST[valor],$nmesesdep,0,$nmesesdep,$_POST[valor],$_POST[valor],$vmendep,'S')";
-				echo $sqlr;
-				if(!mysql_query($sqlr,$linkbd))
-				 {
-				  echo "<table class='inicio'><tr><td class='saludo1'><center>No Se ha Almacenado el Nuevo Activo, <img src='imagenes\alert.png'> Error:".mysql_error()."</center></td></tr></table>";
-				 }
-				 else
-				 {
-				  echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Almacenado con Exito el Nuevo Activo <img src='imagenes\confirm.png'></center></td></tr></table>";
-				 
-				 }*/
+			}
+			else {
+				echo "<script>despliegamodalm('visible', '2', 'Fecha bloqueada');</script>";
 			}
 		}
 		?>	

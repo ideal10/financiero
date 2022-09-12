@@ -347,41 +347,65 @@
 				$cod=$_POST[codigo];
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha'],$fecha);
 				$fechaG="$fecha[3]-$fecha[2]-$fecha[1]";
-				$vigenciaG = $fecha[3];
-				$sqlr="INSERT INTO acti_deprecia_inicial (codigo,fecha,nombre,vigencia,estado) VALUES ('".$_POST[codigo]."', '$fechaG', 'DEPRECIACION INICIAL', '".$vigenciaG."', 'S')";
-				//echo $sqlr;
-				mysql_query($sqlr,$linkbd);
-				$sqlrt="INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito, total_credito,diferencia,estado) VALUES ('$cod','22','$fechaG','DEPRECICION INICIAL ',0,0,0,0,'1') ON DUPLICATE KEY UPDATE numerotipo='$cod',tipo_comp='100'";
-				mysql_query($sqlrt,$linkbd);
-				$sqlrdl ="DELETE FROM comprobante_det WHERE tipo_comp='22' AND numerotipo='$cod'";
-				mysql_query($sqlrdl,$linkbd);
-				for($x=0;$x<count($_POST[dplaca]);$x++)
-				{
-					$tipo=substr($_POST[dplaca][$x],0,6);
-					$sqlr="SELECT * FROM acti_depreciacionactivos_det WHERE tipo='$tipo'";
-					$res=mysql_query($sqlr,$linkbd);
-					$row=mysql_fetch_assoc($res);
-					if($row["cuenta_debito"]!='')
-					{
-						$sqlr3="INSERT INTO acti_deprecia_inicial_det (codigo, placa,nombre, fechact, valor, mesesdeptot, valdepmes, mesesdepdic, valdepdic,saldo, estado) VALUES ('".$_POST[codigo]."', '".$_POST[dplaca][$x]."','".$_POST[dnombre][$x]."', '".cambiar_fecha($_POST[dfecact][$x])."', '".$_POST[dvalact][$x]."','".$_POST[dmesesdept][$x]."', '".$_POST[dvalordepm][$x]."', '".$_POST[dmesesdic][$x]."', ".$_POST[dvalordic][$x].",".$_POST[dsaldo][$x].",'S')";
-						mysql_query($sqlr3,$linkbd);
-						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('22 $cod','".$_POST[cuentact]."','$tercero','".$_POST[dcc][$x]."' , '".$_POST[dplaca][$x].$_POST[dnombre][$x]."','','".$_POST[dvalordic][$x]."','0','1','$vigenciaG','22','$cod','".$_POST[dplaca][$x]."')";
+				$bloq=bloqueos($_SESSION[cedulausu],$fechaG);	
+
+				if($bloq>=1) {
+
+					$vigenciaG = $fecha[3];
+					$consec = $_POST['codigo'];
+					$sqlValidacion = "SELECT fecha FROM acti_deprecia_inicial WHERE codigo = $consec-1";
+					$resValidacion = mysql_query($sqlValidacion,$linkbd);
+					$rowValidacion = mysql_fetch_row($resValidacion);
+
+					if($rowValidacion[0] == '') {
+						$rowValidacion[0] = $fechaG;
+					}
+
+					if ($fechaG >= $rowValidacion[0]) {
+
+						$sqlr="INSERT INTO acti_deprecia_inicial (codigo,fecha,nombre,vigencia,estado) VALUES ('".$_POST[codigo]."', '$fechaG', 'DEPRECIACION INICIAL', '".$vigenciaG."', 'S')";
+						//echo $sqlr;
 						mysql_query($sqlr,$linkbd);
-						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('22 $cod','".$row['cuenta_credito']."','$tercero','".$_POST[dcc][$x]."' , '".$_POST[dplaca][$x]."-".$_POST[dnombre][$x]."','','0','".$_POST[dvalordic][$x]."','1','$vigenciaG','22','$cod','".$_POST[dplaca][$x]."')";
-						mysql_query($sqlr,$linkbd);
+						$sqlrt="INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito, total_credito,diferencia,estado) VALUES ('$cod','22','$fechaG','DEPRECICION INICIAL ',0,0,0,0,'1') ON DUPLICATE KEY UPDATE numerotipo='$cod',tipo_comp='100'";
+						mysql_query($sqlrt,$linkbd);
+						$sqlrdl ="DELETE FROM comprobante_det WHERE tipo_comp='22' AND numerotipo='$cod'";
+						mysql_query($sqlrdl,$linkbd);
+						for($x=0;$x<count($_POST[dplaca]);$x++)
+						{
+							$tipo=substr($_POST[dplaca][$x],0,6);
+							$sqlr="SELECT * FROM acti_depreciacionactivos_det WHERE tipo='$tipo'";
+							$res=mysql_query($sqlr,$linkbd);
+							$row=mysql_fetch_assoc($res);
+							if($row["cuenta_debito"]!='')
+							{
+								$sqlr3="INSERT INTO acti_deprecia_inicial_det (codigo, placa,nombre, fechact, valor, mesesdeptot, valdepmes, mesesdepdic, valdepdic,saldo, estado) VALUES ('".$_POST[codigo]."', '".$_POST[dplaca][$x]."','".$_POST[dnombre][$x]."', '".cambiar_fecha($_POST[dfecact][$x])."', '".$_POST[dvalact][$x]."','".$_POST[dmesesdept][$x]."', '".$_POST[dvalordepm][$x]."', '".$_POST[dmesesdic][$x]."', ".$_POST[dvalordic][$x].",".$_POST[dsaldo][$x].",'S')";
+								mysql_query($sqlr3,$linkbd);
+								$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('22 $cod','".$_POST[cuentact]."','$tercero','".$_POST[dcc][$x]."' , '".$_POST[dplaca][$x].$_POST[dnombre][$x]."','','".$_POST[dvalordic][$x]."','0','1','$vigenciaG','22','$cod','".$_POST[dplaca][$x]."')";
+								mysql_query($sqlr,$linkbd);
+								$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('22 $cod','".$row['cuenta_credito']."','$tercero','".$_POST[dcc][$x]."' , '".$_POST[dplaca][$x]."-".$_POST[dnombre][$x]."','','0','".$_POST[dvalordic][$x]."','1','$vigenciaG','22','$cod','".$_POST[dplaca][$x]."')";
+								mysql_query($sqlr,$linkbd);
+							}
+							else
+							{
+								$cuentanp[]=$_POST[dplaca][$x];	
+							}
+							if(count($cuentanp)=='0')
+							{
+								echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
+								echo "<script>funcionmensaje();</script>";
+							}
+							
+						}
+						echo "<script>document.form2.oculto.value='';</script>";
 					}
-					else
-					{
-						$cuentanp[]=$_POST[dplaca][$x];	
+					else {
+						echo "<script>despliegamodalm('visible', '2', 'Fecha de actual documento inferior a la del anterior documento');</script>";
 					}
-					if(count($cuentanp)=='0')
-					{
-						echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
-						echo "<script>funcionmensaje();</script>";
-					}
-					
 				}
-				echo "<script>document.form2.oculto.value='';</script>";
+				else {
+					echo "<script>despliegamodalm('visible', '2', 'Fecha bloqueada');</script>";
+				}
+				
 			}
 			for($d=0;$d<count($cuentanp);$d++)
 			{
