@@ -1,4 +1,3 @@
-<!--V 1.0 24/02/2015-->
 <?php
 	error_reporting(1);
 	include_once ($_SERVER['DOCUMENT_ROOT'].'/financiero/dirs.php');
@@ -27,13 +26,12 @@
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-<script type="text/javascript" src="css/calendario.js"></script>
+		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<script type="text/javascript" src="css/calendario.js"></script>
 		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
 		<script type="text/javascript" src="css/programas.js"></script>
-		<script type="text/javascript" src="css/sweetalert.js"></script>
-<script type="text/javascript" src="css/sweetalert.min.js"></script>
-<script type="text/javascript" src="css/funciones.js"></script>
-	
+		<script type="text/javascript" src="css/funciones.js"></script>
 	<link href="css/sweetalert.css" rel="stylesheet" type="text/css" />
 		<script>
 			function guardar()
@@ -1199,136 +1197,152 @@
 	<?php 
 	//********** GUARDAR EL COMPROBANTE ***********
 	if($_POST[oculto]=='2'){
-
-		//rutina de guardado cabecera
-		$linkbd=conectar_bd();
-		$sqlr="select *from configbasica where estado='S'";
-		//echo $sqlr;
-		$res=mysql_query($sqlr,$linkbd);
-		while($row=mysql_fetch_row($res)) 
-		{
-		  	$nit=$row[0];
-		  	$rs=$row[1];
-		}
-		if($_POST[tipomov]=='101')
-		{
-			$tipomovimiento='101';
-			$testado='S';
-			$estadc=1;
-		}
-		elseif($_POST[tipomov]='301')
-		{
-			$estadc=0;
-			$tipomovimiento='301';
-			$testado='R';
-			$sqlr1="UPDATE acticrearact set estado='R' where codigo='$_POST[orden]' and tipo_mov='101'";
-			mysql_query($sqlr1,$linkbd);
-			$sqlr1="UPDATE acticrearact_det set estado='R' where codigo='$_POST[orden]' and tipo_mov='101'";
-			mysql_query($sqlr1,$linkbd);
-			$_POST[valor]=$_POST[valoracti];
-		}
-		$_POST[valor]=str_replace(".","",$_POST[valor]);
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
-		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-		$sqlrActualizar = "UPDATE acticrearact SET valor='$_POST[valdoc]' WHERE codigo='$_POST[orden]' and tipo_mov='101'";
-		if(!mysql_query($sqlrActualizar,$linkbd)) 
-		{
-			echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";
-		}
-		else
-		{
-			$sqlrEliminaDetAct = "DELETE FROM acticrearact_det WHERE codigo='$_POST[orden]'";
-			mysql_query($sqlrEliminaDetAct,$linkbd);
-			
-			for ($x=0;$x< count($_POST[dclase]);$x++)
+		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+		$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
+		$fechamax = "$fecha[3]$fecha[2]$fecha[1]";
+		$bloq = bloqueos($_SESSION['cedulausu'],$fechaf);
+		if($bloq >= 1){
+			//rutina de guardado cabecera
+			$linkbd=conectar_bd();
+			$sqlr="select *from configbasica where estado='S'";
+			$res=mysql_query($sqlr,$linkbd);
+			while($row=mysql_fetch_row($res)) 
 			{
-				ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[dfecact][$x],$fecha);
-				$fechafact=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-				ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[dfecom][$x],$fecha);
-				$fechafcom=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-				$valact=str_replace(',','.',str_replace('.','',$_POST[dvalor][$x]));
-
-				$nmesesdep=$_POST[danio][$x];
-				if($nmesesdep==0) $nmesesdep==1;
-				$vmendep=$valact/$nmesesdep;
-				
-				$sqlr="insert into acticrearact_det (codigo, placa, nombre, referencia, modelo, serial, unidadmed, fechacom, fechact, clasificacion, origen, area, ubicacion, grupo, cc, valor, mesesdepacum, saldomesesdep,valdepact, saldodepact, valdepmen, estadoactivo, foto, estado, fechaultdep, bloque, tipo, prototipo,ficha,dispoact,tipo_mov,vigencia) values ('$_POST[orden]','".$_POST[dplaca][$x]."', '".$_POST[dnombre][$x]."', '".$_POST[dref][$x]."','".$_POST[dmodelo][$x]."','".$_POST[dserial][$x]."', '".$_POST[dumed][$x]."','$fechafcom', '$fechafact','".$_POST[dclase][$x]."', '$_POST[origen]','".$_POST[darea][$x]."','".$_POST[dubi][$x]."','".$_POST[dgrupo][$x]."','".$_POST[dccs][$x]."',$valact,0,$nmesesdep,0,$valact,'$vmendep','".$_POST[destado][$x]."','".$_POST[dfoto][$x]."','$testado','','".$_POST[dbloq][$x]."','".$_POST[dtipo][$x]."','".$_POST[dproto][$x]."','".$_POST[dficha][$x]."','".$_POST[ddispo][$x]."','$tipomovimiento','".$vigusu."')";
-				mysql_query($sqlr,$linkbd);
-				/*** crear responsable */
-				$sqlr="insert into acticrearact_det_responsable (tercero,placa,estado) value ('".$_POST[dterceros][$x]."','".$_POST[dplaca][$x]."','S')";
-				mysql_query($sqlr,$linkbd);
-				/** */
+				$nit=$row[0];
+				$rs=$row[1];
 			}
-			
-			$consec=$_POST[orden];
 			if($_POST[tipomov]=='101')
 			{
-				$torigen=substr($_POST[origen],0,1);
-				$origen=substr($_POST[origen],2);
-				$sqlrEliminarCab = "DELETE FROM comprobante_det WHERE tipo_comp='70' AND numerotipo='$consec'";
-				mysql_query($sqlrEliminarCab,$linkbd);echo "$origen <br>";
-				for ($x=0;$x< count($_POST[dclase]);$x++)
-				{
-					//if($_POST[origen]=='07')
-					//{
-						$valact=str_replace(',','.',str_replace('.','',$_POST[dvalor][$x]));
-						//$fechaBase = cambiarFormatoFecha($_POST[fecha]);
-						//echo $_POST[fecha];
-						//$cuentaCredito = buscaCuentaContable('01','CT',"$_POST[cc]",5,$_POST[fecha]);
-
-						$sqlrCuentaDestino = "SELECT cuenta_debito FROM ccpetdc_detalle WHERE idrp = '$_POST[docgen]'";
-						$respCuentaDestino = mysql_query($sqlrCuentaDestino,$linkbd);
-						$rowCuentaDestino = mysql_fetch_row($respCuentaDestino);
-
-						if($rowCuentaDestino[0]!='')
-						{
-							/**** concepto contable */
-							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','".$rowCuentaDestino[0]."','".$nit."','".$_POST[cc]."','Cta Destino compra ".$origen."','',0,".$valact.",'$estadc','".$vigusu."')";
-							//	echo "$sqlr <br>";
-							mysql_query($sqlr,$linkbd); 
-							
-						}						
-						$sqlr="Select * from acti_activos_det where disposicion_activos='".$_POST[ddispo][$x]."' AND centro_costos='$_POST[cc]' and tipo like '".substr($_POST[dplaca][$x],0,6)."'";
-						$resp = mysql_query($sqlr,$link);
-						//echo $sqlr;
-						while ($row =mysql_fetch_row($resp)) 
-						{
-							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','".$row[3]."','".$nit."','".$_POST[cc]."','Cta Clasificacion Activo ".$_POST[clasificacion]."','',".$valact.",0,'$estadc','".$vigusu."')";
-							//echo "$sqlr <br>";
-							mysql_query($sqlr,$linkbd);  				
-						}
-					//}
-				}
+				$tipomovimiento='101';
+				$testado='S';
+				$estadc=1;
 			}
-			if($_POST[tipomov]=='3')
+			elseif($_POST[tipomov]='301')
 			{
-				$sqlr="update comprobante_cab set estado='0' where numerotipo=$consec and tipo_comp=70";
+				$estadc=0;
+				$tipomovimiento='301';
+				$testado='R';
+				$sqlr1="UPDATE acticrearact set estado='R' where codigo='$_POST[orden]' and tipo_mov='101'";
+				mysql_query($sqlr1,$linkbd);
+				$sqlr1="UPDATE acticrearact_det set estado='R' where codigo='$_POST[orden]' and tipo_mov='101'";
+				mysql_query($sqlr1,$linkbd);
+				$_POST[valor]=$_POST[valoracti];
+			}
+			$_POST[valor]=str_replace(".","",$_POST[valor]);
+			ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+			$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+			$sqlrActualizar = "UPDATE acticrearact SET valor='$_POST[valdoc]' WHERE codigo='$_POST[orden]' and tipo_mov='101'";
+			if(!mysql_query($sqlrActualizar,$linkbd)) 
+			{
+				echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";
 			}
 			else
 			{
-				echo "<script>despliegamodalm('visible','1','Se ha almacenado el Detalle del Ingreso con Exito');</script>";
+				$sqlrEliminaDetAct = "DELETE FROM acticrearact_det WHERE codigo='$_POST[orden]'";
+				mysql_query($sqlrEliminaDetAct,$linkbd);
+				
+				for ($x=0;$x< count($_POST[dclase]);$x++)
+				{
+					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[dfecact][$x],$fecha);
+					$fechafact=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[dfecom][$x],$fecha);
+					$fechafcom=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+					$valact=str_replace(',','.',str_replace('.','',$_POST[dvalor][$x]));
+
+					$nmesesdep=$_POST[danio][$x];
+					if($nmesesdep==0) $nmesesdep==1;
+					$vmendep=$valact/$nmesesdep;
+					
+					$sqlr="insert into acticrearact_det (codigo, placa, nombre, referencia, modelo, serial, unidadmed, fechacom, fechact, clasificacion, origen, area, ubicacion, grupo, cc, valor, mesesdepacum, saldomesesdep,valdepact, saldodepact, valdepmen, estadoactivo, foto, estado, fechaultdep, bloque, tipo, prototipo,ficha,dispoact,tipo_mov,vigencia) values ('$_POST[orden]','".$_POST[dplaca][$x]."', '".$_POST[dnombre][$x]."', '".$_POST[dref][$x]."','".$_POST[dmodelo][$x]."','".$_POST[dserial][$x]."', '".$_POST[dumed][$x]."','$fechafcom', '$fechafact','".$_POST[dclase][$x]."', '$_POST[origen]','".$_POST[darea][$x]."','".$_POST[dubi][$x]."','".$_POST[dgrupo][$x]."','".$_POST[dccs][$x]."',$valact,0,$nmesesdep,0,$valact,'$vmendep','".$_POST[destado][$x]."','".$_POST[dfoto][$x]."','$testado','','".$_POST[dbloq][$x]."','".$_POST[dtipo][$x]."','".$_POST[dproto][$x]."','".$_POST[dficha][$x]."','".$_POST[ddispo][$x]."','$tipomovimiento','".$vigusu."')";
+					mysql_query($sqlr,$linkbd);
+					/*** crear responsable */
+					$sqlr="insert into acticrearact_det_responsable (tercero,placa,estado) value ('".$_POST[dterceros][$x]."','".$_POST[dplaca][$x]."','S')";
+					mysql_query($sqlr,$linkbd);
+					/** */
+				}
+				
+				$consec=$_POST[orden];
+				if($_POST[tipomov]=='101')
+				{
+					$torigen=substr($_POST[origen],0,1);
+					$origen=substr($_POST[origen],2);
+					$sqlrEliminarCab = "DELETE FROM comprobante_det WHERE tipo_comp='70' AND numerotipo='$consec'";
+					mysql_query($sqlrEliminarCab,$linkbd);echo "$origen <br>";
+					for ($x=0;$x< count($_POST[dclase]);$x++)
+					{
+						//if($_POST[origen]=='07')
+						//{
+							$valact=str_replace(',','.',str_replace('.','',$_POST[dvalor][$x]));
+							//$fechaBase = cambiarFormatoFecha($_POST[fecha]);
+							//echo $_POST[fecha];
+							//$cuentaCredito = buscaCuentaContable('01','CT',"$_POST[cc]",5,$_POST[fecha]);
+
+							$sqlrCuentaDestino = "SELECT cuenta_debito FROM ccpetdc_detalle WHERE idrp = '$_POST[docgen]'";
+							$respCuentaDestino = mysql_query($sqlrCuentaDestino,$linkbd);
+							$rowCuentaDestino = mysql_fetch_row($respCuentaDestino);
+
+							if($rowCuentaDestino[0]!='')
+							{
+								/**** concepto contable */
+								$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','".$rowCuentaDestino[0]."','".$nit."','".$_POST[cc]."','Cta Destino compra ".$origen."','',0,".$valact.",'$estadc','".$vigusu."')";
+								//	echo "$sqlr <br>";
+								mysql_query($sqlr,$linkbd); 
+								
+							}						
+							$sqlr="Select * from acti_activos_det where disposicion_activos='".$_POST[ddispo][$x]."' AND centro_costos='$_POST[cc]' and tipo like '".substr($_POST[dplaca][$x],0,6)."'";
+							$resp = mysql_query($sqlr,$link);
+							//echo $sqlr;
+							while ($row =mysql_fetch_row($resp)) 
+							{
+								$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','".$row[3]."','".$nit."','".$_POST[cc]."','Cta Clasificacion Activo ".$_POST[clasificacion]."','',".$valact.",0,'$estadc','".$vigusu."')";
+								//echo "$sqlr <br>";
+								mysql_query($sqlr,$linkbd);  				
+							}
+						//}
+					}
+				}
+				if($_POST[tipomov]=='3')
+				{
+					$sqlr="update comprobante_cab set estado='0' where numerotipo=$consec and tipo_comp=70";
+				}
+				else
+				{
+					echo "<script>despliegamodalm('visible','1','Se ha almacenado el Detalle del Ingreso con Exito');</script>";
+				}
 			}
+
+
+			$linkbd=conectar_bd();
+			$_POST[valor]=str_replace(".","",$_POST[valor]);
+			ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+			$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+			ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechact],$fecha);
+			$fechafact=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+			$nmesesdep=$_POST[agedep]*12;
+			$vmendep=$_POST[valor]/$nmesesdep;
+			$sqlr="UPDATE acticrearact_det SET nummesesdep='".$_POST[agedep]."', bloque='".$_POST[valdep]."' WHERE placa='$_POST[placa]'";
+			if(!mysql_query($sqlr,$linkbd))
+			{
+			echo "<table class='inicio'><tr><td class='saludo1'><center>No Se ha Almacenado el Nuevo Activo, <img src='imagenes\alert.png'> Error:".mysql_error()."</center></td></tr></table>";
+			}
+			else
+			{
+			echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Actualizado con Exito el Nuevo Activo <img src='imagenes\confirm.png'></center></td></tr></table>";		
+			}
+		}else{
+			echo"
+			<script>
+				Swal.fire({
+					icon: 'error',
+					title: 'Error!',
+					text: 'No Tiene los Permisos para Modificar este Documento',
+					confirmButtonText: 'Continuar',
+					confirmButtonColor: '#FF121A',
+					timer: 3000
+				});
+			</script>";
 		}
-
-
-		$linkbd=conectar_bd();
-		$_POST[valor]=str_replace(".","",$_POST[valor]);
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
-		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechact],$fecha);
-		$fechafact=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-		$nmesesdep=$_POST[agedep]*12;
-		$vmendep=$_POST[valor]/$nmesesdep;
-		$sqlr="UPDATE acticrearact_det SET nummesesdep='".$_POST[agedep]."', bloque='".$_POST[valdep]."' WHERE placa='$_POST[placa]'";
-		if(!mysql_query($sqlr,$linkbd))
-		 {
-		  echo "<table class='inicio'><tr><td class='saludo1'><center>No Se ha Almacenado el Nuevo Activo, <img src='imagenes\alert.png'> Error:".mysql_error()."</center></td></tr></table>";
-		 }
-		 else
-		 {
-		  echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Actualizado con Exito el Nuevo Activo <img src='imagenes\confirm.png'></center></td></tr></table>";		
-		 }
-	   }
+	}
 	?>	
 </td></tr>     
 </table>
