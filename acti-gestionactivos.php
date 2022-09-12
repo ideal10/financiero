@@ -1155,7 +1155,7 @@
 				$fechamax = "$fecha[3]$fecha[2]$fecha[1]";
 				$bloq = bloqueos($_SESSION['cedulausu'],$fechaf);
 				if($bloq >= 1){
-					$sqlblfecha = "SELECT fechareg FROM acticrearact WHERE tipo_mov = '101' ORDER BY codigo DESC LIMIT 1;";
+					$sqlblfecha = "SELECT fechareg FROM acticrearact WHERE tipo_mov = '101' AND estado ='S' ORDER BY codigo DESC LIMIT 1;";
 					$resblfecha = mysqli_query($linkbd,$sqlblfecha);
 					$rowblfecha = mysqli_fetch_row($resblfecha);
 					$fechamin = date('Ymd',strtotime($rowblfecha[0]));

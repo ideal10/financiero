@@ -191,7 +191,7 @@ session_start();
         <tr>
             <td colspan="3" class="cinta">
                 <a href="teso-recaudotransferenciasgr.php" class="mgbt" ><img src="imagenes/add.png" alt="Nuevo"  border="0" /></a>
-                <a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png"  alt="Guardar" /></a>
+                <img src="imagenes/guardad.png"  alt="Guardar" class="mgbt1"/>
                 <a href="teso-buscarecaudotransferenciasgr.php" class="mgbt"> <img src="imagenes/busca.png"  alt="Buscar" /></a>
                 <a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana"></a>
                 <a href="#" onClick="pdf()" class="mgbt"> <img src="imagenes/print.png"  alt="Buscar" /></a>
