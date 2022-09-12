@@ -21,6 +21,8 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="css/calendario.js"></script>
 		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
@@ -34,8 +36,42 @@
 				}
 			}
 			function guardar(){
-				if (document.form2.fecha.value!=''){despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}
+				if (document.form2.fecha.value!=''){
+					Swal.fire({
+						icon: 'question',
+						title: '¿Seguro que quieres reflejar la información?',
+						showDenyButton: true,
+						confirmButtonText: 'Guardar',
+						confirmButtonColor: '#01CC42',
+						denyButtonText: 'Cancelar',
+						denyButtonColor: '#FF121A',
+					}).then(
+						(result) => {
+							if (result.isConfirmed){
+								document.form2.oculto.value=2;
+								document.form2.submit();
+							}
+							else if (result.isDenied){
+								Swal.fire({
+									icon: 'info',
+									title: 'No se reflejo la información',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 2500
+								});
+							}
+						}
+					)
+				}else{
+					Swal.fire({
+						icon: 'error',
+						title: 'Error!',
+						text: 'Faltan datos para poder reflejar',
+						confirmButtonText: 'Continuar',
+						confirmButtonColor: '#FF121A',
+						timer: 2500
+					});
+				}
 			}
 			function calcularpago(){
 				valorp=document.form2.valor.value;
@@ -166,17 +202,10 @@
 				$_POST['auxalim'] = $row[11];
 			}
 			if($_POST['oculto']=='2'){
-				$anioact = split("/", $_POST['fecha']);
-				$_POST['anioact'] = $anioact[2];
-				for($x=0; $x<count($_POST['anio']); $x++){
-					if($_POST['anioact'] == $_POST['anio'][$x]){
-						if($_POST['bloqueo'][$x] == 'S'){$bloquear = "S";}
-						else {$bloquear = "N";}
-					}
-				}
-				if($bloquear == "N"){
-					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
-					$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
+				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+				$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
+				$bloq = bloqueos($_SESSION['cedulausu'],$fechaf);
+				if($bloq >= 1){
 					//***********crear el contabilidad
 					$ideg = $_POST['egreso'];
 					$sqlr = "DELETE FROM comprobante_cab WHERE numerotipo = '$ideg' AND tipo_comp = '17'";
@@ -194,7 +223,8 @@
 						//***********crear el contabilidad
 						$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) values ('$ideg','17', '$fechaf', '".$_POST['concepto']."', '0', '".$_POST['valpalgar']."', '".$_POST['valpalgar']."', '0', '".$_POST['estadoc']."')";
 						mysqli_query($linkbd,$sqlr);
-						$idcomp = mysql_insert_id();
+						$idcomp = mysqli_insert_id($linkbd);
+						$estado_cuentas = 0;
 						for($y=0; $y<count($_POST['tedet']); $y++){
 							switch($_POST['tedet'][$y]){
 								case '':	break;
@@ -205,12 +235,18 @@
 										$ctacont1 = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y],$_POST['deccs'][$y],$_POST['fechafi'],'');
 										$ccosto = $_POST['deccs'][$y];
 										$ncppto=nombrevariblespagonomina($_POST['tedet'][$y]);
-										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Salud Empleador','','$vnom','0','1','".$_POST['vigencia']."','0','0')";
+										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Salud Empleador','','$vnom','0','1','".$_POST['vigencia']."','0','0')";										
 										mysqli_query($linkbd,$sqlr);
+										if(trim($ctacont1) == ''){
+											$estado_cuentas++;
+										}
 										//***************************
 										$valorp=$_POST['devalores'][$y];
 										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Banco Salud Empleador', '".$_POST['cheque']." ".$_POST['ntransfe']."','0','$vnom','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
+										if(trim($_POST['banco']) == ''){
+											$estado_cuentas++;
+										}
 									}
 								}break;
 								case 'SE':	//**** Tipo SE: Pago Salud Empleado ****
@@ -223,10 +259,16 @@
 										$ncppto=nombrevariblespagonomina($_POST['tedet'][$y]);
 										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Salud Funcionario','','$vnom','0','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
+										if(trim($ctacont1) == ''){
+											$estado_cuentas++;
+										}
 										//***************************
 										$valorp=$_POST['devalores'][$y];
 										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Banco Salud Funcionario', '".$_POST['cheque']." ".$_POST['ntransfe']."','0','$vnom','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
+										if(trim($_POST['banco']) == ''){
+											$estado_cuentas++;
+										}
 									}
 								}break;
 								case 'FS':	//**** Tipo PE: Pago Fondo Solidaridad ****
@@ -239,10 +281,16 @@
 										$ncppto=nombrevariblespagonomina($_POST['tedet'][$y]);
 										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Fondo Solidaridad','','$vnom','0','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
+										if(trim($ctacont1) == ''){
+											$estado_cuentas++;
+										}
 										//***************************
 										$valorp=$_POST['devalores'][$y];
 										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Banco Fondo Solidaridad', '".$_POST['cheque']." ".$_POST['ntransfe']."','0','$vnom','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
+										if(trim($_POST['banco']) == ''){
+											$estado_cuentas++;
+										}
 									}
 								}break;
 								case 'PE':	//**** Tipo PE: Pago Pension Empleado ****
@@ -255,10 +303,16 @@
 										$ncppto=nombrevariblespagonomina($_POST['tedet'][$y]);
 										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Pension Funcionario','','$vnom','0','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
+										if(trim($ctacont1) == ''){
+											$estado_cuentas++;
+										}
 										//***************************
 										$valorp=$_POST['devalores'][$y];
 										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Banco Pension Funcionario', '".$_POST['cheque']." ".$_POST['ntransfe']."','0','$vnom','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
+										if(trim($_POST['banco']) == ''){
+											$estado_cuentas++;
+										}
 									}
 								}break;
 								case 'PR':	//**** Tipo PR: Pago Pension Empresa ****
@@ -272,10 +326,16 @@
 										$ncppto=nombrevariblespagonomina($_POST['tedet'][$y]);
 										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Pension Empleador','','$vnom','0','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
+										if(trim($ctacont1) == ''){
+											$estado_cuentas++;
+										}
 										//***************************
 										$valorp=$_POST['devalores'][$y];
 										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Banco Pension Empleador', '".$_POST['cheque']." ".$_POST['ntransfe']."','0','$vnom','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
+										if(trim($_POST['banco']) == ''){
+											$estado_cuentas++;
+										}
 									}
 								}break;
 								case 'F':	//**** Tipo F: Pago Parafiscales ****
@@ -289,10 +349,16 @@
 										$ncppto=nombrevariblespagonomina($_POST['tedet'][$y]);
 										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago parafiscales $ncppto','','$vnom','0','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
+										if(trim($ctacont1) == ''){
+											$estado_cuentas++;
+										}
 										//***************************
 										$valorp=$_POST['devalores'][$y];
 										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Banco Parafiscales $ncppto', '".$_POST['cheque']." ".$_POST['ntransfe']."','0','$vnom','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
+										if(trim($_POST['banco']) == ''){
+											$estado_cuentas++;
+										}
 									}
 									
 								}break;
@@ -316,6 +382,9 @@
 										$ncppto = $rret[0];
 										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctaconcepto','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago $rowdes[0] $nomdescu','','$vnom','0','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
+										if(trim($ctaconcepto) == ''){
+											$estado_cuentas++;
+										}
 										//***************************
 										if($_POST['modopago'] == 'CSF'){
 											$valorp = $_POST['devalores'][$y];
@@ -325,6 +394,9 @@
 											$valorp = $_POST['devalores'][$y];
 											$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, numacti, cantarticulo) values ('17 $ideg', '".$_POST['cb']."', '".$_POST['tercero']."', '".$_POST['deccs'][$y]."', 'Pago Sin SF', '', '0', '$vnom', '1', '".$_POST['vigencia']."','0','0')";
 											mysqli_query($linkbd,$sqlr);
+											if(trim($_POST['cb']) == ''){
+												$estado_cuentas++;
+											}
 										}
 									}
 								}break;
@@ -339,27 +411,81 @@
 										$ncppto = nombrevariblespagonomina($_POST['tedet'][$y]);
 										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago $rowdes[0] $ncppto','','$vnom','0','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
+										if(trim($ctacont1) == ''){
+											$estado_cuentas++;
+										}
 										//***************************
 										if($_POST['tipop'] != 'caja'){
 										$valorp = $_POST['devalores'][$y];
 											$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, numacti, cantarticulo) values ('17 $ideg', '".$_POST['banco']."', '".$_POST['tercero']."', '".$_POST['deccs'][$y]."', 'Pago Banco $rowdes[0] $ncppto', '".$_POST['cheque']." ".$_POST['ntransfe']."', '0', '$vnom', '1', '".$_POST['vigencia']."', '0', '0')";
 											mysqli_query($linkbd,$sqlr);
+											if(trim($_POST['banco']) == ''){
+												$estado_cuentas++;
+											}
 										}else{
 											$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, numacti, cantarticulo) values ('17 $ideg', '".$_POST['cb']."', '".$_POST['tercero']."', '".$_POST['deccs'][$y]."', 'Pago Caja ".$_POST['tcta']."', '', '0', '$vnom', '1', '".$_POST['vigencia']."', '0', '0')";
 											mysqli_query($linkbd,$sqlr);
+											if(trim($_POST['cb']) == ''){
+												$estado_cuentas++;
+											}
 										}
 									}
 								}
 							}
 						}
-						echo "<script>despliegamodalm('visible','2','Se ha almacenado el Egreso con Exito ');</script>";
+						if($estado_cuentas == 0){
+							echo"
+							<script>
+								Swal.fire({
+									icon: 'success',
+									title: 'Se reflejo con exito el egreso de nomina N°: $ideg',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 3000
+								});
+							</script>";
+						}else{
+							if($estado_cuentas == 1){
+								$deserror = "Se reflejo elegreso de nomina N°: $ideg, con error en una cuenta";
+							}else{
+								$deserror = "Se reflejo el egreso de nomina N°: $ideg, con error en $estado_cuentas cuentas";
+							}
+							echo"
+							<script>
+								Swal.fire({
+									icon: 'success',
+									title: '$deserror',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 3000
+								});
+							</script>";
+						}
+					}else{
+						echo"
+							<script>
+								Swal.fire({
+									icon: 'success',
+									title: 'No se puede almacenar, no existe un egreso para orden orden N°: $ideg',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 3000
+								});
+							</script>";
 					}
-					else
-					{
-						echo"<script>despliegamodalm('visible','2','No se puede almacenar, ya existe un egreso para esta orden');</script>";
-					}
-					}
-				else {echo"<script>despliegamodalm('visible','2','No se puede reflejar por Cierre de A�o');</script>";}
+				}else{
+					echo"
+					<script>
+						Swal.fire({
+							icon: 'error',
+							title: 'Error!',
+							text: 'No Tiene los Permisos para Modificar este Documento',
+							confirmButtonText: 'Continuar',
+							confirmButtonColor: '#FF121A',
+							timer: 3000
+						});
+					</script>";
+				}
 			}//************ FIN DE IF OCULTO************
 				//*********** cuenta origen va al credito y la destino al debito
 				if($_GET['idegre'] != ""){echo "<script>document.getElementById('codrec').value=".$_GET['idegre'].";</script>";}

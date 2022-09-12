@@ -8,7 +8,7 @@
 	sesion();
 	$linkbd=conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	ini_set('max_execution_time', 7200);
 ?>
@@ -21,18 +21,48 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="css/calendario.js"></script>
 		<script>
 			function guardar(){
 				if (document.form2.idliq.value!=''){
-					if (confirm("Esta Seguro de Guardar")){
-						document.form2.oculto.value=2;
-						document.form2.submit();
-					}
+					Swal.fire({
+						icon: 'question',
+						title: '¿Seguro que quieres reflejar la información?',
+						showDenyButton: true,
+						confirmButtonText: 'Guardar',
+						confirmButtonColor: '#01CC42',
+						denyButtonText: 'Cancelar',
+						denyButtonColor: '#FF121A',
+					}).then(
+						(result) => {
+							if (result.isConfirmed){
+								document.form2.oculto.value=2;
+								document.form2.submit();
+							}
+							else if (result.isDenied){
+								Swal.fire({
+									icon: 'info',
+									title: 'No se reflejo la información',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 2500
+								});
+							}
+						}
+					)
 				}
-				else{ 
-					alert('Faltan datos para completar el registro');
+				else{
+					Swal.fire({
+						icon: 'error',
+						title: 'Error!',
+						text: 'Faltan datos para completar el registro',
+						confirmButtonText: 'Continuar',
+						confirmButtonColor: '#FF121A',
+						timer: 2500
+					});
 				}
 			}
 			function validar(formulario){
@@ -191,7 +221,7 @@
 							$_POST['ppension_empleado'] = $row[10];
 							$_POST['palim'] = $row[11];
 							$_POST['ptransp'] = $row[12];
-							$_POST['pbfsol'] = $_POST[ppension_empleado];
+							$_POST['pbfsol'] = $_POST['ppension_empleado'];
 							$_POST['tprimanav'] = $row[13];
 						}
 					?>
@@ -1388,23 +1418,86 @@
 		</div>
 		<?php
 			if($_POST['oculto']==2){
-				$id=$_POST['idliq'];
-				$sqlr="DELETE FROM comprobante_cab WHERE numerotipo='$id' AND tipo_comp='4'";
-				mysqli_query($linkbd,$sqlr);
-				$sqlr="DELETE FROM comprobante_det WHERE numerotipo='$id' AND tipo_comp='4'";
-				mysqli_query($linkbd,$sqlr);
-				ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
-				$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-				$lastday = mktime (0,0,0,$_POST[periodo],1,$_POST['vigenomi']);
-				if($_POST['causacion']!='2'){$descripgen="CAUSACION $primanom MES $meslnomina";}
-				else {$descripgen="ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE";}
-				$sqlr="INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) VALUES ($id,4,'$fechaf','$descripgen',0,0,0,0,'1')";
-				mysqli_query($linkbd,$sqlr);
-				if($_POST['causacion']!='2'){
-					for ($x=0;$x<count($listacuentas);$x++){
-						$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('4 $id','$listacuentas[$x]','$listaterceros[$x]','$listaccs[$x]','".utf8_encode($listadetalles[$x])."','','$listadebitos[$x]','$listacreditos[$x]','1', '".$_POST['vigenomi']."')";
-						mysqli_query($linkbd,$sqlr);
+				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+				$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
+				$bloq = bloqueos($_SESSION['cedulausu'],$fechaf);	
+				if($bloq >= 1){
+					$id = $_POST['idliq'];
+					$sqlr = "DELETE FROM comprobante_cab WHERE numerotipo = '$id' AND tipo_comp = '4'";
+					mysqli_query($linkbd,$sqlr);
+					$sqlr = "DELETE FROM comprobante_det WHERE numerotipo = '$id' AND tipo_comp = '4'";
+					mysqli_query($linkbd,$sqlr);
+					$lastday = mktime (0,0,0,$_POST['periodo'],1,$_POST['vigenomi']);
+					if($_POST['causacion']!='2'){
+						$descripgen = "CAUSACION $primanom MES $meslnomina";
+					}else{
+						$descripgen = "ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE";
 					}
+					$sqlr="INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) VALUES ($id,4,'$fechaf','$descripgen',0,0,0,0,'1')";
+					mysqli_query($linkbd,$sqlr);
+						if($_POST['causacion'] != '2'){
+							$estado_cuentas = 0;
+							for ($x=0;$x<count($listacuentas);$x++){
+								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('4 $id','$listacuentas[$x]','$listaterceros[$x]','$listaccs[$x]','$listadetalles[$x]','','$listadebitos[$x]','$listacreditos[$x]','1', '".$_POST['vigenomi']."')";
+								mysqli_query($linkbd,$sqlr);
+								if(trim($listacuentas[$x]) == ''){
+									$estado_cuentas++;
+								}
+							}
+							if($estado_cuentas == 0){
+								echo"
+								<script>
+									Swal.fire({
+										icon: 'success',
+										title: 'Se reflejo con exito la liquidación de nomina N°: $id',
+										confirmButtonText: 'Continuar',
+										confirmButtonColor: '#FF121A',
+										timer: 3000
+									});
+								</script>";
+							}else{
+								if($estado_cuentas == 1){
+									$deserror = "Se reflejo la liquidación de nomina N°: $id, con error en una cuenta";
+								}else{
+									$deserror = "Se reflejo la liquidación de nomina N°: $id, con error en $estado_cuentas cuentas";
+								}
+								echo"
+								<script>
+									Swal.fire({
+										icon: 'success',
+										title: '$deserror',
+										confirmButtonText: 'Continuar',
+										confirmButtonColor: '#FF121A',
+										timer: 3000
+									});
+								</script>";
+							}
+						}else{
+							echo"
+							<script>
+								Swal.fire({
+									icon: 'error',
+									title: 'Error!',
+									text: 'Se reflejo con con exito la liquidación de nomina N°: $id pero no requiere causación contable', 
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 3000
+								});
+							</script>";
+						}
+					
+				}else{
+					echo"
+					<script>
+						Swal.fire({
+							icon: 'error',
+							title: 'Error!',
+							text: 'No Tiene los Permisos para Modificar este Documento',
+							confirmButtonText: 'Continuar',
+							confirmButtonColor: '#FF121A',
+							timer: 3000
+						});
+					</script>";
 				}
 			}
 		?>
