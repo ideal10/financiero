@@ -380,170 +380,184 @@ if($_POST[oculto]=='2')
 	$bloq=bloqueos($_SESSION[cedulausu],$fechaf);	
 	if($bloq>=1)
 	{
- 	ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
-	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	 $sqlr="delete from comprobante_cab where tipo_comp=24 and numerotipo=$_POST[codigo] ";
-	 mysql_query($sqlr,$linkbd);
-	  $sqlr="delete from presuconpes where codigo=$_POST[codigo] ";
-	 mysql_query($sqlr,$linkbd);
-	$consec=0;
-	$sqlr="insert into presuconpes (codigo,nombre_conpes,fecha,tipo_conpes,vigencia,estado) values($_POST[concepto],'".$_POST[concepto]."','$fechaf','',".$vigusu.",'S')";	  
-	mysql_query($sqlr,$linkbd);
-//	$idconsig=mysql_insert_id();
-$idconsig=$_POST[codigo];
-	 $consec=$idconsig;
-	//*********************CREACION DEL COMPROBANTE CONTABLE ***************************	
-//***busca el consecutivo del comprobante contable
-//***cabecera comprobante
-	 $sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,24,'$fechaf','$_POST[concepto]',0,$_POST[totalc],$_POST[totalc],0,'1')";
-	mysql_query($sqlr,$linkbd);
-	$idcomp=mysql_insert_id();
-	echo "<input type='hidden' name='ncomp' value='$idcomp'>";
-		 $sqlr="delete from comprobante_det where id_comp='24 $_POST[codigo]'";
-	 mysql_query($sqlr,$linkbd);
-	  $sqlr="delete from presuconpes_det where id_conpes=$_POST[codigo] ";
-	 mysql_query($sqlr,$linkbd);
-//	echo $sqlr;
-	//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-	for($x=0;$x<count($_POST[dcoding]);$x++)
-	{
-		//***** BUSQUEDA INGRESO ********
-		$sqlri="Select * from tesoingresos_det where codigo='".$_POST[dcoding][$x]."' and vigencia=$vigusu";
-		$resi=mysql_query($sqlri,$linkbd);
-		//	echo "$sqlri <br>";	    
-		while($rowi=mysql_fetch_row($resi))
-		{
-			//**** busqueda concepto contable*****
-			$sq="select fechainicial from conceptoscontables_det where codigo=".$rowi[2]." and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
-			$re=mysql_query($sq,$linkbd);
-			while($ro=mysql_fetch_assoc($re))
-			{
-				$_POST[fechacausa]=$ro["fechainicial"];
-			}
-			$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=".$rowi[2]." and tipo='C' and fechainicial='".$_POST[fechacausa]."'";
-			$resc=mysql_query($sqlrc,$linkbd);	  
-			//	echo "con: $sqlrc <br>";	      
-			while($rowc=mysql_fetch_row($resc))
-			{
-				if($_POST[dmovs][$x]=='A')
-		  		{
-					$porce=$rowi[5];
-					if($rowc[6]=='S')
-					{				 
-						$valordeb=$_POST[dvalores][$x]*($porce/100);
-						$valorcred=0;
-					}
-					else
-					{
-						$valorcred=$_POST[dvalores][$x]*($porce/100);
-						$valordeb=0;				   
-					}
-					$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) values ('24 $consec','".$rowc[4]."','".$_POST[dterceros][$x]."','".$_POST[dccs][$x]."','CONPES ".$_POST[dncoding][$x]."','',".str_replace(",",".",$valordeb).",".str_replace(",",".",$valorcred).",'1','".$vigusu."')";
+			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+			$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+
+			$sqlValidacionFecha = "SELECT fecha FROM presuconpes ORDER BY id_conpes DESC LIMIT 1";
+			$resValidacionFecha = mysql_query($sqlValidacionFecha, $linkbd);
+			$rowValidacionFecha = mysql_fetch_row($resValidacionFecha);
+
+			if ($fechaf >= $rowValidacionFecha[0]) {
+
+					$sqlr="delete from comprobante_cab where tipo_comp=24 and numerotipo=$_POST[codigo] ";
 					mysql_query($sqlr,$linkbd);
-					//echo "Conc: $sqlr <br>";
-				}
-				if($_POST[dmovs][$x]=='D')
-		  		{
-					$porce=$rowi[5];
-					if($rowc[7]=='S')
-					{
-						$valordeb=$_POST[dvalores][$x]*($porce/100);
-						$valorcred=0;
-					}
-					else
-					{
-						$valorcred=$_POST[dvalores][$x]*($porce/100);
-						$valordeb=0;				   
-					}
-					$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) values ('24 $consec','".$rowc[4]."','".$_POST[dterceros][$x]."','".$_POST[dccs][$x]."','CONPES ".$_POST[dncoding][$x]."','',".str_replace(",",".",$valordeb).",".str_replace(",",".",$valorcred).",'1','".$vigusu."')";
+					$sqlr="delete from presuconpes where codigo=$_POST[codigo] ";
 					mysql_query($sqlr,$linkbd);
-					//echo "Conc: $sqlr <br>";
-				}
+					$consec=0;
+					$sqlr="insert into presuconpes (codigo,nombre_conpes,fecha,tipo_conpes,vigencia,estado) values($_POST[concepto],'".$_POST[concepto]."','$fechaf','',".$vigusu.",'S')";	  
+					mysql_query($sqlr,$linkbd);
+				//	$idconsig=mysql_insert_id();
+				$idconsig=$_POST[codigo];
+					$consec=$idconsig;
+					//*********************CREACION DEL COMPROBANTE CONTABLE ***************************	
+				//***busca el consecutivo del comprobante contable
+				//***cabecera comprobante
+					$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,24,'$fechaf','$_POST[concepto]',0,$_POST[totalc],$_POST[totalc],0,'1')";
+					mysql_query($sqlr,$linkbd);
+					$idcomp=mysql_insert_id();
+					echo "<input type='hidden' name='ncomp' value='$idcomp'>";
+						$sqlr="delete from comprobante_det where id_comp='24 $_POST[codigo]'";
+					mysql_query($sqlr,$linkbd);
+					$sqlr="delete from presuconpes_det where id_conpes=$_POST[codigo] ";
+					mysql_query($sqlr,$linkbd);
+				//	echo $sqlr;
+					//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
+					for($x=0;$x<count($_POST[dcoding]);$x++)
+					{
+						//***** BUSQUEDA INGRESO ********
+						$sqlri="Select * from tesoingresos_det where codigo='".$_POST[dcoding][$x]."' and vigencia=$vigusu";
+						$resi=mysql_query($sqlri,$linkbd);
+						//	echo "$sqlri <br>";	    
+						while($rowi=mysql_fetch_row($resi))
+						{
+							//**** busqueda concepto contable*****
+							$sq="select fechainicial from conceptoscontables_det where codigo=".$rowi[2]." and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+							$re=mysql_query($sq,$linkbd);
+							while($ro=mysql_fetch_assoc($re))
+							{
+								$_POST[fechacausa]=$ro["fechainicial"];
+							}
+							$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=".$rowi[2]." and tipo='C' and fechainicial='".$_POST[fechacausa]."'";
+							$resc=mysql_query($sqlrc,$linkbd);	  
+							//	echo "con: $sqlrc <br>";	      
+							while($rowc=mysql_fetch_row($resc))
+							{
+								if($_POST[dmovs][$x]=='A')
+								{
+									$porce=$rowi[5];
+									if($rowc[6]=='S')
+									{				 
+										$valordeb=$_POST[dvalores][$x]*($porce/100);
+										$valorcred=0;
+									}
+									else
+									{
+										$valorcred=$_POST[dvalores][$x]*($porce/100);
+										$valordeb=0;				   
+									}
+									$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) values ('24 $consec','".$rowc[4]."','".$_POST[dterceros][$x]."','".$_POST[dccs][$x]."','CONPES ".$_POST[dncoding][$x]."','',".str_replace(",",".",$valordeb).",".str_replace(",",".",$valorcred).",'1','".$vigusu."')";
+									mysql_query($sqlr,$linkbd);
+									//echo "Conc: $sqlr <br>";
+								}
+								if($_POST[dmovs][$x]=='D')
+								{
+									$porce=$rowi[5];
+									if($rowc[7]=='S')
+									{
+										$valordeb=$_POST[dvalores][$x]*($porce/100);
+										$valorcred=0;
+									}
+									else
+									{
+										$valorcred=$_POST[dvalores][$x]*($porce/100);
+										$valordeb=0;				   
+									}
+									$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) values ('24 $consec','".$rowc[4]."','".$_POST[dterceros][$x]."','".$_POST[dccs][$x]."','CONPES ".$_POST[dncoding][$x]."','',".str_replace(",",".",$valordeb).",".str_replace(",",".",$valorcred).",'1','".$vigusu."')";
+									mysql_query($sqlr,$linkbd);
+									//echo "Conc: $sqlr <br>";
+								}
+							}
+						}
+					}
+					/*for($x=0;$x<count($_POST[dcoding]);$x++)
+					{	 
+					$cod=$_POST[dcoding][$x];
+					$sql="select concepto from presuingresoconpes_det where codigo='$cod' and vigencia='$vigusu' ";
+					$result=mysql_query($sql,$linkbd);
+					$row=mysql_fetch_row($result);
+					//******Busca el concepto contable de los gastos bancarios
+					$sq="select fechainicial from conceptoscontables_det where codigo=".$row[0]." and modulo='3' and tipo='CP' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+					$re=mysql_query($sq,$linkbd);
+					while($ro=mysql_fetch_assoc($re))
+					{
+						$_POST[fechacausa]=$ro["fechainicial"];
+					}
+					$sqlr="select * from conceptoscontables_det where conceptoscontables_det.codigo=".$row[0]." and conceptoscontables_det.tipo='CP' and conceptoscontables_det.modulo='3' and conceptoscontables_det.cc='".$_POST[dccs][$x]."' and conceptoscontables_det.estado='S' and conceptoscontables_det.tipocuenta='N' and conceptoscontables_det.fechainicial='".$_POST[fechacausa]."'";
+					$res2=mysql_query($sqlr,$linkbd);
+					while($r2=mysql_fetch_row($res2))
+					{
+						//*****SI ES DE GASTO *****
+						if($_POST[dmovs][$x]=='A')
+						{
+						//**** NOTA  BANCARIA DETALLE CONTABLE*****
+						if($r2[6]=='S')  //debito
+						{
+							$sqlr2="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('24 $consec','".$r2[4]."','".$_POST[dterceros][$x]."','".$_POST[dccs][$x]."','CONPES ".$_POST[dncoding][$x]."','',".str_replace(",",".",$_POST[dvalores][$x]).",0,'1','".$vigusu."')";
+							
+							mysql_query($sqlr2,$linkbd);  
+							$sqlr="";
+						}
+						if($r2[7]=='S') //credito
+						{
+							//*** Cuenta credito **
+							$sqlr2="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('24 $consec','".$r2[4]."','".$_POST[dterceros][$x]."','".$_POST[dccs][$x]."','CONPES ".$_POST[dncoding][$x]."','',0,".str_replace(",",".",$_POST[dvalores][$x]).",'1','".$vigusu."')";
+							mysql_query($sqlr2,$linkbd);
+							//echo "$sqlr2 <br>";			  
+						}
+						}//*****FIN GASTO
+					//*****SI ES DE INGRESO *****
+						if($_POST[dmovs][$x]=='D')
+						{
+						//**** NOTA  BANCARIA DETALLE CONTABLE*****
+						if($r2[7]=='S')  //debito
+						{
+							$sqlr2="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('24 $consec','".$r2[4]."','".$_POST[dterceros][$x]."','".$_POST[dccs][$x]."','CONPES ".$_POST[dncoding][$x]."','',".str_replace(",",".",$_POST[dvalores][$x]).",0,'1','".$vigusu."')";
+							//echo "$sqlr2 <br>";
+							mysql_query($sqlr2,$linkbd);  
+							$sqlr="";
+						}
+						if($r2[6]=='S') //credito
+						{
+							//*** Cuenta credito **
+							$sqlr2="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('24 $consec','".$r2[4]."','".$_POST[dterceros][$x]."','".$_POST[dccs][$x]."','CONPES ".$_POST[dncoding][$x]."','',0,".str_replace(",",".",$_POST[dvalores][$x]).",'1','".$vigusu."')";
+							mysql_query($sqlr2,$linkbd);
+						//	echo "$sqlr2 <br>";			  
+						}
+						}//*****FIN INGRESO	
+					}
+					
+					}*/
+					//************ insercion de cabecera consignaciones ************
+					//************** insercion de consignaciones **************
+					for($x=0;$x<count($_POST[dcoding]);$x++)
+					{
+					$sqlr="insert into presuconpes_det(id_conpes,tipomov,cc,tercero,codigo,valor) values($idconsig,'".$_POST[dmovs][$x]."','".$_POST[dccs][$x]."','".$_POST[dterceros][$x]."','".$_POST[dcoding][$x]."',".$_POST[dvalores][$x].")";	  
+					if (!mysql_query($sqlr,$linkbd))
+					{
+					echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
+				//	 $e =mysql_error($respquery);
+					echo "Ocurri� el siguiente problema:<br>";
+					//echo htmlentities($e['message']);
+					echo "<pre>";
+					///echo htmlentities($e['sqltext']);
+					// printf("\n%".($e['offset']+1)."s", "^");
+					echo "</pre></center></td></tr></table>";
+					}
+						else
+						{
+						echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado El Documento Conpes Cod $idconsig con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
+						?>		  
+						<?php
+						}
+					}	  
 			}
-		}
+			else {
+				echo "<script>despliegamodalm('visible', '2', 'Fecha de actual documento inferior a la del anterior documento');</script>";
+			}	
+ 	} 
+	else {
+		echo "<script>despliegamodalm('visible', '2', 'Fecha bloqueada');</script>";
 	}
-	/*for($x=0;$x<count($_POST[dcoding]);$x++)
-	 {	 
-	$cod=$_POST[dcoding][$x];
-	$sql="select concepto from presuingresoconpes_det where codigo='$cod' and vigencia='$vigusu' ";
-	$result=mysql_query($sql,$linkbd);
-	$row=mysql_fetch_row($result);
-	//******Busca el concepto contable de los gastos bancarios
-	$sq="select fechainicial from conceptoscontables_det where codigo=".$row[0]." and modulo='3' and tipo='CP' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
-	$re=mysql_query($sq,$linkbd);
-	while($ro=mysql_fetch_assoc($re))
-	{
-		$_POST[fechacausa]=$ro["fechainicial"];
-	}
-	$sqlr="select * from conceptoscontables_det where conceptoscontables_det.codigo=".$row[0]." and conceptoscontables_det.tipo='CP' and conceptoscontables_det.modulo='3' and conceptoscontables_det.cc='".$_POST[dccs][$x]."' and conceptoscontables_det.estado='S' and conceptoscontables_det.tipocuenta='N' and conceptoscontables_det.fechainicial='".$_POST[fechacausa]."'";
-	$res2=mysql_query($sqlr,$linkbd);
-	while($r2=mysql_fetch_row($res2))
-	 {
-		 //*****SI ES DE GASTO *****
-		 if($_POST[dmovs][$x]=='A')
-		  {
-		  //**** NOTA  BANCARIA DETALLE CONTABLE*****
-		  if($r2[6]=='S')  //debito
-		   {
-			$sqlr2="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('24 $consec','".$r2[4]."','".$_POST[dterceros][$x]."','".$_POST[dccs][$x]."','CONPES ".$_POST[dncoding][$x]."','',".str_replace(",",".",$_POST[dvalores][$x]).",0,'1','".$vigusu."')";
-		 	
-			mysql_query($sqlr2,$linkbd);  
-			$sqlr="";
-		   }
-		  if($r2[7]=='S') //credito
-		  {
-			//*** Cuenta credito **
-			$sqlr2="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('24 $consec','".$r2[4]."','".$_POST[dterceros][$x]."','".$_POST[dccs][$x]."','CONPES ".$_POST[dncoding][$x]."','',0,".str_replace(",",".",$_POST[dvalores][$x]).",'1','".$vigusu."')";
-			mysql_query($sqlr2,$linkbd);
-			//echo "$sqlr2 <br>";			  
-		  }
-		}//*****FIN GASTO
-	//*****SI ES DE INGRESO *****
-		 if($_POST[dmovs][$x]=='D')
-		  {
-		  //**** NOTA  BANCARIA DETALLE CONTABLE*****
-		  if($r2[7]=='S')  //debito
-		   {
-			$sqlr2="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('24 $consec','".$r2[4]."','".$_POST[dterceros][$x]."','".$_POST[dccs][$x]."','CONPES ".$_POST[dncoding][$x]."','',".str_replace(",",".",$_POST[dvalores][$x]).",0,'1','".$vigusu."')";
-			//echo "$sqlr2 <br>";
-			mysql_query($sqlr2,$linkbd);  
-			$sqlr="";
-		   }
-		  if($r2[6]=='S') //credito
-		  {
-			//*** Cuenta credito **
-			$sqlr2="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('24 $consec','".$r2[4]."','".$_POST[dterceros][$x]."','".$_POST[dccs][$x]."','CONPES ".$_POST[dncoding][$x]."','',0,".str_replace(",",".",$_POST[dvalores][$x]).",'1','".$vigusu."')";
-			mysql_query($sqlr2,$linkbd);
-		//	echo "$sqlr2 <br>";			  
-		  }
-		}//*****FIN INGRESO	
-	 }
-	
-	 }*/
-	//************ insercion de cabecera consignaciones ************
-	//************** insercion de consignaciones **************
-	for($x=0;$x<count($_POST[dcoding]);$x++)
-	 {
-	$sqlr="insert into presuconpes_det(id_conpes,tipomov,cc,tercero,codigo,valor) values($idconsig,'".$_POST[dmovs][$x]."','".$_POST[dccs][$x]."','".$_POST[dterceros][$x]."','".$_POST[dcoding][$x]."',".$_POST[dvalores][$x].")";	  
-	if (!mysql_query($sqlr,$linkbd))
-	{
-	 echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
-//	 $e =mysql_error($respquery);
-	 echo "Ocurri� el siguiente problema:<br>";
-  	 //echo htmlentities($e['message']);
-  	 echo "<pre>";
-     ///echo htmlentities($e['sqltext']);
-    // printf("\n%".($e['offset']+1)."s", "^");
-     echo "</pre></center></td></tr></table>";
-	}
-  		else
-  		 {
-		  echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado El Documento Conpes Cod $idconsig con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
-		  ?>		  
-		  <?php
-		  }
-	}	  
- } 
 }
 ?>	
     </form>
