@@ -19,6 +19,8 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
@@ -82,7 +84,31 @@
 				location.href = "cont-trasladosreflejar.php?idr=" + codig;
 			}
 			function guardar(){
-				despliegamodalm('visible','4','Esta seguro de guardar','1')
+				Swal.fire({
+						icon: 'question',
+						title: '¿Seguro que quieres reflejar la información?',
+						showDenyButton: true,
+						confirmButtonText: 'Guardar',
+						confirmButtonColor: '#01CC42',
+						denyButtonText: 'Cancelar',
+						denyButtonColor: '#FF121A',
+					}).then(
+						(result) => {
+							if (result.isConfirmed){
+								document.form2.oculto.value=2;
+								document.form2.submit();
+							}
+							else if (result.isDenied){
+								Swal.fire({
+									icon: 'info',
+									title: 'No se reflejo la información',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 2500
+								});
+							}
+						}
+					)
 			}
 		</script>
 		<?php titlepag();?>
@@ -357,72 +383,105 @@
 			<?php
 				if($_POST['oculto']=='2')
 				{
-					$sqlr = "DELETE FROM comprobante_cab WHERE numerotipo = '".$_POST['idcomp']."' AND tipo_comp = '10'";
-					mysqli_query($linkbd,$sqlr);
-					$sqlr = "DELETE FROM comprobante_det WHERE  numerotipo = '".$_POST['idcomp']."' AND tipo_comp = '10'";
-					mysqli_query($linkbd,$sqlr);
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 					$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
-					$consec = 0;
-					$consec = $_POST['idcomp'];
-					$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$consec','10', '$fechaf', '".$_POST['concepto']."', '0', '".$_POST['totalc']."', '".$_POST['totalc']."', '0', '".$_POST['estadonew']."')";
-					mysqli_query($linkbd,$sqlr);
-					$idcomp = mysqli_insert_id($linkbd);
-					$idtraslados = mysqli_insert_id($linkbd);
-					echo "<input type='hidden' name='ncomp' value='$idcomp'>";
-					if($tipotraslado == 'Interno'){
-						for($x = 0; $x < count($_POST['dbancos']); $x++){
-							//**** consignacion  BANCARIA*****
-							$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$_POST['dbancos'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '', 0, ".$_POST['dvalores'][$x].", '1', '".$_POST['vigencia']."')";
-							mysqli_query($linkbd,$sqlr);
-							//*** Cuenta CAJA **
-							$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$_POST['dbancos2'][$x]."', '".$_POST['dcts2'][$x]."', '".$_POST['dccs2'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos2'][$x]."', '', ".$_POST['dvalores'][$x].", 0, '1', '".$_POST['vigencia']."')";
-							mysqli_query($linkbd,$sqlr);
-							if($_POST['dccs'][$x] != $_POST['dccs2'][$x]){
+					$bloq = bloqueos($_SESSION['cedulausu'],$fechaf);
+					if($bloq >= 1){
+						$sqlr = "DELETE FROM comprobante_cab WHERE numerotipo = '".$_POST['idcomp']."' AND tipo_comp = '10'";
+						mysqli_query($linkbd,$sqlr);
+						$sqlr = "DELETE FROM comprobante_det WHERE  numerotipo = '".$_POST['idcomp']."' AND tipo_comp = '10'";
+						mysqli_query($linkbd,$sqlr);
+						$consec = 0;
+						$consec = $_POST['idcomp'];
+						$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$consec','10', '$fechaf', '".$_POST['concepto']."', '0', '".$_POST['totalc']."', '".$_POST['totalc']."', '0', '".$_POST['estadonew']."')";
+						mysqli_query($linkbd,$sqlr);
+						$idcomp = mysqli_insert_id($linkbd);
+						$idtraslados = mysqli_insert_id($linkbd);
+						echo "<input type='hidden' name='ncomp' value='$idcomp'>";
+						if($tipotraslado == 'Interno'){
+							for($x = 0; $x < count($_POST['dbancos']); $x++){
 								//**** consignacion  BANCARIA*****
-								$cuentapatrimonio1 = buscarcuentapatrimonio($_POST['dccs'][$x]);
-								$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '$cuentapatrimonio1', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '', ".$_POST['dvalores'][$x].", 0, '1', '".$_POST['vigencia']."')";
+								$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$_POST['dbancos'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '', 0, ".$_POST['dvalores'][$x].", '1', '".$_POST['vigencia']."')";
 								mysqli_query($linkbd,$sqlr);
 								//*** Cuenta CAJA **
-								$cuentapatrimonio2 = buscarcuentapatrimonio($_POST['dccs2'][$x]);
-								$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '$cuentapatrimonio2', '".$_POST['dcts2'][$x]."', '".$_POST['dccs2'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos2'][$x]."', '', 0, ".$_POST['dvalores'][$x].", '1', '".$_POST['vigencia']."')";
+								$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$_POST['dbancos2'][$x]."', '".$_POST['dcts2'][$x]."', '".$_POST['dccs2'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos2'][$x]."', '', ".$_POST['dvalores'][$x].", 0, '1', '".$_POST['vigencia']."')";
 								mysqli_query($linkbd,$sqlr);
+								if($_POST['dccs'][$x] != $_POST['dccs2'][$x]){
+									//**** consignacion  BANCARIA*****
+									$cuentapatrimonio1 = buscarcuentapatrimonio($_POST['dccs'][$x]);
+									$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '$cuentapatrimonio1', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '', ".$_POST['dvalores'][$x].", 0, '1', '".$_POST['vigencia']."')";
+									mysqli_query($linkbd,$sqlr);
+									//*** Cuenta CAJA **
+									$cuentapatrimonio2 = buscarcuentapatrimonio($_POST['dccs2'][$x]);
+									$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '$cuentapatrimonio2', '".$_POST['dcts2'][$x]."', '".$_POST['dccs2'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos2'][$x]."', '', 0, ".$_POST['dvalores'][$x].", '1', '".$_POST['vigencia']."')";
+									mysqli_query($linkbd,$sqlr);
+								}
 							}
+							echo"
+							<script>
+								Swal.fire({
+									icon: 'success',
+									title: 'Se ha reflejado los Traslados con Exito',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 3000
+								});
+							</script>";
 						}
-						echo"<script>despliegamodalm('visible','1','Se ha almacenado los Traslados con Exito');</script>";
-					}
-					else{
-						$linkmulti = conectar_Multi($_POST['baseext']);
-						$linkmulti -> set_charset("utf8");
-						$consecsal = selconsecutivomulti('tesotraslados_cab','id_consignacion',$_POST['baseext']);
-						$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$consecsal','10', '$fechaf', '".$_POST['concepto']."', '0', '".$_POST['totalc']."', '".$_POST['totalc']."', '0', '".$_POST['estadonew']."')";
-						mysqli_query($linkmulti,$sqlr);
-						$idcompsal = mysqli_insert_id($linkmulti);
-						$sqlr = "INSERT INTO tesotraslados_cab (id_comp, fecha, vigencia, estado, concepto, origen) VALUES ('$idcompsal', '$fechaf', '".$_POST['vigencia']."', 'S', '".$_POST['concepto']."','".$_POST['dorigent']."')";
-						mysqli_query($linkmulti ,$sqlr);
-						$idtrasladossal = mysqli_insert_id($linkmulti);
-						for($x = 0; $x < count($_POST['dbancos']); $x++){
-							if($_POST['unilocal'] == $_POST['dorigent']){
-								$debito1 = $credito2 = 0;
-								$credito1 = $debito2 = $_POST['dvalores'][$x];
-							}
-							else{
-								$debito1 = $credito2 = $_POST['dvalores'][$x];
-								$credito1 = $debito2 = 0;
-							}
-							$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$_POST['dbancos'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '',$debito1, $credito1, '1', '".$_POST['vigencia']."')";
-							mysqli_query($linkbd,$sqlr);
-							$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$_POST['cuentatraslado']."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '', $debito2, $credito2, '1', '".$_POST['vigencia']."')";
-							mysqli_query($linkbd,$sqlr);
-
-							/*$debito1 = $credito2 = $_POST['dvalores'][$x];
-							$credito1 = $debito2 = 0;
-							$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consecsal', '".$_POST['dbancos2'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '',$debito1, $credito1, '1', '".$_POST['vigencia']."')";
+						else{
+							$linkmulti = conectar_Multi($_POST['baseext']);
+							$linkmulti -> set_charset("utf8");
+							$consecsal = selconsecutivomulti('tesotraslados_cab','id_consignacion',$_POST['baseext']);
+							$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$consecsal','10', '$fechaf', '".$_POST['concepto']."', '0', '".$_POST['totalc']."', '".$_POST['totalc']."', '0', '".$_POST['estadonew']."')";
 							mysqli_query($linkmulti,$sqlr);
-							$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consecsal', '$rowct[0]', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '', $debito2, $credito2, '1', '".$_POST['vigencia']."')";
-							mysqli_query($linkmulti,$sqlr);*/
+							$idcompsal = mysqli_insert_id($linkmulti);
+							$sqlr = "INSERT INTO tesotraslados_cab (id_comp, fecha, vigencia, estado, concepto, origen) VALUES ('$idcompsal', '$fechaf', '".$_POST['vigencia']."', 'S', '".$_POST['concepto']."','".$_POST['dorigent']."')";
+							mysqli_query($linkmulti ,$sqlr);
+							$idtrasladossal = mysqli_insert_id($linkmulti);
+							for($x = 0; $x < count($_POST['dbancos']); $x++){
+								if($_POST['unilocal'] == $_POST['dorigent']){
+									$debito1 = $credito2 = 0;
+									$credito1 = $debito2 = $_POST['dvalores'][$x];
+								}
+								else{
+									$debito1 = $credito2 = $_POST['dvalores'][$x];
+									$credito1 = $debito2 = 0;
+								}
+								$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$_POST['dbancos'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '',$debito1, $credito1, '1', '".$_POST['vigencia']."')";
+								mysqli_query($linkbd,$sqlr);
+								$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$_POST['cuentatraslado']."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '', $debito2, $credito2, '1', '".$_POST['vigencia']."')";
+								mysqli_query($linkbd,$sqlr);
+
+								/*$debito1 = $credito2 = $_POST['dvalores'][$x];
+								$credito1 = $debito2 = 0;
+								$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consecsal', '".$_POST['dbancos2'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '',$debito1, $credito1, '1', '".$_POST['vigencia']."')";
+								mysqli_query($linkmulti,$sqlr);
+								$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consecsal', '$rowct[0]', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '', $debito2, $credito2, '1', '".$_POST['vigencia']."')";
+								mysqli_query($linkmulti,$sqlr);*/
+							}
+							echo"
+							<script>
+								Swal.fire({
+									icon: 'success',
+									title: 'Se ha reflejado los Traslados con Exito',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 3000
+								});
+							</script>";
 						}
-						echo"<script>despliegamodalm('visible','1','Se ha almacenado los Traslados con Exito');</script>";
+					}else{
+						echo"
+						<script>
+							Swal.fire({
+								icon: 'error',
+								title: 'Error!',
+								text: 'No Tiene los Permisos para Modificar este Documento',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 3000
+							});
+						</script>";
 					}
 				}
 			?>

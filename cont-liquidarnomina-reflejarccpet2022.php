@@ -58,7 +58,7 @@
 					Swal.fire({
 						icon: 'error',
 						title: 'Error!',
-						text: 'Faltan datos para completar el registro',
+						text: 'Faltan datos para poder reflejar',
 						confirmButtonText: 'Continuar',
 						confirmButtonColor: '#FF121A',
 						timer: 2500
@@ -1420,7 +1420,7 @@
 			if($_POST['oculto']==2){
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 				$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
-				$bloq = bloqueos($_SESSION['cedulausu'],$fechaf);	
+				$bloq = bloqueos($_SESSION['cedulausu'],$fechaf);
 				if($bloq >= 1){
 					$id = $_POST['idliq'];
 					$sqlr = "DELETE FROM comprobante_cab WHERE numerotipo = '$id' AND tipo_comp = '4'";

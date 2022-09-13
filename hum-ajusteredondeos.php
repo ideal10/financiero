@@ -76,7 +76,7 @@
 								<th class="titulosnew00">FUNCIONARIO</th>
 								<th class="titulosnew00" style="width:7%;">SALUD</th>
 								<th class="titulosnew00" style="width:7%;">PENSION</th>
-								<th class="titulosnew00" style="width:7%;">FONDO SOLIDARIDAD</th>
+								<th class="titulosnew00" style="width:7%;">FONDO</br> SOLIDARIDAD</th>
 								<th class="titulosnew00" style="width:7%;">ARL</th>
 								<th class="titulosnew00" style="width:7%;">CCF</td>
 								<th class="titulosnew00" style="width:7%;">SENA</th>
