@@ -1643,212 +1643,237 @@
 		}
 		return $nombre;
 	}
-function existecuentanicsp($cuenta)// busca si existe una cuenta nicsp
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	$sqlr="select * from cuentasnicsp where cuenta='$cuenta'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0];$valor2=$r[1];$co+=1;}
-	if ($co>0){$nombre=$valor2;}
-	else {$nombre="";}
-	return $nombre;
-}
-// busca si existe una cuenta de ingreso
-function existecuentain($cuenta)
-{
-	$conexion = conectar_v7();
-	$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
-	$co=0;
-	$sqlr="select * from pptocuentas where cuenta='$cuenta' and (vigencia='".$vigusu."' or  vigenciaf='".$vigusu."')";
-	$res=mysqli_query($conexion,$sqlr);
-	while($r=mysqli_fetch_row($res)){$valor=$r[0];$valor2=$r[1];$co+=1;}
-	if ($co>0){$nombre=$valor2;}
-	else{$nombre="";}
-	return $nombre;
-}
-function existecuentain2($cuenta,$vigusu)
-{
-	$co=0;
-	$conexion = conectar_v7();
-	$sqlr="select * from pptocuentas where cuenta='$cuenta' and (vigencia='".$vigusu."' or  vigenciaf='".$vigusu."')";
-	$res=mysqli_query($conexion,$sqlr);
-	while($r=mysqli_fetch_row($res)){$valor=$r[0];$valor2=$r[1];$co+=1;}
-	if ($co>0){$nombre=$valor2;}
-	else{$nombre="";}
-	return $nombre;
-}
-// busca si la cuenta es auxiliar o no
-function mayaux($cuenta)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
-	$sqlr="select * from pptocuentas where cuenta='$cuenta'and vigencia=".$vigusu;
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0];$valor2=$r[2];$co+=1;}
-	if ($co>0){$tipo=$valor2;}
-	else {$tipo="";}
-	return $tipo;
-}
-//**** busca registro
-function buscaregistro($cuenta,$vigencia)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	$sqlr="select * from pptorp where consvigencia='$cuenta' and vigencia='$vigencia'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[1];$valor2=$r[2];$co+=1;}
-	if ($co>0){$nombre=$valor2;}
-	else {$nombre="";}
-	return $nombre;
-}
-//**** busca registro
-function buscaregistroccpet($cuenta,$vigencia)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	$sqlr="select * from ccpetrp where consvigencia='$cuenta' and vigencia='$vigencia'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[1];$valor2=$r[2];$co+=1;}
-	if ($co>0){$nombre=$valor2;}
-	else {$nombre="";}
-	return $nombre;
-}
-//*****busca ingreso tesoreria
-function buscaingreso($cuenta)
-{
-	$linkbd=conectar_v7();
-	$co=0;
-	$sqlr="SELECT * FROM tesoingresos WHERE codigo='$cuenta'";
-	$res=mysqli_query($linkbd,$sqlr);
-	while($r=mysqli_fetch_row($res)){$valor=$r[0];$valor2=$r[1];$co+=1;}
-	if ($co>0){$nombre=$valor2;}
-	else {$nombre="";}
-	return $nombre;
-}
-//***
-//*****busca ingreso tesoreria
-function buscaEntidadAdministradora($id)
-{
-	$linkbd=conectar_v7();
-	$co=0;
-	$sqlr="SELECT * FROM tesomediodepago WHERE id='$id'";
-	$res=mysqli_query($linkbd,$sqlr);
-	while($r=mysqli_fetch_row($res)){$valor=$r[0];$valor2=$r[1];$co+=1;}
-	if ($co>0){$nombre=$valor2;}
-	else {$nombre="";}
-	return $nombre;
-}
-function buscaingresoconpes($cuenta)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	$sqlr="select * from presuingresoconpes where codigo='$cuenta' and estado='S'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0];$valor2=$r[1];$co+=1;}
-	if ($co>0){$nombre=$valor2;}
-	else {$nombre="";}
-	return $nombre;
-}
-//**** ingresos ssf
-function buscaingresossf($cuenta)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	$sqlr="select * from tesoingresossf_cab where codigo='$cuenta' and estado='S'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0];$valor2=$r[1];$co+=1;}
-	if ($co>0){$nombre=$valor2;}
-	else {$nombre=""; }
-	return $nombre;
-}
-//***** anula todos los documentos de predial y liq recaudos de fechas anteriores que no se hallan pagado
-function anularprediales($fecha)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
- 	die("no se puede conectar");
-  	if(!mysql_select_db($datin[0]))
-  	die("no se puede seleccionar bd");
-	$sqlr="Select *  From dominios dom where dom.nombre_dominio = 'FECHA_LIMITE_MODIFICA_DOC'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$fecha2=$r[0];}
-	$fechafin=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
-	$difecha=$fechafin-$fechaini;
-	$diasd=$difecha/(24*60*60);
-	$diasd=floor($diasd);
-	//**** predial
-  	$sqlr="update tesoliquidapredial set estado='N' where fecha between '$fecha2' and '$fecha'  and estado='S'";
- 	mysql_query($sqlr,$conexion);
-	//**** recibos de caja
-  	/*$sqlr="select * from tesorecaudos where fecha between '$fecha2' and '$fecha'  and estado='S'";
- 	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res))
-	{
-  		$sqlr="update tesorecaudos set estado='N' where id_recaudo=$r[0] and fecha between '$fecha2' and '$fecha'  and estado='S'";
- 		mysql_query($sqlr,$conexion);
-  		$sqlr="update comprobante_cab set estado=0 where tipo_comp=2 and numerotipo=$r[0]";
-  		mysql_query($sqlr,$conexion);
-  		$sqlr="update comprobante_det set debito=0,credito=0 where tipo_comp=2 and numerotipo=$r[0]";
-  		mysql_query($sqlr,$conexion);
-	}*/
-	//echo "CONSULTA".$sqlr;
- }
-//*********
-function buscaciiu($cuenta)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	$sqlr="select *from codigosciiu where codigosciiu.nombre<>='$cuenta' and estado='S'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0];$valor2=$r[1];$co+=1;}
-	if ($co>0){$nombre=$valor2;}
-	else {$nombre="";}
-	return $nombre;
-}
-
-function buscacodigociiu($codigo)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	$sqlr="select nombre from codigosciiu where codigo='$codigo'";
-	$res=mysql_query($sqlr,$conexion);
-	$r=mysql_fetch_row($res);
-	return $r[0];
-}
+	// busca si existe una cuenta nicsp
+	function existecuentanicsp($cuenta){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co = 0;
+		$sqlr = "select * from cuentasnicsp where cuenta='$cuenta'";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			$valor = $r[0];
+			$valor2 = $r[1];
+			$co+= 1;
+		}
+		if ($co > 0){
+			$nombre = $valor2;
+		}else{
+			$nombre="";
+		}
+		return $nombre;
+	}
+	// busca si existe una cuenta de ingreso
+	function existecuentain($cuenta){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+		$co = 0;
+		$sqlr = "select * from pptocuentas where cuenta='$cuenta' and (vigencia='".$vigusu."' or  vigenciaf='".$vigusu."')";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			$valor = $r[0];
+			$valor2 = $r[1];
+			$co+= 1;
+		}
+		if ($co > 0){
+			$nombre = $valor2;
+		}else{
+			$nombre = "";
+		}
+		return $nombre;
+	}
+	function existecuentain2($cuenta,$vigusu){
+		$co = 0;
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr = "select * from pptocuentas where cuenta='$cuenta' and (vigencia='".$vigusu."' or  vigenciaf='".$vigusu."')";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			$valor = $r[0];
+			$valor2 = $r[1];
+			$co+= 1;}
+		if ($co > 0){
+			$nombre = $valor2;
+		}else{
+			$nombre="";
+		}
+		return $nombre;
+	}
+	// busca si la cuenta es auxiliar o no
+	function mayaux($cuenta){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co = 0;
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+		$sqlr = "select * from pptocuentas where cuenta='$cuenta'and vigencia=".$vigusu;
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			$valor = $r[0];
+			$valor2 = $r[2];
+			$co+= 1;
+		}
+		if ($co>0){
+			$tipo = $valor2;
+		}else{
+			$tipo="";
+		}
+		return $tipo;
+	}
+	//**** busca registro
+	function buscaregistro($cuenta,$vigencia){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co = 0;
+		$sqlr = "select * from pptorp where consvigencia='$cuenta' and vigencia='$vigencia'";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			$valor = $r[1];
+			$valor2 = $r[2];
+			$co+= 1;
+		}
+		if ($co>0){
+			$nombre = $valor2;
+		}
+		else {
+			$nombre="";
+		}
+		return $nombre;
+	}
+	//**** busca registro
+	function buscaregistroccpet($cuenta,$vigencia){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co = 0;
+		$sqlr="select * from ccpetrp where consvigencia='$cuenta' and vigencia='$vigencia'";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			$valor=$r[1];
+			$valor2=$r[2];
+			$co+=1;
+		}
+		if ($co > 0){
+			$nombre =$valor2;
+		}
+		else {$nombre="";}
+		return $nombre;
+	}
+	//*****busca ingreso tesoreria
+	function buscaingreso($cuenta){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co = 0;
+		$sqlr = "SELECT * FROM tesoingresos WHERE codigo='$cuenta'";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			$valor = $r[0];
+			$valor2 = $r[1];
+			$co+= 1;
+		}
+		if ($co>0){
+			$nombre = $valor2;
+		}else{
+			$nombre = "";
+		}
+		return $nombre;
+	}
+	//*****busca ingreso tesoreria
+	function buscaEntidadAdministradora($id){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co = 0;
+		$sqlr = "SELECT * FROM tesomediodepago WHERE id='$id'";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			$valor=$r[0];
+			$valor2=$r[1];
+			$co+=1;
+		}
+		if($co > 0){
+			$nombre = $valor2;
+		}else{
+			$nombre="";
+		}
+		return $nombre;
+	}
+	function buscaingresoconpes($cuenta){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co = 0;
+		$sqlr = "select * from presuingresoconpes where codigo='$cuenta' and estado='S'";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			$valor = $r[0];
+			$valor2 = $r[1];
+			$co+= 1;
+		}
+		if ($co>0){
+			$nombre = $valor2;
+		}else {
+			$nombre = "";
+		}
+		return $nombre;
+	}
+	//**** ingresos ssf
+	function buscaingresossf($cuenta){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co = 0;
+		$sqlr = "select * from tesoingresossf_cab where codigo='$cuenta' and estado='S'";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			$valor = $r[0];
+			$valor2 = $r[1];
+			$co+= 1;
+		}
+		if($co>0){
+			$nombre = $valor2;
+		}else{
+			$nombre = ""; 
+		}
+		return $nombre;
+	}
+	//***** anula todos los documentos de predial y liq recaudos de fechas anteriores que no se hallan pagado
+	function anularprediales($fecha){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr = "Select *  From dominios dom where dom.nombre_dominio = 'FECHA_LIMITE_MODIFICA_DOC'";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			$fecha2 = $r[0];
+		}
+		//$fechafin = mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
+		//$difecha = $fechafin - $fechaini;
+		//$diasd = $difecha/(24*60*60);
+		//$diasd = floor($diasd);
+		$sqlr="update tesoliquidapredial set estado='N' where fecha between '$fecha2' and '$fecha'  and estado='S'";
+		mysqli_query($linkbd,$sqlr);
+	}
+	function buscaciiu($cuenta){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co = 0;
+		$sqlr = "select *from codigosciiu where codigosciiu.nombre<>='$cuenta' and estado='S'";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			$valor = $r[0];
+			$valor2 = $r[1];
+			$co+= 1;
+		}
+		if ($co > 0){
+			$nombre = $valor2;
+		}else{
+			$nombre = "";
+		}
+		return $nombre;
+	}
+	function buscacodigociiu($codigo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr = "select nombre from codigosciiu where codigo='$codigo'";
+		$res = mysqli_query($linkbd,$sqlr);
+		$r = mysqli_fetch_row($res);
+		return $r[0];
+	}
 
 function buscaretencion($cuenta)
 {
