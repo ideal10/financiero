@@ -430,13 +430,13 @@
     		?>
     		<?php
 				$codart=$_POST[grupoinv].$_POST[codigo];
-					
 				if($_POST[oculto]=="7"){				
  					$sqld="DELETE FROM almarticulos_det WHERE id_det='$_POST[eliminado]'";
 					$resd=mysql_query($sqld,$linkbd);
 				}
 				if($_POST[oculto]=="2")
 				{
+					$codigoArticulo = $_GET['codigo'];
 					$camarchi1=$_POST[nimagen1];
 					if($_POST[imaini1]=="2" && $_POST[nimagen1]!="")
 					{
@@ -456,18 +456,16 @@
 						$sqld="DELETE FROM almarticulos_det WHERE articulo='$codart'";
 						$resd=mysql_query($sqld,$linkbd);
 
-						for($x=0;$x< count($_POST[unid]);$x++)
-						{
 							$princ = 'prin'.$x;
 							$consdet=selconsecutivo('almarticulos_det','id_det');
-		 					$sqld="INSERT INTO almarticulos_det (id_det,articulo,unidad,factor,principal) VALUES ('$consdet','$codart','".$_POST[unid][$x]."', '".$_POST[facd][$x]."', '".$_POST[$princ]."')";
+		 					$sqld="INSERT INTO almarticulos_det (id_det,articulo,unidad,factor,principal) VALUES ('$consdet','$codigoArticulo','".$_POST['umedida']."', 1, 1)";
 							view($sqld);
-						}
-						echo"<script>despliegamodalm('visible','3','Se ha Actualizado el Articulo con Exito');</script>";
+
+							echo"<script>despliegamodalm('visible','3','Se ha Actualizado el Articulo con Exito');</script>";
 					}
 				}
 			?> 
-			<div class="subpantallac" style="height:76.5%; width:99.6%">
+			<div class="subpantallac" style="height:26.5%; width:99.6%">
 				<table class="inicio">
 					<tr>
 				    	<td class="titulos" colspan="4">.:Detalle Art�culos - Unidades de Medida</td>
