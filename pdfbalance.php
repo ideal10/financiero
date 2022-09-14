@@ -15,16 +15,12 @@ function Header()
 {	
     $linkbd=conectar_bd();
 $sqlr="select *from configbasica where estado='S'";
-//echo $sqlr;
 $res=mysql_query($sqlr,$linkbd);
 while($row=mysql_fetch_row($res))
  {
   $nit=$row[0];
   $rs=$row[1];
  }
-  //$rs="Municipio de Cubarral";
- //$nit="892000812-0";
- //$nalca="RIVERA RINCON JAIRO ";
 	  //Parte Izquierda
     $this->Image('imagenes/eng.jpg',23,10,25,25);
 	$this->SetFont('Arial','B',8);
@@ -34,26 +30,32 @@ while($row=mysql_fetch_row($res))
     $this->Cell(50,31,'','R',0,'L'); 
 	$this->SetY(31);
     $this->Cell(0.1);
-    $this->Cell(50,5,''.$rs,0,0,'C'); 
 	$this->SetFont('Arial','B',8);
 	$this->SetY(35);
     $this->Cell(0.1);
-    $this->Cell(50,5,''.$nit,0,0,'C'); //Cuadro Izquierda
-	
-
-	
     //*****************************************************************************************************************************
-	$this->SetFont('Arial','B',14);
-	$this->SetY(7);
+	$this->SetFont('Arial','B',12);
+	$this->SetY(6);
     $this->Cell(50.1);
-    $this->Cell(149,21,'BALANCE DE PRUEBA',0,1,'C'); 
-    $this->SetFont('Arial','B',10);
-	$this->SetY(23);
-    $this->Cell(54);
-	$this->Cell(135,5,'Cuenta: '.$_POST[cuenta1].' - Cuenta: '.$_POST[cuenta2],0,0,'C');
-	$this->SetY(29);
-    $this->Cell(54);
-	$this->Cell(135,5,'Desde: '.$_POST[fecha].' Hasta:'.$_POST[fecha2],0,0,'C');
+    $this->Cell(149,21,strtoupper($rs),0,1,'C'); 
+	$this->SetFont('Arial','B',12);
+	$this->SetY(12);
+    $this->Cell(50.1);
+	$this->Cell(149,21,$nit,0,1,'C'); 
+	$this->line(60.1,27,209,27);
+	$this->SetY(27);
+    $this->Cell(50.1);
+	$this->Cell(100,14,'BALANCE DE PRUEBA','R',0,'C');
+    $this->SetFont('Arial','B',9);
+	$this->SetY(28);
+    $this->Cell(150);
+	$this->Cell(45,5,'Cuenta: '.$_POST[cuenta1].' - Cuenta: '.$_POST[cuenta2],0,0,'L');
+	$this->SetY(32);
+    $this->Cell(150);
+	$this->Cell(45,5,'Desde: '.$_POST[fecha],0,0,'L');
+	$this->SetY(36);
+    $this->Cell(150);
+	$this->Cell(45,5,'Hasta:'.$_POST[fecha2],0,0,'L');
 	$this->SetY(35);
     $this->Cell(54);
 	if(isset($_POST[cc]) ){
