@@ -186,7 +186,7 @@
 					<label for="tab-1">Liquidaciones</label>
 					<div class="content" style="overflow-y:hidden">
 						<input type="hidden"  name="vigencia" id="vigencia" value="<?php echo @ $_POST['vigencia']?>" style="width:100%" readonly>
-						<table  class="inicio" align="center" >
+						<table  class="inicio" >
 							<tr>
 								<td class="titulos" colspan="10">:: Buscar liquidaciones</td>
 								<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
@@ -547,546 +547,600 @@
 				}
 				if(@ $_POST['oculto']=="2")
 				{
-					$vigenomina = $_POST['vigencia'];
-					$mesnnomina = $_POST['periodo'];
-					$meslnomina = mesletras($_POST['periodo']);
-					$id = $_POST['idliq'];
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
-					$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-					$idcomp=selconsecutivo('humnomina_aprobado','id_aprob');
-					$sqlr="INSERT INTO humnomina_aprobado (id_aprob,id_nom,fecha,id_rp,persoaprobo,estado) VALUES ('$idcomp','$id','$fechaf','".$_POST['rp']."','".$_SESSION['usuario']."','S')";
-					if (!mysqli_query($linkbd,$sqlr)) {echo"<script>despliegamodalm('visible','2','No se pudo aprobrar la nomina');</script>";}
-					else
-					{
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+					$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
+					$fechamax = "$fecha[3]$fecha[2]$fecha[1]";
+					$vigencia = $fecha[3];
+					if($bloq >= 1){
+						$sqlblfecha = "SELECT fecha FROM humnomina_aprobado WHERE tipo_mov = '201' AND estado = 'S' ORDER BY id_aprob DESC LIMIT 1";
+						$resblfecha = mysqli_query($linkbd,$sqlblfecha);
+						$rowblfecha = mysqli_fetch_row($resblfecha);
+						$fechamin = date('Ymd',strtotime($rowblfecha[0]));
+						if ((int)$fechamax >= (int)$fechamin){
+							$vigenomina = $_POST['vigencia'];
+							$mesnnomina = $_POST['periodo'];
+							$meslnomina = mesletras($_POST['periodo']);
+							$id = $_POST['idliq'];
+							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+							$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+							$idcomp=selconsecutivo('humnomina_aprobado','id_aprob');
+							$sqlr="INSERT INTO humnomina_aprobado (id_aprob,id_nom,fecha,id_rp,persoaprobo,estado) VALUES ('$idcomp','$id','$fechaf','".$_POST['rp']."','".$_SESSION['usuario']."','S')";
+							if (!mysqli_query($linkbd,$sqlr)) {echo"<script>despliegamodalm('visible','2','No se pudo aprobrar la nomina');</script>";}
+							else
+							{
+								$sqlr="UPDATE humnomina SET estado='P' WHERE id_nom='$id'"; 
 						$sqlr="UPDATE humnomina SET estado='P' WHERE id_nom='$id'"; 
-						mysqli_query($linkbd,$sqlr);
-						$sqlr="UPDATE humnom_presupuestal SET estado='P' WHERE id_nom='$id'";
-						mysqli_query($linkbd,$sqlr);
-						$sqlr="SELECT cajas,icbf,sena,esap,iti FROM admfiscales WHERE vigencia = '$vigenomina'";
-						$resp = mysqli_query($linkbd,$sqlr);
-						while ($row =mysqli_fetch_row($resp))
-						{
-							$cajacomp = $row[0];
-							$icbf = $row[1];
-							$sena = $row[2];
-							$esap = $row[3];
-							$iti = $row[4];
-						}
-						$sqlr="SELECT cajacompensacion,icbf,sena,iti,esap,arp,salud_empleador,salud_empleado,pension_empleador, pension_empleado FROM humparametrosliquida";
-						$resp = mysqli_query($linkbd,$sqlr);
-						while ($row = mysqli_fetch_row($resp))
-						{
-							$pcajacomp = $row[0];
-							$picbf = $row[1];
-							$psena = $row[2];
-							$piti = $row[3];
-							$pesap = $row[4];
-							$parp = $row[5];
-							$psalud_empleador = $row[6];
-							$psalud_empleado = $row[7];
-							$ppension_empleador = $row[8];
-							$ppension_empleado = $pbfsol = $row[9];
-						}
-						$listacuentas=array();
-						$listanombrecuentas=array();
+								$sqlr="UPDATE humnomina SET estado='P' WHERE id_nom='$id'"; 
+								mysqli_query($linkbd,$sqlr);
+								$sqlr="UPDATE humnom_presupuestal SET estado='P' WHERE id_nom='$id'";
+								mysqli_query($linkbd,$sqlr);
+								$sqlr="UPDATE humnominaretenemp SET estado = 'A' WHERE id_nom='$id'";
+								mysqli_query($linkbd,$sqlr);
+								$sqlr="SELECT cajas,icbf,sena,esap,iti FROM admfiscales WHERE vigencia = '$vigenomina'";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									$cajacomp = $row[0];
+									$icbf = $row[1];
+									$sena = $row[2];
+									$esap = $row[3];
+									$iti = $row[4];
+								}
+								$sqlr="SELECT cajacompensacion,icbf,sena,iti,esap,arp,salud_empleador,salud_empleado,pension_empleador, pension_empleado FROM humparametrosliquida";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row = mysqli_fetch_row($resp))
+								{
+									$pcajacomp = $row[0];
+									$picbf = $row[1];
+									$psena = $row[2];
+									$piti = $row[3];
+									$pesap = $row[4];
+									$parp = $row[5];
+									$psalud_empleador = $row[6];
+									$psalud_empleado = $row[7];
+									$ppension_empleador = $row[8];
+									$ppension_empleado = $pbfsol = $row[9];
+								}
+								$listacuentas=array();
+								$listanombrecuentas=array();
+								$listaterceros=array();	
 						$listaterceros=array();	
-						$listanombreterceros=array();
-						$listaccs=array();
-						$listadetalles=array();
-						$listadebitos=array();
-						$listacreditos=array();
-						$listacajacf[]=array();
-						$listasena[]=array();
-						$listaicbf[]=array();
-						$listainstecnicos[]=array();
-						$listaesap[]=array();
-						$listatipo[]=array();
+								$listaterceros=array();	
+								$listanombreterceros=array();
+								$listaccs=array();
+								$listadetalles=array();
+								$listadebitos=array();
+								$listacreditos=array();
+								$listacajacf[]=array();
+								$listasena[]=array();
+								$listaicbf[]=array();
+								$listainstecnicos[]=array();
+								$listaesap[]=array();
+								$listatipo[]=array();
+								$sqlr="SELECT cedulanit,SUM(devendias),SUM(auxalim),SUM(auxtran),SUM(salud),SUM(saludemp),SUM(pension), SUM(pensionemp),SUM(fondosolid),SUM(otrasdeduc),SUM(arp),SUM(cajacf),SUM(sena),SUM(icbf),SUM(instecnicos),SUM(esap), tipofondopension,prima_navi,cc,tipopago,SUM(retefte),idfuncionario FROM humnomina_det WHERE id_nom = '$id' GROUP BY idfuncionario, tipopago ORDER BY tipopago, cc"; 
 						$sqlr="SELECT cedulanit,SUM(devendias),SUM(auxalim),SUM(auxtran),SUM(salud),SUM(saludemp),SUM(pension), SUM(pensionemp),SUM(fondosolid),SUM(otrasdeduc),SUM(arp),SUM(cajacf),SUM(sena),SUM(icbf),SUM(instecnicos),SUM(esap), tipofondopension,prima_navi,cc,tipopago,SUM(retefte),idfuncionario FROM humnomina_det WHERE id_nom = '$id' GROUP BY idfuncionario, tipopago ORDER BY tipopago, cc"; 
-						$resp = mysqli_query($linkbd,$sqlr);
-						while ($row =mysqli_fetch_row($resp))
-						{
-							$ccosto = $row[18];
-							$empleado=buscatercero($row[0]);
-							if($row[1] != 0)//tipo de pago (Salarios, Subsidios, primas .....)
-							{
-								$ctaconcepto = $ctacont = '';
-								//Cuenta debito salario empleado
-								$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($row[19], $row[21], $row[18], $fechaf, 0, '', $id, $row[19]);
-								$nresul = buscacuenta($ctacont);
-								$nomceunta = nombrevariblespagonomina($row[19]);
-								$listacuentas[] = $ctacont;
-								$listanombrecuentas[] = $nresul;
-								$listaterceros[] = $row[0];
-								$listanombreterceros[] = $empleado;
-								$listaccs[] = $row[18];
-								$listadetalles[] = "$nomceunta Mes $meslnomina";
-								$listadebitos[] = $row[1];
-								$listacreditos[] = 0;
-								$listatipo[] = "$row[19]<->DB";
-								//Cuenta credito salario empleado
-								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $fechaf, 0, '', $id, $row[19]);
-								$nresul = buscacuenta($ctaconcepto);
-								$listacuentas[] = $ctaconcepto;
-								$listanombrecuentas[] = $nresul;
-								$listaterceros[] = $row[0];
-								$listanombreterceros[] = $empleado;
-								$listaccs[] = $row[18];
-								$listadetalles[] = "$nomceunta Mes $meslnomina";
-								$listadebitos[] = 0;
-								$listacreditos[] = $row[1];
-								$listatipo[] = "$row[19]<->CR";
-							}
-							if($row[4] != 0)//Salud Empleado
-							{
-								$ctaconcepto = $ctacont = '';
-								//Cuenta debito salud empleado
-								$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $fechaf, 0, '', $id, $row[19]);
-								$nresul = buscacuenta($ctacont);
-								$listacuentas[] = $ctacont;
-								$listanombrecuentas[] = $nresul;
-								$listaterceros[] = $row[0];
-								$listanombreterceros[] = $empleado;
-								$listaccs[] = $row[18];
-								$listadetalles[] = "Aporte Salud Empleado Mes $meslnomina Debito";
-								$listadebitos[] = $row[4];
-								$listacreditos[] = 0;
-								$listatipo[] = "SE<->DB";
-								//Cuenta credito salud empleado
-								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($psalud_empleado, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
-								$nresul = buscacuenta($ctaconcepto);
-								$epsnit = itemfuncionarios($row[21],'14');
-								$epsnom = itemfuncionarios($row[21],'15');
-								$listacuentas[] = $ctaconcepto;
-								$listanombrecuentas[] = $nresul;
-								$listaterceros[] = $epsnit;
-								$listanombreterceros[] = $epsnom;
-								$listaccs[] = $row[18];
-								$listadetalles[] = "Aporte Salud Empleado Mes $meslnomina Credito";
-								$listadebitos[] = 0;
-								$listacreditos[] = $row[4];
-								$listatipo[] = "SE<->CR";
-							}
-							if($row[6] != 0)//Pension Empleado
-							{
-								$ctaconcepto = $ctacont = '';
-								//Cuenta debito pension empleado
-								$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $fechaf, 0, '', $id, $row[19]);
-								$nresul = buscacuenta($ctacont);
-								$listacuentas[] = $ctacont;
-								$listanombrecuentas[] = $nresul;
-								$listaterceros[] = $row[0];
-								$listanombreterceros[] = $empleado;
-								$listaccs[] = $row[18];
-								$listadetalles[] = "Aporte pensión empleado mes $meslnomina";
-								$listadebitos[] = $row[6];
-								$listacreditos[] = 0;
-								$listatipo[] = "PE<->DB";
-								//Cuenta credito pension empleado
-								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($ppension_empleado, $row[21], $row[18], $fechaf, 1,'N/A', $id, $row[19]);
-								$nresul = buscacuenta($ctaconcepto);
-								$epsnit = itemfuncionarios($row[21],'18');
-								$epsnom = itemfuncionarios($row[21],'19');
-								$listacuentas[] = $ctaconcepto;
-								$listanombrecuentas[] = $nresul;
-								$listaterceros[] = $epsnit;
-								$listanombreterceros[] = $epsnom;
-								$listaccs[] = $row[18];
-								$listadetalles[] = "Aporte pension empleado mes $meslnomina";
-								$listadebitos[] = 0;
-								$listacreditos[] = $row[6];
-								$listatipo[] = "PE<->CR";
-							}
-							if($row[8] != 0)//Fondo Solidaridad
-							{
-								$ctaconcepto=$ctacont='';
-								//Cuenta debito fondo solidaridad
-								$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $fechaf, 0, '', $id, $row[19]);
-								$nresul = buscacuenta($ctacont);
-								$listacuentas[] = $ctacont;
-								$listanombrecuentas[] = $nresul;
-								$listaterceros[] = $row[0];
-								$listanombreterceros[] = $empleado;
-								$listaccs[] = $row[18];
-								$listadetalles[] = "Aporte fondo solidaridad empleado mes $meslnomina";
-								$listadebitos[] = $row[8];
-								$listacreditos[] = 0;
-								$listatipo[] = "FS<->DB";
-								//Cuenta credito fondo solidaridad
-								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($pbfsol, $row[21], $row[18], $fechaf, 1,'N/A', $id, $row[19]);
-								$nresul = buscacuenta($ctaconcepto);
-								$epsnit = itemfuncionarios($row[21],'18');
-								$epsnom = itemfuncionarios($row[21],'19');
-								$listacuentas[] = $ctaconcepto;
-								$listanombrecuentas[] = $nresul;
-								$listaterceros[]=$epsnit;
-								$listanombreterceros[]=$epsnom;
-								$listaccs[] = $row[18];
-								$listadetalles[] = "Aporte fondo solidaridado mes $meslnomina";
-								$listadebitos[] = 0;
-								$listacreditos[] = $row[8];
-								$listatipo[] = "FS<->CR";
-							}
-							if($row[9] != 0)//Otras Deducciones
-							{
-								$ctaconcepto=$ctacont='';
-								$sqlrd1="SELECT T1.valor,T2.id_retencion,T2.tipopago FROM humnominaretenemp AS T1 INNER JOIN humretenempleados AS T2 ON T1.id=T2.id WHERE T1.id_nom='$id' AND T1.cedulanit='$row[0]' AND T1.tipo_des='DS' AND T2.tipopago='$row[19]' AND T2.idfuncionario='$row[21]'";
-								$respd1=mysqli_query($linkbd,$sqlrd1);
-								while ($rowd1=mysqli_fetch_row($respd1))
+								$sqlr="SELECT cedulanit,SUM(devendias),SUM(auxalim),SUM(auxtran),SUM(salud),SUM(saludemp),SUM(pension), SUM(pensionemp),SUM(fondosolid),SUM(otrasdeduc),SUM(arp),SUM(cajacf),SUM(sena),SUM(icbf),SUM(instecnicos),SUM(esap), tipofondopension,prima_navi,cc,tipopago,SUM(retefte),idfuncionario FROM humnomina_det WHERE id_nom = '$id' GROUP BY idfuncionario, tipopago ORDER BY tipopago, cc"; 
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
 								{
-									//debito
-									$ctaconcepto = $ctacont = '';
-									$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $fechaf, 0, '', $id, $row[19]);
-									$nresul = buscacuenta($ctacont);
-									$sqlrdes = "SELECT nombre FROM humvariables WHERE estado='S' AND codigo='$row[19]'";
-									$resdes = mysqli_query($linkbd,$sqlrdes);
-									$rowdes = mysqli_fetch_row($resdes);
-									$nomceunta = ucwords(strtolower($rowdes[0]));
-									$listacuentas[] = $ctacont;
-									$listanombrecuentas[] = $nresul;
-									$listaterceros[] = $row[0];
-									$listanombreterceros[] = $empleado;
-									$listaccs[] = $row[18];
-									$listadetalles[] = "Decuento $nomdescu Mes $meslnomina";
-									$listadebitos[] = $rowd1[0];
-									$listacreditos[] = 0;
-									$listatipo[] = "DS<->DB";
-									//credito
-									$sqlrcu = "
+									$ccosto = $row[18];
+									$empleado=buscatercero($row[0]);
+									if($row[1] != 0)//tipo de pago (Salarios, Subsidios, primas .....)
+									{
+										$ctaconcepto = $ctacont = '';
+										//Cuenta debito salario empleado
+										$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($row[19], $row[21], $row[18], $fechaf, 0, '', $id, $row[19]);
+										$nresul = buscacuenta($ctacont);
+										$nomceunta = nombrevariblespagonomina($row[19]);
+										$listacuentas[] = $ctacont;
+										$listanombrecuentas[] = $nresul;
+										$listaterceros[] = $row[0];
+										$listanombreterceros[] = $empleado;
+										$listaccs[] = $row[18];
+										$listadetalles[] = "$nomceunta Mes $meslnomina";
+										$listadebitos[] = $row[1];
+										$listacreditos[] = 0;
+										$listatipo[] = "$row[19]<->DB";
+										//Cuenta credito salario empleado
+										$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $fechaf, 0, '', $id, $row[19]);
+										$nresul = buscacuenta($ctaconcepto);
+										$listacuentas[] = $ctaconcepto;
+										$listanombrecuentas[] = $nresul;
+										$listaterceros[] = $row[0];
+										$listanombreterceros[] = $empleado;
+										$listaccs[] = $row[18];
+										$listadetalles[] = "$nomceunta Mes $meslnomina";
+										$listadebitos[] = 0;
+										$listacreditos[] = $row[1];
+										$listatipo[] = "$row[19]<->CR";
+									}
+									if($row[4] != 0)//Salud Empleado
+									{
+										$ctaconcepto = $ctacont = '';
+										//Cuenta debito salud empleado
+										$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $fechaf, 0, '', $id, $row[19]);
+										$nresul = buscacuenta($ctacont);
+										$listacuentas[] = $ctacont;
+										$listanombrecuentas[] = $nresul;
+										$listaterceros[] = $row[0];
+										$listanombreterceros[] = $empleado;
+										$listaccs[] = $row[18];
+										$listadetalles[] = "Aporte Salud Empleado Mes $meslnomina Debito";
+										$listadebitos[] = $row[4];
+										$listacreditos[] = 0;
+										$listatipo[] = "SE<->DB";
+										//Cuenta credito salud empleado
+										$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($psalud_empleado, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
+										$nresul = buscacuenta($ctaconcepto);
+										$epsnit = itemfuncionarios($row[21],'14');
+										$epsnom = itemfuncionarios($row[21],'15');
+										$listacuentas[] = $ctaconcepto;
+										$listanombrecuentas[] = $nresul;
+										$listaterceros[] = $epsnit;
+										$listanombreterceros[] = $epsnom;
+										$listaccs[] = $row[18];
+										$listadetalles[] = "Aporte Salud Empleado Mes $meslnomina Credito";
+										$listadebitos[] = 0;
+										$listacreditos[] = $row[4];
+										$listatipo[] = "SE<->CR";
+									}
+									if($row[6] != 0)//Pension Empleado
+									{
+										$ctaconcepto = $ctacont = '';
+										//Cuenta debito pension empleado
+										$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $fechaf, 0, '', $id, $row[19]);
+										$nresul = buscacuenta($ctacont);
+										$listacuentas[] = $ctacont;
+										$listanombrecuentas[] = $nresul;
+										$listaterceros[] = $row[0];
+										$listanombreterceros[] = $empleado;
+										$listaccs[] = $row[18];
+										$listadetalles[] = "Aporte pensión empleado mes $meslnomina";
+										$listadebitos[] = $row[6];
+										$listacreditos[] = 0;
+										$listatipo[] = "PE<->DB";
+										//Cuenta credito pension empleado
+										$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($ppension_empleado, $row[21], $row[18], $fechaf, 1,'N/A', $id, $row[19]);
+										$nresul = buscacuenta($ctaconcepto);
+										$epsnit = itemfuncionarios($row[21],'18');
+										$epsnom = itemfuncionarios($row[21],'19');
+										$listacuentas[] = $ctaconcepto;
+										$listanombrecuentas[] = $nresul;
+										$listaterceros[] = $epsnit;
+										$listanombreterceros[] = $epsnom;
+										$listaccs[] = $row[18];
+										$listadetalles[] = "Aporte pension empleado mes $meslnomina";
+										$listadebitos[] = 0;
+										$listacreditos[] = $row[6];
+										$listatipo[] = "PE<->CR";
+									}
+									if($row[8] != 0)//Fondo Solidaridad
+									{
+										$ctaconcepto=$ctacont='';
+										//Cuenta debito fondo solidaridad
+										$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $fechaf, 0, '', $id, $row[19]);
+										$nresul = buscacuenta($ctacont);
+										$listacuentas[] = $ctacont;
+										$listanombrecuentas[] = $nresul;
+										$listaterceros[] = $row[0];
+										$listanombreterceros[] = $empleado;
+										$listaccs[] = $row[18];
+										$listadetalles[] = "Aporte fondo solidaridad empleado mes $meslnomina";
+										$listadebitos[] = $row[8];
+										$listacreditos[] = 0;
+										$listatipo[] = "FS<->DB";
+										//Cuenta credito fondo solidaridad
+										$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($pbfsol, $row[21], $row[18], $fechaf, 1,'N/A', $id, $row[19]);
+										$nresul = buscacuenta($ctaconcepto);
+										$epsnit = itemfuncionarios($row[21],'18');
+										$epsnom = itemfuncionarios($row[21],'19');
+										$listacuentas[] = $ctaconcepto;
+										$listanombrecuentas[] = $nresul;
+										$listaterceros[]=$epsnit;
+										$listanombreterceros[]=$epsnom;
+										$listaccs[] = $row[18];
+										$listadetalles[] = "Aporte fondo solidaridado mes $meslnomina";
+										$listadebitos[] = 0;
+										$listacreditos[] = $row[8];
+										$listatipo[] = "FS<->CR";
+									}
+									if($row[9] != 0)//Otras Deducciones
+									{
+										$ctaconcepto=$ctacont='';
+										$sqlrd1="SELECT T1.valor,T2.id_retencion,T2.tipopago FROM humnominaretenemp AS T1 INNER JOIN humretenempleados AS T2 ON T1.id=T2.id WHERE T1.id_nom='$id' AND T1.cedulanit='$row[0]' AND T1.tipo_des='DS' AND T2.tipopago='$row[19]' AND T2.idfuncionario='$row[21]'";
+										$respd1=mysqli_query($linkbd,$sqlrd1);
+										while ($rowd1=mysqli_fetch_row($respd1))
+										{
+											//debito
+											$ctaconcepto = $ctacont = '';
+											$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $fechaf, 0, '', $id, $row[19]);
+											$nresul = buscacuenta($ctacont);
+											$sqlrdes = "SELECT nombre FROM humvariables WHERE estado='S' AND codigo='$row[19]'";
+											$resdes = mysqli_query($linkbd,$sqlrdes);
+											$rowdes = mysqli_fetch_row($resdes);
+											$nomceunta = ucwords(strtolower($rowdes[0]));
+											$listacuentas[] = $ctacont;
+											$listanombrecuentas[] = $nresul;
+											$listaterceros[] = $row[0];
+											$listanombreterceros[] = $empleado;
+											$listaccs[] = $row[18];
+											$listadetalles[] = "Decuento $nomdescu Mes $meslnomina";
+											$listadebitos[] = $rowd1[0];
+											$listacreditos[] = 0;
+											$listatipo[] = "DS<->DB";
+											//credito
+											$sqlrcu = "
+											SELECT DISTINCT T1.nombre,T1.beneficiario,T2.cuenta 
 									SELECT DISTINCT T1.nombre,T1.beneficiario,T2.cuenta 
-									FROM humvariablesretenciones AS T1
-									INNER JOIN humvariablesretenciones_det AS T2
-									ON T1.codigo = T2.codigo
-									WHERE T1.codigo = '$rowd1[1]' AND T2.credito = 'S' AND fechainicial = (SELECT MAX(T3.fechainicial) FROM humvariablesretenciones_det T3 WHERE T3.codigo=T2.codigo AND T3.credito = 'S' AND T3.fechainicial<='$fechaf')";
-									$respcu = mysqli_query($linkbd,$sqlrcu);
-									while ($rowcu = mysqli_fetch_row($respcu))
-									{
-										$ctaconcepto = $rowcu[2];
-										$docbenefi = $rowcu[1];
-										$nomdescu = ucwords(strtolower($rowcu[0]));
+											SELECT DISTINCT T1.nombre,T1.beneficiario,T2.cuenta 
+											FROM humvariablesretenciones AS T1
+											INNER JOIN humvariablesretenciones_det AS T2
+											ON T1.codigo = T2.codigo
+											WHERE T1.codigo = '$rowd1[1]' AND T2.credito = 'S' AND fechainicial = (SELECT MAX(T3.fechainicial) FROM humvariablesretenciones_det T3 WHERE T3.codigo=T2.codigo AND T3.credito = 'S' AND T3.fechainicial<='$fechaf')";
+											$respcu = mysqli_query($linkbd,$sqlrcu);
+											while ($rowcu = mysqli_fetch_row($respcu))
+											{
+												$ctaconcepto = $rowcu[2];
+												$docbenefi = $rowcu[1];
+												$nomdescu = ucwords(strtolower($rowcu[0]));
+											}
+											//Cuenta credito otras deducciones
+											$nresul = buscacuenta($ctaconcepto);
+											$nombenefi = buscatercero($docbenefi);
+											$listacuentas[] = $ctaconcepto;
+											$listanombrecuentas[] = $nresul;
+											$listaterceros[] = $docbenefi;
+											$listanombreterceros[] = $nombenefi;
+											$listaccs[] = $row[18];
+											$listadetalles[] = "Decuento $nomdescu Mes $meslnomina";
+											$listadebitos[] = 0;
+											$listacreditos[] = $rowd1[0];
+											$listatipo[] = "DS<->CR";
+										}
 									}
-									//Cuenta credito otras deducciones
-									$nresul = buscacuenta($ctaconcepto);
-									$nombenefi = buscatercero($docbenefi);
-									$listacuentas[] = $ctaconcepto;
-									$listanombrecuentas[] = $nresul;
-									$listaterceros[] = $docbenefi;
-									$listanombreterceros[] = $nombenefi;
-									$listaccs[] = $row[18];
-									$listadetalles[] = "Decuento $nomdescu Mes $meslnomina";
-									$listadebitos[] = 0;
-									$listacreditos[] = $rowd1[0];
-									$listatipo[] = "DS<->CR";
-								}
-							}
-							if($row[5] != 0)//Salud Empleador
-							{
-								$ctaconcepto = $ctacont = '';
-								$epsnit = itemfuncionarios($row[21],'14');
-								$epsnom = itemfuncionarios($row[21],'15');
-								//Cuenta debito salud empleador
-								$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($psalud_empleador, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
-								
-								$nresul = buscacuenta($ctacont);
-								$listacuentas[] = $ctacont;
-								$listanombrecuentas[] = $nresul;
-								$listaterceros[] = $epsnit;
-								$listanombreterceros[] = $epsnom;
-								$listaccs[] = $row[18];
-								$listadetalles[] = "Aporte salud empleador mes $meslnomina";
-								$listadebitos[] = $row[5];
-								$listacreditos[] = 0;
-								$listatipo[] = "SR<->DB";
-								$aux = $iter;
-								$iter = $iter2;
-								$iter2 = $aux;
-								$con += 1;
-								//Cuenta credito salud empleador
-								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($psalud_empleador, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
-								$nresul = buscacuenta($ctaconcepto);
-								$listacuentas[] = $ctaconcepto;
-								$listanombrecuentas[] = $nresul;
-								$listaterceros[] = $epsnit;
-								$listanombreterceros[] = $epsnom;
-								$listaccs[] = $row[18];
-								$listadetalles[] = "Aporte salud empleador mes $meslnomina";
-								$listadebitos[] = 0;
-								$listacreditos[] = $row[5];
-								$listatipo[] = "SR<->CR";
-								$aux = $iter;
-							}
-							if($row[7] != 0)//Pension Empleador
-							{
-								$ctaconcepto=$ctacont='';
-								$epsnit = itemfuncionarios($row[21],'18');
-								$epsnom = itemfuncionarios($row[21],'19');
-								//Cuenta debito pension empleador
-								$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($ppension_empleador, $row[21], $row[18], $fechaf, 1, $row[16], $id, $row[19]);
-								$nresul = buscacuenta($ctacont);
-								$listacuentas[] = $ctacont;
-								$listanombrecuentas[] = $nresul;
-								$listaterceros[] = $epsnit;
-								$listanombreterceros[] = $epsnom;
-								$listaccs[] = $row[18];
-								$listadetalles[] = "Aporte pensión empleador mes $meslnomina";
-								$listadebitos[] = $row[7];
-								$listacreditos[] = 0;
-								$listatipo[] = "PR<->DB";
-								//Cuenta credito pension empleador
-								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($ppension_empleador, $row[21], $row[18] ,$fechaf, 1,$row[16], $id, $row[19]);
-								$nresul=buscacuenta($ctaconcepto);
-								$listacuentas[] = $ctaconcepto;
-								$listanombrecuentas[] = $nresul;
-								$listaterceros[] = $epsnit;
-								$listanombreterceros[] = $epsnom;
-								$listaccs[] = $row[18];
-								$listadetalles[] = "Aporte Pensión empleador mes $meslnomina";
-								$listadebitos[] = 0;
-								$listacreditos[] = $row[7];
-								$listatipo[] = "PR<->CR";
-							}
-							if($row[10] != 0)//ARL
-							{
-								$ctaconcepto = $ctacont = '';
-								$epsnit = itemfuncionarios($row[21],'16');
-								$epsnom = itemfuncionarios($row[21],'17');
-								//Cuenta debito ARL empleador
-								$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parp, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
-								$nresul = buscacuenta($ctacont);
-								$listacuentas[] = $ctacont;
-								$listanombrecuentas[] = $nresul;
-								$listaterceros[] = $epsnit;
-								$listanombreterceros[] = $epsnom;
-								$listaccs[] = $row[18];
-								$listadetalles[] = "Aportes ARL mes $meslnomina";
-								$listadebitos[] = $row[10];
-								$listacreditos[] = 0;
-								$listatipo[] = "P6<->DB";
-								//Cuenta credito ARL empleado
-								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parp, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
-								$nresul = buscacuenta($ctaconcepto);
-								$listacuentas[] = $ctaconcepto;
-								$listanombrecuentas[] = $nresul;
-								$listaterceros[] = $epsnit;
-								$listanombreterceros[] = $epsnom;
-								$listaccs[] = $row[18];
-								$listadetalles[] = "Aportes ARL mes $meslnomina";
-								$listadebitos[]= 0;
-								$listacreditos[] = $row[10];
-								$listatipo[] = "P6<->CR";
-							}
-							if($row[11] != 0)//COFREM
-							{
-								$ctaconcepto = $ctacont = '';
-								$parafiscal = $pcajacomp;
-								$nomparafiscal = buscatercero($cajacomp);
-								$nitparafiscal = $cajacomp;
-								$valparafiscal = $row[11];
-								//Cuenta debito Caja de compensaci�n familiar
-								$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
-								$nresul = buscacuenta($ctacont);
-								$listacuentas[] = $ctacont;
-								$listanombrecuentas[] = $nresul;
-								$listaterceros[] = $nitparafiscal;
-								$listanombreterceros[] = $nomparafiscal;
-								$listaccs[] = $row[18];
-								$listadetalles[] = "Aportes caja compensación mes $meslnomina";
-								$listadebitos[] = $row[11];
-								$listacreditos[] = 0;
-								$listatipo[] = "P1<->DB";
-								//Cuenta credito Caja de compensaci�n familiar
-								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A',$id, $row[19]);
-								$nresul = buscacuenta($ctaconcepto);
-								$listacuentas[] = $ctaconcepto;
-								$listanombrecuentas[] = $nresul;
-								$listaterceros[] = $nitparafiscal;
-								$listanombreterceros[] = $nomparafiscal;
-								$listaccs[] = $row[18];
-								$listadetalles[] = "Aportes caja compensación mes $meslnomina";
-								$listadebitos[] = 0;
-								$listacreditos[] = $row[11];
-								$listatipo[] = "P1<->CR";
-							}
-							if($row[12] != 0)//SENA
-							{
-								$ctaconcepto = $ctacont = '';
-								$parafiscal = $psena;
-								$nitparafiscal = $sena;
-								$nomparafiscal = buscatercero($sena);
-								//Cuenta debito SENA
-								$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1,'N/A',$id, $row[19]);
-								$nresul = buscacuenta($ctacont);
-								$listacuentas[] = $ctacont;
-								$listanombrecuentas[] = $nresul;
-								$listaterceros[] = $nitparafiscal;
-								$listanombreterceros[] = $nomparafiscal;
-								$listaccs[] = $row[18];
-								$listadetalles[] = "Aportes SENA mes $meslnomina";
-								$listadebitos[] = $row[12];
-								$listacreditos[] = 0;
-								$listatipo[] = "P3<->DB";
-								//Cuenta credito ICBF
-								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
-								$nresul = buscacuenta($ctaconcepto);
-								$listacuentas[] = $ctaconcepto;
-								$listanombrecuentas[] = $nresul;
-								$listaterceros[] = $nitparafiscal;
-								$listanombreterceros[] = $nomparafiscal;
-								$listaccs[] = $row[18];
-								$listadetalles[] = "Aportes SENA mes $meslnomina";
-								$listadebitos[] = 0;
-								$listacreditos[] = $row[12];
-								$listatipo[] = "P3<->CR";
-							}
-							if($row[13] != 0)//ICBF
-							{
-								$ctaconcepto = $ctacont = '';
-								$parafiscal = $picbf;
-								$nomparafiscal = buscatercero($icbf);
-								$nitparafiscal = $icbf;
-								//Cuenta debito ICBF
-								$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
-								$nresul = buscacuenta($ctacont);
-								$listacuentas[] = $ctacont;
-								$listanombrecuentas[] = $nresul;
-								$listaterceros[] = $nitparafiscal;
-								$listanombreterceros[] = $nomparafiscal;
-								$listaccs[] = $row[18];
-								$listadetalles[] = "Aportes ICBF mes $meslnomina";
-								$listadebitos[] = $row[13];
-								$listacreditos[] = 0;
-								$listatipo[] = "P2<->DB";
-								//Cuenta credito ICBF
-								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
-								$nresul = buscacuenta($ctaconcepto);
-								$listacuentas[] = $ctaconcepto;
-								$listanombrecuentas[] = $nresul;
-								$listaterceros[] = $nitparafiscal;
-								$listanombreterceros[] = $nomparafiscal;
-								$listaccs[] = $row[18];
-								$listadetalles[] = "Aportes ICBF mes $meslnomina";
-								$listadebitos[] = 0;
-								$listacreditos[] = $row[13];
-								$listatipo[] = "P2<->CR";
-							}
-							if($row[14] != 0)//INSTITUTOS TEC
-							{
-								$ctaconcepto = $ctacont = '';
-								$parafiscal = $piti;
-								$nitparafiscal = $iti;
-								$nomparafiscal = buscatercero($iti);
+									if($row[5] != 0)//Salud Empleador
+									{
+										$ctaconcepto = $ctacont = '';
+										$epsnit = itemfuncionarios($row[21],'14');
+										$epsnom = itemfuncionarios($row[21],'15');
+										//Cuenta debito salud empleador
+										$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($psalud_empleador, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
+										
+										$nresul = buscacuenta($ctacont);
+										$listacuentas[] = $ctacont;
+										$listanombrecuentas[] = $nresul;
+										$listaterceros[] = $epsnit;
+										$listanombreterceros[] = $epsnom;
+										$listaccs[] = $row[18];
+										$listadetalles[] = "Aporte salud empleador mes $meslnomina";
+										$listadebitos[] = $row[5];
+										$listacreditos[] = 0;
+										$listatipo[] = "SR<->DB";
+										$aux = $iter;
+										$iter = $iter2;
+										$iter2 = $aux;
+										$con += 1;
+										//Cuenta credito salud empleador
+										$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($psalud_empleador, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
+										$nresul = buscacuenta($ctaconcepto);
+										$listacuentas[] = $ctaconcepto;
+										$listanombrecuentas[] = $nresul;
+										$listaterceros[] = $epsnit;
+										$listanombreterceros[] = $epsnom;
+										$listaccs[] = $row[18];
+										$listadetalles[] = "Aporte salud empleador mes $meslnomina";
+										$listadebitos[] = 0;
+										$listacreditos[] = $row[5];
+										$listatipo[] = "SR<->CR";
+										$aux = $iter;
+									}
+									if($row[7] != 0)//Pension Empleador
+									{
+										$ctaconcepto=$ctacont='';
+										$epsnit = itemfuncionarios($row[21],'18');
+										$epsnom = itemfuncionarios($row[21],'19');
+										//Cuenta debito pension empleador
+										$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($ppension_empleador, $row[21], $row[18], $fechaf, 1, $row[16], $id, $row[19]);
+										$nresul = buscacuenta($ctacont);
+										$listacuentas[] = $ctacont;
+										$listanombrecuentas[] = $nresul;
+										$listaterceros[] = $epsnit;
+										$listanombreterceros[] = $epsnom;
+										$listaccs[] = $row[18];
+										$listadetalles[] = "Aporte pensión empleador mes $meslnomina";
+										$listadebitos[] = $row[7];
+										$listacreditos[] = 0;
+										$listatipo[] = "PR<->DB";
+										//Cuenta credito pension empleador
+										$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($ppension_empleador, $row[21], $row[18] ,$fechaf, 1,$row[16], $id, $row[19]);
+										$nresul=buscacuenta($ctaconcepto);
+										$listacuentas[] = $ctaconcepto;
+										$listanombrecuentas[] = $nresul;
+										$listaterceros[] = $epsnit;
+										$listanombreterceros[] = $epsnom;
+										$listaccs[] = $row[18];
+										$listadetalles[] = "Aporte Pensión empleador mes $meslnomina";
+										$listadebitos[] = 0;
+										$listacreditos[] = $row[7];
+										$listatipo[] = "PR<->CR";
+									}
+									if($row[10] != 0)//ARL
+									{
+										$ctaconcepto = $ctacont = '';
+										$epsnit = itemfuncionarios($row[21],'16');
+										$epsnom = itemfuncionarios($row[21],'17');
+										//Cuenta debito ARL empleador
+										$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parp, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
+										$nresul = buscacuenta($ctacont);
+										$listacuentas[] = $ctacont;
+										$listanombrecuentas[] = $nresul;
+										$listaterceros[] = $epsnit;
+										$listanombreterceros[] = $epsnom;
+										$listaccs[] = $row[18];
+										$listadetalles[] = "Aportes ARL mes $meslnomina";
+										$listadebitos[] = $row[10];
+										$listacreditos[] = 0;
+										$listatipo[] = "P6<->DB";
+										//Cuenta credito ARL empleado
+										$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parp, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
+										$nresul = buscacuenta($ctaconcepto);
+										$listacuentas[] = $ctaconcepto;
+										$listanombrecuentas[] = $nresul;
+										$listaterceros[] = $epsnit;
+										$listanombreterceros[] = $epsnom;
+										$listaccs[] = $row[18];
+										$listadetalles[] = "Aportes ARL mes $meslnomina";
+										$listadebitos[]= 0;
+										$listacreditos[] = $row[10];
+										$listatipo[] = "P6<->CR";
+									}
+									if($row[11] != 0)//COFREM
+									{
+										$ctaconcepto = $ctacont = '';
+										$parafiscal = $pcajacomp;
+										$nomparafiscal = buscatercero($cajacomp);
+										$nitparafiscal = $cajacomp;
+										$valparafiscal = $row[11];
+										//Cuenta debito Caja de compensaci�n familiar
+										$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
+										$nresul = buscacuenta($ctacont);
+										$listacuentas[] = $ctacont;
+										$listanombrecuentas[] = $nresul;
+										$listaterceros[] = $nitparafiscal;
+										$listanombreterceros[] = $nomparafiscal;
+										$listaccs[] = $row[18];
+										$listadetalles[] = "Aportes caja compensación mes $meslnomina";
+										$listadebitos[] = $row[11];
+										$listacreditos[] = 0;
+										$listatipo[] = "P1<->DB";
+										//Cuenta credito Caja de compensaci�n familiar
+										$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A',$id, $row[19]);
+										$nresul = buscacuenta($ctaconcepto);
+										$listacuentas[] = $ctaconcepto;
+										$listanombrecuentas[] = $nresul;
+										$listaterceros[] = $nitparafiscal;
+										$listanombreterceros[] = $nomparafiscal;
+										$listaccs[] = $row[18];
+										$listadetalles[] = "Aportes caja compensación mes $meslnomina";
+										$listadebitos[] = 0;
+										$listacreditos[] = $row[11];
+										$listatipo[] = "P1<->CR";
+									}
+									if($row[12] != 0)//SENA
+									{
+										$ctaconcepto = $ctacont = '';
+										$parafiscal = $psena;
+										$nitparafiscal = $sena;
+										$nomparafiscal = buscatercero($sena);
+										//Cuenta debito SENA
+										$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1,'N/A',$id, $row[19]);
+										$nresul = buscacuenta($ctacont);
+										$listacuentas[] = $ctacont;
+										$listanombrecuentas[] = $nresul;
+										$listaterceros[] = $nitparafiscal;
+										$listanombreterceros[] = $nomparafiscal;
+										$listaccs[] = $row[18];
+										$listadetalles[] = "Aportes SENA mes $meslnomina";
+										$listadebitos[] = $row[12];
+										$listacreditos[] = 0;
+										$listatipo[] = "P3<->DB";
+										//Cuenta credito ICBF
+										$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
+										$nresul = buscacuenta($ctaconcepto);
+										$listacuentas[] = $ctaconcepto;
+										$listanombrecuentas[] = $nresul;
+										$listaterceros[] = $nitparafiscal;
+										$listanombreterceros[] = $nomparafiscal;
+										$listaccs[] = $row[18];
+										$listadetalles[] = "Aportes SENA mes $meslnomina";
+										$listadebitos[] = 0;
+										$listacreditos[] = $row[12];
+										$listatipo[] = "P3<->CR";
+									}
+									if($row[13] != 0)//ICBF
+									{
+										$ctaconcepto = $ctacont = '';
+										$parafiscal = $picbf;
+										$nomparafiscal = buscatercero($icbf);
+										$nitparafiscal = $icbf;
+										//Cuenta debito ICBF
+										$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
+										$nresul = buscacuenta($ctacont);
+										$listacuentas[] = $ctacont;
+										$listanombrecuentas[] = $nresul;
+										$listaterceros[] = $nitparafiscal;
+										$listanombreterceros[] = $nomparafiscal;
+										$listaccs[] = $row[18];
+										$listadetalles[] = "Aportes ICBF mes $meslnomina";
+										$listadebitos[] = $row[13];
+										$listacreditos[] = 0;
+										$listatipo[] = "P2<->DB";
+										//Cuenta credito ICBF
+										$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
+										$nresul = buscacuenta($ctaconcepto);
+										$listacuentas[] = $ctaconcepto;
+										$listanombrecuentas[] = $nresul;
+										$listaterceros[] = $nitparafiscal;
+										$listanombreterceros[] = $nomparafiscal;
+										$listaccs[] = $row[18];
+										$listadetalles[] = "Aportes ICBF mes $meslnomina";
+										$listadebitos[] = 0;
+										$listacreditos[] = $row[13];
+										$listatipo[] = "P2<->CR";
+									}
+									if($row[14] != 0)//INSTITUTOS TEC
+									{
+										$ctaconcepto = $ctacont = '';
+										$parafiscal = $piti;
+										$nitparafiscal = $iti;
+										$nomparafiscal = buscatercero($iti);
+										//Cuenta debito Inst tecnicos 
 								//Cuenta debito Inst tecnicos 
-								$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
-								$nresul = buscacuenta($ctacont);
-								$listacuentas[] = $ctacont;
-								$listanombrecuentas[] = $nresul;
-								$listaterceros[] = $nitparafiscal;
-								$listanombreterceros[] = $nomparafiscal;
-								$listaccs[] = $row[18];
-								$listadetalles[] = "Aportes Inst técnicos Mes $meslnomina";
-								$listadebitos[] = $row[14];
-								$listacreditos[] = 0;
-								$listatipo[] = "P4<->DB";
+										//Cuenta debito Inst tecnicos 
+										$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
+										$nresul = buscacuenta($ctacont);
+										$listacuentas[] = $ctacont;
+										$listanombrecuentas[] = $nresul;
+										$listaterceros[] = $nitparafiscal;
+										$listanombreterceros[] = $nomparafiscal;
+										$listaccs[] = $row[18];
+										$listadetalles[] = "Aportes Inst técnicos Mes $meslnomina";
+										$listadebitos[] = $row[14];
+										$listacreditos[] = 0;
+										$listatipo[] = "P4<->DB";
+										//Cuenta credito Inst tecnicos 
 								//Cuenta credito Inst tecnicos 
-								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
-								$nresul = buscacuenta($ctaconcepto);
-								$listacuentas[] = $ctaconcepto;
-								$listanombrecuentas[] = $nresul;
-								$listaterceros[] = $nitparafiscal;
-								$listanombreterceros[] = $nomparafiscal;
-								$listaccs[] = $row[18];
-								$listadetalles[] = "Aportes Inst técnicos Mes $meslnomina";
-								$listadebitos[] = 0;
-								$listacreditos[] = $row[14];
-								$listatipo[] = "P4<->CR";
-							}
-							if($row[15] != 0)//ESAP
-							{
-								$ctaconcepto=$ctacont='';
-								$parafiscal=$pesap;
-								$nitparafiscal=$esap;
-								$nomparafiscal=buscatercero($esap);
-								//Cuenta debito ESAP
-								$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
-								$nresul = buscacuenta($ctacont);
-								$listacuentas[] = $ctacont;
-								$listanombrecuentas[] = $nresul;
-								$listaterceros[] = $nitparafiscal;
-								$listanombreterceros[] = $nomparafiscal;
-								$listaccs[] = $row[18];
-								$listadetalles[] = "Aportes ESAP mes $meslnomina";
-								$listadebitos[] = $row[15];
-								$listacreditos[] = 0;
-								$listatipo[] = "P5<->DB";
-								//Cuenta credito Inst tecnicos 
-								$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
-								$nresul = buscacuenta($ctaconcepto);
-								$listacuentas[] = $ctaconcepto;
-								$listanombrecuentas[] = $nresul;
-								$listaterceros[] = $nitparafiscal;
-								$listanombreterceros[] = $nomparafiscal;
-								$listaccs[] = $row[18];
-								$listadetalles[] = "Aportes ESAP mes $meslnomina";
-								$listadebitos[] = 0;
-								$listacreditos[] = $row[15];
-								$listatipo[] = "P5<->CR";
-								$aux = $iter;
-								$iter = $iter2;
-								$iter2 = $aux;
-								$con += 1;
-							}
-							if($row[20] != 0)//Retenciones
-							{
-								$ctaconcepto=$ctacont='';
-								$sqlrd1="SELECT T1.valor,T2.tiporetencion FROM humnominaretenemp T1, hum_retencionesfun T2 WHERE T1.id_nom='$id' AND T1.cedulanit='$row[0]' AND T1.id=T2.id AND T1.tipo_des='RE'";
-								$respd1=mysqli_query($linkbd,$sqlrd1);
-								while ($rowd1=mysqli_fetch_row($respd1))
-								{
-									$sqlcodi="SELECT T2.conceptoingreso,T1.nombre FROM tesoretenciones T1,tesoretenciones_det T2 WHERE T1.id=T2.codigo AND T1.id='$rowd1[1]'";
-									$rescodi=mysqli_query($linkbd,$sqlcodi);
-									$rowcodi=mysqli_fetch_row($rescodi);
-									$sqlrcu="SELECT DISTINCT cuenta, debito, credito FROM conceptoscontables_det WHERE modulo='4' AND tipo='RI' AND cc='$row[18]' AND tipocuenta='N' AND codigo='$rowcodi[0]' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fechaf' AND modulo='4' AND tipo='RI' AND cc='$row[18]' AND tipocuenta='N' AND codigo='$rowcodi[0]')  ORDER BY credito";
-									$respcu = mysqli_query($linkbd,$sqlrcu);
-									while ($rowcu =mysqli_fetch_row($respcu))
-									{
-										$ctaconcepto=$rowcu[0];
-										$docbenefi=$rowcu[1];
-										$nomdescu=ucwords(strtolower($rowcu[0])); 
+										//Cuenta credito Inst tecnicos 
+										$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
+										$nresul = buscacuenta($ctaconcepto);
+										$listacuentas[] = $ctaconcepto;
+										$listanombrecuentas[] = $nresul;
+										$listaterceros[] = $nitparafiscal;
+										$listanombreterceros[] = $nomparafiscal;
+										$listaccs[] = $row[18];
+										$listadetalles[] = "Aportes Inst técnicos Mes $meslnomina";
+										$listadebitos[] = 0;
+										$listacreditos[] = $row[14];
+										$listatipo[] = "P4<->CR";
 									}
-									//Cuenta debito otras deducciones
-									$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($rowd1[2], $row[21], $row[18], $fechaf, 0, '', $id, $row[19]);
-									$nresul = buscacuenta($ctacont);
-									$listacuentas[] = $ctacont;
-									$listanombrecuentas[] = $nresul;
-									$listaterceros[] = $row[0];
-									$listanombreterceros[] = $empleado;
-									$listaccs[] = $row[18];
-									$listadetalles[] = "Retención $rowcodi[1] mes $meslnomina";
-									$listadebitos[] = $rowd1[0];
-									$listacreditos[] = 0;
-									$listatipo[] = "RE<->DB";
-									//Cuenta credito otras deducciones
-									$nresul = buscacuenta($ctaconcepto);
-									$listacuentas[] = $ctaconcepto;
-									$listanombrecuentas[] = $nresul;
-									$listaterceros[] = $row[0];
-									$listanombreterceros[] = $empleado;
-									$listaccs[] = $row[18];
-									$listadetalles[] = "Retención $rowcodi[1] mes $meslnomina";
-									$listadebitos[] = 0;
-									$listacreditos[] = $rowd1[0];
-									$listatipo[] = "RE<->CR";
+									if($row[15] != 0)//ESAP
+									{
+										$ctaconcepto=$ctacont='';
+										$parafiscal=$pesap;
+										$nitparafiscal=$esap;
+										$nomparafiscal=buscatercero($esap);
+										//Cuenta debito ESAP
+										$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
+										$nresul = buscacuenta($ctacont);
+										$listacuentas[] = $ctacont;
+										$listanombrecuentas[] = $nresul;
+										$listaterceros[] = $nitparafiscal;
+										$listanombreterceros[] = $nomparafiscal;
+										$listaccs[] = $row[18];
+										$listadetalles[] = "Aportes ESAP mes $meslnomina";
+										$listadebitos[] = $row[15];
+										$listacreditos[] = 0;
+										$listatipo[] = "P5<->DB";
+										//Cuenta credito Inst tecnicos 
+								//Cuenta credito Inst tecnicos 
+										//Cuenta credito Inst tecnicos 
+										$ctaconcepto = cuentascontablesccpet::cuentacredito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
+										$nresul = buscacuenta($ctaconcepto);
+										$listacuentas[] = $ctaconcepto;
+										$listanombrecuentas[] = $nresul;
+										$listaterceros[] = $nitparafiscal;
+										$listanombreterceros[] = $nomparafiscal;
+										$listaccs[] = $row[18];
+										$listadetalles[] = "Aportes ESAP mes $meslnomina";
+										$listadebitos[] = 0;
+										$listacreditos[] = $row[15];
+										$listatipo[] = "P5<->CR";
+										$aux = $iter;
+										$iter = $iter2;
+										$iter2 = $aux;
+										$con += 1;
+									}
+									if($row[20] != 0)//Retenciones
+									{
+										$ctaconcepto=$ctacont='';
+										$sqlrd1="SELECT T1.valor,T2.tiporetencion FROM humnominaretenemp T1, hum_retencionesfun T2 WHERE T1.id_nom='$id' AND T1.cedulanit='$row[0]' AND T1.id=T2.id AND T1.tipo_des='RE'";
+										$respd1=mysqli_query($linkbd,$sqlrd1);
+										while ($rowd1=mysqli_fetch_row($respd1))
+										{
+											$sqlcodi="SELECT T2.conceptoingreso,T1.nombre FROM tesoretenciones T1,tesoretenciones_det T2 WHERE T1.id=T2.codigo AND T1.id='$rowd1[1]'";
+											$rescodi=mysqli_query($linkbd,$sqlcodi);
+											$rowcodi=mysqli_fetch_row($rescodi);
+											$sqlrcu="SELECT DISTINCT cuenta, debito, credito FROM conceptoscontables_det WHERE modulo='4' AND tipo='RI' AND cc='$row[18]' AND tipocuenta='N' AND codigo='$rowcodi[0]' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fechaf' AND modulo='4' AND tipo='RI' AND cc='$row[18]' AND tipocuenta='N' AND codigo='$rowcodi[0]')  ORDER BY credito";
+											$respcu = mysqli_query($linkbd,$sqlrcu);
+											while ($rowcu =mysqli_fetch_row($respcu))
+											{
+												$ctaconcepto=$rowcu[0];
+												$docbenefi=$rowcu[1];
+												$nomdescu=ucwords(strtolower($rowcu[0])); 
+										$nomdescu=ucwords(strtolower($rowcu[0])); 
+												$nomdescu=ucwords(strtolower($rowcu[0])); 
+											}
+											//Cuenta debito otras deducciones
+											$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($rowd1[2], $row[21], $row[18], $fechaf, 0, '', $id, $row[19]);
+											$nresul = buscacuenta($ctacont);
+											$listacuentas[] = $ctacont;
+											$listanombrecuentas[] = $nresul;
+											$listaterceros[] = $row[0];
+											$listanombreterceros[] = $empleado;
+											$listaccs[] = $row[18];
+											$listadetalles[] = "Retención $rowcodi[1] mes $meslnomina";
+											$listadebitos[] = $rowd1[0];
+											$listacreditos[] = 0;
+											$listatipo[] = "RE<->DB";
+											//Cuenta credito otras deducciones
+											$nresul = buscacuenta($ctaconcepto);
+											$listacuentas[] = $ctaconcepto;
+											$listanombrecuentas[] = $nresul;
+											$listaterceros[] = $row[0];
+											$listanombreterceros[] = $empleado;
+											$listaccs[] = $row[18];
+											$listadetalles[] = "Retención $rowcodi[1] mes $meslnomina";
+											$listadebitos[] = 0;
+											$listacreditos[] = $rowd1[0];
+											$listatipo[] = "RE<->CR";
+										}
+									}
 								}
+								$descripgen = "CAUSACION $id MES $meslnomina";
+								$sqlcc="INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ($id, 4, '$fechaf', '$descripgen', 0, 0, 0, 0, '1')";
+								mysqli_query($linkbd,$sqlcc);
+								for ($x=0;$x<count($listacuentas);$x++)
+								{
+									$sqlcd="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('4 $id', '$listacuentas[$x]', '$listaterceros[$x]', '$listaccs[$x]', '".$listadetalles[$x]."', '', '$listadebitos[$x]', '$listacreditos[$x]', '1', '".$_POST['vigencia']."')";echo $sqlcd;
+									mysqli_query($linkbd,$sqlcd);
+								}
+								echo"<script>despliegamodalm('visible','3','Registros exitosos:$cex   -   Registros erroneos: $cerr');</script>";
 							}
+						}else{
+							echo"
+							<script>
+								Swal.fire({
+									icon: 'error',
+									title: 'Error!',
+									text: 'La fecha actual es menor a la fecha de la aprobación de nomina anteriror',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 3000
+								});
+							</script>";
 						}
-						$descripgen = "CAUSACION $id MES $meslnomina";
-						$sqlcc="INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ($id, 4, '$fechaf', '$descripgen', 0, 0, 0, 0, '1')";
-						mysqli_query($linkbd,$sqlcc);
-						for ($x=0;$x<count($listacuentas);$x++)
-						{
-							$sqlcd="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('4 $id', '$listacuentas[$x]', '$listaterceros[$x]', '$listaccs[$x]', '".$listadetalles[$x]."', '', '$listadebitos[$x]', '$listacreditos[$x]', '1', '".$_POST['vigencia']."')";echo $sqlcd;
-							mysqli_query($linkbd,$sqlcd);
-						}
-						echo"<script>despliegamodalm('visible','3','Registros exitosos:$cex   -   Registros erroneos: $cerr');</script>";
+					}else{
+						echo"
+						<script>
+							Swal.fire({
+								icon: 'error',
+								title: 'Error!',
+								text: 'No Tiene los Permisos para Modificar este Documento',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 3000
+							});
+						</script>";
 					}
 				}
 			?>
