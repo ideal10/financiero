@@ -116,12 +116,13 @@
             $saldoArticulo = 0;
             $codigoArticulo2 = "";
             $codigoArticulo2 = $articulo[0];
+            $posicion = "";
             
             //Busca el codigo de articulo en el array de salidas en la columna codigo y obtiene su  posicion
             $posicion = array_search($codigoArticulo2, array_column($articulosSalida, 0));
 
             //Si encuentra la posicion va y busca en el array de salidas y toma la cantidad de articulos de salida y el valor total de esas salidas
-            if ($posicion >= 0) { 
+            if ($posicion != "") { 
                 
                 $cantidadSalida = $articulosSalida[$posicion][1];
                 $valorSalida = $articulosSalida[$posicion][2];

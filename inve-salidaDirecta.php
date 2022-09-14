@@ -9,7 +9,7 @@ header("Content-Type: text/html;charset=utf8");
 date_default_timezone_set('America/Bogota');
 titlepag();
 ?>
-<!DOCTYPE>
+<!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 
 <head>
@@ -239,9 +239,9 @@ titlepag();
 
 			<table class="inicio grande">
 				<tr>
-				<tr>
-					<td class="titulos" colspan="10">.: Detalle articulo</td>
-				</tr>
+					<tr>
+						<td class="titulos" colspan="10">.: Detalle articulo</td>
+					</tr>
 
 				<td class="tamano01" style="width: 8%;">Código articulo:</td>
 				<td style="width: 5%;">
