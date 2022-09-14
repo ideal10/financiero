@@ -262,14 +262,16 @@
 					unset($_POST[unid]);
 					unset($_POST[facd]);
 					unset($_POST[prin]);
-					$sqlr="SELECT * FROM almarticulos_det  WHERE articulo='$_POST[codart]'";
-					$res=view($sqlr);
-					foreach ($res as $key => $row) {
-						$_POST[id_det][$key] = $row[id_det];
-						$_POST[unid][$key]=$row[unidad];
-						$_POST[facd][$key]=$row[factor];
-						$_POST[prin][$key]=$row[principal];
-					}
+					$sqlr="SELECT * FROM almarticulos_det  WHERE articulo='$_GET[codigo]'";
+					$res= mysql_query($sqlr, $linkbd);
+					$row = mysql_fetch_row($res);	
+					$_POST[umedida] = $row[2];
+					// foreach ($res as $key => $row) {
+					// 	$_POST[id_det][$key] = $row[id_det];
+					// 	$_POST[unid][$key]=$row[unidad];
+					// 	$_POST[facd][$key]=$row[factor];
+					// 	$_POST[prin][$key]=$row[principal];
+					// }
 				}
 
 			//NEXT
@@ -453,7 +455,7 @@
 						echo"<script>despliegamodalm('visible','2',''Error no se almaceno');</script>";
 					}	
 					else {
-						$sqld="DELETE FROM almarticulos_det WHERE articulo='$codart'";
+						$sqld="DELETE FROM almarticulos_det WHERE articulo='$codigoArticulo'";
 						$resd=mysql_query($sqld,$linkbd);
 
 							$princ = 'prin'.$x;
