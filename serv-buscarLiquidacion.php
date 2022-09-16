@@ -41,20 +41,10 @@
 				var numeroFacturas = document.getElementById('numtop').value;
 				
 				if (numeroFacturas == '') {
-					if (corte == '-1') {
-						Swal.fire({
-							icon: 'warning',
-							title: 'Seleccione corte',
-						})
-
-						document.getElementById('codigoFactura').value = '';
-						document.getElementById('codigoUsuario').value = '';
-						document.getElementById('nombreUsuario').value = '';
-					}
-					else {
-						document.form2.bandera.value=1;
-						document.form2.submit();
-					}
+						
+					document.form2.bandera.value=1;
+					document.form2.submit();
+				
 				}
 				else {
 					document.getElementById('numtop').value = '';
@@ -216,7 +206,7 @@
                         }
                     }
 
-                    $sqlr = "SELECT D.id, D.id_cliente, D.id_corte, D.numero_facturacion, D.estado_pago, C.id_tercero, C.cod_usuario, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit FROM srvcortes_detalle AS D INNER JOIN srvclientes AS C ON D.id_cliente = C.id INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero WHERE D.id_corte = $_POST[corte] $crit1 ORDER BY numero_facturacion DESC $cond2";
+                    $sqlr = "SELECT D.id, D.id_cliente, D.id_corte, D.numero_facturacion, D.estado_pago, C.id_tercero, C.cod_usuario, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit FROM srvcortes_detalle AS D INNER JOIN srvclientes AS C ON D.id_cliente = C.id INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero WHERE D.id_corte != '' $crit1 ORDER BY numero_facturacion DESC $cond2";
                     $resp = mysqli_query($linkbd,$sqlr);
                     $_POST['numtop'] = mysqli_num_rows($resp);
                     $nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
@@ -227,7 +217,7 @@
                         $cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
                     }
 
-                    $sqlr = "SELECT D.id, D.id_cliente, D.id_corte, D.numero_facturacion, D.estado_pago, C.id_tercero, C.cod_usuario, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit FROM srvcortes_detalle AS D INNER JOIN srvclientes AS C ON D.id_cliente = C.id INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero WHERE D.id_corte = $_POST[corte] $crit1 ORDER BY numero_facturacion DESC $cond2";
+                    $sqlr = "SELECT D.id, D.id_cliente, D.id_corte, D.numero_facturacion, D.estado_pago, C.id_tercero, C.cod_usuario, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit FROM srvcortes_detalle AS D INNER JOIN srvclientes AS C ON D.id_cliente = C.id INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero WHERE D.id_corte != '' $crit1 ORDER BY numero_facturacion DESC $cond2";
                     $resp = mysqli_query($linkbd,$sqlr);
                     $con = 1;
                     $numcontrol=$_POST['nummul']+1;
