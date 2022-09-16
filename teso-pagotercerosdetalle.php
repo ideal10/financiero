@@ -332,7 +332,7 @@
 							<select name="vigencias" id="vigencias" 	onChange="validar()">
       							<option value="">Sel..</option>
 	  							<?php	  
-								for($x=$vact;$x>=$vact-2;$x--)
+								for($x=$vact;$x>=$vact-4;$x--)
 								{
 									$i=$x;  
 									echo "<option  value=$x ";
