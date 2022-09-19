@@ -336,6 +336,7 @@
 					$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 					$fechamax = "$fecha[3]$fecha[2]$fecha[1]";
 					$vigencia = $fecha[3];
+					$bloq = bloqueos($_SESSION['cedulausu'],$fechaf);
 					if($bloq >= 1){
 						$sqlblfecha = "SELECT fecha FROM tesoegresosnomina WHERE tipo_mov = '201' AND estado = 'S' ORDER BY id_egreso DESC LIMIT 1";
 						$resblfecha = mysqli_query($linkbd,$sqlblfecha);
