@@ -553,6 +553,7 @@
 					$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 					$fechamax = "$fecha[3]$fecha[2]$fecha[1]";
 					$vigencia = $fecha[3];
+					$bloq = bloqueos($_SESSION['cedulausu'],$fechaf);
 					if($bloq >= 1){
 						$sqlblfecha = "SELECT fecha FROM humnomina_aprobado WHERE tipo_mov = '201' AND estado = 'S' ORDER BY id_aprob DESC LIMIT 1";
 						$resblfecha = mysqli_query($linkbd,$sqlblfecha);
@@ -563,15 +564,11 @@
 							$mesnnomina = $_POST['periodo'];
 							$meslnomina = mesletras($_POST['periodo']);
 							$id = $_POST['idliq'];
-							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
-							$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 							$idcomp=selconsecutivo('humnomina_aprobado','id_aprob');
 							$sqlr="INSERT INTO humnomina_aprobado (id_aprob,id_nom,fecha,id_rp,persoaprobo,estado) VALUES ('$idcomp','$id','$fechaf','".$_POST['rp']."','".$_SESSION['usuario']."','S')";
 							if (!mysqli_query($linkbd,$sqlr)) {echo"<script>despliegamodalm('visible','2','No se pudo aprobrar la nomina');</script>";}
 							else
 							{
-								$sqlr="UPDATE humnomina SET estado='P' WHERE id_nom='$id'"; 
-						$sqlr="UPDATE humnomina SET estado='P' WHERE id_nom='$id'"; 
 								$sqlr="UPDATE humnomina SET estado='P' WHERE id_nom='$id'"; 
 								mysqli_query($linkbd,$sqlr);
 								$sqlr="UPDATE humnom_presupuestal SET estado='P' WHERE id_nom='$id'";
