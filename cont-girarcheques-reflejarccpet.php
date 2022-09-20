@@ -823,10 +823,10 @@
 					$valordes=0;
 					while($rowdes=mysqli_fetch_row($resdes)){
 						if($rowdes[1] == 1){
-							$valordes = round(($valor/$_POST['valororden'])*($_POST['iva']*($rowdes[2]/100)),0);
+							$valordes = round(($valor/$_POST['valororden'])*($_POST['iva']*($rowdes[2]/100)),2);
 							$total+=$valordes;
 						}else{
-							$valordes=round(($valor/$_POST['valororden'])*(($rowdes[0]/100)*$rowRete[1]),0);
+							$valordes=round(($valor/$_POST['valororden'])*(($rowdes[0]/100)*$rowRete[1]),2);
 							$total+=$valordes;
 						}
 						
@@ -836,6 +836,11 @@
 			}
 			if($_POST['oculto']=='2')
 			{
+				$query="SELECT conta_pago FROM tesoparametros";
+				$resultado = mysqli_query($linkbd_V7, $query);
+				$arreglo = mysqli_fetch_row($resultado);
+				$opcion=$arreglo[0];
+
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 				$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 				$bloq = bloqueos($_SESSION['cedulausu'],$fechaf);
@@ -1038,6 +1043,7 @@
 						$rowCc = mysqli_fetch_row($resCc);
 						$cc = $rowCc[0];
 						$valneto=$_POST['dvalores'][$x];
+						
 						if($opcion=="1"){
 							$valneto-=generaRetenciones($_POST['orden'], $_POST['dvalores'][$x]);
 						}
