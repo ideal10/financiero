@@ -1310,6 +1310,24 @@
 		}
 		return $nombre;
 	}
+	function buscaCuentaContable($cuenta){
+		$co = 0;
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr = "select * from cuentasnicsp where cuenta='$cuenta' and tipo='Auxiliar'";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			$valor = $r[0];
+			$valor2 = $r[1];
+			$co+= 1;
+		}
+		if ($co>0){
+			$nombre = $valor2;
+		}else{
+			$nombre="";
+		}
+		return $nombre;
+	}
 	function buscagasto_valoriva($gasto){
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
@@ -6356,6 +6374,34 @@ function nombrefuncionario($codigo)
 		$arregloPorCuentaIngresos[4]=$saldoIng;
 
 		return $arregloPorCuentaIngresos;
+	}
+
+	function reporteIngresosCcpetDet($rubro, $fechaIni, $fechaFin)
+	{
+		$inicial = 0;
+		$adicion = 0;
+		$reduccion = 0;
+
+		$linkbd_V7 = conectar_v7();
+
+		$sqlrValorIng = "SELECT SUM(valor), fuente, seccion_presupuestal, vigencia_gasto, medio_pago FROM ccpetinicialing WHERE cuenta LIKE '$rubro' AND seccion_presupuestal LIKE '$unidad' AND vigencia_gasto LIKE '$vigencia_gasto' AND medio_pago LIKE '$medio_pago' AND vigencia='$vigencia' AND fuente LIKE '$fuente'";
+		$resValorIng = mysqli_query($linkbd_V7, $sqlrValorIng);
+		$rowValorIng = mysqli_fetch_row($resValorIng);
+
+		$inicial += $rowValorIng[0];
+
+		$sqlrAdicionIng = "SELECT SUM(valor) FROM ccpet_adiciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND seccion_presupuestal LIKE '$unidad' AND codigo_vigenciag LIKE '$vigencia_gasto' AND estado!='N' AND tipo_cuenta='I' AND fuente LIKE '$fuente' $critMedioPagoIng";
+		$resAdicionIng = mysqli_query($linkbd_V7, $sqlrAdicionIng);
+		$rowAdicionIng = mysqli_fetch_row($resAdicionIng);
+
+		$adicion += $rowAdicionIng[0];
+
+		$sqlrReduccionIng = "SELECT SUM(valor) FROM ccpet_reducciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND seccion_presupuestal LIKE '$unidad' AND codigo_vigenciag LIKE '$vigencia_gasto' AND estado!='N' AND tipo_cuenta='I' AND fuente LIKE '$fuente' $critMedioPagoIng";
+		$resReduccionIng = mysqli_query($linkbd_V7, $sqlrReduccionIng);
+		$rowReduccionIng = mysqli_fetch_row($resReduccionIng);
+
+		$reduccion += $rowReduccionIng[0];
+	
 	}
 
 	function consularFuenteIngresos($cuenta, $fuente)
