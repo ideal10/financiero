@@ -1310,7 +1310,8 @@
 		}
 		return $nombre;
 	}
-	function buscaCuentaContable($cuenta){
+
+	function busca_cuenta_contable($cuenta){
 		$co = 0;
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
@@ -1328,6 +1329,7 @@
 		}
 		return $nombre;
 	}
+	
 	function buscagasto_valoriva($gasto){
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");

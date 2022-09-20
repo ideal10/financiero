@@ -297,7 +297,7 @@
 					<?php 
 						if($_POST[bc]=='1')
 			 			{
-			  				$nresul=buscacuenta($_POST[cuenta]);
+			  				$nresul=busca_cuenta_contable($_POST[cuenta]);
 			  				if($nresul!='')
 			   				{
   			  					echo "<script>document.getElementById('ncuenta').value='$nresul';document.getElementById('tercero').focus(); document.getElementById('tercero').select();</script>";
