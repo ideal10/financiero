@@ -258,7 +258,20 @@ var app = new Vue({
 
             await axios.post('servicios_publicos/barrios/crear_buscar/serv-barrios.php?action=buscarBarrios')
             .then((response) => {
-                console.log(response.data);
+                //console.log(response.data);
+                app.barrios = response.data.barrios;
+            }).catch((error) => {
+                this.error = true;
+                console.log(error)
+            }).finally(() => {
+        
+            }); 
+        },
+
+        filtrarBarrios: async function() {
+
+            await axios.post('servicios_publicos/barrios/crear_buscar/serv-barrios.php?action=filtrarBarrios&barrio='+this.buscarBarrio)
+            .then((response) => {
                 app.barrios = response.data.barrios;
             }).catch((error) => {
                 this.error = true;
@@ -287,7 +300,7 @@ var app = new Vue({
 
                     axios.post('servicios_publicos/barrios/crear_buscar/serv-barrios.php?action=eliminarBarrio&cod='+barrio[0])
                     .then((response) => {
-                            
+
                         if (response.data.validacion == true) {
 
                             if (response.data.eliminacion) {

@@ -76,7 +76,7 @@
                             </td>
                             
                             <td style="padding-bottom:0px">
-                                <em class="botonflechaverde" v-on:Click="">Generar Informe</em>
+                                <em class="botonflechaverde" v-on:Click="filtrarBarrios">Buscar</em>
                             </td>
                         </tr>
 					</table>

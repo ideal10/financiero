@@ -169,6 +169,41 @@
         $out['barrios'] = $barrios;
     }
 
+    if ($action == "filtrarBarrios") {
+
+        $barrio = $_GET['barrio'];
+        $barrios = array();
+
+        $sqlBarrios = "SELECT id, nombre, centro_poblado FROM srvbarrios WHERE estado = 'S' AND CONCAT_WS(' ', ID, nombre) LIKE '%$barrio%' ORDER BY id ASC";
+        $resBarrios = mysqli_query($linkbd, $sqlBarrios);
+        while ($rowBarrios = mysqli_fetch_row($resBarrios)) {
+            
+            $departamento = "";
+            $municipio = "";
+            $datos = array();
+            $departamento = substr($rowBarrios[2], 0, 2);
+            $municipio = substr($rowBarrios[2], 0, 5);
+
+            $sqlDepartamento = "SELECT DISTINCT nombre_departamento FROM srv_centros_poblados WHERE codigo_departamento = '$departamento'";
+            $rowDepartamento = mysqli_fetch_row(mysqli_query($linkbd, $sqlDepartamento));
+            
+            $sqlMunicipio = "SELECT DISTINCT nombre_municipio FROM srv_centros_poblados WHERE codigo_municipio = '$municipio'";
+            $rowMunicipio = mysqli_fetch_row(mysqli_query($linkbd, $sqlMunicipio));
+
+            $sqlCentroPoblado = "SELECT DISTINCT nombre_centro_poblado FROM srv_centros_poblados WHERE codigo_centro_poblado = '$rowBarrios[2]'";
+            $rowCentroPoblado = mysqli_fetch_row(mysqli_query($linkbd, $sqlCentroPoblado));
+
+            array_push($datos, $rowBarrios[0]);
+            array_push($datos, $rowBarrios[1]);
+            array_push($datos, $rowDepartamento[0]);
+            array_push($datos, $rowMunicipio[0]);
+            array_push($datos, $rowCentroPoblado[0]);
+            array_push($barrios, $datos);
+        }
+
+        $out['barrios'] = $barrios;
+    }
+
     if ($action == "eliminarBarrio") {
 
         $codBarrio = $_GET['cod'];
