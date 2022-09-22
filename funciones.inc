@@ -177,7 +177,7 @@
 		$totnotasban = $row[0];
 		/////////////////////// YA!!
 		$critMedio = '';
-		if($medioPagoTranferencia != '')
+		if($medioPagoTranferencia != '%')
 		{
 			$medioP = 0;
 			if($medioPagoTranferencia == 'SSF'){
