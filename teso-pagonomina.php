@@ -1,4 +1,4 @@
-<?php //1
+<?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
@@ -487,8 +487,13 @@
 														mysqli_query($linkbd,$sqlr);
 													}
 													if('S' == $rowr[9]){
-														$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('17 $ideg', '".$_POST['banco']."', '".$_POST['tercero']."' ,'".$_POST['deccs'][$y]."', 'Pago Banco $ncppto', '".$_POST['cheque']." ".$_POST['ntransfe']."', 0, '".$_POST['devalores'][$y]."', '1', '".$_POST['vigencia']."')";
-														mysqli_query($linkbd,$sqlr);
+														if($_POST['modopago'] == 'CSF'){
+															$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('17 $ideg', '".$_POST['banco']."', '".$_POST['tercero']."' ,'".$_POST['deccs'][$y]."', 'Pago Banco $ncppto', '".$_POST['cheque']." ".$_POST['ntransfe']."', 0, '".$_POST['devalores'][$y]."', '1', '".$_POST['vigencia']."')";
+															mysqli_query($linkbd,$sqlr);
+														}else{
+															$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('17 $ideg', '".$_POST['cb']."', '".$_POST['tercero']."' ,'".$_POST['deccs'][$y]."', 'Pago Sin SF', '".$_POST['cheque']." ".$_POST['ntransfe']."', 0, '".$_POST['devalores'][$y]."', '1', '".$_POST['vigencia']."')";
+															mysqli_query($linkbd,$sqlr);
+														}
 													}
 												}
 												$sqlr = "UPDATE humnominaretenemp SET estado = 'P' WHERE id = '".$_POST['idedescuento'][$y]."' AND id_nom = '$_POST[orden]'";
