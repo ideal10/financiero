@@ -241,7 +241,7 @@
 			  		}
 			 	}
 			 ?>
-			<div class="subpantallac5" style="height:60%; width:99.6%; overflow-x:hidden;">
+			<div class="subpantallac5" style="height:56%; width:99.6%; overflow-x:hidden;">
 				<?php
                     //**** para sacar la consulta del balance se necesitan estos datos ********
                     //**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
