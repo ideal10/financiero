@@ -1,4 +1,4 @@
-<?php
+<?php //1
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
@@ -1788,7 +1788,7 @@
 							</tr>
 							<?php 
 								if($_POST['modopago'] == 'CSF'){
-								//**** if del cheques
+									//**** if del cheques
 									if($_POST['tipop']=='cheque'){
 										echo "
 										<tr>
