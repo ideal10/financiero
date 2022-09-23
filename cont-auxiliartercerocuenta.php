@@ -260,7 +260,7 @@
                         $inicial=0;
                         $saldant=0;
                         $compinicial=0;
-                        $sqlr="select distinct comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where comprobante_det.tercero='$_POST[tercero]' and comprobante_det.cuenta between '$_POST[cuenta]' and '$_POST[cuenta2]' and  comprobante_cab.fecha between '$fechafa' and '$fechafa2' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and  comprobante_det.numerotipo=comprobante_cab.numerotipo  and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7'  AND comprobante_det.centrocosto like '%$_POST[cc]%' group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
+                        $sqlr="select distinct comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where comprobante_det.tercero='$_POST[tercero]' and comprobante_det.cuenta between '$_POST[cuenta]' and '$_POST[cuenta2]' and  comprobante_cab.fecha between '$fechafa2' and '$fechafa' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and  comprobante_det.numerotipo=comprobante_cab.numerotipo  and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7'  AND comprobante_det.centrocosto like '%$_POST[cc]%' group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
                         $res=mysql_query($sqlr,$linkbd);
                         $row =mysql_fetch_row($res);
                         $inicial=$row[1];
@@ -305,18 +305,55 @@
                             $ns=$saldant+$row[17]-$row[18];
                             echo "
 							<tr>
-								<td class='saludo3'><input type='hidden' name='fechas[]' value='$row[3]'>$row[3]</td>
-								<td class='saludo3'><input type='hidden' name='tipocomps[]' value='$row2[1]'>$row2[1]</td>
-								<td class='saludo3'><input type='hidden' name='ncomps[]' value='$row[1]'>$row[1]</td>
-								<td class='saludo3'><input type='hidden' name='ccs[]' value='$row[14]'>$row[14]</td>
-								<td class='saludo3'><input type='hidden' name='cuentas[]' value='$row[12]'>$row[12]</td>
-								<td class='saludo3'><input type='hidden' name='ncuentas[]' value='$nc'>$nc</td>
-								<td class='saludo3'><input type='hidden' name='terceros[]' value='$row[13]'><input type='hidden' name='nterceros[]' value='$nt'>$nt</td>
-								<td class='saludo3'><input type='hidden' name='detalles[]' value='$row[15]'>$row[15]</td>
-								<td class='saludo3'><input type='hidden' name='saldanteriores[]' value='$saldant'>".number_format($saldant,2)."</td>
-								<td class='saludo3'><input type='hidden' name='debitos[]' value='$row[17]'>".number_format($row[17],2)."</td>
-								<td class='saludo3'><input type='hidden' name='creditos[]' value='$row[18]'>".number_format($row[18],2)."</td>
-								<td class='saludo3'><input type='hidden' name='nuevosaldos[]' value='$ns'>".number_format($ns,2)."</td>
+								<td class='saludo3'>
+									<input type='hidden' name='fechas[]' value='$row[3]'>
+									$row[3]
+								</td>
+								<td class='saludo3'>
+									<input type='hidden' name='tipocomps[]' value='$row2[1]'>
+									$row2[1]
+								</td>
+								<td class='saludo3'>
+									<input type='hidden' name='ncomps[]' value='$row[1]'>
+									$row[1]
+								</td>
+								<td class='saludo3'>
+									<input type='hidden' name='ccs[]' value='$row[14]'>
+									$row[14]
+								</td>
+								<td class='saludo3'>
+									<input type='hidden' name='cuentas[]' value='$row[12]'>
+									$row[12]
+								</td>
+								<td class='saludo3'>
+									<input type='hidden' name='ncuentas[]' value='$nc'>
+									$nc
+								</td>
+								<td class='saludo3'>
+									<input type='hidden' name='terceros[]' value='$row[13]'>
+									<input type='hidden' name='nterceros[]' value='$nt'>
+									$nt
+								</td>
+								<td class='saludo3'>
+									<input type='hidden' name='detalles[]' value='$row[15]'>
+									$row[15]
+								</td>
+								<td class='saludo3'>
+									<input type='hidden' name='saldanteriores[]' value='$saldant'>
+									".number_format($saldant,2)."
+								</td>
+								<td class='saludo3'>
+									<input type='hidden' name='debitos[]' value='$row[17]'>
+									".number_format($row[17],2)."
+								</td>
+								<td class='saludo3'>
+									<input type='hidden' name='creditos[]' value='$row[18]'>
+									".number_format($row[18],2)."
+								</td>
+								<td class='saludo3'>
+									<input type='hidden' name='nuevosaldos[]' value='$ns'>
+									".number_format($ns,2)."
+								</td>
 							</tr>";
                             $sumad+=$row[17];
                             $sumac+=$row[18];
