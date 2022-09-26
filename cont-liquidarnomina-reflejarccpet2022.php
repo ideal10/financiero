@@ -1339,7 +1339,6 @@
 							}
 							//Cuenta debito otras deducciones
 							$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($row[19], $row[21], $row[18], $_POST['fechafi'], '0', '', $numnomina, $row[19]);
-							//$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($rowd1[2], $row[21], $row[18], $_POST['fechafi'], '0', '', $numnomina, $row[19]);
 							$nresul=buscacuenta($ctacont);
 							if($ctacont=='Sin Cuenta'){
 								$estilo='background-color: yellow;';

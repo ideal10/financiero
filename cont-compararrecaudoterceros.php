@@ -67,9 +67,9 @@
 						<td class="cerrar" style="width:7%" onClick="location.href='cont-principal.php'">Cerrar</td>
 					</tr>
 					<tr>
-						<td class="tamano01" style="width:2.5cm;">Fecha Inicial:</td>
+						<td class="textonew01" style="width:2.5cm;">Fecha Inicial:</td>
 						<td style="width:10%;"><input type="text" name="fecha"  value="<?php echo $_POST['fecha']?>" onKeyUp="return tabular(event,this)" id="fc_1198971545" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onChange="" readonly></td>
-						<td class="tamano01" style="width:2.5cm;" >Fecha Final:</td>
+						<td class="textonew01" style="width:2.5cm;" >Fecha Final:</td>
 						<td style="width:10%;"><input type="text" name="fecha2" value="<?php echo $_POST['fecha2']?>" onKeyUp="return tabular(event,this)" id="fc_1198971546" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971546');" class="colordobleclik" autocomplete="off" onChange="" readonly></td>
 						<td colspan="2" style="padding-bottom:0px"><em class="botonflechaverde" v-on:Click="iniciabuscar(2);">Buscar</em></td>
 						<td></td>
