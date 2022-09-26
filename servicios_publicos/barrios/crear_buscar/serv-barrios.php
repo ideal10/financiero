@@ -23,6 +23,20 @@
         $out['codigoBarrio'] = $codigo;
     }
 
+    if ($action == "ubicacion") {
+
+        $ubicaciones = array();
+
+        $sqlUbicacion = "SELECT id_ubicacion, nombre_ubicacion FROM srv_ubicacion WHERE estado = 'S'";
+        $resUbicacion = mysqli_query($linkbd, $sqlUbicacion);
+        while ($rowUbicacion = mysqli_fetch_row($resUbicacion)) {
+            
+            array_push($ubicaciones, $rowUbicacion);
+        }
+
+        $out['ubicaciones'] = $ubicaciones;
+    }
+
     if ($action == "departamentos") {
 
         $departamentos = array();
@@ -119,12 +133,14 @@
 
         $nombreBarrio = "";
         $codigoCentroPoblado = "";
+        $id_ubicacion = "";
         $nombreBarrio = $_POST['nombreBarrio'];
         $codigoCentroPoblado = $_POST['centroPoblado'];
+        $id_ubicacion = $_POST['ubicacion'];
 
         $codigoBarrio = selconsecutivo('srvbarrios', 'id');
 
-        $sqlBarrios = "INSERT INTO srvbarrios VALUES ($codigoBarrio, '$nombreBarrio', 'S', '$codigoCentroPoblado')";
+        $sqlBarrios = "INSERT INTO srvbarrios VALUES ($codigoBarrio, '$nombreBarrio', 'S', '$codigoCentroPoblado', $id_ubicacion)";
         
         if (mysqli_query($linkbd, $sqlBarrios)){
 
@@ -139,7 +155,7 @@
 
         $barrios = array();
 
-        $sqlBarrios = "SELECT id, nombre, centro_poblado FROM srvbarrios WHERE estado = 'S' ORDER BY id ASC";
+        $sqlBarrios = "SELECT id, nombre, centro_poblado, id_ubicacion FROM srvbarrios WHERE estado = 'S' ORDER BY id ASC";
         $resBarrios = mysqli_query($linkbd, $sqlBarrios);
         while ($rowBarrios = mysqli_fetch_row($resBarrios)) {
             
@@ -158,11 +174,15 @@
             $sqlCentroPoblado = "SELECT DISTINCT nombre_centro_poblado FROM srv_centros_poblados WHERE codigo_centro_poblado = '$rowBarrios[2]'";
             $rowCentroPoblado = mysqli_fetch_row(mysqli_query($linkbd, $sqlCentroPoblado));
 
+            $sqlUbicacion = "SELECT nombre_ubicacion FROM srv_ubicacion WHERE id_ubicacion = $rowBarrios[3]";
+            $rowUbicacion = mysqli_fetch_row(mysqli_query($linkbd, $sqlUbicacion));
+
             array_push($datos, $rowBarrios[0]);
             array_push($datos, $rowBarrios[1]);
             array_push($datos, $rowDepartamento[0]);
             array_push($datos, $rowMunicipio[0]);
             array_push($datos, $rowCentroPoblado[0]);
+            array_push($datos, $rowUbicacion[0]);
             array_push($barrios, $datos);
         }
 

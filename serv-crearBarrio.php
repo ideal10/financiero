@@ -37,6 +37,18 @@
 				width: 100% !important;
 			}
 			[v-cloak]{display : none;}
+
+			.centrarSelect {
+
+				height: 30px !important;
+				text-align-last:center !important;
+			}
+
+			.aumentarTamaño {
+
+				font-size:15px;
+				text-align: center;
+			}
 		</style>
 		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
@@ -97,6 +109,17 @@
 								<input type="text" v-model="nombreCentroPoblado" v-on:dblclick="llamaCentroPoblado" style="width: 100%; height: 30px; text-align:center;" class="colordobleclik" readonly>
 							</td>
                         </tr>
+
+						<tr>
+							<td class="tamano01" style="width: 10%;">Ubicaciones: </td>
+							<td>
+								<select v-model="ubicacion" class="centrarSelect" style="width: 100%;">
+									<option class="aumentarTamaño" v-for="ubicacion in ubicaciones" v-bind:value = "ubicacion[0]">
+										{{ ubicacion[1] }}
+									</option>
+								</select>
+							</td>
+						</tr>
 					</table>
 
 					<div id="cargando" v-if="loading" class="loading">

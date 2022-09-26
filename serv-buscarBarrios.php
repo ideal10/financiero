@@ -90,6 +90,7 @@
 									<th class="titulosnew00" style="width:15%;">Departamento</th>
                                     <th class="titulosnew00" style="width:15%;">Municipio</th>
                                     <th class="titulosnew00" style="width:15%;">Centro Poblado</th>
+									<th class="titulosnew00" style="width:15%;">Ubicación</th>
 									<th class="titulosnew00" style="width:8%;">Eliminar</th>
 								</tr>
 							</thead>
@@ -97,10 +98,11 @@
 							<tbody>
 								<tr v-for="(barrio, index) in barrios" v-on:dblclick="seleccionaBarrio(barrio)" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
                                     <td style="width:6%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ barrio[0] }}</td>
-                                    <td style="font: 120% sans-serif; padding-left:5px; text-align:center;">{{ barrio[1] }}</td>
+                                    <td style="font: 120% sans-serif; padding-left:5px;">{{ barrio[1] }}</td>
                                     <td style="width:15%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ barrio[2] }}</td>
                                     <td style="width:15%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ barrio[3] }}</td>
                                     <td style="width:15%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ barrio[4] }}</td>
+									<td style="width:15%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ barrio[5] }}</td>
 									<td style="width:8%; text-align: center;">
 										<a v-on:click="eliminarBarrio(barrio)" style='cursor:pointer;'>
 											<img src="imagenes/newdelete.png" style="height:30px;" title="Eliminar">

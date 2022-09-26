@@ -21,12 +21,15 @@ var app = new Vue({
         nombreCentroPoblado: '',
         codigoCentroPoblado: '',
         nombreBarrio: "",
+        ubicaciones: [],
+        ubicacion: "",
     },
 
     mounted: function(){
 
         this.valoresIniciales();
         this.llamaDepartamentos();
+        this.llamaUbicaciones();
     },
 
     methods: 
@@ -62,6 +65,7 @@ var app = new Vue({
                 app.nombreMunicipio = response.data.municipio;
                 app.codigoCentroPoblado = response.data.codCentroPoblado;
                 app.nombreCentroPoblado = response.data.centroPoblado;
+                app.ubicacion = response.data.ubicacion;
                 
             }).catch((error) => {
                 this.error = true;
@@ -83,6 +87,20 @@ var app = new Vue({
             }).finally(() => {
         
             });    
+        },
+
+        llamaUbicaciones: function() {
+
+            axios.post('servicios_publicos/barrios/crear_buscar/serv-barrios.php?action=ubicacion')
+            .then((response) => {
+                
+                app.ubicaciones = response.data.ubicaciones;
+            }).catch((error) => {
+                this.error = true;
+                console.log(error)
+            }).finally(() => {
+        
+            });     
         },
 
         despliegaDepartamentos: function() {
@@ -210,7 +228,7 @@ var app = new Vue({
      
         editarGuardar: function() {
 
-            if (this.codigoBarrio != "" && this.nombreBarrio != "" && this.codigoDepartamento != "" && this.codigoMunicipio != "" && this.codigoCentroPoblado != "") {
+            if (this.codigoBarrio != "" && this.nombreBarrio != "" && this.codigoDepartamento != "" && this.codigoMunicipio != "" && this.codigoCentroPoblado != "" && this.ubicacion != "") {
 
                 Swal.fire({
                     icon: 'question',
@@ -228,6 +246,7 @@ var app = new Vue({
                         formData.append("codigo", this.codigoBarrio);
                         formData.append("nombreBarrio", this.nombreBarrio);
                         formData.append("centroPoblado", this.codigoCentroPoblado);
+                        formData.append("ubicacion", this.ubicacion);
 
                         this.loading = true;
 

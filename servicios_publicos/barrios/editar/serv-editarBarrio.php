@@ -26,7 +26,7 @@
         $codCentroPoblado = "";
         $centroPoblado = "";
 
-        $sqlBarrio = "SELECT nombre, centro_poblado FROM srvbarrios WHERE id = $codigoBarrio AND estado = 'S'";
+        $sqlBarrio = "SELECT nombre, centro_poblado, id_ubicacion FROM srvbarrios WHERE id = $codigoBarrio AND estado = 'S'";
         $rowBarrio = mysqli_fetch_row(mysqli_query($linkbd, $sqlBarrio));
 
         $codDepartamento = substr($rowBarrio[1], 0, 2);
@@ -55,6 +55,7 @@
         $out['municipio'] = $municipio;
         $out['codCentroPoblado'] = $codCentroPoblado;
         $out['centroPoblado'] = $centroPoblado;
+        $out['ubicacion'] = $rowBarrio[2];
     }
 
     if ($action == "editaGuardar") {
@@ -62,12 +63,14 @@
         $codigoBarrio = "";
         $nombreBarrio = "";
         $codCentroPoblado = "";
+        $id_ubicacion = "";
 
         $codigoBarrio = $_POST['codigo'];
         $nombreBarrio = $_POST['nombreBarrio'];
         $codCentroPoblado = $_POST['centroPoblado'];
+        $id_ubicacion = $_POST['ubicacion'];
 
-        $sqlBarrio = "UPDATE srvbarrios SET nombre = '$nombreBarrio', centro_poblado = '$codCentroPoblado' WHERE id = $codigoBarrio";
+        $sqlBarrio = "UPDATE srvbarrios SET nombre = '$nombreBarrio', centro_poblado = '$codCentroPoblado', id_ubicacion = $id_ubicacion WHERE id = $codigoBarrio";
         if(mysqli_query($linkbd, $sqlBarrio)) {
             $out['insertaBien'] = true;
         }

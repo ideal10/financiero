@@ -23,6 +23,8 @@ var app = new Vue({
         nombreBarrio: "",
         barrios: [],
         buscarBarrio: "",
+        ubicaciones: [],
+        ubicacion: "",
     },
 
     mounted: function(){
@@ -30,6 +32,7 @@ var app = new Vue({
         this.codigoCreacionBarrio();
         this.llamaDepartamentos();
         this.buscarBarrios();
+        this.llamaUbicaciones();
     },
 
     methods: 
@@ -48,6 +51,20 @@ var app = new Vue({
             .then((response) => {
                 
                 app.codigoBarrio = response.data.codigoBarrio;
+            }).catch((error) => {
+                this.error = true;
+                console.log(error)
+            }).finally(() => {
+        
+            });     
+        },
+
+        llamaUbicaciones: function() {
+
+            axios.post('servicios_publicos/barrios/crear_buscar/serv-barrios.php?action=ubicacion')
+            .then((response) => {
+                
+                app.ubicaciones = response.data.ubicaciones;
             }).catch((error) => {
                 this.error = true;
                 console.log(error)
@@ -195,7 +212,7 @@ var app = new Vue({
 
         crearGuardar: async function() {
              
-            if (this.codigoBarrio != "" && this.nombreBarrio != "" && this.codigoDepartamento != "" && this.codigoMunicipio != "" && this.codigoCentroPoblado != "") {
+            if (this.codigoBarrio != "" && this.nombreBarrio != "" && this.codigoDepartamento != "" && this.codigoMunicipio != "" && this.codigoCentroPoblado != "" && this.ubicacion != "") {
 
                 Swal.fire({
                     icon: 'question',
@@ -211,6 +228,7 @@ var app = new Vue({
                         
                         formData.append("nombreBarrio", this.nombreBarrio);
                         formData.append("centroPoblado", this.codigoCentroPoblado);
+                        formData.append("ubicacion", this.ubicacion);
 
                         this.loading = true;
 
