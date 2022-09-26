@@ -89,7 +89,7 @@
 		<form name="form2" method="post">
 			<table class="inicio ancho" style="width:99.5%">
 				<tr>
-					<td class="titulos" colspan="7">Reporte Ingresos Pago de facturas</td>
+					<td class="titulos" colspan="7">Reporte Ingresos Generales</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
 				
@@ -157,13 +157,18 @@
                                 $credito = 0;
                                 $totalRecaudado = 0;
 
-                                $sqlDetallesIngresos = "SELECT SUM(debito), SUM(credito) FROM srvdetalles_facturacion WHERE id_servicio = $rowServicios[id] AND id_tipo_cobro = 15 AND fecha_movimiento BETWEEN '$fechaInicial' AND '$fechaFinal'";
+                                $sqlDetallesIngresos = "SELECT SUM(debito), SUM(credito) FROM srvdetalles_facturacion WHERE id_servicio = $rowServicios[id] AND tipo_movimiento = '201' AND fecha_movimiento BETWEEN '$fechaInicial' AND '$fechaFinal'";
                                 $resDetallesIngresos = mysqli_query($linkbd, $sqlDetallesIngresos);
                                 $rowDetallesIngresos = mysqli_fetch_assoc($resDetallesIngresos); 
                                     
                                 $debito = $rowDetallesIngresos['SUM(debito)'];
                                 $credito = $rowDetallesIngresos['SUM(credito)'];
-                                $totalRecaudado = $debito - $credito;
+
+								$sqlAnticipos = "SELECT SUM(valor_total) FROM srvrecaudo_anticipo WHERE estado != 'N' AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal'";
+								$resAnticipos = mysqli_query($linkbd, $sqlAnticipos);
+								$rowAnticipos = mysqli_fetch_row($resAnticipos);
+
+                                $totalRecaudado = $debito - $credito + $rowAnticipos[0];
                     ?>
                                 <tr class='<?php echo $iter ?>' style='text-transform:uppercase; text-align:center;'>
                                     <td> <?php echo $rowServicios['id'] ?> </td>
@@ -171,10 +176,6 @@
                                     <td> <?php echo "$".number_format($totalRecaudado,2) ?> </td>
 							    </tr>
                     <?php
-                                echo "
-                                    <input type='hidden' name='nuid[]' value='$rowUsuariosFacturados[1]'>
-                                ";
-
                                 $contador++;
                                 $porcentaje = $contador * 100 / $serviciosEncontrados;
 
