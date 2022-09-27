@@ -108,13 +108,13 @@
             <tr><?php menu_desplegable("cont");?></tr>
             <tr>
                 <td colspan="3" class="cinta">
-					<a class="mgbt"><img src="imagenes/add2.png"/></a>
-					<a href="#" class="mgbt" onClick="guardar()"><img src="imagenes/guarda.png" title="Guardar"/></a>
-					<a class="mgbt"><img src="imagenes/buscad.png"/></a>
-					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a href="#" class="mgbt" onClick="<?php echo paginasnuevas("cont");?>"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
-				</td>
+                    <img src="imagenes/add2.png" title="Nuevo" class="mgbt">
+					<img src="imagenes/guarda.png" href="#" title="Guardar" onClick="guardar()" class="mgbt">
+					<img src="imagenes/busca.png" title="Buscar" onClick="location.href='cont-buscaCierreCostos.php'" class="mgbt">
+					<img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("cont");?>" class="mgbt">
+                </td>
+
+
             </tr>
         </table>
         <div id="bgventanamodalm" class="bgventanamodalm">
