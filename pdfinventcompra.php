@@ -39,7 +39,7 @@
 			$this->Cell(35,5,'SOLICITUD : '.$_POST['docum'],0,0,'L');
 			$this->SetY(20);
 			$this->Cell(223);
-			$this->Cell(35,5,'FECHA: '.date('d-m-Y',strtotime($_POST['fecha'])),0,0,'L');
+			$this->Cell(35,5,'FECHA: '.$_POST['fecha'],0,0,'L');
 			$this->Line(230,10,230,27);
 			//*****************************************************************************************************************************
 			if($_POST['tipomov']==1){$tipomov = 'Entrada de almacen';}

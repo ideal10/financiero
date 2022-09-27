@@ -79,7 +79,7 @@ class PDF extends FPDF{
 	
 		$this->SetY(20);
 	    $this->Cell(223);
-		$this->Cell(35,5,'FECHA: '.date('d-m-Y',strtotime($_POST[fecha])),0,0,'L');
+		$this->Cell(35,5,'FECHA: '.$_POST[fecha],0,0,'L');
 
 		$this->SetY(27);
 		$this->Cell(50.2);
