@@ -19,7 +19,7 @@ if(isset($_GET['mostrar_sectores'])){
     // $sql="SELECT * FROM ccpetsectores";
     $sql="SELECT * FROM ccpetsectores LEFT JOIN ccpet_cuentasectores 
 ON ccpetsectores.codigo = (SELECT ccpet_cuentasectores.id_sector FROM ccpet_cuentasectores
-WHERE ccpetsectores.codigo = ccpet_cuentasectores.id_sector AND ccpet_cuentasectores.id_sector =  ccpetsectores.codigo) 
+WHERE ccpetsectores.codigo = ccpet_cuentasectores.id_sector AND ccpet_cuentasectores.id_sector =  ccpetsectores.codigo GROUP BY ccpet_cuentasectores.id_sector) 
 WHERE ccpet_cuentasectores.id_sector IS NULL";
     $res=mysqli_query($linkbd,$sql);
     $sectores = array();
