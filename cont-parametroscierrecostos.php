@@ -29,8 +29,10 @@
 			function buscactacr(e){if (document.form2.cuentacierre.value!=""){document.form2.bcre.value='1';document.form2.submit();}}
 			function buscactat(e){if (document.form2.cuentatras.value!=""){document.form2.bct.value='1';document.form2.submit();}}
 			function agregardetalle(){
-				if((document.form2.cuentacerrar.value!="")&&(document.form2.cuentacierre.value!="")&&(document.form2.cuentatras.value!=""))
-				{document.form2.agregadet.value="1";document.form2.submit();}
+				if((document.form2.cuentacerrar.value!="")&&(document.form2.cuentacierre.value!="")&&(document.form2.cuentatras.value!="")){
+					document.form2.agregadet.value="1";
+					document.form2.submit()
+				}
 				else {despliegamodalm('visible','2',"Falta información para poder Agregar")}
 			}
 			function eliminar(variable){
@@ -71,7 +73,7 @@
 					}
 				}else{
 					switch(_tip){
-						case "1":alert();
+						case "1":
 							document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
 						case "2":
 							document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
@@ -162,7 +164,7 @@
 					<td  class="saludo1">:: Cuenta de Traslado:</td>
 					<td><input type="text" id="cuentatras" name="cuentatras" style="width:100%;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onchange="buscactat(event)" value="<?php echo $_POST['cuentatras']?>" title='cuenta contable' class="colordobleclik" autocomplete="off" onDblClick="despliegamodal2('visible','3');"></td>
 					<td><input id="ncuentatras" name="ncuentatras" type="text" value="<?php echo $_POST['ncuentatras']?>" style="width:100%;" readonly></td>
-					<td style="padding-bottom:0px"><em class="botonflechaverde" v-on:Click="agregardetalle()">Agregar</em></td>
+					<td style="padding-bottom:0px"><em class="botonflechaverde" onClick="agregardetalle()">Agregar</em></td>
 					
 				</tr>   
 			</table>
@@ -173,6 +175,7 @@
             <input type="hidden" name="cotcant" id="cotcant" value="<?php echo $_POST['cotcant'];?>"/>
             <input type="hidden" name="elimina" id="elimina" value="<?php echo $_POST['elimina'];?>"/>
 			<input type="hidden" name="vigencia" id="vigencia" value="<?php echo $_SESSION['vigencia']?>">
+			<input type="hidden" name="agregadet" id="agregadet" value="<?php echo $_SESSION['agregadet']?>">
 			<div class="subpantalla"  style="height:61%; width:99.6%; overflow-x:hidden;">
 				<?php
 					if($_POST['bcr'] == 1){
