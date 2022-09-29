@@ -205,8 +205,8 @@
 					$fechafa=$agetra."-01-01";
 					$fechafa2=date('Y-m-d',$fechafa2-((24*60*60)));
 					*/
-					if($_POST[cierre]=='1'){$critconscierre=" ";}
-					else {$critconscierre=" and comprobante_det.tipo_comp <> 13 ";}
+					if($_POST['cierre']=='1'){$critconscierre=" ";}
+					else {$critconscierre=" and det.tipo_comp <> 13 ";}
 					$fecha=explode ("-" ,$_POST[fecha] );
 					$fechaf=$fecha[0]."-".$fecha[1]."-".$fecha[2];
 					$agetra=$fecha[0];
