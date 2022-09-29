@@ -140,7 +140,7 @@
                     <td class="saludo1" style="width:2.5cm;"> Consolidado&nbsp;
        				<input type="checkbox" class="defaultcheckbox" name="consolidado" id="consolidado" value="1"  <?php echo $chkcomp ?>></td>
 					<td class="saludo1" style="width:2.5cm;">Cierre
-       				<input type="checkbox" class="defaultcheckbox" name="Cierre" id="Cierre" value="1"  <?php echo $chkcierre ?>></td>
+       				<input type="checkbox" class="defaultcheckbox" name="cierre" id="cierre" value="1"  <?php echo $chkcierre ?>></td>
 
                     <td><input type="button" name="generar" value="Generar" onClick="document.form2.submit()"> <a href="#" onClick="auxiliarcuentatercero();" class="mgbt"><img src="imagenes/cuenta_tercero.png" title="Auxiliar por Cuenta y Tercero"/></a></td>
 
@@ -307,6 +307,7 @@
 							<td class='titulos2'>Credito</td>
 							<td class='titulos2'>Nuevo Saldo</td>
 						</tr>";
+						
 						if($_POST[consolidado]=='1'){$critcons=" ";}
 						else{$critcons=" and det.tipo_comp <> 19 ";}
 						if($_POST[consolidado]!='1')
