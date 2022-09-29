@@ -19,29 +19,104 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script>
 			function guardar(){
-				if(document.getElementById('cotcant').value!="0"){despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-				else{despliegamodalm('visible','2',"Falta información para poder guardar")}
-			}
-			function buscactac(e){if (document.form2.cuentacerrar.value!=""){document.form2.bcr.value='1';document.form2.submit();}}
-			function buscactacr(e){if (document.form2.cuentacierre.value!=""){document.form2.bcre.value='1';document.form2.submit();}}
-			function buscactat(e){if (document.form2.cuentatras.value!=""){document.form2.bct.value='1';document.form2.submit();}}
-			function agregardetalle(){
-				if((document.form2.cuentacerrar.value!="")&&(document.form2.cuentacierre.value!="")&&(document.form2.cuentatras.value!="")){
-					document.form2.agregadet.value="1";
-					document.form2.submit()
+				if(document.getElementById('cotcant').value != "0"){
+					Swal.fire({
+						icon: 'question',
+						title: '¿Seguro que quieres guardar la información?',
+						showDenyButton: true,
+						confirmButtonText: 'Guardar',
+						confirmButtonColor: '#01CC42',
+						denyButtonText: 'Cancelar',
+						denyButtonColor: '#FF121A',
+					}).then(
+						(result) => {
+							if (result.isConfirmed){
+								document.form2.oculto.value="2";
+								document.form2.submit();
+							}else if (result.isDenied){
+								Swal.fire({
+									icon: 'info',
+									title: 'No se guardo la información',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 2500
+								});
+							}
+						}
+					)
+				}else{
+					Swal.fire({
+						icon: 'error',
+						title: 'Error!',
+						text: 'Falta información para poder guardar',
+						confirmButtonText: 'Continuar',
+						confirmButtonColor: '#FF121A',
+						timer: 2500
+					});
 				}
-				else {despliegamodalm('visible','2',"Falta información para poder Agregar")}
+			}
+			function buscactac(e){
+				if (document.form2.cuentacerrar.value != ""){
+					document.form2.bcr.value = '1';
+					document.form2.submit();
+				}
+			}
+			function buscactacr(e){
+				if (document.form2.cuentacierre.value != ""){
+					document.form2.bcre.value = '1';
+					document.form2.submit();
+				}
+			}
+			function buscactat(e){
+				if (document.form2.cuentatras.value != ""){
+					document.form2.bct.value = '1';
+					document.form2.submit();
+				}
+			}
+			function agregardetalle(){
+				if((document.form2.cuentacerrar.value != "") && (document.form2.cuentacierre.value != "") && (document.form2.cuentatras.value != "")){
+					document.form2.agregadet.value = "1";
+					document.form2.submit()
+				}else{
+					Swal.fire({
+						icon: 'error',
+						title: 'Error!',
+						text: 'Falta información para poder Agregar',
+						confirmButtonText: 'Continuar',
+						confirmButtonColor: '#FF121A',
+						timer: 2500
+					});
+				}
 			}
 			function eliminar(variable){
-				document.form2.elimina.value=variable;
-				despliegamodalm('visible','4','Esta Seguro de Eliminar','2');
+				Swal.fire({
+					icon: 'question',
+					title: '¿Esta Seguro de Eliminar?',
+					showDenyButton: true,
+					confirmButtonText: 'Eliminar',
+					confirmButtonColor: '#01CC42',
+					denyButtonText: 'Cancelar',
+					denyButtonColor: '#FF121A',
+				}).then(
+					(result) => {
+						if (result.isConfirmed){
+							document.form2.elimina.value = variable;
+							document.form2.oculto.value = "6";
+							document.form2.submit();
+						}
+					}
+				)
 			}
 			function despliegamodal2(_valor,_nomve){
-				document.getElementById("bgventanamodal2").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
+				document.getElementById("bgventanamodal2").style.visibility = _valor;
+				if(_valor=="hidden"){
+					document.getElementById('ventana2').src = "";
+				}
 				else {
 					let vigencia = document.form2.vigencia.value;
 					let incuente = document.form2.cuentacerrar.value;
@@ -287,9 +362,28 @@
 					for ($x=0;$x<$numctas;$x++){
 						$sqlr="insert into contparametroscierrecostos (cuentacerrar, cuentacierre, cuentatras) values ('".$_POST['dcuentacerrar'][$x]."','".$_POST['dcuentacierre'][$x]."','".$_POST['dcuentatras'][$x]."') ";
 						if (!mysqli_query($linkbd,$sqlr)){
-							echo"<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD, No se pudo ejecutar la petición');</script>";
+							echo"
+							<script>
+								Swal.fire({
+									icon: 'error',
+									title: 'Error!',
+									text: 'Manejador de Errores de la Clase BD, No se pudo ejecutar la petición',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 2500
+								});
+							</script>";
 						}else{
-							echo"<script>despliegamodalm('visible','3','Se ha Almacenado los Parametros de Cierre de Costos ".$_POST['dcuentacerrar'][$x]." - ".$_POST['dcuentacierre'][$x]." - ".$_POST['dcuentatras'][$x]."');</script>";
+							echo"
+							<script>
+								Swal.fire({
+									icon: 'success',
+									title: 'Se ha Almacenado los Parametros de Cierre de Costos ".$_POST['dcuentacerrar'][$x]." - ".$_POST['dcuentacierre'][$x]." - ".$_POST['dcuentatras'][$x]."',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 3000
+								});
+							</script>";
 						} 
 					}
 					echo"</div>";

@@ -51,7 +51,7 @@
 				<tr>
 					<td class="saludo1" style='width:4cm;'>::N&deg; Cuenta o Descripci&oacute;n:</td>
 					<td style='width:20%;'><input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style='width:100%;'/></td>
-					<td style="padding-bottom:0px"><em class="botonflechaverde" v-on:Click="limbusquedas()">Buscar</em></td>	
+					<td style="padding-bottom:0px"><em class="botonflechaverde" onclick="limbusquedas()">Buscar</em></td>	
 				</tr>      
 			</table>
 			<input type="hidden" name="oculto" id="oculto" value="1" >
