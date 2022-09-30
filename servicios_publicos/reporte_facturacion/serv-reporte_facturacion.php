@@ -29,11 +29,13 @@
         $periodoFinal = $_GET['periodoFinal'];
 
         $sqlPeriodos = "SELECT numero_corte FROM srvcortes WHERE numero_corte >= $periodoInicial AND numero_corte <= $periodoFinal";
+        //echo $sqlPeriodos;
         $resPeriodos = mysqli_query($linkbd, $sqlPeriodos);
         while ($rowPeriodos = mysqli_fetch_row($resPeriodos)) {
 
             $total2 = 0;
             $datos2 = array();
+            $datosCortes = array();
 
             $sqlServicios = "SELECT id, nombre FROM srvservicios WHERE estado = 'S'";
             $resServicios = mysqli_query($linkbd, $sqlServicios);
@@ -63,7 +65,10 @@
             array_push($datos2, $rowPeriodos[0]);
             array_push($datos2, $total2);
             array_push($totales, $datos2);
-            array_push($cortes, $rowPeriodos[0]);
+
+            
+            array_push($datosCortes, $rowPeriodos[0]);
+            array_push($cortes, $datosCortes);
         }
 
         $out['reporte'] = $reporte;

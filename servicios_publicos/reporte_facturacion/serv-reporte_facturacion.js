@@ -64,7 +64,7 @@ var app = new Vue({
 
             if (this.periodoInicial != '' && this.periodoFinal != '') {
 
-                if (this.periodoInicial <= this.periodoFinal) {
+                if (parseInt(this.periodoInicial) <= parseInt(this.periodoFinal)) {
 
                     this.loading = true;
 
