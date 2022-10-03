@@ -71,7 +71,7 @@
 						<tr>
 							<td colspan="3" class="cinta">
 								<img src="imagenes/add2.png" class="mgbt1" title="Nuevo">
-								<img src="imagenes/guardad.png" v-on:click="guardar" title="Guardar"  class="mgbt1">
+								<img src="imagenes/guarda.png" v-on:click="guardar" title="Guardar"  class="mgbt">
 								<img src="imagenes/buscad.png" class="mgbt1" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('serv-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
 							</td>
