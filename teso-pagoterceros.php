@@ -206,10 +206,11 @@
 			<?php
 				$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
 				//$_POST[vigencia]=$vigusu;
-				$vigencia=$vigusu;
+				
 				$fec=date("d/m/Y");
 				$fechaVig = explode("/", $fec);
   				$vact=$fechaVig[2];
+				$vigencia=$fechaVig[2];
 	 			$sqlr="select max(id_pago) from tesopagoterceros";
 				$res=mysql_query($sqlr,$linkbd);
 				$consec=0;
