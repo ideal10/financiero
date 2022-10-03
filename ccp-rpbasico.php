@@ -251,7 +251,9 @@
     <body>
         <div class="subpantalla" style="height:640px; width:99.6%; overflow:hidden;">
             <div id="myapp" style="height:inherit;" v-cloak>
-
+                <div id="cargando" v-if="loading" class="loading">
+					<span>Cargando...</span>
+				</div>
                 <div class="row">
                     <table>
                         <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>

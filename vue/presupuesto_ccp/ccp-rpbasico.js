@@ -36,6 +36,8 @@ var app = new Vue({
         valorRegOriginal : [],
         indicador : [],
 
+        loading: false,
+
 
     },
 
@@ -79,10 +81,14 @@ var app = new Vue({
 
 
         seleccioncarConsecutivo: function(){
+
+            this.loading = true;
             var vig = document.getElementById('vigencia').value;
             axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=seleccionarConsecutivo&vigencia=' + vig)
             .then((response) => {
                 app.consecutivo = response.data.consecutivo;
+            }).finally(() => {
+                this.loading =  false;
             });
 
         },
@@ -99,15 +105,18 @@ var app = new Vue({
 
         ventanaCdp: async function(){
 
-            app.showModal_cdp = true;
+            
+            this.loading = true;
             const fechat = document.getElementById('fecha').value;
             const fechatAr = fechat.split('/');
             const fechaf = fechatAr[2]+'-'+fechatAr[1]+'-'+fechatAr[0];
             var vig = document.getElementById('vigencia').value;
             await  axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=cargarCdps&vigencia=' + vig + '&fecha=' + fechaf)
                 .then((response) => {
-                    console.log(response.data);
+                    app.showModal_cdp = true;
                     app.cdps = response.data.cdps;
+                }).finally(() => {
+                    this.loading =  false;
                 });
             this.seleccioncarConsecutivo();
         },
@@ -118,6 +127,7 @@ var app = new Vue({
                 const fechatAr = fechat.split('/');
                 const fechaf = fechatAr[2]+'-'+fechatAr[1]+'-'+fechatAr[0];
                 var vig = document.getElementById('vigencia').value;
+                this.loading = true;
                 await axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=buscarCdp&cdp=' + this.cdp + '&vigencia=' + vig + '&fecha=' + fechaf)
                 .then((response) => {
                     if(response.data.conSaldo){
@@ -136,6 +146,8 @@ var app = new Vue({
                             });
                     }
                     
+                }).finally(() => {
+                    this.loading =  false;
                 });
                 
             }else{
@@ -154,7 +166,7 @@ var app = new Vue({
             let tercero = document.getElementById('tercero').value;
 
             if(tercero != ''){
-                
+                this.loading = true;
                 await axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=buscarTercero&tercero=' + tercero)
                 .then((response) => {
                     
@@ -171,6 +183,8 @@ var app = new Vue({
                             });
                     }
                     
+                }).finally(() => {
+                    this.loading =  false;
                 });
                 
             }else{
@@ -236,7 +250,7 @@ var app = new Vue({
             const fechat = document.getElementById('fecha').value;
             const fechatAr = fechat.split('/');
             const fechaf = fechatAr[2]+'-'+fechatAr[1]+'-'+fechatAr[0];
-
+            this.loading = true;
             axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=buscaInformacionCdp&vigencia=' + vig + '&consvigencia=' +  this.cdp + '&fecha=' + fechaf)
             .then((response) => {
                 //console.log(response.data);
@@ -246,6 +260,8 @@ var app = new Vue({
                 app.llenarInformacionCdp();
                 app.validarSiEsDeNomina();
                 //app.consecutivo = response.data.consecutivo;
+            }).finally(() => {
+                this.loading =  false;
             });
         },
 
@@ -406,9 +422,12 @@ var app = new Vue({
 
         searchMonitorCuenta: function(){
             var keywordCuenta = app.toFormData(app.searchCuenta);
+            this.loading = true;
             axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=filtrarCuentasInversion', keywordCuenta)
             .then((response) => {   
                 app.cuentasCcpetInversion = response.data.cuentasInversion;
+            }).finally(() => {
+                this.loading =  false;
             });
         },
 
