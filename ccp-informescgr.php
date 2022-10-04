@@ -134,6 +134,7 @@
                 <?php
 				if($_POST['oculto']==""){echo"<script>document.getElementById('divcarga').style.display='none';</script>";}
                 //**** para sacar la consulta del balance se necesitan estos datos ********
+
                 $oculto = $_POST['oculto'];
                 if($_POST['oculto'])
                 {
@@ -261,7 +262,7 @@
 
 								if($row[0] >= 2021){
 									
-									$nrub = str_replace(","," ",buscacuentaccpetgastos($row[1]));
+									$nrub = str_replace(","," ",buscacuentaccpetgastos($row[1], $maxVersionGastos));
 									$nrub = str_replace(";", " ", $nrub);
 
 									$nomFuente = str_replace(","," ",buscafuenteccpet($row[2]));
@@ -491,7 +492,7 @@
 								
 								if($row[0] >= 2021){
 									
-									$nrub = str_replace(","," ",buscacuentaccpetgastos($row[1]));
+									$nrub = str_replace(","," ",buscacuentaccpetgastos($row[1], $maxVersionGastos));
 									$nrub = str_replace(";", " ", $nrub);
 
 									$nomFuente = str_replace(","," ",buscafuenteccpet($row[2]));
@@ -724,7 +725,7 @@
 										$respRp = mysqli_query($linkbd_V7, $sqlrRp);
 										$rowRp = mysqli_fetch_row($respRp);
 
-										$nrub = str_replace(","," ",buscacuentaccpetgastos($row[1]));
+										$nrub = str_replace(","," ",buscacuentaccpetgastos($row[1], $maxVersionGastos));
 										$nrub = str_replace(";", " ", $nrub);
 
 									}else{
@@ -805,7 +806,7 @@
 									$respRp = mysqli_query($linkbd_V7, $sqlrRp);
 									$rowRp = mysqli_fetch_row($respRp);
 
-									$nrub = str_replace(","," ",buscacuentaccpetgastos($row[2]));
+									$nrub = str_replace(","," ",buscacuentaccpetgastos($row[2], $maxVersionGastos));
 									$nrub = str_replace(";", " ", $nrub);
 
 								}else{
@@ -952,7 +953,7 @@
 									
 									if($row[0] >= 2021){
 
-										$nrub = str_replace(","," ",buscacuentaccpetgastos($row[1]));
+										$nrub = str_replace(","," ",buscacuentaccpetgastos($row[1], $maxVersionGastos));
 										$nrub = str_replace(";", " ", $nrub);
 
 										$nomFuente = str_replace(","," ",buscafuenteccpet($row[2]));
@@ -1057,7 +1058,7 @@
 								if($row[0] >= 2021){
 
 
-									$nrub = str_replace(","," ",buscacuentaccpetgastos($row[1]));
+									$nrub = str_replace(","," ",buscacuentaccpetgastos($row[1], $maxVersionGastos));
 									$nrub = str_replace(";", " ", $nrub);
 
 									$nomFuente = str_replace(","," ",buscafuenteccpet($row[2]));
