@@ -485,11 +485,11 @@
       			</td>
        	 		<td class="saludo1" style="width:10%;">Mes Inicial:</td>
         		<td style="width:10%;">
-					<input name="fecha" type="text" id="fecha" title="DD/MM/YYYY" style="width:80%;" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" onChange = "" maxlength="10" tabindex="2"/>&nbsp;<a href="#" onClick="displayCalendarFor('fecha');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
+					<input type="text" name="fecha"  value="<?php echo $_POST['fecha']?>" onKeyUp="return tabular(event,this)" id="fecha" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fecha');" class="colordobleclik" autocomplete="off" onChange="" readonly>
 				</td>
         		<td class="saludo1" style="width:10%;">Mes Final:</td>
         		<td style="width:10%;">
-					<input type="text" name="fecha2" id="fecha2" title="DD/MM/YYYY" style="width:80%;" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" onChange = "" maxlength="10" tabindex="4"/>&nbsp;<a href="#" onClick="displayCalendarFor('fecha2');" tabindex="5" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
+					<input type="text" name="fecha2"  value="<?php echo $_POST['fecha2']?>" onKeyUp="return tabular(event,this)" id="fecha2" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fecha2');" class="colordobleclik" autocomplete="off" onChange="" readonly>	
 				</td>
             	<td class="saludo1">
 
