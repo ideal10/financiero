@@ -1338,7 +1338,8 @@
 								$nomdescu=ucwords(strtolower($rowcu[0])); 
 							}
 							//Cuenta debito otras deducciones
-							$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($row[19], $row[21], $row[18], $_POST['fechafi'], '0', '', $numnomina, $row[19]);
+							$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $_POST['fechafi'], '0', '', $numnomina, $row[19]);
+							//$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($row[19], $row[21], $row[18], $_POST['fechafi'], '0', '', $numnomina, $row[19]);
 							$nresul=buscacuenta($ctacont);
 							if($ctacont=='Sin Cuenta'){
 								$estilo='background-color: yellow;';
@@ -1419,7 +1420,7 @@
 			if($_POST['oculto']==2){
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 				$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
-				$bloq = bloqueos($_SESSION['cedulausu'],$fechaf);
+				$bloq = bloqueos($_SESSION['cedulausu'],$fechaf);echo $fechaf;
 				if($bloq >= 1){
 					$id = $_POST['idliq'];
 					$sqlr = "DELETE FROM comprobante_cab WHERE numerotipo = '$id' AND tipo_comp = '4'";
