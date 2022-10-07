@@ -348,10 +348,15 @@ var app = new Vue({
 			
 		},
 		moveravisualizar: function(codigo){
-			let scrtop = $('#divdet').scrollTop();
-			let fechaini = document.getElementById('fc_1198971545').value;
-			let fechafin = document.getElementById('fc_1198971546').value;
-			let datos = "idr=" + codigo + "&scrtop=" + scrtop + "&fechaini=" + fechaini + "&fechafin=" + fechafin;
+			let datos;
+			if(this.idbuscar != 1){
+				let scrtop = $('#divdet').scrollTop();
+				let fechaini = document.getElementById('fc_1198971545').value;
+				let fechafin = document.getElementById('fc_1198971546').value;
+				datos = "idr=" + codigo + "&scrtop=" + scrtop + "&fechaini=" + fechaini + "&fechafin=" + fechafin;	
+			}else{
+				datos = "idr=" + codigo;
+			}
 			location.href="hum-aprobarnominaver.php?" + datos;
 		},
 		carga_ver: async function(){

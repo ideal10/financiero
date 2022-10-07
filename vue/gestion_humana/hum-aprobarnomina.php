@@ -272,7 +272,7 @@
 							while ($rowd1=mysqli_fetch_row($respd1)){
 								//debito
 								$ctaconcepto = $ctacont = '';
-								$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($row[19], $row[21], $row[18], $fechaf, 0, '', $id, $row[19]);
+								$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($rowd1[2], $row[21], $row[18], $fechaf, '0', '',  $id, $row[19]);
 								$nresul = buscacuenta($ctacont);
 								$sqlrdes = "SELECT nombre FROM humvariables WHERE estado='S' AND codigo='$row[19]'";
 								$resdes = mysqli_query($linkbd,$sqlrdes);
