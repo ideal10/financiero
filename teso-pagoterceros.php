@@ -787,9 +787,10 @@
 												$rst=mysql_query($sqlr,$linkbd);
 												$row1=mysql_fetch_assoc($rst);
 
-												$retPocentaje = round($rowOrden[0]/$row[5],2);
+												$retPocentaje = $rowOrden[0]/$row[5];
 												if($_POST[dntipoRet][$x] == 'C')
 												{
+													
 													$_POST[mtdescuentos][]='R';
 													$_POST[mddesvalores][]=($row[1]*($rowRete[$xx]['porcentaje']/100))*$retPocentaje;
 													$_POST[mddesvalores2][]=($row[1]*($rowRete[$xx]['porcentaje']/100))*$retPocentaje;
@@ -878,7 +879,7 @@
 												$rst=mysql_query($sqlr,$linkbd);
 												$row1=mysql_fetch_assoc($rst);
 
-												$retPocentaje = round($rowOrden[0]/$row[3],2);
+												$retPocentaje = $rowOrden[0]/$row[3];
 
 												if($_POST[dntipoRet][$x] == 'C')
 												{
