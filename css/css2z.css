@@ -273,6 +273,8 @@ h1 span{
 	margin-top:1px;
 	height:23.5px;
 	border-radius: 2px;
+	text-rendering: auto;
+	cursor: pointer !important;
 }
 .saludo2:hover{
 	background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
@@ -291,6 +293,24 @@ h1 span{
 	border-radius: 2px;
 }
 .saludo3:hover{
+	background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
+}
+.saludoyellow{
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+	font-size:12px;
+	background-color:yellow;
+	font-weight:normal;
+	border:#CCCCCC 1px solid;
+	padding-left:3px;
+	padding-right:3px;
+	margin-bottom:1px;
+	margin-top:1px;
+	height:23.5px;
+	border-radius: 2px;
+	text-rendering: auto;
+	cursor: pointer !important;
+}
+.saludoyellow:hover{
 	background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
 }
 .saludot{
@@ -348,6 +368,8 @@ h1 span{
 	margin-top:1px;
 	height:23.5px;
 	border-radius: 1px;
+	text-rendering: auto;
+	cursor: pointer !important;
 }
 .saludo1a:hover{
 	background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
@@ -729,7 +751,7 @@ input:active[type="button"]{
 	height:25px;
 }
 input[type='range']{
-	-webkit-appearance: none;
+	appearance: none;
 	cursor:ew-resize;
 	border-radius: 8px;
 	box-shadow: inset 0 0 5px #000	;
@@ -740,7 +762,7 @@ input[type='range']{
 }
 input[type='range']::-webkit-slider-thumb{
 	cursor:ew-resize;
-	-webkit-appearance: none !important;
+	appearance: none !important;
 	border-radius: 8px;
 	background-color: #FFF;
 	box-shadow:outset 0 0 10px #000;
