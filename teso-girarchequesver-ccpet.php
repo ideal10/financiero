@@ -349,7 +349,7 @@ document.form2.submit();
 						 	if(!empty($_POST['movimiento']))
 						 		$codMovimiento=$_POST['movimiento'];
 						 }
-                 $sql="SELECT tipo_mov FROM tesoegresos where id_egreso=$_POST[egreso] AND vigencia='$vigusu' ORDER BY tipo_mov";
+                 $sql="SELECT tipo_mov FROM tesoegresos where id_egreso=$_POST[egreso] ORDER BY tipo_mov";
 
 		 		$resultMov=mysql_query($sql,$linkbd);
 		 		$movimientos=Array();
