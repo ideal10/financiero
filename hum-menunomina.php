@@ -55,7 +55,7 @@
 							<li class='mgbt3' onClick="location.href='hum-novedadespagosbuscar.php'">Novedad de Pagos Funcionario</li>
 							<li class='mgbt3' onClick="location.href='hum-prepararnomina.php'">Preparar Liquidaci&oacute;n</li>
 							<li class='mgbt3' onClick="location.href='hum-nominacrear.php'">Crear Liquidaci&oacute;n</li>
-							<li class='mgbt3' onClick="location.href='hum-liquidarnominaaprobar.php'">Aprobar Nomina</li>
+							<li class='mgbt3' onClick="location.href='hum-aprobarnomina.php'">Aprobar Nomina</li>
 						</ol>
 					</td>
 					<td class='saludo1'>
