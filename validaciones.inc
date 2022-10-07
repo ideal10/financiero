@@ -177,7 +177,7 @@ function generaSaldoRPccpet($id_compro,$vigencia)
 	SELECT SUM(TD.valor) FROM tesoordenpago AS T
 	INNER JOIN tesoordenpago_det AS TD 
 	ON T.id_orden = TD.id_orden AND TD.tipo_mov = T.tipo_mov 
-	WHERE T.id_rp = '$id_compro' AND T.vigencia = '$vigencia' AND T.tipo_mov = '201' AND T.fecha BETWEEN '$fechaf' AND '$fechaf2'";
+	WHERE T.id_rp = '$id_compro' AND T.vigencia = '$vigencia' AND T.estado != 'R' AND T.tipo_mov = '201' AND T.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 	$result = mysqli_query($linkbd,$query1);
 	$row = mysqli_fetch_array($result);
 	if($row[0] != null){$entsig = $row[0];}
@@ -277,7 +277,6 @@ function generaSaldoRPxcuentaccpet($id_compro,$cuenta,$vigencia,$fuente,$product
 								AND TD.tipo_gasto='$tipo_gasto' 
 								AND T.tipo_mov='201' 
 								AND T.id_orden=TD.id_orden 
-								AND TD.tipo_mov='201' 
 								AND TD.cuentap='$cuenta' 
 								AND  T.fecha BETWEEN '$fechaf' AND '$fechaf2'
 				),
@@ -314,7 +313,7 @@ function generaSaldoRPxcuentaccpet($id_compro,$cuenta,$vigencia,$fuente,$product
 	$entsig=$row[2];
 	$entsig1=$row[3];
 
-    $query2="SELECT SUM(TD.valor) FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_rp=$id_compro AND T.vigencia=$vigencia AND (T.tipo_mov='401' OR T.tipo_mov='402') AND TD.fuente = '$fuente' AND TD.productoservicio='$producto' AND TD.indicador_producto='$indicador_producto' AND TD.bpim='$bpim' AND TD.codigo_vigenciag='$codigo_vigenciag' AND TD.seccion_presupuestal='$seccion_presupuestal' AND TD.tipo_gasto='$tipo_gasto' AND T.id_orden=TD.id_orden AND (TD.tipo_mov='401' OR TD.tipo_mov='402') AND TD.cuentap='$cuenta' AND T.fecha BETWEEN '$fechaf' AND '$fechaf2' ";
+    $query2="SELECT SUM(TD.valor) FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_rp=$id_compro AND T.vigencia=$vigencia AND (T.tipo_mov='401' OR T.tipo_mov='402') AND TD.fuente = '$fuente' AND TD.productoservicio='$producto' AND TD.indicador_producto='$indicador_producto' AND TD.bpim='$bpim' AND TD.codigo_vigenciag='$codigo_vigenciag' AND TD.seccion_presupuestal='$seccion_presupuestal' AND TD.tipo_gasto='$tipo_gasto' AND T.id_orden=TD.id_orden AND TD.cuentap='$cuenta' AND T.fecha BETWEEN '$fechaf' AND '$fechaf2' ";
 	$result=mysql_query($query2,$linkbd);
 	$valorReversado=mysql_fetch_array($result);
 

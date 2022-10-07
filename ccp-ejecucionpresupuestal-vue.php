@@ -49,6 +49,11 @@
 
             .captura{
                 font-weight: normal;
+                cursor: pointer !important;
+            }
+
+            .captura:hover{
+                background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
             }
 
             .colorFila{
@@ -160,10 +165,9 @@
                                 <div class="col-md-2" style="padding: 1px">
                                     <div class="row">
                                         <div class="col-md-8" style="padding: 1px; margin-left: 15px;">
-                                            <input type="text" id="fc_1198971545" name="fechaini" class="form-control input" title="DD/MM/YYYY" onChange = ""  placeholder="DD/MM/YYYY">
-                                        </div>
-                                        <div class="col-md-2" style="padding: 2px; padding-top: 8px">
-                                            <a href="#" onClick="displayCalendarFor('fc_1198971545'); ocultarTabla()" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
+                                            
+                                            <input type="text" name="fechaini" onKeyUp="return tabular(event,this)" id="fc_1198971545" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971545'); ocultarTabla()" class="colordobleclik" autocomplete="off" onChange="" readonly>
+
                                         </div>
                                     </div>
                                     
@@ -175,10 +179,9 @@
                                 <div class="col-md-2" style="padding: 1px">
                                     <div class="row">
                                         <div class="col-md-8" style="padding: 1px; margin-left: 15px;">
-                                            <input type="text" id="fc_1198971546" name="fechafin" class="form-control input" title="DD/MM/YYYY" onChange = "" placeholder="DD/MM/YYYY">
-                                        </div>
-                                        <div class="col-md-2" style="padding: 2px; padding-top: 8px">
-                                            <a href="#" onClick="displayCalendarFor('fc_1198971546'); ocultarTabla()" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
+                                            
+                                            <input type="text" name="fechaini" onKeyUp="return tabular(event,this)" id="fc_1198971546" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971546'); ocultarTabla()" class="colordobleclik" autocomplete="off" onChange="" readonly>
+                                        
                                         </div>
                                     </div>
                                     

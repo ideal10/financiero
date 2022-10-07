@@ -823,6 +823,7 @@
 					$valordes=0;
 					while($rowdes=mysqli_fetch_row($resdes)){
 						if($rowdes[1] == 1){
+							
 							$valordes = round(($valor/$_POST['valororden'])*($_POST['iva']*($rowdes[2]/100)),2);
 							$total+=$valordes;
 						}else{
@@ -1049,7 +1050,7 @@
 						}
 						if($valneto > 0){
 							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$_POST['cuentaDebito'][$x]."','$_POST[tercero]','$cc','Pago ".$_POST['dncuentas'][$x]."','','".$valneto."',0,'1' ,'$vigegreso')";
-							mysqli_query($linkbd_V7, $sqlr);
+							mysqli_query($linkbd_V7, $sqlr);;
 							$valorades+=$valneto;
 						}
 						$totdes = $valneto-(round(($valopb * $valneto/$_POST['valororden']),0));

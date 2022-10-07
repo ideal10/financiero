@@ -113,7 +113,7 @@
         $res = mysqli_query($linkbd, $sqlr);
         
         while($row = mysqli_fetch_row($res)){
-            $sqlrP = "SELECT indicador_producto FROM ccpproyectospresupuesto_presupuesto WHERE codproyecto = '$row[0]' GROUP BY indicador_producto";
+            $sqlrP = "SELECT indicador FROM ccpproyectospresupuesto_productos WHERE codproyecto = '$row[0]' GROUP BY indicador";
             $resP = mysqli_query($linkbd, $sqlrP);
             $programatico = array();
             while($rowP = mysqli_fetch_row($resP)){
@@ -312,7 +312,23 @@
         {
             array_push($fuentes, $row);
         }
-    
+
+        $sqlrAd = "SELECT ccp_f.codigo_fuente, ccp_f.nombre FROM ccpet_fuentes_cuipo AS ccp_f, ccpet_adiciones AS ccp_ad WHERE ccp_f.version = '$rowMaxFuente[0]' AND ccp_f.codigo_fuente = ccp_ad.fuente AND ccp_ad.cuenta LIKE '%$cuenta%' AND ccp_ad.bpim LIKE '%$proyecto%' AND  ccp_ad.programatico LIKE '%$programatico%' GROUP BY ccp_f.codigo_fuente ";
+        
+        $resAd = mysqli_query($linkbd, $sqlrAd);
+
+        while($rowAd = mysqli_fetch_row($resAd)){
+            array_push($fuentes, $rowAd);
+        }
+
+        $sqlrCred = "SELECT ccp_f.codigo_fuente, ccp_f.nombre FROM ccpet_fuentes_cuipo AS ccp_f, ccpet_traslados AS ccp_cred WHERE ccp_f.version = '$rowMaxFuente[0]' AND ccp_cred.tipo='C' AND ccp_f.codigo_fuente = ccp_cred.fuente AND ccp_cred.cuenta LIKE '%$cuenta%' AND ccp_cred.bpim LIKE '%$proyecto' AND ccp_cred.programatico LIKE '%$programatico%' GROUP BY ccp_f.codigo_fuente";
+
+        $resCred = mysqli_query($linkbd, $sqlrCred);
+
+        while($rowCred = mysqli_fetch_row($resCred)){
+            array_push($fuentes, $rowCred);
+        }
+
         $out['fuentes'] = $fuentes;
 
     }

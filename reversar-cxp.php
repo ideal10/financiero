@@ -1,16 +1,20 @@
-<?php //V 1000 12/12/16 ?> 
-<!--V 1.0 29/02/2015 Creada por HAFR-->
 <?php
+	//*** Modificacion Causacion Si No
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
 	require "comun.inc";
-	require"funciones.inc";
+	require "funciones.inc";
 	$linkbd=conectar_bd();
+	$linkbd_V7 = conectar_v7();
+	$linkbd_V7 -> set_charset("utf8");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: Spid</title>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+        <title>:: Reversar cxp</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
@@ -27,15 +31,14 @@
 				parent.despliegamodal2("hidden");
 			} 
 		</script> 
-		<?php titlepag();?>
 	</head>
 	<body >
   		<form name="form2" action="" method="post">
-        	<?php 
-				if ($_POST[oculto]=='')
+        	<?php
+				if ($_POST['oculto']=='')
 				{
-					$_POST[vigencia]=$_GET[vigencia];
-					$_POST[numpos]=0;$_POST[numres]=100;$_POST[nummul]=0;
+					$_POST['vigencia']=$_GET['vigencia'];
+					$_POST['numpos']=0;$_POST['numres']=100;$_POST['nummul']=0;
 				}
 			?>
 			<table  class="inicio" style="width:99.4%;">
@@ -47,39 +50,39 @@
       			<tr>
         			<td class="saludo1" style="width:3.5cm;">.: Numero CxP:</td>
         			<td>
-                    	<input type="search" name="numero"  value="<?php echo $_POST[numero];?>" />
+                    	<input type="search" name="numero"  value="<?php echo $_POST['numero'];?>" />
 						<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;"/>
                     </td>
        			</tr>                       
     		</table> 
-     		<input type="hidden" name="vigencia" value="<?php echo $_POST[vigencia]?>"/>
+     		<input type="hidden" name="vigencia" value="<?php echo $_POST['vigencia']?>"/>
           	<input type="hidden" name="oculto" id="oculto"  value="1">
-            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-    		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-       		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
+            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+    		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+       		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
     		<div class="subpantalla" style="height:84.5%; width:99%; overflow-x:hidden;">
 				<?php
                     $crit1="";
                     $crit2="";
-                    if ($_POST[numero]!=""){
+                    if ($_POST['numero']!=""){
 						$crit1=" and (tesoordenpago.id_orden like '%$_POST[numero]%') ";
 					}
                     $crit2=" and  tesoordenpago.vigencia=$_POST[vigencia]";
-					$sqlr="SELECT tesoordenpago.vigencia, tesoordenpago.id_orden, tesoordenpago.conceptorden, tesoordenpago.estado, tesoordenpago.id_rp, tesoordenpago.valorpagar, tesoordenpago.saldo FROM tesoordenpago WHERE (tesoordenpago.estado='S' OR tesoordenpago.estado='P') and tesoordenpago.tipo_mov='201' $crit1 $crit2";
+					$sqlr="SELECT tesoordenpago.vigencia, tesoordenpago.id_orden, tesoordenpago.conceptorden, tesoordenpago.estado, tesoordenpago.id_rp, tesoordenpago.valorpagar, tesoordenpago.saldo FROM tesoordenpago WHERE (tesoordenpago.estado='S' OR tesoordenpago.estado='P') AND NOT EXISTS(SELECT id_orden FROM tesoegresos WHERE tesoegresos.id_orden = tesoordenpago.id_orden AND estado = 'S') and tesoordenpago.tipo_mov='201' $crit1 $crit2";
 					
-                    $resp = mysql_query($sqlr,$linkbd);
-					$_POST[numtop]=mysql_num_rows($resp);
-					$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
+                    $resp = mysqli_query($linkbd_V7, $sqlr);
+					$_POST['numtop']=mysqli_num_rows($resp);
+					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 					$cond2="";
-					if ($_POST[numres]!="-1"){ 
+					if ($_POST['numres']!="-1"){
 						$cond2="LIMIT $_POST[numpos], $_POST[numres]"; 
 					}	
-					$sqlr="SELECT tesoordenpago.vigencia, tesoordenpago.id_orden, tesoordenpago.conceptorden, tesoordenpago.estado, tesoordenpago.id_rp, tesoordenpago.valorpagar, tesoordenpago.saldo FROM tesoordenpago WHERE (tesoordenpago.estado='S' OR tesoordenpago.estado='P') and tesoordenpago.tipo_mov='201' $crit1 $crit2 order by tesoordenpago.id_orden desc $cond2 ";
+					$sqlr="SELECT tesoordenpago.vigencia, tesoordenpago.id_orden, tesoordenpago.conceptorden, tesoordenpago.estado, tesoordenpago.id_rp, tesoordenpago.valorpagar, tesoordenpago.saldo FROM tesoordenpago WHERE (tesoordenpago.estado='S' OR tesoordenpago.estado='P') and tesoordenpago.tipo_mov='201' AND NOT EXISTS(SELECT id_orden FROM tesoegresos WHERE tesoegresos.id_orden = tesoordenpago.id_orden AND estado = 'S') $crit1 $crit2 order by tesoordenpago.id_orden desc $cond2 ";
 					// echo $sqlr;
-                    $resp = mysql_query($sqlr,$linkbd);
+                    $resp = mysqli_query($linkbd_V7, $sqlr);
                     $con=1;
-					$numcontrol=$_POST[nummul]+1;
-					if(($nuncilumnas==$numcontrol)||($_POST[numres]=="-1"))
+					$numcontrol=$_POST['nummul']+1;
+					if(($nuncilumnas==$numcontrol)||($_POST['numres']=="-1"))
 					{
 						$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
 						$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -89,7 +92,7 @@
 						$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 						$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 					}
-					if(($_POST[numpos]==0)||($_POST[numres]=="-1"))
+					if(($_POST['numpos']==0)||($_POST['numres']=="-1"))
 					{
 						$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
 						$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
@@ -105,12 +108,12 @@
 							<td colspan='4' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu' style='width:2cm;'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-									<option value='100'"; if ($_POST[renumres]=='100'){echo 'selected';} echo ">100</option>
-									<option value='50'"; if ($_POST[renumres]=='50'){echo 'selected';} echo ">50</option>
-									<option value='30'"; if ($_POST[renumres]=='30'){echo 'selected';} echo ">30</option>
-									<option value='20'"; if ($_POST[renumres]=='20'){echo 'selected';} echo ">20</option>
-									<option value='10'"; if ($_POST[renumres]=='10'){echo 'selected';} echo ">10</option>
-									<option value='-1'"; if ($_POST[renumres]=='-1'){echo 'selected';} echo ">Todos</option>
+									<option value='100'"; if ($_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
+									<option value='50'"; if ($_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
+									<option value='30'"; if ($_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
+									<option value='20'"; if ($_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
+									<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
+									<option value='-1'"; if ($_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
 								</select>
 							</td>
 						</tr>
@@ -123,10 +126,10 @@
 						</tr>";	
                     $iter='saludo1a';
                     $iter2='saludo2';
-                    while ($row =mysql_fetch_row($resp)) 
+                    while ($row = mysqli_fetch_row($resp)) 
                     {
                         $detalle=$row[2];
-						$con2=$con+ $_POST[numpos];
+						$con2=$con+ $_POST['numpos'];
                         echo"
                         <tr class='$iter' onClick=\"javascript:ponprefijo($row[1],$row[4],$row[5])\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
                             <td>$con2</td>

@@ -31,6 +31,12 @@
 				document.form2.action="";
 				document.form2.target="";
 			}
+			function redirect()
+			{
+				let estadRev = document.form2.estadoRev.value;
+				let partsRev = estadRev.split('-');
+				window.open("cont-buscacomprobantes.php?idCat=1&tipo_compro="+partsRev[0]+"&num_compro="+partsRev[1]);
+			}
 			function agregardetalle()
 			{
 				document.form2.tipcomp.value=document.form2.tipocomprobante.value;
@@ -391,6 +397,7 @@
 		<?php
 			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 			$_POST['estadoc'] = '';
+			$_POST['estadoRev'] = '';
 			$consulta = "";
 			$estadoFijo = 'S';
 
@@ -496,6 +503,7 @@
 					$sqlr = "SELECT * FROM comprobante_cab WHERE tipo_comp = '".$_POST['tipocomprobante']."' AND numerotipo = '".$_POST['ncomp']."'";
 					$res = mysqli_query($linkbd,$sqlr);
 					$color = '';
+					$colorRev = '';
 					while($r = mysqli_fetch_row($res))
 					{
 						if($_POST['oculto'] == 2)
@@ -516,11 +524,19 @@
 							$_POST['estadoc'] = 'ANULADO'; 
 							$color = " style='background-color:#aa0000 ; color:#fff'";
 						}	
-						if($r[9] == '2')
-						{ 
-							$_POST['estadoc'] = 'REVERSADO'; 
-							$color = " style='background-color:#aa0000 ; color:#fff'";
+
+						$tipo_compRev = intval($_POST['tipocomprobante']) + 2000;
+
+						$sqlrRev = "SELECT tipo_comp, numerotipo FROM comprobante_cab WHERE numerotipo = '".$_POST['ncomp']."' AND tipo_comp = '$tipo_compRev'";
+						$resRev = mysqli_query($linkbd, $sqlrRev);
+						$numRows = mysqli_num_rows($resRev);
+
+						if($numRows > 0){
+							$rowRev = mysqli_fetch_row($resRev);
+							$_POST['estadoRev'] = $rowRev[0].'-'.$rowRev[1]; 
+							$colorRev = " style='background-color:#aa0000 ; color:#fff'";
 						}
+
 					}
 				}
 				$idet = $_POST['tipocomprobante']." ".$_POST['ncomp'];
@@ -617,7 +633,11 @@
 						</select>
 					</td>
 					<td class="saludo1">Estado:</td>
-					<td colspan="2"><input type="hidden" id="duplicar" name="duplicar"  value="<?php echo $_POST['duplicar']; ?>" readonly><input type="hidden" name="estado"  value="<?php echo $_POST['estado']; ?>" readonly><input type="text" name="estadoc" id="estadoc"  value="<?php echo $_POST['estadoc']; ?>"  readonly></td>
+					<td colspan="2">
+						<input type="hidden" id="duplicar" name="duplicar"  value="<?php echo $_POST['duplicar']; ?>" readonly>
+						<input type="hidden" name="estado"  value="<?php echo $_POST['estado']; ?>" readonly>
+						<input type="text" name="estadoc" id="estadoc"  value="<?php echo $_POST['estadoc']; ?>"  readonly>
+					</td>
 				</tr>
 				<tr>
 					<td class="saludo1" style="width:12.5%;">Tipo Comprobante:</td>
@@ -643,8 +663,10 @@
 					</td>
 					<td class="saludo1" colspan="3">Concepto:</td>
 					<td colspan="2"><input type="text" name="concepto" id="concepto"  style="width:100%;" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['concepto']; ?>"></td>
-					<td class="saludo1">Total:</td>
-					<td><input type="text" name="total" size="20" onKeyUp="return tabular(event,this)"  value="<?php echo $_POST['total']; ?>" readonly ></td>
+					<td class="saludo1">Reversi&oacute;n:</td>
+					<td>
+						<input type="text" name="estadoRev" id="estadoRev"  value="<?php echo $_POST['estadoRev']; ?>" ondblclick="redirect()" readonly>
+					</td>
 				</tr>
 			</table>
 			<?php
@@ -725,12 +747,13 @@
 							document.getElementById('estadoc').style.color='#fff';
 						</script>";
 				}
-				if($_POST['estadoc']=='REVERSADO')
+				if($_POST['estadoRev']!='')
 				{
 					echo"
 						<script>
-							document.getElementById('estadoc').style.backgroundColor='red';
-							document.getElementById('estadoc').style.color='#fff';
+							document.getElementById('estadoRev').style.backgroundColor='red';
+							document.getElementById('estadoRev').style.color='#fff';
+							document.getElementById('estadoRev').style.cursor='pointer';
 						</script>";
 				}
 				if($_POST['estadoc']=='')
