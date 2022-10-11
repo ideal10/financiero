@@ -37,8 +37,12 @@ var app = new Vue({
         indicador : [],
 
         loading: false,
+        error: "",
 
-
+        nameCuenta: "",
+        codigoCuenta: "",
+        showBancos: false,
+        listaBancos: "",
     },
 
     mounted: async function(){
@@ -341,7 +345,7 @@ var app = new Vue({
 
         guardarRp: function(){
             
-            if(document.getElementById('fecha').value != '' && this.contrato != '' && this.cdp != '' && document.getElementById('tercero').value != '' && this.objeto != '' && this.consecutivo != '' && this.detallesCdp.length > 0){
+            if(document.getElementById('fecha').value != '' && this.contrato != '' && this.cdp != '' && document.getElementById('tercero').value != '' && this.objeto != '' && this.consecutivo != '' && this.detallesCdp.length > 0 && this.codigoCuenta != ""){
 
                 Swal.fire({
                         title: 'Esta seguro de guardar?',
@@ -371,7 +375,7 @@ var app = new Vue({
                         formData.append("contrato", this.contrato);
                         formData.append("fecha", document.getElementById('fecha').value);
                         formData.append("tercero", document.getElementById('tercero').value);
-                        formData.append("banco", document.getElementById('cb').value);
+                        formData.append("banco", this.codigoCuenta);
                         formData.append("solicita", this.solicita);
                         formData.append("objeto", this.objeto);
                         formData.append("totalRp", this.totalRp());
@@ -446,6 +450,34 @@ var app = new Vue({
             location.href ="ccp-rpVisualizar.php?is="+rp+"&vig="+vig;
         },
 
+        cuentaBancariaTercero: async function() {
 
+            let tercero = document.getElementById('tercero').value;
+
+            if (tercero != "") {
+
+                this.loading = true;
+
+                await axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=buscaBancoTercero&tercero='+tercero)
+                .then((response) => {
+                   app.listaBancos = response.data.cuentasBanco;
+                }).catch((error) => {
+                    this.error = true;
+                    console.log(error)
+                }).finally(() => {
+                    this.loading = false;
+                    this.showBancos = true;
+                });  
+            }
+            else {
+                Swal.fire("Error", "Seleccionar primero el tercero", "warning");
+            }
+        },
+
+        seleccionaBanco: function(banco) {
+            this.nameCuenta = banco[3] + " " + banco[0] + " " + banco[2];
+            this.codigoCuenta = banco[3];
+            this.showBancos = false;
+        },
     }
 });

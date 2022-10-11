@@ -174,6 +174,33 @@
 
     }
 
+    if ($action == "buscaBancoTercero") {
+
+        $documento = $_GET['tercero'];
+        $cuentasBanco = array();
+
+        $sqlTercero = "SELECT id_tercero FROM terceros WHERE cedulanit = '$documento'";
+        $rowTercero = mysqli_fetch_row(mysqli_query($linkbd, $sqlTercero));
+
+        $sqlCuentasTercero = "SELECT tipo_cuenta, codigo_banco, numero_cuenta FROM teso_cuentas_terceros WHERE id_tercero = $rowTercero[0]";
+        $resCuentasTercero = mysqli_query($linkbd, $sqlCuentasTercero);
+        while ($rowCuentasTercero = mysqli_fetch_row($resCuentasTercero)) {
+
+            $datos = array();
+
+            $sqlBancos = "SELECT nombre FROM hum_bancosfun WHERE codigo = '$rowCuentasTercero[1]'";
+            $rowBancos = mysqli_fetch_row(mysqli_query($linkbd, $sqlBancos));
+
+            array_push($datos, $rowCuentasTercero[0]);
+            array_push($datos, $rowCuentasTercero[1]);
+            array_push($datos, $rowBancos[0]);
+            array_push($datos, $rowCuentasTercero[2]);
+            array_push($cuentasBanco, $datos);
+        }
+
+        $out['cuentasBanco'] = $cuentasBanco;
+    }
+
     if($action == 'guardarRp'){
        
         $user = $_SESSION['nickusu'];

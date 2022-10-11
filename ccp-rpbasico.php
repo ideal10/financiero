@@ -414,10 +414,10 @@
                                 </div>
 
                                 <div class="col-md-1" style="padding: 2px">
-                                    <input type="text" id="cb" name="cb" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control colordobleclik" onDblClick="despliegamodal2('visible','6')" autocomplete="off">
+                                    <input type="text" v-model="codigoCuenta" style="font-size: 11px; padding: 0px 0px 0px 4px;" class="form-control colordobleclik" v-on:dblclick="cuentaBancariaTercero" autocomplete="off" readonly>
                                 </div>
                                 <div class="col-md-4" style="padding: 2px">
-                                    <input type="text" id="nbanco" name="nbanco" class="form-control" readonly>
+                                    <input type="text" v-model="nameCuenta" class="form-control" readonly>
                                     <input type='hidden' name='banco' id='banco' />
                                     <input type='hidden' name='tcta' id='tcta' />
                                    	<input type='hidden' name='ter' id='ter' />
@@ -428,7 +428,45 @@
                         </div>
                     </div>
 
-                    
+                    <div v-show="showBancos">
+						<transition name="modal">
+							<div class="modal-mask">
+								<div class="modal-wrapper">
+									<div class="modal-container1">
+										<table class="inicio ancho">
+											<tr>
+												<td class="titulos" colspan="2" >Listado Bancos</td>
+												<td class="cerrar" style="width:7%" @click="showBancos = false">Cerrar</td>
+											</tr>
+                                            <td class="tamano01" style="width:3cm">Banco:</td>
+												<td>
+													<input type="text" class="form-control" placeholder="Buscar por codigo o nombre de clase" style="width:100%" />
+												</td>
+										</table>
+										<table class='tablamv'>
+											<thead>
+												<tr style="text-align:center;">
+													<th class="titulosnew02" >Resultados Busqueda</th>
+												</tr>
+												<tr style="text-align:center;">
+													<th class="titulosnew00" style="width:20%;">Tipo cuenta</th>
+													<th class="titulosnew00">Banco</th>
+                                                    <th class="titulosnew00" style="width:20%;">Numero cuenta</th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr v-for="(banco,index) in listaBancos" v-on:click="seleccionaBanco(banco)" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
+													<td style="font: 120% sans-serif; padding-left:10px; width:20%; text-align:center;">{{ banco[0] }}</td>
+													<td style="font: 120% sans-serif; padding-left:10px; text-align:center;">{{ banco[2] }}</td>
+                                                    <td style="font: 120% sans-serif; padding-left:10px; width:20%; text-align:center;">{{ banco[3] }}</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</transition>
+					</div>
 
                     <div v-show="showModal_cdp">
                         <transition name="modal">
