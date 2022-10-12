@@ -741,7 +741,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 											
 								$_POST['base'] = $_POST['valor']-$_POST['iva'];	*/
 								$_POST['base'] = $_POST['valor']-$_POST['iva'];;
-								$_POST['detallegreso'] = $row[8];
+								$_POST['detallegreso'] = str_replace('"', "", $row[8]);
 								$_POST['valoregreso'] = $_POST['valor'];
 								$_POST['valorretencion'] = $_POST['totaldes'];
 								$_POST['valorcheque'] = $_POST['valoregreso']-$_POST['valorretencion'];
