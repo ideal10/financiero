@@ -608,6 +608,7 @@
   	  				$_POST[dncuentas]=array();
 	  				$_POST[dvalores]=array();
 					$_POST[drecursos]=array();
+					$maxVersion = ultimaVersionGastosCCPET();
 	  				$sqlr="select * from tesoordenpago_det where id_orden=$_POST[idcomp] and tipo_mov='201' ";
 	  				$res=mysql_query($sqlr,$linkbd);
 					while($r=mysql_fetch_row($res))
@@ -615,7 +616,8 @@
 						$consec=$r[0];	  
 	 					$_POST[dcuentas][]=$r[2];
 	 					$_POST[dvalores][]=$r[4];
-	   					$_POST[dncuentas][]=buscacuentaccpetgastos($r[2]);
+
+	   					$_POST[dncuentas][]=buscacuentaccpetgastos($r[2], $maxVersion);
 
 						$_POST[drecursos][]=buscafuenteccpet($r[8]);
 						// echo count($_POST[drecursos]);
