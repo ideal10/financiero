@@ -331,23 +331,10 @@
 							$sqlComprobanteCab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) VALUES ('$_POST[codigoComprobante]', $codigoComprobante, '$rowsp[fecha]', '$rowsp[concepto]', '1')";
 							mysqli_query($linkbd, $sqlComprobanteCab);
 						}
-
-						$sqlServicio = "SELECT cargo_fijo_u, cc, nombre FROM srvservicios WHERE id = 1";
-						$resServicio = mysqli_query($linkbd,$sqlServicio);
-						$rowServicio = mysqli_fetch_row($resServicio);
-
-						$concepto = concepto_cuentasn2($rowServicio[0],'SS',10,$rowServicio[1],$rowsp['fecha']);
-						
-						for ($i=0; $i < count($concepto); $i++) 
-						{ 
-							if($concepto[$i][2] == 'S')
-							{
-								$cuentaDebito = $concepto[$i][0];
-							}
-						}
-
+	
+						$cuentaDebito = "131802001";
 						$cuentaBancaria = "110501001";
-						echo "HOLA";
+						
 						if($_POST['diferencia'] > 0) {
 							
 							$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $_POST[codigoComprobante]', '$cuentaBancaria', '$documento', '$rowServicio[1]', '$rowsp[concepto]', '$_POST[diferencia]', 0, '1', '$vigencia')";
