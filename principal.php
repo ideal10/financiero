@@ -292,12 +292,12 @@
 					$nomeven=$rowEmp['evento'];
 					$desevento=$rowEmp['descripcion'];
 					$prioeven=$rowEmp['prioridad'];
-					$sqlr3="SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPO_EVENTO_AG' AND valor_inicial='$nomeven'";
-					$res3=mysqli_query($linkbd,$sqlr3);
-					$temensa= mysqli_fetch_assoc($res3);
-					$texmensaje=$temensa[descripcion_valor];
-					$sqlr2="SELECT valor_final FROM dominios WHERE nombre_dominio='PRIORIDAD_EVENTOS_AG' AND valor_inicial='$prioeven'";
-					$res2=mysqli_query($linkbd,$sqlr2);
+					$sqlr3 = "SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPO_EVENTO_AG' AND valor_inicial='$nomeven'";
+					$res3 = mysqli_query($linkbd,$sqlr3);
+					$temensa = mysqli_fetch_assoc($res3);
+					$texmensaje = $temensa['descripcion_valor'];
+					$sqlr2 = "SELECT valor_final FROM dominios WHERE nombre_dominio='PRIORIDAD_EVENTOS_AG' AND valor_inicial='$prioeven'";
+					$res2 = mysqli_query($linkbd,$sqlr2);
 					$colmensa= mysqli_fetch_assoc($res2);
 					$colorevento=$colmensa['valor_final'];
 					echo"
