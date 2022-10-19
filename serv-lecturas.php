@@ -139,115 +139,122 @@
 		</style>
 	</head>
 	<body>
-		<div class="subpantalla" style="height:640px; width:99.6%; overflow:hidden;">
-			<div id="myapp" style="height:inherit;" v-cloak>
-				<div>
-					<table>
-						<tr>
-							<script>barra_imagenes("serv");</script>
-							<?php cuadro_titulos();?>
-						</tr>
-
-						<tr>
-							<?php menu_desplegable("serv");?>
-						</tr>
-
-						<tr>
-							<td colspan="3" class="cinta">
-								<a href="serv-lecturas.php" class="mgbt"><img src="imagenes/add.png"/></a>
-								<a v-on:click="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
-								<a href="serv-buscaLecturas.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-								<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-								<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-								<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-							</td>
-						</tr>
-					</table>
-				</div>
-
-				<table class="inicio grande">
-					<tr>
-						<td class="titulos" colspan="9">.: Ingresar Lecturas Acueducto y Alcantarillado</td>
-						<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
-					</tr>
-
-					<tr>
-						<td class="tamano01" style="width: 3cm;">Corte:</td>
-
-						<td style="width: 5%;">
-							<input type="text" name='corte' id='corte' v-model='corte' style="width: 100%; height: 30px; text-align:center;" readonly>
-						</td>
-
-                        <td class="tamano01" style="width: 3cm;">Ruta:</td>
-
-                        <td>
-                            <select v-model="ruta" class="centrarSelect" v-on:change="" style="width: 98%;">
-                                <option class="aumentarTamaño" v-for="ruta in rutas" v-bind:value = "ruta[0]">
-                                    {{ ruta[0] }} - {{ ruta[1] }}
-                                </option>
-                            </select>
-                        </td>
-
-                        <td style=" height: 30px;"><em class="botonflecha" v-on:click="buscaUsuarios()">Mostrar Listado</em></td>
-					</tr>
-				</table>
-
-				<div id="cargando" v-if="loading" class="loading">
-					<span>Cargando...</span>
-				</div>
-
-                <div class="subpantalla" style="height: 65%;">
-					<table>
-						<thead>
+		<form name="form2" method="post" action="">
+			<div class="subpantalla" style="height:640px; width:99.6%; overflow:hidden;">
+				<div id="myapp" style="height:inherit;" v-cloak>
+					<div>
+						<table>
 							<tr>
-								<td class="titulos" colspan="10" height="25">Usuarios</td>
+								<script>barra_imagenes("serv");</script>
+								<?php cuadro_titulos();?>
 							</tr>
 
-							<tr class="titulos2">
-								<td style="text-align: center; width: 4%">Orden de ruta</td>
-								<td style="text-align: center; width: 4%">Cod Usuario</td>
-								<td style="text-align: center; width: 7%">Suscriptor</td>
-								<td style="text-align: center; width: 7%">Dirección</td>
-								<td style="text-align: center; width: 7%">Seral Medidor</td>
-								<td style="text-align: center; width: 3%">Lectura Anterior</td>
-								<td style="text-align: center; width: 3%">Lectura Actual</td>
-								<td style="text-align: center; width: 3%">Consumo</td>
+							<tr>
+								<?php menu_desplegable("serv");?>
 							</tr>
-						</thead>
-						
 
-						<tbody>
-							<?php
-								$co ='zebra1';
-								$co2='zebra2';
-								$x = 0;
-							?>
-							<tr v-for="(usuario,index) in usuariosLecturas" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; text-align:center;'>
-								<td style="font: 110% sans-serif; padding-left:10px">{{ usuario[0] }}</td>
-								<td style="font: 110% sans-serif; padding-left:10px">{{ usuario[1] }}</td>
-								<td style="font: 110% sans-serif; padding-left:10px">{{ usuario[2] }}</td>
-								<td style="font: 110% sans-serif; padding-left:10px">{{ usuario[3] }}</td>
-								<td style="font: 110% sans-serif; padding-left:10px">{{ usuario[4] }}</td>
-								<td style="font: 110% sans-serif; padding-left:10px">{{ usuario[5] }}</td>
-								<td style="font: 120% sans-serif; padding-left:10px;">
-									<input type="number" id="lecturaActual" v-model="lecturaActual[index]" v-on:change="calcularConsumo(index)" style="text-align: center; width: 100%;">
+							<tr>
+								<td colspan="3" class="cinta">
+									<a href="serv-lecturas.php" class="mgbt"><img src="imagenes/add.png"/></a>
+									<a v-on:click="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+									<a href="serv-buscaLecturas.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+									<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+									<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+									<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+									<img src="imagenes/excel.png" title="Excel" class="mgbt" v-on:click="excel">
 								</td>
-								<td style="font: 120% sans-serif; padding-left:10px;">
-									<input type="number" id="consumo" v-model="consumo[index]" v-bind:style="estilos[index]" style="text-align: center; width: 100%;">
-								</td>
-								<?php
-									$aux=$co;
-									$co=$co2;
-									$co2=$aux;
-								?>
 							</tr>
-						</tbody>
+						</table>
+					</div>
+
+					<table class="inicio grande">
+						<tr>
+							<td class="titulos" colspan="9">.: Ingresar Lecturas Acueducto y Alcantarillado</td>
+							<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
+						</tr>
+
+						<tr>
+							<td class="tamano01" style="width: 3cm;">Corte:</td>
+
+							<td style="width: 5%;">
+								<input type="text" name='corte' id='corte' v-model='corte' style="width: 100%; height: 30px; text-align:center;" readonly>
+							</td>
+
+							<td class="tamano01" style="width: 3cm;">Ruta:</td>
+
+							<td>
+								<select v-model="ruta" class="centrarSelect" v-on:change="" style="width: 98%;">
+									<option class="aumentarTamaño" v-for="ruta in rutas" v-bind:value = "ruta[0]">
+										{{ ruta[0] }} - {{ ruta[1] }}
+									</option>
+								</select>
+							</td>
+
+							<td style=" height: 30px;"><em class="botonflecha" v-on:click="buscaUsuarios()">Mostrar Listado</em></td>
+						</tr>
 					</table>
-				</div>
 
-			</div>	
-		</div>
-		
+					<div id="cargando" v-if="loading" class="loading">
+						<span>Cargando...</span>
+					</div>
+
+					<div class="subpantalla" style="height: 65%;">
+						<table>
+							<thead>
+								<tr>
+									<td class="titulos" colspan="10" height="25">Usuarios</td>
+								</tr>
+
+								<tr class="titulos2">
+									<td style="text-align: center; width: 4%">Orden de ruta</td>
+									<td style="text-align: center; width: 4%">Cod Usuario</td>
+									<td style="text-align: center; width: 7%">Suscriptor</td>
+									<td style="text-align: center; width: 7%">Dirección</td>
+									<td style="text-align: center; width: 7%">Seral Medidor</td>
+									<td style="text-align: center; width: 3%">Lectura Anterior</td>
+									<td style="text-align: center; width: 3%">Lectura Actual</td>
+									<td style="text-align: center; width: 3%">Consumo</td>
+								</tr>
+							</thead>
+							
+
+							<tbody>
+								<?php
+									$co ='zebra1';
+									$co2='zebra2';
+									$x = 0;
+								?>
+								<tr v-for="(usuario,index) in usuariosLecturas" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; text-align:center;'>
+									<td style="font: 110% sans-serif; padding-left:10px">{{ usuario[0] }}</td>
+									<td style="font: 110% sans-serif; padding-left:10px">{{ usuario[1] }}</td>
+									<td style="font: 110% sans-serif; padding-left:10px">{{ usuario[2] }}</td>
+									<td style="font: 110% sans-serif; padding-left:10px">{{ usuario[3] }}</td>
+									<td style="font: 110% sans-serif; padding-left:10px">{{ usuario[4] }}</td>
+									<td style="font: 110% sans-serif; padding-left:10px">{{ usuario[5] }}</td>
+									<td style="font: 120% sans-serif; padding-left:10px;">
+										<input type="number" id="lecturaActual" v-model="lecturaActual[index]" v-on:change="calcularConsumo(index)" style="text-align: center; width: 100%;">
+									</td>
+									<td style="font: 120% sans-serif; padding-left:10px;">
+										<input type="number" id="consumo" v-model="consumo[index]" v-bind:style="estilos[index]" style="text-align: center; width: 100%;">
+									</td>
+									
+
+									<input type='hidden' name='ordenRuta[]' v-model="usuario[0]">	
+									<input type='hidden' name='codUsuario[]' v-model="usuario[1]">
+									<input type='hidden' name='suscriptor[]' v-model="usuario[2]">
+									<input type='hidden' name='direccion[]' v-model="usuario[3]">
+									<input type='hidden' name='medidor[]' v-model="usuario[4]">
+									<input type='hidden' name='lecturaAnterior[]' v-model="usuario[5]">
+									<input type='hidden' name='lecturaActual[]' v-model="lecturaActual[index]">
+									<input type='hidden' name='consumo[]' v-model="consumo[index]">
+								</tr>
+							</tbody>
+						</table>
+					</div>
+
+				</div>	
+			</div>
+		</form>
 		
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>

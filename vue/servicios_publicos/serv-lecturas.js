@@ -171,5 +171,18 @@ var app = new Vue({
         {
             location.href = "serv-lecturas.php";
         },
+
+        excel: function() {
+
+            if (this.usuariosLecturas != '') {
+
+                document.form2.action="serv-excel-lecturas.php";
+				document.form2.target="_BLANK";
+				document.form2.submit(); 
+            }
+            else {
+                Swal.fire("Faltan datos", "Genera el informe primero", "warning");
+            }
+        },
     }
 });
