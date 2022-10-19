@@ -259,7 +259,7 @@
 
 		/////////////////////////////////////////
 		
-		$querySrv12 = "SELECT SUM(prc.valor) FROM srv_recaudo_factura_ppto prc,srvrecibo_caja trc WHERE prc.cuenta LIKE '$cuenta%' AND prc.vigencia=$vigencia AND trc.consecutivo=prc.codigo_recaudo AND NOT(trc.estado='REVERSADO') AND trc.fecha_recaudo between '$fechaf' AND '$fechaf2' AND prc.fuente LIKE '$fuente' AND prc.producto_servicio LIKE '$productoServicio' AND prc.seccion_presupuestal LIKE '$seccion_presupuestal' AND prc.medio_pago LIKE '$medioPagoTranferencia'";
+		$querySrv12 = "SELECT SUM(prc.valor) FROM srv_recaudo_factura_ppto prc,srvrecibo_caja trc WHERE prc.cuenta LIKE '$cuenta%' AND prc.vigencia=$vigencia AND trc.consecutivo=prc.codigo_recaudo AND NOT(trc.estado='REVERSADO') AND trc.fecha between '$fechaf' AND '$fechaf2' AND prc.fuente LIKE '$fuente' AND prc.producto_servicio LIKE '$productoServicio' AND prc.seccion_presupuestal LIKE '$seccion_presupuestal' AND prc.medio_pago LIKE '$medioPagoTranferencia'";
 		$resultSrv12 = mysqli_query($linkbd, $querySrv12);
 		$rowSrv12 = mysqli_fetch_row($resultSrv12);
 		$totRecaudoSrv12 = $rowSrv12[0];
