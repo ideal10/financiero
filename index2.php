@@ -17,22 +17,25 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	$datin = datosiniciales();
-	//error_reporting(E_ALL);
-	//ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html lang="es">
 	<head>
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: FINANCIERO</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/cssimagenes.css" rel="stylesheet" type="text/css" />
+		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
+		<script type="text/javascript" src="JQuery/jquery.ripples.js"></script>
+		
 		<style>
-			#myVideo
-			{
+			#myVideo{
 				position: fixed;
 				right: 0;
 				bottom: 0;
@@ -40,8 +43,7 @@
 				min-height: 100%;
 				z-index:-100;
 			}
-			.marquee1
-			{
+			.marquee1{
 				font-size:12;
 				color:black;
 				position: absolute;
@@ -52,36 +54,31 @@
 				transform:translateX(100%);
 				animation: marquee1 15s linear infinite;
 			}
-			@keyframes marquee1 
-			{
+			@keyframes marquee1{
 				0% {transform: translateX(100%);}
 				100% {transform: translateX(-100%);}
 			}
 		</style>
-		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
-		<script type="text/javascript" src="JQuery/jquery.ripples.js"></script>
 		<script>$(document).ready(function(){$('body').ripples({resolution: 512,dropRadius: 10,perturbance: 0.04});});</script>
 		<script>
-			function despliegamodalm(_valor,mensa)
-			{
+			function despliegamodalm(_valor,mensa){
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden") {document.getElementById('ventanam').src="";}
-				else {document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;}
+				if(_valor=="hidden"){
+					document.getElementById('ventanam').src="";
+				}else{
+					document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;
+				}
 			}
 			var ctrlPressed = false;
 			var tecla01 = 18, tecla02 = 192;
 			$(document).keydown(function(e){
 			if (e.keyCode == tecla01){ctrlPressed = true;}
-			if (ctrlPressed && (e.keyCode == tecla02))
-			{
-				if(document.form1.vistab.value=="hidden")
-				{
+			if (ctrlPressed && (e.keyCode == tecla02)){
+				if(document.form1.vistab.value=="hidden"){
 					document.form1.vistab.value="visible";
 					document.form1.oculto.value="2";
 					document.form1.submit();
-				}
-				else 
-				{
+				}else{
 					document.form1.vistab.value="hidden";
 					document.form1.oculto.value="2"
 					document.form1.submit();
@@ -101,17 +98,15 @@
 		</video>
 		<form name="form1" method="post" action="index2.php"> 
 			<?php 
-				if(@$_POST['oculto']=="")
-				{
-					$_POST['vistab']='hidden';
+				if($_POST['oculto'] == ""){
+					$_POST['vistab'] = 'hidden';
 					$archivo = '.env';
 					$contenido = file_get_contents($archivo);
 					$contenido = explode("\n",$contenido);
 					$_POST['basesfun'] = str_replace('DB_NAME=','',$contenido[1]);
 					//actualizar tablas
-					$num=0;
-					for ($row = 2; $row <= $highestRow; $row++)
-					{
+					$num = 0;
+					for ($row = 2; $row <= $highestRow; $row++){
 						$num++;
 						$tipo = $sheet->getCell("A".$row)->getValue();
 						$nomtabla = $sheet->getCell("B".$row)->getValue();
@@ -119,73 +114,57 @@
 						$instruccion = $sheet->getCell("D".$row)->getValue();
 						$nomcampo2 = $sheet->getCell("E".$row)->getValue();
 						$instruccion2 = $sheet->getCell("F".$row)->getValue();
-						switch ($tipo)
-						{
-							case "1"://******Crear campos en la tabla si no existen
-							{
-								if($nomtabla != '' && $nomcampo != '')
-								{
-									$sqlrcb="SHOW COLUMNS FROM $nomtabla LIKE '$nomcampo'";
-									$rescb=mysqli_query($linkbd,$sqlrcb);
+						switch ($tipo){
+							//******Crear campos en la tabla si no existen
+							case "1":{
+								if($nomtabla != '' && $nomcampo != ''){
+									$sqlrcb = "SHOW COLUMNS FROM $nomtabla LIKE '$nomcampo'";
+									$rescb = mysqli_query($linkbd,$sqlrcb);
 									if ( mysqli_num_rows($rescb) == 1 ){}
-									else
-									{
-										if($instruccion != '')
-										{
-											$sqlrat=$instruccion;
+									else{
+										if($instruccion != ''){
+											$sqlrat = $instruccion;
 											mysqli_query($linkbd,$sqlrat);
 										}
 									}
 								}
 							}break;
-							case "2"://******Crear la tabla si no existen
-							{
-								if($nomtabla != '')
-								{
-									$sqlrcb="SHOW TABLES LIKE '$nomtabla'";
-									$rescb=mysqli_query($linkbd,$sqlrcb);
+							//******Crear la tabla si no existen
+							case "2":{
+								if($nomtabla != ''){
+									$sqlrcb = "SHOW TABLES LIKE '$nomtabla'";
+									$rescb = mysqli_query($linkbd,$sqlrcb);
 									if ( mysqli_num_rows($rescb) == 1 ){}
-									else
-									{
-										if($instruccion != '')
-										{
-											$partestablas= explode('<->', $instruccion); ///dividir
-											$numpartes=count($partestablas);
-											for($x=0;$x<$numpartes;$x++)
-											{
-												$sqlrat=$partestablas[$x];
+									else{
+										if($instruccion != ''){
+											$partestablas = explode('<->', $instruccion); ///dividir
+											$numpartes = count($partestablas);
+											for($x=0;$x<$numpartes;$x++){
+												$sqlrat = $partestablas[$x];
 												mysqli_query($linkbd,$sqlrat);
 											}
 										}
 									}
 								}
 							}break;
-							case "3"://******modificar nombre campo o Crear campo en la tabla si no existen
-							{
-								if($nomtabla != '' && $nomcampo != '')
-								{
-									$sqlrcb="SHOW COLUMNS FROM $nomtabla LIKE '$nomcampo'";
-									$rescb=mysqli_query($linkbd,$sqlrcb);
-									if ( mysqli_num_rows($rescb) == 1 )
-									{
-										if($instruccion != '')
-										{
+							//******modificar nombre campo o Crear campo en la tabla si no existen
+							case "3":{
+								if($nomtabla != '' && $nomcampo != ''){
+									$sqlrcb = "SHOW COLUMNS FROM $nomtabla LIKE '$nomcampo'";
+									$rescb = mysqli_query($linkbd,$sqlrcb);
+									if ( mysqli_num_rows($rescb) == 1 ){
+										if($instruccion != ''){
 											$sqlrat=$instruccion;
 											mysqli_query($linkbd,$sqlrat);
 										}
-									}
-									else
-									{
-										if($nomcampo2 != '')
-										{
-											$sqlrcb="SHOW COLUMNS FROM $nomtabla LIKE '$nomcampo2'";
-											$rescb=mysqli_query($linkbd,$sqlrcb);
+									}else{
+										if($nomcampo2 != ''){
+											$sqlrcb = "SHOW COLUMNS FROM $nomtabla LIKE '$nomcampo2'";
+											$rescb = mysqli_query($linkbd,$sqlrcb);
 											if ( mysqli_num_rows($rescb) == 1 ){}
-											else
-											{
-												if($instruccion2 != '')
-												{
-													$sqlrat=$instruccion2;
+											else{
+												if($instruccion2 != ''){
+													$sqlrat = $instruccion2;
 													mysqli_query($linkbd,$sqlrat);
 												}
 											}
@@ -193,51 +172,43 @@
 									}
 								}
 							}break;
-							case "4"://******modificar el tipo de campo en una tabla
-							{
-								if($nomtabla != '' && $nomcampo != '')
-								{
-									$sqlrcb="SELECT COLUMN_TYPE FROM information_schema.columns where TABLE_SCHEMA='$datin[0]' and TABLE_NAME='$nomtabla' AND COLUMN_NAME='$nomcampo'";
-									$rescb=mysqli_query($linkbd,$sqlrcb);
-									if ( mysqli_num_rows($rescb) == 1 )
-									{
-										$rows =mysqli_fetch_row($rescb);
-										if($rows[0] != $nomcampo2)
-										{
-											$sqlrat=$instruccion;
+							//******modificar el tipo de campo en una tabla
+							case "4":{
+								if($nomtabla != '' && $nomcampo != ''){
+									$sqlrcb = "SELECT COLUMN_TYPE FROM information_schema.columns where TABLE_SCHEMA='$datin[0]' and TABLE_NAME='$nomtabla' AND COLUMN_NAME='$nomcampo'";
+									$rescb = mysqli_query($linkbd,$sqlrcb);
+									if ( mysqli_num_rows($rescb) == 1 ){
+										$rows = mysqli_fetch_row($rescb);
+										if($rows[0] != $nomcampo2){
+											$sqlrat = $instruccion;
 											mysqli_query($linkbd,$sqlrat);
 										}
 									}
 								}
 							}break;
-							case "5": //******guardar en informacion en una tabla si no existe
-							{
-								if($nomtabla != '' && $nomcampo != '')
-								{
-									$sqlrcb="SELECT 1 FROM $nomtabla where $nomcampo";
-									$rescb=mysqli_query($linkbd,$sqlrcb);
+							//******guardar en informacion en una tabla si no existe
+							case "5":{
+								if($nomtabla != '' && $nomcampo != ''){
+									$sqlrcb = "SELECT 1 FROM $nomtabla where $nomcampo";
+									$rescb = mysqli_query($linkbd,$sqlrcb);
 									if ( mysqli_num_rows($rescb) >= 1 ){}
-									else
-									{
-										if($instruccion != '')
-										{
-											$sqlrat=$instruccion;
+									else{
+										if($instruccion != ''){
+											$sqlrat = $instruccion;
 											mysqli_query($linkbd,$sqlrat);
 										}
 									}
 								}
 							}break;
-							case "6"://******Crear funcion MySQL si no existen
-							{
-								if($nomtabla != '')
-								{
-									$sqlrcb="SHOW CREATE FUNCTION $nomtabla";
-									$rescb=mysqli_query($linkbd,$sqlrcb);
-									if ( mysqli_num_rows($rescb) == 1 ){echo "sale";}
-									else
-									{
-										if($instruccion != '')
-										{
+							//******Crear funcion MySQL si no existen
+							case "6":{
+								if($nomtabla != ''){
+									$sqlrcb = "SHOW CREATE FUNCTION $nomtabla";
+									$rescb = mysqli_query($linkbd,$sqlrcb);
+									if ( mysqli_num_rows($rescb) == 1 ){
+										echo "sale";
+									}else{
+										if($instruccion != ''){
 											//$sqlrat=$instruccion;
 											//mysqli_query($linkbd,$sqlrat);
 											$dbname = $datin[0];
@@ -248,28 +219,21 @@
 											$mysqldumppath1 = '"../../mysql/bin/mysql.exe"';
 											//$command1 = "$mysqldumppath1 -h $dbhost -u$dbuser -p$dbpass $dbname < $backupFile1";
 											//system($command1);
-											
-											
-
 										}
 									}
 								}
 							}break;
-							case "7": //******Crear campos en la tabla si no existen y rellenar campos si es necesario
-							{
-								if($nomtabla != '' && $nomcampo != '')
-								{
-									$sqlrcb="SHOW COLUMNS FROM $nomtabla LIKE '$nomcampo'";
-									$rescb=mysqli_query($linkbd,$sqlrcb);
+							//******Crear campos en la tabla si no existen y rellenar campos si es necesario
+							case "7":{
+								if($nomtabla != '' && $nomcampo != ''){
+									$sqlrcb = "SHOW COLUMNS FROM $nomtabla LIKE '$nomcampo'";
+									$rescb = mysqli_query($linkbd,$sqlrcb);
 									if ( mysqli_num_rows($rescb) == 1 ){}
-									else
-									{
-										if($instruccion != '')
-										{
+									else{
+										if($instruccion != ''){
 											$partestablas= explode('<->', $instruccion); ///dividir
 											$numpartes=count($partestablas);
-											for($x=0;$x<$numpartes;$x++)
-											{
+											for($x=0;$x<$numpartes;$x++){
 												$sqlrat=$partestablas[$x];
 												mysqli_query($linkbd,$sqlrat);
 											}
@@ -282,7 +246,7 @@
 				}
 			?>
 			<div  style="margin: 15px auto; padding-bottom: 30px; padding-top:30px; padding-left: 250px; padding-right: 250px;   width:35%;">
-				<div><img src="imagenes/FONDO-2.png" align="absmiddle" style="width:100%; margin-bottom:10px; margin-top: 50px;"></div>
+				<div><img src="imagenes/FONDO-2.png" style="width:100%; margin-bottom:10px; margin-top: 50px;"></div>
 				<table class="inicio"  style=" padding: 0; position: relative; width: 100%;height: 15.5em; list-style: none; border: 3px solid #eee; border-radius: 5px; box-shadow: 0 0 10px #000; overflow: hidden;">
 					<tr>
 						<td style="border-bottom:#222 thin dotted; background-color:rgba(44, 198, 219); color:#FFFFFF; width:100%;height:60px;" colspan="3"><image src='imagenes/llaves.png' style=" height:40%; width:12%; "> Inicio de Sesion :.</td>	
@@ -297,7 +261,7 @@
 						<td style=" text-align:center;border-bottom:#222 thin dotted;"><input type="password" name="pass" id="pass" value="<?php echo @$_POST['pass'];?>" style="width:65%; height:90%" /></td>
 					</tr>
 					<tr>
-						<td colspan="3" style="padding-bottom:5px; text-align: center;height:40px" ><em class="botonflecha" onClick="document.form1.submit();">Aceptar</em></td>
+						<td colspan="3" style="padding-bottom:5px; text-align: center;height:40px" ><em class="botonflechaverde" onClick="document.form1.submit();">Aceptar</em></td>
 					</tr>
 				</table>
 				<input type="hidden" name="vistab" id="vistab" value="<?php echo @$_POST['vistab'];?>"/>
@@ -308,10 +272,12 @@
 								<?php
 									$sqlr="show databases";
 									$resp = mysqli_query($linkbd,$sqlr);
-									while ($row =mysqli_fetch_row($resp)) 
-									{
-										if("$row[0]"==@$_POST['basesfun']){echo "<option value='$row[0]' SELECTED>$row[0]</option>";}
-										else {echo "<option value='$row[0]'>$row[0]</option>";}
+									while ($row =mysqli_fetch_row($resp)){
+										if("$row[0]"==@$_POST['basesfun']){
+											echo "<option value='$row[0]' SELECTED>$row[0]</option>";
+										}else{
+											echo "<option value='$row[0]'>$row[0]</option>";
+										}
 									}
 								?>
 							</select>
@@ -319,7 +285,6 @@
 						</td>
 					</tr>
 				</table>
-				<br>
 			</div>
 			<div class="inicio" style="position: fixed;bottom: 0;left: 0px;margin: 0px; width:100%; height: 3%; text-align: right"><h3 class='marquee1'>Este Software es de Propiedad de IDEAL 10 SAS, su uso debe ser autorizado</h3></div>
 			<div style="margin-top:7%;">
@@ -331,24 +296,60 @@
 				<input type="hidden" name="oculto" id="oculto" value="1"/>
 				
 				<?php
-					if (@$_POST['user']!="" && @$_POST['pass']!="" && @$_POST['oculto']=="1")
-					{
-						$valap=validasusuarioypass(@$_POST['user'],@$_POST['pass']);
-						if ($valap == ""){echo"<script>despliegamodalm('visible','Error el Usuario o la Contraseña no son correctos');</script>";}
-						else {echo"<script>document.form1.action='principal.php';document.form1.submit();</script>";}
+					if ($_POST['user'] != "" && $_POST['pass'] != "" && $_POST['oculto']=="1"){
+						$valap = validasusuarioypass($_POST['user'],$_POST['pass']);
+						if ($valap == ""){
+							echo"
+							<script>
+								Swal.fire({
+									icon: 'error',
+									title: 'Error!',
+									text: 'El Usuario o la Contraseña no son correctos',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 3000
+								});
+							</script>";
+						}else{
+							echo"<script>document.form1.action='principal.php';document.form1.submit();</script>";
+						}
+					}else if($_POST['user']=="" && $_POST['oculto']=="1"){
+						echo"
+							<script>
+								Swal.fire({
+									icon: 'error',
+									title: 'Error!',
+									text: 'Debe Ingresar Nombre del Usuario',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 3000
+								});
+							</script>
+						";
+					}else if($_POST['oculto']=="1"){
+						echo"
+						<script>
+							Swal.fire({
+								icon: 'error',
+								title: 'Error!',
+								text: 'Debe Ingresar La Clave Asignada',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 3000
+							});
+						</script>
+						";
 					}
-					else if(@$_POST['user']=="" && @$_POST['oculto']=="1"){echo"<script>despliegamodalm('visible','Debe Ingresar Nombre del Usuario');</script>";}
-					else if(@$_POST['oculto']=="1"){echo"<script>despliegamodalm('visible','Debe Ingresar La Clave Asignada');</script>";}
 				?>
 			</div>
 			<?php
-				if(@$_POST['oculto']=="4")
+				if($_POST['oculto']=="4")
 				{
 					$archivo = 'comun.inc';
 					$contenido = file_get_contents($archivo);
 					$contenido = explode("\n",$contenido);
-					$contenido[2] = "//".@$_POST['basesfun']."//";
-					$contenido[5] = '	$datin[0] = \''.@$_POST['basesfun'].'\';';
+					$contenido[2] = "//".$_POST['basesfun']."//";
+					$contenido[5] = '	$datin[0] = \''.$_POST['basesfun'].'\';';
 					$contenido = implode("\n",$contenido);
 					$abrir = fopen($archivo,'w');
 					fwrite($abrir,$contenido);
@@ -356,7 +357,7 @@
 					$archivo = '.env';
 					$contenido = file_get_contents($archivo);
 					$contenido = explode("\n",$contenido);
-					$contenido[1] = 'DB_NAME='.@$_POST['basesfun'];
+					$contenido[1] = 'DB_NAME='.$_POST['basesfun'];
 					$contenido = implode("\n",$contenido);
 					$abrir = fopen($archivo,'w');
 					fwrite($abrir,$contenido);
