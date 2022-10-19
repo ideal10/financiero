@@ -107,7 +107,7 @@
             
             array_push($articulosSalida, $rowComprobantesSalida);
         }
-
+        
         //Recorre el array de articulos de entrada
         foreach ($articulosEntrada as $key => $articulo) {
 
@@ -122,13 +122,18 @@
             $posicion = array_search($codigoArticulo2, array_column($articulosSalida, 0));
 
             //Si encuentra la posicion va y busca en el array de salidas y toma la cantidad de articulos de salida y el valor total de esas salidas
-            if ($posicion != "") { 
+
+            $a = gettype($posicion);
+            //echo $codigoArticulo2 . " - " . $a . "\n"; 
+
+            if ($a != 'boolean') { 
                 
                 $cantidadSalida = $articulosSalida[$posicion][1];
                 $valorSalida = $articulosSalida[$posicion][2];
+                //echo "Encontro " . $codigoArticulo2 . " - " . $posicion . "\n";
             }   
             else {
-                //echo "No encontro " . $codigoArticulo2 . "\n";
+                //echo "No encontro " . $codigoArticulo2 . " - " . $posicion .  "\n";
             }
             
             $saldoArticulo = $articulo[1] - $cantidadSalida;
