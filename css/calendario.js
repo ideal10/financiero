@@ -222,7 +222,7 @@ function fc_show()
 		this.div.style.top = fc_absoluteOffsetTop(this.element) + this.element.offsetHeight + 1;
 		document.body.appendChild(this.div);
 	}
-	this.div.style.display = 'block';
+	this.div.style.display =  'block';
 	this.div.style.height = '200px';
 	this.div.style.width = '310px';
 	this.shown = true;

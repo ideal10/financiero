@@ -4,104 +4,111 @@
 	require 'comun.inc';
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_v7();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	error_reporting(E_ALL);
-	ini_set('display_errors', '1');
-	$fec=date("d/m/Y");
+	$fec = date("d/m/Y");
 	software();
-	if (!isset($_SESSION['usuario']))
-	{
-		$sqlr="SELECT * FROM parametros WHERE estado='S'";
-		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$vigencia=$r[1];}
+	if (!isset($_SESSION['usuario'])){
+		$sqlr = "SELECT * FROM parametros WHERE estado='S'";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){$vigencia = $r[1];}
 		//*** verificar el username y el pass
-		$users=$_POST['user'];
-		$pass=$_POST['pass'];
-		$sqlr="SELECT U.nom_usu, R.nom_rol, U.id_rol, U.id_usu, U.foto_usu, U.usu_usu, U.cc_usu FROM usuarios U, roles R WHERE U.usu_usu='$users' AND U.pass_usu='$pass' AND U.id_rol=R.id_rol AND U.est_usu='1'";
-		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res))
-		{
-			$user=$r[0];
-			$perf=$r[1];
-			$niv=$r[2];
-			$idusu=$r[3];
-			$nick=$r[5];
-			$dirfoto=$r[4];
-			$cedusu=$r[6];
+		$users = $_POST['user'];
+		$pass = $_POST['pass'];
+		$sqlr = "SELECT U.nom_usu, R.nom_rol, U.id_rol, U.id_usu, U.foto_usu, U.usu_usu, U.cc_usu FROM usuarios U, roles R WHERE U.usu_usu = '$users' AND U.pass_usu = '$pass' AND U.id_rol = R.id_rol AND U.est_usu='1'";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			$user = $r[0];
+			$perf = $r[1];
+			$niv = $r[2];
+			$idusu = $r[3];
+			$nick = $r[5];
+			$dirfoto = $r[4];
+			$cedusu = $r[6];
 		}
-		if ($user == "")
-		{
+		if ($user == ""){
 			//login incorrecto
 			echo"<br><br><br><br><br><br><br><center><table border='1' cellpadding='0' cellspacing='0' bordercolor='#FFFFFF' width='50%'><tr bgcolor='#000066' colspan='1'><td><center><font color='#FFFFFF' face='Verdana, Arial, Helvetica, sans-serif' size='4' ><b>IDEAL 10</b></font></center></td></tr>";
 			echo "<TR bgcolor='#99bbcc' colspan='1'><td>";
 			die("<center><h3><font color='#FFFFFF' face='Verdana, Arial, Helvetica, sans-serif'>Error: Usuario o Contrase&ntilde;a Incorrecta, para volver a intentarlo da <a href=index.php >click aqui</a></font></h3></center></td></TR></table></center>");
-		}
-		else
-		{
+		}else{
 			//login correcto
-			$_SESSION['vigencia']=$vigencia;
-			$_SESSION['usuario']=array();
-			$_SESSION['usuario']=$user;
-			$_SESSION['perfil']=$perf;
-			$_SESSION['idusuario']=$idusu;
-			$_SESSION['nickusu']=$nick;
-			$_SESSION['cedulausu']=$cedusu;
-			$_SESSION['nivel']=$niv;
-			$_SESSION['linkmod']=array();
-			if($dirfoto==""){$_SESSION['fotousuario']="imagenes/usuario_on.png"; }
-			else {$_SESSION["fotousuario"]="informacion/fotos_usuarios/$dirfoto";}
-			$corresmensaje="1";
-			$sqlr="SELECT * FROM usuarios_privilegios WHERE id_usu='$idusu'";
-			$row =mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+			$_SESSION['vigencia'] = $vigencia;
+			$_SESSION['usuario'] = array();
+			$_SESSION['usuario'] = $user;
+			$_SESSION['perfil'] = $perf;
+			$_SESSION['idusuario'] = $idusu;
+			$_SESSION['nickusu'] = $nick;
+			$_SESSION['cedulausu'] = $cedusu;
+			$_SESSION['nivel'] = $niv;
+			$_SESSION['linkmod'] = array();
+			if($dirfoto == ""){
+				$_SESSION['fotousuario'] = "imagenes/usuario_on.png"; 
+			}else{
+				$_SESSION["fotousuario"] = "informacion/fotos_usuarios/$dirfoto";
+			}
+			$corresmensaje = "1";
+			$sqlr = "SELECT * FROM usuarios_privilegios WHERE id_usu='$idusu'";
+			$row = mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
 			//$_SESSION["prcrear"]=$row[1];
 			//$_SESSION["preditar"]=$row[2];
 			//$_SESSION["prdesactivar"]=$row[3];
 			//$_SESSION["preliminar"]=$row[4];
-			$_SESSION['prcrear']=1;
-			$_SESSION['preditar']=1;
-			$_SESSION['prdesactivar']=1;
-			$_SESSION['preliminar']=1;
-			$sqlr="SELECT valor_inicial, valor_final, descripcion_valor FROM dominios WHERE nombre_dominio='SEPARADOR_NUMERICO'";
-			$row =mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
-			if($row[0]!=''){$_SESSION['spdecimal']=$row[0];}
-			else {$_SESSION['spdecimal']='.';}
-			if($row[1]!=''){$_SESSION['spmillares']=$row[1];}
-			else {$_SESSION['spmillares']=',';}
-			if($row[2]!=''){$_SESSION['ndecimales']=$row[2];}
-			else {$_SESSION['ndecimales']=2;}
+			$_SESSION['prcrear'] = 1;
+			$_SESSION['preditar'] = 1;
+			$_SESSION['prdesactivar'] = 1;
+			$_SESSION['preliminar'] = 1;
+			$sqlr = "SELECT valor_inicial, valor_final, descripcion_valor FROM dominios WHERE nombre_dominio='SEPARADOR_NUMERICO'";
+			$row = mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+			if($row[0]!=''){
+				$_SESSION['spdecimal'] = $row[0];
+			}else{
+				$_SESSION['spdecimal']= '.';
+			}
+			if($row[1]!=''){
+				$_SESSION['spmillares'] = $row[1];
+			}else{
+				$_SESSION['spmillares'] = ',';
+			}
+			if($row[2]!=''){
+				$_SESSION['ndecimales'] = $row[2];
+			}
+			else{
+				$_SESSION['ndecimales'] = 2;
+			}
 			//******************* menuss ************************
 			//***** NUEVO REVISION DE LOS MODULOS ***************
-			$sqlr="SELECT DISTINCT (modulos.nombre),modulos.id_modulo,modulos.libre FROM modulos, modulo_rol WHERE modulo_rol.id_rol=$niv AND modulos.id_modulo=modulo_rol.id_modulo GROUP BY (modulos.nombre),modulos.id_modulo,modulos.libre ORDER BY modulos.id_modulo";
-			//$linkset[$x]="";
-			$res=mysqli_query($linkbd,$sqlr);
-			while($roww=mysqli_fetch_row($res)){ @$_SESSION['linkmod'][$roww[1]].=$roww[2];}
-			//verificaciï¿½n de tipo de caracteres
+			$sqlr = "SELECT DISTINCT (modulos.nombre),modulos.id_modulo,modulos.libre FROM modulos, modulo_rol WHERE modulo_rol.id_rol = $niv AND modulos.id_modulo = modulo_rol.id_modulo GROUP BY (modulos.nombre),modulos.id_modulo,modulos.libre ORDER BY modulos.id_modulo";
+			$res = mysqli_query($linkbd,$sqlr);
+			while($roww = mysqli_fetch_row($res)){ 
+				$_SESSION['linkmod'][$roww[1]].=$roww[2];
+			}
+			//verificació de tipo de caracteres
 			$sqlr="SELECT valor_inicial, valor_final FROM dominios WHERE nombre_dominio='TIPO_CARACTER_VERPHP'";
-			$row =mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
-			$_SESSION['VERCARPHPINI']=$row[0];
-			$_SESSION['VERCARPHPFIN']=$row[1];
-			$sqlr="SELECT valor_inicial, valor_final FROM dominios WHERE nombre_dominio='TIPO_CARACTER_VERPDF'";
-			$row =mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
-			$_SESSION['VERCARPDFINI']=$row[0];
-			$_SESSION['VERCARPDFFIN']=$row[1];
+			$row = mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+			$_SESSION['VERCARPHPINI'] = $row[0];
+			$_SESSION['VERCARPHPFIN'] = $row[1];
+			$sqlr = "SELECT valor_inicial, valor_final FROM dominios WHERE nombre_dominio='TIPO_CARACTER_VERPDF'";
+			$row = mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+			$_SESSION['VERCARPDFINI'] = $row[0];
+			$_SESSION['VERCARPDFFIN'] = $row[1];
 			//crear y borrar tabla """temporal"""
-			$datin=datosiniciales();
+			$datin = datosiniciales();
 			$hoy = getdate();
 			$auxtablatemporal1 = "usr_session_".$hoy['year'];
 			$auxtablatemporal2 = "usr_session_".$hoy['year'].$hoy['mon'].$hoy['mday'];
 			$_SESSION['tablatemporal'] = $auxtablatemporal2."_".$hoy['hours'].$hoy['minutes'].$hoy['seconds'];
-			if($auxtablatemporal1 !='' && $auxtablatemporal2 !='')
-			{
+			if($auxtablatemporal1 != '' && $auxtablatemporal2 != ''){
 				$sqlr = "SELECT CONCAT('DROP TABLE ' , GROUP_CONCAT(table_name),';') FROM information_schema.tables WHERE table_schema = '$datin[0]' AND table_name LIKE '$auxtablatemporal1%' AND NOT table_name LIKE '$auxtablatemporal2%'";
 				$row = mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
 				$sqlrdel = $row[0];
 				mysqli_query($linkbd,$sqlr);
 			}
 			//registro log
-			$accion="USUARIO INICIA SESION EN EL SISTEMA";
-			$origen=getUserIpAddr();
+			$accion = "USUARIO INICIA SESION EN EL SISTEMA";
+			$origen = getUserIpAddr();
 			generaLogs($_SESSION['nickusu'],'PRI','V',$accion,$origen);
 		}
 	}
@@ -115,13 +122,8 @@
 		<title>:: FINANCIERO</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        
-		<!-- Start of  Zendesk Widget script -->
-		<script id="ze-snippet" src="https://static.zdassets.com/ekr/snippet.js?key=b8b9a1b1-9a0e-4e76-bbf2-bd209c380d4e"></script>
-		<!-- End of  Zendesk Widget script -->
 		<style>
-			body
-			{
+			body	{
 				background:url("imagenes/FONDOAGUA-NEW-1.jpg?<?php echo date('d_m_Y_h_i_s');?>");
 				background-size:cover !important;
 				margin: 0 !important;
@@ -155,33 +157,40 @@
 			var infcontarmen=0;
 			var idgeneral;
 			var idgeneral;
-			function detenermar(marqid){document.getElementById(marqid).scrollAmount=0;}
-			function arrancarmar(marqid){document.getElementById(marqid).scrollAmount=2;}
-			function despliegamodal(_valor){document.getElementById("bgventanamodal").style.visibility=_valor;}
-			function despliegamodalm(_valor,mensa)
-			{
-				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
-				else{document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;}
+			function detenermar(marqid){
+				document.getElementById(marqid).scrollAmount=0;
 			}
-			function tipopresupuesto(_valor)
-			{
+			function arrancarmar(marqid){
+				document.getElementById(marqid).scrollAmount=2;
+			}
+			function despliegamodal(_valor){
+				document.getElementById("bgventanamodal").style.visibility=_valor;
+			}
+			function despliegamodalm(_valor,mensa){
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
-				else
-				{
+				if(_valor=="hidden"){
+					document.getElementById('ventanam').src="";
+				}else{
+					document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;
+				}
+			}
+			function tipopresupuesto(_valor){
+				document.getElementById("bgventanamodalm").style.visibility=_valor;
+				if(_valor=="hidden"){
+					document.getElementById('ventanam').src="";
+				}else{
 					document.getElementById('ventanam').src="ventana-tipopresupuesto.php";
 				}
 			}
-			function presupuesto_normal()
-			{
-				if(document.getElementById('npresupuesto').value!='')
-				{location.href=document.getElementById('npresupuesto').value;}
+			function presupuesto_normal(){
+				if(document.getElementById('npresupuesto').value!=''){
+					location.href=document.getElementById('npresupuesto').value;
+				}
 			}
-			function presupuesto_ccpet()
-			{
-				if(document.getElementById('npresupuestoccpet').value!='')
-				{location.href=document.getElementById('npresupuestoccpet').value;}
+			function presupuesto_ccpet(){
+				if(document.getElementById('npresupuestoccpet').value!=''){
+					location.href=document.getElementById('npresupuestoccpet').value;
+				}
 			}
 		</script>
 		<?php titlepag();?>

@@ -154,7 +154,7 @@
 									$rescb = mysqli_query($linkbd,$sqlrcb);
 									if ( mysqli_num_rows($rescb) == 1 ){
 										if($instruccion != ''){
-											$sqlrat=$instruccion;
+											$sqlrat = $instruccion;
 											mysqli_query($linkbd,$sqlrat);
 										}
 									}else{
@@ -264,7 +264,7 @@
 						<td colspan="3" style="padding-bottom:5px; text-align: center;height:40px" ><em class="botonflechaverde" onClick="document.form1.submit();">Aceptar</em></td>
 					</tr>
 				</table>
-				<input type="hidden" name="vistab" id="vistab" value="<?php echo @$_POST['vistab'];?>"/>
+				<input type="hidden" name="vistab" id="vistab" value="<?php echo $_POST['vistab'];?>"/>
 				<table class="inicio"  style="visibility:<?php echo @$_POST['vistab'];?>;">
 					<tr>
 						<td>
