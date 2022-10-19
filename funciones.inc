@@ -257,9 +257,18 @@
 
 		/////////////////////////////////////////
 
+		/////////////////////////////////////////
+		
+		$querySrv12 = "SELECT SUM(prc.valor) FROM srv_recaudo_factura_ppto prc,srvrecibo_caja trc WHERE prc.cuenta LIKE '$cuenta%' AND prc.vigencia=$vigencia AND trc.consecutivo=prc.codigo_recaudo AND NOT(trc.estado='REVERSADO') AND trc.fecha_recaudo between '$fechaf' AND '$fechaf2' AND prc.fuente LIKE '$fuente' AND prc.producto_servicio LIKE '$productoServicio' AND prc.seccion_presupuestal LIKE '$seccion_presupuestal' AND prc.medio_pago LIKE '$medioPagoTranferencia'";
+		$resultSrv12 = mysqli_query($linkbd, $querySrv12);
+		$rowSrv12 = mysqli_fetch_row($resultSrv12);
+		$totRecaudoSrv12 = $rowSrv12[0];
+
+		/////////////////////////////////////////
+
 		$arreglo = generaReporteExternoIngreso($cuenta,$vigencia,$fechaf,$fechaf2);
 		$valorRecaudadoEntidadExterna = $arreglo[3]; 
-		$total = $totreccaja + $totsinreccaja + $totingssf + $totnotasban + $totrecatrans + $totrecatransgr + $totretencionEgre + $totsuperavit + $totretencionOrden + $totsp + $totrsp + $totregalias + $totreservas + $totingresopresupuesto + $valorRecaudadoEntidadExterna + $totavit + $totReser + $totRecaudoSrv;
+		$total = $totreccaja + $totsinreccaja + $totingssf + $totnotasban + $totrecatrans + $totrecatransgr + $totretencionEgre + $totsuperavit + $totretencionOrden + $totsp + $totrsp + $totregalias + $totreservas + $totingresopresupuesto + $valorRecaudadoEntidadExterna + $totavit + $totReser + $totRecaudoSrv + $totRecaudoSrv12;
 		return $total;
 	}
 	function generaReporteExterno($cuenta,$vigencia,$f1,$f2){
