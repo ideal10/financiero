@@ -73,10 +73,10 @@
 		WHERE T1.id_rol = $niv AND T2.modulo=1
 		GROUP BY (T2.nom_opcion),T2.ruta_opcion,T2.niv_opcion,T2.comando
 		ORDER BY T2.orden";
-		$linksetco[$x] = "";
+		@$linksetco[$x] = "";
 		$res = mysqli_query($linkbd,$sqlr);
 		while($roww = mysqli_fetch_row($res)){
-			$_SESSION['linksetco'][$roww[2]].='<li><a onClick="location.href=\''.$roww[1].'\'" style="cursor:pointer;">'.$roww[0].'   <span style="float:right">'.$roww[3].'</span></a></li>';
+			@$_SESSION['linksetco'][$roww[2]].='<li><a onClick="location.href=\''.$roww[1].'\'" style="cursor:pointer;">'.$roww[0].'   <span style="float:right">'.$roww[3].'</span></a></li>';
 		}
 	}
 ?>
