@@ -258,6 +258,13 @@
 				$niveles=array();
 				if($_POST['genbal']==1 && $_POST['gbalance']==0 )
 				{
+					$critcons=" and comprobante_det.tipo_comp <> 19 ";
+
+					$sqlrcc = "select id_cc from centrocosto where entidad='N'";
+					$rescc = mysqli_query($linkbd_v7, $sqlrcc);
+					while($rowcc = mysqli_fetch_row($rescc))
+					{ $critcons2.=" and comprobante_det.centrocosto <> '$rowcc[0]' ";}
+
 					if($_POST['manual']==1)
 					{
 						//**** para sacar la consulta del balance se necesitan estos datos ********
@@ -1011,7 +1018,7 @@
 									AND comprobante_det.tipo_comp <> 103
 									AND comprobante_det.tipo_comp <> 104
 									AND comprobante_det.tipo_comp <> 102
-									AND comprobante_det.tipo_comp <> 7  ".$critcons."  
+									AND comprobante_det.tipo_comp <> 7  $critcons $critcons2  
 									AND comprobante_cab.fecha BETWEEN '$fecini' AND '$fechafa2'
 									AND SUBSTR(comprobante_det.cuenta,1,$tam) = '$rowM[0]'
 									AND comprobante_det.centrocosto like '%$_POST[cc]%'
