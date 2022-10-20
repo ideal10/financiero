@@ -99,7 +99,7 @@
 					<a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
                     <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 					<a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"></a>
-					<?php if($_POST[gchip]=='1'){?><a href="<?php echo "archivos/".$_SESSION[usuario]."VARIACIONES-TRIMESTRALES-$_POST[periodo].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="Csv"></a><?php } ?>
+					<?php if($_POST['gchip']=='1'){?><a href="<?php echo "archivos/".$_SESSION['usuario']."VARIACIONES-TRIMESTRALES-$_POST[periodo].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="Csv"></a><a href="descargartxt.php?id=VARIACIONES_TRIMESTRALES.txt&dire=archivos" target="_blank" class="mgbt"><img src="imagenes/cgn.png" style="width: 40px; height: 40px;" title="contraloria general de la nacion"></a><?php } ?>
 					<a href="cont-gestioninformecgr.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 					<a><img class="icorot" src="imagenes/reload.png" title="Refrescar" onClick="generar()"/></a>
 				</td>
@@ -497,6 +497,10 @@ while ($row =mysql_fetch_row($res))
  $_POST[tsaldoant]=0;
 	 $_POST[tsaldofinal]=0;
 	  $cuentachipno=array();
+	  $namearch2="archivos/VARIACIONES_TRIMESTRALES.txt";
+	$Descriptor2 = fopen($namearch2,"w+");
+	fputs($Descriptor2,"S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$_POST['vigencias']."\tCGN2016C01_VARIACIONES_TRIMESTRALES_SIGNIFICATIVAS\r\n");
+
 	 $namearch="archivos/".$_SESSION[usuario]."balanceprueba-nivel$_POST[nivel].csv";
 $Descriptor1 = fopen($namearch,"w+"); 
 fputs($Descriptor1,"CODIGO;CUENTA;SALDO ANTERIOR;SALDO FINAL\r\n");
@@ -566,12 +570,15 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 			</td>
 		</tr>" ;	 
 	  fputs($Descriptor1,$row["cuenta"].";".$row["nombrecuenta"].";".number_format($row["saldoinicial"],3,",","").";".number_format($row["saldofinal"],3,",","")."\r\n");
+
+	  fputs($Descriptor2,"D\t".$row["cuenta"]."\t".$row["nombrecuenta"]."\t".round($row["saldoinicial"],2)."\t".round($row["saldofinal"],2)."\r\n");
 		$aux=$co;
         $co=$co2;
         $co2=$aux;
 		$i=1+$i;
   }
 fclose($Descriptor1);
+fclose($Descriptor2);
   echo "<tr class='$co'>
 			<td colspan='2'>
 			</td>
@@ -656,6 +663,10 @@ if ($_POST[vchip]==1)
 		<?php 
 		if($_POST[gchip]=='1')
 		 {
+			$namearch2="archivos/VARIACIONES_TRIMESTRALES.txt";
+			$Descriptor2 = fopen($namearch2,"w+");
+			fputs($Descriptor2,"S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$_POST['vigencias']."\tCGN2016C01_VARIACIONES_TRIMESTRALES_SIGNIFICATIVAS\r\n");
+
 		 $namearch="archivos/".$_SESSION[usuario]."VARIACIONES-TRIMESTRALES-$_POST[periodo].csv";
 		 $Descriptor1 = fopen($namearch,"w+"); 
 		 fputs($Descriptor1,"S;".$_POST[codent].";".$_POST[periodo].";".$_POST[vigencias].";CGN2016C01_VARIACIONES_TRIMESTRALES_SIGNIFICATIVAS\r\n");
@@ -665,6 +676,7 @@ if ($_POST[vchip]==1)
 		 {
 			 $ncuentas=substr($row[0],0,1).".".substr($row[0],1,1).".".substr($row[0],2,2).".".substr($row[0],4,2); 
 			 fputs($Descriptor1,"D;".$ncuentas.";1;".$row[1].";".round($row[2],0)."\r\n");
+			 fputs($Descriptor2,"D\t".$ncuentas."\t".'1'."\t".$row[1]."\t".round($row[2],0)."\r\n");
 
 		 }
 		?> 
