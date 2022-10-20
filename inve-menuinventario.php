@@ -11,7 +11,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
-		<title>:: Spid - Almacen</title>
+		<title>:: IDEAL 10 - Almacen</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
@@ -41,7 +41,7 @@
 					<td style="background-repeat:no-repeat; background-position:center;">
 						<ol id="lista2">
 							<li onClick="location.href='inve-gestioninventarioentrada.php'" class="mgbt3">Entrada a Inventario</li>
-							<li onClick="location.href='inve-gestioninventariosalida.php'" class="mgbt3">Salida de Inventario</li>
+							<li onClick="location.href='inve-menuSalidas.php'" class="mgbt3">Salida de Inventario</li>
 						</ol>
 				</td>                 
 				</tr>							
