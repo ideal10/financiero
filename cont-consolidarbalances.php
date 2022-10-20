@@ -31,6 +31,7 @@
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/calendario.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
+		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
 		<script>
 			function pdf()
 			{
@@ -67,10 +68,16 @@
 					else{cali.item(i).checked = false;document.getElementById("todoscten").value=0;}
 				}	
 			}
+			$(window).load(function () {
+				$('#cargando').hide();
+			});
 		</script>
 		<?php titlepag();?>
 	</head>
 	<body>
+		<div id="cargando" style=" position:absolute;left: 46%; bottom: 45%">
+			<img src="imagenes/loading.gif" style=" width: 80px; height: 80px"/>
+		</div>
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
 		<table>
@@ -544,7 +551,7 @@
 						$i=1;
 						foreach($pctasb as $k => $valores )
 						{
-							if(($pctasb[$k][1]<0 || $pctasb[$k][1]>0) || ($pctasb[$k][2]<0 || $pctasb[$k][2]>0) || ($pctasb[$k][3]<0 || $pctasb[$k][3]>0))
+							if((round($pctasb[$k][1],2)<0 || round($pctasb[$k][1],2)>0) || (round($pctasb[$k][2],2)<0 || round($pctasb[$k][2],2)>0) || (round($pctasb[$k][3],2)<0 || round($pctasb[$k][3],2)>0))
 							{
 								$saldofinal=$pctasb[$k][1]+$pctasb[$k][2]-$pctasb[$k][3];
 	 							$nomc=existecuentanicsp($pctasb[$k][0]);	 

@@ -1,12 +1,11 @@
-<?php //V 1000 12/12/16 ?> 
-<!--V 1.0 24/02/2015-->
 <?php
 	require "comun.inc";
 	require "funciones.inc";
 	
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd = conectar_bd();	
+	$linkbn_v7 = conectar_v7();
+	cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -81,7 +80,7 @@
 							<option value="">Sel...</option>
 							<?php
 							for($i=date('Y');$i>=(date('Y')-3);$i--){
-								if($_POST[vigencia]==$i)
+								if($_POST['vigencia']==$i)
 									$selected='selected="selected"';
 								else
 									$selected='';
@@ -94,10 +93,10 @@
 					<td width="12%">
 						<select name="trimestre" onchange="document.form2.submit()" >
 							<option value="">Seleccione...</option>
-							<option value="1" <?php if($_POST[trimestre]==1) echo 'selected="selected"'; ?> >Enero - Marzo</option>
-							<option value="2" <?php if($_POST[trimestre]==2) echo 'selected="selected"'; ?> >Abril - Junio</option>
-							<option value="3" <?php if($_POST[trimestre]==3) echo 'selected="selected"'; ?> >Julio - Septiembre</option>
-							<option value="4" <?php if($_POST[trimestre]==4) echo 'selected="selected"'; ?> >Octubre - Diciembre</option>
+							<option value="1" <?php if($_POST['trimestre']==1) echo 'selected="selected"'; ?> >Enero - Marzo</option>
+							<option value="2" <?php if($_POST['trimestre']==2) echo 'selected="selected"'; ?> >Abril - Junio</option>
+							<option value="3" <?php if($_POST['trimestre']==3) echo 'selected="selected"'; ?> >Julio - Septiembre</option>
+							<option value="4" <?php if($_POST['trimestre']==4) echo 'selected="selected"'; ?> >Octubre - Diciembre</option>
 						</select>
 					</td>
 					<td width="15%"  class="saludo1">Seleccione Archivo: </td>
@@ -124,7 +123,7 @@
 							<td class='titulos'>NOMBRE CUENTA</td>
 							<td class='titulos'>SALDO FINAL</td>
 						</tr>";
-					if($_POST[oculto]==2)
+					if($_POST['oculto']==2)
 					{
 						if(is_uploaded_file($_FILES['archivotexto']['tmp_name']))
 						{
@@ -147,8 +146,8 @@
                             $cod=1;
                             $co='saludo1';
 							$co2='saludo2';
-                            $sqlr="DELETE FROM cuentasaldos WHERE vigencia='".$_POST[vigencia]."' AND trimestre='".$_POST[trimestre]."'";
-							mysql_query($sqlr,$linkbd);
+                            $sqlr="DELETE FROM cuentasaldos WHERE vigencia='".$_POST['vigencia']."' AND trimestre='".$_POST['trimestre']."'";
+							mysqli_query($linkbn_v7, $sqlr);
 							for ($row = 2; $row <= $highestRow; $row++){ 
                                     if($cod=='1')
                                         $codigo=$sheet->getCell("A".$row)->getValue();
@@ -168,10 +167,10 @@
                                             </tr>
                                         ";
                                         $maxid=selconsecutivo('cuentasaldos','id');
-                                        $sqlr="INSERT INTO cuentasaldos (cuenta, nommbre, saldofinal, vigencia, trimestre, id) VALUES ('".$val1."','".$val2."','".$val3."','".$_POST[vigencia]."','".$_POST[trimestre]."','".$maxid."')";
-                                        if(!mysql_query($sqlr,$linkbd)){
+                                        $sqlr="INSERT INTO cuentasaldos (cuenta, nommbre, saldofinal, vigencia, trimestre, id) VALUES ('".$val1."','".$val2."','".$val3."','".$_POST['vigencia']."','".$_POST['trimestre']."','".$maxid."')";
+                                        if(!mysqli_query($linkbn_v7, $sqlr)){
                                             echo'<tr>
-                                                <td>'.mysql_error().'</td>
+                                                <td>'.mysqli_error($linkbn_v7).'</td>
                                             </tr>';
                                         }
                                         
@@ -185,9 +184,9 @@
 							}
 					}
 					else{
-						$sql="select * from cuentasaldos where vigencia='".$_POST[vigencia]."' and trimestre='".$_POST[trimestre]."' order by cuenta";
-						$res=mysql_query($sql, $linkbd);
-						while($row=mysql_fetch_array($res)){
+						$sql="select * from cuentasaldos where vigencia='".$_POST['vigencia']."' and trimestre='".$_POST['trimestre']."' order by cuenta";
+						$res=mysqli_query($linkbn_v7, $sql);
+						while($row=mysqli_fetch_array($res)){
 							echo'<tr>
 								<td>'.$row[0].'</td>
 								<td>'.utf8_encode($row[1]).'</td>
