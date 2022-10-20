@@ -86,7 +86,7 @@
 
 		function validar3(formulario)
 		{
-			if(document.form2.cuenta.value!="")
+			if(document.form2.cuenta.value!="" || document.form2.tercero.value!="")
 			{
 				document.form2.action="cont-marcarcuentasreciprocas.php";
 				document.form2.ncuen.value=1;
@@ -165,6 +165,18 @@
 					else
 					{
 						$_POST['ncuenta']="";
+					}
+
+					if(!empty($_POST['tercero']))
+					{
+						$sqlr="SELECT distinct nombre from codigoscun where  id_entidad like'%".$_POST['tercero']."%' order by id_entidad";
+						$res = mysqli_query($linkbd_v7, $sqlr);
+						$row = mysqli_fetch_row($res);
+						$_POST['ntercero']=$row[0];
+					}
+					else
+					{
+						$_POST['ntercero']="";
 					}
 				
 				}

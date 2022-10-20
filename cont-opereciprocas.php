@@ -660,7 +660,7 @@
 								onMouseOut=\"this.style.backgroundColor=anterior\" >
 								<td $negrilla>$row[1]</td>
 								<td $negrilla>$row[2]</td>
-								<td $negrilla>$row[7]</td>
+								<td $negrilla>".intval($row[7])."</td>
 								<td $negrilla align='right'>".number_format($row[6],2,".",",")."";
 								echo "<input type='hidden' name='dcuentas[]' value= '".$row[1]."'> 
 								<input type='hidden' name='dncuentas[]' value= '".$row[2]."'>
@@ -668,7 +668,7 @@
 								<input type='hidden' name='ddebitos[]' value= '".round($row[4],2)."'> 
 								<input type='hidden' name='dcreditos[]' value= '".round($row[5],2)."'>
 								<input type='hidden' name='dsaldo[]' value= '".round($row[6],2)."'>
-								<input type='hidden' name='dEntidad[]' value= '".$row[7]."'>
+								<input type='hidden' name='dEntidad[]' value= '".intval($row[7])."'>
 								</td>
 								</tr>" ;	 
 								fputs($Descriptor1,$row[1].";".$row[2].";".number_format($row[3],3,",","").";".number_format($row[4],3,",","").";".number_format($row[5],3,",","").";".number_format($row[6],3,",","")."\r\n");
@@ -1181,7 +1181,7 @@
 								onMouseOut=\"this.style.backgroundColor=anterior\" >
 								<td $negrilla>$row[1]</td>
 								<td $negrilla>$row[2]</td>
-								<td $negrilla>$row[7]</td>
+								<td $negrilla>".intval($row[7])."</td>
 								<td $negrilla align='right'>".number_format($row[6],2,".",",")."";
 								echo "<input type='hidden' name='dcuentas[]' value= '".$row[1]."'> 
 								<input type='hidden' name='dncuentas[]' value= '".$row[2]."'>
@@ -1189,7 +1189,7 @@
 								<input type='hidden' name='ddebitos[]' value= '".round($row[4],2)."'> 
 								<input type='hidden' name='dcreditos[]' value= '".round($row[5],2)."'>
 								<input type='hidden' name='dsaldo[]' value= '".round($row[6],2)."'>
-								<input type='hidden' name='dEntidad[]' value= '".$row[7]."'>
+								<input type='hidden' name='dEntidad[]' value= '".intval($row[7])."'>
 								</td>
 								</tr>" ;	 
 								fputs($Descriptor1,$row[1].";".$row[2].";".number_format($row[3],3,",","").";".number_format($row[4],3,",","").";".number_format($row[5],3,",","").";".number_format($row[6],3,",","")."\r\n");
