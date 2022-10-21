@@ -961,7 +961,7 @@
 									if($rowM[2] == 0){
 										$pctasb["$row[0]"][1]+=$row[1];
 									}else{
-										$pctasb["$row[0]"][1]+=$rowM[2];
+										$pctasb["$row[0]"][1]=$rowM[2];
 									}
 									
 									$pctasb["$row[0]"][4]=$rowM[1];
@@ -975,7 +975,7 @@
 									if($rowM[2] == 0){
 										$pctasb["$row[0]"][1]+=$row[1];
 									}else{
-										$pctasb["$row[0]"][1]+=$rowM[2];
+										$pctasb["$row[0]"][1]=$rowM[2];
 									}
 
 									$pctasb["$row[0]"][4]=$rowM[1];
@@ -989,7 +989,7 @@
 									if($rowM[2] == 0){
 										$pctasb["$row[0]"][1]+=$row[1];
 									}else{
-										$pctasb["$row[0]"][1]+=$rowM[2];
+										$pctasb["$row[0]"][1]=$rowM[2];
 									}
 
 									$pctasb["$row[0]"][4]=$rowM[1];
@@ -1004,7 +1004,7 @@
 									if($rowM[2] == 0){
 										$pctasb["$row[0]"][1]+=$row[1];
 									}else{
-										$pctasb["$row[0]"][1]+=$rowM[2];
+										$pctasb["$row[0]"][1]=$rowM[2];
 									}
 
 									$pctasb["$row[0]"][4]=$rowM[1];
@@ -1056,7 +1056,7 @@
 										if($rowM[2] == 0){
 											$pctasb["$row[0]"][1]+=$row[1];
 										}else{
-											$pctasb["$row[0]"][1]+=$rowM[2];
+											$pctasb["$row[0]"][1]=$rowM[2];
 										}
 										 
 										$pctasb["$row[0]"][4]=$rowM[1];
@@ -1071,7 +1071,7 @@
 										if($rowM[2] == 0){
 											$pctasb["$row[0]"][1]+=$row[1];
 										}else{
-											$pctasb["$row[0]"][1]+=$rowM[2];
+											$pctasb["$row[0]"][1]=$rowM[2];
 										}
 										
 										$pctasb["$row[0]"][4]=$rowM[1];
@@ -1085,7 +1085,7 @@
 										if($rowM[2] == 0){
 											$pctasb["$row[0]"][1]+=$row[1];
 										}else{
-											$pctasb["$row[0]"][1]+=$rowM[2];
+											$pctasb["$row[0]"][1]=$rowM[2];
 										}
 										 
 										$pctasb["$row[0]"][4]=$rowM[1];
@@ -1099,7 +1099,7 @@
 										if($rowM[2] == 0){
 											$pctasb["$row[0]"][1]+=$row[1];
 										}else{
-											$pctasb["$row[0]"][1]+=$rowM[2];
+											$pctasb["$row[0]"][1]=$rowM[2];
 										}
 										 
 										$pctasb["$row[0]"][4]=$rowM[1]; 
@@ -1113,7 +1113,7 @@
 										if($rowM[2] == 0){
 											$pctasb["$row[0]"][1]+=$row[1];
 										}else{
-											$pctasb["$row[0]"][1]+=$rowM[2];
+											$pctasb["$row[0]"][1]=$rowM[2];
 										}
 										 
 										$pctasb["$row[0]"][4]=$rowM[1];
