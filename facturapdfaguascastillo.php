@@ -847,7 +847,7 @@
 			$pdf->Cell(55,0,'CARTERA','LR',1,'L',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', '', 7);
 			$pdf->Cell(25,0,'Facturas Vencidas:','L',0,'L',false,0,0,false,'T','C');
-			$pdf->Cell(30,0,$Facvencidas,'R',1,'L',false,0,0,false,'T','C');
+			$pdf->Cell(30,0,$_POST['facVencidas'][$numfac],'R',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(55,0,'','LR',1,'L',false,0,0,false,'T','C');
 		}
 		//cuadro 4

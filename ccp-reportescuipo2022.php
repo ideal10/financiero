@@ -6,7 +6,7 @@
 	sesion();
 	$linkbd=conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	ini_set('max_execution_time', 1800);
 ?>
@@ -15,8 +15,10 @@
 	<head>
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: Ideal - Presupuesto</title>
-		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<link href="favicon.ico" rel="shortcut icon"/>
+		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
@@ -201,12 +203,12 @@
 				}
 				if($_POST['oculto']==''){
 					$_POST['vigeactual'] = vigencia_usuarios($_SESSION['cedulausu']);
-					$_POST['tipodepago'] = '1';
+					$_POST['tipodepago'] = '2';
 				}
 				$vigusu = $_POST['vigeactual'];
 				
 			?>
-			<table align="center" class="inicio">
+			<table class="inicio">
 				<tr>
 					<td class="titulos" colspan="9"><p class="neon_titulos">.: Reportes CUIPO</p></td>
 					<td class="cerrar" style="width:7%" onClick="location.href='ccp-principal.php'">Cerrar</td>
@@ -259,15 +261,11 @@
 					<td class="tamano01" style="width:2.5cm;">Codigo Entidad:</td>
 					<td style="width:16%;"><input name="codent" type="text" value="<?php echo $_POST['codent'] ?>" style="width:98%;height:30px;"></td>
 					<td style="padding-bottom:0px"><em class="botonflecha" onClick="document.form2.submit()">Generar</em></td>
-					<td>
-						<select name="tipodepago" id="tipodepago" style="width:98%;height:30px;">
-							<option value="1" <?php if ($_POST['tipodepago'] == '1') echo "selected" ?>>A</option>
-							<option value="2" <?php if ($_POST['tipodepago'] == '2') echo "selected" ?>>B</option>
-						</select>
-					</td>
 					<input type="hidden" value="1" name="oculto">
+					
 				</tr>
 			</table>
+			<input type="hidden" name="tipodepago" id="tipodepago" value="<?php echo $_POST['tipodepago'] ?>">
 			<?php
 				$oculto = $_POST['oculto'];
 				if ($_POST['oculto']){
@@ -1073,7 +1071,7 @@
 									{
 										$cx = 0;
 										$sqlrsp="
-										SELECT T1.valor, T1.id_recibos
+										SELECT T1.valor, T1.id_recibos, T1.fuente
 										FROM servreciboscaja_det AS T1
 										INNER JOIN servreciboscaja AS T2
 										ON T2.id_recibos = T1.id_recibos AND T1.cuentapres = '$rowcta[0]'
@@ -1090,6 +1088,14 @@
 											$varnorma4[] = $rownormas[3];
 											if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowrsp[0]);}
 											else {$valdestiesp[] = 0;}
+											if($rowrsp[2] != ''){
+												$varfuentes[] = $rowrsp[2];
+												$varfuentes2[] = $rowrsp[2];
+											}
+											else{
+												$varfuentes[] = 'NO APLICA';
+												$varfuentes2[] = 'NO APLICA';
+											}
 											$varfuentes[] = 'NO APLICA';
 											$varfuentes2[] = 'NO APLICA';
 											$vartercerochip[] = 1;
@@ -1257,7 +1263,6 @@
 												$auxfuente = $rowsp[2];
 												if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 												else {$varfuentes[] = 'NO APLICA';}
-												$varfuentes[] = $auxfuente;
 											}
 											else{
 												$varfuentes[] = 'NO APLICA';
@@ -1308,7 +1313,7 @@
 							$iter = "zebra1";
 							$iter2 = "zebra2";
 							$c=0;
-							$totalcli=count($numerocuenta);
+							$totalcli = count($numerocuenta);
 							for($xx=0;$xx<$totalcli;$xx++){
 								$c++;
 								$idtemporal++;
@@ -2303,7 +2308,7 @@
 									//PAGOS EGRESOS NOMINA
 									{
 										$cx = 0;
-										if ($_POST['tipodepago'] == '1'){
+										if ($_POST['tipodepago'] == '2'){
 											$sqlegresonom ="
 											SELECT T1.id_egreso, T1.id_orden, T2.indicador_producto, T2.bpin, T2.productoservicio, T2.fuente, T2.medio_pago, T2.codigo_politicap, T2.tipo_mov, T2.valordevengado, T2.seccion_presupuestal
 											FROM tesoegresosnomina AS T1
