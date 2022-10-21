@@ -4740,7 +4740,6 @@ function totalinventario2($codpro)
 	}
 	return $sumentradas;
 }
-
 //funcion para inventario a determinada fecha
 function totalinventariofecha($codpro,$fecha)
 {
