@@ -152,19 +152,19 @@
 
 					<td class="tamano01" style='width:3cm;'>:: C&oacute;digo Factura:</td>
 					<td>
-                        <input type="search" name="codigoFactura" id="codigoFactura" value="<?php echo @ $_POST['codigoFactura'];?>" style='width:100%;height:30px;' onkeydown = "if (event.keyCode == 13){document.getElementById('filtro').click()}"; />
+                        <input type="search" name="codigoFactura" id="codigoFactura" value="<?php echo @ $_POST['codigoFactura'];?>" style='width:100%;height:30px;' onkeydown = "if (event.keyCode == 13){document.getElementById('filtro').click()}"; autocomplete="off"/>
                     </td>
 
                     <td class="tamano01" style='width:3cm;'>:: C&oacute;digo Usuario:</td>
 
                     <td>
-                        <input type="search" name="codigoUsuario" id="codigoUsuario" value="<?php echo @ $_POST['codigoUsuario'];?>" style='width:100%;height:30px;' onkeydown = "if (event.keyCode == 13){document.getElementById('filtro').click()}";/>
+                        <input type="search" name="codigoUsuario" id="codigoUsuario" value="<?php echo @ $_POST['codigoUsuario'];?>" style='width:100%;height:30px;' onkeydown = "if (event.keyCode == 13){document.getElementById('filtro').click()}"; autocomplete="off"/>
                     </td>
 
 					<td class="tamano01" style='width:3cm;'>:: Nombre Usuario:</td>
 
                     <td>
-                        <input type="search" name="nombreUsuario" id="nombreUsuario" value="<?php echo @ $_POST['nombreUsuario'];?>" style='width:100%;height:30px;' onkeydown = "if (event.keyCode == 13){document.getElementById('filtro').click()}";/>
+                        <input type="search" name="nombreUsuario" id="nombreUsuario" value="<?php echo @ $_POST['nombreUsuario'];?>" style='width:100%;height:30px;' onkeydown = "if (event.keyCode == 13){document.getElementById('filtro').click()}"; autocomplete="off"/>
                     </td>
                     
 					<td style="padding-bottom:0px"><em class="botonflecha" id="filtro" onClick="limbusquedas1();">Buscar</em></td>
