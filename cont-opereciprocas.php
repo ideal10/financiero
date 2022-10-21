@@ -908,6 +908,18 @@
 
 									$pctasb["$row[0]"][4]=$rowM[1];
 								}
+
+								$sqlrTipoComp = "SELECT codigo FROM tipo_comprobante WHERE codigo=102";
+								$resTipoComp = mysqli_query($linkbd_v7, $sqlrTipoComp);
+								$rowTipoComp = mysqli_fetch_row($resTipoComp);
+								if($rowTipoComp[0]!='')
+								{
+									$tipo_comp = 102;
+								}
+								else
+								{
+									$tipo_comp = 7;
+								}
 								
 								//**** SALDO INICIAL ***
 								$sqlr3="SELECT DISTINCT
@@ -920,9 +932,9 @@
 								AND comprobante_cab.estado = 1
 								AND (comprobante_det.valdebito > 0
 								OR comprobante_det.valcredito > 0)         
-								AND comprobante_det.tipo_comp = 102 
+								AND comprobante_det.tipo_comp = $tipo_comp 
 								AND SUBSTR(comprobante_det.cuenta,1,$tam) = '$rowM[0]'   
-								AND comprobante_det.centrocosto like '%$_POST[cc]%' ".$critcons."
+								AND comprobante_det.centrocosto like '%$_POST[cc]%' $critcons $critcons2
 								GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 								ORDER BY comprobante_det.cuenta";
 								/* $res=mysqli_query($linkbd_v7, $sqlr3);
