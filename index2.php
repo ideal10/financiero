@@ -92,7 +92,7 @@
 		</script>
 		<?php titlepag();?>
 	</head>
-	<body>hola
+	<body>
 		<video autoplay muted loop id="myVideo">
 			<source src="imagenes/acuario.mp4" type="video/mp4">
 		</video>
