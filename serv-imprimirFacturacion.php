@@ -380,6 +380,20 @@
 									$rowpordesaseo = mysqli_fetch_row($respordesaseo);
 									echo "<input type='hidden' name='porsubaseo[$x]' id='porsubaseo[$x]' value='$rowpordesaseo[0]'/>";
 									echo "<input type='hidden' name='costosubaseo[$x]' id='costosubaseo[$x]' value='$rowpordesaseo[1]'/>";
+
+									$contadorFacturasVencidas = 0;
+									$sqlFacturasVencidas = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = $rowdet[3] AND id_corte < '$_POST[idCorte]' ORDER BY id_corte DESC ";
+									$resFacturasVencidas = mysqli_query($linkbd, $sqlFacturasVencidas);
+									while ($rowFacturasVencidas = mysqli_fetch_row($resFacturasVencidas)){
+
+										if ($rowFacturasVencidas[0] == 'V') {
+											$contadorFacturasVencidas += 1;
+										}
+										else {
+											break;
+										}
+									}
+									echo "<input type='hidden' name='facVencidas[$x]' id='facVencidas[$x]' value='$contadorFacturasVencidas'/>";
 								}
 							}
 						}
