@@ -775,7 +775,7 @@
 							$tam=$niveles[$_POST['nivel']-1];
 							//$crit1=" and left(cuenta,$tam)>='$_POST[cuenta1]' and left(cuenta,$tam)<='$_POST[cuenta2]' ";
 
-							$sqlr2="select distinct cuenta, tercero, valor from cuentasreciprocas where estado ='S' group by cuenta order by cuenta ";
+							$sqlr2="select distinct cuenta, tercero, valor from cuentasreciprocas where estado ='S' group by cuenta, tercero order by cuenta ";
 							$rescta=mysqli_query($linkbd_v7, $sqlr2);
 							$i=0;
 							$pctas=array();
