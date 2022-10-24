@@ -282,25 +282,28 @@
 							$Descriptor3 = fopen($namearch3, "w+");
 							echo "
 							<div class='subpantallap' style='height:66.5%; width:99.6%;overflow-x:hidden'>
-								<table class='inicio' align='center'>
-									<tr>
-										<td colspan='5' class='titulos'><p class='neon_titulos'>.: A. PROGRAMACI&Oacute;N DE INGRESOS:</p></td>
-									</tr>
-									<tr>
-										<td style='width:20%;' id='totalcuentas' colspan='2'>Resultados Encontrados:</td>
-										<td colspan='3'>
-											<div id='progreso' class='ProgressBar' style='display:none; float:left'>
-												<div class='ProgressBarText'><span id='getprogress'></span>&nbsp;% </div>
-												<div id='getProgressBarFill'></div>
-											</div>
-										</td>
-									</tr>
-									<tr style='text-align:center;'>
-										<td class='titulos2' style='width:2px;'><img src='imagenes/plus.gif'></td>
-										<td class='titulos2' colspan='2'  style='font-size:14px;'>&Aacute;RBOL DE CONCEPTOS</td>
-										<td class='titulos2' style='width:15%;font-size:14px;'>PRESUPUESTO INICIAL</td>
-										<td class='titulos2'style='width:15%;font-size:14px;'>PRESUPUESTO DEFINITIVO</td>
-									</tr>";
+								<table class='tablamv'>
+									<thead>
+										<tr style='text-align:left;'>
+											<th colspan='5' class='titulos'><p class='neon_titulos'>.: A. PROGRAMACI&Oacute;N DE INGRESOS:</p></th>
+										</tr>
+										<tr>
+											<th style='width:20%;' id='totalcuentas' colspan='2'>Resultados Encontrados:</th>
+											<th colspan='3'>
+												<div id='progreso' class='ProgressBar' style='display:none; float:left'>
+													<div class='ProgressBarText'><span id='getprogress'></span>&nbsp;% </div>
+													<div id='getProgressBarFill'></div>
+												</div>
+											</th>
+										</tr>
+										<tr style='text-align:center;'>
+											<th class='titulos2' style='width:2px;'><img src='imagenes/plus.gif'></th>
+											<th class='titulos2' colspan='2'  style='font-size:14px;'>&Aacute;RBOL DE CONCEPTOS</th>
+											<th class='titulos2' style='width:15%;font-size:14px;'>PRESUPUESTO INICIAL</th>
+											<th class='titulos2' style='width:15%;font-size:14px;'>PRESUPUESTO DEFINITIVO</th>
+										</tr>
+									</thead>
+									<tbody>";
 							$mes2 = substr($_POST['periodo'], 3, 2);
 							$_POST['fecha'] = "01/01/$vigusu";
 							$_POST['fecha2'] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $vigusu;
@@ -375,23 +378,23 @@
 								$sumatotal = $sumaini + $rowver[4] - $rowver[5];
 								if(($sumaini > 0)||($sumatotal > 0)){
 									echo "
-									<tr class=$iter>
-										<td class='titulos2'>
-											<a onClick=\"detallea('$xy','$rowver[1]')\" style='cursor:pointer;'>
-											<img id='img$xy' src='imagenes/plus.gif'>
-											</a>
-										</td>
-										<td>$rowver[1]</td>
-										<td>$rowver[2]</td>
-										<td style='text-align:right;'>$".number_format($sumaini,0,',','.')."</td>
-										<td style='text-align:right;'>$".number_format($sumatotal,0,',','.')."</td>
-									</tr>
-									<tr>
-									<td align='center'></td>
-										<td colspan='16'>
-											<div id='detalle$xy' style='display:none'></div>
-										</td>
-									</tr>";
+										<tr class=$iter>
+											<td class='titulos2' style='width:2px'>
+												<a onClick=\"detallea('$xy','$rowver[1]')\" style='cursor:pointer;'>
+												<img id='img$xy' src='imagenes/plus.gif'>
+												</a>
+											</td>
+											<td style='width:15%'>$rowver[1]</td>
+											<td>$rowver[2]</td>
+											<td style='text-align:right;width:15%'>$".number_format($sumaini,0,',','.')."</td>
+											<td style='text-align:right;width:15%'>$".number_format($sumatotal,0,',','.')."</td>
+										</tr>
+										<tr>
+											<td align='center'></td>
+											<td colspan='16'>
+												<div id='detalle$xy' style='display:none'></div>
+											</td>
+										</tr>";
 									$aux=$iter;
 									$iter=$iter2;
 									$iter2=$aux;
@@ -402,6 +405,7 @@
 								}
 							}
 							echo "
+									</tbody>
 								</table>
 							</div>";
 							fclose($Descriptor1);
@@ -1096,8 +1100,8 @@
 												$varfuentes[] = 'NO APLICA';
 												$varfuentes2[] = 'NO APLICA';
 											}
-											$varfuentes[] = 'NO APLICA';
-											$varfuentes2[] = 'NO APLICA';
+											//$varfuentes[] = 'NO APLICA';
+											//$varfuentes2[] = 'NO APLICA';
 											$vartercerochip[] = 1;
 											$varpolpublicas[] = '';
 											$valrecactualscf[] = 0;
@@ -1314,6 +1318,7 @@
 							$iter2 = "zebra2";
 							$c=0;
 							$totalcli = count($numerocuenta);
+							//echo count($varfuentes2)." - ".$totalcli;
 							for($xx=0;$xx<$totalcli;$xx++){
 								$c++;
 								$idtemporal++;
