@@ -350,10 +350,19 @@
 									SELECT SUM(valor) FROM ccpet_adiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> '2'";
 									$resadiciones= mysqli_query($linkmulti,$sqladiciones);
 									$rowadiciones = mysqli_fetch_row($resadiciones);
-									if($rowadiciones[0] != ''){$valadiciones = round($rowadiciones[0]);}
+									if($rowadiciones[0] != ''){
+										$valadiciones = round($rowadiciones[0]);
+									}
 									else {$valadiciones = 0;}
 
-									$valreduccion = 0;
+									$sqlreducciones = "
+									SELECT SUM(valor) FROM ccpet_reducciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> '2'";echo $sqlreduccione;
+									$resreducciones = mysqli_query($linkmulti,$sqlreducciones);
+									$rowreducciones = mysqli_fetch_row($resreducciones);
+									if($rowreducciones[0] != ''){
+										$valreduccion = round($rowreducciones[0]);
+									}
+									else {$valreduccion = 0;}
 									
 									$sqltabla = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, vinicialing, vadicion, vreduccion) VALUES ('$numid', '$rowcta[0]', '$rowcta[1]', '$valinicialing', '$valadiciones', '$valreduccion')";
 									mysqli_query($linkbd,$sqltabla);
