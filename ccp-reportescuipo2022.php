@@ -726,7 +726,7 @@
 										SELECT pitp.valor, pitp.fuente, pitp.productoservicio, pitp.idrecibo, titp.mediopago
 										FROM pptoingtranppto AS pitp
 										INNER JOIN tesorecaudotransferencia AS titp
-										ON pitp.idrecibo = titp.id_recaudo AND pitp.cuenta = '$rowcta[0]'
+										ON pitp.idrecibo = titp.id.recaudo AND pitp.cuenta = '$rowcta[0]'
 										WHERE pitp.vigencia = '$vigusu' AND NOT(titp.estado = 'N' OR titp.estado = 'R') AND titp.fecha BETWEEN '$fechai' AND '$fechaf' ";//5
 										$resrecatrans = mysqli_query($linkmulti, $sqlrecatrans);
 										$totalcx = mysqli_num_rows($resrecatrans);
