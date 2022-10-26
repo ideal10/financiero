@@ -559,13 +559,13 @@
 										</script>";
 									}
 									//SIN RECIBOS DE CAJA
-									/* {
+									{
 										$cx = 0;
 										$sqlsinreccaja="
 										SELECT psrc.valor, psrc.fuente, psrc.productoservicio, psrc.idrecibo
 										FROM pptosinrecibocajappto AS psrc
 										INNER JOIN tesosinreciboscaja AS tsrc
-										ON tsrc.id_recibos = psrc.idrecibo AND psrc.cuenta = '$rowcta[0]'
+										ON tsrc.id.recibos = psrc.idrecibo AND psrc.cuenta = '$rowcta[0]'
 										WHERE psrc.vigencia = '$vigusu' AND NOT(tsrc.estado = 'N' OR tsrc.estado = 'R') AND tsrc.fecha BETWEEN '$fechai' AND '$fechaf'";//2
 										$ressinreccaja = mysqli_query($linkmulti, $sqlsinreccaja);
 										$totalcx = mysqli_num_rows($ressinreccaja);
@@ -615,7 +615,7 @@
 											document.getElementById('progreso2').style.display='none';
 											document.getElementById('titulosubproceso').innerHTML='';
 										</script>";
-									} */
+									}
 									//INGRESOS SSF
 									{
 										$cx = 0;
