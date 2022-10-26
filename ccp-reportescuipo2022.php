@@ -1235,70 +1235,7 @@
 											document.getElementById('titulosubproceso').innerHTML='';
 										</script>";
 									}
-									//SIN RECIBO DE CAJA
-									/* {
-										$cx = 0;
-										$sqlsp="
-										SELECT TB2.valor, TB2.idrecibo, TB2.fuente, TB2.productoservicio, TB2.medio_pago
-										FROM tesosinreciboscaja AS TB1
-										INNER JOIN pptosinrecibocajappto AS TB2
-										ON TB1.id_recibos = TB2.idrecibo AND TB1.vigencia = TB2.vigencia AND TB2.cuenta = '$rowcta[0]'
-										WHERE TB1.estado = 'S' AND TB2.vigencia = '$vigusu' AND TB1.fecha BETWEEN '$fechai' AND '$fechaf' ";
-										$ressp = mysqli_query($linkmulti, $sqlsp);
-										$totalcx = mysqli_num_rows($ressp);
-										while ($rowsp = mysqli_fetch_row($ressp)){
-											$numerocuenta[] = $rowcta[0];
-											$nombrecuenta[] = $rowcta[1];
-											$auxcpc = trim($rowsp[3]);
-											if($auxcpc !=''){$varcpc[] = $auxcpc;}
-											else {$varcpc[] = 'NO APLICA';}
-											$varnorma1[] = $rownormas[0];
-											$varnorma2[] = $rownormas[1];
-											$varnorma3[] = $rownormas[2];
-											$varnorma4[] = $rownormas[3];
-											if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowsp[0]);}
-											else {$valdestiesp[] = 0;}
-											if($rowsp[2] != ''){
-												$varfuentes2[] = $rowsp[2];
-												$auxfuente = $rowsp[2];
-												if($auxfuente != ''){$varfuentes[] = $auxfuente;}
-												else {$varfuentes[] = 'NO APLICA';}
-											}
-											else{
-												$varfuentes[] = 'NO APLICA';
-												$varfuentes2[] = 'NO APLICA';
-											}
-											$vartercerochip[] = 1;
-											$varpolpublicas[] = '';
-											if($rowsp[4] == "SSF"){
-												$valrecactualscf[] = round($rowsp[0]);
-												$valrecactualccf[] = 0;
-											}
-											else{
-												$valrecactualscf[] = 0;
-												$valrecactualccf[] = round($rowsp[0]);
-											}
-											$valrecanteriorscf[] = 0;
-											$valrecanteriorccf[] = 0;
-											$valtotalcuenta[] = round($rowsp[0]);
-											$tablasinfo[] = "Sin Recibo de Caja No: $rowsp[1]";
-											$porcentaje2 = $cx * 100 / $totalcx;
-											echo"
-											<script>
-												progres2 = '".round($porcentaje2)."';
-												callprogress2(progres2);
-												document.getElementById('titulosubproceso').innerHTML = 'Sin Recibo de Caja No: $rowsp[1] ($rowcta[0])';
-											</script>";
-											flush();
-											ob_flush();
-											usleep(1);
-										}
-										echo "
-										<script>
-											document.getElementById('progreso2').style.display='none';
-											document.getElementById('titulosubproceso').innerHTML='';
-										</script>";
-									} */
+									
 									$porcentaje = $c * 100 / $totalcli;
 									echo"
 									<script>
