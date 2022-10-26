@@ -562,7 +562,7 @@
 									{
 										$cx = 0;
 										$sqlsinreccaja="
-										SELECT psrc.valor, psrc.fuente, psrc.productoservicio, psrc.idrecibo
+										SELECT psrc.valor, psrc.fuente, psrc.productoservicio, psrc.idrecibo, psrc.medio_pago
 										FROM pptosinrecibocajappto AS psrc
 										INNER JOIN tesosinreciboscaja AS tsrc
 										ON tsrc.id_recibos = psrc.idrecibo AND psrc.cuenta = '$rowcta[0]'
@@ -593,8 +593,14 @@
 											}
 											$vartercerochip[] = 1;
 											$varpolpublicas[] = '';
-											$valrecactualscf[] = 0;
-											$valrecactualccf[] = round($rowsinreccaja[0]);
+											if($rowsinreccaja[4] == "SSF"){
+												$valrecactualscf[] = round($rowsp[0]);
+												$valrecactualccf[] = 0;
+											}
+											else{
+												$valrecactualscf[] = 0;
+												$valrecactualccf[] = round($rowsp[0]);
+											}
 											$valrecanteriorscf[] = 0;
 											$valrecanteriorccf[] = 0;
 											$valtotalcuenta[] = round($rowsinreccaja[0]);
@@ -1237,7 +1243,7 @@
 									}
 									//SIN RECIBO DE CAJA
 									{
-										$cx = 0;
+										/*$cx = 0;
 										$sqlsp="
 										SELECT TB2.valor, TB2.idrecibo, TB2.fuente, TB2.productoservicio, TB2.medio_pago
 										FROM tesosinreciboscaja AS TB1
@@ -1297,7 +1303,7 @@
 										<script>
 											document.getElementById('progreso2').style.display='none';
 											document.getElementById('titulosubproceso').innerHTML='';
-										</script>";
+										</script>";*/
 									}
 									$porcentaje = $c * 100 / $totalcli;
 									echo"
