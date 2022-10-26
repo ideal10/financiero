@@ -297,7 +297,7 @@
         }
 
         //cxp nomina
-        $sqlrCxpN = "SELECT DISTINCT HD.cuenta, HD.fuente, HD.seccion_presupuestal, HD.vigencia_gasto, HD.medio_pago, SUM(HD.valor) FROM humnom_presupuestal AS HD, humnomina_aprobado AS HN WHERE HN.id_nom = HD.id_nom AND HN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND HD.estado='P' AND ( SUBSTRING(HD.cuenta, 1, 3) = '2.1' OR SUBSTRING(HD.cuenta, 1, 3) = '2.2' OR SUBSTRING(HD.cuenta, 1, 3) = '2.4') $crit1_Nom $crit2_Nom $crit3_Nom GROUP BY HD.cuenta, HD.fuente, HD.seccion_presupuestal, HD.vigencia_gasto, HD.medio_pago ORDER BY HD.cuenta ASC ";
+        $sqlrCxpN = "SELECT DISTINCT HD.cuenta, HD.fuente, HD.seccion_presupuestal, HD.vigencia_gasto, HD.medio_pago, SUM(HD.valor) FROM humnom_presupuestal AS HD, humnomina_aprobado AS HN WHERE HN.id_nom = HD.id_nom AND HN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND HN.estado!='N' AND HD.estado='P' AND ( SUBSTRING(HD.cuenta, 1, 3) = '2.1' OR SUBSTRING(HD.cuenta, 1, 3) = '2.2' OR SUBSTRING(HD.cuenta, 1, 3) = '2.4') $crit1_Nom $crit2_Nom $crit3_Nom GROUP BY HD.cuenta, HD.fuente, HD.seccion_presupuestal, HD.vigencia_gasto, HD.medio_pago ORDER BY HD.cuenta ASC ";
         $respCxpN = mysqli_query($linkbd, $sqlrCxpN);
         while($rowCxpN = mysqli_fetch_row($respCxpN)){
             array_push($cuentasCcpetUsadasCxp, $rowCxpN);
