@@ -846,11 +846,11 @@
 									{
 										$cx = 0;
 										$sqlretencionO="
-										SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo, trc.medio_pago
+										SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo, trc.medio.pago
 										FROM pptoretencionpago AS prc
 										INNER JOIN tesoordenpago AS trc 
 										ON trc.id_orden = prc.idrecibo AND prc.cuenta = '$rowcta[0]'
-										WHERE prc.vigencia = '$vigusu' AND NOT(trc.estado='N') AND trc.fecha BETWEEN '$fechai' AND '$fechaf' AND trc.tipo_mov = '201' AND prc.tipo = 'orden' AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden = trc.id_orden  AND tca.tipo_mov = '401') ";//8
+										WHERE AND prc.vigencia = '$vigusu' AND NOT(trc.estado='N') AND trc.fecha BETWEEN '$fechai' AND '$fechaf' AND trc.tipo_mov = '201' AND prc.tipo = 'orden' AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden = trc.id_orden  AND tca.tipo_mov = '401') ";//8
 										$resretencionO = mysqli_query($linkmulti, $sqlretencionO);
 										$totalcx = mysqli_num_rows($resretencionO);
 										while ($rowretencionO = mysqli_fetch_row($resretencionO)){
