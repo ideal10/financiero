@@ -565,7 +565,7 @@
 										SELECT psrc.valor, psrc.fuente, psrc.productoservicio, psrc.idrecibo
 										FROM pptosinrecibocajappto AS psrc
 										INNER JOIN tesosinreciboscaja AS tsrc
-										ON tsrc.id.recibos = psrc.idrecibo AND psrc.cuenta = '$rowcta[0]'
+										ON tsrc.id_recibos = psrc.idrecibo AND psrc.cuenta = '$rowcta[0]'
 										WHERE psrc.vigencia = '$vigusu' AND NOT(tsrc.estado = 'N' OR tsrc.estado = 'R') AND tsrc.fecha BETWEEN '$fechai' AND '$fechaf'";//2
 										$ressinreccaja = mysqli_query($linkmulti, $sqlsinreccaja);
 										$totalcx = mysqli_num_rows($ressinreccaja);
@@ -726,7 +726,7 @@
 										SELECT pitp.valor, pitp.fuente, pitp.productoservicio, pitp.idrecibo, titp.mediopago
 										FROM pptoingtranppto AS pitp
 										INNER JOIN tesorecaudotransferencia AS titp
-										ON pitp.idrecibo = titp.id.recaudo AND pitp.cuenta = '$rowcta[0]'
+										ON pitp.idrecibo = titp.id_recaudo AND pitp.cuenta = '$rowcta[0]'
 										WHERE pitp.vigencia = '$vigusu' AND NOT(titp.estado = 'N' OR titp.estado = 'R') AND titp.fecha BETWEEN '$fechai' AND '$fechaf' ";//5
 										$resrecatrans = mysqli_query($linkmulti, $sqlrecatrans);
 										$totalcx = mysqli_num_rows($resrecatrans);
