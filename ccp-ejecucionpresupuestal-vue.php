@@ -17,6 +17,8 @@
 
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
+        <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+        <link href="css/tabs2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script src="css/programas.js"></script>
         <script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="css/calendario.js"></script>
@@ -219,7 +221,7 @@
                             </thead>
                             <tbody>
                                 
-                                <tr v-for="(row,index) in arbol" :key="index" v-bind:class="[row[2] === 'C' ? 'captura' : 'agregado', row[18] < 0 ? 'colorFila1' : 'colorFila']">
+                                <tr v-for="(row,index) in arbol" :key="index" v-bind:class="[row[2] === 'C' ? 'captura' : 'agregado', row[18] < 0 ? 'colorFila1' : (row[13] < row[13] ? 'colorFila1' : (row[14] < row[15] ? 'colorFila1' : (row[15] < row[16] ? 'colorFila1' : 'colorFila')))]">
                                     <td >{{ row[5] }} </td>
                                     <td >{{ row[4] }}</td>
                                     <td >{{ row[0] }}</td>
@@ -244,7 +246,9 @@
                     </div>
                 </div>
                 <button @click = "downloadExl"> Exportar </button>
-                
+                <div id="cargando" v-if="loading" class="loading">
+					<span>Cargando...</span>
+				</div>
             </div>
         </div>
 

@@ -9,7 +9,7 @@ var app = new Vue({
         }],
 
         mostrarEjecucion: false,
-        
+        loading: false,
         seccionesPresupuestales: [],
         selectSeccion: '-1',
         optionsMediosPagos: [
@@ -107,7 +107,7 @@ var app = new Vue({
         
 
         cargaPresuInicial: async function(){
-
+            
             this.arbol = [];
             this.arbolFuncionamiento = [];
             this.arbolInversion = [];
@@ -144,8 +144,9 @@ var app = new Vue({
             let fechaFinal = '';
             
             if(fechaIni != undefined && fechaIni != '' && fechaFin != undefined && fechaFin != ''){
-                this.mostrarEjecucion = true;
                 
+                this.loading =  true;
+
                 let fecI = fechaIni.split('/');
                 let fecF = fechaFin.split('/');
                 fechaInicial = `${fecI[2]}-${fecI[1]}-${fecI[0]}`;
@@ -187,7 +188,10 @@ var app = new Vue({
                         app.cuentasCcpetUsadasTrasladoCredInv = response.data.cuentasCcpetUsadasTrasladoCredInv;
                         app.cuentasCcpetUsadasTrasladoContraCredInv = response.data.cuentasCcpetUsadasTrasladoContraCredInv;
                     }
-                );
+                ).finally(() => {
+                    this.mostrarEjecucion = true;
+                    this.loading =  false;
+                });
                 this.cuentasMayoresAux();
 
             }else{
