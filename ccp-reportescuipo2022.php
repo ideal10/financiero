@@ -846,7 +846,7 @@
 									{
 										$cx = 0;
 										$sqlretencionO="
-										SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo, trc.medio_pago
+										SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo, trc.medio.pago
 										FROM pptoretencionpago AS prc
 										INNER JOIN tesoordenpago AS trc 
 										ON trc.id_orden = prc.idrecibo AND prc.cuenta = '$rowcta[0]'
