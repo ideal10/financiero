@@ -798,7 +798,7 @@
 										FROM pptoretencionpago AS prc
 										INNER JOIN tesoegresos AS trc 
 										ON trc.id_egreso = prc.idrecibo AND prc.cuenta = '$rowcta[0]'
-										WHERE prc.vigencia = '$vigusu' AND NOT(trc.estado='N') AND trc.fecha BETWEEN '$fechai' AND '$fechaf' AND trc.tipo_mov = '201' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso = trc.id_egreso AND tra.tipo_mov = '401') ";//7
+										WHERE prc.vigencia = '$vigusu' AND NOT(trc.estado='N') AND trc.fecha BETWEEN '$fechai' AND '$fechaf' AND trc.tipo_mov = '201' AND prc.tipo = 'egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso = trc.id_egreso AND tra.tipo_mov = '401') ";//7
 										$resretencionE = mysqli_query($linkmulti, $sqlretencionE);
 										$totalcx = mysqli_num_rows($resretencionE);
 										while ($rowretencionE = mysqli_fetch_row($resretencionE)){
@@ -850,9 +850,9 @@
 									}
 									//RETENCIONES DE PAGO ORDEN DE PAGO
 									{
-										$cx = 0;
+										$cx = 0; 
 										$sqlretencionO="
-										SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo, trc.medio.pago
+										SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo, trc.medio_pago
 										FROM pptoretencionpago AS prc
 										INNER JOIN tesoordenpago AS trc 
 										ON trc.id_orden = prc.idrecibo AND prc.cuenta = '$rowcta[0]'
@@ -883,7 +883,7 @@
 											}
 											$vartercerochip[] = 1;
 											$varpolpublicas[] = '';
-											if($resretencionO[4] == '2'){
+											if($rowretencionO[4] == '2'){
 												$valrecactualscf[] = round($rowretencionO[0]);
 												$valrecactualccf[] = 0;
 											}
