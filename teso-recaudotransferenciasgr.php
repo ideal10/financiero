@@ -100,7 +100,7 @@
 							totalRecaudo = totalRecaudo.replace(",","");
 							totalRecaudo = totalRecaudo.replace(",","");
 							if(parseInt(totalRecaudo) == parseInt(totalRetenciones)){
-								if (document.form2.fecha.value != '' && document.form2.concepto.value != '' && ingresos2 != '' && banco != ''){
+								if (document.form2.fecha.value != '' && document.form2.concepto.value != '' && banco != ''){
 									despliegamodalm('visible','4','Esta Seguro de Guardar','1');
 								}else{
 									despliegamodalm('visible','2','Faltan datos para completar el registro');
@@ -118,7 +118,7 @@
 							document.form2.fecha.select();
 						}
 					}else{
-						if (document.form2.fecha.value != '' && document.form2.concepto.value != '' && ingresos2!='' && banco != ''){
+						if (document.form2.fecha.value != '' && document.form2.concepto.value != '' && banco != ''){
 							despliegamodalm('visible','4','Esta Seguro de Guardar','1');
 						}else{
 							despliegamodalm('visible','2','Faltan datos para completar el registro');
@@ -699,6 +699,7 @@
 					$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 					$fechamax = "$fecha[3]$fecha[2]$fecha[1]";
 					$vigencia = $fecha[3];
+					$bloq=bloqueos($_SESSION['cedulausu'],$fechaf);
 					if($bloq >= 1){
 						$sqlblfecha = "SELECT fecha FROM tesorecaudotransferenciasgr WHERE tipo_mov = '101' AND estado = 'S' ORDER BY id_recaudo DESC LIMIT 1";
 						$resblfecha = mysqli_query($linkbd,$sqlblfecha);
