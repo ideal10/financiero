@@ -4,6 +4,7 @@
 	require_once ('jpgraph-4.3.5/src/jpgraph_bar.php');//barras
 	require('comun.inc');
 	require ('funciones.inc');
+	ini_set('max_execution_time',99999999);
 	session_start();
 	class MYPDF extends TCPDF 
 	{
