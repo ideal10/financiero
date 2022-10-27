@@ -216,7 +216,7 @@
                                     </tr>
                                 </table>
 
-                                <div class='subpantalla' style='height:52vh; width:99.2%; margin-top:0px; '>
+                                <div class='subpantalla' style='height:60vh; width:99.2%; margin-top:0px; overflow:hidden'>
                                     <table class='tablamv'>
                                         <thead>
                                             <tr style="text-align:Center;">
@@ -226,7 +226,7 @@
                                                 <th class="titulosnew00" style="width:15%;">Valor</th>
                                             </tr>
                                         </thead>
-                                        <tbody style="overflow-y: hidden !important;">
+                                        <tbody>
                                             <tr v-for="(detalle, index) in detalleArticulo" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
                                                 <td style="width:15%; font: 120% sans-serif; padding-left:5px; text-align:center;">
                                                     <input type="text" v-model="codigoArticulo[index]" style="text-align: center; width: 95%;">
