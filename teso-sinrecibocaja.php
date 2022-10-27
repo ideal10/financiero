@@ -556,7 +556,7 @@ if($_POST[oculto]=='2')
 		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
 		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 		
-		$sqlValidacionFecha = "SELECT fecha FROM tesosinreciboscaja ORDER BY id_recibos DESC LIMIT 1";
+		$sqlValidacionFecha = "SELECT fecha FROM tesosinrecaudos WHERE id_recaudo = '$_POST[idrecaudo]' ";
 		$resValidacionFecha = mysql_query($sqlValidacionFecha, $linkbd);
 		$rowValidacionFecha = mysql_fetch_row($resValidacionFecha);
 
