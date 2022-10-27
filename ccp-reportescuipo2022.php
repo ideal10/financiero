@@ -1258,11 +1258,11 @@
 									{
 										$cx = 0;
 										$sqlrecaudosp= "
-										SELECT T2.valor, T2.fuente, T1.codigo_recuado
+										SELECT T2.valor, T2.fuente, T1.codigo_recaudo
 										FROM srv_recaudo_factura AS T1
 										INNER JOIN srv_recaudo_factura_ppto	AS T2
-										ON T1.codigo_recuado = T1.codigo_recuado AND T2.cuenta = '$rowcta[0]'
-										WHERE T1.estado = 'ACTIVO' AND T2.vigencia = '$vigusu' AND tsa.fecha_recaudo BETWEEN '$fechai' AND '$fechaf'";//15
+										ON T1.codigo_recaudo = T2.codigo_recaudo AND T2.cuenta = '$rowcta[0]'
+										WHERE T1.estado = 'ACTIVO' AND T2.vigencia = '$vigusu' AND T1.fecha_recaudo BETWEEN '$fechai' AND '$fechaf'";//15
 										$resrecaudosp = mysqli_query($linkmulti, $sqlrecaudosp);
 										$totalcx = mysqli_num_rows($resrecaudosp);
 										while ($rowrecaudosp = mysqli_fetch_row($resrecaudosp)){
