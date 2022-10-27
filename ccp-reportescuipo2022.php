@@ -112,6 +112,16 @@
 					return false;
 				},'json');
 			}
+			function cargararchivo(){
+				/*
+				$_POST['reporte']
+
+				document.form2.action="hum-liquidarnominaexcel.php";
+				document.form2.target="_BLANK";
+				document.form2.submit(); 
+				document.form2.action="";
+				document.form2.target="";*/
+			}
 		</script>
 		<?php
 			function buscarfuentecuipo($codigo){
@@ -189,17 +199,19 @@
 							target="_blank" class="mgbt"><img src="imagenes/csv.png" title="cs"></a>
 					<a href="descargartxt.php?id=<?php echo $informes[$_POST['reporte']] . ".txt"; ?>&dire=archivos" target="_blank" class="mgbt"><img src="imagenes/contraloria.png" title="contraloria"></a>
 					<a href="descargartxt.php?id=<?php echo $informes[$_POST['reporte']] . "b.txt"; ?>&dire=archivos" target="_blank" class="mgbt"><img src="imagenes/contraloria.png" title="Sin Fuente CUIPO"></a>
+					
 				</td>
 			</tr>
 		</table>
 		<form name="form2" method="post" action="">
 			<?php
-				$sqlr = "SELECT * FROM configbasica WHERE estado='S'";
+				$sqlr = "SELECT * FROM configbasica WHERE estado = 'S'";
 				$res = mysqli_query($linkbd,$sqlr);
 				while ($row = mysqli_fetch_row($res)){
 					$_POST['nitentidad'] = $row[0];
 					$_POST['entidad'] = $row[1];
 					$_POST['codent'] = $row[8];
+					$_POST['tipoentidad'] = $row[16];
 				}
 				if($_POST['oculto']==''){
 					$_POST['vigeactual'] = vigencia_usuarios($_SESSION['cedulausu']);
@@ -266,6 +278,7 @@
 				</tr>
 			</table>
 			<input type="hidden" name="tipodepago" id="tipodepago" value="<?php echo $_POST['tipodepago'] ?>">
+			<input type="hidden" name="tipoentidad" id="tipoentidad" value="<?php echo $_POST['tipoentidad'] ?>">
 			<?php
 				$oculto = $_POST['oculto'];
 				if ($_POST['oculto']){
@@ -1241,32 +1254,33 @@
 											document.getElementById('titulosubproceso').innerHTML='';
 										</script>";
 									}
-									//SIN RECIBO DE CAJA
+									//RECAUDOSP
 									{
-										/*$cx = 0;
-										$sqlsp="
-										SELECT TB2.valor, TB2.idrecibo, TB2.fuente, TB2.productoservicio, TB2.medio_pago
-										FROM tesosinreciboscaja AS TB1
-										INNER JOIN pptosinrecibocajappto AS TB2
-										ON TB1.id_recibos = TB2.idrecibo AND TB1.vigencia = TB2.vigencia AND TB2.cuenta = '$rowcta[0]'
-										WHERE TB1.estado = 'S' AND TB2.vigencia = '$vigusu' AND TB1.fecha BETWEEN '$fechai' AND '$fechaf' ";
-										$ressp = mysqli_query($linkmulti, $sqlsp);
-										$totalcx = mysqli_num_rows($ressp);
-										while ($rowsp = mysqli_fetch_row($ressp)){
+										$cx = 0;
+										$sqlrecaudosp= "
+										SELECT T2.valor, T2.fuente, T1.codigo_recuado
+										FROM srv_recaudo_factura AS T1
+										INNER JOIN srv_recaudo_factura_ppto	AS T2
+										ON T1.codigo_recuado = T1.codigo_recuado AND T2.cuenta = '$rowcta[0]'
+										WHERE T1.estado = 'ACTIVO' AND T2.vigencia = '$vigusu' AND tsa.fecha_recaudo BETWEEN '$fechai' AND '$fechaf'";//15
+										$resrecaudosp = mysqli_query($linkmulti, $sqlrecaudosp);
+										$totalcx = mysqli_num_rows($resrecaudosp);
+										while ($rowrecaudosp = mysqli_fetch_row($resrecaudosp)){
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
-											$auxcpc = trim($rowsp[3]);
-											if($auxcpc !=''){$varcpc[] = $auxcpc;}
-											else {$varcpc[] = 'NO APLICA';}
+											$varcpc[] = 'NO APLICA';
 											$varnorma1[] = $rownormas[0];
 											$varnorma2[] = $rownormas[1];
 											$varnorma3[] = $rownormas[2];
 											$varnorma4[] = $rownormas[3];
-											if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowsp[0]);}
-											else {$valdestiesp[] = 0;}
-											if($rowsp[2] != ''){
-												$varfuentes2[] = $rowsp[2];
-												$auxfuente = $rowsp[2];
+											if($rownormas[0] == 'SI'){
+												$valdestiesp[] = round($rowrecaudosp[0]);
+											}else {
+												$valdestiesp[] = 0;
+											}
+											if($rowrecaudosp[1] != ''){
+												$varfuentes2[] = $rowrecaudosp[1];
+												$auxfuente = $rowrecaudosp[1];
 												if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 												else {$varfuentes[] = 'NO APLICA';}
 											}
@@ -1276,24 +1290,18 @@
 											}
 											$vartercerochip[] = 1;
 											$varpolpublicas[] = '';
-											if($rowsp[4] == "SSF"){
-												$valrecactualscf[] = round($rowsp[0]);
-												$valrecactualccf[] = 0;
-											}
-											else{
-												$valrecactualscf[] = 0;
-												$valrecactualccf[] = round($rowsp[0]);
-											}
+											$valrecactualscf[] = 0;
+											$valrecactualccf[] = round($rowrecaudosp[0]);
 											$valrecanteriorscf[] = 0;
 											$valrecanteriorccf[] = 0;
-											$valtotalcuenta[] = round($rowsp[0]);
-											$tablasinfo[] = "Sin Recibo de Caja No: $rowsp[1]";
+											$valtotalcuenta[] = round($rowrecaudosp[0]);
+											$tablasinfo[] = 'Recaudos SP. N: '.$rowrecaudosp[2];
 											$porcentaje2 = $cx * 100 / $totalcx;
 											echo"
 											<script>
 												progres2 = '".round($porcentaje2)."';
 												callprogress2(progres2);
-												document.getElementById('titulosubproceso').innerHTML = 'Sin Recibo de Caja No: $rowsp[1] ($rowcta[0])';
+												document.getElementById('titulosubproceso').innerHTML = 'Recaudos SP. N: $rowrecaudosp[2] ($rowcta[0])';
 											</script>";
 											flush();
 											ob_flush();
@@ -1303,7 +1311,7 @@
 										<script>
 											document.getElementById('progreso2').style.display='none';
 											document.getElementById('titulosubproceso').innerHTML='';
-										</script>";*/
+										</script>";
 									}
 									$porcentaje = $c * 100 / $totalcli;
 									echo"
