@@ -1273,7 +1273,7 @@
 									{
 										$cx = 0;
 										$sqlrecaudosp = "
-										SELECT T2.valor, T2.fuente, T1.codigo_recaudo
+										SELECT T2.valor, T2.fuente, T1.codigo_recaudo, T2.producto_servicio
 										FROM srv_recaudo_factura AS T1
 										INNER JOIN srv_recaudo_factura_ppto	AS T2
 										ON T1.codigo_recaudo = T2.codigo_recaudo AND T2.cuenta = '$rowcta[0]'
@@ -1283,7 +1283,15 @@
 										while ($rowrecaudosp = mysqli_fetch_row($resrecaudosp)){
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
-											$varcpc[] = 'NO APLICA';
+										$resrecaudosp = mysqli_query($linkmulti, $sqlrecaudosp);
+										$resrecaudosp = mysqli_query($linkmulti, $sqlrecaudosp);
+										$resrecaudosp = mysqli_query($linkmulti, $sqlrecaudosp);
+										$resrecaudosp = mysqli_query($linkmulti, $sqlrecaudosp);
+											if($rowrecaudosp[3] != ''){
+												$varcpc[] = $rowrecaudosp[3];
+											}else{
+												$varcpc[] = 'NO APLICA';
+											}
 											$varnorma1[] = $rownormas[0];
 											$varnorma2[] = $rownormas[1];
 											$varnorma3[] = $rownormas[2];
