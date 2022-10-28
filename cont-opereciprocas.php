@@ -53,7 +53,22 @@
 			function validar(){document.form2.submit(); }
 			function validarchip(){document.form2.vchip.value=1;document.form2.submit();}
 			function next(){document.form2.pasos.value=parseFloat(document.form2.pasos.value)+1; document.form2.submit();}
-			function generar(){document.form2.genbal.value=1;document.form2.gbalance.value=0;document.form2.submit();}
+
+			function generar(){
+				let vigencia = document.form2.vigencias.value;
+				if(vigencia != ''){
+					let periodo = document.form2.periodos.value;
+					if(periodo != ''){
+						document.form2.genbal.value=1;document.form2.gbalance.value=0;document.form2.submit();
+					}else{
+						alert('Falta escoger periodo para generar reporte.');
+					}
+					
+				}else{
+					alert('Falta escoger la vigencia para generar reporte.');
+				}
+				//
+			}
 			function guardarbalance(){document.form2.gbalance.value=1;document.form2.submit();}
 			function guardarchip(){document.form2.gchip.value=1; document.form2.submit();}
 			function cargarotro(){document.form2.cargabal.value=1; document.form2.submit();}
