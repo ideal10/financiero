@@ -622,12 +622,12 @@
 											$vartercerochip[] = 1;
 											$varpolpublicas[] = '';
 											if($rowsinreccaja[4] == "SSF"){
-												$valrecactualscf[] = round($rowsp[0]);
+												$valrecactualscf[] = round($rowsinreccaja[0]);
 												$valrecactualccf[] = 0;
 											}
 											else{
 												$valrecactualscf[] = 0;
-												$valrecactualccf[] = round($rowsp[0]);
+												$valrecactualccf[] = round($rowsinreccaja[0]);
 											}
 											$valrecanteriorscf[] = 0;
 											$valrecanteriorccf[] = 0;
