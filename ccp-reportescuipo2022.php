@@ -113,14 +113,31 @@
 				},'json');
 			}
 			function cargararchivo(){
-				/*
-				$_POST['reporte']
-
-				document.form2.action="hum-liquidarnominaexcel.php";
-				document.form2.target="_BLANK";
-				document.form2.submit(); 
-				document.form2.action="";
-				document.form2.target="";*/
+				let numinforme = document.form2.reporte.value;
+				if(numinforme != -1){
+					let nominforme = '';
+					let extarchivo = '';
+					let tentidad = document.form2.tipoentidad.value;
+					if (tentidad == ''){tentidad = 'EG';}
+					if(tentidad == 'EG'){
+						extarchivo = '.txt'
+					}else{
+						extarchivo = 'b.txt'
+					}
+					switch (numinforme){
+						case "1":	nominforme = "A_PROGRAMACION_DE_INGRESOS";break;
+						case "2":	nominforme = "B_EJECUCION_DE_INGRESOS";break;
+						case "3":	nominforme = "C_PROGRAMACION_DE_GASTOS";break;
+						case "4":	nominforme = "D_EJECUCION_DE_GASTOS";break;
+						case "5":	nominforme = "E_ID_SECCIONES_PRESUPUESTALES_ADICIONALES";break;
+					}
+					let nomarchivo = "descargartxt.php?id=" + nominforme + extarchivo + "&dire=archivos";
+					document.form2.action = nomarchivo;
+					document.form2.target = "_BLANK";
+					document.form2.submit(); 
+					document.form2.action = "";
+					document.form2.target = "";
+				}
 			}
 		</script>
 		<?php
@@ -197,9 +214,7 @@
 					<img src="imagenes/guardad.png" title="Guardar" class="mgbt1"><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit()" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/print.png" title="imprimir" onClick="pdf()" class="mgbt">
 					<a href="<?php echo "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv"; ?>"
 							target="_blank" class="mgbt"><img src="imagenes/csv.png" title="cs"></a>
-					<a href="descargartxt.php?id=<?php echo $informes[$_POST['reporte']] . ".txt"; ?>&dire=archivos" target="_blank" class="mgbt"><img src="imagenes/contraloria.png" title="contraloria"></a>
-					<a href="descargartxt.php?id=<?php echo $informes[$_POST['reporte']] . "b.txt"; ?>&dire=archivos" target="_blank" class="mgbt"><img src="imagenes/contraloria.png" title="Sin Fuente CUIPO"></a>
-					
+					<img src="imagenes/contraloria.png" onclick="cargararchivo()" title="Archivo Contraloria" class="mgbt1">
 				</td>
 			</tr>
 		</table>
@@ -1257,7 +1272,7 @@
 									//RECAUDOSP
 									{
 										$cx = 0;
-										$sqlrecaudosp= "
+										$sqlrecaudosp = "
 										SELECT T2.valor, T2.fuente, T1.codigo_recaudo
 										FROM srv_recaudo_factura AS T1
 										INNER JOIN srv_recaudo_factura_ppto	AS T2
