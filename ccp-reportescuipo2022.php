@@ -1130,8 +1130,8 @@
 												$varfuentes[] = 'NO APLICA';
 												$varfuentes2[] = 'NO APLICA';
 											}
-											$varfuentes[] = 'NO APLICA';
-											$varfuentes2[] = 'NO APLICA';
+											/* $varfuentes[] = 'NO APLICA';
+											$varfuentes2[] = 'NO APLICA'; */
 											$vartercerochip[] = 1;
 											$varpolpublicas[] = '';
 											$valrecactualscf[] = 0;
