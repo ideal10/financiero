@@ -24,6 +24,9 @@
 		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+
 		<style>
 			input[type=number]::-webkit-inner-spin-button,
 			input[type=number]::-webkit-outer-spin-button { 
@@ -53,8 +56,6 @@
                 text-align: center !important;
             }
 		</style>
-		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
-		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
 	</head>
 	<body>
 		<header>
@@ -204,16 +205,12 @@
                                         <td class="cerrar" style="width:4%" onClick="location.href='inve-principal.php'">Cerrar</td>
                                     </tr>
 
-                                    <tr>
-                                        <td class="tamano01" style="width: 8%;">Cantidad articulos:</td>
-                                        <td style="width: 10%;">
-                                            <input type="" type="number" v-model="cantidadArticulos" style="width: 100%; height: 30px; text-align:center;">
-                                        </td>
-
-                                        <td colspan="2" style="padding-bottom:0px">
-                                            <em class="botonflechaverde" v-on:click="agregarArticulos">Crear campos</em>
-                                        </td>
-                                    </tr>
+									<tr>
+										<td class="tamano01" style="width: 8%;">Seleccionar archivo:</td>
+										<td>
+											<input type="file" id="archivoExcel" @change="subirExcel">
+										</td>
+									</tr>
                                 </table>
 
                                 <div class='subpantalla' style='height:60vh; width:99.2%; margin-top:0px; overflow:hidden'>
@@ -228,21 +225,21 @@
                                         </thead>
                                         <tbody>
                                             <tr v-for="(detalle, index) in detalleArticulo" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
-                                                <td style="width:15%; font: 120% sans-serif; padding-left:5px; text-align:center;">
-                                                    <input type="text" v-model="codigoArticulo[index]" style="text-align: center; width: 95%;">
-                                                </td>
+												<td style="width:15%; font: 120% sans-serif; padding-left:5px; text-align:center;">
+													{{ detalle[0] }}
+												</td>
 
-                                                <td style="font: 120% sans-serif; padding-left:5px; text-align:center;">
-                                                    <input type="text" v-model="nombreArticulo[index]" style="text-align: center; width: 95%;">
-                                                </td>
+												<td style="font: 120% sans-serif; padding-left:5px; text-align:left;">
+													{{ detalle[1] }}
+												</td>
 
-                                                <td style="width:5%; font: 120% sans-serif; padding-left:5px; text-align:center;">
-                                                    <input type="number" v-model="cantidadArticulo[index]" style="text-align: center; width: 95%;">
-                                                </td>
+												<td style="width:5%; font: 120% sans-serif; padding-left:5px; text-align:right;">
+													{{ detalle[2] }}
+												</td>
 
-                                                <td style="width:15%; font: 120% sans-serif; padding-left:5px; text-align:center;">
-                                                    <input type="number" v-model="valorArticulo[index]" style="text-align: center; width: 95%;">
-                                                </td>
+												<td style="width:15%; font: 120% sans-serif; padding-left:5px; text-align:right;">
+													{{ formatonumero(detalle[3]) }}
+												</td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -386,7 +383,8 @@
 				</article>
 			</section>
 		</form>
-        
+
+		<script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
 		<script src="almacen/EntradaServicio/crear/inve-crearEntradaServicio.js?"></script>

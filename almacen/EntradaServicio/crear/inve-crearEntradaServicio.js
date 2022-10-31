@@ -32,11 +32,6 @@ var app = new Vue({
         tercero: '',
 
         //articulos
-        cantidadArticulos: 0,
-        codigoArticulo: [],
-        nombreArticulo: [],
-        cantidadArticulo: [],
-        valorArticulo: [],
         detalleArticulo: [],
     },
 
@@ -236,17 +231,13 @@ var app = new Vue({
             }
         },
 
-        agregarArticulos: function() {
+        subirExcel: function() {
+            
+            const input = document.getElementById("archivoExcel");
+            readXlsxFile(input.files[0]).then((rows) => {
 
-            var data = [];
-            var cantidad = parseInt(this.cantidadArticulos);
-
-            for (let i = 0; i < cantidad; i++) {
-
-                var nombre = "cod"+i;
-                this.detalleArticulo.push(nombre);
-                this.detalleArticulo[nombre] = [0,1,2,3];
-            }
+                this.detalleArticulo = rows;
+            })
         },
 
         guardar: function() {
@@ -281,13 +272,15 @@ var app = new Vue({
                                 formData.append('cuentaDebito[]', this.cuentaDebito[i]);   
                                 formData.append('valorEntrada[]', this.valorEntrada[i]);    
                             }
-                            
-                            for (let j = 0; j <= this.codigoArticulo.length-1; j++) {
 
-                                formData.append('codigoArticulo[]', this.codigoArticulo[j]);   
-                                formData.append('nombreArticulo[]', this.nombreArticulo[j]);   
-                                formData.append('cantidadArticulo[]', this.cantidadArticulo[j]);   
-                                formData.append('valorArticulo[]', this.valorArticulo[j]);  
+                            for(let i=0; i <= this.detalleArticulo.length-1; i++)
+                            {
+                                const val = Object.values(this.detalleArticulo[i]).length;
+
+                                for(let x = 0; x <= val; x++) {
+
+                                    formData.append("detalleArticulo["+i+"][]", Object.values(this.detalleArticulo[i])[x]);
+                                } 
                             }
 
                             formData.append("rp", this.rp);

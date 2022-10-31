@@ -309,13 +309,18 @@ use Illuminate\Contracts\Auth\Guard;
             mysqli_query($linkbd, $sqlComprobanteDet);
         }
 
-        for ($i=0; $i < count($_POST['codigoArticulo']); $i++) { 
+        for ($i=0; $i < count($_POST['detalleArticulo']); $i++) { 
             
-            if ($_POST['codigoArticulo'][$i] != '' && $_POST['nombreArticulo'][$i] != '') {
+            $codigo = $_POST['detalleArticulo'][$i][0];
+            $nombre = $_POST['detalleArticulo'][$i][1];
+            $cantidad = $_POST['detalleArticulo'][$i][2];
+            $valor = $_POST['detalleArticulo'][$i][3];
+
+            if ($codigo != '' && $nombre != '' && $cantidad != '' && $valor != '') {
 
                 $consecutivoDet3 = selconsecutivo('alm_entrada_servicio_articulos', 'id');
 
-                $sqlArticulos = "INSERT INTO alm_entrada_servicio_articulos VALUES ($consecutivoDet3, $consecutivo, '".$_POST["codigoArticulo"][$i]."', '".$_POST["nombreArticulo"][$i]."', '".$_POST["cantidadArticulo"][$i]."', '".$_POST["valorArticulo"][$i]."')";
+                $sqlArticulos = "INSERT INTO alm_entrada_servicio_articulos VALUES ($consecutivoDet3, $consecutivo, '$codigo', '$nombre', $cantidad, $valor)";
                 mysqli_query($linkbd, $sqlArticulos);
             }
         }
