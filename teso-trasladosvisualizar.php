@@ -15,10 +15,14 @@
 	<head>
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
-		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
-		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<link href="favicon.ico" rel="shortcut icon"/>
+		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
@@ -84,8 +88,7 @@
 				codig = parseFloat(codig)+1;
 				if(codig <= maxim){location.href = "teso-trasladosvisualizar.php?idr=" + codig + "&dc=" + codig;}
 			}
-			function iratras()
-			{
+			function iratras(){
 				let codig  = document.form2.idcomp.value;
 				let scrtop = document.form2.scrtop.value;
 				location.href = "teso-buscatraslados.php?idr=" + codig + "&scrtop=" + scrtop;
@@ -117,8 +120,7 @@
 				</div>
 		</div>
 		<?php
-			if(!$_POST['oculto'])
-			{
+			if(!$_POST['oculto']){
 				$_POST['idcomp'] = $_GET['idr'];
 				$_POST['scrtop'] = $_GET['scrtop'];
 				$sqltt = "SELECT codigo FROM redglobal WHERE tipo = 'IN'";
@@ -163,8 +165,7 @@
 				$linkmulti -> set_charset("utf8");
 				$sqlr = "SELECT tipo_traslado, destino_ext, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor FROM tesotraslados WHERE id_trasladocab = '".$_POST['idcomp']."'";
 				$res = mysqli_query($linkbd,$sqlr);
-				while ($row = mysqli_fetch_row($res))
-				{
+				while ($row = mysqli_fetch_row($res)){
 					$_POST['dtipotraslado'][] = $row[0];
 					$_POST['ddestino'][] = $row[1];
 					$sqldest = "SELECT nombre, base FROM redglobal WHERE codigo = '$row[1]'";
@@ -185,27 +186,35 @@
 					$_POST['dnbancos'][] = $rowcuen1[0];
 					$_POST['dccs2'][] = $row[6];
 					$sqlcc2 = "SELECT nombre FROM centrocosto WHERE estado = 'S' AND id_cc = '$row[6]'";
-					if($row[1]!=''){$rescc2 = mysqli_query($linkmulti,$sqlcc2);}
-					else {$rescc2 = mysqli_query($linkbd,$sqlcc2);}
+					if($row[1]!=''){
+						$rescc2 = mysqli_query($linkmulti,$sqlcc2);
+					}else{
+						$rescc2 = mysqli_query($linkbd,$sqlcc2);
+					}
 					$rowcc2 = mysqli_fetch_row($rescc2);
 					$_POST['dccnombre2'][] = $rowcc2[0];
 					$_POST['dcbs2'][] = $row[7];
 					$sqlcuen2 = "SELECT razonsocial FROM terceros AS T2 WHERE T2.cedulanit = '$row[8]'";
-					if($row[1]!=''){$rescuen2 = mysqli_query($linkmulti,$sqlcuen2);}
-					else {$rescuen2 = mysqli_query($linkbd,$sqlcuen2);}
+					if($row[1]!=''){
+						$rescuen2 = mysqli_query($linkmulti,$sqlcuen2);
+					}else{
+						$rescuen2 = mysqli_query($linkbd,$sqlcuen2);
+					}
 					$rowcuen2 = mysqli_fetch_row($rescuen2);
 					$_POST['dnbancos2'][] = $rowcuen2[0];
 					$_POST['dvalores'][] = $row[9];
 				}
-				if($_POST['dorigen'] != '')
-				{
-					if($unidadlocal == $_POST['dorigen']){$imagentipo = "<img src='imagenes/salida01.gif' style='height:30px;'>";}
-					else {$imagentipo = "<img src='imagenes/entrada01.gif' style='height:30px;'>";}
+				if($_POST['dorigen'] != ''){
+					if($unidadlocal == $_POST['dorigen']){
+						$imagentipo = "<img src='imagenes/salida01.gif' style='height:30px;'>";
+					}else{
+						$imagentipo = "<img src='imagenes/entrada01.gif' style='height:30px;'>";
+					}
+				}else{
+					$imagentipo = '';
 				}
-				else {$imagentipo = '';}
-				
 			}
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 			$_POST['vigencia'] = $fecha[3];
 			$linkmulti = conectar_Multi($_POST['baseorigen']);
 			$linkmulti -> set_charset("utf8");
@@ -264,10 +273,8 @@
 						$_POST['totalc'] = 0;
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
-						for ($x = 0; $x < count($_POST['dtipotraslado']); $x++)
-						{
-							switch($_POST['dtipotraslado'][$x])
-							{
+						for ($x = 0; $x < count($_POST['dtipotraslado']); $x++){
+							switch($_POST['dtipotraslado'][$x]){
 								case "INT": 
 									$tipotraslado = 'Interno';
 									$nomorigen = $_POST['dorigen']." - ".$_POST['norigen'];
