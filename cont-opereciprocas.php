@@ -263,6 +263,14 @@
 				//echo "$_POST[genbal]";
   				//**** para sacar la consulta del balance se necesitan estos datos ********
   				//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
+
+				$bases = [];
+				$sqlrBases = "SELECT base FROM redglobal";
+				$resBases = mysqli_query($linkbd_v7, $sqlrBases);
+				while($rowBases = mysqli_fetch_row($resBases)){
+					array_push($bases, $rowBases[0]);
+				}
+				
 				$niveles=array();
 				if($_POST['genbal']==1 && $_POST['gbalance']==0 )
 				{
