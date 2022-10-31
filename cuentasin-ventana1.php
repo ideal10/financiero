@@ -1,10 +1,10 @@
 <!--V 1000 17/12/16 -->
 <?php
-	require"comun.inc";
-  	require"funciones.inc";
-  	session_start();
-  	$linkbd=conectar_bd();  
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	require "comun.inc";
+  	require "funciones.inc";
+  	session_start();  
+	$linkbd_v7 = conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	header("Content-Type: text/html;charset=iso-8859-1");
 	date_default_timezone_set("America/Bogota");
@@ -73,12 +73,12 @@
                         //$sqlr="SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar'  AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  '%' ) WHERE cn1.tipo='Mayor' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar') AS tabla where LENGTH(cuenta) <= 6 $cond ORDER BY 1";
 
 						$sqlr = "SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE LENGTH(cuenta) <= 6 $cond ORDER BY cuenta ASC";
-                        $resp = mysql_query($sqlr,$linkbd);
-                        $ntr = mysql_num_rows($resp);
+                        $resp = mysqli_query($linkbd_v7, $sqlr);
+                        $ntr = mysqli_num_rows($resp);
                         $i=1;
                         $co='saludo1a';
                         $co2='saludo2';
-                        while ($r =mysql_fetch_row($resp)) 
+                        while ($r =mysqli_fetch_row($resp)) 
                         {
                             if(strlen($r[0]) == 6) {
 
