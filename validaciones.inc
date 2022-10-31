@@ -2,14 +2,11 @@
 //**validacion signos cuentas ccontables chip
 function cuenta_colocar_signo($cuenta)
 {
- 	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	 die("no se puede conectar");
-	 if(!mysql_select_db($datin[0]))
-	 die("no se puede seleccionar bd");
-	 $sqlr="Select naturaleza from cuentasnicsp where cuenta='$cuenta'";
-	 $res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res))
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	$sqlr="Select naturaleza from cuentasnicsp where cuenta='$cuenta'";
+	$res=mysqli_query($linkbd, $sqlr);
+	while($r=mysqli_fetch_row($res))
 	{
 		$inicial=substr($cuenta,0,1);	
 		$nat=$r[0];

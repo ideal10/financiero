@@ -91,7 +91,9 @@
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 					<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"></a>
-					<?php if($_POST['gchip']=='1'){?><a href="<?php echo "archivos/".$_SESSION['usuario']."chip-$_POST[periodo].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="csv"></a><a href="descargartxt.php?id=SALDOS_Y_MOVIMIENTOS.txt&dire=archivos" target="_blank" class="mgbt"><img src="imagenes/cgn.png" style="width: 40px; height: 40px;" title="contraloria general de la nacion"></a><?php } ?>
+					<?php if($_POST['gchip']=='1'){?><a href="<?php echo "archivos/".$_SESSION['usuario']."chip-$_POST[periodo].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="csv"></a>
+					
+					<a href="descargartxt.php?id=SALDOS_Y_MOVIMIENTOS.txt&dire=archivos" target="_blank" class="mgbt"><img src="imagenes/cgn.png" style="width: 40px; height: 40px;" title="contraloria general de la nacion"></a><?php } ?>
 					<a href="cont-gestioninformecgr.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
          	</tr>
@@ -682,16 +684,16 @@
 						echo "<tr class='$co'>
 							<td colspan='2'>
 							</td>
-							<td class='$co' align='right'>".number_format($_POST[tsaldoant],2,".",",")."
+							<td class='$co' align='right'>".number_format($_POST['tsaldoant'],2,".",",")."
 								<input type='hidden' name='tsaldoant' value= '$_POST[tsaldoant]'>
 							</td>
-							<td class='$co' align='right'>".number_format($_POST[tdebito],2,".",",")."
+							<td class='$co' align='right'>".number_format($_POST['tdebito'],2,".",",")."
 								<input type='hidden' name='tdebito' value= '$_POST[tdebito]'>
 							</td>
-							<td class='$co' align='right'>".number_format($_POST[tcredito],2,".",",")."
+							<td class='$co' align='right'>".number_format($_POST['tcredito'],2,".",",")."
 								<input type='hidden' name='tcredito' value= '$_POST[tcredito]'>
 							</td>
-							<td class='$co' align='right'>".number_format($_POST[tsaldofinal],2,".",",")."
+							<td class='$co' align='right'>".number_format($_POST['tsaldofinal'],2,".",",")."
 								<input type='hidden' name='tsaldofinal' value= '$_POST[tsaldofinal]'>
 							</td>
 							</tr>";  
