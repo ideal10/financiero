@@ -1166,7 +1166,7 @@
 					$totaldeb=0;
 					$totalcred=0;
 					$totalsalfin=0;	  	  
-					$sqlrc="select distinct cuenta, sum(saldoinicial),sum(debitos), sum(creditos), sum(saldofinal), id_entidad from chipcarga_det where vigencia=$_POST[vigencias] and periodo=$_POST[periodo] group by cuenta";
+					$sqlrc="select distinct cuenta, sum(saldoinicial),sum(debitos), sum(creditos), sum(saldofinal), id_entidad from chipcarga_det where vigencia=$_POST[vigencias] and periodo=$_POST[periodo] group by cuenta, id_entidad";
 					$resc=mysqli_query($linkbd_v7, $sqlrc);
 					$co='saludo1a';
 					$co2='saludo2';
