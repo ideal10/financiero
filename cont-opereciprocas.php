@@ -1,33 +1,27 @@
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
 	ini_set('max_execution_time',3600);
 	require "comun.inc";
 	require "funciones.inc";
 	require "validaciones.inc";
 
 	session_start();
-	
-	$linkbd=conectar_bd();	
-
 	$linkbd_v7 = conectar_v7();
-
-	$linkbd_concejo_v7 = conectar_concejo_V7();
-
-	$linkbd_personeria_v7 = conectar_personeria_V7();
-
-	$linkbd_servicios_v7 = conectar_servicios_V7();
-
-	$linkbd_regalias_v7 = conectar_regalias_V7();
+	$linkbd_v7 -> set_charset("utf8");
 
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/calendario.js"></script>
@@ -93,7 +87,6 @@
 				}	
 			}
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<div class="loading" id="divcarga"><span>Cargando...</span></div>
@@ -311,13 +304,26 @@
 							$_POST['fecha']='01'.'/'.$mes1.'/'.$_POST['vigencias'];
 							$_POST['fecha2']=intval(date("t",$mes2)).'/'.$mes2.'/'.$_POST['vigencias'];	
 							//echo "Fechas:".$_POST[fecha].'  '.$_POST[fecha2];	
-							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
-							$fechaf1=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'],$fecha);
-							$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+							/* ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+							$fechaf1=$fecha[3]."-".$fecha[2]."-".$fecha[1]; */
+
+							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
+							$fechaf1 = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+
+
+							/* ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'],$fecha);
+							$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1]; */
+
+							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'], $fecha);
+							$fechaf2 = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+
 							//echo "Fechas2:".$fechaf1.'  '.$fechaf2;	
-							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
-							$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+							/* ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+							$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1]; */
+
+							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
+							$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+
 							$fechafa2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
 							$f1=$fechafa2;	
 							$f2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);	
@@ -392,8 +398,21 @@
 								$pctasb["$row[0]"][4]=$row[3];
 							} */
 
+							foreach($bases as $base){
+
+								$linkmulti = conectar_Multi($base);
+								$linkmulti -> set_charset("utf8");
+								$res = mysqli_query($linkmulti, $sqlr3);
+								while ($row =mysqli_fetch_row($res)){
+									$pctasb["$row[0]"][0]=$row[0];
+									$pctasb["$row[0]"][2]+=$row[1];
+									$pctasb["$row[0]"][3]+=$row[2];
+									$pctasb["$row[0]"][4]=$row[3];
+								}
+							}
+
 							//centrtal
-							$res = mysqli_query($linkbd_v7, $sqlr3);
+							/* $res = mysqli_query($linkbd_v7, $sqlr3);
 							while ($row =mysqli_fetch_row($res)) 
 							{
 								$pctasb["$row[0]"][0]=$row[0];
@@ -440,7 +459,7 @@
 								$pctasb["$row[0]"][2]+=$row[1];
 								$pctasb["$row[0]"][3]+=$row[2];
 								$pctasb["$row[0]"][4]=$row[3];
-							}
+							} */
 							
 							//**** SALDO INICIAL ***
 							$sqlr3="SELECT DISTINCT
@@ -469,8 +488,20 @@
 								$pctasb["$row[0]"][4]=$row[2];
 							} */
 
+							foreach($bases as $base){
+
+								$linkmulti = conectar_Multi($base);
+								$linkmulti -> set_charset("utf8");
+								$res = mysqli_query($linkmulti, $sqlr3);
+								while ($row =mysqli_fetch_row($res)){
+									$pctasb["$row[0]"][0]=$row[0];
+									$pctasb["$row[0]"][1]+=$row[1];
+									$pctasb["$row[0]"][4]=$row[2];
+								}
+							}
+
 							//centrtal
-							$res = mysqli_query($linkbd_v7, $sqlr3);
+							/* $res = mysqli_query($linkbd_v7, $sqlr3);
 							while ($row =mysqli_fetch_row($res)) 
 							{
 								$pctasb["$row[0]"][0]=$row[0];
@@ -510,7 +541,7 @@
 								$pctasb["$row[0]"][0]=$row[0];
 								$pctasb["$row[0]"][1]+=$row[1];
 								$pctasb["$row[0]"][4]=$row[2];
-							}
+							} */
 	
 							//*******MOVIMIENTOS PREVIOS PERIODO
 							if($fechafa2>='2018-01-01')
@@ -549,8 +580,20 @@
 									$pctasb["$row[0]"][4]=$row[2];
 								} */ 
 
+								foreach($bases as $base){
+
+									$linkmulti = conectar_Multi($base);
+									$linkmulti -> set_charset("utf8");
+									$res = mysqli_query($linkmulti, $sqlr3);
+									while ($row =mysqli_fetch_row($res)){
+										$pctasb["$row[0]"][0]=$row[0];
+										$pctasb["$row[0]"][1]+=$row[1]; 
+										$pctasb["$row[0]"][4]=$row[2];
+									}
+								}
+
 								//centrtal
-								$res = mysqli_query($linkbd_v7, $sqlr3);
+								/* $res = mysqli_query($linkbd_v7, $sqlr3);
 								while ($row =mysqli_fetch_row($res)) 
 								{
 									$pctasb["$row[0]"][0]=$row[0];
@@ -589,7 +632,7 @@
 									$pctasb["$row[0]"][0]=$row[0];
 									$pctasb["$row[0]"][1]+=$row[1]; 
 									$pctasb["$row[0]"][4]=$row[2];
-								}
+								} */
 							} 
 	
 							//MOVIMIENTOS DEL COMPROBANTE 100 Y 101
@@ -649,13 +692,13 @@
 							fputs($Descriptor1,"CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
 							$co='saludo1a';
 							$co2='saludo2';
-							while($row=mysql_fetch_row($res))
+							while($row=mysqli_fetch_row($res))
 							{
 								if(strlen($row[1])==6)
 								{
 									$sqlrchip="select count(*) from chipcuentas where cuenta=$row[1]";
-									$reschip=mysql_query($sqlrchip,$linkbd);
-									$rowchip=mysql_fetch_row($reschip);
+									$reschip=mysqli_query($linkbd_v7, $sqlrchip);
+									$rowchip=mysqli_fetch_row($reschip);
 									if($rowchip[0]==0)
 									{
 										$cuentachipno[]=$row[1];
@@ -755,13 +798,25 @@
 							$_POST['fecha']='01'.'/'.$mes1.'/'.$_POST['vigencias'];
 							$_POST['fecha2']=intval(date("t",$mes2)).'/'.$mes2.'/'.$_POST['vigencias'];	
 							//echo "Fechas:".$_POST[fecha].'  '.$_POST[fecha2];	
-							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
-							$fechaf1=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'],$fecha);
-							$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+							/* ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+							$fechaf1=$fecha[3]."-".$fecha[2]."-".$fecha[1]; */
+
+							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
+							$fechaf1 = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+
+							/* ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'],$fecha);
+							$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1]; */
+
+							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'], $fecha);
+							$fechaf2 = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+
 							//echo "Fechas2:".$fechaf1.'  '.$fechaf2;	
-							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
-							$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+							/* ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+							$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1]; */
+
+							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
+							$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+
 							$fechafa2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
 							$f1=$fechafa2;	
 							$f2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);	
@@ -837,8 +892,28 @@
 									$pctasb["$row[0]"][4]=$row[3];
 								} */
 
+								foreach($bases as $base){
+
+									$linkmulti = conectar_Multi($base);
+									$linkmulti -> set_charset("utf8");
+									$res = mysqli_query($linkmulti, $sqlr3);
+									while ($row =mysqli_fetch_row($res)){
+										$pctasb["$row[0]"][0]=$row[0];
+
+										if($rowM[2] > 0){
+											$pctasb["$row[0]"][2]=$rowM[2];
+											$pctasb["$row[0]"][3]=0;
+										}else{
+											$pctasb["$row[0]"][2]+=$row[1];
+											$pctasb["$row[0]"][3]+=$row[2];
+										}
+
+										$pctasb["$row[0]"][4]=$rowM[1];
+									}
+								}
+
 								//centrtal
-								$res = mysqli_query($linkbd_v7, $sqlr3);
+								/* $res = mysqli_query($linkbd_v7, $sqlr3);
 								while ($row =mysqli_fetch_row($res)) 
 								{
 									$pctasb["$row[0]"][0]=$row[0];
@@ -922,7 +997,7 @@
 									}
 
 									$pctasb["$row[0]"][4]=$rowM[1];
-								}
+								} */
 
 								//**** SALDO INICIAL ***
 								$sqlr3="SELECT DISTINCT
@@ -951,8 +1026,26 @@
 									$pctasb["$row[0]"][4]=$row[2];
 								} */
 
+								foreach($bases as $base){
+
+									$linkmulti = conectar_Multi($base);
+									$linkmulti -> set_charset("utf8");
+									$res = mysqli_query($linkmulti, $sqlr3);
+									while ($row =mysqli_fetch_row($res)){
+										$pctasb["$row[0]"][0]=$row[0];
+
+										if($rowM[2] == 0){
+											$pctasb["$row[0]"][1]+=$row[1];
+										}else{
+											$pctasb["$row[0]"][2]=$rowM[2];
+										}
+
+										$pctasb["$row[0]"][4]=$rowM[1];
+									}
+								}
+
 								//centrtal
-								$res = mysqli_query($linkbd_v7, $sqlr3);
+								/* $res = mysqli_query($linkbd_v7, $sqlr3);
 								while ($row =mysqli_fetch_row($res)) 
 								{
 									$pctasb["$row[0]"][0]=$row[0];
@@ -1023,7 +1116,7 @@
 									}
 
 									$pctasb["$row[0]"][4]=$rowM[1];
-								}
+								} */
 		
 								//*******MOVIMIENTOS PREVIOS PERIODO
 								
@@ -1062,8 +1155,26 @@
 										$pctasb["$row[0]"][4]=$row[2];
 									}  */
 
+									foreach($bases as $base){
+
+										$linkmulti = conectar_Multi($base);
+										$linkmulti -> set_charset("utf8");
+										$res = mysqli_query($linkmulti, $sqlr3);
+										while ($row =mysqli_fetch_row($res)){
+											$pctasb["$row[0]"][0]=$row[0];
+	
+											if($rowM[2] == 0){
+												$pctasb["$row[0]"][1]+=$row[1];
+											}else{
+												$pctasb["$row[0]"][2]=$rowM[2];
+											}
+	
+											$pctasb["$row[0]"][4]=$rowM[1];
+										}
+									}
+
 									//centrtal
-									$res = mysqli_query($linkbd_v7, $sqlr3);
+									/* $res = mysqli_query($linkbd_v7, $sqlr3);
 									while ($row =mysqli_fetch_row($res)) 
 									{
 										$pctasb["$row[0]"][0]=$row[0];
@@ -1132,7 +1243,7 @@
 										}
 										 
 										$pctasb["$row[0]"][4]=$rowM[1];
-									}
+									} */
 								} 
 							}
 							//MOVIMIENTOS DEL COMPROBANTE 100 Y 101
