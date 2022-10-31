@@ -3151,13 +3151,13 @@ function cuadro_titulos()
 		$ttcolor2=$row[2];
 		$sqlr1="SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPOS_DE_LETRA' AND valor_inicial='$row[3]'";
 		$row1 =mysqli_fetch_row(mysqli_query($conexion,$sqlr1));
-		$ttletra1= $row1[0];
+		@$ttletra1= $row1[0];
 		$ttflle01=$row[4];
 		$ttle01="$row[5]%";
 		$ttcolorl1=$row[6];
 		$sqlr1="SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPOS_DE_LETRA' AND valor_inicial='$row[7]'";
 		$row1 =mysqli_fetch_row(mysqli_query($conexion,$sqlr1));
-		$ttletra2= $row1[0];
+		@$ttletra2= $row1[0];
 		$ttflle02=$row[8];
 		$ttle02="$row[9]%";
 		$ttcolorl2=$row[10];
