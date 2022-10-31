@@ -1,18 +1,25 @@
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
 	require "comun.inc";
-	require"funciones.inc";
+	require "funciones.inc";
+
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
+	$linkbd_v7 = conectar_v7();
+	$linkbd_v7 -> set_charset("utf8");
+	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SieS</title>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: Ideal 10</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
@@ -42,24 +49,22 @@
 				alert("Se elimino con exito");
 				document.form2.submit();
 			}
-		</script> 
-		<?php titlepag();?>
+		</script>
 	</head>
 	<body >
   	<form action="" method="post" name="form2">
 	<input type="hidden" name="oculto" id="oculto" value="1"/>
 	<input type="hidden" name="guardo" id="guardo" value="1"/>
 		<?php 
-		$linkbd=conectar_bd();	
-		$_POST[periodo]=$_GET[periodo1];
-		$num_cuenta=$_GET[cuenta];
-		$saldo=$_GET[saldo];
+		$_POST['periodo']=$_GET['periodo1'];
+		$num_cuenta=$_GET['cuenta'];
+		$saldo=$_GET['saldo'];
 		$saldo1=round($saldo,2);
-		$vigencia=vigencia_usuarios($_SESSION[cedulausu]);
+		$vigencia=vigencia_usuarios($_SESSION['cedulausu']);
 		$sql="SELECT notas FROM conta_notas WHERE vigencia='$vigencia' AND cuenta='$num_cuenta' AND periodo='$_POST[periodo]'";
-		$resp=mysql_query($sql,$linkbd);
-		$row=mysql_fetch_row($resp);
-		$_POST[nota1]=$row[0];
+		$resp=mysqli_query($linkbd_v7, $sql);
+		$row=mysqli_fetch_row($resp);
+		$_POST['nota1']=$row[0];
 		
 		//$_POST[guardo]=1;
 		
@@ -79,7 +84,7 @@
 					<td>
 						
 						<?php echo "<textarea name='texta' id='texta' rows='24' cols='120' >$_POST[nota1]</textarea>";?>
-						<input type="hidden" name="nota1" id="nota1" value="<?php echo $_POST[nota1]?>">
+						<input type="hidden" name="nota1" id="nota1" value="<?php echo $_POST['nota1']?>">
 						
 					</td>
 				</tr>
@@ -87,7 +92,7 @@
 					<td><input type="button" value="Guardar" onClick="guardar()">
 					<input type="button" value="Limpiar" onClick="limpiar()">
 					<?php
-						if($_POST[guardo]=='3')
+						if($_POST['guardo']=='3')
 							echo "Se almaceno la nota con exito";
 					?>
 					
@@ -98,21 +103,21 @@
 			</table>
 			
 		</div>
-		<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
+		<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
 		<?php
-		if($_POST[oculto]=='2'){
+		if($_POST['oculto']=='2'){
 			$sqlr1="SELECT *FROM conta_notas WHERE vigencia='$vigencia' AND cuenta='$num_cuenta' AND periodo='$_POST[periodo]'";
-			$res1=mysql_query($sqlr1,$linkbd);
-			$row1=mysql_fetch_row($res1);
+			$res1=mysqli_query($linkbd_v7, $sqlr1);
+			$row1=mysqli_fetch_row($res1);
 			if($row1[0]!='')
 			{
 				$sqlr="UPDATE conta_notas SET notas='$_POST[texta]', saldofinal='".$saldo1."' WHERE vigencia='$vigencia' AND cuenta='$num_cuenta' AND periodo='$_POST[periodo]'";
-				mysql_query($sqlr,$linkbd);
+				mysqli_query($linkbd_v7, $sqlr);
 				echo "<script> funcionmensaje2();</script>";
 			}
 			else
 			{
-				if($_POST[texta]!='')
+				if($_POST['texta']!='')
 				{
 					$date=getdate();
 					$h=$date["hours"];
@@ -124,21 +129,18 @@
 					$fechaf=$ano."-".$mes."-".$dia;
 					
 					$sqlr="insert into conta_notas (hora,fecha,usuario,modulo,vigencia,periodo,cuenta,notas,saldofinal) values('$hora','$fechaf','".$_SESSION["usuario"]."','conta','$vigencia','$_POST[periodo]','$num_cuenta','$_POST[texta]','".$saldo1."')";
-					mysql_query($sqlr,$linkbd);
+					mysqli_query($linkbd_v7, $sqlr);
 					echo "<script> funcionmensaje();</script>";
 				}
 			}
 			
 			
 		}
-		if($_POST[oculto]=='3'){
+		if($_POST['oculto']=='3'){
 			$sqlr="delete from conta_notas where vigencia='$vigencia' AND cuenta='$num_cuenta' AND periodo='$_POST[periodo]' AND modulo='conta'";
-			mysql_query($sqlr,$linkbd);
+			mysqli_query($linkbd_v7, $sqlr);
 			echo "<script> funcionmensaje1();</script>";
 		}
-		
-		
-		
 		?>
 </form>
 </body>

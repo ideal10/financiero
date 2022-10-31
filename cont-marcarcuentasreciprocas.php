@@ -72,14 +72,6 @@
 				{
 					document.getElementById('ventana2').src="cun-ventana01.php?objeto=tercero&nobjeto=ntercero";
 				}
-				else if(v==3)
-				{
-					document.getElementById('ventana2').src="cuentas-ventana3.php?fecha="+document.form2.fecha1.value;
-				}
-				else if(v==4)
-				{
-					document.getElementById('ventana2').src="cuentas-ventana4.php?fecha="+document.form2.fecha1.value;
-				}
 			}
 		}
 
