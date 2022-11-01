@@ -315,14 +315,14 @@
 
 							$estadoMedidor = 0;
 
-							$sqlMedidor = "SELECT id_medidor FROM srvasignacion_servicio WHERE id_cliente = $rowUsuariosFacturados[0] AND id_servicio = $codigoAcueducto";
+							$sqlMedidor = "SELECT id_medidor FROM srvasignacion_servicio WHERE id_clientes = $rowUsuariosFacturados[0] AND id_servicio = $codigoAcueducto";
 							$rowMedidor = mysqli_fetch_row(mysqli_query($linkbd, $sqlMedidor));
 
 							if ($rowMedidor[0] != '') {
 								$estadoMedidor = 1;
 							}
 							else {
-								$estadoMedidor = 3;
+								$estadoMedidor = 2;
 							}
 
 							echo "

@@ -132,7 +132,7 @@
 						$resAcueducto = mysqli_query($linkbd, $sqlAcueducto);
 						$rowAcueducto = mysqli_fetch_row($resAcueducto);
 
-						$codigoAcueducto = $rowAcueducto[0];
+						$codigoAseo = $rowAcueducto[0];
 
 						$sqlCorte = "SELECT fecha_impresion, fecha_inicial, TIMESTAMPDIFF(DAY, fecha_inicial, fecha_final) FROM srvcortes WHERE numero_corte = $_POST[corte]";
 						$resCorte = mysqli_query($linkbd,$sqlCorte);
@@ -145,7 +145,7 @@
 
 						$contador = 0;
 
-						$sqlUsuariosFacturados = "SELECT CD.id_cliente, C.cod_usuario, T.depto, T.mnpio, C.cod_catastral, DC.direccion, B.nombre, CD.numero_facturacion, C.id_estrato, E.descripcion, CD.estado_pago FROM srvcortes_detalle AS CD INNER JOIN srvclientes AS C ON CD.id_cliente = C.id INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero INNER JOIN srvdireccion_cliente AS DC ON CD.id_cliente = DC.id_cliente INNER JOIN srvbarrios AS B ON C.id_barrio = B.id INNER JOIN srvestratos AS E ON C.id_estrato = E.id WHERE CD.id_corte = $_POST[corte] ORDER BY CD.numero_facturacion ASC";
+						$sqlUsuariosFacturados = "SELECT CD.id_cliente, C.cod_usuario, T.depto, T.mnpio, C.cod_catastral, DC.direccion, B.nombre, CD.numero_facturacion, C.id_estrato, E.descripcion, CD.estado_pago, E.uso, E.cod_clase_uso FROM srvcortes_detalle AS CD INNER JOIN srvclientes AS C ON CD.id_cliente = C.id INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero INNER JOIN srvdireccion_cliente AS DC ON CD.id_cliente = DC.id_cliente INNER JOIN srvbarrios AS B ON C.id_barrio = B.id INNER JOIN srvestratos AS E ON C.id_estrato = E.id WHERE CD.id_corte = $_POST[corte] ORDER BY CD.numero_facturacion ASC";
 						$resUsuariosFacturados = mysqli_query($linkbd, $sqlUsuariosFacturados);
 						$usuariosEncontrados = mysqli_num_rows($resUsuariosFacturados);
 						while ($rowUsuariosFacturados = mysqli_fetch_row($resUsuariosFacturados)) {
@@ -157,7 +157,7 @@
 							$manzana = "";
 							$numeroPredio = "";
 							$condicionPredio = "";
-							$claseDeUso = "";
+							$estrato = "";
 							$lecturaActual = "";
 							$consumo = "";
 							$lecturaAnterior = "";
@@ -173,6 +173,11 @@
 							$deudaAnterior = 0;
 							$valorTotalFactura = 0;
 							$valorPagado = 0;
+							$claseUso = "";
+							$codClaseUso = "";
+							$subsidioContribucion = 0;
+							$tarifaCobrada = 0;
+							$valorSinDeudaAnterior = 0;
 
 							$zona = substr($rowUsuariosFacturados[4],0,2);
 							$sector = substr($rowUsuariosFacturados[4],2,2);
@@ -180,15 +185,22 @@
 							$numeroPredio = substr($rowUsuariosFacturados[4],8,4);
 							$condicionPredio = substr($rowUsuariosFacturados[4],12,3);
 
-							$claseDeUso = $rowUsuariosFacturados[8]. " " .$rowUsuariosFacturados[9];
+							$estrato = $rowUsuariosFacturados[8]. " " .$rowUsuariosFacturados[9];
+							if ($rowUsuariosFacturados[11] == 1) {
+								$claseUso = "R";
+							} 
+							else {
+								$claseUso = "NR";
+							}
+							$codClaseUso = $rowUsuariosFacturados[12];
 							
-							$sqlCorteActual = "SELECT consumo FROM srvlectura WHERE corte = $_POST[corte] AND id_cliente = $rowUsuariosFacturados[0] AND id_servicio = $codigoAcueducto";
+							$sqlCorteActual = "SELECT consumo FROM srvlectura WHERE corte = $_POST[corte] AND id_cliente = $rowUsuariosFacturados[0] AND id_servicio = $codigoAseo";
 							$resCorteActual = mysqli_query($linkbd,$sqlCorteActual);
 							$rowCorteActual = mysqli_fetch_row($resCorteActual);
 
 							$consumo = $rowCorteActual[0];
 
-							$sqlCargoFijo = "SELECT costo_unidad, subsidio, contribucion FROM srvcargo_fijo WHERE id_estrato = $rowUsuariosFacturados[8] AND id_servicio = $codigoAcueducto";
+							$sqlCargoFijo = "SELECT costo_unidad, subsidio, contribucion FROM srvcargo_fijo WHERE id_estrato = $rowUsuariosFacturados[8] AND id_servicio = $codigoAseo";
 							$resCargoFijo = mysqli_query($linkbd, $sqlCargoFijo);
 							$rowCargoFijo = mysqli_fetch_row($resCargoFijo);
 
@@ -203,7 +215,7 @@
 								$porcentajeSubsidioCF = $rowCargoFijo[2] / 100;
 							}
 
-							$sqlConsumo = "SELECT costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_estrato = $rowUsuariosFacturados[8] AND id_servicio = $codigoAcueducto LIMIT 1";
+							$sqlConsumo = "SELECT costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_estrato = $rowUsuariosFacturados[8] AND id_servicio = $codigoAseo LIMIT 1";
 							$resConsumo = mysqli_query($linkbd, $sqlConsumo);
 							$rowConsumo = mysqli_fetch_row($resConsumo);
 
@@ -220,13 +232,13 @@
 								$porcentajeSubsidioCS = $rowConsumo[2] / 100;
 							}
 
-							$sqlFacturado = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion = $rowUsuariosFacturados[7] AND tipo_movimiento = '101' AND (id_tipo_cobro = 1 OR id_tipo_cobro = 2)";
+							$sqlFacturado = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion = $rowUsuariosFacturados[7] AND tipo_movimiento = '101' AND (id_tipo_cobro = 1 OR id_tipo_cobro = 2) AND id_servicio = $codigoAseo";
 							$resFacturado = mysqli_query($linkbd,$sqlFacturado);
 							$rowFacturado = mysqli_fetch_row($resFacturado);
 
 							$valorFacturado = $rowFacturado[0];
 
-							$sqlValorSubsidio = "SELECT SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion = $rowUsuariosFacturados[7] AND tipo_movimiento = '101' AND (id_tipo_cobro = 3  OR id_tipo_cobro = 4)";
+							$sqlValorSubsidio = "SELECT SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion = $rowUsuariosFacturados[7] AND tipo_movimiento = '101' AND (id_tipo_cobro = 3  OR id_tipo_cobro = 4) AND id_servicio = $codigoAseo";
 							$resValorSubsidio = mysqli_query($linkbd, $sqlValorSubsidio);
 							$rowValorSubsidio = mysqli_fetch_row($resValorSubsidio);
 
@@ -234,7 +246,9 @@
 								$valorSubsidiado = $rowValorSubsidio[0];
 							} else { $valorSubsidiado = 0;}
 
-							$sqlValorContribucion = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion = $rowUsuariosFacturados[7] AND tipo_movimiento = '101' AND id_tipo_cobro = 5";
+							$tarifaCobrada = $valorFacturado - $valorSubsidiado;
+
+							$sqlValorContribucion = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion = $rowUsuariosFacturados[7] AND tipo_movimiento = '101' AND id_tipo_cobro = 5 AND id_servicio = $codigoAseo";
 							$resValorContribucion = mysqli_query($linkbd, $sqlValorContribucion);
 							$rowValorContribucion = mysqli_fetch_row($resValorContribucion);
 
@@ -242,7 +256,7 @@
 								$valorContribuido = $rowValorContribucion[0];
 							} else { $valorContribuido = 0;}
 							
-							$sqlDeudaAnterior = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion = $rowUsuariosFacturados[7] AND tipo_movimiento = '101' AND (id_tipo_cobro = 8 OR id_tipo_cobro = 10)";
+							$sqlDeudaAnterior = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion = $rowUsuariosFacturados[7] AND tipo_movimiento = '101' AND (id_tipo_cobro = 8 OR id_tipo_cobro = 10) AND id_servicio = $codigoAseo";
 							$resDeudaAnterior = mysqli_query($linkbd, $sqlDeudaAnterior);
 							$rowDeudaAnterior = mysqli_fetch_row($resDeudaAnterior);
 
@@ -274,6 +288,7 @@
 							}
 
 							$valorTotalFactura = $valorFacturado - $valorSubsidiado + $valorContribuido + $deudaAnterior;
+							$valorSinDeudaAnterior = $valorFacturado - $valorSubsidiado + $valorContribuido;
 
 							if ($rowUsuariosFacturados[10] == 'P') {
 
@@ -282,6 +297,16 @@
 							else
 							{
 								$valorPagado = 0;
+							}
+
+							if ($valorSubsidiado != 0 ) {
+								$subsidioContribucion = $valorSubsidiado * -1;
+							}
+							elseif ($valorContribuido != 0) {
+								$subsidioContribucion = $valorContribuido;
+							}
+							else {
+								$subsidioContribucion = 0;
 							}
 
 							echo "
@@ -300,14 +325,18 @@
 								<input type='hidden' name='fechaExpedicion[]' value='$fechaExpedicion'> 
 								<input type='hidden' name='fechaInicial[]' value='$fechaInicial'>
 								<input type='hidden' name='diasFacturados[]' value='$diasFacturados'>
-								<input type='hidden' name='claseUso[]' value='$claseDeUso'>
+								<input type='hidden' name='estrato[]' value='$estrato'>
+								<input type='hidden' name='claseUso[]' value='$claseUso'>
+								<input type='hidden' name='codClaseUso[]' value='$codClaseUso'>
 								<input type='hidden' name='valorFacturado[]' value='$valorFacturado'>
-								<input type='hidden' name='subsidioFacturado[]' value='$valorSubsidiado'>
-								<input type='hidden' name='contribucionFacturado[]' value='$valorContribuido'>
+								<input type='hidden' name='subsidioContribucion[]' value='$subsidioContribucion'>
 								<input type='hidden' name='diasMora[]' value='$diasMora'>
 								<input type='hidden' name='deudaAnterior[]' value='$deudaAnterior'>
 								<input type='hidden' name='valorTotal[]' value='$valorTotalFactura'> 
 								<input type='hidden' name='valorPago[]' value='$valorPagado'> 
+								<input type='hidden' name='tarifaCobrada[]' value='$tarifaCobrada'> 
+								<input type='hidden' name='porcentajeSubsidio[]' value='$porcentajeSubsidioCS'>
+								<input type='hidden' name='valorSinDeudaAnterior[]' value='$valorSinDeudaAnterior'> 
 							";
 
 							$contador++;
