@@ -1319,7 +1319,6 @@
 		}
 		return $nombre;
 	}
-
 	function busca_cuenta_contable($cuenta){
 		$co = 0;
 		$linkbd = conectar_v7();
@@ -1338,7 +1337,6 @@
 		}
 		return $nombre;
 	}
-	
 	function buscagasto_valoriva($gasto){
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
@@ -1903,318 +1901,272 @@
 		$r = mysqli_fetch_row($res);
 		return $r[0];
 	}
-
-function buscaretencion($cuenta)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	$sqlr="select * from tesoretenciones where id='$cuenta' and estado='S'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0];$valor2=$r[2]; $co+=1;}
-	if ($co>0){$nombre=$valor2;}
-	else {$nombre="";}
-	return $nombre;
-}
-function buscaretencioncod($cuenta)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	$sqlr="select * from tesoretenciones where id='$cuenta' and estado='S'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0];$valor2=$r[1];$co+=1;}
-	if ($co>0){$nombre=$valor2;}
-	else {$nombre="";}
-	return $nombre;
-}
-function buscaretencioniva($cuenta)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	$sqlr="select * from tesoretenciones where id='$cuenta' and estado='S'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0]; $valor2=$r[7];$co+=1;}
-	if ($co>0){$nombre=$valor2;}
-	else {$nombre="";}
-	return $nombre;
-}
-//**** busca tercero
-function buscaregimen($cuenta)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	$sqlr="select * from terceros where cedulanit='$cuenta' and estado='S'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[12];$valor2=$r[17];$co+=1;}
-	if ($co>0){$nombre=$valor2;}
-	else {$nombre="";}
-	return $nombre;
-}
-function buscaconcepto($cuenta, $modulo)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	$sqlr="select * from conceptoscontables where codigo='$cuenta' and modulo='$modulo'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0];$valor2=$r[1];$co+=1;}
-	if ($co>0){$nombre=$valor2;}
-	else {$nombre=""; }
-	return $nombre;
-}
-function buscaconcepto2($cuenta, $modulo, $tipo)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="SELECT nombre FROM conceptoscontables WHERE codigo='$cuenta' AND modulo='$modulo' AND tipo='$tipo'";
-	$res=mysql_query($sqlr,$conexion);
-	$row=mysql_fetch_row($res);
-	return $row[0];
-}
-function buscaccnomina($tercero)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="
-	SELECT GROUP_CONCAT(T1.descripcion ORDER BY CONVERT(T1.codrad, SIGNED INTEGER) SEPARATOR '<->')
-	FROM hum_funcionarios T1
-	WHERE (T1.item = 'NUMCC') AND T1.estado='S' AND (SELECT T2.codfun FROM hum_funcionarios T2 WHERE T2.descripcion  LIKE  '$tercero' AND T2.estado='S' AND T2.codfun=T1.codfun AND T2.item='DOCTERCERO')
-	GROUP BY T1.codfun
-	ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0];}
-	return $valor;
-}
-function buscaparafiscal($codigo,$cc,$sector)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	if($sector=='PB'){$sector="publico";}
-	if($sector=='PR'){$sector="privado";}
-	$sqlr="SELECT * FROM humparafiscales_det WHERE codigo='$codigo' AND cc='$cc' AND sector LIKE '%$sector%' AND estado='S'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[6];}
-	return $valor;
-}
-function buscasectorpension($nomina,$tipo,$cc,$empresa)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="SELECT sector FROM humnomina_saludpension WHERE id_nom='$nomina' AND tipo='$tipo' AND tercero='$empresa'";
-	$res=mysql_query($sqlr,$conexion);
-	$r=mysql_fetch_row($res);
-	$valor=$r[0];
-	return $valor;
-}
-function buscaparafiscal2($codigo,$cc,$sector,$vigencia)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3]))) die("no se puede conectar");
-	if(!mysql_select_db($datin[0])) die("no se puede seleccionar bd");
-	$co=0;
-	if($sector=='PB'){$sector="publico";}
-	if($sector=='PR'){$sector="privado";}
-	$sqlr="SELECT * FROM humparafiscales_det WHERE codigo='$codigo' AND cc='$cc' AND sector LIKE '%$sector%' AND estado='S' AND vigencia='$vigencia'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[6];}
-	return $valor;
-}
-function buscanominaparafiscal_estado($nomina,$codigo,$tercero,$cc,$sector)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	/*if($sector=='PB')
-	$sector="publico";
-	if($sector=='PR')
-	$sector="privado";*/
-	$sqlr="select estado from humnomina_saludpension where id_nom=$nomina and tipo='$codigo' and tercero='$tercero' and cc='$cc' and sector like '%$sector%' ";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0];}
-	return $valor;
-}
-
-function buscavariablepago($codigo,$cc)
-{
-	$linkbd=conectar_v7();
-	$co=0;
-	$sqlr="select * from  humvariables_det where codigo='$codigo' and cc='$cc'  and estado='S'";
-	$res=mysqli_query($linkbd,$sqlr);
-	while($r=mysqli_fetch_row($res)){$valor=$r[7];}
-	return $valor;
-}
-function buscabanco($cuenta)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	$sqlr="select * from  tesobancosctas where cuenta='$cuenta' and estado='S'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[1];}
-	return $valor;
-}
-function buscabancocn($cuentab,$nit)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	$sqlr="select * from  tesobancosctas where ncuentaban='$cuentab' and tercero='$nit' and estado='S'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0];}
-	return $valor;
-}
-function buscabancocn2($cuentab,$nit)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	$sqlr="select * from  tesobancosctas where cuenta='$cuentab' and tercero='$nit' and estado='S'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[2];}
-	return $valor;
-}
-function buscagastoban($ngasto)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	$sqlr="select * from  tesogastosbancarios where codigo='$ngasto' and estado='S'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[1];}
-	return $valor;
-}
-function validarcuentas($cuenta)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-    $sqlrchip="select count(*) from cuentas where cuenta='$cuenta'";
-	$reschip=mysql_query($sqlrchip,$conexion);
-	$rowchip=mysql_fetch_row($reschip);
-	return $rowchip[0];
-}
-function buscadominio($dominio,$valorinicial)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	$sqlr="select * from dominios where  NOMBRE_DOMINIO='$dominio' and VALOR_INICIAL='$valorinicial'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$ncc=$r[2];$valor=$r[0];$valor2=$ncc;$co+=1;}
-	if ($co>0){$nombre=$valor2;}
-	else {$nombre="";}
-	return $nombre;
-}
-function buscadominiov2($dominio,$tipo)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	$sqlr="select * from dominios where  NOMBRE_DOMINIO='$dominio' and tipo='$tipo'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$ncc=$r[1];$valor=$r[0];$valor2=$ncc;$co+=1;}
-	if ($co>0){$nombre=$valor2;}
-	else {$nombre="";}
-	return $nombre;
-}
-function buscaclase($tipo)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	$sqlr="select * from acti_clase where id='$tipo'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$ncc=$r[1];$valor=$r[0];$valor2=$ncc;$co+=1;}
-	if ($co>0){$nombre=$valor2;}
-	else {$nombre="";}
-	return $nombre;
-}
-function buscaperfil($idrol)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	$sqlr="select nom_rol from  roles where id_rol='$idrol' ";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0];}
-	return $valor;
-}
-//****BUSCA CONCILIACION ***
-function buscaconciliacion($idconc,$numerocom,$fechaini,$fechafin,$cuenta)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-//	$valor=0;
-	$sqlr="select COUNT(*) from  CONCILIACION where id_comp='$idconc $numerocom' and cuenta='$cuenta' and periodo2 not between '$fechaini' and '$fechafin' ";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0];	}
-	return $valor;
-}
+	function buscaretencion($cuenta){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co = 0;
+		$sqlr = "select * from tesoretenciones where id='$cuenta' and estado='S'";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			$valor = $r[0];
+			$valor2 = $r[2];
+			$co+= 1;
+		}
+		if ($co>0){$nombre = $valor2;}
+		else {$nombre = "";}
+		return $nombre;
+	}
+	function buscaretencioncod($cuenta){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co = 0;
+		$sqlr = "select * from tesoretenciones where id='$cuenta' and estado='S'";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			$valor = $r[0];
+			$valor2 = $r[1];
+			$co+= 1;
+		}
+		if ($co>0){$nombre=$valor2;}
+		else {$nombre="";}
+		return $nombre;
+	}
+	function buscaretencioniva($cuenta){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co = 0;
+		$sqlr="select * from tesoretenciones where id='$cuenta' and estado='S'";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			$valor=$r[0];
+			$valor2=$r[7];
+			$co+=1;}
+		if ($co>0){$nombre=$valor2;}
+		else {$nombre="";}
+		return $nombre;
+	}
+	//**** busca tercero
+	function buscaregimen($cuenta){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co=0;
+		$sqlr = "select * from terceros where cedulanit='$cuenta' and estado='S'";
+		$res = mysqli_query($linkbd,$sqlr);
+		while($r = mysqli_fetch_row($res)){
+			$valor = $r[12];
+			$valor2 = $r[17];
+			$co+= 1;
+		}
+		if ($co>0){$nombre=$valor2;}
+		else {$nombre="";}
+		return $nombre;
+	}
+	function buscaconcepto($cuenta, $modulo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co = 0;
+		$sqlr = "select * from conceptoscontables where codigo='$cuenta' and modulo='$modulo'";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){
+			$valor=$r[0];
+			$valor2=$r[1];
+			$co+=1;
+		}
+		if ($co>0){
+			$nombre=$valor2;
+		}else{
+			$nombre="";
+		}
+		return $nombre;
+	}
+	function buscaconcepto2($cuenta, $modulo, $tipo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="SELECT nombre FROM conceptoscontables WHERE codigo='$cuenta' AND modulo='$modulo' AND tipo='$tipo'";
+		$res=mysqli_query($linkbd,$sqlr);
+		$row=mysqli_fetch_row($res);
+		return $row[0];
+	}
+	function buscaccnomina($tercero){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="
+		SELECT GROUP_CONCAT(T1.descripcion ORDER BY CONVERT(T1.codrad, SIGNED INTEGER) SEPARATOR '<->')
+		FROM hum_funcionarios T1
+		WHERE (T1.item = 'NUMCC') AND T1.estado='S' AND (SELECT T2.codfun FROM hum_funcionarios T2 WHERE T2.descripcion  LIKE  '$tercero' AND T2.estado='S' AND T2.codfun=T1.codfun AND T2.item='DOCTERCERO')
+		GROUP BY T1.codfun
+		ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		return $valor;
+	}
+	function buscaparafiscal($codigo,$cc,$sector){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co=0;
+		if($sector=='PB'){$sector="publico";}
+		if($sector=='PR'){$sector="privado";}
+		$sqlr="SELECT * FROM humparafiscales_det WHERE codigo='$codigo' AND cc='$cc' AND sector LIKE '%$sector%' AND estado='S'";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$valor=$r[6];}
+		return $valor;
+	}
+	function buscasectorpension($nomina,$tipo,$cc,$empresa){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="SELECT sector FROM humnomina_saludpension WHERE id_nom='$nomina' AND tipo='$tipo' AND tercero='$empresa'";
+		$res=mysqli_query($linkbd,$sqlr);
+		$r=mysqli_fetch_row($res);
+		$valor=$r[0];
+		return $valor;
+	}
+	function buscaparafiscal2($codigo,$cc,$sector,$vigencia){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co=0;
+		if($sector=='PB'){$sector="publico";}
+		if($sector=='PR'){$sector="privado";}
+		$sqlr="SELECT * FROM humparafiscales_det WHERE codigo='$codigo' AND cc='$cc' AND sector LIKE '%$sector%' AND estado='S' AND vigencia='$vigencia'";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$valor=$r[6];}
+		return $valor;
+	}
+	function buscanominaparafiscal_estado($nomina,$codigo,$tercero,$cc,$sector)
+	{
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co=0;
+		/*if($sector=='PB')
+		$sector="publico";
+		if($sector=='PR')
+		$sector="privado";*/
+		$sqlr="select estado from humnomina_saludpension where id_nom=$nomina and tipo='$codigo' and tercero='$tercero' and cc='$cc' and sector like '%$sector%' ";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		return $valor;
+	}
+	function buscavariablepago($codigo,$cc){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co=0;
+		$sqlr="select * from  humvariables_det where codigo='$codigo' and cc='$cc'  and estado='S'";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$valor=$r[7];}
+		return $valor;
+	}
+	function buscabanco($cuenta){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co=0;
+		$sqlr="select * from  tesobancosctas where cuenta='$cuenta' and estado='S'";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$valor=$r[1];}
+		return $valor;
+	}
+	function buscabancocn($cuentab,$nit){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co=0;
+		$sqlr="select * from  tesobancosctas where ncuentaban='$cuentab' and tercero='$nit' and estado='S'";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		return $valor;
+	}
+	function buscabancocn2($cuentab,$nit){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co=0;
+		$sqlr="select * from  tesobancosctas where cuenta='$cuentab' and tercero='$nit' and estado='S'";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$valor=$r[2];}
+		return $valor;
+	}
+	function buscagastoban($ngasto){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co=0;
+		$sqlr="select * from  tesogastosbancarios where codigo='$ngasto' and estado='S'";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$valor=$r[1];}
+		return $valor;
+	}
+	function validarcuentas($cuenta){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co=0;
+		$sqlrchip="select count(*) from cuentas where cuenta='$cuenta'";
+		$reschip=mysqli_query($linkbd,$sqlrchip);
+		$rowchip=mysqli_fetch_row($reschip);
+		return $rowchip[0];
+	}
+	function buscadominio($dominio,$valorinicial){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co=0;
+		$sqlr="select * from dominios where  NOMBRE_DOMINIO='$dominio' and VALOR_INICIAL='$valorinicial'";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){
+			$ncc=$r[2];
+			$valor=$r[0];
+			$valor2=$ncc;
+			$co+=1;
+		}
+		if ($co>0){$nombre=$valor2;}
+		else {$nombre="";}
+		return $nombre;
+	}
+	function buscadominiov2($dominio,$tipo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co=0;
+		$sqlr="select * from dominios where  NOMBRE_DOMINIO='$dominio' and tipo='$tipo'";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){
+			$ncc=$r[1];
+			$valor=$r[0];
+			$valor2=$ncc;
+			$co+=1;
+		}
+		if ($co>0){$nombre=$valor2;}
+		else {$nombre="";}
+		return $nombre;
+	}
+	function buscaclase($tipo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co=0;
+		$sqlr="select * from acti_clase where id='$tipo'";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){
+			$ncc=$r[1];
+			$valor=$r[0];
+			$valor2=$ncc;
+			$co+=1;
+		}
+		if ($co>0){$nombre=$valor2;}
+		else {$nombre="";}
+		return $nombre;
+	}
+	function buscaperfil($idrol){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co=0;
+		$sqlr="select nom_rol from  roles where id_rol='$idrol' ";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		return $valor;
+	}
+	//****BUSCA CONCILIACION ***
+	function buscaconciliacion($idconc,$numerocom,$fechaini,$fechafin,$cuenta){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co=0;
+		//	$valor=0;
+		$sqlr="select COUNT(*) from  CONCILIACION where id_comp='$idconc $numerocom' and cuenta='$cuenta' and periodo2 not between '$fechaini' and '$fechafin' ";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$valor=$r[0];	}
+		return $valor;
+	}
 function buscaconciliacion_fecha($idconc,$numerocom,$fechaini,$fechafin,$cuenta)
 {
 	$datin=datosiniciales();
