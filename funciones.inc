@@ -3398,6 +3398,7 @@
 		$linkbd -> set_charset("utf8");
 		if($campo == NULL || $campo>1)
 		$campo=0;
+		$crit1='';
 		$crit2=" and t.cedulanit like '%$documento%' ";
 		$sqlr='SELECT concat(t.nombre1," ",t.nombre2," ",t.apellido1," ",t.apellido2), pl.nombrecargo, pt.* FROM terceros t, planestructura_terceros pt, planaccargos pl WHERE pt.estado="S" AND pt.cedulanit = t.cedulanit AND pl.codcargo = pt.codcargo'.$crit1.$crit2.' order by t.apellido1, t.apellido2, t.nombre1, t.nombre2';
 		$res=mysqli_query($linkbd,$sqlr);
@@ -3887,696 +3888,655 @@
 		$row=mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
 		return $row[0];
 	}
-function selconsecutivo($base,$campo)
-{
-	$conexion=conectar_v7();
-	$sqlr="SELECT MAX(CONVERT($campo, SIGNED INTEGER)) FROM $base";
-	$resp = mysqli_query($conexion,$sqlr);
-	while ($row =mysqli_fetch_row($resp)){$mx=$row[0];}
-	$mx=$mx+1;
-	return $mx;
-}
-function selconsecutivo1($base,$campo,$campo1)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="SELECT MAX(CONVERT($campo, SIGNED INTEGER)) FROM $base WHERE tipo_mov=$campo1";
-    $resp = mysql_query($sqlr,$conexion);
-    while ($row =mysql_fetch_row($resp)){$mx=$row[0];}
-	$mx=$mx+1;
-	return $mx;
-}
-function selconsecutivodomi($campo,$domi)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="SELECT MAX(CONVERT($campo, SIGNED INTEGER)) FROM dominios WHERE nombre_dominio='$domi'";
-	$resp = mysql_query($sqlr,$conexion);
-	while ($row =mysql_fetch_row($resp)){$mx=$row[0];}
-	$mx=$mx+1;
-	return $mx;
-}
-function selconsecutivohres($campo)
-{
-	$linkbd=conectar_v7();
-	$sqlr="SELECT MAX(CONVERT(idhistory, SIGNED INTEGER)) FROM planacresponsables WHERE codradicacion='$campo'";
-	$resp = mysqli_query($linkbd,$sqlr);
-	while ($row =mysqli_fetch_row($resp)){$mx=$row[0];}
-	$mx=$mx+1;
-	return $mx;
-}
-function selconsecutivomulti($tabla,$campo,$base)
-{
-	$linkmulti = conectar_Multi($base);
-	$linkmulti -> set_charset("utf8");
-	$sqlr="SELECT MAX(CONVERT($campo, SIGNED INTEGER)) FROM $tabla";
-	$resp = mysqli_query($linkmulti,$sqlr);
-	while ($row =mysqli_fetch_row($resp)){$mx=$row[0];}
-	$mx=$mx+1;
-	return $mx;
-}
-function busquedageneralSN($ntabla,$ncampo,$datocp)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="SELECT * FROM $ntabla WHERE $ncampo='$datocp'";
-	$res=mysql_query($sqlr,$conexion);
-	while($row=mysql_fetch_row($res))
-	{
-		if($row[0]!=''){$valor='SI';}
-		else {$valor='NO';}
+	function selconsecutivo($base,$campo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="SELECT MAX(CONVERT($campo, SIGNED INTEGER)) FROM $base";
+		$resp = mysqli_query($linkbd,$sqlr);
+		while ($row =mysqli_fetch_row($resp)){$mx=$row[0];}
+		$mx=$mx+1;
+		return $mx;
 	}
-	return $valor;
-}
-function kill_Spid($carpeta)
-{/*
-	$carpeta2="../financiero/".$carpeta;
-	foreach(glob($carpeta2 . "/*") as $archivos_carpeta)
-	{
-		if (is_dir($archivos_carpeta)){kill_SiiP($archivos_carpeta);}
-		else{unlink($archivos_carpeta);}
+	function selconsecutivo1($base,$campo,$campo1){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="SELECT MAX(CONVERT($campo, SIGNED INTEGER)) FROM $base WHERE tipo_mov=$campo1";
+		$resp = mysqli_query($linkbd,$sqlr);
+		while ($row =mysqli_fetch_row($resp)){$mx=$row[0];}
+		$mx=$mx+1;
+		return $mx;
 	}
-	rmdir($carpeta2);*/
-}
-function mortal_strike()
-{
-	//$fechakill = new DateTime('2015-12-31 10:34:09');
-	//$fechahoy = new DateTime('now');
-	//if($fechakill < $fechahoy){kill_SiiP();}
-}
-function validar_li($datos){
-	$cont = count(explode('style',@$datos[1]));
-	$res = ($cont<4) ? true : false ;
-	return array($res, count($datos));
-}
-function ajustar_menu($menu,$nomb = '',$id = 1)
-{
-	$ancho=$estilo=0;
-	$arrmenu=explode('<li>',$menu);
-	$valid = validar_li(explode('<li',$menu));
-	if ($valid[0])
-	{
-		$filas=count($arrmenu);
-		$cols=round($filas/10);
-
-		if($cols<=1)
+	function selconsecutivodomi($campo,$domi){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="SELECT MAX(CONVERT($campo, SIGNED INTEGER)) FROM dominios WHERE nombre_dominio='$domi'";
+		$resp = mysqli_query($linkbd,$sqlr);
+		while ($row =mysqli_fetch_row($resp)){$mx=$row[0];}
+		$mx=$mx+1;
+		return $mx;
+	}
+	function selconsecutivohres($campo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="SELECT MAX(CONVERT(idhistory, SIGNED INTEGER)) FROM planacresponsables WHERE codradicacion='$campo'";
+		$resp = mysqli_query($linkbd,$linkbd);
+		while ($row =mysqli_fetch_row($resp)){$mx=$row[0];}
+		$mx=$mx+1;
+		return $mx;
+	}
+	function selconsecutivomulti($tabla,$campo,$base){
+		$linkmulti = conectar_Multi($base);
+		$linkmulti -> set_charset("utf8");
+		$sqlr="SELECT MAX(CONVERT($campo, SIGNED INTEGER)) FROM $tabla";
+		$resp = mysqli_query($linkmulti,$sqlr);
+		while ($row =mysqli_fetch_row($resp)){$mx=$row[0];}
+		$mx=$mx+1;
+		return $mx;
+	}
+	function busquedageneralSN($ntabla,$ncampo,$datocp){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="SELECT * FROM $ntabla WHERE $ncampo='$datocp'";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($row=mysqli_fetch_row($res))
 		{
-			$ancho='240px';
-			$estilo='style="margin-left:-30px;
-			padding-left:0px;"';
+			if($row[0]!=''){$valor='SI';}
+			else {$valor='NO';}
+		}
+		return $valor;
+	}
+	function kill_Spid($carpeta){
+		/*
+		$carpeta2="../financiero/".$carpeta;
+		foreach(glob($carpeta2 . "/*") as $archivos_carpeta)
+		{
+			if (is_dir($archivos_carpeta)){kill_SiiP($archivos_carpeta);}
+			else{unlink($archivos_carpeta);}
+		}
+		rmdir($carpeta2);*/
+	}
+	function mortal_strike(){
+		//$fechakill = new DateTime('2015-12-31 10:34:09');
+		//$fechahoy = new DateTime('now');
+		//if($fechakill < $fechahoy){kill_SiiP();}
+	}
+	function validar_li($datos){
+		$cont = count(explode('style',@$datos[1]));
+		$res = ($cont<4) ? true : false ;
+		return array($res, count($datos));
+	}
+	function ajustar_menu($menu,$nomb = '',$id = 1){
+		$ancho=$estilo=0;
+		$arrmenu=explode('<li>',$menu);
+		$valid = validar_li(explode('<li',$menu));
+		if ($valid[0])
+		{
+			$filas=count($arrmenu);
+			$cols=round($filas/10);
+
+			if($cols<=1)
+			{
+				$ancho='240px';
+				$estilo='style="margin-left:-30px;
+				padding-left:0px;"';
+			}
+			else
+			{
+				$valor=$cols*275;
+				$ancho=$valor.'px';
+				$top = 517;
+				$estilo='style="margin-left:-40px;
+				border-left:#ccc 1px solid;
+				padding-left:10px;
+				padding-right:50px;"';
+				$style='style="float: right;
+				width: 0%;
+				margin-left: -40px;
+				margin-top: -333px;
+				border-left:#ccc 1px solid;
+				padding-right: 287px;"';
+				$j = 0;
+				for ($i=0; $i < $filas; $i++)
+				{
+					if (($i>13)&&($j<1)) {$j++;}
+					$menus[$j][] = $arrmenu[$i];
+				}
+				$menus[0] = implode('<li>', $menus[0]);
+				$menus[0] = str_replace('<li>','<li '.$estilo.'>',$menus[0]);
+
+				foreach ($menus[1] as $key => $val)
+				{
+					$top = $top-37;
+					$temp = str_replace('333',$top,$style);
+					$menus[1][$key] = ' '.$temp.'>'.$val;
+					unset($temp);
+				}
+				$menus[1] = implode('<li', $menus[1]);
+				$_SESSION['linkset'.$nomb][$id] = $menus[0].'<li'.$menus[1];
+				$estilo = '';
+			}
 		}
 		else
 		{
-			$valor=$cols*275;
-			$ancho=$valor.'px';
-			$top = 517;
-			$estilo='style="margin-left:-40px;
-			border-left:#ccc 1px solid;
-			padding-left:10px;
-			padding-right:50px;"';
-			$style='style="float: right;
-			width: 0%;
-			margin-left: -40px;
-			margin-top: -333px;
-			border-left:#ccc 1px solid;
-			padding-right: 287px;"';
-			$j = 0;
-			for ($i=0; $i < $filas; $i++)
+			$cols=round($valid[1]/10);
+			
+			if($cols<=1){
+				$ancho='240px';
+				$estilo='style="margin-left:-30px;
+				padding-left:0px;"';
+			}
+			else
 			{
-				if (($i>13)&&($j<1)) {$j++;}
-				$menus[$j][] = $arrmenu[$i];
+				$valor=$cols*275;
+				$ancho=$valor.'px';
 			}
-			$menus[0] = implode('<li>', $menus[0]);
-			$menus[0] = str_replace('<li>','<li '.$estilo.'>',$menus[0]);
-
-			foreach ($menus[1] as $key => $val)
+			
+		}
+		return array($ancho, $estilo);
+	}
+	function busca_recaudos($recibo,$tipo)
+	{
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$liquidacion=array();
+		switch ($tipo)
+		{
+			case 16:
 			{
-				$top = $top-37;
-				$temp = str_replace('333',$top,$style);
-				$menus[1][$key] = ' '.$temp.'>'.$val;
-				unset($temp);
+				$sqlrw="select id_recaudo,tipo from tesoreciboscaja where id_recibos=$recibo";
+				$resw = mysqli_query($linkbd,$sqlrw);
+				while($roww = mysqli_fetch_row($resw))
+				{
+					$liquidacion[0]=$roww[0];
+					if($roww[1]==1){
+						$tipo='Predial';
+					}
+					if($roww[1]==2){
+						$tipo='Industria y Comercio';
+					}
+					if($roww[1]==3){
+						$tipo='Otros Recaudos';
+					}
+					$liquidacion[1]=$tipo;
+				}
+			}break;
+			case 17:
+			{
+				$sqlrw="select id_orden from tesoordenpago_retenciones where id_orden=$recibo";
+				$resw=mysqli_query($linkbd,$sqlrw);
+				while($roww=mysqli_fetch_row($resw))
+				{
+					$liquidacion[0]=$roww[0];
+					$liquidacion[1]=$roww[1];
+				}
+				break;
 			}
-			$menus[1] = implode('<li', $menus[1]);
-			$_SESSION['linkset'.$nomb][$id] = $menus[0].'<li'.$menus[1];
-			$estilo = '';
+			case 18:
+			{
+				$sqlrw="select id_recaudo,tipo from tesosinreciboscaja where id_recibos=$recibo";
+				$resw=mysqli_query($linkbd,$sqlrw);
+				while($roww=mysqli_fetch_row($resw))
+				{
+					$liquidacion[0]=$roww[0];
+					$liquidacion[1]=$roww[1];
+				}
+			}break;
+			case 19:
+			{
+				$sqlrw="select idcomp from tesorecaudotransferencia where id_recaudo=$recibo";
+				$resw=mysqli_query($linkbd,$sqlrw);
+				while($roww=mysqli_fetch_row($resw))
+				{
+					$liquidacion[0]=$roww[0];
+					$liquidacion[1]=$roww[1];
+				}
+			}break;
+			case 21:
+			{
+				$sqlrw="select id_recaudo from  tesossfingreso_cab where id_recaudo=$recibo";
+				$resw=mysqli_query($linkbd,$sqlrw);
+				while($roww=mysqli_fetch_row($resw))
+				{
+					$liquidacion[0]=$roww[0];
+					$liquidacion[1]=$roww[1];
+				}
+			}break;
+			case 22:
+			{
+				$liquidacion[0]="";
+				$liquidacion[1]="";
+			}break;
 		}
+
+	return $liquidacion;
 	}
-	else
-	{
-		$cols=round($valid[1]/10);
-		
-		if($cols<=1){
-			$ancho='240px';
-			$estilo='style="margin-left:-30px;
-			padding-left:0px;"';
-		}
-		else
+	function convertirdecimal($numero,$div){
+		$numeros = explode($div, $numero);
+		$pesos=convertir((int)$numeros[0]);
+		$centa=convertir((int)$numeros[1]);
+		if($numeros[1]!=0 && $numeros[1]!="00"){$total="$pesos PESOS CON $centa CENTAVOS M/CTE";}
+		else{$total="$pesos PESOS M/CTE";}
+		return $total;
+	}
+	function verificavigencia(){
+		if (vigencia_usuarios($_SESSION['cedulausu'])=="")
+		{echo"<script>despliegamodalm('visible','2','No tiene activo un año para la vigencia, favor agregarlo');</script>";}
+	}
+	function delnominaxx($idnom){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr ="DELETE FROM humnomina WHERE id_nom='$idnom'";//1
+		mysqli_query($linkbd,$sqlr);
+		$sqlr ="DELETE FROM hum_nom_cdp_rp WHERE nomina='$idnom'";//2
+		mysqli_query($linkbd,$sqlr);
+		$sqlr ="DELETE FROM humcomprobante_cab WHERE numerotipo='$idnom'";//3
+		mysqli_query($linkbd,$sqlr);
+		$sqlr ="DELETE FROM humnomina_det WHERE id_nom='$idnom'";//4
+		mysqli_query($linkbd,$sqlr);
+		$sqlr ="DELETE FROM humcomprobante_det WHERE numerotipo='$idnom'";//5
+		mysqli_query($linkbd,$sqlr);
+		$sqlr ="DELETE FROM humnomina_saludpension WHERE id_nom='$idnom'";//6
+		mysqli_query($linkbd,$sqlr);
+		$sqlr ="DELETE FROM humnominaretenemp WHERE id_nom='$idnom'";//7
+		mysqli_query($linkbd,$sqlr);
+		$sqlr ="DELETE FROM humnomina_parafiscales WHERE id_nom='$idnom'";//7
+		mysqli_query($linkbd,$sqlr);
+		$sqlr ="DELETE FROM humnom_presupuestal WHERE id_nom='$idnom'";//8
+		mysqli_query($linkbd,$sqlr);
+		//$sqlr="UPDATE humretenempleados SET SNCUOTAS=SNCUOTAS-1 where estado='S' and empleado='".$_POST[ccemp][$x]."' and sncuotas>0";
+		//$sqlr="UPDATE humretenempleados SET estado='P' where estado='S' and empleado='".$_POST[ccemp][$x]."'  and sncuotas<=0";
+	}
+	function intercalar_caracteres( $cadena1, $cadena2, $posicion ){
+		$cadena2 = str_split( $cadena2 );
+		$nueva = '';
+		$l=1; $k=0;
+		for( $n=0; $n < strlen( $cadena1 ); $n++ )
 		{
-			$valor=$cols*275;
-			$ancho=$valor.'px';
-		}
-		
-	}
-	return array($ancho, $estilo);
-}
-function busca_recaudos($recibo,$tipo)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
- $liquidacion=array();
- switch ($tipo)
-	{
-		case 16:
-	 	$sqlrw="select id_recaudo,tipo from tesoreciboscaja where id_recibos=$recibo";
-		$resw=mysql_query($sqlrw,$conexion);
-		 //echo "<br>".$sqlr;
-		 while($roww=mysql_fetch_row($resw))
-		 {
-
-		   $liquidacion[0]=$roww[0];
-		   if($roww[1]==1)
-		   $tipo='Predial';
-		   if($roww[1]==2)
-		   $tipo='Industria y Comercio';
-		   if($roww[1]==3)
-		   $tipo='Otros Recaudos';
-   		   $liquidacion[1]=$tipo;
-		 }
-		break;
-		case 17:
-		$sqlrw="select id_orden from tesoordenpago_retenciones where id_orden=$recibo";
-		$resw=mysql_query($sqlrw,$conexion);
-		 while($roww=mysql_fetch_row($resw))
-		 {
-		   $liquidacion[0]=$roww[0];
-   		   $liquidacion[1]=$roww[1];
-		 }
-		break;
-		case 18:
-		$sqlrw="select id_recaudo,tipo from tesosinreciboscaja where id_recibos=$recibo";
-		$resw=mysql_query($sqlrw,$conexion);
-		 while($roww=mysql_fetch_row($resw))
-		 {
-		   $liquidacion[0]=$roww[0];
-   		   $liquidacion[1]=$roww[1];
-		 }
-		break;
-		case 19:
-	 	$sqlrw="select idcomp from tesorecaudotransferencia where id_recaudo=$recibo";
-		$resw=mysql_query($sqlrw,$conexion);
-		 while($roww=mysql_fetch_row($resw))
-		 {
-		   $liquidacion[0]=$roww[0];
-   		   $liquidacion[1]=$roww[1];
-		 }
-		break;
-		case 21:
-	 	$sqlrw="select id_recaudo from  tesossfingreso_cab where id_recaudo=$recibo";
-		$resw=mysql_query($sqlrw,$conexion);
-		 while($roww=mysql_fetch_row($resw))
-		 {
-		   $liquidacion[0]=$roww[0];
-   		   $liquidacion[1]=$roww[1];
-		 }
-		break;
-		case 22:
-		   $liquidacion[0]="";
-   		   $liquidacion[1]="";
-		break;
-	}
-
- return $liquidacion;
-}
-function convertirdecimal($numero,$div)
-{
-	$numeros = explode($div, $numero);
-	$pesos=convertir((int)$numeros[0]);
-	$centa=convertir((int)$numeros[1]);
-	if($numeros[1]!=0 && $numeros[1]!="00"){$total="$pesos PESOS CON $centa CENTAVOS M/CTE";}
-	else{$total="$pesos PESOS M/CTE";}
-	return $total;
-}
-function verificavigencia()
-{
-	if (vigencia_usuarios($_SESSION[cedulausu])=="")
-	{echo"<script>despliegamodalm('visible','2','No tiene activo un a�o para la vigencia, favor agregarlo');</script>";}
-}
-function delnominaxx($idnom)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr ="DELETE FROM humnomina WHERE id_nom='$idnom'";//1
-	mysql_query($sqlr,$conexion);
-	$sqlr ="DELETE FROM hum_nom_cdp_rp WHERE nomina='$idnom'";//2
-	mysql_query($sqlr,$conexion);
-	$sqlr ="DELETE FROM humcomprobante_cab WHERE numerotipo='$idnom'";//3
-	mysql_query($sqlr,$conexion);
-	$sqlr ="DELETE FROM humnomina_det WHERE id_nom='$idnom'";//4
-	mysql_query($sqlr,$conexion);
-	$sqlr ="DELETE FROM humcomprobante_det WHERE numerotipo='$idnom'";//5
-	mysql_query($sqlr,$conexion);
-	$sqlr ="DELETE FROM humnomina_saludpension WHERE id_nom='$idnom'";//6
-	mysql_query($sqlr,$conexion);
-	$sqlr ="DELETE FROM humnominaretenemp WHERE id_nom='$idnom'";//7
-	mysql_query($sqlr,$conexion);
-	$sqlr ="DELETE FROM humnomina_parafiscales WHERE id_nom='$idnom'";//7
-	mysql_query($sqlr,$conexion);
-	$sqlr ="DELETE FROM humnom_presupuestal WHERE id_nom='$idnom'";//8
-	mysql_query($sqlr,$conexion);
-
-	//$sqlr="UPDATE humretenempleados SET SNCUOTAS=SNCUOTAS-1 where estado='S' and empleado='".$_POST[ccemp][$x]."' and sncuotas>0";
-	//$sqlr="UPDATE humretenempleados SET estado='P' where estado='S' and empleado='".$_POST[ccemp][$x]."'  and sncuotas<=0";
-
-}
- function intercalar_caracteres( $cadena1, $cadena2, $posicion )
-{
-	$cadena2 = str_split( $cadena2 );
-	$nueva = '';
-	$l=1; $k=0;
-	for( $n=0; $n < strlen( $cadena1 ); $n++ )
-	{
-    	if( $l % $posicion == 0 )
-		{
-        	$l=0;
-        	$letra = $cadena2[ $k ];
-       	 	$k++;
-    	}
-    	$l++;
-    	$nueva .=  $cadena1[ $n ] . $letra ;
-    	$letra = '';
-	}
-	return $nueva;
-}
-function quitarcomas($quitarcom)
-{
-	return str_replace(',','',$quitarcom);
-}
-function cambiar_fecha($fecha)
-{
-	$fecha=str_replace('/','-',$fecha);
-	$arrfec=explode('-',$fecha);
-	$nfecha=$arrfec[2].'-'.$arrfec[1].'-'.$arrfec[0];
-	return $nfecha;
-}
-function buscaconcontalbles($codigo,$concepto,$vigencia)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="SELECT COUNT( * ) AS concepto FROM tesoingresos_det WHERE codigo='$codigo' AND vigencia='$vigencia' AND concepto='$concepto'";
-    $resp = mysql_query($sqlr,$conexion);
-   	$row =mysql_fetch_row($resp);
-	return $row[0];
-}
-function estadotipoprenimina($prenomina,$codigo)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="SELECT estado_tipo FROM hum_prenomina_tipos WHERE num_nomi='$prenomina' AND tipo_prenom='$codigo'";
-	$resp = mysql_query($sqlr,$conexion);
-	$row =mysql_fetch_row($resp);
-	return $row[0];
-}
-function array_null($valor) {return !empty($valor);}
-
-function array_zero($valor) {if($valor!=0){return $valor;}}
-function buscadatofuncionario($tercero,$item)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3]))) die("no se puede conectar");
-	if(!mysql_select_db($datin[0])) die("no se puede seleccionar bd");
-	$sqlr="
-	SELECT GROUP_CONCAT(T1.descripcion ORDER BY CONVERT(T1.codrad, SIGNED INTEGER) SEPARATOR '<->')
-	FROM hum_funcionarios T1
-	WHERE (T1.item = '$item') AND T1.estado='S' AND (SELECT T2.codfun FROM hum_funcionarios T2 WHERE T2.descripcion  LIKE  '$tercero' AND T2.estado='S' AND T2.codfun=T1.codfun AND T2.item='DOCTERCERO')
-	GROUP BY T1.codfun
-	ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0];}
-	return $valor;
-}
-function buscasectoremp($empresa,$tipo)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="SELECT tipoemprse FROM hum_terceros_emprse WHERE numdocumento='$empresa' AND estado='S'";
-	$res=mysql_query($sqlr,$conexion);
-	$r=mysql_fetch_row($res);
-	if($tipo=='1'){$valor=$r[0];}
-	else
-	{
-		if($r[0]=='PB'){$valor="publico";}
-		elseif($r[0]=='PR'){$valor="privado";}
-		else {$valor="error";}
-	}
-	return $valor;
-}
-//conceptos contables en general Nuevo con fecha
-function concepto_cuentasn($concepto,$tipo,$modulo,$centrocosto,$fecha)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))die("no se puede seleccionar bd");
-	$sqlr="SELECT DISTINCT cuenta,tipocuenta,debito,credito FROM conceptoscontables_det T2 WHERE tipo='$tipo' AND codigo='$concepto' AND modulo=$modulo AND cc='$centrocosto' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo='$modulo' AND tipo='$tipo' AND CC='$centrocosto' AND codigo='$concepto' AND debito='S')";
-
-	$res=mysql_query($sqlr,$conexion);
-	$valor[]=array();
-	$con=0;
-	while($r=mysql_fetch_row($res))
-	{
-		$valor[$con][0]=$r[0]; //cuenta
-		$valor[$con][1]=$r[1]; //tipo cuenta
-		$valor[$con][2]=$r[2]; //debito
-		$valor[$con][3]=$r[3]; //credito
-		$con+=1;
-	}
-	$sqlr="SELECT DISTINCT cuenta,tipocuenta,debito,credito FROM conceptoscontables_det T2 WHERE tipo='$tipo' AND codigo='$concepto' AND modulo=$modulo AND cc='$centrocosto' AND credito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo='$modulo' AND tipo='$tipo' AND CC='$centrocosto' AND codigo='$concepto' AND credito='S')";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res))
-	{
-		$valor[$con][0]=$r[0]; //cuenta
-		$valor[$con][1]=$r[1]; //tipo cuenta
-		$valor[$con][2]=$r[2]; //debito
-		$valor[$con][3]=$r[3]; //credito
-		$con+=1;
-	}
-	return $valor;
-}
-function concepto_cuentasn2($concepto,$tipo,$modulo,$centrocosto,$fecha)
-{
-	$conexion = conectar_v7();
-
-	$sqlr="SELECT DISTINCT cuenta,tipocuenta,debito,credito FROM conceptoscontables_det T2 WHERE tipo='$tipo' AND codigo='$concepto' AND modulo=$modulo AND cc='$centrocosto' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo='$modulo' AND tipo='$tipo' AND CC='$centrocosto' AND codigo='$concepto' AND debito='S')";
-
-	$res = mysqli_query($conexion,$sqlr);
-	$valor[] = array();
-	$con = 0;
-	while($r = mysqli_fetch_row($res))
-	{
-		$valor[$con][0]=$r[0]; //cuenta
-		$valor[$con][1]=$r[1]; //tipo cuenta
-		$valor[$con][2]=$r[2]; //debito
-		$valor[$con][3]=$r[3]; //credito
-		$con+=1;
-	}
-	$sqlr="SELECT DISTINCT cuenta,tipocuenta,debito,credito FROM conceptoscontables_det T2 WHERE tipo='$tipo' AND codigo='$concepto' AND modulo=$modulo AND cc='$centrocosto' AND credito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo='$modulo' AND tipo='$tipo' AND CC='$centrocosto' AND codigo='$concepto' AND credito='S')";
-	
-	$res=mysqli_query($conexion,$sqlr);
-	while($r=mysqli_fetch_row($res))
-	{
-		$valor[$con][0]=$r[0]; //cuenta
-		$valor[$con][1]=$r[1]; //tipo cuenta
-		$valor[$con][2]=$r[2]; //debito
-		$valor[$con][3]=$r[3]; //credito
-		$con+=1;
-	}
-	return $valor;
-}
-function buscavariablepagon($codigo,$cc,$vigencia)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))die("no se puede seleccionar bd");
-	$co=0;
-	$sqlr="SELECT cuentapres FROM  humvariables_det WHERE codigo='$codigo' AND cc='$cc' AND vigencia='$vigencia' AND estado='S'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0];}
-	return $valor;
-}
-function totalinventario($codpro,$bodega='',$cc='')
-{
-	global $linkbd;
-	if($bodega!=""){$crit2="AND T2.bodega='$bodega' ";}
-	else{$crit2="";}
-	if($cc!=""){$crit1="AND T2.cc='$cc' ";}
-	else{$crit1="";}
-	//ENTRADAS
-	$sumentradas=$sumsalidas=$sumreserva=0;
-	$sqls="SELECT T2.cantidad_entrada,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov) = CONCAT(T2.codigo,T2.tipomov) WHERE T1.estado='S' and T2.codart='$codpro' AND T1.tipomov='1' $crit1 $crit2";
-	$res=mysql_query($sqls,$linkbd);
-	while ($row =mysql_fetch_row($res))
-    {
-	    $factor=almconsulta_factorarticulo($codpro,$row[1]);
-		$canti=$row[0]/$factor;
-		$sumentradas+=$canti;
-	}
-	//SALIDAS
-	$sqls="SELECT T2.cantidad_salida,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov) = CONCAT(T2.codigo,T2.tipomov) WHERE T1.estado='S' and T2.codart='$codpro' AND T2.tipomov='2' $crit1 $crit2";
-	$res=mysql_query($sqls,$linkbd);
-	while ($row =mysql_fetch_row($res))
-    {
-	    $factor=almconsulta_factorarticulo($codpro,$row[1]);
-		$canti=$row[0]/$factor;
-		$sumsalidas+=$canti;
-	}
-	//RESERVAS
-	$sqls="SELECT T1.cantidad,T1.unidad FROM almreservas_det T1 INNER JOIN almreservas T2 ON T1.codreserva=T2.codigo WHERE T2.estado='S' AND T1.articulo='$codpro' $crit1";
-	$res=mysql_query($sqls,$linkbd);
-	while($row=mysql_fetch_row($res))
-	{
-		 $factor=almconsulta_factorarticulo($codpro,$row[1]);
-		 $canti=$row[0]/$factor;
-		 $sumreserva+=$canti;
-	}
-	$total=$sumentradas-$sumsalidas;
-	return $total;
-}
-
-function totalinventarioConRutina($articulo,$bodega='%',$cc='%')
-{
-	$linkbd = conectar_v7();
-	$linkbd -> set_charset("utf8");
-	$sqlr = "select fx_alm_cantbodegadisponible('$articulo','$bodega','$cc')";
-	$result = mysqli_query($linkbd,$sqlr);
-	$row = mysqli_fetch_array($result);
-	return $row[0];
-}
-function totalinventario1($codpro,$bodega='',$cc='')
-{
-	$linkbd = conectar_v7();
-	$linkbd -> set_charset("utf8");
-	if($bodega != ""){$crit2 = "AND T2.bodega='$bodega' ";}
-	else{$crit2 = "";}
-	if($cc != ""){$crit1 = "AND T2.cc='$cc' ";}
-	else{$crit1 = "";}
-	//ENTRADAS
-	$sumentradas=$sumsalidas=$sumreserva=0;
-	$sqls = "SELECT T2.cantidad_entrada,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov,T1.tiporeg) = CONCAT(T2.codigo,T2.tipomov,T2.tiporeg) WHERE T1.estado='S' and T2.codart='$codpro' AND T1.tipomov='1' $crit1 $crit2";
-	$res = mysqli_query($linkbd,$sqls);
-	while ($row =mysqli_fetch_row($res))
-	{
-		$factor=almconsulta_factorarticulo($codpro,$row[1]);
-		$canti = $row[0]/$factor;
-		$sumentradas+=$canti;
-	}
-	//SALIDAS
-	$sqls = "SELECT T2.cantidad_salida,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov) = CONCAT(T2.codigo,T2.tipomov) WHERE T1.estado='S' and T2.codart='$codpro' AND T2.tipomov='2' $crit1 $crit2";
-	$res = mysqli_query($linkbd,$sqls);
-
-	while ($row = mysqli_fetch_row($res))
-	{
-		$factor = almconsulta_factorarticulo($codpro,$row[1]);
-		$canti = $row[0]/$factor;
-		$sumsalidas+=$canti;
-	}
-	//RESERVAS
-	$sqls = "SELECT T1.cantidad,T1.unidad FROM almreservas_det T1 INNER JOIN almreservas T2 ON T1.codreserva=T2.codigo WHERE T2.estado='S' AND T1.articulo='$codpro' ";
-	$res = mysqli_query($linkbd,$sqls);
-
-	while($row = mysqli_fetch_row($res))
-	{
-		$factor = almconsulta_factorarticulo($codpro,$row[1]);
-		$canti = $row[0]/$factor;
-		$sumreserva+=$canti;
-	}
-	$total = $sumentradas-$sumsalidas-$sumreserva;
-	return $total;
-}
-function totalinventario2($codpro)
-{
-	global $linkbd;
-	$sqlkar="SELECT DISTINCT T2.cantarticulo,T2.valcredito,T1.tipomov,T1.tiporeg,T4.fecha,T1.codigo,T1.unidad,T1.valorunit FROM almginventario T4,almginventario_det T1 INNER JOIN comprobante_det T2 ON T1.codigo=T2.numerotipo AND T1.codart=T2.numacti INNER JOIN almtipomov T3 ON T3.tipo_comp=T2.tipo_comp AND CONCAT(T1.tipomov,T1.tiporeg)=CONCAT(T3.tipom,T3.codigo) WHERE T1.codart='$codpro' AND T2.valcredito<>0 AND CONCAT(T1.tipomov,T1.tiporeg,T1.codigo)=CONCAT(T4.tipomov,T4.tiporeg,T4.consec) ORDER BY T4.fecha,T1.codigo";
-	$res=mysql_query($sqlkar,$linkbd);
-	while ($row =mysql_fetch_row($res))
-    {
-	    $factor=almconsulta_factorarticulo($codpro,$row[6]);
-		$canti=$row[0]/$factor;
-		if($row[2]==1)
-			$sumentradas+=$canti;
-		elseif($row[2]==2)
-			$sumentradas-=$canti;
-	}
-	return $sumentradas;
-}
-//funcion para inventario a determinada fecha
-function totalinventariofecha($codpro,$fecha)
-{
-	$linkbd=conectar_v7();
-	$sqlkar="SELECT DISTINCT T2.cantarticulo,T2.valcredito,T1.tipomov,T1.tiporeg,T4.fecha,T1.codigo,T1.unidad,T1.valorunit FROM almginventario T4,almginventario_det T1 INNER JOIN comprobante_det T2 ON T1.codigo=T2.numerotipo AND T1.codart=T2.numacti INNER JOIN almtipomov T3 ON T3.tipo_comp=T2.tipo_comp AND CONCAT(T1.tipomov,T1.tiporeg)=CONCAT(T3.tipom,T3.codigo) WHERE T1.codart='$codpro' AND T4.fecha<'$fecha' AND T2.valcredito<>0 AND CONCAT(T1.tipomov,T1.tiporeg,T1.codigo)=CONCAT(T4.tipomov,T4.tiporeg,T4.consec) ORDER BY T4.fecha,T1.codigo";
-	$res=mysqli_query($linkbd,$sqlkar);
-	while ($row =mysqli_fetch_row($res))
-    {
-	    $factor=almconsulta_factorarticulo($codpro,$row[6]);
-		$canti=$row[0]/$factor;
-		if($row[2]==1){$sumentradas+=$canti;}
-		elseif($row[2]==2){$sumentradas-=$canti;}
-	}
-	return $sumentradas;
-}
-//***** FUNCIONES BY GECO
-
-
-function consultar_origen()
-{
-	$linkbd=conectar_v7();
-	$sqlr="SELECT * from actiorigenes where estado='S'";
-	$resp = mysqli_query($linkbd,$sqlr);
-    while ($row =mysqli_fetch_row($resp))
-    {
-	    $vector_origen[$row[0]] = $row[1];
-	}
-	return $vector_origen;
-}
-function almconculta_um_principal($articulo)
-{
-	$linkbd = conectar_v7();
-	$linkbd -> set_charset("utf8");
-	$sqlr="SELECT unidad FROM almarticulos_det WHERE articulo = '$articulo' AND principal = '1'";
-	$resp = mysqli_query($linkbd,$sqlr);
-	$row = mysqli_fetch_row($resp);
-	return $row[0];
-}
-function almconsulta_factorarticulo($articulo,$unidad)
-{
-	$linkbd=conectar_v7();
-	$linkbd -> set_charset("utf8");
-	$sqlr="SELECT factor FROM almarticulos_det WHERE articulo = '$articulo' AND unidad = '$unidad'";
-	$resp = mysqli_query($linkbd,$sqlr);
-	$row =mysqli_fetch_row($resp);
-	return $row[0];
-}
-function parse_number($number, $dec_point=null) {
-    if (empty($dec_point)) {
-        $locale = localeconv();
-        $dec_point = $locale['decimal_point'];
-    }
-    return floatval(str_replace($dec_point, '.', preg_replace('/[^\d'.preg_quote($dec_point).']/', '', $number)));
-}
-function generaLogs($usuario,$modulo,$tipo,$accion,$origen)
-{
-    $hora=str_pad(date("H:i:s"),10," ");
-    $usuario=strtoupper(str_pad($usuario,15," "));
-    $accion=strtoupper(str_pad($accion,50," "));
-    $cadena="$hora<->$modulo<->$tipo<->$usuario<->$accion<->$origen";
-    $pre="log";
-	$directory = "logs";
-    $date=date("ymd");
-    $fileName=str_replace (' ','',"$pre$usuario$date");
-	if(!file_exists($directory)) mkdir($directory, 0700);
-
-    $f = fopen("$directory/$fileName.TXT","a");
-    fputs($f,$cadena."\r\n") or die("no se pudo crear o insertar el fichero");
-    fclose($f);
-}
-function getUserIpAddr()
-{
-    if(!empty($_SERVER['HTTP_CLIENT_IP']))//IP de un servicio compartido
-	{$ip = $_SERVER['HTTP_CLIENT_IP']; }
-	elseif(!empty($_SERVER['HTTP_X_FORWARDED_FOR']))//IP pass from proxy
-	{ $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];}
-	else {$ip = $_SERVER['REMOTE_ADDR']; }
-    return $ip;
-}
-function get_client_ip() {
-	$ipaddress = '';
-	if (getenv('HTTP_CLIENT_IP'))
-		$ipaddress = getenv('HTTP_CLIENT_IP');
-	else if(getenv('HTTP_X_FORWARDED_FOR'))
-		$ipaddress = getenv('HTTP_X_FORWARDED_FOR');
-	else if(getenv('HTTP_X_FORWARDED'))
-		$ipaddress = getenv('HTTP_X_FORWARDED');
-	else if(getenv('HTTP_FORWARDED_FOR'))
-		$ipaddress = getenv('HTTP_FORWARDED_FOR');
-	else if(getenv('HTTP_FORWARDED'))
-	   $ipaddress = getenv('HTTP_FORWARDED');
-	else if(getenv('REMOTE_ADDR'))
-		$ipaddress = getenv('REMOTE_ADDR');
-	else
-		$ipaddress = 'UNKNOWN';
-	return $ipaddress;
-}
-function buscasipagaparafiscales($codigo,$tipo){
-	$linkbd = conectar_v7();
-	$linkbd -> set_charset("utf8");
-	$sqlr="SELECT $tipo FROM humvariables WHERE codigo='$codigo'";
-	$res=mysqli_query($linkbd,$sqlr);
-	$r=mysqli_fetch_row($res);
-	return $r[0];
-}
-function obtenerNombreZona($codigo,$tipo){
-			global $linkbd;
-			$sql="SELECT nombre,nom_rango FROM teso_clasificapredios WHERE codigo=$codigo LIMIT 0,1";
-			$res=mysql_query($sql,$linkbd);
-			$row = mysql_fetch_row($res);
-			if($tipo==0){
-				return $row[0];
-			}else{
-				return $row[1];
+			if( $l % $posicion == 0 )
+			{
+				$l=0;
+				$letra = $cadena2[ $k ];
+				$k++;
 			}
+			$l++;
+			$nueva .=  $cadena1[ $n ] . $letra ;
+			$letra = '';
+		}
+		return $nueva;
 	}
-function nombrefuncionario($codigo)
-	{
-		global $linkbd;
-		$sql="SELECT descripcion FROM hum_funcionarios WHERE codfun='$codigo' AND item='NOMTERCERO' AND estado='S'";
-		$res=mysql_query($sql,$linkbd);
-		$row = mysql_fetch_row($res);
+	function quitarcomas($quitarcom){
+		return str_replace(',','',$quitarcom);
+	}
+	function cambiar_fecha($fecha){
+		$fecha=str_replace('/','-',$fecha);
+		$arrfec=explode('-',$fecha);
+		$nfecha=$arrfec[2].'-'.$arrfec[1].'-'.$arrfec[0];
+		return $nfecha;
+	}
+	function buscaconcontalbles($codigo,$concepto,$vigencia){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="SELECT COUNT( * ) AS concepto FROM tesoingresos_det WHERE codigo='$codigo' AND vigencia='$vigencia' AND concepto='$concepto'";
+		$resp = mysqli_query($linkbd,$sqlr);
+		$row = mysqli_fetch_row($resp);
 		return $row[0];
 	}
-	function ccfuncionario($codigo,$tipo)
+	function estadotipoprenimina($prenomina,$codigo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="SELECT estado_tipo FROM hum_prenomina_tipos WHERE num_nomi='$prenomina' AND tipo_prenom='$codigo'";
+		$resp = mysqli_query($linkbd,$sqlr);
+		$row =mysqli_fetch_row($resp);
+		return $row[0];
+	}
+	function array_null($valor) {
+		return !empty($valor);
+	}
+	function array_zero($valor) {
+		if($valor!=0){return $valor;}
+	}
+	function buscadatofuncionario($tercero,$item){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="
+		SELECT GROUP_CONCAT(T1.descripcion ORDER BY CONVERT(T1.codrad, SIGNED INTEGER) SEPARATOR '<->')
+		FROM hum_funcionarios T1
+		WHERE (T1.item = '$item') AND T1.estado='S' AND (SELECT T2.codfun FROM hum_funcionarios T2 WHERE T2.descripcion  LIKE  '$tercero' AND T2.estado='S' AND T2.codfun=T1.codfun AND T2.item='DOCTERCERO')
+		GROUP BY T1.codfun
+		ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		return $valor;
+	}
+	function buscasectoremp($empresa,$tipo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="SELECT tipoemprse FROM hum_terceros_emprse WHERE numdocumento='$empresa' AND estado='S'";
+		$res=mysqli_query($linkbd,$sqlr);
+		$r=mysqli_fetch_row($res);
+		if($tipo=='1'){$valor=$r[0];}
+		else
+		{
+			if($r[0]=='PB'){$valor="publico";}
+			elseif($r[0]=='PR'){$valor="privado";}
+			else {$valor="error";}
+		}
+		return $valor;
+	}
+	//conceptos contables en general Nuevo con fecha
+	function concepto_cuentasn($concepto,$tipo,$modulo,$centrocosto,$fecha)
 	{
-		global $linkbd;
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="SELECT DISTINCT cuenta,tipocuenta,debito,credito FROM conceptoscontables_det T2 WHERE tipo='$tipo' AND codigo='$concepto' AND modulo=$modulo AND cc='$centrocosto' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo='$modulo' AND tipo='$tipo' AND CC='$centrocosto' AND codigo='$concepto' AND debito='S')";
+
+		$res=mysqli_query($linkbd,$sqlr);
+		$valor[]=array();
+		$con=0;
+		while($r=mysqli_fetch_row($res))
+		{
+			$valor[$con][0]=$r[0]; //cuenta
+			$valor[$con][1]=$r[1]; //tipo cuenta
+			$valor[$con][2]=$r[2]; //debito
+			$valor[$con][3]=$r[3]; //credito
+			$con+=1;
+		}
+		$sqlr="SELECT DISTINCT cuenta,tipocuenta,debito,credito FROM conceptoscontables_det T2 WHERE tipo='$tipo' AND codigo='$concepto' AND modulo=$modulo AND cc='$centrocosto' AND credito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo='$modulo' AND tipo='$tipo' AND CC='$centrocosto' AND codigo='$concepto' AND credito='S')";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res))
+		{
+			$valor[$con][0]=$r[0]; //cuenta
+			$valor[$con][1]=$r[1]; //tipo cuenta
+			$valor[$con][2]=$r[2]; //debito
+			$valor[$con][3]=$r[3]; //credito
+			$con+=1;
+		}
+		return $valor;
+	}
+	function concepto_cuentasn2($concepto,$tipo,$modulo,$centrocosto,$fecha){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+
+		$sqlr="SELECT DISTINCT cuenta,tipocuenta,debito,credito FROM conceptoscontables_det T2 WHERE tipo='$tipo' AND codigo='$concepto' AND modulo=$modulo AND cc='$centrocosto' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo='$modulo' AND tipo='$tipo' AND CC='$centrocosto' AND codigo='$concepto' AND debito='S')";
+
+		$res = mysqli_query($linkbd,$sqlr);
+		$valor[] = array();
+		$con = 0;
+		while($r = mysqli_fetch_row($res))
+		{
+			$valor[$con][0]=$r[0]; //cuenta
+			$valor[$con][1]=$r[1]; //tipo cuenta
+			$valor[$con][2]=$r[2]; //debito
+			$valor[$con][3]=$r[3]; //credito
+			$con+=1;
+		}
+		$sqlr="SELECT DISTINCT cuenta,tipocuenta,debito,credito FROM conceptoscontables_det T2 WHERE tipo='$tipo' AND codigo='$concepto' AND modulo=$modulo AND cc='$centrocosto' AND credito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo='$modulo' AND tipo='$tipo' AND CC='$centrocosto' AND codigo='$concepto' AND credito='S')";
+		
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res))
+		{
+			$valor[$con][0]=$r[0]; //cuenta
+			$valor[$con][1]=$r[1]; //tipo cuenta
+			$valor[$con][2]=$r[2]; //debito
+			$valor[$con][3]=$r[3]; //credito
+			$con+=1;
+		}
+		return $valor;
+	}
+	function buscavariablepagon($codigo,$cc,$vigencia){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co=0;
+		$sqlr="SELECT cuentapres FROM  humvariables_det WHERE codigo='$codigo' AND cc='$cc' AND vigencia='$vigencia' AND estado='S'";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		return $valor;
+	}
+	function totalinventario($codpro,$bodega='',$cc='')
+	{
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		if($bodega!=""){$crit2="AND T2.bodega='$bodega' ";}
+		else{$crit2="";}
+		if($cc!=""){$crit1="AND T2.cc='$cc' ";}
+		else{$crit1="";}
+		//ENTRADAS
+		$sumentradas=$sumsalidas=$sumreserva=0;
+		$sqls="SELECT T2.cantidad_entrada,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov) = CONCAT(T2.codigo,T2.tipomov) WHERE T1.estado='S' and T2.codart='$codpro' AND T1.tipomov='1' $crit1 $crit2";
+		$res=mysqli_query($linkbd,$sqls);
+		while ($row =mysqli_fetch_row($res))
+		{
+			$factor=almconsulta_factorarticulo($codpro,$row[1]);
+			$canti=$row[0]/$factor;
+			$sumentradas+=$canti;
+		}
+		//SALIDAS
+		$sqls="SELECT T2.cantidad_salida,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov) = CONCAT(T2.codigo,T2.tipomov) WHERE T1.estado='S' and T2.codart='$codpro' AND T2.tipomov='2' $crit1 $crit2";
+		$res=mysqli_query($linkbd,$sqls);
+		while ($row =mysqli_fetch_row($res))
+		{
+			$factor=almconsulta_factorarticulo($codpro,$row[1]);
+			$canti=$row[0]/$factor;
+			$sumsalidas+=$canti;
+		}
+		//RESERVAS
+		$sqls="SELECT T1.cantidad,T1.unidad FROM almreservas_det T1 INNER JOIN almreservas T2 ON T1.codreserva=T2.codigo WHERE T2.estado='S' AND T1.articulo='$codpro' $crit1";
+		$res=mysqli_query($linkbd,$sqls);
+		while($row=mysqli_fetch_row($res))
+		{
+			$factor=almconsulta_factorarticulo($codpro,$row[1]);
+			$canti=$row[0]/$factor;
+			$sumreserva+=$canti;
+		}
+		$total=$sumentradas-$sumsalidas;
+		return $total;
+	}
+	function totalinventarioConRutina($articulo,$bodega='%',$cc='%'){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr = "select fx_alm_cantbodegadisponible('$articulo','$bodega','$cc')";
+		$result = mysqli_query($linkbd,$sqlr);
+		$row = mysqli_fetch_array($result);
+		return $row[0];
+	}
+	function totalinventario1($codpro,$bodega='',$cc=''){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		if($bodega != ""){$crit2 = "AND T2.bodega='$bodega' ";}
+		else{$crit2 = "";}
+		if($cc != ""){$crit1 = "AND T2.cc='$cc' ";}
+		else{$crit1 = "";}
+		//ENTRADAS
+		$sumentradas=$sumsalidas=$sumreserva=0;
+		$sqls = "SELECT T2.cantidad_entrada,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov,T1.tiporeg) = CONCAT(T2.codigo,T2.tipomov,T2.tiporeg) WHERE T1.estado='S' and T2.codart='$codpro' AND T1.tipomov='1' $crit1 $crit2";
+		$res = mysqli_query($linkbd,$sqls);
+		while ($row =mysqli_fetch_row($res))
+		{
+			$factor=almconsulta_factorarticulo($codpro,$row[1]);
+			$canti = $row[0]/$factor;
+			$sumentradas+=$canti;
+		}
+		//SALIDAS
+		$sqls = "SELECT T2.cantidad_salida,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov) = CONCAT(T2.codigo,T2.tipomov) WHERE T1.estado='S' and T2.codart='$codpro' AND T2.tipomov='2' $crit1 $crit2";
+		$res = mysqli_query($linkbd,$sqls);
+
+		while ($row = mysqli_fetch_row($res))
+		{
+			$factor = almconsulta_factorarticulo($codpro,$row[1]);
+			$canti = $row[0]/$factor;
+			$sumsalidas+=$canti;
+		}
+		//RESERVAS
+		$sqls = "SELECT T1.cantidad,T1.unidad FROM almreservas_det T1 INNER JOIN almreservas T2 ON T1.codreserva=T2.codigo WHERE T2.estado='S' AND T1.articulo='$codpro' ";
+		$res = mysqli_query($linkbd,$sqls);
+
+		while($row = mysqli_fetch_row($res))
+		{
+			$factor = almconsulta_factorarticulo($codpro,$row[1]);
+			$canti = $row[0]/$factor;
+			$sumreserva+=$canti;
+		}
+		$total = $sumentradas-$sumsalidas-$sumreserva;
+		return $total;
+	}
+	function totalinventario2($codpro){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sumentradas = 0;
+		$sqlkar="SELECT DISTINCT T2.cantarticulo,T2.valcredito,T1.tipomov,T1.tiporeg,T4.fecha,T1.codigo,T1.unidad,T1.valorunit FROM almginventario T4,almginventario_det T1 INNER JOIN comprobante_det T2 ON T1.codigo=T2.numerotipo AND T1.codart=T2.numacti INNER JOIN almtipomov T3 ON T3.tipo_comp=T2.tipo_comp AND CONCAT(T1.tipomov,T1.tiporeg)=CONCAT(T3.tipom,T3.codigo) WHERE T1.codart='$codpro' AND T2.valcredito<>0 AND CONCAT(T1.tipomov,T1.tiporeg,T1.codigo)=CONCAT(T4.tipomov,T4.tiporeg,T4.consec) ORDER BY T4.fecha,T1.codigo";
+		$res=mysqli_query($linkbd,$sqlkar);
+		while ($row =mysqli_fetch_row($res))
+		{
+			$factor=almconsulta_factorarticulo($codpro,$row[6]);
+			$canti=$row[0]/$factor;
+			if($row[2]==1)
+				$sumentradas+=$canti;
+			elseif($row[2]==2)
+				$sumentradas-=$canti;
+		}
+		return $sumentradas;
+	}
+	//funcion para inventario a determinada fecha
+	function totalinventariofecha($codpro,$fecha){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sumentradas=0;
+		$sqlkar="SELECT DISTINCT T2.cantarticulo,T2.valcredito,T1.tipomov,T1.tiporeg,T4.fecha,T1.codigo,T1.unidad,T1.valorunit FROM almginventario T4,almginventario_det T1 INNER JOIN comprobante_det T2 ON T1.codigo=T2.numerotipo AND T1.codart=T2.numacti INNER JOIN almtipomov T3 ON T3.tipo_comp=T2.tipo_comp AND CONCAT(T1.tipomov,T1.tiporeg)=CONCAT(T3.tipom,T3.codigo) WHERE T1.codart='$codpro' AND T4.fecha<'$fecha' AND T2.valcredito<>0 AND CONCAT(T1.tipomov,T1.tiporeg,T1.codigo)=CONCAT(T4.tipomov,T4.tiporeg,T4.consec) ORDER BY T4.fecha,T1.codigo";
+		$res=mysqli_query($linkbd,$sqlkar);
+		while ($row =mysqli_fetch_row($res))
+		{
+			$factor=almconsulta_factorarticulo($codpro,$row[6]);
+			$canti=$row[0]/$factor;
+			if($row[2]==1){$sumentradas+=$canti;}
+			elseif($row[2]==2){$sumentradas-=$canti;}
+		}
+		return $sumentradas;
+	}
+	function consultar_origen(){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="SELECT * from actiorigenes where estado='S'";
+		$resp = mysqli_query($linkbd,$sqlr);
+		while ($row =mysqli_fetch_row($resp))
+		{
+			$vector_origen[$row[0]] = $row[1];
+		}
+		return $vector_origen;
+	}
+	function almconculta_um_principal($articulo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="SELECT unidad FROM almarticulos_det WHERE articulo = '$articulo' AND principal = '1'";
+		$resp = mysqli_query($linkbd,$sqlr);
+		$row = mysqli_fetch_row($resp);
+		return $row[0];
+	}
+	function almconsulta_factorarticulo($articulo,$unidad){
+		$linkbd=conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="SELECT factor FROM almarticulos_det WHERE articulo = '$articulo' AND unidad = '$unidad'";
+		$resp = mysqli_query($linkbd,$sqlr);
+		$row =mysqli_fetch_row($resp);
+		return $row[0];
+	}
+	function parse_number($number, $dec_point=null){
+		if (empty($dec_point)) {
+			$locale = localeconv();
+			$dec_point = $locale['decimal_point'];
+		}
+		return floatval(str_replace($dec_point, '.', preg_replace('/[^\d'.preg_quote($dec_point).']/', '', $number)));
+	}
+	function generaLogs($usuario,$modulo,$tipo,$accion,$origen){
+		$hora=str_pad(date("H:i:s"),10," ");
+		$usuario=strtoupper(str_pad($usuario,15," "));
+		$accion=strtoupper(str_pad($accion,50," "));
+		$cadena="$hora<->$modulo<->$tipo<->$usuario<->$accion<->$origen";
+		$pre="log";
+		$directory = "logs";
+		$date=date("ymd");
+		$fileName=str_replace (' ','',"$pre$usuario$date");
+		if(!file_exists($directory)) mkdir($directory, 0700);
+
+		$f = fopen("$directory/$fileName.TXT","a");
+		fputs($f,$cadena."\r\n") or die("no se pudo crear o insertar el fichero");
+		fclose($f);
+	}
+	function getUserIpAddr(){
+		if(!empty($_SERVER['HTTP_CLIENT_IP']))//IP de un servicio compartido
+		{$ip = $_SERVER['HTTP_CLIENT_IP']; }
+		elseif(!empty($_SERVER['HTTP_X_FORWARDED_FOR']))//IP pass from proxy
+		{ $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];}
+		else {$ip = $_SERVER['REMOTE_ADDR']; }
+		return $ip;
+	}
+	function get_client_ip() {
+		$ipaddress = '';
+		if (getenv('HTTP_CLIENT_IP'))
+			$ipaddress = getenv('HTTP_CLIENT_IP');
+		else if(getenv('HTTP_X_FORWARDED_FOR'))
+			$ipaddress = getenv('HTTP_X_FORWARDED_FOR');
+		else if(getenv('HTTP_X_FORWARDED'))
+			$ipaddress = getenv('HTTP_X_FORWARDED');
+		else if(getenv('HTTP_FORWARDED_FOR'))
+			$ipaddress = getenv('HTTP_FORWARDED_FOR');
+		else if(getenv('HTTP_FORWARDED'))
+		$ipaddress = getenv('HTTP_FORWARDED');
+		else if(getenv('REMOTE_ADDR'))
+			$ipaddress = getenv('REMOTE_ADDR');
+		else
+			$ipaddress = 'UNKNOWN';
+		return $ipaddress;
+	}
+	function buscasipagaparafiscales($codigo,$tipo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="SELECT $tipo FROM humvariables WHERE codigo='$codigo'";
+		$res=mysqli_query($linkbd,$sqlr);
+		$r=mysqli_fetch_row($res);
+		return $r[0];
+	}
+	function obtenerNombreZona($codigo,$tipo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sql="SELECT nombre,nom_rango FROM teso_clasificapredios WHERE codigo=$codigo LIMIT 0,1";
+		$res=mysqli_query($linkbd,$sql);
+		$row = mysqli_fetch_row($res);
+		if($tipo==0){
+			return $row[0];
+		}else{
+			return $row[1];
+		}
+	}
+	function nombrefuncionario($codigo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sql="SELECT descripcion FROM hum_funcionarios WHERE codfun='$codigo' AND item='NOMTERCERO' AND estado='S'";
+		$res=mysqli_query($linkbd,$sql);
+		$row = mysqli_fetch_row($res);
+		return $row[0];
+	}
+	function ccfuncionario($codigo,$tipo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
 		switch ($tipo)
 		{
 			case 1:	$sql="SELECT descripcion FROM hum_funcionarios WHERE codfun='$codigo' AND item='NUMCC' AND estado='S'";
-					$res=mysql_query($sql,$linkbd);
-					$row = mysql_fetch_row($res);
+					$res=mysqli_query($linkbd,$sql);
+					$row = mysqli_fetch_row($res);
 					$ccfun = $row[0];break;
 			case 2:	$sql="SELECT GROUP_CONCAT(T1.descripcion ORDER BY CONVERT(T1.codrad, SIGNED INTEGER) SEPARATOR '<->') FROM hum_funcionarios T1 WHERE (T1.item = 'NUMCC') AND T1.estado='S' AND (SELECT T2.codfun FROM hum_funcionarios T2 WHERE T2.descripcion='$codigo' AND T2.estado='S' AND T2.codfun=T1.codfun AND T2.item='DOCTERCERO') GROUP BY T1.codfun ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)";
-					$res=mysql_query($sql,$linkbd);
-					$row = mysql_fetch_row($res);
+					$res=mysqli_query($linkbd,$sql);
+					$row = mysqli_fetch_row($res);
 					$ccfun = $row[0];
 		}
 		return $ccfun;
 	}
-	function ccdescuentoconid($codigo)
-	{
-		global $linkbd;
+	function ccdescuentoconid($codigo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
 		$sql="SELECT empleado FROM humretenempleados WHERE id='$codigo'";
-		$res=mysql_query($sql,$linkbd);
-		$row = mysql_fetch_row($res);
+		$res=mysqli_query($linkbd,$sql,;
+		$row = mysqli_fetch_row($res);
 		return ccfuncionario($row[0],'2');
 	}
 	function cargofuncionario($codigo)
