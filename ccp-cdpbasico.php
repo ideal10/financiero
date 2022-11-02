@@ -1,22 +1,26 @@
 <?php
+    header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
 	require 'comun.inc';
 	require 'funciones.inc';
+
 	session_start();
-	cargarcodigopag($_GET['codpag'],$_SESSION['nivel']);
-	header('Cache-control: private'); // Arregla IE 6
-	date_default_timezone_set('America/Bogota');
+    date_default_timezone_set("America/Bogota");
 
 ?>
 
 
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
     <head>
-        <meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+        <meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
         <title>:: IDEAL 10 - Presupuesto</title>
-
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
-        <link href="css/css3.css" rel="stylesheet" type="text/css" />
+        <link href="favicon.ico" rel="shortcut icon"/>
+        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+        <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+        <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
         <script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="css/calendario.js"></script>
 		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
@@ -292,12 +296,15 @@
 
         </style>
 
-		<?php titlepag();?>
     </head>
     <body>
+        <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+        <span id="todastablas2"></span>
         <div class="subpantalla" style="height:640px; width:99.6%; overflow:hidden;">
             <div id="myapp" style="height:inherit;" v-cloak>
-
+                <div id="cargando" v-if="loading" class="loading">
+					<span>Cargando...</span>
+				</div>
                 <div class="row">
                     <table>
                         <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>

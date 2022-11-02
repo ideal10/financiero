@@ -161,7 +161,7 @@ var app = new Vue({
                 formData)
                 .then(
                     (response)=>{
-                        //console.log(response.data);
+                        console.log(response.data);
                         app.cuentasCcpet = response.data.cuentasCcpet;
                         app.cuentasCcpetUsadas = response.data.cuentasCcpetUsadas;
                         app.cuentasCcpetUsadasAd = response.data.cuentasCcpetUsadasAd;
@@ -1930,6 +1930,16 @@ var app = new Vue({
             }
             return form_data;
         },
+
+        auxiliarPorComprobante: function(tipo_comprobante){
+			let datos;
+            let fechaini = document.getElementById('fc_1198971545').value;
+            let fechafin = document.getElementById('fc_1198971546').value;
+            datos = "idr=" + codigo + "&scrtop=" + scrtop + "&fechaini=" + fechaini + "&fechafin=" + fechafin;
+			location.href="hum-aprobarnominaver.php?" + datos;
+            mypop=window.open("ccp-cdpVisualizar.php?" + datos,'','');
+            mypop.focus();
+		},
 
     }
 });

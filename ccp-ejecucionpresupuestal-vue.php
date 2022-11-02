@@ -1,10 +1,13 @@
 <?php
+
+    header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
 	require 'comun.inc';
 	require 'funciones.inc';
+
 	session_start();
-	cargarcodigopag($_GET['codpag'],$_SESSION['nivel']);
-	header('Cache-control: private'); // Arregla IE 6
-	date_default_timezone_set('America/Bogota');
+    date_default_timezone_set("America/Bogota");
 
 ?>
 
@@ -73,6 +76,10 @@
 
             .ancho{
                 width: 60px;
+            }
+
+            .dobleclickCelda:hover{
+                color: brown;
             }
 
         </style>
@@ -235,10 +242,10 @@
                                     <td >{{ row[10] }}</td>
                                     <td >{{ row[11] }}</td>
                                     <td >{{ row[12] }}</td>
-                                    <td >{{ row[13] }}</td>
-                                    <td >{{ row[14] }}</td>
-                                    <td >{{ row[15] }}</td>
-                                    <td >{{ row[16] }}</td>
+                                    <td v-on:dblclick="auxiliarPorComprobante('disponibilidad')" v-bind:class="row[2] === 'C' ? 'dobleclickCelda' : ''" title="Doble click, genera auxiliar">{{ row[13] }}</td>
+                                    <td v-bind:class="row[2] === 'C' ? 'dobleclickCelda' : ''" title="Doble click, genera auxiliar">{{ row[14] }}</td>
+                                    <td v-bind:class="row[2] === 'C' ? 'dobleclickCelda' : ''" title="Doble click, genera auxiliar">{{ row[15] }}</td>
+                                    <td v-bind:class="row[2] === 'C' ? 'dobleclickCelda' : ''" title="Doble click, genera auxiliar">{{ row[16] }}</td>
                                     <td >{{ row[17] }}</td>
                                 </tr>
                             </tbody>
