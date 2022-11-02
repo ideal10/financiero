@@ -3139,942 +3139,754 @@
 			if($row){buscaplanedit($row[0],$row[5],$minimaprioridad,$color,$color2);echo "</li></ul>";}
 		}
 	}
-function buscavariable_pd($codigo,$vigenciai,$vigenciaf)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="Select distinct *from presuplandesarrollo where codigo like '$codigo' and vigencia=$vigenciai and vigenciaf=$vigenciaf";
-	$resp2 = mysql_query($sqlr,$conexion);
-	$variable=array();
-	while ($row=mysql_fetch_row($resp2))
-    {
-		$variable[0]=$row[0];
-		$variable[1]=$row[1];
-		$variable[2]=$row[5];
-		$variable[3]=$row[2];
-	}
-	return $variable;
-}
-function tipos_pd($tipo)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="select *from dominios where nombre_dominio='PLAN_DESARROLLO' and VALOR_INICIAL=$tipo order by VALOR_INICIAL";
-	$resp2 = mysql_query($sqlr,$conexion);
-	while ($row=mysql_fetch_row($resp2)){$variable=$row[1];}
-	return $variable;
-}
-//***
-function buscaestrato_servicios($codigo)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	$sqlr="select * from servestratos where id='$codigo'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor2=$r[0]." - ".$r[2]." - ".$r[1];$co+=1;}
-	if ($co>0){$nombre=$valor2;}
-	else {$nombre="";}
-	return $nombre;
-}
-function buscaclienteserv($documento)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="select terceros_servicios.cedulanit from terceros, terceros_servicios where terceros.cedulanit=terceros_servicios.cedulanit and terceros_servicios.consecutivo='$documento'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$nombre=$r[0];}
-	return $nombre;
-}
-function buscaclienteserv2($codigo)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="select terceros_servicios.consecutivo from terceros, terceros_servicios where terceros.cedulanit=terceros_servicios.cedulanit and terceros_servicios.cedulanit='$codigo'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$nombre=$r[0];}
-	echo $sqlr;
-	return $nombre;
-}
-
-function buscaclienteserv3($codigo)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="select t.razonsocial,t.apellido1,t.apellido2,t.nombre1,t.nombre2 from terceros t, servclientes sc where sc.terceroactual=t.cedulanit and sc.codigo='$codigo'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res))
-	{
-		if($r[0]==""){$nombre[0]=$r[1].' '.$r[2].' '.$r[3].' '.$r[4];}
-		else{$nombre[0]=$r[0];}
-	}
-	$sqlr2="select codigo from servmedidores where cliente=".$codigo;
-	$resp2=mysql_query($sqlr2,$linkbd);
-	$row2=mysql_fetch_row($resp2);
-	if($row2[0]==""){$nombre[1]="MEDIDOR NO ASIGNADO";}
-	else{$nombre[1]=$row2[0];}
-	return $nombre;
-}
-function buscasubsidio_valor($servicio,$estrato,$tipoliquida, $valormed)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	if($tipoliquida==1)
-	$sqlr="select servsubsidios_det.valor from servsubsidios,servsubsidios_det where servsubsidios.codigo=servsubsidios_det.codigo and 	servsubsidios.codservicio='$servicio' and servsubsidios_det.estrato='$estrato' and  servsubsidios_det.estado='S'";
-	if($tipoliquida==2)
-	$sqlr="select servsubsidios_det.valor from servsubsidios,servsubsidios_det where servsubsidios.codigo=servsubsidios_det.codigo and servsubsidios.codservicio='$servicio' and servsubsidios_det.estrato='$estrato' and '$valormed' between servsubsidios_det.rango2 and servsubsidios_det.rango2 and  servsubsidios_det.estado='S' ";
-	$res=mysql_query($sqlr,$conexion);
-	$valor=0;
-	while($r=mysql_fetch_row($res)){$valor=$r[0];}
-	return $valor;
-}
-function buscadescuento_valor($servicio,$estrato,$tipoliquida, $valormed)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	if($tipoliquida==1)
-		$sqlr="select servdescuentos_det.valor from servdescuentos,servdescuentos_det where servdescuentos.codigo=servdescuentos_det.codigo and servdescuentos.codservicio='$servicio' and servdescuentos_det.estrato='$estrato' and  servdescuentos_det.estado='S'";
-	if($tipoliquida==2)
-		$sqlr="select servdescuentos_det.valor from servdescuentos,servdescuentos_det where servsubsidios.codigo=servdescuentos_det.codigo and servdescuentos.codservicio='$servicio' and servdescuentos_det.estrato='$estrato' and '$valormed' between servdescuentos_det.rango2 and servdescuentos_det.rango2 and  servdescuentos_det.estado='S' ";
-	$res=mysql_query($sqlr,$conexion);
-	$valor=0;
-	while($r=mysql_fetch_row($res)){$valor=$r[0];}
-	return $valor;
-}
-function buscatarifa_valor($servicio,$estrato,$tipoliquida, $valormed)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	if($tipoliquida==1)
-		$sqlr="select servtarifas_det.valor, servtarifas_det.valorcf from servtarifas,servtarifas_det where servtarifas.codigo=servtarifas_det.codigo and servtarifas.codservicio='$servicio' and servtarifas_det.estrato='$estrato' and  servtarifas_det.estado='S'";
-	if($tipoliquida==2)
-		$sqlr="select servtarifas_det.valor, servtarifas_det.valorcf from servtarifas,servtarifas_det where servtarifas.codigo=servtarifas_det.codigo and servtarifas.codservicio='$servicio' and servtarifas_det.estrato='$estrato' and '$valormed' between servtarifas_det.rango2 and servtarifas_det.rango2 and  servtarifas_det.estado='S' ";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor[0]=$r[0];$valor[1]=$r[1];}
-	return $valor;
-}
-function buscacontribucion_valor($servicio,$estrato,$tipoliquida,$valormed)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	if($tipoliquida==1)
-		$sqlr="select servcontribuciones_det.valor from servcontribuciones,servcontribuciones_det where servcontribuciones.codigo=servcontribuciones_det.codigo and servcontribuciones.codservicio='$servicio' and servcontribuciones_det.estrato='$estrato' and  servcontribuciones_det.estado='S'";
-	if($tipoliquida==2)
-		$sqlr="select servcontribuciones_det.valor from servcontribuciones,servcontribuciones_det where servcontribuciones.codigoservcontribuciones_det.codigo and servcontribuciones.codservicio='$servicio' and servcontribuciones_det.estrato='$estrato' and '$valormed' between servcontribuciones_det.rango2 and servcontribuciones_det.rango2 and  servcontribuciones_det.estado='S' ";
-	$res=mysql_query($sqlr,$conexion);
-	$valor=0;
-	while($r=mysql_fetch_row($res)){$valor=$r[0];}
-	return $valor;
-}
-function mostrarservicios($cliente)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="select servicio from  terceros_servicios where  terceros_servicios.estado='S' and terceros_servicios.consecutivo='$cliente' ";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor.=" ".$r[0];}
-	return $valor;
-}
-function buscaservicio_liquida($servicio)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="select tipo_liqui from  servservicios where  servservicios.codigo='$servicio' ";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0];}
-	return $valor;
-}
-function buscaservicio_cc($servicio)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="select cc from  servservicios where  servservicios.codigo='$servicio' ";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0];}
-	return $valor;
-}
-function buscamedicion($servicio,$medidor,$cliente)
-{
-
-}
-function buscasaldoanterior($servicio,$cliente)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$valor=0;
-	$c=0;
-	//$sqlr="select codigo from  servliquidaciones, servliquidaciones_det where  servliquidaciones.estado='S' and servliquidaciones.codusuario='$cliente' and servliquidaciones.id_liquidacion=servliquidaciones_det.id_liquidacion and servliquidaciones_det.servicio='$servicio'";
-	$sqlr="SELECT * FROM (SELECT sn.id_liquidacion, sn.codusuario,det.servicio, det.valorliquidacion,sn.estado
-					FROM servliquidaciones sn, servliquidaciones_det  det, servfacturas fac
-						WHERE sn.id_liquidacion = det.id_liquidacion
-						AND sn.codusuario = '$cliente' and det.servicio='$servicio'
-						and  sn.factura=fac.id_factura
-						ORDER BY sn.id_liquidacion DESC)SUB	";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res))
-	{
-		if($r[4]=='S'){$valor=$r[0];}
-		else{$c+=1;exit;}
-	}
-	if($valor==0 && $c==0)
-	{
-		$sqlr="SELECT saldo FROM terceros_servicios where consecutivo='".$cliente."' AND ESTADO='S' and servicio='$servicio' order by servicio";
-		//echo "<br>sw: ".$sqlr;
-		$resp=mysql_query($sqlr,$conexion);
-		while($rowEmp =mysql_fetch_row($resp)){$valor=	$rowEmp[0];}
-		//echo "suma: ".$valor;
-	}
-	return $valor;
-}
-function buscarmedidor($cliente)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="select codigo from  servmedidores where  servmedidores.estado='S' and servmedidores.cliente='$cliente' ";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0];}
-	return $valor;
-}
-function buscarmedidor_servicios($cliente)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="select servicio from  servmedidores_servicios where  servmedidores_servicios.estado='S' and servmedidores_servicios.codigo='$cliente' ";
-	$res=mysql_query($sqlr,$conexion);
-	$valor=' ';
-	while($r=mysql_fetch_row($res))
-	{$valor.=$r[0]." ";}
-	return $valor;
-}
-function buscaconcepto_sp($servicio,$tipo)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	switch ($tipo)
-	{
-		case 'TR':  //tarifas
-			$sqlr="select concecont from servtarifas where codservicio='$servicio' and estado='S' ";break;
-		case 'SB':  //subsidios
-			$sqlr="select concecont from servsubsidios where codservicio='$servicio' and estado='S' ";break;
-		case 'CT':  //contribucion
-			$sqlr="select concecont from servcontribuciones where codservicio='$servicio' and estado='S' ";break;
-		case 'DS': //descuentos
-			$sqlr="select concecont from servdescuentos where codservicio='$servicio' and estado='S' ";break;
-	}
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0];}
-	return $valor;
-}
-//conceptos contables en general
-function concepto_cuentas($concepto,$tipo,$modulo,$centrocosto,$fecha)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sq="select fechainicial from conceptoscontables_det where codigo='$concepto' and modulo='$modulo' and cc='$centrocosto' and tipo='$tipo' and fechainicial<'$fecha' and cuenta!='' order by fechainicial asc";
-	$re=mysql_query($sq,$conexion);
-	while($ro=mysql_fetch_assoc($re))
-	{
-		$_POST[fechacausa]=$ro["fechainicial"];
-	}
-	$sqlr="Select distinct conceptoscontables_det.cuenta, conceptoscontables_det.tipocuenta,conceptoscontables_det.debito,conceptoscontables_det.credito from conceptoscontables, conceptoscontables_det where conceptoscontables.tipo='$tipo' and conceptoscontables_det.tipo='$tipo' and conceptoscontables.codigo=conceptoscontables_det.codigo and conceptoscontables.codigo='$concepto' and conceptoscontables_det.codigo='$concepto' and conceptoscontables_det.modulo=$modulo and conceptoscontables_det.cc like '%$centrocosto%' and conceptoscontables_det.fechainicial='".$_POST[fechacausa]."'";
-	$res=mysql_query($sqlr,$conexion);
-	//echo "<br>".$sqlr;
-	$valor[]=array();
-	$con=0;
-	while($r=mysql_fetch_row($res))
-	{
-	$valor[$con][0]=$r[0]; //cuenta
-	$valor[$con][1]=$r[1]; //tipo cuenta
-	$valor[$con][2]=$r[2]; //debito
-	$valor[$con][3]=$r[3]; //credito
-	$con+=1;
-	}
-	return $valor;
-}
-//****fin servicios publicos
-function buscarareatrabajo($idarea)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="select nombrearea from  planacareas where   planacareas.codarea='$idarea' ";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0];}
-	return $valor;
-}
-
-//**** buscar datos de cualquier dominio
-function buscar_dominio($dominio,$valini,$valfin,$tipo,$varsalida)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	if($valini==NULL){$cond1=" and (valor_inicial is NULL or valor_inicial='')";}
-	else{$cond1=" and  valor_inicial = '$valini'";}
-	if($valfin==NULL){$cond2=" and (valor_final is NULL or valor_final='')";}
-	else{$cond2=" and  valor_final = '$valfin'";}
-	if($tipo==NULL){$cond3=" and (tipo is NULL or tipo='')";}
-	else{$cond3=" and  tipo like '%$tipo%'";}
-	$sqlr="select $varsalida from  dominios where nombre_dominio='$dominio' $cond1 $cond2 $cond3 ";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0];}
-	return $valor;
-}
-function buscar_empleado($documento,$campo='')
-{
-	$linkbd=conectar_v7();
-	$linkbd -> set_charset("utf8");
-	if($campo == NULL || $campo>1)
-	$campo=0;
-	$crit2=" and t.cedulanit like '%$documento%' ";
-	$sqlr='SELECT concat(t.nombre1," ",t.nombre2," ",t.apellido1," ",t.apellido2), pl.nombrecargo, pt.* FROM terceros t, planestructura_terceros pt, planaccargos pl WHERE pt.estado="S" AND pt.cedulanit = t.cedulanit AND pl.codcargo = pt.codcargo'.$crit1.$crit2.' order by t.apellido1, t.apellido2, t.nombre1, t.nombre2';
-	$res=mysqli_query($linkbd,$sqlr);
-	while($r=mysqli_fetch_row($res)){$valor=$r[$campo];}
-	return $valor;
-}
-//***** genera semaforo
-function  semaforo($estadofase)
-{
-	switch ($estadofase)
-	{
-		case 1:
-			echo "<img src='imagenes/sema_rojoON.jpg' width='16px' height='16px'><img src='imagenes/sema_amarilloOFF.jpg' width='16px' height='16px'><img src='imagenes/sema_verdeOFF.jpg' width='16px' height='16px'>";break;
-		case 2:
-			echo "<img src='imagenes/sema_rojoOFF.jpg' width='16px' height='16px'><img src='imagenes/sema_amarilloON.jpg' width='16px' height='16px'><img src='imagenes/sema_verdeOFF.jpg' width='16px' height='16px'>";break;
-		case 3:
-			echo "<img src='imagenes/sema_rojoOFF.jpg' width='16px' height='16px'><img src='imagenes/sema_amarilloOFF.jpg' width='16px' height='16px'><img src='imagenes/sema_verdeON.jpg' width='16px' height='16px'>";break;
-	}
-}
-//****************
-function busca_cdpcontrato($cdp,$vigencia,$tipodoc)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$valor=array();
-	$sqlr="select proceso from contrasolicitudcdpppto where vigencia='$vigencia' and tipodoc='$tipodoc' and ndoc=$cdp";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$proceso=$r[0];}
-	//echo $sqlr;
-
-	$sqlr="select contrato from contraprocesos where idproceso=$proceso";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$contrato=$r[0];}
-
-	//echo $sqlr;
-	$sqlr="select numcontrato,contratista from contracontrato where vigencia='$vigencia'  and numcontrato=$contrato";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res))
-	{
-	$valor[0]=$r[0];
-	$valor[1]=$r[1];
-	}
-	//echo $sqlr;
-	return $valor;
-}
-//**Inicio copiar carpeta con todo el contenido
-function full_copy( $source, $target )
-{
-	if ( is_dir( $source ) )
-	{
-		@mkdir( $target );
-		$d = dir( $source );
-		while ( FALSE !== ( $entry = $d->read() ) )
+	function buscavariable_pd($codigo,$vigenciai,$vigenciaf){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="Select distinct *from presuplandesarrollo where codigo like '$codigo' and vigencia=$vigenciai and vigenciaf=$vigenciaf";
+		$resp2 = mysqli_query($linkbd,$sqlr);
+		$variable=array();
+		while ($row=mysqli_fetch_row($resp2))
 		{
-			if ( $entry == '.' || $entry == '..' ) { continue;}
-			$Entry = $source . '/' . $entry;
-			if ( is_dir( $Entry ) ){full_copy( $Entry, $target . '/' . $entry ); continue;}
-			copy( $Entry, $target . '/' . $entry );
+			$variable[0]=$row[0];
+			$variable[1]=$row[1];
+			$variable[2]=$row[5];
+			$variable[3]=$row[2];
 		}
-		$d->close();
+		return $variable;
 	}
-	else {copy( $source, $target );}
-}
-//**Inicio comprimir carpeta**
-function comprimir($ruta, $zip_salida, $handle = false, $recursivo = false)
-{
-	if(!$handle)
-	{
-		$handle = new ZipArchive;
-		if ($handle->open($zip_salida, ZipArchive::CREATE) === false){}
+	function tipos_pd($tipo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="select *from dominios where nombre_dominio='PLAN_DESARROLLO' and VALOR_INICIAL=$tipo order by VALOR_INICIAL";
+		$resp2 = mysqli_query($linkbd,$sqlr);
+		while ($row=mysqli_fetch_row($resp2)){$variable=$row[1];}
+		return $variable;
 	}
-	if(is_dir($ruta))
-	{
-		$ruta = dirname($ruta.'/arch.ext');
-		$handle->addEmptyDir($ruta);
-		foreach(glob($ruta.'/*') as $url){comprimir($url, $zip_salida, $handle, true);}
+	function buscaestrato_servicios($codigo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co=0;
+		$sqlr="select * from servestratos where id='$codigo'";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$valor2=$r[0]." - ".$r[2]." - ".$r[1];$co+=1;}
+		if ($co>0){$nombre=$valor2;}
+		else {$nombre="";}
+		return $nombre;
 	}
-	else{$handle->addFile($ruta);}
-	if(!$recursivo){$handle->close();}
-}
-//**Descomprimir carpeta
-function descomprimir($ruta)
-{
-	$zip = new ZipArchive;
-	if ($zip->open($ruta.".zip") === TRUE)
-	{
-		$zip->extractTo(getcwd()."/");
-		$zip->close();
+	function buscaclienteserv($documento){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="select terceros_servicios.cedulanit from terceros, terceros_servicios where terceros.cedulanit=terceros_servicios.cedulanit and terceros_servicios.consecutivo='$documento'";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$nombre=$r[0];}
+		return $nombre;
 	}
-}
-//**mirar icono del archivo
-function traeico($archivo)
-{
-	$ext=explode(".",$archivo);
-	switch (strtoupper(@$ext[1]))
-	{
-		case "":
-			$icono='<img style="width:17px; height:17px" src="imagenes/tipodoc/sinarch.png" title="Sin Archivo">';
-			break;
-		case "DOC":
-			$icono='<img style="width:20px" src="imagenes/tipodoc/doc1.png" title="(.doc)">';
-			break;
-		case "DOCX":
-			$icono='<img style="width:20px" src="imagenes/tipodoc/doc1.png" title="(.docx)">';
-			break;
-		case "PDF":
-			$icono='<img style="width:20px" src="imagenes/tipodoc/pdf2.png" title="(.pdf)">';
-			break;
-		case "JPG":
-			$icono='<img style="width:20px" src="imagenes/tipodoc/imagen_jpg.png" title="(.jpg)">';
-			break;
-		case "BPM":
-			$icono='<img style="width:20px" src="imagenes/tipodoc/imagen_bmp.png" title="(.bpm)">';
-			break;
-		case "GIF":
-			$icono='<img style="width:20px" src="imagenes/tipodoc/imagen_gif.png" title="(.gif)">';
-			break;
-		case "PNG":
-			$icono='<img style="width:20px" src="imagenes/tipodoc/imagen_png.png" title="(.png)">';
-			break;
-		case "TXT":
-			$icono='<img style="width:20px" src="imagenes/tipodoc/imagen_txt.png" title="(.txt)">';
-			break;
-		default:
-			$icono='<img style="width:20px" src="imagenes/tipodoc/unknown.png" title="Desconocido">';
-
+	function buscaclienteserv2($codigo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="select terceros_servicios.consecutivo from terceros, terceros_servicios where terceros.cedulanit=terceros_servicios.cedulanit and terceros_servicios.cedulanit='$codigo'";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$nombre=$r[0];}
+		return $nombre;
 	}
-	return $icono;
-}
-function buscaingreso_valor($cuenta)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	$valor=0;
-	$sqlr="select precio from tesoingresos_precios where ingreso='$cuenta' and estado='S'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0];}
-	return $valor;
-}
-
-// funcion para saber si el codigo de ingreso es gravado con iva o no
-function buscaingreso_gravado($iva)
-{
-    $datin=datosiniciales();
-    if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-        die("no se puede conectar");
-    if(!mysql_select_db($datin[0]))
-        die("no se puede seleccionar bd");
-    $gravado = '';
-    $sqlr="select gravado from tesoingresos where codigo='$iva' and estado='S'";
-    $res=mysql_query($sqlr,$conexion);
-    while($r=mysql_fetch_row($res)){$gravado=$r[0];}
-    return $gravado;
-}
-
-function buscaproductos($padre,$prioridad,$minimaprioridad,$color,$color2)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="Select distinct *from productospaa where padre like '$padre'";
-	$resp2 = mysql_query($sqlr,$conexion);
-	while ($row=mysql_fetch_row($resp2))
-    {
-		switch($row[2])
+	function buscaclienteserv3($codigo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="select t.razonsocial,t.apellido1,t.apellido2,t.nombre1,t.nombre2 from terceros t, servclientes sc where sc.terceroactual=t.cedulanit and sc.codigo='$codigo'";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res))
 		{
-			case "2":
-				echo "<tr class='$color2'><td width='10%' colspan=\"2\" style=\"text-align:right\">$row[0]</td><td colspan=\"4\">$row[1]</td></tr>";
+			if($r[0]==""){$nombre[0]=$r[1].' '.$r[2].' '.$r[3].' '.$r[4];}
+			else{$nombre[0]=$r[0];}
+		}
+		$sqlr2="select codigo from servmedidores where cliente=".$codigo;
+		$resp2=mysqli_query($linkbd,$sqlr2);
+		$row2=mysqli_fetch_row($resp2);
+		if($row2[0]==""){$nombre[1]="MEDIDOR NO ASIGNADO";}
+		else{$nombre[1]=$row2[0];}
+		return $nombre;
+	}
+	function buscasubsidio_valor($servicio,$estrato,$tipoliquida, $valormed){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		if($tipoliquida==1)
+		$sqlr="select servsubsidios_det.valor from servsubsidios,servsubsidios_det where servsubsidios.codigo=servsubsidios_det.codigo and 	servsubsidios.codservicio='$servicio' and servsubsidios_det.estrato='$estrato' and  servsubsidios_det.estado='S'";
+		if($tipoliquida==2)
+		$sqlr="select servsubsidios_det.valor from servsubsidios,servsubsidios_det where servsubsidios.codigo=servsubsidios_det.codigo and servsubsidios.codservicio='$servicio' and servsubsidios_det.estrato='$estrato' and '$valormed' between servsubsidios_det.rango2 and servsubsidios_det.rango2 and  servsubsidios_det.estado='S' ";
+		$res=mysqli_query($linkbd,$sqlr);
+		$valor=0;
+		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		return $valor;
+	}
+	function buscadescuento_valor($servicio,$estrato,$tipoliquida, $valormed){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		if($tipoliquida==1)
+			$sqlr="select servdescuentos_det.valor from servdescuentos,servdescuentos_det where servdescuentos.codigo=servdescuentos_det.codigo and servdescuentos.codservicio='$servicio' and servdescuentos_det.estrato='$estrato' and  servdescuentos_det.estado='S'";
+		if($tipoliquida==2)
+			$sqlr="select servdescuentos_det.valor from servdescuentos,servdescuentos_det where servsubsidios.codigo=servdescuentos_det.codigo and servdescuentos.codservicio='$servicio' and servdescuentos_det.estrato='$estrato' and '$valormed' between servdescuentos_det.rango2 and servdescuentos_det.rango2 and  servdescuentos_det.estado='S' ";
+		$res=mysqli_query($linkbd,$sqlr);
+		$valor=0;
+		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		return $valor;
+	}
+	function buscatarifa_valor($servicio,$estrato,$tipoliquida, $valormed){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		if($tipoliquida==1)
+			$sqlr="select servtarifas_det.valor, servtarifas_det.valorcf from servtarifas,servtarifas_det where servtarifas.codigo=servtarifas_det.codigo and servtarifas.codservicio='$servicio' and servtarifas_det.estrato='$estrato' and  servtarifas_det.estado='S'";
+		if($tipoliquida==2)
+			$sqlr="select servtarifas_det.valor, servtarifas_det.valorcf from servtarifas,servtarifas_det where servtarifas.codigo=servtarifas_det.codigo and servtarifas.codservicio='$servicio' and servtarifas_det.estrato='$estrato' and '$valormed' between servtarifas_det.rango2 and servtarifas_det.rango2 and  servtarifas_det.estado='S' ";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$valor[0]=$r[0];$valor[1]=$r[1];}
+		return $valor;
+	}
+	function buscacontribucion_valor($servicio,$estrato,$tipoliquida,$valormed){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		if($tipoliquida==1)
+			$sqlr="select servcontribuciones_det.valor from servcontribuciones,servcontribuciones_det where servcontribuciones.codigo=servcontribuciones_det.codigo and servcontribuciones.codservicio='$servicio' and servcontribuciones_det.estrato='$estrato' and  servcontribuciones_det.estado='S'";
+		if($tipoliquida==2)
+			$sqlr="select servcontribuciones_det.valor from servcontribuciones,servcontribuciones_det where servcontribuciones.codigoservcontribuciones_det.codigo and servcontribuciones.codservicio='$servicio' and servcontribuciones_det.estrato='$estrato' and '$valormed' between servcontribuciones_det.rango2 and servcontribuciones_det.rango2 and  servcontribuciones_det.estado='S' ";
+		$res=mysqli_query($linkbd,$sqlr);
+		$valor=0;
+		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		return $valor;
+	}
+	function mostrarservicios($cliente){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$valor='';
+		$sqlr="select servicio from  terceros_servicios where  terceros_servicios.estado='S' and terceros_servicios.consecutivo='$cliente' ";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$valor.=" ".$r[0];}
+		return $valor;
+	}
+	function buscaservicio_liquida($servicio){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="select tipo_liqui from  servservicios where  servservicios.codigo='$servicio' ";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		return $valor;
+	}
+	function buscaservicio_cc($servicio){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="select cc from  servservicios where  servservicios.codigo='$servicio' ";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		return $valor;
+	}
+	function buscamedicion($servicio,$medidor,$cliente){
+	}
+	function buscasaldoanterior($servicio,$cliente){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$valor=0;
+		$c=0;
+		//$sqlr="select codigo from  servliquidaciones, servliquidaciones_det where  servliquidaciones.estado='S' and servliquidaciones.codusuario='$cliente' and servliquidaciones.id_liquidacion=servliquidaciones_det.id_liquidacion and servliquidaciones_det.servicio='$servicio'";
+		$sqlr="SELECT * FROM (SELECT sn.id_liquidacion, sn.codusuario,det.servicio, det.valorliquidacion,sn.estado
+						FROM servliquidaciones sn, servliquidaciones_det  det, servfacturas fac
+							WHERE sn.id_liquidacion = det.id_liquidacion
+							AND sn.codusuario = '$cliente' and det.servicio='$servicio'
+							and  sn.factura=fac.id_factura
+							ORDER BY sn.id_liquidacion DESC)SUB	";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res))
+		{
+			if($r[4]=='S'){$valor=$r[0];}
+			else{$c+=1;exit;}
+		}
+		if($valor==0 && $c==0)
+		{
+			$sqlr="SELECT saldo FROM terceros_servicios where consecutivo='".$cliente."' AND ESTADO='S' and servicio='$servicio' order by servicio";
+			//echo "<br>sw: ".$sqlr;
+			$resp=mysqli_query($linkbd,$sqlr);
+			while($rowEmp =mysqli_fetch_row($resp)){$valor=	$rowEmp[0];}
+			//echo "suma: ".$valor;
+		}
+		return $valor;
+	}
+	function buscarmedidor($cliente){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="select codigo from  servmedidores where  servmedidores.estado='S' and servmedidores.cliente='$cliente' ";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		return $valor;
+	}
+	function buscarmedidor_servicios($cliente){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="select servicio from  servmedidores_servicios where  servmedidores_servicios.estado='S' and servmedidores_servicios.codigo='$cliente' ";
+		$res=mysqli_query($linkbd,$sqlr);
+		$valor=' ';
+		while($r=mysqli_fetch_row($res))
+		{$valor.=$r[0]." ";}
+		return $valor;
+	}
+	function buscaconcepto_sp($servicio,$tipo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		switch ($tipo)
+		{
+			case 'TR':  //tarifas
+				$sqlr="select concecont from servtarifas where codservicio='$servicio' and estado='S' ";break;
+			case 'SB':  //subsidios
+				$sqlr="select concecont from servsubsidios where codservicio='$servicio' and estado='S' ";break;
+			case 'CT':  //contribucion
+				$sqlr="select concecont from servcontribuciones where codservicio='$servicio' and estado='S' ";break;
+			case 'DS': //descuentos
+				$sqlr="select concecont from servdescuentos where codservicio='$servicio' and estado='S' ";break;
+		}
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		return $valor;
+	}
+	//conceptos contables en general
+	function concepto_cuentas($concepto,$tipo,$modulo,$centrocosto,$fecha){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sq="select fechainicial from conceptoscontables_det where codigo='$concepto' and modulo='$modulo' and cc='$centrocosto' and tipo='$tipo' and fechainicial<'$fecha' and cuenta!='' order by fechainicial asc";
+		$re=mysqli_query($linkbd,$sq);
+		while($ro=mysqli_fetch_assoc($re))
+		{
+			$_POST['fechacausa']=$ro["fechainicial"];
+		}
+		$sqlr="Select distinct conceptoscontables_det.cuenta, conceptoscontables_det.tipocuenta,conceptoscontables_det.debito,conceptoscontables_det.credito from conceptoscontables, conceptoscontables_det where conceptoscontables.tipo='$tipo' and conceptoscontables_det.tipo='$tipo' and conceptoscontables.codigo=conceptoscontables_det.codigo and conceptoscontables.codigo='$concepto' and conceptoscontables_det.codigo='$concepto' and conceptoscontables_det.modulo=$modulo and conceptoscontables_det.cc like '%$centrocosto%' and conceptoscontables_det.fechainicial='".$_POST['fechacausa']."'";
+		$res=mysqli_query($linkbd,$sqlr);
+		//echo "<br>".$sqlr;
+		$valor[]=array();
+		$con=0;
+		while($r=mysqli_fetch_row($res))
+		{
+		$valor[$con][0]=$r[0]; //cuenta
+		$valor[$con][1]=$r[1]; //tipo cuenta
+		$valor[$con][2]=$r[2]; //debito
+		$valor[$con][3]=$r[3]; //credito
+		$con+=1;
+		}
+		return $valor;
+	}
+	//****fin servicios publicos
+	function buscarareatrabajo($idarea){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="select nombrearea from  planacareas where   planacareas.codarea='$idarea' ";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		return $valor;
+	}
+	//**** buscar datos de cualquier dominio
+	function buscar_dominio($dominio,$valini,$valfin,$tipo,$varsalida){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		if($valini==NULL){$cond1=" and (valor_inicial is NULL or valor_inicial='')";}
+		else{$cond1=" and  valor_inicial = '$valini'";}
+		if($valfin==NULL){$cond2=" and (valor_final is NULL or valor_final='')";}
+		else{$cond2=" and  valor_final = '$valfin'";}
+		if($tipo==NULL){$cond3=" and (tipo is NULL or tipo='')";}
+		else{$cond3=" and  tipo like '%$tipo%'";}
+		$sqlr="select $varsalida from  dominios where nombre_dominio='$dominio' $cond1 $cond2 $cond3 ";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		return $valor;
+	}
+	function buscar_empleado($documento,$campo=''){
+		$linkbd=conectar_v7();
+		$linkbd -> set_charset("utf8");
+		if($campo == NULL || $campo>1)
+		$campo=0;
+		$crit2=" and t.cedulanit like '%$documento%' ";
+		$sqlr='SELECT concat(t.nombre1," ",t.nombre2," ",t.apellido1," ",t.apellido2), pl.nombrecargo, pt.* FROM terceros t, planestructura_terceros pt, planaccargos pl WHERE pt.estado="S" AND pt.cedulanit = t.cedulanit AND pl.codcargo = pt.codcargo'.$crit1.$crit2.' order by t.apellido1, t.apellido2, t.nombre1, t.nombre2';
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$valor=$r[$campo];}
+		return $valor;
+	}
+	//***** genera semaforo
+	function  semaforo($estadofase){
+		switch ($estadofase)
+		{
+			case 1:
+				echo "<img src='imagenes/sema_rojoON.jpg' width='16px' height='16px'><img src='imagenes/sema_amarilloOFF.jpg' width='16px' height='16px'><img src='imagenes/sema_verdeOFF.jpg' width='16px' height='16px'>";break;
+			case 2:
+				echo "<img src='imagenes/sema_rojoOFF.jpg' width='16px' height='16px'><img src='imagenes/sema_amarilloON.jpg' width='16px' height='16px'><img src='imagenes/sema_verdeOFF.jpg' width='16px' height='16px'>";break;
+			case 3:
+				echo "<img src='imagenes/sema_rojoOFF.jpg' width='16px' height='16px'><img src='imagenes/sema_amarilloOFF.jpg' width='16px' height='16px'><img src='imagenes/sema_verdeON.jpg' width='16px' height='16px'>";break;
+		}
+	}
+	function busca_cdpcontrato($cdp,$vigencia,$tipodoc){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$valor=array();
+		$sqlr="select proceso from contrasolicitudcdpppto where vigencia='$vigencia' and tipodoc='$tipodoc' and ndoc=$cdp";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$proceso=$r[0];}
+		//echo $sqlr;
+		$sqlr="select contrato from contraprocesos where idproceso=$proceso";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$contrato=$r[0];}
+		//echo $sqlr;
+		$sqlr="select numcontrato,contratista from contracontrato where vigencia='$vigencia'  and numcontrato=$contrato";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res))
+		{
+		$valor[0]=$r[0];
+		$valor[1]=$r[1];
+		}
+		//echo $sqlr;
+		return $valor;
+	}
+	//**Inicio copiar carpeta con todo el contenido
+	function full_copy( $source, $target ){
+		if ( is_dir( $source ) )
+		{
+			@mkdir( $target );
+			$d = dir( $source );
+			while ( FALSE !== ( $entry = $d->read() ) )
+			{
+				if ( $entry == '.' || $entry == '..' ) { continue;}
+				$Entry = $source . '/' . $entry;
+				if ( is_dir( $Entry ) ){full_copy( $Entry, $target . '/' . $entry ); continue;}
+				copy( $Entry, $target . '/' . $entry );
+			}
+			$d->close();
+		}
+		else {copy( $source, $target );}
+	}
+	//**Inicio comprimir carpeta**
+	function comprimir($ruta, $zip_salida, $handle = false, $recursivo = false){
+		if(!$handle)
+		{
+			$handle = new ZipArchive;
+			if ($handle->open($zip_salida, ZipArchive::CREATE) === false){}
+		}
+		if(is_dir($ruta))
+		{
+			$ruta = dirname($ruta.'/arch.ext');
+			$handle->addEmptyDir($ruta);
+			foreach(glob($ruta.'/*') as $url){comprimir($url, $zip_salida, $handle, true);}
+		}
+		else{$handle->addFile($ruta);}
+		if(!$recursivo){$handle->close();}
+	}
+	//**Descomprimir carpeta
+	function descomprimir($ruta){
+		$zip = new ZipArchive;
+		if ($zip->open($ruta.".zip") === TRUE)
+		{
+			$zip->extractTo(getcwd()."/");
+			$zip->close();
+		}
+	}
+	//**mirar icono del archivo
+	function traeico($archivo){
+		$ext=explode(".",$archivo);
+		switch (strtoupper(@$ext[1]))
+		{
+			case "":
+				$icono='<img style="width:17px; height:17px" src="imagenes/tipodoc/sinarch.png" title="Sin Archivo">';
 				break;
-			case "3":
-				echo "<tr class='$color2'><td width='15%' colspan=\"3\" style=\"text-align:right\">$row[0]</td><td colspan=\"3\">$row[1]</td></tr>";
+			case "DOC":
+				$icono='<img style="width:20px" src="imagenes/tipodoc/doc1.png" title="(.doc)">';
 				break;
-			case "4":
-				echo "<tr class='$color2'><td width='20%' colspan=\"4\" style=\"text-align:right\">$row[0]</td><td colspan=\"2\">$row[1]</td></tr>";
+			case "DOCX":
+				$icono='<img style="width:20px" src="imagenes/tipodoc/doc1.png" title="(.docx)">';
+				break;
+			case "PDF":
+				$icono='<img style="width:20px" src="imagenes/tipodoc/pdf2.png" title="(.pdf)">';
+				break;
+			case "JPG":
+				$icono='<img style="width:20px" src="imagenes/tipodoc/imagen_jpg.png" title="(.jpg)">';
+				break;
+			case "BPM":
+				$icono='<img style="width:20px" src="imagenes/tipodoc/imagen_bmp.png" title="(.bpm)">';
+				break;
+			case "GIF":
+				$icono='<img style="width:20px" src="imagenes/tipodoc/imagen_gif.png" title="(.gif)">';
+				break;
+			case "PNG":
+				$icono='<img style="width:20px" src="imagenes/tipodoc/imagen_png.png" title="(.png)">';
+				break;
+			case "TXT":
+				$icono='<img style="width:20px" src="imagenes/tipodoc/imagen_txt.png" title="(.txt)">';
 				break;
 			default:
-				echo "<tr class='$color2'><td width='25%' colspan=\"5\" style=\"text-align:right\">$row[0]</td><td>$row[1]</td></tr>";
+				$icono='<img style="width:20px" src="imagenes/tipodoc/unknown.png" title="Desconocido">';
 		}
-		$aux=$color;
-		$color=$color2;
-	 	$color2=$aux;
-		if($row){buscaproductos($row[0],$row[3],$minimaprioridad,$color,$color2);}
+		return $icono;
 	}
-}
-function buscaproductos_arbol($padre,$prioridad,$minimaprioridad,$color,$color2)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="Select distinct *from productospaa where padre like '$padre'";
-	$resp2 = mysql_query($sqlr,$conexion);
-	while ($row=mysql_fetch_row($resp2))
-    {
-		if($minimaprioridad==$row[3]){$clase="file";$vinculo="plan-indicadores.php";}
-		else{$clase="folder";$vinculo="plan-indicadores.php";}
-		$aux=$color;
-		$color=$color2;
-		$color2=$aux;
-	 	echo "<ul><li><span class='$clase'>$row[0] $row[1]<a href='$vinculo?idproceso=$row[0]&tipo=$row[3]'><img src='imagenes/ver.png' ></a></span>";
-		$aux=$color;
-		$color=$color2;
-		$color2=$aux;
-		if($row)
+	function buscaingreso_valor($cuenta){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co=0;
+		$valor=0;
+		$sqlr="select precio from tesoingresos_precios where ingreso='$cuenta' and estado='S'";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		return $valor;
+	}
+	// funcion para saber si el codigo de ingreso es gravado con iva o no
+	function buscaingreso_gravado($iva){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$gravado = '';
+		$sqlr="select gravado from tesoingresos where codigo='$iva' and estado='S'";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$gravado=$r[0];}
+		return $gravado;
+	}
+	function buscaproductos($padre,$prioridad,$minimaprioridad,$color,$color2){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="Select distinct *from productospaa where padre like '$padre'";
+		$resp2 = mysqli_query($linkbd,$sqlr);
+		while ($row=mysqli_fetch_row($resp2))
 		{
-			//echo "<br>$row[11]";
-			buscaproductos_arbol($row[0],$row[3],$minimaprioridad,$color,$color2);
-			echo "</li></ul>";
-		}
-  	}
-}
-//*****BUSCA PRODUCTOS COMPRAS
-function buscadquisicion($codigo)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="select codigosunspsc, descripcion, codplan from contraplancompras where codplan='$codigo' ";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){
-		$valor[0]=$r[0];
-		$valor[1]=$r[1];
-		$valor[2]=$r[2];
-	}
-	return $valor;
-}
-//*****BUSCA PRODUCTOS SOLICIUD ADOQUISICIONAL
-function buscasoladquisicion($codigo)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="select codproductos, objeto, codsolicitud, numproductos, valortotal, valunitariop from contrasoladquisiciones where codsolicitud='$codigo' and estado='S' and activo='1'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){
-		$valor[0]=$r[0];
-		$valor[1]=$r[1];
-		$valor[2]=$r[2];
-		$valor[3]=$r[3];
-		$valor[4]=$r[4];
-		$valor[5]=$r[5];
-	}
-	return $valor;
-}
-//*****BUSCA PRODUCTOS SOLICIUD RESERVA
-function buscasolreserva($codigo){
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="SELECT almreservas.codigo, almreservas.solicitante, almreservas.detalle FROM almreservas WHERE almreservas.codigo='$codigo' AND (almreservas.estado='S' OR almreservas.estado='PND')";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){
-		$valor[0]=$r[0];
-		$valor[1]=$r[1];
-		$valor[2]=$r[2];
-	}
-	return $valor;
-}
-//*****BUSCA PRODUCTOS SOLICIUD RESERVA
-function buscasolreserva_temp($codigo){
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="SELECT almreservas.codigo, almreservas.solicitante, almreservas.detalle FROM almreservas WHERE almreservas.codigo='$codigo' ";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){
-		$valor[0]=$r[0];
-		$valor[1]=$r[1];
-		$valor[2]=$r[2];
-	}
-	return $valor;
-}
-//*****BUSCA REVERSION
-function buscainveitem($codigo, $movimiento, $tipoentra){
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$tipomov=$movimiento-2;
-	$sqlr="SELECT codigo, nombre FROM almginventario WHERE codigo='$codigo' AND tipomov='$tipomov' AND tiporeg='$tipoentra'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){
-		$valor[0]=$r[0];
-		$valor[1]=$r[1];
-	}
-	return $valor;
-}
-//**** busca tercero con dependencia
-function buscatercerod($cuenta)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-	$sqlr="SELECT t.*, pl.*, pt.* FROM terceros t, planestructura_terceros pt, planaccargos pl WHERE pt.estado='S' AND t.cedulanit='$cuenta' AND pt.cedulanit = t.cedulanit AND pl.codcargo = pt.codcargo";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res))
-	{
-		if ($r[11]=='31'){$ntercero=$r[5];}
-	   	else {$ntercero=$r[3].' '.$r[4].' '.$r[1].' '.$r[2];}
-	   	$dependencia=strtoupper(buscarareatrabajo($r[25]));
-		$coddependencia=$r[25];
-	 	$co+=1;
-	}
-	if ($co>0)
-	 {
-	  $nombre[0]=$ntercero;
-	  $nombre[1]=$dependencia;
-	  $nombre[2]=$coddependencia;
-	 }
-	else {$nombre[0]=""; }
-	return $nombre;
-}
-//*********
-function buscaingreso_recaudo($recibo, $ingreso)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="select ingreso, valor from tesoreciboscaja_det where id_recibos=$recibo and ingreso='$ingreso'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor[0]=$r[0];$valor[1]=$r[1];}
-	return $valor;
-}
-function buscaing_cobrorecibo($vigencia)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="select valor_inicial,valor_final from dominios where nombre_dominio='COBRO_RECIBOS' AND descripcion_valor='$vigencia' and  tipo='S'";
-	$res=mysql_query($sqlr,$conexion);
-	while ($row =mysql_fetch_row($res)){$valor[0]=$row[0];$valor[1]=$row[1];}
-	return $valor;
-}
-function buscacomprobanteppto($tipocomp)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$co=0;
-    $sqlrchip="select nombre from pptotipo_comprobante where codigo='$tipocomp'";
-	$reschip=mysql_query($sqlrchip,$conexion);
-	$rowchip=mysql_fetch_row($reschip);
-	return $rowchip[0];
-}
-//*****BUSCA PROYECTOS
-function buscaproyectos($codigo,$vigencia="")
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="SELECT nombre, consecutivo, archivo, valor, descripcion FROM planproyectos WHERE codigo='$codigo'  ";
-	$r=mysql_fetch_row(mysql_query($sqlr,$conexion));
-	//$res=mysql_query($sqlr,$conexion);
-	//while($r=mysql_fetch_row($res))
-	{$valor[0]=$r[0];$valor[1]=$r[1];$valor[2]=$r[2];$valor[3]=$r[3];$valor[4]=$r[4];}
-	//$valor=strtoupper($r[0]);
-	return $valor;
-}
-
-//*****BUSCA EL PADRE PLANDEDESARROLLO
-function buscapadreplan($codigo)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="select padre from presuplandesarrollo where codigo='".$codigo."' ";
-	$row =mysql_fetch_row(mysql_query($sqlr,$conexion));
-	$sqlr2="select codigo, nombre from presuplandesarrollo where codigo='".$row[0]."' ";
-	$row2 =mysql_fetch_row(mysql_query($sqlr2,$conexion));
-	{$valor[0]=$row2[0];$valor[1]=$row2[1];}
-	return $valor;
-}
-//****busca pago terceros - ingreso - retencion
-function buscapagotercero_detalle($codpago,$mes,$vigencia)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="SELECT tesopagoterceros_det.valor,tesopagoterceros.fecha FROM tesopagoterceros, tesopagoterceros_det
-	WHERE
-	tesopagoterceros_det.id_pago=tesopagoterceros.id_pago
-	and tesopagoterceros_det.movimiento='$codpago'
-	and MONTH(tesopagoterceros.fecha)='$mes'
-	and YEAR(tesopagoterceros.fecha)='$vigencia' and tesopagoterceros.estado='S'";
-	//echo "ssss   ".$sqlr;
-	$r=mysql_fetch_row(mysql_query($sqlr,$conexion));
-	//$res=mysql_query($sqlr,$conexion);
-	//while($r=mysql_fetch_row($res))
-	{$valor[0]=$r[0];$valor[1]=$r[1];}
-	//$valor=strtoupper($r[0]);
-	return $valor;
-}
-function cargarcodigopag($cod,$nivel)
-{//header ("location: http://servidor/financiero/principal.php");
-	if ($cod!="")
-	{
-		$datin=datosiniciales();
-		if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-		die("no se puede conectar");
-		if(!mysql_select_db($datin[0]))
-		die("no se puede seleccionar bd");
-		$cod=strtoupper($cod);
-		$sqlr="SELECT id_opcion,ruta_opcion FROM opciones WHERE comando='".$cod."'";
-		$r=mysql_fetch_row(mysql_query($sqlr,$conexion));
-		$opsi=$r[0];
-		if ($opsi!="")
-		{
-			$sqln="SELECT id_opcion FROM rol_priv WHERE id_rol='".$nivel."' AND id_opcion='".$opsi."'";
-			$niv=mysql_fetch_row(mysql_query($sqln,$conexion));
-			$supnivel=$niv[0];
-			if($supnivel!="")
+			switch($row[2])
 			{
-				cargainfomenus(strtoupper(substr($cod,0,2)),$nivel);
-				$pagina=$r[1];
-				if($pagina!=""){$pagina="location: http://servidor/financiero/".$pagina;header ($pagina);}
-				else{echo '<script >alert(" C\xf3digo de P\xe1gina Incorrecto");</script>';}
+				case "2":
+					echo "<tr class='$color2'><td width='10%' colspan=\"2\" style=\"text-align:right\">$row[0]</td><td colspan=\"4\">$row[1]</td></tr>";
+					break;
+				case "3":
+					echo "<tr class='$color2'><td width='15%' colspan=\"3\" style=\"text-align:right\">$row[0]</td><td colspan=\"3\">$row[1]</td></tr>";
+					break;
+				case "4":
+					echo "<tr class='$color2'><td width='20%' colspan=\"4\" style=\"text-align:right\">$row[0]</td><td colspan=\"2\">$row[1]</td></tr>";
+					break;
+				default:
+					echo "<tr class='$color2'><td width='25%' colspan=\"5\" style=\"text-align:right\">$row[0]</td><td>$row[1]</td></tr>";
 			}
-			else
-			{echo '<script >alert("No tiene los privilegios para abrir esta p\xe1gina");</script>';}
+			$aux=$color;
+			$color=$color2;
+			$color2=$aux;
+			if($row){buscaproductos($row[0],$row[3],$minimaprioridad,$color,$color2);}
 		}
-		else{echo '<script >alert(" C\xf3digo de P\xe1gina Incorrecto");</script>';}
 	}
-}
-function cargainfomenus($cod,$nivel)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	switch ($cod)
-	{
-		case "PE":
-			$marcalink="linksetpl";
-			$opcion="9";
-			break;
-		case "AD":
-			$marcalink="linksetad";
-			$opcion="0";
-			break;
-		case "AF":
-			$marcalink="linksetac";
-			$opcion="6";
-			break;
-		case "CO":
-			$marcalink="linksetco";
-			$opcion="1";
-			break;
-		case "TE":
-			$marcalink="linksette";
-			$opcion="4";
-			break;
-		case "CT":
-			$marcalink="linksetct";
-			$opcion="8";
-			break;
-		case "PR":
-			$marcalink="linksetpr";
-			$opcion="3";
-			break;
-		case "SP":
-			$marcalink="linksetser";
-			$opcion="10";
-			break;
-		case "GH":
-			$marcalink="linksethu";
-			$opcion="2";
-			break;
-		case "ME":
-			$marcalink="linkset";
-			$opcion="7";
-			break;
-		case "AL":
-			$marcalink="linksetin";
-			$opcion="5";
-			break;
-		case "CC":
-			$marcalink="linksetccp";
-			$opcion="11";
-			break;
+	function buscaproductos_arbol($padre,$prioridad,$minimaprioridad,$color,$color2){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="Select distinct *from productospaa where padre like '$padre'";
+		$resp2 = mysqli_query($linkbd,$sqlr);
+		while ($row=mysqli_fetch_row($resp2))
+		{
+			if($minimaprioridad==$row[3]){$clase="file";$vinculo="plan-indicadores.php";}
+			else{$clase="folder";$vinculo="plan-indicadores.php";}
+			$aux=$color;
+			$color=$color2;
+			$color2=$aux;
+			echo "<ul><li><span class='$clase'>$row[0] $row[1]<a href='$vinculo?idproceso=$row[0]&tipo=$row[3]'><img src='imagenes/ver.png' ></a></span>";
+			$aux=$color;
+			$color=$color2;
+			$color2=$aux;
+			if($row)
+			{
+				//echo "<br>$row[11]";
+				buscaproductos_arbol($row[0],$row[3],$minimaprioridad,$color,$color2);
+				echo "</li></ul>";
+			}
+		}
 	}
-	$_SESSION[$marcalink]=array();
-	$sqlrw="Select DISTINCT (opciones.nom_opcion),opciones.ruta_opcion, opciones.niv_opcion,opciones.comando  from rol_priv, opciones where rol_priv.id_rol=$nivel and opciones.id_opcion=rol_priv.id_opcion and opciones.modulo='$opcion' group by (opciones.nom_opcion), opciones.ruta_opcion, opciones.niv_opcion,opciones.comando  order by opciones.orden";
-	$resw=mysql_query($sqlrw,$conexion);
-	while($roww=mysql_fetch_row($resw))
-    {
-	 	$_SESSION[$marcalink][$roww[2]].='<li> <a href="'.$roww[1].'">'.$roww[0].' <span style="float:right">'.$roww[3].'</span></a></li>';
+	//*****BUSCA PRODUCTOS COMPRAS
+	function buscadquisicion($codigo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="select codigosunspsc, descripcion, codplan from contraplancompras where codplan='$codigo' ";
+		$res=mysql_query($linkbd,$sqlr);
+		while($r=mysql_fetch_row($res)){
+			$valor[0]=$r[0];
+			$valor[1]=$r[1];
+			$valor[2]=$r[2];
+		}
+		return $valor;
 	}
-}
-//******FUNCIONES PPTO *******
-function buscacdp_detalle($numero,$vigencia)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="select objeto from pptocdp where vigencia=$vigencia and consvigencia=$numero";
-	$res=mysql_query($sqlr,$conexion);
-	while($row=mysql_fetch_row($res)){$valor=$row[0];}
- return $valor;
-}
-function buscacdp_rp($numero,$vigencia)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="select idcdp from pptorp where vigencia=$vigencia and consvigencia=$numero";
-	$res=mysql_query($sqlr,$conexion);
-	while($row=mysql_fetch_row($res)){$valor=$row[0];}
- 	return $valor;
-}
-function buscaescalas($numero)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="SELECT * FROM humnivelsalarial WHERE id_nivel='$numero'";
-	$res=mysql_query($sqlr,$conexion);
-	while($row=mysql_fetch_row($res))
-	{$valor[0]=$row[1];$valor[1]=$row[2];}
-	return $valor;
-}
-function mesletras($mes)
-{
-	switch ($mes)
-	{
-		case "1":	$mesl="Enero";break;
-		case "2":	$mesl="Febrero";break;
-		case "3":	$mesl="Marzo";break;
-		case "4":	$mesl="Abril";break;
-		case "5":	$mesl="Mayo";break;
-		case "6":	$mesl="Junio";break;
-		case "7":	$mesl="Julio";break;
-		case "8":	$mesl="Agosto";break;
-		case "9":	$mesl="Septiembre";break;
-		case "10":	$mesl="Octubre";break;
-		case "11":	$mesl="Noviembre";break;
-		case "12":	$mesl="Diciembre";
+	//*****BUSCA PRODUCTOS SOLICIUD ADOQUISICIONAL
+	function buscasoladquisicion($codigo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="select codproductos, objeto, codsolicitud, numproductos, valortotal, valunitariop from contrasoladquisiciones where codsolicitud='$codigo' and estado='S' and activo='1'";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){
+			$valor[0]=$r[0];
+			$valor[1]=$r[1];
+			$valor[2]=$r[2];
+			$valor[3]=$r[3];
+			$valor[4]=$r[4];
+			$valor[5]=$r[5];
+		}
+		return $valor;
 	}
-	 return $mesl;
-}
-function buscararticulos($codigo)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="SELECT nombre FROM almarticulos WHERE estado='S' AND concat_ws('', grupoinven, codigo)='$codigo'";
-	$row=mysql_fetch_row(mysql_query($sqlr,$conexion));
-	return $row[0];
-}
+	//*****BUSCA PRODUCTOS SOLICIUD RESERVA
+	function buscasolreserva($codigo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="SELECT almreservas.codigo, almreservas.solicitante, almreservas.detalle FROM almreservas WHERE almreservas.codigo='$codigo' AND (almreservas.estado='S' OR almreservas.estado='PND')";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){
+			$valor[0]=$r[0];
+			$valor[1]=$r[1];
+			$valor[2]=$r[2];
+		}
+		return $valor;
+	}
+	//*****BUSCA PRODUCTOS SOLICIUD RESERVA
+	function buscasolreserva_temp($codigo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="SELECT almreservas.codigo, almreservas.solicitante, almreservas.detalle FROM almreservas WHERE almreservas.codigo='$codigo' ";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){
+			$valor[0]=$r[0];
+			$valor[1]=$r[1];
+			$valor[2]=$r[2];
+		}
+		return $valor;
+	}
+	//*****BUSCA REVERSION
+	function buscainveitem($codigo, $movimiento, $tipoentra){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$tipomov=$movimiento-2;
+		$sqlr="SELECT codigo, nombre FROM almginventario WHERE codigo='$codigo' AND tipomov='$tipomov' AND tiporeg='$tipoentra'";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){
+			$valor[0]=$r[0];
+			$valor[1]=$r[1];
+		}
+		return $valor;
+	}
+	//**** busca tercero con dependencia
+	function buscatercerod($cuenta){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co=0;
+		$sqlr="SELECT t.*, pl.*, pt.* FROM terceros t, planestructura_terceros pt, planaccargos pl WHERE pt.estado='S' AND t.cedulanit='$cuenta' AND pt.cedulanit = t.cedulanit AND pl.codcargo = pt.codcargo";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res))
+		{
+			if ($r[11]=='31'){$ntercero=$r[5];}
+			else {$ntercero=$r[3].' '.$r[4].' '.$r[1].' '.$r[2];}
+			$dependencia=strtoupper(buscarareatrabajo($r[25]));
+			$coddependencia=$r[25];
+			$co+=1;
+		}
+		if ($co>0)
+		{
+		$nombre[0]=$ntercero;
+		$nombre[1]=$dependencia;
+		$nombre[2]=$coddependencia;
+		}
+		else {$nombre[0]=""; }
+		return $nombre;
+	}
+	function buscaingreso_recaudo($recibo, $ingreso){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="select ingreso, valor from tesoreciboscaja_det where id_recibos=$recibo and ingreso='$ingreso'";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$valor[0]=$r[0];$valor[1]=$r[1];}
+		return $valor;
+	}
+	function buscaing_cobrorecibo($vigencia){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="select valor_inicial,valor_final from dominios where nombre_dominio='COBRO_RECIBOS' AND descripcion_valor='$vigencia' and  tipo='S'";
+		$res=mysqli_query($linkbd,$sqlr);
+		while ($row =mysqli_fetch_row($res)){$valor[0]=$row[0];$valor[1]=$row[1];}
+		return $valor;
+	}
+	function buscacomprobanteppto($tipocomp){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co=0;
+		$sqlrchip="select nombre from pptotipo_comprobante where codigo='$tipocomp'";
+		$reschip=mysqli_query($linkbd,$sqlrchip);
+		$rowchip=mysqli_fetch_row($reschip);
+		return $rowchip[0];
+	}
+	//*****BUSCA PROYECTOS
+	function buscaproyectos($codigo,$vigencia=""){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="SELECT nombre, consecutivo, archivo, valor, descripcion FROM planproyectos WHERE codigo='$codigo'  ";
+		$r=mysqli_fetch_row(mysql_query($linkbd,$sqlr));
+		//$res=mysql_query($sqlr,$conexion);
+		//while($r=mysql_fetch_row($res))
+		{$valor[0]=$r[0];$valor[1]=$r[1];$valor[2]=$r[2];$valor[3]=$r[3];$valor[4]=$r[4];}
+		//$valor=strtoupper($r[0]);
+		return $valor;
+	}
+	//*****BUSCA EL PADRE PLANDEDESARROLLO
+	function buscapadreplan($codigo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="select padre from presuplandesarrollo where codigo='".$codigo."' ";
+		$row =mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+		$sqlr2="select codigo, nombre from presuplandesarrollo where codigo='".$row[0]."' ";
+		$row2 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr2));
+		{$valor[0]=$row2[0];$valor[1]=$row2[1];}
+		return $valor;
+	}
+	//****busca pago terceros - ingreso - retencion
+	function buscapagotercero_detalle($codpago,$mes,$vigencia){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="SELECT tesopagoterceros_det.valor,tesopagoterceros.fecha FROM tesopagoterceros, tesopagoterceros_det
+		WHERE
+		tesopagoterceros_det.id_pago=tesopagoterceros.id_pago
+		and tesopagoterceros_det.movimiento='$codpago'
+		and MONTH(tesopagoterceros.fecha)='$mes'
+		and YEAR(tesopagoterceros.fecha)='$vigencia' and tesopagoterceros.estado='S'";
+		//echo "ssss   ".$sqlr;
+		$r=mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+		//$res=mysql_query($sqlr,$conexion);
+		//while($r=mysql_fetch_row($res))
+		{$valor[0]=$r[0];$valor[1]=$r[1];}
+		//$valor=strtoupper($r[0]);
+		return $valor;
+	}
+	function cargarcodigopag($cod,$nivel){
+		//header ("location: http://servidor/financiero/principal.php");
+		if ($cod!="")
+		{
+			$linkbd = conectar_v7();
+			$linkbd -> set_charset("utf8");
+			$cod=strtoupper($cod);
+			$sqlr="SELECT id_opcion,ruta_opcion FROM opciones WHERE comando='".$cod."'";
+			$r=mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+			$opsi=$r[0];
+			if ($opsi!="")
+			{
+				$sqln="SELECT id_opcion FROM rol_priv WHERE id_rol='".$nivel."' AND id_opcion='".$opsi."'";
+				$niv=mysqli_fetch_row(mysqli_query($linkbd,$sqln));
+				$supnivel=$niv[0];
+				if($supnivel!="")
+				{
+					cargainfomenus(strtoupper(substr($cod,0,2)),$nivel);
+					$pagina=$r[1];
+					if($pagina!=""){$pagina="location: http://servidor/financiero/".$pagina;header ($pagina);}
+					else{echo '<script >alert(" C\xf3digo de P\xe1gina Incorrecto");</script>';}
+				}
+				else
+				{echo '<script >alert("No tiene los privilegios para abrir esta p\xe1gina");</script>';}
+			}
+			else{echo '<script >alert(" C\xf3digo de P\xe1gina Incorrecto");</script>';}
+		}
+	}
+	function cargainfomenus($cod,$nivel){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		switch ($cod)
+		{
+			case "PE":
+				$marcalink="linksetpl";
+				$opcion="9";
+				break;
+			case "AD":
+				$marcalink="linksetad";
+				$opcion="0";
+				break;
+			case "AF":
+				$marcalink="linksetac";
+				$opcion="6";
+				break;
+			case "CO":
+				$marcalink="linksetco";
+				$opcion="1";
+				break;
+			case "TE":
+				$marcalink="linksette";
+				$opcion="4";
+				break;
+			case "CT":
+				$marcalink="linksetct";
+				$opcion="8";
+				break;
+			case "PR":
+				$marcalink="linksetpr";
+				$opcion="3";
+				break;
+			case "SP":
+				$marcalink="linksetser";
+				$opcion="10";
+				break;
+			case "GH":
+				$marcalink="linksethu";
+				$opcion="2";
+				break;
+			case "ME":
+				$marcalink="linkset";
+				$opcion="7";
+				break;
+			case "AL":
+				$marcalink="linksetin";
+				$opcion="5";
+				break;
+			case "CC":
+				$marcalink="linksetccp";
+				$opcion="11";
+				break;
+		}
+		$_SESSION[$marcalink]=array();
+		$sqlrw="Select DISTINCT (opciones.nom_opcion),opciones.ruta_opcion, opciones.niv_opcion,opciones.comando  from rol_priv, opciones where rol_priv.id_rol=$nivel and opciones.id_opcion=rol_priv.id_opcion and opciones.modulo='$opcion' group by (opciones.nom_opcion), opciones.ruta_opcion, opciones.niv_opcion,opciones.comando  order by opciones.orden";
+		$resw=mysqli_query($linkbd,$sqlrw);
+		while($roww=mysqli_fetch_row($resw))
+		{
+			$_SESSION[$marcalink][$roww[2]].='<li> <a href="'.$roww[1].'">'.$roww[0].' <span style="float:right">'.$roww[3].'</span></a></li>';
+		}
+	}
+	//******FUNCIONES PPTO *******
+	function buscacdp_detalle($numero,$vigencia){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="select objeto from pptocdp where vigencia=$vigencia and consvigencia=$numero";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($row=mysqli_fetch_row($res)){$valor=$row[0];}
+		return $valor;
+	}
+	function buscacdp_rp($numero,$vigencia){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="select idcdp from pptorp where vigencia=$vigencia and consvigencia=$numero";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($row=mysqli_fetch_row($res)){$valor=$row[0];}
+		return $valor;
+	}
+	function buscaescalas($numero){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="SELECT * FROM humnivelsalarial WHERE id_nivel='$numero'";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($row=mysqli_fetch_row($res))
+		{$valor[0]=$row[1];$valor[1]=$row[2];}
+		return $valor;
+	}
+	function mesletras($mes){
+		switch ($mes)
+		{
+			case "1":	$mesl="Enero";break;
+			case "2":	$mesl="Febrero";break;
+			case "3":	$mesl="Marzo";break;
+			case "4":	$mesl="Abril";break;
+			case "5":	$mesl="Mayo";break;
+			case "6":	$mesl="Junio";break;
+			case "7":	$mesl="Julio";break;
+			case "8":	$mesl="Agosto";break;
+			case "9":	$mesl="Septiembre";break;
+			case "10":	$mesl="Octubre";break;
+			case "11":	$mesl="Noviembre";break;
+			case "12":	$mesl="Diciembre";
+		}
+		return $mesl;
+	}
+	function buscararticulos($codigo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="SELECT nombre FROM almarticulos WHERE estado='S' AND concat_ws('', grupoinven, codigo)='$codigo'";
+		$row=mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+		return $row[0];
+	}
 function selconsecutivo($base,$campo)
 {
 	$conexion=conectar_v7();
