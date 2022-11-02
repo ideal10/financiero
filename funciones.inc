@@ -4535,7 +4535,7 @@
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
 		$sql="SELECT empleado FROM humretenempleados WHERE id='$codigo'";
-		$res=mysqli_query($linkbd,$sql,;
+		$res=mysqli_query($linkbd,$sql);
 		$row = mysqli_fetch_row($res);
 		return ccfuncionario($row[0],'2');
 	}
