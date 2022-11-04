@@ -4,6 +4,7 @@
 	require "comun.inc";
 	require "funciones.inc";
     require "funcionesSP.inc.php";
+	ini_set('max_execution_time',99999999);
 	session_start();
 	$linkbd=conectar_v7();
 	$linkbd -> set_charset("utf8");
