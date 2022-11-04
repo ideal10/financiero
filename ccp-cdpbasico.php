@@ -554,7 +554,8 @@
                                         <label for="" style="margin-bottom: 0;">Saldo:</label>
                                     </div>
                                     <div class="col-md-1" style="padding: 1px">
-                                        <input type="text" id="saldo" name="saldo" class="form-control" style = "height: calc(1.5em + 0.4rem + 1px);  text-align:right; font-size: 14px;" v-model="saldo" readonly>
+                                        <input type="hidden" id="saldo" name="saldo" class="form-control" style = "height: calc(1.5em + 0.4rem + 1px);  text-align:right; font-size: 14px;" v-model="saldo" readonly>
+                                        <span class="saldo">{{ formatonumero(saldo) }}</span>
                                     </div>
 
                                     
@@ -591,7 +592,8 @@
                                             <label for="" style="margin-bottom: 0;">Saldo:</label>
                                         </div>
                                         <div v-show = "mostrarFuncionamiento" class="col-md-1" style="padding: 1px">
-                                            <input type="text" id="saldo" name="saldo" class="form-control" style = "height: calc(1.5em + 0.4rem + 1px);  text-align:right; font-size: 14px;" v-model="saldo" readonly>
+                                            <input type="hidden" id="saldo" name="saldo" class="form-control" style = "height: calc(1.5em + 0.4rem + 1px);  text-align:right; font-size: 14px;" v-model="saldo" readonly>
+                                            <span class="saldo">{{ formatonumero(saldo) }}</span>
                                         </div>
 
                                         
@@ -711,7 +713,7 @@
                                         <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[14] }}</td>
                                         <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[16] }}</td>
                                         <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[17] }}</td>
-                                        <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[18] }}</td>
+                                        <td style="font: 110% sans-serif; padding-left:10px">{{ formatonumero(detalle[18]) }}</td>
                                         <td>
                                             <button type="button" class="btn btn-danger" v-on:click="eliminarDetalle(detalle)">Eliminar</button>
                                         </td>
@@ -725,7 +727,7 @@
                                 <tfoot>
                                 <tr class='saludo1'>
                                     <td colspan = '11' style='font-size:14px; text-align: center; color:gray !important; ' class='saludo1'>TOTAL:</td>   
-                                    <td align="right" style='font-size:12px;'>$  {{ totalCdp }}</td>
+                                    <td align="right" style='font-size:12px;'>  {{ formatonumero(totalCdp) }}</td>
                                     <td></td>
                                 </tr>
                                 </tfoot>

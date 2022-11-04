@@ -2340,7 +2340,9 @@ var app = new Vue({
             location.href ="ccp-cdpVisualizar.php?is="+cdp+"&vig="+vig;
         },
 
-
+        formatonumero: function(valor){
+			return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
+		},
 
     }
 });

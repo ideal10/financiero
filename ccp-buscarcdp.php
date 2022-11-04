@@ -7,7 +7,6 @@
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -186,7 +185,7 @@
 					<label for="tab-1">CDP General</label>
 					<div class="content" style="overflow:hidden;">        
 						<?php
-							$sqlr = "SELECT * FROM ccpetcdp WHERE estado<>'R' AND tipo_mov='201' $crit1 $crit2 $crit3  ORDER BY consvigencia DESC";
+							$sqlr = "SELECT * FROM ccpetcdp WHERE tipo_mov='201' $crit1 $crit2 $crit3  ORDER BY consvigencia DESC";
 							$resp = mysqli_query($linkbd,$sqlr);
 							$ntr = mysqli_num_rows($resp);
 							$con = 1;
@@ -224,22 +223,18 @@
 								$idcta = "'$row[0]'";				
 								$is = "'$row[2]'";
 								$numfil = "'$filas'";
-								$sqlrp = "SELECT SUM(valor) FROM ccpetrp WHERE estado <> 'N' AND estado <> 'R' AND tipo_mov = '201' AND vigencia = '$row[1]' AND idcdp = '$row[2]'";
-								$resrp = mysqli_query($linkbd,$sqlrp);
-								$numrp = mysqli_num_rows($resrp);
-								$rowrp = mysqli_fetch_row($resrp);
-								if($numrp > 0){
-									$valtotalrp = $rowrp[0];
-								}else{
-									$valtotalrp = 0;
-								}
-								$saldocdp = $row[4] - $valtotalrp;
+
+								
+								$saldoCdp = 0;
+								
+								$saldoCdp = saldoCdp($row[2], $row[1]);
+								
 								echo "
 								<tr class='$iter' onDblClick=\"location.href='ccp-cdpVisualizar.php?is=$row[2]&vig=$row[1]'\" style='text-transform:uppercase; $estilo' >
 										<td style='width:5%'>$row[1]</td>
 										<td style='width:4%'>$row[2]</td>
-										<td style='text-align:right; width:10%'>$".number_format($row[4],2)."</td>
-										<td style='text-align:right; width:10%'>$".number_format($saldocdp,2)."</td>
+										<td style='text-align:right; width:10%'>$".number_format($saldoCdp[0],2)."</td>
+										<td style='text-align:right; width:10%'>$".number_format($saldoCdp[1],2)."</td>
 										<td style='width:15%'>$row[6]</td>
 										<td>$row[7]</td>
 										<td style='text-align:center; width:7%;'>".date('d-m-Y',strtotime($row[3]))."</td>

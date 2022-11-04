@@ -6004,4 +6004,55 @@
 		fputs($infoarchivo, $numid."\t".$modulo."\t".$nomtabla."\t".$tmodificacion."\t".$codigo."\t".$tipo_comp."\t".$num_comp."\t".$vigencia."\t".$descripcion."\t".$_SESSION["usuario"]."\t".$fechaanulada."\t".$ipequipo."\t".$codigo_sql."\r\n");
 		fclose($infoarchivo);
 	}
+
+	function saldoCdp($consvigencia, $vigencia){
+
+        $linkbd = conectar_v7();
+	    $linkbd -> set_charset("utf8");
+
+        $valorCdp = 0;
+        $valorRpDet = 0;
+        $saldoCdp = 0;
+        $sqlrDet = "SELECT SUM(valor) FROM ccpetcdp_detalle WHERE consvigencia = '$consvigencia' AND vigencia = '$vigencia' AND tipo_mov = '201'";
+        $resDet = mysqli_query($linkbd, $sqlrDet);
+        $numDet = mysqli_num_rows($resDet);
+        $rowDet = mysqli_fetch_row($resDet);
+        if($numDet > 0){
+            $valorCdp = $rowDet[0];
+        }
+
+        $sqlrDetRev = "SELECT SUM(valor) FROM ccpetcdp_detalle WHERE consvigencia = '$consvigencia' AND vigencia = '$vigencia' AND tipo_mov LIKE '4%'";
+        $resDetRev = mysqli_query($linkbd, $sqlrDetRev);
+        $numDetRev = mysqli_num_rows($resDetRev);
+        $rowDetRev = mysqli_fetch_row($resDetRev);
+        if($numDetRev > 0){
+            $valorCdp -= $rowDetRev[0];
+        }
+
+        $sqlrRp = "SELECT consvigencia FROM ccpetrp WHERE vigencia = '$vigencia' AND idcdp = '$consvigencia' AND tipo_mov = '201'";
+        $resRp = mysqli_query($linkbd, $sqlrRp);
+        while($rowRp = mysqli_fetch_row($resRp)){
+            $sqlrRpDet = "SELECT SUM(valor) FROM ccpetrp_detalle WHERE consvigencia = '$rowRp[0]' AND vigencia = '$vigencia' AND tipo_mov = '201'";
+            $resRpDet = mysqli_query($linkbd, $sqlrRpDet);
+            $numRpDet = mysqli_num_rows($resRpDet);
+            $rowRpDet = mysqli_fetch_row($resRpDet);
+            if($numRpDet > 0){
+                $valorRpDet += $rowRpDet[0];
+            }
+
+            $sqlrRpDetRev = "SELECT SUM(valor) FROM ccpetrp_detalle WHERE consvigencia = '$rowRp[0]' AND vigencia = '$vigencia' AND tipo_mov LIKE '4%'";
+            $resRpDetRev = mysqli_query($linkbd, $sqlrRpDetRev);
+            $numRpDetRev = mysqli_num_rows($resRpDetRev);
+            $rowRpDetRev = mysqli_fetch_row($resRpDetRev);
+            if($numRpDetRev > 0){
+                $valorRpDet -= $rowRpDetRev[0];
+            }
+        }
+        $saldoCdp = $valorCdp - $valorRpDet;
+		$saldo = [];
+		$saldo[0] = $valorCdp;
+		$saldo[1] = $saldoCdp;
+
+        return $saldo;
+    }
 ?>

@@ -479,5 +479,9 @@ var app = new Vue({
             this.codigoCuenta = banco[3];
             this.showBancos = false;
         },
+
+        formatonumero: function(valor){
+			return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
+		},
     }
 });

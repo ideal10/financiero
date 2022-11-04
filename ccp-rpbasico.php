@@ -572,7 +572,7 @@
                                         <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[19] }}</td>
                                         <td style="font: 110% sans-serif; padding-left:10px">{{ detalle[20] }}</td>
                                         <td style="font: 110% sans-serif; padding-left:10px; width: 10%; background-color:#29FFA3;" align="right" v-on:dblclick="cambiarValor(index)" >
-                                            {{ valorReg[index] }}
+                                            {{ formatonumero(valorReg[index]) }}
                                         </td>
                                         
                                         <?php
@@ -585,7 +585,7 @@
                                 <tfoot>
                                     <tr class='saludo1'>
                                         <td colspan = '11' style='font-size:18px; text-align: center; color:gray !important; ' class='saludo1'>TOTAL:</td>   
-                                        <td align="right" style='font-size:14px;'>$  {{ totalRp() }}</td>
+                                        <td align="right" style='font-size:14px;'> {{ formatonumero(totalRp()) }}</td>
                                     </tr>
                                 </tfoot>
                             </table>
