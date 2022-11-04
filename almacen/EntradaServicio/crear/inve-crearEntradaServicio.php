@@ -328,6 +328,21 @@ use Illuminate\Contracts\Auth\Guard;
             }
         }
 
+        for ($i=0; $i < count($_POST['codigoArticulos']); $i++) { 
+            
+            $codigo = $_POST['codigoArticulos'][$i];
+            $nombre = $_POST['nombreArticulos'][$i];
+            $cantidad = $_POST['cantidad'][$i];
+            $valor = $_POST['valorArticulos'][$i];
+
+            if ($codigo != '' && $nombre != '' && $cantidad != '' && $valor != '') {
+
+                $consecutivoDet3 = selconsecutivo('alm_entrada_servicio_articulos', 'id');
+                $sqlArticulos = "INSERT INTO alm_entrada_servicio_articulos VALUES ($consecutivoDet3, $consecutivo, '$codigo', '$nombre', $cantidad, $valor)";
+                mysqli_query($linkbd, $sqlArticulos);
+            }
+        }
+
         $out['insertaBien'] = true;
     }
 

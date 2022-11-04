@@ -33,6 +33,15 @@ var app = new Vue({
 
         //articulos
         detalleArticulo: [],
+        formato: [
+            {codigo: '', nombre: '', cantidad: '', valor: ''},
+        ],
+        cantidadArticulos: 0,
+        codigoArticulos: [],
+        nombreArticulos: [],
+        cantidad: [],
+        valorArticulos: [],
+        detalleArticuloManual: [],
     },
 
     mounted: function(){
@@ -231,13 +240,65 @@ var app = new Vue({
             }
         },
 
-        subirExcel: function() {
+        subirExcel: async function() {
             
             const input = document.getElementById("archivoExcel");
-            readXlsxFile(input.files[0]).then((rows) => {
+            await readXlsxFile(input.files[0]).then((rows) => {
 
                 this.detalleArticulo = rows;
             })
+            
+            this.elimina();
+        },
+
+        elimina: function() {
+            this.detalleArticulo.splice(0, 1);
+        },
+
+        bajarExcel: function() {
+
+            const workbook = XLSX.utils.book_new();
+            const worksheet = XLSX.utils.json_to_sheet(this.formato);
+            XLSX.utils.book_append_sheet(workbook, worksheet, "formato");
+            XLSX.writeFile(workbook, "formato.xlsx");
+        },
+
+        llenarCantidadArticulos: function() {
+
+            if (parseInt(this.cantidadArticulos) >= 0) {
+                if (this.cantidadArticulos < this.detalleArticuloManual.length) {
+                    this.detalleArticuloManual = [];    
+                }
+                
+                for (let i = 0; i < this.cantidadArticulos; i++) {
+                    this.detalleArticuloManual[i] = 0;
+                }
+                this.detalleArticuloManual = Object.values(this.detalleArticuloManual);
+            }
+            else {
+                Swal.fire("Error", "Cantidad mayor de articulos debe ser mayor a cero", "warning");
+                this.cantidadArticulos = '';
+                this.detalleArticuloManual = [];
+            }
+            
+        },
+
+        validaCantidad: function(index) {
+
+            if(this.cantidad[index] <= 0) {
+                Swal.fire("Error", "Cantidad menor a cero", "warning");
+                this.cantidad[index] = '';
+                this.cantidad = Object.values(this.cantidad);
+            } 
+        },
+
+        validaValor: function(index) {
+
+            if (this.valorArticulos[index] <= 0) {
+                Swal.fire("Error", "Valor articulo menor a cero", "warning");
+                this.valorArticulos[index] = '';
+                this.valorArticulos = Object.values(this.valorArticulos);
+            }
         },
 
         guardar: function() {
@@ -281,6 +342,14 @@ var app = new Vue({
 
                                     formData.append("detalleArticulo["+i+"][]", Object.values(this.detalleArticulo[i])[x]);
                                 } 
+                            }
+
+                            for (let i = 0; i < this.codigoArticulos.length; i++) {
+                                
+                                formData.append('codigoArticulos[]', this.codigoArticulos[i]);   
+                                formData.append('nombreArticulos[]', this.nombreArticulos[i]);   
+                                formData.append('cantidad[]', this.cantidad[i]);   
+                                formData.append('valorArticulos[]', this.valorArticulos[i]);   
                             }
 
                             formData.append("rp", this.rp);

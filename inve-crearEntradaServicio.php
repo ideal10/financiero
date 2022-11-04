@@ -37,7 +37,7 @@
 				text-align:right;
 				box-sizing: border-box;
 				font: 120% sans-serif;
-				width: 100% !important;
+				/* width: 100% !important; */
 			}
 			[v-cloak]{display : none;}
 
@@ -71,9 +71,9 @@
 						<tr><?php menu_desplegable("inve");?></tr>
 						<tr>
 							<td colspan="3" class="cinta">
-								<img src="imagenes/add2.png" class="mgbt1" title="Nuevo">
+								<img src="imagenes/add.png" v-on:click="location.href='inve-crearEntradaServicio.php'" class="mgbt1" title="Nuevo">
 								<img src="imagenes/guarda.png" v-on:click="guardar" title="Guardar"  class="mgbt">
-								<img src="imagenes/buscad.png" class="mgbt1" title="Buscar">
+								<img src="imagenes/busca.png" v-on:click="location.href='inve-buscarEntradaServicio.php'" class="mgbt1" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('inve-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
 							</td>
 						</tr>
@@ -197,7 +197,7 @@
 
                         <div class="tab" >
                             <input type="radio" id="tab-2" name="tabgroup1" v-model="tabgroup1" value="2" >
-                            <label for="tab-2">Articulos</label>
+                            <label for="tab-2">Entrada articulos automatica</label>
                             <div class="content" style="overflow:hidden;">
                                 <table class="inicio grande">
                                     <tr>
@@ -209,6 +209,10 @@
 										<td class="tamano01" style="width: 8%;">Seleccionar archivo:</td>
 										<td>
 											<input type="file" id="archivoExcel" @change="subirExcel">
+										</td>
+
+										<td>
+											<em class="botonflechaverde" @click="bajarExcel">Descargar formato</em>
 										</td>
 									</tr>
                                 </table>
@@ -239,6 +243,58 @@
 
 												<td style="width:15%; font: 120% sans-serif; padding-left:5px; text-align:right;">
 													{{ formatonumero(detalle[3]) }}
+												</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+						<div class="tab" >
+                            <input type="radio" id="tab-3" name="tabgroup1" v-model="tabgroup1" value="3" >
+                            <label for="tab-3">Entrada articulos manual</label>
+                            <div class="content" style="overflow:hidden;">
+                                <table class="inicio grande">
+                                    <tr>
+                                        <td class="titulos" colspan="8">.: Articulos entrada por servicio</td>
+                                        <td class="cerrar" style="width:4%" onClick="location.href='inve-principal.php'">Cerrar</td>
+                                    </tr>
+
+									<tr>
+										<td class="tamano01" style="width:10%">Cantidad de articulos: </td>
+                                        <td style="width: 15%;">
+                                            <input type="number" v-model="cantidadArticulos" style="text-align: center;" v-on:change="llenarCantidadArticulos">
+                                        </td>
+									</tr>
+                                </table>
+
+								<div class='subpantalla' style='height:60vh; width:99.2%; margin-top:0px; overflow:hidden'>
+                                    <table class='tablamv'>
+                                        <thead>
+                                            <tr style="text-align:Center;">
+                                                <th class="titulosnew00" style="width:15%;">Codigo articulo</th>
+                                                <th class="titulosnew00">Nombre Articulo</th>
+                                                <th class="titulosnew00" style="width:15%;">Cantidad</th>
+                                                <th class="titulosnew00" style="width:15%;">Valor</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(detalle, index) in detalleArticuloManual" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
+												<td style="width:15%; font: 120% sans-serif; padding-left:5px; text-align:center;">
+													<input type="text" v-model="codigoArticulos[index]" style="text-align: center; width: 95%;">
+												</td>
+
+												<td style="font: 120% sans-serif; padding-left:5px; text-align:center;">
+													<input type="text" v-model="nombreArticulos[index]" style="text-align: center; width: 95%;">
+												</td>
+
+												<td style="width:15%; font: 120% sans-serif; padding-left:5px; text-align:center;">
+													<input type="number" v-model="cantidad[index]" v-on:change="validaCantidad(index)" style="text-align: center; width: 95%;">
+												</td>
+
+												<td style="width:15%; font: 120% sans-serif; padding-left:5px; text-align:center;">
+													<input type="number" v-model="valorArticulos[index]" v-on:change="validaValor(index)" style="text-align: center; width: 95%;">
 												</td>
                                             </tr>
                                         </tbody>
@@ -385,6 +441,7 @@
 		</form>
 
 		<script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
+		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
 		<script src="almacen/EntradaServicio/crear/inve-crearEntradaServicio.js?"></script>
