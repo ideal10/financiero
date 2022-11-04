@@ -967,7 +967,7 @@
                     			<td style='width:7%'>
                         			<select name='tipoentra' id='tipoentra' onChange='cambiarTipoEntrada()'>
                             			<option value='-1'>Seleccione ....</option>";
-                 	$sqlr="SELECT * FROM almtipomov WHERE tipom='$_POST[tipomov]' AND estado='S' ORDER BY tipom, codigo";
+                 	$sqlr="SELECT * FROM almtipomov WHERE tipom='$_POST[tipomov]' AND codigo = '01' AND estado='S' ORDER BY tipom, codigo";
                  	$resp = mysql_query($sqlr,$linkbd);
                		while($row =mysql_fetch_row($resp)) 
 					{
