@@ -228,7 +228,7 @@
                             </thead>
                             <tbody>
                                 
-                                <tr v-for="(row,index) in arbol" :key="index" v-bind:class="[row[2] === 'C' ? 'captura' : 'agregado', row[18] < 0 ? 'colorFila1' : (row[13] < row[14] ? 'colorFila1' : (row[14] < row[15] ? 'colorFila1' : (row[15] < row[16] ? 'colorFila1' : 'colorFila')))]">
+                                <tr v-for="(row,index) in arbol" :key="index" v-bind:class="[row[2] === 'C' ? 'captura' : 'agregado', row[17] < 0 ? 'colorFila1' : (row[13] < row[14] ? 'colorFila1' : (row[14] < row[15] ? 'colorFila1' : (row[15] < row[16] ? 'colorFila1' : 'colorFila')))]">
                                     <td >{{ row[5] }} </td>
                                     <td >{{ row[4] }}</td>
                                     <td >{{ row[0] }}</td>
