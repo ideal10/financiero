@@ -267,10 +267,10 @@
 
 					//sacar el consecutivo 
 					
-					$sqlr="SELECT * FROM tesoreciboscaja WHERE estado<>'' $crit1 $crit2 ORDER BY id_recibos DESC";
+					$sqlr="SELECT * FROM tesoreciboscaja WHERE estado<>'' AND tipo_mov != '301' $crit1 $crit2 ORDER BY id_recibos DESC";
 					if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
 						if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
-							$sqlr="SELECT * FROM tesoreciboscaja WHERE estado<>'' $crit1 $crit2 AND fecha between '$f1' AND '$f2' ORDER BY id_recibos DESC";
+							$sqlr="SELECT * FROM tesoreciboscaja WHERE estado<>'' AND tipo_mov != '301' $crit1 $crit2 AND fecha between '$f1' AND '$f2' ORDER BY id_recibos DESC";
 						}
 					}
 
@@ -287,10 +287,10 @@
 						$cond2="LIMIT $_POST[numpos], $_POST[numres]";
 					}
 
-					$sqlr="SELECT * FROM tesoreciboscaja WHERE estado<>'' $crit1 $crit2 ORDER BY id_recibos DESC $cond2";
+					$sqlr="SELECT * FROM tesoreciboscaja WHERE estado<>'' AND tipo_mov != '301' $crit1 $crit2 ORDER BY id_recibos DESC $cond2";
 					if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
 						if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
-							$sqlr="SELECT * FROM tesoreciboscaja WHERE estado<>'' and fecha between '$f1' AND '$f2' $crit1 $crit2 ORDER BY id_recibos DESC $cond2";
+							$sqlr="SELECT * FROM tesoreciboscaja WHERE estado<>'' AND tipo_mov != '301' and fecha between '$f1' AND '$f2' $crit1 $crit2 ORDER BY id_recibos DESC $cond2";
 						}
 					}
 					
@@ -431,6 +431,12 @@
 								echo"
 								<input type='hidden' name='estadoE[]' value='PAGO'>";
 							}
+
+							if ($row[9]=='R')
+							{
+								echo"
+								<input type='hidden' name='estadoE[]' value='REVERSADO'>";
+							}
 							
 							echo"
 
@@ -446,6 +452,7 @@
 								<td>&nbsp;".$tipos[$row[10]-1]."</td>";
 								if ($row[9]=='S'){echo "<td ><center><img src='imagenes/sema_verdeON.jpg' style='width:18px;'></center></td>";}
 								if ($row[9]=='N'){echo "<td ><center><img src='imagenes/sema_rojoON.jpg' style='width:18px;'></center></td>";}
+								if ($row[9]=='R'){echo "<td ><center><img src='imagenes/reversado.png' title='Reversado' style='width:18px;'></center></td>";}
 								echo"
 								<td style='text-align:center;'>
 									<a onClick=\"verUltimaPos($idcta, $numfil, $filtro1, $filtro2, $filtro3, $filtro4)\" style='cursor:pointer;'>

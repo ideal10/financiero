@@ -273,7 +273,8 @@
 								$_POST['tercero']=$row[4];		
 								$_POST['modorec']=$row[24];
 								$_POST['banco']=$row[25];
-								if($row[28]=='S') {$_POST['estadoc']='ACTIVO';} 	 				  
+								if($row[28]=='S') {$_POST['estadoc']='ACTIVO';} 	
+								if($row[28]=='R') {$_POST['estadoc']='REVERSADO';} 				  
 								if($row[28]=='N'){$_POST['estadoc']='ANULADO';} 	
 								$sqlr1="select nombrepropietario from tesopredios where cedulacatastral='".$_POST['codcatastral']."' and estado='S'";
 								$resul = mysqli_query($linkbd,$sqlr1);
@@ -294,6 +295,9 @@
 						$_POST['estadoc']=$row[9];
 						if ($_POST['estadoc']=='N') {
 							$_POST['estado']="ANULADO";
+						}else if($row[9]=='R'){
+							$_POST['estado']="REVERSADO";
+							$_POST['estadoc']='0';
 						}else {
 							$_POST['estado']="ACTIVO";
 						}
@@ -321,6 +325,9 @@
 						$_POST['estadoc']=$row[9];
 						if ($row[9]=='N'){
 							$_POST['estado']="ANULADO";
+							$_POST['estadoc']='0';
+						}else if($row[9]=='R'){
+							$_POST['estado']="REVERSADO";
 							$_POST['estadoc']='0';
 						}else{
 							$_POST['estadoc']='1';
@@ -353,7 +360,11 @@
 						if ($row[9]=='N'){
 							$_POST['estado']="ANULADO";
 							$_POST['estadoc']='0';
-						}else{
+						}else if($row[9]=='R'){
+							$_POST['estado']="REVERSADO";
+							$_POST['estadoc']='0';
+						}
+						else{
 							$_POST['estadoc']='1';
 							$_POST['estado']="ACTIVO";
 						}
@@ -384,6 +395,8 @@
 					<?php 
 							if($_POST['estado']=='ACTIVO'){
 								echo "<input name='estado' type='text' value='ACTIVO' size='5' style='width:52%; background-color:#0CD02A; color:white; text-align:center;' readonly >";
+							}else if($_POST['estado']=='REVERSADO'){
+								echo "<input name='estado' type='text' value='REVERSADO' size='5' style='width:40%; background-color:#FF0000; color:white; text-align:center;' readonly >";
 							}else{
 								echo "<input name='estado' type='text' value='ANULADO' size='5' style='width:40%; background-color:#FF0000; color:white; text-align:center;' readonly >";
 							}
@@ -751,7 +764,7 @@
 								document.form2.valor.value=0;
 							</script>";
 							//**********************CREANDO COMPROBANTE CONTABLE ********************************	 
-							if($_POST['estado']=='ACTIVO'){
+							if($_POST['estado']=='ACTIVO' || $_POST['estado']=='REVERSADO'){
 								$estado=1;
 							}else{
 								$estado=0;
