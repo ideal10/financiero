@@ -70,9 +70,9 @@
                         $crit1="";
                         $crit2="";
                         $cond=" and (cuenta like'%".$_POST['numero']."%' or nombre like '%".strtoupper($_POST['numero'])."%')";
-						//$sqlr="SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar'  AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  '%' ) WHERE cn1.tipo='Mayor' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar') AS tabla where LENGTH(cuenta) <= 6 $cond ORDER BY 1";
+						$sqlr="SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar'  AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  '%' ) WHERE cn1.tipo='Mayor' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar') AS tabla where LENGTH(cuenta) <= 9 $cond ORDER BY 1";
 						
-						$sqlr = "SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE LENGTH(cuenta) <= 6 $cond ORDER BY cuenta ASC";
+						//$sqlr = "SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE LENGTH(cuenta) <= 6 $cond ORDER BY cuenta ASC";
                         $resp = mysqli_query($linkbd_v7, $sqlr);
                         $ntr = mysqli_num_rows($resp);
                         $i=1;
@@ -80,7 +80,7 @@
                         $co2='saludo2';
                         while ($r =mysqli_fetch_row($resp)) 
                         {
-                            if(strlen($r[0]) == 6) {
+                            if(strlen($r[0]) == 9) {
 
 								echo "<tr class='$co' style='background-color:#40f3ff;' onClick=\"javascript:ponprefijo('$r[0]','$r[1]')\">";
 							} 

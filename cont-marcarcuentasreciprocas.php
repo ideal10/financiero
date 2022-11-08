@@ -66,7 +66,7 @@
 			else {
 				
 				if(v==1){
-					document.getElementById('ventana2').src="cuentasin-ventana1.php";
+					document.getElementById('ventana2').src="cuentasin-ventana2.php";
 				}
 				else if(v==2)
 				{
