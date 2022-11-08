@@ -1,0 +1,246 @@
+<?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+	require 'comun.inc';
+	require 'funciones.inc';
+	session_start();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
+	date_default_timezone_set("America/Bogota");
+	titlepag();
+?>
+<!DOCTYPE >
+<html lang=es>
+	<head>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Servicios Públicos</title>
+		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+        <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+
+		<style>
+			input[type=number]::-webkit-inner-spin-button,
+			input[type=number]::-webkit-outer-spin-button { 
+				-webkit-appearance: none; 
+				margin: 0; 
+			}
+			input[type=number]{
+				text-align:right;
+				box-sizing: border-box;
+				font: 120% sans-serif;
+				/* width: 100% !important; */
+			}
+			[v-cloak]{display : none;}
+
+			.centrarSelect {
+
+				height: 30px !important;
+				text-align-last:center !important;
+			}
+
+			.aumentarTamaño {
+
+				font-size:15px;
+			}
+
+            .tamano01 {
+                text-align: center !important;
+            }
+		</style>
+	</head>
+	<body>
+		<header>
+			<table>
+				<tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>
+			</table>
+		</header>
+
+		<form name="form2" method="post" action="">
+			<section id="myapp" v-cloak >
+				<nav>
+					<table>
+						<tr><?php menu_desplegable("inve");?></tr>
+						<tr>
+							<td colspan="3" class="cinta">
+								<img src="imagenes/add.png" v-on:click="location.href='inve-crearEntradaServicio.php'" class="mgbt" title="Nuevo">
+								<img src="imagenes/guardad.png" title="Guardar"  class="mgbt1">
+								<img src="imagenes/busca.png" v-on:click="location.href='inve-buscarEntradaServicio.php'" class="mgbt" title="Buscar">
+								<img src="imagenes/nv.png" onClick="mypop=window.open('inve-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+							</td>
+						</tr>
+					</table>
+				</nav>
+
+				<article>
+                    <div class="tabsmeci" style="height:74.5%; width:99.6%" >
+                        <div class="tab" >
+                            <input type="radio" id="tab-1" name="tabgroup1"  v-model="tabgroup1"  value="1" >
+                            <label for="tab-1">Entrada servicio</label>
+                            <div class="content" style="overflow:hidden;">
+
+                                <table class="inicio grande">
+                                    <tr>
+                                        <td class="titulos" colspan="8">.: Crear Entrada Por Servicio</td>
+                                        <td class="cerrar" style="width:4%" onClick="location.href='inve-principal.php'">Cerrar</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="tamano01" style="width: 8%;">Consecutivo entrada servicio:</td>
+                                        <td style="width: 10%;">
+                                            <input type="text" v-model="consecutivo" style="width: 100%; height: 30px; text-align:center;" readonly>
+                                        </td>
+
+                                        <td class="tamano01" style="width: 10%;">Fecha: </td>
+                                        <td style="width: 10%;">
+                                            <input type="text" v-model="fecha" style="text-align: center;" readonly>
+                                        </td>
+
+                                        <td class="tamano01" style="width: 8%;">Descripción: </td>
+                                        <td colspan="5">
+                                            <textarea v-model="descripcion" placeholder="Detalle entrada de servicio" style="width: 100%;" readonly></textarea>
+                                        </td>
+                                    </tr>
+                                </table>
+
+                                <table class="inicio grande">
+                                    <tr>
+                                        <td class="titulos" colspan="20">.: Gestión RP</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="tamano01" style="width: 8%;">RP: </td>
+                                        <td style="width: 10%;">
+                                            <input type="text" v-model="rp" style="text-align: center;" readonly>
+                                        </td>
+
+                                        <td class="tamano01" style="width: 8%;">Descripción: </td>
+                                        <td colspan="6">
+                                            <textarea v-model="descripcionRP" placeholder="Detalle RP" style="width: 100%;" readonly></textarea>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td class="tamano01" style="width: 8%;">Fecha RP: </td>
+                                        <td>
+                                            <input type="text" v-model="fechaRP" style="text-align: center;" readonly>
+                                        </td>
+
+                                        <td class="tamano01" style="width: 8%;">Valor RP: </td>
+                                        <td style="width: 10%;">
+                                            <input type="text" v-model="formatonumero(valorRP)" style="text-align: right;" readonly>
+                                        </td>
+
+                                        <td class="tamano01" style="width: 8%;">Valor usado: </td>
+                                        <td >
+                                            <input type="text" v-model="formatonumero(valorGuardado)" style="text-align: right;" readonly>
+                                        </td>
+
+                                        <td class="tamano01" style="width: 8%;">Estado: </td>
+                                        <td >
+                                            <input type="text" v-model="estado" style="text-align: center;" v-bind:style="estilo" readonly>
+                                        </td>
+                                    </tr>
+                                </table>
+
+                                <div class='subpantalla' style='height:48vh; width:99.2%; margin-top:0px; '>
+                                    <table class='tablamv'>
+                                        <thead>
+                                            <tr style="text-align:Center;">
+                                                <th class="titulosnew00" style="width:9%;">Vig del gasto</th>
+                                                <th class="titulosnew00" style="width:9%;">Sec presupuestal</th>
+                                                <th class="titulosnew00" style="width:5%;">Bpim</th>
+                                                <th class="titulosnew00" style="width:9%;">Cuenta</th>
+                                                <th class="titulosnew00" style="width:9%;">Fuente</th>
+                                                <th class="titulosnew00" style="width:9%;">Producto/servicio</th>
+                                                <th class="titulosnew00" style="width:9%;">Indicador producto</th>
+                                                <th class="titulosnew00" style="width:9%;">Politica pública</th>
+                                                <th class="titulosnew00" style="width:5%;">Medio de pago</th>
+                                                <th class="titulosnew00" style="width:9%;">Destino compra</th>
+                                                <th class="titulosnew00">Cuenta debito</th>
+                                                <th class="titulosnew00" style="width:9%;">Valor usado</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody style="overflow-y: hidden !important;">
+                                            <tr v-for="(detalle, index) in detallesRP" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
+                                                <td style="width:9%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ detalle[0] }}</td>
+                                                <td style="width:9%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ detalle[1] }}</td>
+                                                <td style="width:5%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ detalle[2] }}</td>
+                                                <td style="width:9%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ detalle[3] }}</td>
+                                                <td style="width:9%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ detalle[4] }}</td>
+                                                <td style="width:9%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ detalle[5] }}</td>
+                                                <td style="width:9%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ detalle[6] }}</td>
+                                                <td style="width:9%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ detalle[7] }}</td>
+                                                <td style="width:5%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ detalle[8] }}</td>
+                                                <td style="width:9%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ detalle[9] }}</td>
+                                                <td style="font: 120% sans-serif; padding-left:5px; text-align:center;">{{ detalle[10] }}</td>
+                                                <td style="width:9%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ formatonumero(detalle[11]) }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab" >
+                            <input type="radio" id="tab-2" name="tabgroup1" v-model="tabgroup1" value="2" >
+                            <label for="tab-2">Articulos</label>
+                            <div class="content" style="overflow:hidden;">
+                                <table class="inicio grande">
+                                    <tr>
+                                        <td class="titulos" colspan="8">.: Articulos entrada por servicio</td>
+                                        <td class="cerrar" style="width:4%" onClick="location.href='inve-principal.php'">Cerrar</td>
+                                    </tr>
+                                </table>
+
+                                <div class='subpantalla' style='height:60vh; width:99.2%; margin-top:0px; overflow:hidden'>
+                                    <table class='tablamv'>
+                                        <thead>
+                                            <tr style="text-align:Center;">
+                                                <th class="titulosnew00" style="width:15%;">Codigo articulo</th>
+                                                <th class="titulosnew00">Nombre Articulo</th>
+                                                <th class="titulosnew00" style="width:5%;">Cantidad</th>
+                                                <th class="titulosnew00" style="width:15%;">Valor</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(detalle, index) in detalleArticulo" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
+												<td style="width:15%; font: 120% sans-serif; padding-left:5px; text-align:center;"> {{ detalle[0] }} </td>
+
+												<td style="font: 120% sans-serif; padding-left:5px; text-align:left;"> {{ detalle[1] }} </td>
+
+												<td style="width:5%; font: 120% sans-serif; padding-left:5px; text-align:right;"> {{ detalle[2] }} </td>
+
+												<td style="width:15%; font: 120% sans-serif; padding-left:5px; text-align:right;"> {{ formatonumero(detalle[3]) }} </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+					<div id="cargando" v-if="loading" class="loading">
+						<span>Cargando...</span>
+					</div>
+
+				</article>
+			</section>
+		</form>
+
+		<script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
+		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
+		<script src="Librerias/vue/vue.min.js"></script>
+		<script src="Librerias/vue/axios.min.js"></script>
+		<script src="almacen/EntradaServicio/visualizar/inve-visualizarEntradaServicio.js?"></script>
+        
+	</body>
+</html>
