@@ -304,7 +304,7 @@
 						else if($_POST['estadoc']=='R'){$_POST['estado']="REVERSADO";}
 		   				else {$_POST['estado']="ACTIVO";} 		
 						$_POST['valorecaudo']=$row[8];				
-						$_POST['tercero']=$row[17];				
+						$_POST['tercero']=$row[18];				
 						$_POST['ntercero']=buscatercero($_POST['tercero']);	
 						$_POST['encontro']=1;						
 					}
