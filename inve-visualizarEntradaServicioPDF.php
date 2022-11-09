@@ -19,7 +19,7 @@
 			$res1 = mysqli_query($linkbd,$sql1);
 			$row1 = mysqli_fetch_row($res1);
 			$dept = $row1[0];
-			$sql1 = "SELECT nom_mnpio FROM danemnpio WHERE danemnpio = '$row[15]'";
+			$sql1 = "SELECT nom_mnpio FROM danemnpio WHERE danemnpio = '$row[15]' AND danedpto = '$row[14]'";
 			$res1 = mysqli_query($linkbd,$sql1);
 			$row1 = mysqli_fetch_row($res1);
 			$mcipio = $row1[0];
@@ -43,7 +43,7 @@
 			$this->Cell(142,5,"REPUBLICA DE COLOMBIA",0,2,'C',0,'',0);
 			$this->Cell(142,5,"DEPARTAMENTO DEL $dept",0,2,'C',0,'',0);
 			$this->Cell(142,5,"MUNICIPIO DE $mcipio",0,2,'C',0,'',0);
-			$this->Cell(142,5,$rs,0,2,'C',0,'',0);
+			$this->Cell(142,5,strtoupper($rs),0,2,'C',0,'',0);
 			$this->Cell(142,5,"NIT. $nit",0,2,'C',0,'',0);
 			$this->Line(20,40,200,40);
 		}
