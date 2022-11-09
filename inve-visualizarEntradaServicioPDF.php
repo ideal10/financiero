@@ -173,7 +173,7 @@ EOD;
 		if ($concolor==0){$pdf->SetFillColor(200,200,200);$concolor=1;}
 		else {$pdf->SetFillColor(255,255,255);$concolor=0;}
 		$v=$pdf->gety();
-		if($v>=250){ 
+		if($v>=270){ 
 			$pdf->AddPage();
 		}
 		$pdf->SetX(19);
