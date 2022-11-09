@@ -42,7 +42,7 @@
 			$this->SetFont('helvetica','B',12);
 			$this->Cell(142,5,"REPUBLICA DE COLOMBIA",0,2,'C',0,'',0);
 			$this->Cell(142,5,"DEPARTAMENTO DEL $dept",0,2,'C',0,'',0);
-			$this->Cell(142,5,"MUNICIPIO DE $mcipio",0,2,'C',0,'',0);
+			//$this->Cell(142,5,"MUNICIPIO DE $mcipio",0,2,'C',0,'',0);
 			$this->Cell(142,5,strtoupper($rs),0,2,'C',0,'',0);
 			$this->Cell(142,5,"NIT. $nit",0,2,'C',0,'',0);
 			$this->Line(20,40,200,40);
