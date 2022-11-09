@@ -21,12 +21,22 @@
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
         <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+        <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+        <script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
-		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
-
+        <script>
+            function pdf()
+			{
+                ncod = document.form2.consecutivo.value;
+				document.form2.action = "inve-visualizarEntradaServicioPDF.php";
+				document.form2.target = "_BLANK";
+				document.form2.submit(); 
+				document.form2.action = "";
+				document.form2.target = "";
+			}
+        </script>
 		<style>
 			input[type=number]::-webkit-inner-spin-button,
 			input[type=number]::-webkit-outer-spin-button { 
@@ -75,6 +85,8 @@
 								<img src="imagenes/guardad.png" title="Guardar"  class="mgbt1">
 								<img src="imagenes/busca.png" v-on:click="location.href='inve-buscarEntradaServicio.php'" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('inve-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+                                <img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt">
+
 							</td>
 						</tr>
 					</table>
@@ -96,7 +108,7 @@
                                     <tr>
                                         <td class="tamano01" style="width: 8%;">Consecutivo entrada servicio:</td>
                                         <td style="width: 10%;">
-                                            <input type="text" v-model="consecutivo" style="width: 100%; height: 30px; text-align:center;" readonly>
+                                            <input type="text" name='consecutivo' v-model="consecutivo" style="width: 100%; height: 30px; text-align:center;" readonly>
                                         </td>
 
                                         <td class="tamano01" style="width: 10%;">Fecha: </td>
@@ -106,7 +118,7 @@
 
                                         <td class="tamano01" style="width: 8%;">Descripción: </td>
                                         <td colspan="5">
-                                            <textarea v-model="descripcion" placeholder="Detalle entrada de servicio" style="width: 100%;" readonly></textarea>
+                                            <textarea name='descripcion' v-model="descripcion" placeholder="Detalle entrada de servicio" style="width: 100%;" readonly></textarea>
                                         </td>
                                     </tr>
                                 </table>
@@ -119,7 +131,7 @@
                                     <tr>
                                         <td class="tamano01" style="width: 8%;">RP: </td>
                                         <td style="width: 10%;">
-                                            <input type="text" v-model="rp" style="text-align: center;" readonly>
+                                            <input type="text" name='rp' v-model="rp" style="text-align: center;" readonly>
                                         </td>
 
                                         <td class="tamano01" style="width: 8%;">Descripción: </td>
@@ -131,7 +143,7 @@
                                     <tr>
                                         <td class="tamano01" style="width: 8%;">Fecha RP: </td>
                                         <td>
-                                            <input type="text" v-model="fechaRP" style="text-align: center;" readonly>
+                                            <input type="text" name='fechaRP' v-model="fechaRP" style="text-align: center;" readonly>
                                         </td>
 
                                         <td class="tamano01" style="width: 8%;">Valor RP: </td>
