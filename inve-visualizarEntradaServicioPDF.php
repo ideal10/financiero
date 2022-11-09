@@ -159,11 +159,17 @@ EOD;
 	$res1 = mysqli_query($linkbd,$sql1);
 	while($row1 = mysqli_fetch_row($res1)){
 		$pdf->SetX(19);
-		$pdf->Cell(30,5,$row1[0],1,0,'C',0,'',0);
-		$pdf->Cell(90,5,$row1[1],1,0,'L',0,'',0);
-		$pdf->Cell(20,5,$row1[2],1,0,'C',0,'',0);
-		$pdf->Cell(41,5, "$".number_format($row1[3],0,',','.').' ',1,1,'R',0,'',0);
+		$pdf->Cell(30,5,$row1[0],'LT',0,'C',0,'',0);
+		$pdf->MultiCell(90,5,$row1[1],'T','L',false,0,'','',true,4,false,true,19,'T',false);
+		//$pdf->Cell(90,5,$row1[1],'T',0,'L',0,'',0);
+		$pdf->Cell(20,5,$row1[2],'T',0,'C',0,'',0);
+		$pdf->Cell(41,5, "$".number_format($row1[3],0,',','.').' ','TR',1,'R',0,'',0);
 	}
+	$pdf->SetX(19);
+	$pdf->Cell(30,5,'','T',0,'C',0,'',0);
+	$pdf->Cell(90,5,'','T',0,'L',0,'',0);
+	$pdf->Cell(20,5,'','T',0,'C',0,'',0);
+	$pdf->Cell(41,5,'','T',1,'R',0,'',0);
 	$pdf->ln(10);
 	$pdf->SetFont('helvetica','',12);
 	$pdf->SetX(19);
