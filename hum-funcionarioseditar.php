@@ -7,7 +7,7 @@
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	$scroll = $_GET['scrtop'];
 	$totreg = $_GET['totreg'];
@@ -50,7 +50,7 @@
 						case "9":
 							var idproy = document.getElementById('idproyecto').value;
 							var idprogr = document.getElementById('idprogramatico').value;
-							document.getElementById('ventana2').src = "profuentes-ventana01.php?idproy=" + idproy + "&idprogr=" + idprogr;break;
+							document.getElementById('ventana2').src = "profuentes-ventana02.php?idproy=" + idproy + "&idprogr=" + idprogr;break;
 					}
 				}
 			}
@@ -327,23 +327,23 @@
 							</tr>
 							<tr>
 								<td class='tamano01' style="width:3cm;">.: Fecha ingreso:</td>
-								<td><input type="text" name="fechain" id="fc_1198971547" value="<?php echo $_POST['fechain']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971547');" class="icobut" title="Calendario"/></td>
+								<td><input type="text" name="fechain" id="fc_1198971547" value="<?php echo $_POST['fechain']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:100%;" onDblClick="displayCalendarFor('fc_1198971547');" title="Fecha Ingreso" class="colordobleclik" autocomplete="off" onChange=""></td>
 								<td class='tamano01'>.: Cargo:</td>
-								<td colspan="2"><input type="text" name="nomcargoad" id="nomcargoad" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['nomcargoad']?>" style="width:100%" readonly></td>
-								<td><img class="icobut" src="imagenes/find02.png"  title="Lista de Cargos" onClick="despliegamodal2('visible','0');"/>&nbsp;<img class="icobut" src="imagenes/ladd.png" title="Agregar Cargo" onClick="mypop=window.open('adm-cargosadmguardar.php','','');mypop.focus();"/></td>
+								<td colspan="2"><input type="text" name="nomcargoad" id="nomcargoad" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['nomcargoad']?>" style="width:100%" title="Lista de Cargos" onDblClick="despliegamodal2('visible','0');" class="colordobleclik" autocomplete="off" readonly></td>
+								<td><img class="icobut" src="imagenes/ladd.png" title="Agregar Cargo" onClick="mypop=window.open('adm-cargosadmguardar.php','','');mypop.focus();"/></td>
 								<td rowspan="11" style="border:double;"></td>
 							</tr>
 							<input type="hidden" name="idcargoad" id="idcargoad" value="<?php echo $_POST['idcargoad']?>"/>
 							<tr>
 								<td class="tamano01">.: Escala:</td>
-								<td><input type="text" name="cargo" id="cargo" value="<?php echo $_POST['cargo']?>" style="width:80%;" readonly/></td>
+								<td><input type="text" name="cargo" id="cargo" value="<?php echo $_POST['cargo']?>" style="width:100%;" readonly/></td>
 								<td colspan="2"><input type="text" name="nivsal" id="nivsal" value="<?php echo $_POST['nivsal']?>" style="width:100%;" readonly></td>
 								<td style="width:10%;"><input type="text" name="asigbas2" id="asigbas2" value="<?php echo $_POST['asigbas2']?>" style="width:100%;" readonly/></td>
 								<input type="hidden" name="asigbas" id="asigbas" value="<?php echo $_POST['asigbas']?>"/>
 							</tr>
 							<tr>
 								<td class="tamano01">.: Tercero:</td>
-								<td style="width:15%;"><input type="text" name="tercero" id="tercero" onKeyUp="return tabular(event,this)" onBlur="buscar('1')" value="<?php echo $_POST['tercero']?>" style="width:80%">&nbsp;<img class="icobut" src="imagenes/find02.png"  title="Listado Terceros" onClick="despliegamodal2('visible','1');"/></td>
+								<td style="width:15%;"><input type="text" name="tercero" id="tercero" onKeyUp="return tabular(event,this)" onChange="buscar('1')" value="<?php echo $_POST['tercero']?>" style="width:100%" title="Listado Terceros" class="colordobleclik" onDblClick="despliegamodal2('visible','1');" autocomplete="off"></td>
 								<td style="width:50%;" colspan="3"><input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST['ntercero']?>" style="width:100%" readonly></td>
 								<?php
 									if($_POST['ntercero'] == ""){$editer = " class='icobut1' src='imagenes/usereditd.png'";}
