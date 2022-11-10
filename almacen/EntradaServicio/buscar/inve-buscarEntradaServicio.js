@@ -71,8 +71,8 @@ var app = new Vue({
                     return 'Anulado'
                 break;
 
-                case 'F':
-                  return 'Finalizado'
+                case 'R':
+                  return 'Reversado'
                 break;
             }
         },

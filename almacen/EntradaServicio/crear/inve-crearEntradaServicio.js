@@ -9,6 +9,7 @@ var app = new Vue({
         //cabecera
         consecutivo: '',
         descripcion: '',
+        tipoMovimiento: '1',
 
         //gestion rp
         rp: '',
@@ -42,6 +43,15 @@ var app = new Vue({
         cantidad: [],
         valorArticulos: [],
         detalleArticuloManual: [],
+
+        //Reversion
+        consecutivoRev: '',
+        descripcionRev: '',
+        rpRev: '',
+        valorRev: '',
+        showForm: false,
+        detallesEntradas: [],
+        searchCD : {keywordCD: ''},
     },
 
     mounted: function(){
@@ -301,96 +311,200 @@ var app = new Vue({
             }
         },
 
+        traeFormulariosCreados: async function() {
+            this.loading = true;
+
+            await axios.post('almacen/EntradaServicio/crear/inve-crearEntradaServicio.php?action=listadoFormularios')
+            .then((response) => {
+                app.detallesEntradas = response.data.datos;
+                console.log(response.data);
+            }).catch((error) => {
+                this.error = true;
+                console.log(error)
+            }).finally(() => {
+                this.loading = false;
+                this.showForm = true;
+            });
+        },
+
+        searchMonitoEntrada: async function() {
+
+            var keywordCD = app.toFormData(this.searchCD);
+            
+            await axios.post('almacen/EntradaServicio/crear/inve-crearEntradaServicio.php?action=filtrarEntrada', keywordCD)
+            .then((response) => {
+                
+                app.detallesEntradas = response.data.datos;
+            }).catch((error) => {
+                this.error = true;
+                console.log(error)
+            }).finally(() => {
+        
+            });  
+        },
+
+        seleccionarEntradaServicio: function(entrada) {
+
+            this.consecutivoRev = entrada[0];
+            this.rpRev = entrada[3];
+            this.valorRev = entrada[4];
+            this.showForm = false;
+        },
+
         guardar: function() {
 
-            var fecha = document.getElementById('fecha').value;
+            if (this.tipoMovimiento == '1'){
+                var fecha = document.getElementById('fecha').value;
 
-            if (this.detallesRP != '' && this.destinoCompra != '' && this.cuentaDebito != '' && this.valorEntrada != '' && fecha != '' && this.descripcion != '') {
-
-                Swal.fire({
-                    icon: 'question',
-                    title: 'Seguro que quieres guardar?',
-                    showDenyButton: true,
-                    confirmButtonText: 'Guardar',
-                    denyButtonText: 'Cancelar',
-                    }).then((result) => {
-                    if (result.isConfirmed) 
-                    {
-                        if (result.isConfirmed) {
-                            this.loading = true;
-                            var formData = new FormData();
+                if (this.detallesRP != '' && this.destinoCompra != '' && this.cuentaDebito != '' && this.valorEntrada != '' && fecha != '' && this.descripcion != '') {
     
-                            for(let i=0; i <= this.detallesRP.length-1; i++)
-                            {
-                                const val = Object.values(this.detallesRP[i]).length;
-
-                                for(let x = 0; x <= val; x++) {
-
-                                    formData.append("detallesRP["+i+"][]", Object.values(this.detallesRP[i])[x]);
+                    Swal.fire({
+                        icon: 'question',
+                        title: 'Seguro que quieres guardar?',
+                        showDenyButton: true,
+                        confirmButtonText: 'Guardar',
+                        denyButtonText: 'Cancelar',
+                        }).then((result) => {
+                        if (result.isConfirmed) 
+                        {
+                            if (result.isConfirmed) {
+                                this.loading = true;
+                                var formData = new FormData();
+        
+                                for(let i=0; i <= this.detallesRP.length-1; i++)
+                                {
+                                    const val = Object.values(this.detallesRP[i]).length;
+    
+                                    for(let x = 0; x <= val; x++) {
+    
+                                        formData.append("detallesRP["+i+"][]", Object.values(this.detallesRP[i])[x]);
+                                    }
+      
+                                    formData.append('destinoCompra[]', this.destinoCompra[i]);   
+                                    formData.append('cuentaDebito[]', this.cuentaDebito[i]);   
+                                    formData.append('valorEntrada[]', this.valorEntrada[i]);    
                                 }
-  
-                                formData.append('destinoCompra[]', this.destinoCompra[i]);   
-                                formData.append('cuentaDebito[]', this.cuentaDebito[i]);   
-                                formData.append('valorEntrada[]', this.valorEntrada[i]);    
-                            }
-
-                            for(let i=0; i <= this.detalleArticulo.length-1; i++)
-                            {
-                                const val = Object.values(this.detalleArticulo[i]).length;
-
-                                for(let x = 0; x <= val; x++) {
-
-                                    formData.append("detalleArticulo["+i+"][]", Object.values(this.detalleArticulo[i])[x]);
-                                } 
-                            }
-
-                            for (let i = 0; i < this.codigoArticulos.length; i++) {
+    
+                                for(let i=0; i <= this.detalleArticulo.length-1; i++)
+                                {
+                                    const val = Object.values(this.detalleArticulo[i]).length;
+    
+                                    for(let x = 0; x <= val; x++) {
+    
+                                        formData.append("detalleArticulo["+i+"][]", Object.values(this.detalleArticulo[i])[x]);
+                                    } 
+                                }
+    
+                                for (let i = 0; i < this.codigoArticulos.length; i++) {
+                                    
+                                    formData.append('codigoArticulos[]', this.codigoArticulos[i]);   
+                                    formData.append('nombreArticulos[]', this.nombreArticulos[i]);   
+                                    formData.append('cantidad[]', this.cantidad[i]);   
+                                    formData.append('valorArticulos[]', this.valorArticulos[i]);   
+                                }
+    
+                                formData.append("rp", this.rp);
+                                formData.append("fecha", fecha);
+                                formData.append("descripcion", this.descripcion);
+                                formData.append("tercero", this.tercero);
                                 
-                                formData.append('codigoArticulos[]', this.codigoArticulos[i]);   
-                                formData.append('nombreArticulos[]', this.nombreArticulos[i]);   
-                                formData.append('cantidad[]', this.cantidad[i]);   
-                                formData.append('valorArticulos[]', this.valorArticulos[i]);   
-                            }
-
-                            formData.append("rp", this.rp);
-                            formData.append("fecha", fecha);
-                            formData.append("descripcion", this.descripcion);
-                            formData.append("tercero", this.tercero);
-                            
-                            axios.post('almacen/EntradaServicio/crear/inve-crearEntradaServicio.php?action=guardar', formData)
-                            .then((response) => {
+                                axios.post('almacen/EntradaServicio/crear/inve-crearEntradaServicio.php?action=guardar', formData)
+                                .then((response) => {
+                                    
+                                    if(response.data.insertaBien){
+                                        this.loading = false;
+                                        Swal.fire({
+                                            icon: 'success',
+                                            title: 'Se ha guardado con exito',
+                                            showConfirmButton: false,
+                                            timer: 1500
+                                          }).then((response) => {
+                                                app.redireccionar();
+                                            });
+                                    }
+                                    else {
+                                        Swal.fire(
+                                            'Error!',
+                                            'No se pudo guardar.',
+                                            'error'
+                                        );
+                                    }
+                                });
                                 
-                                if(response.data.insertaBien){
-                                    this.loading = false;
-                                    Swal.fire({
-                                        icon: 'success',
-                                        title: 'Se ha guardado con exito',
-                                        showConfirmButton: false,
-                                        timer: 1500
-                                      }).then((response) => {
-                                            app.redireccionar();
-                                        });
-                                }
-                                else {
-                                    Swal.fire(
-                                        'Error!',
-                                        'No se pudo guardar.',
-                                        'error'
-                                    );
-                                }
-                            });
-                            
+                            }
+                        } 
+                        else if (result.isDenied) 
+                        {
+                            Swal.fire('Guardar cancelado', '', 'info');
                         }
-                    } 
-                    else if (result.isDenied) 
-                    {
-                        Swal.fire('Guardar cancelado', '', 'info');
-                    }
-                })   
+                    })   
+                }
+                else {
+                    Swal.fire('Falta información por llenar', '', 'info');
+                }
             }
-            else {
-                Swal.fire('Falta información por llenar', '', 'info');
+            else if (this.tipoMovimiento = '3') {
+
+                var fechaRev = document.getElementById('fechaRev').value;
+
+                if (this.consecutivoRev != '' && fechaRev != '' && this.descripcionRev != '' && this.rpRev != '' && this.valorRev != '') {
+
+                    Swal.fire({
+                        icon: 'question',
+                        title: 'Seguro que quiere reversar?',
+                        showDenyButton: true,
+                        confirmButtonText: 'Reversar',
+                        denyButtonText: 'Cancelar',
+                        }).then((result) => {
+                        if (result.isConfirmed) 
+                        {
+                            if (result.isConfirmed) {
+                                this.loading = true;
+                                var formData = new FormData();
+    
+                                formData.append("consecutivoRev", this.consecutivoRev);
+                                formData.append("fechaRev", fechaRev);
+                                formData.append("descripcionRev", this.descripcionRev);
+                                formData.append("valorRev", this.valorRev);
+                                formData.append("rpRev", this.rpRev);
+                                
+                                axios.post('almacen/EntradaServicio/crear/inve-crearEntradaServicio.php?action=guardarRev', formData)
+                                .then((response) => {
+                                    
+                                    if(response.data.insertaBien){
+                                        this.loading = false;
+                                        Swal.fire({
+                                            icon: 'success',
+                                            title: 'Se ha reversado con exito',
+                                            showConfirmButton: false,
+                                            timer: 1500
+                                          }).then((response) => {
+                                                app.redireccionar();
+                                            });
+                                    }
+                                    else {
+                                        Swal.fire(
+                                            'Error!',
+                                            'No se pudo guardar.',
+                                            'error'
+                                        );
+                                    }
+                                });
+                                
+                            }
+                        } 
+                        else if (result.isDenied) 
+                        {
+                            Swal.fire('Reversar cancelado', '', 'info');
+                        }
+                    })  
+                }
+                else {
+                    Swal.fire('Falta información por llenar', '', 'info');
+                }
             }
+
+            
         },
 
         redireccionar: function()

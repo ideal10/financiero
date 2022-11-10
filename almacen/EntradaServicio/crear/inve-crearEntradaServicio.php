@@ -244,6 +244,36 @@ use Illuminate\Contracts\Auth\Guard;
         $out['cuentasDebito'] = $cuentasDebito;
     }
 
+    if ($action == 'listadoFormularios') {
+
+        $datos = array();
+
+        $sqlCab = "SELECT consecutivo, fecha, descripcion, rp, valor FROM alm_entrada_servicio_cab WHERE tipo_mov = '101' AND estado = 'S'";
+        $resCab = mysqli_query($linkbd, $sqlCab);
+        while ($rowCab = mysqli_fetch_row($resCab)) {
+            
+            array_push($datos, $rowCab);
+        }
+
+        $out['datos'] = $datos;
+    }
+
+    if ($action == 'filtrarEntrada') {
+
+        $keywordCD = $_POST['keywordCD'];
+
+        $datos = array();
+
+        $sqlCab = "SELECT consecutivo, fecha, descripcion, rp, valor FROM alm_entrada_servicio_cab WHERE tipo_mov = '101' AND estado = 'S' AND CONCAT_WS(' ', consecutivo, descripcion) LIKE '%$keywordCD%'";
+        $resCab = mysqli_query($linkbd, $sqlCab);
+        while ($rowCab = mysqli_fetch_row($resCab)) {
+            
+            array_push($datos, $rowCab);
+        }
+
+        $out['datos'] = $datos;
+    }
+
     if ($action == 'guardar') {
         
         $consecutivo = selconsecutivo('alm_entrada_servicio_cab', 'consecutivo');
@@ -263,7 +293,9 @@ use Illuminate\Contracts\Auth\Guard;
             $sumaTotal = $_POST['valorEntrada'][$i];
         }
 
-        $sqlEntradaServicioCab = "INSERT INTO alm_entrada_servicio_cab VALUES ($consecutivo, '$fechaf', '$descripcion', '101', $rp, $sumaTotal, 'S', '$user')";
+        $id = selconsecutivo('alm_entrada_servicio_cab', 'id');
+
+        $sqlEntradaServicioCab = "INSERT INTO alm_entrada_servicio_cab VALUES ($id, $consecutivo, '$fechaf', '$descripcion', '101', $rp, $sumaTotal, 'S', '$user')";
         mysqli_query($linkbd, $sqlEntradaServicioCab);
 
         $sqlComprobanteCab = "INSERT INTO comprobante_cab VALUES ('', $consecutivo, 55, '$fechaf', '$descripcion', $sumaTotal, $sumaTotal, $sumaTotal, 0, 1)";
@@ -342,6 +374,49 @@ use Illuminate\Contracts\Auth\Guard;
                 mysqli_query($linkbd, $sqlArticulos);
             }
         }
+
+        $out['insertaBien'] = true;
+    }
+
+    if ($action == 'guardarRev') {
+
+        $consecutivo = $_POST['consecutivoRev'];
+        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fechaRev"], $f);
+		$fecha = $f[3]."-".$f[2]."-".$f[1];
+        $descripcion = $_POST['descripcionRev'];
+        $valor = $_POST['valorRev'];
+        $rp = $_POST['rpRev'];
+        $user = $_SESSION['cedulausu'];
+
+        $sqlComprobanteCab = "INSERT INTO comprobante_cab(numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, diferencia, estado) VALUES ($consecutivo, '2055', '$fecha', '$descripcion', $valor, $valor, 0, 'S')";
+        mysqli_query($linkbd, $sqlComprobanteCab);
+
+        $sqlDetSel = "SELECT * FROM comprobante_det WHERE numerotipo='$consecutivo' AND tipo_comp='55'";
+        $resDetSel = mysqli_query($linkbd, $sqlDetSel);
+        while ($rowDetSel = mysqli_fetch_row($resDetSel)) {
+            
+            $debito = 0;
+            $credito = 0;
+
+            if($rowDetSel[7]>0){
+                $debito = 0;
+                $credito = $rowDetSel[7];
+            }else{
+                $debito = $rowDetSel[8];
+                $credito = 0;
+            }
+
+            $id_comp = "2055 ".$rowDetSel[12];
+
+            $sqlDet = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES('$id_comp', '$rowDetSel[2]', '$rowDetSel[3]', '$rowDetSel[4]', '$rowDetSel[5]', '$rowDetSel[6]', $debito, $credito, '$rowDetSel[9]', '$rowDetSel[10]', '2055', '$rowDetSel[12]')";
+            mysqli_query($linkbd, $sqlDet);
+        }
+
+        $sqlEntradaCab = "UPDATE alm_entrada_servicio_cab SET estado = 'R' WHERE consecutivo = $consecutivo AND estado = 'S'";
+        mysqli_query($linkbd, $sqlEntradaCab);
+
+        $sqlEntradaCabRev = "INSERT INTO alm_entrada_servicio_cab VALUES ('', $consecutivo, '$fecha', '$descripcion', '301', $rp, $valor, 'R', '$user')";
+        mysqli_query($linkbd, $sqlEntradaCabRev);
 
         $out['insertaBien'] = true;
     }
