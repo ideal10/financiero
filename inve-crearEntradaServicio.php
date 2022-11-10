@@ -74,7 +74,7 @@
 							<td colspan="3" class="cinta">
 								<img src="imagenes/add.png" v-on:click="location.href='inve-crearEntradaServicio.php'" class="mgbt1" title="Nuevo">
 								<img src="imagenes/guarda.png" v-on:click="guardar" title="Guardar"  class="mgbt">
-								<img src="imagenes/busca.png" v-on:click="location.href='inve-buscarEntradaServicio.php'" class="mgbt1" title="Buscar">
+								<img src="imagenes/busca.png" v-on:click="location.href='inve-buscarEntradaServicio.php'" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('inve-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
 							</td>
 						</tr>

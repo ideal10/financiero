@@ -81,7 +81,7 @@ var app = new Vue({
 				document.form2.submit(); 
             }
             else {
-                Swal.fire("Faltan datos", "Genera el informe primero", "warning");
+                Swal.fire("Faltan datos", "Generar lecturas primero", "warning");
             }
         },
     }

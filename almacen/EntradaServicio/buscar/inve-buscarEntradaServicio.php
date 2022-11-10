@@ -45,7 +45,7 @@
             $condicion = "WHERE consecutivo = $codigo";
         }
 
-        $sqlEntrada = "SELECT consecutivo, fecha, descripcion, rp, valor, estado FROM alm_entrada_servicio_cab $condicion";
+        $sqlEntrada = "SELECT consecutivo, fecha, descripcion, rp, valor, estado FROM alm_entrada_servicio_cab $condicion AND tipo_mov = '101'";
         $resEntrada = mysqli_query($linkbd, $sqlEntrada);
         while ($rowEntrada = mysqli_fetch_row($resEntrada)) {
             
