@@ -257,19 +257,21 @@
 				$_POST[empleado]=$row[20];
 				$_POST[estado]=$row[21]; 
 
-				$sqlCuentas = "SELECT tipo_cuenta, codigo_banco, numero_cuenta FROM teso_cuentas_terceros WHERE id_tercero = '$_POST[idtercero]'";
-				$resCuentas = mysql_query($sqlCuentas, $linkbd);
-				while ($rowCuentas = mysql_fetch_row($resCuentas)) {
-					
-					$sqlBancos = "SELECT nombre FROM hum_bancosfun WHERE codigo = '$rowCuentas[1]'";
-					$resBancos = mysql_query($sqlBancos,$linkbd);
-					$rowBancos = mysql_fetch_row($resBancos);
-
-					$_POST['tipoCuentas'][] = $rowCuentas[0];
-					$_POST['nombreBancos'][] = $rowBancos[0];
-					$_POST['codigoBancos'][] = $rowCuentas[1];
-					$_POST['numeroCuentas'][] = $rowCuentas[2];
-				}
+				if ($_POST['elimina'] == '') {
+					$sqlCuentas = "SELECT tipo_cuenta, codigo_banco, numero_cuenta FROM teso_cuentas_terceros WHERE id_tercero = '$_POST[idtercero]'";
+					$resCuentas = mysql_query($sqlCuentas, $linkbd);
+					while ($rowCuentas = mysql_fetch_row($resCuentas)) {
+						
+						$sqlBancos = "SELECT nombre FROM hum_bancosfun WHERE codigo = '$rowCuentas[1]'";
+						$resBancos = mysql_query($sqlBancos,$linkbd);
+						$rowBancos = mysql_fetch_row($resBancos);
+	
+						$_POST['tipoCuentas'][] = $rowCuentas[0];
+						$_POST['nombreBancos'][] = $rowBancos[0];
+						$_POST['codigoBancos'][] = $rowCuentas[1];
+						$_POST['numeroCuentas'][] = $rowCuentas[2];
+					}
+				}		
 			}
 			//NEXT
 			if($_POST[apellido1]!=""){
@@ -333,6 +335,8 @@
 						$_POST['nombreBanco'] = "";
 						$_POST['codigoBanco'] = "";
 						$_POST['numeroCuenta'] = "";
+
+						$_POST['agregadet'] = "";
 					}
 					else {
 						echo"<script>despliegamodalm('visible','2','No puede haber cuentas repetidas en el sistema');</script>";
@@ -341,19 +345,19 @@
 
 				if ($_POST['elimina'] != "") {
 
-					$_POST['tabgroup1'] = 2;
 					$posi=$_POST['elimina'];
 
 					unset($_POST['tipoCuentas'][$posi]);
 					unset($_POST['nombreBancos'][$posi]);
 					unset($_POST['codigoBancos'][$posi]);
 					unset($_POST['numeroCuentas'][$posi]);
-					
+
 					$_POST['tipoCuentas']= array_values($_POST['tipoCuentas']); 
 					$_POST['nombreBancos']= array_values($_POST['nombreBancos']); 
 					$_POST['codigoBancos']= array_values($_POST['codigoBancos']); 
 					$_POST['numeroCuentas']= array_values($_POST['numeroCuentas']); 
 
+					$_POST['tabgroup1'] = 2;
 					$_POST['elimina'] = "";
 				}
 
@@ -514,13 +518,7 @@
 										<option value="N" <?php if ($_POST[estado]=='N'){ echo "SELECTED";}?>>NO</option>
 									</select>
 								</td>
-							</tr>
-							<tr>
-								<td style="width:10%;" class="saludo1">:: Cuenta Bancaria:        	</td>
-								<td style="width:17%;">
-									<input name="cuentaban" style="width:90%;" type="text" value="<?php echo $_POST[cuentaban]?>"  onKeyUp="return tabular(event,this)">
-								</td>
-							</tr>               
+							</tr>       
 						</table>
 					</div>
 				</div>
@@ -575,10 +573,10 @@
 								<td class="titulos2">Número cuenta</td>
 								<td class="titulos2">
 									<img src="imagenes/del.png" >
-									<input type='hidden' name='elimina' id='elimina'>
+									<input type='hidden' name='elimina' id='elimina' value="">
 								</td>
 							</tr>
-
+											
 							<?php 
 								for ($x=0;$x< count($_POST['numeroCuentas']);$x++)
 								{
@@ -664,7 +662,7 @@
       	 				break ;
    					default: 
 				} 
-				if($_POST[oculto]=='2')
+				if($_POST['oculto']=='2')
 				{
 					$sqlr="UPDATE terceros SET nombre1='$_POST[nombre1]',nombre2='$_POST[nombre2]',apellido1='$_POST[apellido1]', apellido2='$_POST[apellido2]',razonsocial='$_POST[razonsocial]',direccion='$_POST[direccion]',telefono='$_POST[telefono]', celular='$_POST[celular]',email='$_POST[email]',web='$_POST[web]',tipodoc=$_POST[tipodoc],cedulanit='$_POST[documento]', codver='$_POST[codver]',depto='$_POST[dpto]',mnpio='$_POST[mnpio]',persona=$_POST[persona],regimen=$_POST[regimen],  contribuyente='$_POST[contribuyente]',proveedor='$_POST[proveedor]',empleado='$_POST[empleado]',estado='$_POST[estado]' WHERE id_tercero=$_POST[idtercero]";
   					if (!mysql_query($sqlr,$linkbd))
@@ -682,32 +680,7 @@
 							mysql_query($sqlCuentas,$linkbd);
 						}				
 
-						echo "<table><tr><td class='saludo1'><center><h2>Se ha Actualizado con Exito</h2></center></td></tr></table>";
-						$sqlr="update terceros_cuentasban set cuentaban='".$_POST[cuentaban]."' where cedulanit='".$_POST[documento]."'";
-						// echo $sqlr;
-						if(mysql_query($sqlr,$linkbd))
-						{
-							if(mysql_affected_rows()<=0)
-							{  
-								$sqlr="insert terceros_cuentasban (cedulanit,cuentaban) value('".$_POST[documento]."','".$_POST[cuentaban]."')";
-								mysql_query($sqlr,$linkbd);  
-								//echo $sqlr;
-							}
-						}
-						  /*$_POST[nombre1]="";
-						  $_POST[nombre2]="";
-						  $_POST[apellido1]="";
-						  $_POST[apellido2]="";
-						  $_POST[documento]="";
-						  $_POST[codver]="";
-						  $_POST[razonsocial]="";
-						  $_POST[direccion]="";
-						  $_POST[telefono]="";
-						  $_POST[celular]="";
-						  $_POST[email]="";
-						  $_POST[web]="";*/
-						  $_POST[oculto]="1";
-							?><script>//cleanForm();</script><?php
+						echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";	
 					}
 				}
 			?>
