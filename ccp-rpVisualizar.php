@@ -14,72 +14,76 @@
 <html lang="es">
 	<head>
 		<meta charset="utf-8">
-		<meta http-equiv="X-UA-Compatible" content="IE=9">
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Presupuesto</title>
-		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="favicon.ico" rel="shortcut icon"/>
+		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
-			function guardar()
-			{
-				if (document.form2.vigencia.value!='' && document.form2.fecha.value!='' && document.form2.solicita.value!='')
-				{
-					if (confirm("Esta Seguro de Guardar"))
-					{
-						document.form2.oculto.value=2;
-						document.form2.submit();
+			function guardar(){
+				Swal.fire({
+					icon: 'question',
+					title: '¿Esta seguro de actualizar el Supervisor?',
+					showDenyButton: true,
+					confirmButtonText: 'Guardar',
+					confirmButtonColor: '#01CC42',
+					denyButtonText: 'Cancelar',
+					denyButtonColor: '#FF121A',
+				}).then(
+					(result) => {
+						if (result.isConfirmed){
+							document.form2.oculto.value = 2;
+							document.form2.submit();
+						}
+						else if (result.isDenied){
+							Swal.fire({
+								icon: 'info',
+								title: 'No se actualizo',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
+						}
 					}
-				}
-				else
-				{
-					alert('Faltan datos para completar el registro');
-					document.form2.fecha.focus();
-					document.form2.fecha.select();
-				}
+				)
 			}
-			function validar(formulario)
-			{
+			function validar(formulario){
 				var x = document.getElementById("tipomov").value;
 				document.form2.movimiento.value=x;
 				document.form2.action="ccp-rpVisualizar.php";
 				document.form2.submit();
 			}
-			function pdf()
-			{
+			function pdf(){
 				document.form2.action="pdfrpVisualizar.php";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
 				document.form2.action="";
 				document.form2.target="";
 			}
-			function finaliza()
-			{
-				if (confirm("Confirme Guardando el Documento, al completar el Proceso"))
-				{
+			function finaliza(){
+				if (confirm("Confirme Guardando el Documento, al completar el Proceso")){
 					document.form2.fin.value=1;
 					document.form2.fin.checked=true; 
-				}
-				else
-				{
+				}else{
 					document.form2.fin.value=0;
 				}
 				document.form2.fin.checked=false; 
 			}
-			function capturaTecla(e)
-			{
+			function capturaTecla(e){
 				var tcl = (document.all)?e.keyCode:e.which;
-				if (tcl==115)
-				{
+				if (tcl==115){
 					alert(tcl);
 					return tabular(e,elemento);
 				}
 			}
-			function adelante()
-			{
-				if(parseFloat(document.form2.ncomp.value)<parseFloat(document.form2.maximo.value))
-				{
+			function adelante(){
+				if(parseFloat(document.form2.ncomp.value)<parseFloat(document.form2.maximo.value)){
 					document.form2.oculto.value = 1;
 					document.form2.ncomp.value = parseFloat(document.form2.ncomp.value)+1;
 					document.form2.idcomp.value = parseFloat(document.form2.idcomp.value)+1;
@@ -87,10 +91,8 @@
 					document.form2.submit();
 				}
 			}
-			function atrasc()
-			{
-				if(document.form2.ncomp.value>1)
-				{
+			function atrasc(){
+				if(document.form2.ncomp.value>1){
 					document.form2.oculto.value=1;
 					document.form2.ncomp.value=document.form2.ncomp.value-1;
 					document.form2.idcomp.value=document.form2.idcomp.value-1;
@@ -98,55 +100,38 @@
 					document.form2.submit();
 				}
 			}
-			function validar2()
-			{
+			function validar2(){
 				document.form2.oculto.value=1;
 				document.form2.ncomp.value=document.form2.idcomp.value;
 				document.form2.action="ccp-rpVisualizar.php";
 				document.form2.submit();
 			}
-			function desplegarmodal(_valor, pos)
-			{
+			function desplegarmodal(_valor, pos){
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
-				if(_valor=="hidden")
-				{
+				if(_valor=="hidden"){
 					document.getElementById('ventana2').src="";
-				}
-				else 
-				{
+				}else{
 					document.getElementById('ventana2').src="fuentesCuipo-ventana.php?pos="+pos;
 				}
 			}
-			function despliegamodal2(_valor, ventana, pos)
-			{
+			function despliegamodal2(_valor, ventana, pos){
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
-
-				if(_valor=="hidden" && ventana == "")
-				{
+				if(_valor=="hidden" && ventana == ""){
 					document.getElementById('ventana2').src = "";
-				}
-				else if(ventana == 1){
-					document.getElementById('ventana2').src = "ccp-proyectos.php";
-				}
-				else if(ventana == 2){
-					document.getElementById('ventana2').src = "vigenciaGasto-ventana.php?pos="+pos;
-				}
-				else if(ventana == 3){
-					document.getElementById('ventana2').src = "politicaP-ventana.php?pos="+pos;
+				}else if(ventana == 1){
+					document.getElementById('ventana2').src = "ventana-funcionarios.php?documento=supervisor&nombre=nsupervisor";
 				}
 			}
 			var ctrlPressed = false;
 			var tecla01 = 17, tecla02 = 37, tecla03 = 39;
 			$(document).keydown(function(e){
 			if (e.keyCode == tecla01){ctrlPressed = true;}
-			if (ctrlPressed && (e.keyCode == tecla02))
-			{
+			if (ctrlPressed && (e.keyCode == tecla02)){
 				atrasc();
 			}
 			});
 			$(document).keydown(function(e){
-			if (ctrlPressed && (e.keyCode == tecla03))
-			{
+			if (ctrlPressed && (e.keyCode == tecla03)){
 				adelante();
 			}
 			});
@@ -175,25 +160,20 @@
 		</table>
 		<?php
 			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
-			if($_GET['vig'] != '')
-			{
+			if($_GET['vig'] != ''){
 				$vigusu = $_GET['vig'];
 			}
 			//***************PARTE PARA INSERTAR Y ACTUALIZAR LA INFORMACION
 			$oculto=$_POST['oculto'];
 			$codMovimiento='201';
-			if(isset($_POST['movimiento']))
-			{
-				if(!empty($_POST['movimiento']))
-				{
+			if(isset($_POST['movimiento'])){
+				if(!empty($_POST['movimiento'])){
 					$codMovimiento=$_POST['movimiento'];
 				}
 			}
-			if(!$_POST['oculto'] || $_POST['oculto'] == '1')
-			{
+			if(!$_POST['oculto'] || $_POST['oculto'] == '1'){
 				$_POST['vigencia']=$vigusu;
-				if($_GET['is'])
-				{
+				if($_GET['is']){
 					$_POST['ncomp']=$_GET['is'];
 					$_POST['idcomp']=$_GET['is'];
 				}
@@ -208,8 +188,7 @@
 				$res = mysqli_query($linkbd,$sqlr);
 				$_POST['agregadet']='';
 				$cont = 0;
-				while ($row = mysqli_fetch_row($res))
-				{
+				while ($row = mysqli_fetch_row($res)){
 					$_POST['vigencia'] = $row[0];
 					$_POST['estado'] = $row[3];
 					$_POST['ncontrato'] = $row[8];
@@ -218,28 +197,29 @@
 					$_POST['saldo'] = $row[7];
 					$_POST['tercero'] = $row[5];
 					$_POST['ntercero'] = buscatercero($row[5]);
+					$_POST['supervisor'] = $row[13];
+					$_POST['nsupervisor'] = buscatercero($row[13]);
 					$sqlrCdp = "SELECT fecha, solicita FROM ccpetcdp WHERE vigencia = '$row[0]' AND consvigencia = '$row[2]' AND tipo_mov = '$codMovimiento'";
 					$resCdp = mysqli_query($linkbd, $sqlrCdp);
 					$rowCdp = mysqli_fetch_row($resCdp);
 					$_POST['fechacdp'] = $rowCdp[0];
 					$_POST['solicita'] = $rowCdp[1];
-					switch($row[3])
-					{
+					switch($row[3]){
 						case 'S':
 							$_POST['estadoc'] = 'ACTIVO';
-							$color=" style='background-color:#0CD02A ;color:#fff'";
+							$_POST['estadocolor'] =" style='background-color:#0CD02A; color:#fff; text-align:center;'";
 							break;
 						case 'C':
 							$_POST['estadoc'] = 'COMPLETO';
-							$color=" style='background-color:#00CCFF ; color:#fff'";
+							$_POST['estadocolor'] = " style='background-color:#00CCFF; color:#fff; text-align:center;'";
 							break;
 						case 'N':
 							$_POST['estadoc'] = 'ANULADO'; 
-							$color=" style='background-color:#aa0000 ; color:#fff'";
+							$_POST['estadocolor'] = " style='background-color:#aa0000; color:#fff; text-align:center;'";
 							break;
 						case 'R':
 							$_POST['estadoc'] = 'REVERSADO'; 
-							$color=" style='background-color:#aa0000 ; color:#fff'";
+							$_POST['estadocolor'] = " style='background-color:#aa0000; color:#fff; text-align:center;'";
 							break;
 					}
 					$p1=substr($row[4],0,4);
@@ -267,8 +247,7 @@
 				$res = mysqli_query($linkbd,$sqlr);
 				$_POST['agregadet']='';
 				$cont=0;
-				while ($row=mysqli_fetch_assoc($res))
-				{
+				while ($row=mysqli_fetch_assoc($res)){
 					$_POST['dtipoGasto'][$cont] = $row['tipo_gasto'];
 					$sqlSeccionPresupuestal = "SELECT nombre FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = '".$row['seccion_presupuestal']."'";
 					$resSeccionPresupuestal = mysqli_query($linkbd,$sqlSeccionPresupuestal);
@@ -298,31 +277,35 @@
 			}
 		?>
 		<form name="form2" method="post" action="">
-			<table class="inicio" align="center" width="80%">
+			<input type="hidden" name="estadoc"  id="estadoc" value="<?php echo $_POST['estadoc'] ?>" />
+			<input type="hidden" name="estadocolor"  id="estadocolor" value="<?php echo $_POST['estadocolor'] ?>" />
+			<input type="hidden" name="ncomp" value="<?php echo $_POST['ncomp']?>"/>
+			<input type="hidden" value="a" name="atras" >
+			<input type="hidden" value="s" name="siguiente"/>
+			<input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo"/>
+			<input type="hidden" name="numero" id="numero" value="<?php echo $_POST['numero'] ?>"/>
+			<input type="hidden" value="1" name="oculto">
+			<table class="inicio ancho">
 				<tr>
-					<td class="titulos" colspan="10">.: Certificado de Registro Presupuestal </td>
+					<td class="titulos" colspan="9">.: Certificado de Registro Presupuestal </td>
+					<td <?php echo $_POST['estadocolor']; ?>><?php echo $_POST['estadoc'] ?></td>
 					<td class="cerrar" style='width:7%' onClick="location.href='ccp-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
-					<td class="saludo1" style="width:19%">N&uacute;mero:</td>
-					<input type="hidden" name="ncomp" value="<?php echo $_POST['ncomp']?>"/>
-					<input type="hidden" value="a" name="atras" ><input type="hidden" value="s" name="siguiente"/>
-					<input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo"/>
-					<input type="hidden" name="numero" id="numero" value="<?php echo $_POST['numero'] ?>"/>
-					<td style="width:9%"><img src="imagenes/back.png" title="Anterior" onClick="atrasc()" class="icobut"/>&nbsp;<input type="text" name="idcomp" size="5" value="<?php echo $_POST['idcomp']?>" onKeyUp="return tabular(event,this)"  onBlur="validar2()"/>&nbsp;<img src="imagenes/next.png" title="Siguiente" onClick="adelante()" class="icobut"/></td>
-					<td  class="saludo1">Fecha:</td>
-					<td><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="30" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" readonly/>&nbsp;</td>
-					<td width="130" class="saludo1">Vigencia:</td>
-					<td width="50"><input size="4" type="text" name="vigencia" value="<?php echo $_POST['vigencia'] ?>" readonly></td>
-					<td width="30" class="saludo1">Contrato:</td>
-					<td width="60" ><input id="ncontrato" type="text" name="ncontrato" size="6" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)"  value="<?php echo $_POST['ncontrato']?>" ></td><td width="25" class="saludo1">Estado</td>
-					<td style = 'width:10%' >
-						<input name="estadoc" type="text" id="estadoc" value="<?php echo $_POST['estadoc'] ?>" readonly  <?php echo $color; ?>/>&nbsp;
-						<select name="tipomov" id="tipomov" onKeyUp="return tabular(event,this)" onChange="validar()" style="float:right">
+					<td class="textonew01" style="width:2.8cm">N&uacute;mero:</td>
+					<td style="width:8%"><img src="imagenes/back.png" title="Anterior" onClick="atrasc()" class="icobut">&nbsp;<input type="text" style="width:50%" name="idcomp" value="<?php echo $_POST['idcomp']?>" onKeyUp="return tabular(event,this)"  onBlur="validar2()"/>&nbsp;<img src="imagenes/next.png" title="Siguiente" onClick="adelante()" class="icobut"></td>
+					<td  class="textonew01" style="width:2.8cm">Fecha:</td>
+					<td style="width:9%" ><input type="text" name="fecha"  id="fc_1198971545" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " style="width:100%" readonly/></td>
+					<td class="textonew01" style="width:2.8cm">Vigencia:</td>
+					<td style="width:9%"><input type="text" name="vigencia" value="<?php echo $_POST['vigencia'] ?>" style="width:100%" readonly></td>
+					<td class="textonew01" style="width:2.8cm">Contrato:</td>
+					<td style="width:9%"><input type="text" id="ncontrato" name="ncontrato"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)"  value="<?php echo $_POST['ncontrato']?>" style="width:100%"></td>
+					<td class="textonew01" style="width:2.8cm">Movimiento:</td>
+					<td >
+						<select name="tipomov" id="tipomov" onKeyUp="return tabular(event,this)" onChange="validar()" style="width:100%">
 							<?php
 								$codMovimiento='201';
-								if(isset($_POST['movimiento']))
-								{
+								if(isset($_POST['movimiento'])){
 									if(!empty($_POST['movimiento'])){$codMovimiento=$_POST['movimiento'];}
 								}
 								$sql="SELECT tipo_mov FROM ccpetrp where consvigencia=".$_POST['ncomp']." AND vigencia='$vigusu' ORDER BY tipo_mov";
@@ -334,8 +317,7 @@
 								$movimientos["401"]["estado"]="";
 								$movimientos["402"]["nombre"]="402-Reversion Parcial";
 								$movimientos["402"]["estado"]="";
-								while($row = mysqli_fetch_row($resultMov))
-								{
+								while($row = mysqli_fetch_row($resultMov)){
 									$mov=$movimientos[$row[0]]["nombre"];
 									$movimientos[$codMovimiento]["estado"]="selected";
 									$state=$movimientos[$row[0]]["estado"];
@@ -346,51 +328,52 @@
 							?>
 						</select>
 					</td>
+					<td><td>
 				</tr>
 				<tr>
-					<td class="saludo1">Numero CDP:</td>
-					<td width="298"><input name="numerocdp" type="text" id="numerocdp" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['numerocdp']?>" size="20" readonly></td>
-					<td width="79" class="saludo1">Fecha CDP:</td>
-					<td ><input name="fechacdp" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="30" value="<?php echo $_POST['fechacdp']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" readonly></td>
-					<td class="saludo1">Tercero:</td>
-					<td  colspan="5"><input id="tercero" type="text" name="tercero" size="12" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST['tercero']?>" onClick="document.getElementById('tercero').focus();document.getElementById('tercero').select();" readonly>&nbsp;&nbsp;<input name="ntercero" type="text" value="<?php echo $_POST['ntercero']?>" size="68" readonly></td>
-					<input type="hidden" value="0" name="bt">
+					<td class="textonew01">Numero CDP:</td>
+					<td ><input type="text" name="numerocdp" id="numerocdp" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['numerocdp']?>" style="width:100%"  readonly></td>
+					<td  class="textonew01">Fecha CDP:</td>
+					<td ><input type="text" name="fechacdp" id="fc_1198971546" value="<?php echo $_POST['fechacdp']; ?>" onKeyUp="return tabular(event,this)" style="width:100%"  readonly></td>
+					<td class="textonew01">Tercero:</td>
+					<td ><input id="tercero" type="text" name="tercero"  onKeyUp="return tabular(event,this)" value="<?php echo $_POST['tercero']?>" style="width:100%" readonly></td>
+					<td colspan="4"><input type="text" name="ntercero" value="<?php echo $_POST['ntercero']?>" style="width:100%" readonly></td>
 				</tr>
 				<tr>
-					<input type="hidden" value="1" name="oculto">
-					<td class="saludo1">Solicita:</td>
-					<td colspan="3"><input name="solicita" type="text" id="solicita" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['solicita']?>" size="75" readonly></td>
-					<td class="saludo1">Objeto:</td>
-					<td colspan='5'><input name="objeto" type="text" id="objeto" onKeyUp="return tabular(event,this)" value="<?php echo htmlspecialchars($_POST['objeto'])?>" size="90" readonly> </td>
+					<td class="textonew01">Solicita:</td>
+					<td colspan="3"><input name="solicita" type="text" id="solicita" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['solicita']?>" style="width:100%" readonly></td>
+					<td class="textonew01">Supervisor:</td>
+					<td ><input type="text" id="supervisor" name="supervisor"  onKeyUp="return tabular(event,this)" onchange="buscater(event)" value="<?php echo $_POST['supervisor']?>"  style="width:100%"  title="Lista de Funcionarios" onDblClick="despliegamodal2('visible','1');" class="colordobleclik" autocomplete="off" readonly></td>
+					<td colspan="4"><input type="text" name="nsupervisor" id='nsupervisor' value="<?php echo $_POST['nsupervisor']?>" style="width:100%" readonly></td>
 				</tr>
+				<tr>
+					<td class="textonew01">Objeto:</td>
+					<td colspan="9"><input type="text" name="objeto" id="objeto" onKeyUp="return tabular(event,this)" value="<?php echo htmlspecialchars($_POST['objeto'])?>" style="width:100%" readonly></td>
+				<tr>
 			</table>
 			<?php
-				if(!$_POST['oculto'])
-				{
+				if(!$_POST['oculto']){
 					echo "<script>document.form2.fecha.focus();</script>";
 				}
-				if($_POST['bc']!='')//**** busca cuenta
-				{
+				//**** busca cuenta
+				if($_POST['bc']!=''){
 					$nresul = buscacuentaccpetgastos($_POST['cuenta']);
-					if($nresul!='')
-					{
+					if($nresul!=''){
 						$_POST['ncuenta']=$nresul;
 						echo"
 						<script>
 							document.getElementById('valor').focus();
 							document.getElementById('valor').select();
 						</script>";
-					}
-					else
-					{
+					}else{
 						$_POST['ncuenta']="";
 						echo " <script>alert('Cuenta Incorrecta');document.form2.cuenta.focus();</script>";
 					}
 				}
 			?>
 			<!-- TABLA CDP -->
-			<div class="subpantalla" style="height:57%; width:99.6%; overflow-x:hidden;">
-				<table class="inicio" width="99%">
+			<div class="subpantalla" style="height:49%; width:99.6%; overflow-x:hidden;">
+				<table class="inicio" >
 					<tr><td class="titulos" colspan="12">Detalle RP</td></tr>
 					<tr style="text-align: center;">
 						<td class="titulos2">Tipo de Gasto</td>
@@ -409,8 +392,7 @@
 					<?php 
 						$iter1='saludo1a';
 						$iter2='saludo2';
-						for ($x=0;$x<count($_POST['dcuenta']);$x++)
-						{
+						for ($x=0;$x<count($_POST['dcuenta']);$x++){
 							echo "
 							<input type='hidden' name='dtipoGasto[]' value='".$_POST['dtipoGasto'][$x]."'/>
 							<input type='hidden' name='dsecPresupuestal[]' value='".$_POST['dsecPresupuestal'][$x]."'/>
@@ -463,7 +445,6 @@
 							<td class='saludo1'>Son:</td>
 							<td class='saludo1' colspan= '11'>$resultado</td>
 						</tr>";
-						//if($_POST['oculto']=='2'){}
 					?>
 				</table>
 			</div>
@@ -473,6 +454,23 @@
 					</IFRAME>
 				</div>
 			</div>
+			<?php
+				if($_POST['oculto'] == '2'){
+					$sqlr = "UPDATE ccpetrp SET supervisor = '".$_POST['supervisor']."' WHERE vigencia = '".$_POST['vigencia']."' AND consvigencia = '".$_POST['idcomp']."' AND tipo_mov = '".$_POST['tipomov']."'";
+					mysqli_query($linkbd,$sqlr);
+					echo"
+					<script>
+						Swal.fire({
+							icon: 'success',
+							title: 'Se actualizo el Registro Presupuestal correctamente',
+							confirmButtonText: 'Continuar',
+							confirmButtonColor: '#FF121A',
+							timer: 3000
+						});
+					</script>";
+				}
+			?>
+			
 		</form>
 	</body>
 	<script>
@@ -484,29 +482,27 @@
 		var valor= $('#cambioVigencia').val();
 		var user ="<?php echo $_SESSION['cedulausu']; ?>";
 		var confirma=confirm('¿Realmente desea cambiar la vigencia?');
-		if(confirma)
-		{
+		if(confirma){
 			var anobloqueo=bloqueo.split("-");
 			var ano=anobloqueo[0];
-			if(valor < ano)
-			{
+			if(valor < ano){
 				if(confirm("Tenga en cuenta va a entrar a un periodo bloqueado. Desea continuar"))
 				{$.post('peticionesjquery/cambiovigencia.php',{valor: valor,usuario: user},updateresponse); }
 				else{location.reload(); }
+			}else{
+				$.post('peticionesjquery/cambiovigencia.php',{valor: valor,usuario: user},updateresponse);
 			}
-			else{ $.post('peticionesjquery/cambiovigencia.php',{valor: valor,usuario: user},updateresponse);}
+		}else{
+			location.reload();
 		}
-		else{location.reload();}
 		});
-		function updateresponse(data)
-		{
+		function updateresponse(data){
 			json=eval(data);
 			if(json[0].respuesta=='2'){alert("Vigencia modificada con exito"); }
 			else if(json[0].respuesta=='3'){lert("Error al modificar la vigencia"); }
 			location.reload();
 		}
-		function selectresponse(data)
-		{
+		function selectresponse(data){
 			json=eval(data);
 			$('#cambioVigencia').val(json[0].vigencia);
 			bloqueo=json[0].bloqueo;

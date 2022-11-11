@@ -56,9 +56,9 @@
 			$row1 = mysqli_fetch_row($res1);
 			$lema = $row1[0];
 
-			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
-			$resp=mysqli_query($linkbd,$sqlr);
-			$row=mysqli_fetch_row($resp);
+			$sqlr = "SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
+			$resp = mysqli_query($linkbd,$sqlr);
+			$row = mysqli_fetch_row($resp);
 			$direcc = $row[0];
 			$telefonos = $row[1];
 			$dirweb = $row[3];
@@ -112,17 +112,12 @@ EOD;
 	$sql1 = "SELECT fecha, user FROM  alm_entrada_servicio_cab WHERE consecutivo = '$consecutivo'";
 	$res1 = mysqli_query($linkbd,$sql1);
 	$row1 = mysqli_fetch_row($res1);
-	$fulanito1 = buscatercero($row1[1]);;
-	$documento1 = $row1[1];
 	$dia1 = date('d',strtotime($row1[0]));
 	$dmes1 = date('m',strtotime($row1[0]));
 	$dmesl1 = mesletras((int)$dmes1);
 	$ano1 = date('Y',strtotime($row1[0]));
 
-	$sql1 = "SELECT  FROM  planaccargos AS T1 INNER JOIN planestructura_terceros AS T2 ON T1.codcargo = T2.codcargo WHERE T2.cedulanit = '$documento1' AND T1.estado = 'S'";
-	$res1 = mysqli_query($linkbd,$sql1);
-	$row1 = mysqli_fetch_row($res1);
-	$cargof1 = $row1[0];
+	
 	$descripcion1 = $_POST['descripcion'];
 	$descripcion1a = $_POST['descripcion'];
 	
@@ -130,19 +125,27 @@ EOD;
 	$fechadiv = explode('-', $_POST['fechaRP']);
 	$vigenciarp = $fechadiv[0];
 	$idrp = $_POST['rp'];
-	$sql1 = "SELECT tercero, detalle FROM  ccpetrp WHERE vigencia = '$vigenciarp' AND consvigencia='$idrp'";
+	$sql1 = "SELECT tercero, detalle, supervisor FROM  ccpetrp WHERE vigencia = '$vigenciarp' AND consvigencia='$idrp'";
 	$res1 = mysqli_query($linkbd,$sql1);
 	$row1 = mysqli_fetch_row($res1);
+
+	$fulanito1 = buscatercero($row1[2]);;
+	$documento1 = $row1[2];
 	$fulanito2 = buscatercero($row1[0]);
 	$documento2 = number_format($row1[0],0,',','.');
 	$descripcion2 = $row1[1];
+
+	$sql1 = "SELECT nombrecargo FROM  planaccargos AS T1 INNER JOIN planestructura_terceros AS T2 ON T1.codcargo = T2.codcargo WHERE T2.cedulanit = '$documento1' AND T1.estado = 'S'";
+	$res1 = mysqli_query($linkbd,$sql1);
+	$row1 = mysqli_fetch_row($res1);
+	$cargof1 = $row1[0];
 
 	$chachara = "Yo, $fulanito1 como $cargof1 y SUPERVISOR del $descripcion1, por medio del presente documento hago constar que $fulanito2, identificada con la Cédular de Ciudadanía N° $documento2 CUMPLIÓ a cabalidad con lo estipulado en el $descripcion1 con Objeto $descripcion2 de la siguiente manera:";
 	$html = "<h1 style=\"text-align:center;\">ACTA DE RECIBO</h1><p></p>
 	<table>
 		<tr>
 			<td  style=\"width: 5%;\"></td>
-			<td  style=\"width: 95%; font-size:12px; font-weight:normal; text-align: justify; text-justify: inter-word; \"><label>Yo, </label><label style=\"font-weight:bold;\">$fulanito1</label><label> como $cargof1 y SUPERVISOR del </label><label style=\"text-transform:lowercase\">$descripcion1</label><label>, por medio del presente documento hago constar que </label><label style=\"font-weight:bold;\">$fulanito2</label><label>, identificada con la Cédular de Ciudadanía N° $documento2 CUMPLIÓ a cabalidad con lo estipulado en el </label><label style=\"font-weight:bold;\">$descripcion1</label><label> con Objeto  </label><label style=\"font-weight:bold;\">$descripcion2</label><label> de la siguiente manera:</label>
+			<td  style=\"width: 95%; font-size:12px; font-weight:normal; text-align: justify; text-justify: inter-word; \"><label>Yo, </label><label style=\"font-weight:bold;\">$fulanito1</label><label> como </label><label style=\"font-weight:bold;\">$cargof1</label><label> y SUPERVISOR del </label><label style=\"text-transform:lowercase\">$descripcion1</label><label>, por medio del presente documento hago constar que </label><label style=\"font-weight:bold;\">$fulanito2</label><label>, identificada con la Cédular de Ciudadanía N° $documento2 CUMPLIÓ a cabalidad con lo estipulado en el </label><label style=\"font-weight:bold;\">$descripcion1</label><label> con Objeto  </label><label style=\"font-weight:bold;\">$descripcion2</label><label> de la siguiente manera:</label>
 			</td>
 		</tr>
 	</table>";
@@ -158,22 +161,28 @@ EOD;
 	$sql1 = "SELECT cod_articulo, nom_articulo, cantidad, valor FROM alm_entrada_servicio_articulos WHERE consecutivo = '$consecutivo'";
 	$res1 = mysqli_query($linkbd,$sql1);
 	while($row1 = mysqli_fetch_row($res1)){
-		$altura=5;
-		$altini=6;
-		$ancini=25;
-		$altaux=0;
+		$altura = 5;
+		$altini = 6;
+		$ancini = 25;
+		$altaux = 0;
 		$colst01 = strlen($row1[1]);
-		if($colst01 > $ancini)
-		{
+		if($colst01 > $ancini){
 			$cant_espacios = $colst01/$ancini;
-			$rendondear=ceil($cant_espacios);
-			$altaux=$altini*$rendondear;
+			$rendondear = ceil($cant_espacios);
+			$altaux = $altini * $rendondear;
 		}
-		if($altaux>$altura){$altura=$altaux;}
-		if ($concolor==0){$pdf->SetFillColor(200,200,200);$concolor=1;}
-		else {$pdf->SetFillColor(255,255,255);$concolor=0;}
-		$v=$pdf->gety();
-		if($v>=270){ 
+		if($altaux > $altura){
+			$altura=$altaux;
+		}
+		if ($concolor == 0){
+			$pdf->SetFillColor(200,200,200);
+			$concolor=1;
+		}else{
+			$pdf->SetFillColor(255,255,255);
+			$concolor=0;
+		}
+		$v = $pdf->gety();
+		if($v >= 270){ 
 			$pdf->AddPage();
 		}
 		$pdf->SetX(19);
