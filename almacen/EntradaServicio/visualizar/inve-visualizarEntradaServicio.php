@@ -116,6 +116,101 @@ use Illuminate\Contracts\Auth\Guard;
         $out['articulos'] = $articulos;
     }
 
+    if ($action == 'articulos') {
+        
+        $articulos = array();
+
+        $sqlArt = "SELECT codigo, nombre, codunspsc, grupoinven FROM almarticulos WHERE estado = 'S' ORDER BY length(grupoinven),grupoinven ASC, length(codigo),codigo";
+        $resArt = mysqli_query($linkbd, $sqlArt);
+        while ($rowArt = mysqli_fetch_row($resArt)) {
+            
+            //crear array que se va limpiando
+            $datos = array();
+
+            //concatena el codigo del articulo
+            $cod = $rowArt[3].$rowArt[0];
+
+            //carga datos al array
+            array_push($datos, $cod);
+            array_push($datos, $rowArt[1]);
+            array_push($datos, $rowArt[2]);
+
+            //carga array al objeto
+            array_push($articulos, $datos);
+        }
+
+        $out['articulos'] = $articulos;
+    }
+
+    if ($action == 'filtraArticulo') {
+
+        $keywordArt = $_POST['keywordArt'];
+        $articulos = array();
+
+        $sqlArt = "SELECT codigo, nombre, codunspsc, grupoinven FROM almarticulos WHERE estado = 'S' AND concat_ws('', grupoinven, codigo) LIKE '%$keywordArt%' ORDER BY length(grupoinven),grupoinven ASC, length(codigo),codigo";
+        $resArt = mysqli_query($linkbd, $sqlArt);
+        while ($rowArt = mysqli_fetch_row($resArt)) {
+            
+            //crear array que se va limpiando
+            $datos = array();
+
+            //concatena el codigo del articulo
+            $cod = $rowArt[3].$rowArt[0];
+
+            //carga datos al array
+            array_push($datos, $cod);
+            array_push($datos, $rowArt[1]);
+            array_push($datos, $rowArt[2]);
+
+            //carga array al objeto
+            array_push($articulos, $datos);
+        }
+
+        $out['articulos'] = $articulos;
+    }
+
+    if ($action == 'guardar') {
+        
+        $consecutivo = "";
+        $consecutivo = $_POST['consecutivo'];
+
+        $sqlDelete = "DELETE FROM alm_entrada_servicio_articulos WHERE consecutivo = $consecutivo";
+        mysqli_query($linkbd, $sqlDelete);
+
+        for ($i=0; $i < count($_POST['detalleArticulo']); $i++) { 
+            
+            $codigo = $_POST['detalleArticulo'][$i][0];
+            $nombre = $_POST['detalleArticulo'][$i][1];
+            $cantidad = $_POST['detalleArticulo'][$i][2];
+            $valor = $_POST['detalleArticulo'][$i][3];
+
+            if ($codigo != '' && $nombre != '' && $cantidad != '' && $valor != '') {
+
+                $consecutivoDet3 = selconsecutivo('alm_entrada_servicio_articulos', 'id');
+
+                $sqlArticulos = "INSERT INTO alm_entrada_servicio_articulos VALUES ($consecutivoDet3, $consecutivo, '$codigo', '$nombre', $cantidad, $valor)";
+                mysqli_query($linkbd, $sqlArticulos);
+            }
+        }
+
+        for ($i=0; $i < count($_POST['codigoArticulos']); $i++) { 
+            
+            $codigo = $_POST['codigoArticulos'][$i];
+            $nombre = $_POST['nombreArticulos'][$i];
+            $cantidad = $_POST['cantidad'][$i];
+            $valor = $_POST['valorArticulos'][$i];
+
+            if ($codigo != '' && $nombre != '' && $cantidad != '' && $valor != '') {
+
+                $consecutivoDet3 = selconsecutivo('alm_entrada_servicio_articulos', 'id');
+                $sqlArticulos = "INSERT INTO alm_entrada_servicio_articulos VALUES ($consecutivoDet3, $consecutivo, '$codigo', '$nombre', $cantidad, $valor)";
+                mysqli_query($linkbd, $sqlArticulos);
+            }
+        }
+
+        $out['insertaBien'] = true;
+    }
+
     header("Content-type: application/json");
     echo json_encode($out);
     die();

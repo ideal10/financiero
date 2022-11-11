@@ -279,7 +279,7 @@
                                     </tr>
 
 									<tr>
-										<td class="tamano01" style="width:10%">Cantidad de articulos: </td>
+										<td class="tamano01" style="width:10%">Digite la cantidad de articulos que requiere: </td>
                                         <td style="width: 15%;">
                                             <input type="number" v-model="cantidadArticulos" style="text-align: center;" v-on:change="llenarCantidadArticulos">
                                         </td>
@@ -299,7 +299,7 @@
                                         <tbody>
                                             <tr v-for="(detalle, index) in detalleArticuloManual" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
 												<td style="width:15%; font: 120% sans-serif; padding-left:5px; text-align:center;">
-													<input type="text" v-model="codigoArticulos[index]" style="text-align: center; width: 95%;">
+													<input type="text" v-model="codigoArticulos[index]" v-on:dblclick="despliegaArticulos(index)" style="text-align: center; width: 95%;" class="colordobleclik">
 												</td>
 
 												<td style="font: 120% sans-serif; padding-left:5px; text-align:center;">
@@ -527,6 +527,48 @@
 													<td style="font: 120% sans-serif; padding-left:10px; width:15%; text-align:center;">{{ CD[0] }}</td>
                                                     <td style="font: 120% sans-serif; padding-left:10px; text-align:center;">{{ CD[1] }}</td>
                                                     <td style="font: 120% sans-serif; padding-left:10px; width:15%; text-align:center;">{{ CD[2] }}</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</transition>
+					</div>
+
+					<div v-show="showArticulos">
+						<transition name="modal">
+							<div class="modal-mask">
+								<div class="modal-wrapper">
+									<div class="modal-container">
+										<table class="inicio ancho">
+											<tr>
+												<td class="titulos" colspan="2" >Articulos</td>
+												<td class="cerrar" style="width:7%" @click="showArticulos = false">Cerrar</td>
+											</tr>
+											<tr>
+												<td class="tamano01" style="width:3cm">Articulo:</td>
+												<td>
+													<input type="text" v-model="searchArt.keywordArt" v-on:keyup="searchMonitoArticulo" class="form-control" placeholder="Buscar por código de articulo" style="width:100%" />
+												</td>
+											</tr>
+										</table>
+										<table class='tablamv'>
+											<thead>
+												<tr style="text-align:center;">
+													<th class="titulosnew02" >Resultados Busqueda</th>
+												</tr>
+												<tr style="text-align:center;">
+													<th class="titulosnew00" style="width:15%;">Código</th>
+													<th class="titulosnew00">Nombre</th>
+                                                    <th class="titulosnew00" style="width:15%;">Codigo unspsc</th> 
+												</tr>
+											</thead>
+											<tbody>
+												<tr v-for="(articulo,index) in articulos" v-on:click="seleccionaArticulo(articulo)" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
+													<td style="font: 120% sans-serif; padding-left:10px; width:15%; text-align:center;">{{ articulo[0] }}</td>
+                                                    <td style="font: 120% sans-serif; padding-left:10px;">{{ articulo[1] }}</td>
+													<td style="font: 120% sans-serif; padding-left:10px; width:15%; text-align:center;">{{ articulo[2] }}</td>
 												</tr>
 											</tbody>
 										</table>

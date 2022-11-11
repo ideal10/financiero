@@ -82,7 +82,7 @@
 						<tr>
 							<td colspan="3" class="cinta">
 								<img src="imagenes/add.png" v-on:click="location.href='inve-crearEntradaServicio.php'" class="mgbt" title="Nuevo">
-								<img src="imagenes/guardad.png" title="Guardar"  class="mgbt1">
+								<img src="imagenes/guarda.png" title="Guardar" v-on:click="guardar" class="mgbt">
 								<img src="imagenes/busca.png" v-on:click="location.href='inve-buscarEntradaServicio.php'" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('inve-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
                                 <img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt">
@@ -204,13 +204,24 @@
 
                         <div class="tab" >
                             <input type="radio" id="tab-2" name="tabgroup1" v-model="tabgroup1" value="2" >
-                            <label for="tab-2">Articulos</label>
+                            <label for="tab-2">Entrada articulos automatica</label>
                             <div class="content" style="overflow:hidden;">
                                 <table class="inicio grande">
                                     <tr>
                                         <td class="titulos" colspan="8">.: Articulos entrada por servicio</td>
                                         <td class="cerrar" style="width:4%" onClick="location.href='inve-principal.php'">Cerrar</td>
                                     </tr>
+
+                                    <tr>
+										<td class="tamano01" style="width: 8%;">Seleccionar archivo:</td>
+										<td>
+											<input type="file" id="archivoExcel" @change="subirExcel">
+										</td>
+
+										<td>
+											<em class="botonflechaverde" @click="bajarExcel">Descargar formato</em>
+										</td>
+									</tr>
                                 </table>
 
                                 <div class='subpantalla' style='height:60vh; width:99.2%; margin-top:0px; overflow:hidden'>
@@ -238,10 +249,103 @@
                                 </div>
                             </div>
                         </div>
+
+                        <div class="tab" >
+                            <input type="radio" id="tab-3" name="tabgroup1" v-model="tabgroup1" value="3" >
+                            <label for="tab-3">Entrada articulos manual</label>
+                            <div class="content" style="overflow:hidden;">
+                                <table class="inicio grande">
+                                    <tr>
+                                        <td class="titulos" colspan="8">.: Articulos entrada por servicio</td>
+                                    </tr>
+
+									<tr>
+										<td class="tamano01" style="width:10%">Digite la cantidad de articulos que requiere: </td>
+                                        <td style="width: 15%;">
+                                            <input type="number" v-model="cantidadArticulos" style="text-align: center;" v-on:change="llenarCantidadArticulos">
+                                        </td>
+									</tr>
+                                </table>
+
+								<div class='subpantalla' style='height:60vh; width:99.2%; margin-top:0px; overflow:hidden'>
+                                    <table class='tablamv'>
+                                        <thead>
+                                            <tr style="text-align:Center;">
+                                                <th class="titulosnew00" style="width:15%;">Codigo articulo</th>
+                                                <th class="titulosnew00">Nombre Articulo</th>
+                                                <th class="titulosnew00" style="width:15%;">Cantidad</th>
+                                                <th class="titulosnew00" style="width:15%;">Valor</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(detalle, index) in detalleArticuloManual" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
+												<td style="width:15%; font: 120% sans-serif; padding-left:5px; text-align:center;">
+													<input type="text" v-model="codigoArticulos[index]" v-on:dblclick="despliegaArticulos(index)" style="text-align: center; width: 95%;" class="colordobleclik">
+												</td>
+
+												<td style="font: 120% sans-serif; padding-left:5px; text-align:center;">
+													<input type="text" v-model="nombreArticulos[index]" style="text-align: center; width: 95%;">
+												</td>
+
+												<td style="width:15%; font: 120% sans-serif; padding-left:5px; text-align:center;">
+													<input type="number" v-model="cantidad[index]" v-on:change="validaCantidad(index)" style="text-align: center; width: 95%;">
+												</td>
+
+												<td style="width:15%; font: 120% sans-serif; padding-left:5px; text-align:center;">
+													<input type="number" v-model="valorArticulos[index]" v-on:change="validaValor(index)" style="text-align: center; width: 95%;">
+												</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
 					<div id="cargando" v-if="loading" class="loading">
 						<span>Cargando...</span>
+					</div>
+
+                    <div v-show="showArticulos">
+						<transition name="modal">
+							<div class="modal-mask">
+								<div class="modal-wrapper">
+									<div class="modal-container">
+										<table class="inicio ancho">
+											<tr>
+												<td class="titulos" colspan="2" >Articulos</td>
+												<td class="cerrar" style="width:7%" @click="showArticulos = false">Cerrar</td>
+											</tr>
+											<tr>
+												<td class="tamano01" style="width:3cm">Articulo:</td>
+												<td>
+													<input type="text" v-model="searchArt.keywordArt" v-on:keyup="searchMonitoArticulo" class="form-control" placeholder="Buscar por código de articulo" style="width:100%" />
+												</td>
+											</tr>
+										</table>
+										<table class='tablamv'>
+											<thead>
+												<tr style="text-align:center;">
+													<th class="titulosnew02" >Resultados Busqueda</th>
+												</tr>
+												<tr style="text-align:center;">
+													<th class="titulosnew00" style="width:15%;">Código</th>
+													<th class="titulosnew00">Nombre</th>
+                                                    <th class="titulosnew00" style="width:15%;">Codigo unspsc</th> 
+												</tr>
+											</thead>
+											<tbody>
+												<tr v-for="(articulo,index) in articulos" v-on:click="seleccionaArticulo(articulo)" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
+													<td style="font: 120% sans-serif; padding-left:10px; width:15%; text-align:center;">{{ articulo[0] }}</td>
+                                                    <td style="font: 120% sans-serif; padding-left:10px;">{{ articulo[1] }}</td>
+													<td style="font: 120% sans-serif; padding-left:10px; width:15%; text-align:center;">{{ articulo[2] }}</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</transition>
 					</div>
 
 				</article>

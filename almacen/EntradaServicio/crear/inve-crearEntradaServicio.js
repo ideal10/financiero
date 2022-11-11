@@ -52,6 +52,11 @@ var app = new Vue({
         showForm: false,
         detallesEntradas: [],
         searchCD : {keywordCD: ''},
+
+        articulos: [],
+        showArticulos: false,
+        searchArt : {keywordArt: ''},
+        posicionArticulo: '',
     },
 
     mounted: function(){
@@ -59,6 +64,7 @@ var app = new Vue({
         this.datosIniciales();
         this.datosRP();
         this.informacionDestinoCompra();
+        this.traeArticulos();
     },
 
     methods: 
@@ -201,10 +207,10 @@ var app = new Vue({
 
         showCuentaDebito: async function(index, rp) {
 
-            this.loading = true;
-            this.posicionActual = index;
-
             if (this.destinoCompra[index] != '' && this.detallesRP != '') {
+
+                this.loading = true;
+                this.posicionActual = index;
 
                 var cuenta = rp[5];
                 var sector = rp[18];
@@ -510,6 +516,49 @@ var app = new Vue({
         redireccionar: function()
         {
             location.href = "inve-crearEntradaServicio.php";
+        },
+
+        traeArticulos: async function() {
+
+            await axios.post('almacen/EntradaServicio/visualizar/inve-visualizarEntradaServicio.php?action=articulos')
+            .then((response) => {
+                
+                app.articulos = response.data.articulos;
+            }).catch((error) => {
+                this.error = true;
+                console.log(error)
+            }).finally(() => {
+                
+            });
+        },
+
+        despliegaArticulos: function(posicion) {
+
+            this.showArticulos = true;
+            this.posicionArticulo = posicion;
+        },
+
+        searchMonitoArticulo: async function() {
+
+            var keywordArt = app.toFormData(this.searchArt);
+            
+            await axios.post('almacen/EntradaServicio/visualizar/inve-visualizarEntradaServicio.php?action=filtraArticulo', keywordArt)
+            .then((response) => {
+                app.articulos = response.data.articulos;
+            }).catch((error) => {
+                this.error = true;
+                console.log(error)
+            }).finally(() => {
+        
+            });  
+        },
+
+        seleccionaArticulo: function(articulo) {
+
+            this.codigoArticulos[this.posicionArticulo] = articulo[0];
+            this.nombreArticulos[this.posicionArticulo] = articulo[1];
+            this.posicionArticulo = '';
+            this.showArticulos = false;
         },
     }
 });
