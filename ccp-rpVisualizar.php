@@ -197,6 +197,8 @@
 					$_POST['saldo'] = $row[7];
 					$_POST['tercero'] = $row[5];
 					$_POST['ntercero'] = buscatercero($row[5]);
+					$_POST['supervisor'] = $row[13];
+					$_POST['nsupervisor'] = buscatercero($row[13]);
 					$sqlrCdp = "SELECT fecha, solicita FROM ccpetcdp WHERE vigencia = '$row[0]' AND consvigencia = '$row[2]' AND tipo_mov = '$codMovimiento'";
 					$resCdp = mysqli_query($linkbd, $sqlrCdp);
 					$rowCdp = mysqli_fetch_row($resCdp);
@@ -205,19 +207,19 @@
 					switch($row[3]){
 						case 'S':
 							$_POST['estadoc'] = 'ACTIVO';
-							$color=" style='background-color:#0CD02A; color:#fff; text-align:center;'";
+							$_POST['estadocolor'] =" style='background-color:#0CD02A; color:#fff; text-align:center;'";
 							break;
 						case 'C':
 							$_POST['estadoc'] = 'COMPLETO';
-							$color=" style='background-color:#00CCFF; color:#fff; text-align:center;'";
+							$_POST['estadocolor'] = " style='background-color:#00CCFF; color:#fff; text-align:center;'";
 							break;
 						case 'N':
 							$_POST['estadoc'] = 'ANULADO'; 
-							$color=" style='background-color:#aa0000; color:#fff; text-align:center;'";
+							$_POST['estadocolor'] = " style='background-color:#aa0000; color:#fff; text-align:center;'";
 							break;
 						case 'R':
 							$_POST['estadoc'] = 'REVERSADO'; 
-							$color=" style='background-color:#aa0000; color:#fff; text-align:center;'";
+							$_POST['estadocolor'] = " style='background-color:#aa0000; color:#fff; text-align:center;'";
 							break;
 					}
 					$p1=substr($row[4],0,4);
@@ -276,6 +278,7 @@
 		?>
 		<form name="form2" method="post" action="">
 			<input type="hidden" name="estadoc"  id="estadoc" value="<?php echo $_POST['estadoc'] ?>" />
+			<input type="hidden" name="estadocolor"  id="estadocolor" value="<?php echo $_POST['estadocolor'] ?>" />
 			<input type="hidden" name="ncomp" value="<?php echo $_POST['ncomp']?>"/>
 			<input type="hidden" value="a" name="atras" >
 			<input type="hidden" value="s" name="siguiente"/>
@@ -285,7 +288,7 @@
 			<table class="inicio ancho">
 				<tr>
 					<td class="titulos" colspan="9">.: Certificado de Registro Presupuestal </td>
-					<td <?php echo $color; ?>><?php echo $_POST['estadoc'] ?></td>
+					<td <?php echo $_POST['estadocolor']; ?>><?php echo $_POST['estadoc'] ?></td>
 					<td class="cerrar" style='width:7%' onClick="location.href='ccp-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
