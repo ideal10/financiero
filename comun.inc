@@ -1,121 +1,79 @@
 <?php
 ob_end_clean();
-//sp12deoctubre//
-function datosiniciales()
-{
-	$datin[0] = 'sp12deoctubre';
-	$datin[1] = 'localhost'; 
-	$datin[2] = 'root';
-	$datin[3] = '';
+require 'zxy.inc.php';
+function datosiniciales(){
+	$zxy = funcion_empalme();
+	$datin[0] = base64_decode($zxy[0]);
+	$datin[1] = base64_decode($zxy[1]);
+	$datin[2] = base64_decode($zxy[2]);
+	$datin[3] = base64_decode($zxy[3]);
 	return $datin;
 }	
-function sesion()
-{
-	//date_default_timezone_set("America/Bogota");
+function sesion(){
 	session_start();
-	/*$inactivo=18000;
-	if(isset($_SESSION["tiempo"]))
-	{
-	 	$vida=time()-$_SESSION["tiempo"];
-	 	if($vida>$inactivo)
-	 	{
-	 		session_destroy();
-			header("Location: index2.php");
-	 	}
-	}
-	$_SESSION["tiempo"]=time();*/
-	/*//pregunta si se ha inicado por la principal
-	if (!isset($_SESSION["usuario"]))
-		die("<br><br><br><div style='background-color:#0555aa;color:fff';><h4><img src='imagenes/gyc.png'  align='middle' >&nbsp;&nbsp;<img src='imagenes/pagar.png' widht='100' height='100' align='middle'  >&nbsp;&nbsp; &iexcl;&iexcl;&iexcl; SESION CADUCADA, VUELVA A INGRESAR EL USUARIO Y CONTRASE�A  &nbsp;&nbsp; <img src='imagenes/alert.png' align='middle'  ></h4></div>");	*/
 }
-function conectar_bd()
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	return $conexion;
-}
-function conectar_v7()
-{
-	$datin=datosiniciales();
+function conectar_v7(){
+	$datin = datosiniciales();
 	$conexion = mysqli_connect($datin[1], $datin[2], $datin[3], $datin[0]);
 	if (!$conexion) {die("no se puede conectar: " . mysqli_connect_error());}
 	return $conexion;
 }
-function conectar()
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-		if(!mysql_select_db($datin[0]))
-		die("no se puede seleccionar bd");
+function conectar_Multi($base){
+	$datin = datosiniciales();
+	$conexion = mysqli_connect($datin[1], $datin[2], $datin[3], $base);
+	if (!$conexion) {die("no se puede conectar: " . mysqli_connect_error());}
 	return $conexion;
 }
 function desconectar_bd(){mysql_close();}
-function esta_en_array($objetos, $elemento)
-{
-	$i=0;
-$encontrado=false;
-//echo "N: ".count($objetos);
-  while(($i<count($objetos))&& !$encontrado)
- {
-
- //echo  "<br>".$objetos[$i]." ".$elemento." ".$encontrado;	
-if(0==strcmp($objetos[$i],$elemento))
-{$encontrado=1;
-	//echo  "<br>".$objetos[$i]." ".$elemento." ".$encontrado;	
+function esta_en_array($objetos, $elemento){
+	$i = 0;
+	$encontrado = false;
+	while(($i<count($objetos))&& !$encontrado){
+		if(0==strcmp($objetos[$i],$elemento)){
+			$encontrado=1;
+		}
+		$i++;
+	}
+	return $encontrado;
 }
-  $i++;
- }
-return $encontrado;
+function pos_en_array($objetos, $elemento){
+	$i = 0;
+	while(($i<count($objetos))){
+		if ($objetos[$i] == $elemento){ 
+			$pos = $i;
+		}
+		$i++;
+	}
+	return $pos;
 }
-function pos_en_array($objetos, $elemento)
-{
-$i=0;
- while(($i<count($objetos))&& !$encontrado)
- {
-//echo "C:".$objetos[$i];	 
-  if ($objetos[$i]==$elemento)
-    { $pos=$i; }
-  $i++;
- }
-return $pos;
-}
-function titlepag()
-{
+function titlepag(){
 	echo '<link rel="shortcut icon" href="favicon.ico"/>';
 }
-function validasusuarioypass($usuario,$passw)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="SELECT us.nom_usu FROM usuarios us, roles ro WHERE us.usu_usu='$usuario' AND us.pass_usu='$passw' AND us.id_rol=ro.id_rol AND us.est_usu='1'";
-	$res=mysql_query($sqlr,$conexion);
-	$r=mysql_fetch_row($res);
+function validasusuarioypass($usuario,$passw){
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	$sqlr = "SELECT us.nom_usu FROM usuarios us, roles ro WHERE us.usu_usu='$usuario' AND us.pass_usu='$passw' AND us.id_rol=ro.id_rol AND us.est_usu='1'";
+	$res= mysqli_query($linkbd,$sqlr);
+	$r = mysqli_fetch_row($res);
 	return $r[0];
 }
 function view($sql,$return=''){
-	global $linkbd;
-	$query = mysql_query($sql,$linkbd);
-	if ($return=='id') {
-		$data = mysql_insert_id();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	$query = mysqli_query($linkbd,$sql);
+	if ($return=='id'){
+		$data = mysqli_insert_id($linkbd);
 	}elseif ($return=='confirm') {
 		$data = $query;
 	}else{
-		while($row = mysql_fetch_assoc($query)){
+		while($row = mysqli_fetch_assoc($query)){
 			$data[] = $row;
 		}
 	}
 	return $data;
 }
-function paginasnuevas($modulo)
-{
-	switch ($modulo)
-	{
+function paginasnuevas($modulo){
+	switch ($modulo){
 		case "cont":	
 			$pagina = "window.open('cont-principal.php');";
 			break;
@@ -151,5 +109,20 @@ function paginasnuevas($modulo)
 			break;
 	}
 	return $pagina;
+}
+function conectar_bd(){//conexion obsoleta 
+	$datin=datosiniciales();
+	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
+	die("no se puede conectar");
+	if(!mysql_select_db($datin[0]))
+	die("no se puede seleccionar bd");
+	return $conexion;
+}
+function conectar(){//conexion obsoleta
+	$datin=datosiniciales();
+	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
+		if(!mysql_select_db($datin[0]))
+		die("no se puede seleccionar bd");
+	return $conexion;
 }
 ?>
