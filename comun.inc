@@ -1,6 +1,6 @@
 <?php
 ob_end_clean();
-require 'zxy.inc.php';//1
+require 'zxy.inc.php';
 function datosiniciales(){
 	$zxy = funcion_empalme();
 	$datin[0] = base64_decode($zxy[0]);
