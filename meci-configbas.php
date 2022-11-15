@@ -10,10 +10,11 @@
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-type" content="text/html; charset=utf8"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: :: Spid - Meci Calidad</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
@@ -26,9 +27,9 @@
 				var validacion02 = document.getElementById('nit').value;
 				var validacion03 = document.getElementById('direccion').value;
 				if (validacion01.trim() != '' && validacion02.trim() != '' && validacion03.trim() != '' && document.getElementById('dpto').value != '' && document.getElementById('dpto').value != '' && document.getElementById('ntercero').value != '')
- 				{despliegamodalm('visible','4','Esta Seguro de Guardar','1')}
- 				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}
- 			}
+				{despliegamodalm('visible','4','Esta Seguro de Guardar','1')}
+				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}
+			}
 			function despliegamodal2(_valor)
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
@@ -209,7 +210,7 @@
 						</select>
 					</td>
 					<td class="tamano01" style="width:3cm;">Cedula Rep Legal:</td>
-					<td><input type="text" name="tercero" id="tercero" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST['tercero'];?>" style="width:100%" class="colordobleclik" autocomplete="off" onDblClick="despliegamodal2('visible');"></td>
+					<td><input type="text" name="tercero" id="tercero" onKeyUp="return tabular(event,this)" onChange="buscater(event)" value="<?php echo $_POST['tercero'];?>" style="width:100%" class="colordobleclik" autocomplete="off" onDblClick="despliegamodal2('visible');"></td>
 					<td class="tamano01" style="width:1.7cm;">Rep Legal:</td>
 					<td ><input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST['ntercero'];?>" style="width:100%" readonly/></td>
 				</tr>
@@ -235,7 +236,7 @@
 					{echo"<script>document.getElementById('ntercero').value='$nresul';document.getElementById('nombrecargo').focus();</script>";}
 					else
 					{echo"<script>document.getElementById('valfocus').value='1';despliegamodalm('visible','2','Documento Incorrecto');</script>";}
-			 	}
+				}
 				if($_POST['oculto'] == "2")
 				{
 					$sqlr = "DELETE FROM configbasica";
