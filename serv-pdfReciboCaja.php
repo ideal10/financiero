@@ -100,10 +100,10 @@
 		}
 		public function Footer() 
 		{
-			$linkbd=conectar_bd();
+			$linkbd=conectar_v7();
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
-			$resp=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($resp))
+			$resp=mysqli_query($linkbd,$sqlr);
+			while($row=mysqli_fetch_row($resp))
 			{
 				$direcc=utf8_encode(strtoupper($row[0]));
 				$telefonos=$row[1];
@@ -177,7 +177,7 @@ EOD;
 	if($_POST['modoRecaudo']=='banco')
 	{
 		$pdf->Cell(4,5,'X',1,0,'C',true,'',0,false,'T','C');
-		$pdf->Cell(114,5,' Cuenta:'.$_POST[cb]." ".$_POST['nbanco'],0,1,'L',true,'',1,false,'T','C');
+		$pdf->Cell(114,5,' Cuenta:'.$_POST['cb']." ".$_POST['nbanco'],0,1,'L',true,'',1,false,'T','C');
 	}
 	else {$pdf->Cell(4,5,' ',1,1,'C',true,'',0,false,'T','C');}
 	$pdf->RoundedRect(10, 52.5 ,195 , 25, 2,'1111');
