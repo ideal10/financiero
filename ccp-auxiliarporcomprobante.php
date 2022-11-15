@@ -77,41 +77,41 @@
                     </tr>
                     <tr>
                         <td class = "textoNewR" style = "width: 8%;">
-                            <spam class="labelR">
+                            <label class="labelR">
                                 Fecha inicial:
-                            </spam>
+                            </label>
                         </td>
                         <td style = "width: 10%;">
                             <input type="text" style = "width: 90%;" v-model="fechaIni" readonly>
                         </td>
                         <td class = "textoNewR" style = "width: 8%;">
-                            <spam class="labelR">
+                            <label class="labelR">
                                 Fecha final:
-                            </spam>
+                            </label>
                         </td>
                         <td style = "width: 10%;">
                             <input type="text" style = "width: 90%;" v-model="fechaFin" readonly>
                         </td>
                         <td class = "textoNewR" style = "width: 11%;">
-                            <spam class="labelR">
+                            <label class="labelR">
                                 Sec. Presupuestal:
-                            </spam>
+                            </label>
                         </td>
                         <td>
                             <input type="text" style = "width: 90%;" v-model="seccion_presupuestal" readonly>
                         </td>
                         <td class = "textoNewR" style = "width: 8%;">
-                            <spam class="labelR">
+                            <label class="labelR">
                                 Medio pago:
-                            </spam>
+                            </label>
                         </td>
                         <td style = "width: 10%;">
                             <input type="text" style = "width: 90%;" v-model="medio_pago" readonly>
                         </td>
                         <td class = "textoNewR" style = "width: 10%;">
-                            <spam class="labelR">
+                            <label class="labelR">
                                 Vigencia gasto:
-                            </spam>
+                            </label>
                         </td>
                         <td style = "width: 10%;">
                             <input type="text" style = "width: 90%;" v-model="vigencia_gasto" readonly>
@@ -119,33 +119,33 @@
                     </tr>
                     <tr>
                         <td class = "textoNewR">
-                            <spam class="labelR">
+                            <label class="labelR">
                                 Fuente:
-                            </spam>
+                            </label>
                         </td>
                         <td>
                             <input type="text" style = "width: 90%;" v-model="fuente_f" readonly>
                         </td>
                         <td class = "textoNewR">
-                            <spam class="labelR">
+                            <label class="labelR">
                                 Cuenta:
-                            </spam>
+                            </label>
                         </td>
                         <td>
                             <input type="text" style = "width: 90%;" v-model="cuenta_f" readonly>
                         </td>
                         <td class = "textoNewR">
-                            <spam class="labelR">
+                            <label class="labelR">
                                 BPIM:
-                            </spam>
+                            </label>
                         </td>
                         <td colspan="2">
                             <input type="text" style = "width: 94%;" v-model="bpim_inv" readonly>
                         </td>
                         <td class = "textoNewR">
-                            <spam class="labelR">
+                            <label class="labelR">
                                 Program&aacute;tico:
-                            </spam>
+                            </label>
                         </td>
                         <td colspan="2">
                             <input type="text" style = "width: 95%;" v-model="programatico_inv" readonly>
@@ -213,7 +213,8 @@
         <script type="module" src="./presupuesto_ccpet/AuxiliarGastos/ccp-auxiliarporcomprobante.js"></script>
         <script src="Librerias/vue/axios.min.js"></script>
         <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.2.37/vue.global.min.js"></script> -->
-        <script src="https://unpkg.com/vue@3"></script>
+        <!-- <script src="https://unpkg.com/vue@3"></script> -->
+        <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     </body>
 </html>
 
