@@ -95,10 +95,10 @@ const app = Vue.createApp({
             formData.append("programatico_inv", this.programatico_inv);
             console.log(DIR_FULL);
             const URL = `${DIR_FULL}presupuesto_ccpet/AuxiliarGastos/ccp-auxiliarporcomprobante.php`;
-            
+            console.log(URL);
             await axios.post(URL, formData)
             .then((response) => {
-                //console.log(response.data);
+                console.log(response.data);
                 this.detalles = response.data.detalles;
                 
             }).catch((error) => {
