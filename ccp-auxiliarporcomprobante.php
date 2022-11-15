@@ -212,6 +212,8 @@
 
         <script type="module" src="./presupuesto_ccpet/AuxiliarGastos/ccp-auxiliarporcomprobante.js"></script>
         <script src="Librerias/vue/axios.min.js"></script>
+        <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.2.37/vue.global.min.js"></script> -->
+        <script src="https://unpkg.com/vue@3"></script>
     </body>
 </html>
 
