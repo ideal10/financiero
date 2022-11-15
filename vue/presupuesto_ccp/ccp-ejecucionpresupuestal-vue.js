@@ -161,7 +161,7 @@ var app = new Vue({
                 formData)
                 .then(
                     (response)=>{
-                        console.log(response.data);
+                        /* console.log(response.data); */
                         app.cuentasCcpet = response.data.cuentasCcpet;
                         app.cuentasCcpetUsadas = response.data.cuentasCcpetUsadas;
                         app.cuentasCcpetUsadasAd = response.data.cuentasCcpetUsadasAd;
@@ -252,18 +252,18 @@ var app = new Vue({
             
         },
 
-        quitarPesosYComas: function(valor=''){
+        /* quitarPesosYComas: function(valor=''){
             
             var valorACambiar = '';
             valorACambiar = valor.replace(/[$]+/g, '');
             valorACambiar = valorACambiar.replace(/[,]+/g, '');
             
-            /* if(valorACambiar == '[object Undefined]'){
+            if(valorACambiar == '[object Undefined]'){
                 valorACambiar = 0;
-            } */
+            }
             
             return valorACambiar;
-        },
+        }, */
        
 
         cuentasMayoresAux: function(){
@@ -311,7 +311,7 @@ var app = new Vue({
                             ramas.push(element[2]);
                             ramas.push(element[3]);
                             ramas.push(element[4]);
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(element[5]));
+                            ramas.push(element[5]);
 
                         }else{
 
@@ -437,17 +437,16 @@ var app = new Vue({
                             ramas.push('');
                             ramas.push('');
                             ramas.push('');
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(total));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalAd));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalRed));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCred));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalContraCred));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(def));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCdp));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalRp));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCxp));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalEgreso));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(Saldo));
+                            ramas.push(total);
+                            ramas.push(totalAd);
+                            ramas.push(totalRed);
+                            ramas.push(totalCred);
+                            ramas.push(totalContraCred);
+                            ramas.push(def);
+                            ramas.push(totalCdp);
+                            ramas.push(totalRp);
+                            ramas.push(totalCxp);
+                            ramas.push(totalEgreso);
                             ramas.push(Saldo);
                             
                         }
@@ -467,7 +466,7 @@ var app = new Vue({
                                 ramas.push(element[2]);
                                 ramas.push(element[3]);
                                 ramas.push(element[4]);
-                                ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(element[5]));
+                                ramas.push(element[5]);
                                 
 
                                 this.arbolFuncionamiento.push(ramas);
@@ -508,8 +507,8 @@ var app = new Vue({
                             ramas.push(element[2]);
                             ramas.push(element[3]);
                             ramas.push(element[4]);
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(element[5]));
+                            ramas.push(0);
+                            ramas.push(element[5]);
 
                         }else{
 
@@ -526,8 +525,8 @@ var app = new Vue({
                             ramas.push('');
                             ramas.push('');
                             ramas.push('');
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(total));
+                            ramas.push(0);
+                            ramas.push(total);
                         }
                         
                         this.arbolFuncionamiento.push(ramas);
@@ -545,8 +544,8 @@ var app = new Vue({
                                 ramas.push(element[2]);
                                 ramas.push(element[3]);
                                 ramas.push(element[4]);
-                                ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                                ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(element[5]));
+                                ramas.push(0);
+                                ramas.push(element[5]);
                                 
                                 
                                 this.arbolFuncionamiento.push(ramas);
@@ -556,7 +555,7 @@ var app = new Vue({
 
                                 if(elementAd[0] == resultadoBusqueda[1] && elementAd[3] == element[1] && elementAd[4] == element[2] && elementAd[5] == element[3] && elementAd[6] == element[4]){
                                     
-                                    this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(element[5]));
+                                    this.arbolFuncionamiento[index].push(element[5]);
                                 }else{
                                     
                                     //this.arbolFuncionamiento[index].push(0);
@@ -576,7 +575,7 @@ var app = new Vue({
                     var cant = 9 - elemnt.length;
                     if(cant>=0){
                         while(cant != 0){
-                            this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                            this.arbolFuncionamiento[index].push(0);
                             cant-=1;
                         }
                     }
@@ -610,9 +609,9 @@ var app = new Vue({
                             ramas.push(element[2]);
                             ramas.push(element[3]);
                             ramas.push(element[4]);
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(element[5]));
+                            ramas.push(0);
+                            ramas.push(0);
+                            ramas.push(element[5]);
 
                         }else{
 
@@ -629,9 +628,9 @@ var app = new Vue({
                             ramas.push('');
                             ramas.push('');
                             ramas.push('');
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(total));
+                            ramas.push(0);
+                            ramas.push(0);
+                            ramas.push(total);
                         }
                         
                         this.arbolFuncionamiento.push(ramas);
@@ -649,9 +648,9 @@ var app = new Vue({
                                 ramas.push(element[2]);
                                 ramas.push(element[3]);
                                 ramas.push(element[4]);
-                                ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                                ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                                ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(element[5]));
+                                ramas.push(0);
+                                ramas.push(0);
+                                ramas.push(element[5]);
                                 
                                 
                                 this.arbolFuncionamiento.push(ramas);
@@ -661,7 +660,7 @@ var app = new Vue({
 
                                 if(elementAd[0] == resultadoBusqueda[1] && elementAd[3] == element[1] && elementAd[4] == element[2] && elementAd[5] == element[3] && elementAd[6] == element[4]){
                                     
-                                    this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(element[5]));
+                                    this.arbolFuncionamiento[index].push(element[5]);
                                 }else{
                                     
                                     //this.arbolFuncionamiento[index].push(0);
@@ -681,7 +680,7 @@ var app = new Vue({
                     var cant = 10 - elemnt.length;
                     if(cant>=0){
                         while(cant != 0){
-                            this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                            this.arbolFuncionamiento[index].push(0);
                             cant-=1;
                         }
                     }
@@ -717,10 +716,10 @@ var app = new Vue({
                             ramas.push(element[2]);
                             ramas.push(element[3]);
                             ramas.push(element[4]);
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(element[5]));
+                            ramas.push(0);
+                            ramas.push(0);
+                            ramas.push(0);
+                            ramas.push(element[5]);
 
                         }else{
 
@@ -737,10 +736,10 @@ var app = new Vue({
                             ramas.push('');
                             ramas.push('');
                             ramas.push('');
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(total));
+                            ramas.push(0);
+                            ramas.push(0);
+                            ramas.push(0);
+                            ramas.push(total);
                         }
                         
                         this.arbolFuncionamiento.push(ramas);
@@ -758,10 +757,10 @@ var app = new Vue({
                                 ramas.push(element[2]);
                                 ramas.push(element[3]);
                                 ramas.push(element[4]);
-                                ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                                ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                                ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                                ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(element[5]));
+                                ramas.push(0);
+                                ramas.push(0);
+                                ramas.push(0);
+                                ramas.push(element[5]);
                                 
 
                                 this.arbolFuncionamiento.push(ramas);
@@ -771,10 +770,10 @@ var app = new Vue({
 
                                 if(elementCred[0] == resultadoBusqueda[1] && elementCred[3] == element[1] && elementCred[4] == element[2] && elementCred[5] == element[3] && elementCred[6] == element[4]){
                                     
-                                    this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(element[5]));
+                                    this.arbolFuncionamiento[index].push(element[5]);
                                 }else{
                                     
-                                    //this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                                    //this.arbolFuncionamiento[index].push(0);
                                 }
                                 
                                 
@@ -791,7 +790,7 @@ var app = new Vue({
                     var cant = 11 - elemnt.length;
                     if(cant>=0){
                         while(cant != 0){
-                            this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                            this.arbolFuncionamiento[index].push(0);
                             cant-=1;
                         }
                     }
@@ -826,11 +825,11 @@ var app = new Vue({
                             ramas.push(element[2]);
                             ramas.push(element[3]);
                             ramas.push(element[4]);
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(element[5]));
+                            ramas.push(0);
+                            ramas.push(0);
+                            ramas.push(0);
+                            ramas.push(0);
+                            ramas.push(element[5]);
 
                         }else{
 
@@ -847,10 +846,10 @@ var app = new Vue({
                             ramas.push('');
                             ramas.push('');
                             ramas.push('');
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                            ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(total));
+                            ramas.push(0);
+                            ramas.push(0);
+                            ramas.push(0);
+                            ramas.push(total);
                         }
                         
                         this.arbolFuncionamiento.push(ramas);
@@ -868,11 +867,11 @@ var app = new Vue({
                                 ramas.push(element[2]);
                                 ramas.push(element[3]);
                                 ramas.push(element[4]);
-                                ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                                ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                                ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                                ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                                ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(element[5]));
+                                ramas.push(0);
+                                ramas.push(0);
+                                ramas.push(0);
+                                ramas.push(0);
+                                ramas.push(element[5]);
                                 
 
                                 this.arbolFuncionamiento.push(ramas);
@@ -882,10 +881,10 @@ var app = new Vue({
 
                                 if(elementCred[0] == resultadoBusqueda[1] && elementCred[3] == element[1] && elementCred[4] == element[2] && elementCred[5] == element[3] && elementCred[6] == element[4]){
                                     
-                                    this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(element[5]));
+                                    this.arbolFuncionamiento[index].push(element[5]);
                                 }else{
                                     
-                                    //this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                                    //this.arbolFuncionamiento[index].push(0);
                                 }
                                 
                                 
@@ -902,7 +901,7 @@ var app = new Vue({
                     var cant = 12 - elemnt.length;
                     if(cant>=0){
                         while(cant != 0){
-                            this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                            this.arbolFuncionamiento[index].push(0);
                             cant-=1;
                         }
                     }
@@ -911,16 +910,15 @@ var app = new Vue({
 
             /* this.arbolFuncionamiento.forEach((elemnt, index) => {
                 if(elemnt.length == 8){
-                    this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                    this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
-                    this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                    this.arbolFuncionamiento[index].push(0);
+                    this.arbolFuncionamiento[index].push(0);
+                    this.arbolFuncionamiento[index].push(0);
                 }
                 if(elemnt[2] == 'C'){
-                    this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                    this.arbolFuncionamiento[index].push(0);
                 }
                 
             }); */
-
 
             this.arbolFuncionamiento.forEach((element, index) => {
                 var def = 0;
@@ -928,41 +926,41 @@ var app = new Vue({
 
                     if(typeof element[7] == 'string'){
                         
-                        var inicial = this.quitarPesosYComas(element[7]);
+                        var inicial = element[7];
                     }else{
-                        var inicial = this.quitarPesosYComas(element[7].toString());
+                        var inicial = element[7];
                     }
 
                     if(typeof element[8] == 'string'){
-                        var adicion = this.quitarPesosYComas(element[8]);
+                        var adicion = element[8];
                     }else{
-                        var adicion = this.quitarPesosYComas(element[8].toString());
+                        var adicion = element[8];
                     }
 
 
                     if(typeof element[9] == 'string'){
-                        var reduccion = this.quitarPesosYComas(element[9]);
+                        var reduccion = element[9];
                     }else{
-                        var reduccion = this.quitarPesosYComas(element[9].toString());
+                        var reduccion = element[9];
                     }
 
                     if(typeof element[10] == 'string'){
-                        var credito = this.quitarPesosYComas(element[10]);
+                        var credito = element[10];
                     }else{
-                        var credito = this.quitarPesosYComas(element[10]);
+                        var credito = element[10];
                     }
 
                     
                     if(typeof element[11] == 'string'){
-                        var contracredito = this.quitarPesosYComas(element[11]);
+                        var contracredito = element[11];
                     }else{
 
-                        var contracredito = this.quitarPesosYComas(element[11]);
+                        var contracredito = element[11];
                     }
                     
                     
                     def = parseFloat(inicial) + parseFloat(adicion) - parseFloat(reduccion) + parseFloat(credito) - parseFloat(contracredito);
-                    this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(def));
+                    this.arbolFuncionamiento[index].push(def);
                 }
                 
 
@@ -978,10 +976,10 @@ var app = new Vue({
                         var cant = 13 - this.arbolFuncionamiento[index].length;
                         if(cant>=0){
                             while(cant != 0){
-                                this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                                this.arbolFuncionamiento[index].push(0);
                                 cant-=1;
                             }
-                            this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(element[5]));
+                            this.arbolFuncionamiento[index].push(element[5]);
                         }
                         
                     }
@@ -999,10 +997,10 @@ var app = new Vue({
                         var cant = 14 - this.arbolFuncionamiento[index].length;
                         if(cant>=0){
                             while(cant != 0){
-                                this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                                this.arbolFuncionamiento[index].push(0);
                                 cant-=1;
                             }
-                            this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(element[5]));
+                            this.arbolFuncionamiento[index].push(element[5]);
                         }
                         
                     }
@@ -1037,12 +1035,12 @@ var app = new Vue({
                         var cant = 15 - this.arbolFuncionamiento[index].length;
                         if(cant>=0){
                             while(cant != 0){
-                                this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                                this.arbolFuncionamiento[index].push(0);
                                 cant-=1;
                             }
                         }
                         
-                        this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(element[5]));
+                        this.arbolFuncionamiento[index].push(element[5]);
                     }
                 });
                 
@@ -1075,10 +1073,10 @@ var app = new Vue({
                         var cant = 16 - this.arbolFuncionamiento[index].length;
                         if(cant>=0){
                             while(cant != 0){
-                                this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                                this.arbolFuncionamiento[index].push(0);
                                 cant-=1;
                             }
-                            this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(element[5]));
+                            this.arbolFuncionamiento[index].push(element[5]);
                         }
                         
                         
@@ -1092,7 +1090,7 @@ var app = new Vue({
                     var cant = 17 - elemnt.length;
                     if(cant>=0){
                         while(cant != 0){
-                            this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(0));
+                            this.arbolFuncionamiento[index].push(0);
                             cant-=1;
                         }
                     }
@@ -1102,13 +1100,10 @@ var app = new Vue({
             this.arbolFuncionamiento.forEach((element, index) => {
                 var saldo = 0;
                 if(element[2] == 'C'){
-                    var definitivo = this.quitarPesosYComas(element[12]);
-                    var cdps = this.quitarPesosYComas(element[13]);
+                    var definitivo = element[12];
+                    var cdps = element[13];
                     saldo = parseFloat(definitivo) - parseFloat(cdps);
-                    this.arbolFuncionamiento[index].push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(saldo));
-
                     this.arbolFuncionamiento[index].push(saldo);
-
                 }
                 
 
@@ -1144,7 +1139,7 @@ var app = new Vue({
                             totalIniInv = parseFloat(totalIniInv) + parseFloat(elementIniInv[5]) + parseFloat(elementIniInv[6]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalIniInv));
+                    ramas.push(totalIniInv);
 
                     //Adicion
                     var totalAdInv = 0;
@@ -1153,9 +1148,7 @@ var app = new Vue({
                             totalAdInv = parseFloat(totalAdInv) + parseFloat(elementAdInv[5]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalAdInv));
-
-                    
+                    ramas.push(totalAdInv);
 
                     //Reduccion
 
@@ -1167,7 +1160,7 @@ var app = new Vue({
                         }
                     });
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalRedInv));
+                    ramas.push(totalRedInv);
 
                     //Credito
 
@@ -1178,7 +1171,7 @@ var app = new Vue({
                             totalCredInv = parseFloat(totalCredInv) + parseFloat(elementCredInv[5]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCredInv));
+                    ramas.push(totalCredInv);
 
                     //Contracredito
 
@@ -1190,11 +1183,11 @@ var app = new Vue({
                         }
                     });
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalContraInv));
+                    ramas.push(totalContraInv);
 
                     var totalInv = totalIniInv + totalAdInv - totalRedInv + totalCredInv - totalContraInv;
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalInv));
+                    ramas.push(totalInv);
 
                     //Cdp Inversion
                     var totalCdpInv = 0;
@@ -1203,7 +1196,7 @@ var app = new Vue({
                             totalCdpInv = parseFloat(totalCdpInv) + parseFloat(elementCdpInv[5]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCdpInv));
+                    ramas.push(totalCdpInv);
 
                     //Rp Inversion
                     var totalRpInv = 0;
@@ -1212,7 +1205,7 @@ var app = new Vue({
                             totalRpInv = parseFloat(totalRpInv) + parseFloat(elementRpInv[5]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalRpInv));
+                    ramas.push(totalRpInv);
 
                     //Cxp Inversion
                     var totalCxpInv = 0;
@@ -1221,7 +1214,7 @@ var app = new Vue({
                             totalCxpInv = parseFloat(totalCxpInv) + parseFloat(elementCxpInv[5]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCxpInv));
+                    ramas.push(totalCxpInv);
 
                     //Egreso Inversion
                     var totalEgresoInv = 0;
@@ -1230,11 +1223,9 @@ var app = new Vue({
                             totalEgresoInv = parseFloat(totalEgresoInv) + parseFloat(elementEgresoInv[5]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalEgresoInv));
+                    ramas.push(totalEgresoInv);
 
                     var saldoInv = totalInv - totalCdpInv;
-
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(saldoInv));
 
                     ramas.push(saldoInv);
 
@@ -1268,7 +1259,7 @@ var app = new Vue({
                             totalIniInv = parseFloat(totalIniInv) + parseFloat(elementIniInv[5]) + parseFloat(elementIniInv[6]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalIniInv));
+                    ramas.push(totalIniInv);
 
                     //Adicion
                     var totalAdInv = 0;
@@ -1277,7 +1268,7 @@ var app = new Vue({
                             totalAdInv = parseFloat(totalAdInv) + parseFloat(elementAdInv[5]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalAdInv));
+                    ramas.push(totalAdInv);
 
                     //Reduccion
 
@@ -1289,7 +1280,7 @@ var app = new Vue({
                         }
                     });
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalRedInv));
+                    ramas.push(totalRedInv);
 
                     //Credito
 
@@ -1301,7 +1292,7 @@ var app = new Vue({
                         }
                     });
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCredInv));
+                    ramas.push(totalCredInv);
 
                     //Contracredito
 
@@ -1313,11 +1304,11 @@ var app = new Vue({
                         }
                     });
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalContraInv));
+                    ramas.push(totalContraInv);
 
                     var totalInv = totalIniInv + totalAdInv - totalRedInv + totalCredInv - totalContraInv;
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalIniInv));
+                    ramas.push(totalIniInv);
 
 
                     //Cdp Inversion
@@ -1327,7 +1318,7 @@ var app = new Vue({
                             totalCdpInv = parseFloat(totalCdpInv) + parseFloat(elementCdpInv[5]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCdpInv));
+                    ramas.push(totalCdpInv);
 
                     //Rp Inversion
                     var totalRpInv = 0;
@@ -1336,7 +1327,7 @@ var app = new Vue({
                             totalRpInv = parseFloat(totalRpInv) + parseFloat(elementRpInv[5]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalRpInv));
+                    ramas.push(totalRpInv);
 
                     //Cxp Inversion
                     var totalCxpInv = 0;
@@ -1345,7 +1336,7 @@ var app = new Vue({
                             totalCxpInv = parseFloat(totalCxpInv) + parseFloat(elementCxpInv[5]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCxpInv));
+                    ramas.push(totalCxpInv);
 
                     //Egreso Inversion
                     var totalEgresoInv = 0;
@@ -1354,11 +1345,9 @@ var app = new Vue({
                             totalEgresoInv = parseFloat(totalEgresoInv) + parseFloat(elementEgresoInv[5]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalEgresoInv));
+                    ramas.push(totalEgresoInv);
 
                     var saldoInv = totalInv - totalCdpInv;
-
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(saldoInv));
 
                     ramas.push(saldoInv);
 
@@ -1389,7 +1378,7 @@ var app = new Vue({
                             totalIniInv = parseFloat(totalIniInv) + parseFloat(elementIniInv[5]) + parseFloat(elementIniInv[6]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalIniInv));
+                    ramas.push(totalIniInv);
 
                     //Adicion
                     var totalAdInv = 0;
@@ -1398,7 +1387,7 @@ var app = new Vue({
                             totalAdInv = parseFloat(totalAdInv) + parseFloat(elementAdInv[5]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalAdInv));
+                    ramas.push(totalAdInv);
 
                     //Reduccion
 
@@ -1410,7 +1399,7 @@ var app = new Vue({
                         }
                     });
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalRedInv));
+                    ramas.push(totalRedInv);
 
                     //Credito
 
@@ -1422,7 +1411,7 @@ var app = new Vue({
                         }
                     });
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCredInv));
+                    ramas.push(totalCredInv);
 
                     //Contracredito
 
@@ -1434,15 +1423,14 @@ var app = new Vue({
                         }
                     });
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalContraInv));
+                    ramas.push(totalContraInv);
 
 
                     /* ramas.push(totalContraInv); */
 
                     var totalInv = totalIniInv + totalAdInv - totalRedInv + totalCredInv - totalContraInv;
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalInv));
-
+                    ramas.push(totalInv);
 
                     //Cdp Inversion
                     var totalCdpInv = 0;
@@ -1451,7 +1439,7 @@ var app = new Vue({
                             totalCdpInv = parseFloat(totalCdpInv) + parseFloat(elementCdpInv[5]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCdpInv));
+                    ramas.push(totalCdpInv);
 
                     //Rp Inversion
                     var totalRpInv = 0;
@@ -1460,7 +1448,7 @@ var app = new Vue({
                             totalRpInv = parseFloat(totalRpInv) + parseFloat(elementRpInv[5]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalRpInv));
+                    ramas.push(totalRpInv);
 
                     //Cxp Inversion
                     var totalCxpInv = 0;
@@ -1469,7 +1457,7 @@ var app = new Vue({
                             totalCxpInv = parseFloat(totalCxpInv) + parseFloat(elementCxpInv[5]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCxpInv));
+                    ramas.push(totalCxpInv);
 
                     //Egreso Inversion
                     var totalEgresoInv = 0;
@@ -1478,11 +1466,9 @@ var app = new Vue({
                             totalEgresoInv = parseFloat(totalEgresoInv) + parseFloat(elementEgresoInv[5]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalEgresoInv));
+                    ramas.push(totalEgresoInv);
 
                     var saldoInv = totalInv - totalCdpInv;
-
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(saldoInv));
 
                     ramas.push(saldoInv);
 
@@ -1514,7 +1500,7 @@ var app = new Vue({
                         }
                     });
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalIniInv));
+                    ramas.push(totalIniInv);
 
                     //Adicion
                     var totalAdInv = 0;
@@ -1523,7 +1509,7 @@ var app = new Vue({
                             totalAdInv = parseFloat(totalAdInv) + parseFloat(elementAdInv[5]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalAdInv));
+                    ramas.push(totalAdInv);
 
                     //Reduccion
 
@@ -1535,7 +1521,7 @@ var app = new Vue({
                         }
                     });
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalRedInv));
+                    ramas.push(totalRedInv);
 
                     //Credito
 
@@ -1548,7 +1534,7 @@ var app = new Vue({
                         }
                     });
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCredInv));
+                    ramas.push(totalCredInv);
 
                     //Contracredito
 
@@ -1561,11 +1547,11 @@ var app = new Vue({
                         }
                     });
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalContraInv));
+                    ramas.push(totalContraInv);
 
                     var totalInv = totalIniInv + totalAdInv - totalRedInv + totalCredInv - totalContraInv;
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalInv));
+                    ramas.push(totalInv);
 
 
                     //Cdp Inversion
@@ -1575,7 +1561,7 @@ var app = new Vue({
                             totalCdpInv = parseFloat(totalCdpInv) + parseFloat(elementCdpInv[5]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCdpInv));
+                    ramas.push(totalCdpInv);
 
                     //Rp Inversion
                     var totalRpInv = 0;
@@ -1584,7 +1570,7 @@ var app = new Vue({
                             totalRpInv = parseFloat(totalRpInv) + parseFloat(elementRpInv[5]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalRpInv));
+                    ramas.push(totalRpInv);
 
                     //Cxp Inversion
                     var totalCxpInv = 0;
@@ -1593,7 +1579,7 @@ var app = new Vue({
                             totalCxpInv = parseFloat(totalCxpInv) + parseFloat(elementCxpInv[5]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCxpInv));
+                    ramas.push(totalCxpInv);
 
                     //Egreso Inversion
                     var totalEgresoInv = 0;
@@ -1602,11 +1588,9 @@ var app = new Vue({
                             totalEgresoInv = parseFloat(totalEgresoInv) + parseFloat(elementEgresoInv[5]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalEgresoInv));
+                    ramas.push(totalEgresoInv);
 
                     var saldoInv = totalInv - totalCdpInv;
-
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(saldoInv));
 
                     ramas.push(saldoInv);
 
@@ -1637,7 +1621,7 @@ var app = new Vue({
                             totalIniInv = parseFloat(totalIniInv) + parseFloat(elementIniInv[5]) + parseFloat(elementIniInv[6]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalIniInv));
+                    ramas.push(totalIniInv);
 
                     //Adicion
                     var totalAdInv = 0;
@@ -1646,7 +1630,7 @@ var app = new Vue({
                             totalAdInv = parseFloat(totalAdInv) + parseFloat(elementAdInv[5]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalAdInv));
+                    ramas.push(totalAdInv);
 
                     //Reduccion
 
@@ -1658,7 +1642,7 @@ var app = new Vue({
                         }
                     });
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalRedInv));
+                    ramas.push(totalRedInv);
 
                     //Credito
 
@@ -1670,7 +1654,7 @@ var app = new Vue({
                         }
                     });
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCredInv));
+                    ramas.push(totalCredInv);
 
                     //Contracredito
 
@@ -1682,11 +1666,11 @@ var app = new Vue({
                         }
                     });
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalContraInv));
+                    ramas.push(totalContraInv);
 
                     var totalInv = totalIniInv + totalAdInv - totalRedInv + totalCredInv - totalContraInv;
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalInv));
+                    ramas.push(totalInv);
 
                     
                     //Cdp Inversion
@@ -1696,7 +1680,7 @@ var app = new Vue({
                             totalCdpInv = parseFloat(totalCdpInv) + parseFloat(elementCdpInv[5]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCdpInv));
+                    ramas.push(totalCdpInv);
 
                     //Rp Inversion
                     var totalRpInv = 0;
@@ -1705,7 +1689,7 @@ var app = new Vue({
                             totalRpInv = parseFloat(totalRpInv) + parseFloat(elementRpInv[5]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalRpInv));
+                    ramas.push(totalRpInv);
 
                     //Cxp Inversion
                     var totalCxpInv = 0;
@@ -1714,7 +1698,7 @@ var app = new Vue({
                             totalCxpInv = parseFloat(totalCxpInv) + parseFloat(elementCxpInv[5]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCxpInv));
+                    ramas.push(totalCxpInv);
 
                     //Egreso Inversion
                     var totalEgresoInv = 0;
@@ -1723,11 +1707,9 @@ var app = new Vue({
                             totalEgresoInv = parseFloat(totalEgresoInv) + parseFloat(elementEgresoInv[5]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalEgresoInv));
+                    ramas.push(totalEgresoInv);
 
                     var saldoInv = totalInv - totalCdpInv;
-
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(saldoInv));
 
                     ramas.push(saldoInv);
 
@@ -1762,7 +1744,7 @@ var app = new Vue({
                             totalIniInv = parseFloat(totalIniInv) + parseFloat(elementIniInv[5]) + parseFloat(elementIniInv[6]);
                         }
                     });
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalIniInv));
+                    ramas.push(totalIniInv);
 
                     //Adicion
 
@@ -1774,7 +1756,7 @@ var app = new Vue({
                         }
                     });
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalAdInv));
+                    ramas.push(totalAdInv);
 
                     //Reduccion
 
@@ -1787,7 +1769,7 @@ var app = new Vue({
                         }
                     });
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalRedInv));
+                    ramas.push(totalRedInv);
 
                     //Credito
 
@@ -1800,7 +1782,7 @@ var app = new Vue({
                         }
                     });
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCredInv));
+                    ramas.push(totalCredInv);
 
                     //Contracredito
 
@@ -1813,12 +1795,12 @@ var app = new Vue({
                         }
                     });
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalContraInv));
+                    ramas.push(totalContraInv);
 
 
                     totalInv = totalIniInv + totalAdInv - totalRedInv + totalCredInv - totalContraInv;
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalInv));
+                    ramas.push(totalInv);
 
 
                     //Cdp Inversion
@@ -1830,7 +1812,7 @@ var app = new Vue({
                         }
                     });
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCdpInv));
+                    ramas.push(totalCdpInv);
 
                     //Rp Inversion
                     var totalRpInv = 0;
@@ -1841,7 +1823,7 @@ var app = new Vue({
                         }
                     });
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalRpInv));
+                    ramas.push(totalRpInv);
 
                     //Cxp Inversion
                     var totalCxpInv = 0;
@@ -1852,7 +1834,7 @@ var app = new Vue({
                         }
                     });
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalCxpInv));
+                    ramas.push(totalCxpInv);
 
                     //Egreso Inversion
                     var totalEgresoInv = 0;
@@ -1863,12 +1845,10 @@ var app = new Vue({
                         }
                     });
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(totalEgresoInv));
+                    ramas.push(totalEgresoInv);
 
                     var saldoInv = totalInv - totalCdpInv;
 
-                    ramas.push(new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(saldoInv));
-                    
                     ramas.push(saldoInv);
 
                     this.arbolInversion.push(ramas);
@@ -1931,14 +1911,37 @@ var app = new Vue({
             return form_data;
         },
 
-        auxiliarPorComprobante: function(tipo_comprobante){
-			let datos;
-            let fechaini = document.getElementById('fc_1198971545').value;
-            let fechafin = document.getElementById('fc_1198971546').value;
-            datos = "idr=" + codigo + "&scrtop=" + scrtop + "&fechaini=" + fechaini + "&fechafin=" + fechafin;
-			location.href="hum-aprobarnominaver.php?" + datos;
-            mypop=window.open("ccp-cdpVisualizar.php?" + datos,'','');
+        auxiliarPorComprobante: function(tipo_comprobante, fuente_f, cuenta_inversion){
+
+            let datos;
+            const tipo_comp = tipo_comprobante;
+            const fechaini = document.getElementById('fc_1198971545').value;
+            const fechafin = document.getElementById('fc_1198971546').value;
+            const seccion_presupuestal = this.selectSeccion;
+            const medio_pago = this.selectMedioPago;
+            const vigencia_gasto = this.selectVigenciaGasto;
+            const vigencia_fiscal = this.vigencia;
+            const fuente = fuente_f;
+            const parts = cuenta_inversion.split('-');
+            let bpim_inv = '';
+            let programatico_inv = '';
+            let cuenta_f = '';
+            if(parts.length > 1){
+                bpim_inv = parts[1].toString().trim();
+                programatico_inv = parts[0].toString().trim();
+            }else{
+                cuenta_f = cuenta_inversion;
+            }
+           
+            datos = "tipo_comprobante=" + tipo_comp + "&fechaIni=" + fechaini + "&fechaFin=" + fechafin + "&seccion_presupuestal=" + seccion_presupuestal + "&medio_pago=" + medio_pago + "&vigencia_gasto=" + vigencia_gasto + "&vigencia_fiscal=" + vigencia_fiscal + "&fuente=" + fuente + "&bpim_inv=" + bpim_inv + "&programatico_inv=" + programatico_inv + "&cuenta_f=" + cuenta_f;
+
+            mypop=window.open("ccp-auxiliarporcomprobante.php?" + datos,'','');
             mypop.focus();
+            
+		},
+
+        formatonumero: function(valor){
+			return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
 		},
 
     }
