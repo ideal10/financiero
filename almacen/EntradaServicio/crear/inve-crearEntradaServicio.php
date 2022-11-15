@@ -94,7 +94,7 @@ use Illuminate\Contracts\Auth\Guard;
         $vigusu = vigencia_usuarios($_SESSION['cedulausu']);
         $datosCabecera = array();
 
-        $sqlDetalle = "SELECT idrp, SUM(valor), vigencia, LEFT(productoservicio, 1), destino_compra FROM ccpetdc_detalle WHERE vigencia='$vigusu' AND destino_compra = '01' AND CONCAT_WS(' ', idrp) LIKE '%$keywordRP%' GROUP BY idrp";
+        $sqlDetalle = "SELECT idrp, SUM(valor), vigencia, LEFT(productoservicio, 1), destino_compra FROM ccpetdc_detalle WHERE vigencia='$vigusu' AND CONCAT_WS(' ', idrp) LIKE '%$keywordRP%' GROUP BY idrp";
 		$resDetalle = mysqli_query($linkbd, $sqlDetalle);
         while ($rowDetalle = mysqli_fetch_row($resDetalle)) {
             
@@ -159,7 +159,7 @@ use Illuminate\Contracts\Auth\Guard;
         $detalleRP = array();
         $maxVersion = ultimaVersionGastosCCPET();
 
-        $sqlDetalleCDP = "SELECT cod_vigenciag, seccion_presupuestal, bpim, cuenta, fuente, productoservicio, indicador_producto, cod_politicap, medio_pago, valor, sector, cuenta_debito FROM ccpetdc_detalle WHERE vigencia='$vigusu' AND destino_compra = '01' AND idrp = $rp";
+        $sqlDetalleCDP = "SELECT cod_vigenciag, seccion_presupuestal, bpim, cuenta, fuente, productoservicio, indicador_producto, cod_politicap, medio_pago, valor, sector, cuenta_debito FROM ccpetdc_detalle WHERE vigencia='$vigusu' AND idrp = $rp";
         $resDetalleCDP = mysqli_query($linkbd, $sqlDetalleCDP);
         while ($rowDetalleCDP = mysqli_fetch_row($resDetalleCDP)) {
 
