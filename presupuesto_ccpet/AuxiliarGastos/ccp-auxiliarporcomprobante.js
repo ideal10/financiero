@@ -1,7 +1,9 @@
 
-const DIR_ORIGIN = window.location.origin + '/';
+/* const DIR_ORIGIN = window.location.origin + '/';
 const DIR_PATHNAME = window.location.pathname.split("/", 2)[1] + '/';
-const DIR_FULL = DIR_ORIGIN + '' + DIR_PATHNAME;
+const DIR_FULL = DIR_ORIGIN + '' + DIR_PATHNAME; */
+
+const URL = 'presupuesto_ccpet/AuxiliarGastos/ccp-auxiliarporcomprobantedata.php';
 
 const app = Vue.createApp({
     data() {
@@ -93,12 +95,10 @@ const app = Vue.createApp({
             formData.append("bpim_inv", this.bpim_inv);
             formData.append("cuenta_f", this.cuenta_f);
             formData.append("programatico_inv", this.programatico_inv);
-            console.log(DIR_FULL);
-            const URL = 'presupuesto_ccpet/AuxiliarGastos/ccp-auxiliarporcomprobantedata.php';
-            console.log(URL);
+            
             await axios.post(URL, formData)
             .then((response) => {
-                console.log(response.data);
+                /* console.log(response.data); */
                 this.detalles = response.data.detalles;
                 
             }).catch((error) => {
