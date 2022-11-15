@@ -7,7 +7,7 @@
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -23,164 +23,148 @@
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
-			function despliegamodalm(_valor,_tip,mensa,pregunta)
-			{
+			function despliegamodalm(_valor,_tip,mensa,pregunta){
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden") {document.getElementById('ventanam').src="";}
-				else
-				{
-					switch(_tip)
-					{
+				if(_valor=="hidden") {
+					document.getElementById('ventanam').src="";
+				}else{
+					switch(_tip){
 						case "1":
-							document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
+							document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos="+mensa;break;
 						case "2":
-							document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
+							document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos="+mensa;break;
 						case "3":
-							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
+							document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos="+mensa;break;
 						case "4":
-							document.getElementById('ventanam').src="ventana-consulta2.php?titulos="+mensa+"&idresp="+pregunta;break;	
+							document.getElementById('ventanam').src = "ventana-consulta2.php?titulos="+mensa+"&idresp="+pregunta;break;	
 					}
 				}
 			}
-			function despliegamodal2(_valor,_num,_funci)
-			{
+			function despliegamodal2(_valor,_num,_funci){
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-				else 
-				{
-					switch(_num)
-					{
-						case '1':	document.getElementById('ventana2').src="cargafuncionarios-ventana01.php?objeto=funcionarios01";break;
-						case '2':	document.getElementById('ventana2').src="cargafuncionarios-ventana01.php?objeto="+_funci;break;
+				if(_valor=="hidden"){
+					document.getElementById('ventana2').src="";
+				}else {
+					switch(_num){
+						case '1':	document.getElementById('ventana2').src = "cargafuncionarios-ventana01.php?objeto=funcionarios01";break;
+						case '2':	document.getElementById('ventana2').src = "cargafuncionarios-ventana01.php?objeto="+_funci;break;
 					}
 				}
 			}
-			function fagregar()
-			{
-				if(document.getElementById('periodo').value!="-1")
-				{
-					var id=document.getElementById('variablepago').value;
+			function fagregar(){
+				if(document.getElementById('periodo').value != "-1"){
+					var id = document.getElementById('variablepago').value;
 					var combo = document.getElementById('variablepago');
 					var actaa = document.getElementById('anauxalim').value;
 					var actat = document.getElementById('anauxtrans').value;
 					var nom = combo.options[combo.selectedIndex].text;
-					if(id!=-1)
-					{
-						if(document.form2.tiponum.value=="")
-						{
-							document.form2.tiponum.value=id;
-							document.form2.tiponom.value=nom;
-							if(id=='01')
-							{	
-								if(actaa=='S')
-								{
-									document.form2.tiponum.value=document.form2.tiponum.value+"<->07";
-									document.form2.tiponom.value=document.form2.tiponom.value+"<->"+combo.options[7].text;
+					if(id != -1){
+						if(document.form2.tiponum.value == ""){
+							document.form2.tiponum.value = id;
+							document.form2.tiponom.value = nom;
+							if(id == '01'){	
+								if(actaa == 'S'){
+									document.form2.tiponum.value = document.form2.tiponum.value+"<->07";
+									document.form2.tiponom.value = document.form2.tiponom.value+"<->"+combo.options[7].text;
 								}
-								if(actat=='S')
-								{
-									document.form2.tiponum.value=document.form2.tiponum.value+"<->08";
+								if(actat == 'S'){
+									document.form2.tiponum.value = document.form2.tiponum.value+"<->08";
 									document.form2.tiponom.value=document.form2.tiponom.value+"<->"+combo.options[8].text;
 								}
 							}
-							document.form2.tpcheck.value=id;
+							document.form2.tpcheck.value = id;
 							document.form2.submit();
-						}
-						else if(id!='01')
-						{
-							document.form2.tiponum.value=document.form2.tiponum.value+"<->"+id;
-							document.form2.tiponom.value=document.form2.tiponom.value+"<->"+nom;
-							document.form2.tpcheck.value=id;
+						}else if(id != '01'){
+							document.form2.tiponum.value = document.form2.tiponum.value+"<->"+id;
+							document.form2.tiponom.value = document.form2.tiponom.value+"<->"+nom;
+							document.form2.tpcheck.value = id;
 							document.form2.submit();
+						}else{
+							despliegamodalm('visible','2','Los datos de personal de nomina deben ingresarse al inicio');
 						}
-						else {despliegamodalm('visible','2','Los datos de personal de nomina deben ingresarse al inicio');}
 						
 						
+					}else{
+						despliegamodalm('visible','2','Seleccione un tipo de pago');
 					}
-					else {despliegamodalm('visible','2','Seleccione un tipo de pago');}
+				}else{
+					despliegamodalm('visible','2','Se debe seleccionar un mes para trabajar');
 				}
-				else
-				{despliegamodalm('visible','2','Se debe seleccionar un mes para trabajar');}
 			}
-			function fguardar()
-			{
-					if (document.form2.tipoacti.value=='S' ){despliegamodalm('visible','4','Esta seguro de guardar','1');}
-					else{despliegamodalm('visible','2','Faltan datos para poder guardar');}
+			function fguardar(){
+					if (document.form2.tipoacti.value=='S' ){
+						despliegamodalm('visible','4','Esta seguro de guardar','1');
+					}else{
+						despliegamodalm('visible','2','Faltan datos para poder guardar');
+					}
 			}
-			function funcionmensaje()
-			{
-				var nid=document.form2.idcomp.value
+			function funcionmensaje(){
+				var nid = document.form2.idcomp.value
 				document.location.href = "hum-prepararnominaeditar.php?idpre="+nid;
 			}
-			function respuestaconsulta(estado,pregunta)
-			{
-				if(estado=="S")
-				{
-					switch(pregunta)
-					{
-						case "1":	document.form2.oculto.value="2";break;
+			function respuestaconsulta(estado,pregunta){
+				if(estado == "S"){
+					switch(pregunta){
+						case "1":	document.form2.oculto.value = "2";break;
 						case "2":	break;
 						case "3":	break;
 					}
-				}
-				else
-				{
-					switch(pregunta)
-					{
+				}else{
+					switch(pregunta){
 						case "1":	break;
-						case "2":	document.getElementById('datodel01').value="";
-									document.getElementById('datodel02').value="";
-									document.getElementById('datodel03').value="";
-									document.getElementById('datodel04').value="";break;
+						case "2":	document.getElementById('datodel01').value = "";
+									document.getElementById('datodel02').value = "";
+									document.getElementById('datodel03').value = "";
+									document.getElementById('datodel04').value = "";break;
 						case "3":	break;
 					}
 				}
 				document.form2.submit();
 			}
-			function validadias(dlimite,ddigitado,pos)
-			{
+			function validadias(dlimite,ddigitado,pos){
 				var actaa = document.getElementById('anauxalim').value;
 				var actat = document.getElementById('anauxtrans').value;
-				valord=document.getElementsByName('diast[]').item(pos).value;
-				devengado=document.getElementsByName('devengado[]').item(pos).value;
-				if(valord > dlimite)
-				{
+				valord = document.getElementsByName('diast[]').item(pos).value;
+				devengado = document.getElementsByName('devengado[]').item(pos).value;
+				if(valord > dlimite){
 					despliegamodalm('visible','2','Los dias trabajados no pueden ser mayor a '+ dlimite)
 					document.getElementsByName('diast[]').item(pos).value=ddigitado;
+				}else if((actaa =='S')||(actat=='S')){
+					document.form2.submit();
 				}
-				else if((actaa =='S')||(actat=='S')){document.form2.submit();}
 			}
-			function feliminar(dato1,dato2,dato3,dato4,dato5)
-			{
-				document.getElementById('datodel01').value=dato1;
-				document.getElementById('datodel02').value=dato2;
-				document.getElementById('datodel03').value=dato3;
-				document.getElementById('datodel04').value=dato4;
+			function feliminar(dato1,dato2,dato3,dato4,dato5){
+				document.getElementById('datodel01').value = dato1;
+				document.getElementById('datodel02').value = dato2;
+				document.getElementById('datodel03').value = dato3;
+				document.getElementById('datodel04').value = dato4;
 				despliegamodalm('visible','4','Esta Seguro Eliminar a '+dato5+' de la lista','2');
 			}
-			function cambiopes(pesta){document.form2.tpcheck.value=pesta;}
-			function selprimas(idvalpri)
-			{
+			function cambiopes(pesta){
+				document.form2.tpcheck.value = pesta;
+			}
+			function selprimas(idvalpri){
 				document.getElementsByName('valprima[]').item(idvalpri).select();
 			}
-			function validar(){document.form2.submit();}
-			function cambiosema(nomvar,posvar)
-			{
-				var comvar=nomvar+'[]';
-				var nomsem =document.getElementsByName(comvar).item(posvar);
-				if(nomsem.value=='S'){nomsem.value='N';}
-				else{nomsem.value='S';}
+			function validar(){
+				document.form2.submit();
+			}
+			function cambiosema(nomvar,posvar){
+				var comvar = nomvar+'[]';
+				var nomsem = document.getElementsByName(comvar).item(posvar);
+				if(nomsem.value == 'S'){
+					nomsem.value = 'N';
+				}else{
+					nomsem.value = 'S';
+				}
 				document.form2.submit();
 			}
 			function valnumpre()
 			{
-				if(document.form2.idcomp.value < document.form2.idcomph.value)
-				{
-					document.form2.valnp.value=document.form2.idcomp.value;
+				if(document.form2.idcomp.value < document.form2.idcomph.value){
+					document.form2.valnp.value = document.form2.idcomp.value;
 					document.form2.submit();
-				}
-				else if(document.form2.idcomp.value != document.form2.idcomph.value)
-				{
+				}else if(document.form2.idcomp.value != document.form2.idcomph.value){
 					despliegamodalm('visible','2','El numero de preliquidacion esta fuera de rango');
 					document.form2.idcomp.value = document.form2.idcomph.value;
 				}
@@ -195,7 +179,14 @@
 			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-prepararnomina.php'" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" onClick="fguardar()" class="mgbt"><img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-prepararnominabuscar.php'" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src='imagenes/iratras.png' title="Atr&aacute;s" onClick="location.href='hum-menunomina.php'" class="mgbt"></td>
+				<td colspan="3" class="cinta">
+					<img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-prepararnomina.php'" class="mgbt">
+					<img src="imagenes/guarda.png" title="Guardar" onClick="fguardar()" class="mgbt">
+					<img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-prepararnominabuscar.php'" class="mgbt">
+					<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt">
+					<img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt">
+					<img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src='imagenes/iratras.png' title="Atr&aacute;s" onClick="location.href='hum-menunomina.php'" class="mgbt">
+				</td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -214,9 +205,9 @@
 					$_POST['idcomp'] = selconsecutivo('hum_prenomina','codigo');
 					$_POST['idcomph'] = $_POST['idcomp'];
 					$_POST['fecha'] = date('d/m/Y');
-					$_POST['datodel01']=$_POST['datodel02']=$_POST['datodel03']=$_POST['datodel04']="";
+					$_POST['datodel01'] = $_POST['datodel02']=$_POST['datodel03'] = $_POST['datodel04']="";
 					//carga parametros admfiscales
-					$sqlr="SELECT transporte, alimentacion, balimentacion, btransporte, anauxalim, anauxtrans FROM admfiscales WHERE vigencia='".$_POST['vigencia']."'";
+					$sqlr = "SELECT transporte, alimentacion, balimentacion, btransporte, anauxalim, anauxtrans FROM admfiscales WHERE vigencia = '".$_POST['vigencia']."'";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$row = mysqli_fetch_row($resp);
 					$_POST['transp'] = $row[0];
@@ -232,32 +223,32 @@
 				$vtiponom = explode('<->', $_POST['tiponom']);
 				
 				
-				if($_POST['datodel01'] != "")
-				{
-					switch($_POST['datodel01'])
-					{
-						case 1:	if($_POST['datodel03'] == 1){$_POST['funcionarios01'] = "";}
-								else
-								{
-									if($_POST['datodel04'] == 0)
-									{
-										$idbusca = ":".$_POST['datodel02'].':<->';
-										$_POST['funcionarios01'] = str_replace($idbusca,"",$_POST['funcionarios01']);}
-									else 
-									{
-										$idbusca = '<->:'.$_POST['datodel02'].":";
-										$_POST['funcionarios01'] = str_replace($idbusca,"",$_POST['funcionarios01']);}
-								}break;
-						case 2:	if($_POST['datodel03'] == 1){$_POST['funcionarios02']="";}
-								else
-								{
-									if($_POST['datodel04']==0)
-									{$idbusca = ":".$_POST['datodel02'].':<->';
-									 $_POST['funcionarios02'] = str_replace($idbusca,"",$_POST['funcionarios02']);}
-									else {
-										$idbusca = '<->:'.$_POST['datodel02'].":";
-										$_POST['funcionarios02'] = str_replace($idbusca,"",$_POST['funcionarios02']);}
-								}break;
+				if($_POST['datodel01'] != ""){
+					switch($_POST['datodel01']){
+						case 1:	
+							if($_POST['datodel03'] == 1){
+								$_POST['funcionarios01'] = "";
+							}else{
+								if($_POST['datodel04'] == 0){
+									$idbusca = ":".$_POST['datodel02'].':<->';
+									$_POST['funcionarios01'] = str_replace($idbusca,"",$_POST['funcionarios01']);
+								}else{
+									$idbusca = '<->:'.$_POST['datodel02'].":";
+									$_POST['funcionarios01'] = str_replace($idbusca,"",$_POST['funcionarios01']);
+								}
+							}break;
+						case 2:	
+							if($_POST['datodel03'] == 1){
+								$_POST['funcionarios02']="";
+							}else{
+								if($_POST['datodel04'] == 0){
+									$idbusca = ":".$_POST['datodel02'].':<->';
+									$_POST['funcionarios02'] = str_replace($idbusca,"",$_POST['funcionarios02']);
+								}else{
+									$idbusca = '<->:'.$_POST['datodel02'].":";
+									$_POST['funcionarios02'] = str_replace($idbusca,"",$_POST['funcionarios02']);
+								}
+							}break;
 					}
 					$_POST['datodel01'] = $_POST['datodel02'] = $_POST['datodel03'] = $_POST['datodel04'] = "";
 				}
@@ -265,9 +256,8 @@
 				{
 					$sqlr = "SELECT num_liq FROM hum_prenomina WHERE codigo='".$_POST['idcomp']."'";
 					$resp = mysqli_query($linkbd,$sqlr);
-					$row = mysql_fetch_row($resp);
-					if ($row[0] == 0)
-					{
+					$row = mysqli_fetch_row($resp);
+					if ($row[0] == 0){
 						echo"
 							despliegamodalm('visible','2','El numero de Preliquidacion ya tiene nomina asignada');
 							document.form2.idcomp.value = document.form2.idcomph.value;
