@@ -1,19 +1,22 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
-  	require "funciones.inc";
-  	session_start();
-  	$linkbd=conectar_bd();  
-  	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-  	header("Cache-control: private"); // Arregla IE 6
-  	date_default_timezone_set("America/Bogota");
+	require "funciones.inc";
+	session_start();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
+	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-    	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-    	<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>        
@@ -22,8 +25,8 @@
 			{
 				var validacion01=document.getElementById('nombre').value;
 				if (document.getElementById('codigo').value!='' && validacion01.trim()!='' && document.getElementById('valor').value !='')
- 				{despliegamodalm('visible','4','Esta seguro de guardar','1')}
- 				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}
+				{despliegamodalm('visible','4','Esta seguro de guardar','1')}
+				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
@@ -56,66 +59,66 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-    		<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
-    		<tr><?php menu_desplegable("hum");?></tr>
+			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
+			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta">
-                    <a href="hum-nivelsalarial.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-                    <a onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
-                    <a href="hum-buscanivelsalarial.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
-                    <a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-                    <a href="hum-buscanivelsalarial.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
-                </td>
+				<td colspan="3" class="cinta">
+					<a href="hum-nivelsalarial.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+					<a onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+					<a href="hum-buscanivelsalarial.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+					<a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+					<a href="hum-buscanivelsalarial.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+				</td>
 			</tr>		  
 		</table>
-     	<div id="bgventanamodalm" class="bgventanamodalm">
-            <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
-                </IFRAME>
-            </div>
-        </div>
+		<div id="bgventanamodalm" class="bgventanamodalm">
+			<div id="ventanamodalm" class="ventanamodalm">
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+				</IFRAME>
+			</div>
+		</div>
 		<?php
-			if ($_POST[oculto]=="")
+			if ($_POST['oculto']=="")
 			{
-				$sqlr="select max(id_nivel) from humnivelsalarial  ";
-				$res=mysql_query($sqlr,$linkbd);
-				$maximo=0;
-				while($r=mysql_fetch_row($res)){$maximo=$r[0];}
+				$sqlr = "select max(id_nivel) from humnivelsalarial  ";
+				$res = mysqli_query($linkbd,$sqlr);
+				$maximo = 0;
+				while($r = mysqli_fetch_row($res)){$maximo=$r[0];}
 				$maximo+=1;
-				$_POST[codigo]=$maximo;
+				$_POST['codigo']=$maximo;
 			}
 		?>
- 		<form name="form2" method="post" action="hum-nivelsalarial.php">
-    		<table class="inicio" align="center" >
-      			<tr>
-        			<td class="titulos" colspan="8">.: Agregar nivel salarial</td>
-                    <td class="cerrar" style="width:7%" ><a href="hum-principal.php">&nbsp;Cerrar</a></td>
-      			</tr>
-      			<tr>
-	  				<td class="saludo1" style="width:7%;">Numero:</td>
-        			<td  style="width:6%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>" maxlength="3" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width:98%;" readonly/></td>
-        			<td class="saludo1" style="width:7%;">Nivel:</td>
-        			<td  style="width:30%;"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre]?>" onKeyUp="return tabular(event,this)"  style="width:98%;"/></td>
-        			<td class="saludo1" style="width:7%;">Valor:</td>
-        			<td  style="width:15%;"><input type="text" name="valor" id="valor" value="<?php echo $_POST[valor]?>" onKeyUp="return tabular(event,this)" onKeyPress="javascript:return solonumeros(event)" style="width:98%;"/></td>
-        			<td class="saludo1" style="width:7%;">Activo:</td>
-        			<td>
-                    	<select name="estado" id="estado" >
-          					<option value="S" <?php if($_POST[estado]=="S"){echo "selected";}?> >SI</option>
-         			 		<option value="N" <?php if($_POST[estado]=="N"){echo "selected";}?> >NO</option>
-        				</select>   
-                   	</td>
-       			</tr>  
-    		</table>
-            <input type="hidden" name="oculto" id="oculto" value="1">
-  			<?php
-				if($_POST[oculto]=="2")
+		<form name="form2" method="post" action="hum-nivelsalarial.php">
+			<table class="inicio" align="center" >
+				<tr>
+					<td class="titulos" colspan="8">.: Agregar nivel salarial</td>
+					<td class="cerrar" style="width:7%" ><a href="hum-principal.php">&nbsp;Cerrar</a></td>
+				</tr>
+				<tr>
+					<td class="saludo1" style="width:7%;">Numero:</td>
+					<td  style="width:6%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo']?>" maxlength="3" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width:98%;" readonly/></td>
+					<td class="saludo1" style="width:7%;">Nivel:</td>
+					<td  style="width:30%;"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre']?>" onKeyUp="return tabular(event,this)"  style="width:98%;"/></td>
+					<td class="saludo1" style="width:7%;">Valor:</td>
+					<td  style="width:15%;"><input type="text" name="valor" id="valor" value="<?php echo $_POST['valor']?>" onKeyUp="return tabular(event,this)" onKeyPress="javascript:return solonumeros(event)" style="width:98%;"/></td>
+					<td class="saludo1" style="width:7%;">Activo:</td>
+					<td>
+						<select name="estado" id="estado" >
+							<option value="S" <?php if($_POST['estado']=="S"){echo "selected";}?> >SI</option>
+							<option value="N" <?php if($_POST['estado']=="N"){echo "selected";}?> >NO</option>
+						</select>   
+					</td>
+				</tr>  
+			</table>
+			<input type="hidden" name="oculto" id="oculto" value="1">
+			<?php
+				if($_POST['oculto']=="2")
 				{
 					$nr="1";
 					$sqlr="INSERT INTO humnivelsalarial (id_nivel,nombre,valor,estado)VALUES ('$_POST[codigo]','$_POST[nombre]',$_POST[valor],'$_POST[estado]')";
-					if (!mysql_query($sqlr,$linkbd))
+					if (!mysqli_query($linkbd,$sqlr))
 					{
 						echo"<script>despliegamodalm('visible','2','Manejador de errores de la clase BD, no se pudo ejecutar la petición humnivelsalarial');</script>";
 					}
