@@ -161,7 +161,7 @@ var app = new Vue({
                 formData)
                 .then(
                     (response)=>{
-                        /* console.log(response.data); */
+                        console.log(response.data);
                         app.cuentasCcpet = response.data.cuentasCcpet;
                         app.cuentasCcpetUsadas = response.data.cuentasCcpetUsadas;
                         app.cuentasCcpetUsadasAd = response.data.cuentasCcpetUsadasAd;
