@@ -165,7 +165,7 @@
                                     </tr>
                                 </table>
 
-                                <div class='subpantalla' style='height:41vh; width:99.2%; margin-top:0px; '>
+                                <div class='subpantalla' style='height:35vh; width:99.2%; margin-top:0px; '>
                                     <table class='tablamv'>
                                         <thead>
                                             <tr style="text-align:Center;">
@@ -180,9 +180,7 @@
                                                 <th class="titulosnew00" style="width:5%;">Medio de pago</th>
                                                 <th class="titulosnew00" style="width:7%;">Valor</th>
                                                 <th class="titulosnew00" style="width:7%;">Saldo</th>
-                                                <th class="titulosnew00" style="width:9%;">Destino compra</th>
-                                                <th class="titulosnew00">Cuenta debito</th>
-                                                <th class="titulosnew00" style="width:9%;">Valor Entrada</th>
+                                                <th class="titulosnew00">Valor Entrada</th>
                                             </tr>
                                         </thead>
                                         <tbody style="overflow-y: hidden !important;">
@@ -198,13 +196,7 @@
                                                 <td style="width:5%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ detalle[15] }}</td>
                                                 <td style="width:7%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ formatonumero(detalle[16]) }}</td>
                                                 <td style="width:7%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ formatonumero(detalle[17]) }}</td>
-                                                <td style="width:9%; font: 120% sans-serif; padding-left:5px; text-align:center;">
-                                                    <input type="text" v-model="destinoCompra[index]" v-on:dblclick="showModalDestinoCompra(index)" style="text-align: center; width: 95%;" class="colordobleclik" readonly>
-                                                </td>
                                                 <td style="font: 120% sans-serif; padding-left:5px; text-align:center;">
-                                                    <input type="text" v-model="cuentaDebito[index]" v-on:dblclick="showCuentaDebito(index, detalle)" style="text-align: center; width: 95%;" class="colordobleclik" readonly>
-                                                </td>
-                                                <td style="width:9%; font: 120% sans-serif; padding-left:5px; text-align:center;">
                                                     <input type="number" v-model="valorEntrada[index]" v-on:keyup="validaValorMax(index)" style="text-align: center; width: 95%;">
                                                 </td>
                                             </tr>

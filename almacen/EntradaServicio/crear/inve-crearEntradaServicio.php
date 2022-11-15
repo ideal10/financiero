@@ -367,32 +367,17 @@ use Illuminate\Contracts\Auth\Guard;
             $valor = $_POST['valorEntrada'][$i];
             $cuenta_credito = $_POST['detallesRP'][$i][19];
             $cuenta_debito = $_POST['cuentaDebito'][$i];
-            $destino_compra = $_POST['destinoCompra'][$i];
 
-            if ($cuenta_debito != '' && $destino_compra != '') {
+           
+            $sqlCentroCostos = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE id_sp = '$seccion_presupuestal'";
+            $rowCentroCostos = mysqli_fetch_row(mysqli_query($linkbd, $sqlCentroCostos));
 
-                $sqlCentroCostos = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE id_sp = '$seccion_presupuestal'";
-                $rowCentroCostos = mysqli_fetch_row(mysqli_query($linkbd, $sqlCentroCostos));
+            $cc = $rowCentroCostos[0];
 
-                $cc = $rowCentroCostos[0];
+            $consecutivoDet = selconsecutivo('alm_entrada_servicio_det', 'id');
 
-                $consecutivoDet = selconsecutivo('alm_entrada_servicio_det', 'id');
-
-                $sqlEntradaServicioDet = "INSERT INTO alm_entrada_servicio_det VALUES ($consecutivoDet, $consecutivo, $rp, '$cuenta', '$producto_servicio', '$fuente', '$indicador_producto', '$politica_publica', '$vigencia_gasto', '$medio_pago', '$sector', '$seccion_presupuestal', '$bpim', $valor, '$destino_compra', '$cuenta_debito')";
-                mysqli_query($linkbd, $sqlEntradaServicioDet);
-
-                // $consecutivoDet2 = selconsecutivo('comprobante_det', 'id_det');
-
-                // //debito
-                // $sqlComprobanteDet = "INSERT INTO comprobante_det VALUES ($consecutivoDet2, '55 $consecutivo', '$cuenta_debito', '$tercero', '$cc', '$descripcion', '', $valor, 0, '1', $vigusu, '55', '$consecutivo', 0, 0, '')";
-                // mysqli_query($linkbd, $sqlComprobanteDet);
-
-                // $consecutivoDet2 = selconsecutivo('comprobante_det', 'id_det');
-
-                // //credito
-                // $sqlComprobanteDet = "INSERT INTO comprobante_det VALUES ($consecutivoDet2, '55 $consecutivo', '$cuenta_credito', '$tercero', '$cc', '$descripcion', '', 0, $valor, '1', $vigusu, '55', '$consecutivo', 0, 0, '')";
-                // mysqli_query($linkbd, $sqlComprobanteDet);
-            }
+            $sqlEntradaServicioDet = "INSERT INTO alm_entrada_servicio_det VALUES ($consecutivoDet, $consecutivo, $rp, '$cuenta', '$producto_servicio', '$fuente', '$indicador_producto', '$politica_publica', '$vigencia_gasto', '$medio_pago', '$sector', '$seccion_presupuestal', '$bpim', $valor, '', '$cuenta_debito')";
+            mysqli_query($linkbd, $sqlEntradaServicioDet);            
         }
 
         for ($i=0; $i < count($_POST['detalleArticulo']); $i++) { 

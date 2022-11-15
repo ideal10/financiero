@@ -362,7 +362,7 @@ var app = new Vue({
             if (this.tipoMovimiento == '1'){
                 var fecha = document.getElementById('fecha').value;
 
-                if (this.detallesRP != '' && this.destinoCompra != '' && this.cuentaDebito != '' && this.valorEntrada != '' && fecha != '' && this.descripcion != '') {
+                if (this.detallesRP != '' && this.valorEntrada != '' && fecha != '' && this.descripcion != '') {
     
                     Swal.fire({
                         icon: 'question',
