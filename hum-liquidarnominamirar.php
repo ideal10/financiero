@@ -49,7 +49,17 @@
 			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-nominacrear.php'" class="mgbt"><img src="imagenes/guardad.png" class="mgbt"><img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-liquidarnominabuscar.php'" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt"><img src="imagenes/excel.png" title="Excel" onClick='excell()' class="mgbt"><img src='imagenes/iratras.png' title="Atr&aacute;s" onClick="location.href='hum-liquidarnominabuscar.php'" class="mgbt"></td>
+				<td colspan="3" class="cinta">
+					<img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-nominacrear.php'" class="mgbt">
+					<img src="imagenes/guardad.png" class="mgbt">
+					<img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-liquidarnominabuscar.php'" class="mgbt">
+					<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt">
+					<img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt">
+					<img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt">
+					<img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt">
+					<img src="imagenes/excel.png" title="Excel" onClick='excell()' class="mgbt">
+					<img src='imagenes/iratras.png' title="Atr&aacute;s" onClick="location.href='hum-liquidarnominabuscar.php'" class="mgbt">
+				</td>
 			</tr>
 		</table>
  		<form name="form2" method="post" action="">
@@ -128,7 +138,7 @@
 				//*** fin parametros de nomina
 				$pf[] = array();
 				$pfcp = array();
-				switch($_POST[tabgroup1])
+				switch($_POST['tabgroup1'])
 				{
 					case 1:$check1='checked';break;
 					case 2:$check2='checked';break;
@@ -621,7 +631,7 @@
 								while($row2 =mysqli_fetch_row($resp2))
 								{
 									$sqlrtipo="SELECT tipo, nombre FROM humparafiscales WHERE codigo='$row2[0]'";
-									$resptipo = mysqli_query($sqlrtipo,$linkbd);
+									$resptipo = mysqli_query($linkbd,$sqlrtipo);
 									$rowtipo=mysqli_fetch_row($resptipo);
 									
 									echo "
