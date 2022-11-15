@@ -28,12 +28,38 @@ use Illuminate\Contracts\Auth\Guard;
         $vigusu = vigencia_usuarios($_SESSION['cedulausu']);
         $datosCabecera = array();
 
-        $sqlDetalle = "SELECT idrp, SUM(valor), vigencia, LEFT(productoservicio, 1) FROM ccpetdc_detalle WHERE vigencia='$vigusu' AND destino_compra = '01' GROUP BY idrp";
+        $sqlDetalle = "SELECT idrp, SUM(valor), vigencia, LEFT(productoservicio, 1), destino_compra FROM ccpetdc_detalle WHERE vigencia='$vigusu' GROUP BY idrp";
 		$resDetalle = mysqli_query($linkbd, $sqlDetalle);
         while ($rowDetalle = mysqli_fetch_row($resDetalle)) {
             
-            if ($rowDetalle[3] >= 5) {
+            if ($rowDetalle[4] == '01') {
+                if ($rowDetalle[3] >= 5) {
 
+                    $sqlEntradaServicio = "SELECT SUM(valor) FROM alm_entrada_servicio_cab WHERE rp = $rowDetalle[0] AND fecha LIKE '%".$rowDetalle[2]."%' ";
+                    $rowEntradaServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntradaServicio));
+        
+                    
+                    if ($rowDetalle[1] >= $rowEntradaServicio[0]) {
+        
+                        $saldoDisponible = 0;
+                        $datos = array();
+    
+                        $saldoDisponible = $rowDetalle[1] - $rowEntradaServicio[0];
+        
+                        $sqlrp="SELECT fecha,detalle,valor,vigencia,tercero FROM ccpetrp WHERE consvigencia='$rowDetalle[0]' and vigencia='$vigusu'";
+                        $rowrp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrp));
+        
+                        array_push($datos, $rowDetalle[0]);
+                        array_push($datos, $rowrp[0]);
+                        array_push($datos, $rowrp[1]);
+                        array_push($datos, $rowrp[2]);
+                        array_push($datos, $saldoDisponible);
+                        array_push($datos, $rowrp[4]);
+                        array_push($datosCabecera, $datos);
+                    }    
+                }
+            }
+            else {
                 $sqlEntradaServicio = "SELECT SUM(valor) FROM alm_entrada_servicio_cab WHERE rp = $rowDetalle[0] AND fecha LIKE '%".$rowDetalle[2]."%' ";
                 $rowEntradaServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntradaServicio));
     
@@ -68,12 +94,37 @@ use Illuminate\Contracts\Auth\Guard;
         $vigusu = vigencia_usuarios($_SESSION['cedulausu']);
         $datosCabecera = array();
 
-        $sqlDetalle = "SELECT idrp, SUM(valor), vigencia, LEFT(productoservicio, 1) FROM ccpetdc_detalle WHERE vigencia='$vigusu' AND destino_compra = '01' AND CONCAT_WS(' ', idrp) LIKE '%$keywordRP%' GROUP BY idrp";
+        $sqlDetalle = "SELECT idrp, SUM(valor), vigencia, LEFT(productoservicio, 1), destino_compra FROM ccpetdc_detalle WHERE vigencia='$vigusu' AND destino_compra = '01' AND CONCAT_WS(' ', idrp) LIKE '%$keywordRP%' GROUP BY idrp";
 		$resDetalle = mysqli_query($linkbd, $sqlDetalle);
         while ($rowDetalle = mysqli_fetch_row($resDetalle)) {
             
-            if ($rowDetalle[3] >= 5) {
+            if ($rowDetalle[4] == '01') {
+                if ($rowDetalle[3] >= 5) {
 
+                    $sqlEntradaServicio = "SELECT SUM(valor) FROM alm_entrada_servicio_cab WHERE rp = $rowDetalle[0] AND fecha = LIKE '%".$rowDetalle[2]."%' ";
+                    $rowEntradaServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntradaServicio));
+        
+                    
+                    if ($rowDetalle[1] >= $rowEntradaServicio[0]) {
+        
+                        $saldoDisponible = 0;
+                        $datos = array();
+    
+                        $saldoDisponible = $rowDetalle[1] - $rowEntradaServicio[0];
+        
+                        $sqlrp="SELECT fecha,detalle,valor,vigencia FROM ccpetrp WHERE consvigencia='$rowDetalle[0]' AND vigencia='$vigusu'";
+                        $rowrp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrp));
+        
+                        array_push($datos, $rowDetalle[0]);
+                        array_push($datos, $rowrp[0]);
+                        array_push($datos, $rowrp[1]);
+                        array_push($datos, $rowrp[2]);
+                        array_push($datos, $saldoDisponible);
+                        array_push($datosCabecera, $datos);
+                    }    
+                }
+            }
+            else {
                 $sqlEntradaServicio = "SELECT SUM(valor) FROM alm_entrada_servicio_cab WHERE rp = $rowDetalle[0] AND fecha = LIKE '%".$rowDetalle[2]."%' ";
                 $rowEntradaServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntradaServicio));
     
@@ -94,7 +145,7 @@ use Illuminate\Contracts\Auth\Guard;
                     array_push($datos, $rowrp[2]);
                     array_push($datos, $saldoDisponible);
                     array_push($datosCabecera, $datos);
-                }    
+                }   
             }
         }
 
@@ -298,8 +349,8 @@ use Illuminate\Contracts\Auth\Guard;
         $sqlEntradaServicioCab = "INSERT INTO alm_entrada_servicio_cab VALUES ($id, $consecutivo, '$fechaf', '$descripcion', '101', $rp, $sumaTotal, 'S', '$user')";
         mysqli_query($linkbd, $sqlEntradaServicioCab);
 
-        $sqlComprobanteCab = "INSERT INTO comprobante_cab VALUES ('', $consecutivo, 55, '$fechaf', '$descripcion', $sumaTotal, $sumaTotal, $sumaTotal, 0, 1)";
-        mysqli_query($linkbd, $sqlComprobanteCab);
+        // $sqlComprobanteCab = "INSERT INTO comprobante_cab VALUES ('', $consecutivo, 55, '$fechaf', '$descripcion', $sumaTotal, $sumaTotal, $sumaTotal, 0, 1)";
+        // mysqli_query($linkbd, $sqlComprobanteCab);
 
         for ($i=0; $i < count($_POST['detallesRP']); $i++) { 
             
@@ -330,17 +381,17 @@ use Illuminate\Contracts\Auth\Guard;
                 $sqlEntradaServicioDet = "INSERT INTO alm_entrada_servicio_det VALUES ($consecutivoDet, $consecutivo, $rp, '$cuenta', '$producto_servicio', '$fuente', '$indicador_producto', '$politica_publica', '$vigencia_gasto', '$medio_pago', '$sector', '$seccion_presupuestal', '$bpim', $valor, '$destino_compra', '$cuenta_debito')";
                 mysqli_query($linkbd, $sqlEntradaServicioDet);
 
-                $consecutivoDet2 = selconsecutivo('comprobante_det', 'id_det');
+                // $consecutivoDet2 = selconsecutivo('comprobante_det', 'id_det');
 
-                //debito
-                $sqlComprobanteDet = "INSERT INTO comprobante_det VALUES ($consecutivoDet2, '55 $consecutivo', '$cuenta_debito', '$tercero', '$cc', '$descripcion', '', $valor, 0, '1', $vigusu, '55', '$consecutivo', 0, 0, '')";
-                mysqli_query($linkbd, $sqlComprobanteDet);
+                // //debito
+                // $sqlComprobanteDet = "INSERT INTO comprobante_det VALUES ($consecutivoDet2, '55 $consecutivo', '$cuenta_debito', '$tercero', '$cc', '$descripcion', '', $valor, 0, '1', $vigusu, '55', '$consecutivo', 0, 0, '')";
+                // mysqli_query($linkbd, $sqlComprobanteDet);
 
-                $consecutivoDet2 = selconsecutivo('comprobante_det', 'id_det');
+                // $consecutivoDet2 = selconsecutivo('comprobante_det', 'id_det');
 
-                //credito
-                $sqlComprobanteDet = "INSERT INTO comprobante_det VALUES ($consecutivoDet2, '55 $consecutivo', '$cuenta_credito', '$tercero', '$cc', '$descripcion', '', 0, $valor, '1', $vigusu, '55', '$consecutivo', 0, 0, '')";
-                mysqli_query($linkbd, $sqlComprobanteDet);
+                // //credito
+                // $sqlComprobanteDet = "INSERT INTO comprobante_det VALUES ($consecutivoDet2, '55 $consecutivo', '$cuenta_credito', '$tercero', '$cc', '$descripcion', '', 0, $valor, '1', $vigusu, '55', '$consecutivo', 0, 0, '')";
+                // mysqli_query($linkbd, $sqlComprobanteDet);
             }
         }
 
