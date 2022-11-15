@@ -126,7 +126,7 @@
 			if ($_GET['idproceso']!=""){echo "<script>document.getElementById('codrec').value=$_GET[idproceso];</script>";}
 			$sqlr="select MIN(id), MAX(id) from calprocesos ORDER BY id";
 			$res=mysqli_query($linkbd,$sqlr);
-			$r=mysql_fetch_row($res);
+			$r=mysqli_fetch_row($res);
 			$_POST['minimo']=$r[0];
 			$_POST['maximo']=$r[1];
 			if($_POST['oculto']==""){
