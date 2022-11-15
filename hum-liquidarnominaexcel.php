@@ -1,49 +1,48 @@
 <?php
 	require_once 'PHPExcel/Classes/PHPExcel.php';
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	require 'funcionesnomima.inc';
 	session_start();
-	$listatipopago=unserialize($_POST['lista_tipopago']);
-	$listatcodigofuncionario=unserialize($_POST['lista_codigofuncionario']);
-	$listaempleados=unserialize($_POST['lista_empleados']);
-	$listadocumentos=unserialize($_POST['lista_documento']);
-	$listasalariobasico=unserialize($_POST['lista_salariobasico']);	
-	$listadevengados=unserialize($_POST['lista_devengados']);
-	$listaauxalimentacion=unserialize($_POST['lista_auxalimentacion']);
-	$listaauxtrasporte=unserialize($_POST['lista_auxtrasporte']);
-	$listaotrospagos=unserialize($_POST['lista_otrospagos']);
-	$listatotaldevengados=unserialize($_POST['lista_totaldevengados']);
-	$listaibc=unserialize($_POST['lista_ibc']);
-	$listabaseparafiscales=unserialize($_POST['lista_baseparafiscales']);
-	$listabasearp=unserialize($_POST['lista_basearp']);
-	$listaarp=unserialize($_POST['lista_arp']);
-	$listasaludempleado=unserialize($_POST['lista_saludempleado']);
-	$listasaludempleadog=unserialize($_POST['lista_saludempleadog']);
-	$listasaludempresa=unserialize($_POST['lista_saludempresa']);
-	$listasaludempresag=unserialize($_POST['lista_saludempresag']);
-	$listasaludtotal=unserialize($_POST['lista_saludtotal']);
-	$listasaludtotalg=unserialize($_POST['lista_saludtotalg']);
-	$listapensionempleado=unserialize($_POST['lista_pensionempleado']);
-	$listapensionempleadog=unserialize($_POST['lista_pensionempleadog']);
-	$listapensionempresa=unserialize($_POST['lista_pensionempresa']);
-	$listapensionempresag=unserialize($_POST['lista_pensionempresag']);
-	$listapensiontotal=unserialize($_POST['lista_pensiontotal']);
-	$listapensiontotalg=unserialize($_POST['lista_pensiontotalg']);
-	$listafondosolidaridad=unserialize($_POST['lista_fondosolidaridad']);
-	$listafondosolidaridadg=unserialize($_POST['lista_fondosolidaridadg']);
-	$listaretenciones=unserialize($_POST['lista_retenciones']);
-	$listaotrasdeducciones=unserialize($_POST['lista_otrasdeducciones']);
-	$listatotaldeducciones=unserialize($_POST['lista_totaldeducciones']);
-	$listanetoapagar=unserialize($_POST['lista_netoapagar']);
-	$listaccf=unserialize($_POST['lista_ccf']);
-	$listasena=unserialize($_POST['lista_sena']);
-	$listaicbf=unserialize($_POST['lista_icbf']);
-	$listainstecnicos=unserialize($_POST['lista_instecnicos']);
-	$listaesap=unserialize($_POST['lista_esap']);
-	$listadiasincapacidad=unserialize($_POST['lista_diasincapacidad']);
-	$listadiaslaborados=unserialize($_POST['lista_diaslaborados']);
-	$linkbd=conectar_bd();
+	$listatipopago = unserialize($_POST['lista_tipopago']);
+	$listatcodigofuncionario = unserialize($_POST['lista_codigofuncionario']);
+	$listaempleados = unserialize($_POST['lista_empleados']);
+	$listadocumentos = unserialize($_POST['lista_documento']);
+	$listasalariobasico = unserialize($_POST['lista_salariobasico']);	
+	$listadevengados = unserialize($_POST['lista_devengados']);
+	$listaauxalimentacion = unserialize($_POST['lista_auxalimentacion']);
+	$listaauxtrasporte = unserialize($_POST['lista_auxtrasporte']);
+	$listaotrospagos = unserialize($_POST['lista_otrospagos']);
+	$listatotaldevengados = unserialize($_POST['lista_totaldevengados']);
+	$listaibc = unserialize($_POST['lista_ibc']);
+	$listabaseparafiscales = unserialize($_POST['lista_baseparafiscales']);
+	$listabasearp = unserialize($_POST['lista_basearp']);
+	$listaarp = unserialize($_POST['lista_arp']);
+	$listasaludempleado = unserialize($_POST['lista_saludempleado']);
+	$listasaludempleadog = unserialize($_POST['lista_saludempleadog']);
+	$listasaludempresa = unserialize($_POST['lista_saludempresa']);
+	$listasaludempresag = unserialize($_POST['lista_saludempresag']);
+	$listasaludtotal = unserialize($_POST['lista_saludtotal']);
+	$listasaludtotalg = unserialize($_POST['lista_saludtotalg']);
+	$listapensionempleado = unserialize($_POST['lista_pensionempleado']);
+	$listapensionempleadog = unserialize($_POST['lista_pensionempleadog']);
+	$listapensionempresa = unserialize($_POST['lista_pensionempresa']);
+	$listapensionempresag = unserialize($_POST['lista_pensionempresag']);
+	$listapensiontotal = unserialize($_POST['lista_pensiontotal']);
+	$listapensiontotalg = unserialize($_POST['lista_pensiontotalg']);
+	$listafondosolidaridad = unserialize($_POST['lista_fondosolidaridad']);
+	$listafondosolidaridadg = unserialize($_POST['lista_fondosolidaridadg']);
+	$listaretenciones = unserialize($_POST['lista_retenciones']);
+	$listaotrasdeducciones = unserialize($_POST['lista_otrasdeducciones']);
+	$listatotaldeducciones = unserialize($_POST['lista_totaldeducciones']);
+	$listanetoapagar = unserialize($_POST['lista_netoapagar']);
+	$listaccf = unserialize($_POST['lista_ccf']);
+	$listasena = unserialize($_POST['lista_sena']);
+	$listaicbf = unserialize($_POST['lista_icbf']);
+	$listainstecnicos = unserialize($_POST['lista_instecnicos']);
+	$listaesap = unserialize($_POST['lista_esap']);
+	$listadiasincapacidad = unserialize($_POST['lista_diasincapacidad']);
+	$listadiaslaborados = unserialize($_POST['lista_diaslaborados']);
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
@@ -228,7 +227,7 @@
 	);
 	$objPHPExcel->getActiveSheet()->getStyle('A2:AD2')->applyFromArray($borders);
 	$objPHPExcel->setActiveSheetIndex(1)
-		->setCellValue('A2', iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",'N°'))
+		->setCellValue('A2', iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",'Nï¿½'))
 		->setCellValue('B2', 'Documento')
 		->setCellValue('C2', 'EMPLEADO')
 		->setCellValue('D2', 'SALARIO BASICO')
@@ -374,15 +373,15 @@
             ->setCellValue('D2', 'VALOR')
 			->setCellValue('E2', 'DESCRIPCION APORTE');
 	$i=3;
-	for($ii=0;$ii<count ($_POST[codpara]);$ii++)
+	for($ii=0;$ii<count ($_POST['codpara']);$ii++)
 	{
-		if ($_POST[tipopara][$ii]=="A"){$tipoaporte="APORTES EMPRESA";}
+		if ($_POST['tipopara'][$ii]=="A"){$tipoaporte="APORTES EMPRESA";}
 		else{$tipoaporte="APORTE EMPLEADOS";}
 		$objPHPExcel->setActiveSheetIndex(2)
-		->setCellValueExplicit ("A$i", $_POST[codpara][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B$i", utf8_encode($_POST[codnpara][$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$i", $_POST[porpara][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("D$i", round ($_POST[valpara][$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("A$i", $_POST['codpara'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("B$i", $_POST['codnpara'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$i", $_POST['porpara'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("D$i", round ($_POST['valpara'][$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("E$i", $tipoaporte, PHPExcel_Cell_DataType ::  TYPE_STRING);
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:E$i")->applyFromArray($borders);
 		$i++;
@@ -468,13 +467,13 @@
 			->setCellValue('C2', 'VALOR')
             ->setCellValue('D2', 'SALDO');
 	$i=3;
-	for($ii=0;$ii<count ($_POST[rubrosp]);$ii++)
+	for($ii=0;$ii<count ($_POST['rubrosp']);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(3)
-		->setCellValueExplicit ("A$i", $_POST[rubrosp][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B$i", utf8_encode($_POST[nrubrosp][$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$i", $_POST[vrubrosp][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("D$i", $_POST[vsaldo][$ii], PHPExcel_Cell_DataType :: TYPE_STRING);
+		->setCellValueExplicit ("A$i", $_POST['rubrosp'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("B$i", utf8_encode($_POST['nrubrosp'][$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$i", $_POST['vrubrosp'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("D$i", $_POST['vsaldo'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING);
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:D$i")->applyFromArray($borders);
 		$i++;
 	}
