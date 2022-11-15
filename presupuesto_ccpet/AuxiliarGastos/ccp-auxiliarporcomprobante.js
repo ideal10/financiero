@@ -1,4 +1,3 @@
-/* import { createApp } from '../../Librerias/vue3/dist/vue.esm-browser.js' */
 
 const DIR_ORIGIN = window.location.origin + '/';
 const DIR_PATHNAME = window.location.pathname.split("/", 2)[1] + '/';
@@ -157,8 +156,7 @@ const app = Vue.createApp({
         formatonumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
-
     }
 })
-app.component("my-component", Vue.MyComponent);
+
 app.mount('#myapp')
