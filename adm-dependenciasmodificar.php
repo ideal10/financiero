@@ -131,8 +131,8 @@
 			<?php 
 			if ($_GET['iddependencia']!=""){echo "<script>document.getElementById('codrec').value=$_GET[iddependencia];</script>";}
 			$sqlr="select MIN(codarea), MAX(codarea) from planacareas ORDER BY codarea";
-			$res=mysql_query($sqlr,$linkbd);
-			$r=mysql_fetch_row($res);
+			$res=mysqli_query($linkbd,$sqlr);
+			$r=mysqli_fetch_row($res);
 			$_POST['minimo']=$r[0];
 			$_POST['maximo']=$r[1];
 			if($_POST['oculto']==""){
@@ -206,8 +206,8 @@
 						<option value=0 id="">&#8226; Ninguno</option>
 							<?php
 								$sqlr="SELECT * FROM planacareas WHERE estado='S'";
-								$res=mysql_query($sqlr,$linkbd);
-								while ($row =mysql_fetch_row($res)) 
+								$res=mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($res)) 
 								{
 									if($row[0]==$_POST['nombrepadre'])
 									{echo "<option value='$row[0]' SELECTED> &#8226; $row[1]</option>";}
