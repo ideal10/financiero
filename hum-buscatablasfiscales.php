@@ -1,25 +1,27 @@
-<?php //V 1000 12/12/16 ?> 
-<!--V 1.0 24/02/2015-->
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
-	session_start(); 
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
+	session_start();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/calendario.js"></script>
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
-        <script type="text/javascript" src="css/programas.js"></script>
+		<script type="text/javascript" src="css/programas.js"></script>
 		<script>
 			function verUltimaPos(idcta, filas, filtro)
 			{
@@ -36,7 +38,7 @@
 			}
 		</script>
 		<script>
-        	function cambioswitch(id,valor)
+			function cambioswitch(id,valor)
 			{
 				document.getElementById('idestado').value=id;
 				if(valor==1){despliegamodalm('visible','4','Desea Desactivar Estado','1');}
@@ -83,102 +85,101 @@
 				document.form2.submit();
 			}
 		</script>
-		<?php titlepag();?>
 		<?php
-		$_POST[scrtop]=$_GET['scrtop'];
-		if($_POST[scrtop]==""){$_POST[scrtop]=0;}
-		$_POST[gidcta]=$_GET['idcta'];
-		if(isset($_GET['filtro'])){$_POST[nombre]=$_GET['filtro'];}
+		$_POST['scrtop']=$_GET['scrtop'];
+		if($_POST['scrtop']==""){$_POST['scrtop']=0;}
+		$_POST['gidcta']=$_GET['idcta'];
+		if(isset($_GET['filtro'])){$_POST['nombre']=$_GET['filtro'];}
 		?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-    		<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
-    		<tr><?php menu_desplegable("hum");?></tr>
+			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
+			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta">
-                    <a href="hum-tablasfiscales.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-                    <a class="mgbt"><img src="imagenes/guardad.png"/></a>
-                    <a class="mgbt"><img src="imagenes/buscad.png"/></a>
-                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
-                    <a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-                </td>
-         	</tr>
- 		</table>
-        <div id="bgventanamodalm" class="bgventanamodalm">
-            <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
-                </IFRAME>
-            </div>
-        </div>
- 		<form name="form2" method="post" action="">
- 			<?php
-				if($_POST[oculto]=="")
+				<td colspan="3" class="cinta">
+					<a href="hum-tablasfiscales.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
+					<a class="mgbt"><img src="imagenes/buscad.png"/></a>
+					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+					<a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+				</td>
+			</tr>
+		</table>
+		<div id="bgventanamodalm" class="bgventanamodalm">
+			<div id="ventanamodalm" class="ventanamodalm">
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+				</IFRAME>
+			</div>
+		</div>
+		<form name="form2" method="post" action="">
+			<?php
+				if($_POST['oculto']=="")
 				{
-					$_POST[numpos]=0;
-					$_POST[numres]=10;
-					$_POST[nummul]=0;
-					$_POST[cambioestado]="";
-					$_POST[nocambioestado]="";
+					$_POST['numpos']=0;
+					$_POST['numres']=10;
+					$_POST['nummul']=0;
+					$_POST['cambioestado']="";
+					$_POST['nocambioestado']="";
 				}
 				//*****************************************************************
-				if($_POST[cambioestado]!="")
+				if($_POST['cambioestado']!="")
 				{
-					if($_POST[cambioestado]=="1")
+					if($_POST['cambioestado']=="1")
 					{
-                        $sqlr="UPDATE admfiscales SET estado='S' WHERE id='$_POST[idestado]'";
-                     	mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
+						$sqlr="UPDATE admfiscales SET estado='S' WHERE id='$_POST[idestado]'";
+						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
 					}
 					else 
 					{
-                        $sqlr="UPDATE admfiscales SET estado='N' WHERE id='$_POST[idestado]'";
-                     	mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
+						$sqlr="UPDATE admfiscales SET estado='N' WHERE id='$_POST[idestado]'";
+						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
 					}
 				}
 				//*****************************************************************
-				if($_POST[nocambioestado]!="")
+				if($_POST['nocambioestado']!="")
 				{
-					if($_POST[nocambioestado]=="1"){$_POST[lswitch1][$_POST[idestado]]=1;}
-					else {$_POST[lswitch1][$_POST[idestado]]=0;}
+					if($_POST['nocambioestado']=="1"){$_POST['lswitch1'][$_POST['idestado']]=1;}
+					else {$_POST['lswitch1'][$_POST['idestado']]=0;}
 					echo"<script>document.form2.nocambioestado.value=''</script>";
 				}
 			?>
- 	 		<table width="80%" class="inicio" align="center">
-                <tr>
-                    <td class="titulos" colspan="2" style='width:93%'>:: Buscar Tablas Fiscales </td>
-                    <td class="cerrar" style='width:7%'><a href="hum-principal.php">&nbsp;Cerrar</a></td>
-                </tr>
-                <tr>
-                    <td class='saludo1' style='width:10%'>:&middot; Vigencia:</td>
-                    <td><input type="text" name="nombre" id="nombre" style="width:10%;"> </td>
-                </tr>
-  			</table> 
-            <input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST[cambioestado];?>"/>
-            <input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST[nocambioestado];?>"/>
-            <input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST[idestado];?>"/>
-            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-            <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-            <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
-            <input type="hidden" name="oculto" id="oculto" value="1">
- 			<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">   
+			<table width="80%" class="inicio" align="center">
+				<tr>
+					<td class="titulos" colspan="2" style='width:93%'>:: Buscar Tablas Fiscales </td>
+					<td class="cerrar" style='width:7%'><a href="hum-principal.php">&nbsp;Cerrar</a></td>
+				</tr>
+				<tr>
+					<td class='saludo1' style='width:10%'>:&middot; Vigencia:</td>
+					<td><input type="text" name="nombre" id="nombre" style="width:10%;"> </td>
+				</tr>
+			</table> 
+			<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado'];?>"/>
+			<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>"/>
+			<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado'];?>"/>
+			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
+			<input type="hidden" name="oculto" id="oculto" value="1">
+			<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">   
 				<?php
 					$crit1=" ";
-					if ($_POST[nombre]!=""){$crit1="where  vigencia like '%$_POST[nombre]%' ";}
+					if ($_POST['nombre']!=""){$crit1="where  vigencia like '%$_POST[nombre]%' ";}
 					$sqlr="SELECT * FROM admfiscales  $crit1 ";
-					$resp = mysql_query($sqlr,$linkbd);
-					$_POST[numtop]=mysql_num_rows($resp);
-					$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
-                    $cond2="";
-					if ($_POST[numres]!="-1"){ 
+					$resp = mysqli_query($linkbd,$sqlr);
+					$_POST['numtop']=mysqli_num_rows($resp);
+					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
+					$cond2="";
+					if ($_POST['numres']!="-1"){ 
 						$cond2=" ASC LIMIT $_POST[numpos], $_POST[numres]"; 
 					}
 					$sqlr="SELECT * FROM admfiscales  $crit1 ORDER BY vigencia".$cond2 ;
-					$resp = mysql_query($sqlr,$linkbd);
+					$resp = mysqli_query($linkbd,$sqlr);
 					$con=1;
-					$numcontrol=$_POST[nummul]+1;
+					$numcontrol=$_POST['nummul']+1;
 					if($nuncilumnas==$numcontrol||($_POST['numres']=="-1"))
 					{
 						$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
@@ -189,7 +190,7 @@
 						$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 						$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 					}
-					if($_POST[numpos]==0||($_POST['numres']=="-1"))
+					if($_POST['numpos']==0||($_POST['numres']=="-1"))
 					{
 						$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
 						$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
@@ -205,12 +206,12 @@
 							<td colspan='8' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-									<option value='10'"; if ($_POST[renumres]=='10'){echo 'selected';} echo ">10</option>
-									<option value='20'"; if ($_POST[renumres]=='20'){echo 'selected';} echo ">20</option>
-									<option value='30'"; if ($_POST[renumres]=='30'){echo 'selected';} echo ">30</option>
-									<option value='50'"; if ($_POST[renumres]=='50'){echo 'selected';} echo ">50</option>
-									<option value='100'"; if ($_POST[renumres]=='100'){echo 'selected';} echo ">100</option>
-                                    <option value='-1'"; if ($_POST[renumres]=='-1'){echo 'selected';} echo ">Todos</option>
+									<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
+									<option value='20'"; if ($_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
+									<option value='30'"; if ($_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
+									<option value='50'"; if ($_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
+									<option value='100'"; if ($_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
+                                    <option value='-1'"; if ($_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
 								</select>
 							</td>
 						</tr>
@@ -228,14 +229,14 @@
 					$iter='saludo1a';
 					$iter2='saludo2';
 					$filas=1;
-					while ($row =mysql_fetch_row($resp)) 
+					while ($row =mysqli_fetch_row($resp)) 
 					{
-						$con2=$con+ $_POST[numpos];
-						if($row[9]=='S'){$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";$_POST[lswitch1][$row[0]]=0;}
-						else {$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";;$_POST[lswitch1][$row[0]]=1;}
-						if($_POST[gidcta]!="")
+						$con2=$con+ $_POST['numpos'];
+						if($row[9]=='S'){$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";$_POST['lswitch1'][$row[0]]=0;}
+						else {$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";;$_POST['lswitch1'][$row[0]]=1;}
+						if($_POST['gidcta']!="")
 						{
-							if($_POST[gidcta]==$row[0]){$estilo='background-color:#FF9';}
+							if($_POST['gidcta']==$row[0]){$estilo='background-color:#FF9';}
 							else{$estilo="";}
 						}
 						else{$estilo="";}	
@@ -243,8 +244,7 @@
 						$numfil="'$filas'";
 						$filtro="'$_POST[nombre]'";
 						echo "
-						<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
+						<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
 							<td>$con2</td>
 							<td>$row[1]</td>
 							<td>$row[2]</td>
@@ -252,7 +252,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($id
 							<td style='text-align:right;'>".number_format($row[4],2)."</td>
 							<td style='text-align:right;'>".number_format($row[5],2)."</td>
 							<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
-							<td><input type='range' name='lswitch1[]' value='".$_POST[lswitch1][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"".$row[0]."\",\"".$_POST[lswitch1][$row[0]]."\")' /></td>";
+							<td><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"".$row[0]."\",\"".$_POST['lswitch1'][$row[0]]."\")' /></td>";
 							echo"<td style='text-align:center;'>
 								<a onClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='cursor:pointer;'>
 									<img src='imagenes/b_edit.png' style='width:18px' title='Editar'>
@@ -287,8 +287,8 @@ onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($id
 						</tr>
 					</table>";
 				?>
-        	</div>
-            <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
+			</div>
+            <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
 		</form> 
 	</body>
 </html>

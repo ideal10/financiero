@@ -4,9 +4,9 @@
 	require "comun.inc";
 	require "funciones.inc";
 	sesion();
-	$linkbd=conectar_v7();
+	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	$scroll=$_GET['scrtop'];
 	$totreg=$_GET['totreg'];
@@ -336,7 +336,7 @@
 					<td class="saludo1" style="width:3cm;">:: Vincular aux alimentaci&oacute;n con nomina:</td>
 					<td >
 						<div class="swauxali">
-							<input type="checkbox" name="swauxali" class="swauxali-checkbox" id="idswauxali" value="<?php echo $_POST[swauxali];?>" <?php if($_POST['swauxali']=='S'){echo "checked";}?> onChange="cambiocheck('1');"/>
+							<input type="checkbox" name="swauxali" class="swauxali-checkbox" id="idswauxali" value="<?php echo $_POST['swauxali'];?>" <?php if($_POST['swauxali']=='S'){echo "checked";}?> onChange="cambiocheck('1');"/>
 							<label class="swauxali-label" for="idswauxali">
 								<span class="swauxali-inner"></span>
 								<span class="swauxali-switch"></span>
