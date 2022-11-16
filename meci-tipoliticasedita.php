@@ -212,8 +212,8 @@
 				{
 					$sqlr="UPDATE dominios SET descripcion_valor='$_POST[nombre]',tipo='$_POST[estado]' WHERE nombre_dominio='TIPOS_DE_POLITICAS' AND valor_inicial=$_POST[codigo] ";
 					if (!mysqli_query($linkbd,$sqlr))
-					{echo"<script>despliegamodalm('visible','2',''Error no se almaceno el Tipo de Pol�tica');</script>";}
-					else {echo"<script>despliegamodalm('visible','3','Se Modifico el Tipo de Pol�tica con Exito');</script>";}
+					{echo"<script>despliegamodalm('visible','2',''Error no se almaceno el Tipo de Política');</script>";}
+					else {echo"<script>despliegamodalm('visible','3','Se Modifico el Tipo de Política con Exito');</script>";}
 				}
 			?>	
 		</form>              
