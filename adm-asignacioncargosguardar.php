@@ -1,25 +1,35 @@
-<?php //V 1000 12/12/16 ?> 
-<!--V 1.0 24/02/2015-->
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<?php require "head.php"; ?>
-        <script>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: Spid - Meci Calidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
+		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script>
 			function guardar()
 			{
 				if (document.getElementById('ntercero').value !='' && document.getElementById('nombrecargo').value!='')
- 				{despliegamodalm('visible','4','Esta Seguro de Guardar','1')}
- 				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}
- 			}
+				{despliegamodalm('visible','4','Esta Seguro de Guardar','1')}
+				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}
+			}
 			function despliegamodal2(_valor)
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
@@ -64,13 +74,13 @@
 		</script>
 	</head>
 	<body>
-    	<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
-        <table>
-        	<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
+		<table>
+			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("meci");?></tr>
-    		<tr>
-  				<td colspan="3" class="cinta">
+			<tr>
+				<td colspan="3" class="cinta">
 					<a onClick="location.href='adm-asignacioncargosguardar.php'" class="tooltip bottom mgbt"><img src="imagenes/add.png" /><span class="tiptext">Nuevo</span></a>
 					<a onClick="guardar()" class="tooltip bottom mgbt"><img src="imagenes/guarda.png"/><span class="tiptext">Guardar</span></a>
 					<a onClick="location.href='adm-asignacioncargosbuscar.php'" class="tooltip bottom mgbt"><img src="imagenes/busca.png" /><span class="tiptext">Buscar</span></a>
@@ -79,66 +89,66 @@
 				</td>
 			</tr>
 		</table>
-        <div id="bgventanamodalm" class="bgventanamodalm">
-            <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
-                </IFRAME>
-            </div>
-        </div>
+		<div id="bgventanamodalm" class="bgventanamodalm">
+			<div id="ventanamodalm" class="ventanamodalm">
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+				</IFRAME>
+			</div>
+		</div>
 		<form name="form2" method="post" action="" >
-        	<input type="hidden" name="valfocus" id="valfocus" value="0"/>
-            <table class="inicio ancho" >
-      			<tr>
-       				<td class="titulos" colspan="5" width="100%">:: Asignar Cargo a Funcionario</td>
-                  	<td class="boton02" onClick="location.href='meci-principal.php'">Cerrar</td>
-                </tr>
-                <tr>
-               		<td class="saludo1" >:&middot; Funcionario:</td>
-                    <td><input type="text" id="tercero" name="tercero" style="width:85%" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST[tercero]?>">&nbsp;<a onClick="despliegamodal2('visible');" title="Lista Funcionarios"><img src="imagenes/find02.png" style="width:20px; cursor:pointer;"></a></td>
-                 	<td><input type="text" id="ntercero" name="ntercero" value="<?php echo $_POST[ntercero]?>" style="width:100%" readonly></td>
-                    <td class="saludo1" style="width:10%">:&middot; Cargo:</td>
-                    <td>
-                    	<select id="nombrecargo" name="nombrecargo" class="Listahorasmen" style="width:100%;text-transform:uppercase">
-                        <option value="">Seleccione....</option>
-                     		<?php
+			<input type="hidden" name="valfocus" id="valfocus" value="0"/>
+			<table class="inicio ancho" >
+				<tr>
+					<td class="titulos" colspan="5" width="100%">:: Asignar Cargo a Funcionario</td>
+					<td class="boton02" onClick="location.href='meci-principal.php'">Cerrar</td>
+				</tr>
+				<tr>
+					<td class="saludo1" >:&middot; Funcionario:</td>
+					<td><input type="text" id="tercero" name="tercero" style="width:85%" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST['tercero']?>">&nbsp;<a onClick="despliegamodal2('visible');" title="Lista Funcionarios"><img src="imagenes/find02.png" style="width:20px; cursor:pointer;"></a></td>
+					<td><input type="text" id="ntercero" name="ntercero" value="<?php echo $_POST['ntercero']?>" style="width:100%" readonly></td>
+					<td class="saludo1" style="width:10%">:&middot; Cargo:</td>
+					<td>
+						<select id="nombrecargo" name="nombrecargo" class="Listahorasmen" style="width:100%;text-transform:uppercase">
+						<option value="">Seleccione....</option>
+							<?php
 								$sqlr="SELECT * FROM planaccargos WHERE estado='S'";
-								$res=mysql_query($sqlr,$linkbd);
-								while ($row =mysql_fetch_row($res))
-				    			{
-					 				if($row[0]==$_POST[nombrecargo])
-			 						{echo "<option value='$row[0]' SELECTED> &#8226; $row[2]</option>";}
-					  				else {echo "<option value='$row[0]'> &#8226; $row[2]</option>";}
+								$res=mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($res))
+								{
+									if($row[0]==$_POST['nombrecargo'])
+									{echo "<option value='$row[0]' SELECTED> &#8226; $row[2]</option>";}
+									else {echo "<option value='$row[0]'> &#8226; $row[2]</option>";}
 								}	
-              				?> 
-                    	</select>
-                    </td>
-                </tr>
+							?> 
+						</select>
+					</td>
+				</tr>
 			</table>
-            <input type="hidden" value="0" name="bt">
-            <input type="hidden" id="oculto" name="oculto" value="1">
+			<input type="hidden" value="0" name="bt">
+			<input type="hidden" id="oculto" name="oculto" value="1">
 			<?php
-                if($_POST[bt]=='1')//***** busca tercero
+				if($_POST[bt]=='1')//***** busca tercero
 				{
-					$nresul=buscatercero($_POST[tercero]);
-			  		if($nresul!='')
-			   		{echo"<script>document.getElementById('ntercero').value='$nresul';document.getElementById('nombrecargo').focus();</script>";}
-				 	else
+					$nresul=buscatercero($_POST['tercero']);
+					if($nresul!='')
+					{echo"<script>document.getElementById('ntercero').value='$nresul';document.getElementById('nombrecargo').focus();</script>";}
+					else
 					{echo"<script>document.getElementById('valfocus').value='1';despliegamodalm('visible','2','Documento Incorrecto');</script>";}
-			 	}
-                if ($_POST[oculto]=="2")
-                {	
-                    $mxa=selconsecutivo('planestructura_terceros','codestter');
-         			$sqlr = "INSERT INTO planestructura_terceros (codestter,codcargo,cedulanit,estado) VALUES ($mxa,'$_POST[nombrecargo]','$_POST[tercero]','S')";
-                	if (!mysql_query($sqlr,$linkbd)){echo"<script>despliegamodalm('visible','2',''Error no se almaceno el ');</script>";}
+				}
+				if ($_POST['oculto']=="2")
+				{	
+					$mxa=selconsecutivo('planestructura_terceros','codestter');
+					$sqlr = "INSERT INTO planestructura_terceros (codestter,codcargo,cedulanit,estado) VALUES ($mxa,'$_POST[nombrecargo]','$_POST[tercero]','S')";
+					if (!mysqli_query($linkbd,$sqlr)){echo"<script>despliegamodalm('visible','2',''Error no se almaceno el ');</script>";}
 					else {echo"<script>despliegamodalm('visible','1','Se asigno el cargo con exito');</script>";}
-                }
-            ?>
-            <div id="bgventanamodal2">
-                <div id="ventanamodal2">
-                    <IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
-                    </IFRAME>
-                </div>
-            </div>  
-        </form>
+				}
+			?>
+			<div id="bgventanamodal2">
+				<div id="ventanamodal2">
+					<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
+					</IFRAME>
+				</div>
+			</div>  
+		</form>
 	</body>
 </html>
