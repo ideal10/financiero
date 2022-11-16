@@ -1,19 +1,24 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-	require"comun.inc";
-	require"funciones.inc";
-	session_start();
+
+	require 'comun.inc';
+	require 'funciones.inc';
+
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	date_default_timezone_set("America/Bogota");
+
+	session_start();
+    date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
 <html lang="es">
 	<head>
-		<meta charset="utf-8">
-		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
-		<title>:: SPID</title>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
@@ -24,8 +29,7 @@
 			parent.document.form2.ncuenta.value = opc;
 			parent.despliegamodal2("hidden");
 		}
-		</script> 
-		<?php titlepag();?>
+		</script>
 	</head>
 	<body>
 		<form name="form1" action="" method="post">

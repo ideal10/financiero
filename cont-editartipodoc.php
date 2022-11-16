@@ -1,23 +1,29 @@
-<!--V 1.0 24/02/2015-->
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
+	require 'comun.inc';
+	require 'funciones.inc';
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
-	date_default_timezone_set("America/Bogota");
+    date_default_timezone_set("America/Bogota");
+
 	$scroll=$_GET['scrtop'];
 	$totreg=$_GET['totreg'];
 	$idcta=$_GET['idcta'];
 	$altura=$_GET['altura'];
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Contabilidad</title>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -65,14 +71,13 @@
 				location.href="cont-buscatipodoc.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg;
 			}
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
         <?php
-		$numpag=$_GET[numpag];
-		$limreg=$_GET[limreg];
+		$numpag=$_GET['numpag'];
+		$limreg=$_GET['limreg'];
 		$scrtop=26*$totreg;
 		?>
         <table>
@@ -96,18 +101,18 @@
             </div>
         </div>
 		<?php
-			if(!$_POST[oculto]=="2")
+			if(!$_POST['oculto']=="2")
 			{
 				$sqlr="Select *from tipo_comprobante where id_tipo=$_GET[idtipocom]";
-				$res=mysql_query($sqlr,$linkbd);
-				while($row=mysql_fetch_row($res))
+				$res = mysqli_query($linkbd, $sqlr);
+				while($row = mysqli_fetch_row($res))
 			 	{
-			  		$_POST[idcomp]=$row[0];
-			   		$_POST[nombre]=$row[1];
-			  	 	$_POST[estado]=$row[2];
-			   		$_POST[codigo]=$row[3];
-			   		$_POST[fijo]=$row[4];
-					$_POST[categoria]=$row[5];
+			  		$_POST['idcomp']=$row[0];
+			   		$_POST['nombre']=$row[1];
+			  	 	$_POST['estado']=$row[2];
+			   		$_POST['codigo']=$row[3];
+			   		$_POST['fijo']=$row[4];
+					$_POST['categoria']=$row[5];
 					$_POST['tipomov'] = $row[6];
 			  	}
 			}
@@ -119,15 +124,15 @@
                     <td class="cerrar"><a href="cont-principal.php">Cerrar</a></td>
                 </tr>
                 <tr>
-                    <td class="saludo1" style="width:8%;">.: Codigo:</td>
-                    <td style="width:10%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>" style="width:99%;" onBlur="valcodigo();"></td>
+                    <td class="saludo1" style="width:8%;">.: C&oacute;digo:</td>
+                    <td style="width:10%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo']?>" style="width:99%;" onBlur="valcodigo();" readonly></td>
                     <td class="saludo1" style="width:17%;">.: Nombre Comprobante:</td>
-                    <td ><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre]?>" style="width:99.5%"></td>
+                    <td ><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre']?>" style="width:99.5%"></td>
                     <td class="saludo1" style="width:8%;">.: Activo:</td>
                     <td style="width:15%;">
                         <select name="estado" id="estado" style="width:100%;">
-                            <option value="S" <?php if ($_POST[estado]=='S'){  echo "SELECTED";}?>>SI</option>
-                            <option value="N" <?php if ($_POST[estado]=='N'){  echo "SELECTED";}?>>NO</option>
+                            <option value="S" <?php if ($_POST['estado']=='S'){  echo "SELECTED";}?>>SI</option>
+                            <option value="N" <?php if ($_POST['estado']=='N'){  echo "SELECTED";}?>>NO</option>
                         </select>   
                     </td>
                 </tr> 
@@ -139,9 +144,9 @@
 						<option value="">.: Seleccione la categoria</option> 
                             <?php
 							$sql="select * from categoria_compro WHERE estado='S' ORDER BY id";
-							$result=mysql_query($sql,$linkbd);
-							while($row = mysql_fetch_array($result)){
-								if($_POST[categoria]==$row[0]){
+							$result = mysqli_query($linkbd, $sql);
+							while($row = mysqli_fetch_array($result)){
+								if($_POST['categoria']==$row[0]){
 									echo "<option value='$row[0]' selected>$row[1]</option>";
 								}else{
 									echo "<option value='$row[0]'>$row[1]</option>";
@@ -168,12 +173,12 @@
                 </tr> 			
     		</table>
             <input name="oculto" id="oculto" type="hidden" value="1">  
-            <input name="idcomp" id="idcomp" type="hidden" value="<?php echo $_POST[idcomp]?>" >
+            <input name="idcomp" id="idcomp" type="hidden" value="<?php echo $_POST['idcomp']?>" >
             <?php
-                if($_POST[oculto])
+                if($_POST['oculto'])
                 {
                     $sqlr="update tipo_comprobante set nombre='$_POST[nombre]',estado='$_POST[estado]',codigo='$_POST[codigo]',id_cat=$_POST[categoria], tipo_movimiento = '$_POST[tipomov]' where id_tipo=$_POST[idcomp]";
-                    if (!mysql_query($sqlr,$linkbd)){echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petici�n');</script>";}
+                    if (!mysqli_query($linkbd, $sqlr)){echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petici�n');</script>";}
                     else {echo "<script>despliegamodalm('visible','3','Se ha actualizado con Exito');</script>";}
                  }
             ?> 
