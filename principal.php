@@ -412,7 +412,6 @@
 		
 		<script>
 			document.getElementById("atajos").focus();
-			//mortal_strike()
 		</script>
 		</form>
 	</body>
