@@ -1,30 +1,40 @@
-<?php //V 1000 12/12/16 ?> 
-<!--V 1.0 24/02/2015-->
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6 
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<?php require "head.php"; ?>
-        <script>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: Meci - Calidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
+		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script>
 			function guardar()
 			{
 				var validacion01=document.getElementById('granombre').value;
 				if (validacion01.trim()!='' && document.getElementById('nombrepadre').value!='' && document.getElementById('nomdependencia').value!='' && document.getElementById('tipocargo').value!='' )
-			  		{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-			  	else
+					{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
+				else
 				{
-			  		despliegamodalm('visible','2','Faltan datos para completar el registro');
+					despliegamodalm('visible','2','Faltan datos para completar el registro');
 					document.form2.nombre.focus();document.form2.nombre.select();
-			  	}
-			 }
+				}
+				}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
@@ -57,11 +67,11 @@
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
-        <table>
-        	<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
+		<table>
+			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("meci");?></tr>
-    		<tr>
-  				<td colspan="3" class="cinta">
+			<tr>
+				<td colspan="3" class="cinta">
 					<a onclick="location.href='adm-cargosadmguardar.php'" class="tooltip bottom mgbt"><img src="imagenes/add.png" /><span class="tiptext">Nuevo</span></a>
 					<a onClick="guardar()" class="tooltip bottom mgbt"><img src="imagenes/guarda.png"/><span class="tiptext">Guardar</span></a>
 					<a onclick="location.href='adm-cargosadmbuscar.php'" class="tooltip bottom mgbt"><img src="imagenes/busca.png" /><span class="tiptext">Buscar</span></a>
@@ -70,82 +80,82 @@
 				</td>
 			</tr>
 		</table>
-        <div id="bgventanamodalm" class="bgventanamodalm">
-            <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
-                </IFRAME>
-            </div>
-        </div>
+		<div id="bgventanamodalm" class="bgventanamodalm">
+			<div id="ventanamodalm" class="ventanamodalm">
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+				</IFRAME>
+			</div>
+		</div>
 		<form name="form2" method="post" action="" >
-            <table class="inicio ancho" >
-                <tr>
-                  <td class="titulos" colspan="6" width='100%'>:: Ingresar Cargo Administrativo</td>
-                  <td class="boton02" onClick="meci-principal.php">Cerrar</a>
-                <tr>
-                    <td class="saludo1" style="width:10%">:&middot; Nombre Cargo:</td>
-                    <td style="width:20%"><input type="text" name="granombre"  id="granombre" style="width:100%" value="<?php echo $_POST[granombre];?>"/></td>
-                    <td class="saludo1" style="width:10%">:&middot; Jefe directo:</td>
-                    <td style="width:20%">
-                    	<select id="nombrepadre" name="nombrepadre" class="Listahorasmen" style="width:100%"  >
-                        	<option value="">Seleccione....</option>
-                       	 	<option value=0>&#8226; Ninguno</option>
-                     		<?php
+			<table class="inicio ancho" >
+				<tr>
+					<td class="titulos" colspan="6" width='100%'>:: Ingresar Cargo Administrativo</td>
+					<td class="boton02" onClick="meci-principal.php">Cerrar</a>
+				<tr>
+					<td class="saludo1" style="width:10%">:&middot; Nombre Cargo:</td>
+					<td style="width:20%"><input type="text" name="granombre"  id="granombre" style="width:100%" value="<?php echo $_POST['granombre'];?>"/></td>
+					<td class="saludo1" style="width:10%">:&middot; Jefe directo:</td>
+					<td style="width:20%">
+						<select id="nombrepadre" name="nombrepadre" class="Listahorasmen" style="width:100%"  >
+							<option value="">Seleccione....</option>
+							<option value=0>&#8226; Ninguno</option>
+							<?php
 								$sqlr="SELECT * FROM planaccargos WHERE estado='S'";
-								$res=mysql_query($sqlr,$linkbd);
-								while ($row =mysql_fetch_row($res))
-				    			{
-					 				if($row[0]==$_POST[nombrepadre])
-			 						{echo "<option value='$row[0]' SELECTED> &#8226; $row[2]</option>";}
-					  				else {echo "<option value='$row[0]'> &#8226; $row[2]</option>";}
+								$res=mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($res))
+								{
+									if($row[0]==$_POST['nombrepadre'])
+									{echo "<option value='$row[0]' SELECTED> &#8226; $row[2]</option>";}
+									else {echo "<option value='$row[0]'> &#8226; $row[2]</option>";}
 								}	
-              				?> 
-                    	</select>
-                    </td>
-                    <td class="saludo1" style="width:10%">:&middot; Dependencia:</td>
-                    <td>
-                    	<select id="nomdependencia" name="nomdependencia" class="Listahorasmen" style="width:70%"  >
-                        <option value="">Seleccione....</option>
-                        <option value=0>&#8226; Ninguno</option>
-                     		<?php
+							?> 
+						</select>
+					</td>
+					<td class="saludo1" style="width:10%">:&middot; Dependencia:</td>
+					<td>
+						<select id="nomdependencia" name="nomdependencia" class="Listahorasmen" style="width:70%"  >
+						<option value="">Seleccione....</option>
+						<option value=0>&#8226; Ninguno</option>
+							<?php
 								$sqlr="SELECT * FROM planacareas WHERE estado='S'";
-								$res=mysql_query($sqlr,$linkbd);
-								while ($row =mysql_fetch_row($res)) 
-				    			{
-					 				if($row[0]==$_POST[nomdependencia])
-			 						{echo "<option value='$row[0]' SELECTED> &#8226; $row[1]</option>";}
-					  				else{echo "<option value='$row[0]'> &#8226; $row[1]</option>";}	 	 
+								$res=mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($res)) 
+								{
+									if($row[0]==$_POST['nomdependencia'])
+									{echo "<option value='$row[0]' SELECTED> &#8226; $row[1]</option>";}
+									else{echo "<option value='$row[0]'> &#8226; $row[1]</option>";}	 	 
 								}	
-              				?> 
-                    	</select>
-                    </td>
-                </tr>
-                <td class="saludo1" style="width:10%">:&middot; Tipo:</td>
-                    <td>
-                    	<select id="tipocargo" name="tipocargo" class="Listahorasmen" style="width:100%" >
-                        <option value="">Seleccione....</option>
-                     		<?php
+							?> 
+						</select>
+					</td>
+				</tr>
+				<td class="saludo1" style="width:10%">:&middot; Tipo:</td>
+					<td>
+						<select id="tipocargo" name="tipocargo" class="Listahorasmen" style="width:100%" >
+						<option value="">Seleccione....</option>
+							<?php
 								$sqlr="SELECT * FROM humnivelsalarial WHERE estado='S' ORDER BY nombre ASC";
-								$res=mysql_query($sqlr,$linkbd);
-								while ($row =mysql_fetch_row($res))  
-				    			{
-					 				if($row[0]==$_POST[tipocargo])
-			 						{echo "<option value='$row[0]' SELECTED> &#8226; $row[1]</option>";}
-					  				else {echo "<option value='$row[0]'> &#8226; $row[1]</option>";}
+								$res=mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($res))  
+								{
+									if($row[0]==$_POST['tipocargo'])
+									{echo "<option value='$row[0]' SELECTED> &#8226; $row[1]</option>";}
+									else {echo "<option value='$row[0]'> &#8226; $row[1]</option>";}
 								}	
-              				?> 
-                    	</select>
-                    </td>
-            </table>
-            <input type="hidden" id="oculto" name="oculto" value="1"/>
-           		<?php
-					if ($_POST[oculto]=="2")
+							?> 
+						</select>
+					</td>
+			</table>
+			<input type="hidden" id="oculto" name="oculto" value="1"/>
+				<?php
+					if ($_POST['oculto']=="2")
 					{	
 						$mxa=selconsecutivo('planaccargos','codcargo');
 						$sqlr = "INSERT INTO planaccargos (codcargo,codpadre,nombrecargo,dependencia,clasificacion,estado) VALUES ('$mxa','$_POST[nombrepadre]','$_POST[granombre]','$_POST[nomdependencia]','$_POST[tipocargo]','S')";
-						if (!mysql_query($sqlr,$linkbd)){echo"<script>despliegamodalm('visible','2',''Error no se almaceno el ');</script>";}
+						if (!mysqli_query($linkbd,$sqlr)){echo"<script>despliegamodalm('visible','2',''Error no se almaceno el ');</script>";}
 						else {echo"<script>despliegamodalm('visible','1','El Cargo se Guardo con exito');</script>";}
 					}
 				?>
-        </form>
+		</form>
 	</body>
 </html>
