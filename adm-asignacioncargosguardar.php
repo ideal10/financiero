@@ -127,7 +127,7 @@
 			<input type="hidden" value="0" name="bt">
 			<input type="hidden" id="oculto" name="oculto" value="1">
 			<?php
-				if($_POST[bt]=='1')//***** busca tercero
+				if($_POST['bt']=='1')//***** busca tercero
 				{
 					$nresul=buscatercero($_POST['tercero']);
 					if($nresul!='')
