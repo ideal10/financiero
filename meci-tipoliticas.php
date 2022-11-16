@@ -9,7 +9,6 @@
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
-?>
 <!DOCTYPE >
 <html lang="es">
 	<head>
