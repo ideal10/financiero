@@ -1,37 +1,47 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-		<?php require "head.php"; ?>
-		<title>:: Spid - Calidad</title>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Meci Calidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
+		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			function guardar()
 			{
 				var validacion01=document.getElementById('codigo').value;
 				var validacion02=document.getElementById('nombre').value;
 				if (validacion01.trim()!='' && validacion02.trim()!='')
-			  		{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-			  	else
+					{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
+				else
 				{
-			  		despliegamodalm('visible','2','Faltan datos para completar el registro');
+					despliegamodalm('visible','2','Faltan datos para completar el registro');
 					document.form2.nombre.focus();document.form2.nombre.select();
-			  	}
-			 }
+				}
+				}
 			function agregardetalle()
 			{
 				validacion01=document.getElementById('nombredet').value
 				validacion02=document.getElementById('iddet').value
 				if(validacion01.trim()!='' && validacion02.trim()!=''){document.form2.agregadet.value="1";document.form2.submit();}
-			 	else {despliegamodalm('visible','2','Falta informaci�n para poder Agregar Detalle de Modalidad');}
+				else {despliegamodalm('visible','2','Falta informaci�n para poder Agregar Detalle de Modalidad');}
 			}
 			function eliminar(variable)
 			{
@@ -75,7 +85,7 @@
 			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("meci");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta">
+				<td colspan="3" class="cinta">
 					<a onclick="location.href='meci-varaccion.php'" class="tooltip bottom mgbt"><img src="imagenes/add.png"/><span class="tiptext">Nuevo</span></a>
 					<a onClick="guardar()" class="tooltip bottom mgbt"><img src="imagenes/guarda.png" /><span class="tiptext">Guardar</span></a>
 					<a onclick="location.href='meci-buscavaraccion.php'" class="tooltip bottom mgbt"><img src="imagenes/busca.png" /><span class="tiptext">Buscar</span></a>
@@ -83,30 +93,30 @@
 					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pestaña</span></a>
 				</td>
 			</tr>
-	 	</table>
+		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
 				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
 				</IFRAME>
 			</div>
 		</div>
- 		<form name="form2" method="post"> 
- 			<?php if($_POST[oculto]==""){$_POST[codigo]=selconsecutivo('calvaraccion','id');}?>
-   			<table class="inicio ancho" >
+		<form name="form2" method="post"> 
+			<?php if($_POST['oculto']==""){$_POST['codigo']=selconsecutivo('calvaraccion','id');}?>
+			<table class="inicio ancho" >
 				<tr>
 					<td class="titulos" colspan="6" width='100%'>Crear Variable Plan Acción</td>
 					<td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
 					<td class="saludo1" style="width:1.5cm">Código:</td>
-					<td style="width:7%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>" style="width:60%"/></td>
+					<td style="width:7%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo']?>" style="width:60%"/></td>
 					<td class="saludo1" style="width:1.5cm">Nombre:</td>
-					<td style="width:35%;"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre]?>" style="width:90%;"/></td>
+					<td style="width:35%;"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre']?>" style="width:90%;"/></td>
 					<td class="saludo1" style="width:1.5cm">Estado:</td>
 					<td> 
 						<select name="estado" id="estado" onKeyUp="return tabular(event,this)" >
-							<option value="S" <?php if($_POST[estado]=='S') echo "SELECTED"; ?>>Activo</option>
-							<option value="N" <?php if($_POST[estado]=='N') echo "SELECTED"; ?>>Inactivo</option>
+							<option value="S" <?php if($_POST['estado']=='S') echo "SELECTED"; ?>>Activo</option>
+							<option value="N" <?php if($_POST['estado']=='N') echo "SELECTED"; ?>>Inactivo</option>
 						</select>
 					</td>
 				</tr>
@@ -115,23 +125,23 @@
 				<tr><td class="titulos" colspan="6">Agregar Detalles Variable Plan Acción</td></tr>
 				<tr>
 					<td class="saludo1" style="width:1.5cm">Id:</td>
-					<td style="width:7%;"><input type="text" name="iddet" id="iddet" value="<?php echo $_POST[iddet];?>" style="width:60%"></td>
+					<td style="width:7%;"><input type="text" name="iddet" id="iddet" value="<?php echo $_POST['iddet'];?>" style="width:60%"></td>
 					<td class="saludo1" style="width:1.5cm">Nombre:</td>
-					<td style="width:35%;"><input type="text" name="nombredet" id="nombredet" value="<?php echo $_POST[nombredet];?>" style="width:90%;"></td>
+					<td style="width:35%;"><input type="text" name="nombredet" id="nombredet" value="<?php echo $_POST['nombredet'];?>" style="width:90%;"></td>
 					<td class="saludo1" style="width:4.6cm">Archivo Adjunto Obligatorio:</td>
 					<td>
 						<select name="adjuntodet" id="adjuntodet" onKeyUp="return tabular(event,this)" >
-							<option value="N" <?php if($_POST[adjuntodet]=='N') echo "SELECTED"; ?>>NO</option>
-							<option value="S" <?php if($_POST[adjuntodet]=='S') echo "SELECTED"; ?>>SI</option>
+							<option value="N" <?php if($_POST['adjuntodet']=='N') echo "SELECTED"; ?>>NO</option>
+							<option value="S" <?php if($_POST['adjuntodet']=='S') echo "SELECTED"; ?>>SI</option>
 						</select>&nbsp; 
 						<em class="botonflecha" name="agregar" id="agregar" onClick="agregardetalle()" >Agregar</em>
-				 	</td>
+					</td>
 				</tr>
 			</table>    
 			<input type="hidden" name="oculto" id="oculto" value="1"/> 
 			<input type="hidden" name="agregadet" id="agregadet" value="0"/>
-			<input type="hidden" name="contdet" id="contdet" value="<?php echo $_POST[contdet];?>"> 
-			<input type='hidden' name='elimina' id='elimina' value="<?php echo $_POST[elimina];?>"> 
+			<input type="hidden" name="contdet" id="contdet" value="<?php echo $_POST['contdet'];?>"> 
+			<input type='hidden' name='elimina' id='elimina' value="<?php echo $_POST['elimina'];?>"> 
 			<div class="subpantalla" style="height:59.5%; width:99.6%; overflow-x:hidden;">
 				<table class="inicio" >
 					<tr><td class="titulos" colspan="4">Detalle Variables Plan de Acción</td> </tr>
@@ -142,22 +152,22 @@
 						<td class="titulos2">Eliminar</td>
 					</tr>    
 					<?php 
-						if ($_POST[oculto]=='3')
+						if ($_POST['oculto']=='3')
 						{ 
-							$posi=$_POST[elimina];
-							unset($_POST[dids][$posi]);
-							unset($_POST[dnvars][$posi]);
-							unset($_POST[dadjs][$posi]);		 		 		 		 		 
-							$_POST[dids]= array_values($_POST[dids]); 
-							$_POST[dnvars]= array_values($_POST[dnvars]); 
-							$_POST[dadjs]= array_values($_POST[dadjs]); 
-							$_POST[elimina]='';	 		 		 		 
+							$posi=$_POST['elimina'];
+							unset($_POST['dids'][$posi]);
+							unset($_POST['dnvars'][$posi]);
+							unset($_POST['dadjs'][$posi]);		 		 		 		 		 
+							$_POST['dids']= array_values($_POST['dids']); 
+							$_POST['dnvars']= array_values($_POST['dnvars']); 
+							$_POST['dadjs']= array_values($_POST['dadjs']); 
+							$_POST['elimina']='';	 		 		 		 
 						}	 
-						if ($_POST[agregadet]=='1')
+						if ($_POST['agregadet']=='1')
 						{
-							$_POST[dids][]=$_POST[iddet];
-							$_POST[dnvars][]=$_POST[nombredet];
-							$_POST[dadjs][]=$_POST[adjuntodet]; 		 
+							$_POST['dids'][]=$_POST['iddet'];
+							$_POST['dnvars'][]=$_POST['nombredet'];
+							$_POST['dadjs'][]=$_POST['adjuntodet']; 		 
 							echo"
 							<script>
 								document.getElementById('agregadet').value='0';
@@ -168,13 +178,13 @@
 						}
 						$iter='saludo1a';
 						$iter2='saludo2';
-						for ($x=0;$x<count($_POST[dnvars]);$x++)
+						for ($x=0;$x<count($_POST['dnvars']);$x++)
 						{		 
 							echo "
 							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
-								<td style='width:5%;'><input class='inpnovisibles centrartext' name='dids[]' value='".$_POST[dids][$x]."' type='text' style='width:100%;text-transform:uppercase' readonly></td>
-								<td><input class='inpnovisibles' name='dnvars[]' value='".$_POST[dnvars][$x]."' type='text' style='width:100%;text-transform:uppercase' readonly></td>
-								<td style='width:14%;'><input class='inpnovisibles centrartext' name='dadjs[]' value='".$_POST[dadjs][$x]."' type='text' style='width:100%;text-transform:uppercase' readonly></td>
+								<td style='width:5%;'><input class='inpnovisibles centrartext' name='dids[]' value='".$_POST['dids'][$x]."' type='text' style='width:100%;text-transform:uppercase' readonly></td>
+								<td><input class='inpnovisibles' name='dnvars[]' value='".$_POST['dnvars'][$x]."' type='text' style='width:100%;text-transform:uppercase' readonly></td>
+								<td style='width:14%;'><input class='inpnovisibles centrartext' name='dadjs[]' value='".$_POST['dadjs'][$x]."' type='text' style='width:100%;text-transform:uppercase' readonly></td>
 								<td class='centrartext' style='width:5%;'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
 							</tr>";
 							$aux=$iter;
@@ -183,29 +193,29 @@
 						}
 					?>
 				</table>  
-		  	</div>    
+			</div>    
 			<?php  
-				if($_POST[oculto]=="2")
+				if($_POST['oculto']=="2")
 				{
 					$mxa=selconsecutivo('calvaraccion','id');
 					$sqlr="insert into calvaraccion (id,nombre,estado) values ('$mxa','$_POST[nombre]','$_POST[estado]')";	
-					if (!mysql_query($sqlr,$linkbd))
+					if (!mysqli_query($linkbd,$sqlr))
 					{echo"<script>despliegamodalm('visible','2','ERROR EN LA CREACION DE LA VARIABLE DEL PLAN DE ACCION');document.form2.nombre.focus();</script>";}
 					else
 					{
-						for ($x=0;$x<count($_POST[dnvars]);$x++)
+						for ($x=0;$x<count($_POST['dnvars']);$x++)
 						{
-							$sqlr="insert into calvaraccion_det (id_varaccion, nombre,id_det, adjunto,estado) values ($mxa, '".$_POST[dnvars][$x]."','".$_POST[dids][$x]."','".$_POST[dadjs][$x]."','S') ";	
-							mysql_query($sqlr,$linkbd);
+							$sqlr="insert into calvaraccion_det (id_varaccion, nombre,id_det, adjunto,estado) values ($mxa, '".$_POST['dnvars'][$x]."','".$_POST['dids'][$x]."','".$_POST['dadjs'][$x]."','S') ";	
+							mysqli_query($linkbd,$sqlr);
 						}
 						echo"
 						<script>
 							document.getElementById('codigo').value=$mxa;
-							despliegamodalm('visible','1','Se han almacenado la Variable del Plan de Acci�n con Exito');
+							despliegamodalm('visible','1','Se han almacenado la Variable del Plan de Acción con Exito');
 						</script>";
 					}
 				}	
 			?>
- 		</form>       
+		</form>       
 	</body>
 </html>
