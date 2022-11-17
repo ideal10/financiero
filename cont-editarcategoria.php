@@ -1,26 +1,32 @@
-<!--V 1.0 24/02/2015-->
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
+	require 'comun.inc';
+	require 'funciones.inc';
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
-	date_default_timezone_set("America/Bogota");
+    date_default_timezone_set("America/Bogota");
+
 	$scroll=$_GET['scrtop'];
 	$totreg=$_GET['totreg'];
 	$idcta=$_GET['idcta'];
 	$altura=$_GET['altura'];
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Contabilidad</title>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
-        <link href="css/css3.css" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/programas.js"></script>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
+        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+        <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
         	function guardar()
 			{
@@ -92,8 +98,8 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <?php
-		$numpag=$_GET[numpag];
-		$limreg=$_GET[limreg];
+		$numpag=$_GET['numpag'];
+		$limreg=$_GET['limreg'];
 		$scrtop=26*$totreg;
 		?>
 		<table>
@@ -119,19 +125,19 @@
 		<form name="form2" method="post" action="cont-editarcategoria.php">
 			<?php
 				$sql="select * from categoria_compro";
-				$result=mysql_query($sql,$linkbd);
-				$max=mysql_num_rows($result);
-				$_POST[maximo]=$max;
-				if(!$_POST[oculto] || $_POST[oculto]=="3")
+				$result=mysqli_query($linkbd, $sql);
+				$max=mysqli_num_rows($result);
+				$_POST['maximo']=$max;
+				if(!$_POST['oculto'] || $_POST['oculto']=="3")
 				{
 					$sqlr="Select *from categoria_compro where id=$_GET[idtipocom]";
-					$res=mysql_query($sqlr,$linkbd);
-					while($row=mysql_fetch_row($res))
+					$res = mysqli_query($linkbd, $sqlr);
+					while($row = mysqli_fetch_row($res))
   					{
-				   		$_POST[idcomp]=$row[0];
-						$_POST[nombre]=$row[1];
-						$_POST[estado]=$row[2];
-						$_POST[codigo]=$row[0];
+				   		$_POST['idcomp']=$row[0];
+						$_POST['nombre']=$row[1];
+						$_POST['estado']=$row[2];
+						$_POST['codigo']=$row[0];
  					}
 		
 				}
@@ -144,28 +150,28 @@
                 </tr>
                 <tr>
                     <td class="saludo1" style="width:8%;">Codigo:</td>
-                    <td style="width:13%;text-align: left"><a onClick="atrasc()" style='cursor:pointer;'><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a>&nbsp;<input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>" style="width:70%;" maxlength="2" readonly/><input type="hidden" value="a" name="atras"><input type="hidden" value="s" name="siguiente" ><input type="hidden" value="<?php echo $_POST[maximo]?>" name="maximo">&nbsp;<a onClick="adelante()" style='cursor:pointer;'><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a></td>
+                    <td style="width:13%;text-align: left"><a onClick="atrasc()" style='cursor:pointer;'><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a>&nbsp;<input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo']?>" style="width:70%;" maxlength="2" readonly/><input type="hidden" value="a" name="atras"><input type="hidden" value="s" name="siguiente" ><input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo">&nbsp;<a onClick="adelante()" style='cursor:pointer;'><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a></td>
                     <td class="saludo1" style="width:8%;">Nombre Categoria:</td>
-                    <td><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre]?>" style="width:80%;" onKeyUp="return tabular(event,this)"/></td>
+                    <td><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre']?>" style="width:80%;" onKeyUp="return tabular(event,this)"/></td>
                 </tr>
                 <tr>
                
                     <td class="saludo1">Activo:</td>
                     <td>
                         <select name="estado" id="estado" style="width:50%;">
-                            <option value="S" <?php if($_POST[estado]=='S') echo "selected" ?>>SI</option>
-                            <option value="N" <?php if($_POST[estado]=='N') echo "selected" ?>>NO</option>
+                            <option value="S" <?php if($_POST['estado']=='S') echo "selected" ?>>SI</option>
+                            <option value="N" <?php if($_POST['estado']=='N') echo "selected" ?>>NO</option>
                         </select>   
                     </td>
                 </tr>               
     		</table>
             <input type="hidden" name="oculto" value="1"/>  
-            <input type="hidden" name="idcomp" value="<?php echo $_POST[idcomp]?>"/> 
+            <input type="hidden" name="idcomp" value="<?php echo $_POST['idcomp']?>"/> 
   			<?php
-				if($_POST[oculto]=="2")
+				if($_POST['oculto']=="2")
 				{
  					$sqlr="UPDATE categoria_compro SET nombre='$_POST[nombre]',estado='$_POST[estado]' WHERE id='$_POST[idcomp]'";
-  					if (!mysql_query($sqlr,$linkbd)){echo "<script>despliegamodalm('visible','3','No se pudo ejecutar la petición');</script>";}
+  					if (!mysqli_query($linkbd, $sqlr)){echo "<script>despliegamodalm('visible','3','No se pudo ejecutar la petición');</script>";}
   					else {echo "<script>despliegamodalm('visible','3','Se ha modificado con Exito el centro de costo');</script>";}
  				}
 			?> 

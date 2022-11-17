@@ -1,32 +1,36 @@
-<?php //V 1000 12/12/16 ?> 
-<!--V 1.0 24/02/2015-->
 <?php
-	require "comun.inc";
-	require "funciones.inc";
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
+	require 'comun.inc';
+	require 'funciones.inc';
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
-	date_default_timezone_set("America/Bogota");
+    date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
-        <script type="text/javascript" src="css/programas.js"></script>
+		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+        <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
-		function crearexcel(){
-			document.form2.action="cont-buscacatalogocuentasexcel.php";
-			document.form2.target="_BLANK";
-			document.form2.submit();
-			document.form2.action="";
-			document.form2.target="";
-		}
+			function crearexcel(){
+				document.form2.action="cont-buscacatalogocuentasexcel.php";
+				document.form2.target="_BLANK";
+				document.form2.submit();
+				document.form2.action="";
+				document.form2.target="";
+			}
 			function verUltimaPos(idcta, filas, filtro)
 			{
 				var scrtop=$('#divdet').scrollTop();
@@ -38,8 +42,7 @@
 				numpag++;
 				location.href="cont-editarplancuenta.php?idtipocom="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
-		</script>
-		<script>
+		
 			function anular(id)
 			{
 				document.form2.cod.value=id;
@@ -94,7 +97,6 @@
 				document.form2.submit();
 			}
         </script>
-		<?php titlepag();?>
 	</head>
 	<body>
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -120,278 +122,278 @@
 				</td>
     		</tr>
         </table>
-         <div id="bgventanamodalm" class="bgventanamodalm">
+        <div id="bgventanamodalm" class="bgventanamodalm">
             <div id="ventanamodalm" class="ventanamodalm">
                 <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
                 </IFRAME>
             </div>
         </div>
         <?php
-			if($_POST[oculto]=="")
+			if($_POST['oculto']=="")
 			{
-				$_POST[scrtop]=$_GET['scrtop'];
-				if($_POST[scrtop]==""){$_POST[scrtop]=0;}
-				$_POST[gidcta]=$_GET['idcta'];
-				if(isset($_GET['filtro'])){$_POST[numero]=$_GET['filtro'];}
+				$_POST['scrtop']=$_GET['scrtop'];
+				if($_POST['scrtop']==""){$_POST['scrtop']=0;}
+				$_POST['gidcta']=$_GET['idcta'];
+				if(isset($_GET['filtro'])){$_POST['numero']=$_GET['filtro'];}
 			}
-			echo"<script>window.onload=function(){ $('#divdet').scrollTop(".$_POST[scrtop].")}</script>";
-			if($_GET[numpag]!="")
+			echo"<script>window.onload=function(){ $('#divdet').scrollTop(".$_POST['scrtop'].")}</script>";
+			if($_GET['numpag']!="")
 			{
-				$oculto=$_POST[oculto];
+				$oculto=$_POST['oculto'];
 				if($oculto!=2)
 				{
-					$_POST[numres]=$_GET[limreg];
-					$_POST[numpos]=$_GET[limreg]*($_GET[numpag]-1);
-					$_POST[nummul]=$_GET[numpag]-1;
+					$_POST['numres']=$_GET['limreg'];
+					$_POST['numpos']=$_GET['limreg']*($_GET['numpag']-1);
+					$_POST['nummul']=$_GET['numpag']-1;
 				}
 			}
-			else{if($_POST[nummul]==""){$_POST[numres]=10;$_POST[numpos]=0;$_POST[nummul]=0;}}
+			else{if($_POST['nummul']==""){$_POST['numres']=10;$_POST['numpos']=0;$_POST['nummul']=0;}}
 		?>
    		<form name="form2" action="cont-cuentas.php" method="post" > 
-   		<?php
-		//	if($_POST[oculto]==""){$_POST[numpos]=0;$_POST[numres]=10;$_POST[nummul]=0;}
-			if($_POST[oculto2]=="")
+   			<?php
+			//if($_POST[oculto]==""){$_POST[numpos]=0;$_POST[numres]=10;$_POST[nummul]=0;}
+			if($_POST['oculto2']=="")
 			{
-				$_POST[oculto2]="0";
-				$_POST[cambioestado]="";
-				$_POST[nocambioestado]="";
+				$_POST['oculto2']="0";
+				$_POST['cambioestado']="";
+				$_POST['nocambioestado']="";
 			}
 			//*****************************************************************
 			
-			if($_POST[cambioestado]!="")
+			if($_POST['cambioestado']!="")
 			{
-				if($_POST[cambioestado]=="1")
+				if($_POST['cambioestado']=="1")
 				{
-					$sqlr="UPDATE cuentas SET estado='S' WHERE cuenta='".$_POST[idestado]."'";
-					mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
+					$sqlr="UPDATE cuentas SET estado='S' WHERE cuenta='".$_POST['idestado']."'";
+					mysqli_fetch_row(mysqli_query($linkbd, $sqlr)); 
 				}
 				else 
 				{
-					$sqlr="UPDATE cuentas SET estado='N' WHERE cuenta='".$_POST[idestado]."'";
-					mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
+					$sqlr="UPDATE cuentas SET estado='N' WHERE cuenta='".$_POST['idestado']."'";
+					mysqli_fetch_row(mysqli_query($linkbd, $sqlr)); 
 				}
 				echo"<script>document.form2.cambioestado.value=''</script>";
 			}
 			//*****************************************************************
-			if($_POST[nocambioestado]!="")
+			if($_POST['nocambioestado']!="")
 			{
-				if($_POST[nocambioestado]=="1"){$_POST[lswitch1][$_POST[idestado]]=1;}
-				else {$_POST[lswitch1][$_POST[idestado]]=0;}
+				if($_POST['nocambioestado']=="1"){$_POST['lswitch1'][$_POST['idestado']]=1;}
+				else {$_POST['lswitch1'][$_POST['idestado']]=0;}
 				echo"<script>document.form2.nocambioestado.value=''</script>";
 			}
-		?> 
+			?> 
   			<table class="inicio">
-    		<tr>
-          		<td colspan="4" class="titulos" >:.Buscar Cuentas </td>
-              	<td class="cerrar" style="width:7%;" ><a onClick="location.href='cont-principal.php'">&nbsp;Cerrar</a></td>
-    		</tr>
-            <tr><td colspan="5" class="titulos2">:&middot; Por Descripcion </td></tr>
-			<tr>
-                <td style="width:4cm;" class="saludo1" >:&middot; Cuenta o Descripci&oacute;n:</td>
-                <td colspan="3">
-                	<input type="search" name="numero" id="numero" value="<?php echo $_POST[numero];?>" style="width:50%;"/>
-                    <input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
-                </td>
-			</tr>
-  		</table>
-        <input type="hidden" name="oculto" id="oculto" value="1" >
-        <input type="hidden" name="ac" id="ac" value="1" >
-        <input type="hidden" name="cod" id="cod" value="1" >
-        <input type="hidden" name="oculto2" id="oculto2" value="<?php echo $_POST[oculto2];?>">
-        <input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST[cambioestado];?>">
-        <input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST[nocambioestado];?>">
-        <input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST[idestado];?>">
-        <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-    	<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-       	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
-        <input type="hidden" name="scrtop" id="scrtop" value="<?php echo $_POST[scrtop];?>"/>
-        <input type="hidden" name="gidcta" id="gidcta" value="<?php echo $_POST[gidcta];?>"/>
-		<div class="subpantallap" style="height:65%; width:99.6%; overflow-x:hidden;" id="divdet">
-		<?php 
-			$ca=$_POST[ac];
-			if ($ca==2)
-			{
-				$sqlr="select count(*) from comprobante_det where  cuenta='$_POST[cod]'";
-				$res=mysql_query($sqlr,$linkbd);
-				$cf =mysql_fetch_row($res);
-				if($cf[0]==0)
+				<tr>
+					<td colspan="4" class="titulos" >:.Buscar Cuentas </td>
+					<td class="cerrar" style="width:7%;" ><a onClick="location.href='cont-principal.php'">&nbsp;Cerrar</a></td>
+				</tr>
+            	<tr><td colspan="5" class="titulos2">:&middot; Por Descripcion </td></tr>
+				<tr>
+					<td style="width:4cm;" class="saludo1" >:&middot; Cuenta o Descripci&oacute;n:</td>
+					<td colspan="3">
+						<input type="search" name="numero" id="numero" value="<?php echo $_POST['numero'];?>" style="width:50%;"/>
+						<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
+					</td>
+				</tr>
+  			</table>
+			<input type="hidden" name="oculto" id="oculto" value="1" >
+			<input type="hidden" name="ac" id="ac" value="1" >
+			<input type="hidden" name="cod" id="cod" value="1" >
+			<input type="hidden" name="oculto2" id="oculto2" value="<?php echo $_POST['oculto2'];?>">
+			<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado'];?>">
+			<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>">
+			<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado'];?>">
+			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
+			<input type="hidden" name="scrtop" id="scrtop" value="<?php echo $_POST['scrtop'];?>"/>
+			<input type="hidden" name="gidcta" id="gidcta" value="<?php echo $_POST['gidcta'];?>"/>
+			<div class="subpantallap" style="height:65%; width:99.6%; overflow-x:hidden;" id="divdet">
+				<?php 
+				$ca=$_POST['ac'];
+				if ($ca==2)
 				{
-					$sqlr="delete from cuentas  where cuenta='$_POST[cod]' ";
-					$cont=0;
-					$resp=mysql_query($sqlr,$linkbd);
-					if (!$resp) 
-					{	
-						echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
-						//$e =mysql_error($respquery);
-						echo "Ocurri� el siguiente problema:<br>";
-						echo "<pre>";
-						echo "</pre></center></td></tr></table>";
+					$sqlr="select count(*) from comprobante_det where  cuenta='$_POST[cod]'";
+					$res = mysqli_query($linkbd, $sqlr);
+					$cf = mysqli_fetch_row($res);
+					if($cf[0]==0)
+					{
+						$sqlr="delete from cuentas  where cuenta='$_POST[cod]' ";
+						$cont=0;
+						$resp=mysqli_query($linkbd, $sqlr);
+						if (!$resp) 
+						{	
+							echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
+							//$e =mysql_error($respquery);
+							echo "Ocurri� el siguiente problema:<br>";
+							echo "<pre>";
+							echo "</pre></center></td></tr></table>";
+						}
+						else
+						{
+							$ntr = mysqli_affected_rows($linkbd);
+							if ($ntr==0){echo "<script>despliegamodalm('visible','2','No se puede anular la cuenta por ser de tipo Mayor');</script>";}
+						}
+					}
+					else{echo "<script>despliegamodalm('visible','2','No se puede anular, la cuenta tiene movimientos contables anteriores');</script>";}
+				}   
+				$oculto=$_POST['oculto'];
+				//if($oculto!="")
+				{
+					$cond="";
+					if ($_POST['numero']!=""){$cond="WHERE concat_ws(' ', cuenta, nombre) LIKE '%$_POST[numero]%'";}
+					$sqlr="SELECT DISTINCT * FROM cuentas $cond";
+					$resp = mysqli_query($linkbd, $sqlr);		
+					$_POST['numtop']=mysqli_num_rows($resp);
+					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
+					$cond2="";
+					if ($_POST['numres']!="-1"){$cond2="LIMIT $_POST[numpos], $_POST[numres]";}
+					$sqlr="SELECT DISTINCT * FROM cuentas $cond ORDER BY cuenta $cond2";
+					$resp = mysqli_query($linkbd, $sqlr);		
+					$numcontrol=$_POST['nummul']+1;
+					if(($nuncilumnas==$numcontrol)||($_POST['numres']=="-1"))
+					{
+						$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
+						$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
+					}
+					else 
+					{
+						$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
+						$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
+					}
+					if($_POST['numpos']==0)
+					{
+						$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
+						$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
 					}
 					else
 					{
-						$ntr = mysql_affected_rows();
-						if ($ntr==0){echo "<script>despliegamodalm('visible','2','No se puede anular la cuenta por ser de tipo Mayor');</script>";}
+						$imagenback="<img src='imagenes/back01.png' style='width:17px' title='Anterior' onClick='numanterior();'>";
+						$imagensback="<img src='imagenes/skip_back01.png' style='width:16px' title='Inicio' onClick='saltocol(\"1\")'>";
 					}
-				}
-				else{echo "<script>despliegamodalm('visible','2','No se puede anular, la cuenta tiene movimientos contables anteriores');</script>";}
-			}   
-			$oculto=$_POST['oculto'];
-			//if($oculto!="")
-			{
-				$cond="";
-				if ($_POST[numero]!=""){$cond="WHERE concat_ws(' ', cuenta, nombre) LIKE '%$_POST[numero]%'";}
-				$sqlr="SELECT DISTINCT * FROM cuentas $cond";
-				$resp = mysql_query($sqlr,$linkbd);		
-				$_POST[numtop]=mysql_num_rows($resp);
-				$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
-				$cond2="";
-				if ($_POST[numres]!="-1"){$cond2="LIMIT $_POST[numpos], $_POST[numres]";}
-				$sqlr="SELECT DISTINCT * FROM cuentas $cond ORDER BY cuenta $cond2";
-				$resp = mysql_query($sqlr,$linkbd);		
-				$numcontrol=$_POST[nummul]+1;
-				if(($nuncilumnas==$numcontrol)||($_POST[numres]=="-1"))
-				{
-					$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
-					$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
-				}
-				else 
-				{
-					$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
-					$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
-				}
-				if($_POST[numpos]==0)
-				{
-					$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
-					$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
-				}
-				else
-				{
-					$imagenback="<img src='imagenes/back01.png' style='width:17px' title='Anterior' onClick='numanterior();'>";
-					$imagensback="<img src='imagenes/skip_back01.png' style='width:16px' title='Inicio' onClick='saltocol(\"1\")'>";
-				}
-				$ntips1=7;
-				$ntips2=8;
-				if($_SESSION["prdesactivar"]!=1){$ntips1=$ntips1-1;$ntips2=$ntips2-1;}
-				if($_SESSION["preditar"]!=1){$ntips1=$ntips1-1;$ntips2=$ntips2-1;}
-				if($_SESSION["preliminar"]!=1){$ntips1=$ntips1-1;$ntips2=$ntips2-1;}
-				echo "
-				<table class='inicio'>
-					<tr>
-						<td colspan='$ntips1' class='titulos'>:.Resultados Busqueda </td>
-						<td class='submenu'>
-							<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-								<option value='10'"; if ($_POST[renumres]=='10'){echo 'selected';} echo ">10</option>
-								<option value='20'"; if ($_POST[renumres]=='20'){echo 'selected';} echo ">20</option>
-								<option value='30'"; if ($_POST[renumres]=='30'){echo 'selected';} echo ">30</option>
-								<option value='50'"; if ($_POST[renumres]=='50'){echo 'selected';} echo ">50</option>
-								<option value='100'"; if ($_POST[renumres]=='100'){echo 'selected';} echo ">100</option>
-								<option value='-1'"; if ($_POST[renumres]=='-1'){echo 'selected';} echo ">Todos</option>
-							</select>
-						</td>
-					</tr>
-					<tr><td colspan='$ntips2'>Grupos Encontrados: $_POST[numtop]</td></tr>
-					<tr>
+					$ntips1=7;
+					$ntips2=8;
+					if($_SESSION["prdesactivar"]!=1){$ntips1=$ntips1-1;$ntips2=$ntips2-1;}
+					if($_SESSION["preditar"]!=1){$ntips1=$ntips1-1;$ntips2=$ntips2-1;}
+					if($_SESSION["preliminar"]!=1){$ntips1=$ntips1-1;$ntips2=$ntips2-1;}
+					echo "
+					<table class='inicio'>
+						<tr>
+							<td colspan='$ntips1' class='titulos'>:.Resultados Busqueda </td>
+							<td class='submenu'>
+								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
+									<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
+									<option value='20'"; if ($_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
+									<option value='30'"; if ($_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
+									<option value='50'"; if ($_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
+									<option value='100'"; if ($_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
+									<option value='-1'"; if ($_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
+								</select>
+							</td>
+						</tr>
+						<tr><td colspan='$ntips2'>Grupos Encontrados: $_POST[numtop]</td></tr>
+						<tr>
 						<td class='titulos2' style='width:5%;'>Item</td>
 						<td class='titulos2' style='width:12%;'>Cuenta </td>
 						<td class='titulos2'>Descripcion</td>
 						<td class='titulos2' style='width:15%;'>Tipo</td>";
-				if($_SESSION["prdesactivar"]==1){echo"<td class='titulos2' colspan='2' style='width:6%;' >Estado</td>";}	
-				else {echo"<td class='titulos2' style='width:6%;' >Estado</td>";}
-				if($_SESSION["preditar"]==1){echo"<td class='titulos2' style='width:4%;'>Editar</td>";}
-				if($_SESSION["preliminar"]==1){echo"<td class='titulos2' style='width:4%;' >Eliminar</td>";}
-				echo"</tr>";		
-				$co='saludo1a';
-				$co2='saludo2';	
-				$i=1;
-				$filas=1;
-				while ($r =mysql_fetch_row($resp)) 
-				{
-					$con2=$i+ $_POST[numpos];
-					if($r[6]=='S'){$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";$_POST[lswitch1][$r[0]]=0;}
-					else{$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";;$_POST[lswitch1][$r[0]]=1;}
-					if($_POST[gidcta]!="")
+					if($_SESSION["prdesactivar"]==1){echo"<td class='titulos2' colspan='2' style='width:6%;' >Estado</td>";}	
+					else {echo"<td class='titulos2' style='width:6%;' >Estado</td>";}
+					if($_SESSION["preditar"]==1){echo"<td class='titulos2' style='width:4%;'>Editar</td>";}
+					if($_SESSION["preliminar"]==1){echo"<td class='titulos2' style='width:4%;' >Eliminar</td>";}
+					echo"</tr>";		
+					$co='saludo1a';
+					$co2='saludo2';	
+					$i=1;
+					$filas=1;
+					while ($r =mysqli_fetch_row($resp)) 
 					{
-						if($_POST[gidcta]==$r[0]){$estilo='background-color:yellow';}
-						else{$estilo="";}
+						$con2=$i+ $_POST['numpos'];
+						if($r[6]=='S'){$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";$_POST['lswitch1'][$r[0]]=0;}
+						else{$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";;$_POST['lswitch1'][$r[0]]=1;}
+						if($_POST['gidcta']!="")
+						{
+							if($_POST['gidcta']==$r[0]){$estilo='background-color:yellow';}
+							else{$estilo="";}
+						}
+						else{$estilo="";}	
+						$idcta="'$r[0]'";
+						$numfil="'$filas'";
+						$filtro="'$_POST[numero]'";
+						if($_SESSION["preditar"]==1)
+						{
+							echo"<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+							onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >";
+						}
+						else
+						{
+							echo"<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+							onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo' >";
+						}
+						echo"
+						<td>$con2</td>
+						<td>$r[0]</td>
+						<td>$r[1]</td>
+						<td>$r[5]</td>
+						<td style='text-align:center;'><img $imgsem style='width:20px'/></td>";
+						if($_SESSION["prdesactivar"]==1)
+						{
+							echo"<td style='text-align:center;'><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$r[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$r[0]\",\"".$_POST['lswitch1'][$r[0]]."\")' /></td>";
+						}
+						if($_SESSION["preditar"]==1)
+						{
+							echo"
+							<td style='text-align:center;'>
+								<a onClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='cursor:pointer;'>
+									<img src='imagenes/b_edit.png' style='width:18px' title='Editar'>
+								</a>
+							</td>";
+						}
+						if($_SESSION["preliminar"]==1)
+						{
+							echo"<td style='text-align:center;'><a onClick=anular(id=$r[0])><img src='imagenes/anular.png' style='width:22px;cursor:pointer;' title='Eliminar'></a></td>";
+						}
+						echo "</tr>";
+						$aux=$co;
+						$co=$co2;
+						$co2=$aux;
+						$i=1+$i;
+						$filas++;
 					}
-					else{$estilo="";}	
-					$idcta="'$r[0]'";
-					$numfil="'$filas'";
-					$filtro="'$_POST[numero]'";
-					if($_SESSION["preditar"]==1)
+					if ($_POST['numtop']==0)
 					{
-						echo"<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-		onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >";
-					}
-					else
-					{
-						echo"<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-		onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo' >";
+						echo "
+						<table class='inicio'>
+							<tr>
+								<td class='saludo1' style='text-align:center;width:100%'><img src='imagenes\alert.png' style='width:25px'>No hay coincidencias en la b&uacute;squeda $tibusqueda<img src='imagenes\alert.png' style='width:25px'></td>
+							</tr>
+						</table>";
 					}
 					echo"
-					<td>$con2</td>
-					<td>$r[0]</td>
-					<td>$r[1]</td>
-					<td>$r[5]</td>
-					<td style='text-align:center;'><img $imgsem style='width:20px'/></td>";
-					if($_SESSION["prdesactivar"]==1)
-					{
-					echo"<td style='text-align:center;'><input type='range' name='lswitch1[]' value='".$_POST[lswitch1][$r[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$r[0]\",\"".$_POST[lswitch1][$r[0]]."\")' /></td>";
-					}
-					if($_SESSION["preditar"]==1)
-					{
-						echo"
-						<td style='text-align:center;'>
-							<a onClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='cursor:pointer;'>
-								<img src='imagenes/b_edit.png' style='width:18px' title='Editar'>
-							</a>
-						</td>";
-					}
-					if($_SESSION["preliminar"]==1)
-					{
-					echo"<td style='text-align:center;'><a onClick=anular(id=$r[0])><img src='imagenes/anular.png' style='width:22px;cursor:pointer;' title='Eliminar'></a></td>";
-					}
-					echo "</tr>";
-					$aux=$co;
-					$co=$co2;
-					$co2=$aux;
-					$i=1+$i;
-					$filas++;
-				}
-				if ($_POST[numtop]==0)
-				{
-					echo "
-					<table class='inicio'>
-						<tr>
-							<td class='saludo1' style='text-align:center;width:100%'><img src='imagenes\alert.png' style='width:25px'>No hay coincidencias en la b&uacute;squeda $tibusqueda<img src='imagenes\alert.png' style='width:25px'></td>
-						</tr>
-					</table>";
-				}
-				echo"
 						</table>
 						<table class='inicio'>
 							<tr>
 								<td style='text-align:center;'>
 									<a>$imagensback</a>&nbsp;
 									<a>$imagenback</a>&nbsp;&nbsp;";
-					if($nuncilumnas<=9){$numfin=$nuncilumnas;}
-					else{$numfin=9;}
-					for($xx = 1; $xx <= $numfin; $xx++)
-					{
-						if($numcontrol<=9){$numx=$xx;}
-						else{$numx=$xx+($numcontrol-9);}
-						if($numcontrol==$numx){echo"<a  onClick='saltocol(\"$numx\")'; style='color:#24D915;cursor:pointer;'> $numx </a>";}
-						else {echo"<a onClick='saltocol(\"$numx\")'; style='color:#000000;cursor:pointer;'> $numx </a>";}
-					}
-					echo"			&nbsp;&nbsp;<a>$imagenforward</a>
+									if($nuncilumnas<=9){$numfin=$nuncilumnas;}
+									else{$numfin=9;}
+									for($xx = 1; $xx <= $numfin; $xx++)
+									{
+										if($numcontrol<=9){$numx=$xx;}
+										else{$numx=$xx+($numcontrol-9);}
+										if($numcontrol==$numx){echo"<a  onClick='saltocol(\"$numx\")'; style='color:#24D915;cursor:pointer;'> $numx </a>";}
+										else {echo"<a onClick='saltocol(\"$numx\")'; style='color:#000000;cursor:pointer;'> $numx </a>";}
+									}
+									echo"&nbsp;&nbsp;<a>$imagenforward</a>
 									&nbsp;<a>$imagensforward</a>
 								</td>
 							</tr>
 						</table>";
-			}
-			?>
+				}
+				?>
 			</div>
-            <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
+            <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
 		</form>
 	</body>
 </html>

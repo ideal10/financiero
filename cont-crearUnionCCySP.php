@@ -1,37 +1,39 @@
 <?php
     header("Cache-control: no-cache, no-store, must-revalidate");
-    header("Content-Type: text/html;charset=utf8");
-    require "comun.inc";
-    require "funciones.inc";
+	header("Content-Type: text/html;charset=utf8");
+
+	require 'comun.inc';
+	require 'funciones.inc';
     require 'funcionesSP.inc.php';
-    session_start();
-    $linkbd = conectar_v7();
-    $linkbd -> set_charset("utf8");
-    cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
+	session_start();
     date_default_timezone_set("America/Bogota");
 ?>
 
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
-    <link href="css/css2n.css" rel="stylesheet" type="text/css"/>
-    <link href="css/css3n.css" rel="stylesheet" type="text/css"/>
-    <link href="css/css4.css" rel="stylesheet" type="text/css"/>
-    <link href="css/cssSP.css" rel="stylesheet" type="text/css"/>
-    <script type="text/javascript" src="css/programas.js"></script>
-    <script type="text/javascript" src="css/calendario.js"></script>
-    <script type="text/javascript" src="css/sweetalert.js"></script>
-    <script type="text/javascript" src="css/sweetalert.min.js"></script>
-    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
-    <link href="css/sweetalert.css" rel="stylesheet" type="text/css" />
-    <?php titlepag();?>
+<html lang="es">
+    <head>
+        <meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
+        <link href="css/css2n.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+        <link href="css/css3n.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+        <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+        <link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+        <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+        <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+        <script type="text/javascript" src="css/sweetalert.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+        <script type="text/javascript" src="css/sweetalert.min.js"></script>
+        <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+        <link href="css/sweetalert.css" rel="stylesheet" type="text/css" />
 
-    <script>
-        function despliegamodal2(_valor, _table)
+        <script>
+            function despliegamodal2(_valor, _table)
 			{
                 document.getElementById('bgventanamodal2').style.visibility = _valor;
                 var cliente = document.getElementById('cliente').value;

@@ -1,23 +1,29 @@
-<?php
-	require "comun.inc";
-	require "funciones.inc";
+<?php	
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
+	require 'comun.inc';
+	require 'funciones.inc';
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
-	date_default_timezone_set("America/Bogota");
+    date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Contabilidad</title>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
-        <link href="css/css3.css" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/programas.js"></script>
-        <script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
-        <script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js"></script>
+		<link href="favicon.ico" rel="shortcut icon"/>
+        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
         	function guardar()
 			{
@@ -68,7 +74,6 @@
 			}
 			function valcodigo(){document.form2.oculto.value="8";document.form2.submit();}
         </script>
-        <?php titlepag();?>
 	</head>
 	<body>
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -102,22 +107,22 @@
                 <tr>
 				<?php
 				$sql="select count(*) FROM categoria_compro";
-				$res=mysql_query($sql,$linkbd);
-				$row=mysql_fetch_row($res);
+				$res = mysqli_query($linkbd, $sql);
+				$row = mysqli_fetch_row($res);
 				$codigo=$row[0];
-				$_POST[codigo]=$row[0]+1;
+				$_POST['codigo']=$row[0]+1;
 				?>
                     <td class="saludo1" style="width:8%;">.: Codigo:</td>
-                    <td style="width:13%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>" style="width:98%;text-align:left" onKeyUp="return tabular(event,this)" readonly /></td>
+                    <td style="width:13%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo']?>" style="width:98%;text-align:left" onKeyUp="return tabular(event,this)" readonly /></td>
                     <td class="saludo1" style="width:15%;">.: Nombre Categoria:</td>
-                    <td><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre]?>" style="width:80%;" onKeyUp="return tabular(event,this)"/></td>
+                    <td><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre']?>" style="width:80%;" onKeyUp="return tabular(event,this)"/></td>
                 </tr>
                 <tr>
                     <td class="saludo1">.: Activo:</td>
                     <td>
                         <select name="estado" id="estado" style="width:50%;">
-                            <option value="S" <?php if ($_POST[estado]=="S"){echo "selected";}?>>SI</option>
-                            <option value="N" <?php if ($_POST[estado]=="N"){echo "selected";}?>>NO</option>
+                            <option value="S" <?php if ($_POST['estado']=="S"){echo "selected";}?>>SI</option>
+                            <option value="N" <?php if ($_POST['estado']=="N"){echo "selected";}?>>NO</option>
                         </select>   
                  </td>
                 </tr>  
@@ -127,10 +132,10 @@
   			<?php
 			
 
-				if($_POST[oculto]=="2")
+				if($_POST['oculto']=="2")
 				{
 					$sqlr="INSERT INTO categoria_compro (nombre,estado)VALUES ('$_POST[nombre]','$_POST[estado]')";
-					if (!mysql_query($sqlr,$linkbd)){echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petici�n');</script>";}
+					if (!mysqli_query($linkbd, $sqlr)){echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petici�n');</script>";}
 					else {echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";}
 				}
 			?>

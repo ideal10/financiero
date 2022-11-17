@@ -1,25 +1,29 @@
-<?php //V 1000 12/12/16 ?> 
-<!--V 1.0 24/02/2015-->
 <?php
-	require "comun.inc";
-	require "funciones.inc";
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
+	require 'comun.inc';
+	require 'funciones.inc';
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
-	date_default_timezone_set("America/Bogota");
+    date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/programas.js"></script>
-        <script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
-        <script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js"></script>
+        <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+        <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+        <script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			function buscacta(e){if (document.form2.cuenta.value!=""){document.form2.bc.value='1';document.form2.submit();}}
 			function guardar()
@@ -76,7 +80,6 @@
 				}
 			}
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -110,37 +113,37 @@
                 </tr>
                 <tr>
                     <td class="saludo1" style="width:10%;">.: Cuenta:</td>
-                    <td style="width:10%;"><input type="text" name="cuenta" id="cuenta" value="<?php echo $_POST[cuenta]?>" style="width:98%;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  onBlur="buscacta(event)"/><input type="hidden" value="0" name="bc"/></td>
+                    <td style="width:10%;"><input type="text" name="cuenta" id="cuenta" value="<?php echo $_POST['cuenta']?>" style="width:98%;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  onBlur="buscacta(event)"/><input type="hidden" value="0" name="bc"/></td>
                     <td class="saludo1" style="width:13%;">.: Descripci&oacuten:</td>
-                    <td colspan="6"><input type="text" name="descripcion" id="descripcion" value="<?php echo $_POST[descripcion]?>" style="width:70%;" onKeyUp="return tabular(event,this)"/></td>
+                    <td colspan="6"><input type="text" name="descripcion" id="descripcion" value="<?php echo $_POST['descripcion']?>" style="width:70%;" onKeyUp="return tabular(event,this)"/></td>
                 </tr>
                 <tr>
                     <td class="saludo1">.: Naturaleza:</td>	
                     <td>
                         <select name="naturaleza" id="natualeza" style="width:98%;">
-                            <option value="CREDITO" <?php if ($_POST[naturaleza]=="CREDITO"){echo "selected";}?>>CREDITO</option>
-                            <option value="DEBITO" <?php if ($_POST[naturaleza]=="DEBITO"){echo "selected";}?>>DEBITO</option>
+                            <option value="CREDITO" <?php if ($_POST['naturaleza']=="CREDITO"){echo "selected";}?>>CREDITO</option>
+                            <option value="DEBITO" <?php if ($_POST['naturaleza']=="DEBITO"){echo "selected";}?>>DEBITO</option>
                         </select> 
                     </td>
                     <td class="saludo1">.: Centro de Costo:</td>
                     <td style="width:6%;">
                         <select name="cc" id="cc" style="width:95%;">
-                            <option value="S" <?php if ($_POST[cc]=="S"){echo "selected";}?>>SI</option>
-                            <option value="N" <?php if ($_POST[cc]=="N"){echo "selected";}?>>NO</option>
+                            <option value="S" <?php if ($_POST['cc']=="S"){echo "selected";}?>>SI</option>
+                            <option value="N" <?php if ($_POST['cc']=="N"){echo "selected";}?>>NO</option>
                         </select> 
                     </td>
                     <td class="saludo1" style="width:8%;">.: Tercero:</td>
                     <td style="width:6%;">
                         <select name="tercero" id="tercero" style="width:95%;">
-                            <option value="S" <?php if ($_POST[tercero]=="S"){echo "selected";}?>>SI</option>
-                            <option value="N" <?php if ($_POST[tercero]=="N"){echo "selected";}?>>NO</option>
+                            <option value="S" <?php if ($_POST['tercero']=="S"){echo "selected";}?>>SI</option>
+                            <option value="N" <?php if ($_POST['tercero']=="N"){echo "selected";}?>>NO</option>
                         </select>  
                     </td> 
                     <td class="saludo1" style="width:8%;">.: Tipo:</td>
                     <td>
                         <select name="tipo" id="tipo" disabled style="width:30%;">
-                        	<option value="Mayor" <?php if ($_POST[tipo]=="Mayor"){echo "selected";}?>>Mayor</option>
-                            <option value="Auxiliar" <?php if ($_POST[tipo]=="Auxiliar"){echo "selected";}?>>Auxiliar</option>
+                        	<option value="Mayor" <?php if ($_POST['tipo']=="Mayor"){echo "selected";}?>>Mayor</option>
+                            <option value="Auxiliar" <?php if ($_POST['tipo']=="Auxiliar"){echo "selected";}?>>Auxiliar</option>
                         </select> 
                         <input type="hidden" name="oculto" id="oculto" value="1"/>   
                         <input type="hidden" name="otipo" value=""/> 
@@ -155,16 +158,15 @@
 			$otipo=$_POST['otipo'];
 			$occ=$_POST['occ'];
 			$otercero=$_POST['otercero'];
-			if($_POST[oculto]==2)
+			if($_POST['oculto']==2)
 			{
 				$sqlr="INSERT INTO cuentasnicsp (cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado) VALUES ('$_POST[cuenta]','$_POST[descripcion]', '$_POST[naturaleza]','$occ','$otercero','$otipo','S')";
-  				if (!mysql_query($sqlr,$linkbd)) {echo "<script>despliegamodalm('visible','1','No se pudo ejecutar la petici�n');</script>";}
+  				if (!mysqli_query($linkbd, $sqlr)) {echo "<script>despliegamodalm('visible','1','No se pudo ejecutar la petici�n');</script>";}
 				else {echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";}
 			}
-			if($_POST[bc]=='1')
+			if($_POST['bc']=='1')
 			{
-				
-			  	$nresul=existecuentanicsp($_POST[cuenta]);
+			  	$nresul=existecuentanicsp($_POST['cuenta']);
 			  	if($nresul!='')
 			   	{		  
   			  	echo"
@@ -177,10 +179,10 @@
 			  	}
 			 	else
 				{	
-					$cant=strlen($_POST[cuenta]);
+					$cant=strlen($_POST['cuenta']);
 					$sql="SELECT digitos,posiciones FROM nivelesctasing WHERE estado='S' AND  posiciones=$cant";
-					$res=mysql_query($sql,$linkbd);
-					$numreg=mysql_num_rows($res);
+					$res=mysqli_query($linkbd, $sql);
+					$numreg=mysqli_num_rows($res);
 					if($numreg==0){
 						echo"
 								<script>
@@ -192,14 +194,14 @@
 			 			if($cant>1)
 			 			{
 							$sqlr="select *from nivelesctasing where posiciones=$cant";
-			  				$res=mysql_query($sqlr,$linkbd);
-			  				$con=mysql_fetch_row($res);
-							$ncuen=substr($_POST[cuenta],'0',$cant-$con[1]);
-							$digito=substr($_POST[cuenta],0,1);
+			  				$res=mysqli_query($linkbd, $sqlr);
+			  				$con=mysqli_fetch_row($res);
+							$ncuen=substr($_POST['cuenta'],'0',$cant-$con[1]);
+							$digito=substr($_POST['cuenta'],0,1);
 							$resultado=existecuentanicsp($ncuen);
 							$sqlrr="select max(posiciones) from nivelesctasing";
-							$resr=mysql_query($sqlrr,$linkbd);
-							$r=mysql_fetch_row($resr);
+							$resr=mysqli_query($linkbd, $sqlrr);
+							$r=mysqli_fetch_row($resr);
 							$maxposiciones=$r[0];
 							if($resultado!='')
 							{

@@ -1,13 +1,16 @@
-<?php //V 1000 12/12/16 ?> 
-<!--V 1.0 24/02/2015-->
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
+	require 'comun.inc';
+	require 'funciones.inc';
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
-	date_default_timezone_set("America/Bogota");
+    date_default_timezone_set("America/Bogota");
+
 	$scroll=$_GET['scrtop'];
 	$totreg=$_GET['totreg'];
 	$idcta=$_GET['idcta'];
@@ -15,16 +18,18 @@
 	$filtro="'".$_GET['filtro']."'";
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Contabilidad</title>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/programas.js"></script>
-        <script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
-	  	<script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js"></script>
+		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+        <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			function guardar(){
 				var validacion01=document.getElementById('descripcion').value;
@@ -69,45 +74,43 @@
 						break;
 				}
 			}
-    	</script>
-<script>
-	function adelante(scrtop, numpag, limreg, filtro, totreg, next){
-		if(parseFloat(document.form2.idcomp.value)<parseFloat(document.form2.maximo.value)){
-			document.getElementById('oculto').value='1';
-			document.getElementById('cuenta').value=next;
-			document.getElementById('idcomp').value=next;
-			var idcta=document.getElementById('cuenta').value;
-			totreg++;
-			document.form2.action="cont-editarplancuentanicsp.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&totreg="+totreg+"&filtro="+filtro;
-			document.form2.submit();
-		}
-	}
+    	
+			function adelante(scrtop, numpag, limreg, filtro, totreg, next){
+				if(parseFloat(document.form2.idcomp.value)<parseFloat(document.form2.maximo.value)){
+					document.getElementById('oculto').value='1';
+					document.getElementById('cuenta').value=next;
+					document.getElementById('idcomp').value=next;
+					var idcta=document.getElementById('cuenta').value;
+					totreg++;
+					document.form2.action="cont-editarplancuentanicsp.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&totreg="+totreg+"&filtro="+filtro;
+					document.form2.submit();
+				}
+			}
 
-	function atrasc(scrtop, numpag, limreg, filtro, totreg, prev){
-		if(document.form2.cuenta.value>1){
-			document.getElementById('oculto').value='1';
-			document.getElementById('cuenta').value=prev;
-			document.getElementById('idcomp').value=prev;
-			var idcta=document.getElementById('cuenta').value;
-			totreg--;
-			document.form2.action="cont-editarplancuentanicsp.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&totreg="+totreg+"&filtro="+filtro;
-			document.form2.submit();
- 		}
-	}
+			function atrasc(scrtop, numpag, limreg, filtro, totreg, prev){
+				if(document.form2.cuenta.value>1){
+					document.getElementById('oculto').value='1';
+					document.getElementById('cuenta').value=prev;
+					document.getElementById('idcomp').value=prev;
+					var idcta=document.getElementById('cuenta').value;
+					totreg--;
+					document.form2.action="cont-editarplancuentanicsp.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&totreg="+totreg+"&filtro="+filtro;
+					document.form2.submit();
+				}
+			}
 
-	function iratras(scrtop, numpag, limreg, filtro){
-		var idcta=document.getElementById('cuenta').value;
-		location.href="cont-cuentasnicsp.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
-	}
-</script>
-		<?php titlepag();?>
+			function iratras(scrtop, numpag, limreg, filtro){
+				var idcta=document.getElementById('cuenta').value;
+				location.href="cont-cuentasnicsp.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+			}
+		</script>
 	</head>
 	<body>
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <?php
-		$numpag=$_GET[numpag];
-		$limreg=$_GET[limreg];
+		$numpag=$_GET['numpag'];
+		$limreg=$_GET['limreg'];
 		$scrtop=26*$totreg;
 		?>
         <table>
@@ -138,45 +141,45 @@
         </div>
         <form name="form2" method="post" action="">
         	<?php
-			if ($_GET[idtipocom]!=""){echo "<script>document.getElementById('codrec').value=$_GET[idtipocom];</script>";}
+			if ($_GET['idtipocom']!=""){echo "<script>document.getElementById('codrec').value=$_GET[idtipocom];</script>";}
 			$sqlr="select * from  cuentasnicsp ORDER BY cuenta DESC";
-			$res=mysql_query($sqlr,$linkbd);
-			$r=mysql_fetch_row($res);
-			$_POST[maximo]=$r[0];
-			if($_POST[oculto]=="")
+			$res=mysqli_query($linkbd, $sqlr);
+			$r=mysqli_fetch_row($res);
+			$_POST['maximo']=$r[0];
+			if($_POST['oculto']=="")
 			{
-				if ($_POST[codrec]!="" || $_GET[idtipocom]!="")
+				if ($_POST['codrec']!="" || $_GET['idtipocom']!="")
 				{
-					if($_POST[codrec]!=""){$sqlr="select *from cuentasnicsp where cuenta='$_POST[codrec]'";}
+					if($_POST['codrec']!=""){$sqlr="select *from cuentasnicsp where cuenta='$_POST[codrec]'";}
 					else{$sqlr="select *from cuentasnicsp where cuenta ='$_GET[idtipocom]'";}
 				}
 				else{$sqlr="select * from  cuentasnicsp ORDER BY cuenta DESC";}
-				$res=mysql_query($sqlr,$linkbd);
-				$row=mysql_fetch_row($res);
-			   	$_POST[idcomp]=$row[0];
-			   	$_POST[cuenta]=$row[0];
+				$res=mysqli_query($linkbd, $sqlr);
+				$row=mysqli_fetch_row($res);
+			   	$_POST['idcomp']=$row[0];
+			   	$_POST['cuenta']=$row[0];
 			}
-			if($_POST[oculto]!="2"){
+			if($_POST['oculto']!="2"){
 				$sqlr="select * from cuentasnicsp where cuenta ='$_POST[idcomp]'";
-				$res=mysql_query($sqlr,$linkbd);
-				while($row=mysql_fetch_row($res))
+				$res=mysqli_query($linkbd, $sqlr);
+				while($row=mysqli_fetch_row($res))
 				{
-				   $_POST[idcomp]=$row[0];
-				   $_POST[cuenta]=$row[0];
-				   $_POST[descripcion]=$row[1];
-				   $_POST[naturaleza]=$row[2];
-				   $_POST[estado]=$row[6];	
+				   $_POST['idcomp']=$row[0];
+				   $_POST['cuenta']=$row[0];
+				   $_POST['descripcion']=$row[1];
+				   $_POST['naturaleza']=$row[2];
+				   $_POST['estado']=$row[6];	
 				}
 			}
 			//NEXT
 			$sqln="select *from cuentasnicsp where cuenta > '$_POST[idcomp]' ORDER BY cuenta ASC LIMIT 1";
-			$resn=mysql_query($sqln,$linkbd);
-			$row=mysql_fetch_row($resn);
+			$resn=mysqli_query($linkbd, $sqln);
+			$row=mysqli_fetch_row($resn);
 			$next=$row[0];
 			//PREV
 			$sqlp="select *from cuentasnicsp where cuenta < '$_POST[idcomp]' ORDER BY cuenta DESC LIMIT 1";
-			$resp=mysql_query($sqlp,$linkbd);
-			$row=mysql_fetch_row($resp);
+			$resp=mysqli_query($linkbd, $sqlp);
+			$row=mysqli_fetch_row($resp);
 			$prev=$row[0];
        	 	?>
             <table class="inicio" align="center" >
@@ -188,18 +191,18 @@
                     <td class="saludo1" style="width:7%;">Cuenta:</td>
                     <td style="width:9%;">
 	        	    	<a onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $totreg; ?>, <?php echo $prev; ?>)" style='cursor:pointer;'><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
-                    	<input type="text" name="cuenta" id="cuenta" value="<?php echo $_POST[cuenta]?>" style="width:50%;" readonly/>
+                    	<input type="text" name="cuenta" id="cuenta" value="<?php echo $_POST['cuenta']?>" style="width:50%;" readonly/>
 	    	            <a onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $totreg; ?>, <?php echo $next; ?>)" style='cursor:pointer;'><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
-						<input type="hidden" value="<?php echo $_POST[maximo]?>" name="maximo">
-						<input type="hidden" value="<?php echo $_POST[codrec]?>" name="codrec" id="codrec">
+						<input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo">
+						<input type="hidden" value="<?php echo $_POST['codrec']?>" name="codrec" id="codrec">
                    	</td>
                     <td class="saludo1" style="width:7%;">Descripci&oacute;n:</td>
-                    <td style="width:40%;"><input type="text" name="descripcion" id="descripcion" value="<?php echo $_POST[descripcion]?>" style="width:98%;" onKeyUp="return tabular(event,this)"/></td>		 
+                    <td style="width:40%;"><input type="text" name="descripcion" id="descripcion" value="<?php echo $_POST['descripcion']?>" style="width:98%;" onKeyUp="return tabular(event,this)"/></td>		 
                     <td class="saludo1" style="width:7%;">Naturaleza:</td>
                     <td style="width:10%;">
                         <select name="naturaleza" id="natualeza" style="width:98%;" >
-                            <option value="CREDITO"<?php if($_POST[naturaleza]=='CREDITO') echo "selected" ?>>CREDITO</option>
-                            <option value="DEBITO"<?php if($_POST[naturaleza]=='DEBITO') echo "selected" ?>>DEBITO</option>
+                            <option value="CREDITO"<?php if($_POST['naturaleza']=='CREDITO') echo "selected" ?>>CREDITO</option>
+                            <option value="DEBITO"<?php if($_POST['naturaleza']=='DEBITO') echo "selected" ?>>DEBITO</option>
                         </select>   
                     </td>
                     <td class="saludo1" style="width:7%;">Estado:</td>
@@ -209,14 +212,14 @@
 							{
 								echo"
                     				<select name='estado' id='estado' >
-                        				<option value='S' "; if ($_POST[estado]=="S"){echo "selected";} echo">SI</option>
-                            			<option value='N' "; if ($_POST[estado]=="N"){echo "selected";} echo">NO</option>
+                        				<option value='S' "; if ($_POST['estado']=="S"){echo "selected";} echo">SI</option>
+                            			<option value='N' "; if ($_POST['estado']=="N"){echo "selected";} echo">NO</option>
                         			</select>";
 							}
 							else
 							{
 								echo"<select name='estado' id='estado'>";
-								if ($_POST[estado]=="S"){echo"<option value='S' selected>SI</option></select>";}
+								if ($_POST['estado']=="S"){echo"<option value='S' selected>SI</option></select>";}
 								else {echo"<option value='N' selected>NO</option></select>";}
 							}
 						?>
@@ -224,12 +227,12 @@
                 </tr>             
             </table>
             <input type="hidden" name="oculto" id="oculto"  value="1"> 
-            <input type="hidden" name="idcomp" id="idcomp" value="<?php echo $_POST[idcomp]?>" >
+            <input type="hidden" name="idcomp" id="idcomp" value="<?php echo $_POST['idcomp']?>" >
 			<?php
-                if($_POST[oculto]=="2")
+                if($_POST['oculto']=="2")
                 {
                     $sqlr="update cuentasnicsp set nombre='$_POST[descripcion]',naturaleza='$_POST[naturaleza]',estado='$_POST[estado]' where cuenta='$_POST[cuenta]'";
-                    if (!mysql_query($sqlr,$linkbd)){echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";}
+                    if (!mysqli_query($linkbd, $sqlr)){echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n');</script>";}
                     else {echo "<script>despliegamodalm('visible','3','Se modifico con Exito la cuenta');</script>";}
                 }
             ?>
