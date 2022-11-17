@@ -107,7 +107,7 @@
             <tr><?php menu_desplegable("cont");?></tr>
 			<tr>
   				<td colspan="3" class="cinta">
-					<a href="cont-centrocostos.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
+					<a href="cont-categorias.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
 					<a href="#" onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
 					<a href="cont-buscacategorias.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
 					<a href="" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>

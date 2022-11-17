@@ -3,7 +3,6 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();  
 	$objPHPExcel = new PHPExcel();
     
 	//----Propiedades----
@@ -60,15 +59,15 @@
 	->setCellValue('F2', 'NATURALEZA');
 	
 	$xx=3;
-    for($i=0; $i<count($_POST[item]); $i++)
+    for($i=0; $i<count($_POST['item']); $i++)
     {
 		$objPHPExcel->setActiveSheetIndex(0)
-        ->setCellValueExplicit ("A$xx", $_POST[item][$i], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("B$xx", $_POST[cuenta][$i], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("A$xx", $_POST['item'][$i], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("B$xx", $_POST['cuenta'][$i], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("C$xx", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[descripcion][$i]), PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("D$xx", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[tipo][$i]), PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("E$xx", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[estado][$i]), PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("F$xx", $_POST[naturaleza][$i], PHPExcel_Cell_DataType :: TYPE_STRING);
+        ->setCellValueExplicit ("F$xx", $_POST['naturaleza'][$i], PHPExcel_Cell_DataType :: TYPE_STRING);
         $objPHPExcel->getActiveSheet()->getStyle("A$xx:F$xx")->applyFromArray($borders);
             
 		$xx++;

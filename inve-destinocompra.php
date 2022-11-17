@@ -178,7 +178,7 @@
 			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
-					<img src="imagenes/add.png" title="Nuevo" class="mgbt"/>
+					<a href="inve-destinocompra.php" class="mgbt"><img src="imagenes/add.png"/></a>
 					<img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/>
 					<img src="imagenes/busca.png" title="Buscar" onClick="location.href='inve-buscadestinocompra.php'" class="mgbt"/>
 					<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/>
