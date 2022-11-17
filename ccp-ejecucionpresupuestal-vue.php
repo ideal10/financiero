@@ -92,6 +92,10 @@
                 color: brown;
             }
 
+            .sumTotal{
+                background-color: coral;
+            }
+
         </style>
     </head>
     <body>
@@ -215,7 +219,27 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="(row,index) in arbol" :key="index" v-bind:class="[row[2] === 'C' ? 'contenidonew00' : 'contenidonew01',row[2] === 'C' ? 'captura' : 'agregado' , row[17] < 0 ? 'colorFila1' : (row[13] < row[14] ? 'colorFila1' : (row[15] < row[16] ? 'colorFila1' : 'colorFila'))]">
+                            <tr v-for="(row,index) in sumaTotalGastos" :key="index" v-bind:class="[ 'contenidonew01', 'sumTotal', 'agregado']">
+                                <td style="width:3%;">{{ row[0] }}</td>
+                                <td style="width:3%;">{{ row[1] }}</td>
+                                <td style="width:5%;">{{ row[2] }}</td>
+                                <td>{{ row[3] }}</td>
+                                <td style="width:3%;">{{ row[4] }}</td>
+                                <td style="width:5%;">{{ row[5] }}</td>
+                                <td style="width:3%;">{{ row[6] }}</td>
+                                <td style="width:6%;">{{ formatonumero(row[7]) }}</td>
+                                <td style="width:6%;">{{ formatonumero(row[8]) }}</td>
+                                <td style="width:6%;">{{ formatonumero(row[9]) }}</td>
+                                <td style="width:6%;">{{ formatonumero(row[10]) }}</td>
+                                <td style="width:6%;">{{ formatonumero(row[11]) }}</td>
+                                <td style="width:6%;">{{ formatonumero(row[12]) }}</td>
+                                <td style="width:6%;">{{ formatonumero(row[13]) }}</td>
+                                <td style="width:6%;">{{ formatonumero(row[14]) }}</td>
+                                <td style="width:6%;">{{ formatonumero(row[15]) }}</td>
+                                <td style="width:6%;">{{ formatonumero(row[16]) }}</td>
+                                <td style="width:6%;">{{ formatonumero(row[17]) }}</td>
+                            </tr>
+                            <tr v-for="(row,index) in arbol" :key="index" v-bind:class="[row[2] === 'C' ? 'contenidonew00' : 'contenidonew01',row[2] === 'C' ? 'captura' : 'agregado' , row[17] < 0 ? 'colorFila1' : (row[13] < row[14] ? 'colorFila1' : (row[14] < row[15] ? 'colorFila1' : (row[15] < row[16] ? 'colorFila1' : 'colorFila')))]">
                                 <td style="width:3%;">{{ row[5] }}</td>
                                 <td style="width:3%;">{{ row[4] }}</td>
                                 <td style="width:5%;">{{ row[0] }}</td>

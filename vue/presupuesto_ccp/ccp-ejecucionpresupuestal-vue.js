@@ -53,8 +53,9 @@ var app = new Vue({
         cuentasCcpetUsadasAdInv: [],
         cuentasCcpetUsadasRedInv: [],
         cuentasCcpetUsadasTrasladoCredInv: [],
-        cuentasCcpetUsadasTrasladoContraCredInv: []
-
+        cuentasCcpetUsadasTrasladoContraCredInv: [],
+        
+        sumaTotalGastos: [],
     },
 
     
@@ -1868,7 +1869,58 @@ var app = new Vue({
                 this.arbol.push(element);
             });
             
-            //console.log(this.arbol);
+            this.sumaTotal();
+        },
+
+        sumaTotal: async function(){
+            let sumInicial = 0;
+            let sumAdicion = 0;
+            let sumReduccion = 0;
+            let sumCredito = 0;
+            let sumContraCredito = 0;
+            let sumDefinitivo = 0;
+            let sumCdp = 0;
+            let sumRp = 0;
+            let sumCxp = 0;
+            let sumEgreso = 0;
+            let sumSaldo = 0;
+            let sumTot = [];
+            await this.arbol.forEach(element => {
+                if(element[2] == 'C'){
+                    sumInicial += parseInt(element[7]);
+                    sumAdicion += parseInt(element[8]);
+                    sumReduccion += parseInt(element[9]);
+                    sumCredito += parseInt(element[10]);
+                    sumContraCredito += parseInt(element[11]);
+                    sumDefinitivo += parseInt(element[12]);
+                    sumCdp += parseInt(element[13]);
+                    sumRp += parseInt(element[14]);
+                    sumCxp += parseInt(element[15]);
+                    sumEgreso += parseInt(element[16]);
+                    sumSaldo += parseInt(element[17]);
+                }
+            });
+            
+            sumTot.push('');
+            sumTot.push('');
+            sumTot.push('Total');
+            sumTot.push('Total Gastos');
+            sumTot.push('');
+            sumTot.push('');
+            sumTot.push('');
+            sumTot.push(sumInicial);
+            sumTot.push(sumAdicion);
+            sumTot.push(sumReduccion);
+            sumTot.push(sumCredito);
+            sumTot.push(sumContraCredito);
+            sumTot.push(sumDefinitivo);
+            sumTot.push(sumCdp);
+            sumTot.push(sumRp);
+            sumTot.push(sumCxp);
+            sumTot.push(sumEgreso);
+            sumTot.push(sumSaldo);
+            
+            this.sumaTotalGastos.push(sumTot);
         },
 
         formatNumber: function (value) {
