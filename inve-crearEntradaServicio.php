@@ -88,20 +88,10 @@
 								<td class="titulos" colspan="8">.: Movimiento</td>
                             	<td class="cerrar" style="width:4%" onClick="location.href='inve-principal.php'">Cerrar</td>
 							</tr>
-
-							<tr>
-								<td class="tamano01" style="width: 8%;">Tipo de movimiento:</td>
-								<td>
-									<select v-model="tipoMovimiento" style="width: 25%;" class="centrarSelect">
-										<option value="1" class="aumentarTamaño">101 - Crear entrada</option>
-										<option value="3" class="aumentarTamaño">301 - Reversar entrada</option>
-									</select>
-								</td>
-							</tr>
 						</table>
 					</div>
 
-                    <div class="tabsmeci" style="height:67.5%; width:99.6%" v-if="tipoMovimiento == '1'">
+                    <div class="tabsmeci" style="height:67.5%; width:99.6%">
                         <div class="tab" >
                             <input type="radio" id="tab-1" name="tabgroup1"  v-model="tabgroup1"  value="1" >
                             <label for="tab-1">Entrada servicio</label>
@@ -165,7 +155,7 @@
                                     </tr>
                                 </table>
 
-                                <div class='subpantalla' style='height:35vh; width:99.2%; margin-top:0px; '>
+                                <div class='subpantalla' style='height:35vh; width:99.2%; margin-top:0px; overflow-x: hidden;'>
                                     <table class='tablamv'>
                                         <thead>
                                             <tr style="text-align:Center;">
@@ -313,43 +303,6 @@
                         </div>
                     </div>
 
-					<div v-if="tipoMovimiento == '3'">
-						<table class="inicio grande">
-							<tr>
-								<td class="titulos" colspan="8">.: Reversión de documento</td>
-							</tr>
-
-							<tr>
-								<td class="tamano01" style="width: 8%;">Consecutivo entrada:</td>
-								<td style="width: 10%;">   
-									<input type="text" v-model="consecutivoRev" v-on:dblclick="traeFormulariosCreados" class="colordobleclik" readonly>
-								</td>
-
-								<td class="tamano01" style="width: 8%;">Fecha: </td>
-								<td style="width: 10%;">
-									<input type="text" name="fechaRev" id="fechaRev" onchange="" maxlength="10" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="text-align:center;" autocomplete="off" class="colordobleclik" ondblclick="displayCalendarFor('fechaRev');">
-								</td>
-
-								<td class="tamano01" style="width: 8%;">Descripcion</td>
-								<td>
-									<textarea v-model="descripcionRev" placeholder="Motivo de reversión" style="width: 100%;"></textarea>
-								</td>
-							</tr>
-
-							<tr>
-								<td class="tamano01" style="width: 8%;">RP:</td>
-								<td style="width: 10%;">   
-									<input type="text" v-model="rpRev" style="text-align: center;" readonly>
-								</td>
-
-								<td class="tamano01" style="width: 8%;">Valor:</td>
-								<td style="width: 10%;">   
-									<input type="text" v-model="formatonumero(valorRev)" style="text-align: right;" readonly>
-								</td>
-							</tr>
-						</table>
-					</div>
-
 					<div id="cargando" v-if="loading" class="loading">
 						<span>Cargando...</span>
 					</div>
@@ -391,134 +344,6 @@
 													<td style="font: 120% sans-serif; padding-left:10px; text-align:center;">{{ RP[2] }}</td>
                                                     <td style="font: 120% sans-serif; padding-left:10px; width:15%; text-align:center;">{{ formatonumero(RP[3]) }}</td>
                                                     <td style="font: 120% sans-serif; padding-left:10px; width:15%; text-align:center;">{{ formatonumero(RP[4]) }}</td>
-												</tr>
-											</tbody>
-										</table>
-									</div>
-								</div>
-							</div>
-						</transition>
-					</div>
-
-					<div v-show="showForm">
-						<transition name="modal">
-							<div class="modal-mask">
-								<div class="modal-wrapper">
-									<div class="modal-container">
-										<table class="inicio ancho">
-											<tr>
-												<td class="titulos" colspan="2" >Listado de entrada por servicio</td>
-												<td class="cerrar" style="width:7%" @click="showForm = false">Cerrar</td>
-											</tr>
-											<tr>
-												<td class="tamano01" style="width:3cm">Entrada por servicio:</td>
-												<td>
-													<input type="text" v-model="searchCD.keywordCD" v-on:keyup="searchMonitoEntrada" class="form-control" placeholder="Buscar por consecutivo o detalle" style="width:100%" />
-												</td>
-											</tr>
-										</table>
-										<table class='tablamv'>
-											<thead>
-												<tr style="text-align:center;">
-													<th class="titulosnew02" >Resultados Busqueda</th>
-												</tr>
-												<tr style="text-align:center;">
-													<th class="titulosnew00" style="width:10%;">Consecutivo</th>
-													<th class="titulosnew00" style="width:12%;">Fecha</th>
-                                                    <th class="titulosnew00">Detalle</th> 
-                                                    <th class="titulosnew00" style="width:15%;">RP</th> 
-                                                    <th class="titulosnew00" style="width:15%;">Valor</th> 
-												</tr>
-											</thead>
-											<tbody>
-												<tr v-for="(detalle,index) in detallesEntradas" v-on:click="seleccionarEntradaServicio(detalle)" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
-													<td style="font: 120% sans-serif; padding-left:10px; width:10%; text-align:center;">{{ detalle[0] }}</td>
-                                                    <td style="font: 120% sans-serif; padding-left:10px; width:12%; text-align:center;">{{ detalle[1] }}</td>
-													<td style="font: 120% sans-serif; padding-left:10px; text-align:center;">{{ detalle[2] }}</td>
-                                                    <td style="font: 120% sans-serif; padding-left:10px; width:15%; text-align:center;">{{ detalle[3] }}</td>
-                                                    <td style="font: 120% sans-serif; padding-left:10px; width:15%; text-align:center;">{{ formatonumero(detalle[4]) }}</td>
-												</tr>
-											</tbody>
-										</table>
-									</div>
-								</div>
-							</div>
-						</transition>
-					</div>
-
-                    <div v-show="showDestinoCompra">
-						<transition name="modal">
-							<div class="modal-mask">
-								<div class="modal-wrapper">
-									<div class="modal-container">
-										<table class="inicio ancho">
-											<tr>
-												<td class="titulos" colspan="2" >Destinos de Compra</td>
-												<td class="cerrar" style="width:7%" @click="showDestinoCompra = false">Cerrar</td>
-											</tr>
-											<tr>
-												<td class="tamano01" style="width:3cm">Destino Compra:</td>
-												<td>
-													<input type="text" v-model="searchDC.keywordDC" v-on:keyup="searchMonitorDC" class="form-control" placeholder="Buscar codigo o nombre destino compra" style="width:100%" />
-												</td>
-											</tr>
-										</table>
-										<table class='tablamv'>
-											<thead>
-												<tr style="text-align:center;">
-													<th class="titulosnew02" >Resultados Busqueda</th>
-												</tr>
-												<tr style="text-align:center;">
-													<th class="titulosnew00" style="width:10%;">Código</th>
-													<th class="titulosnew00">Nombre</th>
-												</tr>
-											</thead>
-											<tbody>
-												<tr v-for="(DC,index) in destinosCompra" v-on:click="seleccionaDC(DC)" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
-													<td style="font: 120% sans-serif; padding-left:10px; width:10%; text-align:center;">{{ DC[0] }}</td>
-                                                    <td style="font: 120% sans-serif; padding-left:10px; text-align:center;">{{ DC[1] }}</td>
-												</tr>
-											</tbody>
-										</table>
-									</div>
-								</div>
-							</div>
-						</transition>
-					</div>
-
-                    <div v-show="showCuentasDebito">
-						<transition name="modal">
-							<div class="modal-mask">
-								<div class="modal-wrapper">
-									<div class="modal-container">
-										<table class="inicio ancho">
-											<tr>
-												<td class="titulos" colspan="2" >Listado de cuentas:</td>
-												<td class="cerrar" style="width:7%" @click="showCuentasDebito = false">Cerrar</td>
-											</tr>
-											<tr>
-												<td class="tamano01" style="width:3cm">Cuenta:</td>
-												<td>
-													<input type="text" v-model="searchDC.keywordDC" v-on:keyup="searchMonitorDC" class="form-control" placeholder="Buscar codigo o nombre destino compra" style="width:100%" />
-												</td>
-											</tr>
-										</table>
-										<table class='tablamv'>
-											<thead>
-												<tr style="text-align:center;">
-													<th class="titulosnew02" >Resultados Busqueda</th>
-												</tr>
-												<tr style="text-align:center;">
-													<th class="titulosnew00" style="width:15%;">Cuenta</th>
-													<th class="titulosnew00">Nombre</th>
-                                                    <th class="titulosnew00" style="width:15%;">Centro de costos</th>
-												</tr>
-											</thead>
-											<tbody>
-												<tr v-for="(CD,index) in cuentasDebito" v-on:click="seleccionCD(CD)" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
-													<td style="font: 120% sans-serif; padding-left:10px; width:15%; text-align:center;">{{ CD[0] }}</td>
-                                                    <td style="font: 120% sans-serif; padding-left:10px; text-align:center;">{{ CD[1] }}</td>
-                                                    <td style="font: 120% sans-serif; padding-left:10px; width:15%; text-align:center;">{{ CD[2] }}</td>
 												</tr>
 											</tbody>
 										</table>

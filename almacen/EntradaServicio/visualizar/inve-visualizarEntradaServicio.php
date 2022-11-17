@@ -147,7 +147,7 @@ use Illuminate\Contracts\Auth\Guard;
         $keywordArt = $_POST['keywordArt'];
         $articulos = array();
 
-        $sqlArt = "SELECT codigo, nombre, codunspsc, grupoinven FROM almarticulos WHERE estado = 'S' AND concat_ws('', grupoinven, codigo) LIKE '%$keywordArt%' ORDER BY length(grupoinven),grupoinven ASC, length(codigo),codigo";
+        $sqlArt = "SELECT codigo, nombre, codunspsc, grupoinven FROM almarticulos WHERE estado = 'S' AND concat_ws(' ', nombre, concat_ws('', grupoinven, codigo)) LIKE '%$keywordArt%' ORDER BY length(grupoinven),grupoinven ASC, length(codigo),codigo ASC";
         $resArt = mysqli_query($linkbd, $sqlArt);
         while ($rowArt = mysqli_fetch_row($resArt)) {
             

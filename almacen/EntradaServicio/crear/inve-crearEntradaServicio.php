@@ -225,106 +225,6 @@ use Illuminate\Contracts\Auth\Guard;
         $out['detalleRP'] = $detalleRP;
     }
 
-    if ($action == 'destinoCompra') {
-
-        $destinoCompra = array();
-
-        $sqlDestinoCompra = "SELECT codigo, nombre FROM almdestinocompra WHERE estado='S' AND codigo != '01' ORDER BY codigo";
-        $resDestinoCompra = mysqli_query($linkbd, $sqlDestinoCompra);
-        while ($rowDestinoCompra = mysqli_fetch_row($resDestinoCompra)) {
-            
-            array_push($destinoCompra, $rowDestinoCompra);
-        }
-
-        $out['destinoCompra'] = $destinoCompra;
-    }
-
-    if ($action == 'filtraDC') {
-
-        $keywordDC = $_POST['keywordDC'];
-        $destinoCompra = array();
-
-        $sqlDestinoCompra = "SELECT codigo, nombre FROM almdestinocompra WHERE estado='S' AND codigo != '01' AND CONCAT_WS(' ', codigo, nombre) LIKE '%$keywordDC%' ORDER BY codigo";
-        $resDestinoCompra = mysqli_query($linkbd, $sqlDestinoCompra);
-        while ($rowDestinoCompra = mysqli_fetch_row($resDestinoCompra)) {
-            
-            array_push($destinoCompra, $rowDestinoCompra);
-        }
-
-        $out['destinoCompra'] = $destinoCompra;
-    }
-
-    if ($action == 'cuentaDebito') {
-
-        $cuentasDebito = array();
-        $cuenta = $_GET['cuenta'];
-        $sector = $_GET['sector'];
-        $dc = $_GET['dc'];
-        $seccion = $_GET['seccion'];
-
-        $sqrlCuentaSector = "SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector = '$sector'";
-        $resCuentaSector = mysqli_query($linkbd, $sqrlCuentaSector);
-        $rowCuentaSector = mysqli_fetch_row($resCuentaSector);
-
-        $sqrlconceptoContable = "SELECT concepto_cont, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '$cuenta' AND estado = 'S'";
-        $resconceptoContable = mysqli_query($linkbd, $sqrlconceptoContable);
-        $rowconceptoContable = mysqli_fetch_row($resconceptoContable);
-
-        $sec = intval($seccion);
-        $sqlr_seccion_cc = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE (id_sp = '$sec' OR id_sp = '$seccion')";
-        $res_seccion_cc = mysqli_query($linkbd, $sqlr_seccion_cc);
-        $row_seccion_cc = mysqli_fetch_row($res_seccion_cc);
-        
-        $sqlrCuentaContable = "SELECT cuenta, asociado_a, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND cc = '$row_seccion_cc[0]'  AND tipo = '$rowconceptoContable[1]' AND debito = 'S' AND destino_compra = '$dc'";
-        $resCuentaContable = mysqli_query($linkbd, $sqlrCuentaContable);
-        while ($rowCuentaContable = mysqli_fetch_row($resCuentaContable)) { 
-
-            $datos = array();
-
-            if(substr($rowCuentaContable[0], 0, 4) == $rowCuentaSector[0] || substr($cuenta, 0, 3) != '2.3' || $dc != '00') {
-
-                $nombreCuentaContable = buscacuenta($rowCuentaContable[0]);
-              
-                array_push($datos, $rowCuentaContable[0]);
-                array_push($datos, $nombreCuentaContable);
-                array_push($datos, $rowCuentaContable[2]);
-                array_push($cuentasDebito, $datos);
-            }
-        }
-
-        $out['cuentasDebito'] = $cuentasDebito;
-    }
-
-    if ($action == 'listadoFormularios') {
-
-        $datos = array();
-
-        $sqlCab = "SELECT consecutivo, fecha, descripcion, rp, valor FROM alm_entrada_servicio_cab WHERE tipo_mov = '101' AND estado = 'S'";
-        $resCab = mysqli_query($linkbd, $sqlCab);
-        while ($rowCab = mysqli_fetch_row($resCab)) {
-            
-            array_push($datos, $rowCab);
-        }
-
-        $out['datos'] = $datos;
-    }
-
-    if ($action == 'filtrarEntrada') {
-
-        $keywordCD = $_POST['keywordCD'];
-
-        $datos = array();
-
-        $sqlCab = "SELECT consecutivo, fecha, descripcion, rp, valor FROM alm_entrada_servicio_cab WHERE tipo_mov = '101' AND estado = 'S' AND CONCAT_WS(' ', consecutivo, descripcion) LIKE '%$keywordCD%'";
-        $resCab = mysqli_query($linkbd, $sqlCab);
-        while ($rowCab = mysqli_fetch_row($resCab)) {
-            
-            array_push($datos, $rowCab);
-        }
-
-        $out['datos'] = $datos;
-    }
-
     if ($action == 'guardar') {
         
         $consecutivo = selconsecutivo('alm_entrada_servicio_cab', 'consecutivo');
@@ -337,11 +237,11 @@ use Illuminate\Contracts\Auth\Guard;
         $rp = $_POST['rp'];
         $user = $_SESSION['cedulausu'];
         $tercero = $_POST['tercero'];
-
+        $sumaTotal = 0;
 
         for ($i=0; $i < count($_POST["valorEntrada"]); $i++) { 
             
-            $sumaTotal = $_POST['valorEntrada'][$i];
+            $sumaTotal += $_POST['valorEntrada'][$i];
         }
 
         $id = selconsecutivo('alm_entrada_servicio_cab', 'id');
@@ -366,8 +266,6 @@ use Illuminate\Contracts\Auth\Guard;
             $bpim = $_POST['detallesRP'][$i][4];
             $valor = $_POST['valorEntrada'][$i];
             $cuenta_credito = $_POST['detallesRP'][$i][19];
-            $cuenta_debito = $_POST['cuentaDebito'][$i];
-
            
             $sqlCentroCostos = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE id_sp = '$seccion_presupuestal'";
             $rowCentroCostos = mysqli_fetch_row(mysqli_query($linkbd, $sqlCentroCostos));
@@ -410,49 +308,6 @@ use Illuminate\Contracts\Auth\Guard;
                 mysqli_query($linkbd, $sqlArticulos);
             }
         }
-
-        $out['insertaBien'] = true;
-    }
-
-    if ($action == 'guardarRev') {
-
-        $consecutivo = $_POST['consecutivoRev'];
-        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fechaRev"], $f);
-		$fecha = $f[3]."-".$f[2]."-".$f[1];
-        $descripcion = $_POST['descripcionRev'];
-        $valor = $_POST['valorRev'];
-        $rp = $_POST['rpRev'];
-        $user = $_SESSION['cedulausu'];
-
-        $sqlComprobanteCab = "INSERT INTO comprobante_cab(numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, diferencia, estado) VALUES ($consecutivo, '2055', '$fecha', '$descripcion', $valor, $valor, 0, 'S')";
-        mysqli_query($linkbd, $sqlComprobanteCab);
-
-        $sqlDetSel = "SELECT * FROM comprobante_det WHERE numerotipo='$consecutivo' AND tipo_comp='55'";
-        $resDetSel = mysqli_query($linkbd, $sqlDetSel);
-        while ($rowDetSel = mysqli_fetch_row($resDetSel)) {
-            
-            $debito = 0;
-            $credito = 0;
-
-            if($rowDetSel[7]>0){
-                $debito = 0;
-                $credito = $rowDetSel[7];
-            }else{
-                $debito = $rowDetSel[8];
-                $credito = 0;
-            }
-
-            $id_comp = "2055 ".$rowDetSel[12];
-
-            $sqlDet = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES('$id_comp', '$rowDetSel[2]', '$rowDetSel[3]', '$rowDetSel[4]', '$rowDetSel[5]', '$rowDetSel[6]', $debito, $credito, '$rowDetSel[9]', '$rowDetSel[10]', '2055', '$rowDetSel[12]')";
-            mysqli_query($linkbd, $sqlDet);
-        }
-
-        $sqlEntradaCab = "UPDATE alm_entrada_servicio_cab SET estado = 'R' WHERE consecutivo = $consecutivo AND estado = 'S'";
-        mysqli_query($linkbd, $sqlEntradaCab);
-
-        $sqlEntradaCabRev = "INSERT INTO alm_entrada_servicio_cab VALUES ('', $consecutivo, '$fecha', '$descripcion', '301', $rp, $valor, 'R', '$user')";
-        mysqli_query($linkbd, $sqlEntradaCabRev);
 
         $out['insertaBien'] = true;
     }
