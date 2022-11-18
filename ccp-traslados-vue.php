@@ -574,7 +574,7 @@
                     </div>
                 </div>
 
-                <div class="row" style="margin: 10px -5px 0px; height:300px; width:99.6%; overflow-x:hidden;" >
+                <div class="row" style="margin: 10px -5px 0px; height:280px; width:99.6%; overflow-x:hidden;" >
                     <div class="col-12">
                         <table>
                             <thead>
