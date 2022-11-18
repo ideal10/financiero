@@ -15,37 +15,31 @@
 			$row = mysqli_fetch_row($res);
 			$nit = $row[0];
 			$rs = $row[1];
-			$sql1 = "SELECT nombredpto FROM danedpto WHERE danedpto = '$row[14]'";
-			$res1 = mysqli_query($linkbd,$sql1);
-			$row1 = mysqli_fetch_row($res1);
-			$dept = $row1[0];
-			$sql1 = "SELECT nom_mnpio FROM danemnpio WHERE danemnpio = '$row[15]' AND danedpto = '$row[14]'";
-			$res1 = mysqli_query($linkbd,$sql1);
-			$row1 = mysqli_fetch_row($res1);
-			$mcipio = $row1[0];
-
-			$sqlr = "SELECT codnovedad FROM hum_prenomina WHERE num_liq ='".$_POST['idcomp']."'";
-			$res = mysqli_query($linkbd,$sqlr);
-			$row=  mysqli_fetch_row($res);
-
-			$sqlrcc = "SELECT T1.descripcion FROM hum_novedadespagos_cab AS T1 INNER JOIN hum_prenomina AS T2 ON T1.prenomina = T2.codigo WHERE num_liq = '".$_POST['idcomp']."'";
-			$rowcc = mysqli_fetch_row(mysqli_query($linkbd,$sqlrcc));
-			$descrip = $rowcc[0];
-			$this->Image('imagenes/escudo.jpg', 22, 12, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// 
-			$this->SetFont('helvetica','B',7);
+			$consecutivo = $_POST['consecutivo'];
+			$this->Image('imagenes/escudo.jpg', 25, 12, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
+			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
-			//$this->RoundedRect(10, 10, 199, 31, 2,'' );
-		
-			
-			$this->SetY(10);
-			$this->SetX(58);
+			$this->RoundedRect(15, 10, 186, 31, 1,'' );
+			$this->Cell(0.1);
+			$this->Cell(50,31,'','R',0,'L'); 
+			$this->SetY(11);
+			$this->SetX(60);
 			$this->SetFont('helvetica','B',12);
-			$this->Cell(142,5,"REPUBLICA DE COLOMBIA",0,2,'C',0,'',0);
-			$this->Cell(142,5,"DEPARTAMENTO DEL $dept",0,2,'C',0,'',0);
-			//$this->Cell(142,5,"MUNICIPIO DE $mcipio",0,2,'C',0,'',0);
-			$this->Cell(142,5,strtoupper($rs),0,2,'C',0,'',0);
-			$this->Cell(142,5,"NIT. $nit",0,2,'C',0,'',0);
-			$this->Line(20,40,200,40);
+			$this->Cell(141,12,strtoupper($rs),0,0,'C'); 
+			$this->SetFont('helvetica','B',8);
+			$this->SetY(18);
+			$this->SetX(60);
+			$this->SetFont('helvetica','B',11);
+			$this->Cell(141,10,"$nit",0,0,'C');
+			$this->SetFont('helvetica','B',14);
+			$this->SetY(27);
+			$this->SetX(60);
+			$descrip="ACTA DE RECIBO N° $consecutivo";
+			$numerapagina = $this->getAliasNumPage().'/'.$this->getAliasNbPages();
+			$this->Cell(141,9,"$descrip",'T',1,'C');
+			$this->SetFont('helvetica', 'B', 9);
+			$this->SetX(68);
+			$this->Cell(141, 5, "Página ".$numerapagina  , 0, 0, 'C');
 		}
 		public function Footer() 
 		{
@@ -79,12 +73,9 @@ $vardirec $vartelef
 $varemail $varpagiw
 EOD;
 			$this->Write(0, $txt, '', 0, 'C', true, 0, false, false, 0);
-			$this->Cell(0, 4, 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
-			
 		}
 	}
-
-	$pdf = new MYPDF('P','mm','Letter', true, 'UTF-8', false);// create new PDF document
+	$pdf = new MYPDF('P','mm','LETTER', true, 'UTF-8', false);// create new PDF document
 	$pdf->SetDocInfoUnicode (true); 
 	// set document information
 	$pdf->SetCreator(PDF_CREATOR);
@@ -140,58 +131,73 @@ EOD;
 	$row1 = mysqli_fetch_row($res1);
 	$cargof1 = $row1[0];
 
-	$chachara = "Yo, $fulanito1 como $cargof1 y SUPERVISOR del $descripcion1, por medio del presente documento hago constar que $fulanito2, identificada con la Cédular de Ciudadanía N° $documento2 CUMPLIÓ a cabalidad con lo estipulado en el $descripcion1 con Objeto $descripcion2 de la siguiente manera:";
-	$html = "<h1 style=\"text-align:center;\">ACTA DE RECIBO</h1><p></p>
+	$sql2 = "SELECT cod_articulo FROM alm_entrada_servicio_articulos WHERE consecutivo = '$consecutivo'";
+	$res2 = mysqli_query($linkbd,$sql2);
+	$totalarticulos = mysqli_num_rows($res2);
+
+	if($totalarticulos > 0){
+		$infoadicional = '<label> de la siguiente manera:</label>';
+	}else{
+		$infoadicional = '';
+	}
+	$pdf->ln(6);
+	$html = "
 	<table>
 		<tr>
 			<td  style=\"width: 5%;\"></td>
-			<td  style=\"width: 95%; font-size:12px; font-weight:normal; text-align: justify; text-justify: inter-word; \"><label>Yo, </label><label style=\"font-weight:bold;\">$fulanito1</label><label> como </label><label style=\"font-weight:bold;\">$cargof1</label><label> y SUPERVISOR del </label><label style=\"text-transform:lowercase\">$descripcion1</label><label>, por medio del presente documento hago constar que </label><label style=\"font-weight:bold;\">$fulanito2</label><label>, identificada con la Cédular de Ciudadanía N° $documento2 CUMPLIÓ a cabalidad con lo estipulado en el </label><label style=\"font-weight:bold;\">$descripcion1</label><label> con Objeto  </label><label style=\"font-weight:bold;\">$descripcion2</label><label> de la siguiente manera:</label>
+			<td  style=\"width: 95%; font-size:12px; font-weight:normal; text-align: justify; text-justify: inter-word; \"><label>Yo, </label><label style=\"font-weight:bold;\">$fulanito1</label><label> como </label><label style=\"font-weight:bold;\">$cargof1</label><label> y SUPERVISOR del </label><label style=\"text-transform:lowercase\">$descripcion1</label><label>, por medio del presente documento hago constar que </label><label style=\"font-weight:bold;\">$fulanito2</label><label>, identificada con la Cédular de Ciudadanía N° $documento2 CUMPLIÓ a cabalidad con lo estipulado en el </label><label style=\"font-weight:bold;\">$descripcion1</label><label> con Objeto  </label><label style=\"font-weight:bold;\">$descripcion2</label>$infoadicional
 			</td>
 		</tr>
 	</table>";
 	$pdf->writeHTML($html, true, false, true, false,'');
-	$pdf->ln(4);
-	$pdf->SetX(19);
-	$pdf->SetFont('helvetica','B',10);
-	$pdf->Cell(30,5,"Código",1,0,'C',0,'',0);
-	$pdf->Cell(90,5,"Nombre",1,0,'C',0,'',0);
-	$pdf->Cell(20,5,"Cantidad",1,0,'C',0,'',0);
-	$pdf->Cell(41,5,"Valor",1,1,'C',0,'',0);
-	$pdf->SetFont('helvetica','',10);
-	$sql1 = "SELECT cod_articulo, nom_articulo, cantidad, valor FROM alm_entrada_servicio_articulos WHERE consecutivo = '$consecutivo'";
-	$res1 = mysqli_query($linkbd,$sql1);
-	while($row1 = mysqli_fetch_row($res1)){
-		$altura = 5;
-		$altini = 6;
-		$ancini = 25;
-		$altaux = 0;
-		$colst01 = strlen($row1[1]);
-		if($colst01 > $ancini){
-			$cant_espacios = $colst01/$ancini;
-			$rendondear = ceil($cant_espacios);
-			$altaux = $altini * $rendondear;
-		}
-		if($altaux > $altura){
-			$altura=$altaux;
-		}
-		if ($concolor == 0){
-			$pdf->SetFillColor(200,200,200);
-			$concolor=1;
-		}else{
-			$pdf->SetFillColor(255,255,255);
-			$concolor=0;
-		}
-		$v = $pdf->gety();
-		if($v >= 270){ 
-			$pdf->AddPage();
-		}
+	if($totalarticulos > 0){
+		$pdf->ln(4);
 		$pdf->SetX(19);
-		$pdf->Cell(30,$altura,$row1[0],1,0,'C',1,'',0);
-		$pdf->MultiCell(90,$altura,$row1[1],1,'L',true,0,'','',true,4,false,true,$altura);
-		$pdf->Cell(20,$altura,$row1[2],1,0,'C',1,'',0);
-		$pdf->Cell(41,$altura, "$".number_format($row1[3],0,',','.').' ',1,1,'R',1,'',0);
+		$pdf->SetFont('helvetica','B',10);
+		$pdf->Cell(30,5,"Código",1,0,'C',0,'',0);
+		$pdf->Cell(90,5,"Nombre",1,0,'C',0,'',0);
+		$pdf->Cell(20,5,"Cantidad",1,0,'C',0,'',0);
+		$pdf->Cell(41,5,"Valor",1,1,'C',0,'',0);
+		$pdf->SetFont('helvetica','',10);
+		$sql1 = "SELECT cod_articulo, nom_articulo, cantidad, valor FROM alm_entrada_servicio_articulos WHERE consecutivo = '$consecutivo'";
+		$res1 = mysqli_query($linkbd,$sql1);
+		while($row1 = mysqli_fetch_row($res1)){
+			$altura = 5;
+			$altini = 6;
+			$ancini = 25;
+			$altaux = 0;
+			$colst01 = strlen($row1[1]);
+			if($colst01 > $ancini){
+				$cant_espacios = $colst01/$ancini;
+				$rendondear = ceil($cant_espacios);
+				$altaux = $altini * $rendondear;
+			}
+			if($altaux > $altura){
+				$altura=$altaux;
+			}
+			if ($concolor == 0){
+				$pdf->SetFillColor(200,200,200);
+				$concolor=1;
+			}else{
+				$pdf->SetFillColor(255,255,255);
+				$concolor=0;
+			}
+			$v = $pdf->gety();
+			if($v >= 270){ 
+				$pdf->AddPage();
+			}
+			$pdf->SetX(19);
+			$pdf->Cell(30,$altura,$row1[0],1,0,'C',1,'',0);
+			$pdf->MultiCell(90,$altura,$row1[1],1,'L',true,0,'','',true,4,false,true,$altura);
+			$pdf->Cell(20,$altura,$row1[2],1,0,'C',1,'',0);
+			$pdf->Cell(41,$altura, "$".number_format($row1[3],0,',','.').' ',1,1,'R',1,'',0);
+		}
 	}
 	$pdf->ln(10);
+	$v = $pdf->gety();
+	if($v >= 251){ 
+		$pdf->AddPage();
+	}
 	$pdf->SetFont('helvetica','',12);
 	$pdf->SetX(19);
 	if($dia1 == '01' || $dia1 == '1'){
@@ -200,26 +206,50 @@ EOD;
 		$rete = "a los ".$dia1." días";
 	}
 	$pdf->Cell(149,5,"Lo anterior se firma $rete del mes de $dmesl1 de $ano1",0,1,'L',0,'',0);
-	$pdf->ln(24);
+	$pdf->ln(12);
 	$pdf->SetX(19);
 	$pdf->SetFont('helvetica','',12);
-	$pdf->Cell(30,5,"QUIEN RECIBE",0,0,'L',0,'',0);
+	$pdf->Cell(80,5,"QUIEN RECIBE",0,0,'C',0,'',0);
 	$pdf->SetX(110);
-	$pdf->Cell(30,5,"QUIEN ENTREGA",0,0,'L',0,'',0);
-
-	$pdf->ln(25);
+	$pdf->Cell(80,5,"QUIEN ENTREGA",0,0,'C',0,'',0);
+	$pdf->ln(20);
 	$pdf->SetX(19);
 	$pdf->SetFont('helvetica','B',12);
-	$pdf->Cell(80,5,$fulanito1,'T',0,'L',0,'',0);
+	$pdf->Cell(80,5,$fulanito1,'T',0,'C',0,'',0);
 	$pdf->SetX(110);
-	$pdf->Cell(80,5,$fulanito2,'T',1,'L',0,'',0);
+	$pdf->Cell(80,5,$fulanito2,'T',2,'C',0,'',0);
 	$pdf->SetFont('helvetica','',11);
 	$pdf->SetX(19);
-	$pdf->Cell(30,5,$cargof1,0,0,'L',0,'',0);
+	$pdf->Cell(80,5,$cargof1,0,0,'C',0,'',0);
 	$pdf->SetX(110);
-	$pdf->Cell(30,5,$documento2,0,1,'L',0,'',0);
-	
-	$pdf->Output('solicitudcdp.pdf', 'I');
+	$pdf->Cell(80,5,$documento2,0,1,'C',0,'',0);
+	if($totalarticulos > 0){
+		$sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
+		$res=mysqli_query($linkbd,$sqlr);
+		$row=mysqli_fetch_row($res);
+		$fulanito3 = $row[0];
+		$cargof3 = $row[1];
+		$pdf->ln(12);
+		$v = $pdf->gety();
+		if($v>=251){ 
+			$pdf->AddPage();
+			$pdf->ln(20);
+			$v=$pdf->gety();
+		}
+		$pdf->SetFont('helvetica','',12);
+		$pdf->Cell(190,5,"QUIEN CERTIFICA",0,0,'C',0,'',0);
+		$pdf->ln(20);
+		$v = $pdf->gety();
+		$pdf->Line(50,$v,160,$v);
+		
+		$pdf->SetFont('helvetica','B',12);
+		$pdf->Cell(190,4,$fulanito3,0,1,'C',false,0,0,false,'T','C');
+		$pdf->SetFont('helvetica','',11);
+		$pdf->Cell(190,4,$cargof3,0,0,'C',false,0,0,false,'T','C');
+	}
+
+
+	$pdf->Output('Acta de Recibo.pdf', 'I');
 ?>
 
 
