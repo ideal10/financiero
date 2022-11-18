@@ -1888,17 +1888,17 @@ var app = new Vue({
             console.log(this.arbol);
             await this.arbol.forEach(element => {
                 if(element[2] == 'C'){
-                    sumInicial += parseInt(element[7]);
-                    sumAdicion += parseInt(element[8]);
-                    sumReduccion += parseInt(element[9]);
-                    sumCredito += parseInt(element[10]);
-                    sumContraCredito += parseInt(element[11]);
-                    sumDefinitivo += parseInt(element[12]);
-                    sumCdp += parseInt(element[13]);
-                    sumRp += parseInt(element[14]);
-                    sumCxp += parseInt(element[15]);
-                    sumEgreso += parseInt(element[16]);
-                    sumSaldo += parseInt(element[17]);
+                    sumInicial += parseFloat(element[7]).toFixed(2);
+                    sumAdicion += parseFloat(element[8]).toFixed(2);
+                    sumReduccion += parseFloat(element[9]).toFixed(2);
+                    sumCredito += parseFloat(element[10]).toFixed(2);
+                    sumContraCredito += parseFloat(element[11]).toFixed(2);
+                    sumDefinitivo += parseFloat(element[12]).toFixed(2);
+                    sumCdp += parseFloat(element[13]).toFixed(2);
+                    sumRp += parseFloat(element[14]).toFixed(2);
+                    sumCxp += parseFloat(element[15]).toFixed(2);
+                    sumEgreso += parseFloat(element[16]).toFixed(2);
+                    sumSaldo += parseFloat(element[17]).toFixed(2);
                 }
             });
             
