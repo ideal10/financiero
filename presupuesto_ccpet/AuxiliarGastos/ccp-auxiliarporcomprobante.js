@@ -76,6 +76,7 @@ const app = Vue.createApp({
             if(this.fechaIni && this.fechaFin){
                 let arrFechaInicial = this.fechaIni.split("/");
                 fechaInicial = `${arrFechaInicial[2]}-${arrFechaInicial[1]}-${arrFechaInicial[0]}`;
+                this.vigencia_fiscal = arrFechaInicial[2];
                 let arrFechaFinal = this.fechaFin.split("/");
                 fechaFinal = `${arrFechaFinal[2]}-${arrFechaFinal[1]}-${arrFechaFinal[0]}`;
             }else{
@@ -98,7 +99,7 @@ const app = Vue.createApp({
             
             await axios.post(URL, formData)
             .then((response) => {
-                /* console.log(response.data); */
+                console.log(response.data);
                 this.detalles = response.data.detalles;
                 
             }).catch((error) => {

@@ -97,6 +97,8 @@ var app = new Vue({
             this.cuentasCcpetUsadasTrasladoContraCredInv = [];
             this.mostrarEjecucion = false;
 
+            this.sumaTotalGastos = [];
+
         },
 
         generarEjecucion: function(){
@@ -133,6 +135,8 @@ var app = new Vue({
             this.cuentasCcpetUsadasRedInv = [];
             this.cuentasCcpetUsadasTrasladoCredInv = [];
             this.cuentasCcpetUsadasTrasladoContraCredInv = [];
+
+            this.sumaTotalGastos = [];
 
             var formData = new FormData();
             formData.append("seccionPresupuestal", this.selectSeccion);
