@@ -20,8 +20,8 @@
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-        <script type="text/javascript" src="css/programas.js"></script>
-		<script type="text/javascript" src="css/calendario.js"></script>
+        <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+        <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
 
         <!-- <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
@@ -193,7 +193,7 @@
                         </td>
                     </tr>
                 </table>
-                <div v-show="mostrarEjecucion" class='subpantalla' style='height:60vh; margin-top:0px; overflow:hidden'>
+                <div v-show="mostrarEjecucion" class='subpantalla' style='height:56vh; margin-top:0px; overflow:hidden'>
                     <table class='tablamvR' id="tableId">
                         <thead>
                             <tr style="text-align:Center;">
@@ -239,7 +239,7 @@
                                 <td style="width:6%;">{{ formatonumero(row[16]) }}</td>
                                 <td style="width:6%;">{{ formatonumero(row[17]) }}</td>
                             </tr>
-                            <tr v-for="(row,index) in arbol" :key="index" v-bind:class="[row[2] === 'C' ? 'contenidonew00' : 'contenidonew01',row[2] === 'C' ? 'captura' : 'agregado' , row[17] < 0 ? 'colorFila1' : (row[13] < row[14] ? 'colorFila1' : (row[14] < row[15] ? 'colorFila1' : (row[15] < row[16] ? 'colorFila1' : 'colorFila')))]">
+                            <tr v-for="(row,index) in arbol" :key="index" v-bind:class="[row[2] === 'C' ? 'contenidonew00' : 'contenidonew01',row[2] === 'C' ? 'captura' : 'agregado' , parseInt(row[17]) < 0 ? 'colorFila1' : (parseInt(row[13]) < parseInt(row[14]) ? 'colorFila1' : (parseInt(row[14]) < parseInt(row[15]) ? 'colorFila1' : (parseInt(row[15]) < parseInt(row[16]) ? 'colorFila1' : 'colorFila')))]">
                                 <td style="width:3%;">{{ row[5] }}</td>
                                 <td style="width:3%;">{{ row[4] }}</td>
                                 <td style="width:5%;">{{ row[0] }}</td>

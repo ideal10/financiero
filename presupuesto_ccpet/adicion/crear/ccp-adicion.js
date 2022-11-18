@@ -690,18 +690,18 @@ var app = new Vue({
 
         },
 
-        ventanaCuenta: function(){
+        ventanaCuenta: async function(){
 
             if(this.tipo_cuenta != '-1'){
                 if(this.tipo_cuenta == 'I'){
                     app.showModal_cuentas = true;
-                    axios.post('presupuesto_ccpet/adicion/crear/ccp-adicion.php?action=cargarCuentasIng')
+                    await axios.post('presupuesto_ccpet/adicion/crear/ccp-adicion.php?action=cargarCuentasIng')
                         .then((response) => {
                             app.cuentasCcpet = response.data.cuentasCcpet;
                         });
                 }else{
                     app.showModal_cuentas = true;
-                    axios.post('presupuesto_ccpet/adicion/crear/ccp-adicion.php?action=cargarCuentas&inicioCuenta=' + this.tiposDeGasto[this.tipoGasto-1][2])
+                    await axios.post('presupuesto_ccpet/adicion/crear/ccp-adicion.php?action=cargarCuentas&inicioCuenta=' + this.tiposDeGasto[this.tipoGasto-1][2])
                         .then((response) => {
                             app.cuentasCcpet = response.data.cuentasCcpet;
                         });

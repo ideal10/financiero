@@ -1885,6 +1885,7 @@ var app = new Vue({
             let sumEgreso = 0;
             let sumSaldo = 0;
             let sumTot = [];
+            console.log(this.arbol);
             await this.arbol.forEach(element => {
                 if(element[2] == 'C'){
                     sumInicial += parseInt(element[7]);

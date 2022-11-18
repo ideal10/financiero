@@ -126,7 +126,7 @@
             array_push($cuentasCcpet, $row);
         }
 
-        $out['cuentasCcpet'] = $va;
+        $out['cuentasCcpet'] = $cuentasCcpet;
 
     }
 

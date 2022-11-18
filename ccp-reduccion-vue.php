@@ -1,18 +1,21 @@
 <?php
-	require 'comun.inc';
-	require 'funciones.inc';
-	session_start();
-	cargarcodigopag($_GET['codpag'],$_SESSION['nivel']);
-	header('Cache-control: private'); // Arregla IE 6
-	date_default_timezone_set('America/Bogota');
+    header("Cache-control: no-cache, no-store, must-revalidate");
+    header("Content-Type: text/html;charset=utf8");
 
+    require 'comun.inc';
+    require 'funciones.inc';
+
+    session_start();
+    date_default_timezone_set("America/Bogota");
 ?>
 
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
     <head>
-        <meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+        <meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
         <title>:: IDEAL 10 - Presupuesto</title>
+        <link href="favicon.ico" rel="shortcut icon"/>
 
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -286,7 +289,6 @@
 
         </style>
 
-		<?php titlepag();?>
     </head>
     <body>
         <div class="subpantalla" style="height:640px; width:99.6%; overflow:hidden;">
@@ -572,7 +574,7 @@
                     </div>
                 </div>
 
-                <div class="row" style="margin: 10px -5px 0px; height:300px; width:99.6%; overflow-x:hidden;" >
+                <div class="row" style="margin: 10px -5px 0px; height:280px; width:99.6%; overflow-x:hidden;" >
                     <div class="col-12">
                         <table>
                             <thead>
