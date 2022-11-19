@@ -1,35 +1,26 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
 	ini_set('max_execution_time',3600);
-	require"comun.inc";
-	require"funciones.inc";
-	session_start();
-	//$linkbd=conectar_bd();	
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
+	require 'comun.inc';
+	require 'funciones.inc';
 
 	$linkbd_v7 = conectar_v7();
+	$linkbd_v7 -> set_charset("utf8");
 
-	/* $linkbd_concejo_v7 = conectar_concejo_V7();
+	session_start();
+    date_default_timezone_set("America/Bogota");
 
-	$linkbd_personeria_v7 = conectar_personeria_V7();
-
-	$linkbd_servicios_v7 = conectar_servicios_V7();
-
-	$linkbd_regalias_v7 = conectar_regalias_V7(); */
-
-
-	//$linkbd_concejo = conectar_concejo_V7();
-
-	cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
-	header("Cache-control: private");
-	date_default_timezone_set("America/Bogota");
-	//**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3) - otro
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Contabilidad</title>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -428,7 +419,6 @@
 				cursor:pointer;
 			}
 		</style>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<div id="cargando" style=" position:absolute;left: 46%; bottom: 45%">
@@ -446,7 +436,7 @@
 				<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="nueva ventana"></a>
 				<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="imprimir"></a>
 				<a href="#"  onClick="excell()" class="mgbt"><img src="imagenes/excel.png"  title="excel"></a>
-				<a href="<?php echo "archivos/".$_SESSION[usuario]."balanceprueba-nivel$_POST[nivel].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png"  title="csv"></a></td>
+				<a href="<?php echo "archivos/".$_SESSION['usuario']."balanceprueba-nivel$_POST[nivel].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png"  title="csv"></a></td>
   			</tr>
 		</table>
  		<form name="form2" method="post" action="cont-balancepruebanicsp.php">
@@ -540,24 +530,41 @@
 							<select id='cc' name="cc" onKeyUp="return tabular(event,this)" style="width:70%;" tabindex="10">
 								<option value="" >Seleccione...</option>
 								<?php
-								$sqlr="select *from pptouniejecu where estado='S' AND  entidad='N'";
+								//$sqlr="select *from pptouniejecu where estado='S' AND  entidad='N'";
+								$sqlr = "SELECT codigo, base, nombre FROM redglobal WHERE tipo = 'EX' ORDER BY id";
 								$res = mysqli_query($linkbd_v7, $sqlr);
 								while ($row = mysqli_fetch_row($res)) 
 								{
-									if($row[0]==$_POST['cc'])
+									if($_POST['cc'] == $row[0]){
+										echo "<option value='$row[0]' SELECTED> $row[0] - $row[2]</option>";
+										$_POST['baseext'] = $row[1];
+										$_POST['ndestino'] = $row[2];
+									}
+									else {echo "<option value='$row[0]'> $row[0] - $row[2]</option>";}
+
+									/* if($row[0]==$_POST['cc'])
 									{
 										echo "<option value=$row[0] SELECTED>$row[0] - $row[1]</option>";
 										$_POST['tipocc']=$row[3];
 									}
-									else{echo "<option value=$row[0]>$row[0] - $row[1]</option>";}
+									else{echo "<option value=$row[0]>$row[0] - $row[1]</option>";} */
 								}
 							?>
 							</select>
 							<input type="button" name="generar" value="Generar" onClick="validar()" tabindex="13">
+							<input type='hidden' name='ndestino' id='ndestino' value='"<?php $_POST['ndestino']; ?>"'>
+							<input type='hidden' name='baseext' id='baseext' value='"<?php $_POST['baseext']; ?>"'>
 							<?php
 						}
 						else
 						{
+							if($_POST['consolidado'] != '1'){
+								$baseCentral = '';
+								$sqlrCentral = "SELECT base FROM redglobal WHERE tipo = 'IN'";
+								$resCentral = mysqli_query($linkbd_v7, $sqlrCentral);
+								$rowCentral = mysqli_fetch_row($resCentral);
+								$baseCentral =  $rowCentral[0];
+							}
 							?>
 							<input type="hidden" name='cc'>
 							<div class="multiselect" id="multiselct">
@@ -733,11 +740,53 @@
 				GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 				ORDER BY comprobante_det.cuenta";
 				//compara si no es una entidad externa
-				if($_POST['tipocc'] != 'N' && $_POST['consolidado'] != '1')
+				
+				if($_POST['consolidado'] != '1' && $_POST['externo'] != '1'){
+					$linkmulti = conectar_Multi($baseCentral);
+					$linkmulti -> set_charset("utf8");
+					$res = mysqli_query($linkmulti, $sqlr3);
+				}
+				
+				if($_POST['externo'] == '1'){
+					$linkmulti = conectar_Multi($_POST['baseext']);
+					$linkmulti -> set_charset("utf8");
+					$res = mysqli_query($linkmulti, $sqlr3);
+				}
+
+				if($_POST['consolidado'] == '1')
+				{
+					$bases = [];
+					$sqlrBases = "SELECT base FROM redglobal";
+					$resBases = mysqli_query($linkbd_v7, $sqlrBases);
+					while($rowBases = mysqli_fetch_row($resBases)){
+						array_push($bases, $rowBases[0]);
+					}
+
+					foreach($bases as $base){
+						$linkmulti = conectar_Multi($base);
+						$linkmulti -> set_charset("utf8");
+						$res = mysqli_query($linkmulti, $sqlr3);
+						while ($row =mysqli_fetch_row($res)){
+							$pctasb["$row[0]"][0]=$row[0];
+							$pctasb["$row[0]"][2]+=$row[1];
+							$pctasb["$row[0]"][3]+=$row[2];
+						}
+					}
+				}
+				else
+				{
+					while ($row = mysqli_fetch_row($res))
+					{
+						$pctasb["$row[0]"][0]=$row[0];
+						$pctasb["$row[0]"][2]=$row[1];
+						$pctasb["$row[0]"][3]=$row[2];
+					}
+				}
+				/* if($_POST['tipocc'] != 'N' && $_POST['consolidado'] != '1')
 				{
 					$res = mysqli_query($linkbd_v7, $sqlr3);
 					// echo $sqlr3;
-				}
+				} */
 					
 				//compara si es entidad externa y si es concejo
 				/* if($_POST['tipocc'] == 'N' && $ccExterno == '18' && $_POST['consolidado'] != '1')
@@ -764,7 +813,7 @@
 					$res = mysqli_query($linkbd_regalias_v7, $sqlr3);
 					// echo $sqlr3;
 				} */
-				if($_POST['consolidado'] == '1')
+				/* if($_POST['consolidado'] == '1')
 				{
 					$res = mysqli_query($linkbd_v7, $sqlr3);
 					while ($row = mysqli_fetch_row($res))
@@ -775,7 +824,7 @@
 						$pctasb["$row[0]"][3]=$row[2];
 					}
 
-					/* $res = mysqli_query($linkbd_concejo_v7, $sqlr3);
+					$res = mysqli_query($linkbd_concejo_v7, $sqlr3);
 					
 					while ($row = mysqli_fetch_row($res))
 					{
@@ -806,7 +855,7 @@
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][2]+=$row[1];
 						$pctasb["$row[0]"][3]+=$row[2];
-					} */
+					} 
 				}
 				else
 				{
@@ -816,7 +865,7 @@
 						$pctasb["$row[0]"][2]=$row[1];
 						$pctasb["$row[0]"][3]=$row[2];
 					}
-				}
+				} */
 				
 
 				$sqlrTipoComp = "SELECT codigo FROM tipo_comprobante WHERE codigo=102";
@@ -847,11 +896,51 @@
 				GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 				ORDER BY comprobante_det.cuenta";
 
-				if($_POST['tipocc'] != 'N' && $_POST['consolidado'] != '1')
+				if($_POST['consolidado'] != '1' && $_POST['externo'] != '1'){
+					$linkmulti = conectar_Multi($baseCentral);
+					$linkmulti -> set_charset("utf8");
+					$res = mysqli_query($linkmulti, $sqlr3);
+				}
+				
+				if($_POST['externo'] == '1'){
+					$linkmulti = conectar_Multi($_POST['baseext']);
+					$linkmulti -> set_charset("utf8");
+					$res = mysqli_query($linkmulti, $sqlr3);
+				}
+
+				if($_POST['consolidado'] == '1')
+				{
+					$bases = [];
+					$sqlrBases = "SELECT base FROM redglobal";
+					$resBases = mysqli_query($linkbd_v7, $sqlrBases);
+					while($rowBases = mysqli_fetch_row($resBases)){
+						array_push($bases, $rowBases[0]);
+					}
+
+					foreach($bases as $base){
+						$linkmulti = conectar_Multi($base);
+						$linkmulti -> set_charset("utf8");
+						$res = mysqli_query($linkmulti, $sqlr3);
+						while ($row =mysqli_fetch_row($res)){
+							$pctasb["$row[0]"][0]=$row[0];
+							$pctasb["$row[0]"][1]+=$row[1];
+						}
+					}
+				}
+				else
+				{
+					while ($row = mysqli_fetch_row($res)) 
+					{
+						$pctasb["$row[0]"][0]=$row[0];
+						$pctasb["$row[0]"][1]=$row[1];
+					}
+				}
+
+				/* if($_POST['tipocc'] != 'N' && $_POST['consolidado'] != '1')
 				{
 					$res = mysqli_query($linkbd_v7, $sqlr3);
 					// echo $sqlr3;
-				}
+				} */
 					
 				//compara si es entidad externa y si es concejo
 				/* if($_POST['tipocc'] == 'N' && $ccExterno == '18' && $_POST['consolidado'] != '1')
@@ -880,7 +969,7 @@
 					// echo $sqlr3;
 				} */
 
-				if($_POST['consolidado'] == '1')
+				/* if($_POST['consolidado'] == '1')
 				{
 					$res = mysqli_query($linkbd_v7, $sqlr3);
 					while ($row = mysqli_fetch_row($res))
@@ -889,7 +978,7 @@
 						$pctasb["$row[0]"][1]=$row[1];
 					}
 
-					/* $res = mysqli_query($linkbd_concejo_v7, $sqlr3);
+					 $res = mysqli_query($linkbd_concejo_v7, $sqlr3);
 
 					while ($row = mysqli_fetch_row($res))
 					{
@@ -916,7 +1005,7 @@
 					{
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][1]+=$row[1];
-					} */
+					} 
 				}
 				else
 				{
@@ -925,7 +1014,7 @@
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][1]=$row[1];
 					}
-				}
+				} */
 				//*******MOVIMIENTOS PREVIOS PERIODO
 				if($fechafa2>='2018-01-01')
 				{
@@ -953,11 +1042,51 @@
 					GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 					ORDER BY comprobante_det.cuenta";
 
-					if($_POST['tipocc'] != 'N' && $_POST['consolidado'] != '1')
+					if($_POST['consolidado'] != '1' && $_POST['externo'] != '1'){
+						$linkmulti = conectar_Multi($baseCentral);
+						$linkmulti -> set_charset("utf8");
+						$res = mysqli_query($linkmulti, $sqlr3);
+					}
+
+					if($_POST['externo'] == '1'){
+						$linkmulti = conectar_Multi($_POST['baseext']);
+						$linkmulti -> set_charset("utf8");
+						$res = mysqli_query($linkmulti, $sqlr3);
+					}
+
+					if($_POST['consolidado'] == '1')
+					{
+						$bases = [];
+						$sqlrBases = "SELECT base FROM redglobal";
+						$resBases = mysqli_query($linkbd_v7, $sqlrBases);
+						while($rowBases = mysqli_fetch_row($resBases)){
+							array_push($bases, $rowBases[0]);
+						}
+
+						foreach($bases as $base){
+							$linkmulti = conectar_Multi($base);
+							$linkmulti -> set_charset("utf8");
+							$res = mysqli_query($linkmulti, $sqlr3);
+							while ($row =mysqli_fetch_row($res)){
+								$pctasb["$row[0]"][0]=$row[0];
+								$pctasb["$row[0]"][1]+=$row[1];
+							}
+						}
+					}
+					else
+					{
+						while ($row =mysqli_fetch_row($res)) 
+						{
+							$pctasb["$row[0]"][0]=$row[0];
+							$pctasb["$row[0]"][1]+=$row[1]; 
+						} 
+					}
+
+					/* if($_POST['tipocc'] != 'N' && $_POST['consolidado'] != '1')
 					{
 						$res = mysqli_query($linkbd_v7, $sqlr3);
 						// echo $sqlr3;
-					}
+					} */
 						
 					//compara si es entidad externa y si es concejo
 					/* if($_POST['tipocc'] == 'N' && $ccExterno == '18' && $_POST['consolidado'] != '1')
@@ -986,7 +1115,7 @@
 						// echo $sqlr3;
 					} */
 					//  sort($pctasb[]);
-					if($_POST['consolidado'] == '1')
+					/* if($_POST['consolidado'] == '1')
 					{
 						$res = mysqli_query($linkbd_v7, $sqlr3);
 						while ($row = mysqli_fetch_row($res))
@@ -995,7 +1124,7 @@
 							$pctasb["$row[0]"][1]+=$row[1];
 						}
 
-						/* $res = mysqli_query($linkbd_concejo_v7, $sqlr3);
+						$res = mysqli_query($linkbd_concejo_v7, $sqlr3);
 
 						while ($row = mysqli_fetch_row($res))
 						{
@@ -1022,7 +1151,7 @@
 						{
 							$pctasb["$row[0]"][0]=$row[0];
 							$pctasb["$row[0]"][1]+=$row[1];
-						} */
+						} 
 					}
 					else
 					{
@@ -1031,7 +1160,7 @@
 							$pctasb["$row[0]"][0]=$row[0];
 							$pctasb["$row[0]"][1]+=$row[1]; 
 						} 
-					}
+					} */
 				}
 				
 				for ($y=0;$y<$_POST['nivel'];$y++)
