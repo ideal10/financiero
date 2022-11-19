@@ -8,13 +8,13 @@
 
 	$linkbd_v7 = conectar_v7();
 
-	$linkbd_concejo_v7 = conectar_concejo_V7();
+	/* $linkbd_concejo_v7 = conectar_concejo_V7();
 
 	$linkbd_personeria_v7 = conectar_personeria_V7();
 
 	$linkbd_servicios_v7 = conectar_servicios_V7();
 
-	$linkbd_regalias_v7 = conectar_regalias_V7();
+	$linkbd_regalias_v7 = conectar_regalias_V7(); */
 
 
 	//$linkbd_concejo = conectar_concejo_V7();
@@ -463,7 +463,7 @@
  			?>
 			<table  align="center" class="inicio" >
 			<tr>
-				<td class="titulos" colspan="8" >.: Balance de Prueba</td>
+				<td class="titulos" colspan="8" >.: Balance de Prueba NICPS</td>
         		<td class="cerrar" style="width:7%;"><a href="cont-principal.php">&nbsp;Cerrar</a></td>
     		</tr>
     		<tr>
@@ -740,7 +740,7 @@
 				}
 					
 				//compara si es entidad externa y si es concejo
-				if($_POST['tipocc'] == 'N' && $ccExterno == '18' && $_POST['consolidado'] != '1')
+				/* if($_POST['tipocc'] == 'N' && $ccExterno == '18' && $_POST['consolidado'] != '1')
 				{
 					$res = mysqli_query($linkbd_concejo_v7, $sqlr3);
 				}
@@ -763,7 +763,7 @@
 				{
 					$res = mysqli_query($linkbd_regalias_v7, $sqlr3);
 					// echo $sqlr3;
-				}
+				} */
 				if($_POST['consolidado'] == '1')
 				{
 					$res = mysqli_query($linkbd_v7, $sqlr3);
@@ -775,7 +775,7 @@
 						$pctasb["$row[0]"][3]=$row[2];
 					}
 
-					$res = mysqli_query($linkbd_concejo_v7, $sqlr3);
+					/* $res = mysqli_query($linkbd_concejo_v7, $sqlr3);
 					
 					while ($row = mysqli_fetch_row($res))
 					{
@@ -806,7 +806,7 @@
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][2]+=$row[1];
 						$pctasb["$row[0]"][3]+=$row[2];
-					}
+					} */
 				}
 				else
 				{
@@ -854,7 +854,7 @@
 				}
 					
 				//compara si es entidad externa y si es concejo
-				if($_POST['tipocc'] == 'N' && $ccExterno == '18' && $_POST['consolidado'] != '1')
+				/* if($_POST['tipocc'] == 'N' && $ccExterno == '18' && $_POST['consolidado'] != '1')
 				{
 					$res = mysqli_query($linkbd_concejo_v7, $sqlr3);
 				}
@@ -878,7 +878,7 @@
 				{
 					$res = mysqli_query($linkbd_regalias_v7, $sqlr3);
 					// echo $sqlr3;
-				}
+				} */
 
 				if($_POST['consolidado'] == '1')
 				{
@@ -889,7 +889,7 @@
 						$pctasb["$row[0]"][1]=$row[1];
 					}
 
-					$res = mysqli_query($linkbd_concejo_v7, $sqlr3);
+					/* $res = mysqli_query($linkbd_concejo_v7, $sqlr3);
 
 					while ($row = mysqli_fetch_row($res))
 					{
@@ -916,7 +916,7 @@
 					{
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][1]+=$row[1];
-					}
+					} */
 				}
 				else
 				{
@@ -960,7 +960,7 @@
 					}
 						
 					//compara si es entidad externa y si es concejo
-					if($_POST['tipocc'] == 'N' && $ccExterno == '18' && $_POST['consolidado'] != '1')
+					/* if($_POST['tipocc'] == 'N' && $ccExterno == '18' && $_POST['consolidado'] != '1')
 					{
 						$res = mysqli_query($linkbd_concejo_v7, $sqlr3);
 					}
@@ -984,7 +984,7 @@
 					{
 						$res = mysqli_query($linkbd_regalias_v7, $sqlr3);
 						// echo $sqlr3;
-					}
+					} */
 					//  sort($pctasb[]);
 					if($_POST['consolidado'] == '1')
 					{
@@ -995,7 +995,7 @@
 							$pctasb["$row[0]"][1]+=$row[1];
 						}
 
-						$res = mysqli_query($linkbd_concejo_v7, $sqlr3);
+						/* $res = mysqli_query($linkbd_concejo_v7, $sqlr3);
 
 						while ($row = mysqli_fetch_row($res))
 						{
@@ -1022,7 +1022,7 @@
 						{
 							$pctasb["$row[0]"][0]=$row[0];
 							$pctasb["$row[0]"][1]+=$row[1];
-						}
+						} */
 					}
 					else
 					{
