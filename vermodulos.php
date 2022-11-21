@@ -119,7 +119,7 @@ $fila =mysqli_fetch_row($resp);
   $cr=$fila[0];
   $nombre=$fila[1];
   $des=$fila[3];
-  desconectar_bd();
+  //desconectar_bd();
    }
   else
    {
