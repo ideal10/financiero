@@ -313,7 +313,7 @@
 					$codigoBanco = $_POST['codigoBanco'];
 					$numeroCuenta = $_POST['numeroCuenta'];
 
-					$sqlCuentas = "SELECT count(id) FROM teso_cuentas_terceros WHERE tipo_cuenta = '$tipoCuenta' AND codigo_banco = '$codigoBanco' AND numero_cuenta = '$numeroCuenta'";
+					/* $sqlCuentas = "SELECT count(id) FROM teso_cuentas_terceros WHERE tipo_cuenta = '$tipoCuenta' AND codigo_banco = '$codigoBanco' AND numero_cuenta = '$numeroCuenta'";
 					$resCuentas = mysql_query($sqlCuentas,$linkbd);
 					$rowCuentas = mysql_fetch_row($resCuentas);
 
@@ -324,7 +324,7 @@
 						$validacion = $rowCuentas[0];
 					}
 
-					if ($validacion == 0) {
+					if ($validacion == 0) { */
 
 						$_POST['tipoCuentas'][] = $_POST['tipoCuenta'];
 						$_POST['nombreBancos'][] = $_POST['nombreBanco'];
@@ -337,10 +337,10 @@
 						$_POST['numeroCuenta'] = "";
 
 						$_POST['agregadet'] = "";
-					}
+					/* }
 					else {
 						echo"<script>despliegamodalm('visible','2','No puede haber cuentas repetidas en el sistema');</script>";
-					}
+					} */
 				}
 
 				if ($_POST['elimina'] != "") {
