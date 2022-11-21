@@ -162,7 +162,6 @@
 		</div>
 		<form name="form2" method="post" enctype="multipart/form-data"> 
 		<?php 
-			$linkbd=conectar_bd(); 
 			if($_POST['oculto']=="")
 			{
 				$sqlr="SELECT cgd.*, cld.* FROM calgestiondoc cgd, callistadoc cld WHERE cgd.idarchivo=cld.id AND cgd.codigospid='".$_GET['idproceso']."'";
