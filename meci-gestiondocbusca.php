@@ -301,10 +301,8 @@
 						$res2=mysqli_query($linkbd,$sqlr2);
 						$row2 = mysqli_fetch_row($res2);
 						$politicas=$row2[0];
-
 						if($row[8]=='S') {$coloracti="#0F0";$_POST['lswitch1'][$row[4]]=0;}
 						else {$coloracti="#C00";$_POST['lswitch1'][$row[4]]=1;}
-
 						if($gidcta!="")
 						{
 							if($gidcta=="'".$row[4]."'"){

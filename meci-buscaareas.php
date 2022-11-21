@@ -15,7 +15,7 @@
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 		<meta name="viewport" content="user-scalable=no">
-        <title>:: Spid - Meci Calidad</title>
+		<title>:: IDEAL 10 - Meci Calidad</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
@@ -37,22 +37,57 @@
 				numpag++;
 				location.href="meci-editarareas.php?idtipocom="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
-		</script>
-        <script>
-            function cambioswitch(id,valor)
-			{
+            function cambioswitch(id,valor){
 				document.getElementById('idestado').value=id;
 				if(valor==1)
 				{
-					despliegamodalm('visible','4','Desea Activar esta Area','1');
+					Swal.fire({
+						icon: 'question',
+						title: '¿Desea Activar esta Área?',
+						showDenyButton: true,
+						confirmButtonText: 'Guardar',
+						confirmButtonColor: '#01CC42',
+						denyButtonText: 'Cancelar',
+						denyButtonColor: '#FF121A',
+					}).then(
+						(result) => {
+							if (result.isConfirmed){
+								document.form2.cambioestado.value="1";
+								document.form2.submit();
+							}
+							else if (result.isDenied){
+								document.form2.nocambioestado.value="1";
+								document.form2.submit();
+							}
+						}
+					)
 				}
 				else
 				{
-					despliegamodalm('visible','4','Desea Desactivar esta Area','2');
+					Swal.fire({
+						icon: 'question',
+						title: '¿Desea desactivar esta Área?',
+						showDenyButton: true,
+						confirmButtonText: 'Guardar',
+						confirmButtonColor: '#01CC42',
+						denyButtonText: 'Cancelar',
+						denyButtonColor: '#FF121A',
+					}).then(
+						(result) => {
+							if (result.isConfirmed){
+								document.form2.cambioestado.value="0";
+								document.form2.submit();
+							}
+							else if (result.isDenied){
+								document.form2.nocambioestado.value="0"
+								document.form2.submit();
+							}
+						}
+					)
+					
 				}
 			}
-			function despliegamodalm(_valor,_tip,mensa,pregunta)
-			{
+			function despliegamodalm(_valor,_tip,mensa,pregunta){
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
 				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
 				else
@@ -71,8 +106,7 @@
 				}
 			}
 			function funcionmensaje(){}
-			function respuestaconsulta(estado,pregunta)
-			{
+			function respuestaconsulta(estado,pregunta){
 				if(estado=="S")
 				{
 					switch(pregunta)
@@ -173,10 +207,10 @@
 					$_POST['nocambioestado']="";
 				}
 			?>
-			<table  class="inicio ancho" align="center" >
+			<table  class="inicio ancho">
 				<tr>
 					<td class="titulos" colspan="2">:: Buscar Areas </td>
-					<td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
+					<td class="cerrar" style="width:7%" onClick="location.href='meci-principal.php'">Cerrar</td>
 				</tr>
 				<tr><td class="titulos2" colspan="3">:&middot; Por Descripción </td></tr>
 				<tr>
