@@ -1,14 +1,14 @@
 <?php //V 1000 12/12/16 ?> 
 <!--V 1.0 24/02/2015-->
 <?php
-	require"comun.inc";
-	require"funciones.inc";
-	sesion();
+	require "comun.inc";
+	require "funciones.inc";
+	session_start();
 	$_SESSION["usuario"] ;
 	$_SESSION["perfil"] ;
 	$_SESSION["linkset"] ;
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd = conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -96,11 +96,11 @@
         </div>
         <form name="form2" method="post" action="">
 			<?php
-                if ($_POST[oculto]=="")
+                if ($_POST['oculto']=="")
                 {
                     $sqlr="select * from roles where id_rol=$_GET[idrol]";
-                    $resp = mysql_query($sqlr,$linkbd);
-                    $fila =mysql_fetch_row($resp);
+                    $resp = mysqli_query($linkbd,$sqlr);
+                    $fila =mysqli_fetch_row($resp);
                     // $fila = oci_fetch_array($resp,OCI_BOTH);
                     $cr=$fila[0];
                     $nombre=$fila[1];
@@ -109,9 +109,9 @@
                 }
                 else
                 {
-                    $cr=$_POST[codigo];
-                    $nombre=$_POST[nombre];
-                    $des=$_POST[valor];
+                    $cr=$_POST['codigo'];
+                    $nombre=$_POST['nombre'];
+                    $des=$_POST['valor'];
                 }
             ?>
   			<table width="60%" class="inicio" align="center" >
@@ -142,38 +142,38 @@
 						<td class='titulos2' width='30'><center>Modulo</center></td>
 						<td class='titulos2' width='10' height='25'><center> Sel </center></td></tr>";
 				//********Sacar los privilegios****
-				$_SESSION[idexacli]=array();
-				$_SESSION[valexacli]=array();
+				$_SESSION['idexacli']=array();
+				$_SESSION['valexacli']=array();
 				$sqlr="SELECT * FROM modulos ORDER BY nombre";
 				$sqlr2="SELECT MR.ID_modulo, M.nombre, R.ID_ROL, MR.ID_ROL FROM ROLES R, modulo_rol MR, modulos M WHERE MR.ID_modulo=M.id_modulo "; 
      			$sqlr2=$sqlr2."and R.ID_ROL=MR.id_rol and MR.ID_ROL=$cr";
 				$iter='fila1';
 				$iter2='fila2';
-				$resp = mysql_query($sqlr2,$linkbd);	
+				$resp = mysqli_query($linkbd,$sqlr2);	
 				$i=0;
-				while ($row = mysql_fetch_row($resp)) 
+				while ($row = mysqli_fetch_row($resp)) 
  				{
- 					$_SESSION[idexacli][$i]=$row[0];
- 					$_SESSION[valexacli][$i]=$row[1];
+ 					$_SESSION['idexacli'][$i]=$row[0];
+ 					$_SESSION['valexacli'][$i]=$row[1];
  					$i+=1;
  				}
-				$resp = mysql_query($sqlr,$linkbd);
+				$resp = mysqli_query($linkbd,$sqlr);
 				$i=1;
-				while ($row =  mysql_fetch_row($resp)) 
+				while ($row =  mysqli_fetch_row($resp)) 
 				{
  					echo "<tr id='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 							<td>$i</td>
    							<td>$row[1]</td>";
 					$i+=1;
-  					if (!esta_en_array($_POST[tabla],$row[0]))
+  					if (!esta_en_array($_POST['tabla'],$row[0]))
 					{ 
 					 echo "<td ><center><input type='checkbox' name=tabla[] value='$row[0]' onClick='actualistado()'></td></tr>";
 					}
    					else //***** para cuando se registre las sesiones y las variables de sesion
    					{
-  						$pos=pos_en_array($_POST[tabla],$row[0]);
-  						$valor=$_POST[tabla][$pos];
+  						$pos=pos_en_array($_POST['tabla'],$row[0]);
+  						$valor=$_POST['tabla'][$pos];
   						echo "<td><center><input type='checkbox' name=tabla[] value='$row[0]' checked onClick='actualistado()' ></td></tr>";
    					}
   					$aux=$iter;
@@ -198,14 +198,14 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 				$i=1;
 				$iter='saludo1a';
 				$iter2='saludo2';
-				foreach($_POST[tabla] as $modulo)
+				foreach($_POST['tabla'] as $modulo)
  				{
 					$sqlr="SELECT distinct O.id_opcion,O.nom_opcion,O.ruta_opcion,O.niv_opcion, O.est_opcion,O.orden,O.modulo,M.nombre, N.nombre FROM opciones O,modulos M,niveles N WHERE M.id_modulo=O.modulo AND O.modulo=N.id_modulo AND N.id_nivel=O.niv_opcion AND O.especial<>'S' AND M.id_modulo=$modulo ORDER BY M.nombre, N.nombre";
-					$resn = mysql_query($sqlr,$linkbd);
- 					while ($rown =  mysql_fetch_row($resn)) 
+					$resn = mysqli_query($linkbd,$sqlr);
+ 					while ($rown =  mysqli_fetch_row($resn)) 
   					{
 	  					$chk="";
-	 					if (esta_en_array($_POST[tablaop],$rown[0]))
+	 					if (esta_en_array($_POST['tablaop'],$rown[0]))
   	  					$chk=" checked ";
    						echo "
 						<tr class='$iter'>
@@ -235,9 +235,9 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 					$i+=1;
 					}*/
 					$sqlr="insert into roles (nom_rol,est_rol,desc_rol) values('$nombre','1','$des')";
-					if(mysql_query($sqlr,$linkbd)){$ex="ok";}
+					if(mysqli_query($linkbd,$sqlr)){$ex="ok";}
 					else {$ex="no";}
-					$cod=mysql_insert_id();
+					$cod=mysqli_insert_id($linkbd);
 					//echo "$sqlr.<br>";
 					//$sqlr="update roles set nom_rol='$_POST[nombre]',desc_rol='$_POST[valor]' where id_rol=$_POST[codigo]";
 					//$resp = mysql_query($sqlr,$linkbd);
@@ -251,15 +251,15 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 					//echo "$sqlr<br>";
 					//$resp = mysql_query($sqlr,$linkbd);
 					$i=0;
-					foreach ($_POST[tabla] as $id)//For ($i=1;$i<=count($v);$i++)
+					foreach ($_POST['tabla'] as $id)//For ($i=1;$i<=count($v);$i++)
 					{
 						$sqlr="Select MAX(id_modulo) from modulo_rol ";
 						//$statement = oci_parse ($linkbd, $sqlr);
 						//oci_execute ($statement);
-						$statement = mysql_query($sqlr,$linkbd);
+						$statement = mysqli_query($linkbd,$sqlr);
 						$nr=0;
 						//while ($row = oci_fetch_array ($statement, OCI_BOTH)) 
-						while ($row =mysql_fetch_row($resp)) {$nr=$row[0]+1;}
+						while ($row =mysqli_fetch_row($resp)) {$nr=$row[0]+1;}
 						if ($nr==0){$nr=1;}
 						//oci_free_statement($statement);
 						$vd2=$id;
@@ -268,13 +268,13 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 						//$resp=oci_parse ($linkbd, $sqlr);
 						//oci_execute ($resp);
 						//echo $sqlr."<br>";
-						$resp = mysql_query($sqlr,$linkbd);
+						$resp = mysqli_query($linkbd,$sqlr);
 						$i+=1;
 					}
-					foreach ($_POST[tablaop] as $idop)
+					foreach ($_POST['tablaop'] as $idop)
 					{
 						$sqlr="insert into rol_priv (id_rol,id_opcion,est_rolpriv) values($cod,$idop,'1')";
-						if (!mysql_query($sqlr,$linkbd)){echo"<script>despliegamodalm('visible','2','Error no se almaceno');</script>";}
+						if (!mysqli_query($linkbd,$sqlr)){echo"<script>despliegamodalm('visible','2','Error no se almaceno');</script>";}
 					}
 					echo"<script>despliegamodalm('visible','1','Se creo el Perfil con Exito');</script>";
 					//oci_free_statement($resp);
