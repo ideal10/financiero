@@ -24,7 +24,9 @@ function conectar_Multi($base){
 	if (!$conexion) {die("no se puede conectar: " . mysqli_connect_error());}
 	return $conexion;
 }
-function desconectar_bd(){mysql_close();}
+function desconectar_bd(){
+	//mysql_close();
+}
 function esta_en_array($objetos, $elemento){
 	$i = 0;
 	$encontrado = false;
