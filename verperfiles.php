@@ -1,23 +1,23 @@
 <?php
-  ini_set('max_execution_time',3600);
+    ini_set('max_execution_time',3600);
 	require "comun.inc";
 	require "funciones.inc";
-	sesion();
+	session_start();
 	$_SESSION["usuario"] ;
 	$_SESSION["perfil"] ;
 	$_SESSION["linkset"] ;
-	$linkbd=conectar_bd();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE>
+<!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 
 <head>
     <meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
     <meta http-equiv="X-UA-Compatible" content="IE=9" />
-    <title>:: SPID - Administracion</title>
+    <title>:: IDEAL - Administracion</title>
     <link href="css/css2.css" rel="stylesheet" type="text/css" />
     <link href="css/css3.css" rel="stylesheet" type="text/css" />
     <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -83,24 +83,24 @@
         </tr>
     </table>
     <?php
-	if ($_POST[oculto]=="")
+	if ($_POST['oculto']=="")
 	{
   $sqlr="select *from roles where id_rol=$_POST[codigo]";
-$resp = mysql_query($sqlr,$linkbd);
-$fila =mysql_fetch_row($resp);
+$resp = mysqli_query($linkbd,$sqlr);
+$fila =mysqli_fetch_row($resp);
  // $fila = oci_fetch_array($resp,OCI_BOTH);
   $cr=$fila[0];
   $nombre=$fila[1];
   $des=$fila[3];
-  desconectar_bd();
+  //desconectar_bd();
    }
   else
    {
-	$cr=$_POST[codigo];
-  $nombre=$_POST[nombre];
-  $des=$_POST[valor];
+	$cr=$_POST['codigo'];
+  $nombre=$_POST['nombre'];
+  $des=$_POST['valor'];
 	}
-if ($_POST[oculto]=="")
+if ($_POST['oculto']=="")
 {
 ?>
     <form name="form2" method="post" action="">
@@ -132,10 +132,10 @@ echo "<td class='titulos2' width='30'><center>Modulo</center></td>";
 echo "<td class='titulos2' width='30'><center>Men�</center></td>";
 echo "<td class='titulos2' width=''><center>Nombre</center></td>";
 echo "<td class='titulos2' width='10' height='25'><center> Sel </center></td></tr>";
-$linkbd=conectar_bd();
+$linkbd=conectar_v7();
 //********Sacar los privilegios****
-$_SESSION[idexacli]=array();
-$_SESSION[valexacli]=array();
+$_SESSION['idexacli']=array();
+$_SESSION['valexacli']=array();
 if ($cr==1)
 {
 $sqlr="Select distinct opciones.id_opcion,opciones.nom_opcion,opciones.ruta_opcion,opciones.niv_opcion,opciones.est_opcion,opciones.orden,opciones.modulo,modulo_rol.id_modulo,modulos.nombre,niveles.nombre from modulo_rol,opciones,modulos,niveles where modulo_rol.id_rol=$cr and modulo_rol.id_modulo=opciones.modulo and modulos.id_modulo=modulo_rol.id_modulo and opciones.modulo=niveles.id_modulo and niveles.id_nivel=opciones.niv_opcion group by opciones.id_opcion,opciones.nom_opcion,opciones.ruta_opcion,opciones.niv_opcion,opciones.est_opcion,opciones.orden,opciones.modulo,modulo_rol.id_modulo,modulos.nombre,niveles.nombre order by modulos.nombre, niveles.nombre";
@@ -151,22 +151,22 @@ $sqlr="Select distinct opciones.id_opcion,opciones.nom_opcion,opciones.ruta_opci
 	$iter='saludo1';
 $iter2='saludo2';
 //	echo "$sqlr2";
-$resp = mysql_query($sqlr2,$linkbd);
+$resp = mysqli_query($linkbd,$sqlr2);
 //$resp = oci_parse ($linkbd, $sqlr2);
 //oci_execute ($resp);
 $i=0;
-while ($row = mysql_fetch_row($resp))
+while ($row = mysqli_fetch_row($resp))
  {
- $_SESSION[idexacli][$i]=$row[0];
- $_SESSION[valexacli][$i]=$row[1];
+ $_SESSION['idexacli'][$i]=$row[0];
+ $_SESSION['valexacli'][$i]=$row[1];
  $i+=1;
  }
 //oci_free_statement($resp);
-$resp = mysql_query($sqlr,$linkbd);
+$resp = mysqli_query($linkbd,$sqlr);
 //$resp = oci_parse ($linkbd, $sqlr);
 //oci_execute ($resp);
 $i=1;
-while ($row =  mysql_fetch_row($resp))
+while ($row =  mysqli_fetch_row($resp))
  {
   echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\"><td>$i</td>";
@@ -174,14 +174,14 @@ onMouseOut=\"this.style.backgroundColor=anterior\"><td>$i</td>";
    echo "<td>$row[9]</td>";
 $i+=1;
   echo "<td>$row[1]</td>";
-  if (!esta_en_array($_SESSION[idexacli],$row[0]))
+  if (!esta_en_array($_SESSION['idexacli'],$row[0]))
   {
    echo "<td><center><input type='checkbox' name=tabla[] value='$row[0]' ></td></tr>";
   }
    else
    {
-  $pos=pos_en_array($_SESSION[idexacli],$row[0]);
-  $valor=$_SESSION[idexacli][$pos];
+  $pos=pos_en_array($_SESSION['idexacli'],$row[0]);
+  $valor=$_SESSION['idexacli'][$pos];
    echo "<td><center><input type='checkbox' name=tabla[] value='$row[0]'checked ></td></tr>"; //***** para cuando se registre las sesiones y las variables de sesion
    }
   $aux=$iter;
@@ -204,9 +204,9 @@ $vd2=$id;
 $v[$i]=$vd2;
 $i+=1;
 }*/
-$linkbd=conectar_bd();
+$linkbd=conectar_v7();
 $sqlr="update roles set nom_rol='$_POST[nombre]',desc_rol='$_POST[valor]' where id_rol=$_POST[codigo]";
-$resp = mysql_query($sqlr,$linkbd);
+$resp = mysqli_query($linkbd,$sqlr);
 //$resp=oci_parse ($linkbd, $sqlr);
 //oci_execute ($resp);
 //sacar el consecutivo
@@ -214,17 +214,17 @@ $sqlr="Delete from rol_priv where id_rol=$_POST[codigo]";
 //$resp=oci_parse ($linkbd, $sqlr);
 //oci_execute ($resp);
 //echo "$sqlr<br>";
-$resp = mysql_query($sqlr,$linkbd);
+$resp = mysqli_query($linkbd,$sqlr);
 $i=1;
-Foreach ($_POST[tabla] as $id)//For ($i=1;$i<=count($v);$i++)
+Foreach ($_POST['tabla'] as $id)//For ($i=1;$i<=count($v);$i++)
 {
   $sqlr="Select MAX(id_rolpri) from rol_priv ";
 		//$statement = oci_parse ($linkbd, $sqlr);
 		//oci_execute ($statement);
-	$statement = mysql_query($sqlr,$linkbd);
+	$statement = mysqli_query($linkbd,$sqlr);
 		$nr=0;
 		//while ($row = oci_fetch_array ($statement, OCI_BOTH))
-		 while ($row =mysql_fetch_row($resp))
+		 while ($row =mysqli_fetch_row($resp))
 		 {
 		  $nr=$row[0]+1;
 		 }
@@ -239,7 +239,7 @@ $sqlr="insert into rol_priv (id_rol,id_opcion,est_rolpriv) values($_POST[codigo]
 //$resp=oci_parse ($linkbd, $sqlr);
 //oci_execute ($resp);
 //echo $sqlr."<br>";
-$resp = mysql_query($sqlr,$linkbd);
+$resp = mysqli_query($linkbd,$sqlr);
 $i+=1;
 }
 
