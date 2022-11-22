@@ -241,7 +241,7 @@ var app = new Vue({
             else {
                 this.valoresContribucion[item] = valorOriginal;
                 this.valoresContribucion = Object.values(this.valoresContribucion);
-                Swal.fire("Error", "Valor de subsidio debe ser mayor a cero", "warning");
+                Swal.fire("Error", "Valor de contribucion debe ser mayor a cero", "warning");
             }
         },
     }
