@@ -198,13 +198,14 @@
 						</td>
 						<td ><em class='botonflecha' onClick='pdf();' >Imprimir</em></td>
 					</tr>";
-					$sqlcorte = "SELECT fecha_impresion,fecha_inicial,fecha_final FROM srvcortes WHERE numero_corte = '".$_POST['idCorte']."'";
+					$sqlcorte = "SELECT fecha_impresion,fecha_inicial,fecha_final,fecha_corte FROM srvcortes WHERE numero_corte = '".$_POST['idCorte']."'";
 					$rescorte = mysqli_query($linkbd,$sqlcorte);
 					$rowcorte = mysqli_fetch_row($rescorte);
 					echo "
 					<input type='hidden' name='fechaimpresion' id='fechaimpresion' value='$rowcorte[0]'/>
 					<input type='hidden' name='fechainicial' id='fechainicial' value='$rowcorte[1]'/>
 					<input type='hidden' name='fechafinal' id='fechafinal' value='$rowcorte[2]'/>
+					<input type='hidden' name='fechasuspension' id='fechasuspension' value='$rowcorte[3]'/>
 					";
 					$c=$totalfact=$bancliente=0;
 					$totalcli=$_POST['facturaFinal']-$_POST['facturaInicial']+1;

@@ -50,6 +50,7 @@
 			$fechaimpresion = date('d/m/Y',strtotime($_POST['fechaimpresion']));
 			$fechainicial = date('d/m/Y',strtotime($_POST['fechainicial']));
 			$fechafinal = date('d/m/Y',strtotime($_POST['fechafinal']));
+			$fechasuspension = date('d/m/Y',strtotime($_POST['fechasuspension']));
 			$periodofac = $fechainicial.' al '.$fechafinal;
 			$nomcliente = $_POST['tercerocliente'][$numfac];
 			$nombarrio = $_POST['barriocliente'][$numfac];
@@ -118,7 +119,6 @@
 
 			if($_POST["servicio$numfac"][1]['8_101'] != 0) {
 
-				//echo $_POST["servicio$numfac"][1]['8_101']."<br>";
 				$concepto_otros[$zyx] = "SALDO AC: ";
 				$valor_otros[$zyx] = $_POST["servicio$numfac"][1]['8_101'];
 				$saldosOtrosPagos += $_POST["servicio$numfac"][1]['8_101'];
@@ -142,6 +142,33 @@
 				$saldosOtrosPagos += $_POST["servicio$numfac"][3]['8_101'];
 				$zyx++;
 			}
+
+			if($_POST["servicio$numfac"][1]['10_101'] != 0) {
+
+				$concepto_otros[$zyx] = "INTERES AC: ";
+				$valor_otros[$zyx] = $_POST["servicio$numfac"][1]['10_101'];
+				$saldosOtrosPagos += $_POST["servicio$numfac"][1]['10_101'];
+				$zyx++;
+			}
+
+			if($_POST["servicio$numfac"][2]['10_101'] != 0) {
+
+				//echo $_POST["servicio$numfac"][2]['8_101']."<br>";
+				$concepto_otros[$zyx] = "INTERES ALC: ";
+				$valor_otros[$zyx] = $_POST["servicio$numfac"][2]['10_101'];
+				$saldosOtrosPagos += $_POST["servicio$numfac"][2]['10_101'];
+				$zyx++;
+			}
+
+			if($_POST["servicio$numfac"][3]['10_101'] != 0) {
+
+				//echo $_POST["servicio$numfac"][3]['8_101']."<br>";
+				$concepto_otros[$zyx] = "INTERES ASEO: ";
+				$valor_otros[$zyx] = $_POST["servicio$numfac"][3]['10_101'];
+				$saldosOtrosPagos += $_POST["servicio$numfac"][3]['10_101'];
+				$zyx++;
+			}
+
 
 			if($_POST["servicio$numfac"][1]['9_101'] != 0) {
 
@@ -798,6 +825,8 @@
 			$pdf->Cell(30,0,$periodofac,'R',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(25,0,'Fecha Impresión:','L',0,'L',false,0,0,false,'T','C');
 			$pdf->Cell(30,0,$fechaimpresion,'R',1,'L',false,0,0,false,'T','C');
+			$pdf->Cell(25,0,'Suspensión desde:','L',0,'L',false,0,0,false,'T','C');
+			$pdf->Cell(30,0,$fechasuspension,'R',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(55,0,'','RBL',1,'C',false,0,0,false,'T','C');
 		}
 		//cuadro 3 

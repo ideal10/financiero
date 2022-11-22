@@ -225,6 +225,15 @@
 
                 </tr>
 				<tr>
+					<td class="tamano01" style="width:15%;">Fecha tentativa de corte:</td>
+					<td>
+                        <input type="text" name="fecha_corte" id="fecha_corte" onchange="" value="<?php echo @ $_POST['fecha_corte']?>" maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;width:85%;" readonly/>
+                            <a href="#" onClick="displayCalendarFor('fecha_corte');" title="Calendario">
+                                <img src="imagenes/calendario04.png" style="width:25px;">
+                            </a>
+                    </td>
+				</tr>
+				<tr>
 					<td  class="tamano01">Tipo de Movimiento</td>
                     <td colspan="1">
                         <select  name="tipoMovimiento" id="tipoMovimiento" style="width:100%;height:30px;" class="centrarSelect">
@@ -950,7 +959,17 @@
 											$rowCobroMora = mysqli_fetch_row($resCobroMora);
 											$interes = 0;
 											$valorInteres = 0;
-											$interes = $rowCobroMora[0] / 100;
+											$porcentaje = 0;
+
+											$porcentaje = $rowCobroMora[0];
+
+											if ($porcentaje >= 1) {
+												$interes = $porcentaje / 100;
+											}
+											else {
+												$interes = $porcentaje / 10;
+											}
+
 											$valorInteres = $deuda * $interes;
 
 											if($valorInteres != '')
@@ -1053,11 +1072,14 @@
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha_limite'],$f);
 						$fechaLimite="$f[3]-$f[2]-$f[1]";
 
+						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha_corte'],$f);
+						$fechaCorte="$f[3]-$f[2]-$f[1]";
+
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha_impresion'],$f);
 						$fechaImpresion="$f[3]-$f[2]-$f[1]";
 						$vigencia = $f[3];
 
-						$sqlCorte = "INSERT INTO srvcortes (numero_corte, fecha_inicial, fecha_final, fecha_limite_pago, fecha_impresion, servicio, estado) VALUES ('".$_POST['codigo']."', '$fechaInicial', '$fechaFinal', '$fechaLimite', '$fechaImpresion', '".$_POST['servicio']."', 'S')";
+						$sqlCorte = "INSERT INTO srvcortes (numero_corte, fecha_inicial, fecha_final, fecha_limite_pago, fecha_impresion, servicio, estado, fecha_corte) VALUES ('".$_POST['codigo']."', '$fechaInicial', '$fechaFinal', '$fechaLimite', '$fechaImpresion', '".$_POST['servicio']."', 'S', '$fechaCorte')";
 						mysqli_query($linkbd,$sqlCorte);
 						
 						for($x=0; $x < count($id_cliente2); $x++)
