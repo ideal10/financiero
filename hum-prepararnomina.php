@@ -648,7 +648,7 @@
 						$errores = "";
 						$numerror = 0;
 						$consec = selconsecutivo('hum_prenomina','codigo');
-						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 						$fechap="$fecha[3]-$fecha[2]-$fecha[1]";
 						$sqlnv = "UPDATE hum_novedadespagos_cab SET prenomina = '$consec' WHERE id='".$_POST['novepagos']."'";
 						mysqli_query($linkbd,$sqlnv);
