@@ -270,17 +270,17 @@
 		<script type="text/javascript">
     $(document).ready(function() {
 
-      var height = $('#collapseProcesos2').height();
-      var top = parseInt(height/2)-40;
-      $('.flecha-derecha').css({top: top});
-      var height = $('#collapseProcesos1').height();
-      var top = height+parseInt(height/3);
-      $('.flecha-abajo').css({bottom: -50});
-      var height = $('#collapseProcesos3').height();
-      var top = height+parseInt(height/3);
-      $('.flecha-ariba').css({bottom: 50});
+	var height = $('#collapseProcesos2').height();
+	var top = parseInt(height/2)-40;
+	$('.flecha-derecha').css({top: top});
+	var height = $('#collapseProcesos1').height();
+	var top = height+parseInt(height/3);
+	$('.flecha-abajo').css({bottom: -50});
+	var height = $('#collapseProcesos3').height();
+	var top = height+parseInt(height/3);
+	$('.flecha-ariba').css({bottom: 50});
 	});
-  </script>
+</script>
 </body>
 </html>
 
