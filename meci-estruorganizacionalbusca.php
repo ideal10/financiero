@@ -1,15 +1,28 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
+	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html lang="es">
 	<head>
-	 	<?php require "head.php"; ?>
-        <title>:: Spid - Calidad</title>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Meci Calidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
+		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
         <script>
 			function eliminar_arch(cod1,narch)
 			{
@@ -26,94 +39,92 @@
 			titlepag();
 			$gid=$_GET['id'];
 			if($_GET['clase']<>''){
-				$_POST[proceso]=$_GET['clase'];
+				$_POST['proceso']=$_GET['clase'];
 			}
 		?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-        <span id="todastablas2"></span>
-        <table>
+		<span id="todastablas2"></span>
+		<table>
 			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
-            <tr><?php menu_desplegable("meci");?></tr>
-          	<tr>
-          		<td colspan="3" class="cinta">
+			<tr><?php menu_desplegable("meci");?></tr>
+			<tr>
+				<td colspan="3" class="cinta">
 					<a onclick="location.href='meci-estruorganizacional.php'" class="tooltip bottom mgbt"><img src="imagenes/add.png" /><span class="tiptext">Nuevo</span></a>
 					<a class="tooltip bottom mgbt"><img src="imagenes/guardad.png" title="Guardar"/></a>
 					<a class="tooltip bottom mgbt" onClick="document.form2.submit();"><img src="imagenes/busca.png"/><span class="tiptext">Buscar</span></a>
 					<a class="tooltip bottom mgbt" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();"><img src="imagenes/nv.png"><span class="tiptext">Nueva Ventana</span></a>
 					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pestaña</span></a>
 				</td>
-        	</tr>
+			</tr>
 		</table>
 		<form name="form2" method="post" action="meci-estruorganizacionalbusca.php" enctype="multipart/form-data">
-        <?php
-			if($_POST[oculto]=="")
+		<?php
+			if($_POST['oculto']=="")
 			{
-				$_POST[ocublo]="visibility:hidden;";
-				$_POST[oculto]="0";
+				$_POST['ocublo']="visibility:hidden;";
+				$_POST['oculto']="0";
 			}
 		?>
-        	<table class="inicio ancho" >
+			<table class="inicio ancho" >
 				<tr>
-                	<td class="titulos" colspan="4" style="width:100%">:: Buscar Estrucctura Organizacional </td>
-                	<td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
-              	</tr>
-              	<tr>
-                	<td style="width:9%" class="saludo1">Clase Proceso:</td>
-                	<td style="width:11%">
-                    	<select name="proceso" id="proceso" onKeyUp="return tabular(event,this)" style="width:95%;" onChange="document.form2.submit();" >
-                        	<option value="" <?php if($_POST[proceso]=='') {echo "SELECTED";$_POST[ocublo]="visibility:hidden;";}?>>....</option>
-          					<option value="VIS" <?php if($_POST[proceso]=='VIS') {echo "SELECTED";$_POST[ocublo]="visibility:hidden;";}?>>Visi&oacute;n</option>
-          					<option value="MIS" <?php if($_POST[proceso]=='MIS') {echo "SELECTED";$_POST[ocublo]="visibility:hidden;";}?>>Misi&oacute;n</option>
-							<option value="PCL" <?php if($_POST[proceso]=='PCL') {echo "SELECTED";$_POST[ocublo]="visibility:hidden;";}?>>Politicas de Calidad</option>
-                            <option value="OBJ" <?php if($_POST[proceso]=='OBJ') {echo "SELECTED";$_POST[ocublo]="visibility:hidden;";}?>>Objetivos</option>
-                            <option value="MCL" <?php if($_POST[proceso]=='MCL') {echo "SELECTED";$_POST[ocublo]="visibility:visible;";}?>>Marco Legal</option>
-        				</select>
-                    </td>
-                    <td class="saludo1" style="width:10%; <?php echo $_POST[ocublo];?>">Clase Normativa:</td>
-                    <td style="<?php echo $_POST[ocublo];?>">
-                        <select name="normativa" id="normativa" style="width:30%;" onChange="document.form2.submit();">
-                        	<option value="" <?php if($_POST[normativa]=='') {echo "SELECTED";}?>>...</option>
-                            <?php
-								$linkbd=conectar_bd();
-                                $sqlr="select * from mecivariables WHERE clase='NML' AND estado='S' order by id ASC";
-                                $res=mysql_query($sqlr,$linkbd);
-                                while ($row =mysql_fetch_row($res)) 
-                                {
-                                    echo "<option value=$row[0] ";
-                                    $i=$row[0];
-                                    if($i==$_POST[normativa]){echo "SELECTED"; $_POST[normativa]=$row[0];}
-                                    echo ">".$row[1]." </option>";
-                                }	 	
-                            ?>
-                        </select>
-                    </td>
-               </tr>                       
-   			</table>
-            <input name="idclase" id="idclase" type="hidden" value="<?php echo $_POST[idclase]?>" >
-            <input name="contador" id="contador" type="hidden" value="<?php echo $_POST[contador]?>">
-            <input name="archdel" id="archdel" type="hidden" value="<?php echo $_POST[archdel]?>">
-            <input name="ocudelplan" id="ocudelplan" type="hidden" value="<?php echo $_POST[ocudelplan]?>">
-            <div class="subpantallac5" style="height:68%; width:99.5%; overflow-x:hidden">
-            	<?php
-					$linkbd=conectar_bd();
+					<td class="titulos" colspan="4" style="width:100%">:: Buscar Estrucctura Organizacional </td>
+					<td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
+				</tr>
+				<tr>
+					<td style="width:9%" class="saludo1">Clase Proceso:</td>
+					<td style="width:11%">
+						<select name="proceso" id="proceso" onKeyUp="return tabular(event,this)" style="width:95%;" onChange="document.form2.submit();" >
+							<option value="" <?php if($_POST['proceso']=='') {echo "SELECTED";$_POST['ocublo']="visibility:hidden;";}?>>....</option>
+							<option value="VIS" <?php if($_POST['proceso']=='VIS') {echo "SELECTED";$_POST['ocublo']="visibility:hidden;";}?>>Visi&oacute;n</option>
+							<option value="MIS" <?php if($_POST['proceso']=='MIS') {echo "SELECTED";$_POST['ocublo']="visibility:hidden;";}?>>Misi&oacute;n</option>
+							<option value="PCL" <?php if($_POST['proceso']=='PCL') {echo "SELECTED";$_POST['ocublo']="visibility:hidden;";}?>>Politicas de Calidad</option>
+							<option value="OBJ" <?php if($_POST['proceso']=='OBJ') {echo "SELECTED";$_POST['ocublo']="visibility:hidden;";}?>>Objetivos</option>
+							<option value="MCL" <?php if($_POST['proceso']=='MCL') {echo "SELECTED";$_POST['ocublo']="visibility:visible;";}?>>Marco Legal</option>
+						</select>
+					</td>
+					<td class="saludo1" style="width:10%; <?php echo $_POST['ocublo'];?>">Clase Normativa:</td>
+					<td style="<?php echo $_POST['ocublo'];?>">
+						<select name="normativa" id="normativa" style="width:30%;" onChange="document.form2.submit();">
+							<option value="" <?php if($_POST['normativa']=='') {echo "SELECTED";}?>>...</option>
+							<?php
+								$sqlr="select * from mecivariables WHERE clase='NML' AND estado='S' order by id ASC";
+								$res=mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($res)) 
+								{
+									echo "<option value=$row[0] ";
+									$i=$row[0];
+									if($i==$_POST['normativa']){echo "SELECTED"; $_POST['normativa']=$row[0];}
+									echo ">".$row[1]." </option>";
+								}	 	
+							?>
+						</select>
+					</td>
+				</tr>                       
+			</table>
+			<input name="idclase" id="idclase" type="hidden" value="<?php echo $_POST['idclase']?>" >
+			<input name="contador" id="contador" type="hidden" value="<?php echo $_POST['contador']?>">
+			<input name="archdel" id="archdel" type="hidden" value="<?php echo $_POST['archdel']?>">
+			<input name="ocudelplan" id="ocudelplan" type="hidden" value="<?php echo $_POST['ocudelplan']?>">
+			<div class="subpantallac5" style="height:68%; width:99.5%; overflow-x:hidden">
+				<?php
 					//Cargar Archivo
-					if (is_uploaded_file($_FILES['upload']['tmp_name'][$_POST[contador]])) 
+					if (is_uploaded_file($_FILES['upload']['tmp_name'][$_POST['contador']])) 
 					{	
-						$trozos = explode(".",$_FILES['upload']['name'][$_POST[contador]]);  
+						$trozos = explode(".",$_FILES['upload']['name'][$_POST['contador']]);  
 						$extension = end($trozos);  
-						$nomar=$_FILES['upload']['name'][$_POST[contador]];
-						copy($_FILES['upload']['tmp_name'][$_POST[contador]], "informacion/marco_legal/".$nomar);
-						$sqlr="UPDATE meciestructuraorg_marcolegal SET adjunto='".$nomar."' WHERE id='".$_POST[idclase]."'";
-						mysql_query($sqlr,$linkbd);
+						$nomar=$_FILES['upload']['name'][$_POST['contador']];
+						copy($_FILES['upload']['tmp_name'][$_POST['contador']], "informacion/marco_legal/".$nomar);
+						$sqlr="UPDATE meciestructuraorg_marcolegal SET adjunto='".$nomar."' WHERE id='".$_POST['idclase']."'";
+						mysqli_query($linkbd,$sqlr);
 					}
 					//Eliminar Archivos
 					if($_POST['ocudelplan']=="1")
 					{
-						$sqlr="UPDATE meciestructuraorg_marcolegal SET adjunto='' WHERE id='".$_POST[idclase]."'";
-						mysql_query($sqlr,$linkbd);
-						unlink("informacion/marco_legal/".$_POST[archdel]);
+						$sqlr="UPDATE meciestructuraorg_marcolegal SET adjunto='' WHERE id='".$_POST['idclase']."'";
+						mysqli_query($linkbd,$sqlr);
+						unlink("informacion/marco_legal/".$_POST['archdel']);
 						?><script>document.form2.ocudelplan.value="2";</script><?php
 					}
 					//************************************************************************
@@ -121,14 +132,14 @@
 					$crit1=" ";
 					$crit2=" ";
 									
-					if($_POST[proceso]!="")
+					if($_POST['proceso']!="")
 					{
-						if ($_POST[proceso]!="MCL")
+						if ($_POST['proceso']!="MCL")
 						{
-							if ($_POST[proceso]!=""){$crit1=" AND clase='$_POST[proceso]' ";}
+							if ($_POST['proceso']!=""){$crit1=" AND clase='$_POST[proceso]' ";}
 							$sqlr="SELECT * FROM meciestructuraorg WHERE estado<>'' ".$crit1.$crit2." ORDER BY id DESC";
-							$resp = mysql_query($sqlr,$linkbd);
-							$ntr = mysql_num_rows($resp);
+							$resp = mysqli_query($linkbd,$sqlr);
+							$ntr = mysqli_num_rows($resp);
 							$con=1;
 							$iter='saludo1a';
 							$iter2='saludo2';
@@ -149,7 +160,7 @@
 										<td class='titulos2' style='width:8%'>Estado</td>
 										<td class='titulos2' style='width:8%'>Mirar</td>
 									</tr>";
-							while ($row =mysql_fetch_row($resp)) 
+							while ($row =mysqli_fetch_row($resp)) 
 							{
 								switch($row[1])
 								{
@@ -188,20 +199,20 @@
 										<td style='text-align:center;'>$mirar</td>
 									</tr>";
 								}
-								 $con+=1;
-								 $aux=$iter;
-								 $iter=$iter2;
-								 $iter2=$aux;
+									$con+=1;
+									$aux=$iter;
+									$iter=$iter2;
+									$iter2=$aux;
 							}
 							echo"</table>";
 						}
 						else
 						{
 							$contad=0;
-							if ($_POST[normativa]!=""){$crit1=" AND idnormativa='$_POST[normativa]' ";}
+							if ($_POST['normativa']!=""){$crit1=" AND idnormativa='$_POST[normativa]' ";}
 							$sqlr="SELECT * FROM meciestructuraorg_marcolegal WHERE estado<>'' ".$crit1." ORDER BY id DESC";
-							$resp = mysql_query($sqlr,$linkbd);
-							$ntr = mysql_num_rows($resp);
+							$resp = mysqli_query($linkbd,$sqlr);
+							$ntr = mysqli_num_rows($resp);
 							$con=1;
 							$iter='saludo1a';
 							$iter2='saludo2';
@@ -222,12 +233,12 @@
 										<td class='titulos2' style='width:8%' colspan='3'>Documentos</td>
 										<td class='titulos2' style='width:4%'>Estado</td>
 									</tr>";
-							while ($row =mysql_fetch_row($resp)) 
+							while ($row =mysqli_fetch_row($resp)) 
 							{
 								$sqlrdoc="SELECT nombre FROM mecivariables WHERE id='$row[2]'";
-								$rowdoc =mysql_fetch_row(mysql_query($sqlrdoc,$linkbd));
+								$rowdoc =mysqli_fetch_row(mysqli_query($linkbd,$sqlrdoc));
 								$sqlrcate="SELECT nombre FROM mecivariables WHERE id='$row[7]'";
-								$rowcate =mysql_fetch_row(mysql_query($sqlrcate,$linkbd));
+								$rowcate =mysqli_fetch_row(mysqli_query($linkbd,$sqlrcate));
 								if ($row[5]!="")
 								{
 									$bdescargar='<a href="informacion/marco_legal/'.$row[5].'" target="_blank" ><img src="imagenes/descargar.png" title="Descargar: '.$row[5].'" ></a><div class="upload" style="display:none"><input type="file" name="upload[]"/></div>';
@@ -292,10 +303,10 @@
 						}
 					}
 				?>
-            
-            </div>
-            <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto];?>">
-            <input type="hidden" name="ocublo" id="ocublo" value="<?php echo $_POST[ocublo];?>">
-        </form>
+			
+			</div>
+			<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto'];?>">
+			<input type="hidden" name="ocublo" id="ocublo" value="<?php echo $_POST['ocublo'];?>">
+		</form>
 	</body>
 </html>
