@@ -28,7 +28,6 @@
 		<?php
 			$procesos[]=array();
 			$tprocesos[]=array();
-			$linkbd=conectar_bd();
 			$sqlr="Select * from dominios where dominios.nombre_dominio='PROCESOS_CALIDAD' order by valor_final ";
 			$resp = mysqli_query($linkbd,$sqlr);
 			while ($row =mysqli_fetch_row($resp))
@@ -48,7 +47,7 @@
 				$procesos[$row[0]][3]=$row[3];
 				$procesos[$row[0]][4]=$row[4];
 			}
-			$_POST[codigo]=$mx+1;
+			$_POST['codigo']=$mx+1;
 		?>
 		<div class="row">
 			<!-- panel panel-primary-->
