@@ -51,11 +51,11 @@
 			<tr><?php menu_desplegable("meci");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
-					<a onclick="location.href='meci-estruorganizacional.php'" class="tooltip bottom mgbt"><img src="imagenes/add.png" /><span class="tiptext">Nuevo</span></a>
-					<a class="tooltip bottom mgbt"><img src="imagenes/guardad.png" title="Guardar"/></a>
-					<a class="tooltip bottom mgbt" onClick="document.form2.submit();"><img src="imagenes/busca.png"/><span class="tiptext">Buscar</span></a>
-					<a class="tooltip bottom mgbt" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();"><img src="imagenes/nv.png"><span class="tiptext">Nueva Ventana</span></a>
-					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pestaña</span></a>
+					<a onclick="location.href='meci-estruorganizacional.php'" class="mgbt"><img src="imagenes/add.png" /></a>
+					<a class="mgbt"><img src="imagenes/guardad.png" title="Guardar"/></a>
+					<a class="mgbt" onClick="document.form2.submit();"><img src="imagenes/busca.png"/></a>
+					<a class="mgbt" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();"><img src="imagenes/nv.png"></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png"></a>
 				</td>
 			</tr>
 		</table>
