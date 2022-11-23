@@ -1,23 +1,28 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
 	require "comun.inc";
-	require "funciones.inc"; 
+	require "funciones.inc";
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
-	date_default_timezone_set("America/Bogota");
+    date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/calendario.js"></script>
-		<script type="text/javascript" src="css/programas.js"></script>
+        <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			function generar1()
 			{
@@ -26,7 +31,6 @@
 					document.form2.submit();
 			}
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -60,12 +64,12 @@
 		 					<option value="">Seleccion Tipo Comprobante</option>	  
 		   					<?php
   		   						$sqlr="SELECT * FROM tipo_comprobante WHERE estado='S' ORDER BY nombre";
-		 						$resp = mysql_query($sqlr,$linkbd);
-								while ($row =mysql_fetch_row($resp)) 
+		 						$resp = mysqli_query($linkbd, $sqlr);
+								while ($row = mysqli_fetch_row($resp)) 
 								{
-									if($row[3]==$_POST[tipocomprobante])
+									if($row[3]==$_POST['tipocomprobante'])
 			 						{
-										$_POST[ntipocomp]=$row[1];
+										$_POST['ntipocomp']=$row[1];
 				 						echo "<option value='$row[3]' SELECTED>$row[1]</option>";
 									}
 									else {echo "<option value='$row[3]'>$row[1]</option>";}
@@ -78,7 +82,7 @@
 				</tr>
  			</table>
  			<?php
- 				if ($_POST[oculto]=='2') {
+ 				if ($_POST['oculto']=='2') {
  			?>
  			<div class="subpantalla" style="height:68%; width:99.6%; overflow-x:hidden;">
 	 			<table class='inicio' >
@@ -89,17 +93,17 @@
 					</tr>
 					<?php
 						
-						$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
-						if ($_POST[tipocomprobante]=='') {
+						$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
+						if ($_POST['tipocomprobante']=='') {
 							$sqlr4="SELECT * FROM tipo_comprobante WHERE estado='S' ORDER BY nombre";
-							$resp4 = mysql_query($sqlr4,$linkbd);
-							while ($row4 =mysql_fetch_row($resp4)) 
+							$resp4 = mysqli_query($linkbd, $sqlr4);
+							while ($row4 = mysqli_fetch_row($resp4)) 
 							{
 								$sqlr="SELECT MAX(numerotipo) FROM comprobante_cab 
 									WHERE tipo_comp='$row4[3]'";
 								//echo $sqlr.'<br>';
-								$res=mysql_query($sqlr,$linkbd);
-								$row=mysql_fetch_row($res);
+								$res=mysqli_query($linkbd, $sqlr);
+								$row=mysqli_fetch_row($res);
 								//echo $row[0].'<br>';
 								$co="zebra1";
 								$co2="zebra2";
@@ -108,13 +112,13 @@
 									WHERE tipo_comp='$row4[3]'
 									AND numerotipo='$i' ";
 									//echo $sqlr.'<br>';
-									$res2=mysql_query($sqlr2,$linkbd);
+									$res2=mysqli_query($linkbd, $sqlr2);
 	
-									if (mysql_num_rows($res2)=='0') {
+									if (mysqli_num_rows($res2)=='0') {
 										$sqlr3="SELECT nombre FROM tipo_comprobante WHERE estado='S' AND codigo='$row4[3]'";
 										$sqlr3;
-										$resp3 = mysql_query($sqlr3,$linkbd);
-										$row3 =mysql_fetch_row($resp3);
+										$resp3 = mysqli_query($linkbd, $sqlr3);
+										$row3 = mysqli_fetch_row($resp3);
 	
 										echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 											onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
@@ -131,8 +135,8 @@
 							$sqlr="SELECT MAX(numerotipo) FROM comprobante_cab 
 								WHERE comprobante_cab.tipo_comp='$_POST[tipocomprobante]'";
 							//echo $sqlr.'<br>';
-							$res=mysql_query($sqlr,$linkbd);
-							$row=mysql_fetch_row($res);
+							$res=mysqli_query($linkbd, $sqlr);
+							$row=mysqli_fetch_row($res);
 							//echo $row[0].'<br>';
 							$co="zebra1";
 							$co2="zebra2";
@@ -141,12 +145,12 @@
 								WHERE comprobante_cab.tipo_comp='$_POST[tipocomprobante]'
 								AND numerotipo='$i' ";
 							//	echo $sqlr2.'<br>';
-								$res2=mysql_query($sqlr2,$linkbd);
+								$res2=mysqli_query($linkbd, $sqlr2);
 
-								if (mysql_num_rows($res2)=='0') {
+								if (mysqli_num_rows($res2)=='0') {
 									$sqlr3="SELECT nombre FROM tipo_comprobante WHERE estado='S' AND codigo='$_POST[tipocomprobante]'";
-									$resp3 = mysql_query($sqlr3,$linkbd);
-									$row3 =mysql_fetch_row($resp3);
+									$resp3 = mysqli_query($linkbd, $sqlr3);
+									$row3 = mysqli_fetch_row($resp3);
 
 									echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 										onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>

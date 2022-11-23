@@ -1,22 +1,26 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-	ini_set('max_execution_time',3600);
-	require "comun.inc";
-	require "funciones.inc";
-	session_start();
+
+	require 'comun.inc';
+	require 'funciones.inc';
+    require 'funcionesSP.inc.php';
+
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	date_default_timezone_set("America/Bogota");
+
+	session_start();
+    date_default_timezone_set("America/Bogota");
 
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" charset="utf-8"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
@@ -366,7 +370,6 @@
 			if (e.keyCode ==tecla01){ctrlPressed = false;}
 			});
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -791,9 +794,9 @@
 					}
 				}
 				//*** centro  costo
-				if($_POST[bcc]=='1')
+				if($_POST['bcc']=='1')
 				{
-					$nresul=buscacentro($_POST[cc]);
+					$nresul=buscacentro($_POST['cc']);
 					if($nresul!='')
 					{
 						echo "<script>document.getElementById('ncc').value='$nresul';document.getElementById('detalle').focus(); document.getElementById('detalle').select();</script>";
@@ -905,7 +908,7 @@
 								<td>".$_POST['dterceros'][$x]."</td>
 								<td>".buscatercero($_POST['dterceros'][$x])."</td>
 								<td>".$_POST['dccs'][$x]."</td>
-								<td>".ucfirst(strtolower($_POST[ddetalles][$x]))."</td>
+								<td>".ucfirst(strtolower($_POST['ddetalles'][$x]))."</td>
 								<td><input type='text' name='ddebitos[]' value='".$_POST['ddebitos'][$x]."' class='inpnovisibles' onKeyUp='return tabular(event,this)' onKeyPress='javascript:return solonumeros(event)' onChange='calcular();' $lectura style='width:100%;text-align:right;'/></td>
 								<td><input type='text' name='dcreditos[]' value='".$_POST['dcreditos'][$x]."' class='inpnovisibles'  onKeyUp='return tabular(event,this)' onKeyPress='javascript:return solonumeros(event)' onChange='calcular();' $lectura style='width:100%; text-align:right;'/></td>
 								<td ><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>

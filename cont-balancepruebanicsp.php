@@ -453,7 +453,7 @@
  			?>
 			<table  align="center" class="inicio" >
 			<tr>
-				<td class="titulos" colspan="8" >.: Balance de Prueba NICPS</td>
+				<td class="titulos" colspan="8" >.: Balance de Prueba</td>
         		<td class="cerrar" style="width:7%;"><a href="cont-principal.php">&nbsp;Cerrar</a></td>
     		</tr>
     		<tr>

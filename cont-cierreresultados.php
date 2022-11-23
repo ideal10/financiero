@@ -1,22 +1,28 @@
 <?php
-    ini_set('max_execution_time',36000);
-	require "comun.inc";
-	require "funciones.inc";
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
+	require 'comun.inc';
+	require 'funciones.inc';
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
-	date_default_timezone_set("America/Bogota");
+    date_default_timezone_set("America/Bogota");
+    ini_set('max_execution_time',36000);
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+        <meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Contabilidad</title>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/programas.js"></script>
+		<link href="favicon.ico" rel="shortcut icon"/>
+        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+        <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			function guardar()
 			{
@@ -114,7 +120,6 @@
 			}
 			function reseteo(){document.getElementById('oculto2').value="";}
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -140,35 +145,35 @@
             </div>
         </div>
 		<?php
-			$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
+			$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
   			$sqlr="Select * from configbasica";
-		 	$resp = mysql_query($sqlr,$linkbd);
-			while ($row =mysql_fetch_row($resp)){$_POST[nit]=$row[0];}
+		 	$resp = mysqli_query($linkbd, $sqlr);
+			while ($row = mysqli_fetch_row($resp)){$_POST['nit']=$row[0];}
 			//***excedente
 			$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_EXCEDENTE'";
-			$res=mysql_query($sqlr,$linkbd);
-			while ($row =mysql_fetch_row($res)) 
+			$res = mysqli_query($linkbd, $sqlr);
+			while ($row = mysqli_fetch_row($res)) 
 			{
-	 			$_POST[cuentautilidad]=$row[0];
-	 			$_POST[ncuentautilidad]=buscacuenta($_POST[cuentautilidad]);
+	 			$_POST['cuentautilidad']=$row[0];
+	 			$_POST['ncuentautilidad']=buscacuenta($_POST['cuentautilidad']);
 			}
 			//**** deficit
 			$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_DEFICIT'";
-			$res=mysql_query($sqlr,$linkbd);
-			while ($row =mysql_fetch_row($res)) 
+			$res = mysqli_query($linkbd, $sqlr);
+			while ($row = mysqli_fetch_row($res)) 
 			{
-	 			$_POST[cuentacierredef]=$row[0];
-	 			$_POST[ncuentacierredef]=buscacuenta($_POST[cuentacierredef]);
+	 			$_POST['cuentacierredef']=$row[0];
+	 			$_POST['ncuentacierredef']=buscacuenta($_POST['cuentacierredef']);
 			}
 			//**** resultado
 			$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_CIERRE_EJERCICIO'";
-			$res=mysql_query($sqlr,$linkbd);
-			while ($row =mysql_fetch_row($res)) 
+			$res=mysqli_query($linkbd, $sqlr);
+			while ($row =mysqli_fetch_row($res)) 
 			{
-	 			$_POST[cuentacierre]=$row[0];
-	 			$_POST[ncuentacierre]=buscacuenta($_POST[cuentacierre]);
+	 			$_POST['cuentacierre']=$row[0];
+	 			$_POST['ncuentacierre']=buscacuenta($_POST['cuentacierre']);
 			}
-			$_POST[tipocc]="";
+			$_POST['tipocc']="";
 		?>
     	<form name="form2" method="post" action="cont-cierreresultados.php">
     		<div id="progreso" class="ProgressBar" style="display:none">
@@ -188,9 +193,9 @@
       						<?php
       							for($x=($vigusu-2);$x<=($vigusu);$x++)
 								{
-								 	if($x==$_POST[ages]){echo "<option value='$x' SELECTED>$x</option>";}
+								 	if($x==$_POST['ages']){echo "<option value='$x' SELECTED>$x</option>";}
 									else {echo "<option value='$x'>$x</option>";}
-							   }
+							    }
       						?>
       					</select>
       				</td>
@@ -200,38 +205,38 @@
                             <option value="" >Seleccione...</option>
                             <?php
                                 $sqlr="select *from centrocosto where estado='S'";
-                                $res=mysql_query($sqlr,$linkbd);
-                                while ($row =mysql_fetch_row($res)) 
+                                $res = mysqli_query($linkbd, $sqlr);
+                                while ($row = mysqli_fetch_row($res)) 
                                 {
-                                    if($row[0]==$_POST[cc])
+                                    if($row[0]==$_POST['cc'])
                                     {
                                         echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
-                                        $_POST[tipocc]=$row[3];
+                                        $_POST['tipocc']=$row[3];
                                     }
                                     else {echo "<option value='$row[0]' >$row[0] - $row[1]</option>";}
                                 }	 	
                             ?>
    						</select>
-                        <input type="hidden" name="tipocc" value='<?php echo $_POST[tipocc]?>'>
+                        <input type="hidden" name="tipocc" value='<?php echo $_POST['tipocc']?>'>
 					</td>
 					<td colspan="2">
-	   					<input type="hidden" value="<?php echo $_POST[oculto]?>" name="oculto">
-                        <input type="hidden" name="oculto2" id="oculto2" value="<?php echo $_POST[oculto2]?>"/>
-                        <input type="hidden" value="<?php echo $_POST[gencom]?>" name="gencom"> 
-                        <input type="hidden" value="<?php echo $_POST[gentrasladar]?>" name="gentrasladar">
+	   					<input type="hidden" value="<?php echo $_POST['oculto']?>" name="oculto">
+                        <input type="hidden" name="oculto2" id="oculto2" value="<?php echo $_POST['oculto2']?>"/>
+                        <input type="hidden" value="<?php echo $_POST['gencom']?>" name="gencom"> 
+                        <input type="hidden" value="<?php echo $_POST['gentrasladar']?>" name="gentrasladar">
                         <input type="button" name="genera" value=" Generar " onClick="generar()"> 
                         <input type="button" name="contabiliza" value=" Cerrar Cuentas " onClick="guardar()"> 
                         <input type="button" name="calcular" value=" Calcular Resultado" onClick="trasladarctas()"> 
                         <input type="button" name="trasladar" value=" Trasladar Resultado" onClick="trasladarctas2()">
-                        <input id="cuentautilidad" name="cuentautilidad" type="hidden" value="<?php echo $_POST[cuentautilidad]?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscactacu(event)"  onClick="document.getElementById('cuentautilidad').focus();document.getElementById('cuentautilidad').select();">
+                        <input id="cuentautilidad" name="cuentautilidad" type="hidden" value="<?php echo $_POST['cuentautilidad']?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscactacu(event)"  onClick="document.getElementById('cuentautilidad').focus();document.getElementById('cuentautilidad').select();">
  						<input type="hidden" value="" name="bcce">
-  						<input id="ncuentautilidad"  name="ncuentautilidad" type="hidden" value="<?php echo $_POST[ncuentautilidad]?>" size="80" readonly>
-        				<input id="cuentacierredef" name="cuentacierredef" type="hidden" value="<?php echo $_POST[cuentacierredef]?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscactaci(event)"  onClick="document.getElementById('cuentacierredef').focus();document.getElementById('cuentacierredef').select();">
+  						<input id="ncuentautilidad"  name="ncuentautilidad" type="hidden" value="<?php echo $_POST['ncuentautilidad']?>" size="80" readonly>
+        				<input id="cuentacierredef" name="cuentacierredef" type="hidden" value="<?php echo $_POST['cuentacierredef']?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscactaci(event)"  onClick="document.getElementById('cuentacierredef').focus();document.getElementById('cuentacierredef').select();">
         				<input type="hidden" value="" name="bccde">
-                        <input id="ncuentacierredef"  name="ncuentacierredef" type="hidden" value="<?php echo $_POST[ncuentacierredef]?>" size="80" readonly>
-                        <input id="cuentacierre" name="cuentacierre" type="hidden" value="<?php echo $_POST[cuentacierre]?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscactaci(event)"  onClick="document.getElementById('cuentacierre').focus();document.getElementById('cuentacierre').select();">
+                        <input id="ncuentacierredef"  name="ncuentacierredef" type="hidden" value="<?php echo $_POST['ncuentacierredef']?>" size="80" readonly>
+                        <input id="cuentacierre" name="cuentacierre" type="hidden" value="<?php echo $_POST['cuentacierre']?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscactaci(event)"  onClick="document.getElementById('cuentacierre').focus();document.getElementById('cuentacierre').select();">
         				<input type="hidden" value="" name="bccd">
-                        <input id="ncuentacierre"  name="ncuentacierre" type="hidden" value="<?php echo $_POST[ncuentacierre]?>" size="80" readonly>  						<input type="hidden" value="<?php echo $_POST[nit]?>" name="nit">
+                        <input id="ncuentacierre"  name="ncuentacierre" type="hidden" value="<?php echo $_POST['ncuentacierre']?>" size="80" readonly>  						<input type="hidden" value="<?php echo $_POST['nit']?>" name="nit">
                  	</td>
         		</tr>   
     		</table>    
@@ -249,88 +254,88 @@
                             <td class='titulos2'>Credito</td>
                             <td class='titulos2'>Saldo</td>
                         </tr>";
-                if($_POST[bcc]!='')
+                if($_POST['bcc']!='')
                 {
-                    $nresul=buscacuenta($_POST[cuentamiles]);
+                    $nresul=buscacuenta($_POST['cuentamiles']);
                     if($nresul!='')
                     {
-                        $_POST[ncuentamiles]=$nresul;
+                        $_POST['ncuentamiles']=$nresul;
                         echo "<script> document.getElementById('bcc').value='';</script>";
                     }
                     else
                     {
-                        $_POST[ncuentamiles]="";
+                        $_POST['ncuentamiles']="";
                         echo "<script>alert('Cuenta Incorrecta');document.form2.cuentamiles.focus();</script>";
                     }
                 } 
-                if($_POST[bcce]!='')
+                if($_POST['bcce']!='')
                 {
-                    $nresul=buscacuenta($_POST[cuentautilidad]);
+                    $nresul=buscacuenta($_POST['cuentautilidad']);
                     if($nresul!='')
                     {
-                        $_POST[ncuentautilidad]=$nresul;
+                        $_POST['ncuentautilidad']=$nresul;
                         echo "<script>document.getElementById('bcce').value='';</script>";
                     }
                     else
                     {
-                        $_POST[ncuentautilidad]="";
+                        $_POST['ncuentautilidad']="";
                         echo "<script>alert('Cuenta Incorrecta');document.form2.cuentautilidad.focus();</script>";
                     }
                 } 		
-                if($_POST[bccd]!='')
+                if($_POST['bccd']!='')
                 {
-                    $nresul=buscacuenta($_POST[cuentacierre]);
+                    $nresul=buscacuenta($_POST['cuentacierre']);
                     if($nresul!='')
                     {
-                        $_POST[ncuentacierre]=$nresul;
+                        $_POST['ncuentacierre']=$nresul;
                         echo "<script>document.getElementById('bccd').value='';</script>";
                     }
                     else
                     {
-                        $_POST[ncuentacierre]="";
+                        $_POST['ncuentacierre']="";
                         echo "<script>alert('Cuenta Incorrecta');document.form2.cuentacierre.focus();</script>";
                     }
                 } 			  
-                if($_POST[bccde]!='')
+                if($_POST['bccde']!='')
                 {
-                    $nresul=buscacuenta($_POST[cuentacierredef]);
+                    $nresul=buscacuenta($_POST['cuentacierredef']);
                     if($nresul!='')
                     {
-                        $_POST[ncuentacierredef]=$nresul;
+                        $_POST['ncuentacierredef']=$nresul;
                         echo "<script>document.getElementById('bccde').value='';</script>";
                     }
                     else
                     {
-                        $_POST[ncuentacierredef]="";
+                        $_POST['ncuentacierredef']="";
                         echo "<script>alert('Cuenta Incorrecta');document.form2.cuentacierredef.focus();</script>";
                     }
                 } 			  
                 $oculto=$_POST['oculto'];
-                if($_POST[gencom]==1)
+                if($_POST['gencom']==1)
                 {
                     $critcons="";
-                    if($_POST[tipocc]=='N'){$critcons="";$ccc=$_POST[cc];}
+                    if($_POST['tipocc']=='N'){$critcons="";$ccc=$_POST['cc'];}
                     else
                     {
                         $sqlrcc="select id_cc from centrocosto where entidad='N'";
-                        $rescc=mysql_query($sqlrcc,$linkbd);
-                        while($rowcc=mysql_fetch_row($rescc))
-                        { 
+                        $rescc = mysqli_query($linkbd, $sqlrcc);
+                        while($rowcc = mysqli_fetch_row($rescc))
+                        {
                             $critcons.=" and comprobante_det.centrocosto <> '$rowcc[0]' ";	 
                             $ccc='01';
                         }
                     }	 
                     //**** creamos tabla temporal para almacenar el comprobante 
                     $sqlr="create  temporary table usr_session (id int(11),cuenta varchar(20),nombrecuenta varchar(100),tercero varchar(30),cc varchar(4),debito double,credito double)";
-                    mysql_query($sqlr,$linkbd);
-                    //*****************************************	
-                    ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
-                    $fechaf=$_POST[ages]."-01-01";
+                    mysqli_query($linkbd, $sqlr);
+                    //*****************************************
+                    preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
+                    $fechaf=$_POST['ages']."-01-01";
                     $agetra=$fecha[3];
                     $fechafa2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
-                    $f1=$fechafa2;	
-                    ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
-                    $fechaf2=$_POST[ages]."-12-31";
+                    $f1=$fechafa2;
+                    preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'], $fecha);
+                    $fechaf2=$_POST['ages']."-12-31";
                     $f2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
                     //********** calcular saldo inicial ***********
                     $fechafa=$agetra."-01-01";
@@ -345,19 +350,19 @@
                     $cuenta="4";
                     $cuentafin="699999999999999999";
                     $ncuenta=buscacuenta($cuenta);
-                    $cuenta2=$_POST[cuentacierre];
+                    $cuenta2=$_POST['cuentacierre'];
                     $ncuenta2=buscacuenta($cuenta2);	
                     $sqlr="select distinct comprobante_det.cuenta, comprobante_det.tercero, sum(comprobante_det.valdebito), sum(comprobante_det.valcredito),comprobante_det.centrocosto from comprobante_cab,comprobante_det where comprobante_det.tercero like '%$_POST[tercero]%' and comprobante_det.cuenta between '$cuenta' and '$cuentafin' and  comprobante_cab.fecha between '$fechaf' and '$fechaf2' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and comprobante_cab.tipo_comp<>13 and  comprobante_det.numerotipo=comprobante_cab.numerotipo  and comprobante_cab.estado='1'  AND comprobante_det.centrocosto like '%$_POST[cc]%' $critcons  group by comprobante_det.cuenta, comprobante_det.tercero order by comprobante_det.cuenta, comprobante_cab.fecha, comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
                     //$sqlr="select distinct comprobante_det.cuenta, comprobante_det.tercero, sum(comprobante_det.valdebito), sum(comprobante_det.valcredito),comprobante_det.centrocosto from comprobante_cab,comprobante_det where comprobante_det.tercero like '%$_POST[tercero]%' and comprobante_det.cuenta between '$cuenta' and '$cuentafin' and  comprobante_cab.fecha between '$fechaf' and '$fechaf2' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and comprobante_cab.tipo_comp<>13 and  comprobante_det.numerotipo=comprobante_cab.numerotipo  and comprobante_cab.estado='1'    group by comprobante_det.cuenta, comprobante_det.tercero order by comprobante_det.cuenta, comprobante_cab.fecha, comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
 
 
 
-                    $res=mysql_query($sqlr,$linkbd);
+                    $res=mysqli_query($linkbd, $sqlr);
                     $cuentainicial='';
                     $saldo=0;
                     $i=1;
 					//echo $sqlr;
-                    while($row=mysql_fetch_row($res))
+                    while($row=mysqli_fetch_row($res))
                     {	 
                         $saldo=$row[2]-$row[3];
                         echo "
@@ -375,16 +380,16 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
                             if($saldo<0)
                             {
                                 $sqlr="insert into usr_session (id,cuenta,nombrecuenta,tercero,cc,debito,credito) values($i,'".$row[0]."','".buscacuenta($row[0])."','$row[1]','$row[4]',".abs($saldo).",0)";
-                                mysql_query($sqlr,$linkbd);
+                                mysqli_query($linkbd, $sqlr);
                                 $sqlr="insert into usr_session (id,cuenta,nombrecuenta,tercero,cc,debito,credito) values($i,'".$cuenta2."','".$ncuenta2."','$_POST[nit]','$row[4]',0,".abs($saldo).")";
-                                mysql_query($sqlr,$linkbd);		 
+                                mysqli_query($linkbd, $sqlr);		 
                             }
                             if($saldo>0)
                             {
                                 $sqlr="insert into usr_session (id,cuenta,nombrecuenta,tercero,cc,debito,credito) values($i,'".$cuenta2."','".$ncuenta2."','$_POST[nit]','$row[4]',".abs($saldo).",0)";
-                                mysql_query($sqlr,$linkbd);
+                                mysqli_query($linkbd, $sqlr);
                                 $sqlr="insert into usr_session (id,cuenta,nombrecuenta,tercero,cc,debito,credito) values($i,'".$row[0]."','".buscacuenta($row[0])."','$nit','$row[4]',0,".abs($saldo).")";
-                                mysql_query($sqlr,$linkbd);		 
+                                mysqli_query($linkbd, $sqlr);		 
                             }
                             $i+=1;
                         }		 	 
@@ -405,30 +410,30 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
                     </tr>"; 		
                 }
                 //****** TRASLADAR LA  CUENTA DEL EJERCICIO
-                if($_POST[gentrasladar]==1)
+                if($_POST['gentrasladar']==1)
                 {
                     $critcons="";
-                    if($_POST[tipocc]=='N'  ){$critcons="";$ccc=$_POST[cc];}
+                    if($_POST['tipocc']=='N'  ){$critcons="";$ccc=$_POST['cc'];}
                     else
                     {
                         $sqlrcc="select id_cc from centrocosto where entidad='N'";
-                        $rescc=mysql_query($sqlrcc,$linkbd);
-                        while($rowcc=mysql_fetch_row($rescc))
-                        { 
+                        $rescc=mysqli_query($linkbd, $sqlrcc);
+                        while($rowcc=mysqli_fetch_row($rescc))
+                        {
                             $critcons.=" and comprobante_det.centrocosto <> '$rowcc[0]' ";	 
                             $ccc='01';
                         }
                     }	 
                     $sqlr="create  temporary table usr_session (id int(11),cuenta varchar(20),nombrecuenta varchar(100),tercero varchar(30),cc varchar(4),debito double,credito double)";
-                    mysql_query($sqlr,$linkbd);
+                    mysqli_query($linkbd, $sqlr);
                     //*****************************************	
-                    ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
-                    $fechaf=$_POST[ages]."-01-01";
+                    preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
+                    $fechaf=$_POST['ages']."-01-01";
                     $agetra=$fecha[3];
                     $fechafa2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
-                    $f1=$fechafa2;	
-                    ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
-                    $fechaf2=$_POST[ages]."-12-31";
+                    $f1=$fechafa2;
+                    preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'], $fecha);
+                    $fechaf2=$_POST['ages']."-12-31";
                     $f2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
                     //********** calcular saldo inicial ***********
                     $fechafa=$agetra."-01-01";
@@ -436,19 +441,19 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
                     $co='saludo1a';
                     $co2='saludo2';
                     //*******  MOVIMIENTO cuentas 4 5 6 
-                    $cuenta=$_POST[cuentacierre];
-                    $cuentafin=$_POST[cuentacierre];
+                    $cuenta=$_POST['cuentacierre'];
+                    $cuentafin=$_POST['cuentacierre'];
                     $ncuenta=buscacuenta($cuenta);
-                    $cuenta2=$_POST[cuentautilidad];
+                    $cuenta2=$_POST['cuentautilidad'];
                     $ncuenta2=buscacuenta($cuenta2);	
-                    $cuenta3=$_POST[cuentacierredef];
+                    $cuenta3=$_POST['cuentacierredef'];
                     $ncuenta3=buscacuenta($cuenta3);	
                     $sqlr="select distinct comprobante_det.cuenta, sum(comprobante_det.valdebito), sum(comprobante_det.valcredito), comprobante_det.centrocosto from comprobante_cab,comprobante_det where comprobante_det.tercero like '%$_POST[tercero]%' and comprobante_det.cuenta between '$cuenta' and '$cuentafin' and  comprobante_cab.fecha between 	'$fechaf' and '$fechaf2' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and  comprobante_det.numerotipo=comprobante_cab.numerotipo  and comprobante_cab.estado='1' AND comprobante_det.centrocosto like '%$_POST[cc]%' group by comprobante_det.cuenta, comprobante_det.tercero order by comprobante_det.cuenta, comprobante_cab.fecha, comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
-                    $res=mysql_query($sqlr,$linkbd);
+                    $res=mysqli_query($linkbd, $sqlr);
                     $cuentainicial='';
                     $saldo=0;
                     $i=1;
-                    while($row=mysql_fetch_row($res))
+                    while($row=mysqli_fetch_row($res))
                     {	 
                         $saldo=round($row[1]-$row[2],3);
                         echo "
@@ -467,16 +472,16 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
                             if($saldo<0)
                             {
                                 $sqlr="insert into usr_session (id,cuenta,nombrecuenta,tercero,cc,debito,credito) values($i,'".$row[0]."','".buscacuenta($row[0])."','$_POST[nit]','$row[3]',".abs($saldo).",0)";
-                                mysql_query($sqlr,$linkbd);
+                                mysqli_query($linkbd, $sqlr);
                                 $sqlr="insert into usr_session (id,cuenta,nombrecuenta,tercero,cc,debito,credito) values($i,'".$cuenta2."','".$ncuenta2."','$_POST[nit]','$row[3]',0,".abs($saldo).")";
-                                mysql_query($sqlr,$linkbd);		 
+                                mysqli_query($linkbd, $sqlr);		 
                             }
                             if($saldo>0)
                             {
                                 $sqlr="insert into usr_session (id,cuenta,nombrecuenta,tercero,cc,debito,credito) values($i,'".$cuenta3."','".$ncuenta3."','$_POST[nit]','$row[3]',".abs($saldo).",0)";
-                                mysql_query($sqlr,$linkbd);
+                                mysqli_query($linkbd, $sqlr);
                                 $sqlr="insert into usr_session (id,cuenta,nombrecuenta,tercero,cc,debito,credito) values($i,'".$row[0]."','".buscacuenta($row[0])."','$_POST[nit]','$row[3]',0,".abs($saldo).")";
-                                mysql_query($sqlr,$linkbd);		 
+                                mysqli_query($linkbd, $sqlr);		 
                             }
                             $i+=1;
                         }		 	 
@@ -489,27 +494,27 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
                      }		 
                 }
 				echo"</table></div>";
-				if($_POST[oculto]==3)
+				if($_POST['oculto']==3)
 				{
 					echo "
 					<div class='subpantallac6'>
 						<table class='inicio'>";
 					//sacar el consecutivo 
 					$sqlr="select max(numerotipo) from comprobante_cab where tipo_comp=13 ";
-					$res=mysql_query($sqlr,$linkbd);
-					while($r=mysql_fetch_row($res)){$maximo=$r[0];}
+					$res=mysqli_query($linkbd, $sqlr);
+					while($r=mysqli_fetch_row($res)){$maximo=$r[0];}
 					$maximo+=1;	
 					$sqlr="select count(*) from usr_session ";
-  					$resc=mysql_query($sqlr,$linkbd); 
-					$rowc=mysql_fetch_row($resc);
+  					$resc=mysqli_query($linkbd, $sqlr); 
+					$rowc=mysqli_fetch_row($resc);
 					$valortotal=$rowc[0];
 					$sqlr="insert into comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total,total_debito,total_credito,diferencia,estado) values ('$maximo','13','$fechaf2','TRASLADO DE SALDOS DE CUENTAS DE UTILIDAD-PERDIDA VIGENCIA $_POST[ages]',0,0,0,0,'1')";	
- 					if( mysql_query($sqlr,$linkbd))
+ 					if( mysqli_query($linkbd, $sqlr))
   					{ 
   						$sqlr="select *from usr_session ";
-  						$resc=mysql_query($sqlr,$linkbd);
+  						$resc=mysqli_query($linkbd, $sqlr);
   						$i=0;
-	  					while($rowc=mysql_fetch_row($resc))
+	  					while($rowc=mysqli_fetch_row($resc))
 	   					{
 		   					$i+=1;
 	  						echo "<tr class='saludo3'><td ><input type='hidden' name='cuentac[]' value='$rowc[1]'>$rowc[1]</td><td >$rowc[2]</td><td><input type='hidden' name='terceros[]' value='$rowc[3]'>$rowc[3]</td><td><input type='hidden' name='ccos[]' value='$rowc[4]'>$rowc[4]</td><td ><input type='hidden' name='debitosc[]' value='$rowc[5]'>$rowc[5]</td><td ><input type='hidden' name='creditosc[]' value='$rowc[6]'>$rowc[6]</td></tr>";	 
@@ -518,42 +523,42 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
  							flush(); //con esta funcion hago que se muestre el resultado de inmediato y no espere a terminar todo el bucle con los 25 registros para recien mostrar el resultado
  							ob_flush(); 
 	  						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo) values ('13 $maximo', '$rowc[1]', '$rowc[3]','$rowc[4]','TRASLADO SALDO VIGENCIA $_POST[ages]','',$rowc[5],$rowc[6], '1',$_POST[ages],13,$maximo)";
-	  						mysql_query($sqlr,$linkbd); 
+	  						mysqli_query($linkbd, $sqlr); 
 	   					}
 		  				echo "<script>despliegamodalm('visible','3','Se ha almacenado el Comprobante de Cierre con Exito');</script>";
  					}
   					else
   					{
 	  					echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD, No se pudo ejecutar la petici�n');</script>";
-						$e =mysql_error($respquery);
+						$e =mysqli_error($respquery);
   					}   
 					echo "</table></div>";
 				}
-				if($_POST[oculto]==2)
+				if($_POST['oculto']==2)
 				{
 					echo "
 					<div class='subpantallac4'>
 						<table class='inicio'>";
 					$sqlr="select count(*) from usr_session ";
-  					$resc=mysql_query($sqlr,$linkbd); 
-					$rowc=mysql_fetch_row($resc);
+  					$resc=mysqli_query($linkbd, $sqlr); 
+					$rowc=mysqli_fetch_row($resc);
 					$valortotal=$rowc[0];
 					//sacar el consecutivo 
 					$sqlr="select max(numerotipo) from comprobante_cab where tipo_comp=13 ";
-					$res=mysql_query($sqlr,$linkbd);
-					while($r=mysql_fetch_row($res)){$maximo=$r[0];}
+					$res=mysqli_query($linkbd, $sqlr);
+					while($r=mysqli_fetch_row($res)){$maximo=$r[0];}
 					$maximo+=1;	
 					$sqlr="insert into comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total,total_debito,total_credito,diferencia,estado) values ('$maximo','13','$fechaf2','CIERRE DE CUENTAS DE RESULTADOS VIGENCIA $_POST[ages]',0,0,0,0,'1')";	
- 					if( mysql_query($sqlr,$linkbd))
+ 					if( mysqli_query($linkbd, $sqlr))
   					{ 
 						$sqlr="select *from usr_session ";
-  						$resc=mysql_query($sqlr,$linkbd); 
+  						$resc=mysqli_query($linkbd, $sqlr); 
 	    				$i=0;
-	 			 		while($rowc=mysql_fetch_row($resc))
+	 			 		while($rowc=mysqli_fetch_row($resc))
 	   					{
 							$i+=1;
 	  						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo) values ('13 $maximo', '$rowc[1]', '$rowc[3]','$rowc[4]','CIERRE DE CUENTAS DE RESULTADOS VIGENCIA $_POST[ages]','',$rowc[5],$rowc[6],'1',$_POST[ages],13,$maximo)";
-	  						mysql_query($sqlr,$linkbd); 
+	  						mysqli_query($linkbd, $sqlr); 
 	  						$porcentaje = $i * 100 / $valortotal; 	
 	   						echo "<script>progres=".round($porcentaje).";callprogress(progres);</script>"; //llamo a la funci�n JS(JavaScript) para actualizar el progreso
  							flush(); //con esta funcion hago que se muestre el resultado de inmediato y no espere a terminar todo el bucle con los 25 registros para recien mostrar el resultado
@@ -564,7 +569,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
   					else
   					{
 	  					echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD, No se pudo ejecutar la petici�n');</script>";
-		 				$e =mysql_error($respquery);
+		 				$e =mysqli_error($respquery);
   					}
 					echo "</table></div>";
 				}

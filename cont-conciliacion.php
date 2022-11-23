@@ -1,26 +1,30 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-	require "comun.inc";
-	require "funciones.inc";
-	session_start();
+
+	require 'comun.inc';
+	require 'funciones.inc';
+
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);;
-	date_default_timezone_set("America/Bogota");
+
+	session_start();
+    date_default_timezone_set("America/Bogota");
 	ini_set('max_execution_time', 7200);
 ?>
 <!DOCTYPE >
 <html lang="es">
 	<head>
-		<meta charset="utf-8">
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="css/calendario.js"></script>
-		<script type="text/javascript" src="css/programas.js"></script>
+		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
 		<script>
 			$(window).load(function () { $('#cargando').hide();});
@@ -200,7 +204,6 @@
 				}
 			}
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<table>
@@ -332,9 +335,9 @@
 					<td class="saludo3">Saldo Extracto Banco:</td>
 					<td style="width:8%"><input id="extractofis" name="extractofis" type="text" style="width:100%" value="<?php echo $_POST['extractofis']?>" onBlur='marcar(0,0)'/></td>
 					<td class="saludo3">Fecha Inicial:</td>
-					<td><input name="fecha" type="text" id="fc_1198971545" title="YYYY-MM-DD" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:70%" onBlur="document.form2.submit();">&nbsp;<a onClick="displayCalendarFor('fc_1198971545');" title="Calendario" style='cursor:pointer;'><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a></td>
+					<td><input name="fecha" type="text" id="fc_1198971545" title="YYYY-MM-DD" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" onchange="" maxlength="10" style="width:70%" onBlur="document.form2.submit();">&nbsp;<a onClick="displayCalendarFor('fc_1198971545');" title="Calendario" style='cursor:pointer;'><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a></td>
 					<td class="saludo3">Fecha Final: </td>
-					<td ><input name="fecha2" type="text" id="fc_1198971546" title="YYYY-MM-DD" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style="width:70%">&nbsp;<a onClick="displayCalendarFor('fc_1198971546');" title="Calendario" style='cursor:pointer;'><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a></td>
+					<td ><input name="fecha2" type="text" id="fc_1198971546" title="YYYY-MM-DD" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" onchange="" maxlength="10" style="width:70%">&nbsp;<a onClick="displayCalendarFor('fc_1198971546');" title="Calendario" style='cursor:pointer;'><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a></td>
 					<td class="saludo3">Diferencia:</td>
 					<td style="width:8%"><input id="difextracto" name="difextracto" type="text" style="width:100%" value="<?php echo $_POST['difextracto']?>"/></td>
 				</tr>
@@ -571,8 +574,8 @@
 								else 
 								{
 									$concant = 0;
-									$concant = buscaconciliacion($row[2], $row[1],$fechafa,$fechaf2,$_POST[cuenta]);
-									$feconc = buscaconciliacion_fecha($row[2], $row[1],$fechafa,$fechaf2,$_POST[cuenta]);
+									$concant = buscaconciliacion($row[2], $row[1],$fechafa,$fechaf2,$_POST['cuenta']);
+									$feconc = buscaconciliacion_fecha($row[2], $row[1],$fechafa,$fechaf2,$_POST['cuenta']);
 									if($concant >= 1)
 									{
 										echo "<input type='hidden' name='conciliadoanterior[]'  value='$row[5]'>";

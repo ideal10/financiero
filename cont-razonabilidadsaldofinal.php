@@ -2,17 +2,16 @@
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 	ini_set('max_execution_time',3600);
+
 	require "comun.inc";
 	require "funciones.inc";
 	require "validaciones.inc";
-	session_start();
 
 	$linkbd_v7 = conectar_v7();
 	$linkbd_v7 -> set_charset("utf8");
-	date_default_timezone_set("America/Bogota");
 
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	titlepag();
+	session_start();
+    date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
 <html lang=es>
@@ -21,13 +20,14 @@
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 
-        <script type="text/javascript" src="css/calendario.js"></script>
-		<script type="text/javascript" src="css/programas.js"></script>
-		<script type="text/javascript" src="JQuery/jquery-1.12.0.min.js"></script> 
+        <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script type="text/javascript" src="jquery-1.11.0.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		
 		<script>
 			$(window).load(function () { $('#cargando').hide();});
@@ -133,12 +133,12 @@
 					  
 					<input id="periodo2" name="periodo2" type="hidden" value="<?php echo $_POST['periodo2']?>" >
 					<?php
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha'],$fecha);
 					$fechaf1=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'],$fecha);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha2'],$fecha);
 					$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 					//echo "Fechas2:".$fechaf1.'  '.$fechaf2;	
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha'],$fecha);
 					$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 					$fechafa2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
 					$f1=$fechafa2;	
