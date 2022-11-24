@@ -1,4 +1,3 @@
-<?php //V 1000 22/02/2021 ?>
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
@@ -17,94 +16,126 @@
 	$altura=$_GET['altura'];
 	$filtro="'".$_GET['filtro']."'";
 ?>
-<html xmlns="http://www.w3.org/1999/xhtml">
-<head>
-	<meta http-equiv="Content-Type" content="text/html" charset="utf8"/>
-	<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-	<script src="sweetalert2/dist/sweetalert2.min.js"></script>
-	<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
-	<script type="text/javascript" src="css/programas.js"></script>
-<title>:: IDEAL 10 - Tesorer&iacute;a</title>
-<script>
-	function buscacta(e)
-		{
-			if (document.form2.cuenta.value!="")
-			{		
-				document.form2.bc.value='1';
+<html lang="es">
+	<head>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		link href="favicon.ico" rel="shortcut icon"/>
+		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script>
+			function buscacta(e)
+				{
+					if (document.form2.cuenta.value!="")
+					{		
+						document.form2.bc.value='1';
+						document.getElementById('oculto').value='7';
+						document.form2.submit();
+					}
+				}
+			function buscacta2(e,tipo){
+				if (tipo == 1)
+				{
+					document.form2.bc.value='2';
+					document.getElementById('oculto').value='7';
+					document.form2.submit();
+				}
+				if(tipo == 2)
+				{
+					document.form2.bc.value='3';
+					document.getElementById('oculto').value='7';
+					document.form2.submit();
+				}
+				if(tipo == 3)
+				{
+					document.form2.bc.value='4';
+					document.getElementById('oculto').value='7';
+					document.form2.submit();
+					
+				}
+			}
+			function validar(){
 				document.getElementById('oculto').value='7';
 				document.form2.submit();
 			}
-		}
-	function buscacta2(e,tipo)
-	{
-		if (tipo == 1)
-		{
-			document.form2.bc.value='2';
-			document.getElementById('oculto').value='7';
-			document.form2.submit();
-		}
-		if(tipo == 2)
-		{
-			document.form2.bc.value='3';
-			document.getElementById('oculto').value='7';
-			document.form2.submit();
-		}
-		if(tipo == 3)
-		{
-			document.form2.bc.value='4';
-			document.getElementById('oculto').value='7';
-			document.form2.submit();
-			
-		}
-	}
-	// function buscacta(e)
-	// {
-	// 	if (document.form2.cuenta.value!="")
-	// 	{		
-	// 		document.getElementById('oculto').value='7';
-	// 		document.form2.bc.value='1';
-	// 		document.form2.submit();
-	// 	}
-	// }	
+			function guardar(){
+					var validacion01 = document.getElementById('codigo').value;
+					var validacion02 = document.getElementById('nombre').value;
+					var validacion03 = document.getElementById('precio').value;
+					var validacion04 = document.getElementById('concecont').value;
+					var validacion05 = document.getElementById('cuenta').value;
+					var validacion06 = document.getElementById('valor').value;
+					var validacion07 = document.getElementById('tipo').value;
 
-	function validar(){
-		document.getElementById('oculto').value='7';
-		document.form2.submit();
-	}
+					if(document.getElementById('destinoIng')){
+						validacion05 = true;
+					}else{
+						if(validacion05 == ''){
+							validacion05 =false;
+						}else{
+							validacion05 = true;
+						}
+					}
+					
 
-	function guardar(){
-			var validacion01 = document.getElementById('codigo').value;
-			var validacion02 = document.getElementById('nombre').value;
-			var validacion03 = document.getElementById('precio').value;
-			var validacion04 = document.getElementById('concecont').value;
-			var validacion05 = document.getElementById('cuenta').value;
-			var validacion06 = document.getElementById('valor').value;
-			var validacion07 = document.getElementById('tipo').value;
-
-			if(document.getElementById('destinoIng')){
-				validacion05 = true;
-			}else{
-				if(validacion05 == ''){
-					validacion05 =false;
-				}else{
-					validacion05 = true;
-				}
-			}
-			
-
-			if (validacion01 != '' && validacion02 != '') {
-				if(validacion03 != '') {
-					if(validacion06 == 'S') {
-						if(validacion04 != '-1') {
-							if(validacion05) {
-								if (validacion06 != '') {
+					if (validacion01 != '' && validacion02 != '') {
+						if(validacion03 != '') {
+							if(validacion06 == 'S') {
+								if(validacion04 != '-1') {
+									if(validacion05) {
+										if (validacion06 != '') {
+											Swal.fire({
+												icon: 'question',
+												title: 'Seguro que quieres guardar?',
+												showDenyButton: true,
+												confirmButtonText: 'Guardar',
+												denyButtonText: 'Cancelar',
+												}).then((result) => {
+												if (result.isConfirmed) {
+													document.form2.oculto.value='2';
+													document.form2.submit();
+												} else if (result.isDenied) {
+													Swal.fire('Guardar cancelado', '', 'info')
+												}
+											})
+										}
+										else {
+											Swal.fire({
+												icon: 'warning',
+												title: 'Falta información',
+												text: 'El porcentaje no puede estar vacio'
+											})	
+										}
+									}
+									else {
+										Swal.fire({
+											icon: 'warning',
+											title: 'Falta información',
+											text: 'La cuenta presupuestal no puede estar vacia'
+										})	
+									}
+								}
+								else {
 									Swal.fire({
-										icon: 'question',
-										title: 'Seguro que quieres guardar?',
-										showDenyButton: true,
-										confirmButtonText: 'Guardar',
-										denyButtonText: 'Cancelar',
-										}).then((result) => {
+										icon: 'warning',
+										title: 'Falta información',
+										text: 'Seleccione un concepto contable'
+									})
+								}
+							}else{
+								Swal.fire({
+									icon: 'question',
+									title: 'Seguro que quieres guardar?',
+									showDenyButton: true,
+									confirmButtonText: 'Guardar',
+									denyButtonText: 'Cancelar',
+									}).then((result) => {
 										if (result.isConfirmed) {
 											document.form2.oculto.value='2';
 											document.form2.submit();
@@ -112,201 +143,176 @@
 											Swal.fire('Guardar cancelado', '', 'info')
 										}
 									})
-								}
-								else {
-									Swal.fire({
-										icon: 'warning',
-										title: 'Falta información',
-										text: 'El porcentaje no puede estar vacio'
-									})	
-								}
-							}
-							else {
-								Swal.fire({
-									icon: 'warning',
-									title: 'Falta información',
-									text: 'La cuenta presupuestal no puede estar vacia'
-								})	
 							}
 						}
 						else {
 							Swal.fire({
 								icon: 'warning',
 								title: 'Falta información',
-								text: 'Seleccione un concepto contable'
-							})
+								text: 'El precio no puede estar vacio'
+							})	
 						}
-					}else{
-						Swal.fire({
-							icon: 'question',
-							title: 'Seguro que quieres guardar?',
-							showDenyButton: true,
-							confirmButtonText: 'Guardar',
-							denyButtonText: 'Cancelar',
-							}).then((result) => {
-								if (result.isConfirmed) {
-									document.form2.oculto.value='2';
-									document.form2.submit();
-								} else if (result.isDenied) {
-									Swal.fire('Guardar cancelado', '', 'info')
-								}
-							})
 					}
+					else {
+						Swal.fire({
+							icon: 'warning',
+							title: 'Falta información',
+							text: 'Codigo y nombre no pueden estar vacios'
+						})
+					}
+			}
+			function agregardetalle(){
+				//var cuenta=document.form2.dcuentas[].value.trim();
+				if(document.form2.valor.value!="" && document.form2.concecont.value!=-1 ){
+					document.form2.agregadet.value=1;
+					document.getElementById('oculto').value='7';
+					document.form2.submit();
 				}
 				else {
-					Swal.fire({
-						icon: 'warning',
-						title: 'Falta información',
-						text: 'El precio no puede estar vacio'
-					})	
+					despliegamodalm('visible','2','Faltan datos para Agregar el Registro');
 				}
 			}
- 			else {
-				Swal.fire({
-					icon: 'warning',
-					title: 'Falta información',
-					text: 'Codigo y nombre no pueden estar vacios'
-				})
+			function eliminar(variable){
+				document.getElementById('elimina').value=variable;
+				despliegamodalm('visible','4','Esta Seguro de Eliminar el Registro','2');
 			}
-	}
-
-	function agregardetalle(){
-		//var cuenta=document.form2.dcuentas[].value.trim();
-		if(document.form2.valor.value!="" && document.form2.concecont.value!=-1 ){
-			document.form2.agregadet.value=1;
-			document.getElementById('oculto').value='7';
-			document.form2.submit();
-		 }
-		 else {
-			 despliegamodalm('visible','2','Faltan datos para Agregar el Registro');
-		}
-	}
-
-	function eliminar(variable){
-		document.getElementById('elimina').value=variable;
-		despliegamodalm('visible','4','Esta Seguro de Eliminar el Registro','2');
-	}
-	function despliegamodal2(_valor)
-		{
-			document.getElementById("bgventanamodal2").style.visibility=_valor;
-			if(_valor=="hidden")
-			{
-				document.getElementById('ventana2').src="";
-			}
-			else 
-			{
-				document.getElementById('ventana2').src="cuentasppto-ventana1.php?";
-			}
-		}
-
-		function despliegamodal3(_valor)
-		{
-			document.getElementById("bgventanamodal2").style.visibility=_valor;
-			if(_valor=="hidden")
-			{
-				document.getElementById('ventana2').src="";
-			}
-			else 
-			{
-				document.getElementById('ventana2').src="bienesTransportables-ventana.php";
-			}
-		}
-		
-		function despliegamodal4(_valor)
-		{
-			document.getElementById("bgventanamodal2").style.visibility=_valor;
-			if(_valor=="hidden")
-			{
-				document.getElementById('ventana2').src="";
-			}
-			else 
-			{
-				document.getElementById('ventana2').src="servicios-ventana.php";
-			}
-		}
-
-		function despliegamodal5(_valor)
-		{
-			document.getElementById("bgventanamodal2").style.visibility=_valor;
-			if(_valor=="hidden")
-			{
-				document.getElementById('ventana2').src="";
-			}
-			else 
-			{
-				document.getElementById('ventana2').src="cuin-ventana.php";
-			}
-		}
-
-		function despliegamodal6(_valor,pos)
-		{
-			document.getElementById("bgventanamodal2").style.visibility=_valor;
-			if(_valor=="hidden")
-			{
-				document.getElementById('ventana2').src="";
-			}
-			else 
-			{
-				document.getElementById('ventana2').src="cuentasppto-ventanaingresos.php?pos="+pos;
-			}
-		}
-
-		function despliegamodal7(_valor)
-		{
-			var cuentaPres = document.getElementById('cuenta').value;
-			
-			document.getElementById("bgventanamodal2").style.visibility=_valor;
-			if(_valor=="hidden")
-			{
-				document.getElementById('ventana2').src="";
-			}
-			else 
-			{
-				document.getElementById('ventana2').src="fuentes-ventana1.php?cuenta=" + cuentaPres;
-			}
-		}
-
-		function despliegamodalClasificadores(_valor, pos, clasi)
-		{	
-			
-			var _tip =  document.getElementById("numeroClasificador").value;
-			
-			if(clasi != 0 || _tip != '')
-			document.getElementById("bgventanamodal2").style.visibility=_valor;
-			
-			//console.log(clasi);
-			if(_valor == "hidden")
-			{
-				document.getElementById('ventana2').src="";
-			}
-			
-			else
-			{
-				if(_tip != '1' && _tip != '2' && _tip != '3' && _tip == '' && clasi != 1 && clasi != 2 && clasi != 3 && clasi == '')
+			function despliegamodal2(_valor){
+				document.getElementById("bgventanamodal2").style.visibility=_valor;
+				if(_valor=="hidden")
 				{
-					alert('Esta cuenta no tiene clasficador');
+					document.getElementById('ventana2').src="";
 				}
+				else 
+				{
+					document.getElementById('ventana2').src="cuentasppto-ventana1.php?";
+				}
+			}
+			function despliegamodal3(_valor){
+				document.getElementById("bgventanamodal2").style.visibility=_valor;
+				if(_valor=="hidden")
+				{
+					document.getElementById('ventana2').src="";
+				}
+				else 
+				{
+					document.getElementById('ventana2').src="bienesTransportables-ventana.php";
+				}
+			}
+			function despliegamodal4(_valor){
+				document.getElementById("bgventanamodal2").style.visibility=_valor;
+				if(_valor=="hidden")
+				{
+					document.getElementById('ventana2').src="";
+				}
+				else 
+				{
+					document.getElementById('ventana2').src="servicios-ventana.php";
+				}
+			}
+			function despliegamodal5(_valor){
+				document.getElementById("bgventanamodal2").style.visibility=_valor;
+				if(_valor=="hidden")
+				{
+					document.getElementById('ventana2').src="";
+				}
+				else 
+				{
+					document.getElementById('ventana2').src="cuin-ventana.php";
+				}
+			}
+			function despliegamodal6(_valor,pos){
+				document.getElementById("bgventanamodal2").style.visibility=_valor;
+				if(_valor=="hidden")
+				{
+					document.getElementById('ventana2').src="";
+				}
+				else 
+				{
+					document.getElementById('ventana2').src="cuentasppto-ventanaingresos.php?pos="+pos;
+				}
+			}
+			function despliegamodal7(_valor){
+				var cuentaPres = document.getElementById('cuenta').value;
+				
+				document.getElementById("bgventanamodal2").style.visibility=_valor;
+				if(_valor=="hidden")
+				{
+					document.getElementById('ventana2').src="";
+				}
+				else 
+				{
+					document.getElementById('ventana2').src="fuentes-ventana1.php?cuenta=" + cuentaPres;
+				}
+			}
+			function despliegamodalClasificadores(_valor, pos, clasi){	
+				
+				var _tip =  document.getElementById("numeroClasificador").value;
+				
+				if(clasi != 0 || _tip != '')
+				document.getElementById("bgventanamodal2").style.visibility=_valor;
+				
+				//console.log(clasi);
+				if(_valor == "hidden")
+				{
+					document.getElementById('ventana2').src="";
+				}
+				
 				else
-				{	
-					if(clasi != 0)
+				{
+					if(_tip != '1' && _tip != '2' && _tip != '3' && _tip == '' && clasi != 1 && clasi != 2 && clasi != 3 && clasi == '')
 					{
-						switch(clasi)
-						{
-							case 1:
-								document.getElementById('ventana2').src="cuin-ventana2.php?pos="+pos;
-								break;
-							case 2:
-								document.getElementById('ventana2').src="bienesTransportables-ventana2.php?pos="+pos;
-								break;
-							case 3:
-								document.getElementById('ventana2').src="servicios-ventana2.php?pos="+pos;
-								break;
-						}	
+						alert('Esta cuenta no tiene clasficador');
 					}
+					else
+					{	
+						if(clasi != 0)
+						{
+							switch(clasi)
+							{
+								case 1:
+									document.getElementById('ventana2').src="cuin-ventana2.php?pos="+pos;
+									break;
+								case 2:
+									document.getElementById('ventana2').src="bienesTransportables-ventana2.php?pos="+pos;
+									break;
+								case 3:
+									document.getElementById('ventana2').src="servicios-ventana2.php?pos="+pos;
+									break;
+							}	
+						}
 
-					if(_tip != '')
-					{
-						switch(_tip)
+						if(_tip != '')
+						{
+							switch(_tip)
+							{
+								case "1":
+									document.getElementById('ventana2').src="cuin-ventana2.php?pos="+pos;
+									break;
+								case "2":
+									document.getElementById('ventana2').src="bienesTransportables-ventana2.php?pos="+pos;
+									break;
+								case "3":
+									document.getElementById('ventana2').src="servicios-ventana2.php?pos="+pos;
+									break;
+			
+							}
+						}
+						
+					}
+				}
+			} 
+			function modalCuentaClasificadora(_valor, pos, clasi){
+				console.log(_valor);
+				console.log(pos);
+				console.log(clasi);
+				document.getElementById("bgventanamodal2").style.visibility=_valor;
+				if(_valor=="hidden")
+				{
+					document.getElementById('ventana2').src="";
+				}
+				else 
+				{
+					switch(clasi)
 						{
 							case "1":
 								document.getElementById('ventana2').src="cuin-ventana2.php?pos="+pos;
@@ -317,95 +323,53 @@
 							case "3":
 								document.getElementById('ventana2').src="servicios-ventana2.php?pos="+pos;
 								break;
-		
 						}
-					}
-					
 				}
 			}
-		} 
-
-		function modalCuentaClasificadora(_valor, pos, clasi)
-		{
-			console.log(_valor);
-			console.log(pos);
-			console.log(clasi);
-			document.getElementById("bgventanamodal2").style.visibility=_valor;
-			if(_valor=="hidden")
-			{
-				document.getElementById('ventana2').src="";
-			}
-			else 
-			{
-				switch(clasi)
+			function despliegamodalm(_valor,_tip,mensa,pregunta){
+				document.getElementById("bgventanamodalm").style.visibility=_valor;
+				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
+				else
+				{
+					switch(_tip)
 					{
 						case "1":
-							document.getElementById('ventana2').src="cuin-ventana2.php?pos="+pos;
-							break;
+							document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
 						case "2":
-							document.getElementById('ventana2').src="bienesTransportables-ventana2.php?pos="+pos;
-							break;
+							document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
 						case "3":
-							document.getElementById('ventana2').src="servicios-ventana2.php?pos="+pos;
-							break;
+							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
+						case "4":
+							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
 					}
+				}
 			}
-		}
-
-	function despliegamodalm(_valor,_tip,mensa,pregunta){
-		document.getElementById("bgventanamodalm").style.visibility=_valor;
-		if(_valor=="hidden"){document.getElementById('ventanam').src="";}
-		else
-		{
-			switch(_tip)
-			{
-				case "1":
-					document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
-				case "2":
-					document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-				case "3":
-					document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-				case "4":
-					document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+			function funcionmensaje(){
+				document.form2.submit();
 			}
-		}
-	}
-
-	function funcionmensaje()
-	{
-		document.form2.submit();
-	}
-
-	function respuestaconsulta(pregunta){
-		switch(pregunta){
-			case "1":	document.getElementById('oculto').value='2';document.form2.submit();break;
-			case "2":	document.getElementById('oculto').value='6';
-						document.form2.submit();break;
-		}
-	}
-	 function validafinalizar(e)
-	 {
-		 var id=e.id;
-		 var check=e.checked;
-		 if(id=='terceros'){
-			document.getElementById('terceros').value=1;
-		 }else{
-			 document.form2.terceros.checked=false;
-		 }
-		 document.getElementById('oculto').value='6';
-		 document.form2.submit();
-	 }
-	function buscacuentap()
-	{
-		document.form2.buscap.value='1';
-		document.form2.oculto.value='7';
-		document.form2.submit();
-	}
-</script>
-<script src="css/programas.js"></script>
-<link href="css/css2.css" rel="stylesheet" type="text/css" />
-<link href="css/css3.css" rel="stylesheet" type="text/css" />
-		<script>
+			function respuestaconsulta(pregunta){
+				switch(pregunta){
+					case "1":	document.getElementById('oculto').value='2';document.form2.submit();break;
+					case "2":	document.getElementById('oculto').value='6';
+								document.form2.submit();break;
+				}
+			}
+			function validafinalizar(e){
+				var id=e.id;
+				var check=e.checked;
+				if(id=='terceros'){
+					document.getElementById('terceros').value=1;
+				}else{
+					document.form2.terceros.checked=false;
+				}
+				document.getElementById('oculto').value='6';
+				document.form2.submit();
+			}
+			function buscacuentap(){
+				document.form2.buscap.value='1';
+				document.form2.oculto.value='7';
+				document.form2.submit();
+			}
 			function adelante(scrtop, numpag, limreg, filtro, next){
 				var maximo=document.getElementById('maximo').value;
 				var actual=document.getElementById('codigo').value;
@@ -417,8 +381,6 @@
 					document.form2.submit();
 				}
 			}
-		
-			
 			function atrasc(scrtop, numpag, limreg, filtro, prev){
 				var minimo=document.getElementById('minimo').value;
 				var actual=document.getElementById('codigo').value;
@@ -430,7 +392,6 @@
 					document.form2.submit();
 				}
 			}
-		
 			function iratras(scrtop, numpag, limreg, filtro){
 				var idrecaudo=document.getElementById('codigo').value;
 				location.href="teso-buscaingresosPredial.php?idcta="+idrecaudo;
@@ -443,58 +404,52 @@
 				document.form2.submit();
 			}
 		</script>
-<?php titlepag();?>
-<?php
-
-	function enocontrarCuentaPresupuestal($cuenta)
-	{
-		$cuentaDevolver = 0;
-		$linkbd=conectar_v7();
-
-		if(isset($cuenta))
-		{
-			$sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '".$cuenta."' ";
-			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
-			$cuentaDevolver = $row[0];
-		}
-		return $cuentaDevolver;
-	}
-?>
-
-</head>
-<body>
-<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-<span id="todastablas2"></span>
-        <?php
-		$numpag=$_GET['numpag'];
-		$limreg=$_GET['limreg'];
-		$scrtop=20*$totreg;
-		?>
-<table>
-	<tr>
-		<script>barra_imagenes("teso");</script>
-		<?php cuadro_titulos();?>
-	</tr>	 
-	<tr>
-		<?php menu_desplegable("teso");?>
-	</tr>
-	<tr>
-  		<td colspan="3" class="cinta">
-			<a href="teso-ingresosPredial.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a> 
-			<a onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png"  title="Guardar"/></a>
-			<a href="teso-buscaingresosPredial.php" class="mgbt"> <img src="imagenes/busca.png"  title="Buscar"/></a> 
-			<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-			<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png"  title="Nueva ventana"></a> 
-			<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-			<a onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
-		</td>
-	</tr>		  
-</table>
-	<tr>
-		<td colspan="3" class="tablaprin" align="center"> 
 		<?php
- 			$vigusu=vigencia_usuarios($_SESSION['cedulausu']); 
+			function enocontrarCuentaPresupuestal($cuenta){
+				$cuentaDevolver = 0;
+				$linkbd=conectar_v7();
+				if(isset($cuenta))
+				{
+					$sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '".$cuenta."' ";
+					$res = mysqli_query($linkbd, $sqlr);
+					$row = mysqli_fetch_row($res);
+					$cuentaDevolver = $row[0];
+				}
+				return $cuentaDevolver;
+			}
+		?>
+	</head>
+	<body>
+		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+		<span id="todastablas2"></span>
+		<?php
+			$numpag=$_GET['numpag'];
+			$limreg=$_GET['limreg'];
+			$scrtop=20*$totreg;
+		?>
+		<table>
+			<tr>
+				<script>barra_imagenes("teso");</script>
+				<?php cuadro_titulos();?>
+			</tr>	 
+			<tr>
+				<?php menu_desplegable("teso");?>
+			</tr>
+			<tr>
+				<td colspan="3" class="cinta">
+					<a href="teso-ingresosPredial.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a> 
+					<a onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png"  title="Guardar"/></a>
+					<a href="teso-buscaingresosPredial.php" class="mgbt"> <img src="imagenes/busca.png"  title="Buscar"/></a> 
+					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+					<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png"  title="Nueva ventana"></a> 
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+					<a onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+				</td>
+			</tr>		  
+		</table>
+
+		<?php
+			$vigusu=vigencia_usuarios($_SESSION['cedulausu']); 
 			if ($_GET['idr']!=""){echo "<script>document.getElementById('codrec').value=$_GET[idr];</script>";}
 			$sqlr="SELECT MIN(CONVERT(codigo, SIGNED INTEGER)), MAX(CONVERT(codigo, SIGNED INTEGER)) FROM tesoingresos_predial ORDER BY CONVERT(codigo, SIGNED INTEGER)";
 			$res=mysqli_query($linkbd, $sqlr);
@@ -533,7 +488,7 @@
 					
 					$_POST['destinoIng']=$row[4];
 					$_POST['regalias'] = $row[5];
-                    $_POST['ivaGravado'] = $row[6];
+					$_POST['ivaGravado'] = $row[6];
 					//if($_POST[terceros] != '1' && $_POST[terceros] != 'N' && $_POST[terceros] != 'D' && $_POST[terceros] != 'M')
 						
 				}	 
@@ -685,11 +640,11 @@
 		?>
 
 			<div id="bgventanamodalm" class="bgventanamodalm">
-	            <div id="ventanamodalm" class="ventanamodalm">
-	                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
-	                </IFRAME>
-	            </div>
-	        </div>
+				<div id="ventanamodalm" class="ventanamodalm">
+					<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+					</IFRAME>
+				</div>
+			</div>
  			<form name="form2" method="post" action="">
  				<?php //**** busca cuenta
 	  			if($_POST['bc']!='')
@@ -700,7 +655,7 @@
 				  	if($nresul!='')
 				   	{
 				 		$_POST['ncuenta']=utf8_decode($nresul);
-				    }
+					}
 				  	else
 				  	{
 				   		$_POST['ncuenta']="";	
@@ -751,47 +706,47 @@
 				 
 				 ?>
  
-			    <table class="inicio" align="center" >
-			      	<tr>
-			        	<td class="titulos" colspan="12">.: Editar Ingresos Predial</td>
-			        	<td width="112" class="cerrar" >
-			        		<a href="teso-principal.php">Cerrar</a>
-			        	</td>
-			      	</tr>
-			      	<tr>
+				<table class="inicio" align="center" >
+				  	<tr>
+						<td class="titulos" colspan="12">.: Editar Ingresos Predial</td>
+						<td width="112" class="cerrar" >
+							<a href="teso-principal.php">Cerrar</a>
+						</td>
+				  	</tr>
+				  	<tr>
 				  	<td width="" class="saludo1">Codigo:        </td>
-			        <td style="width:10%">
-				        <a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)">
-				        	<img src="imagenes/back.png" alt="anterior" align="absmiddle">
-				        </a> 
-			        	<input name="codigo" id="codigo" type="text" value="<?php echo $_POST['codigo']?>" maxlength="2" style="width:30%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly>        
-				    	<a href="#" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)">
-				    		<img src="imagenes/next.png" alt="siguiente" align="absmiddle">
-				    	</a> 
+					<td style="width:10%">
+						<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)">
+							<img src="imagenes/back.png" alt="anterior" align="absmiddle">
+						</a> 
+						<input name="codigo" id="codigo" type="text" value="<?php echo $_POST['codigo']?>" maxlength="2" style="width:30%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly>        
+						<a href="#" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)">
+							<img src="imagenes/next.png" alt="siguiente" align="absmiddle">
+						</a> 
 						<input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo" id="maximo">
 						<input type="hidden" value="<?php echo $_POST['minimo']?>" name="minimo" id="minimo">
 						<input type="hidden" value="<?php echo $_POST['codrec']?>" name="codrec" id="codrec">
-			       	</td>
-			        <td style="width:10%" class="saludo1">Nombre Ingreso:        </td>
-			        <td style="width:40%" colspan="5">
-			        	<input name="nombre" id="nombre" type="text" style="width:100%" value="<?php echo $_POST['nombre']?>" onKeyUp="return tabular(event,this)">        
-			        </td>
+				   	</td>
+					<td style="width:10%" class="saludo1">Nombre Ingreso:        </td>
+					<td style="width:40%" colspan="5">
+						<input name="nombre" id="nombre" type="text" style="width:100%" value="<?php echo $_POST['nombre']?>" onKeyUp="return tabular(event,this)">        
+					</td>
 					<td class="saludo1">Precio Venta:</td>
 					<td>
 						<input id="precio" name="precio" type="text" value="<?php echo $_POST['precio']?>" onKeyUp="return tabular(event,this)" size="8" onKeyPress="javascript:return solonumeros(event)" >
 					</td>
-			       
-			    </tr> 
+				   
+				</tr> 
 				<tr>
 				<td width="" class="saludo1">Tipo:</td>
-			        <td>
-			        	<select name="tipo" id="tipo" onChange="validar()" >
+					<td>
+						<select name="tipo" id="tipo" onChange="validar()" >
 							<option value="S" <?php if($_POST['tipo']=='S') echo "SELECTED"?>>Simple</option>
 				  			<option value="C" <?php if($_POST['tipo']=='C') echo "SELECTED"?>>Compuesto</option>
 						</select>
 						<input name="oculto" id="oculto" type="hidden" value="1">		  
 					</td>
-			        <td width="" class="saludo1">Terceros:        </td>
+					<td width="" class="saludo1">Terceros:        </td>
 					<td> 
 						<div class="c1">
 							<input type="checkbox" id="terceros" name="terceros"  onChange="validafinalizar(this)" <?php if($_POST['terceros']!=""){echo "checked"; } ?> />	
@@ -824,13 +779,13 @@
 							<option value="educacion" <?php if($_POST['regalias']=='educacion') echo "SELECTED"?>>Educacion ssf</option>
 						</select>
 					</td>
-                    <td  style="width:10%;" class="saludo1">Iva:</td>
-                    <td>
-                        <select name="ivaGravado" id="ivaGravado">
-                            <option value="" <?php if($_POST['ivaGravado']=='') echo "SELECTED"?>>...</option>
-                            <option value="S" <?php if($_POST['ivaGravado']=='S') echo "SELECTED"?>>Gravado</option>
-                        </select>
-                    </td>
+					<td  style="width:10%;" class="saludo1">Iva:</td>
+					<td>
+						<select name="ivaGravado" id="ivaGravado">
+							<option value="" <?php if($_POST['ivaGravado']=='') echo "SELECTED"?>>...</option>
+							<option value="S" <?php if($_POST['ivaGravado']=='S') echo "SELECTED"?>>Gravado</option>
+						</select>
+					</td>
 				</tr>
 			</table>
 	   	<?php
@@ -860,7 +815,7 @@
 				 					$_POST['concecontnom']=$row[0]." - ".$row[3]." - ".$row[1];
 				 				}
 								echo " >".$row[0]." - ".$row[3]." - ".$row[1]."</option>";	  
-			     			}
+				 			}
 						?>
 				</select>
 				<input id="concecontnom" name="concecontnom" type="hidden" value="<?php echo $_POST['concecontnom']?>" >
@@ -868,7 +823,7 @@
 			<td></td>
 			<td></td>
 		</tr>
-        
+		
 		<tr>
 			<td style="width:7%;" class="saludo1">Cuenta presupuestal: </td> 
 			<td style="width:50%;" valign="middle" >
@@ -879,7 +834,7 @@
 				<a title="Cuentas presupuestales" onClick="despliegamodal2('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 				<input type="text" name="ncuenta" id="ncuenta" style="width:33%;" value="<?php echo $_POST['ncuenta']?>"  readonly>
 			</td>
-	    </tr>
+		</tr>
 		<?php
 		//var_dump($_POST['mostrarClasificador']);
 		$buscarClasificador = '';
@@ -993,7 +948,7 @@
 				<a title="Fuentes presupuestales" onClick="despliegamodal7('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 				<input type="text" name="nfuente" id="nfuente" style="width:33%;" value="<?php echo $_POST['nfuente']?>"  readonly>
 			</td>
-	    </tr>
+		</tr>
 		<tr>		  
 			<td class="saludo1">Porcentaje:</td>
 			<td>
@@ -1002,7 +957,7 @@
 			<td ></td>
 			<td></td>
 		</tr>
-    </table>
+	</table>
 		<?php
 			}
 			if($_POST['tipo']=='C') //**** COMPUESTO
@@ -1031,7 +986,7 @@
 							 		$_POST['concecontnom']=$row[0]." - ".$row[3]." - ".$row[1];
 				 				}
 								echo " >".$row[0]." - ".$row[3]." - ".$row[1]."</option>";	  
-			     			}   
+				 			}   
 						?>
 		  		</select>
 		  		<input id="concecontnom" name="concecontnom" type="hidden" value="<?php echo $_POST['concecontnom']?>" >
@@ -1047,7 +1002,7 @@
 				<a title="Cuentas presupuestales" onClick="despliegamodal2('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 				<input type="text" name="ncuenta" id="ncuenta" style="width:33%;" value="<?php echo $_POST['ncuenta']?>"  readonly>
 			</td>
-	    </tr>
+		</tr>
 		<?php
 		//var_dump($_POST['mostrarClasificador']);
 		$buscarClasificador = '';
@@ -1138,18 +1093,18 @@
 			$cuentaClasificadora = '';
 		}
 		?>
-        <tr>
-          	<td style="width:7%;" class="saludo1">Porcentaje:</td>
+		<tr>
+		  	<td style="width:7%;" class="saludo1">Porcentaje:</td>
 		  	<td style="width:20%;">
 		  		<input id="valor" name="valor" type="text" value="<?php echo $_POST['valor']?>" style="width:20%;" onKeyUp="return tabular(event,this)" onKeyPress="javascript:return solonumeros(event)" >% 
 				<input type="button" name="agregar" id="agregar" value="   Agregar   " onClick="agregardetalle()" style="margin-left: 4.5%">
 				<input type="hidden" value="0" name="agregadet"><input type="hidden" value="0" name="buscap">
 				<input type='hidden' name='numeroClasificador' id='numeroClasificador' >	
-          	</td>
+		  	</td>
 			  	
-	    </tr> 
+		</tr> 
 		
-    </table>
+	</table>
 	
 	 	<?php
 			//**** busca cuenta
@@ -1358,12 +1313,12 @@
 		?>
 		
 		<div id="bgventanamodal2">
-                <div id="ventanamodal2">
-                    <IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
-                    </IFRAME>
-                </div>
-       	</div>
-    	</form>
+				<div id="ventanamodal2">
+					<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
+					</IFRAME>
+				</div>
+	   	</div>
+		</form>
   			<?php
 				$oculto=$_POST['oculto'];
 
@@ -1391,7 +1346,7 @@
 						 	echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici&oacute;n: <br><font color=red><b>$sqlr</b></font></p>";
 						 	echo "Ocurri&oacute; el siguiente problema:<br>";
 					  	 	echo "<pre>";
-					     	echo "</pre></center></td></tr></table>";
+						 	echo "</pre></center></td></tr></table>";
 						}
 					  	else
 					  	{
@@ -1418,8 +1373,8 @@
 								 	echo "Ocurri� el siguiente problema:<br>";
 							  	
 							  	 	echo "<pre>";
-							    
-							     	echo "</pre></center></td></tr></table>";
+								
+								 	echo "</pre></center></td></tr></table>";
 								}
  		 						else
   								{
@@ -1443,8 +1398,8 @@
 								 	echo "Ocurri� el siguiente problema:<br>";
 							  	
 							  		echo "<pre>";
-							    
-							     	echo "</pre></center></td></tr></table>";
+								
+								 	echo "</pre></center></td></tr></table>";
 								}
  		 						else
   								{
@@ -1461,7 +1416,7 @@
 								
 									  	 	echo "<pre>";
 								
-									     	echo "</pre></center></td></tr></table>";
+										 	echo "</pre></center></td></tr></table>";
 										}	
 											
 										
@@ -1480,7 +1435,7 @@
 			?> 
 		</td>
 	</tr>
-     
+	 
 </table>
 </body>
 </html>

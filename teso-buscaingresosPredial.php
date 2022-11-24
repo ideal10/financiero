@@ -1,24 +1,27 @@
-<?php //V 1000 22/02/2021 ?> 
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_v7();	
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 	$_POST['oculto2']=$_GET['oculto2'];
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: IDEAL 10 - Tesorer&iacute;a</title>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
-        <link href="css/css3.css" rel="stylesheet" type="text/css" />
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
+		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
-        <script type="text/javascript" src="css/programas.js"></script>
 		<script>
 			function verUltimaPos(idcta, filas, filtro){
 				var scrtop=$('#divdet').scrollTop();
@@ -59,9 +62,6 @@
 				document.form2.idestado.value=id;
 				document.form2.submit();
 			}
-		</script>
-        <script src="css/calendario.js"></script>
-        <script>
 			function anular(actdes,descri)
 			{
 				if (confirm("Esta seguro desea desactivar: "+descri))
@@ -93,29 +93,28 @@
 			{
 				location.href = "teso-menuIngresos.php";
 			}
-        </script>
-		<?php titlepag();?>
-        <?php
-		$scrtop=$_GET['scrtop'];
-		if($scrtop=="") $scrtop=0;
-		echo"<script>
-			window.onload=function(){
-				$('#divdet').scrollTop(".$scrtop.")
-			}
-		</script>";
-		$gidcta=$_GET['idcta'];
-		if(isset($_GET['filtro']))
-			$_POST['nombre']=$_GET['filtro'];
+		</script>
+		<?php
+			$scrtop=$_GET['scrtop'];
+			if($scrtop=="") $scrtop=0;
+			echo"<script>
+				window.onload=function(){
+					$('#divdet').scrollTop(".$scrtop.")
+				}
+			</script>";
+			$gidcta=$_GET['idcta'];
+			if(isset($_GET['filtro']))
+				$_POST['nombre']=$_GET['filtro'];
 		?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-        <span id="todastablas2"></span>
-        <table>
-            <tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
-            <tr><?php menu_desplegable("teso");?></tr>
-        	<tr>
-  				<td colspan="3" class="cinta">
+		<span id="todastablas2"></span>
+		<table>
+			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
+			<tr><?php menu_desplegable("teso");?></tr>
+			<tr>
+				<td colspan="3" class="cinta">
 					<a href="teso-ingresosPredial.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
 					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
 					<a class="mgbt"><img src="imagenes/buscad.png"/></a>
@@ -125,13 +124,12 @@
 					<a href="#" onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
 					<a onClick="iratras();" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
-         	</tr>	
+			</tr>
 		</table>
-        <?php
+		<?php
 		if($_GET['numpag']!=""){
 			$oculto=$_POST['oculto'];
 			if($oculto!=2){
-
 				$_POST['numres']=$_GET['limreg'];
 				$_POST['numpos']=$_GET['limreg']*($_GET['numpag']-1);
 				$_POST['nummul']=$_GET['numpag']-1;
@@ -145,16 +143,16 @@
 			}
 		}
 		?>
- 		<form name="form2" method="post" action="teso-buscaingresosPredial.php">
-         	<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
-       		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
-         	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
-         	<input type="hidden" name="oculto2" id="oculto2" value="<?php echo $_POST['oculto2'];?>">
-            <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto'];?>">
-         	<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado'];?>">
-		    <input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>">
-		    <input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado'];?>">
-         	<?php
+		<form name="form2" method="post" action="teso-buscaingresosPredial.php">
+			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
+			<input type="hidden" name="oculto2" id="oculto2" value="<?php echo $_POST['oculto2'];?>">
+			<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto'];?>">
+			<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado'];?>">
+			<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>">
+			<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado'];?>">
+			<?php
 				if($_POST['oculto2']=="")
 				{
 					$_POST['oculto2']="0";
@@ -168,12 +166,12 @@
 					if($_POST['cambioestado']=="1")
 					{
 						$sqlr="UPDATE tesoingresos_predial SET estado='S' WHERE codigo='".$_POST['idestado']."'";
-                     	mysqli_query($linkbd, $sqlr); 
+						mysqli_query($linkbd, $sqlr); 
 					}
 					else 
 					{
 						$sqlr="UPDATE tesoingresos_predial SET estado='N' WHERE codigo='".$_POST['idestado']."'";
-                     	mysqli_query($linkbd, $sqlr); 
+						mysqli_query($linkbd, $sqlr); 
 					}
 				}
 				//*****************************************************************
@@ -191,24 +189,23 @@
 				}
 
 			?>
-            <table  class="inicio" align="center" >
-                <tr>
-                    <td class="titulos" colspan="2">.: Buscar ingresos Predial</td>
-                    <td style="width:7%" class="cerrar" ><a href="teso-principal.php">Cerrar</a></td>
-                </tr>
-              	<tr>
-                    <td style='width:5cm' class="saludo1">C&oacute;digo o nombre del ingreso:</td>
-                    <td>
-                    	<input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre];?>" style='width:50%'/>
-                    	<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
-                    </td>
-               	</tr>                       
-            </table> 
-            <div class="subpantallac5" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
-                <?php
-                    $vigusu=vigencia_usuarios($_SESSION['cedulausu']);
-                    $oculto=$_POST['oculto'];
-					$linkbd=conectar_v7();
+			<table  class="inicio">
+				<tr>
+					<td class="titulos" colspan="2">.: Buscar ingresos Predial</td>
+					<td class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</td>
+				</tr>
+				<tr>
+					<td style='width:5cm' class="saludo1">C&oacute;digo o nombre del ingreso:</td>
+					<td>
+						<input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style='width:50%'/>
+						<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
+					</td>
+				</tr>                       
+			</table> 
+			<div class="subpantallac5" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
+				<?php
+					//$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
+					$oculto=$_POST['oculto'];
 					if($_POST['ocules']=="2")
 					{
 						$sqla="UPDATE tesoingresos_predial SET estado='N' WHERE codigo='$_POST[actdes]'";
@@ -221,14 +218,14 @@
 						mysqli_query($linkbd, $sqla);
 						$_POST['ocules']="1";
 					}
-                        
-                    $crit1="";
-                    if ($_POST['nombre']!="")
-                        $crit1="AND concat_ws(' ', codigo, nombre) LIKE '%$_POST[nombre]%'";
-                    //sacar el consecutivo 
-                    $sqlr="SELECT * FROM tesoingresos_predial WHERE tesoingresos_predial.estado<>'' ".$crit1." order by tesoingresos_predial.codigo ";
-                    $resp = mysqli_query($linkbd, $sqlr);
-                    $ntr = mysqli_num_rows($resp);
+						
+					$crit1="";
+					if ($_POST['nombre']!="")
+						$crit1="AND concat_ws(' ', codigo, nombre) LIKE '%$_POST[nombre]%'";
+					//sacar el consecutivo 
+					$sqlr="SELECT * FROM tesoingresos_predial WHERE tesoingresos_predial.estado<>'' ".$crit1." order by tesoingresos_predial.codigo ";
+					$resp = mysqli_query($linkbd, $sqlr);
+					$ntr = mysqli_num_rows($resp);
 					$_POST['numtop']=$ntr;
 					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 
@@ -257,10 +254,10 @@
 						$imagensback="<img src='imagenes/skip_back01.png' style='width:16px' title='Inicio' onClick='saltocol(\"1\")'>";
 					}
 					$con=1;
-                        echo "
-                            <table class='inicio' align='center'>
-                                <tr>
-                                    <td colspan='5' class='titulos'>.: Resultados Busqueda:</td>
+						echo "
+							<table class='inicio' align='center'>
+								<tr>
+									<td colspan='5' class='titulos'>.: Resultados Busqueda:</td>
 									<td class='submenu'>
 										<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 											<option value='10'"; if ($_POST['numres']=='10'){echo 'selected';} echo ">10</option>
@@ -271,26 +268,27 @@
 											<option value='-1'"; if ($_POST['numres']=='-1'){echo 'selected';} echo ">Todos</option>
 										</select>
 									</td>
-                                </tr>
-                                <tr>
-                                    <td colspan='8'>Ingresos encontrados: $ntr</td>
-                                </tr>
-                                <tr>
-                                    <td width='150' class='titulos2'>C&oacute;digo</td>
-                                    <td class='titulos2'>Nombre</td>
-                                    <td class='titulos2'>Presupuesto</td>
-                                    <td class='titulos2'>Concepto</td>
-                                    <td class='titulos2' style=\"width:5%; text-align:center;\">Estado</td>
-                                    <td class='titulos2' style=\"width:8%; text-align:center;\">Tipo ingreso</td>
-                                </tr>";	
+								</tr>
+								<tr>
+									<td colspan='8'>Ingresos encontrados: $ntr</td>
+								</tr>
+								<tr>
+									<td width='150' class='titulos2'>C&oacute;digo</td>
+									<td class='titulos2'>Nombre</td>
+									<td class='titulos2'>Presupuesto</td>
+									<td class='titulos2'>Concepto</td>
+									<td class='titulos2' style=\"width:5%; text-align:center;\">Estado</td>
+									<td class='titulos2' style=\"width:8%; text-align:center;\">Tipo ingreso</td>
+								</tr>";	
 							$iter='saludo1a';
 							$iter2='saludo2';
 							$filas=1;
-							while ($row =mysqli_fetch_row($resp)) 
+							while ($row = mysqli_fetch_row($resp)) 
 							{
-								$sqlr2="SELECT * FROM tesoingresos_predial_det WHERE tesoingresos_predial_det.estado='S' AND tesoingresos_predial_det.codigo='$row[0]' AND tesoingresos_predial_det.modulo=4 AND tesoingresos_predial_det.vigencia='$vigusu'";
+								//$sqlr2="SELECT * FROM tesoingresos_predial_det WHERE tesoingresos_predial_det.estado='S' AND tesoingresos_predial_det.codigo='$row[0]' AND tesoingresos_predial_det.modulo=4 AND tesoingresos_predial_det.vigencia='$vigusu'";
+								$sqlr2="SELECT * FROM tesoingresos_predial_det WHERE tesoingresos_predial_det.estado = 'S' AND tesoingresos_predial_det.codigo = '$row[0]' AND tesoingresos_predial_det.modulo = 4 ";
 								$resp2 = mysqli_query($linkbd, $sqlr2);
-								$row2 =mysqli_fetch_row($resp2);
+								$row2 = mysqli_fetch_row($resp2);
 								$concep=$row2[2];
 								$cp=$row2[6];
 								if($row[3]=="S")
@@ -328,12 +326,12 @@
 								//$fondo="background-color: red !important; color:white; font-weight: bold";
 								}
 								echo"<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
-	                                <td>$row[0]</td>
-	                                <td>$row[1]</td>
-	                                <td>$cp</td>
-	                                <td>$concep</td>
-	                                <td style='text-align:center;$fondo'>
-	                                	$change
+									<td>$row[0]</td>
+									<td>$row[1]</td>
+									<td>$cp</td>
+									<td>$concep</td>
+									<td style='text-align:center;$fondo'>
+										$change
 									</td>";
 									if($row[5]=='salud')
 									{
@@ -357,13 +355,13 @@
 									}
 									echo "<td>$tipoIngreso</td>
 							</tr>";
-                            $con+=1;
-                            $aux=$iter;
-                            $iter=$iter2;
-                            $iter2=$aux;
+							$con+=1;
+							$aux=$iter;
+							$iter=$iter2;
+							$iter2=$aux;
 							$filas++;
-                        }
-                        echo"</table>
+						}
+						echo"</table>
 						<table class='inicio'>
 							<tr>
 								<td style='text-align:center;'>
@@ -383,10 +381,10 @@
 								</td>
 							</tr>
 						</table>";
-                ?>
-            </div>
-            <input type="hidden" name="ocules" id="ocules" value="<?php echo $_POST['ocules'];?>">
-            <input type="hidden" name="actdes" id="actdes" value="<?php echo $_POST['actdes'];?>">
-        </form> 
-</body>
+				?>
+			</div>
+			<input type="hidden" name="ocules" id="ocules" value="<?php echo $_POST['ocules'];?>">
+			<input type="hidden" name="actdes" id="actdes" value="<?php echo $_POST['actdes'];?>">
+		</form> 
+	</body>
 </html>
