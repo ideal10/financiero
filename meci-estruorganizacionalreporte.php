@@ -10,7 +10,7 @@
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<<html lang="es">
+<html lang="es">
 	<head>
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
