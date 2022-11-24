@@ -152,8 +152,7 @@
 			}
 
 			if($_POST["servicio$numfac"][2]['10_101'] != 0) {
-
-				//echo $_POST["servicio$numfac"][2]['8_101']."<br>";
+				
 				$concepto_otros[$zyx] = "INTERES ALC: ";
 				$valor_otros[$zyx] = $_POST["servicio$numfac"][2]['10_101'];
 				$saldosOtrosPagos += $_POST["servicio$numfac"][2]['10_101'];
@@ -162,13 +161,11 @@
 
 			if($_POST["servicio$numfac"][3]['10_101'] != 0) {
 
-				//echo $_POST["servicio$numfac"][3]['8_101']."<br>";
 				$concepto_otros[$zyx] = "INTERES ASEO: ";
 				$valor_otros[$zyx] = $_POST["servicio$numfac"][3]['10_101'];
 				$saldosOtrosPagos += $_POST["servicio$numfac"][3]['10_101'];
 				$zyx++;
 			}
-
 
 			if($_POST["servicio$numfac"][1]['9_101'] != 0) {
 
@@ -1281,7 +1278,20 @@
 			$valor_otros[2] = 0;
 			$concepto_otros[3] = '';
 			$valor_otros[3] = 0;
+			$concepto_otros[4] = '';
+			$valor_otros[4] = 0;
+			$concepto_otros[5] = '';
+			$valor_otros[5] = 0;
+			$concepto_otros[6] = '';
+			$valor_otros[6] = 0;
+			$concepto_otros[7] = '';
+			$valor_otros[7] = 0;
+			$concepto_otros[8] = '';
+			$valor_otros[8] = 0;
+			$concepto_otros[9] = '';
+			$valor_otros[9] = 0;
 			$saldosOtrosPagos = 0;
+			
 		}
 	}
 
