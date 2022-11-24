@@ -86,7 +86,6 @@
 						<select name="catenormativa" id="catenormativa" style="width:25%;" onChange="document.form2.submit();">
 							<option value="" <?php if($_POST['catenormativa']=='') {echo "SELECTED";}?>>...</option>
 							<?php
-								$linkbd=conectar_bd();
 								$sqlr="select * from mecivariables WHERE clase='CML' AND estado='S' ORDER BY id ASC";
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row =mysqli_fetch_row($resp)) 
