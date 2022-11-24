@@ -26,7 +26,9 @@
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+
 		<script>
+
 			function agregardetalle()
 			{
 				valordeb=quitarpuntos(document.form2.vlrdeb.value)	
@@ -78,6 +80,7 @@
 					mypop.focus();
 				}
 			}
+
 			function despliegamodal2(_valor,_nomve)
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
@@ -462,6 +465,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 					?>
 				</table>  
 			</div> 
+			
 	  		<?php 
 				//********** GUARDAR EL COMPROBANTE ***********
 				if($_POST['oculto']=='2')	
@@ -507,7 +511,6 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 						} 
 					}
    	 				else {echo "<script>despliegamodalm('visible','2','o Tiene los Permisos para Modificar este Documento');</script>";}
- 					//****fin if bloqueo  
 				}
 			?>
             <div id="bgventanamodal2">
