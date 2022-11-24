@@ -271,7 +271,8 @@
 									$_POST['bpim'][] = $rowdet[16];
 
 									$_POST['codCuenta'][] = $rowdet[3];
-									$nomCuentares = buscacuentaccpetgastos($rowdet[3]);
+									$maxVersion = ultimaVersionGastosCCPET();
+									$nomCuentares = buscacuentaccpetgastos($rowdet[3], $maxVersion);
 									$_POST['nomCuenta'][] = $nomCuentares;
 									$_POST['codFuente'][] = $rowdet[5];
 									$nomFuenteres = buscafuenteccpet($rowdet[5]);
