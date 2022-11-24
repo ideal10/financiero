@@ -1,10 +1,11 @@
 <?php
 	require_once 'PHPExcel/Classes/PHPExcel.php';
-	require"comun.inc";
-    require"funciones.inc";
-
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
@@ -18,16 +19,15 @@
 	//----Cuerpo de Documento----
     $objPHPExcel->getActiveSheet()->mergeCells('A1:F1');
     
-    $linkbd=conectar_bd();
-    $sqlr="select *from configbasica where estado='S'";
-    $res=mysql_query($sqlr,$linkbd);
-    while($row=mysql_fetch_row($res))
+    $sqlr = "select *from configbasica where estado='S'";
+    $res = mysqli_query($linkbd,$sqlr);
+    while($row=mysqli_fetch_row($res))
     {
-        $nit=$row[0];
-        $rs=$row[1];
+        $nit = $row[0];
+        $rs = $row[1];
     }
-    $clase = $_POST[proceso];
-    switch($_POST[proceso])
+    $clase = $_POST['proceso'];
+    switch($_POST['proceso'])
     {
         case "TODO": $clase="TODOS";break;
         case "VIS": $clase="VISIÓN";break;
@@ -75,18 +75,16 @@
         ->setCellValue('D2', 'VERSIÓN')
         ->setCellValue('E2', 'FECHA')
         ->setCellValue('F2', 'ESTADO');
-    $i=3;
-    $linkbd=conectar_bd();					
+    $i=3;			
     $crit1=" ";
-    if($_POST[proceso]!="TODO")
+    if($_POST['proceso']!="TODO")
     {
-        
-        if ($_POST[proceso]!="TODO"){$crit1=" AND clase='$_POST[proceso]' ";}
+        if ($_POST['proceso']!="TODO"){$crit1=" AND clase='$_POST[proceso]' ";}
         $sqlr="SELECT * FROM meciestructuraorg WHERE estado<>'' ".$crit1." ORDER BY id DESC";
-        $resp = mysql_query($sqlr,$linkbd);
-        $ntr = mysql_num_rows($resp);
+        $resp = mysqli_query($linkbd,$sqlr);
+        $ntr = mysqli_num_rows($resp);
         $con=1;
-        while ($row =mysql_fetch_row($resp)) 
+        while ($row =mysqli_fetch_row($resp)) 
         {
             switch($row[1])
             {
@@ -120,10 +118,10 @@
     }else{
 
         $sqlr="SELECT * FROM meciestructuraorg WHERE estado<>'' ORDER BY clase DESC";
-        $resp = mysql_query($sqlr,$linkbd);
-        $ntr = mysql_num_rows($resp);
+        $resp = mysqli_query($linkbd,$sqlr);
+        $ntr = mysqli_num_rows($resp);
         $con=1;
-        while ($row =mysql_fetch_row($resp)) 
+        while ($row =mysqli_fetch_row($resp)) 
         {
             switch($row[1])
             {

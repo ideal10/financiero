@@ -1,10 +1,9 @@
 <?php
 require('fpdf.php');
-require('comun.inc');
-require"funciones.inc";
-
+require "comun.inc";
+require "funciones.inc";
 session_start();
-   date_default_timezone_set("America/Bogota");
+date_default_timezone_set("America/Bogota");
 //*****las variables con los contenidos***********
 //**********pdf*******
 //$pdf=new FPDF('P','mm','Letter'); 
@@ -14,16 +13,17 @@ class PDF extends FPDF
     //Cabecera de página
     function Header()
     {	
-        $linkbd=conectar_bd();
+        $linkbd = conectar_v7();
+	    $linkbd -> set_charset("utf8");
         $sqlr="select *from configbasica where estado='S'";
-        $res=mysql_query($sqlr,$linkbd);
-        while($row=mysql_fetch_row($res))
+        $res=mysqli_query($linkbd,$sqlr);
+        while($row=mysqli_fetch_row($res))
         {
             $nit=$row[0];
             $rs=$row[1];
         }
-        $clase = $_POST[proceso];
-        switch($_POST[proceso])
+        $clase = $_POST['proceso'];
+        switch($_POST['proceso'])
         {
             case "TODO": $clase="TODOS";break;
             case "VIS": $clase="VISIÓN";break;
@@ -129,16 +129,17 @@ $pdf->SetFont('Times','',10);
 $pdf->SetAutoPageBreak(true,20);
 $pdf->SetY(68); 
 
-$linkbd=conectar_bd();					
+$linkbd = conectar_v7();
+$linkbd -> set_charset("utf8");			
 $crit1=" ";
-if($_POST[proceso]!="TODO")
+if($_POST['proceso']!="TODO")
 {
-    if ($_POST[proceso]!="TODO"){$crit1=" AND clase='$_POST[proceso]' ";}
+    if ($_POST['proceso']!="TODO"){$crit1=" AND clase='$_POST[proceso]' ";}
     $sqlr="SELECT * FROM meciestructuraorg WHERE estado<>'' ".$crit1." ORDER BY id DESC";
-    $resp = mysql_query($sqlr,$linkbd);
-    $ntr = mysql_num_rows($resp);
+    $resp = mysqli_query($linkbd,$sqlr);
+    $ntr = mysqli_num_rows($resp);
     $con=1;
-    while ($row =mysql_fetch_row($resp)) 
+    while ($row =mysqli_fetch_row($resp)) 
     {
         switch($row[1])
         {
@@ -175,10 +176,10 @@ if($_POST[proceso]!="TODO")
 }else{
 
     $sqlr="SELECT * FROM meciestructuraorg WHERE estado<>'' ORDER BY clase DESC";
-    $resp = mysql_query($sqlr,$linkbd);
-    $ntr = mysql_num_rows($resp);
+    $resp = mysqli_query($linkbd,$sqlr);
+    $ntr = mysqli_num_rows($resp);
     $con=1;
-    while ($row =mysql_fetch_row($resp)) 
+    while ($row =mysqli_fetch_row($resp)) 
     {
         switch($row[1])
         {
@@ -219,11 +220,10 @@ if($_POST[proceso]!="TODO")
 $pdf->SetLineWidth(0.2);
 
 $pdf->ln(10);
-$linkbd=conectar_bd();
 $sqlr="select *from configbasica where estado='S'";
 //echo $sqlr;
-$res=mysql_query($sqlr,$linkbd);
-while($row=mysql_fetch_row($res))
+$res=mysqli_query($linkbd,$sqlr);
+while($row=mysqli_fetch_row($res))
 {
     $nit=$row[0];
     $rs=$row[6];
