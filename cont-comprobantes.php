@@ -4,6 +4,7 @@
 
 	require 'comun.inc';
 	require 'funciones.inc';
+	require "conversor.php";
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -228,6 +229,7 @@
   				}
 			}
 		?>
+		 
   		<form name="form2" method="post" action="">
         	<input type="hidden" name="valfocus" id="valfocus" value="1"/>
   			<table class="inicio">
@@ -419,19 +421,38 @@
 		  				}
 		  				$iter='saludo1a';
 		  				$iter2='saludo2';
+						
 		 				for ($x=0;$x< count($_POST['dcuentas']);$x++)
 		 				{
 							echo "
 							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-onMouseOut=\"this.style.backgroundColor=anterior\" >
-		 						<td><input name='dcuentas[]' value='".$_POST['dcuentas'][$x]."' type='text' class='inpnovisibles' $bloqtipo style='width:100%'></td>
-		 						<td><input name='dncuentas[]' value='".ucfirst(strtolower($_POST['dncuentas'][$x]))."' type='text' class='inpnovisibles' $bloqtipo style='width:100%'></td>
-								<td><input name='dterceros[]' value='".$_POST['dterceros'][$x]."' type='text' class='inpnovisibles' $bloqtipo style='width:100%'></td>
-		 						<td><input name='dccs[]' value='".$_POST['dccs'][$x]."' type='text'  class='inpnovisibles' $bloqtipo style='width:100%'></td>
-		 						<td><input name='ddetalles[]' value='".ucfirst(strtolower($_POST['ddetalles'][$x]))."' type='text' onDblClick='llamarventana(this,$x)' onKeyUp='return tabular(event,this)' onBlur='' class='inpnovisibles' style='width:100%'></td>
-		 						<td><input name='ddebitos[]' value='".$_POST['ddebitos'][$x]."' type='text' onDblClick='llamarventanadeb(this,$x)' onBlur='validar()' onKeyUp='return tabular(event,this)' onKeyPress='javascript:return solonumeros(event)' class='inpnovisibles' style='text-align:right;width:100%'></td>
-		 						<td><input name='dcreditos[]' value='".$_POST['dcreditos'][$x]."' type='text'  onDblClick='llamarventanacred(this,$x)' onBlur='validar()' onKeyUp='return tabular(event,this)' onKeyPress='javascript:return solonumeros(event)' class='inpnovisibles' style='text-align:right;width:100%'></td>
-		 <td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
+							onMouseOut=\"this.style.backgroundColor=anterior\" >
+		 						<td>
+									<input name='dcuentas[]' value='".$_POST['dcuentas'][$x]."' type='text' class='inpnovisibles' $bloqtipo style='width:100%'>
+								</td>
+		 						<td>
+									<input name='dncuentas[]' value='".ucfirst(strtolower($_POST['dncuentas'][$x]))."' type='text' class='inpnovisibles' $bloqtipo style='width:100%'>
+								</td>
+								<td>
+									<input name='dterceros[]' value='".$_POST['dterceros'][$x]."' type='text' class='inpnovisibles' $bloqtipo style='width:100%'>
+								</td>
+		 						<td>
+									<input name='dccs[]' value='".$_POST['dccs'][$x]."' type='text'  class='inpnovisibles' $bloqtipo style='width:100%'>
+								</td>
+		 						<td>
+									<input name='ddetalles[]' value='".ucfirst(strtolower($_POST['ddetalles'][$x]))."' type='text' onDblClick='llamarventana(this,$x)' onKeyUp='return tabular(event,this)' onBlur='' class='inpnovisibles' style='width:100%'>
+								</td>
+		 						<td>
+									<input name='ddebitos[]' value='".$_POST['ddebitos'][$x]."' type='text' onDblClick='llamarventanadeb(this,$x)' onBlur='validar()' onKeyUp='return tabular(event,this)' onKeyPress='javascript:return solonumeros(event)' class='inpnovisibles' style='text-align:right;width:100%'>
+								</td>
+		 						<td>
+									<input name='dcreditos[]' value='".$_POST['dcreditos'][$x]."' type='text'  onDblClick='llamarventanacred(this,$x)' onBlur='validar()' onKeyUp='return tabular(event,this)' onKeyPress='javascript:return solonumeros(event)' class='inpnovisibles' style='text-align:right;width:100%'>
+								</td>
+		 						<td>
+									<a href='#' onclick='eliminar($x)'>
+										<img src='imagenes/del.png'>
+									</a>
+								</td>
 							</tr>";
 			 				$cred=$_POST['dcreditos'][$x];
 		 					$deb=$_POST['ddebitos'][$x];
@@ -453,15 +474,31 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 		 				}
 		 				$resultado = convertir($_POST['cuentadeb']);
 		 				$_POST['letras']=$resultado." PESOS";
+						
 		 				echo "
 						<tr>
 		 					<td colspan='2' style='text-align:right;'>Diferencia:</td>
-		 					<td colspan='2'><input type='hidden' id='diferencia' name='diferencia' value='$_POST[diferencia]'><input id='diferencia2' name='diferencia2' value='$_POST[diferencia2]' type='text' style='text-align:right;' readonly></td>
+		 					<td colspan='2'>
+								<input type='hidden' id='diferencia' name='diferencia' value='$_POST[diferencia]'>
+								<input id='diferencia2' name='diferencia2' value='$_POST[diferencia2]' type='text' style='text-align:right;' readonly>
+							</td>
 		 					<td style='text-align:right;'>Totales:</td>
-		 					<td><input name='cuentadeb2' id='cuentadeb2' value='$_POST[cuentadeb2]' type='text' style='text-align:right;' readonly><input name='cuentadeb' id='cuentadeb' value='$_POST[cuentadeb]' type='hidden'></td>
-		 					<td><input id='cuentacred2' name='cuentacred2' value='$_POST[cuentacred2]' style='text-align:right;' readonly><input name='cuentadeb' id='cuentadeb' value='$_POST[cuentadeb]' type='hidden'></td>
+		 					<td>
+								<input name='cuentadeb2' id='cuentadeb2' value='$_POST[cuentadeb2]' type='text' style='text-align:right;' readonly>
+								<input name='cuentadeb' id='cuentadeb' value='$_POST[cuentadeb]' type='hidden'>
+							</td>
+		 					<td>
+								<input id='cuentacred2' name='cuentacred2' value='$_POST[cuentacred2]' style='text-align:right;' readonly>
+								<input name='cuentadeb' id='cuentadeb' value='$_POST[cuentadeb]' type='hidden'>
+							</td>
 						</tr>";
-		 				echo "<tr><td>Son: </td><td colspan='7'><input name='letras' id='letras' value='$_POST[letras]' style='width:100%' readonly></td></tr>";
+						
+		 				echo "<tr>
+									<td>Son: </td>
+									<td colspan='7'>
+										<input name='letras' id='letras' value='$_POST[letras]' style='width:100%' readonly>
+									</td>
+								</tr>";
 					?>
 				</table>  
 			</div> 
@@ -513,12 +550,13 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
    	 				else {echo "<script>despliegamodalm('visible','2','o Tiene los Permisos para Modificar este Documento');</script>";}
 				}
 			?>
-            <div id="bgventanamodal2">
-                <div id="ventanamodal2">
-                    <IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
-                    </IFRAME>
-                </div>
-       	 	</div>  
+            
 		</form>
+		<div id="bgventanamodal2">
+			<div id="ventanamodal2">
+				<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
+				</IFRAME>
+			</div>
+		</div>
 	</body>
 </html>
