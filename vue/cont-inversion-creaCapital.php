@@ -111,7 +111,7 @@
 
         $cuentas = array();
 
-        $sqlAlmacen = "SELECT cuenta_inicial, cuenta_final FROM `almdestinocompra_det` WHERE fecha = (SELECT MAX(fecha) FROM almdestinocompra_det WHERE fecha <= '$fecha') AND codigo = '$destinoCompra'";
+        $sqlAlmacen = "SELECT cuenta_inicial, cuenta_final FROM `almdestinocompra_det` WHERE codigo = '$destinoCompra'";
         $resAlmacen = mysqli_query($linkbd,$sqlAlmacen);
         while ($rowAlmacen = mysqli_fetch_assoc($resAlmacen)) {
 
@@ -138,7 +138,7 @@
 
 		$fecha = "$fech[3]-$fech[2]-$fech[1]";
 
-        $sqlAlmacen = "SELECT cuenta_inicial, cuenta_final FROM `almdestinocompra_det` WHERE fecha = (SELECT MAX(fecha) FROM almdestinocompra_det WHERE fecha <= '$fecha') AND codigo = '$destinoCompra'";
+        $sqlAlmacen = "SELECT cuenta_inicial, cuenta_final FROM `almdestinocompra_det` WHERE codigo = '$destinoCompra'";
         $resAlmacen = mysqli_query($linkbd,$sqlAlmacen);
         $rowAlmacen = mysqli_fetch_assoc($resAlmacen);
 
@@ -185,7 +185,7 @@
 
         $destinoCompra = $_GET['destinoCompra'];
     
-        $sqlAlmacen = "SELECT cuenta_inicial, cuenta_final FROM `almdestinocompra_det` WHERE fecha = (SELECT MAX(fecha) FROM almdestinocompra_det WHERE fecha <= '$fecha') AND codigo = '$destinoCompra'";
+        $sqlAlmacen = "SELECT cuenta_inicial, cuenta_final FROM `almdestinocompra_det` WHERE codigo = '$destinoCompra'";
         $resAlmacen = mysqli_query($linkbd,$sqlAlmacen);
         $rowAlmacen = mysqli_fetch_assoc($resAlmacen);
 
