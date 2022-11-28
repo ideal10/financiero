@@ -189,8 +189,7 @@
 			{
 				var val1 = document.getElementById('cuenta').value;
 				var val2 = document.getElementById('cuentaF').value;
-				var val3 = document.getElementById('fc_1198971545').value;
-				if((val1.trim()!='')&&(val2.trim()!='')&&(val3.trim()!=''))
+				if((val1.trim()!='')&&(val2.trim()!=''))
 				{
 					document.form2.agregadet.value=1;
 					document.form2.submit();
@@ -264,7 +263,6 @@
 						$resNom1 = mysqli_query($linkbd,$sqlNom1);
 						$rowNom1 = mysqli_fetch_row($resNom1);
 						$_POST['nombre2'][] = $rowNom1[0];
-						$_POST['fechadet'][] = date('d/m/Y',strtotime($row[3]));
 						$cont=$cont+1;
 					}
 				}
@@ -347,10 +345,7 @@
 						<td style="width:10%;"><input class="colordobleclik" type="text" name="cuentaF" id="cuentaF" value="<?php echo $_POST['cuentaF']?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onChange="buscacta2(event)" onDblClick="despliegamodal2('visible','2');" style="width:100%; height:30px;" autocomplete="off"/></td>
 						<input type="hidden" name="bcnt2" id="bcnt2" value="0">
 						<td><input type="text" name="nomCuentaF" id="nomCuentaF" value="<?php echo $_POST['nomCuentaF']?>" style="width:98%; height:30px;" readonly/></td>
-					</tr>
-					<tr>
-						<td class="tamano01" >Fecha:</td>
-						<td><input type="text" name="fechai" value="<?php echo $_POST['fechai']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%; height:30px">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/></td>
+
 						<td style="padding-bottom:0px"><em class="botonflecha" onClick="agregarcuentas();">Agregar</em></td>
 					</tr>
 				</table>
@@ -362,7 +357,6 @@
 							<td style='width:20%;'>Nombre Cuenta</td>
 							<td style='width:20%;'>Cuenta hasta</td>
 							<td style='width:20%;'>Nombre Cuental</td>
-							<td style='width:20%;'>Fecha</td>
 							<td style='width:5%;'>Eliminar</td>
 						</tr>
 						<input type='hidden' name='elimina' id='elimina'/>
@@ -386,13 +380,11 @@
 								unset($_POST['nombre1'][$posi]);
 								unset($_POST['cuenta2'][$posi]);
 								unset($_POST['nombre2'][$posi]);
-								unset($_POST['fechadet'][$posi]);
 								$_POST['iddetalle'] = array_values($_POST['iddetalle']);
 								$_POST['cuenta1'] = array_values($_POST['cuenta1']);
 								$_POST['nombre1'] = array_values($_POST['nombre1']);
 								$_POST['cuenta2'] = array_values($_POST['cuenta2']);
 								$_POST['nombre2'] = array_values($_POST['nombre2']);
-								$_POST['fechadet'] = array_values($_POST['fechadet']);
 							}
 							if ($_POST['agregadet'] == '1')
 							{
@@ -401,14 +393,12 @@
 								$_POST['nombre1'][] = $_POST['ncuenta'];
 								$_POST['cuenta2'][] = $_POST['cuentaF'];
 								$_POST['nombre2'][] = $_POST['nomCuentaF'];
-								$_POST['fechadet'][] = $_POST['fechai'];
 								echo"
 								<script>
 									document.getElementById('cuenta').value = '';
 									document.getElementById('cuentaF').value  = '';
 									document.getElementById('ncuenta').value = '';
 									document.getElementById('nomCuentaF').value  = '';
-									document.getElementById('fc_1198971545').value = '';
 								</script>";
 							}
 							$iter='saludo1a';
@@ -422,13 +412,11 @@
 								<input type='hidden' name='nombre1[]' value='".$_POST['nombre1'][$x]."'/>
 								<input type='hidden' name='cuenta2[]' value='".$_POST['cuenta2'][$x]."'/>
 								<input type='hidden' name='nombre2[]' value='".$_POST['nombre2'][$x]."'/>
-								<input type='hidden' name='fechadet[]' value='".$_POST['fechadet'][$x]."'/>
 								<tr class='$iter'>
 									<td>".$_POST['cuenta1'][$x]."</td>
 									<td>".$_POST['nombre1'][$x]."</td>
 									<td>".$_POST['cuenta2'][$x]."</td>
 									<td>".$_POST['nombre2'][$x]."</td>
-									<td>".$_POST['fechadet'][$x]."</td>
 									<td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
 								</tr>";
 								$aux=$iter;
@@ -450,10 +438,8 @@
 					{
 						if($_POST['iddetalle'][$x] == '')
 						{
-							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechadet'][$x],$fecha);
-							$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
 							$numid_det=selconsecutivo('almdestinocompra_det','id_det');
-							$sqlr="INSERT INTO almdestinocompra_det (id_det,codigo,cuenta_inicial,cuenta_final,estado,fecha) VALUES ('$numid_det','".$_POST['numero']."','".$_POST['cuenta1'][$x]."', '".$_POST['cuenta2'][$x]."', 'S', '$fechaf')";
+							$sqlr="INSERT INTO almdestinocompra_det (id_det,codigo,cuenta_inicial,cuenta_final,estado) VALUES ('$numid_det','".$_POST['numero']."','".$_POST['cuenta1'][$x]."', '".$_POST['cuenta2'][$x]."', 'S')";
 							mysqli_query($linkbd,$sqlr);
 						}
 					}
