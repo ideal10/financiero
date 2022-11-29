@@ -85,7 +85,7 @@
 					<div>
 						<table class="inicio grande">
 							<tr>
-								<td class="titulos" colspan="8">.: Movimiento</td>
+								<td class="titulos" colspan="8">.: Entrada por servicio</td>
                             	<td class="cerrar" style="width:4%" onClick="location.href='inve-principal.php'">Cerrar</td>
 							</tr>
 						</table>
