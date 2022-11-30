@@ -1718,7 +1718,21 @@
 										}			 	 
 										//*************** fin de cobro de recibo
 										for($x=0;$x<count($_POST['dcoding']);$x++)
-										{	
+										{
+											$industria=0;
+											$avisos=0;
+											$bomberil=0;
+											$retenciones=0;
+											$sanciones=0;	
+											$saldoafavor=0;
+											$intereses=0;
+											$interesesind=0;
+											$interesesavi=0;
+											$interesesbom=0;	
+											$antivigact=0;		
+											$antivigant=0;
+											$saldopagar=0;
+											$descuenindus = 0;
 											//***** BUSQUEDA INGRESO ********
 											$sqlr="Select * from tesoindustria_det where id_industria='$_POST[idrecaudo]'";
 											$res = mysqli_query($linkbd_v7, $sqlr);
@@ -1790,11 +1804,11 @@
 											}
 											else{$_POST['descuenbombe']=0;} */
 
-											$totalica01=$industria+$indinteres+$sanciones-$descuenindus;
-											$totalica=$industria+$interesesind+$sanciones-$descuenindus-$retenciones-$antivigant;
-											$totalbombe=$bomberil-$descuenbombe+$interesesbom;
-											$totalavisos=$avisos-$descuenaviso+$interesesavi;
-
+											$totalica01=round($industria, -3)+round($indinteres, -3)+round($sanciones, -3)-round($descuenindus, -3);
+											$totalica=round($industria, -3)+round($interesesind, -3)+round($sanciones, -3)-round($descuenindus, -3)-round($retenciones, -3)-round($antivigant, -3);
+											$totalbombe=round($bomberil, -3)-round($descuenbombe, -3)+round($interesesbom, -3);
+											$totalavisos=round($avisos, -3)-round($descuenaviso, -3)+round($interesesavi, -3);
+											
 											/* $industria=round($row[1]-$_POST['descuenindus'],-3);
 											$avisos=round($row[2]-$_POST['descuenaviso'],-3);
 											$bomberil=round($row[3]-$_POST['descuenbombe'],-3);
@@ -1806,22 +1820,7 @@
 											$interesesbom=$row[28];
 											$antivigact=$row[11];		
 											$antivigant=$row[10]; */
-											if($intereses>0)
-											{
-												$intetodos=(float)$interesesind+(float)$interesesavi+(float)$interesesbom;
-												if($intetodos>0)
-												{
-													$indinteres=$interesesind;
-													$aviinteres=$interesesavi;
-													$bominteres=$interesesbom;
-												}
-												else
-												{
-													$indinteres=$intereses;
-													$aviinteres=0;
-													$bominteres=0;
-												}
-											}
+											
 											$sqlri="Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' and vigencia=$vigusu";
 											$res = mysqli_query($linkbd_v7, $sqlri);
 											while($row = mysqli_fetch_row($res))
@@ -1914,7 +1913,7 @@
 																		mysqli_query($linkbd_v7, $sqlr);
 																		$fuenteIngreso = consularFuenteIngresos($row[6], $vigusu);
 																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$row[6]', '$concecc','$bominteres','$vigusu', '$fuenteIngreso')";
-																		mysqli_query($linkbd_v7, $sqlr);	
+																		mysqli_query($linkbd_v7, $sqlr);
 																		if($row[6]!="")
 																		{
 																			//$sqlr="insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,tipomovimiento,uniejecutora,doc_receptor,fecha) values('$row[6]', '$_POST[tercero]','RECIBO DE CAJA',$bominteres,0,'$_POST[estadoc]','$_POST[vigencia]',16,'$concecc',1,'','','$fechaf')";
@@ -2004,7 +2003,7 @@
 																		mysqli_query($linkbd_v7, $sqlr);
 																		$fuenteIngreso = consularFuenteIngresos($row[6], $vigusu);
 																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$row[6]', '$concecc','$indinteres','$vigusu', '$fuenteIngreso')";
-																		mysqli_query($linkbd_v7, $sqlr);	
+																		mysqli_query($linkbd_v7, $sqlr);
 																		if($row[6]!="")
 																		{
 																			//$sqlr="insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,tipomovimiento,uniejecutora,doc_receptor,fecha) values('$row[6]', '$_POST[tercero]','RECIBO DE CAJA',$indinteres,0,'$_POST[estadoc]','$_POST[vigencia]',16,'$concecc',1,'','','$fechaf')";
@@ -2040,7 +2039,7 @@
 																		mysqli_query($linkbd_v7, $sqlr);
 																		$fuenteIngreso = consularFuenteIngresos($row[6], $vigusu);
 																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$row[6]', '$concecc','$aviinteres','$vigusu', '$fuenteIngreso')";
-																		mysqli_query($linkbd_v7, $sqlr);	
+																		mysqli_query($linkbd_v7, $sqlr);
 																		if($row[6]!="")
 																		{
 																			//$sqlr="insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,tipomovimiento,uniejecutora,doc_receptor,fecha) values('$row[6]', '$_POST[tercero]','RECIBO DE CAJA',$aviinteres,0,'$_POST[estadoc]','$_POST[vigencia]',16,'$concecc',1,'','','$fechaf')";
