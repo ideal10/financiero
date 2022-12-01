@@ -1,20 +1,20 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
-	$_POST[oculto2]=$_GET[oculto2];
+	$_POST['oculto2']=$_GET['oculto2'];
+	titlepag();
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: Spid - Administracion</title>
+        <title>:: IDEAL 10 - Administracion</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
@@ -70,9 +70,8 @@
 				alert("¡En Construccion!");
 			}
         </script>
-		<?php titlepag();?>
-        
 	</head>
+
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
@@ -85,17 +84,15 @@
 				<a class="mgbt"><img src="imagenes/guarda.png"/></a>
 				<a  href="adm-bloqueoanio.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
 				<a href="#" class="mgbt" onClick="mypop=window.open('adm-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a> 
-				<a href="#" onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excell"></a></td>
-
          	</tr>	
 		</table>
  		<form name="form2" method="post" action="adm-bloqueoanionuevo.php">  
             <div class="subpantallac5" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
-            <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto]; ?>" >
+            <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto']; ?>" >
                 <?php
                     	$sqlr="select anio from admbloqueoanio ORDER BY anio DESC LIMIT 0,1";
-						$resp=mysql_query($sqlr,$linkbd);
-						$arreglo=mysql_fetch_array($resp);
+						$resp=mysqli_query($linkbd,$sqlr);
+						$arreglo=mysqli_fetch_array($resp);
                         echo utf8_decode ("
                             <table class='inicio' align='center'>
                                 <tr>
@@ -108,7 +105,7 @@
 
                         echo "<select style='width: 15%;height: 0.8cm' onchange='refrescar()' id='anio' name='anio'>";
       						for ($i=($arreglo[0]+1);$i<2030; $i++){
-      							if($_POST[seleccion]==$i){
+      							if($_POST['seleccion']==$i){
       								echo "<option value='$i' SELECTED>$i</option>";
       							}else{
       								echo "<option value='$i'>$i</option>";
@@ -119,10 +116,10 @@
       					echo "<input type='hidden' name='seleccion' id='seleccion' value='$_POST[seleccion]' />";
       					echo "<input type='button' onClick='guardar()' value='Agregar' style='height: 0.8cm'/>";
       			echo "</td></tr>";
-                 		if($_POST[oculto]=='2'){
-                 			if(!empty($_POST[anio])){
+                 		if($_POST['oculto']=='2'){
+                 			if(!empty($_POST['anio'])){
                  				$sql="INSERT INTO admbloqueoanio(anio,bloqueado) VALUES ('$_POST[anio]','S')";
-                 				$result=mysql_query($sql,$linkbd);
+                 				$result=mysqli_query($linkbd,$sql);
                  				if($result){
                  					echo "<script> alert('Periodo de bloqueo añadido'); </script>";
                  				}else{

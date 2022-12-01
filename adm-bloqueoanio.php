@@ -1,20 +1,20 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
-	$_POST[oculto2]=$_GET[oculto2];
+	$_POST['oculto2']=$_GET['oculto2'];
+	titlepag();
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: Spid - Administracion</title>
+        <title>:: IDEAL 10 - Administracion</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
@@ -59,10 +59,9 @@
 			function crearexcel(){
 				alert("¡En Construccion!");
 			}
-        </script>
-		<?php titlepag();?>
-        
+        </script>        
 	</head>
+
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
@@ -75,33 +74,32 @@
 				<a class="mgbt"><img src="imagenes/guarda.png"/></a>
 				<a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
 				<a href="#" class="mgbt" onClick="mypop=window.open('adm-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a> 
-				<a href="#" onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excell"></a></td>
          	</tr>	
 		</table>
  		<form name="form2" method="post" action="">  
- 			<input type="hidden" name="anio" id="anio" value="<?php echo $_POST[anio] ?>">
- 			<input type="hidden" name="bloqueo" id="bloqueo" value="<?php echo $_POST[bloqueo] ?>">
- 			<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto] ?>">
+ 			<input type="hidden" name="anio" id="anio" value="<?php echo $_POST['anio'] ?>">
+ 			<input type="hidden" name="bloqueo" id="bloqueo" value="<?php echo $_POST['bloqueo'] ?>">
+ 			<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto'] ?>">
             <div class="subpantallac5" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
                 <?php
 
-                	if($_POST[oculto]==2){
+                	if($_POST['oculto']==2){
 						//echo "bloqueo ".$_POST[bloqueo]." " ;
-						if($_POST[bloqueo]=='S'){
-							$sqlr="update admbloqueoanio set bloqueado='N' where anio=".$_POST[anio].";";
-							mysql_query($sqlr,$linkbd);
+						if($_POST['bloqueo']=='S'){
+							$sqlr="update admbloqueoanio set bloqueado='N' where anio=".$_POST['anio'].";";
+							mysqli_query($linkbd,$sqlr);
 							//echo $sqlr;
 						}
-						if($_POST[bloqueo]=='N'){
-							$sqlr="update admbloqueoanio set bloqueado='S' where anio=".$_POST[anio].";";
-							mysql_query($sqlr,$linkbd);
+						if($_POST['bloqueo']=='N'){
+							$sqlr="update admbloqueoanio set bloqueado='S' where anio=".$_POST['anio'].";";
+							mysqli_query($linkbd,$sqlr);
 							//echo $sqlr;
 						}
 					}
                     //$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
                     $sqlr="select count(anio) from admbloqueoanio";
-					$r=mysql_query($sqlr,$linkbd);
-                    $row =mysql_fetch_row($r);
+					$r=mysqli_query($linkbd,$sqlr);
+                    $row =mysqli_fetch_row($r);
                     $ntr=$row[0];
 
                         echo utf8_decode ("
@@ -121,25 +119,25 @@
 						$filas=1;
 
 						$sqlr="select * from admbloqueoanio ORDER BY anio DESC";
-						$resp=mysql_query($sqlr,$linkbd);
-                        while ($row =mysql_fetch_row($resp)) 
+						$resp=mysqli_query($linkbd,$sqlr);
+                        while ($row =mysqli_fetch_row($resp)) 
                         {
                             if($row[1]=="N")
                             {
                                 $imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";
 	  							$coloracti="#0F0";
-	  							$_POST[lswitch1]=1;
+	  							$_POST['lswitch1']=1;
                             }
                             else
                             {
                                 $imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";
 								$coloracti="#C00";
-								$_POST[lswitch1]=0;
+								$_POST['lswitch1']=0;
                             }
 							echo"<tr class='$iter' >
 	                                <td>$row[0]</td>
 	                                <td style='text-align:center;'>
-	                                	<input type='range' name='lswitch1[]' value='".$_POST[lswitch1]."' min ='0' max='1' step ='1' style='background:$coloracti; width:70%' onChange='cambioswitch(\"".$row[0]."\",\"".$row[1]."\",\"".$_POST[lswitch1]."\")' />
+	                                	<input type='range' name='lswitch1[]' value='".$_POST['lswitch1']."' min ='0' max='1' step ='1' style='background:$coloracti; width:70%' onChange='cambioswitch(\"".$row[0]."\",\"".$row[1]."\",\"".$_POST['lswitch1']."\")' />
 	                                </td>
 								</tr>
 							";

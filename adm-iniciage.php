@@ -1,19 +1,20 @@
 <?php //V 1000 12/12/16 ?>
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
+	titlepag();
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: SPID - Administracion</title>
+        <title>:: IDEAL 10 - Administracion</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -43,7 +44,6 @@
 		  document.form2.submit();
 		  }
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -56,11 +56,11 @@
          	</tr>
   		</table>
 		<?php
-			if(!$_POST[oculto])
+			if(!$_POST['oculto'])
 			{
  				$sqlr="select *from parametros where estado='S'";
- 				$res=mysql_query($sqlr,$linkbd);
- 				while($r=mysql_fetch_row($res)){$_POST[vigenciaact]=$r[1];}
+ 				$res=mysqli_query($linkbd,$sqlr);
+ 				while($r=mysqli_fetch_row($res)){$_POST['vigenciaact']=$r[1];}
 			}
 		?>
  		<form name="form2" method="post" action="">
@@ -71,7 +71,7 @@
                 </tr>
                 <tr>
                     <td width="109" class="saludo1" >Vigencia Actual :</td>
-                    <td width="343" ><input name="vigenciaact" type="text" id="vigenciaact" size="5" value="<?php echo $_POST[vigenciaact]?>" readonly> <input name="oculto" type="hidden" id="oculto" value="1"> </td>
+                    <td width="343" ><input name="vigenciaact" type="text" id="vigenciaact" size="5" value="<?php echo $_POST['vigenciaact']?>" readonly> <input name="oculto" type="hidden" id="oculto" value="1"> </td>
                 </tr>
          		<tr>
       				<td width="109" class="saludo1" >Crear Vigencia:</td>
@@ -79,7 +79,7 @@
                     	<select name="ages">
       						<option value="">Seleccione...</option>
       						<?php
-										$x=$_POST[vigenciaact]+1;
+										$x=$_POST['vigenciaact']+1;
       							echo "<option value='$x' >$x</option>";
       						?>
       					</select>
@@ -89,17 +89,17 @@
 		</form>
 		<?php
 			$oculto=$_POST['oculto'];
-			if($_POST[oculto])
+			if($_POST['oculto'])
 			{
-				$sqlr="select count(*) from parametros where vigencia='".$_POST[ages]."'";
-				$resp=mysql_query($sqlr,$linkbd);
-				$r=mysql_fetch_row($resp);
+				$sqlr="select count(*) from parametros where vigencia='".$_POST['ages']."'";
+				$resp=mysqli_query($linkbd,$sqlr);
+				$r=mysqli_fetch_row($resp);
 				$ntr=$r[0];
 				$sqlr="update parametros set estado='N' where vigencia='$_POST[vigenciaact]'";
-				mysql_query($sqlr,$linkbd);
+				mysqli_query($linkbd,$sqlr);
 				if ($ntr>0){$sqlr="update parametros set estado='S' where vigencia='$_POST[ages]'";}
 				else{$sqlr="insert into parametros (vigencia,estado) values ('$_POST[ages]','S')";}
-				if(!mysql_query($sqlr,$linkbd))
+				if(!mysqli_query($linkbd,$sqlr))
   				{
 	  				echo "<table class='inicio'><tr><td class='saludo1'><img src='imagenes\alert.png'> Error no se pudo actualizar $sqlr</td></tr></table>";
   				}
@@ -111,12 +111,12 @@
 					//   echo $sqlrin;
 					  $cont=0;
 					  //echo "v:".count($_POST[dcuentas]);
-					  $resp = mysql_query($sqlrin,$linkbd);
-					  if(mysql_affected_rows()<=0)
+					  $resp = mysqli_query($linkbd,$sqlrin);
+					  if(mysqli_affected_rows($linkbd)<=0)
 					  {
 					   $sqlri="insert into tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,estado,vigencia)  select distinct codigo,concepto,modulo,tipoconce,porcentaje,estado,'$_POST[ages]' from tesoingresos_det where   vigencia='$_POST[vigenciaact]' order by vigencia desc ";
 					    // echo $sqlri;
-					   mysql_query($sqlri,$linkbd);
+					   mysqli_query($linkbd,$sqlri);
 					//    $sqlr="select *from tesoingresos INNER JOIN tesoingresos_det ON tesoingresos.codigo=tesoingresos_det.codigo where   tesoingresos_det.modulo=4 and tesoingresos.codigo='$_POST[codigo]' and vigencia='$vigusu' ORDER BY  tesoingresos_det.cuentapres";
 					//    $resp = mysql_query($sqlr,$linkbd);
 					  }
