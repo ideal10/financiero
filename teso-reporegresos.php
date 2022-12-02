@@ -276,6 +276,7 @@ echo "<table class='inicio' align='center' >
 	<td class='titulos2'>Tercero</td>
 	<td class='titulos2'>Fecha</td>
 	<td class='titulos2'>Cheque/Transferencia</td>
+	<td class='titulos2'>Forma pago</td>
 	<td class='titulos2'>Valor</td>
 	<td class='titulos2'>Valor Pago</td>
 	<td class='titulos2'>Retenci&oacute;n</td>
@@ -304,7 +305,10 @@ $iter2='saludo2';
 		<td ><input type='hidden' name='fechas[]' value='$row[3]'>$row[3]
 	  </td>
 	  <td >
-		<input type='hidden' name='cheques[]' value='$row[10]'>$row[10]
+		<input type='hidden' name='cheques[]' value='$row[14]'>$row[14]
+	  </td>
+	  <td >
+		<input type='hidden' name='forma_pago[]' value='$row[10]'>$row[10]
 	  </td>
 	  <td align='right' >
 		<input type='hidden' name='valoresb[]' value='$row[5]'>".number_format($row[5],2)."
@@ -348,6 +352,8 @@ $iter2='saludo2';
 	  </td>
 	  <td >
 		<input type='hidden' name='cheques[]' value='$row2[10]'>$row2[10]
+	  </td>
+	  <td >
 	  </td>
 	  <td align='right' >
 		<input type='hidden' name='valoresb[]' value='$row2[5]'>".number_format($row2[5],2)."
@@ -393,6 +399,8 @@ $iter2='saludo2';
 	  <td >
 		<input type='hidden' name='fechas[]' value='$row3[3]'>$row3[3]
 	  </td>
+	  <td >
+	  </td>
 	  <td align='right' >
 		<input type='hidden' name='valoresb[]' value='$row3[5]'>".number_format($row3[5],2)."
 	  </td>
@@ -435,6 +443,8 @@ $iter2='saludo2';
 	  </td>
 	  <td >
 		<input type='hidden' name='fechas[]' value='$row4[3]'>$row4[3]
+	  </td>
+	  <td >
 	  </td>
 	  <td align='right' >
 		<input type='hidden' name='valoresb[]' value='$row3[5]'>".number_format($row3[5],2)."
