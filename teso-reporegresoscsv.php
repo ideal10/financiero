@@ -96,7 +96,7 @@
 	while ($row =mysql_fetch_row($resp)) 
 	{
 		$ntr=buscatercero($row[11]);
-		$objWorksheet->fromArray(array($row[0],$row[2],$row[11],utf8_encode($ntr),date('d-m-Y',strtotime($row[3])),$row[10],number_format($row[5],2),number_format($row[7],2),number_format($row[6],2),strtoupper("EGRESOS ".$row[8]),$row[13]),NULL,"A$cont");
+		$objWorksheet->fromArray(array($row[0],$row[2],$row[11],utf8_encode($ntr),date('d-m-Y',strtotime($row[3])),$row[10],$row[14],number_format($row[5],2),number_format($row[7],2),number_format($row[6],2),strtoupper("EGRESOS ".$row[8]),$row[13]),NULL,"A$cont");
 		$objPHPExcel->getActiveSheet()->getStyle("A$cont:L$cont")->applyFromArray($borders);
 		$objPHPExcel->getActiveSheet()->getStyle("H$cont:I$cont")->getNumberFormat()
 		->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
@@ -117,7 +117,7 @@
 	while ($row =mysql_fetch_row($resp)) 
 	{
 		$ntr=buscatercero($row[11]);
-		$objWorksheet->fromArray(array($row[0],$row[2],$row[11],utf8_encode($ntr),date('d-m-Y',strtotime($row[3])),$row[10],$row[14],number_format($row[5],2),number_format($row[7],2),number_format($row[6],2),strtoupper("EGRESOS ".$row[8]),$row[13]),NULL,"A$cont");
+		$objWorksheet->fromArray(array($row[0],$row[2],$row[11],utf8_encode($ntr),date('d-m-Y',strtotime($row[3])),$row[10],'',number_format($row[5],2),number_format($row[7],2),number_format($row[6],2),strtoupper("EGRESOS ".$row[8]),$row[13]),NULL,"A$cont");
 		$objPHPExcel->getActiveSheet()->getStyle("A$cont:L$cont")->applyFromArray($borders);
 		$objPHPExcel->getActiveSheet()->getStyle("H$cont:I$cont")->getNumberFormat()
 		->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
