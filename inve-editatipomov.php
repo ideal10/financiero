@@ -1,10 +1,9 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-require"comun.inc";
-require"funciones.inc";
+require "comun.inc";
+require "funciones.inc";
 session_start();
-$linkbd=conectar_bd();	
-cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+$linkbd=conectar_v7();	
+cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
@@ -13,13 +12,14 @@ $totreg=$_GET['totreg'];
 $idcta=$_GET['idcta'];
 $altura=$_GET['altura'];
 $filtro="'".$_GET['filtro']."'";
+titlepag();
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Almacen</title>
+		<title>:: IDEAL 10 - Almacen</title>
 		<script>
 			//**************FUNCIONES*********
 			function despliegamodal2(_valor,_pag)
@@ -172,14 +172,14 @@ document.form2.nomrev.value=document.form2.nombre.value;
 				location.href="inve-buscatipomov.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
 		</script>
-<?php titlepag();?>
+
 </head>
 <body>
 <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 <span id="todastablas2"></span>
         <?php
-		$numpag=$_GET[numpag];
-		$limreg=$_GET[limreg];
+		$numpag=$_GET['numpag'];
+		$limreg=$_GET['limreg'];
 		$scrtop=26*$totreg;
 		?>
 <table>
@@ -193,43 +193,43 @@ document.form2.nomrev.value=document.form2.nombre.value;
 <?php
 //$vigencia=date(Y);
 //$linkbd=conectar_bd();
-	$_POST[codtm]=$_GET[tm];
-	$_POST[codmov]=$_GET[codigo];
+	$_POST['codtm']=$_GET['tm'];
+	$_POST['codmov']=$_GET['codigo'];
  ?>	
 <?php
-if($_POST[oculto]==0){
-	$linkbd=conectar_bd();
-	if($_GET[tm]>2)
-		$vartm=$_GET[tm]-2;
+if($_POST['oculto']==0){
+	$linkbd=conectar_v7();
+	if($_GET['tm']>2)
+		$vartm=$_GET['tm']-2;
 	else
-		$vartm=$_GET[tm];
+		$vartm=$_GET['tm'];
 	$sqlr="select * from almtipomov where almtipomov.codigo='$_GET[codigo]' and tipom='$vartm'";
 	//echo $sqlr;
-	$res=mysql_query($sqlr,$linkbd); 
-	while ($row=mysql_fetch_row($res)){
-		$_POST[tipom]=$row[1];
-		$_POST[nombre]=$row[2];
-		$_POST[numero]=$row[0];
-		$_POST[tmov]=$row[1];
-		$_POST[nomrev]=$row[2];
-		$_POST[numrev]=$row[0];
-		$_POST[tipocomp]=$row[4];
-		$_POST[requiereActo]=$row[5];
+	$res=mysqli_query($linkbd,$sqlr); 
+	while ($row=mysqli_fetch_row($res)){
+		$_POST['tipom']=$row[1];
+		$_POST['nombre']=$row[2];
+		$_POST['numero']=$row[0];
+		$_POST['tmov']=$row[1];
+		$_POST['nomrev']=$row[2];
+		$_POST['numrev']=$row[0];
+		$_POST['tipocomp']=$row[4];
+		$_POST['requiereActo']=$row[5];
 	}
 	$sqlrTipoComp = "select nombre from tipo_comprobante where codigo = '$_POST[tipocomp]'";
-	$resTipoComp=mysql_query($sqlrTipoComp,$linkbd); 
-	$rowTipoComp=mysql_fetch_row($resTipoComp);
-	$_POST[ntipocomp]=$rowTipoComp[0];
+	$resTipoComp=mysqli_query($linkbd,$sqlrTipoComp); 
+	$rowTipoComp=mysqli_fetch_row($resTipoComp);
+	$_POST['ntipocomp']=$rowTipoComp[0];
 }
 else{
-	$linkbd=conectar_bd();
+	$linkbd=conectar_v7();
 	$sqlr="select *from almtipomov where almtipomov.codigo='$_POST[numero]' and tipom='$_POST[tmov]'  ";
 	//echo $sqlr;
-	$res=mysql_query($sqlr,$linkbd); 
-	while ($row=mysql_fetch_row($res)){
-		$_POST[tipom]=$row[1];
-		$_POST[numero]=$row[0];
-		$_POST[numrev]=$row[0];
+	$res=mysqli_query($linkbd,$sqlr); 
+	while ($row=mysqli_fetch_row($res)){
+		$_POST['tipom']=$row[1];
+		$_POST['numero']=$row[0];
+		$_POST['numrev']=$row[0];
 	}
 }
 
@@ -250,22 +250,22 @@ else{
 				<td class="saludo1" style="width:10%">Tipo Mov:</td>
 				<td style="width:8%">
 					<select name="tipom" style="width:90%" onChange="validar()">
-		   			<option value="1" <?php if($_POST[tipom]=='1') echo "SELECTED"; ?>>1 - Entrada</option>
-          	<option value="2" <?php if($_POST[tipom]=='2') echo "SELECTED"; ?>>2 - Salida</option>
+		   			<option value="1" <?php if($_POST['tipom']=='1') echo "SELECTED"; ?>>1 - Entrada</option>
+          	<option value="2" <?php if($_POST['tipom']=='2') echo "SELECTED"; ?>>2 - Salida</option>
 					</select>
-					<input type="hidden" value="" id="oculto" name="oculto"> <input type="hidden" value="<?php echo $_POST[tmov]?>" name="tmov"></td>
+					<input type="hidden" value="" id="oculto" name="oculto"> <input type="hidden" value="<?php echo $_POST['tmov']?>" name="tmov"></td>
 				<td  class="saludo1" style="width:10%">Codigo Tipo Mov.:</td>
-				<td valign="middle" style="width:8%"><input type="text" id="codtipomov" name="codtipomov" style="width:90%"  value="<?php if($_POST[tipom]=="") echo 1; else echo $_POST[tipom]; ?>"  readonly=readonly><input type="hidden" id="codtm" name="codtm" value="<?php echo $_POST[codtm]?>" ><input type="hidden" id="codmov" name="codmov" value="<?php echo $_POST[codmov]?>" ></td>
+				<td valign="middle" style="width:8%"><input type="text" id="codtipomov" name="codtipomov" style="width:90%"  value="<?php if($_POST['tipom']=="") echo 1; else echo $_POST['tipom']; ?>"  readonly=readonly><input type="hidden" id="codtm" name="codtm" value="<?php echo $_POST['codtm']?>" ><input type="hidden" id="codmov" name="codmov" value="<?php echo $_POST['codmov']?>" ></td>
 				<td  class="saludo1" style="width:10%">Nombre:</td>
         <td valign="middle" style="width:40%">
 					<input type="text" id="nombre" name="nombre" style="width:90%"
-					onKeyUp="return tabular(event,this)" value="<?php echo $_POST[nombre]?>" onClick="document.getElementById('acuerdo').focus();document.getElementById('acuerdo').select();" onKeyDown="rever()" onChange="rever()">
+					onKeyUp="return tabular(event,this)" value="<?php echo $_POST['nombre']?>" onClick="document.getElementById('acuerdo').focus();document.getElementById('acuerdo').select();" onKeyDown="rever()" onChange="rever()">
 				</td>
 				<td class="saludo1" style="width:8%">Requiere Acto:</td>
 				<td style="width:30%">
 					<select name="requiereActo" id="requiereActo" onKeyUp="return tabular(event,this)" onChange="validar()" >
-							<option value="1" <?php if($_POST[requiereActo]=='1') echo "SELECTED"; ?>>NO</option>
-							<option value="2" <?php if($_POST[requiereActo]=='2') echo "SELECTED"; ?>>SI</option>
+							<option value="1" <?php if($_POST['requiereActo']=='1') echo "SELECTED"; ?>>NO</option>
+							<option value="2" <?php if($_POST['requiereActo']=='2') echo "SELECTED"; ?>>SI</option>
 					</select>
 				</td>
 	    	</tr>
@@ -273,24 +273,24 @@ else{
 					<td class="saludo1">Codigo:</td>
 					<td valign="middle" style="width:10%">
 						<input type="text" id="numero" name="numero" style="width:90%" onKeyPress="javascript:return solonumeros(event)" 
-						onKeyUp="return tabular(event,this)" value="<?php echo $_POST[numero]?>" onClick="document.getElementById('numero').focus();document.getElementById('numero').select();" readonly>
+						onKeyUp="return tabular(event,this)" value="<?php echo $_POST['numero']?>" onClick="document.getElementById('numero').focus();document.getElementById('numero').select();" readonly>
 					</td>	
         	<td  class="saludo1">Codigo Tipo Mov.:</td>
-					<td valign="middle"><input type="text" id="codtipomov" name="codtipomov" style="width:90%" value="<?php if($_POST[tipom]=="")echo 3; else echo $_POST[tipom]+2; ?>"  readonly=readonly></td>
+					<td valign="middle"><input type="text" id="codtipomov" name="codtipomov" style="width:90%" value="<?php if($_POST['tipom']=="")echo 3; else echo $_POST['tipom']+2; ?>"  readonly=readonly></td>
 					<td class="saludo1">Codigo Reversi&oacute;n:</td>
-					<td valign="middle" style="width:10%"><input type="text" id="numrev" name="numrev" value="<?php echo $_POST[numrev]?>" style="width:90%" readonly=readonly></td>
+					<td valign="middle" style="width:10%"><input type="text" id="numrev" name="numrev" value="<?php echo $_POST['numrev']?>" style="width:90%" readonly=readonly></td>
         </tr>
 				<tr>
 					<td class="saludo1">Tipo Comprobnte:</td>
 					<td>
-						<input type="text" id="tipocomp" name="tipocomp" style="width:70%" value="<?php echo $_POST[tipocomp] ?>">
+						<input type="text" id="tipocomp" name="tipocomp" style="width:70%" value="<?php echo $_POST['tipocomp'] ?>">
 						<img class='icobut' src='imagenes/find02.png'  title='Listado de Articulos' onClick="despliegamodal2('visible','1');"/>
 					</td>
 					<td valign="middle" colspan="2">
-						<input type="text" id="ntipocomp" name="ntipocomp" style="width:100%" value="<?php echo $_POST[ntipocomp]?>" readonly=readonly> 
+						<input type="text" id="ntipocomp" name="ntipocomp" style="width:100%" value="<?php echo $_POST['ntipocomp']?>" readonly=readonly> 
 					</td>
 					<td class="saludo1">Nombre Reversi&oacute;n:</td>
-					<td valign="middle" ><input type="text" id="nomrev" name="nomrev" style="width:90%" value="<?php echo $_POST[nomrev]?>" readonly=readonly> </td>
+					<td valign="middle" ><input type="text" id="nomrev" name="nomrev" style="width:90%" value="<?php echo $_POST['nomrev']?>" readonly=readonly> </td>
 					
 				</tr>
     </table>
@@ -303,17 +303,17 @@ else{
 </form>
 	<?php 
 	//********** GUARDAR EL COMPROBANTE ***********
-	if($_POST[oculto]=='2'){
+	if($_POST['oculto']=='2'){
 		//rutina de guardado cabecera
-		$linkbd=conectar_bd();	
+		$linkbd=conectar_v7();	
 		$sqlr="update almtipomov set nombre='$_POST[nombre]', tipo_comp='$_POST[tipocomp]', requiereacto='$_POST[requiereActo]' where codigo='$_POST[numero]' and tipom='$_POST[tipom]'";
-		if(!mysql_query($sqlr,$linkbd)){
+		if(!mysqli_query($linkbd,$sqlr)){
 			echo"<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
 		 }
 		 else{
-			$sqlr="update almtipomov set nombre='$_POST[nombre]' where codigo='$_POST[numero]' and tipom='".($_POST[tipom]+2)."'";
+			$sqlr="update almtipomov set nombre='$_POST[nombre]' where codigo='$_POST[numero]' and tipom='".($_POST['tipom']+2)."'";
 			//echo $sqlr;
-			if(!mysql_query($sqlr,$linkbd)){
+			if(!mysqli_query($linkbd,$sqlr)){
 					echo"<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
 		 	}
 			else{	 

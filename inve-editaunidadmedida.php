@@ -1,12 +1,13 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
+	titlepag();
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 	$scroll=$_GET['scrtop'];
 	$totreg=$_GET['totreg'];
@@ -19,7 +20,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-<title>:: SPID - Almacen</title>
+<title>:: IDEAL 10 - Almacen</title>
 <script>
 	//**************FUNCIONES*********
 	function despliegamodalm(_valor,_tip,mensa,pregunta){
@@ -59,7 +60,7 @@
 		var validacion00=document.getElementById('sigla').value;
 		var validacion01=document.getElementById('nombre').value;
 		if((validacion00.trim()!='')&&(validacion01.trim()!='')){
-			despliegamodalm('visible','4','Esta Seguro de Modificar la Información de la Unidad de Medida','1');
+			despliegamodalm('visible','4','Esta Seguro de Modificar la Informaciï¿½n de la Unidad de Medida','1');
 			document.getElementById('oculto').value='2';
 		}
 		else{
@@ -104,14 +105,14 @@
 				location.href="inve-buscaunidadmedida.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
 		</script>
-<?php titlepag();?>
+
 </head>
 <body>
 <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 <span id="todastablas2"></span>
         <?php
-		$numpag=$_GET[numpag];
-		$limreg=$_GET[limreg];
+		$numpag=$_GET['numpag'];
+		$limreg=$_GET['limreg'];
 		$scrtop=26*$totreg;
 		?>
 <table>
@@ -127,15 +128,15 @@
 //$linkbd=conectar_bd();
 ?>	
 <?php
-			if ($_GET[codigo]!=""){echo "<script>document.getElementById('codrec').value=$_GET[codigo];</script>";}
+			if ($_GET['codigo']!=""){echo "<script>document.getElementById('codrec').value=$_GET[codigo];</script>";}
 			$sqlr="select MIN(CONVERT(valor_inicial, SIGNED INTEGER)), MAX(CONVERT(valor_inicial, SIGNED INTEGER)) from dominios where nombre_dominio='unidad_medida' ORDER BY CONVERT(valor_inicial, SIGNED INTEGER)";
-			$res=mysql_query($sqlr,$linkbd);
-			$r=mysql_fetch_row($res);
-			$_POST[minimo]=$r[0];
-			$_POST[maximo]=$r[1];
-			if($_POST[oculto]==""){
-				if ($_POST[codrec]!="" || $_GET[codigo]!=""){
-					if($_POST[codrec]!=""){
+			$res=mysqli_query($linkbd,$sqlr);
+			$r=mysqli_fetch_row($res);
+			$_POST['minimo']=$r[0];
+			$_POST['maximo']=$r[1];
+			if($_POST['oculto']==""){
+				if ($_POST['codrec']!="" || $_GET['codigo']!=""){
+					if($_POST['codrec']!=""){
 						$sqlr="select *from dominios where nombre_dominio='unidad_medida' and valor_inicial='$_POST[codrec]'";
 					}
 					else{
@@ -145,31 +146,30 @@
 				else{
 					$sqlr="select * from  dominios where nombre_dominio='unidad_medida' ORDER BY CONVERT(valor_inicial, SIGNED INTEGER) DESC";
 				}
-				$res=mysql_query($sqlr,$linkbd);
-				$row=mysql_fetch_row($res);
-			   	$_POST[codigo]=$row[0];
+				$res=mysqli_query($linkbd,$sqlr);
+				$row=mysqli_fetch_row($res);
+			   	$_POST['codigo']=$row[0];
 			}
 
-if(($_POST[oculto]!=2)){
-	$linkbd=conectar_bd();
+if(($_POST['oculto']!=2)){
 	$sqlr="select * from dominios where dominios.valor_inicial='$_POST[codigo]' and nombre_dominio='unidad_medida'";
 	//echo $sqlr;
-	$res=mysql_query($sqlr,$linkbd); 
-	while ($row=mysql_fetch_row($res)){
-		$_POST[codigo]=$row[0];
-		$_POST[nombre]=$row[2];
-		$_POST[sigla]=$row[1];
+	$res=mysqli_query($linkbd,$sqlr); 
+	while ($row=mysqli_fetch_row($res)){
+		$_POST['codigo']=$row[0];
+		$_POST['nombre']=$row[2];
+		$_POST['sigla']=$row[1];
 	}
 }
 			//NEXT
 			$sqln="select *from dominios WHERE nombre_dominio='unidad_medida' and valor_inicial > '$_POST[codigo]' ORDER BY valor_inicial ASC LIMIT 1";
-			$resn=mysql_query($sqln,$linkbd);
-			$row=mysql_fetch_row($resn);
+			$resn=mysqli_query($linkbd,$sqln);
+			$row=mysqli_fetch_row($resn);
 			$next="'".$row[0]."'";
 			//PREV
 			$sqlp="select *from dominios WHERE nombre_dominio='unidad_medida' and valor_inicial < '$_POST[codigo]' ORDER BY valor_inicial DESC LIMIT 1";
-			$resp=mysql_query($sqlp,$linkbd);
-			$row=mysql_fetch_row($resp);
+			$resp=mysqli_query($linkbd,$sqlp);
+			$row=mysqli_fetch_row($resp);
 			$prev="'".$row[0]."'";
 
 ?>
@@ -189,19 +189,19 @@ if(($_POST[oculto]!=2)){
 	  		<td class="saludo1">.: Codigo:</td>
         	<td style="width:10%">
 	        	    	<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
-            	<input name="codigo" id="codigo" type="text" value="<?php echo $_POST[codigo]?>" maxlength="2" style="width:30%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)">
+            	<input name="codigo" id="codigo" type="text" value="<?php echo $_POST['codigo']?>" maxlength="2" style="width:30%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)">
 	    	            <a href="#" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
-						<input type="hidden" value="<?php echo $_POST[maximo]?>" name="maximo" id="maximo">
-						<input type="hidden" value="<?php echo $_POST[minimo]?>" name="minimo" id="minimo">
-						<input type="hidden" value="<?php echo $_POST[codrec]?>" name="codrec" id="codrec">
+						<input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo" id="maximo">
+						<input type="hidden" value="<?php echo $_POST['minimo']?>" name="minimo" id="minimo">
+						<input type="hidden" value="<?php echo $_POST['codrec']?>" name="codrec" id="codrec">
         	</td>
         	<td class="saludo1">.: Unidad de Medida:</td>
         	<td>
-            	<input id="nombre" name="nombre" type="text" value="<?php echo $_POST[nombre]?>" size="80" onKeyUp="return tabular(event,this)">
+            	<input id="nombre" name="nombre" type="text" value="<?php echo $_POST['nombre']?>" size="80" onKeyUp="return tabular(event,this)">
         	</td>
         	<td class="saludo1">.: Sigla:</td>
         	<td>
-            	<input id="sigla" name="sigla" type="text" value="<?php echo $_POST[sigla]?>" size="10" onKeyUp="return tabular(event,this)" style="text-transform:uppercase;">
+            	<input id="sigla" name="sigla" type="text" value="<?php echo $_POST['sigla']?>" size="10" onKeyUp="return tabular(event,this)" style="text-transform:uppercase;">
             	<input type="hidden" value="" name="oculto" id="oculto">
         	</td>
     	</tr>
@@ -209,11 +209,10 @@ if(($_POST[oculto]!=2)){
 </form>
 	<?php 
 	//********** GUARDAR EL COMPROBANTE ***********
-	if($_POST[oculto]=='2'){
+	if($_POST['oculto']=='2'){
 		//rutina de guardado cabecera
-		$linkbd=conectar_bd();	
-		$sqlr="update dominios set descripcion_valor='".$_POST[nombre]."', valor_final='".$_POST[sigla]."' where valor_inicial='$_POST[codigo]' and nombre_dominio='unidad_medida'";
-   	   	if(!mysql_query($sqlr,$linkbd)){
+		$sqlr="update dominios set descripcion_valor='".$_POST['nombre']."', valor_final='".$_POST['sigla']."' where valor_inicial='$_POST[codigo]' and nombre_dominio='unidad_medida'";
+   	   	if(!mysqli_query($linkbd,$sqlr)){
 			echo"<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
 		}	
         else{

@@ -1,10 +1,9 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-  	require"comun.inc";
-  	require"funciones.inc";
+  	require "comun.inc";
+  	require "funciones.inc";
   	session_start();
-  	$linkbd=conectar_bd();  
-  	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+  	$linkbd=conectar_v7();  
+  	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
   	header("Cache-control: private"); // Arregla IE 6
   	date_default_timezone_set("America/Bogota");
 	$scroll=$_GET['scrtop'];
@@ -12,13 +11,14 @@
 	$idcta=$_GET['idcta'];
 	$altura=$_GET['altura'];
 	$filtro="'".$_GET['filtro']."'";
+	titlepag();
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
   	<head>
     	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
     	<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Almacen</title>
+		<title>:: IDEAL 10 - Almacen</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -84,21 +84,27 @@
 				location.href="inve-buscagrupoinv.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
 		</script>
-		<?php titlepag();?>
+		
 	</head>
 	<body>
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <?php
-		$numpag=$_GET[numpag];
-		$limreg=$_GET[limreg];
+		$numpag=$_GET['numpag'];
+		$limreg=$_GET['limreg'];
 		$scrtop=26*$totreg;
 		?>
 		<table>
     		<tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>	 
     		<tr><?php menu_desplegable("inve");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><a href="inve-grupoinv.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a><a href="#" onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a><a href="inve-buscagrupoinv.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a href="#" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a href="#" onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
+  				<td colspan="3" class="cinta">
+					<a href="inve-grupoinv.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
+					<a href="#" onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
+					<a href="inve-buscagrupoinv.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
+					<a href="#" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+					<a href="#" onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+				</td>
           	</tr>
     	</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -109,15 +115,15 @@
         </div>
  		<form name="form2" method="post" action="">
         	<?php
-			if ($_GET[codigo]!=""){echo "<script>document.getElementById('codrec').value=$_GET[codigo];</script>";}
+			if ($_GET['codigo']!=""){echo "<script>document.getElementById('codrec').value=$_GET[codigo];</script>";}
 			$sqlr="select MIN(CONVERT(codigo, SIGNED INTEGER)), MAX(CONVERT(codigo, SIGNED INTEGER)) from almgrupoinv ORDER BY CONVERT(codigo, SIGNED INTEGER)";
-			$res=mysql_query($sqlr,$linkbd);
-			$r=mysql_fetch_row($res);
-			$_POST[minimo]=$r[0];
-			$_POST[maximo]=$r[1];
-			if($_POST[oculto]==""){
-				if ($_POST[codrec]!="" || $_GET[codigo]!=""){
-					if($_POST[codrec]!=""){
+			$res=mysqli_query($linkbd,$sqlr);
+			$r=mysqli_fetch_row($res);
+			$_POST['minimo']=$r[0];
+			$_POST['maximo']=$r[1];
+			if($_POST['oculto']==""){
+				if ($_POST['codrec']!="" || $_GET['codigo']!=""){
+					if($_POST['codrec']!=""){
 						$sqlr="select *from almgrupoinv where codigo='$_POST[codrec]'";
 					}
 					else{
@@ -127,34 +133,34 @@
 				else{
 					$sqlr="select * from  almgrupoinv ORDER BY CONVERT(codigo, SIGNED INTEGER) DESC";
 				}
-				$res=mysql_query($sqlr,$linkbd);
-				$row=mysql_fetch_row($res);
-			   	$_POST[codigo]=$row[0];
+				$res=mysqli_query($linkbd,$sqlr);
+				$row=mysqli_fetch_row($res);
+			   	$_POST['codigo']=$row[0];
 			}
 
-				if($_POST[oculto]!="2")
+				if($_POST['oculto']!="2")
 				{
 					$sqlr="Select *from almgrupoinv where codigo=$_POST[codigo]";
-					$res=mysql_query($sqlr,$linkbd);
-					while($row=mysql_fetch_row($res))
+					$res=mysqli_query($linkbd,$sqlr);
+					while($row=mysqli_fetch_row($res))
 					{
-						$_POST[nombre]=$row[1];
-						$_POST[estado]=$row[2];
-						$_POST[codigo]=$row[0];
-						$_POST[concent]=$row[3];
-						$_POST[concentran]=$row[4];
+						$_POST['nombre']=$row[1];
+						$_POST['estado']=$row[2];
+						$_POST['codigo']=$row[0];
+						$_POST['concent']=$row[3];
+						$_POST['concentran']=$row[4];
 					}
 				}
 
 			//NEXT
 			$sqln="select *from almgrupoinv WHERE codigo > '$_POST[codigo]' ORDER BY codigo ASC LIMIT 1";
-			$resn=mysql_query($sqln,$linkbd);
-			$row=mysql_fetch_row($resn);
+			$resn=mysqli_query($linkbd,$sqln);
+			$row=mysqli_fetch_row($resn);
 			$next="'".$row[0]."'";
 			//PREV
 			$sqlp="select *from almgrupoinv WHERE codigo < '$_POST[codigo]' ORDER BY codigo DESC LIMIT 1";
-			$resp=mysql_query($sqlp,$linkbd);
-			$row=mysql_fetch_row($resp);
+			$resp=mysqli_query($linkbd,$sqlp);
+			$row=mysqli_fetch_row($resp);
 			$prev="'".$row[0]."'";
 			?>
     		<table class="inicio" align="center" >
@@ -166,21 +172,21 @@
                     <td class="tamano01" style="width:5%;">.: Codigo:</td>
                     <td style="width:10%;">
 	        	    	<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
-                    	<input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>" onKeyUp="return tabular(event,this)" style="width:30%;" readonly/>
+                    	<input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo']?>" onKeyUp="return tabular(event,this)" style="width:30%;" readonly/>
 	    	            <a href="#" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
-						<input type="hidden" value="<?php echo $_POST[maximo]?>" name="maximo" id="maximo">
-						<input type="hidden" value="<?php echo $_POST[minimo]?>" name="minimo" id="minimo">
-						<input type="hidden" value="<?php echo $_POST[codrec]?>" name="codrec" id="codrec">
+						<input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo" id="maximo">
+						<input type="hidden" value="<?php echo $_POST['minimo']?>" name="minimo" id="minimo">
+						<input type="hidden" value="<?php echo $_POST['codrec']?>" name="codrec" id="codrec">
                    	</td>
                     <td class="tamano01" style="width:10%;">.: Nombre Grupo:</td>
-                    <td><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre]?>" onKeyUp="return tabular(event,this)" style="width:95%;"/></td>
+                    <td><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre']?>" onKeyUp="return tabular(event,this)" style="width:95%;"/></td>
                 </tr>  
                 <tr>
                 	<td class="tamano01" style="width:5%;">.: Activo:</td>
                     <td style="width:10%;">
                         <select name="estado" id="estado" style="width:80%;">
-                            <option value="S" <?php if($_POST[estado]=='S') echo "selected" ?>>SI</option>
-          					<option value="N" <?php if($_POST[estado]=='N') echo "selected" ?>>NO</option>
+                            <option value="S" <?php if($_POST['estado']=='S') echo "selected" ?>>SI</option>
+          					<option value="N" <?php if($_POST['estado']=='N') echo "selected" ?>>NO</option>
                         </select>        
                     </td>
                     <td class="tamano01" style="width:10%;">.: Concepto Entrada Almacen:</td>
@@ -189,10 +195,10 @@
                             <option value="">Seleccione ....</option>
                             <?php
                                 $sqlr="SELECT * FROM conceptoscontables WHERE modulo='5' AND tipo='AE' ORDER BY codigo";
-                                $resp = mysql_query($sqlr,$linkbd);
-                                while ($row =mysql_fetch_row($resp)) 
+                                $resp = mysqli_query($linkbd,$sqlr);
+                                while ($row =mysqli_fetch_row($resp)) 
                                 {
-                                    if($row[0]==$_POST[concent]){echo "<option value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";}
+                                    if($row[0]==$_POST['concent']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";}
                                     else {echo "<option value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";}
                                 }   
                             ?>
@@ -202,10 +208,10 @@
 			</table>
     		<input type="hidden" name="oculto" id="oculto" value="1"/>         
 		  	<?php
-				if($_POST[oculto]=="2")
+				if($_POST['oculto']=="2")
 				{
 					$sqlr="update almgrupoinv SET nombre='$_POST[nombre]',estado='$_POST[estado]',concepent='$_POST[concent]' WHERE codigo='$_POST[codigo]'";echo $sqlr;
-					if (!mysql_query($sqlr,$linkbd)){echo"<script>despliegamodalm('visible','2',''Error no se almaceno');</script>";}	
+					if (!mysqli_query($linkbd,$sqlr)){echo"<script>despliegamodalm('visible','2',''Error no se almaceno');</script>";}	
 					else {echo"<script>despliegamodalm('visible','3','Se ha Actualizado el Articulo con Exito');</script>";}
 				}
 			?> 		

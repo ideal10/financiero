@@ -1,11 +1,9 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-//*****04-04-2016 se quita codigo unspc
-  	require"comun.inc";
-  	require"funciones.inc";
+  	require "comun.inc";
+  	require "funciones.inc";
  	session_start();
-  	$linkbd=conectar_bd();  
-  	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+  	$linkbd=conectar_v7();  
+  	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
   	header("Cache-control: private"); // Arregla IE 6
   	date_default_timezone_set("America/Bogota");
 	$scroll=$_GET['scrtop'];
@@ -13,13 +11,14 @@
 	$idcta=$_GET['idcta'];
 	$altura=$_GET['altura'];
 	$filtro="'".$_GET['filtro']."'";
+	titlepag();
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
    		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
     	<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Almacen</title>
+		<title>:: IDEAL 10 - Almacen</title>
        	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -156,14 +155,14 @@
 				location.href="inve-buscaarticulos.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
 		</script>
-		<?php titlepag();?>
+		
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
         <?php
-		$numpag=$_GET[numpag];
-		$limreg=$_GET[limreg];
+		$numpag=$_GET['numpag'];
+		$limreg=$_GET['limreg'];
 		$scrtop=26*$totreg;
 		?>
 		<table>
@@ -190,18 +189,18 @@
         	<input type="hidden" name="codrec" id="codrec"/> 
         	<input type="hidden" name="oculto" id="oculto" value="1"/>   
         	<input id='eliminado' name="eliminado" value='' type='hidden'>
-        	<input type="hidden" name="dirimag1" id="dirimag1" value="<?php echo $_POST[dirimag1];?>" onChange="document.form2.submit();"/>
-			<input type="hidden" name="imaini1" id="imaini1" value="<?php echo $_POST[imaini1];?>"/> 
+        	<input type="hidden" name="dirimag1" id="dirimag1" value="<?php echo $_POST['dirimag1'];?>" onChange="document.form2.submit();"/>
+			<input type="hidden" name="imaini1" id="imaini1" value="<?php echo $_POST['imaini1'];?>"/> 
 			<?php
-			if ($_GET[codigo]!=""){echo "<script>document.getElementById('codrec').value=$_GET[codigo];</script>";}
+			if ($_GET['codigo']!=""){echo "<script>document.getElementById('codrec').value=$_GET[codigo];</script>";}
 			$sqlr="select MIN(CONVERT(CONCAT(grupoinven, codigo), SIGNED INTEGER)), MAX(CONVERT(CONCAT(grupoinven, codigo), SIGNED INTEGER)) from almarticulos ORDER BY CONVERT(CONCAT(grupoinven, codigo), SIGNED INTEGER)";
-			$res=mysql_query($sqlr,$linkbd);
-			$r=mysql_fetch_row($res);
-			$_POST[minimo]=$r[0];
-			$_POST[maximo]=$r[1];
-			if($_POST[oculto]==""){
-				if ($_POST[codrec]!="" || $_GET[codigo]!=""){
-					if($_POST[codrec]!=""){
+			$res=mysqli_query($linkbd,$sqlr);
+			$r=mysqli_fetch_row($res);
+			$_POST['minimo']=$r[0];
+			$_POST['maximo']=$r[1];
+			if($_POST['oculto']==""){
+				if ($_POST['codrec']!="" || $_GET['codigo']!=""){
+					if($_POST['codrec']!=""){
 						$sqlr="select *from almarticulos WHERE CONCAT(grupoinven, codigo)='$_POST[codrec]'";
 					}
 					else{
@@ -211,39 +210,39 @@
 				else{
 					$sqlr="select * from  almarticulos ORDER BY CONCAT(grupoinven, codigo) DESC";
 				}
-				$res=mysql_query($sqlr,$linkbd);
-				$row=mysql_fetch_row($res);
-			   	$_POST[codart]=$row[3].$row[0];
+				$res=mysqli_query($linkbd,$sqlr);
+				$row=mysqli_fetch_row($res);
+			   	$_POST['codart']=$row[3].$row[0];
 			}
 
-                if(($_POST[oculto]!="2")&&($_POST[oculto]!="7"))
+                if(($_POST['oculto']!="2")&&($_POST['oculto']!="7"))
                 {	
                     $sqlr="SELECT * FROM almarticulos WHERE CONCAT(grupoinven, codigo)=$_POST[codart]";
-                    $res=mysql_query($sqlr,$linkbd);
-                    while($row=mysql_fetch_row($res))
+                    $res=mysqli_query($linkbd,$sqlr);
+                    while($row=mysqli_fetch_row($res))
                     {
-                        $_POST[nombre]=$row[1];
-                        $_POST[estado]=$row[4];
-						$_POST[codigo]=$row[0];
-						$_POST[codinterno]=$row[6];
-                        $_POST[cuenta]=$row[2];
+                        $_POST['nombre']=$row[1];
+                        $_POST['estado']=$row[4];
+						$_POST['codigo']=$row[0];
+						$_POST['codinterno']=$row[6];
+                        $_POST['cuenta']=$row[2];
 						$sqlr1="SELECT titulo FROM ccpetbienestransportables  WHERE grupo='$_POST[cuenta]'";
- 						$row1 =mysql_fetch_row(mysql_query($sqlr1,$linkbd));
+ 						$row1 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr1));
                         $_POST['ncuenta']= $row1[0];
-                        $_POST[grupoinv]=$row[3];
-                    	if($row[5]!=""){$_POST[nimagen1]=$row[5];}
-						else {$_POST[nimagen1]="";}
-                        if ($_POST[nimagen1]!="")
+                        $_POST['grupoinv']=$row[3];
+                    	if($row[5]!=""){$_POST['nimagen1']=$row[5];}
+						else {$_POST['nimagen1']="";}
+                        if ($_POST['nimagen1']!="")
 						{echo "<script>document.getElementById('dirimag1').value='imagenes/$_POST[nimagen1]';</script>";}
 						else{echo "<script>document.getElementById('dirimag1').value='imagenes/usuario_on.png';</script>";}
                     }
                 }
 
-                if($_POST[oculto]=="")
+                if($_POST['oculto']=="")
                 {	
                 	function eliminarDir()
 					{
-						$usersave=$_SESSION[cedulausu];
+						$usersave=$_SESSION['cedulausu'];
 						$carpeta="informacion/temp/us$usersave";
 						foreach(glob($carpeta . "/*") as $archivos_carpeta)
 						{
@@ -252,37 +251,31 @@
 						}
 						rmdir($carpeta);
 					}
-					$usersave=$_SESSION[cedulausu];
+					$usersave=$_SESSION['cedulausu'];
 					$rutaad="informacion/temp/us$usersave/";
 					if(!file_exists($rutaad)){mkdir ($rutaad);}
 					else {eliminarDir();mkdir ($rutaad);}
-					$_POST[imaini1]="0";
+					$_POST['imaini1']="0";
 
-					unset($_POST[id_det]);
-					unset($_POST[unid]);
-					unset($_POST[facd]);
-					unset($_POST[prin]);
+					unset($_POST['id_det']);
+					unset($_POST['unid']);
+					unset($_POST['facd']);
+					unset($_POST['prin']);
 					$sqlr="SELECT * FROM almarticulos_det  WHERE articulo='$_GET[codigo]'";
-					$res= mysql_query($sqlr, $linkbd);
-					$row = mysql_fetch_row($res);	
-					$_POST[umedida] = $row[2];
-					// foreach ($res as $key => $row) {
-					// 	$_POST[id_det][$key] = $row[id_det];
-					// 	$_POST[unid][$key]=$row[unidad];
-					// 	$_POST[facd][$key]=$row[factor];
-					// 	$_POST[prin][$key]=$row[principal];
-					// }
+					$res= mysqli_query($linkbd,$sqlr);
+					$row = mysqli_fetch_row($res);	
+					$_POST['umedida'] = $row[2];
 				}
 
 			//NEXT
 			$sqln="select *from almarticulos WHERE CONCAT(grupoinven, codigo) > '$_POST[codart]' ORDER BY CONCAT(grupoinven, codigo) ASC LIMIT 1";
-			$resn=mysql_query($sqln,$linkbd);
-			$row=mysql_fetch_row($resn);
+			$resn=mysqli_query($linkbd,$sqln);
+			$row=mysqli_fetch_row($resn);
 			$next="'".$row[3].$row[0]."'";
 			//PREV
 			$sqlp="select *from almarticulos WHERE CONCAT(grupoinven, codigo) < '$_POST[codart]' ORDER BY CONCAT(grupoinven, codigo) DESC LIMIT 1";
-			$resp=mysql_query($sqlp,$linkbd);
-			$row=mysql_fetch_row($resp);
+			$resp=mysqli_query($linkbd,$sqlp);
+			$row=mysqli_fetch_row($resp);
 			$prev="'".$row[3].$row[0]."'";
             ?>
     		<table class="inicio" align="center" >
@@ -297,10 +290,10 @@
 				 			<option value="">Seleccione ....</option>
 							<?php
 					 			$sqlr="SELECT * FROM almgrupoinv WHERE estado='S' ORDER BY codigo";
-								$resp = mysql_query($sqlr,$linkbd);
-								while ($row =mysql_fetch_row($resp)) 
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp)) 
 								{
-									if($row[0]==$_POST[grupoinv]){echo "<option value='$row[0]' style='text-transform:uppercase' SELECTED>$row[0] - $row[1]</option>"; }
+									if($row[0]==$_POST['grupoinv']){echo "<option value='$row[0]' style='text-transform:uppercase' SELECTED>$row[0] - $row[1]</option>"; }
 									else {echo "<option value='$row[0]' style='text-transform:uppercase'>$row[0] - $row[1]</option>";}
 			     				}   		
 							?>
@@ -308,14 +301,14 @@
        				</td>
 					<td class="saludo1" style="width:7%;">.: Codigo:</td>
         			<td style="width:7%;">
-        				<input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly/>
-        				<input type="hidden" id="codart" value="<?php echo $_POST[codart]?>">
+        				<input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo']?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly/>
+        				<input type="hidden" id="codart" value="<?php echo $_POST['codart']?>">
         			</td>
         			<td class="saludo1" style="width:11%;">.: Imagen Producto:</td>
                     <td style="width:11%;">
-                        <input type="text" name="nimagen1" id="nimagen1"  style="width:83%" value="<?php echo $_POST[nimagen1]?>" class="tamano02"  readonly/>
+                        <input type="text" name="nimagen1" id="nimagen1"  style="width:83%" value="<?php echo $_POST['nimagen1']?>" class="tamano02"  readonly/>
                         <div class='upload' style="height:24px;float:right;" > 
-                            <input type="file" name="adnimagen1" id="adnimagen1" value="<?php echo $_POST[adnimagen1];?>"  onChange="document.form2.submit();" title="Cargar Imagen" />
+                            <input type="file" name="adnimagen1" id="adnimagen1" value="<?php echo $_POST['adnimagen1'];?>"  onChange="document.form2.submit();" title="Cargar Imagen" />
                             <img src='imagenes/upload01.png' style="width:23px"/> 
                          </div> 
                      </td>
@@ -329,7 +322,7 @@
        			</tr>
        			<tr>
         			<td class="saludo1">.: Nombre Articulo: </td>
-        			<td colspan="3"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre]?>" onKeyUp="return tabular(event,this)" style="width:100%;"/></td>
+        			<td colspan="3"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre']?>" onKeyUp="return tabular(event,this)" style="width:100%;"/></td>
         			<td>
         				<span class="saludo1" style="position: absolute;width: 6.5%;margin-top: -4px;padding-top: 5px;">.: Activo:</span>
         				<select name="estado" id="estado" style="width: 30%;position: relative;float: right;">
@@ -339,7 +332,7 @@
         			</td>
 					<td class="saludo1">.: Cod Interno:</td>
 					<td>
-						<input id="codinterno" name="codinterno" value="<?php echo $_POST[codinterno] ?>" readonly	>
+						<input id="codinterno" name="codinterno" value="<?php echo $_POST['codinterno'] ?>" readonly	>
 					</td>
        			</tr>           
       			<tr>
@@ -349,9 +342,9 @@
 				 			<option value="">Seleccione ....</option>
 							<?php
 					 			$sqlr="SELECT * FROM dominios WHERE nombre_dominio='unidad_medida' AND tipo='S' ORDER BY descripcion_valor";
-								$resp = mysql_query($sqlr,$linkbd);
-								while ($row =mysql_fetch_row($resp)){
-									if($row[2]==$_POST[umedida]){
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp)){
+									if($row[2]==$_POST['umedida']){
 										echo "<option value='$row[2]' style='text-transform:uppercase' SELECTED>$row[2]</option>";										
 									}
 									else {
@@ -376,7 +369,7 @@
 						<input type="text" name="cuenta" id="cuenta" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['cuenta']?>" style="width:86%; text-align:center;" class="colordobleclik" ondblclick="despliegamodal2('visible')" onblur="buscar();"/>
 		           	</td>
 		           	<td colspan="5">
-                    	<input type="text" name="ncuenta" id="ncuenta" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[ncuenta]?>" style="width:75%; text-align:center;" readonly/>
+                    	<input type="text" name="ncuenta" id="ncuenta" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['ncuenta']?>" style="width:75%; text-align:center;" readonly/>
 						<input type="button" name="agrega" value=" Agregar Unidad " onClick="agregardetalle()" >
             			<input type="hidden" value="0" name="agregadet" id="agregadet">
 		           	</td>
@@ -411,7 +404,7 @@
 				{
 					$archivo = $_FILES['adnimagen1']['name'];
 					$tipo = $_FILES['adnimagen1']['type'];
-					$usersave=$_SESSION[cedulausu];
+					$usersave=$_SESSION['cedulausu'];
 					$destino = "informacion/temp/us$usersave/".$archivo;
 					if (copy($_FILES['adnimagen1']['tmp_name'],$destino))
 					{
@@ -431,19 +424,19 @@
 				}
     		?>
     		<?php
-				$codart=$_POST[grupoinv].$_POST[codigo];
-				if($_POST[oculto]=="7"){				
+				$codart=$_POST['grupoinv'].$_POST['codigo'];
+				if($_POST['oculto']=="7"){				
  					$sqld="DELETE FROM almarticulos_det WHERE id_det='$_POST[eliminado]'";
-					$resd=mysql_query($sqld,$linkbd);
+					$resd=mysqli_query($linkbd,$sqld);
 				}
-				if($_POST[oculto]=="2")
+				if($_POST['oculto']=="2")
 				{
 					$codigoArticulo = $_GET['codigo'];
-					$camarchi1=$_POST[nimagen1];
-					if($_POST[imaini1]=="2" && $_POST[nimagen1]!="")
+					$camarchi1=$_POST['nimagen1'];
+					if($_POST['imaini1']=="2" && $_POST['nimagen1']!="")
 					{
 						$camarchi1="articulo_".$camarchi1;
-						$usersave=$_SESSION[cedulausu];
+						$usersave=$_SESSION['cedulausu'];
 						$temarchivo="informacion/temp/us$usersave/$_POST[nimagen1]";
 						copy($temarchivo, "imagenes/".$camarchi1);
 						echo "<script>document.getElementById('imaini1').value='0';</script>";
@@ -451,12 +444,12 @@
 					 					
  					$sqlr="UPDATE almarticulos SET nombre='$_POST[nombre]', codunspsc='$_POST[cuenta]', estado='$_POST[estado]' , imagen='$camarchi1' WHERE grupoinven='$_POST[grupoinv]' AND codigo='$_POST[codigo]'";
 
-					if (!mysql_query($sqlr,$linkbd)){
+					if (!mysqli_query($linkbd,$sqlr)){
 						echo"<script>despliegamodalm('visible','2',''Error no se almaceno');</script>";
 					}	
 					else {
 						$sqld="DELETE FROM almarticulos_det WHERE articulo='$codigoArticulo'";
-						$resd=mysql_query($sqld,$linkbd);
+						$resd=mysqli_query($linkbd,$sqld);
 
 							$princ = 'prin'.$x;
 							$consdet=selconsecutivo('almarticulos_det','id_det');
@@ -482,55 +475,55 @@
                        	</td>
 				   	</tr>
 					<?php			 
-					if ($_POST[elimina]!=''){ 
-		 				$posi=$_POST[elimina];
-						unset($_POST[unid][$posi]);
-						unset($_POST[facd][$posi]);
-						$_POST[unid]= array_values($_POST[unid]); 
-						$_POST[facd]= array_values($_POST[facd]); 		 		 
+					if ($_POST['elimina']!=''){ 
+		 				$posi=$_POST['elimina'];
+						unset($_POST['unid'][$posi]);
+						unset($_POST['facd'][$posi]);
+						$_POST['unid']= array_values($_POST['unid']); 
+						$_POST['facd']= array_values($_POST['facd']); 		 		 
 		 			}
 	
-					if($_POST[agregadet]=='1'){
-						if (!in_array($_POST[umedida], $_POST[unid])) {
-							$_POST[unid][]=$_POST[umedida];
-							$_POST[facd][]=$_POST[factor];
+					if($_POST['agregadet']=='1'){
+						if (!in_array($_POST['umedida'], $_POST['unid'])) {
+							$_POST['unid'][]=$_POST['umedida'];
+							$_POST['facd'][]=$_POST['factor'];
 						}else{
 							echo "<script>despliegamodalm('visible','2','Unidad de Medida Repetida');</script>";
 						}
-						$_POST[agregadet]=0;
+						$_POST['agregadet']=0;
 					}
-					$cunid = count($_POST[unid]);
+					$cunid = count($_POST['unid']);
 					for($x=0;$x< $cunid;$x++){
-						if (!isset($_POST[prin][$x])) {//Envio de POST Se pierden los datos
-							$_POST[prin][$x] = $_POST['prin'.$x];
-							$_POST[id_det][$x] = $_POST['id_det'.$x];
+						if (!isset($_POST['prin'][$x])) {//Envio de POST Se pierden los datos
+							$_POST['prin'][$x] = $_POST['prin'.$x];
+							$_POST['id_det'][$x] = $_POST['id_det'.$x];
 						}
-						if (!isset($_POST[id_det][$x])) {//Detalle  Nuevo
-							$_POST[id_det][$x] = 0;
-							$_POST[prin][$x] = 0;
+						if (!isset($_POST['id_det'][$x])) {//Detalle  Nuevo
+							$_POST['id_det'][$x] = 0;
+							$_POST['prin'][$x] = 0;
 						}
-						$display = "<a href='#' onclick='eliminar($x,".$_POST[id_det][$x].",".$cunid.")'><img src='imagenes/del.png'></a>";
-						if($_POST[prin][$x]==1){
+						$display = "<a href='#' onclick='eliminar($x,".$_POST['id_det'][$x].",".$cunid.")'><img src='imagenes/del.png'></a>";
+						if($_POST['prin'][$x]==1){
 							$marcador='checked';
 							$display = "<a href='#'><img src='imagenes/del-des.png'></a>";
 							echo "<script>camarcori(".$x.", ".$cunid.");</script>";
 						}else {$marcador='disabled';}
-                        if ($_POST[principal]==1 && $x == ($cunid-1)) {
+                        if ($_POST['principal']==1 && $x == ($cunid-1)) {
                     		$marcador='checked';
                     		$display = "<a href='#'><img src='imagenes/del-des.png'></a>";
-                        	$_POST[prin][$x] = 1;
+                        	$_POST['prin'][$x] = 1;
                         	echo "<script>camarcori(".$x.", ".$cunid.");</script>";
                         }
 						echo "<tr>
 								<td class='saludo2' style='width:70%'>
-									<input class='inpnovisibles' name='unid[]' value='".$_POST[unid][$x]."' type='text' style='width:100%'>
+									<input class='inpnovisibles' name='unid[]' value='".$_POST['unid'][$x]."' type='text' style='width:100%'>
 								</td>
 								<td class='saludo2' style='width:15%'>
-									<input class='inpnovisibles' name='facd[]' value='".$_POST[facd][$x]."' type='text' style='width:100%; text-align:right'>
+									<input class='inpnovisibles' name='facd[]' value='".$_POST['facd'][$x]."' type='text' style='width:100%; text-align:right'>
 								</td>
 								<td>
-									<input name='id_det".$x."' id='id_det".$x."' value='".$_POST[id_det][$x]."' type='hidden' >
-									<input name='prin".$x."' id='prin".$x."' value='".$_POST[prin][$x]."' type='hidden' >
+									<input name='id_det".$x."' id='id_det".$x."' value='".$_POST['id_det'][$x]."' type='hidden' >
+									<input name='prin".$x."' id='prin".$x."' value='".$_POST['prin'][$x]."' type='hidden' >
 	                            	<input type='radio' id='radio".$x."' name='uniprin' class='defaultradio' $marcador/>
 								</td>
 								<td class='saludo2' style='width:15%'>
@@ -546,7 +539,7 @@
             	if($_POST['busqueda']=='1')
 				{
 					$sqlr1="SELECT titulo FROM ccpetbienestransportables  WHERE grupo='$_POST[cuenta]'";
- 					$row1 =mysql_fetch_row(mysql_query($sqlr1,$linkbd));
+ 					$row1 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr1));
 					
 					if($row1 != '') {
 						$_POST['ncuenta'] == $row1[0];
@@ -562,9 +555,9 @@
 				}
 
 				$sqlr="SELECT * FROM almarticulos_det  WHERE articulo='$_POST[codart]' ";
-				$res=mysql_query($sqlr,$linkbd); 
+				$res=mysqli_query($linkbd,$sqlr); 
 				$cont = 0;
-				while($row=mysql_fetch_row($res)){
+				while($row=mysqli_fetch_row($res)){
 					if($row[4]==1){
                        	echo "<script>
                        document.getElementById('radio".$cont."').checked = 'checked';

@@ -1,19 +1,19 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
 	require "comun.inc";
   	require "funciones.inc";
   	session_start();
-  	$linkbd=conectar_bd();  
-  	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+  	$linkbd=conectar_v7();  
+  	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
   	header("Cache-control: private"); // Arregla IE 6
   	date_default_timezone_set("America/Bogota");
+	titlepag();
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
   	<head>
    	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
     	<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Almacen</title>
+		<title>:: IDEAL 10 - Almacen</title>
        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -50,7 +50,6 @@
  				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}
 			}
         </script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -59,7 +58,12 @@
 			<tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("inve");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><a href="inve-grupoinv.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a href="#" onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a><a href="inve-buscagrupoinv.php" class="mgbt"><img src="imagenes/busca.png"  title="Buscar" /></a><a href="#" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
+  				<td colspan="3" class="cinta">
+					<a href="inve-grupoinv.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+					<a href="#" onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
+					<a href="inve-buscagrupoinv.php" class="mgbt"><img src="imagenes/busca.png"  title="Buscar" /></a>
+					<a href="#" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+				</td>
 			</tr>		  
 		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -70,13 +74,13 @@
         </div>
  		<form name="form2" method="post" action="inve-grupoinv.php">
         	<?php
-				if 	($_POST[oculto]=="")
+				if 	($_POST['oculto']=="")
 				{ 
 					$sqlr="SELECT MAX(CONVERT(codigo, SIGNED INTEGER)) FROM almgrupoinv";
-					$row=mysql_fetch_row(mysql_query($sqlr));
+					$row=mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
 					if ($row[0]==0){$codigob=1000;}
 					else{$codigob=$row[0]+1;}
-					$_POST[codigo]=$codigob;
+					$_POST['codigo']=$codigob;
 				}
 			?>
 	    	<table class="inicio" align="center" >
@@ -86,9 +90,9 @@
                 </tr>
                 <tr>
                     <td class="tamano01" style="width:5%;">.: Codigo:</td>
-                    <td style="width:10%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly/></td>
+                    <td style="width:10%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo']?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly/></td>
                     <td class="tamano01" style="width:10%;">.: Nombre Grupo:</td>
-                    <td><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre]?>" onKeyUp="return tabular(event,this)" style="width:95%;"/></td>
+                    <td><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre']?>" onKeyUp="return tabular(event,this)" style="width:95%;"/></td>
                 </tr>  
                 <tr>
                 	<td class="tamano01" style="width:5%;">.: Activo:</td>
@@ -104,10 +108,10 @@
                             <option value="">Seleccione ....</option>
                             <?php
                                 $sqlr="SELECT * FROM conceptoscontables WHERE modulo='5' AND tipo='AE' ORDER BY codigo";
-                                $resp = mysql_query($sqlr,$linkbd);
-                                while ($row =mysql_fetch_row($resp)) 
+                                $resp = mysqli_query($linkbd,$sqlr);
+                                while ($row =mysqli_fetch_row($resp)) 
                                 {
-                                    if($row[0]==$_POST[concent]){echo "<option value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";}
+                                    if($row[0]==$_POST['concent']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";}
                                     else {echo "<option value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";}
                                 }   
                             ?>
@@ -118,10 +122,10 @@
 			</table>
     		<input type="hidden" name="oculto" id="oculto" value="1"/>
   			<?php
-				if($_POST[oculto]=="2")
+				if($_POST['oculto']=="2")
 				{
  					$sqlr="INSERT INTO almgrupoinv (codigo,nombre,estado,concepent) VALUES ('$_POST[codigo]','$_POST[nombre]','$_POST[estado]', '$_POST[concent]')";
-					if (!mysql_query($sqlr,$linkbd)){echo"<script>despliegamodalm('visible','2',''Error no se almaceno');</script>";}	
+					if (!mysqli_query($linkbd,$sqlr)){echo"<script>despliegamodalm('visible','2',''Error no se almaceno');</script>";}	
 					else {echo"<script>despliegamodalm('visible','1','Se ha almacenado el Grupo de Inventario con Exito');</script>";}
 				}
 			?> 
