@@ -1,19 +1,20 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	$linkbd -> set_charset("utf8");
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
+	titlepag();
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
+	 	<meta http-equiv="Content-Type" content="text/html" charset="utf8"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>        
-        <title>::Spid - administraci&oacute;n</title>
+        <title>::IDEAL 10 - Administracion</title>
         <link rel="shortcut icon" href="favicon.ico"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -21,7 +22,7 @@
         <script>
 			function cargarfuncion(){document.form2.oculto.value="2";document.form2.submit();}
 		</script>
-        <?php titlepag();?>
+        
         <style type="text/css">
 			.stconsola
 			{
@@ -47,7 +48,7 @@
          	</tr>  
 		</table>
 		<form name="form2" method="post" >
-        	<?php if($_POST[oculto]==""){$_POST[oculto]="1";}?>
+        	<?php if($_POST['oculto']==""){$_POST['oculto']="1";}?>
             <table class="inicio">
                 <tr>
                     <td colspan="4" class="titulos" style='width:93%'>.:Consola SQL:.</td>
@@ -59,48 +60,48 @@
                 </tr>
                 <tr>
                     <td>
-                        <textarea class="stconsola" name="consolasql" id="consolasql" rows="0" cols="0" ><?php echo $_POST[consolasql];?></textarea><br/>
+                        <textarea class="stconsola" name="consolasql" id="consolasql" rows="0" cols="0" ><?php echo $_POST['consolasql'];?></textarea><br/>
                         <button type="button" onClick="cargarfuncion();">Ejecutar SQL</button>
-                        <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto];?>">
+                        <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto'];?>">
                     </td>
                     <td>
-                         <textarea class="stconsola" name="cresultados" id="cresultados" rows="0" cols="0" readonly><?php echo $_POST[cresultados];?></textarea><br/>
+                         <textarea class="stconsola" name="cresultados" id="cresultados" rows="0" cols="0" readonly><?php echo $_POST['cresultados'];?></textarea><br/>
                          <input style="visibility:hidden;">
                     </td>
                 </tr>
             </table>
             <?php
-				if($_POST[oculto]=="2")
+				if($_POST['oculto']=="2")
 				{
 					$no_permitidas= array ("'",'"',"`");
 					$permitidas= array ("\'","\"","\`");
-					$sentenciasql=explode(";", $_POST[consolasql]);
+					$sentenciasql=explode(";", $_POST['consolasql']);
 					$numsentencias=count($sentenciasql)-1;
 					for($xp=0;$xp<$numsentencias;$xp++) 
 					{
 						$sqlr=$sentenciasql[$xp];
 						$sqlr2=str_replace($no_permitidas, $permitidas ,$sqlr);
-						if(!mysql_query($sqlr,$linkbd))
+						if(!mysqli_query($linkbd,$sqlr))
 						{
-							$nomerror=str_replace($no_permitidas, $permitidas ,mysql_error($linkbd));
-							$resultado="Semtencia: ".str_replace("\r\n"," ",$sqlr2)."\\nError No: ".mysql_errno($linkbd)."\\nDescripción: $nomerror\\n\\n";
+							$nomerror=str_replace($no_permitidas, $permitidas ,mysqli_error($linkbd));
+							$resultado="Semtencia: ".str_replace("\r\n"," ",$sqlr2)."\\nError No: ".mysqli_errno($linkbd)."\\nDescripciï¿½n: $nomerror\\n\\n";
 						}
 						else
 						{
 							$sentencia=explode(' ',$sqlr);
 							switch (strtolower($sentencia[0])) 
 							{
-								case "insert":	$condescrip="La información se agregó correctamente a la tabla";break;
-								case "create":	if(strtolower($sentencia[1])=="table"){$condescrip="La tabla se creó correctamente";}	
-												else{$condescrip="La base de datos se creó correctamente";}break;
-								case "update":	$condescrip="La información se actualizo correctamente a la tabla";break;
-								case "select":	$resp = mysql_query($sqlr,$linkbd);
-												$numlineas=mysql_num_rows($resp);
-												if($numlineas==0){$condescrip="No se encontraron resultados en la búsqueda";}
+								case "insert":	$condescrip="La informaciï¿½n se agregï¿½ correctamente a la tabla";break;
+								case "create":	if(strtolower($sentencia[1])=="table"){$condescrip="La tabla se creï¿½ correctamente";}	
+												else{$condescrip="La base de datos se creï¿½ correctamente";}break;
+								case "update":	$condescrip="La informaciï¿½n se actualizo correctamente a la tabla";break;
+								case "select":	$resp = mysqli_query($linkbd,$sqlr);
+												$numlineas=mysqli_num_rows($resp);
+												if($numlineas==0){$condescrip="No se encontraron resultados en la bï¿½squeda";}
 												elseif($numlineas==1){}
 												else{}
 							}
-							$resultado="Semtencia: ".str_replace("\r\n"," ",$sqlr2)."\\nDescripción: $condescrip\\n\\n";
+							$resultado="Semtencia: ".str_replace("\r\n"," ",$sqlr2)."\\nDescripciï¿½n: $condescrip\\n\\n";
 						}
 						echo"
 						<script>

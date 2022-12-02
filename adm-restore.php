@@ -1,20 +1,21 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
+	$linkbd = conectar_v7();	
 	$datin=datosiniciales();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
+	titlepag();
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Administracion</title>
+		<title>:: IDEAL 10 - Administracion</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
@@ -73,8 +74,8 @@
 				else{despliegamodalm('visible','4','Desea Desactivar el Sistema','3');}
 			}
 		</script>
-		<?php titlepag();?>
 	</head>
+
 	<body>
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
@@ -94,26 +95,26 @@
     	<form name="form2" method="post" enctype="multipart/form-data">
          <?php
 			//*****************************************************************
-			if($_POST[cambioestado]!="")
+			if($_POST['cambioestado']!="")
 			{
-				if($_POST[cambioestado]=="1")
+				if($_POST['cambioestado']=="1")
 				{
-					$sqlr="UPDATE dominios SET valor_inicial='N', descripcion_valor='".$_SESSION[cedulausu]."' WHERE  nombre_dominio='ESTADO_BACKUP'";
-					mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
+					$sqlr="UPDATE dominios SET valor_inicial='N', descripcion_valor='".$_SESSION['cedulausu']."' WHERE  nombre_dominio='ESTADO_BACKUP'";
+					mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
 				}
 				else 
 				{
-					$sqlr="UPDATE dominios SET valor_inicial='S', descripcion_valor='".$_SESSION[cedulausu]."' WHERE  nombre_dominio='ESTADO_BACKUP'";
-					mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
+					$sqlr="UPDATE dominios SET valor_inicial='S', descripcion_valor='".$_SESSION['cedulausu']."' WHERE  nombre_dominio='ESTADO_BACKUP'";
+					mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
 				}
-				$_POST[cambioestado]="";
+				$_POST['cambioestado']="";
 			}
 			//*****************************************************************
-			if($_POST[nocambioestado]!="")
+			if($_POST['nocambioestado']!="")
 			{
-				if($_POST[nocambioestado]=="1"){$_POST[lswitch]=1;}
-				else {$_POST[lswitch]=0;}
-				$_POST[nocambioestado]="";
+				if($_POST['nocambioestado']=="1"){$_POST['lswitch']=1;}
+				else {$_POST['lswitch']=0;}
+				$_POST['nocambioestado']="";
 			}
 		?>
     		<table width="40%" class="inicio" >
@@ -125,27 +126,27 @@
                 	<td class="saludo1" style='width:16%'>::Estado del Servidor:</td>
                    	<?php
 						$sqlr="SELECT valor_inicial FROM dominios WHERE nombre_dominio='ESTADO_BACKUP'";
-						$row =mysql_fetch_row(mysql_query($sqlr,$linkbd));
-						if($row[0]=='N'){$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";$_POST[lswitch]=0;}
-						else {$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";$_POST[lswitch]=1;}
-						echo"<td><input type='range' name='lswitch' value='".$_POST[lswitch]."' min ='0' max='1' step ='1' style='background:$coloracti; width:10.7%' onChange='cambioswitch(\"".$_POST[lswitch]."\")' /><img $imgsem style='width:20px'/></td>"
+						$row =mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+						if($row[0]=='N'){$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";$_POST['lswitch']=0;}
+						else {$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";$_POST['lswitch']=1;}
+						echo"<td><input type='range' name='lswitch' value='".$_POST['lswitch']."' min ='0' max='1' step ='1' style='background:$coloracti; width:10.7%' onChange='cambioswitch(\"".$_POST['lswitch']."\")' /><img $imgsem style='width:20px'/></td>"
 					?>
              	</tr>
       		<tr>
         		<td style='width:16%' class="saludo1">:: Cargar Copia de Seguridad:</td>
-         		<td><input type="text" name="nomarch" id="nomarch"  style="width:100%" value="<?php echo $_POST[nomarch]?>" readonly></td>
+         		<td><input type="text" name="nomarch" id="nomarch"  style="width:100%" value="<?php echo $_POST['nomarch']?>" readonly></td>
         		<td>
             		<div class='upload'> 
                 		<a href="#"><input type="file" name="plantillaad" usemap="" onChange="document.getElementById('cargaci1').style.display='block';document.form2.submit();" accept=".sql"/><img src='imagenes/attach.png'  title='Cargar Documento'/></a>
            			</div>
               	</td>
-                <td style="width%:4"><div id="cargaci1"  style="display:none"><img  src='imagenes/cargacirculara.gif' style="width:26px" /></div></td>
+                <td style="width:4%"><div id="cargaci1"  style="display:none"><img  src='imagenes/cargacirculara.gif' style="width:26px" /></div></td>
             	<td><input name="agregadoc" type="button" value="  Restaurar " onClick="restaurarcopia()"></td>
             	   
        		</tr> 
     	</table>  
-        <input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST[cambioestado];?>">
-		<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST[nocambioestado];?>">
+        <input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado'];?>">
+		<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>">
        	<input name="oculto" type="hidden" value="0"> 
 		<?php
 			if (is_uploaded_file($_FILES['plantillaad']['tmp_name'])) 
@@ -162,14 +163,14 @@
             <div id="titulog3" class='inicio' style="display:none">3. RESTAURANDO COPIA DE SEGURIDAD</div>
              <div id="imagenc3" class='inicio' style="display:none"><img  src='imagenes/barraprogreso1.gif' /></div>
 			<?php
-				if ($_POST[oculto]=='1')
+				if ($_POST['oculto']=='1')
 				{
 					$dbname = $datin[0];
 					$dbhost = $datin[1]; 
 					$dbuser = $datin[2];
 					$dbpass = $datin[3];
-  					$db = mysql_connect($dbhost, $dbuser, $dbpass) or die ("Error connecting to database.");
-					mysql_select_db($dbname, $db) or die ("Couldn't select the database.");
+  					$db = mysqli_connect($dbhost, $dbuser, $dbpass) or die ("Error connecting to database.");
+					mysqli_select_db($dbname, $db) or die ("Couldn't select the database.");
 					$date = date("Ymd-His", time());
 					$backupFile = 'backups/dbBackup-'.$dbname.'-'.$date.'.sql';
 					$outputDir = 'backups';
@@ -177,13 +178,13 @@
 					$nombrearchivo = 'dbBackup-'.$dbname.'-'.$date.'.sql';
 					$command = "$mysqldumppath --opt --triggers -h $dbhost -u$dbuser -p$dbpass $dbname > $backupFile";
 					$sql = "show tables from ".$dbname."";
-					$resc=mysql_query($sql,$linkbd);
-					$rowc=mysql_num_rows($resc);
+					$resc=mysqli_query($linkbd,$sql);
+					$rowc=mysqli_num_rows($resc);
 					$valortotal=$rowc;
 					$i=0;
 					echo"<script> document.getElementById('titulog1').style.display='block'; document.getElementById('imagenc1').style.display='block';</script>";
 					flush();ob_flush();usleep(500);
-					while($rowc=mysql_fetch_row($resc))
+					while($rowc=mysqli_fetch_row($resc))
 					{$i+=1;$porcentaje = $i * 100 / $valortotal;  } 
 					echo"<script>document.getElementById('imagenc1').innerHTML=\"Archivo Generado Con Exito <img src='imagenes/confirm.png'>\"; document.getElementById('titulog2').style.display='block';document.getElementById('imagenc2').style.display='block';</script>";
 					flush();ob_flush();usleep(500);
@@ -194,7 +195,7 @@
     				else {echo "<div class='inicio'>Copia de Seguridad Resultado: <img src='imagenes/alert.png'></div>";};
 					echo"<script> document.getElementById('titulog3').style.display='block'; document.getElementById('imagenc3').style.display='block';</script>";
      				flush();ob_flush();usleep(500);
-					$backupFile1 = 'backups/'.$_POST[nomarch].'';
+					$backupFile1 = 'backups/'.$_POST['nomarch'].'';
 					$mysqldumppath1 = '"../../mysql/bin/mysql.exe"';
 					$command1 = "$mysqldumppath1 -h $dbhost -u$dbuser -p$dbpass $dbname < $backupFile1";
 					system($command1);
@@ -205,7 +206,7 @@
 					else {
 					echo "<div class='inicio'>Error Durante la Restauraci&oacute;n <img src='imagenes/alert.png'></div>";
 					 };      
-					mysql_close($db);
+					mysqli_close($db);
 				}
 			?>
 			</div> 

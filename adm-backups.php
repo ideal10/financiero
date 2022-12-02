@@ -1,25 +1,25 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	define('basesdedatos', "C:/xampp/mysql/data");
 	include (basesdedatos. 'adm-backups.php');
 	define('googledriver', "C:/Users/USER/Google Drive");
 	include (googledriver. 'adm-backups.php');
 	//require"PHPMailer-master/PHPMailerAutoload.php";
 	session_start();
-	$linkbd=conectar_bd();	
+	$linkbd=conectar_v7();	
 	$datin=datosiniciales();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
+	titlepag();
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
     	<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Administracion</title>
+		<title>:: IDEAL - Administracion</title>
     	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
     	<script type="text/javascript" src="css/programas.js"></script>
@@ -86,7 +86,7 @@
 			}
 		</script>
 		<?php 
-			titlepag();
+			
 			function eliminarDir($carpeta)
 			{
 				$carpeta2="backups/".$carpeta;
@@ -119,26 +119,26 @@
 		<form name="form2" method="post" action="adm-backups.php">
         <?php
 			//*****************************************************************
-			if($_POST[cambioestado]!="")
+			if($_POST['cambioestado']!="")
 			{
-				if($_POST[cambioestado]=="1")
+				if($_POST['cambioestado']=="1")
 				{
-					$sqlr="UPDATE dominios SET valor_inicial='N', descripcion_valor='".$_SESSION[cedulausu]."' WHERE  nombre_dominio='ESTADO_BACKUP'";
-					mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
+					$sqlr="UPDATE dominios SET valor_inicial='N', descripcion_valor='".$_SESSION['cedulausu']."' WHERE  nombre_dominio='ESTADO_BACKUP'";
+					mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
 				}
 				else 
 				{
-					$sqlr="UPDATE dominios SET valor_inicial='S', descripcion_valor='".$_SESSION[cedulausu]."' WHERE  nombre_dominio='ESTADO_BACKUP'";
-					mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
+					$sqlr="UPDATE dominios SET valor_inicial='S', descripcion_valor='".$_SESSION['cedulausu']."' WHERE  nombre_dominio='ESTADO_BACKUP'";
+					mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
 				}
-				$_POST[cambioestado]="";
+				$_POST['cambioestado']="";
 			}
 			//*****************************************************************
-			if($_POST[nocambioestado]!="")
+			if($_POST['nocambioestado']!="")
 			{
-				if($_POST[nocambioestado]=="1"){$_POST[lswitch]=1;}
-				else {$_POST[lswitch]=0;}
-				$_POST[nocambioestado]="";
+				if($_POST['nocambioestado']=="1"){$_POST['lswitch']=1;}
+				else {$_POST['lswitch']=0;}
+				$_POST['nocambioestado']="";
 			}
 		?>
     		<table width="40%" class="inicio" >
@@ -150,10 +150,10 @@
                 	<td class="saludo1" style='width:16%'>::Estado del Servidor:</td>
                    	<?php
 						$sqlr="SELECT valor_inicial FROM dominios WHERE nombre_dominio='ESTADO_BACKUP'";
-						$row =mysql_fetch_row(mysql_query($sqlr,$linkbd));
-						if($row[0]=='N') {$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";$_POST[lswitch]=0;}
-						else {$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";$_POST[lswitch]=1;}
-						echo"<td><input type='range' name='lswitch' value='".$_POST[lswitch]."' min ='0' max='1' step ='1' style='background:$coloracti; width:6.5%' onChange='cambioswitch(\"".$_POST[lswitch]."\")' /><img $imgsem style='width:20px'/></td>"
+						$row =mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+						if($row[0]=='N') {$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";$_POST['lswitch']=0;}
+						else {$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";$_POST['lswitch']=1;}
+						echo"<td><input type='range' name='lswitch' value='".$_POST['lswitch']."' min ='0' max='1' step ='1' style='background:$coloracti; width:6.5%' onChange='cambioswitch(\"".$_POST['lswitch']."\")' /><img $imgsem style='width:20px'/></td>"
 					?>
              	</tr>
       			<tr>
@@ -164,8 +164,8 @@
                     </td>
       			</tr>
     		</table> 
-            <input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST[cambioestado];?>">
-            <input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST[nocambioestado];?>">
+            <input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado'];?>">
+            <input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>">
             <input type="hidden" name="oculto" id="oculto" value="0">
    			<div class="subpantalla" style="height:63%; width:99.6%; ">
             	<div id="titulog1" class='inicio' style="display:none">1. GENERANDO ARCHIVO</div>
@@ -177,7 +177,7 @@
     			</div>   
                 <div id="titulog2" class='inicio' style="display:none">2. ALMACENANDO ARCHIVO</div>     
 				<?php
-					if ($_POST[oculto]=='2')
+					if ($_POST['oculto']=='2')
 					{
 						$dbname = $datin[0];
 						$dbhost = $datin[1]; 
@@ -191,19 +191,19 @@
 						full_copy($source, $destination);
 						full_copy("archivos/","backups/$nombrecarpeta/archivos/");
 						full_copy("informacion/","backups/$nombrecarpeta/informacion/");
-						$db = mysql_connect($dbhost, $dbuser, $dbpass) or die ("Error connecting to database.");
-						mysql_select_db($dbname, $db) or die ("Couldn't select the database.");
+						$db = mysqli_connect($dbhost, $dbuser, $dbpass) or die ("Error connecting to database.");
+						mysqli_select_db($dbname, $db) or die ("Couldn't select the database.");
 						$date = date("Ymd-His", time());
 						$backupFile = "backups/$nombrecarpeta/$nombrecarpeta.sql";
 						$nombrearchivo = "$nombrecarpeta.sql";
 						$mysqldumppath = '"../../mysql/bin/mysqldump.exe"';
 						$command = "$mysqldumppath --default-character-set=latin1 --skip-set-charset --opt --triggers -h $dbhost -u$dbuser -p$dbpass $dbname > $backupFile";
 						$sql = "show tables from ".$dbname."";
-						$resc=mysql_query($sql,$linkbd);
-						$rowc=mysql_num_rows($resc);
+						$resc=mysqli_query($linkbd,$sql);
+						$rowc=mysqli_num_rows($resc);
 						$valortotal=$rowc;
 						$i=0;
-						while($rowc=mysql_fetch_row($resc))
+						while($rowc=mysqli_fetch_row($resc))
 						{ 
 							$i+=1;
 							$porcentaje = $i * 100 / $valortotal;  
@@ -217,31 +217,31 @@
 							echo "<div class='inicio'>Archivo Almacenado: \"".$nombrearchivo."\" <a href=".$backupFile." target='_blank' download><img src='imagenes/descargar.png' title='Descargar'/></a></div>";
 						}
 						else {echo "<div class='inicio'>Copia de Seguridad Resultado: <img src='imagenes/alert.png'></div>";}
-						mysql_close($db);
+						mysqli_close($db);
 						comprimir("backups/$nombrecarpeta/",("backups/$nombrecarpeta.zip"));
 						$direlim=googledriver."/backups/villavo/$nombrecarpeta.zip";
 						copy(("backups/$nombrecarpeta.zip"),($direlim));
 						if ($nombrecarpeta!=""){eliminarDir("$nombrecarpeta");}
 					}
-					if ($_POST[oculto]=='1')
+					if ($_POST['oculto']=='1')
 					{
 						$dbname = $datin[0];
 						$dbhost = $datin[1]; 
 						$dbuser = $datin[2];
 						$dbpass = $datin[3];
-						$db = mysql_connect($dbhost, $dbuser, $dbpass) or die ("Error connecting to database.");
-						mysql_select_db($dbname, $db) or die ("Couldn't select the database.");
+						$db = mysqli_connect($dbhost, $dbuser, $dbpass) or die ("Error connecting to database.");
+						mysqli_select_db($dbname, $db) or die ("Couldn't select the database.");
 						$date = date("Ymd-His", time());
 						$backupFile = 'backups/dbBackup-'.$dbname.'-'.$date.'.sql';
 						$nombrearchivo = 'dbBackup-'.$dbname.'-'.$date.'.sql';
 						$mysqldumppath = '"../../mysql/bin/mysqldump.exe"';
 						$command = "$mysqldumppath --default-character-set=latin1 --skip-set-charset --opt --triggers -h $dbhost -u$dbuser -p$dbpass $dbname > $backupFile";
 						$sql = "show tables from ".$dbname."";
-						$resc=mysql_query($sql,$linkbd);
-						$rowc=mysql_num_rows($resc);
+						$resc=mysqli_query($linkbd,$sql);
+						$rowc=mysqli_num_rows($resc);
 						$valortotal=$rowc;
 						$i=0;
-						while($rowc=mysql_fetch_row($resc))
+						while($rowc=mysqli_fetch_row($resc))
 						{ 
 							$i+=1;
 							$porcentaje = $i * 100 / $valortotal;  
@@ -258,27 +258,27 @@
 							/*
 							$mail = new PHPMailer;// Crear una nueva instancia PHPMailer
 							$mail->isSMTP();// Indicar PHPMailer utilizar SMTP
-							// Habilitar depuración SMTP
-							// 0 = apagado (para uso en producción)
+							// Habilitar depuraciï¿½n SMTP
+							// 0 = apagado (para uso en producciï¿½n)
 							// 1 = mensajes del cliente
 							// 2 = cliente y servidor de mensajes
 							$mail->SMTPDebug = 3;
-							$mail->Debugoutput = 'html';// Obtener la salida de depuración de usar HTML
+							$mail->Debugoutput = 'html';// Obtener la salida de depuraciï¿½n de usar HTML
 							$mail->Host = 'smtp.gmail.com';// Establecer el nombre de host del servidor de correo
 							// utilizar
 							// $ Mail-> Host = gethostbyname ( 'smtp.gmail.com');
-							// Si la red no admite SMTP a través de IPv6
-							$mail->Port = 587;// Establecer el número de puerto SMTP - 587 para TLS autenticado, también conocido como presentación RFC4409 SMTP
-							$mail->SMTPSecure = 'tls';// Establecer el sistema de encriptación de usar - SSL (en desuso) o TLS
-							$mail->SMTPAuth = true;// Si se debe usar la autenticación SMTP
-							$mail->Username = "soportespid@gmail.com";// Nombre de usuario a utilizar para la autenticación SMTP - introduzca la dirección de correo electrónico completa de Gmail
-							$mail->Password = "ENERO123";// Contraseña a utilizar para la autenticación SMTP
+							// Si la red no admite SMTP a travï¿½s de IPv6
+							$mail->Port = 587;// Establecer el nï¿½mero de puerto SMTP - 587 para TLS autenticado, tambiï¿½n conocido como presentaciï¿½n RFC4409 SMTP
+							$mail->SMTPSecure = 'tls';// Establecer el sistema de encriptaciï¿½n de usar - SSL (en desuso) o TLS
+							$mail->SMTPAuth = true;// Si se debe usar la autenticaciï¿½n SMTP
+							$mail->Username = "soportespid@gmail.com";// Nombre de usuario a utilizar para la autenticaciï¿½n SMTP - introduzca la direcciï¿½n de correo electrï¿½nico completa de Gmail
+							$mail->Password = "ENERO123";// Contraseï¿½a a utilizar para la autenticaciï¿½n SMTP
 							$mail->setFrom('soportespid@gmail.com', 'First Last');// Set que se va a enviar el mensaje de
-							$mail->addReplyTo('soportespid@gmail.com', 'First Last');// Establecer una alternativa dirección de respuesta
+							$mail->addReplyTo('soportespid@gmail.com', 'First Last');// Establecer una alternativa direcciï¿½n de respuesta
 							$mail->addAddress('horacioandresferreirarojas@gmail.com', 'John Doe');// Set que se va a enviar al mensaje
-							$mail->Subject = 'PHPMailer GMail SMTP test';// Establecer la línea de asunto
-							// Lea un cuerpo de mensaje HTML desde un archivo externo, convertir las imágenes referenciadas a incrustado,
-							//$mail->msgHTML(file_get_contents('contents.html'), dirname(__FILE__));// Convertir HTML en un cuerpo alternativo de texto sin formato básico
+							$mail->Subject = 'PHPMailer GMail SMTP test';// Establecer la lï¿½nea de asunto
+							// Lea un cuerpo de mensaje HTML desde un archivo externo, convertir las imï¿½genes referenciadas a incrustado,
+							//$mail->msgHTML(file_get_contents('contents.html'), dirname(__FILE__));// Convertir HTML en un cuerpo alternativo de texto sin formato bï¿½sico
 							//$mail->AltBody = 'plano texto mirar';// Sustituir el cuerpo de texto plano con una creada manualmente
 							$mail->Body = 'plano texto mirar';
 							$mail->addAttachment('imagenes/useradd03.png');// Adjuntar un archivo de imagen
@@ -303,7 +303,7 @@
 							//<a href='backups/db-backup-".$dbname."-".date("Ymd-His", time()).".sql' target='_blank'>".$outputDir."</a>
 						}
 						else {echo "<div class='inicio'>Copia de Seguridad Resultado: <img src='imagenes/alert.png'></div>";}
-						mysql_close($db);
+						mysqli_close($db);
 					}
 				?> 
 			</div> 

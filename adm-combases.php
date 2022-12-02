@@ -1,13 +1,12 @@
-<?php //V 1000 12/12/16 ?> 
-<!--V 1.0 24/02/2015-->
 <?php
-	require"comun.inc";
-	require"funciones.inc";
-	sesion();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	require "comun.inc";
+	require "funciones.inc";
+	session_start();
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
+    titlepag();
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -15,7 +14,7 @@
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
         <meta http-equiv="expira" content="no-cache">
-		<title>:: Spid - Administracion</title>
+		<title>:: IDEAL 10 - Administracion</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
@@ -34,7 +33,7 @@
 			}	
 		</script>
 		<?php 
-			titlepag();
+			
 			$lista_bd = mysql_list_dbs($linkbd);
 			$xx=0;
 			while ($fbases = mysql_fetch_object($lista_bd)) 
@@ -324,7 +323,7 @@
              		<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?> >
          			<label for="tab-2">Campos Inconsistentes</label>
            			<div class="content" style="overflow:hidden;">
-               			<!--Respuestas Comparación--> 
+               			<!--Respuestas Comparaciï¿½n--> 
                 		<div class="subpantallap"  style="height:98%; width:99.5%; overflow-x:hidden; margin-left:3">
                 			<table class="inicio">
                                 <tr class="titulos">
