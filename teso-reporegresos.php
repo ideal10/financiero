@@ -305,10 +305,10 @@ $iter2='saludo2';
 		<td ><input type='hidden' name='fechas[]' value='$row[3]'>$row[3]
 	  </td>
 	  <td >
-		<input type='hidden' name='cheques[]' value='$row[14]'>$row[14]
+		<input type='hidden' name='forma_pago[]' value='$row[10]'>$row[10]
 	  </td>
 	  <td >
-		<input type='hidden' name='forma_pago[]' value='$row[10]'>$row[10]
+		<input type='hidden' name='cheques[]' value='$row[14]'>$row[14]
 	  </td>
 	  <td align='right' >
 		<input type='hidden' name='valoresb[]' value='$row[5]'>".number_format($row[5],2)."
