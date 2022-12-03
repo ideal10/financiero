@@ -17,7 +17,9 @@
 	<head>
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
@@ -1915,9 +1917,9 @@
 										$row =mysqli_fetch_row($resp);
 										if ($concepegre == '') {$concepegre="Nomina $_POST[orden] Mes $row[3] Vigencia $row[7]";}
 										echo"
-		 									<script>
-		 										document.form2.tercero.value='".$_POST['dcuentas'][$jp]."';
-		  										document.form2.ntercero.value='".$_POST['dncuentas'][$jp]."';
+											<script>
+												document.form2.tercero.value='".$_POST['dcuentas'][$jp]."';
+												document.form2.ntercero.value='".$_POST['dncuentas'][$jp]."';
 												document.form2.concepto.value='$concepegre';
 											</script>";
 										
