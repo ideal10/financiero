@@ -9,6 +9,8 @@
 
     $out = array('error' => false);
 
+    $maxVersion = ultimaVersionGastosCCPET();
+
     $action = "show";
 
     if(isset($_GET['action'])){
@@ -54,7 +56,7 @@
                     array_push($det, $row['tercero']);
                     array_push($det, buscatercero($row['tercero']));
                     array_push($det, $row_det['cuenta']);
-                    array_push($det, buscacuentaccpetgastos($row_det['cuenta']));
+                    array_push($det, buscacuentaccpetgastos($row_det['cuenta'], $maxVersion));
                     array_push($det, $row_det['fuente']);
                     array_push($det, buscafuenteccpet($row_det['fuente']));
                     array_push($det, $row_det['productoservicio']);
