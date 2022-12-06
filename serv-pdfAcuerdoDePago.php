@@ -14,16 +14,16 @@ class PDF extends FPDF
 //Cabecera de página
 function Header()
 {	
-$linkbd=conectar_bd();
+$linkbd=conectar_v7();
 $sqlr="select *from configbasica where estado='S'";
 //echo $sqlr;
-$res=mysql_query($sqlr,$linkbd);
-while($row=mysql_fetch_row($res))
+$res=mysqli_query($linkbd,$sqlr);
+while($row=mysqli_fetch_row($res))
  {
   $nit=$row[0];
   $rs=$row[1];
  }
-if ($_POST[estadoc]=='ANULADO'){
+if ($_POST['estadoc']=='ANULADO'){
 		   $this->Image('imagenes/anulado.jpg',50,15,100,40);
 	}
    //Parte Izquierda
