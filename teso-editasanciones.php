@@ -253,7 +253,7 @@
 			</table>
 			<?php
 				//**** busca cuenta
-				if($_POST[bc]!=''){
+				if($_POST['bc']!=''){
 					$nresul=buscacuenta($_POST['cuenta']);
 					if($nresul!=''){
 						$_POST['ncuenta']=$nresul;
