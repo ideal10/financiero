@@ -1,31 +1,23 @@
 <?php
-	ini_set('max_execution_time',3600);
-	require"comun.inc";
-	require"funciones.inc";
-	require"validaciones.inc";
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
+	require "comun.inc";
+	require "funciones.inc";
+	require "validaciones.inc";
 
 	session_start();
-	//$linkbd=conectar_bd();	
-
 	$linkbd_v7 = conectar_v7();
+	$linkbd_v7 -> set_charset("utf8");
 
-	$linkbd_concejo_v7 = conectar_concejo_V7();
-
-	$linkbd_personeria_v7 = conectar_personeria_V7();
-
-	$linkbd_servicios_v7 = conectar_servicios_V7();
-
-	$linkbd_regalias_v7 = conectar_regalias_V7();
-
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: Spid - Contabilidad</title>
 		<link href="css/css2.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
@@ -81,7 +73,6 @@
 				}	
 			}
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -231,11 +222,11 @@
 					$mes2=substr($_POST['periodo'],3,2);
 					$_POST['fecha']='01'.'/'.$mes1.'/'.$_POST['vigencias'];
 					$_POST['fecha2']=intval(date("t",$mes2)).'/'.$mes2.'/'.$_POST['vigencias'];
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 					$fechaf1=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'],$fecha);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'], $fecha);
 					$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 					$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 					$fechafa2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
 					$f1=$fechafa2;
@@ -280,6 +271,12 @@
 						";
 					
 					//$linkbd=conectar_bd();
+					$bases = [];
+					$sqlrBases = "SELECT base FROM redglobal";
+					$resBases = mysqli_query($linkbd_v7, $sqlrBases);
+					while($rowBases = mysqli_fetch_row($resBases)){
+						array_push($bases, $rowBases[0]);
+					}
 					$tam=$niveles[$_POST['nivel']-1];
 					$crit1=" and left(cuenta,$tam)>='".$_POST['cuenta1']."' and left(cuenta,$tam)<='".$_POST['cuenta2']."'";
 					$sqlr2="select distinct cuenta from cuentasaldos where trimestre='$trimchip' and vigencia='$vigchip' order by cuenta ";
@@ -317,6 +314,18 @@
 					AND comprobante_det.centrocosto like '%$_POST[cc]%'
 					GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 					ORDER BY comprobante_det.cuenta";
+
+					foreach($bases as $base){
+
+						$linkmulti = conectar_Multi($base);
+						$linkmulti -> set_charset("utf8");
+						$res = mysqli_query($linkmulti, $sqlr3);
+						while ($row =mysqli_fetch_row($res)){
+							$pctasb["$row[0]"][0]=$row[0];
+							$pctasb["$row[0]"][2]+=$row[1];
+							$pctasb["$row[0]"][3]+=$row[2];
+						}
+					}
 					//$res=mysql_query($sqlr3,$linkbd);
 					// echo $sqlr3; 
 					/*while ($row =mysql_fetch_row($res)) 
@@ -328,7 +337,7 @@
 					}*/
 
 					//centrtal
-					$res = mysqli_query($linkbd_v7, $sqlr3);
+					/* $res = mysqli_query($linkbd_v7, $sqlr3);
 					while ($row =mysqli_fetch_row($res)) 
 					{
 						$pctasb["$row[0]"][0]=$row[0];
@@ -375,7 +384,7 @@
 						$pctasb["$row[0]"][2]+=$row[1];
 						$pctasb["$row[0]"][3]+=$row[2];
 						$pctasb["$row[0]"][4]+=$row[3];
-					}
+					} */
 
 					//**** SALDO INICIAL ***
 					$sqlr3="SELECT DISTINCT
@@ -394,6 +403,17 @@
 					AND comprobante_det.centrocosto like '%$_POST[cc]%'
 					GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 					ORDER BY comprobante_det.cuenta";
+
+					foreach($bases as $base){
+
+						$linkmulti = conectar_Multi($base);
+						$linkmulti -> set_charset("utf8");
+						$res = mysqli_query($linkmulti, $sqlr3);
+						while ($row =mysqli_fetch_row($res)){
+							$pctasb["$row[0]"][0]=$row[0];
+							$pctasb["$row[0]"][1]+=$row[1];
+						}
+					}
 					
 					/*$res=mysql_query($sqlr3,$linkbd);
 					while ($row =mysql_fetch_row($res)) 
@@ -404,7 +424,7 @@
 					}*/
 
 					//centrtal
-					$res = mysqli_query($linkbd_v7, $sqlr3);
+					/* $res = mysqli_query($linkbd_v7, $sqlr3);
 					while ($row =mysqli_fetch_row($res)) 
 					{
 						$pctasb["$row[0]"][0]=$row[0];
@@ -442,7 +462,7 @@
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][1]+=$row[1];
 						$pctasb["$row[0]"][4]=$row[2];
-					}
+					} */
 
 
 					//*******MOVIMIENTOS PREVIOS PERIODO
@@ -472,6 +492,17 @@
 						AND comprobante_det.centrocosto like '%$_POST[cc]%'
 						GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 						ORDER BY comprobante_det.cuenta";
+
+						foreach($bases as $base){
+
+							$linkmulti = conectar_Multi($base);
+							$linkmulti -> set_charset("utf8");
+							$res = mysqli_query($linkmulti, $sqlr3);
+							while ($row =mysqli_fetch_row($res)){
+								$pctasb["$row[0]"][0]=$row[0];
+								$pctasb["$row[0]"][1]+=$row[1];
+							}
+						}
 						//echo $sqlr3;
 						/*$res=mysql_query($sqlr3,$linkbd);
 						//  sort($pctasb[]);
@@ -483,7 +514,7 @@
 						} */
 
 						//centrtal
-						$res = mysqli_query($linkbd_v7, $sqlr3);
+						/* $res = mysqli_query($linkbd_v7, $sqlr3);
 						while ($row =mysqli_fetch_row($res)) 
 						{
 							$pctasb["$row[0]"][0]=$row[0];
@@ -523,7 +554,7 @@
 							$pctasb["$row[0]"][0]=$row[0];
 							$pctasb["$row[0]"][1]+=$row[1];
 							$pctasb["$row[0]"][4]=$row[2];
-						}
+						} */
 					} 
 					for ($y=0;$y<$_POST['nivel'];$y++)
 					{ 
