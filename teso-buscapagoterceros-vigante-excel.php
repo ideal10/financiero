@@ -81,10 +81,10 @@
 
 	$x = 4;
 
-	if (count($_POST[code])>0) {
-		for ($i=0; $i < count($_POST[code]); $i++) {
+	if (count($_POST['code'])>0) {
+		for ($i=0; $i < count($_POST['code']); $i++) {
 			
-			$objWorksheet->fromArray(array($_POST[code][$i],$_POST[cont][$i],$_POST[fecha][$i],$_POST[ben][$i],$_POST[num][$i]),NULL,'A'.$x);
+			$objWorksheet->fromArray(array($_POST['code'][$i],$_POST['cont'][$i],$_POST['fecha'][$i],$_POST['ben'][$i],$_POST['num'][$i]),NULL,'A'.$x);
 			$objPHPExcel->getActiveSheet()->getStyle("A$x:E$x")->applyFromArray($borders);			
 			$objPHPExcel->getActiveSheet()->getStyle('A')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
 			$objPHPExcel->getActiveSheet()->getStyle('B')->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_JUSTIFY,));

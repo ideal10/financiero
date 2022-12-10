@@ -13,7 +13,7 @@
       {
 		public function Header() 
 		{
-			if ($_POST[estado]=='R'){$this->Image('imagenes/reversado02.png',75,41.5,50,15);}
+			if ($_POST['estado']=='R'){$this->Image('imagenes/reversado02.png',75,41.5,50,15);}
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr="select *from configbasica where estado='S' ";
@@ -50,11 +50,11 @@
 			$this->SetX(60);
 			$this->Cell(111,14,"COMPROBANTE OTROS EGRESOS",0,0,'C'); 
 			$mov='';
-			if(isset($_POST[movimiento]))
+			if(isset($_POST['movimiento']))
 			{
-				if(!empty($_POST[movimiento]))
+				if(!empty($_POST['movimiento']))
 				{
-					if($_POST[movimiento]=='401'){$mov="DOCUMENTO DE REVERSION";}
+					if($_POST['movimiento']=='401'){$mov="DOCUMENTO DE REVERSION";}
 				}
 			}
 			$this->SetFont('helvetica','B',10);
@@ -192,7 +192,7 @@ $pdf->cell(91,5,''.substr(strtoupper($_POST['nbanco']),0,80),0,0,'L',1);
 $pdf->SetFont('helvetica','B',10);
 $pdf->cell(15,5,'N Cta.:',0,0,'L',1);
 $pdf->SetFont('helvetica','',10);
-$pdf->cell(58,5,''.$_POST[tcta].' '.$_POST[cb],'R',1,'L',1);
+$pdf->cell(58,5,''.$_POST['tcta'].' '.$_POST['cb'],'R',1,'L',1);
 $pdf->cell(0.2);
 $pdf->SetFillColor(245,245,245);
 $pdf->SetFont('helvetica','B',10);

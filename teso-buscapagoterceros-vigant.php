@@ -1,12 +1,12 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
+	$linkbd=conectar_v7();	
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
+	titlepag();
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -169,7 +169,7 @@
 			}
 						
 		</script>
-		<?php titlepag();
+		<?php 
 
 			$gidcta=$_GET['idpago'];
 
@@ -179,8 +179,8 @@
 					$_POST['fecha2']=$_GET['ffin'];
 				}
 			}
-			$fech1=split("/",$_POST['fechaini']);
-			$fech2=split("/",$_POST['fechafin']);
+			$fech1=str_split("/",$_POST['fechaini']);
+			$fech2=str_split("/",$_POST['fechafin']);
 			$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
 			$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
 
@@ -259,26 +259,24 @@
 					$oculto=$_POST['oculto'];
 					if($_POST['oculto']==2)
 					{
-						$linkbd=conectar_bd();	
 						$sqlr="select * from tesopagotercerosvigant where id_pago	=$_POST[var1]";
-						$resp = mysql_query($sqlr,$linkbd);
-						$row=mysql_fetch_row($resp);
+						$resp = mysqli_query($linkbd,$sqlr);
+						$row=mysqli_fetch_row($resp);
 						//********Comprobante contable en 000000000000
 						$sqlr="update comprobante_cab set estado='0' where tipo_comp='15' and numerotipo='$_POST[var1]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						/*$sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='15 $row[0]'";
 						mysql_query($sqlr,$linkbd);*/
 						
 						//******** RECIBO DE CAJA ANULAR 'N'	 
 						$sqlr="update tesopagotercerosvigant set estado='N' where id_pago=$row[0]";
-						mysql_query($sqlr,$linkbd);	  
+						mysqli_query($linkbd,$sqlr);	  
 					}
 				?>
 		
 				<?php
 					$oculto=$_POST['oculto'];
-					
-					$linkbd=conectar_bd();
+				
 
 					$crit1=" ";
 					$crit2=" ";
@@ -315,8 +313,8 @@
 					$sqlr="SELECT * FROM tesopagotercerosvigant WHERE tesopagotercerosvigant.id_pago>-1 ".$crit1.$crit2.$crit3." ORDER BY tesopagotercerosvigant.id_pago DESC";
 
 					// echo "<div><div>sqlr:".$sqlr."</div></div>";
-					$resp = mysql_query($sqlr,$linkbd);
-					$ntr = mysql_num_rows($resp);
+					$resp = mysqli_query($linkbd,$sqlr);
+					$ntr = mysqli_num_rows($resp);
 
 					$_POST['numtop']=$ntr;
 
@@ -327,7 +325,7 @@
 					if ($_POST['numres'] != "-1"){ $cond2="LIMIT $_POST[numpos], $_POST[numres]";}
 
 					$sqlr="SELECT * FROM tesopagotercerosvigant WHERE tesopagotercerosvigant.id_pago>-1 ".$crit1.$crit2.$crit3." ORDER BY tesopagotercerosvigant.id_pago DESC $cond2";
-					$resp = mysql_query($sqlr,$linkbd);
+					$resp = mysqli_query($linkbd,$sqlr);
 					
 					$numcontrol=$_POST['nummul']+1;
 					
@@ -393,7 +391,7 @@
 						</table>";
 						$nuncilumnas = 0;
 					}
-					elseif(mysql_num_rows($resp) == 0 || mysql_num_rows($resp) == '0')
+					elseif(mysqli_num_rows($resp) == 0 || mysqli_num_rows($resp) == '0')
 					{
 						echo "
 						<table class='inicio'>
@@ -405,7 +403,7 @@
 					else
 					{
 
-						while ($row =mysql_fetch_row($resp)) 
+						while ($row =mysqli_fetch_row($resp)) 
 						{
 							$ntr2 = $ntr1;
 

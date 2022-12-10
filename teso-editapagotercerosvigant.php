@@ -3,10 +3,10 @@
 	require "funciones.inc";
 	require "conversor.php";
 	session_start();
-	$linkbd=conectar_bd();
+	$linkbd=conectar_v7();
 	$linkbd_v7 = conectar_v7();
 	$linkbd_v7 -> set_charset("utf8");
-
+	titlepag();
 ?>
 <html lang="es">
 	<head>
@@ -241,7 +241,7 @@
 		<link href="css/css2.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css" rel="stylesheet" type="text/css" />
-		<?php titlepag();?>
+		
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -322,10 +322,7 @@
 						while($r = mysqli_fetch_row($res))
 						{
 							$consec=$r[0];	  
-							$fec=$r[10];
-							ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $r[10],$fecha);
-							$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];
-							$_POST['fecha']=$fechaf; 		 		  			 
+							$_POST['fecha']=date('d-m-Y',strtotime($r[10])); 		 		  			 
 							if ($r[3]!=''){
 								$_POST['tipop']="cheque";
 								$_POST['ncheque']=$r[3];		  
@@ -473,10 +470,9 @@
 									<select id="banco" name="banco"  onChange="validar()" onKeyUp="return tabular(event,this)">
 										<option value="">Seleccione....</option>
 										<?php
-										$linkbd=conectar_bd();
 										$sqlr="select tesobancosctas.estado,tesobancosctas.cuenta,tesobancosctas.ncuentaban,tesobancosctas.tipo,terceros.razonsocial,tesobancosctas.tercero from tesobancosctas,terceros where tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.estado='S' ";
-										$res=mysql_query($sqlr,$linkbd);
-										while ($row =mysql_fetch_row($res)) 
+										$res=mysqli_query($linkbd,$sqlr);
+										while ($row =mysqli_fetch_row($res)) 
 										{
 											echo "<option value=$row[1] ";
 											$i=$row[1];
@@ -535,10 +531,9 @@
 									<select id="banco" name="banco"  onChange="validar()" onKeyUp="return tabular(event,this)">
 									<option value="">Seleccione....</option>
 									<?php
-										$linkbd=conectar_bd();
 										$sqlr="select tesobancosctas.estado,tesobancosctas.cuenta,tesobancosctas.ncuentaban,tesobancosctas.tipo,terceros.razonsocial,tesobancosctas.tercero from tesobancosctas,terceros where tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.estado='S' ";
-										$res=mysql_query($sqlr,$linkbd);
-										while ($row =mysql_fetch_row($res)) 
+										$res=mysqli_query($linkbd,$sqlr);
+										while ($row =mysqli_fetch_row($res)) 
 										{
 											echo "<option value=$row[1] ";
 											$i=$row[1];
@@ -865,13 +860,13 @@
 			if($_POST['oculto']=='2')
 			{
 					
-		 		ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 				$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 				$bloq=bloqueos($_SESSION['cedulausu'],$fechaf);	
 				//echo "$bloq  ".$_POST[fecha];
 				if($bloq>=1)
 				{
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 					$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 					
 					$sqlr="delete from tesopagotercerosvigant where id_pago=$_POST[idcomp]";

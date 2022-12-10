@@ -5,7 +5,7 @@
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-
+	titlepag();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 ?>
 <html lang="es">
@@ -266,8 +266,6 @@
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css" rel="stylesheet" type="text/css" />
 		<link rel="stylesheet" href="bootstrap/fontawesome.5.11.2/css/all.css">
-
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
