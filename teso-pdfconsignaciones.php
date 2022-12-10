@@ -1,17 +1,17 @@
 <?php
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
-	require"funciones.inc";
+	require "funciones.inc";
 	date_default_timezone_set("America/Bogota");
 	session_start();
 	class MYPDF extends TCPDF 
 	{
 		public function Header() 
 		{
-			$linkbd=conectar_bd();
+			$linkbd=conectar_v7();
 			$sqlr="select *from configbasica where estado='S'";
-			$res=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($res))
+			$res=mysqli_query($linkbd,$sqlr);
+			while($row=mysqli_fetch_row($res))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -42,11 +42,11 @@
 			$this->SetX(60);
 			$this->Cell(111,14,"COMPROBANTE CONSIGNACIONES",0,0,'C'); 
 			$mov='';
-			if(isset($_POST[movimiento]))
+			if(isset($_POST['movimiento']))
 			{
-				if(!empty($_POST[movimiento]))
+				if(!empty($_POST['movimiento']))
 				{
-					if($_POST[movimiento]=='401'){$mov="DOCUMENTO DE REVERSION";}
+					if($_POST['movimiento']=='401'){$mov="DOCUMENTO DE REVERSION";}
 				}
 			}
 			$this->SetFont('helvetica','B',10);
@@ -64,13 +64,13 @@
 			$this->Cell(37.8,14,'','TL',0,'L');
 			$this->SetY(27);
 			$this->Cell(162);
-			$this->Cell(35,5,'NUMERO : '.$_POST[idcomp],0,0,'L');
+			$this->Cell(35,5,'NUMERO : '.$_POST['idcomp'],0,0,'L');
 			$this->SetY(31);
 			$this->Cell(162);
-			$this->Cell(35,5,'FECHA: '.$_POST[fecha],0,0,'L');
+			$this->Cell(35,5,'FECHA: '.$_POST['fecha'],0,0,'L');
 			$this->SetY(35);
 			$this->Cell(162);
-			$this->Cell(35,5,'VIGENCIA: '.$_POST[vigencia],0,0,'L');
+			$this->Cell(35,5,'VIGENCIA: '.$_POST['vigencia'],0,0,'L');
 			$this->SetY(27);
 			$this->Cell(50.2);
 			$this->MultiCell(105.7,4,'',0,'L');		
@@ -79,7 +79,7 @@
 			$this->RoundedRect(10, 42, 199, 15, 1,'' );
 			$this->SetY(42);
 			$this->cell(18,5,' DETALLE:',0,0,'L',0);
-			$this->multiCell(181,7,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[concepto]),0,'L',false,0,'','',true,0,false,true,0,'L',false);
+			$this->multiCell(181,7,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['concepto']),0,'L',false,0,'','',true,0,false,true,0,'L',false);
 		
 			$this->line(10.1,58,209,58);
 			$this->RoundedRect(10,59, 199, 5, 1.2,'' );
@@ -95,10 +95,10 @@
 		}
 		public function Footer() 
 		{
-			$linkbd=conectar_bd();
+			$linkbd=conectar_v7();
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
-			$resp=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($resp))
+			$resp=mysqli_query($linkbd,$sqlr);
+			while($row=mysqli_fetch_row($resp))
 			{
 				$direcc=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[0]));
 				$telefonos=$row[1];
@@ -143,15 +143,15 @@ EOD;
 	}
 	$pdf->AddPage();
 	$con=0;
-	while ($con<count($_POST[dccs]))
+	while ($con<count($_POST['dccs']))
 	{	
 		if ($con%2==0) {$pdf->SetFillColor(245,245,245);}
 		else {$pdf->SetFillColor(255,255,255);}
-		$pdf->Cell(6,4,''.$_POST[dccs][$con],0,0,'C',1);
-		$pdf->Cell(46,4,$_POST[dconsig][$con],0,0,'L',1);
-		$pdf->Cell(48,4,$_POST[dcbs][$con],0,0,'L',1);
-		$pdf->Cell(59,4,substr(''.$_POST[dnbancos][$con],0,28),0,0,'L',1);
-		$pdf->Cell(40,4,''.$_POST[dvalores][$con],0,0,'R',1);
+		$pdf->Cell(6,4,''.$_POST['dccs'][$con],0,0,'C',1);
+		$pdf->Cell(46,4,$_POST['dconsig'][$con],0,0,'L',1);
+		$pdf->Cell(48,4,$_POST['dcbs'][$con],0,0,'L',1);
+		$pdf->Cell(59,4,substr(''.$_POST['dnbancos'][$con],0,28),0,0,'L',1);
+		$pdf->Cell(40,4,''.$_POST['dvalores'][$con],0,0,'R',1);
 		$pdf->ln(4);	
 		$con=$con+1;
 	}
@@ -160,15 +160,15 @@ EOD;
 	$pdf->SetLineWidth(0.5);
 	$pdf->cell(108,5,'','T',0,'R');
 	$pdf->cell(51,5,'Total','T',0,'R');
-	$pdf->cell(40,5,''.$_POST[totalcf],'T',0,'R');
+	$pdf->cell(40,5,''.$_POST['totalcf'],'T',0,'R');
 	$pdf->ln(10);
 	$pdf->SetLineWidth(0.2);
 	$v=$pdf->gety();
 	$pdf->RoundedRect(10, $v-1, 199, 10, 1.2,'' );
-	$pdf->MultiCell(199,4,'SON: '.$_POST[letras],0,'L');
+	$pdf->MultiCell(199,4,'SON: '.$_POST['letras'],0,'L');
 	$pdf->ln(20);
 	$pdf->cell(60);
-	$pdf->Cell(80,5,'ELABORO: '.$_SESSION[usuario],'T',0,'C');
+	$pdf->Cell(80,5,'ELABORO: '.$_SESSION['usuario'],'T',0,'C');
 	$pdf->Output();
 ?> 
 

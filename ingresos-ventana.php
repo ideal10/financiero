@@ -1,6 +1,8 @@
 <?php
 require "comun.inc";
-require"funciones.inc";
+require "funciones.inc";
+titlepag();
+$linkbd=conectar_v7();
 //require "encrip.inc";
 ?>
 <!DOCTYPE >
@@ -8,7 +10,7 @@ require"funciones.inc";
 	<head>
 		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
 			<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-			<title>:: Spid</title>
+			<title>:: IDEAL 10</title>
 			<link href="css/css2.css" rel="stylesheet" type="text/css" />
 			<link href="css/css3.css" rel="stylesheet" type="text/css" />
 			<script type="text/javascript" src="css/programas.js"></script>
@@ -24,15 +26,15 @@ require"funciones.inc";
 				window.close() ;
 			} 
 		</script> 
-		<?php titlepag();?>
+		
 	</head>
 <body>
 	<form action="" method="post" enctype="multipart/form-data" name="form2">
 	<?php
-	if(!$_POST[tipo])
+	if(!$_POST['tipo'])
 	{
-		$_POST[tipo]=$_GET[ti];
-		$_POST[modulo]=$_GET[modulo];
+		$_POST['tipo']=$_GET['ti'];
+		$_POST['modulo']=$_GET['modulo'];
 	}
 	?>
 			<table  class="inicio" style="width:99.4%;">
@@ -47,28 +49,28 @@ require"funciones.inc";
 					<td class="saludo1">:: Codigo:
 					</td>
 					<td><input name="documento" type="text" id="documento" value=""> <input type="submit" name="Submit" value="Buscar" >
-					<input name="oculto" type="hidden" value="1"><input name="tipo" type="hidden" value="<?php echo $_POST[tipo]?>"><input name="modulo" type="hidden" value="<?php echo $_POST[modulo]?>"></td>
+					<input name="oculto" type="hidden" value="1"><input name="tipo" type="hidden" value="<?php echo $_POST['tipo']?>"><input name="modulo" type="hidden" value="<?php echo $_POST['modulo']?>"></td>
 				</tr>                       
 			</table> 
 			<div class="subpantalla" style="height:84.5%; width:99%; overflow-x:hidden;">
 				<?php
 				$oculto=$_POST['oculto'];
-				$linkbd=conectar_bd();
+				
 				$crit1=" ";
 				$crit2=" ";
 				if(isset($_GET['show']))
 				{
 					$crit1.="AND codigo NOT IN (01,02,03)";
 				}
-				if ($_POST[nombre]!="")
-				$crit1.=" and (tesoingresos.nombre like '%".$_POST[nombre]."%' ) ";
-				if ($_POST[documento]!="")
+				if ($_POST['nombre']!="")
+				$crit1.=" and (tesoingresos.nombre like '%".$_POST['nombre']."%' ) ";
+				if ($_POST['documento']!="")
 				$crit2=" and tesoingresos.codigo like '%$_POST[documento]%' ";
 				//sacar el consecutivo 
 				$sqlr="select *from tesoingresos where tesoingresos.estado='S'".$crit1.$crit2."  order by tesoingresos.codigo";
 				// echo "<div><div>sqlr:".$sqlr."</div></div>";
-				$resp = mysql_query($sqlr,$linkbd);
-				$ntr = mysql_num_rows($resp);
+				$resp = mysqli_query($linkbd,$sqlr);
+				$ntr = mysqli_num_rows($resp);
 				$con=1;
 				echo "<table class='inicio' align='center' width='99%'>
 						<tr>	
@@ -88,7 +90,7 @@ require"funciones.inc";
 				//echo "nr:".$nr;
 				$iter='saludo1a';
 				$iter2='saludo2';
-				while ($row =mysql_fetch_row($resp)) 
+				while ($row =mysqli_fetch_row($resp)) 
 				{
 					$ncc=$row[1];
 					echo "<tr class='$iter' onClick=\"javascript:ponprefijo('$row[0]','$ncc')\">
