@@ -5,7 +5,7 @@
 	require "funciones.inc";
 	require "funciones_nomina.inc";
 	require 'funcionesnomima.inc';
-	sesion();
+	session_start();
 	$linkbd=conectar_v7();
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
@@ -18,6 +18,7 @@
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -97,7 +98,6 @@
 				document.form2.target="";
 			}
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -133,7 +133,7 @@
 										echo "<option value='$row[0]' SELECTED>$row[0]</option>";
 										$_POST['periodo'] = $row[3];
 										$_POST['cc'] = $row[4];
-										ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $row[1],$fecha);
+										preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $row[1], $fecha);
 										$fechaf = $fecha[3]."/".$fecha[2]."/".$fecha[1];
 										$_POST['fecha'] = $fechaf;
 										$_POST['fechafi'] = $row[1];

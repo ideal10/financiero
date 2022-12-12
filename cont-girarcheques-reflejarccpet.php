@@ -1,19 +1,26 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
+
 	require "comun.inc";
 	require "funciones.inc";
 	require "conversor.php";
-	session_start();
+	require "validaciones.inc";
+
 	$linkbd_V7 = conectar_v7();
-	$linkbd_V7-> set_charset("utf8");
+	$linkbd_V7 -> set_charset("utf8");
+
+	session_start();
+    date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
 <html lang="es">
 	<head>
-		<meta charset="utf-8">
-		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -132,7 +139,6 @@
 			}
 			function funcionmensaje(){}
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -154,6 +160,7 @@
 			</tr>		  
 		</table>
 		<?php
+			$maxVersion = ultimaVersionGastosCCPET();
 			$vigencia=date('Y');
 			$vigusu=vigencia_usuarios($_SESSION['cedulausu']); 
 			$sqlr="select *from cuentapagar where estado='S' ";
@@ -308,7 +315,7 @@
 					$_POST['dcuentas'][]=$r[2];
 					$_POST['dvaloresoc'][] = $r[4];  
 					$_POST['dvalores'][] = $r[4];  
-					$_POST['dncuentas'][] = buscacuentaccpetgastos($r[2]);	 
+					$_POST['dncuentas'][] = buscacuentaccpetgastos($r[2], $maxVersion);	 
 					$_POST['dvigenciaGasto'][]=$r[12];  
 					$_POST['dseccion_presupuestal'][]=$r[15];  
 					$_POST['dtipo_gasto'][]=$r[16];  

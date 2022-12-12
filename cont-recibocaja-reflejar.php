@@ -1,14 +1,17 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
+
 	require "comun.inc";
 	require "funciones.inc";
 	require "conversor.php";
-	session_start();
+	require "validaciones.inc";
+
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	date_default_timezone_set("America/Bogota"); 
+
+	session_start();
+    date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
 <html lang=es>
@@ -547,6 +550,7 @@
 					function obtenerTipoPredio($catastral){
 						$tipo="";
 						$linkbd=conectar_bd();
+						$linkbd -> set_charset("utf8");
 						$sqlr="SELECT tipopredio FROM tesopredios WHERE cedulacatastral='$catastral'";
 						$res=mysqli_query($linkbd,$sqlr);
 						$r=mysqli_fetch_row($res);
@@ -680,7 +684,7 @@
 						for ($x=0;$x<count($_POST['dcoding']);$x++){
 							$idcta=$_POST['dcoding'][$x];
 							echo "
-							<tr class='$iter' onDblClick=\"verUltimaPos($idcta)\">
+							<tr class='$iter' onDblClick='verUltimaPos($idcta)'>
 								<td style='width:10%;'><input type='hidden' name='dcoding[]' value='".$_POST['dcoding'][$x]."'>".$_POST['dcoding'][$x]."</td>
 								<td><input type='hidden' name='dncoding[]' value='".$_POST['dncoding'][$x]."'>".$_POST['dncoding'][$x]."</td>
 								<td style='width:20%;text-align:right;'><input type='hidden' name='dvalores[]' value='".$_POST['dvalores'][$x]."' style='width:100%;'>$ ".number_format($_POST['dvalores'][$x],2,',','.')."</td>

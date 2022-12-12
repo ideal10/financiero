@@ -1,22 +1,27 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
 	require "comun.inc";
 	require "funciones.inc";
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
-	date_default_timezone_set("America/Bogota");
+    date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: IDEAL 10 - Contabilidad</title>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/programas.js"></script>
+        <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		
 		<script>
 			function guardar()
@@ -132,7 +137,6 @@
 				}
 			}
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -158,75 +162,75 @@
             </div>
         </div>
 		<?php
-   			if($_POST[oculto]=="")
+   			if($_POST['oculto']=="")
    			{ 
-				$_POST[sessionopen]=$_SESSION[vigencia];
+				$_POST['sessionopen']=$_SESSION['vigencia'];
 				$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_MILES'";
-				$res=mysql_query($sqlr,$linkbd);
-				while ($row =mysql_fetch_row($res)) 
+				$res = mysqli_query($linkbd, $sqlr);
+				while ($row = mysqli_fetch_row($res)) 
 				{
-	 				$_POST[cuentamiles]=$row[0];
-	 				$_POST[ncuentamiles]=buscacuenta($_POST[cuentamiles]);
+	 				$_POST['cuentamiles']=$row[0];
+	 				$_POST['ncuentamiles']=buscacuenta($_POST['cuentamiles']);
 				}
 				//***excedente
 				$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_EXCEDENTE'";
-				$res=mysql_query($sqlr,$linkbd);
-				while ($row =mysql_fetch_row($res)) 
+				$res=mysqli_query($linkbd, $sqlr);
+				while ($row =mysqli_fetch_row($res)) 
 				{
-				 	$_POST[cuentautilidad]=$row[0];
-				 	$_POST[ncuentautilidad]=buscacuenta($_POST[cuentautilidad]);
+				 	$_POST['cuentautilidad']=$row[0];
+				 	$_POST['ncuentautilidad']=buscacuenta($_POST['cuentautilidad']);
 				}
 				//**** deficit
 				$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_DEFICIT'";
-				$res=mysql_query($sqlr,$linkbd);
-				while ($row =mysql_fetch_row($res)) 
+				$res=mysqli_query($linkbd, $sqlr);
+				while ($row = mysqli_fetch_row($res)) 
 				{
-				 	$_POST[cuentacierredef]=$row[0];
-					$_POST[ncuentacierredef]=buscacuenta($_POST[cuentacierredef]);
+				 	$_POST['cuentacierredef']=$row[0];
+					$_POST['ncuentacierredef']=buscacuenta($_POST['cuentacierredef']);
 				}
 				//**** resultado
 				$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_CIERRE_EJERCICIO'";
-				$res=mysql_query($sqlr,$linkbd);
-				while ($row =mysql_fetch_row($res)) 
+				$res=mysqli_query($linkbd, $sqlr);
+				while ($row = mysqli_fetch_row($res)) 
 				{
-	 				$_POST[cuentacierre]=$row[0];
-	 				$_POST[ncuentacierre]=buscacuenta($_POST[cuentacierre]);
+	 				$_POST['cuentacierre']=$row[0];
+	 				$_POST['ncuentacierre']=buscacuenta($_POST['cuentacierre']);
 				}
 				//**** resultado
 				$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_EMISORA_PREDIAL'";
-				$res=mysql_query($sqlr,$linkbd);
-				while ($row =mysql_fetch_row($res)) 
+				$res=mysqli_query($linkbd, $sqlr);
+				while ($row =mysqli_fetch_row($res)) 
 				{
-	 				$_POST[cuentaemipre]=$row[0];
-	 				$_POST[ncuentaemipre]=buscacuenta($_POST[cuentaemipre]);
+	 				$_POST['cuentaemipre']=$row[0];
+	 				$_POST['ncuentaemipre']=buscacuenta($_POST['cuentaemipre']);
 				}//**** resultado
 				$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_RECEPTORA_PREDIAL'";
-				$res=mysql_query($sqlr,$linkbd);
-				while ($row =mysql_fetch_row($res)) 
+				$res=mysqli_query($linkbd, $sqlr);
+				while ($row = mysqli_fetch_row($res)) 
 				{
-	 				$_POST[cuentarecpre]=$row[0];
-	 				$_POST[ncuentarecpre]=buscacuenta($_POST[cuentarecpre]);
+	 				$_POST['cuentarecpre']=$row[0];
+	 				$_POST['ncuentarecpre']=buscacuenta($_POST['cuentarecpre']);
 				}//**** resultado
 				$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_EMISORA_BOMBERIL'";
-				$res=mysql_query($sqlr,$linkbd);
-				while ($row =mysql_fetch_row($res)) 
+				$res=mysqli_query($linkbd, $sqlr);
+				while ($row = mysqli_fetch_row($res)) 
 				{
-	 				$_POST[cuentaemibom]=$row[0];
-	 				$_POST[ncuentaemibom]=buscacuenta($_POST[cuentaemibom]);
+	 				$_POST['cuentaemibom']=$row[0];
+	 				$_POST['ncuentaemibom']=buscacuenta($_POST['cuentaemibom']);
 				}//**** resultado
 				$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_RECEPTORA_BOMBERIL'";
-				$res=mysql_query($sqlr,$linkbd);
-				while ($row =mysql_fetch_row($res)) 
+				$res=mysqli_query($linkbd, $sqlr);
+				while ($row = mysqli_fetch_row($res)) 
 				{
-	 				$_POST[cuentarecbom]=$row[0];
-					$_POST[ncuentarecbom]=buscacuenta($_POST[cuentarecbom]);
+	 				$_POST['cuentarecbom']=$row[0];
+					$_POST['ncuentarecbom']=buscacuenta($_POST['cuentarecbom']);
 				}//**** resultado
-				$_POST[oculto]="0";
+				$_POST['oculto']="0";
 			}
 		?>
     	<form name="form2" method="post" action="cont-parametroscierre.php">
         	<input type="hidden" name="valfocus" id="valfocus" value="0"/>
-            <input type="hidden" name="sessionopen" id="sessionopen" value="<?php echo $_POST[sessionopen];?>"/>
+            <input type="hidden" name="sessionopen" id="sessionopen" value="<?php echo $_POST['sessionopen'];?>"/>
     		<table class="inicio" >
       			<tr>
         			<td class="titulos" colspan="4">:: Par&aacute;metros de Cierre Ajuste Miles</td>
@@ -235,49 +239,49 @@
        			<tr>
                 	<td class="saludo1" style="width:10%;">:: Ajuste a Miles:</td><!--1-->
         			<td style="width:60%;">
-                    	<input type="text" name="cuentamiles" id="cuentamiles" value="<?php echo $_POST[cuentamiles]?>" style="width:10%;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacuentas(event,'1');" onClick="document.getElementById('cuentamiles').select();"> <a href="#" onClick="despliegamodal2('visible','1')">&nbsp;<img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a> <input type="text" id="ncuentamiles" name="ncuentamiles" value="<?php echo $_POST[ncuentamiles]?>" style="width:42%;" readonly></td>
+                    	<input type="text" name="cuentamiles" id="cuentamiles" value="<?php echo $_POST['cuentamiles']?>" style="width:10%;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacuentas(event,'1');" onClick="document.getElementById('cuentamiles').select();"> <a href="#" onClick="despliegamodal2('visible','1')">&nbsp;<img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a> <input type="text" id="ncuentamiles" name="ncuentamiles" value="<?php echo $_POST['ncuentamiles']?>" style="width:42%;" readonly></td>
         		</tr>       
      		</table>
       		<table class="inicio">  
      			<tr><td class="titulos" colspan="4">:: Par&aacute;metros de Cierre de Cuentas de Resultado</td></tr>
            		<tr>
         			<td class="saludo1" style="width:13%;">:: Cuenta Excedente Ejercicio:</td><!--2-->
-        			<td><input id="cuentautilidad" name="cuentautilidad" type="text" value="<?php echo $_POST[cuentautilidad]?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacuentas(event,'2');"  onClick="document.getElementById('cuentautilidad').select();"> <a href="#" onClick="despliegamodal2('visible','2');">&nbsp;<img src="imagenes/find02.png" style="width:20px;"align="absmiddle" border="0"></a> <input id="ncuentautilidad"  name="ncuentautilidad" type="text" value="<?php echo $_POST[ncuentautilidad]?>" size="80" readonly></td>
+        			<td><input id="cuentautilidad" name="cuentautilidad" type="text" value="<?php echo $_POST['cuentautilidad']?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacuentas(event,'2');"  onClick="document.getElementById('cuentautilidad').select();"> <a href="#" onClick="despliegamodal2('visible','2');">&nbsp;<img src="imagenes/find02.png" style="width:20px;"align="absmiddle" border="0"></a> <input id="ncuentautilidad"  name="ncuentautilidad" type="text" value="<?php echo $_POST['ncuentautilidad']?>" size="80" readonly></td>
         		</tr>           
            		<tr>
         			<td class="saludo1">:: Cuenta Deficit Ejercicio:</td><!--3-->
-        			<td><input id="cuentacierredef" name="cuentacierredef" type="text" value="<?php echo $_POST[cuentacierredef]?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacuentas(event,'3');"  onClick="document.getElementById('cuentacierredef').select();"> <a href="#" onClick="despliegamodal2('visible','3');">&nbsp;<img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a> <input id="ncuentacierredef"  name="ncuentacierredef" type="text" value="<?php echo $_POST[ncuentacierredef]?>" size="80" readonly></td>
+        			<td><input id="cuentacierredef" name="cuentacierredef" type="text" value="<?php echo $_POST['cuentacierredef']?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacuentas(event,'3');"  onClick="document.getElementById('cuentacierredef').select();"> <a href="#" onClick="despliegamodal2('visible','3');">&nbsp;<img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a> <input id="ncuentacierredef"  name="ncuentacierredef" type="text" value="<?php echo $_POST['ncuentacierredef']?>" size="80" readonly></td>
         		</tr>   
             	<tr>
         			<td class="saludo1">:: Cuenta Cierre Ejercicio:</td><!--4-->
-        			<td><input id="cuentacierre" name="cuentacierre" type="text" value="<?php echo $_POST[cuentacierre]?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacuentas(event,'4');"  onClick="document.getElementById('cuentacierre').select();"> <a href="#" onClick="despliegamodal2('visible','4');">&nbsp;<img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a> <input id="ncuentacierre"  name="ncuentacierre" type="text" value="<?php echo $_POST[ncuentacierre]?>" size="80" readonly> <input type="hidden" value="<?php echo $_POST[oculto]?>" name="oculto"></td>
+        			<td><input id="cuentacierre" name="cuentacierre" type="text" value="<?php echo $_POST['cuentacierre']?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacuentas(event,'4');"  onClick="document.getElementById('cuentacierre').select();"> <a href="#" onClick="despliegamodal2('visible','4');">&nbsp;<img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a> <input id="ncuentacierre"  name="ncuentacierre" type="text" value="<?php echo $_POST['ncuentacierre']?>" size="80" readonly> <input type="hidden" value="<?php echo $_POST['oculto']?>" name="oculto"></td>
         		</tr>   
     		</table>
       		<table class="inicio">  
      			<tr><td class="titulos" colspan="4">:: Par&aacute;metros de Cierre de Predial</td></tr>
            		<tr>
         			<td  class="saludo1" style="width:13%;">:: Cuenta Emisora Predial:</td><!--5-->
-        			<td><input id="cuentaemipre" name="cuentaemipre" type="text" value="<?php echo $_POST[cuentaemipre]?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacuentas(event,'5');"  onClick="document.getElementById('cuentaemipre').select();"><a href="#" onClick="despliegamodal2('visible','5');">&nbsp;<img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a> <input id="ncuentaemipre"  name="ncuentaemipre" type="text" value="<?php echo $_POST[ncuentaemipre]?>" size="80" readonly></td>
+        			<td><input id="cuentaemipre" name="cuentaemipre" type="text" value="<?php echo $_POST['cuentaemipre']?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacuentas(event,'5');"  onClick="document.getElementById('cuentaemipre').select();"><a href="#" onClick="despliegamodal2('visible','5');">&nbsp;<img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a> <input id="ncuentaemipre"  name="ncuentaemipre" type="text" value="<?php echo $_POST['ncuentaemipre']?>" size="80" readonly></td>
         		</tr>           
            		<tr>
         			<td  class="saludo1">:: Cuenta Receptora Predial:</td><!--6-->
-        			<td><input id="cuentarecpre" name="cuentarecpre" type="text" value="<?php echo $_POST[cuentarecpre]?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacuentas(event,'6');"  onClick="document.getElementById('cuentarecpre').select();"><a href="#" onClick="despliegamodal2('visible','6');">&nbsp;<img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a> <input id="ncuentarecpre"  name="ncuentarecpre" type="text" value="<?php echo $_POST[ncuentarecpre]?>" size="80" readonly></td>
+        			<td><input id="cuentarecpre" name="cuentarecpre" type="text" value="<?php echo $_POST['cuentarecpre']?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacuentas(event,'6');"  onClick="document.getElementById('cuentarecpre').select();"><a href="#" onClick="despliegamodal2('visible','6');">&nbsp;<img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a> <input id="ncuentarecpre"  name="ncuentarecpre" type="text" value="<?php echo $_POST['ncuentarecpre']?>" size="80" readonly></td>
         		</tr>   
             	<tr>
         			<td  class="saludo1">:: Cuenta Emisora Bomberil:</td><!--7-->
-        			<td><input id="cuentaemibom" name="cuentaemibom" type="text" value="<?php echo $_POST[cuentaemibom]?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacuentas(event,'7');"  onClick="document.getElementById('cuentaemibom').select();"><a href="#" onClick="despliegamodal2('visible','7');">&nbsp;<img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a> <input id="ncuentaemibom"  name="ncuentaemibom" type="text" value="<?php echo $_POST[ncuentaemibom]?>" size="80" readonly></td>
+        			<td><input id="cuentaemibom" name="cuentaemibom" type="text" value="<?php echo $_POST['cuentaemibom']?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacuentas(event,'7');"  onClick="document.getElementById('cuentaemibom').select();"><a href="#" onClick="despliegamodal2('visible','7');">&nbsp;<img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a> <input id="ncuentaemibom"  name="ncuentaemibom" type="text" value="<?php echo $_POST['ncuentaemibom']?>" size="80" readonly></td>
         		</tr>   
             	<tr>
        				<td  class="saludo1">:: Cuenta Receptora Bomberil:</td><!--8-->
-        			<td><input id="cuentarecbom" name="cuentarecbom" type="text" value="<?php echo $_POST[cuentarecbom]?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacuentas(event,'8');"  onClick="document.getElementById('cuentarecbom').select();"><a href="#" onClick="despliegamodal2('visible','8');">&nbsp;<img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a> <input id="ncuentarecbom"  name="ncuentarecbom" type="text" value="<?php echo $_POST[ncuentarecbom]?>" size="80" readonly></td>
+        			<td><input id="cuentarecbom" name="cuentarecbom" type="text" value="<?php echo $_POST['cuentarecbom']?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacuentas(event,'8');"  onClick="document.getElementById('cuentarecbom').select();"><a href="#" onClick="despliegamodal2('visible','8');">&nbsp;<img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a> <input id="ncuentarecbom"  name="ncuentarecbom" type="text" value="<?php echo $_POST['ncuentarecbom']?>" size="80" readonly></td>
         		</tr>   
     		</table>    
             <input type="hidden" name="bcc" id="bcc" value="">
   			<?php
-				switch($_POST[bcc])
+				switch($_POST['bcc'])
    				{ 
 					case "":	break;
-					case "1":	$nresul=buscacuenta($_POST[cuentamiles]);
+					case "1":	$nresul=buscacuenta($_POST['cuentamiles']);
 								if($nresul!='')
 								{	
 									echo "
@@ -295,7 +299,7 @@
 										despliegamodalm('visible','2','Cuenta Incorrecta');
 									</script>";
 								}break;
-					case "2":	$nresul=buscacuenta($_POST[cuentautilidad]);
+					case "2":	$nresul=buscacuenta($_POST['cuentautilidad']);
 								if($nresul!='')
 								{
 									echo "
@@ -313,7 +317,7 @@
 										despliegamodalm('visible','2','Cuenta Incorrecta');
 									</script>";
 								}break;
-					case "3":	$nresul=buscacuenta($_POST[cuentacierredef]);
+					case "3":	$nresul=buscacuenta($_POST['cuentacierredef']);
 								if($nresul!='')
 								{
 									echo "
@@ -331,7 +335,7 @@
 										despliegamodalm('visible','2','Cuenta Incorrecta');
 									</script>";
 								}break;
-					case "4":	$nresul=buscacuenta($_POST[cuentacierre]);
+					case "4":	$nresul=buscacuenta($_POST['cuentacierre']);
 								if($nresul!='')
 								{
 									echo "
@@ -349,7 +353,7 @@
 										despliegamodalm('visible','2','Cuenta Incorrecta');
 									</script>";
 								}break;
-					case "5":	$nresul=buscacuenta($_POST[cuentaemipre]);
+					case "5":	$nresul=buscacuenta($_POST['cuentaemipre']);
 								if($nresul!='')
 								{
 									echo "
@@ -367,7 +371,7 @@
 										despliegamodalm('visible','2','Cuenta Incorrecta');
 									</script>";
 								}break;
-					case "6":	$nresul=buscacuenta($_POST[cuentarecpre]);
+					case "6":	$nresul=buscacuenta($_POST['cuentarecpre']);
 								if($nresul!='')
 								{
 									echo "
@@ -385,7 +389,7 @@
 										despliegamodalm('visible','2','Cuenta Incorrecta');
 									</script>";
 								}break;
-					case "7":	$nresul=buscacuenta($_POST[cuentaemibom]);
+					case "7":	$nresul=buscacuenta($_POST['cuentaemibom']);
 								if($nresul!='')
 								{
 									echo "
@@ -403,7 +407,7 @@
 										despliegamodalm('visible','2','Cuenta Incorrecta');
 									</script>";
 								}break;
-					case "8":	$nresul=buscacuenta($_POST[cuentarecbom]);
+					case "8":	$nresul=buscacuenta($_POST['cuentarecbom']);
 								if($nresul!='')
 								{
 									echo "
@@ -422,84 +426,84 @@
 									</script>";
 								}break;
 				}
-				if($_POST[oculto]=="2")
+				if($_POST['oculto']=="2")
 				{	
 					$mencarga="";
 					$menerrores="";
 					//CUENTA MILES
 					$sqlr="delete from dominios  where nombre_dominio='CUENTA_MILES' ";
-					if(mysql_query($sqlr,$linkbd))
+					if(mysqli_query($linkbd, $sqlr))
 					{
 						$sqlr="insert into dominios (valor_inicial,valor_final,descripcion_valor,nombre_dominio,tipo,descripcion_dominio) values ('$_POST[cuentamiles]','','$_POST[ncuentamiles]','CUENTA_MILES','','Cuenta ajuste a los miles') ";
-						if (!mysql_query($sqlr,$linkbd)){$menerrores="-Cuenta Ajuste a Miles Error: ".mysql_error($linkbd)."--";}
+						if (!mysqli_query($linkbd, $sqlr)){$menerrores="-Cuenta Ajuste a Miles Error: ".mysqli_error($linkbd)."--";}
 						else{$mencarga="-Cuenta Ajuste a Miles.--";}
 					}
-					else{$menerrores="-Cuenta Ajuste a Miles Error: ".mysql_error($linkbd)."--";}
+					else{$menerrores="-Cuenta Ajuste a Miles Error: ".mysqli_error($linkbd)."--";}
 					//****excedente
 					$sqlr="delete from dominios  where nombre_dominio='CUENTA_EXCEDENTE' ";
-					if(mysql_query($sqlr,$linkbd))
+					if(mysqli_query($linkbd, $sqlr))
 					{
 						$sqlr="insert into dominios (valor_inicial,valor_final,descripcion_valor,nombre_dominio,tipo,descripcion_dominio) values ('$_POST[cuentautilidad]','','$_POST[ncuentautilidad]','CUENTA_EXCEDENTE','','Cuenta EXCEDENTE DEL EJERCICIO') ";
-						if (!mysql_query($sqlr,$linkbd)){$menerrores=$menerrores."-Cuenta Excedente Ejercicio Error: ".mysql_error($linkbd)."--";}
+						if (!mysqli_query($linkbd, $sqlr)){$menerrores=$menerrores."-Cuenta Excedente Ejercicio Error: ".mysqli_error($linkbd)."--";}
 						else{$mencarga=$mencarga."-Cuenta Excedente Ejercicio.--";}
 					}
-					else{$menerrores=$menerrores."-Cuenta Excedente Ejercicio Error: ".mysql_error($linkbd)."--";}
+					else{$menerrores=$menerrores."-Cuenta Excedente Ejercicio Error: ".mysqli_error($linkbd)."--";}
 					//****DEFICIT
 					$sqlr="delete from dominios  where nombre_dominio='CUENTA_DEFICIT' ";
-					if(mysql_query($sqlr,$linkbd))
+					if(mysqli_query($linkbd, $sqlr))
 					{
 						$sqlr="insert into dominios (valor_inicial,valor_final,descripcion_valor,nombre_dominio,tipo,descripcion_dominio) values ('$_POST[cuentacierredef]','','$_POST[ncuentacierredef]','CUENTA_DEFICIT','','Cuenta DEFICIT DEL EJERCICIO') ";
-						if (!mysql_query($sqlr,$linkbd)){$menerrores=$menerrores."-Cuenta Deficit Ejercicio Error: ".mysql_error($linkbd)."--";}
+						if (!mysqli_query($linkbd, $sqlr)){$menerrores=$menerrores."-Cuenta Deficit Ejercicio Error: ".mysqli_error($linkbd)."--";}
 						else {$mencarga=$mencarga."-Cuenta Deficit Ejercicio.--";}
 					}
-					else {$menerrores=$menerrores."-Cuenta Deficit Ejercicio Error: ".mysql_error($linkbd)."--";}
+					else {$menerrores=$menerrores."-Cuenta Deficit Ejercicio Error: ".mysqli_error($linkbd)."--";}
 					//****CIERRE DEL EJERCICIO
 					$sqlr="delete from dominios  where nombre_dominio='CUENTA_CIERRE_EJERCICIO' ";
-					if(mysql_query($sqlr,$linkbd))
+					if(mysqli_query($linkbd, $sqlr))
 					{
 						$sqlr="insert into dominios (valor_inicial,valor_final,descripcion_valor,nombre_dominio,tipo,descripcion_dominio) values ('$_POST[cuentacierre]','','$_POST[ncuentacierre]','CUENTA_CIERRE_EJERCICIO','','Cuenta CIERRE DEL EJERCICIO') ";
-						if (!mysql_query($sqlr,$linkbd)){$menerrores=$menerrores."-Cuenta Cierre Ejercicio Error: ".mysql_error($linkbd)."--";}
+						if (!mysqli_query($linkbd, $sqlr)){$menerrores=$menerrores."-Cuenta Cierre Ejercicio Error: ".mysqli_error($linkbd)."--";}
 						else {$mencarga=$mencarga."-Cuenta Cierre Ejercicio.--";}
 					}
-					else {$menerrores=$menerrores."-Cuenta Cierre Ejercicio Error: ".mysql_error($linkbd)."--";} 
+					else {$menerrores=$menerrores."-Cuenta Cierre Ejercicio Error: ".mysqli_error($linkbd)."--";} 
 					//****EMISORA PREDIAL
 					$sqlr="delete from dominios  where nombre_dominio='CUENTA_EMISORA_PREDIAL' ";
-					if(mysql_query($sqlr,$linkbd))
+					if(mysqli_query($linkbd, $sqlr))
 					{
 						$sqlr="insert into dominios (valor_inicial,valor_final,descripcion_valor,nombre_dominio,tipo,descripcion_dominio) values ('$_POST[cuentaemipre]','','$_POST[ncuentaemipre]','CUENTA_EMISORA_PREDIAL','','Cuenta EMISORA PREDIAL') ";
-						if (!mysql_query($sqlr,$linkbd)){$menerrores=$menerrores."-Cuenta Emisora Predial Error: ".mysql_error($linkbd)."--";}
+						if (!mysqli_query($linkbd, $sqlr)){$menerrores=$menerrores."-Cuenta Emisora Predial Error: ".mysqli_error($linkbd)."--";}
 						else
 						{$mencarga=$mencarga."-Cuenta Emisora Predial.--";}
 					}
-					else {$menerrores=$menerrores."-Cuenta Emisora Predial Error: ".mysql_error($linkbd)."--";}
+					else {$menerrores=$menerrores."-Cuenta Emisora Predial Error: ".mysqli_error($linkbd)."--";}
 					//****RECEPTORA PREDIAL
 					$sqlr="delete from dominios  where nombre_dominio='CUENTA_RECEPTORA_PREDIAL' ";
-					if(mysql_query($sqlr,$linkbd))
+					if(mysqli_query($linkbd, $sqlr))
 					{
 						$sqlr="insert into dominios (valor_inicial,valor_final,descripcion_valor,nombre_dominio,tipo,descripcion_dominio) values ('$_POST[cuentarecpre]','','$_POST[ncuentarecpre]','CUENTA_RECEPTORA_PREDIAL','','Cuenta RECEPTORA PREDIAL') ";
-						if (!mysql_query($sqlr,$linkbd)){$menerrores=$menerrores."-Cuenta Receptora Predial Error: ".mysql_error($linkbd)."--";}
+						if (!mysqli_query($linkbd, $sqlr)){$menerrores=$menerrores."-Cuenta Receptora Predial Error: ".mysqli_error($linkbd)."--";}
 						else {$mencarga=$mencarga."-Cuenta Receptora Predial.--";}
 					}
-					else {$menerrores=$menerrores."-Cuenta Receptora Predial Error: ".mysql_error($linkbd)."--";}
+					else {$menerrores=$menerrores."-Cuenta Receptora Predial Error: ".mysqli_error($linkbd)."--";}
 					//**** EMISORA BOMBERIL
 					$sqlr="delete from dominios  where nombre_dominio='CUENTA_EMISORA_BOMBERIL' ";
-					if(mysql_query($sqlr,$linkbd))
+					if(mysqli_query($linkbd, $sqlr))
 					{
 						$sqlr="insert into dominios (valor_inicial,valor_final,descripcion_valor,nombre_dominio,tipo,descripcion_dominio) values ('$_POST[cuentaemibom]','','$_POST[ncuentaemibom]','CUENTA_EMISORA_BOMBERIL','','Cuenta CUENTA_EMISORA_BOMBERIL') ";
-						if (!mysql_query($sqlr,$linkbd)){$menerrores=$menerrores."-Cuenta Emisora Bomberil Error: ".mysql_error($linkbd).", ";}
+						if (!mysqli_query($linkbd, $sqlr)){$menerrores=$menerrores."-Cuenta Emisora Bomberil Error: ".mysqli_error($linkbd).", ";}
 						else {$mencarga=$mencarga."-Cuenta Emisora Bomberil.--";}
 					}
-					else {$menerrores=$menerrores."-Cuenta Emisora Bomberil Error: ".mysql_error($linkbd)."--";}
+					else {$menerrores=$menerrores."-Cuenta Emisora Bomberil Error: ".mysqli_error($linkbd)."--";}
 					//****CUENTA_RECEPTORA_BOMBERIL
 					$sqlr="delete from dominios  where nombre_dominio='CUENTA_RECEPTORA_BOMBERIL' ";
-					if(mysql_query($sqlr,$linkbd))
+					if(mysqli_query($linkbd, $sqlr))
 					{
 						$sqlr="insert into dominios (valor_inicial,valor_final,descripcion_valor,nombre_dominio,tipo,descripcion_dominio) values ('$_POST[cuentarecbom]','','$_POST[ncuentarecbom]','CUENTA_RECEPTORA_BOMBERIL','','Cuenta CUENTA_RECEPTORA_BOMBERIL') ";
-						if (!mysql_query($sqlr,$linkbd)){$menerrores=$menerrores."-Cuenta Receptora Bomberil Error: ".mysql_error($linkbd)."--";}
+						if (!mysqli_query($linkbd, $sqlr)){$menerrores=$menerrores."-Cuenta Receptora Bomberil Error: ".mysqli_error($linkbd)."--";}
 						else
 						{$mencarga=$mencarga."-Cuenta Receptora Bomberil.--";}
 					}
-					else {$menerrores=$menerrores."-Cuenta Receptora Bomberil Error: ".mysql_error($linkbd)."--";}
+					else {$menerrores=$menerrores."-Cuenta Receptora Bomberil Error: ".mysqli_error($linkbd)."--";}
 					$echomensaje="Se almacenaron con exito las cuantas:--".$mencarga." No se almacenaron las Cuentas:--".$menerrores;
 					
 					echo "<script>despliegamodalm('visible','5','$echomensaje');</script>";

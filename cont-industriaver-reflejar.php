@@ -1,19 +1,26 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
-	require 'comun.inc';
-	require 'funciones.inc';
-	require 'conversor.php';
+	header("Content-Type: text/html;charset=utf8");
+
+	require "comun.inc";
+	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_bd();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	date_default_timezone_set("America/Bogota"); 
+	date_default_timezone_set("America/Bogota");
 ?>
-<html xmlns="http://www.w3.org/1999/xhtml">
+<!DOCTYPE >
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9" />
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -86,7 +93,6 @@
 				document.form2.submit();
 			}
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -108,13 +114,13 @@
 			</tr>
 		</table>
 		<?php
-			$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
+			$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 			$vigencia=$vigusu;
 			$sqlr="SELECT * FROM admbloqueoanio";
-			$res=mysql_query($sqlr,$linkbd);
+			$res=mysqli_query($linkbd, $sqlr);
 			$_POST['anio']=array();
 			$_POST['bloqueo']=array();
-			while ($row =mysql_fetch_row($res))
+			while ($row =mysqli_fetch_row($res))
 			{
 				$_POST['anio'][]=$row[0];
 				$_POST['bloqueo'][]=$row[1];
@@ -124,17 +130,17 @@
 			if($_POST['oculto']=="")
 			{
 				$sqlr="SELECT tmindustria,desindustria,desavisos,desbomberil,intindustria,intavisos,intbomberil FROM tesoparametros";
-				$res=mysql_query($sqlr,$linkbd);
-				while ($row =mysql_fetch_row($res))
+				$res=mysqli_query($linkbd, $sqlr);
+				while ($row =mysqli_fetch_row($res))
 				{
 					$_POST['salariomin']=$row[0];
 					$_POST['descunidos']="$row[1]$row[2]$row[3]";
 					$_POST['intecunidos']="$row[4]$row[5]$row[6]";
 				}
 				$sqlr="SELECT max(id_industria) FROM tesoindustria ";
-				$res=mysql_query($sqlr,$linkbd);
+				$res=mysqli_query($linkbd, $sqlr);
 				$consec=0;
-				$r=mysql_fetch_row($res);
+				$r=mysqli_fetch_row($res);
 				$_POST['maximo']=$r[0];
 				if ($_POST['codrec']!="" || $_GET['consecutivo']!="")
 				{
@@ -142,17 +148,17 @@
 					else{$sqlr="SELECT * FROM tesoindustria WHERE id_industria='".$_GET['consecutivo']."'";}
 				}
 				else{$sqlr="SELECT max(id_industria) FROM tesoindustria";}
-				$res=mysql_query($sqlr,$linkbd);
-				$r=mysql_fetch_row($res);
+				$res=mysqli_query($linkbd, $sqlr);
+				$r=mysqli_fetch_row($res);
 				$_POST['idcomp']=$r[0];
 				$_POST['ncomp']=$r[0];
 				$check1="checked";
 				$_POST['valor']=0;
 			}
 			$sqlr="SELECT * FROM tesoindustria WHERE id_industria='".$_POST['idcomp']."'";
-			$res=mysql_query($sqlr,$linkbd);
+			$res=mysqli_query($linkbd, $sqlr);
 			$consec=0;
-			while($r=mysql_fetch_row($res))
+			while($r=mysqli_fetch_row($res))
 			{
 				$_POST['vigencia']=$r[2];
 				$_POST['fecha']=$r[1];
@@ -165,9 +171,9 @@
 				if($r[7]=='P'){$_POST['estadoc']="PAGO";}	
 				if($r[7]=='S'){$_POST['estadoc']="ACTIVO";}
 				$sqlr="select * from tesoindustria_det where id_industria='".$_POST['idcomp']."'";
-				$res2=mysql_query($sqlr,$linkbd);
-				while($r2=mysql_fetch_row($res2))
-				{	
+				$res2=mysqli_query($linkbd, $sqlr);
+				while($r2=mysqli_fetch_row($res2))
+				{
 					$_POST['industria']=$r2[1];
 					$_POST['avisos']=$r2[2];
 					$_POST['sanciones']=$r2[5];
@@ -335,8 +341,8 @@
 							$sqlr="SELECT * FROM tesoindustria_ciiu WHERE id_industria='".$_POST['idcomp']."'";
 							$iter='saludo1a';
 							$iter2='saludo2';
-							$res=mysql_query($sqlr,$linkbd);
-							while($row=mysql_fetch_row($res))
+							$res=mysqli_query($linkbd, $sqlr);
+							while($row=mysqli_fetch_row($res))
 							{
 								$nomciiu=buscacodigociiu($row[1]);
 								echo "<tr class='$iter'>
@@ -501,9 +507,9 @@
 			<?php
 				if(@$_POST['oculto']=='2')
 				{
- 					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 					$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-					$anioact=split("-", $_POST['fecha']);
+					$anioact=explode("-", $_POST['fecha']);
 					$_POST['anioact']=$anioact[0];
 					for($x=0;$x<count($_POST['anio']);$x++)
 					{
@@ -519,9 +525,9 @@
 						if (@$_POST['estadoc']=='ANULADO')
 						{
 							$sqlr="update comprobante_cab set estado=0 where tipo_comp=3 and numerotipo='".$_POST['idcomp']."'";
-							mysql_query($sqlr,$linkbd);
+							mysqli_query($linkbd, $sqlr);
 							$sqlr="update comprobante_det set valcredito=0, valcredito=0 where tipo_comp=3 and numerotipo='".$_POST['idcomp']."'";
-							mysql_query($sqlr,$linkbd);
+							mysqli_query($linkbd, $sqlr);
 						}
 						else
 						{
@@ -576,7 +582,7 @@
 								$desindustriant=$_POST['industria']-$_POST['antivigant'];
 								if ($desindustriant<0)
 								{
-									$desindustriant=$_POST[industria];
+									$desindustriant=$_POST['industria'];
 									$desavisosant=$desindustriant+$_POST['avisos']-$_POST['antivigant'];
 									if($desavisosant<0)
 									{
@@ -590,9 +596,9 @@
 								else {$desindustriant=$_POST['antivigant'];}
 							}
 							$sqlr="update comprobante_cab set estado=1 where tipo_comp=3 and numerotipo='".$_POST['idcomp']."'";
-							mysql_query($sqlr,$linkbd);
+							mysqli_query($linkbd, $sqlr);
 							$sqlr="delete from comprobante_det where id_comp='3 ".$_POST['idcomp']."'";
-							mysql_query($sqlr,$linkbd);
+							mysqli_query($linkbd, $sqlr);
 			 				$nter=buscatercero($_POST['tercero']);
 							if((float)$_POST['intereses']>0)
 							{
@@ -614,8 +620,8 @@
 							//*******************DETALLE DEL COMPROBANTE CONTABLE *****************************
 			 				//*************BUSCAR EL CONCEPTO CONTABLE DEL INGRESO INDUSTRIA Y COMERCIO *****************
 			 				$sqlr="SELECT * FROM tesoingresos_det WHERE codigo='02' AND VIGENCIA='$vigusu' order by concepto";
-			 				$res=mysql_query($sqlr,$linkbd);
-							while($row=mysql_fetch_row($res))
+			 				$res=mysqli_query($linkbd, $sqlr);
+							while($row=mysqli_fetch_row($res))
 							{
 								switch($row[2])
 								{
@@ -624,8 +630,8 @@
 										if(@$_POST['sanciones']>0)
 										{
 											$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND fechainicial<='".$_POST['fecha']."')";
-											$res2=mysql_query($sqlr2,$linkbd);
-											while($row2=mysql_fetch_row($res2))
+											$res2=mysqli_query($linkbd, $sqlr2);
+											while($row2=mysqli_fetch_row($res2))
 											{
 												if($row2[3]=='N')
 												{
@@ -641,7 +647,7 @@
 														$valordeb=0;
 													}
 													$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('3 ".$_POST['idcomp']."', '$row2[4]','".$_POST['tercero']."','$row2[5]','Sanciones Industria Y Comercio ".$_POST['ageliquida']."','','$valordeb', '$valorcred','1','".$_POST['vigencia']."')";
-													mysql_query($sqlr,$linkbd);
+													mysqli_query($linkbd, $sqlr);
 												}
 											}
 										}
@@ -649,8 +655,8 @@
 									case '04'://*****industria
 									{
 										$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial<='".$_POST['fecha']."')";
-										$res2=mysql_query($sqlr2,$linkbd);
-										while($row2=mysql_fetch_row($res2))
+										$res2=mysqli_query($linkbd, $sqlr2);
+										while($row2=mysqli_fetch_row($res2))
 										{
 											if($row2[3]=='N')
 											{
@@ -668,7 +674,7 @@
 													$valordeb=0;
 												}
 												$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('3 ".$_POST['idcomp']."', '$row2[4]','".$_POST['tercero']."', '$row2[5]','Industria y Comercio ".$_POST['ageliquida']."','','$valordeb', '$valorcred','1','".$_POST['vigencia']."')";
-												mysql_query($sqlr,$linkbd);
+												mysqli_query($linkbd, $sqlr);
 												if($row2[6]=='S')
 												{
 													if(@$_POST['antivigact']>0)//anticipo vigencia actual
@@ -676,11 +682,11 @@
 													if(@$_POST['antivigant']>0)//anticipo vigencia Anterior
 													{
 														$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito, estado,vigencia) VALUES ('3 ".$_POST['idcomp']."', '$row2[4]','".$_POST['tercero']."', '$row2[5]','Anticipo vigencia Anterior','','0','$desindustriant','1','".$_POST['vigencia']."')";
-														mysql_query($sqlr,$linkbd);
+														mysqli_query($linkbd, $sqlr);
 														$valordeb=$_POST['antivigant'];
 														$sqlr2b="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P13' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P13' AND tipo='C' AND fechainicial<='".$_POST['fecha']."')";
-														$res2b=mysql_query($sqlr2b,$linkbd);
-														while($row2b=mysql_fetch_row($res2b))
+														$res2b=mysqli_query($linkbd, $sqlr2b);
+														while($row2b=mysqli_fetch_row($res2b))
 														{
 															if($row2b[3]=='N')
 															{
@@ -688,7 +694,7 @@
 																{
 																	$valorcred=0;
 																	$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito, estado,vigencia) VALUES ('3 ".$_POST['idcomp']."', '$row2b[4]','".$_POST['tercero']."','$row2b[5]','Anticipo vigencia Anterior','', '$valordeb','$valorcred','1','".$_POST['vigencia']."')";
-																	mysql_query($sqlr,$linkbd);
+																	mysqli_query($linkbd, $sqlr);
 																}
 															}
 														}
@@ -704,8 +710,8 @@
 										if(@$_POST['avisos']>0)
 										{
 											$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='05' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='05' AND tipo='C' AND fechainicial <= '".$_POST['fecha']."')";
-											$res2=mysql_query($sqlr2,$linkbd);
-											while($row2=mysql_fetch_row($res2))
+											$res2=mysqli_query($linkbd, $sqlr2);
+											while($row2=mysqli_fetch_row($res2))
 											{
 												if($row2[3]=='N')
 												{
@@ -721,7 +727,7 @@
 														$valordeb=0;
 													}
 													$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('3 ".$_POST['idcomp']."', '$row2[4]','".$_POST['tercero']."','$row2[5]','Avisos y Tableros ".$_POST['ageliquida']."','','$valordeb', '$valorcred','1', '".$_POST['vigencia']."')";
-													mysql_query($sqlr,$linkbd);
+													mysqli_query($linkbd, $sqlr);
 													if($row2[6]=='S')
 													{
 
@@ -737,8 +743,8 @@
 										if(@$_POST['bomberil']>0)
 										{
 											$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='06' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='06' AND tipo='C' AND fechainicial <= '".$_POST['fecha']."')";
-											$res2=mysql_query($sqlr2,$linkbd);
-											while($row2=mysql_fetch_row($res2))
+											$res2=mysqli_query($linkbd, $sqlr2);
+											while($row2=mysqli_fetch_row($res2))
 											{
 												if($row2[3]=='N')
 												{
@@ -754,10 +760,9 @@
 														$valordeb=0;
 													}
 													$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('3 ".$_POST['idcomp']."', '$row2[4]','".$_POST['tercero']."','$row2[5]','Bomberil ".$_POST['ageliquida']."', '','$valordeb', '$valorcred','1','".$_POST['vigencia']."')";
-													mysql_query($sqlr,$linkbd);
+													mysqli_query($linkbd, $sqlr);
 													if($row2[6]=='S')
 													{
-
 														if($totalretencionbomberil>0)//retenciones
 														{$cuenta_retencionbomberil=$row2[4];}
 													}
@@ -770,8 +775,8 @@
 										if($bominteres>0)
 										{
 											$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P04' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P04' AND tipo='C' AND fechainicial<='$_POST[fecha]')";
-											$res2=mysql_query($sqlr2,$linkbd);
-											while($row2=mysql_fetch_row($res2))
+											$res2=mysqli_query($linkbd, $sqlr2);
+											while($row2=mysqli_fetch_row($res2))
 											{
 												if($row2[3]=='N')
 												{
@@ -786,7 +791,7 @@
 														$valordeb=0;
 													}
 													$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('3 $_POST[idcomp]', '$row2[4]','$_POST[tercero]', '$row2[5]','Intereses Bomberil $_POST[ageliquida]','','$valordeb', '$valorcred','1','$_POST[vigencia]')";
-													mysql_query($sqlr,$linkbd);	
+													mysqli_query($linkbd, $sqlr);	
 												}
 											}
 										}
@@ -796,8 +801,8 @@
 										if(@ $_POST['descuenbombe']>0)
 										{
 											$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P10' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P10' AND tipo='C' AND fechainicial<='$_POST[fecha]')";
-											$res2=mysql_query($sqlr2,$linkbd);
-											while($row2=mysql_fetch_row($res2))
+											$res2=mysqli_query($linkbd, $sqlr2);
+											while($row2=mysqli_fetch_row($res2))
 											{
 												if($row2[3]=='N')
 												{
@@ -806,11 +811,11 @@
 														$valordeb=$_POST['descuenbombe'];
 														$valorcred=0;
 														$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado,vigencia) VALUES ('3 ".$_POST['idcomp']."','$row2[4]','".$_POST['tercero']."','$row2[5]','Descuentos Bomberil ".$_POST['ageliquida']."','','$valordeb', '$valorcred','1','".$_POST['vigencia']."')";
-														mysql_query($sqlr,$linkbd);
+														mysqli_query($linkbd, $sqlr);
 														$valordeb=0;
 														$valorcred=$_POST['descuenbombe'];
 														$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('3 ".$_POST['idcomp']."','$cuentabomberil','".$_POST['tercero']."','$row2[5]', 'Descuentos Bomberil ".$_POST['ageliquida']."', '','$valordeb','$valorcred','1', '".$_POST['vigencia']."')";
-														mysql_query($sqlr,$linkbd);
+														mysqli_query($linkbd, $sqlr);
 													}
 												}
 											}
@@ -821,8 +826,8 @@
 										if(@$_POST['retenciones']>0)
 										{
 											$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial<='".$_POST['fecha']."')";
-											$res2=mysql_query($sqlr2,$linkbd);
-											while($row2=mysql_fetch_row($res2))
+											$res2=mysqli_query($linkbd, $sqlr2);
+											while($row2=mysqli_fetch_row($res2))
 											{
 												if($row2[3]=='N')
 												{
@@ -833,33 +838,33 @@
 															$valordeb=$totalretencionica;
 															$valorcred=0;
 															$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('3 ".$_POST['idcomp']."', '$row2[4]','".$_POST['tercero']."','$row2[5]','Retenciones Industria y Comercio','','$valordeb','$valorcred', '1', '".$_POST['vigencia']."')";
-															mysql_query($sqlr,$linkbd);
+															mysqli_query($linkbd, $sqlr);
 															$valordeb=0;
 															$valorcred=$totalretencionica;
 															$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('3 ".$_POST['idcomp']."', '$cuenta_retencionica','".$_POST['tercero']."','$row2[5]','Retenciones Industria y Comercio','','$valordeb','$valorcred', '1', '".$_POST['vigencia']."')";
-															mysql_query($sqlr,$linkbd);
+															mysqli_query($linkbd, $sqlr);
 														}
 														if($totalretencionavisos>0)
 														{
 															$valordeb=$totalretencionavisos;
 															$valorcred=0;
 															$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('3 ".$_POST['idcomp']."', '$row2[4]','".$_POST['tercero']."','$row2[5]','Retenciones Avisos y Tableros','','$valordeb','$valorcred', '1', '".$_POST['vigencia']."')";
-															mysql_query($sqlr,$linkbd);
+															mysqli_query($linkbd, $sqlr);
 															$valordeb=0;
 															$valorcred=$totalretencionavisos;
 															$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('3 ".$_POST['idcomp']."', '$cuenta_retencionavisos','".$_POST['tercero']."','$row2[5]','Retenciones Avisos y Tableros','','$valordeb','$valorcred', '1', '".$_POST['vigencia']."')";
-															mysql_query($sqlr,$linkbd);
+															mysqli_query($linkbd, $sqlr);
 														}
 														if($totalretencionbomberil>0)
 														{
 															$valordeb=$totalretencionbomberil;
 															$valorcred=0;
 															$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('3 ".$_POST['idcomp']."', '$row2[4]','".$_POST['tercero']."','$row2[5]','Retenciones bomberil','','$valordeb','$valorcred', '1', '".$_POST['vigencia']."')";
-															mysql_query($sqlr,$linkbd);
+															mysqli_query($linkbd, $sqlr);
 															$valordeb=0;
 															$valorcred=$totalretencionbomberil;
 															$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('3 ".$_POST['idcomp']."', '$cuenta_retencionbomberil','".$_POST['tercero']."','$row2[5]','Retenciones Bomberil','','$valordeb','$valorcred', '1', '".$_POST['vigencia']."')";
-															mysql_query($sqlr,$linkbd);
+															mysqli_query($linkbd, $sqlr);
 														}
 													}
 													
@@ -869,11 +874,11 @@
 									} break;
 									case 'P12'://Anticipo vigencia Actual
 									{
-										if($_POST[antivigact]>0)
+										if($_POST['antivigact']>0)
 										{
 											$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P12' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P12' AND tipo='C' AND fechainicial<='".$_POST['fecha']."')";
-											$res2=mysql_query($sqlr2,$linkbd);
-											while($row2=mysql_fetch_row($res2))
+											$res2=mysqli_query($linkbd, $sqlr2);
+											while($row2=mysqli_fetch_row($res2))
 											{
 												if($row2[3]=='N')
 												{
@@ -882,11 +887,11 @@
 														$valordeb=0;
 														$valorcred=$_POST['antivigact'];
 														$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito, estado,vigencia) VALUES ('3 ".$_POST['idcomp']."', '$row2[4]','".$_POST['tercero']."','$row2[5]','Anticipo vigencia Actual','', '$valordeb','$valorcred','1','".$_POST['vigencia']."')";
-														mysql_query($sqlr,$linkbd);
+														mysqli_query($linkbd, $sqlr);
 														$valordeb=$_POST['antivigact'];
 														$valorcred=0;
 														$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito, estado,vigencia) VALUES ('3 ".$_POST['idcomp']."', '$cuenta_antivigact','".$_POST['tercero']."','$row2[5]','Anticipo vigencia Actual','', '$valordeb','$valorcred','1','".$_POST['vigencia']."')";
-														mysql_query($sqlr,$linkbd);
+														mysqli_query($linkbd, $sqlr);
 														
 													}
 													
@@ -899,8 +904,8 @@
 										if($_POST['antivigant']>0)
 										{
 											$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P13' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P13' AND tipo='C' AND fechainicial<='".$_POST['fecha']."')";
-											$res2=mysql_query($sqlr2,$linkbd);
-											while($row2=mysql_fetch_row($res2))
+											$res2=mysqli_query($linkbd, $sqlr2);
+											while($row2=mysqli_fetch_row($res2))
 											{
 												if($row2[3]=='N')
 												{
@@ -908,28 +913,28 @@
 													{
 														if($sumtop<0)//si el total es negativo
 														{
-															if($_POST[industria]>0)
+															if($_POST['industria']>0)
 															{
 																$sqlry="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) VALUES ('3 $_POST[idcomp]','$row2[4]','$_POST[tercero]','$row2[5]','Cruce  ICA con el saldo del contribuyente', '','$totalica','0','1', '$_POST[vigencia]')";
-																mysql_query($sqlry,$linkbd);
+																mysqli_query($linkbd, $sqlry);
 															}
-															if($_POST[bomberil]>0)
+															if($_POST['bomberil']>0)
 															{
 																$sqlry="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('3 $_POST[idcomp]', '$row2[4]','$_POST[tercero]', '$row2[5]','Cruce Bomberil con el saldo del contribuyente','','$totalbombe','0','1', '$_POST[vigencia]')";
-																mysql_query($sqlry,$linkbd);	
+																mysqli_query($linkbd, $sqlry);	
 															}
-															if($_POST[avisos]>0)
+															if($_POST['avisos']>0)
 															{
 																$sqlry="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('3 $_POST[idcomp]', '$row2[4]','$_POST[tercero]', '$row2[5]','Cruce Avisos con el saldo del contribuyente','','$totalavisos','0','1', '$_POST[vigencia]')";
-																mysql_query($sqlry,$linkbd);	
+																mysqli_query($linkbd, $sqlry);	
 															}
 														}
 														else
 														{
-															$valordeb=$_POST[antivigant];echo "hola";
+															$valordeb=$_POST['antivigant'];echo "hola";
 															$valorcred=0;
 															$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) VALUES ('3 $_POST[idcomp]','$row2[4]','$_POST[tercero]', '$row2[5]','Anticipo vigencia Anterior','', '$valordeb','$valorcred','1', '$_POST[vigencia]')";
-															mysql_query($sqlr,$linkbd);
+															mysqli_query($linkbd, $sqlr);
 															
 														}
 													}
@@ -942,8 +947,8 @@
 										if($_POST['descuenindus']>0)
 										{
 											$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P14' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P14' AND tipo='C' AND fechainicial<='$_POST[fecha]')";
-											$res2=mysql_query($sqlr2,$linkbd);
-											while($row2=mysql_fetch_row($res2))
+											$res2=mysqli_query($linkbd, $sqlr2);
+											while($row2=mysqli_fetch_row($res2))
 											{
 												if($row2[3]=='N')
 												{
@@ -952,11 +957,11 @@
 														$valordeb=$_POST['descuenindus'];
 														$valorcred=0;
 														$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) VALUES ('3 ".$_POST['idcomp']."','$row2[4]', '".$_POST['tercero']."','$row2[5]','Descuento Industria y Comercio ".$_POST['ageliquida']."','', '$valordeb','$valorcred','1', '".$_POST['vigencia']."')";
-														mysql_query($sqlr,$linkbd);
+														mysqli_query($linkbd, $sqlr);
 														$valordeb=0;
 														$valorcred=$_POST['descuenindus'];
 														$sqlry="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('3 ".$_POST['idcomp']."', '$cuentaindustria','".$_POST['tercero']."','$row2[5]','Descuento Industria y Comercio ".$_POST['ageliquida']."','','$valordeb','$valorcred','1', '".$_POST['vigencia']."')";
-														mysql_query($sqlry,$linkbd);
+														mysqli_query($linkbd, $sqlry);
 													}
 												}
 											}
@@ -967,8 +972,8 @@
 										if(@ $_POST['descuenaviso']>0)
 										{
 											$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P15' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P15' AND tipo='C' AND fechainicial<='$_POST[fecha]')";
-											$res2=mysql_query($sqlr2,$linkbd);
-											while($row2=mysql_fetch_row($res2))
+											$res2=mysqli_query($linkbd, $sqlr2);
+											while($row2=mysqli_fetch_row($res2))
 											{
 												if($row2[3]=='N')
 												{
@@ -977,11 +982,11 @@
 														$valordeb=$_POST['descuenaviso'];
 														$valorcred=0;
 														$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('3 ".$_POST['idcomp']."','$row2[4]','".$_POST['tercero']."','$row2[5]','Descuento Avisos y Tableros ".$_POST['ageliquida']."','','$valordeb', '$valorcred','1', '".$_POST['vigencia']."')";
-														mysql_query($sqlr,$linkbd);
+														mysqli_query($linkbd, $sqlr);
 														$valordeb=0;
 														$valorcred=$_POST['descuenaviso'];
 														$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('3 ".$_POST['idcomp']."', '$cuentaavisos','".$_POST['tercero']."', '$row2[5]', 'Descuento Avisos y Tableros ".$_POST['ageliquida']."','','$valordeb', '$valorcred','1', '".$_POST['vigencia']."')";
-														mysql_query($sqlr,$linkbd);
+														mysqli_query($linkbd, $sqlr);
 													}
 												}
 											}
@@ -992,27 +997,27 @@
 										if($indinteres>0)
 										{
 											$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND debito='S' AND fechainicial<='".$_POST['fecha']."')";
-											$res2=mysql_query($sqlr2,$linkbd);
-											while($row2=mysql_fetch_row($res2))
+											$res2=mysqli_query($linkbd, $sqlr2);
+											while($row2=mysqli_fetch_row($res2))
 											{
 												if($row2[3]=='N')
 												{
 													$valordeb=$indinteres;
 													$valorcred=0;
 													$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('3 ".$_POST['idcomp']."', '$row2[4]','".$_POST['tercero']."', '$row2[5]','Intereses Industria y Comercio ".$_POST['ageliquida']."','','$valordeb','$valorcred','1', '".$_POST['vigencia']."')";
-													mysql_query($sqlr,$linkbd);	
+													mysqli_query($linkbd, $sqlr);	
 												}
 											}
 											$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND debito='N' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND debito='N' AND fechainicial<='".$_POST['fecha']."')";
-											$res2=mysql_query($sqlr2,$linkbd);
-											while($row2=mysql_fetch_row($res2))
+											$res2=mysqli_query($linkbd, $sqlr2);
+											while($row2=mysqli_fetch_row($res2))
 											{
 												if($row2[3]=='N')
 												{
 													$valorcred=$indinteres;
 													$valordeb=0;
 													$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('3 ".$_POST['idcomp']."', '$row2[4]','".$_POST['tercero']."', '$row2[5]','Intereses Industria y Comercio ".$_POST['ageliquida']."','','$valordeb','$valorcred','1', '".$_POST['vigencia']."')";
-													mysql_query($sqlr,$linkbd);	
+													mysqli_query($linkbd, $sqlr);	
 												}
 											}
 										}
@@ -1022,27 +1027,27 @@
 										if($aviinteres>0)
 										{
 											$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P17' AND tipo='C' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P17' AND tipo='C' AND fechainicial<='".$_POST['fecha']."')";
-											$res2=mysql_query($sqlr2,$linkbd);
-											while($row2=mysql_fetch_row($res2))
+											$res2=mysqli_query($linkbd, $sqlr2);
+											while($row2=mysqli_fetch_row($res2))
 											{
 												if($row2[3]=='N')
 												{
 													$valordeb=$aviinteres;
 													$valorcred=0;
 													$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('3 ".$_POST['idcomp']."', '$row2[4]','".$_POST['tercero']."', '$row2[5]','Intereses Avisos y Tableros ".$_POST['ageliquida']."','','$valordeb', '$valorcred','1','".$_POST['vigencia']."')";
-													mysql_query($sqlr,$linkbd);
+													mysqli_query($linkbd, $sqlr);
 												}
 											}
 											$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P17' AND tipo='C' AND debito='N' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P17' AND tipo='C' AND fechainicial<='$_POST[fecha]')";
-											$res2=mysql_query($sqlr2,$linkbd);
-											while($row2=mysql_fetch_row($res2))
+											$res2=mysqli_query($linkbd, $sqlr2);
+											while($row2=mysqli_fetch_row($res2))
 											{
 												if($row2[3]=='N')
 												{
 													$valorcred=$aviinteres;
 													$valordeb=0;
 													$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('3 ".$_POST['idcomp']."', '$row2[4]','".$_POST['tercero']."', '$row2[5]','Intereses Avisos y Tableros ".$_POST['ageliquida']."','','$valordeb', '$valorcred','1','".$_POST['vigencia']."')";
-													mysql_query($sqlr,$linkbd);
+													mysqli_query($linkbd, $sqlr);
 												}
 											}
 										}

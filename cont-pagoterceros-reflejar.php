@@ -1,18 +1,26 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
+	header("Content-Type: text/html;charset=utf8");
+
 	require "comun.inc";
 	require "funciones.inc";
 	require "conversor.php";
-	session_start();
-	$linkbd = conectar_bd();
+	require "validaciones.inc";
+
 	$linkbd_v7 = conectar_v7();
+	$linkbd_v7 -> set_charset("utf8");
+
+	session_start();
+	date_default_timezone_set("America/Bogota");
 ?>
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<!DOCTYPE >
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
@@ -110,7 +118,6 @@
 				document.form2.submit();
 			}
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -345,7 +352,7 @@
 				</tr>
 				<tr>
 					<td class="saludo1">Forma de Pago:</td>
-					<td >
+					<td>
 						<select name="tipop">
 							<?php
 								if($_POST['tipop']=='cheque')
@@ -356,7 +363,7 @@
 						</select>
 					</td>
 					<td class="saludo1">Mes:</td>
-					<td >
+					<td>
 						<select name="mes">
 							<?php
 							echo'<option value="'.$_POST['mes'].'" selected>'.$meses[$_POST['mes']].'</option>';
@@ -372,7 +379,7 @@
 							<td class='saludo1'>Cuenta Bancaria:</td>
 							<td colspan='3'>
 								<select id='banco' name='banco' onKeyUp='return tabular(event,this)'>";
-									$sqlr = "SELECT T1.estado,T1.cuenta,T1.ncuentaban,T1.tipo,T2.razonsocial,T1.tercero FROM tesobancosctas AS T1, terceros AS T2 WHERE T1.tercero=T2.cedulanit ABD T1.estado='S' ";
+									$sqlr = "SELECT T1.estado,T1.cuenta,T1.ncuentaban,T1.tipo,T2.razonsocial,T1.tercero FROM tesobancosctas AS T1, terceros AS T2 WHERE T1.tercero=T2.cedulanit AND T1.estado='S' ";
 									$res = mysqli_query($linkbd_v7, $sqlr);
 									while ($row = mysqli_fetch_row($res))
 									{
@@ -393,7 +400,7 @@
 							<td class='saludo1'>Cheque:</td>
 							<td><input type='text' id='ncheque' name='ncheque' value='".$_POST['ncheque']."' style='width:100%'/></td>
 						</tr>";
-					}//cie	rre del if de cheques
+					}//cierre del if de cheques
 					if($_POST['tipop'] == 'transferencia')//**** if del transferencias
 					{
 						echo"
@@ -483,7 +490,7 @@
 						//**** buscar movimientos
 						$iter='saludo1a';
 						$iter2='saludo2';
-						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 						$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 						for ($x=0;$x<count($_POST['mddescuentos']);$x++)
 						{
@@ -576,7 +583,7 @@
 					$p2 = substr($_POST['fecha'],3,2);
 					$p3 = substr($_POST['fecha'],6,4);
 					$fechaf = $p3."-".$p2."-".$p1;
-					$anioact = split("/", $_POST['fecha']);
+					$anioact = explode("/", $_POST['fecha']);
 					$_POST['anioact'] = $anioact[2];
 					for($x=0; $x < count($_POST['anio']); $x++)
 					{

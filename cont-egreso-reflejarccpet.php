@@ -1,24 +1,26 @@
 <?php
-	//*** Modificacion Causacion Si No
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
+
 	require "comun.inc";
 	require "funciones.inc";
 	require "conversor.php";
 	require "validaciones.inc";
-	session_start();
-	$linkbd = conectar_bd();	
+
 	$linkbd_V7 = conectar_v7();
 	$linkbd_V7 -> set_charset("utf8");
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	date_default_timezone_set("America/Bogota");
+
+	session_start();
+    date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
 <html lang="es">
 	<head>
-		<meta charset="utf-8">
-		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -197,7 +199,6 @@
 			}
 			function direccionaCuentaGastos(row){window.open("cont-editarcuentagastos.php?idcta="+row);}
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -227,6 +228,7 @@
         </div>
         <form name="form2" method="post" action=""> 
 			<?php
+				$maxVersion = ultimaVersionGastosCCPET(); 
                 function generaRetenciones($orden,$valor)
                 {
 					$linkbd_V7 = conectar_v7();
@@ -307,7 +309,7 @@
 						$indicadorProducto = substr($r[10], 0, 2);
 						$_POST['dcuentas'][]=$r[2];
 						$_POST['dvalores'][]=$r[4];
-						$_POST['dncuentas'][]=buscacuentaccpetgastos($r[2]);
+						$_POST['dncuentas'][]=buscacuentaccpetgastos($r[2], $maxVersion);
 						$_POST['sector'][]=$indicadorProducto;
 						$_POST['nombreSector'][]=buscaNombreSector($indicadorProducto);
 						$_POST['productoServicio'][]=$r[9];
@@ -371,7 +373,7 @@
 						$indicadorProducto = substr($r[10], 0, 2);
 						$_POST['dcuentas'][]=$r[2];
 						$_POST['dvalores'][]=$r[4];
-						$_POST['dncuentas'][]=buscacuentaccpetgastos($r[2]);
+						$_POST['dncuentas'][]=buscacuentaccpetgastos($r[2], $maxVersion);
 						$_POST['sector'][]=$indicadorProducto;
 						$_POST['nombreSector'][]=buscaNombreSector($indicadorProducto);
 						$_POST['productoServicio'][]=$r[9];
@@ -409,7 +411,7 @@
 						$indicadorProducto = substr($r[10], 0, 2);
 						$_POST['dcuentas'][]=$r[2];
 						$_POST['dvalores'][]=$r[4];
-						$_POST['dncuentas'][]=buscacuentaccpetgastos($r[2]);
+						$_POST['dncuentas'][]=buscacuentaccpetgastos($r[2], $maxVersion);
 						$_POST['sector'][]=$indicadorProducto;
 						$_POST['nombreSector'][]=buscaNombreSector($indicadorProducto);
 						$_POST['productoServicio'][]=$r[9];
@@ -599,7 +601,7 @@
 									$consec=$r[0];	  
 									$_POST['dcuentas'][]=$r[2];
 									$_POST['dvaloresoc'][] = $r[4];  
-	   								$_POST['dncuentas'][] = buscacuentaccpetgastos($r[2]);	 
+	   								$_POST['dncuentas'][] = buscacuentaccpetgastos($r[2], $maxVersion);	 
 									$_POST['dvigenciaGasto'][]=$r[12];  
 									$_POST['dseccion_presupuestal'][]=$r[15];  
 									$_POST['dtipo_gasto'][]=$r[16];  
@@ -632,7 +634,7 @@
 										$_POST['inicios'][$r[2].''.$r[8].''.$r[9].''.$r[10]]=$r[2].''.$r[8].''.$r[9].''.$r[10];
 									}
 									$_POST['dvalores'][]=$r[4];
-									$_POST['dncuentas'][]=buscacuentaccpetgastos($r[2]); */
+									$_POST['dncuentas'][]=buscacuentaccpetgastos($r[2], $maxVersion); */
 								}
 							?>
 							<table class="inicio">
