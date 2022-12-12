@@ -2477,9 +2477,20 @@
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
 		$co=0;
+		$nombre='';
 		$sqlr="select * from terceros_cuentasban where cedulanit='$tercero' ";
 		$res=mysqli_query($linkbd,$sqlr);
 		while($r=mysqli_fetch_row($res)){$nombre=$r[1];}
+		if($nombre == ''){
+			$sqlr_ter="select id_tercero from terceros where cedulanit='$tercero' ";
+			$res_ter=mysqli_query($linkbd,$sqlr_ter);
+			$r_ter=mysqli_fetch_row($res_ter);
+			$nombre=$r_ter[0];
+
+			$sqlr_ter_ban="select tipo_cuenta, codigo_banco, numero_cuenta from teso_cuentas_terceros where cedulanit='$tercero' ";
+			$res_ter_ban=mysqli_query($linkbd,$sqlr_ter_ban);
+			while($r_ter_ban=mysqli_fetch_row($res_ter_ban)){$nombre=$r_ter_ban[0];}
+		}
 		return $nombre;
 	}
 	// INICIO CARGA MENU DESPLEGABLE

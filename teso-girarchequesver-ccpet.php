@@ -247,6 +247,22 @@ document.form2.submit();
                     $_POST[tercero]=$row[6];
                     $_POST[ntercero]=buscatercero($_POST[tercero]);
                     $_POST[tercerocta]=buscatercero_cta($_POST[tercero]);
+					if($_POST[tercerocta] == ''){
+						$sqlr_rp = "SELECT vigencia, id_rp FROM tesoordenpago WHERE id_orden = '$_POST[orden]' AND tipo_mov = '201'";
+						$resp_rp = mysql_query($sqlr_rp,$linkbd);
+						$row_rp =mysql_fetch_row($resp_rp);
+
+						$sqlr_banco = "SELECT banco FROM ccpetrp_banco WHERE vigencia = '$row_rp[0]' AND consvigencia = '$row_rp[1]'";
+						$resp_banco = mysql_query($sqlr_banco,$linkbd);
+						$row_banco =mysql_fetch_row($resp_banco);
+
+						$sqlr_ter_ban="select tipo_cuenta, codigo_banco, numero_cuenta from teso_cuentas_terceros where banco='$row_banco[0]' ";
+						$res_ter_ban=mysql_query($sqlr_ter_ban, $linkbd);
+						$r_ter_ban=mysql_fetch_row($res_ter_ban);
+
+						$_POST[tercerocta]=$r_ter_ban[0];
+
+					}
                     $_POST[valororden]=$row[10];
                     $_POST[retenciones]=$row[12];
                     $_POST[totaldes]=number_format($_POST[retenciones],2);
