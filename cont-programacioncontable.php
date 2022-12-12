@@ -2,8 +2,8 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -40,7 +40,7 @@
         <?php
 
         $sqlr = "SELECT ruta, nombre_ruta FROM opcion_menu WHERE id_opcion='890'";
-        $resp = view($sqlr);
+        $resp = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
         $filas = count($resp);
         ?>
         <form name="form2" method="post" action="">
