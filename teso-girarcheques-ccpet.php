@@ -205,6 +205,7 @@
 		<form name="form2" method="post" action=""> 
 
 			<?php
+				$maxVersion = ultimaVersionGastosCCPET();
 				$vigencia = vigencia_usuarios($_SESSION['cedulausu']); 
 				$sesion = $_SESSION['cedulausu'];
 				$sqlr = "Select dominios.valor_final from usuarios,dominios where usuarios.cc_usu=$sesion and dominios.NOMBRE_DOMINIO='PERMISO_MODIFICA_DOC' and dominios.valor_inicial=usuarios.cc_usu ";
@@ -246,20 +247,37 @@
 					{
 				 		$vigencia=date('Y');
 			  			//*** busca detalle cdp
-						$sqlr="select * from tesoordenpago where id_orden=$_POST[orden] and estado='S' and tipo_mov='201' ";
+						$sqlr="select * from tesoordenpago where id_orden='$_POST[orden]' and estado='S' and tipo_mov='201' ";
 						$resp = mysqli_query($linkbd, $sqlr);
 						$row = mysqli_fetch_row($resp);
 						$_POST['concepto']=$row[7];
 						$_POST['tercero']=$row[6];
 						$_POST['ntercero']=buscatercero($_POST['tercero']);
 						$_POST['tercerocta']=buscatercero_cta($_POST['tercero']);
+						
+						if($_POST['tercerocta'] == ''){
+							$sqlr_rp_banco = "SELECT banco FROM ccpetrp_banco WHERE vigencia = '$row[3]' AND consvigencia = '$row[4]'";
+							$resp_rp_banco = mysqli_query($linkbd, $sqlr_rp_banco);
+							$row_rp_banco = mysqli_fetch_row($resp_rp_banco);
+
+							$sqlr_ter_ban="select tipo_cuenta, codigo_banco from teso_cuentas_terceros where numero_cuenta='$row_rp_banco[0]' ";
+							$res_ter_ban=mysqli_query($linkbd,$sqlr_ter_ban);
+							$r_ter_ban=mysqli_fetch_row($res_ter_ban);
+							
+							$sqlr_banco = "SELECT nombre FROM hum_bancosfun WHERE codigo = '$r_ter_ban[1]'";
+							$res_banco=mysqli_query($linkbd, $sqlr_banco);
+							$r_banco=mysqli_fetch_row($res_banco);
+
+							$_POST['tercerocta'] = $r_banco[0]." CTA DE ".$r_ter_ban[0]." ".$row_rp_banco[0];
+						}
+						
 						$_POST['valororden']=$row[10];
 						
 						$_POST['retenciones']=$row[12];
 						$_POST['cc']=$row[5];
 						$_POST['vigenciaop']=$row[3];
 						$_POST['totaldes']=number_format($_POST['retenciones'],2);
-						$_POST['valorpagar']=$_POST['valororden']-$_POST['retenciones'];
+						$_POST['valorpagar']=doubleVal($_POST['valororden'])-doubleVal($_POST['retenciones']);
 						$_POST['base']=$row[14];
 						$_POST['iva']=$row[15];
 						$_POST['bop']="";
@@ -545,7 +563,7 @@
 									<td class="titulos2">Recurso</td>
 									<td class="titulos2" style="width:15%;">Valor</td> -->
 								</tr>
-								<?php 		
+								<?php
 									if ($_POST['elimina']!='')
 									{ 
 										$posi=$_POST['elimina'];
@@ -598,14 +616,14 @@
 									$iter='saludo1a';
 									$iter2='saludo2';
 									
-									$sqlr="select * from tesoordenpago_det where id_orden=$_POST[orden] and estado='S' and tipo_mov='201'";
+									$sqlr="select * from tesoordenpago_det where id_orden='$_POST[orden]' and estado='S' and tipo_mov='201' AND id_orden > 0;";
 									$resp2 = mysqli_query($linkbd, $sqlr);
 									while($row2=mysqli_fetch_row($resp2))
 									{
 										$_POST['dcuentas'][]=$row2[2];
 										$_POST['dvaloresoc'][] = $row2[4];  
 										$_POST['dvalores'][] = $row2[4];  
-										$_POST['dncuentas'][] = buscacuentaccpetgastos($row2[2]);	 
+										$_POST['dncuentas'][] = buscacuentaccpetgastos($row2[2], $maxVersion);	 
 										$_POST['dvigenciaGasto'][]=$row2[12];  
 										$_POST['dseccion_presupuestal'][]=$row2[15];  
 										$_POST['dtipo_gasto'][]=$row2[16];  
@@ -616,7 +634,7 @@
 										$nfuente=buscafuenteccpet($row2[8]);
 										$cdfuente = substr($nfuente,0,strpos($nfuente,"_"));
 										$_POST['drecursos'][] = $row2[8];
-
+										
 										$_POST['productoServicio'][] = $row2[9];
 										$_POST['indicador_producto'][] = $row2[10];
 										$_POST['medio_pago'][] = $row2[11];
@@ -668,6 +686,7 @@
 										$iter2=$aux; */
 										
 									}
+									
 									for ($x=0;$x<count($_POST['dcuentas']);$x++)
 									{
 										//$_POST[dcuentas][]=$row2[2];
@@ -717,18 +736,21 @@
 									}
 									$resultado = convertir($_POST['valorpagar']);
 									$_POST['letras'] = $resultado." PESOS M/CTE";
-									echo "
-									<input type='hidden' name='totalcf' value='$_POST[totalcf]'/>
-									<input type='hidden' name='totalc' value='$_POST[totalc]'/>
-									<input name='letras' type='hidden' value='$_POST[letras]'/>
-									<tr class='$iter' style='text-align:right;font-weight:bold;'>
-										<td colspan='9'>Total:</td>
-										<td>$_POST[totalcf]</td>
-									</tr>
-									<tr class='titulos2'>
-										<td>Son:</td> 
-										<td colspan='10'>$_POST[letras]</td>
-									</tr>";
+									if(isset($_POST['totalcf'])){
+										echo "
+										<input type='hidden' name='totalcf' value='$_POST[totalcf]'/>
+										<input type='hidden' name='totalc' value='$_POST[totalc]'/>
+										<input name='letras' type='hidden' value='$_POST[letras]'/>
+										<tr class='$iter' style='text-align:right;font-weight:bold;'>
+											<td colspan='9'>Total:</td>
+											<td>$_POST[totalcf]</td>
+										</tr>
+										<tr class='titulos2'>
+											<td>Son:</td> 
+											<td colspan='10'>$_POST[letras]</td>
+										</tr>";
+									}
+									
 								?>
 								<script>
 									document.form2.valor.value=<?php echo $_POST['totalc'];?>;

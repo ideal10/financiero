@@ -310,31 +310,31 @@ function generaSaldoCXP($id_compro,$vigencia){
 		$entsig=$row[1];
 	}
 	
-	$query2="SELECT 1 FROM tesoegresos TE,tesoordenpago_det TD where TE.id_orden=$id_compro AND TE.vigencia=$vigencia AND (TE.tipo_mov='401' OR TE.tipo_mov='402')  AND TE.id_orden=TD.id_orden AND TE.fecha BETWEEN '$fechaf' AND '$fechaf2'";	
+	$query2="SELECT 1 FROM tesoegresos TE,tesoordenpago_det TD where TE.id_orden=$id_compro AND TE.vigencia=$vigencia AND (TE.tipo_mov='401' OR TE.tipo_mov='402')  AND TE.id_orden=TD.id_orden AND TE.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 	$result=mysqli_query($linkbd,$query2);
 	$numRegistros=mysqli_num_rows($result);
 	
 	$querySaldo="SELECT SUM(TD.valor) FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_orden=$id_compro AND T.vigencia=$vigencia AND T.tipo_mov='401' AND TD.id_orden=T.id_orden AND TD.tipo_mov='401' AND NOT(T.estado='N') AND TD.valor>0 AND T.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 	$result=mysqli_query($linkbd,$querySaldo);
 	$row=mysqli_fetch_array($result);
-	$valorReversado=mysqli_fetch_array($row[0]);
-
+	$valorReversado=$row[0];
+	
 	if($numRegistros>0){
 		$saldo=$entact-$entsig+$entsig-$valorReversado[0];
 	}else{
 		$saldo=$entact-$entsig-$valorReversado[0];
 	}
 	
-	$queryTraslados="SELECT SUM(HNP.valor) FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP,tesoegresosnomina TEN WHERE TEN.id_orden=$id_compro AND HNR.nomina=HNP.id_nom AND HNR.vigencia=$vigencia  AND NOT(HNR.estado='N' OR TEN.estado='R') AND TEN.id_orden=HNP.id_nom AND TEN.vigencia=$vigencia AND NOT(TEN.estado='N' OR TEN.estado='R') AND HNP.valor>0 AND TEN.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY TEN.id_orden";
+	$queryTraslados="SELECT SUM(HNP.valor) FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP,tesoegresosnomina TEN WHERE TEN.id_orden=$id_compro AND HNR.nomina=HNP.id_nom AND HNR.vigencia=$vigencia  AND NOT(HNR.estado='N' OR TEN.estado='R') AND TEN.id_orden=HNP.id_nom AND TEN.vigencia=$vigencia AND NOT(TEN.estado='N' OR TEN.estado='R') AND HNP.valor>0 AND TEN.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY TEN.id_orden";	
 	$result=mysqli_query($linkbd,$queryTraslados);
 	$row=mysqli_fetch_array($result);
-	$valorReversado2=mysqli_fetch_array($row[0]);
+	$valorReversado2=$row[0];
 
 	$querySaldo="SELECT 1 FROM tesoegresosnomina TE WHERE TE.id_orden=$id_compro AND TE.estado='R' AND TE.vigencia=$vigencia";
 	$result=mysqli_query($linkbd,$querySaldo);
 	$row=mysqli_fetch_array($result);
-	$numRegistros=mysqli_num_rows($row[0]);
-
+	$numRegistros=mysqli_num_rows($result);
+	
 	if($numRegistros>0){
 		$saldo+=$valorReversado2[0];
 	}else{

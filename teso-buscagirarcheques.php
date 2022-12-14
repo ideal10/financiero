@@ -1,19 +1,27 @@
-<?php //V 1000 12/12/16 ?> 
-	<?php
+<?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
 	require "comun.inc";
 	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
+
 	session_start();
-	$linkbd=conectar_bd();	
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6 1111111
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css" rel="stylesheet" type="text/css"/>
@@ -49,11 +57,10 @@
 				document.form2.target="";
 			}
 		</script>
-		<?php titlepag();?>
 		<?php
 			
-			$fech1=split("/",$_POST['fecha_1']);
-			$fech2=split("/",$_POST['fecha2']);
+			$fech1=explode("/",$_POST['fecha_1']);
+			$fech2=explode("/",$_POST['fecha2']);
 			$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
 			$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
 
@@ -134,9 +141,9 @@
         		</tr> 
 				<tr>
 					<td class="saludo1" style="width:2.2cm;">Fecha Inicial:</td>
-       				<td style="width:9%;"><input name="fecha_1"  type="text" value="<?php echo $_POST['fecha_1']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
+       				<td style="width:9%;"><input name="fecha_1"  type="text" value="<?php echo $_POST['fecha_1']?>" maxlength="10" onchange="" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
        				<td class="saludo1" style="width:2.2cm;">Fecha Final:</td>
-       				<td style="width:9%;"><input name="fecha2" type="text" value="<?php echo $_POST['fecha2']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
+       				<td style="width:9%;"><input name="fecha2" type="text" value="<?php echo $_POST['fecha2']?>" maxlength="10" onchange="" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
 					<td class="saludo1" style="width:2cm;">Beneficiario: </td>
     				<td >
                     	<input type="search" name="nombre_1" id="nombre_1" value="<?php echo $_POST['nombre_1'];?>"  style="width:60%;">&nbsp;&nbsp; 
@@ -161,30 +168,30 @@
 					$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 
 					$_POST['vigencia']=$vigusu;
-
+					
 					if($_POST['oculto']==2)
 					{
-	 					$sqlr="select * from tesoegresos where id_egreso=$_POST[var1] and tipo_mov='201' ";
-	 					$resp = mysql_query($sqlr,$linkbd);
-	 					$row=mysql_fetch_row($resp);
+	 					/* $sqlr="select * from tesoegresos where id_egreso='$_POST[var1]' and tipo_mov='201' ";
+	 					$resp = mysqli_query($linkbd, $sqlr);
+	 					$row = mysqli_fetch_row($resp);
 		 				$op=$row[2];
 	 					$vpa=$row[7];
 	 					//********Comprobante contable en 000000000000
-	  					$sqlr="update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='6' and numerotipo=$row[0]";
-	  					mysql_query($sqlr,$linkbd);
+	  					$sqlr="update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='6' and numerotipo='$row[0]'";
+	  					mysqli_query($linkbd, $sqlr);
 	  					$sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='6 $row[0]'";
-	  					mysql_query($sqlr,$linkbd);
-	  					$sqlr="update pptocomprobante_cab set estado='0' where tipo_comp='11' and numerotipo=$row[0]";
-	 					mysql_query($sqlr,$linkbd);
+	  					mysqli_query($linkbd, $sqlr);
+	  					$sqlr="update pptocomprobante_cab set estado='0' where tipo_comp='11' and numerotipo='$row[0]'";
+	 					mysqli_query($linkbd, $sqlr);
 	 					//********RETENCIONES
- 	 					$sqlr="delete from pptoretencionpago where idrecibo=$row[0] and vigencia='".$_SESSION[vigencia]."'";
-	 					mysql_query($sqlr,$linkbd);
-   	 					$sqlr="delete from pptorecibopagoppto where idrecibo=$row[0] and vigencia='".$_SESSION[vigencia]."'";
-	 					mysql_query($sqlr,$linkbd);
-	   					$sqlr="update tesoordenpago  set estado='S' where id_orden=$op and tipo_mov='201' ";
-	  					mysql_query($sqlr,$linkbd);	 
-	   					$sqlr="update tesoegresos set estado='N' where id_egreso=$_POST[var1] and tipo_mov='201' ";
-	  					mysql_query($sqlr,$linkbd);	 
+ 	 					$sqlr="delete from pptoretencionpago where idrecibo='$row[0]' and vigencia='".$_SESSION['vigencia']."'";
+	 					mysqli_query($linkbd, $sqlr);
+   	 					$sqlr="delete from pptorecibopagoppto where idrecibo='$row[0]' and vigencia='".$_SESSION['vigencia']."'";
+	 					mysqli_query($linkbd, $sqlr);
+	   					$sqlr="update tesoordenpago  set estado='S' where id_orden='$op' and tipo_mov='201' ";
+	  					mysqli_query($linkbd, $sqlr);	 
+	   					$sqlr="update tesoegresos set estado='N' where id_egreso='$_POST[var1]' and tipo_mov='201' ";
+	  					mysqli_query($linkbd, $sqlr);	  */
 					}   	
 
 					$crit1="";
@@ -220,9 +227,9 @@
 							$sqlr="SELECT * FROM tesoegresos WHERE id_egreso>-1 $crit1 $crit2 $crit3 $crit4 and fecha between '$f1' AND '$f2' and tipo_mov='201'"; 
 						}
 					}
-
-					$resp = mysql_query($sqlr,$linkbd);
-					$ntr1 = mysql_num_rows($resp);
+					
+					$resp = mysqli_query($linkbd, $sqlr);
+					$ntr1 = mysqli_num_rows($resp);
 					$_POST['numtop']= $ntr1;
 					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 
@@ -242,11 +249,11 @@
 						}
 					}
 
-					$resp = mysql_query($sqlr,$linkbd);
+					$resp = mysqli_query($linkbd, $sqlr);
 					
 					$con=1;
-
-					$numcontrol=$_POST['nummul']+1;
+					
+					$numcontrol=doubleVal($_POST['nummul'])+1;
                     if($nuncilumnas==$numcontrol)
                     {
                         $imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
@@ -310,7 +317,7 @@
 						</table>";
 						$nuncilumnas = 0;
 					}
-					elseif(@mysql_num_rows($resp) == 0 || @mysql_num_rows($resp) == '0')
+					elseif(@mysqli_num_rows($resp) == 0 || @mysqli_num_rows($resp) == '0')
 					{
 						echo "
 						<table class='inicio'>
@@ -321,7 +328,7 @@
 					}
 					else
 					{
-						while ($row =mysql_fetch_row($resp)) 
+						while ($row =mysqli_fetch_row($resp)) 
 						{
 							$ntr2 = $ntr1;
 
@@ -363,8 +370,8 @@
 								case "R":	echo "<td ><center><img src='imagenes/reversado.png' style='width:18px'></center></td>";break;
 							}
 							$sqlrMedioPago = "SELECT medio_pago FROM tesoordenpago WHERE id_orden=$row[2]";
-							$respMedioPago = mysql_query($sqlrMedioPago,$linkbd);
-							$rowMedioPago = mysql_fetch_row($respMedioPago);
+							$respMedioPago = mysqli_query($linkbd, $sqlrMedioPago);
+							$rowMedioPago = mysqli_fetch_row($respMedioPago);
 							if($rowMedioPago[0]==2)
 								$medioPago = "SSF";
 							else
@@ -389,7 +396,7 @@
 							$filas++;
 						}
 					}
-
+					
                     echo"
 						</table>
 						<table class='inicio'>
@@ -454,8 +461,8 @@
 						}
 					}
 
-					$resp = mysql_query($sqlr,$linkbd);
-					$ntr3 = mysql_num_rows($resp);
+					$resp = mysqli_query($linkbd, $sqlr);
+					$ntr3 = mysqli_num_rows($resp);
 					$_POST['numtop']= $ntr3;
 
                     $nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
@@ -476,7 +483,7 @@
 						}
 					}
 					
-					$resp = mysql_query($sqlr,$linkbd);
+					$resp = mysqli_query($linkbd, $sqlr);
 					$con=1;
 					$numcontrol=$_POST['nummul']+1;
                     if($nuncilumnas==$numcontrol)
@@ -547,7 +554,7 @@
 						</table>";
 						$nuncilumnas = 0;
 					}
-					elseif(@mysql_num_rows($resp) == 0 || @mysql_num_rows($resp) == '0')
+					elseif(@mysqli_num_rows($resp) == 0 || @mysqli_num_rows($resp) == '0')
 					{
 						echo "
 						<table class='inicio'>
@@ -559,7 +566,7 @@
 					else
 					{
 
-						while ($row =mysql_fetch_row($resp)) 
+						while ($row = mysqli_fetch_row($resp)) 
 						{
 							$ntr4 = $ntr3;
 
@@ -587,8 +594,8 @@
 								onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo'>";
 							}
 							$sqlv="SELECT valorpago FROM tesoegresos WHERE id_egreso=$row[0] AND tipo_mov='201' ";
-							$resul=mysql_query($sqlv,$linkbd);
-							$fila=mysql_fetch_row($resul);
+							$resul=mysqli_query($linkbd, $sqlv);
+							$fila=mysqli_fetch_row($resul);
 							$valor=$fila[0];
 							echo"
 								<td >$row[0]</td>
@@ -643,7 +650,7 @@
 			</div></div>
 
 			</div>
-            <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
+            <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
 		</form>
 	</body>
 </html>

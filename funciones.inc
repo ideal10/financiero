@@ -2484,17 +2484,22 @@
 		$nombre='';
 		$sqlr="select * from terceros_cuentasban where cedulanit='$tercero' ";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$nombre=$r[1];}
-		if($nombre == ''){
+		while($r=mysqli_fetch_row($res))
+		{
+			$nombre=$r[1];
+		}
+		/* if($nombre == ''){
 			$sqlr_ter="select id_tercero from terceros where cedulanit='$tercero' ";
-			$res_ter=mysqli_query($linkbd,$sqlr_ter);
+			$res_ter=mysqli_query($linkbd,$sqlr_ter);echo "$sqlr_ter";
 			$r_ter=mysqli_fetch_row($res_ter);
 			$nombre=$r_ter[0];
 
 			$sqlr_ter_ban="select tipo_cuenta, codigo_banco, numero_cuenta from teso_cuentas_terceros where cedulanit='$tercero' ";
 			$res_ter_ban=mysqli_query($linkbd,$sqlr_ter_ban);
-			while($r_ter_ban=mysqli_fetch_row($res_ter_ban)){$nombre=$r_ter_ban[0];}
-		}
+			while($r_ter_ban=mysqli_fetch_row($res_ter_ban)){
+				$nombre=$r_ter_ban[0];
+			}
+		} */
 		return $nombre;
 	}
 	// INICIO CARGA MENU DESPLEGABLE
@@ -2504,7 +2509,8 @@
 		$datin=datosiniciales();
 		$sqlr="SELECT valor_inicial FROM dominios WHERE nombre_dominio='FECHA_BACKUP' ";
 		$rowbk=mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
-		if($rowbk[0]!=NULL){$fechabackup=$rowbk[0];}
+		if($rowbk[0]!=NULL)
+		{$fechabackup=$rowbk[0];}
 		else {$fechabackup='Sin Fecha';}
 		@$nombre_archivo = @$_SERVER['REQUEST_URI'];
 		if ( strpos(@$nombre_archivo, '/') !== FALSE )
