@@ -6,7 +6,7 @@
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
+
 	date_default_timezone_set("America/Bogota");
 	$fec = date("d/m/Y");
 	software();
@@ -230,21 +230,7 @@
 			</tr>
 			<input type="hidden" name="npresupuesto" id="npresupuesto" value="<?php echo @ $_SESSION['linkmod'][3];?>"/>
 			<input type="hidden" name="npresupuestoccpet" id="npresupuestoccpet" value="<?php echo @ $_SESSION['linkmod'][11];?>"/>
-			<?php
-				$sqlr="CREATE TEMPORARY TABLE usr_session (cedula_usuario varchar(20))";
-				$sqlr="INSERT INTO usr_session values ('".$_SESSION['usuario']."')";
-				if(!mysqli_query($linkbd,$sqlr))
-				{
-					//echo "NO SE INSERTO:".mysql_error($linkbd);
-				}
-				else
-				{
-					$sqlr="SELECT cedula_usuario FROM usr_session WHERE cedula_usuario='".$_SESSION['usuario']."'";
-					$res=mysqli_query($linkbd,$sqlr);
-					$row=mysqli_fetch_array($res);
-					//echo "<DIV class='resaltado'>DEVOLVIO:".$row[0]."</DIV>"; corcumare  corp social y cultural del cumare
-				}
-			?>
+			
 			<tr>
 			</tr>
 			<tr>
