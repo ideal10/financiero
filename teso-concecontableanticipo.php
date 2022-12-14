@@ -385,26 +385,26 @@
 					$_POST['ddebitos']= array_values($_POST['ddebitos']); 		 		 		 		 
 		 		}
 	
-				if ($_POST[agregadet]=='1')
+				if ($_POST['agregadet']=='1')
 		 		{
 					$cuentacred=0;
 					$cuentadeb=0;
 					$diferencia=0;
-					$_POST[dcuentas][]=$_POST[cuenta];
-					$_POST[dncuentas][]=$_POST[ncuenta];
-					$_POST[dccs][]=$_POST[cc];		
-					$_POST[fecha][]=$_POST[fecha1];
-					if ($_POST[debcred]==1)
+					$_POST['dcuentas'][]=$_POST['cuenta'];
+					$_POST['dncuentas'][]=$_POST['ncuenta'];
+					$_POST['dccs'][]=$_POST['cc'];		
+					$_POST['fecha'][]=$_POST['fecha1'];
+					if ($_POST['debcred']==1)
 					{
-					$_POST[dcreditos][]='N';
-					$_POST[ddebitos][]="S";
+					$_POST['dcreditos'][]='N';
+					$_POST['ddebitos'][]="S";
 					}
 					else
 					{
-					$_POST[dcreditos][]='S';
-					$_POST[ddebitos][]="N";
+					$_POST['dcreditos'][]='S';
+					$_POST['ddebitos'][]="N";
 					}
-					$_POST[agregadet]=0;
+					$_POST['agregadet']=0;
 					?>
 					<script>
 							//document.form2.cuenta.focus();	
@@ -413,62 +413,64 @@
 					</script>
 					<?php
 		 		}
-		 $iter='saludo1a';
-		 $iter2='saludo2';
-		 for ($x=0;$x< count($_POST[dcuentas]);$x++)
-		 {echo "
-			<tr class='$iter'>
-				<td><input name='fecha[]' value='".$_POST[fecha][$x]."' type='text' size='8' class='inpnovisibles' readonly></td>
-				<td><input name='dccs[]' value='".$_POST[dccs][$x]."' type='text' size='2' class='inpnovisibles' readonly></td>
-				<td><input name='dcuentas[]' value='".$_POST[dcuentas][$x]."' type='text' size='8' class='inpnovisibles' readonly></td>
-				<td><input name='dncuentas[]' value='".$_POST[dncuentas][$x]."' type='text' size='70' class='inpnovisibles' readonly></td>
-				<td><input name='ddebitos[]' value='".$_POST[ddebitos][$x]."' type='text' size='3' onDblClick='llamarventanadeb(this,$x)' class='inpnovisibles' readonly></td>
-				<td><input name='dcreditos[]' value='".$_POST[dcreditos][$x]."' type='text' size='3' onDblClick='llamarventanacred(this,$x)' class='inpnovisibles' readonly></td>
-				<td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
-			</tr>";
-			$aux=$iter;
-			$iter=$iter2;
-			$iter2=$aux;
-		 }	 
-		 ?>
-	<tr></tr>
-	</table>
-	</div>
-</form>
+				$iter='saludo1a';
+				$iter2='saludo2';
+				if(isset($_POST['dcuentas'])){
+					for ($x=0;$x< count($_POST['dcuentas']);$x++)
+					{
+						echo "
+						<tr class='$iter'>
+							<td><input name='fecha[]' value='".$_POST['fecha'][$x]."' type='text' size='8' class='inpnovisibles' readonly></td>
+							<td><input name='dccs[]' value='".$_POST['dccs'][$x]."' type='text' size='2' class='inpnovisibles' readonly></td>
+							<td><input name='dcuentas[]' value='".$_POST['dcuentas'][$x]."' type='text' size='8' class='inpnovisibles' readonly></td>
+							<td><input name='dncuentas[]' value='".$_POST['dncuentas'][$x]."' type='text' size='70' class='inpnovisibles' readonly></td>
+							<td><input name='ddebitos[]' value='".$_POST['ddebitos'][$x]."' type='text' size='3' onDblClick='llamarventanadeb(this,$x)' class='inpnovisibles' readonly></td>
+							<td><input name='dcreditos[]' value='".$_POST['dcreditos'][$x]."' type='text' size='3' onDblClick='llamarventanacred(this,$x)' class='inpnovisibles' readonly></td>
+							<td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
+						</tr>";
+						$aux=$iter;
+						$iter=$iter2;
+						$iter2=$aux;
+					}	 
+				}
+		 		?>
+				<tr></tr>
+			</table>
+		</div>
+	</form>
 	<?php 
 	//********** GUARDAR EL COMPROBANTE ***********
-	if($_POST[oculto]=='2')	
-		{
+	if($_POST['oculto']=='2')	
+	{
 		//rutina de guardado cabecera
-		$linkbd=conectar_bd();
 		
 		$sqlr="insert into conceptoscontables (codigo,nombre,modulo,tipo) values ('$_POST[numero]','$_POST[nombre]','4','$_POST[tipoc]')";
-		if(!mysql_query($sqlr,$linkbd))
-		 {
-		   echo "<table class='inicio'><tr><td class='saludo1a'><center>No Se ha Almacenado con Exito El Concepto Contable, Error: $sqlr </center></td></tr></table>";
-		 }
-		 else
-		 {
-		 echo "<table class='inicio'><tr><td class='saludo1a'><center>Se ha Almacenado con Exito El Concepto Contable</center></td></tr></table>";
-		  //**** crear el detalle del concepto
-		for($x=0;$x<count($_POST[dcuentas]);$x++) 
-		 {
-			ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha][$x],$fecha);
-			$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-		  $sqlr="insert into conceptoscontables_det (codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo,fechainicial) values ('$_POST[numero]','$_POST[tipoc]','N','".$_POST[dcuentas][$x]."','".$_POST[dccs][$x]."','".$_POST[ddebitos][$x]."','".$_POST[dcreditos][$x]."','S','4','$fechaf')";
-		 // echo $sqlr;
-		  $res=mysql_query($sqlr,$linkbd);
-		 }
-		 }	
-	   }
+		if(!mysqli_query($linkbd, $sqlr))
+		{
+			echo "<table class='inicio'><tr><td class='saludo1a'><center>No Se ha Almacenado con Exito El Concepto Contable, Error: $sqlr </center></td></tr></table>";
+		}
+		else
+		{
+			echo "<table class='inicio'><tr><td class='saludo1a'><center>Se ha Almacenado con Exito El Concepto Contable</center></td></tr></table>";
+			//**** crear el detalle del concepto
+			for($x=0;$x<count($_POST['dcuentas']);$x++) 
+		 	{
+				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha'][$x],$fecha);
+				$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+		  		$sqlr="insert into conceptoscontables_det (codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo,fechainicial) values ('$_POST[numero]','$_POST[tipoc]','N','".$_POST['dcuentas'][$x]."','".$_POST['dccs'][$x]."','".$_POST['ddebitos'][$x]."','".$_POST['dcreditos'][$x]."','S','4','$fechaf')";
+				// echo $sqlr;
+				$res=mysqli_query($linkbd, $sqlr);
+		 	}
+		}	
+	}
 	?>	
-</td></tr>     
-</table>
-		<div id="bgventanamodal2">
-                <div id="ventanamodal2">
-                    <IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
-                    </IFRAME>
-                </div>
-       	 	</div>
+	</td></tr>     
+	</table>
+	<div id="bgventanamodal2">
+		<div id="ventanamodal2">
+			<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
+			</IFRAME>
+		</div>
+	</div>
 </body>
 </html>

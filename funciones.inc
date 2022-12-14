@@ -1957,8 +1957,12 @@
 			$valor2 = $r[17];
 			$co+= 1;
 		}
-		if ($co>0){$nombre=$valor2;}
-		else {$nombre="";}
+		if($co>0){
+			$nombre=$valor2;
+		}
+		else{
+			$nombre="";
+		}
 		return $nombre;
 	}
 	function buscaconcepto($cuenta, $modulo){

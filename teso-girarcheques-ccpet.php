@@ -277,7 +277,10 @@
 						$_POST['bop']="";
 					}
 				}
-				$_POST['saldocxp'] = generaSaldoCXP($_POST['orden'], $_POST['vigenciaop']);
+				if(isset($_POST['orden']) && isset($_POST['vigenciaop'])){
+					$_POST['saldocxp'] = generaSaldoCXP($_POST['orden'], $_POST['vigenciaop']);
+				}
+				
 			?>
 			<table class="inicio">
 				<tr>

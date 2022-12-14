@@ -1,13 +1,17 @@
-<?php //V 1000 12/12/16 ?> 
-<!--V 1.0 29/02/2015 Creada por HAFR-->
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
 	require "comun.inc";
 	require "funciones.inc";
+	require "conversor.php";
 	require "validaciones.inc";
-	$linkbd=conectar_bd();
+
 	$linkbd_V7 = conectar_v7();
 	$linkbd_V7 -> set_charset("utf8");
 
+	session_start();
+	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
 <html lang="es">
@@ -16,7 +20,7 @@
 		<meta http-equiv="X-UA-Compatible" content="IE=edge">
     	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
-
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
@@ -37,7 +41,6 @@
 				parent.despliegamodal2("hidden");
 			} 
 		</script> 
-		<?php titlepag();?>
 	</head>
 	<body >
   		<form name="form2" action="" method="post">
@@ -76,13 +79,6 @@
 					$fecha = $_POST['vigencia'].'-12-31';
 					
 					$sqlr = "SELECT DC.vigencia, DC.consvigencia, DC.tercero, RP.detalle, RP.idcdp, RP.valor  FROM ccpetdc AS DC, ccpetrp AS RP WHERE DC.vigencia = '$_POST[vigencia]' AND DC.vigencia = RP.vigencia AND DC.consvigencia = RP.consvigencia";
-					
-					$obj = [
-						'id_compro' => 2,
-						'cuenta' => '2.1.1.01.02.003',
-						'vigencia' => 2021,
-						'fuente' => 100
-					];
 					
                     $resp = mysqli_query($linkbd_V7, $sqlr);
                     $con=1;

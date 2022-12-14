@@ -1,10 +1,13 @@
 <?php  
-require_once 'PHPExcel/Classes/PHPExcel.php';
+require_once '/PHPExcel/Classes/PHPExcel.php';// Incluir la libreria PHPExcel
+include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
 require "comun.inc";
 require "funciones.inc";
 session_start();
-$linkbd=conectar_bd();  
-$objPHPExcel = new PHPExcel();
+$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
+
+$linkbd = conectar_v7();
+$linkbd -> set_charset("utf8");
 
 
 //----Propiedades----
@@ -31,18 +34,18 @@ $objPHPExcel->setActiveSheetIndex(0)
             ->setCellValue('F2', 'Fecha')
             ->setCellValue('G2', 'Estado');
 
-            $fech1=split("/",$_POST[fecha]);
-            $fech2=split("/",$_POST[fecha2]);
+            $fech1=explode("/",$_POST['fecha']);
+            $fech2=explode("/",$_POST['fecha2']);
             $f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
             $f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
-            if ($_POST[nombre]!="")
+            if ($_POST['nombre']!="")
             $crit1="and concat_ws(' ', id_orden, conceptorden) LIKE '%$_POST[nombre]%'";
-            if($_POST[fecha]!='')
+            if($_POST['fecha']!='')
                 $crit=" and tesoordenpago.fecha BETWEEN '$f1' AND '$f2'";
             $sqlr="select * from tesoordenpago where tesoordenpago.id_orden>-1 ".$crit." ".$crit1." order by tesoordenpago.id_orden desc";
-            $resp = mysql_query($sqlr,$linkbd);
+            $resp = mysqli_query($linkbd, $sqlr);
 $i=3;
-while ($row =mysql_fetch_row($resp))
+while ($row =mysqli_fetch_row($resp))
 {
     if($row[13]=='S')
         $est="ACTIVO";
@@ -69,7 +72,7 @@ while ($row =mysql_fetch_row($resp))
         }*/
     $i+=1;
 }
-            
+
 /*for( $i=0;$i<count($_POST[iteme]);$i++){
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i+3,$_POST[iteme][$i]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i+3,$_POST[vigenciae][$i]);
@@ -92,11 +95,15 @@ $objPHPExcel->getActiveSheet()->setTitle('Teso-Predial');
 $objPHPExcel->setActiveSheetIndex(0);
 
 //----Guardar documento----
-header('Content-Type: application/vnd.ms-excel');
-header('Content-Disposition: attachment;filename="Teso-Cuentas-por-Pagar.xls"');
+
+header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+header('Content-Disposition: attachment;filename="Teso-Cuentas-por-Pagar.xlsx"');
 header('Cache-Control: max-age=0');
- 
-$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel5');
+header ('Expires: Mon, 15 Dic 2015 09:31:00 GMT'); // Date in the past
+header ('Last-Modified: '.gmdate('D, d M Y H:i:s').' GMT'); // always modified
+header ('Cache-Control: cache, must-revalidate'); // HTTP/1.1
+header ('Pragma: public'); // HTTP/1.0
+$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
 $objWriter->save('php://output');
 exit;
 
