@@ -63,6 +63,7 @@
 			$this->SetY(27);
 			$this->Cell(50.2);
 			//$this->multiCell(110.7,3,''.strtoupper($detallegreso),'T','L');
+			$this->multiCell(110.7,3,'','T','L');
 			$this->SetFont('helvetica','B',10);
 			$this->SetY(27);
 			$this->Cell(161.1);
