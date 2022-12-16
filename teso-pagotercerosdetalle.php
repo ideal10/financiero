@@ -567,7 +567,7 @@
 											$crit = "AND destino='".$_POST['dntipoRetencion'][$x]."' AND conceptoingreso!= '-1'";
 										}
 										$sqlr="select *from tesoretenciones_det where codigo='$row[0]' $crit";
-										$rowRete = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+										$rowRete = view($sqlr);
 										//var_dump(count($rowRete));
 										for($xx = 0; $xx<count($rowRete); $xx++)
 										{
@@ -621,7 +621,7 @@
 											$crit = "AND destino='".$_POST['dntipoRetencion'][$x]."' AND conceptoingreso!= '-1'";
 										}
 										$sqlr="select *from tesoretenciones_det where codigo='$row[0]' $crit";
-										$rowRete = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+										$rowRete = view($sqlr);
 										//var_dump($sqlr);die;
 										for($xx = 0; $xx<count($rowRete); $xx++)
 										{
