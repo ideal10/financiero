@@ -64,10 +64,10 @@
 					$_POST['fecha2']=$_GET['ffin'];
 				}
 			}
-			$fech1=str_split("/",$_POST['fechaini']);
-			$fech2=str_split("/",$_POST['fechafin']);
-			$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
-			$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
+			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fechaini"], $fech1);
+			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fechafin"], $fech2);
+			$f1=$fech1[3]."-".$fech1[2]."-".$fech1[1];
+			$f2=$fech2[3]."-".$fech2[2]."-".$fech2[1];
 
 			$scrtop=$_GET['scrtop'];
 			if($scrtop=="") $scrtop=0;
@@ -202,7 +202,6 @@ else{
 					$sqlr="SELECT * FROM tesosinreciboscaja, tesosinrecaudos WHERE tesosinrecaudos.id_recaudo = tesosinreciboscaja.id_recaudo ".$crit1.$crit2." AND tesosinreciboscaja.fecha BETWEEN '$f1' AND '$f2' ORDER BY tesosinreciboscaja.id_recibos DESC";
 				}
 			}
-							
 			$resp = mysqli_query($linkbd,$sqlr);
 			$ntr = mysqli_num_rows($resp);
 			
