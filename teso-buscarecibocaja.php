@@ -1,4 +1,3 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
@@ -11,17 +10,19 @@
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
-   	 	<link href="css/css3.css" rel="stylesheet" type="text/css" />
-        <link href="css/tabs.css" rel="stylesheet" type="text/css"/>
+		<link href="favicon.ico" rel="shortcut icon"/>
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
-   		<script type="text/javascript" src="css/programas.js"></script>
-		<script type="text/javascript" src="css/calendario.js"></script>
 		<script>
 			function verUltimaPos(idcta, filas, filtro1, filtro2, filtro3, filtro4)
 			{
@@ -34,15 +35,15 @@
 				numpag++;
 				location.href="teso-recibocajaver.php?idrecibo="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro1="+filtro1+"&filtro2="+filtro2+"&filtro3="+filtro3+"&filtro4="+filtro4;
 			}
-        	function eliminar(idr)
+			function eliminar(idr)
 			{
-  				if (confirm("Esta Seguro de Eliminar el Recibo de Caja"))
+				if (confirm("Esta Seguro de Eliminar el Recibo de Caja"))
 				{
 					document.form2.oculto.value=2;
 					document.form2.var1.value=idr;
 					document.form2.submit();
-            	}
-       		}
+				}
+			}
 			function crearexcel()
 			{
 				document.form2.action="teso-recibodecajaexcel.php";
@@ -60,16 +61,16 @@
 				document.form2.target="";
 			}
 			function buscarbotonfiltro()
-            {
-                if((document.form2.fecha.value != "" && document.form2.fecha2.value == "") || (document.form2.fecha.value == "" && document.form2.fecha2.value != "")){
-                    alert("Falta digitar fecha");
-                }else{
-                    document.getElementById('numpos').value=0;
-                    document.getElementById('nummul').value=0;
-                    document.form2.submit();
-                }
-                
-            }
+			{
+				if((document.form2.fecha.value != "" && document.form2.fecha2.value == "") || (document.form2.fecha.value == "" && document.form2.fecha2.value != "")){
+					alert("Falta digitar fecha");
+				}else{
+					document.getElementById('numpos').value=0;
+					document.getElementById('nummul').value=0;
+					document.form2.submit();
+				}
+				
+			}
 		</script>
 		<?php titlepag();?>
 	</head>
@@ -80,7 +81,7 @@
 			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta">
+				<td colspan="3" class="cinta">
 					<a onClick="location.href='teso-recibocaja.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
 					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
 					<a class="mgbt"><img src="imagenes/buscad.png"/></a>
@@ -91,32 +92,28 @@
 					<a class="mgbt"><img src="imagenes/csv.png" style="width:29px;height:25px;" title="csv" onClick="archivocsv();"/></a>
 				</td>
 			</tr>	
-  		</table>
-
-        <?php
-		if($_GET['numpag']!="")
-		{
-			$oculto=$_POST['oculto'];
-			if($oculto!=2)
-			{
-				$_POST['numres']=$_GET['limreg'];
-				$_POST['numpos']=$_GET['limreg']*($_GET['numpag']-1);
-				$_POST['nummul']=$_GET['numpag']-1;
-			}
-		}
-		else
-		{
-			if($_POST['nummul']=="")
-			{
-				$_POST['numres']=10;
-				$_POST['numpos']=0;
-				$_POST['nummul']=0;
-			}
-		}
-		?>
- 		<form name="form2" method="post" action="teso-buscarecibocaja.php">
-		 	<?php 
-
+		</table>
+		<form name="form2" method="post" action="teso-buscarecibocaja.php">
+			<?php
+				if($_GET['numpag']!="")
+				{
+					$oculto=$_POST['oculto'];
+					if($oculto!=2)
+					{
+						$_POST['numres']=$_GET['limreg'];
+						$_POST['numpos']=$_GET['limreg']*($_GET['numpag']-1);
+						$_POST['nummul']=$_GET['numpag']-1;
+					}
+				}
+				else
+				{
+					if($_POST['nummul']=="")
+					{
+						$_POST['numres']=10;
+						$_POST['numpos']=0;
+						$_POST['nummul']=0;
+					}
+				}
 				if($_POST['bandera'] == "")
 				{
 					if(isset($_GET['filtro1']))
@@ -143,12 +140,10 @@
 					echo "<script>document.form2.bandera.value = 1; 
 					document.form2.submit();</script>";
 				}
-
-				$fech1=split("/",$_POST['fecha']);
-				$fech2=split("/",$_POST['fecha2']);
-				$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
-				$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
-
+				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fech1);
+				$f1="$fech1[3]-$fech1[2]-$fech1[1]";
+				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fech2);
+				$f2="$fech2[3]-$fech2[2]-$fech2[1]";
 				$scrtop=$_GET['scrtop'];
 				if($scrtop=="") $scrtop=0;
 				echo"<script>
@@ -157,29 +152,25 @@
 					}
 				</script>";
 				$gidcta=$_GET['idcta'];
-
 			?>   
-
 			<input type="hidden" name="bandera" id="bandera" value="1"/>
-    		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
 			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
-			
 			<table  class="inicio" align="center" >
-      			<tr>
-        			<td class="titulos" colspan="13">:. Buscar Recibos de Caja</td>
-        			<td class="cerrar" style="width:2cm;"><a onClick="location.href='teso-principal.php'">&nbsp;Cerrar</a></td>
-              	</tr>
-              	<tr>
-				  	<td style="width:3.5cm" class="saludo1">N&uacute;mero recibo: </td>
-    				<td style="width:20%"><input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style="width:95%;height:30px;"/></td>
+				<tr>
+					<td class="titulos" colspan="13">:. Buscar Recibos de Caja</td>
+					<td class="cerrar" style="width:2cm;"><a onClick="location.href='teso-principal.php'">&nbsp;Cerrar</a></td>
+				</tr>
+				<tr>
+					<td style="width:3.5cm" class="saludo1">N&uacute;mero recibo: </td>
+					<td style="width:20%"><input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style="width:95%;height:30px;"/></td>
 					<td class="saludo1" style="width:2.5cm;">Fecha inicial:</td>
-       				<td style="width:10%;"><input name="fecha"  type="text" value="<?php echo $_POST['fecha']?>" maxlength="10" onchange="" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/></td>
-       				<td class="saludo1" style="width:2.5cm;">Fecha final:</td>
-       				<td style="width:10%;"><input name="fecha2" type="text" value="<?php echo $_POST['fecha2']?>" maxlength="10" onchange="" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"/></td>
-                 	
-                    <td class="saludo1" style="width:2.5cm;height:1cm;">Tipo Recaudo:</td>
-                    <td >
+					<td style="width:10%;"><input name="fecha"  type="text" value="<?php echo $_POST['fecha']?>" maxlength="10" onchange="" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/></td>
+					<td class="saludo1" style="width:2.5cm;">Fecha final:</td>
+					<td style="width:10%;"><input name="fecha2" type="text" value="<?php echo $_POST['fecha2']?>" maxlength="10" onchange="" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"/></td>
+					<td class="saludo1" style="width:2.5cm;height:1cm;">Tipo Recaudo:</td>
+					<td >
 						<select name="tiporec" id="tiporec" onKeyUp="return tabular(event,this)" onChange="validar()" style="width:95%;height:30px;">
 							<option value=""> Seleccione ...</option>
 							<option value="1" <?php if($_POST['tiporec']=='1') echo "SELECTED"; ?>>Predial</option>
@@ -189,104 +180,89 @@
 					</td>
 					<td style=" padding-bottom:0px"><em class="botonflecha" onClick="buscarbotonfiltro();">Buscar</em></td>
 				</tr>
-    		</table> 
-
+			</table> 
 			<input type="hidden" name="oculto" id="oculto"  value="1" />
-            <input type="hidden" name="var1" id="var1" value=<?php echo $_POST['var1'];?> />  
-    		<input type="hidden" name="fecham1" id="fecham1" value="<?php echo $_POST['fecham1']; ?>"/>
-    		<input type="hidden" name="fecham2" id="fecham2" value="<?php echo $_POST['fecham2']; ?>"/>
-			
+			<input type="hidden" name="var1" id="var1" value=<?php echo $_POST['var1'];?> />  
+			<input type="hidden" name="fecham1" id="fecham1" value="<?php echo $_POST['fecham1']; ?>"/>
+			<input type="hidden" name="fecham2" id="fecham2" value="<?php echo $_POST['fecham2']; ?>"/>
 			<div class="subpantallac5" style="height:64.5%; width:99.6%; overflow-x:hidden;" id="divdet">
 				<?php
 					$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 					
 					$_POST['fecham1']=$f1;
 					$_POST['fecham2']=$f2;
-
-                    if($_POST['oculto']==2)
-                    {
+					if($_POST['oculto']==2)
+					{
 						$sqlr="SELECT * FROM tesoreciboscaja WHERE id_recibos=$_POST[var1]";
-                        $resp = mysqli_query($linkbd,$sqlr);
-                        $row=mysqli_fetch_row($resp);
-                        //********Comprobante contable en 000000000000
-                        $sqlr="UPDATE comprobante_cab SET total_debito=0,total_credito=0,estado='0' WHERE tipo_comp='5' AND numerotipo=$row[0]";
-                        mysqli_query($linkbd,$sqlr);
-                        $sqlr="UPDATE comprobante_det SET valdebito=0,valcredito=0 WHERE id_comp='5 $row[0]'";
-                        mysqli_query($linkbd,$sqlr);
-                        $sqlr="UPDATE pptocomprobante_cab SET estado='0' WHERE tipo_comp='16' AND numerotipo=$row[0]";
-                        mysqli_query($linkbd,$sqlr);
-                        //********PREDIAL O RECAUDO SE ACTIVA COLOCAR 'S'
-                        if($row[10]=='1')
-                        {
-                            $sqlr="UPDATE tesoliquidapredial SET estado='N' WHERE id_predial=$row[4]";
-                            mysqli_query($linkbd,$sqlr);
-                            $sqlr="SELECT * FROM tesoliquidapredial WHERE id_predial=$row[4] ";
-                            $respr = mysqli_query($linkbd,$sqlr);
-                            $rowr=mysqli_fetch_row($respr);
-                            $sqlr="SELECT * FROM tesoliquidapredial_det WHERE id_predial=$row[4] ";	   
-                            $resprd = mysqli_query($linkbd,$sqlr);
-                            while($rowrd=mysqli_fetch_row($resprd))
-                            {
-                                $sqlr="UPDATE tesoprediosavaluos SET estado='S' WHERE codigocatastral='$rowr[1]' AND ord='$rowr[19]' AND tot='$rowr[20]' AND vigencia=$rowrd[1] ";
-                                mysqli_query($linkbd,$sqlr);
-                            }
-                        }
-                        if($row[10]=='2')
-                        {
-                            $sqlr="update tesoindustria set estado='S' where id_industria=$row[4]";
-                            mysqli_query($linkbd,$sqlr);		 
-                        }
-                        if($row[10]=='3')
-                        {
-                            $sqlr="update tesorecaudos set estado='S' where id_recaudo=$row[4]";
-                            mysqli_query($linkbd,$sqlr);
-                        } 
-                        //******** RECIBO DE CAJA ANULAR 'N'	 
-                        $sqlr="update tesoreciboscaja set estado='N' where id_recibos=$row[0]";
-                        mysqli_query($linkbd,$sqlr);
-                        $sqlr="select * from pptorecibocajappto where idrecibo=$row[0]";
-                        $resp=mysqli_query($linkbd,$sqlr);
-                        while($r=mysqli_fetch_row($resp))
+						$resp = mysqli_query($linkbd,$sqlr);
+						$row=mysqli_fetch_row($resp);
+						//********Comprobante contable en 000000000000
+						$sqlr="UPDATE comprobante_cab SET total_debito=0,total_credito=0,estado='0' WHERE tipo_comp='5' AND numerotipo=$row[0]";
+						mysqli_query($linkbd,$sqlr);
+						$sqlr="UPDATE comprobante_det SET valdebito=0,valcredito=0 WHERE id_comp='5 $row[0]'";
+						mysqli_query($linkbd,$sqlr);
+						$sqlr="UPDATE pptocomprobante_cab SET estado='0' WHERE tipo_comp='16' AND numerotipo=$row[0]";
+						mysqli_query($linkbd,$sqlr);
+						//********PREDIAL O RECAUDO SE ACTIVA COLOCAR 'S'
+						if($row[10]=='1')
 						{
-                        	$sqlr="update pptocuentaspptoinicial set ingresos=ingresos-$r[3] where cuenta='$r[1]'";
-                        	mysqli_query($linkbd,$sqlr);
-                    	}	
-                   	 	$sqlr="delete from pptorecibocajappto where idrecibo=$row[0]";
-                    	$resp=mysqli_query($linkbd,$sqlr); 
+							$sqlr="UPDATE tesoliquidapredial SET estado='N' WHERE id_predial=$row[4]";
+							mysqli_query($linkbd,$sqlr);
+							$sqlr="SELECT * FROM tesoliquidapredial WHERE id_predial=$row[4] ";
+							$respr = mysqli_query($linkbd,$sqlr);
+							$rowr=mysqli_fetch_row($respr);
+							$sqlr="SELECT * FROM tesoliquidapredial_det WHERE id_predial=$row[4] ";	   
+							$resprd = mysqli_query($linkbd,$sqlr);
+							while($rowrd=mysqli_fetch_row($resprd))
+							{
+								$sqlr="UPDATE tesoprediosavaluos SET estado='S' WHERE codigocatastral='$rowr[1]' AND ord='$rowr[19]' AND tot='$rowr[20]' AND vigencia=$rowrd[1] ";
+								mysqli_query($linkbd,$sqlr);
+							}
+						}
+						if($row[10]=='2')
+						{
+							$sqlr="update tesoindustria set estado='S' where id_industria=$row[4]";
+							mysqli_query($linkbd,$sqlr);		 
+						}
+						if($row[10]=='3')
+						{
+							$sqlr="update tesorecaudos set estado='S' where id_recaudo=$row[4]";
+							mysqli_query($linkbd,$sqlr);
+						} 
+						//******** RECIBO DE CAJA ANULAR 'N'	 
+						$sqlr="update tesoreciboscaja set estado='N' where id_recibos=$row[0]";
+						mysqli_query($linkbd,$sqlr);
+						$sqlr="select * from pptorecibocajappto where idrecibo=$row[0]";
+						$resp=mysqli_query($linkbd,$sqlr);
+						while($r=mysqli_fetch_row($resp))
+						{
+							$sqlr="update pptocuentaspptoinicial set ingresos=ingresos-$r[3] where cuenta='$r[1]'";
+							mysqli_query($linkbd,$sqlr);
+						}	
+						$sqlr="delete from pptorecibocajappto where idrecibo=$row[0]";
+						$resp=mysqli_query($linkbd,$sqlr); 
 					}
-
-                	$oculto=$_POST['oculto'];
-
-                	$crit1 = "";
+					$oculto=$_POST['oculto'];
+					$crit1 = "";
 					$crit2 = "";
 					$crit3 = "";
-
-                	if ($_POST['nombre'] != ""){$crit1=" AND id_recibos LIKE '$_POST[nombre]' ";}
-
+					if ($_POST['nombre'] != ""){$crit1=" AND id_recibos LIKE '$_POST[nombre]' ";}
 					if($_POST['tiporec'] != ""){$crit2=" AND tipo = '$_POST[tiporec]' ";}
-
 					//sacar el consecutivo 
-					
 					$sqlr="SELECT * FROM tesoreciboscaja WHERE estado<>'' AND tipo_mov != '301' $crit1 $crit2 ORDER BY id_recibos DESC";
 					if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
 						if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
 							$sqlr="SELECT * FROM tesoreciboscaja WHERE estado<>'' AND tipo_mov != '301' $crit1 $crit2 AND fecha between '$f1' AND '$f2' ORDER BY id_recibos DESC";
 						}
 					}
-
 					$resp = mysqli_query($linkbd,$sqlr);
 					$ntr = mysqli_num_rows($resp);
-
 					$_POST['numtop']=$ntr;
-
 					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
-
 					$cond2="";
-
 					if ($_POST['numres']!="-1"){
 						$cond2="LIMIT $_POST[numpos], $_POST[numres]";
 					}
-
 					$sqlr="SELECT * FROM tesoreciboscaja WHERE estado<>'' AND tipo_mov != '301' $crit1 $crit2 ORDER BY id_recibos DESC $cond2";
 					if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
 						if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
@@ -354,7 +330,6 @@
 					$namearch="archivos/".$_SESSION['usuario']."-reporterecibos.csv";
 					$Descriptor1 = fopen($namearch,"w+"); 
 					fputs($Descriptor1,"RECIBO;CONCEPTO;FECHA;Doc Tercero;TERCERO;VALOR;NO LIQUIDACION;TIPO;ESTADO\r\n");
-
 					if($_POST['fecha'] == '' && $_POST['fecha2'] == '' && $_POST['nombre'] == '')
 					{
 						echo "
@@ -363,7 +338,7 @@
 								<td class='saludo1' style='text-align:center;width:100%;font-size:25px'>Utilice el filtro de busqueda</td>
 							</tr>
 						</table>";
-                        $nuncilumnas = 0;
+						$nuncilumnas = 0;
 					}
 					elseif(mysqli_num_rows($resp) == 0 || mysqli_num_rows($resp) == '0')
 					{
@@ -381,7 +356,6 @@
 							$ntr2 = $ntr;
 							
 							echo "<script>document.getElementById('RecEnc').innerHTML = 'Recibos de caja encontrados: $ntr2'</script>";
-
 							if($row[10]==1){$sqlrt="select tercero from tesoliquidapredial where tesoliquidapredial.idpredial=$row[4]";}
 							if($row[10]==2){$sqlrt="select tercero from tesoindustria where $row[4]=tesoindustria.id_industria";}
 							if($row[10]==3){$sqlrt="select tercero from tesorecaudos where tesorecaudos.id_recaudo=$row[4]";}
@@ -397,14 +371,11 @@
 							else{$estilo="";}	
 							$idcta="'$row[0]'";
 							$numfil="'$filas'";
-
 							$filtro1 ="'$_POST[nombre]'";
 							$filtro2 ="'$_POST[fecha]'";
 							$filtro3 ="'$_POST[fecha2]'";
 							$filtro4 ="'$_POST[tiporec]'";
-
 							echo"
-
 							<input type='hidden' name='nreciboE[]' value='".$row[0]."'/>
 							<input type='hidden' name='conceptoE[]' value='".$row[11]."' />
 							<input type='hidden' name='fechaE[]' value='".$row[2]."' />
@@ -412,10 +383,7 @@
 							<input type='hidden' name='nomContribuyenteE[]' value='$ntercero' />
 							<input type='hidden' name='valorE[]' value='".number_format($row[8],2)."' />
 							<input type='hidden' name='nliquiE[]' value='".$row[4]."' />
-							<input type='hidden' name='tipoE[]' value='".$tipos[$row[10]-1]."' /> 
-							
-							";
-							
+							<input type='hidden' name='tipoE[]' value='".$tipos[$row[10]-1]."' />";
 							if ($row[9]=='S')
 							{
 								echo"
@@ -431,17 +399,13 @@
 								echo"
 								<input type='hidden' name='estadoE[]' value='PAGO'>";
 							}
-
 							if ($row[9]=='R')
 							{
 								echo"
 								<input type='hidden' name='estadoE[]' value='REVERSADO'>";
 							}
-							
 							echo"
-
-							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-						onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro1, $filtro2, $filtro3, $filtro4)\" style='text-transform:uppercase; $estilo' >
+							<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro1, $filtro2, $filtro3, $filtro4)\" style='text-transform:uppercase; $estilo' >
 								<td style='text-align:center;'	>$row[0]</td>
 								<td>$row[11]</td>
 								<td>$row[2]</td>
@@ -467,7 +431,7 @@
 							$filas++;
 						}
 					}
-            		echo"</table>
+					echo"</table>
 					<table class='inicio'>
 						<tr>
 							<td style='text-align:center;'>

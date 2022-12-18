@@ -1,11 +1,12 @@
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
-	$linkbd=conectar_bd();	
-	$linkbd_V7 = conectar_v7();
-	$linkbd_V7 -> set_charset("utf8");
+	session_start();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -13,12 +14,11 @@
 	<head>
 		<meta charset="UTF-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=edge">
-    	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
-
-         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/programas.js"></script>
+		<script type="text/javascript" src="css/programas.js"></script>
 		<script>
 			var anterior;
 			function ponprefijo(pref,opc,objeto,nobjeto,nfoco,entidadAdm = '')
@@ -28,58 +28,56 @@
 					parent.document.getElementById('entidadAdministradora').value =entidadAdm ;
 				}
 				parent.document.getElementById(''+objeto).value =pref ;
-            	parent.document.getElementById(''+nobjeto).value =opc ;
+				parent.document.getElementById(''+nobjeto).value =opc ;
 				if (nfoco!=''){parent.document.getElementById(''+nfoco).focus() ;}
 				parent.despliegamodal2("hidden");
-    			
 			} 
 		</script> 
-		<?php titlepag();?>
 	</head>
 	<body >
-    	 <form action="" method="post" name="form2">
+			<form action="" method="post" name="form2">
 			<?php
-                if(!$_POST['tipo'])
-                {
-                    $_POST['tipo']=$_GET['ti'];
-                    $_POST['modulo']=$_GET['modulo'];
-                }
+				if(!$_POST['tipo'])
+				{
+					$_POST['tipo']=$_GET['ti'];
+					$_POST['modulo']=$_GET['modulo'];
+				}
 				if($_POST['oculto']=="")
 				{
 					$_POST['numpos']=0;$_POST['numres']=10;$_POST['nummul']=0;
 					$_POST['tobjeto']=$_GET['objeto'];$_POST['tnobjeto']=$_GET['nobjeto'];$_POST['tnfoco']=$_GET['nfoco'];
 				}
-            ?>
+			?>
 			<table  class="inicio" style="width:99.4%;">
-      			<tr >
-       		 		<td class="titulos" colspan="4">:: Buscar Ingresos</td>
-                    <td class="cerrar" style="width:7%"><a onClick="parent.despliegamodal2('hidden');" >&nbsp;Cerrar</a></td>
-      			</tr>
-      			<tr >
-        			<td class="saludo1" style="width:4cm;">C&oacute;digo o Nombre:</td>
-        			<td>
-                    	<input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style="width:60%;"/>
-                        <input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
-                 	</td>
-     			</tr>                       
-    		</table>
-            <input type="hidden" name="oculto" id="oculto"  value="1">
-           	<input type="hidden" name="tipo" id="tipo" value="<?php echo $_POST['tipo']?>">
-         	<input type="hidden" name="modulo" id="modulo" value="<?php echo $_POST['modulo']?>">
-             <input type="hidden" name="tobjeto" id="tobjeto" value="<?php echo $_POST['tobjeto']?>"/>
-            <input type="hidden" name="tnobjeto" id="tnobjeto" value="<?php echo $_POST['tnobjeto']?>"/>
-            <input type="hidden" name="tnfoco" id="tnfoco" value="<?php echo $_POST['tnfoco']?>"/>
-            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
-            <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
-            <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
-            <div class="subpantalla" style="height:83.5%; width:99%; overflow-x:hidden;">
+				<tr >
+					<td class="titulos" colspan="4">:: Buscar Ingresos</td>
+					<td class="cerrar" style="width:7%"><a onClick="parent.despliegamodal2('hidden');" >&nbsp;Cerrar</a></td>
+				</tr>
+				<tr >
+					<td class="saludo1" style="width:4cm;">C&oacute;digo o Nombre:</td>
+					<td>
+						<input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style="width:60%;"/>
+						<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
+					</td>
+				</tr>                       
+			</table>
+			<input type="hidden" name="oculto" id="oculto"  value="1">
+			<input type="hidden" name="tipo" id="tipo" value="<?php echo $_POST['tipo']?>">
+			<input type="hidden" name="modulo" id="modulo" value="<?php echo $_POST['modulo']?>">
+				<input type="hidden" name="tobjeto" id="tobjeto" value="<?php echo $_POST['tobjeto']?>"/>
+			<input type="hidden" name="tnobjeto" id="tnobjeto" value="<?php echo $_POST['tnobjeto']?>"/>
+			<input type="hidden" name="tnfoco" id="tnfoco" value="<?php echo $_POST['tnfoco']?>"/>
+			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
+			<div class="subpantalla" style="height:83.5%; width:99%; overflow-x:hidden;">
 				<?php
 					$crit1=" ";
 					$crit2=" ";
 					$union = " ";
 					$conEntidadAdminsitradora = 0;
 					if(isset($_GET['show'])){
-					      //$crit1.="AND codigo NOT IN (01,02,03)";
+						  //$crit1.="AND codigo NOT IN (01,02,03)";
 					}
 					if(isset($_GET['medioDePago'])){
 						$conEntidadAdminsitradora = 1;
@@ -91,13 +89,13 @@
 						$crit1.="AND concat_ws(' ', nombre,codigo) LIKE '%$_POST[nombre]%'";
 					}
 					$sqlr="SELECT t1.codigo, t1.nombre, t1.tipo, t1.estado, t1.tipoIngreso FROM tesoingresos AS t1 WHERE estado='S' $crit1 $union ";
-					$resp = mysqli_query($linkbd_V7, $sqlr);
+					$resp = mysqli_query($linkbd, $sqlr);
 					$_POST['numtop']=mysqli_num_rows($resp);
 					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 					$cond2="";
 					if ($_POST['numres']!="-1"){$cond2="LIMIT $_POST[numpos], $_POST[numres]";}
 					$sqlr="SELECT t1.codigo, t1.nombre, t1.tipo, t1.estado, t1.tipoIngreso FROM tesoingresos AS t1 WHERE estado='S' $crit1 $union $cond2 ";
-					$resp = mysqli_query($linkbd_V7, $sqlr);
+					$resp = mysqli_query($linkbd, $sqlr);
 					$numcontrol=$_POST['nummul']+1;
 					if(($nuncilumnas==$numcontrol)||($_POST['numres']=="-1"))
 					{
@@ -182,7 +180,7 @@
 							</tr>
 						</table>";
 					}
- 					echo"
+					echo"
 						</table>
 						<table class='inicio'>
 							<tr>
@@ -205,7 +203,7 @@
 						</table>";
 				?>
 			</div>
-            <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
+			<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
 		</form>
 	</body>
 </html>
