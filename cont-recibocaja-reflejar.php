@@ -549,13 +549,16 @@
 				<?php 
 					function obtenerTipoPredio($catastral){
 						$tipo="";
-						$linkbd=conectar_bd();
+						$linkbd = conectar_v7();
 						$linkbd -> set_charset("utf8");
 						$sqlr="SELECT tipopredio FROM tesopredios WHERE cedulacatastral='$catastral'";
 						$res=mysqli_query($linkbd,$sqlr);
 						$r=mysqli_fetch_row($res);
 						$tipo=$r[0];
 						return $tipo;
+					}
+					if(!isset($_POST['oculto'])){
+						$_POST['oculto'] = 1;
 					}
 					if($_POST['oculto'] && $_POST['encontro']=='1'){
 						switch($_POST['tiporec']){
@@ -757,12 +760,12 @@
 								$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
 							}else{
 								$fechaf=$_POST['fecha'];
-							}
+							} 
 							//************ insercion de cabecera recaudos ************
 							echo "
 							<input type='hidden' name='concec' value='$concecc'>
 							<script>
-								despliegamodalm('visible','1','>Se ha almacenado el Recibo de Caja con Exito');
+								despliegamodalm('visible','1','Se ha almacenado el Recibo de Caja con Exito');
 								document.form2.vguardar.value='1';
 								document.form2.numero.value='';
 								document.form2.valor.value=0;
