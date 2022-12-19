@@ -1,14 +1,12 @@
-<?php //V 1000 12/12/16 ?> 
 <?php  
 	require_once 'PHPExcel/Classes/PHPExcel.php';
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();  
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
- 		->setCreator("SPID")
+		->setCreator("SPID")
         ->setLastModifiedBy("SPID")
         ->setTitle("Exportar Excel con PHP")
         ->setSubject("Documento de prueba")
@@ -17,8 +15,7 @@
         ->setCategory("reportes");
 	//----Cuerpo de Documento----
 	$objPHPExcel->getActiveSheet()->mergeCells('A1:B1');
-	$objPHPExcel->setActiveSheetIndex(0)
-            	->setCellValue('A1', 'Listado Facturas');
+	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'Listado Facturas');
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
 	$objFont->setName('Courier New'); 
 	$objFont->setSize(15); 
@@ -29,24 +26,25 @@
 	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); 
 	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER); 
 	$objPHPExcel->setActiveSheetIndex(0)
-            ->setCellValue('A2', 'FACTURA')
-            ->setCellValue('B2', 'CORTE')
-          
-	$linkbd=conectar_bd();
-				$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
-				$sqlr2="select *from tesoliquidapredial_det where tesoliquidapredial_det.idpredial=$_POST[idrecaudo] and estado ='S'  and 1=$_POST[tiporec]";
-				$res2=mysql_query($sqlr2,$linkbd);
-				$i=3;
-				while ($row2 =mysql_fetch_row($res2))
-				{
-					$sqlr="select valor_inicial from dominios where nombre_dominio='COBRO_RECIBOS' AND descripcion_valor='$vigusu' and  tipo='S'";
-					$res=mysql_query($sqlr,$linkbd);
-					$row =mysql_fetch_row($res);
-					$objPHPExcel->setActiveSheetIndex(0)
-					$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$row[0]);
-					$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$row2[11]);
-					$i++;
-				}
+        ->setCellValue('A2', 'FACTURA')
+		->setCellValue('B2', 'CORTE');
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
+	$sqlr2="select *from tesoliquidapredial_det where tesoliquidapredial_det.idpredial=$_POST[idrecaudo] and estado ='S'  and 1=$_POST[tiporec]";
+	$res2=mysqli_query($linkbd,$sqlr2);
+	$i=3;
+	while ($row2 =mysqli_fetch_row($res2))
+	{
+		$sqlr="select valor_inicial from dominios where nombre_dominio='COBRO_RECIBOS' AND descripcion_valor='$vigusu' and  tipo='S'";
+		$res=mysqli_query($linkbd,$sqlr);
+		$row =mysqli_fetch_row($res);
+		$objPHPExcel->setActiveSheetIndex(0);
+		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$row[0]);
+		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$row2[11]);
+		$i++;
+	}
 	//----Propiedades de la hoja
 	$objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true); 
 	$objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true); 
