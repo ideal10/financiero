@@ -1,31 +1,31 @@
 <?php 
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd = conectar_v7();	
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL10 - Presupuesto CCPET</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/calendario.js"></script>
 		<script>
 			var anterior;
-			function ponprefijo(pref,opc)
-			{
+			function ponprefijo(pref,opc){alert(pref);
 				parent.document.form2.cuenta.value =pref;
 				parent.document.form2.ncuenta.value =opc;
 				parent.document.form2.cuenta.focus();
-
 				parent.despliegamodal2("hidden");
-
 			} 
 		</script> 
 		<?php titlepag();?>
@@ -56,7 +56,7 @@
 			</tr>
 
 			<tr>
-				<td colspan="4" align="center">&nbsp;</td>
+				<td colspan="4">&nbsp;</td>
 			</tr>
 
 		</table>
@@ -79,32 +79,25 @@
 				
 				//if($oculto == '')
 				{
-					$link=conectar_v7();
-
 					$cond = "AND (codigo LIKE'%".$_POST['numero']."%' OR nombre LIKE '%".($_POST['numero'])."%')";
-
-					if($_POST['tipo'] == '1')
-					{
+					if($_POST['tipo'] == '1'){
 						$sqlr = "SELECT codigo, nombre, padre, tipo FROM cuentasingresosccpet WHERE codigo LIKE '%1%' ";
 					}
-					elseif($_POST['tipo'] == '2')
-					{
+					elseif($_POST['tipo'] == '2'){
 						$sqlr = "SELECT codigo, nombre, padre, tipo FROM cuentasccpet WHERE codigo LIKE '%2%' ";
 					}
 					
-					$resp = mysqli_query($link,$sqlr);			
+					$resp = mysqli_query($linkbd,$sqlr);			
 					$co   = 'saludo1a';
 					$co2  = 'saludo2';	
-
 					$i = 1;
 					
-					while ($r = mysqli_fetch_row($resp)) 
-					{
+					while ($r = mysqli_fetch_row($resp)){
 						echo 
-						"<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" "; 
+						"<tr class='$co'"; 
 						if ($r[3] == 'C')
 						{
-							echo" onClick=\"javascript:ponprefijo('$r[0]','$r[1]')\"";
+							echo" onClick=\"ponprefijo('$r[0]','$r[1]')\"";
 						} 
 						echo">
 							<td>$i</td>

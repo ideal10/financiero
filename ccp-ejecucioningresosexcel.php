@@ -3,7 +3,8 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_v7();  
+	$linkbd=conectar_v7(); 
+	$linkbd -> set_charset("utf8"); 
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----
 	$objPHPExcel->getProperties()

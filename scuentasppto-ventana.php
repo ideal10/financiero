@@ -21,7 +21,7 @@
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script> 
 			var anterior;
-			function ponprefijo(pref,opc){ 
+			function ponprefijo(pref,opc){
 				opener.document.form2.cuentap.value =pref  ;
 				opener.document.form2.ncuentap.value =opc ;
 				opener.document.form2.cuentap.focus();
@@ -61,7 +61,7 @@
 						<td width="140" class="titulos2" >Tipo</td>
 						<td width="140" class="titulos2" >Estado</td>	  	  
 					</tr>
-					<?php
+					<?php 
 						$oculto=$_POST['oculto'];
 						$vigusu=vigencia_usuarios($_SESSION['cedulausu']); 
 						$cond=" (cuenta like'%".$_POST['numero']."%' or nombre like '%".strtoupper($_POST['numero'])."%')";
