@@ -1253,7 +1253,7 @@
 													$rowcAlumbrado = 0;
 													//$valorAlumbrado=round($row[2]*($vcobroalumbrado/1000),0);
 													$sqlrAlumbrado = "SELECT val_alumbrado FROM tesoliquidapredial_desc WHERE id_predial='".$_POST['idrecaudo']."' AND vigencia = '$vig'";
-													$rescAlumbrado = mysqli_query($linkbd,$sqlrAlumbradod);	  
+													$rescAlumbrado = mysqli_query($linkbd,$sqlrAlumbrado);	  
 													$rowcAlumbrado = mysqli_fetch_row($rescAlumbrado);
 													$valorAlumbrado = $rowcAlumbrado[0];
 													$sq="select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
