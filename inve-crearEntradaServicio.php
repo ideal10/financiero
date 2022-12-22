@@ -155,8 +155,8 @@
                                     </tr>
                                 </table>
 
-                                <div class='subpantalla' style='height:35vh; width:99.2%; margin-top:0px; overflow-x: hidden;'>
-                                    <table class='tablamv'>
+                                <div class='subpantalla' style='height:38vh; width:99.2%; margin-top:0px; overflow-x: hidden;'>
+                                    <table class=''>
                                         <thead>
                                             <tr style="text-align:Center;">
                                                 <th class="titulosnew00" style="width:7%;">Vig del gasto</th>
