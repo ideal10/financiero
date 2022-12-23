@@ -164,7 +164,7 @@
                                 </table>
 
                                 <div class='subpantalla' style='height:48vh; width:99.2%; margin-top:0px; '>
-                                    <table class='tablamv'>
+                                    <table class=''>
                                         <thead>
                                             <tr style="text-align:Center;">
                                                 <th class="titulosnew00" style="width:9%;">Vig del gasto</th>
