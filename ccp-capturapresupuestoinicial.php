@@ -46,7 +46,7 @@
 						<ol id="lista2">
 							<li onClick="location.href='ccp-crearpresupuestoingresos.php'" style="cursor:pointer;">Ingresos</li>
 							<!-- <li onClick="location.href='ccp-crearpresupuestogastos.php'" style="cursor:pointer;">Gastos de funcionamiento</li>  -->
-							<li onClick="location.href='ccp-inicialgastosfun.php'" style="cursor:pointer;">Gastos de funcionamiento y servicios a la deuda</li> 
+							<li onClick="location.href='ccp-inicialgastosfun.php'" style="cursor:pointer;">Gastos de funcionamiento y Servicio de la deuda</li> 
 							<!-- <li onClick="location.href='ccp-bancoproyctos.php'" style="cursor:pointer;">Gastos de inversi&oacute;n</li> -->
 							<li onClick="location.href='ccp-presupuestoproyectos.php?idr=0'" style="cursor:pointer;">Asignar Presupuesto</li>
 						</ol>
