@@ -1,35 +1,27 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 	ini_set('max_execution_time',3600);
-	require"comun.inc";
-	require"funciones.inc";
-	session_start();
-	//$linkbd=conectar_bd();	
+
+	require "comun.inc";
+	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
 
 	$linkbd_v7 = conectar_v7();
+	$linkbd_v7 -> set_charset("utf8");
 
-	$linkbd_concejo_v7 = conectar_concejo_V7();
-
-	$linkbd_personeria_v7 = conectar_personeria_V7();
-
-	$linkbd_servicios_v7 = conectar_servicios_V7();
-
-	$linkbd_regalias_v7 = conectar_regalias_V7();
-
-
-	//$linkbd_concejo = conectar_concejo_V7();
-
-	cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
-	header("Cache-control: private");
+	session_start();
 	date_default_timezone_set("America/Bogota");
-	//**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3) - otro
 ?>
-<!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<!DOCTYPE > 
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Contabilidad</title>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -428,7 +420,6 @@
 				cursor:pointer;
 			}
 		</style>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<div id="cargando" style=" position:absolute;left: 46%; bottom: 45%">
@@ -446,7 +437,7 @@
 				<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="nueva ventana"></a>
 				<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="imprimir"></a>
 				<a href="#"  onClick="excell()" class="mgbt"><img src="imagenes/excel.png"  title="excel"></a>
-				<a href="<?php echo "archivos/".$_SESSION[usuario]."balanceprueba-nivel$_POST[nivel].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png"  title="csv"></a><a href="cont-auxiliarescontabilidad.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
+				<a href="<?php echo "archivos/".$_SESSION['usuario']."balanceprueba-nivel$_POST[nivel].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png"  title="csv"></a><a href="cont-auxiliarescontabilidad.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
   			</tr>
 		</table>
  		<form name="form2" method="post" action="cont-balanceportercero.php">

@@ -18,18 +18,19 @@
 	$sumapred=0;	
 	$sumapcr=0;	
 	$sumapccr=0;						
-	$mes1=substr($_POST[periodo],1,2);
-	$mes2=substr($_POST[periodo],3,2);
-	$_POST[fecha]='01'.'/'.$mes1.'/'.$_POST[vigencias];
-	$_POST[fecha2]=intval(date("t",$mes2)).'/'.$mes2.'/'.$_POST[vigencias];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+	$mes1=substr($_POST['periodo'],1,2);
+	$mes2=substr($_POST['periodo'],3,2);
+	$_POST['fecha']='01'.'/'.$mes1.'/'.$_POST['vigencias'];
+	$_POST['fecha2']=intval(date("t",$mes2)).'/'.$mes2.'/'.$_POST['vigencias'];
+	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
+	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
 	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
-	$linkbd=conectar_bd();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	$sqlr="select *from configbasica where estado='S'";
-	$res=mysql_query($sqlr,$linkbd);
-	while($row=mysql_fetch_row($res))
+	$res=mysqli_query($linkbd, $sqlr);
+	while($row=mysqli_fetch_row($res))
 	{
 	  $nit=$row[0];
 	  $rs=$row[1];
@@ -55,7 +56,7 @@
 					</tr>";  
 				$ft="<tr><td > %s </td><td>%s</td><td >%s</td><td >%s</td><td >%s</td><td>%s</td></tr>";
 				$ftn="<tr><td style='font-weight:bold'> %s </td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td></tr>";
-	for($x=0;$x<count($_POST[dcuentas]);$x++)
+	for($x=0;$x<count($_POST['dcuentas']);$x++)
 	{
 		$sumapcr+=$pcr;
 		$sumapccr+=$pccr;
@@ -67,7 +68,7 @@
 		$sumarp+=$row2[1];
 		$sumaop+=$row3[1];
 		$sumap+=$row4[1];	
-		printf($ft,''.$_POST[dcuentas][$x],$_POST[dncuentas][$x],$_POST[dsaldoant][$x],$_POST[ddebitos][$x],$_POST[dcreditos][$x],$_POST[dsaldo][$x]);	
+		printf($ft,''.$_POST['dcuentas'][$x],$_POST['dncuentas'][$x],$_POST['dsaldoant'][$x],$_POST['ddebitos'][$x],$_POST['dcreditos'][$x],$_POST['dsaldo'][$x]);	
 	}
 ?>
 

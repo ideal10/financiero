@@ -1,14 +1,15 @@
 <?php 
 	require_once '/PHPExcel/Classes/PHPExcel.php';// Incluir la libreria PHPExcel
 	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 	$sqlr="select *from configbasica where estado='S'";
-	$res=mysql_query($sqlr,$linkbd);
-	while($row=mysql_fetch_row($res)){$nit=$row[0];$rs=$row[1];}
+	$res=mysqli_query($linkbd, $sqlr);
+	while($row=mysqli_fetch_row($res)){$nit=$row[0];$rs=$row[1];}
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
 	$objPHPExcel->getProperties()->setCreator("G&C Tecnoinversiones SAS")
 	   ->setLastModifiedBy("HAFR")
@@ -82,7 +83,7 @@
 	$objWorksheet = $objPHPExcel->getActiveSheet();
 	$objWorksheet->fromArray(array("FECHA","TIPO COMP","No COMP","CC","CUENTA","CONCEPTO","TERCERO","NOMBRE TERCERO","SALDO INICIAL","DEBITOS","CREDITOS","SALDO"),NULL,'A3');
 	$cont=3;
-	$namearch="archivos/".$_SESSION[usuario]."tercerocuenta$_POST[nivel].csv";
+	$namearch="archivos/".$_SESSION['usuario']."tercerocuenta$_POST[nivel].csv";
 	if (($gestor = fopen($namearch, "r")) !== FALSE) 
 	{
     	while (($datos = fgetcsv($gestor, 1000, ";")) !== FALSE) 

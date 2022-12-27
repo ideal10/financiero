@@ -1,13 +1,19 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
+	ini_set('max_execution_time',3600);
+
 	require "comun.inc";
 	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_bd();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	$_POST[oculto2]=$_GET[oculto2];
+	$_POST['oculto2']=$_GET['oculto2'];
 ?>
 <script>
 	function direccionaCuentaGastos(row)
@@ -26,12 +32,14 @@
 		}
 	}
 </script>
-<!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<!DOCTYPE > 
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
@@ -51,7 +59,6 @@
 			document.form2.target="";
 		}
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<div id="cargando" style=" position:absolute;left: 46%; bottom: 45%">
@@ -86,27 +93,27 @@
 				</tr>
 				<tr>
 					<td class="saludo1" style="width:3cm;">Fecha Inicial:</td>
-					<td style="width:15%;"><input name="fechai" type="text" id="fc_1198971545" title="YYYY-MM-DD" value="<?php echo $_POST[fechai]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fc_1198971545');" class="icobut"/></td>
+					<td style="width:15%;"><input name="fechai" type="text" id="fc_1198971545" title="YYYY-MM-DD" value="<?php echo $_POST['fechai']; ?>" onKeyUp="return tabular(event,this) " onchange="" onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fc_1198971545');" class="icobut"/></td>
 					<td class="saludo1" style="width:3cm;">Fecha Final:</td>
-					<td style="width:15%;"><input name="fechaf" type="text" id="fc_1198971546" title="YYYY-MM-DD" value="<?php echo $_POST[fechaf]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fc_1198971546');" class="icobut"/></td>
+					<td style="width:15%;"><input name="fechaf" type="text" id="fc_1198971546" title="YYYY-MM-DD" value="<?php echo $_POST['fechaf']; ?>" onKeyUp="return tabular(event,this) " onchange="" onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fc_1198971546');" class="icobut"/></td>
 					<td ><img class="icorot" src="imagenes/reload.png" title="Refrescar" onClick="document.form2.submit();"/></td>
 				</tr>
 			</table>
 			<table class='inicio' align='center'>
 				<td colspan='6' class='titulos'>.: Resultados Encontrados: <?php
 					$sqlr="select count(tesobancosctas.estado) from tesobancosctas,terceros where tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.estado='S' order by tesobancosctas.cuenta";
-					$resp=mysql_query($sqlr,$linkbd);
-					$row=mysql_fetch_row($resp);
+					$resp=mysqli_query($linkbd, $sqlr);
+					$row=mysqli_fetch_row($resp);
 					echo $row[0];
 				?></td>
 			</table>
 			<div class="subpantallac5" style="height:65%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
 				<table class='inicio' align='center'>
 					<?php
-						$fanio=$_POST[anio];
+						$fanio=$_POST['anio'];
 						//ECHO $_POST[fechai];
-						$fecha=$_POST[fechai];
-						$ffecha=$_POST[fechaf];
+						$fecha=$_POST['fechai'];
+						$ffecha=$_POST['fechaf'];
 						echo "	<tr class='titulos'>
 									<td style='width:1%;'></td>
 									<td style='width:10%;'>Cuenta Contable</td>
@@ -120,18 +127,18 @@
 								</tr>";
 						$sqlr="select tesobancosctas.estado,tesobancosctas.cuenta,tesobancosctas.ncuentaban,tesobancosctas.tipo, terceros.razonsocial,tesobancosctas.tercero from tesobancosctas,terceros where tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.estado='S' order by tesobancosctas.cuenta";
 						// $sqlr="SELECT cuenta, sum(valordeb) as total FROM conciliacion group by cuenta";
-						$resp=mysql_query($sqlr,$linkbd);
+						$resp=mysqli_query($linkbd, $sqlr);
 						$iter='saludo1b';
 						$iter2='saludo2b';
 						$filas=1;
 						$cont=0;
-						while ($row =mysql_fetch_row($resp)) 
+						while ($row =mysqli_fetch_row($resp)) 
 						{
 							$cont+=1;
 							$sqlr1="select * from conciliacion_cab where cuenta=$row[1] and periodo1='$fecha' and periodo2='$ffecha'";
 							//echo $sqlr1."<br>";
-							$resp1=mysql_query($sqlr1,$linkbd);
-							$row1 =mysql_fetch_row($resp1);
+							$resp1=mysqli_query($linkbd, $sqlr1);
+							$row1 =mysqli_fetch_row($resp1);
 							$val=round($row1[1],2);
 							$dif=$val-$row1[2];
 							$dif=round($dif,2);
@@ -143,9 +150,9 @@
 							}
 							
 							$sqlrbook="select  comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where comprobante_det.cuenta='$row[1]' and  comprobante_cab.fecha between '' and '$ffecha' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo and  comprobante_cab.estado='1' group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det,comprobante_cab.fecha";
-							$resbook=mysql_query($sqlrbook,$linkbd);
+							$resbook=mysqli_query($linkbd, $sqlrbook);
 							$saldoperant=0;	
-							while ($rowbook =mysql_fetch_row($resbook)){$saldoperant=$rowbook[1];}
+							while ($rowbook =mysqli_fetch_row($resbook)){$saldoperant=$rowbook[1];}
 							$saldoperant=round($saldoperant,2);
 							
 							if($dif<1 && $val!=0){
