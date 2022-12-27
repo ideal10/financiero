@@ -1091,9 +1091,9 @@ var app = new Vue({
 					break;
 			}
 		},
-		buscarfuentes: function()
+		buscarfuentes: async function()
 		{
-			axios.post('vue/ccp-fuentes-cuipo.php')
+			await axios.post('vue/ccp-fuentes-cuipo.php')
 			.then(function(response)
 			{
 				app.results = response.data.codigos;
