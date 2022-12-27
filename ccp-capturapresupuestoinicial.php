@@ -1,24 +1,30 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-	require"comun.inc";
-	require"funciones.inc";
-	session_start();
+
+	require "comun.inc";
+	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
+
 	$linkbd = conectar_v7();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd -> set_charset("utf8");
+
+	session_start();
 	date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE >
+<!DOCTYPE > 
 <html lang="es">
 	<head>
-		<meta charset="utf-8">
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Ideal - Presupuesto</title>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Presupuesto</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"> </script>
 		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
-		<?php titlepag();?> 
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -51,12 +57,12 @@
 	</body>
 	<script>
 		jQuery(function($){
-			var user = "<?php echo $_SESSION[cedulausu]; ?>";
+			var user = "<?php echo $_SESSION['cedulausu']; ?>";
 			var bloque = '';
 			$.post('peticionesjquery/seleccionavigencia.php',{usuario: user},selectresponse);
 			$('#cambioVigencia').change(function(event) {
 				var valor = $('#cambioVigencia').val();
-				var user = "<?php echo $_SESSION[cedulausu]; ?>";
+				var user = "<?php echo $_SESSION['cedulausu']; ?>";
 				var confirma=confirm('¿Realmente desea cambiar la vigencia?');
 				if(confirma){
 					var anobloqueo=bloqueo.split("-");

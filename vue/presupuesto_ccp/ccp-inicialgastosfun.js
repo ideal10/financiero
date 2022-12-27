@@ -250,9 +250,10 @@ var app = new Vue({
             //this.verificarUnidadEjecutoraAgr();
         },
 
-        fetchMembersFuente: function(){
-            axios.post('vue/ccp-fuentes.php')
+        fetchMembersFuente: async function(){
+            await axios.post('vue/ccp-fuentes.php')
                 .then(function(response){
+                    //console.log(response.data);
                     app.fuentes = response.data.codigos;
                     //console.log(response.data.codigos);
                 });

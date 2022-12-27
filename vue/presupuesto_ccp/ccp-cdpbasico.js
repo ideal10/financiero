@@ -146,6 +146,13 @@ var app = new Vue({
 
         loading: false,
 
+        //Variables de la reversion del cdo
+        numCdpRev: '',
+        descripcionRev: '',
+        fechaCdp: '',
+        solicitaCdp: '',
+        objetoCdp: '',
+
     },
 
     mounted: async function(){

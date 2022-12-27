@@ -1,18 +1,27 @@
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
 	require "comun.inc";
 	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6 - otro
 	date_default_timezone_set("America/Bogota");
+
 ?>
-<!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<!DOCTYPE > 
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/calendario.js"></script>
@@ -49,7 +58,6 @@
 				window.open("cont-auxiliarcuentatercero.php?cod="+cell+"&fec="+fech+"&fec1="+fech1);
 			}
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -74,28 +82,28 @@
 		</table>
  		<form name="form2" method="post" action="cont-auxiliarcuenta.php">
   			<?php
-  				$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
+  				$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 				if(isset($_GET['cod'])){
 				if(!empty($_GET['cod'])){
-					$_POST[cuenta]=$_GET['cod'];
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET['fec'],$fecha);
-					$_POST[fecha]=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET['fec1'],$fecha1);
-					$_POST[fecha2]=$fecha1[3]."-".$fecha1[2]."-".$fecha1[1];
-					$_POST[bc]='1';
+					$_POST['cuenta']=$_GET['cod'];
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fec'],$fecha);
+					$_POST['fecha']=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fec1'],$fecha1);
+					$_POST['fecha2']=$fecha1[3]."-".$fecha1[2]."-".$fecha1[1];
+					$_POST['bc']='1';
 				}
 			}
- 				if($_POST[consolidado]==''){$chkcomp=' ';}
+ 				if($_POST['consolidado']==''){$chkcomp=' ';}
  				else {$chkcomp=' checked ';}
-				if($_POST[cierre]==''){$chkcierre=' ';}
+				if($_POST['cierre']==''){$chkcierre=' ';}
  				else {$chkcierre=' checked ';}
- 				if($_POST[bc]=='1')
+ 				if($_POST['bc']=='1')
 			 	{
-			 		$nresul=buscacuenta($_POST[cuenta]);
-			  		if($nresul!=''){$_POST[ncuenta]=$nresul;}
-			 		else {$_POST[ncuenta]="";}
+			 		$nresul=buscacuenta($_POST['cuenta']);
+			  		if($nresul!=''){$_POST['ncuenta']=$nresul;}
+			 		else {$_POST['ncuenta']="";}
 				 }
-				 if($_POST[resumido]==1)
+				 if($_POST['resumido']==1)
 	 			{
 					$chk=" checked";	 
 	 			}
@@ -111,13 +119,13 @@
       			</tr>
      			<tr>
         			<td class="saludo1" style="width:2.3cm;">Cuenta:</td>
-          			<td valign="middle" style="width:17%;"><input type="text" name="cuenta" id="cuenta" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST[cuenta]?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();" style="width:80%;"/>&nbsp;<a href="#" onClick="mypop=window.open('cuentas-ventana.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png"></a></td>
-          			<td colspan="2"><input type="text" name="ncuenta" id="ncuenta" value="<?php echo $_POST[ncuenta]?>" style="width:98%;" readonly></td>
+          			<td valign="middle" style="width:17%;"><input type="text" name="cuenta" id="cuenta" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['cuenta']?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();" style="width:80%;"/>&nbsp;<a href="#" onClick="mypop=window.open('cuentas-ventana.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png"></a></td>
+          			<td colspan="2"><input type="text" name="ncuenta" id="ncuenta" value="<?php echo $_POST['ncuenta']?>" style="width:98%;" readonly></td>
         			<td  class="saludo1" style="width:10%;">Fecha Inicial:</td>
-					<td style="width:10%;"><input name="fecha" type="text" id="fc_1198971545" title="YYYY-MM-DD" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return 	tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" style="width:80%;">         <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png"style="width:20px" align="absmiddle" border="0"></a>        
+					<td style="width:10%;"><input name="fecha" type="text" id="fc_1198971545" title="YYYY-MM-DD" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return 	tabular(event,this) " onchange="" onKeyDown="mascara(this,'/',patron,true)" style="width:80%;">         <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png"style="width:20px" align="absmiddle" border="0"></a>        
 					</td>
 					<td class="saludo1" style="width:2cm;">Fecha Final: </td>
-					<td style="width:10%;"><input name="fecha2" type="text" id="fc_1198971546" title="YYYY-MM-DD"  value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" style="width:80%;">         <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/calendario04.png" align="absmiddle" border="0" style="width:20px"></a> 
+					<td style="width:10%;"><input name="fecha2" type="text" id="fc_1198971546" title="YYYY-MM-DD" onchange="" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" style="width:80%;">         <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/calendario04.png" align="absmiddle" border="0" style="width:20px"></a> 
 					</td>  
 					<td style="width:5%"><input type="hidden" style="width:20%;"></td>
               	</tr>
@@ -128,10 +136,10 @@
    							<option value="" >Seleccione...</option>
 							<?php
 								$sqlr="SELECT * FROM centrocosto WHERE estado='S'";
-								$res=mysql_query($sqlr,$linkbd);
-								while ($row =mysql_fetch_row($res)) 
+								$res = mysqli_query($linkbd, $sqlr);
+								while ($row = mysqli_fetch_row($res)) 
 				    			{
-					 				if($row[0]==$_POST[cc]){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
+					 				if($row[0]==$_POST['cc']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
 									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
 								}	 	
 							?>
@@ -153,22 +161,22 @@
 			<?php 
 				$cuentav=array();
 				$sqlr1="SELECT cuentacentral FROM contcuentashomologacion WHERE cuentaexterna='$_POST[cuenta]'";
-				$rs=mysql_query($sqlr1,$linkbd);
-				while($row=mysql_fetch_row($rs))
+				$rs=mysqli_query($linkbd, $sqlr1);
+				while($row=mysqli_fetch_row($rs))
 				{
 					$cuentav[]=$row[0];
 				}
-				if($_POST[bc]=='1')
+				if($_POST['bc']=='1')
 			 	{
-			  		$nresul=buscacuenta($_POST[cuenta]);
+			  		$nresul=buscacuenta($_POST['cuenta']);
 			  		if($nresul!='')
 			   		{
-			 			$_POST[ncuenta]=$nresul;
+			 			$_POST['ncuenta']=$nresul;
   			  			echo"<script>document.form2.fecha.focus();document.form2.fecha.select();</script>";
 			 		}
 			 		else
 			 		{
-			  			$_POST[ncuenta]="";
+			  			$_POST['ncuenta']="";
 			  			echo"<script>alert('Cuenta Incorrecta');document.form2.cuenta.focus();document.form2.cuenta.value='';</script>";
 			  		}
 				}
@@ -178,19 +186,19 @@
   				//**** para sacar la consulta del balance se necesitan estos datos ********
   				//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
 				$oculto=$_POST['oculto'];
-				if($_POST[oculto])
+				if($_POST['oculto'])
 				{
-					if($_POST[consolidado]=='1'){$critcons=" ";}
+					if($_POST['consolidado']=='1'){$critcons=" ";}
 					else{$critcons=" and comprobante_det.tipo_comp <> 19 ";}
-					if($_POST[consolidado]!='1')
+					if($_POST['consolidado']!='1')
 					{
 						$critcons2="";
-						if($_POST[tipocc]=='N' ){$critcons2="";}
+						if($_POST['tipocc']=='N' ){$critcons2="";}
 						else
 						{
 							$sqlrcc="select id_cc from centrocosto where entidad='N'";
-							$rescc=mysql_query($sqlrcc,$linkbd);
-							while($rowcc=mysql_fetch_row($rescc))
+							$rescc=mysqli_query($linkbd, $sqlrcc);
+							while($rowcc=mysqli_fetch_row($rescc))
  							{ $critcons2.=" and comprobante_det.centrocosto <> '$rowcc[0]' ";}
  						}	 
 					}
@@ -207,12 +215,12 @@
 					*/
 					if($_POST['cierre']=='1'){$critconscierre=" ";}
 					else {$critconscierre=" and det.tipo_comp <> 13 ";}
-					$fecha=explode ("-" ,$_POST[fecha] );
+					$fecha=explode ("-" ,$_POST['fecha'] );
 					$fechaf=$fecha[0]."-".$fecha[1]."-".$fecha[2];
 					$agetra=$fecha[0];
 					$fechafa2=mktime(0,0,0,$fecha[1],$fecha[2],$fecha[0]);
 					$f1=$fechafa2;	
-					$fecha=explode ("-" ,$_POST[fecha2]);
+					$fecha=explode ("-" ,$_POST['fecha2']);
 					$fechaf2=$fecha[0]."-".$fecha[1]."-".$fecha[2];	
 					$f2=mktime(0,0,0,$fecha[1],$fecha[2],$fecha[0]);
  					//********** calcular saldo inicial ***********
@@ -251,8 +259,8 @@
 						if(strlen($_POST['cuenta']) > 8){
 							$sqlr="SELECT comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof FROM comprobante_cab,comprobante_det where comprobante_det.cuenta='$_POST[cuenta]' and  comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo  and comprobante_cab.estado='1' and comprobante_cab.tipo_comp='102' $condicioninic $critcons $critcons2 AND comprobante_det.centrocosto like '%$_POST[cc]%' AND comprobante_det.cuenta!='' GROUP BY comprobante_det.cuenta  ORDER BY comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det ";
 							//echo $sqlr;
-							$res=mysql_query($sqlr,$linkbd);
-							$row =mysql_fetch_row($res);
+							$res = mysqli_query($linkbd, $sqlr);
+							$row = mysqli_fetch_row($res);
 							$compini=$row[1];
 						} 
 						
@@ -265,9 +273,9 @@
    				 	$compinicial=$inicial;
 					$saldant=$compinicial;*/
 					$sqlr="select  comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where comprobante_det.cuenta='$_POST[cuenta]' and  comprobante_cab.fecha between '' and '$fechafa2' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo and comprobante_cab.tipo_comp <> '102' and comprobante_cab.tipo_comp <> '100' and comprobante_cab.tipo_comp <> '101' and comprobante_cab.tipo_comp <> '103' and comprobante_cab.tipo_comp <> '104' and  comprobante_cab.estado='1'  $critcons $critcons2 AND comprobante_det.centrocosto like '%$_POST[cc]%' and comprobante_det.cuenta!='' order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
-					$res=mysql_query($sqlr,$linkbd);
+					$res=mysqli_query($linkbd, $sqlr);
 					$saldoperant=0;	
-					while ($row =mysql_fetch_row($res)){$saldoperant=$row[1];}
+					while ($row =mysqli_fetch_row($res)){$saldoperant=$row[1];}
 					//echo $saldoperant;
 					/*if($compini < 0)
 					{
@@ -280,7 +288,7 @@
 					$saldant=round($compini+$saldoperant,2);
 					$compinicial=$saldant;
 					//$_POST[saldofin]=$_POST[saldoini];	
-					$nc=buscacuenta($_POST[cuenta]);
+					$nc=buscacuenta($_POST['cuenta']);
   					echo "
 					<table class='inicio' >
 						<tr><td colspan='9' class='titulos'>Auxiliar por Cuenta</td></tr>
@@ -308,17 +316,17 @@
 							<td class='titulos2'>Nuevo Saldo</td>
 						</tr>";
 						
-						if($_POST[consolidado]=='1'){$critcons=" ";}
+						if($_POST['consolidado']=='1'){$critcons=" ";}
 						else{$critcons=" and det.tipo_comp <> 19 ";}
-						if($_POST[consolidado]!='1')
+						if($_POST['consolidado']!='1')
 						{
 							$critcons2="";
-							if($_POST[tipocc]=='N' ){$critcons2="";}
+							if($_POST['tipocc']=='N' ){$critcons2="";}
 							else
 							{
 								$sqlrcc="select id_cc from centrocosto where entidad='N'";
-								$rescc=mysql_query($sqlrcc,$linkbd);
-								while($rowcc=mysql_fetch_row($rescc))
+								$rescc=mysqli_query($linkbd, $sqlrcc);
+								while($rowcc=mysqli_fetch_row($rescc))
 								{ $critcons2.=" and det.centrocosto <> '$rowcc[0]' ";}
 							}	 
 						}
@@ -329,7 +337,7 @@
 						{
 							$condicionIni = "AND cab.tipo_comp<>'7'";
 						}
-						if($_POST[resumido]==1)
+						if($_POST['resumido']==1)
 	 					{
 							$sqlr="SELECT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, det.cuenta, det.tercero, det.centrocosto, det.detalle, sum(det.valdebito), sum(det.valcredito) FROM comprobante_cab cab,comprobante_det det WHERE det.cuenta='$_POST[cuenta]' AND  cab.fecha BETWEEN '$fechaf' AND '$fechaf2' AND det.tipo_comp=cab.tipo_comp AND det.numerotipo=cab.numerotipo  AND cab.estado='1' $condicionIni AND cab.tipo_comp<>'102' AND cab.tipo_comp<>'103' AND cab.tipo_comp<>'101' $critcons $critcons2 $critconscierre AND det.centrocosto LIKE '%$_POST[cc]%' AND det.cuenta!='' GROUP BY cab.numerotipo, cab.tipo_comp ORDER BY cab.fecha asc ";
 						}
@@ -337,12 +345,12 @@
 						{
 							$sqlr="SELECT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, det.cuenta, det.tercero, det.centrocosto, det.detalle, det.valdebito, det.valcredito FROM comprobante_cab cab,comprobante_det det WHERE det.cuenta='$_POST[cuenta]' AND  cab.fecha BETWEEN '$fechaf' AND '$fechaf2' AND det.tipo_comp=cab.tipo_comp AND det.numerotipo=cab.numerotipo  AND cab.estado='1' $condicionIni AND cab.tipo_comp<>'102' AND cab.tipo_comp<>'103' AND cab.tipo_comp<>'101' $critcons $critcons2 $critconscierre AND det.centrocosto LIKE '%$_POST[cc]%' AND det.cuenta!='' ORDER BY cab.fecha asc ";
 						}
-						$res=mysql_query($sqlr,$linkbd);
-						while($row=mysql_fetch_row($res))
+						$res=mysqli_query($linkbd, $sqlr);
+						while($row=mysqli_fetch_row($res))
  						{
 	 						$sqlr="select *from tipo_comprobante where codigo=$row[1]";
-	 						$res2=mysql_query($sqlr);
-	 						$row2=mysql_fetch_row($res2);
+	 						$res2=mysqli_query($linkbd, $sqlr);
+	 						$row2=mysqli_fetch_row($res2);
 	 						$nt=buscatercero($row[5]);
 	 						$ns=$saldant+$row[8]-$row[9];
 	  						$nc=buscacuenta($row[4]);
