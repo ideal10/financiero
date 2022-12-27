@@ -106,11 +106,11 @@ var app = new Vue({
 
     },
 
-    mounted: function(){
+    mounted: async function(){
         
-        this.seccionPresupuestal();
-        this.vigenciasDelgasto();
-        this.cargayears();
+        await this.seccionPresupuestal();
+        await this.vigenciasDelgasto();
+        await this.cargayears();
 
     },
 

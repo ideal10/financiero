@@ -1548,7 +1548,69 @@
                 </div>
 
                 <div v-show = "mostrarReversionCdp">
-                    
+                    <article>
+                        <table class="inicio ancho">
+                            <tr>
+                                <td class="titulos" colspan="7" >Reversar documento CDP</td>
+                                <td class="cerrar" style="width:7%" onClick="location.href='ccp-principal.php'">Cerrar</td>
+                            </tr>
+
+                            <tr>
+                                <td class="textoNewR" style = "width: 8%;">
+                                    <label class="labelR">N° CDP:</label>
+                                </td>
+                                <td  style = "width: 10%;">
+                                    <input type="text"  style = "width: 80%;" class="colordobleclik" v-model = "numCdpRev">
+                                </td>
+                                <td class = "textoNewR"  style = "width: 8%;">
+                                    <label class="labelR">
+                                        Fecha:
+                                    </label>
+                                </td>
+                                <td  style = "width: 10%;">
+                                    <input type="text" style = "width: 80%;" name="fechaRev" value="<?php echo $_POST['fechaRev']?>" onKeyUp="return tabular(event,this)" id="fc_1198971545" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onChange="" readonly>
+                                </td>
+                                <td class = "textoNewR"  style = "width: 8%;">
+                                    <label class="labelR">
+                                        Descripci&oacute;n:
+                                    </label> 
+                                </td>
+                                <td>
+                                    <input type="text" style = "width: 100%;" v-model = "descripcionRev">
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="textoNewR">
+                                    <label class="labelR">
+                                        Fecha CDP:
+                                    </label>
+                                </td>
+                                <td>
+                                    <input type="text" v-model = "fechaCdp" style = "width: 80%" readonly>
+                                </td>
+                                <td class="textoNewR">
+                                    <label class="labelR">
+                                        Solicita:
+                                    </label>
+                                </td>
+                                <td colspan="3">
+                                    <input type="text" v-model = "solicitaCdp" style = "width: 100%;" readonly>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="textoNewR">
+                                    <label class="labelR">
+                                        Objeto:
+                                    </label>
+                                </td>
+                                <td colspan = "5">
+                                    <input type="text" v-model = "objetoCdp" style = "width: 100%;" readonly>
+                                </td>
+                            </tr>
+                        </table>
+                    </article>
                 </div>
 
             </div>
