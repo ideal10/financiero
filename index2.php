@@ -297,7 +297,11 @@
 				
 				<?php
 					if ($_POST['user'] != "" && $_POST['pass'] != "" && $_POST['oculto']=="1"){
-						$valap = validasusuarioypass($_POST['user'],$_POST['pass']);
+
+						$user = $linkbd->real_escape_string($_POST['user']);
+						$pass = $linkbd->real_escape_string($_POST['pass']);
+
+						$valap = validasusuarioypass($user, $pass);
 						if ($valap == ""){
 							echo"
 							<script>
