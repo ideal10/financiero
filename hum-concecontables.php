@@ -1,21 +1,27 @@
-<!--V 1000 14/12/16 -->
 <?php
+  header("Cache-control: no-cache, no-store, must-revalidate");
+  header("Content-Type: text/html;charset=utf8");
+
   require "comun.inc";
   require "funciones.inc";
+  require "conversor.php";
+  require "validaciones.inc";
+
+  $linkbd = conectar_v7();
+  $linkbd -> set_charset("utf8");
+
   session_start();
-  $linkbd=conectar_bd();  
-  cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-  header("Cache-control: private"); // Arregla IE 6
   date_default_timezone_set("America/Bogota");
-//**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
 
 <!DOCTYPE >
-    <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
-        <head>
-            <meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-            <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-            <title>:: IDEAL 10 - Contabilidad</title>
+<html lang="es">
+	<head>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
             <script>
                 //************* ver reporte ************
                 //***************************************
@@ -59,7 +65,7 @@
             <script type="text/javascript" src="css/programas.js"></script>
             <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
             <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-            <?php titlepag();?>
+            
         </head>
 
         <body>
@@ -88,19 +94,16 @@
             <tr>
                 <td colspan="3" class="tablaprin"> 
                     <?php
-                        $vigencia=date(Y);
-                        $linkbd=conectar_bd();
-                    ?>	
-                    <?php
-                        if(!$_POST[oculto])
+                        $vigencia=date('Y');
+                        if(!$_POST['oculto'])
                         {
                             $fec=date("d/m/Y");
-                            $_POST[fecha]=$fec; 	
-                            $_POST[vigencia]=$vigencia;
-                            $_POST[valoradicion]=0;
-                            $_POST[valorreduccion]=0;
-                            $_POST[valortraslados]=0;		 		  			 
-                            $_POST[valor]=0;		 
+                            $_POST['fecha']=$fec; 	
+                            $_POST['vigencia']=$vigencia;
+                            $_POST['valoradicion']=0;
+                            $_POST['valorreduccion']=0;
+                            $_POST['valortraslados']=0;		 		  			 
+                            $_POST['valor']=0;		 
                         }
                     ?>
                     <form name="form2" method="post" action="">
