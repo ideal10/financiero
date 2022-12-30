@@ -348,10 +348,7 @@ function validar3(formulario)
 							<input name="cuenta_" type="hidden" value="<?php echo $_POST['cuenta_']?>">&nbsp;
 							<!-- <img src="imagenes/find02.png" style="width:20px;" onClick="despliegamodal2('visible',1);" title="Buscar cuenta" class="icobut" /> -->
 						</td>
-						<!-- <td  valign="middle" style="width:15%">
-							<input name="cuenta" id="cuenta" type="text"  value="<?php echo $_POST['cuenta']?>" onKeyUp="return tabular(event,this) " style="width:75%;" onBlur="buscacta(event)"><input type="hidden" value="" name="bc" id="bc">
-							<input name="cuenta_" type="hidden" value="<?php echo $_POST['cuenta_']?>">&nbsp;<img src="imagenes/find02.png" style="width:20px;" onClick="despliegamodal2('visible',1);" title="Buscar cuenta" class="icobut" />
-						</td> -->
+						
 						<td style="width:70%"><input name="ncuenta" type="text" value="<?php echo $_POST['ncuenta']?>" style="width:76%" readonly></td>
 					</tr>
 					<tr>
@@ -509,26 +506,28 @@ function validar3(formulario)
 		 		}
 				$iter='saludo1a';
 				$iter2='saludo2';
-				for ($x=0;$x< count($_POST['dcuentas']);$x++)
-		 		{
-					echo "<tr class='$iter'><td>
-					<input name='fecha[]' value='".$_POST['fecha'][$x]."' type='text' size='8' readonly class='inpnovisibles'></td>
-					<td style='width:10%'>
-					<input name='dccs[]' value='".$_POST['dccs'][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-					<td style='width:10%'>
-					<input name='dcuentas[]' value='".$_POST['dcuentas'][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-					<td style='width:50%'>
-					<input name='dncuentas[]' value='".$_POST['dncuentas'][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-					<td style='width:10%'>
-					<input name='ddebitos[]' value='".$_POST['ddebitos'][$x]."' type='text' style='width:100%' onDblClick='llamarventanadeb(this,$x)' class='inpnovisibles' readonly></td>
-					<td style='width:10%'>
-					<input name='dcreditos[]' value='".$_POST['dcreditos'][$x]."' type='text' style='width:100%' onDblClick='llamarventanacred(this,$x)'  class='inpnovisibles' readonly></td>
-					<td style='width:3%'>
-					<a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
-					$aux=$iter;
-					$iter=$iter2;
-					$iter2=$aux;
-		 		}	 	 
+				if(isset($_POST['dcuentas'])){
+					for ($x=0;$x< count($_POST['dcuentas']);$x++)
+					{
+						echo "<tr class='$iter'><td>
+						<input name='fecha[]' value='".$_POST['fecha'][$x]."' type='text' size='8' readonly class='inpnovisibles'></td>
+						<td style='width:10%'>
+						<input name='dccs[]' value='".$_POST['dccs'][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+						<td style='width:10%'>
+						<input name='dcuentas[]' value='".$_POST['dcuentas'][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+						<td style='width:50%'>
+						<input name='dncuentas[]' value='".$_POST['dncuentas'][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+						<td style='width:10%'>
+						<input name='ddebitos[]' value='".$_POST['ddebitos'][$x]."' type='text' style='width:100%' onDblClick='llamarventanadeb(this,$x)' class='inpnovisibles' readonly></td>
+						<td style='width:10%'>
+						<input name='dcreditos[]' value='".$_POST['dcreditos'][$x]."' type='text' style='width:100%' onDblClick='llamarventanacred(this,$x)'  class='inpnovisibles' readonly></td>
+						<td style='width:3%'>
+						<a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
+						$aux=$iter;
+						$iter=$iter2;
+						$iter2=$aux;
+					}
+				}
 		 		?>
 				<tr></tr>
 			</table>
