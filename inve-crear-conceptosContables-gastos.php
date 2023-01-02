@@ -1,21 +1,26 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
+
 	require "comun.inc";
 	require "funciones.inc";
-	require "funcionesSP.inc.php";
-	session_start();
+	require "conversor.php";
+	require "validaciones.inc";
+
 	$linkbd = conectar_v7();
-    $linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
+	$linkbd -> set_charset("utf8");
+
+	session_start();
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-    <meta http-equiv="Content-type" content="text/html; charset=utf8"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -116,7 +121,7 @@
 				}
 			}
 		</script>
-		<?php titlepag();$vtipo='AG';?>
+		<?php $vtipo='AG'; ?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -246,21 +251,24 @@
                		</tr>
                     <input type='hidden' name='elimina' id='elimina'>
 					<?php
-						if ($_POST['oculto']=='3')
-						{ 
-		 					$posi=$_POST['elimina'];
-		 					unset($_POST['dcuentas'][$posi]);
- 		 					unset($_POST['dncuentas'][$posi]);
-		 					unset($_POST['dccs'][$posi]);
-							unset($_POST['fecha'][$posi]);
-		 					unset($_POST['dcreditos'][$posi]);		 		 		 		 		 
-		 					unset($_POST['ddebitos'][$posi]);		 
-		 					$_POST['dcuentas']= array_values($_POST['dcuentas']); 
-		 					$_POST['dncuentas']= array_values($_POST['dncuentas']); 		 		 
-		 					$_POST['dccs']= array_values($_POST['dccs']); 
-							$_POST['fecha']= array_values($_POST['fecha']);
-		 					$_POST['dcreditos']= array_values($_POST['dcreditos']); 
-		 					$_POST['ddebitos']= array_values($_POST['ddebitos']); 		 		 		 		 
+						
+						if(isset($_POST['oculto'])){
+							if ($_POST['oculto']=='3')
+							{ 
+								$posi=$_POST['elimina'];
+								unset($_POST['dcuentas'][$posi]);
+								unset($_POST['dncuentas'][$posi]);
+								unset($_POST['dccs'][$posi]);
+								unset($_POST['fecha'][$posi]);
+								unset($_POST['dcreditos'][$posi]);		 		 		 		 		 
+								unset($_POST['ddebitos'][$posi]);		 
+								$_POST['dcuentas']= array_values($_POST['dcuentas']); 
+								$_POST['dncuentas']= array_values($_POST['dncuentas']); 		 		 
+								$_POST['dccs']= array_values($_POST['dccs']); 
+								$_POST['fecha']= array_values($_POST['fecha']);
+								$_POST['dcreditos']= array_values($_POST['dcreditos']); 
+								$_POST['ddebitos']= array_values($_POST['ddebitos']); 		 		 		 		 
+							}
 						}
 						if ($_POST['agregadet']=='1')
 		 				{
@@ -273,31 +281,33 @@
 		 					$_POST['agregadet']=0;
 		  					echo"<script>document.getElementById('ncuenta').value='';document.getElementById('cuenta').value='';</script>";
 		 				}
-						$_POST['conarticulos']=count($_POST['dcuentas']);
+						
 						$iter='saludo1a';
 		  				$iter2='saludo2';
-		 				for ($x=0;$x< count($_POST['dcuentas']);$x++)
-						{
-							echo "
-							<input type='hidden' name='fecha[]' value='".$_POST['fecha'][$x]."'/>
-							<input type='hidden' name='dccs[]' value='".$_POST['dccs'][$x]."'/>
-							<input type='hidden' name='dcuentas[]' value='".$_POST['dcuentas'][$x]."'/>
-							<input type='hidden' name='dncuentas[]' value='".$_POST['dncuentas'][$x]."'/>
-							<input type='hidden' name='ddebitos[]' value='".$_POST['ddebitos'][$x]."'/>
-							<input type='hidden' name='dcreditos[]' value='".$_POST['dcreditos'][$x]."'/>
-							<tr class='$iter'>
-								<td>".$_POST['fecha'][$x]."</td>
-								<td>".$_POST['dccs'][$x]."</td>
-								<td>".$_POST['dcuentas'][$x]."</td>
-								<td>".$_POST['dncuentas'][$x]."</td>
-								<td>".$_POST['ddebitos'][$x]."</td>
-								<td>".$_POST['dcreditos'][$x]."</td>
-								<td class='icobut' style='text-align:center;'><img src='imagenes/del.png'  onclick='eliminar($x)'></td>
-							</tr>";
-							$aux=$iter;
-		 					$iter=$iter2;
-		 					$iter2=$aux;
-		 				}	 
+						if(isset($_POST['dcuentas'])){
+							$_POST['conarticulos']=count($_POST['dcuentas']);
+							for ($x=0;$x< count($_POST['dcuentas']);$x++){
+								echo "
+								<input type='hidden' name='fecha[]' value='".$_POST['fecha'][$x]."'/>
+								<input type='hidden' name='dccs[]' value='".$_POST['dccs'][$x]."'/>
+								<input type='hidden' name='dcuentas[]' value='".$_POST['dcuentas'][$x]."'/>
+								<input type='hidden' name='dncuentas[]' value='".$_POST['dncuentas'][$x]."'/>
+								<input type='hidden' name='ddebitos[]' value='".$_POST['ddebitos'][$x]."'/>
+								<input type='hidden' name='dcreditos[]' value='".$_POST['dcreditos'][$x]."'/>
+								<tr class='$iter'>
+									<td>".$_POST['fecha'][$x]."</td>
+									<td>".$_POST['dccs'][$x]."</td>
+									<td>".$_POST['dcuentas'][$x]."</td>
+									<td>".$_POST['dncuentas'][$x]."</td>
+									<td>".$_POST['ddebitos'][$x]."</td>
+									<td>".$_POST['dcreditos'][$x]."</td>
+									<td class='icobut' style='text-align:center;'><img src='imagenes/del.png'  onclick='eliminar($x)'></td>
+								</tr>";
+								$aux=$iter;
+								$iter=$iter2;
+								$iter2=$aux;
+							}
+						}	 
 		 			?>
 				</table>
 				<?php 
@@ -311,7 +321,7 @@
 		 				{
 							for($x=0;$x<count($_POST['dcuentas']);$x++) //**** crear el detalle del concepto
 		 					{
-								ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'][$x],$fecha);
+								preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'][$x],$fecha);
 								$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 		  						$sqlr="INSERT INTO conceptoscontables_det (codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo, fechainicial) values ('$_POST[codigo]','$vtipo','N','".$_POST['dcuentas'][$x]."','".$_POST['dccs'][$x]."','".$_POST['ddebitos'][$x]."','".$_POST['dcreditos'][$x]."','S','5','$fechaf')";
 								if(!mysqli_query($linkbd,$sqlr))

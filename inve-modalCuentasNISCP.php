@@ -1,20 +1,26 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-	require 'comun.inc';
-	require 'funciones.inc';
-    require 'funcionesSP.inc.php';
+
+	require "comun.inc";
+	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
+
 	$linkbd = conectar_v7();
-    $linkbd -> set_charset("utf8"); 
-    titlepag();
+	$linkbd -> set_charset("utf8");
+
+	session_start();
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" charset="utf8"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: IDEAL 10</title>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -109,7 +115,7 @@
 						$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 
                         //Codigo de destino de compra y la fecha igual que en creaAdquision
-						$sqlAlmacen = "SELECT cuenta_inicial, cuenta_final FROM `almdestinocompra_det_almacen` WHERE fecha = (SELECT MAX(fecha) FROM almdestinocompra_det_almacen WHERE fecha <= '$fechaf' AND codigo = '$codigoDestino') AND codigo = '$codigoDestino'";
+						$sqlAlmacen = "SELECT cuenta_inicial, cuenta_final FROM `almdestinocompra_det_almacen` WHERE fecha = (SELECT MAX(fecha) FROM almdestinocompra_det_almacen WHERE fecha <= '$fechaf' AND codigo = '$codigoDestino') AND codigo = '$codigoDestino'"; 
 						$resAlmacen = mysqli_query($linkbd,$sqlAlmacen);
 
 						$iter  = 'saludo1a';
@@ -122,7 +128,7 @@
                             $res = mysqli_query($linkbd, $sqlr);
                             while($row = mysqli_fetch_row($res))
                             {
-                   ?>
+                   				?>
                                 <tr class='<?php echo $iter ?>' style='text-align:center; text-transform:uppercase;' onclick="agregar('<?php echo $row[0]; ?>', '<?php echo $row[1]; ?>', '<?php echo $row[5]; ?>');">
                                     <td> <?php echo $row[0] ?> </td>
                                     <td> <?php echo $row[1] ?> </td>
@@ -130,7 +136,7 @@
                                     <td> <?php echo $row[2] ?> </td>
                                     <td> <?php echo $row[6] ?> </td>
                                 </tr>
-					<?php
+								<?php
                                 $aux=$iter;
                                 $iter=$iter2;
                                 $iter2=$aux;

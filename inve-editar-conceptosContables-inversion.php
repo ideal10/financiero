@@ -419,7 +419,7 @@
 								$pos = strpos($_POST['fecha'][$x], "-");
 								if($pos === false)
 								{
-									ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'][$x],$fecha);
+									preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'][$x],$fecha);
 									$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 								}
 								else
