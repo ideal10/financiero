@@ -249,7 +249,8 @@
 				//*****carga inicial de Varibles************************************
 				if(@$_POST['oculto']=="")
 				{	
-					$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
+					//$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
+					$vigusu=date('Y');
 					$sqlr="SELECT max(numeror) FROM planacradicacion WHERE tipot='RA' AND YEAR(FECHAR)='$vigusu'";
 					$resp = mysqli_query($linkbd,$sqlr);
 					while ($row =mysqli_fetch_row($resp)){$mx=$row[0];}
@@ -363,20 +364,20 @@
 				//******Busqueda Por Documento****************************************
 				if (@$_POST['busquedas']!="")
 				{
-					 switch(@$_POST['busquedas'])
+					switch(@$_POST['busquedas'])
 					{
 						case 1://***** busca tercero
 							$nresul=buscatercero2($_POST['tercero']);
 							if($nresul[0]!='')
 							{
 								$_POST['ntercero']=$nresul[0];
-								if ($nresul[1]==""){$_POST['ndirecc']="Sin Dirección de Correo";}
-								else{$_POST[ndirecc]=$nresul[1];}
-								if ($nresul[2]==""){$_POST['ntelefono']="Sin Numero Telefónico";}
+								if ($nresul[1]==""){$_POST['ndirecc']="Sin Direcciï¿½n de Correo";}
+								else{$_POST['ndirecc']=$nresul[1];}
+								if ($nresul[2]==""){$_POST['ntelefono']="Sin Numero Telefï¿½nico";}
 								else{$_POST['ntelefono']=$nresul[2];}
 								if ($nresul[3]==""){$_POST['ncelular']="Sin Numero Celular";}
 								else{$_POST['ncelular']=$nresul[3];}
-								if ($nresul[4]==""){$_POST['ncorreoe']="Sin Correo Electrónico";}
+								if ($nresul[4]==""){$_POST['ncorreoe']="Sin Correo Electrï¿½nico";}
 								else{$_POST['ncorreoe']=$nresul[4];}
 							}
 							else 
@@ -453,7 +454,7 @@
 												switch ($row[11])
 												{
 													case "N":	$tipopqr="N - Ninguno";break;
-													case "P":	$tipopqr="P - Petición";break;
+													case "P":	$tipopqr="P - Peticiï¿½n";break;
 													case "Q":	$tipopqr="Q - Queja";break;
 													case "R":	$tipopqr="R - Reclamo";break;
 													case "S":	$tipopqr="S - Sugerencia";break;
@@ -492,12 +493,12 @@
 								<td><input type="text" name="contarch" id="contarch" style="width:100%" class="tamano02" value="<?php echo @$_POST['contarch'];?>"/></td>
 							</tr>
 							<tr>
-								<td class="tamano01" style="width:3cm">:&middot;Medio Recepción:</td>
+								<td class="tamano01" style="width:3cm">:&middot;Medio Recepciï¿½n:</td>
 								<td colspan="3">
 									<select name="mdrece" id="mdrece" class="tamano02">
 										<option value="O" <?php if(@$_POST['mdrece']=="O"){echo "SELECTED ";}?>>O - Oficio</option>
 										<option value="F" <?php if(@$_POST['mdrece']=="F"){echo "SELECTED ";}?>>F - Formato PQRSDF</option>
-										<option value="E" <?php if(@$_POST['mdrece']=="E"){echo "SELECTED ";}?>>E - Correo Electrónico</option>
+										<option value="E" <?php if(@$_POST['mdrece']=="E"){echo "SELECTED ";}?>>E - Correo Electrï¿½nico</option>
 										<option value="P" <?php if(@$_POST['mdrece']=="P"){echo "SELECTED ";}?>>P - Pagina WEB</option>
 									</select>
 									
