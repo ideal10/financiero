@@ -436,6 +436,7 @@
 
 			function despliegamodal2(_valor,_nomve,_vaux, pos = '', sector = '')
 			{
+				_vaux = document.getElementById('vigencia').value;
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
 				if(_valor=="hidden")
 				{
@@ -495,6 +496,12 @@
 				document.form2.action="";
 				document.form2.target="";
 			}
+
+			function cambiaFecha(){
+                var fecha = document.getElementById('fc_1198971545').value;
+                fecArray = fecha.split('/');
+                document.getElementById('vigencia').value = fecArray[2];
+            }
 		</script>
 	</head>
 	<body>
@@ -643,7 +650,7 @@
 					</td>
 				</tr>
 			</table>
-			<input type="hidden" name="vigencia"  value="<?php echo $_POST['vigencia']?>" onKeyUp="return tabular(event,this)" readonly/>
+			<input type="hidden" id="vigencia" name="vigencia"  value="<?php echo $_POST['vigencia']?>" onKeyUp="return tabular(event,this)" readonly/>
  			<?php
 				$_POST['destino']='00';
 				if($_POST['cambio']=='1')
@@ -831,7 +838,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
                               	</td>
 	  							<td class="saludo1" style="width:3.1cm;">Fecha:</td>
        							<td style="width:12%;">
-									<input type="text" name="fecha"  value="<?php echo $_POST['fecha']?>" onKeyUp="return tabular(event,this)" id="fc_1198971545" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onChange="" readonly>
+									<input type="text" name="fecha" onchange="cambiaFecha()" value="<?php echo $_POST['fecha']?>" onKeyUp="return tabular(event,this)" id="fc_1198971545" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onChange="" readonly>
 								</td>
 	  							<td class="saludo1" style="width:3cm;">Medio de pago: </td>
         						<td style="width:14%;">
@@ -1213,6 +1220,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 			 				{
 			  					$_POST['cdp']="";
 			 					echo"<script>alert('Registro Presupuestal Incorrecto');document.form2.rp.select();</script>";
+								 $_POST['brp'] = '';
 			  				}
 			 			}
 
@@ -1982,7 +1990,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 						}
 					}
 				}
-				$sqlrT = "SELECT cc, tercero, fecha FROM tesoordenpago WHERE id_orden=$_POST[cxp] AND tipo_mov='201'";
+				$sqlrT = "SELECT cc, tercero, fecha FROM tesoordenpago WHERE id_orden='$_POST[cxp]' AND tipo_mov='201'";
 				$resT = mysqli_query($linkbd_V7, $sqlrT);
 				$rowT = mysqli_fetch_row($resT);
 				$_POST['ccR'] = $rowT[0];

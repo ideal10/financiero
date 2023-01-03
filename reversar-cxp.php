@@ -5,7 +5,7 @@
 
 	require "comun.inc";
 	require "funciones.inc";
-	$linkbd=conectar_bd();
+	//$linkbd=conectar_bd();
 	$linkbd_V7 = conectar_v7();
 	$linkbd_V7 -> set_charset("utf8");
 ?>
@@ -68,7 +68,7 @@
 						$crit1=" and (tesoordenpago.id_orden like '%$_POST[numero]%') ";
 					}
                     $crit2=" and  tesoordenpago.vigencia=$_POST[vigencia]";
-					$sqlr="SELECT tesoordenpago.vigencia, tesoordenpago.id_orden, tesoordenpago.conceptorden, tesoordenpago.estado, tesoordenpago.id_rp, tesoordenpago.valorpagar, tesoordenpago.saldo FROM tesoordenpago WHERE (tesoordenpago.estado='S' OR tesoordenpago.estado='P') AND NOT EXISTS(SELECT id_orden FROM tesoegresos WHERE tesoegresos.id_orden = tesoordenpago.id_orden AND estado = 'S') and tesoordenpago.tipo_mov='201' $crit1 $crit2";
+					$sqlr="SELECT tesoordenpago.vigencia, tesoordenpago.id_orden, tesoordenpago.conceptorden, tesoordenpago.estado, tesoordenpago.id_rp, tesoordenpago.valorpagar, tesoordenpago.saldo FROM tesoordenpago WHERE (tesoordenpago.estado='S' OR tesoordenpago.estado='P') AND NOT EXISTS(SELECT id_orden FROM tesoegresos WHERE tesoegresos.id_orden = tesoordenpago.id_orden AND estado = 'S') and tesoordenpago.tipo_mov='201' $crit1";
 					
                     $resp = mysqli_query($linkbd_V7, $sqlr);
 					$_POST['numtop']=mysqli_num_rows($resp);
@@ -77,7 +77,7 @@
 					if ($_POST['numres']!="-1"){
 						$cond2="LIMIT $_POST[numpos], $_POST[numres]"; 
 					}	
-					$sqlr="SELECT tesoordenpago.vigencia, tesoordenpago.id_orden, tesoordenpago.conceptorden, tesoordenpago.estado, tesoordenpago.id_rp, tesoordenpago.valorpagar, tesoordenpago.saldo FROM tesoordenpago WHERE (tesoordenpago.estado='S' OR tesoordenpago.estado='P') and tesoordenpago.tipo_mov='201' AND NOT EXISTS(SELECT id_orden FROM tesoegresos WHERE tesoegresos.id_orden = tesoordenpago.id_orden AND estado = 'S') $crit1 $crit2 order by tesoordenpago.id_orden desc $cond2 ";
+					$sqlr="SELECT tesoordenpago.vigencia, tesoordenpago.id_orden, tesoordenpago.conceptorden, tesoordenpago.estado, tesoordenpago.id_rp, tesoordenpago.valorpagar, tesoordenpago.saldo FROM tesoordenpago WHERE (tesoordenpago.estado='S' OR tesoordenpago.estado='P') and tesoordenpago.tipo_mov='201' AND NOT EXISTS(SELECT id_orden FROM tesoegresos WHERE tesoegresos.id_orden = tesoordenpago.id_orden AND estado = 'S') $crit1 order by tesoordenpago.id_orden desc $cond2 ";
 					// echo $sqlr;
                     $resp = mysqli_query($linkbd_V7, $sqlr);
                     $con=1;
