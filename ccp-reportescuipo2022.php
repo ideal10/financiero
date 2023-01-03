@@ -2046,7 +2046,7 @@
 										FROM tesoordenpago_det AS T1
 										INNER JOIN tesoordenpago AS T2
 										ON T1.id_orden = T2.id_orden AND T1.tipo_mov = T2.tipo_mov AND T1.cuentap = '$rowcta[0]'
-										WHERE T2.vigencia='$vigusu' AND NOT(T2.estado='N') AND T2.fecha BETWEEN '$fechai' AND '$fechaf'
+										WHERE T2.vigencia='$vigusu' AND NOT(T2.estado='N' OR T2.estado='R') AND T2.fecha BETWEEN '$fechai' AND '$fechaf'
 										ORDER BY T1.id_orden";
 										$rescxp = mysqli_query($linkmulti, $sqlcxp);
 										$totalcx = mysqli_num_rows($rescxp);
