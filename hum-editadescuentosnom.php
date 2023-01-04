@@ -268,10 +268,13 @@
 				<tr>
 					<td class="tamano01">Retencion:</td>
 					<td colspan="3">
-					<?php
+						<?php
+							if ($_POST['npagos'] > 0){$verono = 'disabled';}
+							else {$verono = '';}
 							if($_POST['modopago'] == 'CSF'){
+								
 								echo"
-								<select name='retencion' id='retencion' class='tamano02' style='width: 100%'>
+								<select name='retencion' id='retencion' class='tamano02' style='width: 100%' $verono>
 									<option value='-1'>Seleccione ....</option>
 								";
 								$sqlr="SELECT codigo,nombre,estado FROM humvariablesretenciones WHERE estado = 'S' order by codigo";
@@ -290,7 +293,7 @@
 								";
 							}else{
 								echo"
-								<select name='retencion' id='retencion' class='tamano02' style='width: 100%'>
+								<select name='retencion' id='retencion' class='tamano02' style='width: 100%' $verono>
 									<option value='-1'>Seleccione ....</option>
 								";
 								$sqlr="SELECT id, nombre, estado FROM tesomediodepagossf WHERE estado = 'S' order by id";
