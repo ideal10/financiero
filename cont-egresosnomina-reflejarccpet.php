@@ -367,16 +367,20 @@
 									$vnom=$_POST['devalores'][$y];
 									if($vnom>0)
 									{
-										$sqlr="SELECT descripcion,id_retencion FROM humretenempleados WHERE id='".$_POST['idedescuento'][$y]."'";
-										$respr=mysqli_query($linkbd,$sqlr);
-										$rret=mysqli_fetch_row($respr);
-										$sqlrcu="SELECT DISTINCT T1.nombre,T1.beneficiario,T2.cuenta FROM humvariablesretenciones T1, humvariablesretenciones_det T2 WHERE T1.codigo = '$rret[1]' AND T1.codigo = T2.codigo AND T2.credito = 'S' AND fechainicial=(SELECT MAX(T3.fechainicial) FROM humvariablesretenciones_det T3 WHERE T3.codigo=T2.codigo AND T3.credito = 'S' AND T3.fechainicial<='".$_POST['fechafi']."')";
-										$respcu = mysqli_query($linkbd,$sqlrcu);
-										while ($rowcu =mysqli_fetch_row($respcu))
-										{
-											$ctaconcepto=$rowcu[2];
-											$docbenefi=$rowcu[1];
-											$nomdescu=strtolower($rowcu[0]);
+										$sqlr="SELECT descripcion, id_retencion, modo_pago, tipopago FROM humretenempleados WHERE id='".$_POST['idedescuento'][$y]."'";
+										$respr = mysqli_query($linkbd,$sqlr);
+										$rret = mysqli_fetch_row($respr);
+										if($rret[2] == 'CSF'){
+											$sqlrcu = "SELECT DISTINCT T1.nombre,T1.beneficiario,T2.cuenta FROM humvariablesretenciones T1, humvariablesretenciones_det T2 WHERE T1.codigo = '$rret[1]' AND T1.codigo = T2.codigo AND T2.credito = 'S' AND fechainicial=(SELECT MAX(T3.fechainicial) FROM humvariablesretenciones_det T3 WHERE T3.codigo=T2.codigo AND T3.credito = 'S' AND T3.fechainicial<='".$_POST['fechafi']."')";
+											$respcu = mysqli_query($linkbd,$sqlrcu);
+											while ($rowcu = mysqli_fetch_row($respcu)){
+												$ctaconcepto = $rowcu[2];
+												$docbenefi = $rowcu[1];
+												$nomdescu = strtolower($rowcu[0]);
+											}
+										}else{
+											$ctaconcepto = cuentascontablesccpet::cuentadebito_egreso($rret[3],$_POST['deccs'][$y],$_POST['fechafi'],'');
+											$nomdescu = $rret[0];
 										}
 										$ccosto = $_POST['deccs'][$y];
 										$ncppto = $rret[0];
