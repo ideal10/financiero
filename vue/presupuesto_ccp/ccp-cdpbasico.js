@@ -31,6 +31,7 @@ var app = new Vue({
         saldo: 0,
 
         detalles: [],
+        detallesRev: [],
 
         cuentasCcpet:[],
         searchCuenta : {keywordCuenta: ''},
@@ -152,6 +153,12 @@ var app = new Vue({
         fechaCdp: '',
         solicitaCdp: '',
         objetoCdp: '',
+
+        showModal_cdps_rev: false,
+        cdps_rev: [],
+        cdpCabRev: [],
+        valorRev: [],
+        searchCdpRev : {keywordCdpRev: ''},
 
     },
 
@@ -711,6 +718,124 @@ var app = new Vue({
             
             this.parametrosCompletos();
         },
+
+        seleccionarCdpRev: function(cdpRev){
+            
+            this.numCdpRev = cdpRev [0];
+            this.showModal_cdps_rev = false;
+            this.buscaInformacionCdpRev();
+        },
+
+        ventanaCdpRev: async function(){
+
+            
+            const fechat = document.getElementById('fc_1198971545').value;
+            if(fechat != ''){
+                const fechatAr = fechat.split('/');
+                const fechaf = fechatAr[2]+'-'+fechatAr[1]+'-'+fechatAr[0];
+                var vig = fechatAr[2];
+                this.loading = true;
+                await  axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=cargarCdps&vigencia=' + vig + '&fecha=' + fechaf)
+                    .then((response) => {
+                        app.showModal_cdps_rev = true;
+                        app.cdps_rev = response.data.cdps;
+                    }).finally(() => {
+                        this.loading =  false;
+                    });
+            }else{
+                Swal.fire(
+                    'Falta la fecha de reversi&oacute;n.',
+                    'Falta Escoger la fecha de reversi&oacute;n.',
+                    'warning'
+                );
+            }
+        },
+
+        validarCdpRev: async function(){
+            
+            const fechat = document.getElementById('fc_1198971545').value;
+            if(fechat != ''){
+                if(this.numCdpRev != ''){
+                    const fechatAr = fechat.split('/');
+                    const fechaf = fechatAr[2]+'-'+fechatAr[1]+'-'+fechatAr[0];
+                    var vig = fechatAr[2];
+                    this.loading = true;
+                    await  axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=validarCdpRev&vigencia=' + vig + '&consvigencia=' + this.numCdpRev + '&fecha=' + fechaf )
+                    .then((response) => {
+                        if(response.data.cdpValido){
+                            this.buscaInformacionCdpRev();
+                        }else{
+                            this.limpiarFormRev();
+                        }
+                    }).finally(() => {
+                        this.loading =  false;
+                    });
+                }
+            }else{
+                Swal.fire(
+                    'Falta la fecha de reversi&oacute;n.',
+                    'Falta Escoger la fecha de reversi&oacute;n.',
+                    'warning'
+                );
+                this.numCdpRev = '';
+            }
+        },
+
+        limpiarFormRev: function(){
+            Swal.fire(
+                'Sin saldo.',
+                'No tiene saldo en este cdp.',
+                'warning'
+            );
+            this.fechaCdp = '';
+            this.numCdpRev = '';
+            this.solicitaCdp = '';
+            this.objetoCdp = '';
+            this.detallesRev = [];
+            this.valorRev = [];
+        },
+
+        buscaInformacionCdpRev: function(){
+
+            const fechat = document.getElementById('fc_1198971545').value;
+            const fechatAr = fechat.split('/');
+            const fechaf = fechatAr[2]+'-'+fechatAr[1]+'-'+fechatAr[0];
+            var vig = fechatAr[2];
+            this.loading = true;
+            axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=buscaInformacionCdp&vigencia=' + vig + '&consvigencia=' +  this.numCdpRev + '&fecha=' + fechaf)
+            .then((response) => {
+                app.cdpCabRev = response.data.cdpCab;
+                app.detallesRev = response.data.cdpDet;
+                app.valorRev = response.data.valorReg;
+                app.llenarInformacionCdpRev();
+                //app.consecutivo = response.data.consecutivo;
+            }).finally(() => {
+                this.loading =  false;
+            });
+        },
+
+        llenarInformacionCdpRev: function(){
+            for(var x = 0; x < this.cdpCabRev.length; x++){
+                this.fechaCdp = this.cdpCabRev[x][1];
+                this.solicitaCdp = this.cdpCabRev[x][2];
+                this.objetoCdp = this.cdpCabRev[x][3];
+            }
+            //console.log(this.detallesCdp);
+        },
+
+        /* searchMonitorCdpRev: function(){
+            var keywordCdp = app.toFormData(app.searchCdpRev);
+
+            const fechat = document.getElementById('fc_1198971545').value;
+            const fechatAr = fechat.split('/');
+            const fechaf = fechatAr[2]+'-'+fechatAr[1]+'-'+fechatAr[0];
+            var vig = document.getElementById('vigencia').value;
+            axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=filtrarCdps&vigencia=' + vig + '&fecha=' + fechaf, keywordCdp)
+            .then((response) => {   
+               app.cdps_rev = response.data.cdps;
+                
+            });
+        }, */
 
         seleccionarProgramatico: function(programaticoSelec){
             
@@ -1327,7 +1452,15 @@ var app = new Vue({
             });
         },
 
-        
+        searchMonitorCdp: function(){
+            /* var keywordCuenta = app.toFormData(app.searchCuenta);
+            axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=filtrarCuentas&inicioCuenta=' + this.tiposDeGasto[this.tipoGasto-1][2], keywordCuenta)
+            .then((response) => {   
+                //console.log(response.data);
+                app.cuentasCcpet = response.data.cuentasCcpet;
+                
+            }); */
+        },
 
         searchMonitorChip: function(){
             var keywordChip = app.toFormData(app.searchChip);
@@ -2268,70 +2401,146 @@ var app = new Vue({
         //guardar cdp
         guardarCdp: function(){
             
-            if(document.getElementById('fecha').value != '' && this.objeto != '' && this.consecutivo != '' && this.detalles.length > 0){
+            if(this.tipoMovimiento == '201'){
 
-                Swal.fire({
-                        title: 'Esta seguro de guardar?',
-                        text: "Guardar cdp en la base de datos, confirmar campos!",
-                        icon: 'question',
-                        showCancelButton: true,
-                        confirmButtonColor: '#3085d6',
-                        cancelButtonColor: '#d33',
-                        confirmButtonText: 'Si, guardar!'
-                    }).then((result) => {
-                    if (result.isConfirmed) {
-                        var formData = new FormData();
+                if(document.getElementById('fecha').value != '' && this.objeto != '' && this.consecutivo != '' && this.detalles.length > 0){
 
-                        for(let i=0; i <= this.detalles.length-1; i++){
-                            const val = Object.values(this.detalles[i]).length;
-                            
-                            for(let x = 0; x <= val; x++){
-                                formData.append("detallesCdp["+i+"][]", Object.values(this.detalles[i])[x]);
+                    Swal.fire({
+                            title: 'Esta seguro de guardar?',
+                            text: "Guardar cdp en la base de datos, confirmar campos!",
+                            icon: 'question',
+                            showCancelButton: true,
+                            confirmButtonColor: '#3085d6',
+                            cancelButtonColor: '#d33',
+                            confirmButtonText: 'Si, guardar!'
+                        }).then((result) => {
+                        if (result.isConfirmed) {
+                            var formData = new FormData();
+
+                            for(let i=0; i <= this.detalles.length-1; i++){
+                                const val = Object.values(this.detalles[i]).length;
+                                
+                                for(let x = 0; x <= val; x++){
+                                    formData.append("detallesCdp["+i+"][]", Object.values(this.detalles[i])[x]);
+                                }
+                                
                             }
+                            var vig = document.getElementById('vigencia').value;
+                            formData.append("consecutivo", this.consecutivo);
+                            formData.append("vigencia", vig);
+                            formData.append("fecha", document.getElementById('fecha').value);
+                            formData.append("solicita", this.solicita);
+                            formData.append("objeto", this.objeto);
+                            formData.append("totalCdp", this.totalCdp);
+                            formData.append("tipoDeMovimiento", this.tipoMovimiento);
+                            
+                            axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=guardarCdp', formData)
+                            .then((response) => {
+                                
+                                if(response.data.insertaBien){
+                                    Swal.fire({
+                                        position: 'top-end',
+                                        icon: 'success',
+                                        title: 'El cdp se guard&oacute; con Exito',
+                                        showConfirmButton: false,
+                                        timer: 1500
+                                    }).then((response) => {
+                                            app.redireccionar();
+                                        });
+                                }else{
+                                    
+                                    Swal.fire(
+                                        'Error!',
+                                        'No se pudo guardar.',
+                                        'error'
+                                    );
+                                }
+                                
+                            });
                             
                         }
-                        var vig = document.getElementById('vigencia').value;
-                        formData.append("consecutivo", this.consecutivo);
-                        formData.append("vigencia", vig);
-                        formData.append("fecha", document.getElementById('fecha').value);
-                        formData.append("solicita", this.solicita);
-                        formData.append("objeto", this.objeto);
-                        formData.append("totalCdp", this.totalCdp);
-                        formData.append("tipoDeMovimiento", this.tipoMovimiento);
-                        
-                        axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=guardarCdp', formData)
-                        .then((response) => {
-                            
-                            if(response.data.insertaBien){
-                                Swal.fire({
-                                    position: 'top-end',
-                                    icon: 'success',
-                                    title: 'El cdp se guard&oacute; con Exito',
-                                    showConfirmButton: false,
-                                    timer: 1500
-                                  }).then((response) => {
-                                        app.redireccionar();
-                                    });
-                            }else{
+                    });
+                    
+                }else{
+                    Swal.fire(
+                        'Falta informaci&oacute;n para guardar el cdp.',
+                        'Verifique que todos los campos esten diligenciados.',
+                        'warning'
+                    );
+                }
+            }else{
+                if(document.getElementById('fc_1198971545').value != '' && this.numCdpRev != '' && this.descripcionRev != '' && this.detallesRev.length > 0){
+
+                    Swal.fire({
+                            title: 'Esta seguro de reversar?',
+                            text: "Reversar cdp en la base de datos, confirmar campos!",
+                            icon: 'question',
+                            showCancelButton: true,
+                            confirmButtonColor: '#3085d6',
+                            cancelButtonColor: '#d33',
+                            confirmButtonText: 'Si, reversar!'
+                        }).then((result) => {
+                        if (result.isConfirmed) {
+                            var formData = new FormData();
+
+                            for(let i=0; i <= this.detallesRev.length-1; i++){
+                                const val = Object.values(this.detallesRev[i]).length;
                                 
-                                Swal.fire(
-                                    'Error!',
-                                    'No se pudo guardar.',
-                                    'error'
-                                );
+                                for(let x = 0; x <= val; x++){
+                                    formData.append("detallesCdp["+i+"][]", Object.values(this.detallesRev[i])[x]);
+                                    
+                                }
+                                formData.append("valorRev["+i+"]", this.valorRev[i]);
+                                
                             }
                             
-                        });
-                        
-                    }
-                });
-                
-            }else{
-                Swal.fire(
-                    'Falta informaci&oacute;n para guardar el cdp.',
-                    'Verifique que todos los campos esten diligenciados.',
-                    'warning'
-                );
+                            /* var vig = document.getElementById('vigencia').value; */
+                            const fechat = document.getElementById('fc_1198971545').value;
+                            const fechatAr = fechat.split('/');
+                            var vig = fechatAr[2];
+
+                            formData.append("consecutivo", this.numCdpRev);
+                            formData.append("vigencia", vig);
+                            formData.append("fecha", document.getElementById('fc_1198971545').value);
+                            formData.append("solicita", this.solicitaCdp);
+                            formData.append("objeto", this.descripcionRev);
+                            formData.append("totalCdp", 0);
+                            formData.append("tipoDeMovimiento", this.tipoMovimiento);
+                            
+                            axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=guardarCdp', formData)
+                            .then((response) => {
+                                
+                                if(response.data.insertaBien){
+                                    Swal.fire({
+                                        position: 'top-end',
+                                        icon: 'success',
+                                        title: 'El cdp se revers&oacute;; con Exito',
+                                        showConfirmButton: false,
+                                        timer: 1500
+                                    }).then((response) => {
+                                            app.redireccionar();
+                                        });
+                                }else{
+                                    
+                                    Swal.fire(
+                                        'Error!',
+                                        'No se pudo guardar.',
+                                        'error'
+                                    );
+                                }
+                                
+                            });
+                            
+                        }
+                    });
+                    
+                }else{
+                    Swal.fire(
+                        'Falta informaci&oacute;n para reversar el cdp.',
+                        'Verifique que todos los campos esten diligenciados.',
+                        'warning'
+                    );
+                }
             }
             
         },
@@ -2341,8 +2550,19 @@ var app = new Vue({
         },
 
         redireccionar: function(){
-            const  cdp = this.consecutivo;
-            const vig = document.getElementById('vigencia').value;
+            let cdp = 0;
+            let vig = 0; 
+            if(this.tipoMovimiento == '201'){
+                cdp = this.consecutivo;
+                vig = document.getElementById('vigencia').value;
+            }else{
+                const fechat = document.getElementById('fc_1198971545').value;
+                const fechatAr = fechat.split('/');
+                vig = fechatAr[2];
+                cdp = this.numCdpRev;
+            }
+            
+            
             //const  vig = this.vigencia;
             location.href ="ccp-cdpVisualizar.php?is="+cdp+"&vig="+vig;
         },

@@ -234,8 +234,8 @@ var app = new Vue({
             const fechatAr = fechat.split('/');
             const fechaf = fechatAr[2]+'-'+fechatAr[1]+'-'+fechatAr[0];
             var vig = document.getElementById('vigencia').value;
-            axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=filtrarCdp&vigencia=' + vig + '&fecha=' + fechaf, keywordCdp)
-            .then((response) => {   
+            axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=filtrarCdps&vigencia=' + vig + '&fecha=' + fechaf, keywordCdp)
+            .then((response) => {
                app.cdps = response.data.cdps;
                 
             });
