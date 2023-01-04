@@ -89,6 +89,9 @@ var app = new Vue({
         },
 
         actosAdministrativos: function(){
+            const fechat = document.getElementById('fecha').value;
+            const fechatAr = fechat.split('/');
+            this.vigencia = fechatAr[2];
             axios.post('presupuesto_ccpet/traslado/crear/ccp-traslados-vue.php?action=actosAdm&vig=' + this.vigencia)
             .then(
                 (response)=>{
