@@ -267,7 +267,7 @@
 				<input type="hidden" name="bt" id="bt" value="0"/>
 				<tr>
 					<td class="tamano01">Retencion:</td>
-					<td colspan="2">
+					<td colspan="3">
 					<?php
 							if($_POST['modopago'] == 'CSF'){
 								echo"
@@ -312,7 +312,7 @@
 						<input type="hidden" id="retencionom" name="retencionom" value="<?php echo $_POST['retencionom']?>" >
 					</td>
 					<td class="tamano01">Tipo de Pago:</td>
-					<td colspan="5">
+					<td colspan="4">
 						<select name="variablepago" id="variablepago" class="tamano02" style="width:100%;" <?php if ($_POST['npagos'] > 0){echo 'disabled';}?>>
 							<option value="-1">Seleccione ....</option>
 							<?php
