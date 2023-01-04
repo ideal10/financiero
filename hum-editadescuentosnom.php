@@ -253,7 +253,7 @@
 					<td colspan="5"><input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST['ntercero']?>" style="width:100%;" readonly/></td>
 					<td style="width:2.5cm;" class="tamano01">Modo de Pago:</td>
 					<td style="width:8%">
-						<select name="modopago" onChange="document.form2.submit();" style="width:100%">
+						<select name="modopago" onChange="document.form2.submit();" style="width:100%" <?php if ($_POST['npagos'] > 0){echo 'disabled';}?>>
 							<?php
 								if($_POST['modopago'] == 'CSF'){echo'<option value="CSF" selected>Con SF</option>'; }
 								else {echo'<option value="CSF">Con SF</option>'; }
