@@ -43,6 +43,21 @@ var app = new Vue({
         codigoCuenta: "",
         showBancos: false,
         listaBancos: "",
+
+        // variables de reversion
+        numRpRev: '',
+        descripcionRev: '',
+        fechaRp: '',
+        terceroRp: '',
+        objetoRp: '',
+        detallesRev: [],
+        nombreTerceroRev: '',
+
+        showModal_rps_rev: false,
+        rps_rev: [],
+        rpCabRev: [],
+        valorRev: [],
+        searchRpRev : {keywordRpRev: ''},
     },
 
     mounted: async function(){
@@ -70,7 +85,15 @@ var app = new Vue({
         },
 
         seleccionarFormulario: function(){
-            
+
+            this.fechaRp = '';
+            this.numRpRev = '';
+            this.terceroRp = '';
+            this.nombreTerceroRev = '';
+            this.objetoRp = '';
+            this.detallesRev = [];
+            this.valorRev = [];
+
             if(this.tipoMovimiento == '201'){
                 this.mostrarCrearRp = true;
                 this.mostrarReversionrp = false;
@@ -345,76 +368,157 @@ var app = new Vue({
 
         guardarRp: function(){
             
-            if(document.getElementById('fecha').value != '' && this.contrato != '' && this.cdp != '' && document.getElementById('tercero').value != '' && this.objeto != '' && this.consecutivo != '' && this.detallesCdp.length > 0 && this.codigoCuenta != ""){
+            if(this.tipoMovimiento == '201'){
 
-                Swal.fire({
-                        title: 'Esta seguro de guardar?',
-                        text: `Guardar rp en la base de datos, confirmar campos`,
-                        icon: 'question',
-                        showCancelButton: true,
-                        confirmButtonColor: '#3085d6',
-                        cancelButtonColor: '#d33',
-                        confirmButtonText: 'Si, guardar!'
-                    }).then((result) => {
-                    if (result.isConfirmed) {
-                        var formData = new FormData();
+                if(document.getElementById('fecha').value != '' && this.contrato != '' && this.cdp != '' && document.getElementById('tercero').value != '' && this.objeto != '' && this.consecutivo != '' && this.detallesCdp.length > 0 && this.codigoCuenta != ""){
 
-                        for(let i=0; i <= this.detallesCdp.length-1; i++){
-                            const val = Object.values(this.detallesCdp[i]).length;
-                            formData.append("valorPorReg["+i+"]", this.valorReg[i]);
-                            for(let x = 0; x <= val; x++){
-                                formData.append("detallesRp["+i+"][]", Object.values(this.detallesCdp[i])[x]);
+                    Swal.fire({
+                            title: 'Esta seguro de guardar?',
+                            text: `Guardar rp en la base de datos, confirmar campos`,
+                            icon: 'question',
+                            showCancelButton: true,
+                            confirmButtonColor: '#3085d6',
+                            cancelButtonColor: '#d33',
+                            confirmButtonText: 'Si, guardar!'
+                        }).then((result) => {
+                        if (result.isConfirmed) {
+                            var formData = new FormData();
+
+                            for(let i=0; i <= this.detallesCdp.length-1; i++){
+                                const val = Object.values(this.detallesCdp[i]).length;
+                                formData.append("valorPorReg["+i+"]", this.valorReg[i]);
+                                for(let x = 0; x <= val; x++){
+                                    formData.append("detallesRp["+i+"][]", Object.values(this.detallesCdp[i])[x]);
+                                    
+                                }
                                 
                             }
+                            var vig = document.getElementById('vigencia').value;
+                            formData.append("consecutivo", this.consecutivo);
+                            formData.append("cdp", this.cdp);
+                            formData.append("vigencia", vig);
+                            formData.append("contrato", this.contrato);
+                            formData.append("fecha", document.getElementById('fecha').value);
+                            formData.append("tercero", document.getElementById('tercero').value);
+                            formData.append("banco", this.codigoCuenta);
+                            formData.append("solicita", this.solicita);
+                            formData.append("objeto", this.objeto);
+                            formData.append("totalRp", this.totalRp());
+                            formData.append("tipoDeMovimiento", this.tipoMovimiento);
+                            formData.append("cdpNomina", this.checked);
+                            
+                            axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=guardarRp', formData)
+                            .then((response) => {
+                                console.log(response.data);
+                                if(response.data.insertaBien){
+                                    Swal.fire({
+                                        position: 'top-end',
+                                        icon: 'success',
+                                        title: 'El rp se guard&oacute; con Exito',
+                                        showConfirmButton: false,
+                                        timer: 1500
+                                    }).then((response) => {
+                                            app.redireccionar();
+                                        });
+                                }else{
+                                    
+                                    Swal.fire(
+                                        'Error!',
+                                        'No se pudo guardar.',
+                                        'error'
+                                    );
+                                }
+                                
+                            });
                             
                         }
-                        var vig = document.getElementById('vigencia').value;
-                        formData.append("consecutivo", this.consecutivo);
-                        formData.append("cdp", this.cdp);
-                        formData.append("vigencia", vig);
-                        formData.append("contrato", this.contrato);
-                        formData.append("fecha", document.getElementById('fecha').value);
-                        formData.append("tercero", document.getElementById('tercero').value);
-                        formData.append("banco", this.codigoCuenta);
-                        formData.append("solicita", this.solicita);
-                        formData.append("objeto", this.objeto);
-                        formData.append("totalRp", this.totalRp());
-                        formData.append("tipoDeMovimiento", this.tipoMovimiento);
-                        formData.append("cdpNomina", this.checked);
-                        
-                        axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=guardarRp', formData)
-                        .then((response) => {
-                            console.log(response.data);
-                            if(response.data.insertaBien){
-                                Swal.fire({
-                                    position: 'top-end',
-                                    icon: 'success',
-                                    title: 'El rp se guard&oacute; con Exito',
-                                    showConfirmButton: false,
-                                    timer: 1500
-                                  }).then((response) => {
-                                        app.redireccionar();
-                                    });
-                            }else{
+                    });
+                    
+                }else{
+                    Swal.fire(
+                        'Falta informaci&oacute;n para guardar el rp.',
+                        'Verifique que todos los campos esten diligenciados.',
+                        'warning'
+                    );
+                }
+            }else{
+                if(document.getElementById('fc_1198971545').value != '' && this.numRpRev != '' && this.descripcionRev != '' && this.detallesRev.length > 0){
+
+                    Swal.fire({
+                            title: 'Esta seguro de reversar?',
+                            text: "Reversar rp en la base de datos, confirmar campos!",
+                            icon: 'question',
+                            showCancelButton: true,
+                            confirmButtonColor: '#3085d6',
+                            cancelButtonColor: '#d33',
+                            confirmButtonText: 'Si, reversar!'
+                        }).then((result) => {
+                        if (result.isConfirmed) {
+                            var formData = new FormData();
+
+                            for(let i=0; i <= this.detallesRev.length-1; i++){
+                                const val = Object.values(this.detallesRev[i]).length;
                                 
-                                Swal.fire(
-                                    'Error!',
-                                    'No se pudo guardar.',
-                                    'error'
-                                );
+                                for(let x = 0; x <= val; x++){
+                                    formData.append("detallesRp["+i+"][]", Object.values(this.detallesRev[i])[x]);
+                                    
+                                }
+                                formData.append("valorRev["+i+"]", this.valorRev[i]);
+                                
                             }
                             
-                        });
-                        
-                    }
-                });
-                
-            }else{
-                Swal.fire(
-                    'Falta informaci&oacute;n para guardar el rp.',
-                    'Verifique que todos los campos esten diligenciados.',
-                    'warning'
-                );
+                            /* var vig = document.getElementById('vigencia').value; */
+                            const fechat = document.getElementById('fc_1198971545').value;
+                            const fechatAr = fechat.split('/');
+                            var vig = fechatAr[2];
+
+                            formData.append("consecutivo", this.numRpRev);
+                            formData.append("cdp", '');
+                            formData.append("vigencia", vig);
+                            formData.append("contrato", '');
+                            formData.append("fecha", document.getElementById('fc_1198971545').value);
+                            formData.append("tercero", this.terceroRp);
+                            formData.append("banco", '');
+                            formData.append("solicita", '');
+                            formData.append("objeto", this.descripcionRev);
+                            formData.append("totalRp", 0);
+                            formData.append("tipoDeMovimiento", this.tipoMovimiento);
+                            formData.append("cdpNomina", this.checked);
+                            
+                            axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=guardarRp', formData)
+                            .then((response) => {
+                                
+                                if(response.data.insertaBien){
+                                    Swal.fire({
+                                        position: 'top-end',
+                                        icon: 'success',
+                                        title: 'El rp se revers&oacute;; con Exito',
+                                        showConfirmButton: false,
+                                        timer: 1500
+                                    }).then((response) => {
+                                            app.redireccionar();
+                                        });
+                                }else{
+                                    
+                                    Swal.fire(
+                                        'Error!',
+                                        'No se pudo guardar.',
+                                        'error'
+                                    );
+                                }
+                                
+                            });
+                            
+                        }
+                    });
+                    
+                }else{
+                    Swal.fire(
+                        'Falta informaci&oacute;n para reversar el cdp.',
+                        'Verifique que todos los campos esten diligenciados.',
+                        'warning'
+                    );
+                }
             }
             
         },
@@ -444,9 +548,19 @@ var app = new Vue({
         },
 
         redireccionar: function(){
-            const  rp = this.consecutivo;
-            const vig = document.getElementById('vigencia').value;
-            //const  vig = this.vigencia;
+            let rp = 0;
+            let vig = 0; 
+            rp = this.consecutivo;
+            if(this.tipoMovimiento == '201'){
+                rp = this.consecutivo;
+                vig = document.getElementById('vigencia').value;
+            }else{
+                const fechat = document.getElementById('fc_1198971545').value;
+                const fechatAr = fechat.split('/');
+                vig = fechatAr[2];
+                rp = this.numRpRev;
+            }
+
             location.href ="ccp-rpVisualizar.php?is="+rp+"&vig="+vig;
         },
 
@@ -483,5 +597,114 @@ var app = new Vue({
         formatonumero: function(valor){
 			return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
 		},
+
+        //Metodos de reversion
+        ventanaRpRev: async function(){
+
+            const fechat = document.getElementById('fc_1198971545').value;
+            if(fechat != ''){
+                const fechatAr = fechat.split('/');
+                const fechaf = fechatAr[2]+'-'+fechatAr[1]+'-'+fechatAr[0];
+                var vig = fechatAr[2];
+                this.loading = true;
+                await  axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=cargarRps&vigencia=' + vig + '&fecha=' + fechaf)
+                    .then((response) => {
+                        app.showModal_rps_rev = true;
+                        app.rps_rev = response.data.rps;
+                    }).finally(() => {
+                        this.loading =  false;
+                        this.seguirAgregandoDet();
+                    });
+            }else{
+                Swal.fire(
+                    'Falta la fecha de reversi&oacute;n.',
+                    'Falta Escoger la fecha de reversi&oacute;n.',
+                    'warning'
+                );
+            }
+        },
+
+        seleccionarRpRev: function(rpRev){
+            
+            this.numRpRev = rpRev [0];
+            this.showModal_rps_rev = false;
+            this.buscaInformacionRpRev();
+        },
+
+        buscaInformacionRpRev: function(){
+
+            const fechat = document.getElementById('fc_1198971545').value;
+            const fechatAr = fechat.split('/');
+            const fechaf = fechatAr[2]+'-'+fechatAr[1]+'-'+fechatAr[0];
+            var vig = fechatAr[2];
+            this.loading = true;
+            axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=buscaInformacionRp&vigencia=' + vig + '&consvigencia=' +  this.numRpRev + '&fecha=' + fechaf)
+            .then((response) => {
+                console.log(response.data);
+                app.rpCabRev = response.data.rpCab;
+                app.detallesRev = response.data.rpDet;
+                app.valorRev = response.data.valorReg;
+                app.nombreTerceroRev = response.data.nomTercero;
+                app.llenarInformacionRpRev();
+                //app.consecutivo = response.data.consecutivo;
+            }).finally(() => {
+                this.loading =  false;
+            });
+        },
+
+        llenarInformacionRpRev: function(){
+            for(var x = 0; x < this.rpCabRev.length; x++){
+                this.fechaRp = this.rpCabRev[x][1];
+                this.terceroRp = this.rpCabRev[x][2];
+                this.objetoRp = this.rpCabRev[x][3];
+            }
+            //console.log(this.detallesCdp);
+        },
+
+        validarRpRev: async function(){
+            
+            const fechat = document.getElementById('fc_1198971545').value;
+            if(fechat != ''){
+                if(this.numRpRev != ''){
+                    const fechatAr = fechat.split('/');
+                    const fechaf = fechatAr[2]+'-'+fechatAr[1]+'-'+fechatAr[0];
+                    var vig = fechatAr[2];
+                    this.loading = true;
+                    await  axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=validarRpRev&vigencia=' + vig + '&consvigencia=' + this.numRpRev + '&fecha=' + fechaf )
+                    .then((response) => {
+                        if(response.data.rpValido){
+                            this.buscaInformacionRpRev();
+                        }else{
+                            this.limpiarFormRev();
+                        }
+                    }).finally(() => {
+                        this.loading =  false;
+                    });
+                }
+            }else{
+                Swal.fire(
+                    'Falta la fecha de reversi&oacute;n.',
+                    'Falta Escoger la fecha de reversi&oacute;n.',
+                    'warning'
+                );
+                this.numRpRev = '';
+            }
+        },
+
+        limpiarFormRev: function(){
+            Swal.fire(
+                'Sin saldo.',
+                'No tiene saldo en este rp.',
+                'warning'
+            );
+            this.fechaRp = '';
+            this.numRpRev = '';
+            this.terceroRp = '';
+            this.nombreTerceroRev = '';
+            this.objetoRp = '';
+            this.detallesRev = [];
+            this.valorRev = [];
+        },
+
     }
 });

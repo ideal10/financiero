@@ -1219,7 +1219,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 			 				else
 			 				{
 			  					$_POST['cdp']="";
-			 					echo"<script>alert('Registro Presupuestal Incorrecto');document.form2.rp.select();</script>";
+			 					//echo"<script>alert('Registro Presupuestal Incorrecto');document.form2.rp.select();</script>";
 								 $_POST['brp'] = '';
 			  				}
 			 			}

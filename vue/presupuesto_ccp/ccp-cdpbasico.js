@@ -799,7 +799,7 @@ var app = new Vue({
 
             const fechat = document.getElementById('fc_1198971545').value;
             const fechatAr = fechat.split('/');
-            const fechaf = fechatAr[2]+'-'+fechatAr[1]+'-'+fechatAr[0];
+            const fechaf = fechatAr[2]+'-'+12+'-'+31;
             var vig = fechatAr[2];
             this.loading = true;
             axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=buscaInformacionCdp&vigencia=' + vig + '&consvigencia=' +  this.numCdpRev + '&fecha=' + fechaf)

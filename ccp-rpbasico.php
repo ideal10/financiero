@@ -593,6 +593,179 @@
                     </div>
 
                 </div>
+
+                <div v-show = "mostrarReversionrp">
+                    <article>
+                        <table class="inicio ancho">
+                            <tr>
+                                <td class="titulos" colspan="7" >Reversar documento RP</td>
+                                <td class="cerrar" style="width:7%" onClick="location.href='ccp-principal.php'">Cerrar</td>
+                            </tr>
+
+                            <tr>
+                                <td class = "textoNewR"  style = "width: 8%;">
+                                    <label class="labelR">
+                                        Fecha Rev:
+                                    </label>
+                                </td>
+                                <td  style = "width: 10%;">
+                                    <input type="text" style = "width: 80%;" name="fechaRev" value="<?php echo $_POST['fechaRev']?>" onKeyUp="return tabular(event,this)" id="fc_1198971545" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onChange="" readonly>
+                                </td>
+
+                                <td class="textoNewR" style = "width: 8%;">
+                                    <label class="labelR">N° Rp:</label>
+                                </td>
+                                <td style = "width: 10%;">
+                                    <input type="text"  style = "width: 80%;" class="colordobleclik" v-model = "numRpRev" @dblclick="ventanaRpRev" @change="validarRpRev">
+                                </td>
+                                
+                                <td class = "textoNewR"  style = "width: 8%;">
+                                    <label class="labelR">
+                                        Descripci&oacute;n:
+                                    </label> 
+                                </td>
+                                <td>
+                                    <input type="text" style = "width: 100%;" v-model = "descripcionRev">
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="textoNewR">
+                                    <label class="labelR">
+                                        Fecha CDP:
+                                    </label>
+                                </td>
+                                <td>
+                                    <input type="text" v-model = "fechaRp" style = "width: 80%" readonly>
+                                </td>
+                                <td class="textoNewR">
+                                    <label class="labelR">
+                                        Tercero:
+                                    </label>
+                                </td>
+                                <td>
+                                    <input type="text" v-model = "terceroRp" style = "width: 100%;" readonly>
+                                </td>
+                                <td colspan="2">
+                                    <input type="text" v-model = "nombreTerceroRev" style = "width: 100%;" readonly>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="textoNewR">
+                                    <label class="labelR">
+                                        Objeto:
+                                    </label>
+                                </td>
+                                <td colspan = "5">
+                                    <input type="text" v-model = "objetoRp" style = "width: 100%;" readonly>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <div class='subpantalla' style='height:56vh; margin-top:0px; overflow:hidden'>
+                            <table class='tablamvR' id="tableId">
+                                <thead>
+                                    <tr style="text-align:Center;">
+                                        <th class="titulosnew00" style="width:7%;">Tipo de gasto</th>
+                                        <th class="titulosnew00" style="width:8%;">Sec. Presupuestal</th>
+                                        <th class="titulosnew00" style="width:7%;">Medio pago</th>
+                                        <th class="titulosnew00" style="width:7%;">Vig. del gasto</th>
+                                        <th class="titulosnew00" style="width:7%;">Proyecto</th>
+                                        <th class="titulosnew00" style="width:7%;">Programático</th>
+                                        <th class="titulosnew00">Cuenta</th>
+                                        <th class="titulosnew00" style="width:15%;">CPC</th>
+                                        <th class="titulosnew00" style="width:8%;">Divipola</th>
+                                        <th class="titulosnew00" style="width:8%;">CHIP</th>
+                                        <th class="titulosnew00" style="width:8%;">Saldo</th>
+                                        <th style="width:1%;"></th> 
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(row,index) in detallesRev" :key="index" v-bind:class="[index % 2 ? 'contenidonew00' : 'contenidonew01']">
+                                        <td style="width:7%;">{{ row[18] }}</td>
+                                        <td style="width:8%;">{{ row[17] }}</td>
+                                        <td style="width:7%;">{{ row[12] }}</td>
+                                        <td style="width:7%;">{{ row[14] }}</td>
+                                        <td style="width:7%;">{{ row[16] }}</td>
+                                        <td style="width:7%;">{{ row[11] }}</td>
+                                        <td>{{ row[3] }}</td>
+                                        <td style="width:15%;">{{ row[4] }}</td>
+                                        <td style="width:8%;">{{ row[19] }}</td>
+                                        <td style="width:8%;">{{ row[20] }}</td>
+                                        <td style="width:8%; text-align: right;">{{ formatonumero(valorRev[index]) }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+
+                    <div v-show="showModal_rps_rev">
+                        <transition name="modal">
+                            <div class="modal-mask">
+                                <div class="modal-wrapper">
+                                    <div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
+                                        <div class="modal-content"  style = "width: 1200px !important;" scrollable>
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Rps con saldo</h5>
+                                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                    <span aria-hidden="true" @click="showModal_rps_rev = false">&times;</span>
+                                                </button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div style="margin: 2px 0 0 0;">
+                                                    <div class="row" style="margin: 4px; border-radius:4px; background-color: #F6F6F6; ">
+                                                        <!-- <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
+                                                            <label for="">Cdp:</label>
+                                                        </div>
+                                                        
+                                                        <div class="col-md-6 col-md-offset-6" style="padding: 4px">
+                                                            <input type="text" class="form-control" placeholder="Buscar por objeto o numero de CDP" style="font: sans-serif; " v-on:keyup="searchMonitorCdpRev" v-model="searchCdpRev.keywordCdpRev">
+                                                        </div> -->
+                                                    </div>
+                                                    <table>
+                                                        <thead>
+                                                            <tr>
+                                                                <td width="10%" class='titulos' style="font: 120% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">RP</td>
+                                                                <td class='titulos' style="font: 120% sans-serif; ">Objeto</td>
+                                                                <td width="15%" class='titulos' style="font: 120% sans-serif; ">Fecha</td>
+                                                                <td width="15%" class='titulos' style="font: 120% sans-serif; ">Saldo</td>
+                                                            </tr>
+                                                        </thead>
+                                                    </table>
+                                                </div>
+                                                <div style="margin: 2px 0 0 0; border-radius: 0 0 0 6px; height: 200px; overflow: scroll; overflow-x: hidden; background: white; ">
+                                                    <table class='inicio inicio--no-shadow'>
+                                                        <tbody>
+                                                            <?php
+                                                                $co ='zebra1';
+                                                                $co2='zebra2';
+                                                            ?>
+                                                            <tr v-for="rp in rps_rev" v-on:click="seleccionarRpRev(rp)" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+                                                                <td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ rp[0] }}</td>
+                                                                <td  style="font: 120% sans-serif; padding-left:10px">{{ rp[2] }}</td>
+                                                                <td width="15%" style="font: 120% sans-serif; padding-left:10px">{{ rp[3] }}</td>
+                                                                <td width="15%" style="font: 120% sans-serif; padding-left:10px">{{ formatonumero(rp[4]) }}</td>
+                                                                <?php
+                                                                $aux=$co;
+                                                                $co=$co2;
+                                                                $co2=$aux;
+                                                                ?>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" @click="showModal_rps_rev = false">Cerrar</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </transition>
+                    </div>
+                </div>
             </div>
         </div>
 
