@@ -57,7 +57,7 @@
         $cdps = array();
         $fecha = $_GET['fecha'];
         $vigencia = $_GET['vigencia'];
-        $sqlr = "SELECT consvigencia, vigencia, objeto FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201' ";
+        $sqlr = "SELECT consvigencia, vigencia, objeto FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201'";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
             $valorCDP = 0;

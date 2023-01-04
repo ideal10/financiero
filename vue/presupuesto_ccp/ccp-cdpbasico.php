@@ -1,6 +1,7 @@
 <?php
 	require_once '../../comun.inc';
     require '../../funciones.inc';
+    require '../../validaciones.inc';
     require 'funcionesccp.inc.php';
     session_start();
 
@@ -145,6 +146,26 @@
         }
 
         $out['proyectosCcpet'] = $proyectosCcpet;
+    }
+
+    if($action == 'validarCdpRev'){
+
+        $cdpValido = false;
+        $fecha = $_GET['fecha'];
+        $vigencia = $_GET['vigencia'];
+        $consvigencia = $_GET['consvigencia'];
+        $sqlr = "SELECT consvigencia, vigencia, objeto FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND consvigencia = '$consvigencia' ";
+        $res = mysqli_query($linkbd, $sqlr);
+        while($row = mysqli_fetch_row($res)){
+            $valorCDP = 0;
+            $valorCDP = generaSaldoCDPccpetBasico($row[0],$row[1],$fecha);
+			if($valorCDP>0){
+                $cdpValido = true;
+            }
+            
+        }
+
+        $out['cdpValido'] = $cdpValido;
     }
 
     if($action == 'buscarCuenta'){
@@ -449,12 +470,15 @@
             $estado = 'S';
         }else{
             $estado = 'R';
+            $sqlr = "UPDATE ccpetcdp SET estado = 'R' WHERE consvigencia = '".$_POST["consecutivo"]."' AND vigencia = '".$_POST["vigencia"]."'";
+            mysqli_query($linkbd, $sqlr);
         }
         
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 		$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 
         $sqlr = "INSERT INTO ccpetcdp (vigencia, consvigencia, fecha, valor, estado, solicita, objeto, saldo, tipo_mov, user) VALUES ('".$_POST["vigencia"]."', '".$_POST["consecutivo"]."', '$fechaf', '".$_POST["totalCdp"]."', '$estado', '".$_POST["solicita"]."', '".$_POST["objeto"]."', '".$_POST["totalCdp"]."', '".$_POST["tipoDeMovimiento"]."', '$user')";
+
 
         if(mysqli_query($linkbd, $sqlr)){
 
@@ -479,19 +503,38 @@
 
                 $vigencia = $_POST["vigencia"];
                 $consecutivo = $_POST["consecutivo"];
-                $rubro = $_POST["detallesCdp"][$x][10];
-                $fuente = $_POST["detallesCdp"][$x][12];
-                $valor = $_POST["detallesCdp"][$x][18];
-                $saldo = $_POST["detallesCdp"][$x][18];
-                $indicador_producto = $_POST["detallesCdp"][$x][8];
-                $medio_pago = $_POST["detallesCdp"][$x][3];
-                $codigo_vigenciag = $_POST["detallesCdp"][$x][4];
-                $bpim = $_POST["detallesCdp"][$x][6];
-                $seccion_presupuestal = $_POST["detallesCdp"][$x][1];
-                $tipo_gasto = $_POST["detallesCdp"][$x][0];
-                $divipola = $_POST["detallesCdp"][$x][16];
-                $chip = $_POST["detallesCdp"][$x][17];
-                $productoservicio = $_POST["detallesCdp"][$x][14];
+                
+                if($estado == 'S'){
+                    $rubro = $_POST["detallesCdp"][$x][10];
+                    $fuente = $_POST["detallesCdp"][$x][12];
+                    $valor = $_POST["detallesCdp"][$x][18];
+                    $saldo = $_POST["detallesCdp"][$x][18];
+                    $indicador_producto = $_POST["detallesCdp"][$x][8];
+                    $medio_pago = $_POST["detallesCdp"][$x][3];
+                    $codigo_vigenciag = $_POST["detallesCdp"][$x][4];
+                    $bpim = $_POST["detallesCdp"][$x][6];
+                    $seccion_presupuestal = $_POST["detallesCdp"][$x][1];
+                    $tipo_gasto = $_POST["detallesCdp"][$x][0];
+                    $divipola = $_POST["detallesCdp"][$x][16];
+                    $chip = $_POST["detallesCdp"][$x][17];
+                    $productoservicio = $_POST["detallesCdp"][$x][14];
+                }else{
+                    $rubro = $_POST["detallesCdp"][$x][3];
+                    $fuente = $_POST["detallesCdp"][$x][5];
+                    $valor = $_POST["valorRev"][$x];
+                    $saldo = $_POST["valorRev"][$x];
+                    $indicador_producto = $_POST["detallesCdp"][$x][11];
+                    $medio_pago = $_POST["detallesCdp"][$x][12];
+                    $codigo_vigenciag = $_POST["detallesCdp"][$x][14];
+                    $bpim = $_POST["detallesCdp"][$x][16];
+                    $seccion_presupuestal = $_POST["detallesCdp"][$x][17];
+                    $tipo_gasto = $_POST["detallesCdp"][$x][18];
+                    $divipola = $_POST["detallesCdp"][$x][19];
+                    $chip = $_POST["detallesCdp"][$x][20];
+                    $productoservicio = $_POST["detallesCdp"][$x][4];
+                }
+                
+                
 
 
                 /* $rubro = $_POST["detallesCdp"][$x][10];
