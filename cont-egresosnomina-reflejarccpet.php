@@ -379,7 +379,7 @@
 												$nomdescu = strtolower($rowcu[0]);
 											}
 										}else{
-											$ctaconcepto = cuentascontablesccpet::cuentadebito_egreso($rret[3],$_POST['deccs'][$y],$_POST['fechafi'],'');
+											$ctaconcepto = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y],$_POST['deccs'][$y],$_POST['fechafi'],'');
 											$nomdescu = $rret[0];
 										}
 										$ccosto = $_POST['deccs'][$y];
