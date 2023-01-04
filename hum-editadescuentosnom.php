@@ -150,6 +150,7 @@
 					{
 						$_POST['codigo'] = $row[0];
 						$_POST['nombre'] = $row[1];
+						$_POST['modopago'] = $row[14];
 						$_POST['fecha'] = $row[3];
 						preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'],$fecha);
 						$fechaf = "$fecha[3]/$fecha[2]/$fecha[1]";
@@ -179,7 +180,13 @@
 						if($_POST['estado'] == 'S'){$imaguar = "src='imagenes/guarda.png' title='Guardar' onClick='guardar();' class='mgbt'";}
 						else{$imaguar = "src='imagenes/guardad.png' class='mgbt1'";}
 					?>
-					<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-descuentosnom.php'" class="mgbt"><img <?php echo $imaguar;?>/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-buscadescuentosnom.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();"class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras(<?php echo "'$scrtop','$numpag','$limreg','$filtro','$numcelt','$fechaini','$fechafin', '$filnum'"; ?>)" class="mgbt"></td>
+					<td colspan="3" class="cinta">
+						<img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-descuentosnom.php'" class="mgbt">
+						<img <?php echo $imaguar;?>/>
+						<img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-buscadescuentosnom.php'" class="mgbt"/>
+						<img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();"class="mgbt">
+						<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras(<?php echo "'$scrtop','$numpag','$limreg','$filtro','$numcelt','$fechaini','$fechafin', '$filnum'"; ?>)" class="mgbt">
+					</td>
 				</tr>
 			</table>
 			<div id="bgventanamodalm" class="bgventanamodalm">
@@ -224,7 +231,7 @@
 				<input type="hidden" name="estado" id="estado" value="<?php echo $_POST['estado']?>"/>
 				<tr>
 					<td class="tamano01">Habilitar</td>
-					<td style="background: image(imagenes/pagado.png)">
+					<td style="background: image('imagenes/pagado.png')">
 						<div class="swsino" style="visibility:<?php if($_POST['estado'] == 'S'){echo 'visible';} else {echo 'hidden';}?>">
 							<input type="checkbox" name="swhabilitar" class="swsino-checkbox" id="idswhabilitar" value="<?php echo @ $_POST['swhabilitar'];?>" <?php if($_POST['swhabilitar'] == 'H'){echo "checked";}?> onChange="cambiocheck('1');"/>
 							<label class="swsino-label" for="idswhabilitar">
@@ -239,37 +246,73 @@
 			<input type="hidden" name="minimo" id="minimo" value="<?php echo $_POST['minimo'] ?>"/>
 			<input name="oculto" id="oculto" type="hidden" value="1">
 			<table class="inicio ancho">
-				<tr><td colspan="9" class="titulos">Detalle Descuento de Nomina</td></tr>
+				<tr><td colspan="12" class="titulos">Detalle Descuento de Nomina</td></tr>
 				<tr>
 					<td class="tamano01" style="width:2.5cm;">Funcionario:</td>
 					<td style="width:15%"><input type="text" name="tercero" id="tercero" onKeyUp="return tabular(event,this)" onChange="buscater(event)" value="<?php echo $_POST['tercero']?>" style="width:100%;" autocomplete="off" <?php if ($_POST['npagos'] > 0){echo 'readonly';} else{echo" onDblClick=\"despliegamodal2('visible');\" class='colordobleclik'";}?>/></td>
-					<td colspan="6"><input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST['ntercero']?>" style="width:100%;" readonly/></td>
-					<td style="width:10%;"></td>
+					<td colspan="5"><input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST['ntercero']?>" style="width:100%;" readonly/></td>
+					<td style="width:2.5cm;" class="tamano01">Modo de Pago:</td>
+					<td style="width:8%">
+						<select name="modopago" onChange="document.form2.submit();" style="width:100%">
+							<?php
+								if($_POST['modopago'] == 'CSF'){echo'<option value="CSF" selected>Con SF</option>'; }
+								else {echo'<option value="CSF">Con SF</option>'; }
+								if($_POST['modopago'] == 'SSF') {echo'<option value="SSF" selected>Sin SF</option>';}
+								else {echo'<option value="SSF">Sin SF</option>';}
+							?>
+						</select>
+					<td>
+					<td style="width:6%;"></td>
 				</tr>
 				<input type="hidden" name="bt" id="bt" value="0"/>
 				<tr>
 					<td class="tamano01">Retencion:</td>
 					<td colspan="2">
-						<select name="retencion" id="retencion" class="tamano02" style="width: 100%" <?php if ($_POST['npagos'] > 0){echo 'disabled';}?>>
-							<option value="-1">Seleccione ....</option>
-							<?php
-								$sqlr="SELECT codigo,nombre,estado FROM humvariablesretenciones WHERE estado='S' order by codigo";
+					<?php
+							if($_POST['modopago'] == 'CSF'){
+								echo"
+								<select name='retencion' id='retencion' class='tamano02' style='width: 100%'>
+									<option value='-1'>Seleccione ....</option>
+								";
+								$sqlr="SELECT codigo,nombre,estado FROM humvariablesretenciones WHERE estado = 'S' order by codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
+								while ($row = mysqli_fetch_row($resp)) 
 								{
-									if(@ $_POST['retencion'] == $row[0])
+									if($_POST['retencion'] == $row[0])
 									{
 										echo "<option value='$row[0]' SELECTED>$row[0] - $row[2] - $row[1]</option>";
 										$_POST['retencionom'] = "$row[0] - $row[2] - $row[1]";
 									}
 									else {echo "<option value='$row[0]'>$row[0] - $row[2] - $row[1]</option>";}
 								}
-							?>
-						</select>
+								echo"
+								</select>
+								";
+							}else{
+								echo"
+								<select name='retencion' id='retencion' class='tamano02' style='width: 100%'>
+									<option value='-1'>Seleccione ....</option>
+								";
+								$sqlr="SELECT id, nombre, estado FROM tesomediodepagossf WHERE estado = 'S' order by id";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row = mysqli_fetch_row($resp)) 
+								{
+									if($_POST['retencion'] == $row[0])
+									{
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[2] - $row[1]</option>";
+										$_POST['retencionom'] = "$row[0] - $row[2] - $row[1]";
+									}
+									else {echo "<option value='$row[0]'>$row[0] - $row[2] - $row[1]</option>";}
+								}
+								echo"
+								</select>
+								";
+							}
+						?>
 						<input type="hidden" id="retencionom" name="retencionom" value="<?php echo $_POST['retencionom']?>" >
 					</td>
 					<td class="tamano01">Tipo de Pago:</td>
-					<td colspan="4">
+					<td colspan="5">
 						<select name="variablepago" id="variablepago" class="tamano02" style="width:100%;" <?php if ($_POST['npagos'] > 0){echo 'disabled';}?>>
 							<option value="-1">Seleccione ....</option>
 							<?php
@@ -413,7 +456,7 @@
 						}
 						else
 						{
-							$sqlr = "UPDATE humretenempleados SET descripcion = '".$_POST['nombre']."', id_retencion = '".$_POST['retencion']."', fecha = '$fechaf', empleado = '".$_POST['tercero']."', deuda = '".$_POST['deuda']."', ncuotas = '".$_POST['cuotas']."', valorcuota = '".$_POST['vcuotas']."', habilitado = '$valswhabilitar', tipopago = '".$_POST['variablepago']."' WHERE id = '".$_POST['codigo']."'";
+							$sqlr = "UPDATE humretenempleados SET descripcion = '".$_POST['nombre']."', id_retencion = '".$_POST['retencion']."', fecha = '$fechaf', empleado = '".$_POST['tercero']."', deuda = '".$_POST['deuda']."', ncuotas = '".$_POST['cuotas']."', valorcuota = '".$_POST['vcuotas']."', habilitado = '$valswhabilitar', tipopago = '".$_POST['variablepago']."', modo_pago = '".$_POST['modopago']."'  WHERE id = '".$_POST['codigo']."'";
 						}
 						
 						if (!mysqli_query($linkbd,$sqlr)) {echo"<script>despliegamodalm('visible','2','Error no se Actualizado el Descuento');</script>";}

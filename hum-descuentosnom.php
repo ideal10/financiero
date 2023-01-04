@@ -13,7 +13,8 @@
 <html lang="es">
 	<head>
 		<meta charset="utf-8">
-		<meta http-equiv="X-UA-Compatible" content="ie=edge"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
@@ -25,52 +26,41 @@
 		<script type="text/javascript" src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
 		<script>
 			jQuery(function($){ $('#vldeuda').autoNumeric('init');});
-			function calculacuota()
-			{
+			function calculacuota(){
 				var caldeuda=parseFloat(document.getElementById('deuda').value);
 				var calcuotas=parseFloat(document.getElementById('cuotas').value);
 				if (calcuotas!=0){document.getElementById('vcuotas').value=caldeuda/calcuotas;}
 				else{document.getElementById('vcuotas').value=0;}
 			}
-			function guardar()
-			{
+			function guardar(){
 				var validacion01=document.getElementById('nombre').value;
 				if (document.getElementById('codigo').value !='' && document.getElementById('fc_1198971545').value!='' && validacion01.trim()!='' && document.getElementById('ntercero').value !='' && document.getElementById('retencion').value!="-1")
- 				{despliegamodalm('visible','4','Esta Seguro de Guardar','1')}
- 				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}
- 			}
-			function buscater(e)
- 			{
-				if (document.form2.tercero.value!="")
-				{
- 					document.form2.bt.value='1';
- 					document.form2.submit();
+				{despliegamodalm('visible','4','Esta Seguro de Guardar','1')}
+				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}
+			}
+			function buscater(e){
+				if (document.form2.tercero.value!=""){
+					document.form2.bt.value='1';
+					document.form2.submit();
 				}
 			}
-			function despliegamodal2(_valor)
-			{
+			function despliegamodal2(_valor){
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
 				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
 				else {document.getElementById('ventana2').src="ventana-cargafuncionarios01.php?documento=tercero&nombre=ntercero&codfun=codfun";}
 			}
-			function despliegamodalm(_valor,_tip,mensa,pregunta)
-			{
+			function despliegamodalm(_valor,_tip,mensa,pregunta){
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden")
-				{
+				if(_valor=="hidden"){
 					document.getElementById('ventanam').src="";
-					if (document.getElementById('valfocus').value =="1")
-					{
+					if (document.getElementById('valfocus').value =="1"){
 						document.getElementById('valfocus').value='0';
 						document.getElementById('ntercero').value='';
 						document.getElementById('tercero').focus();
 						document.getElementById('tercero').select();
 					}
-				}
-				else
-				{
-					switch(_tip)
-					{
+				}else{
+					switch(_tip){
 						case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
 						case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
 						case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
@@ -79,10 +69,8 @@
 				}
 			}
 			function funcionmensaje(){document.location.href = "hum-descuentosnom.php";}
-			function respuestaconsulta(pregunta)
-			{
-				switch(pregunta)
-				{
+			function respuestaconsulta(pregunta){
+				switch(pregunta){
 					case "1":	document.getElementById('oculto').value="2";
 								document.form2.submit();break;
 				}
@@ -97,7 +85,15 @@
 			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-descuentosnom.php'" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" onClick="guardar();" class="mgbt"><img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-buscadescuentosnom.php'" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src='imagenes/iratras.png' title="Atr&aacute;s" onClick="location.href='hum-buscadescuentosnom.php'" class="mgbt"></td>
+				<td colspan="3" class="cinta">
+					<img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-descuentosnom.php'" class="mgbt">
+					<img src="imagenes/guarda.png" title="Guardar" onClick="guardar();" class="mgbt">
+					<img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-buscadescuentosnom.php'" class="mgbt">
+					<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt">
+					<img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt">
+					<img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt">
+					<img src='imagenes/iratras.png' title="Atr&aacute;s" onClick="location.href='hum-buscadescuentosnom.php'" class="mgbt">
+				</td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -116,6 +112,7 @@
 					$_POST['origencobro'] = 'E';
 					$_POST['codigo'] = selconsecutivo('humretenempleados','id');
 					if(strlen($_POST['codigo']) == 1){$_POST['codigo'] = '0'.$_POST['codigo'];}
+					$_POST['modopago'] = 'CSF';
 				}
 				if(@ $_POST['bt'] == '1')//***** busca tercero
 				{
@@ -139,36 +136,72 @@
 				</tr> 
 			</table>
 			<table class="inicio ancho">
-				<tr><td colspan="9" class="titulos">Detalle Descuento de Nomina</td></tr>
+				<tr><td colspan="12" class="titulos">Detalle Descuento de Nomina</td></tr>
 				<tr>
 					<td class="tamano01" style="width:2.5cm;">Funcionario:</td>
 					<td style="width:15%"><input type="text" name="tercero" id="tercero" onKeyUp="return tabular(event,this)" onChange="buscater(event)" value="<?php echo $_POST['tercero']?>" style="width:100%;" onDblClick="despliegamodal2('visible');" class="colordobleclik" autocomplete="off"></td>
-					<td colspan="6"><input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST['ntercero']?>" style="width:100%;" readonly></td>
-					<td style="width:10%;"></td>
+					<td colspan="5"><input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST['ntercero']?>" style="width:100%;" readonly></td>
+					<td style="width:2.5cm;" class="tamano01">Modo de Pago:</td>
+					<td style="width:8%">
+						<select name="modopago" onChange="document.form2.submit();" style="width:100%">
+							<?php
+								if($_POST['modopago'] == 'CSF'){echo'<option value="CSF" selected>Con SF</option>'; }
+								else {echo'<option value="CSF">Con SF</option>'; }
+								if($_POST['modopago'] == 'SSF') {echo'<option value="SSF" selected>Sin SF</option>';}
+								else {echo'<option value="SSF">Sin SF</option>';}
+							?>
+						</select>
+					<td>
+					<td style="width:6%;"></td>
 				</tr>
 				<tr>
 					<td class="tamano01">Retencion:</td>
 					<td colspan="2">
-						<select name="retencion" id="retencion" class="tamano02" style="width: 100%">
-							<option value="-1">Seleccione ....</option>
-							<?php
+						<?php
+							if($_POST['modopago'] == 'CSF'){
+								echo"
+								<select name='retencion' id='retencion' class='tamano02' style='width: 100%'>
+									<option value='-1'>Seleccione ....</option>
+								";
 								$sqlr="SELECT codigo,nombre,estado FROM humvariablesretenciones WHERE estado = 'S' order by codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row = mysqli_fetch_row($resp)) 
 								{
-									if(@ $_POST['retencion'] == $row[0])
+									if($_POST['retencion'] == $row[0])
 									{
 										echo "<option value='$row[0]' SELECTED>$row[0] - $row[2] - $row[1]</option>";
 										$_POST['retencionom'] = "$row[0] - $row[2] - $row[1]";
 									}
 									else {echo "<option value='$row[0]'>$row[0] - $row[2] - $row[1]</option>";}
 								}
-							?>
-						</select>
+								echo"
+								</select>
+								";
+							}else{
+								echo"
+								<select name='retencion' id='retencion' class='tamano02' style='width: 100%'>
+									<option value='-1'>Seleccione ....</option>
+								";
+								$sqlr="SELECT id, nombre, estado FROM tesomediodepagossf WHERE estado = 'S' order by id";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row = mysqli_fetch_row($resp)) 
+								{
+									if($_POST['retencion'] == $row[0])
+									{
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[2] - $row[1]</option>";
+										$_POST['retencionom'] = "$row[0] - $row[2] - $row[1]";
+									}
+									else {echo "<option value='$row[0]'>$row[0] - $row[2] - $row[1]</option>";}
+								}
+								echo"
+								</select>
+								";
+							}
+						?>
 						<input type="hidden" id="retencionom" name="retencionom" value="<?php echo $_POST['retencionom']?>" >
 					</td>
 					<td class="tamano01">Tipo de Pago:</td>
-					<td colspan="4">
+					<td colspan="5">
 						<select name="variablepago" id="variablepago" class="tamano02" style="width:100%;">
 							<option value="-1">Seleccione ....</option>
 							<?php
@@ -203,6 +236,8 @@
 					<td style="width:15%;"><input type="text" name="vcuotas" id="vcuotas" value="<?php echo $_POST['vcuotas']?>"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" class="tamano02" style="width: 100%;" readonly></td>
 					<td></td>
 					<td></td>
+					<td></td>
+					<td></td>
 				</tr>
 			</table>
 			<input type="hidden" name="codfun" id="codfun" value="<?php echo $_POST['codfun'];?>"/>
@@ -216,7 +251,7 @@
 					$nr = "1";
 					$_POST['codigo'] = selconsecutivo('humretenempleados','id');
 					if(strlen($_POST['codigo']) == 1){$_POST['codigo'] = '0'.$_POST['codigo'];}
-					$sqlr = "INSERT INTO humretenempleados (id, descripcion, id_retencion, fecha, empleado, deuda, ncuotas, sncuotas, valorcuota, estado, habilitado, tipopago, idfuncionario) VALUES ('".$_POST['codigo']."', '".$_POST['nombre']."', '".$_POST['retencion']."', '$fechaf','".$_POST['tercero']."', '".$_POST['deuda']."', '".$_POST['cuotas']."', '".$_POST['cuotas']."', '".$_POST['vcuotas']."', 'S', 'H', '".$_POST['variablepago']."', '".$_POST['codfun']."')";
+					$sqlr = "INSERT INTO humretenempleados (id, descripcion, id_retencion, fecha, empleado, deuda, ncuotas, sncuotas, valorcuota, estado, habilitado, tipopago, idfuncionario, modo_pago) VALUES ('".$_POST['codigo']."', '".$_POST['nombre']."', '".$_POST['retencion']."', '$fechaf','".$_POST['tercero']."', '".$_POST['deuda']."', '".$_POST['cuotas']."', '".$_POST['cuotas']."', '".$_POST['vcuotas']."', 'S', 'H', '".$_POST['variablepago']."', '".$_POST['codfun']."', '".$_POST['modopago']."')";
 					if (!mysqli_query($linkbd,$sqlr))
 					{echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD humretenempleados');</script>";}
 					else {echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";}
