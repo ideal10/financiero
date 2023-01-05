@@ -431,8 +431,7 @@
 									timer: 3000
 								});
 							</script>";
-						}
-						else{
+						}else{
 							$linkmulti = conectar_Multi($_POST['baseext']);
 							$linkmulti -> set_charset("utf8");
 							$consecsal = selconsecutivomulti('tesotraslados_cab','id_consignacion',$_POST['baseext']);
@@ -451,7 +450,13 @@
 									$debito1 = $credito2 = $_POST['dvalores'][$x];
 									$credito1 = $debito2 = 0;
 								}
-								$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$_POST['dbancos'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '',$debito1, $credito1, '1', '".$_POST['vigencia']."')";
+								$sqlcuentab = "SELECT cuenta FROM tesobancosctas WHERE ncuentaban = '".$_POST['dcbs'][$x]."'";
+								$rescuentab = mysqli_query($linkbd,$sqlcuentab);
+								$rowcuentab = mysqli_fetch_row($rescuentab);
+
+								//$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$_POST['dbancos'][$x]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '',$debito1, $credito1, '1', '".$_POST['vigencia']."')";
+
+								$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$rowcuentab[0]."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '',$debito1, $credito1, '1', '".$_POST['vigencia']."')";
 								mysqli_query($linkbd,$sqlr);
 								$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '".$_POST['cuentatraslado']."', '".$_POST['dcts'][$x]."', '".$_POST['dccs'][$x]."', 'Traslado ".$_POST['dconsig'][$x]." ".$_POST['dnbancos'][$x]."', '', $debito2, $credito2, '1', '".$_POST['vigencia']."')";
 								mysqli_query($linkbd,$sqlr);
