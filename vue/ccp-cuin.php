@@ -1,6 +1,7 @@
 <?php 
 require '../comun.inc';
-$linkbd = conectar_v7();
+    $linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 
 $out = array('error' => false);
 $codigo = "";
@@ -15,8 +16,6 @@ if(isset($_GET['codigo'])){
 	$codigo=$_GET['codigo'];
 }
 
-
-
 if($action=='show'){ 
     $sql="SELECT * FROM ccpet_cuin WHERE version=(SELECT MAX(version) FROM ccpet_cuin)";
     $res=mysqli_query($linkbd,$sql);
@@ -29,7 +28,6 @@ if($action=='show'){
 
 	$out['codigos'] = $codigos;
 }
-
 
 // if($codigo != ""){
 //     //$padre=$_POST['padre'];

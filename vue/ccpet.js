@@ -316,7 +316,7 @@ var app = new Vue({
             this.padreNivel_8 = codigo_n7;
             axios.post('vue/ccpet.php?codigo='+this.padreNivel_8)
                 .then(function(response){
-                     app.nivel_8 = response.data.codigos;
+                    app.nivel_8 = response.data.codigos;
                 });
             axios.post('vue/ccpet.php?nombre='+this.padreNivel_8)
                 .then(function(response){
@@ -414,7 +414,7 @@ var app = new Vue({
             this.padreNivel_8 = codigo_n7;
             axios.post('vue/ccpet.php?codigo='+this.padreNivel_8)
                 .then(function(response){
-                     app.nivel_8 = response.data.codigos;
+                    app.nivel_8 = response.data.codigos;
                 });
             axios.post('vue/ccpet.php?nombre='+this.padreNivel_8)
                 .then(function(response){
@@ -501,7 +501,7 @@ var app = new Vue({
             this.padreNivel_8 = codigo_n7;
             axios.post('vue/ccpet.php?codigo='+this.padreNivel_8)
                 .then(function(response){
-                     app.nivel_8 = response.data.codigos;
+                    app.nivel_8 = response.data.codigos;
                 });
             axios.post('vue/ccpet.php?nombre='+this.padreNivel_8)
                 .then(function(response){
@@ -777,7 +777,7 @@ var app = new Vue({
             {
                 app.mostrarNivel_4 = !app.mostrarNivel_4;
             }
-         
+
             if(app.mostrarNivel_4)
             {
                 app.mostrarSiguienteNivel = !app.mostrarSiguienteNivel;
@@ -821,7 +821,7 @@ var app = new Vue({
             {
                 app.mostrarNivel_5 = !app.mostrarNivel_5;
             }
-          
+
             if(app.mostrarNivel_5)
             {
                 app.mostrarSiguienteNivel = !app.mostrarSiguienteNivel;
@@ -863,7 +863,7 @@ var app = new Vue({
             {
                 app.mostrarNivel_6 = !app.mostrarNivel_6;
             }
-          
+
             if(app.mostrarNivel_6)
             {
                 app.mostrarSiguienteNivel = !app.mostrarSiguienteNivel;
@@ -903,7 +903,7 @@ var app = new Vue({
             {
                 app.mostrarNivel_7 = !app.mostrarNivel_7;
             }
-          
+
             if(app.mostrarNivel_7)
             {
                 app.mostrarSiguienteNivel = !app.mostrarSiguienteNivel;
@@ -942,7 +942,7 @@ var app = new Vue({
             {
                 app.mostrarNivel_8 = !app.mostrarNivel_8;
             }
-         
+
             if(app.mostrarNivel_8)
             {
                 app.mostrarSiguienteNivel = !app.mostrarSiguienteNivel;
@@ -978,7 +978,7 @@ var app = new Vue({
             {
                 app.mostrarNivel_9 = !app.mostrarNivel_9;
             }
-       
+
             if(app.mostrarNivel_9)
             {
                 app.mostrarSiguienteNivel = !app.mostrarSiguienteNivel;
@@ -1012,7 +1012,7 @@ var app = new Vue({
             {
                 app.mostrarNivel_10 = !app.mostrarNivel_10;
             }
-           
+
             if(app.mostrarNivel_10)
             {
                 app.mostrarSiguienteNivel = !app.mostrarSiguienteNivel;

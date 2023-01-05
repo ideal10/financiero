@@ -40,11 +40,11 @@ var app = new Vue({
         searchGeneral: {keywordGeneral: ''},
         sombra: ''
     },
-  
+
     mounted: function(){
         this.fetchMembers();
     },
-  
+
     methods:{
 
         show_levels: function(codigo){
@@ -82,7 +82,7 @@ var app = new Vue({
             this.clase_general = [];
 
             this.seccion_p = codigo_seccion;
-           
+
             this.fetchMembers();
 
             // aqui empieza a buscar la seccion 
@@ -124,8 +124,8 @@ var app = new Vue({
            // this.subClase_p = codigo_subClase;
 
            //var seccion_nombre_buscar =  await this.buscarNombre(codigo_subClase);
-           app.show_table_search = false;  
-           this.searchGeneral = {keywordGeneral: ''};
+            app.show_table_search = false;  
+            this.searchGeneral = {keywordGeneral: ''};
         },
 
         buscarNombre: async function(codigo_buscar){
@@ -332,14 +332,14 @@ var app = new Vue({
                 
                 
         },
-  
+
         fetchMembers: function(){
             axios.post('vue/ccp-bienestransportables.php')
                 .then(function(response){
                     app.secciones = response.data.secciones;
                 });
         },
-  
+
         toFormData: function(obj){
             var form_data = new FormData();
             for(var key in obj){

@@ -13,11 +13,11 @@ var app = new Vue({
         searchProduct: {keywordProduct: ''},
         sombra: ''
     },
-  
+
     mounted: function(){
         this.fetchMembers();
     },
-  
+
     methods:{
         searchMonitor: function() {
             var keyword = app.toFormData(app.search);
@@ -86,14 +86,14 @@ var app = new Vue({
                 
                 
         },
-  
+
         fetchMembers: function(){
             axios.post('vue/ccp-producto.php')
                 .then(function(response){
                     app.sectores = response.data.codigos;
                 });
         },
-  
+
         toFormData: function(obj){
             var form_data = new FormData();
             for(var key in obj){

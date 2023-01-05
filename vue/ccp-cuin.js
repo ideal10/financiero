@@ -7,11 +7,11 @@ var app = new Vue({
         show_table_search: false,
         show_resultados: true,
     },
-  
+
     mounted: function(){
         this.fetchMembers();
     },
-  
+
     methods:{
         searchMonitor: function() {
             var keyword = app.toFormData(app.search);
@@ -35,7 +35,7 @@ var app = new Vue({
             }, 50);
             app.search.keyword = '';
         },
-  
+
         fetchMembers: function(){
             axios.post('vue/ccp-cuin.php')
                 .then(function(response){
@@ -43,7 +43,7 @@ var app = new Vue({
                     app.show_table_search = true
                 });
         },
-  
+
         toFormData: function(obj){
             var form_data = new FormData();
             for(var key in obj){
