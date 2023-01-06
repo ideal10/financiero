@@ -139,11 +139,13 @@
 					</tr>
 				
 					<tr class='titulos2' style='text-align:center;'>
-						<td style="width: 10%;">Código de usuario </td>
+						<td style="width: 8%;">Código de usuario </td>
+						<td style="width: 8%;">Documento </td>
 						<td style="width: 30%;">Nombre completo </td>
 						<td style="width: 15%;">Barrio </td>
 						<td style="width: 25%;">Dirección </td>
 						<td style="width: 10%;">Cantidad de facturas con mora </td>
+						<td style="width: 10%;">Ultima factura </td>
 						<td style="width: 10%;">Total deuda </td>
 					</tr>
 					<?php
@@ -153,7 +155,7 @@
 							$resFiltro = mysqli_query($linkbd, $sqlFiltro);
 							while ($rowFiltro = mysqli_fetch_row($resFiltro)) {
 
-								$sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE id_tercero = $rowFiltro[1]";
+								$sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit FROM terceros WHERE id_tercero = $rowFiltro[1]";
 								$resTercero = mysqli_query($linkbd,$sqlTercero);
 								$rowTercero = mysqli_fetch_assoc($resTercero);
 
@@ -164,6 +166,7 @@
 								}
 
 								$nombre = Quitar_Espacios($nombre);
+								$documento = $rowTercero['cedulanit'];
 
 								$sqlUltPago = "SELECT id FROM srvcortes_detalle WHERE id_cliente = $rowFiltro[3] AND estado_pago = 'P' ORDER BY id DESC LIMIT 1";
 								$resUltPago = mysqli_query($linkbd, $sqlUltPago);
@@ -189,25 +192,30 @@
 
 								$sqlBarrio = "SELECT nombre FROM srvbarrios WHERE id = $rowFiltro[5]";
 								$rowBarrio = mysqli_fetch_row(mysqli_query($linkbd, $sqlBarrio));
-
+							if ($mesesVencidos >= 5 || $total >= 5000000) {
 								echo "
 								<input type='hidden' name='codUsuario[]' value='$rowFiltro[0]'>
+								<input type='hidden' name='documento[]' value='$documento'>
 								<input type='hidden' name='nombre[]' value='$nombre'>
 								<input type='hidden' name='barrio[]' value='$rowBarrio[0]'>
 								<input type='hidden' name='direccion[]' value='$rowFiltro[2]'>
 								<input type='hidden' name='numFacturas[]' value='$mesesVencidos'>
+								<input type='hidden' name='ultimaFactura[]' value='$rowFiltro[4]'>
 								<input type='hidden' name='valorDeuda[]' value='$total'> 
 							";
-					?>
-								<tr class='<?php echo $iter ?>' style='text-align:center; text-transform:uppercase;'>
-									<td> <?php echo $rowFiltro[0] ?> </td>
-									<td> <?php echo $nombre ?> </td>
-									<td> <?php echo $rowBarrio[0] ?> </td>
-									<td> <?php echo $rowFiltro[2] ?> </td>
-									<td> <?php echo $mesesVencidos ?> </td>
-									<td> <?php echo number_format(round($totalDeuda),2,',','.') ?> </td>
-								</tr>
-					<?php
+						?>
+									<tr class='<?php echo $iter ?>' style='text-align:center; text-transform:uppercase;'>
+										<td> <?php echo $rowFiltro[0] ?> </td>
+										<td> <?php echo $documento ?> </td>
+										<td> <?php echo $nombre ?> </td>
+										<td> <?php echo $rowBarrio[0] ?> </td>
+										<td> <?php echo $rowFiltro[2] ?> </td>
+										<td> <?php echo $mesesVencidos ?> </td>
+										<td> <?php echo $rowFiltro[4] ?> </td>
+										<td> <?php echo number_format(round($totalDeuda),2,',','.') ?> </td>
+									</tr>
+						<?php
+								}
 								$aux = $iter;
 								$iter = $iter2;
 								$iter2 = $aux;
