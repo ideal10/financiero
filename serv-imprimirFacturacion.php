@@ -139,7 +139,7 @@
 									$sqlServicio = "SELECT nombre FROM srvservicios WHERE id = '$rowCorte[5]' ";
 									$respServicio = mysqli_query($linkbd,$sqlServicio);
 									$rowServicio = mysqli_fetch_row($respServicio);
-									$sqlCorteDetalles = "SELECT MIN(numero_facturacion),MAX(numero_facturacion) FROM srvcortes_detalle WHERE id_corte = '$rowCorte[0]' ";
+									$sqlCorteDetalles = "SELECT MIN(numero_facturacion),MAX(numero_facturacion) FROM srvcortes_detalle WHERE id_corte = '$rowCorte[0]' AND estado_pago <> 'N'";
 									$respCorteDetalles = mysqli_query($linkbd,$sqlCorteDetalles);
 									$rowCorteDetalles = mysqli_fetch_row($respCorteDetalles);
 									if ($rowServicio[0] == 0) 
