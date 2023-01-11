@@ -473,7 +473,7 @@ var app = new Vue({
                             var vig = fechatAr[2];
 
                             formData.append("consecutivo", this.numRpRev);
-                            formData.append("cdp", '');
+                            formData.append("cdp", this.cdpRev);
                             formData.append("vigencia", vig);
                             formData.append("contrato", '');
                             formData.append("fecha", document.getElementById('fc_1198971545').value);
@@ -657,6 +657,7 @@ var app = new Vue({
                 this.fechaRp = this.rpCabRev[x][1];
                 this.terceroRp = this.rpCabRev[x][2];
                 this.objetoRp = this.rpCabRev[x][3];
+                this.cdpRev = this.rpCabRev[x][4];
             }
             //console.log(this.detallesCdp);
         },

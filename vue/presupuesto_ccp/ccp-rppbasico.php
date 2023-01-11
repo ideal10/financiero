@@ -199,7 +199,7 @@
         $fecha = '';
         $tercero = [];
 
-        $sqlr = "SELECT consvigencia, fecha, tercero, detalle FROM ccpetrp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND consvigencia = '$consvigencia'";
+        $sqlr = "SELECT consvigencia, fecha, tercero, detalle, idcdp FROM ccpetrp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND consvigencia = '$consvigencia'";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
             $fecha = $row[1];
