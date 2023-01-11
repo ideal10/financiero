@@ -76,6 +76,20 @@
 			$this->SetY(36);
 			$this->Cell(130);
 			$this->Cell(34.1,5,'Contrato: '.$_POST['ncontrato'],'',0,'L');
+
+			//------------------ Informacion TRD -----------------------------------
+			if($_POST['codigoTRD'] != ''){
+				$this->SetY(36);
+				$this->SetX(180);
+				$this->Cell(35,5," TRD: ".$_POST['codigoTRD'],0,0,'L');
+				$this->SetY(18);
+				$this->SetX(252);
+				$this->SetFont('helvetica','B',9);
+				$this->Cell(37,5," Versión TRD: ".$_POST['versionTRD'],0,0,'L');
+				$this->SetY(21);
+				$this->SetX(252);   
+				$this->Cell(35,6," Fecha TRD: ".$_POST['fechaTRD'],0,0,'L');
+			}
 		}
 		function Footer()
 		{

@@ -24,6 +24,7 @@
 		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
 		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			function guardar(){
@@ -350,6 +351,19 @@
 					<td class="textonew01">Objeto:</td>
 					<td colspan="9"><input type="text" name="objeto" id="objeto" onKeyUp="return tabular(event,this)" value="<?php echo htmlspecialchars($_POST['objeto'])?>" style="width:100%" readonly></td>
 				<tr>
+				<tr>
+					<td class="textonew01">Versión TRD:</td>
+					<td>
+						<input type="text" name="versionTRD"  id="versionTRD" value="<?php echo $_POST['versionTRD'] ?>" style="width:100%;" >
+					</td>
+					<td class="textonew01">Fecha TRD:</td>
+					<td style="width:10%;"><input type="text" name="fechaTRD" id="fc_1198971547" title="DD/MM/YYYY" value="<?php echo $_POST['fechaTRD']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style="width:100%;" onChange="" class="colordobleclik" onDblClick="displayCalendarFor('fc_1198971547');" autocomplete="off"></td>
+					<td class="textonew01">Código TRD:</td>
+					<td>
+						<input type="text" name="codigoTRD"  id="codigoTRD" value="<?php echo $_POST['codigoTRD'] ?>" >
+					</td>
+					
+				</tr>
 			</table>
 			<?php
 				if(!$_POST['oculto']){
