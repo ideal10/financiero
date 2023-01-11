@@ -58,7 +58,7 @@
             array_push($centroCostos, $rowS);
         }
 
-        $vigencia=date(Y);
+        $vigencia=date('Y');
 
         $out['codigo'] = $codigo;
         $out['vigencia'] = $vigencia;
