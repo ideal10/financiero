@@ -262,7 +262,7 @@
                     <label for="tab-1">RP General</label>
                     <div class="content" style="overflow-x:hidden;">        
 						<?php
-                            $sqlr="SELECT TB1.* FROM ccpetrp TB1 WHERE TB1.estado<>'R' AND TB1.tipo_mov='201' $crit1 $crit2 $crit3  ORDER BY TB1.consvigencia DESC";
+                            $sqlr="SELECT TB1.* FROM ccpetrp TB1 WHERE TB1.tipo_mov='201' $crit1 $crit2 $crit3  ORDER BY TB1.consvigencia DESC";
                             $resp = mysqli_query($linkbd,$sqlr);
                             $ntr = mysqli_num_rows($resp);
                            
