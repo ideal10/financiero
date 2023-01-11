@@ -1,21 +1,21 @@
-<!--V 1000 14/12/16 -->
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: IDEAL 10 - Contabilidad</title>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
+		<link href="css/css2.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
 		<script type="text/javascript" src="css/programas.js"></script>
@@ -90,7 +90,7 @@ document.form2.razonsocial.value="";
 }
 </script>
 <?php titlepag();?>
-        <?php
+		<?php
 		$scrtop=$_GET['scrtop'];
 		if($scrtop=="") $scrtop=0;
 		echo"<script>
@@ -102,27 +102,27 @@ document.form2.razonsocial.value="";
 		if(isset($_GET['filtro']))
 			$_POST[nombre]=$_GET['filtro'];
 		?>
-    </head>
-    <body>
-        <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-        <span id="todastablas2"></span>
+	</head>
+	<body>
+		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+		<span id="todastablas2"></span>
 		<div id="myapp" style="height:inherit;">
-        <table>
+		<table>
 			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
-            <tr><?php menu_desplegable("cont");?></tr>
-        	<tr>
-          		<td colspan="3" class="cinta">
-                    <a href="cont-creaCapital.php" class="mgbt" ><img src="imagenes/add.png" title="Nuevo" /></a>
-                    <a class="mgbt"><img src="imagenes/guardad.png"/>
-                    <a class="mgbt"><img src="imagenes/buscad.png"/></a>
-                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
-                    <a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
-                    <a href="cont-menuFuncionamiento.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
-                </td>
-      		</tr>
+			<tr><?php menu_desplegable("cont");?></tr>
+			<tr>
+		  		<td colspan="3" class="cinta">
+					<a href="cont-creaCapital.php" class="mgbt" ><img src="imagenes/add.png" title="Nuevo" /></a>
+					<a class="mgbt"><img src="imagenes/guardad.png"/>
+					<a class="mgbt"><img src="imagenes/buscad.png"/></a>
+					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+					<a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
+					<a href="cont-menuFuncionamiento.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+				</td>
+	  		</tr>
 		</table>	
-        <?php
+		<?php
 		if($_GET[numpag]!=""){
 			$oculto=$_POST[oculto];
 			if($oculto!=2){
@@ -140,26 +140,26 @@ document.form2.razonsocial.value="";
 		}
 		?>
  		<form name="form2" method="post" action="cont-buscaCapital.php">
-            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres]; ?>"/>
-       		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos]; ?>"/>
-         	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul]; ?>"/>
-         	<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>"/>
+			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres]; ?>"/>
+	   		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos]; ?>"/>
+		 	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul]; ?>"/>
+		 	<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>"/>
 <table  class="inicio" align="center" >
-      <tr >
-        <td class="titulos" colspan="2">:: Busca Gastos Transferencias de Capital</td>
-        <td style="width:7%" class="cerrar" ><a href="cont-principal.php">Cerrar</a></td>
-      </tr>
-      <tr >
+	  <tr >
+		<td class="titulos" colspan="2">:: Busca Gastos Transferencias de Capital</td>
+		<td style="width:7%" class="cerrar" ><a href="cont-principal.php">Cerrar</a></td>
+	  </tr>
+	  <tr >
 		<td style="width:3.5cm" class="saludo1">:. Codigo o Nombre:</td>
-        <td style="width:80%">
-        	<input name="nombre" type="text" style="width:50%" value="<?php echo $_POST[nombre]; ?>">
-        	<input name="oculto" id="oculto" type="hidden" value="1"> 
-       	</td>
-        <td style="width:7%"></td>
-       </tr>                       
-    </table>    
-    <div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">
-      <?php
+		<td style="width:80%">
+			<input name="nombre" type="text" style="width:50%" value="<?php echo $_POST[nombre]; ?>">
+			<input name="oculto" id="oculto" type="hidden" value="1"> 
+	   	</td>
+		<td style="width:7%"></td>
+	   </tr>                       
+	</table>    
+	<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">
+	  <?php
 		$oculto=$_POST['oculto'];
 		$linkbd=conectar_bd();
 		$crit1="";
@@ -223,10 +223,10 @@ $ntr = mysql_num_rows($resp);
 				<td class='titulos2' width='5%'>Editar</td>
 			</tr>";	
 			$con=1;
-          	$iter='saludo1a';
-          	$iter2='saludo2';
+		  	$iter='saludo1a';
+		  	$iter2='saludo2';
 			$filas=1;
-          	while ($row =mysql_fetch_row($resp)){
+		  	while ($row =mysql_fetch_row($resp)){
 				$sq="select fechainicial from conceptoscontables_det where codigo='$row[0]' and modulo='$row[2]' and tipo='$row[3]'";
 				$rs = mysql_query($sq,$linkbd);
 				$rw =mysql_fetch_row($rs);
@@ -260,8 +260,8 @@ $ntr = mysql_num_rows($resp);
 				 $iter=$iter2;
 				 $iter2=$aux;
 				 $filas++;
-          }
-          echo"</table>";
+		  }
+		  echo"</table>";
 				echo"<table class='inicio'>
 					<tr>
 						<td style='text-align:center;'>
@@ -286,9 +286,9 @@ $ntr = mysql_num_rows($resp);
  
 <div>
 	<script src="https://unpkg.com/vue"></script>
-        <script src="https://unpkg.com/vue-resource"></script>      
-        <script src="Librerias/vue/vue.min.js"></script>
+		<script src="https://unpkg.com/vue-resource"></script>      
+		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>                       
-        
+		
 </body>
 </html>
