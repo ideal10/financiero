@@ -91,13 +91,13 @@
 			if($_POST['codigoTRD'] != ''){
 				$this->SetY(41);
 				$this->SetX(10);
-				$this->Cell(35,5," TRD: ".$_POST['codigoTRD'],0,0,'L');
+				$this->Cell(35,5,$_POST['codigoTRD'],0,0,'L');
 				$this->SetY(18);
 				$this->SetX(253);
-				$this->Cell(37,5," Versión TRD: ".$_POST['versionTRD'],0,0,'L');
+				$this->Cell(37,5," Versión : ".$_POST['versionTRD'],0,0,'L');
 				$this->SetY(21);
 				$this->SetX(253);
-				$this->Cell(35,6," Fecha TRD: ".$_POST['fechaTRD'],0,0,'L');
+				$this->Cell(35,6," Fecha : ".$_POST['fechaTRD'],0,0,'L');
 			}
 			//------------------ META PDM -----------------------------------
 			
