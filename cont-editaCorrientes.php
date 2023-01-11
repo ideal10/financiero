@@ -704,7 +704,6 @@
 				<input type="hidden" v-model="idcodigo" :value="idcodigo=<?php echo $_GET['is']; ?>"/>
 				
 			</div>      
-				 
 		</div>
 
 		<script src="https://unpkg.com/vue"></script>

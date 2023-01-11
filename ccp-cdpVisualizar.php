@@ -357,6 +357,19 @@
 					<td class="saludo1">Objeto:</td>
 					<td colspan="8"><input type="text" name="objeto" style="width:100%;" id="objeto" onKeyUp="return tabular(event,this)" value="<?php echo htmlspecialchars($_POST['objeto'])?>"></td>
 				</tr>
+				<tr>
+					<td class="saludo1">Versión TRD:</td>
+					<td>
+						<input type="text" name="versionTRD"  id="versionTRD" value="<?php echo $_POST['versionTRD'] ?>" style="width:100%;" >
+					</td>
+					<td class="saludo1">Fecha TRD:</td>
+					<td style="width:10%;"><input type="text" name="fechaTRD" id="fc_1198971546" title="DD/MM/YYYY" value="<?php echo $_POST['fechaTRD']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style="width:100%;" onChange="" class="colordobleclik" onDblClick="displayCalendarFor('fc_1198971546');" autocomplete="off"></td>
+					<td class="saludo1">Código TRD:</td>
+					<td>
+						<input type="text" name="codigoTRD"  id="codigoTRD" value="<?php echo $_POST['codigoTRD'] ?>" >
+					</td>
+					
+				</tr>
 			</table>
 			<?php
 				if(!$_POST['oculto']){
@@ -380,7 +393,7 @@
 			?>
 
 			<!-- TABLA CDP -->
-			<div class="subpantalla" style="height:54%; width:99.6%; overflow-x:hidden;">
+			<div class="subpantalla" style="height:50%; width:99.6%; overflow-x:hidden;">
 				<table class="inicio" width="99%">
 					<tr> 
 						<td class="titulos" colspan="12">Detalle CDP</td>

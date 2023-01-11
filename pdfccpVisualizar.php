@@ -2,7 +2,7 @@
 //V 1000 12/12/16  
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
-	require"funciones.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -86,6 +86,20 @@
 			$this->SetY(36);
 			$this->SetX(253);                                      //  Posicion Vigencia 
 			$this->Cell(35,5," VIGENCIA: ".$_POST['vigencia'],0,0,'L');
+
+			//------------------ Informacion TRD -----------------------------------
+			$this->SetY(41);
+			$this->SetX(10);
+			$this->Cell(35,5," TRD: ".$_POST['codigoTRD'],0,0,'L');
+
+			$this->SetY(18);
+			$this->SetX(253);                                      // Posicion Numero  
+			$this->Cell(37,5," Versión TRD: ".$_POST['versionTRD'],0,0,'L');
+			$this->SetY(21);
+			$this->SetX(253);                                      // Posicion Fecha     
+			$this->Cell(35,6," Fecha TRD: ".$_POST['fechaTRD'],0,0,'L');
+
+
 			
 			//------------------ META PDM -----------------------------------
 			
