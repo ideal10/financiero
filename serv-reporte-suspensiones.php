@@ -192,7 +192,6 @@
 
 								$sqlBarrio = "SELECT nombre FROM srvbarrios WHERE id = $rowFiltro[5]";
 								$rowBarrio = mysqli_fetch_row(mysqli_query($linkbd, $sqlBarrio));
-							if ($mesesVencidos >= 5 || $total >= 5000000) {
 								echo "
 								<input type='hidden' name='codUsuario[]' value='$rowFiltro[0]'>
 								<input type='hidden' name='documento[]' value='$documento'>
@@ -215,7 +214,6 @@
 										<td> <?php echo number_format(round($totalDeuda),2,',','.') ?> </td>
 									</tr>
 						<?php
-								}
 								$aux = $iter;
 								$iter = $iter2;
 								$iter2 = $aux;
