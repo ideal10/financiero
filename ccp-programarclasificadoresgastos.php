@@ -97,6 +97,7 @@
 		</style>
     </head>
     <body>
+		
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <table>
