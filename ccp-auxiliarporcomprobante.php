@@ -12,8 +12,6 @@
 
 <html lang="en">
     <head>
-        <html lang="es">
-        <head>
         <meta charset="utf-8"/>
         <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -26,6 +24,8 @@
         <script type="text/javascript" src="css/programas.js"></script>
         <script type="text/javascript" src="css/calendario.js"></script>
         <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
+
+        <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
 
         <style>
             [v-cloak]{
@@ -69,7 +69,7 @@
                 </table>
             </nav>
             <article>
-                <table class="inicio">
+                <table class="inicio ancho">
                     <tr>
                         <td class="titulos" colspan="9" >Auxiliar por comprobante {{ tipo_comp }}</td>
                         <td class="cerrar" style="width:7%" onClick="location.href='ccp-principal.php'">Cerrar</td>

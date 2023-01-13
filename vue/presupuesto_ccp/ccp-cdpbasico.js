@@ -732,11 +732,12 @@ var app = new Vue({
             const fechat = document.getElementById('fc_1198971545').value;
             if(fechat != ''){
                 const fechatAr = fechat.split('/');
-                const fechaf = fechatAr[2]+'-'+fechatAr[1]+'-'+fechatAr[0];
+                const fechaf = fechatAr[2]+'-'+12+'-'+31;
                 var vig = fechatAr[2];
                 this.loading = true;
                 await  axios.post('vue/presupuesto_ccp/ccp-rppbasico.php?action=cargarCdps&vigencia=' + vig + '&fecha=' + fechaf)
                     .then((response) => {
+                        console.log(response.data);
                         app.showModal_cdps_rev = true;
                         app.cdps_rev = response.data.cdps;
                     }).finally(() => {
@@ -757,7 +758,7 @@ var app = new Vue({
             if(fechat != ''){
                 if(this.numCdpRev != ''){
                     const fechatAr = fechat.split('/');
-                    const fechaf = fechatAr[2]+'-'+fechatAr[1]+'-'+fechatAr[0];
+                    const fechaf = fechatAr[2]+'-'+12+'-'+31;
                     var vig = fechatAr[2];
                     this.loading = true;
                     await  axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=validarCdpRev&vigencia=' + vig + '&consvigencia=' + this.numCdpRev + '&fecha=' + fechaf )
