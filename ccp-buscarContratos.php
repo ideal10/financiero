@@ -292,7 +292,9 @@
         <script src="xlsx/dist/xlsx.min.js"></script>
         <script src="file-saver/dist/FileSaver.min.js"></script>
         <script type="module" src="./presupuesto_ccpet/contrato/ccp-buscarContratos.js"></script>
-		<script src="Librerias/vue/axios.min.js"></script>
+		<!-- <script src="Librerias/vue/axios.min.js"></script> -->
+        <script src="Librerias/vue/axios.min.js"></script>
+        <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 
     </body>
 </html>

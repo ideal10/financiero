@@ -1,10 +1,13 @@
-import { createApp } from '../../Librerias/vue3/dist/vue.esm-browser.js'
-
+/* 
 const DIR_ORIGIN = window.location.origin + '/';
 const DIR_PATHNAME = window.location.pathname.split("/", 2)[1] + '/';
-const DIR_FULL = DIR_ORIGIN + '/' + DIR_PATHNAME;
+const DIR_FULL = DIR_ORIGIN + '/' + DIR_PATHNAME; */
 
-const app = createApp({
+/* const URL = 'presupuesto_ccpet/AuxiliarGastos/ccp-auxiliarporcomprobantedata.php';
+const URL = `presupuesto_ccpet/contrato/ccp-buscarContratos.php?action=buscarContratos`; */
+
+const app = Vue.createApp({
+
     data() {
       return {
         detalles: [],
@@ -81,7 +84,7 @@ const app = createApp({
 
           console.log(this.checked);
 
-          const URL = `${DIR_FULL}presupuesto_ccpet/contrato/ccp-buscarContratos.php?action=buscarContratos`;
+          const URL = `presupuesto_ccpet/contrato/ccp-buscarContratos.php?action=buscarContratos`;
 
           this.loading =  true;
 
