@@ -412,7 +412,7 @@
 					for($x=0;$x<count($_POST['dcoding']);$x++)
 					{
 						//***** BUSQUEDA INGRESO ********
-						$sqlri="SELECT * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' and vigencia=$_POST[vigencia]";
+						$sqlri="SELECT * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '".$_POST['dcoding'][$x]."')";
 						$resi=mysqli_query($linkbd, $sqlri);
 						while($rowi=mysqli_fetch_row($resi))
 						{
@@ -452,7 +452,7 @@
 					for($x=0;$x<count($_POST['dcoding']);$x++)
 					{
 						//***** BUSQUEDA INGRESO ********
-						$sqlri="Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."'  and vigencia=$_POST[vigencia]";
+						$sqlri="Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."'  and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '".$_POST['dcoding'][$x]."')";
 						$resi=mysqli_query($linkbd, $sqlri); 
 						while($rowi=mysqli_fetch_row($resi))
 						{
