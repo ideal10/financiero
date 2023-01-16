@@ -1,4 +1,6 @@
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
 	require "conversor.php";
@@ -97,6 +99,44 @@
 				document.form2.submit();
 			}
 		}
+
+		function despliegamodal2(_valor,_tip)
+		{
+			document.getElementById("bgventanamodal2").style.visibility=_valor;
+			if(_valor=="hidden"){document.getElementById('ventana2').src="";}
+			else 
+			{
+				if(_tip=='1')
+				{document.getElementById('ventana2').src="tercerosgral-ventana01.php?objeto=tercero&nobjeto=ntercero&nfoco=codingreso";}
+				else
+				{document.getElementById('ventana2').src="ingresos-ventana01.php?ti=I&modulo=4";}
+			}
+		}
+
+		function despliegaModalFuentes(_valor) {
+
+			var codigo=document.getElementById('codingreso').value;
+
+			if (codigo != "") {
+
+				document.getElementById("bgventanamodal2").style.visibility=_valor;
+				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
+				else 
+				{
+					
+
+					if (codigo != "") {
+						document.getElementById('ventana2').src="teso-ventana-fuentes.php?codigo="+codigo;
+					}
+					else {
+						alert("Seleccione primero el código de ingreso");
+					}
+				}
+			}
+			else {
+				alert("Seleccione primero el código de ingreso");
+			}
+		}
 	</script>
 </head>
 
@@ -125,7 +165,13 @@
 			</td>
 		</tr>		  
 	</table>
-
+	
+	<div id="bgventanamodalm" class="bgventanamodalm">
+            <div id="ventanamodalm" class="ventanamodalm">
+                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+                </IFRAME>
+            </div>
+        </div>
 	<?php
 		$vigencia=date('Y');
 		$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
@@ -133,6 +179,7 @@
 		if($_POST['oculto']=="") {
  			$_POST['dcoding']= array(); 		 
 		 	$_POST['dncoding']= array(); 		 
+			$_POST['dfuente']= array();
 		 	$_POST['dvalores']= array();
 			$check1="checked";
 			$fec=date("d/m/Y");
@@ -198,6 +245,12 @@
   				}
 			 	else {
 			  		$_POST['ningreso']="";
+					$_POST['codingreso']="";
+					echo"
+					  <script>
+						  document.getElementById('valfocus').value='2';
+						  despliegamodalm('visible','2','Codigo Ingresos Incorrecto');
+					  </script>";
 			  	}
 			}	 
  		?>
@@ -281,13 +334,23 @@
 							<td class="saludo1">Cod Ingreso:</td>
 							<td>
 								<input type="text" id="codingreso" name="codingreso" value="<?php echo $_POST['codingreso']?>" style="width:80%;" onKeyUp="return tabular(event,this)" onBlur="buscaing(event)" > 
-								<a href="#" onClick="mypop=window.open('ingresos-ventana.php?ti=I&modulo=4','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px'); mypop.focus();">
+								<a href="#" onClick="despliegamodal2('visible','2');">
 									<img src="imagenes/buscarep.png" align="absmiddle" border="0"> 
 								</a>
 							</td>
 							<td colspan="8">
 								<input type="hidden" value="0" name="bin">
 								<input name="ningreso" type="text" id="ningreso" value="<?php echo $_POST['ningreso']?>" style="width:100%;" readonly>
+							</td>
+						</tr>
+						<tr>
+							<td class="saludo1">Fuente:</td>
+							<td>
+								<input type="text" id="fuente" name="fuente" value="<?php echo $_POST['fuente'] ?>" style="width:80%;">
+								<a onClick="despliegaModalFuentes('visible')" title="Listado de fuentes"><img src="imagenes/find02.png" style="width:20px;cursor:pointer;"/></a>
+							</td>
+							<td colspan="8">
+								<input type="text" name="nfuente" id="nfuente" value="<?php echo $_POST['nfuente']?>" style="width:100%;" readonly>
 							</td>
 						</tr>
 						<tr>
@@ -362,12 +425,13 @@
      	<div class="subpantallac7">
 	   		<table class="inicio">
 	   	   		<tr>
-					<td colspan="4" class="titulos">Detalle Liquidacion Recaudos</td>
+					<td colspan="6" class="titulos">Detalle Liquidacion Recaudos</td>
 				</tr>                  
 				<tr>
 					<td class="titulos2">Codigo</td>
 					<td class="titulos2">Ingreso</td>
 					<td class="titulos2">Centro Costo</td>
+					<td class="titulos2">Fuente</td>
 					<td class="titulos2">Valor</td>
 					<td class="titulos2">
 						<img src="imagenes/del.png" >
@@ -382,12 +446,14 @@
 				
 						unset($_POST['dcoding'][$posi]);	
 						unset($_POST['dncoding'][$posi]);
-						unset($_POST['dncc'][$posi]);			 
+						unset($_POST['dncc'][$posi]);			
+						unset($_POST['dfuente'][$posi]); 
 						unset($_POST['dvalores'][$posi]);			  		 
 
 						$_POST['dcoding']= array_values($_POST['dcoding']); 		 
 						$_POST['dncoding']= array_values($_POST['dncoding']);
 						$_POST['dncc']= array_values($_POST['dncc']);
+						$_POST['dfuente']= array_values($_POST['dfuente']);
 						$_POST['dvalores']= array_values($_POST['dvalores']); 		 		 		 		 		 
 					}
 
@@ -396,6 +462,7 @@
 						$_POST['dcoding'][]=$_POST['codingreso'];
 						$_POST['dncoding'][]=$_POST['ningreso'];
 						$_POST['dncc'][]=$_POST['cc'];	
+						$_POST['dfuente'][]=$_POST['fuente'];	
 						$_POST['valor']=str_replace(",","",$_POST['valor']);		 		
 						$_POST['dvalores'][]=$_POST['valor'];
 						$_POST['agregadet']=0;
@@ -404,6 +471,7 @@
 				<script>
 						document.form2.codingreso.value="";
 						document.form2.valor.value="0";	
+						document.form2.fuente.value="";	
 						document.form2.ningreso.value="";
 						document.form2.cc.value="";			
 						document.form2.codingreso.select();
@@ -429,6 +497,9 @@
 									<input name='dncc[]' value='".$_POST['dncc'][$x]."' type='text' size='4' readonly>
 								</td>
 								<td class='saludo1'>
+									<input name='dfuente[]' value='".$_POST['dfuente'][$x]."' type='text' size='4' readonly>
+								</td>
+								<td class='saludo1'>
 									<input name='dvalores[]' value='".$_POST['dvalores'][$x]."' type='text' size='15' readonly>
 								</td>
 								<td class='saludo1'>
@@ -446,7 +517,7 @@
 					echo "
 						<tr>
 							<td></td>
-							<td class='saludo2'>Total</td>
+							<td class='saludo2' colspan='2'>Total</td>
 							<td></td>
 							<td class='saludo1'>
 								<input name='totalcf' type='text' value='$_POST[totalcf]' readonly >
@@ -542,7 +613,7 @@
 					//************** insercion de consignaciones **************
 					for($x=0;$x<count($_POST['dcoding']);$x++)
 					{
-						$sqlr="insert into tesosinrecaudos_det (id_recaudo,ingreso,valor,estado,cc) values($idrec,'".$_POST['dcoding'][$x]."',".$_POST['dvalores'][$x].",'S','".$_POST['dncc'][$x]."')";	  
+						$sqlr="insert into tesosinrecaudos_det (id_recaudo,ingreso,valor,estado,cc,fuente) values($idrec,'".$_POST['dcoding'][$x]."',".$_POST['dvalores'][$x].",'S','".$_POST['dncc'][$x]."','".$_POST['dfuente'][$x]."')";	  
 						if (!mysqli_query($linkbd,$sqlr))
 						{
 							echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
@@ -584,6 +655,12 @@
 				} 
 			}
 		?>	
+		<div id="bgventanamodal2">
+			<div id="ventanamodal2">
+				<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
+				</IFRAME>
+			</div>
+		</div>
 	</form>
 </body>
 </html> 		

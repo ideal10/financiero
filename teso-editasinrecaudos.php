@@ -268,8 +268,6 @@
 								<td class="saludo1" >Valor:</td>
 								<td>
 									<input name="valor" type="text" id="valor" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['valor']?>" readonly ></td><td colspan="2">
-									<input  type="button" name="agregact" value="Agregar" onClick="agregardetalle()">
-									<input type="hidden" value="0" name="agregadet">
 								</td>
 							</tr>
 							
@@ -283,24 +281,27 @@
        			<?php 
 					$sqlr="select *from tesosinrecaudos_det where tesosinrecaudos_det.id_recaudo=$_POST[idcomp]";
 					$_POST['dcoding']= array(); 		 
-					$_POST['dncoding']= array(); 		 
+					$_POST['dncoding']= array();
+					$_POST['dfuente']= array();
 					$_POST['dvalores']= array(); 		 
   					$res=mysqli_query($linkbd,$sqlr);
 					while ($row =mysqli_fetch_row($res)) {
-						$_POST['dcoding'][]=$row[2];	
-						$_POST['dncoding'][]=buscaingreso($row[2]);			 		
+						$_POST['dcoding'][]=$row[2];
+						$_POST['dncoding'][]=buscaingreso($row[2]);
+						$_POST['dfuente'][]=$row[6];
 						$_POST['dvalores'][]=$row[3];	
 					}
  				?>
 
 	   			<table class="inicio">
 					<tr>
-						<td colspan="4" class="titulos">Detalle Liquidacion Recaudos</td>
+						<td colspan="5" class="titulos">Detalle Liquidacion Recaudos</td>
 					</tr>      
 
 					<tr>
 						<td style="width:5%;" class="titulos2">Codigo</td>
-						<td style="width:82%;" class="titulos2">Ingreso</td>
+						<td style="width:72%;" class="titulos2">Ingreso</td>
+						<td style="width:10%;" class="titulos2">Fuente</td>
 						<td style="width:10%;" class="titulos2">Valor</td>
 						<td style="width:3%;" class="titulos2"><img src="imagenes/del.png" >
 							<input type='hidden' name='elimina' id='elimina'>
@@ -312,16 +313,18 @@
 
 							$posi=$_POST['elimina'];		  
 							unset($_POST['dcoding'][$posi]);	
-							unset($_POST['dncoding'][$posi]);			 
+							unset($_POST['dncoding'][$posi]);	
+							unset($_POST['dfuente'][$posi]);			 
 							unset($_POST['dvalores'][$posi]);			  		 
 							$_POST['dcoding']= array_values($_POST['dcoding']); 		 
-							$_POST['dncoding']= array_values($_POST['dncoding']); 		 		 
+							$_POST['dncoding']= array_values($_POST['dncoding']); 
+							$_POST['dfuente']= array_values($_POST['dfuente']); 		 		 
 							$_POST['dvalores']= array_values($_POST['dvalores']); 		 		 		 		 		 
 						}	 
 						if ($_POST['agregadet']=='1') {
 
 							$_POST['dcoding'][]=$_POST['codingreso'];
-							$_POST['dncoding'][]=$_POST['ningreso'];			 		
+							$_POST['dncoding'][]=$_POST['ningreso'];		 		
 							$_POST['dvalores'][]=$_POST['valor'];
 							$_POST['agregadet']=0;
 							?>
@@ -348,6 +351,9 @@
 									<input style='width:100%;' name='dncoding[]' value='".$_POST['dncoding'][$x]."' type='text'  readonly>
 								</td>
 								<td class='saludo1'>
+									<input name='dfuente[]' value='".$_POST['dfuente'][$x]."' type='text' style='width:100%;' readonly>
+								</td>
+								<td class='saludo1'>
 									<input name='dvalores[]' value='".$_POST['dvalores'][$x]."' type='text' style='width:100%;' readonly>
 								</td>
 								<td class='saludo1'>
@@ -365,7 +371,7 @@
 		 				echo "
 						<tr>
 							<td></td>
-							<td class='saludo2'>Total</td>
+							<td class='saludo2' colspan='2'>Total</td>
 							<td class='saludo1'>
 								<input style='width:100%;' name='totalcf' type='text' value='$_POST[totalcf]' readonly>
 								<input style='width:100%;' name='totalc' type='hidden' value='$_POST[totalc]'>
