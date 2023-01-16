@@ -390,8 +390,8 @@
 			</div>
 	  		<?php
 			if($_POST['oculto']=='2')
-			{
-				preg_match("/([0-9]{2})\-([0-9]{2})\-([0-9]{4})/", $_POST['fecha'], $fecha);
+			{ 
+				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 				$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 				//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
 				$sqlr="DELETE from comprobante_cab where numerotipo='$_POST[idcomp]' and tipo_comp='14'";
@@ -425,7 +425,7 @@
 							}
 							$sqlrc="SELECT * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='C' and fechainicial='".$_POST['fechacausa']."'";
 							$resc=mysqli_query($linkbd, $sqlrc);	  
-							//echo "con: $sqlrc <br>";	      
+								      
 							while($rowc=mysqli_fetch_row($resc))
 							{
 								$porce=$rowi[5];
