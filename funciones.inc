@@ -1836,8 +1836,6 @@
 				$validacion = false;
 			}
 
-			echo $validacion;
-
 			$valor = $r[0];
 			$valor2 = $r[1];
 			$co+= 1;
