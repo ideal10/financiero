@@ -8,7 +8,7 @@
 	sesion();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -74,8 +74,9 @@
 			{
 				if (document.form2.idpreli.value != '-1')
 				{
-					if (document.form2.ttippen.value != 'N'){despliegamodalm('visible','4','Esta seguro de guardar','1')}
-					else {despliegamodalm('visible','2','Error con los tipos de pension');}
+					//if (document.form2.ttippen.value != 'N'){
+						despliegamodalm('visible','4','Esta seguro de guardar','1')
+					//}else {despliegamodalm('visible','2','Error con los tipos de pension');}
 				}
 				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}
 			}
@@ -2462,7 +2463,7 @@
 								<th class='titulos2'>ESAP</th>
 							</tr>
 							<?php
-								if($_POST[idpreli]!="-1")
+								if($_POST['idpreli']!="-1")
 								{
 									$iter="zebra1";
 									$iter2="zebra2";
@@ -2893,7 +2894,7 @@
 									while ($row = mysqli_fetch_row($resp))
 									{
 										$sqlr2 = "SELECT * FROM hum_incapacidades_det WHERE mes = '$row[0]' AND vigencia = '$row[1]' AND doc_funcionario = '$row[3]' AND estado = 'S'";
-										$resp2 = mysqli_query($sqlr2,$linkbd);
+										$resp2 = mysqli_query($linkbd,$sqlr2);
 										while($row2 = mysqli_fetch_row($resp2))
 										{
 											if($row2[10] == "S")
@@ -2975,7 +2976,7 @@
 										while($row2 = mysqli_fetch_row($resp2))
 										{
 											$sqlrdes = "SELECT COUNT(*) FROM humnominaretenemp WHERE cedulanit = '$row[3]' AND id = '$row2[0]' AND estado = 'P'";
-											$respdes = mysqli_query($sqlrdes,$linkbd);
+											$respdes = mysqli_query($linkbd,$sqlrdes);
 											$rowdes = mysqli_fetch_row($respdes);
 											$numcot = $rowdes[0] + 1;
 											echo "
