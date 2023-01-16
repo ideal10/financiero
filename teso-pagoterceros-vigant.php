@@ -575,6 +575,7 @@
 									if(substr($_POST['retencion'],0,1) == 'R')
 									{
 										$sqlr = "SELECT conceptoingreso, modulo, tipoconce FROM tesoretenciones_det WHERE codigo = '".substr($_POST['retencion'],2,$tm-2)."'";
+										
 										$res2 = mysqli_query($linkbd, $sqlr);
 										while($row2 = mysqli_fetch_row($res2))
 										{
@@ -597,10 +598,9 @@
 									//************
 									if(substr($_POST['retencion'],0,1)=='I')
 									{
-										$sqlr = "SELECT concepto, porcentaje FROM tesoingresos_det WHERE codigo = '".substr($_POST['retencion'],2,$tm-2)."' AND vigencia = $_POST[vigencia]";
-
+										$sqlr = "SELECT concepto, porcentaje FROM tesoingresos_det WHERE codigo = '".substr($_POST['retencion'],2,$tm-2)."' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '".substr($_POST['retencion'],2,$tm-2)."')";
+										
 										$res2 = mysqli_query($linkbd, $sqlr);	
-										// echo "<br>$row[0] - ".$sqlr;
 										while($row2 =mysqli_fetch_row($res2))
 										{
 											if($_POST['cc'] == '')
@@ -620,7 +620,7 @@
 											
 										}
 									}
-
+									
 									if($vcont != ''){
 
 										$_POST['dtdescuentos'][] = substr($_POST['retencion'],0,1);
