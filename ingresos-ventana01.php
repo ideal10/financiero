@@ -1,33 +1,37 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
-	require"funciones.inc";
+	require "funciones.inc";
 	$linkbd=conectar_v7();
 	cargarcodigopag(@ $_GET['codpag'],@ $_SESSION['nivel']);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
-	error_reporting(E_ALL);
-	ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
+		<meta http-equiv="Content-Type" content="text/html" charset="uft8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Siip - Tesoreria</title>
+		<title>:: IDEAL 10 - Tesoreria</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			var anterior;
-			function ponprefijo(pref,opc)
+			function ponprefijo(pref,opc,parametros)
 			{
-				parent.document.form2.codingreso.value =pref;
-				parent.document.form2.ningreso.value =opc ;
-				parent.document.form2.bin.value =1 ;
-				parent.despliegamodal2("hidden");
-				parent.document.form2.submit();
+				if (parametros == true) {
+					parent.document.form2.codingreso.value =pref;
+					parent.document.form2.ningreso.value =opc ;
+					parent.document.form2.bin.value =1 ;
+					parent.despliegamodal2("hidden");
+					parent.document.form2.submit();
+				}
+				else {
+					alert("Parametriza correctamente el código de ingreso");
+				}
+				
 			} 
 		</script> 
 		<?php titlepag();?>
@@ -65,8 +69,11 @@
 				<?php
 					$crit1=" ";
 					$crit2=" ";
-					/*if(isset($_GET['show'])){$crit1.="AND codigo NOT IN ('01','02','03','P07','P64')";}*/
-					if (@ $_POST['nombre']!=""){$crit1.="AND concat_ws(' ', nombre,codigo) LIKE '%".$_POST['nombre']."%'";}
+					
+					if (@ $_POST['nombre']!="") {
+						$crit1 = "AND concat_ws(' ', nombre,codigo) LIKE '%".$_POST['nombre']."%'";
+					}
+
 					$sqlr="SELECT * FROM tesoingresos WHERE estado='S' AND codigo NOT IN ('01','02','03') $crit1";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$_POST['numtop']= mysqli_num_rows($resp);
@@ -100,8 +107,8 @@
 					echo "
 					<table class='inicio' align='center' width='99%'>
 						<tr>
-							<td colspan='3' class='titulos'>.: Resultados Busqueda:</td>
-							<td class='submenu' colspan='2'>
+							<td colspan='4' class='titulos'>.: Resultados Busqueda:</td>
+							<td class='submenu' colspan='1'>
 							<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 								<option value='10'"; if (@ $_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
 								<option value='20'"; if (@ $_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
@@ -118,20 +125,73 @@
 							<td class='titulos2' width='10%'>Codigo</td>
 							<td class='titulos2' width='80%'>Nombre</td>
 							<td class='titulos2' width='10%'>Tipo</td>
-							<td class='titulos2' width='10%'>Estado</td>
+							<td class='titulos2' width='10%'>Parametrización</td>
 						</tr>";	
 					$iter='saludo1a';
 					$iter2='saludo2';
+					$validacion = true;
+
 					while ($row =mysqli_fetch_row($resp)) 
 					{
+						if ($row[4] == "") {
+							//Debe validar que tiene cuenta presupuestal
+
+							if ($row[2] == 'S') {
+								$sqlDetalle = "SELECT cuenta_clasificadora FROM tesoingresos_det WHERE codigo = '$_POST[0]'";
+								$rowDetalle = mysqli_fetch_row(mysqli_query($linkbd, $sqlDetalle));
+
+								if ($rowDetalle[0] == "") {
+									$validacion = false;
+								}	
+								else {
+									$validacion = true;
+								}
+							}
+							else if ($row[2] == 'C') {
+
+								$cont = 0;
+
+								$sqlDetalle = "SELECT cuenta_clasificadora FROM tesoingresos_det WHERE codigo = '$_POST[0]'";
+								$resDetalle = mysqli_query($linkbd, $sqlDetalle);
+								while ($rowDetalle = mysqli_fetch_row($resDetalle)) {
+
+									if ($rowDetalle[0] != "") {
+										$cont++;
+									}
+								}
+
+								if ($cont > 0) {
+									$validacion = true;
+								}
+								else if ($cont == 0) {
+									$validacion = false;
+								}
+							}
+						}
+						else if ($row[4] == "N" || $row[4] == "D" || $row[4] == "M") {
+							$validacion = true;
+						}
+						else {
+							$validacion = false;
+						}
+
+						if($validacion==true) {
+							$imgsem="src='imagenes/sema_verdeON.jpg' title='Parametrizado'";$coloracti="#0F0";
+						}
+						else {
+							$imgsem="src='imagenes/sema_rojoON.jpg' title='No parametrizado'";$coloracti="#C00";
+						}
+
 						$ncc=$row[1];
 						echo"
-						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[0]','$ncc')\" style='text-transform:uppercase'>
+						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[0]','$ncc','$validacion')\" style='text-transform:uppercase'>
 							<td>$con</td>
 							<td>$row[0]</td>
 							<td>$row[1]</td>
 							<td>$row[2] </td>
-							<td>$row[3] </td>
+							<td style='text-align:center;'>
+								<img $imgsem style='width:20px'/>
+							</td>
 						</tr>";
 						$con+=1;
 						$aux=$iter;

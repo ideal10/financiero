@@ -1789,14 +1789,60 @@
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
 		$co = 0;
-		$sqlr = "SELECT * FROM tesoingresos WHERE codigo='$cuenta'";
+		$validacion = true;
+		$sqlr = "SELECT * FROM tesoingresos WHERE codigo='$cuenta' AND estado = 'S'";
 		$res = mysqli_query($linkbd,$sqlr);
 		while($r = mysqli_fetch_row($res)){
+
+			if ($r[4] == "") {
+				//Debe validar que tiene cuenta presupuestal
+
+				if ($r[2] == 'S') {
+					$sqlDetalle = "SELECT cuenta_clasificadora FROM tesoingresos_det WHERE codigo = '$r[0]'";
+					$rowDetalle = mysqli_fetch_row(mysqli_query($linkbd, $sqlDetalle));
+
+					if ($rowDetalle[0] == "") {
+						$validacion = false;
+					}	
+					else {
+						$validacion = true;
+					}
+				}
+				else if ($r[2] == 'C') {
+
+					$cont = 0;
+
+					$sqlDetalle = "SELECT cuenta_clasificadora FROM tesoingresos_det WHERE codigo = '$r[0]'";
+					$resDetalle = mysqli_query($linkbd, $sqlDetalle);
+					while ($rowDetalle = mysqli_fetch_row($resDetalle)) {
+
+						if ($rowDetalle[0] != "") {
+							$cont++;
+						}
+					}
+
+					if ($cont > 0) {
+						$validacion = true;
+					}
+					else if ($cont == 0) {
+						$validacion = false;
+					}
+				}
+			}
+			else if ($r[4] == "N" || $r[4] == "D" || $r[4] == "M") {
+				$validacion = true;
+			}
+			else {
+				$validacion = false;
+			}
+
+			echo $validacion;
+
 			$valor = $r[0];
 			$valor2 = $r[1];
 			$co+= 1;
 		}
-		if ($co>0){
+		if ($co>0 && $validacion == 1){
 			$nombre = $valor2;
 		}else{
 			$nombre = "";
