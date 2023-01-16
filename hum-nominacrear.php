@@ -67,7 +67,7 @@
 				switch(pregunta)
 				{
 					case "1":	
-						document.form2.oculto.value = 2;
+						document.form2.oculto.value = '2';
 						document.form2.submit();
 					break;
 				}
@@ -92,7 +92,7 @@
 					}).then(
 						(result) => {
 							if (result.isConfirmed){
-								document.form2.oculto.value = 2;
+								document.form2.oculto.value = '2';
 								document.form2.submit();
 							}
 							else if (result.isDenied){
@@ -3113,9 +3113,9 @@
 				$sql = "SELECT num_liq FROM hum_prenomina WHERE codigo = '".$_POST['idpreli']."'";
 				$res = mysqli_query($linkbd,$sql);
 				$row = mysqli_fetch_row($res);
-				if(($_POST['oculto'] == 2) && ($row[0] == "0"))
+				if(($_POST['oculto'] == '2') && ($row[0] == "0"))
 				{
-					if(($_POST['oculto'] == 2))
+					if(($_POST['oculto'] == '2'))
 					{
 
 						$_POST['idcomp'] = selconsecutivo('humnomina','id_nom');
