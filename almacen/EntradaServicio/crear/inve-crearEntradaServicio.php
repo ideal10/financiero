@@ -25,10 +25,11 @@ use Illuminate\Contracts\Auth\Guard;
 
     if ($action == 'listadoRP') {
 
-        $vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fecha'], $fecha);
+		$vigencia = $fecha[3];
         $datosCabecera = array();
 
-        $sqlDetalle = "SELECT idrp, SUM(valor), vigencia, LEFT(productoservicio, 1), destino_compra FROM ccpetdc_detalle WHERE vigencia='$vigusu' GROUP BY idrp";
+        $sqlDetalle = "SELECT idrp, SUM(valor), vigencia, LEFT(productoservicio, 1), destino_compra FROM ccpetdc_detalle WHERE vigencia='$vigencia' GROUP BY idrp";
 		$resDetalle = mysqli_query($linkbd, $sqlDetalle);
         while ($rowDetalle = mysqli_fetch_row($resDetalle)) {
             
@@ -43,7 +44,7 @@ use Illuminate\Contracts\Auth\Guard;
 
                 $saldoDisponible = $rowDetalle[1] - $rowEntradaServicio[0];
 
-                $sqlrp="SELECT fecha,detalle,valor,vigencia,tercero FROM ccpetrp WHERE consvigencia='$rowDetalle[0]' and vigencia='$vigusu'";
+                $sqlrp="SELECT fecha,detalle,valor,vigencia,tercero FROM ccpetrp WHERE consvigencia='$rowDetalle[0]' and vigencia='$vigencia'";
                 $rowrp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrp));
 
                 array_push($datos, $rowDetalle[0]);
@@ -114,10 +115,11 @@ use Illuminate\Contracts\Auth\Guard;
     if ($action == 'filtraRP') {
 
         $keywordRP = $_POST['keywordRP'];
-        $vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fecha'], $fecha);
+		$vigencia = $fecha[3];
         $datosCabecera = array();
 
-        $sqlDetalle = "SELECT idrp, SUM(valor), vigencia, LEFT(productoservicio, 1), destino_compra FROM ccpetdc_detalle WHERE vigencia='$vigusu' AND CONCAT_WS(' ', idrp) LIKE '%$keywordRP%' GROUP BY idrp";
+        $sqlDetalle = "SELECT idrp, SUM(valor), vigencia, LEFT(productoservicio, 1), destino_compra FROM ccpetdc_detalle WHERE vigencia='$vigencia' AND CONCAT_WS(' ', idrp) LIKE '%$keywordRP%' GROUP BY idrp";
 		$resDetalle = mysqli_query($linkbd, $sqlDetalle);
         while ($rowDetalle = mysqli_fetch_row($resDetalle)) {
             
@@ -135,7 +137,7 @@ use Illuminate\Contracts\Auth\Guard;
     
                         $saldoDisponible = $rowDetalle[1] - $rowEntradaServicio[0];
         
-                        $sqlrp="SELECT fecha,detalle,valor,vigencia FROM ccpetrp WHERE consvigencia='$rowDetalle[0]' AND vigencia='$vigusu'";
+                        $sqlrp="SELECT fecha,detalle,valor,vigencia FROM ccpetrp WHERE consvigencia='$rowDetalle[0]' AND vigencia='$vigencia'";
                         $rowrp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrp));
         
                         array_push($datos, $rowDetalle[0]);
@@ -159,7 +161,7 @@ use Illuminate\Contracts\Auth\Guard;
 
                     $saldoDisponible = $rowDetalle[1] - $rowEntradaServicio[0];
     
-                    $sqlrp="SELECT fecha,detalle,valor,vigencia FROM ccpetrp WHERE consvigencia='$rowDetalle[0]' AND vigencia='$vigusu'";
+                    $sqlrp="SELECT fecha,detalle,valor,vigencia FROM ccpetrp WHERE consvigencia='$rowDetalle[0]' AND vigencia='$vigencia'";
                     $rowrp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrp));
     
                     array_push($datos, $rowDetalle[0]);
@@ -178,11 +180,12 @@ use Illuminate\Contracts\Auth\Guard;
     if ($action == 'detalleRP') {
 
         $rp = $_GET['rp'];
-        $vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fecha'], $fecha);
+		$vigencia = $fecha[3];
         $detalleRP = array();
         $maxVersion = ultimaVersionGastosCCPET();
 
-        $sqlDetalleCDP = "SELECT cod_vigenciag, seccion_presupuestal, bpim, cuenta, fuente, productoservicio, indicador_producto, cod_politicap, medio_pago, valor, sector, cuenta_debito, destino_compra, LEFT(productoservicio, 1) FROM ccpetdc_detalle WHERE vigencia='$vigusu' AND idrp = $rp";
+        $sqlDetalleCDP = "SELECT cod_vigenciag, seccion_presupuestal, bpim, cuenta, fuente, productoservicio, indicador_producto, cod_politicap, medio_pago, valor, sector, cuenta_debito, destino_compra, LEFT(productoservicio, 1) FROM ccpetdc_detalle WHERE vigencia='$vigencia' AND idrp = $rp";
         $resDetalleCDP = mysqli_query($linkbd, $sqlDetalleCDP);
         while ($rowDetalleCDP = mysqli_fetch_row($resDetalleCDP)) {
 

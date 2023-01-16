@@ -45,7 +45,6 @@ var app = new Vue({
     mounted: function(){
 
         this.datosIniciales();
-        this.datosRP();
         this.traeArticulos();
     },
 
@@ -75,7 +74,9 @@ var app = new Vue({
 
         datosRP: async function() {
             
-            await axios.post('almacen/EntradaServicio/crear/inve-crearEntradaServicio.php?action=listadoRP')
+            var fecha = document.getElementById('fecha').value;
+
+            await axios.post('almacen/EntradaServicio/crear/inve-crearEntradaServicio.php?action=listadoRP&fecha='+fecha)
             .then((response) => {
                 app.cabeceraRP = response.data.cabecera;
             }).catch((error) => {
@@ -88,16 +89,29 @@ var app = new Vue({
 
         despliegaModalRP: function() {
           
-            this.showRP = true;
+            var fecha = document.getElementById('fecha').value;
+
+            if (fecha != '') {
+                this.datosRP();
+                this.showRP = true;
+            }
+            else {
+                Swal.fire(
+                    'Error!',
+                    'Selecciona la fecha primero.',
+                    'error'
+                );
+            }
+            
         },
 
         searchMonitorRP: async function() {
 
             var keywordRP = app.toFormData(this.searchRP);
+            var fecha = document.getElementById('fecha').value;
             
-            await axios.post('almacen/EntradaServicio/crear/inve-crearEntradaServicio.php?action=filtraRP', keywordRP)
+            await axios.post('almacen/EntradaServicio/crear/inve-crearEntradaServicio.php?action=filtraRP&fecha='+fecha, keywordRP)
             .then((response) => {
-                
                 app.cabeceraRP = response.data.cabecera;
             }).catch((error) => {
                 this.error = true;
@@ -108,6 +122,8 @@ var app = new Vue({
         },
 
         seleccionaRP: async function(rp) {
+
+            var fecha = document.getElementById('fecha').value;
 
             this.rp = '';
             this.descripcionRP = '';
@@ -122,7 +138,7 @@ var app = new Vue({
             this.fechaRP = rp[1];
             this.tercero = rp[5];
 
-            await axios.post('almacen/EntradaServicio/crear/inve-crearEntradaServicio.php?action=detalleRP&rp='+rp[0])
+            await axios.post('almacen/EntradaServicio/crear/inve-crearEntradaServicio.php?action=detalleRP&rp='+rp[0]+'&fecha='+fecha)
             .then((response) => {
                 app.detallesRP = response.data.detalleRP;
             }).catch((error) => {
