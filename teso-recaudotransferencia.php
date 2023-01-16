@@ -12,6 +12,7 @@
 		<meta http-equiv="X-UA-Compatible" content="IE=edge">
     	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 
 		<script>
 
@@ -202,7 +203,6 @@
 		<link href="css/css2.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css" rel="stylesheet" type="text/css" />
-		<?php titlepag();?>
 
 	</head>
 	<body>
@@ -234,6 +234,7 @@
 				<?php
 				
 					//*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
+					
 					if(!$_POST['oculto'])
 					{
 						$sqlr = "SELECT cuentacaja FROM tesoparametros";
@@ -251,7 +252,7 @@
 						$_POST['valor']=0;
 						$_POST['vigencia'] = date('Y');
 					}
-
+					
 					switch($_POST['tabgroup1'])
 					{
 						case 1:
@@ -268,16 +269,17 @@
 					$_POST['dncoding'] = array(); 		 
 					$_POST['dvalores'] = array(); 
 
-					$sqlrComprobarExist = "SELECT * FROM tesorecaudotransferencia WHERE idcomp = ".$_POST['idrecaudo']." AND estado = 'S'";
+					$sqlrComprobarExist = "SELECT * FROM tesorecaudotransferencia WHERE idcomp = '".$_POST['idcomp']."' AND estado = 'S'";
 					$resComprobarExist = mysqli_query($linkbd, $sqlrComprobarExist);
 					$cantExits = mysqli_num_rows($resComprobarExist);
+					
 					if($cantExits > 0)
 					{
 						echo "<script>despliegamodalm('visible','2',' Ya existe un recaudo transferencia con esta liquidacion.');</script>";
 					}
 					else
 					{
-						$sqlr = "SELECT DISTINCT * FROM tesorecaudotransferencialiquidar_det WHERE id_recaudo = ".$_POST['idrecaudo'];
+						$sqlr = "SELECT DISTINCT * FROM tesorecaudotransferencialiquidar_det WHERE id_recaudo = '".$_POST['idrecaudo']."'";
 						$res = mysqli_query($linkbd, $sqlr);
 						
 						while ($row = mysqli_fetch_row($res)) 
@@ -287,7 +289,7 @@
 							$_POST['dvalores'][] = $row[3];			
 						}
 
-						$sqlr = "SELECT DISTINCT * FROM tesorecaudotransferencialiquidar WHERE id_recaudo = ".$_POST['idrecaudo'];	
+						$sqlr = "SELECT DISTINCT * FROM tesorecaudotransferencialiquidar WHERE id_recaudo = '".$_POST['idrecaudo']."'";	
 						$res = mysqli_query($linkbd, $sqlr);
 						$row = mysqli_fetch_row($res);
 						
@@ -297,7 +299,6 @@
 						$_POST['cc'] = $row[8];
 						$_POST['medioDePago'] = $row[11];
 					}
-								 
 					
 				?>
  				<form name="form2" method="post" action=""> 
@@ -393,7 +394,7 @@
 										</td>
 										<td style="width:5%;" class="saludo1">Fecha:</td>
 										<td style="width:7%;">
-											<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style="width:70%;"> 
+											<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" onchange="" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style="width:70%;"> 
 											<a onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px; cursor:pointer"/></a>
 											        
 										</td>
@@ -596,11 +597,10 @@
 					<?php
 					if($_POST['oculto']=='2')
 					{
-						$sqlr = "SELECT COUNT(*) FROM tesorecaudotransferencia WHERE id = ".$_POST['idcomp'];
+						$sqlr = "SELECT COUNT(*) FROM tesorecaudotransferencia WHERE id_recaudo = '".$_POST['idcomp']."'";
 						$res = mysqli_query($linkbd, $sqlr);
 						$r = mysqli_fetch_row($res);
 						$numerorecaudos = $r[0];
-						
 						if($numerorecaudos == 0)
 						{
 							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
@@ -628,7 +628,7 @@
 									{
 										//***** BUSQUEDA INGRESO ********
 
-										$sqlri = "SELECT concepto, porcentaje, cuentapres FROM tesoingresos_det WHERE codigo = '".$_POST['dcoding'][$x]."' AND vigencia = '".$_POST['vigencia']."'";
+										$sqlri = "SELECT concepto, porcentaje, cuentapres FROM tesoingresos_det WHERE codigo = '".$_POST['dcoding'][$x]."' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '".$_POST['dcoding'][$x]."')";
 										
 										/* $sqlri = "Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."'  and vigencia=$vigusu"; */
 										$resi = mysqli_query($linkbd, $sqlri);
@@ -670,7 +670,7 @@
 									for($x=0;$x<count($_POST['dcoding']);$x++)
 									{
 										//***** BUSQUEDA INGRESO ********
-										$sqlri = "SELECT concepto, porcentaje, cuentapres  FROM tesoingresos_det WHERE codigo = '".$_POST['dcoding'][$x]."' AND vigencia = '$_POST[vigencia]' ";
+										$sqlri = "SELECT concepto, porcentaje, cuentapres  FROM tesoingresos_det WHERE codigo = '".$_POST['dcoding'][$x]."' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '".$_POST['dcoding'][$x]."' )";
 										$resi = mysqli_query($linkbd, $sqlri);
 										//	echo "$sqlri <br>";	    
 										while($rowi = mysqli_fetch_row($resi))
@@ -737,9 +737,8 @@
 									{
 										if($_POST['medioDePago'] != 2)
 										{
-											$sqlri = "SELECT porcentaje, cuentapres FROM tesoingresos_det WHERE codigo = '".$_POST['dcoding'][$x]."' AND vigencia = '$_POST[vigencia]'";
-											$resi = mysqli_query($linkbd, $sqlri);
-											//	echo "$sqlri <br>";	    
+											$sqlri = "SELECT porcentaje, cuentapres FROM tesoingresos_det WHERE codigo = '".$_POST['dcoding'][$x]."' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '".$_POST['dcoding'][$x]."' )";
+											$resi = mysqli_query($linkbd, $sqlri); 
 											while($rowi = mysqli_fetch_row($resi))
 											{
 												$porce = $rowi[0];
@@ -751,8 +750,7 @@
 														
 													$fuenteIngreso = consularFuenteIngresos($rowi[1], $_POST['vigencia']);
 
-													$sqlr = "INSERT INTO pptoingtranppto (cuenta, idrecibo, valor, fuente, vigencia) VALUES ('$rowi[1]', ".$_POST['idcomp'].", $vi, $fuenteIngreso, ".$_POST['vigencia'].")";
-
+													$sqlr = "INSERT INTO pptoingtranppto (cuenta, idrecibo, valor, fuente, vigencia) VALUES ('$rowi[1]', ".$_POST['idcomp'].", $vi, '$fuenteIngreso', ".$_POST['vigencia'].")";
 													mysqli_query($linkbd, $sqlr);
 												}
 												
@@ -760,7 +758,7 @@
 										}
 										elseif($_POST['mediodepagosgr'] != '')
 										{
-											$sqlri = "SELECT porcentaje, cuentapres FROM tesoingresos_det WHERE codigo = '".$_POST['dcoding'][$x]."' AND vigencia=$_POST[vigencia]";
+											$sqlri = "SELECT porcentaje, cuentapres FROM tesoingresos_det WHERE codigo = '".$_POST['dcoding'][$x]."' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '".$_POST['dcoding'][$x]."' )";
 											
 											$resi = mysqli_query($linkbd, $sqlri);
 											//	echo "$sqlri <br>";	    
@@ -781,6 +779,7 @@
 												}
 											}
 										}
+
 										echo "<table  class='inicio'>
 											<tr>
 												<td class='saludo1'>
@@ -789,6 +788,7 @@
 											</tr>
 										</table>
 										";
+										
 										?>
 										<script>
 											document.form2.numero.value="";
@@ -797,6 +797,7 @@
 										<?php
 									}
 								}
+								
 								if($idrec)
 								{
 									echo "<script>despliegamodalm('visible','1','Se ha almacenado el Recaudo con Exito');</script>";
