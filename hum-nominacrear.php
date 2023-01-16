@@ -24,6 +24,8 @@
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
 		<script>
 			function excell()
 			{
@@ -72,13 +74,40 @@
 			}
 			function guardar()
 			{
+				/*if (document.form2.idpreli.value != '-1')
+				{
+					if (document.form2.ttippen.value != 'N'){
+						despliegamodalm('visible','4','Esta seguro de guardar','1')
+					}else {despliegamodalm('visible','2','Error con los tipos de pension');}
+				}
+				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}*/
 				if (document.form2.idpreli.value != '-1')
 				{
-					//if (document.form2.ttippen.value != 'N'){
-						despliegamodalm('visible','4','Esta seguro de guardar','1')
-					//}else {despliegamodalm('visible','2','Error con los tipos de pension');}
+					Swal.fire({
+						icon: 'question',
+						title: 'Seguro que quieres guardar?',
+						showDenyButton: true,
+						confirmButtonText: 'Guardar',
+						denyButtonText: 'Cancelar',
+					}).then(
+						(result) => {
+							if (result.isConfirmed){
+								document.form2.oculto.value = 2;
+								document.form2.submit();
+							}
+							else if (result.isDenied){
+								Swal.fire('No se guardo la información', '', 'info');
+							}
+						}
+					)
+				}else{
+					Swal.fire(
+						'Error!',
+						'Faltan datos para completar el registro',
+						'error'
+					);
 				}
-				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}
+
 			}
 			function cambiovigencia($fecha)
 			{
