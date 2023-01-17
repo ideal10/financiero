@@ -1,4 +1,4 @@
-<?php
+	<?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
@@ -87,9 +87,35 @@
 					if(_nvent=='1')
 					{document.getElementById('ventana2').src="tercerosgral-ventana01.php?objeto=tercero&nobjeto=ntercero&nfoco=codingreso";}
 					else
-					{document.getElementById('ventana2').src="ingresosgral-ventana01.php?objeto=codingreso&nobjeto=ningreso&nfoco=cc&ti=I&modulo=4&show";}
+					{document.getElementById('ventana2').src="ingresos-ventana01.php?ti=I&modulo=4";}
 				}
 			}
+
+			function despliegaModalFuentes(_valor) {
+
+				var codigo=document.getElementById('codingreso').value;
+
+				if (codigo != "") {
+
+					document.getElementById("bgventanamodal2").style.visibility=_valor;
+					if(_valor=="hidden"){document.getElementById('ventana2').src="";}
+					else 
+					{
+						
+
+						if (codigo != "") {
+							document.getElementById('ventana2').src="teso-ventana-fuentes.php?codigo="+codigo;
+						}
+						else {
+							alert("Seleccione primero el código de ingreso");
+						}
+					}
+				}
+				else {
+					alert("Seleccione primero el código de ingreso");
+				}
+			}
+
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
@@ -257,6 +283,16 @@
 					<td colspan="4"><input type="text" name="ningreso" id="ningreso" value="<?php echo $_POST['ningreso']?>" style="width:94.6%;" readonly></td>
 				</tr>
 				<tr>
+					<td class="saludo1">Fuente:</td>
+					<td>
+						<input type="text" id="fuente" name="fuente" value="<?php echo $_POST['fuente'] ?>" style="width:80%;">
+						<a onClick="despliegaModalFuentes('visible')" title="Listado de fuentes"><img src="imagenes/find02.png" style="width:20px;cursor:pointer;"/></a>
+					</td>
+					<td colspan="4">
+						<input type="text" name="nfuente" id="nfuente" value="<?php echo $_POST['nfuente']?>" style="width:100%;" readonly>
+					</td>
+				</tr>
+				<tr>
 					<td class="saludo1">Centro Costo:</td>
 					<td>
 						<select name="cc" id="cc" onChange="validar()" onKeyUp="return tabular(event,this)">
@@ -320,6 +356,7 @@
 					{
 						echo"
 						<script>
+							document.getElementById('codingreso').value='';
 							document.getElementById('ningreso').value='';
 							document.getElementById('valfocus').value='2';
 							despliegamodalm('visible','2','Codigo Ingresos Incorrecto.');
@@ -329,10 +366,11 @@
 			?>      
 			<div class="subpantalla"  style="height:47.3%; width:99.4%; overflow-x:hidden;" id="divdet">
 				<table class="inicio">
-					<tr><td colspan="4" class="titulos">Detalle  Recaudos Transferencia</td></tr>                  
+					<tr><td colspan="5" class="titulos">Detalle  Recaudos Transferencia</td></tr>                  
 					<tr>
 						<td class="titulos2" style="width:10%;">Codigo</td>
 						<td class="titulos2">Ingreso</td>
+						<td class="titulos2" style="width:10%;">Fuente</td>
 						<td class="titulos2" style="width:15%;">Valor</td>
 						<td class="titulos2" style="width:5%;">Eliminar</td>
 					</tr>
@@ -342,22 +380,27 @@
 						{
 							$posi=$_POST['elimina'];
 							unset($_POST['dcoding'][$posi]);	
-							unset($_POST['dncoding'][$posi]);			 
+							unset($_POST['dncoding'][$posi]);	
+							unset($_POST['dfuente'][$posi]);		 
 							unset($_POST['dvalores'][$posi]);			  		 
 							$_POST['dcoding'] = array_values($_POST['dcoding']); 		 
-							$_POST['dncoding'] = array_values($_POST['dncoding']); 		 		 
+							$_POST['dncoding'] = array_values($_POST['dncoding']); 
+							$_POST['dfuente'] = array_values($_POST['dfuente']); 		 		 
 							$_POST['dvalores'] = array_values($_POST['dvalores']); 		 		 		 		 		 
 						}
 						if ($_POST['agregadet'] == '1')
 						{
 							$_POST['dcoding'][] = $_POST['codingreso'];
-							$_POST['dncoding'][] = $_POST['ningreso'];			 		
+							$_POST['dncoding'][] = $_POST['ningreso'];	
+							$_POST['dfuente'][] = $_POST['fuente'];			 		
 							$_POST['dvalores'][] = $_POST['valor'];
 							$_POST['agregadet'] = 0;
 							echo"
 							<script>
 								document.form2.codingreso.value = '';
-								document.form2.ningreso.value = '';	
+								document.form2.ningreso.value = '';
+								document.form2.fuente.value = '';
+								document.form2.nfuente.value = '';
 								document.form2.valor.value = '';	
 								document.form2.valorvl.value = '';				
 								document.form2.codingreso.select();
@@ -372,10 +415,12 @@
 							echo "
 							<input type='hidden' name='dcoding[]' value='".$_POST['dcoding'][$x]."'/>
 							<input type='hidden' name='dncoding[]' value='".$_POST['dncoding'][$x]."'/>
+							<input type='hidden' name='dfuente[]' value='".$_POST['dfuente'][$x]."'/>
 							<input type='hidden' name='dvalores[]' value='".$_POST['dvalores'][$x]."'/>
 							<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 								<td>".$_POST['dcoding'][$x]."</td>
 								<td>".$_POST['dncoding'][$x]."</td>
+								<td>".$_POST['dfuente'][$x]."</td>
 								<td style='text-align:right;'>$ ".number_format($_POST['dvalores'][$x],2)."</td>
 								<td style='text-align:center;'><a onclick='eliminar($x)'><img src='imagenes/del.png' style='cursor:pointer;'></a></td>
 							</tr>";
@@ -393,13 +438,13 @@
 						<input type='hidden' name='totalc' value='$_POST[totalc]'>
 						<input type='hidden' name='letras' value='$_POST[letras]'>
 						<tr class='$co' style='text-align:right;'>
-							<td colspan='2'>Total:</td>
+							<td colspan='3'>Total:</td>
 							<td>$ $_POST[totalcf]</td>
 							<td></td>
 						</tr>
 						<tr class='titulos2'>
 							<td >Son:</td>
-							<td colspan='3' >$_POST[letras]</td>
+							<td colspan='4' >$_POST[letras]</td>
 						</tr>";
 					?> 
 				</table>
@@ -484,7 +529,7 @@
 							//************** insercion de consignaciones **************
 							for($x = 0; $x < count($_POST['dcoding']); $x++)
 							{
-								$sqlr="insert into tesorecaudotransferencialiquidar_det (id_recaudo,ingreso,valor,estado) values($idrec,'".$_POST['dcoding'][$x]."',".$_POST['dvalores'][$x].",'S')";	  
+								$sqlr="insert into tesorecaudotransferencialiquidar_det (id_recaudo,ingreso,valor,estado,fuente) values($idrec,'".$_POST['dcoding'][$x]."',".$_POST['dvalores'][$x].",'S','".$_POST['dfuente'][$x]."')";	  
 								if (!mysqli_query($linkbd, $sqlr))
 								{
 									//mysqli_query($linkbd, $sqlr);
