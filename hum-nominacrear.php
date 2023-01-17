@@ -67,8 +67,7 @@
 				switch(pregunta)
 				{
 					case "1":	
-						//document.form2.oculto.value = '2';
-						document.getElementById('oculto').value = '2';
+						document.form2.oculto.value = '2';
 						document.form2.submit();
 					break;
 				}
@@ -93,8 +92,8 @@
 					}).then(
 						(result) => {
 							if (result.isConfirmed){
-								
-								document.form2.oculto.value = '2';
+								//document.form2.oculto.value = '2';
+								document.getElementById('oculto').value = '2';
 								document.form2.submit();
 							}
 							else if (result.isDenied){
@@ -242,9 +241,7 @@
 		</div>
  		<form name="form2" method="post" action=""> 
 			<?php
-				if($_POST['
-				
-				'] == "")
+				if($_POST['oculto'] == "")
 				{
 					$_POST['fecha'] = date('d/m/Y');
 					$_POST['vigencia'] = date('Y');
