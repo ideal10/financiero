@@ -67,7 +67,8 @@
 				switch(pregunta)
 				{
 					case "1":	
-						document.form2.oculto.value = '2';
+						//document.form2.oculto.value = '2';
+						document.getElementById('oculto').value = '2';
 						document.form2.submit();
 					break;
 				}
@@ -92,6 +93,7 @@
 					}).then(
 						(result) => {
 							if (result.isConfirmed){
+								
 								document.form2.oculto.value = '2';
 								document.form2.submit();
 							}
@@ -240,7 +242,9 @@
 		</div>
  		<form name="form2" method="post" action=""> 
 			<?php
-				if($_POST['oculto'] == "")
+				if($_POST['
+				
+				'] == "")
 				{
 					$_POST['fecha'] = date('d/m/Y');
 					$_POST['vigencia'] = date('Y');
@@ -3109,6 +3113,7 @@
 			<input type="hidden" name="ttippen"id="ttippen" value="<?php echo @ $_POST['ttippen'];?>"/>
 			<input type="hidden" name="saldocuentas"id="saldocuentas" value="<?php echo @ $_POST['saldocuentas'];?>"/>
 			<input type="hidden" name="oculto" id="oculto" value="0"/>
+			
 			<?php
 				$sql = "SELECT num_liq FROM hum_prenomina WHERE codigo = '".$_POST['idpreli']."'";
 				$res = mysqli_query($linkbd,$sql);
