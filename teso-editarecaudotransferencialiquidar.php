@@ -208,7 +208,32 @@ $linkbd_V7 -> set_charset("utf8");
 					if(_nvent=='1')
 					{document.getElementById('ventana2').src="tercerosgral-ventana01.php?objeto=tercero&nobjeto=ntercero&nfoco=codingreso";}
 					else
-					{document.getElementById('ventana2').src="ingresosgral-ventana01.php?objeto=codingreso&nobjeto=ningreso&nfoco=cc&ti=I&modulo=4&show";}
+					{document.getElementById('ventana2').src="ingresos-ventana01.php?ti=I&modulo=4";}
+				}
+			}
+
+			function despliegaModalFuentes(_valor) {
+
+				var codigo=document.getElementById('codingreso').value;
+
+				if (codigo != "") {
+
+					document.getElementById("bgventanamodal2").style.visibility=_valor;
+					if(_valor=="hidden"){document.getElementById('ventana2').src="";}
+					else 
+					{
+						
+
+						if (codigo != "") {
+							document.getElementById('ventana2').src="teso-ventana-fuentes.php?codigo="+codigo;
+						}
+						else {
+							alert("Seleccione primero el código de ingreso");
+						}
+					}
+				}
+				else {
+					alert("Seleccione primero el código de ingreso");
 				}
 			}
 
@@ -337,15 +362,17 @@ $linkbd_V7 -> set_charset("utf8");
 
 					$_POST['dcoding'] = array();
 					$_POST['dncoding'] = array();
+					$_POST['dfuente'] = array();
 					$_POST['dvalores'] = array();
 
 					$total = 0;
-					$sqlr_det = "SELECT ingreso, valor FROM tesorecaudotransferencialiquidar_det WHERE id_recaudo = '".$_POST['ncomp']."'";
+					$sqlr_det = "SELECT ingreso, valor, fuente FROM tesorecaudotransferencialiquidar_det WHERE id_recaudo = '".$_POST['ncomp']."'";
 					$res_det = mysqli_query($linkbd_V7, $sqlr_det);
 					while($row_det = mysqli_fetch_row($res_det))
 					{
 						$_POST['dcoding'][] = $row_det[0];
 						$_POST['dncoding'][] = buscaingreso($row_det[0]);
+						$_POST['dfuente'][] = $row_det[2];
 						$total = $total+$row_det[1];
 						$_POST['dvalores'][] = $row_det[1];
 					}
@@ -511,8 +538,18 @@ $linkbd_V7 -> set_charset("utf8");
 							<td style="padding-bottom:0px">
 								<em class="botonflecha" onClick="agregardetalle();">Agregar</em>
 							</td>
-						
         				</tr>
+
+						<tr>
+							<td class="saludo1">Fuente:</td>
+							<td>
+								<input type="text" id="fuente" name="fuente" value="<?php echo $_POST['fuente'] ?>" style="width:80%;">
+								<a onClick="despliegaModalFuentes('visible')" title="Listado de fuentes"><img src="imagenes/find02.png" style="width:20px;cursor:pointer;"/></a>
+							</td>
+							<td colspan="4">
+								<input type="text" name="nfuente" id="nfuente" value="<?php echo $_POST['nfuente']?>" style="width:100%;" readonly>
+							</td>
+						</tr>
     				</table>
        				<?php
            			//***** busca tercero
@@ -569,7 +606,8 @@ $linkbd_V7 -> set_charset("utf8");
 							</tr>                  
 							<tr>
 								<td class="titulos2" style='width:5%;'>Codigo</td>
-								<td class="titulos2" style='width:80%;'>Ingreso</td>
+								<td class="titulos2" style='width:70%;'>Ingreso</td>
+								<td class="titulos2" style='width:10%;'>Fuente</td>
 								<td class="titulos2" style='width:10%;'>Valor</td>
 								<td class="titulos2" style='width:5%;'>
 									<img src="imagenes/del.png" >
@@ -583,23 +621,28 @@ $linkbd_V7 -> set_charset("utf8");
 								$posi=$_POST['elimina'];
 								
 								unset($_POST['dcoding'][$posi]);	
-								unset($_POST['dncoding'][$posi]);			 
+								unset($_POST['dncoding'][$posi]);			
+								unset($_POST['dfuente'][$posi]); 
 								unset($_POST['dvalores'][$posi]);			  		 
 								$_POST['dcoding']= array_values($_POST['dcoding']); 		 
-								$_POST['dncoding']= array_values($_POST['dncoding']); 		 		 
+								$_POST['dncoding']= array_values($_POST['dncoding']); 	
+								$_POST['dfuente']= array_values($_POST['dfuente']); 		 		 
 								$_POST['dvalores']= array_values($_POST['dvalores']); 		
 								$_POST['elimina'] = ''; 		 		 		 		 
 							}	 
 							if ($_POST['agregadet']=='1')
 							{
 								$_POST['dcoding'][]=$_POST['codingreso'];
-								$_POST['dncoding'][]=$_POST['ningreso'];			 		
+								$_POST['dncoding'][]=$_POST['ningreso'];
+								$_POST['dfuente'][]=$_POST['fuente'];			 		
 								$_POST['dvalores'][]=$_POST['valor'];
 								$_POST['agregadet']=0;
 								?>
 								<script>
 										//document.form2.cuenta.focus();	
 										document.form2.codingreso.value="";
+										document.form2.fuente.value="";
+										document.form2.nfuente.value="";
 										document.form2.valor.value="";	
 										document.form2.ningreso.value="";				
 										document.form2.codingreso.select();
@@ -619,6 +662,9 @@ $linkbd_V7 -> set_charset("utf8");
 											<input name='dncoding[]' class='inpnovisibles' value='".$_POST['dncoding'][$x]."' type='text' style='width:100%;'>
 										</td>
 										<td class='saludo1'>
+											<input name='dfuente[]' class='inpnovisibles' value='".$_POST['dfuente'][$x]."' type='text' style='width:100%;'>
+										</td>
+										<td class='saludo1'>
 											<input name='dvalores[]' class='inpnovisibles' value='".$_POST['dvalores'][$x]."' type='text' style='width:100%;'>
 										</td>
 										<td class='saludo1'>
@@ -634,7 +680,7 @@ $linkbd_V7 -> set_charset("utf8");
 							$_POST['letras']=$resultado." Pesos";
 							echo "<tr>
 									
-										<td colspan = '2' style='font-size:18px; text-align: center; color:gray !important; ' class='saludo1'>TOTAL:</td>
+										<td colspan = '3' style='font-size:18px; text-align: center; color:gray !important; ' class='saludo1'>TOTAL:</td>
 										<td class='saludo1'>
 											<input name='totalcf' class='inpnovisibles' type='text' value='$_POST[totalcf]' style='width:100%;'>
 											<input name='totalc' class='inpnovisibles' type='hidden' value='$_POST[totalc]' style='width:100%;'>
@@ -714,7 +760,7 @@ $linkbd_V7 -> set_charset("utf8");
 								{
 									//AQUI INICIA LA INSERCION DE EL DETALLE TESORERIA
 
-									$sqlr = "INSERT INTO tesorecaudotransferencialiquidar_det (id_recaudo, ingreso, valor, estado) VALUES (".$_POST['idcomp'].", '".$_POST['dcoding'][$x]."', ".$_POST['dvalores'][$x].", 'S')";
+									$sqlr = "INSERT INTO tesorecaudotransferencialiquidar_det (id_recaudo, ingreso, valor, estado, fuente) VALUES (".$_POST['idcomp'].", '".$_POST['dcoding'][$x]."', ".$_POST['dvalores'][$x].", 'S', '".$_POST['dfuente'][$x]."')";
 
 									mysqli_query($linkbd_V7, $sqlr);
 
