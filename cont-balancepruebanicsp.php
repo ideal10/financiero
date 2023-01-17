@@ -605,39 +605,42 @@
   		<?php
 		  	function generarCentroCosto($conector,$tabla,$arreglo)
 			{
-				$tamArreglo = count($arreglo);
-				if($tamArreglo > 0)
-				{
-					$resultado=" and (";
-				}
-				else
-				{
-					$resultado=" ";
-				}
-				
-				$tiene=false;
-				$unidades="";
-				for($i=0;$i<$tamArreglo; $i++ )
-				{
-					$unidades.=($arreglo[$i]).",";
-					if($i == 0)
+				$resultado="";
+				if(isset($arreglo)){
+					$tamArreglo = count($arreglo);
+					if($tamArreglo > 0)
 					{
-						$resultado.=" $tabla.centrocosto like '$arreglo[$i]'";
+						$resultado=" and (";
 					}
 					else
 					{
-						$resultado.=" or $tabla.centrocosto like '$arreglo[$i]'";
+						$resultado=" ";
 					}
-						
-				}
-				$unidades=substr($unidades,0,-1);
-				if($tamArreglo > 0)
-				{
-					$resultado.=" )";
-				}
-				else
-				{
-					$resultado=" ";
+					
+					$tiene=false;
+					$unidades="";
+					for($i=0;$i<$tamArreglo; $i++ )
+					{
+						$unidades.=($arreglo[$i]).",";
+						if($i == 0)
+						{
+							$resultado.=" $tabla.centrocosto like '$arreglo[$i]'";
+						}
+						else
+						{
+							$resultado.=" or $tabla.centrocosto like '$arreglo[$i]'";
+						}
+							
+					}
+					$unidades=substr($unidades,0,-1);
+					if($tamArreglo > 0)
+					{
+						$resultado.=" )";
+					}
+					else
+					{
+						$resultado=" ";
+					}
 				}
 				//$resultado.="$tabla.centrocosto IN ($unidades)";
 				return $resultado;
@@ -665,7 +668,7 @@
 					$ccExterno = $_POST['cc'];
 					$_POST['cc']="";
 				}
-	
+				
 				if($_POST['cierre']=='1'){$critconscierre=" ";}
 				else {$critconscierre=" and comprobante_det.tipo_comp <> 13 ";}
 				//echo $critcons;
@@ -679,7 +682,7 @@
 
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha'],$fecha);
 				$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-
+				
 				$fechafa2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
 				$f1=$fechafa2;	
 				$f2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
