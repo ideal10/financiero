@@ -24,7 +24,7 @@
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
-		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		
 		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
 		<script>
 			function excell(){
@@ -45,7 +45,33 @@
 				//document.location.href = "hum-liquidarnominamirar.php?idnomi="+document.form2.idcomp.value;
 			}
 			
-			
+			function guardar(){
+				if (document.form2.idpreli.value != '-1'){
+					Swal.fire({
+						icon: 'question',
+						title: 'Seguro que quieres guardar?',
+						showDenyButton: true,
+						confirmButtonText: 'Guardar',
+						denyButtonText: 'Cancelar',
+					}).then(
+						(result) => {
+							if (result.isConfirmed){
+								document.getElementById('oculto').value = 2;
+								document.form2.submit();
+							}
+							else if (result.isDenied){
+								Swal.fire('No se guardo la información', '', 'info');
+							}
+						}
+					)
+				}else{
+					Swal.fire(
+						'Error!',
+						'Faltan datos para completar el registro',
+						'error'
+					);
+				}
+			}
 			function cambiovigencia($fecha)
 			{
 				var fechat = document.getElementById("fc_1198971545").value.split('/');
@@ -3239,34 +3265,6 @@
 				}
 			?>
 		</form>
-		<script>
-			function guardar(){
-				if (document.form2.idpreli.value != '-1'){
-					Swal.fire({
-						icon: 'question',
-						title: 'Seguro que quieres guardar?',
-						showDenyButton: true,
-						confirmButtonText: 'Guardar',
-						denyButtonText: 'Cancelar',
-					}).then(
-						(result) => {
-							if (result.isConfirmed){
-								document.getElementById('oculto').value = 2;
-								document.form2.submit();
-							}
-							else if (result.isDenied){
-								Swal.fire('No se guardo la información', '', 'info');
-							}
-						}
-					)
-				}else{
-					Swal.fire(
-						'Error!',
-						'Faltan datos para completar el registro',
-						'error'
-					);
-				}
-			}
-		</script>
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 	</body>
 </html>
