@@ -2807,8 +2807,8 @@
 									while ($row = mysqli_fetch_row($resp))
 									{
 										$sqlr2 = "SELECT * FROM hum_vacaciones_det WHERE mes = '$row[0]' AND vigencia = '$row[1]' AND doc_funcionario = '$row[3]' AND estado = 'S'";
-										$resp2 = mysql_query($linkbd,$sqlr2);
-										while($row2 = mysql_fetch_row($resp2))
+										$resp2 = mysqli_query($linkbd,$sqlr2);
+										while($row2 = mysqli_fetch_row($resp2))
 										{
 											$sqlr3 = "SELECT fecha_ini,fecha_fin FROM hum_vacaciones WHERE num_vaca = '$row2[0]'";
 											$resp3 = mysqli_query($linkbd,$sqlr3);
@@ -3075,9 +3075,9 @@
 				<input type='hidden' name='lista_diasincapacidad' value='".serialize($listadiasincapacidad)."'/>
 				<input type='hidden' name='lista_diaslaborados' value='".serialize($listadiasliquidados)."'/>";
 			?>
-			<input type="hidden" name="ttippen"id="ttippen" value="<?php echo @ $_POST['ttippen'];?>"/>
-			<input type="hidden" name="saldocuentas"id="saldocuentas" value="<?php echo @ $_POST['saldocuentas'];?>"/>
-			<input type="hidden" name="oculto" id="oculto" value="10"/>
+			<input type="hidden" name="ttippen" id="ttippen" value="<?php echo $_POST['ttippen'];?>">
+			<input type="hidden" name="saldocuentas" id="saldocuentas" value="<?php echo $_POST['saldocuentas'];?>">
+			<input type="hidden" name="oculto" id="oculto" value="10">
 			
 			<?php
 				$sql = "SELECT num_liq FROM hum_prenomina WHERE codigo = '".$_POST['idpreli']."'";
