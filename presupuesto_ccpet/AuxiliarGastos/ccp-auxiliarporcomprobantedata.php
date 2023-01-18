@@ -22,8 +22,8 @@
 
         $critFecha = '';
         
-        if($_POST['fechaInicial'] != '' && $_POST['fechaFinal'] != ''){
-            $critFecha = " AND TB1.fecha BETWEEN '".$_POST['fechaInicial']."' AND '".$_POST['fechaFinal']."'";
+        if($_POST['fechaIni'] != '' && $_POST['fechaFin'] != ''){
+            $critFecha = " AND TB1.fecha BETWEEN '".$_POST['fechaIni']."' AND '".$_POST['fechaFin']."'";
         }
 
         $tipo_comprobante = $_POST['tipo_comp'];
