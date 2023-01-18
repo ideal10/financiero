@@ -169,8 +169,9 @@
 					if (tipo == 'S') {
 
 						var cuenta = document.getElementById('cuenta').value;
-
-						if (cuenta != "") {
+						var ingresos2=document.getElementsByName('codigoFuentes[]');
+						
+						if (cuenta != "" && ingresos2.length > 0) {
 							Swal.fire({
 								icon: 'question',
 								title: 'Seguro que quieres guardar?',
@@ -188,26 +189,37 @@
 							)
 						}
 						else {
-							Swal.fire('Falta información', 'Debes tener cuenta presupuestal', 'info');
+							Swal.fire('Falta información', 'Debes tener cuenta presupuestal y fuente', 'info');
 						}
 					}
 					else if (tipo == 'C') {
+						
+						ingresos2=document.getElementsByName('codigoFuentes[]');
+						dcuentas=document.getElementsByName('dcuentas[]');
 
-						Swal.fire({
-							icon: 'question',
-							title: 'Seguro que quieres guardar?',
-							showDenyButton: true,
-							confirmButtonText: 'Guardar',
-							denyButtonText: 'Cancelar',
-							}).then((result) => {
-								if (result.isConfirmed) {
-									document.form2.oculto.value='2';
-									document.form2.submit();
-								} else if (result.isDenied) {
-									Swal.fire('Guardar cancelado', '', 'info')
+						if (ingresos2.length > 0 && dcuentas.length > 0) {
+
+							Swal.fire({
+								icon: 'question',
+								title: 'Seguro que quieres guardar?',
+								showDenyButton: true,
+								confirmButtonText: 'Guardar',
+								denyButtonText: 'Cancelar',
+								}).then((result) => {
+									if (result.isConfirmed) {
+										document.form2.oculto.value='2';
+										document.form2.submit();
+									} else if (result.isDenied) {
+										Swal.fire('Guardar cancelado', '', 'info')
+									}
 								}
-							}
-						)
+							)
+						}
+						else {
+							Swal.fire('Falta información', 'Debes tener cuenta presupuestal y fuente', 'info');
+
+						}
+						
 					}
 				}
 			}
