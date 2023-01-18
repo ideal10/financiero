@@ -74,13 +74,13 @@
 						$crit1 = "AND concat_ws(' ', nombre,codigo) LIKE '%".$_POST['nombre']."%'";
 					}
 
-					$sqlr="SELECT * FROM tesoingresos WHERE estado='S' AND codigo NOT IN ('01','02','03') $crit1";
+					$sqlr="SELECT * FROM tesoingresos WHERE estado='S' $crit1";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$_POST['numtop']= mysqli_num_rows($resp);
 					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 					$cond2="";
 					if ($_POST['numres']!="-1"){$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres'];}
-					$sqlr="SELECT * FROM tesoingresos WHERE estado='S' AND codigo NOT IN ('01','02','03') $crit1 ORDER BY codigo $cond2";
+					$sqlr="SELECT * FROM tesoingresos WHERE estado='S' $crit1 ORDER BY codigo $cond2";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$numcontrol=$_POST['nummul']+1;
 					if(($nuncilumnas==$numcontrol)||($_POST['numres']=="-1"))

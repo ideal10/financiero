@@ -77,7 +77,7 @@
 					$cond = " AND  (codigo_fuente LIKE'%".$_POST['numero']."%' OR nombre LIKE '%".($_POST['numero'])."%')";
 					
 
-					$sqlr = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo, ccpetinicialing WHERE version = '1' AND codigo_fuente = fuente AND cuenta LIKE'%".$_POST['cuenta']."%' $cond GROUP BY codigo_fuente";
+					$sqlr = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo WHERE version = '1' $cond";
 					
 					$resp = mysqli_query($link, $sqlr);			
 					$co = 'saludo1a';
