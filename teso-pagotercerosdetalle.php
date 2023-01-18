@@ -9,11 +9,13 @@
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Tesoreria</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<script>
 			//************* ver reporte *************
 			//***************************************
@@ -220,7 +222,6 @@
 		<link href="css/css2.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css" rel="stylesheet" type="text/css" />
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -330,8 +331,21 @@
           					</select> 
 							<select name="vigencias" id="vigencias" 	onChange="validar()">
       							<option value="">Sel..</option>
-	  							<?php	  
-								for($x=$vact;$x>=$vact-4;$x--)
+	  							<?php
+								$sqlr="SELECT anio FROM admbloqueoanio WHERE bloqueado='N' ORDER BY anio DESC";
+								$res = mysqli_query($linkbd,$sqlr);
+								
+								while($row=mysqli_fetch_row($res))
+								{
+									echo "<option  value=$row[0] ";
+									if($row[0]==$_POST['vigencias'])
+									{
+										echo " SELECTED";
+									}
+									echo " >".$row[0]."</option>";
+								}
+
+								/* for($x=$vact;$x>=$vact-4;$x--)
 								{
 									$i=$x;  
 									echo "<option  value=$x ";
@@ -340,7 +354,7 @@
 										echo " SELECTED";
 									}
 									echo " >".$x."</option>";	    
-								}
+								} */
 								?>
       						</select> 
          				</td>           

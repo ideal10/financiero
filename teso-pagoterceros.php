@@ -297,11 +297,18 @@
 			          				</select> 
 									<select name="vigencias" id="vigencias" onChange="validar()" style="width:40%;">
 			      						<option value="">Sel..</option>
-				  						<?php	  
-			     							for($x=$vact;$x>=$vact-2;$x--)
-				  							{
-					 							if($x==$_POST['vigencias']){echo "<option value='$x' SELECTED>$x</option>";}
-												else {echo "<option value='$x'>$x</option>";}
+				  						<?php	
+											$sqlr="SELECT anio FROM admbloqueoanio WHERE bloqueado='N' ORDER BY anio DESC";
+											$res = mysqli_query($linkbd,$sqlr);
+											
+											while($row=mysqli_fetch_row($res))
+											{
+												echo "<option  value=$row[0] ";
+												if($row[0]==$_POST['vigencias'])
+												{
+													echo " SELECTED";
+												}
+												echo " >".$row[0]."</option>";
 											}
 				  						?>
 			      					</select> 

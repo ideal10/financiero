@@ -332,16 +332,18 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
           						</select>
 								<select name="vigencias" id="vigencias" 	onChange="validar()">
       								<option value="">Sel..</option>
-									<?php	  
-									for($x=$vact;$x>=$vact-4;$x--)
+									<?php	 
+									$sqlr="SELECT anio FROM admbloqueoanio WHERE bloqueado='N' ORDER BY anio DESC";
+									$res = mysqli_query($linkbd,$sqlr);
+									
+									while($row=mysqli_fetch_row($res))
 									{
-										$i=$x;  
-										echo "<option  value=$x ";
-										if($i==$_POST['vigencias'])
+										echo "<option  value=$row[0] ";
+										if($row[0]==$_POST['vigencias'])
 										{
 											echo " SELECTED";
 										}
-										echo " >".$x."</option>";	    
+										echo " >".$row[0]."</option>";
 									}
 	  								?>
      				 			</select> 
