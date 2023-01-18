@@ -1,14 +1,14 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-	require_once 'comun.inc';
+	require 'comun.inc';
 	require 'funciones.inc';
 	require 'funcionesnomima.inc';
 	require 'validaciones.inc';
 	sesion();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION['nivel']);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -27,62 +27,26 @@
 		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
 		<script>
-			function excell()
-			{
+			function excell(){
 				document.form2.action = "hum-liquidarnominaexcel.php";
 				document.form2.target = "_BLANK";
 				document.form2.submit(); 
 				document.form2.action = "";
 				document.form2.target = "";
 			}
-			function pdf()
-			{
+			function pdf(){
 				document.form2.action = "pdfpeticionrp.php";
 				document.form2.target = "_BLANK";
 				document.form2.submit(); 
 				document.form2.action = "";
 				document.form2.target = "";
 			}
-			function despliegamodalm(_valor,_tip,mensa,pregunta)
-			{
-				document.getElementById("bgventanamodalm").style.visibility = _valor;
-				if(_valor == "hidden"){document.getElementById('ventanam').src = "";}
-				else
-				{
-					switch(_tip)
-					{
-						case "1":	document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos="+mensa;break;
-						case "2":	document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos="+mensa;break;
-						case "3":	document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":	document.getElementById('ventanam').src = "ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
-					}
-				}
-			}
-			function funcionmensaje()
-			{
+			function funcionmensaje(){
 				//document.location.href = "hum-liquidarnominamirar.php?idnomi="+document.form2.idcomp.value;
 			}
-			function respuestaconsulta(pregunta)
-			{
-				switch(pregunta)
-				{
-					case "1":	
-						document.form2.oculto.value = '2';
-						document.form2.submit();
-					break;
-				}
-			}
-			function guardar()
-			{
-				/*if (document.form2.idpreli.value != '-1')
-				{
-					if (document.form2.ttippen.value != 'N'){
-						despliegamodalm('visible','4','Esta seguro de guardar','1')
-					}else {despliegamodalm('visible','2','Error con los tipos de pension');}
-				}
-				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}*/
-				if (document.form2.idpreli.value != '-1')
-				{
+			
+			function guardar(){
+				if (document.form2.idpreli.value != '-1'){
 					Swal.fire({
 						icon: 'question',
 						title: 'Seguro que quieres guardar?',
@@ -92,8 +56,7 @@
 					}).then(
 						(result) => {
 							if (result.isConfirmed){
-								//document.form2.oculto.value = '2';
-								document.getElementById('oculto22').value = '2';
+								document.getElementById('oculto').value = 2;
 								document.form2.submit();
 							}
 							else if (result.isDenied){
@@ -108,7 +71,6 @@
 						'error'
 					);
 				}
-
 			}
 			function cambiovigencia($fecha)
 			{
@@ -230,16 +192,22 @@
 			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-nominacrear.php'" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"><img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-liquidarnominabuscar.php'" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src='imagenes/iratras.png' title="Atr&aacute;s" onClick="location.href='hum-menunomina.php'" class="mgbt"></td>
+				<td colspan="3" class="cinta">
+					<img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-nominacrear.php'" class="mgbt">
+					<img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt">
+					<img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-liquidarnominabuscar.php'" class="mgbt">
+					<img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt">
+					<img src='imagenes/iratras.png' title="Atr&aacute;s" onClick="location.href='hum-menunomina.php'" class="mgbt">
+				</td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
 			<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
 			</IFRAME>
-		 </div>
 		</div>
- 		<form name="form2" method="post" action=""> 
+		</div>
+		<form name="form2" method="post" action=""> 
 			<?php
 				if($_POST['oculto'] == "")
 				{
@@ -251,7 +219,7 @@
 					$_POST['tipo02'] = "";
 					//**** carga parametros de nomina
 					$sqlr="SELECT * FROM humparametrosliquida";
-		 			$resp = mysqli_query($linkbd,$sqlr);
+					$resp = mysqli_query($linkbd,$sqlr);
 					$row = mysqli_fetch_row($resp);
 					$_POST['aprueba'] = $row[1];
 					$_POST['naprueba'] = buscatercero($row[1]);
@@ -296,6 +264,7 @@
 					$_POST['nivelredondeo'] = $row[12];
 					$_POST['tipofondosol'] = $row[13];
 					$_POST['tipoincapasidad'] = $row[14];
+					$_POST['oculto'] = 0;
 				}
 				$listatipomov = array();
 				$listatipopago = array();
@@ -3115,9 +3084,9 @@
 				$sql = "SELECT num_liq FROM hum_prenomina WHERE codigo = '".$_POST['idpreli']."'";
 				$res = mysqli_query($linkbd,$sql);
 				$row = mysqli_fetch_row($res);
-				if(($_POST['oculto22'] == '2') && ($row[0] == "0"))
+				if(($_POST['oculto'] == 2) && ($row[0] == "0"))
 				{
-					if(($_POST['oculto22'] == '2'))
+					if(($_POST['oculto'] == 2))
 					{
 
 						$_POST['idcomp'] = selconsecutivo('humnomina','id_nom');
@@ -3129,7 +3098,15 @@
 						$sqlr = "INSERT INTO humnomina (id_nom, fecha, periodo, mes, diasp, mesnum, cc, vigencia, estado) VALUES ('".$_POST['idcomp']."', '$fechaf', '1', '$rowcn[0]', '0', '1', '00', '$rowcn[1]', 'S')";
 						if (!mysqli_query($linkbd,$sqlr))
 						{
-							echo "<script>despliegamodalm('visible','2','Error, no se pudo almacenar la Nomina:');</script>";
+							echo "
+							<script>
+								Swal.fire(
+									'Error!',
+									'No se pudo almacenar la Nomina',
+									'error'
+								);
+							</script>
+							";
 						}
 						else
 						{
@@ -3279,11 +3256,14 @@
 				{
 					echo "
 					<script>
-						despliegamodalm('visible','2','Error, Ya se almaceno la preliquidación Nº: ".$_POST['idpreli']."');
+						Swal.fire(
+							'Error!',
+							Ya se almaceno la preliquidación Nº: ".$_POST['idpreli']."',
+							'error'
+						);
 					</script>";
 				}
 			?>
-			<input type="hidden" name="oculto22" id="oculto22" value="0"/>
 		</form>
 	</body>
 </html>
