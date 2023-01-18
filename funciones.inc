@@ -1798,7 +1798,7 @@
 				//Debe validar que tiene cuenta presupuestal
 
 				if ($r[2] == 'S') {
-					$sqlDetalle = "SELECT cuenta_clasificadora FROM tesoingresos_det WHERE codigo = '$r[0]'";
+					$sqlDetalle = "SELECT cuentapres FROM tesoingresos_det WHERE codigo = '$r[0]'";
 					$rowDetalle = mysqli_fetch_row(mysqli_query($linkbd, $sqlDetalle));
 
 					if ($rowDetalle[0] == "") {
@@ -1812,7 +1812,7 @@
 
 					$cont = 0;
 
-					$sqlDetalle = "SELECT cuenta_clasificadora FROM tesoingresos_det WHERE codigo = '$r[0]'";
+					$sqlDetalle = "SELECT cuentapres FROM tesoingresos_det WHERE codigo = '$r[0]'";
 					$resDetalle = mysqli_query($linkbd, $sqlDetalle);
 					while ($rowDetalle = mysqli_fetch_row($resDetalle)) {
 
