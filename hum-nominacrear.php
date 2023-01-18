@@ -24,7 +24,7 @@
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
-		
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
 		<script>
 			function excell(){
@@ -264,7 +264,6 @@
 					$_POST['nivelredondeo'] = $row[12];
 					$_POST['tipofondosol'] = $row[13];
 					$_POST['tipoincapasidad'] = $row[14];
-					$_POST['oculto'] = 0;
 				}
 				$listatipomov = array();
 				$listatipopago = array();
@@ -3078,7 +3077,7 @@
 			?>
 			<input type="hidden" name="ttippen"id="ttippen" value="<?php echo @ $_POST['ttippen'];?>"/>
 			<input type="hidden" name="saldocuentas"id="saldocuentas" value="<?php echo @ $_POST['saldocuentas'];?>"/>
-			<input type="hidden" name="oculto" id="oculto" value="0"/>
+			<input type="hidden" name="oculto" id="oculto" value="10"/>
 			
 			<?php
 				$sql = "SELECT num_liq FROM hum_prenomina WHERE codigo = '".$_POST['idpreli']."'";
@@ -3265,6 +3264,6 @@
 				}
 			?>
 		</form>
-		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		
 	</body>
 </html>
