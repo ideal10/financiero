@@ -45,33 +45,7 @@
 				//document.location.href = "hum-liquidarnominamirar.php?idnomi="+document.form2.idcomp.value;
 			}
 			
-			function guardar(){
-				if (document.form2.idpreli.value != '-1'){
-					Swal.fire({
-						icon: 'question',
-						title: 'Seguro que quieres guardar?',
-						showDenyButton: true,
-						confirmButtonText: 'Guardar',
-						denyButtonText: 'Cancelar',
-					}).then(
-						(result) => {
-							if (result.isConfirmed){
-								document.getElementById('oculto').value = 2;
-								document.form2.submit();
-							}
-							else if (result.isDenied){
-								Swal.fire('No se guardo la información', '', 'info');
-							}
-						}
-					)
-				}else{
-					Swal.fire(
-						'Error!',
-						'Faltan datos para completar el registro',
-						'error'
-					);
-				}
-			}
+			
 			function cambiovigencia($fecha)
 			{
 				var fechat = document.getElementById("fc_1198971545").value.split('/');
@@ -3265,5 +3239,34 @@
 				}
 			?>
 		</form>
+		<script>
+			function guardar(){
+				if (document.form2.idpreli.value != '-1'){
+					Swal.fire({
+						icon: 'question',
+						title: 'Seguro que quieres guardar?',
+						showDenyButton: true,
+						confirmButtonText: 'Guardar',
+						denyButtonText: 'Cancelar',
+					}).then(
+						(result) => {
+							if (result.isConfirmed){
+								document.getElementById('oculto').value = 2;
+								document.form2.submit();
+							}
+							else if (result.isDenied){
+								Swal.fire('No se guardo la información', '', 'info');
+							}
+						}
+					)
+				}else{
+					Swal.fire(
+						'Error!',
+						'Faltan datos para completar el registro',
+						'error'
+					);
+				}
+			}
+		</script>
 	</body>
 </html>
