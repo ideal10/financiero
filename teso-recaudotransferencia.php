@@ -622,6 +622,7 @@
 								mysqli_query($linkbd, $sqlr);
 						
 								//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
+								
 								if($_POST['medioDePago'] != 2)
 								{
 									for($x=0; $x < count($_POST['dcoding']); $x++)
