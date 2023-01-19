@@ -269,7 +269,7 @@
 					$_POST['dncoding'] = array(); 		 
 					$_POST['dvalores'] = array(); 
 
-					$sqlrComprobarExist = "SELECT * FROM tesorecaudotransferencia WHERE idcomp = '".$_POST['idcomp']."' AND estado = 'S'";
+					$sqlrComprobarExist = "SELECT * FROM tesorecaudotransferencia WHERE idcomp = '".$_POST['idrecaudo']."' AND estado = 'S'";
 					$resComprobarExist = mysqli_query($linkbd, $sqlrComprobarExist);
 					$cantExits = mysqli_num_rows($resComprobarExist);
 					
