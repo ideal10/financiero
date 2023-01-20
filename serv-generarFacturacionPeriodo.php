@@ -1,6 +1,6 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
 	require "funcionesSP.inc.php";
@@ -12,7 +12,7 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
+		<meta http-equiv="Content-type" content="text/html; charset=utf8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -199,7 +199,7 @@
                 <tr>
                     <td class="tamano01" style="width:3cm;">Fecha Inicial de Corte:</td>
 					<td style="width:15%;">
-                        <input type="text" name="fecha_inicial" id="fecha_inicial" value="<?php echo @ $_POST['fecha_inicial']?>" maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;width:85%;" readonly/>
+                        <input type="text" name="fecha_inicial" id="fecha_inicial" value="<?php echo @ $_POST['fecha_inicial']?>" maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;width:85%;" onchange="" readonly/>
                             <a href="#" onClick="displayCalendarFor('fecha_inicial');" title="Calendario">
                                 <img src="imagenes/calendario04.png" style="width:25px;">
                             </a>
@@ -207,7 +207,7 @@
 
                     <td class="tamano01" style="width: 15%;">Fecha Final de Corte:</td>
 					<td>
-                        <input type="text" name="fecha_final" id="fecha_final" value="<?php echo @ $_POST['fecha_final']?>" maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;width:85%;" readonly/>
+                        <input type="text" name="fecha_final" id="fecha_final" value="<?php echo @ $_POST['fecha_final']?>" maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;width:85%;" onchange="" readonly/>
                             <a href="#" onClick="displayCalendarFor('fecha_final');" title="Calendario">
                                 <img src="imagenes/calendario04.png" style="width:25px;">
                             </a>
@@ -216,14 +216,14 @@
                 <tr>
                     <td class="tamano01" style="width:10%;">Fecha Limite de Pago:</td>
 					<td>
-                        <input type="text" name="fecha_limite" id="fecha_limite" value="<?php echo @ $_POST['fecha_limite']?>" maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;width:85%;" readonly/>
+                        <input type="text" name="fecha_limite" id="fecha_limite" value="<?php echo @ $_POST['fecha_limite']?>" maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;width:85%;" onchange="" readonly/>
                             <a href="#" onClick="displayCalendarFor('fecha_limite');" title="Calendario">
                                 <img src="imagenes/calendario04.png" style="width:25px;">
                             </a>
                     </td>
 					<td class="tamano01" style="width:15%;">Fecha de Impresi&oacute;n:</td>
 					<td>
-                        <input type="text" name="fecha_impresion" id="fecha_impresion" value="<?php echo @ $_POST['fecha_impresion']?>" maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;width:85%;" readonly/>
+                        <input type="text" name="fecha_impresion" id="fecha_impresion" value="<?php echo @ $_POST['fecha_impresion']?>" maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;width:85%;" onchange="" readonly/>
                             <a href="#" onClick="displayCalendarFor('fecha_impresion');" title="Calendario">
                                 <img src="imagenes/calendario04.png" style="width:25px;">
                             </a>
@@ -293,7 +293,7 @@
 				$credito = array();
 				$debito = array();
 				$saldo = array();
-				$año = date('Y');
+				$año = '2022';
 
 				//srvcortes_detalles
 				$id_cliente2 = array();
@@ -761,7 +761,7 @@
 										$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
 										$id_servicio[] 		  = $rowAsignacionServicio[0];	
 										$id_tipo_cobro[]	  = 9;
-										$credito[]		   	  = $valorAcuerdoPago;
+										$credito[]		   	  = round($valorAcuerdoPago,2);
 										$debito[]		   	  = 0;
 
 										$cuotaPagada = $rowAcuerdoPago['cuotas_pagadas'] + 1;
