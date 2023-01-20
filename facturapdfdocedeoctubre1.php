@@ -102,37 +102,38 @@
 
 		$saldoafavor = $subsidios + $exoneraciones + $_POST["servicio$numfac"][1]['1_204'] + $_POST["servicio$numfac"][1]['2_204'];
 		$otros = $otroscobros + $contribucion;
+		$total = $cargofijo + $consumo + $otros - $saldoafavor + $saldoanterior;
 		
 		$pdf->SetFont('helvetica', '', 9);
 		
 		$pdf->SetY(76+$yy);
 		$pdf->Cell(105+$mxcor);
-		$pdf->Cell(30,0,$cargofijo,0,0,'R',FALSE);
+		$pdf->Cell(30,0,number_format($cargofijo,2,".",","),0,0,'R',FALSE);
 		
 		$pdf->SetY(80+$yy);
 		$pdf->Cell(105+$mxcor);
-		$pdf->Cell(30,0,$consumo,0,0,'R',FALSE);
+		$pdf->Cell(30,0,number_format($consumo,2,".",","),0,0,'R',FALSE);
 		
 		$pdf->SetY(84+$yy);
 		$pdf->Cell(105+$mxcor);
-		$pdf->Cell(30,0,$saldoanterior,0,0,'R',FALSE);
+		$pdf->Cell(30,0,number_format($saldoanterior,2,".",","),0,0,'R',FALSE);
 		
 		$pdf->SetY(88+$yy);
 		$pdf->Cell(105+$mxcor);
-		$pdf->Cell(30,0,$saldoafavor,0,0,'R',FALSE);
+		$pdf->Cell(30,0,number_format($saldoafavor,2,".",","),0,0,'R',FALSE);
 		
 		$pdf->SetY(92+$yy);
 		$pdf->Cell(105+$mxcor);
-		$pdf->Cell(30,0,$otros,0,0,'R',FALSE);
+		$pdf->Cell(30,0,number_format($otros,2,".",","),0,0,'R',FALSE);
 		
 		$pdf->SetY(98+$yy);
 		$pdf->Cell(105+$mxcor);
-		$pdf->Cell(30,0,array_sum($_POST["servicio$numfac"][1]),0,0,'R',FALSE);
+		$pdf->Cell(30,0,number_format($total,2,".",","),0,0,'R',FALSE);
 		
 		$pdf->SetFont('helvetica', '', 16);
 		$pdf->SetY(108+$yy);
 		$pdf->Cell(105+$mxcor);
-		$pdf->Cell(30,0,array_sum($_POST["servicio$numfac"][1]),0,0,'R',FALSE);
+		$pdf->Cell(30,0,number_format($total,2,".",","),0,0,'R',FALSE);
 		
 		$fechap = explode('-', $_POST['fechalimite']);
 		$nuevafecha = "$fechap[2] de ".mesletras($fechap[1])." de $fechap[0]";
@@ -173,7 +174,7 @@
 		$pdf->SetFont('helvetica', '', 16);
 		$pdf->SetY(98+$yy);
 		$pdf->Cell(150+$mxcor);
-		$pdf->Cell(30,0,array_sum($_POST["servicio$numfac"][1]),0,0,'R',FALSE);
+		$pdf->Cell(30,0,number_format($total,2,".",","),0,0,'R',FALSE);
 		
 		$pdf->SetFont('helvetica', '', 9);
 		$pdf->SetY(117+$yy);
