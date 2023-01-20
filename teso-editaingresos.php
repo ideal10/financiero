@@ -113,8 +113,9 @@
 				if (tipo == 'S') {
 
 					var cuenta = document.getElementById('cuenta').value;
+					var ingresos2=document.getElementsByName('codigoFuentes[]');
 
-					if (cuenta != "") {
+					if (cuenta != "" && ingresos2.length > 0) {
 						Swal.fire({
 							icon: 'question',
 							title: 'Seguro que quieres guardar?',
@@ -137,21 +138,31 @@
 				}
 				else if (tipo == 'C') {
 
-					Swal.fire({
-						icon: 'question',
-						title: 'Seguro que quieres guardar?',
-						showDenyButton: true,
-						confirmButtonText: 'Guardar',
-						denyButtonText: 'Cancelar',
-						}).then((result) => {
-							if (result.isConfirmed) {
-								document.form2.oculto.value='2';
-								document.form2.submit();
-							} else if (result.isDenied) {
-								Swal.fire('Guardar cancelado', '', 'info')
+					ingresos2=document.getElementsByName('codigoFuentes[]');
+					dcuentas=document.getElementsByName('dcuentas[]');
+
+
+					if (ingresos2.length > 0 && dcuentas.length > 0) {
+
+						Swal.fire({
+							icon: 'question',
+							title: 'Seguro que quieres guardar?',
+							showDenyButton: true,
+							confirmButtonText: 'Guardar',
+							denyButtonText: 'Cancelar',
+							}).then((result) => {
+								if (result.isConfirmed) {
+									document.form2.oculto.value='2';
+									document.form2.submit();
+								} else if (result.isDenied) {
+									Swal.fire('Guardar cancelado', '', 'info')
+								}
 							}
-						}
-					)
+						)
+					}
+					else {
+						Swal.fire('Falta información', 'Debes tener cuenta presupuestal y fuente', 'info');
+					}
 				}
 			}
 		}
@@ -1555,12 +1566,12 @@
 							$sql="DELETE FROM tesoingresos_tipo WHERE cod_ingreso='$_POST[codigo]' AND vigencia='$vigusu'";
 							mysqli_query($linkbd, $sql);
 
-							$sqlr="DELETE FROM tesoingresos_det WHERE codigo ='$_POST[codigo]' AND vigencia='$vigusu' ";		
+							$sqlr="DELETE FROM tesoingresos_det WHERE codigo ='$_POST[codigo]'";		
 							mysqli_query($linkbd, $sqlr);
 
 							$_POST['valor']=100;
 
-							$sqlr="INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,cuenta_clasificadora,estado, vigencia)VALUES ('$_POST[codigo]','".$_POST['concecont']."','4', 'S', '".$_POST['valor']."', '".$_POST['cuenta']."','$cuentaClasificadora','S', '$vigusu')";
+							$sqlr="INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,cuenta_clasificadora,estado)VALUES ('$_POST[codigo]','".$_POST['concecont']."','4', 'S', '".$_POST['valor']."', '".$_POST['cuenta']."','$cuentaClasificadora','S')";
 							
 							if (!mysqli_query($linkbd, $sqlr))
 							{

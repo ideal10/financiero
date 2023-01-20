@@ -287,7 +287,7 @@
 							$filas=1;
 							while ($row =mysqli_fetch_row($resp)) 
 							{
-								$sqlr2="SELECT * FROM tesoingresos_det WHERE tesoingresos_det.estado='S' AND tesoingresos_det.codigo='$row[0]' AND tesoingresos_det.modulo=4 AND tesoingresos_det.vigencia='$vigusu'";
+								$sqlr2="SELECT * FROM tesoingresos_det WHERE tesoingresos_det.estado='S' AND tesoingresos_det.codigo='$row[0]' AND tesoingresos_det.modulo=4 AND tesoingresos_det.vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$row[0]')";
 								$resp2 = mysqli_query($linkbd, $sqlr2);
 								$row2 =mysqli_fetch_row($resp2);
 								$concep=$row2[2];

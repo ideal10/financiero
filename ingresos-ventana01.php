@@ -138,10 +138,13 @@
 
 							if ($row[2] == 'S') {
 								
-								$sqlDetalle = "SELECT cuentapres FROM tesoingresos_det WHERE codigo = '$row[0]'";
+								$sqlDetalle = "SELECT cuentapres FROM tesoingresos_det WHERE codigo = '$row[0]' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$row[0]')";
 								$rowDetalle = mysqli_fetch_row(mysqli_query($linkbd, $sqlDetalle));
 
-								if ($rowDetalle[0] == "") {
+								$sqlFuente = "SELECT tesoingresos_fuentes FROM tesoingresos_fuentes WHERE codigo = '$row[0]' AND estado = 'S'";
+								$rowFuente = mysqli_fetch_row(mysqli_query($linkbd, $sqlFuente));
+
+								if ($rowDetalle[0] == "" && $rowFuente[0] == "") {
 									$validacion = false;
 								}	
 								else {
@@ -161,10 +164,13 @@
 									}
 								}
 
-								if ($cont > 0) {
+								$sqlFuente = "SELECT tesoingresos_fuentes FROM tesoingresos_fuentes WHERE codigo = '$row[0]' AND estado = 'S'";
+								$rowFuente = mysqli_fetch_row(mysqli_query($linkbd, $sqlFuente));
+
+								if ($cont > 0 && $rowFuente[0] != "") {
 									$validacion = true;
 								}
-								else if ($cont == 0) {
+								else if ($cont == 0 && $rowFuente[0] == "") {
 									$validacion = false;
 								}
 							}
