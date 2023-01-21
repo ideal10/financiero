@@ -584,22 +584,6 @@
 			   	$_POST['codigo']=$row[0];
 
 				$_POST['tabgroup1']=1;
-			
-				unset($_POST['codigoFuentes']);
-				unset($_POST['nombreFuentes']);
-				$_POST['codigoFuentes']=array();
-				$_POST['nombreFuentes']=array();	
-				$cont = 0;
-
-				$sqlFuentes = "SELECT TF.fuente, FC.nombre FROM tesoingresos_fuentes AS TF INNER JOIN ccpet_fuentes_cuipo AS FC ON TF.fuente = FC.codigo_fuente WHERE TF.codigo = '$_GET[idr]' AND TF.estado = 'S'";
-				$resFuentes = mysqli_query($linkbd, $sqlFuentes);
-				while ($rowFuentes = mysqli_fetch_row($resFuentes)) {
-
-					$_POST['codigoFuentes'][$cont] = $rowFuentes[0];
-					$_POST['nombreFuentes'][$cont] = $rowFuentes[1];
-
-					$cont++;
-				}
 			}
 
 			if ($_POST['eliminaFuente'] != '') {
@@ -751,7 +735,21 @@
 				$cont=$cont+1; 
 				}
 				
+				unset($_POST['codigoFuentes']);
+				unset($_POST['nombreFuentes']);
+				$_POST['codigoFuentes']=array();
+				$_POST['nombreFuentes']=array();	
+				$cont = 0;
 
+				$sqlFuentes = "SELECT TF.fuente, FC.nombre FROM tesoingresos_fuentes AS TF INNER JOIN ccpet_fuentes_cuipo AS FC ON TF.fuente = FC.codigo_fuente WHERE TF.codigo = '$_GET[idr]' AND TF.estado = 'S'";
+				$resFuentes = mysqli_query($linkbd, $sqlFuentes);
+				while ($rowFuentes = mysqli_fetch_row($resFuentes)) {
+
+					$_POST['codigoFuentes'][$cont] = $rowFuentes[0];
+					$_POST['nombreFuentes'][$cont] = $rowFuentes[1];
+
+					$cont++;
+				}
 			}
 			
 			$sqln="SELECT * FROM tesoingresos WHERE codigo > '$_POST[codigo]' ORDER BY codigo ASC LIMIT 1";
