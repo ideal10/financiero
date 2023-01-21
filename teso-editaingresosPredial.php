@@ -555,7 +555,7 @@
 					$fila=mysqli_fetch_row($res);
 					$_POST['tipos'][]=$fila[0];
 					//echo $sql;
-					$sqlr1="SELECT * FROM conceptoscontables WHERE modulo='4' AND tipo='C' AND codigo ='$row[4]' ";
+					$sqlr1="SELECT * FROM conceptoscontables WHERE modulo='4' AND tipo='PR' AND codigo ='$row[4]' ";
 					//echo $sqlr1;
 					$resp1 = mysqli_query($linkbd, $sqlr1);
 					$row1 =mysqli_fetch_row($resp1);
@@ -803,7 +803,7 @@
 	  			<select name="concecont" id="concecont" style="width:100%;">
 				  	<option value="-1">Seleccione ....</option>
 						<?php
-					 		$sqlr="Select * from conceptoscontables where modulo='4' and tipo='C' order by codigo";
+					 		$sqlr="Select * from conceptoscontables where modulo='4' and tipo='PR' order by codigo";
 		 					$resp = mysqli_query($linkbd, $sqlr);
 							while ($row =mysqli_fetch_row($resp))
 							{
@@ -974,7 +974,7 @@
 		  		<select name="concecont" id="concecont" style="width:62%;">
 				  	<option value="-1">Seleccione ....</option>
 						<?php
-					 		$sqlr="SELECT * FROM conceptoscontables WHERE modulo='4' AND tipo='C' ORDER BY codigo";
+					 		$sqlr="SELECT * FROM conceptoscontables WHERE modulo='4' AND tipo='PR' ORDER BY codigo";
 		 					$resp = mysqli_query($linkbd, $sqlr);
 							while ($row =mysqli_fetch_row($resp)) 
 							{

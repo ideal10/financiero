@@ -593,7 +593,7 @@
 		  			<select name="concecont" id="concecont" style="width:62%;" >
 					  	<option value="-1">Seleccione ....</option>
 						<?php
-						 	$sqlr="Select * from conceptoscontables  where modulo='4' and tipo='C' order by codigo";
+						 	$sqlr="Select * from conceptoscontables  where modulo='4' and tipo='PR' order by codigo";
 				 			$resp = mysqli_query($linkbd, $sqlr);
 							while ($row =mysqli_fetch_row($resp)) 
 							{
