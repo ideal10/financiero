@@ -284,8 +284,8 @@
 	</table>
 
 	<?php
-	$vigencia=date(Y);
-	$linkbd=conectar_v7();
+	$vigencia=date('Y');
+	
 	$vigusu=vigencia_usuarios($_SESSION['cedulausu']); 
 	$bienesTransportables = '';
 	$servicios = '';
@@ -302,15 +302,19 @@
 		$_POST['precio']=0;	
 		$sqlr="SELECT codigo FROM tesoingresos_predial WHERE codigo NOT REGEXP  '^[a-z]' ORDER BY codigo DESC";
 		$res=mysqli_query($linkbd, $sqlr);
-		while($row=mysqli_fetch_row($res))
-		{
-			$numIngreso[]=$row[0];
+		$tam = mysqli_num_rows($res);
+		if($tam > 0){
+			while($row=mysqli_fetch_row($res))
+			{
+				$numIngreso[]=$row[0];
+			}
+			$_POST['codigo']=max($numIngreso)+1;
+			if(strlen($_POST['codigo'])==1)
+			{
+			   $_POST['codigo']='0'.$_POST['codigo'];
+			}	
 		}
-		$_POST['codigo']=max($numIngreso)+1;
-		if(strlen($_POST['codigo'])==1)
-		{
-		   $_POST['codigo']='0'.$_POST['codigo'];
-		}	 
+		 
 	}
 
 
@@ -443,7 +447,7 @@
 				<select name="concecont" id="concecont" style="width:45%;" >
 					<option value="-1">Seleccione ....</option>
 					<?php
-					$sqlr="Select * from conceptoscontables  where modulo='4' and tipo='C' order by codigo";
+					$sqlr="Select * from conceptoscontables  where modulo='4' and tipo='PR' order by codigo";
 					$resp = mysqli_query($linkbd, $sqlr);
 					while ($row =mysqli_fetch_row($resp)) 
 					{
@@ -842,7 +846,6 @@
 			$oculto=$_POST['oculto'];
 			if($_POST['oculto']=='2')
 			{
-				$linkbd=conectar_v7();
 				if ($_POST['nombre']!="")
 				{
 				 	$nr="1";

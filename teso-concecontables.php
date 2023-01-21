@@ -106,7 +106,7 @@
 							<ol id="lista2">
 								<li onclick="location.href='teso-buscaconcecongastosban.php'" style="cursor:pointer;">Parametros Contables Ingresos / Gastos Bancario</li>
 								<li onclick="location.href='teso-buscaconcecontablescausa.php'" style="cursor:pointer;">Parametros Contables Ingresos</li>
-								<li onclick="location.href='teso-buscaconcecontablespredial.php'" style="cursor:pointer;">Parametros Contables Prescripciones Predial</li>
+								<li onclick="location.href='teso-buscaconcecontablespredial.php'" style="cursor:pointer;">Parametros Contables Gesti&oacute;n Predial</li>
 								<li onclick="location.href='teso-buscaconcecontablesanticipo.php'" style="cursor:pointer;">Parametros Anticipo</li>
 								<li onclick="location.href='teso-buscaconceretencion.php'" style="cursor:pointer;">Parametros Retencion Causacion DB</li>
 								<li onclick="location.href='teso-buscaconceretencioningresos.php'" style="cursor:pointer;">Parametros Retencion Ingresos CR</li>
