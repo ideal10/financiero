@@ -112,9 +112,8 @@
 				if (tipo == 'S') {
 
 					var cuenta = document.getElementById('cuenta').value;
-					var ingresos2=document.getElementsByName('codigoFuentes[]');
 
-					if (cuenta != "" && ingresos2.length > 0) {
+					if (cuenta != "") {
 						Swal.fire({
 							icon: 'question',
 							title: 'Seguro que quieres guardar?',
@@ -136,12 +135,10 @@
 					}
 				}
 				else if (tipo == 'C') {
-
-					ingresos2=document.getElementsByName('codigoFuentes[]');
 					dcuentas=document.getElementsByName('dcuentas[]');
 
 
-					if (ingresos2.length > 0 && dcuentas.length > 0) {
+					if (dcuentas.length > 0) {
 
 						Swal.fire({
 							icon: 'question',
@@ -608,6 +605,7 @@
 				unset($_POST['dncuentas']);
 				unset($_POST['dconceptos']);	 		 		 		 		 
 				unset($_POST['dnconceptos']);	
+				unset($_POST['dfuentes']);	
 				unset($_POST['dvalores']);
 				unset($_POST['cuin']); 		 		 		 		 		 	
 				unset($_POST['ncuin']);
@@ -616,7 +614,8 @@
 				$_POST['dcuentas']=array();	
 				$_POST['dncuentas']=array();	
 				$_POST['dconceptos']=array();		 		 		 		 		 
-				$_POST['dnconceptos']=array();		 		 		 		 		 		 
+				$_POST['dnconceptos']=array();	
+				$_POST['dfuentes']=array();	 		 
 				$_POST['dvalores']=array();
 				$_POST['cuin'] = array();
 				$_POST['ncuin'] = array();
@@ -638,7 +637,7 @@
 				$resp = mysqli_query($linkbd, $sqlr);
 				while ($row =mysqli_fetch_row($resp)){	
 					
-					$sqlr1="SELECT * FROM conceptoscontables WHERE modulo='4' AND tipo='PR' AND codigo ='$row[4]' ";
+					$sqlr1="SELECT * FROM conceptoscontables WHERE modulo='4' AND tipo='C' AND codigo ='$row[4]' ";
 					$resp1 = mysqli_query($linkbd, $sqlr1);
 					$row1 =mysqli_fetch_row($resp1);
 
@@ -646,6 +645,7 @@
 						$_POST['dcuentas'][$cont]=$row[2];
 						$_POST['dncuentas'][$cont]=buscaNombreCuentaCCPET($row[2], 1);
 						$_POST['dvalores'][$cont]=$row[3];	
+						$_POST['dfuentes'][$cont]=$row[6];	
 						$_POST['dnconceptos'][$cont]=$row1[0]." ".$row1[1];
 						$_POST['dconceptos'][$cont]=$row1[0];
 						$_POST['cuentaClasificadora'][$cont] = $row[5];
@@ -655,9 +655,16 @@
 					{
 						$_POST['cuenta']=$row[2];
 						$_POST['ncuenta']=buscaNombreCuentaCCPET($row[2], 1);
-						$_POST['valor']=$row[3];			 
+						$_POST['valor']=$row[3];		
+						$_POST['fuente']=$row[6];	 
 						$_POST['concecont']=$row[4];
 						$clasificadorEncontrado = $row[5];
+
+						$sqlFuentes = "SELECT FC.nombre FROM ccpet_fuentes_cuipo AS FC WHERE FC.codigo_fuente = '$row[6]'";
+						$resFuentes = mysqli_query($linkbd, $sqlFuentes);
+						$rowFuentes = mysqli_fetch_row($resFuentes);
+
+						$_POST['nfuente'] = $rowFuentes[0];
 
 						if($row[2] != '')
 						{
@@ -700,23 +707,7 @@
 						}
 					}
 				$cont=$cont+1; 
-				}
-				
-				unset($_POST['codigoFuentes']);
-				unset($_POST['nombreFuentes']);
-				$_POST['codigoFuentes']=array();
-				$_POST['nombreFuentes']=array();	
-				$cont = 0;
-
-				$sqlFuentes = "SELECT TF.fuente, FC.nombre FROM tesoingresos_predial_fuentes AS TF INNER JOIN ccpet_fuentes_cuipo AS FC ON TF.fuente = FC.codigo_fuente WHERE TF.codigo = '$_GET[idr]' AND TF.estado = 'S'";
-				$resFuentes = mysqli_query($linkbd, $sqlFuentes);
-				while ($rowFuentes = mysqli_fetch_row($resFuentes)) {
-
-					$_POST['codigoFuentes'][$cont] = $rowFuentes[0];
-					$_POST['nombreFuentes'][$cont] = $rowFuentes[1];
-
-					$cont++;
-				}
+				}		
 			}
 			
 			$sqln="SELECT * FROM tesoingresos_predial WHERE codigo > '$_POST[codigo]' ORDER BY codigo ASC LIMIT 1";
@@ -1067,6 +1058,23 @@
 													$_POST['nfuente'] = buscaNombreFuenteCCPET($rowFuente[0]);	
 												}
 											}
+											if ($_POST['cuenta'] != '') {
+										?>
+										
+												<tr>
+													<td class="textoNewR" style="width:10%">
+														<label class="labelR">Fuente:</label>
+													</td>
+													<td style="width: 15%;">
+														<input type="text" id="fuente" name="fuente" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['fuente']?>" autocomplete="off">
+														
+														<a title="Fuentes presupuestales" onClick="despliegamodal7('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
+
+														<input type="text" name="nfuente" id="nfuente" style="width:33%" value="<?php echo $_POST['nfuente']?>"  readonly>
+													</td>
+												</tr>
+										<?php
+											}
 										?>
 
 										<tr>		  
@@ -1225,6 +1233,24 @@
 											{
 												$cuentaClasificadora = '';
 											}
+
+											if ($_POST['cuenta'] != '') {
+												
+										?>
+											<tr>	
+												<td class="textoNewR" style="width:10%">
+													<label class="labelR">Fuente:</label>
+												</td>
+												<td style="width: 15%;">
+													<input type="text" id="fuente" name="fuente" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['fuente']?>" autocomplete="off">
+													
+													<a title="Fuentes presupuestales" onClick="despliegamodal7('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
+
+													<input type="text" name="nfuente" id="nfuente" style="width:33%" value="<?php echo $_POST['nfuente']?>"  readonly>
+												</td>
+											</tr>
+										<?php 
+											}
 										?>
 										<tr>
 											<td class="textoNewR" style="width:10%">
@@ -1273,6 +1299,7 @@
 												<td class="titulos2" style="width:25%">Nombre Cuenta</td>
 												<td class="titulos2" style="width:30%">Concepto</td>
 												<td class="titulos2" style="width:20%">Cuenta Clasificadora</td>
+												<td class="titulos2" style="width:8%">Fuente</td>
 												<td class="titulos2" style="width:6%">Porcentaje</td>
 												<td class="titulos2" style="width:5%"><center>
 													<img src="imagenes/del.png" >
@@ -1297,14 +1324,16 @@
 													unset($_POST['dcuentas'][$posi]);
 													unset($_POST['dncuentas'][$posi]);
 													unset($_POST['dconceptos'][$posi]);	 		 		 		 		 
-													unset($_POST['dnconceptos'][$posi]);	 		 		 		 		 		 
+													unset($_POST['dnconceptos'][$posi]);	 	
+													unset($_POST['dfuentes'][$posi]);	 		 		 		 		 		 
 													unset($_POST['dvalores'][$posi]);
 													unset($_POST['cuentaClasificadora'][$posi]); 		 		 		 		 		 	
 													
 													$_POST['dcuentas']= array_values($_POST['dcuentas']); 
 													$_POST['dncuentas']= array_values($_POST['dncuentas']); 		 		 
 													$_POST['dconceptos']= array_values($_POST['dconceptos']); 
-													$_POST['dnconceptos']= array_values($_POST['dnconceptos']); 		 
+													$_POST['dnconceptos']= array_values($_POST['dnconceptos']); 	
+													$_POST['dfuentes']= array_values($_POST['dfuentes']); 		 
 													$_POST['dvalores']= array_values($_POST['dvalores']);
 													$_POST['cuentaClasificadora'] = array_values($_POST['cuentaClasificadora']);
 													
@@ -1320,6 +1349,7 @@
 													$_POST['cuentaClasificadora'][] = $cuentaClasificadora;
 													$_POST['dconceptos'][]=$_POST['concecont'];		 
 													$_POST['dnconceptos'][]=$_POST['concecontnom'];		 		 
+													$_POST['dfuentes'][]=$_POST['fuente'];		 		 
 													$_POST['dvalores'][]=$_POST['valor'];	
 
 													$_POST['dvalores'][]=$_POST['valor'];	
@@ -1390,6 +1420,10 @@
 																<input name='cuentaClasificadora[]' value='".$_POST['cuentaClasificadora'][$x]."' type='text' style='width:100%' onDblClick='despliegamodalClasificadores(\"visible\",$x,$numeroclasificador2)' readonly>
 															</td>
 
+															<td class='saludo2' style='width:8%'>
+																<input name='dfuentes[]' value='".$_POST['dfuentes'][$x]."' type='text' style='width:100%' onDblClick='despliegamodalClasificadores(\"visible\",$x,$numeroclasificador2)' readonly>
+															</td>
+
 															<td class='saludo2'>
 																<input name='dvalores[]' value='".$_POST['dvalores'][$x]."' type='text' style='width:70%' onDblClick='llamarventanacred(this,$x)' readonly>%
 															</td>
@@ -1413,102 +1447,6 @@
 							?>
 						</div>
 				</div>
-
-				<div class="tab">
-					<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?>/>
-					<label id="clabel" for="tab-2">Fuentes</label>
-					<div class="content" style="overflow:hidden;">
-						<table class="inicio ancho">
-							<tr>
-								<td class="titulos" colspan="12">.: Agregar Fuentes</td>
-								<td class="cerrar" style="width:7%"><a href="teso-principal.php">Cerrar</a></td>
-							</tr>
-							
-							<tr>
-								<td class="textoNewR" style="width:10%">
-									<label class="labelR">Fuente:</label>
-								</td>
-								<td style="width: 15%;">
-									<input type="text" id="fuente" name="fuente" style="width:80%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['fuente']?>" autocomplete="off">
-									
-									<a title="Fuentes presupuestales" onClick="despliegamodal7('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
-								</td>
-
-								<td colspan="4">
-									<input type="text" name="nfuente" id="nfuente" style="width:100%;" value="<?php echo $_POST['nfuente']?>"  readonly>
-									<input type="hidden" name="agregaFuente" id="agregaFuente" value="0">
-								</td>
-
-								<td>
-									<em class="botonflechaverde" onclick="agregaFuente()">Agregar fuente</em>
-								</td>
-							</tr>
-						</table>
-
-						<table class="inicio ancho">
-							<tr>
-								<td class="titulos" colspan="6">Fuentes: </td>
-							</tr>
-							<tr>
-								<td class="titulos2" style="text-align: center; width: 20%;">Código fuente</td>
-								<td class="titulos2" style="text-align: center;">Nombre fuente</td>	
-								<td class="titulos2" style="text-align: center;">
-									Eliminar
-									<input type='hidden' name='eliminaFuente' id='eliminaFuente'>
-								</td>
-							</tr>
-
-							<?php 
-
-								if ($_POST['agregaFuente'] == 1) {
-											
-									$validacion = 0;
-
-									for ($i=0; $i < count($_POST['codigoFuentes']); $i++) { 
-										
-										if ($_POST['codigoFuentes'][$i] == $_POST['fuente']) {
-											$validacion++;
-										}			
-									}
-
-									if ($validacion == 0) {
-										$_POST['codigoFuentes'][]=$_POST['fuente'];
-										$_POST['nombreFuentes'][]=$_POST['nfuente'];
-										$_POST['fuente'] = "";
-										$_POST['nfuente'] = "";
-									}
-									else {
-										echo "
-											<script>
-												Swal.fire({
-													icon: 'error',
-													title: 'Código repetido'
-												})
-											</script>
-										";
-									}
-								}
-
-								for ($x=0;$x< count($_POST['codigoFuentes']);$x++)
-								{
-									echo "
-									<tr>
-										<td class='saludo2'>
-											<input name='codigoFuentes[]' value='".$_POST['codigoFuentes'][$x]."' type='text' readonly style='width: 100%; text-align: center;'>
-										</td>
-										<td class='saludo2'>
-											<input name='nombreFuentes[]' value='".$_POST['nombreFuentes'][$x]."' type='text' readonly style='width: 100%;'>
-										</td>
-										<td class='saludo2' style='text-align: center;'>
-											<a onclick='eliminarFuente($x)'>
-											<img src='imagenes/del.png'></a>
-										</td>
-									</tr>";
-								}
-							?>
-						</table>
-					</div>
-				</div>
 			</div>
 							
 		
@@ -1525,7 +1463,6 @@
 
 				if($_POST['oculto']=='2')
 				{
-					echo "Hello there";
 					
 					if($_POST['terceros']!="")
 					{
@@ -1563,7 +1500,7 @@
 
 							$_POST['valor']=100;
 
-							$sqlr="INSERT INTO tesoingresos_predial_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,cuenta_clasificadora,estado)VALUES ('$_POST[codigo]','".$_POST['concecont']."','4', 'S', '".$_POST['valor']."', '".$_POST['cuenta']."','$cuentaClasificadora','S')";
+							$sqlr="INSERT INTO tesoingresos_predial_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,cuenta_clasificadora,estado,fuente)VALUES ('$_POST[codigo]','".$_POST['concecont']."','4', 'S', '".$_POST['valor']."', '".$_POST['cuenta']."','$cuentaClasificadora','S','$_POST[fuente]')";
 							
 							if (!mysqli_query($linkbd, $sqlr))
 							{
@@ -1577,16 +1514,7 @@
 									";
 							}
 							else
-							{
-								$sql = "UPDATE tesoingresos_predial_fuentes SET estado='N' WHERE codigo = '$_POST[codigo]'";
-								mysqli_query($linkbd, $sql);
-
-								for ($x=0;$x< count($_POST['codigoFuentes']);$x++) {
-
-									$sqlr = "INSERT INTO tesoingresos_predial_fuentes (codigo, fuente, estado) VALUES ('$_POST[codigo]', '".$_POST['codigoFuentes'][$x]."', 'S')";
-									mysqli_query($linkbd, $sqlr);
-								}	
-								
+							{					
 								echo "
 									<script>
 										despliegamodalm('visible','1','Se ha actualizado con exito');
@@ -1615,7 +1543,7 @@
 								for($x=0;$x<count($_POST['dcuentas']);$x++)
 								{
 									
-									$sqlr="INSERT INTO tesoingresos_predial_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,estado,vigencia, cuenta_clasificadora)VALUES ('$_POST[codigo]','".$_POST['dconceptos'][$x]."','4', 'C', '".$_POST['dvalores'][$x]."', '".$_POST['dcuentas'][$x]."','S', '$vigusu', '".$_POST['cuentaClasificadora'][$x]."' )";
+									$sqlr="INSERT INTO tesoingresos_predial_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,estado,vigencia, cuenta_clasificadora,fuente)VALUES ('$_POST[codigo]','".$_POST['dconceptos'][$x]."','4', 'C', '".$_POST['dvalores'][$x]."', '".$_POST['dcuentas'][$x]."','S', '$vigusu', '".$_POST['cuentaClasificadora'][$x]."','".$_POST['dfuentes'][$x]."' )";
 									echo $sqlr;
 									if (!mysqli_query($linkbd, $sqlr))
 									{
@@ -1631,16 +1559,6 @@
 										
 									
 								}
-
-								$sql = "UPDATE tesoingresos_predial_fuentes SET estado='N' WHERE codigo = '$_POST[codigo]'";
-								mysqli_query($linkbd, $sql);
-
-								for ($x=0;$x< count($_POST['codigoFuentes']);$x++) {
-
-									$sqlr = "INSERT INTO tesoingresos_predial_fuentes (codigo, fuente, estado) VALUES ('$_POST[codigo]', '".$_POST['codigoFuentes'][$x]."', 'S')";
-									mysqli_query($linkbd, $sqlr);
-								}	
-								
 								echo "
 									<script>
 											despliegamodalm('visible','1','Se ha actualizado con exito');
