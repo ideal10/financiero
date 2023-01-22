@@ -268,6 +268,7 @@
 					$_POST['dcoding'] = array(); 		 
 					$_POST['dncoding'] = array(); 		 
 					$_POST['dvalores'] = array(); 
+					$_POST['dfuente'] = array();
 
 					$sqlrComprobarExist = "SELECT * FROM tesorecaudotransferencia WHERE idcomp = '".$_POST['idrecaudo']."' AND estado = 'S'";
 					$resComprobarExist = mysqli_query($linkbd, $sqlrComprobarExist);
@@ -286,7 +287,8 @@
 						{
 							$_POST['dcoding'][] = $row[2];	
 							$_POST['dncoding'][] = buscaingreso($row[2]);			 
-							$_POST['dvalores'][] = $row[3];			
+							$_POST['dvalores'][] = $row[3];		
+							$_POST['dfuente'][] = $row[5];	
 						}
 
 						$sqlr = "SELECT DISTINCT * FROM tesorecaudotransferencialiquidar WHERE id_recaudo = '".$_POST['idrecaudo']."'";	
@@ -748,10 +750,8 @@
 												if($_POST['presupuesto'] == "1")
 												{
 													//****creacion documento presupuesto ingresos
-														
-													$fuenteIngreso = consularFuenteIngresos($rowi[1], $_POST['vigencia']);
 
-													$sqlr = "INSERT INTO pptoingtranppto (cuenta, idrecibo, valor, fuente, vigencia) VALUES ('$rowi[1]', ".$_POST['idcomp'].", $vi, '$fuenteIngreso', ".$_POST['vigencia'].")";
+													$sqlr = "INSERT INTO pptoingtranppto (cuenta, idrecibo, valor, fuente, vigencia) VALUES ('$rowi[1]', ".$_POST['idcomp'].", $vi, '".$_POST['dfuente'][$x]."', ".$_POST['vigencia'].")";
 													mysqli_query($linkbd, $sqlr);
 												}
 												
@@ -772,9 +772,7 @@
 												{
 													//****creacion documento presupuesto ingresos
 
-													$fuenteIngreso = consularFuenteIngresos($rowi[1], $_POST['vigencia']);
-
-													$sqlr = "INSERT INTO pptoingtranppto (cuenta, idrecibo, valor, fuente, vigencia) VALUES ('$rowi[1]', ".$_POST['idcomp'].", $vi, $fuenteIngreso, ".$_POST['vigencia'].")";
+													$sqlr = "INSERT INTO pptoingtranppto (cuenta, idrecibo, valor, fuente, vigencia) VALUES ('$rowi[1]', ".$_POST['idcomp'].", $vi, '".$_POST['dfuente'][$x]."', ".$_POST['vigencia'].")";
 
 													mysqli_query($linkbd, $sqlr);
 												}
