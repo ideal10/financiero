@@ -637,7 +637,7 @@
 				$resp = mysqli_query($linkbd, $sqlr);
 				while ($row =mysqli_fetch_row($resp)){	
 					
-					$sqlr1="SELECT * FROM conceptoscontables WHERE modulo='4' AND tipo='C' AND codigo ='$row[4]' ";
+					$sqlr1="SELECT * FROM conceptoscontables WHERE modulo='4' AND tipo='PR' AND codigo ='$row[4]' ";
 					$resp1 = mysqli_query($linkbd, $sqlr1);
 					$row1 =mysqli_fetch_row($resp1);
 
