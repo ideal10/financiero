@@ -164,7 +164,7 @@
 									}
 								}
 
-								$sqlFuente = "SELECT tesoingresos_fuentes FROM tesoingresos_fuentes WHERE codigo = '$row[0]' AND estado = 'S'";
+								$sqlFuente = "SELECT fuente FROM tesoingresos_fuentes WHERE codigo = '$row[0]' AND estado = 'S'";
 								$rowFuente = mysqli_fetch_row(mysqli_query($linkbd, $sqlFuente));
 
 								if ($cont > 0 && $rowFuente[0] != "") {
