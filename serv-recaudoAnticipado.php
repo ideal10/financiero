@@ -217,7 +217,7 @@
 					$subsidios = 0;
 					$porcentaje = 0;
 					$total = 0;
-					$año = date('Y');
+					$año = '2022';
 
 					//consulto estrato
 					$sqlCliente = "SELECT id_estrato FROM srvclientes WHERE id = '$_POST[cliente]'";
