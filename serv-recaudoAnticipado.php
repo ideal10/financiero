@@ -224,7 +224,7 @@
 					$resCliente = mysqli_query($linkbd,$sqlCliente);
 					$rowCliente = mysqli_fetch_row($resCliente);
 
-					$vigencia = date('Y');
+					$vigencia = '2022';
 
 					//consulta servicios asignados
 					$sqlServicios = "SELECT id_servicio FROM srvasignacion_servicio WHERE id_clientes = '$_POST[cliente]'";
