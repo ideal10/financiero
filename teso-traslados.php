@@ -270,7 +270,7 @@
 										}
 									}
 								}else{
-									$linkmulti = conectar_Multi($_POST['baseext']);
+									$linkmulti = conectar_Multi($_POST['baseext'],'');
 									$linkmulti -> set_charset("utf8");
 									$sqlr = "SELECT * FROM centrocosto WHERE estado = 'S'";
 									$res = mysqli_query($linkmulti,$sqlr);
@@ -331,7 +331,7 @@
 										}
 									}
 								}else{
-									$linkmulti = conectar_Multi($_POST['baseext']);
+									$linkmulti = conectar_Multi($_POST['baseext'],'');
 									$linkmulti -> set_charset("utf8");
 									$sqlr="
 									SELECT T1.estado, T1.cuenta, T1.ncuentaban, T1.tipo, T2.razonsocial, T1.tercero
@@ -565,7 +565,7 @@
 					if($bloq >= 1){
 						$sqlr = "select count(*) from tesotraslados_cab where id_consignacion = '".$_POST['idcomp']."'";
 						$res = mysqli_query($linkbd,$sqlr);
-						while($r = mysql_fetch_row($res)){
+						while($r = mysqli_fetch_row($res)){
 							$numerorecaudos = $r[0];
 						}
 						if($numerorecaudos == 0){
@@ -614,7 +614,7 @@
 									}
 								}
 							}else{
-								$linkmulti = conectar_Multi($_POST['baseext']);
+								$linkmulti = conectar_Multi($_POST['baseext'],'');
 								$linkmulti -> set_charset("utf8");
 								$consecsal = selconsecutivomulti('tesotraslados_cab','id_consignacion',$_POST['baseext']);
 								$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$consecsal','10', '$fechaf', '".$_POST['concepto']."', '0', '".$_POST['totalc']."', '".$_POST['totalc']."', '0', '1')";
@@ -623,7 +623,7 @@
 								
 								$sqlr = "SELECT MAX(id_consignacion) FROM tesotraslados_cab";
 								$resmul = mysqli_query($linkmulti,$sqlr);
-								$rowmul = mysql_fetch_row($resmul);
+								$rowmul = mysqli_fetch_row($resmul);
 								$idmax = (INT)$rowmul[0] + 1;
 
 								$sqlr = "INSERT INTO tesotraslados_cab (id_comp, fecha, vigencia, estado, concepto, origen) VALUES ('$idcompsal', '$fechaf', '".$_POST['vigencia']."', 'S', '".$_POST['concepto']."','".$_POST['dorigen']."')";
