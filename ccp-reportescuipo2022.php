@@ -347,15 +347,15 @@
 								mysqli_query($linkbd,$sqlr);
 							}
 							if($_POST['tipodepago'] == '1'){
-								$sqlredglobal ="SELECT codigo, base, nombre, tipo FROM redglobal WHERE tipo = 'IN'  ORDER BY id ASC";
+								$sqlredglobal ="SELECT codigo, base, nombre, tipo, usuario FROM redglobal WHERE tipo = 'IN'  ORDER BY id ASC";
 							}
 							else{
-								$sqlredglobal ="SELECT codigo, base, nombre, tipo FROM redglobal WHERE unirreporte = 'S' ORDER BY id ASC";
+								$sqlredglobal ="SELECT codigo, base, nombre, tipo, usuario FROM redglobal WHERE unirreporte = 'S' ORDER BY id ASC";
 							}
 							$resredglobal = mysqli_query($linkbd,$sqlredglobal);
 							while ($rowredglobal = mysqli_fetch_row($resredglobal)){
 								$numid = $c = 0;
-								$linkmulti = conectar_Multi($rowredglobal[1]);
+								$linkmulti = conectar_Multi($rowredglobal[1],$rowredglobal[4]);
 								$linkmulti -> set_charset("utf8");
 								$maxVersion = ultimaVersionIngresosCCPETmulti($rowredglobal[1]);
 								$sqlcta ="SELECT codigo, nombre FROM cuentasingresosccpet WHERE municipio = '1' AND version = '$maxVersion' AND tipo = 'C' AND codigo <> '1.2.10.01' ORDER BY id ASC";
@@ -507,15 +507,15 @@
 								mysqli_query($linkbd,$sqlr);
 							}
 							if($_POST['tipodepago'] == '1'){
-								$sqlredglobal ="SELECT codigo, base, nombre, tipo FROM redglobal WHERE tipo = 'IN'  ORDER BY id ASC";
+								$sqlredglobal ="SELECT codigo, base, nombre, tipo, usuario FROM redglobal WHERE tipo = 'IN'  ORDER BY id ASC";
 							}
 							else{
-								$sqlredglobal ="SELECT codigo, base, nombre, tipo FROM redglobal WHERE unirreporte = 'S' ORDER BY id ASC";
+								$sqlredglobal ="SELECT codigo, base, nombre, tipo, usuario FROM redglobal WHERE unirreporte = 'S' ORDER BY id ASC";
 							}
 							$resredglobal = mysqli_query($linkbd,$sqlredglobal);
 							while ($rowredglobal = mysqli_fetch_row($resredglobal)){
 								$numid = $c = 0;
-								$linkmulti = conectar_Multi($rowredglobal[1]);
+								$linkmulti = conectar_Multi($rowredglobal[1],$rowredglobal[4]);
 								$linkmulti -> set_charset("utf8");
 								$maxVersion = ultimaVersionIngresosCCPETmulti($rowredglobal[1]);
 								$sqlcta = "SELECT codigo, nombre FROM cuentasingresosccpet WHERE municipio = 1 AND version = '$maxVersion' AND tipo = 'C' ORDER BY id ASC";
@@ -1505,13 +1505,13 @@
 								mysqli_query($linkbd,$sqlr);
 							}
 							
-							$sqlredglobal ="SELECT codigo, base, nombre, tipo FROM redglobal ORDER BY id ASC";
+							$sqlredglobal ="SELECT codigo, base, nombre, tipo, usuario FROM redglobal ORDER BY id ASC";
 							$resredglobal = mysqli_query($linkbd,$sqlredglobal);
 							while ($rowredglobal = mysqli_fetch_row($resredglobal)){
 								$c = $numid = 0;
 								echo"
 								<script>document.getElementById('titulogento').innerHTML='.: C. PROGRAMACI&Oacute;N DE GASTOS: $rowredglobal[2]';</script>";
-								$linkmulti = conectar_Multi($rowredglobal[1]);
+								$linkmulti = conectar_Multi($rowredglobal[1],$rowredglobal[4]);
 								$linkmulti -> set_charset("utf8");
 								$maxVersion = ultimaVersionGastosCCPETmulti($rowredglobal[1]);
 								$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE version = '$maxVersion' AND municipio = '1' AND tipo = 'C' ORDER BY id ASC";
@@ -1900,13 +1900,13 @@
 								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), programatico varchar(50), bpin varchar(20), cpc varchar(100), fuente varchar(20), situacionfondo varchar(1), politicapublica varchar(10), tercerochip varchar(10), compromisos double, obligaciones double, pagos double, tipotabla varchar(100), fuente2 varchar(20), cpc2 varchar(100), programatico2 varchar(50), numrp varchar(10)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
 								mysqli_query($linkbd,$sqlr);
 							}
-							$sqlredglobal ="SELECT codigo, base, nombre, tipo FROM redglobal ORDER BY id ASC";
+							$sqlredglobal ="SELECT codigo, base, nombre, tipo, usuario FROM redglobal ORDER BY id ASC";
 							$resredglobal = mysqli_query($linkbd,$sqlredglobal);
 							while ($rowredglobal = mysqli_fetch_row($resredglobal)){
 								$c = $numid = 0;
 								echo"
 								<script>document.getElementById('titulogento').innerHTML='.: C. EJECUCI&Oacute;N DE GASTOS: $rowredglobal[2]';</script>";
-								$linkmulti = conectar_Multi($rowredglobal[1]);
+								$linkmulti = conectar_Multi($rowredglobal[1],$rowredglobal[4]);
 								$linkmulti -> set_charset("utf8");
 								$maxVersion = ultimaVersionGastosCCPETmulti($rowredglobal[1]);
 								$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE version = '$maxVersion' AND municipio=1 AND tipo = 'C' ORDER BY id ASC";
