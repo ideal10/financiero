@@ -128,22 +128,16 @@
 		{
 			var codigo = document.getElementById('codigo').value;
 			var nombreIngreso = document.getElementById('nombre').value;
-			var precioVenta = document.getElementById('precio').value;
 			var tipo = document.getElementById('tipo').value;
-			var tipoIngreso = document.getElementById('regalias').value;
 
-			if(document.getElementById('destinoIng')){
-				terceros = true;
-			}else{
-				terceros = false;
-			}
-
-			if (codigo != '' && nombreIngreso != '' && precioVenta != '' && tipoIngreso != '') {
+			if (codigo != '' && nombreIngreso != '') {
 				
-				if (terceros == true) {
-					var destino = document.getElementById('destinoIng').value;
+				if (tipo == 'C') {
 					
-					if (destino != "") {
+					dcuentas=document.getElementsByName('dcuentas[]');
+
+					if (dcuentas.length > 0) {
+
 						Swal.fire({
 							icon: 'question',
 							title: 'Seguro que quieres guardar?',
@@ -161,64 +155,10 @@
 						)
 					}
 					else {
-						Swal.fire('Falta información', 'Debes seleccionar un destino', 'info');
+						Swal.fire('Falta información', 'Debes tener cuenta presupuestal y fuente', 'info');
+
 					}
-				}	
-				else {
-
-					if (tipo == 'S') {
-
-						var cuenta = document.getElementById('cuenta').value;
-						
-						if (cuenta != "") {
-							Swal.fire({
-								icon: 'question',
-								title: 'Seguro que quieres guardar?',
-								showDenyButton: true,
-								confirmButtonText: 'Guardar',
-								denyButtonText: 'Cancelar',
-								}).then((result) => {
-									if (result.isConfirmed) {
-										document.form2.oculto.value='2';
-										document.form2.submit();
-									} else if (result.isDenied) {
-										Swal.fire('Guardar cancelado', '', 'info')
-									}
-								}
-							)
-						}
-						else {
-							Swal.fire('Falta información', 'Debes tener cuenta presupuestal y fuente', 'info');
-						}
-					}
-					else if (tipo == 'C') {
-						
-						dcuentas=document.getElementsByName('dcuentas[]');
-
-						if (dcuentas.length > 0) {
-
-							Swal.fire({
-								icon: 'question',
-								title: 'Seguro que quieres guardar?',
-								showDenyButton: true,
-								confirmButtonText: 'Guardar',
-								denyButtonText: 'Cancelar',
-								}).then((result) => {
-									if (result.isConfirmed) {
-										document.form2.oculto.value='2';
-										document.form2.submit();
-									} else if (result.isDenied) {
-										Swal.fire('Guardar cancelado', '', 'info')
-									}
-								}
-							)
-						}
-						else {
-							Swal.fire('Falta información', 'Debes tener cuenta presupuestal y fuente', 'info');
-
-						}
-						
-					}
+					
 				}
 			}
 			else {
@@ -377,8 +317,7 @@
 		{
 			$fec=date("d/m/Y");
 			$_POST['fecha']=$fec; 	
-			$_POST['tipo']='S';
-			$_POST['tabgroup1']=1;
+			$_POST['tipo']='C';
 			$_POST['valoradicion']=0;
 			$_POST['valorreduccion']=0;
 			$_POST['valortraslados']=0;		 		  			 
@@ -396,49 +335,6 @@
 
 		if ($_POST['oculto'] == '6' && $_POST['terceros'] == 'on') {
 			$_POST['terceros']=1;
-		}
-
-		if ($_POST['agregaFuente'] == 1) {
-			
-			$validacion = 0;
-
-			for ($i=0; $i < count($_POST['codigoFuentes']); $i++) { 
-				
-				if ($_POST['codigoFuentes'][$i] == $_POST['fuente']) {
-					$validacion++;
-				}			
-			}
-
-			if ($validacion == 0) {
-				$_POST['codigoFuentes'][]=$_POST['fuente'];
-				$_POST['nombreFuentes'][]=$_POST['nfuente'];
-				$_POST['fuente'] = "";
-				$_POST['nfuente'] = "";
-			}
-			else {
-				echo "
-					<script>
-						Swal.fire({
-							icon: 'error',
-							title: 'Código repetido'
-						})
-					</script>
-				";
-			}
-		}
-
-		if($_POST['terceros']=="on")
-		{
-			$_POST['terceros']=1;
-		}
-
-		if ($_POST['eliminaFuente'] != '') {
-
-			$posi=$_POST['eliminaFuente'];
-			unset($_POST['codigoFuentes'][$posi]);
-			unset($_POST['nombreFuentes'][$posi]);
-			$_POST['codigoFuentes']= array_values($_POST['codigoFuentes']); 
-			$_POST['nombreFuentes']= array_values($_POST['nombreFuentes']); 
 		}
 	?>
 
@@ -505,141 +401,60 @@
 					$_POST['nclasificadorServicios']="";	
 				}
 			}
-
-			switch($_POST['tabgroup1'])
-			{
-				case 1:
-					$check1='checked';break;
-				case 2:
-					$check2='checked';break;
-				case 3:
-					$check3='checked';break;
-				case 4:
-					$check4='checked';break;
-				case 5:
-					$check5='checked';break;
-			}
 		?>
-	<div class="tabs" style="height:77%; width:99.6%">
-		<div class="tab">
-			<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?>/>
-			<label id="clabel" for="tab-1">Ingresos</label>
-			<div class="content" style="overflow:hidden;">
-				<table class="inicio ancho">
-					<tr>
-						<td class="titulos" colspan="12">.: Agregar Ingresos Predial</td>
-						<td  class="cerrar" style="width:7%"><a href="teso-principal.php">Cerrar</a></td>
-					</tr>
-					
-					<tr>
-						<td class="textoNewR" style="width:7%">
-							<label class="labelR">Código:</label>
-						</td>
+	
+		<table class="inicio">
+			<tr>
+				<td class="titulos" colspan="12">.: Agregar Ingresos Predial</td>
+				<td  class="cerrar" style="width:7%"><a href="teso-principal.php">Cerrar</a></td>
+			</tr>
+			
+			<tr>
+				<td class="textoNewR" style="width:7%">
+					<label class="labelR">Código:</label>
+				</td>
 
-						<td style="width:7%">
-							<input style="text-align:center;" name="codigo" id="codigo" type="text" value="<?php echo $_POST['codigo']?>" maxlength="4" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly> 
-						</td>
+				<td style="width:7%">
+					<input style="text-align:center;" name="codigo" id="codigo" type="text" value="<?php echo $_POST['codigo']?>" maxlength="4" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly> 
+				</td>
 
-						<td class="textoNewR" style="width:10%">
-							<label class="labelR">Nombre Ingreso:</label>
-						</td>
-						<td style="width:40%" colspan="5">
-							<input name="nombre" id="nombre" type="text" value="<?php echo $_POST['nombre']?>" onKeyUp="return tabular(event,this)" style="width: 98%;"> 
-						</td>
-				
-						<td class="textoNewR">
-							<label class="labelR">Precio Venta:</label>
-						</td>
-						<td>
-							<input id="precio" name="precio" type="text" value="<?php echo $_POST['precio']?>" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" >
-						</td>
-					</tr> 
+				<td class="textoNewR" style="width:10%">
+					<label class="labelR">Nombre Ingreso:</label>
+				</td>
+				<td style="width:40%" colspan="5">
+					<input name="nombre" id="nombre" type="text" value="<?php echo $_POST['nombre']?>" onKeyUp="return tabular(event,this)" style="width: 98%;"> 
+				</td>
+		
+				<td class="textoNewR">
+					<label class="labelR">Tipo:</label>
+				</td>
 
-					<tr>
-						<td class="textoNewR">
-							<label class="labelR">Tipo:</label>
-						</td>
+				<td>
+					<select style="width:100%" name="tipo" id="tipo"  onChange="validar()" >
+						<option value="C" <?php if($_POST['tipo']=='C') echo "SELECTED"?>>Compuesto</option>
+					</select>
+					<input id="oculto" name="oculto" type="hidden" value="1">		  
+				</td>
+			</tr> 
 
-						<td>
-							<select style="width:100%" name="tipo" id="tipo"  onChange="validar()" >
-								
-								<option value="S" <?php if($_POST['tipo']=='S') echo "SELECTED"?>>Simple</option>
-								<option value="C" <?php if($_POST['tipo']=='C') echo "SELECTED"?>>Compuesto</option>
-							</select>
-							<input id="oculto" name="oculto" type="hidden" value="1">		  
-						</td>
+		</table>
+		<?php
 
-						<td class="textoNewR">
-							<label class="labelR">Terceros:</label>
-						</td>
-
-						<td> 
-							<div class="c1">
-								<input type="checkbox" id="terceros" name="terceros"  onChange="validafinalizar(this)" <?php if($_POST['terceros']!=""){echo "checked"; } ?> />	
-									<label for="terceros" id="t1" ></label>
-							</div>
-						</td>
-						
-						<?php
-							if($_POST['terceros']=="1")
-							{
-								?>
-								<td class="textoNewR" style="width:10%">
-									<label class="labelR">Destino:</label>
-								</td>
-								
-								<td>
-									<select name="destinoIng" id="destinoIng">
-										<option value="" >Seleccione...</option>        
-										<option value="N" <?php if($_POST['destinoIng']=='N') echo "SELECTED"?>>Nacional</option>
-										<option value="D" <?php if($_POST['destinoIng']=='D') echo "SELECTED"?>>Departamental</option>
-										<option value="M" <?php if($_POST['destinoIng']=='M') echo "SELECTED"?>>Municipal</option>            
-									</select>
-								</td>	
-								<?php 
-							}
-						?>
-						<td class="textoNewR" style="width:10%">
-							<label class="labelR">Tipo ingreso:</label>
-						</td>
-						<td>
-							<select name="regalias" id="regalias" onChange="validar()">
-								<option value="normal" <?php if($_POST['regalias']=='normal') echo "SELECTED"?>>Normal</option>
-								<option value="sgr" <?php if($_POST['regalias']=='sgr') echo "SELECTED"?>>SGR</option>
-								<option value="sgp" <?php if($_POST['regalias']=='sgp') echo "SELECTED"?>>SGP</option>
-								<option value="salud" <?php if($_POST['regalias']=='salud') echo "SELECTED"?>>Salud ssf</option>
-								<option value="educacion" <?php if($_POST['regalias']=='educacion') echo "SELECTED"?>>Educacion ssf</option>
-							</select>
-						</td>
-
-						<td class="textoNewR" style="width:10%">
-							<label class="labelR">IVA:</label>
-						</td>
-						<td>
-							<select name="ivaGravado" id="ivaGravado">
-								<option value="" <?php if($_POST['ivaGravado']=='') echo "SELECTED"?>>...</option>
-								<option value="S" <?php if($_POST['ivaGravado']=='S') echo "SELECTED"?>>Gravado</option>
-							</select>
-						</td>
-					</tr>
-				</table>
-				<?php
-				if($_POST['tipo']=='S') //***** SIMPLE
-				{
-					
-				?>
-				<table class="inicio ancho">
-					<tr>
-						<td colspan="12" class="titulos">Agregar Detalle Ingreso</td>
-					</tr>                  
-					<tr>
-						<td class="textoNewR" style="width:10%">
-							<label class="labelR">Concepto contable:</label>
-						</td>
-						<td style="width:50%;">
-							<select name="concecont" id="concecont" style="width:45%;" >
-								<option value="-1">Seleccione ....</option>
-								<?php
+		if($_POST['tipo']=='C') //**** COMPUESTO
+		{
+			?>
+			<table class="inicio">
+				<tr>
+					<td colspan="10" class="titulos">Agregar Detalle Ingreso</td>
+				</tr>                  
+				<tr>
+					<td class="textoNewR" style="width:10%">
+						<label class="labelR">Concepto contable:</label>
+					</td>
+					<td style="width:50%;">
+						<select name="concecont" id="concecont" style="width:62%;" >
+							<option value="-1">Seleccione ....</option>
+							<?php
 								$sqlr="Select * from conceptoscontables  where modulo='4' and tipo='PR' order by codigo";
 								$resp = mysqli_query($linkbd, $sqlr);
 								while ($row =mysqli_fetch_row($resp)) 
@@ -652,138 +467,159 @@
 										$_POST['concecontnom']=$row[0]." - ".$row[3]." - ".$row[1];
 									}
 									echo " >".$row[0]." - ".$row[3]." - ".$row[1]."</option>";	  
-								}			
-								?>
-							</select>
-							<input id="concecontnom" name="concecontnom" type="hidden" value="<?php echo $_POST['concecontnom']?>" >
-						</td>
-					</tr>
-					<tr>
-						<?php
-							if($_POST['terceros']!="1") {
-						?>
-								<td class="textoNewR" style="width:10%">
-									<label class="labelR">Cuenta presupuestal:</label>
-								</td>
-								<td style="width:50%;" valign="middle" >
-									<input type="text" id="cuenta" name="cuenta" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['cuenta']?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();">
-									<input type="hidden" value="" name="bc" id="bc">
-									<a title="Cuentas presupuestales" onClick="despliegamodal2('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
-									<input type="text" name="ncuenta" id="ncuenta" style="width:33%;" value="<?php echo $_POST['ncuenta']?>"  readonly>
-								</td>
-						<?php
-							}
-						?>
-					</tr>
-					<?php
-					$buscarClasificador = '';
+								}   
+							?>
+						</select>
+						<input id="concecontnom" name="concecontnom" type="hidden" value="<?php echo $_POST['concecontnom']?>" >
+					</td>
+				</tr>
+				<tr>		
+					<td class="textoNewR" style="width:10%">
+						<label class="labelR">Cuenta presupuestal:</label>
+					</td>
+					<td style="width:50%;" valign="middle" >
+						<input type="text" id="cuenta" name="cuenta" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['cuenta']?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();">
+						<input type="hidden" value="" name="bc" id="bc">
+						<a title="Cuentas presupuestales" onClick="despliegamodal2('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
+						<input type="text" name="ncuenta" id="ncuenta" style="width:33%;" value="<?php echo $_POST['ncuenta']?>"  readonly>
+					</td>		
+				</tr>
 
-					$sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '".$_POST['cuenta']."' ";
-					
-					$resp = mysqli_query($linkbd, $sqlr);
+			<?php
+			$buscarClasificador = '';
+
+			$sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '".$_POST['cuenta']."' ";
+			
+			$resp = mysqli_query($linkbd, $sqlr);
+		
+			$row = mysqli_fetch_row($resp);
+
+			if($row[0] == '1')
+			{
+				//showmodal CUIN
+				$buscarClasificador = '1';
+			}
+		
+			if($row[0] == '2')
+			{
+				//showmodal bienes transportables
+				$buscarClasificador = '2';
 				
-					$row = mysqli_fetch_row($resp);
-
-					if($row[0] == '1')
-					{
-						//showmodal CUIN
-						$buscarClasificador = '1';
-					}
+			}
+			elseif($row[0] == '3')
+			{
+				//showmodal servicios
 				
-					if($row[0] == '2')
-					{
-						//showmodal bienes transportables
-						$buscarClasificador = '2';
+				$buscarClasificador = '3';
+			}
+
+			?>
+
+			<?php
+			if($buscarClasificador == '1')
+			{
+			?>
+
+			<tr>
+				<td class="textoNewR" style="width:10%">
+					<label class="labelR">CUIN:</label>
+				</td>
+				<td style="width:50%;" valign="middle">
+					<input type="text" id="cuin" name="cuin" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta2(event,1)" value="<?php echo $_POST['cuin']?>" onClick="document.getElementById('cuin').focus();document.getElementById('cuin').select();">
+					<a title="CUIN" onClick="despliegamodal5('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
+					<input type="text" name="ncuin" id="ncuin" style="width:33%;" value="<?php echo $_POST['ncuin']?>"  readonly>
+				</td>
+			</tr>
+			
+			<?php
+			}
+
+			elseif($buscarClasificador == '2')
+			{
+			?>
+			<tr>
+				<td class="textoNewR" style="width:10%">
+					<label class="labelR">Bienes Transportables:</label>
+				</td>
+				<td style="width:50%;" valign="middle">
+					<input type="text" id="clasificador" name="clasificador" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta2(event,2)" value="<?php echo $_POST['clasificador']?>" onClick="document.getElementById('clasificador').focus();document.getElementById('clasificador').select();">
+					<a title="Cuentas presupuestales" onClick="despliegamodal3('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
+					<input type="text" name="nclasificador" id="nclasificador" style="width:33%;" value="<?php echo $_POST['nclasificador']?>"  readonly>
+				</td>
+			</tr>
+			<?php
+			}
+
+			elseif($buscarClasificador == '3')
+			{
+			?>
+			<tr>
+				<td class="textoNewR" style="width:10%">
+					<label class="labelR">Servicios:</label>
+				</td>
+				<td style="width:50%;" valign="middle">
+					<input type="text" id="clasificadorServicios" name="clasificadorServicios" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta2(event,3)" value="<?php echo $_POST['clasificadorServicios']?>" onClick="document.getElementById('clasificadorServicios').focus();document.getElementById('clasificadorServicios').select();">
+					<a title="Clasificador Servicios" onClick="despliegamodal4('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
+					<input type="text" name="nclasificadorServicios" id="nclasificadorServicios" style="width:33%;" value="<?php echo $_POST['nclasificadorServicios']?>"  readonly>
+				</td>
+			</tr>
+			<?php
+			}
+
+			if ($_POST['cuenta'] != '') {
+
+			?>
+				<tr>
+					<td class="textoNewR" style="width:10%">
+						<label class="labelR">Fuente:</label>
+					</td>
+					<td style="width: 15%;">
+						<input type="text" id="fuente" name="fuente" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['fuente']?>" autocomplete="off">
 						
-					}
-					elseif($row[0] == '3')
-					{
-						//showmodal servicios
-						
-						$buscarClasificador = '3';
-					}
+						<a title="Fuentes presupuestales" onClick="despliegamodal7('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 
-					?>
+						<input type="text" name="nfuente" id="nfuente" style="width:33%" value="<?php echo $_POST['nfuente']?>"  readonly>
+					</td>
+				</tr>
+			<?php
+			}
+			?>
 
-					<?php
-					if($buscarClasificador == '1')
-					{
-					?>
-
-					<tr>
-						<td class="textoNewR" style="width:10%">
-							<label class="labelR">CUIN:</label>
-						</td>
-						<td style="width:50%;" valign="middle">
-							<input type="text" id="cuin" name="cuin" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta2(event,1)" value="<?php echo $_POST['cuin']?>" onClick="document.getElementById('cuin').focus();document.getElementById('cuin').select();">
-							<a title="CUIN" onClick="despliegamodal5('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
-							<input type="text" name="ncuin" id="ncuin" style="width:33%;" value="<?php echo $_POST['ncuin']?>"  readonly>
-						</td>
-					</tr>
-					
-					<?php
-					}
-
-					if($buscarClasificador == '2')
-					{
-					?>
-					<tr>
-						<td class="textoNewR" style="width:10%">
-							<label class="labelR">Bienes transportables:</label>
-						</td>
-						<td style="width:50%;" valign="middle">
-							<input type="text" id="clasificador" name="clasificador" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta2(event,2)" value="<?php echo $_POST['clasificador']?>" onClick="document.getElementById('clasificador').focus();document.getElementById('clasificador').select();">
-							<a title="Cuentas presupuestales" onClick="despliegamodal3('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
-							<input type="text" name="nclasificador" id="nclasificador" style="width:33%;" value="<?php echo $_POST['nclasificador']?>"  readonly>
-						</td>
-					</tr>
-					<?php
-					}
-
-					if($buscarClasificador == '3')
-					{
-					?>
-					<tr>
-						<td class="textoNewR" style="width:10%">
-							<label class="labelR">Servicios:</label>
-						</td>
-						<td style="width:50%;" valign="middle">
-							<input type="text" id="clasificadorServicios" name="clasificadorServicios" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta2(event,3)" value="<?php echo $_POST['clasificadorServicios']?>" onClick="document.getElementById('clasificadorServicios').focus();document.getElementById('clasificadorServicios').select();">
-							<a title="Clasificador Servicios" onClick="despliegamodal4('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
-							<input type="text" name="nclasificadorServicios" id="nclasificadorServicios" style="width:33%;" value="<?php echo $_POST['nclasificadorServicios']?>"  readonly>
-						</td>
-					</tr>
-					<?php
-					}
-
-					if ($_POST['cuenta'] != ''){
-					?>
-						<tr>
-							<td class="textoNewR" style="width:10%">
-								<label class="labelR">Fuente:</label>
-							</td>
-							<td style="width: 15%;">
-								<input type="text" id="fuente" name="fuente" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['fuente']?>" autocomplete="off">
-								
-								<a title="Fuentes presupuestales" onClick="despliegamodal7('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
-
-								<input type="text" name="nfuente" id="nfuente" style="width:33%" value="<?php echo $_POST['nfuente']?>"  readonly>
-							</td>
-						</tr>
-					<?php
-					}
-					?>
-					<tr>
-						<td class="textoNewR" style="width:10%">
-							<label class="labelR">Porcentaje:</label>
-						</td>
-						<td>
-							<input id="valor" name="valor" type="text" value="<?php echo $_POST['valor']; ?>" style="width:10%;" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" > %
-						</td>
-					</tr>
-				</table>
+				<tr>	
+					<td class="textoNewR" style="width:10%">
+						<label class="labelR">Porcentaje:</label>
+					</td>
+					<td style="width:50%;" >
+						<input id="valor" name="valor" type="text" value="<?php echo $_POST['valor']; ?>" style="width:10%;" onKeyUp="return tabular(event,this)"  oneyPress="javascript:return solonumeros(event)" >%
+						<input type="button" name="agregar" id="agregar" value="   Agregar   " onClick="agregardetalle()" >
+						<input type="hidden" value="0" name="agregadet">
+					</td>
+				</tr> 
+			</table>
 				<?php
-
+					//**** busca cuenta
+					if($_POST['bc']!='')
+					{
+						$nresul=buscaNombreCuentaCCPET($_POST['cuenta'],'1');
+						if($nresul!='')
+						{
+							$_POST['ncuenta']=$nresul;
+				?>
+				<script>
+					document.getElementById('agregar').focus();
+					document.getElementById('agregar').select();
+				</script>
+				<?php
+						}
+						else
+						{
+							$_POST['ncuenta']="";
+				?>
+				
+				<?php
+						}
+					}
+					
 					//Saber si se va agregar CUIN, Bienes Transportable o Servicios
 					$cuentaClasificadora;
 					if(isset($_POST['cuin']))
@@ -802,310 +638,99 @@
 					{
 						$cuentaClasificadora = '';
 					}
-					//var_dump($cuentaClasificadora);
-
-				}
-				if($_POST['tipo']=='C') //**** COMPUESTO
-				{
-					?>
-					<table class="inicio ancho">
-						<tr>
-							<td colspan="10" class="titulos">Agregar Detalle Ingreso</td>
-						</tr>                  
-						<tr>
-							<td class="textoNewR" style="width:10%">
-								<label class="labelR">Concepto contable:</label>
-							</td>
-							<td style="width:50%;">
-								<select name="concecont" id="concecont" style="width:62%;" >
-									<option value="-1">Seleccione ....</option>
-									<?php
-										$sqlr="Select * from conceptoscontables  where modulo='4' and tipo='PR' order by codigo";
-										$resp = mysqli_query($linkbd, $sqlr);
-										while ($row =mysqli_fetch_row($resp)) 
-										{
-											$i=$row[0];
-											echo "<option value=$row[0] ";
-											if($i==$_POST['concecont'])
-											{
-												echo "SELECTED";
-												$_POST['concecontnom']=$row[0]." - ".$row[3]." - ".$row[1];
-											}
-											echo " >".$row[0]." - ".$row[3]." - ".$row[1]."</option>";	  
-										}   
-									?>
-								</select>
-								<input id="concecontnom" name="concecontnom" type="hidden" value="<?php echo $_POST['concecontnom']?>" >
-							</td>
-						</tr>
-						<tr>
-							<?php 
-								if ($_POST['terceros'] != '1') {
-							?>
-									<td class="textoNewR" style="width:10%">
-										<label class="labelR">Cuenta presupuestal:</label>
-									</td>
-									<td style="width:50%;" valign="middle" >
-										<input type="text" id="cuenta" name="cuenta" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['cuenta']?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();">
-										<input type="hidden" value="" name="bc" id="bc">
-										<a title="Cuentas presupuestales" onClick="despliegamodal2('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
-										<input type="text" name="ncuenta" id="ncuenta" style="width:33%;" value="<?php echo $_POST['ncuenta']?>"  readonly>
-									</td>
-							<?php
-								}
-							?>
-						</tr>
-
-					<?php
-					$buscarClasificador = '';
-
-					$sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '".$_POST['cuenta']."' ";
 					
-					$resp = mysqli_query($linkbd, $sqlr);
-				
-					$row = mysqli_fetch_row($resp);
-
-					if($row[0] == '1')
-					{
-						//showmodal CUIN
-						$buscarClasificador = '1';
-					}
-				
-					if($row[0] == '2')
-					{
-						//showmodal bienes transportables
-						$buscarClasificador = '2';
-						
-					}
-					elseif($row[0] == '3')
-					{
-						//showmodal servicios
-						
-						$buscarClasificador = '3';
-					}
-
-					?>
-
-					<?php
-					if($buscarClasificador == '1')
-					{
-					?>
-
-					<tr>
-						<td class="textoNewR" style="width:10%">
-							<label class="labelR">CUIN:</label>
-						</td>
-						<td style="width:50%;" valign="middle">
-							<input type="text" id="cuin" name="cuin" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta2(event,1)" value="<?php echo $_POST['cuin']?>" onClick="document.getElementById('cuin').focus();document.getElementById('cuin').select();">
-							<a title="CUIN" onClick="despliegamodal5('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
-							<input type="text" name="ncuin" id="ncuin" style="width:33%;" value="<?php echo $_POST['ncuin']?>"  readonly>
-						</td>
-					</tr>
-					
-					<?php
-					}
-
-					elseif($buscarClasificador == '2')
-					{
-					?>
-					<tr>
-						<td class="textoNewR" style="width:10%">
-							<label class="labelR">Bienes Transportables:</label>
-						</td>
-						<td style="width:50%;" valign="middle">
-							<input type="text" id="clasificador" name="clasificador" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta2(event,2)" value="<?php echo $_POST['clasificador']?>" onClick="document.getElementById('clasificador').focus();document.getElementById('clasificador').select();">
-							<a title="Cuentas presupuestales" onClick="despliegamodal3('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
-							<input type="text" name="nclasificador" id="nclasificador" style="width:33%;" value="<?php echo $_POST['nclasificador']?>"  readonly>
-						</td>
-					</tr>
-					<?php
-					}
-
-					elseif($buscarClasificador == '3')
-					{
-					?>
-					<tr>
-						<td class="textoNewR" style="width:10%">
-							<label class="labelR">Servicios:</label>
-						</td>
-						<td style="width:50%;" valign="middle">
-							<input type="text" id="clasificadorServicios" name="clasificadorServicios" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta2(event,3)" value="<?php echo $_POST['clasificadorServicios']?>" onClick="document.getElementById('clasificadorServicios').focus();document.getElementById('clasificadorServicios').select();">
-							<a title="Clasificador Servicios" onClick="despliegamodal4('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
-							<input type="text" name="nclasificadorServicios" id="nclasificadorServicios" style="width:33%;" value="<?php echo $_POST['nclasificadorServicios']?>"  readonly>
-						</td>
-					</tr>
-					<?php
-					}
-
-					if ($_POST['cuenta'] != '') {
-
-					?>
-						<tr>
-							<td class="textoNewR" style="width:10%">
-								<label class="labelR">Fuente:</label>
-							</td>
-							<td style="width: 15%;">
-								<input type="text" id="fuente" name="fuente" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['fuente']?>" autocomplete="off">
-								
-								<a title="Fuentes presupuestales" onClick="despliegamodal7('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
-
-								<input type="text" name="nfuente" id="nfuente" style="width:33%" value="<?php echo $_POST['nfuente']?>"  readonly>
-							</td>
-						</tr>
-					<?php
-					}
-					?>
-
-						<tr>	
-							<td class="textoNewR" style="width:10%">
-								<label class="labelR">Porcentaje:</label>
-							</td>
-							<td style="width:50%;" >
-								<input id="valor" name="valor" type="text" value="<?php echo $_POST['valor']; ?>" style="width:10%;" onKeyUp="return tabular(event,this)"  oneyPress="javascript:return solonumeros(event)" >%
-								<input type="button" name="agregar" id="agregar" value="   Agregar   " onClick="agregardetalle()" >
-								<input type="hidden" value="0" name="agregadet">
-							</td>
-						</tr> 
-					</table>
-						<?php
-							//**** busca cuenta
-							if($_POST['bc']!='')
-							{
-								$nresul=buscaNombreCuentaCCPET($_POST['cuenta'],'1');
-								if($nresul!='')
-								{
-									$_POST['ncuenta']=$nresul;
-						?>
-						<script>
-							document.getElementById('agregar').focus();
-							document.getElementById('agregar').select();
-						</script>
-						<?php
-								}
-								else
-								{
-									$_POST['ncuenta']="";
-						?>
-						
-						<?php
-								}
-							}
-							
-							//Saber si se va agregar CUIN, Bienes Transportable o Servicios
-							$cuentaClasificadora;
-							if(isset($_POST['cuin']))
-							{
-								$cuentaClasificadora = $_POST['cuin'];
-							}
-							elseif(isset($_POST['clasificador']))
-							{
-								$cuentaClasificadora = $_POST['clasificador'];
-							}
-							elseif(isset($_POST['clasificadorServicios']))
-							{
-								$cuentaClasificadora = $_POST['clasificadorServicios'];
-							}
-							else
-							{
-								$cuentaClasificadora = '';
-							}
-							
-						?>
-					<table class="inicio">
-						<tr>
-							<td class="titulos" colspan="7">Detalle Ingreso</td>
-						</tr>
-						<tr>
-							<td class="titulos2">Cuenta</td>
-							<td class="titulos2">Nombre Cuenta</td>
-							<td class="titulos2">Concepto</td>
-							<td class="titulos2">Cuenta Clasificadora</td>
-							<td class="titulos2">Fuente</td>
-							<td class="titulos2">Porcentaje</td>
-							<td class="titulos2">
-								<img src="imagenes/del.png" >
-								<input type='hidden' name='elimina' id='elimina'>
-							</td>
-						</tr>
-						<?php
-								
-							if ($_POST['elimina']!='')
-							{ 
-								$posi=$_POST['elimina'];
-								unset($_POST['dcuentas'][$posi]);
-								unset($_POST['dncuentas'][$posi]);
-								unset($_POST['dconceptos'][$posi]);	 		 		 		 		 
-								unset($_POST['dnconceptos'][$posi]);	
-								unset($_POST['dfuentes'][$posi]);	 
-								unset($_POST['dvalores'][$posi]);
-								unset($_POST['cuentaClasificadora'][$posi]);
-								$_POST['dcuentas']= array_values($_POST['dcuentas']); 
-								$_POST['dncuentas']= array_values($_POST['dncuentas']); 		 		 
-								$_POST['dconceptos']= array_values($_POST['dconceptos']); 
-								$_POST['dnconceptos']= array_values($_POST['dnconceptos']); 
-								$_POST['dfuentes']= array_values($_POST['dfuentes']); 		 
-								$_POST['dvalores']= array_values($_POST['dvalores']);
-								$_POST['cuentaClasificadora'] = array_values($_POST['cuentaClasificadora']);
-							}
-						
-							if ($_POST['agregadet']=='1')
-							{
-								$cuentacred=0;
-								$cuentadeb=0;
-								$diferencia=0;
-								$_POST['dcuentas'][]=$_POST['cuenta'];
-								$_POST['dncuentas'][]=$_POST['ncuenta'];
-								$_POST['dconceptos'][]=$_POST['concecont'];		 
-								$_POST['dnconceptos'][]=$_POST['concecontnom'];		
-								$_POST['dfuentes'][]=$_POST['fuente'];		 		 
-								$_POST['dvalores'][]=$_POST['valor'];
-								$_POST['cuentaClasificadora'][]=$cuentaClasificadora;
-								$_POST['agregadet']=$_POST[''];
-						?>
-						<script>
-							//document.form2.cuenta.focus();	
-							document.form2.concecont.select();
-						</script>
-						<?php
-							}
-							for ($x=0;$x< count($_POST['dcuentas']);$x++)
-							{
-								echo "
-									<tr>
-										<td class='saludo2'>
-											<input name='dcuentas[]' value='".$_POST['dcuentas'][$x]."' type='text' size='18' readonly>
-										</td>
-										<td class='saludo2'>
-											<input name='dncuentas[]' value='".$_POST['dncuentas'][$x]."' type='text' size='70' readonly>
-										</td>
-										<td class='saludo2'>
-											<input name='dconceptos[]' value='".$_POST['dconceptos'][$x]."' type='hidden'>
-											<input name='dnconceptos[]' value='".$_POST['dnconceptos'][$x]."' type='text' size='60' onDblClick='llamarventanadeb(this,$x)' readonly>
-										</td>
-										<td class='saludo2'>
-											<input name='cuentaClasificadora[]' value='".$_POST['cuentaClasificadora'][$x]."' type='text' size='20' readonly>
-										</td>
-										<td class='saludo2'>
-											<input name='dfuentes[]' value='".$_POST['dfuentes'][$x]."' type='text' size='20' readonly>
-										</td>
-										<td class='saludo2'>
-											<input name='dvalores[]' value='".$_POST['dvalores'][$x]."' type='text' size='5' onDblClick='llamarventanacred(this,$x)'  readonly>%
-										</td>
-										<td class='saludo2'>
-											<a href='#' onclick='eliminar($x)'>
-											<img src='imagenes/del.png'></a>
-										</td>
-									</tr>";
-							}	 
-						?>
-						<tr></tr>
-					</table>	
-				<?php
-				}
 				?>
-			</div>
-		</div>	
-	</div>
+			<table class="inicio">
+				<tr>
+					<td class="titulos" colspan="7">Detalle Ingreso</td>
+				</tr>
+				<tr>
+					<td class="titulos2">Cuenta</td>
+					<td class="titulos2">Nombre Cuenta</td>
+					<td class="titulos2">Concepto</td>
+					<td class="titulos2">Cuenta Clasificadora</td>
+					<td class="titulos2">Fuente</td>
+					<td class="titulos2">Porcentaje</td>
+					<td class="titulos2">
+						<img src="imagenes/del.png" >
+						<input type='hidden' name='elimina' id='elimina'>
+					</td>
+				</tr>
+				<?php
+						
+					if ($_POST['elimina']!='')
+					{ 
+						$posi=$_POST['elimina'];
+						unset($_POST['dcuentas'][$posi]);
+						unset($_POST['dncuentas'][$posi]);
+						unset($_POST['dconceptos'][$posi]);	 		 		 		 		 
+						unset($_POST['dnconceptos'][$posi]);	
+						unset($_POST['dfuentes'][$posi]);	 
+						unset($_POST['dvalores'][$posi]);
+						unset($_POST['cuentaClasificadora'][$posi]);
+						$_POST['dcuentas']= array_values($_POST['dcuentas']); 
+						$_POST['dncuentas']= array_values($_POST['dncuentas']); 		 		 
+						$_POST['dconceptos']= array_values($_POST['dconceptos']); 
+						$_POST['dnconceptos']= array_values($_POST['dnconceptos']); 
+						$_POST['dfuentes']= array_values($_POST['dfuentes']); 		 
+						$_POST['dvalores']= array_values($_POST['dvalores']);
+						$_POST['cuentaClasificadora'] = array_values($_POST['cuentaClasificadora']);
+					}
+				
+					if ($_POST['agregadet']=='1')
+					{
+						$cuentacred=0;
+						$cuentadeb=0;
+						$diferencia=0;
+						$_POST['dcuentas'][]=$_POST['cuenta'];
+						$_POST['dncuentas'][]=$_POST['ncuenta'];
+						$_POST['dconceptos'][]=$_POST['concecont'];		 
+						$_POST['dnconceptos'][]=$_POST['concecontnom'];		
+						$_POST['dfuentes'][]=$_POST['fuente'];		 		 
+						$_POST['dvalores'][]=$_POST['valor'];
+						$_POST['cuentaClasificadora'][]=$cuentaClasificadora;
+						$_POST['agregadet']=$_POST[''];
+				?>
+				<script>
+					
+				</script>
+				<?php
+					}
+					for ($x=0;$x< count($_POST['dcuentas']);$x++)
+					{
+						echo "
+							<tr>
+								<td class='saludo2'>
+									<input name='dcuentas[]' value='".$_POST['dcuentas'][$x]."' type='text' size='18' readonly>
+								</td>
+								<td class='saludo2'>
+									<input name='dncuentas[]' value='".$_POST['dncuentas'][$x]."' type='text' size='70' readonly>
+								</td>
+								<td class='saludo2'>
+									<input name='dconceptos[]' value='".$_POST['dconceptos'][$x]."' type='hidden'>
+									<input name='dnconceptos[]' value='".$_POST['dnconceptos'][$x]."' type='text' size='60' onDblClick='llamarventanadeb(this,$x)' readonly>
+								</td>
+								<td class='saludo2'>
+									<input name='cuentaClasificadora[]' value='".$_POST['cuentaClasificadora'][$x]."' type='text' size='20' readonly>
+								</td>
+								<td class='saludo2'>
+									<input name='dfuentes[]' value='".$_POST['dfuentes'][$x]."' type='text' size='20' readonly>
+								</td>
+								<td class='saludo2'>
+									<input name='dvalores[]' value='".$_POST['dvalores'][$x]."' type='text' size='5' onDblClick='llamarventanacred(this,$x)'  readonly>%
+								</td>
+								<td class='saludo2'>
+									<a href='#' onclick='eliminar($x)'>
+									<img src='imagenes/del.png'></a>
+								</td>
+							</tr>";
+					}	 
+				?>
+				<tr></tr>
+			</table>	
+		<?php
+		}
+		?>
 	<div id="bgventanamodal2">
 		<div id="ventanamodal2">
 			<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
@@ -1117,13 +742,8 @@
   		<?php
 			if($_POST['oculto']=='2')
 			{			
-				if($_POST['terceros']=='1')
-				{
-					$sqlr="INSERT INTO tesoingresos_predial (codigo,nombre,tipo,estado,terceros,tipoIngreso,gravado)VALUES ('$_POST[codigo]', '$_POST[nombre]', '$_POST[tipo]', 'S', '$_POST[destinoIng]', '$_POST[regalias]', '$_POST[ivaGravado]')";
-				}
-				else{
-					$sqlr="INSERT INTO tesoingresos_predial (codigo,nombre,tipo,estado,terceros,tipoIngreso,gravado)VALUES ('$_POST[codigo]', '$_POST[nombre]', '$_POST[tipo]', 'S', '', '$_POST[regalias]', '$_POST[ivaGravado]')";
-				}
+				$sqlr="INSERT INTO tesoingresos_predial (codigo,nombre,tipo,estado)VALUES ('$_POST[codigo]', '$_POST[nombre]', '$_POST[tipo]', 'S')";
+				
 				if (!mysqli_query($linkbd, $sqlr))
 				{
 					echo "
@@ -1145,49 +765,7 @@
 
 					//Ingresa valores del nuevo precio con este código
 					$sqlr="INSERT INTO tesoingresos_predial_precios (ingreso,precio,fecha,estado) VALUES ('$_POST[codigo]',$_POST[precio],'$fecha','S')";
-					mysqli_query($linkbd, $sqlr);
-
-
-					//Tipo simple
-					if($_POST['tipo']=='S')
-					{
-						$_POST['valor']=100;
-
-						if($cuentaClasificadora != '')
-						{
-							$sqlr="INSERT INTO tesoingresos_predial_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,cuenta_clasificadora,estado,fuente)VALUES ('$_POST[codigo]','$_POST[concecont]','4', 'S', '$_POST[valor]', '$_POST[cuenta]',$cuentaClasificadora,'S','$_POST[fuente]')";
-						}
-						else
-						{
-							$sqlr="INSERT INTO tesoingresos_predial_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,estado,fuente)VALUES ('$_POST[codigo]','$_POST[concecont]','4', 'S', '$_POST[valor]', '$_POST[cuenta]','S','$_POST[fuente]')";
-						}
-
-						if (!mysqli_query($linkbd, $sqlr))
-						{
-							echo "
-								<script>
-									Swal.fire({
-										icon: 'error',
-										title: 'Error en guardado de detalle'
-									})
-								</script>
-							";
-						}
-						else
-						{	
-							echo "
-								<script>
-									Swal.fire({
-										icon: 'success',
-										title: 'Guardado exitoso!',
-										}).then((result) => {
-										if (result.value) {
-											document.location.href = 'teso-ingresosPredial.php';
-										} 
-									})
-								</script>";
-						}
-					}
+					mysqli_query($linkbd, $sqlr);	
 
 					//Tipo compuesto	
 					if($_POST['tipo']=='C')
