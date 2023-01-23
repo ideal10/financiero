@@ -357,7 +357,7 @@
 								$numid = $c = 0;
 								$linkmulti = conectar_Multi($rowredglobal[1],$rowredglobal[4]);
 								$linkmulti -> set_charset("utf8");
-								$maxVersion = ultimaVersionIngresosCCPETmulti($rowredglobal[1]);
+								$maxVersion = ultimaVersionIngresosCCPETmulti($rowredglobal[1],$rowredglobal[4]);
 								$sqlcta ="SELECT codigo, nombre FROM cuentasingresosccpet WHERE municipio = '1' AND version = '$maxVersion' AND tipo = 'C' AND codigo <> '1.2.10.01' ORDER BY id ASC";
 								$rescta = mysqli_query($linkmulti,$sqlcta);
 								$totalcli=mysqli_num_rows($rescta);
@@ -517,7 +517,7 @@
 								$numid = $c = 0;
 								$linkmulti = conectar_Multi($rowredglobal[1],$rowredglobal[4]);
 								$linkmulti -> set_charset("utf8");
-								$maxVersion = ultimaVersionIngresosCCPETmulti($rowredglobal[1]);
+								$maxVersion = ultimaVersionIngresosCCPETmulti($rowredglobal[1],$rowredglobal[4]);
 								$sqlcta = "SELECT codigo, nombre FROM cuentasingresosccpet WHERE municipio = 1 AND version = '$maxVersion' AND tipo = 'C' ORDER BY id ASC";
 								$rescta = mysqli_query($linkmulti,$sqlcta);
 								$totalcli=mysqli_num_rows($rescta);
@@ -1513,7 +1513,7 @@
 								<script>document.getElementById('titulogento').innerHTML='.: C. PROGRAMACI&Oacute;N DE GASTOS: $rowredglobal[2]';</script>";
 								$linkmulti = conectar_Multi($rowredglobal[1],$rowredglobal[4]);
 								$linkmulti -> set_charset("utf8");
-								$maxVersion = ultimaVersionGastosCCPETmulti($rowredglobal[1]);
+								$maxVersion = ultimaVersionGastosCCPETmulti($rowredglobal[1],$rowredglobal[4]);
 								$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE version = '$maxVersion' AND municipio = '1' AND tipo = 'C' ORDER BY id ASC";
 								$rescta = mysqli_query($linkmulti,$sqlcta);
 								$totalcli= mysqli_num_rows($rescta);
@@ -1908,7 +1908,7 @@
 								<script>document.getElementById('titulogento').innerHTML='.: C. EJECUCI&Oacute;N DE GASTOS: $rowredglobal[2]';</script>";
 								$linkmulti = conectar_Multi($rowredglobal[1],$rowredglobal[4]);
 								$linkmulti -> set_charset("utf8");
-								$maxVersion = ultimaVersionGastosCCPETmulti($rowredglobal[1]);
+								$maxVersion = ultimaVersionGastosCCPETmulti($rowredglobal[1],$rowredglobal[4]);
 								$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE version = '$maxVersion' AND municipio=1 AND tipo = 'C' ORDER BY id ASC";
 								$rescta = mysqli_query($linkmulti,$sqlcta);
 								$totalcli=mysqli_num_rows($rescta);

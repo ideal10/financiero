@@ -3988,8 +3988,8 @@
 		$mx=$mx+1;
 		return $mx;
 	}
-	function selconsecutivomulti($tabla,$campo,$base){
-		$linkmulti = conectar_Multi($base);
+	function selconsecutivomulti($tabla,$campo,$base,$usuario){
+		$linkmulti = conectar_Multi($base,$usuario);
 		$linkmulti -> set_charset("utf8");
 		$sqlr="SELECT MAX(CONVERT($campo, SIGNED INTEGER)) FROM $tabla";
 		$resp = mysqli_query($linkmulti,$sqlr);
@@ -4748,15 +4748,15 @@
 
 		return $row[0];
 	}
-	function ultimaVersionIngresosCCPETmulti($base){
-		$linkmulti = conectar_Multi($base);
+	function ultimaVersionIngresosCCPETmulti($base,$usuario){
+		$linkmulti = conectar_Multi($base,$usuario);
 		$sqlr = "SELECT MAX(version) FROM cuentasingresosccpet";
 		$res = mysqli_query($linkmulti, $sqlr);
 		$row = mysqli_fetch_row($res);
 		return $row[0];
 	}
-	function ultimaVersionGastosCCPETmulti($base){
-		$linkmulti = conectar_Multi($base);
+	function ultimaVersionGastosCCPETmulti($base,$usuario){
+		$linkmulti = conectar_Multi($base,$usuario);
 		$sqlr = "SELECT MAX(version) FROM cuentasccpet";
 		$res = mysqli_query($linkmulti, $sqlr);
 		$row = mysqli_fetch_row($res);
