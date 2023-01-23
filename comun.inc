@@ -18,9 +18,14 @@ function conectar_v7(){
 	if (!$conexion) {die("no se puede conectar: " . mysqli_connect_error());}
 	return $conexion;
 }
-function conectar_Multi($base){
+function conectar_Multi($base,$usuario){
 	$datin = datosiniciales();
-	$conexion = mysqli_connect($datin[1], $datin[2], $datin[3], $base);
+	if($usuario != ''){
+		$nom_user = $usuario;
+	}else{
+		$nom_user = $datin[2];
+	}
+	$conexion = mysqli_connect($datin[1], $nom_user, $datin[3], $base);
 	if (!$conexion) {die("no se puede conectar: " . mysqli_connect_error());}
 	return $conexion;
 }
