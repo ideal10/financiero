@@ -528,35 +528,6 @@
 		<?php
  			$vigusu=vigencia_usuarios($_SESSION['cedulausu']); 
 
-			 if ($_POST['agregaFuente'] == 1) {
-			
-				$validacion = 0;
-	
-				for ($i=0; $i < count($_POST['codigoFuentes']); $i++) { 
-					
-					if ($_POST['codigoFuentes'][$i] == $_POST['fuente']) {
-						$validacion++;
-					}			
-				}
-	
-				if ($validacion == 0) {
-					$_POST['codigoFuentes'][]=$_POST['fuente'];
-					$_POST['nombreFuentes'][]=$_POST['nfuente'];
-					$_POST['fuente'] = "";
-					$_POST['nfuente'] = "";
-				}
-				else {
-					echo "
-						<script>
-							Swal.fire({
-								icon: 'error',
-								title: 'Código repetido'
-							})
-						</script>
-					";
-				}
-			}
-
 			if ($_GET['idr']!=""){
 				echo "<script>document.getElementById('codrec').value=$_GET[idr];</script>";
 			}
@@ -584,15 +555,6 @@
 			   	$_POST['codigo']=$row[0];
 
 				$_POST['tabgroup1']=1;
-			}
-
-			if ($_POST['eliminaFuente'] != '') {
-
-				$posi=$_POST['eliminaFuente'];
-				unset($_POST['codigoFuentes'][$posi]);
-				unset($_POST['nombreFuentes'][$posi]);
-				$_POST['codigoFuentes']= array_values($_POST['codigoFuentes']); 
-				$_POST['nombreFuentes']= array_values($_POST['nombreFuentes']); 
 			}
 
 			switch($_POST['tabgroup1'])
@@ -1492,6 +1454,44 @@
 							</tr>
 
 							<?php 
+								if ($_POST['agregaFuente'] == 1) {
+			
+									$validacion = 0;
+						
+									for ($i=0; $i < count($_POST['codigoFuentes']); $i++) { 
+										
+										if ($_POST['codigoFuentes'][$i] == $_POST['fuente']) {
+											$validacion++;
+										}			
+									}
+						
+									if ($validacion == 0) {
+										$_POST['codigoFuentes'][]=$_POST['fuente'];
+										$_POST['nombreFuentes'][]=$_POST['nfuente'];
+										$_POST['fuente'] = "";
+										$_POST['nfuente'] = "";
+									}
+									else {
+										echo "
+											<script>
+												Swal.fire({
+													icon: 'error',
+													title: 'Código repetido'
+												})
+											</script>
+										";
+									}
+								}
+
+								if ($_POST['eliminaFuente'] != '') {
+
+									$posi=$_POST['eliminaFuente'];
+									unset($_POST['codigoFuentes'][$posi]);
+									unset($_POST['nombreFuentes'][$posi]);
+									$_POST['codigoFuentes']= array_values($_POST['codigoFuentes']); 
+									$_POST['nombreFuentes']= array_values($_POST['nombreFuentes']); 
+								}
+
 								for ($x=0;$x< count($_POST['codigoFuentes']);$x++)
 								{
 									echo "
