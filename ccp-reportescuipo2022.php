@@ -190,7 +190,6 @@
 				else {$color="style='background-color:rgba(246,17,21,0.93) !important;'";}
 				return $color;
 			}
-			titlepag();
 		?>
 	</head>
 	<body>

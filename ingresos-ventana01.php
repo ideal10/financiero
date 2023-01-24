@@ -135,15 +135,15 @@
 					{
 						if ($row[4] == "") {
 							//Debe validar que tiene cuenta presupuestal
-
+							
 							if ($row[2] == 'S') {
 								
 								$sqlDetalle = "SELECT cuentapres FROM tesoingresos_det WHERE codigo = '$row[0]' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$row[0]')";
 								$rowDetalle = mysqli_fetch_row(mysqli_query($linkbd, $sqlDetalle));
-
-								$sqlFuente = "SELECT tesoingresos_fuentes FROM tesoingresos_fuentes WHERE codigo = '$row[0]' AND estado = 'S'";
+								
+								$sqlFuente = "SELECT fuente FROM tesoingresos_fuentes WHERE codigo = '$row[0]' AND estado = 'S'";
 								$rowFuente = mysqli_fetch_row(mysqli_query($linkbd, $sqlFuente));
-
+								
 								if ($rowDetalle[0] == "" && $rowFuente[0] == "") {
 									$validacion = false;
 								}	

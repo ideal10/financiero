@@ -176,7 +176,7 @@
 							<td>
 								<select name='tipotrasext' id='tipotrasext' onKeyUp=\"return tabular(event,this)\" onChange=\"validar()\" style='width:100%;'>
 								<option value=''>Seleccione....</option>";
-							$sqlr = "SELECT codigo, base, nombre FROM redglobal WHERE tipo = 'EX' ORDER BY id";
+							$sqlr = "SELECT codigo, base, nombre, usuario FROM redglobal WHERE tipo = 'EX' ORDER BY id";
 							$res = mysqli_query($linkbd,$sqlr);
 							while ($row = mysqli_fetch_row($res))
 							{
@@ -184,13 +184,15 @@
 									echo "<option value='$row[0]' SELECTED> $row[0] - $row[2]</option>";
 									$_POST['baseext'] = $row[1];
 									$_POST['ndestino'] = $row[2];
+									$_POST['usuariobase'] = $row[3];
 								}
 								else {echo "<option value='$row[0]'> $row[0] - $row[2]</option>";}
 							}
 							echo"</select>
 							</td>
 							<input type='hidden' name='ndestino' id='ndestino' value='".$_POST['ndestino']."'>
-							<input type='hidden' name='baseext' id='baseext' value='".$_POST['baseext']."'>";
+							<input type='hidden' name='baseext' id='baseext' value='".$_POST['baseext']."'>
+							<input type='hidden' name='usuariobase' id='usuariobase' value='".$_POST['usuariobase']."'>";
 						}
 						else
 						{
@@ -270,7 +272,7 @@
 										}
 									}
 								}else{
-									$linkmulti = conectar_Multi($_POST['baseext'],'');
+									$linkmulti = conectar_Multi($_POST['baseext'],$_POST['usuariobase']);
 									$linkmulti -> set_charset("utf8");
 									$sqlr = "SELECT * FROM centrocosto WHERE estado = 'S'";
 									$res = mysqli_query($linkmulti,$sqlr);
@@ -331,7 +333,7 @@
 										}
 									}
 								}else{
-									$linkmulti = conectar_Multi($_POST['baseext'],'');
+									$linkmulti = conectar_Multi($_POST['baseext'],$_POST['usuariobase']);
 									$linkmulti -> set_charset("utf8");
 									$sqlr="
 									SELECT T1.estado, T1.cuenta, T1.ncuentaban, T1.tipo, T2.razonsocial, T1.tercero
@@ -412,6 +414,7 @@
 							unset($_POST['ddestino'][$posi]);
 							unset($_POST['dndestino'][$posi]);
 							unset($_POST['dbase'][$posi]);
+							unset($_POST['duserbase'][$posi]);
 							unset($_POST['dccnombre'][$posi]);
 							unset($_POST['dccnombre2'][$posi]);
 							$_POST['dccs'] = array_values($_POST['dccs']);
@@ -430,6 +433,7 @@
 							$_POST['ddestino'] = array_values($_POST['ddestino']);
 							$_POST['dndestino'] = array_values($_POST['ddnestino']);
 							$_POST['dbase'] = array_values($_POST['dbase']);
+							$_POST['duserbase'] = array_values($_POST['duserbase']);
 							$_POST['dccnombre'] = array_values($_POST['dccnombre']);
 							$_POST['dccnombre2'] = array_values($_POST['dccnombre2']);
 						}
@@ -460,6 +464,7 @@
 									$_POST['ddestino'][] = $_POST['tipotrasext'];
 									$_POST['dndestino'][] = $_POST['ndestino'];
 									$_POST['dbase'][] = $_POST['baseext'];
+									$_POST['duserbase'][] = $_POST['usuariobase'];
 									$_POST['dccnombre'][] = $_POST['ccnombre'];
 									$_POST['dccnombre2'][] = $_POST['ccnombre2'];
 									$_POST['agregadet'] = '0';
@@ -525,6 +530,7 @@
 								<input type='hidden' name='ddestino[]' value='".$_POST['ddestino'][$x]."'>
 								<input type='hidden' name='dndestino[]' value='".$_POST['dndestino'][$x]."'>
 								<input type='hidden' name='dbase[]' value='".$_POST['dbase'][$x]."'>
+								<input type='hidden' name='duserbase[]' value='".$_POST['duserbase'][$x]."'>
 							<tr class='$iter'>
 								<td style='width:5%;'>$tipotraslado</td>
 								<td style='width:5%;'>$nomdestino</td>
@@ -616,7 +622,7 @@
 							}else{
 								$linkmulti = conectar_Multi($_POST['baseext'],'');
 								$linkmulti -> set_charset("utf8");
-								$consecsal = selconsecutivomulti('tesotraslados_cab','id_consignacion',$_POST['baseext']);
+								$consecsal = selconsecutivomulti('tesotraslados_cab','id_consignacion',$_POST['baseext'],$_POST['usuariobase']);
 								$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$consecsal','10', '$fechaf', '".$_POST['concepto']."', '0', '".$_POST['totalc']."', '".$_POST['totalc']."', '0', '1')";
 								mysqli_query($linkmulti,$sqlr);
 								$idcompsal = mysqli_insert_id($linkmulti);
