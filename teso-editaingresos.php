@@ -703,7 +703,7 @@
 				$_POST['nombreFuentes']=array();	
 				$cont = 0;
 
-				$sqlFuentes = "SELECT TF.fuente, FC.nombre FROM tesoingresos_fuentes AS TF INNER JOIN ccpet_fuentes_cuipo AS FC ON TF.fuente = FC.codigo_fuente WHERE TF.codigo = '$_GET[idr]' AND TF.estado = 'S'";
+				$sqlFuentes = "SELECT TF.fuente, FC.nombre FROM tesoingresos_fuentes AS TF INNER JOIN ccpet_fuentes_cuipo AS FC ON TF.fuente = FC.codigo_fuente WHERE TF.codigo = '$_POST[codigo]' AND TF.estado = 'S'";
 				$resFuentes = mysqli_query($linkbd, $sqlFuentes);
 				while ($rowFuentes = mysqli_fetch_row($resFuentes)) {
 
