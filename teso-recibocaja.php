@@ -1,14 +1,18 @@
 <?php
+	
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-	require "comun.inc";
-	require "funciones.inc";
-	require "conversor.php";
 	session_start();
+
+	require 'comun.inc';
+	require 'funciones.inc';
+	require "conversor.php";
+
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	date_default_timezone_set("America/Bogota");
+
+    date_default_timezone_set("America/Bogota");
+	
 ?>
 <!DOCTYPE >
 <html lang="es">
@@ -27,7 +31,7 @@
 			function validar(){document.form2.submit();}
 			function guardar(){
 				var vg="<?php
-					$sqlr="SELECT * FROM tesoreciboscaja WHERE id_recibos=$_POST[idcomp]";
+					$sqlr="SELECT * FROM tesoreciboscaja WHERE id_recibos='$_POST[idcomp]'";
 					$res=mysqli_query($linkbd,$sqlr);
 					$r=mysqli_fetch_row($res);
 					if($r[0]==""){echo "S";}
@@ -134,7 +138,7 @@
 				despliegamodalm('visible','4','La fecha asignada tiene una vigencia diferente a la del sistema, �desea trabajar con esta vigencia?','2');
 			}
 		</script>
-		<?php titlepag();?>
+		
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -564,24 +568,27 @@
 						$_POST['totalc']=0;
 						$co="saludo1a";
 						$co2="saludo2";
-						for ($x=0;$x<count($_POST['dcoding']);$x++)
-						{
-							echo "
-							<input type='hidden' name='dcoding[]' value='".$_POST['dcoding'][$x]."'>
-							<input type='hidden' name='dncoding[]' value='".$_POST['dncoding'][$x]."'>
-							<input type='hidden' name='dvalores[]' value='".$_POST['dvalores'][$x]."'>
-							<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
-								<td>".$_POST['dcoding'][$x]."</td>
-								<td>".$_POST['dncoding'][$x]."</td>
-								<td style='text-align:right;'>$ ".number_format($_POST['dvalores'][$x],2)."</td>
-							</tr>";
-							$_POST['totalc']=$_POST['totalc']+$_POST['dvalores'][$x];
-							$_POST['totalcf']=number_format($_POST['totalc'],2);
-							$totalg=number_format($_POST['totalc'],2,'.','');
-							$aux=$co;
-							$co=$co2;
-							$co2=$aux;
+						if(isset($_POST['dcoding'])){
+							for ($x=0;$x<count($_POST['dcoding']);$x++)
+							{
+								echo "
+								<input type='hidden' name='dcoding[]' value='".$_POST['dcoding'][$x]."'>
+								<input type='hidden' name='dncoding[]' value='".$_POST['dncoding'][$x]."'>
+								<input type='hidden' name='dvalores[]' value='".$_POST['dvalores'][$x]."'>
+								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+									<td>".$_POST['dcoding'][$x]."</td>
+									<td>".$_POST['dncoding'][$x]."</td>
+									<td style='text-align:right;'>$ ".number_format($_POST['dvalores'][$x],2)."</td>
+								</tr>";
+								$_POST['totalc']=$_POST['totalc']+$_POST['dvalores'][$x];
+								$_POST['totalcf']=number_format($_POST['totalc'],2);
+								$totalg=number_format($_POST['totalc'],2,'.','');
+								$aux=$co;
+								$co=$co2;
+								$co2=$aux;
+							}
 						}
+						
 						if ($_POST['totalc']!='' && $_POST['totalc']!=0){$_POST['letras'] = convertirdecimal($totalg,'.');}
 						else{$_POST['letras']=''; $_POST['totalcf']=0;}
 						echo "
