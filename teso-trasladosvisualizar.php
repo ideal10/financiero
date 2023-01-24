@@ -156,12 +156,13 @@
 				$rowb = mysqli_fetch_array($resb);
 				$_POST['maximo'] = $rowb[1];
 				$_POST['minimo'] = $rowb[0];
-				$sqlorigen = "SELECT base, nombre FROM redglobal WHERE codigo = '$row[2]'";
+				$sqlorigen = "SELECT base, nombre, usuario FROM redglobal WHERE codigo = '$row[2]'";
 				$resorigen = mysqli_query($linkbd,$sqlorigen);
 				$roworigen = mysqli_fetch_row($resorigen);
 				$_POST['baseorigen'] = $roworigen[0];
 				$_POST['norigen'] = $roworigen[1];
-				$linkmulti = conectar_Multi($_POST['baseorigen']);
+				$_POST['userorigen'] = $roworigen[2];
+				$linkmulti = conectar_Multi($_POST['baseorigen'],$_POST['userorigen']);
 				$linkmulti -> set_charset("utf8");
 				$sqlr = "SELECT tipo_traslado, destino_ext, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor FROM tesotraslados WHERE id_trasladocab = '".$_POST['idcomp']."'";
 				$res = mysqli_query($linkbd,$sqlr);
@@ -216,7 +217,7 @@
 			}
 			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 			$_POST['vigencia'] = $fecha[3];
-			$linkmulti = conectar_Multi($_POST['baseorigen']);
+			$linkmulti = conectar_Multi($_POST['baseorigen'],$_POST['userorigen']);
 			$linkmulti -> set_charset("utf8");
 		?>
 		<form name="form2" method="post" action="">
@@ -247,6 +248,7 @@
 			<input type='hidden' name='dorigen' value="<?php echo $_POST['dorigen'];?>">
 			<input type='hidden' name='norigen' value="<?php echo $_POST['norigen'];?>">
 			<input type='hidden' name='baseorigen' value="<?php echo $_POST['baseorigen'];?>">
+			<input type='hidden' name='userorigen' value="<?php echo $_POST['userorigen'];?>">
 			<input type="hidden" name="maximo" id="maximo" value="<?php echo $_POST['maximo'] ?>"/>
 			<input type="hidden" name="minimo" id="minimo" value="<?php echo $_POST['minimo'] ?>"/>
 			<input type="hidden" name="scrtop" id="scrtop" value="<?php echo $_POST['scrtop'] ?>"/>

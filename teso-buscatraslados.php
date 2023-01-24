@@ -19,11 +19,11 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
-		<link href="sweetalert2/dist/sweetalert2.min.css">
-		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
 		<script>
 			function crearexcel(){
 				document.form2.action="teso-trasladosbancosexcel.php";
@@ -113,93 +113,103 @@
 			?>
 			<div class="subpantallap" style="overflow:hidden;"  >
 				<?php
-					$oculto=$_POST['oculto'];
+					if($_POST['oculto']!='')
 					{
-						$crit1=" ";
-						$crit2=" ";
-						if ($_POST['numero']!=""){
-							$crit1 = " and id_consignacion like '%".$_POST['numero']."%' ";
-						}
-						if ($_POST['fechaini'] != "" and $_POST['fechafin'] != "" ){
-							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaini'],$fecha);
-							$fechai = "$fecha[3]-$fecha[2]-$fecha[1]";
-							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechafin'],$fecha);
-							$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
-							$crit2 = "AND fecha BETWEEN '$fechai' AND '$fechaf'";
-						}
-						$sqlr = "SELECT * FROM tesotraslados_cab WHERE estado <>'' $crit1 $crit2 ORDER BY id_consignacion DESC";
-						$resp = mysqli_query($linkbd,$sqlr);
-						$ntr = mysqli_num_rows($resp);
-						$con = 1;
-						echo "
-						<table class='tablamv'>
-							<thead>
-								<tr style='text-align:left;'><th colspan='5' class='titulos'>.: Resultados Busqueda: $ntr</th></tr>
-								<tr>
-									<th class='titulosnew00' style='width:8%'><center>No Traslado</th>
-									<th class='titulosnew00'style='width:10%'><center>Fecha</th>
-									<th class='titulosnew00'>Concepto Traslado</th>
-									<th class='titulosnew00' style='width:12%'>Valor</th>
-									<th class='titulosnew00' style='width:5%'>Estado</th>
-								</tr>
-							</thead>
-							<tbody style='max-height: 52vh;' id='divdet'>";
-						$iter='saludo1a';
-						$iter2='saludo2';
-						while ($row = mysqli_fetch_row($resp)){
-							$sqlr="SELECT SUM(VALOR) FROM tesotraslados WHERE id_trasladocab=$row[0]";
-							$resp2=mysqli_query($linkbd,$sqlr);
-							$row2 =mysqli_fetch_row($resp2);
-							$valor=$row2[0];
-							if($_GET['idr'] != ""){
-								if($_GET['idr'] == $row[0]){
-									$estilo = 'background-color:yellow';
+						if (($_POST['fechaini'] != "" and $_POST['fechafin'] != "") ||( $_POST['numero'] != "") ){
+							$crit1=" ";
+							$crit2=" ";
+							if ($_POST['numero']!=""){
+								$crit1 = " and id_consignacion like '".$_POST['numero']."' ";
+							}else{
+								preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'],$fecha);
+								$fechai = "$fecha[3]-$fecha[2]-$fecha[1]";
+								preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechafin'],$fecha);
+								$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+								$crit2=" AND fecha BETWEEN '$fechai' AND '$fechaf'";
+							}
+							$sqlr = "SELECT * FROM tesotraslados_cab WHERE estado <>'' $crit1 $crit2 ORDER BY id_consignacion DESC";
+							$resp = mysqli_query($linkbd,$sqlr);
+							$ntr = mysqli_num_rows($resp);
+							$con = 1;
+							echo "
+							<table class='tablamv'>
+								<thead>
+									<tr style='text-align:left;'><th colspan='5' class='titulos'>.: Resultados Busqueda: $ntr</th></tr>
+									<tr>
+										<th class='titulosnew00' style='width:8%'><center>No Traslado</th>
+										<th class='titulosnew00'style='width:10%'><center>Fecha</th>
+										<th class='titulosnew00'>Concepto Traslado</th>
+										<th class='titulosnew00' style='width:12%'>Valor</th>
+										<th class='titulosnew00' style='width:5%'>Estado</th>
+									</tr>
+								</thead>
+								<tbody style='max-height: 52vh;' id='divdet'>";
+							$iter='saludo1a';
+							$iter2='saludo2';
+							while ($row = mysqli_fetch_row($resp)){
+								$sqlr="SELECT SUM(VALOR) FROM tesotraslados WHERE id_trasladocab=$row[0]";
+								$resp2=mysqli_query($linkbd,$sqlr);
+								$row2 =mysqli_fetch_row($resp2);
+								$valor=$row2[0];
+								if($_GET['idr'] != ""){
+									if($_GET['idr'] == $row[0]){
+										$estilo = 'background-color:yellow';
+									}else{
+										$estilo = "";
+									}
 								}else{
 									$estilo = "";
 								}
-							}else{
-								$estilo = "";
+								echo"
+									<input type='hidden' name='nTrasladE[]' value='".$row[0]."'>
+									<input type='hidden' name='fechaE[]' value='".$row[2]."'>
+									<input type='hidden' name='conceptoTrasladoE[]' value='".$row[5]."'>
+									<input type='hidden' name='valorE[]' value='".number_format($row2[0],2)."'>
+									";
+									if ($row[4] == 'S'){
+										echo"<input type='hidden' name='estadoE[]' value='ACTIVO'>";
+									}
+									if ($row[4] == 'N'){
+										echo"<input type='hidden' name='estadoE[]' value='INACTIVO'>";
+									}
+									if ($row[4] == 'R'){
+										echo"<input type='hidden' name='estadoE[]' value='INACTIVO'>";
+									}
+								
+								$idr="'$row[0]'";
+								$dc="'$row[0]'";
+								echo "<tr class='$iter' onDblClick=\"verUltimaPos($idr, $dc)\" style='text-transform:uppercase; $estilo' >
+										<td style='text-align:center; width:8%'>$row[0]</td>
+										<td style='text-align:center; width:10%'>$row[2]</td>
+										<td >$row[5]</td>
+										<td style='text-align:right;width:12%'>".number_format($valor,2,".",",")."</td>";
+								if ($row[4]=='S'){
+									echo "<td style='text-align:center;width:5%'><img src='imagenes\confirm.png'></td>";
+								}
+								if ($row[4]=='N'){
+									echo "<td style='text-align:center;width:5%'><img src='imagenes\del3.png'></td>";
+								}
+								echo "</tr>";
+								$con+=1;
+								$aux=$iter;
+								$iter=$iter2;
+								$iter2=$aux;
 							}
 							echo"
-								<input type='hidden' name='nTrasladE[]' value='".$row[0]."'>
-								<input type='hidden' name='fechaE[]' value='".$row[2]."'>
-								<input type='hidden' name='conceptoTrasladoE[]' value='".$row[5]."'>
-								<input type='hidden' name='valorE[]' value='".number_format($row2[0],2)."'>
-								";
-								if ($row[4] == 'S'){
-									echo"<input type='hidden' name='estadoE[]' value='ACTIVO'>";
-								}
-								if ($row[4] == 'N'){
-									echo"<input type='hidden' name='estadoE[]' value='INACTIVO'>";
-								}
-								if ($row[4] == 'R'){
-									echo"<input type='hidden' name='estadoE[]' value='INACTIVO'>";
-								}
-							
-							$idr="'$row[0]'";
-							$dc="'$row[0]'";
-							echo "<tr class='$iter' onDblClick=\"verUltimaPos($idr, $dc)\" style='text-transform:uppercase; $estilo' >
-									<td style='text-align:center; width:8%'>$row[0]</td>
-									<td style='text-align:center; width:10%'>$row[2]</td>
-									<td >$row[5]</td>
-									<td style='text-align:right;width:12%'>".number_format($valor,2,".",",")."</td>";
-							if ($row[4]=='S'){
-								echo "<td style='text-align:center;width:5%'><img src='imagenes\confirm.png'></td>";
-							}
-							if ($row[4]=='N'){
-								echo "<td style='text-align:center;width:5%'><img src='imagenes\del3.png'></td>";
-							}
-							echo "</tr>";
-							$con+=1;
-							$aux=$iter;
-							$iter=$iter2;
-							$iter2=$aux;
+								</tbody>
+							</table>";
+						}else{
+							echo"
+							<script>
+								Swal.fire(
+									'Error!',
+									'Se debe ingresar fecha inicial y fecha final',
+									'error'
+								);
+							</script>";
 						}
-						echo"
-							</tbody>
-						</table>
-						<script>document.getElementById('divcarga').style.display='none';</script>";
 					}
+					echo "<script>document.getElementById('divcarga').style.display='none';</script>";
 					?>
 				</div>
 		</form>
