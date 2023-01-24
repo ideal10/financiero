@@ -56,7 +56,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 		//***************************************
 		function guardar()
 		{
-			if (document.form2.tipop.value!='')
+			if (document.form2.nresol.value!='')
   			{
 				if (confirm("Esta Seguro de Guardar"))
 				{
