@@ -531,7 +531,7 @@
 								<option value="" >Seleccione...</option>
 								<?php
 								//$sqlr="select *from pptouniejecu where estado='S' AND  entidad='N'";
-								$sqlr = "SELECT codigo, base, nombre FROM redglobal WHERE tipo = 'EX' ORDER BY id";
+								$sqlr = "SELECT codigo, base, nombre, usuario FROM redglobal WHERE tipo = 'EX' ORDER BY id";
 								$res = mysqli_query($linkbd_v7, $sqlr);
 								while ($row = mysqli_fetch_row($res)) 
 								{
@@ -539,6 +539,7 @@
 										echo "<option value='$row[0]' SELECTED> $row[0] - $row[2]</option>";
 										$_POST['baseext'] = $row[1];
 										$_POST['ndestino'] = $row[2];
+										$_POST['baseextUsuario'] = $row[3];
 									}
 									else {echo "<option value='$row[0]'> $row[0] - $row[2]</option>";}
 
@@ -554,16 +555,19 @@
 							<input type="button" name="generar" value="Generar" onClick="validar()" tabindex="13">
 							<input type='hidden' name='ndestino' id='ndestino' value='"<?php $_POST['ndestino']; ?>"'>
 							<input type='hidden' name='baseext' id='baseext' value='"<?php $_POST['baseext']; ?>"'>
+							<input type='hidden' name='baseextUsuario' id='baseextUsuario' value='"<?php $_POST['baseextUsuario']; ?>"'>
 							<?php
 						}
 						else
 						{
 							if($_POST['consolidado'] != '1'){
 								$baseCentral = '';
-								$sqlrCentral = "SELECT base FROM redglobal WHERE tipo = 'IN'";
+								$usuarioBase = '';
+								$sqlrCentral = "SELECT base, usuario FROM redglobal WHERE tipo = 'IN'";
 								$resCentral = mysqli_query($linkbd_v7, $sqlrCentral);
 								$rowCentral = mysqli_fetch_row($resCentral);
 								$baseCentral =  $rowCentral[0];
+								$usuarioBase =  $rowCentral[1];
 							}
 							?>
 							<input type="hidden" name='cc'>
@@ -745,13 +749,13 @@
 				//compara si no es una entidad externa
 				
 				if($_POST['consolidado'] != '1' && $_POST['externo'] != '1'){
-					$linkmulti = conectar_Multi($baseCentral);
+					$linkmulti = conectar_Multi($baseCentral, $usuarioBase);
 					$linkmulti -> set_charset("utf8");
 					$res = mysqli_query($linkmulti, $sqlr3);
 				}
 				
 				if($_POST['externo'] == '1'){
-					$linkmulti = conectar_Multi($_POST['baseext']);
+					$linkmulti = conectar_Multi($_POST['baseext'], $_POST['baseextUsuario']);
 					$linkmulti -> set_charset("utf8");
 					$res = mysqli_query($linkmulti, $sqlr3);
 				}
@@ -766,7 +770,7 @@
 					}
 
 					foreach($bases as $base){
-						$linkmulti = conectar_Multi($base);
+						$linkmulti = conectar_Multi($base, $usuarioBase);
 						$linkmulti -> set_charset("utf8");
 						$res = mysqli_query($linkmulti, $sqlr3);
 						while ($row =mysqli_fetch_row($res)){
@@ -900,13 +904,13 @@
 				ORDER BY comprobante_det.cuenta";
 
 				if($_POST['consolidado'] != '1' && $_POST['externo'] != '1'){
-					$linkmulti = conectar_Multi($baseCentral);
+					$linkmulti = conectar_Multi($baseCentral, $usuarioBase);
 					$linkmulti -> set_charset("utf8");
 					$res = mysqli_query($linkmulti, $sqlr3);
 				}
 				
 				if($_POST['externo'] == '1'){
-					$linkmulti = conectar_Multi($_POST['baseext']);
+					$linkmulti = conectar_Multi($_POST['baseext'], $_POST['baseextUsuario']);
 					$linkmulti -> set_charset("utf8");
 					$res = mysqli_query($linkmulti, $sqlr3);
 				}
@@ -921,7 +925,7 @@
 					}
 
 					foreach($bases as $base){
-						$linkmulti = conectar_Multi($base);
+						$linkmulti = conectar_Multi($base, $usuarioBase);
 						$linkmulti -> set_charset("utf8");
 						$res = mysqli_query($linkmulti, $sqlr3);
 						while ($row =mysqli_fetch_row($res)){
@@ -1046,13 +1050,13 @@
 					ORDER BY comprobante_det.cuenta";
 
 					if($_POST['consolidado'] != '1' && $_POST['externo'] != '1'){
-						$linkmulti = conectar_Multi($baseCentral);
+						$linkmulti = conectar_Multi($baseCentral, $usuarioBase);
 						$linkmulti -> set_charset("utf8");
 						$res = mysqli_query($linkmulti, $sqlr3);
 					}
 
 					if($_POST['externo'] == '1'){
-						$linkmulti = conectar_Multi($_POST['baseext']);
+						$linkmulti = conectar_Multi($_POST['baseext'], $_POST['baseextUsuario']);
 						$linkmulti -> set_charset("utf8");
 						$res = mysqli_query($linkmulti, $sqlr3);
 					}
@@ -1067,7 +1071,7 @@
 						}
 
 						foreach($bases as $base){
-							$linkmulti = conectar_Multi($base);
+							$linkmulti = conectar_Multi($base, $usuarioBase);
 							$linkmulti -> set_charset("utf8");
 							$res = mysqli_query($linkmulti, $sqlr3);
 							while ($row =mysqli_fetch_row($res)){

@@ -304,10 +304,12 @@
 							</tr>";
 
 						$bases = [];
-						$sqlrBases = "SELECT base FROM redglobal";
+						$usuariosBase = [];
+						$sqlrBases = "SELECT base, usuario FROM redglobal";
 						$resBases = mysqli_query($linkbd_v7, $sqlrBases);
 						while($rowBases = mysqli_fetch_row($resBases)){
 							array_push($bases, $rowBases[0]);
+							array_push($usuariosBase, $rowBases[1]);
 						}
     					$tam=$niveles[$_POST['nivel']-1];
 						$crit1=" and left(cuenta,$tam)>='$_POST[cuenta1]' and left(cuenta,$tam)<='$_POST[cuenta2]' ";
@@ -355,9 +357,9 @@
 						}*/
 
 						//centrtal
-						foreach($bases as $base){
+						foreach($bases as $key => $base){
 
-							$linkmulti = conectar_Multi($base);
+							$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
 							$linkmulti -> set_charset("utf8");
 							$res = mysqli_query($linkmulti, $sqlr3);
 							while ($row =mysqli_fetch_row($res)){
@@ -434,9 +436,9 @@
 							$pctasb["$row[0]"][1]=$row[1];
 						}*/
 
-						foreach($bases as $base){
+						foreach($bases as $key => $base){
 
-							$linkmulti = conectar_Multi($base);
+							$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
 							$linkmulti -> set_charset("utf8");
 							$res = mysqli_query($linkmulti, $sqlr3);
 							while ($row =mysqli_fetch_row($res)){
@@ -517,9 +519,9 @@
 								$pctasb["$row[0]"][1]+=$row[1]; 
 							} */
 
-							foreach($bases as $base){
+							foreach($bases as $key => $base){
 
-								$linkmulti = conectar_Multi($base);
+								$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
 								$linkmulti -> set_charset("utf8");
 								$res = mysqli_query($linkmulti, $sqlr3);
 								while ($row =mysqli_fetch_row($res)){
