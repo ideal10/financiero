@@ -1,22 +1,26 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
+	header("Content-Type: text/html;charset=utf8");
+
 	require "comun.inc";
 	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
+
+	$linkbd_V7 = conectar_v7();
+	$linkbd_V7 -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_v7();
-	$linkbd -> set_charset("utf8");	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	// error_reporting(E_ALL);
-	// ini_set('display_errors', '1');
 ?>
-<!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<!DOCTYPE > 
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-type" content="text/html;" charset="iso-8859-1"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
@@ -95,8 +99,7 @@
 				document.form2.target="";
 			}
 		</script>
-		<?php 
-			titlepag();
+		<?php
 
             if(isset($_GET['fini']) && isset($_GET['ffin'])){
 				if(!empty($_GET['fini']) && !empty($_GET['ffin'])){
@@ -104,8 +107,8 @@
 					$_POST['fecha2']=$_GET['ffin'];
 				}
 			}
-			@ $fech1=split("/", $_POST['fecha']);
-			@ $fech2=split("/", $_POST['fecha2']);
+			@ $fech1=explode("/", $_POST['fecha']);
+			@ $fech2=explode("/", $_POST['fecha2']);
 			$f1=@ $fech1[2]."-".@ $fech1[1]."-".@ $fech1[0];
 			$f2=@ $fech2[2]."-".@ $fech2[1]."-".@ $fech2[0];
             
@@ -210,18 +213,18 @@
 					<td class="tamano01" style='width:4cm;'>:: Numero acuerdo:</td>
 					<td ><input type="search" name="numero" id="numero" value="<?php echo @ $_POST['numero'];?>" style='width:100%;height:30px;'/></td>
                     <td class="saludo1" style="width:2cm;">Fecha inicial:</td>
-                    <td style="width:10%;"><input name="fecha"  type="text" value="<?php echo @ $_POST['fecha']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/></td>
+                    <td style="width:10%;"><input name="fecha"  type="text" value="<?php echo @ $_POST['fecha']?>" maxlength="10" onchange="" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/></td>
                     <td class="saludo1" style="width:2cm;">Fecha final:</td>
-                    <td style="width:10%;"><input name="fecha2" type="text" value="<?php echo @ $_POST['fecha2']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"/></td>
+                    <td style="width:10%;"><input name="fecha2" type="text" value="<?php echo @ $_POST['fecha2']?>" maxlength="10" onchange="" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"/></td>
 					<td style="padding-bottom:0px"><em class="botonflecha" onClick="buscarbotonfiltro();">Buscar</em></td>
 				</tr> 
 			</table>
-            <input type="hidden" name="fecham1"  id="fecham1" value="<?php echo  @ $_POST[fecham1]; ?>"/>
-    		<input type="hidden" name="fecham2" id="fecham2" value="<?php echo @ $_POST[fecham2]; ?>"/>
+            <input type="hidden" name="fecham1"  id="fecham1" value="<?php echo  @ $_POST['fecham1']; ?>"/>
+    		<input type="hidden" name="fecham2" id="fecham2" value="<?php echo @ $_POST['fecham2']; ?>"/>
 			<div class="subpantallac5" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
 			<?php
-                @ $_POST[fecham1]=$f1;
-                @ $_POST[fecham2]=$f2;
+                @ $_POST['fecham1']=$f1;
+                @ $_POST['fecham2']=$f2;
                 
                 $crit1='';
 				$crit2='';
@@ -230,12 +233,12 @@
 
 				if (@ $_POST['numero']!=""){$crit2="AND id_acuerdo LIKE '".$_POST['numero']."'";}
 
-                $sqlr="SELECT id,id_acuerdo,concepto,fecha,valor,estado FROM tesosuperavit WHERE estado = 'S' $crit1 $crit2 ORDER BY id ASC";                             
+                $sqlr="SELECT id,id_acuerdo,concepto,fecha,valor,estado FROM tesosuperavit WHERE estado = 'S' $crit1 $crit2 ORDER BY id ASC";
                 if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
                     if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
                         $sqlr="SELECT id,id_acuerdo,concepto,fecha,valor,estado FROM tesosuperavit WHERE estado = 'S' $crit1 $crit2 AND fecha BETWEEN '$f1' AND '$f2' ORDER BY id ASC";
                     }
-                }
+                }echo $sqlr."<br>";
                 $resp = mysqli_query($linkbd,$sqlr);
 				$ntr = mysqli_num_rows($resp);
                 @ $_POST['numtop']= $ntr;
@@ -253,8 +256,7 @@
                     if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
                         $sqlr="SELECT id,id_acuerdo,concepto,fecha,valor,estado FROM tesosuperavit WHERE estado = 'S' AND fecha BETWEEN '$f1' AND '$f2' $crit1 $crit2 ORDER BY id ASC $cond2";
                     }
-                } 
-
+                }
                 $resp = mysqli_query($linkbd,$sqlr);  
 				$con=1;
 				$numcontrol= @ $_POST['nummul']+1;

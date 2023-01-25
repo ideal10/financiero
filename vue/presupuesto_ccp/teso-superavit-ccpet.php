@@ -67,9 +67,8 @@
         {
             $detalles = explode(",", $_POST['detalles'][$x]);
 
-            $sql = "INSERT INTO tesosuperavit_det(id_tesosuperavit,rubro,fuente,vigencia_gasto,clasificacion,clasificador,valor) VALUES ($cabecera[0],'$detalles[0]','$detalles[1]','$detalles[2]',$detalles[5],'$detalles[3]',$detalles[4])";
+            $sql = "INSERT INTO tesosuperavit_det(id_tesosuperavit,rubro,fuente,vigencia_gasto,clasificacion,clasificador,valor) VALUES ($cabecera[0],'$detalles[0]','$detalles[1]','$detalles[2]','$detalles[5]','$detalles[3]',$detalles[4])";echo $sql;
             mysqli_query($linkbd, $sql);
-            echo $sql;
             $out['insertaBien'] = true;
         }
     }
