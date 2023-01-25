@@ -102,7 +102,7 @@
 
 		$saldoafavor = $subsidios + $exoneraciones + $_POST["servicio$numfac"][1]['1_204'] + $_POST["servicio$numfac"][1]['2_204'];
 		$otros = $otroscobros + $contribucion;
-		$total = $cargofijo + $consumo + $otros - $saldoafavor + $saldoanterior;
+		$total = $cargofijo + $consumo + $otros + $saldoafavor + $saldoanterior;
 		
 		$pdf->SetFont('helvetica', '', 9);
 		
