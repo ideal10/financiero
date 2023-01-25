@@ -100,6 +100,9 @@ var app = new Vue({
         },
 
         actosAdministrativos: function(){
+            const fechat = document.getElementById('fecha').value;
+            const fechatAr = fechat.split('/');
+            this.vigencia = fechatAr[2];
             axios.post('presupuesto_ccpet/reduccion/crear/ccp-reduccion-vue.php?action=actosAdm&vig=' + this.vigencia)
             .then(
                 (response)=>{
