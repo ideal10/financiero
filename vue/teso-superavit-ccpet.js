@@ -76,6 +76,7 @@ var app = new Vue({
                     .then(
                         (response)=>
                         {
+                            console.log(response.data);
                             app.ingresos = response.data.codigos;
                             
                         }
@@ -88,10 +89,10 @@ var app = new Vue({
                         var fuente = this.ingresos[i][1];
                         var vigenciaGasto = this.ingresos[i][2];
                         var clasificacion = this.ingresos[i][3];
-                        var clasificador;
-                        var valorIngreso;
+                        var clasificador = '';
+                        var valorIngreso = this.ingresos[i][4];
 
-                        switch(this.ingresos[i][3])
+                        /* switch(this.ingresos[i][3])
                         {
                             case '0':
                                 clasificador = 0;
@@ -118,7 +119,7 @@ var app = new Vue({
                             case 'SSF':
                                 valorIngreso = this.ingresos[i][9];
                                 break;
-                        }
+                        } */
 
                         var mostrar = [rubro,fuente,vigenciaGasto,clasificador,valorIngreso,clasificacion];
                         this.mostrarIngresos.push(mostrar);
@@ -198,6 +199,7 @@ var app = new Vue({
                     formData
                     )
                     .then(function(response){
+                        console.log(response.data);
                         location.reload();
                 });
 
