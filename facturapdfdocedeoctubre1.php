@@ -29,7 +29,7 @@
 		$pdf->setLanguageArray($l);
 	}
 	ini_set('max_execution_time', 7200);
-	$yy=-4;
+	$yy=-2;
 	$xx=0;
 	$linkbd=conectar_v7();
 	for($numfac=$_POST['facturaInicial'];$numfac<=$_POST['facturaFinal'];$numfac++)
