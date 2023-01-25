@@ -1,22 +1,27 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
-	require 'comun.inc';
-	require 'funciones.inc';
-	require 'validaciones.inc';
-	require 'conversor.php';
+	header("Content-Type: text/html;charset=utf8");
+
+	require "comun.inc";
+	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
+
+	$linkbd_V7 = conectar_v7();
+	$linkbd_V7 -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_v7();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 
-<!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<!DOCTYPE > 
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: IDEAL 10 - Tesorer&iacute;a </title>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -191,7 +196,6 @@
 				to { transform: rotate(360deg); }
 			}
 		</style>
-		<?php titlepag();?>
 	</head>
 
     <body>
@@ -226,7 +230,7 @@
 
 						<td class="tamano01" style="width:5%;">Fecha:</td>
 						<td style="width:15%;">
-							<input type="text" name="fecha" value="<?php echo @ $_POST['fecha']?>" id="fecha"  title="DD/MM/YYYY" placeholder="DD/MM/YYYY" style="width:80%;height:30px;text-align:center;">&nbsp;
+							<input type="text" name="fecha" value="<?php echo @ $_POST['fecha']?>" id="fecha" onchange="" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" style="width:80%;height:30px;text-align:center;">&nbsp;
 							<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fecha');" title="Calendario" class="icobut"/>
 						</td>
 

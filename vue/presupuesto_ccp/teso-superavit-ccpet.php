@@ -42,6 +42,7 @@
     
     if ($action == "guardar") 
     {
+        //echo "golaa";
         for($x = 0; $x < count($_POST['cabecera']); $x++){
 
             $cabecera = explode(",", $_POST['cabecera'][$x]);
@@ -85,17 +86,13 @@
                 $vigencia   = $_GET['vigencia'];
                 $codigos = array();
 
-                $sqlAdicion = "SELECT id FROM ccpetadicion_inversion WHERE id_acuerdo = $id_acuerdo AND vigencia = $vigencia";
-                $resAdicion = mysqli_query($linkbd,$sqlAdicion);
-                while($rowAdicion = mysqli_fetch_row($resAdicion))//2
+                $sqlDetalles = "SELECT cuenta,fuente,codigo_vigenciag,medio_pago,valor FROM ccpet_adiciones WHERE id_acuerdo = '$id_acuerdo' and vigencia = '$vigencia' AND cuenta LIKE '1%' ";
+                $resDetalles = mysqli_query($linkbd,$sqlDetalles);
+                while($rowDetalles = mysqli_fetch_row($resDetalles))
                 {
-                    $sqlDetalles = "SELECT rubro,id_fuente,vigencia_gasto,clasificacion,subclase,subproducto,codigo_cuin,medio_pago,valorcsf,valorssf FROM ccpetadicion_inversion_detalles WHERE codproyecto = $rowAdicion[0] AND rubro LIKE '1%' ";
-                    $resDetalles = mysqli_query($linkbd,$sqlDetalles);
-                    while($rowDetalles = mysqli_fetch_row($resDetalles))
-                    {
-                        array_push($codigos,$rowDetalles);
-                    }
+                    array_push($codigos,$rowDetalles);
                 }
+                
 
                 $out['codigos'] = $codigos;
 
