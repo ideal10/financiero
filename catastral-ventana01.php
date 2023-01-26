@@ -71,44 +71,48 @@
 						if ($_POST['documento']!=""){$crit2=" and tesopredios.cedulacatastral like '%".$_POST['documento']."%' ";}
 						if ($_POST['direccion']!=""){$crit3=" and (tesopredios.direccion  like '%".$_POST['direccion']."%') ";}
 						if ($_POST['cedula']!=""){$crit4=" and (tesopredios.documento  like '%".$_POST['cedula']."%') ";}
-						$sqlr="select *from tesopredios where tesopredios.estado='S' $crit1 $crit2 $crit3 $crit4 order by tesopredios.cedulacatastral, tesopredios.nombrepropietario, tesopredios.cedulacatastral ";
-						$resp = mysqli_query($linkbd,$sqlr);
-						$ntr = mysqli_num_rows($resp);
-						$con=1;
-						echo "
-						<table class='inicio' align='center' width='99%'>
-							<tr><td colspan='10' class='titulos'>.: Resultados Busqueda:</td></tr>
-							<tr><td colspan='8'>Terceros Encontrados: $ntr</td></tr>
-							<tr>
-								<td class='titulos2' width='2%'>Item</td>
-								<td class='titulos2' width='30%'>CODIGO CATASTRAL</td>
-								<td class='titulos2' >ORD</td>
-								<td class='titulos2' >TOT</td>
-								<td class='titulos2' >PROPIETARIO</td>
-								<td class='titulos2' width='20%'>DOCUMENTO</td>
-								<td class='titulos2' width='20%'>DIRECCION</td>
-								<td class='titulos2' width='20%'>TIPO PREDIO</td>
-							</tr>";	
-						$iter='zebra1';
-						$iter2='zebra2';
-						while ($row =mysqli_fetch_row($resp)){
-							echo"
-							<tr onClick=\"javascript:ponprefijo('$row[0]','$row[1]','$row[2]')\" class='$iter' style='text-transform:uppercase'>
-								<td>$con</td>
-								<td>$row[0]</td>
-								<td>$row[1]</td>
-								<td>$row[2]</td>
-								<td>$row[6]</td>
-								<td>$row[5]</td>
-								<td>$row[7]</td>
-								<td>".obtenerNombre($row[15])."</td>
-							</tr>";
-							$con+=1;
-							$aux=$iter;
-							$iter=$iter2;
-							$iter2=$aux;
+						if($_POST['nombre']!="" || $_POST['documento']!="" || $_POST['direccion']!="" || $_POST['cedula']!=""){
+							$sqlr="select *from tesopredios where tesopredios.estado='S' $crit1 $crit2 $crit3 $crit4 order by tesopredios.cedulacatastral, tesopredios.nombrepropietario, tesopredios.cedulacatastral ";
+							$resp = mysqli_query($linkbd,$sqlr);
+						
+						
+							$ntr = mysqli_num_rows($resp);
+							$con=1;
+							echo "
+							<table class='inicio' align='center' width='99%'>
+								<tr><td colspan='10' class='titulos'>.: Resultados Busqueda:</td></tr>
+								<tr><td colspan='8'>Terceros Encontrados: $ntr</td></tr>
+								<tr>
+									<td class='titulos2' width='2%'>Item</td>
+									<td class='titulos2' width='30%'>CODIGO CATASTRAL</td>
+									<td class='titulos2' >ORD</td>
+									<td class='titulos2' >TOT</td>
+									<td class='titulos2' >PROPIETARIO</td>
+									<td class='titulos2' width='20%'>DOCUMENTO</td>
+									<td class='titulos2' width='20%'>DIRECCION</td>
+									<td class='titulos2' width='20%'>TIPO PREDIO</td>
+								</tr>";	
+							$iter='zebra1';
+							$iter2='zebra2';
+							while ($row =mysqli_fetch_row($resp)){
+								echo"
+								<tr onClick=\"javascript:ponprefijo('$row[0]','$row[1]','$row[2]')\" class='$iter' style='text-transform:uppercase'>
+									<td>$con</td>
+									<td>$row[0]</td>
+									<td>$row[1]</td>
+									<td>$row[2]</td>
+									<td>$row[6]</td>
+									<td>$row[5]</td>
+									<td>$row[7]</td>
+									<td>".obtenerNombre($row[15])."</td>
+								</tr>";
+								$con+=1;
+								$aux=$iter;
+								$iter=$iter2;
+								$iter2=$aux;
+							}
+							echo"</table>"; 
 						}
-						echo"</table>"; 
 					}
 				?>
 			</div>
