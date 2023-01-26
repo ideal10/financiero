@@ -48,8 +48,9 @@ var app = new Vue({
                 
                 const numero = parseInt(this.consecutivo);
                 const tipoActo = this.tipoActo;
+                const fecha = document.getElementById('fecha').value;
 
-                await axios.post('presupuesto_ccpet/actoAdministrativo/crear/ccp-crearActoAdministrativo.php?action=validaConsecutivo&numero='+numero+'&acto='+tipoActo)
+                await axios.post('presupuesto_ccpet/actoAdministrativo/crear/ccp-crearActoAdministrativo.php?action=validaConsecutivo&numero='+numero+'&acto='+tipoActo+'&fecha='+fecha)
                 .then((response) => {
                     
                     if (response.data.validaCod == true) {
