@@ -481,7 +481,7 @@
 							mysqli_query($linkbd,$sqlr);
 							for($x=0;$x<count($_POST['dcuentas']);$x++)
 							{
-								ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechainicial'][$x],$fecha);
+								preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fechainicial'][$x],$fecha);
 								$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 								$sqlr="insert into humvariablesretenciones_det (codigo,tipo,tipocuenta,cuenta,debito,credito,estado,modulo,fechainicial) values ('$_POST[codigo]','R','N','".$_POST['dcuentas'][$x]."','".$_POST['ddebitos'][$x]."','".$_POST['dcreditos'][$x]."','S','2','".$_POST['fechainicial'][$x]."')";
 								if (!mysqli_query($linkbd,$sqlr))

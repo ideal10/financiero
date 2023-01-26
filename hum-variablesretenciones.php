@@ -18,6 +18,7 @@
 		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<script src="css/calendario.js"></script>
         <script type="text/javascript" src="css/programas.js"></script>
 		<script>
 			function buscacta(e){if (document.form2.cuenta.value!=""){document.form2.bc.value='1';document.form2.submit();}}
@@ -150,7 +151,7 @@
 					<td class="saludo1" style="width:8%;">Codigo:</td>
 					<td style="width:12%;"><input name="codigo" type="text" value="<?php echo $_POST['codigo']?>" maxlength="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width:90%;" readonly/></td>
 					<td class="saludo1" style="width:13%;">Nombre Retencion:</td>
-					<td style="width:45%;"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre']?>" onKeyUp="return tabular(event,this)" style="width:100%;"/></td>
+					<td style="width:45%;"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre']?>" onKeyUp="return tabular(event,this)" style="width:100%;" autocomplete="off"/></td>
 					<td></td>
 				</tr> 
 				<tr>
@@ -165,8 +166,13 @@
 			</table>
 			<table class="inicio">
 				<tr>
-					<td colspan="4" class="titulos2">Crear Detalle Variable Retencion</td></tr>
+					<td colspan="6" class="titulos2">Crear Detalle Variable Retencion</td></tr>
 				<tr>
+					<td class="saludo1" style="width:10%">Fecha Inicial:</td>
+					<td style="width:10%;">
+						<input name="fecha1" id="fecha1" type="text" title="YYYY-MM-DD" style="width:75%;" value="<?php echo $_POST['fecha1']; ?>" onKeyUp="return tabular(event,this) " onchange="" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" tabindex="2"/>&nbsp;<a href="#" onClick="displayCalendarFor('fecha1');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
+					</td>  
+
 					<td class="saludo1" style="width:8%;">Cuenta: </td>
 					<td style="width:12%;">
 						<input class="colordobleclik" type="text" id="cuenta" name="cuenta" onKeyPress="javascript:return solonumeros(event)" 
@@ -230,6 +236,7 @@
 				<table class="inicio">
 					<tr><td class="titulos" colspan="6">Detalle Variable Retencion</td></tr>
 					<tr>
+						<td class="titulos2" style='width:10%;'>Fecha</td>
 						<td class="titulos2" style='width:10%;'>Cuenta</td>
 						<td class="titulos2">Nombre Cuenta</td>
 						<td class="titulos2" style='width:8%;'>Debito</td>
@@ -245,9 +252,11 @@
 							unset($_POST['dncuentas'][$posi]);
 							unset($_POST['dccs'][$posi]);
 							unset($_POST['dcreditos'][$posi]);		 		 		 		 		 
-							unset($_POST['ddebitos'][$posi]);		 
+							unset($_POST['ddebitos'][$posi]);	
+							unset($_POST['dfechas'][$posi]);		 
 							$_POST['dcuentas']= array_values($_POST['dcuentas']); 
 							$_POST['dncuentas']= array_values($_POST['dncuentas']); 		 		 
+							$_POST['dfechas']= array_values($_POST['dfechas']); 	
 							$_POST['dccs']= array_values($_POST['dccs']); 
 							$_POST['dcreditos']= array_values($_POST['dcreditos']); 
 							$_POST['ddebitos']= array_values($_POST['ddebitos']); 		 		 		 		 
@@ -257,9 +266,11 @@
 							$cuentacred=0;
 							$cuentadeb=0;
 							$diferencia=0;
+							$_POST['dfechas'][]=$_POST['fecha'];
 							$_POST['dcuentas'][]=$_POST['cuenta'];
 							$_POST['dncuentas'][]=$_POST['ncuenta'];
 							$_POST['dccs'][]=$_POST['cc'];		 
+
 							if ($_POST['debcred']==1){$_POST['dcreditos'][]='N';$_POST['ddebitos'][]="S";}
 							else {$_POST['dcreditos'][]='S';$_POST['ddebitos'][]="N";}
 							$_POST['agregadet']=0;
@@ -278,6 +289,7 @@
 						{
 							echo "
 							<tr class='$iter'>
+								<td><input name='dfechas[]' value='".$_POST['dfechas'][$x]."' type='text' class='inpnovisibles' style='width:100%;' readonly></td>
 								<td><input name='dcuentas[]' value='".$_POST['dcuentas'][$x]."' type='text' class='inpnovisibles' style='width:100%;' readonly></td>
 								<td><input name='dncuentas[]' value='".$_POST['dncuentas'][$x]."' type='text' class='inpnovisibles' style='width:100%;' readonly></td>
 								<td><input name='ddebitos[]' value='".$_POST['ddebitos'][$x]."' type='text' onDblClick='llamarventanadeb(this,$x)' class='inpnovisibles' style='width:100%;' readonly></td>
@@ -309,7 +321,7 @@
 							//****COMPUESTO	
 							for($x=0;$x<count($_POST['dcuentas']);$x++)
 							{
-								$sqlr="insert into humvariablesretenciones_det (codigo,tipo,tipocuenta,cuenta,debito,credito,estado,modulo) values ('$_POST[codigo]','R','N','".$_POST['dcuentas'][$x]."','".$_POST['ddebitos'][$x]."','".$_POST['dcreditos'][$x]."','S','2')";
+								$sqlr="insert into humvariablesretenciones_det (codigo,tipo,tipocuenta,cuenta,debito,credito,estado,modulo,fechainicial) values ('$_POST[codigo]','R','N','".$_POST['dcuentas'][$x]."','".$_POST['ddebitos'][$x]."','".$_POST['dcreditos'][$x]."','S','2','".$_POST['dfechas'][$x]."')";
 								if (!mysqli_query($linkbd,$sqlr))
 								{
 									echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD, No se pudo ejecutar la petici�n: humvariablesretenciones_det');</script>";
