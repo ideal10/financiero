@@ -18,11 +18,14 @@
 
        $numero = "";
        $tipoActo = "";
+       $fecha = "";
 
        $numero = $_GET['numero'];
        $tipoActo = $_GET['acto'];
+       preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET["fecha"], $f);
+       $vigencia = $f[3];
 
-       $sqlValidacion = "SELECT * FROM ccpetacuerdos WHERE consecutivo = '$numero' AND tipo_acto_adm = '$tipoActo'";
+       $sqlValidacion = "SELECT * FROM ccpetacuerdos WHERE consecutivo = '$numero' AND tipo_acto_adm = '$tipoActo' AND vigencia = '$vigencia'";
        $resValidacion = mysqli_query($linkbd, $sqlValidacion);
        $valida = mysqli_num_rows($resValidacion);
 
