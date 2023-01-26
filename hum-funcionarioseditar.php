@@ -109,7 +109,7 @@
 			{
 				if ((document.form2.fechain.value != '' && existeFecha(document.form2.fechain.value))  && (document.form2.fechaeps.value != '' && existeFecha(document.form2.fechaeps.value)) && (document.form2.fechaarl.value != '' && existeFecha(document.form2.fechaarl.value)) && document.form2.nomcargoad.value != '' && document.form2.ntercero.value!=''  && document.form2.neps.value != '' && document.form2.narp.value != '' && document.form2.nivsal.value != '' && document.form2.numcc.value != '')
 				{despliegamodalm('visible','4','Esta seguro de modificar el funcionario','1');}
-  				else {despliegamodalm('visible','2','Faltan datos para completar el registro');}
+				else {despliegamodalm('visible','2','Faltan datos para completar el registro');}
 			}
 			function cambiocheck()
 			{
@@ -187,8 +187,7 @@
 				$r = mysqli_fetch_row($res);
 				$_POST['minimo'] = $r[0];
 				$_POST['maximo'] = $r[1];
-				if ($_POST['oculto'] == "")
-				{
+				if ($_POST['oculto'] == ""){
 					$_POST['tabgroup1'] = 1;
 					$_POST['fechamodi'] = date('Y-m-d');
 					$_POST['idfun'] = $_GET['idfun'];
@@ -261,18 +260,15 @@
 					$r = mysqli_fetch_row($res);
 					$_POST['idterc'] = $r[0];
 				}
-				switch($_POST['tabgroup1'])
-				{
+				switch($_POST['tabgroup1']){
 					case 1:	$check1 = 'checked';$check2 = $check3 = '';break;
 					case 2:	$check2 = 'checked';$check1 = $check3 = '';break;
 					case 2:	$check3 = 'checked';$check1 = $check2 = '';break;
 				}
-				if ($_POST['vbuscar'] == "1")
-				{
+				if ($_POST['vbuscar'] == "1"){
 					$sqlr = "SELECT nombre1, nombre2, apellido1, apellido2, direccion, telefono, celular, email, id_tercero FROM terceros WHERE cedulanit = '".$_POST['tercero']."' AND estado='S'";
 					$res = mysql_query($sqlr,$linkbd);
-					while($r = mysql_fetch_row($res))
-					{
+					while($r = mysql_fetch_row($res)){
 						if ($r[3] != "" && $r[1] != ""){$_POST['ntercero'] = "$r[2] $r[3] $r[0] $r[1]";}
 						elseif($r[3] != ""){$_POST['ntercero'] = "$r[2] $r[3] $r[0]";}
 						elseif($r[1] != ""){$_POST['ntercero'] = "$r[2] $r[0] $r[1]";}
@@ -375,8 +371,7 @@
 										<?php
 											$sqlr="SELECT codigo, nombre FROM hum_bancosfun WHERE estado='S' ORDER BY CONVERT(codigo, SIGNED INTEGER)";
 											$resp = mysqli_query($linkbd,$sqlr);
-											while ($row = mysqli_fetch_row($resp)) 
-											{
+											while ($row = mysqli_fetch_row($resp)){
 												if($row[0] == $_POST['bancocta']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
 												else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
 											}
