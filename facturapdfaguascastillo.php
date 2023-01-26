@@ -185,6 +185,9 @@
 				$zyx++;
 			}
 
+			$acu_cf_vlrcontr = 0;
+			$acu_cc_vlrcontr = 0;
+
 			if($_POST['usoacueductocf'][$numfac] == 'S')
 			{
 				if($_POST['novedadAcueductoCF'][$numfac] == 'S')
