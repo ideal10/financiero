@@ -235,7 +235,7 @@
                     $numeroCuotas = $_POST['cuotas'];
 					$valorCuota = $valorFactura / $numeroCuotas;
 					$valorCuota = ($valorCuota / 100);
-					$valorCuota = ceil ($valorCuota);
+					$valorCuota = round($valorCuota,2);
 					$valorCuota = $valorCuota * 100;
 					$_POST['valorCuota'] = $valorCuota;
                 }
@@ -248,7 +248,7 @@
 
 					$valorAcuerdo = $valorFactura - $abono;
 
-					$_POST['valorAcuerdo'] = $valorAcuerdo;
+					$_POST['valorAcuerdo'] = round($valorAcuerdo,2);
                 }
 			?>
 
@@ -287,7 +287,7 @@
 					<td class="saludo1" style="width:3cm;">Fecha:</td>
                     
 					<td style="width:15%;">
-                        <input type="text" name="fecha" value="<?php echo @ $_POST['fecha']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%; text-align:center;">&nbsp;
+                        <input type="text" name="fecha" value="<?php echo @ $_POST['fecha']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%; text-align:center;" onchange="">&nbsp;
                         <img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/>
                     </td>
 				</tr>
