@@ -219,11 +219,10 @@
 										<td width="30%" >{{ ingreso[1] }}</td>
 										<td width="10%" >{{ ingreso[2] }}</td>
 										<td width="20%" >  </td>
-										<td width="30%" v-if="ingreso[2] == 'C' " v-on:dblclick="agregarPresupuesto(ingreso[0])" style='text-rendering: optimizeLegibility; cursor: pointer !important; text-align:center; background-color: FBE71B;  style=\"cursor: hand\"'>
-											
-											{{ valorIngresoCuenta[ingreso[0]] }}
-
-											<td width="30%" v-else style='text-rendering: optimizeLegibility; text-align:center; '> {{ valorIngresoCuenta[ingreso[0]] }} </td>
+										<td width="30%" v-if="ingreso[2] == 'C' " v-on:dblclick="agregarPresupuesto(ingreso[0])" style='text-rendering: optimizeLegibility; cursor: pointer !important; text-align:center; background-color: FBE71B;'>
+											{{ formatonumero(valorIngresoCuenta[ingreso[0]]) }}
+										</td>
+										<td width="30%" v-else style='text-rendering: optimizeLegibility; text-align:center; '> {{ formatonumero(valorIngresoCuenta[ingreso[0]])	 }} </td>
 										
 										<?php
 										$aux=$co;
