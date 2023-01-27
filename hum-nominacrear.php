@@ -713,7 +713,7 @@
 								$fondosol = 0;
 								if($_POST['tipofondosol'] == 0)
 								{
-									$fondosol = round((($rowfs[3]/2)/100)*(round($veribc02,-3,PHP_ROUND_HALF_DOWN)),-2)*2;
+									$fondosol = round((($rowfs[3]/2)/100) * (round($veribc02,-3,PHP_ROUND_HALF_DOWN)),-2)*2;
 								}
 								else 
 								{
@@ -2090,7 +2090,7 @@
 							}
 							//calcular FONDO SOLIDARIDAD
 							{
-								$devendadofondo = calcularibcfs($_POST['idpreli'],$row[4]);
+								$devendadofondo = calcularibcfs($_POST['idpreli'],$row[5]);
 								$sqlrfs = "SELECT * FROM humfondosoli WHERE estado='S' AND $devendadofondo between (rangoinicial * ".$_POST['salmin'].") AND (rangofinal * ".$_POST['salmin'].")"; 
 								$respfs = mysqli_query($linkbd,$sqlrfs);
 								$rowfs = mysqli_fetch_row($respfs);
