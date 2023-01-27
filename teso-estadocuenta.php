@@ -811,7 +811,7 @@
 							}
 							$diascobro1=$diascobro;
 							
-							$sqlr2="select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and vigencia=$vigusu";
+							$sqlr2="select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '01' and modulo='4' and  estado='S')";
 
 							$res3=mysqli_query($linkbd, $sqlr2);
 							while($r3=mysqli_fetch_row($res3))
