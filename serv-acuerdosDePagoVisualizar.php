@@ -1,6 +1,6 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
     require "funcionesSP.inc.php";
@@ -349,6 +349,14 @@
                         <input type="text" name="cuotaActual" id="cuotaActual" value="<?php echo $_POST['cuotaActual'] ?>" style="text-align: center;" readonly>
                     </td>
                 </tr>
+
+				<tr>
+					<td class="tamano01">Descripción</td>
+
+					<td colspan="4"> 
+						<input type="text" name="descripcion" id="descripcion" style="width: 100%;">
+					</td>
+				</tr>
 			</table>
 
 			<input type="hidden" name="oculto" id="oculto" value="1"/>

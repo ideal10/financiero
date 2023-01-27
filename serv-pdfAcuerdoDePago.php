@@ -166,7 +166,11 @@ $pdf->ln(4);
 $pdf->Cell(156,4,'NUMERO DE CUOTAS '.$_POST['cuotas'].' CON VALOR DE CUOTA ',0,0,'L',1);//descrip
 $pdf->Cell(39,4,''.number_format($_POST['valorCuota'],2),0,0,'R',1);
 $pdf->ln(4);
+
 $niy=$pdf->Gety();
+
+$pdf->MultiCell(156,14,"DESCRIPCION: ".$_POST['descripcion'],'0','L',false,0,'','',true,1,false,true,14,'T',false);
+
 $pdf->RoundedRect(10, 73 ,195 ,20 , 2,'' );
 $pdf->SetFont('Arial','B',7);
 	$pdf->ln(50);
