@@ -315,6 +315,12 @@
 		?>
  		<form name="form2" method="post" action="">
 			<?php
+				$sqlr="select cobro_ambiental from tesoparametros";
+				$res=mysqli_query($linkbd,$sqlr);
+				while ($row =mysqli_fetch_row($res)){ 
+					$_POST['cobro_ambiental'] = $row[0];
+				}
+
 				$estadofase="SIN PROCESO";
 				$color="#BBDEFB";
 				$sqlr="Select max(idpredial) from tesoliquidapredial";
@@ -444,6 +450,7 @@
                                 <input type="hidden" name="tcobroalumbrado" value="<?php echo  $_POST['tcobroalumbrado'] ?>"/>
                                 <input type="hidden" name="descuentoConDeuda" value="<?php echo  $_POST['descuentoConDeuda'] ?>"/>
 								<input type="hidden" value="<?php echo $_POST['buscav']?>" name="buscav">
+								<input name="cobro_ambiental" type="hidden" value="<?php echo @ $_POST['cobro_ambiental']?>" >
 								<input type="button" name="buscarb" id="buscarb" value="   Buscar   " onClick="buscar()" ></td>
         					</tr>
         					<tr>
@@ -568,13 +575,15 @@
                     <td  class="titulos2">Intereses</td>          
                     <td  class="titulos2">Sobretasa Bombe</td>
                     <td  class="titulos2">Intereses</td>
-                    <td class="titulos2">Sobretasa Amb</td>
-                    <td  class="titulos2">Intereses</td>
-					<?php 
-					if($_POST['tcobroalumbrado']=='S' && $_POST['tipop']=='rural')
-					{
-						echo "<td class='titulos2'>Alumbrado Publico</td>";
-					}
+					<?php
+						if($_POST['cobro_ambiental'] != 'S'){
+							echo "<td class='titulos2'>Sobretasa Amb</td>
+									<td class='titulos2'>Intereses</td>";
+						}
+						if($_POST['tcobroalumbrado']=='S' && $_POST['tipop']=='rural')
+						{
+							echo "<td class='titulos2'>Alumbrado Publico</td>";
+						}
 					?>
                     <td  class="titulos2">Descuentos</td>
                     <td  class="titulos2">Valor Total</td>
@@ -947,14 +956,18 @@
 										if( $_POST['basepredialamb']==1)	
 										{
 											$valoringreso[1]=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST['deduccion']/100));
-					  						$valoringresos+=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST['deduccion']/100));	
+											if($_POST['cobro_ambiental'] != 'S'){
+					  							$valoringresos+=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST['deduccion']/100));	
+											}
 										}	
 										if( $_POST['basepredialamb']==2)
 										{	
 											$baseParaBomberilAmbiental = 0;
 											$baseParaBomberilAmbiental = $predial-$tdescuentos;
 					  						$valoringreso[1]=round($baseParaBomberilAmbiental*($r3[5]/100),0);
-					  						$valoringresos+=round($baseParaBomberilAmbiental*($r3[5]/100),0);
+											if($_POST['cobro_ambiental'] != 'S'){
+					  							$valoringresos+=round($baseParaBomberilAmbiental*($r3[5]/100),0);
+											}
 										}
 										$totdiastri = 0;
 										//Antes del 2017 se cobran intereses trimestrales
@@ -1011,7 +1024,9 @@
 													if($vigcal<'2017')
 													{
 														if($i % 3 == 0){
-															$intereses[1]+=round(($valoringreso[1]*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
+															if($_POST['cobro_ambiental'] != 'S'){
+																$intereses[1]+=round(($valoringreso[1]*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
+															}
 															$totdiastri = 0;
 															$x1+=2;
 														}
@@ -1021,24 +1036,32 @@
 														if($i <= 7)
 														{
 															if($i % 3 == 0){
-																$intereses[1]+=round(($valoringreso[1]*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
+																if($_POST['cobro_ambiental'] != 'S'){
+																	$intereses[1]+=round(($valoringreso[1]*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
+																}
 																$totdiastri = 0;
 																$x1+=2;
 															}
 														}
 														else{
 															$totdiastri = $numdias;
-															$intereses[1]+=round(($valoringreso[1]*$totdiastri*($rowinteres[$i-1]/100))/365,0);
+															if($_POST['cobro_ambiental'] != 'S'){
+																$intereses[1]+=round(($valoringreso[1]*$totdiastri*($rowinteres[$i-1]/100))/365,0);
+															}
 														}
 													}
 													else{
 															$totdiastri = $numdias;
-															$intereses[1]+=round(($valoringreso[1]*$totdiastri*($rowinteres[$i-1]/100))/365,0);
+															if($_POST['cobro_ambiental'] != 'S'){
+																$intereses[1]+=round(($valoringreso[1]*$totdiastri*($rowinteres[$i-1]/100))/365,0);
+															}
 													}
 												}
 												$vigcal+=1;
 											}
-					  					$totalintereses+=$intereses[1];
+										if($_POST['cobro_ambiental'] != 'S'){
+					  						$totalintereses+=$intereses[1];
+										}
 					   				}	
 					  				
 					 			}
@@ -1167,9 +1190,12 @@
                             <input type='hidden' name='dpredial[]' value='$predial'/>
                             <input type='hidden' name='dipredial[]' value='$ipredial'/>
                             <input type='hidden' name='dimpuesto1[]' value='".($valoringreso[0]+0)."'/>
-                            <input type='hidden' name='dinteres1[]' value='".($intereses[0]+0)."'/>
-                            <input type='hidden' name='dimpuesto2[]' value='".($valoringreso[1]+0)."'/>
-                            <input type='hidden' name='dinteres2[]' value='".($intereses[1]+0)."'/>";
+                            <input type='hidden' name='dinteres1[]' value='".($intereses[0]+0)."'/>";
+							if($_POST['cobro_ambiental'] != 'S'){
+								
+                            	echo "<input type='hidden' name='dimpuesto2[]' value='".($valoringreso[1]+0)."'/>
+                            	<input type='hidden' name='dinteres2[]' value='".($intereses[1]+0)."'/>";
+							}
 							if($alumbrado>0)
 							{
 								echo "<input type='hidden' name='dvalorAlumbrado[]' value='$valorAlumbrado'/>";
