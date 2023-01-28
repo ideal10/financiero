@@ -14,7 +14,7 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
+	 	<meta http-equiv="Content-Type" content="text/html" charset="utf8"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: IDEAL - Tesoreria</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
@@ -176,7 +176,14 @@
 			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
-			  <td colspan="3" class="cinta"><a href="teso-causacionpredial.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a> <a href="#" class="mgbt" onClick="guardar()" ><img src="imagenes/guarda.png" title="Guardar"/></a> <a href="teso-buscapredial.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a> <a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a> <a href="#" <?php if($_POST['oculto']==2) { ?> onClick="pdf()" <?php } ?> class="mgbt"><img src="imagenes/print.png" title="Buscar" /></a> <a href="teso-gestionpredial.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
+			 	<td colspan="3" class="cinta"><a href="teso-causacionpredial.php" class="mgbt">
+					<img src="imagenes/add.png" title="Nuevo"/></a> <a href="#" class="mgbt" onClick="guardar()" >
+					<img src="imagenes/guarda.png" title="Guardar"/></a> <a href="teso-buscapredial.php" class="mgbt">
+					<img src="imagenes/busca.png" title="Buscar" /></a> <a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt">
+					<img src="imagenes/nv.png" title="Nueva Ventana"></a> <a href="#" <?php if($_POST['oculto']==2) { ?> onClick="pdf()" <?php } ?> class="mgbt">
+					<img src="imagenes/print.png" title="Buscar" /></a> <a href="teso-gestionpredial.php" class="mgbt">
+					<img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+				</td>
 			</tr>		  
 		</table>
 			
