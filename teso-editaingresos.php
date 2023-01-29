@@ -133,7 +133,7 @@
 						)
 					}
 					else {
-						Swal.fire('Falta información', 'Debes tener cuenta presupuestal', 'info');
+						Swal.fire('Falta información', 'Debes tener cuenta presupuestal y fuente', 'info');
 					}
 				}
 				else if (tipo == 'C') {
@@ -571,7 +571,8 @@
 					$check5='checked';break;
 			}
 
- 			if(($_POST['oculto']!="2")&&($_POST['oculto']!="6")&&($_POST['oculto']!="7")){	
+ 			if(($_POST['oculto']!="2")&&($_POST['oculto']!="6")&&($_POST['oculto']!="7")&&($_POST['agregaFuente']!="1")){	
+				echo "HOLA CARE VERGA USTED MARICA";
  		 		$linkbd=conectar_V7();
 				$sqlr="SELECT * FROM tesoingresos WHERE tesoingresos.codigo='$_POST[codigo]' ";
  				$cont=0;
@@ -594,7 +595,7 @@
 			{
 				$_POST['terceros']=1;
 			}
- 			if(($_POST['oculto']!="2")&&($_POST['oculto']!="6")&&($_POST['oculto']!="7"))
+ 			if(($_POST['oculto']!="2")&&($_POST['oculto']!="6")&&($_POST['oculto']!="7")&&($_POST['agregaFuente']!="1"))
  			{
 				unset($_POST['dcuentas']);
 				unset($_POST['dncuentas']);
@@ -791,7 +792,7 @@
 						}
 					} 
 				?>
-
+	
 			<div class="tabs" style="height:77%; width:99.6%">
 				<div class="tab">
 					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?>/>
@@ -856,7 +857,7 @@
 									</td>
 									<td> 
 										<div class="c1">
-											<input type="checkbox" id="terceros" name="terceros"  onChange="validafinalizar(this)" <?php if($_POST['terceros']!=""){echo "checked"; } ?> />	
+											<input type="checkbox" id="terceros" name="terceros"  onChange="validafinalizar(this)" <?php if($_POST['terceros']!=''){echo "checked"; } ?> />	
 												<label for="terceros" id="t1" ></label>
 										</div>
 									</td>
@@ -951,7 +952,7 @@
 													</td>
 													<td style="width:50%;" valign="middle" >
 														<input type="text" id="cuenta" name="cuenta" style="width:20%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['cuenta']?>">
-														
+								
 														<input type="hidden" value="0" name="bc" id="bc">
 
 														<a title="Cuentas presupuestales" onClick="despliegamodal2('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
@@ -1296,13 +1297,12 @@
 													unset($_POST['dvalores'][$posi]);
 													unset($_POST['cuentaClasificadora'][$posi]); 		 		 		 		 		 	
 													
-													$_POST['dcuentas']= array_values($_POST['dcuentas']); 
-													$_POST['dncuentas']= array_values($_POST['dncuentas']); 		 		 
-													$_POST['dconceptos']= array_values($_POST['dconceptos']); 
-													$_POST['dnconceptos']= array_values($_POST['dnconceptos']); 		 
-													$_POST['dvalores']= array_values($_POST['dvalores']);
+													$_POST['dcuentas'] = array_values($_POST['dcuentas']); 
+													$_POST['dncuentas'] = array_values($_POST['dncuentas']); 		 		 
+													$_POST['dconceptos'] = array_values($_POST['dconceptos']); 
+													$_POST['dnconceptos'] = array_values($_POST['dnconceptos']); 		 
+													$_POST['dvalores'] = array_values($_POST['dvalores']);
 													$_POST['cuentaClasificadora'] = array_values($_POST['cuentaClasificadora']);
-													
 												}
 										
 												if ($_POST['agregadet']=='1')
@@ -1528,8 +1528,6 @@
 
 				if($_POST['oculto']=='2')
 				{
-					echo "Hello there";
-					
 					if($_POST['terceros']!="")
 					{
 						$sqlr = "UPDATE tesoingresos SET nombre = '$_POST[nombre]', tipo = '$_POST[tipo]', terceros = '$_POST[destinoIng]', tipoIngreso = '$_POST[regalias]', gravado = '$_POST[ivaGravado]' WHERE codigo = '$_POST[codigo]'";
