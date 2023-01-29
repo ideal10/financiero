@@ -572,7 +572,7 @@
 			}
 
  			if(($_POST['oculto']!="2")&&($_POST['oculto']!="6")&&($_POST['oculto']!="7")&&($_POST['agregaFuente']!="1")){	
-				echo "HOLA CARE VERGA USTED MARICA";
+				
  		 		$linkbd=conectar_V7();
 				$sqlr="SELECT * FROM tesoingresos WHERE tesoingresos.codigo='$_POST[codigo]' ";
  				$cont=0;
