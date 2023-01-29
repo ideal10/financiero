@@ -138,7 +138,7 @@
 				terceros = false;
 			}
 
-			if (codigo != '' && nombreIngreso != '' && precioVenta != '' && tipoIngreso != '') {
+			if (codigo != '' && nombreIngreso != '' && precioVenta >= 0 && tipoIngreso != '') {
 				
 				if (terceros == true) {
 					var destino = document.getElementById('destinoIng').value;
