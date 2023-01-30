@@ -427,8 +427,8 @@
 							</td>
 							<td  class="saludo1">Fecha: </td>
 							<td  >
-								<input name="fecha" type="text" value="<?php echo $_POST['fecha']?>" maxlength="10" style="width:50%;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY">   
-								<a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>     
+								<input name="fecha" type="text" value="<?php echo $_POST['fecha']?>" maxlength="10" style="width:50%;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" onchange="">   
+								<a href="#" onClick="displayCalendarFor('fc_1198971545');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>   
 							</td>
 							<td   class="saludo1">Vigencia: </td>
 							<td  style="width:13%;">
