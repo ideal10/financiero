@@ -270,7 +270,8 @@
 			<?php
 				if($_POST['oculto']=='2')
 				{
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+					//ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 					$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 					//************** modificacion del presupuesto **************
 					for($x=0;$x<count($_POST['dcuentas']);$x++)
@@ -292,6 +293,7 @@
 									document.form2.tercero.value='';
 								document.form2.ntercero.value='';
 							</script>";
+							echo "<script>funcionmensaje();</script>";
 						}
 					}	  
 				}
