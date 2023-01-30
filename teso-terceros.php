@@ -191,32 +191,34 @@
 					$codigoBanco = $_POST['codigoBanco'];
 					$numeroCuenta = $_POST['numeroCuenta'];
 
-					$sqlCuentas = "SELECT count(id) FROM teso_cuentas_terceros WHERE tipo_cuenta = '$tipoCuenta' AND codigo_banco = '$codigoBanco' AND numero_cuenta = '$numeroCuenta'";
-					$resCuentas = mysqli_query($linkbd, $sqlCuentas);
-					$rowCuentas = mysqli_fetch_row($resCuentas);
+					// $sqlCuentas = "SELECT count(id) FROM teso_cuentas_terceros WHERE tipo_cuenta = '$tipoCuenta' AND codigo_banco = '$codigoBanco' AND numero_cuenta = '$numeroCuenta'";
+					// $resCuentas = mysqli_query($linkbd, $sqlCuentas);
+					// $rowCuentas = mysqli_fetch_row($resCuentas);
 
-					if ($rowCuentas == null) {
-						$validacion = 0;
-					}
-					else {
-						$validacion = $rowCuentas[0];
-					}
+					// if ($rowCuentas == null) {
+					// 	$validacion = 0;
+					// }
+					// else {
+					// 	$validacion = $rowCuentas[0];
+					// }
 
-					if ($validacion == 0) {
+					$_POST['tipoCuentas'][] = $_POST['tipoCuenta'];
+					$_POST['nombreBancos'][] = $_POST['nombreBanco'];
+					$_POST['codigoBancos'][] = $_POST['codigoBanco'];
+					$_POST['numeroCuentas'][] = $_POST['numeroCuenta'];
 
-						$_POST['tipoCuentas'][] = $_POST['tipoCuenta'];
-						$_POST['nombreBancos'][] = $_POST['nombreBanco'];
-						$_POST['codigoBancos'][] = $_POST['codigoBanco'];
-						$_POST['numeroCuentas'][] = $_POST['numeroCuenta'];
+					$_POST['tipoCuenta'] = "";
+					$_POST['nombreBanco'] = "";
+					$_POST['codigoBanco'] = "";
+					$_POST['numeroCuenta'] = "";
+					
+					// if ($validacion == 0) {
 
-						$_POST['tipoCuenta'] = "";
-						$_POST['nombreBanco'] = "";
-						$_POST['codigoBanco'] = "";
-						$_POST['numeroCuenta'] = "";
-					}
-					else {
-						echo"<script>despliegamodalm('visible','2','No puede haber cuentas repetidas en el sistema');</script>";
-					}
+						
+					// }
+					// else {
+					// 	echo"<script>despliegamodalm('visible','2','No puede haber cuentas repetidas en el sistema');</script>";
+					// }
 				}
 
 				if ($_POST['elimina'] != "") {
