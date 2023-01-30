@@ -1,4 +1,3 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
@@ -8,10 +7,11 @@
 	{
 		public function Header() 
 		{
-			$linkbd=conectar_bd();
+			$linkbd = conectar_v7();
+			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
-			$resp=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
+			$resp=mysqli_query($linkbd,$sqlr);
+			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=strtoupper($row[1]);}
 			$this->Image('imagenes/eng.jpg', 25, 10, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
@@ -55,15 +55,16 @@
 		}
 		public function Footer() 
 		{
-			$linkbd=conectar_bd();
+			$linkbd = conectar_v7();
+			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
-			$resp=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($resp))
+			$resp=mysqli_query($linkbd,$sqlr);
+			while($row=mysqli_fetch_row($resp))
 			{
-				$direcc=utf8_encode(strtoupper($row[0]));
+				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
-				$dirweb=utf8_encode(strtoupper($row[3]));
-				$coemail=utf8_encode(strtoupper($row[2]));
+				$dirweb=strtoupper($row[3]);
+				$coemail=strtoupper($row[2]);
 			}
 			if($direcc!=''){$vardirec="Dirección: $direcc, ";}
 			else {$vardirec="";}
@@ -81,6 +82,7 @@ $varemail $varpagiw
 EOD;
 			$this->Write(0, $txt, '', 0, 'C', true, 0, false, false, 0);
 			$this->SetY(-13);
+			$styleline='';
 			$this->Cell(0, 10, 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Line(10, 190, 288, 190,$styleline);
 		}
@@ -106,32 +108,33 @@ EOD;
 	// ---------------------------------------------------------
 	$pdf->AddPage();
 	$pdf->SetFont('helvetica','I',9);
-	$linkbd=conectar_bd();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	$crit1=" ";
 	$crit2=" ";
 	$crit3=" ";
-	$vig=vigencia_usuarios($_SESSION[cedulausu]);
-	if ($_POST[vigencia]!=""){$crit1=" AND TB1.vigencia ='$_POST[vigencia]' ";}
+	$vig = vigencia_usuarios($_SESSION['cedulausu']);
+	if ($_POST['vigencia']!=""){$crit1=" AND TB1.vigencia ='$_POST[vigencia]' ";}
 	else {$crit1=" AND TB1.vigencia ='$vig' ";}
-	if ($_POST[numero]!=""){$crit2=" AND TB1.consvigencia like '%$_POST[numero]%' ";}
-	if ($_POST[fechaini]!="" and $_POST[fechafin]!="" )
+	if ($_POST['numero']!=""){$crit2=" AND TB1.consvigencia like '%$_POST[numero]%' ";}
+	if ($_POST['fechaini']!="" and $_POST['fechafin']!="" )
 	{	
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaini],$fecha);
+		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'],$fecha);
 		$fechai=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechafin],$fecha);
+		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechafin'],$fecha);
 		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 		$crit3=" AND TB1.fecha between '$fechai' and '$fechaf'  ";
 	}
-	$sqlr="SELECT TB1.* FROM pptocdp TB1 WHERE TB1.estado!='A' $crit1 $crit2 $crit3  ORDER BY TB1.consvigencia";
-	$resp = mysql_query($sqlr,$linkbd);
-	while ($row =mysql_fetch_row($resp))
+	$sqlr="SELECT TB1.* FROM ccpetcdp TB1 WHERE TB1.estado!='A' $crit1 $crit2 $crit3  ORDER BY TB1.consvigencia";
+	$resp = mysqli_query($linkbd,$sqlr);
+	while ($row =mysqli_fetch_row($resp))
 	{
 		$altura=6;
 		$altini=6;
 		$ancini=35;
 		$altaux=0;
-		$colst01=strlen(utf8_encode($row[6]));
-		$colst02=strlen(utf8_encode($row[7]));
+		$colst01=strlen($row[6]);
+		$colst02=strlen($row[7]);
 		if($colst01>$colst02){$cantidad_lineas= $colst01;}
 		else{$cantidad_lineas= $colst02;}
 		if($cantidad_lineas > $ancini)
@@ -146,11 +149,11 @@ EOD;
 		else if($row[5]=="C"){$estado="Con Registro";}
 		if ($concolor==0){$pdf->SetFillColor(200,200,200);$concolor=1;}
 		else {$pdf->SetFillColor(255,255,255);$concolor=0;}
-		$pdf->Cell(20,$altura,$row[0],1,0,'C',true,0,0,false,'T','C');
 		$pdf->Cell(20,$altura,$row[1],1,0,'C',true,0,0,false,'T','C');
+		$pdf->Cell(20,$altura,$row[2],1,0,'C',true,0,0,false,'T','C');
 		$pdf->Cell(40,$altura,"$ ".number_format((float)$row[4],2,",",".")." ",1,0,'R',true,0,0,false,'T','C');
-		$pdf->MultiCell(70,$altura,utf8_encode($row[6]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->MultiCell(70,$altura,utf8_encode($row[7]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+		$pdf->MultiCell(70,$altura,$row[6],1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+		$pdf->MultiCell(70,$altura,$row[7],1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->Cell(25,$altura,date('d-m-Y',strtotime($row[3])),1,0,'C',true,0,0,false,'T','C');
 		$pdf->Cell(35,$altura,$estado,1,1,'C',true,0,0,false,'T','C');
 	}
