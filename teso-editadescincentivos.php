@@ -135,25 +135,25 @@
 				if($_POST['oculto']==""){
 					if ($_POST['codrec']!="" || $_GET['is']!=""){
 						if($_POST['codrec']!=""){
-							$sqlr="select *from tesodescuentoincentivo,tesoingresos where tesodescuentoincentivo.ingreso=tesoingresos.codigo and tesoingresos.tipo='C' and tesodescuentoincentivo.id='$_POST[codrec]'";
+							$sqlr="select *from tesodescuentoincentivo,tesoingresos where tesodescuentoincentivo.ingreso=tesoingresos.codigo and tesodescuentoincentivo.id='$_POST[codrec]'";
 						}else{
-							$sqlr="select *from tesodescuentoincentivo,tesoingresos where tesodescuentoincentivo.ingreso=tesoingresos.codigo and tesoingresos.tipo='C' and tesodescuentoincentivo.id ='$_GET[is]'";
+							$sqlr="select *from tesodescuentoincentivo,tesoingresos where tesodescuentoincentivo.ingreso=tesoingresos.codigo and tesodescuentoincentivo.id ='$_GET[is]'";
 						}
 					}else{
-						$sqlr="select *from tesodescuentoincentivo,tesoingresos where tesodescuentoincentivo.ingreso=tesoingresos.codigo and tesoingresos.tipo='C' ORDER BY tesodescuentoincentivo.id DESC";
+						$sqlr="select *from tesodescuentoincentivo,tesoingresos where tesodescuentoincentivo.ingreso=tesoingresos.codigo ORDER BY tesodescuentoincentivo.id DESC";
 					}
 					$res=mysqli_query($linkbd,$sqlr);
 					$row=mysqli_fetch_row($res);
 					$_POST['id']=$row[0];
 				}
 				if(($_POST['oculto']!="2")&&($_POST['oculto']!="7")){	
-					$sqlr="select *from tesodescuentoincentivo,tesoingresos where tesodescuentoincentivo.ingreso=tesoingresos.codigo and tesoingresos.tipo='C' and tesodescuentoincentivo.id=$_POST[id]";
+					$sqlr="select *from tesodescuentoincentivo,tesoingresos where tesodescuentoincentivo.ingreso=tesoingresos.codigo and tesodescuentoincentivo.id=$_POST[id]";
 					$res=mysqli_query($linkbd,$sqlr);
 					$cont=0;
 					while ($row =mysqli_fetch_row($res)){	
 						$_POST['codigo']=$row[14];
 						$_POST['nombre']=$row[15];
-						$_POST['ingreso']=$row[16];
+						$_POST['ingreso']=$row[14];
 						$_POST['fecha1']=$row[8];
 						$_POST['fecha2']=$row[10];
 						$_POST['fecha3']=$row[12];
@@ -179,12 +179,12 @@
 					}
 				}
 				//NEXT
-				$sqln="select *from tesodescuentoincentivo,tesoingresos where tesodescuentoincentivo.ingreso=tesoingresos.codigo and tesoingresos.tipo='C' and tesodescuentoincentivo.id > '$_POST[id]' ORDER BY tesodescuentoincentivo.id ASC LIMIT 1";
+				$sqln="select *from tesodescuentoincentivo,tesoingresos where tesodescuentoincentivo.ingreso=tesoingresos.codigo and tesodescuentoincentivo.id > '$_POST[id]' ORDER BY tesodescuentoincentivo.id ASC LIMIT 1";
 				$resn=mysqli_query($linkbd,$sqln);
 				$row=mysqli_fetch_row($resn);
 				$next="'".$row[0]."'";
 				//PREV
-				$sqlp="select *from tesodescuentoincentivo,tesoingresos where tesodescuentoincentivo.ingreso=tesoingresos.codigo and tesoingresos.tipo='C' and tesodescuentoincentivo.id < '$_POST[id]' ORDER BY tesodescuentoincentivo.id DESC LIMIT 1";
+				$sqlp="select *from tesodescuentoincentivo,tesoingresos where tesodescuentoincentivo.ingreso=tesoingresos.codigo and tesodescuentoincentivo.id < '$_POST[id]' ORDER BY tesodescuentoincentivo.id DESC LIMIT 1";
 				$resp=mysqli_query($linkbd,$sqlp);
 				$row=mysqli_fetch_row($resp);
 				$prev="'".$row[0]."'";
@@ -234,7 +234,7 @@
 						<select name="ingreso"   onKeyUp="return tabular(event,this)" style="width:100%;">
 							<option value="">Seleccione....</option>
 								<?php
-									$sqlr="select *from tesoingresos where estado='S'";
+									$sqlr="select * from tesoingresos where estado='S'";
 									$res=mysqli_query($linkbd,$sqlr);
 									while ($row =mysqli_fetch_row($res)) 
 									{

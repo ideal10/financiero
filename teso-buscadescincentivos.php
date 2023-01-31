@@ -17,6 +17,7 @@
 		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
@@ -70,7 +71,6 @@
 				document.form2.target="";
 			}
 		</script>
-		<?php titlepag();?>
 			<?php
 			$scrtop=$_GET['scrtop'];
 			if($scrtop=="") $scrtop=0;
@@ -144,7 +144,7 @@
 						$crit1="and concat_ws(' ', tesodescuentoincentivo.codigo, tesodescuentoincentivo.nombre, tesoingresos.nombre) LIKE '%$_POST[nombre]%'";
 					}
 					//sacar el consecutivo 
-					$sqlr="select *from tesodescuentoincentivo,tesoingresos where tesodescuentoincentivo.ingreso=tesoingresos.codigo and tesoingresos.tipo='C' ".$crit1." order by tesodescuentoincentivo.codigo";
+					$sqlr="SELECT * FROM tesodescuentoincentivo,tesoingresos WHERE tesodescuentoincentivo.ingreso=tesoingresos.codigo ".$crit1." order by tesodescuentoincentivo.codigo";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$ntr = mysqli_num_rows($resp);
 					$_POST['numtop']=$ntr;
@@ -154,7 +154,7 @@
 					if ($_POST['numres']!="-1"){ 
 						$cond2="LIMIT $_POST[numpos], $_POST[numres]"; 
 					}
-					$sqlr="select *from tesodescuentoincentivo,tesoingresos where tesodescuentoincentivo.ingreso=tesoingresos.codigo and tesoingresos.tipo='C' ".$crit1." order by tesodescuentoincentivo.codigo ".$cond2;
+					$sqlr="SELECT * FROM tesodescuentoincentivo,tesoingresos WHERE tesodescuentoincentivo.ingreso=tesoingresos.codigo ".$crit1." ORDER BY tesodescuentoincentivo.codigo ".$cond2;
 					$resp = mysqli_query($linkbd,$sqlr);
 					$con=1;
 					$numcontrol=$_POST['nummul']+1;
@@ -176,7 +176,7 @@
 					echo "
 					<table class='inicio' align='center' width='80%'>
 						<tr>
-							<td colspan='4' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='5' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 									<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
@@ -194,6 +194,7 @@
 						<tr>
 							<td width='5%' class='titulos2'>Codigo</td>
 							<td class='titulos2'>Nombre</td>
+							<td width='5%' class='titulos2'>Codigo Ingreso</td>
 							<td class='titulos2'>Ingreso</td>
 							<td class='titulos2'>Vigencia</td>
 							<td class='titulos2' width='5%'>Editar</td>
@@ -216,7 +217,7 @@
 						$filtro="'".$_POST['nombre']."'";
 						echo"
 						<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
-							<td>$row[14]</td><td>".strtoupper($row[15])."</td><td>$row[17]</td><td>$row[6]</td>";
+							<td>$row[14]</td><td>".strtoupper($row[15])."</td><td>$row[25]</td><td>$row[26]</td><td>$row[6]</td>";
 								$idcta="'".$row[0]."'";
 								$numfil="'".$filas."'";
 						echo"<td style='text-align:center;'>
