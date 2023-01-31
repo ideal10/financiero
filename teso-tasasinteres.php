@@ -14,6 +14,7 @@
 <meta http-equiv="Content-Type" content="text/html" />
 <meta http-equiv="X-UA-Compatible" content="IE=9" />
 <title>:: IDEAL 10 - Tesorer&iacute;a</title>
+<link href="favicon.ico" rel="shortcut icon"/>
 
 <script>
 //************* ver reporte ************
@@ -108,7 +109,6 @@ document.form2.submit();
 <script src="css/programas.js"></script>
 <link href="css/css2.css" rel="stylesheet" type="text/css" />
 <link href="css/css3.css" rel="stylesheet" type="text/css" />
-<?php titlepag();?>
 </head>
 <body>
 <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
