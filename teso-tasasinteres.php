@@ -1,9 +1,13 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-require "comun.inc";
-require "funciones.inc";
-session_start();
-cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+	require "comun.inc";
+	require "funciones.inc";
+	session_start();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
+	date_default_timezone_set("America/Bogota");
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -126,41 +130,41 @@ document.form2.submit();
 <tr>
 <td colspan="3" class="tablaprin" align="center"> 
 <?php
-$vigencia=date(Y);
+$vigencia=date('Y');
  ?>	
 <?php
 	  //*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
-if(!$_POST[oculto])
+if(!$_POST['oculto'])
 {
-$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
+$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
  		 $fec=date("d/m/Y");
-		 $_POST[vigencia]=$vigusu;
-		 $_POST[fecha]=$fec; 		 		  			 
-		 $_POST[incopri]="0";		 
-		 $_POST[incoseg]="0";		 		 
-		 $_POST[incoter]="0";	
-		 $_POST[incocua]="0";
-		 $_POST[incoquin]="0";
-		 $_POST[incosex]="0";
-		 $_POST[incosep]="0";
-		 $_POST[incooct]="0";
-		 $_POST[inconov]="0";
-		 $_POST[incodec]="0";
-		 $_POST[incoonc]="0";
-		 $_POST[incodoc]="0";	
+		 $_POST['vigencia']=$vigusu;
+		 $_POST['fecha']=$fec; 		 		  			 
+		 $_POST['incopri']="0";		 
+		 $_POST['incoseg']="0";		 		 
+		 $_POST['incoter']="0";	
+		 $_POST['incocua']="0";
+		 $_POST['incoquin']="0";
+		 $_POST['incosex']="0";
+		 $_POST['incosep']="0";
+		 $_POST['incooct']="0";
+		 $_POST['inconov']="0";
+		 $_POST['incodec']="0";
+		 $_POST['incoonc']="0";
+		 $_POST['incodoc']="0";	
          //---INTERESES CORRIENTES		 
-		 $_POST[inmopri]="0";		 
-		 $_POST[inmoseg]="0";		 		 
-		 $_POST[inmoter]="0";		 
-		 $_POST[inmocua]="0";	
-		 $_POST[inmoquin]="0";	
-		 $_POST[inmosex]="0";
-		 $_POST[inmosep]="0";
-         $_POST[inmooct]="0";	
-	     $_POST[inmonov]="0";
-		 $_POST[inmodec]="0";
-		 $_POST[inmoonc]="0";
-		 $_POST[inmodoc]="0";
+		 $_POST['inmopri']="0";		 
+		 $_POST['inmoseg']="0";		 		 
+		 $_POST['inmoter']="0";		 
+		 $_POST['inmocua']="0";	
+		 $_POST['inmoquin']="0";	
+		 $_POST['inmosex']="0";
+		 $_POST['inmosep']="0";
+         $_POST['inmooct']="0";	
+	     $_POST['inmonov']="0";
+		 $_POST['inmodec']="0";
+		 $_POST['inmoonc']="0";
+		 $_POST['inmodoc']="0";
 
 }
 ?>
@@ -172,9 +176,9 @@ $vigusu=vigencia_usuarios($_SESSION[cedulausu]);
       </tr>
 	  <tr>
 	  <td  style="width: 6% !important" class="saludo1">Fecha:</td>
-        <td style="width: 6% !important"><input name="fecha" type="text" value="<?php echo $_POST[fecha]?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width: 100%"></td>
+        <td style="width: 6% !important"><input name="fecha" type="text" value="<?php echo $_POST['fecha']?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width: 100%"></td>
 		<td  style="width: 6% !important" class="saludo1">Vigencia:</td>
-        <td  style="width: 6% !important"><input name="vigencia" type="text" value="<?php echo $_POST[vigencia]?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width: 100%"> </td> 
+        <td  style="width: 6% !important"><input name="vigencia" type="text" value="<?php echo $_POST['vigencia']?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width: 100%"> </td> 
 		<td colspan="8">Fuente: www.superfinanciera.gov.co/</td>
        </tr> 
 	   
@@ -183,67 +187,67 @@ $vigusu=vigencia_usuarios($_SESSION[cedulausu]);
 	   
 	  <tr>
 	  <td class="saludo1" style="width: 6% !important">Enero:</td>
-	  <td style="width: 6% !important"><input type="text" id="incopri" name="incopri" value="<?php echo $_POST[incopri]?>" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%" > %
+	  <td style="width: 6% !important"><input type="text" id="incopri" name="incopri" value="<?php echo $_POST['incopri']?>" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%" > %
 	  	</td>
-	  <td class="saludo1" style="width: 6% !important">Febrero:</td><td style="width: 6% !important"><input type="text" id="incoseg" name="incoseg" value="<?php echo $_POST[incoseg]?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %
+	  <td class="saludo1" style="width: 6% !important">Febrero:</td><td style="width: 6% !important"><input type="text" id="incoseg" name="incoseg" value="<?php echo $_POST['incoseg']?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %
 	  </td>
 	  <td style="width: 6% !important" class="saludo1">Marzo:</td>
-	  <td style="width: 6% !important"><input type="text" id="incoter" name="incoter" value="<?php echo $_POST[incoter]?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %
+	  <td style="width: 6% !important"><input type="text" id="incoter" name="incoter" value="<?php echo $_POST['incoter']?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %
 	  </td>
 	  <td style="width: 6% !important" class="saludo1" >Abril:</td>
-	  <td style="width: 6% !important"><input type="text" id="incocua" name="incocua" value="<?php echo $_POST[incocua]?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %
+	  <td style="width: 6% !important"><input type="text" id="incocua" name="incocua" value="<?php echo $_POST['incocua']?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %
 	  </td>
 	  <td style="width: 6% !important" class="saludo1" >Mayo:</td>
-	  <td style="width: 6% !important"><input type="text" id="incoquin" name="incoquin" value="<?php echo $_POST[incoquin]?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %
+	  <td style="width: 6% !important"><input type="text" id="incoquin" name="incoquin" value="<?php echo $_POST['incoquin']?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %
 	  </td>
 	  <td style="width: 6% !important" class="saludo1" >Junio:</td>
-	  <td style="width: 6% !important"><input type="text" id="incosex" name="incosex" value="<?php echo $_POST[incosex]?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %
+	  <td style="width: 6% !important"><input type="text" id="incosex" name="incosex" value="<?php echo $_POST['incosex']?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %
 	  </td>
 	  
 	  </tr>
 	  
 	  <tr>
-	  <td class="saludo1" >Julio:</td><td style="width: 6% !important"><input type="text" id="incosep" name="incosep" value="<?php echo $_POST[incosep]?>" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%" > %
+	  <td class="saludo1" >Julio:</td><td style="width: 6% !important"><input type="text" id="incosep" name="incosep" value="<?php echo $_POST['incosep']?>" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%" > %
 	  </td>
-	  <td class="saludo1" >Agosto:</td><td style="width: 6% !important"><input type="text" id="incooct" name="incooct" value="<?php echo $_POST[incooct]?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %
+	  <td class="saludo1" >Agosto:</td><td style="width: 6% !important"><input type="text" id="incooct" name="incooct" value="<?php echo $_POST['incooct']?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %
 	  </td>
-	  <td class="saludo1" >Septiembre:</td><td style="width: 6% !important"><input type="text" id="inconov" name="inconov" value="<?php echo $_POST[inconov]?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %
+	  <td class="saludo1" >Septiembre:</td><td style="width: 6% !important"><input type="text" id="inconov" name="inconov" value="<?php echo $_POST['inconov']?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %
 	  </td>
-	  <td class="saludo1" >Octubre:</td><td style="width: 6% !important"><input type="text" id="incodec" name="incodec" value="<?php echo $_POST[incodec]?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %
+	  <td class="saludo1" >Octubre:</td><td style="width: 6% !important"><input type="text" id="incodec" name="incodec" value="<?php echo $_POST['incodec']?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %
 	  </td>
-	  <td class="saludo1" >Noviembre:</td><td style="width: 6% !important"><input type="text" id="incoonc" name="incoonc" value="<?php echo $_POST[incoonc]?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %
+	  <td class="saludo1" >Noviembre:</td><td style="width: 6% !important"><input type="text" id="incoonc" name="incoonc" value="<?php echo $_POST['incoonc']?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %
 	  </td>
-	   <td class="saludo1" >Diciembre:</td><td style="width: 6% !important"><input type="text" id="incodoc" name="incodoc" value="<?php echo $_POST[incodoc]?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %
+	   <td class="saludo1" >Diciembre:</td><td style="width: 6% !important"><input type="text" id="incodoc" name="incodoc" value="<?php echo $_POST['incodoc']?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %
 	  </td>
 	  </tr>
 	   
 	   <tr><td colspan="12" class="titulos">Intereses Moratorios</td></tr>
 	  <tr>
-	  <td class="saludo1" style="width: 6% !important">Enero:</td><td><input type="text" id="inmopri" name="inmopri" value="<?php echo $_POST[inmopri]?>" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %	</td>
-	  <td class="saludo1" style="width: 6% !important">Febrero:</td><td><input type="text" id="inmoseg" name="inmoseg" value="<?php echo $_POST[inmoseg]?>" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %	</td>
-	  <td class="saludo1" style="width: 6% !important">Marzo:</td><td><input type="text" id="inmoter" name="inmoter" value="<?php echo $_POST[inmoter]?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %  </td>
-	  <td class="saludo1" style="width: 6% !important">Abril:</td><td><input type="text" id="inmocua" name="inmocua" value="<?php echo $_POST[inmocua]?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %  </td>
-	  <td class="saludo1" style="width: 6% !important">Mayo:</td><td><input type="text" id="inmoquin" name="inmoquin" value="<?php echo $_POST[inmoquin]?>" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %  </td>
-	  <td class="saludo1" style="width: 6% !important">Junio:</td><td><input type="text" id="inmosex" name="inmosex" value="<?php echo $_POST[inmosex]?>" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %  </td>
+	  <td class="saludo1" style="width: 6% !important">Enero:</td><td><input type="text" id="inmopri" name="inmopri" value="<?php echo $_POST['inmopri']?>" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %	</td>
+	  <td class="saludo1" style="width: 6% !important">Febrero:</td><td><input type="text" id="inmoseg" name="inmoseg" value="<?php echo $_POST['inmoseg']?>" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %	</td>
+	  <td class="saludo1" style="width: 6% !important">Marzo:</td><td><input type="text" id="inmoter" name="inmoter" value="<?php echo $_POST['inmoter']?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %  </td>
+	  <td class="saludo1" style="width: 6% !important">Abril:</td><td><input type="text" id="inmocua" name="inmocua" value="<?php echo $_POST['inmocua']?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %  </td>
+	  <td class="saludo1" style="width: 6% !important">Mayo:</td><td><input type="text" id="inmoquin" name="inmoquin" value="<?php echo $_POST['inmoquin']?>" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %  </td>
+	  <td class="saludo1" style="width: 6% !important">Junio:</td><td><input type="text" id="inmosex" name="inmosex" value="<?php echo $_POST['inmosex']?>" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %  </td>
 	  </tr>
 	   <tr>
-	  <td class="saludo1">Julio:</td><td><input type="text" id="inmosep" name="inmosep" value="<?php echo $_POST[inmosep]?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%" > %	</td>
-	  <td class="saludo1">Agosto:</td><td><input type="text" id="inmooct" name="inmooct" value="<?php echo $_POST[inmooct]?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %	</td>
-	  <td class="saludo1">Septiembre:</td><td><input type="text" id="inmonov" name="inmonov" value="<?php echo $_POST[inmonov]?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %  </td>
-	  <td class="saludo1">Octubre:</td><td><input type="text" id="inmodec" name="inmodec" value="<?php echo $_POST[inmodec]?>" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %  </td>
-	  <td class="saludo1">Noviembre:</td><td><input type="text" id="inmoonc" name="inmoonc" value="<?php echo $_POST[inmoonc]?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %  </td>
-	  <td class="saludo1">Diciembre:</td><td><input type="text" id="inmodoc" name="inmodoc" value="<?php echo $_POST[inmodoc]?>" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %  </td>
+	  <td class="saludo1">Julio:</td><td><input type="text" id="inmosep" name="inmosep" value="<?php echo $_POST['inmosep']?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%" > %	</td>
+	  <td class="saludo1">Agosto:</td><td><input type="text" id="inmooct" name="inmooct" value="<?php echo $_POST['inmooct']?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %	</td>
+	  <td class="saludo1">Septiembre:</td><td><input type="text" id="inmonov" name="inmonov" value="<?php echo $_POST['inmonov']?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %  </td>
+	  <td class="saludo1">Octubre:</td><td><input type="text" id="inmodec" name="inmodec" value="<?php echo $_POST['inmodec']?>" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %  </td>
+	  <td class="saludo1">Noviembre:</td><td><input type="text" id="inmoonc" name="inmoonc" value="<?php echo $_POST['inmoonc']?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %  </td>
+	  <td class="saludo1">Diciembre:</td><td><input type="text" id="inmodoc" name="inmodoc" value="<?php echo $_POST['inmodoc']?>" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width: 80%"> %  </td>
 	  </tr>
 	  
       </table>
 	
 	  <?php
-if($_POST[oculto]=='2')
+if($_POST['oculto']=='2')
 {
-	$linkbd=conectar_bd();
+	$linkbd=conectar_v7();
 	$sqlr="select *from tesotasainteres where tesotasainteres.vigencia=$_POST[vigencia]";
-	$resp=(mysql_query($sqlr,$linkbd));
-	$ntr = mysql_num_rows($resp);
+	$resp=(mysqli_query($linkbd,$sqlr));
+	$ntr = mysqli_num_rows($resp);
  
 	if ($ntr>0)
  	{
@@ -256,14 +260,14 @@ if($_POST[oculto]=='2')
  	
 	else	
  	{
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
-	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	//************** modificacion del presupuesto **************
 	
 	$sqlr="insert into tesotasainteres (vigencia,fecha,incopri,incoseg,incoter,incocua,incoquin,incosex,incosep,incooct,inconov,incodeci,incoonc,incodoc,inmopri,inmoseg,inmoter,inmocua,inmoquin,inmosex,inmosep,inmooct,inmonov,inmodec,inmoonc,inmodoc) values('$_POST[vigencia]','$fechaf','$_POST[incopri]','$_POST[incoseg]','$_POST[incoter]','$_POST[incocua]','$_POST[incoquin]','$_POST[incosex]','$_POST[incosep]','$_POST[incooct]','$_POST[inconov]','$_POST[incodec]','$_POST[incoonc]','$_POST[incodoc]','$_POST[inmopri]','$_POST[inmoseg]','$_POST[inmoter]','$_POST[inmocua]','$_POST[inmoquin]','$_POST[inmosex]','$_POST[inmosep]','$_POST[inmooct]','$_POST[inmonov]','$_POST[inmodec]','$_POST[inmoonc]','$_POST[inmodoc]')";	  
 	
 	
-	if (!mysql_query($sqlr,$linkbd))
+	if (!mysqli_query($linkbd,$sqlr))
 	{
 	 echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
 //	 $e =mysql_error($respquery);
