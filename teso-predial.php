@@ -859,12 +859,11 @@
 									$y1=$fechainiciocobro;
 								}
 								$diascobro1=$diascobro;
-								$sqlr2="select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '01' and modulo='4' and  estado='S')";
-								//echo $sqlr2."<br>";
+								$sqlr2="select *from tesoingresos_predial_det where codigo='01' and modulo='4' and  estado='S' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = '01' and modulo='4' and  estado='S')";
 								$res3=mysqli_query($linkbd,$sqlr2);
 								while($r3=mysqli_fetch_row($res3)){
 									if($r3[5]>0 && $r3[5]<100){
-										if($r3[2]=='03'){
+										if($r3[2]=='26'){
 											
 											if( $_POST['basepredial']==1){
 												//$valoringreso[0]=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));
@@ -991,7 +990,7 @@
 												}
 											$totalintereses+=$intereses[0];						
 										}
-										if($r3[2]=='02'){
+										if($r3[2]=='24'){
 											if( $_POST['basepredialamb']==1){
 												$valoringreso[1]=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST['deduccion']/100));
 												if($_POST['cobro_ambiental'] != 'S'){
@@ -1153,7 +1152,8 @@
 											elseif($rowfd[9]!="0000-00-00"){$ulfedes01=$rowfd[9];}
 											elseif($rowfd[8]!="0000-00-00"){$ulfedes01=$rowfd[8];}
 											else {$ulfedes01=$rowfd[7];}
-											ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", date('d/m/Y',strtotime($ulfedes01)),$fechafd);
+											
+											preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", date('d/m/Y',strtotime($ulfedes01)),$fechafd);
 											$fechainiciocobro=$fecha[2];
 											$vigenciacobro=$fecha[3];
 											$diascobro=$fecha[1];
@@ -1218,8 +1218,11 @@
 									$vigcal+=1;
 								}
 								$chk='';
-								$ch=esta_en_array($_POST['dselvigencias'], $r[0]);
-								if($ch==1){$chk=" checked";}
+								if(isset($_POST['dselvigencias'])){
+									$ch=esta_en_array($_POST['dselvigencias'], $r[0]);
+									if($ch==1){$chk=" checked";}
+								}
+								
 								$descipred=0;
 								$descintpredial=0;
 								$descintbomberil=0;
@@ -1239,7 +1242,7 @@
 									$titvig="title='Periodo con Liquidación vigente N° $resat[0]'";
 									$_POST['var1']=$resat[0];
 								}else{
-									$sqlrat2="SELECT TB1.id_auto FROM tesoautorizapredial_det TB1, tesoautorizapredial TB2 WHERE TB1.id_auto=TB2.id_auto AND TB2.codcatastral='$r[1]' AND TB1.vigencia='$r[0]' AND TB2.estado='S'";
+									$sqlrat2="SELECT TB2.id_auto FROM tesoautorizapredial_det TB1, tesoautorizapredial TB2 WHERE TB1.idpredial=TB2.id_auto AND TB2.codcatastral='$r[1]' AND TB1.vigliquidada='$r[0]' AND TB2.estado='S'";
 									$resat2=mysqli_fetch_row(mysqli_query($linkbd,$sqlrat2));
 									if($resat2[0]!=""){
 										$varcol='resaltar01';
@@ -1337,22 +1340,22 @@
 					$user=$_SESSION['cedulausu'];
 					if($_POST['var1']!=0)
 					{
-						$sqlr="UPDATE tesoliquidapredial SET estado='N' WHERE idpredial=$_POST[var1]";
+						$sqlr="UPDATE tesoliquidapredial SET estado='N' WHERE idpredial='$_POST[var1]'";
 						mysqli_query($linkbd,$sqlr);
-						$sqlr="UPDATE tesoliquidapredial_det SET estado='N' WHERE idpredial=$_POST[var1]";
+						$sqlr="UPDATE tesoliquidapredial_det SET estado='N' WHERE idpredial='$_POST[var1]'";
 						mysqli_query($linkbd,$sqlr);
 					}
 					if($_POST['var2']!=0)
 					{
-						$sqlr="UPDATE tesoautorizapredial SET estado='N' WHERE id_auto=$_POST[var2]";
+						$sqlr="UPDATE tesoautorizapredial SET estado='N' WHERE id_auto='$_POST[var2]'";
 						mysqli_query($linkbd,$sqlr);
-						$sqlr="UPDATE tesoautorizapredial_det SET estado='N' WHERE id_auto=$_POST[var2]";
+						$sqlr="UPDATE tesoautorizapredial_det SET estado='N' WHERE idpredial='$_POST[var2]'";
 						mysqli_query($linkbd,$sqlr);
 					}
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 					$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 					$_POST['numpredial']=selconsecutivo('tesoliquidapredial','idpredial');
-					$sqlr="insert into tesoliquidapredial (idpredial,codigocatastral,fecha,vigencia,tercero,tasamora,descuento,tasapredial,totaliquida,totalpredial,totalbomb,totalmedio,totalinteres, intpredial, intbomb,intmedio,totaldescuentos,concepto,estado,ord,tot) values ('$_POST[numpredial]','$_POST[catastral]','$fechaf','$vigusu', '$_POST[tercero]',$_POST[tasamora],$_POST[descuento],$_POST[tasa],$_POST[totliquida],$_POST[totpredial], $_POST[totbomb],$_POST[totamb] ,$_POST[totint],$_POST[intpredial],$_POST[intbomb],$_POST[intamb],$_POST[totdesc],'".utf8_decode("Años Liquidados:".$ageliqui)."','S','$_POST[ord]','$_POST[tot]')";
+					$sqlr="insert into tesoliquidapredial (idpredial,codigocatastral,fecha,vigencia,tercero,tasamora,descuento,tasapredial,totaliquida,totalpredial,totalbomb,totalmedio,totalinteres, intpredial, intbomb,intmedio,totaldescuentos,concepto,estado,ord,tot) values ('$_POST[numpredial]','$_POST[catastral]','$fechaf','$vigusu', '$_POST[tercero]','$_POST[tasamora]','$_POST[descuento]','$_POST[tasa]','$_POST[totliquida]','$_POST[totpredial]', '$_POST[totbomb]','$_POST[totamb]' ,'$_POST[totint]','$_POST[intpredial]','$_POST[intbomb]','$_POST[intamb]','$_POST[totdesc]','".utf8_decode("Años Liquidados:".$ageliqui)."','S','$_POST[ord]','$_POST[tot]')";
 					if(!mysqli_query($linkbd,$sqlr)){
 						echo "<script>despliegamodalm('visible','2','No Se ha podido Liquidar el Predial');</script>";
 					}else{
