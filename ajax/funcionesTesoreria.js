@@ -411,7 +411,6 @@ function buscarParametrosTesoreria(...args) {
 	var arrayData = {};
 	arrayData['proceso'] = 'TESO_BUSCARPARAMETROS';
 	arrayData['parametros'] = args[0];
-
 	$.ajax({
 		data: arrayData,
 		type: 'POST',
@@ -419,8 +418,11 @@ function buscarParametrosTesoreria(...args) {
 		success: function (response) {
 			try {
 				arrayResult = JSON.parse(response);
-				if(typeof(callback) == 'function')
+				
+				if(typeof(callback) == 'function'){
 					callback(arrayResult);
+				}
+					
 			} catch (e) {
 				console.log(e);
 				console.log(response);

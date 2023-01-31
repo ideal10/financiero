@@ -3,12 +3,12 @@
  * Switch case para seleccionar el proceso el llamado al controlador pertinente
  * Se evalua el valor obtenido de $_POST
  */
-include_once ($_SERVER['DOCUMENT_ROOT'].'/financiero/dirs.php');
-require_once (CONTROLLERS_PATH.'TesoController.php');
-require_once (CONTROLLERS_PATH.'TesoNotasBancariasController.php');
-require_once (CONTROLLERS_PATH.'/Mod_Tesoreria/NotasBancariasController.php');
-require_once (CONTROLLERS_PATH.'/Mod_Tesoreria/NotasBancariasDetController.php');
-require_once (CONTROLLERS_PATH.'/Mod_Tesoreria/TesoBancosCtasController.php');
+/* include_once ($_SERVER['DOCUMENT_ROOT'].'/financiero/dirs.php'); */
+require_once './../Controllers/TesoController.php';
+//require_once './../Controllers/TesoNotasBancariasController.php';
+/* require_once './Controllers/Mod_Tesoreria/NotasBancariasController.php';
+require_once './Controllers/Mod_Tesoreria/NotasBancariasDetController.php';
+require_once './Controllers/Mod_Tesoreria/TesoBancosCtasController.php'; */
 
 switch ($_POST['proceso']) {
 	case 'TESO_BUSCARPARAMETROS':
@@ -26,7 +26,7 @@ switch ($_POST['proceso']) {
 		$ResultTesoreria = $Tesoreria->guardarParametrosTeso($_POST);
 		echo json_encode($ResultTesoreria);
 	break;
-	case 'TESO_BUSCARPARAMETROS_NOTAS':
+	/* case 'TESO_BUSCARPARAMETROS_NOTAS':
 		$TesoNotas = new TesoNotasBancariasController();
 		$ResultNotas = $TesoNotas->buscarParametrosNotas($_POST);
 		echo json_encode($ResultNotas);
@@ -35,8 +35,8 @@ switch ($_POST['proceso']) {
 		$TesoNotas = new TesoNotasBancariasController();
 		$ResultNotas = $TesoNotas->guardarNotasBanca($_POST);
 		echo json_encode($ResultNotas);
-	break;
-	case 'TESO_EDITAR_NOTAS':
+	break; */
+	/*case 'TESO_EDITAR_NOTAS':
 		$TesoNotas = new TesoNotasBancariasController();
 		$ResultNotas = $TesoNotas->editarNotasBanca($_POST);
 		echo json_encode($ResultNotas);
@@ -59,8 +59,8 @@ switch ($_POST['proceso']) {
 	break;
 	case 'GUARDAR_GASTO_BANCARIO':
 		$notaBancaria = new NotasBancariasController();
-		$respuesta = $notaBancaria->guardarNotaBancaria($_POST);
-		echo json_encode($respuesta);
+		//$respuesta = $notaBancaria->guardarNotaBancaria($_POST);
+		//echo json_encode($respuesta);
 	break;
 	case 'DETALLES_GASTO_BANCARIO':
 		$notaBancariaDet = new NotasBancariasDetController();
@@ -74,9 +74,9 @@ switch ($_POST['proceso']) {
 	break;
 	case 'EDITAR_GASTO_BANCARIO':
 		$notaBancaria = new NotasBancariasController();
-		$respuesta = $notaBancaria->editarNotaBancaria($_POST);
-		echo json_encode($respuesta);
-	break;
+		//$respuesta = $notaBancaria->editarNotaBancaria($_POST);
+		//echo json_encode($respuesta);
+	break; */
 	default:break;
 }
 ?>

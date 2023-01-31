@@ -1,11 +1,13 @@
 <?php
-include_once ($_SERVER['DOCUMENT_ROOT'].'/financiero/dirs.php');
-require_once (MODELS_PATH.'TesoNotasBancariasCab.php');
+//require_once './TesoNotasBancariasCab.php';
+require_once './Models/TesoNotasBancariasCab.php';
+/* include_once ($_SERVER['DOCUMENT_ROOT'].'/financiero/dirs.php');
+
 require_once (MODELS_PATH.'PptoNotasBanPpto.php');
 require_once (MODELS_PATH.'TesoGastosBancarios.php');
 require_once (MODELS_PATH.'ComprobanteDet.php');
-require_once (ROOT_PATH.'conexion.php');
-require_once "/../../teso-funciones.php";
+require_once (ROOT_PATH.'conexion.php'); */
+/* require_once "/../../teso-funciones.php"; */
 class NotasBancariasController
 {
     private $NotaBancaria = 0;
@@ -13,12 +15,13 @@ class NotasBancariasController
     {
         $this->NotaBancaria = $this->generarConsecutivo() + 1;
     }
+
     public function generarConsecutivo()
     {
         return TesoNotasBancariasCab::max('id_comp');
     }
 
-    public function generarConsecutivoMin($notaBancaria)
+    public function generarConsecutivoMin()
     {
         return TesoNotasBancariasCab::min('id_comp');
     }
@@ -26,11 +29,11 @@ class NotasBancariasController
     public function buscarNotaBancaria($notaBancaria)
     {
         $condiciones = ['id_comp' => $notaBancaria];
-        return TesoNotasBancariasCab::where($condiciones)->get();
+        return TesoNotasBancariasCab::notaBancaria($condiciones);
     }
     
     
-    public function guardarNotaBancaria($data)
+    /* public function guardarNotaBancaria($data)
     {
         $fechaListaParaGuardar = cambiarFormatoFecha($data['fecha']);
         $arrayFecha = explode("-",$fechaListaParaGuardar);
@@ -334,6 +337,8 @@ class NotasBancariasController
         }
         return $numero;
     }
+     */
+
     public function getNotaBancaria()
     {
         return $this->NotaBancaria;

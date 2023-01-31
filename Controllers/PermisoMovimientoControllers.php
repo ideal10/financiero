@@ -1,10 +1,17 @@
 <?php
-include_once ($_SERVER['DOCUMENT_ROOT'].'/financiero/dirs.php');
+/* include_once ($_SERVER['DOCUMENT_ROOT'].'/financiero/dirs.php');
 require_once (MODELS_PATH.'Permisos_movimientos.php');
 require_once (INTERFACE_PATH.'PermisosMovimientosInterface.php');
-require_once (ROOT_PATH.'conexion.php');
+require_once (ROOT_PATH.'conexion.php'); */
 
-class PermisoMovimientoControllers implements PermisosMovimientosInterface
+//require_once '../comun.inc';
+//require_once '../funciones.inc';
+
+session_start();
+
+$out = array('error' => false);
+
+class PermisoMovimientoControllers
 {
     protected $cedulaUsuario = 0;
     public $permisos = '';
@@ -15,7 +22,18 @@ class PermisoMovimientoControllers implements PermisosMovimientosInterface
     }
     public function getPermisos()
     {
-        $this->permisos = Permisos_movimientos::where("usuario",$this->cedulaUsuario)->first(['estado']);
+        $detalles = [];
+
+        $linkbd = conectar_v7();
+        $linkbd -> set_charset("utf8");
+
+        $sqlrD = "SELECT * FROM permisos_movimientos WHERE usuario = ".$this->cedulaUsuario."";
+        $resD = mysqli_query($linkbd, $sqlrD);
+        while($rowD = mysqli_fetch_assoc($resD)){
+            array_push($detalles, $rowD);
+        }
+
+        $this->permisos = $detalles[0];
     }
     public function setMensaje()
     {

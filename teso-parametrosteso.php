@@ -1,13 +1,15 @@
-<?php //IDEAL10 13/01/2020 DD
-/**
- * Vista Tesoreria para defición de parametros estandar
- */
-require 'comun.inc';
-require 'funciones.inc';
-sesion();
-header("Cache-control: private");
-header("Content-Type: text/html;charset=utf8");
-date_default_timezone_set("America/Bogota");
+<?php
+    /**
+        * Vista Tesoreria para defición de parametros estandar
+    */
+    header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
+	require 'comun.inc';
+	require 'funciones.inc';
+
+	session_start();
+    date_default_timezone_set("America/Bogota");
 ?>
 
 <!DOCTYPE html5>
@@ -18,6 +20,7 @@ date_default_timezone_set("America/Bogota");
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>:: IDEAL 10 - Tesorer&iacute;a</title>
+    <link href="favicon.ico" rel="shortcut icon"/>
 
     <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
@@ -36,7 +39,7 @@ date_default_timezone_set("America/Bogota");
     <script type="text/javascript" src="bootstrap/numeral/numeral.min.js"></script>
     <script type="text/javascript" src="bootstrap/numeral/locales.min.js"></script>
     <script type="text/javascript" src="css/sweetalert.js"></script>
-    <?php titlepag(); ?>
+    
 </head>
 
 <body>
@@ -586,6 +589,7 @@ $(document).ready(function() {
  * Función para llenar parametros tesoreria
  */
 var llenarParametros = function(datos) {
+    
     if (Object.entries(datos).length !== 0) {
         for (const parametro in datos) {
             if (datos[parametro])
@@ -596,10 +600,12 @@ var llenarParametros = function(datos) {
                         break;
                     case 'TESOINGRESOS':
                         var ingresos = datos[parametro];
+
                         for (let i = 0; i < ingresos.length; i++) {
+                            
                             let $option = $('<option />', {
-                                text: ingresos[i]['codigo'].zfill(2) + ' - ' + ingresos[i]['nombre'],
-                                value: ingresos[i]['codigo'].zfill(2)
+                                text: ingresos[i]['codigo'] + ' - ' + ingresos[i]['nombre'],
+                                value: ingresos[i]['codigo']
                             });
                             $('#ingresos').append($option);
                         }

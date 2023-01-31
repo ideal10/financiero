@@ -2,19 +2,21 @@
     require 'comun.inc';
     require 'funciones.inc';
     session_start();
-    require_once ('/Controllers/PermisoMovimientoControllers.php');
-    require_once ('/controllers/TipoMovimientoControllerTesoController.php');
-    require_once ('/controllers/CentroCostoController.php');
-    require_once ('/controllers/Mod_Tesoreria/GastoBancarioController.php');
-    require_once ('/controllers/Mod_Tesoreria/NotasBancariasController.php');
+    require_once './Controllers/PermisoMovimientoControllers.php';
+    require_once './controllers/TipoMovimientoControllerTesoController.php';
+    require_once './controllers/CentroCostoController.php';
+    require_once './controllers/Mod_Tesoreria/NotasBancariasController.php';
+    require_once './controllers/Mod_Tesoreria/GastoBancarioController.php';
+    
 
     $mensaje='';
     //Validar si tiene permisos para modificar este documento
-    $user=@$_SESSION[cedulausu];
+    $user=@$_SESSION['cedulausu'];
     $permisoUsuario = new PermisoMovimientoControllers(@$user);
     //Funcion que consulta a la tabla de permisos con el ususario y nos trae estado "T"
     $permisoUsuario->getPermisos();
     $tienePermiso = $permisoUsuario->permisos;
+ 
     //En caso de no tener permiso llama la funcion que llena la variable mensaje
     if($tienePermiso['estado']=='')
     {
@@ -37,11 +39,10 @@
 
     //se instancia la clase Notas Bancarias para generar consecutivo
     $notaBancaria = new NotasBancariasController();
-    @$_POST[numeroNota] = $notaBancaria->getNotaBancaria();
+    @$_POST['numeroNota'] = $notaBancaria->getNotaBancaria();
 
     //se instancia la clase que consulta los gastos bancarios
     $gastoBancario = new GastoBancarioController();
-    $gastoBancario->generarGastoBancario();
     $gastoBancos = $gastoBancario->getGastoBancario();
     ?>
 
@@ -52,8 +53,10 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta http-equiv="X-UA-Compatible" content="ie=edge">
         <title>:: Notas Bancarias</title>
+        <link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+        <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+        <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
         <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
         <script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
@@ -67,7 +70,6 @@
 		<script type="text/javascript" src="css/sweetalert.min.js"></script>
         <script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
 		<link href="css/sweetalert.css" rel="stylesheet" type="text/css" />
-        <?php titlepag();?>
     </head>
     <script>
         function despliegamodal2(_valor,_num)
@@ -153,7 +155,7 @@
                                 for($x=0; $x<count($movimientos); $x++)
                                 {
                                     $codigoMov = $movimientos[$x]['id'].$movimientos[$x]['codigo'];
-                                    if($codigoMov==@$_POST[tipoMovimiento])
+                                    if($codigoMov==@$_POST['tipoMovimiento'])
                                     {
                                         echo "<option value='".$codigoMov."' SELECTED>".$movimientos[$x]['id']."".$movimientos[$x]['codigo']." - ".$movimientos[$x]['descripcion']."</option>";
                                     }
@@ -174,14 +176,16 @@
                                 <label for="" class="col-form-label label1">Num. Comprobante:</label>
                             </div>
                             <div class="col-2 container--crear__datos">
-                                <input type="text" name="numeroNota" id="numeroNota" class="form-control input__num" aria-describedby="basic-addon1" value="<?php echo @$_POST[numeroNota]; ?>" readonly>
+                                <input type="text" name="numeroNota" id="numeroNota" class="form-control input__num" aria-describedby="basic-addon1" value="<?php echo @$_POST['numeroNota']; ?>" readonly>
                             </div>
                             <div class="col-1 subtitulos--label subtitulos--label__fecha">
                                 <label for="" class="col-form-label label1">Fecha:</label>
                             </div>
                             <div class="col-2 container--crear__datos container row">
                                 <div class="col-9">
-                                    <input type="text" name="fecha" value="<?php echo @$_POST[fecha]; ?>" class="form-control imput--fecha" aria-describedby="basic-addon1" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" placeholder="DD/MM/YYYY">
+                                    <input type="text" name="fecha"  value="<?php echo $_POST['fecha']?>" onKeyUp="return tabular(event,this)" id="fc_1198971545" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik form-control imput--fecha" autocomplete="off" onChange="" readonly>
+
+                                   
                                 </div>
                                 <div class="col-2 container--crear__datos--a">
                                     <a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a>
@@ -196,7 +200,7 @@
                                     <?php
                                         for($xx = 0; $xx < count($centroCosto); $xx++)
                                         {
-                                            if($centroCosto[$xx]['id_cc']==@$_POST[cc])
+                                            if($centroCosto[$xx]['id_cc']==@$_POST['cc'])
                                             {
                                                 echo "<option value='".$centroCosto[$xx]['id_cc']."' SELECTED>".$centroCosto[$xx]['id_cc']." - ".$centroCosto[$xx]['nombre']."</option>";
                                             }
@@ -230,7 +234,7 @@
                             <div class="col-2 container--crear__datos">
                                 <div class="row">
                                     <div class="col-10">
-                                        <input type="text" class="form-control" name="cuentaBancaria" id="cuentaBancaria" value="<?php echo @$_POST[cuentaBancaria]; ?>" aria-describedby="basic-addon1" readonly>
+                                        <input type="text" class="form-control" name="cuentaBancaria" id="cuentaBancaria" value="<?php echo @$_POST['cuentaBancaria']; ?>" aria-describedby="basic-addon1" readonly>
                                     </div>
                                     <div class="col-2 container--crear__datos--a" id="buscaCuenta">
                                         <a onClick="despliegamodal2('visible','1');" tittle="Cuenta Bancaria"><img src='imagenes/find02.png' style='width:20px;' /></a>
@@ -238,7 +242,7 @@
                                 </div>
                             </div>
                             <div class="col-7 labelLarge">
-                                <input type="text" name="nbanco" id="nbanco" class="form-control" value="<?php echo @$_POST[nbanco]; ?>" readonly>
+                                <input type="text" name="nbanco" id="nbanco" class="form-control" value="<?php echo @$_POST['nbanco']; ?>" readonly>
                             </div>
                         </div>
                         <div class="container row">
