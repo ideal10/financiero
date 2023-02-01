@@ -433,7 +433,7 @@
 					else{$valswauxali='S';}
 					if($_POST['swauxtra']=="" || $_POST['swauxtra']=="N"){$valswauxtra='N';}
 					else{$valswauxtra='S';}
-					$sqlr="UPDATE admfiscales SET uvt='".$_POST['uvt']."', salario='".$_POST['salario']."', transporte = '".$_POST['transporte']."', alimentacion='".$_POST['alimentacion']."', bfsol='".$_POST['bfsol']."', balimentacion='".$_POST['balimentacion']."',btransporte='".$_POST['btransporte']."', icbf='".$_POST['icbf']."', sena='".$_POST['sena']."', iti='".$_POST['iti']."', cajas='".$_POST['cajas']."', esap='".$_POST['esap']."', indiceinca='".$_POST['arp']."',anauxalim='$valswauxali',anauxtrans='$valswauxtra' WHERE vigencia='".$_POST['vigencia']."' ";
+					$sqlr="UPDATE admfiscales SET uvt='".$_POST['uvt']."', salario='".$_POST['salario']."', transporte = '".$_POST['transporte']."', alimentacion='".$_POST['alimentacion']."', bfsol='".$_POST['bfsol']."', balimentacion='".$_POST['balimentacion']."',btransporte='".$_POST['btransporte']."', icbf='".$_POST['icbf']."', sena='".$_POST['sena']."', iti='".$_POST['iti']."', cajas='".$_POST['cajas']."', esap='".$_POST['esap']."', indiceinca='".$_POST['arp']."',anauxalim='$valswauxali', anauxtrans='$valswauxtra' WHERE vigencia='".$_POST['vigencia']."' ";
 					if (!mysqli_query($linkbd,$sqlr))
 					{echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD admfiscales');</script>";}
 					else {echo"<script>despliegamodalm('visible','3','Se ha Actualizado La informacion a la Vigencia $_POST[vigencia]');</script>";}

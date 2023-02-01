@@ -286,7 +286,7 @@
 								</select>
 							</td>
 							<td class="saludo1" >.: Tipo Liquidación:</td>
-							<td>
+							<td colspan="4">
 								<select name="tipo_impuesto" id="tipo_impuesto">
 									<option value='01' <?php if($_POST['tipo_impuesto']=='01'){echo'SELECTED';}?>>IMPUESTO INDUSTRIA Y COMERCIO SOBRE ACT COMERCIALES</option>
 									<option value='02' <?php if($_POST['tipo_impuesto']=='02'){echo'SELECTED';}?>>IMPUESTO INDUSTRIA Y COMERCIO SOBRE ACT INDUSTRIALES</option>
@@ -300,7 +300,7 @@
 									<input type="text" name="idcomp" id="idcomp" style="width:100%;" value="<?php echo $_POST['idcomp']?>" onKeyUp="return tabular(event,this)"  readonly/>
 								</td>
 								<td class="saludo1" style="width:3cm;">.: Fecha:</td>
-								<td style="width:12%;"><input  type="text" name="fecha" style="width:80%;" value="<?php echo $_POST['fecha']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" readonly>&nbsp;<img src="imagenes/calendario04.png" class="icobut" onClick="displayCalendarFor('fc_1198971545');"/></td>
+								<td style="width:12%;"><input  type="text" name="fecha" style="width:80%;" value="<?php echo $_POST['fecha']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" onchange="" readonly>&nbsp;<img src="imagenes/calendario04.png" class="icobut" onClick="displayCalendarFor('fc_1198971545');"/></td>
 								<td class="saludo1" style="width:3cm;">.: Cuotas:</td>
 								<td style="width:12%">
 									<select name="ncuotas" id="ncuotas" onKeyUp="return tabular(event,this)" style="height:22px;width:100%">
