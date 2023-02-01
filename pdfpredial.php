@@ -1,6 +1,8 @@
 <?php
 	require('comun.inc');
+	require('fpdf.php');
 	require "funciones.inc";
+	session_start();
 	require_once('barras/tcpdf_include.php');
 	date_default_timezone_set("America/Bogota");
 	class MYPDF extends TCPDF 
