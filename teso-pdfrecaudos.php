@@ -27,23 +27,22 @@ if ($_POST['estadoc']=='ANULADO'){
 	}
    //Parte Izquierda
     $this->Image('imagenes/eng.jpg',18,12,30,30);
-	$this->SetFont('Arial','B',10);
+	$this->SetFont('Arial','B',12);
 	$this->SetY(10);
 	$this->RoundedRect(10, 10, 195, 31, 2,'' );
-	$this->Cell(0.1);
-    $this->Cell(50,31,'','R',0,'L'); 
-	$this->SetY(31);
+	$this->Cell(0.1); //Cuadro Izquierdawsx
+	$this->Cell(50,31,'','R',0,'L'); 	
+	$this->SetY(5);
     $this->Cell(0.1);
-    $this->Cell(50,5,''.$rs,0,0,'C'); 
-	$this->SetFont('Arial','B',8);
-	$this->SetY(35);
-    $this->Cell(0.1);
-    $this->Cell(50,5,''.$nit,0,0,'C'); //Cuadro Izquierdawsx
+    $this->Cell(200,16,''.$rs,0,0,'C'); 
 	
-
+	$this->SetFont('Arial','B',8);
+	$this->SetY(15);
+    $this->Cell(0.1);
+    $this->Cell(200,4,''.$nit,0,0,'C');
 	
     //*****************************************************************************************************************************
-	$this->SetFont('Arial','B',14);
+	$this->SetFont('Arial','B',12);
 	$this->SetY(10);
     $this->Cell(50.1);
     $this->Cell(145,31,'',0,1,'C'); 
@@ -51,7 +50,7 @@ if ($_POST['estadoc']=='ANULADO'){
 
 	$this->SetY(10);
     $this->Cell(50.1);
-    $this->Cell(107,25,'RECIBO LIQUIDACION RECAUDOS',0,0,'C'); 
+    $this->Cell(107,26,'RECIBO LIQUIDACION RECAUDOS',0,0,'C'); 
 	//************************************
     $this->SetFont('Arial','B',10);
 	
