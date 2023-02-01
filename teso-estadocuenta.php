@@ -1176,8 +1176,11 @@
 						//echo "round($predial+$otros+$totalintereses-$descipred+$ipredial,0);";
                         $totalpagar=round($totalpredial- $tdescuentos,0);
 						//echo "round($totalpredial- $tdescuentos,0)";
-                        $ch=esta_en_array($_POST['dselvigencias'], $r[0]);
-                        if($ch==1){$chk="checked";}
+						if(isset($_POST['dselvigencias'])){
+							$ch=esta_en_array($_POST['dselvigencias'], $r[0]);
+                        	if($ch==1){$chk="checked";}
+						}
+                        
                         //*************	
                         $tdescuentos1=$tdescuentos+$descipred;
                         if($r[3]=="N")

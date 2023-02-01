@@ -399,7 +399,7 @@
 					$_POST['dncuentas']=array();
 					$_POST['dtcuentas']=array();		 
 					$_POST['dvalores']=array();
-	 				$sqlr="select *from tesopredios where cedulacatastral='$_POST[codcat]' and ord='$_POST[ord]'";				
+	 				$sqlr="select *from tesopredios where cedulacatastral='$_POST[codcat]' and ord='$_POST[ord]'";			
 					$res=mysqli_query($linkbd,$sqlr);
 					while($row=mysqli_fetch_row($res)){
 						$_POST['catastral']=$row[0];
