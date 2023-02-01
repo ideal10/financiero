@@ -616,7 +616,7 @@
 					<div class="content">
 						<?php
 							if($_POST['tpcalculo']=='1'){
-								$sqlr="select *from tesoingresos_det where codigo='02' and vigencia='$vigusu'";
+								$sqlr="SELECT * FROM tesoingresos_ica_det WHERE codigo='".$_POST['tipo_impuesto']."' OR codigo='04' AND vigencia='$vigusu'";
 								$res=mysqli_query($linkbd,$sqlr);
 								while($row=mysqli_fetch_row($res)){
 									if($row[2]=='05'){
