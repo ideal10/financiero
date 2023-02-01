@@ -1,22 +1,26 @@
 <?php
-	ini_set('max_execution_time', 3600);
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-	require 'comun.inc';
-	require 'funciones.inc';
+
+	require "comun.inc";
+	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
+
+	$linkbd_v7 = conectar_v7();
+	$linkbd_v7 -> set_charset("utf8");
+
 	session_start();
-	$linkbd = conectar_v7();
-	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	titlepag();
 ?>
-<!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<!DOCTYPE > 
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="utf8"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: IDEAL - Tesoreria</title>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
         <link href="css/tabs.css" rel="stylesheet" type="text/css" />
@@ -198,7 +202,7 @@
 						{ 
 							$_POST['cobro_ambiental'] = $rowCobroAmb[0];
 						}
-
+						
 						$sqlr="select valor_inicial,valor_final, tipo from dominios where nombre_dominio='BASE_PREDIAL' ";
 						$res=mysqli_query($linkbd_v7, $sqlr);
 						while ($row =mysqli_fetch_row($res)){$_POST['basepredial']=$row[0];}
@@ -206,6 +210,7 @@
 						$sqlr="select valor_inicial,valor_final, tipo from dominios where nombre_dominio='BASE_PREDIALAMB' ";
 						$res=mysqli_query($linkbd_v7, $sqlr);
 						while ($row =mysqli_fetch_row($res)){$_POST['basepredialamb']=$row[0];}
+						
 					?>
 					<!-- <td class="saludo3">Fecha</td>
 					<td>
@@ -305,7 +310,8 @@
 									$predial = $base*($row2[0]/1000);
 
 
-									$sqlr2 = "select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and concepto='03' order by vigencia DESC";
+									/* $sqlr2 = "select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and concepto='03' order by vigencia DESC"; */
+									$sqlr2="select *from tesoingresos_predial_det where codigo='01' and modulo='4' and concepto='26' and  estado='S' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = '01' and concepto='26' and modulo='4' and  estado='S')";
 									//echo $sqlr2;
 									$res3=mysqli_query($linkbd_v7, $sqlr2);
 									$r3=mysqli_fetch_row($res3);
@@ -320,7 +326,8 @@
 									
 									if($_POST['cobro_ambiental'] != 'S')
 									{
-										$sqlr2="select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and concepto='02' order by vigencia DESC";
+										/* $sqlr2="select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and concepto='02' order by vigencia DESC"; */
+										$sqlr2="select *from tesoingresos_predial_det where codigo='01' and modulo='4' and concepto='24' and  estado='S' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = '01' and concepto='24' and modulo='4' and  estado='S')";
 										//echo $sqlr2;
 										$res3=mysqli_query($linkbd_v7, $sqlr2);
 										$r3=mysqli_fetch_row($res3);

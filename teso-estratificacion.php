@@ -1,19 +1,26 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
+	require "comun.inc";
+	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
+
+	$linkbd_v7 = conectar_v7();
+	$linkbd_v7 -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<!DOCTYPE > 
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Tesoreria</title>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
         <script src="css/programas.js"></script>
@@ -76,7 +83,6 @@
 				}
 			}
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -114,60 +120,60 @@
 				return $tipo;
 			}
 			
-                $vigencia=date(Y);
-                if(!$_POST[oculto])
+                $vigencia=date('Y');
+                if(!$_POST['oculto'])
                 {
                     $fec=date("d/m/Y");
-                    $_POST[fecha]=$fec; 	
-                    $_POST[valoradicion]=0;
-                    $_POST[valorreduccion]=0;
-                    $_POST[valortraslados]=0;		 		  			 
-                    $_POST[valor]=0;		 
+                    $_POST['fecha']=$fec; 	
+                    $_POST['valoradicion']=0;
+                    $_POST['valorreduccion']=0;
+                    $_POST['valortraslados']=0;		 		  			 
+                    $_POST['valor']=0;		 
                 }
-                if ($_POST[chacuerdo]=='2')
+                if ($_POST['chacuerdo']=='2')
                 {
-                    $_POST[dcuentas]=array();
-                    $_POST[dncuetas]=array();
-                    $_POST[dingresos]=array();
-                    $_POST[dgastos]=array();
-                    $_POST[diferencia]=0;
-                    $_POST[cuentagas]=0;
-                    $_POST[cuentaing]=0;																			
+                    $_POST['dcuentas']=array();
+                    $_POST['dncuetas']=array();
+                    $_POST['dingresos']=array();
+                    $_POST['dgastos']=array();
+                    $_POST['diferencia']=0;
+                    $_POST['cuentagas']=0;
+                    $_POST['cuentaing']=0;																			
                 }	
-				if($_POST[bt]=='1')
+				if($_POST['bt']=='1')
 			 	{
-					$nresul=buscatercero($_POST[tercero]);
-				  	if($nresul!=''){$_POST[ntercero]=$nresul;}
-			 		else{$_POST[ntercero]="";}
+					$nresul=buscatercero($_POST['tercero']);
+				  	if($nresul!=''){$_POST['ntercero']=$nresul;}
+			 		else{$_POST['ntercero']="";}
 			 	}
-				if($_POST[buscav]=='1')
+				if($_POST['buscav']=='1')
  				{
-					$_POST[dcuentas]=array();
-				 	$_POST[dncuentas]=array();
-				 	$_POST[dtcuentas]=array();		 
-				 	$_POST[dvalores]=array();
-	 				$sqlr="select *from tesopredios where cedulacatastral=".$_POST[codcat]." ";
+					$_POST['dcuentas']=array();
+				 	$_POST['dncuentas']=array();
+				 	$_POST['dtcuentas']=array();		 
+				 	$_POST['dvalores']=array();
+	 				$sqlr="select *from tesopredios where cedulacatastral=".$_POST['codcat']." ";
 					//echo $sqlr;
-	 				$res=mysql_query($sqlr,$linkbd);
-	 				while($row=mysql_fetch_row($res))
+	 				$res=mysqli_query($linkbd, $sqlr);
+	 				while($row=mysqli_fetch_row($res))
 	  				{
-						$_POST[catastral]=$row[0];
-					  	$_POST[propietario]=$row[6];
-					  	$_POST[documento]=$row[5];
-					  	$_POST[direccion]=$row[7];
-					  	$_POST[ha]=$row[8];
-					  	$_POST[mt2]=$row[9];
-					  	$_POST[areac]=$row[10];
-					  	$_POST[avaluo]=number_format($row[11],2);
-						$_POST[codigo]=$row[15];
-					  	$_POST[tipop]=$row[15];
-						$_POST[nestrato]=$row[16];
-					  	if($_POST[tipop]=='urbano'){$_POST[estrato]=$row[16];}
-						else{$_POST[rangos]=$row[16];}
-						$_POST[dtcuentas][]=$row[1];		 
-						$_POST[dvalores][]=$row[5];
-						$_POST[buscav]="";
-						$_POST[vigencia]=$row[12];
+						$_POST['catastral']=$row[0];
+					  	$_POST['propietario']=$row[6];
+					  	$_POST['documento']=$row[5];
+					  	$_POST['direccion']=$row[7];
+					  	$_POST['ha']=$row[8];
+					  	$_POST['mt2']=$row[9];
+					  	$_POST['areac']=$row[10];
+					  	$_POST['avaluo']=number_format($row[11],2);
+						$_POST['codigo']=$row[15];
+					  	$_POST['tipop']=$row[15];
+						$_POST['nestrato']=$row[16];
+					  	if($_POST['tipop']=='urbano'){$_POST['estrato']=$row[16];}
+						else{$_POST['rangos']=$row[16];}
+						$_POST['dtcuentas'][]=$row[1];		 
+						$_POST['dvalores'][]=$row[5];
+						$_POST['buscav']="";
+						$_POST['vigencia']=$row[12];
 	  				}
   				}
 			?>
@@ -178,37 +184,36 @@
       				</tr>
 	  				<tr> 
                     	<td width="8%" class="saludo1">C&oacute;digo Catastral:</td>
-          				<td width="50%" ><input id="codcat" type="text" name="codcat"  onKeyUp="return tabular(event,this)" onBlur="buscar(event)" value="<?php echo $_POST[codcat]?>" onClick="document.getElementById('tercero').focus();document.getElementById('tercero').select();"><input type="hidden" value="0" name="bt"> <input type="hidden" name="chacuerdo" value="1"><input type="hidden" value="1" name="oculto"> <input type="hidden" value="<?php echo $_POST[buscav]?>" name="buscav">&nbsp;<a title="Listado de Predios" onClick="despliegamodal2('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>&nbsp;</td>
+          				<td width="50%" ><input id="codcat" type="text" name="codcat"  onKeyUp="return tabular(event,this)" onBlur="buscar(event)" value="<?php echo $_POST['codcat']?>" onClick="document.getElementById('tercero').focus();document.getElementById('tercero').select();"><input type="hidden" value="0" name="bt"> <input type="hidden" name="chacuerdo" value="1"><input type="hidden" value="1" name="oculto"> <input type="hidden" value="<?php echo $_POST['buscav']?>" name="buscav">&nbsp;<a title="Listado de Predios" onClick="despliegamodal2('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>&nbsp;</td>
 					
 						
 						
         			</tr>
 	  			</table>
-				<input  type="hidden" name="ord"   value="<?php echo $_POST[ord]?>" ><input type="hidden" name="tot"  value="<?php echo $_POST[tot]?>" >
+				<input  type="hidden" name="ord"   value="<?php echo $_POST['ord']?>" ><input type="hidden" name="tot"  value="<?php echo $_POST['tot']?>" >
 	  			<table class="inicio">
 	  				<tr><td class="titulos" colspan=11">Informaci&oacute;n Predio</td></tr>
 	  				<tr>
 	  					<td  class="saludo1" style="width: 10%">C&oacute;digo Catastral:</td>
-	  					<td style="width:10%;"><input type="hidden" value="<?php echo $_POST[nbanco]?>" name="nbanco"> <input name="catastral" type="text" id="catastral" onBlur="buscater(event)" onClick="document.getElementById('tercero').focus();document.getElementById('tercero').select();" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[catastral]?>"  readonly></td>
+	  					<td style="width:10%;"><input type="hidden" value="<?php echo $_POST['nbanco']?>" name="nbanco"> <input name="catastral" type="text" id="catastral" onBlur="buscater(event)" onClick="document.getElementById('tercero').focus();document.getElementById('tercero').select();" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['catastral']?>"  readonly></td>
 		 				<td  class="saludo1" style="width:10%;">Avaluo:</td>
-	  					<td style="width:10%;"><input name="avaluo" type="text" id="avaluo" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[avaluo]?>" style="width:100%;" readonly></td>
+	  					<td style="width:10%;"><input name="avaluo" type="text" id="avaluo" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['avaluo']?>" style="width:100%;" readonly></td>
 						<td class="saludo1">Tipo:</td>
-			  <td ><select name="tipop" onChange="validar();" id="tipop" value="<?php echo $_POST[tipop]; ?>">
+			  <td ><select name="tipop" onChange="validar();" id="tipop" value="<?php echo $_POST['tipop']; ?>">
 			   <option value="">Seleccione ...</option>
 				<?php
-						$linkbd=conectar_bd();
 						$sql="SELECT codigo,nombre FROM teso_clasificapredios WHERE vigencia='$_POST[vigencia]' GROUP BY codigo,nombre";
 		
-						$result=mysql_query($sql,$linkbd);
+						$result=mysqli_query($linkbd, $sql);
 						$check="";
-						if(isset($_POST[codigo])){
-							if(!empty($_POST[codigo])){
+						if(isset($_POST['codigo'])){
+							if(!empty($_POST['codigo'])){
 							$check="SELECTED";
 							}
 						}
-						while($row = mysql_fetch_array($result)){
+						while($row = mysqli_fetch_array($result)){
 							if(!empty($check)){
-								if($row[0]==$_POST[codigo]){
+								if($row[0]==$_POST['codigo']){
 									echo "<option value='$row[0]' $check >$row[1]</option>";
 								}else{
 									echo "<option value='$row[0]'>$row[1]</option>";
@@ -220,25 +225,25 @@
 					
 					?>
 				</select>
-				<input type="hidden" name='codigo' id="codigo" value="<?php echo $_POST[codigo]; ?>" />
+				<input type="hidden" name='codigo' id="codigo" value="<?php echo $_POST['codigo']; ?>" />
 				</td>
 				
 			<?php
-				if($_POST[tipop]!=''){
-					$sql="SELECT COUNT(IF(avaluo_fijo = 'A',1,NULL)) CONT1,COUNT(IF(avaluo_fijo = 'F',1,NULL)) CONT2 FROM teso_clasificapredios WHERE codigo=$_POST[tipop] AND avaluo_fijo<>'' ";
+				if($_POST['tipop']!=''){
+					$sql="SELECT COUNT(IF(avaluo_fijo = 'A',1,NULL)) CONT1,COUNT(IF(avaluo_fijo = 'F',1,NULL)) CONT2 FROM teso_clasificapredios WHERE codigo='$_POST[tipop]' AND avaluo_fijo<>'' ";
 					//echo $sql;
-					$result=mysql_query($sql,$linkbd);
-					$num=mysql_num_rows($result);
+					$result=mysqli_query($linkbd, $sql);
+					$num=mysqli_num_rows($result);
 					if($num>0){
-						$row = mysql_fetch_row($result);
+						$row = mysqli_fetch_row($result);
 						if($row[0]==0 && $row[1]>0){
 							echo "<td class='saludo1' width='10%'>Rango Avaluo:</td>";
 							echo "<td width='20%'>";
 							echo "<select name='rangos' style='width: 100%'>";
 							echo "<option value='' > Seleccione...</option>";
 							$sqlr="SELECT id_rango,nom_rango FROM teso_clasificapredios WHERE codigo=$_POST[tipop] AND estado='S' AND vigencia='$_POST[vigencia]'";
-							$res=mysql_query($sqlr,$linkbd);
-							while ($row = mysql_fetch_row($res)){
+							$res=mysqli_query($linkbd, $sqlr);
+							while ($row = mysqli_fetch_row($res)){
 								echo "<option value='$row[0]' >$row[1]</option>";
 							}
 							echo "</select>";
@@ -252,8 +257,8 @@
 							echo "<option value='' > Seleccione...</option>";
 							echo "<option value='A' >POR AVALUO</option>";
 							$sqlr="SELECT id_rango,nom_rango FROM teso_clasificapredios WHERE codigo=$_POST[tipop] AND estado='S' AND avaluo_fijo='F' AND vigencia='$_POST[vigencia]'";
-							$res=mysql_query($sqlr,$linkbd);
-							while ($row = mysql_fetch_row($res)){
+							$res=mysqli_query($linkbd, $sqlr);
+							while ($row = mysqli_fetch_row($res)){
 								echo "<option value='$row[0]' >$row[1]</option>";
 							}
 							echo "</select>";
@@ -264,11 +269,11 @@
 					echo "<td class='saludo1' width='10%'>Zona: </td>";
 					echo "<td>";
 					$sqlz="SELECT id,nombre from zonas WHERE estado='S' ";
-					$resz=mysql_query($sqlz,$linkbd);
+					$resz=mysqli_query($linkbd, $sqlz);
 					echo "<select name='zona' id='zona'> ";
 					echo "<option value='' >Seleccione...</option>";
-					while($rowz = mysql_fetch_row($resz)){
-						if($_POST[zona] == $rowz[0])
+					while($rowz = mysqli_fetch_row($resz)){
+						if($_POST['zona'] == $rowz[0])
 							echo "<option value='$rowz[0]' SELECTED>$rowz[1]</option>";
 						else
 							echo "<option value='$rowz[0]'>$rowz[1]</option>";
@@ -283,21 +288,21 @@
       				</tr>
       				<tr>	    
 		 				<td  class="saludo1">Documento:</td>         
-	  					<td><input name="documento" type="text" id="documento" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[documento]?>"  readonly></td>
+	  					<td><input name="documento" type="text" id="documento" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['documento']?>"  readonly></td>
       					<td class="saludo1">Propietario:</td>
-	  					<td  colspan="5"><input type="hidden" value="<?php echo $_POST[nbanco]?>" name="nbanco"> <input name="propietario" type="text" id="propietario" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[propietario]?>" style="width:100%;" readonly></td>
+	  					<td  colspan="5"><input type="hidden" value="<?php echo $_POST['nbanco']?>" name="nbanco"> <input name="propietario" type="text" id="propietario" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['propietario']?>" style="width:100%;" readonly></td>
       				</tr>
       				<tr>
 	  					<td  class="saludo1">Direcci&oacute;n:</td>
-	  					<td ><input type="hidden" value="<?php echo $_POST[nbanco]?>" name="nbanco"> <input name="direccion" type="text" id="direccion" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[direccion]?>"  readonly></td>
+	  					<td ><input type="hidden" value="<?php echo $_POST['nbanco']?>" name="nbanco"> <input name="direccion" type="text" id="direccion" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['direccion']?>"  readonly></td>
 			   
 						<td  class="saludo1">Ha:</td>
-	  					<td ><input name="ha" type="text" id="ha" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[ha]?>" style="width:100%;" readonly></td>
+	  					<td ><input name="ha" type="text" id="ha" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['ha']?>" style="width:100%;" readonly></td>
                      	<td  class="saludo1">Mt2:</td>
-                     	<td ><input name="mt2" type="text" id="mt2" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[mt2]?>" style="width:100%;" readonly></td>
+                     	<td ><input name="mt2" type="text" id="mt2" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['mt2']?>" style="width:100%;" readonly></td>
                   		<td  class="saludo1">Area Cons:</td>
-                  		<td ><input name="areac" type="text" id="areac" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[areac]?>" style="width:56.5%;" readonly>
-						<input name="vigencia" type="hidden" id="vigencia" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[vigencia]?>" style="width:100%;" readonly>
+                  		<td ><input name="areac" type="text" id="areac" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['areac']?>" style="width:56.5%;" readonly>
+						<input name="vigencia" type="hidden" id="vigencia" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['vigencia']?>" style="width:100%;" readonly>
 						</td>
 						<td style="width:17%;"> </td>
       				</tr>
@@ -306,38 +311,37 @@
 	   
 	  <?php
 	 
-if($_POST[oculto]=='2')
+if($_POST['oculto']=='2')
 {
-	$linkbd=conectar_bd();
- 	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	$sql="SELECT COUNT(IF(avaluo_fijo = 'A',1,NULL)) CONT1,COUNT(IF(avaluo_fijo = 'F',1,NULL)) CONT2 FROM teso_clasificapredios WHERE codigo=$_POST[tipop] AND avaluo_fijo<>''";
-	$result=mysql_query($sql,$linkbd);
-	$row = mysql_fetch_array($result);
+	$result=mysqli_query($linkbd, $sql);
+	$row = mysqli_fetch_array($result);
 	//************** modificacion del presupuesto **************
 	$estrato="";
 	
 	if(($row[0]==0 && $row[1]!=0) || ($row[0]!=0 && $row[1]!=0) ){
-		if($_POST[rangos]!='A'){
-			$estrato=$_POST[rangos];
+		if($_POST['rangos']!='A'){
+			$estrato=$_POST['rangos'];
 		}
 		
 	}
-		$sqlr="update tesopredios set tipopredio='".obtenerTipoPredio($_POST[catastral])."',clasifica='".$_POST[tipop]."', estratos='".$estrato."', documento='$_POST[documento]' where cedulacatastral=".$_POST[catastral];	
-	if (!mysql_query($sqlr,$linkbd))
+		$sqlr="update tesopredios set tipopredio='".obtenerTipoPredio($_POST['catastral'])."',clasifica='".$_POST['tipop']."', estratos='".$estrato."', documento='$_POST[documento]' where cedulacatastral=".$_POST['catastral'];	
+	if (!mysqli_query($linkbd, $sqlr))
 	{
-	 echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes\alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+	 echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes\alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 //	 $e =mysql_error($respquery);
-	 echo "Ocurrió el siguiente problema:<br>";
+	 echo "Ocurriï¿½ el siguiente problema:<br>";
   	 //echo htmlentities($e['message']);
   	 echo "<pre>";
      ///echo htmlentities($e['sqltext']);
     // printf("\n%".($e['offset']+1)."s", "^");
      echo "</pre></center></td></tr></table>";
 	}else{
-		$vigencia=date(Y);
-		$sqlr="update tesoprediosavaluos set tipopredio='".$_POST[tipop]."',estratos='".$estrato."' WHERE codigocatastral=$_POST[catastral] ";
-		mysql_query($sqlr,$linkbd);
+		$vigencia=date('Y');
+		$sqlr="update tesoprediosavaluos set tipopredio='".$_POST['tipop']."',estratos='".$estrato."' WHERE codigocatastral=$_POST[catastral] ";
+		mysqli_query($linkbd, $sqlr);
 		 echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Actualizado el Estrato del Predio con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
 		  ?>
 		  <script>
