@@ -1,41 +1,46 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-require"comun.inc";
-require"funciones.inc";
-require "conversor.php";
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
+	require "comun.inc";
+	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
-//**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
-<html xmlns="http://www.w3.org/1999/xhtml">
-<head>
-	<meta http-equiv="Content-Type" content="text/html" />
-	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>:: SPID - Tesoreria</title>
+<!DOCTYPE > 
+<html lang="es">
+	<head>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 	
-	<script src="JQuery/jquery-2.1.4.min.js"></script>
-	<link href="css/css2.css" rel="stylesheet" type="text/css" />
-	<link href="css/css3.css" rel="stylesheet" type="text/css" />
-	<script type="text/javascript" src="css/programas.js"></script>
-    <script type="text/javascript" src="css/calendario.js"></script>
-	<?php titlepag();?>
-	<script type="text/javascript">
-		function buscar() {
-		// alert("dsdd");
-		document.form2.oculto.value='1';
-		document.form2.submit();
-		}
-		 function despliegamodal2(_valor)
+		<script src="JQuery/jquery-2.1.4.min.js"></script>
+		<link href="css/css2.css" rel="stylesheet" type="text/css" />
+		<link href="css/css3.css" rel="stylesheet" type="text/css" />
+		<script type="text/javascript" src="css/programas.js"></script>
+		<script type="text/javascript" src="css/calendario.js"></script>
+		<script type="text/javascript">
+			function buscar() {
+				// alert("dsdd");
+				document.form2.oculto.value='1';
+				document.form2.submit();
+			}
+			function despliegamodal2(_valor)
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
 				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
 				else {document.getElementById('ventana2').src="catastral-ventana01.php";}
 			}
-	</script>
-</head>
+		</script>
+	</head>
 	<body>
 		
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -63,9 +68,9 @@ require "conversor.php";
 				<tr> 
 					<td  class="saludo1" style="width:10%;">C&oacute;digo Catastral:</td>
 					<td >
-						<input id="codcat" type="text" name="codcat"  onKeyUp="return tabular(event,this)" onBlur="buscar(event)" value="<?php echo $_POST[codcat]?>" onClick="document.getElementById('codcat').focus();document.getElementById('codcat').select();">
-						<input id="ord" type="hidden" name="ord"   value="<?php echo $_POST[ord]?>" style="width:5%;" readonly>
-						<input id="tot" type="hidden" name="tot"  value="<?php echo $_POST[tot]?>" style="width:5%;" readonly> 
+						<input id="codcat" type="text" name="codcat"  onKeyUp="return tabular(event,this)" onBlur="buscar(event)" value="<?php echo $_POST['codcat']?>" onClick="document.getElementById('codcat').focus();document.getElementById('codcat').select();">
+						<input id="ord" type="hidden" name="ord"   value="<?php echo $_POST['ord']?>" style="width:5%;" readonly>
+						<input id="tot" type="hidden" name="tot"  value="<?php echo $_POST['tot']?>" style="width:5%;" readonly> 
 						<input type="hidden" value="0" name="oculto" id="oculto"> 
 						<a title="Listado de Predios" onClick="despliegamodal2('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 						<input type="button" name="buscarb" id="buscarb" value="Buscar" onClick="buscar()" >
@@ -98,30 +103,29 @@ require "conversor.php";
 	            	<td class="titulos2">Accion</td>
 	          	</tr>
 	          	<?php
-					$linkbd=conectar_bd();
-					if ($_POST[oculto]==1) {					
+					if ($_POST['oculto']==1) {					
 						$saludo1 = 'saludo1a';
 						$saludo2 = 'saludo2';
 						$sqlr="SELECT * FROM tesopredioshistorico WHERE cedulacatastral='$_POST[codcat]' order by fecha desc";
-						$res = mysql_query($sqlr,$linkbd);
-						while ($row =mysql_fetch_array($res)){
+						$res = mysqli_query($linkbd, $sqlr);
+						while ($row =mysqli_fetch_array($res)){
 							echo '<tr class="'.$saludo1.'">';
-							echo '<td style="width:3%">'.$row[numresolucion].'</td>';
-							echo '<td style="width:8%">'.$row[fecharesolucion].'</td>';
-							echo '<td style="width:15%">'.$row[descripcionreso].'</td>';
-							echo '<td style="width:3%">'.$row[tot].'</td>';
-							echo '<td style="width:3%">'.$row[ord].'</td>';
-							echo '<td style="width:3%">'.$row[d].'</td>';
-							echo '<td style="width:8%">'.$row[documento].'</td>';
-							echo '<td style="width:12%">'.$row[nombrepropietario].'</td>';					
-							echo '<td style="width:8%">'.$row[direccion].'</td>';					
-							echo '<td style="width:8%">'.$row[avaluo].'</td>';
-							echo '<td style="width:5%">'.$row[areacon].'</td>';
-							echo '<td style="width:5%">'.$row[ha].'</td>';
-							echo '<td style="width:5%">'.$row[met2].'</td>';
-							echo '<td style="width:5%">'.$row[vigencia].'</td>';
-							echo '<td style="width:8%">'.$row[fecha].'</td>';
-							echo '<td style="width:8%">'.$row[accion].'</td>';
+							echo '<td style="width:3%">'.$row['numresolucion'].'</td>';
+							echo '<td style="width:8%">'.$row['fecharesolucion'].'</td>';
+							echo '<td style="width:15%">'.$row['descripcionreso'].'</td>';
+							echo '<td style="width:3%">'.$row['tot'].'</td>';
+							echo '<td style="width:3%">'.$row['ord'].'</td>';
+							echo '<td style="width:3%">'.$row['d'].'</td>';
+							echo '<td style="width:8%">'.$row['documento'].'</td>';
+							echo '<td style="width:12%">'.$row['nombrepropietario'].'</td>';					
+							echo '<td style="width:8%">'.$row['direccion'].'</td>';					
+							echo '<td style="width:8%">'.$row['avaluo'].'</td>';
+							echo '<td style="width:5%">'.$row['areacon'].'</td>';
+							echo '<td style="width:5%">'.$row['ha'].'</td>';
+							echo '<td style="width:5%">'.$row['met2'].'</td>';
+							echo '<td style="width:5%">'.$row['vigencia'].'</td>';
+							echo '<td style="width:8%">'.$row['fecha'].'</td>';
+							echo '<td style="width:8%">'.$row['accion'].'</td>';
 							echo '</tr>';
 							$aux=$saludo1;
 							$saludo1=$saludo2;

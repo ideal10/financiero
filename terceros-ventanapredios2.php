@@ -1,16 +1,26 @@
-<?php //V 1000 12/12/16 ?> 
-<!--V 1.0 24/02/2015-->
 <?php
-require "comun.inc";
-require"funciones.inc";
-//require "encrip.inc";
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
+	require "comun.inc";
+	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
+	session_start();
+	date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<!DOCTYPE > 
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: Spid</title>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
         <script src="css/calendario.js"></script>
@@ -46,8 +56,7 @@ require"funciones.inc";
 				parent.document.form2.ntercero.value =opc ;
 				parent.despliegamodal2("hidden");*/
 			} 
-        </script> 
-<?php titlepag();?>
+        </script>
 </head>
 <body >
   <form action="" method="post" enctype="multipart/form-data" name="form1">
@@ -72,24 +81,23 @@ require"funciones.inc";
 $oculto=$_POST['oculto'];
 //if($_POST[oculto])
 {
-			$linkbd=conectar_bd();
 			$crit1=" ";
 			$crit2=" ";
-			if ($_POST[nombre]!="")
-			$crit1=" and (terceros.nombre1 like '%".$_POST[nombre]."%' or terceros.nombre2 like '%".$_POST[nombre]."%' or terceros.apellido1 like '%".$_POST[nombre]."%' or terceros.apellido2 like '%".$_POST[nombre]."%' or terceros.razonsocial like '%".$_POST[nombre]."%') ";
-			if ($_POST[documento]!="")
+			if ($_POST['nombre']!="")
+			$crit1=" and (terceros.nombre1 like '%".$_POST['nombre']."%' or terceros.nombre2 like '%".$_POST['nombre']."%' or terceros.apellido1 like '%".$_POST['nombre']."%' or terceros.apellido2 like '%".$_POST['nombre']."%' or terceros.razonsocial like '%".$_POST['nombre']."%') ";
+			if ($_POST['documento']!="")
 			$crit2=" and terceros.cedulanit like '%$_POST[documento]%' ";
 			//sacar el consecutivo 
 			$sqlr="select *from terceros where terceros.estado='S' ".$crit1.$crit2." order by terceros.apellido1,terceros.apellido2,terceros.nombre1,terceros.nombre2";
 			 // echo "<div><div>sqlr:".$sqlr."</div></div>";
-			$resp = mysql_query($sqlr,$linkbd);
-			$ntr = mysql_num_rows($resp);
+			$resp = mysqli_query($linkbd, $sqlr);
+			$ntr = mysqli_num_rows($resp);
 			$con=1;
 			echo "<table class='inicio' align='center' width='99%'><tr><td colspan='8' class='titulos'>.: Resultados Busqueda:</td></tr><tr><td colspan='8'>Terceros Encontrados: $ntr</td></tr><tr><td class='titulos2' width='2%'>Item</td><td class='titulos2' width='30%'>RAZON SOCIAL</td><td class='titulos2' width='10%'>PRIMER APELLIDO</td><td class='titulos2' width='10%'>SEGUNDO APELLIDO</td><td class='titulos2' width='10%'>PRIMER NOMBRE</td><td class='titulos2' width='10%'>SEGUNDO NOMBRE</td><td class='titulos2' width='4%'>DOCUMENTO</td></tr>";	
 			//echo "nr:".$nr;
 			$iter='saludo1a';
 			$iter2='saludo2';
-			 while ($row =mysql_fetch_row($resp)) 
+			 while ($row =mysqli_fetch_row($resp)) 
 			 {
 			   if ($row[11]=='31')
 			   {

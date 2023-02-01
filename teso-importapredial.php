@@ -1,111 +1,116 @@
-<?php //V 1000 12/12/16 ?>
 <?php
-require"comun.inc";
-require"funciones.inc";
-require('php-excel-reader/excel_reader2.php');
-session_start();
-$linkbd=conectar_bd();	
-cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-//**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
+	require "comun.inc";
+	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
+
+	$linkbd_v7 = conectar_v7();
+	$linkbd_v7 -> set_charset("utf8");
+
+	session_start();
+	date_default_timezone_set("America/Bogota");
 ?>
-<html xmlns="http://www.w3.org/1999/xhtml">
-<head>
-<meta http-equiv="Content-Type" content="text/html" />
-<meta http-equiv="X-UA-Compatible" content="IE=9" />
-<title>:: SPID - Tesoreria</title>
+<!DOCTYPE > 
+<html lang="es">
+	<head>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 
-<script>
-//************* ver reporte ************
-//***************************************
-function verep(idfac)
-{
-  document.form1.oculto.value=idfac;
-  document.form1.submit();
-  }
-</script>
-<script>
-//************* genera reporte ************
-//***************************************
-function genrep(idfac)
-{
-  document.form2.oculto.value=idfac;
-  document.form2.submit();
-  }
-</script>
-<script>
-function pdf()
-{
-document.form2.action="pdfbalance.php";
-document.form2.target="_BLANK";
-document.form2.submit();
-document.form2.action="";
-document.form2.target="";
-}
-</script>
-<script>
-//************* genera reporte ************
-//***************************************
-function guardar()
-{
+		<script>
+			//************* ver reporte ************
+			//***************************************
+			function verep(idfac)
+			{
+				document.form1.oculto.value=idfac;
+				document.form1.submit();
+  			}
 
-	if (confirm("Esta Seguro de Guardar"))
-  	{
-  	document.form2.oculto.value=2;
-  	document.form2.submit();
-  	}
-}
-</script>
+			//************* genera reporte ************
+			//***************************************
+			function genrep(idfac)
+			{
+				document.form2.oculto.value=idfac;
+				document.form2.submit();
+			}
 
-<script src="css/calendario.js"></script>
-<script src="css/programas.js"></script>
-<link href="css/css2.css" rel="stylesheet" type="text/css" />
-<link href="css/css3.css" rel="stylesheet" type="text/css" />
-<?php titlepag();?>
-</head>
-<body>
-<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-<span id="todastablas2"></span>
-<table>
-	<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
-	<tr><?php menu_desplegable("teso");?></tr>
-	<tr>
-		<td colspan="3" class="cinta">
-			<a href="teso-importapredial.php" class="mgbt"><img src="imagenes/add.png"  alt="Nuevo" title="Nuevo"/></a>
-			<a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" alt="Guardar" /></a>
-			<a href="#" class="mgbt"><img src="imagenes/buscad.png" alt="Buscar" title="Buscar"/> </a>
-			<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-			<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt" ><img src="imagenes/nv.png" alt="nueva ventana" title="Nueva Ventana" ></a>
-			<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" alt="imprimir" title="Imprimir"></a>
-			<a href="teso-gestionpredial.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
-		</td>
-	  </tr>
-</table>
-<script type="text/javascript">
-var documentoCargado = false;
-var guardarBD = false;
+			function pdf()
+			{
+				document.form2.action="pdfbalance.php";
+				document.form2.target="_BLANK";
+				document.form2.submit();
+				document.form2.action="";
+				document.form2.target="";
+			}
 
-function cargarDocumento() {
-  confirm("Los registros se guardaran en la base de datos.");
-  document.form2.o1.value=1;
-  document.form2.submit();
-  documentoCargado = true;
-}
+			//************* genera reporte ************
+			//***************************************
+			function guardar()
+			{
 
-function guardarCambios() {
-    document.form2.o1.value=1;
-    document.form2.o2.value=1;
-    document.form2.submit();
-    guardarBD = true;
-    confirm("Los registros se han guardado en la base de datos.");
-}
+				if (confirm("Esta Seguro de Guardar"))
+				{
+					document.form2.oculto.value=2;
+					document.form2.submit();
+				}
+			}
+		</script>
 
-</script>
+		<script src="css/calendario.js"></script>
+		<script src="css/programas.js"></script>
+		<link href="css/css2.css" rel="stylesheet" type="text/css" />
+		<link href="css/css3.css" rel="stylesheet" type="text/css" />
 
-<tr><td colspan="3" class="tablaprin">
- <form action="teso-importapredial.php" method="post" enctype="multipart/form-data" name="form2">
-  <?php
-  $vigusu=vigencia_usuarios($_SESSION[cedulausu]);
-  ?>
+	</head>
+	<body>
+		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+		<span id="todastablas2"></span>
+		<table>
+			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("teso");?></tr>
+			<tr>
+				<td colspan="3" class="cinta">
+					<a href="teso-importapredial.php" class="mgbt"><img src="imagenes/add.png"  alt="Nuevo" title="Nuevo"/></a>
+					<a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" alt="Guardar" /></a>
+					<a href="#" class="mgbt"><img src="imagenes/buscad.png" alt="Buscar" title="Buscar"/> </a>
+					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+					<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt" ><img src="imagenes/nv.png" alt="nueva ventana" title="Nueva Ventana" ></a>
+					<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" alt="imprimir" title="Imprimir"></a>
+					<a href="teso-gestionpredial.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+				</td>
+			</tr>
+	</table>
+	<script type="text/javascript">
+	var documentoCargado = false;
+	var guardarBD = false;
+
+	function cargarDocumento() {
+	confirm("Los registros se guardaran en la base de datos.");
+	document.form2.o1.value=1;
+	document.form2.submit();
+	documentoCargado = true;
+	}
+
+	function guardarCambios() {
+		document.form2.o1.value=1;
+		document.form2.o2.value=1;
+		document.form2.submit();
+		guardarBD = true;
+		confirm("Los registros se han guardado en la base de datos.");
+	}
+
+	</script>
+
+	<tr><td colspan="3" class="tablaprin">
+ 	<form action="teso-importapredial.php" method="post" enctype="multipart/form-data" name="form2">
+	<?php
+	$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
+  	?>
     <table  align="center" class="inicio" >
       <tr >
         <td class="titulos" colspan="5">.: Importar Predial</td><td width="72" class="cerrar"><a href="teso-principal.php">Cerrar</a></td>
@@ -125,7 +130,7 @@ function guardarCambios() {
 
 	<div class="subpantalla" id="subpantallaPredial" style="background-color:white">
   <?php
-  $vigusu=vigencia_usuarios($_SESSION[cedulausu]);
+  $vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 
 
   //Estas dos variables las utilizo para saber en PHP si el usuario ya hizo clic en cargar o guardar.
@@ -202,11 +207,11 @@ function guardarCambios() {
 
 					if($cancelainscribe=="C"){
 						$sql = "SELECT 1 from tesopredios WHERE documento='$numerodoc' AND estado='S' AND cedulacatastral='$predio' ";
-						$res = mysql_query($sql,$linkbd);
-						$numPropietarios = mysql_num_rows($res);
+						$res = mysqli_query($linkbd, $sql);
+						$numPropietarios = mysqli_num_rows($res);
 						if($numPropietarios > 0){
 							$sql = "UPDATE tesopredios SET estado='N' WHERE documento='$numerodoc' AND cedulacatastral='$predio' AND estado='S' ";
-							if(mysql_query($sql,$linkbd)){
+							if(mysqli_query($linkbd, $sql)){
 								
 								echo "SE HA CANCELADO EL PREDIO CON CODIGO $predio PARA EL SEÑOR(A) $nombre </br>";
 							}
@@ -214,37 +219,37 @@ function guardarCambios() {
 						
 					}else{
 						$sql = "SELECT documento from tesopredios WHERE estado='N' AND cedulacatastral='$predio' ";
-						$res = mysql_query($sql,$linkbd);
-						$numPropietarios = mysql_num_rows($res);
-						$row = mysql_fetch_row($res);
+						$res = mysqli_query($linkbd, $sql);
+						$numPropietarios = mysqli_num_rows($res);
+						$row = mysqli_fetch_row($res);
 						
 						if($numPropietarios > 0){
 							$sql = "UPDATE tesopredios SET documento='$numerodoc',nombrepropietario='$nombre',estado='S' WHERE documento='".$row[0]."' AND cedulacatastral='$predio' ";
-							if(mysql_query($sql,$linkbd)){
+							if(mysqli_query($linkbd, $sql)){
 								echo "SE HA INSCRITO EL PREDIO CON CODIGO $predio A NOMBRE DEL SEÑOR(A) $nombre </br>";
 							}
 						}
 					}
 					
 					$sql = "SELECT 1 FROM tesopredios WHERE cedulacatastral='$predio' AND documento='$numerodoc' AND estado='S' ";
-					$res = mysql_query($sql,$linkbd);
-					$numPredios = mysql_num_rows($res);
+					$res = mysqli_query($linkbd, $sql);
+					$numPredios = mysqli_num_rows($res);
 					if($numPredios == 0){
 						$sql = "INSERT INTO tesopredios (cedulacatastral,ord,tot,e,d,documento,nombrepropietario,direccion,ha,met2,areacon,avaluo,vigencia,estado) VALUES ('$predio','$numeroorden','$totalregistros','','C','$numerodoc','$nombre','$direccion','$ha','$met2','$areaconst','$avaluo','$vigencia','S')";
-						if(mysql_query($sql,$linkbd)){
+						if(mysqli_query($linkbd, $sql)){
 							echo "SE HA REGISTRADO EL NUEVO PREDIO CON CODIGO $predio A NOMBRE DEL SEÑOR(A) $nombre </br>";
 							
 							$sql = "UPDATE tesoprediosavaluos SET ha='$ha',met2='$met2',areacon='$areaconst' WHERE cedulacatastral='$predio' AND pago='N'";
-							mysql_query($sql,$linkbd);
+							mysqli_query($linkbd, $sql);
 						}
 					}else{
 						$sql = "UPDATE tesopredios SET ord='$numeroorden',tot='$totalregistros',direccion='$direccion',ha='$ha',met2='$met2',areacon='$areaconst',avaluo='$avaluo',vigencia='$vigencia' WHERE cedulacatastral='$predio' AND documento='$numerodoc' AND estado='S' ";
-						if(mysql_query($sql,$linkbd)){
+						if(mysqli_query($linkbd, $sql)){
 							
 							echo "SE HA ACTUALIZADO EL PREDIO CON CODIGO $predio A NOMBRE DEL SEÑOR(A) $nombre </br>";
 							
 							$sql = "UPDATE tesoprediosavaluos SET ha='$ha',met2='$met2',areacon='$areaconst' WHERE cedulacatastral='$predio' AND pago='N'";
-							mysql_query($sql,$linkbd);
+							mysqli_query($linkbd, $sql);
 						}
 					}
 					
@@ -305,23 +310,23 @@ function guardarCambios() {
 						$arregloDecretoVal = explode(" ",substr($decreto,$posVal));
 						$val = (int)(str_replace(".","",$arregloDecretoVal[0]));
 						$sql = "SELECT 1 FROM tesoprediosavaluos WHERE codigocatastral='$predio' AND vigencia='$ano' AND pago='N' ";
-						$res=mysql_query($sql,$linkbd);
-						$numPredios = mysql_num_rows($res);
+						$res=mysqli_query($linkbd, $sql);
+						$numPredios = mysqli_num_rows($res);
 						if($numPredios > 0){
 							$sql = "UPDATE tesoprediosavaluos SET avaluo='$val' WHERE codigocatastral='$predio' AND vigencia='$ano' AND pago='N' ";
-							if(mysql_query($sql,$linkbd)){
+							if(mysqli_query($linkbd, $sql)){
 								echo "SE HA ACTUALIZADO EL PREDIO POR DECRETO CON CODIGO $predio A NOMBRE DEL SEÑOR(A) $nombre CON VIGENCIA $ano </br>";
 							}
 						}else{
 							$sql = "SELECT MAX(vigencia) FROM tesopredios WHERE cedulacatastral='$predio'";
-							$resvig=mysql_query($sql,$linkbd);
-							$rowvig=mysql_fetch_row($resvig);
+							$resvig=mysqli_query($linkbd, $sql);
+							$rowvig=mysqli_fetch_row($resvig);
 							
 							$sql = "SELECT ha,met2,areacon FROM tesopredios WHERE cedulacatastral='$predio' AND vigencia='".$rowvig[0]."' LIMIT 1 ";
-							$resh = mysql_query($sql,$linkbd);
-							$rowh=mysql_fetch_row($resh);
+							$resh = mysqli_query($linkbd, $sql);
+							$rowh=mysqli_fetch_row($resh);
 							$sql = "INSERT INTO tesoprediosavaluos(vigencia,codigocatastral,avaluo,pago,estado,tot,ord,ha,met2,areacon,tasa) VALUES ('$ano','$predio','$val','N','S','$totalregistros','$numeroorden','".$rowh[0]."','".$rowh[1]."','".$rowh[2]."','-1')";
-							if(mysql_query($sql,$linkbd)){
+							if(mysqli_query($linkbd, $sql)){
 								echo "SE HA INSERTADO EL PREDIO POR DECRETO CON CODIGO $predio A NOMBRE DEL SEÑOR(A) $nombre CON VIGENCIA $ano </br>";
 							}
 						}
@@ -335,24 +340,24 @@ function guardarCambios() {
 						$arregloDecretoVal = explode(" ",substr($decreto,$posVal));
 						$val = (int)(str_replace(".","",$arregloDecretoVal[0]));
 						$sql = "SELECT 1 FROM tesoprediosavaluos WHERE codigocatastral='$predio' AND vigencia='$ano' AND pago='N' ";
-						$res=mysql_query($sql,$linkbd);
-						$numPredios = mysql_num_rows($res);
+						$res=mysqli_query($linkbd, $sql);
+						$numPredios = mysqli_num_rows($res);
 						if($numPredios > 0){
 							$sql = "UPDATE tesoprediosavaluos SET avaluo='$val' WHERE codigocatastral='$predio' AND vigencia='$ano' ";
-							if(mysql_query($sql,$linkbd)){
+							if(mysqli_query($linkbd, $sql)){
 								echo "SE HA ACTUALIZADO EL PREDIO POR INSCRIPCION CON CODIGO $predio A NOMBRE DEL SEÑOR(A) $nombre CON VIGENCIA $ano </br>";
 							}
 						}else{
 							$sql = "SELECT MAX(vigencia) FROM tesopredios WHERE cedulacatastral='$predio'";
-							$resvig=mysql_query($sql,$linkbd);
-							$rowvig=mysql_fetch_row($resvig);
+							$resvig=mysqli_query($linkbd, $sql);
+							$rowvig=mysqli_fetch_row($resvig);
 							
 							$sql = "SELECT ha,met2,areacon FROM tesopredios WHERE cedulacatastral='$predio' AND vigencia='".$rowvig[0]."' LIMIT 1 ";
-							$resh = mysql_query($sql,$linkbd);
-							$rowh=mysql_fetch_row($resh);
+							$resh = mysqli_query($linkbd, $sql);
+							$rowh=mysqli_fetch_row($resh);
 							
 							$sql = "INSERT INTO tesoprediosavaluos(vigencia,codigocatastral,avaluo,pago,estado,tot,ord,ha,met2,areacon,tasa) VALUES ('$ano','$predio','$val','N','S','$totalregistros','$numeroorden','".$rowh[0]."','".$rowh[1]."','".$rowh[2]."','-1')";
-							if(mysql_query($sql,$linkbd)){
+							if(mysqli_query($linkbd, $sql)){
 								echo "SE HA INSERTADO EL PREDIO POR INSCRIPCION CON CODIGO $predio A NOMBRE DEL SEÑOR(A) $nombre CON VIGENCIA $ano </br>";
 							}
 						}
