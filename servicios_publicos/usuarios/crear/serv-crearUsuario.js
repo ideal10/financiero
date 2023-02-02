@@ -11,6 +11,7 @@ var app = new Vue({
         terceroId: '',
         cedula: '',
         nombre: '',
+        direccion: '',
         suscriptores: [],
         showTerceros: false,
         searchTercero : {keywordTercero: ''},
@@ -179,7 +180,7 @@ var app = new Vue({
 
             var fecha = document.getElementById('fecha').value;
 
-            if (this.codUsuario != '' && this.codCatastral != '' && fecha != '' && this.cedula != '' && this.nombre != '' && this.idBarrio != '' && this.nombreBarrio != '' && this.idEstrato != '' && this.estrato != '' && this.idRuta != '' && this.ruta != '' && this.ordenRuta != '') {
+            if (this.codUsuario != '' && this.codCatastral != '' && fecha != '' && this.cedula != '' && this.nombre != '' && this.idBarrio != '' && this.nombreBarrio != '' && this.idEstrato != '' && this.estrato != '' && this.idRuta != '' && this.ruta != '' && this.ordenRuta != '' && this.direccion != '') {
 
                 Swal.fire({
                     icon: 'question',
@@ -203,6 +204,7 @@ var app = new Vue({
                             formData.append("estratoId", this.idEstrato);
                             formData.append("rutaId", this.idRuta);
                             formData.append("ordenRuta", this.ordenRuta);
+                            formData.append("direccion", this.direccion);
                             
                             axios.post('servicios_publicos/usuarios/crear/serv-crearUsuario.php?action=guardar', formData)
                             .then((response) => {
