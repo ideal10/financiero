@@ -56,15 +56,6 @@
 			
 		}
 	}
-	// function buscacta(e)
-	// {
-	// 	if (document.form2.cuenta.value!="")
-	// 	{		
-	// 		document.getElementById('oculto').value='7';
-	// 		document.form2.bc.value='1';
-	// 		document.form2.submit();
-	// 	}
-	// }	
 
 	function validar(){
 		document.getElementById('oculto').value='7';
@@ -574,26 +565,14 @@
 					$_POST['precio'] = $row[0];
 				}
 				
-				//$sqlr="select  distinct *from tesoingresos INNER JOIN tesoingresos_ica_det ON tesoingresos.codigo=tesoingresos_ica_det.codigo where   tesoingresos_ica_det.modulo=4 and tesoingresos.codigo='$_POST[codigo]'  group by tesoingresos_ica_det.id_det ORDER BY  tesoingresos_ica_det.id_det desc";
 				 $sqlr="SELECT tesoingresos_ica.tipo, tesoingresos_ica.codigo, tesoingresos_ica_det.cuentapres, tesoingresos_ica_det.porcentaje, tesoingresos_ica_det.concepto, tesoingresos_ica_det.cuenta_clasificadora, tesoingresos_ica_det.fuente  FROM tesoingresos_ica INNER JOIN tesoingresos_ica_det ON tesoingresos_ica.codigo=tesoingresos_ica_det.codigo WHERE   tesoingresos_ica_det.modulo=4 AND tesoingresos_ica.codigo='$_POST[codigo]'  AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_ica_det WHERE codigo = '$_POST[codigo]') ORDER BY  tesoingresos_ica_det.cuentapres";
-				//echo $sqlr;
+	
 				$cont=0;
-				//echo "v:".count($_POST[dcuentas]);
+
 				$resp = mysqli_query($linkbd, $sqlr);
-				/* if(mysqli_affected_rows($linkbd)<=0)
-				{
-				 $sqlri="INSERT INTO tesoingresos_ica_det (codigo,concepto,modulo,tipoconce,porcentaje,estado,vigencia)  SELECT DISTINCT codigo,concepto,modulo,tipoconce,porcentaje,estado,'$vigusu' FROM tesoingresos_ica_det WHERE tesoingresos_ica_det.codigo='$_POST[codigo]' AND vigencia=$vigusu-1 ORDER BY vigencia DESC ";
-				//  echo $sqlri;
-				//mysqli_query($linkbd, $sqlri);
-				$sqlr="SELECT tesoingresos.tipo, tesoingresos.codigo, tesoingresos_ica_det.cuentapres, tesoingresos_ica_det.porcentaje, tesoingresos_ica_det.concepto, tesoingresos_ica_det.cuenta_clasificadora FROM tesoingresos INNER JOIN tesoingresos_ica_det ON tesoingresos.codigo=tesoingresos_ica_det.codigo WHERE   tesoingresos_ica_det.modulo=4 AND tesoingresos.codigo='$_POST[codigo]' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_ica_det WHERE codigo = '$_POST[codigo]') ORDER BY  tesoingresos_ica_det.cuentapres";
-				$resp = mysqli_query($linkbd, $sqlr);
-				} */
-				//echo $sqlr;
+				
 				while ($row =mysqli_fetch_row($resp)){	
-					/* $_POST[codigo]=$row[0];
-					$_POST[nombre]=$row[1]; 	
-					$_POST[tipo]=$row[2];
-					$_POST[terceros]=$row[4];*/
+					
 					$sql="SELECT tipo FROM tesoingresos_tipo WHERE cod_ingreso='$row[1]' AND concepto='$row[4]' AND cuentapres='$row[2]' AND vigencia='$vigusu' ORDER BY cuentapres";
 					$res=mysqli_query($linkbd, $sql);
 					$fila=mysqli_fetch_row($res);
@@ -1403,12 +1382,12 @@
 					  		if($_POST['tipo']=='S') //**** simple
 	   						{
 								//******
-								$sql="DELETE FROM tesoingresos_tipo WHERE cod_ingreso='$_POST[codigo]' AND vigencia='$vigusu'";
+								$sql="DELETE FROM tesoingresos_tipo WHERE cod_ingreso='$_POST[codigo]'";
 						 		mysqli_query($linkbd, $sql);
-								$sqlr="DELETE FROM tesoingresos_ica_det WHERE codigo ='$_POST[codigo]' AND vigencia='$vigusu' ";		
+								$sqlr="DELETE FROM tesoingresos_ica_det WHERE codigo ='$_POST[codigo]'";		
 								mysqli_query($linkbd, $sqlr);
 
-								$sqlr="INSERT INTO tesoingresos_ica_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,cuenta_clasificadora,estado, vigencia, fuente)VALUES ('$_POST[codigo]','".$_POST['concecont']."','4', 'S', '".$_POST['valor']."', '".$_POST['cuenta']."','$cuentaClasificadora','S', '$vigusu', '".$_POST['fuente']."')";
+								$sqlr="INSERT INTO tesoingresos_ica_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,cuenta_clasificadora,estado, fuente)VALUES ('$_POST[codigo]','".$_POST['concecont']."','4', 'S', '".$_POST['valor']."', '".$_POST['cuenta']."','$cuentaClasificadora','S', '".$_POST['fuente']."')";
 								
 						  		if (!mysqli_query($linkbd, $sqlr))
 						  		{
@@ -1430,10 +1409,10 @@
 						 	if($_POST['tipo']=='C') //**** COMPUESTO
 						 	{
 
-						 		$sql="DELETE FROM tesoingresos_tipo WHERE cod_ingreso=$_POST[codigo] AND vigencia='$vigusu'";
+						 		$sql="DELETE FROM tesoingresos_tipo WHERE cod_ingreso=$_POST[codigo]";
 						 		mysqli_query($linkbd, $sql);
 								//******
-								$sqlr="DELETE FROM tesoingresos_ica_det WHERE tipoconce='C' AND codigo =$_POST[codigo] AND vigencia='$vigusu' ";
+								$sqlr="DELETE FROM tesoingresos_ica_det WHERE tipoconce='C' AND codigo =$_POST[codigo]";
 							
 								if (!mysqli_query($linkbd, $sqlr))
 					  			{
@@ -1450,7 +1429,7 @@
 									for($x=0;$x<count($_POST['dcuentas']);$x++)
 									{
 										
-										$sqlr="INSERT INTO tesoingresos_ica_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,estado,vigencia, cuenta_clasificadora, fuente)VALUES ('$_POST[codigo]','".$_POST['dconceptos'][$x]."','4', 'C', '".$_POST['dvalores'][$x]."', '".$_POST['dcuentas'][$x]."','S', '$vigusu', '".$_POST['cuentaClasificadora'][$x]."', '".$_POST['dfuentes'][$x]."' )";
+										$sqlr="INSERT INTO tesoingresos_ica_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,estado, cuenta_clasificadora, fuente)VALUES ('$_POST[codigo]','".$_POST['dconceptos'][$x]."','4', 'C', '".$_POST['dvalores'][$x]."', '".$_POST['dcuentas'][$x]."','S', '".$_POST['cuentaClasificadora'][$x]."', '".$_POST['dfuentes'][$x]."' )";
 							 			echo $sqlr;
 								  		if (!mysqli_query($linkbd, $sqlr))
 								  		{
