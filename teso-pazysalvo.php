@@ -708,7 +708,7 @@ document.form2.totdesc.value=sumardes;
 			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 			$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 
-			$sqlr="insert into tesopazysalvo (codigocatastral,idrecibo,fecha,estado,destino) values ('$_POST[codcat]',$_POST[recibo],'$fechaf','S','$_POST[destino]')";
+			$sqlr="insert into tesopazysalvo (codigocatastral,idrecibo,fecha,estado,destino) values ('$_POST[codcat]','$_POST[recibo]','$fechaf','S','$_POST[destino]')";
 			if(!mysqli_query($linkbd,$sqlr))
 			{
 				echo "<table class='inicio'><tr><td class='saludo1'>No Se ha podido Generar el Paz y Salvo <img src='imagenes\alert.png'>".mysqli_error($linkbd)."</td></tr></table>";  	
