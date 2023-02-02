@@ -1,8 +1,14 @@
 <?php
-require "comun.inc";
-require "funciones.inc";
-require "conversor.php";
-session_start();
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+	require 'comun.inc';
+	require 'funciones.inc';
+	session_start();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
+	date_default_timezone_set("America/Bogota");
+	titlepag();
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -224,12 +230,11 @@ $_POST['vigencia']=$vigusu;
 	  //*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
 if(!$_POST['oculto'])
 {
-	$linkbd=conectar_v7();
-	 		 $fec=date("d/m/Y");
-		 $_POST['fecha']=$fec; 		 		  			 
- $_POST['vigencia']=$vigusu; 		
+	 		$fec=date("d/m/Y");
+		 	$_POST['fecha']=$fec; 		 		  			 
+ 			$_POST['vigencia']=$vigusu; 		
 			$check1="checked";
-			$sqlr="select *from tesotasainteres where vigencia=".$vigusu;
+			$sqlr="SELECT * FROM tesotasainteres WHERE vigencia=".$vigusu;
 			//echo $sqlr;
 			$res=mysqli_query($linkbd,$sqlr);
 			$r=mysqli_fetch_row($res);
@@ -332,54 +337,55 @@ $check3='checked';
  <form name="form2" method="post" action="">
   <?php
   
-$sqlr="Select max(id) from tesopazysalvo";
-$res=mysqli_query($linkbd,$sqlr);
-$row=mysqli_fetch_row($res);
-  $_POST['numpredial']=$row[0]+1;  
-if($_POST['buscav']=='1')
- {
-	 $_POST['dcuentas']=array();
-	 $_POST['dncuentas']=array();
-	 $_POST['dtcuentas']=array();		 
-	 $_POST['dvalores']=array();
+	$sqlr="SELECT MAX(id) from tesopazysalvo";
+	$res=mysqli_query($linkbd,$sqlr);
+	$row=mysqli_fetch_row($res);
+  	$_POST['numpredial']=$row[0]+1;
 
-	 $sqlr="select *from tesopredios where cedulacatastral='".$_POST['codcat']."' ";
-	 //echo "s:$sqlr";
-	 $res=mysqli_query($linkbd,$sqlr);
-	 while($row=mysqli_fetch_row($res))
-	  {
-		  //$_POST[vigencia]=$row[0];
-		  $_POST['catastral']=$row[0];
-		  $_POST['ntercero']=$row[6];
-		  $_POST['tercero']=$row[5];
-		  $_POST['direccion']=$row[7];
-		  $_POST['ha']=$row[8];
-		  $_POST['mt2']=$row[9];
-		  $_POST['areac']=$row[10];
-		  $_POST['avaluo']=number_format($row[11],2);
-		  $_POST['avaluo2']=number_format($row[11],2);
-		  $_POST['vavaluo']=$row[11];
-		  $_POST['tipop']=$row[14];
-		  if($_POST['tipop']=='urbano')
-			{$_POST['estrato']=$row[15];
-			$tipopp=$row[15];}
-			else
-			{$_POST['rangos']=$row[15];
-						$tipopp=$row[15];}
-				// $_POST[dcuentas][]=$_POST[estrato];		
-		 $_POST['dtcuentas'][]=$row[1];		 
-		 $_POST['dvalores'][]=$row[5];
-		 $_POST['buscav']="";
-		 $sqlr2="select *from tesotarifaspredial where vigencia='".$vigusu."' and tipo='$_POST[tipop]' and estratos=$tipopp";
-			//echo $sqlr2;
-		 $res2=mysqli_query($linkbd,$sqlr2);
-	 		while($row2=mysqli_fetch_row($res2))
-			  {
-			   $_POST['tasa']=$row2[5];
-			   $_POST['predial']=($row2[5]/1000)*$_POST['vavaluo'];
-			   $_POST['predial']=number_format($_POST['predial'],2);
-			  }
-	  }
+	if($_POST['buscav']=='1')
+ 	{
+		$_POST['dcuentas']=array();
+		$_POST['dncuentas']=array();
+		$_POST['dtcuentas']=array();		 
+		$_POST['dvalores']=array();
+
+		$sqlr="select * from tesopredios where cedulacatastral='".$_POST['codcat']."' ";
+		//echo "s:$sqlr";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($row=mysqli_fetch_row($res))
+		{
+			//$_POST[vigencia]=$row[0];
+			$_POST['catastral']=$row[0];
+			$_POST['ntercero']=$row[6];
+			$_POST['tercero']=$row[5];
+			$_POST['direccion']=$row[7];
+			$_POST['ha']=$row[8];
+			$_POST['mt2']=$row[9];
+			$_POST['areac']=$row[10];
+			$_POST['avaluo']=number_format($row[11],2);
+			$_POST['avaluo2']=number_format($row[11],2);
+			$_POST['vavaluo']=$row[11];
+			$_POST['tipop']=$row[14];
+			if($_POST['tipop']=='urbano')
+				{$_POST['estrato']=$row[15];
+				$tipopp=$row[15];}
+				else
+				{$_POST['rangos']=$row[15];
+							$tipopp=$row[15];}
+					// $_POST[dcuentas][]=$_POST[estrato];		
+			$_POST['dtcuentas'][]=$row[1];		 
+			$_POST['dvalores'][]=$row[5];
+			$_POST['buscav']="";
+			$sqlr2="select *from tesotarifaspredial where vigencia='".$vigusu."' and tipo='$_POST[tipop]' and estratos=$tipopp";
+				//echo $sqlr2;
+			$res2=mysqli_query($linkbd,$sqlr2);
+				while($row2=mysqli_fetch_row($res2))
+				{
+				$_POST['tasa']=$row2[5];
+				$_POST['predial']=($row2[5]/1000)*$_POST['vavaluo'];
+				$_POST['predial']=number_format($_POST['predial'],2);
+				}
+	  	}
 	  	 // echo "dc:".$_POST[dcuentas];
   }
 ?>
