@@ -3,6 +3,7 @@
 	header("Content-Type: text/html;charset=utf8");
 	require 'comun.inc';
 	require 'funciones.inc';
+	require 'conversor.php';
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -93,29 +94,29 @@ document.form2.submit();
 //***************************************
 function guardar()
 {
-vvigencias=document.getElementsByName('dselvigencias[]');
-if ( !isNaN(document.form2.recibo.value) && parseFloat(vvigencias.length)==0)
-  {
-	if (confirm("Esta Seguro de Guardar"))
-  	{
-  	document.form2.oculto.value=2;
-  	document.form2.submit();
-  	}
-  }
-  else{
-	  if (vvigencias.length>0)
-	   {
-	   alert('El Predio tiene Pagos Pendientes');
-  	document.form2.recibo.focus();
-  	document.form2.recibo.select();
-		 }
-		else
+	vvigencias=document.getElementsByName('dselvigencias[]');
+	if ( !isNaN(document.form2.recibo.value) && parseFloat(vvigencias.length)==0)
+	{
+		if (confirm("Esta Seguro de Guardar"))
 		{
-		  alert('Faltan datos para completar el registro'+document.form2.recibo.value);
-  	document.form2.recibo.focus();
-  	document.form2.recibo.select();
+			document.form2.oculto.value='2';
+			document.form2.submit();
 		}
-  }
+	}
+	else{
+		if (vvigencias.length>0)
+		{
+		alert('El Predio tiene Pagos Pendientes');
+		document.form2.recibo.focus();
+		document.form2.recibo.select();
+			}
+			else
+			{
+			alert('Faltan datos para completar el registro'+document.form2.recibo.value);
+		document.form2.recibo.focus();
+		document.form2.recibo.select();
+			}
+	}
 }
 </script>
 <script>
@@ -203,36 +204,35 @@ document.form2.totdesc.value=sumardes;
 <?php titlepag();?>
 </head>
 <body>
-<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-<span id="todastablas2"></span>
-<table>
-	<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
-	<tr><?php menu_desplegable("teso");?></tr>
+	<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+	<span id="todastablas2"></span>
+	<table>
+		<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
+		<tr><?php menu_desplegable("teso");?></tr>
+		<tr>
+			<td colspan="3" class="cinta">
+				<a href="teso-pazysalvo.php" class="mgbt"><img src="imagenes/add.png" alt="Nuevo" title="Nuevo" border="0" /></a> 
+				<a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png"  alt="Guardar" title="Guardar" /></a>
+				<a href="teso-buscapazysalvo.php" class="mgbt"> <img src="imagenes/busca.png"  alt="Buscar" title="Buscar"/></a> 
+				<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+				<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana" title="Nueva ventana"></a> 
+				
+			</td>
+		</tr>		  
+	</table>
 	<tr>
-		<td colspan="3" class="cinta">
-			<a href="teso-pazysalvo.php" class="mgbt"><img src="imagenes/add.png" alt="Nuevo" title="Nuevo" border="0" /></a> 
-			<a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png"  alt="Guardar" title="Guardar" /></a>
-			<a href="teso-buscapazysalvo.php" class="mgbt"> <img src="imagenes/busca.png"  alt="Buscar" title="Buscar"/></a> 
-			<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-			<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana" title="Nueva ventana"></a> 
-			
-		</td>
-	</tr>		  
-</table>
-<tr>
-<td colspan="3" class="tablaprin" align="center"> 
-<?php
-$vigencia=date('Y');
- ?>	
-<?php
-$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
-$_POST['vigencia']=$vigusu;
-	  //*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
-if(!$_POST['oculto'])
-{
-	 		$fec=date("d/m/Y");
-		 	$_POST['fecha']=$fec; 		 		  			 
- 			$_POST['vigencia']=$vigusu; 		
+		<td colspan="3" class="tablaprin" align="center"> 
+	<?php
+		$vigencia=date('Y');
+
+		$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
+		$_POST['vigencia']=$vigusu;
+
+		if(!$_POST['oculto'])
+		{	
+			$fec=date("d/m/Y");
+			$_POST['fecha']=$fec; 		 		  			 
+			$_POST['vigencia']=$vigusu; 		
 			$check1="checked";
 			$sqlr="SELECT * FROM tesotasainteres WHERE vigencia=".$vigusu;
 			//echo $sqlr;
@@ -246,32 +246,32 @@ if(!$_POST['oculto'])
 			$tasamoratoria[0]=0;
 
 			preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'],$fecha);
-//			$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-			//echo $fecha[2];
+
 			if($fecha[2]<=3)
-			 {
-			  $tasamoratoria[0]=$tasam[0];				 
-			 }
-				else
-				  {
-				  if($fecha[2]<=6)
-				   {
+			{
+			  	$tasamoratoria[0]=$tasam[0];				 
+			}
+			else
+			{
+				if($fecha[2]<=6)
+				{
 					$tasamoratoria[0]=$tasam[1];
 									   
-				   }
-					else
-					 {
-					  if($fecha[2]<=6)
-					   {
+				}
+				else
+				{
+					if($fecha[2]<=6)
+					{
 						$tasamoratoria[0]=$tasam[2];
-					   }
-						else   
-					    {
- 						$tasamoratoria[0]=$tasam[3];
-					    }						
-					 }
-				   }
-				$_POST['tasamora']=$tasamoratoria[0];   
+					}
+					else   
+					{
+						$tasamoratoria[0]=$tasam[3];
+					}						
+				}
+			}
+
+			$_POST['tasamora']=$tasamoratoria[0];   
 			$_POST['tasa']=0;
 			$_POST['predial']=0;
 			$_POST['descuento']=0;
@@ -283,55 +283,42 @@ if(!$_POST['oculto'])
 			//echo $sqlr;
 			while($r=mysqli_fetch_row($res))
 			{	
-		
-			  if($r[7]<=$fechaactual && $fechaactual <= $r[8])
-			   {
-				 $fdescuento=$r[2];	 
-				 $_POST['descuento']=$r[2];	   
-			   }
-			  if($fechaactual>$r[9] && $fechaactual <= $r[10])
-			   {
-				 $fdescuento=$r[2];	 
-				 $_POST['descuento']=$r[3];	   
-			   }
-			  if($fechaactual>$r[11] && $fechaactual <= $r[12])
-			   {
-				 $fdescuento=$r[2];	 
-				 $_POST['descuento']=$r[4];	   
-			   }  
+			  	if($r[7]<=$fechaactual && $fechaactual <= $r[8])
+			   	{
+					$fdescuento=$r[2];	 
+				 	$_POST['descuento']=$r[2];	   
+			   	}
+			  	if($fechaactual>$r[9] && $fechaactual <= $r[10])
+			   	{
+				 	$fdescuento=$r[2];	 
+				 	$_POST['descuento']=$r[3];	   
+			   	}
+			  	if($fechaactual>$r[11] && $fechaactual <= $r[12])
+			   	{
+					$fdescuento=$r[2];	 
+				 	$_POST['descuento']=$r[4];	   
+			   	}  
 			}
-//*************cuenta caja
-	$sqlr="select *from cuentacaja where estado='S' and vigencia=".$vigusu;
-	$res=mysqli_query($linkbd,$sqlr);
-	while ($row =mysqli_fetch_row($res)) 
-	{
-	 $_POST['cuentacaja']=$row[1];
-	}
-	$sqlr="select max(numerotipo) from comprobante_cab where tipo_comp='8' and EXTRACT(YEAR FROM fecha)=".$vigusu;
-	$res=mysqli_query($linkbd,$sqlr);
-	$consec=0;
-	while($r=mysqli_fetch_row($res))
-	 {
-	  $consec=$r[0];	  
-	 }
-	 $consec+=1;
-	 $_POST['idcomp']=$consec;	
- 		 $fec=date("d/m/Y");
-		 $_POST['fecha']=$fec; 		 		  			 
-		 $_POST['valor']=0;		 
-
-}
-switch($_POST['tabgroup1'])
-{
-case 1:
-$check1='checked';
-break;
-case 2:
-$check2='checked';
-break;
-case 3:
-$check3='checked';
-}
+			//*************cuenta caja
+			$sqlr="select *from cuentacaja where estado='S' and vigencia=".$vigusu;
+			$res=mysqli_query($linkbd,$sqlr);
+			while ($row =mysqli_fetch_row($res)) 
+			{
+			$_POST['cuentacaja']=$row[1];
+			}
+			$sqlr="select max(numerotipo) from comprobante_cab where tipo_comp='8' and EXTRACT(YEAR FROM fecha)=".$vigusu;
+			$res=mysqli_query($linkbd,$sqlr);
+			$consec=0;
+			while($r=mysqli_fetch_row($res))
+			{
+			$consec=$r[0];	  
+			}
+			$consec+=1;
+			$_POST['idcomp']=$consec;	
+			$fec=date("d/m/Y");
+			$_POST['fecha']=$fec; 		 		  			 
+			$_POST['valor']=0;		 
+		}
 
 ?>
  <form name="form2" method="post" action="">
@@ -588,6 +575,7 @@ $check3='checked';
 			$sqlr="Select *from tesoprediosavaluos,tesopredios where tesoprediosavaluos.codigocatastral='".$_POST['catastral']."' and   tesoprediosavaluos.estado='S' and tesoprediosavaluos.pago='N' and tesoprediosavaluos.codigocatastral=tesopredios.cedulacatastral order by tesoprediosavaluos.vigencia ASC";		
 			$res=mysqli_query($linkbd,$sqlr);
 			$cuentavigencias = mysqli_num_rows($res);
+			
 			while($r=mysqli_fetch_row($res))
 			{		 
 			$sqlr2="select *from tesotarifaspredial where vigencia='".$vigusu."' and tipo='$r[19]' and estratos=$r[20]";
@@ -706,6 +694,7 @@ $check3='checked';
 		 $_POST['totalcf']=number_format($_POST['totalc'],2,".",",");
 		 //$ageliqui=$ageliqui." ".$_POST[dselvigencias][$x];
 		 }
+		 
  			$resultado = convertir($_POST['totliquida']);
 			$_POST['letras']=$resultado." PESOS M/CTE";	
 		?> 
@@ -713,25 +702,26 @@ $check3='checked';
       </div>
      
 	<?php
-	if ($_POST['oculto']=='2')
-	 {
-		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
-		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-
-		$sqlr="insert into tesopazysalvo (codigocatastral,idrecibo,fecha,estado,destino) values ('$_POST[codcat]',$_POST[recibo],'$fechaf','S','$_POST[destino]')";
-		if(!mysqli_query($linkbd,$sqlr))
+		
+		if ($_POST['oculto'] == '2')
 		{
-			echo "<table class='inicio'><tr><td class='saludo1'>No Se ha podido Generar el Paz y Salvo <img src='imagenes\alert.png'>".mysqli_error($linkbd)."</td></tr></table>";  	
-		 
+			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
+			$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+
+			$sqlr="insert into tesopazysalvo (codigocatastral,idrecibo,fecha,estado,destino) values ('$_POST[codcat]',$_POST[recibo],'$fechaf','S','$_POST[destino]')";
+			if(!mysqli_query($linkbd,$sqlr))
+			{
+				echo "<table class='inicio'><tr><td class='saludo1'>No Se ha podido Generar el Paz y Salvo <img src='imagenes\alert.png'>".mysqli_error($linkbd)."</td></tr></table>";  	
+			
+			}
+			else
+			{
+				$npaz=mysqli_insert_id($linkbd);
+				echo "<table class='inicio'><tr><td class='saludo1'>Se ha  Generado el Paz y Salvo N° $npaz <img src='imagenes\confirm.png'></td></tr></table>";			
+			 	$idps=mysqli_insert_id($linkbd);
+			 	$_POST['numpredial']=$idps;
+			}
 		}
-		else
-	   	{
-			$npaz=mysqli_insert_id($linkbd);
-			echo "<table class='inicio'><tr><td class='saludo1'>Se ha  Generado el Paz y Salvo N° $npaz <img src='imagenes\confirm.png'></td></tr></table>";			
-		 	$idps=mysqli_insert_id($linkbd);
-		 	$_POST['numpredial']=$idps;
-		}
-	 }
     ?>
 </form>
  </td></tr>
