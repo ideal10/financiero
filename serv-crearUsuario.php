@@ -159,6 +159,16 @@
                                 <input type="text" v-model="ordenRuta">
                             </td>
                         </tr>
+
+						<tr>
+							<td class="textoNewR">
+								<label class="labelR">Dirección:</label>
+							</td>
+
+							<td colspan="6">
+								<input type="text" v-model="direccion" style="width: 92%;">
+							</td>
+						</tr>
 					</table>
 
 					<div id="cargando" v-if="loading" class="loading">

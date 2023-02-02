@@ -1,7 +1,5 @@
 <?php
 
-use Illuminate\Support\Arr;
-
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
@@ -229,10 +227,14 @@ use Illuminate\Support\Arr;
         $estratoId = $_POST['estratoId'];
         $rutaId = $_POST['rutaId'];
         $ordenRuta = $_POST['ordenRuta'];
+        $direccion = $_POST['direccion'];
 
         $sqlUsuario = "INSERT INTO srvclientes (id, id_tercero, cod_usuario, cod_catastral, fecha_creacion, id_barrio, id_ruta, id_estrato, codigo_ruta, zona_uso, estado) VALUES ($clienteId, $terceroId, '$codUsuario', '$codCatastral', '$fechaf', $barrioId, $rutaId, $estratoId, '$ordenRuta', '1', 'S')";
         mysqli_query($linkbd, $sqlUsuario);
-    
+
+        $sqlDireccion = "INSERT INTO srvdireccion_cliente (id_cliente, direccion) VALUES ('$clienteId', '$direccion')";
+        mysqli_query($linkbd, $sqlDireccion);
+        
         $out['insertaBien'] = true;
     }
 
