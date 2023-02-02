@@ -271,7 +271,7 @@ if(!$_POST['oculto'])
 			$_POST['predial']=0;
 			$_POST['descuento']=0;
 			//***** BUSCAR FECHAS DE INCENTIVOS
-			preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'],$fecha);
+			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 			$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 			$sqlr="select *from tesodescuentoincentivo where vigencia=".$vigusu." and ingreso='01' and estado='S'";
 			$res=mysqli_query($linkbd,$sqlr);
@@ -574,7 +574,7 @@ if($_POST['buscav']=='1')
 		  <td  style="width:4%;" class="titulos2">Sel
 		    <input type='hidden' name='buscarvig' id='buscarvig'> </td></tr>
             <?php			
-			preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'],$fecha);
+			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 			$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];					
 			  $tasaintdiaria=(pow((1+$_POST['tasamora']/100),(1/365))-1);
 			  $cuentavigencias=0;
@@ -709,22 +709,22 @@ if($_POST['buscav']=='1')
 	<?php
 	if ($_POST['oculto']=='2')
 	 {
-		preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'],$fecha);
+		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-		$linkbd=conectar_v7();
+
 		$sqlr="insert into tesopazysalvo (codigocatastral,idrecibo,fecha,estado,destino) values ('$_POST[codcat]',$_POST[recibo],'$fechaf','S','$_POST[destino]')";
 		if(!mysqli_query($linkbd,$sqlr))
-		 {
-		 echo "<table class='inicio'><tr><td class='saludo1'>No Se ha podido Generar el Paz y Salvo <img src='imagenes\alert.png'>".mysqli_error($linkbd)."</td></tr></table>";  	
+		{
+			echo "<table class='inicio'><tr><td class='saludo1'>No Se ha podido Generar el Paz y Salvo <img src='imagenes\alert.png'>".mysqli_error($linkbd)."</td></tr></table>";  	
 		 
-		 	 }
-		  else
-	   		{
-				$npaz=mysqli_insert_id($linkbd);
-		 echo "<table class='inicio'><tr><td class='saludo1'>Se ha  Generado el Paz y Salvo N° $npaz <img src='imagenes\confirm.png'></td></tr></table>";			
-		 $idps=mysqli_insert_id($linkbd);
-		 $_POST['numpredial']=$idps;
-			}
+		}
+		else
+	   	{
+			$npaz=mysqli_insert_id($linkbd);
+			echo "<table class='inicio'><tr><td class='saludo1'>Se ha  Generado el Paz y Salvo N° $npaz <img src='imagenes\confirm.png'></td></tr></table>";			
+		 	$idps=mysqli_insert_id($linkbd);
+		 	$_POST['numpredial']=$idps;
+		}
 	 }
     ?>
 </form>
