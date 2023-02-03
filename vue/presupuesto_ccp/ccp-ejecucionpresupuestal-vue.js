@@ -1313,7 +1313,7 @@ var app = new Vue({
 
                     var totalInv = totalIniInv + totalAdInv - totalRedInv + totalCredInv - totalContraInv;
 
-                    ramas.push(totalIniInv);
+                    ramas.push(totalInv);
 
 
                     //Cdp Inversion
