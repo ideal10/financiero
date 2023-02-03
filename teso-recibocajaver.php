@@ -646,7 +646,7 @@
 									$sqlr="select * from tesoacuerdopredial_det where idacuerdo='$_POST[idrecaudo]'";
 									$res = view($sqlr);
 									//OBTENER VALOR DE LA COUTA
-									$sql = "select valor from tesoreciboscaja_det where id_recibos=$_POST[idcomp]";
+									$sql = "select valor, ingreso from tesoreciboscaja_det where id_recibos=$_POST[idcomp]";
 									$cuot = view($sql);
 									//*******************CREANDO EL RECIBO DE CAJA DE PREDIAL ***********************
 									foreach ($res as $key => $row) 
@@ -654,7 +654,7 @@
 										$vig = $row['vigencia'];
 										if($vig==$vigusu)
 										{
-											$sqlr2 = "select * from tesoingresos where codigo='01'";
+											$sqlr2 = "select * from tesoingresos_predial where codigo='".$cuot[$key]['ingreso']."'";
 											$row2 = view($sqlr2);
 											$_POST['dcoding'][]=$row2[0]['codigo'];
 											$_POST['dncoding'][]=$row2[0]['nombre']." ".$vig;
@@ -662,7 +662,7 @@
 										}
 										else
 										{
-											$sqlr2="select * from tesoingresos where codigo='03'";
+											$sqlr2="select * from tesoingresos_predial where codigo='".$cuot[$key]['ingreso']."'";
 											$row2 = view($sqlr2); 
 											$_POST['dcoding'][]=$row2[0]['codigo'];
 											$_POST['dncoding'][]=$row2[0]['nombre']." ".$vig;

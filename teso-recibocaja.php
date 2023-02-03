@@ -481,30 +481,52 @@
 								$_POST['dvalores'][]=$_POST['vcobrorecibo'];
 							}
 							$_POST['trec']='PREDIAL';
-								$sqlr="select *from tesoliquidapredial_det where tesoliquidapredial_det.idpredial = ".$_POST['idrecaudo']." and estado ='S'  and 1=".$_POST['tiporec'];
+								$sqlr="select tb1.vigliquidada, tb1.totaliquidavig, tb2.codigocatastral from tesoliquidapredial_det AS tb1, tesoliquidapredial AS tb2 where tb1.idpredial = '".$_POST['idrecaudo']."' AND tb1.idpredial = tb2.idpredial and tb1.estado ='S' and 1=".$_POST['tiporec'];
 								$res=mysqli_query($linkbd,$sqlr);
 								//*******************CREANDO EL RECIBO DE CAJA DE PREDIAL ***********************
 								while ($row =mysqli_fetch_row($res)) 
 								{
-									$vig=$row[1];
-									if($vig==$vigusu)
-									{
-										$sqlr2="select * from tesoingresos where codigo='01'";
-										$res2=mysqli_query($linkbd,$sqlr2);
-										$row2 =mysqli_fetch_row($res2);
-										$_POST['dcoding'][]=$row2[0];
-										$_POST['dncoding'][]=$row2[1]." ".$vig;
-										$_POST['dvalores'][]=$row[11];		 
+									$vig=$row[0];
+									if(substr($row[2],0,2) == '00'){
+										if($vig==$vigusu)
+										{
+											$sqlr2="select * from tesoingresos_predial where codigo='03'";
+											$res2=mysqli_query($linkbd,$sqlr2);
+											$row2 =mysqli_fetch_row($res2);
+											$_POST['dcoding'][]=$row2[0];
+											$_POST['dncoding'][]=$row2[1]." ".$vig;
+											$_POST['dvalores'][]=$row[1];		 
+										}
+										else
+										{	
+											$sqlr2="select * from tesoingresos_predial where codigo='04'";
+											$res2=mysqli_query($linkbd,$sqlr2);
+											$row2 =mysqli_fetch_row($res2); 
+											$_POST['dcoding'][]=$row2[0];
+											$_POST['dncoding'][]=$row2[1]." ".$vig;
+											$_POST['dvalores'][]=$row[1];
+										}
+									}else{
+										if($vig==$vigusu)
+										{
+											$sqlr2="select * from tesoingresos_predial where codigo='01'";
+											$res2=mysqli_query($linkbd,$sqlr2);
+											$row2 =mysqli_fetch_row($res2);
+											$_POST['dcoding'][]=$row2[0];
+											$_POST['dncoding'][]=$row2[1]." ".$vig;
+											$_POST['dvalores'][]=$row[1];		 
+										}
+										else
+										{	
+											$sqlr2="select * from tesoingresos_predial where codigo='02'";
+											$res2=mysqli_query($linkbd,$sqlr2);
+											$row2 =mysqli_fetch_row($res2); 
+											$_POST['dcoding'][]=$row2[0];
+											$_POST['dncoding'][]=$row2[1]." ".$vig;
+											$_POST['dvalores'][]=$row[1];
+										}
 									}
-									else
-									{	
-										$sqlr2="select * from tesoingresos where codigo='03'";
-										$res2=mysqli_query($linkbd,$sqlr2);
-										$row2 =mysqli_fetch_row($res2); 
-										$_POST['dcoding'][]=$row2[0];
-										$_POST['dncoding'][]=$row2[1]." ".$vig;
-										$_POST['dvalores'][]=$row[11];
-									}
+									
 								}
 							
 						}break;

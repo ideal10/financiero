@@ -479,29 +479,32 @@
                             $_POST['totalc']=0;
 							$co="saludo1a";
 		  					$co2="saludo2";
-                            for ($x=0;$x<count($_POST['dcoding']);$x++)
-                            {	
-                                echo "
-                                <input type='hidden' name='dcoding[]' value='".$_POST['dcoding'][$x]."'/>
-								<input type='hidden' name='dfuente[]' value='".$_POST['dfuente'][$x]."'/>
-                                <input type='hidden' name='dncoding[]' value='".$_POST['dncoding'][$x]."'/>
-								<input type='hidden' name='dfuente[]' value='".$_POST['dfuente'][$x]."'/>
-                                <input type='hidden' name='dvalores[]' value='".$_POST['dvalores'][$x]."'/>
-                                <tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
-                                    <td>".$_POST['dcoding'][$x]."</td>
-                                    <td>".$_POST['dncoding'][$x]."</td>
-									<td>".$_POST['dfuente'][$x]."</td>
-                                    <td style='text-align:right;'>$ ".number_format($_POST['dvalores'][$x],2)."</td>
-                                    <td style='text-align:center;'><a onclick='eliminar($x)'><img src='imagenes/del.png' style='cursor:pointer;'></a></td>
-                                </tr>";
-                                $_POST['totalc']=$_POST['totalc']+$_POST['dvalores'][$x];
-                               	$_POST['totalcf']=number_format($_POST['totalc'],2);
-								$_POST['totalcf']=number_format($_POST['totalc'],2,'.','');
-								$totalg=number_format($_POST['totalc'],2,'.','');
-								$aux=$co;
-								$co=$co2;
-								$co2=$aux;
-                            }
+							if(isset($_POST['dcoding'])){
+								for ($x=0;$x<count($_POST['dcoding']);$x++)
+								{	
+									echo "
+									<input type='hidden' name='dcoding[]' value='".$_POST['dcoding'][$x]."'/>
+									<input type='hidden' name='dfuente[]' value='".$_POST['dfuente'][$x]."'/>
+									<input type='hidden' name='dncoding[]' value='".$_POST['dncoding'][$x]."'/>
+									<input type='hidden' name='dfuente[]' value='".$_POST['dfuente'][$x]."'/>
+									<input type='hidden' name='dvalores[]' value='".$_POST['dvalores'][$x]."'/>
+									<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+										<td>".$_POST['dcoding'][$x]."</td>
+										<td>".$_POST['dncoding'][$x]."</td>
+										<td>".$_POST['dfuente'][$x]."</td>
+										<td style='text-align:right;'>$ ".number_format($_POST['dvalores'][$x],2)."</td>
+										<td style='text-align:center;'><a onclick='eliminar($x)'><img src='imagenes/del.png' style='cursor:pointer;'></a></td>
+									</tr>";
+									$_POST['totalc']=$_POST['totalc']+$_POST['dvalores'][$x];
+									$_POST['totalcf']=number_format($_POST['totalc'],2);
+									$_POST['totalcf']=number_format($_POST['totalc'],2,'.','');
+									$totalg=number_format($_POST['totalc'],2,'.','');
+									$aux=$co;
+									$co=$co2;
+									$co2=$aux;
+								}
+							}
+                            
                             //$resultado = convertir((int)$_POST[totalc]);
 							if ($_POST['totalc']!='' && $_POST['totalc']!=0){$_POST['letras'] = convertirdecimal($totalg,'.');}
 							else{$_POST['letras']=''; $_POST['totalcf']=0;}
