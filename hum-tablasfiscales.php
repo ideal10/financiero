@@ -205,23 +205,23 @@
 					<td class="saludo1">:: Base Aux Transporte:</td>
 					<td><input name="btransporte" type="text" value="<?php echo $_POST['btransporte']?>" onKeyPress="javascript:return solonumeros(event)" style="width:30%"></td>
 					<td class="saludo1">.: ICBF:</td>
-					<td><input id="icbf" name="icbf" type="text" value="<?php echo $_POST['icbf']?>" onKeyUp="return tabular(event,this)" style="width:25%" onBlur="busquedas('1')"/>&nbsp;<a href="#" onClick="despliegamodal2('visible','1');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>&nbsp;<input id="nicbf" name="nicbf" type="text" value="<?php echo $_POST['nicbf']?>" onKeyUp="return tabular(event,this)" style="width:65%" readonly> </td>
+					<td><input id="icbf" name="icbf" type="text" value="<?php echo $_POST['icbf']?>" onKeyUp="return tabular(event,this)" style="width:25%" onBlur="busquedas('1')"/>&nbsp;<a href="#" onClick="despliegamodal2('visible','1');"><img src="imagenes/buscarep.png" ></a>&nbsp;<input id="nicbf" name="nicbf" type="text" value="<?php echo $_POST['nicbf']?>" onKeyUp="return tabular(event,this)" style="width:65%" readonly> </td>
 				</tr>
 				<tr>
 					<td class="saludo1">.: SENA:</td>
-					<td><input id="sena" name="sena" type="text" value="<?php echo $_POST['sena']?>"  onKeyUp="return tabular(event,this)" style="width:25%" onBlur="busquedas('2')">&nbsp;<a href="#" onClick="despliegamodal2('visible','2');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>&nbsp;<input id="nsena" name="nsena" type="text" value="<?php echo $_POST['nsena']?>"  onKeyUp="return tabular(event,this)" style="width:65%" readonly> </td>
+					<td><input id="sena" name="sena" type="text" value="<?php echo $_POST['sena']?>"  onKeyUp="return tabular(event,this)" style="width:25%" onBlur="busquedas('2')">&nbsp;<a href="#" onClick="despliegamodal2('visible','2');"><img src="imagenes/buscarep.png" ></a>&nbsp;<input id="nsena" name="nsena" type="text" value="<?php echo $_POST['nsena']?>"  onKeyUp="return tabular(event,this)" style="width:65%" readonly> </td>
 					<td class="saludo1">.: Institutos Tecnicos:</td>
-					<td><input id="iti" name="iti" type="text" value="<?php echo $_POST['iti']?>" onKeyUp="return tabular(event,this)" style="width:25%" onBlur="busquedas('3')">&nbsp;<a href="#" onClick="despliegamodal2('visible','3');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>&nbsp;<input id="niti" name="niti" type="text" value="<?php echo $_POST['niti']?>" onKeyUp="return tabular(event,this)" style="width:65%" readonly> </td>
+					<td><input id="iti" name="iti" type="text" value="<?php echo $_POST['iti']?>" onKeyUp="return tabular(event,this)" style="width:25%" onBlur="busquedas('3')">&nbsp;<a href="#" onClick="despliegamodal2('visible','3');"><img src="imagenes/buscarep.png"></a>&nbsp;<input id="niti" name="niti" type="text" value="<?php echo $_POST['niti']?>" onKeyUp="return tabular(event,this)" style="width:65%" readonly> </td>
 				</tr>
 				<tr>
 					<td class="saludo1">.: Caja de Compensacion:</td>
-					<td><input id="cajas" name="cajas" type="text" value="<?php echo $_POST['cajas']?>" onKeyUp="return tabular(event,this)" style="width:25%" onBlur="busquedas('4')"/>&nbsp;<a href="#" onClick="despliegamodal2('visible','4');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>&nbsp;<input id="ncajas" name="ncajas" type="text" value="<?php echo $_POST['ncajas']?>" onKeyUp="return tabular(event,this)" style="width:65%" readonly></td>
+					<td><input id="cajas" name="cajas" type="text" value="<?php echo $_POST['cajas']?>" onKeyUp="return tabular(event,this)" style="width:25%" onBlur="busquedas('4')"/>&nbsp;<a href="#" onClick="despliegamodal2('visible','4');"><img src="imagenes/buscarep.png" ></a>&nbsp;<input id="ncajas" name="ncajas" type="text" value="<?php echo $_POST['ncajas']?>" onKeyUp="return tabular(event,this)" style="width:65%" readonly></td>
 					<td class="saludo1">.: ESAP:</td>
-					<td><input id="esap" name="esap" type="text" value="<?php echo $_POST['esap']?>" onKeyUp="return tabular(event,this)" style="width:25%" onBlur="busquedas('5')">&nbsp;<a href="#" onClick="despliegamodal2('visible','5');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>&nbsp;<input id="nesap" name="nesap" type="text" value="<?php echo $_POST['nesap']?>" onKeyUp="return tabular(event,this)" style="width:65%" readonly></td>
+					<td><input id="esap" name="esap" type="text" value="<?php echo $_POST['esap']?>" onKeyUp="return tabular(event,this)" style="width:25%" onBlur="busquedas('5')">&nbsp;<a href="#" onClick="despliegamodal2('visible','5');"><img src="imagenes/buscarep.png" ></a>&nbsp;<input id="nesap" name="nesap" type="text" value="<?php echo $_POST['nesap']?>" onKeyUp="return tabular(event,this)" style="width:65%" readonly></td>
 				</tr>        
 				<tr>
 				<td class="saludo1">.: ARL:</td>
-					<td><input id="arp" name="arp" type="text" value="<?php echo $_POST['arp']?>" onKeyUp="return tabular(event,this)" style="width:25%" onBlur="busquedas('6')">&nbsp;<a href="#" onClick="despliegamodal2('visible','6');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>&nbsp;<input id="narp" name="narp" type="text" value="<?php echo $_POST['narp']?>" onKeyUp="return tabular(event,this)" style="width:65%" readonly></td>
+					<td><input id="arp" name="arp" type="text" value="<?php echo $_POST['arp']?>" onKeyUp="return tabular(event,this)" style="width:25%" onBlur="busquedas('6')">&nbsp;<a href="#" onClick="despliegamodal2('visible','6');"><img src="imagenes/buscarep.png"></a>&nbsp;<input id="narp" name="narp" type="text" value="<?php echo $_POST['narp']?>" onKeyUp="return tabular(event,this)" style="width:65%" readonly></td>
 					
 				</tr>        
 			</table>
@@ -274,12 +274,12 @@
 				{
 					if($_POST['indiceinca']==""){$_POST['indiceinca']=0;}
 					$sqlr="select count(vigencia) from admfiscales where vigencia='$_POST[vigencia]' ";
-					$resp = mysql_query($sqlr,$linkbd);
-					$row =mysql_fetch_row($resp);
+					$resp = mysqli_query($linkbd,$sqlr);
+					$row =mysqli_fetch_row($resp);
 					if ($row[0]==0 && $row[0]!="")
 					{
-						$sqlr="insert into admfiscales (vigencia,uvt,salario,transporte,alimentacion,bfsol,balimentacion,btransporte,estado,icbf, sena,iti,cajas,esap,indiceinca) values ('$_POST[vigencia]',$_POST[uvt],$_POST[salario],$_POST[transporte],$_POST[alimentacion],$_POST[bfsol], $_POST[balimentacion],$_POST[btransporte],'S','$_POST[icbf]','$_POST[sena]','$_POST[iti]','$_POST[cajas]','$_POST[esap]','$_POST[arp]') ";
-						if (!mysql_query($sqlr,$linkbd))
+						$sqlr="insert into admfiscales (vigencia, uvt, salario, transporte, alimentacion, bfsol, balimentacion, btransporte, estado, icbf, sena, iti, cajas, esap, indiceinca) values ('".$_POST['vigencia']."', '".$_POST['uvt']."', '".$_POST['salario']."', '".$_POST['transporte']."', '".$_POST['alimentacion']."', '".$_POST['bfsol']."', '".$_POST['balimentacion']."', '".$_POST['btransporte']."', 'S' ,'".$_POST['icbf']."','".$_POST['sena']."','".$_POST['iti']."','".$_POST['cajas']."','".$_POST['esap']."','".$_POST['arp']."') ";
+						if (!mysqli_query($linkbd,$sqlr))
 						{echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD admfiscales');</script>";}
 						else {echo"<script>despliegamodalm('visible','3','Se ha Agregado La informacion a la Vigencia $_POST[vigencia]');</script>";}
 					}
