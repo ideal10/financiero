@@ -869,7 +869,7 @@
 		$row2 = mysqli_fetch_row($res2);
 		return $row2[0];
 	}
-	function buscarfuentespres($cuenta, $secpresu, $vigencia, $tpresu, $codfun)
+	function buscarfuentespres($cuenta, $secpresu, $vigencia, $tpresu, $codfun,$valfuente, $pfcp='')
 	{
 		$linkbd = conectar_v7();
 		switch ($tpresu)
@@ -879,20 +879,60 @@
 			case 'CP':
 			case 'CT':
 			{
-				$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuenta' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
+				$busfuentes = array();
+				$fuentesfin = '';
+				$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuenta' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia' AND valor > 0";
 				$res = mysqli_query($linkbd,$sql);
-				$row = mysqli_fetch_row($res);
-				$fuentess = $row[0];break;
+				while ($row = mysqli_fetch_row($res)){
+					$busfuentes[] = $row[0];
+				}
+				$sql = "SELECT fuente FROM ccpet_traslados WHERE cuenta = '$cuenta' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia' AND valor > 0";
+				$res = mysqli_query($linkbd,$sql);
+				while ($row = mysqli_fetch_row($res)){
+					$busfuentes[] = $row[0];
+				}
+				$x = 0;
+				$y = count($busfuentes);
+				do{
+					$fuentess = $busfuentes[$x];
+					$tipogasto = '1';
+					$mediopago = 'CSF';
+					$viggasto = '1';
+					$parametros = array(
+						'rubro' => $cuenta,
+						'fuente' => $fuentess,
+						'vigencia' => $vigencia,
+						'tipo_gasto' => $tipogasto,
+						'seccion_presupuestal' => $secpresu,
+						'medio_pago' => $mediopago,
+						'vigencia_gasto' => $viggasto,
+						'codProyecto' => '',
+						'programatico' => ''
+					);
+					$cuentafuente = $secpresu.'<_>'.$cuenta.'<_>'.$fuentess;
+					if($pfcp[$cuentafuente] == ''){
+						$valsumatotal = $valfuente;
+					}else{
+						$valsumatotal = $pfcp[$cuentafuente] + $valfuente;
+					}
+					$valsaldo = saldoPorRubro($parametros);
+					if ( ($valsaldo > $valsumatotal) && $fuentesfin == ''){
+						$fuentesfin = $fuentess;
+						$x = $y;
+					}
+					$x++;
+				}while ($x < $y);
+				break;
 			}
 			case 'IN':
 			case 'IT':
 				$proyecto = itemfuncionarios($codfun,'31');
 				$programatico = itemfuncionarios($codfun,'43');
 				$fuente = itemfuncionarios($codfun,'44');
-				$fuentess = $fuente.'<_>'.$programatico.'<_>'.$proyecto;
+				$fuentesfin = $fuente.'<_>'.$programatico.'<_>'.$proyecto;
 				break;
 		}
-		return $fuentess;
+		return $fuentesfin;
 	}
 	function saldoPorRubro($parametros)//[rubro, fuente, vigencia, tipo_gasto, seccion_presupuestal, medio_pago, vigencia_gasto]
 	{
