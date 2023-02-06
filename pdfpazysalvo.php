@@ -14,11 +14,11 @@ class PDF extends FPDF
 //Cabecera de p�gina
 function Header()
 {	
-$linkbd=conectar_bd();
+$linkbd=conectar_v7();
 $sqlr="select *from configbasica where estado='S'";
 //echo $sqlr;
-$res=mysql_query($sqlr,$linkbd);
-while($row=mysql_fetch_row($res))
+$res=mysqli_query($linkbd,$sqlr);
+while($row=mysqli_fetch_row($res))
  {
   $nit=$row[0];
   $rs=$row[1];
@@ -59,9 +59,9 @@ while($row=mysql_fetch_row($res))
 	
 	$this->SetY(27);
 	$this->Cell(50.2);
-	$this->multiCell(110.7,7,'Fecha Expedicion: '.$_POST[fecha].' - Cod Catastral: '.$_POST[codcat],'T','L');
+	$this->multiCell(110.7,7,'Fecha Expedicion: '.$_POST['fecha'].' - Cod Catastral: '.$_POST['codcat'],'T','L');
 	$this->Cell(50.2);
-	$this->multiCell(110.7,7,'Recibo de Caja No: '.$_POST[recibo],'','L');
+	$this->multiCell(110.7,7,'Recibo de Caja No: '.$_POST['recibo'],'','L');
 	$this->SetY(27);
     $this->Cell(161.1);
 	$this->Cell(37.8,14,'','TL',0,'L');
@@ -72,7 +72,7 @@ while($row=mysql_fetch_row($res))
 	
 	$this->SetY(34.5);
     $this->Cell(161);
-	$this->Cell(38,5,''.$_POST[numpredial],'0',0,'C');
+	$this->Cell(38,5,''.$_POST['numpredial'],'0',0,'C');
 	
 	//$this->SetY(35.5);
     //$this->Cell(162);
@@ -126,11 +126,11 @@ function Footer()
 }
 }
 
-$linkbd=conectar_bd();
+$linkbd=conectar_v7();
 $sqlr="select *from configbasica where estado='S'";
 //echo $sqlr;
-$res=mysql_query($sqlr,$linkbd);
-while($row=mysql_fetch_row($res))
+$res=mysqli_query($linkbd,$sqlr);
+while($row=mysqli_fetch_row($res))
  {
   $nit=$row[0];
   $rs=$row[1];
@@ -157,14 +157,14 @@ $pdf->SetAutoPageBreak(true,20);
 		$pdf->ln(14);
 	$pdf->SetFont('times','',12);	
 	$otros="";
-	if($_POST[tot]>'001')
+	if($_POST['tot']>'001')
 	$otros=" y OTROS ";
-$texto=utf8_decode("Que el Predio No. ").$_POST[codcat].utf8_decode(" Inscrito en el Listado de Catastro para este Municipio a nombre de ").$_POST[ntercero].utf8_decode(" CC/NIT ").$_POST[tercero].$otros.utf8_decode(" Denominado ").$_POST[direccion].utf8_decode(" con una Extension de ").$_POST[ha].utf8_decode(" Hectareas, ").$_POST[mt2].utf8_decode(" Metros y ").$_POST[areac].utf8_decode(" AC. Avaluo de $").$_POST[avaluo].utf8_decode(" Se halla a PAZ Y SALVO con el Tesoro Municipal, Por concepto de IMPUESTO PREDIAL hasta el Treinta y Uno (31) de Diciembre de ").substr($_POST[fecha],6,4);
+$texto=utf8_decode("Que el Predio No. ").$_POST['codcat'].utf8_decode(" Inscrito en el Listado de Catastro para este Municipio a nombre de ").$_POST['ntercero'].utf8_decode(" CC/NIT ").$_POST['tercero'].$otros.utf8_decode(" Denominado ").$_POST['direccion'].utf8_decode(" con una Extension de ").$_POST['ha'].utf8_decode(" Hectareas, ").$_POST['mt2'].utf8_decode(" Metros y ").$_POST['areac'].utf8_decode(" AC. Avaluo de $").$_POST['avaluo'].utf8_decode(" Se halla a PAZ Y SALVO con el Tesoro Municipal, Por concepto de IMPUESTO PREDIAL hasta el Treinta y Uno (31) de Diciembre de ").substr($_POST['fecha'],6,4);
 	$pdf->MultiCell(0,4,$texto,0,'J');
 	$pdf->ln(10);
-	if($_POST[destino]!='')
+	if($_POST['destino']!='')
 	{
-		$texto=utf8_decode("Valido para: ".$_POST[destino]);
+		$texto=utf8_decode("Valido para: ".$_POST['destino']);
 		$pdf->MultiCell(0,4,$texto,0,'J');
 	}
 	$pdf->ln(6);
@@ -172,14 +172,14 @@ $texto=utf8_decode("Que el Predio No. ").$_POST[codcat].utf8_decode(" Inscrito e
 	$sql1="select *from tesopredios where cedulacatastral='$_POST[codcat]'";
 	//echo $sql1;
 	//$pdf->MultiCell(0,4,$sql1,0,'J');
-	$res1=mysql_query($sql1,$linkbd);
+	$res1=mysqli_query($linkbd,$sql1);
 	$nota=true;
 	$texto='';
-	while($row1=mysql_fetch_row($res1))
+	while($row1=mysqli_fetch_row($res1))
 	{
 		if ($row1[2]>=002) {
 			if ($nota) {
-				$texto=$texto.utf8_decode("Nota: El predio No. ").$_POST[codcat].utf8_decode(" tiene ").($row1[2]+0).utf8_decode(" propietarios: ").$row1[6].utf8_decode(' identificado con el documento ').$row1[5];
+				$texto=$texto.utf8_decode("Nota: El predio No. ").$_POST['codcat'].utf8_decode(" tiene ").($row1[2]+0).utf8_decode(" propietarios: ").$row1[6].utf8_decode(' identificado con el documento ').$row1[5];
 				$nota=false;
 			}else{
 				$texto=$texto.', '.$row1[6].utf8_decode(' identificado con el documento ').$row1[5].".";
@@ -196,38 +196,38 @@ $texto=utf8_decode("Que el Predio No. ").$_POST[codcat].utf8_decode(" Inscrito e
 
 	$pdf->ln(6);
 	$meses=array("","Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre");
-	$mm=substr($_POST[fecha],3,2)*1;
-	$texto=utf8_decode("Se Expide, a los ").substr($_POST[fecha],0,2).utf8_decode(" dias del Mes de ").$meses[$mm].utf8_decode(" de ").substr($_POST[fecha],6,4);
+	$mm=substr($_POST['fecha'],3,2)*1;
+	$texto=utf8_decode("Se Expide, a los ").substr($_POST['fecha'],0,2).utf8_decode(" dias del Mes de ").$meses[$mm].utf8_decode(" de ").substr($_POST['fecha'],6,4);
 	$pdf->MultiCell(0,4,$texto,0,'J');
 	
 	
-$sqlr="select id_cargo,id_comprobante from pptofirmas TB1,pptotipo_comprobante TB2 where TB1.id_comprobante=TB2.id_tipo and TB2.tipo='P01' and TB1.vigencia='".$_POST[vigencia]."'";
-$res=mysql_query($sqlr,$linkbd);
-while($row=mysql_fetch_assoc($res))
+$sqlr="select id_cargo,id_comprobante from pptofirmas TB1,pptotipo_comprobante TB2 where TB1.id_comprobante=TB2.id_tipo and TB2.tipo='P01' and TB1.vigencia='".$_POST['vigencia']."'";
+$res=mysqli_query($linkbd,$sqlr);
+while($row=mysqli_fetch_assoc($res))
 {
 	if($row["id_cargo"]=='0')
 	{
-		$_POST[ppto][]=utf8_decode(buscatercero($_POST[tercero]));
-		$_POST[nomcargo][]='BENEFICIARIO';
+		$_POST['ppto'][]=utf8_decode(buscatercero($_POST['tercero']));
+		$_POST['nomcargo'][]='BENEFICIARIO';
 	}
 	else
 	{
 		$sqlr1="select cedulanit,(select nombrecargo from planaccargos where codcargo='".$row["id_cargo"]."') from planestructura_terceros where codcargo='".$row["id_cargo"]."' and estado='S'";
-		$res1=mysql_query($sqlr1,$linkbd);
-		$row1=mysql_fetch_row($res1);
-		$_POST[ppto][]=buscar_empleado($row1[0]);
-		$_POST[nomcargo][]=$row1[1];
+		$res1=mysqli_query($linkbd,$sqlr1);
+		$row1=mysqli_fetch_row($res1);
+		$_POST['ppto'][]=buscar_empleado($row1[0]);
+		$_POST['nomcargo'][]=$row1[1];
 	}
 	
 }
-for($x=0;$x<count($_POST[ppto]);$x++)
+for($x=0;$x<count($_POST['ppto']);$x++)
 {
 	$pdf->ln(25);
 	$v=$pdf->gety();
 	$pdf->setFont('times','B',10);
 	$pdf->Line(50,$v,160,$v);
-	$pdf->Cell(190,6,''.utf8_decode($_POST[ppto][$x]),0,1,'C',false,0,0,false,'T','C');
-	$pdf->Cell(190,6,''.utf8_decode($_POST[nomcargo][$x]),0,0,'C',false,0,0,false,'T','C');
+	$pdf->Cell(190,6,''.utf8_decode($_POST['ppto'][$x]),0,1,'C',false,0,0,false,'T','C');
+	$pdf->Cell(190,6,''.utf8_decode($_POST['nomcargo'][$x]),0,0,'C',false,0,0,false,'T','C');
 	$pdf->SetFont('helvetica','',7);
 }
 
