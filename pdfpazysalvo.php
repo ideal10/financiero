@@ -159,7 +159,7 @@ $pdf->SetAutoPageBreak(true,20);
 	$otros="";
 	if($_POST['tot']>'001')
 	$otros=" y OTROS ";
-$texto=utf8_decode("Que el Predio No. ").$_POST['codcat'].utf8_decode(" Inscrito en el Listado de Catastro para este Municipio a nombre de ").$_POST['ntercero'].utf8_decode(" CC/NIT ").$_POST['tercero'].$otros.utf8_decode(" Denominado ").$_POST['direccion'].utf8_decode(" con una Extension de ").$_POST['ha'].utf8_decode(" Hectareas, ").$_POST['mt2'].utf8_decode(" Metros y ").$_POST['areac'].utf8_decode(" AC. Avaluo de $").$_POST['avaluo'].utf8_decode(" Se halla a PAZ Y SALVO con el Tesoro Municipal, Por concepto de IMPUESTO PREDIAL hasta el Treinta y Uno (31) de Diciembre de ").substr($_POST['fecha'],6,4);
+$texto=utf8_decode("Que el Predio No. ").$_POST['codcat'].utf8_decode(" Inscrito en el Listado de Catastro para este Municipio a nombre de ").$_POST['ntercero'].utf8_decode(" CC/NIT ").$_POST['tercero'].$otros.utf8_decode(" Denominado ").$_POST['direccion'].utf8_decode(" con una Extension de ").$_POST['ha'].utf8_decode(" Hectareas, ").$_POST['mt2'].utf8_decode(" Metros y ").$_POST['areac'].utf8_decode(" AC. Avaluo de $").$_POST['avaluo'].utf8_decode(" Se halla a PAZ Y SALVO con el Tesoro Municipal, Por concepto de IMPUESTO PREDIAL hasta el Treinta y Uno (31) de Diciembre de ").substr($_POST['fecha'],6,4).utf8_decode(". No se genera cobro por valorización");
 	$pdf->MultiCell(0,4,$texto,0,'J');
 	$pdf->ln(10);
 	if($_POST['destino']!='')
