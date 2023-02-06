@@ -420,7 +420,7 @@
 						$_POST['dtcuentas'][]=$row[1];		 
 						$_POST['dvalores'][]=$row[5];
 						$_POST['buscav']="";
-						$sqlr2="select tasa from tesoprediosavaluos where vigencia='$vigusu' AND codigocatastral='$row[0]' ";
+						$sqlr2="select tasa from tesoprediosavaluos where vigencia=(SELECT MAX(vigencia) FROM tesoprediosavaluos WHERE codigocatastral='$row[0]') AND codigocatastral='$row[0]'";
 						$res2=mysqli_query($linkbd,$sqlr2);
 						while($row2=mysqli_fetch_row($res2))
 						{
