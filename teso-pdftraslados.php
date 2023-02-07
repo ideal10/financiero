@@ -16,11 +16,11 @@ class PDF extends FPDF
 //Cabecera de página
 function Header()
 {	
-$linkbd=conectar_bd();
+$linkbd=conectar_v7();
 $sqlr="select *from configbasica where estado='S'";
 //echo $sqlr;
-$res=mysql_query($sqlr,$linkbd);
-while($row=mysql_fetch_row($res))
+$res=mysqli_query($linkbd, $sqlr);
+while($row=mysqli_fetch_row($res))
  {
   $nit=$row[0];
   $rs=$row[1];
@@ -56,13 +56,13 @@ while($row=mysql_fetch_row($res))
 	$this->Cell(37.8,12,'','TL',0,'L');
 	$this->SetY(30);
     $this->Cell(162);
-	$this->Cell(35,5,'NUMERO : '.$_POST[idcomp],0,0,'L');
+	$this->Cell(35,5,'NUMERO : '.$_POST['idcomp'],0,0,'L');
 	$this->SetY(34);
     $this->Cell(162);
-	$this->Cell(35,5,'FECHA:  '.$_POST[fecha],0,0,'L');
+	$this->Cell(35,5,'FECHA:  '.$_POST['fecha'],0,0,'L');
 	$this->SetY(29);
 	$this->Cell(50.2);
-	$this->MultiCell(110.7,4,''.$_POST[concepto],'T','L');		
+	$this->MultiCell(110.7,4,''.$_POST['concepto'],'T','L');		
 
 
 
@@ -118,7 +118,7 @@ $pdf->SetAutoPageBreak(true,20);
 $pdf->SetY(50);   
 $con=0;
 
-while ($con<count($_POST[dnbancos]))
+while ($con<count($_POST['dnbancos']))
 {	if ($con%2==0)
 	{$pdf->SetFillColor(245,245,245);
 	}
@@ -127,13 +127,13 @@ while ($con<count($_POST[dnbancos]))
 	}
 	
 
-    $pdf->Cell(40,4,''.$_POST[dnbancos][$con],0,0,'L',1);
-    $pdf->Cell(28,4,''.$_POST[dconsig][$con],0,0,'C',1);
-    $pdf->Cell(8,4,''.$_POST[dccs][$con],0,0,'C',1);
-    $pdf->Cell(41,4,''.$_POST[dcbs][$con],0,0,'R',1);
-    $pdf->Cell(8,4,''.$_POST[dccs2][$con],0,0,'C',1);
-    $pdf->Cell(42,4,''.$_POST[dcbs2][$con],0,0,'R',1);
-    $pdf->Cell(32,4,''.$_POST[dvalores][$con],0,0,'R',1);
+    $pdf->Cell(40,4,''.$_POST['dnbancos'][$con],0,0,'L',1);
+    $pdf->Cell(28,4,''.$_POST['dconsig'][$con],0,0,'C',1);
+    $pdf->Cell(8,4,''.$_POST['dccs'][$con],0,0,'C',1);
+    $pdf->Cell(41,4,''.$_POST['dcbs'][$con],0,0,'R',1);
+    $pdf->Cell(8,4,''.$_POST['dccs2'][$con],0,0,'C',1);
+    $pdf->Cell(42,4,''.$_POST['dcbs2'][$con],0,0,'R',1);
+    $pdf->Cell(32,4,''.$_POST['dvalores'][$con],0,0,'R',1);
 	$pdf->ln(4);	
 	$con=$con+1;
 }
@@ -143,16 +143,16 @@ while ($con<count($_POST[dnbancos]))
 	$pdf->SetLineWidth(0.5);
 	$pdf->cell(125,5,'','T',0,'R');
 	$pdf->cell(42,5,'Total','T',0,'R');
-	$pdf->cell(32,5,''.$_POST[totalcf],'T',0,'R');
+	$pdf->cell(32,5,''.$_POST['totalcf'],'T',0,'R');
 	$pdf->ln(11);
 	$pdf->SetLineWidth(0.2);
 	$v=$pdf->gety();
 	$pdf->RoundedRect(10, $v-1, 199, 10, 1.2,'' );
-	$pdf->MultiCell(199,4,'SON: '.$_POST[letras],0,'L');
+	$pdf->MultiCell(199,4,'SON: '.$_POST['letras'],0,'L');
 	$pdf->ln(20);
 		$pdf->SetFont('times','B',9);
 	$pdf->Cell(60);
-	$pdf->Cell(80,4,''.$_SESSION[usuario],'T',1,'C');
+	$pdf->Cell(80,4,''.$_SESSION['usuario'],'T',1,'C');
 	$pdf->cell(60);
 	$pdf->Cell(80,5,'ELABORO','',0,'C');
 	
