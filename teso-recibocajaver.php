@@ -182,7 +182,7 @@
 						$res=mysqli_query($linkbd,$sqlr);
 						$vigencias="";
 						while($row = mysqli_fetch_row($res)){$vigencias.=($row[0]."-");}
-						$vigencias=utf8_decode("Años liquidados: ".substr($vigencias,0,-1));
+						$vigencias="Años liquidados: ".substr($vigencias,0,-1);
 						$sql="select * from tesoacuerdopredial where idacuerdo=$_POST[idrecaudo] and estado<>'N' ";
 						$result=mysqli_query($linkbd,$sql);
 						$_POST['encontro']="";

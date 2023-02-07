@@ -1943,7 +1943,7 @@
 												else
 												{
 													$numproyecto = $numprogramatico = $numbpin = '';
-													$numfuente = buscarfuentespres($ctapres, $numseccionpresu, $_POST['vigencia'], $tipopresupuesto[0], $_POST['idfuncionario'][$jp]);
+													$numfuente = buscarfuentespres($ctapres, $numseccionpresu, $_POST['vigencia'], $tipopresupuesto[0], $_POST['idfuncionario'][$jp], $rowtt[0]);
 												}
 												$tipopago = nombrevariblespagonomina($rowtt[2]);
 												echo "
