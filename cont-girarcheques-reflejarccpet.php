@@ -297,7 +297,7 @@
 				$_POST['valororden']=$row[10];
 				$_POST['cc']=$row[5];
 				$_POST['retenciones']=$row[12];
-				$_POST['base']=$row[10];
+				$_POST['base']=$row[14];
 				$_POST['iva']=$row[15];
 				$_POST['vigenciadoc']=$row[3];
 				$_POST['fechacxp']=$row[2];
