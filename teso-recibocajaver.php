@@ -264,21 +264,21 @@
 					$res=mysqli_query($linkbd,$sqlr);
 					while ($row =mysqli_fetch_row($res)) 
 					{
-						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$row[18],$fecha);
+						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$row[19],$fecha);
 	   					//$_POST[fecha]="$fecha[3]-$fecha[2]-$fecha[1]";
-						$_POST['fecha']=$row[18];
+						$_POST['fecha']=$row[19];
 						$_POST['idrecaudo']=$row[0];
 						$_POST['vigencia']=$row[2];
-						$_POST['tiporec']=$row[26];
+						$_POST['tiporec']=$row[27];
 						$_POST['concepto']="Liquidacion Industria y Comercio avisos y tableros - $row[3]";
-						$_POST['valorecaudo']=$row[24];
-						$_POST['totalc']=$row[24];
+						$_POST['valorecaudo']=$row[25];
+						$_POST['totalc']=$row[25];
 						$_POST['tercero']=$row[5];
 						$_POST['ntercero']=buscatercero($row[5]);
-						$_POST['modorec']=$row[21];
-						$_POST['banco']=$row[23];
+						$_POST['modorec']=$row[22];
+						$_POST['banco']=$row[24];
 						$_POST['encontro']=1;
-						$_POST['estadoc']=$row[25];
+						$_POST['estadoc']=$row[26];
 						if ($_POST['estadoc']=='N'){$_POST['estado']="ANULADO";}
 						else if($_POST['estadoc']=='R'){$_POST['estado']="REVERSADO";}
 						else {$_POST['estado']="ACTIVO";}
