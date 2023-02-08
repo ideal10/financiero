@@ -2039,13 +2039,13 @@
 								$_POST['letrasegreso'] = convertir($totalpagos);
 								echo "
 								<tr class='$iter' style='text-align:right;font-weight:bold;'>
-									<td colspan='5'>Total:</td>
+									<td colspan='10'>Total:</td>
 									<td>$ ".number_format($totalpagos,2,'.',',')."</td>
 								</tr>
 								<input type='hidden' name='letrasegreso' value='".$_POST['letrasegreso']."'>
 								<tr class='titulos2'>
 									<td>Son:</td>
-									<td colspan='5'>".$_POST['letrasegreso']."</td>
+									<td colspan='10'>".$_POST['letrasegreso']."</td>
 								</tr>";
 							?>
 						</table>
