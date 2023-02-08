@@ -84,7 +84,7 @@
 				}
 			}
 			function funcionmensaje(){
-				document.location.href = "teso-trasladosvisualizar.php?idr=" + document.form2.idcomp.value + "&dc="+document.form2.idcomp.value;
+				//document.location.href = "teso-trasladosvisualizar.php?idr=" + document.form2.idcomp.value + "&dc="+document.form2.idcomp.value;
 			}
 			function respuestaconsulta(pregunta){
 				switch(pregunta){
@@ -579,10 +579,12 @@
 							$consec = $_POST['idcomp'];
 							$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$consec','10', '$fechaf', '".$_POST['concepto']."', '0', '".$_POST['totalc']."', '".$_POST['totalc']."', '0', '1')";
 							mysqli_query($linkbd,$sqlr);
-							$idcomp = mysqli_insert_id($linkbd);
+
+							$idcomp = selconsecutivo('tesotraslados_cab','id_comp');
 							$idtraslados = selconsecutivo('tesotraslados_cab','id_consignacion');
 							$sqlr = "INSERT INTO tesotraslados_cab (id_consignacion, id_comp, fecha, vigencia, estado, concepto, origen, medio_pago, id_destino, descripcion_rev) VALUES ('$idtraslados', '$idcomp', '$fechaf', '".$_POST['vigencia']."', 'S', '".$_POST['concepto']."','".$_POST['dorigen']."', '201', '', '')";
 							mysqli_query($linkbd,$sqlr);
+
 							echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 							if($_POST['tipotras'] == '1'){
 								$sqlr = "INSERT INTO tesotraslados_cab (id_consignacion, id_comp, fecha, vigencia, estado, concepto, origen, medio_pago, id_destino, descripcion_rev) VALUES ('$idtraslados', '$idcomp', '$fechaf', '".$_POST['vigencia']."', 'S', '".$_POST['concepto']."','".$_POST['dorigen']."', '201', '0', '')";
@@ -623,19 +625,18 @@
 								$linkmulti = conectar_Multi($_POST['baseext'],'');
 								$linkmulti -> set_charset("utf8");
 								$consecsal = selconsecutivomulti('tesotraslados_cab','id_consignacion',$_POST['baseext'],$_POST['usuariobase']);
+								$idcompsal = selconsecutivomulti('tesotraslados_cab','id_comp',$_POST['baseext'],$_POST['usuariobase']);
+								$idtrasladossal = $consecsal;
+
 								$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$consecsal','10', '$fechaf', '".$_POST['concepto']."', '0', '".$_POST['totalc']."', '".$_POST['totalc']."', '0', '1')";
 								mysqli_query($linkmulti,$sqlr);
-								$idcompsal = mysqli_insert_id($linkmulti);
-								
-								$sqlr = "SELECT MAX(id_consignacion) FROM tesotraslados_cab";
-								$resmul = mysqli_query($linkmulti,$sqlr);
-								$rowmul = mysqli_fetch_row($resmul);
-								$idmax = (INT)$rowmul[0] + 1;
 
-								$sqlr = "INSERT INTO tesotraslados_cab (id_comp, fecha, vigencia, estado, concepto, origen) VALUES ('$idcompsal', '$fechaf', '".$_POST['vigencia']."', 'S', '".$_POST['concepto']."','".$_POST['dorigen']."')";
+								$sqlr = "INSERT INTO tesotraslados_cab (id_consignacion, id_comp, fecha, vigencia, estado, concepto, origen, medio_pago, id_destino, descripcion_rev) VALUES ('$consecsal', '$idcompsal', '$fechaf', '".$_POST['vigencia']."', 'S', '".$_POST['concepto']."','".$_POST['dorigen']."', '201', '".$_POST['tipotrasext']."', '$idtraslados')";
 								mysqli_query($linkmulti ,$sqlr);
-								$idtrasladossal = mysqli_insert_id($linkmulti);
 
+								$sqlr = "UPDATE tesotraslados_cab SET id_destino = '".$_POST['tipotrasext']."', descripcion_rev = '$consecsal' WHERE id_consignacion = '$idtraslados'";
+								mysqli_query($linkbd,$sqlr);
+								
 								for($x = 0; $x < count($_POST['dbancos']); $x++){
 									$debito = 0;
 									$credito = $_POST['dvalores'][$x];
