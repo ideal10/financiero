@@ -276,7 +276,8 @@
 
 						$_POST['bpim'][] = $rowdet[14];
 						$_POST['codCuenta'][] = $rowdet[2];
-						$_POST['nomCuenta'][] = buscacuentaccpetgastos($rowdet[2]);
+						$maxVersion = ultimaVersionGastosCCPET();
+						$_POST['nomCuenta'][] = buscacuentaccpetgastos($rowdet[2], $maxVersion);
 						$_POST['codFuente'][] = $rowdet[3];
 						$_POST['nomFuente'][] = buscafuenteccpet($rowdet[3]);
 						$_POST['codIndicador'][] = $rowdet[4];
@@ -876,25 +877,28 @@
 							<input type='hidden' name='retedel' id='retedel' value="<?php echo $_POST['retedel'];?>">
 							<?php
 							$totaldes = 0;
-							for ($x = 0; $x<count($_POST['ddescuentos']); $x++)
-							{
-								echo "
-								<input type='hidden' name='iddescuentos[]' value='".$_POST['iddescuentos'][$x]."'>
-								<input type='hidden' name='dndescuentos[]' value='".$_POST['dndescuentos'][$x]."'>
-								<input type='hidden' name='ddescuentos[]' value='".$_POST['ddescuentos'][$x]."' >
-								<input type='hidden' name='dporcentajes[]' value='".$_POST['dporcentajes'][$x]."'>
-								<input type='hidden' name='ddesvalores[]' value='".($_POST['ddesvalores'][$x])."'>
-								<tr class='$co'>
-									<td>".$_POST['dndescuentos'][$x]."</td>
-									<td>".$_POST['dporcentajes'][$x]."</td>
-									<td>".($_POST['ddesvalores'][$x])."</td>
-									<td><a href='#' onclick='eliminard($x)'><img src='imagenes/del.png'></a></td>
-								</tr>";
-								$totaldes = $totaldes + ($_POST['ddesvalores'][$x]);
-								$aux=$co;
-								$co=$co2;
-								$co2=$aux;
+							if(isset($_POST['ddescuentos'])){
+								for ($x = 0; $x<count($_POST['ddescuentos']); $x++)
+								{
+									echo "
+									<input type='hidden' name='iddescuentos[]' value='".$_POST['iddescuentos'][$x]."'>
+									<input type='hidden' name='dndescuentos[]' value='".$_POST['dndescuentos'][$x]."'>
+									<input type='hidden' name='ddescuentos[]' value='".$_POST['ddescuentos'][$x]."' >
+									<input type='hidden' name='dporcentajes[]' value='".$_POST['dporcentajes'][$x]."'>
+									<input type='hidden' name='ddesvalores[]' value='".($_POST['ddesvalores'][$x])."'>
+									<tr class='$co'>
+										<td>".$_POST['dndescuentos'][$x]."</td>
+										<td>".$_POST['dporcentajes'][$x]."</td>
+										<td>".($_POST['ddesvalores'][$x])."</td>
+										<td><a href='#' onclick='eliminard($x)'><img src='imagenes/del.png'></a></td>
+									</tr>";
+									$totaldes = $totaldes + ($_POST['ddesvalores'][$x]);
+									$aux=$co;
+									$co=$co2;
+									$co2=$aux;
+								}
 							}
+							
 							echo "
 								<tr class='$co'>
 									<td colspan='2'></td>
