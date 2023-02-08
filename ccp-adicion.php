@@ -338,7 +338,7 @@
 								<label for="" style="margin-bottom: 0; ">Acto adm:</label>
 							</div>
 							<div class="col-md-2" style="padding: 4px">
-                                <select v-model="acto_administrativo" class="form-control select" v-on:change="seleccionarActoAdm()" style = "font-size: 8px !important; margin-top:1px; height: calc(1.5em + 0.8rem + 0.5px);">
+                                <select v-model="acto_administrativo"  class="form-control select" v-on:change="seleccionarActoAdm()" v-on:click="actosAdministrativos" style = "font-size: 8px !important; margin-top:1px; height: calc(1.5em + 0.8rem + 0.5px);">
                                     <option v-for="acto_administrativo in actos_administrativo" v-bind:value = "acto_administrativo[0]">
                                         {{ acto_administrativo[1] }} - {{ acto_administrativo[2] }}
                                     </option>
