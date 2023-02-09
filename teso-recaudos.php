@@ -471,7 +471,8 @@
 									document.form2.fuente.value='';	
 									document.form2.nfuente.value='';	
                                     document.form2.ningreso.value='';
-									document.form2.valorvl.value='';			
+									document.form2.valorvl.value='';	
+									document.form2.codingreso.value='';			
                                     document.form2.codingreso.select();
                                     document.form2.codingreso.focus();	
                                 </script>";

@@ -25,7 +25,7 @@
 				parent.document.form2.fuente.value =pref;
 				parent.document.form2.nfuente.value =opc ;
 				parent.despliegamodal2("hidden");
-				parent.document.form2.submit();			
+				//parent.document.form2.submit();			
 			} 
 		</script> 
 		<?php titlepag();?>
