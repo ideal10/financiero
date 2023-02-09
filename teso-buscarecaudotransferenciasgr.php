@@ -1,10 +1,10 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	$linkbd -> set_charset("utf8");
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -13,7 +13,8 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Tesoreria</title>
+		<title>:: IDEAL 10 - Tesoreria</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -117,7 +118,7 @@ function verUltimaPos(idcta){
 	location.href="teso-editarecaudotransferenciasgr.php?idrecaudo="+idcta;
 }
 </script>
-<?php titlepag();?>
+
 </head>
 <body>
 <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -162,24 +163,23 @@ function verUltimaPos(idcta){
     <div class="subpantallap" style="height:68.5%; width:99.6%; overflow-x:hidden;">
      <?php
 	$oculto=$_POST['oculto'];
-	if($_POST[oculto]==2)
+	if($_POST['oculto']==2)
 	{
-	 $linkbd=conectar_bd();	
 	 $sqlr="select * from tesorecaudotransferenciasgr where id_recaudo=$_POST[var1]  ";
-	 $resp = mysql_query($sqlr,$linkbd);
-	 $row=mysql_fetch_row($resp);
+	 $resp = mysqli_query($linkbd,$sqlr);
+	 $row=mysqli_fetch_row($resp);
 	 //********Comprobante contable en 000000000000
 	  $sqlr="update comprobante_cab set total_debito=0,total_credito=0,estado='0' where numerotipo=$row[0] AND tipo_comp=46";
 	 // echo $sqlr;
-	  mysql_query($sqlr,$linkbd);
+	  mysqli_query($linkbd,$sqlr);
 	  $sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='46 $row[0]'";
-	  mysql_query($sqlr,$linkbd);
+	  mysqli_query($linkbd,$sqlr);
 	  
 	 //******** RECIBO DE CAJA ANULAR 'N'	 
 	  $sqlr="update tesorecaudotransferenciasgr set estado='N' where id_recaudo=$row[0]";
-	  mysql_query($sqlr,$linkbd);
+	  mysqli_query($linkbd,$sqlr);
 	  $sqlr="update tesorecaudotransferenciaretencionsgr set estado='N' where id_recaudo=$row[0]";
-	  mysql_query($sqlr,$linkbd);
+	  mysqli_query($linkbd,$sqlr);
 	  
 	}
    ?>
@@ -189,25 +189,24 @@ function verUltimaPos(idcta){
 $oculto=$_POST['oculto'];
 //if($_POST[oculto]=="1")
 {
-$linkbd=conectar_bd();
-$crit1=" ";
-$crit2=" ";
-if ($_POST[numero]!="")
-$crit1=" and tesorecaudotransferenciasgr.id_recaudo  like '%".$_POST[numero]."%' ";
-if ($_POST[nombre]!="")
-$crit2=" and tesorecaudotransferenciasgr.concepto like '%".$_POST[nombre]."%'  ";
+	$crit1=" ";
+	$crit2=" ";
+	if ($_POST['numero']!="")
+	$crit1=" and tesorecaudotransferenciasgr.id_recaudo  like '%".$_POST['numero']."%' ";
+	if ($_POST['nombre']!="")
+	$crit2=" and tesorecaudotransferenciasgr.concepto like '%".$_POST['nombre']."%'  ";
 
 
-//sacar el consecutivo 
-//$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
-	$sqlr="select *from tesorecaudotransferenciasgr where tesorecaudotransferenciasgr.id_RECAUDO>-1 and tesorecaudotransferenciasgr.tipo_mov='101' ".$crit1.$crit2." order by tesorecaudotransferenciasgr.id_RECAUDO desc ";
+	//sacar el consecutivo 
+	//$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
+		$sqlr="select *from tesorecaudotransferenciasgr where tesorecaudotransferenciasgr.id_RECAUDO>-1 and tesorecaudotransferenciasgr.tipo_mov='101' ".$crit1.$crit2." order by tesorecaudotransferenciasgr.id_RECAUDO desc ";
 
-// echo "<div><div>sqlr:".$sqlr."</div></div>";
-$resp = mysql_query($sqlr,$linkbd);
-$ntr = mysql_num_rows($resp);
-$con=1;
+	// echo "<div><div>sqlr:".$sqlr."</div></div>";
+	$resp = mysqli_query($linkbd,$sqlr);
+	$ntr = mysqli_num_rows($resp);
+	$con=1;
 
-echo "<table class='inicio' align='center' >
+	echo "<table class='inicio' align='center' >
 		<tr>
 			<td colspan='8' class='titulos'>.: Resultados Busqueda:</td>
 		</tr>
@@ -224,40 +223,40 @@ echo "<table class='inicio' align='center' >
 			<td class='titulos2' style='width:8%'><center>Anular</td>
 			<td class='titulos2' ><center>Ver</td>
 		</tr>";	
-//echo "nr:".$nr;
-$iter='zebra1';
-$iter2='zebra2';
-	$id=$_GET[id];
- 	//echo $id;
- while ($row =mysql_fetch_row($resp)) 
- {
- 	$estilo='';
- 	if($id==$row[0]){
- 		$estilo='background-color:yellow';
- 	}
-	$nter=buscatercero($row[7]);
-	if($row[10]=='S'){$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'"; 	}			  
-	if($row[10]=='N'){$imgsem="src='imagenes/sema_rojoON.jpg' title='Anulado'";}	
-	if($row[10]=='R'){$imgsem="src='imagenes/sema_rojoON.jpg' title='Reversado'";}
-	 
-	echo "<tr class='$iter' onDblClick=\"verUltimaPos($row[0])\" style='$estilo'>
-			<td>$row[0]</td>
-			<td>$row[5]</td>
-			<td>$row[2]</td>
-			<td>$nter</td>
-			<td style='text-align:right;'>".number_format($row[9],2)."</td>
-			<td style='text-align:center;'>
-				<img $imgsem style='width:18px'/>
-			</td>";
-	 	 if($row[10]=='S')
-		 echo "<td><a href='#'  onClick=eliminar($row[0])><center><img src='imagenes/anular.png'></center></a></td>";		 
-	 	 if($row[10]=='N' || $row[10]=='R')
-		 echo "<td></td>";	 
-	 echo "<td><a href='teso-editarecaudotransferenciasgr.php?idrecaudo=$row[0]'><center><img src='imagenes/buscarep.png'></center></a></td></tr>";
-	 $con+=1;
-	 $aux=$iter;
-	 $iter=$iter2;
-	 $iter2=$aux;
+	//echo "nr:".$nr;
+	$iter='zebra1';
+	$iter2='zebra2';
+		$id=$_GET['id'];
+		//echo $id;
+	while ($row =mysqli_fetch_row($resp)) 
+	{
+		$estilo='';
+		if($id==$row[0]){
+			$estilo='background-color:yellow';
+		}
+		$nter=buscatercero($row[7]);
+		if($row[10]=='S'){$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'"; 	}			  
+		if($row[10]=='N'){$imgsem="src='imagenes/sema_rojoON.jpg' title='Anulado'";}	
+		if($row[10]=='R'){$imgsem="src='imagenes/sema_rojoON.jpg' title='Reversado'";}
+		
+		echo "<tr class='$iter' onDblClick=\"verUltimaPos($row[0])\" style='$estilo'>
+				<td>$row[0]</td>
+				<td>$row[5]</td>
+				<td>$row[2]</td>
+				<td>$nter</td>
+				<td style='text-align:right;'>".number_format($row[9],2)."</td>
+				<td style='text-align:center;'>
+					<img $imgsem style='width:18px'/>
+				</td>";
+			if($row[10]=='S')
+			echo "<td><a href='#'  onClick=eliminar($row[0])><center><img src='imagenes/anular.png'></center></a></td>";		 
+			if($row[10]=='N' || $row[10]=='R')
+			echo "<td></td>";	 
+		echo "<td><a href='teso-editarecaudotransferenciasgr.php?idrecaudo=$row[0]'><center><img src='imagenes/buscarep.png'></center></a></td></tr>";
+		$con+=1;
+		$aux=$iter;
+		$iter=$iter2;
+		$iter2=$aux;
  }
  echo"</table>";
 }
