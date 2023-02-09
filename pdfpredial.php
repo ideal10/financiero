@@ -8,7 +8,7 @@
 	date_default_timezone_set("America/Bogota");
 	class MYPDF extends TCPDF 
 	{
-		//Cabecera de p�gina
+		//Cabecera de página
 		public function Header() 
 		{
 			$linkbd = conectar_v7();
@@ -28,17 +28,17 @@
 			//*****************************************************************************************************************************
 			$this->SetFont('dejavusans','B',12);
 			$this->SetY(10);
-			$this->Cell(190,20,'SECRETAR�A DE HACIENDA MUNICIPAL',0,0,'C'); 
+			$this->Cell(190,20,'SECRETARÍA DE HACIENDA MUNICIPAL',0,0,'C'); 
 			$this->SetFont('dejavusans','B',10);
 			$this->SetY(15);
-			$this->Cell(190,20,'DIRECCI�N DE IMPUESTOS MUNICIPALES',0,0,'C'); 
+			$this->Cell(190,20,'DIRECCIÓN DE IMPUESTOS MUNICIPALES',0,0,'C'); 
 			$this->SetY(20);
 			$this->Cell(190,20,'RECIBO DE COBRO',0,0,'C'); 
 			$this->SetY(25);
 			$this->Cell(190,20,'IMPUESTO PREDIAL UNIFICADO',0,0,'C'); 
 			//************************************
 			$this->SetY(28);
-			$this->Cell(180,20,'Liquidaci�n No. '.$_POST['idpredial'],0,0,'R'); 
+			$this->Cell(180,20,'Liquidación No. '.$_POST['idpredial'],0,0,'R'); 
 			
 	//************************	***********************************************************************************************************
 		}
@@ -122,7 +122,7 @@
 	$pdf->SetY(42);
 	$pdf->Cell(50,4,'CÉDULA CATASTRAL',0,0,'L');
 	$pdf->Line(58,41,58,53);
-	$pdf->Cell(90,4,'DIRECCIóN',0,0,'L');
+	$pdf->Cell(90,4,'DIRECCIÓN',0,0,'L');
 	$pdf->Line(148,41,148,53);
 	$pdf->Cell(50,4,'VEREDA',0,0,'L');
 	$pdf->SetY(47);
