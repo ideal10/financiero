@@ -1,171 +1,170 @@
 <?php
-//V 1000 12/12/16 
-require('fpdf.php');
-require('comun.inc');
-require('funciones.inc');
-session_start();
-   date_default_timezone_set("America/Bogota");
-//*****las variables con los contenidos***********
-//**********pdf*******
-//$pdf=new FPDF('P','mm','Letter'); 
-class PDF extends FPDF
-{
-
-//Cabecera de p�gina
-function Header()
-{	
-$linkbd=conectar_v7();
-$sqlr="select *from configbasica where estado='S'";
-//echo $sqlr;
-$res=mysqli_query($linkbd,$sqlr);
-while($row=mysqli_fetch_row($res))
- {
-  $nit=$row[0];
-  $rs=$row[1];
-//  $mnpio=$row[1];
- }
- /* $rs="Municipio de Cubarral";
- $nit="892000812-0";
- $nalca="RIVERA RINCON JAIRO ";*/
-     //Parte Izquierda
-    $this->Image('imagenes/eng.jpg',23,10,25,25);
-	$this->SetFont('Arial','B',10);
-	$this->SetY(10);
-	$this->RoundedRect(10, 10, 199, 31, 2.5,'' );
-	$this->Cell(0.1);
-    $this->Cell(50,31,'','R',0,'L'); 
-	$this->SetY(31);
-    $this->Cell(0.1);
-    $this->Cell(50,5,''.$rs,0,0,'C'); 
-	$this->SetFont('Arial','B',8);
-	$this->SetY(35);
-    $this->Cell(0.1);
-    $this->Cell(50,5,''.$nit,0,0,'C'); //Cuadro Izquierda
+	require_once("tcpdf/tcpdf_include.php");
+	require('comun.inc');
+	require('funciones.inc');
+	session_start();
+	date_default_timezone_set("America/Bogota");
+	class MYPDF extends TCPDF {
+		public function Header() {
+			$linkbd=conectar_v7();
+			$linkbd -> set_charset("utf8");
+			$sqlr = "SELECT * FROM configbasica WHERE estado='S'";
+			$res = mysqli_query($linkbd,$sqlr);
+			while($row=mysqli_fetch_row($res)){
+				$nit=$row[0];
+				$rs=$row[1];
+			}
+			$this->Image('imagenes/escudo.jpg', 22, 12, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// 
+			$this->SetFont('helvetica','B',7);
+			$this->SetY(10);
+			$this->RoundedRect(10, 10, 199, 31, 2,'' );
+			$this->Cell(0.1);
+			$this->Cell(50,31,'','R',0,'L'); 
+			$this->SetY(10);
+			$this->SetX(58);
+			$this->SetFont('helvetica','B',12);
+			$this->Cell(142,15,"$rs",0,0,'C'); 
+			$this->SetY(16);
+			$this->SetX(58);
+			$this->SetFont('helvetica','B',11);
+			$this->Cell(142,10,"$nit",0,0,'C');
+			//*****************************************************************************************************************************
+			$this->SetFont('helvetica','B',14);
+			$this->SetY(10);
+			$this->Cell(50.1);
+			$this->Cell(149,31,'',0,1,'C'); 
+			$this->SetY(8);
+			$this->Cell(50.1);
+			//************************************
+			$this->SetFont('helvetica','B',10);
+			$this->SetY(27);
+			$this->Cell(161.1);
+			$this->Cell(37.8,14,'','TL',0,'L');
+			$this->SetY(27.5);
+			$this->Cell(162);
+			$this->Cell(35,5,'Número: '.$_POST['numpredial'],0,0,'C');
+			$this->SetY(31.5);
+			$this->Cell(162);
+			$this->Cell(35,5,'Fecha Expedición',0,0,'C');
+			$this->SetY(35.5);
+			$this->Cell(162);
+			$this->Cell(35,5,$_POST['fecha'],0,0,'C');
+			$ncc=buscacentro($_POST['cc']);
+			if($ncc=='')
+			$ncc='TODOS';
+			if($_POST['recibo'] =='' || $_POST['recibo'] == 0){
+				$this->SetY(27);
+				$this->Cell(50.2);
+				$this->SetFont('helvetica','B',12);
+				$this->Cell(111,7,'PAZ Y SALVO','T',0,'C'); 
+				$this->SetY(34);
+				$this->Cell(50.2);
+				$this->SetFont('helvetica','B',10);
+				$this->multiCell(111,5,'Cod Catastral: '.$_POST['codcat'],0,'C');
+			}else{
+				$this->SetY(27);
+				$this->Cell(50.2);
+				$this->Cell(111,5,'PAZ Y SALVO','T',0,'C'); 
+				$this->SetY(31.5);
+				$this->Cell(50.2);
+				$this->multiCell(111,5,'Cod Catastral: '.$_POST['codcat'],0,'C');
+				$this->SetY(35.5);
+				$this->Cell(50.2);
+				$this->multiCell(111,5,'Recibo de Caja No: '.$_POST['recibo'],0,'C');
+			}
+		}
+		public function Footer() {
+			$linkbd=conectar_v7();
+			$linkbd -> set_charset("utf8");
+			$sqlr="SELECT lema FROM interfaz01";
+			$resp=mysqli_query($linkbd,$sqlr);
+			$row=mysqli_fetch_row($resp);
+			$lema = $row[0];
+			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
+			$resp=mysqli_query($linkbd,$sqlr);
+			while($row=mysqli_fetch_row($resp))
+			{
+				$direcc = strtoupper($row[0]);
+				$telefonos = $row[1];
+				$dirweb = strtoupper($row[3]);
+				$coemail = strtoupper($row[2]);
+			}
+			if($direcc!=''){$vardirec="Dirección: $direcc, ";}
+			else {$vardirec="";}
+			if($telefonos!=''){$vartelef="Telefonos: $telefonos";}
+			else{$vartelef="";}
+			if($dirweb!=''){$varemail="Email: $dirweb, ";}
+			else {$varemail="";}
+			if($coemail!=''){$varpagiw="Pagina Web: $coemail";}
+			else{$varpagiw="";}
+			$this->SetFont('helvetica', 'I', 8);
+			$txt = <<<EOD
+$vardirec $vartelef
+$varemail $varpagiw
+EOD;
+			$this->SetFont('helvetica', 'I', 9);
+			$this->Cell(195,5,$lema,0,1,'C'); 
+			$this->SetFont('helvetica', 'I', 8);
+			$this->Write(0, $txt, '', 0, 'C', true, 0, false, false, 0);
+			$this->Cell(0, 10, 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
+		}
+	}
 	
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	$sqlr = "SELECT * FROM configbasica WHERE estado='S'";
+	$res=mysqli_query($linkbd,$sqlr);
+	while($row=mysqli_fetch_row($res)){
+		$nit=$row[0];
+		$rs=$row[1];
+	}
+	$pdf = new MYPDF('P','mm','Letter', true, 'UTF-8', false);
+	$pdf->SetMargins(10, 101, 10);// set margins
+	$pdf->SetHeaderMargin(101);// set margins
+	$pdf->SetFooterMargin(20);// set margins
+	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
+	$pdf->AddPage();
 
+	$sqlr = "SELECT id_cargo, id_comprobante FROM pptofirmas TB1, pptotipo_comprobante TB2 WHERE TB1.id_comprobante = TB2.id_tipo AND TB2.tipo = 'P01' AND TB1.vigencia = '".$_POST['vigencia']."'";
+	$res = mysqli_query($linkbd,$sqlr);
+	while($row = mysqli_fetch_assoc($res)){
+		if($row["id_cargo"]=='0'){
+			$_POST['ppto'][]=buscatercero($_POST['tercero']);
+			$_POST['nomcargo'][]='BENEFICIARIO';
+		}else{
+			$sqlr1="select cedulanit,(select nombrecargo from planaccargos where codcargo='".$row["id_cargo"]."') from planestructura_terceros where codcargo='".$row["id_cargo"]."' and estado='S'";
+			$res1=mysqli_query($linkbd,$sqlr1);
+			$row1=mysqli_fetch_row($res1);
+			$_POST['ppto'][]=buscar_empleado($row1[0]);
+			$_POST['nomcargo'][]=$row1[1];
+		}
+	}
 	
-    //*****************************************************************************************************************************
-	$this->SetFont('Arial','B',14);
-	$this->SetY(10);
-    $this->Cell(50.1);
-    $this->Cell(149,31,'',0,1,'C'); 
-
-
-	$this->SetY(8);
-    $this->Cell(50.1);
-    $this->Cell(149,20,'PAZ Y SALVO',0,0,'C'); 
-	//************************************
-    $this->SetFont('Arial','B',10);
-	
-	$this->SetY(27);
-	$this->Cell(50.2);
-	$this->multiCell(110.7,7,'Fecha Expedicion: '.$_POST['fecha'].' - Cod Catastral: '.$_POST['codcat'],'T','L');
-	$this->Cell(50.2);
-	$this->multiCell(110.7,7,'Recibo de Caja No: '.$_POST['recibo'],'','L');
-	$this->SetY(27);
-    $this->Cell(161.1);
-	$this->Cell(37.8,14,'','TL',0,'L');
-	
-	$this->SetY(28.5);
-    $this->Cell(161);
-	$this->Cell(38,5,'NUMERO','B',0,'C');
-	
-	$this->SetY(34.5);
-    $this->Cell(161);
-	$this->Cell(38,5,''.$_POST['numpredial'],'0',0,'C');
-	
-	//$this->SetY(35.5);
-    //$this->Cell(162);
-	//$this->Cell(35,5,'FECHA: '.$_POST[fecha],0,0,'L');
-
-	$this->SetY(27);
-	$this->Cell(50.2);
-
-	$this->MultiCell(105.7,4,'',0,'L');		
-	
-
-	
-//********************************************************************************************************************************
-//	$this->line(10.1,42,209,42);
-//	$this->RoundedRect(10,42.7, 199, 4, 1.2,'' );
-	$this->SetFont('times','B',10);
-//	$this->SetY(42.5);
- //   $this->Cell(0.1);
-//	$this->Cell(199,5,'IDENTIFICACION DEL PREDIO',0,1,'C');
-    
-	
-			
-			
-	//		$this->SetY(48);
-     //   	$this->Cell(101);
-///			$this->Cell(36,5,'DETALLE',0,1,'C');
-//			$this->SetY(48);
-//        	$this->Cell(96.5);
-//			$this->Cell(5,5,'C.C.',0,1,'C');
-//			$this->SetY(48);
- //       	$this->Cell(137);
-			
-//			$this->Cell(31,5,'DEBITO',0,1,'C');
-//			$this->SetY(48);
- //       	$this->Cell(168);
-//			$this->Cell(31,5,'CREDITO',0,1,'C');
-			//$this->line(10.1,49,209,49);
-				$this->ln(2);
-			
-//************************	***********************************************************************************************************
-}
-//Pie de p�gina
-function Footer()
-{
-
-
-    $this->SetY(-15);
-	$this->SetFont('Arial','I',10);
-	$this->Cell(0,10,'Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb} 
-	
-}
-}
-
-$linkbd=conectar_v7();
-$sqlr="select *from configbasica where estado='S'";
-//echo $sqlr;
-$res=mysqli_query($linkbd,$sqlr);
-while($row=mysqli_fetch_row($res))
- {
-  $nit=$row[0];
-  $rs=$row[1];
-//  $mnpio=$row[1];
- }
- /* $rs="Municipio de Cubarral";
- $nit="892000812-0";
- $nalca="RIVERA RINCON JAIRO ";*/
-//Creaci�n del objeto de la clase heredada
-//$pdf=new PDF('P','mm',array(210,140));
-$pdf=new PDF('P','mm','Letter'); 
-$pdf->AliasNbPages();
-$pdf->AddPage();
-
-$pdf->SetFont('Times','',10);
-
-
-$pdf->SetAutoPageBreak(true,20);
-	$pdf->SetFont('times','B',14);
+	$pdf->SetFont('helvetica','B',14);
 	$pdf->SetY(43.7);
 	$pdf->ln(18);
     $pdf->Cell(20);
-	$pdf->Cell(150,4,'EL TESORERO(A) DEL '.strtoupper($rs),'',1,'C'); 
-		$pdf->ln(14);
-	$pdf->SetFont('times','',12);	
+	if(detectaGenero($_POST['nomcargo'][0]) == "Mas"){
+		$pdf->Cell(150,4,"EL ".$_POST['nomcargo'][0]." DEL ".strtoupper($rs).' CERTIFICA','',1,'C'); 
+	}else{
+		$pdf->Cell(150,4,"LA ".$_POST['nomcargo'][0]." DEL ".strtoupper($rs).' CERTIFICA','',1,'C'); 
+	}
+
+	$pdf->ln(14);
+	$pdf->SetFont('helvetica','',12);	
 	$otros="";
 	if($_POST['tot']>'001')
 	$otros=" y OTROS ";
-$texto=utf8_decode("Que el Predio No. ").$_POST['codcat'].utf8_decode(" Inscrito en el Listado de Catastro para este Municipio a nombre de ").$_POST['ntercero'].utf8_decode(" CC/NIT ").$_POST['tercero'].$otros.utf8_decode(" Denominado ").$_POST['direccion'].utf8_decode(" con una Extension de ").$_POST['ha'].utf8_decode(" Hectareas, ").$_POST['mt2'].utf8_decode(" Metros y ").$_POST['areac'].utf8_decode(" AC. Avaluo de $").$_POST['avaluo'].utf8_decode(" Se halla a PAZ Y SALVO con el Tesoro Municipal, Por concepto de IMPUESTO PREDIAL hasta el Treinta y Uno (31) de Diciembre de ").substr($_POST['fecha'],6,4).utf8_decode(". No se genera cobro por valorización");
-	$pdf->MultiCell(0,4,$texto,0,'J');
+
+	$texto="Que, el predio identificado con numero de cedula catastral ".$_POST['codcat']." , inscrito en el listado de castrato para este municipio, a nombre de ".$_POST['ntercero']."  con numero de documento ".$_POST['tercero'].$otros." Denominado ".$_POST['direccion']." con una Extension de ".$_POST['ha']." Hectareas, ".$_POST['mt2']." Metros y ".$_POST['areac']." AC. Avaluo de $".$_POST['avaluo']." Se halla a PAZ Y SALVO con el Tesoro Municipal, Por concepto de IMPUESTO PREDIAL hasta el Treinta y Uno (31) de Diciembre de ".substr($_POST['fecha'],6,4).". no se genera cobro por valorizacion para la vigencia actual ni vigencias anteriores
+	";
+	
+	$pdf->MultiCell(0,4,$texto,0,'L',0,1,'','',true,2,false,true,0,'M',false);
 	$pdf->ln(10);
 	if($_POST['destino']!='')
 	{
-		$texto=utf8_decode("Valido para: ".$_POST['destino']);
-		$pdf->MultiCell(0,4,$texto,0,'J');
+		$texto= "Valido para: ".$_POST['destino'];
+		$pdf->MultiCell(0,4,$texto,0,'L');
 	}
 	$pdf->ln(6);
 
@@ -179,57 +178,34 @@ $texto=utf8_decode("Que el Predio No. ").$_POST['codcat'].utf8_decode(" Inscrito
 	{
 		if ($row1[2]>=002) {
 			if ($nota) {
-				$texto=$texto.utf8_decode("Nota: El predio No. ").$_POST['codcat'].utf8_decode(" tiene ").($row1[2]+0).utf8_decode(" propietarios: ").$row1[6].utf8_decode(' identificado con el documento ').$row1[5];
+				$texto = $texto."Nota: El predio No. ".$_POST['codcat']." tiene ".($row1[2]+0)." propietarios: ".$row1[6].' identificado con el documento '.$row1[5];
 				$nota=false;
 			}else{
-				$texto=$texto.', '.$row1[6].utf8_decode(' identificado con el documento ').$row1[5].".";
+				$texto=$texto.', '.$row1[6].' identificado con el documento '.$row1[5].".";
 			}
 
 		}
 	}
-	$pdf->SetFont('Arial','I',9);
-	$pdf->MultiCell(0,4,$texto,0,'J');
+	$pdf->SetFont('helvetica','I',11);
+	//$pdf->MultiCell(0,4,$texto,0,'J');
+	$pdf->MultiCell(0,4,$texto,0,'L',0,1,'','',true,2,false,true,0,'M',false);
 	$pdf->SetFont('times','',12);	
 	$pdf->ln(6);
 				
-	
-
-	$pdf->ln(6);
 	$meses=array("","Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre");
 	$mm=substr($_POST['fecha'],3,2)*1;
-	$texto=utf8_decode("Se Expide, a los ").substr($_POST['fecha'],0,2).utf8_decode(" dias del Mes de ").$meses[$mm].utf8_decode(" de ").substr($_POST['fecha'],6,4);
-	$pdf->MultiCell(0,4,$texto,0,'J');
+	$texto="Se Expide, a los ".substr($_POST['fecha'],0,2)." dias del Mes de ".$meses[$mm]." de ".substr($_POST['fecha'],6,4);
+	$pdf->MultiCell(0,4,$texto,0,'L');
 	
-	
-$sqlr="select id_cargo,id_comprobante from pptofirmas TB1,pptotipo_comprobante TB2 where TB1.id_comprobante=TB2.id_tipo and TB2.tipo='P01' and TB1.vigencia='".$_POST['vigencia']."'";
-$res=mysqli_query($linkbd,$sqlr);
-while($row=mysqli_fetch_assoc($res))
-{
-	if($row["id_cargo"]=='0')
-	{
-		$_POST['ppto'][]=utf8_decode(buscatercero($_POST['tercero']));
-		$_POST['nomcargo'][]='BENEFICIARIO';
+	for($x=0;$x<count($_POST['ppto']);$x++){
+		$pdf->ln(25);
+		$v=$pdf->gety();
+		$pdf->setFont('helvetica','B',10);
+		$pdf->Line(50,$v,160,$v);
+		$pdf->Cell(190,6,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
+		$pdf->Cell(190,6,''.$_POST['nomcargo'][$x],0,0,'C',false,0,0,false,'T','C');
+		$pdf->SetFont('helvetica','',7);
 	}
-	else
-	{
-		$sqlr1="select cedulanit,(select nombrecargo from planaccargos where codcargo='".$row["id_cargo"]."') from planestructura_terceros where codcargo='".$row["id_cargo"]."' and estado='S'";
-		$res1=mysqli_query($linkbd,$sqlr1);
-		$row1=mysqli_fetch_row($res1);
-		$_POST['ppto'][]=buscar_empleado($row1[0]);
-		$_POST['nomcargo'][]=$row1[1];
-	}
-	
-}
-for($x=0;$x<count($_POST['ppto']);$x++)
-{
-	$pdf->ln(25);
-	$v=$pdf->gety();
-	$pdf->setFont('times','B',10);
-	$pdf->Line(50,$v,160,$v);
-	$pdf->Cell(190,6,''.utf8_decode($_POST['ppto'][$x]),0,1,'C',false,0,0,false,'T','C');
-	$pdf->Cell(190,6,''.utf8_decode($_POST['nomcargo'][$x]),0,0,'C',false,0,0,false,'T','C');
-	$pdf->SetFont('helvetica','',7);
-}
 
 $pdf->Output();
 ?>

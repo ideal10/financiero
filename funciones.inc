@@ -6120,4 +6120,14 @@
 
         return $saldo;
     }
+	function detectaGenero($nombre) {
+		$genero = "Mas";
+		$excepcionesMas = array('Borja',);
+		$excepcionesFem = array('Rocio','Isabel');
+		$letra = substr($nombre, -1);
+		if ((($letra == 'a' || $letra == 'A') || in_array($nombre, $excepcionesFem)) && !in_array($nombre, $excepcionesMas)) {
+			$genero = "Fem";
+		}
+		return $genero;
+	}
 ?>
