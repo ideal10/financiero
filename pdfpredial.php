@@ -280,9 +280,40 @@
 	$pdf->Cell(25,4,'VALOR',0,0,'C');
 	$pdf->SetY(136);
 	$pdf->SetX(160);
-	$pdf->SetFont('dejavusans','',7);
-	$pdf->Cell(15,4,$_POST['fecha'],0,0,'C');
-	$pdf->Cell(25,4,number_format($_POST['totliquida'],2,',','.'),0,0,'R');
+
+	$var = count($_POST['dvigencias']);
+
+	if ($var != 1) {
+		$pdf->SetFont('dejavusans','',7);
+		$pdf->Cell(15,4,$_POST['fecha'],0,0,'C');
+		$pdf->Cell(25,4,number_format($_POST['totliquida'],2,',','.'),0,0,'R');
+	}
+	else {
+		$vigencia = $_POST['vigencia'];
+
+		$sqlFecha = "SELECT DATE_FORMAT(fechafin1,'%d/%m/%Y'), DATE_FORMAT(fechafin2,'%d/%m/%Y'),DATE_FORMAT(fechafin3,'%d/%m/%Y') FROM tesodescuentoincentivo WHERE vigencia = '$vigencia'";
+		$rowFecha = mysqli_fetch_row(mysqli_query($linkbd, $sqlFecha));
+
+		$fecha = "";
+
+		if ($_POST['fecha'] <= $rowFecha[0] ) {
+			$fecha = $rowFecha[0];
+		}
+		else if ($_POST['fecha'] <= $rowFecha[1]) {
+			$fecha = $rowFecha[1];
+		}
+		else if ($_POST['fecha'] <= $rowFecha[2]) {
+			$fecha = $rowFecha[2];
+		}
+		else {
+			$fecha = $_POST['fecha'];
+		}
+
+		$pdf->SetFont('dejavusans','',7);
+		$pdf->Cell(15,4,$fecha,0,0,'C');
+		$pdf->Cell(25,4,number_format($_POST['totliquida'],2,',','.'),0,0,'R');
+	}
+	
 
 	$pdf->SetY(132);
 	$pdf->SetX(135);
