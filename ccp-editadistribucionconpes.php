@@ -371,15 +371,18 @@
 		  					<?php
 		  				}
 		  				$_POST['totalc']=0;
-						for ($x=0;$x<count($_POST['dcoding']);$x++)
-						{		 
-							echo "<tr><td class='saludo1'><input name='dmovs[]' value='".$_POST['dmovs'][$x]."' type='text' size='4' readonly></td><td class='saludo1'><input name='dcoding[]' value='".$_POST['dcoding'][$x]."' type='text' size='4' readonly><input name='dncoding[]' value='".$_POST['dncoding'][$x]."' type='text' size='90' readonly></td><td class='saludo1'><input name='dterceros[]' value='".$_POST['dterceros'][$x]."' type='text' size='10' readonly><input name='dnterceros[]' value='".$_POST['dnterceros'][$x]."' type='text' size='30' readonly></td><td class='saludo1'><input name='dccs[]' value='".$_POST['dccs'][$x]."' type='text' size='4' readonly></td><td class='saludo1'><input name='dvalores[]' value='".$_POST['dvalores'][$x]."' type='text' size='15' readonly></td><td class='saludo1'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
-							$_POST['totalc']=$_POST['totalc']+$_POST['dvalores'][$x];
-							$_POST['totalcf']=number_format($_POST['totalc'],2);
-		 				}
-						$resultado = convertir($_POST['totalc']);
-						$_POST['letras']=$resultado." Pesos";
-		 				echo "<tr><td></td><td></td><td></td><td class='saludo2'>Total</td><td class='saludo1'><input name='totalcf' type='text' value='$_POST[totalcf]' readonly ><input name='totalc' type='hidden' value='$_POST[totalc]'></td></tr><tr><td class='saludo1'>Son:</td><td colspan='5' ><input name='letras' type='text' value='$_POST[letras]' size='90'></td></tr>";
+						if(isset($_POST['dcoding'])){
+							for ($x=0;$x<count($_POST['dcoding']);$x++)
+							{		 
+								echo "<tr><td class='saludo1'><input name='dmovs[]' value='".$_POST['dmovs'][$x]."' type='text' size='4' readonly></td><td class='saludo1'><input name='dcoding[]' value='".$_POST['dcoding'][$x]."' type='text' size='4' readonly><input name='dncoding[]' value='".$_POST['dncoding'][$x]."' type='text' size='90' readonly></td><td class='saludo1'><input name='dterceros[]' value='".$_POST['dterceros'][$x]."' type='text' size='10' readonly><input name='dnterceros[]' value='".$_POST['dnterceros'][$x]."' type='text' size='30' readonly></td><td class='saludo1'><input name='dccs[]' value='".$_POST['dccs'][$x]."' type='text' size='4' readonly></td><td class='saludo1'><input name='dvalores[]' value='".$_POST['dvalores'][$x]."' type='text' size='15' readonly></td><td class='saludo1'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
+								$_POST['totalc']=$_POST['totalc']+$_POST['dvalores'][$x];
+								$_POST['totalcf']=number_format($_POST['totalc'],2);
+							}
+						
+							$resultado = convertir($_POST['totalc']);
+							$_POST['letras']=$resultado." Pesos";
+							echo "<tr><td></td><td></td><td></td><td class='saludo2'>Total</td><td class='saludo1'><input name='totalcf' type='text' value='$_POST[totalcf]' readonly ><input name='totalc' type='hidden' value='$_POST[totalc]'></td></tr><tr><td class='saludo1'>Son:</td><td colspan='5' ><input name='letras' type='text' value='$_POST[letras]' size='90'></td></tr>";
+						}
 						?> 
 	   				</table>       
        			</div>
@@ -426,59 +429,61 @@
 							mysqli_query($linkbd, $sqlr);
 							//	echo $sqlr;
 							//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-							for($x=0;$x<count($_POST['dcoding']);$x++)
-							{
-								//***** BUSQUEDA INGRESO ********
-								$sqlri="Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' and vigencia=$vigusu";
-								$resi=mysqli_query($linkbd, $sqlri);
-								//	echo "$sqlri <br>";	    
-								while($rowi=mysqli_fetch_row($resi))
+							if(isset($_POST['dcoding'])){
+								for($x=0;$x<count($_POST['dcoding']);$x++)
 								{
-									//**** busqueda concepto contable*****
-									$sq="select fechainicial from conceptoscontables_det where codigo=".$rowi[2]." and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
-									$re=mysqli_query($linkbd, $sq);
-									while($ro=mysqli_fetch_assoc($re))
+									//***** BUSQUEDA INGRESO ********
+									$sqlri="Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' and vigencia=$vigusu";
+									$resi=mysqli_query($linkbd, $sqlri);
+									//	echo "$sqlri <br>";	    
+									while($rowi=mysqli_fetch_row($resi))
 									{
-										$_POST['fechacausa']=$ro["fechainicial"];
-									}
-									$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=".$rowi[2]." and tipo='C' and fechainicial='".$_POST['fechacausa']."'";
-									$resc=mysqli_query($linkbd, $sqlrc);	  
-									//	echo "con: $sqlrc <br>";	      
-									while($rowc=mysqli_fetch_row($resc))
-									{
-										if($_POST['dmovs'][$x]=='A')
+										//**** busqueda concepto contable*****
+										$sq="select fechainicial from conceptoscontables_det where codigo=".$rowi[2]." and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+										$re=mysqli_query($linkbd, $sq);
+										while($ro=mysqli_fetch_assoc($re))
 										{
-											$porce=$rowi[5];
-											if($rowc[6]=='S')
-											{				 
-												$valordeb=$_POST['dvalores'][$x]*($porce/100);
-												$valorcred=0;
-											}
-											else
-											{
-												$valorcred=$_POST['dvalores'][$x]*($porce/100);
-												$valordeb=0;				   
-											}
-											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) values ('24 $consec','".$rowc[4]."','".$_POST['dterceros'][$x]."','".$_POST['dccs'][$x]."','CONPES ".$_POST['dncoding'][$x]."','',".str_replace(",",".",$valordeb).",".str_replace(",",".",$valorcred).",'1','".$vigusu."')";
-											mysqli_query($linkbd, $sqlr);
-											//echo "Conc: $sqlr <br>";
+											$_POST['fechacausa']=$ro["fechainicial"];
 										}
-										if($_POST['dmovs'][$x]=='D')
+										$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=".$rowi[2]." and tipo='C' and fechainicial='".$_POST['fechacausa']."'";
+										$resc=mysqli_query($linkbd, $sqlrc);	  
+										//	echo "con: $sqlrc <br>";	      
+										while($rowc=mysqli_fetch_row($resc))
 										{
-											$porce=$rowi[5];
-											if($rowc[7]=='S')
+											if($_POST['dmovs'][$x]=='A')
 											{
-												$valordeb=$_POST['dvalores'][$x]*($porce/100);
-												$valorcred=0;
+												$porce=$rowi[5];
+												if($rowc[6]=='S')
+												{				 
+													$valordeb=$_POST['dvalores'][$x]*($porce/100);
+													$valorcred=0;
+												}
+												else
+												{
+													$valorcred=$_POST['dvalores'][$x]*($porce/100);
+													$valordeb=0;				   
+												}
+												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) values ('24 $consec','".$rowc[4]."','".$_POST['dterceros'][$x]."','".$_POST['dccs'][$x]."','CONPES ".$_POST['dncoding'][$x]."','',".str_replace(",",".",$valordeb).",".str_replace(",",".",$valorcred).",'1','".$vigusu."')";
+												mysqli_query($linkbd, $sqlr);
+												//echo "Conc: $sqlr <br>";
 											}
-											else
+											if($_POST['dmovs'][$x]=='D')
 											{
-												$valorcred=$_POST['dvalores'][$x]*($porce/100);
-												$valordeb=0;				   
+												$porce=$rowi[5];
+												if($rowc[7]=='S')
+												{
+													$valordeb=$_POST['dvalores'][$x]*($porce/100);
+													$valorcred=0;
+												}
+												else
+												{
+													$valorcred=$_POST['dvalores'][$x]*($porce/100);
+													$valordeb=0;				   
+												}
+												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) values ('24 $consec','".$rowc[4]."','".$_POST['dterceros'][$x]."','".$_POST['dccs'][$x]."','CONPES ".$_POST['dncoding'][$x]."','',".str_replace(",",".",$valordeb).",".str_replace(",",".",$valorcred).",'1','".$vigusu."')";
+												mysqli_query($linkbd, $sqlr);
+												//echo "Conc: $sqlr <br>";
 											}
-											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) values ('24 $consec','".$rowc[4]."','".$_POST['dterceros'][$x]."','".$_POST['dccs'][$x]."','CONPES ".$_POST['dncoding'][$x]."','',".str_replace(",",".",$valordeb).",".str_replace(",",".",$valorcred).",'1','".$vigusu."')";
-											mysqli_query($linkbd, $sqlr);
-											//echo "Conc: $sqlr <br>";
 										}
 									}
 								}
