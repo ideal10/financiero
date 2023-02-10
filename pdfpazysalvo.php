@@ -145,7 +145,8 @@ EOD;
 	$pdf->ln(18);
     $pdf->Cell(20);
 	if(detectaGenero($_POST['nomcargo'][0]) == "Mas"){
-		$pdf->Cell(150,4,"EL ".$_POST['nomcargo'][0]." DEL ".strtoupper($rs).' CERTIFICA','',1,'C'); 
+		$pdf->Cell(150,4,"EL ".$_POST['nomcargo'][0]." DEL ".strtoupper($rs).' CERTIFICA','',1,'C');
+		//$pdf->MultiCell(0,4,$texto,0,'L',0,1,'','',true,2,false,true,0,'M',false);
 	}else{
 		$pdf->Cell(150,4,"LA ".$_POST['nomcargo'][0]." DEL ".strtoupper($rs).' CERTIFICA','',1,'C'); 
 	}
@@ -168,9 +169,7 @@ EOD;
 	}
 	$pdf->ln(6);
 
-	$sql1="select *from tesopredios where cedulacatastral='$_POST[codcat]'";
-	//echo $sql1;
-	//$pdf->MultiCell(0,4,$sql1,0,'J');
+	$sql1="SELECT * FROM tesopredios WHERE cedulacatastral='$_POST[codcat]'";
 	$res1=mysqli_query($linkbd,$sql1);
 	$nota=true;
 	$texto='';
