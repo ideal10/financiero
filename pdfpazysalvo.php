@@ -146,7 +146,6 @@ EOD;
     $pdf->Cell(20);
 	if(detectaGenero($_POST['nomcargo'][0]) == "Mas"){
 		$pdf->Cell(150,4,"EL ".$_POST['nomcargo'][0]." DEL ".strtoupper($rs).' CERTIFICA','',1,'C');
-		//$pdf->MultiCell(0,4,$texto,0,'L',0,1,'','',true,2,false,true,0,'M',false);
 	}else{
 		$pdf->Cell(150,4,"LA ".$_POST['nomcargo'][0]." DEL ".strtoupper($rs).' CERTIFICA','',1,'C'); 
 	}
@@ -160,7 +159,7 @@ EOD;
 	$texto="Que, el predio identificado con numero de cedula catastral ".$_POST['codcat']." , inscrito en el listado de castrato para este municipio, a nombre de ".$_POST['ntercero']."  con numero de documento ".$_POST['tercero'].$otros." Denominado ".$_POST['direccion']." con una Extension de ".$_POST['ha']." Hectareas, ".$_POST['mt2']." Metros y ".$_POST['areac']." AC. Avaluo de $".$_POST['avaluo']." Se halla a PAZ Y SALVO con el Tesoro Municipal, Por concepto de IMPUESTO PREDIAL hasta el Treinta y Uno (31) de Diciembre de ".substr($_POST['fecha'],6,4).". no se genera cobro por valorizacion para la vigencia actual ni vigencias anteriores
 	";
 	
-	$pdf->MultiCell(0,4,$texto,0,'L',0,1,'','',true,2,false,true,0,'M',false);
+	$pdf->MultiCell(0,4,$texto,0,'J',0,1,'','',true,1,false,true,0,'M',false);
 	$pdf->ln(10);
 	if($_POST['destino']!='')
 	{
@@ -180,14 +179,13 @@ EOD;
 				$texto = $texto."Nota: El predio No. ".$_POST['codcat']." tiene ".($row1[2]+0)." propietarios: ".$row1[6].' identificado con el documento '.$row1[5];
 				$nota=false;
 			}else{
-				$texto=$texto.', '.$row1[6].' identificado con el documento '.$row1[5].".";
+				$texto = $texto.', '.$row1[6].' identificado con el documento '.$row1[5].".";
 			}
 
 		}
 	}
 	$pdf->SetFont('helvetica','I',11);
-	//$pdf->MultiCell(0,4,$texto,0,'J');
-	$pdf->MultiCell(0,4,$texto,0,'L',0,1,'','',true,2,false,true,0,'M',false);
+	$pdf->MultiCell(0,4,$texto,0,'J',0,1,'','',true,1,false,true,0,'M',false);
 	$pdf->SetFont('times','',12);	
 	$pdf->ln(6);
 				
