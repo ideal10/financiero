@@ -12,14 +12,15 @@ class PDF extends FPDF
 //Cabecera de página
 function Header()
 {	
-if ($_POST[estadoc]=='ANULADO'){
+if ($_POST['estadoc']=='ANULADO'){
 		    $this->Image('imagenes/anulado.jpg',30,15,150,80);
 	}
-$linkbd=conectar_bd();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 $sqlr="select *from configbasica where estado='S'";
 //echo $sqlr;
-$res=mysql_query($sqlr,$linkbd);
-while($row=mysql_fetch_row($res))
+$res=mysqli_query($linkbd, $sqlr);
+while($row=mysqli_fetch_row($res))
  {
   $nit=$row[0];
   $rs=$row[1];
@@ -58,7 +59,7 @@ while($row=mysql_fetch_row($res))
 	//$this->Cell(35,5,'NUMERO : '.$_POST[numero],0,0,'L');
 	$this->SetY(31.5);
     $this->Cell(162);
-	$this->Cell(35,5,'VIGENCIA F.: '.$_POST[vigencias],0,0,'L');
+	$this->Cell(35,5,'VIGENCIA F.: '.$_POST['vigencias'],0,0,'L');
 	$this->SetY(35.5);
     $this->Cell(162);
 	$this->Cell(35,5,'FECHA: '.date('Y-m-d'),0,0,'L');
@@ -71,11 +72,11 @@ while($row=mysql_fetch_row($res))
 	$this->SetY(60);
 	$this->SetFont('times','',10);
 	$this->cell(0.1);
-	if($_POST[fecha1]!="" && $_POST[fecha2]!="")
+	if($_POST['fecha1']!="" && $_POST['fecha2']!="")
 		{
 		 $cond=" y entre el periodo de $_POST[fecha1] al $_POST[fecha2], ";
 		}
-	$this->MultiCell(199,4,utf8_decode('Durante el año gravable de '.$_POST[vigencias].' '.$cond.' practicó en el '.$rs.', Retención en la Fuente al Proveedor '.$_POST[ntercero].' con Nit/Cc '.$_POST[tercero].' '),0,'J');
+	$this->MultiCell(199,4,utf8_decode('Durante el año gravable de '.$_POST['vigencias'].' '.$cond.' practicó en el '.$rs.', Retención en la Fuente al Proveedor '.$_POST['ntercero'].' con Nit/Cc '.$_POST['tercero'].' '),0,'J');
 	$this->ln(4);
 	$this->line(10,75,209,75);
 //********************************************************************************************************************************
@@ -113,29 +114,30 @@ $pdf->SetFont('Times','',10);
 $pdf->SetAutoPageBreak(true,20);
 $pdf->SetY(81);   
 $con=0;
-$linkbd=conectar_bd();
+$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 $sqlr="select *from configbasica where estado='S'";
 //echo $sqlr;
-$res=mysql_query($sqlr,$linkbd);
-while($row=mysql_fetch_row($res))
+$res=mysqli_query($linkbd, $sqlr);
+while($row=mysqli_fetch_row($res))
  {
   $nit=$row[0];
   $rs=$row[1];
  }
-while ($con<count($_POST[valores]))
+while ($con<count($_POST['valores']))
 {	if ($con%2==0)
 	{$pdf->SetFillColor(245,245,245);
 	}
     else
 	{$pdf->SetFillColor(255,255,255);
 	}
-	$pdf->Cell(24,4,''.$_POST[codigo][$con],0,0,'C',0);
-    $pdf->Cell(95,4,substr(''.$_POST[nombres][$con],0,50),0,0,'L',0);
-    $pdf->Cell(40,4,$_POST[valoresret][$con],0,0,'R',0);
-    $pdf->Cell(40,4,''.number_format($_POST[valores][$con],2),0,0,'R',0);
+	$pdf->Cell(24,4,''.$_POST['codigo'][$con],0,0,'C',0);
+    $pdf->Cell(95,4,substr(''.$_POST['nombres'][$con],0,50),0,0,'L',0);
+    $pdf->Cell(40,4,$_POST['valoresret'][$con],0,0,'R',0);
+    $pdf->Cell(40,4,''.number_format($_POST['valores'][$con],2),0,0,'R',0);
 	$pdf->ln(4);	
 	$con=$con+1;
-	$total+=$_POST[valores][$con];
+	$total+=$_POST['valores'][$con];
 }
 	$pdf->SetFont('arial','',10);
 	$pdf->ln(4);
@@ -153,7 +155,7 @@ while ($con<count($_POST[valores]))
 	$pdf->MultiCell(199,4,utf8_decode('Dicha retención fue consignada oportunamente a nombre de La Administración de Impuestos Nacionales en el '.$rs),0,'J');
 	$pdf->ln(4);
 //	$pdf->cell(10);
-	$pdf->MultiCell(199,4,utf8_decode('Señor (a) recuerde que Ud. Puede estar obligado a declarar renta por el año gravable de '.$_POST[vigencias].'.'),0,'J');
+	$pdf->MultiCell(199,4,utf8_decode('Señor (a) recuerde que Ud. Puede estar obligado a declarar renta por el año gravable de '.$_POST['vigencias'].'.'),0,'J');
 	$pdf->ln(4);
 //	$pdf->cell(10);
 	$pdf->MultiCell(199,4,utf8_decode('Para mayor información lo invitamos a que consulte la página en internet (www.dian.gov.co) o acerquese a la Administración más cercana a su domicilio'),0,'J');
