@@ -1,20 +1,26 @@
-<?php //V 1000 12/12/16 ?> 
-<!--V 1.0 24/02/2015-->
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
 	require "comun.inc";
 	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
@@ -45,7 +51,6 @@
 				document.form2.submit(); 
 			}
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 	<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -98,7 +103,7 @@
 				</tr>";
 				$iter='saludo1a';
 				$iter2='saludo2';
-				if($_POST[oculto]==2)
+				if($_POST['oculto']==2)
 				{
 					$subio='';
 					if(is_uploaded_file($_FILES['archivotexto']['tmp_name']))
@@ -111,13 +116,12 @@
 							$subio=1;
 						}
 					}
-					$linkbd=conectar_bd();
 					//$contenido = fopen($fich,"r+"); 
 					//Borrar el balance de prueba anterior
 					if($archivo)
 					{
 						$sqlr="Delete from chipcuentas";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd, $sqlr);
 						$fich=$archivoF;
 						//echo "Archivo: $fich <br>";
 						$contenido = fopen($fich,"r+"); 
@@ -135,7 +139,7 @@
 							if($datos[0]!='' && true==is_numeric($cuentaSinPuntos) && $tama=='2' && strlen($cuentaSinPuntos)<=6)
 							{
 								$consulta = "INSERT INTO chipcuentas (cuenta,nombre) VALUES ('".trim($cuentaSinPuntos)."','".trim(ucfirst(strtolower($datos[1])))."')"; 
-								if (!mysql_query($consulta,$linkbd))
+								if (!mysqli_query($linkbd, $consulta))
 								{
 									$errores+=1;
 									echo "<tr class='$co'><td><img src='imagenes\alert.png'></td><td>".trim($cuentaSinPuntos)."</td><td>".trim(ucfirst(strtolower($datos[1])))."</td></tr>"; 
@@ -160,8 +164,8 @@
 				}
 				else{
 					$sql="select * from chipcuentas order by cuenta";
-					$res=mysql_query($sql, $linkbd);
-					while($row=mysql_fetch_array($res)){
+					$res=mysqli_query($linkbd, $sql);
+					while($row=mysqli_fetch_array($res)){
 						echo"<tr  class='$iter'>
 							<td style='width:5%;'></td>
 							<td style='width:15%;'>".$row[0]."</td>
