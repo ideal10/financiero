@@ -1834,7 +1834,8 @@
 						}break;
 						case 4: //EJECUCION DE GASTOS - RESERVAS
 						{
-							unset ($numerocuenta, $nombrecuenta, $secpresupuestal, $vigenciagasto, $programatico, $varbpin, $varcpc, $varfuentes, $situaciondondos, $politicapublica, $terceroschip, $compromisos, $obligaciones, $pagos, $tablasinfo, $varfuentes2, $varcpc2, $programatico2, $numero_rp);
+							//unset ($numerocuenta, $nombrecuenta, $secpresupuestal, $vigenciagasto, $programatico, $varbpin, $varcpc, $varfuentes, $situaciondondos, $politicapublica, $terceroschip, $compromisos, $obligaciones, $pagos, $tablasinfo, $varfuentes2, $varcpc2, $programatico2, $numero_rp);
+							$numerocuenta = $nombrecuenta = $secpresupuestal = $vigenciagasto = $programatico = $varbpin = $varcpc = $varfuentes = $situaciondondos = $politicapublica = $terceroschip = $compromisos = $obligaciones = $pagos = $tablasinfo = $varfuentes2 = $varcpc2 = $programatico2 = $numero_rp = '';
 							$numid = $c = $idtemporal = 0;
 							$namearch = "archivos/".$_SESSION['usuario']."informecgr".$fec.".csv";
 							$Descriptor1 = fopen($namearch, "w+");
@@ -1928,8 +1929,8 @@
 										$totalcx = mysqli_num_rows($resrp);
 										while($rowrp = mysqli_fetch_row($resrp)){
 											$cx++;
-											$numerocuenta[] = $rowcta[0];
-											$nombrecuenta[] = $rowcta[1];
+											$numerocuenta = $rowcta[0];
+											$nombrecuenta = $rowcta[1];
 											if($rowrp[10] != ''){
 												$uniejecuaux = $rowrp[10];
 											}
@@ -1939,70 +1940,70 @@
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti,$sqlunieje);
 											$rowunieje = mysqli_fetch_row($resunieje);
-											$secpresupuestal[] = $rowunieje[0];
+											$secpresupuestal = $rowunieje[0];
 											if($rowrp[9] == ''){
-												$vigenciagasto[] = 1;
+												$vigenciagasto = 1;
 											}
 											else{
-												$vigenciagasto[] = $rowrp[9];
+												$vigenciagasto = $rowrp[9];
 											}
 											if($rowrp[7] != '' && $rowrp[7] != null && $rowrp[7] != 0){
-												$programatico2[] = substr($rowrp[7],0,7);
+												$programatico2 = substr($rowrp[7],0,7);
 												$auxprogramatico = substr($rowrp[7],0,7);
 												if ($auxprogramatico != ''){
-													$programatico[] = $auxprogramatico;
+													$programatico = $auxprogramatico;
 												}
 												else{
-													$programatico[] = 'NO APLICA';
+													$programatico = 'NO APLICA';
 												}
 											}
 											else{
-												$programatico[] = 'NO APLICA';
-												$programatico2[] = 'NO APLICA';
+												$programatico = 'NO APLICA';
+												$programatico2 = 'NO APLICA';
 											}
 											if($rowrp[6]!=''){
-												$varbpin[] = $rowrp[6];
+												$varbpin = $rowrp[6];
 											}
-											else{$varbpin[] = 0;}
+											else{$varbpin = 0;}
 											if($rowrp[1] != '' && $rowrp[1] != null && $rowrp[1] != 0){
-												$varcpc2[] = $rowrp[1];
+												$varcpc2 = $rowrp[1];
 												$auxcpc = $rowrp[1];
 												if($auxcpc != ''){
-													$varcpc[] = $auxcpc;
+													$varcpc = $auxcpc;
 												}
 												else{
-													$varcpc[] = 'NO APLICA';
+													$varcpc = 'NO APLICA';
 												}
 											}
 											else{
-												$varcpc[] = 'NO APLICA';
-												$varcpc2[] = 'NO APLICA';
+												$varcpc = 'NO APLICA';
+												$varcpc2 = 'NO APLICA';
 											}
 											if($rowrp[2] != '' && $rowrp[2] != null && $rowrp[2] != 0){
-												$varfuentes2[] = $rowrp[2];
+												$varfuentes2 = $rowrp[2];
 												$auxfuente = $rowrp[2];
 												if($auxfuente != '' && $auxfuente != null){
-													$varfuentes[] = $auxfuente;
+													$varfuentes = $auxfuente;
 												}
 												else{
-													$varfuentes[] = 'NO APLICA';
+													$varfuentes = 'NO APLICA';
 												}
 											}
 											else{
-												$varfuentes[] = 'NO APLICA';
-												$varfuentes2[] = 'NO APLICA';
+												$varfuentes = 'NO APLICA';
+												$varfuentes2 = 'NO APLICA';
 											}
 											if($rowrp[4] == 'CSF'){
-												$situaciondondos[] = 'C';
+												$situaciondondos = 'C';
 											}
 											else{
-												$situaciondondos[] = 'S';
+												$situaciondondos = 'S';
 											}
 											if($rowrp[5]!=''){
-												$politicapublica[] = $rowrp[5];
+												$politicapublica = $rowrp[5];
 											}
 											else{
-												$politicapublica[] = 'NO APLICA';
+												$politicapublica = 'NO APLICA';
 											}
 											if($rowrp[11] != '' && $rowrp[11] != 0){
 												$terceroschip = $rowrp[11];
@@ -2011,16 +2012,21 @@
 												$terceroschip = 1;
 											}
 											if(substr($rowrp[8],0, 1) == '2'){
-												$compromisos[] = round($rowrp[3]);
+												$compromisos = round($rowrp[3]);
 											}
 											else{
-												$compromisos[] = -1 * round($rowrp[3]);
+												$compromisos = -1 * round($rowrp[3]);
 											}
-											$obligaciones[] = 0;
-											$pagos[] = 0;
-											$numero_rp[] = $rowrp[0];
-											$tablasinfo[] = "RP No: $rowrp[0] (Mov: $rowrp[8])";
+											$obligaciones = 0;
+											$pagos = 0;
+											$numero_rp = $rowrp[0];
+											$tablasinfo = "RP No: $rowrp[0] (Mov: $rowrp[8])";
 											$porcentaje2 = $cx * 100 / $totalcx;
+
+											$idtemporal++;
+											$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp')";
+											mysqli_query($linkbd,$sqltabla2);
+
 											echo"
 											<script>
 												progres2 = '".round($porcentaje2)."';
@@ -2051,8 +2057,8 @@
 										$totalcx = mysqli_num_rows($rescxp);
 										while($rowcxp = mysqli_fetch_row($rescxp)){
 											$cx++;
-											$numerocuenta[] = $rowcta[0];
-											$nombrecuenta[] = $rowcta[1];
+											$numerocuenta = $rowcta[0];
+											$nombrecuenta = $rowcta[1];
 											if($rowcxp[11] != ''){
 												$uniejecuaux = $rowcxp[11];
 											}
@@ -2062,72 +2068,72 @@
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti,$sqlunieje);
 											$rowunieje = mysqli_fetch_row($resunieje);
-											$secpresupuestal[] = $rowunieje[0];
+											$secpresupuestal = $rowunieje[0];
 											if($rowcxp[10] == ''){
-												$vigenciagasto[] = 1;
+												$vigenciagasto = 1;
 											}
 											else{
-												$vigenciagasto[] = $rowcxp[10];
+												$vigenciagasto = $rowcxp[10];
 											}
 											if($rowcxp[1] != '' && $rowcxp[1] != null && $rowcxp[1] != 0){
-												$programatico2[] = substr($rowcxp[1],0,7);
+												$programatico2 = substr($rowcxp[1],0,7);
 												$auxprogramatico = substr($rowcxp[1],0,7);
 												if ($auxprogramatico != ''){
-													$programatico[]= $auxprogramatico;
+													$programatico = $auxprogramatico;
 												}
 												else{
-													$programatico[] = 'NO APLICA';
+													$programatico = 'NO APLICA';
 												}
 											}
 											else{
-												$programatico[] = 'NO APLICA';
-												$programatico2[] = 'NO APLICA';
+												$programatico = 'NO APLICA';
+												$programatico2 = 'NO APLICA';
 											}
 											if($rowcxp[2] != ''){
-												$varbpin[] = $rowcxp[2];
+												$varbpin = $rowcxp[2];
 											}
 											else{
-												$varbpin[] = 0;
+												$varbpin = 0;
 											}
 											if($rowcxp[3] != '' && $rowcxp[3] != null && $rowcxp[3] != 0){
-												$varcpc2[] = $rowcxp[3];
+												$varcpc2 = $rowcxp[3];
 												$auxcpc = $rowcxp[3];
 												if($auxcpc != ''){
-													$varcpc[] = $auxcpc;
+													$varcpc = $auxcpc;
 												}
 												else{
-													$varcpc[] = 'NO APLICA';
+													$varcpc = 'NO APLICA';
 												}
 											}
 											else{
-												$varcpc[] = 'NO APLICA';
-												$varcpc2[] = 'NO APLICA';
+												$varcpc = 'NO APLICA';
+												$varcpc2 = 'NO APLICA';
 											}
 											if($rowcxp[4] != '' && $rowcxp[4] != null && $rowcxp[4] != 0){
-												$varfuentes2[] = $rowcxp[4];
+												$varfuentes2 = $rowcxp[4];
 												$auxfuente = $rowcxp[4];
 												if($auxfuente != '' && $auxfuente != null){
-													$varfuentes[] = $auxfuente;
+													$varfuentes = $auxfuente;
 												}
 												else{
-													$varfuentes[] = 'NO APLICA';
+													$varfuentes = 'NO APLICA';
 												}
 											}
 											else{
-												$varfuentes[] = 'NO APLICA';
-												$varfuentes2[]= 'NO APLICA';
+												$varfuentes = 'NO APLICA';
+												$varfuentes2 = 'NO APLICA';
 											}
 											if($rowcxp[5] == 'CSF'){
-												$situaciondondos[] = 'C';
+												$situaciondondos = 'C';
 											}
 											else{
-												$situaciondondos[] = 'S';
+												$situaciondondos = 'S';
 											}
 											if($rowcxp[6]!=''){
-												$politicapublica[] = $rowcxp[6];
+												$politicapublica = $rowcxp[6];
 											}
 											else{
-												$politicapublica[] = 'NO APLICA';
+												$politicapublica = 'NO APLICA';
 											}
 											if($rowcxp[12] != '' && $rowcxp[12] != 0){
 												$terceroschip = $rowcxp[12];
@@ -2135,17 +2141,22 @@
 											else{
 												$terceroschip = 1;
 											}
-											$compromisos[] = 0;
+											$compromisos = 0;
 											if(substr($rowcxp[7],0, 1) == '2'){
-												$obligaciones[] = round($rowcxp[8]);
+												$obligaciones = round($rowcxp[8]);
 											}
 											else{
-												$obligaciones[] = -1 * round($rowcxp[8]);
+												$obligaciones = -1 * round($rowcxp[8]);
 											}
-											$pagos[] = 0;
-											$numero_rp[] = $rowcxp[9];
-											$tablasinfo[] = "CXP No: $rowcxp[0] (Mov: $rowcxp[7], RP: $rowcxp[9])";
+											$pagos = 0;
+											$numero_rp = $rowcxp[9];
+											$tablasinfo = "CXP No: $rowcxp[0] (Mov: $rowcxp[7], RP: $rowcxp[9])";
 											$porcentaje2 = $cx * 100 / $totalcx;
+
+											$idtemporal++;
+											$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp')";
+											mysqli_query($linkbd,$sqltabla2);
+
 											echo"
 											<script>
 												progres2 = '".round($porcentaje2)."';
@@ -2176,8 +2187,8 @@
 										$totalcx = mysqli_num_rows($rescxpnom);
 										while($rowcxpnom = mysqli_fetch_row($rescxpnom)){
 											$cx++;
-											$numerocuenta[] = $rowcta[0];
-											$nombrecuenta[] = $rowcta[1];
+											$numerocuenta = $rowcta[0];
+											$nombrecuenta = $rowcta[1];
 											if($rowcxpnom[8] != ''){
 												$uniejecuaux = $rowcxpnom[8];
 											}
@@ -2187,55 +2198,60 @@
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti,$sqlunieje);
 											$rowunieje = mysqli_fetch_row($resunieje);
-											$secpresupuestal[] = $rowunieje[0];
-											$vigenciagasto[] = 1;
+											$secpresupuestal = $rowunieje[0];
+											$vigenciagasto = 1;
 											if($rowcxpnom[1] != '' && $rowcxpnom[1] != null && $rowcxpnom[1] != 0){
-												$programatico2[] = substr($rowcxpnom[1],0,7);
+												$programatico2 = substr($rowcxpnom[1],0,7);
 												$auxprogramatico = substr($rowcxpnom[1],0,7);
-												if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
-												else {$programatico[] = 'NO APLICA';}
+												if ($auxprogramatico != ''){$programatico = $auxprogramatico;}
+												else {$programatico = 'NO APLICA';}
 											}
 											else{
-												$programatico[] = 'NO APLICA';
-												$programatico2[] = 'NO APLICA';
+												$programatico = 'NO APLICA';
+												$programatico2 = 'NO APLICA';
 											}
-											if($rowcxpnom[2] != ''){$varbpin[] = $rowcxpnom[2];}
-											else {$varbpin[] = 0;}
+											if($rowcxpnom[2] != ''){$varbpin = $rowcxpnom[2];}
+											else {$varbpin = 0;}
 											if($rowcxpnom[3] != '' && $rowcxpnom[3] != null && $rowcxpnom[3] != 0){
-												$varcpc2[] = $rowcxpnom[3];
+												$varcpc2 = $rowcxpnom[3];
 												$auxcpc = $rowcxpnom[3];
-												if($auxcpc != ''){$varcpc[] = $auxcpc;}
-												else {$varcpc[] = 'NO APLICA';}
+												if($auxcpc != ''){$varcpc = $auxcpc;}
+												else {$varcpc = 'NO APLICA';}
 											}
 											else{
-												$varcpc[] = 'NO APLICA';
-												$varcpc2[] = 'NO APLICA';
+												$varcpc = 'NO APLICA';
+												$varcpc2 = 'NO APLICA';
 											}
 											if($rowcxpnom[4] != '' && $rowcxpnom[4] != null && $rowcxpnom[4] != 0){
-												$varfuentes2[] = $rowcxpnom[4];
+												$varfuentes2 = $rowcxpnom[4];
 												$auxfuente = $rowcxpnom[4];
-												if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
-												else {$varfuentes[] = 'NO APLICA';}
+												if($auxfuente != '' && $auxfuente != null){$varfuentes = $auxfuente;}
+												else {$varfuentes = 'NO APLICA';}
 											}
 											else{
-												$varfuentes[] = 'NO APLICA';
-												$varfuentes2[] = 'NO APLICA';
+												$varfuentes = 'NO APLICA';
+												$varfuentes2 = 'NO APLICA';
 											}
-											if($rowcxpnom[5] == 'CSF'){$situaciondondos[] = 'C';}
-											else {$situaciondondos[] = 'S';}
-											$politicapublica[] = 'NO APLICA';
+											if($rowcxpnom[5] == 'CSF'){$situaciondondos = 'C';}
+											else {$situaciondondos = 'S';}
+											$politicapublica = 'NO APLICA';
 											if($rowcxpnom[9] != 'CSF' && $rowcxpnom[9] != 0){
 												$terceroschip = $rowcxpnom[9];
 											}
 											else{
 												$terceroschip = 1;
 											}
-											$compromisos[] = 0;
-											$obligaciones[] = round($rowcxpnom[6]);
-											$pagos[] = 0;
-											$numero_rp[] = $rowcxpnom[7];
-											$tablasinfo[] = "CXPN No: $rowcxpnom[0] (Mov: 201, RP: $rowcxpnom[7])";
+											$compromisos = 0;
+											$obligaciones = round($rowcxpnom[6]);
+											$pagos = 0;
+											$numero_rp = $rowcxpnom[7];
+											$tablasinfo = "CXPN No: $rowcxpnom[0] (Mov: 201, RP: $rowcxpnom[7])";
 											$porcentaje2 = $cx * 100 / $totalcx;
+
+											$idtemporal++;
+											$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp')";
+											mysqli_query($linkbd,$sqltabla2);
+
 											echo"
 											<script>
 												progres2 = '".round($porcentaje2)."';
@@ -2266,65 +2282,70 @@
 										$totalcx = mysqli_num_rows($resegreso);
 										while($rowegreso = mysqli_fetch_row($resegreso)){
 											$cx++;
-											$numerocuenta[] = $rowcta[0];
-											$nombrecuenta[] = $rowcta[1];
+											$numerocuenta = $rowcta[0];
+											$nombrecuenta = $rowcta[1];
 											if($rowegreso[12] != ''){$uniejecuaux = $rowegreso[12];}
 											else {$uniejecuaux = $rowredglobal[0];}
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti,$sqlunieje);
 											$rowunieje = mysqli_fetch_row($resunieje);
-											$secpresupuestal[] = $rowunieje[0];
-											if($rowegreso[11] == ''){$vigenciagasto[] = 1;}
-											else {$vigenciagasto[] = $rowegreso[11];}
+											$secpresupuestal = $rowunieje[0];
+											if($rowegreso[11] == ''){$vigenciagasto = 1;}
+											else {$vigenciagasto = $rowegreso[11];}
 											if($rowegreso[2] != '' && $rowegreso[2] != null && $rowegreso[2] != 0){
-												$programatico2[] = substr($rowegreso[2],0,7);
+												$programatico2 = substr($rowegreso[2],0,7);
 												$auxprogramatico = substr($rowegreso[2],0,7);
-												if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
-												else {$programatico[] = 'NO APLICA';}
+												if ($auxprogramatico != ''){$programatico = $auxprogramatico;}
+												else {$programatico = 'NO APLICA';}
 											}
 											else{
-												$programatico[] = 'NO APLICA';
-												$programatico2[] = 'NO APLICA';
+												$programatico = 'NO APLICA';
+												$programatico2 = 'NO APLICA';
 											}
-											if($rowegreso[3] != ''){$varbpin[] = $rowegreso[3];}
-											else {$varbpin[] = 0;}
+											if($rowegreso[3] != ''){$varbpin = $rowegreso[3];}
+											else {$varbpin = 0;}
 											if($rowegreso[4] != '' && $rowegreso[4] != null && $rowegreso[4] != 0){
-												$varcpc2[] = $rowegreso[4];
+												$varcpc2 = $rowegreso[4];
 												$auxcpc = $rowegreso[4];
-												if($auxcpc != ''){$varcpc[] = $auxcpc;}
-												else {$varcpc[] = 'NO APLICA';}
+												if($auxcpc != ''){$varcpc = $auxcpc;}
+												else {$varcpc = 'NO APLICA';}
 											}
 											else{
-												$varcpc[] = 'NO APLICA';
-												$varcpc2[] = 'NO APLICA';
+												$varcpc = 'NO APLICA';
+												$varcpc2 = 'NO APLICA';
 											}
 											if($rowegreso[5] != '' && $rowegreso[5] != null && $rowegreso[5] != 0){
-												$varfuentes2[] = $rowegreso[5];
+												$varfuentes2 = $rowegreso[5];
 												$auxfuente = $rowegreso[5];
-												if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
-												else {$varfuentes[] = 'NO APLICA';}
+												if($auxfuente != '' && $auxfuente != null){$varfuentes = $auxfuente;}
+												else {$varfuentes = 'NO APLICA';}
 											}
 											else{
-												$varfuentes[] = 'NO APLICA';
-												$varfuentes2[] = 'NO APLICA';
+												$varfuentes = 'NO APLICA';
+												$varfuentes2 = 'NO APLICA';
 											}
-											if($rowegreso[6] == 'CSF'){$situaciondondos[] = 'C';}
-											else {$situaciondondos[] = 'S';}
-											if($rowegreso[7]!=''){$politicapublica[] = $rowegreso[7];}
-											else {$politicapublica[] = 'NO APLICA';}
+											if($rowegreso[6] == 'CSF'){$situaciondondos = 'C';}
+											else {$situaciondondos = 'S';}
+											if($rowegreso[7]!=''){$politicapublica = $rowegreso[7];}
+											else {$politicapublica = 'NO APLICA';}
 											if($rowegreso[13] != '' && $rowegreso[13] != 0){
 												$terceroschip = $rowegreso[13];
 											}
 											else{
 												$terceroschip = 1;
 											}
-											$compromisos[] = 0;
-											$obligaciones[] = 0;
-											if(substr($rowegreso[8],0, 1) == '2'){$pagos[] = round($rowegreso[9]);}
-											else {$pagos[] = -1 * round($rowegreso[9]);}
-											$numero_rp[] = $rowegreso[10];
-											$tablasinfo[] = "Egreso No: $rowegreso[0] (Mov: $rowegreso[8], CXP: $rowegreso[1], RP: $rowegreso[10])";
+											$compromisos = 0;
+											$obligaciones = 0;
+											if(substr($rowegreso[8],0, 1) == '2'){$pagos = round($rowegreso[9]);}
+											else {$pagos = -1 * round($rowegreso[9]);}
+											$numero_rp = $rowegreso[10];
+											$tablasinfo = "Egreso No: $rowegreso[0] (Mov: $rowegreso[8], CXP: $rowegreso[1], RP: $rowegreso[10])";
 											$porcentaje2 = $cx * 100 / $totalcx;
+
+											$idtemporal++;
+											$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp')";
+											mysqli_query($linkbd,$sqltabla2);
+
 											echo"
 											<script>
 												progres2 = '".round($porcentaje2)."';
@@ -2364,62 +2385,67 @@
 										$totalcx = mysqli_num_rows($resegresonom);
 										while($rowegresonom = mysqli_fetch_row($resegresonom)){
 											$cx++;
-											$numerocuenta[] = $rowcta[0];
-											$nombrecuenta[] = $rowcta[1];
+											$numerocuenta = $rowcta[0];
+											$nombrecuenta = $rowcta[1];
 											if($rowegresonom[10] != ''){$uniejecuaux = $rowegresonom[10];}
 											else  {$uniejecuaux = $rowredglobal[0];}
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti,$sqlunieje);
 											$rowunieje = mysqli_fetch_row($resunieje);
-											$secpresupuestal[] = $rowunieje[0];
-											$vigenciagasto[] = 1;
+											$secpresupuestal = $rowunieje[0];
+											$vigenciagasto = 1;
 											if($rowegresonom[2] != '' && $rowegresonom[2] != null && $rowegresonom[2] != 0){
-												$programatico2[] = substr($rowegresonom[2],0,7);
+												$programatico2 = substr($rowegresonom[2],0,7);
 												$auxprogramatico = substr($rowegresonom[2],0,7);
-												if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
-												else {$programatico[] = 'NO APLICA';}
+												if ($auxprogramatico != ''){$programatico = $auxprogramatico;}
+												else {$programatico = 'NO APLICA';}
 											}
 											else{
-												$programatico[] = 'NO APLICA';
-												$programatico2[] = 'NO APLICA';
+												$programatico = 'NO APLICA';
+												$programatico2 = 'NO APLICA';
 											}
-											if($rowegresonom[3] != ''){$varbpin[] = $rowegresonom[3];}
-											else {$varbpin[] = 0;}
+											if($rowegresonom[3] != ''){$varbpin = $rowegresonom[3];}
+											else {$varbpin = 0;}
 											if($rowegresonom[4] != '' && $rowegresonom[4] != null && $rowegresonom[4] != 0){
-												$varcpc2[] = $rowegresonom[4];
+												$varcpc2 = $rowegresonom[4];
 												$auxcpc = $rowegresonom[4];
-												if($auxcpc != ''){$varcpc[] = $auxcpc;}
-												else {$varcpc[] = 'NO APLICA';}
+												if($auxcpc != ''){$varcpc = $auxcpc;}
+												else {$varcpc = 'NO APLICA';}
 											}
 											else{
-												$varcpc[] = 'NO APLICA';
-												$varcpc2[] = 'NO APLICA';
+												$varcpc = 'NO APLICA';
+												$varcpc2 = 'NO APLICA';
 											}
 											if($rowegresonom[5] != '' && $rowegresonom[5] != null && $rowegresonom[5] != 0){
-												$varfuentes2[] = $rowegresonom[5];
+												$varfuentes2 = $rowegresonom[5];
 												$auxfuente = $rowegresonom[5];
-												if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
-												else {$varfuentes[] = 'NO APLICA';}
+												if($auxfuente != '' && $auxfuente != null){$varfuentes = $auxfuente;}
+												else {$varfuentes = 'NO APLICA';}
 											}
 											else{
-												$varfuentes[] = 'NO APLICA';
-												$varfuentes2[] = 'NO APLICA';
+												$varfuentes = 'NO APLICA';
+												$varfuentes2 = 'NO APLICA';
 											}
-											if($rowegresonom[6] == 'CSF'){$situaciondondos[] = 'C';}
-											else {$situaciondondos[] = 'S';}
-											if($rowegresonom[7]!=''){$politicapublica[] = $rowegresonom[7];}
-											else {$politicapublica[] = 'NO APLICA';}
+											if($rowegresonom[6] == 'CSF'){$situaciondondos = 'C';}
+											else {$situaciondondos = 'S';}
+											if($rowegresonom[7]!=''){$politicapublica = $rowegresonom[7];}
+											else {$politicapublica = 'NO APLICA';}
 											$terceroschip = 1;
-											$compromisos[] = 0;
-											$obligaciones[] = 0;
-											if(substr($rowegresonom[8],0, 1) == '2'){$pagos[] = round($rowegresonom[9]);}
-											else {$pagos[] = -1 * round($rowegresonom[9]);}
+											$compromisos = 0;
+											$obligaciones = 0;
+											if(substr($rowegresonom[8],0, 1) == '2'){$pagos = round($rowegresonom[9]);}
+											else {$pagos = -1 * round($rowegresonom[9]);}
 											$sqlrpnom = "SELECT rp FROM hum_nom_cdp_rp WHERE nomina = '$rowegresonom[1]'";
 											$resrpnom = mysqli_query($linkmulti, $sqlrpnom);
 											$rowrpnom = mysqli_fetch_row($resrpnom);
-											$numero_rp[] = $rowrpnom[0];
-											$tablasinfo[] = "Egreso Nomina No: $rowegresonom[0] (Mov: $rowegresonom[8], CXPN: $rowegresonom[1], RP: $rowrpnom[0])";
+											$numero_rp = $rowrpnom[0];
+											$tablasinfo = "Egreso Nomina No: $rowegresonom[0] (Mov: $rowegresonom[8], CXPN: $rowegresonom[1], RP: $rowrpnom[0])";
 											$porcentaje2 = $cx * 100 / $totalcx;
+
+											$idtemporal++;
+											$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp')";
+											mysqli_query($linkbd,$sqltabla2);
+
 											echo"
 											<script>
 												progres2 = '".round($porcentaje2)."';
@@ -2448,23 +2474,6 @@
 								}
 							}
 							echo "<script>document.getElementById('titulogento').innerHTML='.: C. EJECUCI&Oacute;N DE GASTOS';</script>";
-							$c=0;
-							$totalcli=count($numerocuenta);
-							for($xx=0;$xx<$totalcli;$xx++){
-								$c++;
-								$idtemporal++;
-								$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp) VALUES ('$idtemporal', '$numerocuenta[$xx]', '$nombrecuenta[$xx]', '$secpresupuestal[$xx]', '$vigenciagasto[$xx]', '$programatico[$xx]', '$varbpin[$xx]', '$varcpc[$xx]', '$varfuentes[$xx]', '$situaciondondos[$xx]', '$politicapublica[$xx]', '$terceroschip', '$compromisos[$xx]', '$obligaciones[$xx]','$pagos[$xx]', '$tablasinfo[$xx]', '$varfuentes2[$xx]', '$varcpc2[$xx]', '$programatico2[$xx]', '$numero_rp[$xx]')";
-								mysqli_query($linkbd,$sqltabla2);
-								$porcentaje = $c * 100 / $totalcli;
-								echo"
-								<script>
-									progres='".round($porcentaje)."';callprogress(progres);
-									document.getElementById('totalcuentas').innerHTML='Procesando Información $c / $totalcli';
-								</script>";
-								flush();
-								ob_flush();
-								usleep(1);
-							}
 							$iter = "zebra1";
 							$iter2 = "zebra2";
 							$c=0;
