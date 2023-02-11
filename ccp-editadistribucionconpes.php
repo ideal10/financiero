@@ -404,7 +404,7 @@
 						$resValidacionFecha = mysqli_query($linkbd, $sqlValidacionFecha);
 						$rowValidacionFecha = mysqli_fetch_row($resValidacionFecha);
 
-						if ($fechaf >= $rowValidacionFecha[0]) {
+						//if ($fechaf >= $rowValidacionFecha[0]) {
 
 							$sqlr="delete from comprobante_cab where tipo_comp='24' and numerotipo='$_POST[codigo]' ";
 							mysqli_query($linkbd, $sqlr);
@@ -568,13 +568,14 @@
 						
 								}
 							}	  
-						}
+						/*}
 						else {
 							echo "<script>despliegamodalm('visible', '2', 'Fecha de actual documento inferior a la del anterior documento');</script>";
-						}	
+						}*/
  					} 
 					else {
-						echo "<script>despliegamodalm('visible', '2', 'Fecha bloqueada');</script>";
+						echo "<script>alert('Fecha bloqueada');</script>";
+						//echo "<script>despliegamodalm('visible', '2', 'Fecha bloqueada');</script>";
 					}
 				}
 			?>	
