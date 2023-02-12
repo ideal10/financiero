@@ -2079,8 +2079,7 @@
 								{
 									//***** BUSQUEDA INGRESO ********
 									$sqlri="select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '".$_POST['dcoding'][$x]."' AND cuentapres != '')";
-									$resi=mysqli_query($linkbd_v7, $sqlri);
-									echo "$sqlri <br>";	    
+									$resi=mysqli_query($linkbd_v7, $sqlri);    
 									while($rowi=mysqli_fetch_row($resi))
 									{
 										if($rowi[6]!="")
