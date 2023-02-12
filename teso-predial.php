@@ -1317,7 +1317,7 @@
 			<table class="inicio">
 				<tr>
 					<td class="saludo1">Total Liquidacion:</td>
-					<td><input type="text" name="totliquida2" value="<?php echo number_format($_POST['totliquida2'],2)?>" size="12"  readonly><input type="hidden" name="totliquida" value="<?php echo $_POST['totliquida']?>" size="12" readonly></td>
+					<td><input type="text" name="totliquida2" value="<?php echo number_format(intVal($_POST['totliquida2']),2)?>" size="12"  readonly><input type="hidden" name="totliquida" value="<?php echo $_POST['totliquida']?>" size="12" readonly></td>
 					<td class="saludo1">Total Predial:</td>
 					<td><input type="hidden" name="intpredial" value="<?php echo $_POST['intpredial']?>"><input type="text" name="totpredial" value="<?php echo $_POST['totpredial']?>" size="9" readonly></td>
 					<td class="saludo1">Total Sobret Bomberil:</td>

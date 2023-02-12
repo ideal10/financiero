@@ -531,10 +531,13 @@
 							$descuentointambiental[] = $rowDesc['descuentointambiental'];
 							$val_alumbrado[] = $rowDesc['val_alumbrado'];
 						}
-						$siAlumbrado =  array_sum($val_alumbrado);
-						if($siAlumbrado>0){
-							echo "<td class='titulos2'>Alumbrado Publico</td>";
+						if(isset($val_alumbrado)){
+							$siAlumbrado =  array_sum($val_alumbrado);
+							if($siAlumbrado>0){
+								echo "<td class='titulos2'>Alumbrado Publico</td>";
+							}
 						}
+						
 					?>
 					<td class="titulos2">Descuentos</td>
 					<td class="titulos2">Valor Total</td>

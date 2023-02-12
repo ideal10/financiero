@@ -799,8 +799,8 @@
 											$vlrdesc=$row[10];	
 										}
 										if($vig==$vigusu) //*************VIGENCIA ACTUAL *****************
-										{	
-											$sqlr2="select * from tesoingresos_det where codigo='01' AND MODULO='4' and vigencia=$vigusu group by concepto";
+										{
+											$sqlr2="select * from tesoingresos_det where codigo='01' AND modulo='4' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo='01' AND modulo='4' AND cuentapres != '') group by concepto";
 											$res2 = mysqli_query($linkbd_v7, $sqlr2);
 											
 											//****** $cuentacb   ES LA CUENTA CAJA O BANCO
@@ -811,7 +811,7 @@
 													case '01': //***  VALOR PREDIAL
 													{
 														//**** busca descuento PREDIAL
-														$sqlrds="select * from tesoingresos_det where codigo='01' and concepto='P01' AND MODULO='4' and vigencia=$vigusu";
+														$sqlrds="select * from tesoingresos_det where codigo='01' and concepto='P01' AND MODULO='4' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo='01' AND modulo='4' and concepto='P01' AND cuentapres != '')";
 														$resds = mysqli_query($linkbd_v7, $sqlrds);
 														while($rowds = mysqli_fetch_row($resds))
 														{$descpredial=round($vlrdesc*round($rowds[5]/100,2),2);}
@@ -926,7 +926,7 @@
 													}break;  
 													case '03': 	
 													{		
-														$sqlrds="select * from tesoingresos_det where codigo='01' and concepto='P10' AND MODULO='4' and vigencia=$vigusu";
+														$sqlrds="select * from tesoingresos_det where codigo='01' and concepto='P10' AND modulo='4' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo='01' AND modulo='4' and concepto='P10' AND cuentapres != '')";
 														$resds = mysqli_query($linkbd_v7, $sqlrds);
 														while($rowds =mysqli_fetch_row($resds))
 														{$descpredial=round($vlrdesc*round($rowds[5]/100,2),2);}
@@ -1193,7 +1193,7 @@
 												$tasadesc=$row[10];
 											}
 
-											$sqlr2 = "select * from tesoingresos_det where codigo='03' AND MODULO='4' and vigencia=$vigusu group by concepto";
+											$sqlr2 = "select * from tesoingresos_det where codigo='03' AND modulo='4' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo='03' AND modulo='4' AND cuentapres != '') group by concepto";
 											$res2 = mysqli_query($linkbd_v7, $sqlr2);				 
 											//****** $cuentacb   ES LA CUENTA CAJA O BANCO
 											while($rowi = mysqli_fetch_row($res2))
@@ -1687,7 +1687,7 @@
 											if($_POST['dcoding'][$x]==$_POST['cobrorecibo'])
 											{
 												//***** BUSQUEDA INGRESO ********
-												$sqlri="Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' and vigencia='$vigusu'";
+												$sqlri="Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo='".$_POST['dcoding'][$x]."' AND cuentapres != '')";
 												$resi = mysqli_query($linkbd_v7, $sqlri);
 												while($rowi = mysqli_fetch_row($resi))
 												{
@@ -1822,7 +1822,7 @@
 											$antivigact=$row[11];		
 											$antivigant=$row[10]; */
 											
-											$sqlri="Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' and vigencia=$vigusu";
+											$sqlri="Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo='".$_POST['dcoding'][$x]."' AND cuentapres != '')";
 											$res = mysqli_query($linkbd_v7, $sqlri);
 											while($row = mysqli_fetch_row($res))
 											{
