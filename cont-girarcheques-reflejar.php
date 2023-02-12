@@ -325,7 +325,8 @@
 					}
 					//	  
 				}
-				preg_match("/([0-9]{4})\/([0-9]{2})\/([0-9]{2})/",$_POST['fecha'],$fecha);
+				preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'],$fecha);
+				//preg_match("/([0-9]{4})\/([0-9]{2})\/([0-9]{2})/",$_POST['fecha'],$fecha);
 				$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];
 				$_POST['fecha']=$fechaf;
 				$_POST['vigencia2']=$fecha[1];
