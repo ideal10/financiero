@@ -1,21 +1,26 @@
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
 	require "comun.inc";
 	require "funciones.inc";
 	require "conversor.php";
+	require "validaciones.inc";
+
+	$linkbd_v7 = conectar_v7();
+	$linkbd_v7 -> set_charset("utf8");
+
 	session_start();
-	$linkbd = conectar_bd();	
-	$linkbd_v7 = conectar_v7();	
-	cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE  6
 	date_default_timezone_set("America/Bogota");
-	$_POST['oculto2'] = $_GET['oculto2'];
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: Spid - Presupuesto</title>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Administraci&oacute;n</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
@@ -85,8 +90,6 @@
 			}
 			
         </script>
-		<?php titlepag();?>
-		 
 	</head>
 	<body>
 		<div id="cargando" style=" position:absolute;left: 40%; bottom: 45%">
@@ -217,7 +220,6 @@
 			</table>
 			
 			<?php
-				
 				if($_POST['oculto']==3){
 					//Variables ocultas para información de tablas
 					unset($_POST['recaudocc']);
@@ -226,11 +228,11 @@
 					unset($_POST['valtotalcontcc']);
 					unset($_POST['diferenciacc']);
 					
-					$_POST['recaudocc']= array_values($_POST['recaudocc']); 
+					/* $_POST['recaudocc']= array_values($_POST['recaudocc']);
 					$_POST['conceptocc']= array_values($_POST['conceptocc']); 
 					$_POST['valtotaltescc']= array_values($_POST['valtotaltescc']); 
 					$_POST['valtotalcontcc']= array_values($_POST['valtotalcontcc']); 		 		 
-					$_POST['diferenciacc']= array_values($_POST['diferenciacc']); 
+					$_POST['diferenciacc']= array_values($_POST['diferenciacc']);  */
 				
 					$queryDate="";
 					if(isset($_POST['fechafin']) and isset($_POST['fechaini'])){
@@ -291,11 +293,8 @@
 						
 						
 					} 				
-				}			
-          ?>
+				}
 				
-			<?php
-
 			
 			echo "<div class='subpantallac5' style='height:55%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
 				<table class='inicio' align='center' id='valores' >
@@ -738,8 +737,8 @@
 										$cuentacb=$_POST['banco'];				
 										$cajas="";
 										$cbancos=$_POST['banco'];
-									}	   
-									ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+									}
+									preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 									$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];	   	   
 									//************ insercion de cabecera recaudos ************
 									$concecc=$_POST['idcomp'];
@@ -949,7 +948,7 @@
 															}
 															
 															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='03' AND vigencia=$vigusu";
-															$resul=mysqli_query($sql,$linkbd);
+															$resul=mysqli_query($linkbd_v7, $sql);
 															$numreg=mysqli_num_rows($resul);
 															while($rowp = mysqli_fetch_row($resul))
 															{
@@ -1629,9 +1628,10 @@
 										}
 									}
 									//*******************  
+									
 									if($_POST['tipo']=='1'){
 										$sqlr="Select *from tesoacuerdopredial_det where idacuerdo=$_POST[idrecaudo]";
-										$resp = mysqli_query($linkbd_v7, $sqlr);
+										$resp = mysqli_query($linkbd_v7, $sqlr); 
 										while($row = mysqli_fetch_row($linkbd_v7, $resp))
 										{
 											$sqlr2="update tesoprediosavaluos set pago='S' where codigocatastral=(select codigocatastral from tesoliquidapredial WHERE idpredial=$_POST[idrecaudo]) AND vigencia=$row[13]";
@@ -1643,12 +1643,12 @@
 									}else{
 										$sqlr="Select *from tesoliquidapredial_det where idpredial=$_POST[idrecaudo]";
 										$resp=mysqli_query($linkbd_v7, $sqlr);
-										while($row=mysqli_fetch_row($linkbd_v7, $resp))
+										while($row=mysqli_fetch_row($resp))
 										{
 											$sqlr2="update tesoprediosavaluos set pago='S' where codigocatastral=(select codigocatastral from tesoliquidapredial WHERE idpredial='$_POST[idrecaudo]') AND vigencia='$row[1]'";
 											mysqli_query($linkbd_v7, $sqlr2);
 										}	
-									} 	  
+									} 
 								} //fin de la verificacion
 								else
 								{
@@ -1657,7 +1657,7 @@
 							}break;
 							case 2:  //********** INDUSTRIA Y COMERCIO
 							{
-								ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+								preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 								$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 								$sqlr="select count(*) from tesoreciboscaja where id_recaudo=$_POST[idrecaudo] and tipo='2'";
 								$res = mysqli_query($linkbd_v7, $sqlr);
@@ -2064,64 +2064,23 @@
 								$sqlr="delete from pptorecibocajappto where idrecibo=$_POST[idcomp]";
 								//echo $sqlr;		
 								mysqli_query($linkbd_v7, $sqlr);
-								ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+								preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 								$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 								//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
 								//***busca el consecutivo del comprobante contable
 								$consec=$_POST['idcomp'];
 
 								//**********************CREANDO COMPROBANTE CONTABLE ********************************	 		 
-								for($x=0;$x<count($_POST['dcoding']);$x++)
-								{
-									if($_POST['dcoding'][$x]==$_POST['cobrorecibo'])
-									{
-										//***** BUSQUEDA INGRESO ********
-										$sqlri="Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' and vigencia='$vigusu'";
-										$resi=mysqli_query($linkbd_v7, $sqlri);
-										//	echo "$sqlri <br>";	    
-										while($rowi=mysqli_fetch_row($resi))
-										{
-											//**** busqueda cuenta presupuestal*****
-											//busqueda concepto contable
-											$sq="select fechainicial from conceptoscontables_det where codigo=".$rowi[2]." and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
-											$re=mysqli_query($linkbd_v7, $sq);
-											while($ro=mysqli_fetch_assoc($re))
-											{
-												$_POST['fechacausa']=$ro["fechainicial"];
-											}
-											$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=".$rowi[2]." and tipo='C' and fechainicial='".$_POST['fechacausa']."'";
-							
-											$resc=mysqli_query($linkbd_v7, $sqlrc);	  
-											//echo "concc: $sqlrc <br>";	      
-											while($rowc=mysqli_fetch_row($resc))
-											{
-												$porce=$rowi[5];
-												if($rowc[7]=='S')
-												{				 
-													$vi=$_POST['dvalores'][$x];
-													$valordeb=0;
-													if($rowc[3]=='N')
-													{
-														//*****inserta del concepto contable  
-														//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
-														//$sqlr="insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,tipomovimiento,uniejecutora,doc_receptor,fecha) values('".$rowi[6]."','".$_POST[tercero]."','RECIBO DE CAJA PREDIAL',".$vi.",0,'$_POST[estadoc]','$_POST[vigencia]',16,'$concec',1,'','','$fechaf')";
-														//mysql_query($sqlr,$linkbd); 				
-													}
-								
-												}
-											}
-										}
-									}
-								}			 	 
+											 	 
 								//*************** fin de cobro de recibo
 								//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 								
 								for($x=0;$x<count($_POST['dcoding']);$x++)
 								{
 									//***** BUSQUEDA INGRESO ********
-									$sqlri="select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' and vigencia=$vigusu";
+									$sqlri="select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '".$_POST['dcoding'][$x]."' AND cuentapres != '')";
 									$resi=mysqli_query($linkbd_v7, $sqlri);
-									//	echo "$sqlri <br>";	    
+									echo "$sqlri <br>";	    
 									while($rowi=mysqli_fetch_row($resi))
 									{
 										if($rowi[6]!="")
