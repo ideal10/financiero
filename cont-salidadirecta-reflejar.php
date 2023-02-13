@@ -529,62 +529,72 @@
 						//echo $bloq;
 						if($bloq>=1)
 						{
-							//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
-							//***busca el consecutivo del comprobante contable
-							if ($_POST['estadoc']=='ANULADO')
-							{
-								$sqlr="update comprobante_cab set estado=0 where tipo_comp=65 and numerotipo=$_POST[idcomp]";
-								mysqli_query($linkbd, $sqlr);			
-								$sqlr="update comprobante_det set valcredito=0, valcredito=0 where tipo_comp=65 and numerotipo=$_POST[idcomp]";
-								mysqli_query($linkbd, $sqlr);		
-							}
-							else
-							{
-								$sqlr="delete from comprobante_det where id_comp='65 $_POST[idcomp]'";
-								mysqli_query($linkbd, $sqlr);
-								//echo $_POST[causacion];
-								//$sqlr="update comprobante_det set tercero='$_POST[tercero]' where id_comp='11 $_POST[idcomp]'";
-								$sqlr="delete from comprobante_cab where tipo_comp=65 and numerotipo=$_POST[idcomp]";
-								mysqli_query($linkbd, $sqlr);			
+							echo "ENTRO";
+							// //*********************CREACION DEL COMPROBANTE CONTABLE ***************************
+							// //***busca el consecutivo del comprobante contable
+							// if ($_POST['estadoc']=='ANULADO')
+							// {
+							// 	$sqlr="update comprobante_cab set estado=0 where tipo_comp=65 and numerotipo=$_POST[idcomp]";
+							// 	mysqli_query($linkbd, $sqlr);			
+							// 	$sqlr="update comprobante_det set valcredito=0, valcredito=0 where tipo_comp=65 and numerotipo=$_POST[idcomp]";
+							// 	mysqli_query($linkbd, $sqlr);		
+							// }
+							// else
+							// {
+							// 	$sqlr="delete from comprobante_det where id_comp='65 $_POST[idcomp]'";
+							// 	mysqli_query($linkbd, $sqlr);
+							// 	//echo $_POST[causacion];
+							// 	//$sqlr="update comprobante_det set tercero='$_POST[tercero]' where id_comp='11 $_POST[idcomp]'";
+							// 	$sqlr="delete from comprobante_cab where tipo_comp=65 and numerotipo=$_POST[idcomp]";
+							// 	mysqli_query($linkbd, $sqlr);			
 							
-								//***cabecera comprobante
-								//echo "<input type='hidden' name='ncomp' value='$idcomp'>";
-								//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-								//**** busqueda concepto contable*****
-								for($x = 0; $x<count($_POST['codart']); $x++)
-								{
-									if($_POST['ccd'][$x]=='')
-									{
-										$_POST['ccd'][$x]='01';
-									}
+							// 	//***cabecera comprobante
+							// 	//echo "<input type='hidden' name='ncomp' value='$idcomp'>";
+							// 	//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
+							// 	//**** busqueda concepto contable*****
+							// 	for($x = 0; $x<count($_POST['codart']); $x++)
+							// 	{
+							// 		if($_POST['ccd'][$x]=='')
+							// 		{
+							// 			$_POST['ccd'][$x]='01';
+							// 		}
 								
-									$sqlr="UPDATE almginventario_det set concepto='".$_POST['agcuen'][$x]."' WHERE codigo='$_POST[idcomp]' AND codart='".$_POST['codart'][$x]."' AND tipomov=2";
-									mysqli_query($linkbd, $sqlr);	
-									//COMPROBANTE DEBITO
-									$sql="SELECT T3.fechainicial,T3.cuenta,T3.cc FROM conceptoscontables T2 INNER JOIN conceptoscontables_det T3 ON T3.codigo = T2.codigo WHERE T2.almacen='S' AND T3.tipo='C' AND T3.cuenta<>'' AND T3.modulo='3' AND T3.cc='".$_POST['ccd'][$x]."' AND T3.fechainicial<'".$fechaf."' AND T2.codigo='".$_POST['agcuen'][$x]."' ORDER BY T3.fechainicial DESC LIMIT 1";
-									$row = view($sql);
-									$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('65 $_POST[idcomp]','".$_POST['agcuen'][$x]."','".$_POST['tercero']."','".$_POST['ccd'][$x]."','$_POST[concepto]','".$_POST['valtotal'][$x]."',0,1,'$_POST[anioact]','65','$_POST[idcomp]','".$_POST['codart'][$x]."','".$_POST['cantidad'][$x]."')";
-									view($sql);
+							// 		$sqlr="UPDATE almginventario_det set concepto='".$_POST['agcuen'][$x]."' WHERE codigo='$_POST[idcomp]' AND codart='".$_POST['codart'][$x]."' AND tipomov=2";
+							// 		mysqli_query($linkbd, $sqlr);	
+							// 		//COMPROBANTE DEBITO
+							// 		$sql="SELECT T3.fechainicial,T3.cuenta,T3.cc FROM conceptoscontables T2 INNER JOIN conceptoscontables_det T3 ON T3.codigo = T2.codigo WHERE T2.almacen='S' AND T3.tipo='C' AND T3.cuenta<>'' AND T3.modulo='3' AND T3.cc='".$_POST['ccd'][$x]."' AND T3.fechainicial<'".$fechaf."' AND T2.codigo='".$_POST['agcuen'][$x]."' ORDER BY T3.fechainicial DESC LIMIT 1";
+							// 		$row = view($sql);
+							// 		$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('65 $_POST[idcomp]','".$_POST['agcuen'][$x]."','".$_POST['tercero']."','".$_POST['ccd'][$x]."','$_POST[concepto]','".$_POST['valtotal'][$x]."',0,1,'$_POST[anioact]','65','$_POST[idcomp]','".$_POST['codart'][$x]."','".$_POST['cantidad'][$x]."')";
+							// 		echo $sql . "<br>";
+							// 		view($sql);
 							
-									//COMPROBANTE CREDITO
-									$ginv = substr($_POST['codart'][$x], 0, 4);
-									$sql="SELECT T2.fechainicial,T2.cuenta,T2.cc FROM almgrupoinv T1 INNER JOIN conceptoscontables_det T2 ON T2.codigo = T1.concepent WHERE T2.modulo='5' AND T2.tipo='AE' AND T2.cuenta<>'' AND T1.codigo='".$ginv."' AND T2.fechainicial<'".$fechaf."' ORDER BY T2.fechainicial DESC LIMIT 1";
-									$row = view($sql);
-									$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('65 $_POST[idcomp]','".$_POST['cuentaCredito']."','".$_POST['tercero']."','".$row[0]['cc']."','$_POST[concepto]',0,'".$_POST['valtotal'][$x]."',1,'$_POST[anioact]','65','$_POST[idcomp]','".$_POST['codart'][$x]."','".$_POST['cantidad'][$x]."')";
-									view($sql);
-								}
-								$sql="INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) VALUES ('$_POST[idcomp]','65','$fechaf','$_POST[concepto]','0','".round($_POST['totalalm'])."','".round($_POST['totalalm'])."','0','1')";
-								view($sql);
-								echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
-								?>
-								<script>
-									despliegamodalm('visible','1',"Se ha almacenado la salida directa de almacen con Exito");
-									document.form2.numero.value="";
-									document.form2.valor.value=0;
-								</script>
-								<?php 
-							}	  
+							// 		//COMPROBANTE CREDITO
+							// 		$ginv = substr($_POST['codart'][$x], 0, 4);
+							// 		$sql="SELECT T2.fechainicial,T2.cuenta,T2.cc FROM almgrupoinv T1 INNER JOIN conceptoscontables_det T2 ON T2.codigo = T1.concepent WHERE T2.modulo='5' AND T2.tipo='AE' AND T2.cuenta<>'' AND T1.codigo='".$ginv."' AND T2.fechainicial<'".$fechaf."' ORDER BY T2.fechainicial DESC LIMIT 1";
+							// 		$row = view($sql);
+							// 		$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('65 $_POST[idcomp]','".$_POST['cuentaCredito']."','".$_POST['tercero']."','".$row[0]['cc']."','$_POST[concepto]',0,'".$_POST['valtotal'][$x]."',1,'$_POST[anioact]','65','$_POST[idcomp]','".$_POST['codart'][$x]."','".$_POST['cantidad'][$x]."')";
+							// 		view($sql);
+							// 	}
+							// 	$sql="INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) VALUES ('$_POST[idcomp]','65','$fechaf','$_POST[concepto]','0','".round($_POST['totalalm'])."','".round($_POST['totalalm'])."','0','1')";
+							// 	view($sql);
+							// 	echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
+							// 	?>
+							// 	<script>
+							// 		despliegamodalm('visible','1',"Se ha almacenado la salida directa de almacen con Exito");
+							// 		document.form2.numero.value="";
+							// 		document.form2.valor.value=0;
+							// 	</script>
+							// 	<?php 
+							// }	  
 						} 
+						else {
+							?>
+								<script>
+									//alert("¡No se puede reflejar por Bloqueo de Fecha!");
+									despliegamodalm('visible','2',"No se puede reflejar por Cierre de Año");
+								</script>
+							<?php
+						}
 					}
 					else
 					{
