@@ -1,13 +1,16 @@
 <?php
+	ini_set('max_execution_time',3600);
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-	require"comun.inc";
-	require"funciones.inc";
-	session_start();
+
+	require 'comun.inc';
+	require 'funciones.inc';
+
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	date_default_timezone_set("America/Bogota");
+
+	session_start();
+    date_default_timezone_set("America/Bogota");
 	if (!isset($_SESSION["usuario"]))
 	{
 		//*** verificar el username y el pass
@@ -74,10 +77,10 @@
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 		<title>:: SieS - Almacen</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>

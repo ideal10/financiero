@@ -1,18 +1,25 @@
 <?php
-  	require "comun.inc";
-  	require "funciones.inc";
-  	session_start();
- 	$linkbd=conectar_bd();  
-  	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
- 	header("Cache-control: private"); // Arregla IE 6
-  	date_default_timezone_set("America/Bogota");
+	ini_set('max_execution_time',3600);
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
+	require 'comun.inc';
+	require 'funciones.inc';
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
+	session_start();
+    date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
-  	<head>
-    	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-    	<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<html lang="es">
+	<head>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Almacen</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
@@ -90,7 +97,6 @@
 				document.form2.target="";
 			}
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -126,12 +132,12 @@
       			<tr>
                 	<td class="saludo1" style="width:2.5cm">Fecha Inicial:</td>
 					<td style="width:12%">
-						<input type="text" name="fechain" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fechain']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style="width:75%;"/>&nbsp;<img src="imagenes/calendario04.png"  onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icoop"/>
+						<input type="text" name="fechain" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fechain']; ?>" onchange="" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style="width:75%;"/>&nbsp;<img src="imagenes/calendario04.png"  onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icoop"/>
 					</td>
 
                     <td class="saludo1" style="width:2.5cm">Fecha Final:</td>
 					<td style="width:12%">
-						<input type="text" name="fechafi" id="fc_1198971546" title="DD/MM/YYYY" value="<?php echo $_POST['fechafi']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style="width:75%;">&nbsp;<img src="imagenes/calendario04.png"  onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icoop">
+						<input type="text" name="fechafi" id="fc_1198971546" title="DD/MM/YYYY" value="<?php echo $_POST['fechafi']; ?>" onchange="" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style="width:75%;">&nbsp;<img src="imagenes/calendario04.png"  onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icoop">
 					</td>
 
 			    	<td class="saludo1" style="width:2.5cm">.: Art&iacuteculo:</td>
@@ -151,8 +157,8 @@
 							<option value="-1">Seleccione ....</option>
 							<?php
 								$sqlr="Select * from almbodegas where estado='S' ORDER BY id_cc";
-								$resp = mysql_query($sqlr,$linkbd);
-								while($row =mysql_fetch_row($resp)) 
+								$resp = mysqli_query($linkbd, $sqlr);
+								while($row =mysqli_fetch_row($resp)) 
 								{
 									if("$row[0]"==$_POST['bodega'])
 									{
@@ -180,9 +186,9 @@
 				if($_POST['oculto']=="3")
 				{
 					$sqlr="SELECT nombre FROM almarticulos WHERE estado='S' AND concat_ws('', grupoinven, codigo) LIKE '$_POST[articulo]'";
-					$resp=mysql_query($sqlr,$linkbd);
-					$numres=mysql_num_rows($resp);
-					$row=mysql_fetch_row($resp);
+					$resp=mysqli_query($linkbd, $sqlr);
+					$numres=mysqli_num_rows($resp);
+					$row=mysqli_fetch_row($resp);
 					if($numres==0)
 					{
 						echo "<script>despliegamodalm('visible','2','No existe un Art�culo con el c�digo: $_POST[articulo]');</script>";
@@ -219,8 +225,8 @@
 					}
 					$sqlr="SELECT T1.grupoinven,T1.codigo,T1.nombre FROM almarticulos T1 INNER JOIN (almginventario_det T2 INNER JOIN almginventario T3 ON CONCAT(T2.codigo,T2.tipomov)=CONCAT(T3.consec,T3.tipomov)) ON CONCAT(T1.grupoinven,T1.codigo)=T2.codart where T3.estado='S' $crit1 $crit2 GROUP BY T1.grupoinven, T1.codigo, T1.nombre ORDER BY T1.grupoinven ASC, T1.codigo ASC ";
 					//echo $sqlr;
-					$resp = mysql_query($sqlr,$linkbd);
-					while($row =mysql_fetch_row($resp))
+					$resp = mysqli_query($linkbd, $sqlr);
+					while($row =mysqli_fetch_row($resp))
 					{
 						echo"<table class='inicio' style='text-align:center;'>
 							<tr class='tkardes01'>
@@ -251,12 +257,12 @@
 							</tr>";
 
 							$sqlSaldo = "SELECT SUM(T1.cantidad_entrada), SUM(T1.valorunit), SUM(T1.valortotal), T1.unidad FROM almginventario T4,almginventario_det T1 INNER JOIN comprobante_det T2 ON T1.codigo=T2.numerotipo AND T1.codart=T2.numacti INNER JOIN almtipomov T3 ON T3.tipo_comp=T2.tipo_comp AND CONCAT(T1.tipomov,T1.tiporeg)=CONCAT(T3.tipom,T3.codigo) WHERE T1.codart='$row[0]$row[1]' AND T2.valcredito<>0 AND CONCAT(T1.tipomov,T1.tiporeg,T1.codigo)=CONCAT(T4.tipomov,T4.tiporeg,T4.consec) AND T4.fecha < '$fecha1g' AND T4.tipomov = '1' ORDER BY T4.fecha,T1.codigo";
-							$resSaldo = mysql_query($sqlSaldo,$linkbd);
-							$rowSaldo = mysql_fetch_row($resSaldo);
+							$resSaldo = mysqli_query($linkbd, $sqlSaldo);
+							$rowSaldo = mysqli_fetch_row($resSaldo);
 
 							$sqlSaldo2 = "SELECT SUM(T1.cantidad_salida), SUM(T1.valorunit), SUM(T1.valortotal), T1.unidad FROM almginventario T4,almginventario_det T1 INNER JOIN comprobante_det T2 ON T1.codigo=T2.numerotipo AND T1.codart=T2.numacti INNER JOIN almtipomov T3 ON T3.tipo_comp=T2.tipo_comp AND CONCAT(T1.tipomov,T1.tiporeg)=CONCAT(T3.tipom,T3.codigo) WHERE T1.codart='$row[0]$row[1]' AND T2.valcredito<>0 AND CONCAT(T1.tipomov,T1.tiporeg,T1.codigo)=CONCAT(T4.tipomov,T4.tiporeg,T4.consec) AND T4.fecha < '$fecha1g' AND T4.tipomov = '2' ORDER BY T4.fecha,T1.codigo";
-							$resSaldo2 = mysql_query($sqlSaldo2,$linkbd);
-							$rowSaldo2 = mysql_fetch_row($resSaldo2);
+							$resSaldo2 = mysqli_query($linkbd, $sqlSaldo2);
+							$rowSaldo2 = mysqli_fetch_row($resSaldo2);
 
 							$saldo = $rowSaldo[0] - $rowSaldo2[0];
 							$valorUnit = $rowSaldo[1] - $rowSaldo2[1];
@@ -285,7 +291,7 @@
 							//BUSCAR KARDEX
 							$sqlkar="SELECT DISTINCT T2.cantarticulo,T2.valcredito,T1.tipomov,T1.tiporeg,T4.fecha,T1.codigo,T1.unidad,T1.valorunit, T1.cc FROM almginventario T4,almginventario_det T1 INNER JOIN comprobante_det T2 ON T1.codigo=T2.numerotipo AND T1.codart=T2.numacti INNER JOIN almtipomov T3 ON T3.tipo_comp=T2.tipo_comp AND CONCAT(T1.tipomov,T1.tiporeg)=CONCAT(T3.tipom,T3.codigo) WHERE T1.codart='$row[0]$row[1]' AND T2.valcredito<>0 AND CONCAT(T1.tipomov,T1.tiporeg,T1.codigo)=CONCAT(T4.tipomov,T4.tiporeg,T4.consec) AND T4.fecha >= '$fecha1g' AND T4.fecha <= '$fecha2g' ORDER BY T4.fecha,T1.codigo";
 							//echo $sqlkar;
-							$reskar=mysql_query($sqlkar,$linkbd);
+							$reskar=mysqli_query($linkbd, $sqlkar);
 							$sumarent=0;
 							$sumarsal=0;
 							$canbod=0;
@@ -295,11 +301,11 @@
 							$valunitariopro= $valorUnit;
 							$iter1='saludo1c';
 							$iter2='saludo2c';
-							while($rowkar=mysql_fetch_array($reskar))
+							while($rowkar=mysqli_fetch_array($reskar))
 							{
 								$sqlCC = "SELECT nombre FROM centrocosto WHERE id_cc = $rowkar[8]";
-								$resCC = mysql_query($sqlCC,$linkbd);
-								$rowCC = mysql_fetch_row($resCC);
+								$resCC = mysqli_query($linkbd, $sqlCC);
+								$rowCC = mysqli_fetch_row($resCC);
 
 
 
@@ -318,7 +324,7 @@
 										if((($fecha1g <= $fecha3g) && ($fecha3g <= $fecha2g))|| ($fecha1g==$fecha2g))
 										{
 											$sqlrtmv="SELECT nombre FROM almtipomov WHERE concat_ws('', tipom,codigo)='$wkar[3]$wkar[4]'";
-											$rowtmv =mysql_fetch_row(mysql_query($sqlrtmv,$linkbd));
+											$rowtmv =mysqli_fetch_row(mysqli_query($linkbd, $sqlrtmv));
 											echo"
 											<tr class='$iter1'>
 												<td style='text-align:center;'>".date('d-m-Y',strtotime($rowkar[4]))."</td>
@@ -349,7 +355,7 @@
 										if((($fecha1g <= $fecha3g) && ($fecha3g <= $fecha2g))|| ($fecha1g==$fecha2g))
 										{
 											$sqlrtmv="SELECT nombre FROM almtipomov WHERE concat_ws('', tipom,codigo)='$rowkar[3]$rowkar[4]'";
-											$rowtmv =mysql_fetch_row(mysql_query($sqlrtmv,$linkbd));
+											$rowtmv =mysqli_fetch_row(mysqli_query($linkbd, $sqlrtmv));
 											echo"
 											<tr class='$iter1'>
 												<td style='text-align:center;'>".date('d-m-Y',strtotime($rowkar[4]))."</td>
