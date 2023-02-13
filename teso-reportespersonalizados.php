@@ -1,21 +1,26 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
+	header("Content-Type: text/html;charset=utf8");
+
 	require "comun.inc";
 	require "funciones.inc";
+	require "validaciones.inc";
+
 	session_start();
-	$linkbd=conectar_bd();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	date_default_timezone_set("America/Bogota");
-	$_POST[oculto2]=$_GET[oculto2];
 ?>
 
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Tesoreria</title>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
@@ -91,7 +96,6 @@
             }
         }
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<div id="cargando" style=" position:absolute;left: 46%; bottom: 45%">
@@ -140,10 +144,10 @@
                             <option value="">Seleccione ...</option>
                             <?php
                                 $sqlr="SELECT * FROM meci_reportepersonalizado WHERE sist_cod='4' ORDER BY id_reporte";
-                                $res=mysql_query($sqlr,$linkbd);
-                                while ($row =mysql_fetch_row($res)) 
+                                $res=mysqli_query($linkbd, $sqlr);
+                                while ($row =mysqli_fetch_row($res)) 
                                 {
-                                    if($row[0]==$_POST[report])
+                                    if($row[0]==$_POST['report'])
                                     {
                                         echo "<option value='$row[0]' SELECTED>$row[4]</option>";
                                         $sqlReporte = $row[5];
@@ -171,11 +175,11 @@
                         ?>
                          <td class="saludo1" >.: Tercero:</td>
                         <td >
-                            <input type="text" name="tercero" id="tercero" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST[tercero]?>" onClick="document.getElementById('tercero').focus();document.getElementById('tercero').select();" style="width:80%">&nbsp;<a onClick="despliegamodal2('visible',2);" title="Listado Terceros"><img src="imagenes/find02.png" style="width:20px;cursor:pointer;"/></a> 
+                            <input type="text" name="tercero" id="tercero" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST['tercero']?>" onClick="document.getElementById('tercero').focus();document.getElementById('tercero').select();" style="width:80%">&nbsp;<a onClick="despliegamodal2('visible',2);" title="Listado Terceros"><img src="imagenes/find02.png" style="width:20px;cursor:pointer;"/></a> 
                                 <input type="hidden" value="0" name="bt">
                         </td>
                         <td >
-                            <input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST[ntercero]?>" style="width:100%" readonly >
+                            <input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST['ntercero']?>" style="width:100%" readonly >
                         </td>
                         <?php
                         if($pos == false)
@@ -190,7 +194,7 @@
                         ?>
                          <td class="saludo1" >.: Codigo:</td>
                         <td >
-                            <input type="text" name="codigo" id="codigo" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST[codigo]?>" style="width:80%">
+                            <input type="text" name="codigo" id="codigo" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST['codigo']?>" style="width:80%">
                         </td>
                         <?php
                         if($pos == false && $posTer== false)
@@ -230,47 +234,47 @@
 				<table class='inicio' align='center'>
 					<?php
                         
-                        if($_POST[bc]==1)
+                        if($_POST['bc']==1)
                         {
                             
                             if($pos == true)
                             {
-                                if($_POST[fechai]=='' || $_POST[fechaf]=='')
+                                if($_POST['fechai']=='' || $_POST['fechaf']=='')
                                 {
                                     echo "<script>despliegamodalm('visible','1','Falta seleccionar la fecha ');</script>";
                                 }
                                 else
                                 {
-                                    $sqlReporte = str_replace(":pfechaini", "'".$_POST[fechai]."'", $sqlReporte);
-                                    $sqlReporte = str_replace(":pfechafin", "'".$_POST[fechaf]."'", $sqlReporte);
+                                    $sqlReporte = str_replace(":pfechaini", "'".$_POST['fechai']."'", $sqlReporte);
+                                    $sqlReporte = str_replace(":pfechafin", "'".$_POST['fechaf']."'", $sqlReporte);
                                 }
                             }
                             
                             if($posTer == true)
                             {
-                                if($_POST[tercero]=='')
+                                if($_POST['tercero']=='')
                                 {
                                     echo "<script>despliegamodalm('visible','1','Falta seleccionar el tercero ');</script>";
                                 }
                                 else
                                 {
-                                    $sqlReporte = str_replace(":ptercero", "'".$_POST[tercero]."'", $sqlReporte);
+                                    $sqlReporte = str_replace(":ptercero", "'".$_POST['tercero']."'", $sqlReporte);
                                 }
                             }
                             if($posid == true)
                             {
-                                if($_POST[codigo]=='')
+                                if($_POST['codigo']=='')
                                 {
                                     echo "<script>despliegamodalm('visible','1','Falta seleccionar el codigo ');</script>";
                                 }
                                 else
                                 {
-                                    $sqlReporte = str_replace(":pid", "'".$_POST[codigo]."'", $sqlReporte);
+                                    $sqlReporte = str_replace(":pid", "'".$_POST['codigo']."'", $sqlReporte);
                                 }
                             }
-                            $result=mysql_query($sqlReporte,$linkbd);
+                            $result=mysqli_query($linkbd, $sqlReporte);
 
-                            $cantColum = mysql_num_fields($result);
+                            $cantColum = mysqli_num_fields($result);
                             ?>
                             <input type="hidden" name="cantColum1" id="cantColum1" value="<?php echo $cantColum ?> ">
                             <input type="hidden" name="nombreReporte" id="nombreReporte" value="<?php echo $nombreReporte ?> ">
@@ -280,7 +284,7 @@
                             echo "	<tr class='titulos'>";
                             while ($i < $cantColum) 
                             {
-                                $metadatos = mysql_fetch_field($result, $i);
+                                $metadatos = mysqli_fetch_field($result, $i);
                                 echo "
                                         <td>".$metadatos->name."</td>
                                         <input type='hidden' name='titulo_".$i."[]' id='titulo_".$i."[]' value='".$metadatos->name."' />
@@ -292,7 +296,7 @@
                             $iter='saludo1b';
                             $iter2='saludo2b';
                             $filas=1;
-                            while ($row =mysql_fetch_row($result)) 
+                            while ($row =mysqli_fetch_row($result)) 
                             {
                                 echo"<tr class='$iter' style='$stilo; $stado; cursor: hand' text-rendering: optimizeLegibility; ondblclick='direccionaCuentaGastos(this)'>";
                                 $x = 0;
