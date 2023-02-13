@@ -759,7 +759,7 @@
 					$linkmulti -> set_charset("utf8");
 					$res = mysqli_query($linkmulti, $sqlr3);
 				}
-
+				
 				if($_POST['consolidado'] == '1')
 				{
 					$bases = [];
@@ -925,8 +925,8 @@
 					$resBases = mysqli_query($linkbd_v7, $sqlrBases);
 					while($rowBases = mysqli_fetch_row($resBases)){
 						array_push($bases, $rowBases[0]);
+						array_push($usuarios, $rowBases[1]);
 					}
-
 					foreach($bases as $clave => $base){
 						$linkmulti = conectar_Multi($base, $usuarios[$clave]);
 						$linkmulti -> set_charset("utf8");
@@ -1072,6 +1072,7 @@
 						$resBases = mysqli_query($linkbd_v7, $sqlrBases);
 						while($rowBases = mysqli_fetch_row($resBases)){
 							array_push($bases, $rowBases[0]);
+							array_push($usuarios, $rowBases[1]);
 						}
 
 						foreach($bases as $clave => $base){
