@@ -321,7 +321,7 @@
 			  		}
 			 	}
 				?>
-				<div class="subpantallac7" style="height:52.5%; width:99.6%; overflow-x:hidden;">
+				<div class="subpantallac7" style="height:48.5%; width:99.6%; overflow-x:hidden;">
 	   				<table class="inicio">
 	   	   				<tr>
 							<td colspan="6" class="titulos">Detalle Conpes</td>
@@ -394,7 +394,7 @@
 					$p2=substr($_POST['fecha'],3,2);
 					$p3=substr($_POST['fecha'],6,4);
 					$fechaf=$p3."-".$p2."-".$p1;	
-					$bloq=bloqueos($_SESSION['cedulausu'],$fechaf);	
+					$bloq=bloqueos($_SESSION['cedulausu'],$fechaf);
 					if($bloq>=1)
 					{
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
@@ -433,9 +433,8 @@
 								for($x=0;$x<count($_POST['dcoding']);$x++)
 								{
 									//***** BUSQUEDA INGRESO ********
-									$sqlri="Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' and vigencia=$vigusu";
+									$sqlri="Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo='".$_POST['dcoding'][$x]."')";
 									$resi=mysqli_query($linkbd, $sqlri);
-									//	echo "$sqlri <br>";	    
 									while($rowi=mysqli_fetch_row($resi))
 									{
 										//**** busqueda concepto contable*****
