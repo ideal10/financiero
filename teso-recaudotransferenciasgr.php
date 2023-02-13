@@ -753,13 +753,13 @@
 										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('46 $consec','$banco','$_POST[tercero]','$_POST[cc]','Descuento . $nomDescuento','','$valordes',0,'1' ,'$_POST[vigencia]')";
 										mysqli_query($linkbd, $sqlr);
 										
-										$sqlr = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('46 $consec','$cuenta01','$_POST[tercero]','$_POST[cc]','Descuento . $nomDescuento','',0,".$valordes.",'1','$_POST[vigencia]')";
+										$sqlr = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('46 $consec','$cuenta01','$_POST[tercero]','$_POST[cc]','Descuento . $nomDescuento','',0,'$valordes','1','$_POST[vigencia]')";
 										mysqli_query($linkbd, $sqlr);
 
 										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('46 $consec','$cuenta03','$_POST[tercero]','$_POST[cc]','Descuento . $nomDescuento','','$valordes',0,'1' ,'$_POST[vigencia]')";
 										mysqli_query($linkbd, $sqlr);
 
-										$sqlr = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('46 $consec','$fuenteRecurso','$_POST[tercero]','$_POST[cc]','Descuento . $nomDescuento','',0,".$valordes.",'1','$_POST[vigencia]')";
+										$sqlr = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('46 $consec','$fuenteRecurso','$_POST[tercero]','$_POST[cc]','Descuento . $nomDescuento','',0,'$valordes','1','$_POST[vigencia]')";
 										mysqli_query($linkbd, $sqlr);
 									}
 
