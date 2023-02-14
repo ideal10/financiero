@@ -1,19 +1,25 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-	require "comun.inc";
-	require "funciones.inc";
-	require "conversor.php";
+	ini_set('max_execution_time',3600);
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
+	require 'comun.inc';
+	require 'funciones.inc';
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_v7();
-	titlepag();
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
+    date_default_timezone_set("America/Bogota");
 ?>
-<html xmlns="http://www.w3.org/1999/xhtml">
+<!DOCTYPE >
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-		<meta http-equiv="Content-Type" content="text/html" />
-		<meta http-equiv="X-UA-Compatible" content="IE=9" />
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Tesoreria</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<script src="css/calendario.js"></script>
 		<script src="css/programas.js"></script>
 		<link href="css/css2.css" rel="stylesheet" type="text/css" />
@@ -443,6 +449,9 @@
 										$res=mysqli_query($linkbd,$sqlr);
 										while($row = mysqli_fetch_row($res))
 										{
+											$sqlrBanco = "SELECT banco, cuentabanco FROM tesoegresos WHERE id_orden = '$row[4]'";
+											$resBanco = mysqli_query($linkbd, $sqlrBanco);
+											$rowBanco = mysqli_fetch_row($resBanco);
 											$crit ='';
 											if($_POST['dntipoRet'][$x] == 'C')
 											{
@@ -469,8 +478,8 @@
 													$_POST['mddesvalores2'][]=$row[1]*($rowRete[$xx]['porcentaje']/100);
 													$_POST['mddescuentos'][]=$row[0];
 													$_POST['mdctas'][]=$row1['cuenta'];
-													$_POST['mnbancos'][]=buscatercero(buscabanco($row[2]));
-													$_POST['mctanbancos'][]=$row[3];
+													$_POST['mnbancos'][]=buscatercero(buscabanco($rowBanco[0]));
+													$_POST['mctanbancos'][]=$rowBanco[1];
 													$_POST['mdndescuentos'][]=buscaretencion($row[0]);
 													$totalpagar+=$row[1]*($rowRete[$xx]['porcentaje']/100);
 												}
@@ -481,8 +490,8 @@
 													$_POST['mddesvalores2'][]=$row[1];
 													$_POST['mddescuentos'][]=$row[0];
 													$_POST['mdctas'][]=$row1['cuenta'];
-													$_POST['mnbancos'][]=buscatercero(buscabanco($row[2]));
-													$_POST['mctanbancos'][]=$row[3];
+													$_POST['mnbancos'][]=buscatercero(buscabanco($rowBanco[0]));
+													$_POST['mctanbancos'][]=$rowBanco[1];
 													$_POST['mdndescuentos'][]=buscaretencion($row[0]);
 													$totalpagar+=$row[1];
 												}
