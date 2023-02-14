@@ -1,11 +1,9 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-  	require"comun.inc";
-  	require"funciones.inc";
+  	require "comun.inc";
+  	require "funciones.inc";
   	session_start();
-  	$linkbd=conectar_bd();
 	$linkbd_V7 = conectar_v7();  
-  	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+  	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
   	header("Cache-control: private"); // Arregla IE 6
   	date_default_timezone_set("America/Bogota");
 ?>
@@ -14,7 +12,8 @@
 	<head>
     	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
     	<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Tesoreria</title>
+		<title>:: IDEAL 10 - Tesoreria</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
       	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -192,7 +191,6 @@
 			}
 			jQuery(function($){ $('#nreservav').autoNumeric('init',{mDec:'0'});});
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -218,10 +216,10 @@
             
                 if(!$_POST['oculto'])
                 {
-                    $fech1=split("/",$_GET['fini']);
-					$fech2=split("/",$_GET['ffin']);
-					$_POST['fechaini']=$fech1[2]."-".$fech1[1]."-".$fech1[0];
-					$_POST['fechafin']=$fech2[2]."-".$fech2[1]."-".$fech2[0];
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fini'],$fecha);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['ffin'],$fech2);
+					$_POST['fechaini']=$fech1[3]."-".$fech1[2]."-".$fech1[1];
+					$_POST['fechafin']=$fech2[3]."-".$fech2[2]."-".$fech2[1];
                     $sqlr="select * from tesocontabilizacajamenor ORDER BY id_cajamenor DESC";
                     $res = mysqli_query($linkbd_V7, $sqlr);
                     $r = mysqli_fetch_row($res);
@@ -265,7 +263,7 @@
                         $_POST['aiva'][]=$r[6];
                     }
 
-                    ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'],$fecha);
+					preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'],$fecha);
                     $fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];
                     $_POST['fecha']=$fechaf;
                 }

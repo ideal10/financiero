@@ -1,11 +1,9 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-  	require"comun.inc";
-  	require"funciones.inc";
+  	require "comun.inc";
+  	require "funciones.inc";
   	session_start();
-  	$linkbd=conectar_bd();  
 	$linkbd_V7 = conectar_v7();
-  	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+  	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
   	header("Cache-control: private"); // Arregla IE 6
   	date_default_timezone_set("America/Bogota");
 ?>
@@ -14,7 +12,8 @@
 	<head>
     	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
     	<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Tesoreria</title>
+		<title>:: IDEAL 10 - Tesoreria</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
       	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -111,7 +110,6 @@
 			}
 			jQuery(function($){ $('#nreservav').autoNumeric('init',{mDec:'0'});});
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -146,7 +144,7 @@
                 </tr>
                 <tr>
                     <td class="saludo1" style="width:10%;">.: C&oacute;digo Caja Menor:</td>
-                    <td style="width:9%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>" style="width:100%;" readonly/></td>
+                    <td style="width:9%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo']?>" style="width:100%;" readonly/></td>
                     <td class="saludo1" style="width:12%;">.: Fecha:</td>
                     <td style="width:8%;"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width: 70%">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fc_1198971545');" class="icobut"/><input type="hidden" name="chacuerdo" value="1"></td>
                     <td style="width:12%;" class="saludo1">.: Tercero:</td>

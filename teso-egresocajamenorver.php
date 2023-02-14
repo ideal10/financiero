@@ -1,10 +1,9 @@
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	require "conversor.php";
 	require "validaciones.inc";
 	session_start();
-	$linkbd=conectar_bd();
 	$linkbd_V7 = conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 ?>
@@ -13,7 +12,8 @@
 	<head>
 		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Tesoreria</title>
+		<title>:: IDEAL 10 - Tesoreria</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
@@ -91,7 +91,6 @@
 				document.form2.target="";
 			}
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -111,7 +110,7 @@
 		</div>
 		<form name="form2" method="post" action=""> 
 			<?php
-				$vigencia=date(Y);
+				$vigencia=date('Y');
 				$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 				if(!$_POST['oculto'])
 				{

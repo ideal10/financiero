@@ -1,10 +1,9 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 	$scroll=$_GET['scrtop'];
@@ -17,7 +16,8 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Tesoreria</title>
+		<title>:: IDEAL 10 - Tesoreria</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -100,14 +100,13 @@
 				location.href="teso-buscaracuerdo.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg;
 			}
 		</script>
-		<?php titlepag();?>
     </head>
     <body>
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <?php
-		$numpag=$_GET[numpag];
-		$limreg=$_GET[limreg];
+		$numpag=$_GET['numpag'];
+		$limreg=$_GET['limreg'];
 		$scrtop=26*$totreg;
 		?>
         <table>
@@ -130,28 +129,27 @@
             </div>
         </div>
 <?php
-$vigencia=date(Y);
-$linkbd=conectar_bd();
+$vigencia=date('Y');
  ?>	
 <?php
-if(!$_POST[oculto])
+if(!$_POST['oculto'])
 {
- 		 $fec=date("d/m/Y");
-		 $_POST[fecha]=$fec; 	
- 	 	 $_POST[vigencia]=$vigencia;		 		  			 
-		 $_POST[valor]=0;		 
+		// $fec=date("d/m/Y");
+		// $_POST['fecha']=$fec; 	
+		$_POST['vigencia']=$vigencia;		 		  			 
+		$_POST['valor']=0;		 
 }
 ?>
  <form name="form2" method="post" action="">
  		<?php
-			if ($_GET[idacuerdo]!=""){echo "<script>document.getElementById('codrec').value=$_GET[idacuerdo];</script>";}
+			if ($_GET['idacuerdo']!=""){echo "<script>document.getElementById('codrec').value=$_GET[idacuerdo];</script>";}
 			$sqlr="Select * from tesoacuerdo ORDER BY tesoacuerdo.vigencia DESC, tesoacuerdo.consecutivo";
-			$res=mysql_query($sqlr,$linkbd);
-			$r=mysql_fetch_row($res);
-			$_POST[maximo]=$r[0];
-			if($_POST[oculto]==""){
-				if ($_POST[codrec]!="" || $_GET[idacuerdo]!=""){
-					if($_POST[codrec]!=""){
+			$res=mysqli_query($linkbd,$sqlr);
+			$r=mysqli_fetch_row($res);
+			$_POST['maximo']=$r[0];
+			if($_POST['oculto']==""){
+				if ($_POST['codrec']!="" || $_GET['idacuerdo']!=""){
+					if($_POST['codrec']!=""){
 						$sqlr="Select * from tesoacuerdo where id_acuerdo='$_POST[codrec]'";
 					}
 					else{
@@ -161,41 +159,39 @@ if(!$_POST[oculto])
 				else{
 					$sqlr="Select * from tesoacuerdo ORDER BY tesoacuerdo.vigencia DESC, tesoacuerdo.consecutivo";
 				}
-				$res=mysql_query($sqlr,$linkbd);
-				$row=mysql_fetch_row($res);
-			   	$_POST[codigo]=$row[0];
-				$_POST[numero]=$row[1];					
-				$_POST[acuerdo]=$row[2];
-				// echo $row[3];
-				$ff=split("-",$row[3]);
-				$_POST[fecha]=$ff[2]."/".$ff[1]."/".$ff[0];	
-				// echo $_POST[fecha];		
-				$_POST[tipoacuerdo]=$row[10];				
-				$_POST[valor]=$row[5];					
+				$res=mysqli_query($linkbd,$sqlr);
+				$row=mysqli_fetch_row($res);
+			   	$_POST['codigo']=$row[0];
+				$_POST['numero']=$row[1];					
+				$_POST['acuerdo']=$row[2];
+				preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $row[3],$ff);
+				$_POST['fecha']=$ff[3]."/".$ff[2]."/".$ff[1];	
+				$_POST['tipoacuerdo']=$row[10];				
+				$_POST['valor']=$row[5];					
 			}
- 			if($_POST[oculto]!="2")
+ 			if($_POST['oculto']!="2")
 			{
 				$sqlr="Select * from tesoacuerdo where id_acuerdo=$_POST[codigo] ";
-				$resp = mysql_query($sqlr,$linkbd);
-				while ($row =mysql_fetch_row($resp))
+				$resp = mysqli_query($linkbd,$sqlr);
+				while ($row =mysqli_fetch_row($resp))
 				{
-					$_POST[codigo]=$row[0];
-					$_POST[numero]=$row[1];					
-					$_POST[acuerdo]=$row[2];		
-					$ff=split("-",$row[3]);
-					$_POST[fecha]=$ff[2]."/".$ff[1]."/".$ff[0];			
-					$_POST[valor]=$row[5];			
+					$_POST['codigo']=$row[0];
+					$_POST['numero']=$row[1];					
+					$_POST['acuerdo']=$row[2];
+					preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $row[3],$ff);
+					$_POST['fecha']=$ff[3]."/".$ff[2]."/".$ff[1];			
+					$_POST['valor']=$row[5];			
 				}
 			}
 			//NEXT
 			$sqln="Select * from tesoacuerdo where id_acuerdo > '$_POST[codigo]' ORDER BY vigencia DESC, consecutivo ASC LIMIT 1";
-			$resn=mysql_query($sqln,$linkbd);
-			$row=mysql_fetch_row($resn);
+			$resn=mysqli_query($linkbd,$sqln);
+			$row=mysqli_fetch_row($resn);
 			$next=$row[0];
 			//PREV
 			$sqlp="Select * from tesoacuerdo where id_acuerdo < '$_POST[codigo]' ORDER BY vigencia DESC, consecutivo DESC LIMIT 1";
-			$resp=mysql_query($sqlp,$linkbd);
-			$row=mysql_fetch_row($resp);
+			$resp=mysqli_query($linkbd, $sqlp);
+			$row=mysqli_fetch_row($resp);
 			$prev=$row[0];
  		?>
     <table class="inicio" align="center" width="80%" >
@@ -209,18 +205,18 @@ if(!$_POST[oculto])
       				<tr  >
 				  		<td  class="saludo1" style="width: 15%">Fecha: </td>
 			        	<td style="width: 30%">
-							<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" style="width: 40%" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">
+							<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" style="width: 40%" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">
 							<a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
-							<input type="hidden" id="codigo" name="codigo" value="<?php echo $_POST[codigo]?>">
-							<input type="hidden" value="<?php echo $_POST[maximo]?>" name="maximo">
-							<input type="hidden" value="<?php echo $_POST[codrec]?>" name="codrec" id="codrec">
-							<input type="hidden" value="<?php echo $_POST[edicion]?>" name="edicion" id="edicion">
+							<input type="hidden" id="codigo" name="codigo" value="<?php echo $_POST['codigo']?>">
+							<input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo">
+							<input type="hidden" value="<?php echo $_POST['codrec']?>" name="codrec" id="codrec">
+							<input type="hidden" value="<?php echo $_POST['edicion']?>" name="edicion" id="edicion">
 					</td>
 					<td class="saludo1" style="width: 15%">Numero:</td>
 			        <td  valign="middle" style="width: 20%" >
 			   	    	<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $totreg; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
 						<input type="text" id="numero" name="numero" style="width: 60%" onKeyPress="javascript:return solonumeros(event)" 
-					  onKeyUp="return tabular(event,this)" value="<?php echo $_POST[numero]?>" onClick="document.getElementById('numero').focus();document.getElementById('numero').select();">
+					  onKeyUp="return tabular(event,this)" value="<?php echo $_POST['numero']?>" onClick="document.getElementById('numero').focus();document.getElementById('numero').select();">
 			            <a onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $totreg; ?>, <?php echo $next; ?>)"  style='cursor:pointer;'><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
 					</td>
 					<td style="width: 33%"></td>
@@ -228,16 +224,16 @@ if(!$_POST[oculto])
 				  <tr>
 					 <td  class="saludo1">Acto Administrativo:</td>
 			          <td  valign="middle" colspan="3" ><input type="text" id="acuerdo" name="acuerdo"  style="width: 100%" 
-					  onKeyUp="return tabular(event,this)" value="<?php echo $_POST[acuerdo]?>" onClick="document.getElementById('acuerdo').focus();document.getElementById('acuerdo').select();"></td>
+					  onKeyUp="return tabular(event,this)" value="<?php echo $_POST['acuerdo']?>" onClick="document.getElementById('acuerdo').focus();document.getElementById('acuerdo').select();"></td>
 				  </tr>
 					   <tr>	  
 					  <td class="saludo1">Valor:</td>
 					  <td>
 						<input name="valor" type="text" style="width: 80%" onKeyPress="javascript:return solonumeros(event)" 
-					  onKeyUp="return tabular(event,this)"  value="<?php echo $_POST[valor];?>">
-						<input name="valortraslados" type="hidden"  value="<?php echo $_POST[valortraslados];?>"><input name="valorreduccion" type="hidden"  value="0"><input name="valoradicion" type="hidden"  value="0"><input name="valoradicion" type="hidden"  value="0"></td>
+					  onKeyUp="return tabular(event,this)"  value="<?php echo $_POST['valor'];?>">
+						<input name="valortraslados" type="hidden"  value="<?php echo $_POST['valortraslados'];?>"><input name="valorreduccion" type="hidden"  value="0"><input name="valoradicion" type="hidden"  value="0"><input name="valoradicion" type="hidden"  value="0"></td>
 			  		  <td>
-						<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto];?>">
+						<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto'];?>">
 					  </td>
 					  </tr>
       			</table>
@@ -246,7 +242,7 @@ if(!$_POST[oculto])
       	</tr>
     </table>
 	<?php
-	if(!$_POST[oculto])
+	if(!$_POST['oculto'])
 	{ 
 		 ?>
 		 <script>
@@ -258,35 +254,34 @@ if(!$_POST[oculto])
     </form>
   <?php
 $oculto=$_POST['oculto'];
-if($_POST[oculto]=='2')
+if($_POST['oculto']=='2')
 {
-$linkbd=conectar_bd();
-if ($_POST[acuerdo]!=""){
-	if ($_POST[edicion]=="S"){
-		$nr="1";	
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
-		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-		// echo $fechaf;
-		$sqlr="update tesoacuerdo set detalle_acuerdo='$_POST[acuerdo]', fecha='$fechaf', vigencia='$fecha[3]',valor='$_POST[valor]' where id_acuerdo=$_POST[codigo]";	
-		// echo "sqlr:".$sqlr;
-		if(!mysql_query($sqlr,$linkbd)){
-			echo"<script>despliegamodalm('visible','2','ERROR EN LA ACTUALIZACION DEL ACUERDO');</script>";
+	if ($_POST['acuerdo']!=""){
+		if ($_POST['edicion']=="S"){
+			$nr="1";	
+			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
+			$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+			// echo $fechaf;
+			$sqlr="update tesoacuerdo set detalle_acuerdo='$_POST[acuerdo]', fecha='$fechaf', vigencia='$fecha[3]',valor='$_POST[valor]' where id_acuerdo=$_POST[codigo]";	
+			// echo "sqlr:".$sqlr;
+			if(!mysqli_query($linkbd,$sqlr)){
+				echo"<script>despliegamodalm('visible','2','ERROR EN LA ACTUALIZACION DEL ACUERDO');</script>";
+			}
+			else{
+				echo "<table><tr><td class='saludo1'><center><h2>Se ha almacenado con Exito</h2></center></td></tr></table>";
+				echo"<script>despliegamodalm('visible','1','Se ha modificado el ACUERDO con Exito');</script>";
+			}
 		}
 		else{
-			echo "<table><tr><td class='saludo1'><center><h2>Se ha almacenado con Exito</h2></center></td></tr></table>";
-			echo"<script>despliegamodalm('visible','1','Se ha modificado el ACUERDO con Exito');</script>";
+			echo"<script>despliegamodalm('visible','2','No es posible Modificar el Acuerdo');
+				document.form2.acuerdo.focus();document.form2.acuerdo.select();
+			</script>";
 		}
 	}
 	else{
-		echo"<script>despliegamodalm('visible','2','No es posible Modificar el Acuerdo');
-			document.form2.acuerdo.focus();document.form2.acuerdo.select();
-		</script>";
+		echo "<table><tr><td class='saludo1'><center><H2>Falta informacion para Crear el Acuerdo de Modificacion al Presupuesto</H2></center></td></tr></table>";
+		echo "<script>document.form2.fecha.focus();</script>";  
 	}
-}
-else{
-	echo "<table><tr><td class='saludo1'><center><H2>Falta informacion para Crear el Acuerdo de Modificacion al Presupuesto</H2></center></td></tr></table>";
-	echo "<script>document.form2.fecha.focus();</script>";  
- }
  }
 ?> 
 </td></tr>     
