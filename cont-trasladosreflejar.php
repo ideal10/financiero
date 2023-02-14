@@ -276,8 +276,8 @@
 			}
 			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 			$_POST['vigencia'] = $fecha[3];
-			$linkmulti = conectar_Multi($_POST['baseorigen'], $_POST['usuariobase']);
-			$linkmulti -> set_charset("utf8");
+			//$linkmulti = conectar_Multi($_POST['baseorigen'], $_POST['usuariobase']);
+			//$linkmulti -> set_charset("utf8");
 		?>
 		<form name="form2" method="post" action="">
 			<table class="inicio ancho" >
@@ -453,7 +453,7 @@
 								});
 							</script>";
 						}else{
-							$linkmulti = conectar_Multi($_POST['baseext'],'');
+							/*$linkmulti = conectar_Multi($_POST['baseext'],'');
 							$linkmulti -> set_charset("utf8");
 							$consecsal = selconsecutivomulti('tesotraslados_cab','id_consignacion',$_POST['baseext'],$_POST['usuariobase']);
 							$idcompsal = selconsecutivomulti('tesotraslados_cab','id_comp',$_POST['baseext'],$_POST['usuariobase']);
@@ -462,7 +462,7 @@
 							$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$consecsal','10', '$fechaf', '".$_POST['concepto']."', '0', '".$_POST['totalc']."', '".$_POST['totalc']."', '0', '".$_POST['estadonew']."')";
 							mysqli_query($linkmulti,$sqlr);
 							$sqlr = "INSERT INTO tesotraslados_cab (id_comp, fecha, vigencia, estado, concepto, origen) VALUES ('$idcompsal', '$fechaf', '".$_POST['vigencia']."', 'S', '".$_POST['concepto']."','".$_POST['dorigent']."')";
-							mysqli_query($linkmulti ,$sqlr);
+							mysqli_query($linkmulti ,$sqlr);*/
 							for($x = 0; $x < count($_POST['dbancos']); $x++){
 								if($_POST['unilocal'] == $_POST['dorigent']){
 									$debito1 = $credito2 = 0;
