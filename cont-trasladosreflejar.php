@@ -185,12 +185,13 @@
 						$_POST['estadonew'] = 1;
 						break;
 				}
-				$sqlorigen = "SELECT base, nombre FROM redglobal WHERE codigo = '$row[2]'";
+				$sqlorigen = "SELECT base, nombre, usuario FROM redglobal WHERE codigo = '$row[2]'";
 				$resorigen = mysqli_query($linkbd,$sqlorigen);
 				$roworigen = mysqli_fetch_row($resorigen);
 				$_POST['baseorigen'] = $roworigen[0];
 				$_POST['norigen'] = $roworigen[1];
-				$linkmulti = conectar_Multi($_POST['baseorigen']);
+				$_POST['usuariobase'] = $roworigen[2];
+				$linkmulti = conectar_Multi($_POST['baseorigen'], $_POST['usuariobase']);
 				$linkmulti -> set_charset("utf8");
 				$sqlr = "SELECT tipo_traslado, destino_ext, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor FROM tesotraslados WHERE id_trasladocab = '".$_POST['idcomp']."'";
 				$res = mysqli_query($linkbd,$sqlr);
@@ -244,6 +245,20 @@
 					$rowcuen2 = mysqli_fetch_row($rescuen2);
 					$_POST['dnbancos2'][] = $rowcuen2[0];
 					$_POST['dvalores'][] = $row[9];
+
+					if('EXT' == $row[0]){
+						$sqlext = "SELECT codigo, base, nombre, usuario FROM redglobal WHERE codigo = $row[1]";
+						$resext = mysqli_query($linkbd,$sqlext);
+						$rowext = mysqli_fetch_row($resext);
+						$_POST['baseext'] = $rowext[1];
+						$_POST['ndestino'] = $rowext[2];
+						$_POST['usuariobase'] = $rowext[3];
+						echo"
+							<input type='hidden' name='ndestino' id='ndestino' value='".$_POST['ndestino']."'>
+							<input type='hidden' name='baseext' id='baseext' value='".$_POST['baseext']."'>
+							<input type='hidden' name='usuariobase' id='usuariobase' value='".$_POST['usuariobase']."'>";
+					}
+
 				}
 				if($_POST['dorigent'] != ''){
 					if($_POST['unilocal'] == $_POST['dorigent']){
@@ -261,8 +276,8 @@
 			}
 			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 			$_POST['vigencia'] = $fecha[3];
-			$linkmulti = conectar_Multi($_POST['baseorigen']);
-			$linkmulti -> set_charset("utf8");
+			//$linkmulti = conectar_Multi($_POST['baseorigen'], $_POST['usuariobase']);
+			//$linkmulti -> set_charset("utf8");
 		?>
 		<form name="form2" method="post" action="">
 			<table class="inicio ancho" >
@@ -438,15 +453,16 @@
 								});
 							</script>";
 						}else{
-							$linkmulti = conectar_Multi($_POST['baseext']);
+							/*$linkmulti = conectar_Multi($_POST['baseext'],'');
 							$linkmulti -> set_charset("utf8");
-							$consecsal = selconsecutivomulti('tesotraslados_cab','id_consignacion',$_POST['baseext']);
+							$consecsal = selconsecutivomulti('tesotraslados_cab','id_consignacion',$_POST['baseext'],$_POST['usuariobase']);
+							$idcompsal = selconsecutivomulti('tesotraslados_cab','id_comp',$_POST['baseext'],$_POST['usuariobase']);
+							$idtrasladossal = $consecsal;
+
 							$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$consecsal','10', '$fechaf', '".$_POST['concepto']."', '0', '".$_POST['totalc']."', '".$_POST['totalc']."', '0', '".$_POST['estadonew']."')";
 							mysqli_query($linkmulti,$sqlr);
-							$idcompsal = mysqli_insert_id($linkmulti);
 							$sqlr = "INSERT INTO tesotraslados_cab (id_comp, fecha, vigencia, estado, concepto, origen) VALUES ('$idcompsal', '$fechaf', '".$_POST['vigencia']."', 'S', '".$_POST['concepto']."','".$_POST['dorigent']."')";
-							mysqli_query($linkmulti ,$sqlr);
-							$idtrasladossal = mysqli_insert_id($linkmulti);
+							mysqli_query($linkmulti ,$sqlr);*/
 							for($x = 0; $x < count($_POST['dbancos']); $x++){
 								if($_POST['unilocal'] == $_POST['dorigent']){
 									$debito1 = $credito2 = 0;
