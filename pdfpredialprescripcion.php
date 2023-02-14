@@ -13,11 +13,12 @@ class PDF extends FPDF
 //Cabecera de página
 function Header()
 {	
-$linkbd=conectar_bd();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 $sqlr="select *from configbasica where estado='S'";
 //echo $sqlr;
-$res=mysql_query($sqlr,$linkbd);
-while($row=mysql_fetch_row($res))
+$res=mysqli_query($linkbd, $sqlr);
+while($row=mysqli_fetch_row($res))
  {
   $nit=$row[0];
   $rs=$row[1];
@@ -54,7 +55,7 @@ while($row=mysql_fetch_row($res))
 	
 	$this->SetY(27);
 	$this->Cell(50.2);
-	$this->multiCell(110.7,7,'PRESCRIPCION PREDIO: '.$_POST[codcat],'T','L');
+	$this->multiCell(110.7,7,'PRESCRIPCION PREDIO: '.$_POST['codcat'],'T','L');
 	
 	$this->SetY(27);
     $this->Cell(161.1);
@@ -66,7 +67,7 @@ while($row=mysql_fetch_row($res))
 	
 	$this->SetY(34.5);
     $this->Cell(161);
-	$this->Cell(38,5,''.$_POST[idpres],'0',0,'C');
+	$this->Cell(38,5,''.$_POST['idpres'],'0',0,'C');
 	
 	//$this->SetY(35.5);
     //$this->Cell(162);
@@ -116,7 +117,7 @@ $pdf->SetAutoPageBreak(true,20);
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(43.7);
     $pdf->Cell(33.1);
-	$pdf->Cell(67,4,''.$_POST[fecha],'B',1,'L'); 
+	$pdf->Cell(67,4,''.$_POST['fecha'],'B',1,'L'); 
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(43.7);
@@ -126,7 +127,7 @@ $pdf->SetAutoPageBreak(true,20);
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(43.7);
     $pdf->Cell(127.1);
-	$pdf->Cell(72,4,' '.$_POST[nresol],'B',1,'L'); 
+	$pdf->Cell(72,4,' '.$_POST['nresol'],'B',1,'L'); 
 	
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(47.7);
@@ -136,7 +137,7 @@ $pdf->SetAutoPageBreak(true,20);
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(47.7);
     $pdf->Cell(27.1);
-	$pdf->Cell(73,4,''.substr(strtoupper($_POST[propietario]),0,80),'B',1,'L'); 
+	$pdf->Cell(73,4,''.substr(strtoupper($_POST['propietario']),0,80),'B',1,'L'); 
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(47.7);
@@ -146,7 +147,7 @@ $pdf->SetAutoPageBreak(true,20);
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(47.7);
     $pdf->Cell(122.1);
-	$pdf->Cell(77,4,''.substr(strtoupper($_POST[direccion]),0,80),'B',1,'L'); 
+	$pdf->Cell(77,4,''.substr(strtoupper($_POST['direccion']),0,80),'B',1,'L'); 
 		
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(51.7);
@@ -156,7 +157,7 @@ $pdf->SetAutoPageBreak(true,20);
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(51.7);
     $pdf->Cell(38.1);
-	$pdf->Cell(62,4,''.$_POST[documento],'B',1,'L'); 
+	$pdf->Cell(62,4,''.$_POST['documento'],'B',1,'L'); 
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(51.7);
@@ -166,7 +167,7 @@ $pdf->SetAutoPageBreak(true,20);
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(51.7);
     $pdf->Cell(117.1);
-	$pdf->Cell(82,4,''.$_POST[vereda],'B',1,'L'); 
+	$pdf->Cell(82,4,''.$_POST['vereda'],'B',1,'L'); 
 	
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(55.7);
@@ -176,7 +177,7 @@ $pdf->SetAutoPageBreak(true,20);
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(55.7);
     $pdf->Cell(37.1);
-	$pdf->Cell(63,4,''.$_POST[catastral],'B',1,'L'); 
+	$pdf->Cell(63,4,''.$_POST['catastral'],'B',1,'L'); 
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(55.7);
@@ -186,7 +187,7 @@ $pdf->SetAutoPageBreak(true,20);
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(55.7);
     $pdf->Cell(112.1);
-	$pdf->Cell(20,4,''.$_POST[ha],'B',1,'L'); 
+	$pdf->Cell(20,4,''.$_POST['ha'],'B',1,'L'); 
 	
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(55.7);
@@ -196,7 +197,7 @@ $pdf->SetAutoPageBreak(true,20);
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(55.7);
     $pdf->Cell(140.1);
-	$pdf->Cell(15,4,''.$_POST[mt2],'B',1,'L'); 
+	$pdf->Cell(15,4,''.$_POST['mt2'],'B',1,'L'); 
 	
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(55.7);
@@ -206,25 +207,25 @@ $pdf->SetAutoPageBreak(true,20);
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(55.7);
     $pdf->Cell(163.1);
-	$pdf->Cell(36,4,''.$_POST[areac],'B',1,'L'); 
+	$pdf->Cell(36,4,''.$_POST['areac'],'B',1,'L'); 
 	
 		$pdf->SetFont('times','B',9);
 	$pdf->SetY(59.7);
    	$pdf->Cell(100.1);
 	$pdf->Cell(8,4,'Tipo:','L',0,'L');
-if($_POST[tipop]=='urbano')
+if($_POST['tipop']=='urbano')
  {
-  $_POST[nestrato]=$_POST[nestrato];
+  $_POST['nestrato']=$_POST['nestrato'];
  }
-if($_POST[tipop]=='rural')
+if($_POST['tipop']=='rural')
  {
-   $_POST[nestrato]=$_POST[nrango];
+   $_POST['nestrato']=$_POST['nrango'];
  }
 
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(59.7);
     $pdf->Cell(108.1);
-	$pdf->Cell(24,4,''.$_POST[tipop],'',0,'L'); 
+	$pdf->Cell(24,4,''.$_POST['tipop'],'',0,'L'); 
 	
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(59.7);
@@ -234,7 +235,7 @@ if($_POST[tipop]=='rural')
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(59.7);
     $pdf->Cell(145.1);
-	$pdf->Cell(75,4,''.substr($_POST[nestrato],0,40),'',0,'L'); 
+	$pdf->Cell(75,4,''.substr($_POST['nestrato'],0,40),'',0,'L'); 
 	
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(69.7);
@@ -245,15 +246,15 @@ if($_POST[tipop]=='rural')
 	$pdf->Cell(35,4,'AVALUO','LBR',0,'C');
 	$pdf->Cell(144,4,'DESCRIPCION','LBR',0,'C');
 	$pdf->SetY(77.7);
-	for($x=0;$x<count($_POST[pvigencias]);$x++)
+	for($x=0;$x<count($_POST['pvigencias']);$x++)
 	 {	
 	//$interes=$_POST[dinteres1][$cont]+$_POST[dipredial][$cont];
-	$pdf->Cell(20,4,''.$_POST[pvigencias][$x],'BR',0,'C');
-	$pdf->Cell(35,4,''.number_format($_POST[pavaluo][$x],2),'LBR',0,'C');
+	$pdf->Cell(20,4,''.$_POST['pvigencias'][$x],'BR',0,'C');
+	$pdf->Cell(35,4,''.number_format($_POST['pavaluo'][$x],2),'LBR',0,'C');
 	$pdf->Cell(144,4,'VIGENCIA PRESCRITA','LB',1,'C');
 	}
 	 	$cont=0;
-while($cont<(6-count($_POST[pvigencias])))
+while($cont<(6-count($_POST['pvigencias'])))
  {
 	$pdf->Cell(20,4,'---','BR',0,'C');
 	 $pdf->Cell(35,4,'---','LBR',0,'C');
@@ -272,14 +273,14 @@ $pdf->SetFont('times','B',9);
 	$pdf->ln(20);
 	$pdf->SetFont('times','B',9);
 	$pdf->Cell(50);
-	$pdf->Cell(80,4,''.strtoupper($_POST[tesorero]),'T',1,'C');
+	$pdf->Cell(80,4,''.strtoupper($_POST['tesorero']),'T',1,'C');
 	$pdf->Cell(50);
 	$pdf->Cell(80,4,'JEFE TESORERIA','',1,'C');
 
 $pdf->ln(20);
 	$pdf->Cell(50);
 	$pdf->SetFont('times','B',9);
-	$pdf->Cell(80,4,''.strtoupper($_SESSION[usuario]),'T',1,'C');
+	$pdf->Cell(80,4,''.strtoupper($_SESSION['usuario']),'T',1,'C');
 	$pdf->Cell(50);
 	$pdf->SetFont('times','B',9);
 	$pdf->Cell(80,4,'ELABORO','',1,'C');
