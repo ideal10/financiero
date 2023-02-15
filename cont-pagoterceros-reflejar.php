@@ -527,10 +527,9 @@
 									$sqlr="select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and cc = '".$_POST['centroCosto'][$x]."' and tipo='C' ";
 									$res3 = mysqli_query($linkbd_v7, $sqlr);	
 									while($row3 = mysqli_fetch_row($res3)){
-										if(substr($row3[4],0,1)=='2'){
-											$vpor=$row2[5];
-											$_POST['mdctas'][$x]=$row3[4];
-										}
+										$vpor=$row2[5];
+										$_POST['mdctas'][$x]=$row3[4];
+										
 									}
 								}
 							}
