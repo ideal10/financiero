@@ -630,7 +630,7 @@
 						$resc=mysqli_query($linkbd_v7, $sqlc);
 						$rowc=mysqli_fetch_array($resc);
 						//$miles=$row[3]/1000;
-						$miles=$row[3];
+						$miles=$row[6];
 						$var1=number_format(round($miles,2),2,",",".");
 						$var2=number_format(round($rowc[2],2),2,",",".");
 						$var1=str_replace(',','.',str_replace('.','',$var1));
