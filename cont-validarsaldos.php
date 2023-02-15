@@ -318,7 +318,6 @@
 					ORDER BY comprobante_det.cuenta";
 
 					foreach($bases as $key => $base){
-
 						$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
 						$linkmulti -> set_charset("utf8");
 						$res = mysqli_query($linkmulti, $sqlr3);
