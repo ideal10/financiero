@@ -1,15 +1,12 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-
 	require "comun.inc";
 	require "funciones.inc";
 	require "conversor.php";
 	require "validaciones.inc";
-
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-
 	session_start();
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -66,7 +63,7 @@
 			function adelante()
 			{
 				if(parseFloat(document.form2.ncomp.value)<parseFloat(document.form2.maximo.value))
- 				{
+				{
 					document.form2.oculto.value=1;
 					document.form2.ncomp.value=parseFloat(document.form2.ncomp.value)+1;
 					document.form2.idcomp.value=parseFloat(document.form2.idcomp.value)+1;
@@ -77,13 +74,13 @@
 			function atrasc()
 			{
 				if(document.form2.ncomp.value>1)
- 				{
+				{
 					document.form2.oculto.value=1;
 					document.form2.ncomp.value=document.form2.ncomp.value-1;
 					document.form2.idcomp.value=document.form2.idcomp.value-1;
 					document.form2.action="cont-industriaver-reflejar.php";
 					document.form2.submit();
- 				}
+				}
 			}
 			function validar2()
 			{
@@ -160,16 +157,17 @@
 			$consec=0;
 			while($r=mysqli_fetch_row($res))
 			{
-				$_POST['vigencia']=$r[2];
-				$_POST['fecha']=$r[1];
-				$_POST['idcomp']=$r[0];
-				$_POST['ageliquida']=$r[3];
-				$_POST['tipomov']=$r[4];
-				$_POST['tercero']=$r[5];
-				$_POST['ntercero']=buscatercero($r[5]);	
+				$_POST['vigencia'] = $r[2];
+				$_POST['fecha'] = $r[1];
+				$_POST['idcomp'] = $r[0];
+				$_POST['ageliquida'] = $r[3];
+				$_POST['tipomov'] = $r[4];
+				$_POST['tercero'] = $r[5];
+				$_POST['ntercero'] = buscatercero($r[5]);	
 				if($r[7]=='N'){$_POST['estadoc']="ANULADO";}
 				if($r[7]=='P'){$_POST['estadoc']="PAGO";}	
 				if($r[7]=='S'){$_POST['estadoc']="ACTIVO";}
+				$_POST['tipo_impuesto'] = $r[16];
 				$sqlr="select * from tesoindustria_det where id_industria='".$_POST['idcomp']."'";
 				$res2=mysqli_query($linkbd, $sqlr);
 				while($r2=mysqli_fetch_row($res2))
@@ -307,11 +305,12 @@
 										?>
 									</select>
 								</td>  
-								<td style="width:4cm" class="saludo1">A&ntilde;o Liquidar:</td>
+								<td style="width:2cm" class="saludo1">A&ntilde;o Liquidar:</td>
 								<td style="width:10%">
 									<input type="text" id="ageliquida" name="ageliquida"  style="width:100%; text-align:center"  value="<?php echo @$_POST['ageliquida']?>" readonly/>
 									<input type="hidden" id="vigencia" name="vigencia" value="<?php echo @$_POST['vigencia']?>"/>
 								</td>
+								
 							</tr>
 							<tr>
 								<td class="saludo1">NIT/Cedula: </td>
@@ -326,6 +325,22 @@
 									<input type="hidden" id="ct" name="ct" value="<?php echo @$_POST['ct']?>"/>
 									<input type="hidden" value="1" name="oculto"/>
 								</td>
+								<td class="saludo1" >.: Tipo Liquidación:</td>
+								<td colspan="3">
+									<select name="tipo_impuesto" id="tipo_impuesto" style="width:100%">
+										<?php
+											switch($_POST['tipo_impuesto']){
+												case "01": 
+													echo "<option value='01' SELECTED>IMPUESTO INDUSTRIA Y COMERCIO SOBRE ACT COMERCIALES</option>";break;
+												case "02": 
+													echo "<option value='02' SELECTED>IMPUESTO INDUSTRIA Y COMERCIO SOBRE ACT INDUSTRIALES</option>";break;
+												case "03": 
+													echo "<option value='02' SELECTED>IMPUESTO INDUSTRIA Y COMERCIO SOBRE ACT DE SERVICIOS</option>";break;
+											}
+										?>
+									</select>
+								</td>
+								
 							</tr>
 						</table>
 						<table class="inicio">
@@ -599,7 +614,7 @@
 							mysqli_query($linkbd, $sqlr);
 							$sqlr="delete from comprobante_det where id_comp='3 ".$_POST['idcomp']."'";
 							mysqli_query($linkbd, $sqlr);
-			 				$nter=buscatercero($_POST['tercero']);
+							$nter=buscatercero($_POST['tercero']);
 							if((float)$_POST['intereses']>0)
 							{
 								$intetodos=(float)$_POST['interesesind']+(float)$_POST['interesesavi']+(float)$_POST['interesesbom'];
@@ -619,10 +634,11 @@
 							//*********************CREACION DEL COMPROBANTE CONTABLE ***************************		  
 							//*******************DETALLE DEL COMPROBANTE CONTABLE *****************************
 			 				//*************BUSCAR EL CONCEPTO CONTABLE DEL INGRESO INDUSTRIA Y COMERCIO *****************
-			 				$sqlr="SELECT * FROM tesoingresos_det WHERE codigo='02' AND VIGENCIA='$vigusu' order by concepto";
-			 				$res=mysqli_query($linkbd, $sqlr);
+			 				//$sqlr="SELECT * FROM tesoingresos_det WHERE codigo='02' AND VIGENCIA='$vigusu' order by concepto";
+							$sqlr="SELECT * FROM tesoingresos_ica_det WHERE codigo = '".$_POST['tipo_impuesto']."' OR codigo = '04' AND vigencia = '$vigusu'";
+							$res=mysqli_query($linkbd, $sqlr);
 							while($row=mysqli_fetch_row($res))
-							{
+							{ 
 								switch($row[2])
 								{
 									case '00': //************Sanciones
