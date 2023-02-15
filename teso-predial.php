@@ -89,8 +89,9 @@
 				sumarintma=0;
 				sumardes=0;
 				totalceldas=vvigencias.length;
-				if(objeto.checked){for(x=0;x<posicion;x++){vvigencias.item(x).checked=true;}}
-				else {for(x=posicion;x<totalceldas;x++){vvigencias.item(x).checked=false;}}
+				// if(objeto.checked){for(x=0;x<posicion;x++){vvigencias.item(x).checked=true;}}
+				// else {for(x=posicion;x<totalceldas;x++){vvigencias.item(x).checked=false;}}
+
 				for(x=0;x<vvigencias.length;x++){
 					if(vvigencias.item(x).checked){
 						sumar=sumar+parseFloat(vtotaliqui.item(x).value);
@@ -1340,17 +1341,36 @@
 					$user=$_SESSION['cedulausu'];
 					if($_POST['var1']!=0)
 					{
-						$sqlr="UPDATE tesoliquidapredial SET estado='N' WHERE idpredial='$_POST[var1]'";
-						mysqli_query($linkbd,$sqlr);
-						$sqlr="UPDATE tesoliquidapredial_det SET estado='N' WHERE idpredial='$_POST[var1]'";
-						mysqli_query($linkbd,$sqlr);
+						for ($y=0;$y<count($_POST['dselvigencias']);$y++){
+							for($x=0;$x<count($_POST['dvigencias']);$x++){
+								if($_POST['dvigencias'][$x]==$_POST['dselvigencias'][$y]) {
+									$sqlrat="SELECT TB1.idpredial FROM tesoliquidapredial_det TB1, tesoliquidapredial TB2 WHERE TB1.idpredial=TB2.idpredial AND TB2.codigocatastral=".$_POST['dcodcatas'][$x]." AND TB1.vigliquidada=".$_POST['dselvigencias'][$x]." AND TB2.estado='S'";
+									$res = mysqli_query($linkbd, $sqlrat);
+									while ($row = mysqli_fetch_row($res)) {
+
+										$sqlr = "UPDATE tesoliquidapredial_det SET estado='N' WHERE idpredial='$row[0]' AND vigliquidada = ".$_POST['dselvigencias'][$x]."";
+										mysqli_query($linkbd, $sqlr);
+										
+										$queryVal = "SELECT * FROM tesoliquidapredial_det WHERE idpredial='$row[0]' AND estado = 'S'";
+										$resp = mysqli_num_rows(mysqli_query($linkbd, $queryVal));
+
+										if ($resp == 0) {
+											$sqlr="UPDATE tesoliquidapredial SET estado='N' WHERE idpredial='$_POST[var1]'";
+											mysqli_query($linkbd, $sqlr);
+										}
+									}
+								}
+							}
+						}
+				
+						
 					}
 					if($_POST['var2']!=0)
 					{
 						$sqlr="UPDATE tesoautorizapredial SET estado='N' WHERE id_auto='$_POST[var2]'";
-						mysqli_query($linkbd,$sqlr);
+						//mysqli_query($linkbd,$sqlr);
 						$sqlr="UPDATE tesoautorizapredial_det SET estado='N' WHERE idpredial='$_POST[var2]'";
-						mysqli_query($linkbd,$sqlr);
+						//mysqli_query($linkbd,$sqlr);
 					}
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 					$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
