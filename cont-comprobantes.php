@@ -458,21 +458,21 @@
 		 					$deb=$_POST['ddebitos'][$x];
 		 					$cred=$cred;
 		 					$deb=$deb;		 
-		 					$cuentacred=$cuentacred+$cred;
-		 					$cuentadeb=$cuentadeb+$deb;		 
-		 					$diferencia=$cuentadeb-$cuentacred;
-		 					$total=number_format($total,2,",","");
+		 					$cuentacred=intVal($cuentacred)+intVal($cred);
+		 					$cuentadeb=intVal($cuentadeb)+intVal($deb);		 
+		 					$diferencia=intVal($cuentadeb)-intVal($cuentacred);
+		 					$total=number_format(intVal($total),2,",","");
 		 					$_POST['cuentadeb']=$cuentadeb;
 		 					$_POST['cuentacred']=$cuentacred;
 		 					$_POST['diferencia']=$diferencia;
-		 					$_POST['diferencia2']=number_format($diferencia,2,".",",");
- 		 					$_POST['cuentadeb2']=number_format($cuentadeb,2,".",",");
-							$_POST['cuentacred2']=number_format($cuentacred,2,".",",");	
+		 					$_POST['diferencia2']=number_format(intVal($diferencia),2,".",",");
+ 		 					$_POST['cuentadeb2']=number_format(intVal($cuentadeb),2,".",",");
+							$_POST['cuentacred2']=number_format(intVal($cuentacred),2,".",",");	
 		 					$aux=$iter;
 		 					$iter=$iter2;
 		 					$iter2=$aux;	 	 
 		 				}
-		 				$resultado = convertir($_POST['cuentadeb']);
+		 				$resultado = convertir(intVal($_POST['cuentadeb']));
 		 				$_POST['letras']=$resultado." PESOS";
 						
 		 				echo "

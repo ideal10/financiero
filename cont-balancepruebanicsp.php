@@ -1184,10 +1184,11 @@
 					//   while($k<$lonc)
 					foreach($pctasb as $k => $valores )
 					{
-						if (strlen($pctasb[$k][0])>=$niveles[$y-1])
+						$val = intVal($y)-1;
+						if (strlen($pctasb[$k][0])>=$niveles[$val])
 						{		 
-							$ncuenta=substr($pctasb[$k][0],0,$niveles[$y-1]);
-							if($ncuenta!='')
+							$ncuenta=substr($pctasb[$k][0],0,$niveles[$val]);
+							if($ncuenta!='' && $niveles[$val] != '')
 							{
 								$pctasb["$ncuenta"][0]=$ncuenta;
 								$pctasb["$ncuenta"][1]+=$pctasb[$k][1];

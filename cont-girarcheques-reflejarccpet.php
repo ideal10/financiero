@@ -883,7 +883,6 @@
 					$sqt="SELECT *FROM tesoordenpago WHERE id_orden='$_POST[orden]' AND tipo_mov='201'";
 					$resp=mysqli_query($linkbd_V7, $sqt);
 					$rw=mysqli_fetch_assoc($resp);
-					echo "hollaa";
 					for($j = 0; $j<count($_POST['dcuentas']); $j++)
 					{
 						if($opcion=="2")
