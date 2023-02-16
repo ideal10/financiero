@@ -1,19 +1,21 @@
-<?php //V 1000 12/12/16 ?>
 <?php
-	require"comun.inc";
-	require"funciones.inc";
-	session_start();
-	$linkbd=conectar_bd();	
-	$linkbd_v7=conectar_v7();	
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+	require "comun.inc";
+	require "funciones.inc";
+	sesion();
+	$linkbd=conectar_v7();
+	$linkbd -> set_charset("utf8");
 	date_default_timezone_set("America/Bogota");
 ?>
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<!DOCTYPE >
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-       	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<meta name="viewport" content="user-scalable=no">
+		<link href="favicon.ico" rel="shortcut icon"/>
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script>
@@ -35,7 +37,7 @@
 	</head>
 	<body>
 		<form name="form2" method="post">
-        	<?php
+			<?php
 				if($_POST['oculto']=="")
 				{
 					$_POST['numpos']=0;
@@ -43,32 +45,32 @@
 					$_POST['nummul']=0;
 				}
 			?>
- 			<table  class="inicio" style="width:99.4%;" >
-      			<tr>
-              		<td class="titulos" colspan="4">:: Buscar Documentos</td>
-                    <td class="cerrar" style="width:7%" onClick="parent.despliegamodal2('hidden');">Cerrar</td>
-                </tr>
-     			<tr>
-                	
- 				</tr>
- 			</table>
-            <input type="hidden" name="oculto" id="oculto" value="1"/>
-            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
-       		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
-         	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
-            <div class="subpantallac" style="height:87%; width:99.1%; overflow-x:hidden;">
+			<table  class="inicio" style="width:99.4%;" >
+				<tr>
+					<td class="titulos" colspan="4">:: Buscar Documentos</td>
+					<td class="cerrar" style="width:7%" onClick="parent.despliegamodal2('hidden');">Cerrar</td>
+				</tr>
+				<tr>
+					
+				</tr>
+			</table>
+			<input type="hidden" name="oculto" id="oculto" value="1"/>
+			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
+			<div class="subpantallac" style="height:87%; width:99.1%; overflow-x:hidden;">
 				<?php
 					$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 					$crit1="";
 					$crit2="";
 					$co='saludo1a';
- 					$co2='saludo2';
+					$co2='saludo2';
 					if ($_POST['codigo']!=""){$crit1="AND id_orden LIKE '%$_POST[codigo]%'";}
 					if ($_POST['nombre']!=""){$crit2="AND concepto LIKE '%$_POST[nombre]%'";}
 					//$sqlr="SELECT DISTINCT TB1.consvigencia FROM pptorp_detalle TB1, pptocuentas TB2, conceptoscontables TB3 WHERE TB1.cuenta = TB2.cuenta AND TB1.tipo_mov='201' AND vigencia='$vigusu' $crit1 AND TB2.codconcecausa = TB3.codigo AND TB3.almacen =  'S'";
 
 					//$sqlr = "SELECT id_rp FROM pptorp_almacen WHERE vigencia='$vigusu' AND destino='01'";
-                    $sqlr = "SELECT idrp FROM ccpetdc_detalle WHERE vigencia='$vigusu' AND destino_compra='01' GROUP BY idrp";
+					$sqlr = "SELECT idrp FROM ccpetdc_detalle WHERE vigencia='$vigusu' AND destino_compra='01' GROUP BY idrp";
 					$resp=mysqli_query($linkbd_v7, $sqlr);
 					$_POST['numtop']=mysqli_num_rows($resp);
 					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
@@ -182,9 +184,9 @@
 								</tr>
 							</table>";
 					
- 				?>
- 			</div>
-            <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
- 		</form>
+				?>
+			</div>
+			<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
+		</form>
 	</body>
 </html>
