@@ -1,16 +1,26 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-require "comun.inc";
-require "funciones.inc";
-require "conversor.php";
-session_start();
-cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
+	require "comun.inc";
+	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
+
+	$linkbd_v7 = conectar_v7();
+	$linkbd_v7 -> set_charset("utf8");
+
+	session_start();
+    date_default_timezone_set("America/Bogota");
 ?>
-<html xmlns="http://www.w3.org/1999/xhtml">
+<!DOCTYPE >
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" />
-		<meta http-equiv="X-UA-Compatible" content="IE=9" />
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 
 		<script>
 			//************* ver reporte ************
@@ -218,7 +228,6 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 		<link href="css/css2.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css" rel="stylesheet" type="text/css" />
-		<?php titlepag();?>
 	</head>
 	<body>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -240,7 +249,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-					<a <?php if($_POST[oculto]==2) { ?>onClick="pdf()" <?php } ?>> <img src="imagenes/print.png"  title="Imprimir" /></a>
+					<a <?php if($_POST['oculto']==2) { ?>onClick="pdf()" <?php } ?>> <img src="imagenes/print.png"  title="Imprimir" /></a>
 				</td>
 			</tr>		  
 		</table>
@@ -250,8 +259,6 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 				//$vigencia=date(Y);
 				$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 				$vigencia=$vigusu;
-				$linkbd=conectar_bd();
-				$linkbd_v7 = conectar_v7();
 
 				$sqlr="SELECT cuentacaja FROM tesoparametros";
 				$res=mysqli_query($linkbd_v7, $sqlr);
@@ -579,7 +586,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	  			<?php
 				if($_POST['oculto']=='2')
 				{
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 					$bloq = bloqueos($_SESSION['cedulausu'],$fechaf);	
 					if($bloq >= 1)
@@ -598,7 +605,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 								}
   								if($numerorecaudos==0)
    								{  */
-									ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+									preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 									$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 									//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
 									//***busca el consecutivo del comprobante contable
