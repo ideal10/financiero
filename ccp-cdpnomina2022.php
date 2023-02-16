@@ -414,7 +414,7 @@
 									</tr>
 								</thead>
 								<tbody>
-									<tr v-for="(detalle, index) in detalles" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; height: 10px; cursor: pointer !important; style=\"cursor: hand\";'>
+									<tr v-for="(detalle, index) in detalles" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; height: 10px; cursor: pointer !important; cursor: hand;'>
 										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[11] }}</td><!--Tipo gasto-->
 										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[12] }}</td><!--Sec presu-->
 										<td style="font: 110% sans-serif; padding-left:10px">{{ detalle[6] }}</td><!--Medio Pago-->
@@ -1018,7 +1018,7 @@
 															<tbody>
 																<tr v-for="subclase in subClases_captura" v-on:click="seleccionarBienes(subclase)"  
 																v-on:dblclick="seleccionarCpc"
-																v-bind:class="subclase[0] === subClase_p ? 'background_active_color' : ''" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+																v-bind:class="subclase[0] === subClase_p ? 'background_active_color' : ''" style='text-rendering: optimizeLegibility; cursor: pointer !important; cursor: hand;'>
 																	<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ subclase[0] }}</td>
 																	<td width="60%" style="font: 120% sans-serif; padding-left:10px">{{ subclase[1] }}</td>
 																	<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ subclase[2] }}</td>
