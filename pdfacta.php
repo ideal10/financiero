@@ -3,18 +3,21 @@
 require('fpdf.php');
 require('comun.inc');
 session_start();
-$nomuser=$_SESSION[usuario];
+$nomuser=$_SESSION['usuario'];
 date_default_timezone_set("America/Bogota");
-$linkbd=conectar_bd();
+$linkbd = conectar_v7();
+$linkbd -> set_charset("utf8");
 //*****las variables con los contenidos***********
 //**********pdf*******
 //$pdf=new FPDF('P','mm','Letter'); 
 class PDF extends FPDF{
 	//Cabecera de página
 	function Header(){	
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
 		$sqlr="select *from configbasica where estado='S'";
-		$res=mysql_query($sqlr,$linkbd);
-		while($row=mysql_fetch_row($res)){
+		$res=mysqli_query($linkbd, $sqlr);
+		while($row=mysqli_fetch_row($res)){
 	  		$nit=$row[0];
   			$rs=$row[1];
  		}
@@ -36,32 +39,32 @@ class PDF extends FPDF{
 		$this->SetFont('Arial','B',14);
 		$this->SetY(7);
 	    $this->Cell(50.1);
-		if($_POST[tipomov]==1){
+		if($_POST['tipomov']==1){
 			$this->Cell(149,20,'Acta Entreda de almacen',0,1,'C'); 
 		}
 		else{
-			if($_POST[tipomov]==2){
+			if($_POST['tipomov']==2){
 				$this->Cell(149,31,'Acta de Salida de almacen',0,1,'C');
 			}
 			else{
-				if($_POST[tipomov]==3){
+				if($_POST['tipomov']==3){
 					$this->Cell(149,31,'Reversion de Entrada',0,1,'C');
 				}else{
-					if($_POST[tipomov]==4){
-						$this->Cell(149,31,'Reversion de Salida'.$_POST[tipomov],0,1,'C');
+					if($_POST['tipomov']==4){
+						$this->Cell(149,31,'Reversion de Salida'.$_POST['tipomov'],0,1,'C');
 					}
 				}
 			}
         }
 		$this->SetY(8);
     	$this->Cell(50.1);
-	    $this->Cell(149,20,''.$_POST[ntipoentra],0,0,'C'); 
+	    $this->Cell(149,20,''.$_POST['ntipoentra'],0,0,'C'); 
 //************************************
 	    $this->SetFont('Arial','B',10);
 	
 		$this->SetY(27);
 		$this->Cell(50.2);
-		$this->multiCell(209.5,4,''.$_POST[nombre],'T','L');
+		$this->multiCell(209.5,4,''.$_POST['nombre'],'T','L');
 	
 		$this->SetY(10);
     	$this->Cell(222.1);
@@ -71,15 +74,15 @@ class PDF extends FPDF{
 	
 		$this->SetY(12);
 		$this->Cell(223);
-		$this->Cell(35,5,'NUMERO : '.$_POST[numacta],0,0,'L');
+		$this->Cell(35,5,'NUMERO : '.$_POST['numacta'],0,0,'L');
 
 		$this->SetY(16);
 		$this->Cell(223);
-		$this->Cell(35,5,'SOLICITUD : '.$_POST[docum],0,0,'L');
+		$this->Cell(35,5,'SOLICITUD : '.$_POST['docum'],0,0,'L');
 	
 		$this->SetY(20);
 	    $this->Cell(223);
-		$this->Cell(35,5,'FECHA: '.date('d-m-Y',strtotime($_POST[fecha])),0,0,'L');
+		$this->Cell(35,5,'FECHA: '.date('d-m-Y',strtotime($_POST['fecha'])),0,0,'L');
 
 		$this->SetY(27);
 		$this->Cell(50.2);
@@ -138,10 +141,10 @@ $pdf->SetY(65);
 $con=0;
 $total=0;
 $sql="SELECT almginventario_det.unspsc, almginventario_det.codart, almarticulos.nombre, almginventario_det.cantidad_entrada,almginventario_det.cantidad_salida, almginventario_det.valorunit, almginventario_det.valortotal,almginventario_det.unidad FROM almginventario_det INNER JOIN almarticulos ON almginventario_det.codart=CONCAT(almarticulos.grupoinven, almarticulos.codigo) WHERE almginventario_det.codigo='$_POST[numero]' AND almginventario_det.tipomov='$_POST[tipomov]' AND almginventario_det.tiporeg='$_POST[entr]' ORDER BY almginventario_det.codart";
-$res=mysql_query($sql, $linkbd);
+$res=mysqli_query($linkbd, $sql);
 $cant=0;
 $cont=1;
-while($row=mysql_fetch_array($res)){
+while($row=mysqli_fetch_array($res)){
 
 	$v=$pdf->gety();
     if($v>=160){
@@ -186,7 +189,7 @@ $pdf->Cell(30,4,'Total',0,0,'C');
 $pdf->Cell(26,4,''.number_format($total),0,1,'C');
 $pdf->ln(3);
 
-if($_POST[tipomov]==1)
+if($_POST['tipomov']==1)
 {
     $v=$pdf->gety();
     if($v>=160){
@@ -235,7 +238,7 @@ if($_POST[tipomov]==1)
     $w=$pdf->gety();
 	$pdf->line(50,$w+4,130,$w+4);
 
-	for($x=0; $x<$_GET[beneficiario];$x++)
+	for($x=0; $x<$_GET['beneficiario'];$x++)
 	{
 		$v=$pdf->gety();
 		if($v>=160){
@@ -308,28 +311,28 @@ else
     $pdf->line(155,$w+4,210,$w+4);
     $pdf->ln(5.5); 
     $pdf->Cell(8); 
-    $pdf->Cell(125,6,'Comunidad: '.$_POST[comunidad],0,0,'L');
+    $pdf->Cell(125,6,'Comunidad: '.$_POST['comunidad'],0,0,'L');
     $pdf->Cell(200,6,'Nombre: Mauricio Lopez Trejos',0,0,'L');
     $w=$pdf->gety();
     $pdf->ln(5.5);
     $pdf->Cell(8);
-    $pdf->Cell(125,6,'Nombre: '.$_POST[nomb],0,0,'L');
+    $pdf->Cell(125,6,'Nombre: '.$_POST['nomb'],0,0,'L');
     $pdf->Cell(200,6,'Cargo: Jefe de Almacen',0,0,'L');
     $w=$pdf->gety();
     $pdf->ln(5.5);
     $pdf->Cell(8);
-    $pdf->Cell(125,6,'C.C: '.$_POST[cedula],0,0,'L');
+    $pdf->Cell(125,6,'C.C: '.$_POST['cedula'],0,0,'L');
     $w=$pdf->gety();
     $pdf->ln(5.5);
     $pdf->Cell(8);
-    $pdf->Cell(125,6,'Cargo: '.$_POST[cargo],0,0,'L');
+    $pdf->Cell(125,6,'Cargo: '.$_POST['cargo'],0,0,'L');
     $w=$pdf->gety();
     $pdf->ln(5.5);
     $pdf->Cell(8);
 
 	$pdf->ln(10);
 
-	$contabene = $_GET[beneficiario]-1;
+	$contabene = $_GET['beneficiario']-1;
 	for($z=0; $z<$contabene;$z++)
 	{
 		$v=$pdf->gety();
