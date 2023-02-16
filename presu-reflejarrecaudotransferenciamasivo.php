@@ -129,6 +129,8 @@
 			
 			function buscanumcuenta($ncod,$fechaf)
 			{
+				$linkbd = conectar_v7();
+				$linkbd -> set_charset("utf8");
 				$sqlr="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='$ncod' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='$ncod' AND tipo='C' AND fechainicial<='$fechaf')";
 				$res=mysqli_query($linkbd, $sqlr);
 				while($row=mysqli_fetch_row($res))
