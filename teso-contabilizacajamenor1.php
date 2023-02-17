@@ -1,19 +1,26 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-  	require"comun.inc";
-  	require"funciones.inc";
-  	session_start();
-  	$linkbd=conectar_bd();  
-  	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-  	header("Cache-control: private"); // Arregla IE 6
-  	date_default_timezone_set("America/Bogota");
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
+	require "comun.inc";
+	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
+	session_start();
+	date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<!DOCTYPE > 
+<html lang="es">
 	<head>
-    	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-    	<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Tesoreria</title>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
       	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -133,7 +140,6 @@
 			}
 			jQuery(function($){ $('#nreservav').autoNumeric('init',{mDec:'0'});});
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -154,11 +160,11 @@
  		<form name="form2" method="post" action="teso-contabilizacajamenor1.php">
         	<input type="hidden" name="valfocus" id="valfocus" value="0"/>
         	<?php
-				if ($_POST[oculto]=="")
+				if ($_POST['oculto']=="")
 				{ 
-					$_POST[fecha]=date("d/m/Y");
-					$_POST[conarticulos]=0;
-					$_POST[codigo]=selconsecutivo('tesocontabilizacajamenor','id_cajamenor');
+					$_POST['fecha']=date("d/m/Y");
+					$_POST['conarticulos']=0;
+					$_POST['codigo']=selconsecutivo('tesocontabilizacajamenor','id_cajamenor');
 				}
 			?>
     		<table class="inicio" align="center" >
@@ -170,27 +176,27 @@
                     <td class="saludo1" style="width:10%;">.: C&oacute;digo Caja Menor:</td>
                     <td style="width:9%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>" style="width:100%;" readonly/></td>
                     <td class="saludo1" style="width:12%;">.: Fecha:</td>
-                    <td style="width:8%;"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width: 70%">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fc_1198971545');" class="icobut"/><input type="hidden" name="chacuerdo" value="1"></td>
+                    <td style="width:8%;"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width: 70%">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fc_1198971545');" class="icobut"/><input type="hidden" name="chacuerdo" value="1"></td>
                     <td style="width:12%;" class="saludo1">.: Tercero:</td>
                     <td style="width:14%;">
-                        <input id="tercero" type="text" name="tercero" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST[tercero]?>" >
+                        <input id="tercero" type="text" name="tercero" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST['tercero']?>" >
                         <input type="hidden" value="0" name="bt">
                             <a href="#" onClick="mypop=window.open('terceros-ventana.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px');mypop.focus();">
                                 <img src="imagenes/buscarep.png" align="absmiddle" border="0">
                             </a>
                     </td>
                     <td colspan="2">
-                        <input  id="ntercero" style="width:100.5%;"  name="ntercero" type="text" value="<?php echo $_POST[ntercero]?>"  readonly>
+                        <input  id="ntercero" style="width:100.5%;"  name="ntercero" type="text" value="<?php echo $_POST['ntercero']?>"  readonly>
                     </td>
       			</tr>
                 <tr>
                     <td style="width:11%;" class="saludo1">.: Objeto:</td>
                     <td colspan="3">
-                        <input type="text" id="objeto" name="objeto" placeholder="Detalle cabecera" style="width:100.45%;" value="<?php echo $_POST[objeto]?>">
+                        <input type="text" id="objeto" name="objeto" placeholder="Detalle cabecera" style="width:100.45%;" value="<?php echo $_POST['objeto']?>">
                     </td>
                     <td class="saludo1">.: Detalle Orden de Pago:</td>
                     <td colspan="2">
-                        <input type="text" id="detalle" name="detalle" placeholder="Descripcion del gasto" style="width:100.45%;" value="<?php echo $_POST[detalle]?>">
+                        <input type="text" id="detalle" name="detalle" placeholder="Descripcion del gasto" style="width:100.45%;" value="<?php echo $_POST['detalle']?>">
                     </td>
                 </tr>
 				<tr>
@@ -218,8 +224,8 @@
   				<tr>
                     <td class="saludo1" >.: Valor:</td>
                     <td >
-                    	<input type="hidden" name="nreserva" id="nreserva" value="<?php echo $_POST[nreserva]?>"/>
-                        <input type="number" name="valor" id="valor" value="<?php echo $_POST[valor]?>" style="width:100%;text-align:right;" data-a-dec=',' data-a-sep='.' data-v-min='0' />
+                    	<input type="hidden" name="nreserva" id="nreserva" value="<?php echo $_POST['nreserva']?>"/>
+                        <input type="number" name="valor" id="valor" value="<?php echo $_POST['valor']?>" style="width:100%;text-align:right;" data-a-dec=',' data-a-sep='.' data-v-min='0' />
                     </td>
 					
 
@@ -228,14 +234,13 @@
                     <td style="width:15%;">
                             <select name="cc" id="cc" onChange="validar()" style="width:90%;" onKeyUp="return tabular(event,this)" >
                             <?php
-                                $linkbd=conectar_bd();
                                 $sqlr="select *from centrocosto where estado='S'";
-                                $res=mysql_query($sqlr,$linkbd);
-                                while ($row =mysql_fetch_row($res)) 
+                                $res=mysqli_query($linkbd, $sqlr);
+                                while ($row =mysqli_fetch_row($res)) 
                                 {
                                     echo "<option value=$row[0] ";
                                     $i=$row[0];
-                                    if($i==$_POST[cc])
+                                    if($i==$_POST['cc'])
                                     {
                                         echo "SELECTED";
                                     }
@@ -341,31 +346,31 @@
                     </tr>
                 </table>
   			<?php		
-				if($_POST[oculto]=="2")
+				if($_POST['oculto']=="2")
 				{
-                    ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
                     $fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
                     $vigencia = $fecha[3];
                     $bloq=bloqueos($_SESSION['cedulausu'],$fechaf);
                     if($bloq>=1)
                     {
                         $sqlr = "INSERT INTO tesocontabilizacajamenor (id_cajamenor,objeto,fecha,valor,estado) VALUES ($_POST[codigo],'$_POST[objeto]','$fechaf',$_POST[total],'1')";
-                        if (!mysql_query($sqlr,$linkbd)){echo"<script>despliegamodalm('visible','2','Error no se almaceno en tesocontabilizacajamenor');</script>";}
+                        if (!mysqli_query($linkbd, $sqlr)){echo"<script>despliegamodalm('visible','2','Error no se almaceno en tesocontabilizacajamenor');</script>";}
                         else
                         {
                             $sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[codigo],38,'$fechaf','$_POST[objeto]',0,$_POST[total],$_POST[total],0,'1')";
-                            mysql_query($sqlr,$linkbd);
+                            mysqli_query($linkbd, $sqlr);
                             for($x=0;$x<count($_POST['atercero']);$x++)
                             {
                                 $sqlr = "INSERT INTO tesocontabilizacajamenor_det (id_cajamenor,tercero,detalle,cc,valor,conceptocontable,estado,cuenta_cja) VALUES ($_POST[codigo],'".$_POST['atercero'][$x]."','".$_POST['adetalle'][$x]."','".$_POST['acc'][$x]."','".$_POST['avalor'][$x]."','".$_POST['acuenta'][$x]."','1','".$_POST['acuentaCaja'][$x]."')";
-                                if (!mysql_query($sqlr,$linkbd)){echo"<script>despliegamodalm('visible','2','Error no se almaceno en tesocontabilizacajamenor_det');</script>";$cont=$cont+1;}
+                                if (!mysqli_query($linkbd, $sqlr)){echo"<script>despliegamodalm('visible','2','Error no se almaceno en tesocontabilizacajamenor_det');</script>";$cont=$cont+1;}
                                 else
                                 {
                                     $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('38 $_POST[codigo]','".$_POST['acuenta'][$x]."','".$_POST['atercero'][$x]."','".$_POST['acc'][$x]."','".$_POST['adetalle'][$x]."','','".$_POST['avalor'][$x]."',0,'1','".$vigencia."')";
-                                    mysql_query($sqlr,$linkbd);
+                                    mysqli_query($linkbd, $sqlr);
                                             
                                     $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('38 $_POST[codigo]','".$_POST['acuentaCaja'][$x]."','".$_POST['atercero'][$x]."','".$_POST['acc'][$x]."','".$_POST['adetalle'][$x]."','',0,'".$_POST['avalor'][$x]."','1','".$vigencia."')";
-                                    mysql_query($sqlr,$linkbd);
+                                    mysqli_query($linkbd, $sqlr);
                                 }
                             }
                             if ($cont!=0){echo"<script>despliegamodalm('visible','2','Error no se almaceno');</script>";}
@@ -384,7 +389,7 @@
                     </IFRAME>
                 </div>
        	 	</div>
-            <input type="hidden" name="conarticulos" id="conarticulos" value="<?php echo $_POST[conarticulos];?>"> 
+            <input type="hidden" name="conarticulos" id="conarticulos" value="<?php echo $_POST['conarticulos'];?>"> 
  		</form>
 	</body>
 </html>

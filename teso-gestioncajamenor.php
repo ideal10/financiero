@@ -46,7 +46,7 @@
 						<ol id="lista2">
 							<li onClick="location.href='teso-acuerdo.php'" style="cursor:pointer;">Acuerdo de apertura caja menor</li>
 							<li onClick="location.href='teso-egresocajamenor.php'" style="cursor:pointer;">Egreso Caja Menor </li>
-							<li onClick="location.href='teso-contabilizacajamenor.php'" style="cursor:pointer;">Coontabiliza Reintegro Caja Menor </li>
+							<li onClick="location.href='teso-contabilizacajamenor1.php'" style="cursor:pointer;">Coontabiliza Reintegro Caja Menor </li>
 						</ol>
 				</td>
 				</tr>
