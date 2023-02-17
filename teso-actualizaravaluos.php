@@ -60,20 +60,13 @@
 			}
 			function guardar()
 			{
-				if (document.form2.tipop.value!='' )
+				
+				if (confirm("Esta Seguro de Guardar"))
 				{
-					if (confirm("Esta Seguro de Guardar"))
-					{
-  						document.form2.oculto.value=2;
-  						document.form2.submit();
-  					}
-  				}
-				else
-				{
-  					alert('Faltan datos para completar el registro');
-  					document.form2.tercero.focus();
-  					document.form2.tercero.select();
-  				}
+					document.form2.oculto.value=2;
+					document.form2.submit();
+				}
+  				
 			}
 			function buscater(e)
 			{
