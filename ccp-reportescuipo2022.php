@@ -16,7 +16,7 @@
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: Ideal - Presupuesto</title>
+		<title>:: Ideal 10 - Presupuesto</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
@@ -346,10 +346,10 @@
 								mysqli_query($linkbd,$sqlr);
 							}
 							if($_POST['tipodepago'] == '1'){
-								$sqlredglobal ="SELECT codigo, base, nombre, tipo, usuario FROM redglobal WHERE tipo = 'IN'  ORDER BY id ASC";
+								$sqlredglobal ="SELECT codigo, base, nombre, tipo, usuario FROM redglobal WHERE tipo = 'IN' AND cuipo ='S'  ORDER BY id ASC";
 							}
 							else{
-								$sqlredglobal ="SELECT codigo, base, nombre, tipo, usuario FROM redglobal WHERE unirreporte = 'S' ORDER BY id ASC";
+								$sqlredglobal ="SELECT codigo, base, nombre, tipo, usuario FROM redglobal WHERE unirreporte = 'S' AND cuipo ='S'  ORDER BY id ASC";
 							}
 							$resredglobal = mysqli_query($linkbd,$sqlredglobal);
 							while ($rowredglobal = mysqli_fetch_row($resredglobal)){
@@ -506,10 +506,10 @@
 								mysqli_query($linkbd,$sqlr);
 							}
 							if($_POST['tipodepago'] == '1'){
-								$sqlredglobal ="SELECT codigo, base, nombre, tipo, usuario FROM redglobal WHERE tipo = 'IN'  ORDER BY id ASC";
+								$sqlredglobal ="SELECT codigo, base, nombre, tipo, usuario FROM redglobal WHERE tipo = 'IN' AND cuipo ='S'   ORDER BY id ASC";
 							}
 							else{
-								$sqlredglobal ="SELECT codigo, base, nombre, tipo, usuario FROM redglobal WHERE unirreporte = 'S' ORDER BY id ASC";
+								$sqlredglobal ="SELECT codigo, base, nombre, tipo, usuario FROM redglobal WHERE unirreporte = 'S' AND cuipo ='S'  ORDER BY id ASC";
 							}
 							$resredglobal = mysqli_query($linkbd,$sqlredglobal);
 							while ($rowredglobal = mysqli_fetch_row($resredglobal)){
@@ -1504,7 +1504,7 @@
 								mysqli_query($linkbd,$sqlr);
 							}
 							
-							$sqlredglobal ="SELECT codigo, base, nombre, tipo, usuario FROM redglobal ORDER BY id ASC";
+							$sqlredglobal ="SELECT codigo, base, nombre, tipo, usuario FROM redglobal WHERE cuipo ='S'  ORDER BY id ASC";
 							$resredglobal = mysqli_query($linkbd,$sqlredglobal);
 							while ($rowredglobal = mysqli_fetch_row($resredglobal)){
 								$c = $numid = 0;
@@ -1834,7 +1834,6 @@
 						}break;
 						case 4: //EJECUCION DE GASTOS - RESERVAS
 						{
-							//unset ($numerocuenta, $nombrecuenta, $secpresupuestal, $vigenciagasto, $programatico, $varbpin, $varcpc, $varfuentes, $situaciondondos, $politicapublica, $terceroschip, $compromisos, $obligaciones, $pagos, $tablasinfo, $varfuentes2, $varcpc2, $programatico2, $numero_rp);
 							$numerocuenta = $nombrecuenta = $secpresupuestal = $vigenciagasto = $programatico = $varbpin = $varcpc = $varfuentes = $situaciondondos = $politicapublica = $terceroschip = $compromisos = $obligaciones = $pagos = $tablasinfo = $varfuentes2 = $varcpc2 = $programatico2 = $numero_rp = '';
 							$numid = $c = $idtemporal = 0;
 							$namearch = "archivos/".$_SESSION['usuario']."informecgr".$fec.".csv";
@@ -1900,7 +1899,7 @@
 								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), programatico varchar(50), bpin varchar(20), cpc varchar(100), fuente varchar(20), situacionfondo varchar(1), politicapublica varchar(10), tercerochip varchar(10), compromisos double, obligaciones double, pagos double, tipotabla varchar(100), fuente2 varchar(20), cpc2 varchar(100), programatico2 varchar(50), numrp varchar(10)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
 								mysqli_query($linkbd,$sqlr);
 							}
-							$sqlredglobal ="SELECT codigo, base, nombre, tipo, usuario FROM redglobal ORDER BY id ASC";
+							$sqlredglobal ="SELECT codigo, base, nombre, tipo, usuario FROM redglobal WHERE cuipo ='S' ORDER BY id ASC";
 							$resredglobal = mysqli_query($linkbd,$sqlredglobal);
 							while ($rowredglobal = mysqli_fetch_row($resredglobal)){
 								$c = $numid = 0;
