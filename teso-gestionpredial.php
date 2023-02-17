@@ -55,9 +55,10 @@
 							<li onClick="location.href='teso-exoneracionpredios.php'" style="cursor:pointer;">Exento y Exoneraci&oacute;n predial</li>
 							<li onClick="location.href='teso-predialcrear.php'" style="cursor:pointer;">Crear predios </li>
 							<li onClick="location.href='teso-autorizapredial.php'" style="cursor:pointer;">Autorizaci&oacute;n Liquidar Predial </li>
+							<li onClick="location.href='teso-actualizaravaluos.php'" style="cursor:pointer;">Crear avaluos</li>
 							<!-- <li onClick="location.href='teso-reportecobropredial_masivo.php'" style="cursor:pointer;">Cobro predial masivo </li>
               				<li onClick="location.href='teso-preliquidacionmax.php'" style="cursor:pointer;">Preliquidaci&oacute;n masiva</li>
-							<li onClick="location.href='teso-actualizaravaluos.php'" style="cursor:pointer;">Crear avaluos</li>
+							
 							<li onClick="location.href='teso-reporteestratificacion.php'" style="cursor:pointer;">Reporte de estratificacion</li>
 							<li onClick="location.href='teso-prefacturacion.php'" style="cursor:pointer;">Proceso Prefacturacion</li> -->
 						</ol>
