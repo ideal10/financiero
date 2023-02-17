@@ -370,14 +370,17 @@
 									if($rowinicialing[0] != ''){$valinicialing= round($rowinicialing[0]);}
 									else {$valinicialing = 0;}
 									
-									$sqladiciones = "
-									SELECT SUM(valor) FROM ccpet_adiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> '2'";
+									$sqladiciones = "SELECT SUM(valor) FROM ccpet_adiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> '2'";
 									$resadiciones= mysqli_query($linkmulti,$sqladiciones);
 									$rowadiciones = mysqli_fetch_row($resadiciones);
 									if($rowadiciones[0] != ''){$valadiciones = round($rowadiciones[0]);}
 									else {$valadiciones = 0;}
 
-									$valreduccion = 0;
+									$sqlreduciones = "SELECT SUM(valor) FROM ccpet_reducciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> '2'"; 
+									$resreduciones = mysqli_query($linkmulti,$sqlreduciones);
+									$rowreduciones = mysqli_fetch_row($resreduciones);
+									if($rowreduciones[0] != ''){$valreduccion  = round($rowreduciones[0]);}
+									else {$valreduccion  = 0;}
 									
 									$sqltabla = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, vinicialing, vadicion, vreduccion) VALUES ('$numid', '$rowcta[0]', '$rowcta[1]', '$valinicialing', '$valadiciones', '$valreduccion')";
 									mysqli_query($linkbd,$sqltabla);
