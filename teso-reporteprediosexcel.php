@@ -3,17 +3,17 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();  
+
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
-        ->setCreator("SPID")
-        ->setLastModifiedBy("SPID")
-        ->setTitle("Reporte Predial")
-        ->setSubject("Tesoreria")
-        ->setDescription("Tesoreria")
-        ->setKeywords("Tesoreria")
-        ->setCategory("Tesoreria");
+		->setCreator("SPID")
+		->setLastModifiedBy("SPID")
+		->setTitle("Reporte Predial")
+		->setSubject("Tesoreria")
+		->setDescription("Tesoreria")
+		->setKeywords("Tesoreria")
+		->setCategory("Tesoreria");
 	//----Cuerpo de Documento----
 	$objPHPExcel->getActiveSheet()->mergeCells('A1:O1');
 	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'PREDIAL');
@@ -30,24 +30,24 @@
 	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER); 
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2:O2")	
-        -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
-        -> getStartColor ()
-        -> setRGB ('A6E5F3');
+		-> getFill ()
+		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> getStartColor ()
+		-> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A1")	
-        -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
-        -> getStartColor ()
-        -> setRGB ('A6E5F3');
+		-> getFill ()
+		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> getStartColor ()
+		-> setRGB ('A6E5F3');
 	$borders = array(
-      'borders' => array(
-        'allborders' => array(
-          'style' => PHPExcel_Style_Border::BORDER_THIN,
-          'color' => array('argb' => 'FF000000'),
-        )
-      ),
-    );
+		'borders' => array(
+		'allborders' => array(
+			'style' => PHPExcel_Style_Border::BORDER_THIN,
+			'color' => array('argb' => 'FF000000'),
+		)
+		),
+	);
 	$objPHPExcel->getActiveSheet()->getStyle('A2:O2')->applyFromArray($borders);
 	$objPHPExcel->setActiveSheetIndex(0)
 	->setCellValue('A2', 'CODIGO CATASTRAL')
@@ -63,31 +63,31 @@
 	->setCellValue('K2', 'SOBRETASA AMBIENTAL')
 	->setCellValue('L2', 'INTERES AMBIENTAL')
 	->setCellValue('M2', 'DESCUENTO')
-    ->setCellValue('N2', 'TOTAL A PAGAR')
-    ->setCellValue('O2', 'ESTADO');
+	->setCellValue('N2', 'TOTAL A PAGAR')
+	->setCellValue('O2', 'ESTADO');
 	
 	$i=3;
-    for($xx=0; $xx<count($_POST[codCatastral]); $xx++)
-    {
-        $objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("A$i", $_POST[codCatastral][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B$i", $_POST[avaluo][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$i", $_POST[vigencia][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$i", $_POST[tercero][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("E$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[nomTercero][$xx]), PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("F$i", $_POST[predial][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("G$i", $_POST[intPredial][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("H$i", $_POST[descInteresPredial][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("I$i", $_POST[bomberil][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("J$i", $_POST[intBomberil][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("K$i", $_POST[ambiental][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("L$i", $_POST[intAmbiental][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("M$i", $_POST[descuento][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("N$i", $_POST[totalAPagar][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("O$i", $_POST[estado][$xx], PHPExcel_Cell_DataType :: TYPE_STRING);
+	for($xx=0; $xx<count($_POST['codCatastral']); $xx++)
+	{
+		$objPHPExcel->setActiveSheetIndex(0)
+		->setCellValueExplicit ("A$i", $_POST['codCatastral'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("B$i", $_POST['avaluo'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$i", $_POST['vigencia'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$i", $_POST['tercero'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("E$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['nomTercero'][$xx]), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F$i", $_POST['predial'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("G$i", $_POST['intPredial'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("H$i", $_POST['descInteresPredial'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("I$i", $_POST['bomberil'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("J$i", $_POST['intBomberil'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("K$i", $_POST['ambiental'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("L$i", $_POST['intAmbiental'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("M$i", $_POST['descuento'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("N$i", $_POST['totalAPagar'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("O$i", $_POST['estado'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING);
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:O$i")->applyFromArray($borders);
 		$i++;
-    }
+	}
 		
 	//----Propiedades de la hoja 1
 	$objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
