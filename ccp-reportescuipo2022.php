@@ -1704,6 +1704,32 @@
 										$registroinfo[] = "Adiciones por Proyecto No: ".$rowAdicion[1];
 									}
 								}
+								//REDUCCIONES POR PROYECTO
+								{
+									$sqlAdicion = "SELECT valor, id_adicion, codigo_vigenciag, programatico, bpim, seccion_presupuestal FROM ccpet_reducciones WHERE cuenta = '' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf'";
+									$resAdicion = mysqli_query($linkmulti, $sqlAdicion);
+									while ($rowAdicion = mysqli_fetch_row($resAdicion)){
+										$numerocuenta[] = '2.99';
+										$nombrecuenta[] = 'CONSOLIDADO';
+										$numerocuentaaux[] = '2.99';
+										if($rowAdicion[5] != ''){$uniejecuaux = $rowAdicion[5];}
+										else {$uniejecuaux = $rowredglobal[0];}
+										$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
+										$resunieje = mysqli_query($linkmulti,$sqlunieje);
+										$rowunieje = mysqli_fetch_row($resunieje);
+										$secpresupuestal[] = $rowunieje[0];
+										$vigenciagasto[] = $rowAdicion[2];
+										$sector[] = substr($rowAdicion[3],0, 2);
+										$codm1 = substr($rowAdicion[3],0,4);
+										if($codm1 == ''){$programatico[] = 0;}
+										else {$programatico[] = $codm1;}
+										if($rowAdicion[4] == ''){$bpin[] = 0;}
+										else {$bpin[] = $rowAdicion[4];}
+										$apropiaini[] = 0;
+										$apropiadef[] = -1 * round($rowAdicion[0]);
+										$registroinfo[] = "reducciones por Proyecto No: ".$rowAdicion[1];
+									}
+								}
 								//TRASLADOS Proyectos
 								{
 									$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal, bpim, programatico FROM ccpet_traslados WHERE cuenta = '' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C'";
