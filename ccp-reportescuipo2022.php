@@ -1285,10 +1285,6 @@
 										while ($rowrecaudosp = mysqli_fetch_row($resrecaudosp)){
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
-										$resrecaudosp = mysqli_query($linkmulti, $sqlrecaudosp);
-										$resrecaudosp = mysqli_query($linkmulti, $sqlrecaudosp);
-										$resrecaudosp = mysqli_query($linkmulti, $sqlrecaudosp);
-										$resrecaudosp = mysqli_query($linkmulti, $sqlrecaudosp);
 											if($rowrecaudosp[3] != ''){
 												$varcpc[] = $rowrecaudosp[3];
 											}else{
