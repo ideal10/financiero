@@ -217,7 +217,7 @@
     		<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
     		<tr><?php menu_desplegable("teso");?></tr>
     		<tr>
-  				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-contabilizacajamenor.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar();" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='teso-buscacajamenor.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("teso");?>" class="mgbt">
+  				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-contabilizacajamenor1.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar();" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='teso-buscacajamenor1.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("teso");?>" class="mgbt">
                 <a href="#" onClick="iratras()" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
                 </td>
 			</tr>
@@ -497,6 +497,12 @@
                         mysqli_query($linkbd, $sqlr);
                         $sqlr = "DELETE FROM comprobante_det WHERE numerotipo=$_POST[codigo] AND tipo_comp=38";
                         mysqli_query($linkbd, $sqlr);
+						$sqlr = "DELETE FROM comprobante_cab WHERE numerotipo=$_POST[codigo] AND tipo_comp=38";
+						mysqli_query($linkbd, $sqlr);
+
+						$sqlr="INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[codigo],38,'$fechaf','$_POST[objeto]',0,$_POST[total],$_POST[total],0,'1')";
+                        mysqli_query($linkbd, $sqlr);
+
                         for($x=0;$x<count($_POST['atercero']);$x++)
                         {
                             $sqlr = "INSERT INTO tesocontabilizacajamenor_det (id_cajamenor,tercero,detalle,cc,valor,conceptocontable,estado,cuenta_cja) VALUES ($_POST[codigo],'".$_POST['atercero'][$x]."','".$_POST['adetalle'][$x]."','".$_POST['acc'][$x]."','".$_POST['avalor'][$x]."','".$_POST['acuenta'][$x]."','1','".$_POST['acuentaCaja'][$x]."')";
