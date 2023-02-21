@@ -662,6 +662,7 @@
 					unset($_POST['dchip']);
 					unset($_POST['dtipo_gasto']);
 					unset($_POST['dseccion_presupuestal']);
+					unset($_POST['dnombreseccion_presupuestal']);
 					unset($_POST['drecursos']);
 					unset($_POST['dnrecursos']);
 					unset($_POST['dvalores']);
@@ -980,6 +981,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 							  	$_POST['ddivipola']=array();
 							  	$_POST['dchip']=array();
 							  	$_POST['dseccion_presupuestal']=array();
+							  	$_POST['dnombreseccion_presupuestal']=array();
 							  	$_POST['dvalores']=array();
 							  	$_POST['dvaloresoc']=array();	  
 							  	$_POST['drecursos']=array();
@@ -1031,6 +1033,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 	   								$_POST['dncuentas'][] = buscacuentaccpetgastos($r[3], $maxVersion);	 
 									$_POST['dvigenciaGasto'][]=$r[14];  
 									$_POST['dseccion_presupuestal'][]=$r[17];  
+									$_POST['dnombreseccion_presupuestal'][]=buscarNombreSeccion(intVal($r[17]));  
 									$_POST['dtipo_gasto'][]=$r[18];  
 									$_POST['ddivipola'][]=$r[19];  
 									$_POST['dchip'][]=$r[20];  
@@ -1147,6 +1150,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 										<input type='hidden' name='dncuentas[]' value='".$_POST['dncuentas'][$x]."'/>
 										<input type='hidden' name='dvigenciaGasto[]' value='".$_POST['dvigenciaGasto'][$x]."'/>
 										<input type='hidden' name='dseccion_presupuestal[]' value='".$_POST['dseccion_presupuestal'][$x]."'/>
+										<input type='hidden' name='dnombreseccion_presupuestal[]' value='".$_POST['dnombreseccion_presupuestal'][$x]."'/>
 										<input type='hidden' name='dtipo_gasto[]' value='".$_POST['dtipo_gasto'][$x]."'/>
 										<input type='hidden' name='ddivipola[]' value='".$_POST['ddivipola'][$x]."'/>
 										<input type='hidden' name='dchip[]' value='".$_POST['dchip'][$x]."'/>
@@ -1165,7 +1169,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 					onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 											<td style='width:3%;'><input type='checkbox' name='inicios[]' disabled value='".$_POST['dcuentas'][$x]."' onClick='submit()' $chs></td>
 											<td>".$_POST['dvigenciaGasto'][$x]."</td>
-											<td>".$_POST['dseccion_presupuestal'][$x]."</td>
+											<td>".$_POST['dseccion_presupuestal'][$x]." - ".$_POST['dnombreseccion_presupuestal'][$x]."</td>
 											<td>".$_POST['medio_pago'][$x]."</td>
 											<td style='width:10%;'>".$_POST['dcuentas'][$x]."</td>
 											<td style='width:30%;'>".$_POST['dncuentas'][$x]."</td>
@@ -1769,7 +1773,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 									<tr  class='$iter' style=\"cursor: hand\"  onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 				onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 										<td style='width:10%;'>".$_POST['dvigenciaGasto'][$x]."</td>
-										<td style='width:10%;'>".$_POST['dseccion_presupuestal'][$x]."</td>
+										<td style='width:10%;'>".$_POST['dseccion_presupuestal'][$x]." - ".$_POST['dnombreseccion_presupuestal'][$x]."</td>
 										<td style='width:10%;'>".$_POST['dcuentas'][$x]."</td>
 										<td style='width:20%;'>".$_POST['dncuentas'][$x]."</td>
 										<td style='width:20%;'>".$_POST['drecursos'][$x]." - ".$_POST['dnrecursos'][$x]."</td>
@@ -1875,6 +1879,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 						$_POST['dcuentas'] = array();
 						$_POST['dvigenciaGasto'] = array();
 						$_POST['dseccion_presupuestal'] = array();
+						$_POST['dnombreseccion_presupuestal'] = array();
 						$_POST['dtipo_gasto'] = array();
 						$_POST['ddivipola'] = array();
 						$_POST['dchip'] = array();
@@ -1921,8 +1926,9 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 							} 
 							$_POST['indicador_producto'][] = $r[11];	
 							$_POST['medio_pago'][] = $r[12];	
-							$_POST['dvigenciaGasto'][] = $r[14];	
-							$_POST['dseccion_presupuestal'][] = $r[17];	
+							$_POST['dvigenciaGasto'][] = $r[14];
+							$_POST['dseccion_presupuestal'][] = $r[17];
+							$_POST['dnombreseccion_presupuestal'][] = buscarNombreSeccion(intVal($r[17]));
 							$_POST['dtipo_gasto'][] = $r[18];	
 							$_POST['ddivipola'][] = $r[19];	
 							$_POST['dchip'][] = $r[20];	
