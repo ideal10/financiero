@@ -249,9 +249,9 @@
                     
 					if ($_POST['fechaini']!="" and $_POST['fechafin']!="")
 					{	
-						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaini'],$fecha);
+                        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'],$fecha);
 						$fechai=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechafin'],$fecha);
+                        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechafin'],$fecha);
 						$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 						$crit3=" AND TB1.fecha between '$fechai' and '$fechaf'  ";
 					}
@@ -283,8 +283,9 @@
                                 <tr>
                                     <td class='titulos2' style='width:5%'>Vigencia</td>
                                     <td class='titulos2' style='width:4%'>Numero</td>
-                                    <td class='titulos2' >Valor</td>
-                                    <td class='titulos2'>Objeto</td>
+                                    <td class='titulos2' >Objeto</td>
+                                    <td class='titulos2' >Tercero</td>
+                                    <td class='titulos2'>Valor</td>
                                     <td class='titulos2' style='width:7%'>Fecha</td>
                                     <td class='titulos2' style='width:4%'>Estado</td>";
                             if(strtoupper($_SESSION["perfil"])=="SUPERMAN" && $_POST['iddeshff']==1)
@@ -322,6 +323,7 @@
                                     <td>$row[1]</td>
                                     
                                     <td>$row[11]</td>
+                                    <td>$row[5] - ".buscatercero($row[5])."</td>
                                     <td style='text-align:right;'>$".number_format($row[6],2)."</td>
                                     
                                     <td style='text-align:center;'>".date('d-m-Y',strtotime($row[4]))."</td>
