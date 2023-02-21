@@ -57,6 +57,33 @@
 		$nit=$row[0];
 		$rs=$row[1];
 	}
+
+	$fecha = '';
+	$var = count($_POST['dvigencias']);
+
+	if ($var != 1) {
+		$fecha = $_POST['fecha'];
+	}
+	else {
+		$vigencia = $_POST['vigencia'];
+
+		$sqlFecha = "SELECT DATE_FORMAT(fechafin1,'%d/%m/%Y'), DATE_FORMAT(fechafin2,'%d/%m/%Y'),DATE_FORMAT(fechafin3,'%d/%m/%Y') FROM tesodescuentoincentivo WHERE vigencia = '$vigencia'";
+		$rowFecha = mysqli_fetch_row(mysqli_query($linkbd, $sqlFecha));
+
+		if ($_POST['fecha'] <= $rowFecha[0] ) {
+			$fecha = $rowFecha[0];
+		}
+		else if ($_POST['fecha'] <= $rowFecha[1]) {
+			$fecha = $rowFecha[1];
+		}
+		else if ($_POST['fecha'] <= $rowFecha[2]) {
+			$fecha = $rowFecha[2];
+		}
+		else {
+			$fecha = $_POST['fecha'];
+		}
+	}
+
 	$tam=strlen($_POST['idpredial']);
 	$ceros='';
 	for($i=$tam;$i<9;$i++){
@@ -281,39 +308,9 @@
 	$pdf->SetY(136);
 	$pdf->SetX(160);
 
-	$var = count($_POST['dvigencias']);
-
-	if ($var != 1) {
-		$pdf->SetFont('dejavusans','',7);
-		$pdf->Cell(15,4,$_POST['fecha'],0,0,'C');
-		$pdf->Cell(25,4,number_format($_POST['totliquida'],2,',','.'),0,0,'R');
-	}
-	else {
-		$vigencia = $_POST['vigencia'];
-
-		$sqlFecha = "SELECT DATE_FORMAT(fechafin1,'%d/%m/%Y'), DATE_FORMAT(fechafin2,'%d/%m/%Y'),DATE_FORMAT(fechafin3,'%d/%m/%Y') FROM tesodescuentoincentivo WHERE vigencia = '$vigencia'";
-		$rowFecha = mysqli_fetch_row(mysqli_query($linkbd, $sqlFecha));
-
-		$fecha = "";
-
-		if ($_POST['fecha'] <= $rowFecha[0] ) {
-			$fecha = $rowFecha[0];
-		}
-		else if ($_POST['fecha'] <= $rowFecha[1]) {
-			$fecha = $rowFecha[1];
-		}
-		else if ($_POST['fecha'] <= $rowFecha[2]) {
-			$fecha = $rowFecha[2];
-		}
-		else {
-			$fecha = $_POST['fecha'];
-		}
-
-		$pdf->SetFont('dejavusans','',7);
-		$pdf->Cell(15,4,$fecha,0,0,'C');
-		$pdf->Cell(25,4,number_format($_POST['totliquida'],2,',','.'),0,0,'R');
-	}
-	
+	$pdf->SetFont('dejavusans','',7);
+	$pdf->Cell(15,4,$fecha,0,0,'C');
+	$pdf->Cell(25,4,number_format($_POST['totliquida'],2,',','.'),0,0,'R');	
 
 	$pdf->SetY(132);
 	$pdf->SetX(135);
@@ -376,7 +373,7 @@
 	$pdf->SetY(185);
 	$pdf->SetX(81);
 	$pdf->Cell(40,4,'HASTA',0,0,'C');
-	$pdf->Cell(40,4,$_POST['fecha'],0,0,'C');
+	$pdf->Cell(40,4,$fecha,0,0,'C');
 	$pdf->Cell(40,4,number_format($_POST['totliquida'],2,',','.'),0,0,'C');
 	//*****************************************************************************************************************************
 	$pdf->SetLineStyle(array('width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 4, 'color' => array(0, 0, 0)));
@@ -421,7 +418,7 @@
 	$pdf->SetY(242);
 	$pdf->SetX(81);
 	$pdf->Cell(40,4,'HASTA',0,0,'C');
-	$pdf->Cell(40,4,$_POST['fecha'],0,0,'C');
+	$pdf->Cell(40,4,$fecha,0,0,'C');
 	$pdf->Cell(40,4,number_format($_POST['totliquida'],2,',','.'),0,0,'C');
 	//*****************************************************************************************************************************
 	$pdf->SetLineStyle(array('width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 4, 'color' => array(0, 0, 0)));
