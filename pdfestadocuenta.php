@@ -259,7 +259,7 @@ if($_POST['tipop']=='rural')
     $pdf->Cell(145.1);
 	$pdf->Cell(59,4,''.substr($_POST['nestrato'],0,40),'',0,'L'); 
 	
-	
+	$pdf->RoundedRect(10, 43, 199, 111.7-91, 1.2,'' );
 		
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(69.7);
@@ -386,7 +386,6 @@ while($cont<(6-count($_POST['dselvigencias'])))
 		$rs=$row[1];
 	}
 	
-	$pdf->RoundedRect(10, 43, 199, $y-91, 1.2,'' );
 	$y=$pdf->GetY();	
 	$pdf->RoundedRect(10, 69, 199, $y-69, 1.2,'' );
 	$pdf->ln(70);
