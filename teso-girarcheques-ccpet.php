@@ -29,13 +29,30 @@
 		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
 		<script>
 			function despliegamodal2(_valor,_num){
+
+
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
 				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
 				else{
 					switch(_num){
+						
 						case '1':	document.getElementById('ventana2').src="ordenpago-ventana1.php?vigencia="+document.form2.vigencia.value;break;
 						case '2':	document.getElementById('ventana2').src="cuentasbancarias-ventana01.php?tipoc=C";break;
-						case '3':	document.getElementById('ventana2').src="cuentasbancarias-ventana01.php?tipoc=D";break;
+						case '3':
+							
+							var fuentes = document.getElementsByName('drecursos[]');
+							var codigoFuentes = [];
+
+							for (let i = 0; i < fuentes.length; i++) {
+
+								console.log(document.getElementsByName('drecursos[]').item(i).value);
+								codigoFuentes[i] = document.getElementsByName('drecursos[]').item(i).value;
+							}
+
+							console.log(codigoFuentes);
+
+							document.getElementById('ventana2').src="cuentasbancarias-ventana01.php?tipoc=D&fuentes="+codigoFuentes;
+							break;
 						case '4':	document.getElementById('ventana2').src="reversar-egreso.php?vigencia="+document.form2.vigencia.value;break;
 						case '5':	document.getElementById('ventana2').src="mediosPago-ventana01.php?objeto=codingreso&nobjeto=ningreso&medioDePago=sgr";break;
 					}

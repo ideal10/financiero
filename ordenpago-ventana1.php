@@ -71,7 +71,7 @@
 				$resp = mysqli_query($linkbd, $sqlr);
 				$_POST['numtop']=mysqli_num_rows($resp);
 				$nuncilumnas=ceil(doubleVal($_POST['numtop'])/doubleVal($_POST['numres']));
-				$sqlr="select * from tesoordenpago where estado='S' AND NOT EXISTS (SELECT 1 FROM tesoegresos WHERE tesoegresos.id_orden = tesoordenpago.id_orden and tesoegresos.estado='S') AND tipo_mov='201' $crit1 $crit2 order by id_orden desc LIMIT $_POST[numpos],$_POST[numres]";
+				$sqlr="SELECT * from tesoordenpago where estado='S' AND NOT EXISTS (SELECT 1 FROM tesoegresos WHERE tesoegresos.id_orden = tesoordenpago.id_orden and tesoegresos.estado='S') AND tipo_mov='201' $crit1 $crit2 order by id_orden desc LIMIT $_POST[numpos],$_POST[numres]";
 				$resp = mysqli_query($linkbd, $sqlr);
 				$con=1;
 				$numcontrol=doubleVal($_POST['nummul'])+1;
