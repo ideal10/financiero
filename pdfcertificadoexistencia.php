@@ -122,7 +122,7 @@ EOD;
 		$vigencia = $row[8];
 
 	}
-	$textodes = "Que en el listado catastral del Instituto Geográfico Agustin Codazzi para la $rs, aparece el predio ".$_GET['codig']." a nombre de: ";
+	$textodes = "Que en el listado catastral del Instituto Geográfico Agustin Codazzi para el $rs, aparece el predio ".$_GET['codig']." a nombre de: ";
 	$pdf->ln(5);
 	$pdf->MultiCell(199,10,$textodes."\n",0,'J',false,1,'','',true,1,true,true,10);
 	$pdf->SetFont('helvetica','B',11);
