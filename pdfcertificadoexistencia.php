@@ -168,7 +168,7 @@ EOD;
 	$pdf->ln(25);
 	$pdf->MultiCell(199, 10, $textodes2."\n", 0, 'J', 0, 0, '' ,'', true, 0, false, true, 20);
 
-	$sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S' AND fecha < '$fecha' ORDER BY orden";
+	$sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='7' AND estado ='S' AND fecha < '$fecha' ORDER BY orden";
 	$res=mysqli_query($linkbd,$sqlr);
 	while($row=mysqli_fetch_row($res))
 	{
