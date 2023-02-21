@@ -1,9 +1,9 @@
 <?php  
 	require_once 'PHPExcel/Classes/PHPExcel.php';
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();  
+	$linkbd=conectar_v7();  
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
@@ -50,7 +50,7 @@
     );
 	$objPHPExcel->getActiveSheet()->getStyle('A2:AD2')->applyFromArray($borders);
 	$objPHPExcel->setActiveSheetIndex(0)
-           // ->setCellValue('A2', iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",'N°'))
+           // ->setCellValue('A2', iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",'Nï¿½'))
 		   ->setCellValue('B2', 'No')
 			->setCellValue('B2', 'Placa')
             ->setCellValue('C2', 'Fecha Activacion')
@@ -65,9 +65,9 @@
 	$i=3;
 	$cont=1;
 	$sqlr="SELECT placa,fechact,nombre,clase,grupo,tipo,valor,valord,valorad,valdep FROM actidepactivo_det WHERE id_dep='$_POST[codigo]' ORDER BY placa";
-	$resp=mysql_query($sqlr,$linkbd);
-	$row =mysql_fetch_row($resp);
-	while ($row =mysql_fetch_row($resp)) 
+	$resp=mysqli_query($linkbd,$sqlr);
+	$row =mysqli_fetch_row($resp);
+	while ($row =mysqli_fetch_row($resp)) 
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $cont, PHPExcel_Cell_DataType :: TYPE_NUMERIC)

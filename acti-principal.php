@@ -3,19 +3,19 @@
 require "comun.inc";
 require "funciones.inc";
 session_start();
-cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
+$link=conectar_v7();
 if (!isset($_SESSION["usuario"]))
 {
  //*** verificar el username y el pass
  $users=$_POST['user'];
  $pass=$_POST['pass'];
- $link=conectar_bd();
   $sqlr="Select usuarios.nom_usu,roles.nom_rol, usuarios.id_rol, usuarios.id_usu, usuarios.foto_usu, usuarios.usu_usu from usuarios, roles where usuarios.usu_usu='$users' and usuarios.pass_usu='$pass' and usuarios.id_rol=roles.id_rol and usuarios.est_usu='1'";
 //echo $sqlr;
- $res=mysql_query($sqlr,$link);
-	while($r=mysql_fetch_row($res))
+ $res=mysqli_query($link,$sqlr);
+	while($r=mysqli_fetch_row($res))
 	{
  	$user=$r[0];
     $perf=$r[1];
@@ -61,26 +61,25 @@ else
    $sqlr="Select DISTINCT (opciones.nom_opcion),opciones.ruta_opcion, opciones.niv_opcion,opciones.comando from rol_priv, opciones where rol_priv.id_rol=$niv and opciones.id_opcion=rol_priv.id_opcion group by (opciones.nom_opcion), opciones.ruta_opcion, opciones.niv_opcion,opciones.comando order by opciones.orden";
 
     $linksetac[$x]="";
-	 $res=mysql_query($sqlr,$link);
-	while($roww=mysql_fetch_row($res))
+	 $res=mysqli_query($link,$sqlr);
+	while($roww=mysqli_fetch_row($res))
     {
-	 $_SESSION[linksetac][$roww[2]].='<li> <a onClick="location.href=\''.$roww[1].'\'" style="cursor:pointer;">'.$roww[0].' <span style="float:right">'.$roww[3].'</span></a></li>';
+	 $_SESSION['linksetac'][$roww[2]].='<li> <a onClick="location.href=\''.$roww[1].'\'" style="cursor:pointer;">'.$roww[0].' <span style="float:right">'.$roww[3].'</span></a></li>';
 	}  
  }
 }
 else
  {
- $link=conectar_bd();
     $_SESSION["linksetac"]=array();
     $niv=$_SESSION["nivel"];
   $sqlr="";
    $sqlr="Select DISTINCT (opciones.nom_opcion),opciones.ruta_opcion, opciones.niv_opcion,opciones.comando from rol_priv, opciones where rol_priv.id_rol=$niv and opciones.id_opcion=rol_priv.id_opcion and opciones.modulo='6' group by (opciones.nom_opcion), opciones.ruta_opcion, opciones.niv_opcion,opciones.comando order by opciones.orden";
 //  echo "sql=".$sqlr;
     $linksetac[$x]="";
-	 $res=mysql_query($sqlr,$link);
-	while($roww=mysql_fetch_row($res))
+	 $res=mysqli_query($link,$sqlr);
+	while($roww=mysqli_fetch_row($res))
     {
-	 $_SESSION[linksetac][$roww[2]].='<li> <a onClick="location.href=\''.$roww[1].'\'" style="cursor:pointer;">'.$roww[0].' <span style="float:right">'.$roww[3].'</span></a></li>';
+	 $_SESSION['linksetac'][$roww[2]].='<li> <a onClick="location.href=\''.$roww[1].'\'" style="cursor:pointer;">'.$roww[0].' <span style="float:right">'.$roww[3].'</span></a></li>';
 //	 echo "<br>".$_SESSION[linkset][$roww[2]];
 	}
  }	

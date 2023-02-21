@@ -1,8 +1,10 @@
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]); 
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]); 
 	header("Cache-control: private"); 
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -68,19 +70,19 @@
 		</div>
   		<form name="form2" action="acti-reportecontraloria.php"  method="post" enctype="multipart/form-data" >
  			<?php
-	  			$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
-				if(!$_POST[oculto]){$_POST[oculto]=1;}
+	  			$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
+				if(!$_POST['oculto']){$_POST['oculto']=1;}
 				$vact=$vigusu;  
 				$sqlr="select *from configbasica where estado='S'";
-				$res=mysql_query($sqlr,$linkbd);
-				while($row=mysql_fetch_row($res))
+				$res=mysqli_query($linkbd,$sqlr);
+				while($row=mysqli_fetch_row($res))
 	 			{
-  					$_POST[nitentidad]=$row[0];
-  					$_POST[entidad]=$row[1];
-					$_POST[codent]=$row[8];
+  					$_POST['nitentidad']=$row[0];
+  					$_POST['entidad']=$row[1];
+					$_POST['codent']=$row[8];
  				}
 	 		?> 
-			<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto] ?>">
+			<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto'] ?>">
    		  	<table class="inicio ancho" align="center"> 
 				<tr>
 					<td class="titulos" width="100%">Reporte para Contraloria</td>
@@ -103,15 +105,15 @@
 					</tr>
 					<?php
 						$sql="SELECT * FROM acticrearact_det";
-						$res=mysql_query($sql,$linkbd);
+						$res=mysqli_query($linkbd,$sql);
 						$con =1;
 						$co="zebra1";
 						$co2='zebra2';
-						while($row=mysql_fetch_row($res)){
+						while($row=mysqli_fetch_row($res)){
 							$rest = substr($row[1],0,-4);
 							$sql1="SELECT cuenta_activo FROM acti_activos_det WHERE tipo=$rest";
-							$res1=mysql_query($sql1,$linkbd);
-							$row1=mysql_fetch_row($res1);
+							$res1=mysqli_query($linkbd,$sql1);
+							$row1=mysqli_fetch_row($res1);
 							echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td class='centrartext'>$con</td>
 							<td class='centrartext'>".$row[8]."</td>
