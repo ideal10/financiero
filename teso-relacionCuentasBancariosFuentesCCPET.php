@@ -90,15 +90,16 @@
 							</tr>
 
                             <tr>
-                                <td>Cuenta Bancaria: </td>
-                                <td>
-                                    <input type="text" v-model="cuentaBancaria" v-on:dblclick='desplegaModalCuentas' style="width: 99%;" class="colordobleclik" readonly>
-                                </td>
-
                                 <td>Fuente CUIPO:</td>
                                 <td>
                                     <input type="text" v-model="fuenteCuipo" v-on:dblclick='desplegaModalFuentes' style="width: 99%;" class="colordobleclik" readonly>
                                 </td>
+
+								<td>Cuenta Bancaria: </td>
+                                <td>
+                                    <input type="text" v-model="cuentaBancaria" v-on:dblclick='desplegaModalCuentas' style="width: 99%;" class="colordobleclik" readonly>
+                                </td>
+
                                 
 								<td>
 									<em class='botonflechaverde' v-on:click="guardar" style='float:rigth;'>Agregar</em>
