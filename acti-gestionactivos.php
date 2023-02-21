@@ -8,7 +8,7 @@
 	require "conversor.php";
 	require "validaciones.inc";
 	require_once "teso-funciones.php";
-	sesion();
+	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);

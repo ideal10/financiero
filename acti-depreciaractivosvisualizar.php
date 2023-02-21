@@ -2,8 +2,8 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -120,22 +120,22 @@
 			</tr>
 		</table>
 		<?php
-			$linkbd=conectar_bd();
-			if(!$_POST[oculto])
+			
+			if(!$_POST['oculto'])
 			{
 				$sqlr="SELECT MAX(id_dep),MIN(id_dep) FROM actidepactivo_cab";
-				$res=mysql_query($sqlr,$linkbd);
-				$row=mysql_fetch_row($res);
-				$_POST[valmax]=$row[0];
-				$_POST[valmin]=$row[1];
-				if($_GET[iddepre]!=""){$_POST[codigo]=$_POST[codaux]=$_GET[iddepre];}
-				else{$_POST[codigo]=$_POST[codaux]=$_POST[valmax];}
+				$res=mysqli_query($linkbd,$sqlr);
+				$row=mysqli_fetch_row($res);
+				$_POST['valmax']=$row[0];
+				$_POST['valmin']=$row[1];
+				if($_GET['iddepre']!=""){$_POST['codigo']=$_POST['codaux']=$_GET['iddepre'];}
+				else{$_POST['codigo']=$_POST['codaux']=$_POST['valmax'];}
 				$sqlr="SELECT mes,vigencia,fecha,tipo_mov FROM actidepactivo_cab WHERE id_dep='$_POST[codigo]'";
-				$res=mysql_query($sqlr,$linkbd);
-				$row=mysql_fetch_row($res);
-				$_POST[fecha]=date('d-m-Y',strtotime($row[2]));
-				$_POST[periodo]=$row[0];
-				$_POST[vigencia]=$row[1];
+				$res=mysqli_query($linkbd,$sqlr);
+				$row=mysqli_fetch_row($res);
+				$_POST['fecha']=date('d-m-Y',strtotime($row[2]));
+				$_POST['periodo']=$row[0];
+				$_POST['vigencia']=$row[1];
 			} 				  
 		?>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -152,35 +152,35 @@
 				</tr>
 				<tr>
 					<td class="saludo1" style="width:2.5cm">Documento:</td>
-					<td style="width:12%"><img src="imagenes/back.png" title="Anterior" onClick="atrasc()" class="icobut"/>&nbsp;<input type="text" name="codigo" size="5" id="codigo" value="<?php echo $_POST[codigo]; ?>" onKeyUp="return tabular(event,this)" onChange="cambiocodigo();"/>&nbsp;<img src="imagenes/next.png" title="Siguiente" onClick="adelante()" class="icobut"/></td>
+					<td style="width:12%"><img src="imagenes/back.png" title="Anterior" onClick="atrasc()" class="icobut"/>&nbsp;<input type="text" name="codigo" size="5" id="codigo" value="<?php echo $_POST['codigo']; ?>" onKeyUp="return tabular(event,this)" onChange="cambiocodigo();"/>&nbsp;<img src="imagenes/next.png" title="Siguiente" onClick="adelante()" class="icobut"/></td>
 					<td class="saludo1" style="width:2.5cm">Fecha:</td>
-					<td style="width:8%"><input type="text" name="fecha" id="fecha" style="width:80%" value="<?php echo $_POST[fecha]; ?>" readonly/></td>
+					<td style="width:8%"><input type="text" name="fecha" id="fecha" style="width:80%" value="<?php echo $_POST['fecha']; ?>" readonly/></td>
                     <td class="saludo1" style="width:2.5cm">Vigencia:</td>
-					<td style="width:8%"><input type="text" name="vigencia" id="vigencia" style="width:80%" value="<?php echo $_POST[vigencia]; ?>" readonly/></td>
+					<td style="width:8%"><input type="text" name="vigencia" id="vigencia" style="width:80%" value="<?php echo $_POST['vigencia']; ?>" readonly/></td>
 					<td class="saludo1" style="width:2.5cm">Mes:</td>
 					<td>
 						<select name="periodo" id="periodo">
 							<?php
 								$sqlr="SELECT * FROM meses WHERE estado='S' ";
-								$resp = mysql_query($sqlr,$linkbd);
-								while ($row =mysql_fetch_row($resp)) 
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp)) 
 								{
-									if($row[0]==$_POST[periodo]){echo "<option value='$row[0]' SELECTED>$row[1]</option>";}
+									if($row[0]==$_POST['periodo']){echo "<option value='$row[0]' SELECTED>$row[1]</option>";}
 								}   
 							?>
 						</select> 
 					</td>
 				</tr> 
 				<input type="hidden" name="oculto" id="oculto" value="1"/>
-				<input type="hidden" name="valmin" id="valmin" value="<?php echo $_POST[valmin];?>"/>
-				<input type="hidden" name="valmax" id="valmax" value="<?php echo $_POST[valmax];?>"/>
-				<input type="hidden" name="codaux" id="codaux" value="<?php echo $_POST[codaux];?>"/>
+				<input type="hidden" name="valmin" id="valmin" value="<?php echo $_POST['valmin'];?>"/>
+				<input type="hidden" name="valmax" id="valmax" value="<?php echo $_POST['valmax'];?>"/>
+				<input type="hidden" name="codaux" id="codaux" value="<?php echo $_POST['codaux'];?>"/>
 			</table>    
 			<div class="subpantalla" style="height:66.5%; width:99.6%; overflow-x:hidden;">
             	<?php
 					$sqlr="SELECT placa,fechact,nombre,clase,grupo,tipo,valor,valord,valorad,valdep FROM actidepactivo_det WHERE id_dep='$_POST[codigo]' ORDER BY placa";
-					$resp=mysql_query($sqlr,$linkbd);
-					$row =mysql_fetch_row($resp);
+					$resp=mysqli_query($linkbd,$sqlr);
+					$row =mysqli_fetch_row($resp);
 					echo"
 					<table class='inicio' id='tabact'>
 						<tr><td class='titulos' colspan='11'>Listado de Activos - Depreciar</td></tr>
@@ -201,7 +201,7 @@
 					$iter2='zebra2';
 					$cont=1;
 					$sumatotdep=$sumvalxdep=$sumvalordep=$sumvaloract=0;
-					while ($row =mysql_fetch_row($resp)) 
+					while ($row =mysqli_fetch_row($resp)) 
 					{
 						echo"
 						<tr class='$iter'>

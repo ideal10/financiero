@@ -1,11 +1,9 @@
-<?php //V 1000 12/12/16 ?> 
-<!--V 1.0 24/02/2015-->
 <?php
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -115,18 +113,18 @@
 			</tr>
 		</table>
 		<?php
-		$vigencia=vigencia_usuarios($_SESSION[cedulausu]);
-		$linkbd=conectar_bd();
+		$vigencia=vigencia_usuarios($_SESSION['cedulausu']);
+		$linkbd=conectar_v7();
 		$vs=" ";
-		if(!$_POST[oculto])
+		if(!$_POST['oculto'])
 		{
 			$fec=date("d/m/Y");
-			$_POST[fecha]=$fec; 	
-			$_POST[vigencia]=$vigencia;
-			$_POST[vigdep]=$vigencia;		 	  			 
-			$_POST[valor]=0;	
+			$_POST['fecha']=$fec; 	
+			$_POST['vigencia']=$vigencia;
+			$_POST['vigdep']=$vigencia;		 	  			 
+			$_POST['valor']=0;	
 			$vs=" style=visibility:visible";	
-			$_POST[codigo]=selconsecutivo('actidepactivo_cab','id_dep');
+			$_POST['codigo']=selconsecutivo('actidepactivo_cab','id_dep');
 		} 				  
 		?>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -144,11 +142,11 @@
 				<tr>
 					<td class="saludo1" style="width:4%">Documento:</td>
 					<td valign="middle" style="width:1%">
-						<input name="codigo" type="text" id="codigo" value="<?php echo $_POST[codigo]; ?>" onKeyUp="return tabular(event,this)" readonly />         
+						<input name="codigo" type="text" id="codigo" value="<?php echo $_POST['codigo']; ?>" onKeyUp="return tabular(event,this)" readonly />         
 					</td>
 					<td class="saludo1" style="width:6%">Fecha:</td>
 					<td valign="middle" style="width:8%">
-						<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" style="width:80%" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" >         
+						<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" style="width:80%" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" >         
 						<a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>        <input type="hidden" name="chacuerdo" value="1">		  
 					</td>        
 					<td class="saludo1" style="width:3%">Clase:</td>
@@ -156,14 +154,13 @@
 						<select id="clasificacion" name="clasificacion" onChange="document.form2.submit()" style="width:100%">
 							<option value="">...</option>
 							<?php
-							$link=conectar_bd();
 							$sqlr="SELECT * from actipo where niveluno='0' and estado='S'";
-							$resp = mysql_query($sqlr,$link);
-							while ($row =mysql_fetch_row($resp)) 
+							$resp = mysqli_query($linkbd,$sqlr);
+							while ($row =mysqli_fetch_row($resp)) 
 							{
 								echo "<option value=$row[0] ";
 								$i=$row[0];
-								if($i==$_POST[clasificacion])
+								if($i==$_POST['clasificacion'])
 								{
 									echo "SELECTED";
 								}
@@ -177,14 +174,13 @@
 						<select id="grupo" name="grupo" onChange="document.form2.submit()" style="width:100%">
 							<option value="">...</option>
 							<?php
-							$link=conectar_bd();
 							$sqlr="SELECT * from actipo where niveluno='$_POST[clasificacion]' and estado='S'";
-							$resp = mysql_query($sqlr,$link);
-							while ($row=mysql_fetch_row($resp)) 
+							$resp = mysqli_query($linkbd,$sqlr);
+							while ($row=mysqli_fetch_row($resp)) 
 							{
 								echo "<option value=$row[0] ";
 								$i=$row[0];
-								if($i==$_POST[grupo])
+								if($i==$_POST['grupo'])
 								{
 									echo "SELECTED";
 								}
@@ -198,23 +194,22 @@
 						<select id="tipo" name="tipo" onChange="document.form2.submit()" style="width:100%">
 							<option value="">...</option>
 							<?php
-							$link=conectar_bd();
 							$sqlr="SELECT * from actipo where niveluno='$_POST[grupo]' and niveldos='$_POST[clasificacion]' and estado='S'";
-							$resp = mysql_query($sqlr,$link);
-							while ($row =mysql_fetch_row($resp)) 
+							$resp = mysqli_query($linkbd,$sqlr);
+							while ($row =mysqli_fetch_row($resp)) 
 							{
 								echo "<option value=$row[0] ";
 								$i=$row[0];
-								if($i==$_POST[tipo])
+								if($i==$_POST['tipo'])
 								{
 									echo "SELECTED";
-									$_POST[nombre] = $row[1];
+									$_POST['nombre'] = $row[1];
 								}
 								echo ">".$row[0].' - '.strtoupper($row[1])."</option>";	  
 							}
 							?>
 						</select>
-						<input type="hidden" name="nombre" id="nombre" value="<?php echo $_POST[nombre]?>" onKeyUp="return tabular(event,this)"/>
+						<input type="hidden" name="nombre" id="nombre" value="<?php echo $_POST['nombre']?>" onKeyUp="return tabular(event,this)"/>
 					</td> 
 				</tr>   
 				<tr>
@@ -224,12 +219,12 @@
 							<option value="-1">Seleccione ....</option>
 							<?php
 							$sqlr="Select * from meses where estado='S' ";
-							$resp = mysql_query($sqlr,$linkbd);
-							while ($row =mysql_fetch_row($resp)) 
+							$resp = mysqli_query($linkbd,$sqlr);
+							while ($row =mysqli_fetch_row($resp)) 
 							{
 								$i=$row[0];
 								echo "<option value=$row[0] ";
-								if($i==$_POST[periodo])
+								if($i==$_POST['periodo'])
 								{
 									echo "SELECTED";
 								}
@@ -239,12 +234,12 @@
 						</select> 
 					</td>
 					<?php 
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
-					$_POST[vigdep]=$fecha[3];
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+					$_POST['vigdep']=$fecha[3];
 					?>
 					<td></td>
 					<td>
-						<input name="vigdep" type="hidden" id="vigdep" style="width:80%" value="<?php echo $_POST[vigdep]?>">
+						<input name="vigdep" type="hidden" id="vigdep" style="width:80%" value="<?php echo $_POST['vigdep']?>">
 						<input name="oculto" type="hidden" value="1">
 						<input name="listar" type="hidden" value="1">
 					</td>
@@ -276,33 +271,33 @@
 						<td class="titulos2">Valor Depreciacion Mensual</td>
 					</tr>   
 					<?php
-					if($_POST[listar]=='2')
+					if($_POST['listar']=='2')
 					{
-						if($_POST[clasificacion]!='')
+						if($_POST['clasificacion']!='')
 						{
 							$criterio="AND clasificacion='$_POST[clasificacion]'";
 						}
-						if($_POST[grupo]!='')
+						if($_POST['grupo']!='')
 						{
 							$criterio1="AND grupo='$_POST[grupo]'";
 						}
-						if($_POST[tipo]!='')
+						if($_POST['tipo']!='')
 						{
 							$criterio3="AND tipo='$_POST[tipo]'";
 						}
-						$linkbd=conectar_bd();
-						if($_POST[periodo]<10)
-						$_POST[periodo]="0".$_POST[periodo];
-						$fechadep=$_POST[vigdep].'-'.$_POST[periodo].'-01';
+						
+						if($_POST['periodo']<10)
+						$_POST['periodo']="0".$_POST['periodo'];
+						$fechadep=$_POST['vigdep'].'-'.$_POST['periodo'].'-01';
 					//	$criterio2=" and fechaultdep<$fechadep"; 
 						$sqlr="SELECT * FROM acticrearact_det WHERE estado='S' AND mesesdepacum <= nummesesdep AND fechact <= '$fechadep' $criterio $criterio1 $criterio3 ORDER BY placa";
-						$resp = mysql_query($sqlr,$linkbd);
+						$resp = mysqli_query($linkbd,$sqlr);
 						$con=1;
 						$co="zebra1";
 						$co2='zebra2';
 						$cuentas[]=array();
 						$sumatotdep=0;
-						while ($row =mysql_fetch_row($resp)) 
+						while ($row =mysqli_fetch_row($resp)) 
 						{
 							$cuentas[$row[27]][0]=$row[27];
 							$cuentas[$row[27]][1]+=$row[21];	
@@ -310,8 +305,8 @@
 							$cuentas[$row[27]][3]=$row[1];		 
 							$sqlr="SELECT * FROM acti_tipo_cab WHERE id='$row[27]' AND estado='S'";
 							//echo $sqlr;
-							$resp2 = mysql_query($sqlr,$linkbd);
-							$row2 =mysql_fetch_row($resp2);	
+							$resp2 = mysqli_query($linkbd,$sqlr);
+							$row2 =mysqli_fetch_row($resp2);	
 							$agesdep=$row2[3]*12;					
 							//arreglo
 							$clase=substr($row[1],0,1);
@@ -319,53 +314,53 @@
 							$nivel2=substr($row[1],3,3);
 
 							$sqlclase = "SELECT nombre FROM actipo where codigo='$clase' ";
-							$resclase = mysql_query($sqlclase,$linkbd);
-							$rwclase = mysql_fetch_row($resclase);
+							$resclase = mysqli_query($linkbd,$sqlclase);
+							$rwclase = mysqli_fetch_row($resclase);
 
 							$sqlgrupo = "SELECT nombre FROM actipo where codigo='$nivel1' and niveluno='$clase' ";
-							$resgrupo = mysql_query($sqlgrupo,$linkbd);
-							$rwgrupo = mysql_fetch_row($resgrupo);
+							$resgrupo = mysqli_query($linkbd,$sqlgrupo);
+							$rwgrupo = mysqli_fetch_row($resgrupo);
 
 							$sqltipo = "SELECT nombre FROM actipo where codigo='$nivel2' and niveluno='$nivel1' AND niveldos='$clase' ";
-							$restipo = mysql_query($sqltipo,$linkbd);
-							$rwtipo = mysql_fetch_row($restipo);
+							$restipo = mysqli_query($linkbd,$sqltipo);
+							$rwtipo = mysqli_fetch_row($restipo);
 
 							$sq="SELECT valdebito FROM comprobante_det WHERE valdebito!='0' AND numacti='$row[1]' and tipo_comp='100'";
-							$rs=mysql_query($sq,$linkbd);
-							$rw=mysql_fetch_row($rs);
+							$rs=mysqli_query($linkbd,$sq);
+							$rw=mysqli_fetch_row($rs);
 							//echo $sq."<br>";
-							$_POST[dplaca][$x]=$row[1];
-							$_POST[dfecact][$x]=$row[8];
-							$_POST[dnombre][$x]=$row[2];
-							$_POST[dtipo][$x]=$row[27];
-							$_POST[dntipo][$x]=$row2[1];
-							$_POST[dvalact][$x]=$row[15];
-							$_POST[dvaldep][$x]=$rw[0];		 
-							$_POST[dvalx][$x]=$row[20];
-							$_POST[dvalmen][$x]=$row[21];	 
-							$_POST[dages][$x]=$agesdep;		 		 
-							$_POST[dmesdep][$x]=$row[17];		 		 
-							$_POST[dfecdep][$x]=$row[25];		 		 
+							$_POST['dplaca'][$x]=$row[1];
+							$_POST['dfecact'][$x]=$row[8];
+							$_POST['dnombre'][$x]=$row[2];
+							$_POST['dtipo'][$x]=$row[27];
+							$_POST['dntipo'][$x]=$row2[1];
+							$_POST['dvalact'][$x]=$row[15];
+							$_POST['dvaldep'][$x]=$rw[0];		 
+							$_POST['dvalx'][$x]=$row[20];
+							$_POST['dvalmen'][$x]=$row[21];	 
+							$_POST['dages'][$x]=$agesdep;		 		 
+							$_POST['dmesdep'][$x]=$row[17];		 		 
+							$_POST['dfecdep'][$x]=$row[25];		 		 
 							echo "
-							<input type='hidden' name='dplaca[]' value='".$_POST[dplaca][$x]."'/>
-							<input type='hidden' name='dfecact[]' value='".$_POST[dfecact][$x]."'/>
-							<input type='hidden' name='dnombre[]' value='".$_POST[dnombre][$x]."'/>
-							<input type='hidden' name='dvalact[]' value='".$_POST[dvalact][$x]."'/>
-							<input type='hidden' name='dvaldep[]' value='".$_POST[dvaldep][$x]."'/>
-							<input type='hidden' name='dvalx[]' value='".$_POST[dvalx][$x]."'/>
-							<input type='hidden' name='dvalmen[]' value='".$_POST[dvalmen][$x]."'/>
+							<input type='hidden' name='dplaca[]' value='".$_POST['dplaca'][$x]."'/>
+							<input type='hidden' name='dfecact[]' value='".$_POST['dfecact'][$x]."'/>
+							<input type='hidden' name='dnombre[]' value='".$_POST['dnombre'][$x]."'/>
+							<input type='hidden' name='dvalact[]' value='".$_POST['dvalact'][$x]."'/>
+							<input type='hidden' name='dvaldep[]' value='".$_POST['dvaldep'][$x]."'/>
+							<input type='hidden' name='dvalx[]' value='".$_POST['dvalx'][$x]."'/>
+							<input type='hidden' name='dvalmen[]' value='".$_POST['dvalmen'][$x]."'/>
 							<tr class='$co'>
 								<td style='width:3%'>$con</td>
-								<td style='width:10%'>".$_POST[dplaca][$x]."</td>
-								<td style='width:7%'>".cambiar_fecha($_POST[dfecact][$x])."</td>
-								<td style='width:15%'>".$_POST[dnombre][$x]."</td>
+								<td style='width:10%'>".$_POST['dplaca'][$x]."</td>
+								<td style='width:7%'>".cambiar_fecha($_POST['dfecact'][$x])."</td>
+								<td style='width:15%'>".$_POST['dnombre'][$x]."</td>
 								<td style='width:10%'>$rwclase[0]</td>
 								<td style='width:10%'>$rwgrupo[0]</td>
 								<td style='width:10%'>$rwtipo[0]</td>
-								<td style='width:10%;text-align:right;'>".number_format($_POST[dvalact][$x],2,',','.')."</td>
-								<td style='width:10%;text-align:right;'>".number_format($_POST[dvaldep][$x],2,',','.')."</td>
-								<td style='width:10%;text-align:right;'>".number_format($_POST[dvalx][$x],2,',','.')."</td>
-								<td style='width:10%;text-align:right;'>".number_format($_POST[dvalmen][$x],2,',','.')."</td>
+								<td style='width:10%;text-align:right;'>".number_format($_POST['dvalact'][$x],2,',','.')."</td>
+								<td style='width:10%;text-align:right;'>".number_format($_POST['dvaldep'][$x],2,',','.')."</td>
+								<td style='width:10%;text-align:right;'>".number_format($_POST['dvalx'][$x],2,',','.')."</td>
+								<td style='width:10%;text-align:right;'>".number_format($_POST['dvalmen'][$x],2,',','.')."</td>
 							</tr>";					
 							$con+=1;
 							$aux=$co;
@@ -381,56 +376,56 @@
 						</tr>";	
 					}
 					//CALCULAR Depreciacion
-					elseif($_POST[listar]=='3')
+					elseif($_POST['listar']=='3')
 					{
 						
-						if($_POST[clasificacion]!='')
+						if($_POST['clasificacion']!='')
 						{
 							$criterio=" and clasificacion='$_POST[clasificacion]'";
 						}
-						if($_POST[grupo]!='')
+						if($_POST['grupo']!='')
 						{
 							$criterio1=" and grupo='$_POST[grupo]'";
 						}
-						if($_POST[tipo]!='')
+						if($_POST['tipo']!='')
 						{
 							$criterio3=" and tipo='$_POST[tipo]'";
 						}
-						$linkbd=conectar_bd();
-						$fechadep=$_POST[vigdep].'-'.$_POST[periodo].'-01';
+						
+						$fechadep=$_POST['vigdep'].'-'.$_POST['periodo'].'-01';
 						$criterio2=" and fechaultdep<$fechadep"; 
 						$sqlr="SELECT * FROM acticrearact_det WHERE estado='S' AND mesesdepacum <= nummesesdep AND fechact <= '$fechadep' $criterio $criterio1 $criterio3 ORDER BY placa";
-						$resp = mysql_query($sqlr,$linkbd);
+						$resp = mysqli_query($linkbd,$sqlr);
 						$con=1;
 						$co="zebra1";
 						$co2='zebra2';
 						$cuentas[]=array();
 						$sumatotdep=$sumvalxdep=$sumvalordep=$sumvaloract=0;
-						if(strlen($_POST[periodo])<=1)
-							$pe='0'.$_POST[periodo];
+						if(strlen($_POST['periodo'])<=1)
+							$pe='0'.$_POST['periodo'];
 						else
-							$pe=$_POST[periodo];
-						$fechacorte=$_POST[vigdep].'-'.$pe.'-30';
+							$pe=$_POST['periodo'];
+						$fechacorte=$_POST['vigdep'].'-'.$pe.'-30';
 						$valmes=0;
 						$exis=0;
-						while ($row =mysql_fetch_row($resp)) 
+						while ($row =mysqli_fetch_row($resp)) 
 						{
 								 
 							$sqlr="SELECT * FROM acti_prototipo WHERE id='$row[27]' AND estado='S'";
 							//echo $sqlr;
-							$resp2 = mysql_query($sqlr,$linkbd);
-							$row2 =mysql_fetch_row($resp2);	
+							$resp2 = mysqli_query($linkbd,$sqlr);
+							$row2 =mysqli_fetch_row($resp2);	
 							$agesdep=$row2[3]*12;		
 							
 							$sqldep = "SELECT * FROM actidepactivo_det WHERE placa='$row[1]' and vigencia='$_POST[vigdep]' and mes='$_POST[periodo]' and estado='S'";
-							$resdep = mysql_query($sqldep,$linkbd);
-							$rowdep = mysql_fetch_row($resdep);
+							$resdep = mysqli_query($linkbd,$sqldep);
+							$rowdep = mysqli_fetch_row($resdep);
 							if($rowdep[0]=='')
 							{
 								$terrenos=substr($row[1],0,3);
 								$sqldep = "SELECT mes FROM actidepactivo_det WHERE placa='$row[1]' and vigencia='$_POST[vigdep]' and placa not like '$terrenos%' and estado='S' order by mes desc";
-								$resdep = mysql_query($sqldep,$linkbd);
-								$rowdep = mysql_fetch_row($resdep);	
+								$resdep = mysqli_query($linkbd,$sqldep);
+								$rowdep = mysqli_fetch_row($resdep);	
 								//echo $sqldep."hola";
 								if($rowdep[0]!='')
 								{
@@ -438,7 +433,7 @@
 									$ultmes='0'.$rowdep[0];
 									else
 										$ultmes=$rowdep[0];
-									$fechaultimomes=$_POST[vigdep].'-'.$ultmes.'-30';
+									$fechaultimomes=$_POST['vigdep'].'-'.$ultmes.'-30';
 									//depreciacion
 									$fechareg=$row[8];		
 									$meses=diferenciamesesfechas($fechaultimomes,$fechacorte);
@@ -469,11 +464,11 @@
 										$valordep=$mesesdep*$valdepmen;
 									}*/
 									/*$sql="SELECT valdepdic FROM acti_deprecia_inicial_det WHERE placa='$row[1]'";
-									$rs=mysql_query($sql,$linkbd);
-									$rw=mysql_fetch_row($rs);*/
+									$rs=mysqli_query($sql,$linkbd);
+									$rw=mysqli_fetch_row($rs);*/
 									$sq="SELECT valdebito FROM comprobante_det WHERE valdebito!='0' AND numacti='$row[1]' and tipo_comp='100'";
-									$rs=mysql_query($sq,$linkbd);
-									$rw=mysql_fetch_row($rs);
+									$rs=mysqli_query($linkbd,$sq);
+									$rw=mysqli_fetch_row($rs);
 
 									$valordep=$rw[0];
 									$valoract=$row[15];
@@ -483,8 +478,8 @@
 									if($row[26]=='1')
 									{
 										$sqlr1="SELECT * FROM actipo WHERE codigo='$nivel2' AND niveluno='$nivel1' AND niveldos='$codplaca'";
-										$res1=mysql_query($sqlr1,$linkbd);
-										$row1=mysql_fetch_assoc($res1);
+										$res1=mysqli_query($linkbd,$sqlr1);
+										$row1=mysqli_fetch_assoc($res1);
 										$mesesdeptot=$row1["deprecia"];
 									}
 									else
@@ -496,16 +491,16 @@
 									$nivel2=substr($row[1],3,3);
 
 									$sqlclase = "SELECT nombre FROM actipo where codigo='$clase' ";
-									$resclase = mysql_query($sqlclase,$linkbd);
-									$rwclase = mysql_fetch_row($resclase);
+									$resclase = mysqli_query($linkbd,$sqlclase);
+									$rwclase = mysqli_fetch_row($resclase);
 
 									$sqlgrupo = "SELECT nombre FROM actipo where codigo='$nivel1' and niveluno='$clase' ";
-									$resgrupo = mysql_query($sqlgrupo,$linkbd);
-									$rwgrupo = mysql_fetch_row($resgrupo);
+									$resgrupo = mysqli_query($linkbd,$sqlgrupo);
+									$rwgrupo = mysqli_fetch_row($resgrupo);
 
 									$sqltipo = "SELECT nombre FROM actipo where codigo='$nivel2' and niveluno='$nivel1' AND niveldos='$clase' ";
-									$restipo = mysql_query($sqltipo,$linkbd);
-									$rwtipo = mysql_fetch_row($restipo);
+									$restipo = mysqli_query($linkbd,$sqltipo);
+									$rwtipo = mysqli_fetch_row($restipo);
 
 									$valdepmen=round($valoract/$mesesdeptot,2);
 									$valxdep=round($valoract-$valordep,2);
@@ -518,45 +513,45 @@
 									{
 										$valdepmen=0;
 									}
-									$_POST[dplaca][$x]=$row[1];
-									$_POST[dfecact][$x]=$row[8];
-									$_POST[dnombre][$x]=$row[2];
-									$_POST[dtipo][$x]=$row[27];
-									$_POST[dntipo][$x]=$row2[1];
-									$_POST[dvalact][$x]=$valoract;
-									$_POST[dvaldep][$x]=$valordep;		 
-									$_POST[dvalx][$x]=$valxdep;
-									$_POST[dvalmen][$x]=$valdepmen;	 
-									$_POST[dages][$x]=$agesdep;		 		 
-									$_POST[dmesdep][$x]=$mesesdep;		 		 
-									$_POST[dfecdep][$x]=$fechadep;	
-									$_POST[dclase][$x]=$rwclase[0];
-									$_POST[dgrupo][$x]=$rwgrupo[0];
-									$_POST[dtipop][$x]=$rwtipo[0];
+									$_POST['dplaca'][$x]=$row[1];
+									$_POST['dfecact'][$x]=$row[8];
+									$_POST['dnombre'][$x]=$row[2];
+									$_POST['dtipo'][$x]=$row[27];
+									$_POST['dntipo'][$x]=$row2[1];
+									$_POST['dvalact'][$x]=$valoract;
+									$_POST['dvaldep'][$x]=$valordep;		 
+									$_POST['dvalx'][$x]=$valxdep;
+									$_POST['dvalmen'][$x]=$valdepmen;	 
+									$_POST['dages'][$x]=$agesdep;		 		 
+									$_POST['dmesdep'][$x]=$mesesdep;		 		 
+									$_POST['dfecdep'][$x]=$fechadep;	
+									$_POST['dclase'][$x]=$rwclase[0];
+									$_POST['dgrupo'][$x]=$rwgrupo[0];
+									$_POST['dtipop'][$x]=$rwtipo[0];
 										 		 
 									echo "
-									<input type='hidden' name='dplaca[]' value='".$_POST[dplaca][$x]."'/>
-									<input type='hidden' name='dfecact[]' value='".$_POST[dfecact][$x]."' >
-									<input type='hidden' name='dnombre[]' value='".$_POST[dnombre][$x]."'/>
-									<input type='hidden' name='dclase[]' value='".$_POST[dclase][$x]."'/>
-									<input type='hidden' name='dgrupo[]' value='".$_POST[dgrupo][$x]."'/>
-									<input type='hidden' name='dtipop[]' value='".$_POST[dtipop][$x]."'/>
-									<input type='hidden' name='dvalact[]' value='".$_POST[dvalact][$x]."'/>
-									<input type='hidden' name='dvaldep[]' value='".$_POST[dvaldep][$x]."'/>
-									<input type='hidden' name='dvalx[]' value='".$_POST[dvalx][$x]."'/>
-									<input type='hidden' name='dvalmen[]' value='".$_POST[dvalmen][$x]."'/>
+									<input type='hidden' name='dplaca[]' value='".$_POST['dplaca'][$x]."'/>
+									<input type='hidden' name='dfecact[]' value='".$_POST['dfecact'][$x]."' >
+									<input type='hidden' name='dnombre[]' value='".$_POST['dnombre'][$x]."'/>
+									<input type='hidden' name='dclase[]' value='".$_POST['dclase'][$x]."'/>
+									<input type='hidden' name='dgrupo[]' value='".$_POST['dgrupo'][$x]."'/>
+									<input type='hidden' name='dtipop[]' value='".$_POST['dtipop'][$x]."'/>
+									<input type='hidden' name='dvalact[]' value='".$_POST['dvalact'][$x]."'/>
+									<input type='hidden' name='dvaldep[]' value='".$_POST['dvaldep'][$x]."'/>
+									<input type='hidden' name='dvalx[]' value='".$_POST['dvalx'][$x]."'/>
+									<input type='hidden' name='dvalmen[]' value='".$_POST['dvalmen'][$x]."'/>
 									<tr class='$co'>
 										<td style='width:3%'>$con</td>
-										<td style='width:10%'>".$_POST[dplaca][$x]."</td>
-										<td style='width:7%'>".cambiar_fecha($_POST[dfecact][$x])."</td>
-										<td style='width:15%'>".$_POST[dnombre][$x]."</td>
-										<td style='width:10%'>".$_POST[dclase][$x]."</td>
-										<td style='width:10%'>".$_POST[dgrupo][$x]."</td>
-										<td style='width:10%'>".$_POST[dtipop][$x]."</td>
-										<td style='width:10%;text-align:right;'>".number_format($_POST[dvalact][$x],2,',','.')."</td>
-										<td style='width:7%;text-align:right;'>".number_format($_POST[dvaldep][$x],2,',','.')."</td>
-										<td style='width:10%;text-align:right;'>".number_format($_POST[dvalx][$x],2,',','.')."</td>
-										<td style='width:10%;text-align:right;'>".number_format($_POST[dvalmen][$x],2,',','.')."</td>
+										<td style='width:10%'>".$_POST['dplaca'][$x]."</td>
+										<td style='width:7%'>".cambiar_fecha($_POST['dfecact'][$x])."</td>
+										<td style='width:15%'>".$_POST['dnombre'][$x]."</td>
+										<td style='width:10%'>".$_POST['dclase'][$x]."</td>
+										<td style='width:10%'>".$_POST['dgrupo'][$x]."</td>
+										<td style='width:10%'>".$_POST['dtipop'][$x]."</td>
+										<td style='width:10%;text-align:right;'>".number_format($_POST['dvalact'][$x],2,',','.')."</td>
+										<td style='width:7%;text-align:right;'>".number_format($_POST['dvaldep'][$x],2,',','.')."</td>
+										<td style='width:10%;text-align:right;'>".number_format($_POST['dvalx'][$x],2,',','.')."</td>
+										<td style='width:10%;text-align:right;'>".number_format($_POST['dvalmen'][$x],2,',','.')."</td>
 									</tr>
 									<input name='dcc[]' value='".$row[14]."' type='hidden'>";				
 									$con+=1;
@@ -602,27 +597,26 @@
 		</form>
 		<?php 
 		//********** GUARDAR EL COMPROBANTE ***********
-		if($_POST[oculto]=='2')	
+		if($_POST['oculto']=='2')	
 		{
 		//rutina de guardado cabecera
-			$linkbd=conectar_bd();
-			ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 			$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-			$bloq=bloqueos($_SESSION[cedulausu],$fechaf);	
+			$bloq=bloqueos($_SESSION['cedulausu'],$fechaf);	
 			if($bloq>=1)
 			{		
 				$sqlr="select MAX(numerotipo) from comprobante_cab WHERE tipo_comp=78 ";
 				$srl="SELECT nit FROM configbasica";
-				$rs=mysql_query($srl,$linkbd);
-				$ro=mysql_fetch_row($rs);
+				$rs=mysqli_query($linkbd,$srl);
+				$ro=mysqli_fetch_row($rs);
 				$tercero=substr($ro[0],0,9);
-				$res=mysql_query($sqlr);
-				$row=mysql_fetch_row($res);
-				$_POST[codigo]=$consec=selconsecutivo('actidepactivo_cab','id_dep');
+				$res=mysqli_query($linkbd,$sqlr);
+				$row=mysqli_fetch_row($res);
+				$_POST['codigo']=$consec=selconsecutivo('actidepactivo_cab','id_dep');
 
 				$sqlValidacion = "SELECT fecha FROM actidepactivo_cab WHERE id_dep = $consec-1";
-				$resValidacion = mysql_query($sqlValidacion,$linkbd);
-				$rowValidacion = mysql_fetch_row($resValidacion);
+				$resValidacion = mysqli_query($linkbd,$sqlValidacion);
+				$rowValidacion = mysqli_fetch_row($resValidacion);
 
 				if ($rowValidacion[0] == '') {
 					$rowValidacion[0] == $fechaf;
@@ -630,33 +624,33 @@
 
 				if ($fechaf >= $rowValidacion[0]) {
 
-					$lastday = mktime (0,0,0,$_POST[periodo],1,$_POST[vigdep]);
-					$ultdiadep=$_POST[vigdep]."-".$_POST[periodo]."-01";
+					$lastday = mktime (0,0,0,$_POST['periodo'],1,$_POST['vigdep']);
+					$ultdiadep=$_POST['vigdep']."-".$_POST['periodo']."-01";
 					$sq="insert into actidepactivo_cab (id_dep,mes,vigencia,fecha,estado,tipo_mov) values ($consec,$_POST[periodo],$_POST[vigdep],'$fechaf','S',201)";
-					mysql_query($sq,$linkbd);
+					mysqli_query($linkbd,$sq);
 					$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,78,'$fechaf','DEPRECIACION ACTIVOS MES ".strtoupper(strftime("%B",$lastday))."',0,0,0,0,'1')";
-					mysql_query($sqlr,$linkbd);
-					$idcomp=mysql_insert_id();
+					mysqli_query($linkbd,$sqlr);
+					$idcomp=mysqli_insert_id($linkbd);
 					$total=0;
-					for($x=0;$x<count($_POST[dplaca]);$x++)
+					for($x=0;$x<count($_POST['dplaca']);$x++)
 					{
-						$tipo=substr($_POST[dplaca][$x],0,6);
+						$tipo=substr($_POST['dplaca'][$x],0,6);
 						$sqlr="SELECT * FROM acti_depreciacionactivos_det WHERE tipo='$tipo'";
-						$res=mysql_query($sqlr,$linkbd);
-						$row=mysql_fetch_assoc($res);
+						$res=mysqli_query($linkbd,$sqlr);
+						$row=mysqli_fetch_assoc($res);
 						if($row["cuenta_debito"]!='')
 						{
-							$sql="update acticrearact_det set fechact='$ultdiadep' where placa = '".$_POST[dplaca][$x]."'";
-							mysql_query($sql,$linkbd);
-							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('78 $consec','".$row['cuenta_debito']."','$tercero','".$_POST[dcc][$x]."' , '".$_POST[dplaca][$x].$_POST[dnombre][$x]."','','".$_POST[dvalmen][$x]."','0','1','$_POST[vigdep]','78','$consec','".$_POST[dplaca][$x]."')";
-							mysql_query($sqlr,$linkbd);
-							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('78 $consec','".$row['cuenta_credito']."','$tercero','".$_POST[dcc][$x]."' , '".$_POST[dplaca][$x]."-".$_POST[dnombre][$x]."','','0','".$_POST[dvalmen][$x]."','1','$_POST[vigdep]','78','$consec','".$_POST[dplaca][$x]."')";
-							mysql_query($sqlr,$linkbd);
+							$sql="update acticrearact_det set fechact='$ultdiadep' where placa = '".$_POST['dplaca'][$x]."'";
+							mysqli_query($linkbd,$sql);
+							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('78 $consec','".$row['cuenta_debito']."','$tercero','".$_POST['dcc'][$x]."' , '".$_POST['dplaca'][$x].$_POST['dnombre'][$x]."','','".$_POST['dvalmen'][$x]."','0','1','$_POST[vigdep]','78','$consec','".$_POST['dplaca'][$x]."')";
+							mysqli_query($linkbd,$sqlr);
+							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('78 $consec','".$row['cuenta_credito']."','$tercero','".$_POST['dcc'][$x]."' , '".$_POST['dplaca'][$x]."-".$_POST['dnombre'][$x]."','','0','".$_POST['dvalmen'][$x]."','1','$_POST[vigdep]','78','$consec','".$_POST['dplaca'][$x]."')";
+							mysqli_query($linkbd,$sqlr);
 						}
-						$sq="insert into actidepactivo_det (id_dep,vigencia,mes,placa,fechact,nombre,clase,grupo,tipo,valor,valord,valorad,valdep, estado,tipo_mov) values ('$consec','$_POST[vigdep]','$_POST[periodo]','".$_POST[dplaca][$x]."','".$_POST[dfecact][$x]."','".$_POST[dnombre][$x]."','".$_POST[dclase][$x]."','".$_POST[dgrupo][$x]."','".$_POST[dtipop][$x]."','".$_POST[dvalact][$x]."','".$_POST[dvaldep][$x]."','".$_POST[dvalx][$x]."','".$_POST[dvalmen][$x]."','S',201)";
-						if(!mysql_query($sq,$linkbd))
+						$sq="insert into actidepactivo_det (id_dep,vigencia,mes,placa,fechact,nombre,clase,grupo,tipo,valor,valord,valorad,valdep, estado,tipo_mov) values ('$consec','$_POST[vigdep]','$_POST[periodo]','".$_POST['dplaca'][$x]."','".$_POST['dfecact'][$x]."','".$_POST['dnombre'][$x]."','".$_POST['dclase'][$x]."','".$_POST['dgrupo'][$x]."','".$_POST['dtipop'][$x]."','".$_POST['dvalact'][$x]."','".$_POST['dvaldep'][$x]."','".$_POST['dvalx'][$x]."','".$_POST['dvalmen'][$x]."','S',201)";
+						if(!mysqli_query($linkbd,$sq))
 						{
-							$cuentanp[]=$_POST[dplaca][$x];
+							$cuentanp[]=$_POST['dplaca'][$x];
 						}
 						
 					}
@@ -679,7 +673,7 @@
 					$vmendep=$_POST[valor]/$nmesesdep;
 					$sqlr="insert into actidepactivo (`placa`, age, `mes`,  `fecha`, `valordep`, `estado`) values ('$_POST[consecutivo]','$_POST[placa]', '$_POST[nombre]', '$_POST[referencia]','$_POST[modelo]','$_POST[serial]', '$_POST[unimed]','$fechaf', '$fechafact','$_POST[clasificacion]','$_POST[origen]','$_POST[area]','$_POST[ubicacion]','$_POST[grupo]','$_POST[cc]',$_POST[valor],$nmesesdep,0,$nmesesdep,$_POST[valor],$_POST[valor],$vmendep,'S')";
 					echo $sqlr;
-					if(!mysql_query($sqlr,$linkbd))
+					if(!mysqli_query($sqlr,$linkbd))
 					{
 					echo "<table class='inicio'><tr><td class='saludo1'><center>No Se ha Almacenado el Nuevo Activo, <img src='imagenes\alert.png'> Error:".mysql_error()."</center></td></tr></table>";
 					}
