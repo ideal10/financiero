@@ -282,7 +282,7 @@
 							</td>
 							<td style='width:10%;' class='saludo1'>Cheque:</td>
 							<td style='width:10%;'>
-								<input type='text 'id='ncheque' name='ncheque' value='123".$_POST['ncheque']." 'size='20' readonly/>
+								<input type='text 'id='ncheque' name='ncheque' value='".$_POST['ncheque']." 'size='20' readonly/>
 							</td>
 						</tr>";
 					}//cierre del if de cheques
