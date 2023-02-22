@@ -60,7 +60,6 @@
 					</td>
 					<td class='saludo1'>
 						<ol id="lista2">
-							<li class='mgbt3' onClick="location.href='hum-buscaterceros.php'">Terceros</li>
 							<li class='mgbt3' onClick="location.href='hum-bancosbuscar.php'">Bancos</li>
 							<li class='mgbt3' onClick="location.href='hum-nivelesarlbuscar.php'">Tarifas ARL</li>
 							<li class='mgbt3' onClick="location.href='hum-funcionariosbuscar.php'">Funcionarios</li>
