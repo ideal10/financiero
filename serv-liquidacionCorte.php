@@ -1079,7 +1079,10 @@
 						$fechaImpresion="$f[3]-$f[2]-$f[1]";
 						$vigencia = $f[3];
 
-						$sqlCorte = "INSERT INTO srvcortes (numero_corte, fecha_inicial, fecha_final, fecha_limite_pago, fecha_impresion, servicio, estado, fecha_corte) VALUES ('".$_POST['codigo']."', '$fechaInicial', '$fechaFinal', '$fechaLimite', '$fechaImpresion', '".$_POST['servicio']."', 'S', '$fechaCorte')";
+						$sql = "SELECT MAX(version) FROM srvcargo_fijo";
+						$row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+
+						$sqlCorte = "INSERT INTO srvcortes (numero_corte, fecha_inicial, fecha_final, fecha_limite_pago, fecha_impresion, servicio, estado, fecha_corte, version_tarifa) VALUES ('".$_POST['codigo']."', '$fechaInicial', '$fechaFinal', '$fechaLimite', '$fechaImpresion', '".$_POST['servicio']."', 'S', '$fechaCorte', $row[0])";
 						mysqli_query($linkbd,$sqlCorte);
 						
 						for($x=0; $x < count($id_cliente2); $x++)

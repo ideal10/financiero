@@ -198,7 +198,7 @@
 						</td>
 						<td ><em class='botonflecha' onClick='pdf();' >Imprimir</em></td>
 					</tr>";
-					$sqlcorte = "SELECT fecha_impresion,fecha_inicial,fecha_final,fecha_corte FROM srvcortes WHERE numero_corte = '".$_POST['idCorte']."'";
+					$sqlcorte = "SELECT fecha_impresion,fecha_inicial,fecha_final,fecha_corte,version_tarifa FROM srvcortes WHERE numero_corte = '".$_POST['idCorte']."'";
 					$rescorte = mysqli_query($linkbd,$sqlcorte);
 					$rowcorte = mysqli_fetch_row($rescorte);
 					echo "
@@ -354,29 +354,29 @@
 									$rowLectura = mysqli_fetch_row($resLectura);
 									echo "<input type='hidden' name='lecturaMedidor[$x]' id='lecturaMedidor[$x]' value='$rowLectura[0]'/>";
 									
-									$sqlpordescf = "SELECT subsidio FROM srvcargo_fijo WHERE id_estrato = '$rowusoacueducto[2]' AND id_servicio = '1'";
+									$sqlpordescf = "SELECT subsidio FROM srvcargo_fijo WHERE id_estrato = '$rowusoacueducto[2]' AND id_servicio = '1' AND version = $rowcorte[4]";
 									$respordescf = mysqli_query($linkbd,$sqlpordescf);
 									$rowpordescf = mysqli_fetch_row($respordescf);
 									echo "<input type='hidden' name='porsubacueductofijo[$x]' id='porsubacueductofijo[$x]' value='$rowpordescf[0]'/>";
 									
-									$sqlpordescc = "SELECT subsidio, costo_unidad FROM srvtarifas WHERE id_estrato = '$rowusoacueducto[2]' AND id_servicio = '1' AND subsidio <> 0";
+									$sqlpordescc = "SELECT subsidio, costo_unidad FROM srvtarifas WHERE id_estrato = '$rowusoacueducto[2]' AND id_servicio = '1' AND subsidio <> 0 AND version = $rowcorte[4]";
 									$respordescc = mysqli_query($linkbd,$sqlpordescc);
 									$rowpordescc = mysqli_fetch_row($respordescc);
 									echo "<input type='hidden' name='porsubacueducto[$x]' id='porsubacueducto[$x]' value='$rowpordescc[0]'/>";
 									echo "<input type='hidden' name='costosubacueducto[$x]' id='costosubacueducto[$x]' value='$rowpordescc[1]'/>";
 									
-									$sqlpordescf = "SELECT subsidio FROM srvcargo_fijo WHERE id_estrato = '$rowusoacueducto[2]' AND id_servicio = '2'";
+									$sqlpordescf = "SELECT subsidio FROM srvcargo_fijo WHERE id_estrato = '$rowusoacueducto[2]' AND id_servicio = '2' AND version 0 $rowcorte[4]";
 									$respordescf = mysqli_query($linkbd,$sqlpordescf);
 									$rowpordescf = mysqli_fetch_row($respordescf);
 									echo "<input type='hidden' name='porsubalcantarilladofijo[$x]' id='porsubalcantarilladofijo[$x]' value='$rowpordescf[0]'/>";
 									
-									$sqlpordescc = "SELECT subsidio, costo_unidad FROM srvtarifas WHERE id_estrato = '$rowusoacueducto[2]' AND id_servicio = '2' AND subsidio <> 0";
+									$sqlpordescc = "SELECT subsidio, costo_unidad FROM srvtarifas WHERE id_estrato = '$rowusoacueducto[2]' AND id_servicio = '2' AND subsidio <> 0 AND version = $rowcorte[4]";
 									$respordescc = mysqli_query($linkbd,$sqlpordescc);
 									$rowpordescc = mysqli_fetch_row($respordescc);
 									echo "<input type='hidden' name='porsubalcantarillado[$x]' id='porsubalcantarillado[$x]' value='$rowpordescc[0]'/>";
 									echo "<input type='hidden' name='costosubalcantarillado[$x]' id='costosubalcantarillado[$x]' value='$rowpordescc[1]'/>";
 									
-									$sqlpordesaseo = "SELECT subsidio, costo_unidad FROM srvcostos_estandar WHERE id_estrato = '$rowusoaseo[2]' AND id_servicio = '3'";
+									$sqlpordesaseo = "SELECT subsidio, costo_unidad FROM srvcostos_estandar WHERE id_estrato = '$rowusoaseo[2]' AND id_servicio = '3' AND version = $rowcorte[4]";
 									$respordesaseo = mysqli_query($linkbd,$sqlpordesaseo);
 									$rowpordesaseo = mysqli_fetch_row($respordesaseo);
 									echo "<input type='hidden' name='porsubaseo[$x]' id='porsubaseo[$x]' value='$rowpordesaseo[0]'/>";
