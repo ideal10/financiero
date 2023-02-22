@@ -2,9 +2,10 @@ var app = new Vue({
 	el: '#myapp',
 	data:{
 		loading: false,
-		codcatastral:'',
 		infobasico1:[],
-	
+		searchCodigo: {keywordCodigo: ''},
+		searchNombre: {keywordNombre: ''},
+		searchDirecc: {keywordDirecc: ''},
 	},
 	mounted:
 	function(){
@@ -12,13 +13,43 @@ var app = new Vue({
 	},
 	methods:{
 		buscarinformacion: async function(){
-			var formData = new FormData();
+			this.loading = true;
+			let keywordCodigo = this.toFormData(this.searchCodigo);
 			let dirreporte;
-			formData.append('vigencia', this.codcatastral);
 			dirreporte = 'vue/tesoreria/teso-certificadoexistencia.php?accion=buscar';
-			await axios.post(dirreporte, formData)
+			await axios.post(dirreporte, keywordCodigo)
 			.then(
-				(response)=>{console.log(response.data.datosproceso1);
+				(response)=>{
+					this.infobasico1 = response.data.datosproceso1;
+				}
+			).catch((error) => {
+				this.error = true;
+			});
+			this.loading = false;
+		},
+		buscarinformacion2: async function(){
+			this.loading = true;
+			let keywordNombre = this.toFormData(this.searchNombre);
+			let dirreporte;
+			dirreporte = 'vue/tesoreria/teso-certificadoexistencia.php?accion=buscar';
+			await axios.post(dirreporte, keywordNombre)
+			.then(
+				(response)=>{
+					this.infobasico1 = response.data.datosproceso1;
+				}
+			).catch((error) => {
+				this.error = true;
+			});
+			this.loading = false;
+		},
+		buscarinformacion3: async function(){
+			this.loading = true;
+			let keywordDirecc = this.toFormData(this.searchDirecc);
+			let dirreporte;
+			dirreporte = 'vue/tesoreria/teso-certificadoexistencia.php?accion=buscar';
+			await axios.post(dirreporte, keywordDirecc)
+			.then(
+				(response)=>{
 					this.infobasico1 = response.data.datosproceso1;
 				}
 			).catch((error) => {
@@ -34,11 +65,14 @@ var app = new Vue({
 		formatonumero: function(valor){
 			return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
 		},
-		genera_excell: function(){
-			alert();
-		},
-		direccionaComprobante: function(idCat,tipo_compro,num_compro){
-			window.open("cont-buscacomprobantes.php?idCat="+idCat+"&tipo_compro="+tipo_compro+"&num_compro="+num_compro);
+		toFormData: function(obj)
+		{
+			var form_data = new FormData();
+			for(var key in obj)
+			{
+				form_data.append(key, obj[key]);
+			}
+			return form_data;
 		},
 	},
 });

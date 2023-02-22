@@ -8,7 +8,10 @@
 		switch ($accion){
 			case 'buscar':{
 				$datosproceso1 = array();
-				$sql = "SELECT cedulacatastral, ord, tot, documento, nombrepropietario, direccion, avaluo FROM tesopredios ORDER BY cedulacatastral DESC"; 
+				$keyword1 = $_POST['keywordCodigo'];
+				$keyword2 = $_POST['keywordNombre'];
+				$keyword3 = $_POST['keywordDirecc'];
+				$sql = "SELECT cedulacatastral, ord, tot, documento, nombrepropietario, direccion, avaluo FROM tesopredios WHERE estado = 'S' AND cedulacatastral like '$keyword1%' AND nombrepropietario like '%$keyword2%' AND direccion like '%$keyword3%' ORDER BY cedulacatastral DESC"; 
 				$res = mysqli_query($linkbd,$sql);
 				while($row = mysqli_fetch_row($res)){
 					$datos = array();

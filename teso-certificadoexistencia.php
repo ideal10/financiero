@@ -77,9 +77,15 @@
 						<td class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</td>
 					</tr>
 					<tr>
-						<td class="textonew01" style="width:3cm;">:&middot; Código Catastral:</td>
-						<td style="width:10%;"><input type="text" v-model="codcatastral" style="width:100%" onKeyPress="return solonumeros(event)"></td>
-						
+						<td class="tamano01" style="width:3cm;">:&middot; Código Catastral:</td>
+						<td style="width:17%;"><input type="text" style="width:100%" onKeyPress="return solonumeros(event)" v-model="searchCodigo.keywordCodigo" v-on:keyup="buscarinformacion"></td>
+
+						<td class="tamano01" style="width:3cm;">:&middot; Nombre:</td>
+						<td style="width:17%;"><input type="text" style="width:100%" v-model="searchNombre.keywordNombre" v-on:keyup="buscarinformacion2"></td>
+
+						<td class="tamano01" style="width:3cm;">:&middot; Direcci&oacute;n:</td>
+						<td style="width:17%;"><input type="text" style="width:100%" v-model="searchDirecc.keywordDirecc" v-on:keyup="buscarinformacion3"></td>
+
 						<td colspan="2" style="padding-bottom:0px"><em class="botonflechaverde" v-on:Click="iniciabuscar();">Buscar</em></td>
 						<td></td>
 					</tr>
