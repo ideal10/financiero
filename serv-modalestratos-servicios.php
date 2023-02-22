@@ -36,42 +36,21 @@
 		<form name="form2" method="post">
 			<table class="inicio ancho" style="width:99.5%">
 				<tr>
-					<td class="titulos" colspan="3">Estratos - Servicios Publicos</td>
+					<td class="titulos" colspan="3">Clases de uso - Servicios Publicos</td>
 					<td class="cerrar" style="width:7%" onClick="parent.despliegamodal('hidden');">Cerrar</td>
-				</tr>
-				
-				<tr>
-					<td class="tamano01" style='width:3cm;'>Código o Nombre:</td>
-					<td>
-						<input type="search" name="codnom" id="codnom" value="<?php echo @$_POST['codnom'];?>" style='width:100%;'/>
-					</td>
-
-					<td style="padding-bottom:0px;height:35px;"><em class="botonflecha" onClick="document.form2.submit();">Buscar</em></td>
 				</tr>
 			</table>
 
 			<div class="subpantalla" style="height:82%; width:99.2%; overflow-x:hidden;">
-				<table class='inicio' align='center' width='99%'>
-					<tr>
-						<td colspan='4' class='titulos'>Resultados Busqueda: </td>
-					</tr>
-					
-					<tr>
-						<td colspan='4'>Estratos Encontrados: <?php echo $encontrados; ?></td>
-					</tr>
-
+				<table class='inicio' align='center' width='99%'>			
 					<tr class='titulos2' style='text-align:center;'>
 						<td style="width: 10%;">Código</td>
-						<td>Nombre Estrato</td>
-						<td>Tipo de uso</td>
-						<td>Zona de uso</td>
+						<td>Clase de uso</td>
+						<td style="width: 5%">Estado</td>
 					</tr>
 
 					<?php
-						$crit1="";
-						if (@$_POST['codnom']!=""){$crit1 = "WHERE CONCAT_WS(' ', ES.id, ES.descripcion) LIKE '%$_POST[codnom]%'";}
-
-						$sqlEstrato = "SELECT ES.id, ES.descripcion, TU.nombre, UZ.nombre FROM srvestratos AS ES INNER JOIN srvtipo_uso AS TU ON ES.tipo = TU.id INNER JOIN srvusozona AS UZ ON ES.uso = UZ.id $crit1 ORDER BY ES.id";
+						$sqlEstrato = "SELECT * FROM srv_clases WHERE estado = 'S'";
 						$resEstrato = mysqli_query($linkbd,$sqlEstrato);
 						$encontrados = mysqli_num_rows($resEstrato);
 
@@ -86,7 +65,6 @@
 								<td><?php echo $rowEstrato[0] ?></td>
 								<td><?php echo $rowEstrato[1] ?></td>
 								<td><?php echo $rowEstrato[2] ?></td>
-								<td><?php echo $rowEstrato[3] ?></td>
 							</tr>
 					<?php
 							$aux=$iter;
