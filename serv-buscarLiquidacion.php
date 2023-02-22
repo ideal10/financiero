@@ -37,7 +37,6 @@
 
             function limbusquedas1()
             {
-                var corte = document.getElementById('corte').value;
 				var numeroFacturas = document.getElementById('numtop').value;
 				
 				if (numeroFacturas == '') {
@@ -155,7 +154,7 @@
 				<img src="imagenes/loading.gif" style=" width: 80px; height: 80px"/>
 			</div>
 
-			<div class="subpantallac5" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
+			<div class="subpantallac5" style="height:66%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
 			<?php
 				if($_POST['bandera'] == 1)
                 {
@@ -184,7 +183,7 @@
                         }
                     }
 
-                    $sqlr = "SELECT D.id, D.id_cliente, D.id_corte, D.numero_facturacion, D.estado_pago, C.id_tercero, C.cod_usuario, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit FROM srvcortes_detalle AS D INNER JOIN srvclientes AS C ON D.id_cliente = C.id INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero WHERE D.id_corte != '' AND D.estado_pago <> 'N' $crit1 ORDER BY numero_facturacion DESC $cond2";
+                    $sqlr = "SELECT D.id, D.id_cliente, D.id_corte, D.numero_facturacion, D.estado_pago, C.id_tercero, C.cod_usuario, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit FROM srvcortes_detalle AS D INNER JOIN srvclientes AS C ON D.id_cliente = C.id INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero WHERE D.id_corte != '' AND D.estado_pago <> 'N' $crit1 ORDER BY numero_facturacion DESC";
                     $resp = mysqli_query($linkbd,$sqlr);
                     $_POST['numtop'] = mysqli_num_rows($resp);
                     $nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
