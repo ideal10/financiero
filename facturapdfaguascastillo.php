@@ -851,13 +851,15 @@
 			$pdf->Cell(55,0,'CLASIFICACIÓN DEL PREDIO','LR',1,'L',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', '', 7);
 			$pdf->Cell(11,0,'Uso:','L',0,'L',false,0,0,false,'T','C');
-			$pdf->Cell(24,0,$usosuelo,'',0,'L',false,0,0,false,'T','C');
-			$pdf->Cell(10,0,'Estado:','',0,'L',false,0,0,false,'T','C');
-			$pdf->Cell(10,0,$estadocliente,'R',1,'L',false,0,0,false,'T','C');
+			$pdf->SetFont('helvetica', '', 6);
+			$pdf->Cell(44,0,$usosuelo,'R',1,'L',false,0,0,false,'T','C');
+			$pdf->SetFont('helvetica', '', 7);
 			$pdf->Cell(11,0,'Estrato:','L',0,'L',false,0,0,false,'T','C');
 			$pdf->Cell(44,0,$estrato,'R',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(11,0,'Ruta:','L',0,'L',false,0,0,false,'T','C');
 			$pdf->Cell(44,0,$codruta,'R',1,'L',false,0,0,false,'T','C');
+			$pdf->Cell(11,0,'Estado:','L',0,'L',false,0,0,false,'T','C');
+			$pdf->Cell(44,0,$estadocliente,'R',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(55,0,'','LR',1,'L',false,0,0,false,'T','C');
 
 			$pdf->SetFont('helvetica', 'B', 8);

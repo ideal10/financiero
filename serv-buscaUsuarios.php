@@ -202,7 +202,7 @@
 
 				$con = 1;
             ?>
-                <div class="subpantalla" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden">
+                <div class="subpantalla" style="height:66%; width:99.6%; margin-top:0px; overflow-x:hidden">
 					<table class='inicio'>
 						<tr>
 							<td colspan='10' class='titulos'>.: Resultados Busqueda: <label style='float:right;'><img src='imagenes/sema_verdeON.jpg' style='width:16px'/> Usuario activo &nbsp;&nbsp;&nbsp;<img src='imagenes/sema_rojoON.jpg' style='width:16px'/> Usuario desactivado&nbsp;&nbsp;&nbsp;</label></td>

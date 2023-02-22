@@ -327,34 +327,6 @@
 					}
 
 					$x = 0;
-
-					$sqlCortesDet = "SELECT id_corte, numero_facturacion FROM srvcortes_detalle WHERE id_cliente = $_POST[id_cliente]";
-					$resCortesDet = mysqli_query($linkbd, $sqlCortesDet);
-					while($rowCortesDet = mysqli_fetch_row($resCortesDet))
-					{
-						echo"
-							<input type='hidden' name='corteLiquidado[]' value='".$_POST['corteLiquidado'][$x]."'>
-							<input type='hidden' name='numeroFactura[]' value='".$_POST['numeroFactura'][$x]."'>
-							<input type='hidden' name='periodoLiquidado[]' value='".$_POST['periodoLiquidado'][$x]."'>
-							<input type='hidden' name='valorFacturas[]' value='".$_POST['valorFacturas'][$x]."'>
-						";
-
-						$sql = "SET lc_time_names = 'es_ES'";
-                        mysqli_query($linkbd,$sql);
-						$sqlPeriodoLiquidado = "SELECT UPPER(MONTHNAME(fecha_inicial)), UPPER(MONTHNAME(fecha_final)), YEAR(fecha_inicial), YEAR(fecha_final) FROM srvcortes WHERE numero_corte = $rowCortesDet[0]";
-						$rowPeriodoLiquidado = mysqli_fetch_row(mysqli_query($linkbd, $sqlPeriodoLiquidado));
-
-						if($rowCortesDet[0] != ''){$_POST['corteLiquidado'][$x] = $rowCortesDet[0];}
-						else{$_POST['corteLiquidado'][$x] = '';}
-
-						if($rowCortesDet[1] != ''){$_POST['numeroFactura'][$x] = $rowCortesDet[1];}
-						else{$_POST['numeroFactura'][$x] = '';}
-
-						if($rowPeriodoLiquidado[0] != ''){$_POST['periodoLiquidado'][$x] = $rowPeriodoLiquidado[0]. " " .$rowPeriodoLiquidado[2]. " - " .$rowPeriodoLiquidado[1]. " " .$rowPeriodoLiquidado[3];}
-						else{$_POST['periodoLiquidado'][$x] = '';}
-
-						$x++;
-					}
 				}
 				
             ?>
@@ -369,7 +341,7 @@
 					<tr>
 						<td class="tamano01" style='width:4cm;'>C&oacute;digo de Usuario:</td>
 						<td>
-							<input type="search" name="busqueda_cliente" id="busqueda_cliente" value="<?php echo @$_POST['busqueda_cliente'];?>" style='width:100%;height:30px;' onkeydown = "if (event.keyCode == 13){cambioUsuario()}";/>
+							<input type="search" name="busqueda_cliente" id="busqueda_cliente" value="<?php echo @$_POST['busqueda_cliente'];?>" style='width:100%;' onkeydown = "if (event.keyCode == 13){cambioUsuario()}";/>
 						</td>
 
 						<td style="padding-bottom:0px">
@@ -378,8 +350,8 @@
 					</tr> 
 				</table>
 
-				<div class="subpantalla" style="height:68%; width:49%; overflow:hidden; float:left;">
-					<table class="inicio grande">
+				<div class="subpantalla" style="height:67%; width:49%; overflow:hidden; float:left;">
+					<table class="inicio">
 						<tr>
 							<td class="titulos" colspan="4">.: Editar Usuario</td>
 						</tr>
@@ -482,14 +454,14 @@
 					</table>
 				</div>	
 
-				<div class="subpantalla" style="height:30%; width:50%; overflow:hidden; float:left;">
+				<div class="subpantalla" style="height:35%; width:50%; overflow:hidden; float:left;">
 					<div class="tabscontra" style="height: 100%; width:100%; float:left;">
 						<div class="tab">
 							<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?>/>
 							<label for="tab-1">Asignación Servicios</label>
 
 							<div class="content" style="overflow:hidden">
-								<table class="inicio grande" style="width:99%;">
+								<table class="inicio" style="width:99%;">
 									<tr>
 										<td class="titulos" colspan="9">.: Servicios Usuario</td>
 									</tr>
@@ -497,7 +469,7 @@
 									<tr class="titulos2" style='text-align:center;'>
 										<td style="width: 5%;">Código Servicio</td>
 										<td style="width: 20%;">Nombre Servicio</td>
-										<td style="width: 10%">Estrato</td>
+										<td style="width: 10%">Clase de uso</td>
 										<td style="width: 10%">Cargo Fijo</td>
 										<td style="width: 10%">Consumo</td>
 										<td style="width: 10%">Tarifa Medidor</td>
@@ -581,7 +553,7 @@
 							<label for="tab-2">Historico Lecturas</label>
 
 							<div class="content" style="overflow:hidden">
-								<table class="inicio grande" style="width:99%;">
+								<table class="inicio" style="width:99%;">
 									<tr>
 										<td class="titulos" colspan="6">.: Lecturas Usuario</td>
 									</tr>
@@ -612,15 +584,15 @@
 									<?php
 											echo "
 												<td>
-													<input type='text' name='lecturaAnt[]' value='".$_POST['lecturaAnt'][$x]."' style='text-align:center;'>
+													<input type='text' name='lecturaAnt[]' value='".$_POST['lecturaAnt'][$x]."' style='text-align:center;' readonly>
 												</td>
 
 												<td>
-													<input type='text' name='lecturaAct[]' value='".$_POST['lecturaAct'][$x]."' style='text-align:center;' onblur='cambioConsumo($x);'>
+													<input type='text' name='lecturaAct[]' value='".$_POST['lecturaAct'][$x]."' style='text-align:center;' onblur='cambioConsumo($x);' readonly>
 												</td>
 
 												<td>
-													<input type='text' name='consumoAct[]' value='".$_POST['consumoAct'][$x]."' style='text-align:center;'>
+													<input type='text' name='consumoAct[]' value='".$_POST['consumoAct'][$x]."' style='text-align:center;' readonly>
 												</td>
 											</tr>";
 
@@ -637,41 +609,7 @@
 					</div>
 				</div>
 
-				<div class="subpantalla" style="width: 50%; height: 37%; overflow:hidden; float:left;">
-					<table class="inicio">
-						<tr>
-							<td colspan='7' class='titulos'>.: Facturas liquidadas:</td>
-						</tr>
-						
-						<tr class="titulos2" style="text-align: center;">
-							<td style='width:5%;'>Corte Liquidado</td>
-							<td style='width:5%;'>Numero de Factura</td>
-							<td>Periodo Facturado</td>
-							<td>Valor Factura</td>
-							<td>Estado Pago</td>
-							<td>Visualizar</td>
-						</tr>
-
-						<?php
-							$iter = 'saludo1a';
-							$iter2 = 'saludo2';
-								
-							for ($i=0; $i < count($_POST['numeroFactura']); $i++) 
-							{ 
-						?>
-								<tr class="<?php echo $iter ?>" style="text-align: center;">
-									<td><?php echo $_POST['corteLiquidado'][$x] ?></td>
-									<td><?php echo $_POST['numeroFactura'][$x] ?></td>
-									<td><?php echo $_POST['periodoLiquidado'][$x] ?></td>
-								</tr>
-						<?php
-								$aux = $iter;
-								$iter = $iter2;
-								$iter2 = $aux;
-							}
-						?>
-					</table>
-				</div>
+				
 			</div>	
 			<?php
 				if($_POST['cambio'] == '2')

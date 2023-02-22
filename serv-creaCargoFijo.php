@@ -1,10 +1,11 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
 	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -13,7 +14,8 @@
 	<head>
 		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
+		<title>:: IDEAL 10 - Servicios Públicos</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -204,51 +206,14 @@
 					<td>
 						<input type="text" name="id_estrato" id="id_estrato" class="colordobleclik" value="<?php echo $_POST['id_estrato'] ?>" style="height: 30px; width:98%; text-align:center;" ondblclick="despliegamodal2('visible', 'estrato')" readonly>
 					</td>
-					<td colspan="5">
+					<td>
 						<input type="text" name="nombreEstrato" id="nombreEstrato" value="<?php echo $_POST['nombreEstrato'] ?>" style="height: 30px; width:100%; text-align:center;" readonly>
 					</td>
-				</tr>
 
-				<tr>
 					<td class="tamano01" style="width:3cm;">Valor Fijo:</td>
 
 					<td style="width:15%;">
 						<input type="text" name="valuni" id="valuni" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['valuni'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/>
-					</td>
-					
-					<td class="tamano01" style="width: 3cm; text-align:center;">Vigencia:</td>
-
-					<td style="width: 15%;">
-						<select name="vigencia" id="vigencia" style="width: 98% !important;" class="centrarSelect">
-                            <option class="aumentarTamaño" value="-1">SELECCIONE VIGENCIA</option>
-							<?php
-                                for($y = 0; $y < 10; $y++)
-                                {
-                                    $anini = date('Y');
-                                    $anfin = $anini - $y;
-
-                                    if($anfin == $_POST['vigencia'])
-                                    {
-                                        echo "<option class='aumentarTamaño' value='$anfin' SELECTED>$anfin</option>";}
-                                    else 
-                                    {
-                                        echo "<option class='aumentarTamaño' value='$anfin'>$anfin</option>";
-                                    }
-                                }
-							?>
-						</select>
-					</td>
-				
-					<td class="tamano01" style="width:3cm; text-align:center;">Estado:</td>
-					
-					<td>
-						<div class="onoffswitch">
-							<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@ $_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
-							<label class="onoffswitch-label" for="myonoffswitch">
-								<span class="onoffswitch-inner"></span>
-								<span class="onoffswitch-switch"></span>
-							</label> 
-						</div>
 					</td>
 				</tr>
 			</table>
@@ -258,18 +223,9 @@
 			<?php 
 				if(@$_POST['oculto'] == "2")
 				{
-					if(@$_POST['onoffswitch'] != 'S')
-					{
-						$valest='N';
-					}
-					else 
-					{
-						$valest='S';
-					}
-
 					$_POST['codban'] = selconsecutivo('srvcargo_fijo','id');
 
-					$sqlr="INSERT INTO srvcargo_fijo (id,id_servicio,id_estrato,costo_unidad,estado,vigencia) VALUES ('".$_POST['codban']."','".$_POST['codser']."','".$_POST['id_estrato']."','".$_POST['valuni']."','$valest','$_POST[vigencia]')";
+					$sqlr="INSERT INTO srvcargo_fijo (id,id_servicio,id_estrato,costo_unidad) VALUES ('".$_POST['codban']."','".$_POST['codser']."','".$_POST['id_estrato']."','".$_POST['valuni']."','S')";
 					if (mysqli_query($linkbd,$sqlr))
 					{
 						echo "<script>despliegamodalm('visible','1','Se ha almacenado con exito');</script>";
