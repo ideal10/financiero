@@ -644,7 +644,7 @@
 					('$idfuncionario','TPRESUPUESTOOTROS','".$_POST['tpresupuestoOP']."','45','$fechaini','0000-00-00','S')"; 
 					if (!mysqli_query($linkbd,$sqlr))
 					{
-						$e = mysqli_error(mysqli_query($linkbd,$sqlr));
+						$e = mysqli_error($linkbd);
 						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
 					}
 					else {echo "<script>despliegamodalm('visible','1','Se ha almacenado el funcionario con éxito');</script>";}
