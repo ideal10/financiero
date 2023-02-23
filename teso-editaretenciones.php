@@ -876,104 +876,90 @@
 						$sumaTotal='100';
 						$sumaT='100';
 					}
-					if ($sumaTotal=='100')
-					{
-						$nr="1";
-						$errores = 0;
-						if($_POST['tiporet']=='D'){
-							$siparticipacion = $_POST['rec_participa'];
-						}else{
-							$siparticipacion = "";
-						}
-						$sqlr = "UPDATE tesoretenciones set codigo = '".$_POST['codigo']."', nombre = '".$_POST['nombre']."', tipo = '".$_POST['tipo']."', estado = 'S', retencion = '".$_POST['retencion']."', terceros = '".$_POST['terceros']."', iva = '".$_POST['iva']."',destino = '".$_POST['tiporet']."', nomina = '".$_POST['nomina']."', participacion = '$siparticipacion' WHERE id = '".$_POST['ids']."'";
-						if (!mysqli_query($linkbd,$sqlr)){
-							echo"
-							<script>
-								Swal.fire({
-									icon: 'error',
-									title: 'Error!',
-									text: 'No se pudo almacenar la información en la tabla principal:',
-									confirmButtonText: 'Continuar',
-									confirmButtonColor: '#FF121A',
-									timer: 2500
-								});
-							</script";
-						}else{
-							$sq="SELECT max(cod_presu) FROM tesoretenciones_det";
-							$rs=mysqli_query($linkbd,$sq);
-							$rw=mysqli_fetch_row($rs);
-							//**** simple
-							if($_POST['tipo']=='S'){
-								$rw[0]+=1;
-								$sqlr="delete from tesoretenciones_det where tesoretenciones_det.codigo='$_POST[ids]'"; 
-								mysqli_query($linkbd,$sqlr);
-								$sqlr="delete from tesoretenciones_det_presu where tesoretenciones_det_presu.codigo='$_POST[ids]' and vigencia='$vigusu'";
-								mysqli_query($linkbd,$sqlr);
-								$sqlr="INSERT INTO tesoretenciones_det (codigo,cod_presu,conceptocausa,conceptoingreso,modulo,tipoconce,porcentaje,estado,conceptosgr)VALUES ('$_POST[ids]','$rw[0]','".$_POST['conceptocausa']."','".$_POST['conceptoingreso']."','4','RE-RI','100','S','".$_POST['conceptosgr']."')";
-								if (!mysqli_query($linkbd,$sqlr)){
-									$errores++;
-								}
-								$id = mysqli_insert_id($linkbd);
-								if($_POST['cuentap']!=""){
-									$sqlr="INSERT INTO tesoretenciones_det_presu (id_retencion,codigo,cod_presu,cuentapres,vigencia)VALUES ('$id','$_POST[ids]','$rw[0]','".$_POST['cuentap']."','$vigusu')";
-									if (!mysqli_query($linkbd,$sqlr)){
-										$errores++;
-									}
-								}
-							}
-							//****COMPUESTO	
-							if($_POST['tipo']=='C'){
-								$sqlr="delete from tesoretenciones_det where tesoretenciones_det.codigo='$_POST[ids]'";
-								if (!mysqli_query($linkbd,$sqlr)){
-									$errores++;
-								}
-								$sqlr="delete from tesoretenciones_det_presu where tesoretenciones_det_presu.codigo='$_POST[ids]' and vigencia='$vigusu'";
-								if (!mysqli_query($linkbd,$sqlr)){
-									$errores++;
-								}else{
-									for($x=0;$x<count($_POST['dconceptocausa']);$x++)
-									{
-										$rw[0]+=1;
-										$sqlr = "INSERT INTO tesoretenciones_det (codigo,cod_presu,conceptocausa,conceptoingreso,modulo,tipoconce,porcentaje,estado,conceptosgr,destino)VALUES ('$_POST[ids]','$rw[0]','".$_POST['dconceptocausa'][$x]."','".$_POST['dconceptoingreso'][$x]."','4','RE-RI','".$_POST['dvalores'][$x]."','S','".$_POST['dconceptosgr'][$x]."','".$_POST['destinoRetencion'][$x]."')";
-										if (!mysqli_query($linkbd,$sqlr)){
-											$errores++;
-										}
-										$id = mysqli_insert_id($linkbd);
-										if($_POST['dcuentasp'][$x]!=""){
-											$sqlr = "INSERT INTO tesoretenciones_det_presu (id_retencion,codigo,cod_presu,cuentapres,vigencia)VALUES ('$id','$_POST[ids]','$rw[0]','".$_POST['dcuentasp'][$x]."','$vigusu')";
-											if (!mysqli_query($linkbd,$sqlr)){
-												$errores++;
-											}
-										}
-									}//***** fin del for	
-								}
-							}
-							if ($errores == 1){
-								$desupdate = "Se actualizo la información de la retención con un error";
-							}else{
-								$desupdate = "Se actualizo la información de la retención con $errores errores";
-							}
-							echo"
-							<script>
-								Swal.fire({
-									icon: 'success',
-									title: '$desupdate',
-									confirmButtonText: 'Continuar',
-									confirmButtonColor: '#FF121A',
-									timer: 3000
-								});
-							</script>";
-						}
+					
+					$nr="1";
+					$errores = 0;
+					if($_POST['tiporet']=='D'){
+						$siparticipacion = $_POST['rec_participa'];
 					}else{
-						echo "
+						$siparticipacion = "";
+					}
+					$sqlr = "UPDATE tesoretenciones set codigo = '".$_POST['codigo']."', nombre = '".$_POST['nombre']."', tipo = '".$_POST['tipo']."', estado = 'S', retencion = '".$_POST['retencion']."', terceros = '".$_POST['terceros']."', iva = '".$_POST['iva']."',destino = '".$_POST['tiporet']."', nomina = '".$_POST['nomina']."', participacion = '$siparticipacion' WHERE id = '".$_POST['ids']."'";
+					if (!mysqli_query($linkbd,$sqlr)){
+						echo"
 						<script>
 							Swal.fire({
 								icon: 'error',
 								title: 'Error!',
-								text: 'No cumple con la division de la retencion',
+								text: 'No se pudo almacenar la información en la tabla principal:',
 								confirmButtonText: 'Continuar',
 								confirmButtonColor: '#FF121A',
 								timer: 2500
+							});
+						</script";
+					}else{
+						$sq="SELECT max(cod_presu) FROM tesoretenciones_det";
+						$rs=mysqli_query($linkbd,$sq);
+						$rw=mysqli_fetch_row($rs);
+						//**** simple
+						if($_POST['tipo']=='S'){
+							$rw[0]+=1;
+							$sqlr="delete from tesoretenciones_det where tesoretenciones_det.codigo='$_POST[ids]'"; 
+							mysqli_query($linkbd,$sqlr);
+							$sqlr="delete from tesoretenciones_det_presu where tesoretenciones_det_presu.codigo='$_POST[ids]' and vigencia='$vigusu'";
+							mysqli_query($linkbd,$sqlr);
+							$sqlr="INSERT INTO tesoretenciones_det (codigo,cod_presu,conceptocausa,conceptoingreso,modulo,tipoconce,porcentaje,estado,conceptosgr)VALUES ('$_POST[ids]','$rw[0]','".$_POST['conceptocausa']."','".$_POST['conceptoingreso']."','4','RE-RI','100','S','".$_POST['conceptosgr']."')";
+							if (!mysqli_query($linkbd,$sqlr)){
+								$errores++;
+							}
+							$id = mysqli_insert_id($linkbd);
+							if($_POST['cuentap']!=""){
+								$sqlr="INSERT INTO tesoretenciones_det_presu (id_retencion,codigo,cod_presu,cuentapres,vigencia)VALUES ('$id','$_POST[ids]','$rw[0]','".$_POST['cuentap']."','$vigusu')";
+								if (!mysqli_query($linkbd,$sqlr)){
+									$errores++;
+								}
+							}
+						}
+						//****COMPUESTO	
+						if($_POST['tipo']=='C'){
+							$sqlr="delete from tesoretenciones_det where tesoretenciones_det.codigo='$_POST[ids]'";
+							if (!mysqli_query($linkbd,$sqlr)){
+								$errores++;
+							}
+							$sqlr="delete from tesoretenciones_det_presu where tesoretenciones_det_presu.codigo='$_POST[ids]' and vigencia='$vigusu'";
+							if (!mysqli_query($linkbd,$sqlr)){
+								$errores++;
+							}else{
+								for($x=0;$x<count($_POST['dconceptocausa']);$x++)
+								{
+									$rw[0]+=1;
+									$sqlr = "INSERT INTO tesoretenciones_det (codigo,cod_presu,conceptocausa,conceptoingreso,modulo,tipoconce,porcentaje,estado,conceptosgr,destino)VALUES ('$_POST[ids]','$rw[0]','".$_POST['dconceptocausa'][$x]."','".$_POST['dconceptoingreso'][$x]."','4','RE-RI','".$_POST['dvalores'][$x]."','S','".$_POST['dconceptosgr'][$x]."','".$_POST['destinoRetencion'][$x]."')";
+									if (!mysqli_query($linkbd,$sqlr)){
+										$errores++;
+									}
+									$id = mysqli_insert_id($linkbd);
+									if($_POST['dcuentasp'][$x]!=""){
+										$sqlr = "INSERT INTO tesoretenciones_det_presu (id_retencion,codigo,cod_presu,cuentapres,vigencia)VALUES ('$id','$_POST[ids]','$rw[0]','".$_POST['dcuentasp'][$x]."','$vigusu')";
+										if (!mysqli_query($linkbd,$sqlr)){
+											$errores++;
+										}
+									}
+								}//***** fin del for	
+							}
+						}
+						if ($errores == 1){
+							$desupdate = "Se actualizo la información de la retención con un error";
+						}else{
+							$desupdate = "Se actualizo la información de la retención con $errores errores";
+						}
+						echo"
+						<script>
+							Swal.fire({
+								icon: 'success',
+								title: '$desupdate',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 3000
 							});
 						</script>";
 					}
