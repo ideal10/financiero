@@ -1,9 +1,9 @@
 <?php 
 	//ini_set('max_execution_time',3600);
-	require"comun.inc"; 
-	$linkbd=conectar_bd();	
+	require "comun.inc"; 
+	$linkbd=conectar_v7();	
 	$sql="SELECT * FROM acticrearact_det";
-	$res=mysql_query($sql,$linkbd);
+	$res=mysqli_query($linkbd,$sql);
 
 	if($res > 0){
 		$delimiter = ",";
@@ -14,11 +14,11 @@
 		$fields = array('Fecha Adquisición O Baja', 'Concepto', 'Codigo Contable', 'Detalle', 'Valor');
 		fputcsv($f, $fields, $delimiter,"\t\n\r");
 		
-		while($row=mysql_fetch_row($res)){
+		while($row=mysqli_fetch_row($res)){
 			$rest = substr($row[1],0,-4);
 			$sql1="SELECT cuenta_activo FROM acti_activos_det WHERE tipo=$rest";
-			$res1=mysql_query($sql1,$linkbd);
-			$row1=mysql_fetch_row($res1);
+			$res1=mysqli_query($linkbd,$sql1);
+			$row1=mysqli_fetch_row($res1);
 			
 			$detalle = $row[2];
 			$detalle = trim($detalle, ",;\t\n\r\x0B\0");
