@@ -78,13 +78,13 @@
 					</tr>
 					<tr>
 						<td class="tamano01" style="width:3cm;">:&middot; Código Catastral:</td>
-						<td style="width:17%;"><input type="text" style="width:100%" onKeyPress="return solonumeros(event)" v-model="searchCodigo.keywordCodigo" v-on:keyup="buscarinformacion"></td>
+						<td style="width:17%;"><input type="text" style="width:100%" onKeyPress="return solonumeros(event)" v-model="searchCodigo"></td>
 
 						<td class="tamano01" style="width:3cm;">:&middot; Nombre:</td>
-						<td style="width:17%;"><input type="text" style="width:100%" v-model="searchNombre.keywordNombre" v-on:keyup="buscarinformacion2"></td>
+						<td style="width:17%;"><input type="text" style="width:100%" v-model="searchNombre"></td>
 
 						<td class="tamano01" style="width:3cm;">:&middot; Direcci&oacute;n:</td>
-						<td style="width:17%;"><input type="text" style="width:100%" v-model="searchDirecc.keywordDirecc" v-on:keyup="buscarinformacion3"></td>
+						<td style="width:17%;"><input type="text" style="width:100%" v-model="searchDirecc"></td>
 
 						<td colspan="2" style="padding-bottom:0px"><em class="botonflechaverde" v-on:Click="iniciabuscar();">Buscar</em></td>
 						<td></td>
