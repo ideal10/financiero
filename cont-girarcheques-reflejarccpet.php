@@ -703,7 +703,7 @@
 							$gddesvalores=array();	
 							$cr=0;
 							$sqlr="select *from tesoordenpago_retenciones where id_orden=$_POST[orden] and estado='S'";
-							$resd=mysqli_query($linkbd_V7,$sqlr);echo $sqlr;
+							$resd=mysqli_query($linkbd_V7,$sqlr);
 							while($rowd=mysqli_fetch_row($resd)){	
 								$sqlr2="SELECT *from tesoretenciones where id=".$rowd[0];	 
 								$resd2=mysqli_query($linkbd_V7,$sqlr2);
