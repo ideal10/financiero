@@ -7,7 +7,7 @@
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -15,7 +15,9 @@
 	<head>
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=9">
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
@@ -106,7 +108,14 @@
 			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-funcionarios.php'" class="mgbt"><img src="imagenes/guardad.png" class="mgbt1"><img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-funcionariosbuscar.php'" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src='imagenes/iratras.png' title="Atr&aacute;s" onClick="location.href='hum-menunomina.php'" class="mgbt"></td>
+				<td colspan="3" class="cinta">
+					<img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-funcionarios.php'" class="mgbt">
+					<img src="imagenes/guardad.png" class="mgbt1">
+					<img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-funcionariosbuscar.php'" class="mgbt">
+					<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt">
+					<img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt">
+					<img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt">
+					<img src='imagenes/iratras.png' title="Atr&aacute;s" onClick="location.href='hum-menunomina.php'" class="mgbt"></td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -137,12 +146,20 @@
 			?>
 			<table class="inicio">
 				<tr>
-					<td class="titulos" colspan="3">.: Buscar funcionario</td>
+					<td class="titulos" colspan="5">.: Buscar funcionario</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
 					<td class='tamano01' style="width:3cm">Funcionario:</td>
 					<td style="width:30%"><input type="search" name="numero" id="numero" value="<?php echo $_POST['numero'];?>" style="width:100%"/></td>
+					<td class="tamano01" style="width:3cm">.: Estado:</td>
+					<td style="width:10%">
+						<select name="estadofun" id="estadofun" style="width:100%;">
+							<option value="" <?php if($_POST['estadofun'] == ''){echo"SELECTED";}?>>Todos</option>
+							<option value="S" <?php if($_POST['estadofun'] == 'S'){echo"SELECTED";}?>>Activos</option>
+							<option value="N" <?php if($_POST['estadofun'] == 'N'){echo"SELECTED";}?>>Retirados</option>
+						</select>
+					</td>
 					<td style="padding-bottom:0px;"><em class="botonflecha" onClick="document.form2.submit();">Buscar</em></td>
 					<td></td>
 				</tr>
@@ -154,15 +171,22 @@
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
 			<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;" id="divdet">
 				<?php
-					if ($_POST['numero'] != "")
-					{$crit1 = " AND (SELECT T2.codfun FROM hum_funcionarios T2 WHERE T2.descripcion  LIKE  '%".$_POST['numero']."%' AND T2.estado='S' AND T2.codfun=T1.codfun AND (T2.item='NOMTERCERO' OR T2.item='DOCTERCERO'))  ";}
-					else {$crit1 = "";}
+					if ($_POST['numero'] != ""){
+						$crit1 = " AND (SELECT T2.codfun FROM hum_funcionarios T2 WHERE T2.descripcion  LIKE  '%".$_POST['numero']."%' AND T2.estado='S' AND T2.codfun=T1.codfun AND (T2.item='NOMTERCERO' OR T2.item='DOCTERCERO'))  ";
+					}else {
+						$crit1 = "";
+					}
+					if($_POST['estadofun'] != ''){
+						$crit2 = " AND (SELECT T2.codfun FROM hum_funcionarios T2 WHERE T2.descripcion = '".$_POST['estadofun']."' AND T2.estado = 'S' AND T2.codfun = T1.codfun AND T2.item='ESTGEN')";
+					}else{
+						$crit2 = '';
+					}
 					$sqlr = "
 					SELECT T1.codfun, 
 					GROUP_CONCAT(T1.item ORDER BY CONVERT(T1.valor, SIGNED INTEGER) SEPARATOR '<->'), 
 					GROUP_CONCAT(T1.descripcion ORDER BY CONVERT(T1.codrad, SIGNED INTEGER) SEPARATOR '<->')
 					FROM hum_funcionarios T1
-					WHERE (T1.item = 'NOMCARGO' OR T1.item = 'VALESCALA' OR T1.item = 'DOCTERCERO' OR T1.item = 'NOMTERCERO' OR T1.item = 'ESTGEN' OR T1.item = 'NOMCC') AND T1.estado='S' $crit1
+					WHERE (T1.item = 'NOMCARGO' OR T1.item = 'VALESCALA' OR T1.item = 'DOCTERCERO' OR T1.item = 'NOMTERCERO' OR T1.item = 'ESTGEN' OR T1.item = 'NOMCC') AND T1.estado = 'S' $crit1 $crit2
 					GROUP BY T1.codfun
 					ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)";
 					$resp = mysqli_query($linkbd,$sqlr);
@@ -174,7 +198,7 @@
 					SELECT T1.codfun, 
 					GROUP_CONCAT(T1.descripcion ORDER BY CONVERT(T1.valor, SIGNED INTEGER) SEPARATOR '<->')
 					FROM hum_funcionarios T1
-					WHERE (T1.item = 'NOMCARGO' OR T1.item = 'VALESCALA' OR T1.item = 'DOCTERCERO' OR T1.item = 'NOMTERCERO' OR T1.item = 'ESTGEN' OR T1.item = 'NOMCC') AND T1.estado='S' $crit1 
+					WHERE (T1.item = 'NOMCARGO' OR T1.item = 'VALESCALA' OR T1.item = 'DOCTERCERO' OR T1.item = 'NOMTERCERO' OR T1.item = 'ESTGEN' OR T1.item = 'NOMCC') AND T1.estado='S' $crit1 $crit2
 					GROUP BY T1.codfun
 					ORDER BY CONVERT(T1.codfun, SIGNED INTEGER) DESC $cond2";
 					$resp = mysqli_query($linkbd,$sqlr);
@@ -204,7 +228,7 @@
 					echo "
 					<table class='inicio' align='center' >
 						<tr>
-							<td colspan='10' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='11' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 									<option value='10'"; if ($_POST['renumres'] == '10'){echo 'selected';} echo ">10</option>
@@ -216,8 +240,9 @@
 								</select>
 							</td>
 						</tr>
-						<tr><td colspan='11'>Funcionarios Encontrados: ".$_POST['numtop']."</td></tr>
+						<tr><td colspan='12'>Funcionarios Encontrados: ".$_POST['numtop']."</td></tr>
 						<tr>
+							<td class='titulos2' style='width:5%'>N°</td>
 							<td class='titulos2' style='width:5%'>ID</td>
 							<td class='titulos2' style='width:8%'>DOCUMENTO</td>
 							<td class='titulos2' style='width:23%'>NOMBRE</td>
@@ -233,7 +258,7 @@
 						</tr>";	
 					$iter = 'saludo1a';
 					$iter2 = 'saludo2';
-					$filas = 1;
+					$cont = $filas = 1;
 					while ($row = mysqli_fetch_row($resp)) 
 					{
 						$idcta = $row[0];
@@ -254,6 +279,7 @@
 						$tipopres3 = itemfuncionarios($row[0],'45');
 						echo "
 						<tr class='$iter' style='text-transform:uppercase;$estilo' onDblClick=\"verUltimaPos('$idcta', '$numfil', '$filtro')\" >
+							<td>$cont</td>
 							<td>$row[0]</td>
 							<td>$datos[2]</td>
 							<td>$datos[3]</td>
@@ -269,6 +295,7 @@
 						$aux = $iter;
 						$iter = $iter2;
 						$iter2 = $aux;
+						$cont++;
 						$filas++;
 					}
 					echo"
