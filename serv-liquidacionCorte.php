@@ -1,6 +1,6 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
 	require "funcionesSP.inc.php";
@@ -12,9 +12,9 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
+		<meta http-equiv="Content-type" content="text/html; charset=utf8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
+		<title>:: IDEAL 10 - Servicios Públicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -357,6 +357,11 @@
 
 					if($validacionCorteActivo == false)
 					{
+						$sql = "SELECT MAX(version) FROM srvcargo_fijo";
+						$row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+						
+						$versionTarifas = $row[0];
+
 						$numeroTipoMovimiento = $_POST['tipoMovimiento'];
 						$contFacturacion = selconsecutivo('srvcortes_detalle','numero_facturacion');
 
@@ -484,7 +489,7 @@
 													$subsidioCargoFijo = 0;
 													$contribucionCargoFijo = 0;
 
-													$sqlCargoFijo = "SELECT costo_unidad, subsidio, contribucion FROM srvcargo_fijo WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowAsignacionServicio[5]' AND zona_uso = '$rowCliente[3]' AND estado = 'S'";
+													$sqlCargoFijo = "SELECT costo_unidad, subsidio, contribucion FROM srvcargo_fijo WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowAsignacionServicio[5]' AND version = $versionTarifas AND estado = 'S'";
 													$resCargoFijo = mysqli_query($linkbd,$sqlCargoFijo);
 													$rowCargoFijo = mysqli_fetch_row($resCargoFijo);
 
@@ -553,7 +558,7 @@
 															$respLectura = mysqli_query($linkbd,$sqlLectura);
 															$rowLectura = mysqli_fetch_row($respLectura);
 					
-															$sqlTarifas = "SELECT rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowAsignacionServicio[5]' AND zona_uso = '$rowCliente[3]' AND estado = 'S'";
+															$sqlTarifas = "SELECT rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowAsignacionServicio[5]' AND version = $versionTarifas AND estado = 'S'";
 															$resTarifas = mysqli_query($linkbd,$sqlTarifas);
 															while ($rowTarifas = mysqli_fetch_row($resTarifas))
 															{	
@@ -768,7 +773,7 @@
 														$totalSubsidioConsumo = 0;
 														$totalContribucionConsumo = 0;
 
-														$sqlCostoEstandar = "SELECT costo_unidad, subsidio, contribucion FROM srvcostos_estandar WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowAsignacionServicio[5]'";
+														$sqlCostoEstandar = "SELECT costo_unidad, subsidio, contribucion FROM srvcostos_estandar WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowAsignacionServicio[5]' AND version = $versionTarifas";
 														$resCostoEstandar = mysqli_query($linkbd,$sqlCostoEstandar);
 														$rowCostoEstandar = mysqli_fetch_row($resCostoEstandar);
 
@@ -1079,10 +1084,7 @@
 						$fechaImpresion="$f[3]-$f[2]-$f[1]";
 						$vigencia = $f[3];
 
-						$sql = "SELECT MAX(version) FROM srvcargo_fijo";
-						$row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
-
-						$sqlCorte = "INSERT INTO srvcortes (numero_corte, fecha_inicial, fecha_final, fecha_limite_pago, fecha_impresion, servicio, estado, fecha_corte, version_tarifa) VALUES ('".$_POST['codigo']."', '$fechaInicial', '$fechaFinal', '$fechaLimite', '$fechaImpresion', '".$_POST['servicio']."', 'S', '$fechaCorte', $row[0])";
+						$sqlCorte = "INSERT INTO srvcortes (numero_corte, fecha_inicial, fecha_final, fecha_limite_pago, fecha_impresion, servicio, estado, fecha_corte, version_tarifa) VALUES ('".$_POST['codigo']."', '$fechaInicial', '$fechaFinal', '$fechaLimite', '$fechaImpresion', '".$_POST['servicio']."', 'S', '$fechaCorte', $versionTarifas)";
 						mysqli_query($linkbd,$sqlCorte);
 						
 						for($x=0; $x < count($id_cliente2); $x++)

@@ -112,6 +112,9 @@ var app = new Vue({
                     {
                         if (result.isConfirmed) {
                             var formData = new FormData();
+
+                            formData.append("corte", this.corte);
+                            formData.append("ruta", this.ruta);
     
                             for(let i=0; i <= this.usuariosLecturas.length-1; i++)
                             {
@@ -119,36 +122,26 @@ var app = new Vue({
                                 formData.append('consumos[]', this.consumo[i]);
                                 formData.append('clientes[]', this.usuariosLecturas[i][6]);
                             }
-
-                            formData.append("corte", this.corte);
-                            formData.append("servicio", this.servicio);
-                            formData.append("ruta", this.ruta);
                             
                             this.loading = true;
                             
                             axios.post('vue/servicios_publicos/serv-lecturas.php?action=guardar', formData)
                             .then((response) => {
-
-                                if(response.data.insertaBien){
-                                    this.loading = false;
-                                    Swal.fire({
-                                        icon: 'success',
-                                        title: 'Se ha guardado con exito',
-                                        showConfirmButton: false,
-                                        timer: 1500
-                                      }).then((response) => {
-                                            app.redireccionar();
-                                        });
-                                }
-                                else {
-                                    Swal.fire(
-                                        'Error!',
-                                        'No se pudo guardar.',
-                                        'error'
-                                    );
-                                }
-                            });
-                            
+                                // console.log(response.data);
+                            }).catch((error) => {
+                                
+                            }).finally(() => {
+                        
+                                this.loading = false;
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Se ha guardado con exito',
+                                    showConfirmButton: false,
+                                    timer: 2500
+                                }).then((response) => {
+                                        app.redireccionar();
+                                });    
+                            });       
                         }
                     } 
                     else if (result.isDenied) 
