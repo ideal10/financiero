@@ -226,6 +226,32 @@
 
 					$_POST['valor']=0;
 				}
+
+				//*** ingreso
+				if($_POST['bin'] == '1')
+				{
+					$sql = "SELECT * FROM tesoingresos WHERE codigo = '$_POST[codingreso]' AND estado='S' ORDER BY codigo";
+					$row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+	
+					if($row[0]!='') {
+						$_POST['ningreso']=$row[1];
+					if ($row[6] == 'N') {
+						$_POST['causacion'] = 2;
+					}
+					else {
+						$_POST['causacion'] = 1;
+					}
+					}
+					else {
+						$_POST['ningreso']="";
+						$_POST['codingreso']="";
+					echo"
+						<script>
+							document.getElementById('valfocus').value='2';
+							despliegamodalm('visible','2','Codigo Ingresos Incorrecto');
+						</script>";
+					}
+				}
 			?>
 			<table class="inicio" style="width:99.6%">
 				<tr >
@@ -337,29 +363,6 @@
 							document.getElementById('ntercero').value='';
 							document.getElementById('valfocus').value='1';
 							despliegamodalm('visible','2','Tercero Incorrecto o no Existe.');
-						</script>";
-					}
-				}
-				//*** ingreso
-				if($_POST['bin'] == '1')
-				{
-					$nresul = buscaingreso($_POST['codingreso']);
-					if($nresul!='')
-					{
-						echo"
-						<script>
-							document.getElementById('ningreso').value='$nresul';
-							document.getElementById('cc').focus();
-						</script>";
-					}
-					else
-					{
-						echo"
-						<script>
-							document.getElementById('codingreso').value='';
-							document.getElementById('ningreso').value='';
-							document.getElementById('valfocus').value='2';
-							despliegamodalm('visible','2','Codigo Ingresos Incorrecto.');
 						</script>";
 					}
 				}

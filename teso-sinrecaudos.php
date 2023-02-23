@@ -237,11 +237,18 @@
 
 			//******** busca ingreso *****
 			if($_POST['bin']=='1') {
-			  
-				$nresul=buscaingreso($_POST['codingreso']);
+		
+				$sql = "SELECT * FROM tesoingresos WHERE codigo = '$_POST[codingreso]' AND estado='S' ORDER BY codigo";
+				$row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
 
-			  	if($nresul!='') {
-			  		$_POST['ningreso']=$nresul;
+			  	if($row[0]!='') {
+			  		$_POST['ningreso']=$row[1];
+					if ($row[6] == 'N') {
+						$_POST['causacion'] = 2;
+					}
+					else {
+						$_POST['causacion'] = 1;
+					}
   				}
 			 	else {
 			  		$_POST['ningreso']="";
@@ -395,31 +402,7 @@
 			}
 
 			//*** ingreso
-			if($_POST['bin']=='1') {
-
-			  	$nresul=buscaingreso($_POST['codingreso']);
-
-			  	if($nresul!='') {
-
-					$_POST['ningreso']=$nresul;
-  		?>
-			  		<script>
-			  			document.getElementById('valor').focus();
-						document.getElementById('valor').select();
-					</script>
-		<?php
-			  	}
-			 	else {
-
-			  		$_POST['codingreso']="";
-		?>
-			  		<script>
-						alert("Codigo Ingresos Incorrecto");
-						document.form2.codingreso.focus();
-					</script>
-		<?php
-			  	}
-			}
+			
 		?>
       
      	<div class="subpantallac7">

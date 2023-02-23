@@ -19,12 +19,18 @@
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			var anterior;
-			function ponprefijo(pref,opc,parametros)
+			function ponprefijo(pref,opc,parametros,contabiliza)
 			{
 				if (parametros == true) {
+					
 					parent.document.form2.codingreso.value =pref;
 					parent.document.form2.ningreso.value =opc ;
 					parent.document.form2.bin.value =1 ;
+					if (contabiliza == 'N') {
+						parent.document.form2.causacion.value =2 ;
+					}else {
+						parent.document.form2.causacion.value =1 ;
+					}
 					parent.despliegamodal2("hidden");
 					parent.document.form2.submit();
 				}
@@ -191,7 +197,7 @@
 
 						$ncc=$row[1];
 						echo"
-						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[0]','$ncc','$validacion')\" style='text-transform:uppercase'>
+						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[0]','$ncc','$validacion','$row[6]')\" style='text-transform:uppercase'>
 							<td>$con</td>
 							<td>$row[0]</td>
 							<td>$row[1]</td>

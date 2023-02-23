@@ -588,7 +588,7 @@
 					
 					$_POST['destinoIng']=$row[4];
 					$_POST['regalias'] = $row[5];
-                    $_POST['ivaGravado'] = $row[6];						
+                    $_POST['contLiquidacion'] = $row[6];						
 				}	 
 			}
 			if($_POST['oculto']=="7" && $_POST['terceros']=="on")
@@ -894,13 +894,13 @@
 										</select>
 									</td>
 
-									<td class="textoNewR" style="width:10%">
-										<label class="labelR">IVA:</label>
+									<td class="textoNewR" style="width:15%">
+										<label class="labelR">Contabiliza liquidación:</label>
 									</td>
 									<td>
-										<select name="ivaGravado" id="ivaGravado">
-											<option value="" <?php if($_POST['ivaGravado']=='') echo "SELECTED"?>>...</option>
-											<option value="S" <?php if($_POST['ivaGravado']=='S') echo "SELECTED"?>>Gravado</option>
+										<select name="contLiquidacion" id="contLiquidacion">
+											<option value="S" <?php if($_POST['contLiquidacion']=='S') echo "SELECTED"?>>Si</option>
+											<option value="N" <?php if($_POST['contLiquidacion']=='N') echo "SELECTED"?>>No</option>
 										</select>
 									</td>
 								</tr>
@@ -1530,12 +1530,12 @@
 				{
 					if($_POST['terceros']!="")
 					{
-						$sqlr = "UPDATE tesoingresos SET nombre = '$_POST[nombre]', tipo = '$_POST[tipo]', terceros = '$_POST[destinoIng]', tipoIngreso = '$_POST[regalias]', gravado = '$_POST[ivaGravado]' WHERE codigo = '$_POST[codigo]'";
+						$sqlr = "UPDATE tesoingresos SET nombre = '$_POST[nombre]', tipo = '$_POST[tipo]', terceros = '$_POST[destinoIng]', tipoIngreso = '$_POST[regalias]', gravado = '$_POST[contLiquidacion]' WHERE codigo = '$_POST[codigo]'";
 					}
 					else{
-						$sqlr="INSERT INTO tesoingresos (codigo,nombre,tipo,estado,terceros,tipoIngreso,gravado)VALUES ('$_POST[codigo]', '$_POST[nombre]', '$_POST[tipo]', 'S', '', '$_POST[regalias]', '$_POST[ivaGravado]')";
+						$sqlr="INSERT INTO tesoingresos (codigo,nombre,tipo,estado,terceros,tipoIngreso,gravado)VALUES ('$_POST[codigo]', '$_POST[nombre]', '$_POST[tipo]', 'S', '', '$_POST[regalias]', '$_POST[contLiquidacion]')";
 
-						$sqlr = "UPDATE tesoingresos SET nombre = '$_POST[nombre]', tipo = '$_POST[tipo]', terceros = '', tipoIngreso = '$_POST[regalias]', gravado = '$_POST[ivaGravado]' WHERE codigo = '$_POST[codigo]'";
+						$sqlr = "UPDATE tesoingresos SET nombre = '$_POST[nombre]', tipo = '$_POST[tipo]', terceros = '', tipoIngreso = '$_POST[regalias]', gravado = '$_POST[contLiquidacion]' WHERE codigo = '$_POST[codigo]'";
 					}
 					
 					if (!mysqli_query($linkbd, $sqlr))

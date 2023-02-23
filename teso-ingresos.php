@@ -614,13 +614,13 @@
 							</select>
 						</td>
 
-						<td class="textoNewR" style="width:10%">
-							<label class="labelR">IVA:</label>
+						<td class="textoNewR" style="width:15%">
+							<label class="labelR">Contabiliza liquidación:</label>
 						</td>
 						<td>
-							<select name="ivaGravado" id="ivaGravado">
-								<option value="" <?php if($_POST['ivaGravado']=='') echo "SELECTED"?>>...</option>
-								<option value="S" <?php if($_POST['ivaGravado']=='S') echo "SELECTED"?>>Gravado</option>
+							<select name="contLiquidacion" id="contLiquidacion">
+								<option value="S" <?php if($_POST['contLiquidacion']=='S') echo "SELECTED"?>>Si</option>
+								<option value="N" <?php if($_POST['contLiquidacion']=='N') echo "SELECTED"?>>No</option>
 							</select>
 						</td>
 					</tr>
@@ -1145,10 +1145,10 @@
 			{			
 				if($_POST['terceros']=='1')
 				{
-					$sqlr="INSERT INTO tesoingresos (codigo,nombre,tipo,estado,terceros,tipoIngreso,gravado)VALUES ('$_POST[codigo]', '$_POST[nombre]', '$_POST[tipo]', 'S', '$_POST[destinoIng]', '$_POST[regalias]', '$_POST[ivaGravado]')";
+					$sqlr="INSERT INTO tesoingresos (codigo,nombre,tipo,estado,terceros,tipoIngreso,gravado)VALUES ('$_POST[codigo]', '$_POST[nombre]', '$_POST[tipo]', 'S', '$_POST[destinoIng]', '$_POST[regalias]', '$_POST[contLiquidacion]')";
 				}
 				else{
-					$sqlr="INSERT INTO tesoingresos (codigo,nombre,tipo,estado,terceros,tipoIngreso,gravado)VALUES ('$_POST[codigo]', '$_POST[nombre]', '$_POST[tipo]', 'S', '', '$_POST[regalias]', '$_POST[ivaGravado]')";
+					$sqlr="INSERT INTO tesoingresos (codigo,nombre,tipo,estado,terceros,tipoIngreso,gravado)VALUES ('$_POST[codigo]', '$_POST[nombre]', '$_POST[tipo]', 'S', '', '$_POST[regalias]', '$_POST[contLiquidacion]')";
 				}
 				if (!mysqli_query($linkbd, $sqlr))
 				{
