@@ -2,9 +2,9 @@
 //V 1000 12/12/16 
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
-	require"funciones.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();
+	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 
@@ -16,18 +16,18 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
+			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=strtoupper($row[1]);}
 			if($_POST['nomdep']!='')
 			{
-				if($_POST['nompro']!=''){$titulo1="Listado: ".utf8_encode($_POST['nomdep']).", Proceso: ".utf8_encode($_POST['nompro']);}
-				else {$titulo1="Listado: ".utf8_encode($_POST['nomdep']);}
+				if($_POST['nompro']!=''){$titulo1="Listado: ".$_POST['nomdep'].", Proceso: ".$_POST['nompro'];}
+				else {$titulo1="Listado: ".$_POST['nomdep'];}
 			}
 			else
 			{
-				if($_POST['nompro']!=''){$titulo1="Listado Proceso: ".utf8_encode($_POST['nompro']);}
+				if($_POST['nompro']!=''){$titulo1="Listado Proceso: ".$_POST['nompro'];}
 				else {$titulo1="Listado General";}
 			}	
-			if($_POST['nomtiporadica']!=""){$nomtipro=utf8_encode($_POST['nomtiporadica']);}
+			if($_POST['nomtiporadica']!=""){$nomtipro=$_POST['nomtiporadica'];}
 			else{$nomtipro="Todas";}
 			$cuotas="";
 			if(isset($_POST['tipo'])){
@@ -35,7 +35,6 @@
 					$sql="SELECT cuotas,cuota_pagada FROM tesoacuerdopredial WHERE idacuerdo='$_POST[idrecaudo]'";
 					$res=mysqli_query($linkbd, $sql);
 					$fila=mysqli_fetch_row($res);
-					
 					$cuotas="Cuota No. ".$fila[1].' de '.$fila[0];
 				}
 			}
@@ -56,7 +55,7 @@
 			$this->SetFont('helvetica','I',9);
 			$this->SetY(22);
 			$this->SetX(62);
-			$this->MultiCell(107,14,"CONCEPTO: ".utf8_encode($_POST['concepto']),'T','L',false,0,'','',true,1,false,true,14,'T',false);
+			$this->MultiCell(107,14,"CONCEPTO: ".$_POST['concepto'],'T','L',false,0,'','',true,1,false,true,14,'T',false);
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(36);
 			$this->SetX(62);
@@ -80,14 +79,15 @@
 			$resp=mysqli_query($linkbd, $sqlr);
 			while($row=mysqli_fetch_row($resp))
 			{
-				$direcc=utf8_encode(strtoupper($row[0]));
+				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
-				$dirweb=utf8_encode(strtoupper($row[3]));
-				$coemail=utf8_encode(strtoupper($row[2]));
+				$dirweb=strtoupper($row[3]);
+				$coemail=strtoupper($row[2]);
 			}
 			
 			$this->SetY(-16);
 			$this->SetFont('helvetica', 'BI', 8);
+			$styleline = '';
 			$txt = <<<EOD
 Dirección: $direcc, Telefonos: $telefonos
 Email:$dirweb, Pagina Web: $coemail
@@ -130,7 +130,7 @@ EOD;
 	$pdf->SetFillColor(255,255,255);
 	$pdf->Cell(35,6,'RECIBIMOS DE: ',0,0,'L',true,'',0,false,'T','C');
 	$pdf->SetFont('helvetica','',10);
-	$pdf->Cell(160,6,utf8_encode($_POST['ntercero']),0,1,'L',true,'',1,false,'T','C');
+	$pdf->Cell(160,6,$_POST['ntercero'],0,1,'L',true,'',1,false,'T','C');
 	$pdf->SetFillColor(245,245,245);
 	$pdf->SetFont('helvetica','B',10);
 	$pdf->Cell(35,6,'C.C. o NIT: ',0,0,'L',true,'',0,false,'T','C');
@@ -169,17 +169,17 @@ EOD;
 		if ($con%2==0){
 			$pdf->SetFillColor(245,245,245);
 		}
-   	 	else{
-   	 		$pdf->SetFillColor(255,255,255);
-   	 	}
+		else{
+			$pdf->SetFillColor(255,255,255);
+		}
 		if ($_POST['dcoding'][$con]!='')
-	 	{
-			$pdf->Cell(156,6,$_POST['dcoding'][$con]." - ".utf8_encode($_POST['dncoding'][$con]),0,0,'L',true,'',1,false,'T','C');
+		{
+			$pdf->Cell(156,6,$_POST['dcoding'][$con]." - ".$_POST['dncoding'][$con],0,0,'L',true,'',1,false,'T','C');
 			$pdf->Cell(39,6,''.number_format($_POST['dvalores'][$con],2),'L',1,'R',true,'',1,false,'T','C');
-	 	}
+		}
 		else
-	 	{
-		 	$pdf->Cell(156,6,'',0,0,'L',true,'',1,false,'T','C');
+		{
+			$pdf->Cell(156,6,'',0,0,'L',true,'',1,false,'T','C');
 			$pdf->Cell(39,6,'','L',1,'R',true,'',0,false,'T','C');
 		}
 		$con=$con+1;   
@@ -187,10 +187,10 @@ EOD;
 	while ($con<8-count($_POST['dcoding']))
 	{	
 		if ($con%2==0){$pdf->SetFillColor(245,245,245);}
-    	else{$pdf->SetFillColor(255,255,255);}
+		else{$pdf->SetFillColor(255,255,255);}
 		$pdf->Cell(156,6,'',0,0,'L',true,'',1,false,'T','C');
 		$pdf->Cell(39,6,'','L',1,'R',true,'',0,false,'T','C');
- 		$con=$con+1;   
+		$con=$con+1;   
 	}
 	$niy=$pdf->Gety();
 	$pdf->RoundedRect(10, 82 ,195 ,$niy-82 , 2,'1111' );
@@ -212,13 +212,13 @@ EOD;
 		if ($con%2==0){
 			$pdf->SetFillColor(245,245,245);
 		}
-   	 	else{
-   	 		$pdf->SetFillColor(255,255,255);
-   	 	}
-   	 	$niy=$pdf->Gety();
-   	 	if($niy == 269.5) $ltrb = 'B';
-   	 	if($niy == 275.5) $ltrb = 'T';
- 		$pdf->Cell(35,6,''.$_POST['dcuenta'][$con],'L'.$ltrb,0,'C',true,'',1,false,'T','C');
+		else{
+			$pdf->SetFillColor(255,255,255);
+		}
+		$niy=$pdf->Gety();
+		if($niy == 269.5) $ltrb = 'B';
+		if($niy == 275.5) $ltrb = 'T';
+		$pdf->Cell(35,6,''.$_POST['dcuenta'][$con],'L'.$ltrb,0,'C',true,'',1,false,'T','C');
 		$pdf->Cell(121,6,''.$_POST['ncuenta'][$con],'L'.$ltrb,0,'L',true,'',1,false,'T','C');
 		$pdf->Cell(39,6,''.$_POST['rvalor'][$con],'LR'.$ltrb,1,'R',true,'',1,false,'T','C');
 		$ltrb = '';
