@@ -916,7 +916,7 @@
 						$valsumatotal = $pfcp[$cuentafuente] + $valfuente;
 					}
 					$valsaldo = saldoPorRubro($parametros);
-					if ( ($valsaldo > $valsumatotal) && $fuentesfin == ''){
+					if ( ($valsaldo >= $valsumatotal) && $fuentesfin == ''){
 						$fuentesfin = $fuentess;
 						$x = $y;
 					}

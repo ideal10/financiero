@@ -1940,8 +1940,8 @@
 							else {$valpagoibc = $valdevotr;}
 							$listasecpresu[] = itemfuncionarios($row[5],'42');
 							$datosnovedad = tipopresufuncionario($numnovedad,$row[5],$row[2]);
-							$listacuentapresuFS[] = $listacuentapresuPE[] = $listacuentapresuSE[] = $listacuentapresu[] = $cuantapresu = buscarcuentanuevocatalogo1($row[2],$datosnovedad[1]);
-							$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[1], $row[5],$valdevotr, $pfcp); 
+							$listacuentapresuFS[] = $listacuentapresuPE[] = $listacuentapresuSE[] = $listacuentapresu[] = $cuantapresu = buscarcuentanuevocatalogo1($row[2],$datosnovedad[1]); 
+							$fuentepre = buscarfuentespres($cuantapresu, $datosnovedad[0], $_POST['vigencia'], $datosnovedad[1], $row[5],$valdevotr, $pfcp);
 							$datosagrupados = explode('<_>', $fuentepre);
 							$listafuentesFS[] = $listafuentesPE[] = $listafuentesSE[] = $listafuentes[] = $datosagrupados[0];
 							if($datosagrupados[1] != '')
@@ -2003,7 +2003,7 @@
 							}
 							else {$listabasearp[] = $ibcarp = 0;}
 							//calcular SALUD
-							{
+							if($row[16] == 'S'){
 								$porcentaje1 = itemfuncionarios($row[5],'33');
 								$porcentaje2 = itemfuncionarios($row[5],'32');
 								$porcentajet = $porcentaje1 + $porcentaje2;
@@ -2047,7 +2047,7 @@
 								$pfcp[$cuentafuente] += $rsaludemp;
 							}
 							//calular PENSION
-							{
+							if($row[17] == 'S'){
 								$porcentaje1 = itemfuncionarios($row[5],'35');
 								$porcentaje2 = itemfuncionarios($row[5],'34');
 								$porcentajet = $porcentaje1 + $porcentaje2;
@@ -2090,7 +2090,7 @@
 								$pfcp[$cuentafuente] += $rpensionemp;
 							}
 							//calcular FONDO SOLIDARIDAD
-							{
+							if($row[17] == 'S'){
 								$devendadofondo = calcularibcfs($_POST['idpreli'],$row[5]);
 								$sqlrfs = "SELECT * FROM humfondosoli WHERE estado='S' AND $devendadofondo between (rangoinicial * ".$_POST['salmin'].") AND (rangofinal * ".$_POST['salmin'].")"; 
 								$respfs = mysqli_query($linkbd,$sqlrfs);
@@ -2107,7 +2107,7 @@
 								$listafondosolidaridad[] = $fondosol;
 							}
 							//calcular ARL
-							{
+							if($row[18] == 'S'){
 								if($datosnovedad[7] == 'S')
 								{
 									$porcentaje = porcentajearl($row[5]);
@@ -2147,7 +2147,7 @@
 							//calcular Neto a Pagar
 							$listanetoapagar[] = $totalneto = $totaldevengado - $totalretenciones;
 							//calcular CCF
-							{
+							if($row[19] == 'S'){
 								if($datosnovedad[8] == 'S')
 								{
 									$porcentaje = itemfuncionarios($row[5],'36');
@@ -2172,7 +2172,7 @@
 								if($verifica == 0){$pfn[$_POST['tcajacomp']][] = $cuantapresu;}
 							}
 							//calcular SENA
-							{
+							if($row[19] == 'S'){
 								if($datosnovedad[10] == 'S')
 								{
 									$porcentaje = itemfuncionarios($row[5],'38');
@@ -2197,7 +2197,7 @@
 								if($verifica == 0){$pfn[$_POST['tsena']][] = $cuantapresu;}
 							}
 							//calcular ICBF
-							{
+							if($row[19] == 'S'){
 								if($datosnovedad[9] == 'S')
 								{
 									$porcentaje = itemfuncionarios($row[5],'37');
@@ -2222,7 +2222,7 @@
 								if($verifica == 0){$pfn[$_POST['ticbf']][] = $cuantapresu;}
 							}
 							//calcular INSTITUTOS TECNICOS
-							{
+							if($row[19] == 'S'){
 								if($datosnovedad[11] == 'S')
 								{
 									$porcentaje = itemfuncionarios($row[5],'39');
@@ -2247,7 +2247,7 @@
 								if($verifica == 0){$pfn[$_POST['titi']][] = $cuantapresu;}
 							}
 							//calcular ESAP
-							{
+							if($row[19] == 'S'){
 								if($datosnovedad[11] == 'S')
 								{
 									$porcentaje = itemfuncionarios($row[5],'40');
