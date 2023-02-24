@@ -40,6 +40,15 @@
 				document.form2.submit();
 			}
 		}
+
+	function buscarFuente(e)
+	{
+		if (document.form2.fuente.value!="")
+		{		
+			document.form2.bf.value='1';
+			document.form2.submit();
+		}
+	}
 	function buscacta2(e,tipo)
 	{
 		if (tipo == 1)
@@ -791,6 +800,31 @@
 							$_POST['nclasificadorServicios']="";	
 						}
 					} 
+
+					if ($_POST['bf'] == '1') {
+
+						$sqlFuente = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$_POST[fuente]' AND version = '1'";
+						$resFuente = mysqli_query($linkbd, $sqlFuente);
+						$rowFuente = mysqli_fetch_row($resFuente);
+
+						if ($rowFuente[0] != '') {
+
+							$_POST['nfuente'] = $rowFuente[1];
+						}
+						else {
+							$_POST['fuente'] = '';
+							$_POST['nfuente'] = '';
+							echo"
+								<script>
+									Swal.fire({
+										icon: 'error',
+										title: 'Fuente no encontrada'
+									})
+									document.getElementById('fuente').value='';
+									document.getElementById('nfuente').value='';
+								</script>";
+						}
+					}
 				?>
 	
 			<div class="tabs" style="height:77%; width:99.6%">
@@ -1424,7 +1458,9 @@
 									<label class="labelR">Fuente:</label>
 								</td>
 								<td style="width: 15%;">
-									<input type="text" id="fuente" name="fuente" style="width:80%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['fuente']?>" autocomplete="off">
+									<input type="text" id="fuente" name="fuente" style="width:80%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscarFuente(event)" value="<?php echo $_POST['fuente']?>" autocomplete="off">
+
+									<input type="hidden" name="bf" id="bf" value="0">
 									
 									<a title="Fuentes presupuestales" onClick="despliegamodal7('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 								</td>
@@ -1470,6 +1506,11 @@
 										$_POST['nombreFuentes'][]=$_POST['nfuente'];
 										$_POST['fuente'] = "";
 										$_POST['nfuente'] = "";
+										echo"
+											<script>
+												document.getElementById('fuente').value='';
+												document.getElementById('nfuente').value='';
+											</script>";
 									}
 									else {
 										echo "
