@@ -898,11 +898,11 @@
 								while($rowdes = mysqli_fetch_assoc($resdes)){
 									$valordes = 0;
 									
-									if($idRetencion == $rowdes[0]){
+									if($idRetencion == $rowdes['codigo']){
 										$valorProcentaje = $val2 + $rowdes['porcentaje'];
 									}else{
 										$valorProcentaje = $rowdes['porcentaje'];
-										$idRetencion = $rowdes[0];
+										$idRetencion = $rowdes['codigo'];
 									}
 									$val2 = 0;
 									$val2 = $rowdes['porcentaje'];

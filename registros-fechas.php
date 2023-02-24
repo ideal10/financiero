@@ -1,15 +1,26 @@
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
 	require "comun.inc";
-	require"funciones.inc";
-    require "conversor.php";
-	$linkbd=conectar_bd();
+	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
+	session_start();
+	date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<!DOCTYPE > 
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid</title>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
@@ -41,8 +52,7 @@
 				}
 
 			}
-		</script> 
-		<?php titlepag();?>
+		</script>
 		<style>
 		.fc_main{
 			top:0 !important;
@@ -52,7 +62,7 @@
 	<body style=" overflow-y:scroll; max-height:  500px; height: 500px">
 		
 		<form action="" method="post" enctype="multipart/form-data" name="form1">
-        <input type="hidden" name="cuota" id="cuota" value="<?php echo $_POST[cuota]; ?>"/> 
+        <input type="hidden" name="cuota" id="cuota" value="<?php echo $_POST['cuota']; ?>"/> 
         	<table  class="inicio" align="center" >
       			<tr>
                 	<td class="titulos" colspan="3">:: Asignaci&oacute;n de Fechas</td>
@@ -66,19 +76,19 @@
 	            	<td class="titulos2" style="width: 40%;">Valor Cuota</td>
 	    	  	</tr>
     	    	<?php 
-                    $cuota=$_GET[cuota]; 
+                    $cuota=$_GET['cuota']; 
                     $i=1;
                     while($i<=intval($cuota)){
                     	$iter='saludo1a';
 						$iter2='saludo2';
-						$arreglo=$_POST[fecha][$i];
+						$arreglo=$_POST['fecha'][$i];
                     	echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\">
 								<td>
 									<input class='inpnovisibles' name='item[]' value='".$i."' type='text' readonly>
 								</td>
 								<td>
-									<input name='fecha[]' type='text' id=\"fc_119897154$i\" title='DD/MM/YYYY' style='width:70%;' value='$arreglo' readonly>&nbsp;<a onClick=\"displayCalendarFor('fc_119897154$i');\" style='cursor:pointer;'><img src='imagenes/calendario04.png' style='width:20px;'/></a>
+									<input name='fecha[]' type='text' id=\"fc_119897154$i\" title='DD/MM/YYYY' style='width:70%;' onchange='' value='$arreglo' readonly>&nbsp;<a onClick=\"displayCalendarFor('fc_119897154$i');\" style='cursor:pointer;'><img src='imagenes/calendario04.png' style='width:20px;'/></a>
 								</td>
 								<td>
 									<input name='valor_cuota[]'  type='text' style='width: 70%;text-align: right;'>

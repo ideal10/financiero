@@ -2200,9 +2200,18 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 										
 										$resdes = mysqli_query($linkbd_V7, $sqlr);
 										$valordes = 0;
+										$valorProcentaje = 0;
+										$idRetencion = '';
 										while($rowdes = mysqli_fetch_assoc($resdes))
 										{
 											$valordes = 0;
+											if($idRetencion == $rowdes['codigo']){
+												$valorProcentaje = $val2 + $rowdes['porcentaje'];
+											}else{
+												$valorProcentaje = $rowdes['porcentaje'];
+												$idRetencion = $rowdes['codigo'];
+											}
+											
 											$val2 = 0;
 											$val2 = $rowdes['porcentaje'];
 											

@@ -2,27 +2,29 @@
 //V 1000 12/12/16 
 	require('fpdf.php');
 	require('comun.inc');
-	require"funciones.inc";
+	require "funciones.inc";
 	require "conversor.php";
 	session_start();
-	$linkbd=conectar_bd();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
    	date_default_timezone_set("America/Bogota");
 	$anos="";
-	for($x=0;$x<count($_POST[dselvigencias]);$x++){$anos=$anos.$_POST[dselvigencias][$x].", ";}
+	for($x=0;$x<count($_POST['dselvigencias']);$x++){$anos=$anos.$_POST['dselvigencias'][$x].", ";}
 	class PDF extends FPDF
 	{
 		function Header()//Cabecera de página************************************************************
 		{	
-			$linkbd=conectar_bd();
+			$linkbd = conectar_v7();
+			$linkbd -> set_charset("utf8");
 			$sqlr="select * from configbasica where estado='S'";
-			$res=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($res))
+			$res=mysqli_query($linkbd, $sqlr);
+			while($row=mysqli_fetch_row($res))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
 				$nalca=$row[6];
 			}
-			$detalles=$_POST[descripcion];
+			$detalles=$_POST['descripcion'];
 			//Parte Izquierda
 			$this->Image('imagenes/eng.jpg',23,10,25,25);
 			$this->SetFont('Arial','B',10);
@@ -56,13 +58,13 @@
 			$this->Cell(37.8,14,'','TL',0,'L');
 			$this->SetY(27);
 			$this->Cell(162);
-			$this->Cell(35,5,'No Acuerdo: '.$_POST[numacuerdo],0,0,'L');
+			$this->Cell(35,5,'No Acuerdo: '.$_POST['numacuerdo'],0,0,'L');
 			$this->SetY(31);
 			$this->Cell(162);
-			$this->Cell(35,5,'FECHA: '.date('d-m-Y',strtotime($_POST[fecha])),0,0,'L');
+			$this->Cell(35,5,'FECHA: '.date('d-m-Y',strtotime($_POST['fecha'])),0,0,'L');
 			$this->SetY(35);
 			$this->Cell(162);
-			$this->Cell(35,5,'VIGENCIA: '.$_POST[vigencia],0,0,'L');
+			$this->Cell(35,5,'VIGENCIA: '.$_POST['vigencia'],0,0,'L');
 			$this->SetY(27);
 			$this->Cell(50.2);
 			$this->MultiCell(105.7,4,'',0,'L');		
@@ -79,27 +81,27 @@
 	
 	
 	$sqlr="select fechas from tesoacuerdopredial where tesoacuerdopredial.idacuerdo=$_POST[numacuerdo]  ";
-	$res=mysql_query($sqlr,$linkbd);
+	$res=mysqli_query($linkbd, $sqlr);
 	$fechas="";
-	$fila=mysql_fetch_row($res);
+	$fila=mysqli_fetch_row($res);
 	$fechas=substr($fila[0],0,-1);
 	
 	//Creación del objeto de la clase heredada
 	$sqlr="select vigencia from tesoacuerdopredial_det where tesoacuerdopredial_det.idacuerdo=$_POST[numacuerdo]  ";
-	$res=mysql_query($sqlr,$linkbd);
+	$res=mysqli_query($linkbd, $sqlr);
 	$vigencias="";
-	while($row = mysql_fetch_row($res)){
+	while($row = mysqli_fetch_row($res)){
 		$vigencias.=($row[0].",");
 	}
 	$vigencias=substr($vigencias,0,-1);		
-	$resultado = convertir($_POST[totliquida]);
-	$_POST[letras]=$resultado." PESOS M/CTE";	
+	$resultado = convertir($_POST['totliquida']);
+	$_POST['letras']=$resultado." PESOS M/CTE";	
 	
-	$nuevo=round($_POST[totliquida]/$_POST[cuotas]);
+	$nuevo=round($_POST['totliquida']/$_POST['cuotas']);
 	$resultado1 = convertir($nuevo);
 	$nuevoletras=$resultado1." PESOS M/CTE";
 	
-	$nresul=buscatercero($_POST[pdftercero]);
+	$nresul=buscatercero($_POST['pdftercero']);
 	$pdf=new PDF('P','mm','Letter'); 
 	$pdf->AliasNbPages();
 	$pdf->AddPage();
@@ -111,7 +113,7 @@
 	$pdf->ln(15);
 	$pdf->SetFont('times','',11);
 	$pdf->cell(0.1);
-	$pdf->MultiCell(190,4,'Realizar el pago del predio con '.utf8_decode("còdigo").' catastral No. '.$_POST[catastral].' de las '.utf8_decode('vigencias').' '.$vigencias.' por la suma total de $'.number_format(round($_POST[totliquida]),2,".",",").' ('.$_POST[letras].') , dividido en '.$_POST[cuotas].' cuotas por un valor de '.number_format(round($_POST[totliquida]/$_POST[cuotas]),2,".",",").' ('.$nuevoletras.') con fechas de pago  '.$fechas.' respectivamente.',0,'L',false,1,'','',true,0,false,true,0,'T',false);
+	$pdf->MultiCell(190,4,'Realizar el pago del predio con '.utf8_decode("còdigo").' catastral No. '.$_POST['catastral'].' de las '.utf8_decode('vigencias').' '.$vigencias.' por la suma total de $'.number_format(round($_POST['totliquida']),2,".",",").' ('.$_POST['letras'].') , dividido en '.$_POST['cuotas'].' cuotas por un valor de '.number_format(round($_POST['totliquida']/$_POST['cuotas']),2,".",",").' ('.$nuevoletras.') con fechas de pago  '.$fechas.' respectivamente.',0,'L',false,1,'','',true,0,false,true,0,'T',false);
 	$pdf->ln(2);
 	$pdf->cell(0.1);
 	$pdf->MultiCell(190,4,'Si el contribuyente no cancela en el tiempo estipulado '.utf8_decode("perderà").' el beneficio y se '.utf8_decode("iniciarà").' el proceso coactivo.',0,'L',false,1,'','',true,0,false,true,0,'T',false);
@@ -129,20 +131,21 @@
 	$pdf->ln(5);
 	$pdf->SetFont('times','',9);
 	$cont=0;
-	while($cont<count($_POST[dcodcatas])){
-		$pdf->Cell(30,5,$_POST[dvigencias][$cont],1,0,'C',false,0,0,false,'T','C');
-		$pdf->Cell(32,5,$_POST[dcodcatas][$cont],1,0,'C',false,0,0,false,'T','C');
-		$pdf->Cell(31,5,'$ '.number_format($_POST[dpredial][$cont]).'/ $ '.number_format($_POST[dipredial][$cont]),1,0,'C',false,0,0,false,'T','C');
-		$pdf->Cell(32,5,'$ '.number_format($_POST[dimpuesto1][$cont]).'/ $ '.number_format($_POST[dinteres1][$cont]),1,0,'C',false,0,0,false,'T','C');
-		$pdf->Cell(33,5,'$ '.number_format($_POST[dimpuesto2][$cont]).'/ $ '.number_format($_POST[dinteres2][$cont]),1,0,'C',false,0,0,false,'T','C');
-		$pdf->Cell(31,5,'$ '.number_format($_POST[ddescuentos][$cont]),1,0,'C',false,0,0,false,'T','C');
+	while($cont<count($_POST['dcodcatas'])){
+		$pdf->Cell(30,5,$_POST['dvigencias'][$cont],1,0,'C',false,0,0,false,'T','C');
+		$pdf->Cell(32,5,$_POST['dcodcatas'][$cont],1,0,'C',false,0,0,false,'T','C');
+		$pdf->Cell(31,5,'$ '.number_format($_POST['dpredial'][$cont]).'/ $ '.number_format($_POST['dipredial'][$cont]),1,0,'C',false,0,0,false,'T','C');
+		$pdf->Cell(32,5,'$ '.number_format($_POST['dimpuesto1'][$cont]).'/ $ '.number_format($_POST['dinteres1'][$cont]),1,0,'C',false,0,0,false,'T','C');
+		$pdf->Cell(33,5,'$ '.number_format($_POST['dimpuesto2'][$cont]).'/ $ '.number_format($_POST['dinteres2'][$cont]),1,0,'C',false,0,0,false,'T','C');
+		$pdf->Cell(31,5,'$ '.number_format($_POST['ddescuentos'][$cont]),1,0,'C',false,0,0,false,'T','C');
 		$pdf->ln(5);
 		$cont++;
 	}
-	$linkbd=conectar_bd();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	$sqlr="select nombreteso from  tesoparametros where estado='S'";
-	$res=mysql_query($sqlr,$linkbd);
-	while($row=mysql_fetch_row($res)){$ppto=$row[0];}
+	$res=mysqli_query($linkbd, $sqlr);
+	while($row=mysqli_fetch_row($res)){$ppto=$row[0];}
 	
 	$pdf->ln(50);
 	$v=$pdf->gety();
@@ -155,7 +158,7 @@
 	$v=$pdf->gety();
 	$pdf->setFont('times','B',10);
 	$pdf->Line(50,$v,160,$v);
-	$pdf->Cell(190,6,$_POST[ntercero],0,0,'C',false,0,0,false,'T','C');
+	$pdf->Cell(190,6,$_POST['ntercero'],0,0,'C',false,0,0,false,'T','C');
 	
 	$pdf->Output();
 ?>

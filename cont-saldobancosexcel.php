@@ -3,9 +3,10 @@ require_once 'PHPExcel/Classes/PHPExcel.php';
 require"comun.inc";
 require"funciones.inc";
 session_start();
-$linkbd=conectar_bd();  
+$linkbd = conectar_v7();
+$linkbd -> set_charset("utf8");  
 $objPHPExcel = new PHPExcel();
-$vig=vigencia_usuarios($_SESSION[cedulausu]);
+$vig=vigencia_usuarios($_SESSION['cedulausu']);
 //----Propiedades----
 $objPHPExcel->getProperties()
         ->setCreator("SPID")
@@ -63,28 +64,29 @@ $objPHPExcel->setActiveSheetIndex(0)
 $crit1=" ";
 $crit2=" ";
 $crit3=" ";
-$vig=vigencia_usuarios($_SESSION[cedulausu]);
-if ($_POST[vigencia]!=""){$crit1=" AND TB1.vigencia ='$_POST[vigencia]' ";}
+$vig=vigencia_usuarios($_SESSION['cedulausu']);
+if ($_POST['vigencia']!=""){$crit1=" AND TB1.vigencia ='$_POST[vigencia]' ";}
 else {$crit1=" AND TB1.vigencia ='$vig' ";}
-if ($_POST[numero]!=""){$crit2=" AND TB1.consvigencia like '%$_POST[numero]%' ";}
-if ($_POST[fechaini]!="" and $_POST[fechafin]!="" )
+if ($_POST['numero']!=""){$crit2=" AND TB1.consvigencia like '%$_POST[numero]%' ";}
+if ($_POST['fechaini']!="" and $_POST['fechafin']!="" )
 {	
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaini],$fecha);
+    preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'],$fecha);
 	$fechai=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechafin],$fecha);
+	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechafin'],$fecha);
+    preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	$crit3=" AND TB1.fecha between '$fechai' and '$fechaf'  ";
 }
 $i=3;
-for($ii=0;$ii<=count ($_POST[nitercero]);$ii++)
+for($ii=0;$ii<=count ($_POST['nitercero']);$ii++)
 {
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST[nitercero][$ii]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$_POST[razonsocial][$ii]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$_POST[cuenta][$ii]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$_POST[cuentacont][$ii]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$_POST[cuentaban][$ii]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$_POST[tipocuenta][$ii]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,utf8_encode($_POST[saldo][$ii]));
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST['nitercero'][$ii]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$_POST['razonsocial'][$ii]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$_POST['cuenta'][$ii]);
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$_POST['cuentacont'][$ii]);
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$_POST['cuentaban'][$ii]);
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$_POST['tipocuenta'][$ii]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,utf8_encode($_POST['saldo'][$ii]));
 	$objPHPExcel->getActiveSheet()->getStyle("A$i:G$i")->applyFromArray($borders);
     $i=$i+1;
 }

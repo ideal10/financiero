@@ -1,22 +1,26 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
+
 	require "comun.inc";
 	require "funciones.inc";
 	require "conversor.php";
-	sesion();
+	require "validaciones.inc";
+
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
+
+	session_start();
 	date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE >
-<html lang=es>
+<!DOCTYPE > 
+<html lang="es">
 	<head>
 		<meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: SPID - Tesoreria</title>
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css" rel="stylesheet" type="text/css" />
@@ -213,7 +217,6 @@
 			}
 			jQuery(function($){ $('#valorvl').autoNumeric('init');});
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -397,7 +400,7 @@
 				</tr>
 				<tr>
 					<td class="saludo1">Num acuerdo:</td>
-					<td ><input type="text" id="codacuerdo" name="codacuerdo" value="<?php echo $_POST['codacuerdo']?>" onKeyUp="return tabular(event,this)" onBlur="buscaracuerdo(event)" style="width:80%;">&nbsp;<a onClick="despliegamodal2('visible','2');" title="Listado de Acuerdos"><img src="imagenes/find02.png" style="width:20px;cursor:pointer;"/></a><input type="hidden" value="0" name="bin"></td>
+					<td ><input type="text" id="codacuerdo" name="codacuerdo" value="<?php echo $_POST['codacuerdo']?>" onKeyUp="return tabular(event,this)" onBlur="buscaracuerdo(event)" style="width:80%;">&nbsp;<a onClick="despliegamodal2('visible','2');" title="Listado de Acuerdos"><img src="imagenes/FONDO-2.png" style="width:20px;cursor:pointer;"/></a><input type="hidden" value="0" name="bin"></td>
 					<td colspan="2"><input type="text" name="codcatastral" id="codcatastral" value="<?php echo $_POST['codcatastral']?>" style="width:100%;" readonly></td>
 					<td class="saludo1" style="width:6%">Valor:</td>
 					<td style="width:10%">
@@ -450,8 +453,11 @@
 					<?php 
 						$xpm=0;
 						$chk='';
-						$ch=esta_en_array($_POST['dselvigencias'], $r[0]);
-						if($ch==1){$chk=" checked";}
+						if(isset($_POST['dselvigencias'])){
+							$ch=esta_en_array($_POST['dselvigencias'], $r[0]);
+							if($ch==1){$chk=" checked";}
+						}
+						
 						$iter='zebra1';
 						$iter2='zebra2';	
 						$varcol=$co;
@@ -481,7 +487,7 @@
 						$sqlr="SELECT *FROM tesoacuerdopredial_det WHERE idacuerdo='".$_POST['codacuerdo']."' AND estado='S'  ORDER BY vigencia ASC";
 						$res=mysqli_query($linkbd,$sqlr);
 						while($row=mysqli_fetch_assoc($res)){
-							$sq="SELECT avaluos FROM tesoprediosavaluos WHERE codigocatastral='".$_POST['codcatastral']."' and vigencia='".$row['vigencia']."'";
+							$sq="SELECT avaluo FROM tesoprediosavaluos WHERE codigocatastral='".$_POST['codcatastral']."' and vigencia='".$row['vigencia']."'";
 							$rs=mysqli_query($linkbd,$sq);
 							$rw=mysqli_fetch_assoc($rs);
 							echo "
@@ -643,15 +649,15 @@
 						if ((int)$fechamax >= (int)$fechamin){
 							if($_POST['tipomovimiento']=='201'){
 								$sql="INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) VALUES ('".$_POST['idcomp']."','34','$fechaf','".$_POST['concepto']."','0','".round($_POST['valor'])."','".round($_POST['valor'])."','0','1')";
-								view($sql);
+								view($sql, 'confirm');
 								//COMPROBANTE DEBITO
 								$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES ('34 ".$_POST['idcomp']."','".$_POST['banco']."','".$_POST['tercero']."','01','".$_POST['concepto']."','".$_POST['valor']."',0,1,'$vigAcuerdo','34','".$_POST['idcomp']."')";
-								view($sql);
+								view($sql, 'confirm');
 								$sq = "select cuentapuente from tesoparametros";
 								$row = view($sq);
 								//COMPROBANTE CREDITO
 								$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES ('34 ".$_POST['idcomp']."','".$row[0]['cuentapuente']."','".$_POST['tercero']."','01','".$_POST['concepto']."',0,'".$_POST['valor']."',1,'$vigAcuerdo','34','".$_POST['idcomp']."')";
-								view($sql);
+								view($sql, 'confirm');
 								for ($y=0;$y<count($_POST['dselvigencias']);$y++){
 									for($x=0;$x<count($_POST['dvigencias']);$x++){
 										if($_POST['dvigencias'][$x]==$_POST['dselvigencias'][$y]){
