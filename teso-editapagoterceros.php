@@ -530,7 +530,7 @@
 								</td>";
 						echo "<td class='saludo2'>
 								<input name='mddesvalores[]' value='".round($_POST['mddesvalores'][$x],0)."' type='hidden'>
-								<input name='mddesvalores2[]' value='".($_POST['mddesvalores2'][$x])."' type='text' style='width:100%;' readonly>
+								<input name='mddesvalores2[]' value='".round($_POST['mddesvalores2'][$x],2)."' type='text' style='width:100%;' readonly>
 								</td>
 							</tr>";
 		 			}
