@@ -120,7 +120,6 @@ EOD;
 		$tipopredio = $row[6];
 		$avaluo = $row[7];
 		$vigencia = $row[8];
-
 	}
 	$textodes = "Que en el listado catastral del Instituto Geográfico Agustin Codazzi para el $rs, aparece el predio ".$_GET['codig']." a nombre de: ";
 	$pdf->ln(5);
