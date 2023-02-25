@@ -365,7 +365,7 @@
 									echo "<input type='hidden' name='porsubacueducto[$x]' id='porsubacueducto[$x]' value='$rowpordescc[0]'/>";
 									echo "<input type='hidden' name='costosubacueducto[$x]' id='costosubacueducto[$x]' value='$rowpordescc[1]'/>";
 									
-									$sqlpordescf = "SELECT subsidio FROM srvcargo_fijo WHERE id_estrato = '$rowusoacueducto[2]' AND id_servicio = '2' AND version 0 $rowcorte[4]";
+									$sqlpordescf = "SELECT subsidio FROM srvcargo_fijo WHERE id_estrato = '$rowusoacueducto[2]' AND id_servicio = '2' AND version = $rowcorte[4]";
 									$respordescf = mysqli_query($linkbd,$sqlpordescf);
 									$rowpordescf = mysqli_fetch_row($respordescf);
 									echo "<input type='hidden' name='porsubalcantarilladofijo[$x]' id='porsubalcantarilladofijo[$x]' value='$rowpordescf[0]'/>";
