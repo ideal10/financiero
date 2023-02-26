@@ -241,7 +241,7 @@
 						$fechafa2=date('Y-m-d',$fechafa2-((24*60*60)));*/
 						$mes1=substr($_POST['periodo'],1,2);
 						$mes2=substr($_POST['periodo'],3,2);
-						$_POST['fecha']='01'.'/'.$mes1.'/'.$_POST['vigencias'];
+						$_POST['fecha']='01'.'/01/'.$_POST['vigencias'];
 						$_POST['fecha2']=intval(date("t",$mes2)).'/'.$mes2.'/'.$_POST['vigencias'];	
 						//echo "Fechas:".$_POST[fecha].'  '.$_POST[fecha2];
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
@@ -437,8 +437,9 @@
 	if(($pctasb[$k][1]<0 || $pctasb[$k][1]>0) || ($pctasb[$k][2]<0 || $pctasb[$k][2]>0) || ($pctasb[$k][3]<0 || $pctasb[$k][3]>0))
  	{
 	$saldofinal=$pctasb[$k][1]+$pctasb[$k][2]-$pctasb[$k][3];
-	 $nomc=existecuentanicsp($pctasb[$k][0]);	 
-	 $sqlr="insert into usr_session (id,cuenta,nombrecuenta,saldoinicial,debito,credito,saldofinal) values($i,'".$pctasb[$k][0]."','".$nomc."','".$pctasb[$k][1]."','".$pctasb[$k][2]."','".$pctasb[$k][3]."','".$saldofinal."')";
+	 $nomc=existecuentanicsp($pctasb[$k][0]);
+	 $nomCuenta = str_replace(",", "", $nomc);
+	 $sqlr="insert into usr_session (id,cuenta,nombrecuenta,saldoinicial,debito,credito,saldofinal) values($i,'".$pctasb[$k][0]."','".$nomCuenta."','".$pctasb[$k][1]."','".$pctasb[$k][2]."','".$pctasb[$k][3]."','".$saldofinal."')";
 	// $sqlr="insert into usr_session (id,cuenta,nombrecuenta,saldoinicial,debito,credito,saldofinal) values($i,'".$pctasb[$k][0]."','".$nomc."',".$viva.",".$pctasb[$k][2].",".$pctasb[$k][3].",".$saldofinal.")";
 	 mysqli_query($linkbd, $sqlr);
 	 //echo "<br>".$sqlr;
@@ -603,7 +604,8 @@ if ($_POST['vchip']==1)
 	  while($rowc=mysqli_fetch_row($resc))
 	   {
 		   $ncta=existecuentanicsp($rowc[0]);		   
-	  echo "<tr class='saludo3'><td ><input type='hidden' name='cuentac[]' value='$rowc[0]'>$rowc[0]</td><td >$ncta</td><td><input type='hidden' name='saldoinic[]' value='$rowc[1]'>$rowc[1]</td><td ><input type='hidden' name='debitosc[]' value='$rowc[2]'>$rowc[2]</td><td ><input type='hidden' name='creditosc[]' value='$rowc[3]'>$rowc[3]</td><td ><input type='hidden' name='saldofinc[]' value='$rowc[4]'>$rowc[4]</td>";
+		   $nomCuenta = str_replace(",", "", $ncta);
+	  echo "<tr class='saludo3'><td ><input type='hidden' name='cuentac[]' value='$rowc[0]'>$rowc[0]</td><td >$nomCuenta</td><td><input type='hidden' name='saldoinic[]' value='$rowc[1]'>$rowc[1]</td><td ><input type='hidden' name='debitosc[]' value='$rowc[2]'>$rowc[2]</td><td ><input type='hidden' name='creditosc[]' value='$rowc[3]'>$rowc[3]</td><td ><input type='hidden' name='saldofinc[]' value='$rowc[4]'>$rowc[4]</td>";
 	  $chk='';
 	  $chk2='';
 	  if(strlen($rowc[0])==6)
