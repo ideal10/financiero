@@ -47,6 +47,16 @@
 				}
 				
 			}
+
+			function excell()
+            {
+                document.form2.action="cont-var_trimestra_excel.php";
+                document.form2.target="_BLANK";
+                document.form2.submit(); 
+                document.form2.action="";
+                document.form2.target="";
+            }
+
 			function pdf()
 			{
 				document.form2.action="pdfbalance.php";
@@ -106,6 +116,7 @@
 					<a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"></a>
 					<?php if($_POST['gchip']=='1'){?><a href="<?php echo "archivos/".$_SESSION['usuario']."VARIACIONES-TRIMESTRALES-$_POST[periodo].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="Csv"></a><a href="descargartxt.php?id=VARIACIONES_TRIMESTRALES.txt&dire=archivos" target="_blank" class="mgbt"><img src="imagenes/cgn.png" style="width: 40px; height: 40px;" title="contraloria general de la nacion"></a><?php } ?>
 					<a href="cont-gestioninformecgr.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+					<img src="imagenes/excel.png" title="Excel" onClick='excell()' class="mgbt"/>
 					<a><img class="icorot" src="imagenes/reload.png" title="Refrescar" onClick="generar()"/></a>
 				</td>
          	</tr>
@@ -336,7 +347,7 @@
 							</tr>";
     					$tam=$niveles[$_POST['nivel']-1];
 						$crit1=" and left(cuenta,$tam)>='$_POST[cuenta1]' and left(cuenta,$tam)<='$_POST[cuenta2]' ";
-						$sqlr2 = "select distinct cuenta,tipo from cuentasnicps where estado ='S' and length(cuenta)=$tam ".$crit1." group by cuenta,tipo order by cuenta ";
+						$sqlr2 = "select distinct cuenta,tipo from cuentasnicsp where estado ='S' and length(cuenta)=$tam ".$crit1." group by cuenta,tipo order by cuenta ";
 						$rescta = mysqli_query($linkbd_v7, $sqlr2);
 						$i=0;
 						//echo $sqlr2;
@@ -368,7 +379,7 @@
 						AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'      
 		  		  		AND comprobante_det.centrocosto like '%$_POST[cc]%'
 		  				GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
-   						ORDER BY comprobante_det.cuenta";
+   						ORDER BY comprobante_det.cuenta";echo $sqlr3."hola";
 
 						foreach($bases as $key => $base){
 							$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
@@ -644,7 +655,7 @@
 									<input type='hidden' name='dsaldoant[]' value= '".round($row["saldoinicial"],2)."'> 
 									<input type='hidden' name='dsaldo[]' value= '".round($row["saldofinal"],2)."'>
 								</td>
-							</tr>" ;	 
+							</tr>" ;
 	 						fputs($Descriptor1,$row["cuenta"].";".$row["nombrecuenta"].";".number_format($row["saldoinicial"],3,",","").";".number_format($row["saldofinal"],3,",","")."\r\n");
 
 	  						fputs($Descriptor2,"D\t".$row["cuenta"]."\t".$row["nombrecuenta"]."\t".round($row["saldoinicial"],2)."\t".round($row["saldofinal"],2)."\r\n");
