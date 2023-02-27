@@ -465,14 +465,14 @@
 					$valorsub_ac = 0;
 					if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
 					{
-						$tarifa_ab = 348.9;
-						$tarifa_ac = 348.9;
+						$tarifa_ab = $_POST['costosubalcantarillado'][$numfac];
+						$tarifa_ac = $_POST['costosubalcantarillado'][$numfac];
 						$porcentaje_ac = 50;
 						$valorcon_ac = ($tarifa_ac * $porcentaje_ac) / 100;
 					}
 					elseif($_POST['estratoclientenum'][$numfac] == 8 || $_POST['estratoclientenum'][$numfac] == 9)
 					{
-						$tarifa_ab = 348.9;
+						$tarifa_ab = $_POST['costosubalcantarillado'][$numfac];
 						$porcentaje_ac = 0;
 					}
 					else 
@@ -480,24 +480,17 @@
 						$porcentaje_ac = 0;
 						$valorcon_ac = 0;
 					}
-					if($_POST['porsubalcantarillado'][$numfac] != '')
+					
+					if($_POST['porsubalcantarillado'][$numfac] != "0")
 					{
 						$porcentaje_ab = $_POST['porsubalcantarillado'][$numfac];
 						$valorsub_ab = ($tarifa_ab * $porcentaje_ab) / 100;
 					}
 					else
 					{
-						$porcentaje_ab = 0;
 						$valorsub_ab = 0;
-	
-						if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
-						{
-							$porcentaje_ab = 50;
-						}
-						elseif($_POST['estratoclientenum'][$numfac] == 10)
-						{
-							$porcentaje_ab = 50;
-						}
+						$porcentaje_ab = $_POST['contribucionalcantarillado'][$numfac];;
+						
 					}
 					if($consumo1 > 16)
 					{
@@ -788,12 +781,12 @@
 			
 			$frecuencu_rec = 2;
 			$frecuencu_bar = 1;
-			$val_cft = 4296.81;
-			$val_cvna = 185631.10;
-			$val_trn = 0.06971;
+			$val_cft = 5195.27;
+			$val_cvna = 219802.16;
+			$val_trn = 0.05760;
 			$val_tra = 0;
 			$val_tfa = 0;
-			$val_cva = 178205.86;
+			$val_cva = 211010.08;
 			$val_tfn = 0;
 		}
 		//cuadro 1 
