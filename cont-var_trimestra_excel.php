@@ -72,8 +72,8 @@
     {
         $total = 0;
         $porcentaje = 0;
-        $total = $_POST['dsaldoant'][$xx] - $_POST['saldofinal'][$xx];
-        $porcentaje=(($_POST['dsaldoant'][$xx] - $_POST['saldofinal'][$xx])/$_POST['saldofinal'][$xx])*100;
+        $total = $_POST['dsaldoant'][$xx] - $_POST['dsaldo'][$xx];
+        $porcentaje=(($_POST['dsaldoant'][$xx] - $_POST['dsaldo'][$xx])/$_POST['dsaldo'][$xx])*100;
         $objPHPExcel->setActiveSheetIndex(0)
         ->setCellValueExplicit ("A$i", $_POST['dcuentas'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("B$i", $_POST['dncuentas'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
@@ -81,7 +81,7 @@
         ->setCellValueExplicit ("D$i", $_POST['dsaldo'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("E$i", $total, PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("F$i", $porcentaje, PHPExcel_Cell_DataType :: TYPE_STRING);
-        if( strlen($_POST['porcentaje'][$xx]) < 6){
+        if( strlen($_POST['dcuentas'][$xx]) < 6){
 			$objPHPExcel->getActiveSheet()->getStyle("A$i:F$i")->getFont()->setBold(true);
 		}else{
 			$objPHPExcel->getActiveSheet()->getStyle("A$i:F$i");
