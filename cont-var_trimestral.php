@@ -374,8 +374,7 @@
 						AND comprobante_cab.estado = 1
 						AND (comprobante_det.valdebito > 0
                			OR comprobante_det.valcredito > 0)         
-						AND comprobante_det.tipo_comp = 102 
-						AND comprobante_det.tipo_comp <> 13
+						AND comprobante_det.tipo_comp = 102
 						AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'      
 		  		  		AND comprobante_det.centrocosto like '%$_POST[cc]%'
 		  				GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
@@ -513,8 +512,7 @@
 						AND comprobante_cab.estado = 1
 						AND (comprobante_det.valdebito > 0
                			OR comprobante_det.valcredito > 0)
-          				AND comprobante_det.tipo_comp <> 7 
-						AND comprobante_det.tipo_comp <> 13
+          				AND comprobante_det.tipo_comp <> 7
 		   				AND comprobante_cab.fecha BETWEEN '' AND '$fechafa3'
 						AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'		
 						AND comprobante_det.centrocosto like '%$_POST[cc]%'
