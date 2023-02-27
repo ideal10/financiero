@@ -354,6 +354,7 @@
 					<td class="saludo1">Fuente:</td>
 					<td>
 						<input type="text" id="fuente" name="fuente" value="<?php echo $_POST['fuente'] ?>" style="width:80%;">
+						<input type="hidden" id="causacion" name="causacion" value="<?php echo $_POST['causacion'] ?>" style="width:80%;">
 						<a onClick="despliegaModalFuentes('visible')" title="Listado de fuentes"><img src="imagenes/find02.png" style="width:20px;cursor:pointer;"/></a>
 					</td>
 					<td colspan="2">
