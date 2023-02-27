@@ -16,7 +16,7 @@
         ->setKeywords("contabilidad")
         ->setCategory("contabilidad");
 	//----Cuerpo de Documento----
-	$objPHPExcel->getActiveSheet()->mergeCells('A1:E1');
+	$objPHPExcel->getActiveSheet()->mergeCells('A1:F1');
 	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'Variacion trimestral');
 
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
@@ -30,7 +30,7 @@
 	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); 
 	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER); 
 	$objPHPExcel-> getActiveSheet ()
-		-> getStyle ("A2:E2")	
+		-> getStyle ("A2:F2")	
         -> getFill ()
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
@@ -57,29 +57,34 @@
 		"size"  => 12,
 		"name" => "Verdana"
 		));
-	$objPHPExcel->getActiveSheet()->getStyle('A2:E2')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A2:F2')->applyFromArray($borders);
 	$objPHPExcel->setActiveSheetIndex(0)
 	->setCellValue('A2', 'CODIGO')
 	->setCellValue('B2', 'CUENTA')
 	->setCellValue('C2', 'Saldo Final - Vigencia Anterior')
 	->setCellValue('D2', 'Saldo Final - Vigencia Actual')
-	->setCellValue('E2', 'Variacion Relativa');
+	->setCellValue('E2', 'Variacion Relativa')
+	->setCellValue('F2', 'Variacion Porcentual');
 	
 	$i=3;
 
     for($xx=0; $xx<count($_POST['dcuentas']); $xx++)
     {
+        $total = 0;
+        $porcentaje = 0;
         $total = $_POST['dsaldoant'][$xx] - $_POST['saldofinal'][$xx];
+        $porcentaje=(($_POST['dsaldoant'][$xx] - $_POST['saldofinal'][$xx])/$_POST['saldofinal'][$xx])*100;
         $objPHPExcel->setActiveSheetIndex(0)
         ->setCellValueExplicit ("A$i", $_POST['dcuentas'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("B$i", $_POST['dncuentas'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("C$i", $_POST['dsaldoant'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("D$i", $_POST['dsaldo'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("E$i", $total, PHPExcel_Cell_DataType :: TYPE_STRING);
-        if( strlen($_POST['dcuentas'][$xx]) < 6){
-			$objPHPExcel->getActiveSheet()->getStyle("A$i:E$i")->getFont()->setBold(true);
+        ->setCellValueExplicit ("E$i", $total, PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("F$i", $porcentaje, PHPExcel_Cell_DataType :: TYPE_STRING);
+        if( strlen($_POST['porcentaje'][$xx]) < 6){
+			$objPHPExcel->getActiveSheet()->getStyle("A$i:F$i")->getFont()->setBold(true);
 		}else{
-			$objPHPExcel->getActiveSheet()->getStyle("A$i:E$i");
+			$objPHPExcel->getActiveSheet()->getStyle("A$i:F$i");
 		}
 
 		$i++;
@@ -91,6 +96,7 @@
 	$objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->setTitle('VARIACIONES');
 	$objPHPExcel->setActiveSheetIndex(0);
 
