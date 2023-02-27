@@ -57,7 +57,7 @@
 		"size"  => 12,
 		"name" => "Verdana"
 		));
-	$objPHPExcel->getActiveSheet()->getStyle('A2:Q2')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A2:E2')->applyFromArray($borders);
 	$objPHPExcel->setActiveSheetIndex(0)
 	->setCellValue('A2', 'CODIGO')
 	->setCellValue('B2', 'CUENTA')
@@ -74,14 +74,13 @@
         ->setCellValueExplicit ("A$i", $_POST['dcuentas'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("B$i", $_POST['dncuentas'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("C$i", $_POST['dsaldoant'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("D$i", $_POST['saldofinal'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("D$i", $_POST['dsaldo'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("E$i", $total, PHPExcel_Cell_DataType :: TYPE_STRING);
         if( strlen($_POST['dcuentas'][$xx]) < 6){
 			$objPHPExcel->getActiveSheet()->getStyle("A$i:E$i")->getFont()->setBold(true);
 		}else{
 			$objPHPExcel->getActiveSheet()->getStyle("A$i:E$i");
 		}
-        $objPHPExcel->getActiveSheet()->getStyle("A$i:E$i")->applyFromArray($styleArray);
 
 		$i++;
     }

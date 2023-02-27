@@ -379,7 +379,7 @@
 						AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'      
 		  		  		AND comprobante_det.centrocosto like '%$_POST[cc]%'
 		  				GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
-   						ORDER BY comprobante_det.cuenta";echo $sqlr3."hola";
+   						ORDER BY comprobante_det.cuenta";
 
 						foreach($bases as $key => $base){
 							$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
