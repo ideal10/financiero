@@ -77,10 +77,10 @@
         $objPHPExcel->setActiveSheetIndex(0)
         ->setCellValueExplicit ("A$i", $_POST['dcuentas'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("B$i", $_POST['dncuentas'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("C$i", $_POST['dsaldoant'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("D$i", $_POST['dsaldo'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("E$i", $total, PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("F$i", $porcentaje, PHPExcel_Cell_DataType :: TYPE_STRING);
+        ->setCellValueExplicit ("C$i", $_POST['dsaldoant'][$xx], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("D$i", $_POST['dsaldo'][$xx], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("E$i", $total, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("F$i", $porcentaje, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
         if( strlen($_POST['dcuentas'][$xx]) < 6){
 			$objPHPExcel->getActiveSheet()->getStyle("A$i:F$i")->getFont()->setBold(true);
 		}else{
