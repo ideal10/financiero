@@ -273,7 +273,7 @@
                             }
                             else
                             {
-                                $tff01=8;$tff02=9;
+                                $tff01=9;$tff02=9;
                             }
 
                             echo "
@@ -282,7 +282,8 @@
                                 <tr><td colspan='$tff02'>Certificado Registro Presupuestal Encontrados: $ntr</td></tr>
                                 <tr>
                                     <td class='titulos2' style='width:5%'>Vigencia</td>
-                                    <td class='titulos2' style='width:4%'>Numero</td>
+                                    <td class='titulos2' style='width:4%'>Numero RP</td>
+                                    <td class='titulos2' style='width:4%'>CDP</td>
                                     <td class='titulos2' >Objeto</td>
                                     <td class='titulos2' >Tercero</td>
                                     <td class='titulos2'>Valor</td>
@@ -321,6 +322,7 @@
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='ccp-rpVisualizar.php?is=$row[1]&vig=$row[0]'\" style='text-transform:uppercase; $estilo' >
                                     <td>$row[0]</td>
                                     <td>$row[1]</td>
+                                    <td>$row[2]</td>
                                     
                                     <td>$row[11]</td>
                                     <td>$row[5] - ".buscatercero($row[5])."</td>
@@ -352,8 +354,8 @@
                             $resp = mysqli_query($linkbd,$sqlr);
                             $ntr = mysqli_num_rows($resp);
                             $con=1;
-                            if($_POST['iddeshff']==1){$tff01=10;$tff02=11;}
-                            else {$tff01=9;$tff02=10;}
+                            if($_POST['iddeshff']==1){$tff01=11;$tff02=12;}
+                            else {$tff01=10;$tff02=11;}
                             echo "
                             <table class='inicio' align='center'>
                                 <tr><td colspan='$tff01' class='titulos'>.: Resultados Busqueda:</td></tr>
