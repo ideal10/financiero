@@ -245,6 +245,8 @@
 				//echo "$_POST[genbal]";
   				//**** para sacar la consulta del balance se necesitan estos datos ********
   				//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
+
+				
 				
 				if($_POST['genbal']==1 && $_POST['gbalance']==0 )
 				{	
@@ -253,6 +255,11 @@
 					$oculto=$_POST['oculto'];
 					if($_POST['oculto'])
 					{
+						$sqlrcc = "select id_cc from centrocosto where entidad='N'";
+						$rescc = mysqli_query($linkbd_v7, $sqlrcc);
+						while($rowcc = mysqli_fetch_row($rescc))
+						{ $critcons2.=" and comprobante_det.centrocosto <> '$rowcc[0]' ";}
+
 						$_POST['cuenta1']='1';
 						$_POST['cuenta2']='9999999999999';
 						$horaini=date('h:i:s');		
@@ -272,48 +279,57 @@
 						$f2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
 						$fechafa=$vigusu."-01-01";
 						$fechafa2=date('Y-m-d',$fechafa2-((24*60*60)));*/
+
 						$mes1=substr($_POST['periodo'],1,2);
 						$mes2=substr($_POST['periodo'],3,2);
 						$vig=$_POST['vigencias']-1;
 						$numero = cal_days_in_month(CAL_GREGORIAN,$mes2,$vig);
 						
 						$_POST['fecha']='01'.'/'.$mes1.'/'.$_POST['vigencias'];
-						$_POST['fecha3']=$numero.'/'.$mes2.'/'.$vig;
-						$_POST['fecha4']=$numero.'/'.$mes2.'/'.$_POST['vigencias'];
+						$_POST['fecha3']='01'.'/'.$mes1.'/'.$vig;
+						$_POST['fecha4']=$numero.'/'.$mes2.'/'.$vig;
 						$_POST['fecha2']=intval(date("t",$mes2)).'/'.$mes2.'/'.$_POST['vigencias'];	
-						//echo "Fechas:".$_POST[fecha].'  '.$_POST[fecha2];	
+						/* echo "Fechas:".$_POST['fecha'].'  '.$_POST['fecha2']."<br>";	
+						echo "Fechas:".$_POST['fecha3'].'  '.$_POST['fecha4']."<br>"; */	
 						/* ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
 						$fechaf1=$fecha[3]."-".$fecha[2]."-".$fecha[1]; */
 
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 						$fechaf1 = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 
+						$fechafa2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
+						$fechafa2=date('Y-m-d',$fechafa2-((24*60*60)));
+					
 						/* ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'],$fecha);
 						$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1]; */
 
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'], $fecha);
 						$fechaf2 = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 
-						//echo "Fechas2:".$fechaf1.'  '.$fechaf2;	
 						/* ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha3'],$fecha);
 						$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1]; */
 
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha3'], $fecha);
-						$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+						$fechaf3 = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 
-						$fechafa2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
-						$f1=$fechafa2;	
+						$fechafa3=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
+						$fechafa3=date('Y-m-d',$fechafa3-((24*60*60)));
+
+						/* $fechafa2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
+						$f1=$fechafa2; */	
 						$f2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);	
 						$fechafa=$_POST['vigencias']."-01-01";
-						$fechafa2=date('Y-m-d',$fechafa2);
+						/* $fechafa2=date('Y-m-d',$fechafa2); */
+
+						
 						//Borrar el balance de prueba anterior
 						/* ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha4'],$fecha);
 						$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1]; */
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha4'], $fecha);
-						$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+						$fechaf4 = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 
-						$fechafa3=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
-						$fechafa3=date('Y-m-d',$fechafa3);
+						/* echo "Fechas2:".$fechafa3.'  '.$fechaf4.'  '.$fechaf3;	 */
+						
 						$sqlr2="select distinct digitos, posiciones from nivelesctas where estado='S' ORDER BY id_nivel DESC ";
 						$resn=mysqli_query($linkbd_v7, $sqlr2);
 						$rown=mysqli_fetch_row($resn);
@@ -363,6 +379,46 @@
 						}
 						mysqli_free_result($rescta);
 						$tam=$niveles[$_POST['nivel']-1];
+						// MOVIMIENTOS DEL PERIODO
+						$sqlr3="SELECT DISTINCT
+						SUBSTR(comprobante_det.cuenta,1,$tam),
+						sum(comprobante_det.valdebito)-
+						sum(comprobante_det.valcredito)
+						FROM comprobante_det, comprobante_cab
+						WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
+						AND comprobante_det.numerotipo = comprobante_cab.numerotipo
+						AND comprobante_cab.estado = 1
+						AND (comprobante_det.valdebito > 0
+						OR comprobante_det.valcredito > 0)
+						AND comprobante_cab.fecha BETWEEN '$fechaf1' AND '$fechaf2'
+						AND comprobante_det.tipo_comp <> 7 AND comprobante_det.tipo_comp <> 102 AND comprobante_det.tipo_comp <> 100 AND comprobante_det.tipo_comp <> 101 AND comprobante_det.tipo_comp <> 103 AND comprobante_det.tipo_comp<>104 ".$critcons." ".$critconscierre."
+						AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'
+						$busqueda
+						GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
+						ORDER BY comprobante_det.cuenta";
+
+						foreach($bases as $key => $base){
+							$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
+							$linkmulti -> set_charset("utf8");
+							$res = mysqli_query($linkmulti, $sqlr3);
+							while ($row =mysqli_fetch_row($res)){
+								$pctasb["$row[0]"][0]=$row[0];
+								$pctasb["$row[0]"][1]=$row[1];
+							}
+						}
+
+						$sqlrTipoComp = "SELECT codigo FROM tipo_comprobante WHERE codigo=102";
+						$resTipoComp = mysqli_query($linkbd_v7, $sqlrTipoComp);
+						$rowTipoComp = mysqli_fetch_row($resTipoComp);
+						if($rowTipoComp[0]!='')
+						{
+							$tipo_comp = 102;
+						}
+						else
+						{
+							$tipo_comp = 7;
+						}
+
 						//**** SALDO INICIAL ***
 						$sqlr3="SELECT DISTINCT
 						SUBSTR(comprobante_det.cuenta,1,$tam),
@@ -374,9 +430,9 @@
 						AND comprobante_cab.estado = 1
 						AND (comprobante_det.valdebito > 0
                			OR comprobante_det.valcredito > 0)         
-						AND comprobante_det.tipo_comp = 102
+						AND comprobante_det.tipo_comp = $tipo_comp
 						AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'      
-		  		  		AND comprobante_det.centrocosto like '%$_POST[cc]%'
+		  		  		AND comprobante_det.centrocosto like '%$_POST[cc]%' ".$critcons." ".$critcons2."
 		  				GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
    						ORDER BY comprobante_det.cuenta";
 
@@ -417,7 +473,6 @@
 							AND comprobante_det.tipo_comp <> 104
 							AND comprobante_det.tipo_comp <> 13
 							AND comprobante_det.cuenta!=''
-							AND comprobante_det.tipo_comp <> 13
 							AND comprobante_det.tipo_comp <> 7  $critcons $critcons2
 							AND comprobante_cab.fecha BETWEEN '$fecini' AND '$fechafa2'
 							AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'
@@ -467,6 +522,34 @@
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][1]+=$row[1]; 
 						} */
+
+						// MOVIMIENTOS DEL PERIODO
+						$sqlr3="SELECT DISTINCT
+						SUBSTR(comprobante_det.cuenta,1,$tam),
+						sum(comprobante_det.valdebito)-
+						sum(comprobante_det.valcredito)
+						FROM comprobante_det, comprobante_cab
+						WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
+						AND comprobante_det.numerotipo = comprobante_cab.numerotipo
+						AND comprobante_cab.estado = 1
+						AND (comprobante_det.valdebito > 0
+						OR comprobante_det.valcredito > 0)
+						AND comprobante_cab.fecha BETWEEN '$fechaf3' AND '$fechaf4'
+						AND comprobante_det.tipo_comp <> 7 AND comprobante_det.tipo_comp <> 102 AND comprobante_det.tipo_comp <> 100 AND comprobante_det.tipo_comp <> 101 AND comprobante_det.tipo_comp <> 103 AND comprobante_det.tipo_comp<>104 ".$critcons." ".$critconscierre."
+						AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'
+						$busqueda
+						GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
+						ORDER BY comprobante_det.cuenta";
+
+						foreach($bases as $key => $base){
+							$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
+							$linkmulti -> set_charset("utf8");
+							$res = mysqli_query($linkmulti, $sqlr3);
+							while ($row =mysqli_fetch_row($res)){
+								$pctasb["$row[0]"][0]=$row[0];
+								$pctasb["$row[0]"][2]=$row[1];
+							}
+						}
  
 						//**** SALDO INICIAL ***
 						$sqlr3="SELECT DISTINCT
@@ -479,7 +562,7 @@
 						AND comprobante_cab.estado = 1
 						AND (comprobante_det.valdebito > 0
                			OR comprobante_det.valcredito > 0)         
-						AND comprobante_det.tipo_comp = 7 
+						AND comprobante_det.tipo_comp = $tipo_comp 
 						AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'      
 		  		  		AND comprobante_det.centrocosto like '%$_POST[cc]%'
 		  				GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
@@ -503,30 +586,35 @@
 							$pctasb["$row[0]"][2]=$row[1];
  						} */
 						//*******MOVIMIENTOS PREVIOS PERIODO
-						$sqlr3="SELECT DISTINCT
-						SUBSTR(comprobante_det.cuenta,1,$tam),
-						sum(comprobante_det.valdebito)-
-						sum(comprobante_det.valcredito)
-     					FROM comprobante_det, comprobante_cab
-    					WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
-						AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-						AND comprobante_cab.estado = 1
-						AND (comprobante_det.valdebito > 0
-               			OR comprobante_det.valcredito > 0)
-          				AND comprobante_det.tipo_comp <> 7
-		   				AND comprobante_cab.fecha BETWEEN '' AND '$fechafa3'
-						AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'		
-						AND comprobante_det.centrocosto like '%$_POST[cc]%'
-		  				GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
-   						ORDER BY comprobante_det.cuenta";
 
-						foreach($bases as $key => $base){
-							$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
-							$linkmulti -> set_charset("utf8");
-							$res = mysqli_query($linkmulti, $sqlr3);
-							while ($row =mysqli_fetch_row($res)){
-								$pctasb["$row[0]"][0]=$row[0];
-								$pctasb["$row[0]"][2]+=$row[1];
+						if($fechafa3>='2018-01-01')
+						{
+							$fecini='2018-01-01';
+							$sqlr3="SELECT DISTINCT
+							SUBSTR(comprobante_det.cuenta,1,$tam),
+							sum(comprobante_det.valdebito)-
+							sum(comprobante_det.valcredito)
+							FROM comprobante_det, comprobante_cab
+							WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
+							AND comprobante_det.numerotipo = comprobante_cab.numerotipo
+							AND comprobante_cab.estado = 1
+							AND (comprobante_det.valdebito > 0
+							OR comprobante_det.valcredito > 0)
+							AND comprobante_det.tipo_comp <> 7
+							AND comprobante_cab.fecha BETWEEN '$fecini' AND '$fechafa3'
+							AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'		
+							AND comprobante_det.centrocosto like '%$_POST[cc]%'
+							GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
+							ORDER BY comprobante_det.cuenta";
+
+							foreach($bases as $key => $base){
+								$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
+								$linkmulti -> set_charset("utf8");
+								$res = mysqli_query($linkmulti, $sqlr3);
+								while ($row =mysqli_fetch_row($res)){
+									$pctasb["$row[0]"][0]=$row[0];
+									$pctasb["$row[0]"][2]+=$row[1];
+								}
 							}
 						}
 /* 
@@ -538,7 +626,7 @@
 							$pctasb["$row[0]"][0]=$row[0];
 							$pctasb["$row[0]"][2]+=$row[1]; 
  						} */ 
- 
+						
 						for ($y=0;$y<$_POST['nivel'];$y++)
 						{ 
 							$lonc=count($pctasb);
@@ -553,6 +641,7 @@
 									$ncuenta=substr($pctasb[$k][0],0,$niveles[$y-1]);
 									if($ncuenta!='')
 	  								{
+										//echo "<br>N:".$niveles[$y-1]." : cuenta:".$k." NC:".$ncuenta."  ".$pctasb["$ncuenta"][1]."  ".$pctasb["$ncuenta"][2]."  ".$pctasb["$ncuenta"][3];	
 										$pctasb["$ncuenta"][0]=$ncuenta;
 										$pctasb["$ncuenta"][1]+=$pctasb[$k][1];
 										$pctasb["$ncuenta"][2]+=$pctasb[$k][2];
@@ -569,7 +658,7 @@
 						{	 
 							if(($pctasb[$k][1]<0 || $pctasb[$k][1]>0) || ($pctasb[$k][2]<0 || $pctasb[$k][2]>0))
 							{
-								//echo "hola ".$pctasb[$k][2];
+								//echo "<br> hola $k --> ".$pctasb[$k][1];
 								$nomc=existecuentanicsp($pctasb[$k][0]);	 
 								$sqlr="insert into usr_session (id,cuenta,nombrecuenta,saldoinicial,saldofinal) values($i,'".$pctasb[$k][0]."','".$nomc."',".$pctasb[$k][1].",".$pctasb[$k][2].")";
 								// $sqlr="insert into usr_session (id,cuenta,nombrecuenta,saldoinicial,debito,credito,saldofinal) values($i,'".$pctasb[$k][0]."','".$nomc."',".$viva.",".$pctasb[$k][2].",".$pctasb[$k][3].",".$saldofinal.")";
