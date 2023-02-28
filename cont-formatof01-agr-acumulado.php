@@ -229,6 +229,11 @@
 					$oculto=$_POST['oculto'];
 					if($_POST['oculto'])
 					{
+                        $sqlrcc = "select id_cc from centrocosto where entidad='N'";
+						$rescc = mysqli_query($linkbd_v7, $sqlrcc);
+						while($rowcc = mysqli_fetch_row($rescc))
+						{ $critcons2.=" and comprobante_det.centrocosto <> '$rowcc[0]' ";}
+                        
 						$_POST['cuenta1']='1';
 						$_POST['cuenta2']='9999999999999';
 						$horaini=date('h:i:s');		
@@ -351,7 +356,7 @@
 						OR comprobante_det.valcredito > 0)         
 						AND comprobante_det.tipo_comp = 102 
 						AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'      
-						AND comprobante_det.centrocosto like '%$_POST[cc]%'
+						AND comprobante_det.centrocosto like '%$_POST[cc]%' ".$critcons." ".$critcons2."
 						GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 						ORDER BY comprobante_det.cuenta";
 
@@ -386,7 +391,7 @@
 							AND comprobante_det.tipo_comp <> 103
 							AND comprobante_det.tipo_comp <> 104
 							AND comprobante_det.tipo_comp <> 102
-							AND comprobante_det.tipo_comp <> 7  ".$critcons."  
+							AND comprobante_det.tipo_comp <> 7  ".$critcons." ".$critcons2." 
 							AND comprobante_cab.fecha BETWEEN '$fecini' AND '$fechafa2'
 							AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'		 
 							AND comprobante_det.centrocosto like '%$_POST[cc]%'
