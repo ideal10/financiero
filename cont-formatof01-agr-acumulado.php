@@ -78,7 +78,7 @@
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 					<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"></a>
-					<?php if($_POST['gchip']=='1'){?><a href="<?php echo "archivos/FORMATO_".$_POST['vigencias'].$_POST['periodo']."_FO1_AGR.csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="csv"></a><?php } ?>
+					<?php if($_POST['gchip']=='1'){?><a href="<?php echo "archivos/FORMATO_".$_POST['vigencias'].$_POS['mesReporte']."_F01_AGR.csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="csv"></a><?php } ?>
 					<a href="cont-contraloriadpto.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
          	</tr>
@@ -250,6 +250,7 @@
 						$fechafa2=date('Y-m-d',$fechafa2-((24*60*60)));*/
 						$mes1=substr($_POST['periodo'],1,2);
 						$mes2=substr($_POST['periodo'],3,2);
+                        $_POST['mesReporte']= $mes2; 
 						$_POST['fecha']='01'.'/01/'.$_POST['vigencias'];
 						$_POST['fecha2']=intval(date("t",$mes2)).'/'.$mes2.'/'.$_POST['vigencias'];	
 						//echo "Fechas:".$_POST[fecha].'  '.$_POST[fecha2];
@@ -554,6 +555,7 @@
 	echo "<DIV class='ejemplo'>INICIO:$horaini FINALIZO: $horafin</DIV>";
 	}
 ?> 
+    <input type="hidden" name = "mesReporte" value = "<?php echo $_POS['mesReporte']; ?>">
 <?php
 if ($_POST['vchip']==1)
  {
@@ -676,7 +678,7 @@ if ($_POST['vchip']==1)
 		<?php
 		if($_POST['gchip']=='1')
 		 {
-		 $namearch="archivos/FORMATO_$_POST[vigencias]$_POST[periodo]_F01_AGR.csv";
+		 $namearch="archivos/FORMATO_$_POST[vigencias]$_POS[mesReporte]_F01_AGR.csv";
 		 $Descriptor1 = fopen($namearch,"w+"); 
 		 /* fputs($Descriptor1,"(S) Codigo Contable;(C) Nombre De La Cuenta;(D) Saldo Anterior;(D) Debito;(D) Credito;(D) Saldo Corriente;(D) Saldo No Corriente\r\n"); */
 		for($x=0;$x<count($_POST['cuentac']);$x++)
