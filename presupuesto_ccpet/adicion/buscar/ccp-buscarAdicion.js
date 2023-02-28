@@ -11,6 +11,7 @@ const app = createApp({
         detallesAdicion: [],
         numActo: '',
         loading: false,
+        letrero: true,
       }
     },
 
@@ -19,21 +20,22 @@ const app = createApp({
 	  },
 
     computed: {
-      existeInformacion(){
+      // existeInformacion(){
 
-        if (this.detallesAd.length > 0) {
-          return true;
-        }
-        else {
-          return false;
-        }
-      },
+      //   if (this.detallesAd.length > 0) {
+      //     return true;
+      //   }
+      //   else {
+      //     return false;
+      //   }
+      // },
 
     },
 
     methods: {
 
       async buscarAdiciones() {
+        
         //console.log(JSON.parse(JSON.stringify(this.detallesAd)));
         let fechaInicial = document.getElementById('fc_1198971545').value;
         let fechaFinal = document.getElementById('fc_1198971546').value;
@@ -56,7 +58,7 @@ const app = createApp({
           formData.append("numActo", this.numActo);
 
           //console.log(window.location);
-
+          this.letrero = false;
           const URL = `${DIR_FULL}presupuesto_ccpet/adicion/buscar/ccp-buscarAdicion.php?action=buscarAdiciones`;
 
           await axios.post(URL, formData)
