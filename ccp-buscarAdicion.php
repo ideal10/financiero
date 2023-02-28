@@ -133,7 +133,7 @@
                         </thead>
                         <tbody>
                             
-                            <tr v-show="!existeInformacion">
+                            <tr v-show="letrero == true">
                                 <td colspan="7">
                                     <div style="text-align: center; color:turquoise; font-size:large" class="h4 text-primary text-center">
                                         Utilice los filtros para buscar informaci&oacute;n.
