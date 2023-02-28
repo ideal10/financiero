@@ -61,9 +61,8 @@ const app = createApp({
           this.letrero = false;
           const URL = `${DIR_FULL}presupuesto_ccpet/adicion/buscar/ccp-buscarAdicion.php?action=buscarAdiciones`;
 
-          await axios.post(URL, formData)
+          await axios.post('presupuesto_ccpet/adicion/buscar/ccp-buscarAdicion.php?action=buscarAdiciones',formData)
             .then((response) => {
-              console.log(response.data);
               this.detallesAd = response.data.adiciones;
               
             });
