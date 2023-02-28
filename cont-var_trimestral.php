@@ -403,7 +403,7 @@
 							$res = mysqli_query($linkmulti, $sqlr3);
 							while ($row =mysqli_fetch_row($res)){
 								$pctasb["$row[0]"][0]=$row[0];
-								$pctasb["$row[0]"][1]=$row[1];
+								$pctasb["$row[0]"][2]=$row[1];
 							}
 						}
 
@@ -442,7 +442,7 @@
 							$res = mysqli_query($linkmulti, $sqlr3);
 							while ($row =mysqli_fetch_row($res)){
 								$pctasb["$row[0]"][0]=$row[0];
-								$pctasb["$row[0]"][1]+=$row[1];
+								$pctasb["$row[0]"][2]+=$row[1];
 							}
 						}
 
@@ -486,7 +486,7 @@
 								$res = mysqli_query($linkmulti, $sqlr3);
 								while ($row =mysqli_fetch_row($res)){
 									$pctasb["$row[0]"][0]=$row[0];
-									$pctasb["$row[0]"][1]+=$row[1];
+									$pctasb["$row[0]"][2]+=$row[1];
 								}
 							}
 
@@ -547,7 +547,7 @@
 							$res = mysqli_query($linkmulti, $sqlr3);
 							while ($row =mysqli_fetch_row($res)){
 								$pctasb["$row[0]"][0]=$row[0];
-								$pctasb["$row[0]"][2]=$row[1];
+								$pctasb["$row[0]"][1]=$row[1];
 							}
 						}
  
@@ -574,7 +574,7 @@
 							$res = mysqli_query($linkmulti, $sqlr3);
 							while ($row =mysqli_fetch_row($res)){
 								$pctasb["$row[0]"][0]=$row[0];
-								$pctasb["$row[0]"][2]+=$row[1];
+								$pctasb["$row[0]"][1]+=$row[1];
 							}
 						}
 
@@ -613,7 +613,7 @@
 								$res = mysqli_query($linkmulti, $sqlr3);
 								while ($row =mysqli_fetch_row($res)){
 									$pctasb["$row[0]"][0]=$row[0];
-									$pctasb["$row[0]"][2]+=$row[1];
+									$pctasb["$row[0]"][1]+=$row[1];
 								}
 							}
 						}
