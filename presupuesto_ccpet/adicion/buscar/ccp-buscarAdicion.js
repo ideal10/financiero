@@ -20,8 +20,7 @@ const app = createApp({
 
     computed: {
       existeInformacion(){
-        const det = JSON.parse(JSON.stringify(this.detallesAd));
-        return det.length > 0 ? true : false
+        return this.detallesAd.length > 0 ? true : false
       },
 
     },
