@@ -20,7 +20,13 @@ const app = createApp({
 
     computed: {
       existeInformacion(){
-        return this.detallesAd.length > 0 ? true : false
+
+        if (this.detallesAd.length > 0) {
+          return true;
+        }
+        else {
+          return false;
+        }
       },
 
     },
