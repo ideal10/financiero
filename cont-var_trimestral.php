@@ -255,6 +255,8 @@
 					$oculto=$_POST['oculto'];
 					if($_POST['oculto'])
 					{
+						$critcons=" and comprobante_det.tipo_comp <> 19 ";
+						
 						$sqlrcc = "select id_cc from centrocosto where entidad='N'";
 						$rescc = mysqli_query($linkbd_v7, $sqlrcc);
 						while($rowcc = mysqli_fetch_row($rescc))
