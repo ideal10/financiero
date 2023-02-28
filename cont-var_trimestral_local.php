@@ -146,7 +146,7 @@
 			
     		<table class="inicio" align="center"> 
       		<tr>
-        		<td class="titulos" colspan="10">Variacion Trimestral</td>
+        		<td class="titulos" colspan="10">Variacion Trimestral - Local</td>
         		<td class="cerrar" style="width:7%;"><a href="cont-principal.php">&nbsp;Cerrar</a></td>
      		</tr>   
       		<tr>
