@@ -63,7 +63,7 @@ const app = createApp({
 
           await axios.post(URL, formData)
             .then((response) => {
-              
+              console.log(response.data);
               this.detallesAd = response.data.adiciones;
               
             });
