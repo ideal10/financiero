@@ -958,7 +958,7 @@
 		                  		$res=mysqli_query($linkbd,$sqlr);		 
 								while ($row =mysqli_fetch_row($res)) 
 	    						{
-		 							$sqlr="select * from  tesoingresos_det where codigo='$row[0]' and vigencia='$_POST[vigencias]'";
+		 							$sqlr="select * from  tesoingresos_det where codigo='$row[0]' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$row[0]')";
 		  							$res2=mysqli_query($linkbd,$sqlr);	
 		  							while($row2 =mysqli_fetch_row($res2))
 		   							{
@@ -994,11 +994,11 @@
 		 						}
 								 //****** RECAUDO TRANSFERENCIAS *******
 							$sqlr="select tesorecaudotransferencia_det.ingreso, sum(tesorecaudotransferencia_det.valor), tesorecaudotransferencia.banco,tesorecaudotransferencia.ncuentaban, tesorecaudotransferencia.id_recaudo from  tesorecaudotransferencia_det,tesorecaudotransferencia where tesorecaudotransferencia.estado='S' and MONTH(tesorecaudotransferencia.fecha)='$_POST[mes]' and YEAR(tesorecaudotransferencia.fecha)='".$_POST['vigencias']."' and tesorecaudotransferencia_det.ingreso='".substr($_POST['ddescuentos'][$x],2,$tm-2)."' and tesorecaudotransferencia_det.id_recaudo=tesorecaudotransferencia.id_recaudo group by tesorecaudotransferencia_det.ingreso";
-							
+							echo $sqlr;
 							$res=mysqli_query($linkbd,$sqlr);		 
 						   while ($row =mysqli_fetch_row($res)) 
 						   {
-								$sqlr="select *from  tesoingresos_det where codigo='$row[0]' and vigencia='$_POST[vigencias]'";
+								$sqlr="select *from  tesoingresos_det where codigo='$row[0]' and vigencia = (SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$row[0]')";
 								 $res2=mysqli_query($linkbd,$sqlr);	
 								 while($row2 =mysqli_fetch_row($res2))
 								  {
@@ -1038,7 +1038,7 @@
 							while ($row =mysqli_fetch_row($res)) 
 							{
 								
-									$sqlr="select *from  tesoingresos_det where codigo='$row[0]' and vigencia='$_POST[vigencias]'";
+									$sqlr="select *from  tesoingresos_det where codigo='$row[0]' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$row[0]')";
 									$res2=mysqli_query($linkbd,$sqlr);	
 									//echo "$row[0] - ".$sqlr;
 									while($row2 =mysqli_fetch_row($res2))
