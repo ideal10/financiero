@@ -250,13 +250,13 @@
 					$valorsub_cc = 0;
 					if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
 					{
-						$tarifa_cb = $tarifa_cc = 1026.25;
+						$tarifa_cb = $tarifa_cc = $_POST['costosubacueducto'][$numfac];
 						$porcentaje_cc = 50;
 						$valorcon_cc = ($tarifa_cc * $porcentaje_cc) / 100;
 					}
 					elseif($_POST['estratoclientenum'][$numfac] == 8 || $_POST['estratoclientenum'][$numfac] == 9)
 					{
-						$tarifa_cb = $tarifa_cc = 1026.25;
+						$tarifa_cb = $tarifa_cc = $_POST['costosubacueducto'][$numfac];
 						$porcentaje_cc = 0;
 						$valorcon_cc = 0;
 						
@@ -281,7 +281,7 @@
 						elseif($_POST['estratoclientenum'][$numfac] == 8 || $_POST['estratoclientenum'][$numfac] == 9)
 						{
 							
-							$tarifa_cb = $tarifa_cc = 1026.25;
+							$tarifa_cb = $tarifa_cc = $_POST['costosubacueducto'][$numfac];
 							$porcentaje_cc = 0;
 							$valorcon_cc = 0;
 							$porcentaje_cb = 0;

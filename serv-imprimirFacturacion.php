@@ -359,7 +359,7 @@
 									$rowpordescf = mysqli_fetch_row($respordescf);
 									echo "<input type='hidden' name='porsubacueductofijo[$x]' id='porsubacueductofijo[$x]' value='$rowpordescf[0]'/>";
 									
-									$sqlpordescc = "SELECT subsidio, costo_unidad FROM srvtarifas WHERE id_estrato = '$rowusoacueducto[2]' AND id_servicio = '1' AND subsidio <> 0 AND version = $rowcorte[4]";
+									$sqlpordescc = "SELECT subsidio, costo_unidad FROM srvtarifas WHERE id_estrato = '$rowusoacueducto[2]' AND id_servicio = '1' AND version = $rowcorte[4]";
 									$respordescc = mysqli_query($linkbd,$sqlpordescc);
 									$rowpordescc = mysqli_fetch_row($respordescc);
 									echo "<input type='hidden' name='porsubacueducto[$x]' id='porsubacueducto[$x]' value='$rowpordescc[0]'/>";
