@@ -76,7 +76,6 @@
 					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 					//$sqlr="SELECT DISTINCT TB1.consvigencia FROM pptorp_detalle TB1, pptocuentas TB2, conceptoscontables TB3 WHERE TB1.cuenta = TB2.cuenta AND TB1.tipo_mov='201' AND TB1.vigencia='$vigusu' $crit1 AND TB2.codconcecausa = TB3.codigo AND TB3.almacen = 'S' ORDER BY TB1.consvigencia DESC";
 					$sqlr = "SELECT idrp, SUM(valor), vigencia FROM ccpetdc_detalle WHERE vigencia='$vigusu' AND destino_compra='01' GROUP BY idrp";
-					echo $sqlr;
 					$resp=mysqli_query($linkbd, $sqlr);
 					$numcontrol=$_POST['nummul']+1;
 					if($nuncilumnas==$numcontrol){
