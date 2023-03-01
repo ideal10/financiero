@@ -61,7 +61,7 @@
 	$fecha = '';
 	$var = count($_POST['dvigencias']);
 
-	if ($var != 1) {
+	if ($var > 1) {
 		$fecha = $_POST['fecha'];
 	}
 	else {
@@ -70,8 +70,10 @@
 		$sqlFecha = "SELECT DATE_FORMAT(fechafin1,'%d/%m/%Y'), DATE_FORMAT(fechafin2,'%d/%m/%Y'),DATE_FORMAT(fechafin3,'%d/%m/%Y') FROM tesodescuentoincentivo WHERE vigencia = '$vigencia'";
 		$rowFecha = mysqli_fetch_row(mysqli_query($linkbd, $sqlFecha));
 
+		//var_dump($rowFecha);
+
 		if ($_POST['fecha'] <= $rowFecha[0] ) {
-			$fecha = $rowFecha[0];
+			$fecha = $rowFecha[1];
 		}
 		else if ($_POST['fecha'] <= $rowFecha[1]) {
 			$fecha = $rowFecha[1];
