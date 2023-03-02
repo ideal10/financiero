@@ -542,7 +542,7 @@
 					}
 					elseif($_POST['estratoclientenum'][$numfac] == 8 || $_POST['estratoclientenum'][$numfac] == 9)
 					{
-						$alc_cc_tarifa = 348.90;
+						$alc_cc_tarifa = $_POST['costosubalcantarillado'][$numfac];;
 						$alc_cc_precio = $alc_cc_tarifa + $alc_cc_vlrcontr;
 					}
 	
