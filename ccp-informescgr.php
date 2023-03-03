@@ -83,7 +83,7 @@
 					<a href="#" onClick="pdf()" class="mgbt">
 						<img src="imagenes/print.png" title="imprimir">
 					</a>
-					<a href="<?php echo "archivos/FORMATO_".$informes[$_POST['reporte']].".csv"; ?>" target="_blank" class="mgbt">
+					<a href="<?php echo "archivos/FORMATO_".$informes[$_POST['reporte']].".csv"; ?>" download target="_blank" class="mgbt">
 						<img src="imagenes/csv.png" title="csv">
 					</a>
 				</td>
@@ -115,11 +115,11 @@
                     </td> 
                     <td class="saludo1" style="width:2.5cm;">Fecha inicial:</td>
        				<td style="width:10%;">
-                       <input name="fecha"  type="text" value="<?php echo $_POST['fecha']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/>
+                       <input name="fecha"  type="text" value="<?php echo $_POST['fecha']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onchange="" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/>
                     </td>
        				<td class="saludo1" style="width:2.5cm;">Fecha final:</td>
        				<td style="width:10%;">
-                       <input name="fecha2" type="text" value="<?php echo $_POST['fecha2']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"/>
+                       <input name="fecha2" type="text" value="<?php echo $_POST['fecha2']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onchange="" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"/>
                     </td>
 
 					<td style=" padding-bottom:0px">
