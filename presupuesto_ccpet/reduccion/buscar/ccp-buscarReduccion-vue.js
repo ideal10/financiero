@@ -50,9 +50,9 @@ const app = createApp({
           formData.append("numActo", this.numActo);
 
 
-          const URL = `${DIR_FULL}presupuesto_ccpet/reduccion/buscar/ccp-buscarReduccion-vue.php?action=buscarReducciones`;
+          //const URL = `${DIR_FULL}presupuesto_ccpet/reduccion/buscar/ccp-buscarReduccion-vue.php?action=buscarReducciones`;
 
-          await axios.post(URL, formData)
+          await axios.post('presupuesto_ccpet/reduccion/buscar/ccp-buscarReduccion-vue.php?action=buscarReducciones',formData)
             .then((response) => {
               
               this.detalles = response.data.reducciones;
