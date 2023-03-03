@@ -140,7 +140,7 @@
                                     </div>
                                 </td>
                             </tr>
-                            <tr v-for="(adicion, index) in detallesAd" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
+                            <tr v-for="(adicion, index) in detallesAd" v-on:click="seleccionar(adicion)" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
                                 <td  style="width:10%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ adicion[0] }}</td>
                                 <td style="width:10%;font: 120% sans-serif; padding-left:5px; text-align:center;">{{ adicion[1] }}</td>
                                 <td style="width:30%;font: 120% sans-serif; padding-left:5px;">{{ adicion[2] }}</td>
