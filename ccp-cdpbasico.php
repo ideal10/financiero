@@ -889,7 +889,7 @@
                                                     <span aria-hidden="true" @click="showModal_bienes_transportables = false">&times;</span>
                                                 </button>
                                             </div>
-                                            <div class="modal-body">
+                                            <div class="modal-body" style = "height: 400px; overflow: scroll; overflow-x: hidden;">
                                                 <div v-show="mostrarDivision">
                                                     <div class="row" style="margin: 2px 0 0 0; border-radius: 5px !important; border-radius:4px; background-color: #E1E2E2; ">
                                                         <div class="col-md-3" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
@@ -1115,7 +1115,7 @@
                                                     <span aria-hidden="true" @click="showModal_servicios = false">&times;</span>
                                                 </button>
                                             </div>
-                                            <div class="modal-body">
+                                            <div class="modal-body" style = "height: 400px; overflow: scroll; overflow-x: hidden;">
                                                 
                                                 <div v-show="mostrarDivisionServicios">
                                                     <div style="margin: 2px 0 0 0;">
