@@ -573,12 +573,12 @@
 						//Retenciones
 						if($row[20] != 0){
 							$ctaconcepto = $ctacont = '';
-							$sqlrd1="SELECT T1.valor,T2.tiporetencion FROM humnominaretenemp T1, hum_retencionesfun T2 WHERE T1.id_nom='$id' AND T1.cedulanit='$row[0]' AND T1.id=T2.id AND T1.tipo_des='RE'";
+							$sqlrd1="SELECT T1.valor,T2.tiporetencion FROM humnominaretenemp T1, hum_retencionesfun T2 WHERE T1.id_nom = '$id' AND T1.cedulanit='$row[0]' AND T1.id=T2.id AND T1.tipo_des='RE'";
 							$respd1=mysqli_query($linkbd,$sqlrd1);
 							while ($rowd1=mysqli_fetch_row($respd1)){
-								$sqlcodi="SELECT T2.conceptoingreso,T1.nombre FROM tesoretenciones T1,tesoretenciones_det T2 WHERE T1.id=T2.codigo AND T1.id='$rowd1[1]'";
-								$rescodi=mysqli_query($linkbd,$sqlcodi);
-								$rowcodi=mysqli_fetch_row($rescodi);
+								$sqlcodi="SELECT T2.conceptoingreso, T1.nombre FROM tesoretenciones T1, tesoretenciones_det T2 WHERE T1.id = T2.codigo AND T1.id = '$rowd1[1]'";
+								$rescodi = mysqli_query($linkbd,$sqlcodi);
+								$rowcodi = mysqli_fetch_row($rescodi);
 								$sqlrcu="SELECT DISTINCT cuenta, debito, credito FROM conceptoscontables_det WHERE modulo = '4' AND tipo = 'RI' AND cc = '$row[18]' AND tipocuenta = 'N' AND codigo = '$rowcodi[0]' AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fechaf' AND modulo = '4' AND tipo = 'RI' AND cc = '$row[18]' AND tipocuenta = 'N' AND codigo = '$rowcodi[0]')  ORDER BY credito";
 								$respcu = mysqli_query($linkbd,$sqlrcu);
 								while ($rowcu =mysqli_fetch_row($respcu)){
