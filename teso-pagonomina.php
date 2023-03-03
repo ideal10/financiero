@@ -222,6 +222,8 @@
 				}
 			}
 			function funcionmensaje(){
+				var codi = document.form2.egreso.value;
+				document.location.href = "teso-pagonominaver.php?idegre=" + codi;
 			}			
 		</script>
 		<?php 
@@ -375,8 +377,6 @@
 									$resp = mysqli_query($linkbd,$sqlr);
 									$row = mysqli_fetch_row($resp);
 									$fechacuantas = $row[0];
-									echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Egreso con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
-									
 									$sqlr="UPDATE tesoegresosnominachequeras SET consecutivo = consecutivo + 1 WHERE cuentabancaria = '".$_POST['cb']."' AND estado = 'S'";
 									mysqli_query($linkbd,$sqlr);
 									
@@ -555,6 +555,7 @@
 											}
 										}
 									}
+									echo "<script>despliegamodalm('visible','1','Se ha almacenado el Egreso con Exito');</script>";
 								}
 							}else{
 								echo "<table class='inicio'><tr><td class='saludo1'><center>No se puede almacenar, ya existe un egreso para esta orden <img src='imagenes\alert.png'></center></td></tr></table>";
