@@ -211,8 +211,7 @@
 				<td colspan="3" class="cinta">
 					<img src='imagenes/add.png' title='Nuevo' onClick="location.href='ccp-reportescuipo2022.php'" class="mgbt">
 					<img src="imagenes/guardad.png" title="Guardar" class="mgbt1"><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit()" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/print.png" title="imprimir" onClick="pdf()" class="mgbt">
-					<a href="<?php echo "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv"; ?>"
-							target="_blank" class="mgbt"><img src="imagenes/csv.png" title="cs"></a>
+					<img src="imagenes/csv.png" title="cs" onClick="location.href='<?php echo "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv" ?>'" class="mgbt">
 					<img src="imagenes/contraloria.png" onclick="cargararchivo()" title="Archivo Contraloria" class="mgbt1">
 				</td>
 			</tr>
