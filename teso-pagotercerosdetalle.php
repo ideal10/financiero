@@ -575,6 +575,9 @@
 									//	 echo "<br> ".$sqlr;  		
 									while ($row =mysqli_fetch_row($res)) 
 									{
+										$sqlrBanco = "SELECT banco, cuentabanco FROM tesoegresos WHERE id_orden = '$row[4]'";
+										$resBanco = mysqli_query($linkbd, $sqlrBanco);
+										$rowBanco = mysqli_fetch_row($resBanco);
 										$crit ='';
 										if($_POST['dntipoRet'][$x] == 'C')
 										{
@@ -602,8 +605,8 @@
 												$_POST['mddesvalores2'][]=$row[1]*($rowRete[$xx]['porcentaje']/100);
 												$_POST['mddescuentos'][]=$row[0];
 												$_POST['mdctas'][]=$row1['cuenta'];
-												$_POST['mnbancos'][]=buscatercero(buscabanco($row[2]));
-												$_POST['mctanbancos'][]=$row[3];
+												$_POST['mnbancos'][]=buscatercero(buscabanco($rowBanco[0]));
+												$_POST['mctanbancos'][]=$rowBanco[1];
 												$_POST['mdndescuentos'][]=buscaretencion($row[0]);
 												$totalpagar+=$row[1]*($rowRete[$xx]['porcentaje']/100);
 											}
@@ -614,8 +617,8 @@
 												$_POST['mddesvalores2'][]=$row[1];
 												$_POST['mddescuentos'][]=$row[0];
 												$_POST['mdctas'][]=$row1['cuenta'];
-												$_POST['mnbancos'][]=buscatercero(buscabanco($row[2]));
-												$_POST['mctanbancos'][]=$row[3];
+												$_POST['mnbancos'][]=buscatercero(buscabanco($rowBanco[0]));
+												$_POST['mctanbancos'][]=$rowBanco[1];
 												$_POST['mdndescuentos'][]=buscaretencion($row[0]);
 												$totalpagar+=$row[1];
 											}
