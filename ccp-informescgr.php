@@ -83,7 +83,7 @@
 					<a href="#" onClick="pdf()" class="mgbt">
 						<img src="imagenes/print.png" title="imprimir">
 					</a>
-					<a href="<?php echo "archivos/FORMATO_".$informes[$_POST['reporte']].".csv"; ?>" download target="_blank" class="mgbt">
+					<a href="<?php echo "archivos/FORMATO_".$informes[$_POST['reporte']].".csv"; ?>" download = "<?php echo "archivos/FORMATO_".$informes[$_POST['reporte']].".csv"; ?>" target="_blank" class="mgbt">
 						<img src="imagenes/csv.png" title="csv">
 					</a>
 				</td>
