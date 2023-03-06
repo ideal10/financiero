@@ -39,7 +39,8 @@
 			}
 			function buscaop(e){
 				if (document.form2.orden.value!=""){
-					document.form2.bop.value='1';document.form2.submit();
+					document.form2.bop.value='1';
+					document.form2.submit();
 				}
 			}
 			function agregardetalle(){
@@ -222,7 +223,8 @@
 				}
 			}
 			function funcionmensaje(){
-				var codi = document.form2.egreso.value;
+				//var codi = document.form2.egreso.value;
+				var codi =document.getElementById('egreso').value;
 				document.location.href = "teso-pagonominaver.php?idegre=" + codi;
 			}			
 		</script>
@@ -620,7 +622,7 @@
 								<td style="width:15%;">
 									<input type="hidden" name="vigencia" value="<?php echo $_POST['vigencia']?>">
 									<input type="hidden" name="cuentapagar" value="<?php echo $_POST['cuentapagar']?>">
-									<input type="text" name="egreso" value="<?php echo $_POST['egreso']?>" style="width:100%;" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" onBlur="buscarp(event)" readonly>
+									<input type="text" name="egreso" id="egreso" value="<?php echo $_POST['egreso']?>" style="width:100%;" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" onBlur="buscarp(event)" readonly>
 								</td>
 								<td class="saludo1" style="width:3.2cm;">Liquidacion Nomina:</td>
 								<td style="width:15%;">
