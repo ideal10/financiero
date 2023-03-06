@@ -109,7 +109,7 @@
                             <option value="6" <?php if($_POST['reporte']=='6') echo "selected" ?>>Ejecuci&oacute;n presupuestal de gastos</option>
                             <option value="7" <?php if($_POST['reporte']=='7') echo "selected" ?>>Ejecuci&oacute;n presupuestal de gastos 2018, 2019 y 2020</option>
 							<option value="8" <?php if($_POST['reporte']=='8') echo "selected" ?>>Relaci&oacute;n de ingresos</option>
-							<option value="9" <?php if($_POST['reporte']=='9') echo "selected" ?>>Ejecuci&oacute;n presupuestal de gastos 2022</option>
+							<option value="9" <?php if($_POST['reporte']=='9') echo "selected" ?>>Ejecuci&oacute;n presupuestal de gastos</option>
                             
                         </select>
                     </td> 
@@ -169,49 +169,8 @@
 
                             	$crit3 = " AND CDP.fecha BETWEEN '$fechai' AND '$fechaf' ";
 
-								if($fecha[3] >= 2021){
-									$sqlr = "SELECT CDP.vigencia, CDP_DET.cuenta, CDP_DET.fuente, CDP.consvigencia, CDP.fecha, SUM(CDP_DET.valor), CDP.objeto, CDP_DET.codigo_vigenciag FROM ccpetcdp AS CDP, ccpetcdp_detalle AS CDP_DET WHERE CDP.vigencia = CDP_DET.vigencia AND CDP.consvigencia = CDP_DET.consvigencia AND CDP.estado <> 'N' $crit3 GROUP BY CDP.vigencia, CDP_DET.cuenta, CDP_DET.fuente, CDP.consvigencia";
-								}else{
-
-									$crit3 = '';
-									$crit4 = '';
-									$crit3 = " AND p.fecha BETWEEN '$fechai' AND '$fechaf' ";
-									$crit4 = " AND p2.fecha BETWEEN '$fechai' AND '$fechaf' ";
-									
-									$sqlr = "select vigencia, rubro, fuente, numero, fecha, sum(round(valor,2)) valor,   
-									objeto from ( 
-									select p.vigencia vigencia, p.consvigencia Numero, 
-									pd.cuenta rubro,
-									pd.fuente fuente,
-									p.fecha fecha,
-									pd.valor valor,
-									replace(p.objeto,',',' ') Objeto
-									from pptocdp p , pptocdp_detalle pd 
-									where p.vigencia  = pd.vigencia 
-									and p.consvigencia  = pd.consvigencia 
-									and p.tipo_mov = '201' 
-									and pd.tipo_mov = '201' 
-									$crit3
-									union all 
-									select p2.vigencia vigencia, p2.consvigencia Numero, 
-									pd2.cuenta rubro, pd2.fuente fuente,
-									p3.fecha fecha,
-									(pd2.valor)*-1 valor,
-									replace(p3.objeto,',',' ') Objeto
-									from pptocdp p2 , pptocdp_detalle pd2, pptocdp p3 
-									where p2.vigencia  = pd2.vigencia 
-									and p2.consvigencia  = pd2.consvigencia 
-									and p2.vigencia  = p3.vigencia 
-									and p2.consvigencia  = p3.consvigencia 
-									and p3.tipo_mov  = '201' 
-									and substring(p2.tipo_mov,1,1) = '4' 
-									and substring(pd2.tipo_mov,1,1) = '4' 
-									$crit4 ) det 
-									group by det.numero, det.rubro, det.fuente, det.fecha, det.objeto  
-									ORDER BY `det`.`numero` ASC";
-									
-
-								}
+								$sqlr = "SELECT CDP.vigencia, CDP_DET.cuenta, CDP_DET.fuente, CDP.consvigencia, CDP.fecha, SUM(CDP_DET.valor), CDP.objeto, CDP_DET.codigo_vigenciag FROM ccpetcdp AS CDP, ccpetcdp_detalle AS CDP_DET WHERE CDP.vigencia = CDP_DET.vigencia AND CDP.consvigencia = CDP_DET.consvigencia AND CDP.estado <> 'N' AND CDP.tipo_mov = '201' AND CDP.tipo_mov = CDP_DET.tipo_mov $crit3 GROUP BY CDP.vigencia, CDP_DET.cuenta, CDP_DET.fuente, CDP.consvigencia";
+								
 								
                             }
                             $resp = mysqli_query($linkbd_V7, $sqlr);
@@ -260,24 +219,23 @@
 								/* ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $row[4],$fecha);
 								$fechaf = $fecha[1]."/".$fecha[2]."/".$fecha[3];  */
 
-								if($row[0] >= 2021){
+								
 									
-									$nrub = str_replace(","," ",buscacuentaccpetgastos($row[1], $maxVersionGastos));
-									$nrub = str_replace(";", " ", $nrub);
+								$nrub = str_replace(","," ",buscacuentaccpetgastos($row[1], $maxVersionGastos));
+								$nrub = str_replace(";", " ", $nrub);
 
-									$nomFuente = str_replace(","," ",buscafuenteccpet($row[2]));
-									$nomFuente = str_replace(";", " ", $nomFuente);
+								$nomFuente = str_replace(","," ",buscafuenteccpet($row[2]));
+								$nomFuente = str_replace(";", " ", $nomFuente);
 
-								}else{
-									
 
-									$nrub = str_replace(","," ",buscaNombreCuenta($row[1], $row[0]));
-									$nrub = str_replace(";", " ", $nrub);
+								$sqlrRev = "SELECT SUM(CDP_DET.valor) FROM ccpetcdp AS CDP, ccpetcdp_detalle AS CDP_DET WHERE CDP.vigencia = CDP_DET.vigencia AND CDP.consvigencia = CDP_DET.consvigencia AND CDP.estado <> 'N' AND CDP.tipo_mov LIKE '4%' AND CDP.tipo_mov = CDP_DET.tipo_mov AND CDP.vigencia = '$row[0]' AND CDP_DET.cuenta = '$row[1]' AND CDP_DET.fuente = '$row[2]' AND CDP.consvigencia = '$row[3]' $crit3 GROUP BY CDP.vigencia, CDP_DET.cuenta, CDP_DET.fuente, CDP.consvigencia";
 
-									$nomFuente = str_replace(","," ",buscafuenteppto($row[1], $row[0]));
-									$nomFuente = str_replace(";", " ", $nomFuente);
+								$total = 0;
+								
+								$respRev = mysqli_query($linkbd_V7, $sqlrRev);
+								$rowRev = mysqli_fetch_row($respRev);
 
-								}
+								$total = intVal($row[5]) - intVal($rowRev[0]);
 
 								echo "<tr class='$iter'>
 										<td>$row[0]</td>
@@ -286,15 +244,15 @@
 										<td>$rowEnt[1]</td>
 										<td>$row[1]</td>
 										<td>$nomFuente</td>
-										<td>".str_replace(","," ",$nrub)."</td>
+										<td>".str_replace(","," ",str_replace(";", " ",$nrub))."</td>
 										<td>DA</td>
 										<td>$consecutivo</td>
 										<td>$row[4]</td>
-										<td>$row[5]</td>
+										<td>$total</td>
 										<td>$row[6]</td>
 									</tr>";
 
-								fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|".$nomFuente."|".str_replace(","," ",$nrub)."|DA|".$consecutivo."|".$row[4]."|".round($row[5], 2)."|".$row[6]."\r\n");
+								fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|".$nomFuente."|".str_replace(","," ",str_replace(";", " ",$nrub))."|DA|".$consecutivo."|".$row[4]."|".round($total, 2)."|".str_replace(","," ",str_replace(";", " ",$row[6]))."\r\n");
 			
 								$con+=1;
 								$aux=$iter;
@@ -330,110 +288,19 @@
 
                             	$crit3 = " AND RP.fecha BETWEEN '$fechai' AND '$fechaf' ";
 
-								if($fecha[3] >= 2021){
-									$sqlr = "SELECT RP.vigencia, RP_DET.cuenta, RP_DET.fuente, RP.consvigencia, RP.fecha, RP.idcdp, SUM(RP_DET.valor), RP.tercero, RP.detalle, RP_DET.codigo_vigenciag, RP.tipo_mov 
-									FROM ccpetrp AS RP, ccpetrp_detalle AS RP_DET 
-									WHERE 
-										RP.vigencia = RP_DET.vigencia 
-										AND RP.consvigencia = RP_DET.consvigencia 
-										AND RP.estado <> 'N' 
-										AND RP_DET.tipo_mov='201'
-										AND RP.tipo_mov='201'
-										$crit3 
-										GROUP BY RP.vigencia, RP_DET.cuenta, RP_DET.fuente, RP.consvigencia
-									";
-								}else{
-
-									$crit3 = '';
-									$crit4 = '';
-									$crit3 = " AND p.fecha BETWEEN '$fechai' AND '$fechaf' ";
-									$crit4 = " AND p2.fecha BETWEEN '$fechai' AND '$fechaf' ";
-
-									/* $sqlr = "select vigencia, rubro, fuente, numero, fecha, idcdp, sum(round(valor,2)) valor, nit_cc,   
-									objeto from ( 
-									select p.vigencia vigencia, p.consvigencia Numero, 
-									pd.cuenta rubro,
-									pd.fuente fuente,
-									p.fecha fecha,
-									pd.valor valor,
-									p.idcdp idcdp,
-									replace(p.detalle,',',' ') Objeto,
-									p.tercero  Beneficiario,
-									P.tercero nit_cc 
-									from pptorp p , pptorp_detalle pd 
-									where p.vigencia  = pd.vigencia 
-									and p.consvigencia  = pd.consvigencia 
-									and p.tipo_mov = '201' 
-									and pd.tipo_mov = '201' 
-									$crit3
-									union all 
-									select p2.vigencia vigencia, p2.consvigencia Numero, 
-									pd2.cuenta rubro, pd2.fuente fuente,
-									p3.fecha fecha,
-									(pd2.valor)*-1 valor,
-									p2.idcdp idcdp,
-									replace(p3.detalle,',',' ') Objeto,
-									p3.tercero Beneficiario,
-									P3.tercero nit_cc 
-									from pptorp p2 , pptorp_detalle pd2, pptorp p3 
-									where p2.vigencia  = pd2.vigencia 
-									and p2.consvigencia  = pd2.consvigencia 
-									and p2.vigencia  = pd2.vigencia 
-									and p2.consvigencia  = pd2.consvigencia 
-									and p3.tipo_mov  = '201' 
-									and substring(p2.tipo_mov,1,1) = '4' 
-									and substring(pd2.tipo_mov,1,1) = '4' 
-									$crit4 ) det 
-									group by det.numero, det.rubro, det.fuente, det.fecha, det.idcdp, det.objeto, det.beneficiario, det.nit_cc  
-									ORDER BY `det`.`idcdp` ASC";
- */									
-									$sqlr = "select vigencia, rubro, fuente, numero, fecha, cdp, sum(round(valor,2)) valor
-									, 
-									nit_cc,
-									limpiar(objeto) objeto,
-									contrato, 
-									beneficiario
-									 from ( 
-									select p.consvigencia Numero, 
-									pd.cuenta rubro,
-									p.vigencia vigencia,
-									pd.fuente fuente,
-									p.fecha fecha,
-									pd.valor valor,
-									p.idcdp cdp,
-									fx_ppto_datocontratorp(p.vigencia , p.consvigencia,'CONTRATO') Contrato,
-									replace(p.detalle,',',' ') Objeto,
-									FN_NOMBRETERCERO(p.tercero ,'A') Beneficiario,
-									P.tercero nit_cc 
-									from pptorp p , pptorp_detalle pd 
-									where p.vigencia  = pd.vigencia 
-									and p.consvigencia  = pd.consvigencia 
-									and p.tipo_mov = '201' 
-									and pd.tipo_mov = '201' 
-									$crit3
-									union all 
-									select p2.consvigencia Numero, 
-									pd2.cuenta rubro, p2.vigencia vigencia, pd2.fuente fuente,
-									p3.fecha fecha,
-									(pd2.valor)*-1 valor,
-									p2.idcdp cdp,
-									fx_ppto_datocontratorp(p3.vigencia , p3.consvigencia,'CONTRATO') Contrato,
-									replace(p3.detalle,',',' ') Objeto,
-									FN_NOMBRETERCERO(p3.tercero ,'A') Beneficiario,
-									P3.tercero nit_cc 
-									from pptorp p2 , pptorp_detalle pd2, pptorp p3 
-									where p2.vigencia  = pd2.vigencia 
-									and p2.consvigencia  = pd2.consvigencia 
-									and p2.vigencia  = p3.vigencia 
-									and p2.consvigencia  = p3.consvigencia 
-									and p3.tipo_mov  = '201' 
-									and substring(p2.tipo_mov,1,1) = '4' 
-									and substring(pd2.tipo_mov,1,1) = '4' 
-									$crit4 ) det 
-									group by det.numero, det.rubro, det.fuente, det.fecha, det.cdp, det.contrato, det.objeto, det.beneficiario, det.nit_cc order by det.numero";
-									//echo $sqlr;
-									//$sqlr = "SELECT RP.vigencia, RP_DET.cuenta, RP_DET.fuente, RP.consvigencia, RP.fecha, RP.idcdp, SUM(RP_DET.valor), RP.tercero, RP.detalle FROM pptorp AS RP, pptorp_detalle AS RP_DET WHERE RP.vigencia = RP_DET.vigencia AND RP.consvigencia = RP_DET.consvigencia AND RP.estado <> 'N' AND RP.estado <> 'R' AND RP.tipo_mov <> '401' $crit3 GROUP BY RP.vigencia, RP_DET.cuenta, RP_DET.fuente, RP.consvigencia";
-								}
+								$sqlr = "SELECT RP.vigencia, RP_DET.cuenta, RP_DET.fuente, RP.consvigencia, RP.fecha, RP.idcdp, SUM(RP_DET.valor), RP.tercero, RP.detalle, RP_DET.codigo_vigenciag, RP.tipo_mov 
+								FROM ccpetrp AS RP, ccpetrp_detalle AS RP_DET 
+								WHERE 
+									RP.vigencia = RP_DET.vigencia 
+									AND RP.consvigencia = RP_DET.consvigencia 
+									AND RP.estado <> 'N' 
+									AND RP_DET.tipo_mov='201'
+									AND RP.tipo_mov='201'
+									AND RP.tipo_mov = RP_DET.tipo_mov
+									$crit3 
+									GROUP BY RP.vigencia, RP_DET.cuenta, RP_DET.fuente, RP.consvigencia
+								";
+								
 								
                             }
 							
@@ -484,42 +351,21 @@
 								if($row[9] == ''){
 									$row[9] = 1;
 								}
-								if($row[0] >= 2021){
-									$vigenciaGasto = $vigenciasDelGasto[$row[9]];
-								}else{
-									$vigenciaGasto = $vigenciasDelGasto[1];
-								}
 								
-								if($row[0] >= 2021){
-									
-									$nrub = str_replace(","," ",buscacuentaccpetgastos($row[1], $maxVersionGastos));
-									$nrub = str_replace(";", " ", $nrub);
+								$vigenciaGasto = $vigenciasDelGasto[$row[9]];
+								
+								$nrub = str_replace(","," ",buscacuentaccpetgastos($row[1], $maxVersionGastos));
+								$nrub = str_replace(";", " ", $nrub);
 
-									$nomFuente = str_replace(","," ",buscafuenteccpet($row[2]));
-									$nomFuente = str_replace(";", " ", $nomFuente);
+								$nomFuente = str_replace(","," ",buscafuenteccpet($row[2]));
+								$nomFuente = str_replace(";", " ", $nomFuente);
 
-									$sqlrCdp = "SELECT fecha FROM ccpetcdp WHERE vigencia = '$row[0]' AND consvigencia = $row[5]";
+								$sqlrCdp = "SELECT fecha FROM ccpetcdp WHERE vigencia = '$row[0]' AND consvigencia = $row[5]";
 
-									$rest = substr($row[1], 0, 3);
-									$tipoDeCuenta = $tipoCuenta[$rest];
+								$rest = substr($row[1], 0, 3);
+								$tipoDeCuenta = $tipoCuenta[$rest];
 
-								}else{
-									
-
-									$nrub = str_replace(","," ",buscaNombreCuenta($row[1], $row[0]));
-									$nrub = str_replace(";", " ", $nrub);
-
-									$nomFuente = str_replace(","," ",buscafuenteppto($row[1], $row[0]));
-									$nomFuente = str_replace(";", " ", $nomFuente);
-
-									$sqlrCdp = "SELECT fecha FROM pptocdp WHERE vigencia = '$row[0]' AND consvigencia = $row[5]";
-
-									$sqlrTipoCuenta = "SELECT clasificacion FROM pptocuentas WHERE cuenta = '$row[1]' AND vigencia = '$row[0]'";
-									$respTipoCuenta = mysqli_query($linkbd_V7, $sqlrTipoCuenta);
-									$rowTipoCuenta = mysqli_fetch_row($respTipoCuenta);
-
-									$tipoDeCuenta = $tipoCuentaPpto[$rowTipoCuenta[0]];
-								}
+								
 
 								
 								$respCdp = mysqli_query($linkbd_V7, $sqlrCdp);
@@ -614,7 +460,7 @@
 										<td>$rowEnt[1]</td>
 										<td>$row[1]</td>
 										<td>$nomFuente</td>
-										<td>".str_replace(","," ",$nrub)."</td>
+										<td>".str_replace(","," ",str_replace(";", " ",$nrub))."</td>
 										<td>$consecutivo</td>
 										<td>$row[4]</td>
 										<td>$row[5]</td>
@@ -630,7 +476,7 @@
 										<td>$tipoDeCuenta</td>
 									</tr>";
 
-								fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|".$nomFuente."|".str_replace(","," ",$nrub)."|".$consecutivo."|".$row[4]."|".$row[5]."|".$rowCdp[0]."|".round($sumaRp,2)."|".$row[7]."|".$tercero."|".$row[8]."|DA|Contrato|".round($rowCxp[0],2)."|".round($rowEgreso[0],2)."|".$tipoDeCuenta."\r\n");
+								fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|".$nomFuente."|".str_replace(","," ",str_replace(";", " ",$nrub))."|".$consecutivo."|".$row[4]."|".$row[5]."|".$rowCdp[0]."|".round($sumaRp,2)."|".$row[7]."|".$tercero."|".$row[8]."|DA|Contrato|".round($rowCxp[0],2)."|".round($rowEgreso[0],2)."|".$tipoDeCuenta."\r\n");
 			
 								$con+=1;
 								$aux=$iter;
