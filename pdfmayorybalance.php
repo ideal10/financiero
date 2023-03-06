@@ -14,16 +14,17 @@ class PDF extends FPDF
 //Cabecera de página
 function Header()
 {	
-    $linkbd=conectar_bd();
+    $linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 $sqlr="select *from configbasica where estado='S'";
 //echo $sqlr;
-$res=mysql_query($sqlr,$linkbd);
-while($row=mysql_fetch_row($res))
+$res=mysqli_query($linkbd, $sqlr);
+while($row=mysqli_fetch_row($res))
  {
   $nit=$row[0];
   $rs=$row[1];
  }
-  $vigusu=vigencia_usuarios($_SESSION[cedulausu]);
+  $vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 	  //Parte Izquierda
     $this->Image('imagenes/eng.jpg',23,10,25,25);
 	$this->SetFont('Arial','B',10);
@@ -49,7 +50,7 @@ while($row=mysql_fetch_row($res))
     $this->SetFont('Arial','B',10);
 	$this->SetY(25);
     $this->Cell(54);
-	$this->Cell(135,5,'PERIODO: '.$_POST[periodonom1],0,0,'C');
+	$this->Cell(135,5,'PERIODO: '.$_POST['periodonom1'],0,0,'C');
 	$this->SetY(31);
     $this->Cell(54);
 	$this->Cell(135,5,'VIGENCIA: '.$vigusu,0,0,'C');
@@ -108,7 +109,7 @@ $pdf->SetY(54);
 $con=0;
 
 //while ($con<15)
-while ($con<count($_POST[dcuentas]))
+while ($con<count($_POST['dcuentas']))
 {	if ($con%2==0)
 	{$pdf->SetFillColor(255,255,255);
 	}
@@ -116,17 +117,17 @@ while ($con<count($_POST[dcuentas]))
 	{$pdf->SetFillColor(245,245,245);
 	}
 
-    $pdf->Cell(22,4,''.$_POST[dcuentas][$con],0,0,'L',1);//descrip
+    $pdf->Cell(22,4,''.$_POST['dcuentas'][$con],0,0,'L',1);//descrip
 
-    $pdf->Cell(53,4,substr(''.$_POST[dncuentas][$con],0,25),0,0,'L',1);//descrip
+    $pdf->Cell(53,4,substr(''.$_POST['dncuentas'][$con],0,25),0,0,'L',1);//descrip
 
-$pdf->Cell(31,4,''.number_format($_POST[dsaldoant][$con],2),0,0,'R',1);//descrip
+$pdf->Cell(31,4,''.number_format($_POST['dsaldoant'][$con],2),0,0,'R',1);//descrip
 
-    $pdf->Cell(31,4,''.number_format($_POST[ddebitos][$con],2),0,0,'R',1);//descrip
+    $pdf->Cell(31,4,''.number_format($_POST['ddebitos'][$con],2),0,0,'R',1);//descrip
 
-    $pdf->Cell(31,4,''.number_format($_POST[dcreditos][$con],2),0,0,'R',1);//descrip
+    $pdf->Cell(31,4,''.number_format($_POST['dcreditos'][$con],2),0,0,'R',1);//descrip
 
-  $pdf->Cell(31,4,''.number_format($_POST[dsaldo][$con],2),0,0,'R',1);
+  $pdf->Cell(31,4,''.number_format($_POST['dsaldo'][$con],2),0,0,'R',1);
 	$pdf->ln(4);	
 
 $con=$con+1;
@@ -135,10 +136,10 @@ $con=$con+1;
 $pdf->SetFont('Times','B',10);
 
 $pdf->Cell(75,5,'Total','T',0,'R');
-$pdf->Cell(31,5,''.number_format($_POST[tsaldoant],2,".",","),'T',0,'R');
-$pdf->Cell(31,5,''.number_format($_POST[tdebito],2,".",","),'T',0,'R');
-$pdf->Cell(31,5,''.number_format($_POST[tcredito],2,".",","),'T',0,'R');
-$pdf->Cell(31,5,''.number_format($_POST[tsaldofinal],2,".",","),'T',0,'R');
+$pdf->Cell(31,5,''.number_format($_POST['tsaldoant'],2,".",","),'T',0,'R');
+$pdf->Cell(31,5,''.number_format($_POST['tdebito'],2,".",","),'T',0,'R');
+$pdf->Cell(31,5,''.number_format($_POST['tcredito'],2,".",","),'T',0,'R');
+$pdf->Cell(31,5,''.number_format($_POST['tsaldofinal'],2,".",","),'T',0,'R');
 
 $pdf->Output();
 ?> 
