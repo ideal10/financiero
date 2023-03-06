@@ -994,14 +994,14 @@
 								
 							}
 							$diascobro1=$diascobro;
-							$sqlr2 = "select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and vigencia=$vigusu";
+							$sqlr2="select *from tesoingresos_predial_det where codigo='01' and modulo='4' and  estado='S' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = '01' and modulo='4' and  estado='S')";
 							//echo $sqlr2."<br>";
 							$res3 = mysqli_query($linkbd, $sqlr2);
 							while($r3 = mysqli_fetch_row($res3))
 							{
 								if($r3[5]>0 && $r3[5]<100)
 					 			{
-					  				if($r3[2]=='03')
+					  				if($r3[2]=='26')
 					    			{
 										if( $_POST['basepredial']==1)	
 										{
@@ -1129,7 +1129,7 @@
 											}
 					  					$totalintereses+=$intereses[0];						
 					    			}
-					    			if($r3[2]=='02')
+					    			if($r3[2]=='24')
 					    			{
 										if( $_POST['basepredialamb']==1)	
 										{
