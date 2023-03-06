@@ -23,7 +23,7 @@
 
         $acuerdoId = $_GET['acuerdoId'];
 
-        $sqlAcuerdo = "SELECT numero_acuerdo, fecha, valoradicion, YEAR(fecha), consecutivo, estado FROM ccpetacuerdos WHERE id_acuerdo = $acuerdoId";
+        $sqlAcuerdo = "SELECT numero_acuerdo, fecha, valorreduccio, YEAR(fecha), consecutivo, estado FROM ccpetacuerdos WHERE id_acuerdo = $acuerdoId";
         $rowAcuerdo = mysqli_fetch_row(mysqli_query($linkbd, $sqlAcuerdo));
         
 

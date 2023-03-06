@@ -50,9 +50,9 @@ const app = createApp({
           formData.append("numActo", this.numActo);
 
 
-          const URL = `${DIR_FULL}presupuesto_ccpet/traslado/buscar/ccp-buscarTraslados-vue.php?action=buscarTraslados`;
+          //const URL = `${DIR_FULL}presupuesto_ccpet/traslado/buscar/ccp-buscarTraslados-vue.php?action=buscarTraslados`;
 
-          await axios.post(URL, formData)
+          await axios.post('presupuesto_ccpet/traslado/buscar/ccp-buscarTraslados-vue.php?action=buscarTraslados',formData)
             .then((response) => {
               
               this.detalles = response.data.traslados;
@@ -96,6 +96,12 @@ const app = createApp({
       formatonumero: function(valor){
         return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
       },
+
+      seleccionar: function(id) {
+        var x = "ccp-visualizaTraslado.php?id="+id[0];
+        window.open(x, '_blank');
+        window.focus();
+      }
 
     }
 })
