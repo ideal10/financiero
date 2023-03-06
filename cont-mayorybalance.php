@@ -1,16 +1,28 @@
-<?php 
-ini_set('max_execution_time',3600);
-require "comun.inc";
-require "funciones.inc";
-session_start();
+<?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
+	require "comun.inc";
+	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
+	session_start();
+	date_default_timezone_set("America/Bogota");
 
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
-<html xmlns="http://www.w3.org/1999/xhtml">
+<!DOCTYPE > 
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" />
-		<meta http-equiv="X-UA-Compatible" content="IE=9" />
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -51,7 +63,6 @@ session_start();
 			}
 		</script>
 
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -69,7 +80,7 @@ session_start();
                     <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
                     <a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"></a>
 					<a href="cont-balancepruebaexcel.php" target="_blank" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
-					<a href="<?php echo "archivos/".$_SESSION[usuario]."balanceprueba-nivel$_POST[nivel].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="Csv"></a>
+					<a href="<?php echo "archivos/".$_SESSION['usuario']."balanceprueba-nivel$_POST[nivel].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="Csv"></a>
 					<a href="cont-librosoficiales.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
 			</tr>
@@ -79,12 +90,12 @@ session_start();
  			<form name="form2" method="post" action="cont-mayorybalance.php">
 			 	
 				<?php
-				$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
-				if($_POST[consolidado]=='')
+				$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
+				if($_POST['consolidado']=='')
 					$chkcomp=' ';
 				else
 					$chkcomp=' checked ';
-				if($_POST[cierre]=='')
+				if($_POST['cierre']=='')
 				{
 					$chkcierre=' ';
 				}
@@ -104,16 +115,15 @@ session_start();
 							<select name="nivel" id="nivel">
 								<?php
 								$niveles=array();
-								$linkbd=conectar_bd();
 								$sqlr="Select * from nivelesctas  where estado='S' order by id_nivel";
 								// echo $sqlr;
-								$resp = mysql_query($sqlr,$linkbd);
-								while ($row =mysql_fetch_row($resp)) 
+								$resp = mysqli_query($linkbd, $sqlr);
+								while ($row =mysqli_fetch_row($resp)) 
 								{
 									$i=$row[0];
 									$niveles[]=$row[4];
 									echo "<option value=$row[0] ";
-									if($i==$_POST[nivel])
+									if($i==$_POST['nivel'])
 									{
 										echo "SELECTED";
 									}
@@ -129,16 +139,16 @@ session_start();
 				  				<option value="-1">Seleccione ....</option>
 								<?php
 					 			$sqlr="Select * from meses where estado='S' ";
-								$resp = mysql_query($sqlr,$linkbd);
-								while ($row =mysql_fetch_row($resp)) 
+								$resp = mysqli_query($linkbd, $sqlr);
+								while ($row =mysqli_fetch_row($resp)) 
 								{
 									$i=$row[0];
 									echo "<option value=$row[0] ";
-									if($i==$_POST[periodo1])
+									if($i==$_POST['periodo1'])
 			 						{
 										echo "SELECTED";
-										$_POST[periodonom1]=$row[1];
-										$_POST[periodo2]=$_POST[periodo1];
+										$_POST['periodonom1']=$row[1];
+										$_POST['periodo2']=$_POST['periodo1'];
 										//$_POST[periodonom1]=$row[2];
 				 					}
 									echo " >".$row[1]."</option>";	  
@@ -146,22 +156,21 @@ session_start();
 								?>
 		  					</select>
 		  
-          					<input id="periodonom2" name="periodonom2" type="hidden" value="<?php echo $_POST[periodonom2]?>" >        
+          					<input id="periodonom2" name="periodonom2" type="hidden" value="<?php echo $_POST['periodonom2']?>" >        
 						</td>
        					<td class="saludo1">Centro Costo:</td>
 	  					<td>
 							<select name="cc" onKeyUp="return tabular(event,this)">
     							<option value="" >Seleccione...</option>
 								<?php
-								$linkbd=conectar_bd();
 								$sqlr="select *from centrocosto where estado='S'";
-								$res=mysql_query($sqlr,$linkbd);
-								while ($row =mysql_fetch_row($res)) 
+								$res=mysqli_query($linkbd, $sqlr);
+								while ($row =mysqli_fetch_row($res)) 
 				    			{
 									echo "<option value=$row[0] ";
 									$i=$row[0];
 		
-					 				if($i==$_POST[cc])
+					 				if($i==$_POST['cc'])
 			 						{
 						 				echo "SELECTED";
 						 			}
@@ -182,39 +191,39 @@ session_start();
     
 				<div class="subpantallap">
   					<?php
- 					$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
+ 					$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 					//**** para sacar la consulta del balance se necesitan estos datos ********
 					//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
 					$oculto=$_POST['oculto'];
-					if($_POST[oculto])
+					if($_POST['oculto'])
 					{
 						?>
 						<div class="loading" id="divcarga"><span>Cargando...</span></div> 
 						<?php
-						if($_POST[consolidado]=='1')
+						if($_POST['consolidado']=='1')
 						{
 							$critcons=" ";	 
-							$_POST[cc]="";
+							$_POST['cc']="";
 						}
-						if($_POST[consolidado]!='1')
+						if($_POST['consolidado']!='1')
 						{
 							$critcons="";
-							if($_POST[tipocc]=='N' )
+							if($_POST['tipocc']=='N' )
 							{
 								$critcons="";
 							}
 							else
 							{
 								$sqlrcc="SELECT id_cc from centrocosto where entidad='N'";
-								$rescc=mysql_query($sqlrcc,$linkbd);
-								while($rowcc=mysql_fetch_row($rescc))
+								$rescc=mysqli_query($linkbd, $sqlrcc);
+								while($rowcc=mysqli_fetch_row($rescc))
  								{ 
   									$critcons.=" and comprobante_det.centrocosto <> '".$rowcc[0]."' ";	 
  								}
  							}	 
 						}
 
-						if($_POST[cierre]=='1')
+						if($_POST['cierre']=='1')
 						{
  							$critconscierre=" ";	 
 						}
@@ -223,35 +232,34 @@ session_start();
  							$critconscierre=" and comprobante_det.tipo_comp <> 13 ";	 
 						}
 
-						$horaini=date('h:i:s');		
-						$linkbd=conectar_bd();
+						$horaini=date('h:i:s');
 						//Borrar el balance de prueba anterior
 						$sqlr2="SELECT distinct digitos, posiciones from nivelesctas where estado='S' ORDER BY id_nivel DESC ";
-						$resn=mysql_query($sqlr2,$linkbd);
-						$rown=mysql_fetch_row($resn);
+						$resn=mysqli_query($linkbd, $sqlr2);
+						$rown=mysqli_fetch_row($resn);
 						$nivmax=$rown[0];
 						$dignivmax=$rown[1];
 
 						$sqlr="Delete from balancepre";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd, $sqlr);
 
 						$sqlr="Delete from balanceprueba";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd, $sqlr);
 						//continuar**** creacion balance de prueba
 						//$namearch="archivos/".$_SESSION[usuario]."balanceprueba.csv";
 						//$Descriptor1 = fopen($namearch,"w+"); 
 						//fputs($Descriptor1,"CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
-						$_POST[fecha]="01/".$_POST[periodo1]."/".$vigusu;
-						$_POST[fecha2]="31/".$_POST[periodo1]."/".$vigusu;
+						$_POST['fecha']="01/".$_POST['periodo1']."/".$vigusu;
+						$_POST['fecha2']="31/".$_POST['periodo1']."/".$vigusu;
 						?>
-						<input name="fecha" type="hidden" id="fecha" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">  <input id="periodonom1" name="periodonom1" type="hidden" value="<?php echo $_POST[periodonom1]?>" > 
-    					<input name="fecha2" type="hidden" id="fecha2" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">  <input id="periodo2" name="periodo2" type="hidden" value="<?php echo $_POST[periodo2]?>" >
+						<input name="fecha" type="hidden" id="fecha" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">  <input id="periodonom1" name="periodonom1" type="hidden" value="<?php echo $_POST['periodonom1']?>" > 
+    					<input name="fecha2" type="hidden" id="fecha2" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">  <input id="periodo2" name="periodo2" type="hidden" value="<?php echo $_POST['periodo2']?>" >
 						<?php
-						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 						$fechaf1=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
+						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
 						$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 						$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 						$fechafa2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
 						$f1=$fechafa2;	
@@ -260,12 +268,12 @@ session_start();
 						$fechafa2=date('Y-m-d',$fechafa2-((24*60*60)));
 						unset($pctas);
 						unset($pctasb);
-	 					$tam=$niveles[$_POST[nivel]-1];
+	 					$tam=$niveles[$_POST['nivel']-1];
 						$sqlr2="SELECT distinct cuenta,tipo from cuentasnicsp where estado ='S'  and length(cuenta)=$tam ".$crit1."  order by cuenta ";
-						$rescta=mysql_query($sqlr2,$linkbd);
+						$rescta=mysqli_query($linkbd, $sqlr2);
 						$i=0;
 						//echo $sqlr2;
-						while ($row =mysql_fetch_row($rescta)) 
+						while ($row =mysqli_fetch_row($rescta)) 
  						{
 							$pctas[]=$row[0];
 							$pctasb["$row[0]"][0]=$row[0];
@@ -274,8 +282,8 @@ session_start();
 							$pctasb["$row[0]"][3]=0;
 							$pctasb["$row[0]"][4]=0;
  						}
-						mysql_free_result($rescta);
-						for($mini=$_POST[periodo1];$mini<=$_POST[periodo2];$mini++)
+						mysqli_free_result($rescta);
+						for($mini=$_POST['periodo1'];$mini<=$_POST['periodo2'];$mini++)
 						{
 							$formato=mktime(0,0,0,$mini,1, $vigusu);
 							$mf=strtoupper(strftime("%B",$formato));
@@ -294,13 +302,13 @@ session_start();
 							//unset($pctasb);
 							//$pctas=array();
 							//$pctasb[]=array();
-							$_POST[fecha]="01/".$mini."/".$vigusu;
-							$_POST[fecha2]="31/".$mini."/".$vigusu;
-							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+							$_POST['fecha']="01/".$mini."/".$vigusu;
+							$_POST['fecha2']="31/".$mini."/".$vigusu;
+							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 							$fechaf1=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
+							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
 							$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 							$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 							$fechafa2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
 							$f1=$fechafa2;	
@@ -318,7 +326,7 @@ session_start();
 							}
 							//$crit1=" and left(cuenta,$tam)>='$_POST[cuenta1]' and left(cuenta,$tam)<='$_POST[cuenta2]' ";
 
-							$tam=$niveles[$_POST[nivel]-1];
+							$tam=$niveles[$_POST['nivel']-1];
 							//echo "tc:".count($pctas);
 
 							//******MOVIMIENTOS PERIODO
@@ -338,9 +346,9 @@ session_start();
 		  		  				AND comprobante_det.centrocosto like '%$_POST[cc]%'
 		  						GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 								ORDER BY comprobante_det.cuenta";
-   								$res=mysql_query($sqlr3,$linkbd);
+   								$res=mysqli_query($linkbd, $sqlr3);
  								//  echo $sqlr3;
-								while ($row =mysql_fetch_row($res)) 
+								while ($row =mysqli_fetch_row($res)) 
 								{
 									$pctasb["$row[0]"][0]=$row[0];
 									$pctasb["$row[0]"][2]=$row[1];
@@ -348,8 +356,8 @@ session_start();
  								}
  
 								$sqlrTipoComp = "SELECT codigo FROM tipo_comprobante WHERE codigo=102";
-								$resTipoComp=mysql_query($sqlrTipoComp,$linkbd);
-								$rowTipoComp =mysql_fetch_row($resTipoComp);
+								$resTipoComp=mysqli_query($linkbd, $sqlrTipoComp);
+								$rowTipoComp =mysqli_fetch_row($resTipoComp);
 								if($rowTipoComp[0]!='')
 								{
 									$tipo_comp = 102;
@@ -374,9 +382,9 @@ session_start();
 								AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'
 		  						GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 								ORDER BY comprobante_det.cuenta";
-   								$res=mysql_query($sqlr3,$linkbd);
+   								$res=mysqli_query($linkbd, $sqlr3);
   								// echo $sqlr3;
-								while ($row =mysql_fetch_row($res)) 
+								while ($row =mysqli_fetch_row($res)) 
 								{
 									$pctasb["$row[0]"][0]=$row[0];
 									$pctasb["$row[0]"][1]=$row[1];
@@ -408,16 +416,16 @@ session_start();
 									AND comprobante_det.centrocosto like '%$_POST[cc]%'
 									GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 									ORDER BY comprobante_det.cuenta";
-									$res=mysql_query($sqlr3,$linkbd);
+									$res=mysqli_query($linkbd, $sqlr3);
 									//  sort($pctasb[]);
-									while ($row =mysql_fetch_row($res)) 
+									while ($row =mysqli_fetch_row($res)) 
 									{
 										$pctasb["$row[0]"][0]=$row[0];
 										$pctasb["$row[0]"][1]+=$row[1]; 
 										$pctasb["$row[0]"][4]+=$row[2]; 
 									} 
 								}
-								for ($y=0;$y<$_POST[nivel];$y++)
+								for ($y=0;$y<$_POST['nivel'];$y++)
 								{
 									$lonc=count($pctasb);
 									//foreach($pctasb as $k => $valores )
@@ -443,10 +451,10 @@ session_start();
 									}
  								}
 								$sqlr="create  temporary table usr_session (id int(11),cuenta varchar(20),nombrecuenta varchar(100),saldoinicialdeb double, saldoinicialcred double,debito double,credito double,saldofinalcred double, saldofinaldeb double)";
-								mysql_query($sqlr,$linkbd);
+								mysqli_query($linkbd, $sqlr);
 								$i=1;
 								$sqlr="delete from usr_session";
-								mysql_query($sqlr,$linkbd);
+								mysqli_query($linkbd, $sqlr);
 								foreach($pctasb as $k => $valores )
 								{
 									if($pctasb[$k][0]!=' ' && ($pctasb[$k][1]<0 || $pctasb[$k][1]>0 || $pctasb[$k][4]<0 || $pctasb[$k][4]>0) || ($pctasb[$k][2]<0 || $pctasb[$k][2]>0) || ($pctasb[$k][3]<0 || $pctasb[$k][3]>0))
@@ -461,27 +469,27 @@ session_start();
 										}
 										$nomc=existecuentanicsp($pctasb[$k][0]);
 										$sqlr="insert into usr_session (id,cuenta,nombrecuenta,saldoinicialdeb, saldoinicialcred,debito,credito,saldofinaldeb,saldofinalcred) values($i,'".$pctasb[$k][0]."','".$nomc."',".$pctasb[$k][1].",".$pctasb[$k][4].",".$pctasb[$k][2].",".$pctasb[$k][3].",".$saldofinalDeb.",".$saldofinalCred.")";
-										mysql_query($sqlr,$linkbd);
+										mysqli_query($linkbd, $sqlr);
 										//echo "<br>".$sqlr;
 										$i+=1;
 									}	
 	 								//echo "<br>cuenta:".$k."  ".$pctasb[$k][1]."  ".$pctasb[$k][2]."  ".$pctasb[$k][3];	
 								}
 								$sqlr="SELECT *from usr_session order by cuenta";
-								$res=mysql_query($sqlr,$linkbd);
-								$_POST[tsaldoantdeb]=0;
-								$_POST[tsaldoantcred]=0;
-								$_POST[tdebito]=0;
-								$_POST[tcredito]=0;
-								$_POST[tsaldofinaldeb]=0;
-								$_POST[tsaldofinalcred]=0;
+								$res=mysqli_query($linkbd, $sqlr);
+								$_POST['tsaldoantdeb']=0;
+								$_POST['tsaldoantcred']=0;
+								$_POST['tdebito']=0;
+								$_POST['tcredito']=0;
+								$_POST['tsaldofinaldeb']=0;
+								$_POST['tsaldofinalcred']=0;
 	 
-								$namearch="archivos/".$_SESSION[usuario]."balanceprueba-nivel$_POST[nivel].csv";
+								$namearch="archivos/".$_SESSION['usuario']."balanceprueba-nivel$_POST[nivel].csv";
 								$Descriptor1 = fopen($namearch,"w+"); 
 								fputs($Descriptor1,"CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
 								$co='saludo1';
 								$co2='saludo2';
-								while($row=mysql_fetch_row($res))
+								while($row=mysqli_fetch_row($res))
 								{
 									$negrilla="style='font-weight:bold'";
 									$puntero="";
@@ -501,12 +509,12 @@ session_start();
 										$puntero="style=\"cursor: hand\" ";
 										$dobleclick="ondblclick='direccionaCuentaGastos(this)'";	
 										 
-										$_POST[tsaldoantdeb]+=$row[3];
-										$_POST[tsaldoantcred]+=$row[4];
-										$_POST[tdebito]+=$row[5];
-										$_POST[tcredito]+=$row[6];			  
-										$_POST[tsaldofinaldeb]+=$row[7];			  	
-										$_POST[tsaldofinalcred]+=$row[8];			  	
+										$_POST['tsaldoantdeb']+=$row[3];
+										$_POST['tsaldoantcred']+=$row[4];
+										$_POST['tdebito']+=$row[5];
+										$_POST['tcredito']+=$row[6];			  
+										$_POST['tsaldofinaldeb']+=$row[7];			  	
+										$_POST['tsaldofinalcred']+=$row[8];			  	
 									}
 									echo "
 										<tr class='$co' $puntero $dobleclick>

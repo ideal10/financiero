@@ -48,9 +48,7 @@
 							<li onClick="location.href='ccp-servicios.php'" style="cursor:pointer;">Clasificador Servicios sec. 5-9</li>
 							<li onClick="location.href='ccp-cuin.php'" style="cursor:pointer;">Clasificador CUIN</li>
 							<li onClick="location.href='ccp-generarclasificadores.php'" style="cursor:pointer;">Crear Clasificadores</li>
-							<li onClick="location.href='ccp-fuentes.php'" style="cursor:pointer;">Fuentes</li> 
-							<li onClick="location.href='ccp-fuentes-cuipo.php'" style="cursor:pointer;">Fuentes CUIPO</li> 
-							<li onClick="location.href='ccp-metapdm.php'" style="cursor:pointer;">Metas PDM</li>   
+							<li onClick="location.href='ccp-fuentes-cuipo.php'" style="cursor:pointer;">Fuentes CUIPO</li>
 							<li onClick="location.href='ccp-politicapublica.php'" style="cursor:pointer;">Politica publica</li>  
 							<li onClick="location.href='ccp-vigenciadelgasto.php'" style="cursor:pointer;">Vigencia del gasto</li>  
 						</ol>

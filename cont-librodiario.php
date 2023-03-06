@@ -1,19 +1,26 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
 	require "comun.inc";
 	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<!DOCTYPE > 
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: IDEAL 10 - Contabilidad</title>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/calendario.js"></script>
@@ -43,8 +50,6 @@ function excell()
 	document.form2.target="";
 }
 </script>
-
-<?php titlepag();?>
 </head>
 <body>
 <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -62,30 +67,29 @@ function excell()
             <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 			<a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"></a>
 			<a target="_blank"  onClick="excell()" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
-			<a href="<?php echo "archivos/".$_SESSION[usuario]."movimientos-periodo.csv"; ?>" class="mgbt"><img src="imagenes/csv.png" title="Csv"></a>
+			<a href="<?php echo "archivos/".$_SESSION['usuario']."movimientos-periodo.csv"; ?>" class="mgbt"><img src="imagenes/csv.png" title="Csv"></a>
 			<a href="cont-librosoficiales.php" class="mgbt" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 		</td>
 	</tr>
 </table>
  <form name="form2" method="post" action="cont-librodiario.php">
  <?php
- $vigusu=vigencia_usuarios($_SESSION[cedulausu]);
- $_POST[vigencia]=$vigusu;
- $linkbd=conectar_bd();
- if($_POST[bc]=='1')
+ $vigusu=vigencia_usuarios($_SESSION['cedulausu']);
+ $_POST['vigencia']=$vigusu;
+ if($_POST['bc']=='1')
 			 {
-			  $nresul=buscacuenta($_POST[cuenta]);
+			  $nresul=buscacuenta($_POST['cuenta']);
 			  if($nresul!='')
 			   {
-			  $_POST[ncuenta]=$nresul;
+			  $_POST['ncuenta']=$nresul;
   	
 			  }
 			 else
 			 {
-			  $_POST[ncuenta]="";
+			  $_POST['ncuenta']="";
 			  }
 			 }
-	 if($_POST[resumido]==1)
+	 if($_POST['resumido']==1)
 	 {
 	$chk=" checked";	 
 	 }
@@ -105,17 +109,17 @@ function excell()
 				  	<option value="-1">Seleccione ....</option>
 					<?php
 					$sqlr="Select * from meses where estado='S' ";
-					$resp = mysql_query($sqlr,$linkbd);
-					while ($row =mysql_fetch_row($resp)) 
+					$resp = mysqli_query($linkbd, $sqlr);
+					while ($row =mysqli_fetch_row($resp)) 
 					{
 						$i=$row[0];
 						echo "<option value=$row[0] ";
-						if($i==$_POST[periodo1])
+						if($i==$_POST['periodo1'])
 			 			{
 							echo "SELECTED";
 							$diasmes=ultimoDia($vigusu,$row[0]);
-							$_POST[periodonom1]=$row[1];
-							$_POST[periodo2]=$_POST[periodo1];
+							$_POST['periodonom1']=$row[1];
+							$_POST['periodo2']=$_POST['periodo1'];
 							//$_POST[periodonom1]=$row[2];
 				 		}
 						echo " >".$row[1]."</option>";	  
@@ -123,10 +127,10 @@ function excell()
 					?>
 		  		</select>
 				
-				<input name="fecha" type="hidden" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">  
-				<input id="periodonom1" name="periodonom1" type="hidden" value="<?php echo $_POST[periodonom1]?>" > 
-          		<input name="fecha2" type="hidden" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">  <input id="periodo2" name="periodo2" type="hidden" value="<?php echo $_POST[periodo2]?>" >
-         		<input id="periodonom2" name="periodonom2" type="hidden" value="<?php echo $_POST[periodonom2]?>" > <input id="vigencia" name="vigencia" type="hidden" value="<?php echo $_POST[vigencia]?>" >        
+				<input name="fecha" type="hidden" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">  
+				<input id="periodonom1" name="periodonom1" type="hidden" value="<?php echo $_POST['periodonom1']?>" > 
+          		<input name="fecha2" type="hidden" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">  <input id="periodo2" name="periodo2" type="hidden" value="<?php echo $_POST['periodo2']?>" >
+         		<input id="periodonom2" name="periodonom2" type="hidden" value="<?php echo $_POST['periodonom2']?>" > <input id="vigencia" name="vigencia" type="hidden" value="<?php echo $_POST['vigencia']?>" >        
 			</td>
 			<td class="saludo1" >Año:</td>
 			<td>
@@ -134,33 +138,33 @@ function excell()
 					<option value="-1">Seleccione...</option>
 					<?php
 					$sqlrAnio =  "SELECT anio FROM admbloqueoanio WHERE bloqueado='N' ORDER BY anio DESC";
-					$respAnio = mysql_query($sqlrAnio,$linkbd);
-					while ($rowAnio =mysql_fetch_row($respAnio)) 
+					$respAnio = mysqli_query($linkbd, $sqlrAnio);
+					while ($rowAnio =mysqli_fetch_row($respAnio)) 
 					{
 						$i=$rowAnio[0];
 						echo "<option value=$rowAnio[0]";
-						if($i==$_POST[anio])
+						if($i==$_POST['anio'])
 						{
 							echo "SELECTED";
-							$_POST[anioV] = $i;
+							$_POST['anioV'] = $i;
 						}
 						echo " >".$rowAnio[0]."</option>";
 					}
 					?>
 				</select>
-				<input type="hidden" name="anioV" id="anioV" value="<?php echo $_POST[anioV];?>">
+				<input type="hidden" name="anioV" id="anioV" value="<?php echo $_POST['anioV'];?>">
 			</td>
           	<td class="saludo1" >Ordenar:</td> 
         <td>
         <select name="orden" id="orden" onChange=""  >				
                   <?php
 					 $sqlr="Select * from DOMINIOS where NOMBRE_DOMINIO='ORDENA_LIBROS' order by valor_inicial ";
-		 		$resp = mysql_query($sqlr,$linkbd);
-				while ($row =mysql_fetch_row($resp)) 
+		 		$resp = mysqli_query($linkbd, $sqlr);
+				while ($row =mysqli_fetch_row($resp)) 
 				{
 				$i=$row[0];
 				echo "<option value=$row[0] ";
-				if($i==$_POST[orden])
+				if($i==$_POST['orden'])
 			 	{
 				 echo "SELECTED";				
 				 //$_POST[periodonom1]=$row[2];
@@ -178,16 +182,15 @@ function excell()
   //**** para sacar la consulta del balance se necesitan estos datos ********
   //**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
 $oculto=$_POST['oculto'];
-if($_POST[oculto]==2)
+if($_POST['oculto']==2)
 {
-$linkbd=conectar_bd();
-$uldia=ultimodia($_POST[anio],$_POST[periodo1]);
-	$fechaf=$_POST[anio]."-".$_POST[periodo1]."-01";	
-	$fechaf2=$_POST[anio]."-".$_POST[periodo1]."-".$uldia;		
-switch ($_POST[orden])
+$uldia=ultimodia($_POST['anio'],$_POST['periodo1']);
+	$fechaf=$_POST['anio']."-".$_POST['periodo1']."-01";	
+	$fechaf2=$_POST['anio']."-".$_POST['periodo1']."-".$uldia;		
+switch ($_POST['orden'])
  {
   case 1: //fecha	
-  if($_POST[resumido]==1)
+  if($_POST['resumido']==1)
 	 {
 		$criterio=" comprobante_cab.id_comp,comprobante_cab.numerotipo,comprobante_cab.tipo_comp, comprobante_cab.fecha, comprobante_cab.concepto, comprobante_cab.estado, comprobante_det.cuenta, comprobante_det.tercero, comprobante_det.centrocosto, comprobante_det.detalle, comprobante_det.vigencia,comprobante_det.numerotipo, comprobante_det.tipo_comp, sum(comprobante_det.valdebito), sum(comprobante_det.valcredito) "; 
 		$criterio2=" group by comprobante_cab.numerotipo,comprobante_cab.tipo_comp order by comprobante_cab.fecha, comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
@@ -206,15 +209,15 @@ switch ($_POST[orden])
 	$saldant=0;
 	$compinicial=0;
 	$compdif='';
-	$namearch="archivos/".$_SESSION[usuario]."movimientos-periodo.csv";
+	$namearch="archivos/".$_SESSION['usuario']."movimientos-periodo.csv";
 $Descriptor1 = fopen($namearch,"w+"); 
 fputs($Descriptor1,"FECHA;TIPO_COMP;N COMP;CUENTA;NOM CUENTA;CC;TERCERO;NOM TERCERO;DETALLE;DEBITO;CREDITO\r\n");
   echo "<table class='inicio' ><tr><td colspan='9' class='titulos'>Auxiliar Movimientos<input type='hidden' name='saldoinicial' value='$compinicial'></td></tr>";
   echo "<tr><td class='titulos2'>Tipo Comp</td><td class='titulos2'>No Comp</td><td class='titulos2'>Cuenta</td><td class='titulos2'>Nom Cuenta</td><td class='titulos2'>CC</td><td class='titulos2'>Tercero</td><td class='titulos2'>Detalle</td><td class='titulos2'>Debito</td><td class='titulos2'>Credito</td></tr>";
 $cuentainicial='';
 //echo $sqlr;
-$res=mysql_query($sqlr,$linkbd);
-	while($row=mysql_fetch_row($res))
+$res=mysqli_query($linkbd, $sqlr);
+	while($row=mysqli_fetch_row($res))
  	{
 	 	if($row[1]!=$compdif)
 	  	{	
@@ -268,7 +271,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 	
   	break;	 
   case 2: //comprobantes
-  if($_POST[resumido]==1)
+  if($_POST['resumido']==1)
 	 {
 		$criterio=" comprobante_cab.id_comp,comprobante_cab.numerotipo,comprobante_cab.tipo_comp, comprobante_cab.fecha, comprobante_cab.concepto, comprobante_cab.estado, comprobante_det.cuenta, comprobante_det.tercero, comprobante_det.centrocosto, comprobante_det.detalle, comprobante_det.vigencia,comprobante_det.numerotipo, comprobante_det.tipo_comp, sum(comprobante_det.valdebito), sum(comprobante_det.valcredito) "; 
 		$criterio2=" group by comprobante_cab.numerotipo,comprobante_cab.tipo_comp order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo, comprobante_cab.fecha, comprobante_det.id_det";
@@ -287,15 +290,15 @@ $iter2='zebra2';
 	$saldant=0;
 	$compinicial=0;
 	$compdif='';
-	$namearch="archivos/".$_SESSION[usuario]."movimientos-periodo.csv";
+	$namearch="archivos/".$_SESSION['usuario']."movimientos-periodo.csv";
 $Descriptor1 = fopen($namearch,"w+"); 
 fputs($Descriptor1,"FECHA;TIPO_COMP;N COMP;CUENTA;NOM CUENTA;CC;TERCERO;NOM TERCERO;DETALLE;DEBITO;CREDITO\r\n");
   echo "<table class='inicio' ><tr><td colspan='9' class='titulos'>Auxiliar Movimientos<input type='hidden' name='saldoinicial' value='$compinicial'></td></tr>";
   echo "<tr><td class='titulos2'>FECHA</td><td class='titulos2'>No Comp</td><td class='titulos2'>Cuenta</td><td class='titulos2'>Nom Cuenta</td><td class='titulos2'>CC</td><td class='titulos2'>Tercero</td><td class='titulos2'>Detalle</td><td class='titulos2'>Debito</td><td class='titulos2'>Credito</td></tr>";
 $cuentainicial='';
 //echo $sqlr;
-$res=mysql_query($sqlr,$linkbd);
-while($row=mysql_fetch_row($res))
+$res=mysqli_query($linkbd, $sqlr);
+while($row=mysqli_fetch_row($res))
  {
 	 	if($row[1]!=$compdif)
 	  {	
@@ -338,7 +341,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 
   	break;	 
   case 3: //cuenta
-  if($_POST[resumido]==1)
+  if($_POST['resumido']==1)
 	 {
 		$criterio=" comprobante_cab.id_comp,comprobante_cab.numerotipo,comprobante_cab.tipo_comp, comprobante_cab.fecha, comprobante_cab.concepto, comprobante_cab.estado, comprobante_det.cuenta, comprobante_det.tercero, comprobante_det.centrocosto, comprobante_det.detalle, comprobante_det.vigencia,comprobante_det.numerotipo, comprobante_det.tipo_comp, sum(comprobante_det.valdebito), sum(comprobante_det.valcredito) "; 
 		$criterio2="group by comprobante_det.cuenta order by  comprobante_det.cuenta, comprobante_cab.tipo_comp, comprobante_cab.numerotipo, comprobante_cab.fecha, comprobante_det.id_det";
@@ -357,15 +360,15 @@ $iter2='zebra2';
 	$saldant=0;
 	$compinicial=0;
 	$compdif='';
-	$namearch="archivos/".$_SESSION[usuario]."movimientos-periodo.csv";
+	$namearch="archivos/".$_SESSION['usuario']."movimientos-periodo.csv";
 $Descriptor1 = fopen($namearch,"w+"); 
 fputs($Descriptor1,"FECHA;TIPO_COMP;N COMP;CUENTA;NOM CUENTA;CC;TERCERO;NOM TERCERO;DETALLE;DEBITO;CREDITO\r\n");
   echo "<table class='inicio' ><tr><td colspan='9' class='titulos'>Auxiliar Movimientos<input type='hidden' name='saldoinicial' value='$compinicial'></td></tr>";
   echo "<tr><td class='titulos2'>FECHA</td><td class='titulos2'>No Comp</td><td class='titulos2'>Cuenta</td><td class='titulos2'>Nom Cuenta</td><td class='titulos2'>CC</td><td class='titulos2'>Tercero</td><td class='titulos2'>Detalle</td><td class='titulos2'>Debito</td><td class='titulos2'>Credito</td></tr>";
 $cuentainicial='';
 //echo $sqlr;
-$res=mysql_query($sqlr,$linkbd);
-while($row=mysql_fetch_row($res))
+$res=mysqli_query($linkbd, $sqlr);
+while($row=mysqli_fetch_row($res))
  {
 	 	if($row[1]!=$compdif)
 	  {	
