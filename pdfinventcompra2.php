@@ -189,6 +189,10 @@ $pdf->Cell(30,4,'Total',0,0,'C');
 $pdf->Cell(26,4,''.number_format($total),0,1,'C');
 $pdf->ln(3);
 
+	$sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
+	$res=mysqli_query($linkbd,$sqlr);
+	$rowCargo=mysqli_fetch_row($res);
+
 if($_POST['tipomov']==1)
 {
     $v=$pdf->gety();
@@ -213,13 +217,13 @@ if($_POST['tipomov']==1)
     $pdf->ln(5.5);
     $pdf->Cell(8);
     $pdf->Cell(125,6,'Nombre: ',0,0,'L');
-    $pdf->Cell(200,6,'Nombre: Mauricio Lopez Trejos',0,0,'L');
+    $pdf->Cell(200,6,'Nombre: '.$rowCargo[1],0,0,'L');
     $w=$pdf->gety();
     $pdf->line(35,$w+4,130,$w+4);
     $pdf->ln(5.5);
     $pdf->Cell(8);
     $pdf->Cell(125,6,'C.C: ',0,0,'L');
-    $pdf->Cell(200,6,'Cargo: Jefe de Almacen',0,0,'L');
+    $pdf->Cell(200,6,'Cargo: '.$rowCargo[0],0,0,'L');
     $w=$pdf->gety();
     $pdf->line(30,$w+4,100,$w+4);
     $pdf->ln(5.5);
@@ -262,13 +266,13 @@ if($_POST['tipomov']==1)
 		$pdf->ln(5.5);
 		$pdf->Cell(8);
 		$pdf->Cell(125,6,'Nombre: ',0,0,'L');
-		$pdf->Cell(200,6,'Nombre: Mauricio Lopez Trejos',0,0,'L');
+		$pdf->Cell(200,6,'Nombre: ' . $rowCargo[1],0,0,'L');
 		$w=$pdf->gety();
 		$pdf->line(35,$w+4,130,$w+4);
 		$pdf->ln(5.5);
 		$pdf->Cell(8);
 		$pdf->Cell(125,6,'C.C: ',0,0,'L');
-		$pdf->Cell(200,6,'Cargo: Jefe de Almacen',0,0,'L');
+		$pdf->Cell(200,6,'Cargo: ' . $rowCargo[0],0,0,'L');
 		$w=$pdf->gety();
 		$pdf->line(30,$w+4,100,$w+4);
 		$pdf->ln(5.5);
@@ -312,13 +316,13 @@ else
     $pdf->ln(5.5);
     $pdf->Cell(8);
     $pdf->Cell(125,6,'Nombre: ',0,0,'L');
-    $pdf->Cell(200,6,'Nombre: Mauricio Lopez Trejos',0,0,'L');
+    $pdf->Cell(200,6,'Nombre: ' . $rowCargo[1],0,0,'L');
     $w=$pdf->gety();
     $pdf->line(35,$w+4,130,$w+4);
     $pdf->ln(5.5);
     $pdf->Cell(8);
     $pdf->Cell(125,6,'C.C: ',0,0,'L');
-    $pdf->Cell(200,6,'Cargo: Jefe de Almacen',0,0,'L');
+    $pdf->Cell(200,6,'Cargo: ' . $rowCargo[0],0,0,'L');
     $w=$pdf->gety();
     $pdf->line(30,$w+4,100,$w+4);
     $pdf->ln(5.5);
