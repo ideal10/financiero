@@ -1276,7 +1276,9 @@
 												$resopd=mysqli_query($linkbd,$sqlropd);
 												while($rowopd=mysqli_fetch_row($resopd))
 												{	
-													$descuenta=buscacuentaccpetgastos($rowopd[3]); 
+													$maxVersion = ultimaVersionGastosCCPET();
+
+													$descuenta=buscacuentaccpetgastos($rowopd[3],$maxVersion); 
 													$desrecursos=buscafuenteccpet($rowopd[4]);	
 													$chk='';
 													$ch=esta_en_array($_POST['pagosselec'], $rowopd[0]);
