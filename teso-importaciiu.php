@@ -19,8 +19,8 @@
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			function pdf(){
@@ -50,47 +50,81 @@
 			</tr>
 		</table>
 		<form action="teso-importaciiu.php" method="post" enctype="multipart/form-data" name="form2">
-			<table class="inicio" >
-				<tr >
+			<?php
+				if(!$_POST['oculto']){
+					$_POST['lineaini'] = 0;
+				}
+			?>
+			<table class="inicio ancho">
+				<tr>
 					<td class="titulos" colspan="5">.: Importar Codigos CIIU</td>
-					<td width="72" class="cerrar"><a href="teso-principal.php">Cerrar</a></td>
+					<td class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</td>
 				</tr>   
-				<tr> <td width="142"  class="saludo1">Seleccione Archivo: </td>
-					<td width="273" ><input type="file" name="archivotexto" id="archivotexto"></td>
-					<td width="555" ><input type="button" name="generar" value="Cargar" onClick="document.form2.submit()"><input name="oculto" type="hidden" value="1"></td>
-				</tr>  
-				<tr><td></td></tr>                  
+				<tr> 
+				<td class="tamano01" style="width:2cm;">Version: </td>
+					<td style="width:5%"><input type="text" name="versionini" id="versionini" style="width:100%" value="<?php echo $_POST['versionini'];?>" /></td>
+					<td class="tamano01" style="width:2cm;">Linea Inicial: </td>
+					<td style="width:5%"><input type="text" name="lineaini" id="lineaini" style="width:100%" value="<?php echo $_POST['lineaini'];?>" /></td>
+					<td class="tamano01" style="width:3.5cm;">Seleccione Archivo: </td>
+					<td style="width:35%"><input type="text" name="nomarch" id="nomarch" style="width:100%" value="<?php echo $_POST['nomarch'];?>" readonly/></td>
+					<td>
+						<div class='upload' style="height: 23px">
+							<input type="file" name="archivotexto" id="archivotexto" onChange="document.form2.submit();" style='cursor:pointer;' title='Cargar Documento'>
+							<img src='imagenes/upload01.png' style="width:22px">
+						</div> 
+					</td>
+				</tr>
 			</table>
+			<input name="oculto" type="hidden" value="1">
 			<div class="subpantalla">
 				<?php
-					//**** para sacar la consulta del balance se necesitan estos datos ********
-					//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
-					$oculto=$_POST['oculto'];
+					$oculto = $_POST['oculto'];
 					if($_POST['oculto']){
 						if(is_uploaded_file($_FILES['archivotexto']['tmp_name'])){
 							$archivo = $_FILES['archivotexto']['name'];
 							$archivoF = "./archivos/$archivo";
+							echo"<script>document.getElementById('nomarch').value='$archivo';</script>";
 							if(move_uploaded_file($_FILES['archivotexto']['tmp_name'],$archivoF)){
-								echo "El archivo se subio correctamente";
+								//echo "El archivo se subio correctamente";
 							}
 						}
-						//Borrar el balance de prueba anterior
-						$sqlr="Delete from codigosciiu";
-						mysqli_query($linkbd,$sqlr);
-						$fich=$archivoF;
-						//echo "Archivo: $fich <br>";
+						$fich = $archivoF;
 						$contenido = fopen($fich,"r+"); 
-						$exito=0;
-						$errores=0;
-						echo "<table class='inicio'>";
+						$lineas = 0;
+						$exito = 0;
+						$errores = 0;
+						$iter='saludo1a';
+						$iter2='saludo2';
+						echo "
+						<table class='inicio'>
+							<tr>
+								<td colspan='5' class='titulos'>.: Resultados Busqueda:</td>
+							</tr>
+							<tr>
+								<td width='5%' class='titulos2'>Linea</td>
+								<td width='5%' class='titulos2'>División</td>
+								<td width='5%' class='titulos2'>Grupo</td>
+								<td width='5%' class='titulos2'>Código</td>
+								<td class='titulos2'>Nombre</td>
+							</tr>";	
+						while ($lineas < $_POST['lineaini'] && !feof($contenido)) {
+							
+							fgets($contenido);
+							$lineas++;
+						}
 						while(!feof($contenido)){ 
 							$buffer = fgets($contenido,4096);
 							$datos = explode(";",$buffer);
-							echo "<br>Linea ".trim($datos[0])." ".trim($datos[1])." ".trim($datos[2])." ".trim($datos[3])." " ;
-							//$arrayDatos = explode(",", $linea); 
-							//echo "<br>Linea ".implode(',', trim($datos)) ;
-							$tama=count($datos);
-							$consulta = "INSERT INTO codigosciiu (codigo,nombre,porcentaje) VALUES ('".trim($datos[0])."','".trim(ucfirst(strtolower(($datos[1]))))."','".trim(strtoupper($datos[2]))."')"; 
+								echo"
+									<tr class='$iter'>
+										<td>$lineas</td>
+										<td>".trim($datos[0])."</td>
+										<td>".trim($datos[1])."</td>
+										<td>".trim($datos[2])."</td>
+										<td>".trim($datos[3])."</td>
+									</tr>
+								";
+							/*$consulta = "INSERT INTO codigosciiu (codigo,nombre,porcentaje) VALUES ('".trim($datos[0])."','".trim(ucfirst(strtolower(($datos[1]))))."','".trim(strtoupper($datos[2]))."')"; 
 							//implode("','", $arrayDatos) ."')"; 
 							if (!mysqli_query($linkbd,$consulta)){
 								//echo "<tr><td class='saludo1'>".$consulta ."<center> Error en la Insercion <img src='imagenes/alert.png' ></center></td></tr>"; 
@@ -98,13 +132,15 @@
 							}else{
 				 				//echo "<tr><td class='saludo1'><center>Se ha Insertado con Exito: $exito <img src='imagenes/confirm.png' ></center></td></tr>"; 
 								$exito+=1;
-							}
+							}*/
 							//if(mysqli_error()) { 
 							//echo mysqli_error() ."<br>\n"; 
-							//} 
+							//}
+							$aux=$iter;
+							$iter=$iter2;
+							$iter2=$aux;
+							$lineas++;
 						}
-						echo "<tr><td class='saludo1'><center>Se han Insertado con Exito: $exito <img src='imagenes/confirm.png' ></center></td></tr>"; 
-						echo "<tr><td class='saludo1'><center>Errores: $errores <img src='imagenes/alert.png' ></center></td></tr>"; 
 						echo "</table>"; 
 					}
 				?> 
