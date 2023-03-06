@@ -1,20 +1,26 @@
-<?php //V 1000 12/12/16 ?> 
-<!--V 1.0 24/02/2015-->
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
+	require "comun.inc";
+	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<!DOCTYPE > 
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Tesoreria</title>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
@@ -44,7 +50,6 @@
 				document.form2.submit();
 			}
 		</script>
-		<?php titlepag();?>
     </head>
     <body>
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -57,7 +62,7 @@
            </tr>	
 		</table>
  		<form name="form2" method="post" action="teso-buscaautorizapredial.php">
-        	<?php if($_POST[oculto]==""){$_POST[escon1]="none";$_POST[escon2]="none";}?>
+        	<?php if($_POST['oculto']==""){$_POST['escon1']="none";$_POST['escon2']="none";}?>
 			<table  class="inicio">
       			<tr>
         			<td class="titulos" colspan="6" style='width:93%'>:. Buscar Autorizaciones Liquidaci&oacute;n Predial</td>
@@ -67,15 +72,15 @@
                 	<td class="saludo1" style='width:8%'>Buscar Por:</td>
                 	<td >
                         <select name="tbusqueda" id="tbusqueda" onChange="consul();">
-                            <option value="" <?php if($_POST[tbusqueda]==""){echo "SELECTED";}?>>Seleccione ...</option>
-                            <option value="1" <?php if($_POST[tbusqueda]=="1"){echo "SELECTED";}?>>N&deg; Autorizaci&oacute;</option>
-                            <option value="2" <?php if($_POST[tbusqueda]=="2"){echo "SELECTED";}?>>Fecha</option>
-                            <option value="3" <?php if($_POST[tbusqueda]=="3"){echo "SELECTED";}?>>Autoriza</option>
+                            <option value="" <?php if($_POST['tbusqueda']==""){echo "SELECTED";}?>>Seleccione ...</option>
+                            <option value="1" <?php if($_POST['tbusqueda']=="1"){echo "SELECTED";}?>>N&deg; Autorizaci&oacute;</option>
+                            <option value="2" <?php if($_POST['tbusqueda']=="2"){echo "SELECTED";}?>>Fecha</option>
+                            <option value="3" <?php if($_POST['tbusqueda']=="3"){echo "SELECTED";}?>>Autoriza</option>
                         </select>
-                        <input type="text" name="consul1" id="consul1" style="display:<?php echo $_POST[escon1];?>; width:30%"> 
-                        <input type="date" name="consul2" id="consul2" style="display:<?php echo $_POST[escon2];?>">
-                        <input type="hidden" name="escon1" id="escon1" value="<?php echo $_POST[escon1];?>"> 
-                        <input type="hidden" name="escon2" id="escon2" value="<?php echo $_POST[escon2];?>">                     
+                        <input type="text" name="consul1" id="consul1" style="display:<?php echo $_POST['escon1'];?>; width:30%"> 
+                        <input type="date" name="consul2" id="consul2" style="display:<?php echo $_POST['escon2'];?>">
+                        <input type="hidden" name="escon1" id="escon1" value="<?php echo $_POST['escon1'];?>"> 
+                        <input type="hidden" name="escon2" id="escon2" value="<?php echo $_POST['escon2'];?>">                     
                         <input name="oculto" type="hidden" value="1">
                 	</td>
         		</tr>                       
@@ -84,7 +89,7 @@
       		<?php
 				//if($_POST[oculto])
 				{
-					switch ($_POST[tbusqueda]) 
+					switch ($_POST['tbusqueda']) 
 					{
 						case "":
 							$sqlr="SELECT * FROM tesoautorizapredial ORDER BY id_auto DESC";
@@ -98,8 +103,8 @@
 						case "3":
 							$sqlr="SELECT * FROM tesoautorizapredial WHERE autoriza LIKE '%$_POST[consul1]%' ORDER BY id_auto DESC";
 					}
-					$resp = mysql_query($sqlr,$linkbd);
-					$ntr = mysql_num_rows($resp);
+					$resp = mysqli_query($linkbd, $sqlr);
+					$ntr = mysqli_num_rows($resp);
 					$con=1;
 					echo "
 					<table class='inicio'>
@@ -121,12 +126,12 @@
 						</tr>";	
 					$iter='zebra1';
 					$iter2='zebra2';
-					while ($row =mysql_fetch_row($resp)) 
+					while ($row =mysqli_fetch_row($resp)) 
  					{
 						$anos="";
 						$sqlra="SELECT vigencia FROM tesoautorizapredial_det WHERE id_auto='$row[0]' ORDER BY vigencia DESC";
-						$respa = mysql_query($sqlra,$linkbd);
-						while ($rowa =mysql_fetch_row($respa)){$anos=$anos.$rowa[0].", ";}
+						$respa = mysqli_query($linkbd, $sqlra);
+						while ($rowa =mysqli_fetch_row($respa)){$anos=$anos.$rowa[0].", ";}
 						switch ($row[10]) 
 						{
 							case "P":
