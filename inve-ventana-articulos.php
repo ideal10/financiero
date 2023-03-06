@@ -3,7 +3,7 @@
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
-	sesion();
+	session_start();
 	$linkbd=conectar_v7();
 	$linkbd -> set_charset("utf8");
 	date_default_timezone_set("America/Bogota");

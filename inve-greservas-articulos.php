@@ -1,10 +1,9 @@
-<?php //V 1000 12/12/16 ?>
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -36,11 +35,11 @@
 	<body>
 		<form name="form2" method="post">
         	<?php
-				if($_POST[oculto]=="")
+				if($_POST['oculto']=="")
 				{
-					$_POST[numpos]=0;
-					$_POST[numres]=10;
-					$_POST[nummul]=0;
+					$_POST['numpos']=0;
+					$_POST['numres']=10;
+					$_POST['nummul']=0;
 				}
 			?>
  			<table  class="inicio" style="width:99.4%;" >
@@ -50,33 +49,33 @@
                 </tr>
      			<tr>
                 	<td class="saludo1" style="width:2cm;">:: C&oacute;digo:</td>
-                    <td style="width:20%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo];?>" style="width:100%;"/></td>
+                    <td style="width:20%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo'];?>" style="width:100%;"/></td>
         			<td class="saludo1" style="width:2cm;">:: Nombre:</td>
         			<td>
-                    	<input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre];?>" style="width:70%"/>&nbsp;
+                    	<input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style="width:70%"/>&nbsp;
                         <input type="button" name="Submit" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" onClick="document.form2.submit();"/>
                     </td>
  				</tr>
  			</table>
             <input type="hidden" name="oculto" id="oculto" value="1"/>
-            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-       		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-         	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
+            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+       		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+         	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
             <div class="subpantallac" style="height:87%; width:99.1%; overflow-x:hidden;">
 			<?php
  					$co='saludo1a';
  					$co2='saludo2';
 					$crit1="";
                     $crit2="";
-					if ($_POST[codigo]!=""){$crit1="AND concat_ws('', grupoinven, codigo) LIKE '%$_POST[codigo]%'";}
-                    if ($_POST[nombre]!=""){$crit2="AND nombre LIKE '%$_POST[nombre]%'";}
+					if ($_POST['codigo']!=""){$crit1="AND concat_ws('', grupoinven, codigo) LIKE '%$_POST[codigo]%'";}
+                    if ($_POST['nombre']!=""){$crit2="AND nombre LIKE '%$_POST[nombre]%'";}
  					$sqlr="SELECT * FROM almarticulos WHERE estado='S' $crit1 $crit2";
- 					$resp=mysql_query($sqlr,$linkbd);
-					$_POST[numtop]=mysql_num_rows($resp);
-					$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
+ 					$resp=mysqli_query($linkbd,$sqlr);
+					$_POST['numtop']=mysqli_num_rows($resp);
+					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 					$sqlr="SELECT * FROM almarticulos WHERE estado='S' $crit1 $crit2 ORDER BY length(grupoinven),grupoinven ASC, length(codigo),codigo ASC ";
- 					$resp=mysql_query($sqlr,$linkbd);
-					$numcontrol=$_POST[nummul]+1;
+ 					$resp=mysqli_query($linkbd,$sqlr);
+					$numcontrol=$_POST['nummul']+1;
 					if($nuncilumnas==$numcontrol)
 					{
 						$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
@@ -87,7 +86,7 @@
 						$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 						$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 					}
-					if($_POST[numpos]==0)
+					if($_POST['numpos']==0)
 					{
 						$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
 						$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
@@ -103,11 +102,11 @@
 							<td colspan='5' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu' style='width:5%;'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-									<option value='10'"; if ($_POST[renumres]=='10'){echo 'selected';} echo ">10</option>
-									<option value='20'"; if ($_POST[renumres]=='20'){echo 'selected';} echo ">20</option>
-									<option value='30'"; if ($_POST[renumres]=='30'){echo 'selected';} echo ">30</option>
-									<option value='50'"; if ($_POST[renumres]=='50'){echo 'selected';} echo ">50</option>
-									<option value='100'"; if ($_POST[renumres]=='100'){echo 'selected';} echo ">100</option>
+									<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
+									<option value='20'"; if ($_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
+									<option value='30'"; if ($_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
+									<option value='50'"; if ($_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
+									<option value='100'"; if ($_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
 								</select>
 							</td>
 						</tr>
@@ -121,13 +120,13 @@
 							<td class='titulos2' style='width:8%'>Unidad</td>
 							<td class='titulos2' style='width:8%'>CC</td>
 						</tr>";
-					while($row=mysql_fetch_row($resp))
+					while($row=mysqli_fetch_row($resp))
   					{
 						$sqlr1="SELECT nombre FROM productospaa  WHERE codigo='$row[2]' AND tipo='5'";
- 						$row1 =mysql_fetch_row(mysql_query($sqlr1,$linkbd));
+ 						$row1 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr1));
 						$codUNSPSC="$row[2] - $row1[0]";
 						$sqlr2="SELECT nombre FROM almgrupoinv WHERE codigo='$row[3]'";
-						$row2 =mysql_fetch_row(mysql_query($sqlr2,$linkbd));
+						$row2 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr2));
 						$grupinv="$row2[0]";
 						$codart="$row[3]$row[0]";
 						$unprinart=almconculta_um_principal($codart);
@@ -178,7 +177,7 @@
 						</table>";
  			?>
  			</div>
-            <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
+            <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
  		</form>
 	</body>
 </html>

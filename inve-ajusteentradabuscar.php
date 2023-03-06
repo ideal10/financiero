@@ -1,10 +1,9 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	header("Content-Type: text/html;charset=iso-8859-1");
 	date_default_timezone_set("America/Bogota"); 
@@ -14,7 +13,7 @@
 	<head>
 	 	<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Gesti&oacute;n Humana</title>
+		<title>:: IDEAL 10 - Almacen</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
@@ -108,18 +107,18 @@
         </div>
  		<form name="form2" method="post" action="">
        		<?php 
-				if($_POST[oculto]=="")
+				if($_POST['oculto']=="")
 				{
-					$_POST[numpos]=0;
-					$_POST[numres]=10;
-					$_POST[nummul]=0;
-					$_POST[iddeshff]=0;
-					$_POST[idestado]=$_POST[iddeshacer]=0;
-					$_POST[vardeshacer]="N";
+					$_POST['numpos']=0;
+					$_POST['numres']=10;
+					$_POST['nummul']=0;
+					$_POST['iddeshff']=0;
+					$_POST['idestado']=$_POST['iddeshacer']=0;
+					$_POST['vardeshacer']="N";
 				}
 
 			?>
-        	<input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST[iddeshff];?>"/>
+        	<input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST['iddeshff'];?>"/>
         	<table class="inicio">
       			<tr>
         			<td class="titulos" colspan="9">.: Buscar Actos Administrativos de Acuerdo de Ajuste</td>
@@ -127,22 +126,22 @@
       			</tr>
                <tr>
 			   		<td class="saludo1" style="width:2.2cm;">Fecha Inicial:</td>
-       				<td style="width:9%;"><input name="fecha"  type="text" value="<?php echo $_POST[fecha]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
+       				<td style="width:9%;"><input name="fecha"  type="text" value="<?php echo $_POST['fecha']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
        				<td class="saludo1" style="width:2.2cm;">Fecha Final:</td>
-       				<td style="width:9%;"><input name="fecha2" type="text" value="<?php echo $_POST[fecha2]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
+       				<td style="width:9%;"><input name="fecha2" type="text" value="<?php echo $_POST['fecha2']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
 					<td class='saludo1' style='width:7%'>Tipo Entrada</td>
 					<td style='width:7%'>
 						<select name='tipoentra' id='tipoentra' onChange='validar()'>
 							<option value='-1'>Seleccione ....</option>
 								<?php
 								$sqlr="SELECT * FROM almtipomov WHERE requiereacto='2' ORDER BY tipom, codigo";
-								$resp = mysql_query($sqlr,$linkbd);
-								while($row =mysql_fetch_row($resp)) 
+								$resp = mysqli_query($linkbd,$sqlr);
+								while($row =mysqli_fetch_row($resp)) 
 								{
-									if("$row[1]$row[0]"==$_POST[tipoentra])
+									if("$row[1]$row[0]"==$_POST['tipoentra'])
 									{
-										$_POST[tipoentra]="$row[1]$row[0]";
-										$_POST[ntipoentra]=$row[2];
+										$_POST['tipoentra']="$row[1]$row[0]";
+										$_POST['ntipoentra']=$row[2];
 										echo "<option value='$row[1]$row[0]' SELECTED>$row[1]$row[0] - $row[2]</option>";
 									}
 									else {echo "<option value='$row[1]$row[0]'>$row[1]$row[0] - $row[2]</option>"; }
@@ -151,45 +150,45 @@
 						</select>
 					</td>
                     <td class="saludo1" style="width:3cm;">Tercero:</td>
-                    <td style="width:30%;"><input type="search" style="width:100%; height:30px;" name="numero" id="numero" value="<?php echo $_POST[numero];?>" /></td>
+                    <td style="width:30%;"><input type="search" style="width:100%; height:30px;" name="numero" id="numero" value="<?php echo $_POST['numero'];?>" /></td>
                    <td style="width:10%;"><label class="boton02" onClick="document.form2.submit();">&nbsp;&nbsp;Buscar&nbsp;&nbsp;</label></td>
                    <td colspan="2"></td>
                 </tr>
         	</table>
             <input type="hidden" name="oculto" id="oculto" value="1"/>  
-            <input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST[cambioestado];?>"/>
-    		<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST[nocambioestado];?>"/>
-    		<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST[idestado];?>"/> 
-            <input type="hidden" name="iddeshacer" id="iddeshacer" value="<?php echo $_POST[iddeshacer];?>"/> 
-             <input type="hidden" name="vardeshacer" id="vardeshacer" value="<?php echo $_POST[vardeshacer];?>"/>
-            <input type="hidden" name="desdel" id="desdel" value="<?php echo $_POST[desdel];?>"/>
-            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-    		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-       		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
+            <input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado'];?>"/>
+    		<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>"/>
+    		<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado'];?>"/> 
+            <input type="hidden" name="iddeshacer" id="iddeshacer" value="<?php echo $_POST['iddeshacer'];?>"/> 
+             <input type="hidden" name="vardeshacer" id="vardeshacer" value="<?php echo $_POST['vardeshacer'];?>"/>
+            <input type="hidden" name="desdel" id="desdel" value="<?php echo $_POST['desdel'];?>"/>
+            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+    		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+       		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
             
             <div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">
             	<?php
-					$fech1=split("/",$_POST[fecha]);
-					$fech2=split("/",$_POST[fecha2]);
+					$fech1=str_split("/",$_POST['fecha']);
+					$fech2=str_split("/",$_POST['fecha2']);
 					$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
 					$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
-					if ($_POST[numero]!=""){$crit1="WHERE nomtercero like '%$_POST[numero]%' ";}
+					if ($_POST['numero']!=""){$crit1="WHERE nomtercero like '%$_POST[numero]%' ";}
 					else{$crit1=" ";}
-					if ($_POST[fecha]!="" && $_POST[fecha2]!="" && $_POST[numero]==""){$crit2=" WHERE fecha BETWEEN '$f1' AND '$f2' ";}
+					if ($_POST['fecha']!="" && $_POST['fecha2']!="" && $_POST['numero']==""){$crit2=" WHERE fecha BETWEEN '$f1' AND '$f2' ";}
 					else{$crit2=" ";}
-					if($_POST[tipoentra]!="-1" && $_POST[numero]=="" && $_POST[fecha]=="" && $_POST[fecha2]==""){$crit3=" WHERE tipo_mov='$_POST[tipoentra]' ";}
-					elseif($_POST[tipoentra]!="-1" && $_POST[fecha]!="" && $_POST[fecha2]!=""){$crit3=" AND tipo_mov='$_POST[tipoentra]' ";}
+					if($_POST['tipoentra']!="-1" && $_POST['numero']=="" && $_POST['fecha']=="" && $_POST['fecha2']==""){$crit3=" WHERE tipo_mov='$_POST[tipoentra]' ";}
+					elseif($_POST['tipoentra']!="-1" && $_POST['fecha']!="" && $_POST['fecha2']!=""){$crit3=" AND tipo_mov='$_POST[tipoentra]' ";}
 					else{$crit3=" ";}
 					$sqlr="SELECT id FROM almactoajusteent $crit1 $crit2 $crit3";
-					$resp = mysql_query($sqlr,$linkbd);
-					$_POST[numtop]=mysql_num_rows($resp);
-					$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
+					$resp = mysqli_query($linkbd,$sqlr);
+					$_POST['numtop']=mysqli_num_rows($resp);
+					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 					$sqlr="
 					SELECT id,fecha,nomtercero,motivo,valortotal,estado FROM almactoajusteent $crit1 $crit2 $crit3 GROUP BY id ASC LIMIT $_POST[numpos], $_POST[numres]";
-					$resp = mysql_query($sqlr,$linkbd);
-					$ntr = mysql_num_rows($resp);
+					$resp = mysqli_query($linkbd,$sqlr);
+					$ntr = mysqli_num_rows($resp);
 					$con=1;
-					$numcontrol=$_POST[nummul]+1;
+					$numcontrol=$_POST['nummul']+1;
 					if($nuncilumnas==$numcontrol)
 					{
 						$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
@@ -200,7 +199,7 @@
 						$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 						$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 					}
-					if($_POST[numpos]==0)
+					if($_POST['numpos']==0)
 					{
 						$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
 						$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
@@ -216,11 +215,11 @@
 							<td colspan='6' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-									<option value='10'"; if ($_POST[renumres]=='10'){echo 'selected';} echo ">10</option>
-									<option value='20'"; if ($_POST[renumres]=='20'){echo 'selected';} echo ">20</option>
-									<option value='30'"; if ($_POST[renumres]=='30'){echo 'selected';} echo ">30</option>
-									<option value='50'"; if ($_POST[renumres]=='50'){echo 'selected';} echo ">50</option>
-									<option value='100'"; if ($_POST[renumres]=='100'){echo 'selected';} echo ">100</option>
+									<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
+									<option value='20'"; if ($_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
+									<option value='30'"; if ($_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
+									<option value='50'"; if ($_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
+									<option value='100'"; if ($_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
 								</select>
 							</td>
 						</tr>
@@ -236,7 +235,7 @@
 						</tr>";	
 					$iter='saludo1a';
 					$iter2='saludo2';
-					while ($row =mysql_fetch_row($resp)) 
+					while ($row =mysqli_fetch_row($resp)) 
 					{
 						switch($row[5])
 						{
@@ -285,7 +284,7 @@
 				?>
             </div>
            
-			<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
+			<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
 		</form>
         <div id="bgventanamodal2">
 			<div id="ventanamodal2">

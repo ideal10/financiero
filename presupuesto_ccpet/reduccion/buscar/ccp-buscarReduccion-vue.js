@@ -97,6 +97,12 @@ const app = createApp({
         return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
       },
 
+      seleccionar: function(id) {
+        var x = "ccp-visualizaReduccion.php?id="+id[0];
+        window.open(x, '_blank');
+        window.focus();
+      }
+
     }
 })
   

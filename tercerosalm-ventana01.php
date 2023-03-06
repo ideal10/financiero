@@ -1,14 +1,13 @@
-<?php //V 1000 12/12/16 ?> 
 <?php 
 require "comun.inc";
-require"funciones.inc";
-$linkbd=conectar_bd(); 
+require "funciones.inc";
+$linkbd=conectar_v7(); 
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
 	 	<?php require "head.php"; ?>
-		<title>:: Spid</title>
+		<title>:: IDEAL 10</title>
 		<script> 
 			function ponprefijo(pref,opc,objeto,nobjeto)
 			{ 
@@ -23,7 +22,7 @@ $linkbd=conectar_bd();
 	<body>
 		<form action="" method="post" name="form2">
 			<?php
-				if($_POST[oculto]==""){$_POST[tobjeto]=$_GET[objeto];$_POST[tnobjeto]=$_GET[nobjeto];}
+				if($_POST['oculto']==""){$_POST['tobjeto']=$_GET['objeto'];$_POST['tnobjeto']=$_GET['nobjeto'];}
 			?>
 			<table  class="inicio ancho" align="center" >
 				<tr >
@@ -38,19 +37,19 @@ $linkbd=conectar_bd();
 				</tr>
 			</table> 
 			<input type="hidden" name="oculto" id="oculto"  value="1">
-			<input type="hidden" name="tobjeto" id="tobjeto" value="<?php echo $_POST[tobjeto]?>"/>
-			<input type="hidden" name="tnobjeto" id="tnobjeto" value="<?php echo $_POST[tnobjeto]?>"/>
+			<input type="hidden" name="tobjeto" id="tobjeto" value="<?php echo $_POST['tobjeto']?>"/>
+			<input type="hidden" name="tnobjeto" id="tnobjeto" value="<?php echo $_POST['tnobjeto']?>"/>
 			<?php
 				$oculto=$_POST['oculto'];
 				{
 					$crit1=" ";
 					$crit2=" ";
-					if ($_POST[nombre]!="")
-					{$crit1="AND (nombre1 like '%".$_POST[nombre]."%' OR nombre2 LIKE '%".$_POST[nombre]."%' OR apellido1 LIKE '%".$_POST[nombre]."%' OR apellido2 LIKE '%".$_POST[nombre]."%' OR razonsocial LIKE '%".$_POST[nombre]."%') ";}
-					if ($_POST[documento]!=""){$crit2="AND cedulanit LIKE '%$_POST[documento]%' ";}
+					if ($_POST['nombre']!="")
+					{$crit1="AND (nombre1 like '%".$_POST['nombre']."%' OR nombre2 LIKE '%".$_POST['nombre']."%' OR apellido1 LIKE '%".$_POST['nombre']."%' OR apellido2 LIKE '%".$_POST['nombre']."%' OR razonsocial LIKE '%".$_POST['nombre']."%') ";}
+					if ($_POST['documento']!=""){$crit2="AND cedulanit LIKE '%$_POST[documento]%' ";}
 					$sqlr="SELECT * FROM terceros WHERE estado='S' $crit1 $crit2 ORDER BY apellido1,apellido2,nombre1,nombre2";
-					$resp = mysql_query($sqlr,$linkbd);
-					$ntr = mysql_num_rows($resp);
+					$resp = mysqli_query($linkbd,$sqlr);
+					$ntr = mysqli_num_rows($resp);
 					$con=1;
 					echo "
 					<table class='inicio' align='center' width='99%'>
@@ -67,7 +66,7 @@ $linkbd=conectar_bd();
 						</tr>";	
 				$iter='saludo1a';
 				$iter2='saludo2';
- 				while ($row =mysql_fetch_row($resp)) 
+ 				while ($row =mysqli_fetch_row($resp)) 
  				{
    					if ($row[11]=='31'){$ntercero=$row[5];}
   					else { $ntercero=" $row[3] $row[4] $row[1] $row[2]";}
