@@ -19,44 +19,50 @@
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
-			function buscacta(e){
-				if (document.form2.cuenta.value!=""){
-					document.form2.bc.value='1';
-					document.form2.submit();
-				}
-			}
-			function buscactap(e){
-				if (document.form2.cuentap.value!=""){
-					document.form2.bcp.value='1';
-					document.form2.submit();
-				}
-			}
 			function validar(){
 				document.form2.submit();
 			}
 			function guardar(){
 				if (document.form2.codigo.value!='' && document.form2.nombre.value!=''){
-					if (confirm("Esta Seguro de Guardar")){
-						document.form2.oculto.value=2;
-						document.form2.action="teso-sanciones.php";
-						document.form2.submit();
-					}
+					Swal.fire({
+						icon: 'question',
+						title: '¿Esta seguro de guardar la sanción?',
+						showDenyButton: true,
+						confirmButtonText: 'Guardar',
+						confirmButtonColor: '#01CC42',
+						denyButtonText: 'Cancelar',
+						denyButtonColor: '#FF121A',
+					}).then(
+						(result) => {
+							if (result.isConfirmed){
+								document.getElementById('oculto').value = '2';
+								document.form2.submit();
+							}
+							else if (result.isDenied){
+								Swal.fire({
+									icon: 'info',
+									title: 'No se guardo la sanción',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 2500
+								});
+							}
+						}
+					)
 				}else{
-					alert("Comprobante descuadrado o faltan informacion");
-				}
-			}
-			function despliegamodal2(_valor,_nomve){
-				document.getElementById("bgventanamodal2").style.visibility=_valor;
-				if(_valor=="hidden"){
-					document.getElementById('ventana2').src="";
-				}else{
-					document.getElementById('ventana2').src="cuentas-ventana01.php";
-					switch(_nomve){
-						case "1":	document.getElementById('ventana2').src="cuentas-ventana01.php";break;
-						case "2":	document.getElementById('ventana2').src="scuentasppto-ventana01.php?ti=1";break;
-					}
+					Swal.fire({
+						icon: 'error',
+						title: 'Error!',
+						text: 'Faltan información para dejar guardar',
+						confirmButtonText: 'Continuar',
+						confirmButtonColor: '#FF121A',
+						timer: 2500
+					});
 				}
 			}
 		</script>
@@ -89,108 +95,27 @@
 					$_POST['valortraslados']=0;
 					$_POST['valor']=0;
 				}
-				//**** busca cuentas
-				if($_POST['bcp']!=''){
-					$nresul=buscacuentapres($_POST['cuentap'],1);			
-					if($nresul!=''){
-						$_POST['ncuentap']=$nresul;
-					}else{
-						$_POST['ncuentap']="";	
-					}
-				}
-				if($_POST['bc']!=''){
-					$nresul=buscacuenta($_POST['cuenta'],1);			
-					if($nresul!=''){
-						$_POST['ncuenta']=$nresul;
-					}else{
-					$_POST['ncuenta']="";	
-					}
-				}
 			?>
-			<table class="inicio">
+			<table class="inicio ancho">
 				<tr >
-					<td class="titulos" colspan="9">Crear Sancion </td>
-					<td style="width:10%;" class="cerrar" ><a href="teso-principal.php"> Cerrar</a></td>
+					<td class="titulos" colspan="9">Crear Sanción</td>
+					<td class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</td>
 				</tr>
 				<tr >
-					<td style="width:5%;" class="saludo1">Codigo:  </td>
+					<td style="width:5%;" class="tamano01">Código:</td>
 					<td style="width:10%;">
-						<input name="codigo" id='codigo' type="text" value="<?php echo $_POST['codigo']?>" maxlength="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" ></td>
-					<td style="width:5%;" class="saludo1">Nombre:        </td>
+						<input name="codigo" id='codigo' type="text" value="<?php echo $_POST['codigo']?>" maxlength="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" >
+					</td>
+					<td style="width:5%;" class="tamano01">Nombre:</td>
 					<td style="width:30%;">
-						<input name="nombre" type="text" value="<?php echo $_POST['nombre']?>"  onKeyUp="return tabular(event,this)" style="width:100%;">        </td>
-					<td style="width:6%;" class="saludo1">Porcentaje:</td>
+						<input name="nombre" type="text" value="<?php echo $_POST['nombre']?>"  onKeyUp="return tabular(event,this)" style="width:100%;">       
+					</td>
+					<td style="width:6%;" class="tamano01">Porcentaje:</td>
 					<td >
-						<input id="valor" name="valor" type="text" value="<?php echo $_POST['valor']?>" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width:25%;"> % <input type="hidden" name="oculto" value="1"></td>
+						<input id="valor" name="valor" type="text" value="<?php echo $_POST['valor']?>" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width:25%;"> %</td>
 				</tr> 
 			</table>
-			<table class="inicio">
-				<tr><td colspan="5" class="titulos">Detalle Sancion </td></tr>
-				<tr>
-					<td style="width:10%;" class="saludo1">Cuenta Contable: </td>
-					<td colspan="2" style="width:60%;" valign="middle" >
-						
-						<input type="text" id="cuenta" name="cuenta" style="width:10%"  onKeyPress="javascript:return solonumeros(event)" 
-					onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['cuenta']?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();">
-						
-						<input type="hidden"  value="" name="bc"><a onClick="despliegamodal2('visible','1');"  style='cursor:pointer;' title='Listado Cuentas Contables'><img src='imagenes/find02.png' style='width:20px;'/>
-						</a>
-						
-					<input name="ncuenta" type="text" style="width:50%;" value="<?php echo $_POST['ncuenta']?>"  readonly >
-					</td>
-				</tr>
-				<tr>
-					<td style="width:10%;" class="saludo1">Cuenta presupuestal: </td>
-					<td colspan="2" style="width:60%;" valign="middle" >
-						<input type="text" id="cuentap" style="width:10%" name="cuentap"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscactap(event)" value="<?php echo $_POST['cuentap']?>" onClick="document.getElementById('cuentap').focus();document.getElementById('cuentap').select();"> 
-						<input type="hidden" value="" name="bcp" id="bcp"><a onClick="despliegamodal2('visible','2');"  style='cursor:pointer;' title='Listado Cuentas Contables'><img src="imagenes/find02.png" style="width:20px"></a>
-						<input name="ncuentap" type="text" style="width:50%;" value="<?php echo $_POST['ncuentap']?>" readonly>
-					</td>
-				</tr> 
-			</table>
-			<?php
-				//**** busca cuenta
-				if($_POST['bc']!=''){
-					$nresul=buscacuenta($_POST['cuenta']);
-					if($nresul!=''){
-						$_POST['ncuenta']=$nresul;
-						echo"
-						<script>
-							document.getElementById('cuentap').focus();
-							document.getElementById('cuentap').select();
-							document.getElementById('bc').value='';
-						</script>";
-					}else{
-						$_POST['ncuenta']="";
-						echo"
-						<script>
-							alert('Cuenta Incorrecta');
-							document.form2.cuenta.focus();
-						</script>";
-					}
-				}
-				//**** busca cuenta
-				if($_POST['bcp']!=''){
-					$nresul=buscacuentapres($_POST['cuentap'],1);
-					if($nresul!=''){
-						$_POST['ncuentap']=$nresul;
-						echo"
-						<script>
-							document.getElementById('codigo').focus();
-							document.getElementById('codigo').select();
-							document.getElementById('bcp').value='';
-						</script>";
-					}else{
-						$_POST['ncuentap']="";
-						echo"
-						<script>
-							alert('Cuenta Incorrecta');
-							document.form2.cuentap.focus();
-							document.form2.cuentap.select();
-						</script>";
-					}
-				}
-			?>
+			<input type="hidden" name="oculto" id="oculto" value="1">
 			<div id="bgventanamodal2">
 				<div id="ventanamodal2">
 					<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
@@ -200,18 +125,47 @@
 			<?php
 				$oculto=$_POST['oculto'];
 				if($_POST['oculto']=='2'){
-					if ($_POST['nombre']!="" and $_POST['codigo']!="" ){  
+					if ($_POST['nombre']!="" && $_POST['codigo']!="" ){  
 						$nr="1";
-						$sqlr="INSERT INTO tesosanciones (id_sancion,nombre,cuentacontable,cuentapptal,porcentaje,estado)VALUES ('$_POST[codigo]','".utf8_decode($_POST['nombre'])."','$_POST[cuenta]','$_POST[cuentap]','$_POST[valor]','S')";
+						$sqlr="INSERT INTO tesosanciones (id_sancion, nombre, cuentacontable, cuentapptal, porcentaje, estado)VALUES ('".$_POST['codigo']."', '".$_POST['nombre']."', '','','".$_POST['valor']."','S')";
 						if (!mysqli_query($linkbd,$sqlr)){
-							echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p> Ocurrió el siguiente problema:<br>
-							<pre>
-							</pre></center></td></tr></table>";
+							echo"
+							<script>
+								Swal.fire({
+									icon: 'error',
+									title: 'Error!',
+									text: 'No se pudo guardar la sanción',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 2500
+								});
+							</script>";
 						}else{
-							echo "<table><tr><td class='saludo1'><center><h2>Se ha almacenado con Exito</h2></center></td></tr></table>";
+							echo"
+							<script>
+								Swal.fire({
+									icon: 'success',
+									title: 'Se ha guardo con Exito la sanció N°: ".$_POST['codigo']."',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 3000
+								}).then((response) => {
+									location.href = 'teso-editasanciones.php?idr=".$_POST['codigo']."';
+								});
+							</script>";
 						}
-					}else{
-						echo "<table><tr><td class='saludo1'><center><H2>Falta informacion para Crear la Sancion</H2></center></td></tr></table>";
+					}else{ 
+						echo"
+						<script>
+							Swal.fire({
+								icon: 'error',
+								title: 'Error!',
+								text: 'Falta informacion para crear la sanción',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
+						</script>";
 					}
 				}
 			?> 
