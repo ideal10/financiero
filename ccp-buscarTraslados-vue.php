@@ -140,7 +140,7 @@
                                     </div>
                                 </td>
                             </tr>
-                            <tr v-for="(detalle, index) in detalles" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
+                            <tr v-for="(detalle, index) in detalles" v-on:click="seleccionar(detalle)" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
                                 <td  style="width:10%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ detalle[0] }}</td>
                                 <td style="width:10%;font: 120% sans-serif; padding-left:5px; text-align:center;">{{ detalle[1] }}</td>
                                 <td style="width:30%;font: 120% sans-serif; padding-left:5px;">{{ detalle[2] }}</td>
