@@ -56,7 +56,7 @@
                 $resProyecto = mysqli_query($linkbd, $sqlrProyecto);
                 $rowProyecto = mysqli_fetch_row($resProyecto);
 
-                $proyecto = $rowCdpDet[4] . " - " . $rowProyecto[0];
+                $proyecto = $rowCdpDet[3] . " - " . $rowProyecto[0];
 
 
                 $sqlVigenciaGasto = "SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = $rowCdpDet[6]";
