@@ -132,10 +132,10 @@
 		$row = mysqli_fetch_row($result);
 		$totreservas = $row[0];
 		/////////////////////// YA!
-		$querysuperavit = "SELECT SUM(psd.valor) FROM pptoingresopresupuesto ps, pptoingresopresupuesto_det psd WHERE psd.cuenta='$cuenta' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2' GROUP BY psd.cuenta";
+		/* $querysuperavit = "SELECT SUM(psd.valor) FROM pptoingresopresupuesto ps, pptoingresopresupuesto_det psd WHERE psd.cuenta='$cuenta' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2' GROUP BY psd.cuenta";
 		$result = mysqli_query($linkbd,$querysuperavit);
 		$row = mysqli_fetch_row($result);
-		$totingresopresupuesto = $row[0];
+		$totingresopresupuesto = $row[0]; */
 		//////////////////////// YA!
 		$querysp = "select sum(TB2.valor) from tesosinreciboscajasp TB1,pptosinrecibocajaspppto TB2 WHERE TB1.id_recibos=TB2.idrecibo AND TB1.estado='S' AND TB2.cuenta='$cuenta' AND TB2.vigencia=$vigencia AND TB1.vigencia=TB2.vigencia AND TB1.fecha between '$fechaf' AND '$fechaf2'  GROUP BY TB2.cuenta";
 		$result = mysqli_query($linkbd,$querysp);
@@ -148,7 +148,7 @@
 		$totrsp = $row[0];
 		$arreglo = generaReporteExternoIngreso($cuenta,$vigencia,$fechaf,$fechaf2);
 		$valorRecaudadoEntidadExterna = $arreglo[3]; 
-		$total = $totreccaja+$totsinreccaja + $totingssf + $totnotasban + $totrecatrans + $totrecatransgr + $totretencionEgre + $totsuperavit + $totretencionOrden + $totsp + $totrsp + $totregalias + $totreservas + $totingresopresupuesto + $valorRecaudadoEntidadExterna;
+		$total = $totreccaja+$totsinreccaja + $totingssf + $totnotasban + $totrecatrans + $totrecatransgr + $totretencionEgre + $totsuperavit + $totretencionOrden + $totsp + $totrsp + $totregalias + $totreservas + $valorRecaudadoEntidadExterna;
 		return $total;
 	}
 	function generaRecaudoCcpet($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2, $fuente = '%', $productoServicio = '%',  $medioPagoTranferencia = '%', $seccion_presupuestal = '%'){
@@ -219,10 +219,10 @@
 		$row = mysqli_fetch_row($result);
 		$totreservas = $row[0];
 		/////////////////////// YA!
-		$querysuperavit="SELECT SUM(psd.valor) FROM pptoingresopresupuesto ps, pptoingresopresupuesto_det psd WHERE psd.cuenta LIKE '$cuenta%' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2'";
+		/* $querysuperavit="SELECT SUM(psd.valor) FROM pptoingresopresupuesto ps, pptoingresopresupuesto_det psd WHERE psd.cuenta LIKE '$cuenta%' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2'";
 		$result = mysqli_query($linkbd, $querysuperavit);
 		$row = mysqli_fetch_row($result);
-		$totingresopresupuesto = $row[0];
+		$totingresopresupuesto = $row[0]; */
 		//////////////////////// YA!
 		$crit_Medio = '';
 		if($medioPagoTranferencia != ''){

@@ -371,6 +371,10 @@ EOD;
 		$pdf->SetY($v3);
 		$pdf->SetFont('helvetica','',7);
 	}
+	$pdf->ln(15);
+	$pdf->SetFont('helvetica','',7);
+	$pdf->Cell(190,4,'Elaborado Por:____________________________________________________                     Revisado Por:____________________________________________________',0,0,'L',false,0,0,false,'T','C');
+
 	$pdf->Output();
 ?> 
 
