@@ -272,7 +272,7 @@
 			  					</td>
 			  					<td style="width:2.5cm" class="saludo1">Fecha:</td>
 			  					<td style="width:15%">
-									<input name="fecha" type="text" value="<?php echo $_POST['fecha']?>" maxlength="10" style="width:45%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY">   <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> 
+									<input name="fecha" type="text" value="<?php echo $_POST['fecha']?>" maxlength="10" style="width:45%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onchange="" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY">   <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> 
 								</td>
 			  					<td style="width:2.5cm" class="saludo1">Vigencia:</td>
 			  					<td style="width:10%">
@@ -610,7 +610,7 @@
 							for($x=0;$x<count($_POST['dcoding']);$x++)
 							{
 								//BUSQUEDA INGRESO
-								$sqlri="SELECT * FROM tesoingresos_det WHERE codigo='".$_POST['dcoding'][$x]."' and vigencia='$vigusu'";
+								$sqlri="SELECT * FROM tesoingresos_det WHERE codigo='".$_POST['dcoding'][$x]."' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '".$_POST['dcoding'][$x]."' AND estado='S')";
 								$resi=mysqli_query($linkbd,$sqlri);    
 								while($rowi=mysqli_fetch_row($resi))
 								{

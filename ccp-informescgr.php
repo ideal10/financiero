@@ -1021,11 +1021,8 @@
                             	$crit3 = " AND TB1.fecha BETWEEN '$fechai' AND '$fechaf' ";
                             }
 
-							if($vigencia >= 2021){
-								$sql = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1 AND version='$maxVersion' AND tipo = 'C' ORDER BY id ASC";
-							}else{
-								$sql = "SELECT cuenta, nombre, tipo FROM pptocuentas WHERE  (clasificacion = 'ingresos' OR clasificacion = 'sgr-ingresos')  AND vigencia = '$vigencia' AND tipo = 'Auxiliar' ORDER BY cuenta ASC";
-							}
+							$sql = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1 AND version='$maxVersion' AND tipo = 'C' ORDER BY id ASC";
+							
 							
                             $res = mysqli_query($linkbd_V7, $sql);
                             $i = 0;
@@ -1039,22 +1036,13 @@
                                 $negrilla = 'font-weight: normal;';
                                 $rubro = $row[0];
 
+								$linkbd = conectar_v7();
+								$arregloIngresos = reporteIngresosCcpet($rubro, '%', '', $vigencia, $fechai, $fechaf);
+								
                                 
-								if($vigencia >= 2021){
-									$linkbd = conectar_v7();
-									$arregloIngresos = reporteIngresosCcpet($rubro, '%', '', $vigencia, $fechai, $fechaf);
-								}else{
-									$linkbd = conectar_bd();
-									$arregloIngresos = generaReporteIngresos($rubro, $vigencia, $fechai, $fechaf);
-								}
-                                
-								if($vigencia >= 2021){
-									$linkbd = conectar_v7();
-									$recaudoPorCuenta = generaRecaudoCcpet($row[0], $vigencia, $vigencia, $fechai, $fechaf);
-								}else{
-									$linkbd = conectar_bd();
-									$recaudoPorCuenta = generaRecaudo($row[0], $vigencia, $vigencia, $fechai, $fechaf);
-								}
+								$linkbd = conectar_v7();
+								$recaudoPorCuenta = generaRecaudoCcpet($row[0], $vigencia, $vigencia, $fechai, $fechaf);
+								
                                 
 								/* var_dump($recaudoPorCuenta); echo "<br> <br>";
 								echo $row[0]." --> ".$recaudoPorCuenta."<br>"; */
@@ -1064,13 +1052,9 @@
 
                                 $enEjecucion = round((($totalRecaudoCuenta/$arregloIngresos[3])*100),2);
 
-                                if($arregloIngresos[0] > 0 || $arregloIngresos[1] > 0)
+                                if($arregloIngresos[0] > 0 || $arregloIngresos[1] > 0 || $recaudoPorCuenta > 0)
                                 {
-									if($vigencia >= 2021){
-										$nombreCuenta = buscaNombreCuentaCCPET($row[0], 1);
-									}else{
-										$nombreCuenta = str_replace(","," ",buscaNombreCuenta($row[0], $vigencia));
-									}
+									$nombreCuenta = buscaNombreCuentaCCPET($row[0], 1);
                                     
                                     $cuentas[$row[0]]["numCuenta"]=$row[0];
                                     $cuentas[$row[0]]["nomCuenta"]="$nombreCuenta";
