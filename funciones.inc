@@ -1579,7 +1579,7 @@
 		$nombre = $valor2;
 		return $nombre;
 	}
-	function buscaNombreCuentaCCPET($codigo, $tipo){
+	function buscaNombreCuentaCCPET($codigo, $tipo = ''){
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
 		if($tipo == '1'){
@@ -5487,7 +5487,6 @@
 		}
 
 		$sqlrRp = "SELECT R.consvigencia,R.fecha,R.tipo_mov,SUM(RD.valor),RD.tipo_mov, RD.fuente FROM ccpetrp R,ccpetrp_detalle RD where  R.vigencia='$vigencia' AND RD.cuenta LIKE '$rubro' AND RD.consvigencia=R.consvigencia AND RD.vigencia='$vigencia'  AND NOT(R.estado='N') AND R.tipo_mov=RD.tipo_mov AND R.tipo_mov='201' AND RD.valor>0 AND R.fecha BETWEEN '$fechaIni' AND '$fechaFin' $critMedioPago3 GROUP BY R.consvigencia,R.tipo_mov, RD.fuente UNION SELECT R.consvigencia,R.fecha,R.tipo_mov,SUM(RD.valor),RD.tipo_mov, RD.fuente FROM ccpetrp R,ccpetrp_detalle RD where  R.vigencia='$vigencia' AND RD.cuenta LIKE '$rubro' AND RD.consvigencia=R.consvigencia AND RD.vigencia='$vigencia'  AND NOT(R.estado='N') AND R.tipo_mov=RD.tipo_mov AND (R.tipo_mov='401' OR R.tipo_mov='402') AND RD.valor>0 AND EXISTS(SELECT 1 FROM ccpetrp RAUX WHERE RAUX.consvigencia=R.consvigencia AND RAUX.tipo_mov='201' AND RAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin') $critMedioPago3 GROUP BY R.consvigencia,R.tipo_mov, RD.fuente";
-		//echo $sqlrRp."<br>";
 		$resRp = mysqli_query($linkbd, $sqlrRp);
 		if(mysqli_num_rows($resRp)!=0)
 		{
@@ -5548,7 +5547,6 @@
 		for ($i=0; $i <sizeof($arregloRP); $i++) 
 		{
 			$sqlrCxpNomina = "SELECT HN.id_nom,HN.periodo,SUM(HNP.valor),HN.fecha FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP,humnomina HN WHERE HNR.rp=$arregloRP[$i] AND HNR.nomina=HNP.id_nom AND HNP.cuenta LIKE '$rubro' AND HNR.vigencia='$vigencia' AND  NOT(HNR.estado='N' OR HNR.estado='R') AND HNP.valor>0 AND HN.id_nom=HNR.nomina AND HN.fecha BETWEEN '$fechaIni' AND '$fechaFin' $critMedioPago5 GROUP BY HNP.id_nom";
-			//echo $sqlrCxpNomina."<br>";
 			$resCxpNomina = mysqli_query($linkbd, $sqlrCxpNomina);
 
 			if(mysqli_num_rows($resCxpNomina)==0)
@@ -5574,7 +5572,7 @@
 
 		//============= AQUI INICIA EL PROCESO PARA CALCULAR EL VALOR DE LOS EGRESOS =========//
 
-		$sqlrEgreso = "SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,SUM(TD.valor), TD.fuente FROM tesoegresos TE,tesoordenpago_det TD, tesoordenpago TIA where TIA.vigencia='$vigencia' AND TIA.id_orden=TD.id_orden AND TD.cuentap LIKE '$rubro' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TE.fecha BETWEEN '$fechaIni' AND '$fechaFin' $critMedioPago4 GROUP BY TD.fuente UNION SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor, , TD.fuente FROM tesoegresos TE,tesoordenpago_det TD,tesoordenpago TIO where TIO.vigencia='$vigencia' AND TIO.id_orden=TD.id_orden AND TD.cuentap LIKE '$rubro' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='401'  AND EXISTS(SELECT 1 FROM tesoegresos TEAUX WHERE TEAUX.id_egreso=TE.id_egreso AND TEAUX.tipo_mov='201' AND TEAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin') $critMedioPago4 GROUP BY TD.fuente";
+		$sqlrEgreso = "SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,SUM(TD.valor), TD.fuente FROM tesoegresos TE,tesoordenpago_det TD, tesoordenpago TIA where TIA.vigencia='$vigencia' AND TIA.id_orden=TD.id_orden AND TD.cuentap LIKE '$rubro' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TE.fecha BETWEEN '$fechaIni' AND '$fechaFin' $critMedioPago4 GROUP BY TD.fuente UNION SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor, TD.fuente FROM tesoegresos TE,tesoordenpago_det TD,tesoordenpago TIO where TIO.vigencia='$vigencia' AND TIO.id_orden=TD.id_orden AND TD.cuentap LIKE '$rubro' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='401'  AND EXISTS(SELECT 1 FROM tesoegresos TEAUX WHERE TEAUX.id_egreso=TE.id_egreso AND TEAUX.tipo_mov='201' AND TEAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin') $critMedioPago4 GROUP BY TD.fuente";
 
 		$resEgreso = mysqli_query($linkbd, $sqlrEgreso);
 		if(mysqli_num_rows($resEgreso)!=0)
@@ -5595,11 +5593,11 @@
 		}
 
 		//============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL VALOR DE LOS EGRESOS =========//
-
+		
 		$presupuestoDefinitivo = $inicial + $adicion - $reduccion + $credito - $contracredito;
-
+		
 		$saldo = $presupuestoDefinitivo - $totalCDPEnt;
-
+		
 		$arregloPorCuentaGastos[0]=$inicialArray;
 		$arregloPorCuentaGastos[1]=$adicionArray;
 		$arregloPorCuentaGastos[2]=$reduccionArray;

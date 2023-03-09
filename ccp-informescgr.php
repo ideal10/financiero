@@ -2267,6 +2267,7 @@
 
 								
 								$linkbd = conectar_v7();
+								$linkbd -> set_charset("utf8");
 								$arregloGastos = reporteGastosCcpetCgr2022($rubro, '%', '', $vigencia, $fechai, $fechaf);
 								
 
@@ -2324,6 +2325,7 @@
 
 								
 								$linkbd = conectar_v7();
+								$linkbd -> set_charset("utf8");
 								$arregloGastos = reporteProyectos2022($rubro, '%', '', $vigencia, $fechai, $fechaf);
 								
 
