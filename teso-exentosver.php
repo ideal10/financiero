@@ -1,17 +1,26 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-require"comun.inc";
-require"funciones.inc";
-session_start();
-cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-//**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
+	require "comun.inc";
+	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
+	session_start();
+	date_default_timezone_set("America/Bogota");
 ?>
-<html xmlns="http://www.w3.org/1999/xhtml">
-<head>
-<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-<meta http-equiv="Content-Type" content="text/html" />
-<meta http-equiv="X-UA-Compatible" content="IE=9" />
-<title>:: SPID - Tesoreria</title>
+<!DOCTYPE > 
+<html lang="es">
+	<head>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 
 <script language="JavaScript1.2">
 function validar()
@@ -49,7 +58,6 @@ function adelente(id){
 <script src="css/calendario.js"></script>
 <link href="css/css2.css" rel="stylesheet" type="text/css" />
 <link href="css/css3.css" rel="stylesheet" type="text/css" />
-<?php titlepag();?>
 </head>
 <body>
 <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -71,65 +79,63 @@ function adelente(id){
 	<tr>
 		<td colspan="3" class="tablaprin" align="center"> 
 <?php
-	$vigencia=date(Y);
-	$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
+	$vigencia=date('Y');
+	$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 	$vigencia=$vigusu;
 ?>	
    
 <?php
 	//$_POST[codcat]=$_GET[idpredial];
-	$_POST[idpres]=$_GET[idpres];
-	$_POST[dcuentas]=array();
-	 $_POST[dncuentas]=array();
-	 $_POST[dtcuentas]=array();		 
-	 $_POST[dvalores]=array();
-
-	 $linkbd=conectar_bd();
+	$_POST['idpres']=$_GET['idpres'];
+	$_POST['dcuentas']=array();
+	 $_POST['dncuentas']=array();
+	 $_POST['dtcuentas']=array();		 
+	 $_POST['dvalores']=array();
 
 	 $sqlr="SELECT max(id) from tesoexentos";
-	 $res=mysql_query($sqlr,$linkbd);
-	 $row=mysql_fetch_row($res);
-	 $_POST[maximo]=$row[0];
+	 $res=mysqli_query($linkbd, $sqlr);
+	 $row=mysqli_fetch_row($res);
+	 $_POST['maximo']=$row[0];
 
-	 $sqlr="select *from tesoexentos where id=".$_POST[idpres]." ";
-	 $res=mysql_query($sqlr,$linkbd);
-	 $row=mysql_fetch_row($res);
+	 $sqlr="select *from tesoexentos where id=".$_POST['idpres']." ";
+	 $res=mysqli_query($linkbd, $sqlr);
+	 $row=mysqli_fetch_row($res);
 	 //echo "s:$sqlr";
 	 
-	 $_POST[idpres]=$row[0];
-	 $_POST[fecha]=$row[1];
-	 $_POST[nresol]=$row[2];
-	 $_POST[codcat]=$row[3];
-	 $sqlr="select *from tesopredios where cedulacatastral=".$_POST[codcat]." ";
+	 $_POST['idpres']=$row[0];
+	 $_POST['fecha']=$row[1];
+	 $_POST['nresol']=$row[2];
+	 $_POST['codcat']=$row[3];
+	 $sqlr="select *from tesopredios where cedulacatastral=".$_POST['codcat']." ";
 	 //echo "s:$sqlr";
-	 $res=mysql_query($sqlr,$linkbd);
-	 while($row=mysql_fetch_row($res))
+	 $res=mysqli_query($linkbd, $sqlr);
+	 while($row=mysqli_fetch_row($res))
 	  {
 		  //$_POST[vigencia]=$row[0];
-		  $_POST[catastral]=$row[0];
-		  $_POST[propietario]=$row[6];
-		  $_POST[documento]=$row[5];
-		  $_POST[direccion]=$row[7];
-		  $_POST[ha]=$row[8];
-		  $_POST[mt2]=$row[9];
-		  $_POST[areac]=$row[10];
-		  $_POST[avaluo]=number_format($row[11],2);
-		  $_POST[tipop]=$row[14];
-		  if($_POST[tipop]=='urbano')
-			$_POST[estrato]=$row[15];
+		  $_POST['catastral']=$row[0];
+		  $_POST['propietario']=$row[6];
+		  $_POST['documento']=$row[5];
+		  $_POST['direccion']=$row[7];
+		  $_POST['ha']=$row[8];
+		  $_POST['mt2']=$row[9];
+		  $_POST['areac']=$row[10];
+		  $_POST['avaluo']=number_format($row[11],2);
+		  $_POST['tipop']=$row[14];
+		  if($_POST['tipop']=='urbano')
+			$_POST['estrato']=$row[15];
 			else
-			$_POST[rangos]=$row[15];
+			$_POST['rangos']=$row[15];
 				// $_POST[dcuentas][]=$_POST[estrato];		
-		 $_POST[dtcuentas][]=$row[1];		 
-		 $_POST[dvalores][]=$row[5];
-		 $_POST[buscav]="";
+		 $_POST['dtcuentas'][]=$row[1];		 
+		 $_POST['dvalores'][]=$row[5];
+		 $_POST['buscav']="";
 	  }
 	  
 	
 ?>
 
 <form  name="form2" method="post" action="">
-<input type="hidden" name="maximo" value="<?php echo $_POST[maximo] ?>" >
+<input type="hidden" name="maximo" value="<?php echo $_POST['maximo'] ?>" >
 	<table class="inicio" align="center" >
 		<tr >
 			<td class="titulos" colspan="8">.: Exentos Predios</td><td style="width:7%;" class="cerrar" ><a href="teso-principal.php">Cerrar</a></td>
@@ -137,37 +143,37 @@ function adelente(id){
 		<tr> 
 			<td class="saludo1">No Exento:</td>
 			<td style="width:12%;">
-				<a href="#" onclick="atrasc(<?php echo $_POST[idpres]?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a>
-				<input style="width:65%;" name="idpres" type="text" id="idpres"  onClick="document.getElementById('idpres').focus();document.getElementById('idpres').select();" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[idpres]?>" readonly >
-				<a href="#" onclick="adelente(<?php echo $_POST[idpres]?>)"><img src="imagenes/next.png" alt="anterior" align="absmiddle"></a>
+				<a href="#" onclick="atrasc(<?php echo $_POST['idpres']?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a>
+				<input style="width:65%;" name="idpres" type="text" id="idpres"  onClick="document.getElementById('idpres').focus();document.getElementById('idpres').select();" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['idpres']?>" readonly >
+				<a href="#" onclick="adelente(<?php echo $_POST['idpres']?>)"><img src="imagenes/next.png" alt="anterior" align="absmiddle"></a>
 			</td>
 			
 			<td class="saludo1" style="width:10%;"> Tipo:</td> 
 			<td style="width:15%;">
 				<select name="tipoex" id="tipoex" onChange="validar();" onKeyUp="return tabular(event,this)" style="width:50%">
-						<option value="exento" <?php if($_POST[tipoex]=='exento') echo "SELECTED"?>> Exento</option>
+						<option value="exento" <?php if($_POST['tipoex']=='exento') echo "SELECTED"?>> Exento</option>
 						
 				</select>
 			</td>
 			<td style="width:10%;"> </td>
-			<td style="width:10%;"><input name="estadoc" type="text" id="estadoc" value="<?php echo $_POST[estadoc] ?>" style="width:100%;" readonly  <?php echo $color; ?> ></td>
+			<td style="width:10%;"><input name="estadoc" type="text" id="estadoc" value="<?php echo $_POST['estadoc'] ?>" style="width:100%;" readonly  <?php echo $color; ?> ></td>
 			<td style="width:10%;"> </td>
         </tr>
         <tr>
 			<td  class="saludo1" style="width:10%;">C&oacute;digo Catastral:</td>
 			<td style="width:10%;">
-				<input name="tesorero" type="hidden" value="<?php echo $_POST[tesorero] ?>">
-				<input id="codcat" type="text" name="codcat" style="width:100%;"onKeyUp="return tabular(event,this)" onBlur="buscar(event)" value="<?php echo $_POST[codcat]?>" onClick="document.getElementById('tercero').focus();document.getElementById('tercero').select();" readonly> 
+				<input name="tesorero" type="hidden" value="<?php echo $_POST['tesorero'] ?>">
+				<input id="codcat" type="text" name="codcat" style="width:100%;"onKeyUp="return tabular(event,this)" onBlur="buscar(event)" value="<?php echo $_POST['codcat']?>" onClick="document.getElementById('tercero').focus();document.getElementById('tercero').select();" readonly> 
 				
 				<input type="hidden" value="0" name="bt"> <input type="hidden" name="chacuerdo" value="1">
 				<input type="hidden" value="1" name="oculto" id="oculto"> 
 			</td>
 			<td class="saludo1" style="width:10%;">No Resoluci&oacute;n:</td>
 			<td style="width:10%;">
-				<input name="nresol" type="text" id="nresol"  onClick="document.getElementById('nresol').focus();document.getElementById('nresol').select();" onKeyUp="return tabular(event,this)" style="width:100%;" value="<?php echo $_POST[nresol]?>" readonly></td>
+				<input name="nresol" type="text" id="nresol"  onClick="document.getElementById('nresol').focus();document.getElementById('nresol').select();" onKeyUp="return tabular(event,this)" style="width:100%;" value="<?php echo $_POST['nresol']?>" readonly></td>
 			<td class="saludo1" style="width:10%;">Fecha: </td>
 			<td style="width:10%;">
-				<input name="fecha" type="text" value="<?php echo $_POST[fecha]?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:100%;" readonly> 
+				<input name="fecha" type="text" value="<?php echo $_POST['fecha']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:100%;" readonly> 
 				   
 			</td>
 			<td style="width:10%;"> </td>
@@ -180,76 +186,75 @@ function adelente(id){
 		<tr>
 			<td width="119" class="saludo1">C&oacute;digo Catastral:</td>
 			<td width="202" >
-				<input type="hidden" value="<?php echo $_POST[nbanco]?>" name="nbanco"> 
-				<input name="catastral" type="text" id="catastral" onBlur="buscater(event)" onClick="document.getElementById('tercero').focus();document.getElementById('tercero').select();" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[catastral]?>" size="20" readonly>
+				<input type="hidden" value="<?php echo $_POST['nbanco']?>" name="nbanco"> 
+				<input name="catastral" type="text" id="catastral" onBlur="buscater(event)" onClick="document.getElementById('tercero').focus();document.getElementById('tercero').select();" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['catastral']?>" size="20" readonly>
 			</td>
 			<td width="82" class="saludo1">Avaluo:</td>
 			<td colspan="5">
-				<input name="avaluo" type="text" id="avaluo" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[avaluo]?>" size="20" readonly>
+				<input name="avaluo" type="text" id="avaluo" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['avaluo']?>" size="20" readonly>
 			</td>
 		</tr>
 		<tr>	    
 			<td width="82" class="saludo1">Documento:</td>         
 			<td>
-				<input name="documento" type="text" id="documento" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[documento]?>" size="20" readonly>
+				<input name="documento" type="text" id="documento" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['documento']?>" size="20" readonly>
 			</td>
 			<td width="119" class="saludo1">Propietario:</td>
 			<td width="202" >
-				<input type="hidden" value="<?php echo $_POST[nbanco]?>" name="nbanco"> 
-				<input name="propietario" type="text" id="propietario" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[propietario]?>" size="40" readonly>
+				<input type="hidden" value="<?php echo $_POST['nbanco']?>" name="nbanco"> 
+				<input name="propietario" type="text" id="propietario" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['propietario']?>" size="40" readonly>
 			</td>
 		</tr>
 		<tr>
 			<td width="119" class="saludo1">Direcci&oacute;n:</td>
 			<td width="202" >
-				<input type="hidden" value="<?php echo $_POST[nbanco]?>" name="nbanco"> 
-				<input name="direccion" type="text" id="direccion" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[direccion]?>" size="40" readonly>
+				<input type="hidden" value="<?php echo $_POST['nbanco']?>" name="nbanco"> 
+				<input name="direccion" type="text" id="direccion" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['direccion']?>" size="40" readonly>
 			</td>
 			<td width="82" class="saludo1">Ha:</td>
 			<td >
-				<input name="ha" type="text" id="ha" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[ha]?>" size="6" readonly>
+				<input name="ha" type="text" id="ha" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['ha']?>" size="6" readonly>
 			</td>
 			<td  class="saludo1">Mt2:</td>
 			<td width="144">
-				<input name="mt2" type="text" id="mt2" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[mt2]?>" size="6" readonly>
+				<input name="mt2" type="text" id="mt2" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['mt2']?>" size="6" readonly>
 			</td>
 			<td class="saludo1">Area Cons:</td>
-			<td width="206"><input name="areac" type="text" id="areac" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[areac]?>" size="6" readonly></td>
+			<td width="206"><input name="areac" type="text" id="areac" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['areac']?>" size="6" readonly></td>
 		</tr>
 		<tr>
 			<td width="119" class="saludo1">Tipo:</td>
 			<td width="202">
 				<select name="tipop" onChange="validar();" disabled>
 					<option value="">Seleccione ...</option>
-					<option value="urbano" <?php if($_POST[tipop]=='urbano') echo "SELECTED"?>>Urbano</option>
-					<option value="rural" <?php if($_POST[tipop]=='rural') echo "SELECTED"?>>Rural</option>
+					<option value="urbano" <?php if($_POST['tipop']=='urbano') echo "SELECTED"?>>Urbano</option>
+					<option value="rural" <?php if($_POST['tipop']=='rural') echo "SELECTED"?>>Rural</option>
 				</select>
 			</td>
 			<?php
-				if($_POST[tipop]=='urbano')
+				if($_POST['tipop']=='urbano')
 				{
 			?> 
 			<td class="saludo1">Estratos:</td><td>
 				<select name="estrato" disabled>
 					<option value="">Seleccione ...</option>
 					<?php
-						$linkbd=conectar_bd();
 						$sqlr="select *from estratos where estado='S'";
-						$res=mysql_query($sqlr,$linkbd);
-						while ($row =mysql_fetch_row($res)) 
+						$res=mysqli_query($linkbd, $sqlr);
+						while ($row =mysqli_fetch_row($res)) 
 						{
 							echo "<option value=$row[0] ";
 							$i=$row[0];
-							if($i==$_POST[estrato])
+							if($i==$_POST['estrato'])
 							{
 								echo "SELECTED";
-								$_POST[nestrato]=$row[1];
+								$_POST['nestrato']=$row[1];
 							}
 							echo ">".$row[1]."</option>";	 	 
 						}	 	
 					?>            
 				</select>  
-				<input type="hidden" value="<?php echo $_POST[nestrato]?>" name="nestrato">
+				<input type="hidden" value="<?php echo $_POST['nestrato']?>" name="nestrato">
 			</td>  
 			<?php
 				}
@@ -261,23 +266,22 @@ function adelente(id){
 				<select name="rangos" disabled>
 					<option value="">Seleccione ...</option>
 					<?php
-						$linkbd=conectar_bd();
 						$sqlr="select *from rangoavaluos where estado='S'";
-						$res=mysql_query($sqlr,$linkbd);
-						while ($row =mysql_fetch_row($res)) 
+						$res=mysqli_query($linkbd, $sqlr);
+						while ($row =mysqli_fetch_row($res)) 
 						{
 							echo "<option value=$row[0] ";
 							$i=$row[0];
-							if($i==$_POST[rangos])
+							if($i==$_POST['rangos'])
 							{
 								echo "SELECTED";
-								$_POST[nrango]=$row[1]." - ".$row[2]." SMMLV";
+								$_POST['nrango']=$row[1]." - ".$row[2]." SMMLV";
 							}
 							echo ">Entre ".$row[1]." - ".$row[2]." SMMLV</option>";	 	 
 						}	 	
 					?>            
 				</select>
-				<input type="hidden" value="<?php echo $_POST[nrango]?>" name="nrango">            
+				<input type="hidden" value="<?php echo $_POST['nrango']?>" name="nrango">            
 				<input type="hidden" value="0" name="agregadet">
 			</td>
 			<?php
@@ -299,13 +303,13 @@ function adelente(id){
 				</tr>          
 				<?php
 					$sqlr="Select * from tesoexentos_det where cedulacatastral=$_POST[codcat] and id_cab = $_POST[idpres]";
-					$res=mysql_query($sqlr,$linkbd);
-					while($r=mysql_fetch_row($res))
+					$res=mysqli_query($linkbd, $sqlr);
+					while($r=mysqli_fetch_row($res))
 					{
 					
 					$sqlrAvaluo="SELECT avaluo from tesoprediosavaluos where codigocatastral=$_POST[codcat] AND vigencia='$r[4]'";
-					$resAvaluo=mysql_query($sqlrAvaluo,$linkbd);
-					$rowAvaluo=mysql_fetch_row($resAvaluo);
+					$resAvaluo=mysqli_query($linkbd, $sqlrAvaluo);
+					$rowAvaluo=mysqli_fetch_row($resAvaluo);
 					echo "<tr>
 							<td class='saludo1'>
 								<input type='hidden' name='pvigencias[]' id='pvigencias[]' value='".$r[4]."'>
