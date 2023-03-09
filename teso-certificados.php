@@ -192,10 +192,30 @@ document.form2.target="";
 		}
 	  ?>
       </select>
-	  </td>
-	  	<td class="tamano03">
-	  		<input type="checkbox" name="ica" id="ica" class="defaultcheckbox"  <?php if(!empty($_POST['ica'])){echo "CHECKED"; }?>/> ICA
-		</td>
+	</td>
+
+	<td  class="saludo1">ica:</td>
+	<td> 
+		<select name="ica" id="ica" 	>
+			<option value="">Sel..</option>
+			<?php
+			$sqlr="SELECT id, nombre FROM tesoretenciones WHERE nombre LIKE '% ica %'";
+			$res = mysqli_query($linkbd,$sqlr);
+			
+			while($row=mysqli_fetch_row($res))
+			{
+				echo "<option  value=$row[0] ";
+				if($row[0]==$_POST['ica'])
+				{
+					echo " SELECTED";
+				}
+				echo " >".$row[1]."</option>";
+			}
+			
+			?>
+		</select>
+	</td>
+	  	
 
       <td>
  <input type="button" name="generar" value="Generar" onClick="document.form2.submit()"> <input type="hidden" value="1" name="oculto"></td></tr>                 
@@ -239,7 +259,7 @@ $cond=" and tesoegresos.fecha between '$_POST[fecha1]' and '$_POST[fecha2]' ";
 $crit = "";
 if(!empty($_POST['ica']))
 {
-	$crit = " AND tesoretenciones.id = '16' ";
+	$crit = " AND tesoretenciones.id = ".$_POST['ica']." ";
 }
 $query="SELECT conta_pago FROM tesoparametros";
 $resultado=mysqli_query($linkbd, $query);
