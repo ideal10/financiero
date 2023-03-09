@@ -119,7 +119,7 @@
 					<td style="width:35%"><input type="text" name="nomarch" id="nomarch" style="width:100%" value="<?php echo $_POST['nomarch'];?>" readonly/></td>
 					<td>
 						<div class='upload' style="height: 23px">
-							<input type="file" name="archivotexto" id="archivotexto" onChange="cargararchivo()" style='cursor:pointer;' title='Cargar Documento'>
+							<input type="file" name="archivotexto" id="archivotexto" onChange="cargararchivo()" style='cursor:pointer;' title='Cargar Documento' accept=".csv">
 							<img src='imagenes/upload01.png' style="width:22px">
 						</div> 
 					</td>
