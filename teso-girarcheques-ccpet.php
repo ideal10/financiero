@@ -1118,13 +1118,22 @@
 												$cantDescuentos = count($gdndescuentos);
 												for($x = 0; $x<$cantDescuentos; $x++)
 												{
-													$sqlr="select * from tesoretenciones,tesoretenciones_det where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.codigo='".$gddescuentos[$x]."'";
+													$sqlr="select * from tesoretenciones,tesoretenciones_det where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.codigo='".$gddescuentos[$x]."' ORDER BY porcentaje DESC";
 													//echo $sqlr."<br>";
 													$resdes = mysqli_query($linkbd, $sqlr);
 													$valordes=0;
+													$val2 = 0;
+													$valorProcentaje = 0;
+													$idRetencion = '';
 													while($rowdes = mysqli_fetch_assoc($resdes))
 													{
 														$valordes = 0;
+														if($idRetencion == $rowdes['codigo']){
+															$valorProcentaje = $val2 + $rowdes['porcentaje'];
+														}else{
+															$valorProcentaje = $rowdes['porcentaje'];
+															$idRetencion = $rowdes['codigo'];
+														}
 														$val2 = 0;
 														$val2 = $rowdes['porcentaje'];
 
@@ -1145,7 +1154,10 @@
 															//$valordes = round(($val2/100)*$val3,0);
 														}
 														
-														$valopb+=$valordes;
+														/* echo $valorProcentaje."<br>"; */
+														if($valorProcentaje <= 100){
+															$valopb+=$valordes;
+														}
 
 														$sec_presu = intval($_POST['dseccion_presupuestal'][$j]);
 														$sqlrCc = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE (id_sp = $sec_presu OR id_sp = '".$_POST['dseccion_presupuestal'][$j]."')";
@@ -1286,8 +1298,10 @@
 																//echo "Hola 5  ";
 																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$row1['cuenta']."','".$_POST['tercero']."' ,'".$cc."' , 'Descuento ".$gdndescuentos[$x]."','',".$valordes.",0,'1' ,'".$vigegreso."')";
 																mysqli_query($linkbd, $sqlr);
-																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$row1['cuenta']."','".$_POST['tercero']."' ,'".$cc."' , 'Descuento ".$gdndescuentos[$x]."','',0,".$valordes.",'1' ,'".$vigegreso."')";
-																mysqli_query($linkbd, $sqlr);
+																if($valorProcentaje <= 100){
+																	$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$row1['cuenta']."','".$_POST['tercero']."' ,'".$cc."' , 'Descuento ".$gdndescuentos[$x]."','',0,".$valordes.",'1' ,'".$vigegreso."')";
+																	mysqli_query($linkbd, $sqlr);
+																}
 																
 																$sq="SELECT cuentapres FROM tesoretenciones_det_presu WHERE id_retencion='".$rowdes['id']."'"; 
 																$rs=mysqli_query($linkbd, $sq);

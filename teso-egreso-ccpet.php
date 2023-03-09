@@ -2196,7 +2196,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 									{
 										$dd = $_POST['ddescuentos'][$x];
 
-										$sqlr = "select * from tesoretenciones, tesoretenciones_det where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.id='".$dd."'";
+										$sqlr = "select * from tesoretenciones, tesoretenciones_det where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.id='".$dd."' ORDER BY porcentaje DESC";
 										
 										$resdes = mysqli_query($linkbd_V7, $sqlr);
 										$valordes = 0;
@@ -2285,8 +2285,10 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 													$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('11 $consec','".$row1['cuenta']."','".$_POST['tercero']."' ,'".$cc."' , 'Descuento ".$nomDescuento."','',0,".$valordes.",'1' ,'".$vigencia."')";
 													mysqli_query($linkbd_V7, $sqlr);
 
-													$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('11 $consec','".$_POST['cuentaCredito'][$j]."','$_POST[tercero]','".$cc."','Causacion ".$_POST['dncuentas'][$j]."','','".$valordes."','0','1', '$_POST[vigencia]')";
-													mysqli_query($linkbd_V7, $sqlr);
+													if($valorProcentaje <= 100){
+														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('11 $consec','".$_POST['cuentaCredito'][$j]."','$_POST[tercero]','".$cc."','Causacion ".$_POST['dncuentas'][$j]."','','".$valordes."','0','1', '$_POST[vigencia]')";
+														mysqli_query($linkbd_V7, $sqlr);
+													}
 												}
 
 												$rest="SR";
@@ -2341,8 +2343,10 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('11 $consec','".$row1['cuenta']."','".$_POST['tercero']."' ,'".$cc."' , 'Descuento ".$nomDescuento."','',0,".$valordes.",'1' ,'".$vigencia."')";
 											//	echo $sqlr."<br>";
 												mysqli_query($linkbd_V7, $sqlr);
-												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('11 $consec','".$_POST['cuentaCredito'][$j]."','$_POST[tercero]','".$cc."','Causacion ".$_POST['dncuentas'][$j]."','','".$valordes."','0','1', '$_POST[vigencia]')";
-												mysqli_query($linkbd_V7, $sqlr);
+												if($valorProcentaje <= 100){
+													$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('11 $consec','".$_POST['cuentaCredito'][$j]."','$_POST[tercero]','".$cc."','Causacion ".$_POST['dncuentas'][$j]."','','".$valordes."','0','1', '$_POST[vigencia]')";
+													mysqli_query($linkbd_V7, $sqlr);
+												}
 											}
 											
 											$realizaCausacion = 0;
@@ -2374,8 +2378,10 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 													//echo "Hola 5  ";
 													$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('11 $consec','".$row1['cuenta']."','".$_POST['tercero']."' ,'".$cc."' , 'Descuento ".$nomDescuento."','',".$valordes.",0,'1' ,'".$vigencia."')";
 													mysqli_query($linkbd_V7, $sqlr);
-													$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('11 $consec','".$row1['cuenta']."','".$_POST['tercero']."' ,'".$cc."' , 'Descuento ".$nomDescuento."','',0,".$valordes.",'1' ,'".$vigencia."')";
-													mysqli_query($linkbd_V7, $sqlr);
+													if($valorProcentaje <= 100){
+														$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('11 $consec','".$row1['cuenta']."','".$_POST['tercero']."' ,'".$cc."' , 'Descuento ".$nomDescuento."','',0,".$valordes.",'1' ,'".$vigencia."')";
+														mysqli_query($linkbd_V7, $sqlr);
+													}
 													
 													$sq = "SELECT cuentapres FROM tesoretenciones_det_presu WHERE id_retencion='".$rowdes['id']."'";
 													$rs = mysqli_query($linkbd_V7, $sq);

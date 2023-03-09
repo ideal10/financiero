@@ -40,7 +40,7 @@
 				<a class="mgbt"><img src="imagenes/add2.png" /></a> 
 				<a class="mgbt"><img src="imagenes/guardad.png" style="width:24px;"/></a> 
 				<a class="mgbt"><img src="imagenes/buscad.png"/></a> 
-				<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
+				<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
         	</tr>
         </table>
  		<form name="form2" method="post" action="">
