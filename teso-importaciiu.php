@@ -20,6 +20,8 @@
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
@@ -29,6 +31,51 @@
 				document.form2.submit(); 
 				document.form2.action="";
 				document.form2.target="";
+			}
+			function guardar(){
+				let version = document.getElementById('versionini').value;
+				let lininicial = document.getElementById('lineaini').value;
+				let nomarch = document.getElementById('nomarch').value;
+				if(version.trim() != '' && lininicial.trim() != '' && nomarch.trim() != ''){
+					Swal.fire({
+						icon: 'question',
+						title: '¿Esta seguro de cargar este archivo de codigos CIIU?',
+						showDenyButton: true,
+						confirmButtonText: 'Guardar',
+						confirmButtonColor: '#01CC42',
+						denyButtonText: 'Cancelar',
+						denyButtonColor: '#FF121A',
+					}).then(
+						(result) => {
+							if (result.isConfirmed){
+								document.getElementById('oculto').value = '2';
+								document.form2.submit();
+							}
+							else if (result.isDenied){
+								Swal.fire({
+									icon: 'info',
+									title: 'No se cargo el archivo',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 2500
+								});
+							}
+						}
+					)
+				}else{
+					Swal.fire({
+						icon: 'error',
+						title: 'Error!',
+						text: 'Faltan información para cargar el archivo',
+						confirmButtonText: 'Continuar',
+						confirmButtonColor: '#FF121A',
+						timer: 2500
+					});
+				}
+			}
+			function cargararchivo(){
+				document.getElementById('oculto').value = '3'
+				document.form2.submit();
 			}
 		</script>
 	</head>
@@ -40,12 +87,11 @@
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
-					<a href="teso-importaciiu.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-					<a class="mgbt"><img src="imagenes/guardad.png" title="Guardar"/> </a>
-					<a class="mgbt"><img src="imagenes/buscad.png" title="Buscar"/></a> 
-					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
-					<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+					<img src="imagenes/add.png" title="Nuevo"  onClick="location.href='teso-importaciiu.php'" class="mgbt">
+					<img src="imagenes/guarda.png" title="Guardar" onClick="guardar();" class="mgbt">
+					<img src="imagenes/busca.png" title="Buscar" onClick="location.href='teso-buscaactividades.php'" class="mgbt">
+					<img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt">
+					<img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt">
 				</td>
 			</tr>
 		</table>
@@ -53,11 +99,15 @@
 			<?php
 				if(!$_POST['oculto']){
 					$_POST['lineaini'] = 0;
+					$sql = "SELECT MAX(version) FROM codigosciiu";
+					$res = mysqli_query($linkbd,$sql);
+					$row = mysqli_fetch_row($res);
+					$_POST['versionini'] = $row[0] + 1;
 				}
 			?>
 			<table class="inicio ancho">
 				<tr>
-					<td class="titulos" colspan="5">.: Importar Codigos CIIU</td>
+					<td class="titulos" colspan="7">.: Importar Codigos CIIU</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</td>
 				</tr>   
 				<tr> 
@@ -69,17 +119,17 @@
 					<td style="width:35%"><input type="text" name="nomarch" id="nomarch" style="width:100%" value="<?php echo $_POST['nomarch'];?>" readonly/></td>
 					<td>
 						<div class='upload' style="height: 23px">
-							<input type="file" name="archivotexto" id="archivotexto" onChange="document.form2.submit();" style='cursor:pointer;' title='Cargar Documento'>
+							<input type="file" name="archivotexto" id="archivotexto" onChange="cargararchivo()" style='cursor:pointer;' title='Cargar Documento'>
 							<img src='imagenes/upload01.png' style="width:22px">
 						</div> 
 					</td>
 				</tr>
 			</table>
-			<input name="oculto" type="hidden" value="1">
+			<input type="hidden" name="oculto" id="oculto" value="1">
 			<div class="subpantalla">
 				<?php
 					$oculto = $_POST['oculto'];
-					if($_POST['oculto']){
+					if($_POST['oculto'] == '3'){
 						if(is_uploaded_file($_FILES['archivotexto']['tmp_name'])){
 							$archivo = $_FILES['archivotexto']['name'];
 							$archivoF = "./archivos/$archivo";
@@ -89,10 +139,8 @@
 							}
 						}
 						$fich = $archivoF;
-						$contenido = fopen($fich,"r+"); 
+						$contenido = fopen($fich,"r+");
 						$lineas = 0;
-						$exito = 0;
-						$errores = 0;
 						$iter='saludo1a';
 						$iter2='saludo2';
 						echo "
@@ -115,33 +163,111 @@
 						while(!feof($contenido)){ 
 							$buffer = fgets($contenido,4096);
 							$datos = explode(";",$buffer);
-								echo"
-									<tr class='$iter'>
-										<td>$lineas</td>
-										<td>".trim($datos[0])."</td>
-										<td>".trim($datos[1])."</td>
-										<td>".trim($datos[2])."</td>
-										<td>".trim($datos[3])."</td>
-									</tr>
-								";
-							/*$consulta = "INSERT INTO codigosciiu (codigo,nombre,porcentaje) VALUES ('".trim($datos[0])."','".trim(ucfirst(strtolower(($datos[1]))))."','".trim(strtoupper($datos[2]))."')"; 
-							//implode("','", $arrayDatos) ."')"; 
-							if (!mysqli_query($linkbd,$consulta)){
-								//echo "<tr><td class='saludo1'>".$consulta ."<center> Error en la Insercion <img src='imagenes/alert.png' ></center></td></tr>"; 
-								$errores+=1;
-							}else{
-				 				//echo "<tr><td class='saludo1'><center>Se ha Insertado con Exito: $exito <img src='imagenes/confirm.png' ></center></td></tr>"; 
-								$exito+=1;
-							}*/
-							//if(mysqli_error()) { 
-							//echo mysqli_error() ."<br>\n"; 
-							//}
+							echo"
+								<tr class='$iter'>
+									<td>$lineas</td>
+									<td>".trim($datos[0])."</td>
+									<td>".trim($datos[1])."</td>
+									<td>".trim($datos[2])."</td>
+									<td>".trim($datos[3])."</td>
+								</tr>
+							";
 							$aux=$iter;
 							$iter=$iter2;
 							$iter2=$aux;
 							$lineas++;
 						}
-						echo "</table>"; 
+						echo "</table>";
+					}
+					if($_POST['oculto'] == '2'){
+						$fich = "./archivos/".$_POST['nomarch'];
+						$contenido = fopen($fich,"r+");
+						$lineas = 0;
+						$exito = 0;
+						$errores = 0;
+						$seccion = $division = $grupo = $clase = '';
+						$bandera = "S";
+						$iter='saludo1a';
+						$iter2='saludo2';
+						echo "
+						<table class='inicio'>
+							<tr>
+								<td colspan='5' class='titulos'>.: Resultados Busqueda:</td>
+							</tr>
+							<tr>
+								<td width='5%' class='titulos2'>Linea</td>
+								<td width='5%' class='titulos2'>División</td>
+								<td width='5%' class='titulos2'>Grupo</td>
+								<td width='5%' class='titulos2'>Código</td>
+								<td class='titulos2'>Nombre</td>
+							</tr>";	
+						while ($lineas < $_POST['lineaini'] && !feof($contenido)) {
+							
+							fgets($contenido);
+							$lineas++;
+						}
+						while(!feof($contenido)){ 
+							$buffer = fgets($contenido,4096);
+							$datos = explode(";",$buffer);
+							echo"
+								<tr class='$iter'>
+									<td>$lineas</td>
+									<td>".trim($datos[0])."</td>
+									<td>".trim($datos[1])."</td>
+									<td>".trim($datos[2])."</td>
+									<td>".trim($datos[3])."</td>
+								</tr>
+							";
+							if(trim($datos[0])!= '' && trim($datos[1]) == '' && trim($datos[2]) == ''){
+								if(strlen($datos[0]) > 2){
+									$seccion = trim($datos[0]);
+									$division = $grupo = $clase = '';
+
+								}else{
+									$division = trim($datos[0]);
+									$grupo = $clase = '';
+								}
+								$bandera = "S";
+							}elseif(trim($datos[1]) != '' && trim($datos[2]) == ''){
+								$grupo = trim($datos[1]);
+								$division = $clase = '';
+								$bandera = "S";
+							}elseif(trim($datos[2]) != '' && trim($datos[1]) == ''){
+								$clase = trim($datos[2]);
+								$division = $grupo = '';
+								$bandera = "S";
+							}elseif(trim($datos[2]) != ''){
+								$grupo = trim($datos[1]);
+								$clase = trim($datos[2]);
+								$division = '';
+								$bandera = "S";
+							}else{
+								$bandera = "N";
+							}
+							$descrip = trim($datos[3]);
+							if($bandera == "S"){
+								$consulta = "INSERT INTO codigosciiu (codigo, nombre, porcentaje, division, grupo, version, seccion) VALUES ('$clase', '$descrip', '0', '$division', '$grupo', '".$_POST['versionini']."', '$seccion')";
+								if (!mysqli_query($linkbd,$consulta)){
+									$errores+=1;
+								}else{
+									$exito+=1;
+								}
+							}
+							$aux=$iter;
+							$iter=$iter2;
+							$iter2=$aux;
+							$lineas++;
+						}
+						echo"
+						<script>
+							Swal.fire({
+								icon: 'success',
+								title: 'Se cargaron $exito lineas con exito y $errores con errores ',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 3000
+							});
+						</script>";
 					}
 				?> 
 			</div>
