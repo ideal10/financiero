@@ -241,22 +241,19 @@ EOD;
 		$pdf->Cell(8);
 		$pdf->Cell(30,6,'Nombre: ',0,0,'L');
 		$w=$pdf->gety();
-		$pdf->SetFont('helvetica','',8);
-		$pdf->Cell(125,6,$nombreAlmacenista,0,0,'L');
+		$pdf->line(45,$w+4,120,$w+4);
 		$pdf->ln(5.5);
 		$pdf->Cell(8);
 		$pdf->SetFont('helvetica','B',9);
 		$pdf->Cell(30,6,'C.C: ',0,0,'L');
 		$w=$pdf->gety();
-		$pdf->SetFont('helvetica','',8);
-		$pdf->Cell(125,6,$cedulaAlmacenista,0,0,'L');
+		$pdf->line(45,$w+4,120,$w+4);
 		$pdf->ln(5.5);
 		$pdf->Cell(8);
 		$pdf->SetFont('helvetica','B',9);
 		$pdf->Cell(30,6,'Cargo: ',0,0,'L');
 		$w=$pdf->gety();
-		$pdf->SetFont('helvetica','',8);
-		$pdf->Cell(125,6,$nomcargo,0,0,'L');
+		$pdf->line(45,$w+4,120,$w+4);
 		$pdf->ln(5.5);
 		for($x=0; $x<$_GET['beneficiario'];$x++)
 		{
