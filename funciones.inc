@@ -5455,6 +5455,46 @@
 			$critMedioPago2 = " AND D.medio_pago='$medioPago' ";
 		}
 
+		//============= AQUI INICIA EL PROCESO PARA CALCULAR LA ADICION =========//
+
+		$sqlrAdicion = "SELECT SUM(valor), fuente FROM ccpet_adiciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' $critMedioPago AND estado!='N' GROUP BY cuenta, fuente";
+		$resAdicion = mysqli_query($linkbd, $sqlrAdicion);
+		while($rowAdicion = mysqli_fetch_row($resAdicion)){
+			$adicionArray[$rowAdicion[1]] += $rowAdicion[0];
+		}
+
+		//============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA ADICION =========//
+
+		//============= AQUI INICIA EL PROCESO PARA CALCULAR LA REDUCCION =========//
+
+		$sqlrReduccion = "SELECT SUM(valor), fuente FROM ccpet_reducciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' $critMedioPago GROUP BY cuenta, fuente";
+		$resReduccion = mysqli_query($linkbd, $sqlrReduccion);
+		while($rowReduccion = mysqli_fetch_row($resReduccion)){
+			$reduccionArray[$rowReduccion[1]] += $rowReduccion[0];
+		}
+
+		//============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA REDUCCION =========//
+
+		//============= AQUI INICIA EL PROCESO PARA CALCULAR EL CREDITO =========//
+		
+		$sqlrCredito = "SELECT SUM(valor), fuente FROM ccpet_traslados WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' $critMedioPago AND tipo='C' GROUP BY cuenta, fuente";
+		$resCredito = mysqli_query($linkbd, $sqlrCredito);
+		while($rowCredito = mysqli_fetch_row($resCredito)){
+			$creditoArray[$rowCredito[1]] += $rowCredito[0];
+		}
+
+		//============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL CREDITO =========//
+
+		//============= AQUI INICIA EL PROCESO PARA CALCULAR EL CONTRACREDITO =========//
+
+		$sqlrContracreditoCredito = "SELECT SUM(valor), fuente FROM ccpet_traslados WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' $critMedioPago AND tipo='R' GROUP BY cuenta, fuente";
+		$resContracreditoCredito = mysqli_query($linkbd, $sqlrContracreditoCredito);
+		while($rowContracreditoCredito = mysqli_fetch_row($resContracreditoCredito)){
+			$contracreditoArray[$rowContracreditoCredito[1]] += $rowContracreditoCredito[0];
+		}
+
+		//============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL CONTRACREDITO =========//
+
 		$sqlrCdp = "SELECT C.consvigencia, C.tipo_mov,SUM(D.valor),D.tipo_mov, D.fuente FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta LIKE '$rubro' AND D.vigencia='$vigencia' AND D.consvigencia=C.consvigencia AND C.vigencia='$vigencia' AND NOT(D.estado='N') AND D.valor>0 AND D.tipo_mov=C.tipo_mov AND D.tipo_mov='201' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' $critMedioPago2 GROUP BY C.consvigencia,C.tipo_mov, D.fuente  UNION SELECT C.consvigencia, C.tipo_mov,SUM(D.valor),D.tipo_mov, D.fuente FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta LIKE '$rubro' AND D.vigencia='$vigencia' AND D.consvigencia=C.consvigencia AND C.vigencia='$vigencia' AND NOT(D.estado='N') AND D.valor>0 AND D.tipo_mov=C.tipo_mov AND (D.tipo_mov='401' OR D.tipo_mov='402') $critMedioPago2 AND EXISTS(SELECT 1 FROM ccpetcdp DAUX WHERE DAUX.consvigencia=D.consvigencia AND DAUX.tipo_mov='201' AND DAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin') GROUP BY C.consvigencia,C.tipo_mov, D.fuente";
 
 		$resCdp = mysqli_query($linkbd, $sqlrCdp);
@@ -5669,6 +5709,46 @@
 		//============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL SALDO INICIAL =========//
 
 		//============= AQUI INICIA EL PROCESO PARA CALCULAR LA ADICION =========//
+
+		//============= AQUI INICIA EL PROCESO PARA CALCULAR LA ADICION =========//
+
+		$sqlrAdicion = "SELECT SUM(valor), fuente FROM ccpet_adiciones WHERE bpim LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' $critMedioPago AND estado!='N' GROUP BY bpim, fuente";
+		$resAdicion = mysqli_query($linkbd, $sqlrAdicion);
+		while($rowAdicion = mysqli_fetch_row($resAdicion)){
+			$adicionArray[$rowAdicion[1]] += $rowAdicion[0];
+		}
+
+		//============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA ADICION =========//
+
+		//============= AQUI INICIA EL PROCESO PARA CALCULAR LA REDUCCION =========//
+
+		$sqlrReduccion = "SELECT SUM(valor), fuente FROM ccpet_reducciones WHERE bpim LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' $critMedioPago GROUP BY bpim, fuente";
+		$resReduccion = mysqli_query($linkbd, $sqlrReduccion);
+		while($rowReduccion = mysqli_fetch_row($resReduccion)){
+			$reduccionArray[$rowReduccion[1]] += $rowReduccion[0];
+		}
+
+		//============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA REDUCCION =========//
+
+		//============= AQUI INICIA EL PROCESO PARA CALCULAR EL CREDITO =========//
+		
+		$sqlrCredito = "SELECT SUM(valor), fuente FROM ccpet_traslados WHERE bpim LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' $critMedioPago AND tipo='C' GROUP BY bpim, fuente";
+		$resCredito = mysqli_query($linkbd, $sqlrCredito);
+		while($rowCredito = mysqli_fetch_row($resCredito)){
+			$creditoArray[$rowCredito[1]] += $rowCredito[0];
+		}
+
+		//============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL CREDITO =========//
+
+		//============= AQUI INICIA EL PROCESO PARA CALCULAR EL CONTRACREDITO =========//
+
+		$sqlrContracreditoCredito = "SELECT SUM(valor), fuente FROM ccpet_traslados WHERE bpim LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' $critMedioPago AND tipo='R' GROUP BY bpim, fuente";
+		$resContracreditoCredito = mysqli_query($linkbd, $sqlrContracreditoCredito);
+		while($rowContracreditoCredito = mysqli_fetch_row($resContracreditoCredito)){
+			$contracreditoArray[$rowContracreditoCredito[1]] += $rowContracreditoCredito[0];
+		}
+
+		//============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL CONTRACREDITO =========//
 
 		/*
 		$sqlrAdicion = "SELECT SUM(valor), fuente FROM ccpetadiciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' GROUP BY cuenta, fuente";
