@@ -864,7 +864,7 @@
 					mysqli_query($linkbd_V7,$sqlr);
 					$sqlr="delete from comprobante_det where id_comp='6 $ideg' ";
 					mysqli_query($linkbd_V7,$sqlr);
-					if ($_POST['estado']=='N' || $_POST['estado']=='R')
+					if ($_POST['estado']=='N')
 						$estado=0;
 					else
 						$estado=1;

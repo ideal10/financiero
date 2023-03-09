@@ -909,10 +909,12 @@
 						if($_POST['causacion']=='2')
 						{$_POST['detallegreso']="ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE - ".$_POST['detallegreso'];}
 						$consec=$_POST['idcomp'];
-						if($_POST['estado']=='N' || $_POST['estado']=='R')
+						if($_POST['estado']=='N')
 						{
 							$sqlr="update comprobante_cab  set estado=0 where numerotipo=$_POST[idcomp] and tipo_comp=11";
 							mysqli_query($linkbd_V7 , $sqlr);
+						}else if($_POST['estado']=='R'){
+							
 						}
 						else
 						{
