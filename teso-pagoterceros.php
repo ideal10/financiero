@@ -994,7 +994,7 @@
 		 						}
 								 //****** RECAUDO TRANSFERENCIAS *******
 							$sqlr="select tesorecaudotransferencia_det.ingreso, sum(tesorecaudotransferencia_det.valor), tesorecaudotransferencia.banco,tesorecaudotransferencia.ncuentaban, tesorecaudotransferencia.id_recaudo from  tesorecaudotransferencia_det,tesorecaudotransferencia where tesorecaudotransferencia.estado='S' and MONTH(tesorecaudotransferencia.fecha)='$_POST[mes]' and YEAR(tesorecaudotransferencia.fecha)='".$_POST['vigencias']."' and tesorecaudotransferencia_det.ingreso='".substr($_POST['ddescuentos'][$x],2,$tm-2)."' and tesorecaudotransferencia_det.id_recaudo=tesorecaudotransferencia.id_recaudo group by tesorecaudotransferencia_det.ingreso";
-							echo $sqlr;
+							
 							$res=mysqli_query($linkbd,$sqlr);		 
 						   while ($row =mysqli_fetch_row($res)) 
 						   {
