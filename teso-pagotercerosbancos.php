@@ -238,7 +238,7 @@
 					<a href="#" class="mgbt" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a> 
 					<a href="#" class="mgbt" onClick="pdf()"><img src="imagenes/print.png"  title="PDF" /></a> 
 					<a href="#" class="mgbt" onClick="excell()"><img src="imagenes/excel.png"  title="Excel"></a> 
-					<a href="teso-declaracionretenciones.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+					<a href="teso-reportesparatrasladar.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
 			</tr>		  
 		</table>
