@@ -962,22 +962,23 @@
                         $contabilidad = array_unique($_POST['mdctas']);
                         $totalpagar = 0;
                         for($x = 0; $x < count($bacosUnicos); $x++){
-							echo "<tr>
-								<td class='saludo2'>
-									<input name='mnbancos[]' value='".buscatercero(buscabanco_ter($bacosUnicos[$x]))."' type='text' style='width:100%' readonly>
-								</td>
-								<td class='saludo2'> 
-									<input name='mctanbancos[]' value='".$bacosUnicos[$x]."' type='text' style='width:100%' readonly>
-								</td>
-								<td class='saludo2' style='width:30px;'>
-									<input name='mddesvalores[]' value='".$bancos[$bacosUnicos[$x]]."'  type='hidden'>
-									<input name='mddesvalores2[]' value='".number_format($bancos[$bacosUnicos[$x]],0)."' type='text' style='width:100%' readonly>
-								</td>
-								<td></td>
-							</tr>";
+                            if($bancos[$bacosUnicos[$x]] > 0){
+                                echo "<tr>
+                                    <td class='saludo2'>
+                                        <input name='mnbancos[]' value='".buscatercero(buscabanco_ter($bacosUnicos[$x]))."' type='text' style='width:100%' readonly>
+                                    </td>
+                                    <td class='saludo2'> 
+                                        <input name='mctanbancos[]' value='".$bacosUnicos[$x]."' type='text' style='width:100%' readonly>
+                                    </td>
+                                    <td class='saludo2' style='width:30px;'>
+                                        <input name='mddesvalores[]' value='".$bancos[$bacosUnicos[$x]]."'  type='hidden'>
+                                        <input name='mddesvalores2[]' value='".number_format($bancos[$bacosUnicos[$x]],0)."' type='text' style='width:100%' readonly>
+                                    </td>
+                                    <td></td>
+                                </tr>";
 
-                            $totalpagar += $bancos[$bacosUnicos[$x]];
-
+                                $totalpagar += $bancos[$bacosUnicos[$x]];
+                            }
                         }
 
                         
