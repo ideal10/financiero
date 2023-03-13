@@ -53,8 +53,9 @@
       			</tr>
 					<td style="background-repeat:no-repeat; background-position:center;">
 						<ol id="lista2">
-							<li onClick="location.href='teso-pagotercerosdetalle.php'" style="cursor:pointer;">Reporte Bancos</li>
-							<li onClick="location.href='teso-pagotercerosbancos.php'" style="cursor:pointer;"> Reporte Retenciones</li>
+                            <li onClick="location.href='teso-pagotercerosbancos.php'" style="cursor:pointer;">Reporte Bancos </li>
+							<li onClick="location.href='teso-pagotercerosdetalle.php'" style="cursor:pointer;">Reporte Retenciones</li>
+							
                         </ol>
 				</td>                 
 				</tr>							
