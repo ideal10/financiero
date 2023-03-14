@@ -1,10 +1,9 @@
-<!--V 1000 14/12/16 -->
 <?php
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -13,7 +12,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Contabilidad</title>
+		<title>:: IDEAL 10 - Contabilidad</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<style>
@@ -83,19 +82,18 @@ document.form2.submit();
 	</tr>
 </table>
 <?php
-$vigencia=date(Y);
-$linkbd=conectar_bd();
+$vigencia=date('Y');
  ?>	
 <?php
-if(!$_POST[oculto])
+if(!$_POST['oculto'])
 {
  		 $fec=date("d/m/Y");
-		 $_POST[fecha]=$fec; 	
- 	 	 $_POST[vigencia]=$vigencia;
-		 $_POST[valoradicion]=0;
-		 $_POST[valorreduccion]=0;
-		 $_POST[valortraslados]=0;		 		  			 
-		 $_POST[valor]=0;		 
+		 $_POST['fecha']=$fec; 	
+ 	 	 $_POST['vigencia']=$vigencia;
+		 $_POST['valoradicion']=0;
+		 $_POST['valorreduccion']=0;
+		 $_POST['valortraslados']=0;		 		  			 
+		 $_POST['valor']=0;		 
 }
 ?>
  <form name="form2" method="post" action="">
