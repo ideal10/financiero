@@ -163,7 +163,7 @@ EOD;
 	$pdf->MultiCell(190,4,$infoadicional,0,'L',false,1,'','',true,2,false,true,0,'M',false);
 	$pdf->ln(2);
 	$pdf->Cell(190,4,"En señal de conformidad se firma la presente Acta.",0,1,'L',false,0,0,false,'T','C');
-	$pdf->ln(15);
+	$pdf->ln(25);
 	$con=0;
 	$conx=10;
 	$cony=$pdf->GetY();
