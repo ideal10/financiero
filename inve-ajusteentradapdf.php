@@ -29,11 +29,9 @@
 			$this->SetFont('helvetica','I',10);
 			$this->SetY(27);
 			$this->SetX(62);
-			if($_POST['estadogn']=='N'){$estado="ACTO ADMINISTRATIVO ANULADO";}
-			elseif($_POST['estadogn']=='S'){$estado="ACTO ADMINISTRATIVO ASIGNADO";}
-			else{$estado='';}
+		
 			$this->SetFont('helvetica','B',10);
-			$this->Cell(100,7,$estado,'T',0,'C',false,0,1); 
+			$this->Cell(100,7,'AREA DE ALMACEN','T',0,'C',false,0,1); 
 			$this->SetY(27);
 			$this->SetX(62);
 			$this->Cell(100,7,"",0,0,'L',false,0,1);
@@ -106,7 +104,7 @@ EOD;
 	if($fechaen[1]=='')
 		$fechaen = explode('/', $_POST['fecha']);
 	$mesen=mesletras($fechaen[1]);
-	$infoinicio="En la ciudad de $_POST[ciudad] a los $fechaen[0] días del mes de $mesen del $fechaen[2] en el $_POST[lugarfi], se procede a la entrada por ajuste de los bienes, efectuada por $_POST[ntercero].";
+	$infoinicio="En la ciudad de $_POST[ciudad] a los $fechaen[0] días del mes de $mesen del $fechaen[2] en el lugar $_POST[lugarfi], se procede a la entrada por ajuste de los bienes, efectuada por $_POST[ntercero].";
 	$pdf->MultiCell(190,4,$infoinicio,0,'L',false,1,'','',true,2,false,true,0,'M',false);
 	$pdf->ln(2);
 	$pdf->MultiCell(190,4,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['motivo']),0,'L',false,1,'','',true,2,false,true,0,'M',false);
@@ -156,12 +154,12 @@ EOD;
 		$totalc += $total;
 		$con++;
 	}
-	$pdf->Cell(130,6,'TOTAL:',0,0,'R',false,0,0,false,'T','C');
+	$pdf->Cell(140,6,'TOTAL:',0,0,'R',false,0,0,false,'T','C');
 	$pdf->setFont('times','B',9);
-	$pdf->Cell(38,6,"$ ".number_format($totalc,2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."  ",1,1,'R',false,0,0,false,'T','C');
+	$pdf->Cell(28,6,"$ ".number_format($totalc,2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."  ",1,1,'R',false,0,0,false,'T','C');
 	$pdf->ln(2);
 	$pdf->SetFont('helvetica','',12);
-	$infoadicional="Al respecto, se hace entrega en fotocopia de la documentación sustentatoria presentada; sobre la legalidad de los bienes, para su registro respectivo.";
+	$infoadicional="Al respecto, se hace entrega en fotocopia de la documentación sustentatoria presentada, sobre la legalidad de los bienes, para su registro respectivo.";
 	$pdf->MultiCell(190,4,$infoadicional,0,'L',false,1,'','',true,2,false,true,0,'M',false);
 	$pdf->ln(2);
 	$pdf->Cell(190,4,"En señal de conformidad se firma la presente Acta.",0,1,'L',false,0,0,false,'T','C');
