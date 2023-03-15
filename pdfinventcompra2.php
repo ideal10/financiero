@@ -166,7 +166,7 @@ while($row=mysqli_fetch_array($res)){
     $pdf->Cell(15,4,$cont,0,0,'L',1);//descrip
     $pdf->Cell(30,4,$row[0],0,0,'L',1);//descrip
     $pdf->Cell(30,4,$row[1],0,0,'L',1);//descrip
-	$pdf->MultiCell(63,4,$row[2],0,'L',true);//descrip
+	$pdf->MultiCell(63,4,utf8_decode($row[2]),0,'L',true);//descrip
 	$w=$pdf->gety();
 	$pdf->SetY($v);
 	$pdf->SetX(155);
