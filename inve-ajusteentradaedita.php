@@ -227,12 +227,12 @@
 					$_POST['fecha']=date('d/m/Y',strtotime($row[1]));
 					$_POST['tercero'] =$row[2];
 					$_POST['centrocosto'] = $row[10];
-					$_POST['ntercero'] =iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[3]);
+					$_POST['ntercero'] =$row[3];
 					$_POST['valort']=$row[4];
-					$_POST['ciudad']=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[5]);
-					$_POST['lugarfi']=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[6]);
-					$_POST['motivo']=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[7]);
-					$_POST['otdetalles']=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[8]);
+					$_POST['ciudad']=$row[5];
+					$_POST['lugarfi']=$row[6];
+					$_POST['motivo']=$row[7];
+					$_POST['otdetalles']=$row[8];
 					$_POST['consec']=$row[12];
 					$_POST['estadogn']=$row[9];
 					$_POST['tipomovimiento']=$row[11];
