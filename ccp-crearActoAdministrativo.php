@@ -99,7 +99,7 @@
                             </td>
 
                             <td>
-                                <input type="text" v-model="consecutivo" style="width: 98%;" v-on:keyup="validaNumero" autocomplete="off">
+                                <input type="text" v-model="consecutivo" style="width: 98%;" v-on:change="validaNumero" autocomplete="off">
                             </td>
 						</tr>
 
