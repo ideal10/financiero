@@ -79,7 +79,7 @@ EOD;
 		}
 	}
 		
-	$pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);// create new PDF document
+	$pdf = new MYPDF('P','mm','Letter', true, 'UTF-8', false);// create new PDF document
 	$pdf->SetDocInfoUnicode (true); 
 	// set document information
 	$pdf->SetCreator(PDF_CREATOR);
