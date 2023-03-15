@@ -63,39 +63,76 @@
 			$this->SetY(27);
 			$this->Cell(50.2);
 			$this->MultiCell(110.7,4,'',0,'L');
-			if($_POST['tipomov']==1)
+			if($_POST['movr']=='1')
 			{
-				$this->ln(4);
-				$fec = explode("/", $_POST['fecha']);
-				$sqlr = "SELECT tercero FROM ccpetrp WHERE consvigencia = '".$_POST['docum']."' AND vigencia = $fec[2] ";
-				$res = mysqli_query($linkbd_v7, $sqlr);
-				$row = mysqli_fetch_row($res);
-				$nresul = buscatercero($row[0]);
-				$sqlrTer = "SELECT direccion, depto, mnpio FROM terceros  WHERE cedulanit = '$row[0]'";
-				$resTer = mysqli_query($linkbd_v7, $sqlrTer);
-				$rowTer = mysqli_fetch_row($resTer);
-				$this->SetFont('helvetica','B',10);
-				$this->Cell(30,34,'Proveedor: ',0,0,'L');
-				$this->SetFont('helvetica','',10);
-				$this->Cell(125,34,$nresul,0,0,'L');
-				$this->ln(2);
-				$this->SetFont('helvetica','B',10);
-				$this->Cell(30,40,'Nit/Cedula: ',0,0,'L');
-				$this->SetFont('helvetica','',10);
-				$this->Cell(125,40,$row[0],0,0,'L');
-				$this->ln(2);
-				$this->SetFont('helvetica','B',10);
-				$this->Cell(30,46,'Direccion: ',0,0,'L');
-				$this->SetFont('helvetica','',10);
-				$this->Cell(125,46,$rowTer[0],0,0,'L');
-				$sqlrCiudad = "SELECT nom_mnpio FROM danemnpio WHERE danedpto = '$rowTer[1]' AND danemnpio = '$rowTer[2]'";
-				$resCiudad = mysqli_query($linkbd_v7, $sqlrCiudad);
-				$rowCiudad = mysqli_fetch_row($resCiudad);
-				$this->ln(2);
-				$this->SetFont('helvetica','B',10);
-				$this->Cell(30,52,'Ciudad: ',0,0,'L');
-				$this->SetFont('helvetica','',10);
-				$this->Cell(125,52,$rowCiudad[0],0,0,'L');
+				if ($_POST['entr'] == '01') {
+					
+					$this->ln(4);
+					$fec = explode("/", $_POST['fecha']);
+					$sqlr = "SELECT tercero FROM ccpetrp WHERE consvigencia = '".$_POST['docum']."' AND vigencia = $fec[2] ";
+					$res = mysqli_query($linkbd_v7, $sqlr);
+					$row = mysqli_fetch_row($res);
+					$nresul = buscatercero($row[0]);
+					$sqlrTer = "SELECT direccion, depto, mnpio FROM terceros  WHERE cedulanit = '$row[0]'";
+					$resTer = mysqli_query($linkbd_v7, $sqlrTer);
+					$rowTer = mysqli_fetch_row($resTer);
+					$this->SetFont('helvetica','B',10);
+					$this->Cell(30,34,'Proveedor: ',0,0,'L');
+					$this->SetFont('helvetica','',10);
+					$this->Cell(125,34,$nresul,0,0,'L');
+					$this->ln(2);
+					$this->SetFont('helvetica','B',10);
+					$this->Cell(30,40,'Nit/Cedula: ',0,0,'L');
+					$this->SetFont('helvetica','',10);
+					$this->Cell(125,40,$row[0],0,0,'L');
+					$this->ln(2);
+					$this->SetFont('helvetica','B',10);
+					$this->Cell(30,46,'Direccion: ',0,0,'L');
+					$this->SetFont('helvetica','',10);
+					$this->Cell(125,46,$rowTer[0],0,0,'L');
+					$sqlrCiudad = "SELECT nom_mnpio FROM danemnpio WHERE danedpto = '$rowTer[1]' AND danemnpio = '$rowTer[2]'";
+					$resCiudad = mysqli_query($linkbd_v7, $sqlrCiudad);
+					$rowCiudad = mysqli_fetch_row($resCiudad);
+					$this->ln(2);
+					$this->SetFont('helvetica','B',10);
+					$this->Cell(30,52,'Ciudad: ',0,0,'L');
+					$this->SetFont('helvetica','',10);
+					$this->Cell(125,52,$rowCiudad[0],0,0,'L');
+				}
+
+				if ($_POST['entr'] == '04') {
+					
+					$this->ln(4);
+					$fec = explode("/", $_POST['fecha']);
+					
+					$nresul = buscatercero($_POST['doctercero']);
+					$sqlrTer = "SELECT direccion, depto, mnpio FROM terceros  WHERE cedulanit = '$_POST[doctercero]'";
+					$resTer = mysqli_query($linkbd_v7, $sqlrTer);
+					$rowTer = mysqli_fetch_row($resTer);
+					$this->SetFont('helvetica','B',10);
+					$this->Cell(30,34,'Proveedor: ',0,0,'L');
+					$this->SetFont('helvetica','',10);
+					$this->Cell(125,34,$nresul,0,0,'L');
+					$this->ln(2);
+					$this->SetFont('helvetica','B',10);
+					$this->Cell(30,40,'Nit/Cedula: ',0,0,'L');
+					$this->SetFont('helvetica','',10);
+					$this->Cell(125,40,$_POST['doctercero'],0,0,'L');
+					$this->ln(2);
+					$this->SetFont('helvetica','B',10);
+					$this->Cell(30,46,'Direccion: ',0,0,'L');
+					$this->SetFont('helvetica','',10);
+					$this->Cell(125,46,$rowTer[0],0,0,'L');
+					$sqlrCiudad = "SELECT nom_mnpio FROM danemnpio WHERE danedpto = '$rowTer[1]' AND danemnpio = '$rowTer[2]'";
+					$resCiudad = mysqli_query($linkbd_v7, $sqlrCiudad);
+					$rowCiudad = mysqli_fetch_row($resCiudad);
+					$this->ln(2);
+					$this->SetFont('helvetica','B',10);
+					$this->Cell(30,52,'Ciudad: ',0,0,'L');
+					$this->SetFont('helvetica','',10);
+					$this->Cell(125,52,$rowCiudad[0],0,0,'L');
+				}
+				
 			}
 			//*****************************************************************************************************************************
 			$this->ln(14);
