@@ -947,6 +947,69 @@
 										}
 									}*/
 								}
+
+								$sqlr="SELECT tesopagotercerosvigant_retenciones.id_retencion, sum(tesopagotercerosvigant_retenciones.valor), tesopagotercerosvigant_retenciones.id_egreso, tesopagotercerosvigant_retenciones.valor FROM tesopagotercerosvigant_retenciones,tesopagotercerosvigant where tesopagotercerosvigant.id_pago = tesopagotercerosvigant_retenciones.id_egreso AND tesopagotercerosvigant.estado='S' and MONTH(tesopagotercerosvigant.fecha)='$_POST[mes]' AND YEAR(tesopagotercerosvigant.fecha)='".$_POST['vigencias']."' AND tesopagotercerosvigant_retenciones.id_retencion='".substr($_POST['ddescuentos'][$x],2,$tm-2)."'  GROUP BY tesopagotercerosvigant_retenciones.id_retencion";
+								
+								//$sqlr="SELECT tesoordenpago_retenciones.id_retencion, sum(tesoordenpago_retenciones.valor), tesoordenpago.id_orden, tesoordenpago.valorpagar FROM tesoordenpago, tesoordenpago_retenciones,tesoegresos WHERE tesoegresos.id_orden=tesoordenpago.id_orden  AND tesoegresos.estado='S' AND MONTH(tesoegresos.fecha)='$_POST[mes]' AND YEAR(tesoegresos.fecha)='".$_POST['vigencias']."' AND tesoordenpago_retenciones.id_retencion='".substr($_POST['ddescuentos'][$x],2,$tm-2)."' AND tesoordenpago.id_orden=tesoordenpago_retenciones.id_orden AND tesoordenpago.estado!='N' AND tesoordenpago.tipo_mov='201' group by tesoordenpago_retenciones.id_retencion";
+								//echo $sqlr;
+								$res=mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($res))
+								{
+									$crit ='';
+									if($_POST['dntipoRet'][$x] == 'C')
+									{
+										$crit = "AND destino='".$_POST['dntipoRetencion'][$x]."' AND conceptoingreso!= '-1'";
+									}
+									$sqlr="select *from tesoretenciones_det where codigo='$row[0]' $crit";
+									$rowRete = view($sqlr);
+									//var_dump(count($rowRete));
+									for($xx = 0; $xx<count($rowRete); $xx++)
+									{
+										$sqlrOrden = "SELECT valor, cc FROM tesoordenpago_det WHERE id_orden='".$row[2]."' AND valor > 0";
+										$resOrden = mysqli_query($linkbd,$sqlrOrden);
+										while($rowOrden = mysqli_fetch_row($resOrden)){
+
+											$rest = substr($rowRete[$xx]['tipoconce'],-2);
+											$sq="select fechainicial from conceptoscontables_det where codigo='".$rowRete[$xx]['conceptoingreso']."' and modulo='".$rowRete[$xx]['modulo']."' and tipo='$rest' and fechainicial<'$fechaf1' and cuenta!='' order by fechainicial asc";
+											$re=mysqli_query($linkbd,$sq);
+											while($ro=mysqli_fetch_assoc($re))
+											{
+												$_POST['fechacausa']=$ro["fechainicial"];
+											}
+											$sqlr="select * from conceptoscontables_det where codigo='".$rowRete[$xx]['conceptoingreso']."' and modulo='".$rowRete[$xx]['modulo']."' and tipo='$rest' and fechainicial='".$_POST['fechacausa']."'";
+											$rst=mysqli_query($linkbd,$sqlr);
+											$row1=mysqli_fetch_assoc($rst);
+
+											$retPocentaje = $rowOrden[0]/$row[3];
+
+											if($_POST['dntipoRet'][$x] == 'C')
+											{
+												$_POST['mtdescuentos'][]='R';
+												$_POST['mddesvalores'][]=($row[1]*($rowRete[$xx]['porcentaje']/100));
+												$_POST['mddesvalores2'][]=($row[1]*($rowRete[$xx]['porcentaje']/100));
+												$_POST['mddescuentos'][]=$row[0];
+												$_POST['mdctas'][]=$row1['cuenta'];
+												$_POST['consecutivo'][]=$row[2];
+												$_POST['centroCosto'][]=$rowOrden[1];
+												$_POST['mdndescuentos'][]=buscaretencion($row[0]);
+												$totalpagar+=($row[1]*($rowRete[$xx]['porcentaje']/100));
+											}
+											else
+											{
+												$_POST['mtdescuentos'][]='R';
+												$_POST['mddesvalores'][]=$row[1];
+												$_POST['mddesvalores2'][]=$row[1];
+												$_POST['mddescuentos'][]=$row[0];
+												$_POST['mdctas'][]=$row1['cuenta'];
+												$_POST['consecutivo'][]=$row[2];
+												$_POST['centroCosto'][]=$rowOrden[1];
+												$_POST['mdndescuentos'][]=buscaretencion($row[0]);
+												$totalpagar+=$row[1];
+											}
+										}
+									}
+								}
+
 							}
 							//****** INGRESOS *******
 							

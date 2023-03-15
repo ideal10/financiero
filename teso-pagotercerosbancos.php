@@ -575,7 +575,7 @@
 								$opcion=$arreglo[0];
 								if($opcion=='1')
 								{
-									$sqlr="select tesoordenpago_retenciones.id_retencion, sum(tesoordenpago_retenciones.valor),tesoordenpago.base,tesoordenpago.iva,tesoordenpago.id_orden, tesoegresos.banco, tesoegresos.cuentabanco from tesoordenpago, tesoordenpago_retenciones,tesoegresos where tesoegresos.id_orden=tesoordenpago.id_orden AND MONTH(tesoordenpago.fecha)='$_POST[mes]' AND YEAR(tesoordenpago.fecha)='".$_POST['vigencias']."' and tesoordenpago_retenciones.id_retencion='".substr($_POST['ddescuentos'][$x],2,$tm-2)."' and tesoordenpago.id_orden=tesoordenpago_retenciones.id_orden AND tesoordenpago.estado!='R' AND tesoordenpago.tipo_mov='201'  GROUP BY tesoegresos.banco, tesoegresos.cuentabanco order BY tesoordenpago.id_orden ";
+									$sqlr="select tesoordenpago_retenciones.id_retencion, sum(tesoordenpago_retenciones.valor),tesoordenpago.base,tesoordenpago.iva,tesoordenpago.id_orden, tesoegresos.banco, tesoegresos.cuentabanco from tesoordenpago, tesoordenpago_retenciones,tesoegresos where tesoegresos.id_orden=tesoordenpago.id_orden AND MONTH(tesoordenpago.fecha)='$_POST[mes]' AND YEAR(tesoordenpago.fecha)='".$_POST['vigencias']."' and tesoordenpago_retenciones.id_retencion='".substr($_POST['ddescuentos'][$x],2,$tm-2)."' and tesoordenpago.id_orden=tesoordenpago_retenciones.id_orden AND tesoordenpago.estado!='R' AND tesoordenpago.tipo_mov='201' AND tesoegresos.estado = 'S' GROUP BY tesoegresos.banco, tesoegresos.cuentabanco order BY tesoordenpago.id_orden ";
 									
 
 									$res=mysqli_query($linkbd,$sqlr);		 
@@ -720,7 +720,7 @@
 								}
 								else
 								{
-									$sqlr="select distinct tesoordenpago_retenciones.id_retencion, sum(tesoordenpago_retenciones.valor), tesoegresos.banco, tesoegresos.cuentabanco from tesoordenpago, tesoordenpago_retenciones,tesoegresos where tesoegresos.id_orden=tesoordenpago.id_orden and tesoegresos.estado='S' and MONTH(tesoegresos.fecha)='$_POST[mes]' AND YEAR(tesoegresos.fecha)='".$_POST['vigencias']."' and tesoordenpago_retenciones.id_retencion='".substr($_POST['ddescuentos'][$x],2,$tm-2)."' and tesoordenpago.id_orden=tesoordenpago_retenciones.id_orden AND tesoegresos.ESTADO='S' AND tesoegresos.tipo_mov='201' AND tesoordenpago.tipo_mov='201' GROUP BY tesoegresos.banco, tesoegresos.cuentabanco";	  		
+									$sqlr="select distinct tesoordenpago_retenciones.id_retencion, sum(tesoordenpago_retenciones.valor), tesoegresos.banco, tesoegresos.cuentabanco from tesoordenpago, tesoordenpago_retenciones,tesoegresos where tesoegresos.id_orden=tesoordenpago.id_orden and tesoegresos.estado='S' and MONTH(tesoegresos.fecha)='$_POST[mes]' AND YEAR(tesoegresos.fecha)='".$_POST['vigencias']."' and tesoordenpago_retenciones.id_retencion='".substr($_POST['ddescuentos'][$x],2,$tm-2)."' and tesoordenpago.id_orden=tesoordenpago_retenciones.id_orden AND tesoegresos.estado='S' AND tesoegresos.tipo_mov='201' AND tesoordenpago.tipo_mov='201' GROUP BY tesoegresos.banco, tesoegresos.cuentabanco";	  		
 									$res=mysqli_query($linkbd,$sqlr);		 
 									//echo "<br> ".$sqlr;
 									while($row = mysqli_fetch_row($res))
@@ -831,6 +831,72 @@
 										}
 									}
 								}
+
+								$sqlr="SELECT DISTINCT tesopagotercerosvigant_retenciones.id_retencion, sum(tesopagotercerosvigant_retenciones.valor), tesopagotercerosvigant.banco FROM tesopagotercerosvigant_retenciones,tesopagotercerosvigant where tesopagotercerosvigant.id_pago = tesopagotercerosvigant_retenciones.id_egreso AND tesopagotercerosvigant.estado='S' and MONTH(tesopagotercerosvigant.fecha)='$_POST[mes]' AND YEAR(tesopagotercerosvigant.fecha)='".$_POST['vigencias']."' AND tesopagotercerosvigant_retenciones.id_retencion='".substr($_POST['ddescuentos'][$x],2,$tm-2)."'  GROUP BY tesopagotercerosvigant.banco";
+								$res=mysqli_query($linkbd,$sqlr);
+								while($row = mysqli_fetch_row($res))
+								{
+									$crit ='';
+									if($_POST['dntipoRet'][$x] == 'C')
+									{
+										$crit = "AND destino='".$_POST['dntipoRetencion'][$x]."' AND conceptoingreso!= '-1'";
+									}
+									$sqlr="select *from tesoretenciones_det where codigo='$row[0]' $crit ORDER BY porcentaje DESC";
+									$rowRete = view($sqlr);
+									//var_dump($sqlr);die;
+									$valorProcentaje = 0;
+									$idRetencion = '';
+									for($xx = 0; $xx<count($rowRete); $xx++)
+									{
+										if($idRetencion == $rowRete[$xx]['codigo']){
+											$valorProcentaje = $val2 + $rowRete[$xx]['porcentaje'];
+										}else{
+											$valorProcentaje = $rowRete[$xx]['porcentaje'];
+											$idRetencion = $rowRete[$xx]['codigo'];
+										}
+
+										$val2 = 0;
+										$val2 = $rowRete[$xx]['porcentaje'];
+
+										$rest = substr($rowRete[$xx]['tipoconce'],-2);
+										$sq="select fechainicial from conceptoscontables_det where codigo='".$rowRete[$xx]['conceptoingreso']."' and modulo='".$rowRete[$xx]['modulo']."' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+										$re=mysqli_query($linkbd,$sq);
+										while($ro=mysqli_fetch_assoc($re))
+										{
+											$_POST['fechacausa']=$ro["fechainicial"];
+										}
+										$sqlr="select * from conceptoscontables_det where codigo='".$rowRete[$xx]['conceptoingreso']."' and modulo='".$rowRete[$xx]['modulo']."' and tipo='$rest' and fechainicial='".$_POST['fechacausa']."'";
+										$rst=mysqli_query($linkbd,$sqlr);
+										$row1=mysqli_fetch_assoc($rst);
+										if($_POST['dntipoRet'][$x] == 'C' || $_POST['retencion']=='t')
+										{
+											if($valorProcentaje <= 100){
+												$_POST['mtdescuentos'][]='R';
+												$_POST['mddesvalores'][]=$row[1]*($rowRete[$xx]['porcentaje']/100);
+												$_POST['mddesvalores2'][]=$row[1]*($rowRete[$xx]['porcentaje']/100);
+												$_POST['mddescuentos'][]=$row[0];
+												$_POST['mdctas'][]=$row1['cuenta'];
+												$_POST['mnbancos'][]=buscatercero(buscabanco($row[2]));
+												$_POST['mctanbancos'][]=buscaCuentaBancaria($row[2]);
+												$_POST['mdndescuentos'][]=buscaretencion($row[0]);
+												$totalpagar+=$row[1]*($rowRete[$xx]['porcentaje']/100);
+											}
+										}
+										else
+										{
+											$_POST['mtdescuentos'][]='R';
+											$_POST['mddesvalores'][]=$row[1];
+											$_POST['mddesvalores2'][]=$row[1];
+											$_POST['mddescuentos'][]=$row[0];
+											$_POST['mdctas'][]=$row1['cuenta'];
+											$_POST['mnbancos'][]=buscatercero(buscabanco($row[2]));
+											$_POST['mctanbancos'][]=buscaCuentaBancaria($row[2]);
+											$_POST['mdndescuentos'][]=buscaretencion($row[0]);
+											$totalpagar+=$row[1];
+										}
+									}
+								}
+
 							}
 							// echo "<br>cccc".count($_POST[mddescuentos]);		 
 							//****** INGRESOS *******
@@ -940,22 +1006,35 @@
 							//********************************
 						}
 						// echo "<br>c...".count($_POST[mddescuentos]);	
-                        //var_dump($_POST['mctanbancos']);
+                        /* var_dump($_POST['mctanbancos']); */
                         
 
                         $bancos = [];
                         $bacosUnicos = array_unique($_POST['mctanbancos']);
+						unset($banco);
                         for ($x=0;$x<count($bacosUnicos);$x++)
 						{
+							unset($array);
                             $array = $_POST['mctanbancos'];
+							/* echo "<br>";
+							echo gettype($array); */
                             $obj = [];
                             $sum = 0;
-                            while ($banco = current($array)) {
+							/* $banco = 'inicio'; */
+							foreach($array as $clave => $valor){
+								if($valor == $bacosUnicos[$x]){
+									$sum += round($_POST['mddesvalores'][$clave],0);
+								}
+							}
+                            /* while ($banco = current($array)) {
+								echo $banco." --> ".current($array)."<br>";
                                 if ($banco == $bacosUnicos[$x]) {
                                     $sum += round($_POST['mddesvalores'][key($array)],0);
                                 }
                                 next($array);
-                            }
+                                next($array);
+								//var_dump(next($array));
+                            } */
                             $bancos[$bacosUnicos[$x]] =  $sum;
                         }
 

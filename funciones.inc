@@ -2123,6 +2123,15 @@
 		while($r=mysqli_fetch_row($res)){$valor=$r[1];}
 		return $valor;
 	}
+	function buscaCuentaBancaria($cuenta){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$co=0;
+		$sqlr="select * from  tesobancosctas where cuenta='$cuenta' and estado='S'";
+		$res=mysqli_query($linkbd,$sqlr);
+		while($r=mysqli_fetch_row($res)){$valor=$r[2];}
+		return $valor;
+	}
 	function buscabanco_ter($cuenta){
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
