@@ -234,7 +234,7 @@
 		           	</td>
               	</tr>
               	<tr>
-              		<td class="saludo1" >.: Codigo UNSPSC: </td>
+              		<td class="saludo1" >.: Codigo CPC: </td>
         			<td width="10%">
                     	<input type="text" name="cuenta" id="cuenta" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['cuenta']?>" style="width:86%; text-align:center;" class="colordobleclik" ondblclick="despliegamodal2('visible')" onBlur=""/>
 		           	</td>
@@ -293,7 +293,7 @@
 					} 
 				}
     		?>
-			<div class="subpantallac" style="height:76.5%; width:99.6%">
+			<div class="subpantallac" style="height:36.5%; width:99.6%">
 				<table class="inicio">
 					<tr>
 				    	<td class="titulos" colspan="4">.:Detalle Articulos - Unidades de Medida</td>
@@ -410,14 +410,11 @@
 					if (!mysqli_query($linkbd,$sqlr)){echo"<script>despliegamodalm('visible','2','Error no se almaceno');</script>";}	
 					else 
 					{
-						$codart=$_POST['grupoinv'].$_POST['codigo'];
-						for($x=0;$x< count($_POST['unid']);$x++)
-						{
-							$iprinc = 'prin'.$x;
-							$consdet=selconsecutivo('almarticulos_det','id_det');
-		 					$sqld="INSERT INTO almarticulos_det (id_det,articulo,unidad,factor,principal) VALUES ('$consdet','$codart','".$_POST['unid'][$x]."', '".$_POST['facd'][$x]."','".$_POST[$iprinc]."')";
-							$resd=mysqli_query($linkbd,$sqld);
-						}
+						$codart = $_POST['grupoinv'].$_POST['codigo'];
+						$consdet=selconsecutivo('almarticulos_det','id_det');
+						$sqld="INSERT INTO almarticulos_det (id_det,articulo,unidad,factor,principal) VALUES ('$consdet','$codart','".$_POST['umedida']."', 1, 1)";
+						$resd=mysqli_query($linkbd,$sqld);
+					
 						echo"<script>despliegamodalm('visible','1','Se ha almacenado el Articulo con Exito');</script>";
 					}
 				}

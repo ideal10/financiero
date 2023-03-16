@@ -231,7 +231,7 @@
 						<tr>
 							<td class='titulos2' style='width:5%'>Codigo</td>
 							<td class='titulos2'>Nombre</td>
-							<td class='titulos2' style='width:25%'>Codigo UNSPSC</td>
+							<td class='titulos2' style='width:25%'>Codigo CPC</td>
 							<td class='titulos2' style='width:25%'>Grupo Inventario</td>
 							<td class='titulos2' colspan='2' style='width:6%'>Estado</td>
 							<td class='titulos2' style='width:5%'>Editar</td>

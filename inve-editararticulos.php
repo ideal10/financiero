@@ -364,7 +364,7 @@
 		           	</td>
 	           	</tr>
 	           	<tr>
-		           	<td class="saludo1" >.: Codigo UNSPSC: </td>
+		           	<td class="saludo1" >.: Codigo CPC: </td>
         			<td width="10%">
 						<input type="text" name="cuenta" id="cuenta" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['cuenta']?>" style="width:86%; text-align:center;" class="colordobleclik" ondblclick="despliegamodal2('visible')" onblur="buscar();"/>
 		           	</td>
@@ -431,6 +431,7 @@
 				}
 				if($_POST['oculto']=="2")
 				{
+					$grupoInventario = substr($_GET['codigo'], 0, -5);
 					$codigoArticulo = $_GET['codigo'];
 					$camarchi1=$_POST['nimagen1'];
 					if($_POST['imaini1']=="2" && $_POST['nimagen1']!="")
@@ -442,8 +443,7 @@
 						echo "<script>document.getElementById('imaini1').value='0';</script>";
 					}
 					 					
- 					$sqlr="UPDATE almarticulos SET nombre='$_POST[nombre]', codunspsc='$_POST[cuenta]', estado='$_POST[estado]' , imagen='$camarchi1' WHERE grupoinven='$_POST[grupoinv]' AND codigo='$_POST[codigo]'";
-
+ 					$sqlr="UPDATE almarticulos SET nombre='$_POST[nombre]', codunspsc='$_POST[cuenta]', estado='$_POST[estado]' , imagen='$camarchi1' WHERE grupoinven='$grupoInventario' AND codigo='$_POST[codigo]'";
 					if (!mysqli_query($linkbd,$sqlr)){
 						echo"<script>despliegamodalm('visible','2',''Error no se almaceno');</script>";
 					}	
