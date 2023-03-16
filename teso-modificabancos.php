@@ -1,60 +1,58 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Tesoreria</title>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
-        <link href="css/css3.css" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/programas.js"></script>
-		<?php titlepag();?>
-    </head>
-	<style>
-	
-	</style>
-    <body>
-        <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-        <span id="todastablas2"></span>
-        <table>
-            <tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
-            <tr><?php menu_desplegable("teso");?></tr>
-        	<tr>
-          		<td colspan="3" class="cinta">
-				<a class="mgbt"><img src="imagenes/add2.png" /></a> 
-				<a class="mgbt"><img src="imagenes/guardad.png" style="width:24px;"/></a> 
-				<a class="mgbt"><img src="imagenes/buscad.png"/></a> 
-				<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
-        	</tr>
-        </table>
- 		<form name="form2" method="post" action="">
-    		<table class="inicio">
-      			<tr>
-        			<td class="titulos" colspan="2">.: Cambiar Banco </td>
-        			<td class="cerrar" style="width:7%;" ><a href="teso-principal.php">&nbsp;Cerrar</a></td>
-      			</tr>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
+		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
+	</head>
+	<body>
+		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+		<span id="todastablas2"></span>
+		<table>
+			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
+			<tr><?php menu_desplegable("teso");?></tr>
+			<tr>
+				<td colspan="3" class="cinta">
+					<img src="imagenes/add2.png" class="mgbt1">
+					<img src="imagenes/guardad.png"  class="mgbt1">
+					<img src="imagenes/buscad.png"  class="mgbt1">
+					<img src="imagenes/nv.png" title="Nueva Ventana"  onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt">
+				</td>
+			</tr>
+		</table>
+		<form name="form2" method="post" action="">
+			<table class="inicio">
+				<tr>
+					<td class="titulos" colspan="2">.: Cambiar Banco </td>
+					<td class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</td>
+				</tr>
+				<tr>
 					<td style="background-repeat:no-repeat; background-position:center;" class="saludo1">
 						<ol id="lista2">
-							<li onClick="location.href='teso-buscaegresobanco.php'" style="cursor:pointer;">Modificar Banco Egreso</li>
-							<li onClick="location.href='teso-buscaegresonominabanco.php'" style="cursor:pointer;">Modificar Banco Egreso Nomina</li>
-                            <li onClick="location.href='teso-buscarecibocajabanco.php'" style="cursor:pointer;">Modificar Banco Recibo Caja</li>
-							<li  style="cursor:pointer;">Modificar Banco Recaudo Transferencia</li>
-							<li  style="cursor:pointer;">Modificar Banco Ingresos Internos</li>							
-                                                  
-                        </ol>
+							<li class='mgbt3' onClick="location.href='teso-buscaegresobanco.php'">Modificar Banco Egreso</li>
+							<li class='mgbt3' onClick="location.href='teso-buscaegresonominabanco.php'">Modificar Banco Egreso Nomina</li>
+							<li class='mgbt3' onClick="location.href='teso-buscarecibocajabanco.php'">Modificar Banco Recibo Caja</li>
+							<li class='mgbt3' style="cursor:pointer;">Modificar Banco Recaudo Transferencia</li>
+							<li class='mgbt3'>Modificar Banco Ingresos Internos</li>							
+						</ol>
 					</td> 
-					
 				</tr>							
-    		</table>
+			</table>
 		</form>
 	</body>
 </html>

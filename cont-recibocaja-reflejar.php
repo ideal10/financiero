@@ -1750,18 +1750,15 @@
 	 					{echo"<script>despliegamodalm('visible','2','Ya Existe un Recibo de Caja para esta Liquidacion Predial');</script>";}
 			 			//***FIN DE LA VERIFICACION
 					}break;
-					case 2:  //********** INDUSTRIA Y COMERCIO
-					{
+					case 2:{  //********** INDUSTRIA Y COMERCIO
 						$valorcuentabanco=0;
-						$sqlr="SELECT tmindustria,desindustria,desavisos,desbomberil,intindustria,intavisos,intbomberil FROM tesoparametros";
+						$sqlr="SELECT tmindustria, desindustria, desavisos, desbomberil, intindustria, intavisos, intbomberil FROM tesoparametros";
 						$res=mysqli_query($linkbd,$sqlr);
-						while ($row =mysqli_fetch_row($res))
-						{
+						while ($row =mysqli_fetch_row($res)){
 							$descunidos="$row[1]$row[2]$row[3]";
 							$intecunidos="$row[4]$row[5]$row[6]";
 						}
-						if(strpos($_POST['fecha'],"-")===false)
-						{
+						if(strpos($_POST['fecha'],"-")===false){
 							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 							$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
 						}

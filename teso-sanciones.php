@@ -111,8 +111,7 @@
 						<input name="nombre" type="text" value="<?php echo $_POST['nombre']?>"  onKeyUp="return tabular(event,this)" style="width:100%;">       
 					</td>
 					<td style="width:6%;" class="tamano01">Porcentaje:</td>
-					<td >
-						<input id="valor" name="valor" type="text" value="<?php echo $_POST['valor']?>" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width:25%;"> %</td>
+					<td><input id="valor" name="valor" type="text" value="<?php echo $_POST['valor']?>" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" style="width:25%;"> %</td>
 				</tr> 
 			</table>
 			<input type="hidden" name="oculto" id="oculto" value="1">
