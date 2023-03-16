@@ -167,33 +167,35 @@ EOD;
 	$pdf->SetFont('helvetica','B',10);
 	$pdf->SetY($y);
     $pdf->Cell(0.1);
-   	$pdf->Cell(70,5,'Nombre',0,0,'C',1);
+   	$pdf->Cell(70,5,'Banco',0,0,'C',1);
 	$pdf->SetY($y);
     $pdf->Cell(50);
-   	$pdf->Cell(55,5,'No Documento',0,0,'C',1);	
+   	$pdf->Cell(55,5,'No de cuenta',0,0,'C',1);	
 	$pdf->SetY($y);
     $pdf->Cell(105);
-   	$pdf->Cell(30,5,'Tipo documento',0,0,'C',1);	
+   	$pdf->Cell(30,5,'',0,0,'C',1);	
 	$pdf->SetY($y);
     $pdf->Cell(135);
-   	$pdf->Cell(30,5,'Base',0,0,'C',1);	
+   	$pdf->Cell(30,5,'',0,0,'C',1);	
 	$pdf->SetY($y);
 	$pdf->Cell(158);
 	$pdf->Cell(41,5,'Valor',0,0,'C',1);
 	$pdf->SetFont('helvetica','',8);
 	$cont=0;
-	$pdf->ln(5); 
+	$pdf->ln(5);
+
 	for($x=0;$x<count($_POST['mnbancos']);$x++)
 	{
 		if ($con%2==0) {$pdf->SetFillColor(255,255,255);}
 		else  {$pdf->SetFillColor(245,245,245);}
-		$pdf->Cell(70,4,'','',0,'L',1);
-		$pdf->Cell(40,4,''.$_POST['mnbancos'][$x],'',0,'L',1);
-		$pdf->Cell(32,4,''.$_POST['mctanbancos'][$x],'',0,'L',1);
+		$pdf->Cell(70,4,''.$_POST['mnbancos'][$x],'',0,'L',1);
+		$pdf->Cell(40,4,''.$_POST['mctanbancos'][$x],'',0,'L',1);
+		$pdf->Cell(32,4,'','',0,'L',1);
 		$pdf->Cell(30,4,'','',0,'L',1);
 		$pdf->Cell(17,4,'$'.$_POST['mddesvalores'][$x],'',1,'R',1);
 		$con=$con+1;
 	}
+
 	$pdf->ln(8);
 	$linkbd=conectar_v7();
 	$sqlr="select *from configbasica where estado='S'";
