@@ -89,6 +89,7 @@
 								<img src="imagenes/busca.png" v-on:click="location.href='ccp-buscarAdicion.php'" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
                                 <img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt">
+								<img src="imagenes/excel.png" title="Excel" class="mgbt" v-on:click="excel">
 							</td>
 						</tr>
 					</table>

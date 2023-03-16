@@ -89,6 +89,7 @@
 								<img src="imagenes/busca.png" v-on:click="location.href='ccp-buscarTraslados-vue.php'" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
                                 <img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt">
+								<img src="imagenes/excel.png" title="Excel" class="mgbt" v-on:click="excel">
 							</td>
 						</tr>
 					</table>
@@ -98,7 +99,7 @@
                     <div>
                         <table class="inicio grande">
                             <tr>
-                                <td class="titulos" colspan="9">.: Reducción Presupuestal</td>
+                                <td class="titulos" colspan="9">.: Traslado Presupuestal</td>
                             	<td class="cerrar" style="width:4%" onClick="location.href='ccp-principal.php'">Cerrar</td>
                             </tr>
 
