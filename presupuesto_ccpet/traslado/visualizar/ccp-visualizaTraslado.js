@@ -71,5 +71,17 @@ var app = new Vue({
             });
         },
 
+        excel: function() {
+
+            if (this.detalles != '') {
+
+                document.form2.action="ccp-excelTraslado.php";
+				document.form2.target="_BLANK";
+				document.form2.submit(); 
+            }
+            else {
+                Swal.fire("Faltan datos", "warning");
+            }
+        },
     }
 });
