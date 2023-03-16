@@ -101,7 +101,7 @@
 					mysqli_query($linkbd,$sqlr);
 					$sqlr="UPDATE humnominaretenemp SET estado = 'A' WHERE id_nom = '$id'";
 					mysqli_query($linkbd,$sqlr);
-					$sqlr="SELECT cajas,icbf,sena,esap,iti FROM admfiscales WHERE vigencia = '$vigenomina'";
+					$sqlr="SELECT cajas,icbf,sena,esap,iti FROM admfiscales WHERE vigencia =  (SELECT MAX(vigencia) FROM admfiscales)";
 					$resp = mysqli_query($linkbd,$sqlr);
 					while ($row = mysqli_fetch_row($resp))
 					{
@@ -417,7 +417,7 @@
 							$nomparafiscal = buscatercero($cajacomp);
 							$nitparafiscal = $cajacomp;
 							$valparafiscal = $row[11];
-							//Cuenta debito Caja de compensaci�n familiar
+							//Cuenta debito Caja de compensación familiar
 							$ctacont = cuentascontablesccpet::cuentadebito_tipomovccpet($parafiscal, $row[21], $row[18], $fechaf, 1, 'N/A', $id, $row[19]);
 							$nresul = buscacuenta($ctacont);
 							$listacuentas[] = $ctacont;
