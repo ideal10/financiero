@@ -87,7 +87,7 @@
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
-					<img src="imagenes/add.png" title="Nuevo"  onClick="location.href='teso-importaciiu.php'" class="mgbt">
+					<img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-importaciiu.php'" class="mgbt">
 					<img src="imagenes/guarda.png" title="Guardar" onClick="guardar();" class="mgbt">
 					<img src="imagenes/busca.png" title="Buscar" onClick="location.href='teso-buscaactividades.php'" class="mgbt">
 					<img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt">
@@ -107,7 +107,7 @@
 			?>
 			<table class="inicio ancho">
 				<tr>
-					<td class="titulos" colspan="7">.: Importar Codigos CIIU</td>
+					<td class="titulos" colspan="7">.: Importar Códigos CIIU</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</td>
 				</tr>   
 				<tr> 
@@ -144,17 +144,20 @@
 						$iter='saludo1a';
 						$iter2='saludo2';
 						echo "
-						<table class='inicio'>
-							<tr>
-								<td colspan='5' class='titulos'>.: Resultados Busqueda:</td>
-							</tr>
-							<tr>
-								<td width='5%' class='titulos2'>Linea</td>
-								<td width='5%' class='titulos2'>División</td>
-								<td width='5%' class='titulos2'>Grupo</td>
-								<td width='5%' class='titulos2'>Código</td>
-								<td class='titulos2'>Nombre</td>
-							</tr>";	
+						<table class='tablamv'>
+							<thead>
+								<tr>
+									<th class='titulosnew02'>.: Resultados Busqueda:</th>
+								</tr>
+								<tr>
+									<th class='titulosnew00' style='width:5%;'>Linea</th>
+									<th class='titulosnew00' style='width:5%;'>División</th>
+									<th class='titulosnew00' style='width:5%;'>Grupo</th>
+									<th class='titulosnew00' style='width:5%;'>Código</th>
+									<th class='titulosnew00' >Nombre</th>
+								</tr>
+							</thead>
+							<tbody>";	
 						while ($lineas < $_POST['lineaini'] && !feof($contenido)) {
 							
 							fgets($contenido);
@@ -165,10 +168,10 @@
 							$datos = explode(";",$buffer);
 							echo"
 								<tr class='$iter'>
-									<td>$lineas</td>
-									<td>".trim($datos[0])."</td>
-									<td>".trim($datos[1])."</td>
-									<td>".trim($datos[2])."</td>
+									<td  style='text-align:center; width:5%;'>$lineas</td>
+									<td  style='text-align:center; width:5%;'>".trim($datos[0])."</td>
+									<td  style='text-align:center; width:5%;'>".trim($datos[1])."</td>
+									<td  style='text-align:center; width:5%;'>".trim($datos[2])."</td>
 									<td>".trim($datos[3])."</td>
 								</tr>
 							";
@@ -177,7 +180,9 @@
 							$iter2=$aux;
 							$lineas++;
 						}
-						echo "</table>";
+						echo "
+							<tbody>
+						</table>";
 					}
 					if($_POST['oculto'] == '2'){
 						$fich = "./archivos/".$_POST['nomarch'];
@@ -190,17 +195,20 @@
 						$iter='saludo1a';
 						$iter2='saludo2';
 						echo "
-						<table class='inicio'>
-							<tr>
-								<td colspan='5' class='titulos'>.: Resultados Busqueda:</td>
-							</tr>
-							<tr>
-								<td width='5%' class='titulos2'>Linea</td>
-								<td width='5%' class='titulos2'>División</td>
-								<td width='5%' class='titulos2'>Grupo</td>
-								<td width='5%' class='titulos2'>Código</td>
-								<td class='titulos2'>Nombre</td>
-							</tr>";	
+						<table class='tablamv'>
+							<thead>
+								<tr>
+									<th class='titulosnew02'>.: Resultados Busqueda:</th>
+								</tr>
+								<tr>
+									<th class='titulosnew00' style='width:5%;'>Linea</th>
+									<th class='titulosnew00' style='width:5%;'>División</th>
+									<th class='titulosnew00' style='width:5%;'>Grupo</th>
+									<th class='titulosnew00' style='width:5%;'>Código</th>
+									<th class='titulosnew00' >Nombre</th>
+								</tr>
+							</thead>
+							<tbody>";	
 						while ($lineas < $_POST['lineaini'] && !feof($contenido)) {
 							
 							fgets($contenido);
@@ -211,10 +219,10 @@
 							$datos = explode(";",$buffer);
 							echo"
 								<tr class='$iter'>
-									<td>$lineas</td>
-									<td>".trim($datos[0])."</td>
-									<td>".trim($datos[1])."</td>
-									<td>".trim($datos[2])."</td>
+									<td style='text-align:center; width:5%;'>$lineas</td>
+									<td style='text-align:center; width:5%;'>".trim($datos[0])."</td>
+									<td style='text-align:center; width:5%;'>".trim($datos[1])."</td>
+									<td style='text-align:center; width:5%;'>".trim($datos[2])."</td>
 									<td>".trim($datos[3])."</td>
 								</tr>
 							";
@@ -258,7 +266,9 @@
 							$iter2=$aux;
 							$lineas++;
 						}
-						echo"
+						echo "
+							<tbody>
+						</table>
 						<script>
 							Swal.fire({
 								icon: 'success',

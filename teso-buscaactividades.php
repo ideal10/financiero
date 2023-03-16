@@ -185,7 +185,7 @@
 			<table  class="inicio ancho">
 				<tr >
 					<td class="titulos" colspan="3">:: Buscar Actividades </td>
-					<td style="width:7%" class="cerrar" ><a href="teso-principal.php">Cerrar</a></td>
+					<td class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
 					<td style="width:3.5cm" class="saludo1">:. C&oacute;digo o Nombre:</td>
