@@ -190,7 +190,7 @@
 		<script>
 			function pdf()
 			{
-				document.form2.action="pdfpagotercerosreporte.php";
+				document.form2.action="pdfpagotercerosreportefechas.php";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
 				document.form2.action="";
