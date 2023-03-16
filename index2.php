@@ -241,6 +241,13 @@
 									}
 								}
 							}break;
+							//******modificar el archivo del vinculo en opciones
+							case "8":{
+								if($nomtabla != '' && $nomcampo != ''){
+									$sql= "UPDATE opciones SET ruta_opcion = '$instruccion' WHERE nom_opcion = '$nomtabla' AND modulo = '$nomcampo'";
+									mysqli_query($linkbd,$sql);
+								}
+							}break;
 						}
 					}
 				}
