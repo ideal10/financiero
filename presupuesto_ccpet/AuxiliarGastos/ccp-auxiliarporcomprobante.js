@@ -157,6 +157,19 @@ const app = Vue.createApp({
         formatonumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
+
+        excel: function() {
+
+            if (this.detalles != '') {
+
+                document.form2.action="ccp-excelAuxiliarComprobante.php";
+				document.form2.target="_BLANK";
+				document.form2.submit(); 
+            }
+            else {
+                Swal.fire("Faltan datos", "warning");
+            }
+        },
     }
 })
 
