@@ -1,22 +1,23 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
 	require "conversor.php";
-	sesion();
-	$linkbd=conectar_v7();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	session_start();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	error_reporting(E_ALL);
-	ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
+	<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="ie=edge"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -201,10 +202,10 @@
 			</tr>
 		</table>
 		<?php
-			$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
-			$vigencia=$vigusu;
-			$sesion=$_SESSION['cedulausu'];
-			$_POST['vigencia']=$vigencia;
+			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+			$vigencia = $vigusu;
+			$sesion = $_SESSION['cedulausu'];
+			$_POST['vigencia'] = $vigencia;
 			$sqlr="SELECT valor_inicial,descripcion_valor FROM dominios WHERE nombre_dominio='INGRESOS_IDENTIFICAR'";
 			$res=mysqli_query($linkbd,$sqlr);
 			while ($row =mysqli_fetch_row($res)) 
@@ -632,7 +633,7 @@
 									while($rowi=mysqli_fetch_row($resi))
 									{
 										$porce=$rowi[5];
-										$vi=$_POST[dvalores][$x]*($porce/100);
+										$vi=$_POST['dvalores'][$x]*($porce/100);
 									}
 									echo "<table  class='inicio'><tr><td class='tamano01'><center>Se ha almacenado el Ingreso por Identificar con Exito <img src='imagenes/confirm.png'></center></td></tr></table>
 									<script>
@@ -655,7 +656,7 @@
 						$vigenciaReversion = $fecha[3];
 						$consec = $_POST['numIngreso'];
 						$sqlr = "UPDATE comrpobante_cab SET estado=0 WHERE numerotipo='$consec' AND tipo_comp='27'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito, total_credito,diferencia,estado) VALUES ($consec,27,'$fechaf', '".strtoupper($_POST['descripcion'])."',0,'".$_POST['totalc']."','".$_POST['totalc']."',0,'2')";
 						mysqli_query($linkbd,$sqlr);
 						for($x=0;$x<count($_POST['dcoding']);$x++)
@@ -673,15 +674,15 @@
 									$porce=$rowi[5];
 									if($rowc[6]=='N')
 									{
-										$valorcred=$_POST[dvalores][$x]*($porce/100);
+										$valorcred=$_POST['dvalores'][$x]*($porce/100);
 										$valordeb=0;
-										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) values ('27 $consec','".$rowc[4]."','".$_POST[tercero]."','".$_POST[cc]."','Reversion de Ingreso por Identificar ".strtoupper($_POST[dncoding][$x])."','',".$valorcred.",".$valordeb.",'1','".$_POST[vigencia]."','27','$consec')";
+										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) values ('27 $consec','".$rowc[4]."','".$_POST['tercero']."','".$_POST['cc']."','Reversion de Ingreso por Identificar ".strtoupper($_POST['dncoding'][$x])."','',".$valorcred.",".$valordeb.",'1','".$_POST['vigencia']."','27','$consec')";
 										mysqli_query($linkbd,$sqlr);
-										$valordeb=$_POST[dvalores][$x]*($porce/100);
+										$valordeb=$_POST['dvalores'][$x]*($porce/100);
 										$valorcred=0;
-										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) values ('27 $consec','".$_POST[banco]."','".$_POST[tercero]."','".$_POST[cc]."','Reversion de Ingreso por Identificar ".strtoupper($_POST[dncoding][$x])."','',".$valorcred.",".$valordeb.",'1','".$_POST[vigencia]."','27','$consec')";
+										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) values ('27 $consec','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['cc']."','Reversion de Ingreso por Identificar ".strtoupper($_POST['dncoding'][$x])."','',".$valorcred.",".$valordeb.",'1','".$_POST['vigencia']."','27','$consec')";
 										mysqli_query($linkbd,$sqlr);
-										$vi=$_POST[dvalores][$x]*($porce/100);
+										$vi=$_POST['dvalores'][$x]*($porce/100);
 									}
 
 								}
@@ -696,7 +697,7 @@
 						{
 							$sqlr = "UPDATE tesosinidentificar_det SET estado='R' WHERE id_recaudo='$consec'";
 							mysqli_query($linkbd,$sqlr);
-							$sqlr="insert into tesosinidentificar_det (id_recaudo,ingreso,valor,estado,tipo_mov) values($consec,'".$_POST[dcoding][$x]."',".$_POST[dvalores][$x].",'R','$_POST[tipomovimiento]')";
+							$sqlr="insert into tesosinidentificar_det (id_recaudo,ingreso,valor,estado,tipo_mov) values($consec,'".$_POST['dcoding'][$x]."',".$_POST['dvalores'][$x].",'R','$_POST[tipomovimiento]')";
 							if (!mysqli_query($linkbd,$sqlr))
 							{
 								echo "<table >
@@ -708,12 +709,12 @@
 							}
 							else
 							{
-								$sqlri="Select * from tesoingresos_det where codigo='".$_POST[dcoding][$x]."' and vigencia=$vigusu";
+								$sqlri="Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' and vigencia=$vigusu";
 								$resi=mysqli_query($linkbd,$sqlri);
 								while($rowi=mysqli_fetch_row($resi))
 								{
 									$porce=$rowi[5];
-									$vi=$_POST[dvalores][$x]*($porce/100);
+									$vi=$_POST['dvalores'][$x]*($porce/100);
 								}
 								echo "<table  class='inicio'><tr><td class='tamano01'><center>Se ha almacenado el Ingreso por Identificar con Exito <img src='imagenes/confirm.png'></center></td></tr></table>
 								<script>
