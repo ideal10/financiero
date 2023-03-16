@@ -182,7 +182,8 @@ EOD;
 	$pdf->Cell(41,5,'Valor',0,0,'C',1);
 	$pdf->SetFont('helvetica','',8);
 	$cont=0;
-	$pdf->ln(5); 
+	$pdf->ln(5);
+
 	for($x=0;$x<count($_POST['mnbancos']);$x++)
 	{
 		if ($con%2==0) {$pdf->SetFillColor(255,255,255);}
@@ -194,6 +195,7 @@ EOD;
 		$pdf->Cell(17,4,'$'.$_POST['mddesvalores'][$x],'',1,'R',1);
 		$con=$con+1;
 	}
+
 	$pdf->ln(8);
 	$linkbd=conectar_v7();
 	$sqlr="select *from configbasica where estado='S'";
