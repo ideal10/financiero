@@ -79,6 +79,7 @@ var app = new Vue({
 			this.loading = false;
 		},
 		buscarGastoBancario: async function(){
+			this.gastoBancario = '';
 			let fecha = document.getElementById('fc_1198971545').value;
 			let cc = this.centroCosto;
 			var formData = new FormData();
@@ -219,6 +220,7 @@ var app = new Vue({
 					(result) => {
 						if (result.isConfirmed){
 							this.activaGuardar();
+							this.dirigirNuevaVentana();
 						}
 						else if (result.isDenied){
 							Swal.fire({
@@ -256,8 +258,16 @@ var app = new Vue({
 			axios.post('vue/tesoreria/teso-notasbancarias_new.php?accion=guardar', formData)
 			.then();
 		},
-		cambioGB: function(cuentacon){
-			alert(cuentacon);
+		dirigirNuevaVentana:function(){
+			Swal.fire({
+				icon: 'success',
+				title: 'Se ha guardo con Exito la Nota bancaria',
+				confirmButtonText: 'Continuar',
+				confirmButtonColor: '#FF121A',
+				timer: 3000
+			}).then((response) => {
+				location.href = 'teso-notasbancarias_new.php';
+			});
 		},
 	},
 });
