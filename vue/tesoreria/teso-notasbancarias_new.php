@@ -81,14 +81,12 @@
 				}else{
 					$crit1='';
 				}
-				
 				$sql = "SELECT TB1.razonsocial, TB3.nombre, TB2.cuenta, TB2.ncuentaban, TB2.tipo, TB1.cedulanit 
 				FROM terceros AS TB1
 				INNER JOIN tesobancosctas AS TB2 ON TB2.tercero = TB1.cedulanit
 				INNER JOIN cuentasnicsp AS TB3 ON TB3.cuenta = TB2.cuenta
 				WHERE TB2.estado='S' $crit1 ORDER BY TB3.cuenta, TB1.cedulanit";
 				$res = mysqli_query($linkbd, $sql);
-				$row = mysqli_fetch_row($res);
 				while($row = mysqli_fetch_row($res)){
 					$datos = array();
 					array_push($datos, $row[0]);//razon social
@@ -159,7 +157,26 @@
 					mysqli_query($linkbd, $sql);
 				}
 				
-			}
+			}break;
+			case 'vNotas':{
+				$datosproceso = array();
+				$sql = "SELECT id_comp, fecha, concepto, estado FROM tesonotasbancarias_cab WHERE fecha BETWEEN '".$_POST['fecha1']."' AND '".$_POST['fecha2']."' ORDER BY id_comp DESC";
+				$res = mysqli_query($linkbd, $sql);
+				while($row = mysqli_fetch_row($res)){
+					$datos = array();
+					$sqldet = "SELECT SUM(valor) FROM tesonotasbancarias_det WHERE 	id_notabancab = ' $row[0]'";
+					$resdet = mysqli_query($linkbd, $sqldet);
+					$rowdet = mysqli_fetch_row($resdet);
+					$sutotal = $rowdet[0];
+					array_push($datos, $row[0]);//id notas
+					array_push($datos, $row[1]);//fecha
+					array_push($datos, $row[2]);//concepto
+					array_push($datos, $sutotal);//valor
+					array_push($datos, $row[3]);//estado
+					array_push($datosproceso, $datos);
+				}
+				$out['datosproceso'] = $datosproceso;
+			}break;
 		}
 	}
 	header("Content-type: application/json");

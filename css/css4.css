@@ -398,10 +398,10 @@
 	margin-bottom:1px;
 	margin-top:1px;
 	padding-right:1px;
-    border-radius: 2px;
+	border-radius: 2px;
 	box-shadow: 0 1px 2px #222;
-    -webkit-box-shadow: 0 0 5px #222;
-    -moz-box-shadow: 0 1px 2px #222;
+	-webkit-box-shadow: 0 0 5px #222;
+	-moz-box-shadow: 0 1px 2px #222;
 	width:99.8%;
 }
 .tablamv table, .tablamv td {
@@ -441,10 +441,10 @@
 	margin-bottom:0px;
 	margin-top:0px;
 	padding-right:0px;
-    border-radius: 2px;
+	border-radius: 2px;
 	box-shadow: 0 1px 2px #222;
-    -webkit-box-shadow: 0 0 5px #222;
-    -moz-box-shadow: 0 1px 2px #222;
+	-webkit-box-shadow: 0 0 5px #222;
+	-moz-box-shadow: 0 1px 2px #222;
 	width:99.8%;
 }
 .tablamv2 table, .tablamv2 td {
@@ -794,10 +794,10 @@
 	margin-bottom:1px;
 	margin-top:1px;
 	padding-right:1px;
-    border-radius: 2px;
+	border-radius: 2px;
 	box-shadow: 0 1px 2px #222;
-    -webkit-box-shadow: 0 0 5px #222;
-    -moz-box-shadow: 0 1px 2px #222;
+	-webkit-box-shadow: 0 0 5px #222;
+	-moz-box-shadow: 0 1px 2px #222;
 	/* width:99.8%; */
 }
 .tablamvR table, .tablamvR td {
@@ -835,4 +835,26 @@
 .clickComp{
 	cursor: pointer;
 	text-decoration: underline blue;
+}
+
+/*Luz parpadeo semaforos*/
+
+@keyframes parpadeo1 {
+	0% { opacity: 0.5; }
+	50% { opacity: 1; }
+	100% { opacity: 0.5; }
+}
+.luz_verde {
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	box-shadow: inset 0px -10px 20px rgba(0,255,0,0.5);
+	animation: parpadeo1 3s infinite;
+}
+.luz_roja {
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	box-shadow: inset 0px -10px 20px rgba(247, 3, 3, 0.808);
+	animation: parpadeo1 3s infinite;
 }
