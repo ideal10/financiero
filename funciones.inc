@@ -1559,7 +1559,7 @@
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);	
-		$sqlr = "select nombre from pptoseccion_presupuestal where id_seccion_presupuestal like '%$seccion%'";
+		$sqlr = "select nombre from pptoseccion_presupuestal where id_seccion_presupuestal = '$seccion'";
 		$res  =mysqli_query($linkbd,$sqlr);
 		while($r=mysqli_fetch_row($res)){
 			$valor2=$r[0];
