@@ -147,16 +147,24 @@
 				for($x=0;$x < count($listanotas);$x++){
 					$notaindividual = explode(",", $listanotas[$x]);
 					$gasto_ban = substr($notaindividual[7], 4);
+					$tipo_gasto = substr($notaindividual[7], 0, 1);
+					
 					$sql = "INSERT INTO  tesonotasbancarias_det (id_notabancab, docban, cc, ncuentaban, tercero, gastoban, valor, estado, 	tipo_mov) VALUES ('$idnota', '$notaindividual[2]', '$notaindividual[0]', '$notaindividual[3]', '$notaindividual[6]', '$gasto_ban', '$notaindividual[8]', 'S', '$tipomov')";
 					mysqli_query($linkbd, $sql);
 
-					$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('9 $idnota', '$notaindividual[5]', '$notaindividual[6]', '$notaindividual[0]', 'Nota bancaria $notaindividual[7]', '', '0', '$notaindividual[8]', '1', '$vigencia')";
+					if($tipo_gasto == 'G'){
+						$credito1 = $debito2 = 0;
+						$credito2 = $debito1 = $notaindividual[8];
+					}else{
+						$credito1 = $debito2 = $notaindividual[8];
+						$credito2 = $debito1 = 0;
+					}
+					$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('9 $idnota', '$notaindividual[5]', '$notaindividual[6]', '$notaindividual[0]', 'Nota bancaria $notaindividual[7]', '', '$credito1', '$debito1', '1', '$vigencia')";
 					mysqli_query($linkbd, $sql);
 
-					$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('9 $idnota', '$notaindividual[9]', '$notaindividual[6]', '$notaindividual[0]', 'Nota bancaria $notaindividual[7]', '', '$notaindividual[8]', '0', '1', '$vigencia')";
+					$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('9 $idnota', '$notaindividual[9]', '$notaindividual[6]', '$notaindividual[0]', 'Nota bancaria $notaindividual[7]', '', '$credito2', '$debito2', '1', '$vigencia')";
 					mysqli_query($linkbd, $sql);
 				}
-				
 			}break;
 			case 'vNotas':{
 				$datosproceso = array();
