@@ -15,7 +15,7 @@
 	<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="ie=edge"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>IDEAL 10 - Planeaci&oacute;n Estrat&eacute;gica</title>
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
