@@ -6,11 +6,10 @@
 	class MYPDF extends TCPDF 
 	{
 		public function Header() 
-		{	
+		{
 			if ($_POST['estadoc']=='R'){$this->Image('imagenes/anulado.jpg',30,15,150,80);}
 			$linkbd=conectar_v7();
 			$sqlr="select *from configbasica where estado='S'";
-			//echo $sqlr;
 			$res=mysqli_query($linkbd,$sqlr);
 			while($row=mysqli_fetch_row($res))
 			{
@@ -87,12 +86,11 @@
 			else{$varpagiw="";}
 			$this->SetFont('helvetica', 'I', 8);
 			$txt = <<<EOD
-$vardirec $vartelef
-$varemail $varpagiw
-EOD;
+			$vardirec $vartelef
+			$varemail $varpagiw
+			EOD;
 			$this->Write(0, $txt, '', 0, 'C', true, 0, false, false, 0);
 			$this->Cell(0, 10, 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
-			
 		}
 	}
 	$pdf = new MYPDF('P','mm','A4', true, 'iso-8859-1', false);
@@ -113,56 +111,41 @@ EOD;
 	}
 	$pdf->AddPage();
 	$pdf->SetFont('helvetica','B',12);
-	$pdf->SetY(46);   
+	$pdf->SetY(46);
 	$pdf->cell(125);
 	$pdf->cell(27,8,'NETO A PAGAR: ',0,0,'R');
 	$pdf->RoundedRect(161, 46 ,48 , 8, 2,'');
 	$pdf->cell(45,8,'$'.number_format($_POST['valorpagar'],2),0,'C');
 	$pdf->ln(10);
 	$meses=array('','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre');
-	$pdf->cell(0.2);
-	$pdf->SetFillColor(255,255,255);
-	$pdf->SetFont('helvetica','B',10);
-	$pdf->cell(25,5,'Tercero: ',0,0,'L',0);
-	$pdf->SetFont('helvetica','',10);	
-	$ntercero =  iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"],$_POST['ntercero']);
-	$pdf->cell(174,5,''.$ntercero,0,1,'L',0);
-	$pdf->cell(0.2);  
-	$pdf->SetFillColor(250,250,250);
-	$pdf->SetFont('helvetica','B',10);
-	$pdf->cell(25,5,'C.C. o NIT: ',0,0,'L',0);
-	$pdf->SetFont('helvetica','',10);
-	$pdf->cell(174,5,''.$_POST['tercero'],0,1,'L',0);
-	$pdf->SetFillColor(255,255,255);
+	
+	$pdf->cell(1);
+	$pdf->SetFillColor(230,230,230);
 	$pdf->SetFont('helvetica','B',10);
 	$pdf->cell(0.2);
-	$pdf->cell(35,5,'MES:',0,0,'L',1);
+	$pdf->cell(20,5,'Mes:',0,0,'L',1);
 	$pdf->SetFont('helvetica','',10);
-	$pdf->cell(40,5,''.$meses[$_POST['mes']],0,0,'L',1);
-	$pdf->SetFont('helvetica','B',10);
-	$pdf->cell(35,5,'',0,0,'L',1);
-	$pdf->SetFont('helvetica','',10);
-	$pdf->cell(40,5,'',0,1,'L',1);
-	$pdf->SetFillColor(250,250,250);
+	$pdf->cell(26,5,''.$meses[$_POST['mes']],0,0,'L',1);
+
 	$pdf->SetFont('helvetica','B',10);
 	$pdf->cell(0.2);
 	$pdf->cell(35,5,'Valor Pago:',0,0,'L',1);
 	$pdf->SetFont('helvetica','',10);
 	$pdf->cell(40,5,'$'.number_format($_POST['valorpagar'],2),0,0,'L',1);
 	$pdf->SetFont('helvetica','B',10);
-	$pdf->cell(25,5,'Neto a Pagar:',0,0,'L',1);
+	$pdf->cell(30,5,'Neto a Pagar:',0,0,'L',1);
 	$pdf->SetFont('helvetica','',10);
-	$pdf->cell(38,5,'$'.number_format($_POST['valorpagar'],2),0,1,'L',1);
-	$pdf->RoundedRect(10, 55 ,199 , 23, 2,'');
-	$pdf->ln(6);	
-	$y=$pdf->GetY();	
+	$pdf->cell(45.5,5,'$'.number_format($_POST['valorpagar'],2),0,1,'L',1);
+	$pdf->RoundedRect(10, 55 ,199 , 7, 2,'');
+	$pdf->ln(6);
+	$y=$pdf->GetY();
 	$pdf->SetY($y);
 	$pdf->SetFillColor(222,222,222);
 	$pdf->SetFont('helvetica','B',10);
     $pdf->Cell(0.1);
-    $pdf->Cell(199,5,'DETALLE',0,0,'C',1); 
- 	$pdf->ln(6); 
-	$y=$pdf->GetY();	
+    $pdf->Cell(199,5,'DETALLE',0,0,'C',1);
+ 	$pdf->ln(6);
+	$y=$pdf->GetY();
 	$pdf->SetFillColor(222,222,222);
 	$pdf->SetFont('helvetica','B',10);
 	$pdf->SetY($y);
@@ -170,19 +153,19 @@ EOD;
    	$pdf->Cell(70,5,'Nombre',0,0,'C',1);
 	$pdf->SetY($y);
     $pdf->Cell(50);
-   	$pdf->Cell(55,5,'No Documento',0,0,'C',1);	
+   	$pdf->Cell(55,5,'No Documento',0,0,'C',1);
 	$pdf->SetY($y);
     $pdf->Cell(105);
-   	$pdf->Cell(30,5,'Tipo documento',0,0,'C',1);	
+   	$pdf->Cell(30,5,'Tipo documento',0,0,'C',1);
 	$pdf->SetY($y);
     $pdf->Cell(135);
-   	$pdf->Cell(30,5,'Base',0,0,'C',1);	
+   	$pdf->Cell(30,5,'Base',0,0,'C',1);
 	$pdf->SetY($y);
 	$pdf->Cell(158);
 	$pdf->Cell(41,5,'Valor',0,0,'C',1);
 	$pdf->SetFont('helvetica','',8);
 	$cont=0;
-	$pdf->ln(5); 
+	$pdf->ln(5);
 	for($x=0;$x<count($_POST['mddescuentos']);$x++)
 	{
 		if ($con%2==0) {$pdf->SetFillColor(255,255,255);}
@@ -212,8 +195,6 @@ EOD;
 	$pdf->Cell(80,4,'ELABORO','',1,'C');
 	$pdf->SetFont('times','',10);
 	$pdf->cell(25);
-	$pdf->Cell(55,4,'',0,1,'L'); 
+	$pdf->Cell(55,4,'',0,1,'L');
 	$pdf->Output();
 ?> 
-
-
