@@ -45,6 +45,9 @@
                         parent.despliegamodal2("hidden");
                     }
                 }
+				else if (_table == 'cuentasBancarias') {
+					document.getElementById('ventana2').src="cuentasBancarias-ventana.php";
+				}
             }
 
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
@@ -181,6 +184,7 @@
 					document.form2.submit();
 				}
 			}
+			function validar(){document.form2.submit();}
 		</script>
 
 		<?php titlepag();?>
@@ -343,6 +347,39 @@
                         <input type="text" name="valorCuota" id="valorCuota" value="<?php echo @$_POST['valorCuota']?>" style="height:30px; width: 197px; text-align:center;" readonly>
                     </td>
                 </tr>
+
+				<tr>
+					<td class="tamano01">Recaudo en: </td>
+
+					<td>
+						<select  name="modoRecaudo" id="modoRecaudo" style="width:100%;height:30px;" onChange="validar()" class="centrarSelect">
+							<option class="aumentarTamaño" value="-1">:: SELECCIONE TIPO DE RECAUDO ::</option>
+							<option class="aumentarTamaño" value="caja" <?php if(@$_POST['modoRecaudo']=='caja') echo "SELECTED"; ?>>Caja</option>
+							<option class="aumentarTamaño" value="banco" <?php if(@$_POST['modoRecaudo']=='banco') echo "SELECTED"; ?>>Banco</option>
+						</select>
+					</td>
+
+					<?php
+						if (@$_POST['modoRecaudo'] == 'banco')
+						{
+					?>
+							<td class="saludo1">Cuenta Banco: </td> 
+
+							<td>
+								<input type="text" id="banco" name="banco" style="width:88%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="" value="<?php echo $_POST['banco']?>" onClick="document.getElementById('banco').focus();document.getElementById('banco').select();">
+
+								<input type="hidden" name="cuentaBancaria" id="cuentaBancaria" value="<?php echo $_POST['cuentaBancaria'] ?>">
+
+							<a title="Bancos" onClick="despliegamodal2('visible', 'cuentasBancarias');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
+							</td>
+
+							<td colspan="2">
+								<input type="text" name="nbanco" id="nbanco" style="width:100%;" value="<?php echo $_POST['nbanco']?>"  readonly>
+							</td>	
+					<?php
+						}
+					?>
+				</tr>
 			</table>
 
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
@@ -354,13 +391,19 @@
                     preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 					$fechaAcuerdo="$fecha[3]-$fecha[2]-$fecha[1]";
 
-					$sqlCuentaCaja = "SELECT cuentacaja FROM tesoparametros";
-                    $resCuentaCaja = mysqli_query($linkbd,$sqlCuentaCaja);
-                    $rowCuentaCaja = mysqli_fetch_row($resCuentaCaja);
+					if ($_POST['modoRecaudo'] == 'caja') {
 
-					$cuentaCaja = $rowCuentaCaja[0];
+						$sqlCuentaCaja = "SELECT cuentacaja FROM tesoparametros";
+						$resCuentaCaja = mysqli_query($linkbd,$sqlCuentaCaja);
+						$rowCuentaCaja = mysqli_fetch_row($resCuentaCaja);
+
+						$cuentaCaja = $rowCuentaCaja[0];
+					}
+					else if ($_POST['modoRecaudo'] == 'banco') {
+
+						$cuentaCaja = $_POST['cuentaBancaria'];
+					}
 					
-
 					//Cuenta puente para extinción
 					$concepto2 = concepto_cuentasn2('01','AP',10,'02',$fechaAcuerdo);
 					$cuentaPuente = $concepto2[0][0];
@@ -514,7 +557,7 @@
 
 									$vigencia = date('Y');
 
-									$sqlServicio = "SELECT concepto_contable,centro_costo FROM srvcostos_estandar WHERE id_servicio = '$rowConsultaTipoCobro[0]' AND id_estrato = '$rowCliente[1]' AND vigencia = '$vigencia'";
+									$sqlServicio = "SELECT concepto_contable,centro_costo FROM srvcostos_estandar WHERE id_servicio = '$rowConsultaTipoCobro[0]' AND id_estrato = '$rowCliente[1]'";
 									$resServicio = mysqli_query($linkbd,$sqlServicio);
 									$rowServicio = mysqli_fetch_row($resServicio);
 
