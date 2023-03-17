@@ -574,9 +574,9 @@
 									$res=mysqli_query($linkbd,$sqlr);
 									while ($row =mysqli_fetch_row($res)) 
 									{
-										$_POST['dcoding'][]=$row[0];
-										$_POST['dncoding'][] = buscaingreso($row[0]);			 		
-										$_POST['dvalores'][]=$row[1];
+										$_POST['dcoding'][] = $row[0];
+										$_POST['dncoding'][] = buscaingreso($row[0]);
+										$_POST['dvalores'][] = $row[1];
 									}
 									for ($x=0;$x<count($_POST['dcoding']);$x++)
 									{		 
