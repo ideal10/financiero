@@ -72,11 +72,11 @@
 				}
 				else 
 				{
-					if(modal = 'cuentasBancarias')
+					if(modal == 'cuentasBancarias')
                     {
                         document.getElementById('ventana2').src="cuentasBancarias-ventana.php";
                     }
-                    if(modal = 'clientes')
+                    if(modal == 'clientes')
                     {
                         document.getElementById('ventana2').src="serv-ventana-recaudoClientes.php";
                     }
@@ -371,7 +371,7 @@
 					<td>
 						<input type="text" id="banco" name="banco" style="width:88%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="" value="<?php echo $_POST['banco']?>" onClick="document.getElementById('banco').focus();document.getElementById('banco').select();">
 
-                        <input type="hidden" name="cuentaBancaria" id="cuentaBancaria" value="">
+                        <input type="hidden" name="cuentaBancaria" id="cuentaBancaria" value="<?php echo $_POST['cuentaBancaria'] ?>">
 
                     <a title="Bancos" onClick="despliegamodal2('visible', 'cuentasBancarias');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 					</td>
@@ -858,29 +858,28 @@
                                 $concepto = concepto_cuentasn2($rowServicio[0],'SS',10,$rowServicio[1],$fechaPago);
 
                                 for($z=0; $z<count($concepto); $z++)
-									{
-										if($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N')
-										{
-                                            //credito la cuenta credito va contra la caja o banco depende que elija la persona
-                                            if($_POST['modoRecaudo'] == 'caja')
-                                            {
-                                                $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$rowCuentaCaja[0]','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Cargo Fijo', '', '$cargoFijo', 0, '1', $fecha[3])";
-											    mysqli_query($linkbd,$sqlr);
-                                            }
-                                            elseif($_POST['modoRecaudo'] == 'banco')
-                                            {
-                                                $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$_POST[cuentaBancaria]','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Cargo Fijo', '', '$cargoFijo', 0, '1', $fecha[3])";
-											    mysqli_query($linkbd,$sqlr);
-                                            }
-										}
-										if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') 
-										{
-                                            //debito va con la cuenta que trae de la parametrización
-											$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Cargo Fijo', '', 0, '$cargoFijo', '1' ,'$fecha[3]')";
-											mysqli_query($linkbd,$sqlr);
-										}
-									}
-                                break;
+                                {
+                                    if($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N')
+                                    {
+                                        //credito la cuenta credito va contra la caja o banco depende que elija la persona
+                                        if($_POST['modoRecaudo'] == 'caja')
+                                        {
+                                            $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$rowCuentaCaja[0]','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Cargo Fijo', '', '$cargoFijo', 0, '1', $fecha[3])";
+                                            mysqli_query($linkbd,$sqlr);
+                                        }
+                                        elseif($_POST['modoRecaudo'] == 'banco')
+                                        {
+                                            $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$_POST[cuentaBancaria]','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Cargo Fijo', '', '$cargoFijo', 0, '1', $fecha[3])";                                            mysqli_query($linkbd,$sqlr);
+                                        }
+                                    }
+                                    if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') 
+                                    {
+                                        //debito va con la cuenta que trae de la parametrización
+                                        $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Cargo Fijo', '', 0, '$cargoFijo', '1' ,'$fecha[3]')";
+                                        mysqli_query($linkbd,$sqlr);
+                                    }
+                                }
+                            break;
                             
                             case 2: //comprobante det consumo basico
                                 $consumoBasico = $rowConsultaTipoCobro[2] + $saldoConsumoBasico;
@@ -893,12 +892,12 @@
                                 $resTerceros = mysqli_query($linkbd,$sqlTerceros);
                                 $rowTerceros = mysqli_fetch_row($resTerceros);
 
-                                $sqlServicio = "SELECT concepto_contable,centro_costo FROM srvcostos_estandar WHERE id_servicio = '$rowConsultaTipoCobro[0]' AND id_estrato = '$rowCliente[1]' AND vigencia = '$año'";
+                                $sqlServicio = "SELECT concepto_contable,centro_costo FROM srvcostos_estandar WHERE id_servicio = '$rowConsultaTipoCobro[0]' AND id_estrato = '$rowCliente[1]'";
                                 $resServicio = mysqli_query($linkbd,$sqlServicio);
                                 $rowServicio = mysqli_fetch_row($resServicio);
 
                                 $concepto = concepto_cuentasn2($rowServicio[0],'CB',10,$rowServicio[1],$fechaPago);
-
+                                var_dump($concepto);    
                                 for($z=0; $z<count($concepto); $z++)
                                 {
                                     if($concepto[$z][3] == 'S' AND $concepto[$z][2] == 'N')
