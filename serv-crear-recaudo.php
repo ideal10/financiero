@@ -329,7 +329,7 @@
 				
 			?>
             <div>
-                <table class="inicio ancho">
+                <table class="inicio">
                     <tr>
                         <td class="titulos" colspan="6">.: Recaudo Facturación</td>
                         <td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
@@ -337,7 +337,7 @@
                 </table>
 
                 <div class="subpantalla" style="height:30%; width:99.5%; float:left; overflow: hidden;">
-					<table class="inicio grande">
+					<table class="inicio">
                         <tr>
                             <td class="titulos" colspan="9">Datos Recaudo: </td>
                         </tr>
@@ -375,7 +375,7 @@
 
                             <td class="tamano01" style="width:10%;">Fecha:</td>
 							<td style="width:15%;">
-								<input type="text" name="fecha" id="fecha" value="<?php echo @ $_POST['fecha']?>" onchange="" maxlength="10" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" style="height:30px;text-align:center;width:90%;"/>
+								<input type="text" name="fecha" id="fecha" value="<?php echo @ $_POST['fecha']?>" onchange="" maxlength="10" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" style="height:30px;text-align:center;width:85%;"/>
 								
 								<a href="#" onClick="displayCalendarFor('fecha');" title="Calendario">
 									<img src="imagenes/calendario04.png" style="width:25px;">
@@ -399,7 +399,7 @@
                         <tr>
                             <td class="tamano01">Recaudo En:</td>
 							<td>
-								<select  name="modoRecaudo" id="modoRecaudo" style="width:100%;" onChange="actualizar()" class="centrarSelect">
+								<select  name="modoRecaudo" id="modoRecaudo" style="width:100%;" onChange="actualizar()" class="">
 									<option class="aumentarTamaño" value="-1">:: SELECCIONE TIPO DE RECAUDO ::</option>
 									<option class="aumentarTamaño" value="caja" <?php if(@$_POST['modoRecaudo']=='caja') echo "SELECTED"; ?>>Caja</option>
 									<option class="aumentarTamaño" value="banco" <?php if(@$_POST['modoRecaudo']=='banco') echo "SELECTED"; ?>>Banco</option>
@@ -569,98 +569,98 @@
 													$acuerdoPago = $rowDetallesFactura['credito'];
 													break;
 											}
+										}
 
-											if ($cargoFijo > 0) {
+										if ($cargoFijo > 0) {
 
-												$valorCF = $cargoFijo - $subsidioCF;
-							
-												$sql = "SELECT cargo_fijo_u, cc, nombre FROM srvservicios WHERE id = $rowServicios[id] ";
-												$res = mysqli_query($linkbd,$sql);
-												$row = mysqli_fetch_row($res);
-							
-												$concepto = concepto_cuentasn2($row[0],'SS',10,$row[1],$fecha);
-							
-												for ($i=0; $i < count($concepto); $i++) 
-												{ 
-													if($concepto[$i][2] == 'S')
-													{
-														$cuentaDebito = $concepto[$i][0];
-													}
+											$valorCF = $cargoFijo - $subsidioCF;
+						
+											$sql = "SELECT cargo_fijo_u, cc, nombre FROM srvservicios WHERE id = $rowServicios[id] ";
+											$res = mysqli_query($linkbd,$sql);
+											$row = mysqli_fetch_row($res);
+						
+											$concepto = concepto_cuentasn2($row[0],'SS',10,$row[1],$fecha);
+						
+											for ($i=0; $i < count($concepto); $i++) 
+											{ 
+												if($concepto[$i][2] == 'S')
+												{
+													$cuentaDebito = $concepto[$i][0];
 												}
-							
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$numeroCuenta', '$documento', '$row[1]', 'Pago completo del cargo fijo de $row[2] de la factura $numeroFactura', '', $valorCF, 0, '1', '$año')";
-												mysqli_query($linkbd,$sqlr);
-							
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$cuentaDebito', '$documento', '$row[1]', 'Pago completo del cargo fijo de $row[2] de la factura $numeroFactura', '', 0, $valorCF, '1', '$año')";
-												mysqli_query($linkbd,$sqlr);
 											}
+						
+											$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$numeroCuenta', '$documento', '$row[1]', 'Pago completo del cargo fijo de $row[2] de la factura $numeroFactura', '', $valorCF, 0, '1', '$año')";
+											mysqli_query($linkbd,$sqlr);
+						
+											$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$cuentaDebito', '$documento', '$row[1]', 'Pago completo del cargo fijo de $row[2] de la factura $numeroFactura', '', 0, $valorCF, '1', '$año')";
+											mysqli_query($linkbd,$sqlr);
+										}
 
-											if ($consumo > 0) {
+										if ($consumo > 0) {
 
-												$valorCS = $consumo - $subsidioCS;
-							
-												$sql = "SELECT consumo_u, cc, nombre FROM srvservicios WHERE id = $rowServicios[id] ";
-												$res = mysqli_query($linkbd,$sql);
-												$row = mysqli_fetch_row($res);
-							
-												$concepto = concepto_cuentasn2($row[0],'CL',10,$row[1],$fecha);
-							
-												for ($i=0; $i < count($concepto); $i++) 
-												{ 
-													if($concepto[$i][2] == 'S')
-													{
-														$cuentaDebito = $concepto[$i][0];
-													}
+											$valorCS = $consumo - $subsidioCS;
+						
+											$sql = "SELECT consumo_u, cc, nombre FROM srvservicios WHERE id = $rowServicios[id] ";
+											$res = mysqli_query($linkbd,$sql);
+											$row = mysqli_fetch_row($res);
+						
+											$concepto = concepto_cuentasn2($row[0],'CL',10,$row[1],$fecha);
+						
+											for ($i=0; $i < count($concepto); $i++) 
+											{ 
+												if($concepto[$i][2] == 'S')
+												{
+													$cuentaDebito = $concepto[$i][0];
 												}
-							
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$numeroCuenta', '$documento', '$row[1]', 'Pago completo del consumo de $row[2] de la factura $numeroFactura', '', $valorCS, 0, '1', '$año')";
-												mysqli_query($linkbd,$sqlr);
-							
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$cuentaDebito', '$documento', '$row[1]', 'Pago completo del consumo de $row[2] de la factura $numeroFactura', '', 0, $valorCS, '1', '$año')";
-												mysqli_query($linkbd,$sqlr);
 											}
+						
+											$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$numeroCuenta', '$documento', '$row[1]', 'Pago completo del consumo de $row[2] de la factura $numeroFactura', '', $valorCS, 0, '1', '$año')";
+											mysqli_query($linkbd,$sqlr);
+						
+											$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$cuentaDebito', '$documento', '$row[1]', 'Pago completo del consumo de $row[2] de la factura $numeroFactura', '', 0, $valorCS, '1', '$año')";
+											mysqli_query($linkbd,$sqlr);
+										}
 
-											if ($contribucion > 0) {
+										if ($contribucion > 0) {
 
-												$sqlServicio = "SELECT contribucion_u, cc, nombre FROM srvservicios WHERE id = $rowServicios[id] ";
-												$resServicio = mysqli_query($linkbd,$sqlServicio);
-												$rowServicio = mysqli_fetch_row($resServicio);
-							
-												$concepto = concepto_cuentasn2($rowServicio[0],'SC',10,$rowServicio[1],$fecha);
-							
-												for ($i=0; $i < count($concepto); $i++) 
-												{ 
-													if($concepto[$i][2] == 'S')
-													{
-														$cuentaDebito = $concepto[$i][0];
-													}
+											$sqlServicio = "SELECT contribucion_u, cc, nombre FROM srvservicios WHERE id = $rowServicios[id] ";
+											$resServicio = mysqli_query($linkbd,$sqlServicio);
+											$rowServicio = mysqli_fetch_row($resServicio);
+						
+											$concepto = concepto_cuentasn2($rowServicio[0],'SC',10,$rowServicio[1],$fecha);
+						
+											for ($i=0; $i < count($concepto); $i++) 
+											{ 
+												if($concepto[$i][2] == 'S')
+												{
+													$cuentaDebito = $concepto[$i][0];
 												}
-							
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$numeroCuenta', '$documento', '$row[1]', 'Pago completo de la contribucion de $row[2] de la factura $numeroFactura', '', $contribucion, 0, '1', '$año')";
-												mysqli_query($linkbd,$sqlr);
-							
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$cuentaDebito', '$documento', '$row[1]', 'Pago completo de la contribucion de $row[2] de la factura $numeroFactura', '', 0, $contribucion, '1', '$año')";
-												mysqli_query($linkbd,$sqlr);
 											}
+						
+											$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$numeroCuenta', '$documento', '$row[1]', 'Pago completo de la contribucion de $row[2] de la factura $numeroFactura', '', $contribucion, 0, '1', '$año')";
+											mysqli_query($linkbd,$sqlr);
+						
+											$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$cuentaDebito', '$documento', '$row[1]', 'Pago completo de la contribucion de $row[2] de la factura $numeroFactura', '', 0, $contribucion, '1', '$año')";
+											mysqli_query($linkbd,$sqlr);
+										}
 
-											if ($acuerdoPago > 0) {
+										if ($acuerdoPago > 0) {
 
-												$acuerdoPago = concepto_cuentasn2('01','AP',10,'02',$fecha);
-							
-												for ($i=0; $i < count($acuerdoPago); $i++) 
-												{ 
-													if($acuerdoPago[$i][2] == 'S')
-													{
-														$cuentaAcuerdoPago = $acuerdoPago[$i][0];
-													}
+											$acuerdoPago = concepto_cuentasn2('01','AP',10,'02',$fecha);
+						
+											for ($i=0; $i < count($acuerdoPago); $i++) 
+											{ 
+												if($acuerdoPago[$i][2] == 'S')
+												{
+													$cuentaAcuerdoPago = $acuerdoPago[$i][0];
 												}
-							
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$numeroCuenta', '$documento', '$row[1]', 'Pago completo del acuerdo de pago de $row[2] de la factura $numeroFactura', '', $acuerdoPago, 0, '1', '$año')";
-												mysqli_query($linkbd,$sqlr);
-							
-												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$cuentaDebito', '$documento', '$row[1]', 'Pago completo del acuerdo de pago de $row[2] de la factura $numeroFactura', '', 0, $acuerdoPago, '1', '$año')";
-												mysqli_query($linkbd,$sqlr);
 											}
+						
+											$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$numeroCuenta', '$documento', '$row[1]', 'Pago completo del acuerdo de pago de $row[2] de la factura $numeroFactura', '', $acuerdoPago, 0, '1', '$año')";
+											mysqli_query($linkbd,$sqlr);
+						
+											$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$cuentaDebito', '$documento', '$row[1]', 'Pago completo del acuerdo de pago de $row[2] de la factura $numeroFactura', '', 0, $acuerdoPago, '1', '$año')";
+											mysqli_query($linkbd,$sqlr);
 										}
 									}
 									else {
