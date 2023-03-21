@@ -85,7 +85,7 @@ var app = new Vue({
 				},
 			});
 		},
-		anularNota: async function(observacion,id){
+		anularNota: async function(id){
 			
 			this.loading = true;
 			var formData = new FormData();
@@ -120,6 +120,16 @@ var app = new Vue({
 				this.error = true
 			});
 			this.loading = false;
-		}
+		},
+		notaAnulada: function(id){
+			$descrip = "La nota bancaria N° " + id + " ya esta anulada";
+			Swal.fire({
+				icon: 'info',
+				title: $descrip,
+				confirmButtonText: 'Continuar',
+				confirmButtonColor: '#FF121A',
+				timer: 2500
+			});
+		},
 	},
 });
