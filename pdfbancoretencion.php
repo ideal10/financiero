@@ -166,8 +166,22 @@
 	$pdf->SetFont('helvetica','',8);
 	$cont=0;
 	$pdf->ln(5);
-	for($x=0;$x<count($_POST['mddescuentos']);$x++)
+
+	$retencion = $_POST['mdndescuentos'][0];	 
+	$acumulador = 0;
+	for($x=0;$x<count($_POST['mdndescuentos']);$x++)
 	{
+		if($retencion != $_POST['mdndescuentos'][$x]){
+			$pdf->SetFont('helvetica','B',10);
+			if ($con%2==0) {$pdf->SetFillColor(255,255,255);}
+			else  {$pdf->SetFillColor(245,245,245);}
+			$pdf->Cell(170,4,'Total de retencion '.$retencion,'',0,'L',1);
+			$pdf->Cell(29,4,'$'.number_format($acumulador,0),'',1,'R',1);
+			$con=$con+1;
+			$acumulador = 0;
+		}
+		
+		$pdf->SetFont('helvetica','',8);
 		if ($con%2==0) {$pdf->SetFillColor(255,255,255);}
 		else  {$pdf->SetFillColor(245,245,245);}
 		$pdf->Cell(40,4,''.$_POST['mddescuentos'][$x].' '.$_POST['mdndescuentos'][$x],'',0,'L',1);
@@ -176,6 +190,18 @@
 		$pdf->Cell(30,4,''.$_POST['mdctas'][$x],'',0,'C',1);
 		$pdf->Cell(29,4,'$'.$_POST['mddesvalores2'][$x],'',1,'R',1);
 		$con=$con+1;
+		$acumulador += round($_POST['mddesvalores'][$x],0);
+
+		if($x == count($_POST['mdndescuentos']) - 1){
+			$pdf->SetFont('helvetica','B',10);
+			if ($con%2==0) {$pdf->SetFillColor(255,255,255);}
+			else  {$pdf->SetFillColor(245,245,245);}
+			$pdf->Cell(170,4,'Total de retencion '.$retencion,'',0,'L',1);
+			$pdf->Cell(29,4,'$'.number_format($acumulador,0),'',1,'R',1);
+			$con=$con+1;
+			$acumulador = 0;
+		}
+		$retencion = $_POST['mdndescuentos'][$x];
 	}
 	$pdf->ln(8);
 	$linkbd=conectar_v7();

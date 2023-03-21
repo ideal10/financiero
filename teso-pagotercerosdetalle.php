@@ -499,7 +499,7 @@
 			 		}
 			 		?> 
 				</div>
-				<div class="subpantallac6" style="width:99.6%; height:165px; overflow-x:hidden;">
+				<div class="subpantallac6" style="width:99.6%; height:210px; overflow-x:hidden;">
        				<table class="inicio" style="overflow:scroll">
 						<tr>
 							<td class="titulos">Retenciones / Ingresos</td>
@@ -965,32 +965,52 @@
 							}
 							//********************************
 						}
-						// echo "<br>c...".count($_POST[mddescuentos]);		 
+						// echo "<br>c...".count($_POST[mddescuentos]);	
+						$retencion = $_POST['mdndescuentos'][0];	 
+						$acumulador = 0;
 						for ($x=0;$x<count($_POST['mddescuentos']);$x++)
 						{
-							// echo "<br>".count($_POST[mddescuentos]);	
-							$ncheck='check'.$x;	 
-							echo "<tr>
-								<td class='saludo2'>
-									<input name='mdndescuentos[]' value='".$_POST['mdndescuentos'][$x]."' type='text' style='width:100%' readonly>
-									<input name='mddescuentos[]' value='".$_POST['mddescuentos'][$x]."' type='hidden'>
-									<input name='mtdescuentos[]' value='".$_POST['mtdescuentos'][$x]."' type='hidden'>
-								</td>
-								<td class='saludo2'>
-									<input name='mnbancos[]' value='".$_POST['mnbancos'][$x]."' type='text' style='width:100%' readonly>
-								</td>
-								<td class='saludo2'> 
-									<input name='mctanbancos[]' value='".$_POST['mctanbancos'][$x]."' type='text' style='width:100%' readonly>
-								</td>
-								<td class='saludo2'>
-									<input name='mdctas[]' value='".$_POST['mdctas'][$x]."' type='text' style='width:100%' readonly>
-								</td>
-								<td class='saludo2'>
-									<input name='mddesvalores[]' value='".round($_POST['mddesvalores'][$x],0)."'  type='hidden'>
-									<input name='mddesvalores2[]' value='".number_format($_POST['mddesvalores2'][$x],0)."' type='text' style='width:100%' readonly>
-								</td>
-								<td><input type='checkbox' name='$ncheck' id='$ncheck' value='$x'></td>
-							</tr>";
+							// echo "<br>".count($_POST[mddescuentos]);
+							
+							if($retencion == $_POST['mdndescuentos'][$x]){
+								$ncheck='check'.$x;	 
+								echo "<tr>
+									<td class='saludo2'>
+										<input name='mdndescuentos[]' value='".$_POST['mdndescuentos'][$x]."' type='text' style='width:100%' readonly>
+										<input name='mddescuentos[]' value='".$_POST['mddescuentos'][$x]."' type='hidden'>
+										<input name='mtdescuentos[]' value='".$_POST['mtdescuentos'][$x]."' type='hidden'>
+									</td>
+									<td class='saludo2'>
+										<input name='mnbancos[]' value='".$_POST['mnbancos'][$x]."' type='text' style='width:100%' readonly>
+									</td>
+									<td class='saludo2'> 
+										<input name='mctanbancos[]' value='".$_POST['mctanbancos'][$x]."' type='text' style='width:100%' readonly>
+									</td>
+									<td class='saludo2'>
+										<input name='mdctas[]' value='".$_POST['mdctas'][$x]."' type='text' style='width:100%' readonly>
+									</td>
+									<td class='saludo2'>
+										<input name='mddesvalores[]' value='".round($_POST['mddesvalores'][$x],0)."'  type='hidden'>
+										<input name='mddesvalores2[]' value='".number_format($_POST['mddesvalores2'][$x],0)."' type='text' style='width:100%' readonly>
+									</td>
+									<td><input type='checkbox' name='$ncheck' id='$ncheck' value='$x'></td>
+								</tr>";
+								$acumulador += round($_POST['mddesvalores'][$x],0);
+							}else{
+								$ncheck='check'.$x;	 
+								echo "<tr style = 'background-color: #03fccf; font-size: 14px; padding: 4px 6px;'>
+										<td colspan = '4' >
+											Total de retencion ".$retencion."
+										</td>
+										<td>
+											".number_format(round($acumulador,0),0)."
+										</td>
+										<td></td>
+									</tr>";
+									$acumulador = 0;
+							}
+							
+							$retencion = $_POST['mdndescuentos'][$x];	
 						}		 
 						$resultado = convertir($totalpagar);
 						$_POST['letras']=$resultado." PESOS M/CTE";
