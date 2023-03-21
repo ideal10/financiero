@@ -108,9 +108,11 @@
 			{
 				var validacion01=document.getElementById('fc_1198971545').value;
 				var validacion02=document.getElementById('fc_1198971546').value;
-				if ((validacion01.trim()!='')&&(validacion02.trim()!=''))
+				var validacion03=document.getElementById('cuenta').value;
+				var validacion04=document.getElementById('cuenta2').value;
+				if ((validacion01.trim()!='')&&(validacion02.trim()!='') && validacion03 != '' && validacion04 != '')
 				{document.getElementById('oculto').value='3';document.form2.submit()}
-				else {despliegamodalm('visible','2',"Falta informaci�n para poder Generar Balance")}
+				else {despliegamodalm('visible','2',"Falta informacion para poder Generar Balance")}
 			}
 			function generarbal1()
 			{
@@ -250,7 +252,7 @@
 				$nresul=buscatercero($_POST['tercero']);
 				if($nresul!='')
 				{
-					echo "<script>document.getElementById('ntercero').value='$nresul'; document.getElementById('tercero').select();generarbal1();</script>";
+					echo "<script>document.getElementById('ntercero').value='$nresul'; generarbal1();</script>";
 				}
 				else
 				{
