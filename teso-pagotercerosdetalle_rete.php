@@ -305,71 +305,61 @@
        
 						<tr>
 							<td colspan="6" class="titulos">Declaracion Retenciones</td>
-							<td width="68" class="cerrar" >
+							<td width="5%" class="cerrar" >
 								<a href="teso-principal.php">Cerrar</a>
 							</td>
 						</tr>
 						<tr>
-							<td  class="saludo1">Fecha: </td>
-							<td>
-								<input name="fecha" type="text" value="<?php echo $_POST['fecha']?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onchange="" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY">   <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px"  align="absmiddle" border="0"></a>
+							<td class="saludo1" style="width:10%">Fecha: </td>
+							<td style="width:12%">
+								<input name="fecha" type="text" value="<?php echo $_POST['fecha']?>" style="width:100%; align-content: center;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" readonly>    
 							</td>
-							<td   class="saludo1">Vigencia: </td>
-							<td>
-								<input name="vigencia" type="text" value="<?php echo $_POST['vigencia']?>" maxlength="2" size="5" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly> 
-							</td>
-						</tr>
-						<tr>
-							<td class="saludo1">Mes:</td>
-							<td>
+							<td class="saludo1" style="width:15%">Mes/a&ntilde;o:</td>
+							<td style="width:20%">
 								<select name="mes" onChange="validar()">
 									<option value="">Seleccione ...</option>
-										<?php
-										for($x=1;$x<=12;$x++)
-										{
+									<?php
+									for($x=1;$x<=12;$x++)
+									{
 										?>
-											<option value="<?php  echo $x ?>" <?php if($_POST['mes']==$x) echo "  SELECTED"?>><?php echo $meses[$x] ?></option>
-											<?php       
-										}
-										?>  
+										<option value="<?php  echo $x ?>" <?php if($_POST['mes']==$x) echo "  SELECTED"?>><?php echo $meses[$x] ?></option>
+										<?php       
+									}
+									?>  
 								</select> 
 								<select name="vigencias" id="vigencias" 	onChange="validar()">
 									<option value="">Sel..</option>
-										<?php	
-										$sqlr="SELECT anio FROM admbloqueoanio WHERE bloqueado='N' ORDER BY anio DESC";
-										$res = mysqli_query($linkbd,$sqlr);
-										
-										while($row=mysqli_fetch_row($res))
+									<?php
+									$sqlr="SELECT anio FROM admbloqueoanio WHERE bloqueado='N' ORDER BY anio DESC";
+									$res = mysqli_query($linkbd,$sqlr);
+									
+									while($row=mysqli_fetch_row($res))
+									{
+										echo "<option  value=$row[0] ";
+										if($row[0]==$_POST['vigencias'])
 										{
-											echo "<option  value=$row[0] ";
-											if($row[0]==$_POST['vigencias'])
-											{
-												echo " SELECTED";
-											}
-											echo " >".$row[0]."</option>";
+											echo " SELECTED";
 										}
-										
-										?>
-								</select> 
-							</td>           
-							<td  class="saludo1">Tercero:</td>
-							<td>
-							<input id="tercero" type="text" name="tercero" size="10" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST['tercero']?>" ><a href="#" onClick="mypop=window.open('terceros-ventana.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>           <input name="ntercero" type="text" value="<?php echo $_POST['ntercero']?>" size="70" readonly><input type="hidden" value="0" name="bt">
-							</td>    
+										echo " >".$row[0]."</option>";
+									}
+									?>
+								</select>
+							</td>
+							<td></td>
 						</tr>
 						<tr>                
 							<td class="saludo1">Valor a Pagar:</td>
 							<td>
-								<input name="valorpagar" type="text" id="valorpagar" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['valorpagar']?>" size="20" readonly>
+								<input name="valorpagar" type="text" id="valorpagar" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['valorpagar']?>" style="width:100%" readonly>
 							</td>	
 							<td class="saludo1">Retenciones e Ingresos:</td>
-							<td colspan="1">
+							<td colspan="2">
 								<?php
 								$reten=array();
 								$nreten=array();
 								$rdestino=array();		
 								?>
-								<select name="retencion"  onChange="validar()" onKeyUp="return tabular(event,this)">
+								<select name="retencion" style="width:60%" onChange="validar()" onKeyUp="return tabular(event,this)">
 									<option value="">Seleccione ...</option>
 									<option value="t"  <?php if($_POST['retencion']=='t') echo "  SELECTED"?>>Todos</option>
 									<?php
@@ -958,29 +948,60 @@
 							}
 							// echo "<br>c...".count($_POST[mddescuentos]);		 
 							$iter="zebra1";
-							$iter2="zebra2";			
+							$iter2="zebra2";
+							$retencion = $_POST['mdndescuentos'][0];	 
+							$acumulador = 0;		
 							for ($x=0;$x<count($_POST['mddescuentos']);$x++)
 		 					{
 								// echo "<br>".count($_POST[mddescuentos]);		 
+								if($retencion != $_POST['mdndescuentos'][$x]){
+									$ncheck='check'.$x;	 
+									echo "<tr style = 'background-color: #03fccf; font-size: 14px; padding: 4px 6px;'>
+											<td colspan = '4' >
+												Total de retencion ".$retencion."
+											</td>
+											<td>
+												".number_format(round($acumulador,0),0)."
+											</td>
+											<td></td>
+										</tr>";
+										$acumulador = 0;
+								}
 								echo "
-								<tr class=$iter>
-									<td >
-										<input name='mdndescuentos[]' value='".$_POST['mdndescuentos'][$x]."' type='text' size='100' readonly>
-										<input name='mddescuentos[]' value='".$_POST['mddescuentos'][$x]."' type='hidden'>
-										<input name='mtdescuentos[]' value='".$_POST['mtdescuentos'][$x]."' type='hidden'>
-									</td>
-									<td ><input name='mnbancos[]' value='".$_POST['mnbancos'][$x]."' type='text' size='10' readonly></td>
-									
-									<td ><input name='mctanbancos[]' value='".$_POST['mctanbancos'][$x]."' type='text' size='35' readonly></td>
-									<td >
-										<input name='mdctas[]' value='".$_POST['mdctas'][$x]."' type='hidden' size='15' readonly class='inpnovisibles'>
-										<input name='mdctas2[]' value='".number_format($_POST['mdctas'][$x],0)."' type='text' size='15' readonly class='inpnovisibles'>
-									</td>
-									<td >
-										<input name='mddesvalores[]' value='".round($_POST['mddesvalores'][$x],0)."' type='hidden'>
-										<input name='mddesvalores2[]' value='".number_format($_POST['mddesvalores2'][$x],0)."' type='text' size='15' readonly>
-									</td>
-								</tr>";
+									<tr class=$iter>
+										<td >
+											<input name='mdndescuentos[]' value='".$_POST['mdndescuentos'][$x]."' type='text' size='100' readonly>
+											<input name='mddescuentos[]' value='".$_POST['mddescuentos'][$x]."' type='hidden'>
+											<input name='mtdescuentos[]' value='".$_POST['mtdescuentos'][$x]."' type='hidden'>
+										</td>
+										<td ><input name='mnbancos[]' value='".$_POST['mnbancos'][$x]."' type='text' size='10' readonly></td>
+										
+										<td ><input name='mctanbancos[]' value='".$_POST['mctanbancos'][$x]."' type='text' size='35' readonly></td>
+										<td >
+											<input name='mdctas[]' value='".$_POST['mdctas'][$x]."' type='hidden' size='15' readonly class='inpnovisibles'>
+											<input name='mdctas2[]' value='".number_format($_POST['mdctas'][$x],0)."' type='text' size='15' readonly class='inpnovisibles'>
+										</td>
+										<td >
+											<input name='mddesvalores[]' value='".round($_POST['mddesvalores'][$x],0)."' type='hidden'>
+											<input name='mddesvalores2[]' value='".number_format($_POST['mddesvalores2'][$x],0)."' type='text' size='15' readonly>
+										</td>
+									</tr>";
+
+								$acumulador += round($_POST['mddesvalores'][$x],0);
+								if($x == count($_POST['mdndescuentos']) - 1){
+									$ncheck='check'.$x;	 
+									echo "<tr style = 'background-color: #03fccf; font-size: 14px; padding: 4px 6px;'>
+											<td colspan = '4' >
+												Total de retencion ".$retencion."
+											</td>
+											<td>
+												".number_format(round($acumulador,0),0)."
+											</td>
+											<td></td>
+										</tr>";
+										$acumulador = 0;
+								}
+								$retencion = $_POST['mdndescuentos'][$x];
 								$aux=$iter;
 								$iter=$iter2;
 								$iter2=$aux;

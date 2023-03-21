@@ -450,7 +450,7 @@
 						$totaldes=0;
 						//echo "v:".$_POST[valor];
 						for ($x=0;$x<count($_POST['ddescuentos']);$x++)
-		 				{		 
+		 				{
 							 echo "<tr>
 								<td class='saludo2'>
 									<input name='dndescuentos[]' value='".$_POST['dndescuentos'][$x]."' type='text' size='100' readonly>
@@ -1010,7 +1010,7 @@
 									$acumulador = 0;
 							}
 							
-							$retencion = $_POST['mdndescuentos'][$x];	
+							$retencion = $_POST['mdndescuentos'][$x];
 						}		 
 						$resultado = convertir($totalpagar);
 						$_POST['letras']=$resultado." PESOS M/CTE";
