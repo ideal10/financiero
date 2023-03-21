@@ -56,5 +56,70 @@ var app = new Vue({
 		formatonumero: function(valor){
 			return new Intl.NumberFormat("es-CO", {style: "currency", currency: "COP"}).format(valor);
 		},
+		validaAnular: function(id){
+			Swal.fire({
+				title: 'ANULAR CDP:',
+				input: 'text',
+				inputLabel: '¿por que desea anular la nota bancaria?',
+				width: 500,
+				inputAttributes: {
+					autocapitalize: 'off',
+					step: 'any'
+				},
+				showCancelButton: true,
+				confirmButtonColor: '#01CC42',
+				cancelButtonColor: '#FF121A',
+				confirmButtonText: 'Aceptar',
+				cancelButtonText: 'Cancelar',
+				showLoaderOnConfirm: true,
+				preConfirm: (observacion) => {
+					let digitos = observacion.length;
+					if(digitos > 10){
+						this.anularNota(observacion,id);
+					}else {
+						Swal.showValidationMessage(
+						`La descripción debe contener por lo menos 10 caracteres`
+						)
+					}
+					
+				},
+			});
+		},
+		anularNota: async function(observacion,id){
+			
+			this.loading = true;
+			var formData = new FormData();
+			formData.append('id_nota', id);
+			formData.append('observacion', observacion);
+			await axios.post('vue/tesoreria/teso-notasbancarias_new.php?accion=anulaN',formData)
+			.then(
+				(response)=>{
+					let valproceso = response.data.datosproceso;
+					if(valproceso == '1'){
+						Swal.fire({
+							icon: 'success',
+							title: 'Se Anulo la nota bancaria N° '.id,
+							confirmButtonText: 'Continuar',
+							confirmButtonColor: '#FF121A',
+							timer: 3000
+						});
+						this.validarBusqueda();
+					}else{
+						Swal.fire({
+							icon: 'error',
+							title: 'Error!',
+							text: 'No se anulo la nota bancaria',
+							confirmButtonText: 'Continuar',
+							confirmButtonColor: '#FF121A',
+							timer: 2500
+						});
+					}
+					
+				}
+			).catch((error) => {
+				this.error = true
+			});
+			this.loading = false;
+		}
 	},
 });

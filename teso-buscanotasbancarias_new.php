@@ -65,23 +65,20 @@
 					</tbody>
 					<thead>
 						<tr>
-							<th class='titulos' style="width:10%; font: 120% sans-serif; border-radius: 5px 0 0 0;">No Nota Bancaria</th>
-							<th class='titulos' style="width:10%; font: 120% sans-serif;">Fecha Costo</th>
-							<th class='titulos' style="width:47%; font: 120% sans-serif;">Concepto Nota Bancaria</th>
-							<th class='titulos' style="width:15%; font: 120% sans-serif;">Valor</th>
-							<th class='titulos' style="width:10%; font: 110% sans-serif; ">Anular</th>
-							<th class='titulos' style="font: 120% sans-serif; border-radius: 0 5px 0 0;">Estado Banco</th>
-
+							<th class='titulos' style="width:10%; font: 130% sans-serif; border-radius: 5px 0 0 0;">No Nota Bancaria</th>
+							<th class='titulos' style="width:10%; font: 130% sans-serif;">Fecha Costo</th>
+							<th class='titulos' style="width:57%; font: 130% sans-serif;">Concepto Nota Bancaria</th>
+							<th class='titulos' style="width:15%; font: 130% sans-serif;">Valor</th>
+							<th class='titulos' style="font: 110% sans-serif; ">Anular</th>
 						</tr>
 					</thead>
 					<tbody>
 						<tr v-for="(vcNotas,index) in selectNotas" v-on:click="cargaInfoNotas( vcCuentas[5])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style="text-rendering: optimizeLegibility; cursor: pointer !important;" >
 							<td style="width:10%; font: 110% sans-serif; padding-left:10px; text-align:center;">{{ vcNotas[0] }}</td>
 							<td style="width:10%; font: 110% sans-serif; padding-left:10px; text-align:center;">{{ vcNotas[1] }}</td>
-							<td style="width:47%;font: 110% sans-serif; padding-left:10px">{{ vcNotas[2] }}</td>
+							<td style="width:58%; font: 110% sans-serif; padding-left:10px">{{ vcNotas[2] }}</td>
 							<td style="width:15%; font: 110% sans-serif; padding-left:10px; text-align:right;">{{ formatonumero(vcNotas[3]) }}</td>
-							<td style="width:13%; font: 110% sans-serif; padding-left:10px; text-align:center;"><img v-bind:src="vcNotas[4] == 'S' ? 'imagenes/borrar01.png' : 'imagenes/borrar02.png'" v-bind:class="vcNotas[4] == 'S' ? 'mgbt' : 'mgbt1'" /></td>
-							<td style="font: 110% sans-serif; padding-left:10px; text-align:center;"><div v-bind:class="vcNotas[4] == 'S' ? 'luz_verde' : 'luz_roja'" style="background: linear-gradient(to bottom, transparent, green);" v-bind:title="vcNotas[4] == 'S' ? 'Nota Activa' : 'Nota Anulada'"></div></td>
+							<td style="font: 110% sans-serif; padding-left:10px; text-align:center;"><img v-bind:src="vcNotas[4] == 'S' ? 'imagenes/garbage2.png' : 'imagenes/garbage1.png'" v-bind:class="vcNotas[4] == 'S' ? 'mgbt' : 'mgbt1'" v-bind:title="vcNotas[4] == 'S' ? 'Nota Activa' : 'Nota Anulada'" v-on:click="vcNotas[4] == 'S' ? validaAnular(vcNotas[0]) : ''"/></td>
 						</tr>
 					</tbody>
 				</table>

@@ -185,6 +185,19 @@
 				}
 				$out['datosproceso'] = $datosproceso;
 			}break;
+			case 'anulaN':{
+				$fecha_actual = date('Y-m-d');
+				$user = $_SESSION['nickusu'];
+				$sql = "UPDATE tesonotasbancarias_cab SET estado = 'N' WHERE id_comp = '".$_POST['id_nota']."'";
+				if(!mysqli_query($linkbd, $sql)){
+					$valida = 0;
+				}else{
+					$sql2 = "INSERT INTO tesonotasbancarias_anu (id_comp, fecha, detalle, usuario, estado) VALUES ('".$_POST['id_nota']."', '$fecha_actual', '".$_POST['observacion']."', '$user', 'S')";
+					mysqli_query($linkbd, $sql2);
+					$valida = 1;
+				}
+				$out['datosproceso'] = $valida;
+			}break;
 		}
 	}
 	header("Content-type: application/json");

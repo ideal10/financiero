@@ -258,7 +258,7 @@ var app = new Vue({
 			axios.post('vue/tesoreria/teso-notasbancarias_new.php?accion=guardar', formData)
 			.then();
 		},
-		dirigirNuevaVentana:function(){
+		dirigirNuevaVentana: function(){
 			Swal.fire({
 				icon: 'success',
 				title: 'Se ha guardo con Exito la Nota bancaria',

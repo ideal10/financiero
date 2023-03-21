@@ -1,6 +1,6 @@
 
 <?php
-    header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 
 	require 'comun.inc';
@@ -11,7 +11,7 @@
 	$linkbd -> set_charset("utf8");
 
 	session_start();
-    date_default_timezone_set("America/Bogota");
+	date_default_timezone_set("America/Bogota");
 
 ?>
 <!DOCTYPE >
@@ -127,7 +127,7 @@
 							procesoanular(observacion);
 						}else {
 							Swal.showValidationMessage(
-                            `La descripción debe contener por lo menos 10 caracteres`
+							`La descripción debe contener por lo menos 10 caracteres`
 							)
 						}
 						
