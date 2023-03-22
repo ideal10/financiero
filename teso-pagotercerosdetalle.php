@@ -8,212 +8,199 @@
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE >
+<!DOCTYPE>
 <html lang="es">
-	<head>
-		<meta charset="utf-8"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
-		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Tesoreria</title>
-		<link href="favicon.ico" rel="shortcut icon"/>
-		<script>
-			//************* ver reporte *************
-			//***************************************
-			function verep(idfac)
-			{
-				document.form1.oculto.value=idfac;
-				document.form1.submit();
-			}
-			//************* genera reporte ************
-			//***************************************
-			function genrep(idfac)
-			{
-				document.form2.oculto.value=idfac;
-				document.form2.submit();
-			}
-			function generar()
-			{
-				document.form2.oculto.value='1';
-				document.form2.submit();
-			}
-			function validar()
-			{
-				document.form2.submit();
-			}
-			function buscarp(e)
-			{
-				if (document.form2.rp.value!="")
-				{
-					document.form2.brp.value='1';
-					document.form2.submit();
-				}
-			}
-			function agregardetalle()
-			{
-				if(document.form2.numero.value!="" &&  document.form2.valor.value>0 &&  document.form2.banco.value!=""  )
-				{ 
-					document.form2.agregadet.value=1;
-					//document.form2.chacuerdo.value=2;
-					document.form2.submit();
-				}
-				else
-				{
-					alert("Falta informacion para poder Agregar");
-				}
-			}
-			function agregardetalled()
-			{
-				if(document.form2.retencion.value!="" &&  document.form2.vporcentaje.value!=""  )
-				{ 
-					document.form2.agregadetdes.value=1;
-					//document.form2.chacuerdo.value=2;
-					document.form2.submit();
-				}
-				else {
-				alert("Falta informacion para poder Agregar");
-				}
-			}
-			function eliminar(variable)
-			{
-				document.form2.elimina.value=variable;
-				//eli=document.getElementById(elimina);
-				vvend=document.getElementById('elimina');
-				//eli.value=elimina;
-				vvend.value=variable;
-				document.form2.submit();
-			}
-			function eliminard(variable)
-			{
-				document.form2.eliminad.value=variable;
-				//eli=document.getElementById(elimina);
-				vvend=document.getElementById('eliminad');
-				//eli.value=elimina;
-				vvend.value=variable;
-				document.form2.submit();
-			}
-			//************* genera reporte ************
-			//***************************************
-			function guardar()
-			{
-				if (document.form2.fecha.value!='')
-				{
-					if (confirm("Esta Seguro de Guardar"))
-					{
-						document.form2.oculto.value=2;
-						document.form2.submit();
-					}
-				}
-				else{
-					alert('Faltan datos para completar el registro');
-					document.form2.fecha.focus();
-					document.form2.fecha.select();
-				}
-			}
-			function calcularpago()
-			{
-				//alert("dddadadad");
-				valorp=document.form2.valor.value;
-				descuentos=document.form2.totaldes.value;
-				valorc=valorp-descuentos;
-				document.form2.valorcheque.value=valorc;
-				document.form2.valoregreso.value=valorp;
-				document.form2.valorretencion.value=descuentos;
-			}
-			function agregardetalled()
-			{
-				if(document.form2.retencion.value!="" )
-				{
-					var tipoRetencion = document.form2.tipoRetencion.value;
-					if(tipoRetencion == 'C')
-					{
-						var tipoRete = document.form2.tiporet.value;
-						if(tipoRete != '')
-						{
-							document.form2.agregadetdes.value=1;
-							//document.form2.chacuerdo.value=2;
-							document.form2.submit();
-						}
-						else
-						{
-							alert("Falta seleccionar el tipo de retencion");
-						}
-					}
-					else
-					{
-						document.form2.agregadetdes.value=1;
-						//document.form2.chacuerdo.value=2;
-						document.form2.submit();
-					}
-				}
-				else
-				{
-					alert("Seleccione una retencion");
-				}
-			}
-			function eliminard(variable)
-			{
-				if (confirm("Esta Seguro de Eliminar"))
-				{
-					document.form2.eliminad.value=variable;
-					//eli=document.getElementById(elimina);
-					vvend=document.getElementById('eliminad');
-					//eli.value=elimina;
-					vvend.value=variable;
-					document.form2.submit();
-				}
-			}
-			function pdf()
-			{
-				document.form2.action="pdfbancoretencion.php";
-				document.form2.target="_BLANK";
-				document.form2.submit(); 
-				document.form2.action="";
-				document.form2.target="";
-			}
-			function buscater(e)
-			{
-				if (document.form2.tercero.value!="")
-				{
-					document.form2.bt.value='1';
-					document.form2.submit();
-				}
-			}
-			function excell()
-			{
-				document.form2.action="teso-pagotercerosdetalleexcel.php";
-				document.form2.target="_BLANK";
-				document.form2.submit(); 
-				document.form2.action="";
-				document.form2.target="";
-			}
-		</script>
-		<script src="css/calendario.js"></script>
-		<script src="css/programas.js"></script>
-		<link href="css/css2.css" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css" rel="stylesheet" type="text/css" />
-		<link href="css/tabs.css" rel="stylesheet" type="text/css" />
-	</head>
-	<body>
-		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-		<span id="todastablas2"></span>
-		<table>
-			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("teso");?></tr>
-			<tr>
-				<td colspan="3" class="cinta">
-					<a href="teso-pagotercerosdetalle.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-					<a href="#" class="mgbt" onClick="guardar()"><img src="imagenes/guarda.png"/></a>
-					<a class="mgbt"><img src="imagenes/buscad.png"  alt="Buscar" border="0" /></a>
-					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a href="#" class="mgbt" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a> 
-					<a href="#" class="mgbt" onClick="pdf()"><img src="imagenes/print.png"  title="PDF" /></a> 
-					<a href="#" class="mgbt" onClick="excell()"><img src="imagenes/excel.png"  title="Excel"></a> 
-					<a href="teso-reportesparatrasladar.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
-				</td>
-			</tr>		  
-		</table>
-			<tr><td colspan="3" class="tablaprin" align="center"> 
-			<?php
+
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
+    <meta name="viewport" content="user-scalable=no">
+    <title>:: IDEAL 10 - Tesoreria</title>
+    <link href="favicon.ico" rel="shortcut icon" />
+    <script>
+    //************* ver reporte *************
+    //***************************************
+    function verep(idfac) {
+        document.form1.oculto.value = idfac;
+        document.form1.submit();
+    }
+    //************* genera reporte ************
+    //***************************************
+    function genrep(idfac) {
+        document.form2.oculto.value = idfac;
+        document.form2.submit();
+    }
+
+    function generar() {
+        document.form2.oculto.value = '1';
+        document.form2.submit();
+    }
+
+    function validar() {
+        document.form2.submit();
+    }
+
+    function buscarp(e) {
+        if (document.form2.rp.value != "") {
+            document.form2.brp.value = '1';
+            document.form2.submit();
+        }
+    }
+
+    function agregardetalle() {
+        if (document.form2.numero.value != "" && document.form2.valor.value > 0 && document.form2.banco.value != "") {
+            document.form2.agregadet.value = 1;
+            //document.form2.chacuerdo.value=2;
+            document.form2.submit();
+        } else {
+            alert("Falta informacion para poder Agregar");
+        }
+    }
+
+    function agregardetalled() {
+        if (document.form2.retencion.value != "" && document.form2.vporcentaje.value != "") {
+            document.form2.agregadetdes.value = 1;
+            //document.form2.chacuerdo.value=2;
+            document.form2.submit();
+        } else {
+            alert("Falta informacion para poder Agregar");
+        }
+    }
+
+    function eliminar(variable) {
+        document.form2.elimina.value = variable;
+        //eli=document.getElementById(elimina);
+        vvend = document.getElementById('elimina');
+        //eli.value=elimina;
+        vvend.value = variable;
+        document.form2.submit();
+    }
+
+    function eliminard(variable) {
+        document.form2.eliminad.value = variable;
+        //eli=document.getElementById(elimina);
+        vvend = document.getElementById('eliminad');
+        //eli.value=elimina;
+        vvend.value = variable;
+        document.form2.submit();
+    }
+    //************* genera reporte ************
+    //***************************************
+    function guardar() {
+        if (document.form2.fecha.value != '') {
+            if (confirm("Esta Seguro de Guardar")) {
+                document.form2.oculto.value = 2;
+                document.form2.submit();
+            }
+        } else {
+            alert('Faltan datos para completar el registro');
+            document.form2.fecha.focus();
+            document.form2.fecha.select();
+        }
+    }
+
+    function calcularpago() {
+        //alert("dddadadad");
+        valorp = document.form2.valor.value;
+        descuentos = document.form2.totaldes.value;
+        valorc = valorp - descuentos;
+        document.form2.valorcheque.value = valorc;
+        document.form2.valoregreso.value = valorp;
+        document.form2.valorretencion.value = descuentos;
+    }
+
+    function agregardetalled() {
+        if (document.form2.retencion.value != "") {
+            var tipoRetencion = document.form2.tipoRetencion.value;
+            if (tipoRetencion == 'C') {
+                var tipoRete = document.form2.tiporet.value;
+                if (tipoRete != '') {
+                    document.form2.agregadetdes.value = 1;
+                    //document.form2.chacuerdo.value=2;
+                    document.form2.submit();
+                } else {
+                    alert("Falta seleccionar el tipo de retencion");
+                }
+            } else {
+                document.form2.agregadetdes.value = 1;
+                //document.form2.chacuerdo.value=2;
+                document.form2.submit();
+            }
+        } else {
+            alert("Seleccione una retencion");
+        }
+    }
+
+    function eliminard(variable) {
+        if (confirm("Esta Seguro de Eliminar")) {
+            document.form2.eliminad.value = variable;
+            //eli=document.getElementById(elimina);
+            vvend = document.getElementById('eliminad');
+            //eli.value=elimina;
+            vvend.value = variable;
+            document.form2.submit();
+        }
+    }
+
+    function pdf() {
+        document.form2.action = "pdfbancoretencion.php";
+        document.form2.target = "_BLANK";
+        document.form2.submit();
+        document.form2.action = "";
+        document.form2.target = "";
+    }
+
+    function buscater(e) {
+        if (document.form2.tercero.value != "") {
+            document.form2.bt.value = '1';
+            document.form2.submit();
+        }
+    }
+
+    function excell() {
+        document.form2.action = "teso-pagotercerosdetalleexcel.php";
+        document.form2.target = "_BLANK";
+        document.form2.submit();
+        document.form2.action = "";
+        document.form2.target = "";
+    }
+    </script>
+    <script src="css/calendario.js"></script>
+    <script src="css/programas.js"></script>
+    <link href="css/css2.css" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css" rel="stylesheet" type="text/css" />
+    <link href="css/tabs.css" rel="stylesheet" type="text/css" />
+</head>
+
+<body>
+    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+    <span id="todastablas2"></span>
+    <table>
+        <tr>
+            <script>
+            barra_imagenes("teso");
+            </script><?php cuadro_titulos();?>
+        </tr>
+        <tr><?php menu_desplegable("teso");?></tr>
+        <tr>
+            <td colspan="3" class="cinta">
+                <a href="teso-pagotercerosdetalle.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
+                <a href="#" class="mgbt" onClick="guardar()"><img src="imagenes/guarda.png" /></a>
+                <a class="mgbt"><img src="imagenes/buscad.png" alt="Buscar" border="0" /></a>
+                <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img
+                        src="imagenes/agenda1.png" title="Agenda" /></a>
+                <a href="#" class="mgbt" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img
+                        src="imagenes/nv.png" title="Nueva Ventana"></a>
+                <a href="#" class="mgbt" onClick="pdf()"><img src="imagenes/print.png" title="PDF" /></a>
+                <a href="#" class="mgbt" onClick="excell()"><img src="imagenes/excel.png" title="Excel"></a>
+                <a href="teso-reportesparatrasladar.php" class="mgbt"><img src="imagenes/iratras.png"
+                        title="Atr&aacute;s"></a>
+            </td>
+        </tr>
+    </table>
+    <tr>
+        <td colspan="3" class="tablaprin" align="center">
+            <?php
 			$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 			$_POST['vigencia']=$vigusu;
 			$vigencia=$vigusu;
@@ -256,8 +243,8 @@
 					$check3='checked';
 			}
 			?>
- 			<form name="form2" method="post" action=""> 
-				<?php
+            <form name="form2" method="post" action="">
+                <?php
 				$meses=array('','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre');
 				if($_POST['bt']=='1')
 				{
@@ -272,34 +259,39 @@
 					}
 				}
  				?>
-	   			<table class="inicio" align="center" >
-	   				<tr>
-	     				<td colspan="6" class="titulos">Declaraci&oacute;n Retenciones</td>
-						<td width="5%" class="cerrar" >
-							<a href="teso-principal.php">Cerrar</a>
-						</td>
-					</tr>
-      				<tr>
-					  	<td class="saludo1" style="width:10%">Fecha: </td>
-        				<td style="width:12%">
-							<input name="fecha" type="text" value="<?php echo $_POST['fecha']?>" style="width:100%; align-content: center;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" readonly>    
-						</td>
-						<td class="saludo1" style="width:15%">Mes/a&ntilde;o:</td>
-       					<td style="width:20%">
-       						<select name="mes" onChange="validar()">
-       							<option value="">Seleccione ...</option>
-								<?php
+                <table class="inicio" align="center">
+                    <tr>
+                        <td colspan="6" class="titulos">Declaraci&oacute;n Retenciones</td>
+                        <td width="5%" class="cerrar">
+                            <a href="teso-principal.php">Cerrar</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="saludo1" style="width:10%">Fecha: </td>
+                        <td style="width:12%">
+                            <input name="fecha" type="text" value="<?php echo $_POST['fecha']?>"
+                                style="width:100%; align-content: center;"
+                                onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"
+                                id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY"
+                                readonly>
+                        </td>
+                        <td class="saludo1" style="width:15%">Mes/a&ntilde;o:</td>
+                        <td style="width:20%">
+                            <select name="mes" onChange="validar()">
+                                <option value="">Seleccione ...</option>
+                                <?php
 								for($x=1;$x<=12;$x++)
 								{
 									?>
-									<option value="<?php  echo $x ?>" <?php if($_POST['mes']==$x) echo "  SELECTED"?>><?php echo $meses[$x] ?></option>
-									<?php       
+                                <option value="<?php  echo $x ?>" <?php if($_POST['mes']==$x) echo "  SELECTED"?>>
+                                    <?php echo $meses[$x] ?></option>
+                                <?php       
 								}
-								?>  
-          					</select> 
-							<select name="vigencias" id="vigencias" 	onChange="validar()">
-      							<option value="">Sel..</option>
-	  							<?php
+								?>
+                            </select>
+                            <select name="vigencias" id="vigencias" onChange="validar()">
+                                <option value="">Sel..</option>
+                                <?php
 								$sqlr="SELECT anio FROM admbloqueoanio WHERE bloqueado='N' ORDER BY anio DESC";
 								$res = mysqli_query($linkbd,$sqlr);
 								
@@ -313,25 +305,27 @@
 									echo " >".$row[0]."</option>";
 								}
 								?>
-      						</select>
-         				</td>
-						<td></td>
-					</tr>
-          			<tr>                
-					  	<td class="saludo1">Valor a Pagar:</td>
-						<td>
-							<input name="valorpagar" type="text" id="valorpagar" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['valorpagar']?>" style="width:100%" readonly>
-						</td>	
-						<td class="saludo1">Retenciones e Ingresos:</td>
-						<td colspan = "2">
-							<?php
+                            </select>
+                        </td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td class="saludo1">Valor a Pagar:</td>
+                        <td>
+                            <input name="valorpagar" type="text" id="valorpagar" onKeyUp="return tabular(event,this)"
+                                value="<?php echo $_POST['valorpagar']?>" style="width:100%" readonly>
+                        </td>
+                        <td class="saludo1">Retenciones e Ingresos:</td>
+                        <td colspan="2">
+                            <?php
 							$reten=array();
 							$nreten=array();		
 							?>
-							<select name="retencion" style="width:60%" onChange="validar()" onKeyUp="return tabular(event,this)">
-								<option value="">Seleccione ...</option>
-								<option value="t"  <?php if($_POST['retencion']=='t') echo "  SELECTED"?>>Todos</option>
-								<?php
+                            <select name="retencion" style="width:60%" onChange="validar()"
+                                onKeyUp="return tabular(event,this)">
+                                <option value="">Seleccione ...</option>
+                                <option value="t" <?php if($_POST['retencion']=='t') echo "  SELECTED"?>>Todos</option>
+                                <?php
 								//PARA LA PARTE CONTABLE SE TOMA DEL DETALLE DE LA PARAMETRIZACION LAS CUENTAS QUE INICIAN EN 2**********************	
 								
 								$sqlr="select *from tesoretenciones where estado='S' order by codigo";
@@ -367,32 +361,36 @@
 									$nreten[]= 'I - '.$row[1]." - ".$row[2]; 
 								}	 	
 								?>
-							</select>
-							<input type="hidden" value="<?php echo $_POST['nretencion']?>" name="nretencion"><input type="hidden" value="<?php echo $_POST['oculto']?>" name="oculto">
-							<?php
+                            </select>
+                            <input type="hidden" value="<?php echo $_POST['nretencion']?>" name="nretencion"><input
+                                type="hidden" value="<?php echo $_POST['oculto']?>" name="oculto">
+                            <?php
 							$tipoRetencion ='';
 							$tipoRetencion = buscaTipoDeRetencion(substr($_POST['retencion'],-2));
 							if($tipoRetencion == 'C')
 							{
 								?>
-								<select name="tiporet" id="tiporet">
-									<option value="" >Seleccione...</option>        
-									<option value="N" <?php if($_POST['tiporet']=='N') echo "SELECTED"?>>Nacional</option>
-									<option value="D" <?php if($_POST['tiporet']=='D') echo "SELECTED"?>>Departamental</option>
-									<option value="M" <?php if($_POST['tiporet']=='M') echo "SELECTED"?>>Municipal</option>            
-								</select>
-								<?php
+                            <select name="tiporet" id="tiporet">
+                                <option value="">Seleccione...</option>
+                                <option value="N" <?php if($_POST['tiporet']=='N') echo "SELECTED"?>>Nacional</option>
+                                <option value="D" <?php if($_POST['tiporet']=='D') echo "SELECTED"?>>Departamental
+                                </option>
+                                <option value="M" <?php if($_POST['tiporet']=='M') echo "SELECTED"?>>Municipal</option>
+                            </select>
+                            <?php
 							}
 							?>
-							<input type='hidden' name='tipoRetencion' id='tipoRetencion' value='<?php echo $tipoRetencion ?>'>
-							<input type="button" name="agregard" id="agregard" value="   Agregar   " onClick="agregardetalled()" >
-							<input type="hidden" value="0" name="agregadetdes">
-						</td>
-					</tr>	
-      			</table>
-	  			<div class="subpantallac4" style="height:180px;">
-       				<table class="inicio" style="overflow:scroll">
-       					<?php 	
+                            <input type='hidden' name='tipoRetencion' id='tipoRetencion'
+                                value='<?php echo $tipoRetencion ?>'>
+                            <input type="button" name="agregard" id="agregard" value="   Agregar   "
+                                onClick="agregardetalled()">
+                            <input type="hidden" value="0" name="agregadetdes">
+                        </td>
+                    </tr>
+                </table>
+                <div class="subpantallac4" style="height:180px;">
+                    <table class="inicio" style="overflow:scroll">
+                        <?php 	
 						if ($_POST['eliminad']!='')
 		 				{
 							//echo "<TR><TD>ENTROS :".$_POST[elimina]."</TD></TR>";
@@ -427,26 +425,26 @@
 								$_POST['dntipoRet'][]=$_POST['tipoRetencion'];
 								$_POST['agregadetdes']='0';
 								?>
-								<script>
-									document.form2.porcentaje.value=0;
-									document.form2.vporcentaje.value=0;	
-									document.form2.retencion.value='';
-									document.form2.tiporet.value='';
-									document.form2.tipoRetencion.value='';
-								</script>
-		
-								<?php
+                        <script>
+                        document.form2.porcentaje.value = 0;
+                        document.form2.vporcentaje.value = 0;
+                        document.form2.retencion.value = '';
+                        document.form2.tiporet.value = '';
+                        document.form2.tipoRetencion.value = '';
+                        </script>
+
+                        <?php
 							}
 		 				}
 		  				?>
-        				<tr>
-							<td class="titulos">Retenciones e Ingresos</td>
-							<td class="titulos2">
-								<img src="imagenes/del.png" >
-								<input type='hidden' name='eliminad' id='eliminad'>
-							</td>
-						</tr>
-						<?php
+                        <tr>
+                            <td class="titulos">Retenciones e Ingresos</td>
+                            <td class="titulos2">
+                                <img src="imagenes/del.png">
+                                <input type='hidden' name='eliminad' id='eliminad'>
+                            </td>
+                        </tr>
+                        <?php
 						$totaldes=0;
 						//echo "v:".$_POST[valor];
 						for ($x=0;$x<count($_POST['ddescuentos']);$x++)
@@ -464,16 +462,16 @@
 						$_POST['valorretencion']=$totaldes;
 
 						?>
-        				<script>
-        					document.form2.totaldes.value=<?php echo $totaldes;?>;		
-							//calcularpago();
-       						document.form2.valorretencion.value=<?php echo $totaldes;?>;
-        				</script>
-						<?php
+                        <script>
+                        document.form2.totaldes.value = <?php echo $totaldes;?>;
+                        //calcularpago();
+                        document.form2.valorretencion.value = <?php echo $totaldes;?>;
+                        </script>
+                        <?php
 						$_POST['valorcheque']=$_POST['valoregreso']-$_POST['valorretencion'];
 						?>
-					</table>
-					<?php
+                    </table>
+                    <?php
 					//***** busca tercero
 					if($_POST['bt']=='1')
 			 		{
@@ -482,34 +480,36 @@
 						{
 							$_POST['ntercero']=$nresul;
 							?>
-							<script>
-							document.getElementById('retencion').focus();document.getElementById('retencion').select();</script>
-							<?php
+                    <script>
+                    document.getElementById('retencion').focus();
+                    document.getElementById('retencion').select();
+                    </script>
+                    <?php
 						}
 						else
 						{
 							$_POST['ntercero']="";
 							?>
-							<script>
-							alert("Tercero Incorrecto o no Existe")				   		  	
-							document.form2.tercero.focus();	
-							</script>
-							<?php
+                    <script>
+                    alert("Tercero Incorrecto o no Existe")
+                    document.form2.tercero.focus();
+                    </script>
+                    <?php
 			  			}
 			 		}
-			 		?> 
-				</div>
-				<div class="subpantallac6" style="width:99.6%; height:210px; overflow-x:hidden;">
-       				<table class="inicio" style="overflow:scroll">
-						<tr>
-							<td class="titulos">Retenciones / Ingresos</td>
-							<td class="titulos">Banco</td>
-							<td class="titulos">Cuenta Bancaria</td>
-							<td class="titulos">Contabilidad</td>
-							<td class="titulos">Valor</td>
-							<td></td>
-						</tr>        
-						<?php
+			 		?>
+                </div>
+                <div class="subpantallac6" style="width:99.6%; height:210px; overflow-x:hidden;">
+                    <table class="inicio" style="overflow:scroll">
+                        <tr>
+                            <td class="titulos">Retenciones / Ingresos</td>
+                            <td class="titulos">Banco</td>
+                            <td class="titulos">Cuenta Bancaria</td>
+                            <td class="titulos">Contabilidad</td>
+                            <td class="titulos">Valor</td>
+                            <td></td>
+                        </tr>
+                        <?php
 						
 						$_POST['mddescuentos']=array();
 						$_POST['mnbancos']=array();	
@@ -588,6 +588,7 @@
 													$_POST['mctanbancos'][]=$row[6];
 													$_POST['mdndescuentos'][]=buscaretencion($row[0]);
 													$totalpagar+=$row[1]*($rowRete[$xx]['porcentaje']/100);
+													
 												}
 											}
 											else
@@ -971,32 +972,45 @@
 						for ($x=0;$x<count($_POST['mddescuentos']);$x++)
 						{
 							// echo "<br>".count($_POST[mddescuentos]);
-							
-							if($retencion == $_POST['mdndescuentos'][$x]){
+							if($retencion != $_POST['mdndescuentos'][$x]){
 								$ncheck='check'.$x;	 
-								echo "<tr>
-									<td class='saludo2'>
-										<input name='mdndescuentos[]' value='".$_POST['mdndescuentos'][$x]."' type='text' style='width:100%' readonly>
-										<input name='mddescuentos[]' value='".$_POST['mddescuentos'][$x]."' type='hidden'>
-										<input name='mtdescuentos[]' value='".$_POST['mtdescuentos'][$x]."' type='hidden'>
-									</td>
-									<td class='saludo2'>
-										<input name='mnbancos[]' value='".$_POST['mnbancos'][$x]."' type='text' style='width:100%' readonly>
-									</td>
-									<td class='saludo2'> 
-										<input name='mctanbancos[]' value='".$_POST['mctanbancos'][$x]."' type='text' style='width:100%' readonly>
-									</td>
-									<td class='saludo2'>
-										<input name='mdctas[]' value='".$_POST['mdctas'][$x]."' type='text' style='width:100%' readonly>
-									</td>
-									<td class='saludo2'>
-										<input name='mddesvalores[]' value='".round($_POST['mddesvalores'][$x],0)."'  type='hidden'>
-										<input name='mddesvalores2[]' value='".number_format($_POST['mddesvalores2'][$x],0)."' type='text' style='width:100%' readonly>
-									</td>
-									<td><input type='checkbox' name='$ncheck' id='$ncheck' value='$x'></td>
-								</tr>";
-								$acumulador += round($_POST['mddesvalores'][$x],0);
-							}else{
+								echo "<tr style = 'background-color: #03fccf; font-size: 14px; padding: 4px 6px;'>
+										<td colspan = '4' >
+											Total de retencion ".$retencion."
+										</td>
+										<td>
+											".number_format(round($acumulador,0),0)."
+										</td>
+										<td></td>
+									</tr>";
+									$acumulador = 0;
+							}
+
+							$ncheck='check'.$x;	 
+							echo "<tr>
+								<td class='saludo2'>
+									<input name='mdndescuentos[]' value='".$_POST['mdndescuentos'][$x]."' type='text' style='width:100%' readonly>
+									<input name='mddescuentos[]' value='".$_POST['mddescuentos'][$x]."' type='hidden'>
+									<input name='mtdescuentos[]' value='".$_POST['mtdescuentos'][$x]."' type='hidden'>
+								</td>
+								<td class='saludo2'>
+									<input name='mnbancos[]' value='".$_POST['mnbancos'][$x]."' type='text' style='width:100%' readonly>
+								</td>
+								<td class='saludo2'> 
+									<input name='mctanbancos[]' value='".$_POST['mctanbancos'][$x]."' type='text' style='width:100%' readonly>
+								</td>
+								<td class='saludo2'>
+									<input name='mdctas[]' value='".$_POST['mdctas'][$x]."' type='text' style='width:100%' readonly>
+								</td>
+								<td class='saludo2'>
+									<input name='mddesvalores[]' value='".round($_POST['mddesvalores'][$x],0)."'  type='hidden'>
+									<input name='mddesvalores2[]' value='".number_format($_POST['mddesvalores2'][$x],0)."' type='text' style='width:100%' readonly>
+								</td>
+								<td><input type='checkbox' name='$ncheck' id='$ncheck' value='$x'></td>
+							</tr>";
+							$acumulador += round($_POST['mddesvalores'][$x],0);
+							
+							if($x == count($_POST['mddescuentos'])-1){
 								$ncheck='check'.$x;	 
 								echo "<tr style = 'background-color: #03fccf; font-size: 14px; padding: 4px 6px;'>
 										<td colspan = '4' >
@@ -1017,13 +1031,13 @@
 						echo "<tr><td></td><td></td><td></td><td>Total:</td><td><input type='hidden' name='totalpago2' value='".round($totalpagar,0)."' ><input type='text' name='totalpago' value='".number_format($totalpagar,0)."' size='15' readonly></td></tr>";	
 						echo "<tr><td colspan='3'><input name='letras' type='text' value='$_POST[letras]' size='150' ></td>";
 						?>
-						<script>
-							document.form2.valorpagar.value=<?php echo round($totalpagar,0);?>;	
-							//calcularpago();
-						</script>
-        			</table>
-	   			</div>              
-				<?php	  
+                        <script>
+                        document.form2.valorpagar.value = <?php echo round($totalpagar,0);?>;
+                        //calcularpago();
+                        </script>
+                    </table>
+                </div>
+                <?php	  
 				//echo "oculto".$_POST[oculto];
 				if($_POST['oculto']=='2')
 				{
@@ -1072,10 +1086,11 @@
 					}
 	
 				}
-				?>	
-			</form>
- 		</td>
-		</tr>  
-	</table>
+				?>
+            </form>
+        </td>
+    </tr>
+    </table>
 </body>
-</html>	 
+
+</html>
