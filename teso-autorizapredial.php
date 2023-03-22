@@ -1,4 +1,4 @@
-<?php //V 1000 12/12/16 ?> 
+<?php //V 1000 12/12/16 ?>
 <?php
 	require "comun.inc";
 	require "funciones.inc";
@@ -13,155 +13,197 @@
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE >
+<!DOCTYPE>
 <html lang="es">
-	<head>
-		<meta charset="UTF-8">
-		<meta http-equiv="X-UA-Compatible" content="IE=edge">
-    	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
 
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
-        <link href="css/css3.css" rel="stylesheet" type="text/css" />
-        <link href="css/tabs.css" rel="stylesheet" type="text/css" />
-   		<script type="text/javascript" src="css/programas.js"></script>
-        <script type="text/javascript" src="css/calendario.js"></script>
-		<script>
-			function validar(){document.form2.submit();}
-			function guardar()
-			{
-				vvigencias=document.getElementsByName('dselvigencias[]');
-				var banche=0;
-				for(x=0;x<vvigencias.length;x++){if(vvigencias.item(x).checked){banche=1;}}
-				if (banche!=0)
-				{
-					var validacion01=document.getElementById('descripcion').value;
-					var validacion02=document.getElementById('autoriza').value;
-					if (document.form2.fecha.value!='' && document.form2.fechaav.value!='' && validacion01.trim()!='' && validacion02.trim()!='' && document.form2.vigencia.value!='')
-					{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-					else {despliegamodalm('visible','2','Faltan datos para completar el registro');}
-				}
-				else{despliegamodalm('visible','2','Faltan elegir un periodo a liquidar');}
-			}
-			function pdf()
-			{
-				document.form2.action="pdfautorizacion.php";
-				document.form2.target="_BLANK";
-				document.form2.submit(); 
-				document.form2.action="";
-				document.form2.target="";
-			}
-			function buscar()
- 			{
- 				document.form2.buscav.value='1';
- 				document.form2.submit();
- 			}
-			function buscavigencias(objeto,posicion)
- 			{
-				vvigencias=document.getElementsByName('dselvigencias[]');
-				vtotalpred=document.getElementsByName("dpredial[]"); 	
-				vtotaliqui=document.getElementsByName("dhavaluos[]"); 	
-				vtotalbomb=document.getElementsByName("dimpuesto1[]"); 	
-				vtotalmedio=document.getElementsByName("dimpuesto2[]"); 	
-				vtotalintp=document.getElementsByName("ditpredial[]"); 	
-				vtotalintb=document.getElementsByName("dinteres1[]"); 	
-				vtotalintma=document.getElementsByName("dinteres2[]"); 	
-				vtotaldes=document.getElementsByName("ddescuentos[]"); 	
-				sumar=0;
-				sumarp=0;
-				sumarb=0;
-				sumarma=0;
-				sumarint=0;
-				sumarintp=0;
-				sumarintb=0;
-				sumarintma=0;
-				sumardes=0;
-				totalceldas=vvigencias.length;
-				if(objeto.checked){for(x=0;x<posicion;x++){vvigencias.item(x).checked=true;}}
-				else {for(x=posicion;x<totalceldas;x++){vvigencias.item(x).checked=false;}}
-				for(x=0;x<vvigencias.length;x++)
- 				{
-	 				if(vvigencias.item(x).checked)
-	 				{
-	 					sumar=sumar+parseFloat(vtotaliqui.item(x).value);
-				 		sumarp=sumarp+parseFloat(vtotalpred.item(x).value);
-				 		sumarb=sumarb+parseFloat(vtotalbomb.item(x).value);
-				 		sumarma=sumarma+parseFloat(vtotalmedio.item(x).value);
-				 		sumarint=sumarint+parseFloat(vtotalintp.item(x).value)+parseFloat(vtotalintb.item(x).value)+parseFloat(vtotalintma.item(x).value);
-						sumarintp=sumarintp+parseFloat(vtotalintp.item(x).value);
-				 		sumarintb=sumarintb+parseFloat(vtotalintb.item(x).value);
-				 		sumarintma=sumarintma+parseFloat(vtotalintma.item(x).value);	 	 
-				 		sumardes=sumardes+parseFloat(vtotaldes.item(x).value);
-	 				}
- 				}
-				document.form2.totliquida.value=sumar;
-				document.form2.totliquida2.value=sumar;
-				document.form2.totpredial.value=sumarp;
-				document.form2.totbomb.value=sumarb;
-				document.form2.totamb.value=sumarma;
-				document.form2.totint.value=sumarint;
-				document.form2.intpredial.value=sumarintp;
-				document.form2.intbomb.value=sumarintb;
-				document.form2.intamb.value=sumarintma;
-				document.form2.totdesc.value=sumardes;
-				document.form2.submit();
- 			}
-			function despliegamodalm(_valor,_tip,mensa,pregunta)
-			{
-				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden") {document.getElementById('ventanam').src="";}
-				else
-				{
-					switch(_tip)
-					{
-						case "1":
-							document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
-						case "2":
-							document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-						case "3":
-							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":
-							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
-					}
-				}
-			}
-			function funcionmensaje(){;document.location.href = "teso-autorizapredial.php";}
-			function respuestaconsulta(pregunta)
-			{
-				switch(pregunta)
-				{
-					case "1":	document.form2.oculto.value=2;
-								document.form2.submit();
-								break;
-				}
-			}
-			function despliegamodal2(_valor)
-			{
-				document.getElementById("bgventanamodal2").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-				else {document.getElementById('ventana2').src="catastral-ventana01.php";}
-			}
-		</script>
-		<?php titlepag();?>
-	</head>
-	<body>
-		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-		<span id="todastablas2"></span>
-		<table>
-			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("teso");?></tr>
-			<tr>
-  				<td colspan="3" class="cinta"><a class="mgbt" onClick="location.href='teso-autorizapredial.php'"><img src="imagenes/add.png" title="Nuevo"/></a><a class="mgbt" onClick="guardar()"><img src="imagenes/guarda.png" title="Guardar" /></a><a class="mgbt" onClick="location.href='teso-buscaautorizapredial.php'" ><img src="imagenes/busca.png" title="Buscar" /></a><a onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a <?php if($_POST['oculto']==2) { echo"onClick='pdf()'";} ?>  class="mgbt"><img src="imagenes/print.png"  title="Imprimir" style="width:29px;height:25px;"/></a><a href="teso-gestionpredial.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
-			</tr>		  
-		</table>
-        <div id="bgventanamodalm" class="bgventanamodalm">
-            <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
-                </IFRAME>
-            </div>
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>:: IDEAL 10 - Tesorer&iacute;a</title>
+
+    <link href="css/css2.css" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css" rel="stylesheet" type="text/css" />
+    <link href="css/tabs.css" rel="stylesheet" type="text/css" />
+    <script type="text/javascript" src="css/programas.js"></script>
+    <script type="text/javascript" src="css/calendario.js"></script>
+    <script>
+    function validar() {
+        document.form2.submit();
+    }
+
+    function guardar() {
+        vvigencias = document.getElementsByName('dselvigencias[]');
+        var banche = 0;
+        for (x = 0; x < vvigencias.length; x++) {
+            if (vvigencias.item(x).checked) {
+                banche = 1;
+            }
+        }
+        if (banche != 0) {
+            var validacion01 = document.getElementById('descripcion').value;
+            var validacion02 = document.getElementById('autoriza').value;
+            if (document.form2.fecha.value != '' && document.form2.fechaav.value != '' && validacion01.trim() != '' &&
+                validacion02.trim() != '' && document.form2.vigencia.value != '') {
+                despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1');
+            } else {
+                despliegamodalm('visible', '2', 'Faltan datos para completar el registro');
+            }
+        } else {
+            despliegamodalm('visible', '2', 'Faltan elegir un periodo a liquidar');
+        }
+    }
+
+    function pdf() {
+        document.form2.action = "pdfautorizacion.php";
+        document.form2.target = "_BLANK";
+        document.form2.submit();
+        document.form2.action = "";
+        document.form2.target = "";
+    }
+
+    function buscar() {
+        document.form2.buscav.value = '1';
+        document.form2.submit();
+    }
+
+    function buscavigencias(objeto, posicion) {
+        vvigencias = document.getElementsByName('dselvigencias[]');
+        vtotalpred = document.getElementsByName("dpredial[]");
+        vtotaliqui = document.getElementsByName("dhavaluos[]");
+        vtotalbomb = document.getElementsByName("dimpuesto1[]");
+        vtotalmedio = document.getElementsByName("dimpuesto2[]");
+        vtotalintp = document.getElementsByName("ditpredial[]");
+        vtotalintb = document.getElementsByName("dinteres1[]");
+        vtotalintma = document.getElementsByName("dinteres2[]");
+        vtotaldes = document.getElementsByName("ddescuentos[]");
+        sumar = 0;
+        sumarp = 0;
+        sumarb = 0;
+        sumarma = 0;
+        sumarint = 0;
+        sumarintp = 0;
+        sumarintb = 0;
+        sumarintma = 0;
+        sumardes = 0;
+        totalceldas = vvigencias.length;
+        if (objeto.checked) {
+            for (x = 0; x < posicion; x++) {
+                vvigencias.item(x).checked = true;
+            }
+        } else {
+            for (x = posicion; x < totalceldas; x++) {
+                vvigencias.item(x).checked = false;
+            }
+        }
+        for (x = 0; x < vvigencias.length; x++) {
+            if (vvigencias.item(x).checked) {
+                sumar = sumar + parseFloat(vtotaliqui.item(x).value);
+                sumarp = sumarp + parseFloat(vtotalpred.item(x).value);
+                sumarb = sumarb + parseFloat(vtotalbomb.item(x).value);
+                sumarma = sumarma + parseFloat(vtotalmedio.item(x).value);
+                sumarint = sumarint + parseFloat(vtotalintp.item(x).value) + parseFloat(vtotalintb.item(x).value) +
+                    parseFloat(vtotalintma.item(x).value);
+                sumarintp = sumarintp + parseFloat(vtotalintp.item(x).value);
+                sumarintb = sumarintb + parseFloat(vtotalintb.item(x).value);
+                sumarintma = sumarintma + parseFloat(vtotalintma.item(x).value);
+                sumardes = sumardes + parseFloat(vtotaldes.item(x).value);
+            }
+        }
+        document.form2.totliquida.value = sumar;
+        document.form2.totliquida2.value = sumar;
+        document.form2.totpredial.value = sumarp;
+        document.form2.totbomb.value = sumarb;
+        document.form2.totamb.value = sumarma;
+        document.form2.totint.value = sumarint;
+        document.form2.intpredial.value = sumarintp;
+        document.form2.intbomb.value = sumarintb;
+        document.form2.intamb.value = sumarintma;
+        document.form2.totdesc.value = sumardes;
+        document.form2.submit();
+    }
+
+    function despliegamodalm(_valor, _tip, mensa, pregunta) {
+        document.getElementById("bgventanamodalm").style.visibility = _valor;
+        if (_valor == "hidden") {
+            document.getElementById('ventanam').src = "";
+        } else {
+            switch (_tip) {
+                case "1":
+                    document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
+                    break;
+                case "2":
+                    document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;
+                    break;
+                case "3":
+                    document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa;
+                    break;
+                case "4":
+                    document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" +
+                        pregunta;
+                    break;
+            }
+        }
+    }
+
+    function funcionmensaje() {
+        ;
+        document.location.href = "teso-autorizapredial.php";
+    }
+
+    function respuestaconsulta(pregunta) {
+        switch (pregunta) {
+            case "1":
+                document.form2.oculto.value = 2;
+                document.form2.submit();
+                break;
+        }
+    }
+
+    function despliegamodal2(_valor) {
+        document.getElementById("bgventanamodal2").style.visibility = _valor;
+        if (_valor == "hidden") {
+            document.getElementById('ventana2').src = "";
+        } else {
+            document.getElementById('ventana2').src = "catastral-ventana01.php";
+        }
+    }
+    </script>
+    <?php titlepag();?>
+</head>
+
+<body>
+    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+    <span id="todastablas2"></span>
+    <table>
+        <tr>
+            <script>
+            barra_imagenes("teso");
+            </script><?php cuadro_titulos();?>
+        </tr>
+        <tr><?php menu_desplegable("teso");?></tr>
+        <tr>
+            <td colspan="3" class="cinta"><a class="mgbt" onClick="location.href='teso-autorizapredial.php'"><img
+                        src="imagenes/add.png" title="Nuevo" /></a><a class="mgbt" onClick="guardar()"><img
+                        src="imagenes/guarda.png" title="Guardar" /></a><a class="mgbt"
+                    onClick="location.href='teso-buscaautorizapredial.php'"><img src="imagenes/busca.png"
+                        title="Buscar" /></a><a onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"><img
+                        src="imagenes/nv.png" title="Nueva Ventana"></a><a
+                    <?php if($_POST['oculto']==2) { echo"onClick='pdf()'";} ?> class="mgbt"><img
+                        src="imagenes/print.png" title="Imprimir" style="width:29px;height:25px;" /></a><a
+                    href="teso-gestionpredial.php" class="mgbt"><img src="imagenes/iratras.png"
+                        title="Atr&aacute;s"></a></td>
+        </tr>
+    </table>
+    <div id="bgventanamodalm" class="bgventanamodalm">
+        <div id="ventanamodalm" class="ventanamodalm">
+            <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0
+                style=" width:700px; height:130px; top:200; overflow:hidden;">
+            </IFRAME>
         </div>
-        <form name="form2" method="post" action="">
-			<?php
+    </div>
+    <form name="form2" method="post" action="">
+        <?php
 				verificavigencia();
 				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 				$vigencia = $vigusu;
@@ -443,106 +485,150 @@
 					}
 				}
 			?>
- 			<div class="tabspre" style="width:99.6%;">
-   				<div class="tab">
-       				<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
-	   				<label for="tab-1">Autorizaci&oacute;n</label>
-	   				<div class="content" style="overflow-x:hidden;">
-           				<table class="inicio" align="center" >
-      						<tr>
-        						<td class="titulos" colspan="10">Autorizaci&oacute;n Liquidaci&oacute;n Predial</td>
-                                <td class="cerrar" style="width:7%;"><a onClick="location.href='teso-principal.php'">&nbsp;Cerrar</a></td>
-      						</tr>
-     						<tr>
-                            	<td class="saludo1" style="width:12%;">No Liquidaci&oacute;n:</td>
-                                <td style="width:8%;">
-									<input type="text" name="numpredial" value="<?php echo $_POST['numpredial']?>" readonly/></td>
-                                <td class="saludo1" style="width:12%;" >Fecha:</td>
-                                <td style="width:10%;">
-									<input name="fecha" type="text" value="<?php echo $_POST['fecha']?>" id="fc_1198971547" title="DD/MM/YYYY" style="width:80%;" readonly>&nbsp;<a onClick="displayCalendarFor('fc_1198971547');" style="cursor:pointer;"><img src="imagenes/calendario04.png" style="width:20px;"/></a>
-								</td>
-                                <td class="saludo1" style="width:6%;">Vigencia:</td>
-                                <td style="width:8%;">
-									<input name="vigencia" type="text" value="<?php echo $_POST['vigencia']?>" style="width:70%;" readonly></td>
-                                <td class="saludo1" style="width:12%;">Tasa Interes Mora:</td>
-                                <td style="width:8%;">
-									<input name="tasamora" type="text" value="<?php echo $_POST['tasamora']?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width:50%;" readonly>%</td>
-    							<td class="saludo1" style="width:10%;">Descuento:</td>
-    							<td style="width:7%;">
-									<input name="descuento" type="text" value="<?php echo $_POST['descuento']?>"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width:70%;" readonly>%</td >
-                     		</tr>
-	  						<tr>
-      							<td class="saludo1" style="width:12%;">Fecha Proy :</td>
-                                <td style="width:8%;">
-									<input name="fechaav" type="text" value="<?php echo $_POST['fechaav']?>"  id="fc_1198971545" title="DD/MM/YYYY" style="width:80%;" onchange="" readonly>&nbsp;<a onClick="displayCalendarFor('fc_1198971545');" style="cursor:pointer;"><img src="imagenes/calendario04.png" style="width:20px;"></a></td> 
-                                <td style="width:12%;" class="saludo1">Codigo Catastral:</td>
-          						<td colspan="2" >
-									<input id="codcat" type="text" name="codcat"  onKeyUp="return tabular(event,this)" onBlur="buscar(event)" value="<?php echo $_POST['codcat']?>" style="width:50%;">
-									<input id="ord" type="text" name="ord" value="<?php echo $_POST['ord']?>" style="width:19%;" readonly>
-									<input id="tot" type="text" name="tot" value="<?php echo $_POST['tot']?>" style="width:19%;" readonly>&nbsp;<a title="Listado de Predios" onClick="despliegamodal2('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"></a></td>
-                                <input type="hidden" name="chacuerdo" value="1">
-                                <input type="hidden" name="bt" id="bt" value="0"/> 
-                                <input type="hidden" name="oculto" id="oculto" value="1"/>
-                                <input type="hidden" name="basepredial" value="<?php echo  $_POST['basepredial'] ?>"/>
-                                <input type="hidden" name="basepredialamb" value="<?php echo  $_POST['basepredialamb'] ?>"/>
-                                <input type="hidden" name="aplicapredial" value="<?php echo  $_POST['aplicapredial'] ?>"/>
-                                <input type="hidden" name="vigmaxdescint" value="<?php echo  $_POST['vigmaxdescint'] ?>"/>
-                                <input type="hidden" name="porcdescint" value="<?php echo  $_POST['porcdescint'] ?>"/>
-                                <input type="hidden" name="aplicadescint" value="<?php echo  $_POST['aplicadescint'] ?>"/>
+        <div class="tabspre" style="width:99.6%;">
+            <div class="tab">
+                <input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?>>
+                <label for="tab-1">Autorizaci&oacute;n</label>
+                <div class="content" style="overflow-x:hidden;">
+                    <table class="inicio" align="center">
+                        <tr>
+                            <td class="titulos" colspan="10">Autorizaci&oacute;n Liquidaci&oacute;n Predial</td>
+                            <td class="cerrar" style="width:7%;"><a
+                                    onClick="location.href='teso-principal.php'">&nbsp;Cerrar</a></td>
+                        </tr>
+                        <tr>
+                            <td class="saludo1" style="width:12%;">No Liquidaci&oacute;n:</td>
+                            <td style="width:8%;">
+                                <input type="text" name="numpredial" value="<?php echo $_POST['numpredial']?>"
+                                    readonly />
+                            </td>
+                            <td class="saludo1" style="width:12%;">Fecha:</td>
+                            <td style="width:10%;">
+                                <input name="fecha" type="text" value="<?php echo $_POST['fecha']?>" id="fc_1198971547"
+                                    title="DD/MM/YYYY" style="width:80%;" readonly>&nbsp;<a
+                                    onClick="displayCalendarFor('fc_1198971547');" style="cursor:pointer;"><img
+                                        src="imagenes/calendario04.png" style="width:20px;" /></a>
+                            </td>
+                            <td class="saludo1" style="width:6%;">Vigencia:</td>
+                            <td style="width:8%;">
+                                <input name="vigencia" type="text" value="<?php echo $_POST['vigencia']?>"
+                                    style="width:70%;" readonly>
+                            </td>
+                            <td class="saludo1" style="width:12%;">Tasa Interes Mora:</td>
+                            <td style="width:8%;">
+                                <input name="tasamora" type="text" value="<?php echo $_POST['tasamora']?>"
+                                    onKeyPress="javascript:return solonumeros(event)"
+                                    onKeyUp="return tabular(event,this)" style="width:50%;" readonly>%
+                            </td>
+                            <td class="saludo1" style="width:10%;">Descuento:</td>
+                            <td style="width:7%;">
+                                <input name="descuento" type="text" value="<?php echo $_POST['descuento']?>"
+                                    onKeyPress="javascript:return solonumeros(event)"
+                                    onKeyUp="return tabular(event,this)" style="width:70%;" readonly>%
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="saludo1" style="width:12%;">Fecha Proy :</td>
+                            <td style="width:8%;">
+                                <input name="fechaav" type="text" value="<?php echo $_POST['fechaav']?>"
+                                    id="fc_1198971545" title="DD/MM/YYYY" style="width:80%;" onchange=""
+                                    readonly>&nbsp;<a onClick="displayCalendarFor('fc_1198971545');"
+                                    style="cursor:pointer;"><img src="imagenes/calendario04.png"
+                                        style="width:20px;"></a>
+                            </td>
+                            <td style="width:12%;" class="saludo1">Codigo Catastral:</td>
+                            <td colspan="2">
+                                <input id="codcat" type="text" name="codcat" onKeyUp="return tabular(event,this)"
+                                    onBlur="buscar(event)" value="<?php echo $_POST['codcat']?>" style="width:50%;">
+                                <input id="ord" type="text" name="ord" value="<?php echo $_POST['ord']?>"
+                                    style="width:19%;" readonly>
+                                <input id="tot" type="text" name="tot" value="<?php echo $_POST['tot']?>"
+                                    style="width:19%;" readonly>&nbsp;<a title="Listado de Predios"
+                                    onClick="despliegamodal2('visible');" style="cursor:pointer;"><img
+                                        src="imagenes/find02.png" style="width:20px;"></a>
+                            </td>
+                            <input type="hidden" name="chacuerdo" value="1">
+                            <input type="hidden" name="bt" id="bt" value="0" />
+                            <input type="hidden" name="oculto" id="oculto" value="1" />
+                            <input type="hidden" name="basepredial" value="<?php echo  $_POST['basepredial'] ?>" />
+                            <input type="hidden" name="basepredialamb"
+                                value="<?php echo  $_POST['basepredialamb'] ?>" />
+                            <input type="hidden" name="aplicapredial" value="<?php echo  $_POST['aplicapredial'] ?>" />
+                            <input type="hidden" name="vigmaxdescint" value="<?php echo  $_POST['vigmaxdescint'] ?>" />
+                            <input type="hidden" name="porcdescint" value="<?php echo  $_POST['porcdescint'] ?>" />
+                            <input type="hidden" name="aplicadescint" value="<?php echo  $_POST['aplicadescint'] ?>" />
 
-								<input type="hidden" name="cobroalumbrado" value="<?php echo  $_POST['cobroalumbrado'] ?>"/>
-                                <input type="hidden" name="vcobroalumbrado" value="<?php echo  $_POST['vcobroalumbrado'] ?>"/>
-                                <input type="hidden" name="tcobroalumbrado" value="<?php echo  $_POST['tcobroalumbrado'] ?>"/>
-                                <input type="hidden" name="descuentoConDeuda" value="<?php echo  $_POST['descuentoConDeuda'] ?>"/>
+                            <input type="hidden" name="cobroalumbrado"
+                                value="<?php echo  $_POST['cobroalumbrado'] ?>" />
+                            <input type="hidden" name="vcobroalumbrado"
+                                value="<?php echo  $_POST['vcobroalumbrado'] ?>" />
+                            <input type="hidden" name="tcobroalumbrado"
+                                value="<?php echo  $_POST['tcobroalumbrado'] ?>" />
+                            <input type="hidden" name="descuentoConDeuda"
+                                value="<?php echo  $_POST['descuentoConDeuda'] ?>" />
 
-                                <input type="hidden" name="buscav" value="<?php echo $_POST['buscav']?>"/>
+                            <input type="hidden" name="buscav" value="<?php echo $_POST['buscav']?>" />
 
-								<input name="cobro_ambiental" type="hidden" value="<?php echo @ $_POST['cobro_ambiental']?>" >
-                                <td><input type="button" name="buscarb" id="buscarb" value=" Calcular " onClick="buscar()" ></td>
-        					</tr>
-        					<tr>
-                            	<td class="saludo1">Avaluo Vigente:</td>
-                                <td><input name="avaluo2" value="<?php echo $_POST['avaluo2']?>" type="text" readonly><input type="hidden" name="vavaluo"  value="<?php echo $_POST['vavaluo']?>" ></td>
-                                <td class="saludo1">Tasa Predial	:</td>
-                                <td><input name="tasa" value="<?php echo $_POST['tasa']?>" type="text" style="width:40%;" readonly>xmil</td>
-                                
-                                <input name="predial" value="<?php echo $_POST['predial']?>" type="hidden"  readonly>
-                                <td class="saludo1" style="width:10%;">Deduccion Ajuste:</td>
-								<td style="width:8%;">
-									<input name="deduccion" value="<?php echo $_POST['deduccion']?>" type="text" onBlur="document.form2.submit()" style="width:70%;"></td>
-                      		</tr>
-                            <tr>
-                            	<td class="saludo1">Descripcion Pago:</td>
-                                <td><input type="text" name="descripcion" id="descripcion" value="<?php echo $_POST['descripcion'] ?>"></td>
-                                <td class="saludo1">Autoriza Pago:</td>
-                                <td><input type="text" name="autoriza" id="autoriza" value="<?php echo $_POST['autoriza'] ?>" ></td>
-                            </tr>
-	  					</table>
-					</div> 
-				</div>
-     			<div class="tab">
-       				<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?>>
-      				<label for="tab-2">Informaci&oacute;n Predio</label>
-       				<div class="content"> 
-		  				<table class="inicio">
-	  						<tr><td class="titulos" colspan="8">Informac&oacute;n Predio</td></tr>
-	 					 	<tr>
-	  							<td width="119" class="saludo1">C&oacute;digo Catastral:</td>
-	  							<td width="202" >
-                                	<input type="hidden" name="nbanco" value="<?php echo $_POST['nbanco']?>"/> 
-                                    <input type="text" name="catastral" id="catastral" value="<?php echo $_POST['catastral']?>" size="20" readonly/>
-                             	</td>
-		 						<td width="82" class="saludo1">Avaluo:</td>
-	  							<td ><input type="text" name="avaluo" id="avaluo" value="<?php echo $_POST['avaluo']?>" size="20" readonly/></td>
-								<td width="119" class="saludo1">Tipo:</td>
-                                <td width="202">
-                                	<select name="tipop" onChange="validar();" disabled>
-       									<option value="">Seleccione ...</option>
-				  						<option value="urbano" <?php if($_POST['tipop']=='urbano') echo "SELECTED"?>>Urbano</option>
-  				 						<option value="rural" <?php if($_POST['tipop']=='rural') echo "SELECTED"?>>Rural</option>
-				 					 </select>
-                 				</td>
-								<?php
+                            <input name="cobro_ambiental" type="hidden"
+                                value="<?php echo @ $_POST['cobro_ambiental']?>">
+                            <td><input type="button" name="buscarb" id="buscarb" value=" Calcular " onClick="buscar()">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="saludo1">Avaluo Vigente:</td>
+                            <td><input name="avaluo2" value="<?php echo $_POST['avaluo2']?>" type="text" readonly><input
+                                    type="hidden" name="vavaluo" value="<?php echo $_POST['vavaluo']?>"></td>
+                            <td class="saludo1">Tasa Predial :</td>
+                            <td><input name="tasa" value="<?php echo $_POST['tasa']?>" type="text" style="width:40%;"
+                                    readonly>xmil</td>
+
+                            <input name="predial" value="<?php echo $_POST['predial']?>" type="hidden" readonly>
+                            <td class="saludo1" style="width:10%;">Deduccion Ajuste:</td>
+                            <td style="width:8%;">
+                                <input name="deduccion" value="<?php echo $_POST['deduccion']?>" type="text"
+                                    onBlur="document.form2.submit()" style="width:70%;">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="saludo1">Descripcion Pago:</td>
+                            <td><input type="text" name="descripcion" id="descripcion"
+                                    value="<?php echo $_POST['descripcion'] ?>"></td>
+                            <td class="saludo1">Autoriza Pago:</td>
+                            <td><input type="text" name="autoriza" id="autoriza"
+                                    value="<?php echo $_POST['autoriza'] ?>"></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <div class="tab">
+                <input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?>>
+                <label for="tab-2">Informaci&oacute;n Predio</label>
+                <div class="content">
+                    <table class="inicio">
+                        <tr>
+                            <td class="titulos" colspan="8">Informac&oacute;n Predio</td>
+                        </tr>
+                        <tr>
+                            <td width="119" class="saludo1">C&oacute;digo Catastral:</td>
+                            <td width="202">
+                                <input type="hidden" name="nbanco" value="<?php echo $_POST['nbanco']?>" />
+                                <input type="text" name="catastral" id="catastral"
+                                    value="<?php echo $_POST['catastral']?>" size="20" readonly />
+                            </td>
+                            <td width="82" class="saludo1">Avaluo:</td>
+                            <td><input type="text" name="avaluo" id="avaluo" value="<?php echo $_POST['avaluo']?>"
+                                    size="20" readonly /></td>
+                            <td width="119" class="saludo1">Tipo:</td>
+                            <td width="202">
+                                <select name="tipop" onChange="validar();" disabled>
+                                    <option value="">Seleccione ...</option>
+                                    <option value="urbano" <?php if($_POST['tipop']=='urbano') echo "SELECTED"?>>Urbano
+                                    </option>
+                                    <option value="rural" <?php if($_POST['tipop']=='rural') echo "SELECTED"?>>Rural
+                                    </option>
+                                </select>
+                            </td>
+                            <?php
 								if(!empty($_POST['tipop']))
 								{
 									$sql="SELECT codigo,nombre FROM teso_clasificapredios WHERE vigencia='$_POST[vigencia]' GROUP BY codigo,nombre";
@@ -560,16 +646,16 @@
 										
 									
 									?>
-								</select>
-								</td>
-								<?php 
+                            </select>
+                            </td>
+                            <?php 
 									if(!empty($_POST['rangos'])){
 								?>
-									<td width="119" class="saludo1">Rango Avaluo:</td>
-                                 <td width="250" >
-								 <select name="rangos" onChange="validar();" id="rangos" style="width: 80%">
-									<option value="">Seleccione ...</option>
-									<?php
+                            <td width="119" class="saludo1">Rango Avaluo:</td>
+                            <td width="250">
+                                <select name="rangos" onChange="validar();" id="rangos" style="width: 80%">
+                                    <option value="">Seleccione ...</option>
+                                    <?php
 											if(!empty($_POST['tipop']) && !empty($_POST['rangos'])){
 													$sql="SELECT id_rango,nom_rango FROM teso_clasificapredios WHERE codigo=$_POST[tipop] AND id_rango=$_POST[rangos]  AND vigencia='$_POST[vigencia]'";
 											$result = mysqli_query($linkbd, $sql);
@@ -586,49 +672,56 @@
 										
 										
 										?>
-								</select>
-								</td>
-								<?php
+                                </select>
+                            </td>
+                            <?php
 								}
 								?>
-      						</tr>
-      						<tr>
-                            	<td width="82" class="saludo1">Documento:</td>
-	  							<td><input type="text" name="tercero" id="tercero" value="<?php echo $_POST['tercero']?>" size="20" readonly /></td>
-	  							<td width="119" class="saludo1">Propietario:</td>
-	  							<td width="202" colspan="4" >
-                                	<input type="hidden" name="nbanco" value="<?php echo $_POST['nbanco']?>"/> 
-                                    <input type="text" name="ntercero" id="propietario" value="<?php echo $_POST['ntercero']?>" style="width:77.5%;" readonly />
-                              	</td>
-							</tr>
-      						<tr>
-	  							<td  class="saludo1">Direccion:</td>
-	  							<td ><input type="text" name="direccion" id="direccion" value="<?php echo $_POST['direccion']?>"  readonly /></td>		   
-		 						<td  class="saludo1">Ha:</td>
-	  							<td ><input type="text" name="ha" id="ha" value="<?php echo $_POST['ha']?>"  readonly /></td>
-	  							<td class="saludo1">Mt2:</td>
-	  							<td ><input type="text" name="mt2" id="mt2" value="<?php echo $_POST['mt2']?>" style="width:80%;" readonly /></td>
-	  							<td  class="saludo1">Area Cons:</td>
-	  							<td ><input name="areac" type="text" id="areac" value="<?php echo $_POST['areac']?>" style="width:50%;" readonly /></td>
-      						</tr>
-	  						
-      					</table>
-					</div> 
-				</div>    
-			</div>
-	  		<div class="subpantallac" style="width:99.4%;">
-      			<table class="inicio">
-	   	   			<tr><td colspan="14" class="titulos">Periodos a Liquidar  </td></tr>                  
-					<tr>
-		  				<td class="titulos2">Vigencia</td>
-		  				<td class="titulos2">Codigo Catastral</td>
-                     	<td class="titulos2">Predial</td>
-                      	<td class="titulos2">Intereses Predial</td>   
-                      	<td class="titulos2">Desc. Intereses</td> 
-                      	<td class="titulos2">Tot. Int Predial</td>                              
-                      	<td class="titulos2">Sobretasa Bombe</td>
-                      	<td class="titulos2">Intereses</td>
-						<?php
+                        </tr>
+                        <tr>
+                            <td width="82" class="saludo1">Documento:</td>
+                            <td><input type="text" name="tercero" id="tercero" value="<?php echo $_POST['tercero']?>"
+                                    size="20" readonly /></td>
+                            <td width="119" class="saludo1">Propietario:</td>
+                            <td width="202" colspan="4">
+                                <input type="hidden" name="nbanco" value="<?php echo $_POST['nbanco']?>" />
+                                <input type="text" name="ntercero" id="propietario"
+                                    value="<?php echo $_POST['ntercero']?>" style="width:77.5%;" readonly />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="saludo1">Direccion:</td>
+                            <td><input type="text" name="direccion" id="direccion"
+                                    value="<?php echo $_POST['direccion']?>" readonly /></td>
+                            <td class="saludo1">Ha:</td>
+                            <td><input type="text" name="ha" id="ha" value="<?php echo $_POST['ha']?>" readonly /></td>
+                            <td class="saludo1">Mt2:</td>
+                            <td><input type="text" name="mt2" id="mt2" value="<?php echo $_POST['mt2']?>"
+                                    style="width:80%;" readonly /></td>
+                            <td class="saludo1">Area Cons:</td>
+                            <td><input name="areac" type="text" id="areac" value="<?php echo $_POST['areac']?>"
+                                    style="width:50%;" readonly /></td>
+                        </tr>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="subpantallac" style="width:99.4%;">
+            <table class="inicio">
+                <tr>
+                    <td colspan="14" class="titulos">Periodos a Liquidar </td>
+                </tr>
+                <tr>
+                    <td class="titulos2">Vigencia</td>
+                    <td class="titulos2">Codigo Catastral</td>
+                    <td class="titulos2">Predial</td>
+                    <td class="titulos2">Intereses Predial</td>
+                    <td class="titulos2">Desc. Intereses</td>
+                    <td class="titulos2">Tot. Int Predial</td>
+                    <td class="titulos2">Sobretasa Bombe</td>
+                    <td class="titulos2">Intereses</td>
+                    <?php
 						if($_POST['cobro_ambiental'] != 'S')
 						{
 							echo "<td class='titulos2'>Sobretasa Amb</td>
@@ -639,13 +732,13 @@
 							echo "<td class='titulos2'>Alumbrado Publico</td>";
 						}
 						?>
-                      	<td class="titulos2">Descuentos</td>
-                      	<td class="titulos2">Valor Total</td>
-          		  		<td class="titulos2">Dias Mora</td>
-		  				<td width="3%" class="titulos2">Sel</td>
-              		</tr>
-		    		<input type='hidden' name='buscarvig' id='buscarvig'/>
-            		<?php
+                    <td class="titulos2">Descuentos</td>
+                    <td class="titulos2">Valor Total</td>
+                    <td class="titulos2">Dias Mora</td>
+                    <td width="3%" class="titulos2">Sel</td>
+                </tr>
+                <input type='hidden' name='buscarvig' id='buscarvig' />
+                <?php
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaav'], $fecha);
 						$fechaactual = $fecha[3]."-".$fecha[2]."-".$fecha[1];					
 			  			//$tasaintdiaria=(pow((1+$_POST[tasamora]/100),(1/365))-1); Compuesta
@@ -1378,7 +1471,7 @@
 							if($ch==1){$chk=" checked";}
 			 				$descipred=0;
 
-							if($r[0] >= '2020' && $r[0]<=$_POST['vigmaxdescint'] && $_POST['aplicadescint']=='S')
+							if($r[0]<=$_POST['vigmaxdescint'] && $_POST['aplicadescint']=='S')
 							{
 								$descipred=$ipredial*($_POST['porcdescint']/100)+$intereses[0]*($_POST['porcdescint']/100);
 								$descintpredial = $ipredial*($_POST['porcdescint']/100);
@@ -1449,30 +1542,35 @@
 						}
  						$resultado = convertir($_POST['totliquida']);
 						$_POST['letras']=$resultado." PESOS M/CTE";	
-					?> 
-      			</table>
-      		</div>
-      		<table class="inicio">
-     	 		<tr>
-            		<td class="saludo1">Total Liquidacion:</td>
-                    <td><input type="text" name="totliquida2" value="<?php echo number_format($_POST['totliquida2'],2)?>" size="12"  readonly><input type="hidden" name="totliquida" value="<?php echo $_POST['totliquida']?>" size="12" readonly></td>
-                    <td class="saludo1">Total Predial:</td>
-                    <td><input type="hidden" name="intpredial" value="<?php echo $_POST['intpredial']?>"><input type="text" name="totpredial" value="<?php echo $_POST['totpredial']?>" size="9" readonly></td>
-                    <td class="saludo1">Total Sobret Bomberil:</td>
-                    <td><input type="hidden" name="intbomb" value="<?php echo $_POST['intbomb']?>"><input type="text" name="totbomb" value="<?php echo $_POST['totbomb']?>" size="9" readonly></td>
-                    <td class="saludo1">Total Sobret Ambiental:</td>
-                    <td><input type="hidden" name="intamb" value="<?php echo $_POST['intamb']?>"><input type="text" name="totamb" value="<?php echo $_POST['totamb']?>" size="9" readonly></td>
-                    <td class="saludo1">Total Intereses:</td>
-                    <td><input type="text" name="totint" value="<?php echo $_POST['totint']?>" size="9" readonly></td>
-                    <td class="saludo1">Total Descuentos:</td>
-                    <td><input type="text" name="totdesc"  value="<?php echo $_POST['totdesc']?>" size="9" readonly></td>
-             	</tr>
-      			<tr>
-                	<td class="saludo1" >Son:</td>
-                    <td colspan="8"><input type="text" name="letras"  value="<?php echo $_POST['letras']?>" size="155"></td>
-             	</tr>
-     		</table>
-			<?php
+					?>
+            </table>
+        </div>
+        <table class="inicio">
+            <tr>
+                <td class="saludo1">Total Liquidacion:</td>
+                <td><input type="text" name="totliquida2" value="<?php echo number_format($_POST['totliquida2'],2)?>"
+                        size="12" readonly><input type="hidden" name="totliquida"
+                        value="<?php echo $_POST['totliquida']?>" size="12" readonly></td>
+                <td class="saludo1">Total Predial:</td>
+                <td><input type="hidden" name="intpredial" value="<?php echo $_POST['intpredial']?>"><input type="text"
+                        name="totpredial" value="<?php echo $_POST['totpredial']?>" size="9" readonly></td>
+                <td class="saludo1">Total Sobret Bomberil:</td>
+                <td><input type="hidden" name="intbomb" value="<?php echo $_POST['intbomb']?>"><input type="text"
+                        name="totbomb" value="<?php echo $_POST['totbomb']?>" size="9" readonly></td>
+                <td class="saludo1">Total Sobret Ambiental:</td>
+                <td><input type="hidden" name="intamb" value="<?php echo $_POST['intamb']?>"><input type="text"
+                        name="totamb" value="<?php echo $_POST['totamb']?>" size="9" readonly></td>
+                <td class="saludo1">Total Intereses:</td>
+                <td><input type="text" name="totint" value="<?php echo $_POST['totint']?>" size="9" readonly></td>
+                <td class="saludo1">Total Descuentos:</td>
+                <td><input type="text" name="totdesc" value="<?php echo $_POST['totdesc']?>" size="9" readonly></td>
+            </tr>
+            <tr>
+                <td class="saludo1">Son:</td>
+                <td colspan="8"><input type="text" name="letras" value="<?php echo $_POST['letras']?>" size="155"></td>
+            </tr>
+        </table>
+        <?php
 				if ($_POST['oculto']=='2')
 	 			{
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
@@ -1497,12 +1595,14 @@
 					}
 	 			}
     		?>
-            <div id="bgventanamodal2">
-                <div id="ventanamodal2">
-                    <IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
-                    </IFRAME>
-                </div>
-       	 	</div>
-		</form>
-	</body>
+        <div id="bgventanamodal2">
+            <div id="ventanamodal2">
+                <IFRAME src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0
+                    style="left:500px; width:900px; height:500px; top:200;">
+                </IFRAME>
+            </div>
+        </div>
+    </form>
+</body>
+
 </html>
