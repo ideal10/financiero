@@ -192,11 +192,25 @@
 				if(!mysqli_query($linkbd, $sql)){
 					$valida = 0;
 				}else{
+					$sql2 = "UPDATE comprobante_cab SET estado = '0' WHERE tipo_comp = '9' AND numerotipo = '".$_POST['id_nota']."'";
+					mysqli_query($linkbd, $sql2);
 					$sql2 = "INSERT INTO tesonotasbancarias_anu (id_comp, fecha, detalle, usuario, estado) VALUES ('".$_POST['id_nota']."', '$fecha_actual', '".$_POST['observacion']."', '$user', 'S')";
 					mysqli_query($linkbd, $sql2);
 					$valida = 1;
 				}
 				$out['datosproceso'] = $valida;
+			}break;
+			case 'inicioEditar':{
+				$datosproceso = array();
+				$sql = "SELECT fecha, estado, concepto, tipo_mov FROM tesonotasbancarias_cab WHERE id_comp = '".$_POST['idcomp']."'";
+				$res = mysqli_query($linkbd, $sql);
+				$row = mysqli_fetch_row($res);
+				$fecha = date('d/m/Y',strtotime($row[0]));
+				array_push($datosproceso, $fecha);//fecha
+				array_push($datosproceso, $row[1]);//estado
+				array_push($datosproceso, $row[2]);//concepto
+				array_push($datosproceso, $row[3]);//tipo movimineto
+				$out['datosproceso'] = $datosproceso;
 			}break;
 		}
 	}
