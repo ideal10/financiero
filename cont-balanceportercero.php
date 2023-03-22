@@ -871,7 +871,7 @@
 
                     if($niveles[$_POST['nivel']-1]==strlen($row[1]))
 					{
-                        $sqlrAux="SELECT det.tercero, det.valdebito, det.valcredito FROM comprobante_cab cab,comprobante_det det WHERE det.cuenta='$row[1]' AND  cab.fecha BETWEEN '$fechaf1' AND '$fechaf2' AND det.tipo_comp=cab.tipo_comp AND det.numerotipo=cab.numerotipo  AND cab.estado='1' AND cab.tipo_comp<>'102' AND cab.tipo_comp<>'103' AND cab.tipo_comp<>'101' AND det.cuenta!='' $busquedaAux ORDER BY cab.fecha asc ";
+                        $sqlrAux="SELECT det.tercero, SUM(det.valdebito), SUM(det.valcredito) FROM comprobante_cab cab,comprobante_det det WHERE det.cuenta='$row[1]' AND  cab.fecha BETWEEN '$fechaf1' AND '$fechaf2' AND det.tipo_comp=cab.tipo_comp AND det.numerotipo=cab.numerotipo  AND cab.estado='1' AND cab.tipo_comp<>'102' AND cab.tipo_comp<>'103' AND cab.tipo_comp<>'101' AND det.cuenta!='' $busquedaAux GROUP BY det.tercero ORDER BY cab.fecha asc ";
                         $resAux = mysqli_query($linkbd_v7, $sqlrAux);
                         
 
@@ -879,7 +879,7 @@
  						{
                             $nt = buscatercero($rowAux[0]);
 
-                            echo "<tr class='$co' $puntero style='background-color: lightgreen !important' text-rendering: optimizeLegibility;>
+                            echo "<tr style='background-color: lightgreen' text-rendering: optimizeLegibility;>
 							<td $negrilla >$rowAux[0]</td>
 							<td $negrilla>$nt</td>
 							<td $negrilla align='right'>".number_format(0,2,".",",")."</td>
