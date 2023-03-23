@@ -85,8 +85,7 @@ var app = new Vue({
 				},
 			});
 		},
-		anularNota: async function(id){
-			
+		anularNota: async function(observacion,id){
 			this.loading = true;
 			var formData = new FormData();
 			formData.append('id_nota', id);
@@ -130,6 +129,10 @@ var app = new Vue({
 				confirmButtonColor: '#FF121A',
 				timer: 2500
 			});
+		},
+		visualizarNotas: function(id)
+		{
+			location.href="teso-editanotasbancarias_new.php?id="+id;
 		},
 	},
 });
