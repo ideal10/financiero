@@ -1323,10 +1323,12 @@
 								$descipred=0;
 								$descintpredial=0;
 								$descintbomberil=0;
+								$descintambiental=0;
 								if($r[0]<=$_POST['vigmaxdescint'] && $_POST['aplicadescint']=='S'){
-									$descipred=$ipredial*($_POST['porcdescint']/100)+$intereses[0]*($_POST['porcdescint']/100);
+									$descipred=$ipredial*($_POST['porcdescint']/100)+$intereses[0]*($_POST['porcdescint']/100)+$intereses[1]*($_POST['porcdescint']/100);
 									$descintpredial = $ipredial*($_POST['porcdescint']/100);
 									$descintbomberil = $intereses[0]*($_POST['porcdescint']/100);
+									$descintambiental = $intereses[1]*($_POST['porcdescint']/100);
 								}
 								$totalpredial=round($predial+$otros+$totalintereses-$descipred+$ipredial,0);
 								//echo "$predial+$otros+$totalintereses-$descipred+$ipredial <br>";
@@ -1361,6 +1363,7 @@
 									<input type='hidden' name='dipredial[]' value='$ipredial'/>
 									<input type='hidden' name='ddescintpredial[]' value='$descintpredial'/>
 									<input type='hidden' name='ddescintbomberil[]' value='$descintbomberil'/>
+									<input type='hidden' name='ddescintambiental[]' value='$descintambiental'/>
 									<input type='hidden' name='ddescipredial[]' value='$descipred'/>
 									<input type='hidden' name='ditpredial[]' value='".($ipredial-$descipred)."'/>
 									<input type='hidden' name='dimpuesto1[]' value='".($valoringreso[0]+0)."'/>
@@ -1492,7 +1495,7 @@
 									mysqli_query($linkbd,$sqlr);
 									$ageliqui=$ageliqui." ".$_POST['dselvigencias'][$y];
 									
-									$sql = "INSERT INTO tesoliquidapredial_desc (id_predial, cod_catastral, vigencia, descuentointpredial, descuentointbomberil, descuentointambiental, val_alumbrado, estado, user) VALUES ($idp,'$_POST[catastral]','".$_POST['dvigencias'][$x]."','".$_POST['ddescintpredial'][$x]."','".$_POST['ddescintbomberil'][$x]."',0,'".$_POST['dvalorAlumbrado'][$x]."','S',$user)";
+									$sql = "INSERT INTO tesoliquidapredial_desc (id_predial, cod_catastral, vigencia, descuentointpredial, descuentointbomberil, descuentointambiental, val_alumbrado, estado, user) VALUES ($idp,'$_POST[catastral]','".$_POST['dvigencias'][$x]."','".$_POST['ddescintpredial'][$x]."','".$_POST['ddescintbomberil'][$x]."','".$_POST['ddescintambiental'][$x]."','".$_POST['dvalorAlumbrado'][$x]."','S',$user)";
 									mysqli_query($linkbd,$sql);
 								}
 							}		 

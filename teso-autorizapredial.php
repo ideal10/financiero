@@ -1473,7 +1473,7 @@
 
 							if($r[0]<=$_POST['vigmaxdescint'] && $_POST['aplicadescint']=='S')
 							{
-								$descipred=$ipredial*($_POST['porcdescint']/100)+$intereses[0]*($_POST['porcdescint']/100);
+								$descipred=$ipredial*($_POST['porcdescint']/100)+$intereses[0]*($_POST['porcdescint']/100)+$intereses[1]*($_POST['porcdescint']/100);
 								$descintpredial = $ipredial*($_POST['porcdescint']/100);
 								$descintbomberil = $intereses[0]*($_POST['porcdescint']/100);
 							}
