@@ -44,6 +44,7 @@
 							<img src="imagenes/busca.png" onClick="location.href='teso-buscanotasbancarias_new.php'" class="mgbt" title="Buscar"/>
 							<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('teso-principal.php','','');mypop.focus()" class="mgbt"/>
 							<img src="imagenes/nv.png" onClick="mypop=window.open('teso-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+							<img src="imagenes/iratras.png" title="Atr&aacute;s" v-on:Click="flechaVerde()" class="mgbt">
 						</td>
 					</tr>
 				</table>

@@ -189,11 +189,17 @@
 					$resdet = mysqli_query($linkbd, $sqldet);
 					$rowdet = mysqli_fetch_row($resdet);
 					$sutotal = $rowdet[0];
+					if($_POST['id'] != ''){
+						$numid = $_POST['id'];
+					}else{
+						$numid = '';
+					}
 					array_push($datos, $row[0]);//id notas
 					array_push($datos, $row[1]);//fecha
 					array_push($datos, $row[2]);//concepto
 					array_push($datos, $sutotal);//valor
 					array_push($datos, $row[3]);//estado
+					array_push($datos, $numid);//id
 					array_push($datosproceso, $datos);
 				}
 				$out['datosproceso'] = $datosproceso;

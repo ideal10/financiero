@@ -73,7 +73,7 @@
 						</tr>
 					</thead>
 					<tbody>
-						<tr v-for="(vcNotas,index) in selectNotas" v-on:DblClick="visualizarNotas(vcNotas[0])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style="text-rendering: optimizeLegibility; cursor: pointer !important;" >
+						<tr v-for="(vcNotas,index) in selectNotas" v-on:DblClick="visualizarNotas(vcNotas[0])" v-bind:class="vcNotas[5] == vcNotas[0] ? 'saludoyellow' : index % 2 ? 'saludo1a' : 'saludo2'" style="text-rendering: optimizeLegibility; cursor: pointer !important;" >
 							<td style="width:10%; font: 110% sans-serif; padding-left:10px; text-align:center;">{{ vcNotas[0] }}</td>
 							<td style="width:10%; font: 110% sans-serif; padding-left:10px; text-align:center;">{{ vcNotas[1] }}</td>
 							<td style="width:58%; font: 110% sans-serif; padding-left:10px">{{ vcNotas[2] }}</td>

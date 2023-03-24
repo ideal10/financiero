@@ -2,19 +2,37 @@ var app = new Vue({
 	el: '#myapp',
 	data:{
 		loading: false,
+		numeroNota:'',
 		selectNotas:[],
 	},
 	mounted: 
 	function()
 	{
 		this.loading = false;
+		this.cargaInicial();
 	},
 	methods:{
+		cargaInicial: function(){
+			let url = window.location.href;
+			let params = url.split("?")[1].split("&");
+			let id = params[0].split("=")[1];
+			let fecha1 = params[1].split("=")[1];
+			let fecha2 = params[2].split("=")[1];
+			if(id != ''){
+				this.numeroNota = id;
+			}
+			if(fecha1 != ''){
+				document.getElementById('fc_1198971545').value = fecha1;
+				document.getElementById('fc_1198971546').value = fecha2;
+				this.validarBusqueda(); 
+			}
+		},
 		buscaNotasVentana: async function(fecha1,fecha2){
 			this.loading = true;
 			var formData = new FormData();
 			formData.append('fecha1', fecha1);
 			formData.append('fecha2', fecha2);
+			formData.append('id', this.numeroNota);
 			await axios.post('vue/tesoreria/teso-notasbancarias_new.php?accion=vNotas',formData)
 			.then(
 				(response)=>{
@@ -132,7 +150,9 @@ var app = new Vue({
 		},
 		visualizarNotas: function(id)
 		{
-			location.href = "teso-editanotasbancarias_new.php?id=" + id;
+			let fecha1 = document.getElementById('fc_1198971545').value;
+			let fecha2 = document.getElementById('fc_1198971546').value;
+			location.href = "teso-editanotasbancarias_new.php?id=" + id + "&fechab1=" + fecha1 + "&fechab2=" + fecha2;
 		},
 	},
 });
