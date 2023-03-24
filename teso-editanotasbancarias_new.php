@@ -121,7 +121,7 @@
 							<td style="font: 120% sans-serif; padding-left:10px; width:42%;">{{ vcListaNotas[3] }} - {{ vcListaNotas[4] }}</td>
 							<td style="font: 120% sans-serif; padding-left:10px; width:10%; text-align:center;">{{ vcListaNotas[7] }}</td>
 							<td style="font: 120% sans-serif; padding-left:10px; width:13%; text-align:right;">{{ formatonumero(vcListaNotas[8]) }}</td>
-							<td style='text-align:center;' v-on:click="eliminaListaNotas(index,vcListaNotas[8])"><img src='imagenes/del.png'></td>
+							<td style='display: flex; justify-content: center;' v-on:click="eliminaListaNotas(index,vcListaNotas[8])" title="Eliminar"><div class='garbageX'></div></td>
 						</tr>
 					</tbody>
 					<tbody style="overflow:hidden !important;">

@@ -228,9 +228,16 @@ var app = new Vue({
 		},
 		validarGuardar: function(){
 			if(this.selectListaNotas.length > 0){
+				let titulos = "";
+				if(this.estado == "ACTIVA"){
+					titulos = "¿Esta seguro de modificar la nota bancaria?";
+				}else{
+					titulos = "¿la nota bancaria esta anulada si guarda la modificación se activara de nuevo?";
+				}
+
 				Swal.fire({
 					icon: 'question',
-					title: '¿Esta seguro modificar la nota bancaria?',
+					title: titulos,
 					showDenyButton: true,
 					confirmButtonText: 'Guardar',
 					confirmButtonColor: '#01CC42',

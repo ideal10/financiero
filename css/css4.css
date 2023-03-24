@@ -903,3 +903,12 @@
 
 	}
 }
+.garbageX {
+	width: 30px;
+	height: 28px;
+	background-image: url('../imagenes/garbage2.png');
+	background-size: cover; 
+}
+.garbageX:hover {
+	background-image: url('../imagenes/garbage3.png');
+}
