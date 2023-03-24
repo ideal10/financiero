@@ -858,3 +858,48 @@
 	box-shadow: inset 0px -10px 20px rgba(247, 3, 3, 0.808);
 	animation: parpadeo1 3s infinite;
 }
+
+.neon_rojo {
+	font-size: 30px;
+	color: white;
+	text-align: center;
+	text-shadow: 0 0 5px rgb(255, 0, 0), 0 0 10px rgb(255, 0, 0), 0 0 20px rgb(255, 0, 0), 0 0 40px rgb(255, 0, 0);
+	animation: glow 2s infinite alternate;
+	filter: blur(1px);
+	border: none;
+	background: none;
+	outline: none;
+}
+.neon_verde {
+	font-size: 30px;
+	color: white;
+	text-align: center;
+	text-shadow: 0 0 5px rgb(0, 255, 85), 0 0 10px rgb(0, 255, 85), 0 0 20px rgb(0, 255, 85), 0 0 40px rgb(0, 255, 85);
+	animation: glow 2s infinite alternate;
+	filter: blur(1px);
+	border: none;
+	background: none;
+	outline: none;
+}
+
+@keyframes glow {
+	from {
+		filter: saturate(50);
+		text-shadow: 0 0 5px rgb(255, 217, 0), 0 0 10px rgb(251, 255, 0), 
+					-2px -2px   #fff, -4px -4px   #fff,
+					-6px -6px   #fff,-8px -8px   #fff,
+					-10px -10px   #fff,-12px -12px   #fff,
+					-14x-14x   #fff,-16x-16x   #fff,
+					-18x-18x   #fff,-20x-20x   #fff; 
+	}
+    to {
+		filter: saturate(1);
+		text-shadow: -1px -1px white,
+		-2.5 px-2.5 px white,
+		-4 px-4 px white,
+		-6 px-6 px #fff,
+		-8 px-8 px #fcf,
+		-10 px-10 px #ccf;
+
+	}
+}

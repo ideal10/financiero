@@ -131,6 +131,19 @@
 			}break;
 			case 'guardar':{
 				$idnota = $_POST['idnota'];
+
+				$sql = "DELETE FROM tesonotasbancarias_cab WHERE id_comp = '$idnota'";
+				mysqli_query($linkbd, $sql);
+
+				$sql = "DELETE FROM tesonotasbancarias_det WHERE id_notabancab = '$idnota'";
+				mysqli_query($linkbd, $sql);
+
+				$sql = "DELETE FROM comprobante_cab WHERE numerotipo = '$idnota' AND tipo_comp = '9'";
+				mysqli_query($linkbd, $sql);
+
+				$sql = "DELETE FROM comprobante_det WHERE numerotipo = '$idnota' AND tipo_comp = '9'";
+				mysqli_query($linkbd, $sql);
+
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 				$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 				$vigencia = $fecha[3];
@@ -206,10 +219,70 @@
 				$res = mysqli_query($linkbd, $sql);
 				$row = mysqli_fetch_row($res);
 				$fecha = date('d/m/Y',strtotime($row[0]));
+				if($row[1] == 'S'){
+					$estadov = "ACTIVA";
+				}else{
+					$estadov = "ANULADA";
+				}
 				array_push($datosproceso, $fecha);//fecha
-				array_push($datosproceso, $row[1]);//estado
+				array_push($datosproceso, $estadov);//estado
 				array_push($datosproceso, $row[2]);//concepto
 				array_push($datosproceso, $row[3]);//tipo movimineto
+				$out['datosproceso'] = $datosproceso;
+			}break;
+			case 'cargaDT':{
+				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+				$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
+				$datosproceso = array();
+				$sql = "SELECT id_notabandet, docban, cc, tercero, gastoban, valor, estado, tipo_mov, ncuentaban FROM tesonotasbancarias_det WHERE id_notabancab = '".$_POST['idcomp']."'";
+				$res = mysqli_query($linkbd, $sql);
+				while($row = mysqli_fetch_row($res)){
+					$datos = array();
+					$sql1 = "SELECT TB1.razonsocial, TB3.nombre, TB2.cuenta, TB2.tipo, TB1.cedulanit 
+					FROM terceros AS TB1
+					INNER JOIN tesobancosctas AS TB2 ON TB2.tercero = TB1.cedulanit
+					INNER JOIN cuentasnicsp AS TB3 ON TB3.cuenta = TB2.cuenta
+					WHERE TB2.estado='S' AND TB2.ncuentaban = '$row[8]'";
+					$res1 = mysqli_query($linkbd, $sql1);
+					$row1 = mysqli_fetch_row($res1);
+					$nombanco = $row1[0];
+					$cuentacont = $row1[2];
+					$nitbanco = $row1[4];
+
+					$sql2 = "SELECT tipo FROM tesogastosbancarios WHERE codigo = '$row[4]'";
+					$res2 = mysqli_query($linkbd, $sql2);
+					$row2 = mysqli_fetch_row($res2);
+					$varaux = "$row2[0] - $row[4]";
+
+					$sqlcon = "SELECT concepto FROM tesogastosbancarios_det WHERE codigo = '$row[4]' AND vigencia = (SELECT MAX(vigencia) FROM tesogastosbancarios_det WHERE codigo = '$row[4]' AND tipoconce = 'GB' AND modulo = '4' AND estado = 'S') AND tipoconce = 'GB' AND modulo = '4' AND estado = 'S'";
+					$rescon = mysqli_query($linkbd, $sqlcon);
+					$rowcon = mysqli_fetch_row($rescon);
+					$concepcontable = $rowcon[0];
+
+					$sqlrcu = "SELECT DISTINCT cuenta FROM conceptoscontables_det WHERE modulo = '4' AND tipo = 'GB' AND cc = '$row[2]' AND tipocuenta = 'N' AND codigo = '$concepcontable' AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fechaf' AND modulo = '4' AND tipo = 'GB' AND cc = '$row[2]' AND tipocuenta = 'N' AND codigo = '$concepcontable')  ORDER BY credito";
+					$respcu = mysqli_query($linkbd,$sqlrcu);
+					$rowcu = mysqli_fetch_row($respcu);
+					if($rowcu[0] != ''){
+						$ctaconcepto = $rowcu[0];
+					}else{
+						$ctaconcepto = '';
+					}
+
+					array_push($datos, $row[2]);//centro de costo
+					array_push($datos, '');//concepto
+					array_push($datos, $row[1]);//documento banco
+					array_push($datos, $row[8]);//numero cuenta
+					array_push($datos, $nombanco);//nombre banco
+					array_push($datos, $cuentacont);//cuenta contable banco
+					array_push($datos, $nitbanco);//nit banco
+					array_push($datos, $varaux);//tipo - codigo gasto bancario
+					array_push($datos, $row[5]);//valor
+					array_push($datos, $ctaconcepto);//cuanta contable gasto
+					array_push($datos, $row[0]);//id detalle
+					array_push($datos, $row[6]);//estado
+					array_push($datos, $row[7]);//tipo movimiento
+					array_push($datosproceso, $datos);
+				}
 				$out['datosproceso'] = $datosproceso;
 			}break;
 		}
