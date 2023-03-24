@@ -184,6 +184,7 @@
 				$_POST['numpredial']=$r[0];
 				$_POST['codcat']=$r[1];
 				$_POST['fecha']=$r[2];
+				$_POST['fechaprueba'] = $r[2];
 				preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'],$fecha);
 				$_POST['fecha']=$fecha[3]."/".$fecha[2]."/".$fecha[1];
 				$_POST['vigencia']=$r[3];	
@@ -353,6 +354,7 @@
 								<td style="width:7%;" class="saludo1">Fecha:</td>
 								<td style="width:10%">
 									<input name="fecha" id="fecha" type="text" value="<?php echo $_POST['fecha']?>" maxlength="10" style="width:100%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly>
+									<input type="hidden" name="fechaprueba" id="fechaprueba" value="<?php echo $_POST['fechaprueba'] ?>">
 								</td>
 								<td style="width:7%;" class="saludo1">Vigencia:</td>
 								<td style="width:10%">

@@ -7,8 +7,8 @@
 	require "conversor.php";
 	require "validaciones.inc";
 
-	$linkbd_V7 = conectar_v7();
-	$linkbd_V7 -> set_charset("utf8");
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 
 	session_start();
 	date_default_timezone_set("America/Bogota");
@@ -238,7 +238,7 @@
                     if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
                         $sqlr="SELECT id,id_acuerdo,concepto,fecha,valor,estado FROM tesosuperavit WHERE estado = 'S' $crit1 $crit2 AND fecha BETWEEN '$f1' AND '$f2' ORDER BY id ASC";
                     }
-                }echo $sqlr."<br>";
+                }
                 $resp = mysqli_query($linkbd,$sqlr);
 				$ntr = mysqli_num_rows($resp);
                 @ $_POST['numtop']= $ntr;
