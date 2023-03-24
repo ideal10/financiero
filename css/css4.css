@@ -912,3 +912,9 @@
 .garbageX:hover {
 	background-image: url('../imagenes/garbage3.png');
 }
+.garbageY {
+	width: 30px;
+	height: 28px;
+	background-image: url('../imagenes/garbage1.png');
+	background-size: cover; 
+}

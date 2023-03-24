@@ -78,7 +78,7 @@
 							<td style="width:10%; font: 110% sans-serif; padding-left:10px; text-align:center;">{{ vcNotas[1] }}</td>
 							<td style="width:58%; font: 110% sans-serif; padding-left:10px">{{ vcNotas[2] }}</td>
 							<td style="width:15%; font: 110% sans-serif; padding-left:10px; text-align:right;">{{ formatonumero(vcNotas[3]) }}</td>
-							<td style="font: 110% sans-serif; padding-left:10px; text-align:center;"><img v-bind:src="vcNotas[4] == 'S' ? 'imagenes/garbage2.png' : 'imagenes/garbage1.png'" v-bind:class="vcNotas[4] == 'S' ? 'mgbt' : 'mgbt1'" v-bind:title="vcNotas[4] == 'S' ? 'Nota Activa' : 'Nota Anulada'" v-on:click="vcNotas[4] == 'S' ? validaAnular(vcNotas[0]) : notaAnulada(vcNotas[0])"/></td>
+							<td style="font: 110% sans-serif; display: flex; justify-content: center;" v-on:click="vcNotas[4] == 'S' ? validaAnular(vcNotas[0]) : notaAnulada(vcNotas[0])"><div v-bind:class="vcNotas[4] == 'S' ? 'garbageX' : 'garbageY'" v-bind:title="vcNotas[4] == 'S' ? 'Nota Activa' : 'Nota Anulada'"></td>
 						</tr>
 					</tbody>
 				</table>
