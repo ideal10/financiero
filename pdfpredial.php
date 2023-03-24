@@ -67,22 +67,29 @@
 	else {
 		$vigencia = $_POST['vigencia'];
 
-		$sqlFecha = "SELECT DATE_FORMAT(fechafin1,'%d/%m/%Y'), DATE_FORMAT(fechafin2,'%d/%m/%Y'),DATE_FORMAT(fechafin3,'%d/%m/%Y') FROM tesodescuentoincentivo WHERE vigencia = '$vigencia'";
+		$sqlFecha = "SELECT fechafin1, fechafin2, fechafin3 FROM tesodescuentoincentivo WHERE vigencia = '$vigencia'";
 		$rowFecha = mysqli_fetch_row(mysqli_query($linkbd, $sqlFecha));
 
-		//var_dump($rowFecha);
+		$a = $_POST['fechaprueba'];
+		$b = $rowFecha[0];
+		$c = $rowFecha[1];
+		$d = $rowFecha[2];
 
-		if ($_POST['fecha'] <= $rowFecha[0] ) {
-			$fecha = $rowFecha[1];
+		if ($a <= $b) {
+			preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $b, $f);
+			$fecha="$f[3]/$f[2]/$f[1]";
 		}
-		else if ($_POST['fecha'] <= $rowFecha[1]) {
-			$fecha = $rowFecha[1];
+		else if ($a <= $c) {
+			preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $c, $f);
+			$fecha="$f[3]/$f[2]/$f[1]";
 		}
-		else if ($_POST['fecha'] <= $rowFecha[2]) {
-			$fecha = $rowFecha[2];
+		else if ($a <= $d) {
+			preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $d, $f);
+			$fecha="$f[3]/$f[2]/$f[1]";
 		}
 		else {
-			$fecha = $_POST['fecha'];
+			preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $a, $f);
+			$fecha="$f[3]/$f[2]/$f[1]";
 		}
 	}
 
