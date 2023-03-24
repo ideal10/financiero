@@ -62,7 +62,7 @@
 	
 		$this->SetY(27);
 		$this->Cell(50.2);
-		$this->multiCell(209.5,4,''.$_POST['nombre'],'T','L');
+		$this->multiCell(209.5,4,''.utf8_decode($_POST['nombre']),'T','L');
 	
 		$this->SetY(10);
     	$this->Cell(222.1);
