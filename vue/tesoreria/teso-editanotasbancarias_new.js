@@ -18,6 +18,8 @@ var app = new Vue({
 		valorListaNotas:'0',
 		cuentaContable:'',
 		estado:'',
+		nbMayor:'',
+		nbMenor:'',
 		selectTipoMovimiento:[],
 		selectCentroCosto:[],
 		selectGastoBancario:[],
@@ -61,6 +63,7 @@ var app = new Vue({
                     this.concepto = response.data.datosproceso[2];
 					this.estado = response.data.datosproceso[1];
 					this.cargaDetalles(response.data.datosproceso[0]);
+					this.nbMayorMenor();
 				}
 			).catch((error) => {
 				this.error = true
@@ -234,7 +237,6 @@ var app = new Vue({
 				}else{
 					titulos = "¿la nota bancaria esta anulada si guarda la modificación se activara de nuevo?";
 				}
-
 				Swal.fire({
 					icon: 'question',
 					title: titulos,
@@ -290,6 +292,33 @@ var app = new Vue({
 			Object.keys(this.selectListaNotas).forEach(e => {formData.append(`inflistanotas[${e}]`, this.selectListaNotas[e])});
 			axios.post('vue/tesoreria/teso-notasbancarias_new.php?accion=guardar', formData)
 			.then();
+		},
+		nbMayorMenor: async function(){
+			await axios.post('vue/tesoreria/teso-notasbancarias_new.php?accion=nbMyMr')
+			.then(
+				(response)=>{
+					this.nbMayor = response.data.datosproceso[0];
+					this.nbMenor = response.data.datosproceso[1];
+				}
+			).catch((error) => {
+				this.error = true
+			});
+		},
+		atrasc: function(){
+			let id = this.numeroNota;
+			let minim = this.nbMenor;
+			id = parseFloat(id) - 1;
+			if(id >= minim){
+				location.href = "teso-editanotasbancarias_new.php?id=" + id;
+			}
+		},
+		adelante: function(){
+			let id = this.numeroNota;
+			let maxim = this.nbMayor;
+			id = parseFloat(id) + 1;
+			if(id <= maxim){
+				location.href = "teso-editanotasbancarias_new.php?id=" + id;
+			}
 		},
 	},
 });

@@ -285,6 +285,15 @@
 				}
 				$out['datosproceso'] = $datosproceso;
 			}break;
+			case 'nbMyMr':{
+				$datosproceso = array();
+				$sql = "SELECT MAX(id_comp), MIN(id_comp) FROM tesonotasbancarias_cab";
+				$res = mysqli_query($linkbd, $sql);
+				$row = mysqli_fetch_row($res);
+				array_push($datosproceso, $row[0]);
+				array_push($datosproceso, $row[1]);
+				$out['datosproceso'] = $datosproceso;
+			}
 		}
 	}
 	header("Content-type: application/json");

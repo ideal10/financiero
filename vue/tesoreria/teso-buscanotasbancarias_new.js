@@ -132,7 +132,7 @@ var app = new Vue({
 		},
 		visualizarNotas: function(id)
 		{
-			location.href="teso-editanotasbancarias_new.php?id="+id;
+			location.href = "teso-editanotasbancarias_new.php?id=" + id;
 		},
 	},
 });
