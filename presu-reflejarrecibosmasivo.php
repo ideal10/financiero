@@ -342,7 +342,17 @@
 			?>
 
 			<?php
-			
+
+			$_POST['fechafin'];
+			preg_match("/([0-9]{4})\/([0-9]{2})\/([0-9]{2})/", $_POST['fechafin'],$fecha);
+			$vigusu=$fecha[1];
+			$vigencia = $vigusu;
+
+			$sqlrSec = "SELECT id_sp FROM centrocostos_seccionpresupuestal LIMIT 1";
+			$respSec = mysqli_query($linkbd_v7, $sqlrSec);
+			$rowSec = mysqli_fetch_row($respSec);
+			$seccion_presupuestal = $rowSec[0];
+
 			if($_POST['oculto']==2){
 				//Se actualizan a vacio las variables
 				unset($_POST['cuentacaja']);
@@ -380,8 +390,6 @@
 				
 				for($n=0; $n<count($_POST['recaudocc']); $n++){
 						
-						$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
-						$vigencia = $vigusu;
 						$codrecibo = $_POST['recaudocc'][$n];
 						$sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_CAJA'";
 						$res = mysqli_query($linkbd_v7, $sqlr);
@@ -433,71 +441,27 @@
 							{
 								case 1: //Predial
 								{
-									$sql="SELECT FIND_IN_SET($_POST[idcomp],recibo),idacuerdo FROM tesoacuerdopredial ";
-									$result = mysqli_query($linkbd_v7, $sql);
-									$val=0;
-									$compro=0;
-									while($fila = mysqli_fetch_row($result))
+									
+									$_POST['tipo']="2";
+									$sqlr="select *from tesoliquidapredial, tesoreciboscaja where tesoliquidapredial.idpredial=tesoreciboscaja.id_recaudo and tesoreciboscaja.estado !=''  and tesoreciboscaja.id_recibos='$_POST[idcomp]' ";
+									$_POST['encontro']="";
+									$res = mysqli_query($linkbd_v7, $sqlr);
+									while ($row = mysqli_fetch_row($res)) 
 									{
-										if($fila[0]!=0)
-										{
-											$val=$fila[0];
-											$compro=$fila[1];
-											break;
-										}
+										preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/",$row[23],$fecha);
+										$_POST['fecha']="$fecha[3]/$fecha[2]/$fecha[1]";
+										$_POST['codcatastral']=$row[1];
+										$_POST['idrecaudo']=$row[25];	
+										$_POST['vigencia']=$row[3];			
+										$_POST['concepto']=$row[17].' Cod Catastral No '.$row[1];	
+										$_POST['valorecaudo']=$row[8];		
+										$_POST['totalc']=$row[8];	
+										$_POST['tercero']=$row[4];		
+										$_POST['modorec']=$row[24];
+										$_POST['banco']=$row[25]; 				
+										$_POST['encontro']=1;
 									}
-									if($val>0)
-									{
-										$_POST['tipo']="1";
-										$_POST['idrecaudo']=$compro;		
-										$sqlr="select vigencia from tesoacuerdopredial_det where tesoacuerdopredial_det.idacuerdo=$_POST[idrecaudo]  ";
-										$res = mysqli_query($linkbd_v7, $sqlr);
-										$vigencias="";
-										while($row = mysqli_fetch_row($res)){$vigencias.=($row[0]."-");}
-										$vigencias=utf8_decode("Años liquidados: ".substr($vigencias,0,-1));
-										
-										//OBTENER CUOTA ACTUAL
-										$sqlr = "SELECT FIND_IN_SET($_POST[idcomp],recibo) as cuota FROM tesoacuerdopredial WHERE idacuerdo=$_POST[idrecaudo]";
-										$data = view($sqlr);
-										$_POST['cuotas'] = $data[0]['cuota']-1;
-					
-										$sql="select * from tesoacuerdopredial where tesoacuerdopredial.idacuerdo=$_POST[idrecaudo] and estado<>'N' ";
-										$result = mysqli_query($linkbd_v7, $sql);
-										$_POST['encontro']="";
-										while($row = mysqli_fetch_row($result))
-										{
-											$_POST['tcuotas']=$row[4];
-											$_POST['codcatastral']=$row[1];	
-											if($_POST['concepto']==""){$_POST['concepto']=$vigencias.' Cod Catastral No '.$row[1];}	
-												$_POST['valorecaudo']=$row[7];		
-												$_POST['totalc']=$row[7];	
-												$_POST['tercero']=$row[13];										
-												$_POST['encontro']=1;
-										}
-					
-									}
-									else
-									{
-										$_POST['tipo']="2";
-										$sqlr="select *from tesoliquidapredial, tesoreciboscaja where tesoliquidapredial.idpredial=tesoreciboscaja.id_recaudo and tesoreciboscaja.estado !=''  and tesoreciboscaja.id_recibos='$_POST[idcomp]' ";
-										$_POST['encontro']="";
-										$res = mysqli_query($linkbd_v7, $sqlr);
-										while ($row = mysqli_fetch_row($res)) 
-										{
-											preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/",$row[23],$fecha);
-											$_POST['fecha']="$fecha[3]/$fecha[2]/$fecha[1]";
-											$_POST['codcatastral']=$row[1];
-											$_POST['idrecaudo']=$row[25];	
-											$_POST['vigencia']=$row[3];			
-											$_POST['concepto']=$row[17].' Cod Catastral No '.$row[1];	
-											$_POST['valorecaudo']=$row[8];		
-											$_POST['totalc']=$row[8];	
-											$_POST['tercero']=$row[4];		
-											$_POST['modorec']=$row[24];
-											$_POST['banco']=$row[25]; 				
-											$_POST['encontro']=1;
-										}
-									}	  				
+									  				
 									$sqlr="select *from tesoreciboscaja where tipo='1' and id_recaudo=$_POST[idrecaudo] and vigencia='".$_POST['vigencia']."' and id_recibos=$_POST[idcomp]";
 									$res = mysqli_query($linkbd_v7, $sqlr);
 									$row = mysqli_fetch_row($res); 
@@ -587,45 +551,37 @@
 										$_POST['dvalores'][]=$_POST['vcobrorecibo'];
 									}
 									$_POST['trec']='PREDIAL';	 
-									if($_POST['tipo']=='1')
+									
+									/* $sqlr="select *from tesoliquidapredial_det where idpredial=$_POST[idrecaudo] and estado ='S'  and 1=$_POST[tiporec]"; */
+									$sqlr="select tb1.vigliquidada, tb1.totaliquidavig, tb2.codigocatastral from tesoliquidapredial_det AS tb1, tesoliquidapredial AS tb2 where tb1.idpredial = '".$_POST['idrecaudo']."' AND tb1.idpredial = tb2.idpredial and tb1.estado ='S' and 1=".$_POST['tiporec'];
+									$res = mysqli_query($linkbd_v7, $sqlr);
+									//*******************CREANDO EL RECIBO DE CAJA DE PREDIAL ***********************
+									while ($row = mysqli_fetch_row($res)) 
 									{
-										$sqlr = "select * from tesoacuerdopredial_det where idacuerdo=$_POST[idrecaudo] ";
-										$res = mysqli_query($linkbd_v7, $sqlr);
-										//*******************CREANDO EL RECIBO DE CAJA DE PREDIAL ***********************
-										while ($row = mysqli_fetch_row($res)) 
-										{
-											$vig=$row[13];
+										$vig=$row[0];
+										if(substr($row[2],0,2) == '00'){
 											if($vig==$vigusu)
 											{
-												$sqlr2="select * from tesoingresos where codigo='01'";
-												$res2=mysqli_query($linkbd_v7, $sqlr2);
-												$row2 =mysqli_fetch_row($res2); 
-												$_POST['dcoding'][]=$row2[0];
-												$_POST['dncoding'][]=$row2[1]." ".$vig;			 		
-												$_POST['dvalores'][]=($row[10]/$_POST['tcuotas']);		 
-											}
-											else
-											{	
-												$sqlr2="select * from tesoingresos where codigo='03'";
+												$sqlr2="select * from tesoingresos_predial where codigo='03'";
 												$res2 = mysqli_query($linkbd_v7, $sqlr2);
 												$row2 = mysqli_fetch_row($res2); 
 												$_POST['dcoding'][]=$row2[0];
 												$_POST['dncoding'][]=$row2[1]." ".$vig;			 		
-												$_POST['dvalores'][]=($row[10]/$_POST['tcuotas']);		
+												$_POST['dvalores'][]=$row[1];		 
 											}
-										}
-									}
-									else
-									{
-										$sqlr="select *from tesoliquidapredial_det where idpredial=$_POST[idrecaudo] and estado ='S'  and 1=$_POST[tiporec]";
-										$res = mysqli_query($linkbd_v7, $sqlr);
-										//*******************CREANDO EL RECIBO DE CAJA DE PREDIAL ***********************
-										while ($row = mysqli_fetch_row($res)) 
-										{
-											$vig=$row[1];
+											else
+											{	
+												$sqlr2="select * from tesoingresos_predial where codigo='04'";
+												$res2 = mysqli_query($linkbd_v7, $sqlr2);
+												$row2 = mysqli_fetch_row($res2); 
+												$_POST['dcoding'][]=$row2[0];
+												$_POST['dncoding'][]=$row2[1]." ".$vig;			 		
+												$_POST['dvalores'][]=$row[1];		
+											}
+										}else{
 											if($vig==$vigusu)
 											{
-												$sqlr2="select * from tesoingresos where codigo='01'";
+												$sqlr2="select * from tesoingresos_predial where codigo='01'";
 												$res2 = mysqli_query($linkbd_v7, $sqlr2);
 												$row2 = mysqli_fetch_row($res2); 
 												$_POST['dcoding'][]=$row2[0];
@@ -634,15 +590,14 @@
 											}
 											else
 											{	
-												$sqlr2="select * from tesoingresos where codigo='03'";
+												$sqlr2="select * from tesoingresos_predial where codigo='02'";
 												$res2 = mysqli_query($linkbd_v7, $sqlr2);
 												$row2 = mysqli_fetch_row($res2); 
 												$_POST['dcoding'][]=$row2[0];
 												$_POST['dncoding'][]=$row2[1]." ".$vig;			 		
-												$_POST['dvalores'][]=$row[11];		
+												$_POST['dvalores'][]=$row[1];		
 											}
 										}
-								
 									}
 								   
 								}break;
@@ -744,63 +699,46 @@
 									$concecc=$_POST['idcomp'];
 									echo "<input type='hidden' name='concec' value='$concecc'>";	
 									
-									if($_POST['tipo']=='1'){
-										$cuotas=intval($_POST['cuotas']);
-										$totcuotas=intval($_POST['tcuotas']);
-										if(($totcuotas-$cuotas)==0){
-											$sqlrp="Select tesoacuerdopredial_det.vigencia,tesoacuerdopredial.codcatastral from tesoacuerdopredial_det,tesoacuerdopredial where tesoacuerdopredial_det.idacuerdo=$_POST[idrecaudo] AND tesoacuerdopredial_det.idacuerdo=tesoacuerdopredial.idacuerdo";
-											$resq = mysqli_query($linkbd_v7, $sqlrp);
-											while($rq = mysqli_fetch_row($resq))
-											{
-												$sqlr2="update tesoprediosavaluos set pago='S' where codigocatastral='".$rq[1]."' AND vigencia='".$rq[0]."' ";
-												mysqli_query($linkbd_v7, $sqlr2);
-											}
-										}
-									}else{
-										$sqlr="Select *from tesoliquidapredial_det where idpredial=$_POST[idrecaudo]";
-										$resq = mysqli_query($linkbd_v7, $sqlr);
-										while($rq = mysqli_fetch_row($resq))
-										{
-											$sqlr2="update tesoprediosavaluos set pago='S' where codigocatastral=(select codigocatastral from tesoliquidapredial WHERE   idpredial=$_POST[idrecaudo]) AND vigencia=$rq[1]";
-											mysqli_query($linkbd_v7, $sqlr2);
-										}
+									$sqlr="Select *from tesoliquidapredial_det where idpredial=$_POST[idrecaudo]";
+									$resq = mysqli_query($linkbd_v7, $sqlr);
+									while($rq = mysqli_fetch_row($resq))
+									{
+										$sqlr2="update tesoprediosavaluos set pago='S' where codigocatastral=(select codigocatastral from tesoliquidapredial WHERE   idpredial=$_POST[idrecaudo]) AND vigencia=$rq[1]";
+										mysqli_query($linkbd_v7, $sqlr2);
 									}
+									
 									echo"
 									<script>
 										document.form2.numero.value='';
 										document.form2.valor.value=0;
 									</script>";
-									if($_POST['tipo']=='1'){
-										$sql = "SELECT T1.porcentaje_valor,T1.valor_pago FROM tesoacuerdopredial_pagos T1 WHERE T1.idacuerdo=$_POST[idrecaudo] AND T1.cuota=$_POST[cuotas]";
-										$dat = view($sql);
-										$sqlrs="select *from tesoacuerdopredial_det where tesoacuerdopredial_det.idacuerdo=$_POST[idrecaudo] ";
-										$res = mysqli_query($linkbd_v7, $sqlrs);	
-										$rowd = mysqli_fetch_row($res);
-										$tasadesc=round(($rowd[5]*$dat[0]['porcentaje_valor'])/100,2);
-										$sqlr="select *from tesoacuerdopredial_det where tesoacuerdopredial_det.idacuerdo=$_POST[idrecaudo]";
-									}else{
-										$sqlrs="select *from tesoliquidapredial_det where tesoliquidapredial_det.idpredial=$_POST[idrecaudo] and estado ='S'  and 1=$_POST[tiporec]";
-										$res = mysqli_query($linkbd_v7, $sqlrs);	
-										$rowd = mysqli_fetch_row($res);
-										$tasadesc=($rowd[6]/100);
-										$sqlrs="select *from tesoliquidapredial_det where tesoliquidapredial_det.idpredial=$_POST[idrecaudo] and estado ='S'  and 1=$_POST[tiporec]";
-									}
+									
+									$sqlrs="select *from tesoliquidapredial_det where tesoliquidapredial_det.idpredial=$_POST[idrecaudo] and estado ='S'  and 1=$_POST[tiporec]";
+									$res = mysqli_query($linkbd_v7, $sqlrs);	
+									$rowd = mysqli_fetch_row($res);
+									$tasadesc=($rowd[6]/100);
+									$sqlrs="select *from tesoliquidapredial_det where tesoliquidapredial_det.idpredial=$_POST[idrecaudo] and estado ='S'  and 1=$_POST[tiporec]";
+									
 									$res = mysqli_query($linkbd_v7, $sqlrs);
 									//*******************CREANDO EL RECIBO DE CAJA DE PREDIAL ***********************
 									$query = "DELETE FROM pptorecibocajappto WHERE idrecibo=$concecc";
 									mysqli_query($linkbd_v7, $query);
 									while ($row = mysqli_fetch_row($res)) 
 									{
-										if($_POST['tipo']=='1'){
-											$vig=$row[13];
-											$vlrdesc=round($row[9]*$dat[0]['porcentaje_valor'],2);
-										}else{
-											$vig=$row[1];
-											$vlrdesc=$row[10];	
-										}
+										
+										$vig=$row[1];
+										$vlrdesc=$row[10];
+										
 										if($vig==$vigusu) //*************VIGENCIA ACTUAL *****************
 										{
-											$sqlr2="select * from tesoingresos_det where codigo='01' AND modulo='4' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo='01' AND modulo='4' AND cuentapres != '') group by concepto";
+											$codigoIng = '';
+											if(substr($cedulaCatastral,0,2) == '00'){
+												$codigoIng = '03';
+											}else{
+												$codigoIng = '01';
+											}
+
+											$sqlr2="SELECT * FROM tesoingresos_predial_det WHERE codigo='$codigoIng' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = '$codigoIng') GROUP BY concepto ORDER BY concepto ASC";
 											$res2 = mysqli_query($linkbd_v7, $sqlr2);
 											
 											//****** $cuentacb   ES LA CUENTA CAJA O BANCO
@@ -808,324 +746,94 @@
 											{
 												switch($rowi[2])
 												{
-													case '01': //***  VALOR PREDIAL
-													{
-														//**** busca descuento PREDIAL
-														$sqlrds="select * from tesoingresos_det where codigo='01' and concepto='P01' AND MODULO='4' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo='01' AND modulo='4' and concepto='P01' AND cuentapres != '')";
-														$resds = mysqli_query($linkbd_v7, $sqlrds);
-														while($rowds = mysqli_fetch_row($resds))
-														{$descpredial=round($vlrdesc*round($rowds[5]/100,2),2);}
-														$porce=$rowi[5];
-														if($_POST['tipo']=='1'){
-															$valorcred=round($row[2]*$dat[0]['porcentaje_valor'],2);
-															$valordeb=round($row[2]*$dat[0]['porcentaje_valor'],2);
-														}else{
-															$valorcred=$row[4];
-															$valordeb=$row[4];
-														}				 
+													case '21': case '20': //***  VALOR PREDIAL
+													{														
+														$valorcred=$row[4];
+																		 
 														if($valorcred>0)
 														{
 															//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
-															if($_POST['tipo']=='1'){
-																$vi=$valordeb-$descpredial;
-															}else{
-																$vi=$row[4]-$descpredial;
-															}	
+															$vi=$valorcred-$row[10];
+																
 															if($_POST['cobro_ambiental'] == 'S')
 															{
 																$vi = $vi - $row[8];
 															}
-															//****creacion documento presupuesto ingresos
-															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='01' AND vigencia=$vigusu";
-															$resul = mysqli_query($linkbd_v7, $sql);
-															$numreg = mysqli_num_rows($resul);
-															while($rowp = mysqli_fetch_row($resul))
-															{
-																$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
-																if($rowp[0]!="" && $vi>0)
-																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,fuente) values('$rowp[0]', $concecc,$vi,'$vigusu','$fuenteIngreso')";
-																	mysqli_query($linkbd_v7, $sqlr);	
-																}
-															}
-															
 
-															if($numreg==0 )
-															{
-																if($vi>0)
-																{
-																	$sqlrSec = "SELECT id_sp FROM centrocostos_seccionpresupuestal LIMIT 1";
-																	$respSec = mysqli_query($linkbd_v7, $sqlrSec);
-																	$rowSec = mysqli_fetch_row($respSec);
-
-
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'$vigusu','N','01', '$rowi[10]', '$rowi[7]', '$rowSec[0]', 'CSF', '1')";
-																	mysqli_query($linkbd_v7, $sqlr);
-																	$sqlr="";
-																}
-															}
-															//************ FIN MODIFICACION PPTAL		
-														}
-													}break;  
-													case '02':
-													{
-														$porce=$rowi[5];
-														if($_POST['tipo']=='1'){
-															$valorcred=round($row[7]*$dat[0]['porcentaje_valor'],2);
-															$valordeb=round($row[7]*$dat[0]['porcentaje_valor'],2);
-														}else{
-															$valorcred=$row[8];
-															$valordeb=$row[8];	
-														}			 
-														if($valorcred>0)
-														{							
-															//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
-															if($_POST['tipo']=='1'){
-																$vi=$valordeb;
-															}else{
-																$vi=$row[8];
-															}
+															$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,ingreso,fuente,seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]', $concecc,$vi,'$vigusu','$codigoIng','$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
+															mysqli_query($linkbd_v7, $sqlr);	
 																
-															//****creacion documento presupuesto ingresos
-															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='02' AND vigencia='$vigusu'";
-															$resul = mysqli_query($linkbd_v7, $sql);
-															$numreg=mysqli_num_rows($resul);
-															while($rowp = mysqli_fetch_row($resul))
-															{
-																$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
-																if($rowp[0]!="" && $vi>0)
-																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowp[0]', $concecc,$vi,'$vigusu','$fuenteIngreso')";
-																	mysqli_query($linkbd_v7, $sqlr);	
-																}
-															}
+
 															/* if($numreg==0 )
 															{
-																$fuenteIngreso = consularFuenteIngresos($rowi[6], $vigusu);
 																if($vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowi[6]', $concecc,$vi,'$vigusu', '$fuenteIngreso')";
-																	mysqli_query($linkbd_v7, $sqlr);	
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'$vigusu','N','$codigoIng', '$rowi[10]', '$rowi[7]', '$seccion_presupuestal', 'CSF', '1')";
+																	mysqli_query($linkbd_v7, $sqlr);
+																	$sqlr="";
 																}
 															} */
-															if($numreg==0 )
-															{
-																if($vi>0)
-																{
-																	$sqlrSec = "SELECT id_sp FROM centrocostos_seccionpresupuestal LIMIT 1";
-																	$respSec = mysqli_query($linkbd_v7, $sqlrSec);
-																	$rowSec = mysqli_fetch_row($respSec);
+															//************ FIN MODIFICACION PPTAL		
+														}
+													}break;
+													case '24': case '25':
+													{
+														$valorcred=$row[8];
+														 
+														if($valorcred>0)
+														{					
+															//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 
-
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'$vigusu','N','02', '$rowi[10]', '$rowi[7]', '$rowSec[0]', 'CSF', '1')";
-																	mysqli_query($linkbd_v7, $sqlr);
-																	$sqlr="";
-																}
-															}	
+															$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,ingreso,fuente,seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]', $concecc,$valorcred,'$vigusu','$codigoIng','$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
+															mysqli_query($linkbd_v7, $sqlr);	
+																
 														}
 													}break;  
-													case '03': 	
-													{		
-														$sqlrds="select * from tesoingresos_det where codigo='01' and concepto='P10' AND modulo='4' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo='01' AND modulo='4' and concepto='P10' AND cuentapres != '')";
-														$resds = mysqli_query($linkbd_v7, $sqlrds);
-														while($rowds =mysqli_fetch_row($resds))
-														{$descpredial=round($vlrdesc*round($rowds[5]/100,2),2);}
-														$porce=$rowi[5];
-														if($_POST['tipo']=='1'){
-															$valorcred=round($row[5]*$dat[0]['porcentaje_valor'],2);
-															$valordeb=round($row[5]*$dat[0]['porcentaje_valor'],2);
-														}else{
-															$valorcred=$row[6];
-															$valordeb=$row[6];
-														}			 	
+													case '26': case '27': 	
+													{
+														$valorcred=$row[6];
+																	 	
 														if($valorcred>0)
-														{							
-															//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
-															if($_POST['tipo']=='1'){
-																$vi=$valordeb-$descpredial;
-															}else{
-																$vi=$row[6]-$descpredial;
-															}
+														{
+
+															$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,ingreso,fuente,seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]', $concecc,$valorcred,'$vigusu','$codigoIng','$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
+															mysqli_query($linkbd_v7, $sqlr);
 															
-															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='03' AND vigencia=$vigusu";
-															$resul=mysqli_query($linkbd_v7, $sql);
-															$numreg=mysqli_num_rows($resul);
-															while($rowp = mysqli_fetch_row($resul))
-															{
-																$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
-																if($rowp[0]!="" && $vi>0)
-																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowp[0]',$concecc,$vi,'".$vigusu."', '$fuenteIngreso')";
-																	mysqli_query($linkbd_v7, $sqlr);	
-																}
-															}
-															
-
-															if($numreg==0 )
-															{
-																if($vi>0)
-																{
-																	$sqlrSec = "SELECT id_sp FROM centrocostos_seccionpresupuestal LIMIT 1";
-																	$respSec = mysqli_query($linkbd_v7, $sqlrSec);
-																	$rowSec = mysqli_fetch_row($respSec);
-
-
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'$vigusu','N','03', '$rowi[10]', '$rowi[7]', '$rowSec[0]', 'CSF', '1')";
-																	mysqli_query($linkbd_v7, $sqlr);
-																	$sqlr="";
-																}
-															}
 															//************ FIN MODIFICACION PPTAL			
 														}
 													}break;  
-													case 'P02': 
+													case '28': 
 													{
-														$porce=$rowi[5];
-														if($_POST['tipo']=='1'){
-															$valorcred=round($row[3]*$dat[0]['porcentaje_valor'],2);
-														}else{
-															$valorcred=$row[5];
-														}	 	
-														$valordeb=$valorcred;
+														$valorcred=$row[5];
+														
 														if($valorcred>0)
 														{
-															//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
-															if($_POST['tipo']=='1'){
-																$vi=$valordeb;
-															}else{
-																$vi=$row[5];
-															}
-																
-															//****creacion documento presupuesto ingresos
-															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='P02' AND vigencia=$vigusu";
-															$resul = mysqli_query($linkbd_v7, $sql);
-															$numreg = mysqli_num_rows($resul);
-															while($rowp = mysqli_fetch_row($resul))
-															{
-																$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
-																if($rowp[0]!="" && $vi>0)
-																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowp[0]',$concecc,$vi,'".$vigusu."', '$fuenteIngreso')";
-																	mysqli_query($linkbd_v7, $sqlr);	
-																}
-															}
-															
-
-															if($numreg==0 )
-															{
-																if($vi>0)
-																{
-																	$sqlrSec = "SELECT id_sp FROM centrocostos_seccionpresupuestal LIMIT 1";
-																	$respSec = mysqli_query($linkbd_v7, $sqlrSec);
-																	$rowSec = mysqli_fetch_row($respSec);
-
-
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'$vigusu','N','P02', '$rowi[10]', '$rowi[7]', '$rowSec[0]', 'CSF', '1')";
-																	mysqli_query($linkbd_v7, $sqlr);
-																	$sqlr="";
-																}
-															}
-															//************ FIN MODIFICACION PPTAL	
+															$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,ingreso,fuente,seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]', $concecc,$valorcred,'$vigusu','$codigoIng','$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
+															mysqli_query($linkbd_v7, $sqlr);
 														}
 													}break;  
-													case 'P04':
+													case '30':
 													{
-														$porce=$rowi[5];
-														if($_POST['tipo']=='1'){
-															$valorcred=round($row[6]*$dat[0]['porcentaje_valor'],2);
-														}else{
-															$valorcred=$row[7];
-														}	
-														$valordeb=$valorcred;		 	
+														$valorcred=$row[7];	 	
 														if($valorcred>0)
-														{			
-															//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
-															if($_POST['tipo']=='1'){
-																$vi=$valordeb;
-															}else{
-																$vi=$row[7];
-															}
-																
-															  //****creacion documento presupuesto ingresos
-															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='P04' AND vigencia=$vigusu";
-															//echo $sql;
-															$resul=mysqli_query($linkbd_v7, $sql);
-															$numreg=mysqli_num_rows($resul);
-															while($rowp = mysqli_fetch_row($resul))
-															{
-																$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
-																if($rowp[0]!="" && $vi>0)
-																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowp[0]',$concecc,$vi,'".$vigusu."', '$fuenteIngreso')";
-																	mysqli_query($linkbd_v7, $sqlr);	
-																}
-															}
+														{
+															$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,ingreso,fuente,seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]', $concecc,$valorcred,'$vigusu','$codigoIng','$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
+															mysqli_query($linkbd_v7, $sqlr);
 															
-															if($numreg==0 )
-															{
-																if($vi>0)
-																{
-																	$sqlrSec = "SELECT id_sp FROM centrocostos_seccionpresupuestal LIMIT 1";
-																	$respSec = mysqli_query($linkbd_v7, $sqlrSec);
-																	$rowSec = mysqli_fetch_row($respSec);
-
-
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'$vigusu','N','P04', '$rowi[10]', '$rowi[7]', '$rowSec[0]', 'CSF', '1')";
-																	mysqli_query($linkbd_v7, $sqlr);
-																	$sqlr="";
-																}
-															}	
-															//************ FIN MODIFICACION PPTAL	
 														}
 													}break;  
-													case 'P07': 
+													case '29': 
 													{
-														$porce=$rowi[5];
-														if($_POST['tipo']=='1'){
-															$valorcred=round($row[8]*$dat[0]['porcentaje_valor'],2);	
-														}else{
-															$valorcred=$row[9];
-														}	 
-														$valordeb=$valorcred;
+														$valorcred=$row[9];
+														 
 														if($valorcred>0)
-														{			
-															//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
-															if($_POST['tipo']=='1'){
-																$vi=$valordeb;
-															}else{
-																$vi=$row[9];
-															}
-															//****creacion documento presupuesto ingresos
-															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='P07' AND vigencia=$vigusu";
-															$resul = mysqli_query($linkbd_v7, $sql);
-															$numreg = mysqli_num_rows($resul);
-															while($rowp = mysqli_fetch_row($resul))
-															{
-																$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
-																if($rowp[0]!="" && $vi>0)
-																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,fuente) values('$rowp[0]',$concecc,$vi,'".$vigusu."','$fuenteIngreso')";
-																	mysqli_query($linkbd_v7, $sqlr);	
-																}
-															}
-															if($numreg==0 )
-															{
-																if($vi>0)
-																{
-																	$sqlrSec = "SELECT id_sp FROM centrocostos_seccionpresupuestal LIMIT 1";
-																	$respSec = mysqli_query($linkbd_v7, $sqlrSec);
-																	$rowSec = mysqli_fetch_row($respSec);
-
-
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'$vigusu','N','P07', '$rowi[10]', '$rowi[7]', '$rowSec[0]', 'CSF', '1')";
-																	mysqli_query($linkbd_v7, $sqlr);
-																	$sqlr="";
-																}
-															}
-															//************ FIN MODIFICACION PPTAL	
+														{
+															$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,ingreso,fuente,seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]', $concecc,$valorcred,'$vigusu','$codigoIng','$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
+															mysqli_query($linkbd_v7, $sqlr);
+															
 														}
 													}break; 	
-													case 'P18': 
+													case '34': 
 													{
 														$siAlumbrado=0;
 														$sqlrDesc = "SELECT val_alumbrado FROM tesoliquidapredial_desc WHERE id_predial='$row[0]' AND vigencia=$vig ORDER BY vigencia ASC";
@@ -1137,433 +845,104 @@
 														if($siAlumbrado>0)
 														{
 															$vi=round($siAlumbrado,0);
-															if($vi>0)
-															{	
-																//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
-																//****creacion documento presupuesto ingresos
-																$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='P18' AND vigencia=$vigusu";
-																$resul=mysqli_query($linkbd_v7, $sql);
-																$numreg=mysqli_num_rows($resul);
-																while($rowp = mysqli_fetch_row($resul))
-																{
-																	$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
-																	if($rowp[0]!="" && $vi>0)
-																	{
-																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowp[0]',$concecc,$vi,'".$vigusu."', '$fuenteIngreso')";
-																		mysqli_query($linkbd_v7, $sqlr);	
-																	}
-																}
-																
+															$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,ingreso,fuente,seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]', $concecc,$vi,'$vigusu','$codigoIng','$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
+															mysqli_query($linkbd_v7, $sqlr);
 
-																if($numreg==0 )
-																{
-																	if($vi>0)
-																	{
-																		$sqlrSec = "SELECT id_sp FROM centrocostos_seccionpresupuestal LIMIT 1";
-																		$respSec = mysqli_query($linkbd_v7, $sqlrSec);
-																		$rowSec = mysqli_fetch_row($respSec);
-
-
-																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'$vigusu','N','P18', '$rowi[10]', '$rowi[7]', '$rowSec[0]', 'CSF', '1')";
-																		mysqli_query($linkbd_v7, $sqlr);
-																		$sqlr="";
-																	}
-																}
-																//************ FIN MODIFICACION PPTAL	
-															}
 														}
 													}break;
 												}
 											}
-											if($_POST['tipo']=='1'){
-												$_POST['dcoding'][]=$row2[0]['codigo'];
-												$_POST['dncoding'][]=$row2[0]['nombre']." ".$vig;			 		
-												$_POST['dvalores'][]=$dvalorTRUE;	
-											}else{
-												$_POST['dcoding'][]=$row2[0];
-												$_POST['dncoding'][]=$row2[1]." ".$vig;			 		
-												$_POST['dvalores'][]=$row[11];
-											}
 										}
 										else  ///***********OTRAS VIGENCIAS ***********
-										{	
-											if($_POST['tipo']=='1'){
-												$tasadesc=round(($row[9]*$dat[0]['porcentaje_valor'])/(($row[2]*$dat[0]['porcentaje_valor'])+($row[5]*$dat[0]['porcentaje_valor'])),2);
+										{
+											$tasadesc=$row[10];
+
+											$codigoIng = '';
+											if(substr($cedulaCatastral,0,2) == '00'){
+												$codigoIng = '04';
 											}else{
-												$tasadesc=$row[10];
+												$codigoIng = '02';
 											}
 
-											$sqlr2 = "select * from tesoingresos_det where codigo='03' AND modulo='4' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo='03' AND modulo='4' AND cuentapres != '') group by concepto";
+											$sqlr2="SELECT * FROM tesoingresos_predial_det WHERE codigo='$codigoIng' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = '$codigoIng') GROUP BY concepto ORDER BY concepto ASC";
 											$res2 = mysqli_query($linkbd_v7, $sqlr2);				 
 											//****** $cuentacb   ES LA CUENTA CAJA O BANCO
 											while($rowi = mysqli_fetch_row($res2))
 											{
 												switch($rowi[2])
 												{
-													case 'P03': //***
+													//IMPUESTO PREDIAL
+													case '22': case '23':
 													{
-														$porce=$rowi[5];	
-														if($_POST['tipo']=='1'){
-															$valorcred=round($row[2]*$dat[0]['porcentaje_valor'],2);
-														}else{
-															$valorcred=$row[4];
-														}		 
-														$valordeb=$valorcred;	
+														$valorcred=$row[4];
 														if($valorcred>0)
-														{								
-															//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
+														{
+															$vi=$valorcred-$tasadesc;
 															
-															if($_POST['tipo']=='1'){
-																$vi=$valordeb;
-															}else{
-																$vi=$row[4]-$tasadesc;
-															}
-															
-															//****creacion documento presupuesto ingresos
-															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='P03' AND vigencia=$vigusu";
-															$resul = mysqli_query($linkbd_v7, $sql);
-															$numreg = mysqli_num_rows($resul);
 															if($_POST['cobro_ambiental'] == 'S')
 															{
 																$vi = $vi - $row[8];
 															}
-															while($rowp = mysqli_fetch_row($resul))
-															{
-																$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
-																if($rowp[0]!="" && $vi>0)
-																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowp[0]',$concecc,$vi,'".$vigusu."', '$fuenteIngreso')";
-																	mysqli_query($linkbd_v7, $sqlr);
-																}
-															}
-															
 
-															if($numreg==0 )
-															{
-																if($vi>0)
-																{
-																	$sqlrSec = "SELECT id_sp FROM centrocostos_seccionpresupuestal LIMIT 1";
-																	$respSec = mysqli_query($linkbd_v7, $sqlrSec);
-																	$rowSec = mysqli_fetch_row($respSec);
-
-
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'$vigusu','N','P03', '$rowi[10]', '$rowi[7]', '$rowSec[0]', 'CSF', '1')";
-																	mysqli_query($linkbd_v7, $sqlr);
-																	$sqlr="";
-																}
-															}
-															//************ FIN MODIFICACION PPTAL		
+															$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,ingreso,fuente,seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]', $concecc,$vi,'$vigusu','$codigoIng','$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
+															mysqli_query($linkbd_v7, $sqlr);
 														}
-													}break;  
-													case 'P06': //***
+													}break;
+													//IMPUEST SOBRETASA AMBIENTAL
+													case '24': case '25': //***
 													{
-														$porce=$rowi[5];
-														if($_POST['tipo']=='1'){
-															$valorcred=round($row[7]*$dat[0]['porcentaje_valor'],2);	
-														}else{		 
-															$valorcred=$row[8];
-														}
-														$valordeb=$valorcred;	
-														if($valorcred>0)
-														{						
-															//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
-															if($_POST['tipo']=='1'){
-																$vi=$valordeb;
-															}else{
-																$vi=$row[8];
-															}
-																
-															//****creacion documento presupuesto ingresos
-															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='P06' AND vigencia=$vigusu";
-															$resul = mysqli_query($linkbd_v7, $sql);
-															$numreg = mysqli_num_rows($resul);
-															while($rowp = mysqli_fetch_row($resul))
-															{
-																$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
-																if($rowp[0]!="" && $vi>0)
-																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowp[0]',$concecc,$vi,'".$vigusu."', '$fuenteIngreso')";
-																	mysqli_query($linkbd_v7, $sqlr);	
-																}
-															}
-															
-
-															if($numreg==0 )
-															{
-																if($vi>0)
-																{
-																	$sqlrSec = "SELECT id_sp FROM centrocostos_seccionpresupuestal LIMIT 1";
-																	$respSec = mysqli_query($linkbd_v7, $sqlrSec);
-																	$rowSec = mysqli_fetch_row($respSec);
-
-
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'$vigusu','N','P06', '$rowi[10]', '$rowi[7]', '$rowSec[0]', 'CSF', '1')";
-																	mysqli_query($linkbd_v7, $sqlr);
-																	$sqlr="";
-																}
-															}
-															//************ FIN MODIFICACION PPTAL	
-														}
-													}break;  
-													case '03': 
-													{
-														$porce=$rowi[5];
-														if($_POST['tipo']=='1'){
-															$valorcred=round($row[5]*$dat[0]['porcentaje_valor'],2);	
-														}else{
-															$valorcred=$row[6];
-														}		 
-														$valordeb=$valorcred;	
-														if($valorcred>0)
-														{			
-															//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
-															$vi=$valordeb;
-															//****creacion documento presupuesto ingresos
-															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='03' AND vigencia=$vigusu";
-															$resul = mysqli_query($linkbd_v7, $sql);
-															$numreg = mysqli_num_rows($resul);
-															while($rowp = mysqli_fetch_row($resul))
-															{
-																$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
-																if($rowp[0]!="" && $vi>0)
-																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowp[0]',$concecc,$vi,'".$vigusu."', '$fuenteIngreso')";
-																	mysqli_query($linkbd_v7, $sqlr);	
-																}
-															}
-															
-
-															if($numreg==0 )
-															{
-																if($vi>0)
-																{
-																	$sqlrSec = "SELECT id_sp FROM centrocostos_seccionpresupuestal LIMIT 1";
-																	$respSec = mysqli_query($linkbd_v7, $sqlrSec);
-																	$rowSec = mysqli_fetch_row($respSec);
-
-
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'$vigusu','N','03', '$rowi[10]', '$rowi[7]', '$rowSec[0]', 'CSF', '1')";
-																	mysqli_query($linkbd_v7, $sqlr);
-																	$sqlr="";
-																}
-															}
-															//************ FIN MODIFICACION PPTAL	
-														}
-													}break;  
-													case 'P01':
-													{
-														$sq="select fechainicial from conceptoscontables_det where codigo='".$rowi[2]."' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
-														$re = mysqli_query($linkbd_v7, $sq);
-														while($ro = mysqli_fetch_assoc($re)){$_POST['fechacausa']=$ro["fechainicial"];}
-														$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='C' and fechainicial='$_POST[fechacausa]'";
-														$resc = mysqli_query($linkbd_v7, $sqlrc);	  
-														while($rowc = mysqli_fetch_row($resc))
-														{
-															$porce=$rowi[5];
-															if($rowc[6]=='S')
-															{			
-																if($_POST['tipo']=='1'){
-																	$valordeb=round($row[9]*$dat[0]['porcentaje_valor'],2);	
-																}else{ 
-																	$valordeb=$row[10];
-																}
-																$valorcred=0;					
-																if($rowc[3]=='N')
-																{
-																	if($valorcred>0)
-																	{}
-																}
-															}
-														}
-													}break;  
-													case 'P02':
-													{ 
-														$porce=$rowi[5];
-														$valdescuento=0;
-														if($_POST['tipo']=='1'){
-															//Se obtienen descuentos en caso de haberlos
-															$valdescuento = round($row[4]*$dat[0]['porcentaje_valor'],2);
-															$valorcred=round($row[3]*$dat[0]['porcentaje_valor'],2);	
-														}else{
-															$valorcred=$row[5];
-														}		 
-														$valordeb=$valorcred;
+														$valorcred=$row[8];
+														
 														if($valorcred>0)
 														{
-															//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
-															$vi=$valordeb-$valdescuento;
-															//****creacion documento presupuesto ingresos
-															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='P02' AND vigencia=$vigusu";
-															$resul = mysqli_query($linkbd_v7, $sql);
-															$numreg = mysqli_num_rows($resul);
-															while($rowp = mysqli_fetch_row($resul))
-															{
-																$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
-																if($rowp[0]!="" && $vi>0)
-																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowp[0]',$concecc,$vi,'$vigusu', '$fuenteIngreso')";
-																	mysqli_query($linkbd_v7, $sqlr);	
-																}
-															}
-															
+															$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,ingreso,fuente,seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]', $concecc,$valorcred,'$vigusu','$codigoIng','$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
+															mysqli_query($linkbd_v7, $sqlr);
 
-															if($numreg==0 )
-															{
-																if($vi>0)
-																{
-																	$sqlrSec = "SELECT id_sp FROM centrocostos_seccionpresupuestal LIMIT 1";
-																	$respSec = mysqli_query($linkbd_v7, $sqlrSec);
-																	$rowSec = mysqli_fetch_row($respSec);
-
-
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'$vigusu','N','P02', '$rowi[10]', '$rowi[7]', '$rowSec[0]', 'CSF', '1')";
-																	mysqli_query($linkbd_v7, $sqlr);
-																	$sqlr="";
-																}
-															}
 														}
-													}break;  
-													case 'P04': 
+													}break;
+													//IMPUESTO SOBRETASA BOMBERIL
+													case '26': case '27':
 													{
-														$porce=$rowi[5];
-														if($_POST['tipo']=='1'){
-															$valorcred=round($row[6]*$dat[0]['porcentaje_valor'],2);	
-														}else{
-															$valorcred=$row[7];
-														}			 
-														$valordeb=$valorcred;	
-														if($valorcred>0)
-														{						
-															//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
-															$vi=$valordeb;
-															//****creacion documento presupuesto ingresos
-															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='P04' AND vigencia='$vigusu'";
-															$resul = mysqli_query($linkbd_v7, $sql);
-															$numreg = mysqli_num_rows($resul);
-															while($rowp = mysqli_fetch_row($resul))
-															{
-																$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
-																if($rowp[0]!="" && $vi>0)
-																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowp[0]', $concecc,$vi,'$vigusu', '$fuenteIngreso')";
-																	mysqli_query($linkbd_v7, $sqlr);	
-																}
-															}
-															
-
-															if($numreg==0 )
-															{
-																if($vi>0)
-																{
-																	$sqlrSec = "SELECT id_sp FROM centrocostos_seccionpresupuestal LIMIT 1";
-																	$respSec = mysqli_query($linkbd_v7, $sqlrSec);
-																	$rowSec = mysqli_fetch_row($respSec);
-
-
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'$vigusu','N','P04', '$rowi[10]', '$rowi[7]', '$rowSec[0]', 'CSF', '1')";
-																	mysqli_query($linkbd_v7, $sqlr);
-																	$sqlr="";
-																}
-															}
-															//************ FIN MODIFICACION PPTAL	
-														}
-													}break;  
-													case 'P05':
-													{
-														$porce=$rowi[5];
-														if($_POST['tipo']=='1'){
-															$valorcred=round($row[5]*$dat[0]['porcentaje_valor'],2);
-														}else{
-															$valorcred=$row[6];
-														}			 
-														$valordeb=$valorcred;
+														$valorcred=$row[6];
+														
 														if($valorcred>0)
 														{
-															//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
-															if($_POST['tipo']=='1'){
-																$vi=$valordeb;
-															}else{
-																$vi=$row[6];
-															}	
-															//****creacion documento presupuesto ingresos
-															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='P05' AND vigencia=$vigusu";
-															$resul = mysqli_query($linkbd_v7, $sql);
-															$numreg = mysqli_num_rows($resul);
-															while($rowp = mysqli_fetch_row($resul))
-															{
-																$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
-																if($rowp[0]!="" && $vi>0)
-																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowp[0]', $concecc,$vi,'$vigusu', '$fuenteIngreso')";
-																	mysqli_query($linkbd_v7, $sqlr);	
-																}
-															}
+															$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,ingreso,fuente,seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]', $concecc,$valorcred,'$vigusu','$codigoIng','$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
+															mysqli_query($linkbd_v7, $sqlr);		
 															
-
-															if($numreg==0 )
-															{
-																if($vi>0)
-																{
-																	$sqlrSec = "SELECT id_sp FROM centrocostos_seccionpresupuestal LIMIT 1";
-																	$respSec = mysqli_query($linkbd_v7, $sqlrSec);
-																	$rowSec = mysqli_fetch_row($respSec);
-
-
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'$vigusu','N','P05', '$rowi[10]', '$rowi[7]', '$rowSec[0]', 'CSF', '1')";
-																	mysqli_query($linkbd_v7, $sqlr);
-																	$sqlr="";
-																}
-															}
-															//************ FIN MODIFICACION PPTAL	
 														}
-													}break;  
-													case 'P07': 
+													}break;
+													//IMPUESTO INTERESES PREDIAL
+													case '28':
 													{
-														$porce=$rowi[5];
-														if($_POST['tipo']=='1'){
-															$valorcred=round($row[8]*$dat[0]['porcentaje_valor'],2);
-														}else{
-															$valorcred=$row[9];
-														}			 
-														$valordeb=$valorcred;	
+														$valorcred=$row[5];
+														
 														if($valorcred>0)
-														{			
-															//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
-															$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia='$vigusu'";
-															$respto = mysqli_query($linkbd_v7, $sqlrpto);   
-															$rowpto = mysqli_fetch_row($respto);
-															$vi=$valordeb;
-	
-															//****creacion documento presupuesto ingresos
-															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='P07' AND vigencia=$vigusu";
-															$resul=mysqli_query($linkbd_v7, $sql);
-															$numreg=mysqli_num_rows($resul);
-															while($rowp = mysqli_fetch_row($resul))
-															{
-																$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
-																if($rowp[0]!="" && $vi>0)
-																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowp[0]', $concecc,$vi,'$vigusu', '$fuenteIngreso')";
-																	mysqli_query($linkbd_v7, $sqlr);	
-																}
-															}
+														{
+															$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,ingreso,fuente,seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]', $concecc,$valorcred,'$vigusu','$codigoIng','$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
+															mysqli_query($linkbd_v7, $sqlr);
+														}
+													}break;
+													//IMPUESTO INTERESES SOBRETASA BOMBERIL
+													case '30':
+													{
+														$valorcred=$row[7];
+														if($valorcred>0)
+														{
+															$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,ingreso,fuente,seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]', $concecc,$valorcred,'$vigusu','$codigoIng','$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
+															mysqli_query($linkbd_v7, $sqlr);
 															
-
-															if($numreg==0 )
-															{
-																if($vi>0)
-																{
-																	$sqlrSec = "SELECT id_sp FROM centrocostos_seccionpresupuestal LIMIT 1";
-																	$respSec = mysqli_query($linkbd_v7, $sqlrSec);
-																	$rowSec = mysqli_fetch_row($respSec);
-
-
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'$vigusu','N','P07', '$rowi[10]', '$rowi[7]', '$rowSec[0]', 'CSF', '1')";
-																	mysqli_query($linkbd_v7, $sqlr);
-																	$sqlr="";
-																}
-															}
-															//************ FIN MODIFICACION PPTAL	
+														}
+													}break; 
+													//IMPUESTO INTERESES SOBRETASA AMBIENTAL
+													case '29': 
+													{
+														$valorcred=$row[9];
+														if($valorcred>0)
+														{
+															$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,ingreso,fuente,seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]', $concecc,$valorcred,'$vigusu','$codigoIng','$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
+															mysqli_query($linkbd_v7, $sqlr);
+															
 														}
 													}break;  
 													case 'P18': 
@@ -1579,76 +958,18 @@
 														{
 															$vi=round($siAlumbrado,0);
 															if($vi>0)
-															{		
-																//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
-																//****creacion documento presupuesto ingresos
-																$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='P18' AND vigencia=$vigusu";
-																$resul = mysqli_query($linkbd_v7, $sql);
-																$numreg = mysqli_num_rows($resul);
-																while($rowp = mysqli_fetch_row($resul))
-																{
-																	$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
-																	if($rowp[0]!="" && $vi>0)
-																	{
-																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowp[0]',$concecc,$vi,'".$vigusu."', '$fuenteIngreso')";
-																		mysqli_query($linkbd_v7, $sqlr);	
-																	}
-																}
-																
-
-																if($numreg==0 )
-																{
-																	if($vi>0)
-																	{
-																		$sqlrSec = "SELECT id_sp FROM centrocostos_seccionpresupuestal LIMIT 1";
-																		$respSec = mysqli_query($linkbd_v7, $sqlrSec);
-																		$rowSec = mysqli_fetch_row($respSec);
-
-
-																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]',$concecc,$vi,'$vigusu','N','P18', '$rowi[10]', '$rowi[7]', '$rowSec[0]', 'CSF', '1')";
-																		mysqli_query($linkbd_v7, $sqlr);
-																		$sqlr="";
-																	}
-																}
-																//************ FIN MODIFICACION PPTAL	
+															{
+																$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,ingreso,fuente,seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]', $concecc,$vi,'$vigusu','$codigoIng','$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
+																mysqli_query($linkbd_v7, $sqlr);
 															}
 														}
 													}break;
 												} 
 											}
-											/*if($_POST[tipo]=='1'){
-												$_POST[dcoding][]=$row2[0][codigo];
-												$_POST[dncoding][]=$row2[0][nombre]." ".$vig;			 		
-												$_POST[dvalores][]=$cuot[1][valor];	
-											}else{
-												$_POST[dcoding][]=$row2[0];
-												$_POST[dncoding][]=$row2[1]." ".$vig;			 		
-												$_POST[dvalores][]=$row[11];
-											}*/
 										}
 									}
 									//*******************  
 									
-									if($_POST['tipo']=='1'){
-										$sqlr="Select *from tesoacuerdopredial_det where idacuerdo=$_POST[idrecaudo]";
-										$resp = mysqli_query($linkbd_v7, $sqlr); 
-										while($row = mysqli_fetch_row($linkbd_v7, $resp))
-										{
-											$sqlr2="update tesoprediosavaluos set pago='S' where codigocatastral=(select codigocatastral from tesoliquidapredial WHERE idpredial=$_POST[idrecaudo]) AND vigencia=$row[13]";
-											mysqli_query($linkbd_v7, $sqlr2);
-										}
-										//ACTUALIZAR CUOTA PAGADA
-										$sql = "UPDATE tesoacuerdopredial_pagos T1 SET T1.estado='N' WHERE T1.idacuerdo=$_POST[idrecaudo] AND T1.cuota=$_POST[cuotas]";
-										view($sql);
-									}else{
-										$sqlr="Select *from tesoliquidapredial_det where idpredial=$_POST[idrecaudo]";
-										$resp=mysqli_query($linkbd_v7, $sqlr);
-										while($row=mysqli_fetch_row($resp))
-										{
-											$sqlr2="update tesoprediosavaluos set pago='S' where codigocatastral=(select codigocatastral from tesoliquidapredial WHERE idpredial='$_POST[idrecaudo]') AND vigencia='$row[1]'";
-											mysqli_query($linkbd_v7, $sqlr2);
-										}	
-									} 
 								} //fin de la verificacion
 								else
 								{
