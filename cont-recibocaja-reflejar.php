@@ -875,7 +875,7 @@
 								$tasadesc = ($rowd[6]/100);
 								$sqlr="SELECT * FROM tesoliquidapredial_det WHERE idpredial = ".$_POST['idrecaudo']." AND estado ='S' AND 1=".$_POST['tiporec'];
 
-								$sqlrC = "SELECT codigocatastral FROM tesoliquidapredial idpredial = ".$_POST['idrecaudo']."";
+								$sqlrC = "SELECT codigocatastral FROM tesoliquidapredial WHERE idpredial = ".$_POST['idrecaudo']."";
 								$resC = mysqli_query($linkbd, $sqlrC);
 								$rowdC = mysqli_fetch_row($resC);
 								$cedulaCatastral = $rowdC[0];

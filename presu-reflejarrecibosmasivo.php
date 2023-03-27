@@ -717,6 +717,11 @@
 									$res = mysqli_query($linkbd_v7, $sqlrs);	
 									$rowd = mysqli_fetch_row($res);
 									$tasadesc=($rowd[6]/100);
+									$sqlrC = "SELECT codigocatastral FROM tesoliquidapredial WHERE idpredial = ".$_POST['idrecaudo']."";
+									$resC = mysqli_query($linkbd_v7, $sqlrC);
+									$rowdC = mysqli_fetch_row($resC);
+									$cedulaCatastral = $rowdC[0];
+
 									$sqlrs="select *from tesoliquidapredial_det where tesoliquidapredial_det.idpredial=$_POST[idrecaudo] and estado ='S'  and 1=$_POST[tiporec]";
 									
 									$res = mysqli_query($linkbd_v7, $sqlrs);
