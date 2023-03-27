@@ -260,7 +260,7 @@
                         echo "
                             <table class='inicio' align='center'>
                                 <tr>
-                                    <td colspan='5' class='titulos'>.: Resultados Busqueda:</td>
+                                    <td colspan='4' class='titulos'>.: Resultados Busqueda:</td>
 									<td class='submenu'>
 										<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 											<option value='10'"; if ($_POST['numres']=='10'){echo 'selected';} echo ">10</option>
@@ -280,7 +280,6 @@
                                     <td class='titulos2'>Nombre</td>
                                     <td class='titulos2'>Presupuesto</td>
                                     <td class='titulos2'>Concepto</td>
-                                    <td class='titulos2' style=\"width:5%; text-align:center;\">Estado</td>
                                     <td class='titulos2' style=\"width:8%; text-align:center;\">Tipo ingreso</td>
                                 </tr>";	
 							$iter='saludo1a';
@@ -331,10 +330,7 @@
 	                                <td>$row[0]</td>
 	                                <td>$row[1]</td>
 	                                <td>$cp</td>
-	                                <td>$concep</td>
-	                                <td style='text-align:center;$fondo'>
-	                                	$change
-									</td>";
+	                                <td>$concep</td>";
 									if($row[5]=='salud')
 									{
 										$tipoIngreso = 'SALUD';
