@@ -20,10 +20,10 @@
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Contabilidad</title>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
-        <link href="css/css3.css" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/programas.js"></script>
-		<script type="text/javascript" src="css/calendario.js"></script>
+        <link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+        <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+        <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
         <script>
 			//************* ver reporte ************
 			//***************************************
@@ -96,7 +96,7 @@
 			}
 			?>
 			<form name="form2" method="post" action="">
-				<table class="inicio" align="center" width="80%" >
+				<table class="inicio" >
 					<tr >
 						<td class="titulos" colspan="1">.: Configuracion Contable </td>
 						<td width="61" class="cerrar" ><a href="teso-principal.php">Cerrar</a></td>
@@ -104,13 +104,14 @@
 					<tr>
 						<td>
 							<ol id="lista2">
-								<li onclick="location.href='teso-buscaconcecongastosban.php'" style="cursor:pointer;">Parametros Contables Ingresos / Gastos Bancario</li>
-								<li onclick="location.href='teso-buscaconcecontablescausa.php'" style="cursor:pointer;">Parametros Contables Ingresos</li>
-								<li onclick="location.href='teso-buscaconcecontablespredial.php'" style="cursor:pointer;">Parametros Contables Gesti&oacute;n Predial</li>
-								<li onclick="location.href='teso-buscaconcecontablesanticipo.php'" style="cursor:pointer;">Parametros Anticipo</li>
-								<li onclick="location.href='teso-buscaconceretencion.php'" style="cursor:pointer;">Parametros Retencion Causacion DB</li>
-								<li onclick="location.href='teso-buscaconceretencioningresos.php'" style="cursor:pointer;">Parametros Retencion Ingresos CR</li>
-								<li onclick="location.href='teso-buscaconceretencionsgr.php'" style="cursor:pointer;">Parametros Retencion SGR</li>		
+								<li class='mgbt3' onclick="location.href='teso-buscaconcecongastosban.php'">Parametros Contables Ingresos / Gastos Bancario</li>
+								<li class='mgbt3' onclick="location.href='teso-buscaconcecontablescausa.php'">Parametros Contables Ingresos</li>
+								<li class='mgbt3' onclick="location.href='teso-buscaconcecontablespredial.php'">Parametros Contables Gesti&oacute;n Predial</li>
+								<li class='mgbt3' onclick="location.href='teso-buscaconcecontablesanticipo.php'">Parametros Anticipo</li>
+								<li class='mgbt3' onclick="location.href='teso-buscaconceretencion.php'">Parametros Retencion Causacion DB</li>
+								<li class='mgbt3' onclick="location.href='teso-buscaconceretencioningresos.php'">Parametros Retencion Ingresos CR</li>
+								<li class='mgbt3' onclick="location.href='teso-buscaconceretencionsgr.php'">Parametros Retencion SGR</li>
+								<li class='mgbt3' onclick="location.href='cont-concecontablesivabuscar.php'">Parametros IVA Descontable / Generado</li>
 							</ol>
 						</td>
 					</tr>			
