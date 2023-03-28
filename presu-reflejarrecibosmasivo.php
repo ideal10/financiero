@@ -950,7 +950,7 @@
 															
 														}
 													}break;  
-													case 'P18': 
+													case '34': 
 													{
 														$siAlumbrado=0;
 														$sqlrDesc = "SELECT val_alumbrado FROM tesoliquidapredial_desc WHERE id_predial='$row[0]' AND vigencia=$vig ORDER BY vigencia ASC";
