@@ -1,14 +1,16 @@
 <?php
-	ini_set('max_execution_time', 3600);
-	require "comun.inc";
-	require "funciones.inc";
-	require "conversor.php";
+	ini_set('max_execution_time',3600);
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
+	require 'comun.inc';
+	require 'funciones.inc';
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	session_start();
-	$linkbd = conectar_bd();	
-	cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE  6
-	date_default_timezone_set("America/Bogota");
-	$_POST['oculto2'] = $_GET['oculto2'];
+    date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
 <html lang="es">
@@ -17,7 +19,7 @@
 		<meta http-equiv="X-UA-Compatible" content="IE=edge">
     	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 		<title>:: IDEAL 10 - Administraci&oacute;n</title>
-
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -86,7 +88,6 @@
 			}
 			
         </script>
-		<?php titlepag();?>
 		 
 	</head>
 	<body>
@@ -123,14 +124,14 @@
                 <tr>
                     <td class="titulos" colspan="9">:: Buscar .: Retenciones </td>
                     <td class="cerrar" style='width:7%' onClick="location.href='cont-principal.php'">Cerrar</td>
-                    <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto]; ?>">
-                    <input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST[iddeshff];?>">	 
+                    <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto']; ?>">
+                    <input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST['iddeshff'];?>">	 
                 </tr>                       
                 <tr>
                     <td  class="saludo1" >Fecha Inicial: </td>
-                    <td><input type="search" name="fechaini" id="fechaini" title="YYYY/MM/DD"  value="<?php echo $_POST[fechaini]; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fechaini');" class="icobut" title="Calendario"></td>
+                    <td><input type="search" name="fechaini" id="fechaini" title="YYYY/MM/DD"  value="<?php echo $_POST['fechaini']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fechaini');" class="icobut" title="Calendario"></td>
                     <td  class="saludo1" >Fecha Final: </td>
-                    <td ><input type="search" name="fechafin" id="fechafin" title="YYYY/MM/DD"  value="<?php echo $_POST[fechafin]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fechafin');"  class="icobut" title="Calendario"></td>  
+                    <td ><input type="search" name="fechafin" id="fechafin" title="YYYY/MM/DD"  value="<?php echo $_POST['fechafin']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fechafin');"  class="icobut" title="Calendario"></td>  
                     <td style=" padding-bottom: 0em"><em class="botonflecha" onClick="buscar()">Buscar</em></td>
 					<td style=" padding-bottom: 0em"><em class="botonflecha" onClick="reflejar()">Reflejar</em></td>
                 </tr>
@@ -138,38 +139,40 @@
 			
 			<?php
 				
-				if($_POST[oculto]==3){
+				if($_POST['oculto']==3){
 					//Variables ocultas para información de tablas
-					unset($_POST[recaudocc]);
-					unset($_POST[recaudocc1]);
-					unset($_POST[conceptocc]);
-					unset($_POST[valtotaltescc]);
-					unset($_POST[valtotalcontcc]);
-					unset($_POST[diferenciacc]);
-					unset($_POST[vigenciaComp]);
+					unset($_POST['recaudocc']);
+					unset($_POST['recaudocc1']);
+					unset($_POST['conceptocc']);
+					unset($_POST['valtotaltescc']);
+					unset($_POST['valtotalcontcc']);
+					unset($_POST['diferenciacc']);
+					unset($_POST['vigenciaComp']);
 					
-					$_POST[recaudocc]= array_values($_POST[recaudocc]); 
-					$_POST[recaudocc1]= array_values($_POST[recaudocc1]);
-					$_POST[conceptocc]= array_values($_POST[conceptocc]); 
-					$_POST[valtotaltescc]= array_values($_POST[valtotaltescc]); 
-					$_POST[valtotalcontcc]= array_values($_POST[valtotalcontcc]); 		 		 
-					$_POST[diferenciacc]= array_values($_POST[diferenciacc]);
-					$_POST[vigenciaComp]= array_values($_POST[vigenciaComp]); 
+					$_POST['recaudocc']= array_values($_POST['recaudocc']);
+					$_POST['recaudocc1']= array_values($_POST['recaudocc1']);
+					$_POST['conceptocc']= array_values($_POST['conceptocc']);
+					$_POST['valtotaltescc']= array_values($_POST['valtotaltescc']);
+					$_POST['valtotalcontcc']= array_values($_POST['valtotalcontcc']);
+					$_POST['diferenciacc']= array_values($_POST['diferenciacc']);
+					$_POST['vigenciaComp']= array_values($_POST['vigenciaComp']);
 				
 					function calcularRetenciones($numCxp)
 					{
-						$linkbd=conectar_bd();	
+						$linkbd = conectar_v7();
+						$linkbd -> set_charset("utf8");
+
 						$totalRetenciones = 0;
 						$sqlrRetenciones = "SELECT id_retencion, valor FROM tesoordenpago_retenciones WHERE id_orden='$numCxp'";
 						//echo $sqlrRetenciones."<br>";
 						//$resRetenciones = mysql_query($sqlrRetenciones,$linkbd);
-						$resRetenciones=mysql_query($sqlrRetenciones,$linkbd);
+						$resRetenciones=mysqli_query($linkbd, $sqlrRetenciones);
 
-						while ($rowRetenciones = mysql_fetch_row($resRetenciones))
+						while ($rowRetenciones = mysqli_fetch_row($resRetenciones))
 						{
 							$sqlrPorcentaje = "SELECT porcentaje FROM tesoretenciones_det WHERE codigo='$rowRetenciones[0]' AND conceptocausa!='-1'";
-							$resPorcentaje = mysql_query($sqlrPorcentaje,$linkbd);
-							$rowPorcentaje = mysql_fetch_row($resPorcentaje);
+							$resPorcentaje = mysqli_query($linkbd, $sqlrPorcentaje);
+							$rowPorcentaje = mysqli_fetch_row($resPorcentaje);
 							$totalRetenciones += (($rowPorcentaje[0]/100) * $rowRetenciones[1]);
 						}
 						return $totalRetenciones;
@@ -185,8 +188,8 @@
 						}
 					}
 					$query="SELECT conta_pago FROM tesoparametros";
-					$resultado=mysql_query($query,$linkbd);
-					$arreglo=mysql_fetch_row($resultado);
+					$resultado=mysqli_query($linkbd, $query);
+					$arreglo=mysqli_fetch_row($resultado);
 					$opcion=$arreglo[0];
 					if($opcion == "2")
 					{
@@ -197,8 +200,8 @@
 						$sqlr = "SELECT TE.id_orden, TE.estado, TE.conceptorden, TE.vigencia FROM tesoordenpago TE WHERE TE.estado != 'N' AND  TE.medio_pago != '2' $queryDate ORDER BY TE.id_orden DESC";
 					}
                     //echo $sqlr;
-					$resp=mysql_query($sqlr,$linkbd);
-					while ($row =mysql_fetch_row($resp))
+					$resp=mysqli_query($linkbd, $sqlr);
+					while ($row =mysqli_fetch_row($resp))
 					{
 						$estilo="";
 						$stado="";
@@ -213,8 +216,8 @@
 						}
 						$sql="select C.idrecibo,sum(C.valor) FROM pptoretencionpago C  where C.idrecibo=$row[0]";
 						//echo $sql."<br>";
-						$rs=mysql_query($sql,$linkbd);
-						$rw=mysql_fetch_row($rs);
+						$rs=mysqli_query($linkbd, $sql);
+						$rw=mysqli_fetch_row($rs);
 						//echo $rw[1]." $rw[0] <br>";
 						if($dif_retencion > 0)
 						{
@@ -222,22 +225,22 @@
 								$difround = round($dif_retencion-$rw[1]);
 								if ($difround!=0)
 								{
-									$_POST[recaudocc][] = $row[0];
-									$_POST[recaudocc1][] = $row[1];
-									$_POST[conceptocc][] = $row[2];
-									$_POST[valtotaltescc][] = $dif_retencion;
-									$_POST[valtotalcontcc][] = $rw[1];
-									$_POST[diferenciacc][] = $difround;
-									$_POST[vigenciaComp][] = $row[3];
+									$_POST['recaudocc'][] = $row[0];
+									$_POST['recaudocc1'][] = $row[1];
+									$_POST['conceptocc'][] = $row[2];
+									$_POST['valtotaltescc'][] = $dif_retencion;
+									$_POST['valtotalcontcc'][] = $rw[1];
+									$_POST['diferenciacc'][] = $difround;
+									$_POST['vigenciaComp'][] = $row[3];
 								}
 							}else{
-								$_POST[recaudocc][] = $row[0];
-								$_POST[recaudocc1][] = $row[1];
-								$_POST[conceptocc][] = $row[2];
-								$_POST[valtotaltescc][] = $dif_retencion;
-								$_POST[valtotalcontcc][] = 0;
-								$_POST[diferenciacc][] = $dif_retencion;
-								$_POST[vigenciaComp][] = $row[3];
+								$_POST['recaudocc'][] = $row[0];
+								$_POST['recaudocc1'][] = $row[1];
+								$_POST['conceptocc'][] = $row[2];
+								$_POST['valtotaltescc'][] = $dif_retencion;
+								$_POST['valtotalcontcc'][] = 0;
+								$_POST['diferenciacc'][] = $dif_retencion;
+								$_POST['vigenciaComp'][] = $row[3];
 							}
 						}
 					} 				
@@ -265,23 +268,23 @@
 							<td id='col7'>Diferencia</td>
 						</tr>";
 						
-				for($k=0; $k<count($_POST[recaudocc]);$k++){
+				for($k=0; $k<count($_POST['recaudocc']);$k++){
 					
-					echo "<input type='hidden' name='recaudocc[]' value='".$_POST[recaudocc][$k]."'/>";
-					echo "<input type='hidden' name='recaudocc1[]' value='".$_POST[recaudocc1][$k]."'/>";
-					echo "<input type='hidden' name='conceptocc[]' value='".$_POST[conceptocc][$k]."'/>";
-					echo "<input type='hidden' name='valtotaltescc[]' value='".$_POST[valtotaltescc][$k]."'/>";
-					echo "<input type='hidden' name='valtotalcontcc[]' value='".$_POST[valtotalcontcc][$k]."'/>";
-					echo "<input type='hidden' name='diferenciacc[]' value='".$_POST[diferenciacc][$k]."'/>";
-					echo "<input type='hidden' name='estilocc[]' value='".$_POST[estilocc][$k]."'/>";
-					echo "<input type='hidden' name='vigenciaComp[]' value='".$_POST[vigenciaComp][$k]."'/>";
+					echo "<input type='hidden' name='recaudocc[]' value='".$_POST['recaudocc'][$k]."'/>";
+					echo "<input type='hidden' name='recaudocc1[]' value='".$_POST['recaudocc1'][$k]."'/>";
+					echo "<input type='hidden' name='conceptocc[]' value='".$_POST['conceptocc'][$k]."'/>";
+					echo "<input type='hidden' name='valtotaltescc[]' value='".$_POST['valtotaltescc'][$k]."'/>";
+					echo "<input type='hidden' name='valtotalcontcc[]' value='".$_POST['valtotalcontcc'][$k]."'/>";
+					echo "<input type='hidden' name='diferenciacc[]' value='".$_POST['diferenciacc'][$k]."'/>";
+					echo "<input type='hidden' name='estilocc[]' value='".$_POST['estilocc'][$k]."'/>";
+					echo "<input type='hidden' name='vigenciaComp[]' value='".$_POST['vigenciaComp'][$k]."'/>";
 					
 					echo"<tr class='$iter' style='text-transform:uppercase;background-color:yellow; ' >
-						<td style='width:7%;' id='1'>".$_POST[recaudocc][$k]."</td>
-						<td style='width:32%;' id='2'>".$_POST[conceptocc][$k]."</td>
-						<td style='text-align:right;width:3%;' id='3'>$".number_format($_POST[valtotaltescc][$k],2,',','.')."</td>
-						<td  style='text-align:right;width:4.5%;' id='6'>$".number_format($_POST[valtotalcontcc][$k],2,',','.')."</td>
-						<td  style='text-align:right;width:4.5%;' id='7'>$".number_format($_POST[diferenciacc][$k],2,',','.')."</td></tr>";
+						<td style='width:7%;' id='1'>".$_POST['recaudocc'][$k]."</td>
+						<td style='width:32%;' id='2'>".$_POST['conceptocc'][$k]."</td>
+						<td style='text-align:right;width:3%;' id='3'>$".number_format($_POST['valtotaltescc'][$k],2,',','.')."</td>
+						<td  style='text-align:right;width:4.5%;' id='6'>$".number_format($_POST['valtotalcontcc'][$k],2,',','.')."</td>
+						<td  style='text-align:right;width:4.5%;' id='7'>$".number_format($_POST['diferenciacc'][$k],2,',','.')."</td></tr>";
 					$aux=$iter;
 					$iter=$iter2;
 					$iter2=$aux;
@@ -301,30 +304,30 @@
 				$recibos = "";
 				$recibosfallidos = "";
 				$query="SELECT conta_pago FROM tesoparametros";
-				$resultado=mysql_query($query,$linkbd);
-				$arreglo=mysql_fetch_row($resultado);
+				$resultado=mysqli_query($linkbd, $query);
+				$arreglo=mysqli_fetch_row($resultado);
 				$opcion=$arreglo[0];
 				if($opcion=="2")
 				{
-					for($n=0; $n<count($_POST[recaudocc1]); $n++)
+					for($n=0; $n<count($_POST['recaudocc1']); $n++)
 					{
-						$elimina="delete from pptoretencionpago where idrecibo='".$_POST[recaudocc][$n]."'";
-						mysql_query($elimina,$linkbd);
+						$elimina="delete from pptoretencionpago where idrecibo='".$_POST['recaudocc'][$n]."'";
+						mysqli_query($linkbd, $elimina);
 						//$reten=str_replace(".00","",$_POST[totaldes]);
 						//$reten=str_replace(",","",$reten);
 
-						$sqlrRetencion = "SELECT * FROM tesoordenpago_retenciones WHERE id_orden='".$_POST[recaudocc1][$n]."'";
+						$sqlrRetencion = "SELECT * FROM tesoordenpago_retenciones WHERE id_orden='".$_POST['recaudocc1'][$n]."'";
 						//echo $sqlrRetencion."<br>";
-						$resRetencion=mysql_query($sqlrRetencion,$linkbd);
-						while ($rowRetencion = mysql_fetch_row($resRetencion))
+						$resRetencion=mysqli_query($linkbd, $sqlrRetencion);
+						while ($rowRetencion = mysqli_fetch_row($resRetencion))
 						{
 							$sqlr="select * from tesoretenciones_det,tesoretenciones_det_presu where tesoretenciones_det.id=tesoretenciones_det_presu.id_retencion and tesoretenciones_det.codigo='".$rowRetencion[0]."'";
 							//echo $sqlr."<br>";
-							$resdes=mysql_query($sqlr);	
+							$resdes=mysqli_query($linkbd, $sqlr);	
 							$valordes=0;
-							while($rowdes=mysql_fetch_assoc($resdes))
+							while($rowdes=mysqli_fetch_assoc($resdes))
 							{	
-								if($_POST[iva]>0 && $rowdes['tercero']==1)
+								if($_POST['iva']>0 && $rowdes['tercero']==1)
 								{
 									$valordes=round($rowRetencion[3]*($rowdes['porcentaje']/100),0);
 								}
@@ -334,36 +337,36 @@
 								}
 								if($rowdes['cuentapres']!="")
 								{
-									$sql="insert into pptoretencionpago(cuenta,idrecibo,valor,vigencia,tipo) values ('".$rowdes['cuentapres']."','".$_POST[recaudocc][$n]."',$valordes,'".$_POST[vigenciaComp][$n]."','egreso')";
+									$sql="insert into pptoretencionpago(cuenta,idrecibo,valor,vigencia,tipo) values ('".$rowdes['cuentapres']."','".$_POST['recaudocc'][$n]."',$valordes,'".$_POST['vigenciaComp'][$n]."','egreso')";
 									//echo $sql."<br>";
-									mysql_query($sql,$linkbd); 	
+									mysqli_query($linkbd, $sql); 	
 								}
 							}
 						}
-						$recibos.=($_POST[recaudocc1][$n])." ";
+						$recibos.=($_POST['recaudocc1'][$n])." ";
 					}
 				}
 				else
 				{
-					for($n=0; $n<count($_POST[recaudocc]); $n++)
+					for($n=0; $n<count($_POST['recaudocc']); $n++)
 					{
-						$elimina="delete from pptoretencionpago where idrecibo='".$_POST[recaudocc][$n]."'";
-						mysql_query($elimina,$linkbd);
+						$elimina="delete from pptoretencionpago where idrecibo='".$_POST['recaudocc'][$n]."'";
+						mysqli_query($linkbd, $elimina);
 						//$reten=str_replace(".00","",$_POST[totaldes]);
 						//$reten=str_replace(",","",$reten);
 
-						$sqlrRetencion = "SELECT * FROM tesoordenpago_retenciones WHERE id_orden='".$_POST[recaudocc][$n]."'";
+						$sqlrRetencion = "SELECT * FROM tesoordenpago_retenciones WHERE id_orden='".$_POST['recaudocc'][$n]."'";
 						//echo $sqlrRetencion."<br>";
-						$resRetencion=mysql_query($sqlrRetencion,$linkbd);
-						while ($rowRetencion = mysql_fetch_row($resRetencion))
+						$resRetencion=mysqli_query($linkbd, $sqlrRetencion);
+						while ($rowRetencion = mysqli_fetch_row($resRetencion))
 						{
 							$sqlr="select * from tesoretenciones_det,tesoretenciones_det_presu where tesoretenciones_det.id=tesoretenciones_det_presu.id_retencion and tesoretenciones_det.codigo='".$rowRetencion[0]."'";
 							//echo $sqlr;
-							$resdes=mysql_query($sqlr);	
+							$resdes=mysqli_query($linkbd, $sqlr);	
 							$valordes=0;
-							while($rowdes=mysql_fetch_assoc($resdes))
+							while($rowdes=mysqli_fetch_assoc($resdes))
 							{
-								if($_POST[iva]>0 && $rowdes['tercero']==1)
+								if($_POST['iva']>0 && $rowdes['tercero']==1)
 								{
 									$valordes=round($rowRetencion[3]*($rowdes['porcentaje']/100),0);
 								}
@@ -373,13 +376,13 @@
 								}
 								if($rowdes['cuentapres']!="")
 								{
-									$fuenteIngreso = consularFuenteIngresos($rowdes['cuentapres'], $_POST[vigenciaComp][$n]);
-									$sql="insert into pptoretencionpago(cuenta,idrecibo,valor,vigencia,tipo, fuente) values ('".$rowdes['cuentapres']."','".$_POST[recaudocc][$n]."',$valordes,'".$_POST[vigenciaComp][$n]."','orden', '$fuenteIngreso')";
-									mysql_query($sql,$linkbd); 	
+									$fuenteIngreso = consularFuenteIngresos($rowdes['cuentapres'], $_POST['vigenciaComp'][$n]);
+									$sql="insert into pptoretencionpago(cuenta,idrecibo,valor,vigencia,tipo, fuente) values ('".$rowdes['cuentapres']."','".$_POST['recaudocc'][$n]."',$valordes,'".$_POST['vigenciaComp'][$n]."','orden', '$fuenteIngreso')";
+									mysqli_query($linkbd, $sql); 	
 								}
 							}
 						}
-						$recibos.=($_POST[recaudocc][$n])." ";
+						$recibos.=($_POST['recaudocc'][$n])." ";
 					}
 				}
 		echo "<table class='inicio'><tr><td class='saludo1'><center>Se han reflejado los Recibos de Caja $recibos con Exito <img src='imagenes/confirm.png'><script></script></center></td></tr></table>"; 
