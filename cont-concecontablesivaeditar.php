@@ -30,7 +30,7 @@
 		<script>
 			function guardar()
 			{
-				if (document.form2.numero.value!='' && document.form2.nombre.value!='')
+				if (document.form2.numero.value!='' && document.form2.nombre.value!='' && document.form2.porcentaje.value != "")
 				{
 					if (confirm("Esta Seguro de Guardar"))
 					{
@@ -227,6 +227,7 @@
 					while ($row=mysqli_fetch_assoc($res)) {
 						$_POST['nombre']=$row["nombre"];
 						$_POST['numero']=$row["codigo"];
+						$_POST['porcentaje'] = $row['porcentaje'];
 					}
 				}
 				//echo $_POST[oculto];
@@ -250,7 +251,10 @@
 						$_POST['dncuentas'][$cont]=buscacuenta($row["cuenta"]);
 						$_POST['ddebitos'][$cont]=$row["debito"];
 						$_POST['dcreditos'][$cont]=$row["credito"];
-						$_POST['fecha'][$cont]=$row["fechainicial"];
+
+						preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $row["fechainicial"],$fecha);
+						$fechaf="$fecha[3]/$fecha[2]/$fecha[1]";
+						$_POST['fecha'][$cont]=$fechaf;
 						$cont=$cont+1;
 					}
 				}
@@ -297,7 +301,7 @@
 			 		?>
 					<table class="inicio" align="center"  >
 					<tr >
-						<td class="titulos" colspan="8">.: Editar Concepto Contable IVA</td>
+						<td class="titulos" colspan="10">.: Editar Concepto Contable IVA</td>
 						<td width="61" class="cerrar" ><a href="teso-principal.php">Cerrar</a></td>
 					</tr>
 					<tr>
@@ -314,7 +318,17 @@
 						</td>
 		 				<td width="119" class="saludo1">Nombre:</td>
           				<td width="197" valign="middle" ><input type="text" id="nombre" name="nombre" size="80" 
-		  				onKeyUp="return tabular(event,this)" value="<?php echo $_POST['nombre']?>" onClick="document.getElementById('acuerdo').focus();document.getElementById('acuerdo').select();"></td><td class="saludo1">Tipo:</td><td><input name="tipo" value="IVA" size="10" type="text"><input name="tipoc" value="IV" size="10" type="hidden"><input name="ban" type="hidden" value="1"></td>
+		  				onKeyUp="return tabular(event,this)" value="<?php echo $_POST['nombre']?>" onClick="document.getElementById('acuerdo').focus();document.getElementById('acuerdo').select();"></td>
+
+						<td class="saludo1">Tipo:</td>
+						<td>
+							<input name="tipo" value="IVA" size="10" type="text"><input name="tipoc" value="IV" size="10" type="hidden"><input name="ban" type="hidden" value="1">
+						</td>
+
+						<td class="saludo1">Porcentaje:</td>
+						<td>
+							<input type="number" name="porcentaje" id="porcentaje" value="<?php echo $_POST['porcentaje'] ?>">
+						</td>
 	    			</tr>
     			</table>
 				<table class="inicio">
@@ -502,7 +516,7 @@
 			mysqli_query($linkbd, $sqlr);
 			$sqlr="delete from conceptoscontables where codigo='".$_POST['numero']."' and tipo='$_POST[tipoc]' and modulo ='4'";	 
 			mysqli_query($linkbd, $sqlr);
-			$sqlr="insert into conceptoscontables (codigo,nombre,modulo,tipo) values ('$_POST[numero]','$_POST[nombre]',4,'$_POST[tipoc]')";
+			$sqlr="insert into conceptoscontables (codigo,nombre,modulo,tipo,porcentaje) values ('$_POST[numero]','$_POST[nombre]',4,'$_POST[tipoc]','$_POST[porcentaje]')";
 			//echo $sqlr;
 			if(!mysqli_query($linkbd, $sqlr))
 			{
@@ -514,6 +528,7 @@
 			}
 			for($x=0;$x<count($_POST['dcuentas']);$x++) 
 			{
+		
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha'][$x],$fecha);
 				$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 				$sqlr="insert into conceptoscontables_det (codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo,fechainicial) values ('$_POST[numero]','$_POST[tipoc]','N','".$_POST['dcuentas'][$x]."','".$_POST['dccs'][$x]."','".$_POST['ddebitos'][$x]."','".$_POST['dcreditos'][$x]."','S','4','$fechaf')";
