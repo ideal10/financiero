@@ -778,7 +778,7 @@
 										<label class="labelR">IVA:</label>
 									</td>
 
-									<td style="width:10%;">
+									<td style="width:10%;" colspan="3">
 										<select name="iva" id="iva" style="width:100%;" >
 											<option value="-1">Seleccione ....</option>
 											<?php
@@ -798,7 +798,9 @@
 											?>
 										</select>
 									</td>
+								</tr>
 
+								<tr>
 									<td class="textoNewR" style="width:15%">
 										<label class="labelR">Contabiliza liquidación:</label>
 									</td>
