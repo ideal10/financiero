@@ -28,7 +28,7 @@
 		<script>
 			function guardar()
 			{
-				if (document.form2.numero.value!='' && document.form2.nombre.value!='')
+				if (document.form2.numero.value!='' && document.form2.nombre.value!=''&& document.form2.porcentaje.value!="")
 				{
 					if (confirm("Esta Seguro de Guardar"))
 					{
@@ -212,10 +212,14 @@
 					onKeyUp="return tabular(event,this)" value="<?php echo $_POST['nombre']?>" onClick="document.getElementById('acuerdo').focus();document.getElementById('acuerdo').select();"></td>
 					<td class="saludo1">Tipo:</td>
 					<td>
-					<input name="tipo" value="IVA" size="10" type="text" readonly>
-					<input name="tipoc" value="IV" size="10" type="hidden">
-					<input type="hidden" value="<?php echo $_POST['defecto']?>" name="defecto" id="defecto">
-					</td><td colspan="3"></td>
+						<input name="tipo" value="IVA" size="10" type="text" readonly>
+						<input name="tipoc" value="IV" size="10" type="hidden">
+						<input type="hidden" value="<?php echo $_POST['defecto']?>" name="defecto" id="defecto">
+					</td>
+					<td class="saludo1">Porcentaje:</td>
+					<td>
+						<input type="number" name="porcentaje" id="porcentaje" value="<?php echo $_POST['porcentaje'] ?>">
+					</td>
 				</tr>
 			</table>
 	
@@ -415,7 +419,7 @@
 	{
 		//rutina de guardado cabecera
 		
-		$sqlr="insert into conceptoscontables (codigo,nombre,modulo,tipo) values ('$_POST[numero]','$_POST[nombre]','4','$_POST[tipoc]')";
+		$sqlr="insert into conceptoscontables (codigo,nombre,modulo,tipo,porcentaje) values ('$_POST[numero]','$_POST[nombre]','4','$_POST[tipoc]','$_POST[porcentaje]')";
 		if(!mysqli_query($linkbd, $sqlr))
 		{
 			echo "<table class='inicio'><tr><td class='saludo1a'><center>No Se ha Almacenado con Exito El Concepto Contable, Error: $sqlr </center></td></tr></table>";
