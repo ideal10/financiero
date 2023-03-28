@@ -251,7 +251,10 @@
 						$_POST['dncuentas'][$cont]=buscacuenta($row["cuenta"]);
 						$_POST['ddebitos'][$cont]=$row["debito"];
 						$_POST['dcreditos'][$cont]=$row["credito"];
-						$_POST['fecha'][$cont]=$row["fechainicial"];
+
+						preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $row["fechainicial"],$fecha);
+						$fechaf="$fecha[3]/$fecha[2]/$fecha[1]";
+						$_POST['fecha'][$cont]=$fechaf;
 						$cont=$cont+1;
 					}
 				}
@@ -525,6 +528,7 @@
 			}
 			for($x=0;$x<count($_POST['dcuentas']);$x++) 
 			{
+		
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha'][$x],$fecha);
 				$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 				$sqlr="insert into conceptoscontables_det (codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo,fechainicial) values ('$_POST[numero]','$_POST[tipoc]','N','".$_POST['dcuentas'][$x]."','".$_POST['dccs'][$x]."','".$_POST['ddebitos'][$x]."','".$_POST['dcreditos'][$x]."','S','4','$fechaf')";
