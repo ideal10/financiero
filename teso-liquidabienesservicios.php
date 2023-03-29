@@ -83,7 +83,7 @@
 			}
 			
 			function pdf() {
-				document.form2.action="teso-pdfrecaudos.php";
+				//document.form2.action="teso-pdfrecaudos.php";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
 				document.form2.action="";
@@ -211,7 +211,7 @@
 				}
 				//******** busca ingreso *****
 				if($_POST['bin']=='1') {
-					$sql = "SELECT * FROM tesoingresos WHERE codigo = '$_POST[codingreso]' AND estado='S' ORDER BY codigo";
+					$sql = "SELECT * FROM tesobienesservicios WHERE codigo = '$_POST[codingreso]' AND estado='S' ORDER BY codigo";
 					$row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
 					if($row[0]!='') {
 						$_POST['ningreso']=$row[1];
