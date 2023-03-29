@@ -88,7 +88,7 @@
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
-					<a onClick="location.href='teso-sinrecaudos.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+					<a onClick="location.href='teso-liquidabienesservicios.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
 					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
 					<a class="mgbt"><img src="imagenes/buscad.png"/></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
@@ -98,7 +98,7 @@
 				</td>
 			</tr>
 		</table>
-		<form name="form2" method="post" action="teso-buscasinrecaudos.php">
+		<form name="form2" method="post" action="teso-liquidabienesserviciosbuscar.php">
 			<div class="loading" id="divcarga"><span>Cargando...</span></div>
 			<?php
 				if(@$_GET['numpag']!="")
@@ -149,16 +149,16 @@
 				<?php
 					if(@$_POST['oculto']==2)
 					{
-						$sqlr="SELECT * FROM tesosinrecaudos WHERE id_recaudo='".$_POST['var1']."'";
+						$sqlr="SELECT * FROM tesobienesservicios WHERE id_recaudo='".$_POST['var1']."'";
 						$resp = mysqli_query($linkbd,$sqlr);
 						$row=mysqli_fetch_row($resp);
 						//********Comprobante contable en 000000000000
-						$sqlr="UPDATE comprobante_cab SET total_debito=0,total_credito=0,estado='0' WHERE tipo_comp='26' AND numerotipo='$row[0]'";
-						mysqli_query($linkbd,$sqlr);
+						$sqlr="UPDATE comprobante_cab SET total_debito=0,total_credito=0,estado='0' WHERE tipo_comp='36' AND numerotipo='$row[0]'";
+						//mysqli_query($linkbd,$sqlr);
 						$sqlr="UPDATE comprobante_det SET valdebito=0,valcredito=0 WHERE id_comp='26 $row[0]'";
-						mysqli_query($linkbd,$sqlr);
-						$sqlr="UPDATE tesosinrecaudos SET estado='N' WHERE id_recaudo=$row[0]";
-						mysqli_query($linkbd,$sqlr);
+						//mysqli_query($linkbd,$sqlr);
+						$sqlr="UPDATE tesobienesservicios SET estado='N' WHERE id_recaudo=$row[0]";
+						//mysqli_query($linkbd,$sqlr);
 					
 					}
 

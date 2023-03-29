@@ -739,10 +739,10 @@
 						//************ insercion de cabecera recaudos ************
 						$sqlr="insert into tesobienesservicios (id_comp,fecha,vigencia,tercero,valortotal,concepto,estado,cc) values($idcomp,'$fechaf',".$vigusu.",'$_POST[tercero]','$_POST[totalc]','".strtoupper($_POST['concepto'])."','S','".$_POST['cc']."')";	  
 						mysqli_query($linkbd,$sqlr);
-						$idrec=mysqli_insert_id($linkbd); 
+						//$idrec=mysqli_insert_id($linkbd); 
 						//************** insercion de consignaciones **************
 						for($x=0;$x<count($_POST['dcoding']);$x++){
-							$sqlr = "insert into tesobienesservicios_det (id_recaudo,ingreso,valor,estado,cc,fuente) values($idrec,'".$_POST['dcoding'][$x]."',".$_POST['dvalores'][$x].",'S','".$_POST['dncc'][$x]."','".$_POST['dfuente'][$x]."')";	  
+							$sqlr = "insert into tesobienesservicios_det (id_recaudo,ingreso,valor,estado,cc,fuente) values($idcomp,'".$_POST['dcoding'][$x]."',".$_POST['dvalores'][$x].",'S','".$_POST['dncc'][$x]."','".$_POST['dfuente'][$x]."')";	  
 							if (!mysqli_query($linkbd,$sqlr)){
 								echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
 								echo "Ocurrió el siguiente problema:<br>";
