@@ -3,26 +3,27 @@
 require('fpdf.php');
 require('comun.inc');
 session_start();
-   date_default_timezone_set("America/Bogota");
+date_default_timezone_set("America/Bogota");
 //*****las variables con los contenidos***********
 //**********pdf*******
 //$pdf=new FPDF('P','mm','Letter'); 
 class PDF extends FPDF
 {
 
-//Cabecera de página
-function Header()
-{	
-$linkbd=conectar_bd();
-$sqlr="select *from configbasica where estado='S'";
-//echo $sqlr;
-$res=mysql_query($sqlr,$linkbd);
-while($row=mysql_fetch_row($res))
- {
-  $nit=$row[0];
-  $rs=$row[1];
- }
-if ($_POST[estadoc]=='ANULADO'){
+	//Cabecera de página
+	function Header()
+	{	
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="select *from configbasica where estado='S'";
+		//echo $sqlr;
+		$res=mysqli_query($linkbd, $sqlr);
+		while($row=mysqli_fetch_row($res))
+		{
+			$nit=$row[0];
+			$rs=$row[1];
+		}
+if ($_POST['estadoc']=='ANULADO'){
 		   $this->Image('imagenes/anulado.jpg',50,15,100,40);
 	}
    //Parte Izquierda
@@ -63,14 +64,14 @@ if ($_POST[estadoc]=='ANULADO'){
 	
 	$this->SetY(26);
 	$this->Cell(50.2);
-	$this->multiCell(110.7,7,''.$_POST[concepto],'T','L');
+	$this->multiCell(110.7,7,''.$_POST['concepto'],'T','L');
 	
 	$this->SetY(27);
     $this->Cell(158);
-	$this->Cell(35,5,'NUMERO : '.$_POST[idcomp],0,0,'L');
+	$this->Cell(35,5,'NUMERO : '.$_POST['idcomp'],0,0,'L');
 	$this->SetY(35);
     $this->Cell(158);
-	$this->Cell(35,5,'FECHA: '.$_POST[fecha],0,0,'L');
+	$this->Cell(35,5,'FECHA: '.$_POST['fecha'],0,0,'L');
 	
 
 }
@@ -100,7 +101,7 @@ $pdf->SetY(46);
 $pdf->cell(120);
 $pdf->cell(27,8,'VALOR: ',0,0,'R');
 $pdf->RoundedRect(157, 46 ,48 , 8, 2,'' );
-$pdf->cell(48,8,'$'.$_POST[totalcf],0,0,'R');
+$pdf->cell(48,8,'$'.$_POST['totalcf'],0,0,'R');
 
 
 
@@ -117,7 +118,7 @@ $pdf->SetY(55);
 $pdf->cell(0.2);
 $pdf->cell(35,5,'CONTRIBUYENTE: ',0,0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(165,5,''.substr(ucwords(strtolower($_POST[ntercero])),0,100),0,0,'L',1);
+$pdf->cell(165,5,''.substr(ucwords(strtolower($_POST['ntercero'])),0,100),0,0,'L',1);
 
 
 $pdf->SetY(60); 
@@ -126,7 +127,7 @@ $pdf->SetFillColor(245,245,245);
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(29,5,'C.C. o NIT: ',0,0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(165.5,5,''.$_POST[tercero],0,0,'L',1);
+$pdf->cell(165.5,5,''.$_POST['tercero'],0,0,'L',1);
 
 $pdf->SetY(65); 
 $pdf->cell(0.2);  
@@ -134,7 +135,7 @@ $pdf->SetFillColor(255,255,255);
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(29,5,'LA SUMA DE: ',0,0,'L',1);
 $pdf->SetFont('Arial','',8);
-$pdf->cell(165,5,''.$_POST[letras],0,0,'L',1);
+$pdf->cell(165,5,''.$_POST['letras'],0,0,'L',1);
 
 $pdf->SetY(70);
 $pdf->cell(0.2);   
@@ -151,7 +152,7 @@ $pdf->ln(1);
 $pdf->cell(0.1);
 $pdf->SetFont('Arial','I',10);
 $con=0;
-$cant = count($_POST[dcoding]) ;
+$cant = count($_POST['dcoding']) ;
 if($cant < 10){
     $cant = 10;
 }
@@ -163,10 +164,10 @@ while ($con <= $cant)
     else
 	{$pdf->SetFillColor(255,255,255);
 	}
-	if ($_POST[dcoding][$con]!='')
+	if ($_POST['dcoding'][$con]!='')
 	 {
-	$pdf->Cell(156,4,''.$_POST[dcoding][$con]." - ".substr(ucwords(strtolower($_POST[dncoding][$con])),0,70),0,0,'L',1);//descrip
-	$pdf->Cell(39,4,''.number_format($_POST[dvalores][$con],2),0,0,'R',1);
+	$pdf->Cell(156,4,''.$_POST['dcoding'][$con]." - ".substr(ucwords(strtolower($_POST['dncoding'][$con])),0,70),0,0,'L',1);//descrip
+	$pdf->Cell(39,4,''.number_format($_POST['dvalores'][$con],2),0,0,'R',1);
 	 }
 	 else
 	 {
