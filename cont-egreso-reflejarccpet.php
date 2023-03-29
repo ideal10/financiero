@@ -1124,11 +1124,13 @@
 							$cantCuentas = count($_POST['dcuentas']);
 							$valorDesc = 0;
 							$valorDeb = 0;
-							if($_POST['ivaDescontable'] == ''){
-								$_POST['ivaDescontable'] = 0;
-							}
-							$cuentaIvaDesc = '';
-							if($_POST['ivaDescontable'] > 0){
+							
+							$sqlrIva = "SELECT valor FROM tesoordenpagoivadescontable WhERE id_orden = '".$_POST['idcomp']."'";
+							$resIva=mysqli_query($linkbd_V7, $sqlrIva);
+							$rowIva=mysqli_fetch_row($resIva);
+							$cuentaIvaDesc = $rowIva[0];
+							/*$cuentaIvaDesc = '';
+							 if($_POST['ivaDescontable'] > 0){
 								$sqlr = "DELETE FROM tesoordenpagoivadescontable WHERE id_orden = $consec";
 								mysqli_query($linkbd_V7, $sqlr);
 
@@ -1145,7 +1147,7 @@
 								$rst = mysqli_query($linkbd_V7, $sqlr);
 								$row1 = mysqli_fetch_assoc($rst);
 								$cuentaIvaDesc = $row1['cuenta'];
-							}
+							} */
 							for($x = 0; $x<$cantCuentas; $x++)
 							{
 								$valorDesc = 0;
@@ -1158,16 +1160,22 @@
 									$cc = $rowCc[0];
 									if($_POST['dvalores'][$x] > 0 && $_POST['cuentaCredito'][$x] != 'N/A')
 									{
-										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','".$_POST['cuentaCredito'][$x]."','".$_POST['tercero']."','".$cc."','Causacion ".$_POST['dncuentas'][$x]."','',0,'".$_POST['dvalores'][$x]."','1','".$vigusu."')";
-										mysqli_query($linkbd_V7, $sqlr);
 										
 										if($cuentaIvaDesc != ''){
-											$valorDesc = round(($_POST['dvalores'][$x]/$_POST['valor'])*$_POST['ivaDescontable'],2);
+											$valorDesc = round(($_POST['dvalores'][$x]/$_POST['valor'])*$_POST['iva'],2);
 										}
+
+										$valorCred = $_POST['dvalores'][$x] - $valorDesc;
+										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','".$_POST['cuentaCredito'][$x]."','".$_POST['tercero']."','".$cc."','Causacion ".$_POST['dncuentas'][$x]."','',0,'".$valorCred."','1','".$vigusu."')";
+										mysqli_query($linkbd_V7, $sqlr);
+
 										$valorDeb = $_POST['dvalores'][$x] - $valorDesc;
 										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','".$_POST['cuentaDebito'][$x]."','".$_POST['tercero']."','".$cc."','Causacion ".$_POST['dncuentas'][$x]."','',".$valorDeb.",0,'1','".$vigusu."')";
 										mysqli_query($linkbd_V7, $sqlr);
 										if($valorDesc > 0){
+											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','".$_POST['cuentaCredito'][$x]."','".$_POST['tercero']."','".$cc."','Iva descontable ".$_POST['dncuentas'][$x]."','',0,'".$valorDesc."','1','".$vigusu."')";
+											mysqli_query($linkbd_V7, $sqlr);
+
 											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','".$cuentaIvaDesc."','".$_POST['tercero']."','".$cc."','Iva descontable ".$_POST['dncuentas'][$x]."','',".$valorDesc.",0,'1','".$vigusu."')";
 											mysqli_query($linkbd_V7, $sqlr);
 										}

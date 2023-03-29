@@ -2476,19 +2476,25 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 									$cc = $rowCc[0];
 									if(doubleVal($_POST['dvalores'][$x]) > 0 && $_POST['cuentaCredito'][$x] != 'N/A')
 									{
-										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','".$_POST['cuentaCredito'][$x]."','".$_POST['tercero']."','".$cc."','Causacion ".$_POST['dncuentas'][$x]."','',0,'".$_POST['dvalores'][$x]."','1','".$_POST['vigencia']."')";
-										mysqli_query($linkbd_V7, $sqlr);
+										
 										
 										if($cuentaIvaDesc != ''){
 											$valorDesc = round((doubleVal($_POST['dvalores'][$x])/doubleVal($_POST['valor']))*doubleVal($_POST['iva']),2);
 										}
+
+										$valorCred = doubleVal($_POST['dvalores'][$x]) - doubleVal($valorDesc);
 										
+										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','".$_POST['cuentaCredito'][$x]."','".$_POST['tercero']."','".$cc."','Causacion ".$_POST['dncuentas'][$x]."','',0,'".$valorCred."','1','".$_POST['vigencia']."')";
+										mysqli_query($linkbd_V7, $sqlr);
 
 										$valorDeb = doubleVal($_POST['dvalores'][$x]) - doubleVal($valorDesc);
 										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','".$_POST['cuentaDebito'][$x]."','".$_POST['tercero']."','".$cc."','Causacion ".$_POST['dncuentas'][$x]."','',".$valorDeb.",0,'1','".$_POST['vigencia']."')";
 										mysqli_query($linkbd_V7, $sqlr);
 
 										if(doubleVal($valorDesc) > 0){
+
+											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','".$_POST['cuentaCredito'][$x]."','".$_POST['tercero']."','".$cc."','Iva descontable ".$_POST['dncuentas'][$x]."','',0,'".$valorDesc."','1','".$_POST['vigencia']."')";
+											mysqli_query($linkbd_V7, $sqlr);
 
 											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','".$cuentaIvaDesc."','".$_POST['tercero']."','".$cc."','Iva descontable ".$_POST['dncuentas'][$x]."','',".$valorDesc.",0,'1','".$_POST['vigencia']."')";
 											mysqli_query($linkbd_V7, $sqlr);
