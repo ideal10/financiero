@@ -722,16 +722,16 @@
 								mysqli_query($linkbd,$sqlv);
 
 								//Retenciones
-								for($x=0;$x<count($_POST['ddescuentos']);$x++){
-									$codrete = substr($_POST['dndescuentos'][$x], 0, 2);
+								for($xy=0;$xy<count($_POST['ddescuentos']);$xy++){
+									$codrete = substr($_POST['dndescuentos'][$xy], 0, 2);
 									$sql3 = "SELECT * FROM conceptoscontables_det WHERE debito = 'S' AND modulo = '4' AND tipo = 'RI' AND fechainicial < '$fechaf' AND cc = '".$_POST['dncc'][$x]."' AND codigo = '$codrete' AND cuenta != ''";
 									$res3 = mysqli_query($linkbd,$sql3);
 									$row3 = mysqli_fetch_row($res3);
 
-									$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('36 $consec','".$row3[4]."','".$_POST['tercero']."','".$row3[5]."','Retención ".strtoupper($_POST['dncoding'][$x])."','',".$_POST['ddesvalores'][$x].",0,'1','".$_POST['vigencia']."')";
+									$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('36 $consec','".$row3[4]."','".$_POST['tercero']."','".$row3[5]."','Retención $codrete ".strtoupper($_POST['dncoding'][$xy])."','',".$_POST['ddesvalores'][$xy].",0,'1','".$_POST['vigencia']."')";
 									mysqli_query($linkbd,$sqlr);
 
-									$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('36 $consec','$cuentaiva','".$_POST['tercero']."','".$row3[5]."','Retención ".strtoupper($_POST['dncoding'][$x])."','',0,".$_POST['ddesvalores'][$x].",'1','".$_POST['vigencia']."')";
+									$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('36 $consec','$cuentaiva','".$_POST['tercero']."','".$row3[5]."','Retención $codrete ".strtoupper($_POST['dncoding'][$xy])."','',0,".$_POST['ddesvalores'][$xy].",'1','".$_POST['vigencia']."')";
 									mysqli_query($linkbd,$sqlr);
 								}
 							}	
