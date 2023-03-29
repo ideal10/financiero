@@ -21,12 +21,14 @@
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			var anterior;
-			function ponprefijo(pref,opc,parametros,contabiliza)
+			function ponprefijo(pref,opc,parametros,contabiliza,iva,vrconcepto)
 			{
 				if (parametros == true) {
 					
 					parent.document.form2.codingreso.value = pref;
-					parent.document.form2.ningreso.value = opc ;
+					parent.document.form2.ningreso.value = opc;
+					parent.document.form2.conciva.value = iva;
+					parent.document.form2.vconcepto.value = vrconcepto;
 					parent.document.form2.bin.value =1 ;
 					if (contabiliza == 'N') {
 						parent.document.form2.causacion.value = 2 ;
@@ -137,15 +139,17 @@
 					$iter='saludo1a';
 					$iter2='saludo2';
 					$validacion = true;
+					$vrconcepto = '';
 					while ($row =mysqli_fetch_row($resp)){
 						if ($row[4] == "") {
 							//Debe validar que tiene cuenta presupuestal
-							
 							if ($row[2] == 'S') {
 								
-								$sqlDetalle = "SELECT cuentapres FROM tesoingresos_ventas_det WHERE codigo = '$row[0]' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_ventas_det WHERE codigo = '$row[0]')";
+								$sqlDetalle = "SELECT cuentapres,concepto FROM tesoingresos_ventas_det WHERE codigo = '$row[0]' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_ventas_det WHERE codigo = '$row[0]')";
 								$rowDetalle = mysqli_fetch_row(mysqli_query($linkbd, $sqlDetalle));
-								
+
+								$vrconcepto = $rowDetalle[1];
+
 								$sqlFuente = "SELECT fuente FROM tesoingresos_ventas_fuentes WHERE codigo = '$row[0]' AND estado = 'S'";
 								$rowFuente = mysqli_fetch_row(mysqli_query($linkbd, $sqlFuente));
 								
@@ -157,21 +161,17 @@
 								}
 							}
 							else if ($row[2] == 'C') {
-
 								$cont = 0;
-
-								$sqlDetalle = "SELECT cuentapres FROM tesoingresos_ventas_det WHERE codigo = '$row[0]'";
+								$sqlDetalle = "SELECT cuentapres, concepto FROM tesoingresos_ventas_det WHERE codigo = '$row[0]'";
 								$resDetalle = mysqli_query($linkbd, $sqlDetalle);
 								while ($rowDetalle = mysqli_fetch_row($resDetalle)) {
-
+									$vrconcepto = $rowDetalle[1];
 									if ($rowDetalle[0] != "") {
 										$cont++;
 									}
 								}
-
 								$sqlFuente = "SELECT fuente FROM tesoingresos_ventas_fuentes WHERE codigo = '$row[0]' AND estado = 'S'";
 								$rowFuente = mysqli_fetch_row(mysqli_query($linkbd, $sqlFuente));
-
 								if ($cont > 0 && $rowFuente[0] != "") {
 									$validacion = true;
 								}
@@ -186,17 +186,15 @@
 						else {
 							$validacion = false;
 						}
-
 						if($validacion==true) {
 							$imgsem="src='imagenes/sema_verdeON.jpg' title='Parametrizado'";$coloracti="#0F0";
 						}
 						else {
 							$imgsem="src='imagenes/sema_rojoON.jpg' title='No parametrizado'";$coloracti="#C00";
 						}
-
 						$ncc=$row[1];
 						echo"
-						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[0]','$ncc','$validacion','$row[6]')\" style='text-transform:uppercase'>
+						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[0]','$ncc','$validacion','$row[6]','$row[7]','$vrconcepto')\" style='text-transform:uppercase'>
 							<td>$con</td>
 							<td>$row[0]</td>
 							<td>$row[1]</td>
