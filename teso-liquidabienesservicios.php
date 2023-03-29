@@ -715,10 +715,10 @@
 								$res2 = mysqli_query($linkbd,$sql2);
 								$row2 = mysqli_fetch_row($res2);
 
-								$sqlv="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('36 $consec','".$row2[4]."','".$_POST['tercero']."','".$row2[5]."','IVA ".strtoupper($_POST['dncoding'][$x])."','',0,$valtotaliva,'1','".$_POST['vigencia']."')";
+								$sqlv="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('36 $consec','".$row2[4]."','".$_POST['tercero']."','".$row2[5]."','IVA ".$_POST['dconciva'][$x]." ".strtoupper($_POST['dncoding'][$x])."','',0,$valtotaliva,'1','".$_POST['vigencia']."')";
 								mysqli_query($linkbd,$sqlv);
 
-								$sqlv="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('36 $consec','$cuentaiva','".$_POST['tercero']."','".$row2[5]."','IVA ".strtoupper($_POST['dncoding'][$x])."','',$valtotaliva,0,'1','".$_POST['vigencia']."')";
+								$sqlv="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('36 $consec','$cuentaiva','".$_POST['tercero']."','".$row2[5]."','IVA ".$_POST['dconciva'][$x]." ".strtoupper($_POST['dncoding'][$x])."','',$valtotaliva,0,'1','".$_POST['vigencia']."')";
 								mysqli_query($linkbd,$sqlv);
 
 								//Retenciones
@@ -728,10 +728,10 @@
 									$res3 = mysqli_query($linkbd,$sql3);
 									$row3 = mysqli_fetch_row($res3);
 
-									$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('36 $consec','".$row3[4]."','".$_POST['tercero']."','".$row3[5]."','Retención $codrete ".strtoupper($_POST['dncoding'][$xy])."','',".$_POST['ddesvalores'][$xy].",0,'1','".$_POST['vigencia']."')";
+									$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('36 $consec','".$row3[4]."','".$_POST['tercero']."','".$row3[5]."','Retención $codrete ".strtoupper($_POST['dncoding'][$x])."','',".$_POST['ddesvalores'][$xy].",0,'1','".$_POST['vigencia']."')";
 									mysqli_query($linkbd,$sqlr);
 
-									$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('36 $consec','$cuentaiva','".$_POST['tercero']."','".$row3[5]."','Retención $codrete ".strtoupper($_POST['dncoding'][$xy])."','',0,".$_POST['ddesvalores'][$xy].",'1','".$_POST['vigencia']."')";
+									$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('36 $consec','$cuentaiva','".$_POST['tercero']."','".$row3[5]."','Retención $codrete ".strtoupper($_POST['dncoding'][$x])."','',0,".$_POST['ddesvalores'][$xy].",'1','".$_POST['vigencia']."')";
 									mysqli_query($linkbd,$sqlr);
 								}
 							}	
