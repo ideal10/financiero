@@ -211,7 +211,7 @@
 				}
 				//******** busca ingreso *****
 				if($_POST['bin']=='1') {
-					$sql = "SELECT * FROM tesobienesservicios WHERE codigo = '$_POST[codingreso]' AND estado='S' ORDER BY codigo";
+					$sql = "SELECT * FROM tesoingresos_ventas WHERE codigo = '$_POST[codingreso]' AND estado='S' ORDER BY codigo";
 					$row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
 					if($row[0]!='') {
 						$_POST['ningreso']=$row[1];
