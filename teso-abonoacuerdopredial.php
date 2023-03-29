@@ -646,7 +646,7 @@
 						$resblfecha = mysqli_query($linkbd,$sqlblfecha);
 						$rowblfecha = mysqli_fetch_row($resblfecha);
 						$fechamin = date('Ymd',strtotime($rowblfecha[0]));
-						if ((int)$fechamax >= (int)$fechamin){
+						/* if ((int)$fechamax >= (int)$fechamin){ */
 							if($_POST['tipomovimiento']=='201'){
 								$sql="INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) VALUES ('".$_POST['idcomp']."','34','$fechaf','".$_POST['concepto']."','0','".round($_POST['valor'])."','".round($_POST['valor'])."','0','1')";
 								view($sql, 'confirm');
@@ -771,7 +771,7 @@
 									echo "<script>despliegamodalm('visible','1','Se ha almacenado el abono con Exito');</script>";
 								}
 							}
-						}else{
+						/* }else{
 							echo"
 							<script>
 								Swal.fire({
@@ -783,7 +783,7 @@
 									timer: 3000
 								});
 							</script>";
-						}
+						} */
 					}else{
 						echo"
 						<script>
