@@ -406,9 +406,6 @@
                 }
             }
 
-            if(isset($_POST['detallesAgr2']))
-            {
-
                 array_push($out['codigo2'], $_POST['detallesAgr2']);
 
                 for($x = 0; $x < count($_POST['detallesAgr2']); $x++){
@@ -423,19 +420,22 @@
                         $deb = 'S';
                         $cred = 'N';
                     }
+                    else {
+
+                    }
 
                     $fec = explode("/", $conceptos_det[0]);
 
                     $fecha = $fec[2].'-'.$fec[1].'-'.$fec[0];
 
-                    $sql = 'INSERT INTO conceptoscontables_det(codigo, tipo, tipocuenta, cuenta, cc, debito, credito, estado, modulo, fechainicial, asociado_a, destino_compra) VALUES ("'.$_POST['codigo'].'", "'.$_POST['tipo'].'", \'N\', "'.$conceptos_det[1].'", "'.$conceptos_det[3].'", "'.$deb.'", "'.$cred.'", \'S\', \'3\', "'.$fecha.'", "'.$conceptos_det[5].'","'.$conceptos_det[6].'")';
-                    
+                    $sql = 'INSERT INTO conceptoscontables_det(codigo, tipo, tipocuenta, cuenta, cc, debito, credito, estado, modulo, fechainicial, asociado_a, destino_compra) VALUES ("'.$_POST['codigo'].'", "'.$_POST['tipo'].'", \'N\', "'.$conceptos_det[1].'", "'.$conceptos_det[3].'", "S", "N", \'S\', \'3\', "'.$fecha.'", "'.$conceptos_det[5].'","'.$conceptos_det[6].'")';
+                    // echo $sql . "\n";
                     mysqli_query($linkbd, $sql);
 
                     
 
                 }
-            }
+            
 
         }
         
