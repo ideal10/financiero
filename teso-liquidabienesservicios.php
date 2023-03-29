@@ -676,7 +676,7 @@
 						while($r=mysqli_fetch_row($res)){
 							$consec = $r[0];	  
 						}
-						$consec += 1;
+						$consec+=1;
 						if($_POST['causacion']=='2') {
 							$_POST['concepto'] = "ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE - ".$_POST['concepto'];
 						}
@@ -692,14 +692,14 @@
 								$cuentaiva = '';
 								$sql1 = "SELECT * FROM conceptoscontables_det WHERE modulo = '4' AND tipo = 'C' AND fechainicial < '$fechaf' AND cc='".$_POST['dncc'][$x]."' AND codigo = '".$_POST['dvconcepto'][$x]."'AND cuenta != '' ORDER BY fechainicial asc";
 								$res1 = mysqli_query($linkbd,$sql1);
-								while($row1=mysqli_fetch_assoc($res1)){
-									if($rowc[6]=='S'){				 
+								while($row1 = mysqli_fetch_row($res1)){
+									if($row1[6]=='S'){				 
 										$valordeb = $_POST['dvalores'][$x];
 										$valorcred = 0;
+										$cuentaiva = $row1[4];	
 									}else{
 										$valorcred = $_POST['dvalores'][$x];
 										$valordeb = 0;
-										$cuentaiva = $row1[4];			   
 									}
 									$sqlv="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('36 $consec','".$row1[4]."','".$_POST['tercero']."','".$row1[5]."','Causacion ".strtoupper($_POST['dncoding'][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST['vigencia']."')";
 									mysqli_query($linkbd,$sqlv);
@@ -707,13 +707,13 @@
 								//IVA
 								$sqliva = "SELECT porcentaje FROM conceptoscontables WHERE modulo = '4' AND tipo = 'IV' AND codigo = '".$_POST['dconciva'][$x]."'";
 								$resiva = mysqli_query($linkbd,$sqliva);
-								$rowiva = mysqli_fetch_assoc($resiva);
+								$rowiva = mysqli_fetch_row($resiva);
 								$valporiva = $rowiva[0];
 								$valtotaliva = floatval($_POST['dvalores'][$x]) * (floatval($valporiva) / 100);
 
 								$sql2 = "SELECT conceptoscontables_det WHERE credito = 'S' AND modulo = '4' AND tipo = 'IV' AND fechainicial < '$fechaf' AND cc = '".$_POST['dncc'][$x]."' AND codigo = '".$_POST['dconciva'][$x]."'AND cuenta != '' ORDER BY fechainicial asc";
 								$res2 = mysqli_query($linkbd,$sql2);
-								$row2 = mysqli_fetch_assoc($res2);
+								$row2 = mysqli_fetch_row($res2);
 
 								$sqlv="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('36 $consec','".$row2[4]."','".$_POST['tercero']."','".$row2[5]."','IVA ".strtoupper($_POST['dncoding'][$x])."','',0,$valtotaliva,'1','".$_POST['vigencia']."')";
 								mysqli_query($linkbd,$sqlv);
@@ -726,23 +726,23 @@
 									$codrete = substr($_POST['dndescuentos'][$x], 0, 2);
 									$sql3 = "SELECT * FROM conceptoscontables_det WHERE debito = 'S' AND modulo = '4' AND tipo = 'RI' AND fechainicial < '$fechaf' AND cc = '".$_POST['dncc'][$x]."' AND codigo = '$codrete' AND cuenta != ''";
 									$res3 = mysqli_query($linkbd,$sql3);
-									$row3 = mysqli_fetch_assoc($res3);
+									$row3 = mysqli_fetch_row($res3);
 
-									$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('36 $consec','".$row2[4]."','".$_POST['tercero']."','".$row2[5]."','Retención ".strtoupper($_POST['dncoding'][$x])."','',".$_POST['ddesvalores'][$x].",0,'1','".$_POST['vigencia']."')";
+									$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('36 $consec','".$row3[4]."','".$_POST['tercero']."','".$row3[5]."','Retención ".strtoupper($_POST['dncoding'][$x])."','',".$_POST['ddesvalores'][$x].",0,'1','".$_POST['vigencia']."')";
 									mysqli_query($linkbd,$sqlr);
 
-									$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('36 $consec','$cuentaiva','".$_POST['tercero']."','".$row2[5]."','Retención ".strtoupper($_POST['dncoding'][$x])."','',0,".$_POST['ddesvalores'][$x].",'1','".$_POST['vigencia']."')";
+									$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('36 $consec','$cuentaiva','".$_POST['tercero']."','".$row3[5]."','Retención ".strtoupper($_POST['dncoding'][$x])."','',0,".$_POST['ddesvalores'][$x].",'1','".$_POST['vigencia']."')";
 									mysqli_query($linkbd,$sqlr);
 								}
 							}	
 						}
 						//************ insercion de cabecera recaudos ************
-						$sqlr="insert into tesobienesservicios (id_comp,fecha,vigencia,tercero,valortotal,concepto,estado,cc) values($idcomp,'$fechaf',".$vigusu.",'$_POST[tercero]','$_POST[totalc]','".strtoupper($_POST['concepto'])."','S','".$_POST['cc']."')";	  
+						$sqlr="insert into tesobienesservicios (id_recaudo,id_comp,fecha,vigencia,tercero,valortotal,concepto,estado,cc) values($consec,$consec,'$fechaf',".$vigusu.",'$_POST[tercero]','$_POST[totalc]','".strtoupper($_POST['concepto'])."','S','".$_POST['cc']."')";	  
 						mysqli_query($linkbd,$sqlr);
 						//$idrec=mysqli_insert_id($linkbd); 
 						//************** insercion de consignaciones **************
 						for($x=0;$x<count($_POST['dcoding']);$x++){
-							$sqlr = "insert into tesobienesservicios_det (id_recaudo,ingreso,valor,estado,cc,fuente) values($idcomp,'".$_POST['dcoding'][$x]."',".$_POST['dvalores'][$x].",'S','".$_POST['dncc'][$x]."','".$_POST['dfuente'][$x]."')";	  
+							$sqlr = "insert into tesobienesservicios_det (id_recaudo,ingreso,valor,estado,cc,fuente) values($consec,'".$_POST['dcoding'][$x]."',".$_POST['dvalores'][$x].",'S','".$_POST['dncc'][$x]."','".$_POST['dfuente'][$x]."')";	  
 							if (!mysqli_query($linkbd,$sqlr)){
 								echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
 								echo "Ocurrió el siguiente problema:<br>";
@@ -750,44 +750,30 @@
 								echo "</pre></center></td></tr></table>";
 							}else{
 								echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
-								echo"
+								/*echo"
 								<script>
 									document.form2.numero.value='';
 									document.form2.valor.value=0;
-								</script>";
+								</script>";*/
 							}
 						}
 						?>
 							<script >
-								pdf();
+								/*pdf();
 								function recarga() 
 								{
 								var pagina="teso-sinrecaudos.php";
 								location.href=pagina;
 								} 
-								setTimeout ("recarga()", 1500);
+								setTimeout ("recarga()", 1500);*/
 							</script>
 						<?php
 						for($x=0;$x<count($_POST['ddescuentos']);$x++){
-							$sqlr="INSERT INTO tesoordenpago_retenciones_manual_automatico (id_orden,id_retencion,automatico) values ($idorden,'".$_POST['ddescuentos'][$x]."','".$_POST['dmanual'][$x]."')";
+							$sqlr="INSERT INTO tesobienesservicios_rete_man_aut (id_orden,id_retencion,automatico) values ($consec,'".$_POST['ddescuentos'][$x]."','".$_POST['dmanual'][$x]."')";
 							mysqli_query($linkbd, $sqlr);
 							
-							$sqlr="insert into tesoordenpago_retenciones (id_retencion,id_orden,porcentaje,valor,estado,causacion,pasa_ppto) values ('".$_POST['ddescuentos'][$x]."',$idorden,'".$_POST['dporcentajes'][$x]."',".$_POST['ddesvalores'][$x].",'S','$causacion','$estado')";
-							if (!mysqli_query($linkbd, $sqlr)){
-								echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes\alert.png'>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
-								echo "Ocurrió el siguiente problema:<br>";
-								echo "<pre>";
-								echo "</pre></center></td></tr></table>";
-							}else{
-								echo"
-								<script>
-									document.form2.numero.value='';
-									document.form2.valor.value=0;
-									document.form2.oculto.value=1;
-									document.form2.fecha.focus();
-									document.form2.fecha.select();
-								</script>";
-							}
+							$sqlr="insert into tesobienesservicios_retenciones (id_retencion,id_orden,porcentaje,valor,estado,causacion,pasa_ppto) values ('".$_POST['ddescuentos'][$x]."',$consec,'".$_POST['dporcentajes'][$x]."',".$_POST['ddesvalores'][$x].",'S','$causacion','$estado')";
+							mysqli_query($linkbd, $sqlr);
 						}	
 					}else{
 						echo "<div class='inicio'><img src='imagenes\alert.png'> No Tiene los Permisos para Modificar este Documento</div>";
