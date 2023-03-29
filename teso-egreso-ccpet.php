@@ -451,6 +451,20 @@
 						case "3":	document.getElementById('ventana2').src="reversar-cxp.php?vigencia="+_vaux;break;
 						case "4":	document.getElementById('ventana2').src="ventana-servicio.php?vigencia="+_vaux;break;
 						case "5":	document.getElementById('ventana2').src="parametrizarCuentaccpet-ventana01.php?cuenta="+_vaux+"&posicion="+pos+"&sector="+sector;break;
+						case "6":	
+							{
+								let  ivaDescontable = document.getElementById('ivaDescontable').value;
+								if(ivaDescontable == 2){
+									document.getElementById('ventana2').src="ivadescontable-ventana.php";
+								}else{
+									parent.despliegamodal2("hidden");
+									alert('No aplica el iva descontable.');
+								}
+								
+							}
+							
+							
+							break;
 					}
 				}
 			}
@@ -831,35 +845,38 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
                                 <td class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</td>
       						</tr>
       						<tr>
-		        				<td class="saludo1" style="width:2.6cm;">Numero Orden:</td>
-        						<td style="width:20%;">
+		        				<td class="saludo1"  style="width:10%;">Numero Orden:</td>
+        						<td style="width:10%;">
                                 	<input type="text" name="idcomp" id="idcomp" value="<?php echo $_POST['idcomp']?>" style="width:40%;" readonly/> 
 									<input type="hidden" name = 'idDestinoCompra' id = 'idDestinoCompra' value = "<?php echo $_POST['idDestinoCompra'] ?>">
                                     <span class="saludo3">Anticipo: <input class="defaultcheckbox" type="checkbox" name="anticipo" value="S" onChange="validar()" <?php echo $chkant; ?>/></span>
                               	</td>
-	  							<td class="saludo1" style="width:3.1cm;">Fecha:</td>
-       							<td style="width:12%;">
+	  							<td class="saludo1" style="width:5%;">Fecha:</td>
+       							<td style="width:8%;">
 									<input type="text" name="fecha" onchange="cambiaFecha()" value="<?php echo $_POST['fecha']?>" onKeyUp="return tabular(event,this)" id="fc_1198971545" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onChange="" readonly>
 								</td>
-	  							<td class="saludo1" style="width:3cm;">Medio de pago: </td>
-        						<td style="width:14%;">
-									<select name="medioDePago" id="medioDePago" onKeyUp="return tabular(event,this)" style="width:80%">
+								<td class="saludo1" style="width:10%">Medio de pago: </td>
+        						<td style="width:8%">
+									<select name="medioDePago" id="medioDePago" onKeyUp="return tabular(event,this)" style="width:100%">
 										<option value="-1" <?php if(($_POST['medioDePago']=='-1')) echo "SELECTED"; ?>>Seleccione...</option>
          								<option value="1" <?php if(($_POST['medioDePago']=='1')) echo "SELECTED"; ?>>Con SF</option>
           								<option value="2" <?php if($_POST['medioDePago']=='2') echo "SELECTED"; ?>>Sin SF</option>         
         							</select>
 									
 								</td>
-                                <td rowspan="6" colspan="2" style="background:url(imagenes/factura03.png); background-repeat:no-repeat; background-position:right; background-size: 90% 95%"></td>
- 							</tr>
-        					<tr>
-							<td class="saludo1">Tipo de Entrada:</td>
-	  							<td>
+
+								<td class="saludo1" style="width:10%;">Tipo de Entrada:</td>
+								<td>
 									<select name="selectipo"  onChange="refrescar()" onKeyUp="return tabular(event,this)" style="width:100%;">
 										<option value="rp" <?php if($_POST['selectipo']=="rp"){echo "SELECTED"; } ?> >Registro Presupuestal</option>
 										<option value="servicio" <?php if($_POST['selectipo']=="servicio"){echo "SELECTED"; } ?>>Entrada de Servicio</option>
 	   								</select>
 								</td>
+	  							
+                                <!-- <td rowspan="5" colspan="2" style="background:url(imagenes/factura03.png); background-repeat:no-repeat; background-position:right; background-size: 90% 95%"></td> -->
+ 							</tr>
+        					<tr>
+
 								<input type="hidden" name="cambio" id="cambio" value="<?php echo $_POST['cambio']; ?>" />
 								<input type="hidden" name="bservi" id="bservi" value="<?php echo $_POST['bservi']; ?>" />
 							    <input type="hidden" name="ccambio" id="ccambio" value="<?php echo $_POST['ccambio']; ?>" />
@@ -915,17 +932,10 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
                                     	<a href="#" onClick="despliegamodal2('visible','<?php if($_POST['selectipo']=='rp' ){echo "1"; }else{echo "4"; }  ?>','<?php echo $_POST['vigencia']?>');" title="Buscar Registro">
 											<img src="imagenes/find02.png" style="width:20px;">
 										</a>       
-                             	</td>								 
-        						<td  class="saludo1"></td>
-                                <td>
-                                	
-                               	</td>
-                        	
-        						
-                           	</tr>
-        					<tr>
+                             	</td>
+								
 	  							<td class="saludo1">CDP:</td>
-	  							<td><input type="text" id="cdp" name="cdp" value="<?php echo $_POST['cdp']?>" style="width:80%;" readonly></td>
+	  							<td><input type="text" id="cdp" name="cdp" value="<?php echo $_POST['cdp']?>" style="width:100%;" readonly></td>
 	  							<td class="saludo1">Detalle RP:</td>
 	  							<td colspan="3"><input type="text" id="detallecdp" name="detallecdp" value="<?php echo $_POST['detallecdp']?>" style="width:100%;" readonly></td>
 	  						</tr> 
@@ -934,33 +944,51 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
           						<td>
 									<input type="text" id="tercero" name="tercero" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST['tercero']?>" style="width:80%;">
 									<input type="hidden" value="0" name="bt">&nbsp;<a href="#" onClick="despliegamodal2('visible','2')"><img src="imagenes/find02.png" style="width:20px;"></a></td>
-          						<td colspan="4">
+          						<td colspan="6">
 									<input type="text" id="ntercero"  name="ntercero" value="<?php echo $_POST['ntercero']?>" style="width:100%;" readonly>
 								</td>
                       		</tr>
           					<tr>
                             	<td class="saludo1">Detalle Orden:</td>
-                                <td colspan="5"><input type="text" id="detallegreso" name="detallegreso" value="<?php echo $_POST['detallegreso']?>" style="width:100%;"></td>
+                                <td colspan="7"><input type="text" id="detallegreso" name="detallegreso" value="<?php echo $_POST['detallegreso']?>" style="width:100%;"></td>
                           	</tr>
 	  						<tr>
                             	<td class="saludo1">Valor RP:</td>
-                                <td><input type="text" id="valorrp" name="valorrp" value="<?php echo $_POST['valorrp']?>"  onKeyUp="return tabular(event,this)" style="width:80%;" readonly></td>
+                                <td><input type="text" id="valorrp" name="valorrp" value="<?php echo $_POST['valorrp']?>"  onKeyUp="return tabular(event,this)" style="width:100%;" readonly></td>
                                 <td class="saludo1">Saldo:</td>
                                 <td><input type="text" id="saldorp" name="saldorp"  value="<?php echo $_POST['saldorp']?>"  onKeyUp="return tabular(event,this)" readonly>
                                 </td>
                                 <td class="saludo1" >Pagos Vig Anterior:</td>
                                 <td><input type="text" id="pvigant" name="pvigant" value="<?php echo $_POST['pvigant']?>" onKeyUp="return tabular(event,this)" onBlur='sumapagosant()' style="width:100%;"></td>
+								<td class="saludo1" >Valor a Pagar:</td>
+                                <td><input class='inputnum' type="text" id="valor" name="valor" value="<?php echo $_POST['valor']?>" style="width:100%;" readonly> </td>
                          	</tr>
       						<tr>
-	  							<td class="saludo1" >Valor a Pagar:</td>
-                                <td><input class='inputnum' type="text" id="valor" name="valor" value="<?php echo $_POST['valor']?>" style="width:80%;" readonly> </td>
+	  							
                                 <td class="saludo1" >Base:</td>
                                 <td><input type="text" id="base" name="base" value="<?php echo $_POST['base']?>" onKeyUp="return tabular(event,this)" onChange='calcularpago()' readonly> </td>
                                 <td class="saludo1" >Iva:</td>
                                 <td><input type="text" id="iva" name="iva" value="<?php echo $_POST['iva']?>" onKeyUp="return tabular(event,this)" onChange='calcularpago()' onBlur="calcularpago()" style="width:100%;" ><input type="hidden" id="regimen" name="regimen" value="<?php echo $_POST['regimen']?>">
-								<td class="saludo1" >Iva Descontable:</td>
-                                <td><input type="number" id="ivaDescontable" name="ivaDescontable" value="<?php echo $_POST['ivaDescontable']?>" onKeyUp="return tabular(event,this)" style="width:100%;" >
-								<input type="hidden" name="reado" id="reado" value="<?php echo $_POST['reado']; ?>"></td>
+								<?php 
+									if($_POST['iva'] > 0){
+								?>
+									
+									<td class="saludo1" >Iva Descontable:</td>
+									<td style="width:14%;">
+										<select name="ivaDescontable" id="ivaDescontable" onKeyUp="return tabular(event,this)" style="width:100%">
+											<option value="1" <?php if(($_POST['ivaDescontable']=='1')) echo "SELECTED"; ?>>No aplica</option>
+											<option value="2" <?php if($_POST['ivaDescontable']=='2') echo "SELECTED"; ?>>Si aplica</option>         
+										</select>
+										
+									</td>
+
+									<td>
+										<input type="number" id="cuentaIvaDescontable" name="cuentaIvaDescontable" value="<?php echo $_POST['cuentaIvaDescontable']?>" onKeyUp="return tabular(event,this)" style="width:100%;" class="colordobleclik" onDblClick="despliegamodal2('visible','6')" readonly>
+										<input type="hidden" name="reado" id="reado" value="<?php echo $_POST['reado']; ?>">
+									</td>
+								<?php 
+									}
+								?>
                           	</tr>
      					</table>
 	  				<div class="subpantallac6" style="width:99.6%; height:52%; overflow-x:hidden;">
@@ -2427,21 +2455,10 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 							}
 							$cuentaIvaDesc = '';
 							if(doubleVal($_POST['ivaDescontable']) > 0){
-								$sqlr = "INSERT INTO tesoordenpagoivadescontable (id_orden, valor) VALUES ($consec, $_POST[ivaDescontable])";
+								$sqlr = "INSERT INTO tesoordenpagoivadescontable (id_orden, valor) VALUES ($consec, $_POST[cuentaIvaDescontable])";
 								mysqli_query($linkbd_V7, $sqlr);
 
-
-								$sq = "select fechainicial from conceptoscontables_det where codigo='01' and modulo='4' and tipo='AN' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
-								$re = mysqli_query($linkbd_V7, $sq);
-								while($ro = mysqli_fetch_assoc($re))
-								{
-									$_POST['fechacausa'] = $ro["fechainicial"];
-								}
-								$sqlr = "select * from conceptoscontables_det where codigo='01' and modulo='4' and tipo='AN' and fechainicial='".$_POST['fechacausa']."'";	
-								
-								$rst = mysqli_query($linkbd_V7, $sqlr);
-								$row1 = mysqli_fetch_assoc($rst);
-								$cuentaIvaDesc = $row1['cuenta'];
+								$cuentaIvaDesc = $_POST['cuentaIvaDescontable'];
 								
 							}
 
@@ -2463,7 +2480,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 										mysqli_query($linkbd_V7, $sqlr);
 										
 										if($cuentaIvaDesc != ''){
-											$valorDesc = round((doubleVal($_POST['dvalores'][$x])/doubleVal($_POST['valor']))*doubleVal($_POST['ivaDescontable']),2);
+											$valorDesc = round((doubleVal($_POST['dvalores'][$x])/doubleVal($_POST['valor']))*doubleVal($_POST['iva']),2);
 										}
 										
 
