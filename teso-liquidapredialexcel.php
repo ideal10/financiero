@@ -1,13 +1,14 @@
 <?php 
-	ini_set('max_execution_time',3600);
-	require_once '/PHPExcel/Classes/PHPExcel.php';// Incluir la libreria PHPExcel
-	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
-
+	require_once 'PHPExcel/Classes/PHPExcel.php';
+    include '/PHPExcel/Classes/PHPExcel/IOFactory.php';
 	require "comun.inc";
-	require "funciones.inc"; //guardar
+	require "funciones.inc";
+    ini_set('max_execution_time',99999999);
+    header("Content-type: application/json");
 	session_start();
-	$linkbd = conectar_v7();
+	$linkbd=conectar_v7();
 	$linkbd -> set_charset("utf8");
+	
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
 	$objPHPExcel->getProperties()->setCreator("G&C Tecnoinversiones SAS")
 	   ->setLastModifiedBy("HAFR")
@@ -88,12 +89,13 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('P')->setWidth(15);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('Q')->setWidth(15);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
-	$objWorksheet->fromArray(array(utf8_encode('No liquidacion'),utf8_encode('No Recibo caja'),utf8_encode('Vigencia'),utf8_encode('Codigo catastral'),utf8_encode('Tercero'),utf8_encode('Fecha'),utf8_encode('Avaluo'),utf8_encode('Tasa'),utf8_encode('Predial'),utf8_encode('Interes Predial'),utf8_encode('Bomberil'),utf8_encode('Interes Bomberil'),utf8_encode('Medio Ambiente'),utf8_encode('Interes M. Amb.'),utf8_encode('Descuentos'),utf8_encode('Total'),utf8_encode('Estado')),NULL,'A3');
+	$objWorksheet->fromArray(array(utf8_decode('No liquidacion'),utf8_decode('No Recibo caja'),utf8_decode('Vigencia'),utf8_decode('Codigo catastral'),utf8_decode('Tercero'),utf8_decode('Fecha'),utf8_decode('Avaluo'),utf8_decode('Tasa'),utf8_decode('Predial'),utf8_decode('Interes Predial'),utf8_decode('Bomberil'),utf8_decode('Interes Bomberil'),utf8_encode('Medio Ambiente'),utf8_encode('Interes M. Amb.'),utf8_decode('Descuentos'),utf8_decode('Total'),utf8_decode('Estado')),NULL,'A3');
 	
-	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha1'],$fecha);
+	
+	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fecha1'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	
-	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
+	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fecha2'],$fecha);
 	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 	$cont=4;
 	$sqlr="select *from tesoliquidapredial,tesoliquidapredial_det where tesoliquidapredial.estado<>'' and tesoliquidapredial.fecha BETWEEN '$fechaf' AND '$fechaf2' and tesoliquidapredial.idpredial=tesoliquidapredial_det.idpredial order by tesoliquidapredial.idpredial ASC";
