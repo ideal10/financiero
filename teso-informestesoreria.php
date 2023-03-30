@@ -45,7 +45,7 @@
 						<td style="background-repeat:no-repeat; background-position:center;" class="saludo1">
 							<ol id="lista2">
 								<li onClick="location.href='teso-saldobancos.php'" style="cursor:pointer;">Saldos bancos</li>
-								<li onClick="location.href='teso-reporingresos.php'" style="cursor:pointer;">Comprobante de ingresos</li>
+								<li onClick="location.href='teso-reporingresos.php'" style="cursor:pointer;">Reporte de ingresos</li>
 								<li onClick="location.href='teso-reporegresos.php'" style="cursor:pointer;">Comprobante de egresos</li>
 								<li onClick="location.href='ayuda.html'" style="cursor:pointer;">Reporte cheques </li>
 								<li onClick="location.href='teso-reporegresosnomina.php'" style="cursor:pointer;">Egreso n&oacute;mina</li>

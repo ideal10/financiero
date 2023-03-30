@@ -1,142 +1,137 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-require"comun.inc";
-require"funciones.inc";
-session_start();
-cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
+	require "comun.inc";
+	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
+	session_start();
+	date_default_timezone_set("America/Bogota");
 ?>
-<html xmlns="http://www.w3.org/1999/xhtml">
-<head>
-<meta http-equiv="Content-Type" content="text/html" />
-<meta http-equiv="X-UA-Compatible" content="IE=9" />
-<title>:: SPID - Tesoreria</title>
+<!DOCTYPE > 
+<html lang="es">
+	<head>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 
-<script>
-//************* ver reporte ************
-//***************************************
-function verep(idfac)
-{
-  document.form1.oculto.value=idfac;
-  document.form1.submit();
-  }
-</script>
-<script>
-//************* genera reporte ************
-//***************************************
-function genrep(idfac)
-{
-  document.form2.oculto.value=idfac;
-  document.form2.submit();
-  }
-</script>
-<script>
-function buscacta(e)
- {
-if (document.form2.cuenta.value!="")
-{
- document.form2.bc.value='1';
- document.form2.submit();
- }
- }
-</script>
-<script language="JavaScript1.2">
-function validar()
-{
-document.form2.submit();
-}
-</script>
-<script>
-function buscatercero(e)
- {
-if (document.form2.tercero.value!="")
-{
- document.form2.bc.value='1';
- document.form2.submit();
- }
- }
-</script>
-<script>
-function agregardetalle()
-{
-if(document.form2.numero.value!="" &&  document.form2.valor.value>0 &&  document.form2.banco.value!=""  )
-{ 
+		<script>
+			//************* ver reporte ************
+			//***************************************
+			function verep(idfac)
+			{
+			document.form1.oculto.value=idfac;
+			document.form1.submit();
+			}
+			//************* genera reporte ************
+			//***************************************
+			function genrep(idfac)
+			{
+			document.form2.oculto.value=idfac;
+			document.form2.submit();
+			}
+			function buscacta(e)
+			{
+			if (document.form2.cuenta.value!="")
+			{
+			document.form2.bc.value='1';
+			document.form2.submit();
+			}
+			}
+			function validar()
+			{
+			document.form2.submit();
+			}
+			function buscatercero(e)
+			{
+			if (document.form2.tercero.value!="")
+			{
+			document.form2.bc.value='1';
+			document.form2.submit();
+			}
+			}
+			function agregardetalle()
+			{
+			if(document.form2.numero.value!="" &&  document.form2.valor.value>0 &&  document.form2.banco.value!=""  )
+			{ 
 				document.form2.agregadet.value=1;
-	//			document.form2.chacuerdo.value=2;
+			//			document.form2.chacuerdo.value=2;
 				document.form2.submit();
- }
- else {
- alert("Falta informacion para poder Agregar");
- }
-}
-</script>
-<script>
-//************* genera reporte ************
-//***************************************
-function eliminar(idr)
-{
-	if (confirm("Esta Seguro de Eliminar El Egreso No "+idr))
-  	{
-  	document.form2.oculto.value=2;
-  	document.form2.var1.value=idr;
-	document.form2.submit();
-  	}
-}
-</script>
-<script>
-//************* genera reporte ************
-//***************************************
-function guardar()
-{
+			}
+			else {
+			alert("Falta informacion para poder Agregar");
+			}
+			}
+			//************* genera reporte ************
+			//***************************************
+			function eliminar(idr)
+			{
+			if (confirm("Esta Seguro de Eliminar El Egreso No "+idr))
+			{
+			document.form2.oculto.value=2;
+			document.form2.var1.value=idr;
+			document.form2.submit();
+			}
+			}
+			//************* genera reporte ************
+			//***************************************
+			function guardar()
+			{
 
-if (document.form2.fecha.value!='')
-  {
-	if (confirm("Esta Seguro de Guardar"))
-  	{
-  	document.form2.oculto.value=2;
-  	document.form2.submit();
-  	}
-  }
-  else{
-  alert('Faltan datos para completar el registro');
-  	document.form2.fecha.focus();
-  	document.form2.fecha.select();
-  }
-}
-</script>
-<script>
-function pdf()
-{
-document.form2.action="pdfreporegresos.php";
-document.form2.target="_BLANK";
-document.form2.submit(); 
-document.form2.action="";
-document.form2.target="";
-}
-</script>
-<script src="css/programas.js"></script>
-<script src="css/calendario.js"></script>
-<link href="css/css2.css" rel="stylesheet" type="text/css" />
-<link href="css/css3.css" rel="stylesheet" type="text/css" />
-<?php titlepag();?>
-</head>
-<body>
-<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-<span id="todastablas2"></span>
-<table>
-	<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
-	<tr><?php menu_desplegable("teso");?></tr>
-	<tr>
-	<td colspan="3" class="cinta">
-		<a href="#" class="mgbt"><img src="imagenes/add2.png" alt="Nuevo" /></a>
-		<a href="#" class="mgbt"><img src="imagenes/guardad.png" alt="Guardar" /></a>
-		<a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" alt="Buscar" /></a>
-		<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-		<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana"></a>
-		<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" alt="imprimir"></a>
-		<a href="teso-reporegresoscsv.php?tercero=<?php echo $_POST[tercero]?>&fecha1=<?php echo $_POST[fecha]?>&fecha2=<?php echo $_POST[fecha2]?>&retencion=<?php echo $_POST[chkret]?>" target="_blank"><img src="imagenes/csv.png"  class="mgbt" alt="csv"></a>
-		<a href="teso-informestesoreria.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
-	</td>
-</tr>	
+			if (document.form2.fecha.value!='')
+			{
+			if (confirm("Esta Seguro de Guardar"))
+			{
+			document.form2.oculto.value=2;
+			document.form2.submit();
+			}
+			}
+			else{
+			alert('Faltan datos para completar el registro');
+			document.form2.fecha.focus();
+			document.form2.fecha.select();
+			}
+			}
+			function pdf()
+			{
+			document.form2.action="pdfreporegresos.php";
+			document.form2.target="_BLANK";
+			document.form2.submit(); 
+			document.form2.action="";
+			document.form2.target="";
+			}
+		</script>
+		<script src="css/programas.js"></script>
+		<script src="css/calendario.js"></script>
+		<link href="css/css2.css" rel="stylesheet" type="text/css" />
+		<link href="css/css3.css" rel="stylesheet" type="text/css" />
+
+	</head>
+	<body>
+		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+		<span id="todastablas2"></span>
+		<table>
+			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
+			<tr><?php menu_desplegable("teso");?></tr>
+			<tr>
+				<td colspan="3" class="cinta">
+					<a href="#" class="mgbt"><img src="imagenes/add2.png" alt="Nuevo" /></a>
+					<a href="#" class="mgbt"><img src="imagenes/guardad.png" alt="Guardar" /></a>
+					<a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" alt="Buscar" /></a>
+					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+					<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana"></a>
+					<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" alt="imprimir"></a>
+					<a href="teso-reporegresoscsv.php?tercero=<?php echo $_POST['tercero']?>&fecha1=<?php echo $_POST['fecha']?>&fecha2=<?php echo $_POST['fecha2']?>&retencion=<?php echo $_POST['chkret']?>" target="_blank"><img src="imagenes/csv.png"  class="mgbt" alt="csv"></a>
+					<a href="teso-informestesoreria.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+				</td>
+			</tr>	
 </table>
 <tr><td colspan="3" class="tablaprin"> 
  <form name="form2" method="post" action="teso-reporegresos.php">
