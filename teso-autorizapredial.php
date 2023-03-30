@@ -755,7 +755,7 @@
 			  			$co = "zebra1";
 			  			$co2 = "zebra2";	
 						$sqlr = "
-						SELECT DISTINCT TB1.vigencia,TB1.codigocatastral,TB1.avaluo,TB1.pago,TB1.estado,TB1.tipopredio,TB1.estratos,TB1.areacon
+						SELECT DISTINCT TB1.vigencia,TB1.codigocatastral,TB1.avaluo,TB1.pago,TB1.estado,TB1.tipopredio,TB1.estratos,TB1.areacon, TB1.tasa_bomberil
 						FROM tesoprediosavaluos TB1, tesopredios TB2
 						WHERE TB1.codigocatastral = '$_POST[codcat]'
 						AND TB1.estado = 'S'
@@ -1096,19 +1096,26 @@
 					 			{
 					  				if($r3[2]=='26')
 					    			{
+										$tasa_bomberil = 0;
+										if(intVal($r[8]) >= 1){
+											$tasa_bomberil = $r[8];
+										}else{
+											$tasa_bomberil = $r3[5];
+										}
+
 										if( $_POST['basepredial']==1)	
 										{
 											//$valoringreso[0]=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));
-											$valoringreso[0]=round($base*($r3[5]/1000),0);
+											$valoringreso[0]=round($base*($tasa_bomberil/1000),0);
 											//$valoringresos+=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));
-											$valoringresos+=round($base*($r3[5]/1000),0);	
+											$valoringresos+=round($base*($tasa_bomberil/1000),0);	
 										}
 										if( $_POST['basepredial']==2)
 										{
 											$baseParaBomberilAmbiental = 0;
 											$baseParaBomberilAmbiental = $predial;
-					  						$valoringreso[0]=round($baseParaBomberilAmbiental*($r3[5]/100),0);
-					  						$valoringresos+=round($baseParaBomberilAmbiental*($r3[5]/100),0);
+					  						$valoringreso[0]=round($baseParaBomberilAmbiental*($tasa_bomberil/100),0);
+					  						$valoringresos+=round($baseParaBomberilAmbiental*($tasa_bomberil/100),0);
 										}
 										
 										
