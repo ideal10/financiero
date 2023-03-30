@@ -2,10 +2,12 @@
 	ini_set('max_execution_time',3600);
 	require_once '/PHPExcel/Classes/PHPExcel.php';// Incluir la libreria PHPExcel
 	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
-	require"comun.inc";
-	require"funciones.inc"; //guardar
+
+	require "comun.inc";
+	require "funciones.inc"; //guardar
 	session_start();
-	$linkbd=conectar_bd();	
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
 	$objPHPExcel->getProperties()->setCreator("G&C Tecnoinversiones SAS")
 	   ->setLastModifiedBy("HAFR")
@@ -87,29 +89,31 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('Q')->setWidth(15);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
 	$objWorksheet->fromArray(array(utf8_encode('No liquidacion'),utf8_encode('No Recibo caja'),utf8_encode('Vigencia'),utf8_encode('Codigo catastral'),utf8_encode('Tercero'),utf8_encode('Fecha'),utf8_encode('Avaluo'),utf8_encode('Tasa'),utf8_encode('Predial'),utf8_encode('Interes Predial'),utf8_encode('Bomberil'),utf8_encode('Interes Bomberil'),utf8_encode('Medio Ambiente'),utf8_encode('Interes M. Amb.'),utf8_encode('Descuentos'),utf8_encode('Total'),utf8_encode('Estado')),NULL,'A3');
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET[fecha1],$fecha);
+	/* ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET[fecha1],$fecha); */
+	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha1'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET[fecha2],$fecha);
+	/* ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET[fecha2],$fecha); */
+	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
 	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 	$cont=4;
 	$sqlr="select *from tesoliquidapredial,tesoliquidapredial_det where tesoliquidapredial.estado<>'' and tesoliquidapredial.fecha BETWEEN '$fechaf' AND '$fechaf2' and tesoliquidapredial.idpredial=tesoliquidapredial_det.idpredial order by tesoliquidapredial.idpredial ASC";
-	$resp = mysql_query($sqlr,$linkbd);
+	$resp = mysqli_query($linkbd, $sqlr);
 	//echo $_POST[conanul]."hola";
-	while ($row =mysql_fetch_assoc($resp)) 
+	while ($row =mysqli_fetch_assoc($resp)) 
 	{
 		$scrit="";
-		if($_GET[conanulados]!='S')
+		if($_GET['conanulados']!='S')
 		{
 			$scrit="AND estado='S'";
 		}
 		$sq="select id_recibos,estado from tesoreciboscaja where tipo='1' and id_recaudo='".$row['idpredial']."'".$scrit;
-		$re = mysql_query($sq,$linkbd);
-		$row1 =mysql_fetch_array($re);
+		$re = mysqli_query($linkbd, $sq);
+		$row1 =mysqli_fetch_array($re);
 		$tercero=buscatercero($row['tercero']);
 
 		$sq2="select avaluo from tesoprediosavaluos where codigocatastral='".$row['codigocatastral']."' and vigencia='".$row['vigliquidada']."'";
-		$re2 = mysql_query($sq2,$linkbd);
-		$row2 =mysql_fetch_array($re2);
+		$re2 = mysqli_query($linkbd, $sq2);
+		$row2 =mysqli_fetch_array($re2);
 		if($row1[0]!='')
 		{
 			$tasa=$row['predial']*1000/$row2[0];
