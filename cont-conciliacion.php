@@ -355,19 +355,25 @@
 								}
 								if($fecha[1] > '2017')
 								{
-									$sqlr="SELECT T1.estado, T1.cuenta, T1.ncuentaban, T1.tipo, T2.razonsocial, T1.tercero FROM tesobancosctas AS T1 INNER JOIN terceros AS T2 ON T1.tercero = T2.cedulanit WHERE T1.estado = 'S' ORDER BY T1.cuenta";
+									$sqlr = "SELECT cuenta, nombre FROM cuentasnicsp WHERE cuenta LIKE '1110%' AND (tipo = 'Auxiliar' OR tipo = 'AUXILIAR') ORDER BY cuenta";
+									/* $sqlr="SELECT T1.estado, T1.cuenta, T1.ncuentaban, T1.tipo, T2.razonsocial, T1.tercero FROM tesobancosctas AS T1 INNER JOIN terceros AS T2 ON T1.tercero = T2.cedulanit WHERE T1.estado = 'S' ORDER BY T1.cuenta"; */
 									$res = mysqli_query($linkbd,$sqlr);
 									while ($row = mysqli_fetch_row($res)) 
 									{
-										if($row[1] == $_POST['cuenta'])
-										{
-											echo "<option value='$row[1]' SELECTED>$row[1]-$row[4] $row[2] - Cuenta $row[3]</option>";
-											$_POST['nbanco'] = $row[4];
-											$_POST['ter'] = $row[5];
-											$_POST['cb'] = $row[2];
-											$_POST['ncuenta'] = $_POST['cuenta'];
+										$inicioCuenta = substr($row[0], 0, 6);
+										$tipo_cuenta = 'Ahorros';
+										if($inicioCuenta == '111005'){
+											$tipo_cuenta = 'Corrientes';
 										}
-										else{echo "<option value='$row[1]'>$row[1]-$row[4] $row[2] - Cuenta $row[3]</option>";}
+										if($row[0] == $_POST['cuenta'])
+										{
+											echo "<option value='$row[0]' SELECTED>$row[0] - $row[1] - Cuenta $tipo_cuenta</option>";
+											/* $_POST['nbanco'] = $row[4];
+											$_POST['ter'] = $row[5];
+											$_POST['cb'] = $row[2];*/
+											$_POST['ncuenta'] = $row[0];
+										}
+										else{echo "<option value='$row[0]'>$row[0] - $row[1] - Cuenta $tipo_cuenta</option>";}
 									}
 								}
 								else
