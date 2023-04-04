@@ -19,6 +19,7 @@ const app = Vue.createApp({
 
     mounted() {
         this.loading = false;
+        document.getElementById("myapp").style.display="block";
     },
 
     computed: {

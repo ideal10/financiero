@@ -125,7 +125,7 @@
                 background-color: white !important;
             }
 
-            [v-cloak]{
+            v-cloak{
                 display : none;
             }
         </style>
@@ -140,7 +140,7 @@
 				<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
 			</table>
 		</header>
-        <section id="myapp" v-cloak >
+        <section id="myapp" v-cloak>
             <nav>
 				<table>
 					<tr><?php menu_desplegable("ccpet");?></tr>
