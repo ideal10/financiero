@@ -846,7 +846,7 @@
 						if($valorProcentaje <= 100){
 							if($rowdes[1] == 1){
 								
-								$valordes = round(($valor/$_POST['valororden'])*($_POST['iva']*($rowdes[0]/100)),2);
+								$valordes = round(($valor/$_POST['valororden'])*($_POST['iva']*($rowdes[2]/100)),2);
 								$total+=$valordes;
 							}else{
 								$valordes=round(($valor/$_POST['valororden'])*(($rowdes[0]/100)*$rowRete[1]),2);
