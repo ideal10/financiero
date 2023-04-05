@@ -677,9 +677,9 @@
 							<td></td>
 							<td class="saludo1" align="right">Total:</td>
 							<td class="saludo1" align="right">
-								<input id="totaldes" name="totaldes" type="hidden" size="10" value="<?php echo $_POST['totaldes']?>" readonly>
+								<input id="totaldes" name="totaldes" type="text" size="10" value="<?php echo $_POST['totaldes']?>" readonly>
 								<?php
-									echo $_POST['totaldes'];
+									/* echo $_POST['totaldes']; */
 								?>
 							</td>
 						</tr>
