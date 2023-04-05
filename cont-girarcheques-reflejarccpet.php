@@ -356,7 +356,7 @@
 				<div class="content" style="height:100%; overflow:hidden;">
 					<table class="inicio" >
 						<tr>
-							<td colspan="6" class="titulos">Comprobante de Egreso</td>
+							<td colspan="6" class="titulos">Comprobante de egreso</td>
 							<td style="width:7%;" class="cerrar" ><a href="cont-principal.php">Cerrar</a></td>
 						</tr>
 						<tr>
