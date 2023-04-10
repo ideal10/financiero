@@ -886,18 +886,20 @@
 		 									// echo "$row2[1] - ".$sqlr;
 		   									while($row3 =mysqli_fetch_row($res3))
 		   									{
-												$vpor=$row2[5];
-												$_POST['mtdescuentos'][]='I';
-												$_POST['mddesvalores'][]=$row[1]*($vpor/100);
-												$_POST['mddesvalores2'][]=$row[1]*($vpor/100);		   
-												$_POST['mddescuentos'][]=$row[0];
-												$_POST['mdctas'][]=$row[4];
-												$_POST['mdndescuentos'][]=buscaingreso($row[0]);
-													$_POST['mnbancos'][]=$row[5];	
-												$totalpagar+=$row[1]*($vpor/100);		   
-												//$nv=buscaingreso($row[0]);
-												//echo "ing:$nv";
-												
+												if(substr($row3[4],0,1)=='2' || substr($row3[4],0,1)=='4' || substr($row3[4],0,1) == 3 || substr($row3[4],0,1) == 1)
+												{
+													$vpor=$row2[5];
+													$_POST['mtdescuentos'][]='I';
+													$_POST['mddesvalores'][]=$row[1]*($vpor/100);
+													$_POST['mddesvalores2'][]=$row[1]*($vpor/100);		   
+													$_POST['mddescuentos'][]=$row[0];
+													$_POST['mdctas'][]=$row[4];
+													$_POST['mdndescuentos'][]=buscaingreso($row[0]);
+														$_POST['mnbancos'][]=$row[5];	
+													$totalpagar+=$row[1]*($vpor/100);		   
+													//$nv=buscaingreso($row[0]);
+													//echo "ing:$nv";
+												}
 		   									}
 		  								}
 		 							}

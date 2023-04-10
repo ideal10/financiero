@@ -39,7 +39,7 @@
 			<div style="overflow-y: scroll; height: 78%">
 				<table class="inicio">
 					<tr>
-						<td class="titulos" colspan="2">.: Gesti&oacute;n Predial </td>
+						<td class="titulos" colspan="2">.: Informes de tesoreria </td>
 						<td class="cerrar" style="width:7%;" ><a href="teso-principal.php">&nbsp;Cerrar</a></td>
 					</tr>
 						<td style="background-repeat:no-repeat; background-position:center;" class="saludo1">
