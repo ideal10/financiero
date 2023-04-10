@@ -283,6 +283,13 @@
 				$_POST['dncuentas']=array();
 				$_POST['dtcuentas']=array();		 
 				$_POST['dvalores']=array();
+				if(strlen($_POST['codcat']) == 15){
+					$sqlr_cod = "SELECT cod_nuevo FROM tesopredioscodcatastralnuevo WHERE cod_viejo = '".$_POST['codcat']."'";
+					$res_cod=mysqli_query($linkbd,$sqlr_cod);
+					$row_cod=mysqli_fetch_row($res_cod);
+					$_POST['codcat'] = $row_cod[0];
+					/* $sqlr="select *from tesopredios where cedulacatastral='".$_POST['codcat']."' AND ord = '001'"; */
+				}
 				$sqlr="select *from tesopredios where cedulacatastral='".$_POST['codcat']."' AND ord = '001'";
 				//echo "s:$sqlr";
 				$res=mysqli_query($linkbd,$sqlr);
