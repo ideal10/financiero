@@ -236,10 +236,8 @@
 							<?php
 								$sqlr = "SELECT T1.estado, T1.cuenta, T1.ncuentaban, T1.tipo, T2.razonsocial, T1.tercero FROM tesobancosctas AS T1, terceros AS T2, cuentasnicsp AS T3 WHERE T1.tercero = T2.cedulanit AND T1.estado = 'S' AND T3.cuenta = T1.cuenta";
 								$res = mysqli_query($linkbd,$sqlr);
-								while ($row = mysqli_fetch_row($res))
-								{
-									if($_POST['banco'] == $row[1])
-									{
+								while ($row = mysqli_fetch_row($res)){
+									if($_POST['banco'] == $row[1]){
 										echo "<option value='$row[1]' SELECTED>$row[2] - Cuenta $row[3]</option>";
 										$_POST['nbanco'] = $row[4];
 										$_POST['ter'] = $row[5];
@@ -622,7 +620,7 @@
 									}
 								}
 							}else{
-								$linkmulti = conectar_Multi($_POST['baseext'],'');
+								$linkmulti = conectar_Multi($_POST['baseext'],$_POST['usuariobase']);
 								$linkmulti -> set_charset("utf8");
 								$consecsal = selconsecutivomulti('tesotraslados_cab','id_consignacion',$_POST['baseext'],$_POST['usuariobase']);
 								$idcompsal = selconsecutivomulti('tesotraslados_cab','id_comp',$_POST['baseext'],$_POST['usuariobase']);

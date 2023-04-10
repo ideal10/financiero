@@ -166,7 +166,7 @@
 							if($row1[2]==''){
 								$estilo = 'background-color:yellow';
 								$estado = "Por Conciliar";
-								$row1[2]=0;
+								$row1[2] = 0;
 							}
 							if($dif<1 && $val==0 && $row1[2]==0 && $saldoperant==0){
 								$estilo = '';
