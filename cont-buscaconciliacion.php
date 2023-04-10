@@ -13,7 +13,6 @@
 
 	session_start();
 	date_default_timezone_set("America/Bogota");
-	$_POST['oculto2']=$_GET['oculto2'];
 ?>
 <script>
 	function direccionaCuentaGastos(row){
@@ -39,10 +38,11 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="css/calendario.js"></script>
-		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
 		<script>
 		$(window).load(function () {
 			$('#cargando').hide();
@@ -97,45 +97,49 @@
 					<td style="padding-bottom:0px"><em class="botonflechaverde" onClick="document.form2.submit();">Buscar</em></td>
 				</tr>
 			</table>
-			
-				<table class='tablamv'>
-					<?php
-						$fanio=$_POST['anio'];
-						$fecha=$_POST['fechai'];
-						$ffecha=$_POST['fechaf'];
-						echo "
-						<thead>	
-							<tr style='text-align:Center;'>
-								<th class='titulosnew00' style='width:3%;'></th>
-								<th class='titulosnew00' style='width:10%;'>Cuenta Contable</th>
-								<th class='titulosnew00' style='width:20%;'>Banco</th>
-								<th class='titulosnew00' style='width:14%;'>Saldo Extracto</th>
-								<th class='titulosnew00' style='width:14%;'>Saldo Extracto Calc</th>
-								<th class='titulosnew00' style='width:14%;'>Diferencia</th>
-								<th class='titulosnew00' style='width:14%;'>Saldo Libros</th>
-								<th class='titulosnew00'>Estado</th>
-							</tr>
-						</thead>
-						<tbody>";
+			<input type="hidden" name="oculto" id="oculto" value="1"/>
+			<table class='tablamv'>
+				<?php
+					$fanio = $_POST['anio'];
+					$fecha = $_POST['fechai'];
+					$ffecha = $_POST['fechaf'];
+					echo "
+					<thead>	
+						<tr style='text-align:Center;'>
+							<th class='titulosnew00' style='width:3%;'></th>
+							<th class='titulosnew00' style='width:10%;'>Cuenta Contable</th>
+							<th class='titulosnew00' style='width:20%;'>Banco</th>
+							<th class='titulosnew00' style='width:14%;'>Saldo Extracto</th>
+							<th class='titulosnew00' style='width:14%;'>Saldo Extracto Calc</th>
+							<th class='titulosnew00' style='width:14%;'>Diferencia</th>
+							<th class='titulosnew00' style='width:14%;'>Saldo Libros</th>
+						</tr>
+					</thead>
+					<tbody>";
+					if($fecha != '' && $ffecha != ''){
 						//$sqlr="select tesobancosctas.estado,tesobancosctas.cuenta,tesobancosctas.ncuentaban,tesobancosctas.tipo, terceros.razonsocial,tesobancosctas.tercero from tesobancosctas,terceros where tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.estado='S' order by tesobancosctas.cuenta";
 						$sqlr="SELECT estado, cuenta, tipo, nombre FROM cuentasnicsp WHERE cuenta LIKE '1110%' AND (tipo = 'Auxiliar' OR tipo = 'AUXILIAR') ORDER BY cuenta";
 						$resp = mysqli_query($linkbd, $sqlr);
-						$iter = 'saludo1b';
-						$iter2 = 'saludo2b';
+						$iter = 'saludo1a';
+						$iter2 = 'saludo2';
 						$filas = 1;
 						$cont = 0;
-						while ($row =mysqli_fetch_row($resp)){
+						while ($row = mysqli_fetch_row($resp)){
 							$cont+=1;
 							$sqlr1 = "SELECT * FROM conciliacion_cab WHERE cuenta = $row[1] AND periodo1 = '$fecha' AND periodo2 = '$ffecha'";
 							$resp1 = mysqli_query($linkbd, $sqlr1);
 							$row1 = mysqli_fetch_row($resp1);
 							$val = round($row1[1],2);
-							$dif = $val-$row1[2];
+							$dif = $val - $row1[2];
 							$dif = round($dif,2);
 							$dif = abs($dif);
 							if($dif <= 1){
-								$dif=0;
+								$dif = 0;
 							}
+							$aux=$iter;
+							$iter=$iter2;
+							$iter2=$aux;
+							$estilo = $colorl = '';
 							$sqlrbook = "SELECT  det.cuenta, (SUM(det.valdebito)-SUM(det.valcredito)) as saldof 
 							FROM comprobante_cab AS cab 
 							INNER JOIN comprobante_det AS det ON det.tipo_comp = cab.tipo_comp AND det.numerotipo = cab.numerotipo
@@ -144,41 +148,31 @@
 							ORDER BY cab.tipo_comp, cab.numerotipo, det.id_det, cab.fecha";
 							$resbook = mysqli_query($linkbd, $sqlrbook);
 							$saldoperant = 0;	
-							while ($rowbook = mysqli_fetch_row($resbook)){$saldoperant=$rowbook[1];}
+							while ($rowbook = mysqli_fetch_row($resbook)){$saldoperant = $rowbook[1];}
 							$saldoperant=round($saldoperant,2);
-							
 							if($dif<1 && $val!=0){
-								$sem1="src='imagenes/sema_verdeON.jpg' title='Conciliado'";
-								$sem2="src='imagenes/sema_amarilloOFF.jpg' title='En Conciliacion'";
-								$sem3="src='imagenes/sema_rojoOFF.jpg' title='Sin Conciliar'";
-								$estado="Conciliado";
+								$estilo = '';
+								$estado = "Conciliado";
 							}
 							if($dif>1){
-								$sem1="src='imagenes/sema_verdeOFF.jpg' title='Conciliado'";
-								$sem2="src='imagenes/sema_amarilloOFF.jpg' title='En Conciliacion'";
-								$sem3="src='imagenes/sema_rojoON.jpg' title='Sin Conciliar'";
-								$estado="Sin Conciliar";
+
+								$estilo = 'background-color:yellow';
+								$estado = "Sin Conciliar";
 							}
 							if(($dif>1) and ($dif<10000) ){
-								$sem1="src='imagenes/sema_verdeOFF.jpg' title='Conciliado'";
-								$sem2="src='imagenes/sema_amarilloON.jpg' title='En Conciliacion'";
-								$sem3="src='imagenes/sema_rojoOFF.jpg' title='Sin Conciliar'";
-								$estado="Por Conciliar";
+								$estilo = 'background-color:yellow';
+								$estado = "Por Conciliar";
 							}
 							if($row1[2]==''){
-								$sem1="src='imagenes/sema_verdeOFF.jpg' title='Conciliado'";
-								$sem2="src='imagenes/sema_amarilloOFF.jpg' title='En Conciliacion'";
-								$sem3="src='imagenes/sema_rojoON.jpg' title='Sin Conciliar'";
-								$estado="Por Conciliar";
+								$estilo = 'background-color:yellow';
+								$estado = "Por Conciliar";
 								$row1[2]=0;
 							}
 							if($dif<1 && $val==0 && $row1[2]==0 && $saldoperant==0){
-								$sem1="src='imagenes/sema_verdeON.jpg' title='Conciliado'";
-								$sem2="src='imagenes/sema_amarilloOFF.jpg' title='En Conciliacion'";
-								$sem3="src='imagenes/sema_rojoOFF.jpg' title='Sin Conciliar'";
-								$estado="Conciliado";
+								$estilo = '';
+								$estado = "Conciliado";
 							}
-							echo"<tr class='$iter' ondblclick='direccionaCuentaGastos(this)'>
+							echo"<tr class='$iter' ondblclick='direccionaCuentaGastos(this)' style='$colorl $estilo' title='$estado'>
 									<td style='width:3%;'>$cont</td>
 									<td style='width:10%;'>$row[1]</td>
 									<td style='width:20%;'>$row[3]</td>
@@ -186,11 +180,6 @@
 									<td style='width:14%;text-align:right;'>$".number_format($row1[2])."</td>
 									<td style='width:14%;text-align:right;'>$".number_format($dif)."</td>
 									<td style='width:14%;text-align:right;'>$".number_format($saldoperant)."</td>
-									<td style='text-align:center;'>
-										<img $sem1 style='width:20px'/>
-										<img $sem2 style='width:20px'/>
-										<img $sem3 style='width:20px'/>
-									</td>
 								</tr>";
 								$nomCuenta=buscacuentacont($row[1]);
 								echo "
@@ -205,14 +194,24 @@
 									<input type='hidden' name='vestados[]' id='vestados[]' value='".$estado."' />
 								";
 							$con+=1;
-							$aux=$iter;
-							$iter=$iter2;
-							$iter2=$aux;
 							$filas++;
-						} 
-					?>
-				</table>
-			
+						}
+					}elseif($_POST['oculto'] != ''){
+						echo"
+						<script>
+							Swal.fire({
+								icon: 'info',
+								title: 'Debe ingresar fechas para el informe',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
+						</script>
+						";
+
+					}
+				?>
+			</table>
 		</form> 
 	</body>
 </html>
