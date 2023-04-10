@@ -1,19 +1,26 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
 	require "comun.inc";
 	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
+
+	$linkbd_V7 = conectar_v7();
+	$linkbd_V7 -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<!DOCTYPE > 
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
@@ -105,7 +112,6 @@
 				document.form2.target="";
 			}
 		</script>
-		<?php titlepag();?>
     </head>
     <body>
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -139,52 +145,50 @@
   
 	   
           			<input name="oculto" type="hidden" value="1">
-					<input name="var1" type="hidden" value=<?php echo $_POST[var1];?>>
+					<input name="var1" type="hidden" value=<?php echo $_POST['var1'];?>>
         		</tr>                       
     		</table>    
     		<div class="subpantallap" style="height:68.5%; width:99.6%;">
    				<?php
 				   
 				$oculto=$_POST['oculto'];
-				if($_POST[oculto]==2)
+				if($_POST['oculto']==2)
 				{
-					$linkbd=conectar_bd();	
 					$sqlr="select * from tesosinreciboscajasp where id_recibos=$_POST[var1]";
-					$resp = mysql_query($sqlr,$linkbd);
-					$row=mysql_fetch_row($resp);
+					$resp = mysqli_query($linkbd, $sqlr);
+					$row = mysqli_fetch_row($resp);
 					//********Comprobante contable en 000000000000
 					$sqlr="update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='37' and numerotipo=$row[0]";
-					mysql_query($sqlr,$linkbd);
+					mysqli_query($linkbd, $sqlr);
 					//echo $sqlr;
 					$sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='37 $row[0]'";
-					mysql_query($sqlr,$linkbd);
+					mysqli_query($linkbd, $sqlr);
 	 
 					if($row[10]=='3')
 					{
 						$sqlr="update tesosinrecaudossp set estado='S' where id_recaudo=$row[4]";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd, $sqlr);
 	   				} 
 					//******** RECIBO DE CAJA ANULAR 'N'	 
 					$sqlr="update tesosinreciboscajasp set estado='N' where id_recibos=$row[0]";
-					mysql_query($sqlr,$linkbd);
+					mysqli_query($linkbd, $sqlr);
 					$sqlr="update pptocomprobante_cab set estado='0' where  tipo_comp='23' and numerotipo=$row[0]";
-					mysql_query($sqlr,$linkbd);
+					mysqli_query($linkbd, $sqlr);
 				}
 				
 				$oculto=$_POST['oculto'];
 				
-					$linkbd=conectar_bd();
 					$crit1=" ";
 					$crit2=" ";
-					if ($_POST[numero]!="")
-					$crit1=" and tesosinreciboscajasp.id_recibos like '%".$_POST[numero]."%' ";
-					if ($_POST[nombre]!="")
+					if ($_POST['numero']!="")
+					$crit1=" and tesosinreciboscajasp.id_recibos like '%".$_POST['numero']."%' ";
+					if ($_POST['nombre']!="")
 					{//$crit2=" and tesorecaudos.concepto like '%".$_POST[nombre]."%'  ";}
 					}
 					$sqlr="select *from tesosinreciboscajasp where tesosinreciboscajasp.estado<>'' ".$crit1.$crit2." order by tesosinreciboscajasp.id_recibos DESC";
 					// echo "<div><div>sqlr:".$sqlr."</div></div>";
-					$resp = mysql_query($sqlr,$linkbd);
-					$ntr = mysql_num_rows($resp);
+					$resp = mysqli_query($linkbd, $sqlr);
+					$ntr = mysqli_num_rows($resp);
 					$con=1;
 
 					echo "<table class='inicio' align='center' ><tr><td colspan='10' class='titulos'>.: Resultados Busqueda:</td></tr><tr><td colspan='2'>Recibos de Caja Encontrados: $ntr</td></tr><tr><td width='150' class='titulos2'>No Recibo</td><td class='titulos2'>Concepto</td><td class='titulos2'>Fecha</td><td class='titulos2'>Contribuyente</td><td class='titulos2'>Valor</td><td class='titulos2'>No Liquid.</td><td class='titulos2'>Tipo</td><td class='titulos2'>ESTADO</td><td class='titulos2' width='5%'><center>Anular</td><td class='titulos2' width='5%'><center>Editar</td></tr>";	
@@ -192,7 +196,7 @@
 					$iter='saludo1a';
 					$iter2='saludo2';
 					$tipos=array('Predial','Industria y Comercio','Otros Recaudos');
-					while ($row =mysql_fetch_row($resp)) 
+					while ($row = mysqli_fetch_row($resp)) 
 					{
 						$ntercero=buscatercero($row[15]);
 						if ($row[9]=="S"){$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";}
