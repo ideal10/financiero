@@ -3,6 +3,7 @@ var app = new Vue({
 	data:{
 		loading: false,
 		numeroNota:'',
+		numnota:'',
 		selectNotas:[],
 	},
 	mounted: 
@@ -24,15 +25,18 @@ var app = new Vue({
 			if(fecha1 != ''){
 				document.getElementById('fc_1198971545').value = fecha1;
 				document.getElementById('fc_1198971546').value = fecha2;
-				this.validarBusqueda(); 
+			}else{
+				this.numnota = id;
 			}
+			this.validarBusqueda(); 
 		},
-		buscaNotasVentana: async function(fecha1,fecha2){
+		buscaNotasVentana: async function(fecha1,fecha2,nnota){
 			this.loading = true;
 			var formData = new FormData();
 			formData.append('fecha1', fecha1);
 			formData.append('fecha2', fecha2);
 			formData.append('id', this.numeroNota);
+			formData.append('vnnotas', nnota);
 			await axios.post('vue/tesoreria/teso-notasbancarias_new.php?accion=vNotas',formData)
 			.then(
 				(response)=>{
@@ -46,7 +50,7 @@ var app = new Vue({
 		validarBusqueda: function(){
 			let fecha1 = document.getElementById('fc_1198971545').value;
 			let fecha2 = document.getElementById('fc_1198971546').value;
-			if(fecha1 != ''&& fecha2 != ''){
+			if(fecha1 != '' && fecha2 != ''){
 				let divfecha1 = fecha1.split('/');
 				let divfecha2 = fecha2.split('/');
 				let f1 = new Date(divfecha1[2], divfecha1[1], divfecha1[0]);
@@ -54,7 +58,7 @@ var app = new Vue({
 				let fecha1b = divfecha1[2]+"-"+divfecha1[1]+"-"+divfecha1[0];
 				let fecha2b = divfecha2[2]+"-"+divfecha2[1]+"-"+divfecha2[0];
 				if(f1 <= f2){
-					this.buscaNotasVentana(fecha1b,fecha2b);
+					this.buscaNotasVentana(fecha1b,fecha2b,'');
 				}
 				else{
 					Swal.fire(
@@ -63,10 +67,12 @@ var app = new Vue({
 						'error'
 					);
 				}
+			}else if(this.numnota != ''){
+				this.buscaNotasVentana('','',this.numnota);
 			}else{
 				Swal.fire(
 					'Error!',
-					'Se debe ingresar Fecha Inicial y Fecha Final',
+					'Se debe ingresar un numero de nota bancaria o una Fecha Inicial y una Fecha Final',
 					'error'
 				);
 			}

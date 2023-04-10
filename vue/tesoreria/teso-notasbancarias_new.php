@@ -181,7 +181,12 @@
 			}break;
 			case 'vNotas':{
 				$datosproceso = array();
-				$sql = "SELECT id_comp, fecha, concepto, estado FROM tesonotasbancarias_cab WHERE fecha BETWEEN '".$_POST['fecha1']."' AND '".$_POST['fecha2']."' ORDER BY id_comp DESC";
+				if($_POST['vnnotas'] != ''){
+					$condi = "id_comp = '".$_POST['vnnotas']."'";
+				}else{
+					$condi = "fecha BETWEEN '".$_POST['fecha1']."' AND '".$_POST['fecha2']."'";
+				}
+				$sql = "SELECT id_comp, fecha, concepto, estado FROM tesonotasbancarias_cab WHERE $condi ORDER BY id_comp DESC";
 				$res = mysqli_query($linkbd, $sql);
 				while($row = mysqli_fetch_row($res)){
 					$datos = array();

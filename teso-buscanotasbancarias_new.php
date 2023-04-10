@@ -55,6 +55,8 @@
 							<td class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</td>
 						</tr>
 						<tr>
+							<td class="tamano01" style="width:3cm;">:&middot; N° Nota:</td>
+							<td style="width:15%;"><input type="text" v-model="numnota" style="width:100%; height: 30px !important;"/></td>
 							<td class="tamano01" style="width:3cm;">:&middot; Fecha Inicial:</td>
 							<td style="width:15%;"><input type="text" name="fecha"  value="<?php echo $_POST['fecha']?>" onKeyUp="return tabular(event,this)" id="fc_1198971545" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onChange="" style="width:100%; height: 30px !important;" readonly></td>
 							<td class="tamano01" style="width:3cm;" >:&middot; Fecha Final:</td>
