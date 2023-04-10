@@ -101,9 +101,6 @@
 		$pdf->Cell(32,5,$_POST['concepto5'][$xy],1,0,'R',true,0,0,false,'T','C');
 		$pdf->Cell(32,5,$_POST['concepto6'][$xy],1,0,'R',true,0,0,false,'T','C');
 		$pdf->Cell(24,5,$_POST['concepto7'][$xy],1,1,'C',true,0,0,false,'T','C');
-
 	}
-
-
 	$pdf->Output();
 ?>

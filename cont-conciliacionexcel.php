@@ -14,7 +14,7 @@
 		->setKeywords("Contabilidad")
 		->setCategory("Conciliacion");
 	//----Cuerpo de Documento----
-	$objPHPExcel->getActiveSheet()->mergeCells('A1:I1');
+	$objPHPExcel->getActiveSheet()->mergeCells('A1:H1');
 	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'CONCILIACION BANCARIA');
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
 	$objFont->setName('Courier New');
@@ -26,7 +26,7 @@
 	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
 	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 	$objPHPExcel-> getActiveSheet ()
-		-> getStyle ("A2:I2")
+		-> getStyle ("A2:H2")
 		-> getFill ()
 		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 		-> getStartColor ()
@@ -49,27 +49,24 @@
 	$objPHPExcel->setActiveSheetIndex(0)
 			->setCellValue('A2', 'No')
 			->setCellValue('B2', 'CUENTA CONTABLE')
-			->setCellValue('C2', 'CUENTA BANCARIA')
-			->setCellValue('D2', 'BANCO')
-			->setCellValue('E2', 'SALDO EXTRACTO')
-			->setCellValue('F2', 'SALDO EXTRACTO CALC')
-			->setCellValue('G2', 'DIFERENCIA')
-			->setCellValue('H2', 'SALDO LIBROS')
-			->setCellValue('I2', 'ESTADO');
+			->setCellValue('C2', 'BANCO')
+			->setCellValue('D2', 'SALDO EXTRACTO')
+			->setCellValue('E2', 'SALDO EXTRACTO CALC')
+			->setCellValue('F2', 'DIFERENCIA')
+			->setCellValue('G2', 'SALDO LIBROS')
+			->setCellValue('H2', 'ESTADO');
 	$i=3;
-	for($ii=0;$ii<count ($_POST['cuentaContable']);$ii++)
-	{
-		$val=$ii+1;
+	for($ii = 0; $ii<count($_POST['concepto1']); $ii++){
+		$val = $ii + 1;
 		$objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("A$i", $$val, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("B$i", $_POST['cuentaContable'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$i", $_POST['cuentaBancaria'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$i", $_POST['nombrebanco'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("E$i", round ($_POST['saldoExtracto'][$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("F$i", round ($_POST['saldoExtractoCalc'][$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("G$i", round ($_POST['diferencia'][$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("H$i", round ($_POST['saldoLibros'][$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("I$i", $_POST['vestados'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING);
+		->setCellValueExplicit ("A$i", $val, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("B$i", $_POST['concepto1'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$i", $_POST['concepto2'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$i", $_POST['concepto3'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("E$i", $_POST['concepto4'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F$i", $_POST['concepto5'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("G$i", $_POST['concepto6'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("H$i", $_POST['concepto7'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING);
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:I$i")->applyFromArray($borders);
 		$i++;
 	}
@@ -82,7 +79,6 @@
 	$objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true); 
 	$objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true); 
 	$objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true); 
-	$objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true); 
 	$objPHPExcel->getActiveSheet()->setTitle('Detallado');
 	$objPHPExcel->setActiveSheetIndex(0);
 
