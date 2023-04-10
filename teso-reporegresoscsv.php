@@ -4,9 +4,10 @@
 	require"comun.inc";
 	require"funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");	
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
-	$objPHPExcel->getProperties()->setCreator("G&C Tecnoinversiones SAS")
+	$objPHPExcel->getProperties()->setCreator("Ideal 10 SAS")
 	   ->setLastModifiedBy("HAFR")
 	   ->setTitle("Lista Egresos")
 	   ->setSubject("Egresos")
@@ -81,19 +82,20 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('L')->setWidth(19);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
 	$objWorksheet->fromArray(array(utf8_encode('Egreso'),utf8_encode('Orden de pago'),utf8_encode('Doc Tercero'),utf8_encode('Tercero'),utf8_encode('Fecha'),utf8_encode('Cheque/Transferencia'),utf8_encode('Forma pago'),'Valor','Valor Pago',"Retencion",utf8_encode('Concepto'),utf8_encode('Estado')),NULL,'A3');
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET[fecha1],$fecha);
+	
+	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha1'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET[fecha2],$fecha);
+	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
 	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
-	if($_GET[tercero]!='')
-		$crit1=" and tesoegresos.id_egreso like '%".$_GET[tercero]."%' ";
+	if($_GET['tercero']!='')
+		$crit1=" and tesoegresos.id_egreso like '%".$_GET['tercero']."%' ";
 	$cont=4;
 	$sqlr="select *from tesoegresos where tesoegresos.id_egreso>-1 ".$crit1.$crit2.$crit3.$crit20." AND FECHA BETWEEN '$fechaf' AND '$fechaf2' order by tesoegresos.id_egreso DESC";
 	$sqlr2="select *from tesoegresosnomina where tesoegresosnomina.id_egreso>-1 ".$crit4.$crit7.$crit10.$crit21." AND FECHA BETWEEN '$fechaf' AND '$fechaf2' order by tesoegresosnomina.id_egreso DESC";
 	$sqlr3="select *from tesopagoterceros where tesopagoterceros.id_PAGO>-1 ".$crit5.$crit8.$crit11." AND FECHA BETWEEN '$fechaf' AND '$fechaf2' order by tesopagoterceros.id_PAGO DESC";
 	$sqlr4="select *from tesopagotercerosvigant where tesopagotercerosvigant.id_PAGO>-1 ".$crit6.$crit9.$crit12." AND FECHA BETWEEN '$fechaf' AND '$fechaf2' order by tesopagotercerosvigant.id_PAGO DESC";
-	$resp = mysql_query($sqlr,$linkbd);
-	while ($row =mysql_fetch_row($resp)) 
+	$resp = mysqli_query($linkbd, $sqlr);
+	while ($row =mysqli_fetch_row($resp)) 
 	{
 		$ntr=buscatercero($row[11]);
 		$objWorksheet->fromArray(array($row[0],$row[2],$row[11],utf8_encode($ntr),date('d-m-Y',strtotime($row[3])),$row[10],$row[14],number_format($row[5],2),number_format($row[7],2),number_format($row[6],2),strtoupper("EGRESOS ".$row[8]),$row[13]),NULL,"A$cont");
@@ -113,8 +115,8 @@
 		
 		$cont=$cont+1;	
 	}
-	$resp = mysql_query($sqlr2,$linkbd);
-	while ($row =mysql_fetch_row($resp)) 
+	$resp = mysqli_query($linkbd, $sqlr2);
+	while ($row =mysqli_fetch_row($resp)) 
 	{
 		$ntr=buscatercero($row[11]);
 		$objWorksheet->fromArray(array($row[0],$row[2],$row[11],utf8_encode($ntr),date('d-m-Y',strtotime($row[3])),$row[10],'',number_format($row[5],2),number_format($row[7],2),number_format($row[6],2),strtoupper("EGRESOS ".$row[8]),$row[13]),NULL,"A$cont");
@@ -134,8 +136,8 @@
 		
 		$cont=$cont+1;	
 	}
-	$resp = mysql_query($sqlr3,$linkbd);
-	while ($row =mysql_fetch_row($resp)) 
+	$resp = mysqli_query($linkbd, $sqlr3);
+	while ($row =mysqli_fetch_row($resp)) 
 	{
 		$ntr=buscatercero($row[1]);
 		$objWorksheet->fromArray(array($row[0],$row[0],$row[1],utf8_encode($ntr),date('d-m-Y',strtotime($row[10])),0,'',number_format($row[5],2),number_format($row[5],2),number_format(0,2),strtoupper("PAGO TERCEROS ".$row[7]),$row[9]),NULL,"A$cont");
@@ -155,8 +157,8 @@
 		
 		$cont=$cont+1;	
 	}
-	$resp = mysql_query($sqlr4,$linkbd);
-	while ($row =mysql_fetch_row($resp)) 
+	$resp = mysqli_query($linkbd, $sqlr4);
+	while ($row =mysqli_fetch_row($resp)) 
 	{
 		$ntr=buscatercero($row[1]);
 		$objWorksheet->fromArray(array($row[0],$row[0],$row[1],utf8_encode($ntr),date('d-m-Y',strtotime($row[10])),0,'',number_format($row[5],2),number_format($row[5],2),number_format(0,2),strtoupper("PAGO VIG ANTERIOR ".$row[7]),$row[9]),NULL,"A$cont");
