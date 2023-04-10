@@ -165,7 +165,7 @@
 							}
 							if($dif>1){
 								$estilo = 'background-color:plum';
-								$estado = "Sin Conciliar";
+								$estado = "En Proceso";
 							}
 							if(($dif>1) and ($dif<10000) ){
 								$estilo = 'background-color:plum';
