@@ -47,11 +47,17 @@
 		$(window).load(function () {
 			$('#cargando').hide();
 		});
-		function excell()
-		{
+		function excell(){
 			document.form2.action="cont-conciliacionexcel.php";
 			document.form2.target="_BLANK";
 			document.form2.submit();
+			document.form2.action="";
+			document.form2.target="";
+		}
+		function pdf(){
+			document.form2.action="pdfreporteconciliacion.php";
+			document.form2.target="_BLANK";
+			document.form2.submit(); 
 			document.form2.action="";
 			document.form2.target="";
 		}
@@ -73,14 +79,15 @@
 			</tr>
 			<tr>
 				<td colspan="3" class="cinta">
-				<a href="cont-buscaconciliacion.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-				<a class="mgbt"><img src="imagenes/guardad.png"/></a>
-				<a class="mgbt"><img src="imagenes/buscad.png"/></a>
-				<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
-				<a class="mgbt" onClick="mypop=window.open('principal.php','',''); mypop.focus();"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-                <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a> 
-                <a onClick="excell()" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
-				<a href="cont-conciliacion.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
+					<img src="imagenes/add.png" title="Nuevo" onClick="location.href='cont-buscaconciliacion.php'" class="mgbt"/>
+					<img src="imagenes/guardad.png" class="mgbt1"/>
+					<img src="imagenes/buscad.png" class="mgbt1"/>
+					<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/>
+					<img src="imagenes/nv.png" title="Nueva ventana" class="mgbt" onClick="mypop=window.open('principal.php','',''); mypop.focus();">
+					<img src="imagenes/print.png" title="imprimir" class="mgbt" onClick="pdf()">
+					<img src="imagenes/excel.png" title="Excel" onClick="excell()" class="mgbt">
+					<img src="imagenes/iratras.png" title="Atr&aacute;s"  onClick="location.href='cont-conciliacion.php'" class="mgbt">
+				</td>
 			</tr>
 		</table>
 		<form name="form2" method="post" action=""> 
@@ -136,10 +143,10 @@
 							if($dif <= 1){
 								$dif = 0;
 							}
-							$aux=$iter;
-							$iter=$iter2;
-							$iter2=$aux;
-							$estilo = $colorl = '';
+							$aux = $iter;
+							$iter = $iter2;
+							$iter2 = $aux;
+							$estilo = '';
 							$sqlrbook = "SELECT  det.cuenta, (SUM(det.valdebito)-SUM(det.valcredito)) as saldof 
 							FROM comprobante_cab AS cab 
 							INNER JOIN comprobante_det AS det ON det.tipo_comp = cab.tipo_comp AND det.numerotipo = cab.numerotipo
@@ -148,50 +155,47 @@
 							ORDER BY cab.tipo_comp, cab.numerotipo, det.id_det, cab.fecha";
 							$resbook = mysqli_query($linkbd, $sqlrbook);
 							$saldoperant = 0;	
-							while ($rowbook = mysqli_fetch_row($resbook)){$saldoperant = $rowbook[1];}
-							$saldoperant=round($saldoperant,2);
-							if($dif<1 && $val!=0){
+							while ($rowbook = mysqli_fetch_row($resbook)){
+								$saldoperant = $rowbook[1];
+							}
+							$saldoperant = round($saldoperant,2);
+							if($dif < 1 && $val != 0){
 								$estilo = '';
 								$estado = "Conciliado";
 							}
 							if($dif>1){
-
-								$estilo = 'background-color:yellow';
+								$estilo = 'background-color:plum';
 								$estado = "Sin Conciliar";
 							}
 							if(($dif>1) and ($dif<10000) ){
-								$estilo = 'background-color:yellow';
-								$estado = "Por Conciliar";
+								$estilo = 'background-color:plum';
+								$estado = "En Proceso";
 							}
 							if($row1[2]==''){
-								$estilo = 'background-color:yellow';
-								$estado = "Por Conciliar";
+								$estilo = 'background-color:plum';
+								$estado = "Sin Conciliar";
 								$row1[2] = 0;
 							}
 							if($dif<1 && $val==0 && $row1[2]==0 && $saldoperant==0){
 								$estilo = '';
 								$estado = "Conciliado";
 							}
-							echo"<tr class='$iter' ondblclick='direccionaCuentaGastos(this)' style='$colorl $estilo' title='$estado'>
+							echo"<tr class='$iter' ondblclick='direccionaCuentaGastos(this)' style='$estilo' title='$estado'>
 									<td style='width:3%;'>$cont</td>
 									<td style='width:10%;'>$row[1]</td>
 									<td style='width:20%;'>$row[3]</td>
-									<td style='width:14%;text-align:right;'>$".number_format($val)."</td>
-									<td style='width:14%;text-align:right;'>$".number_format($row1[2])."</td>
-									<td style='width:14%;text-align:right;'>$".number_format($dif)."</td>
-									<td style='width:14%;text-align:right;'>$".number_format($saldoperant)."</td>
-								</tr>";
-								$nomCuenta=buscacuentacont($row[1]);
-								echo "
-									<input type='hidden' name='cuentaContable[]' id='cuentaContable[]' value='".$row[1]."' />
-									<input type='hidden' name='cuentaBancaria[]' id='cuentaBancaria[]' value='".$row[2]."' />
-									<input type='hidden' name='nombrebanco[]' id='nombrebanco[]' value='".$row[4]."' />
-									<input type='hidden' name='nomCuenta[]' id='nomCuenta[]' value='".$nomCuenta."' />
-									<input type='hidden' name='saldoExtracto[]' id='saldoExtracto[]' value='".$val."' />
-									<input type='hidden' name='saldoExtractoCalc[]' id='saldoExtractoCalc[]' value='".$row1[2]."' />
-									<input type='hidden' name='diferencia[]' id='diferencia[]' value='".$dif."' />
-									<input type='hidden' name='saldoLibros[]' id='saldoLibros[]' value='".$saldoperant."' />
-									<input type='hidden' name='vestados[]' id='vestados[]' value='".$estado."' />
+									<td style='width:14%;text-align:right;'>$".number_format($val,2,',','.')."</td>
+									<td style='width:14%;text-align:right;'>$".number_format($row1[2],2,',','.')."</td>
+									<td style='width:14%;text-align:right;'>$".number_format($dif,2,',','.')."</td>
+									<td style='width:14%;text-align:right;'>$".number_format($saldoperant,2,',','.')."</td>
+								</tr>
+								<input type='hidden' name='concepto1[]' value='".$row[1]."'/>
+								<input type='hidden' name='concepto2[]' value='".$row[3]."'/>
+								<input type='hidden' name='concepto3[]' value='$".number_format($val,2,',','.')."'/>
+								<input type='hidden' name='concepto4[]' value='$".number_format($row1[2],2,',','.')."'/>
+								<input type='hidden' name='concepto5[]' value='$".number_format($dif,2,',','.')."'/>
+								<input type='hidden' name='concepto6[]' value='$".number_format($saldoperant,2,',','.')."'/>
+								<input type='hidden' name='concepto7[]' value='".$estado."'/>
 								";
 							$con+=1;
 							$filas++;
