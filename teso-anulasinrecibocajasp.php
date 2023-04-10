@@ -7,8 +7,8 @@
 	require "conversor.php";
 	require "validaciones.inc";
 
-	$linkbd_V7 = conectar_v7();
-	$linkbd_V7 -> set_charset("utf8");
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 
 	session_start();
 	date_default_timezone_set("America/Bogota");
