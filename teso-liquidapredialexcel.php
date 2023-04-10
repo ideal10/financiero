@@ -123,7 +123,7 @@
 			{
 				$tasa=$row['tasav'];
 			}
-			$objWorksheet->fromArray(array($row['idpredial'],$row1[0],$row['vigliquidada'],utf8_encode("COD:".$row['codigocatastral']),$row['tercero']." - ".$tercero,$row['fecha'],$row2[0],round($tasa),$row['predial'],$row['intpredial'],$row['bomberil'],$row['intbomb'],$row['medioambiente'],$row['intmedioambiente'],$row['descuentos'],$row['totaliquidavig'],$row1[1]),NULL,"A$cont");
+			$objWorksheet->fromArray(array($row['idpredial'],$row1[0],$row['vigliquidada'],utf8_encode("COD:".$row['codigocatastral']),$row['tercero']." - ".$tercero,$row['fecha'],$row2[0],round($tasa,2),$row['predial'],$row['intpredial'],$row['bomberil'],$row['intbomb'],$row['medioambiente'],$row['intmedioambiente'],$row['descuentos'],$row['totaliquidavig'],$row1[1]),NULL,"A$cont");
 			$objPHPExcel->getActiveSheet()->getStyle("A$cont:Q$cont")->applyFromArray($borders);
 			$objPHPExcel->getActiveSheet()->getStyle("H$cont:I$cont")->getNumberFormat()
 			->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);

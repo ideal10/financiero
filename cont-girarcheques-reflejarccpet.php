@@ -356,7 +356,7 @@
 				<div class="content" style="height:100%; overflow:hidden;">
 					<table class="inicio" >
 						<tr>
-							<td colspan="6" class="titulos">Comprobante de Egreso</td>
+							<td colspan="6" class="titulos">Comprobante de egreso</td>
 							<td style="width:7%;" class="cerrar" ><a href="cont-principal.php">Cerrar</a></td>
 						</tr>
 						<tr>
@@ -677,9 +677,9 @@
 							<td></td>
 							<td class="saludo1" align="right">Total:</td>
 							<td class="saludo1" align="right">
-								<input id="totaldes" name="totaldes" type="hidden" size="10" value="<?php echo $_POST['totaldes']?>" readonly>
+								<input id="totaldes" name="totaldes" type="text" size="10" value="<?php echo $_POST['totaldes']?>" readonly>
 								<?php
-									echo $_POST['totaldes'];
+									/* echo $_POST['totaldes']; */
 								?>
 							</td>
 						</tr>
@@ -825,17 +825,33 @@
 				$sqlRete = "SELECT id_retencion, valor, porcentaje FROM tesoordenpago_retenciones WHERE id_orden = '$orden' ";
 				$resRete = mysqli_query($linkbd_V7, $sqlRete);
 				while($rowRete=mysqli_fetch_row($resRete)){
-					$sqlr="select tesoretenciones_det.porcentaje, tesoretenciones.iva, tesoretenciones.retencion from tesoretenciones_det,tesoretenciones where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.id='$rowRete[0]'";
+					$sqlr="select tesoretenciones_det.porcentaje, tesoretenciones.iva, tesoretenciones.retencion, tesoretenciones.codigo from tesoretenciones_det,tesoretenciones where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.id='$rowRete[0]' ORDER BY tesoretenciones_det.porcentaje DESC";
 					$resdes=mysqli_query($linkbd_V7, $sqlr);
 					$valordes=0;
+					$valorProcentaje = 0;
+					$idRetencion = '';
+					$val2 = 0;
 					while($rowdes=mysqli_fetch_row($resdes)){
-						if($rowdes[1] == 1){
-							
-							$valordes = round(($valor/$_POST['valororden'])*($_POST['iva']*($rowdes[2]/100)),2);
-							$total+=$valordes;
+
+						if($idRetencion == $rowdes[3]){
+							$valorProcentaje = $val2 + $rowdes[0];
 						}else{
-							$valordes=round(($valor/$_POST['valororden'])*(($rowdes[0]/100)*$rowRete[1]),2);
-							$total+=$valordes;
+							$valorProcentaje = $rowdes[0];
+							$idRetencion = $rowdes[3];
+						}
+
+						$val2 = 0;
+						$val2 = $rowdes[0];
+
+						if($valorProcentaje <= 100){
+							if($rowdes[1] == 1){
+								
+								$valordes = round(($valor/$_POST['valororden'])*($_POST['iva']*($rowdes[2]/100)),2);
+								$total+=$valordes;
+							}else{
+								$valordes=round(($valor/$_POST['valororden'])*(($rowdes[0]/100)*$rowRete[1]),2);
+								$total+=$valordes;
+							}
 						}
 						
 					}
