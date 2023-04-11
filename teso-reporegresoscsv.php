@@ -1,6 +1,5 @@
 <?php 
-	require_once '/PHPExcel/Classes/PHPExcel.php';// Incluir la libreria PHPExcel
-	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
+	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require"comun.inc";
 	require"funciones.inc";
 	session_start();
@@ -83,9 +82,9 @@
 	$objWorksheet = $objPHPExcel->getActiveSheet();
 	$objWorksheet->fromArray(array(utf8_encode('Egreso'),utf8_encode('Orden de pago'),utf8_encode('Doc Tercero'),utf8_encode('Tercero'),utf8_encode('Fecha'),utf8_encode('Cheque/Transferencia'),utf8_encode('Forma pago'),'Valor','Valor Pago',"Retencion",utf8_encode('Concepto'),utf8_encode('Estado')),NULL,'A3');
 	
-	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha1'],$fecha);
+	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fecha1'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
+	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fecha2'],$fecha);
 	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 	if($_GET['tercero']!='')
 		$crit1=" and tesoegresos.id_egreso like '%".$_GET['tercero']."%' ";
