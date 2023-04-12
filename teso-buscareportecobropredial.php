@@ -351,6 +351,7 @@
 						<input name='nombrepropietario[]' value='".$rowDoc[1]."' type='hidden' style='width:100%;' readonly>
 						<input name='direccion[]' value='".$rowDoc[2]."' type='hidden' style='width:100%;' readonly>
 						<input name='codigo[]' value='".$row[16]."' type='hidden' style='width:100%;' readonly>
+						<input name='total[]' value='".$row1[0]."' type='hidden' style='width:100%;' readonly>
 					</td>";
                 $con+=1;
                 $con+=1;

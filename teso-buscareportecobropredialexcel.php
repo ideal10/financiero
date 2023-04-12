@@ -17,8 +17,8 @@
 
 	//----Cuerpo de Documento----
 	$objPHPExcel->setActiveSheetIndex(0)
-	->mergeCells('A1:F1')
-	->mergeCells('A2:F2')
+	->mergeCells('A1:G1')
+	->mergeCells('A2:G2')
 	->setCellValue('A1', 'TESORERÍA - FACTURA')
 	->setCellValue('A2', 'FACTURAS');
 	$objPHPExcel-> getActiveSheet ()
@@ -40,7 +40,7 @@
 	-> getAlignment ()
 	-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
 	$objPHPExcel-> getActiveSheet ()
-	-> getStyle ('A3:F3')
+	-> getStyle ('A3:G3')
 	-> getAlignment ()
 	-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) ); 
 	$objPHPExcel-> getActiveSheet ()
@@ -50,7 +50,7 @@
 	-> getStartColor ()
 	-> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
-	-> getStyle ("A3:F3")
+	-> getStyle ("A3:G3")
 	-> getFill ()
 	-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 	-> getStartColor ()
@@ -63,9 +63,9 @@
 			)
 		),
 	);
-	$objPHPExcel->getActiveSheet()->getStyle('A1:F1')->applyFromArray($borders);
-	$objPHPExcel->getActiveSheet()->getStyle('A2:F2')->applyFromArray($borders);
-	$objPHPExcel->getActiveSheet()->getStyle('A3:F3')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A1:G1')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A2:G2')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A3:G3')->applyFromArray($borders);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
 
 	$objPHPExcel->setActiveSheetIndex(0)
@@ -74,7 +74,8 @@
 	->setCellValue('C3', 'Documento')
 	->setCellValue('D3', 'Nombre Propietario')
 	->setCellValue('E3', 'Direccion')
-	->setCellValue('F3', 'Num. De factura');
+	->setCellValue('F3', 'Num. De factura')
+	->setCellValue('G3', 'Num. De factura');
 
 	$i = 4;
 
@@ -87,9 +88,10 @@
 		->setCellValueExplicit ("C$i", $_POST['documento'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("D$i", $_POST['nombrepropietario'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("E$i", $_POST['direccion'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("F$i", $_POST['codigo'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("F$i", $_POST['codigo'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("G$i", $_POST['codigo'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 		
-		$objPHPExcel->getActiveSheet()->getStyle("A$i:F$i")->applyFromArray($borders);
+		$objPHPExcel->getActiveSheet()->getStyle("A$i:G$i")->applyFromArray($borders);
 		
 		$i++;
 
@@ -101,7 +103,8 @@
 	$objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true); 
 	$objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true); 
 	$objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true); 
-	$objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true); 
+	$objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true); 
 	$objPHPExcel->getActiveSheet()->setTitle('Facturas');
 	$objPHPExcel->setActiveSheetIndex(0);
 
