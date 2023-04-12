@@ -185,6 +185,15 @@
 				$zyx++;
 			}
 
+			if($_POST["servicio$numfac"][1]['19_101'] != 0) {
+
+				//echo $_POST["servicio$numfac"][3]['8_101']."<br>";
+				$concepto_otros[$zyx] = "AJUSTE AL PESO: ";
+				$valor_otros[$zyx] = $_POST["servicio$numfac"][1]['19_101'];
+				$saldosOtrosPagos += $_POST["servicio$numfac"][1]['19_101'];
+				$zyx++;
+			}
+			
 			$acu_cf_vlrcontr = 0;
 			$acu_cc_vlrcontr = 0;
 
@@ -199,10 +208,17 @@
 					$acu_cf_cant = 1;
 					$acu_cf_valor = $acu_cf_precio * $acu_cf_cant;
 
-					if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
+					if($_POST['estratoclientenum'][$numfac] == 7 )
 					{
 						$acu_cf_subcont = 50;
 						$valor = $acu_cf_tarifa / 2;
+						$acu_cf_vlrcontr = $valor;
+						$acu_cf_precio = $acu_cf_tarifa + $acu_cf_vlrcontr;
+						$acu_cf_valor = $acu_cf_precio * $acu_cf_cant;
+					}
+					elseif ($_POST['estratoclientenum'][$numfac] == 10) {
+						$acu_cf_subcont = 0.30;
+						$valor = $acu_cf_tarifa * $acu_cf_subcont;
 						$acu_cf_vlrcontr = $valor;
 						$acu_cf_precio = $acu_cf_tarifa + $acu_cf_vlrcontr;
 						$acu_cf_valor = $acu_cf_precio * $acu_cf_cant;
@@ -248,10 +264,15 @@
 				{
 					$tarifa_cb = $tarifa_cc = $_POST['costosubacueducto'][$numfac];
 					$valorsub_cc = 0;
-					if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
+					if($_POST['estratoclientenum'][$numfac] == 7)
 					{
 						$tarifa_cb = $tarifa_cc = $_POST['costosubacueducto'][$numfac];
 						$porcentaje_cc = 50;
+						$valorcon_cc = ($tarifa_cc * $porcentaje_cc) / 100;
+					}
+					elseif ( $_POST['estratoclientenum'][$numfac] == 10) {
+						$tarifa_cb = $tarifa_cc = $_POST['costosubacueducto'][$numfac];
+						$porcentaje_cc = 30;
 						$valorcon_cc = ($tarifa_cc * $porcentaje_cc) / 100;
 					}
 					elseif($_POST['estratoclientenum'][$numfac] == 8 || $_POST['estratoclientenum'][$numfac] == 9)
@@ -273,9 +294,13 @@
 					}
 					else
 					{
-						if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
+						if($_POST['estratoclientenum'][$numfac] == 7)
 						{
 							$porcentaje_cb = 50;
+							$valorsub_cb = 0;
+						}
+						elseif ($_POST['estratoclientenum'][$numfac] == 10) {
+							$porcentaje_cb = 30;
 							$valorsub_cb = 0;
 						}
 						elseif($_POST['estratoclientenum'][$numfac] == 8 || $_POST['estratoclientenum'][$numfac] == 9)
@@ -312,7 +337,7 @@
 					}
 					
 					$acu_cb_tarifa = $tarifa_cb;
-					$acu_cb_subcont = $porcentaje_cb;
+					$acu_cb_subcont = $acu_cb_vlrcontr;
 					$acu_cb_vlrsub = $valorsub_cb;
 					if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
 					{
@@ -427,10 +452,18 @@
 					$alc_cf_cant = 1;
 					$alc_cf_valor = $alc_cf_precio * $alc_cf_cant;
 
-					if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
+					if($_POST['estratoclientenum'][$numfac] == 7 )
 					{
 						$alc_cf_subcont = 50;
 						$alc_cf_vlrcontr = $alc_cf_tarifa / 2;
+						$alc_cf_precio = $alc_cf_tarifa + $alc_cf_vlrcontr;
+						$alc_cf_valor = $alc_cf_precio * $alc_cf_cant;
+					}
+
+					if ($_POST['estratoclientenum'][$numfac] == 10) {
+
+						$alc_cf_subcont = 0.30;
+						$alc_cf_vlrcontr = $alc_cf_tarifa * $alc_cf_subcont;
 						$alc_cf_precio = $alc_cf_tarifa + $alc_cf_vlrcontr;
 						$alc_cf_valor = $alc_cf_precio * $alc_cf_cant;
 					}
@@ -463,11 +496,17 @@
 				{
 					$tarifa_ab = $tarifa_ac = $_POST['costosubalcantarillado'][$numfac];
 					$valorsub_ac = 0;
-					if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
+					if($_POST['estratoclientenum'][$numfac] == 7 )
 					{
 						$tarifa_ab = $_POST['costosubalcantarillado'][$numfac];
 						$tarifa_ac = $_POST['costosubalcantarillado'][$numfac];
 						$porcentaje_ac = 50;
+						$valorcon_ac = ($tarifa_ac * $porcentaje_ac) / 100;
+					}
+					elseif($_POST['estratoclientenum'][$numfac] == 10) {
+						$tarifa_ab = $_POST['costosubalcantarillado'][$numfac];
+						$tarifa_ac = $_POST['costosubalcantarillado'][$numfac];
+						$porcentaje_ac = 30;
 						$valorcon_ac = ($tarifa_ac * $porcentaje_ac) / 100;
 					}
 					elseif($_POST['estratoclientenum'][$numfac] == 8 || $_POST['estratoclientenum'][$numfac] == 9)
@@ -516,9 +555,14 @@
 					$alc_cb_cant = $cantidad_ab;
 					$alc_cb_valor = $valor_ab;
 	
-					if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
+					if($_POST['estratoclientenum'][$numfac] == 7)
 					{
 						$alc_cb_vlrcontr = $alc_cb_tarifa / 2;
+						$alc_cb_precio = $alc_cb_tarifa + $alc_cb_vlrcontr;
+						$alc_cb_valor = $alc_cb_precio * $alc_cb_cant;
+					}
+					elseif($_POST['estratoclientenum'][$numfac] == 10) {
+						$alc_cb_vlrcontr = $alc_cb_tarifa * 0.30;
 						$alc_cb_precio = $alc_cb_tarifa + $alc_cb_vlrcontr;
 						$alc_cb_valor = $alc_cb_precio * $alc_cb_cant;
 					}
@@ -630,20 +674,26 @@
 					$ase_cf_cant = 1;
 					$ase_cf_valor = $ase_cf_precio * $ase_cf_cant;
 		
-					if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
+					if($_POST['estratoclientenum'][$numfac] == 7)
 					{
 						$ase_cf_subcont = 50;
 						$ase_cf_vlrcontr = $ase_cf_tarifa / 2;
 						$ase_cf_precio = $ase_cf_tarifa + $ase_cf_vlrcontr;
 						$ase_cf_valor = $ase_cf_precio * $ase_cf_cant;
 					}
-					elseif($_POST['estratoclientenum'][$numfac] == 9 || $_POST['estratoclientenum'][$numfac] == 10)
+					elseif($_POST['estratoclientenum'][$numfac] == 10) {
+						$ase_cf_subcont = 0.30;
+						$ase_cf_vlrcontr = $ase_cf_tarifa * $ase_cf_subcont;
+						$ase_cf_precio = $ase_cf_tarifa + $ase_cf_vlrcontr;
+						$ase_cf_valor = $ase_cf_precio * $ase_cf_cant;
+					}
+					elseif($_POST['estratoclientenum'][$numfac] == 9 || $_POST['estratoclientenum'][$numfac] == 8)
 					{
 						$ase_cf_subcont = 0;
 					}
 		
 					$tarifa_aseo = $_POST['costosubaseo'][$numfac];
-					$porcentaje_aseo = $_POST['porsubaseo'][$numfac];
+					$porcentaje_aseo = $ase_cf_subcont;
 					$valorsub_aseo = ($_POST['costosubaseo'][$numfac] *$_POST['porsubaseo'][$numfac]) / 100;
 				}
 				else 
@@ -684,11 +734,18 @@
 					$ase_cv_cant = 1;
 					$ase_cv_valor = $ase_cv_precio * $ase_cv_cant ;
 
-					if($_POST['estratoclientenum'][$numfac] == 7 || $_POST['estratoclientenum'][$numfac] == 10)
+					if($_POST['estratoclientenum'][$numfac] == 7 )
 					{
 						$porcentaje_aseo = 50;
 						$valorcon_aseo = ($tarifa_aseo * $porcentaje_aseo) / 100;
 						$ase_cv_vlrcontr = $tarifa_aseo / 2;
+						$ase_cv_precio = $ase_cv_tarifa - $ase_cv_vlrsub + $ase_cv_vlrcontr;
+						$ase_cv_valor = $ase_cv_precio * $ase_cv_cant ;
+					}
+					elseif($_POST['estratoclientenum'][$numfac] == 10) {
+						$porcentaje_aseo = 0.30;
+						$valorcon_aseo = ($tarifa_aseo * $porcentaje_aseo) / 100;
+						$ase_cv_vlrcontr = $tarifa_aseo * 0.30;
 						$ase_cv_precio = $ase_cv_tarifa - $ase_cv_vlrsub + $ase_cv_vlrcontr;
 						$ase_cv_valor = $ase_cv_precio * $ase_cv_cant ;
 					}
@@ -903,7 +960,7 @@
 
 				$pdf->Cell(31,0,'Consumo Básico','L',0,'L',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,number_format($acu_cb_tarifa,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(19,0,number_format($acu_cb_subcont,2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(19,0,number_format($acu_cf_subcont,2,".",","),'',0,'R',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,number_format($acu_cb_vlrsub,2,".",","),'',0,'R',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,number_format($acu_cb_vlrcontr,2,".",","),'',0,'R',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,number_format($acu_cb_precio,2,".",","),'',0,'R',false,0,0,false,'T','C');
