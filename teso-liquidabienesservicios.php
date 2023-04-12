@@ -94,9 +94,6 @@
 						}
 					}
 				)
-				if (confirm("Esta Seguro de Eliminar")) {
-					
-				}
 			}
 			function eliminard(variable){
 				Swal.fire({
@@ -275,16 +272,9 @@
 				while ($row = mysqli_fetch_row($res)) {
 					$_POST['cuentacaja'] = $row[0];
 				}
-				$consec = 0;
-				$sqlr = "SELECT MAX(id_recaudo) FROM tesobienesservicios";
-				$res = mysqli_query($linkbd,$sqlr);
-				while($r=mysqli_fetch_row($res)) {
-					$consec = $r[0];	  
-				}
-				$consec += 1;
+				$consec = selconsecutivo('tesobienesservicios','id_recaudo');
 				$_POST['idcomp'] = $consec;	
-				$fec = date("d/m/Y");
-				$_POST['fecha'] = $fec; 		 		  			 
+				$_POST['fecha'] = date("d/m/Y"); 		 		  			 
 				$_POST['valor'] = 0;		 
 			}
 
@@ -784,13 +774,7 @@
 					$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 					$bloq=bloqueos($_SESSION['cedulausu'],$fechaf);	
 					if($bloq>=1) {
-						$consec=0;
-						$sqlr="SELECT MAX(id_recaudo) FROM tesobienesservicios" ;;
-						$res = mysqli_query($linkbd,$sqlr);
-						while($r=mysqli_fetch_row($res)){
-							$consec = $r[0];	  
-						}
-						$consec+=1;
+						$consec = selconsecutivo('tesobienesservicios','id_recaudo');
 						if($_POST['causacion']=='2') {
 							$_POST['concepto'] = "ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE - ".$_POST['concepto'];
 						}
