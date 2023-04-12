@@ -75,7 +75,7 @@
 	->setCellValue('D3', 'Nombre Propietario')
 	->setCellValue('E3', 'Direccion')
 	->setCellValue('F3', 'Num. De factura')
-	->setCellValue('G3', 'Num. De factura');
+	->setCellValue('G3', 'Total');
 
 	$i = 4;
 
@@ -89,7 +89,7 @@
 		->setCellValueExplicit ("D$i", $_POST['nombrepropietario'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("E$i", $_POST['direccion'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("F$i", $_POST['codigo'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("G$i", $_POST['codigo'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("G$i", $_POST['total'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 		
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:G$i")->applyFromArray($borders);
 		
