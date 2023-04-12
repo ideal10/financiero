@@ -47,7 +47,6 @@
 								<li onClick="location.href='teso-saldobancos.php'" style="cursor:pointer;">Saldos bancos</li>
 								<li onClick="location.href='teso-reporingresos.php'" style="cursor:pointer;">Reporte de ingresos</li>
 								<li onClick="location.href='teso-reporegresos.php'" style="cursor:pointer;">Comprobante de egresos</li>
-								<li onClick="location.href='ayuda.html'" style="cursor:pointer;">Reporte cheques </li>
 								<li onClick="location.href='teso-reporegresosnomina.php'" style="cursor:pointer;">Egreso n&oacute;mina</li>
 								<li onClick="location.href='teso-estadocuenta.php'" style="cursor:pointer;">Estado cuenta</li>
 								<li onClick="location.href='teso-reporcontribuyente.php'" style="cursor:pointer;">Reporte pago terceros</li>

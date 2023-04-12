@@ -13,10 +13,11 @@ class PDF extends FPDF
 	//Cabecera de página
 	function Header()
 	{	
-		$linkbd=conectar_bd();
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
 		$sqlr="select *from configbasica where estado='S'";
-		$res=mysql_query($sqlr,$linkbd);
-		while($row=mysql_fetch_row($res))
+		$res=mysqli_query($linkbd, $sqlr);
+		while($row=mysqli_fetch_row($res))
 		{
 		  $nit=$row[0];
 		  $rs=$row[1];
@@ -115,8 +116,6 @@ class PDF extends FPDF
 //$pdf=new PDF('P','mm',array(210,140));
 $pdf=new PDF('P','mm','Legal'); 
 
-
-$linkbd=conectar_bd();
 $dvigencias=array();
 $dcodcatas=array();
 $dpredial=array();
@@ -131,29 +130,29 @@ $dvaloravaluo=array();
 $numresolucion=array();
 $fecha="";
 	$sqlr="select *from configbasica where estado='S'";
-	$res=mysql_query($sqlr,$linkbd);
-	while($row=mysql_fetch_row($res))
+	$res=mysqli_query($linkbd, $sqlr);
+	while($row=mysqli_fetch_row($res))
 	{
 	  $rs=$row[1];
 	}
 		 
 
-	if ($_POST[nombre]!="")
+	if ($_POST['nombre']!="")
 			$crit1="and codcatastral LIKE '%$_POST[nombre]%'";
-	if($_POST[numresolucion]!=""){
+	if($_POST['numresolucion']!=""){
 			$crit2="and numresolucion='$_POST[numresolucion]'";
 		}
-	if ($_POST[expediente]=="")
+	if ($_POST['expediente']=="")
 	{
-		$_POST[expediente]=$_POST[numresolucion];
+		$_POST['expediente']=$_POST['numresolucion'];
 	}
 			
 	$sql="select codcatastral,fecha,sum(valortotal),MIN(vigencia),MAX(vigencia) from tesocobroreporte where idtesoreporte>-1 $crit1 $crit2 $crit3 group by codcatastral";
-	$result = mysql_query($sql,$linkbd);
+	$result = mysqli_query($linkbd, $sql);
 	$i=0;
 	$vigMin = 0;
 	$vigMax = 0;
-	while($row=mysql_fetch_array($result)){
+	while($row=mysqli_fetch_array($result)){
 		$dcodcatas[$i]=$row[0];
 		$fecha=$row[1];
 		$total=$row[2];
@@ -173,7 +172,6 @@ $fecha="";
 	}
 	//echo $totalPredial."hol <br>  ";
 
-$linkbd=conectar_bd();
 $nr=selconsecutivo('tesocobroreportepdf','numresolucion');
 $fecharesol=date('Y-m-d');
 
@@ -193,8 +191,8 @@ for($v=0;$v<$disc;$v++)
 		$ntercero="";
 		
 		$sqlr="select *from tesopredios where cedulacatastral='".$dcodcatas[$v]."' and estado='S'";
-		$res=mysql_query($sqlr,$linkbd);
-		while($row=mysql_fetch_row($res))
+		$res=mysqli_query($linkbd, $sqlr);
+		while($row=mysqli_fetch_row($res))
 		{
 			$direccion=$row[7];
 			$tercero=$row[5];
@@ -231,7 +229,7 @@ for($v=0;$v<$disc;$v++)
 		$pdf->Cell(1);
 		//$nr=$nr+1;
 		$pdf->SetFont('Times','',14);
-		$pdf->MultiCell(190,6,utf8_decode("\n \n \n \n Señor(a): ".$ntercero." \n Dirección: ".$direccion." \n \n REFERENCIA: : Cobro persuasivo. ".$rs." \n  Factura No: ".$_POST[expediente]." \n Código Catastral: ".$dcodcatas[$v]." \n \n \n \n \nPor medio de la presente me permito comunicarle(es) que en este Despacho se encuentra para el cobro administrativo coactivo la factura de liquidación de Impuesto predial, número ".$_POST[numresolucion]." de fecha(s) ".$fecha." mediante la(s) cual(es) se determinó a su cargo una obligación por valor de $ ".number_format($total,2)." a favor del Tesoro Municipal, correspondiente a los períodos gravables de ".$vigegravables.".
+		$pdf->MultiCell(190,6,utf8_decode("\n \n \n \n Señor(a): ".$ntercero." \n Dirección: ".$direccion." \n \n REFERENCIA: : Cobro persuasivo. ".$rs." \n  Factura No: ".$_POST['expediente']." \n Código Catastral: ".$dcodcatas[$v]." \n \n \n \n \nPor medio de la presente me permito comunicarle(es) que en este Despacho se encuentra para el cobro administrativo coactivo la factura de liquidación de Impuesto predial, número ".$_POST['numresolucion']." de fecha(s) ".$fecha." mediante la(s) cual(es) se determinó a su cargo una obligación por valor de $ ".number_format($total,2)." a favor del Tesoro Municipal, correspondiente a los períodos gravables de ".$vigegravables.".
 		
 		\n Su deuda a la fecha es de $ ".number_format($totalPredial,2).".
 
@@ -240,9 +238,9 @@ for($v=0;$v<$disc;$v++)
 		\n \n Cordialmente, "),0,'J');			
 		$sqlr="select *from  tesoparametros where estado='S'";
 		//echo $sqlr;
-		$res=mysql_query($sqlr,$linkbd);
+		$res=mysqli_query($linkbd, $sqlr);
 
-		while($row=mysql_fetch_row($res))
+		while($row=mysqli_fetch_row($res))
  		{
 			//$ppto=$row[0];
 			$teso=$row[4];
@@ -254,11 +252,10 @@ for($v=0;$v<$disc;$v++)
 	//$pdf->multicell(199,4,'* Contra la presente liquidaci'.utf8_decode(ó).'n procede el recurso de reconsideraci'.utf8_decode(ó).'n dentro de los dos (2) meses siguientes a su notificaci'.utf8_decode(ó).'n',0);
 	$nr=$nr+1;
 	
-	$linkbd=conectar_bd();
 	$sqlr="UPDATE tesocobroreporte SET expediente='' WHERE numresolucion='$_POST[numresolucion]'";
-	mysql_query($sqlr,$linkbd);
+	mysqli_query($linkbd, $sqlr);
 	$sq="UPDATE tesocobroreporte SET expediente='$_POST[expediente]' WHERE numresolucion='$_POST[numresolucion]'";
-	mysql_query($sq,$linkbd);
+	mysqli_query($linkbd, $sq);
 	//fin de if
 }//**fin de for
 

@@ -1,13 +1,26 @@
 <?php
-require"comun.inc";
-require"funciones.inc";
-session_start();
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
+	require "comun.inc";
+	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
+	session_start();
+	date_default_timezone_set("America/Bogota");
 ?>
-<html xmlns="http://www.w3.org/1999/xhtml">
+<!DOCTYPE > 
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" />
-		<meta http-equiv="X-UA-Compatible" content="IE=9" />
-		<title>:: SPID - Tesoreria</title>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		
 			<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
 			<script type="text/javascript" src="css/programas.js"></script>
@@ -99,7 +112,7 @@ session_start();
 			<script src="css/calendario.js"></script>
 			<link href="css/css2.css" rel="stylesheet" type="text/css" />
 			<link href="css/css3.css" rel="stylesheet" type="text/css" />
-				<?php titlepag();?>
+				
 				<?php
 				$scrtop=$_GET['scrtop'];
 				if($scrtop=="") $scrtop=0;
@@ -110,7 +123,7 @@ session_start();
 				</script>";
 				$gidcta=$_GET['idcta'];
 				if(isset($_GET['filtro']))
-					$_POST[nombre]=$_GET['filtro'];
+					$_POST['nombre']=$_GET['filtro'];
 				?>
 	</head>
 <body>
@@ -137,26 +150,26 @@ session_start();
 		</table>
 		<tr><td colspan="5" class="tablaprin"> 
         <?php
-		if($_GET[numpag]!=""){
-			$oculto=$_POST[oculto];
+		if($_GET['numpag']!=""){
+			$oculto=$_POST['oculto'];
 			if($oculto!=2){
-				$_POST[numres]=$_GET[limreg];
-				$_POST[numpos]=$_GET[limreg]*($_GET[numpag]-1);
-				$_POST[nummul]=$_GET[numpag]-1;
+				$_POST['numres']=$_GET['limreg'];
+				$_POST['numpos']=$_GET['limreg']*($_GET['numpag']-1);
+				$_POST['nummul']=$_GET['numpag']-1;
 			}
 		}
 		else{
-			if($_POST[nummul]==""){
-				$_POST[numres]=10;
-				$_POST[numpos]=0;
-				$_POST[nummul]=0;
+			if($_POST['nummul']==""){
+				$_POST['numres']=10;
+				$_POST['numpos']=0;
+				$_POST['nummul']=0;
 			}
 		}
 		?>
 <form name="form2" method="post" action="">
-    <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-	<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
+    <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+	<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
 	
 	<table  class="inicio" align="center" >
     	<tr >
@@ -166,18 +179,18 @@ session_start();
       	<tr >
 			<td style="width:15%" class="saludo1"> Codigo Catastral:</td>
         	<td style="width:15%" >
-        		<input name="nombre" id="nombre" type="search" style="width:90%" value="<?php echo $_POST[nombre] ?>" />
-        		<input name="oculto" id="oculto" type="hidden" value="<?php echo $_POST[oculto] ?>" />
-        		<input name="excel"  id="excel"  type="hidden" value="<?php echo $_POST[excel] ?>" />
-        		<input name="var1" id="var1" type="hidden" value="<?php echo $_POST[var1] ?>" />
+        		<input name="nombre" id="nombre" type="search" style="width:90%" value="<?php echo $_POST['nombre'] ?>" />
+        		<input name="oculto" id="oculto" type="hidden" value="<?php echo $_POST['oculto'] ?>" />
+        		<input name="excel"  id="excel"  type="hidden" value="<?php echo $_POST['excel'] ?>" />
+        		<input name="var1" id="var1" type="hidden" value="<?php echo $_POST['var1'] ?>" />
         	</td>
 			<td style="width:15%" class="saludo1"> No. Resolucion:</td>
         	<td style="width:10%" >
-        		<input name="numresolucion" id="numresolucion" type="search" style="width:70%" value="<?php echo $_POST[numresolucion] ?>" />
+        		<input name="numresolucion" id="numresolucion" type="search" style="width:70%" value="<?php echo $_POST['numresolucion'] ?>" />
         	</td>
 			<td style="width:15%" class="saludo1"> Busqueda No:</td>
         	<td style="width:10%" >
-        		<input name="numbusqueda" id="numbusqueda" type="search" style="width:70%" value="<?php echo $_POST[numbusqueda] ?>" />
+        		<input name="numbusqueda" id="numbusqueda" type="search" style="width:70%" value="<?php echo $_POST['numbusqueda'] ?>" />
         	</td>
 			<td><input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" /></td>
         </tr>
@@ -185,11 +198,10 @@ session_start();
     </table>    
 	<div class="subpantallac5" style="height:68.5%; width:99.6%; overflow-x:hidden;" id="divdet">
     	<?php
-    	if($_POST[oculto]==2){
-	 		$linkbd=conectar_bd();	
-			$sqlr="update tesocobroreporte set estado='N' where idtesoreporte=$_POST[var1]";
-			$resp = mysql_query($sqlr,$linkbd);
-			$row=mysql_fetch_row($resp);	 
+    	if($_POST['oculto']==2){
+			$sqlr = "update tesocobroreporte set estado='N' where idtesoreporte=$_POST[var1]";
+			$resp = mysqli_query($linkbd, $sqlr);
+			$row = mysqli_fetch_row($resp);	 
 		}
 		$cmoff='imagenes/sema_rojoOFF.jpg';
 		$cmrojo='imagenes/sema_rojoON.jpg';
@@ -197,33 +209,32 @@ session_start();
 		$cmverde='imagenes/sema_verdeON.jpg';
 		$oculto=$_POST['oculto'];
 		$excel=$_POST['excel'];
-		$linkbd=conectar_bd();
 		$crit1="";
 		$crit2="";
-		if ($_POST[nombre]!=""){
+		if ($_POST['nombre']!=""){
 			$crit1="and codcatastral LIKE '%$_POST[nombre]%'";
 		}
 
-		if($_POST[numresolucion]!=""){
+		if($_POST['numresolucion']!=""){
 			$crit2="and numresolucion='$_POST[numresolucion]'";
 		}
-		if($_POST[numbusqueda]!=""){
+		if($_POST['numbusqueda']!=""){
 			$crit3="and idconsulta='$_POST[numbusqueda]'";
 		}
 		
 		//sacar el consecutivo 
-		$sqlr="select *from tesocobroreporte where tesocobroreporte.idtesoreporte>-1 $crit1 $crit2 $crit3";
-		$resp = mysql_query($sqlr,$linkbd);
-		$ntr = mysql_num_rows($resp);
+		$sqlr = "select *from tesocobroreporte where tesocobroreporte.idtesoreporte>-1 $crit1 $crit2 $crit3";
+		$resp = mysqli_query($linkbd, $sqlr);
+		$ntr = mysqli_num_rows($resp);
 
-		$_POST[numtop]=$ntr;
-		$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
+		$_POST['numtop']=$ntr;
+		$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 
 		$sqlr="select *from tesocobroreporte where tesocobroreporte.idtesoreporte>-1 $crit1 $crit2 $crit3 group by tesocobroreporte.numresolucion desc ";
-        $resp = mysql_query($sqlr,$linkbd);
+        $resp = mysqli_query($linkbd, $sqlr);
 
-		$numcontrol=$_POST[nummul]+1;
-		if(($nuncilumnas==$numcontrol)||($_POST[numres]=="-1")){
+		$numcontrol=$_POST['nummul']+1;
+		if(($nuncilumnas==$numcontrol)||($_POST['numres']=="-1")){
 			$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
 			$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
 		}
@@ -231,7 +242,7 @@ session_start();
 			$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 			$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 		}
-		if(($_POST[numpos]==0)||($_POST[numres]=="-1")){
+		if(($_POST['numpos']==0)||($_POST['numres']=="-1")){
 			$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
 			$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
 		}
@@ -260,7 +271,7 @@ session_start();
             $iter2='saludo2';
 			$filas=1;
 			
- 			while ($row =mysql_fetch_row($resp)){
+ 			while ($row = mysqli_fetch_row($resp)){
 				if($gidcta!=""){
 					if($gidcta==$row[0]){
 						$estilo='background-color:#FF9';
@@ -273,8 +284,8 @@ session_start();
 					$estilo="";
 				}	
 				$sql1="SELECT pago FROM tesoprediosavaluos WHERE codigocatastral='$row[3]' and vigencia='$row[2]'";
-				$r1=mysql_query($sql1,$linkbd);
-				$row3=mysql_fetch_row($r1);
+				$r1=mysqli_query($linkbd, $sql1);
+				$row3=mysqli_fetch_row($r1);
 				if($row3[0]=="S")
 				{
 					$p2luzcem1=$cmverde;$p2luzcem2=$cmverde;$p2luzcem3=$cmverde;
@@ -282,8 +293,8 @@ session_start();
 				else
 				{
 					$sql="SELECT proceso FROM tesocobroreporte_adj WHERE numresolucion='$row[16]'";
-					$r=mysql_query($sql,$linkbd);
-					$row2 =mysql_fetch_row($r);
+					$r=mysqli_query($linkbd, $sql);
+					$row2 =mysqli_fetch_row($r);
 					if($row2[0]=="resolucion")
 					{
 						$p2luzcem1=$cmverde;$p2luzcem2=$cmamarillo;$p2luzcem3=$cmrojo;
@@ -306,14 +317,14 @@ session_start();
 				$idcta="'".$row[0]."'";
 
 				$sqlrDoc = "SELECT documento, nombrepropietario, direccion FROM tesopredios WHERE cedulacatastral = '$row[3]'";
-				$respDoc = mysql_query($sqlrDoc,$linkbd);
-				$rowDoc=mysql_fetch_row($respDoc);
+				$respDoc = mysqli_query($linkbd, $sqlrDoc);
+				$rowDoc = mysqli_fetch_row($respDoc);
 
 				$sqlr1="select sum(valortotal), MIN(vigencia), MAX(vigencia) from tesocobroreporte where numresolucion='$row[16]'";
-				$resp1 = mysql_query($sqlr1,$linkbd);
-				$row1=mysql_fetch_row($resp1);
+				$resp1 = mysqli_query($linkbd, $sqlr1);
+				$row1 = mysqli_fetch_row($resp1);
 				$numfil="'".$filas."'";
-				$filtro="'".$_POST[nombre]."'";
+				$filtro="'".$_POST['nombre']."'";
 				echo"<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo' >
 					<td>$row[16]</td>
@@ -339,7 +350,7 @@ session_start();
                 $iter2=$aux;
 				$filas++;
            	}
-		if($_POST[excel]==1){
+		if($_POST['excel']==1){
 		?>
 			<script>crearexcel();</script>
 		<?php

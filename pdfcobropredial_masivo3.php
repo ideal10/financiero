@@ -16,83 +16,84 @@ class PDF extends FPDF
 	//Cabecera de página
 	function Header()
 	{	
-			$linkbd=conectar_bd();
-			$sqlr="select *from configbasica where estado='S'";
-			$res=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($res))
-			{
-			  $nit=$row[0];
-			  $rs=$row[1];
-			  $nalca=$row[6];
-			}
-		     //Parte Izquierda
-		    $this->Image('imagenes/eng.jpg',23,10,25,25);
-			$this->SetFont('Arial','B',10);
-			$this->SetY(10);
-			$this->RoundedRect(10, 10, 199, 31, 1.5,'' );
-			$this->Cell(0.1);
-		    $this->Cell(50,31,'','R',0,'L'); 
-			$this->SetY(31);
-		    $this->Cell(0.1);
-		    $this->Cell(50,5,''.$rs,0,0,'C'); 
-			$this->SetFont('Arial','B',8);
-			$this->SetY(35);
-		    $this->Cell(0.1);
-		    $this->Cell(50,5,''.$nit,0,0,'C'); //Cuadro Izquierda
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr="select *from configbasica where estado='S'";
+		$res=mysqli_query($linkbd, $sqlr);
+		while($row=mysqli_fetch_row($res))
+		{
+			$nit=$row[0];
+			$rs=$row[1];
+			$nalca=$row[6];
+		}
+			//Parte Izquierda
+		$this->Image('imagenes/eng.jpg',23,10,25,25);
+		$this->SetFont('Arial','B',10);
+		$this->SetY(10);
+		$this->RoundedRect(10, 10, 199, 31, 1.5,'' );
+		$this->Cell(0.1);
+		$this->Cell(50,31,'','R',0,'L'); 
+		$this->SetY(31);
+		$this->Cell(0.1);
+		$this->Cell(50,5,''.$rs,0,0,'C'); 
+		$this->SetFont('Arial','B',8);
+		$this->SetY(35);
+		$this->Cell(0.1);
+		$this->Cell(50,5,''.$nit,0,0,'C'); //Cuadro Izquierda
 
-		    //*****************************************************************************************************************************
-			$this->SetFont('Arial','B',14);
-			$this->SetY(10);
-		    $this->Cell(50.1);
-		    $this->Cell(149,31,'',0,1,'C'); 
+		//*****************************************************************************************************************************
+		$this->SetFont('Arial','B',14);
+		$this->SetY(10);
+		$this->Cell(50.1);
+		$this->Cell(149,31,'',0,1,'C'); 
 
-			$this->SetY(8);
-		    $this->Cell(50.1);
-		    $this->Cell(149,20,'DETERMINACION IMPUESTO PREDIAL UNIFICADO',0,1,'C'); 
-			$this->SetFont('Arial','B',9);
-		    $this->Cell(250,-10,utf8_decode('LIQUIDACION OFICIAL - SECRETARIA DE HACIENDA'),0,0,'C'); 			
-			//************************************
-		    $this->SetFont('Arial','B',10);
+		$this->SetY(8);
+		$this->Cell(50.1);
+		$this->Cell(149,20,'DETERMINACION IMPUESTO PREDIAL UNIFICADO',0,1,'C'); 
+		$this->SetFont('Arial','B',9);
+		$this->Cell(250,-10,utf8_decode('LIQUIDACION OFICIAL - SECRETARIA DE HACIENDA'),0,0,'C'); 			
+		//************************************
+		$this->SetFont('Arial','B',10);
+		
+		$this->SetY(27);
+		$this->Cell(161.1);
+		$this->Cell(37.8,14,'','TL',0,'L');
+		
+		$this->SetY(28.5);
+		$this->Cell(161);
+		$this->Cell(38,5,'FECHA','B',0,'C');
 			
-			$this->SetY(27);
-		    $this->Cell(161.1);
-			$this->Cell(37.8,14,'','TL',0,'L');
-			
-			$this->SetY(28.5);
-		    $this->Cell(161);
-			$this->Cell(38,5,'FECHA','B',0,'C');
-			
-			$this->SetY(34.5);
-		    $this->Cell(161);
-			$this->Cell(38,5,'  '.date('d-m-Y'),'0',0,'C');
+		$this->SetY(34.5);
+		$this->Cell(161);
+		$this->Cell(38,5,'  '.date('d-m-Y'),'0',0,'C');
 
 
-			$this->SetY(27);
-			$this->Cell(50.2);
+		$this->SetY(27);
+		$this->Cell(50.2);
 
-			$this->MultiCell(105.7,4,'',0,'L');		
+		$this->MultiCell(105.7,4,'',0,'L');		
 			
 
 			
 		//********************************************************************************************************************************
 
-			$this->SetFont('times','B',10);
+		$this->SetFont('times','B',10);
 
-						$this->ln(2);
+					$this->ln(2);
 					
 	//************************	***********************************************************************************************************
 	}
 	//Pie de página
 	function Footer()
 	{
-
-		$linkbd=conectar_bd();
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
 		$sql="SELECT planacareas_info.correo FROM planacareas_info,planacareas WHERE planacareas_info.codarea=planacareas.codarea AND planacareas.nombrearea LIKE '%SECRETARI_ DE HACIENDA%' AND planacareas.estado='S' ";
-		$res=mysql_query($sql,$linkbd);
-		$correo=mysql_fetch_row($res);
+		$res=mysqli_query($linkbd, $sql);
+		$correo=mysqli_fetch_row($res);
 		$sql="SELECT web,direccion,telefono,email FROM configbasica";
-		$res=mysql_query($sql,$linkbd);
-		$datBasicos=mysql_fetch_row($res);
+		$res=mysqli_query($linkbd, $sql);
+		$datBasicos=mysqli_fetch_row($res);
 	    $this->SetY(-17);
 		$this->SetFont('Arial','I',10);
 		$this->Cell(0,10,' URL '.$datBasicos[0].' / e-mail: '.$datBasicos[3],0,0,'C'); 
@@ -106,7 +107,6 @@ class PDF extends FPDF
 //$pdf=new PDF('P','mm',array(210,140));
 $pdf=new PDF('P','mm','Legal'); 
 
-$linkbd=conectar_bd();
 $dvigencias=array();
 $dcodcatas=array();
 $dpredial=array();
@@ -121,18 +121,18 @@ $dvaloravaluo=array();
 $numresolucion=array();
 $fecha=Array();
 $totalpagar=array();
-	if ($_POST[nombre]!="")
+	if ($_POST['nombre']!="")
 			$crit1="and codcatastral LIKE '%$_POST[nombre]%'";
-	if($_POST[numresolucion]!=""){
+	if($_POST['numresolucion']!=""){
 			$crit2="and numresolucion='$_POST[numresolucion]'";
 		}
-	if($_POST[numbusqueda]!=""){
+	if($_POST['numbusqueda']!=""){
 			$crit3="and idconsulta='$_POST[numbusqueda]'";
 		}
 $sql="select *from tesocobroreporte where idtesoreporte>-1 $crit1 $crit2 $crit3 ";
-$result = mysql_query($sql,$linkbd);
+$result = mysqli_query($linkbd, $sql);
 $i=0;
-while($row=mysql_fetch_array($result)){
+while($row=mysqli_fetch_array($result)){
 	$dvigencias[$i]=$row[2];
 	$dcodcatas[$i]=$row[3];
 	$dpredial[$i]=$row[4];
@@ -152,16 +152,14 @@ while($row=mysql_fetch_array($result)){
 }
 //$pdf->AddPage();
 //$disc=0;
-$linkbd=conectar_bd();
 $sqlr="select *from configbasica where estado='S'";
-$res=mysql_query($sqlr,$linkbd);
-while($row=mysql_fetch_row($res))
+$res=mysqli_query($linkbd, $sqlr);
+while($row=mysqli_fetch_row($res))
 {
   $nit=$row[0];
   $rs=$row[1];
   $nalca=$row[6];
 }
-$linkbd=conectar_bd();
 $nr=selconsecutivo('tesocobroreportepdf','numresolucion');
 $fecharesol=date('Y-m-d');
 
@@ -186,8 +184,8 @@ for($v=0;$v<$disc;$v++)
 		
 		$sqlr="select *from tesopredios where cedulacatastral='".$dcodcatas[$v]."' and estado='S'";
 		//echo $sqlr;
-		$res=mysql_query($sqlr,$linkbd);
-		while($row=mysql_fetch_row($res))
+		$res=mysqli_query($linkbd, $sqlr);
+		while($row=mysqli_fetch_row($res))
 		{
 			$direccion=$row[7];
 			$tercero=$row[5];
@@ -299,9 +297,9 @@ for($v=0;$v<$disc;$v++)
 
 		$sqlr="select *from  tesoparametros where estado='S'";
 		//echo $sqlr;
-		$res=mysql_query($sqlr,$linkbd);
+		$res=mysqli_query($linkbd, $sqlr);
 
-		while($row=mysql_fetch_row($res))
+		while($row=mysqli_fetch_row($res))
  		{
 			//$ppto=$row[0];
 			$teso=$row[4];
