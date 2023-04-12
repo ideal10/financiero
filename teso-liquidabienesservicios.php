@@ -131,6 +131,10 @@
 					alert("Seleccione primero el código de ingreso");
 				}
 			}
+			function cambiovigencia(){
+				let anno = document.getElementById('fc_1198971545').value.split("/");
+				document.getElementById('vigencia').value = anno[2];
+			}
 		</script>
 	</head>
 	<body>
@@ -141,13 +145,13 @@
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
-					<a href="teso-liquidabienesservicios.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a> 
-					<a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png"  title="Guardar" /></a>
-					<a href="teso-liquidabienesserviciosbuscar.php" class="mgbt"> <img src="imagenes/busca.png"  title="Buscar" /></a>
-					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a> 
-					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-					<a <?php if($_POST['oculto']==2) { ?> onClick="pdf()"  <?php } ?> class="mgbt"> <img src="imagenes/print.png"  title="Buscar" /></a>
+					<img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-liquidabienesservicios.php'" class="mgbt"/>
+					<img src="imagenes/guarda.png" title="Guardar"  onClick="guardar()" class="mgbt"/>
+					<img src="imagenes/busca.png" title="Buscar" onClick="location.href='teso-liquidabienesserviciosbuscar.php'" class="mgbt"/>
+					<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/>
+					<img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"/>
+					<img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"/>
+					<img src="imagenes/print.png"  title="Buscar" <?php if($_POST['oculto']==2) { ?> onClick="pdf()"  <?php } ?> class="mgbt"/>
 				</td>
 			</tr>		  
 		</table>
@@ -158,18 +162,16 @@
 			</div>
 		</div>
 		<?php
-			$vigencia = date('Y');
-			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 			if($_POST['oculto'] == "") {
+				$_POST['vigencia'] = date('Y');
 				$_POST['dcoding'] = array(); 		 
 				$_POST['dncoding'] = array(); 		 
 				$_POST['dfuente'] = array();
 				$_POST['dvalores'] = array();
 				$check1="checked";
 				$fec = date("d/m/Y");
-				$_POST['vigencia'] = $vigusu;
 
-				$sqlr = "SELECT cuenta FROM cuentacaja WHERE estado = 'S' and vigencia = $vigusu";
+				$sqlr = "SELECT cuentacaja FROM tesoparametros";
 				$res = mysqli_query($linkbd,$sqlr);
 				while ($row = mysqli_fetch_row($res)) {
 					$_POST['cuentacaja'] = $row[0];
@@ -251,11 +253,11 @@
 											</td>
 											<td style="width:5%;"  class="saludo1">Fecha:</td>
 											<td  style="width:10%;">
-												<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY"  value="<?php echo $_POST['fecha']; ?>" style="width:100%;" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onChange=""> 
+												<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY"  value="<?php echo $_POST['fecha']; ?>" style="width:100%;" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onchange="cambiovigencia()"> 
 											</td>
 											<td style="width:5%;" class="saludo1">Vigencia:</td>
 											<td style="width:10%;">
-												<input type="text" id="vigencia" name="vigencia"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width:100%;" value="<?php echo $_POST['vigencia']?>" onClick="document.getElementById('tipocta').focus();document.getElementById('tipocta').select();" readonly>
+												<input type="text" id="vigencia" name="vigencia"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width:100%;" value="<?php echo $_POST['vigencia']?>" onClick="document.getElementById('tipocta').focus();document.getElementById('tipocta').select();"  readonly>
 											</td>
 											<td style="width:10%;" class="saludo1">Causacion Contable:</td>
 											<td style="width:10%;">
@@ -680,7 +682,7 @@
 						if($_POST['causacion']=='2') {
 							$_POST['concepto'] = "ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE - ".$_POST['concepto'];
 						}
-						$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,36,'$fechaf','".strtoupper($_POST['concepto'])."',0,$_POST[totalc],$_POST[totalc],0,'1')";
+						$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,41,'$fechaf','".strtoupper($_POST['concepto'])."',0,$_POST[totalc],$_POST[totalc],0,'1')";
 						mysqli_query($linkbd,$sqlr);
 						
 						$idcomp=mysqli_insert_id($linkbd);
@@ -701,7 +703,7 @@
 										$valorcred = $_POST['dvalores'][$x];
 										$valordeb = 0;
 									}
-									$sqlv="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('36 $consec','".$row1[4]."','".$_POST['tercero']."','".$row1[5]."','Causacion ".strtoupper($_POST['dncoding'][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST['vigencia']."')";
+									$sqlv="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('41 $consec','".$row1[4]."','".$_POST['tercero']."','".$row1[5]."','Causacion ".strtoupper($_POST['dncoding'][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST['vigencia']."')";
 									mysqli_query($linkbd,$sqlv);
 								}
 								//IVA
@@ -710,17 +712,17 @@
 								$rowiva = mysqli_fetch_row($resiva);
 								$valporiva = $rowiva[0];
 								$valtotaliva = floatval($_POST['dvalores'][$x]) * (floatval($valporiva) / 100);
+								if($valtotaliva > 0){
+									$sql2 = "SELECT  * FROM conceptoscontables_det WHERE credito = 'S' AND modulo = '4' AND tipo = 'IV' AND fechainicial < '$fechaf' AND cc = '".$_POST['dncc'][$x]."' AND codigo = '".$_POST['dconciva'][$x]."'AND cuenta != '' ORDER BY fechainicial asc";
+									$res2 = mysqli_query($linkbd,$sql2);
+									$row2 = mysqli_fetch_row($res2);
 
-								$sql2 = "SELECT  * FROM conceptoscontables_det WHERE credito = 'S' AND modulo = '4' AND tipo = 'IV' AND fechainicial < '$fechaf' AND cc = '".$_POST['dncc'][$x]."' AND codigo = '".$_POST['dconciva'][$x]."'AND cuenta != '' ORDER BY fechainicial asc";
-								$res2 = mysqli_query($linkbd,$sql2);
-								$row2 = mysqli_fetch_row($res2);
+									$sqlv="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('41 $consec','".$row2[4]."','".$_POST['tercero']."','".$row2[5]."','IVA ".$_POST['dconciva'][$x]." ".strtoupper($_POST['dncoding'][$x])."','',0,$valtotaliva,'1','".$_POST['vigencia']."')";
+									mysqli_query($linkbd,$sqlv);
 
-								$sqlv="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('36 $consec','".$row2[4]."','".$_POST['tercero']."','".$row2[5]."','IVA ".$_POST['dconciva'][$x]." ".strtoupper($_POST['dncoding'][$x])."','',0,$valtotaliva,'1','".$_POST['vigencia']."')";
-								mysqli_query($linkbd,$sqlv);
-
-								$sqlv="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('36 $consec','$cuentaiva','".$_POST['tercero']."','".$row2[5]."','IVA ".$_POST['dconciva'][$x]." ".strtoupper($_POST['dncoding'][$x])."','',$valtotaliva,0,'1','".$_POST['vigencia']."')";
-								mysqli_query($linkbd,$sqlv);
-
+									$sqlv="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('41 $consec','$cuentaiva','".$_POST['tercero']."','".$row2[5]."','IVA ".$_POST['dconciva'][$x]." ".strtoupper($_POST['dncoding'][$x])."','',$valtotaliva,0,'1','".$_POST['vigencia']."')";
+									mysqli_query($linkbd,$sqlv);
+								}
 								//Retenciones
 								for($xy=0;$xy<count($_POST['ddescuentos']);$xy++){
 									$codrete = substr($_POST['dndescuentos'][$xy], 0, 2);
@@ -728,16 +730,16 @@
 									$res3 = mysqli_query($linkbd,$sql3);
 									$row3 = mysqli_fetch_row($res3);
 
-									$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('36 $consec','".$row3[4]."','".$_POST['tercero']."','".$row3[5]."','Retención $codrete ".strtoupper($_POST['dncoding'][$x])."','',".$_POST['ddesvalores'][$xy].",0,'1','".$_POST['vigencia']."')";
+									$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('41 $consec','".$row3[4]."','".$_POST['tercero']."','".$row3[5]."','Retención $codrete ".strtoupper($_POST['dncoding'][$x])."','',".$_POST['ddesvalores'][$xy].",0,'1','".$_POST['vigencia']."')";
 									mysqli_query($linkbd,$sqlr);
 
-									$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('36 $consec','$cuentaiva','".$_POST['tercero']."','".$row3[5]."','Retención $codrete ".strtoupper($_POST['dncoding'][$x])."','',0,".$_POST['ddesvalores'][$xy].",'1','".$_POST['vigencia']."')";
+									$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('41 $consec','$cuentaiva','".$_POST['tercero']."','".$row3[5]."','Retención $codrete ".strtoupper($_POST['dncoding'][$x])."','',0,".$_POST['ddesvalores'][$xy].",'1','".$_POST['vigencia']."')";
 									mysqli_query($linkbd,$sqlr);
 								}
 							}	
 						}
 						//************ insercion de cabecera recaudos ************
-						$sqlr="insert into tesobienesservicios (id_recaudo,id_comp,fecha,vigencia,tercero,valortotal,concepto,estado,cc) values($consec,$consec,'$fechaf',".$vigusu.",'$_POST[tercero]','$_POST[totalc]','".strtoupper($_POST['concepto'])."','S','".$_POST['cc']."')";	  
+						$sqlr="insert into tesobienesservicios (id_recaudo,id_comp,fecha,vigencia,tercero,valortotal,concepto,estado,cc) values($consec,$consec,'$fechaf',".$_POST['vigencia'].",'$_POST[tercero]','$_POST[totalc]','".strtoupper($_POST['concepto'])."','S','".$_POST['cc']."')";	  
 						mysqli_query($linkbd,$sqlr);
 						//$idrec=mysqli_insert_id($linkbd); 
 						//************** insercion de consignaciones **************
