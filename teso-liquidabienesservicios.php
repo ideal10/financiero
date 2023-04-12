@@ -18,10 +18,12 @@
 		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
-		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
-		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet"/>
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
@@ -39,7 +41,14 @@
 					document.form2.agregadet.value=1;
 					document.form2.submit();
 				}else {
-					alert("Falta informacion para poder Agregar");
+					Swal.fire({
+						icon: 'error',
+						title: 'Error!',
+						text: 'Falta informacion para poder Agregar',
+						confirmButtonText: 'Continuar',
+						confirmButtonColor: '#FF121A',
+						timer: 2500
+					});
 				}
 			}
 			function agregardetalled(){
@@ -48,40 +57,116 @@
 					document.form2.calculaRetencion.value = 1;
 					document.form2.submit();
 				}else {
-					alert("Falta informacion para poder Agregar");
+					Swal.fire({
+						icon: 'error',
+						title: 'Error!',
+						text: 'Falta informacion para poder Agregar',
+						confirmButtonText: 'Continuar',
+						confirmButtonColor: '#FF121A',
+						timer: 2500
+					});
 				}
 			}
 			function eliminar(variable){
+				Swal.fire({
+					icon: 'question',
+					title: '¿Esta Seguro de Eliminar?',
+					showDenyButton: true,
+					confirmButtonText: 'Guardar',
+					confirmButtonColor: '#01CC42',
+					denyButtonText: 'Cancelar',
+					denyButtonColor: '#FF121A',
+				}).then(
+					(result) => {
+						if (result.isConfirmed){
+							document.form2.elimina.value = variable;
+							vvend = document.getElementById('elimina');
+							vvend.value = variable;
+							document.form2.submit();
+						}else if (result.isDenied){
+							Swal.fire({
+								icon: 'info',
+								title: 'No se elimino',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
+						}
+					}
+				)
 				if (confirm("Esta Seguro de Eliminar")) {
-					document.form2.elimina.value=variable;
-					vvend=document.getElementById('elimina');
-					vvend.value=variable;
-					document.form2.submit();
+					
 				}
 			}
 			function eliminard(variable){
-				if (confirm("Esta Seguro de Eliminar")){
-					document.form2.eliminad.value=variable;
-					document.form2.calculaRetencion.value = 1;
-					vvend=document.getElementById('eliminad');
-					vvend.value=variable;
-					document.form2.submit();
-				}
+				Swal.fire({
+					icon: 'question',
+					title: '¿Esta Seguro de Eliminar?',
+					showDenyButton: true,
+					confirmButtonText: 'Guardar',
+					confirmButtonColor: '#01CC42',
+					denyButtonText: 'Cancelar',
+					denyButtonColor: '#FF121A',
+				}).then(
+					(result) => {
+						if (result.isConfirmed){
+							document.form2.eliminad.value = variable;
+							document.form2.calculaRetencion.value = 1;
+							vvend = document.getElementById('eliminad');
+							vvend.value = variable;
+							document.form2.submit();
+						}else if (result.isDenied){
+							Swal.fire({
+								icon: 'info',
+								title: 'No se elimino',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
+						}
+					}
+				)
 			}
 			function guardar() {
 				ingresos2=document.getElementsByName('dcoding[]');
-				if (document.form2.fecha.value!='' && ingresos2.length>0) {
-					if (confirm("Esta Seguro de Guardar")) {
-						document.form2.oculto.value=2;
-						document.form2.submit();
-					}
+				if (document.form2.fecha.value != '' && ingresos2.length > 0) {
+					Swal.fire({
+						icon: 'question',
+						title: '¿Esta seguro guardar?',
+						showDenyButton: true,
+						confirmButtonText: 'Guardar',
+						confirmButtonColor: '#01CC42',
+						denyButtonText: 'Cancelar',
+						denyButtonColor: '#FF121A',
+					}).then(
+						(result) => {
+							if (result.isConfirmed){
+								document.form2.oculto.value = 2;
+								document.form2.submit();
+							}else if (result.isDenied){
+								Swal.fire({
+									icon: 'info',
+									title: 'No se guardo',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 2500
+								});
+							}
+						}
+					)
 				}else {
-					alert('Faltan datos para completar el registro');
+					Swal.fire({
+						icon: 'error',
+						title: 'Error!',
+						text: 'Faltan datos para completar el registro',
+						confirmButtonText: 'Continuar',
+						confirmButtonColor: '#FF121A',
+						timer: 2500
+					});
 					document.form2.fecha.focus();
 					document.form2.fecha.select();
 				}
 			}
-			
 			function pdf() {
 				//document.form2.action="teso-pdfrecaudos.php";
 				document.form2.target="_BLANK";
@@ -124,11 +209,25 @@
 						if (codigo != ""){
 							document.getElementById('ventana2').src="bienesserviciosfuentes-ventana.php?codigo="+codigo;
 						}else{
-							alert("Seleccione primero el código de ingreso");
+							Swal.fire({
+								icon: 'error',
+								title: 'Error!',
+								text: 'Seleccione primero el código de ingreso',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
 						}
 					}
 				}else{
-					alert("Seleccione primero el código de ingreso");
+					Swal.fire({
+						icon: 'error',
+						title: 'Error!',
+						text: 'Seleccione primero el código de ingreso',
+						confirmButtonText: 'Continuar',
+						confirmButtonColor: '#FF121A',
+						timer: 2500
+					});
 				}
 			}
 			function cambiovigencia(){
@@ -206,8 +305,7 @@
 					$nresul=buscatercero($_POST['tercero']);
 					if($nresul!='') {
 						$_POST['ntercero']=$nresul;
-					}
-					else{
+					}else{
 						$_POST['ntercero']="";
 					}
 				}
@@ -228,7 +326,14 @@
 						echo"
 						<script>
 							document.getElementById('valfocus').value='2';
-							despliegamodalm('visible','2','Codigo Ingresos Incorrecto');
+							Swal.fire({
+								icon: 'error',
+								title: 'Error!',
+								text: 'Codigo Ingresos Incorrecto',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
 						</script>";
 					}
 				}	 
@@ -355,7 +460,14 @@
 									$_POST['ntercero']="";
 									echo"
 									<script>
-										alert('Tercero Incorrecto o no Existe')				   		  	
+										Swal.fire({
+											icon: 'error',
+											title: 'Error!',
+											text: 'Tercero Incorrecto o no Existe',
+											confirmButtonText: 'Continuar',
+											confirmButtonColor: '#FF121A',
+											timer: 2500
+										});
 										document.form2.tercero.focus();	
 									</script>";
 								}
@@ -751,25 +863,18 @@
 								echo "<pre>";
 								echo "</pre></center></td></tr></table>";
 							}else{
-								echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
-								/*echo"
+								echo "
 								<script>
-									document.form2.numero.value='';
-									document.form2.valor.value=0;
-								</script>";*/
+									Swal.fire({
+										icon: 'success',
+										title: 'Se ha almacenado el Recaudo con Exito',
+										confirmButtonText: 'Continuar',
+										confirmButtonColor: '#FF121A',
+										timer: 3000
+									})
+								</script>";
 							}
 						}
-						?>
-							<script >
-								/*pdf();
-								function recarga() 
-								{
-								var pagina="teso-sinrecaudos.php";
-								location.href=pagina;
-								} 
-								setTimeout ("recarga()", 1500);*/
-							</script>
-						<?php
 						for($x=0;$x<count($_POST['ddescuentos']);$x++){
 							$sqlr="INSERT INTO tesobienesservicios_rete_man_aut (id_orden,id_retencion,automatico) values ($consec,'".$_POST['ddescuentos'][$x]."','".$_POST['dmanual'][$x]."')";
 							mysqli_query($linkbd, $sqlr);
@@ -778,7 +883,17 @@
 							mysqli_query($linkbd, $sqlr);
 						}	
 					}else{
-						echo "<div class='inicio'><img src='imagenes\alert.png'> No Tiene los Permisos para Modificar este Documento</div>";
+						echo "
+						<script>
+							Swal.fire({
+								icon: 'error',
+								title: 'Error!',
+								text: 'No Tiene los Permisos para Modificar este Documento',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
+						</script>";
 					} 
 				}
 			?>	
