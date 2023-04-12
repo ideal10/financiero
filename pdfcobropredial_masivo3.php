@@ -105,6 +105,8 @@ class PDF extends FPDF
 
 //Creación del objeto de la clase heredada
 //$pdf=new PDF('P','mm',array(210,140));
+$linkbd = conectar_v7();
+$linkbd -> set_charset("utf8");
 $pdf=new PDF('P','mm','Legal'); 
 
 $dvigencias=array();

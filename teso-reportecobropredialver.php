@@ -195,6 +195,14 @@
 				document.form2.submit(); 
 				document.form2.action="";
 				document.form2.target="";
+			}
+			function pdf5()
+			{
+				document.form2.action="pdfcobropredial_masivo5.php";
+				document.form2.target="_BLANK";
+				document.form2.submit(); 
+				document.form2.action="";
+				document.form2.target="";
 			}	
 			function generapdf()
 			{
@@ -249,6 +257,7 @@
 					<a href="#" onClick="pdf2()" class="mgbt"> <img src="imagenes/print111.png"  alt="Buscar2" title="Uribe"/></a>
 					<a href="#" onClick="pdf3()" class="mgbt"> <img src="imagenes/print.png"  alt="Buscar2" title="Pto Rico"/></a>
 					<a href="#" onClick="pdf4()" class="mgbt"> <img src="imagenes/print2.png"  alt="Buscar2" title="Castillo"/></a>
+					<a href="#" onClick="pdf5()" class="mgbt"> <img src="imagenes/print111.png"  alt="Buscar2" title="Mapiripan"/></a>
 					<a><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='teso-buscareportecobropredial.php'" class="mgbt"/></a>
 				</td>
 			</tr>
