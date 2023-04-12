@@ -182,6 +182,10 @@
                         $ntr += mysqli_num_rows($respSinIdentificar);
 
 
+                        $namearch="archivos/".$_SESSION['usuario']."-reportecontribuyente.csv";
+                        $Descriptor1 = fopen($namearch,"w+"); 
+                        fputs($Descriptor1,"ITEM;NUM. COMPROBANTE;COMPROBANTE;FECHA;VALOR;ESTADO\r\n");
+
                         echo "<table class='inicio' align='center' ><tr><td colspan='9' class='titulos'>.: Resultados Busqueda:</td></tr><tr><td colspan='9' class='saludo3'>Pagos Encontrados: $ntr</td></tr>
                         <tr>
                             <td class='titulos2'>item</td>
@@ -229,6 +233,7 @@
 							$aux=$iter;
 							$iter=$iter2;
 							$iter2=$aux;
+                            fputs($Descriptor1,$cont.";".$row[0].";"."RECIBOS DE CAJA".";".$row[1].";".number_format($row[3],$_SESSION["ndecimales"],$_SESSION["spdecimal"],$_SESSION["spmillares"]).";".$row[2]."\r\n");	
                         }
 
                         while ($row =mysqli_fetch_row($respIngresoInterno)) 
@@ -264,6 +269,8 @@
 							$aux=$iter;
 							$iter=$iter2;
 							$iter2=$aux;
+
+                            fputs($Descriptor1,$cont.";".$row[0].";"."INGRESOS INTERNOS".";".$row[1].";".number_format($row[3],$_SESSION["ndecimales"],$_SESSION["spdecimal"],$_SESSION["spmillares"]).";".$row[2]."\r\n");	
                         }
 
                         while ($row =mysqli_fetch_row($respRecaudoTransferencia)) 
@@ -299,6 +306,8 @@
 							$aux=$iter;
 							$iter=$iter2;
 							$iter2=$aux;
+
+                            fputs($Descriptor1,$cont.";".$row[0].";"."RECAUDO TRANSFERENCIA".";".$row[1].";".number_format($row[3],$_SESSION["ndecimales"],$_SESSION["spdecimal"],$_SESSION["spmillares"]).";".$row[2]."\r\n");	
                         }
                         while ($row =mysqli_fetch_row($respSinIdentificar)) 
                         {
@@ -333,6 +342,8 @@
 							$aux=$iter;
 							$iter=$iter2;
 							$iter2=$aux;
+
+                            fputs($Descriptor1,$cont.";".$row[0].";"."RECAUDO TRANSFERENCIA".";".$row[1].";".number_format($row[3],$_SESSION["ndecimales"],$_SESSION["spdecimal"],$_SESSION["spmillares"]).";".$row[2]."\r\n");	
                         }
                         echo"<tr class='$iter'>
 									<td colspan='3'>
