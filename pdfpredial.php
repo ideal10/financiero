@@ -138,7 +138,7 @@
 	$res=mysqli_query($linkbd,$sqlr);
 	$row=mysqli_fetch_row($res);
 
-	$fecdi=explode('/', $_POST['fecha']);
+	$fecdi=explode('/', $fecha);
 	//$cod01="7709998803862";	//codigo GS1 Asignado
 	$cod01=$row[0];//codigo GS1 Asignado
 	$cod02="01"; //codigo tipo recaudo
