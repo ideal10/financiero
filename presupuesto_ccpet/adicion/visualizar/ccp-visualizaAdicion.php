@@ -119,6 +119,16 @@
             array_push($datos, $fuente); //fuente
             array_push($datos, $valorIngreso); //dinero de ingresos
             array_push($datos, $valorGasto); //dinero de gastos
+            
+            array_push($datos, $rowAdiciones[7]); //codigo Cuenta
+            array_push($datos, $rowIng[0]); //nombre Cuenta
+            array_push($datos, $rowAdiciones[5]); //codigo Proyecto
+            array_push($datos, $rowProyecto[0]); //nombre Proyecto
+            array_push($datos, $rowAdiciones[6]); //codigo Programatico
+            array_push($datos, $rowAdiciones[8]); //codigo fuente
+            array_push($datos, $rowAdiciones[2]); //codigo sec presupuestal
+            array_push($datos, $rowAdiciones[4]); //codigo vigencia del gasto
+            
             array_push($detalles, $datos);
         }
 
