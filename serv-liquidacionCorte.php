@@ -943,6 +943,7 @@
 
 										if($deuda > 0)
 										{
+											$deuda                = round($deuda, 2);
 											$id_cliente[] 		  = $rowCliente[0];
 											$numero_facturacion[] = $contFacturacion;
 											$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
@@ -977,8 +978,9 @@
 
 											$valorInteres = $deuda * $interes;
 
-											if($valorInteres != '')
+											if($valorInteres > 0)
 											{
+												$valorInteres         = round($valorInteres, 2);
 												$id_cliente[] 		  = $rowCliente[0];
 												$numero_facturacion[] = $contFacturacion;
 												$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
