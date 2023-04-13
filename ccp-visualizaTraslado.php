@@ -178,6 +178,15 @@
 										<input type='hidden' name='fuente[]' v-model="det[8]">
 										<input type='hidden' name='valorIngreso[]' v-model="det[9]">
 										<input type='hidden' name='valorGasto[]' v-model="det[10]">
+
+										<input type='hidden' name='codigoCuenta[]' v-model="det[11]">
+										<input type='hidden' name='nombreCuenta[]' v-model="det[12]">
+										<input type='hidden' name='codigoProyecto[]' v-model="det[13]">
+										<input type='hidden' name='nombreProyecto[]' v-model="det[14]">
+										<input type='hidden' name='codigoProgramatico[]' v-model="det[15]">
+										<input type='hidden' name='codigoFuente[]' v-model="det[16]">
+										<input type='hidden' name='codigoSec[]' v-model="det[17]">
+										<input type='hidden' name='codigoVig[]' v-model="det[18]">	
                                     </tr>
                                 </tbody>
                             </table>

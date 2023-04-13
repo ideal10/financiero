@@ -96,7 +96,7 @@
 		->setCellValueExplicit ("L$i", $codigoProyecto, PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("M$i", $nombreProyecto, PHPExcel_Cell_DataType :: TYPE_STRING);
 
-        $objPHPExcel->getActiveSheet()->getStyle("A$i:K$i")->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle("A$i:M$i")->applyFromArray($borders);
 
         $i++;
 	}
