@@ -62,7 +62,7 @@
         ->setCellValue('I2', 'Fuente')
         ->setCellValue('J2', 'Valor ingresos')
         ->setCellValue('K2', 'Valor gastos')
-		->setCellValue('L2', 'Codigo Presupuetal')
+		->setCellValue('L2', 'Codigo Presupuestal')
 		->setCellValue('M2', 'Nombre Presupuestal');     
 
 	$i=3;
@@ -115,7 +115,7 @@
     $objPHPExcel->getActiveSheet()->getColumnDimension('J')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('K')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->getColumnDimension('L')->setAutoSize(true);
-	$objPHPExcel->getActiveSheet()->getColumnDimension('M')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('M')->setWidth('20');
 
 	$objPHPExcel->getActiveSheet()->setTitle('CCP');
 	//header('Content-Type: application/vnd.ms-excel');
