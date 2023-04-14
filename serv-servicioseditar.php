@@ -307,7 +307,7 @@
 				}
 			?>
 			
-			<table class="inicio ancho">
+			<table class="inicio">
 				<tr>
 					<td class="titulos" colspan="7">.: Crear Servicios</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
@@ -393,8 +393,8 @@
 					</td>
 				</tr>
 			</table>
-			<br>
-			<table class="inicio ancho">
+			
+			<table class="inicio">
 				<tr style="text-align: center;">
 					<td class="titulos" colspan="2">.: Conceptos Contables Urbano</td>
 					<td class="titulos" colspan="2">.: Conceptos Contables Rural</td>
@@ -631,7 +631,7 @@
 				</tr>
 			</table>
 
-			<table class="inicio ancho">
+			<table class="inicio">
 				<tr style="text-align: center;">
 					<td class="titulos" colspan="4">.: Concepto Interes Mora</td>
 				</tr>
@@ -661,7 +661,7 @@
 				</tr>
 			</table>
 
-			<table class="inicio ancho">
+			<table class="inicio">
 				<tr style="text-align: center;">
 					<td class="titulos" colspan="4">.: Presupuesto</td>
 				</tr>

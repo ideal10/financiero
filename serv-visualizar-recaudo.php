@@ -88,7 +88,13 @@
                     $_POST['valorFactura'] = $rowRecaudo['valor_pago'];
                     $_POST['concepto'] = $rowRecaudo['concepto'];
                     $_POST['modoRecaudo'] = $rowRecaudo['medio_pago'];
-                    $_POST['cuentaRecaudo'] = $rowRecaudo['numero_cuenta'];
+
+                    $sqlBancos = "SELECT ncuentaban FROM tesobancosctas WHERE cuenta = '$rowRecaudo[numero_cuenta]'";
+                    echo $sqlBancos;
+                    $rowBancos = mysqli_fetch_row(mysqli_query($linkbd, $sqlBancos));
+
+                    $_POST['cuentaRecaudo'] = $rowBancos[0];
+
                     $_POST['estado'] = $rowRecaudo['estado'];
                     $_POST['letras'] = convertirdecimal($_POST['valorFactura'],'.');
 
@@ -185,6 +191,11 @@
                                 <input  type="text" name="modoRecaudo" id="modoRecaudo" value="<?php echo @ $_POST['modoRecaudo'];?>" style="width:100%;height:30px;text-align:center;text-transform:uppercase;" readonly/>
                             </td>
 
+                            <td class="tamano01">Nombre cuenta:</td>
+                            <td>
+                                <input  type="text" name="cuentaBanco" id="cuentaBanco" value="<?php echo @ $_POST['cuentaBanco'];?>" style="width:100%;height:30px;text-align:center;" readonly/>
+                            </td>
+
                             <td class="tamano01">Número de cuenta:</td>
                             <td>
                                 <input  type="text" name="cuentaRecaudo" id="cuentaRecaudo" value="<?php echo @ $_POST['cuentaRecaudo'];?>" style="width:100%;height:30px;text-align:center;" readonly/>
@@ -198,7 +209,7 @@
             <input type="hidden" name="bc" id="bc" value="1"/>
             <input type="hidden" name="estado" id="estado" value="<?php echo $_POST['estado'] ?>"/>
             <input type="hidden" name="letras" id="letras" value="<?php echo $_POST['letras'] ?>"/>
-            <input type="hidden" name="cuentaBanco" id="cuentaBanco" value="<?php echo $_POST['cuentaBanco'] ?>"/>
+            <!-- <input type="hidden" name="cuentaBanco" id="cuentaBanco" value="<?php echo $_POST['cuentaBanco'] ?>"/> -->
             <input type="hidden" name="descripcion" id="descripcion" value="<?php echo $_POST['descripcion'] ?>"/>
 
 			<?php 
