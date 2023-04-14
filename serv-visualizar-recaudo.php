@@ -90,7 +90,6 @@
                     $_POST['modoRecaudo'] = $rowRecaudo['medio_pago'];
 
                     $sqlBancos = "SELECT ncuentaban FROM tesobancosctas WHERE cuenta = '$rowRecaudo[numero_cuenta]'";
-                    echo $sqlBancos;
                     $rowBancos = mysqli_fetch_row(mysqli_query($linkbd, $sqlBancos));
 
                     $_POST['cuentaRecaudo'] = $rowBancos[0];
