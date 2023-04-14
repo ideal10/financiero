@@ -1,23 +1,26 @@
-<?php //V 1003 29/12/16 No colocaba estado 2 a los detalles de la reversion.?> 
 <?php
-	error_reporting(0);
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
 	require "comun.inc";
 	require "funciones.inc";
 	require "conversor.php";
 	require "validaciones.inc";
+
+	$linkbd_V7 = conectar_v7();
+	$linkbd_V7 -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_bd();	
-	$linkbd_v7=conectar_v7();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE > 
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css" rel="stylesheet" type="text/css" />
@@ -377,7 +380,6 @@
 				document.form2.target="";
 			}
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -400,38 +402,38 @@
 			</tr>
 		</table>
 		<?php
-			$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
+			$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 			//*********** cuenta origen va al credito y la destino al debito
-			if(!$_POST[oculto])
+			if(!$_POST['oculto'])
 			{
-				$_POST[vigencia]=$vigusu;
-				$_POST[valauto]=Array();
-				$_POST[salauto]=Array();
-				$_POST[agrega]=Array();
-				$_POST[selectipo]="rp";
+				$_POST['vigencia']=$vigusu;
+				$_POST['valauto']=Array();
+				$_POST['salauto']=Array();
+				$_POST['agrega']=Array();
+				$_POST['selectipo']="rp";
 				$sqlr="select *from cuentapagar where estado='S' ";
-				$res=mysql_query($sqlr,$linkbd);
-				while ($row =mysql_fetch_row($res)){$_POST[cuentapagar]=$row[1];}
-				$_POST[pvigant]=0;
+				$res=mysqli_query($linkbd, $sqlr);
+				while ($row =mysqli_fetch_row($res)){$_POST['cuentapagar']=$row[1];}
+				$_POST['pvigant']=0;
 				$check1="checked";
  		 		$fec=date("d/m/Y");
-		 		$_POST[fecha]=$fec; 		 		  			 
-		 		$_POST[vigencia]=$vigusu; 		
+		 		$_POST['fecha']=$fec; 		 		  			 
+		 		$_POST['vigencia']=$vigusu; 		
 		 		$sqlr="select max(numerotipo) from comprobante_cab where tipo_comp='11' ";
-				$res=mysql_query($sqlr,$linkbd);
+				$res=mysqli_query($linkbd, $sqlr);
 				$consec=0;
-				while($r=mysql_fetch_row($res)){$consec=$r[0];}
+				while($r=mysqli_fetch_row($res)){$consec=$r[0];}
 	 			$consec+=1;
-	 			$_POST[idcomp]=$consec;	
+	 			$_POST['idcomp']=$consec;	
 				$sqlr="select max(id_orden) from tesoordenpago";
-				$res=mysql_query($sqlr,$linkbd);
+				$res=mysqli_query($sqlr,$linkbd);
 				$consec=0;
-				while($r=mysql_fetch_row($res)){$consec=$r[0];}
+				while($r=mysqli_fetch_row($res)){$consec=$r[0];}
 	 			$consec+=1;
-	 			$_POST[idcomp]=$consec;
-				if($_POST[cxpo]!=1)$_POST[tipomovimiento]='201';
+	 			$_POST['idcomp']=$consec;
+				if($_POST['cxpo']!=1)$_POST['tipomovimiento']='201';
 			}
-			switch($_POST[tabgroup1])
+			switch($_POST['tabgroup1'])
 			{
 				case 1:	$check1='checked';break;
 				case 2: $check2='checked';break;
@@ -440,10 +442,10 @@
 				case 5: $check5='checked';break;
 				case 6: $check6='checked';break;
 			}
-			if($_POST[anticipo]=='S'){
+			if($_POST['anticipo']=='S'){
 				$chkant=' checked ';
 				//$_POST[reado]='readonly';
-				}
+			}
 			
 		?>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -454,10 +456,10 @@
         </div>
  		<form name="form2" method="post" action=""> 
  		<?php
- 			$sesion=$_SESSION[cedulausu];
+ 			$sesion=$_SESSION['cedulausu'];
  			$sqlr="Select dominios.valor_final from usuarios,dominios where usuarios.cc_usu=$sesion and dominios.NOMBRE_DOMINIO='PERMISO_MODIFICA_DOC' and dominios.valor_inicial=usuarios.cc_usu ";
-				$resp = mysql_query($sqlr,$linkbd);
-				$fechaBloqueo=mysql_fetch_row($resp);
+				$resp = mysqli_query($linkbd, $sqlr);
+				$fechaBloqueo=mysqli_fetch_row($resp);
 				echo "<input type='hidden' name='fechabloq' id='fechabloq' value='".$fechaBloqueo[0]."' />";
  		?>
 			<table class="inicio">

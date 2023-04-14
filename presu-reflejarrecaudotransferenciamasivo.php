@@ -152,8 +152,8 @@
                 <tr>
                     <td class="titulos" colspan="9">:: Buscar .: Recaudo transferencia </td>
                     <td class="cerrar" style='width:7%' onClick="location.href='cont-principal.php'">Cerrar</td>
-                    <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto]; ?>">
-                    <input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST[iddeshff];?>">	 
+                    <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto']; ?>">
+                    <input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST['iddeshff'];?>">	 
                 </tr>                       
                 <tr>
                     <td  class="saludo1" >Fecha Inicial: </td>
@@ -307,7 +307,7 @@
 					while($rowRecaudoDet = mysqli_fetch_row($resRecaudoDet))
 					{
 						//***** BUSQUEDA INGRESO ********
-						$sqlri="SELECT * from tesoingresos_det where codigo='".$rowRecaudoDet[0]."' and vigencia='".$_POST['vigenciaComp'][$n]."'";
+						$sqlri="SELECT * FROM tesoingresos_det WHERE codigo='".$rowRecaudoDet[0]."' and vigencia=SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo='".$rowRecaudoDet[0]."' ";
 						if(!$resi=mysqli_query($linkbd, $sqlri))
 						{
 							$recibosfallidos.=($_POST['recaudocc'][$n])." ";	
