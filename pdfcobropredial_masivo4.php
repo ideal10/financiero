@@ -240,6 +240,13 @@
 			$direccion="";
 			$tercero="";
 			$ntercero="";
+			if(strlen($dcodcatas[$v]) == 15){
+				$sqlr_cod = "SELECT cod_nuevo FROM tesopredioscodcatastralnuevo WHERE cod_viejo = '".$dcodcatas[$v]."'";
+				$res_cod=mysqli_query($linkbd,$sqlr_cod);
+				$row_cod=mysqli_fetch_row($res_cod);
+				$dcodcatas[$v] = $row_cod[0];
+				/* $sqlr="select *from tesopredios where cedulacatastral='".$_POST['codcat']."' AND ord = '001'"; */
+			}
 			$sqlr2="select tl.fecha, tp.* from tesopredios AS tp, tesocobroreporte AS tl where tp.cedulacatastral='".$dcodcatas[$v]."' and tp.cedulacatastral=tl.codcatastral and tp.estado='S' $crit3 ";
 			$res2=mysqli_query($linkbd, $sqlr2);
 			while($row2=mysqli_fetch_row($res2))
