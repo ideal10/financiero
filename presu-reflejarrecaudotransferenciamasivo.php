@@ -307,7 +307,7 @@
 					while($rowRecaudoDet = mysqli_fetch_row($resRecaudoDet))
 					{
 						//***** BUSQUEDA INGRESO ********
-						$sqlri="SELECT * FROM tesoingresos_det WHERE codigo='".$rowRecaudoDet[0]."' and vigencia=SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo='".$rowRecaudoDet[0]."' ";
+						$sqlri="SELECT * FROM tesoingresos_det WHERE codigo='".$rowRecaudoDet[0]."' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo='".$rowRecaudoDet[0]."') ";
 						if(!$resi=mysqli_query($linkbd, $sqlri))
 						{
 							$recibosfallidos.=($_POST['recaudocc'][$n])." ";	
