@@ -82,7 +82,7 @@
                                 </label>
                             </td>
                             <td style = "width: 10%;">
-                                <input type="text" style = "width: 90%;" v-model="fechaIni" readonly>
+                                <input type="text" style = "width: 90%;" v-model="fechaIni" name="fechaIni" readonly>
                                 <input type="hidden" name="tipo_comp" v-model="tipo_comp">
                             </td>
                             <td class = "textoNewR" style = "width: 8%;">
@@ -91,7 +91,7 @@
                                 </label>
                             </td>
                             <td style = "width: 10%;">
-                                <input type="text" style = "width: 90%;" v-model="fechaFin" readonly>
+                                <input type="text" style = "width: 90%;" v-model="fechaFin" name="fechaFin" readonly>
                             </td>
                             <td class = "textoNewR" style = "width: 11%;">
                                 <label class="labelR">

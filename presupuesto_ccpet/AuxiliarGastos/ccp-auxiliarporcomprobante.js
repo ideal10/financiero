@@ -22,6 +22,7 @@ const app = Vue.createApp({
         cuenta_f: '',
         bpim_inv: '',
         programatico_inv: '',
+        nombreCuenta: '',
       }
     },
 

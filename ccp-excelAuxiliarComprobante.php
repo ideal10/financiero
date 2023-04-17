@@ -19,7 +19,7 @@
 		->setKeywords("CCP")
 		->setCategory("PRESUPUESTO CCP");
 	$objPHPExcel->getActiveSheet()->mergeCells('A1:L1');
-	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'Auxiliar por comprobante '.$_POST['tipo_comp']);
+	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'Auxiliar por comprobante '.$_POST['tipo_comp'] . " " . $_POST['fechaIni'] . " - " . $_POST['fechaFin']);
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
 	$objFont->setName('Courier New');
 	$objFont->setSize(15);

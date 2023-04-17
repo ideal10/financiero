@@ -48,19 +48,39 @@
 
         if($tipo_comprobante == 'disponibilidad'){
 
-            $slqrCdp = "SELECT TB1.consvigencia, TB1.fecha, TB1.objeto, TB1.tipo_mov, TB2.cuenta, TB2.productoservicio, TB2.valor FROM ccpetcdp AS TB1, ccpetcdp_detalle AS TB2 WHERE TB1.consvigencia = TB2.consvigencia AND TB1.vigencia = TB2.vigencia AND TB1.tipo_mov = TB2.tipo_mov AND TB1.vigencia = '$vigencia_fiscal' AND TB2.seccion_presupuestal LIKE '%$seccion_presupuestal%' AND TB2.medio_pago LIKE '%$medio_pago%' AND TB2.codigo_vigenciag LIKE '%$vigencia_gasto%' AND TB2.fuente = '$fuente_f' AND TB2.bpim = '$bpim_inv' AND TB2.indicador_producto = '$programatico_inv' AND TB2.cuenta LIKE '$cuenta_f%' $critFecha GROUP BY TB1.consvigencia, TB1.vigencia, TB1.tipo_mov";/* echo $slqrCdp."<br>"; */
+            $slqrCdp = "SELECT TB1.consvigencia, TB1.fecha, TB1.objeto, TB1.tipo_mov, TB2.cuenta, TB2.productoservicio, TB2.valor, LEFT(TB2.productoservicio, 1) FROM ccpetcdp AS TB1, ccpetcdp_detalle AS TB2 WHERE TB1.consvigencia = TB2.consvigencia AND TB1.vigencia = TB2.vigencia AND TB1.tipo_mov = TB2.tipo_mov AND TB1.vigencia = '$vigencia_fiscal' AND TB2.seccion_presupuestal LIKE '%$seccion_presupuestal%' AND TB2.medio_pago LIKE '%$medio_pago%' AND TB2.codigo_vigenciag LIKE '%$vigencia_gasto%' AND TB2.fuente = '$fuente_f' AND TB2.bpim = '$bpim_inv' AND TB2.indicador_producto = '$programatico_inv' AND TB2.cuenta LIKE '$cuenta_f%' $critFecha GROUP BY TB1.consvigencia, TB1.vigencia, TB1.tipo_mov";/* echo $slqrCdp."<br>"; */
             $resCdp = mysqli_query($linkbd, $slqrCdp);
             while($rowCdp = mysqli_fetch_row($resCdp)){
 
                 $detalles_cdp = [];
                 $valor = 0;
                 $valorRev = 0;
+
+                $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$rowCdp[4]'";
+                $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+
+                $nombreCuenta = $rowCdp[4] . " - " . $row[0];
+
+                if ($rowCdp[7] >= 5) {
+                    //servicios
+
+                    $sql = "SELECT titulo FROM ccpetservicios WHERE grupo = '$rowCdp[5]'";
+                    $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+                }
+                else {
+                    ///bienes transportables.
+                    $sql = "SELECT titulo FROM ccpetbienestransportables WHERE grupo = '$rowCdp[5]'";
+                    $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+                }
+
+                $cpc = $rowCdp[5] . " - " . $row[0];
+
                 array_push($detalles_cdp, $rowCdp[0]);
                 array_push($detalles_cdp, $rowCdp[1]);
                 array_push($detalles_cdp, $rowCdp[2]);
                 array_push($detalles_cdp, $rowCdp[3]);
-                array_push($detalles_cdp, $rowCdp[4]);
-                array_push($detalles_cdp, $rowCdp[5]);
+                array_push($detalles_cdp, $nombreCuenta);
+                array_push($detalles_cdp, $cpc);
 
                 if($rowCdp[3] == '201'){
                     $valor = $rowCdp[6];
@@ -127,11 +147,18 @@
                 $detalles_rp = [];
                 $valor = 0;
                 $valorRev = 0;
+
+                $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$rowRp[4]'";
+                $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+
+                $nombreCuenta = $rowRp[4] . " - " . $row[0];
+                
+
                 array_push($detalles_rp, $rowRp[0]);
                 array_push($detalles_rp, $rowRp[1]);
                 array_push($detalles_rp, $rowRp[2]);
                 array_push($detalles_rp, $rowRp[3]);
-                array_push($detalles_rp, $rowRp[4]);
+                array_push($detalles_rp, $nombreCuenta);
                 array_push($detalles_rp, $rowRp[5]);
 
                 if($rowRp[3] == '201'){
@@ -191,18 +218,38 @@
 
         if($tipo_comprobante == 'obligacion'){
 
-            $sqlrCxp = "SELECT TB1.id_orden, TB1.fecha, TB1.conceptorden, TB1.tipo_mov, TB2.cuentap, TB2.productoservicio, TB2.valor, TB1.id_rp FROM tesoordenpago AS TB1, tesoordenpago_det AS TB2 WHERE TB1.id_orden = TB2.id_orden AND TB1.tipo_mov = TB2.tipo_mov AND TB2.seccion_presupuestal LIKE '%$seccion_presupuestal%' AND TB2.medio_pago LIKE '%$medio_pago%' AND TB2.codigo_vigenciag LIKE '%$vigencia_gasto%' AND TB2.fuente = '$fuente_f' AND TB2.bpim = '$bpim_inv' AND TB2.indicador_producto = '$programatico_inv' AND TB2.cuentap LIKE '$cuenta_f%' $critFecha GROUP BY TB1.id_orden, TB1.tipo_mov";/* echo $slqrRp."\ln"; */
+            $sqlrCxp = "SELECT TB1.id_orden, TB1.fecha, TB1.conceptorden, TB1.tipo_mov, TB2.cuentap, TB2.productoservicio, TB2.valor, TB1.id_rp, LEFT(TB2.productoservicio, 1) FROM tesoordenpago AS TB1, tesoordenpago_det AS TB2 WHERE TB1.id_orden = TB2.id_orden AND TB1.tipo_mov = TB2.tipo_mov AND TB2.seccion_presupuestal LIKE '%$seccion_presupuestal%' AND TB2.medio_pago LIKE '%$medio_pago%' AND TB2.codigo_vigenciag LIKE '%$vigencia_gasto%' AND TB2.fuente = '$fuente_f' AND TB2.bpim = '$bpim_inv' AND TB2.indicador_producto = '$programatico_inv' AND TB2.cuentap LIKE '$cuenta_f%' $critFecha GROUP BY TB1.id_orden, TB1.tipo_mov";/* echo $slqrRp."\ln"; */
             $resCxp = mysqli_query($linkbd, $sqlrCxp);
             while($rowCxp = mysqli_fetch_row($resCxp)){
                 $detalles_cxp = [];
                 $valor = 0;
                 $valorRev = 0;
+
+                $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$rowCxp[4]'";
+                $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+
+                $nombreCuenta = $rowCxp[4] . " - " . $row[0];
+
+                if ($rowCxp[8] >= 5) {
+                    //servicios
+
+                    $sql = "SELECT titulo FROM ccpetservicios WHERE grupo = '$rowCxp[5]'";
+                    $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+                }
+                else {
+                    ///bienes transportables.
+                    $sql = "SELECT titulo FROM ccpetbienestransportables WHERE grupo = '$rowCxp[5]'";
+                    $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+                }
+
+                $cpc = $rowCxp[5] . " - " . $row[0];
+
                 array_push($detalles_cxp, $rowCxp[0]);
                 array_push($detalles_cxp, $rowCxp[1]);
                 array_push($detalles_cxp, $rowCxp[2]);
                 array_push($detalles_cxp, $rowCxp[3]);
-                array_push($detalles_cxp, $rowCxp[4]);
-                array_push($detalles_cxp, $rowCxp[5]);
+                array_push($detalles_cxp, $nombreCuenta);
+                array_push($detalles_cxp, $cpc);
 
                 if($rowCxp[3] == '201'){
                     $valor = $rowCxp[6];
@@ -302,18 +349,38 @@
 
         if($tipo_comprobante == 'egreso'){
 
-            $sqlrEgreso = "SELECT TB1.id_egreso, TB1.fecha, TB1.concepto, TB1.tipo_mov, TB2.cuentap, TB2.productoservicio, TB2.valor, TB3.id_rp, TB3.vigencia, TB1.id_orden FROM tesoegresos AS TB1, tesoordenpago_det AS TB2, tesoordenpago AS TB3 WHERE TB1.id_orden = TB3.id_orden AND TB3.id_orden = TB2.id_orden AND TB3.tipo_mov = TB2.tipo_mov AND TB2.seccion_presupuestal LIKE '%$seccion_presupuestal%' AND TB2.medio_pago LIKE '%$medio_pago%' AND TB2.codigo_vigenciag LIKE '%$vigencia_gasto%' AND TB2.fuente = '$fuente_f' AND TB2.bpim = '$bpim_inv' AND TB2.indicador_producto = '$programatico_inv' AND TB2.cuentap LIKE '$cuenta_f%' $critFecha GROUP BY TB1.id_egreso, TB1.tipo_mov";
+            $sqlrEgreso = "SELECT TB1.id_egreso, TB1.fecha, TB1.concepto, TB1.tipo_mov, TB2.cuentap, TB2.productoservicio, TB2.valor, TB3.id_rp, TB3.vigencia, TB1.id_orden, LEFT(TB2.productoservicio, 1) FROM tesoegresos AS TB1, tesoordenpago_det AS TB2, tesoordenpago AS TB3 WHERE TB1.id_orden = TB3.id_orden AND TB3.id_orden = TB2.id_orden AND TB3.tipo_mov = TB2.tipo_mov AND TB2.seccion_presupuestal LIKE '%$seccion_presupuestal%' AND TB2.medio_pago LIKE '%$medio_pago%' AND TB2.codigo_vigenciag LIKE '%$vigencia_gasto%' AND TB2.fuente = '$fuente_f' AND TB2.bpim = '$bpim_inv' AND TB2.indicador_producto = '$programatico_inv' AND TB2.cuentap LIKE '$cuenta_f%' $critFecha GROUP BY TB1.id_egreso, TB1.tipo_mov";
             $resEgreso = mysqli_query($linkbd, $sqlrEgreso);
             while($rowEgreso = mysqli_fetch_row($resEgreso)){
                 $detalles_egreso = [];
                 $valor = 0;
                 $valorRev = 0;
+
+                $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$rowEgreso[4]'";
+                $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+
+                $nombreCuenta = $rowEgreso[4] . " - " . $row[0];
+
+                if ($rowEgreso[10] >= 5) {
+                    //servicios
+
+                    $sql = "SELECT titulo FROM ccpetservicios WHERE grupo = '$rowEgreso[5]'";
+                    $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+                }
+                else {
+                    ///bienes transportables.
+                    $sql = "SELECT titulo FROM ccpetbienestransportables WHERE grupo = '$rowEgreso[5]'";
+                    $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+                }
+
+                $cpc = $rowEgreso[5] . " - " . $row[0];
+
                 array_push($detalles_egreso, $rowEgreso[0]);
                 array_push($detalles_egreso, $rowEgreso[1]);
                 array_push($detalles_egreso, $rowEgreso[2]);
                 array_push($detalles_egreso, $rowEgreso[3]);
-                array_push($detalles_egreso, $rowEgreso[4]);
-                array_push($detalles_egreso, $rowEgreso[5]);
+                array_push($detalles_egreso, $nombreCuenta);
+                array_push($detalles_egreso, $cpc);
 
                 if($rowEgreso[3] == '201'){
                     $valor = $rowEgreso[6];
