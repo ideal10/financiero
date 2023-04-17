@@ -2,7 +2,10 @@
 // V 1001 21/12/16 
 require('fpdf.php');
 require('comun.inc');
+require "funciones.inc";
 session_start();
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
    date_default_timezone_set("America/Bogota");
 //*****las variables con los contenidos***********
 //**********pdf*******
@@ -261,6 +264,22 @@ while($cont<(6-count($_POST['pvigencias'])))
 	 $pdf->Cell(144,4,'---','LB',1,'C');	 
 		   	$cont=$cont +1;
  }
+
+ 	preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'],$fecha);
+
+
+ 	$sqlr = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante='26' AND vigencia='$fecha[1]'";
+	$res = mysqli_query($linkbd,$sqlr);
+	while($row=mysqli_fetch_assoc($res))
+	{
+		
+		$sqlr1="SELECT cedulanit,(SELECT nombrecargo FROM planaccargos WHERE codcargo='".$row["id_cargo"]."') FROM planestructura_terceros WHERE codcargo='".$row["id_cargo"]."' AND estado='S'";
+		$res1 = mysqli_query($linkbd,$sqlr1);
+		$row1 = mysqli_fetch_row($res1);
+		$persona = buscatercero($row1[0]);
+		$cargo = $row1[1];
+		
+	}
 			
 	$pdf->ln(6);
 			
@@ -269,15 +288,15 @@ while($cont<(6-count($_POST['pvigencias'])))
 	$pdf->RoundedRect(10, 43, 199, $y-87, 1.2,'' );
 	$y=$pdf->GetY();	
 	$pdf->RoundedRect(10, 69, 199, $y-69, 1.2,'' );
-$pdf->SetFont('times','B',9);
+	$pdf->SetFont('times','B',9);
 	$pdf->ln(20);
 	$pdf->SetFont('times','B',9);
 	$pdf->Cell(50);
-	$pdf->Cell(80,4,''.strtoupper($_POST['tesorero']),'T',1,'C');
+	$pdf->Cell(80,4,$persona,'T',1,'C');
 	$pdf->Cell(50);
-	$pdf->Cell(80,4,'JEFE TESORERIA','',1,'C');
+	$pdf->Cell(80,4,$cargo,'',1,'C');
 
-$pdf->ln(20);
+	$pdf->ln(20);
 	$pdf->Cell(50);
 	$pdf->SetFont('times','B',9);
 	$pdf->Cell(80,4,''.strtoupper($_SESSION['usuario']),'T',1,'C');
