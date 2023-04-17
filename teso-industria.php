@@ -517,7 +517,11 @@
 								</script>";
 							}
 							if($_POST['bci']=='1'){
-								$sqlr = "select *from codigosciiu where codigosciiu.codigo='".$_POST['ciiu']."'";
+								$sql = "SELECT MAX(version) FROM codigosciiu";
+								$res = mysqli_query($linkbd,$sql);
+								$row = mysqli_fetch_row($res);
+								$version = $row[0];
+								$sqlr = "SELECT * FROM codigosciiu WHERE version = '$version' AND codigo='".$_POST['ciiu']."'";
 								$res = mysqli_query($linkbd,$sqlr);
 								$row = mysqli_fetch_row($res);
 								$nresul = $row[1];			  	  
