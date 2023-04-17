@@ -31,7 +31,7 @@
 			$this->Cell(50,31,'','R',0,'L'); 
 			$this->SetY(31);
 			$this->Cell(0.1);
-			$this->Cell(50,5,''.$rs,0,0,'C'); 
+			$this->Cell(50,5,'',0,0,'C'); 
 			$this->SetFont('Arial','B',8);
 			$this->SetY(35);
 			$this->Cell(0.1);
@@ -39,14 +39,18 @@
 	
 			//*****************************************************************************************************************************
 			$this->SetFont('Arial','B',14);
-			$this->SetY(10);
+			$this->SetY(12);
 			$this->Cell(54.1);
-			$this->Cell(200,21,'AUXILIAR CUENTA CONTABLE',0,1,'C'); 
+			$this->Cell(200,10,$rs,0,1,'C'); 
+			$this->SetFont('Arial','B',12);
+			$this->SetY(22);
+			$this->Cell(54.1);
+			$this->Cell(200,8,'AUXILIAR CUENTA CONTABLE',0,1,'C'); 
 			$this->SetFont('Arial','B',10);
-			$this->SetY(25);
+			$this->SetY(30);
 			$this->Cell(54);
 			$this->Cell(200,5,'Cuenta: '.$_POST['cuenta'].' '.$_POST['ncuenta'],0,0,'C');
-			$this->SetY(31);
+			$this->SetY(35);
 			$this->Cell(54);
 			$this->Cell(200,5,'Desde: '.$_POST['fecha'].' Hasta:'.$_POST['fecha2'],0,0,'C');
 	
