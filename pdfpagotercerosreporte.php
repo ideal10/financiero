@@ -86,9 +86,9 @@
 			else{$varpagiw="";}
 			$this->SetFont('helvetica', 'I', 8);
 			$txt = <<<EOD
-			$vardirec $vartelef
-			$varemail $varpagiw
-			EOD;
+$vardirec $vartelef
+$varemail $varpagiw
+EOD;
 			$this->Write(0, $txt, '', 0, 'C', true, 0, false, false, 0);
 			$this->Cell(0, 10, 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
 		}
