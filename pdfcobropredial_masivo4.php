@@ -188,7 +188,7 @@
 	if($_POST['numbusqueda']!=""){
 			$crit3="and idconsulta='$_POST[numbusqueda]'";
 		}
-	$sql="SELECT * FROM tesocobroreporte WHERE idtesoreporte>-1 $crit1 $crit2 $crit3 ORDER BY codcatastral ASC";
+	$sql="SELECT * FROM tesocobroreporte WHERE idtesoreporte>-1 $crit1 $crit2 $crit3 ORDER BY codcatastral, vigencia ASC";
 	$result = mysqli_query($linkbd, $sql);
 	$i=0;
 
