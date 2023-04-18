@@ -1,13 +1,15 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-	require "comun.inc";
-	require "funciones.inc";
-	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
-	date_default_timezone_set("America/Bogota");
-	$_POST[oculto]="2";
+	header("Cache-control: no-cache, no-store, must-revalidate");
+    header("Content-Type: text/html;charset=utf8");
+    require 'comun.inc';
+    require 'funciones.inc';
+    session_start();
+    $linkbd = conectar_v7();
+    $linkbd -> set_charset("utf8");
+    cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
+    date_default_timezone_set("America/Bogota");
+    titlepag();
+	$_POST['oculto'] = "2";
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -65,15 +67,15 @@
 		<script type="text/javascript" src="css/calendario.js"></script>
 		<link href="css/css2.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
-		<?php titlepag();
+		<?php 
 			if(isset($_GET['fini']) && isset($_GET['ffin'])){
 				if(!empty($_GET['fini']) && !empty($_GET['ffin'])){
 					$_POST['fecha']=$_GET['fini'];
 					$_POST['fecha2']=$_GET['ffin'];
 				}
 			}
-			$fech1=split("/",$_POST['fechaini']);
-			$fech2=split("/",$_POST['fechafin']);
+			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'],$fech1);
+			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechafin'],$fech2);
 			$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
 			$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
 
@@ -192,8 +194,8 @@
 						}
 					}
 					$sqlr="SELECT * FROM tesoidentificar WHERE tesoidentificar.id>-1 ".$crit1.$crit2.$crit3." GROUP BY tesoidentificar.id ORDER BY tesoidentificar.id DESC";
-					$resp = mysql_query($sqlr,$linkbd);
-					$ntr = mysql_num_rows($resp);
+					$resp = mysqli_query($linkbd,$sqlr);
+					$ntr = mysqli_num_rows($resp);
 			
 					$_POST['numtop']=$ntr;
 
@@ -204,7 +206,7 @@
 					if ($_POST['numres'] != "-1"){ $cond2="LIMIT $_POST[numpos], $_POST[numres]";}
 
 					$sqlr="SELECT * FROM tesoidentificar WHERE tesoidentificar.id>-1 ".$crit1.$crit2.$crit3." GROUP BY tesoidentificar.id ORDER BY tesoidentificar.id DESC $cond2";
-					$resp = mysql_query($sqlr,$linkbd);
+					$resp = mysqli_query($linkbd,$sqlr);
 					
 					$numcontrol=$_POST['nummul']+1;
                    
@@ -267,7 +269,7 @@
 								</table>";
 								$nuncilumnas = 0;
 							}
-							elseif(mysql_num_rows($resp) == 0 || mysql_num_rows($resp) == '0')
+							elseif(mysqli_num_rows($resp) == 0 || mysqli_num_rows($resp) == '0')
 							{
 								echo "
 								<table class='inicio'>
@@ -279,7 +281,7 @@
 							else
 							{
 
-								while ($row =mysql_fetch_row($resp)) 
+								while ($row =mysqli_fetch_row($resp)) 
 								{
 									$ntr2 = $ntr;
 
