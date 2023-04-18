@@ -818,7 +818,7 @@
 									//echo "<br> H2: ".$sqlr;
 									while ($row =mysqli_fetch_row($res)) 
 	    							{
-		 								$sqlr="select *from  tesoingresos_det where codigo='$row[0]' and vigencia='$vigusu'";
+		 								$sqlr="select *from  tesoingresos_det where codigo='$row[0]' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$row[0]')";
 		  								$res2=mysqli_query($linkbd, $sqlr);	
 		  								//echo "$row[0] - ".$sqlr;
 		  								while($row2 =mysqli_fetch_row($res2))
@@ -869,7 +869,7 @@
 									//echo "<br> H3: ".$sqlr;
 									while ($row =mysqli_fetch_row($res)) 
 									{
-		 								$sqlr="select *from  tesoingresos_det where codigo='$row[0]' and vigencia='$vigusu'";
+		 								$sqlr="select *from  tesoingresos_det where codigo='$row[0]' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$row[0]')";
 		  								$res2=mysqli_query($linkbd, $sqlr);	
 		 	 							//echo "$row[0] - ".$sqlr;
 		  								while($row2 =mysqli_fetch_row($res2))
@@ -909,7 +909,7 @@
 									//echo "<br> H4: ".$sqlr; 
 									while ($row =mysqli_fetch_row($res)) 
 	    							{
-		 								$sqlr="select *from  tesoingresos_det where codigo='$row[0]' and vigencia='$vigusu'";
+		 								$sqlr="select *from  tesoingresos_det where codigo='$row[0]' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$row[0]')";
 										$res2=mysqli_query($linkbd, $sqlr);	
 										//echo "$row[0] - ".$sqlr;
 										while($row2 =mysqli_fetch_row($res2))
