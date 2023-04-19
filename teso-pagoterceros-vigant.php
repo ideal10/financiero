@@ -16,82 +16,45 @@
 		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
 
 		<script>
-			//************* ver reporte ************
-			//***************************************
-			function verep(idfac)
-			{
-				document.form1.oculto.value=idfac;
-				document.form1.submit();
-			}
-
-			//************* genera reporte ************
-			//***************************************
-			function genrep(idfac)
-			{
-				document.form2.oculto.value=idfac;
-				document.form2.submit();
-			}
-
-			function generar()
-			{
+			function generar(){
 				document.form2.oculto.value='1';
 				document.form2.submit();
 			}
-
-			function validar()
-			{
+			function validar(){
 				document.form2.submit();
 			}
-
-			function buscarp(e)
-			{
-				if (document.form2.rp.value!="")
-				{
+			function buscarp(e){
+				if (document.form2.rp.value!=""){
 					document.form2.brp.value='1';
 					document.form2.submit();
 				}
 			}
-
-			function agregardetalle()
-			{
-				if(document.form2.numero.value!="" &&  document.form2.valor.value>0 &&  document.form2.banco.value!=""  )
-				{
-					document.form2.agregadet.value=1;
+			function agregardetalle(){
+				if(document.form2.numero.value!="" &&  document.form2.valor.value>0 &&  document.form2.banco.value!=""){
+					document.form2.agregadet.value = 1;
 					document.form2.submit();
-				}
-				else 
-				{
+				}else{
 					alert("Falta informacion para poder Agregar");
 				}
 			}
-
-			function agregardetalled()
-			{
-				if(document.form2.retencion.value!="" &&  document.form2.valor.value!=""  &&  document.form2.cc.value!="")
-				{ 
+			function agregardetalled(){
+				if(document.form2.retencion.value!="" &&  document.form2.valor.value!=""  &&  document.form2.cc.value!=""){ 
 					document.form2.agregadetdes.value=1;
 					document.form2.submit();
-				}
-				else 
-				{
+				}else{
 					despliegamodalm('visible','2','Falta informacion para poder Agregar');
 					//alert("Falta informacion para poder Agregar");
 				}
 			}
-
-			function agregardetalleRetencion()
-			{
-				if(document.form2.retencionDesc.value!="" &&  document.form2.vporcentaje.value!=""  )
-				{ 
+			function agregardetalleRetencion(){
+				if(document.form2.retencionDesc.value!="" &&  document.form2.vporcentaje.value!=""  ){ 
 					document.form2.agregadetdesRet.value=1;
 					document.form2.calculaRetencion.value = 1;
 					document.form2.submit();
 				}
 				else {alert("Falta informacion para poder Agregar");}
 			}
-
-			function eliminar(variable)
-			{
+			function eliminar(variable){
 				document.form2.elimina.value=variable;
 				//eli=document.getElementById(elimina);
 				vvend=document.getElementById('elimina');
@@ -99,19 +62,7 @@
 				vvend.value=variable;
 				document.form2.submit();
 			}
-
-			function eliminard(variable)
-			{
-				document.form2.eliminad.value=variable;
-				//eli=document.getElementById(elimina);
-				vvend=document.getElementById('eliminad');
-				//eli.value=elimina;
-				vvend.value=variable;
-				document.form2.submit();
-			}
-
-			function eliminarRetencion(variable)
-			{
+			function eliminarRetencion(variable){
 				document.form2.eliminaRetencion.value=variable;
 				//eli=document.getElementById(elimina);
 				vvend=document.getElementById('eliminaRetencion');
@@ -119,99 +70,51 @@
 				vvend.value=variable;
 				document.form2.submit();
 			}
-
-			//************* genera reporte ************
-			//***************************************
-			function guardar()
-			{
+			function guardar(){
 				var tipo_pago = document.form2.tipop.value;
 				if(tipo_pago == 'transferencia'){
-					if (document.form2.fecha.value!='' && document.form2.cc.value!=''  && document.form2.tipop.value!='' && document.form2.tercero.value!='' && document.form2.nbanco.value!='' && document.form2.ntransfe.value != '')
-					{
-						// if (confirm("Esta Seguro de Guardar"))
-						// {
-						// document.form2.oculto.value=2;
-						// document.form2.submit();
-						// }
+					if (document.form2.fecha.value!='' && document.form2.cc.value!=''  && document.form2.tipop.value!='' && document.form2.tercero.value!='' && document.form2.nbanco.value!='' && document.form2.ntransfe.value != ''){
+
 						despliegamodalm('visible','4','Esta Seguro de Guardar','2');
-					}
-					else
-					{
-					// alert('Faltan datos para completar el registro');
-						// document.form2.fecha.focus();
-						// document.form2.fecha.select();
+					}else{
+	
 						despliegamodalm('visible','2','Faltan datos para completar el registro');
 					}
 				}else{
-					if (document.form2.fecha.value!='' && document.form2.cc.value!=''  && document.form2.tipop.value!='' && document.form2.tercero.value!='' && document.form2.nbanco.value!='')
-					{
-						// if (confirm("Esta Seguro de Guardar"))
-						// {
-						// document.form2.oculto.value=2;
-						// document.form2.submit();
-						// }
+					if (document.form2.fecha.value!='' && document.form2.cc.value!=''  && document.form2.tipop.value!='' && document.form2.tercero.value!='' && document.form2.nbanco.value!=''){
+
 						despliegamodalm('visible','4','Esta Seguro de Guardar','2');
-					}
-					else
-					{
-					// alert('Faltan datos para completar el registro');
-						// document.form2.fecha.focus();
-						// document.form2.fecha.select();
+					}else{
+					
 						despliegamodalm('visible','2','Faltan datos para completar el registro');
 					}
 				}
 			}
-
-			function calcularpago()
-			{
-				//alert("dddadadad");
+			function calcularpago(){
 				valorp=document.form2.valor.value;
 				descuentos=document.form2.totaldes.value;
 				valorc=valorp-descuentos;
 				document.form2.valorcheque.value=valorc;
 				document.form2.valoregreso.value=valorp;
 				document.form2.valorretencion.value=descuentos;
-
 			}
-
-			/* function agregardetalled()
-			{
-				if(document.form2.retencion.value!="" )
-				{ 
-					document.form2.agregadetdes.value=1;
-					//document.form2.chacuerdo.value=2;
-					document.form2.submit();
-				}
-				else 
-				{
-					alert("Seleccione una retencion");
-				}
-			} */
-
-			function eliminard(variable)
-			{
-				if (confirm("Esta Seguro de Eliminar"))
-				{
+			function eliminard(variable){
+				if (confirm("Esta Seguro de Eliminar")){
 					document.form2.eliminad.value=variable;
-					//eli=document.getElementById(elimina);
 					vvend=document.getElementById('eliminad');
-					//eli.value=elimina;
 					vvend.value=variable;
 					document.form2.submit();
 				}
 			}
 
-			function pdf()
-			{
+			function pdf(){
 				document.form2.action="pdfpagotercerosvigant.php";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
 				document.form2.action="";
 				document.form2.target="";
 			}
-			function despliegamodal2(_valor,scr)
-			{
-				//alert("Hola"+scr);
+			function despliegamodal2(_valor,scr){
 				if(scr=="1"){
 					var url="cuentasbancarias-ventana02.php?tipoc=D&obj01=banco&obj02=nbanco&obj03=&obj04=cb&obj05=ter";
 				}
@@ -222,23 +125,17 @@
 					var url="tercerosgral-ventana01.php?objeto=tercero&nobjeto=ntercero&nfoco=cc";
 				}
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
-				if(_valor=="hidden")
-				{
+				if(_valor=="hidden"){
 					document.getElementById('ventana2').src="";
-				}
-				else 
-				{
+				}else{
 					document.getElementById('ventana2').src=url;
 				}
 			}
-			function despliegamodalm(_valor,_tip,mensa,pregunta)
-			{
+			function despliegamodalm(_valor,_tip,mensa,pregunta){
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden")
-				{
+				if(_valor=="hidden"){
 					document.getElementById('ventanam').src="";
-					switch(document.getElementById('valfocus').value)
-					{
+					switch(document.getElementById('valfocus').value){
 						case "1":	document.getElementById('valfocus').value='';
 									document.getElementById('tercero').focus();
 									document.getElementById('tercero').select();
@@ -248,11 +145,8 @@
 									document.getElementById('banco').focus();
 									document.getElementById('banco').select();
 					}
-				}
-				else
-				{
-					switch(_tip)
-					{
+				}else{
+					switch(_tip){
 						case "1":
 							document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
 						case "2":
@@ -264,15 +158,12 @@
 					}
 				}
 			}
-			function funcionmensaje()
-			{
+			function funcionmensaje(){
 				var numdocar=document.getElementById('idcomp').value;
 				document.location.href = "teso-editapagotercerosvigant.php?idpago="+numdocar;
 			}
-			function respuestaconsulta(pregunta)
-			{
-				switch(pregunta)
-				{
+			function respuestaconsulta(pregunta){
+				switch(pregunta){
 					case "1":	document.form2.oculto.value='3';
 								document.form2.submit();
 								break;
