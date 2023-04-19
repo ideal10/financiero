@@ -16,6 +16,7 @@
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
@@ -35,12 +36,33 @@
 			function validar(){
 				document.form2.submit();
 			}
-			function eliminar(idr){
-				if (confirm("Esta Seguro de Eliminar el Traslado "+idr)){
-					document.form2.oculto.value=2; 
-					document.form2.var1.value=idr;
-					document.form2.submit();
-				}
+			function anular(idr){
+				Swal.fire({
+					icon: 'question',
+					title: '¿Seguro que quiere anular el traslado?',
+					showDenyButton: true,
+					confirmButtonText: 'Guardar',
+					confirmButtonColor: '#01CC42',
+					denyButtonText: 'Cancelar',
+					denyButtonColor: '#FF121A',
+				}).then(
+					(result) => {
+						if (result.isConfirmed){
+							document.form2.oculto.value = 2; 
+							document.form2.var1.value = idr;
+							document.form2.submit();
+						}
+						else if (result.isDenied){
+							Swal.fire({
+								icon: 'info',
+								title: 'No se anulo el traslado',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
+						}
+					}
+				)
 			}
 			function pdf(){
 				document.form2.action="teso-pdftraslados.php";
@@ -127,7 +149,7 @@
 								$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 								$crit2=" AND fecha BETWEEN '$fechai' AND '$fechaf'";
 							}
-							$sqlr = "SELECT * FROM tesotraslados_cab WHERE estado <>'' $crit1 $crit2 ORDER BY id_consignacion DESC";
+							$sqlr = "SELECT * FROM tesotraslados_cab WHERE estado <> '' $crit1 $crit2 ORDER BY id_consignacion DESC";
 							$resp = mysqli_query($linkbd,$sqlr);
 							$ntr = mysqli_num_rows($resp);
 							$con = 1;
@@ -137,10 +159,10 @@
 									<tr style='text-align:left;'><th colspan='5' class='titulos'>.: Resultados Busqueda: $ntr</th></tr>
 									<tr>
 										<th class='titulosnew00' style='width:8%'><center>No Traslado</th>
-										<th class='titulosnew00'style='width:10%'><center>Fecha</th>
-										<th class='titulosnew00'>Concepto Traslado</th>
-										<th class='titulosnew00' style='width:12%'>Valor</th>
-										<th class='titulosnew00' style='width:5%'>Estado</th>
+										<th class='titulosnew00' style='width:10%'><center>Fecha</th>
+										<th class='titulosnew00' style='width:58%'>Concepto Traslado</th>
+										<th class='titulosnew00' style='width:16%'>Valor</th>
+										<th class='titulosnew00' >Estado</th>
 									</tr>
 								</thead>
 								<tbody style='max-height: 52vh;' id='divdet'>";
@@ -161,35 +183,37 @@
 									$estilo = "";
 								}
 								echo"
-									<input type='hidden' name='nTrasladE[]' value='".$row[0]."'>
-									<input type='hidden' name='fechaE[]' value='".$row[2]."'>
-									<input type='hidden' name='conceptoTrasladoE[]' value='".$row[5]."'>
-									<input type='hidden' name='valorE[]' value='".number_format($row2[0],2)."'>
-									";
-									if ($row[4] == 'S'){
-										echo"<input type='hidden' name='estadoE[]' value='ACTIVO'>";
-									}
-									if ($row[4] == 'N'){
-										echo"<input type='hidden' name='estadoE[]' value='INACTIVO'>";
-									}
-									if ($row[4] == 'R'){
-										echo"<input type='hidden' name='estadoE[]' value='INACTIVO'>";
-									}
-								
+								<input type='hidden' name='nTrasladE[]' value='".$row[0]."'>
+								<input type='hidden' name='fechaE[]' value='".$row[2]."'>
+								<input type='hidden' name='conceptoTrasladoE[]' value='".$row[5]."'>
+								<input type='hidden' name='valorE[]' value='".number_format($row2[0],2)."'>
+								";
+								if ($row[4] == 'S'){
+									echo"<input type='hidden' name='estadoE[]' value='ACTIVO'>";
+									$clase = 'garbageX';
+									$titulo = 'Activa';
+								}
+								if ($row[4] == 'N'){
+									echo"<input type='hidden' name='estadoE[]' value='INACTIVO'>";
+									$clase = 'garbageY';
+									$titulo = 'Anulada';
+								}
+								if ($row[4] == 'R'){
+									echo"<input type='hidden' name='estadoE[]' value='INACTIVO'>";
+									$clase = 'garbageY';
+									$titulo = 'Reversada';
+								}
+
 								$idr="'$row[0]'";
 								$dc="'$row[0]'";
-								echo "<tr class='$iter' onDblClick=\"verUltimaPos($idr, $dc)\" style='text-transform:uppercase; $estilo' >
-										<td style='text-align:center; width:8%'>$row[0]</td>
-										<td style='text-align:center; width:10%'>$row[2]</td>
-										<td >$row[5]</td>
-										<td style='text-align:right;width:12%'>".number_format($valor,2,".",",")."</td>";
-								if ($row[4]=='S'){
-									echo "<td style='text-align:center;width:5%'><img src='imagenes\confirm.png'></td>";
-								}
-								if ($row[4]=='N'){
-									echo "<td style='text-align:center;width:5%'><img src='imagenes\del3.png'></td>";
-								}
-								echo "</tr>";
+								echo "
+								<tr class='$iter' onDblClick=\"verUltimaPos($idr, $dc)\" style='text-transform:uppercase; $estilo' >
+									<td style='text-align:center; width:8%'>$row[0]</td>
+									<td style='text-align:center; width:10%'>$row[2]</td>
+									<td style='width:58%'>$row[5]</td>
+									<td style='text-align:right;width:16%'>".number_format($valor,2,".",",")."</td>
+									<td style='font: 110% sans-serif; display: flex; justify-content: center;' onclick=\"anular('".$row[0]."')\"><div class='$clase' title='$titulo'></td>
+								</tr>";
 								$con+=1;
 								$aux=$iter;
 								$iter=$iter2;
