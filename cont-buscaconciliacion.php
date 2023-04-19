@@ -130,9 +130,9 @@
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
 						$filas = 1;
-						$cont = 0;
+						$cont = 1;
 						while ($row = mysqli_fetch_row($resp)){
-							$cont+=1;
+							
 							$sqlr1 = "SELECT * FROM conciliacion_cab WHERE cuenta = $row[1] AND periodo1 = '$fecha' AND periodo2 = '$ffecha'";
 							$resp1 = mysqli_query($linkbd, $sqlr1);
 							$row1 = mysqli_fetch_row($resp1);
@@ -180,25 +180,27 @@
 								$estilo = '';
 								$estado = "Conciliado";
 							}
-							echo"<tr class='$iter' ondblclick='direccionaCuentaGastos(this)' style='$estilo' title='$estado'>
-									<td style='width:3%;'>$cont</td>
-									<td style='width:10%;'>$row[1]</td>
-									<td style='width:20%;'>$row[3]</td>
-									<td style='width:14%;text-align:right;'>$".number_format($val,2,',','.')."</td>
-									<td style='width:14%;text-align:right;'>$".number_format($row1[2],2,',','.')."</td>
-									<td style='width:14%;text-align:right;'>$".number_format($dif,2,',','.')."</td>
-									<td style='width:14%;text-align:right;'>$".number_format($saldoperant,2,',','.')."</td>
-								</tr>
-								<input type='hidden' name='concepto1[]' value='".$row[1]."'/>
-								<input type='hidden' name='concepto2[]' value='".$row[3]."'/>
-								<input type='hidden' name='concepto3[]' value='$".number_format($val,2,',','.')."'/>
-								<input type='hidden' name='concepto4[]' value='$".number_format($row1[2],2,',','.')."'/>
-								<input type='hidden' name='concepto5[]' value='$".number_format($dif,2,',','.')."'/>
-								<input type='hidden' name='concepto6[]' value='$".number_format($saldoperant,2,',','.')."'/>
-								<input type='hidden' name='concepto7[]' value='".$estado."'/>
-								";
-							$con+=1;
-							$filas++;
+							if ($val != 0 || $row1[2] != 0 || $saldoperant != 0){
+								echo"<tr class='$iter' ondblclick='direccionaCuentaGastos(this)' style='$estilo' title='$estado'>
+										<td style='width:3%;'>$cont</td>
+										<td style='width:10%;'>$row[1]</td>
+										<td style='width:20%;'>$row[3]</td>
+										<td style='width:14%;text-align:right;'>$".number_format($val,2,',','.')."</td>
+										<td style='width:14%;text-align:right;'>$".number_format($row1[2],2,',','.')."</td>
+										<td style='width:14%;text-align:right;'>$".number_format($dif,2,',','.')."</td>
+										<td style='width:14%;text-align:right;'>$".number_format($saldoperant,2,',','.')."</td>
+									</tr>
+									<input type='hidden' name='concepto1[]' value='".$row[1]."'/>
+									<input type='hidden' name='concepto2[]' value='".$row[3]."'/>
+									<input type='hidden' name='concepto3[]' value='$".number_format($val,2,',','.')."'/>
+									<input type='hidden' name='concepto4[]' value='$".number_format($row1[2],2,',','.')."'/>
+									<input type='hidden' name='concepto5[]' value='$".number_format($dif,2,',','.')."'/>
+									<input type='hidden' name='concepto6[]' value='$".number_format($saldoperant,2,',','.')."'/>
+									<input type='hidden' name='concepto7[]' value='".$estado."'/>
+									";
+								$cont+=1;
+								$filas++;
+							}
 						}
 					}elseif($_POST['oculto'] != ''){
 						echo"
