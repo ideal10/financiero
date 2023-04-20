@@ -255,6 +255,7 @@ function respuestamensaje(){
         $_POST['vigencia']=$vigencia;
         //*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
        // echo $_POST[oculto];
+       $_POST['tipomovimiento']='201'; 
         if($_POST['oculto']=='3')
         {
             unset($_POST['dcoding']);	
@@ -398,7 +399,7 @@ function respuestamensaje(){
             <tr>
                 <td class="titulos" style="width:100%;">.: Tipo de Movimiento
                     <input type="hidden" value="1" name="oculto" id="oculto">
-                    <select name="tipomovimiento" id="tipomovimiento" onKeyUp="return tabular(event,this)" onChange="validar()" style="width:20%;"  disabled>
+                    <select name="tipomovimiento" id="tipomovimiento" onKeyUp="return tabular(event,this)" onChange="validar()" style="width:20%;" disabled>
                         <?php 
                             $user=$_SESSION['cedulausu'];
                             $sql="SELECT * from permisos_movimientos WHERE usuario='$user' AND estado='T' ";
