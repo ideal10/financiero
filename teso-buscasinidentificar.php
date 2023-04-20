@@ -22,6 +22,8 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
         <script type="text/javascript" src="css/programas.js"></script>
         <script type="text/javascript" src="css/calendario.js"></script>
@@ -56,11 +58,34 @@
 				document.form2.action="";
 				document.form2.target="";
 			}
+			function anular(idr){
+				Swal.fire({
+					icon: 'question',
+					title: '¿Seguro que quiere anular el ingreso por identificar?',
+					showDenyButton: true,
+					confirmButtonText: 'Anular',
+					confirmButtonColor: '#01CC42',
+					denyButtonText: 'Cancelar',
+					denyButtonColor: '#FF121A',
+				}).then(
+					(result) => {
+						if (result.isConfirmed){
+							document.form2.var1.value = idr;
+							document.form2.submit();
+						}
+						else if (result.isDenied){
+							Swal.fire({
+								icon: 'info',
+								title: 'No se anulo el ingreso',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
+						}
+					}
+				)
+			}
 		</script>
-		
-		<script type="text/javascript" src="css/calendario.js"></script>
-		<link href="css/css2.css" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<?php
 			if(isset($_GET['fini']) && isset($_GET['ffin'])){
 				if(!empty($_GET['fini']) && !empty($_GET['ffin'])){
@@ -128,7 +153,7 @@
 			}
 		?>
 
-		<table  class="inicio">
+		<table class="inicio ancho" >
 			<tr>
 				<td class="titulos" colspan="16">:. Buscar Ingresos sin Identificar</td>
 				<td width="70" class="cerrar" ><a href="teso-principal.php"> Cerrar</a></td>
@@ -145,7 +170,7 @@
 				<td style="padding-bottom:1px"><em class="botonflecha" onClick="buscarbotonfiltro();">Buscar</em></td>
 			</tr>                  
 		</table>   
-		
+		<input type="hidden" name="var1" id="var1"  value=<?php echo $_POST['var1'];?>>
 		<input type="hidden" name="fecham1"  id="fecham1" value="<?php echo $_POST['fecham1']; ?>"/>
 		<input type="hidden" name="fecham2" id="fecham2" value="<?php echo $_POST['fecham2']; ?>"/>
 		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
@@ -158,6 +183,13 @@
 
 				if($_POST['oculto']==2)
 				{
+					if($_POST['var1'] != ''){
+						$sqlr="UPDATE comprobante_cab SET total_debito = 0, total_credito = 0, estado = '0' WHERE tipo_comp = 27 and numerotipo='".$_POST['var1']."'";
+						mysqli_query($linkbd,$sqlr);
+						$sqlr="update tesosinidentificar set estado='N' where id_recaudo = '".$_POST['var1']."'";
+						mysqli_query($linkbd,$sqlr);
+						echo "<script>document.form2.var1.value = ''</script>";
+					}
 					$oculto=$_POST['oculto'];
 
 					$crit1=" ";
@@ -229,7 +261,7 @@
 
 					echo "<table class='inicio' align='center' >
 							<tr>
-								<td colspan='6' class='titulos'>.: Resultados Busqueda:</td>
+								<td colspan='7' class='titulos'>.: Resultados Busqueda:</td>
 								<td class='submenu'>
 									<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 										<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
@@ -244,12 +276,15 @@
 							<tr>
 								<td colspan='2'>Ingresos encontrados: $ntr2</td>
 							</tr>
-							<tr>
-								<td width='5%' class='titulos2'>Codigo</td>
-								<td class='titulos2'>Nombre</td><td class='titulos2'>Fecha</td>
-								<td class='titulos2'>Contribuyente</td>
-								<td class='titulos2'>Valor</td><td class='titulos2'>Estado</td>
-								<td class='titulos2' width='5%'><center>Ver</td>
+							<tr class='titulos2'>
+								<td width='5%' >Codigo</td>
+								<td >Nombre</td>
+								<td >Fecha</td>
+								<td >Contribuyente</td>
+								<td >Valor</td>
+								<td >Estado</td>
+								<td >Anular</td>
+								<td width='5%'><center>Ver</td>
 							</tr>";	
 					
 							$iter='saludo1a';
@@ -277,7 +312,6 @@
 						}
 						else
 						{
-
 							while ($row =mysqli_fetch_row($resp)) 
 							{
 								$ntr2 = $ntr;
@@ -285,14 +319,17 @@
 								echo "<script>document.getElementById('RecEnc').innerHTML = 'Ingresos encontrados: $ntr2'</script>";
 
 								$nter=buscatercero($row[7]);
-								if($row[10]=='S')
-									$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'"; 	 				  
-								if($row[10]=='N')
+								if($row[10]=='S'){
+									$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";
+								}
+								if($row[10]=='N'){
 									$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";
-								if($row[10]=='R')
+								}
+								if($row[10]=='R'){
 									$imgsem="src='imagenes/reversado.png' title='Inactivo'";
-								else 
-									$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'"; 	 		
+								}else{
+									$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'"; 
+								}	 		
 								if($gidcta!=""){
 									if($gidcta==$row[0]){
 										$estilo='background-color:yellow';
@@ -321,16 +358,22 @@
 								{
 									echo"
 									<input type='hidden' name='estadoE[]' value='ACTIVO'>";
+									$clase = 'garbageX';
+									$titulo = 'Anular';
 								}
 								if ($row[10]=='N')
 								{
 									echo"
 									<input type='hidden' name='estadoE[]' value='INACTIVO'>";
+									$clase = 'garbageY';
+									$titulo = 'Ya esta Anulado';
 								}
 								if ($row[10]=='R')
 								{
 									echo"
 									<input type='hidden' name='estadoE[]' value='INACTIVO'>";
+									$clase = 'garbageY';
+									$titulo = 'Esta Reversado';
 								}
 
 								echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\"	onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($row[0])\" style='text-transform:uppercase; $estilo' >
@@ -339,8 +382,9 @@
 										<td>$row[2]</td>
 										<td>$nter</td>
 										<td>".number_format($row[9],2)."</td>
-										<td style='text-align:center;'><img $imgsem style='width:18px' ></td>";
-										echo "<td><a href='teso-editasinidentificar.php?idrecaudo=$row[0]'><center><img src='imagenes/lupa02.png' style='width:18px;'></center></a></td>
+										<td style='text-align:center;'><img $imgsem style='width:18px' ></td>
+										<td style='font: 110% sans-serif; display: flex; justify-content: center;' onclick=\"anular('".$row[0]."')\"><div class='$clase' title='$titulo'></td>
+										<td><a href='teso-editasinidentificar.php?idrecaudo=$row[0]'><center><img src='imagenes/lupa02.png' style='width:18px;'></center></a></td>
 									</tr>";
 									$con+=1;
 									$aux=$iter;

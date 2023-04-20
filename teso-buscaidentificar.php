@@ -351,7 +351,7 @@
 											echo"
 											<input type='hidden' name='estadoE[]' value='INACTIVO'>";
 											$clase = 'garbageY';
-											$titulo = 'Ya esta Anulado';
+											$titulo = 'Esta Reversado';
 										}
 										echo "
 										<tr class='$iter' onDblClick=\"verUltimaPos($row[0])\" style='text-transform:uppercase; $estilo' >
