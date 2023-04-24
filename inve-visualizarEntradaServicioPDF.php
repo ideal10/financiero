@@ -159,7 +159,7 @@ EOD;
 		$pdf->Cell(20,5,"Cantidad",1,0,'C',0,'',0);
 		$pdf->Cell(41,5,"Valor",1,1,'C',0,'',0);
 		$pdf->SetFont('helvetica','',10);
-		$sql1 = "SELECT cod_articulo, nom_articulo, cantidad, valor FROM alm_entrada_servicio_articulos WHERE consecutivo = '$consecutivo'";
+		$sql1 = "SELECT cod_articulo, nom_articulo, cantidad, valor FROM alm_entrada_servicio_articulos WHERE consecutivo = '$consecutivo' ORDER BY  CONVERT(cod_articulo, INT)";
 		$res1 = mysqli_query($linkbd,$sql1);
 		while($row1 = mysqli_fetch_row($res1)){
 			$altura = 5;
