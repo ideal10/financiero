@@ -291,54 +291,8 @@
 					}
 				}
 			?>
-			<table class="inicio">
-				<tr>
-					<td class="titulos" style="width:100%;">.: Tipo de Movimiento
-						<input type="hidden" value="1" name="oculto" id="oculto">
-						<select name="tipomovimiento" id="tipomovimiento" onKeyUp="return tabular(event,this)" onChange="validar()" style="width:20%;" >
-							<?php
-								$user=$_SESSION['cedulausu'];
-								$sql="SELECT * FROM permisos_movimientos WHERE usuario='$user' AND estado='T' ";
-								$res=mysqli_query($linkbd,$sql);
-								$num=mysqli_num_rows($res);
-								if($num==1)
-								{
-									$sqlr="SELECT * FROM tipo_movdocumentos WHERE estado='S' AND modulo=4 AND (id='2' OR id='4')";
-									$resp = mysqli_query($linkbd,$sqlr);
-									while ($row =mysqli_fetch_row($resp)) 
-									{
-										if($_POST['tipomovimiento']==$row[0].$row[1])
-										{
-											echo "<option value='$row[0]$row[1]' SELECTED >$row[0]$row[1]-$row[2]</option>";
-										}
-										else
-										{
-											echo "<option value='$row[0]$row[1]'>$row[0]$row[1]-$row[2]</option>";
-										}
-									}
-								}
-								else
-								{
-									$sql="SELECT codmov,tipomov from permisos_movimientos WHERE usuario='$user' AND estado='S' AND modulo='4' AND transaccion='TPB'";
-									$res=mysqli_query($linkbd,$sql);
-									while($row = mysqli_fetch_row($res))
-									{
-										if(@ $_POST['tipomovimiento']==$row[0])
-										{
-											echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
-										}
-										else
-										{
-											echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
-										}
-									}
-								}
-							?>
-						</select>
-					</td>
-					<td style="width:80%;"></td>
-				</tr>
-			</table>
+			<input type="hidden" name="tipomovimiento" id="tipomovimiento" value="<?php echo $_POST['tipomovimiento']?>">
+			<input type="hidden" name="oculto" id="oculto" value="1">
 			<?php 
 			if (@ $_POST['tipomovimiento']=='201') 
 			{
