@@ -1,12 +1,16 @@
 <?php
 require_once 'PHPExcel/Classes/PHPExcel.php';
-require"comun.inc";
-require"funciones.inc";
-require"validaciones.inc";
+require "comun.inc";
+require "funciones.inc";
+require "validaciones.inc";
+ini_set('max_execution_time',99999999);
+header("Content-type: application/json");
 session_start();
-$linkbd=conectar_bd();  
+$linkbd=conectar_v7();
+$linkbd -> set_charset("utf8");
+
 $objPHPExcel = new PHPExcel();
-$vig=vigencia_usuarios($_SESSION[cedulausu]);
+$vig=vigencia_usuarios($_SESSION['cedulausu']);
 //----Propiedades----
 $objPHPExcel->getProperties()
         ->setCreator("SPID")
@@ -65,22 +69,22 @@ $objPHPExcel->setActiveSheetIndex(0)
 $crit1=" ";
 $crit2=" ";
 $crit3=" ";
-$vig=vigencia_usuarios($_SESSION[cedulausu]);
-if ($_POST[vigencia]!=""){$crit1=" AND TB1.vigencia ='$_POST[vigencia]' ";}
+$vig=vigencia_usuarios($_SESSION['cedulausu']);
+if ($_POST['vigencia']!=""){$crit1=" AND TB1.vigencia ='$_POST[vigencia]' ";}
 else {$crit1=" AND TB1.vigencia ='$vig' ";}
-if ($_POST[numero]!=""){$crit2=" AND TB1.consvigencia like '%$_POST[numero]%' ";}
-if ($_POST[fechaini]!="" and $_POST[fechafin]!="" )
+if ($_POST['numero']!=""){$crit2=" AND TB1.consvigencia like '%$_POST[numero]%' ";}
+if ($_POST['fechaini']!="" and $_POST['fechafin']!="" )
 {	
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaini],$fecha);
+  preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'],$fecha);
 	$fechai=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechafin],$fecha);
+  preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechafin'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	$crit3=" AND TB1.fecha between '$fechai' and '$fechaf'  ";
 }
 $sqlr="SELECT TB1.* FROM ccpetrp TB1 WHERE TB1.estado<>'' $crit1 $crit2 $crit3 ORDER BY TB1.consvigencia";
-$resp = mysql_query($sqlr,$linkbd);
+$resp = mysqli_query($linkbd,$sqlr);
 $i=3;
-while ($row =mysql_fetch_row($resp))
+while ($row =mysqli_fetch_row($resp))
 {
 	switch ($row[3]) 
 	{
@@ -94,7 +98,7 @@ while ($row =mysql_fetch_row($resp))
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$row[0]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$row[1]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$row[2]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,utf8_encode($row[11]));
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$row[11]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,(float)$row[6]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,date('d-m-Y',strtotime($row[4])));
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$estado);
@@ -108,7 +112,7 @@ while ($row =mysql_fetch_row($resp))
 $objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true); 
 $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true); 
 $objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true); 
-$objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true); 
+$objPHPExcel->getActiveSheet()->getColumnDimension('D')->setWidth(35); 
 $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true); 
 $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true); 
 $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true); 
