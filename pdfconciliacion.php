@@ -158,7 +158,7 @@
 			else {$pdf->SetFillColor(245,245,245);}
 			$pdf->Cell(12,4,''.$_POST['detalles'][$con],0,0,'L',1);//descrip
 			$pdf->Cell(18,4,''.$_POST['dfechas'][$con],0,0,'L',1);//descrip
-			$pdf->Cell(55,4,''.substr($_POST['ncompro'][$con],0,30).' '.$_POST['compro2'][$con],0,0,'L',1);//descrip
+			$pdf->Cell(55,4,$_POST['compro2'][$con].' '.substr($_POST['ncompro'][$con],0,30),0,0,'L',1);//descrip
 			$pdf->Cell(45,4,substr(''.$_POST['dterceros'][$con],0,20),0,0,'L',1);//descrip
 			$pdf->Cell(10,4,''.$_POST['dcheques'][$con],0,0,'R',1);//descrip
 			$pdf->Cell(30,4,''.number_format($_POST['debitos'][$con],2),0,0,'R',1);//descrip
@@ -176,7 +176,7 @@
 	$v=$pdf->gety();
 	$x=$pdf->getx();
 	$pdf->cell(1);
-	$pdf->Cell(54,8,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_SESSION['usuario']),'B',0,'L');
+	$pdf->Cell(54,8,''.$_SESSION['usuario'],'B',0,'L');
 	$pdf->cell(46.5);
 	$pdf->Cell(58,8,'','B',0,'L');
 	$pdf->ln(8);
