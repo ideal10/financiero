@@ -106,7 +106,7 @@ use Illuminate\Contracts\Auth\Guard;
 
         $articulos = array();
 
-        $sqlArticulos = "SELECT cod_articulo, nom_articulo, cantidad, valor FROM alm_entrada_servicio_articulos WHERE consecutivo = '$consecutivo'";
+        $sqlArticulos = "SELECT cod_articulo, nom_articulo, cantidad, valor FROM alm_entrada_servicio_articulos WHERE consecutivo = '$consecutivo' ORDER BY  CONVERT(cod_articulo, INT)";
         $resArticulos = mysqli_query($linkbd, $sqlArticulos);
         while ($rowArticulos = mysqli_fetch_row($resArticulos)) {
             
