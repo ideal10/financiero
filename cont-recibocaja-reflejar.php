@@ -1902,14 +1902,14 @@
 														//********** CAJA O BANCO
 														//$auxica=$totalica01;
 														$auxica=$totalica;
-														/*if($saldoafavor>0 && $auxica>0)//si hay saldo a favor
+														if($saldoafavor>0 && $auxica>0)//si hay saldo a favor
 														{
 															$cuentacbr=buscanumcuenta('P13',$fechaf);
 															//$auxica=$auxica-$saldoafavor;
 															if($auxica>=0){$valordeb=$saldoafavor;$auxsaldoafavor=0;}
 															else{$valordeb=$saldoafavor+$auxica;$auxsaldoafavor=abs($auxica);}
-															$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle ,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacbr','$_POST[tercero]','$row2[5]','Saldo a Favor del Perido Anterior Industria y Comercio $_POST[modorec]','','$valordeb','0', '1','$_POST[vigencia]')";
-															mysqli_query($linkbd,$sqlr);
+															//$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle ,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacbr','$_POST[tercero]','$row2[5]','Saldo a Favor del Perido Anterior Industria y Comercio $_POST[modorec]','','$valordeb','0', '1','$_POST[vigencia]')";
+															//mysqli_query($linkbd,$sqlr);
 															if($_POST['cuentabanco']==$cuentacbr)
 															{
 																$valorcuentabanco=$valorcuentabanco+($valordeb-0);
@@ -1921,13 +1921,13 @@
 															//$auxica=$auxica-$antivigant;
 															if($auxica>=0){$valordeb=$antivigant;$auxantivigant=0;}
 															else{$valordeb=$antivigant+$auxica;$auxantivigant=abs($auxica);}
-															$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle ,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacbr','$_POST[tercero]','$row2[5]','Saldo a Favor del Perido Anterior Industria y Comercio $_POST[modorec]','','$valordeb','0', '1','$_POST[vigencia]')";
-															mysqli_query($linkbd,$sqlr);
+															//$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle ,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacbr','$_POST[tercero]','$row2[5]','Saldo a Favor del Perido Anterior Industria y Comercio $_POST[modorec]','','$valordeb','0', '1','$_POST[vigencia]')";
+															//mysqli_query($linkbd,$sqlr);
 															if($_POST['cuentabanco']==$cuentacbr)
 															{
 																$valorcuentabanco=$valorcuentabanco+($valordeb-0);
 															}
-														}*/
+														}
 														if($auxica>0)//si queda saldo ICA lo toma del banco
 														{
 															$valordeb=$auxica;
