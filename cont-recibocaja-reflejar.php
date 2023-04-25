@@ -1872,7 +1872,7 @@
 									$valorcred=$valordeb=$saldo01=$auxreten=$auxsaldoafavor=$auxantivigant=0;
 									$numcc='';
 									$restem1=$restem2=$restem3=0;
-									$sqlri="SELECT * FROM tesoingresos_ica_det WHERE codigo='".$_POST['dcoding'][$x]."' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_ica_det WHERE codigo = '".$_POST['dcoding'][$x]."') ORDER BY concepto ASC";
+									$sqlri="SELECT * FROM tesoingresos_ica_det WHERE codigo='".$_POST['dcoding'][$x]."'  OR codigo = '04' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_ica_det WHERE codigo = '".$_POST['dcoding'][$x]."')  OR codigo = '04' ORDER BY concepto ASC";
 									$res=mysqli_query($linkbd,$sqlri);
 									while($row=mysqli_fetch_row($res))
 									{
