@@ -635,7 +635,7 @@
 							//*******************DETALLE DEL COMPROBANTE CONTABLE *****************************
 			 				//*************BUSCAR EL CONCEPTO CONTABLE DEL INGRESO INDUSTRIA Y COMERCIO *****************
 			 				//$sqlr="SELECT * FROM tesoingresos_det WHERE codigo='02' AND VIGENCIA='$vigusu' order by concepto";
-							$sqlr="SELECT * FROM tesoingresos_ica_det WHERE codigo = '".$_POST['tipo_impuesto']."' OR codigo = '04' AND vigencia = '$vigusu'";
+							$sqlr="SELECT * FROM tesoingresos_ica_det WHERE codigo = '".$_POST['tipo_impuesto']."' OR codigo = '04' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_ica_det WHERE codigo = '".$_POST['tipo_impuesto']."' OR codigo = '04') ORDER BY concepto ASC";
 							$res=mysqli_query($linkbd, $sqlr);
 							while($row=mysqli_fetch_row($res))
 							{ 
@@ -814,7 +814,7 @@
 									}break;
 									case 'P10'://descuentos sobretasa bomberil
 									{
-										if(@ $_POST['descuenbombe']>0)
+										if($_POST['descuenbombe']>0)
 										{
 											$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P10' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P10' AND tipo='C' AND fechainicial<='$_POST[fecha]')";
 											$res2=mysqli_query($linkbd, $sqlr2);
