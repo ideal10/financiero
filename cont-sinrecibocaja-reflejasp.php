@@ -531,8 +531,10 @@ if($_POST['oculto']=='2')
 				//mysql_query($sqlr,$linkbd);	
 				
 				  //****creacion documento presupuesto ingresos
-			
-				  $sqlr="insert into pptosinrecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$consec,$vi,'".$vigusu."')";
+				  $sqlSeccionPresupuestal = "SELECT id_seccion_presupuestal FROM pptoseccion_presupuestal LIMIT 1";
+				  $rowSeccionPresupuestal = mysqli_fetch_row(mysqli_query($linkbd, $sqlSeccionPresupuestal));
+
+				  $sqlr="insert into pptosinrecibocajappto (cuenta,idrecibo,valor,vigencia,medio_pago, seccion_presupuestal,vigencia_gasto) values('$rowi[6]',$consec,$vi,'".$vigusu."','CSF','$rowSeccionPresupuestal[0]','1')";
 				  mysqli_query($linkbd, $sqlr);	
 				//echo "ppt:$sqlr";
 				//************ FIN MODIFICACION PPTAL
