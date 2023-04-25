@@ -23,6 +23,7 @@
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+        <script type="text/javascript" src="jquery-1.11.0.min.js"></script>
 		<script>
 			function guardar()
 			{
@@ -44,7 +45,7 @@
 					{
 						document.getElementById('oculto2').value="1";
 						document.form2.gencom.value=1; 
-						document.form2.oculto.value=1; 
+						document.form2.oculto.value=1;
 						document.form2.submit(); 
 					}
 					else {despliegamodalm('visible','2','Debe ingresar centro de costo ');}
@@ -119,9 +120,16 @@
 				}
 			}
 			function reseteo(){document.getElementById('oculto2').value="";}
+
+            $(window).load(function () {
+				$('#cargando').hide();
+			});
 		</script>
 	</head>
 	<body>
+        <div id="cargando" style=" position:absolute;left: 46%; bottom: 45%">
+			<img src="imagenes/loading.gif" style=" width: 80px; height: 80px"/>
+		</div>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
@@ -131,7 +139,7 @@
 	  			
                 <td colspan="3" class="cinta">
                     <img src="imagenes/add2.png" title="Nuevo" class="mgbt">
-					<img src="imagenes/guarda.png" href="#" title="Guardar" onClick="guardar()" class="mgbt">
+					<img src="imagenes/guardad.png" href="#" title="Guardar" class="mgbt">
 					<img src="imagenes/busca.png" title="Buscar" onClick="location.href='cont-buscaCierreResultados.php'" class="mgbt">
 					<img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("cont");?>" class="mgbt">
                 </td>
@@ -219,15 +227,43 @@
    						</select>
                         <input type="hidden" name="tipocc" value='<?php echo $_POST['tipocc']?>'>
 					</td>
+                    <?php
+                        $colorButtonGenerar = '';
+                        $colorButtonCerrar = '';
+                        $colorButtonCalcular = '';
+                        $colorButtonTrasladar = '';
+                        if($_POST['gencom'] == 1 && $_POST['oculto'] == '1'){
+                            $colorButtonGenerar = "style = 'background-color: #7ADA50'";
+                        }
+
+                        if($_POST['oculto'] == 2){
+                            $colorButtonGenerar = "style = 'background-color: #7ADA50'";
+                            $colorButtonCerrar = "style = 'background-color: #7ADA50'";
+                        }
+
+                        if($_POST['gencom'] == 0 && $_POST['gentrasladar'] == 1 && $_POST['oculto'] == 0){
+                            $colorButtonGenerar = "style = 'background-color: #7ADA50'";
+                            $colorButtonCerrar = "style = 'background-color: #7ADA50'";
+                            $colorButtonCalcular = "style = 'background-color: #7ADA50'";
+                        }
+
+                        if($_POST['gencom'] == 0 && $_POST['gentrasladar'] == 1 && $_POST['oculto'] == 3){
+                            $colorButtonGenerar = "style = 'background-color: #7ADA50'";
+                            $colorButtonCerrar = "style = 'background-color: #7ADA50'";
+                            $colorButtonCalcular = "style = 'background-color: #7ADA50'";
+                            $colorButtonTrasladar = "style = 'background-color: #7ADA50'";
+                        }
+
+                    ?>
 					<td colspan="2">
 	   					<input type="hidden" value="<?php echo $_POST['oculto']?>" name="oculto">
                         <input type="hidden" name="oculto2" id="oculto2" value="<?php echo $_POST['oculto2']?>"/>
                         <input type="hidden" value="<?php echo $_POST['gencom']?>" name="gencom"> 
                         <input type="hidden" value="<?php echo $_POST['gentrasladar']?>" name="gentrasladar">
-                        <input type="button" name="genera" value=" Generar " onClick="generar()"> 
-                        <input type="button" name="contabiliza" value=" Cerrar Cuentas " onClick="guardar()"> 
-                        <input type="button" name="calcular" value=" Calcular Resultado" onClick="trasladarctas()"> 
-                        <input type="button" name="trasladar" value=" Trasladar Resultado" onClick="trasladarctas2()">
+                        <input type="button" <?php echo $colorButtonGenerar ?> name="genera" id = "genera" value=" Generar " onClick="generar()"> 
+                        <input type="button" <?php echo $colorButtonCerrar ?> name="contabiliza" value=" Cerrar Cuentas " onClick="guardar()" disabled> 
+                        <input type="button" <?php echo $colorButtonCalcular ?> name="calcular" value=" Calcular Resultado" onClick="trasladarctas()"> 
+                        <input type="button" <?php echo $colorButtonTrasladar ?> name="trasladar" value=" Trasladar Resultado" onClick="trasladarctas2()">
                         <input id="cuentautilidad" name="cuentautilidad" type="hidden" value="<?php echo $_POST['cuentautilidad']?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscactacu(event)"  onClick="document.getElementById('cuentautilidad').focus();document.getElementById('cuentautilidad').select();">
  						<input type="hidden" value="" name="bcce">
   						<input id="ncuentautilidad"  name="ncuentautilidad" type="hidden" value="<?php echo $_POST['ncuentautilidad']?>" size="80" readonly>
