@@ -659,7 +659,7 @@
 								$sqlr = "SELECT * FROM tesoindustria WHERE id_industria='".$_POST['idrecaudo']."' AND  2='$_POST[tiporec]'";
 								$res = mysqli_query($linkbd,$sqlr);
 								while ($row = mysqli_fetch_row($res)){
-									$sqlr2 = "SELECT * FROM tesoingresos WHERE codigo='02'";
+									$sqlr2 = "SELECT * FROM tesoingresos_ica WHERE codigo='$row[16]'";
 									$res2 = mysqli_query($linkbd,$sqlr2);
 									$row2 = mysqli_fetch_row($res2);
 									$_POST['dcoding'][]=$row2[0];
@@ -1736,7 +1736,7 @@
 									if($_POST['dcoding'][$x]==$_POST['cobrorecibo'])
 									{
 										//***** BUSQUEDA INGRESO ********
-										$sqlri="Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '".$_POST['dcoding'][$x]."')";
+										$sqlri="Select * from tesoingresos_ica_det where codigo='".$_POST['dcoding'][$x]."' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_ica_det WHERE codigo = '".$_POST['dcoding'][$x]."')";
 										$resi=mysqli_query($linkbd,$sqlri);
 										while($rowi=mysqli_fetch_row($resi))
 										{
