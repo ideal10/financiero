@@ -1,10 +1,12 @@
 <?php 
-	require_once '/PHPExcel/Classes/PHPExcel.php';// Incluir la libreria PHPExcel
-	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
-	require"comun.inc";
-	require"funciones.inc";
+	require_once 'PHPExcel/Classes/PHPExcel.php';
+    include '/PHPExcel/Classes/PHPExcel/IOFactory.php';
+	require "comun.inc";
+	require "funciones.inc";
+    ini_set('max_execution_time',99999999);
+    header("Content-type: application/json");
 	session_start();
-	$linkbd=conectar_bd();
+	$linkbd=conectar_v7();
 
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
 	$objPHPExcel->getProperties()->setCreator("G&C Tecnoinversiones SAS")
@@ -90,7 +92,7 @@
 	$objWorksheet->fromArray(array(utf8_encode('No'),utf8_encode('Placa'),utf8_encode('Fecha Activacion'),utf8_encode('Fecha Compra'),utf8_encode('Nombre'),utf8_encode('Clasificacion'),utf8_encode('Grupo'),utf8_encode('Tipo'),utf8_encode('Ref.'),utf8_encode('Mod.'),utf8_encode('Serial'),utf8_encode('Origen'),'Valor','Valor Depreciado','Valor de Correccion','Valor por Depreciar',utf8_encode('Fecha Ultima Depreciacion'),utf8_encode('Ubicacion')),NULL,'A3');
 
 
-	$vigencia=date(Y);
+	$vigencia=date('Y');
 	$fec=date("d/m/Y");
 	$_POST['fecha']=$fec;
 	$_POST['vigencia']=$vigencia;
@@ -106,11 +108,11 @@
 		if($_GET['grupo']!=''){$criterio3=" and grupo='".$_GET['grupo']."'";}
 		if($_GET['fecha1']!='') 
 		{
-			$fech1=split("/",$_GET['fecha1']);
+			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fecha1'],$fech1);
 			$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
-			if($_GET[fecha2]!='')
+			if($_GET['fecha2']!='')
 			{
-				$fech2=split("/",$_GET['fecha2']);
+				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fecha2'],$fech2);
 				$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
 				$criterio4=" AND fechacom between '$f1' AND '$f2'";
 			}
@@ -118,7 +120,7 @@
 		}
 		else if($_GET['fecha2']!='') 
 		{
-			$fech2=split("/",$_GET['fecha2']);
+			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fecha2'],$fech2);
 			$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
 			$criterio4=" AND fechacom <= '$f2'";
 		}
@@ -133,12 +135,11 @@
 		}
 		else{$criterio5='';}
 		$sqlr="select *from acticrearact_det where estado='S' $criterio $criterio2 $criterio3 $criterio4 $criterio5 order by placa";
-		$resp = mysql_query($sqlr,$linkbd);
+		$resp = mysqli_query($linkbd,$sqlr);
 
-		$linkbd=conectar_bd();
 		$sqlr="select *from acticrearact_det where estado='S' $criterio $criterio2 $criterio3 $criterio4 $criterio5 order by placa";
 		$row = view($sqlr);
-		$resp = mysql_query($sqlr,$linkbd);
+		$resp = mysqli_query($linkbd,$sqlr);
 		$tama=count($row);
 		$i = 4;
 		$con=1;
@@ -161,20 +162,20 @@
 			$cuentas[$row[$con-1]['clasificacion']][1]+=$row[$con-1]['valdepmen'];	
 			$cuentas[$row[$con-1]['clasificacion']][2]=$row[$con-1]['cc'];
 			$sqlr = "Select id_cc,nombre from actiubicacion where id_cc='".$row[$con-1]['ubicacion']."' and estado='S'";
-			$resp = mysql_query($sqlr,$linkbd);
-			$ubi = mysql_fetch_row($resp);
+			$resp = mysqli_query($linkbd,$sqlr);
+			$ubi = mysqli_fetch_row($resp);
 			
 			$sqlr = "Select nombre from actipo where tipo='1' and codigo='".$row[$con-1]['clasificacion']."' and estado='S'";
-			$resp = mysql_query($sqlr,$linkbd);
-			$cla = mysql_fetch_row($resp);
+			$resp = mysqli_query($linkbd,$sqlr);
+			$cla = mysqli_fetch_row($resp);
 
-			$sqlr = "Select nombre from actipo where tipo='2' and niveluno='".$row[$con-1]['clasificacion']."' and codigo='".$row[$con-1][grupo]."' and estado='S'";
-			$resp = mysql_query($sqlr,$linkbd);
-			$gru = mysql_fetch_row($resp);
+			$sqlr = "Select nombre from actipo where tipo='2' and niveluno='".$row[$con-1]['clasificacion']."' and codigo='".$row[$con-1]['grupo']."' and estado='S'";
+			$resp = mysqli_query($linkbd,$sqlr);
+			$gru = mysqli_fetch_row($resp);
 		 
-			$sqlr = "Select nombre from actipo where tipo='3' and niveluno='".$row[$con-1]['grupo']."' and niveldos='".$row[$con-1][clasificacion]."' and codigo='".$row[$con-1]['tipo']."' and estado='S'";
-			$resp = mysql_query($sqlr,$linkbd);
-			$tip = mysql_fetch_row($resp);
+			$sqlr = "Select nombre from actipo where tipo='3' and niveluno='".$row[$con-1]['grupo']."' and niveldos='".$row[$con-1]['clasificacion']."' and codigo='".$row[$con-1]['tipo']."' and estado='S'";
+			$resp = mysqli_query($linkbd,$sqlr);
+			$tip = mysqli_fetch_row($resp);
 		 
 			$agesdep=$row[$con-1]['nummesesdep'];
 			$fechacorte='2013-09-30';

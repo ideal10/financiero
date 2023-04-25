@@ -1,5 +1,5 @@
 <?php
-	ini_set('max_execution_time',3600);
+	ini_set('max_execution_time',99999999);
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
@@ -269,11 +269,11 @@
 						else{$criterio3='';}
 						if($_POST['fecha1']!='')
 						{
-							$fech1=split("/",$_POST['fecha1']);
+							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha1'],$fech1);
 							$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
 							if(@$_POST['fecha2']!='')
 							{
-								$fech2=split("/",$_POST['fecha2']);
+								preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fech2);
 								$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
 								$criterio4=" AND fechacom between '$f1' AND '$f2'";
 							}
@@ -281,7 +281,7 @@
 						}
 						else if(@$_POST['fecha2']!='') 
 						{
-							$fech2=split("/",$_POST['fecha2']);
+							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fech2);
 							$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
 							$criterio4=" AND fechacom <= '$f2'";
 						}
