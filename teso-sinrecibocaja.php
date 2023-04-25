@@ -626,7 +626,10 @@
 									$resIngresos = mysqli_query($linkbd, $sqlIngresos);
 									$rowIngresos = mysqli_fetch_row($resIngresos);
 
-									$sqlPresupuesto = "INSERT INTO pptosinrecibocajappto (cuenta, idrecibo, valor, vigencia, fuente, medio_pago) VALUES ('$rowIngresos[0]', '$_POST[idcomp]', '".$_POST['dvalores'][$x]."', '$_POST[vigencia]', '".$_POST['dfuentes'][$x]."', 'CSF')";
+									$sqlSeccionPresupuestal = "SELECT id_seccion_presupuestal FROM pptoseccion_presupuestal LIMIT 1";
+									$rowSeccionPresupuestal = mysqli_fetch_row(mysqli_query($linkbd, $sqlSeccionPresupuestal));
+
+									$sqlPresupuesto = "INSERT INTO pptosinrecibocajappto (cuenta, idrecibo, valor, vigencia, fuente, medio_pago, seccion_presupuestal, vigencia_gasto) VALUES ('$rowIngresos[0]', '$_POST[idcomp]', '".$_POST['dvalores'][$x]."', '$_POST[vigencia]', '".$_POST['dfuentes'][$x]."', 'CSF', '$rowSeccionPresupuestal[0]', '1')";
 									mysqli_query($linkbd, $sqlPresupuesto);
 								
 									//busqueda concepto contable

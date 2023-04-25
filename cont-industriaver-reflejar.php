@@ -184,6 +184,7 @@
 					$_POST['interesesbom']=$r2[28];
 					$_POST['antivigant']=$r2[10];
 					$_POST['antivigact']=$r2[11];
+					$_POST['saldopanterior']=$r2[20];
 					$_POST['saldopagar']=$r2[8];
 					$_POST['descuenindus']=$r2[22];
 					$_POST['descuenaviso']=$r2[23];
@@ -436,6 +437,12 @@
 						</td>
 					</tr>
 					<tr>
+						<td class="saludo1">Saldo a favor del periodo Anterior sin solicitud...:</td>
+						<td class="saludo2">
+							<input id="saldopanterior" name="saldopanterior" type="text" value="<?php echo number_format($_POST['saldopanterior'],2,',','.')?>" style="text-align:right;" readonly >
+						</td>
+					</tr>
+					<tr>
 						<td class="saludo1">Retenciones</td>
 						<td class="saludo2">
 							<input id="retenciones" name="retenciones" type="text"  value="<?php echo number_format($_POST['retenciones'],2,',','.')?>" style="text-align:right;" readonly>
@@ -546,8 +553,8 @@
 						}
 						else
 						{
-							$sumtop= $_POST['industria']+$_POST['avisos']+$_POST['bomberil']-$_POST['descuenindus']- $_POST['descuenaviso']- $_POST['descuenbombe']-$_POST['antivigant']-$_POST['retenciones']+ $_POST['sanciones'];
-							$totalica=$_POST['industria']+$_POST['antivigact']-$_POST['descuenindus'];
+							$sumtop = $_POST['industria'] + $_POST['avisos'] + $_POST['bomberil'] - $_POST['descuenindus'] - $_POST['descuenaviso'] - $_POST['descuenbombe'] - $_POST['antivigant'] - $_POST['saldopanterior'] - $_POST['retenciones'] + $_POST['sanciones'];
+							$totalica=$_POST['industria'] + $_POST['antivigact'] - $_POST['descuenindus'];
 							$totalbombe=$_POST['bomberil']-$_POST['descuenbombe'];
 							$totalavisos=$_POST['avisos']-$_POST['descuenaviso'];
 							$totalretencionica=$totalretencionavisos=$totalretencionbomberil=0;
@@ -592,23 +599,23 @@
 								}
 							}
 							$desindustriant=$desavisosant=$desbomberilant=0;
-							if ($_POST['antivigant']>0 && $sumtop>=0)
+							if (($_POST['antivigant'] > 0 || $_POST['saldopanterior'] > 0) && $sumtop >= 0)
 							{
-								$desindustriant=$_POST['industria']-$_POST['antivigant'];
+								$desindustriant=$_POST['industria']-$_POST['antivigant'] - $_POST['saldopanterior'];
 								if ($desindustriant<0)
 								{
 									$desindustriant=$_POST['industria'];
-									$desavisosant=$desindustriant+$_POST['avisos']-$_POST['antivigant'];
+									$desavisosant=$desindustriant+$_POST['avisos']-$_POST['antivigant'] - $_POST['saldopanterior'];
 									if($desavisosant<0)
 									{
 										$desavisosant=$_POST['avisos'];
-										$desbomberilant=$desindustriant+$desavisosant+$_POST['bomberil']-$_POST['antivigant'];
+										$desbomberilant=$desindustriant+$desavisosant+$_POST['bomberil']-$_POST['antivigant'] - $_POST['saldopanterior'];
 										if($desbomberilant<0){$desbomberilant=0;}
-										else{$desbomberilant=$_POST['antivigant']-$_POST['industria']-$_POST['avisos'];}
+										else{$desbomberilant=$_POST['antivigant']+ $_POST['saldopanterior'] -$_POST['industria']-$_POST['avisos'];}
 									}
-									else{$desavisosant=$_POST['antivigant']-$_POST['industria'];}
+									else{$desavisosant=$_POST['antivigant'] + $_POST['saldopanterior']-$_POST['industria'];}
 								}
-								else {$desindustriant=$_POST['antivigant'];}
+								else {$desindustriant=$_POST['antivigant'] + $_POST['saldopanterior'];}
 							}
 							$sqlr="update comprobante_cab set estado=1 where tipo_comp=3 and numerotipo='".$_POST['idcomp']."'";
 							mysqli_query($linkbd, $sqlr);
@@ -693,13 +700,13 @@
 												mysqli_query($linkbd, $sqlr);
 												if($row2[6]=='S')
 												{
-													if(@$_POST['antivigact']>0)//anticipo vigencia actual
+													if($_POST['antivigact']>0)//anticipo vigencia actual
 													{$cuenta_antivigact=$row2[4];}
-													if(@$_POST['antivigant']>0)//anticipo vigencia Anterior
+													if($_POST['antivigant']>0 || $_POST['saldopanterior'] > 0)//anticipo vigencia Anterior
 													{
 														$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito, estado,vigencia) VALUES ('3 ".$_POST['idcomp']."', '$row2[4]','".$_POST['tercero']."', '$row2[5]','Anticipo vigencia Anterior','','0','$desindustriant','1','".$_POST['vigencia']."')";
 														mysqli_query($linkbd, $sqlr);
-														$valordeb=$_POST['antivigant'];
+														$valordeb=$_POST['antivigant'] + $_POST['saldopanterior'];
 														$sqlr2b="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P13' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P13' AND tipo='C' AND fechainicial<='".$_POST['fecha']."')";
 														$res2b=mysqli_query($linkbd, $sqlr2b);
 														while($row2b=mysqli_fetch_row($res2b))
@@ -917,7 +924,7 @@
 									}break;
 									case 'P13'://Anticipo vigencia Anterior
 									{
-										if($_POST['antivigant']>0)
+										if($_POST['antivigant'] > 0 || $_POST['saldopanterior'] > 0)
 										{
 											$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P13' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P13' AND tipo='C' AND fechainicial<='".$_POST['fecha']."')";
 											$res2=mysqli_query($linkbd, $sqlr2);
@@ -947,11 +954,18 @@
 														}
 														else
 														{
-															$valordeb=$_POST['antivigant'];echo "hola";
-															$valorcred=0;
-															$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) VALUES ('3 $_POST[idcomp]','$row2[4]','$_POST[tercero]', '$row2[5]','Anticipo vigencia Anterior','', '$valordeb','$valorcred','1', '$_POST[vigencia]')";
-															mysqli_query($linkbd, $sqlr);
-															
+															if($_POST['antivigant'] > 0){
+																$valordeb = $_POST['antivigant'];
+																$valorcred = 0;
+																$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) VALUES ('3 $_POST[idcomp]','$row2[4]','$_POST[tercero]', '$row2[5]','Anticipo vigencia Anterior','', '$valordeb','$valorcred','1', '$_POST[vigencia]')";
+																mysqli_query($linkbd, $sqlr);
+															}
+															if($_POST['saldopanterior'] > 0){
+																$valordeb = $_POST['saldopanterior'];
+																$valorcred = 0;
+																$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) VALUES ('3 $_POST[idcomp]','$row2[4]','$_POST[tercero]', '$row2[5]','Saldo a favor del periodo anterior sin solicitud de devolución o compensación','', '$valordeb','$valorcred','1', '$_POST[vigencia]')";
+																mysqli_query($linkbd, $sqlr);
+															}
 														}
 													}
 												}
