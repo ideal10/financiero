@@ -1902,7 +1902,7 @@
 														//********** CAJA O BANCO
 														//$auxica=$totalica01;
 														$auxica=$totalica;
-														if($saldoafavor>0 && $auxica>0)//si hay saldo a favor
+														/*if($saldoafavor>0 && $auxica>0)//si hay saldo a favor
 														{
 															$cuentacbr=buscanumcuenta('P13',$fechaf);
 															//$auxica=$auxica-$saldoafavor;
@@ -1927,7 +1927,7 @@
 															{
 																$valorcuentabanco=$valorcuentabanco+($valordeb-0);
 															}
-														}
+														}*/
 														if($auxica>0)//si queda saldo ICA lo toma del banco
 														{
 															$valordeb=$auxica;
