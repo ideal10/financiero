@@ -232,19 +232,30 @@
                         $colorButtonCerrar = '';
                         $colorButtonCalcular = '';
                         $colorButtonTrasladar = '';
+
+                        $disabledButtonGenerar = '';
+                        $disabledButtonCerrar = '';
+                        $disabledButtonCalcular = '';
+                        $disabledButtonTrasladar = '';
                         if($_POST['gencom'] == 1 && $_POST['oculto'] == '1'){
                             $colorButtonGenerar = "style = 'background-color: #7ADA50'";
+                            $disabledButtonGenerar = 'disabled';
                         }
 
                         if($_POST['oculto'] == 2){
                             $colorButtonGenerar = "style = 'background-color: #7ADA50'";
                             $colorButtonCerrar = "style = 'background-color: #7ADA50'";
+                            $disabledButtonGenerar = 'disabled';
+                            $disabledButtonCerrar = 'disabled';
                         }
 
                         if($_POST['gencom'] == 0 && $_POST['gentrasladar'] == 1 && $_POST['oculto'] == 0){
                             $colorButtonGenerar = "style = 'background-color: #7ADA50'";
                             $colorButtonCerrar = "style = 'background-color: #7ADA50'";
                             $colorButtonCalcular = "style = 'background-color: #7ADA50'";
+                            $disabledButtonGenerar = 'disabled';
+                            $disabledButtonCerrar = 'disabled';
+                            $disabledButtonCalcular = 'disabled';
                         }
 
                         if($_POST['gencom'] == 0 && $_POST['gentrasladar'] == 1 && $_POST['oculto'] == 3){
@@ -252,6 +263,10 @@
                             $colorButtonCerrar = "style = 'background-color: #7ADA50'";
                             $colorButtonCalcular = "style = 'background-color: #7ADA50'";
                             $colorButtonTrasladar = "style = 'background-color: #7ADA50'";
+                            $disabledButtonGenerar = 'disabled';
+                            $disabledButtonCerrar = 'disabled';
+                            $disabledButtonCalcular = 'disabled';
+                            $disabledButtonTrasladar = 'disabled';
                         }
 
                     ?>
@@ -260,10 +275,10 @@
                         <input type="hidden" name="oculto2" id="oculto2" value="<?php echo $_POST['oculto2']?>"/>
                         <input type="hidden" value="<?php echo $_POST['gencom']?>" name="gencom"> 
                         <input type="hidden" value="<?php echo $_POST['gentrasladar']?>" name="gentrasladar">
-                        <input type="button" <?php echo $colorButtonGenerar ?> name="genera" id = "genera" value=" Generar " onClick="generar()"> 
-                        <input type="button" <?php echo $colorButtonCerrar ?> name="contabiliza" value=" Cerrar Cuentas " onClick="guardar()" disabled> 
-                        <input type="button" <?php echo $colorButtonCalcular ?> name="calcular" value=" Calcular Resultado" onClick="trasladarctas()"> 
-                        <input type="button" <?php echo $colorButtonTrasladar ?> name="trasladar" value=" Trasladar Resultado" onClick="trasladarctas2()">
+                        <input type="button" <?php echo $colorButtonGenerar; $disabledButtonGenerar ?> name="genera" id = "genera" value=" Generar " onClick="generar()"> 
+                        <input type="button" <?php echo $colorButtonCerrar; $disabledButtonCerrar ?> name="contabiliza" value=" Cerrar Cuentas " onClick="guardar()" disabled> 
+                        <input type="button" <?php echo $colorButtonCalcular; $disabledButtonCalcular ?> name="calcular" value=" Calcular Resultado" onClick="trasladarctas()"> 
+                        <input type="button" <?php echo $colorButtonTrasladar; $disabledButtonTrasladar ?> name="trasladar" value=" Trasladar Resultado" onClick="trasladarctas2()">
                         <input id="cuentautilidad" name="cuentautilidad" type="hidden" value="<?php echo $_POST['cuentautilidad']?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscactacu(event)"  onClick="document.getElementById('cuentautilidad').focus();document.getElementById('cuentautilidad').select();">
  						<input type="hidden" value="" name="bcce">
   						<input id="ncuentautilidad"  name="ncuentautilidad" type="hidden" value="<?php echo $_POST['ncuentautilidad']?>" size="80" readonly>
