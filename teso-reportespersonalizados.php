@@ -288,7 +288,7 @@
                                         <td>".$val->name."</td>
                                         <input type='hidden' name='titulo_".$i."[]' id='titulo_".$i."[]' value='".$val->name."' />
                                     ";
-
+                                $i++;
                             }
                             /* while ($i < $cantColum) 
                             {
