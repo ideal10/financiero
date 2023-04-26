@@ -276,7 +276,7 @@
                         <input type="hidden" value="<?php echo $_POST['gencom']?>" name="gencom"> 
                         <input type="hidden" value="<?php echo $_POST['gentrasladar']?>" name="gentrasladar">
                         <input type="button" <?php echo $colorButtonGenerar; $disabledButtonGenerar ?> name="genera" id = "genera" value=" Generar " onClick="generar()"> 
-                        <input type="button" <?php echo $colorButtonCerrar; $disabledButtonCerrar ?> name="contabiliza" value=" Cerrar Cuentas " onClick="guardar()" disabled> 
+                        <input type="button" <?php echo $colorButtonCerrar; $disabledButtonCerrar ?> name="contabiliza" value=" Cerrar Cuentas " onClick="guardar()"> 
                         <input type="button" <?php echo $colorButtonCalcular; $disabledButtonCalcular ?> name="calcular" value=" Calcular Resultado" onClick="trasladarctas()"> 
                         <input type="button" <?php echo $colorButtonTrasladar; $disabledButtonTrasladar ?> name="trasladar" value=" Trasladar Resultado" onClick="trasladarctas2()">
                         <input id="cuentautilidad" name="cuentautilidad" type="hidden" value="<?php echo $_POST['cuentautilidad']?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscactacu(event)"  onClick="document.getElementById('cuentautilidad').focus();document.getElementById('cuentautilidad').select();">
