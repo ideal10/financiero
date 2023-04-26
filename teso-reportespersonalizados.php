@@ -282,16 +282,24 @@
                 
                             $i = 0;
                             echo "	<tr class='titulos'>";
-                            while ($i < $cantColum) 
+                            $metadatos = mysqli_fetch_fields($result);
+                            foreach ($metadatos as $val) {
+                                echo "
+                                        <td>".$val->name."</td>
+                                        <input type='hidden' name='titulo_".$i."[]' id='titulo_".$i."[]' value='".$val->name."' />
+                                    ";
+
+                            }
+                            /* while ($i < $cantColum) 
                             {
-                                $metadatos = mysqli_fetch_field($result, $i);
+                                $metadatos = mysqli_fetch_fields($result);
                                 echo "
                                         <td>".$metadatos->name."</td>
                                         <input type='hidden' name='titulo_".$i."[]' id='titulo_".$i."[]' value='".$metadatos->name."' />
                                     ";
 
                                 $i++;
-                            }
+                            } */
                             echo "<tr>";
                             $iter='saludo1b';
                             $iter2='saludo2b';
