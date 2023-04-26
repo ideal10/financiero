@@ -500,7 +500,7 @@
 					<input type="hidden" name="interesesavi" id="interesesavi" value="<?php echo @$_POST['interesesavi'];?>"/>
 					<input type="hidden" name="interesesbom" id="interesesbom" value="<?php echo @$_POST['interesesbom'];?>"/>
 					<?php
-						e$_POST['totalc']=0;
+						$_POST['totalc']=0;
 						for ($x=0;$x<count($_POST['dbancos']);$x++)
 						{		 
 							echo "
