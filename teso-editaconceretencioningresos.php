@@ -487,80 +487,84 @@
 							</td>
 						</tr>
 					</table>
-					<table class="inicio">
-						<tr><td class="titulos" colspan="7">Detalle Concepto</td></tr>
-						<tr><td class="titulos2">Fecha</td><td class="titulos2">CC</td><td class="titulos2">Cuenta</td><td class="titulos2">Nombre Cuenta</td><td class="titulos2">Debito</td><td class="titulos2">Credito</td><td class="titulos2"><img src="imagenes/del.png" ><input type='hidden' name='elimina' id='elimina'></td></tr>
-						<?php
-			 
-						if ($_POST['elimina']!='')
-		 				{	
-							$posi=$_POST['elimina'];
-							unset($_POST['dcuentas'][$posi]);
-							unset($_POST['dncuentas'][$posi]);
-							unset($_POST['dccs'][$posi]);
-							unset($_POST['dcreditos'][$posi]);		 		 		 		 		 
-							unset($_POST['ddebitos'][$posi]);	
-							unset($_POST['fecha'][$posi]);
-							$_POST['dcuentas']= array_values($_POST['dcuentas']); 
-							$_POST['dncuentas']= array_values($_POST['dncuentas']); 		 		 
-							$_POST['dccs']= array_values($_POST['dccs']); 
-							$_POST['fecha']= array_values($_POST['fecha']);
-							$_POST['dcreditos']= array_values($_POST['dcreditos']); 
-							$_POST['ddebitos']= array_values($_POST['ddebitos']);
-		 				}
-	
-						if ($_POST['agregadet']=='1')
-		 				{
-							$cuentacred=0;
-							$cuentadeb=0;
-							$diferencia=0;
-							$_POST['dcuentas'][]=$_POST['cuenta'];
-							$_POST['dncuentas'][]=$_POST['ncuenta'];
-							$_POST['dccs'][]=$_POST['cc'];		 
-							$_POST['fecha'][]=$_POST['fecha1'];
-							if ($_POST['debcred']==1)
-							{
-								$_POST['dcreditos'][]='N';
-								$_POST['ddebitos'][]="S";
-							}
-							else
-							{
-								$_POST['dcreditos'][]='S';
-								$_POST['ddebitos'][]="N";
-							}
-							$_POST['agregadet']=0;
-							?>
-							<script>
-									//document.form2.cuenta.focus();	
-									document.form2.cc.select();
-									document.form2.cc.value="";
-							</script>
+
+					<div class="subpantallac" style="height:51.8%; width:99.6%; overflow-x:hidden;">
+						<table class="inicio">
+							<tr><td class="titulos" colspan="7">Detalle Concepto</td></tr>
+							<tr><td class="titulos2">Fecha</td><td class="titulos2">CC</td><td class="titulos2">Cuenta</td><td class="titulos2">Nombre Cuenta</td><td class="titulos2">Debito</td><td class="titulos2">Credito</td><td class="titulos2"><img src="imagenes/del.png" ><input type='hidden' name='elimina' id='elimina'></td></tr>
 							<?php
-		 				}
-						$iter='saludo1a';
-						$iter2='saludo2';
-						for ($x=0;$x< count($_POST['dcuentas']);$x++)
-						{
-							echo "<tr class='$iter'>
-							<td ><input name='fecha[]' value='".$_POST['fecha'][$x]."' type='text' size='8' class='inpnovisibles' readonly></td>
-							<td style='width:10%'><input name='dccs[]' value='".$_POST['dccs'][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-							<td style='width:10%'>
-								<input name='dcuentas[]' value='".$_POST['dcuentas'][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								<td style='width:50%'>
-								<input name='dncuentas[]' value='".$_POST['dncuentas'][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+				
+							if ($_POST['elimina']!='')
+							{	
+								$posi=$_POST['elimina'];
+								unset($_POST['dcuentas'][$posi]);
+								unset($_POST['dncuentas'][$posi]);
+								unset($_POST['dccs'][$posi]);
+								unset($_POST['dcreditos'][$posi]);		 		 		 		 		 
+								unset($_POST['ddebitos'][$posi]);	
+								unset($_POST['fecha'][$posi]);
+								$_POST['dcuentas']= array_values($_POST['dcuentas']); 
+								$_POST['dncuentas']= array_values($_POST['dncuentas']); 		 		 
+								$_POST['dccs']= array_values($_POST['dccs']); 
+								$_POST['fecha']= array_values($_POST['fecha']);
+								$_POST['dcreditos']= array_values($_POST['dcreditos']); 
+								$_POST['ddebitos']= array_values($_POST['ddebitos']);
+							}
+		
+							if ($_POST['agregadet']=='1')
+							{
+								$cuentacred=0;
+								$cuentadeb=0;
+								$diferencia=0;
+								$_POST['dcuentas'][]=$_POST['cuenta'];
+								$_POST['dncuentas'][]=$_POST['ncuenta'];
+								$_POST['dccs'][]=$_POST['cc'];		 
+								$_POST['fecha'][]=$_POST['fecha1'];
+								if ($_POST['debcred']==1)
+								{
+									$_POST['dcreditos'][]='N';
+									$_POST['ddebitos'][]="S";
+								}
+								else
+								{
+									$_POST['dcreditos'][]='S';
+									$_POST['ddebitos'][]="N";
+								}
+								$_POST['agregadet']=0;
+								?>
+								<script>
+										//document.form2.cuenta.focus();	
+										document.form2.cc.select();
+										document.form2.cc.value="";
+								</script>
+								<?php
+							}
+							$iter='saludo1a';
+							$iter2='saludo2';
+							for ($x=0;$x< count($_POST['dcuentas']);$x++)
+							{
+								echo "<tr class='$iter'>
+								<td ><input name='fecha[]' value='".$_POST['fecha'][$x]."' type='text' size='8' class='inpnovisibles' readonly></td>
+								<td style='width:10%'><input name='dccs[]' value='".$_POST['dccs'][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
 								<td style='width:10%'>
-								<input name='ddebitos[]' value='".$_POST['ddebitos'][$x]."' type='text' style='width:100%' onDblClick='llamarventanadeb(this,$x)' class='inpnovisibles' readonly></td>
-								<td style='width:10%'>
-								<input name='dcreditos[]' value='".$_POST['dcreditos'][$x]."' type='text' style='width:100%' onDblClick='llamarventanacred(this,$x)'  class='inpnovisibles' readonly></td>
-								<td style='width:3%'>
-								<a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
-								$aux=$iter;
-								$iter=$iter2;
-								$iter2=$aux;
-		 				}	 
-		 				?>
-						<tr></tr>
-					</table>
+									<input name='dcuentas[]' value='".$_POST['dcuentas'][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+									<td style='width:50%'>
+									<input name='dncuentas[]' value='".$_POST['dncuentas'][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+									<td style='width:10%'>
+									<input name='ddebitos[]' value='".$_POST['ddebitos'][$x]."' type='text' style='width:100%' onDblClick='llamarventanadeb(this,$x)' class='inpnovisibles' readonly></td>
+									<td style='width:10%'>
+									<input name='dcreditos[]' value='".$_POST['dcreditos'][$x]."' type='text' style='width:100%' onDblClick='llamarventanacred(this,$x)'  class='inpnovisibles' readonly></td>
+									<td style='width:3%'>
+									<a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
+									$aux=$iter;
+									$iter=$iter2;
+									$iter2=$aux;
+							}	 
+							?>
+							<tr></tr>
+						</table>
+					</div>
+
 				</form>
 				<?php 
 				//********** GUARDAR EL COMPROBANTE ***********
