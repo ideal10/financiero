@@ -455,24 +455,6 @@
 						</td>
 					</tr>
 					<tr>
-						<td class="saludo1">Descuento Industria</td>
-						<td class="saludo2">
-							<input type="text" id="descuenindus" name="descuenindus" value="<?php echo number_format($_POST['descuenindus'],2,',','.')?>"  style="text-align:right;" readonly>
-						</td>
-					</tr>
-					<tr>
-						<td class="saludo1">Descuento Bomberil</td>
-						<td class="saludo2">
-							<input type="text" id="descuenbombe" name="descuenbombe" value="<?php echo number_format($_POST['descuenbombe'],2,',','.')?>"  style="text-align:right;" readonly>
-						</td>
-					</tr>
-					<tr>
-						<td class="saludo1">Descuento Avisos y Tableros</td>
-						<td class="saludo2">
-							<input type="text" id="descuenaviso" name="descuenaviso" value="<?php echo number_format($_POST['descuenaviso'],2,',','.')?>"  style="text-align:right;" readonly>
-						</td>
-					</tr>
-					<tr>
 						<td class="saludo1">Recargo Bomberil</td>
 						<td class="saludo2">
 							<input id="bomberil" name="bomberil" type="text"  value="<?php echo number_format($_POST['bomberil'],2,',','.')?>" style="text-align:right;" readonly>
@@ -496,6 +478,9 @@
 							<input id="saldopagar" name="saldopagar" type="text"  value="<?php echo number_format($_POST['saldopagar'],2,',','.')?>" style="text-align:right;" readonly>
 						</td>
 					</tr>
+					<input type="hidden" name="descuenindus" id="descuenindus" value="<?php echo @$_POST['descuenindus']?>"/>
+					<input type="hidden" name="descuenaviso" id="descuenaviso" value="<?php echo @$_POST['descuenaviso']?>"/>
+					<input type="hidden" name="descuenbombe" id="descuenbombe" value="<?php echo @$_POST['descuenbombe']?>"/>
 					<input type="hidden" name="interesesind" id="interesesind" value="<?php echo @$_POST['interesesind'];?>"/>
 					<input type="hidden" name="interesesavi" id="interesesavi" value="<?php echo @$_POST['interesesavi'];?>"/>
 					<input type="hidden" name="interesesbom" id="interesesbom" value="<?php echo @$_POST['interesesbom'];?>"/>
