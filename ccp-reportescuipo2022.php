@@ -139,6 +139,17 @@
 					document.form2.target = "";
 				}
 			}
+			function generarinf(){
+				document.form2.oculto.value = "2";
+				document.form2.submit(); 
+			}
+			function auxNormas(cuenta){
+				document.form2.action = "ccp-cuentasingresostiponorma.php?cuenta=" + cuenta;
+				document.form2.target = "_BLANK";
+				document.form2.submit();
+				document.form2.action = "";
+				document.form2.target = "";
+			}
 		</script>
 		<?php
 			function buscarfuentecuipo($codigo){
@@ -189,6 +200,19 @@
 				else if($valor1 >= $valor2 && $valor2 >= $valor3){$color="style='background-color:rgba(25,151,255,1.00) !important;'";}
 				else {$color="style='background-color:rgba(246,17,21,0.93) !important;'";}
 				return $color;
+			}
+			function busca_tercero_chip($tercero){
+				$linkbd=conectar_v7();
+				$linkbd -> set_charset("utf8");
+				$sql = "SELECT codigo FROM ccpet_chip WHERE nit LIKE '$tercero%' AND version = (SELECT MAX(version) FROM ccpet_chip )";
+				$res = mysqli_query($linkbd, $sql);
+				$row = mysqli_fetch_row($res);
+				if($row[0] != ''){
+					$codigo = $row[0];
+				}else{
+					$codigo = 1;
+				}
+				return $codigo;
 			}
 		?>
 	</head>
@@ -286,7 +310,7 @@
 					</td>
 					<td class="tamano01" style="width:2.5cm;">Codigo Entidad:</td>
 					<td style="width:16%;"><input name="codent" type="text" value="<?php echo $_POST['codent'] ?>" style="width:98%;height:30px;"></td>
-					<td style="padding-bottom:0px"><em class="botonflecha" onClick="document.form2.submit()">Generar</em></td>
+					<td style="padding-bottom:0px"><em class="botonflecha" onClick="generarinf()">Generar</em></td>
 					<input type="hidden" value="1" name="oculto">
 					
 				</tr>
@@ -759,7 +783,7 @@
 									{
 										$cx = 0;
 										$sqlrecatrans="
-										SELECT pitp.valor, pitp.fuente, pitp.productoservicio, pitp.idrecibo, titp.mediopago
+										SELECT pitp.valor, pitp.fuente, pitp.productoservicio, pitp.idrecibo, titp.mediopago, titp.tercero
 										FROM pptoingtranppto AS pitp
 										INNER JOIN tesorecaudotransferencia AS titp
 										ON pitp.idrecibo = titp.id_recaudo AND pitp.cuenta = '$rowcta[0]'
@@ -788,7 +812,7 @@
 												$varfuentes[] = 'NO APLICA';
 												$varfuentes2[] = 'NO APLICA';
 											}
-											$vartercerochip[] = 1;
+											$vartercerochip[] = busca_tercero_chip($rowrecatrans[5]);
 											$varpolpublicas[] = '';
 											if($rowrecatrans[4] == '1'){
 												$valrecactualscf[] = 0;
@@ -1383,7 +1407,7 @@
 								$fechapartes = explode('-', $rowver[7]);
 								$fechainforme = "$fechapartes[2]-$fechapartes[1]-$fechapartes[0]";
 								echo "
-								<tr class=$iter>
+								<tr class=$iter onDblClick=\"auxNormas('$rowver[1]')\">
 									<td class='titulos2'>
 										<a onClick=\"detalleb('$c','$rowver[1]','$rowver[3]','$rowver[17]')\" style='cursor:pointer;'>
 											<img id='img$c' src='imagenes/plus.gif'>
