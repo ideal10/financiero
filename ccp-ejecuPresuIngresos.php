@@ -57,10 +57,6 @@
             .tamano01 {
                 text-align: center !important;
             }
-
-            td {
-				font-family: "Courier New", monospace;
-            }
 		</style>
 	</head>
 	<body>
@@ -142,40 +138,53 @@
                           
                         </table>
 
-						<div class='subpantalla' style='height:61vh; width:99.2%; margin-top:0px;'>
-							<table>
-								<tr>
-									<td class="titulos" colspan="10">.: Detalles informe</td>
-								</tr>
-							</table>
-
-                            <table class=''>
+						<table>
+							<tr>
+								<td class="titulos" colspan="20">.: Detalles informe</td>
+							</tr>
+						</table>
+						<div class='subpantalla' style='height:58vh; width:99.2%; margin-top:0px; '>
+                            <table>
                                 <thead>
                                     <tr style="text-align:Center;">
-                                        <th class="titulosnew00" style="width:6%;">Codigo</th>
+										<th class="titulosnew00" style="width:3%;">Vig. gasto</th>
+										<th class="titulosnew00" style="width:3%;">Sec. Presupuestal</th>
+                                        <th class="titulosnew00" style="width:5%;">Codigo</th>
                                         <th class="titulosnew00">Nombre</th>
-                                        <th class="titulosnew00" style="width:8%;">Presupuesto Inicial</th>
-                                        <th class="titulosnew00" style="width:8%;">Adición</th>
-                                        <th class="titulosnew00" style="width:8%;">Reducción</th>
-										<th class="titulosnew00" style="width:8%;">Definitivo</th>
-										<th class="titulosnew00" style="width:8%;">Superavit fiscal</th>
-										<th class="titulosnew00" style="width:8%;">Recaudos anteriores</th>
-										<th class="titulosnew00" style="width:8%;">Recaudos de consulta</th>
-										<th class="titulosnew00" style="width:8%;">Total recaudos</th>
-										<th class="titulosnew00" style="width:8%;">Saldo por recaudar</th>
-                                        <th class="titulosnew00" style="width:8%;">En ejecucción</th>
+										<th class="titulosnew00" style="width:5%;">Fuente</th>
+										<th class="titulosnew00" style="width:3%;">Medio Pago</th>
+										<th class="titulosnew00" style="width:3%;">CPC</th>
+                                        <th class="titulosnew00" style="width:6%;">Presupuesto Inicial</th>
+                                        <th class="titulosnew00" style="width:6%;">Adición</th>
+                                        <th class="titulosnew00" style="width:6%;">Reducción</th>
+										<th class="titulosnew00" style="width:6%;">Definitivo</th>
+										<th class="titulosnew00" style="width:6%;">Superavit fiscal</th>
+										<th class="titulosnew00" style="width:6%;">Recaudos anteriores</th>
+										<th class="titulosnew00" style="width:6%;">Recaudos de consulta</th>
+										<th class="titulosnew00" style="width:6%;">Total recaudos</th>
+										<th class="titulosnew00" style="width:6%;">Saldo por recaudar</th>
+                                        <th class="titulosnew00" style="width:6%;">En ejecucción</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(det,index) in detalles" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
-										<td style="width:6%; font: 120% sans-serif; padding-left:5px; text-align:left;">{{ det[0] }}</td>
-										<td style="font: 120% sans-serif; padding-left:5px; text-align:center;">{{ det[1] }}</td>
-										<td style="width:8%; font: 120% sans-serif; padding-left:5px; text-align:right;">{{ formatonumero(det[2]) }}</td>
-										<td style="width:8%; font: 120% sans-serif; padding-left:5px; text-align:right;">{{ formatonumero(det[3]) }}</td>
-										<td style="width:8%; font: 120% sans-serif; padding-left:5px; text-align:right;">{{ formatonumero(det[4]) }}</td>
-										<td style="width:8%; font: 120% sans-serif; padding-left:5px; text-align:right;">{{ formatonumero(det[5]) }}</td>
-										<td style="width:8%; font: 120% sans-serif; padding-left:5px; text-align:right;">{{ formatonumero(det[6]) }}</td>
-										<td style="width:8%; font: 120% sans-serif; padding-left:5px; text-align:right;">{{ formatonumero(det[7]) }}</td>
+                                    <tr v-for="(det,index) in detalles" v-bind:class="det[0] === 'A' ? 'saludo2a' : 'saludo1a'">
+										<td style="width:3%; text-align:center; ">{{ det[1] }}</td>
+										<td style="width:3%; text-align:center;">{{ det[2] }}</td>
+										<td style="width:5%; text-align:left;">{{ det[3] }}</td>
+										<td style="text-align:left;">{{ det[4] }}</td>
+										<td style="width:5%; text-align:left;">{{ det[5] }}</td>
+										<td style="width:3%; text-align:left;">{{ det[6] }}</td>
+										<td style="width:3%; text-align:left;">{{ det[7] }}</td>
+										<td style="width:6%; text-align:right;">{{ formatonumero(det[8]) }}</td>
+										<td style="width:6%; text-align:right;">{{ formatonumero(det[9]) }}</td>
+										<td style="width:6%; text-align:right;">{{ formatonumero(det[10]) }}</td>
+										<td style="width:6%; text-align:right;">{{ formatonumero(det[11]) }}</td>
+										<td style="width:6%; text-align:right;">{{ formatonumero(det[12]) }}</td>
+										<td style="width:6%; text-align:right;">{{ formatonumero(det[13]) }}</td>
+										<td style="width:6%; text-align:right;">{{ formatonumero(det[14]) }}</td>
+										<td style="width:6%; text-align:right;">{{ formatonumero(det[15]) }}</td>
+										<td style="width:6%; text-align:right;">{{ formatonumero(det[16]) }}</td>
+										<td style="width:6%; text-align:right;">{{ det[17] }}</td>
                                     </tr>
                                 </tbody>
                             </table>

@@ -71,7 +71,6 @@ var app = new Vue({
                 await axios.post('presupuesto_ccpet/ejecucionIngresos/ccp-ejecuPresuIngresos.php?action=datosFormulario&fechaIni='+fechaIni+'&fechaFin='+fechaFin+'&secPresu='+this.secPresu+'&medioPago='+this.medioPago+'&vigGasto='+this.vigGasto)
                 .then((response) => {
                     
-                    console.log(response.data);
                     app.detalles = response.data.detalles;
                 }).catch((error) => {
                     this.error = true;
