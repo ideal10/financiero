@@ -639,8 +639,8 @@
 					//Otras Deducciones
 					if($row[9]!=0){
 						$ctaconcepto=$ctacont='';
-						$sqlrd1="
-						SELECT T1.valor,T2.id_retencion,T2.tipopago 
+						$sqlrd1 =
+						"SELECT T1.valor, T2.id_retencion, T2.tipopago, T2.modo_pago 
 						FROM humnominaretenemp AS T1 
 						INNER JOIN humretenempleados AS T2 
 						ON T1.id = T2.id 
@@ -688,12 +688,22 @@
 							$iter2=$aux;
 							$con+=1;
 							//credito
-							$sqlrcu="SELECT DISTINCT T1.nombre,T1.beneficiario,T2.cuenta FROM humvariablesretenciones T1, humvariablesretenciones_det T2 WHERE T1.codigo = '$rowd1[1]' AND T1.codigo = T2.codigo AND T2.credito = 'S' AND fechainicial=(SELECT MAX(T3.fechainicial) FROM humvariablesretenciones_det T3 WHERE T3.codigo=T2.codigo AND T3.credito = 'S' AND T3.fechainicial<='".$_POST['fechafi']."')";
-							$respcu = mysqli_query($linkbd,$sqlrcu);
-							while ($rowcu =mysqli_fetch_row($respcu)){
-								$ctaconcepto=$rowcu[2];
-								$docbenefi=$rowcu[1];
-								$nomdescu=ucwords(strtolower($rowcu[0])); 
+							if($rowd1[3] == 'CSF'){
+								$sqlrcu = "SELECT DISTINCT T1.nombre, T1.beneficiario, T2.cuenta FROM humvariablesretenciones T1, humvariablesretenciones_det T2 WHERE T1.codigo = '$rowd1[1]' AND T1.codigo = T2.codigo AND T2.credito = 'S' AND fechainicial=(SELECT MAX(T3.fechainicial) FROM humvariablesretenciones_det T3 WHERE T3.codigo=T2.codigo AND T3.credito = 'S' AND T3.fechainicial<='".$_POST['fechafi']."')";
+								$respcu = mysqli_query($linkbd,$sqlrcu);
+								while ($rowcu = mysqli_fetch_row($respcu)){
+									$ctaconcepto = $rowcu[2];
+									$docbenefi = $rowcu[1];
+									$nomdescu = ucwords(strtolower($rowcu[0])); 
+								}
+							}else{ 
+								$sqlrcu = "SELECT cuentacontable, tercero FROM tesomediodepagossf WHERE id = '$rowd1[1]'";
+								$respcu = mysqli_query($linkbd,$sqlrcu);
+								while ($rowcu = mysqli_fetch_row($respcu)){
+									$ctaconcepto = $rowcu[0];
+									$docbenefi = $row[0];
+									$nomdescu = ucwords(strtolower($rowcu[0])); 
+								}
 							}
 							//Cuenta credito otras deducciones
 							$nresul=buscacuenta($ctaconcepto);
