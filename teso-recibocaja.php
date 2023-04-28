@@ -2084,7 +2084,7 @@
 									for($x=0;$x<count($_POST['dcoding']);$x++)
 									{
 										//***** BUSQUEDA INGRESO ********
-										$sqlri="Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' and vigencia=$vigusu";
+										$sqlri="Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '".$_POST['dcoding'][$x]."')";
 										$resi=mysqli_query($linkbd,$sqlri);
 										while($rowi=mysqli_fetch_row($resi))
 										{

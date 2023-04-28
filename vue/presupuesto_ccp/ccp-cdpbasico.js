@@ -445,37 +445,50 @@ var app = new Vue({
         buscarCodigoCpc: async function(){
 
             if(this.codigoCpc != ''){
-                let iniciCodigoCpc = this.codigoCpc.substr(0,1);
-                let finCuenta = this.cuenta.substr(-1, 1);
-                if (iniciCodigoCpc == finCuenta) {
-                    //if(this.codigoCpc.substr(0,1))
-                    this.loading = true;
-                    await axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=buscarCpc&codigoCpc=' + this.codigoCpc)
-                    .then((response) => {
-                        
-                        if(response.data.resultBusquedaCpc.length > 0){
+                if(this.codigoCpc.length > 4){
+
+                    let iniciCodigoCpc = this.codigoCpc.substr(0,1);
+                    let finCuenta = this.cuenta.substr(-1, 1);
+                    if (iniciCodigoCpc == finCuenta) {
+                        //if(this.codigoCpc.substr(0,1))
+                        this.loading = true;
+                        await axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=buscarCpc&codigoCpc=' + this.codigoCpc)
+                        .then((response) => {
                             
-                            app.nombreCodigoCpc = response.data.resultBusquedaCpc[0][0];
+                            if(response.data.resultBusquedaCpc.length > 0){
+                                
+                                app.nombreCodigoCpc = response.data.resultBusquedaCpc[0][0];
+                                
+                                
+                            }else{
+                                Swal.fire(
+                                    'C&oacute;digo CPC incorrecto.',
+                                    'Este C&oacute;digo no existe en el catalogo CPC del sistema.',
+                                    'warning'
+                                    ).then((result) => {
+                                        app.nombreCodigoCpc = '';
+                                        app.codigoCpc = '';
+                                    });
+                            }
                             
-                            
-                        }else{
-                            Swal.fire(
-                                'C&oacute;digo CPC incorrecto.',
-                                'Este C&oacute;digo no existe en el catalogo CPC del sistema.',
-                                'warning'
-                                ).then((result) => {
-                                    app.nombreCodigoCpc = '';
-                                    app.codigoCpc = '';
-                                });
-                        }
-                        
-                    }).finally(() => {
-                        this.loading =  false;
-                    });
+                        }).finally(() => {
+                            this.loading =  false;
+                        });
+                    }else{
+                        Swal.fire(
+                            'C&oacute;digo CPC equivocado.',
+                            'Este C&oacute;digo no pertenece a esta esta cuenta ccpet.',
+                            'warning'
+                            ).then((result) => {
+                                app.nombreCodigoCpc = '';
+                                app.codigoCpc = '';
+                            }
+                        );
+                    }
                 }else{
                     Swal.fire(
                         'C&oacute;digo CPC equivocado.',
-                        'Este C&oacute;digo no pertenece a esta esta cuenta ccpet.',
+                        'Este C&oacute;digo debe tener como m&iacute;nimo 5 digitos.',
                         'warning'
                         ).then((result) => {
                             app.nombreCodigoCpc = '';
