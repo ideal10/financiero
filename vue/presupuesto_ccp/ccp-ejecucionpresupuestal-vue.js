@@ -65,6 +65,26 @@ var app = new Vue({
         
         this.seccionPresupuestal();
         this.vigenciasDelgasto();
+        document.getElementById('fc_1198971545').value = '01'+'/'+'01'+'/'+this.vigencia;
+        let today = new Date();
+ 
+        // `getDate()` devuelve el día del mes (del 1 al 31)
+        let day = today.getDate();
+        
+        // `getMonth()` devuelve el mes (de 0 a 11)
+        let month = today.getMonth() + 1;
+
+        
+        // `getFullYear()` devuelve el año completo
+        let year = today.getFullYear();
+        
+        // muestra la fecha de hoy en formato `MM/DD/YYYY`
+        console.log(`${month}/${day}/${year}`);
+
+        let dayFormat = day.toString().padStart(2, '0');
+        let monthFormat = month.toString().padStart(2, '0');
+
+        document.getElementById('fc_1198971546').value = `${dayFormat}/${monthFormat}/${year}`;
         
     },
 
@@ -929,40 +949,12 @@ var app = new Vue({
                 var def = 0;
                 if(element[2] == 'C'){
 
-                    if(typeof element[7] == 'string'){
-                        
-                        var inicial = element[7];
-                    }else{
-                        var inicial = element[7];
-                    }
-
-                    if(typeof element[8] == 'string'){
-                        var adicion = element[8];
-                    }else{
-                        var adicion = element[8];
-                    }
-
-
-                    if(typeof element[9] == 'string'){
-                        var reduccion = element[9];
-                    }else{
-                        var reduccion = element[9];
-                    }
-
-                    if(typeof element[10] == 'string'){
-                        var credito = element[10];
-                    }else{
-                        var credito = element[10];
-                    }
-
-                    
-                    if(typeof element[11] == 'string'){
-                        var contracredito = element[11];
-                    }else{
-
-                        var contracredito = element[11];
-                    }
-                    
+                    var inicial = element[7];
+                    var adicion = element[8];
+                    var reduccion = element[9];
+                    var credito = element[10];
+                
+                    var contracredito = element[11];
                     
                     def = parseFloat(inicial) + parseFloat(adicion) - parseFloat(reduccion) + parseFloat(credito) - parseFloat(contracredito);
                     this.arbolFuncionamiento[index].push(def);
