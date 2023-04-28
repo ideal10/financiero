@@ -286,8 +286,9 @@
 							$criterio3="AND tipo='$_POST[tipo]'";
 						}
 						
-						if($_POST['periodo']<10)
-						$_POST['periodo']="0".$_POST['periodo'];
+						if($_POST['periodo']<10) {
+							$_POST['periodo']="0".$_POST['periodo'];
+						}
 						$fechadep=$_POST['vigdep'].'-'.$_POST['periodo'].'-01';
 					//	$criterio2=" and fechaultdep<$fechadep"; 
 						$sqlr="SELECT * FROM acticrearact_det WHERE estado='S' AND mesesdepacum <= nummesesdep AND fechact <= '$fechadep' $criterio $criterio1 $criterio3 ORDER BY placa";
@@ -391,7 +392,9 @@
 						{
 							$criterio3=" and tipo='$_POST[tipo]'";
 						}
-						
+						if($_POST['periodo']<10) {
+							$_POST['periodo']="0".$_POST['periodo'];
+						}
 						$fechadep=$_POST['vigdep'].'-'.$_POST['periodo'].'-01';
 						$criterio2=" and fechaultdep<$fechadep"; 
 						$sqlr="SELECT * FROM acticrearact_det WHERE estado='S' AND mesesdepacum <= nummesesdep AND fechact <= '$fechadep' $criterio $criterio1 $criterio3 ORDER BY placa";
@@ -623,8 +626,8 @@
 				}
 
 				if ($fechaf >= $rowValidacion[0]) {
-
 					$lastday = mktime (0,0,0,$_POST['periodo'],1,$_POST['vigdep']);
+					
 					$ultdiadep=$_POST['vigdep']."-".$_POST['periodo']."-01";
 					$sq="insert into actidepactivo_cab (id_dep,mes,vigencia,fecha,estado,tipo_mov) values ($consec,$_POST[periodo],$_POST[vigdep],'$fechaf','S',201)";
 					mysqli_query($linkbd,$sq);
@@ -632,6 +635,7 @@
 					mysqli_query($linkbd,$sqlr);
 					$idcomp=mysqli_insert_id($linkbd);
 					$total=0;
+
 					for($x=0;$x<count($_POST['dplaca']);$x++)
 					{
 						$tipo=substr($_POST['dplaca'][$x],0,6);
