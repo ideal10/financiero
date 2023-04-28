@@ -473,6 +473,19 @@
 	box-sizing: border-box;
 }
 /*Titulos para encabezados buscar*/
+.titulosnew01b{
+	background-color:#A171FA;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+	font-weight:bold;
+	color:#222;
+	height:20px;
+	font-size:12px;
+	border-radius: 3px;
+	cursor:pointer;
+}
+.titulosnew01b:hover{
+	background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
+}
 .titulosnew00{
 	background-color:#9DF;
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";

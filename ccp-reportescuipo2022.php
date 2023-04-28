@@ -144,11 +144,13 @@
 				document.form2.submit(); 
 			}
 			function auxNormas(cuenta){
-				document.form2.action = "ccp-cuentasingresostiponorma.php?cuenta=" + cuenta;
+				/*document.form2.action = "ccp-cuentasingresostiponorma.php?cuenta=" + cuenta;
 				document.form2.target = "_BLANK";
 				document.form2.submit();
 				document.form2.action = "";
-				document.form2.target = "";
+				document.form2.target = "";*/
+				mypop=window.open('ventana-normascuipo.php?cuenta='+cuenta,'','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900px,height=500px');
+				mypop.focus();
 			}
 		</script>
 		<?php
@@ -202,7 +204,7 @@
 				return $color;
 			}
 			function busca_tercero_chip($tercero){
-				$linkbd=conectar_v7();
+				$linkbd = conectar_v7();
 				$linkbd -> set_charset("utf8");
 				$sql = "SELECT codigo FROM ccpet_chip WHERE nit LIKE '$tercero%' AND version = (SELECT MAX(version) FROM ccpet_chip )";
 				$res = mysqli_query($linkbd, $sql);
@@ -213,6 +215,15 @@
 					$codigo = 1;
 				}
 				return $codigo;
+			}
+			function nombre_tercero_chip($tercero){
+				$linkbd = conectar_v7();
+				$linkbd -> set_charset("utf8");
+				$sql = "SELECT nombre FROM ccpet_chip WHERE codigo LIKE '$tercero%' AND version = (SELECT MAX(version) FROM ccpet_chip )";
+				$res = mysqli_query($linkbd, $sql);
+				$row = mysqli_fetch_row($res);
+				$nombre = $row[0];
+				return $nombre;
 			}
 		?>
 	</head>
@@ -478,10 +489,10 @@
 							<div class='subpantallap' style='height:66.5%; width:99.6%;'>
 								<table class='inicio' align='center'>
 									<tr>
-										<td colspan='17' class='titulos'><p class='neon_titulos'>.: B. EJECUCI&Oacute;N DE INGRESOS:</p></td>
+										<td colspan='18' class='titulos'><p class='neon_titulos'>.: B. EJECUCI&Oacute;N DE INGRESOS:</p></td>
 									</tr>
 									<tr>
-										<td style='width:20%;' colspan='3' id='totalcuentas'></td>
+										<td style='width:20%;' colspan='4' id='totalcuentas'></td>
 										<td colspan='3'>
 											<div id='progreso' class='ProgressBar' style='display:none; float:left'>
 												<div class='ProgressBarText'><span id='getprogress'></span>&nbsp;% </div>
@@ -500,6 +511,7 @@
 										<td class='titulos2' style='width:2px;'><img src='imagenes/plus.gif'></td>
 										<td class='titulos2' colspan='2'>&Aacute;RBOL DE CONCEPTOS</td>
 										<td class='titulos2'>CPC</td>
+										<td class='titulos2'>DETALLE SECTORIAL</td>
 										<td class='titulos2'>APLICA DESTINACI&Oacute;N ESPECIFICA</td>
 										<td class='titulos2'>TIPO DE NORMA QUE DEFINE LA DESTINACI&Oacute;N</td>
 										<td class='titulos2'>NUMERO DE LA NORMA</td>
@@ -550,7 +562,7 @@
 								while ($rowcta = mysqli_fetch_row($rescta)){
 									$numid++;
 									$c++;
-									$sqlnormas = "SELECT aplicade,tiponorma,numeronorma,fechanorma FROM ccpecuentastiponormas WHERE cuenta = '$rowcta[0]' AND estado='S'";
+									$sqlnormas = "SELECT aplicade,tiponorma,numeronorma,fechanorma FROM ccpecuentastiponormas WHERE cuenta = '$rowcta[0]' AND estado='W'";
 									$resnormas = mysqli_query($linkmulti,$sqlnormas);
 									$rownormas = mysqli_fetch_row($resnormas);
 									//RECIBOS DE CAJA
@@ -1406,8 +1418,44 @@
 								}
 								$fechapartes = explode('-', $rowver[7]);
 								$fechainforme = "$fechapartes[2]-$fechapartes[1]-$fechapartes[0]";
+								$caltotal1 = $rowver[12];
+								$caltotal2 = $rowver[13];
+								$caltotal3 = $rowver[14];
+								$caltotal4 = $rowver[15];
+								$caltotal5 = $rowver[16];
+								unset ($aplicadexyz, $tiponormaxyz, $numeronormaxyz, $fechanormaxyz, $detsectorialxyz, $porcentajexyz1,$porcentajexyz2, $porcentajexyz3, $porcentajexyz4, $porcentajexyz5);
+								$sqlxy = "SELECT aplicade, tiponorma, numeronorma, fechanorma, detalle_sectorial, porcentaje FROM ccpecuentastiponormas WHERE cuenta = '$rowver[1]'";
+								$resxy = mysqli_query($linkbd,$sqlxy);
+								$contnormas = mysqli_num_rows($resxy);
+								while ($rowxt = mysqli_fetch_row($resxy)){
+									$aplicadexyz[] =  $rowxt[0];
+									$tiponormaxyz[] = $rowxt[1];
+									$numeronormaxyz[] = $rowxt[2];
+									$fechanormaxyz[] = date('d-m-Y',strtotime($rowxt[3])); 
+									$detsectorialxyz[] = $rowxt[4];
+									$porcentajexyz1[] = $rowver[12] * ($rowxt[5]/100);
+									$porcentajexyz2[] = $rowver[13] * ($rowxt[5]/100);
+									$porcentajexyz3[] = $rowver[14] * ($rowxt[5]/100);
+									$porcentajexyz4[] = $rowver[15] * ($rowxt[5]/100);
+									$porcentajexyz5[] = $rowver[16] * ($rowxt[5]/100);
+									if($rowver[12] > 0){
+										$caltotal1 = $caltotal1 - ($rowver[12] * ($rowxt[5]/100));
+									}
+									if($rowver[13] > 0){
+										$caltotal2 = $caltotal2 - ($rowver[13] * ($rowxt[5]/100));
+									}
+									if($rowver[14] > 0){
+										$caltotal3 = $caltotal3 - ($rowver[14] * ($rowxt[5]/100));
+									}
+									if($rowver[15] > 0){
+										$caltotal4 = $caltotal4 - ($rowver[15] * ($rowxt[5]/100));
+									}
+									if($rowver[16] > 0){
+										$caltotal5 = $caltotal5 - ($rowver[16] * ($rowxt[5]/100));
+									}
+								}
 								echo "
-								<tr class=$iter onDblClick=\"auxNormas('$rowver[1]')\">
+								<tr class=$iter >
 									<td class='titulos2'>
 										<a onClick=\"detalleb('$c','$rowver[1]','$rowver[3]','$rowver[17]')\" style='cursor:pointer;'>
 											<img id='img$c' src='imagenes/plus.gif'>
@@ -1416,20 +1464,49 @@
 									<td style='width:10%;'>$rowver[1]</td>
 									<td>$rowver[2]</td>
 									<td>$rowver[3]</td>
-									<td>$rowver[4]</td>
-									<td>$tiponorma</td>
-									<td>$rowver[6]</td>
-									<td>$fechainforme</td>
+									<td style='text-align:center;' onDblClick=\"auxNormas('$rowver[1]')\">0</td>
+									<td onDblClick=\"auxNormas('$rowver[1]')\">$rowver[4]</td>
+									<td onDblClick=\"auxNormas('$rowver[1]')\">$tiponorma</td>
+									<td onDblClick=\"auxNormas('$rowver[1]')\">$rowver[6]</td>
+									<td onDblClick=\"auxNormas('$rowver[1]')\">$fechainforme</td>
 									<td style='text-align:right;'>$".number_format($rowver[8],0,',','.')."</td>
 									<td>$rowver[17]</td>
-									<td>$rowver[10]</td>
+									<td title='".nombre_tercero_chip($rowver[10])."'>$rowver[10]</td>
 									<td>$rowver[11]</td>
-									<td style='text-align:right;'>$".number_format($rowver[12],0,',','.')."</td>
-									<td style='text-align:right;'>$".number_format($rowver[13],0,',','.')."</td>
-									<td style='text-align:right;'>$".number_format($rowver[14],0,',','.')."</td>
-									<td style='text-align:right;'>$".number_format($rowver[15],0,',','.')."</td>
-									<td style='text-align:right;'>$".number_format($rowver[16],0,',','.')."</td>
-								</tr>
+									<td style='text-align:right;' title='$".number_format($rowver[12],0,',','.')."'>$".number_format($caltotal1,0,',','.')."</td>
+									<td style='text-align:right;' title='$".number_format($rowver[13],0,',','.')."'>$".number_format($caltotal2,0,',','.')."</td>
+									<td style='text-align:right;' title='$".number_format($rowver[14],0,',','.')."'>$".number_format($caltotal3,0,',','.')."</td>
+									<td style='text-align:right;' title='$".number_format($rowver[15],0,',','.')."'>$".number_format($caltotal4,0,',','.')."</td>
+									<td style='text-align:right;' title='$".number_format($rowver[16],0,',','.')."'>$".number_format($caltotal5,0,',','.')."</td>
+								</tr>";
+								for ($yz = 0; $yz < $contnormas; $yz++){
+									echo "
+									<tr class=$iter >
+										<td class='titulos2'>
+											<a onClick=\"detalleb('$c','$rowver[1]','$rowver[3]','$rowver[17]')\" style='cursor:pointer;'>
+												<img id='img$c' src='imagenes/plus.gif'>
+											</a>
+										</td>
+										<td style='width:10%;'>$rowver[1]</td>
+										<td>$rowver[2]</td>
+										<td>$rowver[3]</td>
+										<td style='text-align:center;'>".$detsectorialxyz[$yz]."</td>
+										<td>".$aplicadexyz[$yz]."</td>
+										<td>".$tiponormaxyz[$yz]."</td>
+										<td>".$numeronormaxyz[$yz]."</td>
+										<td>".$fechanormaxyz[$yz]."</td>
+										<td style='text-align:right;'>$".number_format($rowver[8],0,',','.')."</td>
+										<td>$rowver[17]</td>
+										<td title='".nombre_tercero_chip($rowver[10])."'>$rowver[10]</td>
+										<td>$rowver[11]</td>
+										<td style='text-align:right;'>$".number_format($porcentajexyz1[$yz],0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format($porcentajexyz2[$yz],0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format($porcentajexyz3[$yz],0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format($porcentajexyz4[$yz],0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format($porcentajexyz5[$yz],0,',','.')."</td>
+									</tr>";
+								}
+								echo"
 								<tr>
 									<td align='center'></td>
 									<td colspan='16'>
@@ -1458,9 +1535,17 @@
 								else {$valortercerochip=$rowver[10];}
 								if($rowver[11]==''){$valorpolitica=0;}
 								else {$valorpolitica=$rowver[11];}
-								fputs($Descriptor1, "D;".$rowver[1].";".$valorcpc.";0;".$valorfuente.";".$valortercerochip.";".$valorpolitica.";".$fechainforme.";".$tiponorma.";".$rowver[12].";".$rowver[13].";".$rowver[14].";".$rowver[15].";".$rowver[16]."\r\n");
-								fputs($Descriptor2, "D\t".$rowver[1]."\t".$valorcpc."\t".'0'."\t".$valorfuente."\t".$valortercerochip."\t".$valorpolitica."\t".$fechainforme."\t".$tiponorma."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\t".$rowver[15]."\t".$rowver[16]."\r\n");
-								fputs($Descriptor3, "D\t".$rowver[1]."\t".$valorcpc."\t".$valorfuente."\t".$valortercerochip."\t".$valorpolitica."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\t".$rowver[15]."\t".$rowver[16]."\r\n");
+								fputs($Descriptor1, "D;".$rowver[1].";".$valorcpc.";0;".$valorfuente.";".$valortercerochip.";".$valorpolitica.";".$fechainforme.";".$tiponorma.";".$caltotal1.";".$caltotal2.";".$caltotal3.";".$caltotal4.";".$caltotal5."\r\n");
+								fputs($Descriptor2, "D\t".$rowver[1]."\t".$valorcpc."\t".'0'."\t".$valorfuente."\t".$valortercerochip."\t".$valorpolitica."\t".$fechainforme."\t".$tiponorma."\t".$caltotal1."\t".$caltotal2."\t".$caltotal3."\t".$caltotal4."\t".$caltotal5."\r\n");
+								fputs($Descriptor3, "D\t".$rowver[1]."\t".$valorcpc."\t".$valorfuente."\t".$valortercerochip."\t".$valorpolitica."\t".$caltotal1."\t".$caltotal2."\t".$caltotal3."\t".$caltotal4."\t".$caltotal5."\r\n");
+								for ($yz = 0; $yz < $contnormas; $yz++){
+									
+									fputs($Descriptor1, "D;".$rowver[1].";".$valorcpc.";".$detsectorialxyz[$yz].";".$valorfuente.";".$valortercerochip.";".$valorpolitica.";".$fechanormaxyz[$yz].";".$tiponormaxyz[$yz].";".$porcentajexyz1[$yz].";".$porcentajexyz2[$yz].";".$porcentajexyz3[$yz].";".$porcentajexyz4[$yz].";".$porcentajexyz5[$yz]."\r\n");
+									
+									fputs($Descriptor2, "D\t".$rowver[1]."\t".$valorcpc."\t".'".$detsectorialxyz[$yz]."'."\t".$valorfuente."\t".$valortercerochip."\t".$valorpolitica."\t".$fechanormaxyz[$yz]."\t".$tiponormaxyz[$yz]."\t".$porcentajexyz1[$yz]."\t".$porcentajexyz2[$yz]."\t".$porcentajexyz3[$yz]."\t".$porcentajexyz4[$yz]."\t".$porcentajexyz5[$yz]."\r\n");
+									
+									fputs($Descriptor3, "D\t".$rowver[1]."\t".$valorcpc."\t".$valorfuente."\t".$valortercerochip."\t".$valorpolitica."\t".$porcentajexyz1[$yz]."\t".$porcentajexyz2[$yz]."\t".$porcentajexyz3[$yz]."\t".$porcentajexyz4[$yz]."\t".$porcentajexyz5[$yz]."\r\n");
+								}
 							}
 							echo "
 								</table>
