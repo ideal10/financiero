@@ -1939,6 +1939,11 @@
 							while ($rowver = mysqli_fetch_row($resver)){
 								$c++;
 								$porcentaje = $c * 100 / $totalcli;
+								if ($rowver[4] == 7){
+									$numvigengasto = 2;
+								}else{
+									$numvigengasto = $rowver[4];
+								}
 								echo "
 								<tr class=$iter>
 									<td class='titulos2'>
@@ -1948,7 +1953,7 @@
 									</td>
 									<td style='width:10%;'>$rowver[1]</td>
 									<td>$rowver[2]</td>
-									<td>$rowver[4]</td>
+									<td>$numvigengasto </td>
 									<td>$rowver[3]</td>
 									<td>$rowver[6]</td>
 									<td>$rowver[7]</td>
@@ -1973,9 +1978,9 @@
 								$iter2=$aux;
 								if(($rowver[8] == 0) && ($rowver[9] == 0)){}
 								else{
-									fputs($Descriptor1,"D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$rowver[6].";".$rowver[7].";".$rowver[8].";".$rowver[9]."\r\n");
-									fputs($Descriptor2,"D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[7]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
-									fputs($Descriptor3,"D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
+									fputs($Descriptor1,"D;".$rowver[1].";".$numvigengasto .";".$rowver[3].";".$rowver[6].";".$rowver[7].";".$rowver[8].";".$rowver[9]."\r\n");
+									fputs($Descriptor2,"D\t".$rowver[1]."\t".$numvigengasto ."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[7]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
+									fputs($Descriptor3,"D\t".$rowver[1]."\t".$numvigengasto ."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
 								}
 							}
 							echo "
@@ -2643,6 +2648,11 @@
 								$c++;
 								$porcentaje = $c * 100 / $totalcli;
 								$colorlinea=fcolorlinea($rowver[12],$rowver[13],$rowver[14]);
+								if ($rowver[4] == 7){
+									$numvigengasto = 2;
+								}else{
+									$numvigengasto = $rowver[4];
+								}
 								echo "
 								<tr class=$iter $colorlinea>
 									<td class='titulos2'>
@@ -2652,7 +2662,7 @@
 									</td>
 									<td style='width:10%;'>$rowver[1]</td>
 									<td>$rowver[2]</td>
-									<td>$rowver[4]</td>
+									<td>$numvigengasto</td>
 									<td>$rowver[3]</td>
 									<td>$rowver[17]</td>
 									<td>$rowver[16]</td>
@@ -2708,9 +2718,9 @@
 									else{
 										$valppd = $rowver[10];
 									}
-									fputs($Descriptor1, "D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$valpromga.";".$valcpcd.";0;".$valfuented.";".$rowver[6].";".$rowver[9].";".$valppd.";".$rowver[11].";".$rowver[12].";".$rowver[13].";".$rowver[14]."\r\n");
-									fputs($Descriptor2, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".'0'."\t".$valfuented."\t".$rowver[6]."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
-									fputs($Descriptor3, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".$valfuented."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
+									fputs($Descriptor1, "D;".$rowver[1].";".$numvigengasto.";".$rowver[3].";".$valpromga.";".$valcpcd.";0;".$valfuented.";".$rowver[6].";".$rowver[9].";".$valppd.";".$rowver[11].";".$rowver[12].";".$rowver[13].";".$rowver[14]."\r\n");
+									fputs($Descriptor2, "D\t".$rowver[1]."\t".$numvigengasto."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".'0'."\t".$valfuented."\t".$rowver[6]."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
+									fputs($Descriptor3, "D\t".$rowver[1]."\t".$numvigengasto."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".$valfuented."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
 								}
 							}
 							echo "
