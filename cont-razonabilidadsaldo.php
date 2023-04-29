@@ -7,13 +7,13 @@
 
 	$linkbd_v7 = conectar_v7();
 
-	$linkbd_concejo_v7 = conectar_concejo_V7();
+	// $linkbd_concejo_v7 = conectar_concejo_V7();
 
-	$linkbd_personeria_v7 = conectar_personeria_V7();
+	// $linkbd_personeria_v7 = conectar_personeria_V7();
 
-	$linkbd_servicios_v7 = conectar_servicios_V7();
+	// $linkbd_servicios_v7 = conectar_servicios_V7();
 
-	$linkbd_regalias_v7 = conectar_regalias_V7();
+	// $linkbd_regalias_v7 = conectar_regalias_V7();
 
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
@@ -236,6 +236,15 @@
 					</tr>";
 				
 				$tam=$niveles[$_POST['nivel']]; // largor? 6
+
+				$bases = [];
+				$usuariosBase = [];
+				$sqlrBases = "SELECT base, usuario FROM redglobal";
+				$resBases = mysqli_query($linkbd_v7, $sqlrBases);
+				while($rowBases = mysqli_fetch_row($resBases)){
+					array_push($bases, $rowBases[0]);
+					array_push($usuariosBase, $rowBases[1]);
+				}
 				
 				//echo $tam;
 				$crit1=" and left(cuenta,$tam)>='$_POST[cuenta1]' and left(cuenta,$tam)<='$_POST[cuenta2]' ";
@@ -288,55 +297,68 @@
 					$pctasb["$row[0]"][4]=$row[3];
 				} */
 
-				//centrtal
-				$res = mysqli_query($linkbd_v7, $sqlr3);
-				while ($row =mysqli_fetch_row($res)) 
-				{
-					$pctasb["$row[0]"][0]=$row[0];
-					$pctasb["$row[0]"][2]=$row[1];
-					$pctasb["$row[0]"][3]=$row[2];
-					$pctasb["$row[0]"][4]=$row[3];
+				foreach($bases as $key => $base){
+					$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
+					$linkmulti -> set_charset("utf8");
+					$res = mysqli_query($linkmulti, $sqlr3);
+					while ($row =mysqli_fetch_row($res)){
+	
+						$pctasb["$row[0]"][0]=$row[0];
+						$pctasb["$row[0]"][2]+=$row[1];
+						$pctasb["$row[0]"][3]+=$row[2];
+						$pctasb["$row[0]"][4]=$row[3];
+					}
 				}
 
-				//concejo
-				$res = mysqli_query($linkbd_concejo_v7, $sqlr3);
-				while ($row =mysqli_fetch_row($res)) 
-				{
-					$pctasb["$row[0]"][0]=$row[0];
-					$pctasb["$row[0]"][2]+=$row[1];
-					$pctasb["$row[0]"][3]+=$row[2];
-					$pctasb["$row[0]"][4]=$row[3];
-				}
+				// //centrtal
+				// $res = mysqli_query($linkbd_v7, $sqlr3);
+				// while ($row =mysqli_fetch_row($res)) 
+				// {
+				// 	$pctasb["$row[0]"][0]=$row[0];
+				// 	$pctasb["$row[0]"][2]=$row[1];
+				// 	$pctasb["$row[0]"][3]=$row[2];
+				// 	$pctasb["$row[0]"][4]=$row[3];
+				// }
 
-				//personeria
-				$res = mysqli_query($linkbd_personeria_v7, $sqlr3);
-				while ($row =mysqli_fetch_row($res)) 
-				{
-					$pctasb["$row[0]"][0]=$row[0];
-					$pctasb["$row[0]"][2]+=$row[1];
-					$pctasb["$row[0]"][3]+=$row[2];
-					$pctasb["$row[0]"][4]=$row[3];
-				}
+				// //concejo
+				// $res = mysqli_query($linkbd_concejo_v7, $sqlr3);
+				// while ($row =mysqli_fetch_row($res)) 
+				// {
+				// 	$pctasb["$row[0]"][0]=$row[0];
+				// 	$pctasb["$row[0]"][2]+=$row[1];
+				// 	$pctasb["$row[0]"][3]+=$row[2];
+				// 	$pctasb["$row[0]"][4]=$row[3];
+				// }
 
-				//servicios publicos
-				$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
-				while ($row =mysqli_fetch_row($res)) 
-				{
-					$pctasb["$row[0]"][0]=$row[0];
-					$pctasb["$row[0]"][2]+=$row[1];
-					$pctasb["$row[0]"][3]+=$row[2];
-					$pctasb["$row[0]"][4]=$row[3];
-				}
+				// //personeria
+				// $res = mysqli_query($linkbd_personeria_v7, $sqlr3);
+				// while ($row =mysqli_fetch_row($res)) 
+				// {
+				// 	$pctasb["$row[0]"][0]=$row[0];
+				// 	$pctasb["$row[0]"][2]+=$row[1];
+				// 	$pctasb["$row[0]"][3]+=$row[2];
+				// 	$pctasb["$row[0]"][4]=$row[3];
+				// }
 
-				//regalias
-				$res = mysqli_query($linkbd_regalias_v7, $sqlr3);
-				while ($row =mysqli_fetch_row($res)) 
-				{
-					$pctasb["$row[0]"][0]=$row[0];
-					$pctasb["$row[0]"][2]+=$row[1];
-					$pctasb["$row[0]"][3]+=$row[2];
-					$pctasb["$row[0]"][4]=$row[3];
-				}
+				// //servicios publicos
+				// $res = mysqli_query($linkbd_servicios_v7, $sqlr3);
+				// while ($row =mysqli_fetch_row($res)) 
+				// {
+				// 	$pctasb["$row[0]"][0]=$row[0];
+				// 	$pctasb["$row[0]"][2]+=$row[1];
+				// 	$pctasb["$row[0]"][3]+=$row[2];
+				// 	$pctasb["$row[0]"][4]=$row[3];
+				// }
+
+				// //regalias
+				// $res = mysqli_query($linkbd_regalias_v7, $sqlr3);
+				// while ($row =mysqli_fetch_row($res)) 
+				// {
+				// 	$pctasb["$row[0]"][0]=$row[0];
+				// 	$pctasb["$row[0]"][2]+=$row[1];
+				// 	$pctasb["$row[0]"][3]+=$row[2];
+				// 	$pctasb["$row[0]"][4]=$row[3];
+				// }
 
 				$sqlrTipoComp = "SELECT codigo FROM tipo_comprobante WHERE codigo=102";
 				$resTipoComp = mysqli_query($linkbd_v7, $sqlrTipoComp);
@@ -376,47 +398,59 @@
 					$pctasb["$row[0]"][4]=$row[2];
 				} */
 
-				//centrtal
-				$res = mysqli_query($linkbd_v7, $sqlr3);
-				while ($row =mysqli_fetch_row($res)) 
-				{
-					$pctasb["$row[0]"][0]=$row[0];
-					$pctasb["$row[0]"][1]=$row[1];
-					$pctasb["$row[0]"][4]=$row[2];
-				}
-				//concejo
-				$res = mysqli_query($linkbd_concejo_v7, $sqlr3);
-				while ($row =mysqli_fetch_row($res)) 
-				{
-					$pctasb["$row[0]"][0]=$row[0];
-					$pctasb["$row[0]"][1]+=$row[1];
-					$pctasb["$row[0]"][4]=$row[2];
-				}
-				//personeria
-				$res = mysqli_query($linkbd_personeria_v7, $sqlr3);
-				while ($row =mysqli_fetch_row($res)) 
-				{
-					$pctasb["$row[0]"][0]=$row[0];
-					$pctasb["$row[0]"][1]+=$row[1];
-					$pctasb["$row[0]"][4]=$row[2];
-				}
-				//servicios publicos
-				$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
-				while ($row =mysqli_fetch_row($res)) 
-				{
-					$pctasb["$row[0]"][0]=$row[0];
-					$pctasb["$row[0]"][1]+=$row[1];
-					$pctasb["$row[0]"][4]=$row[2];
+				foreach($bases as $key => $base){
+
+					$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
+					$linkmulti -> set_charset("utf8");
+					$res = mysqli_query($linkmulti, $sqlr3);
+					while ($row =mysqli_fetch_row($res)){
+						$pctasb["$row[0]"][0]=$row[0];
+						$pctasb["$row[0]"][1]+=$row[1];
+						$pctasb["$row[0]"][4]=$row[2];
+					}
 				}
 
-				//regalias
-				$res = mysqli_query($linkbd_regalias_v7, $sqlr3);
-				while ($row =mysqli_fetch_row($res)) 
-				{
-					$pctasb["$row[0]"][0]=$row[0];
-					$pctasb["$row[0]"][1]+=$row[1];
-					$pctasb["$row[0]"][4]=$row[2];
-				}
+				//centrtal
+				// $res = mysqli_query($linkbd_v7, $sqlr3);
+				// while ($row =mysqli_fetch_row($res)) 
+				// {
+				// 	$pctasb["$row[0]"][0]=$row[0];
+				// 	$pctasb["$row[0]"][1]=$row[1];
+				// 	$pctasb["$row[0]"][4]=$row[2];
+				// }
+				// //concejo
+				// $res = mysqli_query($linkbd_concejo_v7, $sqlr3);
+				// while ($row =mysqli_fetch_row($res)) 
+				// {
+				// 	$pctasb["$row[0]"][0]=$row[0];
+				// 	$pctasb["$row[0]"][1]+=$row[1];
+				// 	$pctasb["$row[0]"][4]=$row[2];
+				// }
+				// //personeria
+				// $res = mysqli_query($linkbd_personeria_v7, $sqlr3);
+				// while ($row =mysqli_fetch_row($res)) 
+				// {
+				// 	$pctasb["$row[0]"][0]=$row[0];
+				// 	$pctasb["$row[0]"][1]+=$row[1];
+				// 	$pctasb["$row[0]"][4]=$row[2];
+				// }
+				// //servicios publicos
+				// $res = mysqli_query($linkbd_servicios_v7, $sqlr3);
+				// while ($row =mysqli_fetch_row($res)) 
+				// {
+				// 	$pctasb["$row[0]"][0]=$row[0];
+				// 	$pctasb["$row[0]"][1]+=$row[1];
+				// 	$pctasb["$row[0]"][4]=$row[2];
+				// }
+
+				// //regalias
+				// $res = mysqli_query($linkbd_regalias_v7, $sqlr3);
+				// while ($row =mysqli_fetch_row($res)) 
+				// {
+				// 	$pctasb["$row[0]"][0]=$row[0];
+				// 	$pctasb["$row[0]"][1]+=$row[1];
+				// 	$pctasb["$row[0]"][4]=$row[2];
+				// }
 
 				if($fechafa2>='2018-01-01')
 				{
@@ -452,48 +486,60 @@
 						$pctasb["$row[0]"][1]+=$row[1]; 
 						$pctasb["$row[0]"][4]=$row[2];
 					} */
+					
+					foreach($bases as $key => $base){
+
+						$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
+						$linkmulti -> set_charset("utf8");
+						$res = mysqli_query($linkmulti, $sqlr3);
+						while ($row =mysqli_fetch_row($res)){
+							$pctasb["$row[0]"][0]=$row[0];
+							$pctasb["$row[0]"][1]+=$row[1]; 
+							$pctasb["$row[0]"][4]=$row[2];
+						}
+					}
 
 					//centrtal
-					$res = mysqli_query($linkbd_v7, $sqlr3);
-					while ($row =mysqli_fetch_row($res)) 
-					{
-						$pctasb["$row[0]"][0]=$row[0];
-						$pctasb["$row[0]"][1]+=$row[1]; 
-						$pctasb["$row[0]"][4]=$row[2];
-					}
+					// $res = mysqli_query($linkbd_v7, $sqlr3);
+					// while ($row =mysqli_fetch_row($res)) 
+					// {
+					// 	$pctasb["$row[0]"][0]=$row[0];
+					// 	$pctasb["$row[0]"][1]+=$row[1]; 
+					// 	$pctasb["$row[0]"][4]=$row[2];
+					// }
 
-					//concejo
-					$res = mysqli_query($linkbd_concejo_v7, $sqlr3);
-					while ($row =mysqli_fetch_row($res)) 
-					{
-						$pctasb["$row[0]"][0]=$row[0];
-						$pctasb["$row[0]"][1]+=$row[1]; 
-						$pctasb["$row[0]"][4]=$row[2];
-					}
-					//personeria
-					$res = mysqli_query($linkbd_personeria_v7, $sqlr3);
-					while ($row =mysqli_fetch_row($res)) 
-					{
-						$pctasb["$row[0]"][0]=$row[0];
-						$pctasb["$row[0]"][1]+=$row[1]; 
-						$pctasb["$row[0]"][4]=$row[2];
-					}
-					//servicios publicos
-					$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
-					while ($row =mysqli_fetch_row($res)) 
-					{
-						$pctasb["$row[0]"][0]=$row[0];
-						$pctasb["$row[0]"][1]+=$row[1]; 
-						$pctasb["$row[0]"][4]=$row[2];
-					}
-					//regalias
-					$res = mysqli_query($linkbd_regalias_v7, $sqlr3);
-					while ($row =mysqli_fetch_row($res)) 
-					{
-						$pctasb["$row[0]"][0]=$row[0];
-						$pctasb["$row[0]"][1]+=$row[1]; 
-						$pctasb["$row[0]"][4]=$row[2];
-					}
+					// //concejo
+					// $res = mysqli_query($linkbd_concejo_v7, $sqlr3);
+					// while ($row =mysqli_fetch_row($res)) 
+					// {
+					// 	$pctasb["$row[0]"][0]=$row[0];
+					// 	$pctasb["$row[0]"][1]+=$row[1]; 
+					// 	$pctasb["$row[0]"][4]=$row[2];
+					// }
+					// //personeria
+					// $res = mysqli_query($linkbd_personeria_v7, $sqlr3);
+					// while ($row =mysqli_fetch_row($res)) 
+					// {
+					// 	$pctasb["$row[0]"][0]=$row[0];
+					// 	$pctasb["$row[0]"][1]+=$row[1]; 
+					// 	$pctasb["$row[0]"][4]=$row[2];
+					// }
+					// //servicios publicos
+					// $res = mysqli_query($linkbd_servicios_v7, $sqlr3);
+					// while ($row =mysqli_fetch_row($res)) 
+					// {
+					// 	$pctasb["$row[0]"][0]=$row[0];
+					// 	$pctasb["$row[0]"][1]+=$row[1]; 
+					// 	$pctasb["$row[0]"][4]=$row[2];
+					// }
+					// //regalias
+					// $res = mysqli_query($linkbd_regalias_v7, $sqlr3);
+					// while ($row =mysqli_fetch_row($res)) 
+					// {
+					// 	$pctasb["$row[0]"][0]=$row[0];
+					// 	$pctasb["$row[0]"][1]+=$row[1]; 
+					// 	$pctasb["$row[0]"][4]=$row[2];
+					// }
 				}
 
 				
