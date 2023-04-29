@@ -477,7 +477,7 @@
 						}break;
 						//EJECUCION INGRESOS
 						case 2:{
-							unset ($numerocuenta, $nombrecuenta, $varcpc, $varnorma1, $varnorma2, $varnorma3, $varnorma4, $valdestiesp, $varfuentes, $vartercerochip, $varpolpublicas, $valrecactualscf, $valrecactualccf, $valrecanteriorscf, $valrecanteriorccf, $valtotalcuenta, $tablasinfo, $varfuentes2);
+							unset ($numerocuenta, $nombrecuenta, $varcpc, $varnorma1, $varnorma2, $varnorma3, $varnorma4, $valdestiesp, $varfuentes, $vartercerochip, $varpolpublicas, $valrecactualscf, $valrecactualccf, $valrecanteriorscf, $valrecanteriorccf, $valtotalcuenta, $tablasinfo, $varfuentes2, $detsectorial);
 							$numid=$c=$idtemporal=0;
 							$namearch = "archivos/".$_SESSION['usuario']."informecgr".$fec.".csv";
 							$Descriptor1 = fopen($namearch, "w+");
@@ -541,7 +541,7 @@
 							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null){
 								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
 								mysqli_query($linkbd,$sqlr);
-								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), cpc varchar(100), aplicadestinacion varchar(2),tiponorma int(11), numeronorma varchar(50), fechanorma date, valordestinacionesp double, fuente varchar(20), tercerochip varchar(10), politicapublica varchar(10), recaudoactualscf double, recaudoactualccf double, recaudoanteriorscf double, recaudoanteriorccf double, totalrecaudo double, tipotabla varchar(100), fuente2 varchar(20)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
+								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), cpc varchar(100), aplicadestinacion varchar(2),tiponorma int(11), numeronorma varchar(50), fechanorma date, valordestinacionesp double, fuente varchar(20), tercerochip varchar(10), politicapublica varchar(10), recaudoactualscf double, recaudoactualccf double, recaudoanteriorscf double, recaudoanteriorccf double, totalrecaudo double, tipotabla varchar(100), fuente2 varchar(20), codsectorial int(11)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
 								mysqli_query($linkbd,$sqlr);
 							}
 							if($_POST['tipodepago'] == '1'){
@@ -565,6 +565,14 @@
 									$sqlnormas = "SELECT aplicade,tiponorma,numeronorma,fechanorma FROM ccpecuentastiponormas WHERE cuenta = '$rowcta[0]' AND estado='W'";
 									$resnormas = mysqli_query($linkmulti,$sqlnormas);
 									$rownormas = mysqli_fetch_row($resnormas);
+									$sqlsector = "SELECT detalle_sectorial FROM ccpecuentastiponormas_cab WHERE cuenta = '$rowcta[0]'";
+									$ressector = mysqli_query($linkbd,$sqlsector);
+									$rowsector = mysqli_fetch_row($ressector);
+									if($rowsector[0] == ''){
+										$nomsector = 0;
+									}else{
+										$nomsector = $rowsector[0];
+									}
 									//RECIBOS DE CAJA
 									{
 										$cx = 0;
@@ -578,6 +586,7 @@
 										$totalcx = mysqli_num_rows($resreccaja);
 										while ($rowreccaja = mysqli_fetch_row($resreccaja)){
 											$cx++;
+											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$auxcpc = trim($rowreccaja[2]);
@@ -636,6 +645,7 @@
 										$ressinreccaja = mysqli_query($linkmulti, $sqlsinreccaja);
 										$totalcx = mysqli_num_rows($ressinreccaja);
 										while ($rowsinreccaja = mysqli_fetch_row($ressinreccaja)){
+											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$auxcpc = trim($rowsinreccaja[2]);
@@ -700,6 +710,7 @@
 										$resingssf = mysqli_query($linkmulti, $sqlingssf);
 										$totalcx = mysqli_num_rows($resingssf);
 										while ($rowingssf = mysqli_fetch_row($resingssf)){
+											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$varcpc[] = 'NO APLICA';
@@ -748,6 +759,7 @@
 										$resnotasban = mysqli_query($linkmulti, $sqlnotasban);
 										$totalcx = mysqli_num_rows($resnotasban);
 										while ($rownotasban = mysqli_fetch_row($resnotasban)){
+											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$varcpc[] = 'NO APLICA';
@@ -803,6 +815,7 @@
 										$resrecatrans = mysqli_query($linkmulti, $sqlrecatrans);
 										$totalcx = mysqli_num_rows($resrecatrans);
 										while ($rowrecatrans = mysqli_fetch_row($resrecatrans)){
+											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$auxcpc = trim($rowrecatrans[2]);
@@ -868,6 +881,7 @@
 										$resretencionE = mysqli_query($linkmulti, $sqlretencionE);
 										$totalcx = mysqli_num_rows($resretencionE);
 										while ($rowretencionE = mysqli_fetch_row($resretencionE)){
+											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$auxcpc = trim($rowretencionE[2]);
@@ -926,6 +940,7 @@
 										$resretencionO = mysqli_query($linkmulti, $sqlretencionO);
 										$totalcx = mysqli_num_rows($resretencionO);
 										while ($rowretencionO = mysqli_fetch_row($resretencionO)){
+											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$auxcpc = trim($rowretencionO[2]);
@@ -990,6 +1005,7 @@
 										$ressuperavit = mysqli_query($linkmulti, $sqlsuperavit);
 										$totalcx = mysqli_num_rows($ressuperavit);
 										while ($rowsuperavit = mysqli_fetch_row($ressuperavit)){
+											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$varcpc[] = 'NO APLICA';
@@ -1038,6 +1054,7 @@
 										$resreservas = mysqli_query($linkmulti, $sqlreservas);
 										$totalcx = mysqli_num_rows($resreservas);
 										while ($rowreservas = mysqli_fetch_row($resreservas)){
+											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$varcpc[] = 'NO APLICA';
@@ -1086,6 +1103,7 @@
 										$ressp = mysqli_query($linkmulti, $sqlsp);
 										$totalcx = mysqli_num_rows($ressp);
 										while ($rowsp = mysqli_fetch_row($ressp)){
+											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$auxcpc = trim($rowsp[3]);
@@ -1151,6 +1169,7 @@
 										$resrsp = mysqli_query($linkmulti, $sqlrsp);
 										$totalcx = mysqli_num_rows($resrsp);
 										while ($rowrsp = mysqli_fetch_row($resrsp)){
+											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$varcpc[] = 'NO APLICA';
@@ -1207,6 +1226,7 @@
 										$resavit = mysqli_query($linkmulti, $sqlavit);
 										$totalcx = mysqli_num_rows($resavit);
 										while ($rowavit = mysqli_fetch_row($resavit)){
+											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$varcpc[] = 'NO APLICA';
@@ -1263,6 +1283,7 @@
 										$resReservas = mysqli_query($linkmulti, $sqlReservas);
 										$totalcx = mysqli_num_rows($resReservas);
 										while ($rowReservas = mysqli_fetch_row($resReservas)){
+											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$varcpc[] = 'NO APLICA';
@@ -1319,6 +1340,7 @@
 										$resrecaudosp = mysqli_query($linkmulti, $sqlrecaudosp);
 										$totalcx = mysqli_num_rows($resrecaudosp);
 										while ($rowrecaudosp = mysqli_fetch_row($resrecaudosp)){
+											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											if($rowrecaudosp[3] != ''){
@@ -1390,7 +1412,7 @@
 								$idtemporal++;
 								if($varnorma4[$xx]==0 || $varnorma4[$xx]=="0000-00-00"){$fechacott="1900-01-01";}
 								else {$fechacott = $varnorma4[$xx];}
-								$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, valordestinacionesp, fuente, tercerochip, politicapublica, recaudoactualscf, recaudoactualccf, recaudoanteriorscf, recaudoanteriorccf, totalrecaudo, tipotabla, fuente2) VALUES ('$idtemporal', '$numerocuenta[$xx]', '$nombrecuenta[$xx]', '$varcpc[$xx]', '$varnorma1[$xx]', '$varnorma2[$xx]', '$varnorma3[$xx]', '$fechacott', '$valdestiesp[$xx]', '$varfuentes[$xx]', '$vartercerochip[$xx]', '$varpolpublicas[$xx]', '$valrecactualscf[$xx]', '$valrecactualccf[$xx]', '$valrecanteriorscf[$xx]', '$valrecanteriorccf[$xx]', '$valtotalcuenta[$xx]', '$tablasinfo[$xx]','$varfuentes2[$xx]')";
+								$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, valordestinacionesp, fuente, tercerochip, politicapublica, recaudoactualscf, recaudoactualccf, recaudoanteriorscf, recaudoanteriorccf, totalrecaudo, tipotabla, fuente2, codsectorial) VALUES ('$idtemporal', '$numerocuenta[$xx]', '$nombrecuenta[$xx]', '$varcpc[$xx]', '$varnorma1[$xx]', '$varnorma2[$xx]', '$varnorma3[$xx]', '$fechacott', '$valdestiesp[$xx]', '$varfuentes[$xx]', '$vartercerochip[$xx]', '$varpolpublicas[$xx]', '$valrecactualscf[$xx]', '$valrecactualccf[$xx]', '$valrecanteriorscf[$xx]', '$valrecanteriorccf[$xx]', '$valtotalcuenta[$xx]', '$tablasinfo[$xx]','$varfuentes2[$xx]', '$detsectorial[$xx]')";
 								mysqli_query($linkbd,$sqltabla2);
 								$porcentaje = $c * 100 / $totalcli;
 								echo"
@@ -1403,7 +1425,7 @@
 								usleep(1);
 							}
 							$c=0;
-							$sqlver = "SELECT id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, SUM(valordestinacionesp), fuente, tercerochip, politicapublica, SUM(recaudoactualscf), SUM(recaudoactualccf), SUM(recaudoanteriorscf), SUM(recaudoanteriorccf), SUM(totalrecaudo),fuente2 FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, cpc, fuente2 ORDER BY id ASC";
+							$sqlver = "SELECT id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, SUM(valordestinacionesp), fuente, tercerochip, politicapublica, SUM(recaudoactualscf), SUM(recaudoactualccf), SUM(recaudoanteriorscf), SUM(recaudoanteriorccf), SUM(totalrecaudo),fuente2, codsectorial FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, cpc, fuente2 ORDER BY id ASC";
 							$resver = mysqli_query($linkbd,$sqlver);
 							$totalcli = mysqli_num_rows($resver);
 							while ($rowver = mysqli_fetch_row($resver)){
@@ -1464,7 +1486,7 @@
 									<td style='width:10%;'>$rowver[1]</td>
 									<td>$rowver[2]</td>
 									<td>$rowver[3]</td>
-									<td style='text-align:center;' onDblClick=\"auxNormas('$rowver[1]')\">0</td>
+									<td style='text-align:center;' onDblClick=\"auxNormas('$rowver[1]')\">$rowver[18]</td>
 									<td onDblClick=\"auxNormas('$rowver[1]')\">$rowver[4]</td>
 									<td onDblClick=\"auxNormas('$rowver[1]')\">$tiponorma</td>
 									<td onDblClick=\"auxNormas('$rowver[1]')\">$rowver[6]</td>
@@ -1535,14 +1557,14 @@
 								else {$valortercerochip=$rowver[10];}
 								if($rowver[11]==''){$valorpolitica=0;}
 								else {$valorpolitica=$rowver[11];}
-								fputs($Descriptor1, "D;".$rowver[1].";".$valorcpc.";0;".$valorfuente.";".$valortercerochip.";".$valorpolitica.";".$fechainforme.";".$tiponorma.";".$caltotal1.";".$caltotal2.";".$caltotal3.";".$caltotal4.";".$caltotal5."\r\n");
-								fputs($Descriptor2, "D\t".$rowver[1]."\t".$valorcpc."\t".'0'."\t".$valorfuente."\t".$valortercerochip."\t".$valorpolitica."\t".$fechainforme."\t".$tiponorma."\t".$caltotal1."\t".$caltotal2."\t".$caltotal3."\t".$caltotal4."\t".$caltotal5."\r\n");
+								fputs($Descriptor1, "D;".$rowver[1].";".$valorcpc.";".$rowver[18] .";".$valorfuente.";".$valortercerochip.";".$valorpolitica.";".$fechainforme.";".$tiponorma.";".$caltotal1.";".$caltotal2.";".$caltotal3.";".$caltotal4.";".$caltotal5."\r\n");
+								fputs($Descriptor2, "D\t".$rowver[1]."\t".$valorcpc."\t".$rowver[18]."\t".$valorfuente."\t".$valortercerochip."\t".$valorpolitica."\t".$fechainforme."\t".$tiponorma."\t".$caltotal1."\t".$caltotal2."\t".$caltotal3."\t".$caltotal4."\t".$caltotal5."\r\n");
 								fputs($Descriptor3, "D\t".$rowver[1]."\t".$valorcpc."\t".$valorfuente."\t".$valortercerochip."\t".$valorpolitica."\t".$caltotal1."\t".$caltotal2."\t".$caltotal3."\t".$caltotal4."\t".$caltotal5."\r\n");
 								for ($yz = 0; $yz < $contnormas; $yz++){
 									
 									fputs($Descriptor1, "D;".$rowver[1].";".$valorcpc.";".$detsectorialxyz[$yz].";".$valorfuente.";".$valortercerochip.";".$valorpolitica.";".$fechanormaxyz[$yz].";".$tiponormaxyz[$yz].";".$porcentajexyz1[$yz].";".$porcentajexyz2[$yz].";".$porcentajexyz3[$yz].";".$porcentajexyz4[$yz].";".$porcentajexyz5[$yz]."\r\n");
 									
-									fputs($Descriptor2, "D\t".$rowver[1]."\t".$valorcpc."\t".'".$detsectorialxyz[$yz]."'."\t".$valorfuente."\t".$valortercerochip."\t".$valorpolitica."\t".$fechanormaxyz[$yz]."\t".$tiponormaxyz[$yz]."\t".$porcentajexyz1[$yz]."\t".$porcentajexyz2[$yz]."\t".$porcentajexyz3[$yz]."\t".$porcentajexyz4[$yz]."\t".$porcentajexyz5[$yz]."\r\n");
+									fputs($Descriptor2, "D\t".$rowver[1]."\t".$valorcpc."\t".$detsectorialxyz[$yz]."\t".$valorfuente."\t".$valortercerochip."\t".$valorpolitica."\t".$fechanormaxyz[$yz]."\t".$tiponormaxyz[$yz]."\t".$porcentajexyz1[$yz]."\t".$porcentajexyz2[$yz]."\t".$porcentajexyz3[$yz]."\t".$porcentajexyz4[$yz]."\t".$porcentajexyz5[$yz]."\r\n");
 									
 									fputs($Descriptor3, "D\t".$rowver[1]."\t".$valorcpc."\t".$valorfuente."\t".$valortercerochip."\t".$valorpolitica."\t".$porcentajexyz1[$yz]."\t".$porcentajexyz2[$yz]."\t".$porcentajexyz3[$yz]."\t".$porcentajexyz4[$yz]."\t".$porcentajexyz5[$yz]."\r\n");
 								}
