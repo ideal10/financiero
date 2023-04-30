@@ -893,7 +893,7 @@
 						for ($x = 0; $x < count($_POST['dcuentas']); $x++)
 						{
 							$lectura = "readonly ";
-							if($_POST['tipocomprobante'] == "16"){$lectura = "'";}
+							if($_POST['tipocomprobante'] == "16" || $_POST['tipocomprobante'] == "102"){$lectura = "'";}
 							echo "
 							<tr class='$co'>
 								<input type='hidden' name='dcuentas[]' value='".$_POST['dcuentas'][$x]."'/>
