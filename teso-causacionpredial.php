@@ -408,13 +408,13 @@
 							$row2=mysqli_fetch_row($rs3);
 							if($row2[0]=='')
 							{
-									$sq="select fechainicial from conceptoscontables_det where codigo='03' and modulo='4' and tipo='C' and fechainicial<='$fechaf' and cuenta!='' order by fechainicial asc";
+									$sq="select fechainicial from conceptoscontables_det where codigo='26' and modulo='4' and tipo='PR' and fechainicial<='$fechaf' and cuenta!='' order by fechainicial asc";
 									$re=mysqli_query($linkbd_v7, $sq);
 									while($ro=mysqli_fetch_assoc($re))
 									{
 										$_POST['fechacausa']=$ro["fechainicial"];
 									}
-									$sqlr2="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='03' and tipo='C' and fechainicial='".$_POST['fechacausa']."'";
+									$sqlr2="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='26' and tipo='PR' and fechainicial='".$_POST['fechacausa']."'";
 									$res2=mysqli_query($linkbd_v7, $sqlr2);
 									while($row2=mysqli_fetch_row($res2))
 									{
@@ -432,13 +432,13 @@
 											}				
 										}
 									}
-									$sq="select fechainicial from conceptoscontables_det where codigo='P09' and modulo='4' and tipo='C' and fechainicial<='$fechaf' and cuenta!='' order by fechainicial asc";
+									$sq="select fechainicial from conceptoscontables_det where codigo='25' and modulo='4' and tipo='PR' and fechainicial<='$fechaf' and cuenta!='' order by fechainicial asc";
 									$re = mysqli_query($linkbd_v7, $sq);
 									while($ro = mysqli_fetch_assoc($re))
 									{
 										$_POST['fechacausa']=$ro["fechainicial"];
 									}
-									$sqlr2="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='P09' and tipo='C' and fechainicial='".$_POST['fechacausa']."'";
+									$sqlr2="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='25' and tipo='PR' and fechainicial='".$_POST['fechacausa']."'";
 									$res2=mysqli_query($linkbd_v7, $sqlr2);
 									while($row2=mysqli_fetch_row($res2))
 									{
@@ -458,13 +458,13 @@
 											//echo "<tr class='saludo3'><td>$row[0]</td><td>$row[2]</td><td>$row[3]</td><td>$nter</td><td>$row[4]</td><td>$row[1]</td><td>$predial</td><td>$ambiental</td></tr>";
 										}
 									}	
-									$sq="select fechainicial from conceptoscontables_det where codigo='01' and modulo='4' and cc='$cc' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+									$sq="select fechainicial from conceptoscontables_det where codigo='21' and modulo='4' and cc='$cc' and tipo='PR' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 									$re=mysqli_query($linkbd_v7, $sq);
 									while($ro=mysqli_fetch_assoc($re))
 									{
 										$_POST['fechacausa']=$ro["fechainicial"];
 									}
-									$sqlr2="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='01' and tipo='C' and fechainicial='".$_POST['fechacausa']."'";
+									$sqlr2="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='21' and tipo='PR' and fechainicial='".$_POST['fechacausa']."'";
 									$res2=mysqli_query($linkbd_v7, $sqlr2);
 									while($row2=mysqli_fetch_row($res2))
 									{
