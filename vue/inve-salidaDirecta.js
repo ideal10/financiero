@@ -467,23 +467,32 @@ var app = new Vue({
 
                         axios.post('vue/inve-salidaDirecta.php?action=guardar', formData)
                         .then((response) => {
-                            if(response.data.insertaBien){
-                                //this.loading = false;
-                                Swal.fire({
-                                    icon: 'success',
-                                    title: 'Se ha guardado con exito',
-                                    showConfirmButton: false,
-                                    timer: 1500
-                                }).then((response) => {
-                                    app.redireccionar();
-                                });
+                            if (response.data.insertaFecha == true) {
+                                if(response.data.insertaBien){
+                                    //this.loading = false;
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Se ha guardado con exito',
+                                        showConfirmButton: false,
+                                        timer: 1500
+                                    }).then((response) => {
+                                        app.redireccionar();
+                                    });
+                                }
+                                else {
+                                    Swal.fire(
+                                        'Error!',
+                                        'No se pudo guardar.',
+                                        'error'
+                                    );
+                                }
                             }
                             else {
-                                Swal.fire(
-                                    'Error!',
-                                    'No se pudo guardar.',
-                                    'error'
-                                );
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Fecha bloqueada',
+                                    text: 'No tienes permisos para guardar este documento en esta fecha'
+                                })
                             }
                         });
                     } 

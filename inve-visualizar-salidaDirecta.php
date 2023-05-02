@@ -85,7 +85,7 @@
                     $_POST['fecha'] = date('d-m-Y',strtotime($rowInventario[1]));
                     $_POST['vigencia'] = $rowInventario[4];
                     $_POST['realiza'] = $rowUsuarios[0];
-                    $_POST['descripcion'] = $rowInventario[2]; 
+                    $_POST['descripcion'] = $rowInventario[2]; z
 
 
                     $sqlInventarioDet = "SELECT codart, unspsc, cantidad_salida, unidad, bodega, cc, codcuentacre, valorunit, valortotal FROM almginventario_det WHERE codigo = $consecutivo AND tipomov = '2' AND tiporeg = '06'";
