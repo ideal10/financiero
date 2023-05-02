@@ -1,7 +1,5 @@
 <?php
 
-use Illuminate\Contracts\Auth\Guard;
-
     require '../../../comun.inc';
     require '../../../funciones.inc';
 
@@ -351,89 +349,98 @@ use Illuminate\Contracts\Auth\Guard;
 
     if ($action == 'guardar') {
         
-        $consecutivo = selconsecutivo('alm_entrada_servicio_cab', 'consecutivo');
-        $vigusu = vigencia_usuarios($_SESSION['cedulausu']);
-
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
-		$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+        $fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 
-        $descripcion = $_POST['descripcion'];
-        $rp = $_POST['rp'];
-        $user = $_SESSION['cedulausu'];
-        $tercero = $_POST['tercero'];
-        $sumaTotal = 0;
+        $bloq = bloqueos($_SESSION['cedulausu'],$fechaf);
 
-        for ($i=0; $i < count($_POST["valorEntrada"]); $i++) { 
-            
-            $sumaTotal += $_POST['valorEntrada'][$i];
-        }
+        if($bloq >= 1) {
+            $out['insertaFecha'] = true;
 
-        $id = selconsecutivo('alm_entrada_servicio_cab', 'id');
+            $consecutivo = selconsecutivo('alm_entrada_servicio_cab', 'consecutivo');
+            $vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 
-        $sqlEntradaServicioCab = "INSERT INTO alm_entrada_servicio_cab VALUES ($id, $consecutivo, '$fechaf', '$descripcion', '101', $rp, $sumaTotal, 'S', '$user')";
-        mysqli_query($linkbd, $sqlEntradaServicioCab);
+            $descripcion = $_POST['descripcion'];
+            $rp = $_POST['rp'];
+            $user = $_SESSION['cedulausu'];
+            $tercero = $_POST['tercero'];
+            $sumaTotal = 0;
 
-        // $sqlComprobanteCab = "INSERT INTO comprobante_cab VALUES ('', $consecutivo, 55, '$fechaf', '$descripcion', $sumaTotal, $sumaTotal, $sumaTotal, 0, 1)";
-        // mysqli_query($linkbd, $sqlComprobanteCab);
-
-        for ($i=0; $i < count($_POST['detallesRP']); $i++) { 
-            
-            $cuenta = $_POST['detallesRP'][$i][5];
-            $producto_servicio = $_POST['detallesRP'][$i][9];
-            $fuente = $_POST['detallesRP'][$i][7];
-            $indicador_producto = $_POST['detallesRP'][$i][11];
-            $politica_publica =  $_POST['detallesRP'][$i][13];
-            $vigencia_gasto = $_POST['detallesRP'][$i][0];
-            $medio_pago = $_POST['detallesRP'][$i][15];
-            $sector = $_POST['detallesRP'][$i][18];
-            $seccion_presupuestal = $_POST['detallesRP'][$i][2];
-            $bpim = $_POST['detallesRP'][$i][4];
-            $valor = $_POST['valorEntrada'][$i];
-            $cuenta_credito = $_POST['detallesRP'][$i][19];
-           
-            $sqlCentroCostos = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE id_sp = '$seccion_presupuestal'";
-            $rowCentroCostos = mysqli_fetch_row(mysqli_query($linkbd, $sqlCentroCostos));
-
-            $cc = $rowCentroCostos[0];
-
-            $consecutivoDet = selconsecutivo('alm_entrada_servicio_det', 'id');
-
-            $sqlEntradaServicioDet = "INSERT INTO alm_entrada_servicio_det VALUES ($consecutivoDet, $consecutivo, $rp, '$cuenta', '$producto_servicio', '$fuente', '$indicador_producto', '$politica_publica', '$vigencia_gasto', '$medio_pago', '$sector', '$seccion_presupuestal', '$bpim', $valor, '', '$cuenta_debito')";
-            mysqli_query($linkbd, $sqlEntradaServicioDet);            
-        }
-
-        for ($i=0; $i < count($_POST['detalleArticulo']); $i++) { 
-            
-            $codigo = $_POST['detalleArticulo'][$i][0];
-            $nombre = $_POST['detalleArticulo'][$i][1];
-            $cantidad = $_POST['detalleArticulo'][$i][2];
-            $valor = $_POST['detalleArticulo'][$i][3];
-
-            if ($codigo != '' && $nombre != '' && $cantidad != '' && $valor != '') {
-
-                $consecutivoDet3 = selconsecutivo('alm_entrada_servicio_articulos', 'id');
-
-                $sqlArticulos = "INSERT INTO alm_entrada_servicio_articulos VALUES ($consecutivoDet3, $consecutivo, '$codigo', '$nombre', $cantidad, $valor)";
-                mysqli_query($linkbd, $sqlArticulos);
+            for ($i=0; $i < count($_POST["valorEntrada"]); $i++) { 
+                
+                $sumaTotal += $_POST['valorEntrada'][$i];
             }
-        }
 
-        for ($i=0; $i < count($_POST['codigoArticulos']); $i++) { 
+            $id = selconsecutivo('alm_entrada_servicio_cab', 'id');
+
+            $sqlEntradaServicioCab = "INSERT INTO alm_entrada_servicio_cab VALUES ($id, $consecutivo, '$fechaf', '$descripcion', '101', $rp, $sumaTotal, 'S', '$user')";
+            mysqli_query($linkbd, $sqlEntradaServicioCab);
+
+            // $sqlComprobanteCab = "INSERT INTO comprobante_cab VALUES ('', $consecutivo, 55, '$fechaf', '$descripcion', $sumaTotal, $sumaTotal, $sumaTotal, 0, 1)";
+            // mysqli_query($linkbd, $sqlComprobanteCab);
+
+            for ($i=0; $i < count($_POST['detallesRP']); $i++) { 
+                
+                $cuenta = $_POST['detallesRP'][$i][5];
+                $producto_servicio = $_POST['detallesRP'][$i][9];
+                $fuente = $_POST['detallesRP'][$i][7];
+                $indicador_producto = $_POST['detallesRP'][$i][11];
+                $politica_publica =  $_POST['detallesRP'][$i][13];
+                $vigencia_gasto = $_POST['detallesRP'][$i][0];
+                $medio_pago = $_POST['detallesRP'][$i][15];
+                $sector = $_POST['detallesRP'][$i][18];
+                $seccion_presupuestal = $_POST['detallesRP'][$i][2];
+                $bpim = $_POST['detallesRP'][$i][4];
+                $valor = $_POST['valorEntrada'][$i];
+                $cuenta_credito = $_POST['detallesRP'][$i][19];
             
-            $codigo = $_POST['codigoArticulos'][$i];
-            $nombre = $_POST['nombreArticulos'][$i];
-            $cantidad = $_POST['cantidad'][$i];
-            $valor = $_POST['valorArticulos'][$i];
+                $sqlCentroCostos = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE id_sp = '$seccion_presupuestal'";
+                $rowCentroCostos = mysqli_fetch_row(mysqli_query($linkbd, $sqlCentroCostos));
 
-            if ($codigo != '' && $nombre != '' && $cantidad != '' && $valor != '') {
+                $cc = $rowCentroCostos[0];
 
-                $consecutivoDet3 = selconsecutivo('alm_entrada_servicio_articulos', 'id');
-                $sqlArticulos = "INSERT INTO alm_entrada_servicio_articulos VALUES ($consecutivoDet3, $consecutivo, '$codigo', '$nombre', $cantidad, $valor)";
-                mysqli_query($linkbd, $sqlArticulos);
+                $consecutivoDet = selconsecutivo('alm_entrada_servicio_det', 'id');
+
+                $sqlEntradaServicioDet = "INSERT INTO alm_entrada_servicio_det VALUES ($consecutivoDet, $consecutivo, $rp, '$cuenta', '$producto_servicio', '$fuente', '$indicador_producto', '$politica_publica', '$vigencia_gasto', '$medio_pago', '$sector', '$seccion_presupuestal', '$bpim', $valor, '', '$cuenta_debito')";
+                mysqli_query($linkbd, $sqlEntradaServicioDet);            
             }
-        }
 
-        $out['insertaBien'] = true;
+            for ($i=0; $i < count($_POST['detalleArticulo']); $i++) { 
+                
+                $codigo = $_POST['detalleArticulo'][$i][0];
+                $nombre = $_POST['detalleArticulo'][$i][1];
+                $cantidad = $_POST['detalleArticulo'][$i][2];
+                $valor = $_POST['detalleArticulo'][$i][3];
+
+                if ($codigo != '' && $nombre != '' && $cantidad != '' && $valor != '') {
+
+                    $consecutivoDet3 = selconsecutivo('alm_entrada_servicio_articulos', 'id');
+
+                    $sqlArticulos = "INSERT INTO alm_entrada_servicio_articulos VALUES ($consecutivoDet3, $consecutivo, '$codigo', '$nombre', $cantidad, $valor)";
+                    mysqli_query($linkbd, $sqlArticulos);
+                }
+            }
+
+            for ($i=0; $i < count($_POST['codigoArticulos']); $i++) { 
+                
+                $codigo = $_POST['codigoArticulos'][$i];
+                $nombre = $_POST['nombreArticulos'][$i];
+                $cantidad = $_POST['cantidad'][$i];
+                $valor = $_POST['valorArticulos'][$i];
+
+                if ($codigo != '' && $nombre != '' && $cantidad != '' && $valor != '') {
+
+                    $consecutivoDet3 = selconsecutivo('alm_entrada_servicio_articulos', 'id');
+                    $sqlArticulos = "INSERT INTO alm_entrada_servicio_articulos VALUES ($consecutivoDet3, $consecutivo, '$codigo', '$nombre', $cantidad, $valor)";
+                    mysqli_query($linkbd, $sqlArticulos);
+                }
+            }
+
+            $out['insertaBien'] = true;
+        }
+        else {
+            $out['insertaFecha'] = false;
+        }
     }
 
     header("Content-type: application/json");
