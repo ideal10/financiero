@@ -150,12 +150,13 @@ function excell()
                 if($_POST['fecha1']!='')
                 {
                     preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha1'],$fech1);
-                    $f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
-                    $vigenciaRp = $fech1[2];
+                    
+                    $f1=$fech1[3]."-".$fech1[2]."-".$fech1[1];
+                    $vigenciaRp = $fech1[3];
                     if($_POST['fecha2']!='')
                     {
                         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fech2);
-                        $f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
+                        $f2=$fech2[3]."-".$fech2[2]."-".$fech2[1];
                         $criterio=" AND fecha between '$f1' AND '$f2'";
                     }
                     else{$criterio=" AND fecha >= '$f1'";}
@@ -163,8 +164,8 @@ function excell()
                 else if($_POST['fecha2']!='') 
                 {
                     preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fech2);
-                    $f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
-                    $vigenciaRp = $fech1[2];
+                    $f2=$fech2[3]."-".$fech2[2]."-".$fech2[1];
+                    $vigenciaRp = $fech1[3];
                     $criterio=" AND fecha <= '$f2'";
                 }
                 else
