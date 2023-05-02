@@ -3,8 +3,8 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 
@@ -14,7 +14,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Tesoreria</title>
+		<title>:: IDEAL 10 - Tesoreria</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -76,29 +76,29 @@ function excell()
     <form name="form2" method="post" action=""> 
     <div class="loading" id="divcarga"><span>Cargando...</span></div> 
         <?php //**** busca cuenta
-  		if($_POST[bc]=='1')
+  		if($_POST['bc']=='1')
 		{
-		    $nresul=buscacuenta($_POST[cuenta]);
+		    $nresul=buscacuenta($_POST['cuenta']);
 			if($nresul!='')
 			{
-			    $_POST[ncuenta]=$nresul;
+			    $_POST['ncuenta']=$nresul;
 			}
 			else
 			{
-			    $_POST[ncuenta]="";
+			    $_POST['ncuenta']="";
 			}
 		}
 		//**** busca centro costo
-        if($_POST[bcc]=='1')
+        if($_POST['bcc']=='1')
         {
-            $nresul=buscacentro($_POST[cc]);
+            $nresul=buscacentro($_POST['cc']);
             if($nresul!='')
             {
-                $_POST[ncc]=$nresul;
+                $_POST['ncc']=$nresul;
             }
             else
             {
-                $_POST[ncc]="";
+                $_POST['ncc']="";
             }
         }
 		?>
@@ -110,23 +110,23 @@ function excell()
 		    <tr>
                 <td class="saludo1" style="width:10%;">Fecha Inicial:</td>
                 <td style="width:10%;">
-                    <input type="text" name="fecha1" value="<?php echo $_POST[fecha1]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a>
+                    <input type="text" name="fecha1" value="<?php echo $_POST['fecha1']?>" maxlength="10" onchange="" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a>
                 </td>
                 <td class="saludo1" style="width:10%;">Fecha Final:</td>
                 <td style="width:10%;">
-                    <input name="fecha2" type="text" value="<?php echo $_POST[fecha2]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a>
+                    <input name="fecha2" type="text" value="<?php echo $_POST['fecha2']?>" maxlength="10" onchange=""  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a>
                 </td>
                 <td class="saludo1" style="width:5%;">.: Estado:</td>
                 <td style="width:30%">
                     <select name="estado" id="estado" style="width: 100%">
                         <option value="">Seleccione ....</option>
-                        <option value="I" <?php if($_POST[estado]=='I') echo "SELECTED"?>>Identificado</option>
-                        <option value="S" <?php if($_POST[estado]=='S') echo "SELECTED"?>>Por identificar</option>
+                        <option value="I" <?php if($_POST['estado']=='I') echo "SELECTED"?>>Identificado</option>
+                        <option value="S" <?php if($_POST['estado']=='S') echo "SELECTED"?>>Por identificar</option>
                     </select>
                 </td>
                 <input name="oculto" type="hidden" value="1">
                 </td>
-                <td style=" padding-bottom: 0em"><input type="hidden" name="listar" id="listar" value="<?php echo $_POST[listar] ?>" /><em class="botonflecha" onClick="buscaract()">Buscar</em></td>
+                <td style=" padding-bottom: 0em"><input type="hidden" name="listar" id="listar" value="<?php echo $_POST['listar'] ?>" /><em class="botonflecha" onClick="buscaract()">Buscar</em></td>
 		    </tr>
             <tr>    
                 
@@ -144,25 +144,25 @@ function excell()
                 <td class="titulos2">Estado</td>
             </tr>   
             <?php
-            if($_POST[listar]=='2')
+            if($_POST['listar']=='2')
             {
                 $vigenciaRp = 0;
-                if($_POST[fecha1]!='')
+                if($_POST['fecha1']!='')
                 {
-                    $fech1=split("/",$_POST[fecha1]);
+                    preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha1'],$fech1);
                     $f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
                     $vigenciaRp = $fech1[2];
-                    if($_POST[fecha2]!='')
+                    if($_POST['fecha2']!='')
                     {
-                        $fech2=split("/",$_POST[fecha2]);
+                        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fech2);
                         $f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
                         $criterio=" AND fecha between '$f1' AND '$f2'";
                     }
                     else{$criterio=" AND fecha >= '$f1'";}
                 }
-                else if($_POST[fecha2]!='') 
+                else if($_POST['fecha2']!='') 
                 {
-                    $fech2=split("/",$_POST[fecha2]);
+                    preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fech2);
                     $f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
                     $vigenciaRp = $fech1[2];
                     $criterio=" AND fecha <= '$f2'";
@@ -170,12 +170,11 @@ function excell()
                 else
                 {
                     $criterio="";
-                    $vigenciaRp = date(Y);
+                    $vigenciaRp = date('Y');
                 }
 
-                if($_POST[estado]!='') {$criterio2=" and estado='$_POST[estado]'";}
+                if($_POST['estado']!='') {$criterio2=" and estado='$_POST[estado]'";}
 	   	
-                $linkbd=conectar_bd();
                 $sqlr="SELECT * FROM tesosinidentificar WHERE tipo_mov='201' $criterio $criterio2 ORDER BY id_recaudo DESC";
                 //echo $sqlr."<br>";
                 $row = view($sqlr);

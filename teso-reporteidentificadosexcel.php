@@ -3,7 +3,7 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();  
+	$linkbd=conectar_v7();  
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
@@ -58,9 +58,9 @@
 	->setCellValue('F2', 'ESTADO');
 	
     $i=3;
-    for($xx=0; $xx<count($_POST[id_recaudo]); $xx++)
+    for($xx=0; $xx<count($_POST['id_recaudo']); $xx++)
     {
-        if($_POST[estadoComp][$xx]=='POR IDENTIFICAR')
+        if($_POST['estadoComp'][$xx]=='POR IDENTIFICAR')
         {
             $objPHPExcel-> getActiveSheet ()
             -> getStyle ("F$i")
@@ -79,15 +79,15 @@
             -> setRGB ('45F93D');
         }
         $terceroI = "";
-        $terceroI = buscatercero($_POST[tercero][$xx]);
+        $terceroI = buscatercero($_POST['tercero'][$xx]);
         //echo $fuenteRp." <br>";
         $objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("A$i", $_POST[id_recaudo][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[concepto][$xx]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[tercero][$xx]." - ".$terceroI), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$i", $_POST[fecha][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("E$i", $_POST[valor][$xx], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("F$i", $_POST[estadoComp][$xx], PHPExcel_Cell_DataType :: TYPE_STRING);
+		->setCellValueExplicit ("A$i", $_POST['id_recaudo'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("B$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['concepto'][$xx]), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['tercero'][$xx]." - ".$terceroI), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$i", $_POST['fecha'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("E$i", $_POST['valor'][$xx], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("F$i", $_POST['estadoComp'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING);
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:F$i")->applyFromArray($borders);
 		$i++;
     }
