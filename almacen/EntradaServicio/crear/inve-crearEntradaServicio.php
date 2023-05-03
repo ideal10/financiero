@@ -352,9 +352,11 @@
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
         $fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 
-        $bloq = bloqueos($_SESSION['cedulausu'],$fechaf);
+        $sqlr = "SELECT count(*) From dominios dom  where dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  and dom.valor_final <= '$fechaf'  AND dom.valor_inicial =  '$_SESSION[cedulausu]' ";
+		$res = mysqli_query($linkbd,$sqlr);
+		$row = mysqli_fetch_row($res);
         
-        if ($bloq >= 1) {
+        if ($row[0] >= 1) {
             
             $out['bloqueo'] = true;
 
