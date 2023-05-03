@@ -288,7 +288,7 @@ var app = new Vue({
                             
                             axios.post('almacen/EntradaServicio/crear/inve-crearEntradaServicio.php?action=guardar', formData)
                             .then((response) => {
-                                //console.log(response.data);
+                                console.log(response.data);
                                 if (response.data.insertaFecha == true) {    
                                     if(response.data.insertaBien){
                                         this.loading = false;
