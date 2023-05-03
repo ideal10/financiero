@@ -349,10 +349,14 @@
 
     if ($action == 'guardar') {
         
-       
-            preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
-            $fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
-            $out['insertaFecha'] = true;
+        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
+        $fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+
+        $bloq = bloqueos($_SESSION['cedulausu'],$fechaf);
+        
+        if ($bloq == '1') {
+
+            $out['bloqueo'] = true;
 
             $consecutivo = selconsecutivo('alm_entrada_servicio_cab', 'consecutivo');
             $vigusu = vigencia_usuarios($_SESSION['cedulausu']);
@@ -435,6 +439,10 @@
             }
 
             $out['insertaBien'] = true;
+        }
+        else {
+
+        }
     }
 
     header("Content-type: application/json");

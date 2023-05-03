@@ -289,9 +289,10 @@ var app = new Vue({
                             axios.post('almacen/EntradaServicio/crear/inve-crearEntradaServicio.php?action=guardar', formData)
                             .then((response) => {
                                 
-                                  
+                                this.loading = false;
+                    
+                                if (response.data.bloqueo) {
                                     if(response.data.insertaBien){
-                                        this.loading = false;
                                         Swal.fire({
                                             icon: 'success',
                                             title: 'Se ha guardado con exito',
@@ -308,6 +309,15 @@ var app = new Vue({
                                             'error'
                                         );
                                     }
+                                }
+                                else {
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'Fecha bloqueada',
+                                        text: 'Tu usuario no tiene permiso para guardar el documento en esta fecha'
+                                      })
+                                }
+                                   
                                 
                             });
                             
