@@ -354,8 +354,8 @@
 
         $bloq = bloqueos($_SESSION['cedulausu'],$fechaf);
         
-        if ($bloq > 0) {
-
+        if ($bloq >= 1) {
+            
             $out['bloqueo'] = true;
 
             $consecutivo = selconsecutivo('alm_entrada_servicio_cab', 'consecutivo');
