@@ -467,7 +467,7 @@ var app = new Vue({
 
                         axios.post('vue/inve-salidaDirecta.php?action=guardar', formData)
                         .then((response) => {
-                            if (response.data.insertaFecha == true) {
+                            
                                 if(response.data.insertaBien){
                                     //this.loading = false;
                                     Swal.fire({
@@ -486,14 +486,7 @@ var app = new Vue({
                                         'error'
                                     );
                                 }
-                            }
-                            else if (response.data.insertaFecha == false){
-                                Swal.fire({
-                                    icon: 'error',
-                                    title: 'Fecha bloqueada',
-                                    text: 'No tienes permisos para guardar este documento en esta fecha'
-                                })
-                            }
+                            
                         });
                     } 
                     else if (result.isDenied) {

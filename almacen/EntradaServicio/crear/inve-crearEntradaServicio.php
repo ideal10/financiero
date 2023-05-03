@@ -349,11 +349,7 @@
 
     if ($action == 'guardar') {
         
-        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
-        $fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
-        $bloq = bloqueos($_SESSION['cedulausu'],$fechaf);
-        echo $bloq;
-        if($bloq >= 1) {
+       
             preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
             $fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
             $out['insertaFecha'] = true;
@@ -439,10 +435,6 @@
             }
 
             $out['insertaBien'] = true;
-        }
-        else {
-            $out['insertaFecha'] = false;
-        }
     }
 
     header("Content-type: application/json");
