@@ -354,7 +354,7 @@
 
         $bloq = bloqueos($_SESSION['cedulausu'],$fechaf);
         
-        if ($bloq == '1') {
+        if ($bloq != "") {
 
             $out['bloqueo'] = true;
 
