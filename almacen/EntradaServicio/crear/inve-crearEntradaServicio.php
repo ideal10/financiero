@@ -351,10 +351,11 @@
         
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
         $fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
-
         $bloq = bloqueos($_SESSION['cedulausu'],$fechaf);
 
         if($bloq >= 1) {
+            preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
+            $fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
             $out['insertaFecha'] = true;
 
             $consecutivo = selconsecutivo('alm_entrada_servicio_cab', 'consecutivo');
@@ -376,8 +377,9 @@
             $sqlEntradaServicioCab = "INSERT INTO alm_entrada_servicio_cab VALUES ($id, $consecutivo, '$fechaf', '$descripcion', '101', $rp, $sumaTotal, 'S', '$user')";
             mysqli_query($linkbd, $sqlEntradaServicioCab);
 
-            // $sqlComprobanteCab = "INSERT INTO comprobante_cab VALUES ('', $consecutivo, 55, '$fechaf', '$descripcion', $sumaTotal, $sumaTotal, $sumaTotal, 0, 1)";
-            // mysqli_query($linkbd, $sqlComprobanteCab);
+            $sqlComprobanteCab = "INSERT INTO comprobante_cab VALUES ('', $consecutivo, 55, '$fechaf', '$descripcion', $sumaTotal, $sumaTotal, $sumaTotal, 0, 1)";
+            mysqli_query($linkbd, $sqlComprobanteCab);
+
 
             for ($i=0; $i < count($_POST['detallesRP']); $i++) { 
                 
@@ -401,7 +403,7 @@
 
                 $consecutivoDet = selconsecutivo('alm_entrada_servicio_det', 'id');
 
-                $sqlEntradaServicioDet = "INSERT INTO alm_entrada_servicio_det VALUES ($consecutivoDet, $consecutivo, $rp, '$cuenta', '$producto_servicio', '$fuente', '$indicador_producto', '$politica_publica', '$vigencia_gasto', '$medio_pago', '$sector', '$seccion_presupuestal', '$bpim', $valor, '', '$cuenta_debito')";
+                $sqlEntradaServicioDet = "INSERT INTO alm_entrada_servicio_det VALUES ($consecutivoDet, $consecutivo, $rp, '$cuenta', '$producto_servicio', '$fuente', '$indicador_producto', '$politica_publica', '$vigencia_gasto', '$medio_pago', '$sector', '$seccion_presupuestal', '$bpim', $valor, '', '')";
                 mysqli_query($linkbd, $sqlEntradaServicioDet);            
             }
 

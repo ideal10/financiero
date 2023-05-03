@@ -487,7 +487,7 @@ var app = new Vue({
                                     );
                                 }
                             }
-                            else {
+                            else if (response.data.insertaFecha == false){
                                 Swal.fire({
                                     icon: 'error',
                                     title: 'Fecha bloqueada',

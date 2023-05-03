@@ -288,7 +288,7 @@ var app = new Vue({
                             
                             axios.post('almacen/EntradaServicio/crear/inve-crearEntradaServicio.php?action=guardar', formData)
                             .then((response) => {
-                                
+                                //console.log(response.data);
                                 if (response.data.insertaFecha == true) {    
                                     if(response.data.insertaBien){
                                         this.loading = false;
@@ -309,7 +309,7 @@ var app = new Vue({
                                         );
                                     }
                                 }
-                                else {
+                                else if (response.data.insertaFecha == false){
                                     this.loading = false;   
                                     Swal.fire({
                                         icon: 'error',
