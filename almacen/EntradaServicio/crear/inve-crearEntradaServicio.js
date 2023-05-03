@@ -288,7 +288,7 @@ var app = new Vue({
                             
                             axios.post('almacen/EntradaServicio/crear/inve-crearEntradaServicio.php?action=guardar', formData)
                             .then((response) => {
-                                
+                                console.log(response.data);
                                 this.loading = false;
                     
                                 if (response.data.bloqueo) {
