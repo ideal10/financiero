@@ -1032,7 +1032,7 @@
 										{
 											$_POST['fechacausa']=$ro["fechainicial"];
 										}
-		   								$sqlr_cont="select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' and fechainicial='".$_POST['fechacausa']."'";
+		   								$sqlr_cont="select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' and fechainicial='".$_POST['fechacausa']."' ORDER BY cuenta DESC";
 		  								$res3=mysqli_query($linkbd,$sqlr_cont);
 		   								while($row3 =mysqli_fetch_row($res3))
 		   								{
@@ -1072,7 +1072,7 @@
 								   {
 									   $_POST['fechacausa']=$ro["fechainicial"];
 								   }
-									 $sqlr="select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' and fechainicial='".$_POST['fechacausa']."'";
+									 $sqlr="select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' and fechainicial='".$_POST['fechacausa']."' ORDER BY cuenta DESC";
 									 $res3=mysqli_query($linkbd,$sqlr);	
 									  while($row3 =mysqli_fetch_row($res3))
 									  {
@@ -1113,12 +1113,12 @@
 									{
 										$_POST['fechacausa']=$ro["fechainicial"];
 									}
-										$sqlr="select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' and fechainicial='".$_POST['fechacausa']."' group by cuenta";
-										$res3=mysqli_query($linkbd,$sqlr);	
+										$sqlr="select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' and fechainicial='".$_POST['fechacausa']."' group by cuenta ORDER BY cuenta DESC";
+										$res3=mysqli_query($linkbd,$sqlr);
 										while($row3 =mysqli_fetch_row($res3))
 										{
 											if(substr($row3[4],0,1)=='2' || substr($row3[4],0,1)=='4' || substr($row3[4],0,1) == 3 || substr($row3[4],0,1) == 1)
-										{
+											{
 												$vpor=$row2[5];
 												$_POST['mtdescuentos'][]='I';
 													$_POST['mddesvalores'][]=$row[1]*($vpor/100);
@@ -1130,7 +1130,7 @@
 												$_POST['mdndescuentos'][]=buscaingreso($row[0]);
 												$totalpagar+=$row[1]*($vpor/100);	
 												break;	   
-										}
+											}
 										}
 									}
 								}
