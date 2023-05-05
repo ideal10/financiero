@@ -47,41 +47,54 @@
 			<span id="todastablas2"></span>
 		</header>
 		<section>
-			<div style="height:79vh; width:99.9%; overflow-x:hidden;">
-				<table class="inicio">
-					<tr>
-						<td class="titulos" colspan="2">.: Comparación frente a documento origen </td>
-						<td class="cerrar" style="width:7%" onClick="location.href='ccp-principal.php'">Cerrar</td>
-					</tr>
-					<tr style="vertical-align: top;text-align: left;" id="listamenus">
-						<td width='45%'>
-							<ol  >
-								<li onClick="location.href='cont-comparabancoegreso.php'" class='mgbt3'>Comparar Valor Banco - Egreso Neto</li>
-								<li onClick="location.href='cont-comparabancoegresonomina.php'" class='mgbt3'>Comparar Valor Banco - Egreso Nomina Neto</li>
-								
-								<li onClick="location.href='adm-reciboscaja-cont.php'" class='mgbt3'>Comparar Recibo de ingreso (Recibo de caja) - Contabilidad</li>
-								<li onClick="location.href='cont-comparacion-ingresosInternos-contabilidad.php'" class='mgbt3'>Comparar Ingresos internos - Contabilidad</li>
-								<li onClick="location.href='cont-comparacion-ingresosClasificar-contabilidad.php'" class='mgbt3'>Comparar Recaudo por clasificar - Contabilidad</li>
-								<li onClick="location.href='cont-comparacion-ingresosTransferencias-contabilidad.php'" class='mgbt3'>Comparar Recaudo por transferencias - Contabilidad</li>
-								<li onClick="location.href='cont-comparaegresocxp.php'" class='mgbt3'>Comparar cuentas de egreso y cxp en contabilidad </li>
-								<li onClick="location.href='cont-reportenom_liquidacion_egresos.php'" class='mgbt3'>Comparar Nomina - Egresos </li>
-								<li onClick="location.href='cont-comparasalidasalmacencontabilidad.php'"class='mgbt3'>Comparar salida por reservas de almacen - contabilidad </li>
-								<li onClick="location.href='cont-comparacxp.php'" class='mgbt3'>Comparar Valor CXP contabilidad - CXP Tesoreria</li>
-							</ol>
-						</td>
-						<td>
-							<ol>
-                                <li onClick="location.href='cont-comparasalidasdirectacontabilidad.php'" class='mgbt3'>Comparar salida directa de almacen - contabilidad </li>
-                                <li onClick="location.href='cont-comparaentradacontabilidad.php'" class='mgbt3'>Comparar entrada de almacen - contabilidad </li>
-                                <li onClick="location.href='cont-recibocajasp-cont.php'" class='mgbt3'>Comparar recaudo servicios publicos - Contabilidad</li>
-                                <li onClick="location.href='serv-comparacion-cont-serv.php'" class='mgbt3'>Comparar recaudo completo servicios publicos nuevo - Contabilidad</li>
-								<li onClick="location.href='cont-comparartrasladosbancos.php'" class='mgbt3'>Comparar traslados bancarios - Contabilidad</li>
-								<li onClick="location.href='cont-compararrecaudoterceros.php'" class='mgbt3'>Comparar pagos recaudos terceros - Contabilidad</li>
-								<li onClick="location.href='cont-compararotrosegresos.php'" class='mgbt3'>Comparar pagos otros egresos - Contabilidad</li>
-                            </ol>
-                        </td>
-                    </tr>
-                </table>
+				<div style="height:79vh; width:99.9%; overflow-x:hidden;">
+				<div class="subpantalla" style="height:93%; width:49%; overflow-x: hidden; float:left;">
+					<table class="inicio">
+						<tr>
+							<td class="titulos" colspan="4">.: Revisión bancos</td>
+						</tr>
+
+						<tr style="vertical-align: top;text-align: left;" id="listamenus">
+							<td width='45%'>
+								<ol>
+									<li onClick="location.href='cont-comparabancoegreso.php'" class='mgbt3'>Comparar Valor Banco - Egreso Neto</li>
+									<li onClick="location.href='cont-comparabancoegresonomina.php'" class='mgbt3'>Comparar Valor Banco - Egreso Nomina Neto</li>
+									<li onClick="location.href='adm-reciboscaja-cont.php'" class='mgbt3'>Comparar Recibo de ingreso (Recibo de caja) - Contabilidad</li>
+									<li onClick="location.href='cont-comparacion-ingresosInternos-contabilidad.php'" class='mgbt3'>Comparar Ingresos internos - Contabilidad</li>
+									<li onClick="location.href='cont-comparacion-ingresosClasificar-contabilidad.php'" class='mgbt3'>Comparar Recaudo por clasificar - Contabilidad</li>
+									<li onClick="location.href='cont-comparacion-ingresosTransferencias-contabilidad.php'" class='mgbt3'>Comparar Recaudo por transferencias - Contabilidad</li>
+									<li onClick="location.href='cont-recibocajasp-cont.php'" class='mgbt3'>Comparar recaudo servicios publicos - Contabilidad</li>
+									<li onClick="location.href='serv-comparacion-cont-serv.php'" class='mgbt3'>Comparar recaudo completo servicios publicos nuevo - Contabilidad</li>
+									<li onClick="location.href='cont-comparartrasladosbancos.php'" class='mgbt3'>Comparar traslados bancarios - Contabilidad</li>
+									<li onClick="location.href='cont-compararrecaudoterceros.php'" class='mgbt3'>Comparar pagos recaudos terceros - Contabilidad</li>
+									<li onClick="location.href='cont-compararotrosegresos.php'" class='mgbt3'>Comparar pagos otros egresos - Contabilidad</li>
+								</ol>
+							</td>
+						</tr>						
+					</table>
+				</div>	
+
+				
+				<div class="subpantalla" style="height:93%; width:50%; overflow-x: hidden; float:left;">
+					<table class="inicio">
+						<tr>
+							<td class="titulos" colspan="4">.: Revisión otros documentos</td>
+						</tr>
+
+						<tr style="vertical-align: top;text-align: left;" id="listamenus">
+							<td width='45%'>
+								<ol>
+									<li onClick="location.href='cont-comparaegresocxp.php'" class='mgbt3'>Comparar cuentas de egreso y cxp en contabilidad </li>
+									<li onClick="location.href='cont-reportenom_liquidacion_egresos.php'" class='mgbt3'>Comparar Nomina - Egresos </li>
+									<li onClick="location.href='cont-comparasalidasalmacencontabilidad.php'"class='mgbt3'>Comparar salida por reservas de almacen - contabilidad </li>
+									<li onClick="location.href='cont-comparacxp.php'" class='mgbt3'>Comparar Valor CXP contabilidad - CXP Tesoreria</li>
+									<li onClick="location.href='cont-comparasalidasdirectacontabilidad.php'" class='mgbt3'>Comparar salida directa de almacen - contabilidad </li>
+									<li onClick="location.href='cont-comparaentradacontabilidad.php'" class='mgbt3'>Comparar entrada de almacen - contabilidad </li>
+								</ol>
+							</td>
+						</tr>
+					</table>
+				</div>
             </div>
 		</section>
 	</body>
