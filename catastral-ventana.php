@@ -55,6 +55,7 @@ function ponprefijo(pref,pref2,pref3){
 		if(true)
 		{
 			$linkbd=conectar_v7();
+			$linkbd -> set_charset("utf8");
 			$crit1=" ";
 			$crit2=" ";
 			if ($_POST['nombre']!=""){$crit1=" and (tesopredios.nombrepropietario  like '%".$_POST['nombre']."%') ";}

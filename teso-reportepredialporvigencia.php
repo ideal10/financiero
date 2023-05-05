@@ -74,13 +74,13 @@
 				</tr>
 				<tr>
 					<td class="saludo3" style="width: 10%">Codigo Catastral Inicial:</td>
-					<td style="width: 20%">
+					<td style="width: 30%">
 						<input id="codcat" type="text" name="codcat" size="20" onKeyUp="return tabular(event,this)" onBlur="buscar(event)" value="<?php echo $_POST['codcat']?>" >
 						<input id="ord" type="text" name="ord" size="3"  value="<?php echo $_POST['ord']?>" readonly><input id="tot" type="text" name="tot" size="3" value="<?php echo $_POST['tot']?>" readonly>
 						<a href="#" onClick="mypop=window.open('catastral-ventana.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px');mypop.focus();"><img src="imagenes/buscarep.png"></a>
 					</td>
 					<td class="saludo3" style="width: 10%">Codigo Catastral Final:</td>
-					<td style="width: 20%">
+					<td style="width: 30%">
 						<input id="codcatf" type="text" name="codcatf" size="20" onKeyUp="return tabular(event,this)" onBlur="buscar(event)" value="<?php echo $_POST['codcatf']?>" >
 						<input id="ordf" type="text" name="ordf" size="3"  value="<?php echo $_POST['ordf']?>" readonly><input id="totf" type="text" name="totf" size="3" value="<?php echo $_POST['totf']?>" readonly>
 						<a href="#" onClick="mypop=window.open('catastral-ventanaf.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px');mypop.focus();"><img src="imagenes/buscarep.png"></a>
