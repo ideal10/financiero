@@ -759,7 +759,7 @@
 						}
 						//calcular Retenciones
 						{
-							$sqlrete="SELECT SUM(valorretencion) FROM hum_retencionesfun WHERE estado = 'S' AND estadopago = 'N' AND mes = '$row[2]' AND docfuncionario = '$row[7]' AND vigencia = '$row[3]'";
+							$sqlrete="SELECT SUM(valorretencion) FROM hum_retencionesfun WHERE estado = 'S' AND estadopago = 'N' AND mes = '$row[2]' AND docfuncionario = '$row[7]' AND vigencia = '$row[3]' AND tipopago = '01'";
 							$resrete = mysqli_query($linkbd,$sqlrete);
 							$rowrete = mysqli_fetch_row($resrete);
 							$listaretenciones[] = $valorretencion = $rowrete[0];
@@ -2138,7 +2138,13 @@
 								if($verifica == 0){$pfn[$_POST['tarp']][] = $cuantapresu;}
 							}
 							//calcular Retenciones
-							$listaretenciones[] = $valorretencion=0;
+							{
+								$sqlrete = "SELECT SUM(valorretencion) FROM hum_retencionesfun WHERE estado = 'S' AND estadopago = 'N' AND mes = '$row[3]' AND docfuncionario = '$row[7]' AND vigencia = '$row[4]' AND tipopago = '$row[2]'";
+								$resrete = mysqli_query($linkbd,$sqlrete);
+								$rowrete = mysqli_fetch_row($resrete);
+								$listaretenciones[] = $valorretencion = $rowrete[0];
+
+							}
 							// calcular Descuentos
 							{
 								$sqlrds = "SELECT SUM(T1.valorcuota) FROM humretenempleados T1 WHERE T1.empleado = '$row[7]' AND T1.habilitado = 'H' AND T1.estado = 'S' AND T1.tipopago = '$row[2]' AND ncuotas > (SELECT COUNT(T2.id) FROM humnominaretenemp T2 WHERE T2.cedulanit = '$row[7]' AND T2.id = T1.id AND estado = 'P')";
