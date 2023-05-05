@@ -288,7 +288,7 @@ var app = new Vue({
                             
                             axios.post('almacen/EntradaServicio/crear/inve-crearEntradaServicio.php?action=guardar', formData)
                             .then((response) => {
-                                console.log(response.data);
+                                // console.log(response.data);
                                 this.loading = false;
                     
                                 if (response.data.bloqueo) {
@@ -365,7 +365,7 @@ var app = new Vue({
             
             await axios.post('almacen/EntradaServicio/visualizar/inve-visualizarEntradaServicio.php?action=filtraArticulo', keywordArt)
             .then((response) => {
-                console.log(response.data);
+                //console.log(response.data);
                 app.articulos = response.data.articulos;
             }).catch((error) => {
                 this.error = true;
