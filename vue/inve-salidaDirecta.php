@@ -432,9 +432,17 @@
     if ($action == 'guardar') {
 
        
-            preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $f);
-            $fecha = $f[3]."-".$f[2]."-".$f[1];
-            $out['insertaFecha'] = true;
+        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $f);
+        $fecha = $f[3]."-".$f[2]."-".$f[1];
+
+        $sqlr = "SELECT count(*) From dominios dom  where dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  and dom.valor_final <= '$fecha'  AND dom.valor_inicial =  '$_SESSION[cedulausu]' ";
+        $res = mysqli_query($linkbd,$sqlr);
+        $row = mysqli_fetch_row($res);
+
+        if ($row[0] != "0") {
+
+            $out['bloqueo'] = true;
+
             $sqlEntidad = "SELECT nit FROM configbasica";
             $rowEntidad = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntidad));
 
@@ -496,7 +504,10 @@
             }
 
             $out['insertaBien'] = true;
-       
+        }
+        else {
+
+        }
     }
 
     header("Content-type: application/json");
