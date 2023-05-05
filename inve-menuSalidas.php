@@ -41,11 +41,6 @@
 				</tr>
 					<td style="background-repeat:no-repeat; background-position:center;">
 						<ol id="lista2">
-							<li onClick="location.href='#'" class="mgbt3">Salida por reserva</li>
-							<li onClick="location.href='#'" class="mgbt3">Salida por devoluciones</li>
-                            <li onClick="location.href='#'" class="mgbt3">Salida por traslado</li>
-                            <li onClick="location.href='#'" class="mgbt3">Salida por deterioro o baja</li>
-                            <li onClick="location.href='#'" class="mgbt3">Salida por ajuste</li>
                             <li onClick="location.href='inve-salidaDirecta.php'" class="mgbt3">Salida directa</li>
 						</ol>
 				</td>                 
