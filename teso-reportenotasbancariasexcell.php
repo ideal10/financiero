@@ -115,7 +115,7 @@
 		$objPHPExcel->getActiveSheet()->getStyle('A')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
 		$objPHPExcel-> getActiveSheet()-> getStyle ("A3:G3")-> getFont ()-> setBold ( true );
 		
-		$cont=$cont+1;	
+		$cont=$cont+1;
 	}
 	$objPHPExcel->getActiveSheet()->setTitle('Listado 1');// Renombrar Hoja
 	$objPHPExcel->setActiveSheetIndex(0);// Establecer la hoja activa, para que cuando se abra el documento se muestre primero.
