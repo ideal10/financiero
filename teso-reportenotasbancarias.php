@@ -108,7 +108,7 @@
 						<input name="fecha1" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha1']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onchange=""></td>
 					<td class="saludo1">Fecha Final: </td>
 					<td ><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" onDblClick="displayCalendarFor('fc_1198971546');" class="colordobleclik" autocomplete="off" onchange=""></td>
-					<td><input type="button" name="generar" value="Generar" onClick="document.form2.submit()"> </td>
+					<td colspan="2" style="padding-bottom:0px"><em class="botonflechaverde" onClick="document.form2.submit();">Generar</em></td>
 				</tr>
 			</table>  
 			<input type="hidden" name="oculto" id="oculto" value="1">
@@ -147,7 +147,7 @@
 							$crit1="AND T2.gastoban LIKE '%".$_POST['nbancarias']."%' ";
 						}
 						if($_POST['fecha1'] != "" && $_POST['fecha2']!=""){
-							$crit2="AND T1.fecha between '$fechaf' AND '$fechaf2'";
+							$crit2="AND T1.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 						}
 						//sacar el consecutivo 
 						$sqlr="SELECT * FROM tesonotasbancarias_cab AS T1 INNER JOIN tesonotasbancarias_det AS T2 ON T1.id_comp = T2.id_notabancab WHERE T1.estado <> '' $crit1 $crit2 ORDER BY T1.id_comp DESC";
