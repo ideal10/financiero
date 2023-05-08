@@ -1005,7 +1005,6 @@
 								$aux=$iter;
 								$iter=$iter2;
 								$iter2=$aux;
-								var_dump($_POST['mdndescuentos'][$x]);
 		 					}		 
 							$resultado = convertir($totalpagar);
 							$_POST['letras']=$resultado." PESOS M/CTE";
