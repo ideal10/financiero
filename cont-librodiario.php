@@ -68,7 +68,7 @@ function excell()
             <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 			<a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"></a>
 			<a target="_blank"  onClick="excell()" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
-			<a href="<?php echo "archivos/".$_SESSION['usuario']."movimientos-periodo.csv"; ?>" class="mgbt"><img src="imagenes/csv.png" title="Csv"></a>
+			<a href="<?php echo "archivos/".$_SESSION['usuario']."movimientos-periodo.csv"; ?>" download="<?php echo "archivos/".$_SESSION['usuario']."movimientos-periodo.csv"; ?>" class="mgbt"><img src="imagenes/csv.png" title="Csv"></a>
 			<a href="cont-librosoficiales.php" class="mgbt" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 		</td>
 	</tr>
