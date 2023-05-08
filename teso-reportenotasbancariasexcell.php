@@ -73,16 +73,14 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('G')->setWidth(11);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
 	$objWorksheet->fromArray(array('Nota bancaria','Fecha','Concepto Nota Bancaria','Valor','Cuenta','Nombre Cuenta','Estado'),NULL,'A3');
-	if($_GET['fecha1']!=''){
+	if($_POST['notaban']!=''){
+		$crit1 = "AND T2.gastoban LIKE '%".$_POST['notaban']."%' ";
+	}
+	if($_POST['fecha1']!="" && $_POST['fecha2']!=""){
 		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha1'],$fecha);
 		$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
 		$fechaf2 = $fecha[3]."-".$fecha[2]."-".$fecha[1];
-	}
-	if($_GET['notaban']!=''){
-		$crit1 = "AND T2.gastoban LIKE '%".$_GET['notaban']."%' ";
-	}
-	if($_GET['fecha1']!="" && $_GET['fecha2']!=""){
 		$crit2 = "AND T1.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 	}
 	$cont=4;
