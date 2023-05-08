@@ -1,36 +1,36 @@
 <?php 
-	require_once '/PHPExcel/Classes/PHPExcel.php';// Incluir la libreria PHPExcel
-	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
-	require"comun.inc";
-	require"funciones.inc";
+	require_once 'PHPExcel/Classes/PHPExcel.php';// Incluir la libreria PHPExcel
+	include 'PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
 	$objPHPExcel->getProperties()->setCreator("G&C Tecnoinversiones SAS")
-	   ->setLastModifiedBy("HAFR")
-	   ->setTitle("Lista Notas Bancarias")
-	   ->setSubject("Notas Bancarias")
-	   ->setDescription("Liastado de Notas Bancarias")
-	   ->setKeywords("N. Bancarias")
-	   ->setCategory("Tesoreria");
+		->setLastModifiedBy("HAFR")
+		->setTitle("Lista Notas Bancarias")
+		->setSubject("Notas Bancarias")
+		->setDescription("Liastado de Notas Bancarias")
+		->setKeywords("N. Bancarias")
+		->setCategory("Tesoreria");
 	$objPHPExcel->setActiveSheetIndex(0)
 		->mergeCells('A1:G1')
 		->mergeCells('A2:G2')
-  		->setCellValue('A1', 'Notas Bancarias')
-     	->setCellValue('A2', 'INFORMACION GENERAL');
+		->setCellValue('A1', 'Notas Bancarias')
+		->setCellValue('A2', 'INFORMACION GENERAL');
 	$objPHPExcel-> getActiveSheet ()
-        -> getStyle ("A1")
-        -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
-        -> getStartColor ()
-        -> setRGB ('C8C8C8');
+		-> getStyle ("A1")
+		-> getFill ()
+		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> getStartColor ()
+		-> setRGB ('C8C8C8');
 	$objPHPExcel-> getActiveSheet ()
-        -> getStyle ("A1:A2")
+		-> getStyle ("A1:A2")
 		-> getFont ()
 		-> setBold ( true ) 
-      	-> setName ( 'Verdana' ) 
-      	-> setSize ( 10 ) 
+		-> setName ( 'Verdana' ) 
+		-> setSize ( 10 ) 
 		-> getColor ()
 		-> setRGB ('000000');
 	$objPHPExcel-> getActiveSheet ()	
@@ -43,24 +43,24 @@
 		-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) ); 
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2")
-        -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
-        -> getStartColor ()
-        -> setRGB ('A6E5F3');
+		-> getFill ()
+		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> getStartColor ()
+		-> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A3:G3")
-        -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
-        -> getStartColor ()
-        -> setRGB ('22C6CB');
+		-> getFill ()
+		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> getStartColor ()
+		-> setRGB ('22C6CB');
 	$borders = array(
-      'borders' => array(
-        'allborders' => array(
-          'style' => PHPExcel_Style_Border::BORDER_THIN,
-          'color' => array('argb' => 'FF000000'),
-        )
-      ),
-    );
+		'borders' => array(
+		'allborders' => array(
+			'style' => PHPExcel_Style_Border::BORDER_THIN,
+			'color' => array('argb' => 'FF000000'),
+		)
+		),
+	);
 	$objPHPExcel->getActiveSheet()->getStyle('A1:G1')->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle('A2:G2')->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle('A3:G3')->applyFromArray($borders);
@@ -90,8 +90,7 @@
 		$crit2 = "AND T1.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 	}
 	$cont=4;
-	$sqlr="SELECT * FROM tesonotasbancarias_cab AS T1 INNER JOIN tesonotasbancarias_det AS T2 ON T1.id_comp = T2.id_notabancab WHERE T1.estado <> '' $crit1 $crit2ORDER BY T1.id_notaban DESC";
-//	echo "hola".$_POST[idnota];
+	$sqlr="SELECT * FROM tesonotasbancarias_cab AS T1 INNER JOIN tesonotasbancarias_det AS T2 ON T1.id_comp = T2.id_notabancab WHERE T1.estado <> '' $crit1 $crit2 ORDER BY T1.id_notaban DESC";
 	$resp = mysqli_query($linkbd,$sqlr);
 	while ($row =mysqli_fetch_row($resp)) 
 	{
@@ -126,10 +125,6 @@
 	header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 	header('Content-Disposition: attachment;filename="Listado Egresos.xlsx"');
 	header('Cache-Control: max-age=0');
-	header ('Expires: Mon, 15 Dic 2015 09:31:00 GMT'); // Date in the past
-	header ('Last-Modified: '.gmdate('D, d M Y H:i:s').' GMT'); // always modified
-	header ('Cache-Control: cache, must-revalidate'); // HTTP/1.1
-	header ('Pragma: public'); // HTTP/1.0
 	$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
 	$objWriter->save('php://output');
 	exit;
