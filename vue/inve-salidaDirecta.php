@@ -2,6 +2,7 @@
     require '../comun.inc';
     require '../funciones.inc';
 
+    session_start();
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
@@ -439,7 +440,7 @@
         $res = mysqli_query($linkbd,$sqlr);
         $row = mysqli_fetch_row($res);
 
-        if ($row[0] != "0") {
+        if ($row[0] == "1") {
 
             $out['bloqueo'] = true;
 
