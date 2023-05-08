@@ -356,7 +356,7 @@
 		$res = mysqli_query($linkbd,$sqlr);
 		$row = mysqli_fetch_row($res);
         
-        if ($row[0] != "0") {
+        if ($row[0] == "1") {
             
             $out['bloqueo'] = true;
 
@@ -374,13 +374,11 @@
                 $sumaTotal += $_POST['valorEntrada'][$i];
             }
 
-            $id = selconsecutivo('alm_entrada_servicio_cab', 'id');
-
-            $sqlEntradaServicioCab = "INSERT INTO alm_entrada_servicio_cab VALUES ($id, $consecutivo, '$fechaf', '$descripcion', '101', $rp, $sumaTotal, 'S', '$user')";
+            $sqlEntradaServicioCab = "INSERT INTO alm_entrada_servicio_cab (consecutivo, fecha, descripcion, tipo_mov, rp, valor, estado, user) VALUES ($consecutivo, '$fechaf', '$descripcion', '101', $rp, $sumaTotal, 'S', '$user')";
             mysqli_query($linkbd, $sqlEntradaServicioCab);
 
-            $sqlComprobanteCab = "INSERT INTO comprobante_cab VALUES ('', $consecutivo, 55, '$fechaf', '$descripcion', $sumaTotal, $sumaTotal, $sumaTotal, 0, 1)";
-            mysqli_query($linkbd, $sqlComprobanteCab);
+            // $sqlComprobanteCab = "INSERT INTO comprobante_cab VALUES ('', $consecutivo, 55, '$fechaf', '$descripcion', $sumaTotal, $sumaTotal, $sumaTotal, 0, 1)";
+            // mysqli_query($linkbd, $sqlComprobanteCab);
 
 
             for ($i=0; $i < count($_POST['detallesRP']); $i++) { 
@@ -441,9 +439,6 @@
             }
 
             $out['insertaBien'] = true;
-        }
-        else {
-
         }
     }
 
