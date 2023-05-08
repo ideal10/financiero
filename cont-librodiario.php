@@ -201,7 +201,7 @@ switch ($_POST['orden'])
 		$criterio=" comprobante_cab.id_comp,comprobante_cab.numerotipo,comprobante_cab.tipo_comp, comprobante_cab.fecha, comprobante_det.detalle, comprobante_cab.estado, comprobante_det.cuenta, comprobante_det.tercero, comprobante_det.centrocosto, comprobante_det.detalle, comprobante_det.vigencia, comprobante_det.numerotipo, comprobante_det.tipo_comp, comprobante_det.valdebito, comprobante_det.valcredito";   
 		$criterio2="  order by comprobante_cab.fecha, comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det ";
 	  }    
-  	$sqlr="select  ".$criterio." from comprobante_cab,comprobante_det where   comprobante_cab.fecha between '$fechaf' and '$fechaf2' and comprobante_cab.estado = 1 AND comprobante_det.tipo_comp <> 7 AND comprobante_det.tipo_comp <> 102 AND comprobante_det.tipo_comp <> 100 AND comprobante_det.tipo_comp <> 101 AND comprobante_det.tipo_comp <> 103 AND comprobante_det.tipo_comp<>104 and comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_DET.numerotipo=comprobante_cab.numerotipo  ".$criterio2;
+  	$sqlr="select  ".$criterio." from comprobante_cab,comprobante_det where   comprobante_cab.fecha between '$fechaf' and '$fechaf2' and comprobante_cab.estado = 1 AND comprobante_det.tipo_comp <> 7 AND comprobante_det.tipo_comp <> 102 AND comprobante_det.tipo_comp <> 100 AND comprobante_det.tipo_comp <> 101 AND comprobante_det.tipo_comp <> 103 AND comprobante_det.tipo_comp<>104 and comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo  ".$criterio2;
 	$iter='zebra1';
     $iter2='zebra2';
 	$sumad=0;
@@ -245,7 +245,7 @@ $res=mysqli_query($linkbd, $sqlr);
 			</tr>";	  
 			$cuentainicial=$row[3];
 	  	}
-	  	fputs($Descriptor1,$row[3].";".$tipocom.";".$row[1].";".$row[12].";".$row[12].";".$row[14].";".$row[13].";".$nt.";".$row[15].";".$row[17].";".$row[18]."\r\n");
+	  	fputs($Descriptor1,$row[3].";".$tipocom.";".$row[1].";".$row[6].";".str_replace(";","",$nc).";".$row[8].";".$row[7].";".str_replace(";","",$nt).";".str_replace(";","",str_replace("\r\n",".",$row[4])).";".$row[13].";".$row[14]."\r\n");
   		echo "
   		<tr class='$iter' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
