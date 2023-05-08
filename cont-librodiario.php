@@ -1,4 +1,5 @@
 <?php
+	ini_set('max_execution_time', 0);
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 
@@ -158,7 +159,7 @@ function excell()
         <td>
         <select name="orden" id="orden" onChange=""  >				
                   <?php
-					 $sqlr="Select * from DOMINIOS where NOMBRE_DOMINIO='ORDENA_LIBROS' order by valor_inicial ";
+					 $sqlr="Select * from dominios where nombre_dominio='ORDENA_LIBROS' order by valor_inicial ";
 		 		$resp = mysqli_query($linkbd, $sqlr);
 				while ($row =mysqli_fetch_row($resp)) 
 				{
