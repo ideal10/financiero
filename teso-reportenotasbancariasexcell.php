@@ -73,37 +73,35 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('G')->setWidth(11);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
 	$objWorksheet->fromArray(array('Nota bancaria','Fecha','Concepto Nota Bancaria','Valor','Cuenta','Nombre Cuenta','Estado'),NULL,'A3');
-	if($_GET['fecha1']!='')
-	{
+	if($_GET['fecha1']!=''){
 		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha1'],$fecha);
 		$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
-	}
-	if($_GET['fecha1']!='')
-	{
 		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
-		$fechaf2 = $fecha[3]."-".$fecha[2]."-".$fecha[1];	
+		$fechaf2 = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 	}
 	if($_GET['notaban']!=''){
-		$crit1="AND T2.gastoban LIKE '%".$_GET['notaban']."%' ";
+		$crit1 = "AND T2.gastoban LIKE '%".$_GET['notaban']."%' ";
 	}
 	if($_GET['fecha1']!="" && $_GET['fecha2']!=""){
 		$crit2 = "AND T1.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 	}
 	$cont=4;
-	$sqlr="SELECT * FROM tesonotasbancarias_cab AS T1 INNER JOIN tesonotasbancarias_det AS T2 ON T1.id_comp = T2.id_notabancab WHERE T1.estado <> '' $crit1 $crit2 ORDER BY T1.id_notaban DESC";
+	$sqlr = "SELECT * FROM tesonotasbancarias_cab AS T1 INNER JOIN tesonotasbancarias_det AS T2 ON T1.id_comp = T2.id_notabancab WHERE T1.estado <> '' $crit1 $crit2 ORDER BY T1.id_comp DESC";
 	$resp = mysqli_query($linkbd,$sqlr);
-	while ($row =mysqli_fetch_row($resp)) 
+	while ($row = mysqli_fetch_row($resp)) 
 	{
-		if($row[4]=='S')
-			$imgsem="ACTIVO"; 	 				  
-		if($row[4]=='N')
+		if($row[4]=='S'){
+			$imgsem="ACTIVO";
+		}			  
+		if($row[4]=='N'){
 			$imgsem="ANULADO";
-		$sqlr="Select sum(valor),ncuentaban from tesonotasbancarias_det where id_notabancab=$row[1]";
-		$resn=mysqli_query($linkbd,$sqlr);
-		$rn=mysqli_fetch_row($resn);
-		$sqlr1="select *from tesobancosctas tb1,cuentasnicsp tb2 where tb1.cuenta=tb2.cuenta and tb1.ncuentaban='$rn[1]'";
-		$res1=mysqli_query($linkbd,$sqlr1);
-		$rn1=mysqli_fetch_assoc($res1);
+		}
+		$sqlrd = "SELECT SUM(valor),ncuentaban FROM tesonotasbancarias_det WHERE id_notabancab = '$row[1]'";
+		$resn = mysqli_query($linkbd,$sqlrd);
+		$rn = mysqli_fetch_row($resn);
+		$sqlr1 = "SELECT * FROM tesobancosctas tb1, cuentasnicsp tb2 WHERE tb1.cuenta = tb2.cuenta AND tb1.ncuentaban = '$rn[1]'";
+		$res1 = mysqli_query($linkbd,$sqlr1);
+		$rn1 = mysqli_fetch_assoc($res1);
 		$objWorksheet->fromArray(array($row[1],date('d-m-Y',strtotime($row[2])),$row[5],$rn[0],$rn1["ncuentaban"],$rn1["nombre"],$imgsem),NULL,"A$cont");
 		$objPHPExcel->getActiveSheet()->getStyle("A$cont:G$cont")->applyFromArray($borders);
 		$objPHPExcel->getActiveSheet()->getStyle("D$cont:D$cont")->getNumberFormat()

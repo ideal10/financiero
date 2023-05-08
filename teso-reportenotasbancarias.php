@@ -108,6 +108,7 @@
 						<input name="fecha1" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha1']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onchange=""></td>
 					<td class="saludo1">Fecha Final: </td>
 					<td ><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" onDblClick="displayCalendarFor('fc_1198971546');" class="colordobleclik" autocomplete="off" onchange=""></td>
+					<td><input type="button" name="generar" value="Generar" onClick="document.form2.submit()"> </td>
 					<td colspan="2" style="padding-bottom:0px"><em class="botonflechaverde" onClick="document.form2.submit();">Generar</em></td>
 				</tr>
 			</table>  
@@ -144,10 +145,10 @@
 						$crit20 = "";
 						$crit21 = "";
 						if ($_POST['nbancarias'] != ""){
-							$crit1="AND T2.gastoban LIKE '%".$_POST['nbancarias']."%' ";
+							$crit1 = "AND T2.gastoban LIKE '%".$_POST['nbancarias']."%' ";
 						}
 						if($_POST['fecha1'] != "" && $_POST['fecha2']!=""){
-							$crit2="AND T1.fecha BETWEEN '$fechaf' AND '$fechaf2'";
+							$crit2 = "AND T1.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 						}
 						//sacar el consecutivo 
 						$sqlr="SELECT * FROM tesonotasbancarias_cab AS T1 INNER JOIN tesonotasbancarias_det AS T2 ON T1.id_comp = T2.id_notabancab WHERE T1.estado <> '' $crit1 $crit2 ORDER BY T1.id_comp DESC";
@@ -180,32 +181,26 @@
 							if($row[4]=='N'){
 								$imgsem = "src='imagenes/sema_rojoON.jpg' title='Inactivo'";
 							}
-							$sqlr = "SELECT sum(valor),ncuentaban FROM tesonotasbancarias_det WHERE id_notabancab='$row[1]'";
-							$resn = mysqli_query($linkbd,$sqlr);
+							$sqlrd = "SELECT sum(valor),ncuentaban FROM tesonotasbancarias_det WHERE id_notabancab='$row[1]'";
+							$resn = mysqli_query($linkbd,$sqlrd);
 							$rn = mysqli_fetch_row($resn);
 							$sqlr1 = "SELECT * FROM tesobancosctas tb1, cuentasnicsp tb2 WHERE tb1.cuenta = tb2.cuenta AND tb1.ncuentaban = '$rn[1]'";
 							$res1 = mysqli_query($linkbd,$sqlr1);
 							$rn1 = mysqli_fetch_assoc($res1);
 							echo "
+								<input type='hidden' name='idnota[]' value='$row[1]'>
+								<input type='hidden' name='fecha[]' value='$row[2]'>
+								<input type='hidden' name='concepto[]' value='$row[5]'>
+								<input type='hidden' name='valor[]' value='$rn[0]'>
+								<input type='hidden' name='banco[]' value='".$rn1["ncuentaban"]."'>
+								<input type='hidden' name='nbanco[]' value='".$rn1["nombre"]."'>
 								<tr class='$iter'>
-									<td >
-										<input type='hidden' name='idnota[]' value='$row[1]'>$row[1]
-									</td>
-									<td >
-										<input type='hidden' name='fecha[]' value='$row[2]'>$row[2]
-									</td>
-									<td >
-										<input type='hidden' name='concepto[]' value='$row[5]'>$row[5]
-									</td>
-									<td >
-										<input type='hidden' name='valor[]' value='$rn[0]'>".number_format($rn[0],0)."
-									</td>
-									<td >
-										<input type='hidden' name='banco[]' value='".$rn1["ncuentaban"]."'>".$rn1["ncuentaban"]."
-									</td>
-									<td >
-										<input type='hidden' name='nbanco[]' value='".$rn1["nombre"]."'>".$rn1["nombre"]."
-									</td>
+									<td >$row[1]</td>
+									<td >$row[2]</td>
+									<td >$row[5]</td>
+									<td >".number_format($rn[0],0)."</td>
+									<td >".$rn1["ncuentaban"]."</td>
+									<td >".$rn1["nombre"]."</td>
 									<td style='text-align:center;'><img $imgsem style='width:18px' ></td>
 								</tr>";
 							$con+=1;
