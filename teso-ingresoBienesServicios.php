@@ -514,6 +514,83 @@
 						</table>
 					</div>
 				</div>
+				<div class="tab">
+					<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> >
+					<label id="clabel" for="tab-3">Total Ingreso</label>
+					<div class="content" style="overflow:hidden;">
+						<table class='tablamv'>
+							<thead>
+								<tr>
+									<th class="titulos" style="text-align:left;">Total Ingreso</th>
+									<th class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</th>
+								</tr>
+								<tr>
+									<th class="titulosnew02" >CONCEPTO</th>
+									<th class="titulosnew02" style="width:20%" >VALOR</th>
+								</tr>
+							</thead>
+							<tbody style="resize: vertical;">
+								<?php
+									$iter='saludo1a';
+									$iter2='saludo2';
+									$granvalortotal = 0;
+									for ($x=0;$x<count($_POST['dcoding']);$x++){	
+										echo "
+										<tr class='$iter'>
+											<td>".$_POST['dncoding'][$x]."</td>
+											<td style='text-align:right;'>$".number_format($_POST['dvalores'][$x],2,".",",")."</td>
+										</tr>";
+										$granvalortotal += $_POST['dvalores'][$x];
+										$aux = $iter;
+										$iter = $iter2;
+										$iter2 = $aux;
+										//IVA
+										$sqlr = "SELECT concepto_iva FROM tesoingresos_ventas WHERE codigo = '".$_POST['dcoding'][$x]."'";
+										$resp = mysqli_query($linkbd,$sqlr);
+										$row = mysqli_fetch_row($resp);
+										$codiva = $row[0];
+										if($codiva != ''){
+											$sqliva = "SELECT porcentaje, nombre FROM conceptoscontables WHERE modulo = '4' AND tipo = 'IV' AND codigo = '$codiva'";
+											$resiva = mysqli_query($linkbd,$sqliva);
+											$rowiva = mysqli_fetch_row($resiva);
+											$valtotaliva = floatval($_POST['dvalores'][$x]) * (floatval($rowiva[0]) / 100);
+											if($valtotaliva > 0){
+												$granvalortotal += $valtotaliva;
+												echo "
+												<tr class='$iter'>
+													<td>$rowiva[1]</td>
+													<td style='text-align:right;width:20%'>$".number_format($valtotaliva,2,".",",")."</td>
+												</tr>";
+												$aux = $iter;
+												$iter = $iter2;
+												$iter2 = $aux;
+											}
+										}
+									}
+									//retenciones
+									if(isset($_POST['ddescuentos'])){
+										for ($x = 0; $x<count($_POST['ddescuentos']); $x++){
+											echo "
+											<tr class='$iter'>
+												<td>".$_POST['dndescuentos'][$x]."</td>
+												<td style='text-align:right;width:20%'>- $".number_format($_POST['ddesvalores'][$x],2,".",",")."</td>
+											</tr>";
+											$granvalortotal -= $_POST['ddesvalores'][$x];
+											$aux = $iter;
+											$iter = $iter2;
+											$iter2 = $aux;
+										}
+									}
+									echo "
+									<tr class='$iter'>
+										<td style='text-align:right;font-weight:bold;'>TOTAL:</td>
+										<td style='text-align:right;font-weight:bold;width:20%'>$".number_format($granvalortotal,2,".",",")."</td>
+									</tr>";
+								?>
+							</tbody>
+						</table>
+					</div>
+				</div>
 				<?php
 					if($_POST['oculto']=='2'){
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
