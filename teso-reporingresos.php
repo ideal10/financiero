@@ -21,7 +21,7 @@
 		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
-
+		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
 		<script>
 			//************* ver reporte ************
 			//***************************************
@@ -107,6 +107,10 @@
 			document.form2.action="";
 			document.form2.target="";
 			}
+
+			$(window).load(function () {
+				$('#cargando').hide();
+			});
 		</script>
 		<script src="css/programas.js"></script>
 		<script src="css/calendario.js"></script>
@@ -115,6 +119,9 @@
 
 	</head>
 	<body>
+		<div id="cargando" style=" position:absolute;left: 46%; bottom: 45%">
+			<img src="imagenes/loading.gif" style=" width: 80px; height: 80px"/>
+		</div>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
@@ -125,7 +132,7 @@
 					<a href="teso-recibocaja.php" class="mgbt"><img src="imagenes/add.png" alt="Nuevo" title="Nuevo"/></a>
 					<a href="#" class="mgbt"><img src="imagenes/guardad.png" alt="Guardar" title="Guardar"/> 
 					<a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" alt="Buscar" title="Buscar" /></a> 
-					<a href="<?php echo "archivos/".$_SESSION['usuario']."-reporteingresos.csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png"  alt="csv" title="csv"></a> 
+					<a href="<?php echo "archivos/".$_SESSION['usuario']."-reporteingresos.csv"; ?>" download="<?php echo "archivos/".$_SESSION['usuario']."-reporteingresos.csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png"  alt="csv" title="csv"></a> 
 					<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana" title="Nueva Ventana"></a>
 					<a href="teso-informestesoreria.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
