@@ -2253,6 +2253,63 @@
                             	$crit3 = " AND TB1.fecha BETWEEN '$fechai' AND '$fechaf' ";
                             }
 
+							$sql = "SELECT codigo, nombre FROM ccpproyectospresupuesto WHERE  vigencia = '$vigencia' ORDER BY id ASC";
+                            $res = mysqli_query($linkbd_V7, $sql);
+                            $i = 0;
+                
+                            while($row = mysqli_fetch_row($res))
+                            {
+								$valorTotal = 0;
+                                $valorCxp = 0;
+                                $valorEgreso = 0;
+                                $rubro = '';
+                                $rubro = $row[0];
+
+								
+								$linkbd = conectar_v7();
+								$linkbd -> set_charset("utf8");
+								$arregloGastos = reporteProyectos2022($rubro, '%', '', $vigencia, $fechai, $fechaf);
+								
+
+								
+
+								foreach ($arregloGastos as $key => $value) 
+					        	{
+									
+									foreach($value as $k => $valor)
+									{
+										/* echo "<br><br>";
+										var_dump($value);
+										echo "<br><br>";
+										var_dump($k); */
+
+										/* echo "<br><br> $key <br><br>";
+										
+										var_dump($value);
+										echo "<br><br> $k <br><br>"; */
+
+										$nombreCuenta = $row[1];
+										$nomFuente = str_replace(","," ",buscafuenteccpet($k));
+										$nomFuente = str_replace(";", " ", $nomFuente);
+
+										
+										$cuentas[$row[0]."".$k]["numCuenta"]=$row[0];
+										$cuentas[$row[0]."".$k]["nomCuenta"]="$nombreCuenta";
+										$cuentas[$row[0]."".$k]["presuInicial"]=$arregloGastos[0][$k];
+										$cuentas[$row[0]."".$k]["adicion"]=$arregloGastos[1][$k];
+										$cuentas[$row[0]."".$k]["reduccion"]=$arregloGastos[2][$k];
+										$cuentas[$row[0]."".$k]["credito"]=$arregloGastos[3][$k];
+										$cuentas[$row[0]."".$k]["conCredito"]=$arregloGastos[4][$k];
+										$cuentas[$row[0]."".$k]["cdp"]=$arregloGastos[5][$k];
+										$cuentas[$row[0]."".$k]["rp"]=$arregloGastos[6][$k];
+										$cuentas[$row[0]."".$k]["cxp"]=$arregloGastos[7][$k];
+										$cuentas[$row[0]."".$k]["egreso"]=$arregloGastos[8][$k];
+										$cuentas[$row[0]."".$k]["fuente"]=$k;
+									}
+								}
+								
+							}
+
 							$sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1 AND version = '$maxVersionGastos' AND tipo = 'C' ORDER BY id ASC";
                             $res = mysqli_query($linkbd_V7, $sql);
                             $i = 0;
@@ -2311,62 +2368,7 @@
 								
 							}
 
-							$sql = "SELECT codigo, nombre FROM ccpproyectospresupuesto WHERE  vigencia = '$vigencia' ORDER BY id ASC";
-                            $res = mysqli_query($linkbd_V7, $sql);
-                            $i = 0;
-                
-                            while($row = mysqli_fetch_row($res))
-                            {
-								$valorTotal = 0;
-                                $valorCxp = 0;
-                                $valorEgreso = 0;
-                                $rubro = '';
-                                $rubro = $row[0];
-
-								
-								$linkbd = conectar_v7();
-								$linkbd -> set_charset("utf8");
-								$arregloGastos = reporteProyectos2022($rubro, '%', '', $vigencia, $fechai, $fechaf);
-								
-
-								
-
-								foreach ($arregloGastos as $key => $value) 
-					        	{
-									
-									foreach($value as $k => $valor)
-									{
-										/* echo "<br><br>";
-										var_dump($value);
-										echo "<br><br>";
-										var_dump($k); */
-
-										/* echo "<br><br> $key <br><br>";
-										
-										var_dump($value);
-										echo "<br><br> $k <br><br>"; */
-
-										$nombreCuenta = $row[1];
-										$nomFuente = str_replace(","," ",buscafuenteccpet($k));
-										$nomFuente = str_replace(";", " ", $nomFuente);
-
-										
-										$cuentas[$row[0]."".$k]["numCuenta"]=$row[0];
-										$cuentas[$row[0]."".$k]["nomCuenta"]="$nombreCuenta";
-										$cuentas[$row[0]."".$k]["presuInicial"]=$arregloGastos[0][$k];
-										$cuentas[$row[0]."".$k]["adicion"]=$arregloGastos[1][$k];
-										$cuentas[$row[0]."".$k]["reduccion"]=$arregloGastos[2][$k];
-										$cuentas[$row[0]."".$k]["credito"]=$arregloGastos[3][$k];
-										$cuentas[$row[0]."".$k]["conCredito"]=$arregloGastos[4][$k];
-										$cuentas[$row[0]."".$k]["cdp"]=$arregloGastos[5][$k];
-										$cuentas[$row[0]."".$k]["rp"]=$arregloGastos[6][$k];
-										$cuentas[$row[0]."".$k]["cxp"]=$arregloGastos[7][$k];
-										$cuentas[$row[0]."".$k]["egreso"]=$arregloGastos[8][$k];
-										$cuentas[$row[0]."".$k]["fuente"]=$k;
-									}
-								}
-								
-							}
+							
 							
 							
                             $i = 0;
