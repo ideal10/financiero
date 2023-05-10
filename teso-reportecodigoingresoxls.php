@@ -1,10 +1,11 @@
 <?php  
 require_once 'PHPExcel/Classes/PHPExcel.php';
-include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
-require"comun.inc";
-require"funciones.inc";
+include 'PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
+require "comun.inc";
+require "funciones.inc";
 session_start();
-$linkbd=conectar_bd();  
+$linkbd = conectar_v7();
+$linkbd -> set_charset("utf8"); 
 $objPHPExcel = new PHPExcel();
 
 //----Propiedades----
@@ -73,15 +74,15 @@ $objPHPExcel->setActiveSheetIndex(0)
 
 $i=3;
 
-for($x=0;$x<count($_POST[item]);$x++)
+for($x=0;$x<count($_POST['item']);$x++)
 {               
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST[item][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$_POST[id_recibos][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$_POST[fecha][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[descripcion][$x]));
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$_POST[liquidacion][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$_POST[valor][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$_POST[estado][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST['item'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$_POST['id_recibos'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$_POST['fecha'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['descripcion'][$x]));
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$_POST['liquidacion'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$_POST['valor'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$_POST['estado'][$x]);
     
     //$objPHPExcel->getActiveSheet()->getStyle("A$i:P$i")->applyFromArray($borders);
     $objPHPExcel->getActiveSheet()->getStyle("A$i:G$i")->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,));
@@ -89,7 +90,7 @@ for($x=0;$x<count($_POST[item]);$x++)
     $i+=1;
 }
 $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,'Total: ');
-$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$_POST[valtotal]);
+$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$_POST['valtotal']);
 $objPHPExcel->getActiveSheet()->getStyle("F$i")->getNumberFormat()->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
 $objPHPExcel-> getActiveSheet ()
         -> getStyle ("E$i")
