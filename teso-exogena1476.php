@@ -1,19 +1,24 @@
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
 	require "comun.inc";
 	require "funciones.inc";
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_bd();
-	$linkbd_v7 = conectar_v7();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<!DOCTYPE > 
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
          <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -34,7 +39,6 @@
 				}
 			}
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<div id="cargando" style=" position:absolute;left: 46%; bottom: 45%">
@@ -67,7 +71,7 @@
         </div>
  		<form name="form2" method="post" action="teso-exogena1476.php">
 			<?php
-                $vigusu=vigencia_usuarios($_SESSION[cedulausu]);
+                $vigusu=vigencia_usuarios($_SESSION['cedulausu']);
                 $vigencia=$vigusu;
                 $vact=$vigusu; 
             ?>
@@ -83,7 +87,7 @@
       						<option value="">Sel..</option>
 	  						<?php	 
 							  $sqlr="SELECT anio FROM admbloqueoanio WHERE bloqueado='N'";
-							  $res = mysqli_query($linkbd_v7,$sqlr);
+							  $res = mysqli_query($linkbd,$sqlr);
 							  while($row=mysqli_fetch_row($res))
 							  {
 								if($row[0]==$_POST['vigencias']){echo "<option value='$row[0]' SELECTED>$row[0]</option>";}
@@ -102,11 +106,11 @@
 			</table>  
     		<div class="subpantallap" style="height:65%; width:99.7%;">
 				<?php	  
-                    if($_POST[oculto])
+                    if($_POST['oculto'])
                     {
                      	$sqlr="SELECT TB1.documento,TB1.direccion,TB2.avaluo,TB1.tipopredio,TB1.estratos,TB1.cedulacatastral FROM tesopredios TB1, tesoprediosavaluos TB2 WHERE TB1.cedulacatastral=TB2.codigocatastral AND TB2.vigencia='$_POST[vigencias]' ";
-						$res=mysql_query($sqlr,$linkbd);
-						$talbus=mysql_num_rows($res);
+						$res=mysqli_query($linkbd, $sqlr);
+						$talbus=mysqli_num_rows($res);
 						echo"
 						<table class='inicio'>
             				<tr><td class='titulos' colspan='23'>:: Lista de Tareas Asignadas</td></tr>
@@ -138,30 +142,30 @@
 							</tr>";
 						$iter='saludo1a';
 						$iter2='saludo2';
-						while ($row = mysql_fetch_row($res)) 
+						while ($row = mysqli_fetch_row($res)) 
 						{
 							$sqlrt="SELECT tipodoc,apellido1,apellido2,nombre1,nombre2,razonsocial,direccion,depto,mnpio FROM terceros WHERE cedulanit='$row[0]'";
-							$rest=mysql_query($sqlrt,$linkbd);
-							$rowt = mysql_fetch_row($rest);
+							$rest=mysqli_query($linkbd, $sqlrt);
+							$rowt = mysqli_fetch_row($rest);
 							$sqlrf="SELECT depto,mnpio FROM configbasica ";
-							$resf=mysql_query($sqlrf,$linkbd);
-							$rowf = mysql_fetch_row($resf);
+							$resf=mysqli_query($linkbd, $sqlrf);
+							$rowf = mysqli_fetch_row($resf);
 							$sqlrtp="SELECT tasapredial FROM tesoliquidapredial WHERE vigencia='$_POST[vigencias]' AND codigocatastral='$row[5]' ";
-							$restp=mysql_query($sqlrtp,$linkbd);
-							$rowtp = mysql_fetch_row($restp);
+							$restp=mysqli_query($linkbd, $sqlrtp);
+							$rowtp = mysqli_fetch_row($restp);
 							if($rowtp[0] == '')
 							{
 								$sqlrtp12="SELECT tasa FROM tesoprediosavaluos WHERE vigencia='$_POST[vigencias]' AND codigocatastral='$row[5]' ";
-								$restp12=mysql_query($sqlrtp12,$linkbd);
-								$rowtp = mysql_fetch_row($restp12);
+								$restp12=mysqli_query($linkbd, $sqlrtp12);
+								$rowtp = mysqli_fetch_row($restp12);
 							}
 							$valimp=$row[2]*($rowtp[0]/1000);
 							if ("$row[3]"=="urbano"){$tipre=2;}
 							if ("$row[3]"=="rural"){$tipre=1;}
 
 							$sqlrPredialAnt = "SELECT cod_viejo FROM tesopredioscodcatastralnuevo WHERE cod_nuevo = '$row[5]'";
-							$resPredialAnt=mysql_query($sqlrPredialAnt,$linkbd);
-							$rowPredialAnt = mysql_fetch_row($resPredialAnt);
+							$resPredialAnt=mysqli_query($linkbd, $sqlrPredialAnt);
+							$rowPredialAnt = mysqli_fetch_row($resPredialAnt);
 
 							$npm = $rowf[0]."".$rowf[1]."0000000000".$rowPredialAnt[0];
 							$matriculoInmo = $rowf[0]."".$rowf[1]."".$rowPredialAnt[0];

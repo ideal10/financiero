@@ -1,11 +1,14 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
-	require"comun.inc";
-	require"funciones.inc";
+	header("Content-Type: text/html;charset=utf8");
+
+	require "comun.inc";
+	require "funciones.inc";
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	$scroll=$_GET['scrtop'];
 	$totreg=$_GET['totreg'];
@@ -13,12 +16,14 @@
 	$altura=$_GET['altura'];
 	$filtro="'".$_GET['filtro']."'";
 ?>
-<!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml">
+<!DOCTYPE > 
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9" />
-		<title>:: SPID - Contabilidad</title>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
@@ -113,14 +118,13 @@
 				location.href="cont-codigosintbuscar.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<?php
-			$numpag=$_GET[numpag];
-			$limreg=$_GET[limreg];
+			$numpag=$_GET['numpag'];
+			$limreg=$_GET['limreg'];
 			$scrtop=26*$totreg;
 		?>
 		<table>
@@ -139,8 +143,8 @@
 		<?php
 			if ($_GET['idr']!=""){echo "<script>document.getElementById('codrec').value=".$_GET['idr'].";</script>";}
 			$sqlr="SELECT MIN(idnum), MAX(idnum) FROM contcodigosinternos ORDER BY idnum";
-			$res=mysql_query($sqlr,$linkbd);
-			$r=mysql_fetch_row($res);
+			$res=mysqli_query($linkbd, $sqlr);
+			$r=mysqli_fetch_row($res);
 			$_POST['minimo']=$r[0];
 			$_POST['maximo']=$r[1];
 			if($_POST['oculto']=="")
@@ -151,8 +155,8 @@
 					else{$sqlr="SELECT * FROM contcodigosinternos WHERE idnum ='".$_GET['idr']."'";}
 				}
 				else{$sqlr="SELECT * FROM contcodigosinternos ORDER BY idnum DESC";}
-				$res=mysql_query($sqlr,$linkbd);
-				$row=mysql_fetch_row($res);
+				$res=mysqli_query($linkbd, $sqlr);
+				$row=mysqli_fetch_row($res);
 				$_POST['idnum']=$row[0];
 				$_POST['codigo']=$row[1];
 				$_POST['nombre']=$row[2];
@@ -163,8 +167,8 @@
 					unset($_POST['dcodigo']);
 					unset($_POST['dncuentas']);
 					unset($_POST['dconceptos']);
-					$resp = mysql_query($sqlr,$linkbd);
-					while ($row =mysql_fetch_row($resp))
+					$resp = mysqli_query($linkbd, $sqlr);
+					while ($row =mysqli_fetch_row($resp))
 					{
 						$_POST['dcodigo'][$cont]=$row[2];
 						$_POST['dncuentas'][$cont]=$row[3];
@@ -172,8 +176,8 @@
 						$cont=$cont+1;
 					}
 					$sqlr="SELECT * FROM contcodigosinternos WHERE idnum='".$_POST['idnum']."'";
-					$resp = mysql_query($sqlr,$linkbd);
-					while ($row =mysql_fetch_row($resp))
+					$resp = mysqli_query($linkbd, $sqlr);
+					while ($row =mysqli_fetch_row($resp))
 					{
 						$_POST['codigo']=$row[1];
 						$_POST['nombre']=$row[2];
@@ -214,9 +218,9 @@
 			</table>
 			<?php
 				//**** busca cuenta
-				if($_POST[bcp]!='')
+				if($_POST['bcp']!='')
 				{
-					$nresul=buscacuentapres($_POST[cuentap],2);
+					$nresul=buscacuentapres($_POST['cuentap'],2);
 					if($nresul!='')
 					{
 						echo"
@@ -274,14 +278,14 @@
 						for ($x=0;$x< $cdtll;$x++)
 						{
 							echo "
-							<input type='hidden' name='dcodigo[]' value='".$_POST[dcodigo][$x]."'/>
-							<input type='hidden' name='dncuentas[]' value='".$_POST[dncuentas][$x]."'/>
-							<input type='hidden' name='dconceptos[]' value='".$_POST[dconceptos][$x]."'/>
+							<input type='hidden' name='dcodigo[]' value='".$_POST['dcodigo'][$x]."'/>
+							<input type='hidden' name='dncuentas[]' value='".$_POST['dncuentas'][$x]."'/>
+							<input type='hidden' name='dconceptos[]' value='".$_POST['dconceptos'][$x]."'/>
 							<tr class='$iter'>
 								<td>".($x+1)."</td>
-								<td>".$_POST[dcodigo][$x]."</td>
-								<td>".$_POST[dncuentas][$x]."</td>
-								<td>".$_POST[dconceptos][$x]."</td>
+								<td>".$_POST['dcodigo'][$x]."</td>
+								<td>".$_POST['dncuentas'][$x]."</td>
+								<td>".$_POST['dconceptos'][$x]."</td>
 								<td style='text-align:center;'><img src='imagenes/del.png' onclick='eliminar($x)' class='icomen1'/></td>
 							</tr>";
 							$aux=$iter;
@@ -300,19 +304,19 @@
 					if ($_POST['nombre']!="")
 					{
 						$sqlr="UPDATE contcodigosinternos SET nombre='".iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$_POST['nombre'])."' WHERE idnum = '".$_POST['idnum']."'";
-						if (!mysql_query($sqlr,$linkbd))
+						if (!mysqli_query($linkbd, $sqlr))
 						{
 							echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD contcodigosinternos, No se pudo ejecutar la petici�n');</script>";
 						}
 						else
 						{
 							$sqlr="DELETE FROM contcodigosinternos_det WHERE idnum='".$_POST['idnum']."'";
-							mysql_query($sqlr,$linkbd);
+							mysqli_query($linkbd, $sqlr);
 							for($x=0;$x<count($_POST['dcodigo']);$x++)
 							{
 								$niddet=selconsecutivo('contcodigosinternos_det','iddet');
-								$sqlr="INSERT INTO contcodigosinternos_det (iddet,idnum,codigo,nombre,concepto,estado)VALUES ('$niddet','".$_POST['idnum']."','".$_POST[dcodigo][$x]."','".$_POST[dncuentas][$x]."', '".$_POST[dconceptos][$x]."','S')";
-								if (!mysql_query($sqlr,$linkbd))
+								$sqlr="INSERT INTO contcodigosinternos_det (iddet,idnum,codigo,nombre,concepto,estado)VALUES ('$niddet','".$_POST['idnum']."','".$_POST['dcodigo'][$x]."','".$_POST['dncuentas'][$x]."', '".$_POST['dconceptos'][$x]."','S')";
+								if (!mysqli_query($linkbd, $sqlr))
 								{
 									echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD contcodigosinternos_det, No se pudo ejecutar la petici�n');</script>";
 								}

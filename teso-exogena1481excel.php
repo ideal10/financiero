@@ -1,11 +1,12 @@
 <?php 
 	
-	require_once '/PHPExcel/Classes/PHPExcel.php';//Incluir la libreria PHPExcel 
-	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
-	require"comun.inc";
-	require"funciones.inc";
+	require_once 'PHPExcel/Classes/PHPExcel.php';//Incluir la libreria PHPExcel 
+	include 'PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
 	$objReader = PHPExcel_IOFactory::createReader('Excel2007');// Leemos un archivo Excel 2007
 	$objPHPExcel = $objReader->load("formatos/FORMATOS ALCALDIA.xlsx");
@@ -18,20 +19,20 @@
       ),
     );
 	// Agregar Informacion
-	$vigenciaAnt = $_POST[vigencias]-1;
+	$vigenciaAnt = $_POST['vigencias']-1;
 	$sqlr="SELECT TB1.tercero,TB2.codigociiu,TB2.ingreso,TB3.industria,TB3.avisos,TB3.bomberil FROM tesoindustria TB1, tesoindustria_ciiu TB2, tesoindustria_det TB3 WHERE TB1.estado='P' AND TB1.ageliquidado='$vigenciaAnt' AND year(TB1.fecha)='$_POST[vigencias]' AND TB1.id_industria=TB2.id_industria AND TB1.id_industria=TB3.id_industria GROUP BY TB1.tercero";
-	$res=mysql_query($sqlr,$linkbd);
+	$res=mysqli_query($linkbd, $sqlr);
 	$xy=3;
-	while ($row = mysql_fetch_row($res)) 
+	while ($row = mysqli_fetch_row($res)) 
 	{
 		$sqlrt="SELECT tipodoc,apellido1,apellido2,nombre1,nombre2,razonsocial,direccion,depto,mnpio,telefono,celular,email FROM terceros WHERE cedulanit='$row[0]'";
-		$rest=mysql_query($sqlrt,$linkbd);
-		$rowt = mysql_fetch_row($rest);
+		$rest=mysqli_query($linkbd, $sqlrt);
+		$rowt = mysqli_fetch_row($rest);
 		if($rowt[11] != ''){$telefono = $rowt[10];}
 		else {$telefono = $rowt[9];}
 		$sqlrf="SELECT depto,mnpio FROM configbasica ";
-		$resf=mysql_query($sqlrf,$linkbd);
-		$rowf = mysql_fetch_row($resf);
+		$resf=mysqli_query($linkbd, $sqlrf);
+		$rowf = mysqli_fetch_row($resf);
 		$filbor="A".$xy.":V".$xy;
 		$objPHPExcel-> getActiveSheet ()
         -> getStyle ($filbor)

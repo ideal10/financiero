@@ -1,18 +1,24 @@
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
 	require "comun.inc";
 	require "funciones.inc";
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_bd();  
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml">
+<!DOCTYPE > 
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9" />
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
@@ -84,8 +90,7 @@
 				document.form2.target="";
 			}
 		</script>
-		<?php 
-			titlepag();
+		<?php
 			$scrtop=$_GET['scrtop'];
 			if($scrtop=="") $scrtop=0;
 			echo"<script>
@@ -94,7 +99,7 @@
 				}
 			</script>";
 			$gidcta=$_GET['idcta'];
-			if(isset($_GET['filtro'])){$_POST[nombre]=$_GET['filtro'];}
+			if(isset($_GET['filtro'])){$_POST['nombre']=$_GET['filtro'];}
 		?>
 	</head>
 	<body>
@@ -122,45 +127,45 @@
 		</div>
 		<form name="form2" method="post" action="cont-codigosintbuscar.php">
 			<?php
-				$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
-				if($_GET[numpag]!="")
+				$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
+				if($_GET['numpag']!="")
 				{
-					if($_POST[oculto]!=2)
+					if($_POST['oculto']!=2)
 					{
-						$_POST[numres]=$_GET[limreg];
-						$_POST[numpos]=$_GET[limreg]*($_GET[numpag]-1);
-						$_POST[nummul]=$_GET[numpag]-1;
+						$_POST['numres']=$_GET['limreg'];
+						$_POST['numpos']=$_GET['limreg']*($_GET['numpag']-1);
+						$_POST['nummul']=$_GET['numpag']-1;
 					}
 				}
 				else
 				{
-					if($_POST[nummul]=="")
+					if($_POST['nummul']=="")
 					{
-						$_POST[numres]=10;
-						$_POST[numpos]=0;
-						$_POST[nummul]=0;
+						$_POST['numres']=10;
+						$_POST['numpos']=0;
+						$_POST['nummul']=0;
 					}
 				}
-					if($_POST[oculto]==""){$_POST[cambioestado]=$_POST[nocambioestado]="";}
+					if($_POST['oculto']==""){$_POST['cambioestado']=$_POST['nocambioestado']="";}
 					//*****************************************************************
-					if($_POST[cambioestado]!="")
+					if($_POST['cambioestado']!="")
 					{
-						if($_POST[cambioestado]=="1")
+						if($_POST['cambioestado']=="1")
 						{
 							$sqlr="UPDATE contcodigosinternos SET estado='S' WHERE idnum='$_POST[idestado]'";
-							mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
+							mysqli_fetch_row(mysqli_query($linkbd, $sqlr)); 
 						}
 						else 
 						{
 							$sqlr="UPDATE contcodigosinternos SET estado='N' WHERE idnum='$_POST[idestado]'";
-							mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
+							mysqli_fetch_row(mysqli_query($linkbd, $sqlr)); 
 						}
 					}
 					//*****************************************************************
-					if($_POST[nocambioestado]!="")
+					if($_POST['nocambioestado']!="")
 					{
-						if($_POST[nocambioestado]=="1"){$_POST[lswitch1][$_POST[idestado]]=1;}
-						else {$_POST[lswitch1][$_POST[idestado]]=0;}
+						if($_POST['nocambioestado']=="1"){$_POST['lswitch1'][$_POST['idestado']]=1;}
+						else {$_POST['lswitch1'][$_POST['idestado']]=0;}
 						echo"<script>document.form2.nocambioestado.value=''</script>";
 					}
 			?>
@@ -171,36 +176,36 @@
 				</tr>
 				<tr style="height: 35px;">
 					<td class="tamano01" style='width:4cm;'>:: Nombre:</td>
-					<td><input type="search" name="nombre" id="nombre" value="<?php echo $_POST[nombre];?>" class="tamano02" style='width:100%;height: 35px!important;'/></td>
+					<td><input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" class="tamano02" style='width:100%;height: 35px!important;'/></td>
 					<td style="padding-bottom:0px"><em class="botonflecha" onClick="limbusquedas();">Buscar</em></td>
 					<td></td>
 				</tr>
 				<tr></tr>
 			</table>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
-			<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST[cambioestado];?>"/>
-			<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST[nocambioestado];?>"/>
-			<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST[idestado];?>">
-			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
+			<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado'];?>"/>
+			<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>"/>
+			<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado'];?>">
+			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
 			<div class="subpantalla" style="height:63.5%; width:99.6%;overflow-x:hidden" id="divdet">
 				<?php
 					//if($_POST[oculto])
 					{
 						$crit1="";
-						if ($_POST[nombre]!=""){$crit1="WHERE nombre LIKE '%$_POST[nombre]%'";}
+						if ($_POST['nombre']!=""){$crit1="WHERE nombre LIKE '%$_POST[nombre]%'";}
 						$sqlr="SELECT * FROM contcodigosinternos $crit1";
-						$resp = mysql_query($sqlr,$linkbd);
-						$_POST[numtop]=mysql_num_rows($resp);
-						$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
+						$resp = mysqli_query($linkbd, $sqlr);
+						$_POST['numtop']=mysqli_num_rows($resp);
+						$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 						$cond2="";
-						if ($_POST[numres]!="-1"){$cond2="LIMIT $_POST[numpos], $_POST[numres]";}
+						if ($_POST['numres']!="-1"){$cond2="LIMIT $_POST[numpos], $_POST[numres]";}
 						$sqlr="SELECT * FROM contcodigosinternos  $crit1 ORDER BY idnum $cond2";
-						$resp = mysql_query($sqlr,$linkbd);
+						$resp = mysqli_query($linkbd, $sqlr);
 						$con=1;
-						$numcontrol=$_POST[nummul]+1;
-						if(($nuncilumnas==$numcontrol)||($_POST[numres]=="-1"))
+						$numcontrol=$_POST['nummul']+1;
+						if(($nuncilumnas==$numcontrol)||($_POST['numres']=="-1"))
 						{
 							$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
 							$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -210,7 +215,7 @@
 							$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 							$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 						}
-						if(($_POST[numpos]==0)||($_POST[numres]=="-1"))
+						if(($_POST['numpos']==0)||($_POST['numres']=="-1"))
 						{
 							$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
 							$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
@@ -226,12 +231,12 @@
 								<td colspan='5' class='titulos'>.: Resultados Busqueda:</td>
 								<td class='submenu'>
 									<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-										<option value='10'"; if ($_POST[renumres]=='10'){echo 'selected';} echo ">10</option>
-										<option value='20'"; if ($_POST[renumres]=='20'){echo 'selected';} echo ">20</option>
-										<option value='30'"; if ($_POST[renumres]=='30'){echo 'selected';} echo ">30</option>
-										<option value='50'"; if ($_POST[renumres]=='50'){echo 'selected';} echo ">50</option>
-										<option value='100'"; if ($_POST[renumres]=='100'){echo 'selected';} echo ">100</option>
-										<option value='-1'"; if ($_POST[renumres]=='-1'){echo 'selected';} echo ">Todos</option>
+										<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
+										<option value='20'"; if ($_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
+										<option value='30'"; if ($_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
+										<option value='50'"; if ($_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
+										<option value='100'"; if ($_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
+										<option value='-1'"; if ($_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
 									</select>
 								</td>
 							</tr>
@@ -246,14 +251,14 @@
 						$iter='saludo1a';
 						$iter2='saludo2';
 						$filas=1;
-						while ($row =mysql_fetch_row($resp)) 
+						while ($row =mysqli_fetch_row($resp)) 
 						{
-							$con2=$con+ $_POST[numpos];
+							$con2=$con+ $_POST['numpos'];
 							$sqlr2="SELECT * FROM contcodigosinternos_det WHERE estado='S' AND idnum='$row[0]'";
-							$resp2 = mysql_query($sqlr2,$linkbd);
-							$concep=mysql_num_rows($resp2);
-							if($row[3]=='S'){$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";$_POST[lswitch1][$row[0]]=0;}
-							else{$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";$_POST[lswitch1][$row[0]]=1;}
+							$resp2 = mysqli_query($linkbd, $sqlr2);
+							$concep=mysqli_num_rows($resp2);
+							if($row[3]=='S'){$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";$_POST['lswitch1'][$row[0]]=0;}
+							else{$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";$_POST['lswitch1'][$row[0]]=1;}
 							if($gidcta!="")
 							{
 								if($gidcta==$row[0]){$estilo='background-color:yellow';}
@@ -268,7 +273,7 @@
 									<td class='icoop'>$row[1]</td>
 									<td class='icoop'>$row[2]</td>
 									 <td style='text-align:center;'><img $imgsem style='width:20px'/></td>
-									 <td><input type='range' name='lswitch1[]' value='".$_POST[lswitch1][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"".$row[0]."\",\"".$_POST[lswitch1][$row[0]]."\")' /></td>
+									 <td><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"".$row[0]."\",\"".$_POST['lswitch1'][$row[0]]."\")' /></td>
 									<td class='icoop' style='text-align:center;'>$concep</td>
 								</tr>";
 
@@ -278,7 +283,7 @@
 								$iter2=$aux;
 								$filas++;
  						}
-						if ($_POST[numtop]==0)
+						if ($_POST['numtop']==0)
 						{
 							echo "
 							<table class='inicio'>
@@ -311,7 +316,7 @@
 					}
 				?>
 			</div>
-			<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
+			<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
 		</form> 
 	</body>
 </html>

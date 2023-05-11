@@ -1,21 +1,25 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
 	require "comun.inc";
 	require "funciones.inc";
+
+	$linkbd_v7 = conectar_v7();
+	$linkbd_v7 -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_bd();	
-	$linkbd_v7 = conectar_v7();	
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 	ini_set('max_execution_time', 3600);
 ?>
-<!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<!DOCTYPE > 
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
        	<link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -177,8 +181,7 @@
  				}
 			}
 		</script>
-		<?php 
-			titlepag();
+		<?php
 			if ($_POST['btexcell']==""){$mtrexcell="<a class='mgbt1'><img src='imagenes/excelb.png' ></a>";}
 			else {$mtrexcell="<a class='mgbt' onClick='excell();'><img src='imagenes/excel.png' title='Exogena 1001'></a>";}
 			if($_POST['btguardar']=="1"){$mtrguardar="<a onClick='guardar()' class='mgbt'><img src='imagenes/guarda.png' title='Guardar' style='width:24px;height:24px;'/></a>";}
@@ -274,7 +277,7 @@
               	</td>
        		</tr>                    
 			<?php 
-				if($_POST[bc]=='1')
+				if($_POST['bc']=='1')
 			 	{
 			  		$nresul=buscatercero($_POST['tercero']);
 			 		if($nresul!='')
@@ -295,9 +298,11 @@
 				$oculto=$_POST['oculto'];
 				if($_POST['oculto'])
 				{
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+					//ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 					$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'],$fecha);
+					//ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'],$fecha);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
 					$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 					$crit1=" ";
 					$crit2=" ";
@@ -356,6 +361,7 @@
                         //echo $codigo."--->".$vigencia."<br>";
                         $vpara = '';
                         $linkbd = conectar_v7();
+						$linkbd -> set_charset("utf8");
                         $sqlr = "SELECT cajacompensacion, icbf, sena, iti, esap, arp FROM humparametrosliquida";
                         $res = mysqli_query($linkbd, $sqlr);
                         $row = mysqli_fetch_row($res);
@@ -405,7 +411,7 @@
 							<tr class='$iter'>
 							<td ><input type='text' name='conexogena[]' value='$valorExogena' size='4' ></td>
 							<td ><input type='hidden' name='egresos[]' value='$row2[4]'>$row2[4]</td>
-							<td ><input type='hidden' name='ordenes[]' value='$row2[1]'>$row2[0]</td>
+							<td ><input type='hidden' name='ordenes[]' value='$row2[1]'>$row2[1]</td>
 							<td ><input type='hidden' name='terceros[]' value='$documento'>$documento</td>
 							<td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
 							<td ><input type='hidden' name='fechas[]' value='$row2[5]'>$row2[5]</td>
@@ -428,7 +434,7 @@
 							  <tr class='$iter'>
 							 <td ><input type='text' name='conexogena[]' value='$valorExogena' size='4' ></td>
 							 <td ><input type='hidden' name='egresos[]' value='$row2[4]'>$row2[4]</td>
-							 <td ><input type='hidden' name='ordenes[]' value='$row2[1]'>$row2[0]</td>
+							 <td ><input type='hidden' name='ordenes[]' value='$row2[1]'>$row2[1]</td>
 							 <td ><input type='hidden' name='terceros[]' value='$documento'>$documento</td>
 							 <td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
 							 <td ><input type='hidden' name='fechas[]' value='$row2[5]'>$row2[5]</td>
@@ -450,9 +456,11 @@
  					fclose($Descriptor1);
  					echo"</table>";
 				}
+				
 				if($_POST['oculto']==2 || $_POST['oculto']==3)
 				{
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+					//ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 					$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 					$idtabla=selconsecutivo('exogena_cab_1001_2276','id_exo');
 					$sqlr="insert into exogena_cab_1001_2276 (id_exo,fecha,vigencia,descripcion,estado) values ('$idtabla','$fechaf','$_POST[vigencias]', '$_POST[concepto]','S')";

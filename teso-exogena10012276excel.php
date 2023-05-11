@@ -1,10 +1,12 @@
 <?php 	
-	require_once '/PHPExcel/Classes/PHPExcel.php';//Incluir la libreria PHPExcel 
-	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
-	require"comun.inc";
-	require"funciones.inc";
+	//require_once '/PHPExcel/Classes/PHPExcel.php';//Incluir la libreria PHPExcel 
+	require_once 'PHPExcel/Classes/PHPExcel.php';
+	include 'PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
 	$objReader = PHPExcel_IOFactory::createReader('Excel2007');// Leemos un archivo Excel 2007
 	$objPHPExcel = $objReader->load("formatos/Formato 1001.xlsx");
@@ -18,18 +20,18 @@
     );
 	// Agregar Informacion
 	$sqlr="select distinct concepto,tercero,sum(valor),sum(retefte),sum(reteiva) from exogena_det_1001_2276 where id_exo='$_POST[idexo]' group by concepto,tercero order by concepto,tercero";
-	$res=mysql_query($sqlr,$linkbd);
+	$res=mysqli_query($linkbd, $sqlr);
 	$xy=4;
-	while ($row = mysql_fetch_row($res)) 
+	while ($row = mysqli_fetch_row($res)) 
 	{
 		$sqlrCodigo = "SELECT codigo FROM contcodigosinternos WHERE codigo='$row[0]'";
-		$resCodigo=mysql_query($sqlrCodigo,$linkbd);
-		$rowCodigo = mysql_fetch_row($resCodigo);
+		$resCodigo=mysqli_query($linkbd, $sqlrCodigo);
+		$rowCodigo = mysqli_fetch_row($resCodigo);
 		if($rowCodigo[0]=='')
 		{
 			$sqlrt="select * from terceros where cedulanit='$row[1]'";
-			$rest=mysql_query($sqlrt,$linkbd);
-			$rowt=mysql_fetch_row($rest);
+			$rest=mysqli_query($linkbd, $sqlrt);
+			$rowt=mysqli_fetch_row($rest);
 			$filbor="A".$xy.":T".$xy;
 			$objPHPExcel-> getActiveSheet ()
 					-> getStyle ($filbor)
@@ -72,7 +74,7 @@
 	$objPHPExcel->setActiveSheetIndex(0);
 	// Se modifican los encabezados del HTTP para indicar que se envia un archivo de Excel.
 	header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-	header('Content-Disposition: attachment;filename="fmt1001_'.$_POST[vigencias].'.xlsx"');
+	header('Content-Disposition: attachment;filename="fmt1001_'.$_POST['vigencias'].'.xlsx"');
 	header('Cache-Control: max-age=0');
 	$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
 	$objWriter->save('php://output');
