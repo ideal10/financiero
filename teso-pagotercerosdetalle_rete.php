@@ -583,16 +583,19 @@
 										$sqlrete="SELECT SUM(valorretencion) FROM hum_retencionesfun WHERE tiporetencion='34' AND vigencia='$_POST[vigencias]' AND mes='$_POST[mes]' AND estadopago='N'";
 										$resrete = mysqli_query($linkbd, $sqlrete);
 										$rowrete =mysqli_fetch_row($resrete);
-										$vpor=100;
-										$_POST['mtdescuentos'][]='R';
-										$_POST['mddesvalores'][]=$rowrete[0]*($vpor/100);
-										$_POST['mddesvalores2'][]=$rowrete[0]*($vpor/100);
-										$_POST['mddescuentos'][]=35;
-										$_POST['mdctas'][]=0;
-										$_POST['mnbancos'][]='';
-										$_POST['mctanbancos'][]="EGRESO NOMINA";
-										$_POST['mdndescuentos'][]=buscaretencion(34);
-										$totalpagar+=$rowrete[0]*($vpor/100);
+										if($rowrete[0] > 0){
+											$vpor=100;
+											$_POST['mtdescuentos'][]='R';
+											$_POST['mddesvalores'][]=$rowrete[0]*($vpor/100);
+											$_POST['mddesvalores2'][]=$rowrete[0]*($vpor/100);
+											$_POST['mddescuentos'][]=35;
+											$_POST['mdctas'][]=0;
+											$_POST['mnbancos'][]='';
+											$_POST['mctanbancos'][]="EGRESO NOMINA";
+											$_POST['mdndescuentos'][]=buscaretencion(34);
+											$totalpagar+=$rowrete[0]*($vpor/100);
+										}
+										
 									}
 									$query="SELECT conta_pago FROM tesoparametros";
 									$resultado=mysqli_query($linkbd, $query);
