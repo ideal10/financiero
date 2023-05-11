@@ -589,6 +589,8 @@
 										$_POST['mddesvalores2'][]=$rowrete[0]*($vpor/100);
 										$_POST['mddescuentos'][]=35;
 										$_POST['mdctas'][]=0;
+										$_POST['mnbancos'][]='';
+										$_POST['mctanbancos'][]="EGRESO NOMINA";
 										$_POST['mdndescuentos'][]=buscaretencion(34);
 										$totalpagar+=$rowrete[0]*($vpor/100);
 									}
