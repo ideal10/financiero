@@ -807,7 +807,7 @@
 					}
 				}
 			?>
-			<div class="subpantallac2" style="height:47.2%; width:99.6%; overflow-x:hidden;">
+			<div class="subpantallac2" style="height:47.2%; width:99.6%; overflow-x:hidden;resize: vertical;">
 				<table class="inicio" width="99%">
 					<tr><td class="titulos" colspan="20">Detalle Comprobantes </td></tr>
 					<tr>
