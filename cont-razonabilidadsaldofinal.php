@@ -59,28 +59,28 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
 		<table>
-    		<tr>
+			<tr>
 				<script>barra_imagenes("cont");</script><?php cuadro_titulos();?>
 			</tr>	 
-    		<tr><?php menu_desplegable("cont");?></tr>
+			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta">
+				<td colspan="3" class="cinta">
 					<a href="cont-razonabilidadsaldofinal.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
 					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
 					<a class="mgbt"><img src="imagenes/buscad.png"/></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
 					<a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 					<a onClick="excel()" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
 					<a href="cont-estadoComprobantesEstructura.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
-         	</tr>
-    	</table>
-  		<form name="form2" action="cont-razonabilidadsaldofinal.php"  method="post" enctype="multipart/form-data" >
+			</tr>
+		</table>
+		<form name="form2" action="cont-razonabilidadsaldofinal.php"  method="post" enctype="multipart/form-data" >
 			<div class="loading" id="divcarga"><span>Cargando...</span></div>
 			<input type="hidden" name="nivel" value="4">
-            <input type="hidden" name="genbal"  value=" <?php echo $_POST['genbal']?>">
- 			<?php
+			<input type="hidden" name="genbal"  value=" <?php echo $_POST['genbal']?>">
+			<?php
 				if(!$_POST['oculto'])
 				{
 					$_POST['oculto']=1;
@@ -90,11 +90,11 @@
 				{
 					echo"<script>document.getElementById('divcarga').style.display='none';</script>";
 				} 
-	  			//*** PASO 2		  
+				//*** PASO 2		  
 				
-	 		?> 
-            <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto'] ?>"> 
-   		  
+			?> 
+			<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto'] ?>"> 
+			
 			<table class="inicio ancho">
 				<tr>
 					<td class="titulos" colspan="8" >Razonabilidad del saldo</td>
@@ -105,14 +105,31 @@
 					<td style="width:10%;"><input type="text" name="fecha"  value="<?php echo $_POST['fecha']?>" onKeyUp="return tabular(event,this)" id="fc_1198971545" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onChange="" readonly></td>
 					<td class="tamano01" style="width:2.5cm;" >Fecha Final:</td>
 					<td style="width:10%;"><input type="text" name="fecha2" value="<?php echo $_POST['fecha2']?>" onKeyUp="return tabular(event,this)" id="fc_1198971546" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971546');" class="colordobleclik" autocomplete="off" onChange="" readonly></td>
+					<td class="tamano01" style="width:1.5cm;">CC:</td>
+					<td>
+						<select name="cc" onChange="validar()" onKeyUp="return tabular(event,this)" style="width:100%;">
+							<option value="">Seleccione....</option>
+							<?php
+								$sqlr = "SELECT * FROM centrocosto WHERE estado='S'";
+								$res = mysqli_query($linkbd_v7,$sqlr);
+								while ($row = mysqli_fetch_row($res)){
+									if($_POST['cc'] == $row[0]){
+										echo "<option value='$row[0]' SELECTED> $row[0] - $row[1]</option>";
+										$_POST['ccnombre'] = $row[1];
+									}else{
+										echo "<option value='$row[0]'> $row[0] - $row[1]</option>";
+									}
+								}
+							?>
+						</select>
+						<input type="hidden" id="ccnombre" name="ccnombre" value="<?php echo $_POST['ccnombre']?>">
+					</td>
 					<td colspan="2" style="padding-bottom:0px"><em class="botonflechaverde" onClick="generar();">Generar</em></td>
 					<td></td>
 				</tr>
 			</table>
-        
-        
 			<div class="subpantallap" style="height:62.2%; width:99.6%; overflow-x:hidden;"> 	
-        		<?php
+				<?php
 				$oculto=$_POST['oculto'];
 				if($_POST['oculto']==2)
 				{
@@ -130,7 +147,6 @@
 					?>
 					
 					<input id="periodonom1" name="periodonom1" type="hidden" value="<?php echo $_POST['periodonom1']?>" > 
-					  
 					<input id="periodo2" name="periodo2" type="hidden" value="<?php echo $_POST['periodo2']?>" >
 					<?php
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha'],$fecha);
@@ -176,13 +192,11 @@
 						</tr>";
 				
 					$tam=$niveles[$_POST['nivel']]; // largor? 9
-				
-					//echo $tam;
-					$crit1=" and left(cuenta,$tam)>='$_POST[cuenta1]' and left(cuenta,$tam)<='$_POST[cuenta2]' ";
-					$sqlr2="select distinct cuenta,tipo,naturaleza from cuentas where estado ='S' and length(cuenta)=$tam ".$crit1." group by cuenta,tipo order by cuenta ";
+					
+					$crit1 = "AND LEFT(cuenta,$tam) >= '$_POST[cuenta1]' AND LEFT(cuenta,$tam) <= '$_POST[cuenta2]'";
+					$sqlr2 = "SELECT DISTINCT cuenta,tipo,naturaleza FROM cuentas WHERE estado = 'S' AND LENGTH(cuenta) = $tam $crit1 GROUP BY cuenta,tipo ORDER BY cuenta ";
 					$rescta = mysqli_query($linkbd_v7, $sqlr2);
 					$i=0;
-					//echo $sqlr2;
 					$pctas = array();
 					$pctasb[] = array();
 					while ($row = mysqli_fetch_row($rescta)) 
@@ -199,6 +213,11 @@
 					//$tam=$niveles[$_POST[nivel]-1];
 					//echo "tc:".count($pctas);
 					//******MOVIMIENTOS PERIODO
+					if($_POST['cc'] != ''){
+						$crit2 = "AND comprobante_det.centrocosto = '".$_POST['cc']."'";
+					}else{
+						$crit2 = '';
+					}
 					$sqlr3="SELECT DISTINCT
 					SUBSTR(comprobante_det.cuenta,1,$tam),
 					sum(comprobante_det.valdebito),
@@ -210,7 +229,7 @@
 					AND comprobante_cab.estado = 1
 					AND (   comprobante_det.valdebito > 0
 					OR comprobante_det.valcredito > 0)
-					AND comprobante_cab.fecha BETWEEN '$fechaf1' AND '$fechaf2'
+					AND comprobante_cab.fecha BETWEEN '$fechaf1' AND '$fechaf2' $crit2
 					AND comprobante_det.tipo_comp <> 7 AND comprobante_det.tipo_comp <> 102 AND comprobante_det.tipo_comp <> 100 AND comprobante_det.tipo_comp <> 101 AND comprobante_det.tipo_comp <> 103 AND comprobante_det.tipo_comp<>104
 					AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'
 					AND comprobante_det.centrocosto like '%$_POST[cc]%'
@@ -250,7 +269,7 @@
 					AND comprobante_cab.estado = 1
 					AND (   comprobante_det.valdebito > 0
 					OR comprobante_det.valcredito > 0)         
-					AND comprobante_det.tipo_comp = $tipo_comp 
+					AND comprobante_det.tipo_comp = $tipo_comp $crit2
 					AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'
 					AND comprobante_det.centrocosto like '%$_POST[cc]%'
 					GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
@@ -287,7 +306,7 @@
 						AND (   comprobante_det.valdebito > 0
 						OR comprobante_det.valcredito > 0)
 						AND comprobante_det.tipo_comp <> 7 
-						AND comprobante_cab.fecha BETWEEN '$fecini' AND '$fechafa2'
+						AND comprobante_cab.fecha BETWEEN '$fecini' AND '$fechafa2' $crit2
 						AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'		
 						AND comprobante_det.centrocosto like '%$_POST[cc]%'
 						GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
@@ -423,8 +442,7 @@
 						
 						$signo=cuenta_colocar_signo($row[1]);
 					
-						echo "<tr class='$co' $dobleclick style='text-transform:uppercase; $estilo $puntero' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-	onMouseOut=\"this.style.backgroundColor=anterior\" >
+						echo "<tr class='$co' $dobleclick style='text-transform:uppercase; $estilo $puntero'>
 							<td $negrilla width='10%'>$row[1]</td>
 							<td $negrilla width='30%'>$row[2]</td>
 							<td $negrilla align='right' width='15%'>".number_format($row[6],2,".",",")."</td>
@@ -462,9 +480,8 @@
 					$horafin=date('h:i:s');	
 					echo "<DIV class='ejemplo'>INICIO:$horaini FINALIZO: $horafin</DIV>";
 				}
-        		?> 
+				?> 
 			</div>
-
 		</form>
 	</td>
 	</tr>    
