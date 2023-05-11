@@ -5,10 +5,8 @@
 	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_v7();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	// error_reporting(E_ALL);
-	// ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -103,10 +101,10 @@
 					$_POST['fecha2']=$_GET['ffin'];
 				}
 			}
-			@ $fech1=split("/", $_POST['fecha']);
-			@ $fech2=split("/", $_POST['fecha2']);
-			$f1=@ $fech1[2]."-".@ $fech1[1]."-".@ $fech1[0];
-			$f2=@ $fech2[2]."-".@ $fech2[1]."-".@ $fech2[0];
+			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fech1);
+			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fech2);
+			$f1=@ $fech1[3]."-".@ $fech1[2]."-".@ $fech1[1];
+			$f2=@ $fech2[3]."-".@ $fech2[2]."-".@ $fech2[1];
             
 			$scrtop= @ $_GET['scrtop'];
 			if($scrtop=="") $scrtop=0;
@@ -216,12 +214,12 @@
 					<td style="padding-bottom:0px"><em class="botonflecha" onClick="buscarbotonfiltro();">Buscar</em></td>
 				</tr> 
 			</table>
-            <input type="hidden" name="fecham1"  id="fecham1" value="<?php echo  @ $_POST[fecham1]; ?>"/>
-    		<input type="hidden" name="fecham2" id="fecham2" value="<?php echo @ $_POST[fecham2]; ?>"/>
+            <input type="hidden" name="fecham1"  id="fecham1" value="<?php echo  @ $_POST['fecham1']; ?>"/>
+    		<input type="hidden" name="fecham2" id="fecham2" value="<?php echo @ $_POST['fecham2']; ?>"/>
 			<div class="subpantallac5" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
 			<?php
-                @ $_POST[fecham1]=$f1;
-                @ $_POST[fecham2]=$f2;
+                @ $_POST['fecham1']=$f1;
+                @ $_POST['fecham2']=$f2;
 
                 $crit2='';
 
@@ -295,7 +293,7 @@
 						    </td>
 						</tr>
 						<tr>
-							<td colspan='2' id='RecEnc'>Acuerdos encontrados: $ntr2</td>
+							<td colspan='2' id='RecEnc'>Acuerdos encontrados: </td>
 						</tr>
 						<tr>
                             <td width='5%' style='text-align:center;' class='titulos2'>ID</td>

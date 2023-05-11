@@ -1,7 +1,4 @@
 <?php
-
-use Illuminate\Support\Arr;
-
 	require_once '../../comun.inc';
     require '../../funciones.inc';
     require '../../conversor.php';
@@ -686,7 +683,7 @@ use Illuminate\Support\Arr;
 
                 $consulta = array();
 
-                //pptoingtranppto
+                //pptoingtranppto recaudos transferencias
                 $sqlRecaudoTransferencia = "SELECT pitp.fuente, pitp.seccion_presupuestal, pitp.medio_pago, pitp.vigencia_gasto, SUM(pitp.valor) FROM pptoingtranppto pitp,tesorecaudotransferencia titp WHERE pitp.cuenta LIKE '$rowCuentasIngresos[0]' AND (pitp.vigencia = '$vigenciaIni' OR pitp.vigencia = '$vigenciaFin') AND pitp.idrecibo=titp.id_recaudo AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$fechaIni' AND '$fechaFin' AND pitp.seccion_presupuestal LIKE '$secPresu' AND pitp.medio_pago LIKE '$medioPago' AND pitp.vigencia_gasto LIKE '$vigGasto' GROUP BY pitp.fuente, pitp.seccion_presupuestal, pitp.medio_pago, pitp.vigencia_gasto";
                 $resRecaudoTransferencia = mysqli_query($linkbd,$sqlRecaudoTransferencia);
                 while ($rowRecaudoTransferencia = mysqli_fetch_row($resRecaudoTransferencia)) {
@@ -738,7 +735,7 @@ use Illuminate\Support\Arr;
 
                 $consulta = array();
                 
-                //pptoretencionpago
+                //pptoretencionpago egresos
                 $sqlRetencionEgresos = "SELECT prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto, SUM(prc.valor) FROM pptoretencionpago prc,tesoegresos trc WHERE prc.cuenta LIKE '$rowCuentasIngresos[0]' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.id_egreso=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaIni' AND '$fechaFin' AND trc.tipo_mov='201' AND prc.seccion_presupuestal LIKE '$secPresu' AND prc.medio_pago LIKE '$medioPago' AND prc.vigencia_gasto LIKE '$vigGasto' AND prc.tipo='egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso=trc.id_egreso  AND tra.tipo_mov='401') GROUP BY prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto";
                 $resRetencionEgresos = mysqli_query($linkbd, $sqlRetencionEgresos);
                 while ($rowRetencionEgresos = mysqli_fetch_row($resRetencionEgresos)) {

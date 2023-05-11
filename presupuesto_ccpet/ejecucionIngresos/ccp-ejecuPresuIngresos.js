@@ -71,6 +71,7 @@ var app = new Vue({
                 await axios.post('presupuesto_ccpet/ejecucionIngresos/ccp-ejecuPresuIngresos.php?action=datosFormulario&fechaIni='+fechaIni+'&fechaFin='+fechaFin+'&secPresu='+this.secPresu+'&medioPago='+this.medioPago+'&vigGasto='+this.vigGasto)
                 .then((response) => {
                     
+                    // console.log(response.data);
                     app.detalles = response.data.detalles;
                 }).catch((error) => {
                     this.error = true;
@@ -85,17 +86,16 @@ var app = new Vue({
             }
         },
 
-        excel: function() {
+        auxiliarDetalle: function(aux) {
+            if (aux[0] == 'C') {
 
-            if (this.detalles != '') {
+                var fechaIni = document.getElementById('fechaIni').value;
+                var fechaFin = document.getElementById('fechaFin').value;
 
-                document.form2.action="ccp-excelInformeCDP.php";
-				document.form2.target="_BLANK";
-				document.form2.submit(); 
+                var x = "ccp-ejecuIngresosAuxiliar.php?vig="+aux[1]+"&sec="+aux[2]+"&cuenta="+aux[3]+"&fuente="+aux[5]+"&medio="+aux[6]+"&cpc="+aux[7]+"&fechaIni="+fechaIni+"&fechaFin="+fechaFin;
+                window.open(x, '_blank');
+                window.focus();
             }
-            else {
-                Swal.fire("Faltan datos", "Genera el informe primero", "warning");
-            }
-        },
+        }
     }
 });
