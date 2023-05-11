@@ -1,21 +1,25 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+
 	require "comun.inc";
 	require "funciones.inc";
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_bd();	
-	$linkbd_v7 = conectar_v7();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 	ini_set('max_execution_time', 3600);
 ?>
-<!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<!DOCTYPE > 
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
        	<link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -132,6 +136,8 @@
 			{
 				//var numdocar=document.getElementById('idcomp').value;
 				//document.location.href = "teso-exogena1001.php";
+				var _cons=document.getElementById('idexo').value;
+				document.location.href = "teso-verexogena2276.php?idexo="+_cons;
 			}
 			function respuestaconsulta(pregunta)
 			{
@@ -175,11 +181,10 @@
  				}
 			}
 		</script>
-		<?php 
-			titlepag();
-			if ($_POST[btexcell]==""){$mtrexcell="<a class='mgbt1'><img src='imagenes/excelb.png' ></a>";}
+		<?php
+			if ($_POST['btexcell']==""){$mtrexcell="<a class='mgbt1'><img src='imagenes/excelb.png' ></a>";}
 			else {$mtrexcell="<a class='mgbt' onClick='excell();'><img src='imagenes/excel.png' title='Exogena 2276'></a>";}
-			if($_POST[btguardar]=="1"){$mtrguardar="<a onClick='guardar()' class='mgbt'><img src='imagenes/guarda.png' title='Guardar' style='width:24px;height:24px;'/></a>";}
+			if($_POST['btguardar']=="1"){$mtrguardar="<a onClick='guardar()' class='mgbt'><img src='imagenes/guarda.png' title='Guardar' style='width:24px;height:24px;'/></a>";}
 			else {$mtrguardar="<a class='mgbt1'><img src='imagenes/guardad.png' style='width:24px;height:24px;'/></a>";}
 		?>
 	</head>
@@ -200,7 +205,7 @@
                     <a class="mgbt" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva ventana"></a>
                     <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
                     <a class="mgbt" onClick="pdf()"><img src="imagenes/print.png" title="Imprimir"></a>
-                    <a class="mgbt" onClick="location.href='<?php echo "archivos/".$_SESSION[usuario]."-reporteegresosexogena.csv"; ?>'" ><img src="imagenes/csv.png" title="Csv"/></a><?php echo $mtrexcell;?>
+                    <a class="mgbt" onClick="location.href='<?php echo "archivos/".$_SESSION['usuario']."-reporteegresosexogena.csv"; ?>'" ><img src="imagenes/csv.png" title="Csv"/></a><?php echo $mtrexcell;?>
                     <a href='teso-formatoexogena.php' class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
                 </td>
        		</tr>	
@@ -213,25 +218,25 @@
         </div>
  		<form name="form2" method="post" action="teso-exogena2276.php">
  			<?php
-				if ($_POST[oculto]=="")
+				if ($_POST['oculto']=="")
 				{
-					$_POST[btgenerar]="visible";
-					$_POST[btexcell]="";
-					$_POST[btguardar]="";
+					$_POST['btgenerar']="visible";
+					$_POST['btexcell']="";
+					$_POST['btguardar']="";
 				}
 				$sqlr="select max(id_exo) from exogena_cab_2276";
-			 	$resp=mysql_query($sqlr,$linkbd);
-			 	$row=mysql_fetch_row($resp);
-			 	$_POST[idexo]=$row[0]+1;
-			 	$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
+			 	$resp=mysqli_query($linkbd, $sqlr);
+			 	$row=mysqli_fetch_row($resp);
+			 	$_POST['idexo']=$row[0]+1;
+			 	$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 			 	$vigencia=$vigusu;
 			 	$vact=$vigusu; 
 				//echo "vig:".$_POST[vigencias];
- 				if($_POST[bc]=='1')
+ 				if($_POST['bc']=='1')
 			 	{
-			 	 	$nresul=buscatercero($_POST[tercero]);
-			  		if($nresul!=''){$_POST[ntercero]=$nresul;}
-			 		else {$_POST[ntercero]=""; }
+			 	 	$nresul=buscatercero($_POST['tercero']);
+			  		if($nresul!=''){$_POST['ntercero']=$nresul;}
+			 		else {$_POST['ntercero']=""; }
 			 	}
 			?>
 			<table  class="inicio" align="center" >
@@ -241,18 +246,18 @@
       		</tr>
  			<tr>
             	<td class="saludo1" style="width:2.5cm;">No Exogena:</td>
-                <td style="width:8%"><input type="text" id="idexo" name="idexo" value="<?php echo $_POST[idexo]?>" style="width:100%" readonly></td>
+                <td style="width:8%"><input type="text" id="idexo" name="idexo" value="<?php echo $_POST['idexo']?>" style="width:100%" readonly></td>
                 <td class="saludo1"  style="width:2cm;">Fecha:</td>
-                <td style="width:10%"><input type="text" name="fecha"  value="<?php echo $_POST[fecha]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<a onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px; cursor:pointer"></a></td>
+                <td style="width:10%"><input type="text" name="fecha"  value="<?php echo $_POST['fecha']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onchange="" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<a onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px; cursor:pointer"></a></td>
                 <td class="saludo1"  style="width:2cm;">Concepto:</td>
-                <td style="width:30%"><input type="text" name="concepto" id="concepto" value="<?php echo $_POST[concepto]?>" style="width:100%"/></td>
+                <td style="width:30%"><input type="text" name="concepto" id="concepto" value="<?php echo $_POST['concepto']?>" style="width:100%"/></td>
                 <td class="saludo1"  style="width:3.5cm;">Vigencia Exogena:</td>
                 <td style="width:7%">
                 	<select name="vigencias" id="vigencias" style="width:100%;">
       					<option value="">Sel..</option>
 	  						<?php	
 							  $sqlr="SELECT anio FROM admbloqueoanio WHERE bloqueado='N'";
-							  $res = mysqli_query($linkbd_v7,$sqlr);
+							  $res = mysqli_query($linkbd, $sqlr);
 							  while($row=mysqli_fetch_row($res))
 							  {
 								if($row[0]==$_POST['vigencias']){echo "<option value='$row[0]' SELECTED>$row[0]</option>";}
@@ -263,25 +268,25 @@
       					</select>     
              	</td>
 				<td> &nbsp;       
-         			<input type="button" name="generar" value="Generar" onClick="actgenerar()"  style="visibility:<?php echo $_POST[btgenerar];?>"/> 
+         			<input type="button" name="generar" value="Generar" onClick="actgenerar()"  style="visibility:<?php echo $_POST['btgenerar'];?>"/> 
                     <input type="hidden" name="oculto" id="oculto" value="1" >
-                    <input type="hidden" name="btgenerar" id="btgenerar" value="<?php echo $_POST[btgenerar];?>"/>
-                    <input type="hidden" name="btexcell" id="btexcell" value="<?php echo $_POST[btexcell];?>"/>
-                    <input type="hidden" name="btguardar" id="btguardar" value="<?php echo $_POST[btguardar];?>"/>
+                    <input type="hidden" name="btgenerar" id="btgenerar" value="<?php echo $_POST['btgenerar'];?>"/>
+                    <input type="hidden" name="btexcell" id="btexcell" value="<?php echo $_POST['btexcell'];?>"/>
+                    <input type="hidden" name="btguardar" id="btguardar" value="<?php echo $_POST['btguardar'];?>"/>
               	</td>
        		</tr>                    
 			<?php 
-				if($_POST[bc]=='1')
+				if($_POST['bc']=='1')
 			 	{
-			  		$nresul=buscatercero($_POST[tercero]);
+			  		$nresul=buscatercero($_POST['tercero']);
 			 		if($nresul!='')
 			   		{
-			  			$_POST[ntercero]=$nresul;
+			  			$_POST['ntercero']=$nresul;
   			  			echo"<script>document.form2.fecha.focus();document.form2.fecha.select();</script>";
 			  		}
 			 		else
 			 		{
-			  			$_POST[ntercero]="";
+			  			$_POST['ntercero']="";
 			 			echo"<script>alert('Tercero Incorrecta');document.form2.tercero.focus();</script>";
 			  		}
 			 	}
@@ -290,23 +295,25 @@
     	<div class="subpantallap"  style="height:68%;overflow-x:hidden;">
       		<?php	  
 				$oculto=$_POST['oculto'];
-				if($_POST[oculto])
+				if($_POST['oculto'])
 				{
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+					//ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 					$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
+					//ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
 					$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 					$crit1=" ";
 					$crit2=" ";
-					if ($_POST[tercero]!="")
+					if ($_POST['tercero']!="")
 					{
 						$crit4="AND tesoegresosnomina.tercero LIKE '%$_POST[tercero]%' ";
 					}
-					if ($_POST[numero]!="")
+					if ($_POST['numero']!="")
 					{
 						$crit7="AND tesoegresosnomina.id_egreso LIKE '%$_POST[numero]%' ";
 					}
-					if ($_POST[nombre]!="")
+					if ($_POST['nombre']!="")
 					{
 						$crit10="AND tesoegresosnomina.concepto LIKE '%$_POST[nombre]%'  ";
 					}
@@ -314,11 +321,11 @@
                     
 					$sqlr2="SELECT * FROM tesoegresosnomina,tesoegresosnomina_det WHERE tesoegresosnomina.id_egreso=tesoegresosnomina_det.id_egreso and tesoegresosnomina.id_egreso>-1 $crit4 $crit7 $crit10  AND YEAR(tesoegresosnomina.fecha) = '$_POST[vigencias]' and tesoegresosnomina.estado='S' and tesoegresosnomina_det.tipo NOT IN ('DS','SR', 'PR', 'F', 'SE', 'PE', 'FS') group by tesoegresosnomina.id_egreso,tesoegresosnomina_det.tipo order by tesoegresosnomina.tercero DESC";
 					//echo "<div><div>sqlr:".$sqlr."</div></div>"; //sistem@s2014
-					$resp2 = mysql_query($sqlr2,$linkbd);
-					$ntr2 = mysql_num_rows($resp2);
+					$resp2 = mysqli_query($linkbd, $sqlr2);
+					$ntr2 = mysqli_num_rows($resp2);
 					$con=0;
-					$namearch="archivos/".$_SESSION[usuario]."-reporteegresosexogena.csv";
-					$namearch2="archivos/fmt1001_".$_POST[vigencias].".csv";
+					$namearch="archivos/".$_SESSION['usuario']."-reporteegresosexogena.csv";
+					$namearch2="archivos/fmt1001_".$_POST['vigencias'].".csv";
 					$Descriptor1 = fopen($namearch,"w+"); 
 					$Descriptor2 = fopen($namearch2,"w+"); 
 					fputs($Descriptor1,"CONCEPTO;TIPODOC;Doc Tercero;DV;FECHA;CHEQUE;VALOR;RETENCION EN LA FUENTE;RETE IVA;VALOR PAGO;CONCEPTO;ESTADO\r\n");
@@ -349,16 +356,16 @@
 					{
 						global $linkbd;
 						$sql="SELECT SUM(valordevengado) FROM tesoegresosnomina_det WHERE id_egreso='$codigo' AND tipo='$tipo'";
-						$res=mysql_query($sql,$linkbd);
-						$row = mysql_fetch_row($res);
+						$res=mysqli_query($linkbd, $sql);
+						$row = mysqli_fetch_row($res);
 						return $row[0];
 					}
- 					while ($row2 =mysql_fetch_row($resp2)) 
+ 					while ($row2 =mysqli_fetch_row($resp2)) 
  					{
 						$valorExogena = '';
 						$sqlrCod = "SELECT C.codigo FROM contcodigosinternos AS C, contcodigosinternos_det AS CT WHERE CT.codigo='$row2[18]' AND CT.idnum = C.idnum ";
-						$respCod = mysql_query($sqlrCod,$linkbd);
-						$rowCod =mysql_fetch_row($respCod);
+						$respCod = mysqli_query($linkbd, $sqlrCod);
+						$rowCod = mysqli_fetch_row($respCod);
 						
 						$valorExogena = $rowCod[0];
 
@@ -414,33 +421,34 @@
  					fclose($Descriptor1);
  					echo"</table>";
 				}
-				if($_POST[oculto]==2 || $_POST[oculto]==3)
+				if($_POST['oculto']==2 || $_POST['oculto']==3)
 				{
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+					//ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 					$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 					$idtabla=selconsecutivo('exogena_cab_2276','id_exo');
 					$sqlr="insert into exogena_cab_2276 (id_exo,fecha,vigencia,descripcion,estado) values ('$idtabla','$fechaf','$_POST[vigencias]', '$_POST[concepto]','S')";
-					if(mysql_query($sqlr,$linkbd))
+					if(mysqli_query($linkbd, $sqlr))
 					{
 						$id=$idtabla;
 	 					echo"<script>despliegamodalm('visible','3','Se ha almacenado La Exogena con Exito');</script>";
-						$conta=count($_POST[conexogena]);
+						$conta=count($_POST['conexogena']);
 	 					for($x=0;$x<$conta;$x++)
 	 					{
-	  						$sqlr="insert into exogena_det_2276 (id_exo, concepto, id_egre, id_cxp, fecha, tercero, detalle, valor, retefte,reteiva, tipoegre, tipo) values ($id,'".$_POST[conexogena][$x]."','".$_POST[egresos][$x]."','".$_POST[ordenes][$x]."','".$_POST[fechas][$x]."','".$_POST[terceros][$x]."','".$_POST[conceptos][$x]."','".$_POST[valoresb][$x]."','".$_POST[valores][$x]."','".$_POST[valoresiv][$x]."','".$_POST[estados][$x]."', '".$_POST[tipo][$x]."')";
-	 						mysql_query($sqlr,$linkbd);
+	  						$sqlr="insert into exogena_det_2276 (id_exo, concepto, id_egre, id_cxp, fecha, tercero, detalle, valor, retefte,reteiva, tipoegre, tipo) values ($id,'".$_POST['conexogena'][$x]."','".$_POST['egresos'][$x]."','".$_POST['ordenes'][$x]."','".$_POST['fechas'][$x]."','".$_POST['terceros'][$x]."','".$_POST['conceptos'][$x]."','".$_POST['valoresb'][$x]."','".$_POST['valores'][$x]."','".$_POST['valoresiv'][$x]."','".$_POST['estados'][$x]."', '".$_POST['tipo'][$x]."')";
+	 						mysqli_query($linkbd, $sqlr);
 							//  echo "<br>".$sqlr;
 	 					}
-	  					if($_POST[oculto]==3)
+	  					if($_POST['oculto']==3)
 	   					{
 	   						// $sqlr="select distinct * from exogena_det where id_exo=$id group by concepto,tercero order by concepto,tercero";
 	    					$sqlr="select distinct concepto,tercero,sum(valor),sum(retefte),sum(reteiva) from exogena_det_2276 where id_exo=$_POST[idexo] group by concepto,tercero order by concepto,tercero";
-							$resp=mysql_query($sqlr,$linkbd);
-							while($row=mysql_fetch_row($resp))
+							$resp=mysqli_query($linkbd, $sqlr);
+							while($row=mysqli_fetch_row($resp))
 							{
 								$sqlrt="select *from terceros where cedulanit=$row[1]";
-								$rest=mysql_query($sqlrt,$linkbd);
-								$rowt=mysql_fetch_row($rest);
+								$rest=mysqli_query($linkbd, $sqlrt);
+								$rowt=mysqli_fetch_row($rest);
 								fputs($Descriptor2,$row[0].";".$rowt[11].";".$rowt[12].";".$rowt[13].";".$rowt[3].";".$rowt[4].";".$rowt[1].";".$rowt[2].";".$rowt[5].";".$rowt[6].";".$rowt[14].";".$rowt[15].";169;0;".$row[2].";0;0;".$row[3].";0;".$row[4].";0;0;0;0\r\n");
 //fputs($Descriptor2,$row[1].";".$rowt[11].";".$rowt[12].";".$rowt[13].";".$rowt[3].";".$rowt[4].";".$rowt[1].";".$rowt[2].";".$rowt[5]."; ".$rowt[6].";".$rowt[14]."; ".$rowt[15].";169;0;".$row[7].";0;0;".$row[8].";0;".$row[9].";0;0;0;0\r\n");
 								//***Concepto	Tipo de documento	N�mero identificaci�n del informado	DV	Primer apellido del informado	Segundo apellido del informado	Primer nombre del informado	Otros nombres del informado	Raz�n social informado	Direcci�n	C�digo dpto.	C�digo mcp	Pa�s de residencia o domicilio	Pago o abono en cuenta deducible	 Pago o abono en cuenta no deducible 	 Iva mayor valor del costo o gasto deducible 	 Iva mayor valor del costo o gasto no deducible 	 Retenci�n en la fuente practicada en renta 	 Retenci�n en la fuente asumida en renta 	 Retenci�n en la fuente practicada IVA r�gimen com�n 	 Retenci�n en la fuente asumida  IVA r�gimen simplificado 	 Retenci�n en la fuente practicada IVA no domiciliados 	" Retenci�n en la fuente practicadas CREE "	" Retenci�n en la fuente asumidas CREE "
