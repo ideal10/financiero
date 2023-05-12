@@ -140,7 +140,7 @@
                           
                         </table>
 
-						<div class='subpantalla' style='height:62vh; width:99.2%; margin-top:0px; resize: vertical;'>
+						<div class='subpantalla' style='height:62vh; width:99.2%; margin-top:0px; overflow-x:hidden; resize: vertical;'>
                             <table class='tablamv'>
                                 <thead>
                                     <tr style="text-align:Center;">

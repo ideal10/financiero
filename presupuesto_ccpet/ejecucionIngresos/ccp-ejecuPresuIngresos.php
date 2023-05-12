@@ -972,7 +972,7 @@
             }
         }
 
-        
+        mysqli_close($linkbd);  
 
         $out['detalles'] = $detalles;
     }
