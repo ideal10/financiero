@@ -59,7 +59,8 @@
                 $arrayNuevo[1] == $arrayBase[$i][5] &&
                 $arrayNuevo[2] == $arrayBase[$i][2] &&
                 $arrayNuevo[3] == $arrayBase[$i][6] &&
-                $arrayNuevo[4] == $arrayBase[$i][1]
+                $arrayNuevo[4] == $arrayBase[$i][1] &&
+                $arrayNuevo[6] == $arrayBase[$i][7] 
             ) {
                 return $i;
             }
@@ -540,7 +541,7 @@
                 $datosBase = llenaBase($datosBase, 14);
 
                 //pptorecibocajappto
-                $sqlReciboCajaPpto = "SELECT prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto, SUM(prc.valor) FROM pptorecibocajappto prc,tesoreciboscaja trc WHERE prc.cuenta LIKE '$rowCuentasIngresos[0]' AND (prc.vigencia = $vigenciaIni OR prc.vigencia = $vigenciaFin) AND trc.id_recibos=prc.idrecibo AND NOT(trc.estado='N' OR trc.estado='R') AND NOT(prc.tipo='R' OR prc.tipo='P') AND trc.fecha between '$fechaIni' AND '$fechaFin' AND prc.seccion_presupuestal LIKE '$secPresu' AND prc.medio_pago LIKE '$medioPago' AND prc.vigencia_gasto LIKE '$vigGasto' GROUP BY prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto";
+                $sqlReciboCajaPpto = "SELECT prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto, SUM(prc.valor), prc.productoservicio FROM pptorecibocajappto prc,tesoreciboscaja trc WHERE prc.cuenta LIKE '$rowCuentasIngresos[0]' AND (prc.vigencia = $vigenciaIni OR prc.vigencia = $vigenciaFin) AND trc.id_recibos=prc.idrecibo AND NOT(trc.estado='N' OR trc.estado='R') AND NOT(prc.tipo='R' OR prc.tipo='P') AND trc.fecha between '$fechaIni' AND '$fechaFin' AND prc.seccion_presupuestal LIKE '$secPresu' AND prc.medio_pago LIKE '$medioPago' AND prc.vigencia_gasto LIKE '$vigGasto' GROUP BY prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto, prc.productoservicio";
                 $resReciboCajaPpto = mysqli_query($linkbd, $sqlReciboCajaPpto);
                 while ($rowReciboCajaPpto = mysqli_fetch_row($resReciboCajaPpto)) {
                     
@@ -554,6 +555,7 @@
                         array_push($datos2, $rowReciboCajaPpto[2]); //medio pago
                         array_push($datos2, $rowReciboCajaPpto[3]); //vig gasto
                         array_push($datos2, $rowReciboCajaPpto[4]); //valor
+                        array_push($datos2, $rowReciboCajaPpto[5]); //cpc
 
                         array_push($consulta, $datos2); 
                     }
@@ -573,7 +575,7 @@
                         array_push($prueba, $rowCuentasIngresos[1]); //Nombre cuenta
                         array_push($prueba, $consulta[$i][1]); //fuente
                         array_push($prueba, $consulta[$i][3]); //medio pago
-                        array_push($prueba, ""); //CPC
+                        array_push($prueba, $consulta[$i][6]); //CPC
                         array_push($prueba, "0"); //Valor inicial
                         array_push($prueba, "0"); //adicion
                         array_push($prueba, "0"); //reduccion
@@ -593,7 +595,7 @@
                 $consulta = array();
 
                 //pptosinrecibocajappto
-                $sqlSinReciboCajaPpto = "SELECT psrc.fuente, psrc.seccion_presupuestal, psrc.medio_pago, psrc.vigencia_gasto, SUM(psrc.valor) FROM pptosinrecibocajappto psrc,tesosinreciboscaja tsrc WHERE psrc.cuenta LIKE '$rowCuentasIngresos[0]' AND (psrc.vigencia=$vigenciaIni OR psrc.vigencia = '$vigenciaFin') AND tsrc.id_recibos=psrc.idrecibo AND NOT(tsrc.estado='N' OR tsrc.estado='R') AND tsrc.fecha between '$fechaIni' AND '$fechaFin' AND psrc.medio_pago LIKE '$medioPago' AND psrc.seccion_presupuestal LIKE '$secPresu' AND psrc.vigencia_gasto LIKE '$vigGasto' GROUP BY psrc.fuente, psrc.seccion_presupuestal, psrc.medio_pago, psrc.vigencia_gasto";
+                $sqlSinReciboCajaPpto = "SELECT psrc.fuente, psrc.seccion_presupuestal, psrc.medio_pago, psrc.vigencia_gasto, SUM(psrc.valor), psrc.productoservicio FROM pptosinrecibocajappto psrc,tesosinreciboscaja tsrc WHERE psrc.cuenta LIKE '$rowCuentasIngresos[0]' AND (psrc.vigencia=$vigenciaIni OR psrc.vigencia = '$vigenciaFin') AND tsrc.id_recibos=psrc.idrecibo AND NOT(tsrc.estado='N' OR tsrc.estado='R') AND tsrc.fecha between '$fechaIni' AND '$fechaFin' AND psrc.medio_pago LIKE '$medioPago' AND psrc.seccion_presupuestal LIKE '$secPresu' AND psrc.vigencia_gasto LIKE '$vigGasto' GROUP BY psrc.fuente, psrc.seccion_presupuestal, psrc.medio_pago, psrc.vigencia_gasto, psrc.productoservicio";
                 $resSinReciboCajaPpto = mysqli_query($linkbd, $sqlSinReciboCajaPpto);
                 while ($rowSinReciboCajaPpto = mysqli_fetch_row($resSinReciboCajaPpto)) {
                     
@@ -607,6 +609,7 @@
                         array_push($datos2, $rowSinReciboCajaPpto[2]); //medio pago
                         array_push($datos2, $rowSinReciboCajaPpto[3]); //vig gasto
                         array_push($datos2, $rowSinReciboCajaPpto[4]); //valor
+                        array_push($datos2, $rowSinReciboCajaPpto[5]); //cpc
 
                         array_push($consulta, $datos2); 
                     }
@@ -626,7 +629,7 @@
                         array_push($prueba, $rowCuentasIngresos[1]); //Nombre cuenta
                         array_push($prueba, $consulta[$i][1]); //fuente
                         array_push($prueba, $consulta[$i][3]); //medio pago
-                        array_push($prueba, ""); //CPC
+                        array_push($prueba, $consulta[$i][6]); //CPC
                         array_push($prueba, "0"); //Valor inicial
                         array_push($prueba, "0"); //adicion
                         array_push($prueba, "0"); //reduccion
@@ -659,6 +662,7 @@
                         array_push($datos2, $rowPptoNotasBanPpto[2]); //medio pago
                         array_push($datos2, $rowPptoNotasBanPpto[3]); //vig gasto
                         array_push($datos2, $rowPptoNotasBanPpto[4]); //valor
+                        array_push($datos2, ""); //cpc
 
                         array_push($consulta, $datos2); 
                     }
@@ -678,7 +682,7 @@
                         array_push($prueba, $rowCuentasIngresos[1]); //Nombre cuenta
                         array_push($prueba, $consulta[$i][1]); //fuente
                         array_push($prueba, $consulta[$i][3]); //medio pago
-                        array_push($prueba, ""); //CPC
+                        array_push($prueba, $consulta[$i][6]); //CPC
                         array_push($prueba, "0"); //Valor inicial
                         array_push($prueba, "0"); //adicion
                         array_push($prueba, "0"); //reduccion
@@ -697,7 +701,7 @@
                 $consulta = array();
 
                 //pptoingtranppto recaudos transferencias
-                $sqlRecaudoTransferencia = "SELECT pitp.fuente, pitp.seccion_presupuestal, pitp.medio_pago, pitp.vigencia_gasto, SUM(pitp.valor) FROM pptoingtranppto pitp,tesorecaudotransferencia titp WHERE pitp.cuenta LIKE '$rowCuentasIngresos[0]' AND (pitp.vigencia = '$vigenciaIni' OR pitp.vigencia = '$vigenciaFin') AND pitp.idrecibo=titp.id_recaudo AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$fechaIni' AND '$fechaFin' AND pitp.seccion_presupuestal LIKE '$secPresu' AND pitp.medio_pago LIKE '$medioPago' AND pitp.vigencia_gasto LIKE '$vigGasto' GROUP BY pitp.fuente, pitp.seccion_presupuestal, pitp.medio_pago, pitp.vigencia_gasto";
+                $sqlRecaudoTransferencia = "SELECT pitp.fuente, pitp.seccion_presupuestal, pitp.medio_pago, pitp.vigencia_gasto, SUM(pitp.valor), pitp.productoservicio FROM pptoingtranppto pitp,tesorecaudotransferencia titp WHERE pitp.cuenta LIKE '$rowCuentasIngresos[0]' AND (pitp.vigencia = '$vigenciaIni' OR pitp.vigencia = '$vigenciaFin') AND pitp.idrecibo=titp.id_recaudo AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$fechaIni' AND '$fechaFin' AND pitp.seccion_presupuestal LIKE '$secPresu' AND pitp.medio_pago LIKE '$medioPago' AND pitp.vigencia_gasto LIKE '$vigGasto' GROUP BY pitp.fuente, pitp.seccion_presupuestal, pitp.medio_pago, pitp.vigencia_gasto, pitp.productoservicio";
                 $resRecaudoTransferencia = mysqli_query($linkbd,$sqlRecaudoTransferencia);
                 while ($rowRecaudoTransferencia = mysqli_fetch_row($resRecaudoTransferencia)) {
 
@@ -711,6 +715,7 @@
                         array_push($datos2, $rowRecaudoTransferencia[2]); //medio pago
                         array_push($datos2, $rowRecaudoTransferencia[3]); //vig gasto
                         array_push($datos2, $rowRecaudoTransferencia[4]); //valor
+                        array_push($datos2, $rowRecaudoTransferencia[5]); //cpc
 
                         array_push($consulta, $datos2); 
                     }
@@ -730,7 +735,7 @@
                         array_push($prueba, $rowCuentasIngresos[1]); //Nombre cuenta
                         array_push($prueba, $consulta[$i][1]); //fuente
                         array_push($prueba, $consulta[$i][3]); //medio pago
-                        array_push($prueba, ""); //CPC
+                        array_push($prueba, $consulta[$i][6]); //CPC
                         array_push($prueba, "0"); //Valor inicial
                         array_push($prueba, "0"); //adicion
                         array_push($prueba, "0"); //reduccion
@@ -749,7 +754,7 @@
                 $consulta = array();
                 
                 //pptoretencionpago egresos
-                $sqlRetencionEgresos = "SELECT prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto, SUM(prc.valor) FROM pptoretencionpago prc,tesoegresos trc WHERE prc.cuenta LIKE '$rowCuentasIngresos[0]' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.id_egreso=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaIni' AND '$fechaFin' AND trc.tipo_mov='201' AND prc.seccion_presupuestal LIKE '$secPresu' AND prc.medio_pago LIKE '$medioPago' AND prc.vigencia_gasto LIKE '$vigGasto' AND prc.tipo='egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso=trc.id_egreso  AND tra.tipo_mov='401') GROUP BY prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto";
+                $sqlRetencionEgresos = "SELECT prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto, SUM(prc.valor), prc.productoservicio FROM pptoretencionpago prc,tesoegresos trc WHERE prc.cuenta LIKE '$rowCuentasIngresos[0]' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.id_egreso=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaIni' AND '$fechaFin' AND trc.tipo_mov='201' AND prc.seccion_presupuestal LIKE '$secPresu' AND prc.medio_pago LIKE '$medioPago' AND prc.vigencia_gasto LIKE '$vigGasto' AND prc.tipo='egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso=trc.id_egreso  AND tra.tipo_mov='401') GROUP BY prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto, prc.productoservicio";
                 $resRetencionEgresos = mysqli_query($linkbd, $sqlRetencionEgresos);
                 while ($rowRetencionEgresos = mysqli_fetch_row($resRetencionEgresos)) {
                     
@@ -763,6 +768,7 @@
                         array_push($datos2, $rowRetencionEgresos[2]); //medio pago
                         array_push($datos2, $rowRetencionEgresos[3]); //vig gasto
                         array_push($datos2, $rowRetencionEgresos[4]); //valor
+                        array_push($datos2, $rowRetencionEgresos[5]); //cpc
 
                         array_push($consulta, $datos2); 
                     }
@@ -782,7 +788,7 @@
                         array_push($prueba, $rowCuentasIngresos[1]); //Nombre cuenta
                         array_push($prueba, $consulta[$i][1]); //fuente
                         array_push($prueba, $consulta[$i][3]); //medio pago
-                        array_push($prueba, ""); //CPC
+                        array_push($prueba, $consulta[$i][6]); //CPC
                         array_push($prueba, "0"); //Valor inicial
                         array_push($prueba, "0"); //adicion
                         array_push($prueba, "0"); //reduccion
@@ -801,7 +807,7 @@
                 $consulta = array();
 
                 //pptoretencionpago
-                $sqlRetencionOrdenPago = "SELECT prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto, SUM(prc.valor) FROM pptoretencionpago prc,tesoordenpago trc WHERE prc.cuenta LIKE '$rowCuentasIngresos[0]' AND (prc.vigencia='$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.id_orden=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaIni' AND '$fechaFin' AND trc.tipo_mov='201' AND prc.seccion_presupuestal LIKE '$secPresu' AND prc.medio_pago LIKE '$medioPago' AND prc.vigencia_gasto LIKE '$vigGasto' AND prc.tipo='orden' AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden=trc.id_orden  AND tca.tipo_mov='401') GROUP BY prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto";
+                $sqlRetencionOrdenPago = "SELECT prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto, SUM(prc.valor), prc.productoservicio FROM pptoretencionpago prc,tesoordenpago trc WHERE prc.cuenta LIKE '$rowCuentasIngresos[0]' AND (prc.vigencia='$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.id_orden=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaIni' AND '$fechaFin' AND trc.tipo_mov='201' AND prc.seccion_presupuestal LIKE '$secPresu' AND prc.medio_pago LIKE '$medioPago' AND prc.vigencia_gasto LIKE '$vigGasto' AND prc.tipo='orden' AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden=trc.id_orden  AND tca.tipo_mov='401') GROUP BY prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto, prc.productoservicio";
                 $resRetencionOrdenPago = mysqli_query($linkbd, $sqlRetencionOrdenPago);
                 while ($rowRetencionOrdenPago = mysqli_fetch_row($resRetencionOrdenPago)) {
                     
@@ -815,6 +821,7 @@
                         array_push($datos2, $rowRetencionOrdenPago[2]); //medio pago
                         array_push($datos2, $rowRetencionOrdenPago[3]); //vig gasto
                         array_push($datos2, $rowRetencionOrdenPago[4]); //valor
+                        array_push($datos2, $rowRetencionOrdenPago[5]); //cpc
 
                         array_push($consulta, $datos2); 
                     }
@@ -834,7 +841,7 @@
                         array_push($prueba, $rowCuentasIngresos[1]); //Nombre cuenta
                         array_push($prueba, $consulta[$i][1]); //fuente
                         array_push($prueba, $consulta[$i][3]); //medio pago
-                        array_push($prueba, ""); //CPC
+                        array_push($prueba, $consulta[$i][6]); //CPC
                         array_push($prueba, "0"); //Valor inicial
                         array_push($prueba, "0"); //adicion
                         array_push($prueba, "0"); //reduccion
@@ -852,7 +859,7 @@
 
                 $consulta = array();
                 //srv_recaudo_factura_ppto
-                $sqlSP = "SELECT prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto, SUM(prc.valor) FROM srv_recaudo_factura_ppto prc,srv_recaudo_factura trc WHERE prc.cuenta LIKE '$rowCuentasIngresos[0]' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.codigo_recaudo=prc.codigo_recaudo AND NOT(trc.estado='REVERSADO') AND trc.fecha_recaudo between '$fechaIni' AND '$fechaFin' AND prc.seccion_presupuestal LIKE '$secPresu' AND prc.medio_pago LIKE '$medioPago' AND prc.vigencia_gasto LIKE '$vigGasto' GROUP BY prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto";
+                $sqlSP = "SELECT prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto, SUM(prc.valor), prc.producto_servicio FROM srv_recaudo_factura_ppto prc,srv_recaudo_factura trc WHERE prc.cuenta LIKE '$rowCuentasIngresos[0]' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.codigo_recaudo=prc.codigo_recaudo AND NOT(trc.estado='REVERSADO') AND trc.fecha_recaudo between '$fechaIni' AND '$fechaFin' AND prc.seccion_presupuestal LIKE '$secPresu' AND prc.medio_pago LIKE '$medioPago' AND prc.vigencia_gasto LIKE '$vigGasto' GROUP BY prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto, prc.producto_servicio";
                 $resSP = mysqli_query($linkbd, $sqlSP);
                 while ($rowSP = mysqli_fetch_row($resSP)) {
                     
@@ -866,31 +873,32 @@
                         array_push($datos2, $rowSP[2]); //medio pago
                         array_push($datos2, $rowSP[3]); //vig gasto
                         array_push($datos2, $rowSP[4]); //valor
+                        array_push($datos2, $rowSP[5]); //cpc
 
                         array_push($consulta, $datos2); 
                     }
                 }
 
-                $consulta = array();
+                // $consulta = array();
 
-                $sqlSPAntiguo = "SELECT SUM( servreciboscaja_det.valor ) FROM servreciboscaja_det, servreciboscaja WHERE servreciboscaja.estado =  'S' AND servreciboscaja.id_recibos = servreciboscaja_det.id_recibos AND servreciboscaja_det.cuentapres LIKE  '$rowCuentasIngresos[0]%' AND servreciboscaja.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND servreciboscaja_det.seccion_presupuestal LIKE '$secPresu' AND servreciboscaja_det.medio_pago LIKE '$medioPago' AND servreciboscaja_det.vigencia_gasto LIKE '$vigGasto'";
-                $resSPAntiguo = mysqli_query($linkbd, $sqlSPAntiguo);
-                while ($rowSPAntiguo = mysqli_fetch_row($resSPAntiguo)) {
+                // $sqlSPAntiguo = "SELECT SUM( servreciboscaja_det.valor ) FROM servreciboscaja_det, servreciboscaja WHERE servreciboscaja.estado =  'S' AND servreciboscaja.id_recibos = servreciboscaja_det.id_recibos AND servreciboscaja_det.cuentapres LIKE  '$rowCuentasIngresos[0]%' AND servreciboscaja.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND servreciboscaja_det.seccion_presupuestal LIKE '$secPresu' AND servreciboscaja_det.medio_pago LIKE '$medioPago' AND servreciboscaja_det.vigencia_gasto LIKE '$vigGasto'";
+                // $resSPAntiguo = mysqli_query($linkbd, $sqlSPAntiguo);
+                // while ($rowSPAntiguo = mysqli_fetch_row($resSPAntiguo)) {
 
-                    $datos2 = array();
+                //     $datos2 = array();
 
-                    if ($rowRetencionOrdenPago) {
+                //     if ($rowRetencionOrdenPago) {
 
-                        array_push($datos2, $rowCuentasIngresos[0]); //cuenta
-                        array_push($datos2, $rowRetencionOrdenPago[0]); //fuente
-                        array_push($datos2, $rowRetencionOrdenPago[1]); //sec presu
-                        array_push($datos2, $rowRetencionOrdenPago[2]); //medio pago
-                        array_push($datos2, $rowRetencionOrdenPago[3]); //vig gasto
-                        array_push($datos2, $rowRetencionOrdenPago[4]); //valor
+                //         array_push($datos2, $rowCuentasIngresos[0]); //cuenta
+                //         array_push($datos2, $rowRetencionOrdenPago[0]); //fuente
+                //         array_push($datos2, $rowRetencionOrdenPago[1]); //sec presu
+                //         array_push($datos2, $rowRetencionOrdenPago[2]); //medio pago
+                //         array_push($datos2, $rowRetencionOrdenPago[3]); //vig gasto
+                //         array_push($datos2, $rowRetencionOrdenPago[4]); //valor
 
-                        array_push($consulta, $datos2); 
-                    }
-                }
+                //         array_push($consulta, $datos2); 
+                //     }
+                // }
                 
                 for ($i=0; $i < count($consulta); $i++) { 
                     
@@ -906,7 +914,7 @@
                         array_push($prueba, $rowCuentasIngresos[1]); //Nombre cuenta
                         array_push($prueba, $consulta[$i][1]); //fuente
                         array_push($prueba, $consulta[$i][3]); //medio pago
-                        array_push($prueba, ""); //CPC
+                        array_push($prueba, $consulta[$i][6]); //CPC
                         array_push($prueba, "0"); //Valor inicial
                         array_push($prueba, "0"); //adicion
                         array_push($prueba, "0"); //reduccion
