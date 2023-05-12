@@ -320,7 +320,7 @@
 					//sacar el consecutivo
                     
 					$sqlr2="SELECT * FROM tesoegresosnomina,tesoegresosnomina_det WHERE tesoegresosnomina.id_egreso=tesoegresosnomina_det.id_egreso and tesoegresosnomina.id_egreso>-1 $crit4 $crit7 $crit10  AND YEAR(tesoegresosnomina.fecha) = '$_POST[vigencias]' and tesoegresosnomina.estado='S' and tesoegresosnomina_det.tipo NOT IN ('DS','SR', 'PR', 'F', 'SE', 'PE', 'FS') group by tesoegresosnomina.id_egreso,tesoegresosnomina_det.tipo order by tesoegresosnomina.tercero DESC";
-					//echo "<div><div>sqlr:".$sqlr."</div></div>"; //sistem@s2014
+					//echo "<div><div>sqlr:".$sqlr2."</div></div>"; //sistem@s2014
 					$resp2 = mysqli_query($linkbd, $sqlr2);
 					$ntr2 = mysqli_num_rows($resp2);
 					$con=0;
@@ -376,12 +376,12 @@
 							<tr class='$iter'>
 							<td ><input type='text' name='conexogena[]' value='$valorExogena' size='4' onDblClick='despliegamodal3(\"visible\",$con)'></td>
 							<td ><input type='hidden' name='egresos[]' value='$row2[0]' >$row2[0]</td>
-							<td ><input type='hidden' name='tipo[]' value='$row2[18]'>$row2[18]</td>
+							<td ><input type='hidden' name='tipo[]' value='$row2[20]'>$row2[20]</td>
 							<td ><input type='hidden' name='ordenes[]' value='$row2[2]'>$row2[2]</td>
 							<td ><input type='hidden' name='terceros[]' value='$row2[11]'>$row2[11]</td>
 							<td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
 							<td ><input type='hidden' name='fechas[]' value='$row2[3]'>$row2[3]</td>
-							<td ><input type='hidden' name='valoresb[]' value='".calculavalordevengado123($row2[0], $row2[18])."'>".number_format(calculavalordevengado123($row2[0], $row2[18]),2)."</td>
+							<td ><input type='hidden' name='valoresb[]' value='".calculavalordevengado123($row2[0], $row2[20])."'>".number_format(calculavalordevengado123($row2[0], $row2[20]),2)."</td>
 							<td ><input type='hidden' name='valores[]' value='$row2[6]'>".number_format($row2[6],2)."</td>
 							<td ><input type='hidden' name='valoresiv[]' value='$valretiva'>".number_format($valretiva,2)."</td>
 							<td ><input type='hidden' name='conceptos[]' value='EGRESO NOMINA $row2[8]'>".strtoupper("EGRESO NOMINA ".$row2[8])."</td>
@@ -400,12 +400,12 @@
 							  <tr class='$iter'>
 							 <td ><input type='text' name='conexogena[]' value='$valorExogena' size='4' onDblClick='despliegamodal3(\"visible\",$con)'></td>
 							 <td ><input type='hidden' name='egresos[]' value='$row2[0]' >$row2[0]</td>
-							 <td ><input type='hidden' name='tipo[]' value='$row2[18]'>$row2[18]</td>
+							 <td ><input type='hidden' name='tipo[]' value='$row2[20]'>$row2[20]</td>
 							 <td ><input type='hidden' name='ordenes[]' value='$row2[2]'>$row2[2]</td>
 							 <td ><input type='hidden' name='terceros[]' value='$row2[11]'>$row2[11]</td>
 							 <td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
 							 <td ><input type='hidden' name='fechas[]' value='$row2[3]'>$row2[3]</td>
-							 <td ><input type='hidden' name='valoresb[]' value='".calculavalordevengado123($row2[0], $row2[18])."'>".number_format(calculavalordevengado123($row2[0], $row2[18]),2)."</td>
+							 <td ><input type='hidden' name='valoresb[]' value='".calculavalordevengado123($row2[0], $row2[20])."'>".number_format(calculavalordevengado123($row2[0], $row2[20]),2)."</td>
 							 <td ><input type='hidden' name='valores[]' value='$row2[6]'>".number_format($row2[6],2)."</td>
 							 <td ><input type='hidden' name='valoresiv[]' value='$valretiva'>".number_format($valretiva,2)."</td>
 							 <td ><input type='hidden' name='conceptos[]' value='EGRESO NOMINA $row2[8]'>".strtoupper("EGRESO NOMINA ".$row2[8])."</td>
