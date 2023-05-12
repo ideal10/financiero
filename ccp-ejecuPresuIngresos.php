@@ -73,10 +73,12 @@
 						<tr><?php menu_desplegable("ccpet");?></tr>
 						<tr>
 							<td colspan="3" class="cinta">
-								<img src="imagenes/add.png" v-on:click="location.href=''" class="mgbt" title="Nuevo">
-								<img src="imagenes/guarda.png" title="Guardar" v-on:click="" class="mgbt">
-								<img src="imagenes/busca.png" v-on:click="location.href=''" class="mgbt" title="Buscar">
+								<img src="imagenes/add2.png" v-on:click="location.href=''" class="mgbt1" title="Nuevo">
+								<img src="imagenes/guardad.png" title="Guardar" v-on:click="" class="mgbt1">
+								<img src="imagenes/buscad.png" v-on:click="location.href=''" class="mgbt1" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+								<img src="imagenes/iratras.png" v-on:click="location.href='ccp-ejecucionpresupuestal.php'" alt="Retroceder" class="mgbt">
+								<img src="imagenes/excel.png" title="Excel" class="mgbt" v-on:click="excel">
 							</td>
 						</tr>
 					</table>
@@ -138,13 +140,8 @@
                           
                         </table>
 
-						<table>
-							<tr>
-								<td class="titulos" colspan="20">.: Detalles informe</td>
-							</tr>
-						</table>
-						<div class='subpantalla' style='height:58vh; width:99.2%; margin-top:0px; '>
-                            <table>
+						<div class='subpantalla' style='height:62vh; width:99.2%; margin-top:0px; resize: vertical;'>
+                            <table class='tablamv'>
                                 <thead>
                                     <tr style="text-align:Center;">
 										<th class="titulosnew00" style="width:3%;">Vig. gasto</th>
@@ -152,6 +149,7 @@
                                         <th class="titulosnew00" style="width:5%;">Codigo</th>
                                         <th class="titulosnew00">Nombre</th>
 										<th class="titulosnew00" style="width:5%;">Fuente</th>
+										<th class="titulosnew00" style="width:8%;">Nombre Fuente</th>
 										<th class="titulosnew00" style="width:3%;">Medio Pago</th>
 										<th class="titulosnew00" style="width:3%;">CPC</th>
                                         <th class="titulosnew00" style="width:6%;">Presupuesto Inicial</th>
@@ -173,6 +171,7 @@
 										<td style="width:5%; text-align:left;">{{ det[3] }}</td>
 										<td style="text-align:left;">{{ det[4] }}</td>
 										<td style="width:5%; text-align:left;">{{ det[5] }}</td>
+										<td style="width:8%; text-align:left;">{{ det[18] }}</td>
 										<td style="width:3%; text-align:left;">{{ det[6] }}</td>
 										<td style="width:3%; text-align:left;">{{ det[7] }}</td>
 										<td style="width:6%; text-align:right;">{{ formatonumero(det[8]) }}</td>
@@ -185,6 +184,27 @@
 										<td style="width:6%; text-align:right;">{{ formatonumero(det[15]) }}</td>
 										<td style="width:6%; text-align:right;">{{ formatonumero(det[16]) }}</td>
 										<td style="width:6%; text-align:right;">{{ det[17] }}</td>
+
+										<input type='hidden' name='tipo[]' v-model="det[0]">
+										<input type='hidden' name='vigGasto[]' v-model="det[1]">
+										<input type='hidden' name='secPresupuestal[]' v-model="det[2]">
+										<input type='hidden' name='codigoCuenta[]' v-model="det[3]">
+										<input type='hidden' name='nombreCuenta[]' v-model="det[4]">
+										<input type='hidden' name='fuente[]' v-model="det[5]">
+										<input type='hidden' name='nombreFuente[]' v-model="det[18]">
+										<input type='hidden' name='medioPago[]' v-model="det[6]">
+										<input type='hidden' name='cpc[]' v-model="det[7]">
+										<input type='hidden' name='presuIni[]' v-model="det[8]">
+										<input type='hidden' name='adicion[]' v-model="det[9]">
+										<input type='hidden' name='reduccion[]' v-model="det[10]">
+										<input type='hidden' name='definitivo[]' v-model="det[11]">
+										<input type='hidden' name='superavit[]' v-model="det[12]">
+										<input type='hidden' name='reservas[]' v-model="det[13]">
+										<input type='hidden' name='recaudoConsulta[]' v-model="det[14]">
+										<input type='hidden' name='totalRecaudos[]' v-model="det[15]">
+										<input type='hidden' name='saldoRecaudar[]' v-model="det[16]">
+										<input type='hidden' name='enEjecucion[]' v-model="det[17]">
+
                                     </tr>
                                 </tbody>
                             </table>

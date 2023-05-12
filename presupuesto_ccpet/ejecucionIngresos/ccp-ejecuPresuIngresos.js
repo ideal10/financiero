@@ -18,6 +18,15 @@ var app = new Vue({
     mounted: function(){
 
         this.datosIniciales();
+
+        const vigencia = new Date().getFullYear();
+        const mes = new Date().getMonth() + 1; 
+        const day = new Date().getDate();
+
+        const mesActual = mes.toString().padStart(2, '0');
+
+        document.getElementById('fechaIni').value = '01'+'/'+'01'+'/'+vigencia;
+        document.getElementById('fechaFin').value = day+'/'+mesActual+'/'+vigencia;
     },
 
     methods: 
@@ -83,6 +92,19 @@ var app = new Vue({
             }
             else {
                 Swal.fire("Error", "Debes seleccionar fechas", "warning");
+            }
+        },
+
+        excel: function() {
+
+            if (this.detalles != '') {
+
+                document.form2.action="ccp-excelPresuIngresos.php";
+				document.form2.target="_BLANK";
+				document.form2.submit(); 
+            }
+            else {
+                Swal.fire("Faltan datos", "warning");
             }
         },
 

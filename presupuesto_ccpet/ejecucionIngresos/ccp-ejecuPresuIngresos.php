@@ -78,6 +78,16 @@
         return $arrayBase;
     }
 
+    function encontrarFuente($codigoFuente) {
+        $linkbd = conectar_v7();
+        $linkbd -> set_charset("utf8");
+
+        $sql = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$codigoFuente'";
+        $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+
+        return $row[0];
+    }
+
     if ($action == "datosIniciales") {
 
         $seccionPresupuestal = array();
@@ -258,26 +268,29 @@
                     $enEjecucion = 0;
                 }
 
-                array_push($datos, 'A');
-                array_push($datos, ""); //Vig. gasto
-                array_push($datos, ""); //Sec. presupuestal
-                array_push($datos, $rowCuentasIngresos[0]); //Codigo cuenta
-                array_push($datos, $rowCuentasIngresos[1]); //Nombre cuenta
-                array_push($datos, ""); //Fuente
-                array_push($datos, ""); //Medio de pago
-                array_push($datos, ""); //CPC
-                array_push($datos, $presuInicial); //Presupuesto Inicial
-                array_push($datos, $adiciones); //Adiciones
-                array_push($datos, $reducciones); //Reduccciones
-                array_push($datos, $definitivo); //definitivo 
-                array_push($datos, $superavit); //Superavit 
-                array_push($datos, $reservas); //Reservas
-                array_push($datos, $recaudosConsulta); //recaudos consulta
-                array_push($datos, $totalRecaudos); //total recaudos
-                array_push($datos, $saldoPorRecaudar); //saldo recaudar
-                array_push($datos, $enEjecucion); //en ejecucion
+                if ($definitivo > 0 || $totalRecaudos > 0) {
+                    
+                    array_push($datos, 'A');
+                    array_push($datos, ""); //Vig. gasto
+                    array_push($datos, ""); //Sec. presupuestal
+                    array_push($datos, $rowCuentasIngresos[0]); //Codigo cuenta
+                    array_push($datos, $rowCuentasIngresos[1]); //Nombre cuenta
+                    array_push($datos, ""); //Fuente
+                    array_push($datos, ""); //Medio de pago
+                    array_push($datos, ""); //CPC
+                    array_push($datos, $presuInicial); //Presupuesto Inicial
+                    array_push($datos, $adiciones); //Adiciones
+                    array_push($datos, $reducciones); //Reduccciones
+                    array_push($datos, $definitivo); //definitivo 
+                    array_push($datos, $superavit); //Superavit 
+                    array_push($datos, $reservas); //Reservas
+                    array_push($datos, $recaudosConsulta); //recaudos consulta
+                    array_push($datos, $totalRecaudos); //total recaudos
+                    array_push($datos, $saldoPorRecaudar); //saldo recaudar
+                    array_push($datos, $enEjecucion); //en ejecucion
 
-                array_push($detalles, $datos);
+                    array_push($detalles, $datos);
+                }
             }
             else if ($rowCuentasIngresos[2] == 'C') {
 
@@ -937,10 +950,16 @@
                     $datosBase[$i][17] = $enEjecucion; 
                 }                                    
 
+
+
                 //Salida
                 for ($i=0; $i < count($datosBase); $i++) { 
                     
-                    array_push($detalles, $datosBase[$i]);
+                    $datosBase[$i][18] = encontrarFuente($datosBase[$i][5]);
+
+                    if ($datosBase[$i][11] > 0 || $datosBase[$i][15] > 0) {
+                        array_push($detalles, $datosBase[$i]);
+                    }
                 }
             }
         }
