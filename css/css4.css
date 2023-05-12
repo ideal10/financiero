@@ -1004,7 +1004,7 @@
 .tablamv4 tbody {
 	display: block;
 	resize: vertical;
-	overflow-y: scroll;
+	overflow: scroll;
 }
 .tablamv4 th {
 	height: 30px;
@@ -1015,7 +1015,7 @@
 	word-break: break-all;
 }
 .tablamv4 tr {
-	display: table;
+	display: flex;
 	width: 100%;
 	box-sizing: border-box;
 }
