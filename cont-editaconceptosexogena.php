@@ -16,6 +16,8 @@
 	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="css/programas.js"></script>
+	<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+	<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
 	<script>;	
 		function guardar()
 		{
@@ -114,7 +116,7 @@
 			<a href="cont-buscaconceptosexogena.php" > <img src="imagenes/busca.png" class="mgbt" title="Buscar" /></a>
 			<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 			<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" class="mgbt" title="nueva ventana"></a>
-			<a href="cont-parametrosexogena.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+			<a href="cont-buscaconceptosexogena.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 		</td>
 	</tr>
 </table>
@@ -184,7 +186,7 @@ $vigusu=vigencia_usuarios($_SESSION['cedulausu']);
         <td  class="saludo1">:: Cuenta:
        </td>
         <td ><input type="text" id="cuentas" name="cuentas" size="8" onKeyPress="javascript:return solonumeros(event)" 
-		  onKeyUp="return tabular(event,this)" onBlur="buscactat(event)" value="<?php echo $_POST['cuentas']?>" onClick="document.getElementById('cuentas').focus();document.getElementById('cuentas').select();" placeholder='cuenta contable'><input type="hidden" value="0" name="bct"><a href="#" onClick="mypop=window.open('cuentasgral-ventana.php?vigencia=<?php echo $_SESSION['vigencia']?>&objeto=cuentas&nobjeto=ncuentas','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>  </td><td><input id="ncuentas" name="ncuentas" type="text" value="<?php echo $_POST['ncuentas']?>" size="70" readonly></td><td class="saludo1">Tipo:</td><td><select name="debcred">
+		  onKeyUp="return tabular(event,this)" onBlur="buscactat(event)" value="<?php echo $_POST['cuentas']?>" onClick="document.getElementById('cuentas').focus();document.getElementById('cuentas').select();" placeholder='cuenta contable'><input type="hidden" value="0" name="bct"><a href="#" onClick="mypop=window.open('cuentasgral-ventana.php?vigencia=<?php echo $_SESSION['vigencia']?>&objeto=cuentas&nobjeto=ncuentas','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/find02.png" style="width:20px;" align="absmiddle"/></a>  </td><td><input id="ncuentas" name="ncuentas" type="text" value="<?php echo $_POST['ncuentas']?>" size="70" readonly></td><td class="saludo1">Tipo:</td><td><select name="debcred">
 		   <option value="1" <?php if($_POST['debcred']=='1') echo "SELECTED"; ?>>Debito</option>
           <option value="2" <?php if($_POST['debcred']=='2') echo "SELECTED"; ?>>Credito</option>
             <option value="3" <?php if($_POST['debcred']=='3') echo "SELECTED"; ?>>Saldo</option>
@@ -284,18 +286,28 @@ for ($x=0;$x<$numctas;$x++)
   $sqlr="insert into contexogenaconce_det (codigo, cuenta, tipo,estado) values ('".$_POST['codigo']."','".$_POST['dcuentas'][$x]."','".$_POST['dtipos'][$x]."','S') ";
   if (!mysqli_query($linkbd,$sqlr))
 	{
-	 echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
-	// $e = mysql_error($respquery);
-	 echo "Ocurri� el siguiente problema:<br>";
-  	 //echo htmlentities($e['message']);
-  	 echo "<pre>".mysqli_error($linkbd);
-     //echo htmlentities($e['sqltext']);
-     //printf("\n%".($e['offset']+1)."s", "^");
-     echo "</pre></center></td></tr></table>";
+		echo "
+			<script>
+				Swal.fire({
+					icon: 'error',
+					title: 'Error en guardado de detalle'
+				})
+			</script>
+		";
 	}
 else
  {
-  echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Almacenado el Concepto ".$_POST['dcuentacerrar'][$x]."  ".$_POST['dcuentacierre'][$x]." ".$_POST['dcuentatras'][$x]." <img src='imagenes/confirm.png'></center></td></tr></table>";
+	echo "
+	<script>
+		Swal.fire({
+			icon: 'success',
+			title: 'Guardado exitoso!',
+			}).then((result) => {
+			if (result.value) {
+				document.location.href = 'cont-conceptosexogena.php';
+			} 
+		})
+	</script>";
  } 
  }
  ?>
@@ -304,14 +316,14 @@ else
   }
   else
   {
-	   echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: $sqlr<br><font color=red><b></b></font></p>";
-	// $e = mysql_error($respquery);
-	 echo "Ocurri� el siguiente problema:<br>";
-  	 //echo htmlentities($e['message']);
-  	 echo "<pre>".mysqli_error($linkbd);
-     //echo htmlentities($e['sqltext']);
-     //printf("\n%".($e['offset']+1)."s", "^");
-     echo "</pre></center></td></tr></table>";
+		echo "
+		<script>
+			Swal.fire({
+				icon: 'error',
+				title: 'Error en guardado de detalle'
+			})
+		</script>
+	";
   }
 }
 ?>
