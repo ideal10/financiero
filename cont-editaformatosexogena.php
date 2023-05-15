@@ -130,7 +130,7 @@ function validar(){document.form2.submit();}
 			<a href="cont-buscaformatosexogena.php" > <img src="imagenes/busca.png" class="mgbt title="Buscar" /></a>
 			<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 			<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="nueva ventana"></a>
-			<a href="cont-parametrosexogena.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+			<a href="cont-buscaformatosexogena.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 		</td>
 	</tr>
 </table>
