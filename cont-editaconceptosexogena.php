@@ -187,9 +187,10 @@ $vigusu=vigencia_usuarios($_SESSION['cedulausu']);
        </td>
         <td ><input type="text" id="cuentas" name="cuentas" size="8" onKeyPress="javascript:return solonumeros(event)" 
 		  onKeyUp="return tabular(event,this)" onBlur="buscactat(event)" value="<?php echo $_POST['cuentas']?>" onClick="document.getElementById('cuentas').focus();document.getElementById('cuentas').select();" placeholder='cuenta contable'><input type="hidden" value="0" name="bct"><a href="#" onClick="mypop=window.open('cuentasgral-ventana.php?vigencia=<?php echo $_SESSION['vigencia']?>&objeto=cuentas&nobjeto=ncuentas','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/find02.png" style="width:20px;" align="absmiddle"/></a>  </td><td><input id="ncuentas" name="ncuentas" type="text" value="<?php echo $_POST['ncuentas']?>" size="70" readonly></td><td class="saludo1">Tipo:</td><td><select name="debcred">
-		   <option value="1" <?php if($_POST['debcred']=='1') echo "SELECTED"; ?>>Debito</option>
-          <option value="2" <?php if($_POST['debcred']=='2') echo "SELECTED"; ?>>Credito</option>
+		  	<option value="1" <?php if($_POST['debcred']=='1') echo "SELECTED"; ?>>Debito</option>
+          	<option value="2" <?php if($_POST['debcred']=='2') echo "SELECTED"; ?>>Credito</option>
             <option value="3" <?php if($_POST['debcred']=='3') echo "SELECTED"; ?>>Saldo</option>
+			<option value="3" <?php if($_POST['debcred']=='4') echo "SELECTED"; ?>>Deb/Cred</option>
 		  </select></td><td> <input type="button" name="agrega" value="  Agregar  " onClick="agregardetalle()" ><input type="hidden" value="0" name="agregadet"><input name="oculto" type="hidden" id="oculto" value="1" ></td>
         </tr>   
         </table>

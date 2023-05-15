@@ -196,6 +196,7 @@
                             <option value="1" <?php if($_POST['debcred']=='1') echo "SELECTED"; ?>>Debito</option>
                             <option value="2" <?php if($_POST['debcred']=='2') echo "SELECTED"; ?>>Credito</option>
                             <option value="3" <?php if($_POST['debcred']=='3') echo "SELECTED"; ?>>Saldo</option>
+							<option value="3" <?php if($_POST['debcred']=='4') echo "SELECTED"; ?>>Deb/Cred</option>
                         </select>
                     </td>
                     <td><input type="button" name="agrega" value="  Agregar  " onClick="agregardetalle()" /><input type="hidden" value="0" name="agregadet"/><input name="oculto" type="hidden" id="oculto" value="1" /></td>
