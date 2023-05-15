@@ -1,12 +1,15 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
-	require"comun.inc";
-	require"funciones.inc";
+	header("Content-Type: text/html;charset=utf8");
+
+	require "comun.inc";
+	require "funciones.inc";
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	date_default_timezone_set("America/Bogota");
+    date_default_timezone_set("America/Bogota");
 	$scroll=$_GET['scrtop'];
 	$totreg=$_GET['totreg'];
 	$idcta=$_GET['idcta'];
@@ -14,11 +17,13 @@
 	$filtro="'".$_GET['filtro']."'";
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9" />
-		<title>:: SPID - Contabilidad</title>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
@@ -113,14 +118,13 @@
 				location.href="cont-generareportebuscar.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<?php
-			$numpag=$_GET[numpag];
-			$limreg=$_GET[limreg];
+			$numpag=$_GET['numpag'];
+			$limreg=$_GET['limreg'];
 			$scrtop=26*$totreg;
 		?>
 		<table>
@@ -140,13 +144,13 @@
 			if ($_GET['idr']!="")
 			{
 				$sqlr="SELECT idnum FROM contexoformatos WHERE codigo='".$_GET['idr']."'";
-				$res=mysql_query($sqlr,$linkbd);
-				$r=mysql_fetch_row($res);
+				$res=mysqli_query($linkbd, $sqlr);
+				$r=mysqli_fetch_row($res);
 				echo "<script>document.getElementById('codrec').value=$r;</script>";
 			}
 			$sqlr="SELECT MIN(idnum), MAX(idnum) FROM contexoformatos ORDER BY idnum";
-			$res=mysql_query($sqlr,$linkbd);
-			$r=mysql_fetch_row($res);
+			$res=mysqli_query($linkbd, $sqlr);
+			$r=mysqli_fetch_row($res);
 			$_POST['minimo']=$r[0];
 			$_POST['maximo']=$r[1];
 			if($_POST['oculto']=="")
@@ -163,8 +167,8 @@
                 {
                     $sqlr="SELECT * FROM contexoformatos ORDER BY idnum DESC";
                 }
-				$res=mysql_query($sqlr,$linkbd);
-				$row=mysql_fetch_row($res);
+				$res=mysqli_query($linkbd, $sqlr);
+				$row=mysqli_fetch_row($res);
 				$_POST['idnum']=$row[0];
 				$_POST['codigo']=$row[1];
 				$_POST['nombre']=$row[2];
@@ -174,16 +178,16 @@
 					$cont=0;
 					unset($_POST['dcodigo']);
 					unset($_POST['dncuentas']);
-					$resp = mysql_query($sqlr,$linkbd);
-					while ($row =mysql_fetch_row($resp))
+					$resp = mysqli_query($linkbd, $sqlr);
+					while ($row =mysqli_fetch_row($resp))
 					{
 						$_POST['dcodigo'][$cont]=$row[2];
 						$_POST['dncuentas'][$cont]=$row[3];
 						$cont=$cont+1;
 					}
 					$sqlr="SELECT * FROM contexoformatos WHERE idnum='".$_POST['idnum']."'";
-					$resp = mysql_query($sqlr,$linkbd);
-					while ($row =mysql_fetch_row($resp))
+					$resp = mysqli_query($linkbd, $sqlr);
+					while ($row =mysqli_fetch_row($resp))
 					{
 						$_POST['codigo']=$row[1];
 						$_POST['nombre']=$row[2];
@@ -213,9 +217,9 @@
 			
 			<?php
 				//**** busca cuenta
-				if($_POST[bcp]!='')
+				if($_POST['bcp']!='')
 				{
-					$nresul=buscacuentapres($_POST[cuentap],2);
+					$nresul=buscacuentapres($_POST['cuentap'],2);
 					if($nresul!='')
 					{
 						echo"
@@ -243,8 +247,8 @@
 
                         <?php
                         $sqlr = "SELECT nombre FROM contexoformatos_det WHERE idnum='".$_POST['idnum']."'";
-                        $resp = mysql_query($sqlr,$linkbd);
-                        while ($row =mysql_fetch_row($resp))
+                        $resp = mysqli_query($linkbd, $sqlr);
+                        while ($row =mysqli_fetch_row($resp))
                         {
                             echo "<td class='titulos2' style='width:10%;'>$row[0]</td>";
                         }
@@ -255,19 +259,19 @@
 					<?php
 						$iter='saludo1a';
 						$iter2='saludo2';
-						$_POST[fecha]='2019-01-01';
-						$_POST[fecha2]='2019-12-31';
-						if($_POST[consolidado]=='1'){$critcons=" ";}
+						$_POST['fecha']='2019-01-01';
+						$_POST['fecha2']='2019-12-31';
+						if($_POST['consolidado']=='1'){$critcons=" ";}
 						else {$critcons=" and comprobante_det.tipo_comp <> 19 ";}
 
 						$sqlrCuentas = "SELECT cuenta,tipo,concepto,columna FROM contexoconceptos_det WHERE idnum='".$_POST['idnum']."'";
-						$respCuentas = mysql_query($sqlrCuentas,$linkbd);
-						while ($rowCuentas =mysql_fetch_row($respCuentas))
+						$respCuentas = mysqli_query($linkbd, $sqlrCuentas);
+						while ($rowCuentas =mysqli_fetch_row($respCuentas))
 						{
-							$sqlr="select distinct comprobante_det.tercero, sum(comprobante_det.valdebito), sum(comprobante_det.valcredito), comprobante_cab.fecha  from comprobante_cab,comprobante_det where comprobante_det.cuenta = '".$rowCuentas[0]."' and  comprobante_cab.fecha between 	'".$_POST[fecha]."' and '".$_POST[fecha2]."' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and  comprobante_det.numerotipo=comprobante_cab.numerotipo  and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7' ".$critcons." AND comprobante_det.centrocosto like '%$_POST[cc]%' group by comprobante_det.cuenta, comprobante_det.tercero order by comprobante_det.cuenta, comprobante_cab.fecha, comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
-							$res=mysql_query($sqlr,$linkbd);
+							$sqlr="select distinct comprobante_det.tercero, sum(comprobante_det.valdebito), sum(comprobante_det.valcredito), comprobante_cab.fecha  from comprobante_cab,comprobante_det where comprobante_det.cuenta = '".$rowCuentas[0]."' and  comprobante_cab.fecha between 	'".$_POST['fecha']."' and '".$_POST['fecha2']."' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and  comprobante_det.numerotipo=comprobante_cab.numerotipo  and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7' ".$critcons." AND comprobante_det.centrocosto like '%$_POST[cc]%' group by comprobante_det.cuenta, comprobante_det.tercero order by comprobante_det.cuenta, comprobante_cab.fecha, comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
+							$res=mysqli_query($linkbd, $sqlr);
 							$cuentainicial='';
-							while($row=mysql_fetch_row($res))
+							while($row=mysqli_fetch_row($res))
 							{
 								$saldo = 0;
 								if($rowCuentas[1] == 'SALDO FINAL')
@@ -286,8 +290,8 @@
 
 								$nombreTercero = buscatercero($row[0]);
 								$sqlrConcepto = "SELECT concepto FROM contexoconceptosdian_det WHERE iddet='".$rowCuentas[2]."'";
-								$respConcepto = mysql_query($sqlrConcepto,$linkbd);
-								$rowConcepto =mysql_fetch_row($respConcepto);
+								$respConcepto = mysqli_query($linkbd, $sqlrConcepto);
+								$rowConcepto =mysqli_fetch_row($respConcepto);
 
 								echo "
 								<tr class='$iter'>
@@ -298,8 +302,8 @@
 									<td ><input type='hidden' name='fechas[]' value='".$row[3]."'>".$row[3]."</td>";
 
 									$sqlrColumna = "SELECT concepto FROM contexoformatos_det WHERE idnum='".$_POST['idnum']."'";
-									$respColumna = mysql_query($sqlrColumna,$linkbd);
-									while ($rowColumna =mysql_fetch_row($respColumna))
+									$respColumna = mysqli_query($linkbd, $sqlrColumna);
+									while ($rowColumna =mysqli_fetch_row($respColumna))
 									{
 										if($rowColumna[0] == $rowCuentas[3])
 										{
