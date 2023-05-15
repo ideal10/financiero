@@ -22,6 +22,8 @@
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
 		<script>
 			function guardar()
 			{
@@ -199,7 +201,7 @@
                     <td><input type="button" name="agrega" value="  Agregar  " onClick="agregardetalle()" /><input type="hidden" value="0" name="agregadet"/><input name="oculto" type="hidden" id="oculto" value="1" /></td>
                 </tr>   
 			</table>
-        	<div class="subpantalla" style="height:59.5%; width:99.6%; overflow-x:hidden;">
+        	<div class="subpantalla" style="height:57.5%; width:99.6%; overflow-x:hidden;">
         		<table class="inicio">
         			<tr><td class="titulos" colspan="4">Detalle Cuentas Concepto</td></tr>
         			<tr>
@@ -265,29 +267,39 @@
 			$oculto=$_POST['oculto'];
 			if($_POST['oculto']=="2")
 			{
-				echo "<div class='subpantallac'>";
 				$sqlr="insert into contexogenaconce_cab (codigo, nombre, estado) values ('".$_POST['codigo']."','".$_POST['nombre']."','S')";
-				if (mysqli_query($linkbd, $sqlr))
+				mysqli_query($linkbd, $sqlr);
+				
+				$numctas=count($_POST['dcuentas']);
+				for ($x=0;$x<$numctas;$x++)
 				{
-					$numctas=count($_POST['dcuentas']);
-					for ($x=0;$x<$numctas;$x++)
- 					{
-  						$sqlr="insert into contexogenaconce_det (codigo, cuenta, tipo,estado) values ('".$_POST['codigo']."','".$_POST['dcuentas'][$x]."','".$_POST['dtipos'][$x]."','S') ";
-  						if (!mysqli_query($linkbd, $sqlr))
-						{
-	 						echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>Ocurri� el siguiente problema:<br><pre>".mysqli_error($linkbd)."</pre></center></td></tr></table>";
-						}
-						else
- 						{
-  							echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Almacenado el Concepto ".$_POST['dcuentacerrar'][$x]."  ".$_POST['dcuentacierre'][$x]." ".$_POST['dcuentatras'][$x]." <img src='imagenes/confirm.png'></center></td></tr></table>";
-						} 
- 					}
-					echo "</div>";
- 				}
-  				else
-  				{
-	   				echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b></b></font></p>Ocurri� el siguiente problema:<br><pre>".mysqli_error($linkbd)."</pre></center></td></tr></table>";
-  				}
+					$sqlr="INSERT INTO contexogenaconce_det (codigo, cuenta, tipo,estado) values ('".$_POST['codigo']."','".$_POST['dcuentas'][$x]."','".$_POST['dtipos'][$x]."','S') ";
+					if (!mysqli_query($linkbd, $sqlr))
+					{
+						echo "
+								<script>
+									Swal.fire({
+										icon: 'error',
+										title: 'Error en guardado de detalle'
+									})
+								</script>
+							";
+					}
+					else
+					{
+						echo "
+								<script>
+									Swal.fire({
+										icon: 'success',
+										title: 'Guardado exitoso!',
+										}).then((result) => {
+										if (result.value) {
+											document.location.href = 'cont-conceptosexogena.php';
+										} 
+									})
+								</script>";
+					} 
+				}
 			}
 		?>
 	</body>

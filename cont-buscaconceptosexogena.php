@@ -77,13 +77,13 @@
 				<tr><?php menu_desplegable("cont");?></tr>
 				<tr>
 					<td colspan="3" class="cinta">
-						<a href="cont-creaAdquisicion.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+						<a href="cont-conceptosexogena.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
 						<a class="mgbt"><img src="imagenes/guardad.png"/></a>
 						<a class="mgbt"><img src="imagenes/buscad.png"/></a>
 						<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
 						<a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a> 
 						<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
-						<a href="cont-menuFuncionamiento.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+						<a href="cont-parametrosexogena.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 					</td>
 				</tr>
 			</table>	
