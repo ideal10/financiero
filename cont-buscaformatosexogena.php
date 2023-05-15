@@ -145,37 +145,32 @@
 			?>
 			<table  class="inicio" align="center" >
 				<tr >
-					<td class="titulos" colspan="4">:: Buscar Formatos Exogena </td>
+					<td class="titulos" colspan="5">:: Buscar Formatos Exogena </td>
 					<td width="11%" class="cerrar" ><a href="cont-principal.php">Cerrar</a></td>
 				</tr>
       			<tr>
-					<td width="6%" class="saludo1">Nombre:</td>
+					<td width="6%" class="saludo1">Nombre o codigo:</td>
 					<td width="49%"><input name="nombre" type="text" value="" size="40">
         			</td>
-					<td width="13%" class="saludo1">Codigo Formato:        </td>
-					<td width="21%"><input name="documento" type="text" id="documento" value="" size="2" maxlength="2">
           			<input name="oculto" type="hidden" value="1"></td>
+					<td>
+						<input type="submit" value='Buscar'>
+					</td>
        			</tr>                       
     		</table>  
      		<input type="hidden" name="oculto2" id="oculto2" value="<?php echo $_POST['oculto2'];?>">
     		<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado'];?>">
     		<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>">
     		<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado'];?>"> 
-    		<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">
+    		<div class="subpantalla" style="height:66.5%; width:99.6%; overflow-x:hidden;">
       		<?php
 			$oculto=$_POST['oculto'];
-			if($_POST['oculto'])
-			{
+			
 				$crit1=" ";
 				$crit2=" ";
-				if ($_POST['nombre']!=""){$crit1=" WHERE (contexogenaforma_cab.nombre like '%".$_POST['nombre']."%') ";}
-				if ($_POST['documento']!="")
-				{
-					if ($_POST['nombre']!=""){$crit2=" and contexogenaforma_cab.codigo like '%$_POST[documento]%' ";}
-					else {$crit2=" WHERE contexogenaforma_cab.codigo like '%$_POST[documento]%' ";}
-				}
+				if ($_POST['nombre']!=""){$crit1=" WHERE concat_ws('', codigo, nombre) LIKE '%$_POST[nombre]%' ";}
 
-				$sqlr="select * from contexogenaforma_cab ".$crit1.$crit2." order by contexogenaforma_cab.codigo";
+				$sqlr="select * from contexogenaforma_cab $crit1 order by contexogenaforma_cab.codigo";
 
 				$resp = mysqli_query($linkbd, $sqlr);
 				$ntr = mysqli_num_rows($resp);
@@ -205,7 +200,7 @@
 					$iter2=$aux;
  				}
  				echo"</table>";
-			}
+			
 			?>
 		</div>
 	</form>
