@@ -91,6 +91,8 @@
 
     if ($action == "datosIniciales") {
 
+        $maxVersion = ultimaVersionIngresosCCPET();
+
         $seccionPresupuestal = array();
 
         $sqlr = "SELECT id_seccion_presupuestal, nombre FROM pptoseccion_presupuestal WHERE estado='S' ";
@@ -108,9 +110,35 @@
 
             array_push($vigenciaGasto, $row);
         }
+        
+        $cuentas = array();
 
+        $sqlCuentasIngresos = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1 AND version='$maxVersion' ORDER BY id ASC";
+        $resCuentasIngresos = mysqli_query($linkbd, $sqlCuentasIngresos);
+        while ($rowCuentasIngresos = mysqli_fetch_row($resCuentasIngresos)) {
+            
+            array_push($cuentas, $rowCuentasIngresos);
+        }
+
+        $out['cuentas'] = $cuentas;
         $out['secPresupuestal'] = $seccionPresupuestal;
         $out['vigGasto'] = $vigenciaGasto;
+    }
+
+    if ($action == 'filtrarCuenta') {
+
+        $busqueda = $_POST['keywordCuenta'];
+
+        $cuentas = array();
+
+        $sqlCuentasIngresos = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1 AND version='$maxVersion' AND concat_ws('', codigo, nombre) LIKE '$busqueda%' ORDER BY id ASC";
+        $resCuentasIngresos = mysqli_query($linkbd, $sqlCuentasIngresos);
+        while ($rowCuentasIngresos = mysqli_fetch_row($resCuentasIngresos)) {
+            
+            array_push($cuentas, $rowCuentasIngresos);
+        }
+
+        $out['cuentas'] = $cuentas;
     }
 
     if ($action == "datosFormulario") {
@@ -131,6 +159,8 @@
         $secPresu = "";
         $medioPago = "";
         $vigGasto = "";
+        $cuentaIni = "";
+        $cuentaFin = "";
 
         if ($_GET['secPresu'] == '') {
             $secPresu = "%";
@@ -153,9 +183,17 @@
             $vigGasto = $_GET['vigGasto'];
         }
 
+        $cuentaIni = $_GET['cuentaIni'];
+        $cuentaFin = $_GET['cuentaFin'];
+        $filtro = "";
+
+        if ($cuentaIni != "" && $cuentaFin != "") {
+            $filtro = "AND codigo BETWEEN '$cuentaIni' AND '$cuentaFin'";
+        }
+
         $sqlPresupuestoInicial = "SELECT ";
 
-        $sqlCuentasIngresos = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1 AND version='$maxVersion' ORDER BY id ASC";
+        $sqlCuentasIngresos = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1 AND version='$maxVersion' $filtro ORDER BY id ASC";
         $resCuentasIngresos = mysqli_query($linkbd, $sqlCuentasIngresos);
         while ($rowCuentasIngresos = mysqli_fetch_row($resCuentasIngresos)) {
             

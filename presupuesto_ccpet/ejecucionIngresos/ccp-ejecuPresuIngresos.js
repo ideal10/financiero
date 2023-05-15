@@ -11,6 +11,12 @@ var app = new Vue({
         secPresu: '',
         vigGasto: '',
         medioPago: '',
+        showCuentas: false,
+        cuentas: [],
+        searchCuenta: {keywordCuenta: ''},
+        opc: '',
+        cuentaIni: '',
+        cuentaFin: '',
 
         detalles: [],
     },
@@ -59,6 +65,7 @@ var app = new Vue({
                 
                 app.seccionPresupuestal = response.data.secPresupuestal;
                 app.vigenciaGasto = response.data.vigGasto;
+                app.cuentas = response.data.cuentas;
             }).catch((error) => {
                 this.error = true;
                 console.log(error)
@@ -66,6 +73,36 @@ var app = new Vue({
                 this.loading = false;
                 
             });
+        },
+
+        despliegaModalCuenta: async function(opc) {
+
+            this.opc = opc;
+            this.showCuentas = true;
+        },
+
+        searchMonitorCuenta: async function() {
+
+            var keywordCuenta = app.toFormData(this.searchCuenta);
+            
+            await axios.post('presupuesto_ccpet/ejecucionIngresos/ccp-ejecuPresuIngresos.php?action=filtrarCuenta', keywordCuenta)
+            .then((response) => {
+                
+                app.cuentas = response.data.cuentas;
+            });
+        },
+
+        seleccionaCuenta: async function(datos) {
+
+            if (this.opc == '1') {
+                this.cuentaIni = datos;
+            }
+            else if (this.opc == '2') {
+                this.cuentaFin = datos;
+            }
+
+            this.searchCuenta = '';
+            this.showCuentas = false;
         },
 
         traeDatosFormulario: async function() {
@@ -77,10 +114,10 @@ var app = new Vue({
                 
                 this.loading = true;
 
-                await axios.post('presupuesto_ccpet/ejecucionIngresos/ccp-ejecuPresuIngresos.php?action=datosFormulario&fechaIni='+fechaIni+'&fechaFin='+fechaFin+'&secPresu='+this.secPresu+'&medioPago='+this.medioPago+'&vigGasto='+this.vigGasto)
+                await axios.post('presupuesto_ccpet/ejecucionIngresos/ccp-ejecuPresuIngresos.php?action=datosFormulario&fechaIni='+fechaIni+'&fechaFin='+fechaFin+'&secPresu='+this.secPresu+'&medioPago='+this.medioPago+'&vigGasto='+this.vigGasto+'&cuentaIni='+this.cuentaIni+'&cuentaFin='+this.cuentaFin)
                 .then((response) => {
                     
-                    // console.log(response.data);
+                    //console.log(response.data);
                     app.detalles = response.data.detalles;
                 }).catch((error) => {
                     this.error = true;

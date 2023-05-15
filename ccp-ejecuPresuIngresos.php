@@ -86,14 +86,14 @@
 
 				<article>
                     <div>
-                        <table class="inicio grande">
+                        <table class="inicio">
                             <tr>
-                                <td class="titulos" colspan="10">.: Ejecución presupuestal de ingresos</td>
+                                <td class="titulos" colspan="12">.: Ejecución presupuestal de ingresos</td>
                             	<td class="cerrar" style="width:4%" onClick="location.href='ccp-principal.php'">Cerrar</td>
                             </tr>
 
                             <tr>
-                                <td style="width: 3cm;">Sección presupuestal:</td>
+                                <td>Sección presupuestal:</td>
                                 <td style="width: 10%;">
                                     <select v-model="secPresu">
                                         <option value="">Todas</option>
@@ -103,7 +103,7 @@
                                     </select>
                                 </td>
 
-                                <td style="width:3cm;">Medio de pago:</td>
+                                <td>Medio de pago:</td>
                                 <td style="width: 10%;">
                                     <select v-model="medioPago" style="width:98%;">
                                         <option value="">Todos</option>
@@ -112,8 +112,8 @@
                                     </select>
                                 </td>
 
-                                <td style="width: 3cm;">Vigencia del gasto:</td>
-                                <td>
+                                <td>Vig del gasto:</td>
+                                <td style="width: 10%;">
                                     <select v-model="vigGasto">
                                         <option value="">Todas</option>
                                         <option v-for="vg in vigenciaGasto" v-bind:value="vg[0]">
@@ -121,6 +121,16 @@
                                         </option>
                                     </select>
                                 </td>
+
+								<td>Cuenta inicial: </td>
+								<td style="width:10%;">
+									<input type="text" v-model="cuentaIni" v-on:dblclick="despliegaModalCuenta('1')" class="colordobleclik" readonly>
+								</td>
+
+								<td>Cuenta final: </td>
+								<td style="width:10%;">
+									<input type="text" v-model="cuentaFin" v-on:dblclick="despliegaModalCuenta('2')" class="colordobleclik">
+								</td>
                             </tr>
 
                             <tr>
@@ -128,19 +138,18 @@
                                 <td style="width:10%;">
                                     <input type="text" name="fechaIni"  value="<?php echo $_POST['fechaIni']?>" onKeyUp="return tabular(event,this)" id="fechaIni" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaIni');" class="colordobleclik" autocomplete="off" onChange="" readonly>
                                 </td>
+
                                 <td style="width:3cm;">Fecha Final:</td>
                                 <td style="width:10%;">
                                     <input type="text" name="fechaFin" value="<?php echo $_POST['fechaFin']?>" onKeyUp="return tabular(event,this)" id="fechaFin" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaFin');" class="colordobleclik" autocomplete="off" onChange="" readonly>
                                 </td>
-                                <td colspan="2" style="padding-bottom:0px">
-                                    <em class="botonflechaverde" v-on:click="traeDatosFormulario">Generar</em>
-                                </td>
+								<td>
+                            		<button type="button" class="botonflechaverde" v-on:click="traeDatosFormulario">Generar</button>
+                        		</td>
                             </tr>
-
-                          
                         </table>
 
-						<div class='subpantalla' style='height:62vh; width:99.2%; margin-top:0px; overflow-x:hidden; resize: vertical;'>
+						<div class='subpantalla' style='height:60vh; width:99.2%; margin-top:0px; overflow:hidden; resize: vertical;'>
                             <table class='tablamv'>
                                 <thead>
                                     <tr style="text-align:Center;">
@@ -210,6 +219,48 @@
                             </table>
                         </div>
                     </div>
+
+					<div v-show="showCuentas">
+						<transition name="modal">
+							<div class="modal-mask">
+								<div class="modal-wrapper">
+									<div class="modal-container">
+										<table class="inicio ancho">
+											<tr>
+												<td class="titulos" colspan="2" >Cuentas de ingresos presupuestal</td>
+												<td class="cerrar" style="width:7%" @click="showCuentas = false">Cerrar</td>
+											</tr>
+											<tr>
+												<td class="tamano01" style="width:3cm">Cuenta:</td>
+												<td>
+													<input type="text" v-model="searchCuenta.keywordCuenta" v-on:keyup="searchMonitorCuenta" placeholder="Buscar por nombre o código de cuenta de ingresos" style="width:100%" />
+												</td>
+											</tr>
+										</table>
+										<table class='tablamv'>
+											<thead>
+												<tr style="text-align:center;">
+													<th class="titulosnew02">Resultados Busqueda</th>
+												</tr>
+												<tr style="text-align:center;">
+													<th class="titulosnew00" style="width: 20%;">Código cuenta</th>
+													<th class="titulosnew00">Nombre</th>
+													<th class="titulosnew00" style="width: 10%;">Tipo</th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr v-for="(cuenta,index) in cuentas" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" v-on:click="seleccionaCuenta(cuenta[0])">
+													<td style="width:20%; text-align:left;"> {{ cuenta[0] }} </td>
+													<td style="text-align:left;"> {{ cuenta[1] }} </td>
+													<td style="width:10%; text-align:center;"> {{ cuenta[2] }} </td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</transition>
+					</div>
 
 					<div id="cargando" v-if="loading" class="loading">
 						<span>Cargando...</span>
