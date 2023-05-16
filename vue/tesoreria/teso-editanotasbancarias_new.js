@@ -207,7 +207,7 @@ var app = new Vue({
 				icon: 'question',
 				title: '¿Esta seguro de eliminar esta nota?',
 				showDenyButton: true,
-				confirmButtonText: 'Guardar',
+				confirmButtonText: 'Eliminar',
 				confirmButtonColor: '#01CC42',
 				denyButtonText: 'Cancelar',
 				denyButtonColor: '#FF121A',
@@ -280,7 +280,7 @@ var app = new Vue({
 			}
 		},
 		activaGuardar: function(){
-			let idnota =this.numeroNota;
+			let idnota = this.numeroNota;
 			let fecha = document.getElementById('fc_1198971545').value;
 			let concepto = this.concepto;
 			let tipomov = this.tipoMovimiento;
