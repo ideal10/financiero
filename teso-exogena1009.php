@@ -362,7 +362,7 @@
                         $respret=mysqli_query($linkbd, $sqlr);
                         $rowret =mysqli_fetch_row($respret);
                         $valretiva=0;
-                        if($rowret[0] !== '')
+                        if($rowret[0] == '')
                         {
                             echo "
                             <tr class='$iter'>
