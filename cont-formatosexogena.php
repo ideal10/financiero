@@ -96,6 +96,44 @@
  				}
 			}
 
+			function agregardetalleFija()
+			{
+				//alert('valor'+valordeb);
+				let columnas = document.getElementsByName('dColumnaFija[]').values;
+				let columnaSel = document.form2.columnaFija.value;
+				//console.log(columnas[2].value);
+				//console.log(columnas[0].value);
+				let exists = true;
+				console.log(columnas.length,'hhh', columnas);
+				if(columnas.length > 0){
+					for(let i = 0; i <= columnas.length; i++){
+						console.log(columnas[i].value);
+						console.log(columnaSel);
+						if(columnas[i].value == columnaSel){
+							exists = false;
+							console.log('hola');
+						}
+					}
+				}
+
+				if(exists){
+					if(document.form2.columnaFija.value!="")
+					{
+						document.form2.agregadetFija.value=1;
+						//document.form2.submit();
+					}
+					else 
+					{
+						alert("Falta informacion para poder Agregar");
+					}
+				}
+				else 
+				{
+					alert("Ya existe esta columna fija agregada.");
+				}
+				
+			}
+
 			function agregardetalle2()
 			{
 				//alert('valor'+valordeb);
@@ -243,7 +281,106 @@
  
   						<div class="tab">
 							<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?> >
-							<label for="tab-2">Formatos Ex&oacute;gena - Campos</label>
+							<label for="tab-2">Columnas fijas</label>
+	   						<div class="content">
+      							<table class="inicio">  
+									<tr >
+										<td class="titulos" colspan="6">:: Agregar Columnas Fijas Formato </td><td  class="cerrar" ><a href="cont-principal.php">Cerrar</a></td>
+									</tr>  
+        							<tr>
+        								<td  class="saludo1">:: Nombre Columna fija:
+       									</td>
+        								<td>
+											<select name="columnaFija" onKeyUp="return tabular(event,this)" style="width:80%;">
+												<option value="" <?php if($_POST['columnaFija']=='') echo "SELECTED"; ?>>Seleccione...</option>
+												<?php
+												$sqlr="select *from contexocolumnasfijas where estado='S' ORDER BY id ASC";
+												$res = mysqli_query($linkbd, $sqlr);
+												while ($row = mysqli_fetch_row($res)) 
+												{
+													echo "<option value=$row[0] ";
+													$i=$row[0];
+						
+													if($i==$_POST['columnaFija'])
+													{
+														echo "SELECTED";
+														$_POST['nColumnaFija']=$row[1];
+													}
+													echo ">".strtoupper($row[0]." - ".$row[1])."</option>";	 	 
+												}	 	
+												?>
+											</select>
+											<input type="hidden" id="nColumnaFija" name="nColumnaFija" value="<?php echo $_POST['nColumnaFija'] ?>">
+										</td>
+										<td> 
+											<input type="button" name="agrega" value="  Agregar  " onClick="agregardetalleFija()" >
+											<input type="hidden" value="0" name="agregadetFija">
+											<input name="oculto" type="hidden" id="oculto" value="1" >
+										</td>
+        							</tr>   
+        						</table>
+        						<table class="inicio">
+									<tr>
+										<td class="titulos" colspan="4">Detalle Columnas Fijas</td>
+									</tr>
+									<tr>
+										<td class="titulos2">No</td>
+										<td class="titulos2">Nombre Columna</td>
+										<td class="titulos2">
+											<center>
+												<img src="imagenes/del.png">
+												<input type='hidden' name='eliminaFija' id='eliminaFija'>
+											</center>
+										</td>
+									</tr>   
+									<?php
+									
+			 
+									if ($_POST['eliminaFija']!='')
+									{
+										$posi=$_POST['eliminaFija'];		 
+										unset($_POST['dColumnaFija'][$posi]);			 
+										unset($_POST['dnColumnaFija'][$posi]);			 
+		 							}
+									if ($_POST['agregadetFija']=='1')
+									{
+										$_POST['dColumnaFija'][]=$_POST['columnaFija'];
+										$_POST['dnColumnaFija'][]=$_POST['nColumnaFija'];
+										$_POST['agregadetFija']=0;
+		 							}
+									$numctas=count($_POST['dnColumnaFija']);
+									//echo "numero ".$numctas;
+									$co="saludo1";
+									$co2="saludo2";
+									for ($x=0;$x<$numctas;$x++)
+		 							{
+										echo "<tr class='$co'>
+												<td>
+													<input type='hidden' name='dColumnaFija[]' value='".$_POST['dColumnaFija'][$x]."'>".$_POST['dColumnaFija'][$x]."
+												</td>
+												<td>
+													<input type='hidden' name='dnColumnaFija[]' value='".$_POST['dnColumnaFija'][$x]."'> ".strtoupper($_POST['dnColumnaFija'][$x])."
+												</td>
+												<td>
+													<center>
+														<a href='#' onclick='eliminarFija($x)'>
+														<img src='imagenes/del.png'>
+														</a>
+													</center>
+												</td>
+											</tr>";			 
+										$aux=$co;
+										$co=$co2;
+										$co2=$aux;								
+		 							}
+									?>     
+        						</table>
+							</div>
+						</div>
+
+						<div class="tab">
+							<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> >
+							<label for="tab-3">Columnas calculadas</label>
 	   						<div class="content">
       							<table class="inicio">  
 									<tr >
@@ -322,9 +459,10 @@
         						</table>
 							</div>
 						</div>
+
  						<div class="tab">
-							<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> >
-							<label for="tab-3">Formatos Ex&oacute;gena - Agregar Concepto</label>
+							<input type="radio" id="tab-4" name="tabgroup1" value="4" <?php echo $check4;?> >
+							<label for="tab-4">Formatos Ex&oacute;gena - Agregar Concepto</label>
 							<div class="content">
 								<table class="inicio">  
 									<tr>
@@ -429,8 +567,8 @@
     						</div>
  						</div>
  						<div class="tab">
-       						<input type="radio" id="tab-4" name="tabgroup1" value="4" <?php echo $check4;?> >
-	   						<label for="tab-4">Formatos Ex&oacute;gena - Variables</label>
+       						<input type="radio" id="tab-5" name="tabgroup1" value="5" <?php echo $check5;?> >
+	   						<label for="tab-5">Formatos Ex&oacute;gena - Variables</label>
 	   						<div class="content">
        							<table class="inicio">  
 									<tr>
