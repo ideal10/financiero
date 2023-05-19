@@ -47,6 +47,12 @@
 				document.form2.action="";
 				document.form2.target="";
 			}
+			function visualizarNotas(id){
+				let fecha1 = document.getElementById('fc_1198971545').value;
+				let fecha2 = document.getElementById('fc_1198971546').value;
+				window.open("teso-editanotasbancarias_new.php?id=" + id + "&fechab1=" + fecha1 + "&fechab2=" + fecha2);
+			}
+			
 		</script>
 	</head>
 	<body>
@@ -211,7 +217,7 @@
 							<input type='hidden' name='valor[]' value='$rn[0]'>
 							<input type='hidden' name='banco[]' value='".$rn1["ncuentaban"]."'>
 							<input type='hidden' name='nbanco[]' value='".$rn1["nombre"]."'>
-							<tr class='$iter'>
+							<tr class='$iter' ondblclick=\"visualizarNotas('$row[1]')\">
 								<td style='width:5%;'>$row[1]</td>
 								<td style='width:8%;text-align:center;'>$row[2]</td>
 								<td style='width:20.2%;'>$row[5]</td>
