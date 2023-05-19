@@ -191,8 +191,6 @@
             $filtro = "AND codigo BETWEEN '$cuentaIni' AND '$cuentaFin'";
         }
 
-        $sqlPresupuestoInicial = "SELECT ";
-
         $sqlCuentasIngresos = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1 AND version='$maxVersion' $filtro ORDER BY id ASC";
         $resCuentasIngresos = mysqli_query($linkbd, $sqlCuentasIngresos);
         while ($rowCuentasIngresos = mysqli_fetch_row($resCuentasIngresos)) {
@@ -692,7 +690,7 @@
                     
                     $datos2 = array();
 
-                    if ($rowReciboCajaPpto) {
+                    if ($rowPptoNotasBanPpto) {
 
                         array_push($datos2, $rowCuentasIngresos[0]); //cuenta
                         array_push($datos2, $rowPptoNotasBanPpto[0]); //fuente
@@ -705,7 +703,7 @@
                         array_push($consulta, $datos2); 
                     }
                 }
-                
+
                 for ($i=0; $i < count($consulta); $i++) { 
                     
                     $result = validaArrayConsultaRecaudos($consulta[$i], $datosBase);
