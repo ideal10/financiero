@@ -1,10 +1,10 @@
-<!--V 1000 14/12/16 -->
 <?php
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+    $linkbd -> set_charset("utf8");
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -131,7 +131,7 @@
 		</script>";
 		$gidcta=$_GET['idcta'];
 		if(isset($_GET['filtro']))
-			$_POST[nombre]=$_GET['filtro'];
+			$_POST['nombre']=$_GET['filtro'];
 		?>
     </head>
     <body>
@@ -145,27 +145,27 @@
           	</tr>	
         </table>
         <?php
-		if($_GET[numpag]!=""){
-			$oculto=$_POST[oculto];
+		if($_GET['numpag']!=""){
+			$oculto=$_POST['oculto'];
 			if($oculto!=2){
-				$_POST[numres]=$_GET[limreg];
-				$_POST[numpos]=$_GET[limreg]*($_GET[numpag]-1);
-				$_POST[nummul]=$_GET[numpag]-1;
+				$_POST['numres']=$_GET['limreg'];
+				$_POST['numpos']=$_GET['limreg']*($_GET['numpag']-1);
+				$_POST['nummul']=$_GET['numpag']-1;
 			}
 		}
 		else{
-			if($_POST[nummul]==""){
-				$_POST[numres]=10;
-				$_POST[numpos]=0;
-				$_POST[nummul]=0;
+			if($_POST['nummul']==""){
+				$_POST['numres']=10;
+				$_POST['numpos']=0;
+				$_POST['nummul']=0;
 			}
 		}
 		?>
         <form name="form2" method="post" action="serv-buscaconcecontribuciones.php">
-            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres]; ?>"/>
-       		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos]; ?>"/>
-         	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul]; ?>"/>
-         	<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>"/>
+            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres']; ?>"/>
+       		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos']; ?>"/>
+         	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul']; ?>"/>
+         	<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>"/>
             <table  class="inicio" align="center" >
                 <tr>
                     <td class="titulos" colspan="2">:. Buscar Concepto Contable de Contribuciones </td>
@@ -174,7 +174,7 @@
                 <tr>
                     <td style="width:3.5cm" class="saludo1">:. Codigo o Nombre:</td>
                     <td style="width:80%">
-                        <input name="nombre" type="text" style="width:50%" value="<?php echo $_POST[nombre]; ?>">
+                        <input name="nombre" type="text" style="width:50%" value="<?php echo $_POST['nombre']; ?>">
                         <input name="oculto" id="oculto" type="hidden" value="1"> 
                     </td>
                     <td style="width:7%"></td>
@@ -183,28 +183,28 @@
             <div class="subpantalla" style="height:68.5%; width:99.6%;">
                 <?php
                 $oculto=$_POST['oculto'];
-                $linkbd=conectar_bd();
+                
                 $crit1="";
                 $cond2="";
-                if ($_POST[nombre]!="")
+                if ($_POST['nombre']!="")
 		            $crit1="and concat_ws(' ', codigo, nombre) LIKE '%$_POST[nombre]%'";
-                if ($_POST[numres]!="-1"){ 
+                if ($_POST['numres']!="-1"){ 
                     $cond2="LIMIT $_POST[numpos], $_POST[numres]"; 
                 }
 
                 //sacar el consecutivo 
 	            $sqlr="select *from conceptoscontables where conceptoscontables.modulo='10' and conceptoscontables.tipo='SC' ".$crit1." order by conceptoscontables.codigo";
-                $resp = mysql_query($sqlr,$linkbd);
-                $ntr = mysql_num_rows($resp);
-                $_POST[numtop]=$ntr;
-                $nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
+                $resp = mysqli_query($linkbd,$sqlr);
+                $ntr = mysqli_num_rows($resp);
+                $_POST['numtop']=$ntr;
+                $nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
                 $sqlr="select *from conceptoscontables where conceptoscontables.modulo='10' and conceptoscontables.tipo='SC' ".$crit1." order by conceptoscontables.codigo ".$cond2;
-                $resp = mysql_query($sqlr,$linkbd);			
+                $resp = mysqli_query($linkbd,$sqlr);			
                 $co='saludo1a';
                 $co2='saludo2';	
-                $numcontrol=$_POST[nummul]+1;
-                $i=($_POST[nummul]*$_POST[numres])+1;
-                if(($nuncilumnas==$numcontrol)||($_POST[numres]=="-1")){
+                $numcontrol=$_POST['nummul']+1;
+                $i=($_POST['nummul']*$_POST['numres'])+1;
+                if(($nuncilumnas==$numcontrol)||($_POST['numres']=="-1")){
                     $imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
                     $imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
                 }
@@ -212,7 +212,7 @@
                     $imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
                     $imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
                 }
-                if(($_POST[numpos]==0)||($_POST[numres]=="-1")){
+                if(($_POST['numpos']==0)||($_POST['numres']=="-1")){
                     $imagenback="<img src='imagenes/back02.png' style='width:17px'>";
                     $imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
                 }
@@ -226,12 +226,12 @@
                         <td colspan='4' class='titulos'>.: Resultados Busqueda:</td>
                         <td class='submenu'>
                             <select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-                                <option value='10'"; if ($_POST[renumres]=='10'){echo "selected";} echo ">10</option>
-                                <option value='20'"; if ($_POST[renumres]=='20'){echo "selected";} echo ">20</option>
-                                <option value='30'"; if ($_POST[renumres]=='30'){echo "selected";} echo ">30</option>
-                                <option value='50'"; if ($_POST[renumres]=='50'){echo "selected";} echo ">50</option>
-                                <option value='100'"; if ($_POST[renumres]=='100'){echo "selected";} echo ">100</option>
-                                <option value='-1'"; if ($_POST[renumres]=='-1'){echo "selected";} echo ">Todos</option>
+                                <option value='10'"; if ($_POST['renumres']=='10'){echo "selected";} echo ">10</option>
+                                <option value='20'"; if ($_POST['renumres']=='20'){echo "selected";} echo ">20</option>
+                                <option value='30'"; if ($_POST['renumres']=='30'){echo "selected";} echo ">30</option>
+                                <option value='50'"; if ($_POST['renumres']=='50'){echo "selected";} echo ">50</option>
+                                <option value='100'"; if ($_POST['renumres']=='100'){echo "selected";} echo ">100</option>
+                                <option value='-1'"; if ($_POST['renumres']=='-1'){echo "selected";} echo ">Todos</option>
                             </select>
                         </td>
                     </tr>
@@ -248,10 +248,10 @@
                 $iter='saludo1a';
                 $iter2='saludo2';
                 $filas=1;
-                while ($row =mysql_fetch_row($resp)){
+                while ($row =mysqli_fetch_row($resp)){
                     $sq="select fechainicial from conceptoscontables_det where codigo='$row[0]' and modulo='$row[2]' and tipo='$row[3]'";
-                    $rs = mysql_query($sq,$linkbd);
-                    $rw =mysql_fetch_row($rs);
+                    $rs = mysqli_query($linkbd,$sq);
+                    $rw =mysqli_fetch_row($rs);
                     if($gidcta!=""){
                         if($gidcta==$row[0]){
                             $estilo='background-color: yellow;';
@@ -266,7 +266,7 @@
                             
                     $idcta="'".$row[0]."'";
                     $numfil="'".$filas."'";
-                    $filtro="'".$_POST[nombre]."'";
+                    $filtro="'".$_POST['nombre']."'";
                     $estilo2="";
                             
                     echo"<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
