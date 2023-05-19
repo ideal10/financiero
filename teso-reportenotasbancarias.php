@@ -68,6 +68,10 @@
 		</table>
 		<form name="form2" method="post" action="teso-reportenotasbancarias.php">
 			<?php
+				if($_POST['oculto'] == ''){
+					$_POST['fecha1'] = date("01/m/Y");
+					$_POST['fecha2'] = date("d/m/Y");
+				}
 				if($_POST['bc']=='1'){
 					$nresul = buscatercero($_POST['tercero']);
 					if($nresul!=''){
@@ -84,7 +88,7 @@
 				</tr>
 				<tr>
 					<td class="saludo1">Notas Bancarias:</td>
-					<td style="width:25%;" >
+					<td style="width:25%;">
 						<select name="nbancarias" style="width:100%;" onKeyUp='return tabular(event,this)'>
 							<option value="">Todas las Nota Bancarias</option>	  
 							<?php
@@ -105,9 +109,9 @@
 					<td class="saludo1">Fecha Inicial:</td>
 					<td>
 						<input type="hidden" value="<?php echo $ $vigusu ?>" name="vigencias">
-						<input name="fecha1" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha1']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onchange=""></td>
+						<input type="text" name="fecha1" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha1']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onchange=""></td>
 					<td class="saludo1">Fecha Final: </td>
-					<td ><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" onDblClick="displayCalendarFor('fc_1198971546');" class="colordobleclik" autocomplete="off" onchange=""></td>
+					<td ><input  type="text" name="fecha2" id="fc_1198971546" title="DD/MM/YYYY" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" onDblClick="displayCalendarFor('fc_1198971546');" class="colordobleclik" autocomplete="off" onchange=""></td>
 					<td colspan="2" style="padding-bottom:0px"><em class="botonflechaverde" onClick="document.form2.submit();">Generar</em></td>
 				</tr>
 			</table>  
@@ -126,91 +130,108 @@
 						$_POST['ntercero'] = "";
 						echo"
 						<script>
-							alert('Tercero Incorrecta');
+							Swal.fire({
+								icon: 'error',
+								title: 'Error!',
+								text: 'Tercero Incorrecto',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
 							document.form2.tercero.focus();
 						</script>";
 					}
 				}
-			?>
-			<div class="subpantallap">
-				<?php	  
-					if($_POST['oculto']){
-						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha1'],$fecha);
-						$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
-						$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
-						$crit1 = " ";
-						$crit2 = " ";
-						$crit20 = "";
-						$crit21 = "";
-						if ($_POST['nbancarias'] != ""){
-							$crit1 = "AND T2.gastoban LIKE '%".$_POST['nbancarias']."%' ";
-						}
-						if($_POST['fecha1'] != "" && $_POST['fecha2']!=""){
-							$crit2 = "AND T1.fecha BETWEEN '$fechaf' AND '$fechaf2'";
-						}
-						//sacar el consecutivo 
-						$sqlr="SELECT * FROM tesonotasbancarias_cab AS T1 INNER JOIN tesonotasbancarias_det AS T2 ON T1.id_comp = T2.id_notabancab WHERE T1.estado <> '' $crit1 $crit2 ORDER BY T1.id_comp DESC";
-						$resp = mysqli_query($linkbd,$sqlr);
-						$ntr = mysqli_num_rows($resp);
-						$con = 1;
-						echo "
-						<table class='inicio' align='center' >
-							<tr>
-								<td colspan='11' class='titulos'>.: Resultados Busqueda:</td>
-							</tr>
-							<tr>
-								<td colspan='11' class='saludo3'>Pagos Encontrados: ".($ntr+$ntr2+$ntr3+$ntr4)."</td>
-							</tr>
-							<tr>
-								<td class='titulos2'>No Nota Bancaria</td>
-								<td class='titulos2'>Fecha</td>
-								<td class='titulos2'>Concepto Nota Bancaria</td>
-								<td class='titulos2'>Valor</td>
-								<td class='titulos2'>Cuenta bancaria</td>
-								<td class='titulos2'>Nombre cuenta</td>
-								<td class='titulos2' width='3%'><center>Estado</td>
-							</tr>";	
-						$iter = 'saludo1';
-						$iter2 = 'saludo2';
-						while ($row = mysqli_fetch_row($resp)){
-							if($row[4]=='S'){
-								$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
-							}
-							if($row[4]=='N'){
-								$imgsem = "src='imagenes/sema_rojoON.jpg' title='Inactivo'";
-							}
-							$sqlrd = "SELECT sum(valor),ncuentaban FROM tesonotasbancarias_det WHERE id_notabancab='$row[1]'";
-							$resn = mysqli_query($linkbd,$sqlrd);
-							$rn = mysqli_fetch_row($resn);
-							$sqlr1 = "SELECT * FROM tesobancosctas tb1, cuentasnicsp tb2 WHERE tb1.cuenta = tb2.cuenta AND tb1.ncuentaban = '$rn[1]'";
-							$res1 = mysqli_query($linkbd,$sqlr1);
-							$rn1 = mysqli_fetch_assoc($res1);
-							echo "
-								<input type='hidden' name='idnota[]' value='$row[1]'>
-								<input type='hidden' name='fecha[]' value='$row[2]'>
-								<input type='hidden' name='concepto[]' value='$row[5]'>
-								<input type='hidden' name='valor[]' value='$rn[0]'>
-								<input type='hidden' name='banco[]' value='".$rn1["ncuentaban"]."'>
-								<input type='hidden' name='nbanco[]' value='".$rn1["nombre"]."'>
-								<tr class='$iter'>
-									<td >$row[1]</td>
-									<td >$row[2]</td>
-									<td >$row[5]</td>
-									<td >".number_format($rn[0],0)."</td>
-									<td >".$rn1["ncuentaban"]."</td>
-									<td >".$rn1["nombre"]."</td>
-									<td style='text-align:center;'><img $imgsem style='width:18px' ></td>
-								</tr>";
-							$con+=1;
-							$aux=$iter;
-							$iter=$iter2;
-							$iter2=$aux;
-						}
-						echo"</table>";
+				if($_POST['oculto']){
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha1'],$fecha);
+					$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
+					$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
+					$crit1 = " ";
+					$crit2 = " ";
+					$crit20 = "";
+					$crit21 = "";
+					if ($_POST['nbancarias'] != ""){
+						$crit1 = "AND T2.gastoban LIKE '%".$_POST['nbancarias']."%' ";
 					}
-				?>
-			</div>
+					if($_POST['fecha1'] != "" && $_POST['fecha2']!=""){
+						$crit2 = "AND T1.fecha BETWEEN '$fechaf' AND '$fechaf2'";
+					}
+					//sacar el consecutivo 
+					$sqlr = "SELECT * FROM tesonotasbancarias_cab AS T1 INNER JOIN tesonotasbancarias_det AS T2 ON T1.id_comp = T2.id_notabancab WHERE T1.estado <> '' $crit1 $crit2 ORDER BY T1.id_comp DESC";
+					$resp = mysqli_query($linkbd,$sqlr);
+					$ntr = mysqli_num_rows($resp);
+					$con = 1;
+					echo "
+					<table class='tablamv3' style='height:66%; width:99.7%;'>
+						<thead>
+							<tr>
+								<th class='titulos' style='text-align:left;'>.: Resultados Busqueda: $ntr</th>
+							</tr>
+							<tr>
+								<th class='titulos2' style='width:5%;'>No Nota</th>
+								<th class='titulos2' style='width:8%;'>Fecha</th>
+								<th class='titulos2' style='width:20%;'>Concepto Nota Bancaria</th>
+								<th class='titulos2' style='width:8%;'>Valor</th>
+								<th class='titulos2' style='width:10%;'>Cuenta bancaria</th>
+								<th class='titulos2' style='width:30%;'>Nombre cuenta</th>
+								<th class='titulos2' style='width:5%;'>Concepto</th>
+								<th class='titulos2' style='width:8%;'>Tipo Nota</th>
+								<th class='titulos2'>Estado</th>
+							</tr>
+						</thead>
+						<tbody style='height:83%;'>";	
+					$iter = 'saludo1a';
+					$iter2 = 'saludo2';
+					while ($row = mysqli_fetch_row($resp)){
+						if($row[4]=='S'){
+							$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
+						}
+						if($row[4]=='N'){
+							$imgsem = "src='imagenes/sema_rojoON.jpg' title='Inactivo'";
+						}
+						$sqlrd = "SELECT sum(valor),ncuentaban FROM tesonotasbancarias_det WHERE id_notabancab='$row[1]'";
+						$resn = mysqli_query($linkbd,$sqlrd);
+						$rn = mysqli_fetch_row($resn);
+						$sqlr1 = "SELECT * FROM tesobancosctas tb1 INNER JOIN cuentasnicsp tb2 ON tb1.cuenta = tb2.cuenta WHERE tb1.ncuentaban = '$rn[1]'";
+						$res1 = mysqli_query($linkbd,$sqlr1);
+						$rn1 = mysqli_fetch_assoc($res1);
+						$sqltn = "SELECT nombre, tipo FROM tesogastosbancarios WHERE codigo = '$row[14]'";
+						$restn = mysqli_query($linkbd,$sqltn);
+						$rowtn = mysqli_fetch_row($restn);
+						if($rowtn[1] == 'G'){
+							$tipnota = "GASTO";
+						}else{
+							$tipnota = "INGRESO";
+						}
+						echo "
+							<input type='hidden' name='idnota[]' value='$row[1]'>
+							<input type='hidden' name='fecha[]' value='$row[2]'>
+							<input type='hidden' name='concepto[]' value='$row[5]'>
+							<input type='hidden' name='valor[]' value='$rn[0]'>
+							<input type='hidden' name='banco[]' value='".$rn1["ncuentaban"]."'>
+							<input type='hidden' name='nbanco[]' value='".$rn1["nombre"]."'>
+							<tr class='$iter'>
+								<td style='width:5%;'>$row[1]</td>
+								<td style='width:8%;text-align:center;'>$row[2]</td>
+								<td style='width:20.2%;'>$row[5]</td>
+								<td style='width:8.3%;text-align:right;'>".number_format($rn[0],0)."</td>
+								<td style='width:10%;text-align:center;'>".$rn1["ncuentaban"]."</td>
+								<td style='width:30.5%;'>".$rn1["nombre"]."</td>
+								<td style='width:5%;text-align:center;' title='$rowtn[0]'>$row[14]</td>
+								<td style='width:8.3%;text-align:center;'>$tipnota</td>
+								<td style='text-align:center;'><img $imgsem style='width:18px' ></td>
+							</tr>";
+						$con+=1;
+						$aux=$iter;
+						$iter=$iter2;
+						$iter2=$aux;
+					}
+					echo"
+						</tbody>
+					</table>";
+				}
+			?>
 		</form>
 	</body>
 </html>
