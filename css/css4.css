@@ -39,7 +39,7 @@
 	animation: a2 2s linear infinite;
 }
 /* Tbody ancho de input tipo text */
-.ancho td > [type=text], .ancho td > select, .ancho td > [type=password], .ancho td > input[readonly], .ancho td > [type=date], .ancho td > [type=time], .ancho td > [type=file], .ancho td > [type=search], .ancho th > [type=text], .ancho th > select, .ancho th > [type=password], .ancho th > input[readonly], .ancho th > [type=date], .ancho th > [type=time], .ancho th > [type=file], .ancho th > [type=search] {
+.ancho td > [type=text], .ancho td > select, .ancho td > [type=password], .ancho td > input[readonly], .ancho td > [type=date], .ancho td > [type=time], .ancho td > [type=file], .ancho td > [type=search], .ancho td > [type=number], .ancho th > [type=text], .ancho th > select, .ancho th > [type=password], .ancho th > input[readonly], .ancho th > [type=date], .ancho th > [type=time], .ancho th > [type=file], .ancho th > [type=search], .ancho th > [type=number] {
 	height: 30px !important;
 	padding: 5px;
 }search

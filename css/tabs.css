@@ -1,5 +1,5 @@
 /* CSS Document */
-.tabs { /* es el rectángulo contenedor */
+.tabs { /* es el rectï¿½ngulo contenedor */
 /*margin: 0 auto;*/
 margin-top:7px;
 margin-left:3px;
@@ -9,7 +9,7 @@ width: 99.8%;
 z-index: 5;
 
 }
-.tabs_full { /* es el rectángulo contenedor */
+.tabs_full { /* es el rectï¿½ngulo contenedor */
 /*margin: 0 auto;*/
 margin-top:7px;
 margin-left:3px;
@@ -18,7 +18,7 @@ position: relative;
 width: 99.8%;
 z-index: 5;
 }
-.tabspre { /* es el rectángulo contenedor */
+.tabspre { /* es el rectï¿½ngulo contenedor */
 margin-top:7px;
 margin-left:3px;
 min-height: 170px;
@@ -27,7 +27,7 @@ width: 99.8%;
 z-index: 5;
 }
 
-.tabsmeci { /* es el rectángulo contenedor */
+.tabsmeci { /* es el rectï¿½ngulo contenedor */
 margin-top:7px;
 margin-left:3px;
 min-height: 400px;
@@ -36,7 +36,7 @@ width: 99.8%;
 z-index: 5;
 }
 
-.tabscontra { /* es el rectángulo contenedor */
+.tabscontra { /* es el rectï¿½ngulo contenedor */
 background-color:#99bbcc;
 margin-top:7px;
 margin-left:3px;
@@ -45,7 +45,7 @@ position: relative;
 width: 99.8%;
 z-index: 5;
 }
-.tabsic { /* es el rectángulo contenedor */
+.tabsic { /* es el rectï¿½ngulo contenedor */
 background-color:#99bbcc;
 margin-top:7px;
 margin-left:3px;
@@ -54,7 +54,7 @@ position: relative;
 width: 99.8%;
 z-index: 5;
 }
-.tabsctas { /* es el rectángulo contenedor */
+.tabsctas { /* es el rectï¿½ngulo contenedor */
 background-color:#99bbcc;
 margin-top:7px;
 margin-left:3px;
@@ -63,10 +63,10 @@ position: relative;
 width: 99.8%;
 z-index: 5;
 }
-.tab { /* cada una de las pestañas */
+.tab { /* cada una de las pestaï¿½as */
 float: left;
 }
-.tab label { /* la parte superior con el título de la pestaña */
+.tab label { /* la parte superior con el tï¿½tulo de la pestaï¿½a */
 background-color: #6CF;
 border-radius: 5px 25px 0 0;
 /*box-shadow: -3px 3px 2px #666 inset;*/
@@ -84,9 +84,9 @@ position: relative;
 z-index: 3;
 /*text-shadow: 1px 1px #666;*/
 }
-/* el control input sólo lo necesitamos para que las pestañas permanezcan abiertas así que lo ocultamos */
+/* el control input sï¿½lo lo necesitamos para que las pestaï¿½as permanezcan abiertas asï¿½ que lo ocultamos */
 .tab [type=radio] {display: none;}
-/* el contenido de las pestañas */
+/* el contenido de las pestaï¿½as */
 .content {
 background-color:#99bbcc;
 bottom: 0;
@@ -102,7 +102,7 @@ top: 20px;
     -webkit-box-shadow: 0 0 3px #222;
     -moz-box-shadow: 0 0 3px #222;	
 }
-/* y un poco de animación */
+/* y un poco de animaciï¿½n */
 .content > * {
 opacity: 0;
 
@@ -115,7 +115,7 @@ opacity: 0;
 -o-transition: all 0.2s ease;
 }
 
-/* controlamos la pestaña activa */
+/* controlamos la pestaï¿½a activa */
 [type="radio"]:checked ~ label {
 background-color: #39C;
 /*box-shadow: 0 3px 2px #89A inset;*/
