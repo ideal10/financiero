@@ -1,4 +1,3 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
@@ -346,37 +345,39 @@
 								$filtro="'".$_POST['nombre']."'";
 
 								echo"
-
 								<input type='hidden' name='codigoE[]' value='".$row[0]."'>
 								<input type='hidden' name='nombreE[]' value='".$row[6]."'>
 								<input type='hidden' name='fechaE[]' value='".$row[2]."'>
 								<input type='hidden' name='nomContribuyenteE[]' value='".$nter."'>
 								<input type='hidden' name='valorE[]' value='".number_format($row[9],2)."'>
 								";
-
-								if ($row[10]=='S')
-								{
-									echo"
-									<input type='hidden' name='estadoE[]' value='ACTIVO'>";
-									$clase = 'garbageX';
-									$titulo = 'Anular';
+								switch($row[10]){
+									case 'S':{
+										echo"
+										<input type='hidden' name='estadoE[]' value='ACTIVO'>";
+										$clase = 'garbageX';
+										$titulo = 'Anular';
+									}break;
+									case 'N':{
+										echo"
+										<input type='hidden' name='estadoE[]' value='INACTIVO'>";
+										$clase = 'garbageY';
+										$titulo = 'Ya esta Anulado';
+									}break;
+									case 'R':{
+										echo"
+										<input type='hidden' name='estadoE[]' value='INACTIVO'>";
+										$clase = 'garbageY';
+										$titulo = 'Esta Reversado';
+									}break;
+									case 'I':{
+										echo"
+										<input type='hidden' name='estadoE[]' value='INACTIVO'>";
+										$clase = 'garbageY';
+										$titulo = 'Ya esta Identificado';
+									}break;
 								}
-								if ($row[10]=='N')
-								{
-									echo"
-									<input type='hidden' name='estadoE[]' value='INACTIVO'>";
-									$clase = 'garbageY';
-									$titulo = 'Ya esta Anulado';
-								}
-								if ($row[10]=='R')
-								{
-									echo"
-									<input type='hidden' name='estadoE[]' value='INACTIVO'>";
-									$clase = 'garbageY';
-									$titulo = 'Esta Reversado';
-								}
-
-								echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\"	onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($row[0])\" style='text-transform:uppercase; $estilo' >
+								echo "<tr class='$iter' onDblClick=\"verUltimaPos($row[0])\" style='text-transform:uppercase; $estilo' >
 										<td>$row[0]</td>
 										<td>$row[6]</td>
 										<td>$row[2]</td>

@@ -59,7 +59,7 @@
 				document.form2.action="";
 				document.form2.target="";
 			}
-			function anular(idr){
+			function anular(idr,idcomp){
 				Swal.fire({
 					icon: 'question',
 					title: '¿Seguro que quiere anular el recaudo por identificar?',
@@ -72,6 +72,7 @@
 					(result) => {
 						if (result.isConfirmed){
 							document.form2.var1.value = idr;
+							document.form2.var2.value = idcomp;
 							document.form2.submit();
 						}
 						else if (result.isDenied){
@@ -165,6 +166,7 @@
 				</tr>                      
 			</table>  
 			<input type="hidden" name="var1" id="var1"  value=<?php echo $_POST['var1'];?>>
+			<input type="hidden" name="var2" id="var2"  value=<?php echo $_POST['var2'];?>>
 			<input type="hidden" name="fecham1"  id="fecham1" value="<?php echo $_POST['fecham1']; ?>"/>
 			<input type="hidden" name="fecham2" id="fecham2" value="<?php echo $_POST['fecham2']; ?>"/>
 			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
@@ -180,9 +182,15 @@
 						if($_POST['var1'] != ''){
 							$sqlr="UPDATE comprobante_cab SET total_debito = 0, total_credito = 0, estado = '0' WHERE tipo_comp = 35 and numerotipo='".$_POST['var1']."'";
 							mysqli_query($linkbd,$sqlr);
-							$sqlr="update tesoidentificar set estado='N' where id = '".$_POST['var1']."'";
+							$sqlr = "UPDATE tesoidentificar SET estado='N' WHERE id = '".$_POST['var1']."'";
 							mysqli_query($linkbd,$sqlr);
-							echo "<script>document.form2.var1.value = ''</script>";
+							$sqlr = "UPDATE tesosinidentificar SET estado='S' WHERE id_recaudo = '".$_POST['var2']."'";
+							mysqli_query($linkbd,$sqlr);
+							echo "
+							<script>
+								document.form2.var1.value = '';
+								document.form2.var2.value = '';
+							</script>";
 						}
 						$oculto=$_POST['oculto'];
 						
@@ -361,7 +369,7 @@
 											<td>$nter</td>
 											<td>".number_format($row[9],2)."</td>
 											<td style='text-align:center;'><img $imgsem style='width:18px' ></td>
-											<td style='font: 110% sans-serif; display: flex; justify-content: center;' onclick=\"anular('".$row[0]."')\"><div class='$clase' title='$titulo'></td>
+											<td style='font: 110% sans-serif; display: flex; justify-content: center;' onclick=\"anular('".$row[0]."','".$row[1]."')\"><div class='$clase' title='$titulo'></td>
 											<td><a href='teso-editaidentificar.php?idrecaudo=$row[0]'><center><img src='imagenes/lupa02.png' style='width:18px;'></center></a></td>
 										</tr>";
 										$con+=1;

@@ -54,6 +54,7 @@
 						<li onClick="location.href='cont-contexoformatosbuscar.php'" style="cursor:pointer">Formatos</li>
 						<li onClick="location.href='cont-contexoconceptosdianbuscar.php'" style="cursor:pointer">Conceptos DIAN</li>
 						<li onClick="location.href='cont-codigosint1001buscar.php'" style="cursor:pointer">Columnas 1001-N</li>
+						<li onClick="location.href='cont-exogenacolumnas.php'" style="cursor:pointer">Columnas fijas - Exogena</li>
 						<li onClick="location.href='cont-contexoconceptosbuscar.php'" style="cursor:pointer">Marcar cuentas</li>
 						<li onClick="location.href='cont-generareportebuscar.php'" style="cursor:pointer">Generar Reportes</li>
 					</ol>

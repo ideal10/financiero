@@ -198,7 +198,7 @@
 					$_POST['swibc'] = $row[12];
 					$_POST['swarl'] = $row[13];
 					$_POST['swparafiscal'] = $row[14];
-					$sql1 = "SELECT * FROM hum_incapacidades_det WHERE num_inca = '".$_POST['idcomp']."'";
+					$sql1 = "SELECT * FROM hum_incapacidades_det WHERE estado = 'S' AND num_inca = '".$_POST['idcomp']."'";
 					$res1 = mysqli_query($linkbd,$sql1);
 					while ($row1 = mysqli_fetch_row($res1))
 					{
@@ -628,6 +628,7 @@
 						for($y = 0; $y < $totaleli; $y++)
 						{
 							$sqlr1 = "UPDATE hum_incapacidades_det SET estado = 'D' WHERE id_det = '$ideli[$y]'";
+							//$sqlr1 = "DELETE FROM `hum_incapacidades_det` WHERE id_det = '$ideli[$y]'";
 							mysqli_query($linkbd,$sqlr1);
 						}
 					}

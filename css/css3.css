@@ -573,7 +573,8 @@ div.upload input
 	margin-bottom:1px;
 	margin-top:1px;
 	border-radius: 1px;
-	height:25px
+	height:25px;
+	text-align:left;
 }
 .tamano02
 {
