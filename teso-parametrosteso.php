@@ -445,7 +445,7 @@
                                     </div>
 
                                     <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <label class="etiqueta-gb py-1">Cobro bomberil a partir de:</label>
+                                        <label class="etiqueta-gb py-1">Cobro bomberil a partir del:</label>
                                     </div>
                                     <div class="col-md-2 col-sm-2 col-2 px-1">
                                         <input class="form-control w-100" type="text" id="cobro_bomberil"
