@@ -443,6 +443,15 @@
                                             <option value="N">No Aplicar (N)</option>
                                         </select>
                                     </div>
+
+                                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                                        <label class="etiqueta-gb py-1">Cobro bomberil a partir de:</label>
+                                    </div>
+                                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                                        <input class="form-control w-100" type="text" id="cobro_bomberil"
+                                            name="cobro_bomberil">
+                                        
+                                    </div>
                                     
                                 </div>
                             </div>
@@ -567,7 +576,8 @@ var arrayIdTeso = [
     'cuentapuente',
     'cuentacajamenor',
     'notabancariarp',
-    'cobro_ambiental'
+    'cobro_ambiental',
+    'cobro_bomberil'
 ];
 var arrayParametrosTeso = ['TESOINGRESOS', 'BASE_PREDIAL', 'BASE_PREDIALAMB', 'NORMA_PREDIAL', 'COBRO_RECIBOS',
     'CUENTA_MILES', 'DESC_INTERESES', 'CUENTA_TRASLADO', 'DESCUENTO_CON_DEUDA', 'COBRO_ALUMBRADO', 'TESOPARAMETROS'
@@ -646,6 +656,7 @@ var llenarParametros = function(datos) {
                         break;
                     case 'COBRO_AMBIENTAL':
                         $('#cobro_ambiental').val(datos[parametro]['valor_inicial']);
+                        break;
                 }
         }
         var cuentas_parametros = [];
