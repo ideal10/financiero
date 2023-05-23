@@ -21,8 +21,12 @@
 		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
-
+		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
 		<script>
+			$(window).load(function () {
+				$('#cargando').hide();
+			});
+
 			//************* ver reporte ************
 			//***************************************
 			function verep(idfac)
@@ -123,6 +127,9 @@
 
 	</head>
 	<body>
+		<div id="cargando" style=" position:absolute;left: 46%; bottom: 45%">
+			<img src="imagenes/loading.gif" style=" width: 80px; height: 80px"/>
+		</div>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 			<span id="todastablas2"></span>
 			<table>
@@ -134,7 +141,7 @@
 					<a href="#" class="mgbt"><img src="imagenes/guardad.png" alt="Guardar" title="Guardar" /></a>
 					<a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" alt="Buscar" title="Buscar"/></a> 
 					<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana" title="Nueva ventana"></a> 
-					<a href="<?php echo "archivos/".$_SESSION['usuario']."-reportecontribuyente.csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png"  alt="csv" title="csv"></a>
+					<a href="<?php echo "archivos/".$_SESSION['usuario']."-reportecontribuyente.csv"; ?>" download="<?php echo "archivos/".$_SESSION['usuario']."-reportecontribuyente.csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png"  alt="csv" title="csv"></a>
 					<a href="teso-informestesoreria.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 					</td>
 				</tr>	
@@ -175,12 +182,12 @@
         						<td  class="saludo1">Fecha Inicial:</td>
         						<td>
 									<input type="hidden" value="<?php echo $ $vigusu ?>" name="vigencias">
-									<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">
+									<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onchange="" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">
 									<a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a>        
 								</td>
         						<td class="saludo1">Fecha Final: </td>
         						<td>
-									<input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY"  value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10"> 
+									<input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY"  value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onchange="" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10"> 
 									<a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a>  
 									<input type="button" name="generar" value="Generar" onClick="document.form2.submit()"> <input type="hidden" value="1" name="oculto">
 								</td>
