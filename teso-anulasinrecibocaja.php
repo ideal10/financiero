@@ -1,21 +1,25 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
+
 	require "comun.inc";
 	require "funciones.inc";
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	session_start();
-	$linkbd=conectar_v7();	
-	$linkbd -> set_charset("utf8");	
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
+	ini_set('max_execution_time', 3600);
 ?>
-<!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<!DOCTYPE > 
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
@@ -63,7 +67,6 @@
 				document.form2.target="";
 			}
 		</script>
-		<?php titlepag();?>
         <?php
 			if(isset($_GET['fini']) && isset($_GET['ffin'])){
 				if(!empty($_GET['fini']) && !empty($_GET['ffin'])){
@@ -71,8 +74,8 @@
 					$_POST['fecha2']=$_GET['ffin'];
 				}
 			}
-			$fech1=split("/",$_POST['fechaini']);
-			$fech2=split("/",$_POST['fechafin']);
+			$fech1=explode("/",$_POST['fechaini']);
+			$fech2=explode("/",$_POST['fechafin']);
 			$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
 			$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
 
@@ -138,9 +141,9 @@
 					<td class="tamano01" style="width:3.6cm;">Concepto:</td>
 					<td colspan="4"><input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style="width:100%;"/></td>
 					<td class="tamano01">Fecha inicial: </td>
-					<td style="width:10%;"><input type="search" name="fechaini" id="fc_1198971545" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" value="<?php echo $_POST['fechaini'];?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:75%">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario"></td>
+					<td style="width:10%;"><input type="search" name="fechaini" id="fc_1198971545" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" value="<?php echo $_POST['fechaini'];?>" onchange="" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:75%">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario"></td>
 					<td class="tamano01" >Fecha final: </td>
-					<td style="width:10%;"><input type="search" name="fechafin"  id="fc_1198971546" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" value="<?php echo $_POST['fechafin'];?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:75%"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');"  class="icobut" title="Calendario"></td>  
+					<td style="width:10%;"><input type="search" name="fechafin"  id="fc_1198971546" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" value="<?php echo $_POST['fechafin'];?>" onchange="" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:75%"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');"  class="icobut" title="Calendario"></td>  
 					<td style="padding-bottom:1px"><em class="botonflecha" onClick="buscarbotonfiltro();">Buscar</em></td>
 				</tr>                
 			</table>
@@ -335,7 +338,7 @@
 								}	
 								$idcta="'".$row[0]."'";
 								$numfil="'".$filas."'";
-								$filtro="'".$_POST[nombre]."'";
+								$filtro="'".$_POST['nombre']."'";
 
 								echo"
 								<input type='hidden' name='nreciboE[]' value='".$row[0]."'>
