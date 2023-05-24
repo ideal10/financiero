@@ -198,7 +198,7 @@
 
         <?php
 
-        $vigencia = date(Y);
+        $vigencia = date('Y');
         $linkbd = conectar_v7();
  
         if(!$_POST['oculto'])

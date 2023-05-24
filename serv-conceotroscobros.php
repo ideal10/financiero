@@ -1,10 +1,9 @@
-<!--V 1000 14/12/16 -->
 <?php
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -175,64 +174,63 @@
             </tr>
         </table>
         <?php
-        $vigencia=date(Y);
-        $linkbd=conectar_bd();
+        $vigencia=date('Y');
  
-        if(!$_POST[oculto])
+        if(!$_POST['oculto'])
         {
-            $_POST[vigencia]=$vigencia;
-            $_POST[valoradicion]=0;
-            $_POST[valorreduccion]=0;
-            $_POST[valortraslados]=0;		 		  			 
-            $_POST[valor]=0;		 
+            $_POST['vigencia']=$vigencia;
+            $_POST['valoradicion']=0;
+            $_POST['valorreduccion']=0;
+            $_POST['valortraslados']=0;		 		  			 
+            $_POST['valor']=0;		 
             $sqlr="select MAX(codigo) from conceptoscontables where modulo=10 and tipo='SO' and left(codigo,1)!='P' order by codigo Desc";
             //echo $sqlr;
-            $res=mysql_query($sqlr);
-            $row=mysql_fetch_row($res);
-            $_POST[numero]=$row[0]+1;
-            if(strlen($_POST[numero])==1)
+            $res=mysqli_query($linkbd, $sqlr);
+            $row=mysqli_fetch_row($res);
+            $_POST['numero']=$row[0]+1;
+            if(strlen($_POST['numero'])==1)
             {
-                $_POST[numero]='0'.$_POST[numero];
+                $_POST['numero']='0'.$_POST['numero'];
             }
         }
         ?>
         <form name="form2" method="post" action=""> 
             <?php //**** busca cuentas presup
-            if($_POST[bcp]=='1')
+            if($_POST['bcp']=='1')
             {
-                $nresul=buscacuentapres($_POST[cuentap],2);			
+                $nresul=buscacuentapres($_POST['cuentap'],2);			
                 if($nresul!='')
                 {
-                    $_POST[ncuentap]=$nresul;
+                    $_POST['ncuentap']=$nresul;
                 }
                 else
                 {
-                    $_POST[ncuentap]="";	
+                    $_POST['ncuentap']="";	
                 }
             }
-            if($_POST[bc]=='1')
+            if($_POST['bc']=='1')
             {
-                $nresul=buscacuenta($_POST[cuenta]);
+                $nresul=buscacuenta($_POST['cuenta']);
                 if($nresul!='')
                 {
-                    $_POST[ncuenta]=$nresul;
+                    $_POST['ncuenta']=$nresul;
                 }
                 else
                 {
-                    $_POST[ncuenta]="";
+                    $_POST['ncuenta']="";
                 }
             }
 			//**** busca centro costo
-            if($_POST[bcc]=='1')
+            if($_POST['bcc']=='1')
             {
-                $nresul=buscacentro($_POST[cc]);
+                $nresul=buscacentro($_POST['cc']);
                 if($nresul!='')
                 {
-                    $_POST[ncc]=$nresul;
+                    $_POST['ncc']=$nresul;
                 }
                 else
                 {
-                    $_POST[ncc]="";
+                    $_POST['ncc']="";
                 }
             }
 			?>
@@ -244,13 +242,13 @@
                 <tr>
                     <td style="width:8%;" class="saludo1">C&oacute;digo:</td>
                     <td style="width:10%;" valign="middle" ><input type="text" id="numero" name="numero" style="width:90%;" onKeyPress="javascript:return solonumeros(event)" 
-                    onKeyUp="return tabular(event,this)" value="<?php echo $_POST[numero]?>" onClick="document.getElementById('numero').focus();document.getElementById('numero').select();"></td>
+                    onKeyUp="return tabular(event,this)" value="<?php echo $_POST['numero']?>" onClick="document.getElementById('numero').focus();document.getElementById('numero').select();"></td>
                     <td style="width:8%;" class="saludo1">Nombre:</td>
                     <td style="width:30%;" valign="middle" ><input type="text" id="nombre" name="nombre"  
-                    onKeyUp="return tabular(event,this)" style="width:90%;" value="<?php echo $_POST[nombre]?>" onClick="document.getElementById('acuerdo').focus();document.getElementById('acuerdo').select();"></td>
+                    onKeyUp="return tabular(event,this)" style="width:90%;" value="<?php echo $_POST['nombre']?>" onClick="document.getElementById('acuerdo').focus();document.getElementById('acuerdo').select();"></td>
                     <td class="saludo1" style="width:5%;">Tipo:</td><td style="width:15%;">
                     <input name="tipo" value="Otros cobros"  type="text" readonly><input name="tipoc" value="SO"  type="hidden">
-                    <input type="hidden" value="<?php echo $_POST[defecto]?>" name="defecto" id="defecto">
+                    <input type="hidden" value="<?php echo $_POST['defecto']?>" name="defecto" id="defecto">
                     </td><td colspan="3"></td>
                 </tr>
             </table>
@@ -261,15 +259,15 @@
                 <tr>
                     <td class="saludo1" style="width:10%">Fecha Inicial:</td>
                     <td style="width:10%;">
-                        <input name="fecha1" id="fecha1" type="text" title="DD/MM/YYYY" style="width:75%;" value="<?php echo $_POST[fecha1]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" tabindex="2"/>&nbsp;<a href="#" onClick="displayCalendarFor('fecha1');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
+                        <input name="fecha1" id="fecha1" type="text" title="DD/MM/YYYY" style="width:75%;" value="<?php echo $_POST['fecha1']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" tabindex="2"/>&nbsp;<a href="#" onClick="displayCalendarFor('fecha1');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
                     </td>   
                     <td class="saludo1" style="width:8%">Cuenta Contable: </td>
                     <td  valign="middle" style="width:15%">
-                        <input name="cuenta" id="cuenta" type="text"  value="<?php echo $_POST[cuenta]?>" onKeyUp="return tabular(event,this) " style="width:80%;" onBlur="buscacta(event)"><input type="hidden" value="" name="bc" id="bc">
-                        <input name="cuenta_" type="hidden" value="<?php echo $_POST[cuenta_]?>">&nbsp;<img src="imagenes/find02.png" style="width:20px;" onClick="despliegamodal2('visible',1);" title="Buscar cuenta" class="icobut" />
+                        <input name="cuenta" id="cuenta" type="text"  value="<?php echo $_POST['cuenta']?>" onKeyUp="return tabular(event,this) " style="width:80%;" onBlur="buscacta(event)"><input type="hidden" value="" name="bc" id="bc">
+                        <input name="cuenta_" type="hidden" value="<?php echo $_POST['cuenta_']?>">&nbsp;<img src="imagenes/find02.png" style="width:20px;" onClick="despliegamodal2('visible',1);" title="Buscar cuenta" class="icobut" />
                     </td>
                     <td >
-                        <input name="ncuenta" type="text" value="<?php echo $_POST[ncuenta]?>"  style="width:88%;" readonly>
+                        <input name="ncuenta" type="text" value="<?php echo $_POST['ncuenta']?>"  style="width:88%;" readonly>
                     </td>
                 </tr>
 		        <tr>
@@ -278,33 +276,33 @@
                 </tr>				
                 <tr>
                     <?php
-                    if($_POST[defecto]=='1')
+                    if($_POST['defecto']=='1')
                     {
-                        if ($_POST[cuenta][0]=='2' || $_POST[cuenta][0]=='3' || $_POST[cuenta][0]=='4')
-                            $_POST[debcred]='2';
+                        if ($_POST['cuenta'][0]=='2' || $_POST['cuenta'][0]=='3' || $_POST['cuenta'][0]=='4')
+                            $_POST['debcred']='2';
                         else
-                            $_POST[debcred]='1';
+                            $_POST['debcred']='1';
                         echo "<script>document.form2.defecto.value='0';</script>";
                     }
                     ?>
                     <td class="saludo1">Tipo:</td>
                     <td>
                         <select name="debcred" id="debcred" style="width:90%;">
-                            <option value="1" <?php if($_POST[debcred]=='1') echo "SELECTED"; ?>>Debito</option>
-                            <option value="2" <?php if($_POST[debcred]=='2') echo "SELECTED"; ?>>Credito</option>
+                            <option value="1" <?php if($_POST['debcred']=='1') echo "SELECTED"; ?>>Debito</option>
+                            <option value="2" <?php if($_POST['debcred']=='2') echo "SELECTED"; ?>>Credito</option>
                         </select>
                     </td>
                     <td  class="saludo1">CC:</td>
                     <td>
                         <select name="cc" style="width:80%;" id="cc"  onChange="validar()" onKeyUp="return tabular(event,this)">
                             <?php
-                            $linkbd=conectar_bd();
+                            
                             $sqlr="select *from centrocosto where estado='S'";
-                            $res=mysql_query($sqlr,$linkbd);
-                            while ($row =mysql_fetch_row($res)){
+                            $res=mysqli_query($linkbd,$sqlr);
+                            while ($row =mysqli_fetch_row($res)){
                                 echo "<option value=$row[0] ";
                                 $i=$row[0];
-                                if($i==$_POST[cc]){
+                                if($i==$_POST['cc']){
                                     echo "SELECTED";
                                 }
                                 echo ">".$row[0]." - ".$row[1]."</option>";	 	 
@@ -319,12 +317,12 @@
    		        </tr>
   	        </table>
 	        <?php
-            if($_POST[bc]=='1')
+            if($_POST['bc']=='1')
             {
-                $nresul=buscacuenta($_POST[cuenta]);
+                $nresul=buscacuenta($_POST['cuenta']);
                 if($nresul!='')
                 {
-                    $_POST[ncuenta]=$nresul;
+                    $_POST['ncuenta']=$nresul;
                     ?>
                     <script>
                     document.getElementById('cuentap').focus();</script>
@@ -332,19 +330,19 @@
                 }
                 else
                 {
-                    $_POST[ncuenta]="";
+                    $_POST['ncuenta']="";
                     ?>
                     <script>alert("Cuenta Incorrecta");document.form2.cuenta.focus();</script>
                     <?php
                 }
 			}
 			//**** cuenta presupuestal
-			if($_POST[bcp]=='1')
+			if($_POST['bcp']=='1')
             {
-                $nresulp=buscacuentapres($_POST[cuentap],2);
+                $nresulp=buscacuentapres($_POST['cuentap'],2);
                 if($nresulp!='')
                 {
-                    $_POST[ncuentap]=$nresulp;
+                    $_POST['ncuentap']=$nresulp;
                     ?>
                     <script>
                     document.getElementById('debcred').focus();</script>
@@ -352,19 +350,19 @@
                 }
                 else
                 {
-                    $_POST[ncuentap]="";
+                    $_POST['ncuentap']="";
                     ?>
                     <script>alert("Cuenta Incorrecta");document.form2.cuentap.focus();</script>
                     <?php
                 }
 			}
 	        //*** centro  costo
-            if($_POST[bcc]=='1')
+            if($_POST['bcc']=='1')
             {
-                $nresul=buscacentro($_POST[cc]);
+                $nresul=buscacentro($_POST['cc']);
                 if($nresul!='')
                 {
-                    $_POST[ncc]=$nresul;
+                    $_POST['ncc']=$nresul;
                     ?>
                     <script>
                     document.getElementById('cuenta').focus();document.getElementById('cuenta').select();</script>
@@ -372,7 +370,7 @@
                 }
                 else
                 {
-                    $_POST[ncc]="";
+                    $_POST['ncc']="";
                     ?>
                     <script>alert("Centro de Costos Incorrecto");document.form2.cc.focus();</script>
                     <?php
@@ -385,52 +383,52 @@
 	                <tr><td class="titulos2">Fecha</td><td class="titulos2">CC</td><td class="titulos2">Cuenta</td><td class="titulos2">Nombre Cuenta</td><td class="titulos2">Debito</td><td class="titulos2">Credito</td><td class="titulos2"><img src="imagenes/del.png" ><input type='hidden' name='elimina' id='elimina'></td></tr>
                     <?php
                             
-                    if ($_POST[elimina]!='')
+                    if ($_POST['elimina']!='')
 		            {
-                        $posi=$_POST[elimina];
-                        unset($_POST[tcuentas][$posi]);
-                        unset($_POST[dcuentas][$posi]);
-                        unset($_POST[dncuentas][$posi]);
-                        unset($_POST[dcuentasp][$posi]);
-                        unset($_POST[dncuentasp][$posi]);
-                        unset($_POST[dccs][$posi]);
-                        unset($_POST[dcreditos][$posi]);		 		 		 		 		 
-                        unset($_POST[ddebitos][$posi]);	
-                        unset($_POST[fecha][$posi]);		 
-                        $_POST[tcuentas]= array_values($_POST[tcuentas]); 
-                        $_POST[dcuentas]= array_values($_POST[dcuentas]); 
-                        $_POST[dncuentas]= array_values($_POST[dncuentas]); 
-                        $_POST[dcuentasp]= array_values($_POST[dcuentasp]); 
-                        $_POST[dncuentasp]= array_values($_POST[dncuentasp]); 		 		 		 
-                        $_POST[dccs]= array_values($_POST[dccs]); 
-                        $_POST[fecha]= array_values($_POST[fecha]); 
-                        $_POST[dcreditos]= array_values($_POST[dcreditos]); 
-                        $_POST[ddebitos]= array_values($_POST[ddebitos]); 		 		 		 		 
+                        $posi=$_POST['elimina'];
+                        unset($_POST['tcuentas'][$posi]);
+                        unset($_POST['dcuentas'][$posi]);
+                        unset($_POST['dncuentas'][$posi]);
+                        unset($_POST['dcuentasp'][$posi]);
+                        unset($_POST['dncuentasp'][$posi]);
+                        unset($_POST['dccs'][$posi]);
+                        unset($_POST['dcreditos'][$posi]);		 		 		 		 		 
+                        unset($_POST['ddebitos'][$posi]);	
+                        unset($_POST['fecha'][$posi]);		 
+                        $_POST['tcuentas']= array_values($_POST['tcuentas']); 
+                        $_POST['dcuentas']= array_values($_POST['dcuentas']); 
+                        $_POST['dncuentas']= array_values($_POST['dncuentas']); 
+                        $_POST['dcuentasp']= array_values($_POST['dcuentasp']); 
+                        $_POST['dncuentasp']= array_values($_POST['dncuentasp']); 		 		 		 
+                        $_POST['dccs']= array_values($_POST['dccs']); 
+                        $_POST['fecha']= array_values($_POST['fecha']); 
+                        $_POST['dcreditos']= array_values($_POST['dcreditos']); 
+                        $_POST['ddebitos']= array_values($_POST['ddebitos']); 		 		 		 		 
                     }
 	
-                    if ($_POST[agregadet]=='1')
+                    if ($_POST['agregadet']=='1')
                     {
                         $cuentacred=0;
                         $cuentadeb=0;
                         $diferencia=0;
-                        $_POST[tcuentas][]='N';
-                        $_POST[dcuentas][]=$_POST[cuenta];
-                        $_POST[dncuentas][]=$_POST[ncuenta];
-                        $_POST[dcuentasp][]=$_POST[cuentap];
-                        $_POST[dncuentasp][]=$_POST[ncuentap];		 
-                        $_POST[dccs][]=$_POST[cc];
-                        $_POST[fecha][]=$_POST[fecha1];	
-                        if ($_POST[debcred]==1)
+                        $_POST['tcuentas'][]='N';
+                        $_POST['dcuentas'][]=$_POST['cuenta'];
+                        $_POST['dncuentas'][]=$_POST['ncuenta'];
+                        $_POST['dcuentasp'][]=$_POST['cuentap'];
+                        $_POST['dncuentasp'][]=$_POST['ncuentap'];		 
+                        $_POST['dccs'][]=$_POST['cc'];
+                        $_POST['fecha'][]=$_POST['fecha1'];	
+                        if ($_POST['debcred']==1)
                         {
-                            $_POST[dcreditos][]='N';
-                            $_POST[ddebitos][]="S";
+                            $_POST['dcreditos'][]='N';
+                            $_POST['ddebitos'][]="S";
                         }
                         else
                         {
-                            $_POST[dcreditos][]='S';
-                            $_POST[ddebitos][]="N";
+                            $_POST['dcreditos'][]='S';
+                            $_POST['ddebitos'][]="N";
                         }
-                        $_POST[agregadet]=0;
+                        $_POST['agregadet']=0;
                         ?>
                         <script>
                             //document.form2.cuenta.focus();	
@@ -441,16 +439,16 @@
                     }
                     $iter='saludo1a';
                     $iter2='saludo2';
-                    for ($x=0;$x< count($_POST[dcuentas]);$x++)
+                    for ($x=0;$x< count($_POST['dcuentas']);$x++)
                     {
                         echo "
                         <tr class='$iter'>
-                            <td><input name='fecha[]' value='".$_POST[fecha][$x]."' type='text' size='8' readonly class='inpnovisibles'></td>
-                            <td><input name='dccs[]' value='".$_POST[dccs][$x]."' type='text' size='2' readonly class='inpnovisibles'></td>
-                            <td><input name='tcuentas[]' value='".$_POST[tcuentas][$x]."' type='hidden' ><input name='dcuentas[]' value='".$_POST[dcuentas][$x]."' type='text' size='8' readonly class='inpnovisibles'></td>
-                            <td><input name='dncuentas[]' value='".$_POST[dncuentas][$x]."' type='text' size='70' readonly class='inpnovisibles'></td>
-                            <td><input name='ddebitos[]' value='".$_POST[ddebitos][$x]."' type='text' size='3' onDblClick='llamarventanadeb(this,$x)' readonly class='inpnovisibles'></td>
-                            <td><input name='dcreditos[]' value='".$_POST[dcreditos][$x]."' type='text' size='3' onDblClick='llamarventanacred(this,$x)' readonly class='inpnovisibles'></td>
+                            <td><input name='fecha[]' value='".$_POST['fecha'][$x]."' type='text' size='8' readonly class='inpnovisibles'></td>
+                            <td><input name='dccs[]' value='".$_POST['dccs'][$x]."' type='text' size='2' readonly class='inpnovisibles'></td>
+                            <td><input name='tcuentas[]' value='".$_POST['tcuentas'][$x]."' type='hidden' ><input name='dcuentas[]' value='".$_POST['dcuentas'][$x]."' type='text' size='8' readonly class='inpnovisibles'></td>
+                            <td><input name='dncuentas[]' value='".$_POST['dncuentas'][$x]."' type='text' size='70' readonly class='inpnovisibles'></td>
+                            <td><input name='ddebitos[]' value='".$_POST['ddebitos'][$x]."' type='text' size='3' onDblClick='llamarventanadeb(this,$x)' readonly class='inpnovisibles'></td>
+                            <td><input name='dcreditos[]' value='".$_POST['dcreditos'][$x]."' type='text' size='3' onDblClick='llamarventanacred(this,$x)' readonly class='inpnovisibles'></td>
                             <td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
                         </tr>";
                         $aux=$iter;
@@ -464,12 +462,11 @@
         </form>
 	    <?php 
 	    //********** GUARDAR EL COMPROBANTE ***********
-	    if($_POST[oculto]=='2')	
+	    if($_POST['oculto']=='2')	
 		{
             //rutina de guardado cabecera
-            $linkbd=conectar_bd();
             $sqlr="insert into conceptoscontables (codigo,nombre,modulo,tipo) values ('$_POST[numero]','$_POST[nombre]',10,'$_POST[tipoc]')";
-            if(!mysql_query($sqlr,$linkbd))
+            if(!mysqli_query($linkbd,$sqlr))
             {
                 echo "<table class='inicio'><tr><td class='saludo1'><center>No Se ha Almacenado con Exito El Concepto Contable, Error: $sqlr </center></td></tr></table>";
             }
@@ -477,12 +474,12 @@
             {
 		        echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Almacenado con Exito El Concepto Contable</center></td></tr></table>";
 		        //**** crear el detalle del concepto
-                for($x=0;$x<count($_POST[dcuentas]);$x++) 
+                for($x=0;$x<count($_POST['dcuentas']);$x++) 
                 {
-                    ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha][$x],$fecha);
+                    preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'][$x],$fecha);
                     $fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-		            $sqlr="insert into conceptoscontables_det (codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo,fechainicial) values ('$_POST[numero]','$_POST[tipoc]','".$_POST[tcuentas][$x]."','".$_POST[dcuentas][$x]."','".$_POST[dccs][$x]."','".$_POST[ddebitos][$x]."','".$_POST[dcreditos][$x]."','S','10','$fechaf')";
-                    $res=mysql_query($sqlr,$linkbd);
+		            $sqlr="insert into conceptoscontables_det (codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo,fechainicial) values ('$_POST[numero]','$_POST[tipoc]','".$_POST['tcuentas'][$x]."','".$_POST['dcuentas'][$x]."','".$_POST['dccs'][$x]."','".$_POST['ddebitos'][$x]."','".$_POST['dcreditos'][$x]."','S','10','$fechaf')";
+                    $res=mysqli_query($linkbd,$sqlr);
 		        }
 		    }
 	    }

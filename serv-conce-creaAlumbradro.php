@@ -3,7 +3,7 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
+	$linkbd=conectar_v7();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
@@ -176,7 +176,6 @@
         </table>
         <?php
         $vigencia=date(Y);
-        $linkbd=conectar_bd();
  
         if(!$_POST[oculto])
         {
@@ -187,8 +186,8 @@
             $_POST[valor]=0;		 
             $sqlr="select MAX(codigo) from conceptoscontables where modulo=10 and tipo='AL' and left(codigo,1)!='P' order by codigo Desc";
             //echo $sqlr;
-            $res=mysql_query($sqlr);
-            $row=mysql_fetch_row($res);
+            $res=mysqli_query($linkbd, $sqlr);
+            $row=mysqli_fetch_row($res);
             $_POST[numero]=$row[0]+1;
             if(strlen($_POST[numero])==1)
             {
@@ -298,10 +297,10 @@
                     <td>
                         <select name="cc" style="width:80%;" id="cc"  onChange="validar()" onKeyUp="return tabular(event,this)">
                             <?php
-                            $linkbd=conectar_bd();
+                            
                             $sqlr="select *from centrocosto where estado='S'";
-                            $res=mysql_query($sqlr,$linkbd);
-                            while ($row =mysql_fetch_row($res)){
+                            $res=mysqli_query($linkbd,$sqlr);
+                            while ($row =mysqli_fetch_row($res)){
                                 echo "<option value=$row[0] ";
                                 $i=$row[0];
                                 if($i==$_POST[cc]){
@@ -467,9 +466,8 @@
 	    if($_POST[oculto]=='2')	
 		{
             //rutina de guardado cabecera
-            $linkbd=conectar_bd();
             $sqlr="insert into conceptoscontables (codigo,nombre,modulo,tipo) values ('$_POST[numero]','$_POST[nombre]',10,'$_POST[tipoc]')";
-            if(!mysql_query($sqlr,$linkbd))
+            if(!mysqli_query($linkbd,$sqlr))
             {
                 echo "<table class='inicio'><tr><td class='saludo1'><center>No Se ha Almacenado con Exito El Concepto Contable, Error: $sqlr </center></td></tr></table>";
             }
@@ -479,11 +477,11 @@
 		        //**** crear el detalle del concepto
                 for($x=0;$x<count($_POST[dcuentas]);$x++) 
                 {
-                    ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha][$x],$fecha);
+                    preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST[fecha][$x],$fecha);
                     $fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 		            $sqlr="insert into conceptoscontables_det (codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo,fechainicial) values ('$_POST[numero]','$_POST[tipoc]','".$_POST[tcuentas][$x]."','".$_POST[dcuentas][$x]."','".$_POST[dccs][$x]."','".$_POST[ddebitos][$x]."','".$_POST[dcreditos][$x]."','S','10','$fechaf')";
                     //echo $sqlr;
-                    $res=mysql_query($sqlr,$linkbd);
+                    $res=mysqli_query($linkbd,$sqlr);
 		        }
 		    }
 	    }

@@ -1,8 +1,8 @@
 <?php 
-	require_once '/PHPExcel/Classes/PHPExcel.php';// Incluir la libreria PHPExcel
-	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
-	require"comun.inc";
-	require"funciones.inc";
+	require_once 'PHPExcel/Classes/PHPExcel.php';// Incluir la libreria PHPExcel
+	include 'PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
  
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
@@ -76,11 +76,11 @@
 	$objWorksheet->fromArray(array(utf8_encode('Nit Tercero'),utf8_encode('Razon Social'),'Cuenta',utf8_encode('Cuenta Contable'),utf8_encode('Estado'),utf8_encode('Tipo cuenta')),NULL,'A3');
 
 
-	if (count($_POST[nitercero])>0) {
-		for ($i=0; $i < count($_POST[nitercero]); $i++) { 
+	if (count($_POST['nitercero'])>0) {
+		for ($i=0; $i < count($_POST['nitercero']); $i++) { 
 			$x=$i+4;
 			
-			$objWorksheet->fromArray(array($_POST[nitercero][$i],$_POST[rasocial][$i],$_POST[cuenta][$i],$_POST[cuentacont][$i],$_POST[cuentaban][$i],$_POST[tipocuenta][$i]),NULL,'A'.$x);
+			$objWorksheet->fromArray(array($_POST['nitercero'][$i],$_POST['rasocial'][$i],$_POST['cuenta'][$i],$_POST['cuentacont'][$i],$_POST['cuentaban'][$i],$_POST['tipocuenta'][$i]),NULL,'A'.$x);
 			$objPHPExcel->getActiveSheet()->getStyle("A$x:F$x")->applyFromArray($borders);			
 			$objPHPExcel->getActiveSheet()->getStyle('A')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
 			$objPHPExcel->getActiveSheet()->getStyle('B')->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_JUSTIFY,));

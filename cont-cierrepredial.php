@@ -201,7 +201,7 @@
                         <td class="titulos2">Saldo</td>
                		</tr>    
   					<?php
-  						if($_POST[bcc]!='')
+  						if($_POST['bcc']!='')
 			 			{
 			  				$nresul=buscacuenta($_POST['cuentamiles']);
 			  				if($nresul!='')

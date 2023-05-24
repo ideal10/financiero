@@ -26,7 +26,12 @@
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/calendario.js"></script>
         <script type="text/javascript" src="css/programas.js"></script>
+		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
 <script>
+	$(window).load(function () {
+		$('#cargando').hide();
+	});
+
 //************* ver reporte ************
 function validar(){document.form2.submit();}
 //************* genera reporte ************
@@ -53,6 +58,9 @@ function excell()
 </script>
 </head>
 <body>
+	<div id="cargando" style=" position:absolute;left: 46%; bottom: 45%">
+		<img src="imagenes/loading.gif" style=" width: 80px; height: 80px"/>
+	</div>
 <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 <span id="todastablas2"></span>
 <table>

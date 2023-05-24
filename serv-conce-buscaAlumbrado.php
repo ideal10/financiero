@@ -1,10 +1,9 @@
-<!--V 1000 14/12/16 -->
 <?php
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -183,7 +182,7 @@
             <div class="subpantalla" style="height:68.5%; width:99.6%;">
                 <?php
                 $oculto=$_POST['oculto'];
-                $linkbd=conectar_bd();
+                
                 $crit1="";
                 $cond2="";
                 if ($_POST[nombre]!="")
@@ -194,12 +193,12 @@
 
                 //sacar el consecutivo 
 	            $sqlr="select *from conceptoscontables where conceptoscontables.modulo='10' and conceptoscontables.tipo='AL' ".$crit1." order by conceptoscontables.codigo";
-                $resp = mysql_query($sqlr,$linkbd);
-                $ntr = mysql_num_rows($resp);
+                $resp = mysqli_query($linkbd,$sqlr);
+                $ntr = mysqli_num_rows($resp);
                 $_POST[numtop]=$ntr;
                 $nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
                 $sqlr="select *from conceptoscontables where conceptoscontables.modulo='10' and conceptoscontables.tipo='AL' ".$crit1." order by conceptoscontables.codigo ".$cond2;
-                $resp = mysql_query($sqlr,$linkbd);			
+                $resp = mysqli_query($linkbd,$sqlr);			
                 $co='saludo1a';
                 $co2='saludo2';	
                 $numcontrol=$_POST[nummul]+1;
@@ -248,10 +247,10 @@
                 $iter='saludo1a';
                 $iter2='saludo2';
                 $filas=1;
-                while ($row =mysql_fetch_row($resp)){
+                while ($row =mysqli_fetch_row($resp)){
                     $sq="select fechainicial from conceptoscontables_det where codigo='$row[0]' and modulo='$row[2]' and tipo='$row[3]'";
-                    $rs = mysql_query($sq,$linkbd);
-                    $rw =mysql_fetch_row($rs);
+                    $rs = mysqli_query($linkbd,$sq);
+                    $rw =mysqli_fetch_row($rs);
                     if($gidcta!=""){
                         if($gidcta==$row[0]){
                             $estilo='background-color: yellow;';

@@ -278,49 +278,65 @@ var app = new Vue({
 
         buscarCta: async function(){
             if(this.cuenta != ''){
-                this.loading = true;
-                await axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=buscarCuenta&cuenta=' + this.cuenta)
-                .then((response) => {
-                    //console.log(response.data.resultBusquedaCuenta);
-                    if(response.data.resultBusquedaCuenta.length > 0){
-                        if(response.data.resultBusquedaCuenta[0][1] == 'C'){
-                            app.nombreCuenta = response.data.resultBusquedaCuenta[0][0];
-                            app.codigoCpc = '';
-                            app.nombreCodigoCpc = '';
-                            app.tieneCpc();
-                            
-                        }else{
-                            Swal.fire(
-                            'Tipo de cuenta incorrecto.',
-                            'Escoger una cuenta de captura (C)',
-                            'warning'
-                            ).then((result) => {
-                                app.nombreCuenta = '';
-                                app.cuenta = '';
+                if(this.tiposDeGasto[this.tipoGasto-1][2] == this.cuenta.substring(0, 3)){
+
+                    this.loading = true;
+                    await axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=buscarCuenta&cuenta=' + this.cuenta)
+                    .then((response) => {
+                        //console.log(response.data.resultBusquedaCuenta);
+                        if(response.data.resultBusquedaCuenta.length > 0){
+                            if(response.data.resultBusquedaCuenta[0][1] == 'C'){
+                                app.nombreCuenta = response.data.resultBusquedaCuenta[0][0];
                                 app.codigoCpc = '';
                                 app.nombreCodigoCpc = '';
                                 app.tieneCpc();
                                 
-                            });
+                            }else{
+                                Swal.fire(
+                                'Tipo de cuenta incorrecto.',
+                                'Escoger una cuenta de captura (C)',
+                                'warning'
+                                ).then((result) => {
+                                    app.nombreCuenta = '';
+                                    app.cuenta = '';
+                                    app.codigoCpc = '';
+                                    app.nombreCodigoCpc = '';
+                                    app.tieneCpc();
+                                    
+                                });
+                            }
+                            
+                        }else{
+                            Swal.fire(
+                                'Cuenta incorrecta.',
+                                'Esta cuenta no existe en el catalogo CCPET.',
+                                'warning'
+                                ).then((result) => {
+                                    app.nombreCuenta = '';
+                                    app.cuenta = '';
+                                    app.codigoCpc = '';
+                                    app.nombreCodigoCpc = '';
+                                    app.tieneCpc();
+                                });
                         }
                         
-                    }else{
-                        Swal.fire(
-                            'Cuenta incorrecta.',
-                            'Esta cuenta no existe en el catalogo CCPET.',
-                            'warning'
-                            ).then((result) => {
-                                app.nombreCuenta = '';
-                                app.cuenta = '';
-                                app.codigoCpc = '';
-                                app.nombreCodigoCpc = '';
-                                app.tieneCpc();
-                            });
-                    }
-                    
-                }).finally(() => {
-                    this.loading =  false;
-                });
+                    }).finally(() => {
+                        this.loading =  false;
+                    });
+
+                }else{
+                    Swal.fire(
+                        'Cuenta incorrecta.',
+                        'Esta cuenta no coincide con el tipo de gasto seleccionado.',
+                        'warning'
+                        ).then((result) => {
+                            app.nombreCuenta = '';
+                            app.cuenta = '';
+                            app.codigoCpc = '';
+                            app.nombreCodigoCpc = '';
+                            app.tieneCpc();
+                        });
+                }
                 
             }else{
                 this.nombreCuenta = '';

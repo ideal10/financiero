@@ -5,6 +5,7 @@
 	require "funciones.inc";
 	session_start();
 	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -129,10 +130,9 @@
 			{
 				var codigo = document.getElementById('codban').value;
 				var nombre = document.getElementById('nomban').value;
-				var claseUso = document.getElementById('vuso').value;
 				var tipoUso = document.getElementById('tipoUso').value;
 
-				if (codigo.trim() != '' && nombre.trim() && claseUso != '-1' && tipoUso != '-1') 
+				if (codigo.trim() != '' && nombre.trim() && tipoUso != '-1') 
 				{
 					despliegamodalm('visible','4','Esta Seguro de Guardar','1');
 				}
@@ -197,7 +197,6 @@
 				if(@$_POST['oculto'] == "")
 				{
 					$_POST['onoffswitch'] = "S";
-					$_POST['codban'] = selconsecutivo('srvestratos','id');
 				}
 			?>
 
@@ -212,7 +211,7 @@
 					<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
 
 					<td style="width:15%;">
-						<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:100%;height:30px;text-align:center;" readonly/>
+						<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:100%;height:30px;text-align:center;"/>
 					</td>
 
 					<td class="tamano01" style="width:3cm;">Estrato:</td>
@@ -246,45 +245,6 @@
 							?>
 						</select>
 					</td>
-
-
-					<td class="tamano01" style="width:3cm;">Clase de Uso:</td>
-
-					<td style="width:15%;">
-						<select name="vuso" id="vuso" style="width:100%">
-							<option value="-1">:: Seleccione Clase ::</option>		
-							<?php
-								$sqlr = " SELECT id,nombre FROM srvusosdesuelo WHERE estado = 'S' ORDER BY id; ";
-
-								$resp = mysqli_query($linkbd,$sqlr);
-
-								while ($row = mysqli_fetch_row($resp))
-								{
-									if($_POST['vuso'] == $row[0])
-									{
-										echo "<option value='$row[0]' SELECTED>$row[1]</option>";
-									}
-									else 
-									{
-										echo "<option value='$row[0]'>$row[1]</option>no";
-									}
-								}
-							?>
-						</select>
-					</td>
-
-					<td class="tamano01" style="width:3cm;">Estado:</td>
-					
-					<td>
-						<div class="onoffswitch">
-							<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@ $_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
-							<label class="onoffswitch-label" for="myonoffswitch">
-								<span class="onoffswitch-inner"></span>
-								<sp an class="onoffswitch-switch"></span>
-							</label>
-						</div>
-					</td>
-				</tr>
 			</table>
 
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
@@ -292,25 +252,13 @@
 			<?php 
 				if(@$_POST['oculto'] == "2")
 				{
-					if (@$_POST['onoffswitch'] != 'S')
-					{
-						$valest = 'N';
-					}
-					else 
-					{
-						$valest = 'S';
-					}
-					$_POST['codban'] = selconsecutivo('srvestratos','id');
-
-					$sqlr = " INSERT INTO srvestratos (id,descripcion,uso,tipo,estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','".$_POST['vuso']."','".$_POST['tipoUso']."','$valest') ";
+					$sqlr = " INSERT INTO srvestratos (id,descripcion,tipo,estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','".$_POST['tipoUso']."','S') ";
 
 					if (!mysqli_query($linkbd,$sqlr))
 					{
-						$e = mysqli_error(mysqli_query($linkbd,$sqlr));
-
 						echo"
 						<script>
-							despliegamodalm('visible','2','No se pudo ejecutar la petici&oacute;n: $e');
+							despliegamodalm('visible','2','No se pudo ejecutar la petici&oacute;n');
 							</script>";
 					}
 					else 

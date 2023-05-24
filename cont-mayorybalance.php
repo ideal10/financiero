@@ -80,7 +80,7 @@
                     <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
                     <a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"></a>
 					<a href="cont-balancepruebaexcel.php" target="_blank" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
-					<a href="<?php echo "archivos/".$_SESSION['usuario']."balanceprueba-nivel$_POST[nivel].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="Csv"></a>
+					<a href="<?php echo "archivos/".$_SESSION['usuario']."libromayorybalance-nivel$_POST[nivel].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="Csv"></a>
 					<a href="cont-librosoficiales.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
 			</tr>
@@ -106,7 +106,7 @@
  				?>
     			<table  align="center" class="inicio" >
       				<tr>
-						<td class="titulos" colspan="7" >.: Libro Mayor y Balances</td>
+						<td class="titulos" colspan="10" >.: Libro Mayor y Balances</td>
 						<td  class="cerrar"><a href="cont-principal.php">Cerrar</a></td>
       				</tr>
       				<tr>
@@ -157,6 +157,28 @@
 		  					</select>
 		  
           					<input id="periodonom2" name="periodonom2" type="hidden" value="<?php echo $_POST['periodonom2']?>" >        
+						</td>
+						<td class="saludo1" >Año:</td>
+						<td>
+							<select name="anio" id="anio">
+								<option value="-1">Seleccione...</option>
+								<?php
+								$sqlrAnio =  "SELECT anio FROM admbloqueoanio WHERE bloqueado='N' ORDER BY anio DESC";
+								$respAnio = mysqli_query($linkbd, $sqlrAnio);
+								while ($rowAnio =mysqli_fetch_row($respAnio)) 
+								{
+									$i=$rowAnio[0];
+									echo "<option value=$rowAnio[0]";
+									if($i==$_POST['anio'])
+									{
+										echo "SELECTED";
+										$_POST['anioV'] = $i;
+									}
+									echo " >".$rowAnio[0]."</option>";
+								}
+								?>
+							</select>
+							<input type="hidden" name="anioV" id="anioV" value="<?php echo $_POST['anioV'];?>">
 						</td>
        					<td class="saludo1">Centro Costo:</td>
 	  					<td>
@@ -249,8 +271,17 @@
 						//$namearch="archivos/".$_SESSION[usuario]."balanceprueba.csv";
 						//$Descriptor1 = fopen($namearch,"w+"); 
 						//fputs($Descriptor1,"CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
-						$_POST['fecha']="01/".$_POST['periodo1']."/".$vigusu;
-						$_POST['fecha2']="31/".$_POST['periodo1']."/".$vigusu;
+
+
+						/* $_POST['fecha']="01/".$_POST['periodo1']."/".$vigusu;
+						$_POST['fecha2']="31/".$_POST['periodo1']."/".$vigusu; */
+
+						$_POST['periodo1'] = str_pad($_POST['periodo1'], 2, "0", STR_PAD_LEFT);
+
+						$uldia=ultimodia($_POST['anio'],$_POST['periodo1']);
+
+						$_POST['fecha']="01"."/".$_POST['periodo1']."/".$_POST['anio'];	
+						$_POST['fecha2']=$uldia."/".$_POST['periodo1']."/".$_POST['anio'];
 						?>
 						<input name="fecha" type="hidden" id="fecha" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">  <input id="periodonom1" name="periodonom1" type="hidden" value="<?php echo $_POST['periodonom1']?>" > 
     					<input name="fecha2" type="hidden" id="fecha2" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">  <input id="periodo2" name="periodo2" type="hidden" value="<?php echo $_POST['periodo2']?>" >
@@ -298,12 +329,16 @@
 								$pctasb[$k][3]=0;	
 								$pctasb[$k][4]=0;	
 							}
+							$uldia=ultimodia($_POST['anio'],$_POST['periodo1']);
+							$_POST['fecha']="01"."/".$_POST['periodo1']."/".$_POST['anio'];	
+							$_POST['fecha2']=$uldia."/".$_POST['periodo1']."/".$_POST['anio'];
 							//unset($pctas);
 							//unset($pctasb);
 							//$pctas=array();
 							//$pctasb[]=array();
-							$_POST['fecha']="01/".$mini."/".$vigusu;
-							$_POST['fecha2']="31/".$mini."/".$vigusu;
+							/* $_POST['fecha']="01/".$mini."/".$vigusu;
+							$_POST['fecha2']="31/".$mini."/".$vigusu; */
+							
 							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 							$fechaf1=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
@@ -317,7 +352,7 @@
 							$fechafa2=date('Y-m-d',$fechafa2-((24*60*60)));
 							$mesinicial="CONCAT(YEAR(fecha),'-',MONTH(fecha))";
 							$mesinicial="CONCAT(YEAR(fecha),'-',MONTH(fecha))";
-  							echo "<table class='inicio'><tr><td colspan='8' class='titulos'>Balance de Prueba MES: $mini - $mf   $_POST[fecha] $_POST[fecha2]</td></tr>";
+  							echo "<table class='inicio'><tr><td colspan='8' class='titulos'>Libro mayor y balance MES: $mini - $mf   $_POST[fecha] $_POST[fecha2]</td></tr>";
   							echo "<tr><td class='titulos2'>Codigo</td><td class='titulos2'>Cuenta</td><td class='titulos2'>Saldo Anterior deb</td><td class='titulos2'>Saldo Anterior cred</td><td class='titulos2'>Debito</td><td class='titulos2'>Credito</td><td class='titulos2'>Saldo Final Deb</td><td class='titulos2'>Saldo Final Cred</td></tr>";
     						/* $tam=$niveles[$_POST[nivel]-1]; */
 							if(empty($_POST['cuenta1']) || empty($_POST['cuenta2'])){
@@ -484,9 +519,9 @@
 								$_POST['tsaldofinaldeb']=0;
 								$_POST['tsaldofinalcred']=0;
 	 
-								$namearch="archivos/".$_SESSION['usuario']."balanceprueba-nivel$_POST[nivel].csv";
+								$namearch="archivos/".$_SESSION['usuario']."libromayorybalance-nivel$_POST[nivel].csv";
 								$Descriptor1 = fopen($namearch,"w+"); 
-								fputs($Descriptor1,"CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
+								fputs($Descriptor1,"CODIGO;CUENTA;SALDO ANTERIOR DEB;SALDO ANTERIOR CRED;DEBITO;CREDITO;SALDO FINAL DEB;SALDO FINAL CRED\r\n");
 								$co='saludo1';
 								$co2='saludo2';
 								while($row=mysqli_fetch_row($res))
@@ -529,7 +564,7 @@
 										</tr>";
 	 									echo "<input type='hidden' name='dcuentas[]' value= '$row[1]'> <input type='hidden' name='dncuentas[]' value= '$row[2]'><input type='hidden' name='dsaldoantdeb[]' value= '$row[3]'><input type='hidden' name='dsaldoantcred[]' value= '$row[4]'> <input type='hidden' name='ddebitos[]' value= '$row[5]'> <input type='hidden' name='dcreditos[]' value= '$row[6]'><input type='hidden' name='dsaldodeb[]' value= '$row[7]'><input type='hidden' name='dsaldocred[]' value= '$row[8]'></tr>" ;
 	 
-	  								fputs($Descriptor1,$row[1].";".$row[2].";".number_format($row[3],2,",","").";".number_format($row[4],2,",","").";".number_format($row[5],2,",","").";".number_format($row[6],2,",","").";".number_format($row[7],2,",","").";".number_format($row[8],2,",","")."\r\n");
+	  								fputs($Descriptor1,$row[1].";".$row[2].";".number_format(round($row[3],2),2,".","").";".number_format(round($row[4],2),2,".","").";".number_format(round($row[5],2),2,".","").";".number_format(round($row[6],2),2,".","").";".number_format(round($row[7],2),2,".","").";".number_format($row[8],2,".","")."\r\n");
 									$aux=$co;
 									$co=$co2;
 									$co2=$aux;

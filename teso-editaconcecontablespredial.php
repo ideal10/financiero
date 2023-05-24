@@ -463,7 +463,7 @@
 		  			</td>
 				</tr>
 			</table>
-    		<div class="subpantalla" style="height:52%; width:99.6%; overflow-x:hidden;">
+    		<div class="subpantalla" style="height:48%; width:99.6%; overflow-x:hidden;">
 				<table class="inicio">
 					<tr><td class="titulos" colspan="7">Detalle Concepto</td></tr>
 					<tr><td class="titulos2">Fecha</td><td class="titulos2">CC</td><td class="titulos2">Cuenta</td><td class="titulos2">Nombre Cuenta</td><td class="titulos2">Debito</td><td class="titulos2">Credito</td><td class="titulos2"><img src="imagenes/del.png" ><input type='hidden' name='elimina' id='elimina'></td></tr>
@@ -556,8 +556,9 @@
 			$sqlr="delete from conceptoscontables where codigo='".$_POST['numero']."' and tipo='$_POST[tipoc]' and modulo ='4'";	 
 			mysqli_query($linkbd, $sqlr);
 			
-			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha'],$fecha);
-			$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+			/* preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha'],$fecha);
+			$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1]; */
+			$fechaf=$_POST['fecha'];
 			$sqlr="insert into conceptoscontables (codigo,nombre,modulo,tipo) values ('$_POST[numero]','$_POST[nombre]',4,'$_POST[tipoc]')";
 			if(!mysqli_query($linkbd, $sqlr))
 			{
@@ -570,11 +571,11 @@
 			//**** crear el detalle del concepto
 			for($x=0;$x<count($_POST['dcuentas']);$x++) 
 			{
-				preg_match("/([0-9]{2})\-([0-9]{2})\-([0-9]{4})/",$_POST['fecha'][$x],$fecha);
-				$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+				/* preg_match("/([0-9]{2})\-([0-9]{2})\-([0-9]{4})/",$_POST['fecha'][$x],$fecha);
+				$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1]; */
+				$fechaf=$_POST['fecha'][$x];
 				$sqlr="insert into conceptoscontables_det (codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo,fechainicial) values ('$_POST[numero]','$_POST[tipoc]','N','".$_POST['dcuentas'][$x]."','".$_POST['dccs'][$x]."','".$_POST['ddebitos'][$x]."','".$_POST['dcreditos'][$x]."','S','4','$fechaf')";
 				$res=mysqli_query($linkbd, $sqlr);
-				echo $sqlr;
 		 	}
 	   	}
 		?>	
