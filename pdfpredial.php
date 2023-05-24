@@ -270,7 +270,12 @@
 	}
 	$pdf->SetTextColor(0,0,0);
 	$pdf->SetY(74);
-	for($x=0;$x<count($_POST['dselvigencias']);$x++){	
+	if(count($_POST['dselvigencias']) > 10){
+		$banderay = 10;
+	}else{
+		$banderay = count($_POST['dselvigencias']);
+	}
+	for($x=0; $x<$banderay; $x++){	
 		$cont=0;
 		while($cont<count($_POST['dvigencias'])){
 			if($_POST['dvigencias'][$cont]==$_POST['dselvigencias'][$x]){
@@ -438,5 +443,204 @@
 	$pdf->SetFont('dejavusans','',6);
 	$pdf->Cell(190,2,'Señor Cajero: Por favor no colocar el sello en el código de barras',0,1,'C');
 	$pdf->Cell(190,2,'Copia Tesorería',0,1,'C');
+	//*****************************************************************************************************************************
+	if(count($_POST['dselvigencias']) > 10){
+		$pdf->AddPage();
+		$pdf->SetLineStyle(array('width' => 0, 'cap' => 'butt', 'join' => 'miter', 'dash' => 0, 'color' => array(0, 0, 0)));
+		$pdf->ln(5);
+		$pdf->RoundedRect(10, 41, 190, 24, 1.2, '1111', '');
+		$pdf->SetFont('dejavusans','',8);
+		$pdf->SetY(42);
+		$pdf->Cell(50,4,'CÉDULA CATASTRAL',0,0,'L');
+		$pdf->Line(58,41,58,53);
+		$pdf->Cell(90,4,'DIRECCIÓN',0,0,'L');
+		$pdf->Line(148,41,148,53);
+		$pdf->Cell(50,4,'VEREDA',0,0,'L');
+		$pdf->SetY(47);
+		$pdf->Cell(50,4,$_POST['catastral'],0,0,'L');
+		$pdf->Cell(90,4,substr(strtoupper($_POST['direccion']),0,80),0,0,'L');
+		$pdf->Cell(50,4,$_POST['vereda'],0,0,'L');
+		$pdf->Line(10,53,200,53);
+		$pdf->SetY(54);
+		$pdf->Cell(80,4,'NOMBRE',0,0,'L');
+		$pdf->Line(88,53,88,65);
+		$pdf->Cell(30,4,'CÉDULA / NIT',0,0,'L');
+		$pdf->Line(118,53,118,65);
+		$pdf->Cell(10,4,'HA',0,0,'L');
+		$pdf->Line(128,53,128,65);
+		$pdf->Cell(10,4,'M2',0,0,'L');
+		$pdf->Line(138,53,138,65);
+		$pdf->Cell(10,4,'AC',0,0,'L');
+		$pdf->Line(148,53,148,65);
+		$pdf->Cell(50,4,'FECHA DE LIQUIDACIÓN',0,0,'L');
+		$pdf->SetY(59);
+		$pdf->Cell(80,4,substr(strtoupper($_POST['ntercero']),0,50),0,0,'L');
+		$pdf->Cell(30,4,$_POST['tercero'],0,0,'L');
+		$pdf->Cell(10,4,$_POST['ha'],0,0,'L');
+		$pdf->Cell(10,4,$_POST['mt2'],0,0,'L');
+		$pdf->Cell(10,4,$_POST['areac'],0,0,'L');
+		$pdf->Cell(50,4,$_POST['fecha'],0,0,'L');
+		//detalle
+		$pdf->SetFont('dejavusans','',6);
+		$pdf->RoundedRect(10, 67, 190, 132, 1.2, '1111', '');
+		$pdf->SetY(67.5);
+		$pdf->SetX(10.6);
+		$pdf->SetFillColor(150,150,150);
+		$pdf->SetTextColor(255,255,255);
+		$pdf->Cell(189,5,'',0,0,'C',1);
+		$avaluoi=0;
+		$tasai=0;
+		$impuestoi=0;
+		//HORIZONTAL
+		$pdf->Line(10,73,200,73);
+		if(count($_POST['dvalorAlumbrado'])>0){
+			//VERTICAL
+			$pdf->Line(20,73,20,200);
+			$pdf->Line(35,73,35,200);
+			$pdf->Line(60,73,60,200);
+			$avaluoi=21;
+			$pdf->Line(70,73,70,200);
+			$tasai=18;
+			$pdf->Line(90,73,90,200);
+			$impuestoi=12;
+			$pdf->Line(105,73,105,200);
+			$interesi = 10;
+			$pdf->Line(122,73,122,200);
+			$impuestoAmbi=20;
+			$pdf->Line(135,73,135,200);
+			$interesesAmbi=10;
+			$pdf->Line(150,73,150,200);
+			$bombei=17;
+			$pdf->Line(166,73,166,200);
+			$descuentoi=14;
+			$pdf->Line(180,73,180,200);
+			$totali=15;
+			$pdf->SetY(68);
+			$pdf->Cell(10,4,'AÑO',0,0,'C');
+			$pdf->Cell(15,4,'CONCEPTO',0,0,'C');
+			$pdf->Cell(25,4,'AVALÚO',0,0,'C');
+			$pdf->Cell(10,4,'TASA',0,0,'C');
+			$pdf->Cell(20,4,'IMPUESTO',0,0,'C');
+			$pdf->Cell(15,4,'INTERESES',0,0,'C');
+			$pdf->Cell(15,4,'SOBRETASA',0,0,'C');
+			$pdf->Cell(15,4,'INT/SOBRET',0,0,'C');
+			$pdf->Cell(15,4,'BOMBEROS',0,0,'C');
+			$pdf->Cell(20,4,'ALUMBRADO PUB.',0,0,'C');
+			$pdf->Cell(14,4,'DESCUENTO',0,0,'C');
+			$pdf->Cell(20,4,'VALOR TOTAL',0,0,'C');
+		}else{
+			$pdf->Line(20,73,20,200);
+			$pdf->Line(35,73,35,200);
+			$pdf->Line(60,73,60,200);
+			$avaluoi=23;
+			$pdf->Line(70,73,70,200);
+			$tasai=10;
+			$pdf->Line(95,73,95,200);
+			$impuestoi=23;
+			$pdf->Line(111,73,111,200);
+			$interesi = 15;
+			$pdf->Line(127,73,127,200);
+			$impuestoAmbi = 15;
+			$pdf->Line(143,73,143,200);
+			$interesesAmbi=15;
+			$pdf->Line(159,73,159,200);
+			$bombei=15;
+			$pdf->Line(175,73,175,200);
+			$descuentoi=15;
+			$totali=23;
+			$pdf->SetY(68);
+			$pdf->Cell(10,4,'AÑO',0,0,'C');
+			$pdf->Cell(15,4,'CONCEPTO',0,0,'C');
+			$pdf->Cell(25,4,'AVALÚO',0,0,'C');
+			$pdf->Cell(10,4,'TASA',0,0,'C');
+			$pdf->Cell(25,4,'IMPUESTO',0,0,'C');
+			$pdf->Cell(16,4,'INTERESES',0,0,'C');
+			$pdf->Cell(16,4,'SOBRETASA',0,0,'C');
+			$pdf->Cell(16,4,'INT/SOBRET',0,0,'C');
+			$pdf->Cell(16,4,'BOMBEROS',0,0,'C');
+			$pdf->Cell(16,4,'DESCUENTO',0,0,'C');
+			$pdf->Cell(25,4,'VALOR TOTAL',0,0,'C');
+		}
+		$pdf->SetTextColor(0,0,0);
+		$pdf->SetY(74);
+		
+		for($x=10; $x<count($_POST['dselvigencias']); $x++){	
+			$cont=0;
+			while($cont<count($_POST['dvigencias'])){
+				if($_POST['dvigencias'][$cont]==$_POST['dselvigencias'][$x]){
+					$interes=$_POST['dinteres1'][$cont]+$_POST['dipredial'][$cont];
+					$pdf->Cell(10,4,$_POST['dvigencias'][$cont],0,0,'C');
+					$pdf->Cell(15,4,'PREDIAL',0,0,'L');
+					$pdf->Cell($avaluoi,4,number_format($_POST['dvaloravaluo'][$cont],2,',','.'),0,0,'R');
+					$pdf->Cell(2,4,'',0,0,'R');
+					$pdf->Cell($tasai,4,''.$_POST['dtasavig'][$cont].' xmil',0,0,'C');
+					$pdf->Cell($impuestoi,4,''.number_format($_POST['dpredial'][$cont],2,',','.'),0,0,'R');
+					$pdf->Cell(2,4,'',0,0,'R');
+					$pdf->Cell($interesi,4,''.number_format($interes,2,',','.'),0,0,'R');
+					$pdf->Cell(1,4,'',0,0,'R');
+					$pdf->Cell($impuestoAmbi,4,''.number_format($_POST['dimpuesto2'][$cont],2,',','.'),0,0,'R');
+					$pdf->Cell(1,4,'',0,0,'R');
+					$pdf->Cell($interesesAmbi,4,''.number_format($_POST['dinteres2'][$cont],2,',','.'),0,0,'R');
+					$pdf->Cell(1,4,'',0,0,'R');
+					$pdf->Cell($bombei,4,''.number_format($_POST['dimpuesto1'][$cont],2,',','.'),0,0,'R');
+					$pdf->Cell(1,4,'',0,0,'R');
+					if(count($_POST['dvalorAlumbrado'])>0){
+						$pdf->Cell(15,4,''.number_format($_POST['dvalorAlumbrado'][$cont],2,',','.'),0,0,'R');
+						$pdf->Cell(1,4,'',0,0,'R');
+					}
+					$pdf->Cell($descuentoi,4,''.number_format($_POST['ddescipredial'][$cont],2,',','.'),0,0,'R');
+					$pdf->Cell(1,4,'',0,0,'R');
+					$pdf->Cell($totali,4,''.number_format($_POST['dhavaluos'][$x],2,',','.'),0,0,'R');
+					$pdf->Cell(2,4,'',0,1,'R');
+				}
+				$cont=$cont +1;
+			}
+		}
+		$pdf->RoundedRect(130, 201, 70, 15, 1.2, '1111', '');
+		$pdf->SetY(201.5);
+		$pdf->SetX(130.6);
+		$pdf->SetFillColor(150,150,150);
+		//$pdf->SetTextColor(255,255,255);
+		$pdf->Cell(25,14,'',0,0,'C',1);
+
+		$pdf->SetY(202);
+		$pdf->SetX(160);
+		$pdf->SetFont('dejavusans','',6);
+		$pdf->Cell(15,4,'FECHA',0,0,'C');
+		$pdf->Cell(25,4,'VALOR',0,0,'C');
+		$pdf->SetY(208);
+		$pdf->SetX(160);
+
+		$pdf->SetFont('dejavusans','',7);
+		$pdf->Cell(15,4,$fecha,0,0,'C');
+		$pdf->Cell(25,4,number_format($_POST['totliquida'],2,',','.'),0,0,'R');	
+
+		$pdf->SetY(204);
+		$pdf->SetX(135);
+		$pdf->SetFont('dejavusans','B',10);
+		$pdf->SetTextColor(255,255,255);
+		$pdf->Cell(15,4,'PAGUESE',0,0,'C');
+		$pdf->SetY(209);
+		$pdf->SetX(135);
+		$pdf->Cell(15,4,'HASTA',0,0,'C');
+		$pdf->ln(8);
+		$pdf->SetTextColor(0,0,0);
+		$pdf->SetFont('dejavusans','',7);
+		$pdf->multicell(190,4,'Contra la presente liquidacion procede el recurso de reconsideracion dentro de los dos (2) meses siguientes a su notificacion',0);
+
+		$sqlr = "SELECT cuenta, nombre FROM bancopredial";
+		$res = mysqli_query($linkbd, $sqlr);
+		$row = mysqli_fetch_row($res);
+		if($row[0] != '')
+		{
+			$pdf->SetTextColor(0,0,0);
+			$pdf->SetFont('dejavusans','',7);
+			$pdf->Cell(190,4,'CUENTA CORRIENTE: '.$row[0].' - '.$row[1].'',0,1,'C');
+		}
+		
+		//*****************************************************************************************************************************
+		
+	}
+
 	$pdf->Output();
 ?> 
