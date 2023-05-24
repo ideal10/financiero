@@ -88,7 +88,7 @@
                     $_POST['descripcion'] = $rowInventario[2]; 
 
 
-                    $sqlInventarioDet = "SELECT codart, unspsc, cantidad_salida, unidad, bodega, cc, codcuentacre, valorunit, valortotal FROM almginventario_det WHERE codigo = $consecutivo AND tipomov = '2' AND tiporeg = '06'";
+                    $sqlInventarioDet = "SELECT codart, unspsc, cantidad_salida, unidad, bodega, cc, codcuentacre, valorunit, valortotal, LEFT(codart, 4), RIGHT(codart, 5) FROM almginventario_det WHERE codigo = $consecutivo AND tipomov = '2' AND tiporeg = '06'";
                     $resInventarioDet = mysqli_query($linkbd, $sqlInventarioDet);
 				}				
 			?>
@@ -161,7 +161,7 @@
 
                         while ($rowInventarioDet = mysqli_fetch_row($resInventarioDet)) {
 
-                            $sqlArticulos = "SELECT nombre FROM almarticulos WHERE codunspsc = $rowInventarioDet[1]";
+                            $sqlArticulos = "SELECT nombre FROM almarticulos WHERE codigo = $rowInventarioDet[10] AND grupoinven = $rowInventarioDet[9]";
                             $rowArticulos = mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulos));
 
                             $sqlBodegas = "SELECT nombre FROM almbodegas WHERE id_cc = $rowInventarioDet[4]";
