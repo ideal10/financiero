@@ -412,7 +412,7 @@
 						echo "<script>document.form2.ord.value=$rowot[0];document.form2.tot.value=$rowot[1];</script>";
 					}
 
-					$sqlr="select *from tesopredios where cedulacatastral='".$_POST['codcat']."' AND ORD='$_POST[ord]' AND TOT='$_POST[tot]'";
+					$sqlr="select *from tesopredios where cedulacatastral='".$_POST['codcat']."' AND ord='$_POST[ord]'";
 					$res=mysqli_query($linkbd, $sqlr);
 					while($row=mysqli_fetch_row($res))
 					{
