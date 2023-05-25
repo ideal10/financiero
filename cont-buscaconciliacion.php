@@ -176,7 +176,7 @@
 							}else{
 								$nomarchivo = '';
 							}
-							$sqlr1 = "SELECT * FROM conciliacion_cab WHERE cuenta = $row[1] AND periodo1 = '$fecha' AND periodo2 = '$ffecha'";
+							$sqlr1 = "SELECT * FROM conciliacion_cab WHERE cuenta = $row[1] AND periodo1 = '$fechaini' AND periodo2 = '$fechafin'";
 							$resp1 = mysqli_query($linkbd, $sqlr1);
 							$row1 = mysqli_fetch_row($resp1);
 							$dif = $val - $row1[2];
@@ -192,7 +192,7 @@
 							$sqlrbook = "SELECT  det.cuenta, (SUM(det.valdebito)-SUM(det.valcredito)) as saldof 
 							FROM comprobante_cab AS cab 
 							INNER JOIN comprobante_det AS det ON det.tipo_comp = cab.tipo_comp AND det.numerotipo = cab.numerotipo
-							WHERE det.cuenta = '$row[1]' AND cab.fecha BETWEEN '' AND '$ffecha' AND cab.estado = '1' 
+							WHERE det.cuenta = '$row[1]' AND cab.fecha BETWEEN '' AND '$fechafin' AND cab.estado = '1' 
 							GROUP BY det.cuenta 
 							ORDER BY cab.tipo_comp, cab.numerotipo, det.id_det, cab.fecha";
 							$resbook = mysqli_query($linkbd, $sqlrbook);
@@ -222,7 +222,7 @@
 								$estilo = '';
 								$estado = "Conciliado";
 							}
-						//	if ($val != 0 || $row1[2] != 0 || $saldoperant != 0)
+							if ($val != 0 || $row1[2] != 0 || $saldoperant != 0)
 							{
 								if($nomarchivo != ''){
 									$imgdescarga = "<a href='informacion/extractos/$nomarchivo' download><img src='imagenes/descargar_pdf.png' style='height:25px; width:25px;' title='Descargar Extracto'></a>";
