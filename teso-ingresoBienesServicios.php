@@ -28,7 +28,8 @@
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			function formatonumero(valor){
-			return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
+				//return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
+				return new Intl.NumberFormat("es-CO", {style: "currency", currency: "COP"}).format(valor);
 			}
 			function validar() {
 				document.form2.submit();
@@ -312,7 +313,6 @@
 										<option value="" >Seleccione...</option>
 										<?php
 											$sqlr = "SELECT id_recaudo, concepto FROM tesobienesservicios WHERE estado = 'S' AND id_recaudo NOT IN (SELECT id_recaudo FROM teso_ingreso_bienes_servicios) ORDER BY id_recaudo ASC";
-											//$sqlr="SELECT id_recaudo, concepto FROM tesobienesservicios WHERE estado = 'S'  ORDER BY id_recaudo ASC";
 											$resp = mysqli_query($linkbd,$sqlr);
 											while ($row = mysqli_fetch_row($resp)){
 												if($row[0]==$_POST['idrecaudo']){
@@ -377,23 +377,25 @@
 					</td>  
 				</tr>
 			</table>
-			<div class="tabs" style="height:75%; width:99.7%">
+			<div class="tabs" style="height:38%; width:99.7%;" id="myDiv">
 				<div class="tab" >
 					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
 					<label id="clabel" for="tab-1">Orden de pago</label>
-					<div class="content" style="overflow:hidden;">
-						<div class="subpantallac7">
-							<table class="inicio">
+					<div class="content" style="overflow:hidden;height:93%;">
+						<table class='tablamv3' style="height:99%;">
+							<thead>
 								<tr>
-									<td colspan="5" class="titulos">Detalle Recaudo</td>
-								</tr>                  
-								<tr class="titulos2" >
-									<td style="width: 5%;">C&oacute;digo</td>
-									<td >Ingreso</td>
-									<td style="width: 10%;">Centro Costo</td>
-									<td style="width: 15%;">Fuente</td>
-									<td style="width: 15%;">Valor</td>
+									<th class="titulos" style="text-align:left;">Detalle Recaudo</th>
 								</tr>
+								<tr >
+									<th class="titulosnew02" style="width: 5%;">C&oacute;digo</th>
+									<th class="titulosnew02">Ingreso</th>
+									<th class="titulosnew02" style="width: 10%;">Centro Costo</th>
+									<th class="titulosnew02" style="width: 15%;">Fuente</th>
+									<th class="titulosnew02" style="width: 15%;">Valor</th>
+								</tr>
+							</thead>
+							<tbody>
 								<?php
 									$_POST['totalc'] = 0;
 									$iter='saludo1a';
@@ -406,11 +408,11 @@
 										<input type='hidden' name='dfuente[]' value='".$_POST['dfuente'][$x]."'>
 										<input type='hidden' name='dvalores[]' value='".$_POST['dvalores'][$x]."'>
 										<tr class='$iter'>
-											<td>".$_POST['dcoding'][$x]."</td>
+											<td style='width: 5%;text-align:center;''>".$_POST['dcoding'][$x]."</td>
 											<td>".$_POST['dncoding'][$x]."</td>
-											<td>".$_POST['dncc'][$x]."</td>
-											<td>".$_POST['dfuente'][$x]."</td>
-											<td style='text-align:right;'>".number_format($_POST['dvalores'][$x],2,".",",")."</td>
+											<td style='width: 10%;text-align:center;''>".$_POST['dncc'][$x]."</td>
+											<td style='width: 15%;text-align:center;''>".$_POST['dfuente'][$x]."</td>
+											<td style='width: 15%;text-align:right;'>".number_format($_POST['dvalores'][$x],2,".",",")."</td>
 										</tr>";
 										$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
 										$_POST['totalcf'] = number_format($_POST['totalc'],2);
@@ -418,166 +420,163 @@
 									$resultado = convertir($_POST['totalc'],"PESOS");
 									$_POST['letras'] = $resultado." PESOS M/CTE";
 									echo "
+									<input type='hidden' name='letras' value='".$_POST['letras']."'>
+									<input type='hidden' name='totalcf' value='$_POST[totalcf]'>
+									<input type='hidden' name='totalc' value='$_POST[totalc]'>
 									<tr>
-										<td style='width:10%'>
-										</td>
-										<td class='saludo2' colspan='3'>Total</td>
-										<td class='saludo1'>
-											<input type='text' name='totalcf' value='$_POST[totalcf]' style='width:100%; text-align:right;' readonly>
-											<input type='hidden' name='totalc' value='$_POST[totalc]'>
-										</td>
+										<td></td>
+										<td style='width: 15%;text-align:right;'>Total</td>
+										<td style='width: 15%;text-align:right;'>".$_POST['totalcf']."</td>
 									</tr>
-									<tr>
-										<td class='saludo1'>Son:</td>
-										<td colspan='4' >
-											<input name='letras' type='text' style='width:100%;' value='$_POST[letras]' >
-										</td>
+									<tr class='$iter'>
+										<td class='titulosnew02' style='width:10%'>Son:</td>
+										<td class='titulosnew04' colspan='4' >".$_POST['letras']."</td>
 									</tr>";
-								?> 
-							</table>
-						</div>
+								?>
+							</tbody>
+						</table>
 					</div>
 				</div>
 				<div class="tab">
 					<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?> >
 					<label id="clabel" for="tab-2">Retenciones</label>
-					<div class="content" style="overflow-x:hidden;">
-						<table class="inicio ancho">
-							<tr>
-								<td class="titulos" colspan="10">Retenciones</td>
-								<td class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</td>
-							</tr>
-							<tr>
-								<td class="saludo1" style="width:12%;">Retencion y Descuento:</td>
-								<td style="width:15%;">
-									<select name="retencion" onChange="validar()" onKeyUp="return tabular(event,this)">
-										<option value="">Seleccione ...</option>
-										<?php
-											$sqlr="SELECT * FROM tesoretenciones WHERE estado='S'";
-											$res = mysqli_query($linkbd, $sqlr);
-											while ($row = mysqli_fetch_row($res)){
-												if("$row[0]" == $_POST['retencion']){
-													echo "<option value='$row[0]' SELECTED>$row[1] - $row[2]</option>";
-													$_POST['nretencion'] = $row[1]." - ".$row[2];
-													if($_POST['porcentaje'] == ''){
-														$_POST['porcentaje'] = $row[5];
-													}
-												}else {
-													echo "<option value='$row[0]'>$row[1] - $row[2]</option>";
-												} 	 
-											}
-										?>
-									</select>
-									<input type="hidden" value="<?php echo $_POST['nretencion']?>" name="nretencion">
-								</td>
-								<input type="hidden" id="contador" name="contador"  value="<?php echo $_POST['contador']; ?>" >
-								<input type="hidden" id="oculto12" name="oculto12"  value="<?php echo $_POST['oculto12']; ?>">
-								<input type="hidden" name="estado"  value="<?php echo $_POST['estado']; ?>" >
-								<td style="width:8%;" class="saludo1">Porcentaje:</td>
-								<td style="width:6%;"><input type="text" id="porcentaje" name="porcentaje" value="<?php echo $_POST['porcentaje']?>"></td>
-								<td class="saludo1" style="width:4%;">Valor:</td>
-								<td style="width:10%;">
-									<input type="text" id="vporcentaje" name="vporcentaje" value="<?php echo $_POST['vporcentaje']?>" >
-									<input type="hidden" name="calculaRetencion" id="calculaRetencion" value="<?php echo $_POST['calculaRetencion'] ?>">
-								</td>
-								<td colspan="2" style="padding-bottom:0px"><em class="botonflechaverde" onClick="agregardetalled();">Agregar</em></td>
-							</tr>
-							<input type="hidden" name="agregadetdes" value="0" >
-							<?php
-								if ($_POST['eliminad'] != ''){ 
-									$posi = $_POST['eliminad'];
-									unset($_POST['ddescuentos'][$posi]);
-									unset($_POST['dndescuentos'][$posi]);
-									unset($_POST['dporcentajes'][$posi]);
-									unset($_POST['ddesvalores'][$posi]);
-									unset($_POST['ddestipo'][$posi]);
-									$_POST['ddescuentos'] = array_values($_POST['ddescuentos']); 
-									$_POST['dndescuentos'] = array_values($_POST['dndescuentos']); 
-									$_POST['dporcentajes'] = array_values($_POST['dporcentajes']); 
-									$_POST['ddesvalores'] = array_values($_POST['ddesvalores']);
-									$_POST['ddestipo'] = array_values($_POST['ddestipo']); 		 	 
-								}	 
-								if ($_POST['agregadetdes']=='1'){
-									$codrete = '';
-									if(strlen($_POST['retencion'])>1){
-										$codrete = $_POST['retencion'];
-									}else{
-										$codrete = '0'.$_POST['retencion'];
-									}
-									$_POST['ddescuentos'][] = $codrete;
-									$_POST['dndescuentos'][] = $_POST['nretencion'];
-									$_POST['dporcentajes'][] = $_POST['porcentaje'];
-									$_POST['ddesvalores'][] = $_POST['vporcentaje'];
-									$_POST['ddestipo'][] = 'N';
-									$_POST['agregadetdes'] = '0';
-									echo"
-									<script>
-										document.form2.porcentaje.value='';
-										document.form2.vporcentaje.value=0;	
-										document.form2.retencion.value='';	
-									</script>";
-								}
-							?>
-						</table>
-						<table class="inicio">
-							<tr>
-								<td class="titulos">Descuento</td>
-								<td class="titulos">%</td>
-								<td class="titulos">Valor</td>
-								<td class="titulos2"><img src="imagenes/del.png" ></td>
-							</tr>
-							<input type='hidden' name='eliminad' id='eliminad'>
-							<?php
-								$totaldes = 0;
-								$iter='saludo1a';
-								$iter2='saludo2';
-								$_POST['tdescuentosn'] = 0;
-								if(isset($_POST['ddescuentos'])){
-									for ($x = 0; $x<count($_POST['ddescuentos']); $x++){
-										echo "
-										<input type='hidden' name='dndescuentos[]' value='".$_POST['dndescuentos'][$x]."'>
-										<input type='hidden' name='ddescuentos[]' value='".$_POST['ddescuentos'][$x]."' >
-										<input type='hidden' name='dporcentajes[]' value='".$_POST['dporcentajes'][$x]."'>
-										<input type='hidden' name='ddesvalores[]' value='".$_POST['ddesvalores'][$x]."'>
-										<input type='hidden' name='ddestipo[]' value='".$_POST['ddestipo'][$x]."'>
-										<tr class='$iter'>
-											<td>".$_POST['dndescuentos'][$x]."</td>
-											<td>".$_POST['dporcentajes'][$x]."</td>
-											<td style='text-align:right;'>".number_format($_POST['ddesvalores'][$x],2,".",",")."</td>";
-										if($_POST['ddestipo'][$x]== 'N'){
-											echo"
-												<td><a href='#' onclick='eliminard($x)'><img src='imagenes/del.png'></a></td>
-											</tr>";
+					<div class="content" style="overflow:hidden;height:93%;">
+						<table class='tablamv3 ancho' style="height:99%;">
+							<thead>
+								<tr><th class="titulos" style="text-align:left;">Retenciones</th></tr>
+								<tr>
+									<th class="saludo1" style="width:12%;">Retencion y Descuento:</th>
+									<th style="width:15%;">
+										<select name="retencion" onChange="validar()" onKeyUp="return tabular(event,this)">
+											<option value="">Seleccione ...</option>
+											<?php
+												$sqlr="SELECT * FROM tesoretenciones WHERE estado='S'";
+												$res = mysqli_query($linkbd, $sqlr);
+												while ($row = mysqli_fetch_row($res)){
+													if("$row[0]" == $_POST['retencion']){
+														echo "<option value='$row[0]' SELECTED>$row[1] - $row[2]</option>";
+														$_POST['nretencion'] = $row[1]." - ".$row[2];
+														if($_POST['porcentaje'] == ''){
+															$_POST['porcentaje'] = $row[5];
+														}
+													}else {
+														echo "<option value='$row[0]'>$row[1] - $row[2]</option>";
+													} 	 
+												}
+											?>
+										</select>
+										<input type="hidden" value="<?php echo $_POST['nretencion']?>" name="nretencion">
+									</th>
+									<input type="hidden" id="contador" name="contador"  value="<?php echo $_POST['contador']; ?>" >
+									<input type="hidden" id="oculto12" name="oculto12"  value="<?php echo $_POST['oculto12']; ?>">
+									<input type="hidden" name="estado"  value="<?php echo $_POST['estado']; ?>" >
+									<th style="width:8%;" class="saludo1">Porcentaje:</th>
+									<th style="width:6%;"><input type="text" id="porcentaje" name="porcentaje" value="<?php echo $_POST['porcentaje']?>"></th>
+									<th class="saludo1" style="width:4%;">Valor:</th>
+									<th style="width:10%;">
+										<input type="text" id="vporcentaje" name="vporcentaje" value="<?php echo $_POST['vporcentaje']?>" >
+										<input type="hidden" name="calculaRetencion" id="calculaRetencion" value="<?php echo $_POST['calculaRetencion'] ?>">
+									</th>
+									<th style="width:10%;"><em class="botonflechaverde" onClick="agregardetalled();">Agregar</em></th>
+									<th></th>
+								</tr>
+								<input type="hidden" name="agregadetdes" value="0" >
+								<?php
+									if ($_POST['eliminad'] != ''){ 
+										$posi = $_POST['eliminad'];
+										unset($_POST['ddescuentos'][$posi]);
+										unset($_POST['dndescuentos'][$posi]);
+										unset($_POST['dporcentajes'][$posi]);
+										unset($_POST['ddesvalores'][$posi]);
+										unset($_POST['ddestipo'][$posi]);
+										$_POST['ddescuentos'] = array_values($_POST['ddescuentos']); 
+										$_POST['dndescuentos'] = array_values($_POST['dndescuentos']); 
+										$_POST['dporcentajes'] = array_values($_POST['dporcentajes']); 
+										$_POST['ddesvalores'] = array_values($_POST['ddesvalores']);
+										$_POST['ddestipo'] = array_values($_POST['ddestipo']); 		 	 
+									}	 
+									if ($_POST['agregadetdes']=='1'){
+										$codrete = '';
+										if(strlen($_POST['retencion'])>1){
+											$codrete = $_POST['retencion'];
 										}else{
-											echo"
-												<td></td>
-											</tr>";
-											$_POST['tdescuentosn'] += $_POST['ddesvalores'][$x];
+											$codrete = '0'.$_POST['retencion'];
 										}
-										$totaldes += $_POST['ddesvalores'][$x];
-										$aux = $iter;
-										$iter = $iter2;
-										$iter2 = $aux;
+										$_POST['ddescuentos'][] = $codrete;
+										$_POST['dndescuentos'][] = $_POST['nretencion'];
+										$_POST['dporcentajes'][] = $_POST['porcentaje'];
+										$_POST['ddesvalores'][] = $_POST['vporcentaje'];
+										$_POST['ddestipo'][] = 'N';
+										$_POST['agregadetdes'] = '0';
+										echo"
+										<script>
+											document.form2.porcentaje.value='';
+											document.form2.vporcentaje.value=0;	
+											document.form2.retencion.value='';	
+										</script>";
 									}
-								}
-								if(isset($totaldes)){
-									echo"
-									<script>
-										document.form2.total_retencion.value = '$".number_format($totaldes,2,".",",")."';
-										document.form2.total_retencion1.value ='$totaldes';
-										document.form2.total_ingreso1.value = Number(document.form2.valorecaudo1.value) - Number(document.form2.total_retencion1.value) + Number(document.form2.total_iva1.value);
-										document.form2.total_ingreso.value = formatonumero(document.form2.total_ingreso1.value);
-									</script>
-									<tr>
-										<td colspan = '2' style='font-size:18px; text-align: center; color:gray !important; ' class='saludo1'>TOTAL:</td>
-										<td class='saludo1'>
-											$totaldes
-										</td>
-										<td></td>
-									</tr>
-									";	
-								}
-							?>
+								?>
+								<tr>
+									<th class="titulosnew02">Descuento</th>
+									<th class="titulosnew02" style="width:10%;" >%</th>
+									<th class="titulosnew02" style="width:20%;">Valor</th>
+									<th class="titulosnew02" style="width:5%;"><img src="imagenes/del.png" ></td>
+								</tr>
+							</thead>
+							<tbody style="height:60%;">
+								<input type='hidden' name='eliminad' id='eliminad'>
+								<?php
+									$totaldes = 0;
+									$iter='saludo1a';
+									$iter2='saludo2';
+									$_POST['tdescuentosn'] = 0;
+									if(isset($_POST['ddescuentos'])){
+										for ($x = 0; $x<count($_POST['ddescuentos']); $x++){
+											echo "
+											<input type='hidden' name='dndescuentos[]' value='".$_POST['dndescuentos'][$x]."'>
+											<input type='hidden' name='ddescuentos[]' value='".$_POST['ddescuentos'][$x]."' >
+											<input type='hidden' name='dporcentajes[]' value='".$_POST['dporcentajes'][$x]."'>
+											<input type='hidden' name='ddesvalores[]' value='".$_POST['ddesvalores'][$x]."'>
+											<input type='hidden' name='ddestipo[]' value='".$_POST['ddestipo'][$x]."'>
+											<tr class='$iter'>
+												<td>".$_POST['dndescuentos'][$x]."</td>
+												<td style='text-align:center;width:10%;'>".$_POST['dporcentajes'][$x]."</td>
+												<td style='text-align:right;width:20%;'>".number_format($_POST['ddesvalores'][$x],2,".",",")."</td>";
+											if($_POST['ddestipo'][$x]== 'N'){
+												echo"
+													<td style='width:5%;text-align:center;'><a href='#' onclick='eliminard($x)'><img src='imagenes/del.png'></a></td>
+												</tr>";
+											}else{
+												echo"
+													<td style='width:5%;'></td>
+												</tr>";
+												$_POST['tdescuentosn'] += $_POST['ddesvalores'][$x];
+											}
+											$totaldes += $_POST['ddesvalores'][$x];
+											$aux = $iter;
+											$iter = $iter2;
+											$iter2 = $aux;
+										}
+									}
+									if(isset($totaldes)){
+										echo"
+										<script>
+											document.form2.total_retencion.value = '$".number_format($totaldes,2,".",",")."';
+											document.form2.total_retencion1.value ='$totaldes';
+											document.form2.total_ingreso1.value = Number(document.form2.valorecaudo1.value) - Number(document.form2.total_retencion1.value) + Number(document.form2.total_iva1.value);
+											document.form2.total_ingreso.value = formatonumero(document.form2.total_ingreso1.value);
+										</script>
+										<tr>
+											<td colspan = '2' style='font-size:18px; text-align: center; color:gray !important; ' class='saludo1'>TOTAL:</td>
+											<td class='saludo1'>
+												$totaldes
+											</td>
+											<td></td>
+										</tr>
+										";	
+									}
+								?>
+							</tbody>
 						</table>
 						<input type="hidden" name="tdescuentosn" id="tdescuentosn" value="<?php echo $_POST['tdescuentosn']?>">
 					</div>
@@ -588,10 +587,7 @@
 					<div class="content" style="overflow:hidden;">
 						<table class='tablamv'>
 							<thead>
-								<tr>
-									<th class="titulos" style="text-align:left;">Total Ingreso</th>
-									<th class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</th>
-								</tr>
+								<tr><th class="titulos" style="text-align:left;">IVA</th></tr>
 								<tr>
 									<th class="titulosnew02" >CONCEPTO</th>
 									<th class="titulosnew02" style="width:20%" >VALOR</th>
@@ -756,6 +752,22 @@
 						</script>";
 					} 
 				?>	
+				<script>
+					/*var myDiv = document.getElementById("myDiv");
+					var isResizing = false;
+					myDiv.addEventListener("mousedown", function(event) {
+						isResizing = true;
+					});
+					myDiv.addEventListener("mouseup", function(event) {
+						isResizing = false;
+					});
+					myDiv.addEventListener("mousemove", function(event) {
+						if (isResizing) {
+							var y = event.clientY;
+							myDiv.style.height = y + "px";
+						}
+					});*/
+				</script>
 				<div id="bgventanamodal2">
 					<div id="ventanamodal2">
 						<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 

@@ -44,27 +44,46 @@
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="css/calendario.js"></script>
 		<script>
-		$(window).load(function () {
-			$('#cargando').hide();
-		});
-		function excell(){
-			document.form2.action="cont-conciliacionexcel.php";
-			document.form2.target="_BLANK";
-			document.form2.submit();
-			document.form2.action="";
-			document.form2.target="";
-		}
-		function pdf(){
-			document.form2.action="pdfreporteconciliacion.php";
-			document.form2.target="_BLANK";
-			document.form2.submit(); 
-			document.form2.action="";
-			document.form2.target="";
-		}
+			$(window).load(function () {
+				$('#cargando').hide();
+			});
+			function excell(){
+				document.form2.action = "cont-conciliacionexcel.php";
+				document.form2.target = "_BLANK";
+				document.form2.submit();
+				document.form2.action = "";
+				document.form2.target = "";
+			}
+			function pdf(){
+				document.form2.action = "pdfreporteconciliacion.php";
+				document.form2.target = "_BLANK";
+				document.form2.submit(); 
+				document.form2.action = "";
+				document.form2.target = "";
+			}
+			function buscar(){
+				document.form2.oculto.value = "2";
+				document.form2.submit();
+			}
+			function despliegamodal2(_valor,_tipo){
+				document.getElementById("bgventanamodal2").style.visibility=_valor;
+				if(_valor=="hidden"){
+					document.getElementById('ventana2').src="";
+				}else {
+					let fecha1 = document.getElementById('fc_1198971545').value;
+					let fecha2 = document.getElementById('fc_1198971546').value;
+					document.getElementById('ventana2').src="cont-archivos_extractos.php?cuenta=" + _tipo + "&fecha1=" + fecha1 + "&fecha2=" + fecha2;
+				}
+			}
+			function ultimodiaMes(){
+				let fecha1 = document.getElementById('fc_1198971545').value.split("/");
+				let ultimodia = new Date(fecha1[2], fecha1[1], 0).getDate();
+				document.getElementById('fc_1198971546').value = ultimodia + "/" + fecha1[1] + "/" + fecha1[2];
+			}
 		</script>
 	</head>
 	<body>
-		<div id="cargando" style=" position:absolute;left: 46%; bottom: 45%">
+		<div id="cargando" style="position:absolute;left: 46%; bottom: 45%">
 			<img src="imagenes/loading.gif" style=" width: 80px; height: 80px"/>
 		</div>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -90,7 +109,15 @@
 				</td>
 			</tr>
 		</table>
-		<form name="form2" method="post" action=""> 
+		<form name="form2" id="form2" method="post"> 
+			<?php
+				if($_POST['oculto'] == ''){
+					$_POST['fechai'] = date("01/m/Y");
+					$fechafv = new DateTime();
+					$fechafv->modify('last day of this month');
+					$_POST['fechaf'] = $fechafv->format('d/m/Y');
+				}
+			?>
 			<table class="inicio ancho">
 				<tr>
 					<td colspan='8' class='titulos'>.: Buscar Conciliacion</td>
@@ -98,18 +125,22 @@
 				</tr>
 				<tr>
 					<td class="saludo1" style="width:3cm;">Fecha Inicial:</td>
-					<td style="width:15%;"><input name="fechai" type="text" id="fc_1198971545" title="YYYY-MM-DD" value="<?php echo $_POST['fechai']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" class="colordobleclik" autocomplete="off" onChange="" onDblClick="displayCalendarFor('fc_1198971545');"></td>
+					<td style="width:15%;"><input type="text" name="fechai" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fechai']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" class="colordobleclik" autocomplete="off" onChange="ultimodiaMes();" onDblClick="displayCalendarFor('fc_1198971545');"></td>
 					<td class="saludo1" style="width:3cm;">Fecha Final:</td>
-					<td style="width:15%;"><input name="fechaf" type="text" id="fc_1198971546" title="YYYY-MM-DD" value="<?php echo $_POST['fechaf']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" class="colordobleclik" autocomplete="off" onChange="" onDblClick="displayCalendarFor('fc_1198971546');"></td>
-					<td style="padding-bottom:0px"><em class="botonflechaverde" onClick="document.form2.submit();">Buscar</em></td>
+					<td style="width:15%;"><input type="text" name="fechaf" id="fc_1198971546" title="DD/MM/YYYY" value="<?php echo $_POST['fechaf']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" readonly  autocomplete="off" onChange=""  style="text-align:center;"></td>
+					<td style="padding-bottom:0px"><em class="botonflechaverde" onClick="buscar()">Buscar</em></td>
 				</tr>
 			</table>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
-			<table class='tablamv'>
+			<table class='tablamv3'>
 				<?php
 					$fanio = $_POST['anio'];
 					$fecha = $_POST['fechai'];
 					$ffecha = $_POST['fechaf'];
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechai'],$fechatt);
+					$fechaini = $fechatt[3]."-".$fechatt[2]."-".$fechatt[1];
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaf'],$fechatt);
+					$fechafin = $fechatt[3]."-".$fechatt[2]."-".$fechatt[1];
 					echo "
 					<thead>	
 						<tr style='text-align:Center;'>
@@ -120,11 +151,11 @@
 							<th class='titulosnew00' style='width:14%;'>Saldo Extracto Calc</th>
 							<th class='titulosnew00' style='width:14%;'>Diferencia</th>
 							<th class='titulosnew00' style='width:14%;'>Saldo Libros</th>
+							<th class='titulosnew00' style='width:11%;'>Extractos</th>
 						</tr>
 					</thead>
-					<tbody>";
-					if($fecha != '' && $ffecha != ''){
-						//$sqlr="select tesobancosctas.estado,tesobancosctas.cuenta,tesobancosctas.ncuentaban,tesobancosctas.tipo, terceros.razonsocial,tesobancosctas.tercero from tesobancosctas,terceros where tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.estado='S' order by tesobancosctas.cuenta";
+					<tbody style='height:60vh;'>";
+					if($fecha != '' && $ffecha != '' && $_POST['oculto'] == '2'){
 						$sqlr="SELECT estado, cuenta, tipo, nombre FROM cuentasnicsp WHERE cuenta LIKE '1110%' AND (tipo = 'Auxiliar' OR tipo = 'AUXILIAR') ORDER BY cuenta";
 						$resp = mysqli_query($linkbd, $sqlr);
 						$iter = 'saludo1a';
@@ -132,11 +163,22 @@
 						$filas = 1;
 						$cont = 1;
 						while ($row = mysqli_fetch_row($resp)){
-							
+							$sql2 = "SELECT saldo, archivo FROM cont_extractos_conciliacion WHERE cuenta = $row[1] AND fechaini = '$fechaini' AND fechafin = '$fechafin' AND estado = 'S'";
+							$res2 = mysqli_query($linkbd, $sql2);
+							$row2 = mysqli_fetch_row($res2);
+							if($row2[0] != ''){
+								$val = round($row2[0],2);
+							}else{
+								$val = '0';
+							}
+							if($row2[1] != ''){
+								$nomarchivo = $row2[1];
+							}else{
+								$nomarchivo = '';
+							}
 							$sqlr1 = "SELECT * FROM conciliacion_cab WHERE cuenta = $row[1] AND periodo1 = '$fecha' AND periodo2 = '$ffecha'";
 							$resp1 = mysqli_query($linkbd, $sqlr1);
 							$row1 = mysqli_fetch_row($resp1);
-							$val = round($row1[1],2);
 							$dif = $val - $row1[2];
 							$dif = round($dif,2);
 							$dif = abs($dif);
@@ -181,14 +223,21 @@
 								$estado = "Conciliado";
 							}
 							if ($val != 0 || $row1[2] != 0 || $saldoperant != 0){
+								if($nomarchivo != ''){
+									$imgdescarga = "<a href='informacion/extractos/$nomarchivo' download><img src='imagenes/descargar_pdf.png' style='height:25px; width:25px;' title='Descargar Extracto'></a>";
+								}else{
+									$imgdescarga = "<img src='imagenes/descargar_pdf2.png' style='height:25px; width:25px;' title='Sin Extracto'/>";
+								}
 								echo"<tr class='$iter' ondblclick='direccionaCuentaGastos(this)' style='$estilo' title='$estado'>
-										<td style='width:3%;'>$cont</td>
+										<td style='width:3.2%;'>$cont</td>
 										<td style='width:10%;'>$row[1]</td>
-										<td style='width:20%;'>$row[3]</td>
+										<td style='width:20.3%;'>$row[3]</td>
 										<td style='width:14%;text-align:right;'>$".number_format($val,2,',','.')."</td>
-										<td style='width:14%;text-align:right;'>$".number_format($row1[2],2,',','.')."</td>
-										<td style='width:14%;text-align:right;'>$".number_format($dif,2,',','.')."</td>
-										<td style='width:14%;text-align:right;'>$".number_format($saldoperant,2,',','.')."</td>
+										<td style='width:14.2%;text-align:right;'>$".number_format($row1[2],2,',','.')."</td>
+										<td style='width:14.2%;text-align:right;'>$".number_format($dif,2,',','.')."</td>
+										<td style='width:14.1%;text-align:right;'>$".number_format($saldoperant,2,',','.')."</td>
+										<td style='width:5.5%;text-align:center;'><img src='imagenes/subir_archivo.png' class='icoop' title='Subir Extracto Bancario' onClick=\"despliegamodal2('visible','$row[1]')\" style='height:25px; width:25px;'/></td>
+										<td style='width:5.5%;text-align:center;'>$imgdescarga</td>
 									</tr>
 									<input type='hidden' name='concepto1[]' value='".$row[1]."'/>
 									<input type='hidden' name='concepto2[]' value='".$row[3]."'/>
@@ -218,6 +267,11 @@
 					}
 				?>
 			</table>
-		</form> 
+		</form>
+		<div id="bgventanamodal2">
+			<div id="ventanamodal2">
+				<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME>
+			</div>
+		</div>
 	</body>
 </html>
