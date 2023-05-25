@@ -222,7 +222,8 @@
 								$estilo = '';
 								$estado = "Conciliado";
 							}
-							if ($val != 0 || $row1[2] != 0 || $saldoperant != 0){
+						//	if ($val != 0 || $row1[2] != 0 || $saldoperant != 0)
+							{
 								if($nomarchivo != ''){
 									$imgdescarga = "<a href='informacion/extractos/$nomarchivo' download><img src='imagenes/descargar_pdf.png' style='height:25px; width:25px;' title='Descargar Extracto'></a>";
 								}else{
