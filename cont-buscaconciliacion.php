@@ -18,12 +18,14 @@
 	function direccionaCuentaGastos(row){
 		var cell = row.getElementsByTagName("td")[1];
 		var id = cell.innerHTML;
-		var fec=document.form2.fechai.value;
-		var fec1=document.form2.fechaf.value;
+		var fec = document.form2.fechai.value.split("/");
+		var fec1 = document.form2.fechaf.value.split("/");
 		if(fec==''){
 			alert("Falta digitar las fechas");
 		}else{
-			window.open("cont-conciliacion.php?cod="+id+"&fec="+fec+"&fec1="+fec1);
+			let fechai = fec[2]+"-"+fec[1]+"-"+fec[0];
+			let fechaf = fec1[2]+"-"+fec1[1]+"-"+fec1[0];
+			window.open("cont-conciliacion.php?cod="+id+"&fec="+fechai+"&fec1="+fechaf);
 		}
 	}
 </script>
