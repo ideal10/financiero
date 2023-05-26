@@ -45,6 +45,12 @@
 					parent.despliegamodal2('hidden');
 				}
 			}
+			function validarsaldo(){
+				let saldo = document.form2.saldoext
+				if(saldo.value == ''){
+					saldo.value = 0;
+				}
+			}
 		</script> 
 		<?php titlepag();?>
 	</head>
@@ -54,8 +60,15 @@
 				if($_POST['oculto'] == ''){
 					$_POST['bandera'] = '0';
 					$_POST['cuenta'] = $_GET['cuenta'];
-					$_POST['fechaini'] =  $_GET['fecha1'];
-					$_POST['fechafin'] =  $_GET['fecha2'];
+					$_POST['fechaini'] = $_GET['fecha1'];
+					$_POST['fechafin'] = $_GET['fecha2'];
+					$_POST['saldocal'] = $_GET['saldocal'];
+					$_POST['diferencia'] = $_GET['difer'];
+					if($_GET['saldoex'] != ''){
+						$_POST['saldoext'] = $_GET['saldoex'];
+					}else{
+						$_POST['saldoext'] = 0;
+					}
 					$_POST['rutaad'] = "informacion/extractos/temp/";
 					$ruta = "informacion/extractos/temp";
 					if(!file_exists($ruta)){
@@ -73,7 +86,7 @@
 					</tr>
 					<tr>
 						<th class="tamano01" style='width:2cm;'>Saldo:</th>
-						<th style="width:20%"><input type="text" name="saldoext" id="saldoext" style="width:100%" value="<?php echo $_POST['saldoext'];?>"></th>
+						<th style="width:20%"><input type="search" name="saldoext" id="saldoext" style="width:100%" value="<?php echo $_POST['saldoext'];?>" autocomplete="off" onchange="validarsaldo();"></th>
 						<th class="tamano01" style='width:2cm;'>Extracto:</th>
 						<th><input type="text" name="nomarch" id="nomarch" style="width:100%" value="<?php echo $_POST['nomarch'];?>" readonly class="tamano02"/></th>
 						<th>
@@ -90,10 +103,13 @@
 					<input type="hidden" name="fechafin" id="fechafin" value="<?php echo $_POST['fechafin'];?>">
 					<input type="hidden" name="rutaad" id="rutaad" value="<?php echo $_POST['rutaad']?>">
 					<input type="hidden" name="bandera" id="bandera" value="<?php echo $_POST['bandera']?>">
+					<input type="hidden" name="saldocal" id="saldocal" value="<?php echo $_POST['saldocal']?>">
+					<input type="hidden" name="diferencia" id="diferencia" value="<?php echo $_POST['diferencia']?>">
 					<input type="hidden" name="oculto" id="oculto" value="1">
 					<?php 
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'],$fecha);
 						$fecha1 = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+						$vigusu = $fecha[3];
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechafin'],$fecha);
 						$fecha2 = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 						$fechahoy = date("Y-m-d");
@@ -107,8 +123,12 @@
 							$dirorigen = $_POST['rutaad'].$_POST['nomarch'];
 							$dirdestino = "informacion/extractos/".$nomarchivo;
 							copy($dirorigen,$dirdestino);
-							$sql = "UPDATE conciliacion_cab SET extractobanc = '".$_POST['saldoext']."' WHERE cuenta = '".$_POST['cuenta']."' AND periodo1 = '$fecha1' AND periodo2 = '$fecha2'";
+
+							$sql = "DELETE FROM conciliacion_cab WHERE cuenta = '".$_POST['cuenta']."' AND periodo1 ='$fecha1' AND periodo2 = '$fecha2'";
 							mysqli_query($linkbd,$sql);
+							$sql = "INSERT INTO conciliacion_cab (cuenta, extractobanc, extractocalc, diferencia, fecha, vigencia, periodo1, periodo2) values ('".$_POST['cuenta']."', '".$_POST['saldoext']."', '".$_POST['saldocal']."', '".$_POST['diferencia']."', '$fechahoy', '$vigusu', '$fecha1', '$fecha2')";
+							mysqli_query($linkbd,$sql);
+
 							echo"
 							<script>
 								document.form2.bandera.value = '1';
