@@ -175,7 +175,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(det,index) in detalles" v-bind:class="det[0] === 'A' ? 'saludo2a' : 'saludo1a'">
+                                    <tr v-for="(det,index) in detalles" v-bind:class="det[0] == 'A' ? 'saludo2a' : 'saludo1a'">
 										<td style="width:3%; text-align:center; ">{{ det[1] }}</td>
 										<td style="width:3%; text-align:center; ">{{ det[2] }}</td>
 										<td style="width:5%; text-align:center; ">{{ det[3] }}</td>
