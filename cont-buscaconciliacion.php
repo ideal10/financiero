@@ -67,14 +67,14 @@
 				document.form2.oculto.value = "2";
 				document.form2.submit();
 			}
-			function despliegamodal2(_valor,_tipo){
+			function despliegamodal2(_valor,_tipo,_saldo,_salcal,_difer){
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
 				if(_valor=="hidden"){
 					document.getElementById('ventana2').src="";
 				}else {
 					let fecha1 = document.getElementById('fc_1198971545').value;
 					let fecha2 = document.getElementById('fc_1198971546').value;
-					document.getElementById('ventana2').src="cont-archivos_extractos.php?cuenta=" + _tipo + "&fecha1=" + fecha1 + "&fecha2=" + fecha2;
+					document.getElementById('ventana2').src="cont-archivos_extractos.php?cuenta=" + _tipo + "&fecha1=" + fecha1 + "&fecha2=" + fecha2 + "&saldoex=" + _saldo + "&saldocal=" + _salcal + "&difer=" + _difer;
 				}
 			}
 			function ultimodiaMes(){
@@ -165,22 +165,18 @@
 						$filas = 1;
 						$cont = 1;
 						while ($row = mysqli_fetch_row($resp)){
-							$sql2 = "SELECT saldo, archivo FROM cont_extractos_conciliacion WHERE cuenta = $row[1] AND fechaini = '$fechaini' AND fechafin = '$fechafin' AND estado = 'S'";
+							$sql2 = "SELECT archivo FROM cont_extractos_conciliacion WHERE cuenta = '$row[1]' AND fechaini = '$fechaini' AND fechafin = '$fechafin' AND estado = 'S'";
 							$res2 = mysqli_query($linkbd, $sql2);
 							$row2 = mysqli_fetch_row($res2);
-							if($row2[0] != ''){
-								$val = round($row2[0],2);
-							}else{
-								$val = '0';
-							}
 							if($row2[1] != ''){
-								$nomarchivo = $row2[1];
+								$nomarchivo = $row2[0];
 							}else{
 								$nomarchivo = '';
 							}
-							$sqlr1 = "SELECT * FROM conciliacion_cab WHERE cuenta = $row[1] AND periodo1 = '$fechaini' AND periodo2 = '$fechafin'";
+							$sqlr1 = "SELECT * FROM conciliacion_cab WHERE cuenta = '$row[1]' AND periodo1 = '$fechaini' AND periodo2 = '$fechafin'";
 							$resp1 = mysqli_query($linkbd, $sqlr1);
 							$row1 = mysqli_fetch_row($resp1);
+							$val = round($row1[1],2);
 							$dif = $val - $row1[2];
 							$dif = round($dif,2);
 							$dif = abs($dif);
@@ -239,7 +235,7 @@
 										<td style='width:14.2%;text-align:right;'>$".number_format($row1[2],2,',','.')."</td>
 										<td style='width:14.2%;text-align:right;'>$".number_format($dif,2,',','.')."</td>
 										<td style='width:14.1%;text-align:right;'>$".number_format($saldoperant,2,',','.')."</td>
-										<td style='width:5.5%;text-align:center;'><img src='imagenes/subir_archivo.png' class='icoop' title='Subir Extracto Bancario' onClick=\"despliegamodal2('visible','$row[1]')\" style='height:25px; width:25px;'/></td>
+										<td style='width:5.5%;text-align:center;'><img src='imagenes/subir_archivo.png' class='icoop' title='Subir Extracto Bancario' onClick=\"despliegamodal2('visible','$row[1]','$val','$row1[2]','$dif')\" style='height:25px; width:25px;'/></td>
 										<td style='width:5.5%;text-align:center;'>$imgdescarga</td>
 									</tr>
 									<input type='hidden' name='concepto1[]' value='".$row[1]."'/>
