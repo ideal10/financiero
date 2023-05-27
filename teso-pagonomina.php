@@ -168,9 +168,20 @@
 				}
 			}
 			function guardar(){
-				if (document.form2.fecha.value!='' && document.form2.tipop.value!='' && document.form2.banco.value!='' && document.form2.tercero.value!='')
-				{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-				else {despliegamodalm('visible','2','Faltan datos para completar el registro');}
+				if(document.form2.modopago.value == 'CSF'){
+					if (document.form2.fecha.value!='' && document.form2.tipop.value!='' && document.form2.banco.value!='' && document.form2.tercero.value!=''){
+						despliegamodalm('visible','4','Esta Seguro de Guardar','1');
+					}else {
+						despliegamodalm('visible','2','Faltan datos para completar el registro');
+					}
+				}else{
+					if (document.form2.fecha.value!='' && document.form2.tercero.value!=''){
+						despliegamodalm('visible','4','Esta Seguro de Guardar','1');
+					}else {
+						despliegamodalm('visible','2','Faltan datos para completar el registro');
+					}
+				}
+				
 			}
 			function calcularpago(){
 				sumacd=0;
