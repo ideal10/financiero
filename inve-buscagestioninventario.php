@@ -222,6 +222,10 @@
 					$f2 = $fech2[2]."-".$fech2[1]."-".$fech2[0];
 					$crit1 = " ";
 					$crit2 = " ";
+
+					if ($_POST['tipomov'] == '') {
+						$_POST['tipomov'] = '1';
+					}
 					if ($_POST['tipomov'] != ""){$crit1="AND almginventario.tipomov LIKE '%".$_POST['tipomov']."%'";}
 					if ($_POST['documento'] != ""){$crit2="AND almginventario.consec LIKE '%".$_POST['documento']."%'";}
 					if ($_POST['tipoentrada'] != ""){$crit3="AND almginventario.tiporeg LIKE '%".$_POST['tipoentrada']."%'";}
