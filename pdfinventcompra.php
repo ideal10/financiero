@@ -166,6 +166,9 @@
 				$dirweb = strtoupper($row[3]);
 				$coemail = strtoupper($row[2]);
 			}
+			$nomuser = $_SESSION['usuario'];
+			$fechaActual = date("d-m-Y h:i:s");
+
 			if($direcc!=''){$vardirec="Dirección: $direcc, ";}
 			else {$vardirec="";}
 			if($telefonos!=''){$vartelef="Telefonos: $telefonos";}
@@ -178,6 +181,7 @@
 			$txt = <<< EOD
 			$vardirec $vartelef
 			$varemail $varpagiw
+			$nomuser - $fechaActual
 EOD;
 			$this->Write(0, $txt, '', 0, 'C', true, 0, false, false, 0);
 			$this->Cell(0, 10, 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
