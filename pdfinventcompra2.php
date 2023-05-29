@@ -120,8 +120,18 @@
 	}
 //Pie de página
 	function Footer(){
+		
+			$nomuser = $_SESSION['usuario'];
+			$fechaActual = date("d-m-Y h:i:s");
+
+			$this->SetFont('helvetica', 'I', 8);
+			$txt = <<< EOD
+			$nomuser - $fechaActual
+EOD;
+
 	    $this->SetY(-15);
 		$this->SetFont('Arial','I',10);
+		$this->Write(0, $txt, '');
 		$this->Cell(0,10,'Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb} 
 	}
 }

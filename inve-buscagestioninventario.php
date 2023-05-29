@@ -181,11 +181,8 @@
 					<td class="saludo1a" style="width:10%">Tipo de Movimiento:</td>
 					<td style="width:10%">
 						<select name="tipomov" id="tipomov" onChange="validar()" style="width:90%">
-							<option value="">Seleccione ....</option>
 							<option value="1" <?php if($_POST['tipomov']=='1') echo "SELECTED"; ?>>1 - Entrada</option>
-							<option value="2" <?php if($_POST['tipomov']=='2') echo "SELECTED"; ?>>2 - Salida</option>
 							<option value="3" <?php if($_POST['tipomov']=='3') echo "SELECTED"; ?>>3 - Reversi&oacute;n de Entrada</option>
-							<option value="4" <?php if($_POST['tipomov']=='4') echo "SELECTED"; ?>>4 - Reversi&oacute;n de Salida</option>
 						</select>
 					</td>
 					<td class='saludo1a' style="width:7%">Tipo Entrada:</td>
