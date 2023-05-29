@@ -2,12 +2,12 @@
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 	error_reporting(0);
-	include_once ($_SERVER['DOCUMENT_ROOT'].'/financiero/dirs.php');
+	/* include_once ($_SERVER['DOCUMENT_ROOT'].'/financiero/dirs.php'); */
 	require "comun.inc";
 	require "funciones.inc";
 	require "conversor.php";
 	require "validaciones.inc";
-	require_once "teso-funciones.php";
+	/* require_once "teso-funciones.php"; */
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -171,19 +171,19 @@
 					}
 					else {
 						if(v=='T'){	document.getElementById('ventana2').src="terceros-ventana1.php";}
-						if(v=='01'){
+						if(parseInt(v) == 1){
 							document.getElementById('ventana2').src="activentana-compra-activosrp.php";
-						}else if(v=='02'){
+						}else if(parseInt(v)==2){
 							document.getElementById('ventana2').src="activentana-compra-activosrp.php";
-						}else if(v=='03'){
+						}else if(parseInt(v)==3){
 							document.getElementById('ventana2').src="activentana-compra-activosrp.php";
-						}else if(v=='04'){
+						}else if(parseInt(v)==4){
 							document.getElementById('ventana2').src="activentana-donacion.php";
-						}else if(v=='05'){
+						}else if(parseInt(v)==5){
 							document.getElementById('ventana2').src="activentana-donacion.php";
-						}else if(v=='07'){
+						}else if(parseInt(v)==7){
 							document.getElementById('ventana2').src="activentana-otros.php";
-						}else if(v=='4'){
+						}else if(parseInt(v)==4){
 							document.getElementById('ventana2').src="reservar-activo.php";
 						}
 					}
@@ -444,6 +444,37 @@
 							$_POST['tipomovimiento']='101';
 						}
 					}
+
+					//en este array se guardan los origenes para la entrada del activo, que se buscan en el destino de compra de contabilidad cuando se radica el rp a partir del 03, mas los origenes de los activos
+
+					$origenes = [];
+					//dest -> destino de compra
+					$sqlrDest="SELECT * FROM almdestinocompra WHERE codigo NOT IN ('00','01') ORDER BY codigo";
+					$respDest = mysqli_query($linkbd,$sqlrDest);
+					$i = 1;
+					while($rowDest = mysqli_fetch_row($respDest)){
+						$destArray = [];
+						array_push($destArray, $i);
+						array_push($destArray, $rowDest[1]);
+
+						array_push($origenes, $destArray);
+
+						$i++;
+					}
+
+					$sqlrTipoMov="Select * from actiorigenes where estado='S'";
+					$respTipoMov = mysqli_query($linkbd, $sqlrTipoMov);
+					while ($rowTipoMov = mysqli_fetch_row($respTipoMov)){
+						$tiposMov = [];
+						array_push($tiposMov, $i);
+						array_push($tiposMov, $rowTipoMov[1]);
+
+						array_push($origenes, $tiposMov);
+						$i++;
+					}
+
+
+
 			?>
 			<table class="inicio" align="center"  >
 				<tr>
@@ -466,7 +497,14 @@
 					<select id="origen" name="origen" onChange="validar_origen()" style="width:90%">
 						<option value="">...</option>
 						<?php
-							$sqlr="Select * from acti_tipomov where estado='S' and codigo!='06' and tipom='".$_POST['tipomov']."'";
+							for($i = 0; $i <= count($origenes)-1; $i++){
+								if($origenes[$i][0]==$_POST['origen']){
+									echo "<option value='".$origenes[$i][0]."' SELECTED>".$origenes[$i][0]." - ".strtoupper($origenes[$i][1])."</option>";
+								}else{
+									echo "<option value='".$origenes[$i][0]."'>".$origenes[$i][0]." - ".strtoupper($origenes[$i][1])."</option>";
+								} 
+							}
+							/* $sqlr="Select * from acti_tipomov where estado='S' and codigo!='06' and tipom='".$_POST['tipomov']."'";
 							$resp = mysqli_query($linkbd,$sqlr);
 							while ($row = mysqli_fetch_row($resp)){
 								if($row[0]==$_POST['origen']){
@@ -474,23 +512,27 @@
 								}else{
 									echo "<option value='$row[0]'>$row[0] - ".strtoupper($row[2])."</option>";
 								} 
-							}
+							} */
 						?>
 					</select>
 					</td>
-					<td class="saludo1">Documento:</td>
-					<td>
-						<input type="hidden" id="actcheck" name="actcheck" value="<?php echo $_POST['actcheck'] ?>">
-						<input name="docgen" type="text" id="docgen" size="10" value="<?php echo $_POST['docgen']; ?>" onKeyUp="return tabular(event,this)" onBlur="guiabuscar1('1');">
-						<?php
-						$busdoc="'".$_POST['origen']."'";
-						echo'<img src="imagenes/find02.png" style="width:20px;" onClick="despliegamodal2(\'visible\','.$busdoc.');" title="Buscar Documento" class="icobut" />';
-						?>
-					</td>
-					<td class="saludo1">Valor:</td>
-					<td valign="middle" >
-						<input name="valdoc" type="text" id="valdoc" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['valdoc']?>" size="20" readonly="readonly" style="text-align:right;" >
-					</td>         	    
+					<?php
+						if($_POST['origen'] != 7){
+							?>
+							<td class="saludo1">Documento:</td>
+							<td>
+								<input type="hidden" id="actcheck" name="actcheck" value="<?php echo $_POST['actcheck'] ?>">
+								<input name="docgen" type="text" id="docgen" size="10" value="<?php echo $_POST['docgen']; ?>" onKeyUp="return tabular(event,this)" onBlur="guiabuscar1('1');">
+								<?php
+								$busdoc="'".$_POST['origen']."'";
+								echo'<img src="imagenes/find02.png" style="width:20px;" onClick="despliegamodal2(\'visible\','.$busdoc.');" title="Buscar Documento" class="icobut" />';
+								?>
+							</td>
+							<td class="saludo1">Valor:</td>
+							<td valign="middle" >
+								<input name="valdoc" type="text" id="valdoc" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['valdoc']?>" size="20" readonly="readonly" style="text-align:right;" >
+							</td>    
+					<?php } ?>     	    
 				</tr>          
 			</table>  
 			<div class="tabs" style="min-height: 190px !important;">
@@ -1236,14 +1278,14 @@
 								$origen=substr($_POST['origen'],2);
 								for ($x=0;$x< count($_POST['dclase']);$x++)
 								{
-									if($_POST['origen']=='07')
+									/* if($_POST['origen']=='07')
 									{
 										$fechaBase = cambiarFormatoFecha($_POST['fecha']);
 										$cuentaCredito = buscaCuentaContable('01','CT',"$_POST[cc]",5,$fechaBase);
 
 										if($cuentaCredito["cuenta"]!='')
 										{
-											/**** concepto contable */
+											*** concepto contable
 											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','".$cuentaCredito["cuenta"]."','".$nit."','".$_POST['cc']."','Cta Destino compra ".$origen."','',0,".$_POST['valor'].",'$estadc','".$vigusu."')";
 											mysqli_query($linkbd,$sqlr); 
 										}						
@@ -1254,8 +1296,30 @@
 											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','".$row[3]."','".$nit."','".$_POST['cc']."','Cta Clasificacion Activo ".$_POST['clasificacion']."','',".$_POST['valor'].",0,'$estadc','".$vigusu."')";
 											mysqli_query($linkbd,$sqlr);  				
 										}
-									}else{
+									} */
+									
+									if($_POST['origen']<=4){
 										$sqlrCuentaDestino = "SELECT cuenta_debito FROM ccpetdc_detalle WHERE idrp = '$_POST[docgen]'";
+										$respCuentaDestino = mysqli_query($linkbd,$sqlrCuentaDestino);
+										$rowCuentaDestino = mysqli_fetch_row($respCuentaDestino);
+										if($rowCuentaDestino[0]!=''){
+											/**** concepto contable */
+											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','".$rowCuentaDestino[0]."','".$nit."','".$_POST['cc']."','Cta Destino compra ".$origen."','',0,".$_POST['valor'].",'$estadc','".$vigusu."')";
+											mysqli_query($linkbd,$sqlr); 
+										}						
+										$sqlr="Select * from acti_activos_det where disposicion_activos='".$_POST['ddispo'][$x]."' AND centro_costos='$_POST[cc]' and tipo like '".substr($_POST['dplaca'][$x],0,6)."'";
+										$resp = mysqli_query($linkbd,$sqlr);
+										//echo $sqlr;
+										while ($row = mysqli_fetch_row($resp)) 
+										{
+											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','".$row[3]."','".$nit."','".$_POST['cc']."','Cta Clasificacion Activo ".$_POST['clasificacion']."','',".$_POST['valor'].",0,'$estadc','".$vigusu."')";
+											mysqli_query($linkbd,$sqlr);  				
+										}
+									}
+									else{
+										$codOrigenInt = $_POST['origen']-4;
+										$codOrigenString =  str_pad($codOrigenInt, 2, "0", STR_PAD_LEFT);
+										$sqlrCuentaDestino = "SELECT cuenta FROM actiorigenes_det WHERE codigo = '$codOrigenString'";
 										$respCuentaDestino = mysqli_query($linkbd,$sqlrCuentaDestino);
 										$rowCuentaDestino = mysqli_fetch_row($respCuentaDestino);
 										if($rowCuentaDestino[0]!=''){
