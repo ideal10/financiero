@@ -192,7 +192,6 @@
 					WHERE T3.estado='S' $crit1 $crit2 
 					GROUP BY T1.grupoinven, T1.codigo, T1.nombre 
 					ORDER BY T1.grupoinven ASC, T1.codigo ASC ";
-					echo $sqlr;
 					$resp = mysqli_query($linkbd, $sqlr);
 					while($row =mysqli_fetch_row($resp)){
 						echo"<table class='inicio' style='text-align:center;'>
@@ -222,8 +221,14 @@
 								<td class='titulos2' style='width:8%'>Valor Unitario</td>
 								<td class='titulos2' >Costo Total</td>
 							</tr>";
-							
-						$sqlSaldo = "SELECT SUM(T1.cantidad_entrada), SUM(T1.valorunit), SUM(T1.valortotal), T1.unidad FROM almginventario T4,almginventario_det T1 INNER JOIN comprobante_det T2 ON T1.codigo=T2.numerotipo AND T1.codart=T2.numacti INNER JOIN almtipomov T3 ON T3.tipo_comp=T2.tipo_comp AND CONCAT(T1.tipomov,T1.tiporeg)=CONCAT(T3.tipom,T3.codigo) WHERE T1.codart='$row[0]$row[1]' AND T2.valcredito<>0 AND CONCAT(T1.tipomov,T1.tiporeg,T1.codigo)=CONCAT(T4.tipomov,T4.tiporeg,T4.consec) AND T4.fecha < '$fecha1g' AND T4.tipomov = '1' ORDER BY T4.fecha,T1.codigo";
+						//$sqlSaldo = "SELECT SUM(T1.cantidad_entrada), SUM(T1.valorunit), SUM(T1.valortotal), T1.unidad FROM almginventario T4,almginventario_det T1 INNER JOIN comprobante_det T2 ON T1.codigo=T2.numerotipo AND T1.codart=T2.numacti INNER JOIN almtipomov T3 ON T3.tipo_comp=T2.tipo_comp AND CONCAT(T1.tipomov,T1.tiporeg)=CONCAT(T3.tipom,T3.codigo) WHERE T1.codart='$row[0]$row[1]' AND T2.valcredito<>0 AND CONCAT(T1.tipomov,T1.tiporeg,T1.codigo)=CONCAT(T4.tipomov,T4.tiporeg,T4.consec) AND T4.fecha < '$fecha1g' AND T4.tipomov = '1' ORDER BY T4.fecha,T1.codigo";
+						$sqlSaldo = "SELECT SUM(T1.cantidad_entrada), SUM(T1.valorunit), SUM(T1.valortotal), T1.unidad 
+						FROM almginventario_det AS T1 
+						INNER JOIN comprobante_det AS T2 ON T1.codigo = T2.numerotipo AND T1.codart = T2.numacti 
+						INNER JOIN almtipomov T3 ON T3.tipo_comp = T2.tipo_comp AND T3.tipom = T1.tipomov AND T3.codigo = T1.tiporeg 
+						INNER JOIN almginventario AS T4 ON CT4.tipomov = T1.tipomov AND T4.tiporeg = T1.tiporeg AND T4.consec = T1.codigo
+						WHERE T1.codart = '$row[0]$row[1]' AND T2.valcredito <> 0 AND T4.fecha < '$fecha1g' AND T4.tipomov = '1' ORDER BY T4.fecha, T1.codigo";
+
 						$resSaldo = mysqli_query($linkbd, $sqlSaldo);
 						$rowSaldo = mysqli_fetch_row($resSaldo);
 						

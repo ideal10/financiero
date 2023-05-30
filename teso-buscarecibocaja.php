@@ -24,8 +24,7 @@
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
 		<script>
-			function verUltimaPos(idcta, filas, filtro1, filtro2, filtro3, filtro4)
-			{
+			function verUltimaPos(idcta, filas, filtro1, filtro2, filtro3, filtro4){
 				var scrtop=$('#divdet').scrollTop();
 				var altura=$('#divdet').height();
 				var numpag=$('#nummul').val();

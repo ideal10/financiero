@@ -379,8 +379,14 @@
 												$nomdescu = strtolower($rowcu[0]);
 											}
 										}else{
-											$ctaconcepto = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y],$_POST['deccs'][$y],$_POST['fechafi'],'');
-											$nomdescu = $rret[0];
+
+											//$ctaconcepto = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y],$_POST['deccs'][$y],$_POST['fechafi'],'');
+											//$nomdescu = $rret[0];
+											$sqlrcu = "SELECT nombre, cuantacontable FROM tesomediodepagossf WHERE ide = '$rret[1]'";
+											$respcu = mysqli_query($linkbd,$sqlrcu);
+											$rowcu = mysqli_fetch_row($respcu);
+											$ctaconcepto = $rowcu[1];
+											$nomdescu = strtolower($rowcu[0]);
 										}
 										$ccosto = $_POST['deccs'][$y];
 										$ncppto = $rret[0];

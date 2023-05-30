@@ -79,7 +79,6 @@
 					if (@ $_POST['nombre']!="") {
 						$crit1 = "AND concat_ws(' ', nombre,codigo) LIKE '%".$_POST['nombre']."%'";
 					}
-
 					$sqlr="SELECT * FROM tesoingresos WHERE estado='S' $crit1";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$_POST['numtop']= mysqli_num_rows($resp);

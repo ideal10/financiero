@@ -471,7 +471,7 @@
 	{
 		$objPHPExcel->setActiveSheetIndex(3)
 		->setCellValueExplicit ("A$i", $_POST['rubrosp'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B$i", utf8_encode($_POST['nrubrosp'][$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("B$i", $_POST['nrubrosp'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("C$i", $_POST['vrubrosp'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("D$i", $_POST['vsaldo'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING);
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:D$i")->applyFromArray($borders);
