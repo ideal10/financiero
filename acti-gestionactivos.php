@@ -36,7 +36,7 @@
 			function guardar(){
 				if(document.getElementById('tipomov').value=='1'){
 					var validacion03=document.getElementById('fc_1198971546').value;
-					var validacion01=document.getElementById('docgen').value;
+					/* var validacion01=document.getElementById('docgen').value; */
 					var validacion02=document.getElementById('origen').value;
 					var validacion04=document.getElementById('orden').value;
 					var filas = $('#tabact >tbody >tr').length;
