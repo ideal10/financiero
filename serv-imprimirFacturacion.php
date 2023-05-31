@@ -261,14 +261,14 @@
 									
 									echo "<input type='hidden' name='codruta[$x]' id=codruta[$x]' value='$rowcliente[6]'/>";
 									
-									$sqlestrato = "SELECT descripcion,uso FROM srvestratos WHERE id='$rowcliente[1]'";
+									$sqlestrato = "SELECT descripcion,tipo FROM srvestratos WHERE id='$rowcliente[1]'";
 									$resestrato = mysqli_query($linkbd,$sqlestrato);
 									$rowestrato = mysqli_fetch_row($resestrato);
 									echo "<input type='hidden' name='estratocliente[$x]' id='estratocliente[$x]' value='$rowestrato[0]'/>";
 									
 									echo "<input type='hidden' name='estratoclientenum[$x]' id='estratoclientenum[$x]' value='$rowcliente[1]'/>";
 									
-									$sqlusosuelo = "SELECT nombre_clase FROM srv_clases WHERE id_clase='$rowusoaseo[2]'";
+									$sqlusosuelo = "SELECT nombre FROM srvtipo_uso WHERE id='$rowestrato[1]'";
 									$resusosuelo = mysqli_query($linkbd,$sqlusosuelo);
 									$rowusosuelo = mysqli_fetch_row($resusosuelo);
 									echo "<input type='hidden' name='usosuelocliente[$x]' id='usosuelocliente[$x]' value='$rowusosuelo[0]'/>";

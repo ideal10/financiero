@@ -67,18 +67,28 @@
         $sqlServicio = "SELECT id FROM srvservicios WHERE nombre = 'ACUEDUCTO'";
         $rowServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlServicio));
 
-        $idAcueducto = $rowServicio[0];
+        if ($rowServicio[0] != "") {
+            $idAcueducto = $rowServicio[0];
+        }
+        else {
+            $idAcueducto = "";
+        }
 
         $sqlServicio = "SELECT id FROM srvservicios WHERE nombre = 'ALCANTARILLADO'";
         $rowServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlServicio));
 
-        $idAlcantarillado = $rowServicio[0];
+        if ($rowServicio[0] != "") {
+            $idAlcantarillado = $rowServicio[0];
+        }
+        else {
+            $idAlcantarillado = "";
+        }
         
         $sqlClientes = "SELECT C.id, C.cod_usuario, C.codigo_ruta, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, D.direccion FROM srvclientes AS C INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero INNER JOIN srvdireccion_cliente AS D ON C.id = D.id_cliente WHERE C.id_ruta = $idRuta AND C.estado = 'S' ORDER BY C.codigo_ruta ASC";
         $resClientes = mysqli_query($linkbd, $sqlClientes);
         while ($rowClientes = mysqli_fetch_row($resClientes)) {
 
-            $sqlAsignaServicios = "SELECT id_medidor, id_servicio FROM srvasignacion_servicio WHERE id_clientes = $rowClientes[0] AND (id_servicio = $idAcueducto OR id_servicio = $idAlcantarillado) AND consumo = 'S' AND estado = 'S'";
+            $sqlAsignaServicios = "SELECT id_medidor, id_servicio FROM srvasignacion_servicio WHERE id_clientes = $rowClientes[0] AND (id_servicio LIKE $idAcueducto OR id_servicio LIKE $idAlcantarillado) AND consumo = 'S' AND estado = 'S'";
             $rowAsignaServicios = mysqli_fetch_row(mysqli_query($linkbd, $sqlAsignaServicios));
 
             if ($rowAsignaServicios[1] != '') {
