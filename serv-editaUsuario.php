@@ -262,7 +262,7 @@
 						if($rowAsignacion[6] != ''){$_POST['id_estrato2'][$x] = $rowAsignacion[6];}
 						else {$_POST['id_estrato2'][$x] = '0';}
 
-						$sqlEstratos = "SELECT descripcion FROM srvestratos WHERE id = '".$_POST['id_estrato2'][$x]."' ";
+						$sqlEstratos = "SELECT nombre_clase FROM srv_clases WHERE id_clase = '".$_POST['id_estrato2'][$x]."' ";
 						$resEstratos = mysqli_query($linkbd,$sqlEstratos);
 						$rowEstratos = mysqli_fetch_row($resEstratos);
 
