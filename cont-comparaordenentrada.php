@@ -105,7 +105,7 @@
 								<td ></td>
                                 <td ></td>
                                 <td ></td>
-								<td >Almacen</td>
+								<td >Activo</td>
 								<td colspan='2' >Contabilidad</td>
 							</tr>
 							<tr class='titulos' style='text-align:center;'>
@@ -131,10 +131,10 @@
 							if(!empty($_POST['fechaini']) and !empty($_POST['fechafin'])){
 								$fechaInicial=date('Y-m-d',strtotime($_POST['fechaini']));
 								$fechaFinal=date('Y-m-d',strtotime($_POST['fechafin']));
-								$queryDate="AND fechact>='".$fechaInicial."' and fechact<='".$fechaFinal."'";
+								$queryDate="AND TB1.fechareg>='".$fechaInicial."' AND TB1.fechareg<='".$fechaFinal."'";
 							}
 						}
-                        $sqlr="select codigo,fechact,nombre, placa, SUM(valor) from acticrearact_det where estado='S' $queryDate GROUP BY codigo";
+                        $sqlr="SELECT TB2.codigo,TB1.fechareg,TB2.nombre, TB2.placa, SUM(TB2.valor) FROM acticrearact AS TB1, acticrearact_det AS TB2 WHERE TB1.codigo = TB2.codigo AND TB1.estado='S' $queryDate GROUP BY TB2.codigo";
                         //echo $sqlr;
 						$resp = mysqli_query($linkbd, $sqlr);
                         $arreglo=[];
@@ -181,7 +181,7 @@
 										<td  style='text-align:right;width:10%;' id='7'>$".number_format($dif,2,',','.')."</td>
 									
 									</tr>";
-                                $totalmacen+=$rowalmacendet[0];
+                                $totalmacen+=$row[4];
                                 $totcontabilidad+=$rw[0];
 										
                                 $aux=$co;
