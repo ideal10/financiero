@@ -90,6 +90,7 @@
 									<li onClick="location.href='cont-comparacxp.php'" class='mgbt3'>Comparar Valor CXP contabilidad - CXP Tesoreria</li>
 									<li onClick="location.href='cont-comparasalidasdirectacontabilidad.php'" class='mgbt3'>Comparar salida directa de almacen - contabilidad </li>
 									<li onClick="location.href='cont-comparaentradacontabilidad.php'" class='mgbt3'>Comparar entrada de almacen - contabilidad </li>
+									<li onClick="location.href='cont-comparaordenentrada.php'" class='mgbt3'>Comparar Orden de activaci&oacute;n - contabilidad </li>
 								</ol>
 							</td>
 						</tr>
