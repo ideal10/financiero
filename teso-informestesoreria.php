@@ -60,6 +60,7 @@
 								<li onClick="location.href='teso-comparaconta-presu.php'" style="cursor:pointer;">Reporte para comparar el ingreso ambiental contabilidad - presupuesto</li>
 								<li onClick="location.href='teso-saldosrp.php'" style="cursor:pointer;">Saldo rp</li>
 								<li onClick="location.href='teso-cxpreporte.php'" style="cursor:pointer;">Saldos Cxp</li>
+								<li onClick="location.href='teso-reporteprescripcion.php'" style="cursor:pointer;">Reporte de prescripcion predial</li>
 							</ol>
 						</td> 
 						

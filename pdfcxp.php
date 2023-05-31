@@ -116,7 +116,7 @@ EOD;
 			
 		}
 	}
-	$pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);// create new PDF document
+	$pdf = new MYPDF('P','mm','Letter', true, 'utf-8', false);// create new PDF document
 	$pdf->SetDocInfoUnicode (true); 
 	// set document information
 	$pdf->SetCreator(PDF_CREATOR);
@@ -173,8 +173,8 @@ EOD;
 	$pdf->SetFont('helvetica','B',10);
 	$pdf->cell(15,5,'Detalle: ',0,0,'L',0);
 	$pdf->SetFont('helvetica','',10);
-	$detallecdp = $_POST['detallecdp'];
-	$pdf->cell(139,5,''.substr($detallecdp,0,60),'R',1,'L',0);
+	$detallecdp = mb_substr($_POST['detallecdp'],0,62,'utf-8');
+	$pdf->cell(139,5,''.$detallecdp,'R',1,'L',0);
 	$pdf->SetFillColor(245,245,245);
 	$pdf->SetFont('helvetica','B',10);
 	$pdf->cell(0.2);
