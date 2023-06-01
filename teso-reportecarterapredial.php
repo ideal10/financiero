@@ -243,7 +243,7 @@
             $iter2='saludo2';
 			$filas=1;
 
-            $namearch="archivos/".$_SESSION['usuario']."-reporteprescripcion.csv";
+            $namearch="archivos/".$_SESSION['usuario']."-reportecarterapredial.csv";
             $Descriptor1 = fopen($namearch,"w+"); 
             fputs($Descriptor1,"VIGENCIA;CODIGO CATASTRAL;DOCUMENTO;NOMBRE PROPIETARIO;DIRECCION;PREDIAL;INTERESES PREDIAL;BOMBERIL;INTERESES BOMBERIL;AMBIENTAL;INTERESES AMBIENTAL;DESCUENTOS;TOTAL;FECHA DEUDA;ESTADO\r\n");
 			
