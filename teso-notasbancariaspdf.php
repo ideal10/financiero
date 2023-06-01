@@ -174,38 +174,29 @@ EOD;
 	$pdf->SetFont('helvetica','B',10);
 	$pdf->SetY(69);
 	$pdf->Cell(0.1);
-	$pdf->Cell(16,5,'CC',0,1,'C'); 
-	$pdf->SetY(69);
-	$pdf->Cell(18.1);
-	$pdf->Cell(30,5,'DOC BANCARIO',0,1,'C');
-	$pdf->SetY(69);
-	$pdf->Cell(56.1);
-	$pdf->Cell(30,5,'BANCO',0,1,'C');
-	$pdf->SetY(69);
-	$pdf->Cell(118.1);
-	$pdf->Cell(30,5,'GASTO BANCARIO',0,1,'C');
-	$pdf->SetY(69);
-	$pdf->Cell(159.1);
-	$pdf->Cell(20,5,'VALOR',0,1,'C');
+	$pdf->Cell(16,5,'CC',0,0,'C'); 
+	$pdf->Cell(25,5,'DOC BANC.',0,0,'C');
+	$pdf->Cell(35,5,'BANCO',0,0,'C');
+	$pdf->Cell(95,5,'GASTO BANCARIO',0,0,'C');
+	$pdf->Cell(28,5,'VALOR',0,0,'C');
 	$pdf->ln(4);
 		
 	$sqlr = "SELECT * FROM tesonotasbancarias_det WHERE id_notabancab = '$numnota'";
 	$res = mysqli_query($linkbd,$sqlr);
 	while($row = mysqli_fetch_assoc($res)){
+		$sqlgb = "SELECT nombre, tipo FROM tesogastosbancarios WHERE codigo = '".$row['gastoban']."'";
+		$resgb = mysqli_query($linkbd, $sqlgb);
+		$rowgb = mysqli_fetch_row($resgb);
+
 		$pdf->ln(2);
 		if ($con%2==0){$pdf->SetFillColor(255,255,255);}
 		else{$pdf->SetFillColor(245,245,245);}
 		$pdf->SetFont('helvetica','',10);
-		$pdf->Cell(1.1);
-		$pdf->Cell(16,4,''.$row['cc'],'',0,'L',1);
-		$pdf->Cell(8.1);
-		$pdf->Cell(30,4,$row['docban'],'',0,'',1);
-		$pdf->Cell(8.1);
-		$pdf->Cell(30,4,$row['ncuentaban'],'',0,'',1);
-		$pdf->Cell(30.1);
-		$pdf->Cell(30,4,$row['gastoban'],'',0,'',1);
-		$pdf->Cell(2.1);
-		$pdf->Cell(20,4,'$ '.$row['valor'],'',1,'R',1);
+		$pdf->Cell(16,4,''.$row['cc'],'0',0,'C',1);
+		$pdf->Cell(25,4,$row['docban'],'0',0,'C',1);
+		$pdf->Cell(35,4,$row['ncuentaban'],'0',0,'C',1);
+		$pdf->Cell(95,4,$rowgb[1]."-".$row['gastoban']."-".$rowgb[0],'0',0,'',1);
+		$pdf->Cell(28,4,'$ '.$row['valor'],'0',1,'R',1);
 		$con=$con+1;
 	}
 	$y = $pdf->GetY();
@@ -247,9 +238,7 @@ EOD;
 				$pdf->SetY($v2);
 				$pdf->Cell(295,4,''.$_POST['ppto'][$x+1],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(295,4,''.$_POST['nomcargo'][$x+1],0,1,'C',false,0,0,false,'T','C');
-			}
-			else
-			{
+			}else{
 				$pdf->Line(50,$v,160,$v);
 				$pdf->Cell(190,4,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(190,4,''.$_POST['nomcargo'][$x],0,0,'C',false,0,0,false,'T','C');
