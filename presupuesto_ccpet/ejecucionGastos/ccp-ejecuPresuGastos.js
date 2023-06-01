@@ -26,9 +26,10 @@ var app = new Vue({
         const day = new Date().getDate();
 
         const mesActual = mes.toString().padStart(2, '0');
+        const diaActual = day.toString().padStart(2, '0');
 
         document.getElementById('fechaIni').value = '01'+'/'+'01'+'/'+vigencia;
-        document.getElementById('fechaFin').value = day+'/'+mesActual+'/'+vigencia;
+        document.getElementById('fechaFin').value = diaActual+'/'+mesActual+'/'+vigencia;
     },
 
     methods: 
