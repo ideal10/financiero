@@ -57,11 +57,12 @@
 							<li onClick="location.href='teso-reportecobropredial.php'" style="cursor:pointer;">Reporte liquidaci&oacute;n predial</li>
 							<li onClick="location.href='teso-estadocuenta.php'" style="cursor:pointer;">Estado de cuenta</li>
 							<li onClick="location.href='teso-estadocuenta-masivo.php'" style="cursor:pointer;">Estado de cuenta masivo</li>
+							<li onClick="location.href='teso-reportecarterapredial.php'" style="cursor:pointer;">Reporte cartera predial</li>
 														
                                                   
                         </ol>
 					</td> 
-					<td colspan="2" rowspan="1" style="background:url(imagenes/siglas.png); background-repeat:no-repeat; background-position:center; background-size: 100% 80%"></td>
+					<td colspan="2" rowspan="1" style="background:url(imagenes/siglasideal.png); background-repeat:no-repeat; background-position:center; background-size: 100% 80%"></td>
 					
 				</tr>
 				                
