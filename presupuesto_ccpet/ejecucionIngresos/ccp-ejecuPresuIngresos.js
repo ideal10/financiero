@@ -26,26 +26,14 @@ var app = new Vue({
         this.datosIniciales();
 
         const vigencia = new Date().getFullYear();
-        let today = new Date();
- 
-        // `getDate()` devuelve el día del mes (del 1 al 31)
-        let day = today.getDate();
-        
-        // `getMonth()` devuelve el mes (de 0 a 11)
-        let month = today.getMonth() + 1;
+        const mes = new Date().getMonth() + 1; 
+        const day = new Date().getDate();
 
-        
-        // `getFullYear()` devuelve el año completo
-        let year = today.getFullYear();
-        
-        // muestra la fecha de hoy en formato `MM/DD/YYYY`
-        console.log(`${month}/${day}/${year}`);
-
-        let dayFormat = day.toString().padStart(2, '0');
-        let monthFormat = month.toString().padStart(2, '0');
+        const mesActual = mes.toString().padStart(2, '0');
+        const diaActual = day.toString().padStart(2, '0');
 
         document.getElementById('fechaIni').value = '01'+'/'+'01'+'/'+vigencia;
-        document.getElementById('fechaFin').value = `${dayFormat}/${monthFormat}/${year}`;
+        document.getElementById('fechaFin').value = diaActual+'/'+mesActual+'/'+vigencia;
     },
 
     methods: 
@@ -130,7 +118,7 @@ var app = new Vue({
                 await axios.post('presupuesto_ccpet/ejecucionIngresos/ccp-ejecuPresuIngresos.php?action=datosFormulario&fechaIni='+fechaIni+'&fechaFin='+fechaFin+'&secPresu='+this.secPresu+'&medioPago='+this.medioPago+'&vigGasto='+this.vigGasto+'&cuentaIni='+this.cuentaIni+'&cuentaFin='+this.cuentaFin)
                 .then((response) => {
                     
-                    console.log(response.data);
+                    //console.log(response.data);
                     app.detalles = response.data.detalles;
                 }).catch((error) => {
                     this.error = true;
