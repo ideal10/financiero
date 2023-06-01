@@ -9,7 +9,7 @@
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	ini_set('max_execution_time',5000);
+	ini_set('max_execution_time',0);
 ?>
 <!DOCTYPE >
 <html lang="es">
@@ -485,8 +485,8 @@
 										<td style='text-align:right;'>$ ".number_format($sumaambint,2)."</td>
 										<td style='text-align:right;'>$ ".number_format($sumadesc,2)."</td>
 										<td style='text-align:right;'>$ ".number_format($valtotal,2)."</td>
-									</tr>
-									<input type='hidden' name='codCatastral[]' id='codCatastral[]' value='".$codcatastral."'>
+									</tr>";
+									/* <input type='hidden' name='codCatastral[]' id='codCatastral[]' value='".$codcatastral."'>
 									<input type='hidden' name='avaluo[]' id='avaluo[]' value='".$avaluo."'>
 									<input type='hidden' name='vigencia[]' id='vigencia[]' value='".$rowcon[7]."'>
 									<input type='hidden' name='tercero[]' id='tercero[]' value='".$idtercero."'>
@@ -500,7 +500,7 @@
 									<input type='hidden' name='intAmbiental[]' id='intAmbiental[]' value='".$sumaambint."'>
 									<input type='hidden' name='descuento[]' id='descuento[]' value='".$sumadesc."'>
 									<input type='hidden' name='totalAPagar[]' id='totalAPagar[]' value='".$valtotal."'>
-									<input type='hidden' name='estado[]' id='estado[]' value='".$pagosnp."'>";
+									<input type='hidden' name='estado[]' id='estado[]' value='".$pagosnp."'>"; */
 									fputs($Descriptor1,"Cod: ".$codcatastral.";".$rowcon[7].";".$idtercero.";".$ntercero.";".$direccion.";".$avaluo.";".$sumapredial.";".$sumapredialint.";0;".$sumabomb.";".$sumabombint.";".$sumaamb.";".$sumaambint.";".$valtotal.";".$pagosnp."\r\n");	
 								}
 							}
@@ -543,8 +543,8 @@
 										<td style='text-align:right;'>$ ".number_format($sumaambint,2)."</td>
 										<td style='text-align:right;'>$ ".number_format($sumadesc,2)."</td>
 										<td style='text-align:right;'>$ ".number_format($valtotal,2)."</td>
-									</tr>
-									<input type='hidden' name='codCatastral[]' id='codCatastral[]' value='".$codcatastral."'>
+									</tr>";
+									/* <input type='hidden' name='codCatastral[]' id='codCatastral[]' value='".$codcatastral."'>
 									<input type='hidden' name='avaluo[]' id='avaluo[]' value='".$avaluo."'>
 									<input type='hidden' name='vigencia[]' id='vigencia[]' value='".$rowcon[7]."'>
 									<input type='hidden' name='tercero[]' id='tercero[]' value='".$idtercero."'>
@@ -558,7 +558,7 @@
 									<input type='hidden' name='intAmbiental[]' id='intAmbiental[]' value='".$sumaambint."'>
 									<input type='hidden' name='descuento[]' id='descuento[]' value='".$sumadesc."'>
 									<input type='hidden' name='totalAPagar[]' id='totalAPagar[]' value='".$valtotal."'>
-									<input type='hidden' name='estado[]' id='estado[]' value='".$pagosnp."'>";
+									<input type='hidden' name='estado[]' id='estado[]' value='".$pagosnp."'>"; */
 									fputs($Descriptor1,"Cod: ".$codcatastral.";".$rowcon[7].";".$idtercero.";".$ntercero.";".$direccion.";".$avaluo.";".$sumapredial.";".$sumapredialint.";0;".$sumabomb.";".$sumabombint.";".$sumaamb.";".$sumaambint.";".$valtotal.";".$pagosnp."\r\n");
 								}
 							}
@@ -1153,8 +1153,8 @@
 										<td style='text-align:right;'>$ ".number_format(($intereses[1]+0),2)."</td>
 										<td style='text-align:right;'>$ ".number_format($tdescuentos,2)."</td>
 										<td style='text-align:right;'>$ ".number_format($totalpagar,2)."</td>
-									</tr>
-									<input type='hidden' name='codCatastral[]' id='codCatastral[]' value='".$r[1]."'>
+									</tr>";
+									/* <input type='hidden' name='codCatastral[]' id='codCatastral[]' value='".$r[1]."'>
 									<input type='hidden' name='avaluo[]' id='avaluo[]' value='".$r[2]."'>
 									<input type='hidden' name='vigencia[]' id='vigencia[]' value='".$r[0]."'>
 									<input type='hidden' name='tercero[]' id='tercero[]' value='".$_POST['tercero']."'>
@@ -1168,7 +1168,7 @@
 									<input type='hidden' name='intAmbiental[]' id='intAmbiental[]' value='".($intereses[1]+0)."'>
 									<input type='hidden' name='descuento[]' id='descuento[]' value='".$tdescuentos."'>
 									<input type='hidden' name='totalAPagar[]' id='totalAPagar[]' value='".$totalpagar."'>
-									<input type='hidden' name='estado[]' id='estado[]' value='".$pagosnp."'>";
+									<input type='hidden' name='estado[]' id='estado[]' value='".$pagosnp."'>"; */
 									fputs($Descriptor1,"Cod: ".$r[1].";".$r[0].";".$_POST['tercero'].";".$_POST['ntercero'].";".$direccion.";".$r[2].";".$predial.";".$ipredial.";".str_replace(".",",",$descipred).";".($valoringreso[0]+0).";".($intereses[0]+0).";".($valoringreso[1]+0).";".($intereses[1]+0).";".$totalpagar.";".$pagosnp."\r\n");
 									$aux=$co;
 									$co=$co2;
