@@ -151,7 +151,7 @@
 	
 	<table  class="inicio" align="center" >
     	<tr >
-        	<td class="titulos" colspan="7">:. Buscar Liquidacion Predial</td>
+        	<td class="titulos" colspan="7">:. Buscar Cartera Predial</td>
         	<td style="width:7%" class="cerrar" ><a href="teso-principal.php">Cerrar</a></td>
       	</tr>
       	<tr >
@@ -169,7 +169,7 @@
         </tr>
 		
     </table>    
-	<div class="subpantallac5" style="height:62.5%; width:99.6%; overflow-x:hidden;" id="divdet">
+	<div class="subpantallac5" style="height:62.5%; width:99.6%;" id="divdet">
     	<?php
     	
 		$cmoff='imagenes/sema_rojoOFF.jpg';
