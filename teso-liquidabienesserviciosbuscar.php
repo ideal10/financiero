@@ -56,8 +56,7 @@
 					}
 				)
 			}
-			function buscarbotonfiltro()
-			{
+			function buscarbotonfiltro(){
 				if((document.form2.fechaini.value != "" && document.form2.fechafin.value != "")){
 					document.form2.oculto.value = '3';
 					document.form2.submit();
