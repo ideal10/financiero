@@ -1,5 +1,5 @@
 <?php 
-	require_once '/PHPExcel/Classes/PHPExcel.php';// Incluir la libreria PHPExcel
+	require_once 'PHPExcel/Classes/PHPExcel.php';// Incluir la libreria PHPExcel
 	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
 	require "comun.inc";
 	require "funciones.inc";
@@ -91,7 +91,7 @@
 			if($cont!=3)
 			{
 				$nc=buscatercero($datos[6]);
-				$objWorksheet->fromArray(array($datos[0],$datos[1],$datos[2],$datos[3],$datos[4],utf8_encode($datos[5]),$datos[6],utf8_encode($nc),$datos[8],$datos[9],$datos[10],$datos[11]),NULL,"A$cont");
+				$objWorksheet->fromArray(array($datos[0],$datos[1],$datos[2],$datos[3],$datos[4],$datos[5],$datos[6],$nc,$datos[8],$datos[9],$datos[10],$datos[11]),NULL,"A$cont");
 				$objPHPExcel->getActiveSheet()->getStyle("A$cont:L$cont")->applyFromArray($borders);
 				$objPHPExcel->getActiveSheet()->getStyle("I$cont:L$cont")->getNumberFormat()
 				->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
