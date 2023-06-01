@@ -26,6 +26,16 @@
 		<script src="vue/vue.js"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"> </script>
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"> </script>
+		<script>
+			function pdf(){
+				let id_nota = document.getElementById('idnota').value; 
+				document.form2.action="teso-notasbancariaspdf.php?idnota=" + id_nota;
+				document.form2.target="_BLANK";
+				document.form2.submit(); 
+				document.form2.action="";
+				document.form2.target="";
+			}
+		</script>
 	</head>
 	<body>
 		<header>
@@ -34,6 +44,7 @@
 			</table>
 		</header>
 		<section id="myapp" v-cloak >
+			<form method="post" name="form2" id="form2">
 			<nav>
 				<table>
 					<tr><?php menu_desplegable("teso");?></tr>
@@ -44,6 +55,7 @@
 							<img src="imagenes/busca.png" onClick="location.href='teso-buscanotasbancarias_new.php'" class="mgbt" title="Buscar"/>
 							<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('teso-principal.php','','');mypop.focus()" class="mgbt"/>
 							<img src="imagenes/nv.png" onClick="mypop=window.open('teso-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+							<img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt" >
 							<img src="imagenes/iratras.png" title="Atr&aacute;s" v-on:Click="flechaVerde()" class="mgbt">
 						</td>
 					</tr>
@@ -67,7 +79,7 @@
 					</tr>
 					<tr>
 						<td class="tamano01" style="width:3cm">:&middot; N° Comprobante:</td>
-						<td><img src="imagenes/back.png" v-on:Click="atrasc()" class="icobut" title="Anterior"/>&nbsp;<input type="text" v-model="numeroNota" :value="numeroNota=<?php echo $_GET['id']; ?>" style="width:75%" readonly/>&nbsp;<img src="imagenes/next.png" v-on:Click="adelante()" class="icobut" title="Sigiente"/></td>
+						<td><img src="imagenes/back.png" v-on:Click="atrasc()" class="icobut" title="Anterior"/>&nbsp;<input type="text" v-model="numeroNota" :value="numeroNota=<?php echo $_GET['id']; ?>" id="idnota" style="width:75%" readonly/>&nbsp;<img src="imagenes/next.png" v-on:Click="adelante()" class="icobut" title="Sigiente"/></td>
 						<td class="tamano01" style="width:3cm;">:&middot; Fecha:</td>
 						<td style="width:10%;"><input type="text" name="fecha"  value="<?php echo $_POST['fecha']?>" onKeyUp="return tabular(event,this)" id="fc_1198971545" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onChange="" readonly></td>
 						<td class="tamano01" style="width:3cm">:&middot; Centro de Costo:</td>
@@ -180,6 +192,7 @@
 			<div id="cargando" v-if="loading" class="loading">
 					<span>Cargando...</span>
 			</div>
+			</form>
 		</section>
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>

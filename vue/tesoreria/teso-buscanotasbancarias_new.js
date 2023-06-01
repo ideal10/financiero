@@ -11,14 +11,22 @@ var app = new Vue({
 	{
 		this.loading = false;
 		this.cargaInicial();
+		
 	},
 	methods:{
 		cargaInicial: function(){
 			let url = window.location.href;
-			let params = url.split("?")[1].split("&");
-			let id = params[0].split("=")[1];
-			let fecha1 = params[1].split("=")[1];
-			let fecha2 = params[2].split("=")[1];
+			if (url.includes("?")){
+				params = url.split("?")[1].split("&");
+				id = params[0].split("=")[1];
+				fecha1 = params[1].split("=")[1];
+				fecha2 = params[2].split("=")[1];
+			}else{
+				params = '';
+				id = '';
+				fecha1 = '';
+				fecha2 = '';
+			}
 			if(id != ''){
 				this.numeroNota = id;
 			}
@@ -26,6 +34,20 @@ var app = new Vue({
 				document.getElementById('fc_1198971545').value = fecha1;
 				document.getElementById('fc_1198971546').value = fecha2;
 			}else{
+				let fecha = new Date();
+				let dia = fecha.getDate();
+				if (dia < 10) {
+					dia = "0" + dia;
+				}
+				let mes = fecha.getMonth() + 1;
+				if (mes < 10) {
+					mes = "0" + mes;
+				}
+				let anio = fecha.getFullYear();
+				let fechaInicial = "01/" + mes + "/" + anio;
+				let fechaActual = dia + "/" + mes + "/" + anio;
+				document.getElementById('fc_1198971545').value = fechaInicial;
+				document.getElementById('fc_1198971546').value = fechaActual;
 				this.numnota = id;
 			}
 			this.validarBusqueda(); 
