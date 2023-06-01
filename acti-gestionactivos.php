@@ -39,8 +39,9 @@
 					/* var validacion01=document.getElementById('docgen').value; */
 					var validacion02=document.getElementById('origen').value;
 					var validacion04=document.getElementById('orden').value;
+					var dclase=document.getElementsByName('dclase[]');
 					var filas = $('#tabact >tbody >tr').length;
-					if((validacion02.trim()!='')&&(validacion03.trim()!='')&&(validacion04.trim()!='')&&(filas>=1)){
+					if((validacion02.trim()!='')&&(validacion03.trim()!='')&&(validacion04.trim()!='')&&(filas>=1) && (dclase.length > 0)){
 						Swal.fire({
 							icon: 'question',
 							title: '¿Seguro que quieres guardar la información?',
