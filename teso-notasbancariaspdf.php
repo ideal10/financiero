@@ -10,7 +10,7 @@
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$numnota = $_GET['idnota'];
-			$sql = "SELECT estado, tipo_mov, fecha FROM tesonotasbancarias_cab WHERE id_notaban = '$numnota'";
+			$sql = "SELECT estado, tipo_mov, fecha FROM tesonotasbancarias_cab WHERE id_comp = '$numnota'";
 			$res = mysqli_query($linkbd,$sql);
 			$row = mysqli_fetch_row($res);
 			$estado = $row[0];
@@ -151,7 +151,7 @@ EOD;
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	$numnota = $_GET['idnota'];
-	$sql = "SELECT estado, tipo_mov, fecha, concepto FROM tesonotasbancarias_cab WHERE id_notaban = '$numnota'";
+	$sql = "SELECT estado, tipo_mov, fecha, concepto FROM tesonotasbancarias_cab WHERE id_comp = '$numnota'";
 	$res = mysqli_query($linkbd,$sql);
 	$row = mysqli_fetch_row($res);
 	$estado = $row[0];
