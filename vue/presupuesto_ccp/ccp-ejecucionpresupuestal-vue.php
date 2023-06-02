@@ -417,6 +417,15 @@
             array_push($cuentasCcpetUsadasEgresoInv, $rowEgresoInvN);
         }
 
+        $productoTam = [];
+
+        $sqlrProducto = "SELECT cod_producto, codigo_indicador FROM ccpetproductos LIMIT 1";
+        $resProducto = mysqli_query($linkbd, $sqlrProducto);
+        $rowProducto = mysqli_fetch_row($resProducto);
+        array_push($productoTam, strlen($rowProducto[0]));
+        array_push($productoTam, strlen($rowProducto[1]));
+        
+
         $out['cuentasCcpet'] = $cuentasCcpet;
         $out['cuentasCcpetUsadas'] = $cuentasCcpetUsadas;
         $out['cuentasCcpetUsadasAd'] = $cuentasCcpetUsadasAd;
@@ -442,6 +451,7 @@
         $out['cuentasCcpetUsadasRedInv'] = $cuentasCcpetUsadasRedInv;
         $out['cuentasCcpetUsadasTrasladoCredInv'] = $cuentasCcpetUsadasTrasladoCredInv;
         $out['cuentasCcpetUsadasTrasladoContraCredInv'] = $cuentasCcpetUsadasTrasladoContraCredInv;
+        $out['productoTam'] = $productoTam;
 
     }
 
