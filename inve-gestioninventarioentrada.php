@@ -1151,7 +1151,7 @@
 												$respcum=mysqli_query($linkbd,$sqlrcum);
 												$rowcum=mysqli_fetch_row($respcum);
 
-												$sqlrCuentaDestino = "SELECT cuenta_debito FROM ccpetdc_detalle WHERE idrp = '$_POST[docum]'";
+												$sqlrCuentaDestino = "SELECT cuenta_debito FROM ccpetdc_detalle WHERE idrp = '$_POST[docum]' AND vigencia = '$_POST[vigenciaorden]'";
 												$respCuentaDestino=mysqli_query($linkbd,$sqlrCuentaDestino);
 												$rowCuentaDestino=mysqli_fetch_row($respCuentaDestino);
 
@@ -4205,6 +4205,7 @@ if($_POST['oculto']=="2")
 							
 							if($_POST['cuentacre'][$x]!=""){
 								$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo,numacti,cantarticulo,bodega_ubicacion) VALUES ('$rowTipoComp[0] $codinv','".$_POST['cuentacre'][$x]."','".$tercero[0]."','".$_POST['dcc'][$x]."','$_POST[nombre]','','0','".round($_POST['valortotal1'][$x],2)."','1','$vigusu','$rowTipoComp[0]','$codinv','".$_POST['codinard'][$x]."','".$_POST['cantidadd'][$x]."','".$_POST['codbodd'][$x]."')";
+								echo $sqlr;
 								mysqli_query($linkbd,$sqlr) or die($varcontable2=1);
 							}else{
 								$varcontable2=1;
