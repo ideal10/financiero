@@ -17,6 +17,7 @@ titlepag();
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
 	<meta name="viewport" content="user-scalable=no">
 	<title>:: IDEAL 10 - Almacen</title>
+	<link rel="shortcut icon" href="favicon.ico"/>
 	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
 	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
@@ -424,7 +425,7 @@ titlepag();
 										<div style="margin: 2px 0 0 0; border-radius: 0 0 0 6px; height: 200px; overflow: scroll; overflow-x: hidden; background: white; ">
 											<table class='inicio inicio--no-shadow'>
 												<tbody>
-													<tr v-for="(articulo,index) in listadoArticulos" v-on:click="seleccionaArticulo(articulo)" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+													<tr v-for="(articulo,index) in listadoArticulos" v-on:click="seleccionaArticulo(articulo)" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
 														<td width="10%" style="font: 110% sans-serif; padding-left:10px">{{ articulo[0] }}</td>
 														<td width="20%" style="font: 110% sans-serif; padding-left:10px">{{ articulo[1] }}</td>
 														<td width="20%" style="font: 110% sans-serif; padding-left:10px">{{ articulo[2] }}</td>
@@ -482,7 +483,7 @@ titlepag();
 										<div style="margin: 2px 0 0 0; border-radius: 0 0 0 6px; height: 200px; overflow: scroll; overflow-x: hidden; background: white; ">
 											<table class='inicio inicio--no-shadow'>
 												<tbody>
-													<tr v-for="(cuenta,index) in cuentas" v-on:click="seleccionaCuenta(cuenta)" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+													<tr v-for="(cuenta,index) in cuentas" v-on:click="seleccionaCuenta(cuenta)" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
 														<td width="10%" style="font: 110% sans-serif; padding-left:10px">{{ cuenta[0] }}</td>
 														<td width="20%" style="font: 110% sans-serif; padding-left:10px">{{ cuenta[1] }}</td>
 													</tr>
