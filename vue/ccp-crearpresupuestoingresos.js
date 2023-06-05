@@ -785,7 +785,7 @@ var app = new Vue({
             this.cuentasSubClaseServiciosAgr = [];
             if(this.cuentasSelectFuentes.length > 0){
                 
-                if(this.cuentasSelectFuentes[1].toString().length > 6){
+                if(this.cuentasSelectFuentes[1].toString().length > 0){
                     this.showModal_fuentes = false;
                     if(this.clasificadores[0] != '' && this.clasificadores[0] != undefined){
                         var parsedobj = JSON.parse(JSON.stringify(this.clasificadores));
