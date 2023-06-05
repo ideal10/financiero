@@ -88,7 +88,7 @@
         $resClientes = mysqli_query($linkbd, $sqlClientes);
         while ($rowClientes = mysqli_fetch_row($resClientes)) {
 
-            $sqlAsignaServicios = "SELECT id_medidor, id_servicio FROM srvasignacion_servicio WHERE id_clientes = $rowClientes[0] AND (id_servicio LIKE $idAcueducto OR id_servicio LIKE $idAlcantarillado) AND consumo = 'S' AND estado = 'S'";
+            $sqlAsignaServicios = "SELECT id_medidor, id_servicio FROM srvasignacion_servicio WHERE id_clientes = $rowClientes[0] AND (id_servicio LIKE '$idAcueducto' OR id_servicio LIKE '$idAlcantarillado') AND consumo = 'S' AND estado = 'S'";
             $rowAsignaServicios = mysqli_fetch_row(mysqli_query($linkbd, $sqlAsignaServicios));
 
             if ($rowAsignaServicios[1] != '') {

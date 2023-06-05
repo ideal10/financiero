@@ -67,6 +67,10 @@ var app = new Vue({
             return form_data;
         },
 
+        formatonumero: function(valor){
+            return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
+        },
+
         cargarFecha: function(){
             
             const fechaAct = new Date().toJSON().slice(0,10).replace(/-/g,'/');
@@ -101,7 +105,6 @@ var app = new Vue({
                 this.loading = true;
                 await axios.post('vue/inve-salidaDirecta.php?action=listaArticulos&bodega='+this.bodega+'&cc='+this.cc)
                 .then((response) => {
-                    //console.log(response.data);
                     app.listadoArticulos = response.data.articulos;
                 }).catch((error) => {
                     this.error = true;
@@ -513,6 +516,20 @@ var app = new Vue({
         redireccionar: function()
         {
             location.href = "inve-salidaDirecta.php";
+        },
+        
+
+        excel: function() {
+
+            if (this.listadoArticulos != '') {
+
+                document.form2.action="inve-disponibilidadInventarioExcel.php";
+				document.form2.target="_BLANK";
+				document.form2.submit(); 
+            }
+            else {
+                Swal.fire("Faltan datos", "Genera el informe primero", "warning");
+            }
         },
     }
 });

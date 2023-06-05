@@ -127,7 +127,8 @@
         </style>
 	</head>
 	<body>
-		<div class="subpantalla" style="height:640px; width:99.6%; overflow:hidden;height: 95%;">
+		<form name="form2" method="post" action="">
+			<div class="subpantalla" style="height:640px; width:99.6%; overflow:hidden;height: 95%;">
 			<div id="myapp" style="height:inherit;" v-cloak>
 				<div>
 					<table>
@@ -148,6 +149,7 @@
 								<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 								<a onclick="mypop=window.open('inve-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 								<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+								<img src="imagenes/excel.png" title="Excel" class="mgbt" v-on:click="excel">
 							</td>
 						</tr>
 					</table>
@@ -193,10 +195,11 @@
 							</tr>
 
 							<tr class="titulos2">
-                                <td width="10%" >Codigo </td>
-                                <td width="20%">Nombre </td>
+                                <td width="10%">Codigo </td>
+                                <td>Nombre </td>
                                 <td width="20%">Grupo inventario </td>
                                 <td width="10%">Disponible </td>
+								<td width="10%">Valor Unitario </td>
                                 <td width="10%">Unidad </td>
                                 <td width="5%">Bodega </td>
                                 <td width="5%">CC </td>
@@ -206,22 +209,30 @@
 
 						<tbody>
                             <tr v-for="(articulo,index) in listadoArticulos" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; '>
-                                <td width="10%" style="font: 110% sans-serif; padding-left:10px">{{ articulo[0] }}</td>
-                                <td width="20%" style="font: 110% sans-serif; padding-left:10px">{{ articulo[1] }}</td>
-                                <td width="20%" style="font: 110% sans-serif; padding-left:10px">{{ articulo[2] }}</td>
-                                <td width="10%" style="font: 110% sans-serif; padding-left:10px">{{ articulo[3] }}</td>
-                                <td width="10%" style="font: 110% sans-serif; padding-left:10px">{{ articulo[4] }}</td>
-                                <td width="5%"  style="font: 110% sans-serif; padding-left:10px">{{ articulo[5] }}</td>
-                                <td width="5%"  style="font: 110% sans-serif; padding-left:10px">{{ articulo[6] }}</td>
+                                <td width="10%">{{ articulo[0] }}</td>
+                                <td>{{ articulo[1] }}</td>
+                                <td width="20%">{{ articulo[2] }}</td>
+								<td width="10%">{{ articulo[3] }}</td>
+                                <td width="10%">{{ formatonumero(articulo[7]) }}</td>
+                                <td width="10%">{{ articulo[4] }}</td>
+                                <td width="5%" >{{ articulo[5] }}</td>
+                                <td width="5%" >{{ articulo[6] }}</td>
+
+								<input type='hidden' name='codigoArticulo[]' v-model="articulo[0]">	
+								<input type='hidden' name='nombre[]' v-model="articulo[1]">
+								<input type='hidden' name='grupoInve[]' v-model="articulo[2]">
+								<input type='hidden' name='disponible[]' v-model="articulo[3]">
+								<input type='hidden' name='valorUni[]' v-model="articulo[7]">
+								<input type='hidden' name='unidad[]' v-model="articulo[4]">
+								<input type='hidden' name='bodega[]' v-model="articulo[5]">
+								<input type='hidden' name='cc[]' v-model="articulo[6]">
                             </tr>
 						</tbody>
 					</table>
 				</div>
-
-              
-			</div>	
-		</div>
-		
+				</div>	
+			</div>
+		</form>
 		
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
