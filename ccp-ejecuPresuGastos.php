@@ -78,7 +78,7 @@
 								<img src="imagenes/buscad.png" v-on:click="location.href=''" class="mgbt1" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
 								<img src="imagenes/iratras.png" v-on:click="location.href='ccp-ejecucionpresupuestal.php'" alt="Retroceder" class="mgbt">
-								<img src="imagenes/excel.png" title="Excel" class="mgbt">
+								<img src="imagenes/excel.png" v-on:click="excel" title="Excel" class="mgbt">
 							</td>
 						</tr>
 					</table>
@@ -175,7 +175,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(det,index) in detalles" v-bind:class="det[0] == 'A' ? 'saludo2a' : 'saludo1a'">
+                                    <tr v-for="(det,index) in detalles" v-bind:class="det[0] == 'A' ? 'saludo2a' : 'saludo1a'" v-on:dblclick="auxiliarDetalle(det)">
 										<td style="width:3%; text-align:center; ">{{ det[1] }}</td>
 										<td style="width:3%; text-align:center; ">{{ det[2] }}</td>
 										<td style="width:5%; text-align:center; ">{{ det[3] }}</td>
@@ -194,6 +194,26 @@
 										<td style="width:6%; text-align:right; ">{{ formatonumero(det[16]) }}</td>
 										<td style="width:6%; text-align:right; ">{{ formatonumero(det[17]) }}</td>
 										<td style="width:6%; text-align:right; ">{{ formatonumero(det[18]) }}</td>
+
+										<input type='hidden' name='tipo[]' v-model="det[0]">
+										<input type='hidden' name='vigGasto[]' v-model="det[1]">
+										<input type='hidden' name='secPresuestal[]' v-model="det[2]">
+										<input type='hidden' name='codigo[]' v-model="det[3]">
+										<input type='hidden' name='nombre[]' v-model="det[4]">
+										<input type='hidden' name='fuente[]' v-model="det[5]">
+										<input type='hidden' name='medioPago[]' v-model="det[6]">
+										<input type='hidden' name='presuInicial[]' v-model="det[7]">
+										<input type='hidden' name='adicion[]' v-model="det[8]">
+										<input type='hidden' name='reduccion[]' v-model="det[9]">
+										<input type='hidden' name='credito[]' v-model="det[10]">
+										<input type='hidden' name='contraCredito[]' v-model="det[11]">
+										<input type='hidden' name='definitivo[]' v-model="det[12]">
+										<input type='hidden' name='cpc[]' v-model="det[13]">
+										<input type='hidden' name='dosponibilidad[]' v-model="det[14]">
+										<input type='hidden' name='compromisos[]' v-model="det[15]">
+										<input type='hidden' name='obligacion[]' v-model="det[16]">
+										<input type='hidden' name='egresos[]' v-model="det[17]">
+										<input type='hidden' name='saldo[]' v-model="det[18]">
                                     </tr>
                                 </tbody>
                             </table>

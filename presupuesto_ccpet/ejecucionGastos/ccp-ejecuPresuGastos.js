@@ -82,7 +82,7 @@ var app = new Vue({
                 
                 await axios.post('presupuesto_ccpet/ejecucionGastos/ccp-ejecuPresuGastos.php?action=datosFormulario&fechaIni='+fechaIni+'&fechaFin='+fechaFin+'&secPresu='+this.secPresu+'&medioPago='+this.medioPago+'&vigGasto='+this.vigGasto+'&cuentaIni='+this.cuentaIni+'&cuentaFin='+this.cuentaFin)
                 .then((response) => {
-                    
+                    console.log(response.data);
                     app.detalles = response.data.detalles;
                 }).catch((error) => {
                     this.error = true;
@@ -94,6 +94,31 @@ var app = new Vue({
             }
             else {
                 Swal.fire("Error", "Debes seleccionar fechas", "warning");
+            }
+        },
+
+        auxiliarDetalle: function(aux) {
+            if (aux[0] == 'C' || aux[0] == 'D') {
+
+                var fechaIni = document.getElementById('fechaIni').value;
+                var fechaFin = document.getElementById('fechaFin').value;
+
+                var x = "ccp-ejecuGastosAuxiliar.php?vig="+aux[1]+"&sec="+aux[2]+"&cuenta="+aux[3]+"&fuente="+aux[5]+"&medio="+aux[6]+"&cpc="+aux[13]+"&fechaIni="+fechaIni+"&fechaFin="+fechaFin;
+                window.open(x, '_blank');
+                window.focus();
+            }
+        },
+
+        excel: function() {
+
+            if (this.detalles != '') {
+
+                document.form2.action="ccp-excelPresuGastos.php";
+				document.form2.target="_BLANK";
+				document.form2.submit(); 
+            }
+            else {
+                Swal.fire("Faltan datos", "warning");
             }
         },
     }
