@@ -55,7 +55,7 @@ var app = new Vue({
             this.fechaIni = this.traeParametros('fechaIni');
             this.fechaFin = this.traeParametros('fechaFin');
 
-            /* var formData = new FormData();
+            var formData = new FormData();
 
             formData.append("vigGasto", this.vigGasto);
             formData.append("secPresupuestal", this.secPresupuestal);
@@ -66,7 +66,7 @@ var app = new Vue({
             formData.append("fechaIni", this.fechaIni);
             formData.append("fechaFin", this.fechaFin);
             
-            await axios.post('presupuesto_ccpet/ejecucionIngresos/ccp-ejecuIngresosAuxiliar.php?action=datosFormulario', formData)
+            await axios.post('presupuesto_ccpet/ejecucionGastos/ccp-ejecuGastosAuxiliar.php?action=datosFormulario', formData)
             .then((response) => {
                 
                 console.log(response.data);
@@ -77,20 +77,20 @@ var app = new Vue({
             }).finally(() => {
                 
                
-            }); */
+            });
         },
 
         excel: function() {
 
-           /*  if (this.detalles != '') {
+            if (this.detalles != '') {
 
-                document.form2.action="ccp-excelAuxiliarIngresos.php";
+                document.form2.action="ccp-excelAuxiliarGastos.php";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
             }
             else {
                 Swal.fire("Faltan datos", "warning");
-            } */
+            }
         },
 
 

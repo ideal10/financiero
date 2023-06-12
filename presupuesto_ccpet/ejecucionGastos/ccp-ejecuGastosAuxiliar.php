@@ -36,24 +36,24 @@
 
         $inicial = 0;
 
-        $sqlPresupuestoInicial = "SELECT valor, vigencia FROM ccpetinicialing WHERE cuenta LIKE '$cuenta' AND seccion_presupuestal LIKE '$secPresupuestal' AND vigencia_gasto LIKE '$vigGasto' AND medio_pago LIKE '$medioPago' AND fuente LIKE '$fuente' AND (vigencia = '$vigenciaIni' OR vigencia = '$vigenciaFin')";
-        $resPresupuestoInicial = mysqli_query($linkbd, $sqlPresupuestoInicial);
-        while ($rowPresupuestoInicial = mysqli_fetch_row($resPresupuestoInicial)) {
-            
-            $datos = array();
+        $sqlPresupuestoInicial = "SELECT COALESCE(valor,0), vigencia FROM ccpetinicialgastosfun WHERE cuenta LIKE '$cuenta' AND seccion_presupuestal LIKE '$secPresupuestal' AND vigencia_gasto LIKE '$vigGasto' AND medio_pago LIKE '$medioPago' AND fuente LIKE '$fuente' AND (vigencia = '$vigenciaIni' OR vigencia = '$vigenciaFin')";
+        $rowPresupuestoInicial = mysqli_fetch_row(mysqli_query($linkbd, $sqlPresupuestoInicial));
+           
+        $datos = array();
 
-            array_push($datos, "T");
-            array_push($datos, "Presupuesto inicial");
-            array_push($datos, "");
-            array_push($datos, $rowPresupuestoInicial[1]);
-            array_push($datos, $rowPresupuestoInicial[0]);
-            $inicial += $rowPresupuestoInicial[0];
-            array_push($auxiliar, $datos);
-        }
+        array_push($datos, "T");
+        array_push($datos, "Presupuesto inicial");
+        array_push($datos, "");
+        array_push($datos, $rowPresupuestoInicial[1]);
+        array_push($datos, $rowPresupuestoInicial[0]);
+        $inicial = $rowPresupuestoInicial[0];
+        array_push($auxiliar, $datos);
+        
         
         $totalAdicion = 0;
 
-        $sqlAdiciones = "SELECT id_acuerdo, fecha, valor FROM ccpet_adiciones WHERE cuenta LIKE '$cuenta' AND tipo_cuenta = 'I' AND seccion_presupuestal LIKE '$secPresupuestal' AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND fuente LIKE '$fuente' AND estado = 'S' AND fecha BETWEEN '$fechaIni' AND '$fechaFin'";
+        $sqlAdiciones = "SELECT id_acuerdo, fecha, valor FROM ccpet_adiciones WHERE cuenta LIKE '$cuenta' AND tipo_cuenta = 'G' AND seccion_presupuestal LIKE '$secPresupuestal' AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND fuente LIKE '$fuente' AND estado = 'S' AND fecha BETWEEN '$fechaIni' AND '$fechaFin'";
+        // echo $sqlAdiciones;
         $resAdiciones = mysqli_query($linkbd, $sqlAdiciones);
         while ($rowAdiciones = mysqli_fetch_row($resAdiciones)) {
             
@@ -79,7 +79,7 @@
 
         $totalReduccion = 0;
 
-        $sqlReducciones = "SELECT id_adicion, fecha, valor FROM ccpet_reducciones WHERE cuenta LIKE '$cuenta' AND tipo_cuenta = 'I' AND seccion_presupuestal LIKE '$secPresupuestal' AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND fuente LIKE '$fuente' AND  estado = 'S' AND fecha BETWEEN '$fechaIni' AND '$fechaFin'";
+        $sqlReducciones = "SELECT id_adicion, fecha, valor FROM ccpet_reducciones WHERE cuenta LIKE '$cuenta' AND tipo_cuenta = 'G' AND seccion_presupuestal LIKE '$secPresupuestal' AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND fuente LIKE '$fuente' AND  estado = 'S' AND fecha BETWEEN '$fechaIni' AND '$fechaFin'";
         $resReducciones = mysqli_query($linkbd, $sqlReducciones);
         while ($rowReducciones = mysqli_fetch_row($resReducciones)) {
             
@@ -104,11 +104,64 @@
         array_push($datos, $totalReduccion);
         array_push($auxiliar, $datos);
 
+        $totalCredito = 0;
+
+        $sqlCredito = "SELECT id_acuerdo, fecha, valor FROM ccpet_traslados WHERE cuenta LIKE '$cuenta' AND tipo_cuenta = 'C' AND seccion_presupuestal LIKE '$secPresupuestal' AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND estado = 'S' AND fecha BETWEEN '$fechaIni' AND '$fechaFin'";
+        $resCredito = mysqli_query($linkbd, $sqlCredito);
+        while ($rowCredito = mysqli_fetch_row($resCredito)) {
+            
+            $datos = array();
+
+            array_push($datos, "D");
+            array_push($datos, "Credito");
+            array_push($datos, $rowCredito[0]);
+            array_push($datos, $rowCredito[1]);
+            array_push($datos, $rowCredito[2]);
+            $totalCredito += $rowCredito[2];
+            array_push($auxiliar, $datos);
+        }
+
+        $datos = array();
+
+        array_push($datos, "T");
+        array_push($datos, " Total Creditos");
+        array_push($datos, "");
+        array_push($datos, "");
+        array_push($datos, $totalCredito);
+        array_push($auxiliar, $datos);
+
+
+        $totalContraCredito = 0;
+
+        $sqlContraCredito = "SELECT id_acuerdo, fecha, valor FROM ccpet_traslados WHERE cuenta LIKE '$cuenta' AND tipo_cuenta = 'R' AND seccion_presupuestal LIKE '$secPresupuestal' AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND estado = 'S' AND fecha BETWEEN '$fechaIni' AND '$fechaFin'";
+        $resContraCredito = mysqli_query($linkbd, $sqlContraCredito);
+        while ($rowContraCredito = mysqli_fetch_row($resContraCredito)) {
+            
+            $datos = array();
+
+            array_push($datos, "D");
+            array_push($datos, "ContraCredito");
+            array_push($datos, $rowContraCredito[0]);
+            array_push($datos, $rowContraCredito[1]);
+            array_push($datos, $rowContraCredito[2]);
+            $totalContraCredito += $rowContraCredito[2];
+            array_push($auxiliar, $datos);
+        }
+
+        $datos = array();
+
+        array_push($datos, "T");
+        array_push($datos, " Total ContraCredito");
+        array_push($datos, "");
+        array_push($datos, "");
+        array_push($datos, $totalContraCredito);
+        array_push($auxiliar, $datos);
+
 
         $datos = array();
 
         $definitivo = 0;
-        $definitivo = $inicial + $totalAdicion - $totalReduccion;
+        $definitivo = $inicial + $totalAdicion - $totalReduccion + $totalCredito - $totalContraCredito;
 
         array_push($datos, "T");
         array_push($datos, "Definitivo");
@@ -117,218 +170,181 @@
         array_push($datos, $definitivo);
         array_push($auxiliar, $datos);
 
-        $totalSuperavit = 0;
+        $totalCdp = 0;
 
-        $sqlSuperavit = "SELECT tsa.id, tsa.fecha, tsad.valor FROM tesosuperavit AS tsa, tesosuperavit_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_tesosuperavit AND tsa.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND tsad.rubro LIKE '$cuenta' AND vigencia_gasto LIKE '$vigGasto' AND tsad.fuente LIKE '$fuente'";
-        $resSuperavit = mysqli_query($linkbd, $sqlSuperavit);
-        while ($rowSuperavit = mysqli_fetch_row($resSuperavit)) {
-            
-            $datos = array();
+        $sqlCdp = "SELECT TB2.consvigencia, TB1.fecha, TB2.valor FROM ccpetcdp AS TB1, ccpetcdp_detalle AS TB2 WHERE TB1.vigencia = TB2.vigencia AND TB1.consvigencia = TB2.consvigencia AND TB2.seccion_presupuestal LIKE '$secPresupuestal' AND TB2.medio_pago LIKE '$medioPago' AND TB2.codigo_vigenciag LIKE '$vigGasto' AND TB2.cuenta LIKE '$cuenta' AND TB1.tipo_mov = '201' AND TB1.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TB2.fuente LIKE '$fuente' AND TB2.productoservicio LIKE '$cpc'";
+        $resCdp = mysqli_query($linkbd, $sqlCdp);
+        while ($rowCdp = mysqli_fetch_row($resCdp)) {
 
-            array_push($datos, "D");
-            array_push($datos, "Superavit");
-            array_push($datos, $rowSuperavit[0]);
-            array_push($datos, $rowSuperavit[1]);
-            array_push($datos, $rowSuperavit[2]);
-            $totalSuperavit += $rowSuperavit[2];
-            array_push($auxiliar, $datos);
+            if ($rowCdp) {
+                
+                $sqlCdpRev = "SELECT COALESCE(SUM(DET.valor),0) FROM ccpetcdp_detalle AS DET, ccpetcdp CAB WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND CAB.vigencia = 'vigGasto' AND (DET.vigencia = '$vigGasto' OR DET.vigencia = '$vigGasto') AND DET.cuenta = '$cuenta' AND CAB.tipo_mov LIKE '4%' AND DET.tipo_mov LIKE '4%' AND DET.fuente = '$fuente' AND DET.seccion_presupuestal = '$secPresupuestal' AND DET.codigo_vigenciag = 'vigGasto' AND DET.medio_pago = '$medioPago' AND DET.fuente = '$fuente' AND DET.productoservicio = '$cpc'";
+                $rowCdpRev = mysqli_fetch_row(mysqli_query($linkbd, $sqlCdpRev));
+
+                $valor = 0;
+                $valor = $rowCdp[2] - $rowCdpRev[0];
+
+                $datos = array();
+
+                array_push($datos, "D");
+                array_push($datos, "Disponibilidad");
+                array_push($datos, $rowCdp[0]);
+                array_push($datos, $rowCdp[1]);
+                array_push($datos, $rowCdp[2]);
+                $totalCdp += $rowCdp[2];
+                array_push($auxiliar, $datos);
+            }
         }
 
         $datos = array();
 
         array_push($datos, "T");
-        array_push($datos, " Total Superavit");
+        array_push($datos, " Total Disponibilidad");
         array_push($datos, "");
         array_push($datos, "");
-        array_push($datos, $totalSuperavit);
+        array_push($datos, $totalCdp);
+        array_push($auxiliar, $datos);
+
+        $totalRp = 0;
+
+        $sqlRp = "SELECT TB2.consvigencia, TB1.fecha, TB2.valor, TB1.vigencia FROM ccpetrp AS TB1, ccpetrp_detalle AS TB2 WHERE TB1.vigencia = TB2.vigencia AND TB1.consvigencia = TB2.consvigencia AND (TB1.fecha BETWEEN '$fechaIni' AND '$fechaFin') AND (TB1.vigencia = '$vigenciaIni' OR TB1.vigencia = '$vigenciaFin')  AND TB2.seccion_presupuestal LIKE '$secPresupuestal' AND TB2.medio_pago LIKE '$medioPago' AND TB2.codigo_vigenciag LIKE '$vigGasto' AND TB2.cuenta LIKE '$cuenta' AND TB1.tipo_mov = '201'";
+        $resRp = mysqli_query($linkbd, $sqlRp);
+        while ($rowRp = mysqli_fetch_row($resRp)) {
+
+            if ($rowRp) {
+
+                $sqlRpRev = "SELECT COALESCE(SUM(DET.valor),0) FROM ccpetcdp_detalle AS DET, ccpetcdp AS CAB WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND CAB.consvigencia = '$rowRp[0]'  AND CAB.vigencia = '$rowRp[3]' AND (DET.vigencia = '$vigenciaIni' OR DET.vigencia = '$vigenciaFin') AND DET.cuenta = '$cuenta' AND CAB.tipo_mov LIKE '4%' AND DET.tipo_mov LIKE '4%' AND DET.seccion_presupuestal = '$secPresupuestal' AND TB2.productoservicio = '$cpc' AND DET.fuente = '$fuente' AND DET.medio_pago = '$medioPago' AND DET.codigo_vigenciag = '$vigGasto|'";
+                $rowRpRev = mysqli_fetch_row(mysqli_query($linkbd, $sqlRpRev));
+
+                $valor = 0;
+                $valor = $rowRp[2] - $rowRpRev[0];
+
+                $datos = array();
+
+                array_push($datos, "D");
+                array_push($datos, "Compromisos");
+                array_push($datos, $rowRp[0]);
+                array_push($datos, $rowRp[1]);
+                array_push($datos, $rowRp[2]);
+                $totalRp += $rowRp[2];
+                array_push($auxiliar, $datos);
+            }
+        }
+
+        $datos = array();
+
+        array_push($datos, "T");
+        array_push($datos, " Total Compromisos");
+        array_push($datos, "");
+        array_push($datos, "");
+        array_push($datos, $totalRp);
+        array_push($auxiliar, $datos);
+
+        $totalCxp = 0;
+
+        $sqlCxp = "SELECT CAB.id_orden, CAB.fecha, DET.valor FROM tesoordenpago_det AS DET, tesoordenpago AS CAB WHERE CAB.id_orden = DET.id_orden AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigenciaIni' OR DET.vigencia = '$vigenciaFin') AND DET.cuentap LIKE '$cuenta' AND DET.seccion_presupuestal LIKE '$secPresupuestal' AND DET.medio_pago LIKE '$medioPago' AND DET.codigo_vigenciag LIKE '$vigGasto' AND CAB.estado != 'R'";
+        $resCxp = mysqli_query($linkbd, $sqlCxp);
+        while ($rowCxp = mysqli_fetch_row($resCxp)) {
+
+            if ($rowCxp) {
+
+                $datos = array();
+
+                array_push($datos, "D");
+                array_push($datos, "Obligacion");
+                array_push($datos, $rowCxp[0]);
+                array_push($datos, $rowCxp[1]);
+                array_push($datos, $rowCxp[2]);
+                $totalCxp += $rowCxp[2];
+                array_push($auxiliar, $datos);
+            }
+        }
+
+        $sqlCxpNomina = "SELECT HN.id_nom, HN.fecha, HD.valor FROM humnom_presupuestal AS HD, humnomina_aprobado AS HN WHERE HN.id_nom = HD.id_nom AND HN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND HN.estado!='N' AND HD.estado='P' AND HD.cuenta LIKE '$cuenta' AND HD.seccion_presupuestal LIKE '$secPresupuestal' AND HD.vigencia_gasto LIKE '$vigGasto' AND HD.medio_pago LIKE '$medioPago'";
+        $resCxpNomina = mysqli_query($linkbd, $sqlCxpNomina);
+        while ($rowCxpNomina = mysqli_fetch_row($resCxpNomina)) {
+            
+            if ($rowCxpNomina) {
+
+                $datos = array();
+
+                array_push($datos, "D");
+                array_push($datos, "Obligacion Nomina");
+                array_push($datos, $rowCxpNomina[0]);
+                array_push($datos, $rowCxpNomina[1]);
+                array_push($datos, $rowCxpNomina[2]);
+                $totalCxp += $rowCxpNomina[2];
+                array_push($auxiliar, $datos);
+            }
+        }
+
+        $datos = array();
+
+        array_push($datos, "T");
+        array_push($datos, " Total Obligaciones");
+        array_push($datos, "");
+        array_push($datos, "");
+        array_push($datos, $totalCxp);
         array_push($auxiliar, $datos);
 
 
-        $totalReservas = 0;
+        $totalEgresos = 0;
 
-        $sqlReservas = "SELECT tsa.id, tsa.fecha, tsa.valor FROM tesoreservas AS tsa, tesoreservas_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_reserva AND tsa.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND tsad.rubro LIKE '$cuenta' AND fuente LIKE '$fuente'";
-        $resReservas = mysqli_query($linkbd, $sqlReservas);
-        while ($rowReservas = mysqli_fetch_row($resReservas)) {
+        $sqlEgreso = "SELECT TE.id_egreso, TE.fecha, TD.valor FROM tesoordenpago_det AS TD, tesoegresos AS TE WHERE (TD.vigencia = '$vigenciaIni' OR TD.vigencia = '$vigenciaFin') AND TE.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TE.estado != 'N' AND TE.estado != 'R' AND TD.id_orden = TE.id_orden AND TD.cuentap LIKE '$cuenta' AND TD.seccion_presupuestal LIKE '$secPresupuestal' AND TD.codigo_vigenciag LIKE '$vigGasto' AND TD.medio_pago LIKE '$medioPago'";
+        $resEgreso = mysqli_query($linkbd, $sqlEgreso);
+        while ($rowEgreso = mysqli_fetch_row($resEgreso)) {
             
-            $datos = array();
+            if ($rowEgreso) {
 
-            array_push($datos, "D");
-            array_push($datos, "Recaudos Anteriores");
-            array_push($datos, $rowReservas[0]);
-            array_push($datos, $rowReservas[1]);
-            array_push($datos, $rowReservas[2]);
-            $totalReservas += $rowReservas[2];
-            array_push($auxiliar, $datos);
+                $datos = array();
+
+                array_push($datos, "D");
+                array_push($datos, "Egreso");
+                array_push($datos, $rowEgreso[0]);
+                array_push($datos, $rowEgreso[1]);
+                array_push($datos, $rowEgreso[2]);
+                $totalEgresos += $rowEgreso[2];
+                array_push($auxiliar, $datos);
+            }
+        }
+
+        $sqlEgresoNomina = "SELECT TE.id_egreso, TE.fecha, TD.valor FROM tesoegresosnomina_det AS TD, tesoegresosnomina AS TE WHERE (TE.vigencia = '$vigenciaIni' OR TE.vigencia = '$vigenciaFin') AND TE.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TD.id_egreso = TE.id_egreso AND TE.estado = 'S' AND NOT(TD.tipo='SE' OR TD.tipo='PE' OR TD.tipo='DS' OR TD.tipo='RE' OR TD.tipo='FS') AND TD.cuentap LIKE '$cuenta' AND TD.seccion_presupuestal LIKE '$secPresupuestal' AND TD.vigencia_gasto LIKE '$vigGasto' AND TD.medio_pago LIKE '$medioPago'";
+        $resEgresoNomina = mysqli_query($linkbd, $sqlEgresoNomina);
+        while ($rowEgresoNomina = mysqli_fetch_row($resEgresoNomina)) {
+            
+            if ($rowEgresoNomina) {
+ 
+                $datos = array();
+
+                array_push($datos, "D");
+                array_push($datos, "Egreso Nomina");
+                array_push($datos, $rowEgresoNomina[0]);
+                array_push($datos, $rowEgresoNomina[1]);
+                array_push($datos, $rowEgresoNomina[2]);
+                $totalEgresos += $rowEgresoNomina[2];
+                array_push($auxiliar, $datos);
+            }
         }
 
         $datos = array();
 
         array_push($datos, "T");
-        array_push($datos, " Total Reservas");
+        array_push($datos, " Total Egresos");
         array_push($datos, "");
         array_push($datos, "");
-        array_push($datos, $totalReservas);
+        array_push($datos, $totalEgresos);
         array_push($auxiliar, $datos);
 
-        $totalRecaudosConsulta = 0;
 
-        $sqlReciboCajaPpto = "SELECT prc.idrecibo, trc.fecha, prc.valor FROM pptorecibocajappto prc,tesoreciboscaja trc WHERE prc.cuenta LIKE '$cuenta' AND (prc.vigencia = $vigenciaIni OR prc.vigencia = $vigenciaFin) AND trc.id_recibos=prc.idrecibo AND NOT(trc.estado='N' OR trc.estado='R') AND NOT(prc.tipo='R' OR prc.tipo='P') AND trc.fecha between '$fechaIni' AND '$fechaFin' AND prc.seccion_presupuestal LIKE '$secPresupuestal' AND prc.medio_pago LIKE '$medioPago' AND prc.vigencia_gasto LIKE '$vigGasto' AND prc.fuente LIKE '$fuente'";
-        $resReciboCajaPpto = mysqli_query($linkbd, $sqlReciboCajaPpto);
-        while ($rowReciboCajaPpto = mysqli_fetch_row($resReciboCajaPpto)) {
-            
-            $datos = array();
-
-            array_push($datos, "D");
-            array_push($datos, "Recibo de caja");
-            array_push($datos, $rowReciboCajaPpto[0]);
-            array_push($datos, $rowReciboCajaPpto[1]);
-            array_push($datos, $rowReciboCajaPpto[2]);
-            $totalRecaudosConsulta += $rowReciboCajaPpto[2];
-            array_push($auxiliar, $datos);
-        }
-
-        //pptosinrecibocajappto
-        $sqlSinReciboCajaPpto = "SELECT psrc.idrecibo, tsrc.fecha, psrc.valor FROM pptosinrecibocajappto psrc,tesosinreciboscaja tsrc WHERE psrc.cuenta LIKE '$cuenta' AND (psrc.vigencia=$vigenciaIni OR psrc.vigencia = '$vigenciaFin') AND tsrc.id_recibos=psrc.idrecibo AND NOT(tsrc.estado='N' OR tsrc.estado='R') AND tsrc.fecha between '$fechaIni' AND '$fechaFin' AND psrc.medio_pago LIKE '$medioPago' AND psrc.seccion_presupuestal LIKE '$secPresupuestal' AND psrc.vigencia_gasto LIKE '$vigGasto' AND psrc.fuente LIKE '$fuente'";
-        $resSinReciboCajaPpto = mysqli_query($linkbd, $sqlSinReciboCajaPpto);
-        while ($rowSinReciboCajaPpto = mysqli_fetch_row($resSinReciboCajaPpto)) {
-            
-            $datos = array();
-
-            array_push($datos, "D");
-            array_push($datos, "Sin recibo de caja");
-            array_push($datos, $rowSinReciboCajaPpto[0]);
-            array_push($datos, $rowSinReciboCajaPpto[1]);
-            array_push($datos, $rowSinReciboCajaPpto[2]);
-            $totalRecaudosConsulta += $rowSinReciboCajaPpto[2];
-            array_push($auxiliar, $datos);
-        }
-
-        $sqlPptoNotasBanPpto = "SELECT pnb.idrecibo, tnp.fecha, pnb.valor FROM pptonotasbanppto pnb,tesonotasbancarias_cab tnp WHERE pnb.cuenta LIKE '$cuenta' AND (pnb.vigencia = '$vigenciaIni' OR pnb.vigencia = '$vigenciaFin') AND tnp.id_comp=pnb.idrecibo AND NOT(tnp.estado='R' OR tnp.estado='N')  AND (tnp.vigencia = '$vigenciaIni' OR tnp.vigencia = '$vigenciaFin') AND tnp.fecha between '$fechaIni' AND '$fechaFin' AND pnb.seccion_presupuestal LIKE '$secPresupuestal' AND pnb.medio_pago LIKE '$medioPago' AND pnb.vigencia_gasto LIKE '$vigGasto' AND pnb.fuente LIKE '$fuente'";
-        $resPptoNotasBanPpto = mysqli_query($linkbd, $sqlPptoNotasBanPpto);
-        while ($rowPptoNotasBanPpto = mysqli_fetch_row($resPptoNotasBanPpto)) {
-            
-            $datos = array();
-
-            array_push($datos, "D");
-            array_push($datos, "Notas bancarias");
-            array_push($datos, $rowPptoNotasBanPpto[0]);
-            array_push($datos, $rowPptoNotasBanPpto[1]);
-            array_push($datos, $rowPptoNotasBanPpto[2]);
-            $totalRecaudosConsulta += $rowPptoNotasBanPpto[2];
-            array_push($auxiliar, $datos);
-        }
-
-        //pptoingtranppto recaudos transferencias
-        $sqlRecaudoTransferencia = "SELECT pitp.idrecibo, titp.fecha, pitp.valor FROM pptoingtranppto pitp,tesorecaudotransferencia titp WHERE pitp.cuenta LIKE '$cuenta' AND (pitp.vigencia = '$vigenciaIni' OR pitp.vigencia = '$vigenciaFin') AND pitp.idrecibo=titp.id_recaudo AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$fechaIni' AND '$fechaFin' AND pitp.seccion_presupuestal LIKE '$secPresupuestal' AND pitp.medio_pago LIKE '$medioPago' AND pitp.vigencia_gasto LIKE '$vigGasto' AND pitp.fuente LIKE '$fuente'";
-        $resRecaudoTransferencia = mysqli_query($linkbd, $sqlRecaudoTransferencia);
-        while ($rowRecaudoTransferencia = mysqli_fetch_row($resRecaudoTransferencia)) {
-            
-            $datos = array();
-
-            array_push($datos, "D");
-            array_push($datos, "Recaudos Transferencias");
-            array_push($datos, $rowRecaudoTransferencia[0]);
-            array_push($datos, $rowRecaudoTransferencia[1]);
-            array_push($datos, $rowRecaudoTransferencia[2]);
-            $totalRecaudosConsulta += $rowRecaudoTransferencia[2];
-            array_push($auxiliar, $datos);
-        }
-
-
-        //pptoretencionpago egresos
-        $sqlRetencionEgresos = "SELECT prc.idrecibo, trc.fecha, prc.valor FROM pptoretencionpago prc,tesoegresos trc WHERE prc.cuenta LIKE '$cuenta' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.id_egreso=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaIni' AND '$fechaFin' AND trc.tipo_mov='201' AND prc.seccion_presupuestal LIKE '$secPresupuestal' AND prc.medio_pago LIKE '$medioPago' AND prc.vigencia_gasto LIKE '$vigGasto' AND prc.tipo='egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso=trc.id_egreso  AND tra.tipo_mov='401') AND prc.fuente LIKE '$fuente'";
-        $resRetencionEgresos = mysqli_query($linkbd, $sqlRetencionEgresos);
-        while ($rowRetencionEgresos = mysqli_fetch_row($resRetencionEgresos)) {
-            
-            $datos = array();
-
-            array_push($datos, "D");
-            array_push($datos, "Egresos");
-            array_push($datos, $rowRetencionEgresos[0]);
-            array_push($datos, $rowRetencionEgresos[1]);
-            array_push($datos, $rowRetencionEgresos[2]);
-            $totalRecaudosConsulta += $rowRetencionEgresos[2];
-            array_push($auxiliar, $datos);
-        }
-
-
-        //pptoretencionpago Orden pago
-        $sqlRetencionOrdenPago = "SELECT prc.idrecibo, trc.fecha, prc.valor FROM pptoretencionpago prc,tesoordenpago trc WHERE prc.cuenta LIKE '$cuenta' AND (prc.vigencia='$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.id_orden=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaIni' AND '$fechaFin' AND trc.tipo_mov='201' AND prc.seccion_presupuestal LIKE '$secPresupuestal' AND prc.medio_pago LIKE '$medioPago' AND prc.vigencia_gasto LIKE '$vigGasto' AND prc.fuente LIKE '$fuente' AND prc.tipo='orden' AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden=trc.id_orden  AND tca.tipo_mov='401')";
-        $resRetencionOrdenPago = mysqli_query($linkbd, $sqlRetencionOrdenPago);
-        while ($rowRetencionOrdenPago = mysqli_fetch_row($resRetencionOrdenPago)) {
-            
-            $datos = array();
-
-            array_push($datos, "D");
-            array_push($datos, "Orden Pago");
-            array_push($datos, $rowRetencionOrdenPago[0]);
-            array_push($datos, $rowRetencionOrdenPago[1]);
-            array_push($datos, $rowRetencionOrdenPago[2]);
-            $totalRecaudosConsulta += $rowRetencionOrdenPago[2];
-            array_push($auxiliar, $datos);
-        }
-
-        //srv_recaudo_factura_ppto
-        $sqlSP = "SELECT prc.codigo_recaudo, trc.fecha_recaudo, prc.valor FROM srv_recaudo_factura_ppto prc,srv_recaudo_factura trc WHERE prc.cuenta LIKE '$cuenta' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.codigo_recaudo=prc.codigo_recaudo AND NOT(trc.estado='REVERSADO') AND trc.fecha_recaudo between '$fechaIni' AND '$fechaFin' AND prc.seccion_presupuestal LIKE '$secPresupuestal' AND prc.medio_pago LIKE '$medioPago' AND prc.vigencia_gasto LIKE '$vigGasto' AND prc.fuente LIKE '$fuente' ";
-        $resSP = mysqli_query($linkbd, $sqlSP);
-        while ($rowSP = mysqli_fetch_row($resSP)) {
-            
-            $datos = array();
-
-            array_push($datos, "D");
-            array_push($datos, "Recaudo servicios públicos");
-            array_push($datos, $rowSP[0]);
-            array_push($datos, $rowSP[1]);
-            array_push($datos, $rowSP[2]);
-            $totalRecaudosConsulta += $rowSP[2];
-            array_push($auxiliar, $datos);
-        }
-
-        //sp antiguo cubarral
-        $sqlSPAntiguo = "SELECT servreciboscaja_det.id_recibos, servreciboscaja.fecha, servreciboscaja_det.valor FROM servreciboscaja_det, servreciboscaja WHERE servreciboscaja.estado =  'S' AND servreciboscaja.id_recibos = servreciboscaja_det.id_recibos AND servreciboscaja_det.cuentapres LIKE '$cuenta' AND servreciboscaja.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND servreciboscaja_det.seccion_presupuestal LIKE '$secPresupuestal' AND servreciboscaja_det.medio_pago LIKE '$medioPago' AND servreciboscaja_det.vigencia_gasto LIKE '$vigGasto' AND servreciboscaja_det.fuente LIKE '$fuente'";
-        $resSPAntiguo = mysqli_query($linkbd, $sqlSPAntiguo);
-        while ($rowSPAntiguo = mysqli_fetch_row($resSPAntiguo)) {
-            
-            $datos = array();
-
-            array_push($datos, "D");
-            array_push($datos, "Recaudo servicios públicos");
-            array_push($datos, $rowSPAntiguo[0]);
-            array_push($datos, $rowSPAntiguo[1]);
-            array_push($datos, $rowSPAntiguo[2]);
-            $totalRecaudosConsulta += $rowSPAntiguo[2];
-            array_push($auxiliar, $datos);
-        }
+        $totalSaldo = $definitivo - $totalCdp;
 
         $datos = array();
 
         array_push($datos, "T");
-        array_push($datos, " Total Recaudos consulta");
+        array_push($datos, " Total Saldo");
         array_push($datos, "");
         array_push($datos, "");
-        array_push($datos, $totalRecaudosConsulta);
-        array_push($auxiliar, $datos);
-
-        $datos = array();
-
-        $totalRecaudos = $totalSuperavit + $totalReservas + $totalRecaudosConsulta;
-
-        array_push($datos, "T");
-        array_push($datos, " Total Recaudos");
-        array_push($datos, "");
-        array_push($datos, "");
-        array_push($datos, $totalRecaudos);
-        array_push($auxiliar, $datos);
-
-        $datos = array();
-
-        $saldoPorRecaudar = $definitivo - $totalRecaudos;
-
-        array_push($datos, "T");
-        array_push($datos, " Saldo por recaudar");
-        array_push($datos, "");
-        array_push($datos, "");
-        array_push($datos, $saldoPorRecaudar);
+        array_push($datos, $totalSaldo);
         array_push($auxiliar, $datos);
 
         $out['auxiliar'] = $auxiliar;

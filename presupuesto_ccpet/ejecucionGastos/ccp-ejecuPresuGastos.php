@@ -818,7 +818,7 @@
 
                 $egresoNom = array();
 
-                $sqlEgresoNomina = "SELECT TD.fuente, TD.seccion_presupuestal, TD.vigencia_gasto, TD.medio_pago, SUM(TD.valor), TD.productoservicio FROM tesoegresosnomina_det AS TD, tesoegresosnomina AS TE WHERE (TE.vigencia = '$vigenciaIni' OR TE.vigencia = '$vigenciaFin') AND TE.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TD.id_egreso = TE.id_egreso AND TE.estado = 'S' AND NOT(TD.tipo='SE' OR TD.tipo='PE' OR TD.tipo='DS' OR TD.tipo='RE' OR TD.tipo='FS') AND TD.seccion_presupuestal LIKE '$secPresu' AND TD.codigo_vigenciag LIKE '$vigGasto' AND TD.medio_pago LIKE '$medioPago' GROUP BY TD.fuente, TD.seccion_presupuestal, TD.vigencia_gasto, TD.medio_pago, TD.productoservicio";
+                $sqlEgresoNomina = "SELECT TD.fuente, TD.seccion_presupuestal, TD.vigencia_gasto, TD.medio_pago, SUM(TD.valor), TD.productoservicio FROM tesoegresosnomina_det AS TD, tesoegresosnomina AS TE WHERE (TE.vigencia = '$vigenciaIni' OR TE.vigencia = '$vigenciaFin') AND TE.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TD.id_egreso = TE.id_egreso AND TE.estado = 'S' AND NOT(TD.tipo='SE' OR TD.tipo='PE' OR TD.tipo='DS' OR TD.tipo='RE' OR TD.tipo='FS') AND TD.cuentap LIKE '$rowCuentasGastos[0]' AND TD.seccion_presupuestal LIKE '$secPresu' AND TD.vigencia_gasto LIKE '$vigGasto' AND TD.medio_pago LIKE '$medioPago' GROUP BY TD.fuente, TD.seccion_presupuestal, TD.vigencia_gasto, TD.medio_pago, TD.productoservicio";
                 $resEgresoNomina = mysqli_query($linkbd, $sqlEgresoNomina);
                 while ($rowEgresoNomina = mysqli_fetch_row($resEgresoNomina)) {
                     
