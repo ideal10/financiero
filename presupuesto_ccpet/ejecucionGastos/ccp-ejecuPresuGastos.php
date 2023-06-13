@@ -414,7 +414,7 @@
                 //Credito
                 $credito = array();
 
-                $sqlCredito = "SELECT fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor) FROM ccpet_traslados WHERE cuenta LIKE '$rowCuentasGastos[0]' AND tipo_cuenta = 'C' AND seccion_presupuestal LIKE '$secPresu' AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND estado = 'S' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' GROUP BY fuente, seccion_presupuestal, codigo_vigenciag, medio_pago";
+                $sqlCredito = "SELECT fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor) FROM ccpet_traslados WHERE cuenta LIKE '$rowCuentasGastos[0]' AND tipo = 'C' AND seccion_presupuestal LIKE '$secPresu' AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND estado = 'S' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' GROUP BY fuente, seccion_presupuestal, codigo_vigenciag, medio_pago";
                 $resCredito = mysqli_query($linkbd, $sqlCredito);
                 while ($rowCredito = mysqli_fetch_row($resCredito)) {
                     
@@ -464,7 +464,7 @@
 
                 $contraCredito = array();
 
-                $sqlContraCredito = "SELECT fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor) FROM ccpet_traslados WHERE cuenta LIKE '$rowCuentasGastos[0]' AND tipo_cuenta = 'R' AND seccion_presupuestal LIKE '$secPresu' AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND estado = 'S' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' GROUP BY fuente, seccion_presupuestal, codigo_vigenciag, medio_pago";
+                $sqlContraCredito = "SELECT fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor) FROM ccpet_traslados WHERE cuenta LIKE '$rowCuentasGastos[0]' AND tipo = 'R' AND seccion_presupuestal LIKE '$secPresu' AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND estado = 'S' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' GROUP BY fuente, seccion_presupuestal, codigo_vigenciag, medio_pago";
                 $resContraCredito = mysqli_query($linkbd, $sqlContraCredito);
                 while ($rowContraCredito = mysqli_fetch_row($resContraCredito)) {
                     
