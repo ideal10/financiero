@@ -39,7 +39,7 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	$numcorte = $_POST['idCorte'];
-	$sqlcorte = "SELECT fecha_impresion,fecha_inicial,fecha_final,fecha_corte,version_tarifa FROM srvcortes WHERE numero_corte = '$numcorte'";
+	$sqlcorte = "SELECT fecha_impresion,fecha_inicial,fecha_final,fecha_corte,version_tarifa,fecha_limite_pago FROM srvcortes WHERE numero_corte = '$numcorte'";
 	$rescorte = mysqli_query($linkbd,$sqlcorte);
 	$rowcorte = mysqli_fetch_row($rescorte);
 	
@@ -48,6 +48,7 @@
 	$fechafinal = date('d/m/Y',strtotime($rowcorte[2]));
 	$fechasuspension = date('d/m/Y',strtotime($rowcorte[3]));
 	$periodofac = $fechainicial.' al '.$fechafinal;
+	$fecha_limite = date('d/m/Y',strtotime($rowcorte[5]));
 
 	for($numfac = $_POST['facturaInicial']; $numfac <= $_POST['facturaFinal']; $numfac++){
 		$pdf->AddPage();
