@@ -96,11 +96,10 @@ var app = new Vue({
 
         seleccionaDetalle(auxiliar) {
 
-            /* if (auxiliar[0] == 'D') {
+            if (auxiliar[0] == 'D') {
 
                 switch (auxiliar[1]) {
                     case 'Adición':
-                        
                         var x = "ccp-visualizaAdicion.php?id="+auxiliar[2];
                         window.open(x, '_blank');
                         window.focus();
@@ -112,56 +111,50 @@ var app = new Vue({
                         window.focus();
                     break;
 
-                    case 'Superavit': 
-                        var x = "teso-verSuperavit-ccpet.php?is="+auxiliar[2];
+                    case 'Credito':
+                        var x = "ccp-visualizaTraslado.php?id="+auxiliar[2];
                         window.open(x, '_blank');
                         window.focus();
-                    break;
-                        
-                    case 'Recaudos Anteriores': 
-                        var x = "teso-verReservas-ccpet.php?is="+auxiliar[2];
+                    break
+
+                    case 'ContraCredito':
+                        var x = "ccp-visualizaTraslado.php?id="+auxiliar[2];
+                        window.open(x, '_blank');
+                        window.focus();
+                    break
+
+                    case 'Disponibilidad':
+                        var x = "ccp-cdpVisualizar.php?is="+auxiliar[2]+"&vig="+auxiliar[5];
                         window.open(x, '_blank');
                         window.focus();
                     break;
 
-                    case 'Recibo de caja': 
-                        var x = "teso-recibocajaver.php?idrecibo="+auxiliar[2];
+                    case 'Compromisos':
+                        var x = "ccp-rpVisualizar.php?is="+auxiliar[2]+"&vig="+auxiliar[5];
                         window.open(x, '_blank');
                         window.focus();
                     break;
 
-                    case 'Sin recibo de caja': 
-                        var x = "teso-sinrecibocajaver.php?idrecibo="+auxiliar[2];
-                        window.open(x, '_blank');
-                        window.focus();
-                    break;
-
-                    case 'Notas bancarias': 
-                        var x = "teso-editanotasbancarias_new.php?id="+auxiliar[2];
-                        window.open(x, '_blank');
-                        window.focus();
-                    break;
-
-                    case 'Recaudos Transferencias': 
-                        var x = "teso-editarecaudotransferencia.php?idrecaudo="+auxiliar[2];
-                        window.open(x, '_blank');
-                        window.focus();
-                    break;
-
-                    case 'Egresos': 
-                        var x = "teso-girarchequesver-ccpet.php?idegre="+auxiliar[2];
-                        window.open(x, '_blank');
-                        window.focus();
-                    break;
-
-                    case 'Orden Pago': 
+                    case 'Obligacion':
                         var x = "teso-egresoverccpet.php?idop="+auxiliar[2];
                         window.open(x, '_blank');
                         window.focus();
                     break;
 
-                    case 'Recaudo servicios públicos': 
-                        var x = "serv-visualizar-recaudo.php?codRec="+auxiliar[2];
+                    case 'Obligacion Nomina':
+                        var x = "hum-aprobarnominaver.php?idr="+auxiliar[2];
+                        window.open(x, '_blank');
+                        window.focus();
+                    break;
+            
+                    case 'Egreso':
+                        var x = "teso-girarchequesver-ccpet.php?idegre="+auxiliar[2];
+                        window.open(x, '_blank');
+                        window.focus();
+                    break;
+                    
+                    case 'Egreso Nomina':
+                        var x = "teso-pagonominaver.php?idegre="+auxiliar[2];
                         window.open(x, '_blank');
                         window.focus();
                     break;
@@ -169,7 +162,7 @@ var app = new Vue({
                     default:
                         break;
                 }
-            } */
+            }
         },
     }
 });

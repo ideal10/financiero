@@ -106,7 +106,7 @@
 
         $totalCredito = 0;
 
-        $sqlCredito = "SELECT id_acuerdo, fecha, valor FROM ccpet_traslados WHERE cuenta LIKE '$cuenta' AND tipo_cuenta = 'C' AND seccion_presupuestal LIKE '$secPresupuestal' AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND estado = 'S' AND fecha BETWEEN '$fechaIni' AND '$fechaFin'";
+        $sqlCredito = "SELECT id_acuerdo, fecha, valor FROM ccpet_traslados WHERE cuenta LIKE '$cuenta' AND tipo = 'C' AND seccion_presupuestal LIKE '$secPresupuestal' AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND estado = 'S' AND fecha BETWEEN '$fechaIni' AND '$fechaFin'";
         $resCredito = mysqli_query($linkbd, $sqlCredito);
         while ($rowCredito = mysqli_fetch_row($resCredito)) {
             
@@ -133,7 +133,7 @@
 
         $totalContraCredito = 0;
 
-        $sqlContraCredito = "SELECT id_acuerdo, fecha, valor FROM ccpet_traslados WHERE cuenta LIKE '$cuenta' AND tipo_cuenta = 'R' AND seccion_presupuestal LIKE '$secPresupuestal' AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND estado = 'S' AND fecha BETWEEN '$fechaIni' AND '$fechaFin'";
+        $sqlContraCredito = "SELECT id_acuerdo, fecha, valor FROM ccpet_traslados WHERE cuenta LIKE '$cuenta' AND tipo = 'R' AND seccion_presupuestal LIKE '$secPresupuestal' AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND estado = 'S' AND fecha BETWEEN '$fechaIni' AND '$fechaFin'";
         $resContraCredito = mysqli_query($linkbd, $sqlContraCredito);
         while ($rowContraCredito = mysqli_fetch_row($resContraCredito)) {
             
@@ -172,7 +172,7 @@
 
         $totalCdp = 0;
 
-        $sqlCdp = "SELECT TB2.consvigencia, TB1.fecha, TB2.valor FROM ccpetcdp AS TB1, ccpetcdp_detalle AS TB2 WHERE TB1.vigencia = TB2.vigencia AND TB1.consvigencia = TB2.consvigencia AND TB2.seccion_presupuestal LIKE '$secPresupuestal' AND TB2.medio_pago LIKE '$medioPago' AND TB2.codigo_vigenciag LIKE '$vigGasto' AND TB2.cuenta LIKE '$cuenta' AND TB1.tipo_mov = '201' AND TB1.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TB2.fuente LIKE '$fuente' AND TB2.productoservicio LIKE '$cpc'";
+        $sqlCdp = "SELECT TB2.consvigencia, TB1.fecha, TB2.valor, TB2.vigencia FROM ccpetcdp AS TB1, ccpetcdp_detalle AS TB2 WHERE TB1.vigencia = TB2.vigencia AND TB1.consvigencia = TB2.consvigencia AND TB2.seccion_presupuestal LIKE '$secPresupuestal' AND TB2.medio_pago LIKE '$medioPago' AND TB2.codigo_vigenciag LIKE '$vigGasto' AND TB2.cuenta LIKE '$cuenta' AND TB1.tipo_mov = '201' AND TB1.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TB2.fuente LIKE '$fuente' AND TB2.productoservicio LIKE '$cpc'";
         $resCdp = mysqli_query($linkbd, $sqlCdp);
         while ($rowCdp = mysqli_fetch_row($resCdp)) {
 
@@ -191,6 +191,7 @@
                 array_push($datos, $rowCdp[0]);
                 array_push($datos, $rowCdp[1]);
                 array_push($datos, $rowCdp[2]);
+                array_push($datos, $rowCdp[3]);
                 $totalCdp += $rowCdp[2];
                 array_push($auxiliar, $datos);
             }
@@ -226,6 +227,7 @@
                 array_push($datos, $rowRp[0]);
                 array_push($datos, $rowRp[1]);
                 array_push($datos, $rowRp[2]);
+                array_push($datos, $rowRp[3]);
                 $totalRp += $rowRp[2];
                 array_push($auxiliar, $datos);
             }
@@ -260,7 +262,7 @@
             }
         }
 
-        $sqlCxpNomina = "SELECT HN.id_nom, HN.fecha, HD.valor FROM humnom_presupuestal AS HD, humnomina_aprobado AS HN WHERE HN.id_nom = HD.id_nom AND HN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND HN.estado!='N' AND HD.estado='P' AND HD.cuenta LIKE '$cuenta' AND HD.seccion_presupuestal LIKE '$secPresupuestal' AND HD.vigencia_gasto LIKE '$vigGasto' AND HD.medio_pago LIKE '$medioPago'";
+        $sqlCxpNomina = "SELECT HN.id_aprob, HN.fecha, HD.valor FROM humnom_presupuestal AS HD, humnomina_aprobado AS HN WHERE HN.id_nom = HD.id_nom AND HN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND HN.estado!='N' AND HD.estado='P' AND HD.cuenta LIKE '$cuenta' AND HD.seccion_presupuestal LIKE '$secPresupuestal' AND HD.vigencia_gasto LIKE '$vigGasto' AND HD.medio_pago LIKE '$medioPago'";
         $resCxpNomina = mysqli_query($linkbd, $sqlCxpNomina);
         while ($rowCxpNomina = mysqli_fetch_row($resCxpNomina)) {
             
