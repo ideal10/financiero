@@ -35,30 +35,44 @@
 				flex-direction: row;
 				overflow: auto;
 				position: relative;
+				margin-left: auto;
+				margin-right: auto;
+				text-align: center;
+				align-items: center;
+				justify-content:center;
 			}
-			.ventana_izq1 {
-				width: 5%;
+			.entradaysalida{
+				width: 12%;
+				height: 100%;
+				display:flex;
+				flex-direction:row;
+				max-width: 12%;
+			}
+			.ventana_es1 {
+				width: 35%;
 				height: 100%;
 				margin-left: auto;
 				margin-right: auto;
 				text-align: center;
 				align-items: center;
 				display: flex;
+				justify-content:center;
 			}
-			.ventana_izq2 {
-				width: 7%;
+			.ventana_es2 {
+				width: 65%;
 				height: 100%;
 				margin-left: auto;
 				margin-right: auto;
 				text-align: center;
 				align-items: center;
 				display: flex;
+				justify-content:center;
 			}
 			.ventana_mid {
-				width: 76%;
 				height: 100%;
 				display:flex;
 				flex-direction: column;
+				max-width: 76%;
 			}
 			.ventana_cen {
 				width: 100%;
@@ -87,34 +101,6 @@
 				display: flex;
 				justify-content:center;
 
-			}
-			.ventana_cen3 {
-				width: 100%;
-				height: 25%;
-				display: flex;
-			}
-			.ventana_cen4 {
-				width: 100%;
-				height: 25%;
-				display: flex;
-			}
-			.ventana_der2 {
-				width: 5%;
-				height: 100%;
-				margin-left: auto;
-				margin-right: auto;
-				text-align: center;
-				align-items: center;
-				display: flex;
-			}
-			.ventana_der1 {
-				width: 7%;
-				height: 100%;
-				margin-left: auto;
-				margin-right: auto;
-				text-align: center;
-				align-items: center;
-				display: flex;
 			}
 			.titulo_1mp {
 				text-shadow: 2px 2px #000000;
@@ -159,15 +145,6 @@
 				padding-right: 5px;
 				padding-bottom: 4px;
 			}
-			.tselect {
-			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-			font-size:12px;
-			
-			font-weight:bold;
-			height:20px;
-			text-align:left;
-			margin-bottom: -5;
-			}
 		</style>
 	</head>
 	<body>
@@ -183,98 +160,100 @@
 			}
 		?> 
 		<form name="form2" method="post" action="" autocomplete='off'>
-		
-		<div class="container">
-			<div class="ventana_izq1">
-				<legend class="titulo_1mp">&nbsp;&nbsp;&darr;&nbsp; ENTRADA &nbsp;&darr;&nbsp;&nbsp;</legend>
-			</div>
-			<div class="ventana_izq2">
-				<?php
-					$sqlr="SELECT nombre FROM calprocesos WHERE estado = 'S' AND clasificacion = '5'";
-					$resp = mysqli_query($linkbd,$sqlr);
-					while ($row =mysqli_fetch_row($resp)){
-						echo"
-						<legend class='titulo_2mp'>$row[0] </legend>";
-					}
-				?>
-			</div>
-			<div class="ventana_mid">
-				<div class="ventana_cen">
-					<div class="ventana_cen1">
-						<legend class="titulo_3mp">&nbsp;&nbsp;&nbsp;<?php echo $tprocesos[1][2];?>&nbsp;&nbsp;&nbsp;</legend>
+			<div class="container">
+				<div class="entradaysalida">
+					<div class="ventana_es1">
+						<legend class="titulo_1mp">&nbsp;&nbsp;&darr;&nbsp; ENTRADA &nbsp;&darr;&nbsp;&nbsp;</legend>
 					</div>
-					<div class="ventana_cen2">
+					<div class="ventana_es2">
 						<?php
-							$sqlr="SELECT nombre FROM calprocesos WHERE estado = 'S' AND clasificacion = '1'";
+							$sqlr="SELECT nombre FROM calprocesos WHERE estado = 'S' AND clasificacion = '5'";
 							$resp = mysqli_query($linkbd,$sqlr);
-							while ($row = mysqli_fetch_row($resp)){
+							while ($row =mysqli_fetch_row($resp)){
 								echo"
-								<legend class='titulo_4mp' style='background-color:".$_POST['colorprocesos1']."!important;'>$row[0]</legend>";
+								<legend class='titulo_2mp'>$row[0] </legend>";
 							}
 						?>
 					</div>
 				</div>
-				<div class="ventana_cen">
-					<div class="ventana_cen1">
-						<legend class="titulo_3mp">&nbsp;&nbsp;&nbsp;<?php echo $tprocesos[2][2];?>&nbsp;&nbsp;&nbsp;</legend>
+				<div class="ventana_mid">
+					<div class="ventana_cen">
+						<div class="ventana_cen1">
+							<legend class="titulo_3mp">&nbsp;&nbsp;&nbsp;<?php echo $tprocesos[1][2];?>&nbsp;&nbsp;&nbsp;</legend>
+						</div>
+						<div class="ventana_cen2">
+							<?php
+								$sqlr="SELECT nombre FROM calprocesos WHERE estado = 'S' AND clasificacion = '1'";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row = mysqli_fetch_row($resp)){
+									echo"
+									<legend class='titulo_4mp' style='background-color:".$_POST['colorprocesos1']."!important;'>$row[0]</legend>";
+								}
+							?>
+						</div>
 					</div>
-					<div class="ventana_cen2">
-					<?php
-							$sqlr="SELECT nombre FROM calprocesos WHERE estado = 'S' AND clasificacion = '2'";
-							$resp = mysqli_query($linkbd,$sqlr);
-							while ($row = mysqli_fetch_row($resp)){
-								echo"
-								<legend class='titulo_4mp' style='background-color:".$_POST['colorprocesos1']."!important;'>$row[0]</legend>";
-							}
-						?>
+					<div class="ventana_cen">
+						<div class="ventana_cen1">
+							<legend class="titulo_3mp">&nbsp;&nbsp;&nbsp;<?php echo $tprocesos[2][2];?>&nbsp;&nbsp;&nbsp;</legend>
+						</div>
+						<div class="ventana_cen2">
+						<?php
+								$sqlr="SELECT nombre FROM calprocesos WHERE estado = 'S' AND clasificacion = '2'";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row = mysqli_fetch_row($resp)){
+									echo"
+									<legend class='titulo_4mp' style='background-color:".$_POST['colorprocesos1']."!important;'>$row[0]</legend>";
+								}
+							?>
+						</div>
+					</div>
+					<div class="ventana_cen">
+						<div class="ventana_cen1">
+							<legend class="titulo_3mp">&nbsp;&nbsp;&nbsp;<?php echo $tprocesos[3][2];?>&nbsp;&nbsp;&nbsp;</legend>
+						</div>
+						<div class="ventana_cen2">
+						<?php
+								$sqlr="SELECT nombre FROM calprocesos WHERE estado = 'S' AND clasificacion = '3'";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row = mysqli_fetch_row($resp)){
+									echo"
+									<legend class='titulo_4mp' style='background-color:".$_POST['colorprocesos1']."!important;'>$row[0]</legend>";
+								}
+							?>
+						</div>
+					</div>
+					<div class="ventana_cen">
+						<div class="ventana_cen1">
+							<legend class="titulo_3mp">&nbsp;&nbsp;&nbsp;<?php echo $tprocesos[4][2];?>&nbsp;&nbsp;&nbsp;</legend>
+						</div>
+						<div class="ventana_cen2">
+						<?php
+								$sqlr="SELECT nombre FROM calprocesos WHERE estado = 'S' AND clasificacion = '4'";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row = mysqli_fetch_row($resp)){
+									echo"
+									<legend class='titulo_4mp' style='background-color:".$_POST['colorprocesos1']."!important;'>$row[0]</legend>";
+								}
+							?>
+						</div>
 					</div>
 				</div>
-				<div class="ventana_cen">
-					<div class="ventana_cen1">
-						<legend class="titulo_3mp">&nbsp;&nbsp;&nbsp;<?php echo $tprocesos[3][2];?>&nbsp;&nbsp;&nbsp;</legend>
-					</div>
-					<div class="ventana_cen2">
+				<div class="entradaysalida">
+					<div class="Ventana_es2">
 					<?php
-							$sqlr="SELECT nombre FROM calprocesos WHERE estado = 'S' AND clasificacion = '3'";
+							$sqlr="SELECT nombre FROM calprocesos WHERE estado = 'S' AND clasificacion = '6'";
 							$resp = mysqli_query($linkbd,$sqlr);
-							while ($row = mysqli_fetch_row($resp)){
+							while ($row =mysqli_fetch_row($resp)){
 								echo"
-								<legend class='titulo_4mp' style='background-color:".$_POST['colorprocesos1']."!important;'>$row[0]</legend>";
+								<legend class='titulo_2mp'>$row[0] </legend>";
 							}
 						?>
 					</div>
-				</div>
-				<div class="ventana_cen">
-					<div class="ventana_cen1">
-						<legend class="titulo_3mp">&nbsp;&nbsp;&nbsp;<?php echo $tprocesos[4][2];?>&nbsp;&nbsp;&nbsp;</legend>
-					</div>
-					<div class="ventana_cen2">
-					<?php
-							$sqlr="SELECT nombre FROM calprocesos WHERE estado = 'S' AND clasificacion = '4'";
-							$resp = mysqli_query($linkbd,$sqlr);
-							while ($row = mysqli_fetch_row($resp)){
-								echo"
-								<legend class='titulo_4mp' style='background-color:".$_POST['colorprocesos1']."!important;'>$row[0]</legend>";
-							}
-						?>
+					<div class="Ventana_es1">
+						<legend class="titulo_1mp">&nbsp;&nbsp;&darr;&nbsp; SALIDA &nbsp;&darr;&nbsp;&nbsp;</legend>
 					</div>
 				</div>
 			</div>
-			<div class="Ventana_der1">
-			<?php
-					$sqlr="SELECT nombre FROM calprocesos WHERE estado = 'S' AND clasificacion = '6'";
-					$resp = mysqli_query($linkbd,$sqlr);
-					while ($row =mysqli_fetch_row($resp)){
-						echo"
-						<legend class='titulo_2mp'>$row[0] </legend>";
-					}
-				?>
-			</div>
-			<div class="Ventana_der2">
-				<legend class="titulo_1mp">&nbsp;&nbsp;&darr;&nbsp; SALIDA &nbsp;&darr;&nbsp;&nbsp;</legend>
-			</div>
-		</div>
-		
 		</form>
 	</body>
 </html>
