@@ -341,7 +341,7 @@
 									echo "<tr>
 					  				<td class='saludo1'>Cuenta :</td>
 				                    <td>
-				                    	<input type='text' name='cb' id='cb' value='$_POST[cb]' style='width:80%;'/>&nbsp;
+				                    	<input type='readonly' name='cb' id='cb' value='$_POST[cb]' style='width:80%;'/>&nbsp;
 				                    	<a onClick=\"despliegamodal2('visible','2');\"  style='cursor:pointer;' title='Listado Cuentas Bancarias'>	
 				                    		<img src='imagenes/find02.png' style='width:20px;'/>
 				                    	</a>
@@ -427,7 +427,7 @@
 									echo "<tr>
 					  				<td class='saludo1'>Cuenta :</td>
 				                    <td>
-				                    	<input type='text' name='cb' id='cb' value='$_POST[cb]' style='width:80%;'/>&nbsp;
+				                    	<input type='readonly' name='cb' id='cb' value='$_POST[cb]' style='width:80%;'/>&nbsp;
 				                    	<a onClick=\"despliegamodal2('visible','1');\"  style='cursor:pointer;' title='Listado Cuentas Bancarias'>	
 				                    		<img src='imagenes/find02.png' style='width:20px;'/>
 				                    	</a>
