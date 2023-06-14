@@ -130,6 +130,12 @@
 				document.getElementById("progreso").style.display='block';
 				document.getElementById("getProgressBarFill").style.display='block';
 			}        
+
+			function atras() {
+				var link = document.referrer;
+
+				location.href = link;
+			}
 		</script>
 
 		<?php titlepag();?>
@@ -150,7 +156,7 @@
 					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-					<a href="serv-menuLiquidacion.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+					<img src='imagenes/iratras.png' title="Atrás" onclick="atras();" class='mgbt'>
 				</td>
 			</tr>
 		</table>
