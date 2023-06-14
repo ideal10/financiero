@@ -122,8 +122,7 @@
 				writing-mode: vertical-rl;
 				width: max-content;
 				font-size:19px;
-				padding-top: 5px;
-				padding-bottom: 5px;
+				padding: 5px;
 			}
 			.titulo_3mp{
 				text-shadow: 2px 2px #000000;
