@@ -35,7 +35,7 @@
 			
 			function verUltimaPos(cliente, factura)
 			{
-				location.href="serv-visualizarFactura.php?cliente="+cliente+"&factura="+factura;
+				location.href="serv-visualizarFacturaNew.php?cliente="+cliente+"&factura="+factura;
 			}
 
             function limbusquedas1()
