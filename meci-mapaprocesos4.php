@@ -26,30 +26,28 @@
 	</head>
 	<body>
 		<?php
-			$procesos[]=array();
-			$tprocesos[]=array();
-			$sqlr="Select * from dominios where dominios.nombre_dominio='PROCESOS_CALIDAD' order by valor_final ";
+			$procesos[] = array();
+			$tprocesos[] = array();
+			$sqlr = "SELECT * FROM dominios WHERE nombre_dominio = 'PROCESOS_CALIDAD' ORDER BY valor_final";
 			$resp = mysqli_query($linkbd,$sqlr);
-			while ($row =mysqli_fetch_row($resp))
-			{
-				$tprocesos[$row[1]][0]=$row[0];
-				$tprocesos[$row[1]][1]=$row[1];
-				$tprocesos[$row[1]][2]=$row[2];
-				$tprocesos[$row[1]][4]=$row[4];
+			while ($row = mysqli_fetch_row($resp)){
+				$tprocesos[$row[1]][0] = $row[0]; //Código desconocido por ahora
+				$tprocesos[$row[1]][1] = $row[1]; //Código proceso
+				$tprocesos[$row[1]][2] = $row[2]; //Nombre proceso
+				$tprocesos[$row[1]][4] = $row[4]; //Tipo proceso
 			}
-			$sqlr="Select calprocesos.id, calprocesos.nombre, DOMINIOS.TIPO,calprocesos.clasificacion, calprocesos.prefijo from calprocesos, dominios where dominios.nombre_dominio='PROCESOS_CALIDAD' AND calprocesos.clasificacion=DOMINIOS.VALOR_FINAL AND calprocesos.estado='S' ";
+			$sqlr="SELECT T1.id, T1.nombre, T2.tipo, T1.clasificacion, T1.prefijo FROM calprocesos AS  T1 INNER JOIN dominios AS T2 ON T1.clasificacion = T2.valor_final WHERE T2.nombre_dominio = 'PROCESOS_CALIDAD' AND T1.estado='S'";
 			$resp = mysqli_query($linkbd,$sqlr);
-			while ($row =mysqli_fetch_row($resp))
-			{
-				$procesos[$row[0]][0]=$row[0];
-				$procesos[$row[0]][2]=$row[2];
-				$procesos[$row[0]][1]=$row[1];
-				$procesos[$row[0]][3]=$row[3];
-				$procesos[$row[0]][4]=$row[4];
+			while ($row =mysqli_fetch_row($resp)){
+				$procesos[$row[0]][0]=$row[0]; //id
+				$procesos[$row[0]][2]=$row[2]; //tipo
+				$procesos[$row[0]][1]=$row[1]; //nombre
+				$procesos[$row[0]][3]=$row[3]; //clasificación
+				$procesos[$row[0]][4]=$row[4]; //prefijo
 			}
-			$_POST['codigo']=$mx+1;
+			$_POST['codigo'] = $mx + 1;
 		?>
-		<div class="row">
+		<div  style="overflow-x:hidden; overflow-y:scroll;">
 			<!-- panel panel-primary-->
 			<div class="panel panel-primary table-responsive" style="margin-left: 20px;margin-right: 20px;  height: 95%">
 				<div class="panel-heading" style='padding-bottom: 3px;padding-top: 3px;'>
