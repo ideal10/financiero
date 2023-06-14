@@ -89,6 +89,8 @@
 				align-items: center;
 				display: flex;
 				justify-content:center;
+				padding-top: 2px;
+				padding-bottom: 2px;
 			}
 			.ventana_cen2 {
 				width: 100%;
