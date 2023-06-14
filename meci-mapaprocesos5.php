@@ -89,8 +89,6 @@
 				align-items: center;
 				display: flex;
 				justify-content:center;
-				padding-top: 2px;
-				padding-bottom: 2px;
 			}
 			.ventana_cen2 {
 				width: 100%;
@@ -102,8 +100,6 @@
 				align-items: center;
 				display: flex;
 				justify-content:center;
-				padding-top: 2px;
-				padding-bottom: 2px;
 			}
 			.titulo_1mp {
 				text-shadow: 2px 2px #000000;
@@ -126,6 +122,8 @@
 				writing-mode: vertical-rl;
 				width: max-content;
 				font-size:19px;
+				padding-top: 5px;
+				padding-bottom: 5px;
 			}
 			.titulo_3mp{
 				text-shadow: 2px 2px #000000;
