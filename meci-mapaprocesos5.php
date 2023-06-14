@@ -102,7 +102,8 @@
 				align-items: center;
 				display: flex;
 				justify-content:center;
-
+				padding-top: 2px;
+				padding-bottom: 2px;
 			}
 			.titulo_1mp {
 				text-shadow: 2px 2px #000000;
