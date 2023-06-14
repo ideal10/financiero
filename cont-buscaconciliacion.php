@@ -168,7 +168,7 @@
 							$sql2 = "SELECT archivo FROM cont_extractos_conciliacion WHERE cuenta = '$row[1]' AND fechaini = '$fechaini' AND fechafin = '$fechafin' AND estado = 'S'";
 							$res2 = mysqli_query($linkbd, $sql2);
 							$row2 = mysqli_fetch_row($res2);
-							if($row2[1] != ''){
+							if($row2[0] != ''){
 								$nomarchivo = $row2[0];
 							}else{
 								$nomarchivo = '';

@@ -200,6 +200,7 @@
 						<?php
 								$sqlr="SELECT nombre FROM calprocesos WHERE estado = 'S' AND clasificacion = '2'";
 								$resp = mysqli_query($linkbd,$sqlr);
+								$total = mysqli_num_rows($resp);
 								while ($row = mysqli_fetch_row($resp)){
 									echo"
 									<legend class='titulo_4mp' style='background-color:".$_POST['colorprocesos1']."!important;'>$row[0]</legend>";
