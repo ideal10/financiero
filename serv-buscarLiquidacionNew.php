@@ -153,8 +153,8 @@
 
 			</table>
 
-			<div class='subpantalla' style='height:64vh; width:99.2%; margin-top:0px; overflow:hidden; resize: vertical;'>
-                <table class='tablamv'>
+			<div class='subpantalla' style='height:64vh; width:99.2%; margin-top:0px; overflow-x:hidden; resize: vertical;'>
+                <table class='inicio'>
                     <thead>
                         <tr>
                             <th class="titulosnew00" style="width:5%;">Corte</th>
@@ -165,7 +165,6 @@
                             <th class="titulosnew00" style="width:20%;">Dirección</th>
                             <th class="titulosnew00" style="width:8%;">Total Factura</th>
                             <th class="titulosnew00" style="width:5%;">Estado</th>
-                            <th class="titulosnew00" style="width:1%;"></th>
                         </tr>
                     </thead>
 
@@ -228,13 +227,13 @@
     
                                 switch ($row[4]) 
                                 {
-                                    case 'S': 	$imgsem="<img src='imagenes/pendientePago.png' title='Pago Pendiente' style='width:50px;'/>";
+                                    case 'S': 	$imgsem="<img src='imagenes/pendientePago.png' title='Pago Pendiente' style='width:40px;'/>";
                                                 break;
-                                    case 'P':	$imgsem="<img src='imagenes/pagoRealizado.png' title='Pago Realizado' style='width:50px;'/>";
+                                    case 'P':	$imgsem="<img src='imagenes/pagoRealizado.png' title='Pago Realizado' style='width:40px;'/>";
                                                 break;
-                                    case 'V':	$imgsem="<img src='imagenes/pagoVencido.png' title='Pago Vencido' style='width:50px;'/>";
+                                    case 'V':	$imgsem="<img src='imagenes/pagoVencido.png' title='Pago Vencido' style='width:40px;'/>";
                                                 break;
-                                    case 'A':	$imgsem="<img src='imagenes/acuerdoPaGO.png' title='Acuerdo de Pago' style='width:50px;'/>"
+                                    case 'A':	$imgsem="<img src='imagenes/acuerdoPaGO.png' title='Acuerdo de Pago' style='width:40px;'/>"
                                                 ;break;
                                     default:	$imgsem="";
                                 }
@@ -242,8 +241,8 @@
                                     $iter2='saludo1a';
                                 ?>
                                 <tbody>
-                                    <tr class="<?php echo $iter?> ">
-                                        <td class='icoop' style="width:5%; text-align:center; "><?php echo $row[2] ?></td>
+                                    <tr class="<?php echo $iter?>" ondblclick="verUltimaPos(<?php echo $row[0]?>, <?php echo $row[3] ?>)">
+                                        <td style="width:5%; text-align:center; "><?php echo $row[2] ?></td>
                                         <td style="width:15%; text-align:center; "><?php echo $periodo ?></td>
                                         <td style="width:10%; text-align:center; "><?php echo $row[3] ?></td>
                                         <td style="width:10%; text-align:center; "><?php echo $row[6] ?></td>
