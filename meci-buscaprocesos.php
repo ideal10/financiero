@@ -39,20 +39,17 @@
 			}
 		</script>
 		<script>
-			function cambioswitch(id,valor)
-			{
+			function cambioswitch(id,valor){
 				document.getElementById('idestado').value=id;
 				if(valor==1){despliegamodalm('visible','4','Desea Desactivar este Proceso','1');}
 				else{despliegamodalm('visible','4','Desea Activar este Proceso','2');}
 			}
-			function despliegamodalm(_valor,_tip,mensa,pregunta)
-			{
+			function despliegamodalm(_valor,_tip,mensa,pregunta){
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
-				else
-				{
-					switch(_tip)
-					{
+				if(_valor=="hidden"){
+					document.getElementById('ventanam').src="";
+				}else{
+					switch(_tip){
 						case "1":
 							document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
 						case "2":
@@ -64,20 +61,14 @@
 					}
 				}
 			}
-			function respuestaconsulta(estado,pregunta)
-			{
-				if(estado=="S")
-				{
-					switch(pregunta)
-					{
+			function respuestaconsulta(estado,pregunta){
+				if(estado=="S"){
+					switch(pregunta){
 						case "1":	document.form2.cambioestado.value="1";break;
 						case "2":	document.form2.cambioestado.value="0";break;
 					}
-				}
-				else
-				{
-					switch(pregunta)
-					{
+				}else{
+					switch(pregunta){
 						case "1":	document.form2.nocambioestado.value="1";break;
 						case "2":	document.form2.nocambioestado.value="0";break;
 					}
@@ -142,38 +133,35 @@
 			<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado'];?>"/>
 			<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>"/>
 			<?php
-				if($_POST['oculto']=="")
-				{
+				if($_POST['oculto']==""){
 					$_POST['cambioestado']="";
 					$_POST['nocambioestado']="";
 				}
 				//*****************************************************************
-				if($_POST['cambioestado']!="")
-				{
-					if($_POST['cambioestado']=="1")
-					{
+				if($_POST['cambioestado']!=""){
+					if($_POST['cambioestado']=="1"){
 						$sqlr ="UPDATE calprocesos SET estado='S' WHERE  id='$_POST[idestado]'";
 						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
-					}
-					else 
-					{
+					}else{
 						$sqlr ="UPDATE calprocesos SET estado='N' WHERE id='$_POST[idestado]'";
 						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
 					}
 					echo"<script>document.form2.cambioestado.value=''</script>";
 				}
 				//*****************************************************************
-				if($_POST['nocambioestado']!="")
-				{
-					if($_POST['nocambioestado']=="1"){$_POST['lswitch1'][$_POST['idestado']]=1;}
-					else {$_POST['lswitch1'][$_POST['idestado']]=0;}
+				if($_POST['nocambioestado']!=""){
+					if($_POST['nocambioestado']=="1"){
+						$_POST['lswitch1'][$_POST['idestado']]=1;
+					}else {
+						$_POST['lswitch1'][$_POST['idestado']]=0;
+					}
 					echo"<script>document.form2.nocambioestado.value=''</script>";
 				}
 			?>
 			<table class="inicio ancho">
 				<tr>
 					<td class="titulos" colspan="2">:: Buscar Procesos </td>
-					<td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
+					<td class="cerrar" style="width:7%" onClick="location.href='mesi-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
 					<td style="width:3.5cm" class="saludo1">:. Código o Nombre:</td>
@@ -188,7 +176,7 @@
 			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
 			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
-			<div class="subpantallac5" style="height:69.5%; width:99.6%; overflow-x:hidden;" id="divdet">
+			<div class="subpantallac5" style="height:64.5%; width:99.6%; overflow-x:hidden;" id="divdet">
 				<?php
 					$crit1="";
 					if ($_POST['nombre']!="")
@@ -225,7 +213,7 @@
 					echo "
 					<table class='inicio'>
 						<tr>
-							<td colspan='3' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='4' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 									<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
@@ -237,20 +225,30 @@
 								</select>
 							</td>
 						</tr>
-						<tr><td colspan='6'>Encontrados: $_POST[numtop]</td></tr>
+						<tr><td colspan='5'>Encontrados: $_POST[numtop]</td></tr>
 						<tr class='centrartext'>
 							<td class='titulos2' style='width:5%;'>Codigo</td>
 							<td class='titulos2'>Nombre</td>
-							<td class='titulos2'>Prefijo</td>
-							<td class='titulos2' style='width:5%'>Estado</td>
+							<td class='titulos2' style='width:20%;'>Clasificación</td>
+							<td class='titulos2' style='width:5%;'>Prefijo</td>
+							<td class='titulos2' style='width:5%;'>Estado</td>
 						</tr>";	
 					$iter='saludo1a';
 					$iter2='saludo2';
 					$filas=1;
 					while ($row =mysqli_fetch_row($resp)) 
 					{
-						if($row[4]=='S') {$coloracti="#0F0";$_POST['lswitch1'][$row[0]]=0;}
-						else {$coloracti="#C00";$_POST['lswitch1'][$row[0]]=1;}
+						$sqlnom = "SELECT descripcion_valor FROM dominios WHERE nombre_dominio = 'PROCESOS_CALIDAD' AND valor_final = '$row[2]'";
+						$resnom = mysqli_query($linkbd,$sqlnom);
+						$rownom = mysqli_fetch_row($resnom);
+						$nomclasifi = $rownom[0];
+						if($row[4] == 'S') {
+							$coloracti="#0F0";
+							$_POST['lswitch1'][$row[0]]=0;
+						}else {
+							$coloracti="#C00";
+							$_POST['lswitch1'][$row[0]]=1;
+						}
 						if($gidcta!=""){
 							if($gidcta==$row[0]){
 								$estilo='background-color:#FF9';
@@ -267,7 +265,8 @@
 						$filtro="'".$_POST['nombre']."'";
 						echo"<tr class='$iter'  onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
 							<td class='centrartext icoop'>$row[0]</td>
-							<td class='icoop' width='80%'>$row[1]</td>
+							<td class='icoop'>$row[1]</td>
+							<td class='icoop'>$nomclasifi</td>
 							<td class='icoop centrartext'>$row[3] </td>
 							<td><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:80%' onChange='cambioswitch(\"$row[0]\",\"".$_POST['lswitch1'][$row[0]]."\")' /></td>
 							</tr>";
