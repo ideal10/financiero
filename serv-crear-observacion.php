@@ -302,10 +302,11 @@
 								</tr>
 
 								<tr class="titulos2" style='text-align:center;'>
-									<td>Código servicio</td>
+									<td style="width:10%">Código servicio</td>
 									<td>Nombre Servicio</td>
-									<td>Cargo Fio</td>
-									<td>Consumo</td>
+									<td style="width:10%">Cobro Cargo Fio</td>
+									<td style="width:10%">Cobro Consumo</td>
+									<td style="width:10%">Consumo</td>
 								</tr>
 					<?php
 								$iter = 'saludo1a';
@@ -348,6 +349,12 @@
 												<div class='rcheck2' style='align-items: center;  display: flex; justify-content: center; !important'>
 													<input type='checkbox' id='cscheck$x' name='cscheck$x' value='".$_POST["cscheck$x"]."' ".$_POST["cscheck$x"]." onClick=\"cambiocheck2('consumo','$x');\">
 													<label for='cscheck$x'></label>
+												<div>
+											</td>
+
+											<td>
+												<div style='align-items: center;  display: flex; justify-content: center; !important'>
+													<input type='number' name='consumoLectura[]' value='".$_POST['consumoLectura'][$x]."'>
 												<div>
 											</td>
 										"
@@ -405,8 +412,10 @@
 							} else {
 								$consumo = 'S';
 							}							
+
+							$consumoLectura = $_POST['consumoLectura'][$x];
 							
-							$sqlObservacionDet = "INSERT INTO srv_observacion_det (id, codigo_observacion, id_servicio, cargo_fijo, consumo, estado) VALUES ($idDet, '$codigo_observacion', '$id_servicio', '$cargo_fijo', '$consumo', 'S')";
+							$sqlObservacionDet = "INSERT INTO srv_observacion_det (id, codigo_observacion, id_servicio, cargo_fijo, consumo, lectura_consumo, estado) VALUES ($idDet, '$codigo_observacion', '$id_servicio', '$cargo_fijo', '$consumo', '$consumoLectura', 'S')";
 							mysqli_query($linkbd, $sqlObservacionDet);
 						} 
 					}
@@ -427,7 +436,7 @@
 								})
 							</script>";
 					}
-				}
+				} 
 			?>
 		</form>
 		<div id="bgventanamodal2">
