@@ -192,7 +192,7 @@
 										echo "<div class='ventana_cen2'>";
 									}
 									echo"
-									<legend class='titulo_4mp' style='font-size:16px!important;background-color:".$_POST['colorprocesos1']."!important;'>$row[0]</legend>";
+									<legend class='titulo_4mp' style='font-size:14px !important;background-color:".$_POST['colorprocesos1']."!important;'>$row[0]</legend>";
 									if($conta1 == 5){
 										echo"</div>";
 										$conta1 = 1;
@@ -228,7 +228,7 @@
 										echo "<div class='ventana_cen2'>";
 									}
 									echo"
-									<legend class='titulo_4mp' style='font-size:16px!important;background-color:".$_POST['colorprocesos1']."!important;'>$row[0]</legend>";
+									<legend class='titulo_4mp' style='font-size:14px !important;background-color:".$_POST['colorprocesos1']."!important;'>$row[0]</legend>";
 									if($conta1 == 5){
 										echo"</div>";
 										$conta1 = 1;
@@ -264,7 +264,7 @@
 										echo "<div class='ventana_cen2'>";
 									}
 									echo"
-									<legend class='titulo_4mp' style='font-size:16px!important;background-color:".$_POST['colorprocesos1']."!important;'>$row[0]</legend>";
+									<legend class='titulo_4mp' style='font-size:14px !important;background-color:".$_POST['colorprocesos1']."!important;'>$row[0]</legend>";
 									if($conta1 == 5){
 										echo"</div>";
 										$conta1 = 1;
@@ -300,7 +300,7 @@
 										echo "<div class='ventana_cen2'>";
 									}
 									echo"
-									<legend class='titulo_4mp' style='font-size:16px!important;background-color:".$_POST['colorprocesos1']."!important;'>$row[0]</legend>";
+									<legend class='titulo_4mp' style='font-size:14px !important;background-color:".$_POST['colorprocesos1']."!important;'>$row[0]</legend>";
 									if($conta1 == 5){
 										echo"</div>";
 										$conta1 = 1;
