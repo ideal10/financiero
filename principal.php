@@ -128,6 +128,42 @@
 				background-size:cover !important;
 				margin: 0 !important;
 			}
+			
+			.damascus-button {
+			font-family: 'Roboto', sans-serif;
+			background-image: url('imagenes/damascus-pattern2.png');
+			background-repeat: repeat;
+			border: none;
+			color: #f5f5f5;
+			padding: 15.5px 95px;
+			font-size: 25px;
+			text-align: center;
+			text-decoration: none;
+			display: inline-block;
+			box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.3);
+			transition: opacity 0.3s ease;
+			border: 3px solid #555;
+			border-radius: 10px;
+			box-shadow: 0px 0px 4px #888;
+			text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+			}
+
+			.damascus-button:hover {
+			opacity: 0.5;
+			}
+
+			@keyframes damascus-animation {
+			0% {
+				background-position: 0 0;
+			}
+			100% {
+				background-position: 100% 100%;
+			}
+			}
+
+			.damascus-button {
+			animation: damascus-animation 10s linear infinite;
+			}
 		</style>
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="funcioneshf.js"></script>
@@ -223,7 +259,7 @@
 						<tr>
 							<td><a href="<?php echo @ $_SESSION['linkmod'][10];?>"><img src="imagenes/serviciospublicos.png"  onMouseOut="src='imagenes/serviciospublicos.png'" onMouseOver="src='imagenes/serviciospublicos2.png'"></a></td>
 							<td><a href="<?php echo @ $_SESSION['linkmod'][0];?>"><img src="imagenes/administracion.png" alt="administracion" onMouseOut="src='imagenes/administracion.png'" onMouseOver="src='imagenes/administracion2.png'"></a></td>
-							<td><a href="index2.php" title="salir"><img src="imagenes/salir.png"  onMouseOut="src='imagenes/salir.png'" onMouseOver="src='imagenes/salir2.png'"></a></td>
+							<td><button class="damascus-button" onclick="window.location.href='index2.php'">Salir</button></td>
 						</tr>
 					</table>
 				</td>
