@@ -67,12 +67,12 @@
 					//$sqlr="SELECT DISTINCT TB1.consvigencia FROM pptorp_detalle TB1, pptocuentas TB2, conceptoscontables TB3 WHERE TB1.cuenta = TB2.cuenta AND TB1.tipo_mov='201' AND vigencia='$vigusu' $crit1 AND TB2.codconcecausa = TB3.codigo AND TB3.almacen =  'S'";
 
 					//$sqlr = "SELECT id_rp FROM pptorp_almacen WHERE vigencia='$vigusu' AND destino='01'";
-                    $sqlr = "SELECT idrp FROM ccpetdc_detalle WHERE (destino_compra='03' OR destino_compra='01' OR destino_compra='02') GROUP BY idrp";
+                    $sqlr = "SELECT idrp FROM ccpetdc_detalle WHERE (destino_compra='03' OR destino_compra='01' OR destino_compra='02') AND vigencia = '$vigusu' GROUP BY idrp";
 					$resp=mysqli_query($linkbd_v7, $sqlr);
 					$_POST['numtop']=mysqli_num_rows($resp);
 					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 					//$sqlr="SELECT DISTINCT TB1.consvigencia FROM pptorp_detalle TB1, pptocuentas TB2, conceptoscontables TB3 WHERE TB1.cuenta = TB2.cuenta AND TB1.tipo_mov='201' AND TB1.vigencia='$vigusu' $crit1 AND TB2.codconcecausa = TB3.codigo AND TB3.almacen = 'S' ORDER BY TB1.consvigencia DESC";
-					$sqlr = "SELECT idrp FROM ccpetdc_detalle WHERE (destino_compra='03' OR destino_compra='01' OR destino_compra='02') GROUP BY idrp";
+					$sqlr = "SELECT idrp FROM ccpetdc_detalle WHERE (destino_compra='03' OR destino_compra='01' OR destino_compra='02') AND vigencia = '$vigusu' GROUP BY idrp";
 					$resp=mysqli_query($linkbd_v7, $sqlr);
 					$numcontrol=$_POST['nummul']+1;
 					if($nuncilumnas==$numcontrol){
@@ -117,7 +117,7 @@
 							
 							while($row=mysqli_fetch_row($resp))
 							{
-								$sqlr1="SELECT fecha,detalle,valor,vigencia FROM ccpetrp WHERE consvigencia='$row[0]'";
+								$sqlr1="SELECT fecha,detalle,valor,vigencia FROM ccpetrp WHERE consvigencia='$row[0]' AND vigencia = '$vigusu'";
 								$result=mysqli_query($linkbd_v7, $sqlr1);
 								$row2=mysqli_fetch_row($result);
 								echo"<tr class='$co' onClick=\"ponprefijo('$row[0]','$row2[1]','$row2[2]','$row2[3]')\" style='text-transform:uppercase'>
