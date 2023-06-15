@@ -212,114 +212,53 @@
 								echo"</div>";
 							}
 						?>
+						
 					</div>
 					<div class="ventana_cen">
 						<div class="ventana_cen1">
 							<legend class="titulo_3mp">&nbsp;&nbsp;&nbsp;<?php echo $tprocesos[2][2];?>&nbsp;&nbsp;&nbsp;</legend>
 						</div>
+						<div class="ventana_cen2">
 						<?php
-							$sqlr="SELECT nombre FROM calprocesos WHERE estado = 'S' AND clasificacion = '2'";
-							$resp = mysqli_query($linkbd,$sqlr);
-							$total = mysqli_num_rows($resp);
-							if($total > 5){
-								$conta1 = 1;
-								while ($row = mysqli_fetch_row($resp)){
-									if($conta1 == 1){
-										echo "<div class='ventana_cen2'>";
-									}
-									echo"
-									<legend class='titulo_4mp' style='font-size:16px!important;background-color:".$_POST['colorprocesos1']."!important;'>$row[0]</legend>";
-									if($conta1 == 5){
-										echo"</div>";
-										$conta1 = 1;
-									}else{
-										$conta1++;
-									}
-								}
-								if($conta1 < 5){
-									echo"</div>";
-								}
-							}else{
-								echo "<div class='ventana_cen2'>";
+								$sqlr="SELECT nombre FROM calprocesos WHERE estado = 'S' AND clasificacion = '2'";
+								$resp = mysqli_query($linkbd,$sqlr);
+								$total = mysqli_num_rows($resp);
 								while ($row = mysqli_fetch_row($resp)){
 									echo"
 									<legend class='titulo_4mp' style='background-color:".$_POST['colorprocesos1']."!important;'>$row[0]</legend>";
 								}
-								echo"</div>";
-							}
-						?>
+							?>
+						</div>
 					</div>
 					<div class="ventana_cen">
 						<div class="ventana_cen1">
 							<legend class="titulo_3mp">&nbsp;&nbsp;&nbsp;<?php echo $tprocesos[3][2];?>&nbsp;&nbsp;&nbsp;</legend>
 						</div>
+						<div class="ventana_cen2">
 						<?php
-							$sqlr="SELECT nombre FROM calprocesos WHERE estado = 'S' AND clasificacion = '3'";
-							$resp = mysqli_query($linkbd,$sqlr);
-							$total = mysqli_num_rows($resp);
-							if($total > 5){
-								$conta1 = 1;
-								while ($row = mysqli_fetch_row($resp)){
-									if($conta1 == 1){
-										echo "<div class='ventana_cen2'>";
-									}
-									echo"
-									<legend class='titulo_4mp' style='font-size:16px!important;background-color:".$_POST['colorprocesos1']."!important;'>$row[0]</legend>";
-									if($conta1 == 5){
-										echo"</div>";
-										$conta1 = 1;
-									}else{
-										$conta1++;
-									}
-								}
-								if($conta1 < 5){
-									echo"</div>";
-								}
-							}else{
-								echo "<div class='ventana_cen2'>";
+								$sqlr="SELECT nombre FROM calprocesos WHERE estado = 'S' AND clasificacion = '3'";
+								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row = mysqli_fetch_row($resp)){
 									echo"
 									<legend class='titulo_4mp' style='background-color:".$_POST['colorprocesos1']."!important;'>$row[0]</legend>";
 								}
-								echo"</div>";
-							}
-						?>
+							?>
+						</div>
 					</div>
 					<div class="ventana_cen">
 						<div class="ventana_cen1">
 							<legend class="titulo_3mp">&nbsp;&nbsp;&nbsp;<?php echo $tprocesos[4][2];?>&nbsp;&nbsp;&nbsp;</legend>
 						</div>
+						<div class="ventana_cen2">
 						<?php
-							$sqlr="SELECT nombre FROM calprocesos WHERE estado = 'S' AND clasificacion = '4'";
-							$resp = mysqli_query($linkbd,$sqlr);
-							$total = mysqli_num_rows($resp);
-							if($total > 5){
-								$conta1 = 1;
-								while ($row = mysqli_fetch_row($resp)){
-									if($conta1 == 1){
-										echo "<div class='ventana_cen2'>";
-									}
-									echo"
-									<legend class='titulo_4mp' style='font-size:16px!important;background-color:".$_POST['colorprocesos1']."!important;'>$row[0]</legend>";
-									if($conta1 == 5){
-										echo"</div>";
-										$conta1 = 1;
-									}else{
-										$conta1++;
-									}
-								}
-								if($conta1 < 5){
-									echo"</div>";
-								}
-							}else{
-								echo "<div class='ventana_cen2'>";
+								$sqlr="SELECT nombre FROM calprocesos WHERE estado = 'S' AND clasificacion = '4'";
+								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row = mysqli_fetch_row($resp)){
 									echo"
 									<legend class='titulo_4mp' style='background-color:".$_POST['colorprocesos1']."!important;'>$row[0]</legend>";
 								}
-								echo"</div>";
-							}
-						?>
+							?>
+						</div>
 					</div>
 				</div>
 				<div class="entradaysalida">
