@@ -186,18 +186,17 @@
 							$resp = mysqli_query($linkbd,$sqlr);
 							$total = mysqli_num_rows($resp);
 							if($total > 5){
-								$conta1 = 1;
+								$conta1 = 0;
 								while ($row = mysqli_fetch_row($resp)){
+									$conta1++;
 									if($conta1 == 1){
 										echo "<div class='ventana_cen2'>";
 									}
 									echo"
-									<legend class='titulo_4mp' style='font-size:14px !important;background-color:".$_POST['colorprocesos1']."!important;'>$row[0]</legend>";
+									<legend class='titulo_4mp' style='font-size:14px !important;background-color:".$_POST['colorprocesos1']."!important;'>$row[0] $conta1</legend>";
 									if($conta1 == 5){
 										echo"</div>";
-										$conta1 = 1;
-									}else{
-										$conta1++;
+										$conta1 = 0;
 									}
 								}
 								if($conta1 < 5){
@@ -222,8 +221,9 @@
 							$resp = mysqli_query($linkbd,$sqlr);
 							$total = mysqli_num_rows($resp);
 							if($total > 5){
-								$conta1 = 1;
+								$conta1 = 0;
 								while ($row = mysqli_fetch_row($resp)){
+									$conta1++;
 									if($conta1 == 1){
 										echo "<div class='ventana_cen2'>";
 									}
@@ -231,9 +231,7 @@
 									<legend class='titulo_4mp' style='font-size:14px !important;background-color:".$_POST['colorprocesos1']."!important;'>$row[0]</legend>";
 									if($conta1 == 5){
 										echo"</div>";
-										$conta1 = 1;
-									}else{
-										$conta1++;
+										$conta1 = 0;
 									}
 								}
 								if($conta1 < 5){
@@ -258,8 +256,9 @@
 							$resp = mysqli_query($linkbd,$sqlr);
 							$total = mysqli_num_rows($resp);
 							if($total > 5){
-								$conta1 = 1;
+								$conta1 = 0;
 								while ($row = mysqli_fetch_row($resp)){
+									$conta1++;
 									if($conta1 == 1){
 										echo "<div class='ventana_cen2'>";
 									}
@@ -267,9 +266,7 @@
 									<legend class='titulo_4mp' style='font-size:14px !important;background-color:".$_POST['colorprocesos1']."!important;'>$row[0]</legend>";
 									if($conta1 == 5){
 										echo"</div>";
-										$conta1 = 1;
-									}else{
-										$conta1++;
+										$conta1 = 0;
 									}
 								}
 								if($conta1 < 5){
@@ -294,8 +291,9 @@
 							$resp = mysqli_query($linkbd,$sqlr);
 							$total = mysqli_num_rows($resp);
 							if($total > 5){
-								$conta1 = 1;
+								$conta1 = 0;
 								while ($row = mysqli_fetch_row($resp)){
+									$conta1++;
 									if($conta1 == 1){
 										echo "<div class='ventana_cen2'>";
 									}
@@ -303,9 +301,7 @@
 									<legend class='titulo_4mp' style='font-size:14px !important;background-color:".$_POST['colorprocesos1']."!important;'>$row[0]</legend>";
 									if($conta1 == 5){
 										echo"</div>";
-										$conta1 = 1;
-									}else{
-										$conta1++;
+										$conta1 = 0;
 									}
 								}
 								if($conta1 < 5){
