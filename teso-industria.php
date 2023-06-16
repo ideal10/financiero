@@ -404,8 +404,11 @@
 								<td class="tamano01" style="width:3cm;">.: Cuotas:</td>
 								<td style="width:12%">
 									<select name="ncuotas" id="ncuotas" onKeyUp="return tabular(event,this)" style="height:22px;width:100%">
-										<option value="1" <?php if($_POST['ncuotas']=='1') echo "SELECTED"; ?>>1</option>
-										<option value="2" <?php if($_POST['ncuotas']=='2') echo "SELECTED"; ?>>2</option> 
+										<?php
+											for($x=1; $x <= 12; $x++){
+												echo "<option value='$x' ";if($_POST['ncuotas']==$x) echo "SELECTED"; echo ">$x</option>";
+											}
+										?>
 									</select>
 								</td>
 								<td class="tamano01" style="width:3cm;">.: A&ntilde;o Liquidar:</td>

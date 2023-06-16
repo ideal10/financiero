@@ -1642,38 +1642,34 @@
 							case 2:  //********** INDUSTRIA Y COMERCIO
 							{
 								$entra=true;
-								$sqlr="select count(*) from tesoreciboscaja where id_recaudo=$_POST[idrecaudo] and tipo='2'";
-								$res=mysqli_query($linkbd,$sqlr);
-								while($r=mysqli_fetch_row($res)){$numerorecaudos=$r[0];}
-								if($numerorecaudos>=0)
-								{
-									if($_POST['modorec']=='caja')
-									{
-										$cuentacb=$_POST['cuentacaja'];
-										$cajas=$_POST['cuentacaja'];
-										$cbancos="";
+								$sqlr = "SELECT count(*) FROM tesoreciboscaja WHERE id_recaudo = '".$_POST['idrecaudo']."' AND tipo = '2'";
+								$res = mysqli_query($linkbd,$sqlr);
+								while($r = mysqli_fetch_row($res)){
+									$numerorecaudos=$r[0];
+								}
+								if($numerorecaudos>=0){
+									if($_POST['modorec'] == 'caja'){
+										$cuentacb = $_POST['cuentacaja'];
+										$cajas = $_POST['cuentacaja'];
+										$cbancos = "";
 									}
-									if($_POST['modorec']=='banco')
-									{
-										$cuentacb=$_POST['banco'];
-										$cajas="";
-										$cbancos=$_POST['banco'];
+									if($_POST['modorec']=='banco'){
+										$cuentacb = $_POST['banco'];
+										$cajas = "";
+										$cbancos = $_POST['banco'];
 									}
-									$user=$_SESSION['nickusu'];
-									$sqlr="insert into tesoreciboscaja (id_comp,fecha,vigencia,id_recaudo,recaudado,cuentacaja,cuentabanco,valor, estado,tipo, descripcion,usuario) values(0,'$fechaf','$vigusu',$_POST[idrecaudo],'$_POST[modorec]','$cajas','$cbancos','$_POST[totalc]', 'S','$_POST[tiporec]','$_POST[concepto]','$user')";	
-									if (!mysqli_query($linkbd,$sqlr))
-									{
-										echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>Ocurri� el siguiente problema:<br><pre></pre></center></td></tr></table>";
-									}
-									else
-									{
+									$user = $_SESSION['nickusu'];
+									$sqlr="INSERT INTO tesoreciboscaja (id_comp, fecha, vigencia, id_recaudo, recaudado, cuentacaja, cuentabanco, valor, estado, tipo, descripcion, usuario) VALUES (0, '$fechaf', '$vigusu', ".$_POST['idrecaudo'].", '".$_POST['modorec']."', '$cajas', '$cbancos', '".$_POST['totalc']."', 'S', '".$_POST['tiporec']."','".$_POST['concepto']."', '$user')";	
+									if (!mysqli_query($linkbd,$sqlr)){
+										echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>Ocurrió el siguiente problema:<br><pre></pre></center></td></tr></table>";
+									}else {
 										echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recibo de Caja con Exito <img src='imagenes/confirm.png'><script></script></center></td></tr></table>"; 
-										$concecc=$_POST['idcomp']; 
+										$concecc = $_POST['idcomp']; 
 		 								//*************COMPROBANTE CONTABLE INDUSTRIA
-										$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito, diferencia,estado) values ($concecc,5,'$fechaf','$_POST[concepto]',0,$_POST[totalc],$_POST[totalc],0,'1')";		  
+										$sqlr="INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito,total_credito, diferencia, estado) VALUES ($concecc, 5, '$fechaf', '".$_POST['concepto']."', 0, ".$_POST['totalc'].", ".$_POST['totalc'].", 0, '1')";		  
 										mysqli_query($linkbd,$sqlr);
-										$idcomp=mysqli_insert_id($linkbd);
-										$sqlr="update tesoreciboscaja set id_comp=$idcomp WHERE id_recaudo=$_POST[idrecaudo] and tipo='2'";
+										$idcomp = mysqli_insert_id($linkbd);
+										$sqlr = "UPDATE tesoreciboscaja SET id_comp = $idcomp WHERE id_recaudo = $_POST[idrecaudo] AND tipo = '2'";
 										mysqli_query($linkbd,$sqlr);
 										$sqlr="update tesoindustria set estado='P' WHERE id_industria=$_POST[idrecaudo]";
 										mysqli_query($linkbd,$sqlr);
