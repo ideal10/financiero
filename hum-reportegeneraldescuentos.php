@@ -69,7 +69,6 @@
 		</script>
 		<?php titlepag(); ?>
 	</head>
-	<!--<body oncopy="return false" onpaste="return false">-->
     <body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
@@ -84,7 +83,6 @@
                     <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
                     <a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
                     <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-                    <a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"/></a>
                     <a onClick='excell()' class="mgbt"><img src="imagenes/excel.png" title="Excel"/></a>
                     <a href='hum-menunomina.php' class='mgbt'><img src='imagenes/iratras.png' title="Atr&aacute;s"/></a>
                 </td>
@@ -96,14 +94,14 @@
 				</IFRAME>
 			</div>
 		</div>
- 		<form name="form2" method="post" action=""> 
+		<form name="form2" method="post" action=""> 
 			<?php
 				if($_POST['oculto']==''){
-					$_POST['numres']=10;$_POST['numpos']=$_POST['nummul']=0;
-					$_POST['cel01']=$_POST['cel02']=$_POST['cel03']=$_POST['cel04']=$_POST['cel05']=$_POST['cel06']=$_POST['cel07']=$_POST['cel08']=0;
+					$_POST['numres']=10; $_POST['numpos'] = $_POST['nummul'] = 0;
+					$_POST['cel01'] = $_POST['cel02'] = $_POST['cel03'] = $_POST['cel04'] = $_POST['cel05'] = $_POST['cel06'] = $_POST['cel07'] = $_POST['cel08'] = 0;
 				}
 			?>
-			<table class="inicio">
+			<table class="inicio ancho">
 				<tr>
 					<td class="titulos" colspan="8">:: Descuentos a funcionarios </td>
 					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
@@ -111,6 +109,8 @@
 				<tr >
 					<td class="saludo1" style="width:3cm;">N&deg; Nomina:</td>
 					<td style="width:5%;"><input type="search" name="nomifill" id="nomifill" value="<?php echo $_POST['nomifill']?>" style="width:100%;height:30px;"/></td>
+					<td class="saludo1" style="width:3cm;">N&deg; fecha:</td>
+					<td style="width:15%;"><input type="text" name="fechai" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fechai']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" class="colordobleclik" autocomplete="off" onChange="ultimodiaMes();" onDblClick="displayCalendarFor('fc_1198971545');"></td>
 					<td class="saludo1" style="width:3cm;">Descripci&oacute;n:</td>
 					<td style="width:20%;"><input type="search" name="descfill" id="descfill" value="<?php echo $_POST['descfill']?>" style="width:100%;height:30px;"/></td>
 						<td class="saludo1" style="width:3cm;">Funcionario:</td>
@@ -127,7 +127,7 @@
 			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
 			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
-			<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">
+			<div class="subpantalla" style="height:64.5%; width:99.6%; overflow-x:hidden;">
 				<?php
 					if($_POST['oculto']==""){
 					
@@ -139,6 +139,13 @@
 						else{$crit2="";}
 						if($_POST['funcfill']!=""){$crit3="AND nombrefun LIKE '%".$_POST['funcfill']."%'";}
 						else{$crit3="";}
+						if($_POST['funcfill']!=""){
+							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechai'],$fechatt);
+							$fechaini = $fechatt[3]."-".$fechatt[2]."-".$fechatt[1];
+							$crit4 = "AND fecha >= '$fechaini'";
+						}
+						else{$crit4="";}
+						
 						if($_POST['cel01']==0){$cl01='titulos3';$ord01=$ico01="";}
 						else 
 						{
@@ -220,7 +227,7 @@
 						$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 						if ($_POST['numres']!="-1"){$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres'];}
 						else{$cond2="";}
-						$sqlr="SELECT * FROM vistadescuentosempleados WHERE tipo_des='DS' $crit1 $crit2 $crit3 $ord01 $ord02 $ord03 $ord04 $ord05 $cond2";
+						$sqlr="SELECT * FROM vistadescuentosempleados WHERE tipo_des='DS' $crit1 $crit2 $crit3 $crit4 $ord01 $ord02 $ord03 $ord04 $ord05 $cond2";
 						$resp = mysqli_query($linkbd,$sqlr);
 						$numcontrol=$_POST['nummul']+1;
 						if(($nuncilumnas==$numcontrol)||($_POST['numres']=="-1"))
