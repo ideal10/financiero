@@ -1645,9 +1645,9 @@
 								$sqlr = "SELECT count(*) FROM tesoreciboscaja WHERE id_recaudo = '".$_POST['idrecaudo']."' AND tipo = '2'";
 								$res = mysqli_query($linkbd,$sqlr);
 								while($r = mysqli_fetch_row($res)){
-									$numerorecaudos=$r[0];
+									$numerorecaudos = $r[0];
 								}
-								if($numerorecaudos>=0){
+								if($numerorecaudos >= 0){
 									if($_POST['modorec'] == 'caja'){
 										$cuentacb = $_POST['cuentacaja'];
 										$cajas = $_POST['cuentacaja'];
@@ -1659,7 +1659,7 @@
 										$cbancos = $_POST['banco'];
 									}
 									$user = $_SESSION['nickusu'];
-									$sqlr="INSERT INTO tesoreciboscaja (id_comp, fecha, vigencia, id_recaudo, recaudado, cuentacaja, cuentabanco, valor, estado, tipo, descripcion, usuario) VALUES (0, '$fechaf', '$vigusu', ".$_POST['idrecaudo'].", '".$_POST['modorec']."', '$cajas', '$cbancos', '".$_POST['totalc']."', 'S', '".$_POST['tiporec']."','".$_POST['concepto']."', '$user')";	
+									$sqlr = "INSERT INTO tesoreciboscaja (id_comp, fecha, vigencia, id_recaudo, recaudado, cuentacaja, cuentabanco, valor, estado, tipo, descripcion, usuario) VALUES (0, '$fechaf', '$vigusu', ".$_POST['idrecaudo'].", '".$_POST['modorec']."', '$cajas', '$cbancos', '".$_POST['totalc']."', 'S', '".$_POST['tiporec']."','".$_POST['concepto']."', '$user')";	
 									if (!mysqli_query($linkbd,$sqlr)){
 										echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>Ocurrió el siguiente problema:<br><pre></pre></center></td></tr></table>";
 									}else {
@@ -1669,20 +1669,21 @@
 										$sqlr="INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito,total_credito, diferencia, estado) VALUES ($concecc, 5, '$fechaf', '".$_POST['concepto']."', 0, ".$_POST['totalc'].", ".$_POST['totalc'].", 0, '1')";		  
 										mysqli_query($linkbd,$sqlr);
 										$idcomp = mysqli_insert_id($linkbd);
-										$sqlr = "UPDATE tesoreciboscaja SET id_comp = $idcomp WHERE id_recaudo = $_POST[idrecaudo] AND tipo = '2'";
+										$sqlr = "UPDATE tesoreciboscaja SET id_comp = '$idcomp' WHERE id_recaudo = '".$_POST['idrecaudo']."' AND tipo = '2'";
 										mysqli_query($linkbd,$sqlr);
-										$sqlr="update tesoindustria set estado='P' WHERE id_industria=$_POST[idrecaudo]";
+										if($_POST['cuotas'] == $_POST['tcuotas']){
+											$sqlr = "UPDATE tesoindustria SET estado = 'P', pagos = '".$_POST['cuotas']."'  WHERE id_industria = '".$_POST['idrecaudo']."'";
+										}else{
+											$sqlr = "UPDATE tesoindustria SET pagos = '".$_POST['cuotas']."'  WHERE id_industria = '".$_POST['idrecaudo']."'";
+										}
 										mysqli_query($linkbd,$sqlr);
 										//******parte para el recaudo del cobro por recibo de caja
-										for($x=0;$x<count($_POST['dcoding']);$x++)
-										{
-											if($_POST['dcoding'][$x]==$_POST['cobrorecibo'])
-											{
+										for($x=0;$x<count($_POST['dcoding']);$x++){
+											if($_POST['dcoding'][$x] == $_POST['cobrorecibo']){
 												//***** BUSQUEDA INGRESO ********
-												$sqlri="Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' and vigencia='$vigusu'";
-												$resi=mysqli_query($linkbd,$sqlri);
-												while($rowi=mysqli_fetch_row($resi))
-												{
+												$sqlri = "SELECT * FROM tesoingresos_ica_det WHERE codigo = '".$_POST['dcoding'][$x]."' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_ica_det WHERE codigo = '".$_POST['dcoding'][$x]."')";
+												$resi = mysqli_query($linkbd,$sqlri);
+												while($rowi = mysqli_fetch_row($resi)){
 	 												//**** busqueda cuenta presupuestal*****
 													//busqueda concepto contable
 													$sq="select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";

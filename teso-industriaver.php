@@ -308,10 +308,21 @@
 								<td style="width:12%">
 									<select name="ncuotas" id="ncuotas" onKeyUp="return tabular(event,this)" style="height:22px;width:100%">
 										<?php
+											
 											switch($_POST['ncuotas'])
 											{
 												case 1:	echo"<option value='1' SELECTED>1</option>";break;
 												case 2:	echo"<option value='2' SELECTED>2</option>";break;
+												case 3:	echo"<option value='3' SELECTED>3</option>";break;
+												case 4:	echo"<option value='4' SELECTED>4</option>";break;
+												case 5:	echo"<option value='5' SELECTED>5</option>";break;
+												case 6:	echo"<option value='6' SELECTED>6</option>";break;
+												case 7:	echo"<option value='7' SELECTED>7</option>";break;
+												case 8:	echo"<option value='8' SELECTED>8</option>";break;
+												case 9:	echo"<option value='9' SELECTED>9</option>";break;
+												case 10:	echo"<option value='10' SELECTED>10</option>";break;
+												case 11:	echo"<option value='11' SELECTED>11</option>";break;
+												case 12:	echo"<option value='12' SELECTED>12</option>";break;
 											}
 										?>
 									</select>
