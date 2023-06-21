@@ -651,18 +651,14 @@
 						$sqlEliminaLecturaAnt = "DELETE FROM srvlectura WHERE corte = $corteAnterior AND id_cliente = '$_POST[id_cliente]'";
 						//mysqli_query($linkbd,$sqlEliminaLecturaAnt);
 
-						$sql = "SELECT MIN(id) FROM srvservicios ORDER BY id ASC";
-						$res = mysqli_query($linkbd,$sql);
-						$row = mysqli_fetch_row($res);
-
-						$servicio = $row[0];
-
-						for ($x=0; $x < count($_POST['cargoFijo']); $x++) 
-						{ 
+						$x = 0;
+						$sqlServicios = "SELECT id, nombre FROM srvservicios WHERE estado = 'S' ORDER BY id ASC";
+						$resServicios = mysqli_query($linkbd,$sqlServicios);
+						while ($rowServicios = mysqli_fetch_row($resServicios)) {
+							$servicio = $rowServicios[0];	
 							$sqlAsigna = "INSERT INTO srvasignacion_servicio (id_clientes, id_servicio, id_medidor, tarifa_medidor, cargo_fijo, consumo, estado, id_estrato) VALUES ('$_POST[id_cliente]', '$servicio', '".$_POST['medidor'][$x]."', '".$_POST['tarifa'][$x]."', '".$_POST['cargoFijo'][$x]."', '".$_POST['consumo'][$x]."', 'S', '".$_POST['id_estrato2'][$x]."')";
 							mysqli_query($linkbd,$sqlAsigna);
-
-							$servicio++;
+							$x++;
 						}
 
 
@@ -726,18 +722,14 @@
 							$sqlEliminaLecturaAnt = "DELETE FROM srvlectura WHERE corte = $corteAnterior AND id_cliente = '$_POST[id_cliente]'";
 							//mysqli_query($linkbd,$sqlEliminaLecturaAct);
 
-							$sql = "SELECT MIN(id) FROM srvservicios ORDER BY id ASC";
-							$res = mysqli_query($linkbd,$sql);
-							$row = mysqli_fetch_row($res);
-
-							$servicio = $row[0];
-
-							for ($x=0; $x < count($_POST['cargoFijo']); $x++) 
-							{ 
+							$x = 0;
+							$sqlServicios = "SELECT id, nombre FROM srvservicios WHERE estado = 'S' ORDER BY id ASC";
+							$resServicios = mysqli_query($linkbd,$sqlServicios);
+							while ($rowServicios = mysqli_fetch_row($resServicios)) {
+								$servicio = $rowServicios[0];	
 								$sqlAsigna = "INSERT INTO srvasignacion_servicio (id_clientes, id_servicio, id_medidor, tarifa_medidor, cargo_fijo, consumo, estado, id_estrato) VALUES ('$_POST[id_cliente]', '$servicio', '".$_POST['medidor'][$x]."', '".$_POST['tarifa'][$x]."', '".$_POST['cargoFijo'][$x]."', '".$_POST['consumo'][$x]."', 'S', '".$_POST['id_estrato2'][$x]."')";
 								mysqli_query($linkbd,$sqlAsigna);
-
-								$servicio++;
+								$x++;
 							}
 
 							$sql2 = "SELECT MIN(id) FROM srvservicios WHERE unidad_medida <> 'GASTOS DE OPERACION' ORDER BY id ASC";

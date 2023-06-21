@@ -19,7 +19,7 @@
         <link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
-			function agregar(codigo, nombre, tipo, zona)
+			function agregar(codigo, nombre, tipo)
 			{
 				parent.document.form2.nombreEstrato.value = nombre;
 				parent.document.form2.id_estrato.value = codigo;
@@ -60,14 +60,13 @@
 						<td style="width: 10%;">Código</td>
 						<td>Nombre Estrato</td>
 						<td>Tipo de uso</td>
-						<td>Zona de uso</td>
 					</tr>
 
 					<?php
 						$crit1="";
 						if (@$_POST['codnom']!=""){$crit1 = "WHERE CONCAT_WS(' ', ES.id, ES.descripcion) LIKE '%$_POST[codnom]%'";}
 
-						$sqlEstrato = "SELECT ES.id, ES.descripcion, TU.nombre, UZ.nombre FROM srvestratos AS ES INNER JOIN srvtipo_uso AS TU ON ES.tipo = TU.id INNER JOIN srvusozona AS UZ ON ES.uso = UZ.id $crit1 ORDER BY ES.id";
+						$sqlEstrato = "SELECT ES.id, ES.descripcion, TU.nombre FROM srvestratos AS ES INNER JOIN srvtipo_uso AS TU ON ES.tipo = TU.id $crit1 ORDER BY ES.id";
 						$resEstrato = mysqli_query($linkbd,$sqlEstrato);
 						$encontrados = mysqli_num_rows($resEstrato);
 
@@ -78,11 +77,10 @@
 						while ($rowEstrato = mysqli_fetch_row($resEstrato))
 						{
 					?>
-							<tr class='<?php echo $iter ?>' style='text-align:center; text-transform:uppercase;' onclick="agregar('<?php echo $rowEstrato[0]; ?>', '<?php echo $rowEstrato[1]; ?>', '<?php echo $rowEstrato[2]; ?>' ,'<?php echo $rowEstrato[3]; ?>')">
+							<tr class='<?php echo $iter ?>' style='text-align:center; text-transform:uppercase;' onclick="agregar('<?php echo $rowEstrato[0]; ?>', '<?php echo $rowEstrato[1]; ?>', '<?php echo $rowEstrato[2]; ?>' )">
 								<td><?php echo $rowEstrato[0] ?></td>
 								<td><?php echo $rowEstrato[1] ?></td>
 								<td><?php echo $rowEstrato[2] ?></td>
-								<td><?php echo $rowEstrato[3] ?></td>
 							</tr>
 					<?php
 							$aux=$iter;
