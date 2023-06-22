@@ -66,7 +66,7 @@
 				<article>
 					<table class="inicio ancho">
 						<tr>
-							<td class="titulos" colspan="6" >Informe de cartera discriminado por intereses</td>
+							<td class="titulos" colspan="6" >Informe de cartera - capital e intereses por usuario</td>
 							<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 						</tr>
 
@@ -118,14 +118,15 @@
 									<input type='hidden' name='codigoUsuario[]' v-model="datos[0]">	
 									<input type='hidden' name='documento[]' v-model="datos[1]">	
 									<input type='hidden' name='nombreCompleto[]' v-model="datos[2]">	
-									<input type='hidden' name='barrio[]' v-model="datos[3]">	
-									<input type='hidden' name='direccion[]' v-model="datos[4]">	
-									<input type='hidden' name='estrato[]' v-model="datos[5]">	
-									<input type='hidden' name='acueducto[]' v-model="datos[6]">	
-									<input type='hidden' name='alcantarillado[]' v-model="datos[7]">	
-									<input type='hidden' name='aseo[]' v-model="datos[8]">	
-									<input type='hidden' name='mora[]' v-model="datos[9]">	
-									<input type='hidden' name='total[]' v-model="datos[10]">	
+									<input type='hidden' name='estrato[]' v-model="datos[3]">	
+									<input type='hidden' name='acueductoC[]' v-model="datos[4]">	
+                                    <input type='hidden' name='acueductoI[]' v-model="datos[5]">	
+									<input type='hidden' name='alcantarilladoC[]' v-model="datos[6]">	
+                                    <input type='hidden' name='alcantarilladoI[]' v-model="datos[7]">	
+									<input type='hidden' name='aseoC[]' v-model="datos[8]">	
+                                    <input type='hidden' name='aseoI[]' v-model="datos[9]">	
+									<input type='hidden' name='mora[]' v-model="datos[10]">	
+									<input type='hidden' name='total[]' v-model="datos[11]">	
 								</tr>
 							</tbody>
 						</table>

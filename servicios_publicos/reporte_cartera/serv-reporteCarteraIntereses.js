@@ -76,7 +76,7 @@ var app = new Vue({
 
             if (this.datosUsuarios != '') {
 
-                document.form2.action="serv-excel_reporte_cartera.php";
+                document.form2.action="serv-excelCarteraIntereses.php";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
             }
