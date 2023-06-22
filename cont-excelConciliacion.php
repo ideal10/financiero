@@ -66,8 +66,8 @@
 		->setCellValueExplicit ("C$i", $_POST['ncompro'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("D$i", $_POST['dterceros'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("E$i", $_POST['dcheques'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("F$i", number_format($_POST['debitos'][$ii],2, ',', ''), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("G$i", number_format($_POST['creditos'][$ii],2, ',', ''), PHPExcel_Cell_DataType :: TYPE_STRING);
+		->setCellValueExplicit ("F$i", number_format($_POST['debitos'][$ii],2, ',', ''), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("G$i", number_format($_POST['creditos'][$ii],2, ',', ''), PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:G$i")->applyFromArray($borders);
 		
         $i++;
