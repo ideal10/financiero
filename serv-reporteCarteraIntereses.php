@@ -66,7 +66,7 @@
 				<article>
 					<table class="inicio ancho">
 						<tr>
-							<td class="titulos" colspan="6" >Informe de cartera</td>
+							<td class="titulos" colspan="6" >Informe de cartera discriminado por intereses</td>
 							<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 						</tr>
 
