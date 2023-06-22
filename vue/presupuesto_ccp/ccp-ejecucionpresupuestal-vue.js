@@ -358,9 +358,8 @@ var app = new Vue({
 
                             //Traslado Credito
 
-                            let arregloSumCred = this.cuentasCcpetUsadasCred.filter(elementSumCred => {
+                            let arregloSumCred = this.cuentasCcpetUsadasCred.filter(elementSumCred =>
                                 (elementSumCred[0].substring(0, largoCuenta) == resultadoBusqueda[1])
-                                }
                             );
                             var totalCred = 0;
                             arregloSumCred.forEach(elementSumaCred => {
