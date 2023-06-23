@@ -57,7 +57,7 @@
 				document.form2.action="";
 				document.form2.target="";
 			}
-			function anular(idr){
+			function anular(idr, fechaAnular){
 				Swal.fire({
 					icon: 'question',
 					title: '¿Seguro que quiere anular el ingreso por identificar?',
@@ -70,6 +70,7 @@
 					(result) => {
 						if (result.isConfirmed){
 							document.form2.var1.value = idr;
+							document.form2.var2.value = fechaAnular;
 							document.form2.submit();
 						}
 						else if (result.isDenied){
@@ -170,6 +171,7 @@
 			</tr>                  
 		</table>   
 		<input type="hidden" name="var1" id="var1"  value=<?php echo $_POST['var1'];?>>
+		<input type="hidden" name="var2" id="var2"  value=<?php echo $_POST['var2'];?>>
 		<input type="hidden" name="fecham1"  id="fecham1" value="<?php echo $_POST['fecham1']; ?>"/>
 		<input type="hidden" name="fecham2" id="fecham2" value="<?php echo $_POST['fecham2']; ?>"/>
 		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
@@ -183,11 +185,29 @@
 				if($_POST['oculto']==2)
 				{
 					if($_POST['var1'] != ''){
-						$sqlr="UPDATE comprobante_cab SET total_debito = 0, total_credito = 0, estado = '0' WHERE tipo_comp = 27 and numerotipo='".$_POST['var1']."'";
-						mysqli_query($linkbd,$sqlr);
-						$sqlr="update tesosinidentificar set estado='N' where id_recaudo = '".$_POST['var1']."'";
-						mysqli_query($linkbd,$sqlr);
+						/* preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['var2'],$fecha);
+						$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1]; */
+						$bloq=bloqueos($_SESSION['cedulausu'],$_POST['var2']);	
+						if($bloq>=1)
+						{
+							$sqlr="UPDATE comprobante_cab SET total_debito = 0, total_credito = 0, estado = '0' WHERE tipo_comp = 27 and numerotipo='".$_POST['var1']."'";
+							mysqli_query($linkbd,$sqlr);
+							$sqlr="update tesosinidentificar set estado='N' where id_recaudo = '".$_POST['var1']."'";
+							mysqli_query($linkbd,$sqlr);
+							
+						}else{
+							echo "<script>
+								Swal.fire({
+									icon: 'warning',
+									title: 'No tiene permisos para anular este documento.',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 3000
+								});
+							</script>";
+						}
 						echo "<script>document.form2.var1.value = ''</script>";
+						echo "<script>document.form2.var2.value = ''</script>";
 					}
 					$oculto=$_POST['oculto'];
 
@@ -377,6 +397,14 @@
 										$titulo = 'Ya esta Identificado';
 									}break;
 								}
+								$opcionAnular = '';
+								$bloq=bloqueos($_SESSION['cedulausu'],$row[2]);
+								if($bloq>=1 && $row[10] == 'S')
+								{
+									$opcionAnular = "onclick=\"anular('".$row[0]."', '".$row[2]."')\"";
+								}elseif ($row[10] != 'N'){
+									$clase = "";
+								}
 								echo "<tr class='$iter' onDblClick=\"verUltimaPos($row[0])\" style='text-transform:uppercase; $estilo' >
 										<td>$row[0]</td>
 										<td>$row[6]</td>
@@ -384,7 +412,9 @@
 										<td>$nter</td>
 										<td>".number_format($row[9],2)."</td>
 										<td style='text-align:center;'><img $imgsem style='width:18px' ></td>
-										<td style='font: 110% sans-serif; display: flex; justify-content: center;' onclick=\"anular('".$row[0]."')\"><div class='$clase' title='$titulo'></td>
+										<td style='font: 110% sans-serif; display: flex; justify-content: center;' $opcionAnular>
+											<div class='$clase' title='$titulo'>
+										</td>
 										<td><a href='teso-editasinidentificar.php?idrecaudo=$row[0]'><center><img src='imagenes/lupa02.png' style='width:18px;'></center></a></td>
 									</tr>";
 									$con+=1;

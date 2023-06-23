@@ -1854,6 +1854,18 @@
 		else {$nombre="";}
 		return $nombre;
 	}
+	//buscar ingresos por identificar
+	function buscaingresoPorIdentificar($codigo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$nombre = '';
+		$sqlr = "SELECT nombre FROM tesoingresos WHERE codigo = '$codigo' AND estado = 'S'";
+		$res = mysqli_query($linkbd, $sqlr);
+		$row = mysqli_fetch_row($res);
+		$nombre = $row[0];
+
+		return $nombre;
+	}
 	//*****busca ingreso tesoreria
 	function buscaingreso($cuenta){
 		$linkbd = conectar_v7();
