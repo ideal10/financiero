@@ -157,7 +157,7 @@ EOD;
 		$pdf->Cell(30,5,"Código",1,0,'C',0,'',0);
 		$pdf->Cell(90,5,"Nombre",1,0,'C',0,'',0);
 		$pdf->Cell(20,5,"Cantidad",1,0,'C',0,'',0);
-		$pdf->Cell(41,5,"Valor",1,1,'C',0,'',0);
+		$pdf->Cell(41,5,"Valort",1,1,'C',0,'',0);
 		$pdf->SetFont('helvetica','',10);
 
 		// Habilitar el salto automático de página con un margen inferior de 10 mm
