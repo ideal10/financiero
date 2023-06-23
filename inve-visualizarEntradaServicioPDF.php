@@ -159,98 +159,39 @@ EOD;
 		$pdf->Cell(20,5,"Cantidad",1,0,'C',0,'',0);
 		$pdf->Cell(41,5,"Valor",1,1,'C',0,'',0);
 		$pdf->SetFont('helvetica','',10);
-		$pdf->SetAutoPageBreak(false); // Deshabilitar el salto automático de página
-		$pdf->SetY(20); // Establecer la posición inicial del cursor vertical en la página
-
-		$sql1 = "SELECT cod_articulo, nom_articulo, cantidad, valor FROM alm_entrada_servicio_articulos WHERE consecutivo = '$consecutivo' ORDER BY CONVERT(cod_articulo, INT)";
-		$res1 = mysqli_query($linkbd, $sql1);
-
-		$alturaInicial = 5;
-		$altura = $alturaInicial;
-
-		while ($row1 = mysqli_fetch_row($res1)) {
-		$altini = 6;
-		$ancini = 25;
-		$altaux = 0;
-		$colst01 = strlen($row1[1]);
-
-		if ($colst01 > $ancini) {
-			$cant_espacios = $colst01 / $ancini;
-			$rendondear = ceil($cant_espacios);
-			$altaux = $altini * $rendondear;
-		}
-
-		if ($altaux > $altura) {
-			$altura = $altaux;
-		}
-
-		if ($concolor == 0) {
-			$pdf->SetFillColor(200, 200, 200);
-			$concolor = 1;
-		} else {
-			$pdf->SetFillColor(255, 255, 255);
-			$concolor = 0;
-		}
-
-		$v = $pdf->GetY();
-		if ($v + $altura > 270) {
-			// Agregar nueva página y establecer la posición inicial
-			$pdf->AddPage();
-			$pdf->SetY(20);
-			$altura = $alturaInicial;
-		}
-
-		$pdf->SetX(19);
-		$pdf->Cell(30, $altura, $row1[0], 1, 0, 'C', 1, '', 0);
-
-		// Calcular la cantidad de texto que cabe en la celda actual de la página
-		$availableWidth = 90; // Ancho disponible para la celda de descripción
-		$cellHeight = $altura;
-		$textToFit = $row1[1];
-		$pdf->SetX(49);
-		$pdf->SetFont('Helvetica', '', 10);
-		
-		// Verificar si el texto cabe en la celda actual
-		if ($pdf->GetStringWidth($textToFit) > $availableWidth) {
-			// Paginación manual
-			$textLines = $pdf->MultiCell($availableWidth, $cellHeight, $textToFit, 0, 'L', false, 1);
-			
-			$remainingText = '';
-			$textLinesCount = count($textLines);
-			
-			if ($textLinesCount > 1) {
-				// Obtener el texto restante que no cupo en la primera página
-				$remainingText = $textLines[$textLinesCount - 1];
-				unset($textLines[$textLinesCount - 1]);
-				
-				// Imprimir las líneas de texto en la celda actual de la página
-				foreach ($textLines as $line) {
-					$pdf->SetX(49);
-					$pdf->Cell($availableWidth, $altura, $line, 1, 0, 'L', true);
-					$pdf->Ln();
-				}
-				
-				// Agregar nueva página y establecer la posición inicial
-				$pdf->AddPage();
-				$pdf->SetY(20);
-				$altura = $alturaInicial;
-				
-				$pdf->SetX(49);
-				$pdf->SetFont('Helvetica', '', 10);
-				$pdf->Cell($availableWidth, $altura, $remainingText, 1, 0, 'L', true);
-			} else {
-				// El texto completo no cupo en la primera página, se imprimirá en la siguiente página
-				$pdf->Cell($availableWidth, $altura, $textToFit, 1, 0, 'L', true);
+		$sql1 = "SELECT cod_articulo, nom_articulo, cantidad, valor FROM alm_entrada_servicio_articulos WHERE consecutivo = '$consecutivo' ORDER BY  CONVERT(cod_articulo, INT)";
+		$res1 = mysqli_query($linkbd,$sql1);
+		while($row1 = mysqli_fetch_row($res1)){
+			$altura = 5;
+			$altini = 6;
+			$ancini = 25;
+			$altaux = 0;
+			$colst01 = strlen($row1[1]);
+			if($colst01 > $ancini){
+				$cant_espacios = $colst01/$ancini;
+				$rendondear = ceil($cant_espacios);
+				$altaux = $altini * $rendondear;
 			}
-		} else {
-			// El texto cabe en la celda actual, se imprime normalmente
-			$pdf->Cell($availableWidth, $altura, $textToFit, 1, 0, 'L', true);
+			if($altaux > $altura){
+				$altura=$altaux;
+			}
+			if ($concolor == 0){
+				$pdf->SetFillColor(200,200,200);
+				$concolor=1;
+			}else{
+				$pdf->SetFillColor(255,255,255);
+				$concolor=0;
+			}
+			$v = $pdf->gety();
+			if($v >= 270){ 
+				$pdf->AddPage();
+			}
+			$pdf->SetX(19);
+			$pdf->Cell(30,$altura,$row1[0],1,0,'C',1,'',0);
+			$pdf->MultiCell(90,$altura,$row1[1],1,'L',true,0,'','',true,4,false,true,$altura);
+			$pdf->Cell(20,$altura,$row1[2],1,0,'C',1,'',0);
+			$pdf->Cell(41,$altura, "$".number_format($row1[3],0,',','.').' ',1,1,'R',1,'',0);
 		}
-
-		$pdf->Cell(20, $altura, $row1[2], 1, 0, 'C', 1, '', 0);
-		$pdf->Cell(41, $altura, "$" . number_format($row1[3], 0, ',', '.') . ' ', 1, 1, 'R', 1, '', 0);
-		}
-
 	}
 	$pdf->ln(10);
 	$v = $pdf->gety();
