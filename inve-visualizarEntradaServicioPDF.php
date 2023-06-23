@@ -160,31 +160,63 @@ EOD;
 		$pdf->Cell(41,5,"Valor",1,1,'C',0,'',0);
 		$pdf->SetFont('helvetica','',10);
 		$pdf->SetAutoPageBreak(false); // Deshabilitar el salto automático de página
-
-		$altura_celda = 5;
-		$max_altura = 270; // Altura máxima de la página
+		$pdf->SetY(20); // Establecer la posición inicial del cursor vertical en la página
 
 		$sql1 = "SELECT cod_articulo, nom_articulo, cantidad, valor FROM alm_entrada_servicio_articulos WHERE consecutivo = '$consecutivo' ORDER BY CONVERT(cod_articulo, INT)";
 		$res1 = mysqli_query($linkbd, $sql1);
 		while ($row1 = mysqli_fetch_row($res1)) {
+		$altura = 5;
+		$altini = 6;
+		$ancini = 25;
+		$altaux = 0;
 		$colst01 = strlen($row1[1]);
-		$cant_espacios = ceil($colst01 / 25);
-		$altura = $altura_celda * $cant_espacios;
 
-		// Verificar si se supera la altura máxima de la página
-		if ($pdf->GetY() + $altura > $max_altura) {
-			$pdf->AddPage(); // Agregar nueva página
+		if ($colst01 > $ancini) {
+			$cant_espacios = $colst01 / $ancini;
+			$rendondear = ceil($cant_espacios);
+			$altaux = $altini * $rendondear;
+		}
+
+		if ($altaux > $altura) {
+			$altura = $altaux;
+		}
+
+		if ($concolor == 0) {
+			$pdf->SetFillColor(200, 200, 200);
+			$concolor = 1;
+		} else {
+			$pdf->SetFillColor(255, 255, 255);
+			$concolor = 0;
+		}
+
+		$v = $pdf->GetY();
+		if ($v + $altura > 270) {
+			// Agregar nueva página y establecer la posición inicial
+			$pdf->AddPage();
+			$pdf->SetY(20);
 		}
 
 		$pdf->SetX(19);
 		$pdf->Cell(30, $altura, $row1[0], 1, 0, 'C', 1, '', 0);
 
-		// Escribir el contenido de la celda manualmente
-		$x = $pdf->GetX();
-		$y = $pdf->GetY();
-		$pdf->SetXY($x + 30, $y);
-		$pdf->Write($altura, $row1[1]);
-		$pdf->SetXY($x + 30 + 90, $y);
+		// Calcular la cantidad de texto que cabe en la celda actual de la página
+		$availableWidth = 170; // Ancho disponible para la celda de descripción
+		$cellHeight = $altura;
+		$textToFit = $row1[1];
+		$pdf->SetX(49);
+		$pdf->SetFont('Helvetica', '', 10);
+		$fitText = $pdf->MultiCell($availableWidth, $cellHeight, $textToFit, 0, 'L', false);
+
+		while ($pdf->GetStringWidth($textToFit) > $availableWidth && $cellHeight + $altura <= 270) {
+			// Quitar una palabra al final hasta que el texto se ajuste en el ancho disponible
+			$textToFit = substr($textToFit, 0, strrpos(substr($textToFit, 0, -1), ' '));
+			$cellHeight += $altura;
+		}
+
+		// Mostrar el texto ajustado en la celda
+		$pdf->SetX(49);
+		$pdf->MultiCell($availableWidth, $altura, $textToFit, 1, 'L', true);
+
 		$pdf->Cell(20, $altura, $row1[2], 1, 0, 'C', 1, '', 0);
 		$pdf->Cell(41, $altura, "$" . number_format($row1[3], 0, ',', '.') . ' ', 1, 1, 'R', 1, '', 0);
 		}
