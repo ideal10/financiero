@@ -159,8 +159,8 @@ EOD;
 		$pdf->Cell(20,5,"Cantidad",1,0,'C',0,'',0);
 		$pdf->Cell(41,5,"Valor",1,1,'C',0,'',0);
 		$pdf->SetFont('helvetica','',10);
-		// Desactivar el salto automático de página
-		$pdf->SetAutoPageBreak(false);
+		$pdf->SetAutoPageBreak(true, 20); // Habilitar el salto automático de página con un margen de 20 mm
+		$pdf->SetY(20); // Establecer la posición inicial del cursor vertical en la página
 
 		$sql1 = "SELECT cod_articulo, nom_articulo, cantidad, valor FROM alm_entrada_servicio_articulos WHERE consecutivo = '$consecutivo' ORDER BY CONVERT(cod_articulo, INT)";
 		$res1 = mysqli_query($linkbd, $sql1);
