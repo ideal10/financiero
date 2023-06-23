@@ -200,7 +200,7 @@ EOD;
 			$pdf->SetX(19);
 
 			// Crear una fila de tabla con las celdas
-			$pdf->SetFont('Arial', '', 10);
+			$pdf->SetFont('helvetica', '', 10);
 			$pdf->SetFillColor(200, 200, 200);
 			$pdf->SetTextColor(0);
 			$pdf->SetDrawColor(0);
