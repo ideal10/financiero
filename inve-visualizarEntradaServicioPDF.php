@@ -168,11 +168,8 @@ EOD;
 
 		$alturaMinima = 5;
 
-		// Definir ancho de columnas
+		// Definir anchos de columnas
 		$columnWidths = array(30, 90, 20, 41);
-
-		// Establecer relación entre ancho y altura de celda
-		$pdf->SetCellHeightRatio(1);
 
 		while ($row1 = mysqli_fetch_row($res1)) {
 			$altini = 6;
@@ -200,8 +197,7 @@ EOD;
 				$v = $pdf->getY();
 			}
 
-			// Definir anchos de columnas
-			$pdf->SetWidths($columnWidths);
+			$pdf->SetX(19);
 
 			// Crear una fila de tabla con las celdas
 			$pdf->SetFont('helvetica', '', 10);
@@ -210,9 +206,12 @@ EOD;
 			$pdf->SetDrawColor(0);
 			$pdf->SetLineWidth(0.2);
 
-			$rowData = array($row1[0], $row1[1], $row1[2], "$" . number_format($row1[3], 0, ',', '.'));
+			// Imprimir contenido de la fila
+			for ($i = 0; $i < count($columnWidths); $i++) {
+				$pdf->Cell($columnWidths[$i], $altura, $row1[$i], 1, 0, 'C', true);
+			}
 
-			$pdf->Row($rowData, $altura);
+			$pdf->Ln();
 
 			// Ajustar posición vertical
 			$pdf->SetY($v + $altura);
