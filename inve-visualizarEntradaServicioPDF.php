@@ -190,7 +190,7 @@ EOD;
 		}
 
 		$v = $pdf->GetY();
-		if ($v >= 270) {
+		if ($v + $altura > 270) {
 			// Agregar nueva página y establecer la posición inicial
 			$pdf->AddPage();
 			$pdf->SetY(20);
@@ -198,11 +198,21 @@ EOD;
 
 		$pdf->SetX(19);
 		$pdf->Cell(30, $altura, $row1[0], 1, 0, 'C', 1, '', 0);
-		$pdf->MultiCell(90, $altura, $row1[1], 1, 'L', true, 0, '', '', true, 4, false, true, $altura);
+		$pdf->Cell(90, $altura, '', 1, 0, 'L', true); // Celda vacía para ocupar el espacio
+		$pdf->SetX(120); // Mover el cursor horizontal a la posición deseada
 		$pdf->Cell(20, $altura, $row1[2], 1, 0, 'C', 1, '', 0);
 		$pdf->Cell(41, $altura, "$" . number_format($row1[3], 0, ',', '.') . ' ', 1, 1, 'R', 1, '', 0);
-		}
 
+		// Continuar escribiendo el contenido de la celda en la siguiente página si es necesario
+		while ($pdf->CheckPageBreak($altura)) {
+			$pdf->AddPage();
+			$pdf->SetY(20);
+			$pdf->SetX(19);
+			$pdf->Cell(30, $altura, '', 0, 0, 'C', 0); // Celda vacía para mantener el aspecto de la fila
+			$pdf->Cell(90, $altura, $row1[1], 1, 0, 'L', true);
+			$pdf->SetX(120);
+			$pdf->Cell(20, $altura, '', 0, 0, 'C', 0); // Celda vacía para
+		}
 	}
 	$pdf->ln(10);
 	$v = $pdf->gety();
