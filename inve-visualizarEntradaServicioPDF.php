@@ -159,60 +159,36 @@ EOD;
 		$pdf->Cell(20,5,"Cantidad",1,0,'C',0,'',0);
 		$pdf->Cell(41,5,"Valor",1,1,'C',0,'',0);
 		$pdf->SetFont('helvetica','',10);
-		$pdf->SetAutoPageBreak(true, 20); // Habilitar el salto automático de página con un margen de 20 mm
-		$pdf->SetY(20); // Establecer la posición inicial del cursor vertical en la página
+		$pdf->SetAutoPageBreak(false); // Deshabilitar el salto automático de página
+
+		$altura_celda = 5;
+		$max_altura = 270; // Altura máxima de la página
 
 		$sql1 = "SELECT cod_articulo, nom_articulo, cantidad, valor FROM alm_entrada_servicio_articulos WHERE consecutivo = '$consecutivo' ORDER BY CONVERT(cod_articulo, INT)";
 		$res1 = mysqli_query($linkbd, $sql1);
 		while ($row1 = mysqli_fetch_row($res1)) {
-		$altura = 5;
-		$altini = 6;
-		$ancini = 25;
-		$altaux = 0;
 		$colst01 = strlen($row1[1]);
+		$cant_espacios = ceil($colst01 / 25);
+		$altura = $altura_celda * $cant_espacios;
 
-		if ($colst01 > $ancini) {
-			$cant_espacios = $colst01 / $ancini;
-			$rendondear = ceil($cant_espacios);
-			$altaux = $altini * $rendondear;
-		}
-
-		if ($altaux > $altura) {
-			$altura = $altaux;
-		}
-
-		if ($concolor == 0) {
-			$pdf->SetFillColor(200, 200, 200);
-			$concolor = 1;
-		} else {
-			$pdf->SetFillColor(255, 255, 255);
-			$concolor = 0;
-		}
-
-		$v = $pdf->GetY();
-		if ($v + $altura > 270) {
-			// Agregar nueva página y establecer la posición inicial
-			$pdf->AddPage();
-			$pdf->SetY(20);
+		// Verificar si se supera la altura máxima de la página
+		if ($pdf->GetY() + $altura > $max_altura) {
+			$pdf->AddPage(); // Agregar nueva página
 		}
 
 		$pdf->SetX(19);
 		$pdf->Cell(30, $altura, $row1[0], 1, 0, 'C', 1, '', 0);
-		$pdf->Cell(90, $altura, '', 1, 0, 'L', true); // Celda vacía para ocupar el espacio
-		$pdf->SetX(120); // Mover el cursor horizontal a la posición deseada
+
+		// Escribir el contenido de la celda manualmente
+		$x = $pdf->GetX();
+		$y = $pdf->GetY();
+		$pdf->SetXY($x + 30, $y);
+		$pdf->Write($altura, $row1[1]);
+		$pdf->SetXY($x + 30 + 90, $y);
 		$pdf->Cell(20, $altura, $row1[2], 1, 0, 'C', 1, '', 0);
 		$pdf->Cell(41, $altura, "$" . number_format($row1[3], 0, ',', '.') . ' ', 1, 1, 'R', 1, '', 0);
-
-		// Continuar escribiendo el contenido de la celda en la siguiente página si es necesario
-		while ($pdf->CheckPageBreak($altura)) {
-			$pdf->AddPage();
-			$pdf->SetY(20);
-			$pdf->SetX(19);
-			$pdf->Cell(30, $altura, '', 0, 0, 'C', 0); // Celda vacía para mantener el aspecto de la fila
-			$pdf->Cell(90, $altura, $row1[1], 1, 0, 'L', true);
-			$pdf->SetX(120);
-			$pdf->Cell(20, $altura, '', 0, 0, 'C', 0); // Celda vacía para
 		}
+
 	}
 	$pdf->ln(10);
 	$v = $pdf->gety();
