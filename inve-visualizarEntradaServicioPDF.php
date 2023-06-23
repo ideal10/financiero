@@ -172,7 +172,7 @@ EOD;
 		$columnWidths = array(30, 90, 20, 41);
 
 		// Establecer relación entre ancho y altura de celda
-		$pdf->SetCellHeightRatio(1.5);
+		$pdf->SetCellHeightRatio(1);
 
 		while ($row1 = mysqli_fetch_row($res1)) {
 			$altini = 6;
@@ -200,7 +200,8 @@ EOD;
 				$v = $pdf->getY();
 			}
 
-			$pdf->SetX(19);
+			// Definir anchos de columnas
+			$pdf->SetWidths($columnWidths);
 
 			// Crear una fila de tabla con las celdas
 			$pdf->SetFont('helvetica', '', 10);
@@ -209,17 +210,9 @@ EOD;
 			$pdf->SetDrawColor(0);
 			$pdf->SetLineWidth(0.2);
 
-			// Guardar posición actual
-			$x = $pdf->GetX();
-			$y = $pdf->GetY();
+			$rowData = array($row1[0], $row1[1], $row1[2], "$" . number_format($row1[3], 0, ',', '.'));
 
-			// Imprimir contenido de la fila
-			for ($i = 0; $i < count($columnWidths); $i++) {
-				$pdf->MultiCell($columnWidths[$i], $altura, $row1[$i], 1, 'C', true);
-				$pdf->SetXY($x + array_sum(array_slice($columnWidths, 0, $i + 1)), $y); // Restaurar posición para la siguiente celda
-			}
-
-			$pdf->Ln();
+			$pdf->Row($rowData, $altura);
 
 			// Ajustar posición vertical
 			$pdf->SetY($v + $altura);
@@ -227,6 +220,7 @@ EOD;
 
 		// Cerrar tabla
 		$pdf->Ln();
+
 
 	}
 	$pdf->ln(10);
