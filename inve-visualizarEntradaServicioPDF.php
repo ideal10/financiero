@@ -161,36 +161,36 @@ EOD;
 		$pdf->SetFont('helvetica','',10);
 		$sql1 = "SELECT cod_articulo, nom_articulo, cantidad, valor FROM alm_entrada_servicio_articulos WHERE consecutivo = '$consecutivo' ORDER BY  CONVERT(cod_articulo, INT)";
 		$res1 = mysqli_query($linkbd,$sql1);
+		$alturaMinima = 5;
 		while($row1 = mysqli_fetch_row($res1)){
-			$altura = 5;
 			$altini = 6;
 			$ancini = 25;
-			$altaux = 0;
+			$altura = $alturaMinima;
 			$colst01 = strlen($row1[1]);
 			if($colst01 > $ancini){
-				$cant_espacios = $colst01/$ancini;
+				$cant_espacios = $colst01 / $ancini;
 				$rendondear = ceil($cant_espacios);
-				$altaux = $altini * $rendondear;
+				$altura = $altini * $rendondear;
 			}
-			if($altaux > $altura){
-				$altura=$altaux;
+			if($altura < $alturaMinima){
+				$altura = $alturaMinima;
 			}
 			if ($concolor == 0){
 				$pdf->SetFillColor(200,200,200);
-				$concolor=1;
+				$concolor = 1;
 			}else{
 				$pdf->SetFillColor(255,255,255);
-				$concolor=0;
+				$concolor = 0;
 			}
-			$v = $pdf->gety();
+			$v = $pdf->getY();
 			if($v >= 270){ 
 				$pdf->AddPage();
 			}
 			$pdf->SetX(19);
-			$pdf->Cell(30,$altura,$row1[0],1,0,'C',1,'',0);
-			$pdf->MultiCell(90,$altura,$row1[1],1,'L',true,0,'','',true,4,false,true,$altura);
-			$pdf->Cell(20,$altura,$row1[2],1,0,'C',1,'',0);
-			$pdf->Cell(41,$altura, "$".number_format($row1[3],0,',','.').' ',1,1,'R',1,'',0);
+			$pdf->Cell(30, $altura, $row1[0], 1, 0, 'C', 1, '', 0);
+			$pdf->MultiCell(90, $altura, $row1[1], 1, 'L', true, 0, '', '', true, 4, false, true, $altura);
+			$pdf->Cell(20, $altura, $row1[2], 1, 0, 'C', 1, '', 0);
+			$pdf->Cell(41, $altura, "$".number_format($row1[3], 0, ',', '.') . ' ', 1, 1, 'R', 1, '', 0);
 		}
 	}
 	$pdf->ln(10);
