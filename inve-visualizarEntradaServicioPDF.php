@@ -157,7 +157,7 @@ EOD;
 		$pdf->Cell(30,5,"Código",1,0,'C',0,'',0);
 		$pdf->Cell(90,5,"Nombre",1,0,'C',0,'',0);
 		$pdf->Cell(20,5,"Cantidad",1,0,'C',0,'',0);
-		$pdf->Cell(41,5,"Valort",1,1,'C',0,'',0);
+		$pdf->Cell(41,5,"Valor",1,1,'C',0,'',0);
 		$pdf->SetFont('helvetica','',10);
 
 		// Habilitar el salto automático de página con un margen inferior de 10 mm
@@ -170,6 +170,9 @@ EOD;
 
 		// Definir ancho de columnas
 		$columnWidths = array(30, 90, 20, 41);
+
+		// Establecer relación entre ancho y altura de celda
+		$pdf->SetCellHeightRatio(1.5);
 
 		while ($row1 = mysqli_fetch_row($res1)) {
 			$altini = 6;
@@ -206,8 +209,14 @@ EOD;
 			$pdf->SetDrawColor(0);
 			$pdf->SetLineWidth(0.2);
 
+			// Guardar posición actual
+			$x = $pdf->GetX();
+			$y = $pdf->GetY();
+
+			// Imprimir contenido de la fila
 			for ($i = 0; $i < count($columnWidths); $i++) {
-				$pdf->Cell($columnWidths[$i], $altura, $row1[$i], 1, 0, 'C', true);
+				$pdf->MultiCell($columnWidths[$i], $altura, $row1[$i], 1, 'C', true);
+				$pdf->SetXY($x + array_sum(array_slice($columnWidths, 0, $i + 1)), $y); // Restaurar posición para la siguiente celda
 			}
 
 			$pdf->Ln();
