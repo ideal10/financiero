@@ -172,9 +172,9 @@ EOD;
 		$columnWidths = array(30, 90, 20, 41);
 
 		while ($row1 = mysqli_fetch_row($res1)) {
+			$altura = $alturaMinima;
 			$altini = 6;
 			$ancini = 25;
-			$altura = $alturaMinima;
 			$colst01 = strlen($row1[1]);
 
 			if ($colst01 > $ancini) {
@@ -197,8 +197,6 @@ EOD;
 				$v = $pdf->getY();
 			}
 
-			$pdf->SetX(19);
-
 			// Crear una fila de tabla con las celdas
 			$pdf->SetFont('helvetica', '', 10);
 			$pdf->SetFillColor(200, 200, 200);
@@ -206,9 +204,19 @@ EOD;
 			$pdf->SetDrawColor(0);
 			$pdf->SetLineWidth(0.2);
 
+			$pdf->SetX(19);
+
 			// Imprimir contenido de la fila
 			for ($i = 0; $i < count($columnWidths); $i++) {
-				$pdf->Cell($columnWidths[$i], $altura, $row1[$i], 1, 0, 'C', true);
+				$cellContent = $row1[$i];
+				$cellWidth = $columnWidths[$i];
+
+				// Verificar si el contenido de la celda necesita ocupar varias líneas
+				$numLines = ceil($pdf->GetStringWidth($cellContent) / $cellWidth);
+				$cellHeight = $altura * $numLines;
+
+				// Agregar la celda a la tabla
+				$pdf->MultiCell($cellWidth, $cellHeight, $cellContent, 1, 'C', true);
 			}
 
 			$pdf->Ln();
