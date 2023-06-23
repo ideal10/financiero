@@ -168,6 +168,9 @@ EOD;
 
 		$alturaMinima = 5;
 
+		// Definir ancho de columnas
+		$columnWidths = array(30, 90, 20, 41);
+
 		while ($row1 = mysqli_fetch_row($res1)) {
 			$altini = 6;
 			$ancini = 25;
@@ -188,25 +191,33 @@ EOD;
 			$anchoTexto = $pdf->GetStringWidth($row1[1]);
 			$altura = max($altura, ceil($anchoTexto / 90) * $altini);
 
-			if ($concolor == 0) {
-				$pdf->SetFillColor(200, 200, 200);
-				$concolor = 1;
-			} else {
-				$pdf->SetFillColor(255, 255, 255);
-				$concolor = 0;
-			}
-
 			$v = $pdf->getY();
-			if ($v >= 270) {
+			if ($v + $altura > 270) {
 				$pdf->AddPage();
+				$v = $pdf->getY();
 			}
 
 			$pdf->SetX(19);
-			$pdf->Cell(30, $altura, $row1[0], 1, 0, 'C', 1, '', 0);
-			$pdf->MultiCell(90, $altura, $row1[1], 1, 'L', true, 0, '', '', true, 4, false, true, $altura);
-			$pdf->Cell(20, $altura, $row1[2], 1, 0, 'C', 1, '', 0);
-			$pdf->Cell(41, $altura, "$" . number_format($row1[3], 0, ',', '.') . ' ', 1, 1, 'R', 1, '', 0);
+
+			// Crear una fila de tabla con las celdas
+			$pdf->SetFont('Arial', '', 10);
+			$pdf->SetFillColor(200, 200, 200);
+			$pdf->SetTextColor(0);
+			$pdf->SetDrawColor(0);
+			$pdf->SetLineWidth(0.2);
+
+			for ($i = 0; $i < count($columnWidths); $i++) {
+				$pdf->Cell($columnWidths[$i], $altura, $row1[$i], 1, 0, 'C', true);
+			}
+
+			$pdf->Ln();
+
+			// Ajustar posición vertical
+			$pdf->SetY($v + $altura);
 		}
+
+		// Cerrar tabla
+		$pdf->Ln();
 
 	}
 	$pdf->ln(10);
