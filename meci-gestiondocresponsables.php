@@ -6,7 +6,6 @@
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -26,14 +25,14 @@
 		<script> 
 			function ponprefijo(pref,opc)
 			{ 
-				parent.document.form2.responsable.value =pref ;
+				parent.document.form2.responsable.value = pref ;
 				parent.document.form2.nresponsable.value =opc ;
 				parent.despliegamodal2("hidden");
 			} 
         </script> 
 	</head>
 	<body>
-		<form action="" method="post" enctype="multipart/form-data" name="form1">
+		<form method="post" name="form2">
 			<?php  if($_POST['oculto']==""){$_POST['numpos']=0;$_POST['numres']=10;$_POST['nummul']=0;}?>
 			<table  class="inicio ancho" align="center" >
 				<tr>
@@ -48,7 +47,7 @@
 						<input type="text" name="documento" id="documento" value="<?php echo $_POST['documento'];?>">
 					</td>
 					<td>
-						<em class="botonflecha" type="submit" name="Submit" >Buscar</em>
+						<em class="botonflecha" name="bboton" onClick="limbusquedas();" >Buscar</em>
 					</td>
 				</tr>                       
 			</table> 
