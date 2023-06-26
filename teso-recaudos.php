@@ -534,7 +534,6 @@
 					$bloq=bloqueos($_SESSION['cedulausu'],$fechaf);	
 					if($bloq>=1)
 					{
-						echo "hola amigos";
 						//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
 						//***busca el consecutivo del comprobante contable
 						$consec=0;

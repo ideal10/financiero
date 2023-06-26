@@ -183,7 +183,7 @@
 			<tr>
 				<td colspan="3" class="cinta">
 					<a href="teso-sinidentificar.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a> 
-					<a class="mgbt" onClick="guardar();"><img src="imagenes/guarda.png" title="Guardar"/></a>
+					<a class="mgbt" "><img src="imagenes/guardad.png" title="Guardar"/></a>
 					<a href="teso-buscasinidentificar.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a> 
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a> 
@@ -239,7 +239,7 @@
 									$_POST['cc']=$row[8];
 									$_POST['dcoding'][$cont]=$row[14];
 									$_POST['cb']=$row[5];
-									$_POST['dncoding'][$cont]=buscaingreso($row[15]);
+									$_POST['dncoding'][$cont]=buscaingresoPorIdentificar($row[15]);
 									$_POST['tercero']=$row[7];
 									$_POST['ntercero']=buscatercero($row[7]);
 									$_POST['concepto']=$row[6];
@@ -259,16 +259,20 @@
 								$sqlr="SELECT estado FROM `tesosinidentificar` WHERE id_recaudo=$_GET[idrecaudo]";
 								$res=mysqli_query($linkbd,$sqlr);
 								$row =mysqli_fetch_row($res);
-								if($row[0]!="R")
+								if($row[0]=="S" || $row[0]=="P")
 								{
 									$_POST['estado']="ACTIVO";
 									$_POST['tipomovimiento']=201;
 									$_POST['estadoc']="#0CD02A";
 								}
-								else
+								elseif($row[0]=="R")
 								{
 									$_POST['tipomovimiento']=401;
 									$_POST['estado']="REVERSADO";
+									$_POST['estadoc']="#FF0000";
+								}else{
+									$_POST['tipomovimiento']=201;
+									$_POST['estado']="ANULADO";
 									$_POST['estadoc']="#FF0000";
 								}
 							}
@@ -326,7 +330,7 @@
 							//******** busca ingreso *****
 							if($_POST['bin']=='1')
 							{
-								$nresul=buscaingreso($_POST['codingreso']);
+								$nresul=buscaingresoPorIdentificar($_POST['codingreso']);
 								if($nresul!='')
 								{
 									$_POST['ningreso']=$nresul;
@@ -398,7 +402,7 @@
 										</tr>
 										<tr>
 												<td class='tamano01'>Cuenta :</td>
-												<td><input type='text' name='cb' id='cb' value='<?php echo $_POST['cb'];?>' style='width:100%;' onDblClick="despliegamodal2('visible','1');" title='Doble Click: Listado Cuentas Bancarias'/></td>
+												<td><input type='text' name='cb' id='cb' value='<?php echo $_POST['cb'];?>' style='width:100%;' title='Doble Click: Listado Cuentas Bancarias' readonly/></td>
 												<td colspan='5'><input type='text' id='nbanco' name='nbanco' style='width:100%;' value='<?php echo $_POST['nbanco'];?>' readonly></td>
 													<input type='hidden' name='banco' id='banco' value='<?php echo $_POST['banco'];?>'/>
 												<input type="hidden" id="ter" name="ter" value="<?php echo $_POST['ter']?>" >
@@ -507,7 +511,7 @@
 								 //*** ingreso
 							if($_POST['bin']=='1')
 							{
-								$nresul=buscaingreso($_POST['codingreso']);
+								$nresul=buscaingresoPorIdentificar($_POST['codingreso']);
 								if($nresul!='')
 								{
 									$_POST['ningreso']=$nresul;
@@ -575,7 +579,7 @@
 									while ($row =mysqli_fetch_row($res)) 
 									{
 										$_POST['dcoding'][] = $row[0];
-										$_POST['dncoding'][] = buscaingreso($row[0]);
+										$_POST['dncoding'][] = buscaingresoPorIdentificar($row[0]);
 										$_POST['dvalores'][] = $row[1];
 									}
 									for ($x=0;$x<count($_POST['dcoding']);$x++)
