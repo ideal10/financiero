@@ -46,7 +46,7 @@ use Illuminate\Support\Arr;
          
         $listadoNovedades = array();
 
-        $sqlNovedades = "SELECT codigo_observacion, descripcion, afecta_facturacion FROM srv_tipo_observacion WHERE estado = 'S'";
+        $sqlNovedades = "SELECT codigo_observacion, descripcion, afecta_facturacion FROM srv_tipo_observacion WHERE estado = 'S' ORDER BY codigo_observacion ASC";
         $resNovedades = mysqli_query($linkbd, $sqlNovedades);
         while ($rowNovedades = mysqli_fetch_row($resNovedades)) {
             
@@ -114,13 +114,20 @@ use Illuminate\Support\Arr;
 
     if ($action == 'guardar')
     {
+        $corte = $_POST['corte'];
+
         for ($i=0; $i < count($_POST['clientes']); $i++) { 
 
-            $sqlVal01 = "UPDATE srv_asigna_novedades SET estado = 'N' WHERE id_cliente = '".$_POST['clientes'][$i]."' AND corte = '$_POST[corte]'";
+            $clienteId = $_POST['clientes'][$i];
+            $codigoNovedad = $_POST['codigoNovedad'][$i];
+
+            $sqlVal01 = "DELETE FROM srv_asigna_novedades WHERE id_cliente = $clienteId AND corte = $corte";
             mysqli_query($linkbd, $sqlVal01);
 
-            $sqlNovedades = "INSERT INTO srv_asigna_novedades (corte, id_cliente, codigo_observacion, estado) VALUES ('$_POST[corte]', '".$_POST['clientes'][$i]."', '".$_POST['codigoNovedad'][$i]."', 'S')"; 
+            $sqlNovedades = "INSERT INTO srv_asigna_novedades (corte, id_cliente, codigo_observacion, estado) VALUES ($corte, $clienteId, $codigoNovedad, 'S')"; 
             mysqli_query($linkbd, $sqlNovedades);
+
+            
         }
 
         $out['insertaBien'] = true;

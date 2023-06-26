@@ -306,6 +306,7 @@
 									<td>Nombre Servicio</td>
 									<td style="width:10%">Cobro Cargo Fio</td>
 									<td style="width:10%">Cobro Consumo</td>
+									<td style="width:10%">Cambia consumo</td>
 									<td style="width:10%">Consumo</td>
 								</tr>
 					<?php
@@ -323,6 +324,7 @@
 									echo"
 										<input type='hidden' name='cargoFijo[]' value='".$_POST['cargoFijo'][$x]."'>
 										<input type='hidden' name='consumo[]' value='".$_POST['consumo'][$x]."'>
+										<input type='hidden' name='cambiaConsumo[]' value='".$_POST['cambiaConsumo'][$x]."'>
 										<input type='hidden' name='id_servicio[]' value='".$_POST['id_servicio'][$x]."'>
 										";
 
@@ -331,6 +333,9 @@
 			
 									if($_POST['consumo'][$x] == 'S'){$_POST["cscheck$x"] = 'checked';}
 									else {$_POST["cscheck$x"] = '';}
+
+									if($_POST['cambiaConsumo'][$x] == 'S'){$_POST["cambiacs$x"] = 'checked';}
+									else {$_POST["cambiacs$x"] = '';}
 					?>
 									<tr class='<?php echo $iter ?>' style='text-transform:uppercase; text-align:center;'>
 										<td><?php echo $rowServicios['id'] ?></td>
@@ -348,6 +353,13 @@
 											<td>
 												<div class='rcheck2' style='align-items: center;  display: flex; justify-content: center; !important'>
 													<input type='checkbox' id='cscheck$x' name='cscheck$x' value='".$_POST["cscheck$x"]."' ".$_POST["cscheck$x"]." onClick=\"cambiocheck2('consumo','$x');\">
+													<label for='cscheck$x'></label>
+												<div>
+											</td>
+
+											<td>
+												<div class='rcheck2' style='align-items: center;  display: flex; justify-content: center; !important'>
+													<input type='checkbox' id='cambiacs$x' name='cambiacs$x' value='".$_POST["cambiacs$x"]."' ".$_POST["cambiacs$x"]." onClick=\"cambiocheck2('cambiacs','$x');\">
 													<label for='cscheck$x'></label>
 												<div>
 											</td>
@@ -411,11 +423,17 @@
 								$consumo = 'N';
 							} else {
 								$consumo = 'S';
-							}							
+							}
+							
+							if (@$_POST['cambiaConsumo'][$x] != 'S') {
+								$cambiaConsumo = 'N';
+							} else {
+								$cambiaConsumo = 'S';
+							}
 
 							$consumoLectura = $_POST['consumoLectura'][$x];
 							
-							$sqlObservacionDet = "INSERT INTO srv_observacion_det (id, codigo_observacion, id_servicio, cargo_fijo, consumo, lectura_consumo, estado) VALUES ($idDet, '$codigo_observacion', '$id_servicio', '$cargo_fijo', '$consumo', '$consumoLectura', 'S')";
+							$sqlObservacionDet = "INSERT INTO srv_observacion_det (id, codigo_observacion, id_servicio, cargo_fijo, consumo, lectura_consumo, estado) VALUES ($idDet, '$codigo_observacion', '$id_servicio', '$cargo_fijo', '$consumo', '$cambiaConsumo', '$consumoLectura', 'S')";
 							mysqli_query($linkbd, $sqlObservacionDet);
 						} 
 					}
