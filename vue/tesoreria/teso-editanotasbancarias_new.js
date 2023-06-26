@@ -184,7 +184,7 @@ var app = new Vue({
 		},
 		agregarListaNotas: function(){
 			if((this.centroCosto != '') && (this.concepto != '') && (this.docBanco != '') && (this.cuentaBancaria != '')  && (this.nomBanco != '') && (this.cuentaBancariaH != '') && (this.numBanco != '') && (this.gastoBancario != '') && (this.valorNota != '')){
-				let varAux = [this.centroCosto, this.concepto, this.docBanco, this.cuentaBancaria, this.nomBanco, this.cuentaBancariaH, this.numBanco, this.gastoBancario, this.valorNota, this.cuentaContable,'N','S','201'];
+				let varAux = [this.centroCosto, '', this.docBanco, this.cuentaBancaria, this.nomBanco, this.cuentaBancariaH, this.numBanco, this.gastoBancario, this.valorNota, this.cuentaContable,'N','S','201'];
 				this.valorListaNotas = parseFloat(this.valorListaNotas) + parseFloat(this.valorNota);
 				this.selectListaNotas.push(varAux);
 				this.gastoBancario = this.valorNota = '';
