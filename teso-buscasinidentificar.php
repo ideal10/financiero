@@ -130,7 +130,7 @@
 	</table>
 	<form name="form2" method="post" action="teso-buscasinidentificar.php">
 		<div class="loading" id="divcarga"><span>Cargando...</span></div>
-
+		<input type="hidden" name="oculto" id="oculto"  value = '1'  >
 		<?php
 			if($_GET['numpag']!="")
 			{

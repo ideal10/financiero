@@ -20,8 +20,11 @@
 		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
-        <link href="css/css3.css" rel="stylesheet" type="text/css" />
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
         <script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="css/calendario.js"></script>
@@ -41,12 +44,35 @@
 		</script>
         <script type="text/javascript" src="css/calendario.js"></script>
 		<script>
-			function eliminar(idr){
-				if (confirm("Esta Seguro de Anular el Recibo de Caja No "+idr)){
-					document.form2.oculto.value=2;
-					document.form2.var1.value=idr;
-					document.form2.submit();
-				}
+			function eliminar(idr, fechaAnular){
+				Swal.fire({
+					icon: 'question',
+					title: '¿Seguro que quiere anular el ingreso interno?',
+					showDenyButton: true,
+					confirmButtonText: 'Anular',
+					confirmButtonColor: '#01CC42',
+					denyButtonText: 'Cancelar',
+					denyButtonColor: '#FF121A',
+				}).then(
+					(result) => {
+						if (result.isConfirmed){
+							document.form2.oculto.value=2;
+							document.form2.var1.value=idr;
+							document.form2.var2.value = fechaAnular;
+							document.form2.submit();
+						}
+						else if (result.isDenied){
+							Swal.fire({
+								icon: 'info',
+								title: 'No se anulo el ingreso',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
+						}
+					}
+				)
+				
 			}
 			function buscarbotonfiltro()
             {
@@ -155,38 +181,56 @@
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
 			<input name="oculto" id="oculto" type="hidden" value="1">
 			<input name="var1" type="hidden" value=<?php echo $_POST['var1'];?>>
+			<input name="var2" type="hidden" value=<?php echo $_POST['var2'];?>>
 
 			<div class="subpantallap" style="height:68.5%; width:99.6%; " id="divdet">
 				<?php
 					$oculto=$_POST['oculto'];
 					
-					if($_POST['oculto']==2)
+					if($_POST['oculto']==2 && $_POST['var1'] != '')
 					{
-						$sqlr="select * from tesosinreciboscaja where id_recibos=$_POST[var1]";
-						$resp = mysqli_query($linkbd,$sqlr);
-						$row=mysqli_fetch_row($resp);
-						//********Comprobante contable en 000000000000
-						$sqlr="update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='25' and numerotipo=$row[0]";
-						mysqli_query($linkbd,$sqlr);
-						$sqlr="update comprobante_det set vald0,valcr,ebitoedito=0 where id_comp='25 $row[0]'";
-						mysqli_query($linkbd,$sqlr);
-						if($row[10]=='3'){
-							$sqlr="update tesosinrecaudos set estado='S' where id_recaudo=$row[4]";
+						$bloq=bloqueos($_SESSION['cedulausu'],$_POST['var2']);
+						if($bloq>=1)
+						{
+							$sqlr="select * from tesosinreciboscaja where id_recibos=$_POST[var1]";
+							$resp = mysqli_query($linkbd,$sqlr);
+							$row=mysqli_fetch_row($resp);
+							//********Comprobante contable en 000000000000
+							$sqlr="update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='25' and numerotipo=$row[0]";
 							mysqli_query($linkbd,$sqlr);
-						} 
-						//******** RECIBO DE CAJA ANULAR 'N'	 
-						$sqlr="update tesosinreciboscaja set estado='N' where id_recibos=$row[0]";
-						mysqli_query($linkbd,$sqlr);
-						$sqlr="update pptocomprobante_cab set estado='0' where  tipo_comp='18' and numerotipo=$row[0]";
-						mysqli_query($linkbd,$sqlr);
-						$sqlr="select * from pptosinrecibocajappto where idrecibo=$row[0]";
-						$resp=mysqli_query($linkbd,$sqlr);
-						while($r=mysqli_fetch_row($resp)){
-							$sqlr="update pptocuentaspptoinicial set ingresos=ingresos-$r[3] where cuenta='$r[1]'";
+							$sqlr="update comprobante_det set vald0,valcr,ebitoedito=0 where id_comp='25 $row[0]'";
 							mysqli_query($linkbd,$sqlr);
-						}	
-						$sqlr="delete from pptosinrecibocajappto where idrecibo=$row[0]";
-						$resp=mysqli_query($linkbd,$sqlr); 
+							if($row[10]=='3'){
+								$sqlr="update tesosinrecaudos set estado='S' where id_recaudo=$row[4]";
+								mysqli_query($linkbd,$sqlr);
+							} 
+							//******** RECIBO DE CAJA ANULAR 'N'	 
+							$sqlr="update tesosinreciboscaja set estado='N' where id_recibos=$row[0]";
+							mysqli_query($linkbd,$sqlr);
+							$sqlr="update pptocomprobante_cab set estado='0' where  tipo_comp='18' and numerotipo=$row[0]";
+							mysqli_query($linkbd,$sqlr);
+							/* $sqlr="select * from pptosinrecibocajappto where idrecibo=$row[0]";
+							$resp=mysqli_query($linkbd,$sqlr);
+							while($r=mysqli_fetch_row($resp)){
+								$sqlr="update pptocuentaspptoinicial set ingresos=ingresos-$r[3] where cuenta='$r[1]'";
+								mysqli_query($linkbd,$sqlr);
+							}	 */
+							$sqlr="delete from pptosinrecibocajappto where idrecibo=$row[0]";
+							$resp=mysqli_query($linkbd,$sqlr);
+						}else{
+							echo "<script>
+								Swal.fire({
+									icon: 'warning',
+									title: 'No tiene permisos para anular este documento.',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 3000
+								});
+							</script>";
+						}
+						echo "<script>document.form2.oculto.value = ''</script>";
+						echo "<script>document.form2.var1.value = ''</script>";
+						echo "<script>document.form2.var2.value = ''</script>";
 					}
 				?>
 				
@@ -256,7 +300,7 @@
 					$con=1;
 					echo "<table class='inicio' align='center' >
 						<tr>
-							<td colspan='9' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='8' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 									<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
@@ -269,7 +313,7 @@
 							</td>
 						</tr>
 						<tr>
-							<td colspan='9' id='RecEnc'>Recibos de caja encontrados: $ntr2</td>
+							<td colspan='8' id='RecEnc'>Recibos de caja encontrados: $ntr2</td>
 						</tr>
 						<tr>
 							<td width='150' class='titulos2'>No Recibo</td>
@@ -281,7 +325,6 @@
 							<td class='titulos2'>Tipo</td>
 							<td class='titulos2'>ESTADO</td>
 							<td class='titulos2' width='5%'><center>Anular</td>
-							<td class='titulos2' width='5%'><center>Ver</td>
 						</tr>";	
 						$iter='saludo1a';
 						$iter2='saludo2';
@@ -367,7 +410,7 @@
 								}
 
 								echo"<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-							onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
+							onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo' >
 									<td>$row[0]</td>
 									<td>$rowt[6]</td>
 									<td>$row[2]</td>
@@ -378,15 +421,10 @@
 									<td style='text-align:center;'><img $imgsem style='width:18px'></td>";
 									if ($row[9]=='S')
 										echo "<td style='text-align:center;'>
-											<a href='#' onClick=eliminar($row[0])><img src='imagenes/anular.png'></a>
+											<a href='#' onclick=\"eliminar('".$row[0]."', '".$row[2]."')\"><img src='imagenes/anular.png'></a>
 										</td>";
 									if ($row[9]=='N')
-										echo "<td></td>";
-									echo"<td style='text-align:center;'>
-										<a onClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='cursor:pointer;'>
-											<img src='imagenes/lupa02.png' style='width:18px' title='Ver'>
-										</a>
-									</td>
+										echo "<td></td>
 								</tr>";
 								$con+=1;
 								$aux=$iter;

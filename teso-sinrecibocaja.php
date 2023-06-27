@@ -521,17 +521,17 @@
 		 {		 
 		 echo "<tr>
 		 		<td style='width:10%' class='saludo1'>
-		 			<input name='dcoding[]' value='".$_POST['dcoding'][$x]."' style='width:100%;' type='text'>
+		 			<input name='dcoding[]' value='".$_POST['dcoding'][$x]."' style='width:100%;' type='text' readonly>
 		 		</td>
 		 		<td  class='saludo1'>
-					 <input name='dncoding[]' value='".$_POST['dncoding'][$x]."' style='width:100%;' type='text' >
+					 <input name='dncoding[]' value='".$_POST['dncoding'][$x]."' style='width:100%;' type='text'  readonly>
 					 <input name='dncc[]' value='".$_POST['dncc'][$x]."' style='width:100%;' type='hidden' >
 		 		</td>
 				<td style='width:15%' class='saludo1'>
-				 	<input name='dfuentes[]' value='".$_POST['dfuentes'][$x]."' style='width:100%;' type='text'>
+				 	<input name='dfuentes[]' value='".$_POST['dfuentes'][$x]."' style='width:100%;' type='text' readonly>
 			 	</td>
 		 		<td style='width:15%' class='saludo1'>
-		 			<input name='dvalores[]' value='".$_POST['dvalores'][$x]."' style='width:100%;' type='text'>
+		 			<input name='dvalores[]' value='".$_POST['dvalores'][$x]."' style='width:100%;' type='text' readonly>
 		 		</td>
 		 	</tr>";
 		 $_POST['totalc']=$_POST['totalc']+$_POST['dvalores'][$x];
@@ -551,7 +551,7 @@
 		 	<tr>
 		 		<td style='width:20%' class='saludo1'>Son:</td>
 		 		<td style='width:80%' colspan='3' >
-		 			<input name='letras' type='text' style='width:100%;' value='$_POST[letras]' >
+		 			<input name='letras' type='text' style='width:100%;' value='$_POST[letras]' readonly>
 		 		</td>
 		 	</tr>";
 		?> 

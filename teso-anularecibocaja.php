@@ -344,7 +344,7 @@
 
 					echo "<table class='inicio' align='center'  >
 						<tr>
-							<td colspan='9' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='8' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionumero();' style='width:100%'>
 									<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
@@ -369,7 +369,6 @@
 							<td style='width:5%;' class='titulos2'>Tipo</td>
 							<td style='width:5%;' class='titulos2'>ESTADO</td>
 							<td style='width:5%;' class='titulos2'><center>Anular</td>
-							<td style='width:5%;' class='titulos2'><center>Ver</td>
 						</tr>";	
 					$iter='saludo1a';
 					$iter2='saludo2';
@@ -405,7 +404,7 @@
 							if($row[10]==1){$sqlrt="select tercero from tesoliquidapredial where tesoliquidapredial.idpredial=$row[4]";}
 							if($row[10]==2){$sqlrt="select tercero from tesoindustria where $row[4]=tesoindustria.id_industria";}
 							if($row[10]==3){$sqlrt="select tercero from tesorecaudos where tesorecaudos.id_recaudo=$row[4]";}
-							$rest=mysqli_query($sqlrt,$linkbd);
+							$rest=mysqli_query($linkbd, $sqlrt);
 							$rowt=mysqli_fetch_row($rest);	 	
 							$ntercero=buscatercero($rowt[0]);
 							if ($row[9]=="S"){$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";}
@@ -465,11 +464,6 @@
 							if ($row[9]=='N')
 							echo "
 								<td></td>
-								<td style='text-align:center;'>
-									<a onClick=\"verUltimaPos($idcta, $tiporeca, $numfil, $filtro)\" style='cursor:pointer;'>
-										<img src='imagenes/lupa02.png' style='width:18px' title='Ver'>
-									</a>
-								</td>
 							</tr>";
 							$con+=1;
 							$aux=$iter;

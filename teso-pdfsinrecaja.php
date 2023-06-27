@@ -38,6 +38,18 @@
 					$cuotas="Cuota No. ".$fila[1].' de '.$fila[0];
 				}
 			}
+			if($_POST['estado']=='ANULADO')
+			{
+				$this->StartTransform();
+				$this->SetY(18);
+				$this->Setx(64);
+				$this->SetFont('helvetica','B',66);
+				$this->SetTextColor(255,192,203);
+				$this->Rotate(7);
+				$this->Cell(10,0,'ANULADO',0,0,'L',false,0,0,false,'T','C');
+				$this->StopTransform();
+			}
+			$this->SetTextColor(0,0,0);
 			$this->Image('imagenes/eng.jpg', 25, 10, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
@@ -59,7 +71,7 @@
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(36);
 			$this->SetX(62);
-			$this->Cell(107,5," Liquidación: ".$tipos[$_POST['trec']-1].' No '.substr($_POST['idrecaudo'],0,60).' '.str_repeat(" ",15).' '.$cuotas,'T',0,'L');
+			$this->Cell(107,5," Liquidación: No ".substr($_POST['idrecaudo'],0,60).' '.str_repeat(" ",15).' '.$cuotas,'T',0,'L');
 			$this->SetY(10);
 			$this->SetX(169);
 			$this->Cell(37.8,30.7,'','L',0,'L');
