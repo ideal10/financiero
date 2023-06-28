@@ -134,11 +134,11 @@
 //********************************************************************************************************************************
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	$sqlr="SELECT codigo FROM codigosbarras WHERE estado='S' AND tipo='01'";
+	$sqlr="SELECT codigo, codini FROM codigosbarras WHERE estado='S' AND tipo='01'";
 	$res=mysqli_query($linkbd,$sqlr);
 	$row=mysqli_fetch_row($res);
-
 	$fecdi=explode('/', $fecha);
+	$codini = $row[1];
 	//$cod01="7709998803862";	//codigo GS1 Asignado
 	$cod01=$row[0];//codigo GS1 Asignado
 	$cod02="01"; //codigo tipo recaudo
@@ -149,8 +149,8 @@
 	//$cod05="";
 	$cod06=str_pad($_POST['totliquida'],10,"0", STR_PAD_LEFT);//total a pagar
 	$cod07="$fecdi[2]$fecdi[1]$fecdi[0]";//fecha limite
-	$codtotn="(415)$cod01(8020)$cod02$cod03$cod04$cod05(3900)$cod06(96)$cod07";
-	$codtot=chr(241)."415".$cod01."8020"."$cod02$cod03$cod04$cod05".chr(241)."3900".$cod06.chr(241)."96".$cod07;
+	$codtotn="($codini)$cod01(8020)$cod02$cod03$cod04$cod05(3900)$cod06(96)$cod07";
+	$codtot=chr(241).$codini.$cod01."8020"."$cod02$cod03$cod04$cod05".chr(241)."3900".$cod06.chr(241)."96".$cod07;
 
 	$pdf->ln(5);
 	$pdf->RoundedRect(10, 41, 190, 24, 1.2, '1111', '');
