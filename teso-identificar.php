@@ -324,7 +324,7 @@
                 while ($row =mysqli_fetch_row($res)) 
                 {
                     $_POST['dcoding'][]=$row[2];
-                    $_POST['dncoding'][]=buscaingreso($row[2]);			 
+                    $_POST['dncoding'][]=buscaingresoPorIdentificar($row[2]);			 
                     $_POST['dvalores'][]=$row[3];		
                 }
         
@@ -379,7 +379,7 @@
                     //***** busca tercero
                     if($_POST['bin']=='1')
                     {
-                        $nresul=buscaingreso($_POST['codingreso']);
+                        $nresul=buscaingresoPorIdentificar($_POST['codingreso']);
                         if($nresul!='')
                         {
                             $_POST['ningreso']=$nresul;
@@ -446,14 +446,14 @@
                                                 </td>
                                                 <td style="width:5%;" class="saludo1">Fecha:</td>
                                                 <td style="width:7%;">
-                                                    <input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style="width:80%;"> 
+                                                    <input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onchange="" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style="width:80%;"> 
                                                     <a href="#" onClick="displayCalendarFor('fc_1198971545');">
                                                         <img src="imagenes/buscarep.png" align="absmiddle" border="0">
                                                     </a>         
                                                 </td>
                                                 <td style="width:3%;" class="saludo1">No Ingreso:</td>
                                                 <td style="width:5%;">
-                                                    <input type="text" id="idrecaudo" name="idrecaudo" value="<?php echo $_POST['idrecaudo']?>" style="width:70%;" onKeyUp="return tabular(event,this)" onBlur="validar1()" ><a onClick="despliegamodal2('visible','2');" style="cursor:pointer;" title="Listado Ordenes Pago"><img src="imagenes/find02.png" style="width:20px;"/></a> 
+                                                    <input type="text" id="idrecaudo" name="idrecaudo" value="<?php echo $_POST['idrecaudo']?>" style="width:70%;" onKeyUp="return tabular(event,this)" onBlur="validar1()" readonly><a onClick="despliegamodal2('visible','2');" style="cursor:pointer;" title="Listado Ordenes Pago"><img src="imagenes/find02.png" style="width:20px;"/></a> 
                                                 </td>
                                                 <td style="width:8%;" class="saludo1">Centro Costo:</td>
                                                 <td style="width:10%;">
@@ -563,7 +563,7 @@
                                 //*** ingreso
                                 if($_POST['bin']=='1')
                                 {
-                                    $nresul=buscaingreso($_POST['codingreso']);
+                                    $nresul=buscaingresoPorIdentificar($_POST['codingreso']);
                                     if($nresul!='')
                                     {
                                         $_POST['ningreso']=$nresul;
@@ -671,7 +671,7 @@
                                 while ($row =mysqli_fetch_row($res)) 
                                 {
                                     $_POST['dcoding'][]=$row[0];
-                                    $_POST['dncoding'][]=buscaingreso($row[0]);			 		
+                                    $_POST['dncoding'][]=buscaingresoPorIdentificar($row[0]);			 		
                                     $_POST['dvalores'][]=$row[1];
                                 }
                             }
@@ -679,7 +679,7 @@
                             <div class="subpantalla" style="height:42%">
                                 <table class="inicio">
                                     <tr>
-                                        <td colspan="4" class="titulos">Detalle  Ingresos por Identificar</td>
+                                        <td colspan="4" class="titulos">Detalle Ingresos por Identificar</td>
                                     </tr>                  
                                     <tr>
                                         <td class="titulos2">Codigo</td><td class="titulos2">Ingreso</td><td class="titulos2">Valor</td><td class="titulos2"><img src="imagenes/del.png" ><input type='hidden' name='elimina' id='elimina'></td>

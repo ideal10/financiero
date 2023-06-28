@@ -59,7 +59,7 @@
 				document.form2.action="";
 				document.form2.target="";
 			}
-			function anular(idr,idcomp){
+			function anular(idr,idcomp, fechaAnular){
 				Swal.fire({
 					icon: 'question',
 					title: '¿Seguro que quiere anular el recaudo por identificar?',
@@ -73,6 +73,7 @@
 						if (result.isConfirmed){
 							document.form2.var1.value = idr;
 							document.form2.var2.value = idcomp;
+							document.form2.var3.value = fechaAnular;
 							document.form2.submit();
 						}
 						else if (result.isDenied){
@@ -132,6 +133,7 @@
 		</table>
 		<form name="form2" method="post" action="teso-buscaidentificar.php">
 			<div class="loading" id="divcarga"><span>Cargando...</span></div>
+			<input type="hidden" name="oculto" id="oculto"  value = '1'  >
 			<?php
 				if($_GET['numpag']!=""){
 					$oculto = $_POST['oculto'];
@@ -167,6 +169,7 @@
 			</table>  
 			<input type="hidden" name="var1" id="var1"  value=<?php echo $_POST['var1'];?>>
 			<input type="hidden" name="var2" id="var2"  value=<?php echo $_POST['var2'];?>>
+			<input type="hidden" name="var3" id="var3"  value=<?php echo $_POST['var3'];?>>
 			<input type="hidden" name="fecham1"  id="fecham1" value="<?php echo $_POST['fecham1']; ?>"/>
 			<input type="hidden" name="fecham2" id="fecham2" value="<?php echo $_POST['fecham2']; ?>"/>
 			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
@@ -180,17 +183,33 @@
 					if($_POST['oculto']==2)
 					{
 						if($_POST['var1'] != ''){
-							$sqlr="UPDATE comprobante_cab SET total_debito = 0, total_credito = 0, estado = '0' WHERE tipo_comp = 35 and numerotipo='".$_POST['var1']."'";
-							mysqli_query($linkbd,$sqlr);
-							$sqlr = "UPDATE tesoidentificar SET estado='N' WHERE id = '".$_POST['var1']."'";
-							mysqli_query($linkbd,$sqlr);
-							$sqlr = "UPDATE tesosinidentificar SET estado='S' WHERE id_recaudo = '".$_POST['var2']."'";
-							mysqli_query($linkbd,$sqlr);
+							$bloq=bloqueos($_SESSION['cedulausu'],$_POST['var3']);	
+							if($bloq>=1)
+							{
+								$sqlr="UPDATE comprobante_cab SET total_debito = 0, total_credito = 0, estado = '0' WHERE tipo_comp = 35 and numerotipo='".$_POST['var1']."'";
+								mysqli_query($linkbd,$sqlr);
+								$sqlr = "UPDATE tesoidentificar SET estado='N' WHERE id = '".$_POST['var1']."'";
+								mysqli_query($linkbd,$sqlr);
+								$sqlr = "UPDATE tesosinidentificar SET estado='S' WHERE id_recaudo = '".$_POST['var2']."'";
+								mysqli_query($linkbd,$sqlr);
+								
+							}else{
+								echo "<script>
+									Swal.fire({
+										icon: 'warning',
+										title: 'No tiene permisos para anular este documento.',
+										confirmButtonText: 'Continuar',
+										confirmButtonColor: '#FF121A',
+										timer: 3000
+									});
+								</script>";
+							}
 							echo "
-							<script>
-								document.form2.var1.value = '';
-								document.form2.var2.value = '';
-							</script>";
+								<script>
+									document.form2.var1.value = '';
+									document.form2.var2.value = '';
+									document.form2.var3.value = '';
+								</script>";
 						}
 						$oculto=$_POST['oculto'];
 						
@@ -361,6 +380,15 @@
 											$clase = 'garbageY';
 											$titulo = 'Esta Reversado';
 										}
+
+										$opcionAnular = '';
+										$bloq=bloqueos($_SESSION['cedulausu'],$row[2]);
+										if($bloq>=1 && $row[10] == 'S')
+										{
+											$opcionAnular = "onclick=\"anular('".$row[0]."','".$row[1]."','".$row[2]."')\"";
+										}elseif ($row[10] != 'N'){
+											$clase = "";
+										}
 										echo "
 										<tr class='$iter' onDblClick=\"verUltimaPos($row[0])\" style='text-transform:uppercase; $estilo' >
 											<td>$row[0]</td>
@@ -369,7 +397,7 @@
 											<td>$nter</td>
 											<td>".number_format($row[9],2)."</td>
 											<td style='text-align:center;'><img $imgsem style='width:18px' ></td>
-											<td style='font: 110% sans-serif; display: flex; justify-content: center;' onclick=\"anular('".$row[0]."','".$row[1]."')\"><div class='$clase' title='$titulo'></td>
+											<td style='font: 110% sans-serif; display: flex; justify-content: center;' $opcionAnular><div class='$clase' title='$titulo'></td>
 											<td><a href='teso-editaidentificar.php?idrecaudo=$row[0]'><center><img src='imagenes/lupa02.png' style='width:18px;'></center></a></td>
 										</tr>";
 										$con+=1;
