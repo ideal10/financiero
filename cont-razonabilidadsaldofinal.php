@@ -49,8 +49,8 @@
 			{
 				var cell = row.getElementsByTagName("td")[0];
 				var id = cell.innerHTML;
-				var fech=document.getElementById("fecha").value;
-				var fech1=document.getElementById("fecha2").value;
+				var fech=document.getElementById("fc_1198971545").value;
+				var fech1=document.getElementById("fc_1198971546").value;
 				window.open("cont-auxiliarcuenta.php?cod="+id+"&fec="+fech+"&fec1="+fech1);
 			}
 		</script>

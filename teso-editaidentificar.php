@@ -181,7 +181,7 @@
 			<tr>
 		  		<td colspan="3" class="cinta">
 		  			<a href="teso-identificar.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a> 
-		  			<a class="mgbt" onClick="guardar();"><img src="imagenes/guarda.png" title="Guardar"/></a>
+		  			<a class="mgbt"><img src="imagenes/guardad.png" title="Guardar"/></a>
 		  			<a href="teso-buscaidentificar.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a> 
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 		  			<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a> 
@@ -250,7 +250,7 @@
 									$_POST['dcoding'][$cont]=$row[14];			 
 									$_POST['banco']=$row[18];	
 									$_POST['dnbanco']=buscatercero($row[4]);		 
-									$_POST['dncoding'][$cont]=buscaingreso($row[14]);
+									$_POST['dncoding'][$cont]=buscaingresoPorIdentificar($row[14]);
 									$_POST['tercero']=$row[7];
                                     $_POST['ntercero']=buscatercero($row[7]);
                                     // $row[7]."<br>";
@@ -264,14 +264,18 @@
 								$sqlr="SELECT estado FROM `tesoidentificar` WHERE id=$_GET[idrecaudo]";
 								$res=mysqli_query($linkbd,$sqlr);		
 								$row =mysqli_fetch_row($res);
-								if($row[0]!="R")
+								if($row[0]=="S" || $row[0]=="P")
 								{
 									$_POST['estado']="ACTIVO";
 									$_POST['estadoc']="#0CD02A";
 								}
-								else
+								elseif($row[0]=="R")
 								{
 									$_POST['estado']="REVERSADO";
+									$_POST['estadoc']="#FF0000";
+								}else{
+									$_POST['tipomovimiento']=201;
+									$_POST['estado']="ANULADO";
 									$_POST['estadoc']="#FF0000";
 								}
 								
@@ -333,7 +337,7 @@
 							//***** busca tercero
 							if($_POST['bin']=='1')
 							{
-								$nresul=buscaingreso($_POST['codingreso']);
+								$nresul=buscaingresoPorIdentificar($_POST['codingreso']);
 								if($nresul!='')
 								{
 								 	$_POST['ningreso']=$nresul;
@@ -406,7 +410,7 @@
 								        <tr>
 								         	<td class="saludo1">Recaudado:</td>
 								         	<td colspan="3">
-								         		<select id="banco" name="banco" onChange="validar()" onKeyUp="return tabular(event,this)" style="width:100%;" >
+								         		<select id="banco" name="banco" onChange="validar()" onKeyUp="return tabular(event,this)" style="width:100%;" disabled>
 								         		<option value="">Seleccione....</option>
 										  			<?php
 														
@@ -517,7 +521,7 @@
 								 //*** ingreso
 							if($_POST['bin']=='1')
 							{
-								$nresul=buscaingreso($_POST['codingreso']);
+								$nresul=buscaingresoPorIdentificar($_POST['codingreso']);
 								if($nresul!='')
 								{
 								  	$_POST['ningreso']=$nresul;
