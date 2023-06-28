@@ -293,7 +293,7 @@
 
                 $datosBase = array();
 
-                $sqlPresupuestoInicial = "SELECT fuente, seccion_presupuestal, vigencia_gasto, medio_pago, SUM(valor) FROM ccpetinicialgastosfun WHERE cuenta LIKE '$rowCuentasGastos[0]' AND seccion_presupuestal LIKE '$secPresu' AND vigencia_gasto LIKE '$vigGasto' AND medio_pago LIKE '$medioPago' AND (vigencia = '$vigenciaIni' OR vigencia = '$vigenciaFin') AND valor <> 0 GROUP BY fuente, seccion_presupuestal, vigencia_gasto, medio_pago";
+                $sqlPresupuestoInicial = "SELECT fuente, seccion_presupuestal, vigencia_gasto, medio_pago, SUM(valor) FROM ccpetinicialgastosfun WHERE cuenta LIKE '$rowCuentasGastos[0]' AND seccion_presupuestal LIKE '$secPresu' AND vigencia_gasto LIKE '$vigGasto' AND medio_pago LIKE '$medioPago' AND (vigencia = '$vigenciaIni' OR vigencia = '$vigenciaFin') GROUP BY fuente, seccion_presupuestal, vigencia_gasto, medio_pago";
                 $resPresupuestoInicial = mysqli_query($linkbd, $sqlPresupuestoInicial);
                 while ($rowPresupuestoInicial = mysqli_fetch_row($resPresupuestoInicial)) {
                     
@@ -313,7 +313,6 @@
                         array_push($datosBase, $datos2);
                     }
                 }
-                
                 //ADICIÓN
 
                 $adicion = array();
@@ -760,7 +759,7 @@
 
                 $egreso = array();
 
-                $sqlEgreso = "SELECT TD.fuente, TD.seccion_presupuestal, TD.codigo_vigenciag, TD.medio_pago, SUM(TD.valor), TD.productoservicio FROM tesoordenpago_det AS TD, tesoegresos AS TE WHERE (TD.vigencia = '$vigenciaIni' OR TD.vigencia = '$vigenciaFin') AND TE.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TE.estado != 'N' AND TE.estado != 'R' AND TD.id_orden = TE.id_orden AND TD.cuentap LIKE '$rowCuentasGastos[0]%' AND TD.seccion_presupuestal LIKE '$secPresu' AND TD.codigo_vigenciag LIKE '$vigGasto' AND TD.medio_pago LIKE '$medioPago' GROUP BY TD.fuente, TD.seccion_presupuestal, TD.codigo_vigenciag, TD.medio_pago, TD.productoservicio";
+                $sqlEgreso = "SELECT TD.fuente, TD.seccion_presupuestal, TD.codigo_vigenciag, TD.medio_pago, SUM(TD.valor), TD.productoservicio FROM tesoordenpago_det AS TD, tesoegresos AS TE WHERE (TD.vigencia = '$vigenciaIni' OR TD.vigencia = '$vigenciaFin') AND TE.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TE.estado != 'N' AND TE.estado != 'R' AND TD.id_orden = TE.id_orden AND TD.cuentap LIKE '$rowCuentasGastos[0]' AND TD.seccion_presupuestal LIKE '$secPresu' AND TD.codigo_vigenciag LIKE '$vigGasto' AND TD.medio_pago LIKE '$medioPago' GROUP BY TD.fuente, TD.seccion_presupuestal, TD.codigo_vigenciag, TD.medio_pago, TD.productoservicio";
                 $resEgreso = mysqli_query($linkbd, $sqlEgreso);
                 while ($rowEgreso = mysqli_fetch_row($resEgreso)) {
                     
@@ -928,7 +927,7 @@
                 //Salida
                 for ($i=0; $i < count($datosBase); $i++) { 
                     
-                    if ($datosBase[$i][12] > 0 || $datosBase[$i][14] > 0) {
+                    if ($datosBase[$i][12] >= 0 || $datosBase[$i][14] >= 0) {
                         array_push($detalles, $datosBase[$i]);
                     }
                 }

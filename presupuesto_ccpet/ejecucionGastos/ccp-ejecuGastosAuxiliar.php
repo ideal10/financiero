@@ -106,7 +106,7 @@
 
         $totalCredito = 0;
 
-        $sqlCredito = "SELECT id_acuerdo, fecha, valor FROM ccpet_traslados WHERE cuenta LIKE '$cuenta' AND tipo = 'C' AND seccion_presupuestal LIKE '$secPresupuestal' AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND estado = 'S' AND fecha BETWEEN '$fechaIni' AND '$fechaFin'";
+        $sqlCredito = "SELECT id_acuerdo, fecha, valor FROM ccpet_traslados WHERE cuenta LIKE '$cuenta' AND tipo = 'C' AND seccion_presupuestal LIKE '$secPresupuestal' AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND fuente LIKE '$fuente' AND estado = 'S' AND fecha BETWEEN '$fechaIni' AND '$fechaFin'";
         $resCredito = mysqli_query($linkbd, $sqlCredito);
         while ($rowCredito = mysqli_fetch_row($resCredito)) {
             
@@ -133,7 +133,7 @@
 
         $totalContraCredito = 0;
 
-        $sqlContraCredito = "SELECT id_acuerdo, fecha, valor FROM ccpet_traslados WHERE cuenta LIKE '$cuenta' AND tipo = 'R' AND seccion_presupuestal LIKE '$secPresupuestal' AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND estado = 'S' AND fecha BETWEEN '$fechaIni' AND '$fechaFin'";
+        $sqlContraCredito = "SELECT id_acuerdo, fecha, valor FROM ccpet_traslados WHERE cuenta LIKE '$cuenta' AND tipo = 'R' AND seccion_presupuestal LIKE '$secPresupuestal' AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND fuente LIKE '$fuente' AND estado = 'S' AND fecha BETWEEN '$fechaIni' AND '$fechaFin'";
         $resContraCredito = mysqli_query($linkbd, $sqlContraCredito);
         while ($rowContraCredito = mysqli_fetch_row($resContraCredito)) {
             
