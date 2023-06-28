@@ -188,7 +188,7 @@
             $filtro = "AND codigo BETWEEN '$cuentaIni' AND '$cuentaFin'";
         }
 
-        $sqlCuentasGastos = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1 AND version='$maxVersion' AND codigo NOT LIKE '2.3%' $filtro ORDER BY id ASC";
+        $sqlCuentasGastos = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1 AND codigo = '2.1.2.02.02.006' AND version='$maxVersion' AND codigo NOT LIKE '2.3%' $filtro ORDER BY id ASC";
         $resCuentasGastos = mysqli_query($linkbd, $sqlCuentasGastos);
         while ($rowCuentasGastos = mysqli_fetch_row($resCuentasGastos)) {
             
@@ -590,7 +590,8 @@
 
                     if ($rowRp) {
 
-                        $sqlRpRev = "SELECT SUM(DET.valor) FROM ccpetcdp_detalle AS DET, ccpetcdp AS CAB WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND CAB.consvigencia = '$rowRp[6]'  AND CAB.vigencia = '$rowRp[7]' AND (DET.vigencia = '$vigenciaIni' OR DET.vigencia = '$vigenciaFin') AND DET.cuenta = '$rowCuentasGastos[0]' AND CAB.tipo_mov LIKE '4%' AND DET.tipo_mov LIKE '4%' AND DET.seccion_presupuestal = '$rowRp[1]' AND TB2.productoservicio = '$rowRp[5]' AND DET.fuente = '$rowRp[0]' AND DET.medio_pago = '$rowRp[3]' AND DET.codigo_vigenciag = '$rowRp[2]'";
+                        $sqlRpRev = "SELECT SUM(DET.valor) FROM ccpetrp_detalle AS DET, ccpetrp AS CAB WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND CAB.consvigencia = '$rowRp[6]'  AND CAB.vigencia = '$rowRp[7]' AND (DET.vigencia = '$vigenciaIni' OR DET.vigencia = '$vigenciaFin') AND DET.cuenta = '$rowCuentasGastos[0]' AND CAB.tipo_mov LIKE '4%' AND DET.tipo_mov LIKE '4%' AND DET.seccion_presupuestal = '$rowRp[1]' AND DET.productoservicio = '$rowRp[5]' AND DET.fuente = '$rowRp[0]' AND DET.medio_pago = '$rowRp[3]' AND DET.codigo_vigenciag = '$rowRp[2]'";
+                        // echo $sqlRpRev . "\n";
                         $rowRpRev = mysqli_fetch_row(mysqli_query($linkbd, $sqlRpRev));
 
                         $valor = 0;
