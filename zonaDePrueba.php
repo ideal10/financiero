@@ -43,14 +43,18 @@
     }
 
     //LLegaran por POST
-    $corteId = 1;
-    $fechaCorte = "2023-06-09";
-    $vigencia = "2023";
+    $corteId = 15;
+
+    $sqlCorte = "SELECT fecha_impresion, YEAR(fecha_impresion) FROM srvcortes WHERE numero_corte = $corteId";
+    $rowCorte = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCorte));
+
+    $fechaCorte = $rowCorte['fecha_impresion'];
+    $vigencia = $rowCorte['YEAR(fecha_impresion)'];
 
     //Definidos
     $codigoComprobante = '29';
 
-    $sqlCorteDetalle = "SELECT numero_facturacion, id_cliente FROM srvcortes_detalle WHERE id_corte = $corteId LIMIT 1";
+    $sqlCorteDetalle = "SELECT numero_facturacion, id_cliente FROM srvcortes_detalle WHERE id_corte = $corteId";
     $resCorteDetalle = mysqli_query($linkbd, $sqlCorteDetalle);
     while ($rowCorteDetalle = mysqli_fetch_assoc($resCorteDetalle)) {
         
@@ -58,9 +62,16 @@
         $clienteId = $rowCorteDetalle['id_cliente'];
         $cedulaId = encuentraDocumentoTerceroConIdCliente($clienteId);
 
+        //Limpia comprobantes
+        $queryClearCab = "DELETE FROM comprobante_cab WHERE numerotipo = '$numeroFactura' AND tipo_comp = '$codigoComprobante'";
+        mysqli_query($linkbd, $queryClearCab);
+
+        $queryClearDet = "DELETE FROM comprobante_det WHERE id_comp = '$codigoComprobante $numeroFactura'";
+        mysqli_query($linkbd, $queryClearDet);
+
         //Creacion de cabecera de comprobante contable 
-        $sqlContCab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) VALUES ($numeroFactura, 29, '$fechaCorte', 'Liquidación de factura número $numeroFactura', '1')";
-        // mysqli_query($linkbd, $sqlContCab);
+        $sqlContCab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) VALUES ($numeroFactura, $codigoComprobante, '$fechaCorte', 'Liquidación de factura número $numeroFactura', '1')";
+        mysqli_query($linkbd, $sqlContCab);
 
         $sqlDetalleFacturacion = "SELECT id_cliente, id_servicio, id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND tipo_movimiento = '101' ORDER BY id_servicio, id_tipo_cobro ASC";
         $resDetalleFacturacion = mysqli_query($linkbd, $sqlDetalleFacturacion);
@@ -81,6 +92,29 @@
                     $codigo = $rowServicio['cargo_fijo_u'];
                     $servicio = $rowServicio['nombre'];
                     $descripcion = "Cargo fijo";
+
+                    $valor = $rowDetalleFacturacion['credito'];
+                    $cuentas = encuentraCuentas($codigo, 'SS', '10');
+
+                    foreach ($cuentas as $key => $cuenta) {
+                        
+                        if ($cuenta[2] == 'S' && $cuenta[3] == 'N') {
+                    
+                            $cuentaDebito = $cuenta[0];
+                            $cc = $cuenta[1];
+
+                            $queryDeb = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $numeroFactura', '$cuentaDebito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', $valor, 0, '1', '$vigencia')";
+                            mysqli_query($linkbd, $queryDeb);
+                            
+                        } 
+                        else if ($cuenta[2] == 'N' && $cuenta[3] == 'S') {
+                            $cuentaCredito = $cuenta[0];
+                            $cc = $cuenta[1];
+
+                            $queryCred = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $numeroFactura', '$cuentaCredito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', 0, $valor, '1', '$vigencia')";
+                            mysqli_query($linkbd, $queryCred);
+                        }
+                    }
                     break;
 
                 case 2:
@@ -90,6 +124,27 @@
                     $codigo = $rowServicio['consumo_u'];
                     $servicio = $rowServicio['nombre'];
                     $descripcion = "Consumo";
+                    $valor = $rowDetalleFacturacion['credito'];
+                    $cuentas = encuentraCuentas($codigo, 'CB', '10');
+
+                    foreach ($cuentas as $key => $cuenta) {
+                        
+                        if ($cuenta[2] == 'S' && $cuenta[3] == 'N') {
+                            $cuentaDebito = $cuenta[0];
+                            $cc = $cuenta[1];
+
+                            $queryDeb = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $numeroFactura', '$cuentaDebito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', $valor, 0, '1', '$vigencia')";
+                            mysqli_query($linkbd, $queryDeb);
+                            
+                        } 
+                        else if ($cuenta[2] == 'N' && $cuenta[3] == 'S') {
+                            $cuentaCredito = $cuenta[0];
+                            $cc = $cuenta[1];
+
+                            $queryCred = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $numeroFactura', '$cuentaCredito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', 0, $valor, '1', '$vigencia')";
+                            mysqli_query($linkbd, $queryCred);
+                        }
+                    }
                     break;
 
                 case 3:
@@ -123,28 +178,8 @@
                     # code...
                     break;
             }
-
-            $valor = $rowDetalleFacturacion['credito'];
-            $cuentas = encuentraCuentas($codigo, 'SC', '10');
-
-            foreach ($cuentas as $key => $cuenta) {
-                
-                if ($cuenta[$key][2] == 'S' && $cuenta[$key][3] == 'N') {
-                    $cuentaDebito = $cuenta[$key][0];
-                    $cc = $cuenta[$key][1];
-
-                    $queryDeb = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $numeroFactura', '$cuentaDebito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', $valor, 0, '1', '$vigencia')";
-                    
-                } 
-                else if ($cuenta[$key][2] == 'N' && $cuenta[$key][3] == 'S') {
-                    $cuentaCredito = $cuenta[$key][0];
-                    $cc = $cuenta[$key][1];
-
-                    $queryDeb = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $numeroFactura', '$cuentaCredito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', 0, $valor, '1', '$vigencia')";
-                }
-            }
-
-            
         }
     }
+
+    echo "Proceso completado";
 ?>
