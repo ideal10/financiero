@@ -188,7 +188,7 @@
             $filtro = "AND codigo BETWEEN '$cuentaIni' AND '$cuentaFin'";
         }
 
-        $sqlCuentasGastos = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1 AND version='$maxVersion' AND codigo NOT LIKE '2.3%' $filtro ORDER BY id ASC";
+        $sqlCuentasGastos = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1 AND codigo = '2.1.2.02.02.008' AND version='$maxVersion' AND codigo NOT LIKE '2.3%' $filtro ORDER BY id ASC";
         $resCuentasGastos = mysqli_query($linkbd, $sqlCuentasGastos);
         while ($rowCuentasGastos = mysqli_fetch_row($resCuentasGastos)) {
             
