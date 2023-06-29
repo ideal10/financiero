@@ -378,36 +378,31 @@
 												$docbenefi = $rowcu[1];
 												$nomdescu = strtolower($rowcu[0]);
 											}
+											$ctabanco = $_POST['banco'];
+											$desdecuento = "Pago Banco $rowdes[0] $nomdescu";
+											$deschequetransfe = $_POST['cheque']." ".$_POST['ntransfe'];
 										}else{
-
-											//$ctaconcepto = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y],$_POST['deccs'][$y],$_POST['fechafi'],'');
-											//$nomdescu = $rret[0];
-											$sqlrcu = "SELECT nombre, cuantacontable FROM tesomediodepagossf WHERE ide = '$rret[1]'";
+											$sqlrcu = "SELECT nombre, cuentacontable FROM tesomediodepagossf WHERE id = '$rret[1]'";
 											$respcu = mysqli_query($linkbd,$sqlrcu);
 											$rowcu = mysqli_fetch_row($respcu);
 											$ctaconcepto = $rowcu[1];
 											$nomdescu = strtolower($rowcu[0]);
+											$ctabanco = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y],$_POST['deccs'][$y],$_POST['fechafi'],'');
+											$desdecuento = "Pago Sin SF";
+											$deschequetransfe = '';
 										}
 										$ccosto = $_POST['deccs'][$y];
 										$ncppto = $rret[0];
-										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctaconcepto','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago $rowdes[0] $nomdescu','','$vnom','0','1','".$_POST['vigencia']."','0','0')";
+										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctaconcepto','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago $rowdes[0] $nomdescu','','0','$vnom','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
+
+										$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, numacti, cantarticulo) VALUES ('17 $ideg', '$ctabanco', '".$_POST['tercero']."', '".$_POST['deccs'][$y]."', '$desdecuento', '$deschequetransfe', '$vnom', '0', '1', '".$_POST['vigencia']."','0','0')";
+
+											mysqli_query($linkbd,$sqlr);
 										if(trim($ctaconcepto) == ''){
 											$estado_cuentas++;
 										}
 										//***************************
-										if($_POST['modopago'] == 'CSF'){
-											$valorp = $_POST['devalores'][$y];
-											$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, numacti, cantarticulo) values ('17 $ideg', '".$_POST['banco']."', '".$_POST['tercero']."', '".$_POST['deccs'][$y]."', 'Pago Banco $rowdes[0] $nomdescu', '".$_POST['cheque']." ".$_POST['ntransfe']."', '0', '$vnom', '1', '".$_POST['vigencia']."','0','0')";
-											mysqli_query($linkbd,$sqlr);
-										}else{
-											$valorp = $_POST['devalores'][$y];
-											$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, numacti, cantarticulo) values ('17 $ideg', '".$_POST['cb']."', '".$_POST['tercero']."', '".$_POST['deccs'][$y]."', 'Pago Sin SF', '', '0', '$vnom', '1', '".$_POST['vigencia']."','0','0')";
-											mysqli_query($linkbd,$sqlr);
-											if(trim($_POST['cb']) == ''){
-												$estado_cuentas++;
-											}
-										}
 									}
 								}break;
 								default:	//**** Tipo : Pago Salarios y otros pagos ****
