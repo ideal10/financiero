@@ -149,8 +149,8 @@
                             </tr>
                         </table>
 
-						<div class='subpantalla' style='height:64vh; width:99.2%; margin-top:0px; overflow:hidden; resize: vertical;'>
-                            <table class='tablamv'>
+						<div class='subpantalla' style='height:64vh; width:99.2%; margin-top:0px; resize: vertical;'>
+                            <table class=''>
                                 <thead>
                                     <tr>
 										<th class="titulosnew00" style="width:3%;">Vig. gasto</th>
@@ -158,6 +158,7 @@
                                         <th class="titulosnew00" style="width:5%;">Codigo</th>
                                         <th class="titulosnew00">Nombre</th>
 										<th class="titulosnew00" style="width:5%;">Fuente</th>
+										<th class="titulosnew00" style="width:6%;">Nom. fuente</th>
 										<th class="titulosnew00" style="width:3%;">Medio Pago</th>
                                         <th class="titulosnew00" style="width:6%;">Presupuesto Inicial</th>
                                         <th class="titulosnew00" style="width:6%;">Adición</th>
@@ -181,6 +182,7 @@
 										<td style="width:5%; text-align:center; ">{{ det[3] }}</td>
 										<td style="text-align:left; ">{{ det[4] }}</td>
 										<td style="width:5%; text-align:center; ">{{ det[5] }}</td>
+										<td style="width:5%; text-align:left; ">{{ det[19] }}</td>
 										<td style="width:3%; text-align:center; ">{{ det[6] }}</td>
 										<td style="width:6%; text-align:right; ">{{ formatonumero(det[7]) }}</td>
 										<td style="width:6%; text-align:right; ">{{ formatonumero(det[8]) }}</td>

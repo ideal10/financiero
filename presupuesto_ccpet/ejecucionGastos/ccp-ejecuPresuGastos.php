@@ -138,6 +138,8 @@
             16. Obligacion
             17. Egresos
             18. Saldo
+            19. nombre fuente
+            20. nombre CPC
         */
 
         $detalles = array();
@@ -188,7 +190,7 @@
             $filtro = "AND codigo BETWEEN '$cuentaIni' AND '$cuentaFin'";
         }
 
-        $sqlCuentasGastos = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1 AND codigo = '2.1.2.02.02.008' AND version='$maxVersion' AND codigo NOT LIKE '2.3%' $filtro ORDER BY id ASC";
+        $sqlCuentasGastos = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1  AND version='$maxVersion' AND codigo NOT LIKE '2.3%' $filtro ORDER BY id ASC";
         $resCuentasGastos = mysqli_query($linkbd, $sqlCuentasGastos);
         while ($rowCuentasGastos = mysqli_fetch_row($resCuentasGastos)) {
             
@@ -899,7 +901,7 @@
                         $datosBase[$i][15] = $rowRp[0] - $rowRpRev[0];
 
                         //cxp
-                        $sqlCxp = "SELECT COALESCE(SUM(DET.valor),0) FROM tesoordenpago_det AS DET, tesoordenpago AS CAB WHERE CAB.id_orden = DET.id_orden AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigenciaIni' OR DET.vigencia = '$vigenciaFin') AND DET.cuentap LIKE '$rowCuentasGastos[0]' AND DET.seccion_presupuestal LIKE '$seccionPresupuestal' AND DET.medio_pago LIKE '$medioDePago' AND DET.codigo_vigenciag LIKE '$vigenciaGasto' AND TD.fuente LIKE '$fuente' AND CAB.estado != 'R'";
+                        $sqlCxp = "SELECT COALESCE(SUM(DET.valor),0) FROM tesoordenpago_det AS DET, tesoordenpago AS CAB WHERE CAB.id_orden = DET.id_orden AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigenciaIni' OR DET.vigencia = '$vigenciaFin') AND DET.cuentap LIKE '$rowCuentasGastos[0]' AND DET.seccion_presupuestal LIKE '$seccionPresupuestal' AND DET.medio_pago LIKE '$medioDePago' AND DET.codigo_vigenciag LIKE '$vigenciaGasto' AND DET.fuente LIKE '$fuente' AND CAB.estado != 'R'";
                         $rowCxp = mysqli_fetch_row(mysqli_query($linkbd, $sqlCxp));
 
                         //cxp nomina
@@ -917,9 +919,7 @@
                         $rowEgresoNomina = mysqli_fetch_row(mysqli_query($linkbd, $sqlEgresoNomina));
 
                         $datosBase[$i][17] = $rowEgreso[0] + $rowEgresoNomina[0];
-                    }
-                    
-                    $datosBase[$i][18] = $datosBase[$i][12] - $datosBase[$i][14];
+                    }  
                 }       
 
                 //array_sort_by($datosBase, 3, $order = SORT_ASC);
@@ -927,9 +927,46 @@
 
                 //Salida
                 for ($i=0; $i < count($datosBase); $i++) { 
+
+                    //Suma de saldos
+                    if ($datosBase[$i][0] != 'D') {
+                        $datosBase[$i][18] = $datosBase[$i][12] - $datosBase[$i][14];
+                    }             
+                    else {
+                        $datosBase[$i][18] = 0;
+                    }     
+
+                    //nombre de fuente 5
+                    if ($datosBase[$i][0] != 'A') {
+
+                        $codigoFuente = $datosBase[$i][5];
+
+                        $sqlFuente = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente LIKE '$codigoFuente'";
+                        $rowFuente = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFuente));
+
+                        $datosBase[$i][19] = $rowFuente['nombre'];
+                    }
+                    else {
+                        $datosBase[$i][19] = "";
+                    }
+
+                    if ($datosBase[$i][0] == 'D') {
+
+                        $cpc = $datosBase[$i][13];
+                        $inicial = substr($datosBase[$i][13],0,1);
+
+                        if($inicial >= 0 || $inicial <= 4) {
+
+                            $queryCpc = "SELECT titulo FROM ccpetbienestransportables WHERE grupo LIKE '$cpc'";
+                        }
+                        else if ($inicial >= 5 || $inicial <= 9) {
+                            $queryCpc = "SELECT titulo FROM ccpetbienestransportables WHERE grupo LIKE '$cpc'";
+                        }
+                        
+                    }
                     
                     if ($datosBase[$i][12] >= 0 || $datosBase[$i][14] >= 0) {
-                        array_push($detalles, $datosBase[$i]);
+                        array_push($detalles, $datosBase[$i]);  
                     }
                 }
             }
