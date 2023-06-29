@@ -2,7 +2,7 @@
     require_once 'comun.inc';
     require 'funciones.inc';
     session_start();
-
+    ini_set('max_execution_time',99999999);
     $linkbd = conectar_v7();
     $linkbd -> set_charset("utf8"); 
     
