@@ -26,83 +26,159 @@
 		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			function verUltimaPos(idcta, filas, filtro){
-				var scrtop=$('#divdet').scrollTop();
-				var altura=$('#divdet').height();
-				var numpag=$('#nummul').val();
-				var limreg=$('#numres').val();
-				if((numpag<=0)||(numpag==""))
-					numpag=0;
-				if((limreg==0)||(limreg==""))
-					limreg=10;
+				var scrtop = $('#divdet').scrollTop();
+				var altura = $('#divdet').height();
+				var numpag = $('#nummul').val();
+				var limreg = $('#numres').val();
+				if((numpag <= 0)||(numpag == "")){
+					numpag = 0;
+				}
+				if((limreg == 0)||(limreg == "")){
+					limreg = 10;
+				}
 				numpag++;
-				location.href="meci-gestiondocedita.php?idproceso="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+				location.href = "meci-gestiondocedita.php?idproceso=" + idcta + "&scrtop=" + scrtop + "&totreg=" + filas + "&altura=" + altura + "&numpag=" + numpag + "&limreg=" + limreg + "&filtro=" + filtro;
 			}
-			function eliminar_arch(cod1,narch,nombredel)
-			{
-				despliegamodalm('visible','4','Esta Seguro de Eliminar la plantilla de la Clase de Contrato '+nombredel.toUpperCase(),'3');
-				document.getElementById('idclase').value=cod1;
-				document.getElementById('archdel').value=narch;
-				document.getElementById('nomdel').value=nombredel;
-			}
-			function cambioswitch(id,valor)
-			{
-				document.getElementById('idestado').value=id;
-				if(valor==1){despliegamodalm('visible','4','Desea Activar este Tipo de Documento','1');}
-				else{despliegamodalm('visible','4','Desea Desactivar este Tipo de Documento','2');}
-			}
-			function despliegamodalm(_valor,_tip,mensa,pregunta)
-			{
-				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
-				else
-				{
-					switch(_tip)
-					{
-						case "1":
-							document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
-						case "2":
-							document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-						case "3":
-							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":
-							document.getElementById('ventanam').src="ventana-consulta2.php?titulos="+mensa+"&idresp="+pregunta;break;	
+			function eliminar_arch(cod1,narch,nombredel){
+				Swal.fire({
+					icon: 'question',
+					title: '¿Esta Seguro de Eliminar la plantilla de la Clase de Contrato '+nombredel.toUpperCase()+'?',
+					showDenyButton: true,
+					confirmButtonText: 'Eliminar',
+					confirmButtonColor: '#01CC42',
+					denyButtonText: 'Cancelar',
+					denyButtonColor: '#FF121A',
+				}).then(
+					(result) => {
+						if (result.isConfirmed){
+							document.getElementById('idclase').value = cod1;
+							document.getElementById('archdel').value = narch;
+							document.getElementById('nomdel').value = nombredel;
+							document.getElementById('ocudelplan').value = "1";
+							document.form2.submit();
+						}
+						else if (result.isDenied){
+							document.getElementById('ocudelplan').value = "2";
+							Swal.fire({
+								icon: 'info',
+								title: 'No se elimino la plantilla',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
+						}
 					}
+				)
+			}
+			function cambioswitch(id,valor){
+				document.getElementById('idestado').value = id;
+				if(valor==1){
+					Swal.fire({
+					icon: 'question',
+					title: '¿Desea Activar este Tipo de Documento?',
+					showDenyButton: true,
+					confirmButtonText: 'Activar',
+					confirmButtonColor: '#01CC42',
+					denyButtonText: 'Cancelar',
+					denyButtonColor: '#FF121A',
+					}).then(
+						(result) => {
+							if (result.isConfirmed){
+								document.form2.cambioestado.value = "1";
+								document.form2.submit();
+							}
+							else if (result.isDenied){
+								document.form2.nocambioestado.value = "1";
+								Swal.fire({
+									icon: 'info',
+									title: 'No se Activo el Tipo de Documento',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 2500
+								}).then((result) => {
+									if (result.dismiss === Swal.DismissReason.timer || result.isConfirmed) {
+										document.form2.submit();
+									}
+								});  
+							}
+						}
+					)
+				}
+				else{
+					Swal.fire({
+					icon: 'question',
+					title: '¿Desea Desactivar este Tipo de Documento?',
+					showDenyButton: true,
+					confirmButtonText: 'Activar',
+					confirmButtonColor: '#01CC42',
+					denyButtonText: 'Cancelar',
+					denyButtonColor: '#FF121A',
+					}).then(
+						(result) => {
+							if (result.isConfirmed){
+								document.form2.cambioestado.value = "0";
+								document.form2.submit();
+							}
+							else if (result.isDenied){
+								document.form2.nocambioestado.value = "0";
+								Swal.fire({
+									icon: 'info',
+									title: 'No se Desactivo el Tipo de Documento',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 2500
+								}).then((result) => {
+									if (result.dismiss === Swal.DismissReason.timer || result.isConfirmed) {
+										document.form2.submit();
+									}
+								});  
+							}
+						}
+					)
 				}
 			}
-			function respuestaconsulta(estado,pregunta)
-			{
-				if(estado=="S")
-				{
-					switch(pregunta)
-					{
-						case "1":	document.form2.cambioestado.value="1";break;
-						case "2":	document.form2.cambioestado.value="0";break;
-						case "3":	document.getElementById('ocudelplan').value="1";break;
+			function anular(id){
+				Swal.fire({
+					icon: 'question',
+					title: '¿Esta Seguro de Eliminar la documentación ' + id + '?',
+					showDenyButton: true,
+					confirmButtonText: 'Eliminar',
+					confirmButtonColor: '#01CC42',
+					denyButtonText: 'Cancelar',
+					denyButtonColor: '#FF121A',
+				}).then(
+					(result) => {
+						if (result.isConfirmed){
+							document.getElementById('eliminadocumento').value = id;
+							document.form2.submit();
+						}
+						else if (result.isDenied){
+							Swal.fire({
+								icon: 'info',
+								title: 'No se elimino la documentación',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
+						}
 					}
-				}
-				else
-				{
-					switch(pregunta)
-					{
-						case "1":	document.form2.nocambioestado.value="1";break;
-						case "2":	document.form2.nocambioestado.value="0";break;
-						case "3":   document.getElementById('ocudelplan').value="2";break;
-					}
-				}
-				document.form2.submit();
+				)
 			}
 		</script>
 		<?php
-		$scrtop=$_GET['scrtop'];
-		if($scrtop=="") $scrtop=0;
-		echo"<script>
-			window.onload=function(){
-				$('#divdet').scrollTop(".$scrtop.")
+			$scrtop = $_GET['scrtop'];
+			if($scrtop == "") {
+				$scrtop = 0;
 			}
-		</script>";
-		$gidcta="'".$_GET['idcta']."'";
-		if(isset($_GET['filtro']))
-			$_POST['nombre']=$_GET['filtro'];
+			echo"<script>
+				window.onload=function(){
+					$('#divdet').scrollTop(".$scrtop.")
+				}
+			</script>";
+			$gidcta = "'".$_GET['idcta']."'";
+			if(isset($_GET['filtro'])){
+				$_POST['nombre'] = $_GET['filtro'];
+			}
 		?>
 	</head>
 	<body>
@@ -113,154 +189,163 @@
 			<tr><?php menu_desplegable("meci");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
-					<a href="meci-gestiondoc.php" class="tooltip bottom mgbt"><img src="imagenes/add.png"/><span class="tiptext">Nuevo</span></a>
-					<a class="tooltip bottom mgbt"><img src="imagenes/guarda.png"  /></a>
-					<a onClick="document.form2.submit()" class="tooltip bottom mgbt"><img src="imagenes/busca.png" /><span class="tiptext">Buscar</span></a>
-					<a class="tooltip bottom mgbt" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();"><img src="imagenes/nv.png"><span class="tiptext">Nueva Ventana</span></a>
-					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pestaña</span></a>
+					<img src="imagenes/add.png" onClick="location.href='meci-gestiondoc.php'" class="mgbt" title="Nuevo"/>
+					<img src="imagenes/guardad.png" class="mgbt1"/>
+					<img src="imagenes/busca.png" onClick="document.form2.submit()" class="mgbt" title="Buscar"/>
+					<img src="imagenes/nv.png" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="mgbt" title="Nueva Ventana">
+					<img src="imagenes/duplicar_pantalla.png" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt" title="Duplicar pestaña">
 				</td>
 			</tr>
 		</table>	
-		<div id="bgventanamodalm" class="bgventanamodalm">
-			<div id="ventanamodalm" class="ventanamodalm">
-				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
-				</IFRAME>
-			</div>
-		</div>
 		<?php
-		if($_GET['numpag']!=""){
-			$oculto=$_POST['oculto'];
-			if($oculto!=2){
-				$_POST['numres']=$_GET['limreg'];
-				$_POST['numpos']=$_GET['limreg']*($_GET['numpag']-1);
-				$_POST['nummul']=$_GET['numpag']-1;
+			if($_GET['numpag'] != ""){
+				$oculto = $_POST['oculto'];
+				if($oculto != 2){
+					$_POST['numres'] = $_GET['limreg'];
+					$_POST['numpos'] = $_GET['limreg']*($_GET['numpag']-1);
+					$_POST['nummul'] = $_GET['numpag']-1;
+				}
+			}else{
+				if($_POST['nummul'] == ""){
+					$_POST['numres'] = 10;
+					$_POST['numpos'] = 0;
+					$_POST['nummul'] = 0;
+				}
 			}
-		}
-		else{
-			if($_POST['nummul']==""){
-				$_POST['numres']=10;
-				$_POST['numpos']=0;
-				$_POST['nummul']=0;
-			}
-		}
 		?>
 		<form name="form2" method="post" action="meci-gestiondocbusca.php" enctype="multipart/form-data">
 			<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado'];?>"/>
 			<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>"/>
 			<?php
-				if($_POST['oculto']=="")
-				{
-					$_POST['cambioestado']="";
-					$_POST['nocambioestado']="";
+				if($_POST['oculto'] == ""){
+					$_POST['cambioestado'] = "";
+					$_POST['nocambioestado'] = "";
+					$_POST['eliminadocumento'] = '';
 				}
 				//*****************************************************************
-				if($_POST['cambioestado']!="")
-				{
-					if($_POST['cambioestado']=="1")
-					{
-						$sqlr ="UPDATE calgestiondoc SET estado='S' WHERE  codigospid='$_POST[idestado]'";
+				if($_POST['cambioestado'] != ""){
+					if($_POST['cambioestado'] == "1"){
+						$sqlr = "UPDATE calgestiondoc SET estado='S' WHERE  codigospid = '".$_POST['idestado']."'";
+						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+					}else{
+						$sqlr = "UPDATE calgestiondoc SET estado='N' WHERE codigospid = '".$_POST['idestado']."'";
 						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
 					}
-					else 
-					{
-						$sqlr ="UPDATE calgestiondoc SET estado='N' WHERE codigospid='$_POST[idestado]'";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
-					}
-					echo"<script>document.form2.cambioestado.value=''</script>";
+					echo"<script>document.form2.cambioestado.value = ''</script>";
 				}
 				//*****************************************************************
-				if($_POST['nocambioestado']!="")
-				{
-					if($_POST['nocambioestado']=="1"){$_POST['lswitch1'][$_POST['idestado']]=1;}
-					else {$_POST['lswitch1'][$_POST['idestado']]=0;}
-					echo"<script>document.form2.nocambioestado.value=''</script>";
+				if($_POST['nocambioestado'] != ""){
+					if($_POST['nocambioestado'] == "1"){
+						$_POST['lswitch1'][$_POST['idestado']] = 1;
+					}else {
+						$_POST['lswitch1'][$_POST['idestado']] = 0;
+					}
+					echo"<script>document.form2.nocambioestado.value = ''</script>";
 				}
 			?>
 			<table  class="inicio ancho">
 				<tr>
-					<td class="titulos" colspan="4" width='100%'>:: Buscar Gesti&oacute;n Documental </td>
-					<td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
+					<td class="titulos" colspan="4">:: Buscar Gesti&oacute;n Documental </td>
+					<td class="cerrar" style="width:7%" onClick="location.href='meci-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
 					<td class="saludo1" style="width:5%">Proceso:</td>
-					<td style="width:30%"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>"/></td>
+					<td style="width:30%"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style="width:100%"/></td>
 					<td class="saludo1" style="width:13%">C&oacute;digo SPID:</td>
 					<td><input type="text" name="documento" id="documento" value="<?php echo $_POST['documento'];?>"  maxlength="16"/></td>
 				</tr>                       
 			</table>
-			<input name="oculto" id='oculto' type="hidden" value="1">
-			<input name="iddel" id="iddel" type="hidden" value="<?php echo $_POST['iddel']?>">
-			<input name="ocudel" id="ocudel" type="hidden" value="<?php echo $_POST['ocudel']?>">
-			<input name="archdel" id="archdel" type="hidden" value="<?php echo $_POST['archdel']?>">
-			<input name="nomdel" id="nomdel" type="hidden" value="<?php echo $_POST['nomdel']?>">
-			<input name="idclase" id="idclase" type="hidden" value="<?php echo $_POST['idclase']?>">
-			<input name="ocudelplan" id="ocudelplan" type="hidden" value="<?php echo $_POST['ocudelplan']?>">
-			<input name="contador" id="contador" type="hidden" value="<?php echo $_POST['contador']?>">
+			<input type="hidden" name="oculto" id='oculto' value="1">
+			<input type="hidden" name="iddel" id="iddel" value="<?php echo $_POST['iddel']?>">
+			<input type="hidden" name="ocudel" id="ocudel" value="<?php echo $_POST['ocudel']?>">
+			<input type="hidden" name="archdel" id="archdel" value="<?php echo $_POST['archdel']?>">
+			<input type="hidden" name="eliminadocumento" id="eliminadocumento" value="<?php echo $_POST['eliminadocumento']?>">
+			<input type="hidden" name="nomdel" id="nomdel" value="<?php echo $_POST['nomdel']?>">
+			<input type="hidden" name="idclase" id="idclase" value="<?php echo $_POST['idclase']?>">
+			<input type="hidden" name="ocudelplan" id="ocudelplan" value="<?php echo $_POST['ocudelplan']?>">
+			<input type="hidden" name="contador" id="contador" value="<?php echo $_POST['contador']?>">
 			<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado'];?>"/>
 			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
 			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
 			<div class="subpantallac5" style="height:68%; width:99.6%; overflow-x:hidden;">
 				<?php
-					if($_POST['ocudelplan']=="1")//Eliminar Archivos
-					{
-						$sqlr="UPDATE callistadoc SET nomarchivo='' WHERE id='$_POST[idclase]'";
-						echo "<script>document.form2.ocudelplan.value='2';</script>";
+					//Eliminar documento
+					if($_POST['eliminadocumento'] != ''){
+						$sql = "DELETE FROM calgestiondoc WHERE codigospid = '".$_POST['eliminadocumento']."'";
+						mysqli_query($linkbd,$sql);
+						$sql = "DELETE FROM callistadoc WHERE codigospid = '".$_POST['eliminadocumento']."'";
+						mysqli_query($linkbd,$sql);
+						echo "
+						<script>
+							document.form2.eliminadocumento.value = '';
+						</script>";
 					}
-					if (is_uploaded_file($_FILES['upload']['tmp_name'][$_POST['contador']])) //Cargar Archivo
-					{	
+					//Eliminar Archivos
+					if($_POST['ocudelplan']=="1"){
+						$sqlr = "UPDATE callistadoc SET nomarchivo = '' WHERE id = '".$_POST['idclase']."'";
+						mysqli_query($linkbd,$sqlr);
+						$filename = "informacion/calidad_documental/documentos/" . $_POST['archdel'];
+						if (file_exists($filename)) {
+							unlink($filename);
+						}
+						echo "
+						<script>
+							document.form2.ocudelplan.value = '2';
+							document.form2.idclase.value = '';
+							document.form2.archdel.value = '';
+							document.form2.nomdel.value = '';
+						</script>";
+					}
+					//Cargar Archivo
+					if (is_uploaded_file($_FILES['upload']['tmp_name'][$_POST['contador']])){	
 						$trozos = explode(".",$_FILES['upload']['name'][$_POST['contador']]);  
 						$extension = end($trozos);  
-						$nomar=$_POST['nomdel'].".".$extension;
+						$nomar = $_POST['nomdel'].".".$extension;
 						copy($_FILES['upload']['tmp_name'][$_POST['contador']], "informacion/calidad_documental/documentos/".$nomar);
-						$sqlr="UPDATE callistadoc SET nomarchivo='$nomar' WHERE id='$_POST[idclase]'";
+						$sqlr = "UPDATE callistadoc SET nomarchivo = '$nomar' WHERE id = '".$_POST['idclase']."'";
 						mysqli_query($linkbd,$sqlr);
 					}
-					$contad=0;
-					$crit1=" ";
-					$crit2=" ";
-					if ($_POST['nombre']!="")
-					{
-						$sqlr2="SELECT id FROM calprocesos WHERE nombre LIKE '%$_POST[nombre]%'";
-						$res2= mysqli_query($linkbd,$sqlr2);
+					$contad = 0;
+					$crit1 = " ";
+					$crit2 = " ";
+					if ($_POST['nombre'] != ""){
+						$sqlr2 = "SELECT id FROM calprocesos WHERE nombre LIKE '%".$_POST['nombre']."%'";
+						$res2 = mysqli_query($linkbd,$sqlr2);
 						$row2 = mysqli_fetch_row($res2);
-						$proceso=$row2[0];
-						$crit1=" AND (cgd.proceso='$proceso') ";
+						$proceso = $row2[0];
+						$crit1 = " AND (cgd.proceso='$proceso') ";
 					}
-					if ($_POST['documento']!=""){$crit2=" AND cgd.codigospid LIKE '%$_POST[documento]%' ";}
-					$sqlr="SELECT cgd.*, cld.* FROM calgestiondoc cgd, callistadoc cld WHERE cgd.idarchivo=cld.id $crit1 $crit2";
+					if ($_POST['documento'] != ""){
+						$crit2 = " AND cgd.codigospid LIKE '%$_POST[documento]%' ";
+					}
+					$sqlr = "SELECT cgd.*, cld.* FROM calgestiondoc cgd, callistadoc cld WHERE cgd.idarchivo = cld.id $crit1 $crit2";
 					$resp = mysqli_query($linkbd,$sqlr);
-					$_POST['numtop']=mysqli_num_rows($resp);
-					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
-					$sqlr="SELECT cgd.*, cld.* FROM calgestiondoc cgd, callistadoc cld WHERE cgd.idarchivo=cld.id  $crit1 $crit2 ORDER BY cgd.proceso, cgd.id LIMIT $_POST[numpos],$_POST[numres]";
+					$_POST['numtop'] = mysqli_num_rows($resp);
+					$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
+					$sqlr = "SELECT cgd.*, cld.* FROM calgestiondoc cgd, callistadoc cld WHERE cgd.idarchivo = cld.id  $crit1 $crit2 ORDER BY cgd.proceso, cgd.id LIMIT ".$_POST['numpos'].",".$_POST['numres'];
 					$resp = mysqli_query($linkbd,$sqlr);
 					$ntr = mysqli_num_rows($resp);
-					$con=1;
-					$numcontrol=$_POST['nummul']+1;
-					if($nuncilumnas==$numcontrol)
-					{
-						$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
-						$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px'>";
+					$con = 1;
+					$numcontrol = $_POST['nummul']+1;
+					if($nuncilumnas == $numcontrol){
+						$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
+						$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px'>";
+					}else{
+						$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
+						$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 					}
-					else 
-					{
-						$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
-						$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
-					}
-					if($_POST['numpos']==0)
-					{
-						$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
-						$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
-					}
-					else
-					{
-						$imagenback="<img src='imagenes/back01.png' style='width:17px' title='Anterior' onClick='numanterior();'>";
-						$imagensback="<img src='imagenes/skip_back01.png' style='width:16px' title='Inicio' onClick='saltocol(\"1\")'>";
+					if($_POST['numpos'] == 0){
+						$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
+						$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
+					}else{
+						$imagenback = "<img src='imagenes/back01.png' style='width:17px' title='Anterior' onClick='numanterior();'>";
+						$imagensback = "<img src='imagenes/skip_back01.png' style='width:16px' title='Inicio' onClick='saltocol(\"1\")'>";
 					}
 					echo "
 						<table class='inicio' align='center' width='80%'>
 							<tr>
-								<td colspan='10' class='titulos'>.: Resultados Busqueda:</td>
+								<td colspan='11' class='titulos'>.: Resultados Busqueda:</td>
 								<td class='submenu'>
 									<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 										<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
@@ -272,7 +357,7 @@
 								</td>
 							</tr>
 							<tr>
-								<td colspan='5'>Encontrados: $_POST[numtop]</td>
+								<td colspan='6'>Encontrados:".$_POST['numtop']."</td>
 							</tr>
 							<tr>
 								<td class='titulos2' style='width:10%'>C&oacute;digo SPID</td>
@@ -283,81 +368,89 @@
 								<td class='titulos2' style='width:5%;text-align:center;' colspan='4'>Plantilla</td>
 								<td class='titulos2' style='width:3%'>Versi&oacute;n</td>
 								<td class='titulos2' style='width:6%'>Estado</td>
+								<td class='titulos2' style='width:5%'>Eliminar</td>
 							</tr>";	
-					$iter='saludo1a';
-					$iter2='saludo2';
-					$filas=1;
-					while ($row =mysqli_fetch_row($resp)) 
-					{
-						$sqlr2="SELECT nombre FROM calprocesos WHERE id='$row[1]'";
-						$res2=mysqli_query($linkbd,$sqlr2);
+					$iter = 'saludo1a';
+					$iter2 = 'saludo2';
+					$filas = 1;
+					while ($row = mysqli_fetch_row($resp)){
+						$sqlr2 = "SELECT nombre FROM calprocesos WHERE id = '$row[1]'";
+						$res2 = mysqli_query($linkbd,$sqlr2);
 						$row2 = mysqli_fetch_row($res2);
-						$procesos=$row2[0];
-						$sqlr2="SELECT nombre FROM caldocumentos WHERE id='$row[2]'";
-						$res2=mysqli_query($linkbd,$sqlr2);
+						$procesos = $row2[0];
+						$sqlr2 = "SELECT nombre FROM caldocumentos WHERE id = '$row[2]'";
+						$res2 = mysqli_query($linkbd,$sqlr2);
 						$row2 = mysqli_fetch_row($res2);
-						$documentos=$row2[0];
-						$sqlr2="SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPOS_DE_POLITICAS' AND valor_inicial='$row[3]'";
-						$res2=mysqli_query($linkbd,$sqlr2);
+						$documentos = $row2[0];
+						$sqlr2 = "SELECT descripcion_valor FROM dominios WHERE nombre_dominio = 'TIPOS_DE_POLITICAS' AND valor_inicial = '$row[3]'";
+						$res2 = mysqli_query($linkbd,$sqlr2);
 						$row2 = mysqli_fetch_row($res2);
-						$politicas=$row2[0];
-						if($row[8]=='S') {$coloracti="#0F0";$_POST['lswitch1'][$row[4]]=0;}
-						else {$coloracti="#C00";$_POST['lswitch1'][$row[4]]=1;}
-						if($gidcta!="")
-						{
-							if($gidcta=="'".$row[4]."'"){
+						$politicas = $row2[0];
+						if($row[8] == 'S') {
+							$coloracti = "#0F0";
+							$_POST['lswitch1'][$row[4]] = 0;
+						}else {
+							$coloracti = "#C00";
+							$_POST['lswitch1'][$row[4]] = 1;
+						}
+						if($gidcta != ""){
+							if($gidcta == "'".$row[4]."'"){
 								$estilo='background-color:#FF9';
-							}
-							else{
+							}else{
 								$estilo="";
 							}
-						}
-						else
-						{
+						}else{
 							$estilo="";
 						}
-
-						if ($row[15]!="")
-						{
-							$bdescargar="<a href='informacion/calidad_documental/documentos/$row[15]' target='_blank' ><img src='imagenes/descargar.png'  title='(Descargar)' ></a>";
-							$beliminar="<a href='#' onClick='eliminar_arch(\"$row[9]\",\"$row[15]\",\"$row[10].\");'><img src='imagenes/cross.png'></a>";
-							$bcargar="<div class='upload' style='display:none'><input type='file' name='upload[]'/></div><img src='imagenes/del3.png' >";
-						} 
-						else
-						{
-							$bdescargar="<img src='imagenes/vacio2.png' title='(Sin Plantilla)'>";
-							$beliminar="<img src='imagenes/del4.png'>";
-							$bcargar="<div class='upload'><input type='file' name='upload[]' onFocus='document.form2.contador.value=$contad; document.form2.idclase.value=\"$row[9]\";document.form2.nomdel.value=\"$row[10]\";' onChange='document.form2.submit();' /><img src='imagenes/attach.png'  title='(Cargar)' /> </div>";
+						if ($row[15]!=""){
+							$bdescargar = "<a href='informacion/calidad_documental/documentos/$row[15]' target='_blank' ><img src='imagenes/descargar.png'  title='(Descargar)' ></a>";
+							$beliminar = "<a href='#' onClick='eliminar_arch(\"$row[9]\",\"$row[15]\",\"$row[10].\");'><img src='imagenes/cross.png'></a>";
+							$bcargar = "<div class='upload' style='display:none'><input type='file' name='upload[]'/></div><img src='imagenes/del3.png' >";
+							$clase = 'garbageY';
+							$titulo = 'Planilla Asignada';
+							$okelimina = '';
+						}else{
+							$bdescargar = "<img src='imagenes/vacio2.png' title='(Sin Plantilla)'>";
+							$beliminar = "<img src='imagenes/del4.png'>";
+							$bcargar = "<div class='upload'><input type='file' name='upload[]' onFocus='document.form2.contador.value=$contad; document.form2.idclase.value=\"$row[9]\";document.form2.nomdel.value=\"$row[10]\";' onChange='document.form2.submit();' /><img src='imagenes/attach.png'  title='(Cargar)' /> </div>";
+							$clase = 'garbageX';
+							$titulo = 'Eliminar';
+							$okelimina = "anular('".$row[4]."')";
 						}
-						if($row[16]=="N"){$enrepara="<img src='imagenes/b_tblops.png' title='(En Mejora)'>";}
-						else{$enrepara="<img src='imagenes/confirm.png' title='(Activo)' title='(Activo)'>";}
+						if($row[16] == "N"){
+							$enrepara="<img src='imagenes/b_tblops.png' title='(En Mejora)'>";
+						}else{
+							$enrepara = "<img src='imagenes/confirm.png' title='(Activo)' title='(Activo)'>";
+						}
 						$contad++;
-						if($politicas==""){$nombredel="$procesos\\n$documentos";}
-						else{$nombredel="$procesos\\n$politicas";}
+						if($politicas == ""){
+							$nombredel = "$procesos\\n$documentos";
+						}else{
+							$nombredel = "$procesos\\n$politicas";
+						}
 
-						$idcta="'".$row[4]."'";
-						$numfil="'".$filas."'";
-						$filtro="'".$_POST['nombre']."'";
-						
+						$idcta = "'".$row[4]."'";
+						$numfil = "'".$filas."'";
+						$filtro = "'".$_POST['nombre']."'";
 						echo "
-							<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo'>
-								
-								<td class='icoop'>$row[4]</td>
-								<td class='icoop'>$procesos</td>
-								<td class='icoop'>$documentos</td>
-								<td class='icoop'>$politicas</td>
-								<td class='icoop'>$row[6]</td>
+							<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" $estilo'>
+								<td>$row[4]</td>
+								<td >$procesos</td>
+								<td >$documentos</td>
+								<td >$politicas</td>
+								<td >$row[6]</td>
 								<td style='text-align:center;'>$bdescargar</td>
 								<td style='text-align:center;'>$bcargar</td>
 								<td style='text-align:center;'>$beliminar</td>
 								<td style='text-align:center;'>$enrepara</td>
 								<td style='text-align:center;'>$row[11]</td>
 								<td class='centrartext'><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[4]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[4]\",\"".$_POST['lswitch1'][$row[4]]."\")' /></td>
+								<td style='font: 110% sans-serif; display: flex; justify-content: center;' onclick=\"$okelimina\"><div class='$clase' title='$titulo'></td>
 							</tr>";
 							$con+=1;
-							$aux=$iter;
-							$iter=$iter2;
-							$iter2=$aux;
+							$aux = $iter;
+							$iter = $iter2;
+							$iter2 = $aux;
 							$filas++;
 						}
 					echo"
@@ -367,12 +460,15 @@
 								<td style='text-align:center;'>
 									<a href='#'>$imagensback</a>&nbsp;
 									<a href='#'>$imagenback</a>&nbsp;&nbsp;";
-					if($nuncilumnas<=9){$numfin=$nuncilumnas;}
+					if($nuncilumnas <= 9){$numfin = $nuncilumnas;}
 					else{$numfin=9;}
 					for($xx = 1; $xx <= $numfin; $xx++)
 					{
-						if($numcontrol<=9){$numx=$xx;}
-						else{$numx=$xx+($numcontrol-9);}
+						if($numcontrol<=9){
+							$numx=$xx;
+						}else{
+							$numx=$xx+($numcontrol-9);
+						}
 						if($numcontrol==$numx){echo"<a href='#' onClick='saltocol(\"$numx\")'; style='color:#24D915'> $numx </a>";}
 						else {echo"<a href='#' onClick='saltocol(\"$numx\")'; style='color:#000000'> $numx </a>";}
 					}
