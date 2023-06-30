@@ -953,16 +953,24 @@
                     if ($datosBase[$i][0] == 'D') {
 
                         $cpc = $datosBase[$i][13];
-                        $inicial = substr($datosBase[$i][13],0,1);
-
-                        if($inicial >= 0 || $inicial <= 4) {
-
-                            $queryCpc = "SELECT titulo FROM ccpetbienestransportables WHERE grupo LIKE '$cpc'";
-                        }
-                        else if ($inicial >= 5 || $inicial <= 9) {
-                            $queryCpc = "SELECT titulo FROM ccpetbienestransportables WHERE grupo LIKE '$cpc'";
-                        }
+                        $inicial =  intval(substr($datosBase[$i][13],0,1));
                         
+                        if($inicial >= 0 && $inicial <= 4) {
+
+                            $queryCpc = "SELECT titulo FROM ccpetbienestransportables WHERE grupo LIKE '$cpc'";
+                            $rowCpc = mysqli_fetch_assoc(mysqli_query($linkbd, $queryCpc));
+                            $datosBase[$i][20] = $rowCpc['titulo'];
+                        }
+                        else if ($inicial >= 5 && $inicial <= 9) {
+                            $queryCpc = "SELECT titulo FROM ccpetservicios WHERE grupo LIKE '$cpc'";
+                            $rowCpc = mysqli_fetch_assoc(mysqli_query($linkbd, $queryCpc));
+                            $datosBase[$i][20] = $rowCpc['titulo'];
+                        }
+
+                        
+                    }
+                    else {
+                        $datosBase[$i][20] = "";
                     }
                     
                     if ($datosBase[$i][12] >= 0 || $datosBase[$i][14] >= 0) {

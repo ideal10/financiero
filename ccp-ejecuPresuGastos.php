@@ -167,6 +167,7 @@
 										<th class="titulosnew00" style="width:6%;">Contracredito</th>
 										<th class="titulosnew00" style="width:6%;">Definitivo</th>
 										<th class="titulosnew00" style="width:3%;">CPC</th>
+										<th class="titulosnew00" style="width:6%;">Nom. CPC</th>
 										<th class="titulosnew00" style="width:6%;">Disponibilidad</th>
 										<th class="titulosnew00" style="width:6%;">Compromisos</th>
 										<th class="titulosnew00" style="width:6%;">Obligacion</th>
@@ -176,7 +177,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(det,index) in detalles" v-bind:class="det[0] == 'A' ? 'saludo2a' : 'saludo1a'" v-on:dblclick="auxiliarDetalle(det)">
+                                    <tr v-for="(det,index) in detalles" v-bind:class="(det[0] == 'A' ? 'saludo2a' : (det[0] == 'C' ? 'saludo3a' : 'saludo1a'))" v-on:dblclick="auxiliarDetalle(det)">
 										<td style="width:3%; text-align:center; ">{{ det[1] }}</td>
 										<td style="width:3%; text-align:center; ">{{ det[2] }}</td>
 										<td style="width:5%; text-align:center; ">{{ det[3] }}</td>
@@ -191,6 +192,7 @@
 										<td style="width:6%; text-align:right; ">{{ formatonumero(det[11]) }}</td>
 										<td style="width:6%; text-align:right; ">{{ formatonumero(det[12]) }}</td>
 										<td style="width:3%; text-align:center; ">{{ det[13] }}</td>
+										<td style="width:3%; text-align:left; ">{{ det[20] }}</td>
 										<td style="width:6%; text-align:right; ">{{ formatonumero(det[14]) }}</td>
 										<td style="width:6%; text-align:right; ">{{ formatonumero(det[15]) }}</td>
 										<td style="width:6%; text-align:right; ">{{ formatonumero(det[16]) }}</td>
@@ -203,6 +205,7 @@
 										<input type='hidden' name='codigo[]' v-model="det[3]">
 										<input type='hidden' name='nombre[]' v-model="det[4]">
 										<input type='hidden' name='fuente[]' v-model="det[5]">
+										<input type='hidden' name='nomFuente[]' v-model="det[19]">
 										<input type='hidden' name='medioPago[]' v-model="det[6]">
 										<input type='hidden' name='presuInicial[]' v-model="det[7]">
 										<input type='hidden' name='adicion[]' v-model="det[8]">
@@ -211,6 +214,7 @@
 										<input type='hidden' name='contraCredito[]' v-model="det[11]">
 										<input type='hidden' name='definitivo[]' v-model="det[12]">
 										<input type='hidden' name='cpc[]' v-model="det[13]">
+										<input type='hidden' name='nomCpc[]' v-model="det[20]">
 										<input type='hidden' name='dosponibilidad[]' v-model="det[14]">
 										<input type='hidden' name='compromisos[]' v-model="det[15]">
 										<input type='hidden' name='obligacion[]' v-model="det[16]">
