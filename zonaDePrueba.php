@@ -14,13 +14,13 @@ while ($rowInicial = mysqli_fetch_row($resInicial)) {
     $rowCliente = mysqli_fetch_row(mysqli_query($linkbd, $srvCliente));
 
     if ($rowCliente[0] != "") {
-        $srvfacturas = "UPDATE srvfacturas SET deuda_anterior = $rowInicial[2], interes = interes + $rowInicial[3] WHERE cliente = $rowCliente[0] AND id_servicio = $rowInicial[1]";
+        $srvfacturas = "UPDATE srvfacturas SET deuda_anterior = $rowInicial[2], interes_mora = $rowInicial[3] WHERE cliente = $rowCliente[0] AND id_servicio = $rowInicial[1]";
         mysqli_query($linkbd, $srvfacturas);
     
         $srvdetalles8 = "UPDATE srvdetalles_facturacion SET credito = $rowInicial[2] WHERE id_cliente = $rowCliente[0] AND id_servicio = $rowInicial[1] AND id_tipo_cobro = 8";
         mysqli_query($linkbd, $srvdetalles8);
     
-        $srvdetalles10 = "UPDATE srvdetalles_facturacion SET credito = credito + $rowInicial[3] WHERE id_cliente = $rowCliente[0] AND id_servicio = $rowInicial[1] AND id_tipo_cobro = 10";
+        $srvdetalles10 = "UPDATE srvdetalles_facturacion SET credito = $rowInicial[3] WHERE id_cliente = $rowCliente[0] AND id_servicio = $rowInicial[1] AND id_tipo_cobro = 10";
         mysqli_query($linkbd, $srvdetalles10);
     }
 }
