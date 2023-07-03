@@ -5,6 +5,7 @@
 
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
+    ini_set('max_execution_time',9999999999);
 
     $out = array('error' => false);
 
