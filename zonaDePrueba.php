@@ -6,21 +6,22 @@ ini_set('max_execution_time',99999999);
 $linkbd = conectar_v7();
 $linkbd -> set_charset("utf8"); 
 
-$sqlRecaudos = "SELECT cod_usuario FROM srv_recaudo_factura WHERE estado = 'ACTIVO' ORDER BY codigo_recaudo ASC";
-$resRecaudos = mysqli_query($linkbd, $sqlRecaudos);
-while ($rowRecaudos = mysqli_fetch_row($resRecaudos)) {
+$sqlInicial = "SELECT cod_usuario, servicio_id, valor_capital, interes FROM srv_temporal";
+$resInicial = mysqli_query($linkbd, $sqlInicial);
+while ($rowInicial = mysqli_fetch_row($resInicial)) {
     
-    $queryClear1 = "DELETE FROM srv_temporal WHERE cod_usuario = '$rowRecaudos[0]'";
-    mysqli_query($linkbd, $queryClear1);
-}    
+    $srvCliente = "SELECT id FROM srvclientes WHERE cod_usuario = $rowInicial[0]";
+    $rowCliente = mysqli_fetch_row(mysqli_query($linkbd, $srvCliente));
 
-$sqlAcuerdos = "SELECT cod_usuario FROM srv_acuerdo_cab WHERE estado_acuerdo = 'Activo' ORDER BY codigo_acuerdo ASC";
-$resAcuerdos = mysqli_query($linkbd, $sqlAcuerdos);
-while ($rowAcuerdos = mysqli_fetch_row($resAcuerdos)) {
-    
-    $queryClear2 = "DELETE FROM srv_temporal WHERE cod_usuario = '$rowAcuerdos[0]'";
-    mysqli_query($linkbd, $queryClear2);
+    $srvfacturas = "UPDATE srvfacturas SET deuda_anterior = $rowInicial[2], interes = interes + $rowInicial[3] WHERE cliente = $rowCliente[0] AND id_servicio = $rowInicial[1]";
+    echo $srvfacturas . "<br>";
+
+    $srvdetalles8 = "UPDATE srvdetalles_facturacion SET credito = $rowInicial[2] WHERE id_cliente = $rowCliente[0] AND id_servicio = $rowInicial[1] AND id_tipo_cobro = 8";
+    echo $srvdetalles8 . "<br>";
+
+    $srvdetalles10 = "UPDATE srvdetalles_facturacion SET credito = credito + $rowInicial[2] WHERE id_cliente = $rowCliente[0] AND id_servicio = $rowInicial[1] AND id_tipo_cobro = 10";
+    echo $srvdetalles10 . "<br>";
 }
 
-echo "Actualizado";
+echo "Actualizado2";
 ?>
