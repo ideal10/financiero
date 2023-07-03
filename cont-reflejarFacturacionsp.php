@@ -8,6 +8,7 @@
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
+    ini_set('max_execution_time',99999999);
 	titlepag();
 ?>
 <!DOCTYPE >
