@@ -834,6 +834,7 @@
 										$difecha=$fechafin-$fechaini;
 										$fechainiciocobro=$fecha[2];
 										$vigenciacobro=$fecha[3];
+										$diascobro=$fecha[1];
 										$diasd=$difecha/(24*60*60);
 										$diasd=floor($diasd);
 										$totalintereses=0; 
@@ -894,6 +895,7 @@
 										$difecha=$fechafin-$fechaini;
 										$fechainiciocobro=$fecha[2];
 										$vigenciacobro=$fecha[3];
+										$diascobro=$fecha[1];
 										$diasd=$difecha/(24*60*60);
 										$diasd=floor($diasd);
 										$totalintereses=0; 
