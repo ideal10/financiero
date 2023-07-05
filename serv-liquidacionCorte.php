@@ -983,6 +983,8 @@
 											}
 
 											$valorInteres = $deuda * $interes;
+											$interesAnterior = consultaValorInteres($facturaAnt, $rowAsignacionServicio[0]);
+											$valorInteres = $valorInteres + $interesAnterior;
 
 											if($valorInteres > 0)
 											{
@@ -1148,7 +1150,7 @@
 						}
 						
 						
-						for ($x=0; $x < count($id_cliente2); $x++) 
+						/* for ($x=0; $x < count($id_cliente2); $x++) 
 						{
 							//Cabecera contabilidad
 							$totalCredito = 0;
@@ -1361,7 +1363,7 @@
 								}
 							}
 							
-						}
+						} */
 					}
 					else
 					{

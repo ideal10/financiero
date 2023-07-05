@@ -576,7 +576,7 @@
         $valorFactura = 0;
         
         $linkbd = conectar_v7();
-        $sql = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND id_servicio = '$idServicio' AND tipo_movimiento = '101'";
+        $sql = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND id_servicio = '$idServicio' AND tipo_movimiento = '101' AND id_tipo_cobro <> 10";
         $res = mysqli_query($linkbd,$sql);
         $row = mysqli_fetch_row($res);
 
@@ -589,6 +589,25 @@
         
 
         return $valorFactura;
+    }
+
+    function consultaValorInteres($numeroFactura, $idServicio) {
+
+        $valorInteres = 0;
+        
+        $linkbd = conectar_v7();
+        $sql = "SELECT credito FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND id_servicio = '$idServicio' AND tipo_movimiento = '101' AND id_tipo_cobro = 10";
+        $res = mysqli_query($linkbd,$sql);
+        $row = mysqli_fetch_row($res);
+
+        if($row[0] != '') {
+            $valorInteres = $row[0];
+        }
+        else {
+            $valorInteres = 0;
+        }
+
+        return $valorInteres;
     }
 
     function buscaNombreBarrio($idBarrio)
