@@ -96,12 +96,14 @@
 								<td ></td>
 								<td ></td>
 								<td ></td>
+								<td ></td>
 								<td >Tesoreria</td>
 								<td colspan='2' >Contabilidad</td>
 							</tr>
 							<tr class='titulos' style='text-align:center;'>
 								<td id='col1' style='width: 7%'>Id Recaudo</td>
 								<td id='col1' style='width: 10%'>Fecha</td>
+								<td id='col1' style='width: 10%'>Medio pago</td>
 								<td id='col2'>Concepto</td>
 								<td id='col3' style='width: 10%'>Valor Total</td>
 								<td id='col6' style='width: 10%'>Valor Total</td>
@@ -124,7 +126,7 @@
 						}
 					}
 					//$sqlr="select T.id_egreso, T.valorpago, T.estado,T.concepto,T.fecha from tesoegresosnomina T where $queryDate ";
-					$sqlr="SELECT T.id_egreso, SUM(TD.valor), T.estado, T.concepto, T.fecha FROM tesoegresosnomina AS T INNER JOIN tesoegresosnomina_det AS TD ON TD.id_egreso = T.id_egreso WHERE $queryDate GROUP BY TD.id_egreso ORDER BY T.id_egreso";
+					$sqlr="SELECT T.id_egreso, SUM(TD.valor), T.estado, T.concepto, T.fecha, T.medio_pago FROM tesoegresosnomina AS T INNER JOIN tesoegresosnomina_det AS TD ON TD.id_egreso = T.id_egreso WHERE $queryDate GROUP BY TD.id_egreso ORDER BY T.id_egreso";
 					$resp = mysqli_query($linkbd, $sqlr);
 					$arreglo = Array();
 					$co="zebra1";
@@ -153,6 +155,11 @@
 						}
 						if ($row[2]!= $estadoCont){
 							$estilo='background-color:#9F33FF';
+						}
+
+						if($row[5] == "SSF")
+						{
+							$estilo='background-color:#51E5FA';
 						}
 						$sqlr1 = "SELECT * FROM tipo_comprobante WHERE codigo = $rw[3]";
 						$res2 = mysqli_query($linkbd, $sqlr1);
