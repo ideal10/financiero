@@ -168,6 +168,7 @@
 							<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$rw[0])' style='text-transform:uppercase;cursor: hand; $estilo; $stado' >
 								<td style='width:7%;' id='1'>$row[0]</td>
 								<td style='width:10%;' id='2'>$row[4]</td>
+								<td style='width:10%;' id='2'>$row[5]</td>
 								<td id='2'>$row[3]</td>
 								<td style='text-align:right;width:10%;' id='3'>$".number_format(round($row[1]),2,',','.')."</td>
 								<td  style='text-align:right;width:10%;' id='6'>$".number_format(round($rw[1]),2,',','.')."</td>
