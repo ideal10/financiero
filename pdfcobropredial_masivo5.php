@@ -67,10 +67,15 @@
 			$this->SetY(20.75);
 			$this->Cell(140.5);
 			$this->Cell(58.5,31,'','T',0,'L');
+
 				
 			$this->SetY(31.5);
 			$this->Cell(140.5);
 			$this->Cell(58.5,31,'','T',0,'L');
+
+			$this->SetY(31.5);
+			$this->Cell(50);
+			$this->Cell(90,21,'','T',0,'L');
 			
 			
 			//*******************************
@@ -80,30 +85,40 @@
 			
 			$this->SetY(13);
 			$this->Cell(135);
-			$this->Cell(38,5,utf8_decode('Código'),0,0,'C');
+			$this->Cell(38,5,utf8_decode('CODIGO TRD:'),0,0,'C');
 			
 			$this->SetY(24);
 			$this->Cell(135);
-			$this->Cell(38,5,'TRD',0,0,'C');
+			$this->Cell(38,5,'VERSION:',0,0,'C');
 			
 			$this->SetY(33.75);
 			$this->Cell(135);
-			$this->Cell(38,5,utf8_decode('Versión'),0,0,'C');
+			$this->Cell(38,5,utf8_decode('FECHA:'),0,0,'C');
 				
 			//*******************************
 			
 			#Textos Horizontales 2 **************			
 			$this->SetY(13);
 			$this->Cell(165);
-			$this->Cell(38,5,'D.A 2000',0,0,'C');
+			$this->Cell(38,5,'120.17.01',0,0,'C');
 			
 			$this->SetY(24);
 			$this->Cell(165);
-			$this->Cell(38,5,'120',0,0,'C');
+			$this->Cell(38,5,'3',0,0,'C');
 			
 			$this->SetY(33.75);
 			$this->Cell(165);
-			$this->Cell(38,5,'01',0,0,'C');
+			$this->Cell(38,5,'20-ENE-2022',0,0,'C');
+
+			$this->SetY(15);
+			$this->Cell(40);
+			$this->SetFont('Arial','',10);
+			$this->Cell(110,38,'DESPACHO DEL ALCALDE',0,0,'C');
+
+			$this->SetY(20);
+			$this->Cell(40);
+			$this->SetFont('Arial','',10);
+			$this->Cell(110,38,'SECRETARIA DE HACIENDA',0,0,'C');
 			
 			
 			$this->ln(5);
