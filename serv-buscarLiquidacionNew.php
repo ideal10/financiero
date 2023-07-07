@@ -195,7 +195,7 @@
                         $sql = "SET lc_time_names = 'es_ES'";
                         mysqli_query($linkbd,$sql);
 
-                        $sqlr = "SELECT D.id, D.id_cliente, D.id_corte, D.numero_facturacion, D.estado_pago, C.id_tercero, C.cod_usuario, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, UPPER(MONTHNAME(P.fecha_inicial)), UPPER(MONTHNAME(P.fecha_final)) FROM srvcortes_detalle AS D INNER JOIN srvclientes AS C ON D.id_cliente = C.id INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero INNER JOIN srvcortes AS P ON D.id_corte = P.numero_corte WHERE D.id_corte != '' $crit1 ORDER BY numero_facturacion DESC";
+                        $sqlr = "SELECT C.id, D.id_cliente, D.id_corte, D.numero_facturacion, D.estado_pago, C.id_tercero, C.cod_usuario, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, UPPER(MONTHNAME(P.fecha_inicial)), UPPER(MONTHNAME(P.fecha_final)) FROM srvcortes_detalle AS D INNER JOIN srvclientes AS C ON D.id_cliente = C.id INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero INNER JOIN srvcortes AS P ON D.id_corte = P.numero_corte WHERE D.id_corte != '' $crit1 ORDER BY numero_facturacion DESC";
                         $resp = mysqli_query($linkbd,$sqlr);
                         $informacionEncontrada = mysqli_num_rows($resp);
 
