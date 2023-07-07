@@ -256,7 +256,7 @@
 
 						if ($fechaInicial != '' && $fechaFinal != '') {
 
-							$sqlReciboCaja = "SELECT numero_facturacion, SUM(credito), id_cliente, fecha_movimiento FROM srvdetalles_facturacion WHERE estado = 'S' AND fecha_movimiento BETWEEN '$fechaInicial' AND '$fechaFinal' AND tipo_movimiento = '101' AND (id_tipo_cobro = '1' OR id_tipo_cobro = '2' OR id_tipo_cobro = '9') GROUP BY (numero_facturacion) ORDER BY numero_facturacion ASC";
+							$sqlReciboCaja = "SELECT numero_facturacion, SUM(credito), id_cliente, fecha_movimiento FROM srvdetalles_facturacion WHERE estado = 'S' AND fecha_movimiento BETWEEN '$fechaInicial' AND '$fechaFinal' AND tipo_movimiento = '101' AND (id_tipo_cobro = '1' OR id_tipo_cobro = '2') GROUP BY (numero_facturacion) ORDER BY numero_facturacion ASC";
 						}
 						else {
 							$sqlReciboCaja = "";
