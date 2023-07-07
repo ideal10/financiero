@@ -168,7 +168,11 @@
 								$resAnticipos = mysqli_query($linkbd, $sqlAnticipos);
 								$rowAnticipos = mysqli_fetch_row($resAnticipos);
 
-                                $totalRecaudado = $debito - $credito + $rowAnticipos[0];
+								$sqlAcuerdo = "SELECT SUM(valor_abono) FROM srvacuerdos_pago WHERE estado != 'N'";
+								$resAcuerdo = mysqli_query($linkbd, $sqlAcuerdo);
+								$rowAcuerdo = mysqli_fetch_row($resAcuerdo);
+
+                                $totalRecaudado = $debito - $credito + $rowAnticipos[0] + $rowAcuerdo[0];
                     ?>
                                 <tr class='<?php echo $iter ?>' style='text-transform:uppercase; text-align:center;'>
                                     <td> <?php echo $rowServicios['id'] ?> </td>
