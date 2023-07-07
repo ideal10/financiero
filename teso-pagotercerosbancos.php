@@ -627,9 +627,8 @@
 								}
 								else
 								{
-									$sqlr="select distinct tesoordenpago_retenciones.id_retencion, sum(tesoordenpago_retenciones.valor), tesoegresos.banco, tesoegresos.cuentabanco from tesoordenpago, tesoordenpago_retenciones,tesoegresos where tesoegresos.id_orden=tesoordenpago.id_orden and tesoegresos.estado='S' and MONTH(tesoegresos.fecha)='$_POST[mes]' AND YEAR(tesoegresos.fecha)='".$_POST['vigencias']."' and tesoordenpago_retenciones.id_retencion='".substr($_POST['ddescuentos'][$x],2,$tm-2)."' and tesoordenpago.id_orden=tesoordenpago_retenciones.id_orden AND tesoegresos.estado='S' AND tesoegresos.tipo_mov='201' AND tesoordenpago.tipo_mov='201' GROUP BY tesoegresos.banco, tesoegresos.cuentabanco";	  		
-									$res=mysqli_query($linkbd,$sqlr);		 
-									//echo "<br> ".$sqlr;
+									$sqlr="select distinct tesoordenpago_retenciones.id_retencion, sum(tesoordenpago_retenciones.valor), tesoegresos.banco, tesoegresos.cuentabanco from tesoordenpago, tesoordenpago_retenciones,tesoegresos where tesoegresos.id_orden=tesoordenpago.id_orden and tesoegresos.estado='S' and MONTH(tesoegresos.fecha)='$_POST[mes]' AND YEAR(tesoegresos.fecha)='".$_POST['vigencias']."' and tesoordenpago_retenciones.id_retencion='".substr($_POST['ddescuentos'][$x],2,$tm-2)."' and tesoordenpago.id_orden=tesoordenpago_retenciones.id_orden AND tesoegresos.estado='S' AND tesoegresos.tipo_mov='201' AND tesoordenpago.tipo_mov='201' GROUP BY tesoegresos.banco, tesoegresos.cuentabanco"; 	  		
+									$res=mysqli_query($linkbd,$sqlr);
 									while($row = mysqli_fetch_row($res))
 									{
 										$crit ='';
@@ -644,6 +643,7 @@
 										$idRetencion = '';
 										for($xx = 0; $xx<count($rowRete); $xx++)
 										{
+											
 											if($idRetencion == $rowRete[$xx]['codigo']){
 												$valorProcentaje = $val2 + $rowRete[$xx]['porcentaje'];
 											}else{
@@ -913,11 +913,13 @@
 							//********************************
 						}
 						// echo "<br>c...".count($_POST[mddescuentos]);	
-                        /* var_dump($_POST['mctanbancos']); */
                         
-
                         $bancos = [];
-                        $bacosUnicos = array_unique($_POST['mctanbancos']);
+                        $bacosUnicos = [];
+                        $bacosUnicosX = array_unique($_POST['mctanbancos']);
+						foreach($bacosUnicosX as $key=>$value) {
+							$bacosUnicos[] = $value;
+						}
 						unset($banco);
                         for ($x=0;$x<count($bacosUnicos);$x++)
 						{
