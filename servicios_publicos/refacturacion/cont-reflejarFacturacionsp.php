@@ -70,17 +70,27 @@
         $valuesCred01 = [];
         $valuesDeb02 = [];
         $valuesCred02 = [];
+        $idTipoCobro = ("7, 8");
 
         //Definidos
         $codigoComprobante = '29';
 
-        $sqlCorteDetalle = "SELECT numero_facturacion, id_cliente FROM srvcortes_detalle WHERE id_corte = $corteId";
+        $sqlCorteDetalle = "SELECT id_cliente, numero_facturacion FROM srvcortes_detalle WHERE id_corte = $corteId ORDER BY id ASC";
         $resCorteDetalle = mysqli_query($linkbd, $sqlCorteDetalle);
         while ($rowCorteDetalle = mysqli_fetch_assoc($resCorteDetalle)) {
             
             $numeroFactura = $rowCorteDetalle['numero_facturacion'];
             $clienteId = $rowCorteDetalle['id_cliente'];
-            $cedulaId = encuentraDocumentoTerceroConIdCliente($clienteId);
+
+            $sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = $clienteId";
+            $resCliente = mysqli_query($linkbd,$sqlCliente);
+            $rowCliente = mysqli_fetch_assoc($resCliente);
+
+            $sqlTercero = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[id_tercero]' ";
+            $resTercero = mysqli_query($linkbd,$sqlTercero);
+            $rowTercero = mysqli_fetch_assoc($resTercero);
+
+            $cedulaId = $rowTercero['cedulanit'];
     
             //Limpia comprobantes
             $queryClearCab = "DELETE FROM comprobante_cab WHERE numerotipo = '$numeroFactura' AND tipo_comp = '$codigoComprobante'";
@@ -92,7 +102,7 @@
             //Creacion de cabecera de comprobante contable 
             $valuesCab[] = "($numeroFactura, $codigoComprobante, '$fechaCorte', 'Liquidación de factura número $numeroFactura', '1')";
     
-            $sqlDetalleFacturacion = "SELECT id_cliente, id_servicio, id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND tipo_movimiento = '101' ORDER BY id_servicio, id_tipo_cobro ASC";
+            $sqlDetalleFacturacion = "SELECT id_servicio, id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND tipo_movimiento = '101' AND id_tipo_cobro NOT IN ($idTipoCobro) ORDER BY id ASC";
             $resDetalleFacturacion = mysqli_query($linkbd, $sqlDetalleFacturacion);
             while ($rowDetalleFacturacion = mysqli_fetch_assoc($resDetalleFacturacion)) {
                 
