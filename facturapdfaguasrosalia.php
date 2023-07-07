@@ -116,6 +116,19 @@
 			$zyx = 0;
 			$valor_otros[$zyx] = 0;
 			$concepto_otros[$zyx] = '';
+			$valor_ap = 0;
+			$saldo_ap = 0;
+
+			$sqlAcuerdoPago = "SELECT SUM(acuerdo_pago) FROM srvfacturas WHERE num_factura = '$numfac'";
+			$rowAcuerdoPago = mysqli_fetch_row(mysqli_query($linkbd, $sqlAcuerdoPago));
+			
+			$valor_ap = $rowAcuerdoPago[0];
+
+
+			$sqlAcuerdoSaldo = "SELECT (valor_acuerdo-valor_liquidado) FROM srv_acuerdo_cab WHERE id_cliente = '$idcliente' AND estado_acuerdo = 'Activo'";
+			$rowAcuerdoSaldo = mysqli_fetch_row(mysqli_query($linkbd, $sqlAcuerdoSaldo));
+
+			$saldo_ap = $rowAcuerdoSaldo[0];
 
 			$sqlotrostipo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='1' AND id_tipo_cobro = '8'";
 			$resotrostipo = mysqli_query($linkbd,$sqlotrostipo);
