@@ -75,7 +75,7 @@
         //Definidos
         $codigoComprobante = '29';
 
-        $sqlCorteDetalle = "SELECT id_cliente, numero_facturacion FROM srvcortes_detalle WHERE id_corte = $corteId ORDER BY id ASC LIMIT 900";
+        $sqlCorteDetalle = "SELECT id_cliente, numero_facturacion FROM srvcortes_detalle WHERE id_corte = $corteId ORDER BY id DESC LIMIT 900";
         $resCorteDetalle = mysqli_query($linkbd, $sqlCorteDetalle);
         while ($rowCorteDetalle = mysqli_fetch_assoc($resCorteDetalle)) {
             
