@@ -1,27 +1,40 @@
 <?php
 require_once 'comun.inc';
 require 'funciones.inc';
+require 'funcionesSP.inc.php';
 session_start();
 ini_set('max_execution_time',99999999);
 $linkbd = conectar_v7();
 $linkbd -> set_charset("utf8"); 
 
-$sqlInicial = "SELECT * FROM srv_temporal";
-$resInicial = mysqli_query($linkbd, $sqlInicial);
-while ($rowInicial = mysqli_fetch_row($resInicial)) {
+$tipoComp = '39';
+$cuentaACuerdo = "131802004";
+$cuentaServicio = "131802001";
+$cuentaCaja = "110501001";    
 
-    $srvCliente = "SELECT id FROM srvclientes WHERE cod_usuario = $rowInicial[0]";
-    $rowCliente = mysqli_fetch_row(mysqli_query($linkbd, $srvCliente));
+$sqlAcuerdo = "SELECT id, id_cliente, valor_inicial, valor_abono, YEAR(fecha) FROM srvacuerdos_pago WHERE estado != 'N' ORDER BY id ASC";
+$resAcuerdo = mysqli_query($linkbd, $sqlAcuerdo);
+while ($rowAcuerdo = mysqli_fetch_assoc($resAcuerdo)) {
+    
+    $consecutivo = $rowAcuerdo['id'];
+    $documento = encuentraDocumentoTerceroConIdCliente($rowAcuerdo['id_cliente']);
+    $valorAcuerdo = $rowAcuerdo['valor_inicial'];
+    $valorAbono = $rowAcuerdo['valor_abono'];
+    $vigencia = $rowAcuerdo['YEAR(fecha)'];
 
-    if ($rowCliente[0] != "") {
-        $srvfacturas = "UPDATE srvfacturas SET deuda_anterior = $rowInicial[2], interes_mora = $rowInicial[3] WHERE cliente = $rowCliente[0] AND id_servicio = $rowInicial[1]";
-        mysqli_query($linkbd, $srvfacturas);
+    $sqlDeb = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$tipoComp $consecutivo', '$cuentaACuerdo', '$documento', '02', 'Acuerdo de pago', $valorAcuerdo, 0, '1', '$vigencia')";
+     mysqli_query($linkbd, $sqlDeb);
+
+    $sqlCred = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$tipoComp $consecutivo', '$cuentaServicio', '$documento', '02', 'Acuerdo de pago', 0, $valorAcuerdo, '1', '$vigencia')";
+    mysqli_query($linkbd, $sqlCred);
+
+    if ($valorAbono > 0) {
+
+        $sqlDeb2 = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$tipoComp $consecutivo', '$cuentaCaja', '$documento', '02', 'Acuerdo de pago abono inicial', $valorAbono, 0, '1', '$vigencia')";
+        mysqli_query($linkbd, $sqlDeb2);
     
-        $srvdetalles8 = "UPDATE srvdetalles_facturacion SET credito = $rowInicial[2] WHERE id_cliente = $rowCliente[0] AND id_servicio = $rowInicial[1] AND id_tipo_cobro = 8";
-        mysqli_query($linkbd, $srvdetalles8);
-    
-        $srvdetalles10 = "UPDATE srvdetalles_facturacion SET credito = $rowInicial[3] WHERE id_cliente = $rowCliente[0] AND id_servicio = $rowInicial[1] AND id_tipo_cobro = 10";
-        mysqli_query($linkbd, $srvdetalles10);
+        $sqlCred2 = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$tipoComp $consecutivo', '$cuentaACuerdo', '$documento', '02', 'Acuerdo de pago abono inicial', 0, $valorAbono, '1', '$vigencia')";
+        mysqli_query($linkbd, $sqlCred2);
     }
 }
 
