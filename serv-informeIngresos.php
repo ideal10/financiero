@@ -157,22 +157,19 @@
                                 $credito = 0;
                                 $totalRecaudado = 0;
 
-                                $sqlDetallesIngresos = "SELECT SUM(debito), SUM(credito) FROM srvdetalles_facturacion WHERE id_servicio = $rowServicios[id] AND tipo_movimiento = '201' AND fecha_movimiento BETWEEN '$fechaInicial' AND '$fechaFinal'";
+                                $sqlDetallesIngresos = "SELECT SUM(valor_pago) FROM srvrecibo_caja WHERE fecha BETWEEN '$fechaInicial' AND '$fechaFinal' AND estado = 'S'";
                                 $resDetallesIngresos = mysqli_query($linkbd, $sqlDetallesIngresos);
-                                $rowDetallesIngresos = mysqli_fetch_assoc($resDetallesIngresos); 
-                                    
-                                $debito = $rowDetallesIngresos['SUM(debito)'];
-                                $credito = $rowDetallesIngresos['SUM(credito)'];
+                                $rowDetallesIngresos = mysqli_fetch_row($resDetallesIngresos); 
 
 								$sqlAnticipos = "SELECT SUM(valor_total) FROM srvrecaudo_anticipo WHERE estado != 'N' AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal'";
 								$resAnticipos = mysqli_query($linkbd, $sqlAnticipos);
 								$rowAnticipos = mysqli_fetch_row($resAnticipos);
 
-								$sqlAcuerdo = "SELECT SUM(valor_abono) FROM srvacuerdos_pago WHERE estado != 'N'";
+								$sqlAcuerdo = "SELECT SUM(valor_abono) FROM srvacuerdos_pago WHERE fecha BETWEEN '$fechaInicial' AND '$fechaFinal' AND estado != 'N'";
 								$resAcuerdo = mysqli_query($linkbd, $sqlAcuerdo);
 								$rowAcuerdo = mysqli_fetch_row($resAcuerdo);
 
-                                $totalRecaudado = $debito - $credito + $rowAnticipos[0] + $rowAcuerdo[0];
+                                $totalRecaudado = $rowDetallesIngresos[0] + $rowAnticipos[0] + $rowAcuerdo[0];
                     ?>
                                 <tr class='<?php echo $iter ?>' style='text-transform:uppercase; text-align:center;'>
                                     <td> <?php echo $rowServicios['id'] ?> </td>
