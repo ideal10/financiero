@@ -232,7 +232,7 @@
                                                 break;
                                     case 'V':	$imgsem="<img src='imagenes/pagoVencido.png' title='Pago Vencido' style='width:40px;'/>";
                                                 break;
-                                    case 'A':	$imgsem="<img src='imagenes/acuerdoPaGO.png' title='Acuerdo de Pago' style='width:40px;'/>"
+                                    case 'A':	$imgsem="<img src='imagenes/acuerdoPago.png' title='Acuerdo de Pago' style='width:40px;'/>"
                                                 ;break;
                                     default:	$imgsem="";
                                 }
