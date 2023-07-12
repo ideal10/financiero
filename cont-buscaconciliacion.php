@@ -223,7 +223,7 @@
 							if ($val != 0 || $row1[2] != 0 || $saldoperant != 0)
 							{
 								if($nomarchivo != ''){
-									$imgdescarga = "<a href='informacion/extractos/$nomarchivo' download><img src='imagenes/descargar_pdf.png' style='height:25px; width:25px;' title='Descargar Extracto'></a>";
+									$imgdescarga = "<a href='informacion/extractos/$nomarchivo' target='_blank'><img src='imagenes/descargar_pdf.png' style='height:25px; width:25px;' title='Descargar Extracto'></a>";
 								}else{
 									$imgdescarga = "<img src='imagenes/descargar_pdf2.png' style='height:25px; width:25px;' title='Sin Extracto'/>";
 								}
