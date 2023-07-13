@@ -6308,4 +6308,22 @@
 		}
 		return $genero;
 	}
+
+	function buescarNombreProyecto($bpim, $vigencia){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr = "SELECT nombre FROM ccpproyectospresupuesto WHERE codigo = '$bpim' AND vigencia = '$vigencia'";
+		$res = mysqli_query($linkbd, $sqlr);
+		$row = mysqli_fetch_row($res);
+		return $row[0];
+	}
+
+	function buescarNombreVigenciaGasto($codigo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlr = "SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = '$codigo'";
+		$res = mysqli_query($linkbd, $sqlr);
+		$row = mysqli_fetch_row($res);
+		return $row[0];
+	}
 ?>
