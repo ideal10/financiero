@@ -37,7 +37,7 @@
             $nombreRubro = '';
             $tercero = '';
 
-            $sqlrRev = "SELECT SUM(valor) FROM ccpetrp WHERE cuenta = '$row[cuenta]' AND indicador_producto = '$row[indicador_producto]' AND bpim = '$row[bpim]' AND fuente = '$row[fuente]' AND seccioon_presupuestal = '$row[seccioon_presupuestal]' AND codigo_vigenciag = '$row[codigo_vigenciag]' AND medio_pago = '$row[medio_pago]' AND consvigencia = '$row[consvigencia]' AND vigencia = '$row[vigencia]'";
+            $sqlrRev = "SELECT SUM(valor) FROM ccpetrp WHERE cuenta = '$row[cuenta]' AND indicador_producto = '$row[indicador_producto]' AND bpim = '$row[bpim]' AND fuente = '$row[fuente]' AND seccion_presupuestal = '$row[seccion_presupuestal]' AND codigo_vigenciag = '$row[codigo_vigenciag]' AND medio_pago = '$row[medio_pago]' AND consvigencia = '$row[consvigencia]' AND vigencia = '$row[vigencia]' AND SUBSTRING(tipo_mov, 1, 1) LIKE '4%'";
             $resRev = mysqli_query($linkbd, $sqlrRev);
             $rowRev = mysqli_fetch_assoc($resRev);
 
