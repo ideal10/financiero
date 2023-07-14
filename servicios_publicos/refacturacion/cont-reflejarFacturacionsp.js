@@ -52,7 +52,7 @@ var app = new Vue({
                 await axios.post('servicios_publicos/refacturacion/cont-reflejarFacturacionsp.php?action=reflejar&periodo='+this.periodo)
                 .then((response) => {
                     
-                    console.log(response.data);
+                    // console.log(response.data);
 
                     if(response.data.guardado == true){
                         Swal.fire({
