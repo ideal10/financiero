@@ -393,10 +393,10 @@
 										}
 										$ccosto = $_POST['deccs'][$y];
 										$ncppto = $rret[0];
-										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctaconcepto','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago $rowdes[0] $nomdescu','','0','$vnom','1','".$_POST['vigencia']."','0','0')";
+										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctaconcepto','".$_POST['tercero']."','$ccosto','Pago $rowdes[0] $nomdescu','','$vnom','0','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
 
-										$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, numacti, cantarticulo) VALUES ('17 $ideg', '$ctabanco', '".$_POST['tercero']."', '".$_POST['deccs'][$y]."', '$desdecuento', '$deschequetransfe', '$vnom', '0', '1', '".$_POST['vigencia']."','0','0')";
+										$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, numacti, cantarticulo) VALUES ('17 $ideg', '$ctabanco', '".$_POST['tercero']."', '$ccosto', '$desdecuento', '$deschequetransfe', '0', '$vnom', '1', '".$_POST['vigencia']."','0','0')";
 
 											mysqli_query($linkbd,$sqlr);
 										if(trim($ctaconcepto) == ''){
