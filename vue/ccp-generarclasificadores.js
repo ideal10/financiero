@@ -7,7 +7,7 @@ var app = new Vue({
         get_code: [],
         get_code_1: [],
         myStyle: {
-            backgroundColor: 'gray',
+            backgroundColor: '#12DB67',
             color: 'white'
         },
         clasificador_selected: false,

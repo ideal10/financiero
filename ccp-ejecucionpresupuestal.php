@@ -56,6 +56,7 @@
 							<li onClick="location.href='ccp-buscarContratos.php'" style="cursor:pointer;">Reportes Registros Presupuestales - Contratos</li>   
 							<li onClick="location.href='ccp-saldosrp.php'" style="cursor:pointer;">Reportes saldos Registros Presupuestales</li>  
 							<li onClick="location.href='ccp-saldoscuentasejecucion.php'" style="cursor:pointer;">Valor de rp's por rubros presupuestales</li>  
+							<li onClick="location.href='ccp-formatof05.php'" style="cursor:pointer;">Formato F05</li>  
 						</ol>
 				</td>
 				</tr>
