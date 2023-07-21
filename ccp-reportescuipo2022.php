@@ -2667,7 +2667,7 @@
 									</td>
 									<td style='width:10%;'>$rowver[1]</td>
 									<td>$rowver[2]</td>
-									<td onDblClick=\"auxNormas('$rowver[1]')\"></td>
+									<td onDblClick=\"aux_dsectorial('$rowver[1]')\"></td>
 									<td>$numvigengasto</td>
 									<td>$rowver[3]</td>
 									<td>$rowver[17]</td>
