@@ -221,6 +221,8 @@
 							<option value="">Seleccione ...</option>
 							<option value="EG" <?php if($_POST['tipon'] == 'EG') echo "SELECTED"?>>ENTIDAD DE GOBIERNO</option>
 							<option value="EO" <?php if($_POST['tipon']=='EO') echo "SELECTED"?>>EMPRESAS Y OTROS</option>
+							<option value="RG" <?php if($_POST['tipon']=='RG') echo "SELECTED"?>>REGALIAS</option>
+							<option value="RS" <?php if($_POST['tipon']=='RS') echo "SELECTED"?>>RESGUARDOS</option>
 						</select>
 					</td>
 					<td></td>
