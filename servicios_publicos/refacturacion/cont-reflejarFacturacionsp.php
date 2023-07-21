@@ -72,7 +72,7 @@
         //Definidos
         $codigoComprobante = '29';
 
-        $sqlCorteDetalle = "SELECT id_cliente, numero_facturacion FROM srvcortes_detalle WHERE id_corte = $corteId ORDER BY id DESC LIMIT 900";
+        $sqlCorteDetalle = "SELECT id_cliente, numero_facturacion FROM srvcortes_detalle WHERE id_corte = $corteId ORDER BY id ASC";
         $resCorteDetalle = mysqli_query($linkbd, $sqlCorteDetalle);
         while ($rowCorteDetalle = mysqli_fetch_assoc($resCorteDetalle)) {
             
@@ -97,7 +97,8 @@
             mysqli_query($linkbd, $queryClearDet);
     
             //Creacion de cabecera de comprobante contable 
-            $valuesCab[] = "($numeroFactura, $codigoComprobante, '$fechaCorte', 'Liquidación de factura número $numeroFactura', '1')";
+            $queryCab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) VALUES ($numeroFactura, $codigoComprobante, '$fechaCorte', 'Liquidación de factura número $numeroFactura', '1')";
+            mysqli_query($linkbd,$queryCab);
     
             $sqlDetalleFacturacion = "SELECT id_servicio, id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND tipo_movimiento = '101' AND id_tipo_cobro NOT IN ($idTipoCobro) AND (credito > 0 OR debito > 0) ORDER BY id ASC";
             $resDetalleFacturacion = mysqli_query($linkbd, $sqlDetalleFacturacion);
@@ -112,7 +113,7 @@
     
                 switch ($rowDetalleFacturacion['id_tipo_cobro']) {
                     case 1:
-                        $sqlServicio = "SELECT cargo_fijo_u, nombre FROM srvservicios WHERE id = '$rowDetalleFacturacion[id_servicio]' ";
+                        $sqlServicio = "SELECT cargo_fijo_u, nombre FROM srvservicios WHERE id = '$rowDetalleFacturacion[id_servicio]'";
                         $rowServicio = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlServicio));
     
                         $codigo = $rowServicio['cargo_fijo_u'];
@@ -291,9 +292,6 @@
                 }
             }
         }
-
-        $queryCab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) VALUES \n" . implode(",\n",$valuesCab);
-        mysqli_query($linkbd,$queryCab);
 
         $out['guardado'] = true;
     }
