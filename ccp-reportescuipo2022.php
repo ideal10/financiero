@@ -148,7 +148,7 @@
 				mypop.focus();
 			}
 			function aux_dsectorial(cuenta){
-				mypop=window.open('ventana-dsectorialcuipo.php?cuenta='+cuenta,'','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900px,height=500px');
+				mypop=window.open('ventana-dsectorialcuipo.php?cuenta='+cuenta,'','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900px,height=200px');
 				//mypop.focus();
 			}
 		</script>
