@@ -22,7 +22,7 @@
 
 			$cuotas="";
 
-			if($_POST['estado']!='S')
+			if($_POST['estado']=='N')
 			{
 				$this->StartTransform();
 				$this->SetY(18);
@@ -31,6 +31,16 @@
 				$this->SetTextColor(255,192,203);
 				$this->Rotate(7);
 				$this->Cell(10,0,'ANULADO',0,0,'L',false,0,0,false,'T','C');
+				$this->StopTransform();
+			}
+			else if ($_POST['estado']=='F'){
+				$this->StartTransform();
+				$this->SetY(18);
+				$this->Setx(64);
+				$this->SetFont('helvetica','B',66);
+				$this->SetTextColor(255,192,203);
+				$this->Rotate(7);
+				$this->Cell(10,0,'FINALIZADO',0,0,'L',false,0,0,false,'T','C');
 				$this->StopTransform();
 			}
   			$this->SetTextColor(0,0,0);

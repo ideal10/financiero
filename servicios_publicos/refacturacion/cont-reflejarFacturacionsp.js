@@ -55,6 +55,7 @@ var app = new Vue({
                     console.log(response.data);
 
                     if(response.data.guardado == true){
+                        this.loading =  false;
                         Swal.fire({
                             icon: 'success',
                             title: 'Se ha reflejado con exito',
@@ -78,7 +79,7 @@ var app = new Vue({
                     console.log(error)
 
                 }).finally(() => {
-                    this.loading =  false;
+
                 });     
             }
             else {
