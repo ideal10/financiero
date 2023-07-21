@@ -97,7 +97,7 @@
 					</td>
 				</tr>
 				<tr>
-					<td colspan="2" style="padding-bottom:0px"><em class="botonflechaverde" onClick="guardar()">agregar</em></td>
+					<td colspan="2" style="height:35px;"><em class="botonflechaverde" onClick="guardar()">Guardar</em></td>
 				</tr>
 			</table> 
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
