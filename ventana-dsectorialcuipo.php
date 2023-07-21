@@ -50,49 +50,6 @@
 					}
 				)
 			}
-			function agregar(){
-				if(document.getElementById('dsectorial').value != "" && document.getElementById('desEsp').value != "" && document.getElementById('tNorma').value != "" && document.getElementById('dfuentes').value != "" && document.getElementById('numnorma').value != "" && document.getElementById('porcentaje').value != ""){
-					document.form2.oculto.value = "4";
-					document.form2.submit();
-				}else {
-					Swal.fire({
-						icon: 'error',
-						title: 'Error!',
-						text: 'Faltan datos para poder agregar',
-						confirmButtonText: 'Continuar',
-						confirmButtonColor: '#FF121A',
-						timer: 2500
-					});
-				}
-			}
-			function eliminar(variable){
-				Swal.fire({
-					icon: 'question',
-					title: '¿Seguro que quiere eliminar?',
-					showDenyButton: true,
-					confirmButtonText: 'Guardar',
-					confirmButtonColor: '#01CC42',
-					denyButtonText: 'Cancelar',
-					denyButtonColor: '#FF121A',
-				}).then(
-					(result) => {
-						if (result.isConfirmed){
-							document.getElementById('elimina').value = variable;
-							document.form2.oculto.value="3";
-							document.form2.submit();
-						}
-						else if (result.isDenied){
-							Swal.fire({
-								icon: 'info',
-								title: 'No se elimino',
-								confirmButtonText: 'Continuar',
-								confirmButtonColor: '#FF121A',
-								timer: 2500
-							});
-						}
-					}
-				)
-			}
 		</script> 
 		<?php titlepag();?>
 	</head>
@@ -101,36 +58,12 @@
 			<?php
 				if($_POST['oculto']==""){
 					$_POST['ncuenta'] = $_GET['cuenta'];
-					$sql = "SELECT cuenta, detalle_sectorial FROM ccpecuentastiponormas_cab WHERE cuenta = '".$_POST['ncuenta']."'";
+					$sql = "SELECT detalle_sectorial FROM ccpecuentasdsectorial WHERE cuenta = '".$_POST['ncuenta']."'";
 					$res = mysqli_query($linkbd,$sql);
 					$_POST['nuevodoc'] = mysqli_num_rows($res);
 					if($_POST['nuevodoc'] > 0){
 						$row = mysqli_fetch_row($res);
-						$_POST['dsectorial'] = $row[1];
-						$sqld = "SELECT aplicade, tiponorma, numeronorma, fechanorma, detalle_sectorial, fuentes, porcentaje FROM ccpecuentastiponormas WHERE cuenta = '".$_POST['ncuenta']."'";
-						$resd = mysqli_query($linkbd,$sqld);
-						while ($rowd = mysqli_fetch_row($resd)){
-							$_POST['vddestiesp'][] = $rowd[0];
-							$_POST['dvtipnorma'][] = $rowd[1];
-							$_POST['dvfuentes'][] = $rowd[5];
-							$_POST['dvnnorma'][] = $rowd[2];
-							$_POST['dvfecha'][] = $rowd[3];
-							$_POST['dvprocentaje'][] = $rowd[6];
-							switch($rowd[1]) {
-								case 0: $_POST['dvtipnormaxx'][] = '0 - NO APLICA';break;
-								case 1: $_POST['dvtipnormaxx'][] = '1 - DECRETO';break;
-								case 2: $_POST['dvtipnormaxx'][] = '2 - ACUERDO';break;
-								case 3: $_POST['dvtipnormaxx'][] = '3 - ORDENANZA';break;
-								case 4: $_POST['dvtipnormaxx'][] = '4 - RESOLUCION';break;
-								case 5: $_POST['dvtipnormaxx'][] = '5 - LEY';break;
-							}
-							switch($rowd[5]) {
-								case '1.2.2.0.00': $_POST['dvfuentesxx'][] = '1.2.2.0.00 Ingresos corrientes de destinación especifica por acto administrativo';break;
-								case '1.3.3.3.15': $_POST['dvfuentesxx'][] = '1.3.3.3.15 R.B. Sobretasa Bomberil';break;
-								case '1.2.3.4.02': $_POST['dvfuentesxx'][] = '1.2.3.4.02 ICLD LEY 99 - Destino Ambiental';break;
-								case '1.2.3.1.05': $_POST['dvfuentesxx'][] = '1.2.3.1.05 Impuesto - IMPUESTO - SOBRETASA POR EL ALUMBRADO PUBLICO';break;
-							}
-						}
+						$_POST['dsectorial'] = $row[0];
 					}
 				}
 			?>
@@ -149,24 +82,30 @@
 					<td colspan="3">
 						<select name="dsectorial" id="dsectorial" style="width:100%;height:30px;">
 							<option value="">Seleccione ....</option>
-							<option value="0" <?php if ($_POST['dsectorial'] == '0') echo "selected" ?>>0 - NO APLICA </option>
-						
+							<?php
+								$sqlr="SELECT codigo, concepto, grupo, sector FROM ppto_codigos_sectoriales";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row = mysqli_fetch_row($resp)){
+									if($row[0] == $_POST['dsectorial']){
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									}else{
+										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+									}
+								}
+							?>
 						</select>
 					</td>
 				</tr>
 			</table> 
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
 			<input type="hidden" name="nuevodoc" id="nuevodoc" value="<?php echo $_POST['nuevodoc']; ?>"/>
-		
-			<input type='hidden' name='elimina' id='elimina'/>
 			<?php
 				if($_POST['oculto'] == 2){
 					if($_POST['nuevodoc'] == 0){
-						
-						$sqlr = "INSERT INTO ccpecuentastiponormas_cab(cuenta, detalle_sectorial, estado) VALUES ('".$_POST['ncuenta']."', '".$_POST['dsectorial']."', 'S')";
+						$sqlr = "INSERT INTO ccpecuentasdsectorial(cuenta, detalle_sectorial, estado) VALUES ('".$_POST['ncuenta']."', '".$_POST['dsectorial']."', 'S')";
 						mysqli_query($linkbd,$sqlr);
 					}else{
-						$sqlr = "UPDATE ccpecuentastiponormas_cab SET detalle_sectorial = '".$_POST['dsectorial']."' WHERE cuenta = '".$_POST['ncuenta']."'";
+						$sqlr = "UPDATE ccpecuentasdsectorial SET detalle_sectorial = '".$_POST['dsectorial']."' WHERE cuenta = '".$_POST['ncuenta']."'";
 						mysqli_query($linkbd,$sqlr);
 					}
 					echo"
