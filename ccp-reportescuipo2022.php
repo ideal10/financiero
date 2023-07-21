@@ -1490,7 +1490,7 @@
 									<td style='width:10%;'>$rowver[1]</td>
 									<td>$rowver[2]</td>
 									<td>$rowver[3]</td>
-									<td style='text-align:center;' onDblClick=\"aux_dsectorial('$rowver[1]')\">$rowver[18]</td>
+									<td style='text-align:center;' onDblClick=\"auxNormas('$rowver[1]')\">$rowver[18]</td>
 									<td onDblClick=\"auxNormas('$rowver[1]')\">$rowver[4]</td>
 									<td onDblClick=\"auxNormas('$rowver[1]')\">$tiponorma</td>
 									<td onDblClick=\"auxNormas('$rowver[1]')\">$rowver[6]</td>
@@ -2011,7 +2011,7 @@
 							<div class='subpantallap' style='height:66.5%; width:99.6%;'>
 								<table class='inicio' align='center'>
 									<tr>
-										<td class='titulos' colspan='15'><p class='neon_titulos' id='titulogento'></p></td>
+										<td class='titulos' colspan='16'><p class='neon_titulos' id='titulogento'></p></td>
 									</tr>
 									<tr>
 										<td colspan='3' id='totalcuentas'></td>
@@ -2667,7 +2667,7 @@
 									</td>
 									<td style='width:10%;'>$rowver[1]</td>
 									<td>$rowver[2]</td>
-									<td onDblClick=\"auxNormas('$rowver[1]')\"><td>
+									<td onDblClick=\"auxNormas('$rowver[1]')\"></td>
 									<td>$numvigengasto</td>
 									<td>$rowver[3]</td>
 									<td>$rowver[17]</td>
