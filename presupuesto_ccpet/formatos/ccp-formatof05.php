@@ -56,7 +56,7 @@
             $resRev = mysqli_query($linkbd, $sqlrRev);
             $rowRev = mysqli_fetch_assoc($resRev);
 
-            $valorRp = $row['SUM(TB2.valor)'] - $rowRev['valor'];
+            $valorRp = $row['SUM(TB2.valor)'] - $rowRev['SUM(valor)'];
 
 
             if(substr($row['cuenta'],0,3) != '2.3'){
