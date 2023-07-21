@@ -25,7 +25,6 @@
 		<script>
 			function guardar (){
 				Swal.fire({
-					icon: 'question',
 					title: '¿Seguro que desea guardar?',
 					showDenyButton: true,
 					confirmButtonText: 'Guardar',
