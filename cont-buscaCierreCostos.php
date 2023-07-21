@@ -118,5 +118,6 @@
 
         <script type="module" src="./contabilidad_vue/centroCosto/buscar/cont-buscaCierreCostos.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
+		<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 	</body>
 </html>

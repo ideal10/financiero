@@ -1,10 +1,10 @@
-import { createApp } from '../../../Librerias/vue3/dist/vue.esm-browser.js'
+/* import { createApp } from '../../../Librerias/vue3/dist/vue.esm-browser.js'
 
 const DIR_ORIGIN = window.location.origin + '/';
 const DIR_PATHNAME = window.location.pathname.split("/", 2)[1] + '/';
-const DIR_FULL = DIR_ORIGIN + '/' + DIR_PATHNAME;
+const DIR_FULL = DIR_ORIGIN + '/' + DIR_PATHNAME; */
 
-const app = createApp({
+const app = Vue.createApp({
     data() {
       return {
         detalles: [],
@@ -51,7 +51,7 @@ const app = createApp({
           formData.append("fechaInicial", fechaInicial);
           formData.append("fechaFinal", fechaFinal);
 
-          const URL = `${DIR_FULL}contabilidad_vue/cierreResultado/buscar/cont-buscarCierreResultados.php?action=buscarCierres`;
+          const URL = `contabilidad_vue/cierreResultado/buscar/cont-buscarCierreResultados.php?action=buscarCierres`;
 
           await axios.post(URL, formData)
             .then((response) => {
@@ -88,7 +88,7 @@ const app = createApp({
           (result) => {
             if (result.isConfirmed){
 
-              const URL = `${DIR_FULL}contabilidad_vue/cierreResultado/buscar/cont-buscarCierreResultados.php?action=borrarCierre&consecutivo=${consecutivo}&fechaCierre=${fechaCierre}`;
+              const URL = `contabilidad_vue/cierreResultado/buscar/cont-buscarCierreResultados.php?action=borrarCierre&consecutivo=${consecutivo}&fechaCierre=${fechaCierre}`;
 
               axios.post(URL)
               .then((response) => {

@@ -7,7 +7,7 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	date_default_timezone_set("America/Bogota");
-	
+	titlepag();
 ?>
 <!DOCTYPE >
 <html lang=es>
@@ -116,5 +116,6 @@
 
         <script type="module" src="./contabilidad_vue/cierreResultado/buscar/cont-buscaCierreResultados.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
+		<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 	</body>
 </html>
