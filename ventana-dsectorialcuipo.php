@@ -39,7 +39,6 @@
 						}
 						else if (result.isDenied){
 							Swal.fire({
-								icon: 'info',
 								title: 'No se guardo la información',
 								confirmButtonText: 'Continuar',
 								confirmButtonColor: '#FF121A',
