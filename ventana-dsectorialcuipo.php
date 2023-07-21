@@ -96,6 +96,9 @@
 						</select>
 					</td>
 				</tr>
+				<tr>
+					<td colspan="2" style="padding-bottom:0px"><em class="botonflechaverde" onClick="guardar()">agregar</em></td>
+				</tr>
 			</table> 
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
 			<input type="hidden" name="nuevodoc" id="nuevodoc" value="<?php echo $_POST['nuevodoc']; ?>"/>

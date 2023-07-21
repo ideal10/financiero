@@ -144,11 +144,6 @@
 				document.form2.submit(); 
 			}
 			function auxNormas(cuenta){
-				/*document.form2.action = "ccp-cuentasingresostiponorma.php?cuenta=" + cuenta;
-				document.form2.target = "_BLANK";
-				document.form2.submit();
-				document.form2.action = "";
-				document.form2.target = "";*/
 				mypop=window.open('ventana-normascuipo.php?cuenta='+cuenta,'','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900px,height=500px');
 				mypop.focus();
 			}
