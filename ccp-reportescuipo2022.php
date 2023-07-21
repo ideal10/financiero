@@ -1994,6 +1994,7 @@
 						}break;
 						case 4: //EJECUCION DE GASTOS - RESERVAS
 						{
+							unset($detsectorial);
 							$numerocuenta = $nombrecuenta = $secpresupuestal = $vigenciagasto = $programatico = $varbpin = $varcpc = $varfuentes = $situaciondondos = $politicapublica = $terceroschip = $compromisos = $obligaciones = $pagos = $tablasinfo = $varfuentes2 = $varcpc2 = $programatico2 = $numero_rp = '';
 							$numid = $c = $idtemporal = 0;
 							$namearch = "archivos/".$_SESSION['usuario']."informecgr".$fec.".csv";
@@ -2057,7 +2058,7 @@
 							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null){
 								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
 								mysqli_query($linkbd,$sqlr);
-								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), programatico varchar(50), bpin varchar(20), cpc varchar(100), fuente varchar(20), situacionfondo varchar(1), politicapublica varchar(10), tercerochip varchar(10), compromisos double, obligaciones double, pagos double, tipotabla varchar(100), fuente2 varchar(20), cpc2 varchar(100), programatico2 varchar(50), numrp varchar(10)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
+								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), programatico varchar(50), bpin varchar(20), cpc varchar(100), fuente varchar(20), situacionfondo varchar(1), politicapublica varchar(10), tercerochip varchar(10), compromisos double, obligaciones double, pagos double, tipotabla varchar(100), fuente2 varchar(20), cpc2 varchar(100), programatico2 varchar(50), numrp varchar(10), codsectorial varchar(10)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
 								mysqli_query($linkbd,$sqlr);
 							}
 							$sqlredglobal ="SELECT codigo, base, nombre, tipo, usuario FROM redglobal WHERE cuipo ='S' ORDER BY id ASC";
@@ -2075,6 +2076,14 @@
 								while ($rowcta = mysqli_fetch_row($rescta)){
 									$numid++;
 									$c++;
+									$sqlsector = "SELECT detalle_sectorial FROM ccpecuentasdsectorial WHERE cuenta = '$rowcta[0]'";
+									$ressector = mysqli_query($linkbd,$sqlsector);
+									$rowsector = mysqli_fetch_row($ressector);
+									if($rowsector[0] == ''){
+										$detsectorial = 0;
+									}else{
+										$detsectorial= $rowsector[0];
+									}
 									//COMPROMISOS (RP)
 									{
 										$cx = 0;
@@ -2184,7 +2193,7 @@
 											$porcentaje2 = $cx * 100 / $totalcx;
 
 											$idtemporal++;
-											$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp')";
+											$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
 											mysqli_query($linkbd,$sqltabla2);
 
 											echo"
@@ -2314,7 +2323,7 @@
 											$porcentaje2 = $cx * 100 / $totalcx;
 
 											$idtemporal++;
-											$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp')";
+											$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
 											mysqli_query($linkbd,$sqltabla2);
 
 											echo"
@@ -2409,7 +2418,7 @@
 											$porcentaje2 = $cx * 100 / $totalcx;
 
 											$idtemporal++;
-											$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp')";
+											$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
 											mysqli_query($linkbd,$sqltabla2);
 
 											echo"
@@ -2503,7 +2512,7 @@
 											$porcentaje2 = $cx * 100 / $totalcx;
 
 											$idtemporal++;
-											$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp')";
+											$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
 											mysqli_query($linkbd,$sqltabla2);
 
 											echo"
@@ -2603,7 +2612,7 @@
 											$porcentaje2 = $cx * 100 / $totalcx;
 
 											$idtemporal++;
-											$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp')";
+											$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
 											mysqli_query($linkbd,$sqltabla2);
 
 											echo"
@@ -2638,7 +2647,7 @@
 							$iter2 = "zebra2";
 							$c=0;
 							$sqlver="
-							SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2, numrp
+							SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2, numrp, codsectorial
 							FROM ".$_SESSION['tablatemporal']." 
 							GROUP BY codigocuenta, seccpresupuestal, programatico2, cpc2, fuente2, bpin, vigenciagastos
 							ORDER BY seccpresupuestal, vigenciagastos, id ASC";
@@ -2662,7 +2671,7 @@
 									</td>
 									<td style='width:10%;'>$rowver[1]</td>
 									<td>$rowver[2]</td>
-									<td onDblClick=\"aux_dsectorial('$rowver[1]')\"></td>
+									<td onDblClick=\"aux_dsectorial('$rowver[1]')\">$rowver[19]</td>
 									<td>$numvigengasto</td>
 									<td>$rowver[3]</td>
 									<td>$rowver[17]</td>
@@ -2719,8 +2728,8 @@
 									else{
 										$valppd = $rowver[10];
 									}
-									fputs($Descriptor1, "D;".$rowver[1].";".$numvigengasto.";".$rowver[3].";".$valpromga.";".$valcpcd.";0;".$valfuented.";".$rowver[6].";".$rowver[9].";".$valppd.";".$rowver[11].";".$rowver[12].";".$rowver[13].";".$rowver[14]."\r\n");
-									fputs($Descriptor2, "D\t".$rowver[1]."\t".$numvigengasto."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".'0'."\t".$valfuented."\t".$rowver[6]."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
+									fputs($Descriptor1, "D;".$rowver[1].";".$numvigengasto.";".$rowver[3].";".$valpromga.";".$valcpcd.";".$rowver[19].";".$valfuented.";".$rowver[6].";".$rowver[9].";".$valppd.";".$rowver[11].";".$rowver[12].";".$rowver[13].";".$rowver[14]."\r\n");
+									fputs($Descriptor2, "D\t".$rowver[1]."\t".$numvigengasto."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".$rowver[19]."\t".$valfuented."\t".$rowver[6]."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
 									fputs($Descriptor3, "D\t".$rowver[1]."\t".$numvigengasto."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".$valfuented."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
 								}
 							}
