@@ -32,20 +32,13 @@
     <?php titlepag();?>
 
     <script>
-        function despliegamodal2(_valor, _table)
-			{
-                document.getElementById('bgventanamodal2').style.visibility = _valor;
-                var cliente = document.getElementById('cliente').value;
-                
-                if (_table == '')
-                {
-                    document.getElementById('ventana2').src = '';
-                }
-                else if(_table == '')
-                {
-                    document.getElementById('ventana2').src = '';
-                }
-            }
+        function despliegamodal2(_valor)
+        {
+            document.getElementById("bgventanamodal2").style.visibility=_valor;
+            if(_valor=="hidden"){document.getElementById('ventana2').src="";}
+            else 
+            {document.getElementById('ventana2').src="aesgpriet-ventana.php";}
+        }
 
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
@@ -222,7 +215,7 @@
                 $_POST['minimo'] = $r[0];
                 $_POST['maximo'] = $r[1];
 
-                $sqlr = "SELECT id_seccion_presupuestal, id_unidad_ejecutora, nombre, estado FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = '$_GET[idban]' ";
+                $sqlr = "SELECT id_seccion_presupuestal, id_unidad_ejecutora, nombre, estado, aesgpriet FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = '$_GET[idban]' ";
                 $resp = mysqli_query($linkbd,$sqlr);
                 $row = mysqli_fetch_row($resp); 
 
@@ -230,6 +223,12 @@
                 $_POST['unidadEjecutora'] = $row[1];
                 $_POST['nombre'] = $row[2];
                 $_POST['onoffswitch'] = $row[3];
+                $_POST['aesgpriet'] = $row[4];
+
+                $sqlrEt = "SELECT nombre_entidad FROM aesgpriet WHERE entidad = '$row[4]'";
+                $respEt = mysqli_query($linkbd,$sqlrEt);
+                $rowEt = mysqli_fetch_row($respEt); 
+                $_POST['nAesgpriet'] = $rowEt[0];
             }
 
             if (@$_POST['oculto'] == 3) {
@@ -287,6 +286,15 @@
 						</select>
 					</td>
 
+                    <td class="tamano01" style="width:15%;">AESGPRI ET: </td>
+					<td  style="width: 15%">
+                        <input type="text" id="aesgpriet" name="aesgpriet" class="tamano02" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['aesgpriet']?>" style="background-color:#40f3ff;width:98%;height:35px!important;" title="Doble Click Listado Cuentas" onDblClick="despliegamodal2('visible');"/>
+                        
+                    </td>
+					<td>
+                        <input type="text" name="nAesgpriet" id="nAesgpriet" value="<?php echo @ $_POST['nAesgpriet'];?>" style="width:98%;height:35px!important;" class="tamano02" readonly/>
+                    </td>
+
                     <td class="tamano01">Estado:</td>
 
 					<td>
@@ -311,7 +319,7 @@
                 if (@ $_POST['onoffswitch']!='S'){$valest='N';}
 				else {$valest='S';}
 
-                $query = "UPDATE pptoseccion_presupuestal SET id_seccion_presupuestal = '$_POST[codigo]', id_unidad_ejecutora = '$_POST[unidadEjecutora]', nombre = '$_POST[nombre]', estado = '$valest' WHERE id_seccion_presupuestal = '$_GET[idban]'";
+                $query = "UPDATE pptoseccion_presupuestal SET id_seccion_presupuestal = '$_POST[codigo]', id_unidad_ejecutora = '$_POST[unidadEjecutora]', nombre = '$_POST[nombre]', estado = '$valest', aesgpriet = '$_POST[aesgpriet]' WHERE id_seccion_presupuestal = '$_GET[idban]'";
                 if (mysqli_query($linkbd,$query)) {
                     echo "<script>despliegamodalm('visible','1','Se ha editado con exito');</script>";
                 }

@@ -27,20 +27,14 @@
     <?php titlepag();?>
 
     <script>
-        function despliegamodal2(_valor, _table)
-			{
-                document.getElementById('bgventanamodal2').style.visibility = _valor;
-                var cliente = document.getElementById('cliente').value;
-                
-                if (_table == '')
-                {
-                    document.getElementById('ventana2').src = '';
-                }
-                else if(_table == '')
-                {
-                    document.getElementById('ventana2').src = '';
-                }
-            }
+        function despliegamodal2(_valor)
+        {
+            document.getElementById("bgventanamodal2").style.visibility=_valor;
+            if(_valor=="hidden"){document.getElementById('ventana2').src="";}
+            else 
+            {document.getElementById('ventana2').src="aesgpriet-ventana.php";}
+        }
+        
 
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
@@ -190,7 +184,7 @@
                     </td>
 
                     <td class="tamano01" style="width:3cm; text-align:center;">Nombre:</td>
-                    <td colspan="3">
+                    <td colspan="4">
                         <input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre'] ?>" style="width:98%;">
                     </td>
                 </tr>
@@ -216,6 +210,15 @@
 						</select>
 					</td>
 
+                    <td class="tamano01" style="width:15%;">AESGPRI ET: </td>
+					<td  style="width: 15%">
+                        <input type="text" id="aesgpriet" name="aesgpriet" class="tamano02" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['aesgpriet']?>" style="background-color:#40f3ff;width:98%;height:35px!important;" title="Doble Click Listado Cuentas" onDblClick="despliegamodal2('visible');"/>
+                        
+                    </td>
+					<td>
+                        <input type="text" name="nAesgpriet" id="nAesgpriet" value="<?php echo @ $_POST['nAesgpriet'];?>" style="width:98%;height:35px!important;" class="tamano02" readonly/>
+                    </td>
+
                     <td class="tamano01" style='text-align:center;'>Estado:</td>
 
 					<td>
@@ -227,6 +230,8 @@
 							</label>
 						</div>
 					</td>
+
+                    
                 </tr>
             </table>
 
@@ -235,7 +240,7 @@
         <?php 
             if(@$_POST['oculto'] == "2")
             {
-                $query = "INSERT INTO pptoseccion_presupuestal (id_seccion_presupuestal, id_unidad_ejecutora, nombre, estado) VALUES ('$_POST[codigo]', '$_POST[unidadEjecutora]', '$_POST[nombre]', '$_POST[onoffswitch]')";
+                $query = "INSERT INTO pptoseccion_presupuestal (id_seccion_presupuestal, id_unidad_ejecutora, nombre, estado, aesgpriet) VALUES ('$_POST[codigo]', '$_POST[unidadEjecutora]', '$_POST[nombre]', '$_POST[onoffswitch]', '$_POST[aesgpriet]')";
                 
                 if (mysqli_query($linkbd,$query)) {
                     echo "<script>despliegamodalm('visible','1','Se ha guardado con exito');</script>";
