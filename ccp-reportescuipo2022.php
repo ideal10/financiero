@@ -152,6 +152,10 @@
 				mypop=window.open('ventana-normascuipo.php?cuenta='+cuenta,'','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900px,height=500px');
 				mypop.focus();
 			}
+			function aux_dsectorial(cuenta){alert(cuenta);
+				//mypop=window.open('ventana-normascuipo.php?cuenta='+cuenta,'','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900px,height=500px');
+				//mypop.focus();
+			}
 		</script>
 		<?php
 			function buscarfuentecuipo($codigo){
@@ -1486,7 +1490,7 @@
 									<td style='width:10%;'>$rowver[1]</td>
 									<td>$rowver[2]</td>
 									<td>$rowver[3]</td>
-									<td style='text-align:center;' onDblClick=\"auxNormas('$rowver[1]')\">$rowver[18]</td>
+									<td style='text-align:center;' onDblClick=\"aux_dsectorial('$rowver[1]')\">$rowver[18]</td>
 									<td onDblClick=\"auxNormas('$rowver[1]')\">$rowver[4]</td>
 									<td onDblClick=\"auxNormas('$rowver[1]')\">$tiponorma</td>
 									<td onDblClick=\"auxNormas('$rowver[1]')\">$rowver[6]</td>
@@ -2028,6 +2032,7 @@
 									<tr>
 										<td class='titulos2' style='width:2px;'><img src='imagenes/plus.gif'></td>
 										<td class='titulos2' colspan='2'>&Aacute;RBOL DE CONCEPTOS</td>
+										<td class='titulos2'>DETALLE SECTORIAL</td>
 										<td class='titulos2'>VIGENCIA DEL GASTO</td>
 										<td class='titulos2'>SECCIÓN PRESUPUESTAL</td>
 										<td class='titulos2'>PROGRAMATICO MGA </td>
@@ -2662,6 +2667,7 @@
 									</td>
 									<td style='width:10%;'>$rowver[1]</td>
 									<td>$rowver[2]</td>
+									<td onDblClick=\"auxNormas('$rowver[1]')\"><td>
 									<td>$numvigengasto</td>
 									<td>$rowver[3]</td>
 									<td>$rowver[17]</td>
