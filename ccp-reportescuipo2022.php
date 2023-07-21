@@ -152,8 +152,8 @@
 				mypop=window.open('ventana-normascuipo.php?cuenta='+cuenta,'','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900px,height=500px');
 				mypop.focus();
 			}
-			function aux_dsectorial(cuenta){alert(cuenta);
-				//mypop=window.open('ventana-normascuipo.php?cuenta='+cuenta,'','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900px,height=500px');
+			function aux_dsectorial(cuenta){
+				mypop=window.open('ventana-dsectorialcuipo.php?cuenta='+cuenta,'','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900px,height=500px');
 				//mypop.focus();
 			}
 		</script>
