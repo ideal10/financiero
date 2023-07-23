@@ -1918,7 +1918,12 @@
 							for($xx=0;$xx<$totalcli;$xx++){
 								$c++;
 								$idtemporal++;
-								$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, apropiacionini, apropiaciondef, registro, codigocuentaaux) VALUES ('$idtemporal', '$numerocuenta[$xx]', '$nombrecuenta[$xx]', '$secpresupuestal[$xx]', '$vigenciagasto[$xx]', '$sector[$xx]', '$programatico[$xx]', '$bpin[$xx]', '$apropiaini[$xx]', '$apropiadef[$xx]','$registroinfo[$xx]','$numerocuentaaux[$xx]')";
+								if ($vigenciagasto[$xx] == 7){
+									$numvigengasto = 2;
+								}else{
+									$numvigengasto = $vigenciagasto[$xx];
+								}
+								$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, apropiacionini, apropiaciondef, registro, codigocuentaaux) VALUES ('$idtemporal', '$numerocuenta[$xx]', '$nombrecuenta[$xx]', '$secpresupuestal[$xx]', '$numvigengasto', '$sector[$xx]', '$programatico[$xx]', '$bpin[$xx]', '$apropiaini[$xx]', '$apropiadef[$xx]','$registroinfo[$xx]','$numerocuentaaux[$xx]')";
 								mysqli_query($linkbd,$sqltabla2);
 								$porcentaje = $c * 100 / $totalcli;
 								echo"
@@ -1938,11 +1943,6 @@
 							while ($rowver = mysqli_fetch_row($resver)){
 								$c++;
 								$porcentaje = $c * 100 / $totalcli;
-								if ($rowver[4] == 7){
-									$numvigengasto = 2;
-								}else{
-									$numvigengasto = $rowver[4];
-								}
 								echo "
 								<tr class=$iter>
 									<td class='titulos2'>
@@ -1952,7 +1952,7 @@
 									</td>
 									<td style='width:10%;'>$rowver[1]</td>
 									<td>$rowver[2]</td>
-									<td>$numvigengasto </td>
+									<td>$rowver[4]</td>
 									<td>$rowver[3]</td>
 									<td>$rowver[6]</td>
 									<td>$rowver[7]</td>
@@ -1977,9 +1977,9 @@
 								$iter2=$aux;
 								if(($rowver[8] == 0) && ($rowver[9] == 0)){}
 								else{
-									fputs($Descriptor1,"D;".$rowver[1].";".$numvigengasto .";".$rowver[3].";".$rowver[6].";".$rowver[7].";".$rowver[8].";".$rowver[9]."\r\n");
-									fputs($Descriptor2,"D\t".$rowver[1]."\t".$numvigengasto ."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[7]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
-									fputs($Descriptor3,"D\t".$rowver[1]."\t".$numvigengasto ."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
+									fputs($Descriptor1,"D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$rowver[6].";".$rowver[7].";".$rowver[8].";".$rowver[9]."\r\n");
+									fputs($Descriptor2,"D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[7]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
+									fputs($Descriptor3,"D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
 								}
 							}
 							echo "
