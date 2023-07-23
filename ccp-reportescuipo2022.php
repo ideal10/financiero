@@ -2114,7 +2114,11 @@
 												$vigenciagasto = 1;
 											}
 											else{
-												$vigenciagasto = $rowrp[9];
+												if ($rowrp[9] == 7){
+													$vigenciagasto = 2;
+												}else{
+													$vigenciagasto = $rowrp[9];
+												}
 											}
 											if($rowrp[7] != '' && $rowrp[7] != null && $rowrp[7] != 0){
 												$programatico2 = substr($rowrp[7],0,7);
@@ -2191,7 +2195,6 @@
 											$numero_rp = $rowrp[0];
 											$tablasinfo = "RP No: $rowrp[0] (Mov: $rowrp[8])";
 											$porcentaje2 = $cx * 100 / $totalcx;
-
 											$idtemporal++;
 											$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
 											mysqli_query($linkbd,$sqltabla2);
@@ -2242,7 +2245,11 @@
 												$vigenciagasto = 1;
 											}
 											else{
-												$vigenciagasto = $rowcxp[10];
+												if ($rowcxp[10] == 7){
+													$vigenciagasto = 2;
+												}else{
+													$vigenciagasto = $rowcxp[10];
+												}
 											}
 											if($rowcxp[1] != '' && $rowcxp[1] != null && $rowcxp[1] != 0){
 												$programatico2 = substr($rowcxp[1],0,7);
@@ -2459,8 +2466,15 @@
 											$resunieje = mysqli_query($linkmulti,$sqlunieje);
 											$rowunieje = mysqli_fetch_row($resunieje);
 											$secpresupuestal = $rowunieje[0];
-											if($rowegreso[11] == ''){$vigenciagasto = 1;}
-											else {$vigenciagasto = $rowegreso[11];}
+											if($rowegreso[11] == ''){
+												$vigenciagasto = 1;
+											}else {
+												if ($rowegreso[11] == 7){
+													$vigenciagasto = 2;
+												}else{
+													$vigenciagasto = $rowegreso[11];
+												}
+											}
 											if($rowegreso[2] != '' && $rowegreso[2] != null && $rowegreso[2] != 0){
 												$programatico2 = substr($rowegreso[2],0,7);
 												$auxprogramatico = substr($rowegreso[2],0,7);
@@ -2657,11 +2671,6 @@
 								$c++;
 								$porcentaje = $c * 100 / $totalcli;
 								$colorlinea=fcolorlinea($rowver[12],$rowver[13],$rowver[14]);
-								if ($rowver[4] == 7){
-									$numvigengasto = 2;
-								}else{
-									$numvigengasto = $rowver[4];
-								}
 								echo "
 								<tr class=$iter $colorlinea>
 									<td class='titulos2'>
@@ -2672,7 +2681,7 @@
 									<td style='width:10%;'>$rowver[1]</td>
 									<td>$rowver[2]</td>
 									<td onDblClick=\"aux_dsectorial('$rowver[1]')\">$rowver[19]</td>
-									<td>$numvigengasto</td>
+									<td>$rowver[4]</td>
 									<td>$rowver[3]</td>
 									<td>$rowver[17]</td>
 									<td>$rowver[16]</td>
@@ -2728,9 +2737,9 @@
 									else{
 										$valppd = $rowver[10];
 									}
-									fputs($Descriptor1, "D;".$rowver[1].";".$numvigengasto.";".$rowver[3].";".$valpromga.";".$valcpcd.";".$rowver[19].";".$valfuented.";".$rowver[6].";".$rowver[9].";".$valppd.";".$rowver[11].";".$rowver[12].";".$rowver[13].";".$rowver[14]."\r\n");
-									fputs($Descriptor2, "D\t".$rowver[1]."\t".$numvigengasto."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".$rowver[19]."\t".$valfuented."\t".$rowver[6]."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
-									fputs($Descriptor3, "D\t".$rowver[1]."\t".$numvigengasto."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".$valfuented."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
+									fputs($Descriptor1, "D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$valpromga.";".$valcpcd.";".$rowver[19].";".$valfuented.";".$rowver[6].";".$rowver[9].";".$valppd.";".$rowver[11].";".$rowver[12].";".$rowver[13].";".$rowver[14]."\r\n");
+									fputs($Descriptor2, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".$rowver[19]."\t".$valfuented."\t".$rowver[6]."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
+									fputs($Descriptor3, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".$valfuented."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
 								}
 							}
 							echo "
