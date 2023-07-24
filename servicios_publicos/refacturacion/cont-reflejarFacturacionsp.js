@@ -51,22 +51,28 @@ var app = new Vue({
 
                 await axios.post('servicios_publicos/refacturacion/cont-reflejarFacturacionsp.php?action=reflejar&periodo='+this.periodo)
                 .then((response) => {
-                    
+                    console.log(response.data);
+                    if (response.data.guardado) {
+                        this.loading =  false;
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Se ha reflejado con exito',
+                            showConfirmButton: false,
+                            timer: 1500
+                            }).then((response) => {
+                                
+                            });
+                    }
+                    else {
+                        Swal.fire("Error", "Proceso no completado", "error");
+                    }
                 }).catch((error) => {
 
                     this.error = true;
                     console.log(error)
 
                 }).finally(() => {
-                    this.loading =  false;
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Se ha reflejado con exito',
-                        showConfirmButton: false,
-                        timer: 1500
-                        }).then((response) => {
-                            
-                        });
+                    
                 });     
             }
             else {
