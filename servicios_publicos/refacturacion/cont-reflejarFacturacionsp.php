@@ -94,6 +94,8 @@
             array_push($facturas, $rowFacturas);
         }
 
+        mysqli_free_result($resFacturas);
+
         for ($i=0; $i < count($facturas); $i++) { 
            
             $numeroFactura = $facturas[$i][0];
