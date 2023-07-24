@@ -256,11 +256,11 @@
                 $rowRecaudoTransferencia = mysqli_fetch_row(mysqli_query($linkbd,$sqlRecaudoTransferencia));
 
                 //pptoretencionpago
-                $sqlRetencionEgresos = "SELECT SUM(prc.valor) FROM pptoretencionpago prc,tesoegresos trc WHERE prc.cuenta LIKE '$rowCuentasIngresos[0]%' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.id_egreso=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaIni' AND '$fechaFin' AND trc.tipo_mov='201' AND prc.seccion_presupuestal LIKE '$secPresu' AND prc.medio_pago LIKE '$medioPago' AND prc.vigencia_gasto LIKE '$vigGasto' AND prc.tipo='egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso=trc.id_egreso  AND tra.tipo_mov='401') GROUP BY prc.cuenta";
+                $sqlRetencionEgresos = "SELECT SUM(prc.valor) FROM pptoretencionpago prc,tesoegresos trc WHERE prc.cuenta LIKE '$rowCuentasIngresos[0]%' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.id_egreso=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaIni' AND '$fechaFin' AND trc.tipo_mov='201' AND prc.seccion_presupuestal LIKE '$secPresu' AND prc.medio_pago LIKE '$medioPago' AND prc.vigencia_gasto LIKE '$vigGasto' AND prc.tipo='egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso=trc.id_egreso  AND tra.tipo_mov='401') ";
                 $rowRetencionEgresos = mysqli_fetch_row(mysqli_query($linkbd, $sqlRetencionEgresos));
                 
                 //pptoretencionpago
-                $sqlRetencionOrdenPago = "SELECT SUM(prc.valor) FROM pptoretencionpago prc,tesoordenpago trc WHERE prc.cuenta LIKE '$rowCuentasIngresos[0]%' AND (prc.vigencia='$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.id_orden=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaIni' AND '$fechaFin' AND trc.tipo_mov='201' AND prc.seccion_presupuestal LIKE '$secPresu' AND prc.medio_pago LIKE '$medioPago' AND prc.vigencia_gasto LIKE '$vigGasto' AND prc.tipo='orden' AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden=trc.id_orden  AND tca.tipo_mov='401') GROUP BY prc.cuenta";
+                $sqlRetencionOrdenPago = "SELECT SUM(prc.valor) FROM pptoretencionpago prc,tesoordenpago trc WHERE prc.cuenta LIKE '$rowCuentasIngresos[0]%' AND (prc.vigencia='$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.id_orden=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaIni' AND '$fechaFin' AND trc.tipo_mov='201' AND prc.seccion_presupuestal LIKE '$secPresu' AND prc.medio_pago LIKE '$medioPago' AND prc.vigencia_gasto LIKE '$vigGasto' AND prc.tipo='orden' AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden=trc.id_orden  AND tca.tipo_mov='401')";
                 $rowRetencionOrdenPago = mysqli_fetch_row(mysqli_query($linkbd, $sqlRetencionOrdenPago));  
                 
                 //srv_recaudo_factura_ppto
@@ -284,7 +284,6 @@
                     $spAntiguo = $rowSPAntiguo[0];
                 }
                 
-
                 $recaudosConsulta = $rowReciboCajaPpto[0] + $rowSinReciboCajaPpto[0] + $rowPptoNotasBanPpto[0] + $rowRecaudoTransferencia[0] + $rowRetencionEgresos[0] + $rowRetencionOrdenPago[0] + $sp + $spAntiguo;
 
                 $totalRecaudos = $superavit + $reservas + $recaudosConsulta;
