@@ -2548,14 +2548,14 @@
 									//PAGOS EGRESOS NOMINA
 									{
 										$cx = 0;
-										if ($_POST['tipodepago'] == '2'){
+										//if ($_POST['tipodepago'] == '2'){
 											$sqlegresonom ="
 											SELECT T1.id_egreso, T1.id_orden, T2.indicador_producto, T2.bpin, T2.productoservicio, T2.fuente, T2.medio_pago, T2.codigo_politicap, T2.tipo_mov, T2.valordevengado, T2.seccion_presupuestal
 											FROM tesoegresosnomina AS T1
 											INNER JOIN tesoegresosnomina_det AS T2
 											ON T1.id_egreso = T2.id_egreso
 											WHERE T2.cuentap = '$rowcta[0]' AND T1.vigencia = '$vigusu' AND NOT(T1.estado='N' OR T1.estado='R') AND NOT(T2.tipo='SE' OR T2.tipo='PE' OR T2.tipo='DS' OR T2.tipo='RE' OR T2.tipo='FS') AND T1.fecha BETWEEN '$fechai' AND '$fechaf'";
-										}
+										/*}
 										else{
 											$sqlegresonom ="
 											SELECT T1.id_egreso, T1.id_orden, T2.indicador_producto, T2.bpin, T2.productoservicio, T2.fuente, T2.medio_pago, T2.codigo_politicap, T2.tipo_mov, T2.valor, T2.seccion_presupuestal
@@ -2563,7 +2563,7 @@
 											INNER JOIN tesoegresosnomina_det AS T2
 											ON T1.id_egreso = T2.id_egreso
 											WHERE T2.cuentap = '$rowcta[0]' AND T1.vigencia = '$vigusu' AND NOT(T1.estado='N' OR T1.estado='R') AND T1.fecha BETWEEN '$fechai' AND '$fechaf'";
-										}
+										}*/
 										$resegresonom = mysqli_query($linkmulti,$sqlegresonom);
 										$totalcx = mysqli_num_rows($resegresonom);
 										while($rowegresonom = mysqli_fetch_row($resegresonom)){
