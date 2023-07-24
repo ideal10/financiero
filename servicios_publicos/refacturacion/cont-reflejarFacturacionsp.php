@@ -91,9 +91,6 @@
         $resFacturas = mysqli_query($linkbd, $sqlFacturas);
         while ($rowFacturas = mysqli_fetch_row($resFacturas)) {
 
-            $valuesCab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) VALUES ($rowFacturas[0], $codigoComprobante, '$fechaCorte', 'Liquidación de factura número $rowFacturas[0]', '1')";
-            mysqli_query($linkbd, $valuesCab);
-
             array_push($facturas, $rowFacturas);
         }
 
@@ -101,6 +98,9 @@
            
             $numeroFactura = $facturas[$i][0];
             $clienteId = $facturas[$i][1];
+
+            $valuesCab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) VALUES ($numeroFactura, $codigoComprobante, '$fechaCorte', 'Liquidación de factura número $numeroFactura', '1')";
+            mysqli_query($linkbd, $valuesCab);
 
             $sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = $clienteId";
             $resCliente = mysqli_query($linkbd,$sqlCliente);
