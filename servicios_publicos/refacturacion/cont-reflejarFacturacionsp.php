@@ -297,6 +297,8 @@
                             }
                         break;
                     }
+
+                    mysqli_close($linkbd);
                 }
             }
         }
