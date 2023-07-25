@@ -266,6 +266,12 @@
 					$_POST['tipodepago'] = '2';
 				}
 				$vigusu = $_POST['vigeactual'];
+				if($_POST['tipoentidad'] == 'RS' ){
+					$mod00 = 'AESGPR';
+				}else{
+					$mod00 = '';
+				}
+
 				
 			?>
 			<table class="inicio">
@@ -278,11 +284,11 @@
 					<td>
 						<select name="reporte" id="reporte" style="width:98%;height:30px;">
 							<option value="-1">Seleccione ....</option>
-							<option value="1" <?php if ($_POST['reporte'] == '1') echo "selected" ?>>A. PROGRAMACI&Oacute;N DE INGRESOS </option>
-							<option value="2" <?php if ($_POST['reporte'] == '2') echo "selected" ?>>B. EJECUCI&Oacute;N DE INGRESOS </option>
-							<option value="3" <?php if ($_POST['reporte'] == '3') echo "selected" ?>>C. PROGRAMACI&Oacute;N DE GASTOS </option>
-							<option value="4" <?php if ($_POST['reporte'] == '4') echo "selected" ?>>D. EJECUCI&Oacute;N DE GASTOS </option>
-							<option value="5" <?php if ($_POST['reporte'] == '5') echo "selected" ?>>E. ID SECCIONES PRESUPUESTALES ADICIONALES </option>
+							<option value="1" <?php if ($_POST['reporte'] == '1') echo "selected" ?>>A. PROGRAMACI&Oacute;N DE INGRESOS <?php echo $mod00?></option>
+							<option value="2" <?php if ($_POST['reporte'] == '2') echo "selected" ?>>B. EJECUCI&Oacute;N DE INGRESOS <?php echo $mod00?></option>
+							<option value="3" <?php if ($_POST['reporte'] == '3') echo "selected" ?>>C. PROGRAMACI&Oacute;N DE GASTOS <?php echo $mod00?></option>
+							<option value="4" <?php if ($_POST['reporte'] == '4') echo "selected" ?>>D. EJECUCI&Oacute;N DE GASTOS <?php echo $mod00?></option>
+							<option value="5" <?php if ($_POST['reporte'] == '5') echo "selected" ?>>E. ID SECCIONES PRESUPUESTALES ADICIONALES <?php echo $mod00?></option>
 						</select>
 					</td>
 					<td class="tamano01" style="width:2.5cm;">Vigencia:</td>
@@ -341,11 +347,32 @@
 							$Descriptor2 = fopen($namearch2, "w+");
 							$namearch3 = "archivos/".$informes[$_POST['reporte']]."b.txt";
 							$Descriptor3 = fopen($namearch3, "w+");
+							
+							$mes2 = substr($_POST['periodo'], 3, 2);
+							$_POST['fecha'] = "01/01/$vigusu";
+							$_POST['fecha2'] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $vigusu;
+							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+							$fechai="$fecha[3]-$fecha[2]-$fecha[1]";
+							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
+							$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
+							if($_POST['tipoentidad'] == 'RS' ){
+								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";A_PROGRAMACION_DE_INGRESOS_AESGPRI\r\n");
+								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS; AESGPRIET; PRESUPUESTO INICIAL; PRESUPUESTO DEFINITIVO\r\n");
+								$mod01 = "<td colspan='6' class='titulos'><p class='neon_titulos'>.: A. PROGRAMACI&Oacute;N DE INGRESOS AESGPR:</p></td>";
+								$mod02 = "<td class='titulos2' style='width:15%;font-size:14px;'>AESGPRIET</td>";
+							}else{
+								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";A_PROGRAMACION_DE_INGRESOS\r\n");
+								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS; PRESUPUESTO INICIAL; PRESUPUESTO DEFINITIVO\r\n");
+								$mod01 = "<td colspan='5' class='titulos'><p class='neon_titulos'>.: A. PROGRAMACI&Oacute;N DE INGRESOS:</p></td>";
+								$mod02 = "";
+							}
+							fputs($Descriptor2, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS\r\n");
+							fputs($Descriptor3, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS\r\n");
 							echo "
 							<div class='subpantallap' style='height:66.5%; width:99.6%;overflow-x:hidden'>
 								<table class='inicio' align='center'>
 									<tr>
-										<td colspan='6' class='titulos'><p class='neon_titulos'>.: A. PROGRAMACI&Oacute;N DE INGRESOS:</p></td>
+										$mod01
 									</tr>
 									<tr>
 										<td style='width:20%;' id='totalcuentas' colspan='2'>Resultados Encontrados:</td>
@@ -359,25 +386,10 @@
 									<tr style='text-align:center;'>
 										<td class='titulos2' style='width:2px;'><img src='imagenes/plus.gif'></td>
 										<td class='titulos2' colspan='2'  style='font-size:14px;'>&Aacute;RBOL DE CONCEPTOS</td>
-										<td class='titulos2' style='width:15%;font-size:14px;'>AESGPRIET</td>
+										$mod02
 										<td class='titulos2' style='width:15%;font-size:14px;'>PRESUPUESTO INICIAL</td>
 										<td class='titulos2'style='width:15%;font-size:14px;'>PRESUPUESTO DEFINITIVO</td>
 									</tr>";
-							$mes2 = substr($_POST['periodo'], 3, 2);
-							$_POST['fecha'] = "01/01/$vigusu";
-							$_POST['fecha2'] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $vigusu;
-							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
-							$fechai="$fecha[3]-$fecha[2]-$fecha[1]";
-							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
-							$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
-							fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";A_PROGRAMACION_DE_INGRESOS\r\n");
-							if($_POST['tipoentidad'] == 'RS' ){
-								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS; AESGPRIET; PRESUPUESTO INICIAL; PRESUPUESTO DEFINITIVO\r\n");
-							}else{
-								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS; PRESUPUESTO INICIAL; PRESUPUESTO DEFINITIVO\r\n");
-							}
-							fputs($Descriptor2, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS\r\n");
-							fputs($Descriptor3, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS\r\n");
 							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null){
 								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
 								mysqli_query($linkbd,$sqlr);
@@ -494,6 +506,17 @@
 								$sumaini = $rowver[3] ;
 								$sumatotal = $sumaini + $rowver[4] - $rowver[5];
 								if(($sumaini > 0)||($sumatotal > 0)){
+									if($_POST['tipoentidad'] == 'RS' ){
+										fputs($Descriptor1,"D;".$rowver[1].";".$rowver[6].";".$sumaini.";".$sumatotal."\r\n");
+										fputs($Descriptor2,"D\t".$rowver[1]."\t".$rowver[6]."\t".$sumaini."\t".$sumatotal."\r\n");
+										fputs($Descriptor3,"D\t".$rowver[1]."\t".$rowver[6]."\t".$sumaini."\t".$sumatotal."\r\n");
+										$mod03 = "<td style='text-align:center;'>$rowver[6]</td>";
+									}else{
+										fputs($Descriptor1,"D;".$rowver[1].";".$sumaini.";".$sumatotal."\r\n");
+										fputs($Descriptor2,"D\t".$rowver[1]."\t".$sumaini."\t".$sumatotal."\r\n");
+										fputs($Descriptor3,"D\t".$rowver[1]."\t".$sumaini."\t".$sumatotal."\r\n");
+										$mod03 = "";
+									}
 									echo "
 									<tr class=$iter>
 										<td class='titulos2'>
@@ -503,7 +526,7 @@
 										</td>
 										<td>$rowver[1]</td>
 										<td>$rowver[2]</td>
-										<td style='text-align:center;'>$rowver[6]</td>
+										$mod03
 										<td style='text-align:right;'>$".number_format($sumaini,0,',','.')."</td>
 										<td style='text-align:right;'>$".number_format($sumatotal,0,',','.')."</td>
 									</tr>
@@ -516,15 +539,7 @@
 									$aux = $iter;
 									$iter = $iter2;
 									$iter2 = $aux;
-									if($_POST['tipoentidad'] == 'RS' ){
-										fputs($Descriptor1,"D;".$rowver[1].";".$rowver[6].";".$sumaini.";".$sumatotal."\r\n");
-										fputs($Descriptor2,"D\t".$rowver[1]."\t".$rowver[6]."\t".$sumaini."\t".$sumatotal."\r\n");
-										fputs($Descriptor3,"D\t".$rowver[1]."\t".$rowver[6]."\t".$sumaini."\t".$sumatotal."\r\n");
-									}else{
-										fputs($Descriptor1,"D;".$rowver[1].";".$sumaini.";".$sumatotal."\r\n");
-										fputs($Descriptor2,"D\t".$rowver[1]."\t".$sumaini."\t".$sumatotal."\r\n");
-										fputs($Descriptor3,"D\t".$rowver[1]."\t".$sumaini."\t".$sumatotal."\r\n");
-									}
+									
 									$xy++;
 								}
 							}
