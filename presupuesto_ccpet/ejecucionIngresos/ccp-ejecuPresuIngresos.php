@@ -914,26 +914,57 @@
                     }
                 }
 
-                // $consulta = array();
+                for ($i=0; $i < count($consulta); $i++) { 
+                    
+                    $result = validaArrayConsultaRecaudos($consulta[$i], $datosBase);
 
-                // $sqlSPAntiguo = "SELECT SUM( servreciboscaja_det.valor ) FROM servreciboscaja_det, servreciboscaja WHERE servreciboscaja.estado =  'S' AND servreciboscaja.id_recibos = servreciboscaja_det.id_recibos AND servreciboscaja_det.cuentapres LIKE  '$rowCuentasIngresos[0]%' AND servreciboscaja.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND servreciboscaja_det.seccion_presupuestal LIKE '$secPresu' AND servreciboscaja_det.medio_pago LIKE '$medioPago' AND servreciboscaja_det.vigencia_gasto LIKE '$vigGasto'";
-                // $resSPAntiguo = mysqli_query($linkbd, $sqlSPAntiguo);
-                // while ($rowSPAntiguo = mysqli_fetch_row($resSPAntiguo)) {
+                    if ($result == -1) {
+                        $prueba = array();
 
-                //     $datos2 = array();
+                        array_push($prueba, 'C');
+                        array_push($prueba, $consulta[$i][4]); //vigencia gasto
+                        array_push($prueba, $consulta[$i][2]); //seccion presupuestal
+                        array_push($prueba, $rowCuentasIngresos[0]); //cuenta
+                        array_push($prueba, $rowCuentasIngresos[1]); //Nombre cuenta
+                        array_push($prueba, $consulta[$i][1]); //fuente
+                        array_push($prueba, $consulta[$i][3]); //medio pago
+                        array_push($prueba, $consulta[$i][6]); //CPC
+                        array_push($prueba, "0"); //Valor inicial
+                        array_push($prueba, "0"); //adicion
+                        array_push($prueba, "0"); //reduccion
+                        array_push($prueba, "0"); //definitivo
+                        array_push($prueba, "0"); //superavit
+                        array_push($prueba, "0"); //reservas
+                        array_push($prueba, $consulta[$i][5]); //recaudo consulta
 
-                //     if ($rowRetencionOrdenPago) {
+                        array_push($datosBase, $prueba);
+                    }
+                    else {
+                        $datosBase[$result][14] += $consulta[$i][5]; //valor
+                    }
+                }
 
-                //         array_push($datos2, $rowCuentasIngresos[0]); //cuenta
-                //         array_push($datos2, $rowRetencionOrdenPago[0]); //fuente
-                //         array_push($datos2, $rowRetencionOrdenPago[1]); //sec presu
-                //         array_push($datos2, $rowRetencionOrdenPago[2]); //medio pago
-                //         array_push($datos2, $rowRetencionOrdenPago[3]); //vig gasto
-                //         array_push($datos2, $rowRetencionOrdenPago[4]); //valor
+                $consulta = array();
 
-                //         array_push($consulta, $datos2); 
-                //     }
-                // }
+                $sqlSPAntiguo = "SELECT servreciboscaja_det.fuente, servreciboscaja_det.seccion_presupuestal, servreciboscaja_det.medio_pago, servreciboscaja_det.vigencia_gasto, SUM(servreciboscaja_det.valor) FROM servreciboscaja_det, servreciboscaja WHERE servreciboscaja.estado = 'S' AND servreciboscaja.id_recibos = servreciboscaja_det.id_recibos AND servreciboscaja_det.cuentapres LIKE  '$rowCuentasIngresos[0]' AND servreciboscaja.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND servreciboscaja_det.seccion_presupuestal LIKE '$secPresu' AND servreciboscaja_det.medio_pago LIKE '$medioPago' AND servreciboscaja_det.vigencia_gasto LIKE '$vigGasto' GROUP BY servreciboscaja_det.fuente, servreciboscaja_det.seccion_presupuestal, servreciboscaja_det.medio_pago, servreciboscaja_det.vigencia_gasto";
+                $resSPAntiguo = mysqli_query($linkbd, $sqlSPAntiguo);
+                while ($rowSPAntiguo = mysqli_fetch_row($resSPAntiguo)) {
+
+                    $datos2 = array();
+
+                    if ($rowSPAntiguo) {
+
+                        array_push($datos2, $rowCuentasIngresos[0]); //cuenta
+                        array_push($datos2, $rowSPAntiguo[0]); //fuente
+                        array_push($datos2, $rowSPAntiguo[1]); //sec presu
+                        array_push($datos2, $rowSPAntiguo[2]); //medio pago
+                        array_push($datos2, $rowSPAntiguo[3]); //vig gasto
+                        array_push($datos2, $rowSPAntiguo[4]); //valor
+                        array_push($datos2, ""); //cpc
+
+                        array_push($consulta, $datos2); 
+                    }
+                }
                 
                 for ($i=0; $i < count($consulta); $i++) { 
                     
