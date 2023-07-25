@@ -345,7 +345,7 @@
 							<div class='subpantallap' style='height:66.5%; width:99.6%;overflow-x:hidden'>
 								<table class='inicio' align='center'>
 									<tr>
-										<td colspan='5' class='titulos'><p class='neon_titulos'>.: A. PROGRAMACI&Oacute;N DE INGRESOS:</p></td>
+										<td colspan='6' class='titulos'><p class='neon_titulos'>.: A. PROGRAMACI&Oacute;N DE INGRESOS:</p></td>
 									</tr>
 									<tr>
 										<td style='width:20%;' id='totalcuentas' colspan='2'>Resultados Encontrados:</td>
@@ -359,6 +359,7 @@
 									<tr style='text-align:center;'>
 										<td class='titulos2' style='width:2px;'><img src='imagenes/plus.gif'></td>
 										<td class='titulos2' colspan='2'  style='font-size:14px;'>&Aacute;RBOL DE CONCEPTOS</td>
+										<td class='titulos2' style='width:15%;font-size:14px;'>AESGPRIET</td>
 										<td class='titulos2' style='width:15%;font-size:14px;'>PRESUPUESTO INICIAL</td>
 										<td class='titulos2'style='width:15%;font-size:14px;'>PRESUPUESTO DEFINITIVO</td>
 									</tr>";
@@ -370,13 +371,17 @@
 							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
 							$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 							fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";A_PROGRAMACION_DE_INGRESOS\r\n");
-							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS; PRESUPUESTO INICIAL; PRESUPUESTO DEFINITIVO\r\n");
+							if($_POST['tipoentidad'] == 'RS' ){
+								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS; AESGPRIET; PRESUPUESTO INICIAL; PRESUPUESTO DEFINITIVO\r\n");
+							}else{
+								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS; PRESUPUESTO INICIAL; PRESUPUESTO DEFINITIVO\r\n");
+							}
 							fputs($Descriptor2, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS\r\n");
 							fputs($Descriptor3, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS\r\n");
 							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null){
 								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
 								mysqli_query($linkbd,$sqlr);
-								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11),codigocuenta varchar(100), nombrecuenta varchar(200), vinicialing double, vadicion double, vreduccion double) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci";
+								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11),codigocuenta varchar(100), nombrecuenta varchar(200), vinicialing double, vadicion double, vreduccion double, aesgpriet varchar(15)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci";
 								mysqli_query($linkbd,$sqlr);
 							}
 							if($_POST['tipodepago'] == '1'){
@@ -395,29 +400,79 @@
 								$rescta = mysqli_query($linkmulti,$sqlcta);
 								$totalcli=mysqli_num_rows($rescta);
 								while ($rowcta = mysqli_fetch_row($rescta)){
-									$numid++;
 									$c++;
-									
-									$sqlinicialing = "SELECT SUM(valor) FROM ccpetinicialing WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND vigencia_gasto <> '2'";
-									$resinicialing = mysqli_query($linkmulti,$sqlinicialing);
-									$rowinicialing = mysqli_fetch_row($resinicialing);
-									if($rowinicialing[0] != ''){$valinicialing= round($rowinicialing[0]);}
-									else {$valinicialing = 0;}
-									
-									$sqladiciones = "SELECT SUM(valor) FROM ccpet_adiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> '2'";
-									$resadiciones= mysqli_query($linkmulti,$sqladiciones);
-									$rowadiciones = mysqli_fetch_row($resadiciones);
-									if($rowadiciones[0] != ''){$valadiciones = round($rowadiciones[0]);}
-									else {$valadiciones = 0;}
+									if($_POST['tipoentidad'] == 'RS' ){
+										unset ($consecpre, $valinicialing, $valadiciones, $valreduccion);
+										
+										$sqlinicialing = "SELECT SUM(valor), seccion_presupuestal FROM ccpetinicialing WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND vigencia_gasto <> '2' GROUP BY seccion_presupuestal";
+										$resinicialing = mysqli_query($linkmulti,$sqlinicialing);
+										while($rowinicialing = mysqli_fetch_row($resinicialing)){
+											if(esta_en_array($consecpre,$rowinicialing[1]) == false){
+												$consecpre[] = $rowinicialing[1];
+											}
+											if($rowinicialing[0] != ''){
+												$valinicialing[$rowinicialing[1]] = round($rowinicialing[0]);
+											}else {
+												$valinicialing[$rowinicialing[1]] = 0;
+											}
+										}
+										$sqladiciones = "SELECT SUM(valor), seccion_presupuestal FROM ccpet_adiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> '2' GROUP BY seccion_presupuestal";
+										$resadiciones = mysqli_query($linkmulti,$sqladiciones);
+										while($rowadiciones = mysqli_fetch_row($resadiciones)){
+											if(esta_en_array($consecpre,$rowadiciones[1]) == false){
+												$consecpre[] = $rowadiciones[1];
+											}
+											if($rowadiciones[0] != ''){
+												$valadiciones[$rowadiciones[1]] = round($rowadiciones[0]);
+											}else {
+												$valadiciones[$rowadiciones[1]] = 0;
+											}
+										}
+										
+										$sqlreduciones = "SELECT SUM(valor), seccion_presupuestal FROM ccpet_reducciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> '2' GROUP BY seccion_presupuestal"; 
+										$resreduciones = mysqli_query($linkmulti,$sqlreduciones);
+										while($rowreduciones = mysqli_fetch_row($resreduciones)){
+											if(esta_en_array($consecpre,$rowreduciones[1]) == false){
+												$consecpre[] = $rowreduciones[1];
+											}
+											if($rowreduciones[0] != ''){
+												$valreduccion[$rowreduciones[1]]  = round($rowreduciones[0]);
+											}else {
+												$valreduccion[$rowreduciones[1]]  = 0;
+											}
+										}
+										for($xx = 0; $xx < count($consecpre); $xx++){
+											$numid++;
+											$sqlaesgpriet = "SELECT aesgpriet FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$consecpre[$xx]'";
+											$resaesgpriet = mysqli_query($linkmulti,$sqlaesgpriet);
+											$rowaesgpriet = mysqli_fetch_row($resaesgpriet);
 
-									$sqlreduciones = "SELECT SUM(valor) FROM ccpet_reducciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> '2'"; 
-									$resreduciones = mysqli_query($linkmulti,$sqlreduciones);
-									$rowreduciones = mysqli_fetch_row($resreduciones);
-									if($rowreduciones[0] != ''){$valreduccion  = round($rowreduciones[0]);}
-									else {$valreduccion  = 0;}
-									
-									$sqltabla = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, vinicialing, vadicion, vreduccion) VALUES ('$numid', '$rowcta[0]', '$rowcta[1]', '$valinicialing', '$valadiciones', '$valreduccion')";
-									mysqli_query($linkbd,$sqltabla);
+											$sqltabla = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, vinicialing, vadicion, vreduccion, aesgpriet) VALUES ('$numid', '$rowcta[0]', '$rowcta[1]', '".$valinicialing[$consecpre[$xx]]."', '".$valadiciones[$consecpre[$xx]]."', '".$valreduccion[$consecpre[$xx]]."','$rowaesgpriet[0]')";
+											mysqli_query($linkbd,$sqltabla);
+										}
+									}else{
+										$numid++;
+										$sqlinicialing = "SELECT SUM(valor) FROM ccpetinicialing WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND vigencia_gasto <> '2'";
+										$resinicialing = mysqli_query($linkmulti,$sqlinicialing);
+										$rowinicialing = mysqli_fetch_row($resinicialing);
+										if($rowinicialing[0] != ''){$valinicialing= round($rowinicialing[0]);}
+										else {$valinicialing = 0;}
+										
+										$sqladiciones = "SELECT SUM(valor) FROM ccpet_adiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> '2'";
+										$resadiciones = mysqli_query($linkmulti,$sqladiciones);
+										$rowadiciones = mysqli_fetch_row($resadiciones);
+										if($rowadiciones[0] != ''){$valadiciones = round($rowadiciones[0]);}
+										else {$valadiciones = 0;}
+
+										$sqlreduciones = "SELECT SUM(valor) FROM ccpet_reducciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> '2'"; 
+										$resreduciones = mysqli_query($linkmulti,$sqlreduciones);
+										$rowreduciones = mysqli_fetch_row($resreduciones);
+										if($rowreduciones[0] != ''){$valreduccion  = round($rowreduciones[0]);}
+										else {$valreduccion  = 0;}
+										
+										$sqltabla = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, vinicialing, vadicion, vreduccion, aesgpriet) VALUES ('$numid', '$rowcta[0]', '$rowcta[1]', '$valinicialing', '$valadiciones', '$valreduccion', '-')";
+										mysqli_query($linkbd,$sqltabla);
+									}
 									$porcentaje = $c * 100 / $totalcli;
 									echo"
 									<script>
@@ -432,7 +487,8 @@
 							$xy=1;
 							$iter = "filas01";
 							$iter2 = "filas02";
-							$sqlver="SELECT id, codigocuenta, nombrecuenta, SUM(vinicialing), SUM(vadicion), SUM(vreduccion) FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta ORDER BY id ASC";
+							//$sqlver="SELECT id, codigocuenta, nombrecuenta, SUM(vinicialing), SUM(vadicion), SUM(vreduccion) FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, aesgpriet ORDER BY id ASC";
+							$sqlver = "SELECT id, codigocuenta, nombrecuenta, vinicialing, vadicion, vreduccion, aesgpriet FROM ".$_SESSION['tablatemporal']." ORDER BY id ASC";
 							$resver = mysqli_query($linkbd,$sqlver);
 							while ($rowver = mysqli_fetch_row($resver)){
 								$sumaini = $rowver[3] ;
@@ -447,6 +503,7 @@
 										</td>
 										<td>$rowver[1]</td>
 										<td>$rowver[2]</td>
+										<td style='text-align:center;'>$rowver[6]</td>
 										<td style='text-align:right;'>$".number_format($sumaini,0,',','.')."</td>
 										<td style='text-align:right;'>$".number_format($sumatotal,0,',','.')."</td>
 									</tr>
@@ -456,12 +513,18 @@
 											<div id='detalle$xy' style='display:none'></div>
 										</td>
 									</tr>";
-									$aux=$iter;
-									$iter=$iter2;
-									$iter2=$aux;
-									fputs($Descriptor1,"D;".$rowver[1].";".$sumaini.";".$sumatotal."\r\n");
-									fputs($Descriptor2,"D\t".$rowver[1]."\t".$sumaini."\t".$sumatotal."\r\n");
-									fputs($Descriptor3,"D\t".$rowver[1]."\t".$sumaini."\t".$sumatotal."\r\n");
+									$aux = $iter;
+									$iter = $iter2;
+									$iter2 = $aux;
+									if($_POST['tipoentidad'] == 'RS' ){
+										fputs($Descriptor1,"D;".$rowver[1].";".$rowver[6].";".$sumaini.";".$sumatotal."\r\n");
+										fputs($Descriptor2,"D\t".$rowver[1]."\t".$rowver[6]."\t".$sumaini."\t".$sumatotal."\r\n");
+										fputs($Descriptor3,"D\t".$rowver[1]."\t".$rowver[6]."\t".$sumaini."\t".$sumatotal."\r\n");
+									}else{
+										fputs($Descriptor1,"D;".$rowver[1].";".$sumaini.";".$sumatotal."\r\n");
+										fputs($Descriptor2,"D\t".$rowver[1]."\t".$sumaini."\t".$sumatotal."\r\n");
+										fputs($Descriptor3,"D\t".$rowver[1]."\t".$sumaini."\t".$sumatotal."\r\n");
+									}
 									$xy++;
 								}
 							}
