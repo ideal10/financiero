@@ -25,7 +25,7 @@ use Illuminate\Support\Arr;
 
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fechaIni'], $f);
 		$fechaInicial = $f[3]."-".$f[2]."-".$f[1];
-        $vigencia = $f[1];
+        $vigencia = $f[3];
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fechaFin'], $f);
 		$fechaFinal = $f[3]."-".$f[2]."-".$f[1];
         $datosDestino = array();
@@ -120,7 +120,7 @@ use Illuminate\Support\Arr;
 
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fechaIni'], $f);
 		$fechaInicial = $f[3]."-".$f[2]."-".$f[1];
-        $vigencia = $f[1];
+        $vigencia = $f[3];
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fechaFin'], $f);
 		$fechaFinal = $f[3]."-".$f[2]."-".$f[1];
 
