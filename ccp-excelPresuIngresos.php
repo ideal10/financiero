@@ -18,7 +18,7 @@
 		->setDescription("CCP")
 		->setKeywords("CCP")
 		->setCategory("PRESUPUESTO CCP");
-	$objPHPExcel->getActiveSheet()->mergeCells('A1:R1');
+	$objPHPExcel->getActiveSheet()->mergeCells('A1:Q1');
 	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'Informe de ejecución presupuestal ingresos');
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
 	$objFont->setName('Courier New');
@@ -30,7 +30,7 @@
 	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
 	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 	$objPHPExcel-> getActiveSheet ()
-		-> getStyle ("A2:R2")
+		-> getStyle ("A2:Q2")
 		-> getFill ()
 		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 		-> getStartColor ()
@@ -62,7 +62,7 @@
         ),
 	);
 
-	$objPHPExcel->getActiveSheet()->getStyle('A2:R2')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A2:Q2')->applyFromArray($borders);
 	$objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue('A2', 'Vig gasto')
         ->setCellValue('B2', 'Sec presupuestal')
@@ -76,12 +76,11 @@
         ->setCellValue('J2', 'Adiciones')
         ->setCellValue('K2', 'Reducciones')
         ->setCellValue('L2', 'Definitivo')
-        ->setCellValue('M2', 'Superavit')
-        ->setCellValue('N2', 'Reservas')
-        ->setCellValue('O2', 'Recaudos de consulta')
-        ->setCellValue('P2', 'Total recaudos')
-        ->setCellValue('Q2', 'Saldo por recaudar')
-        ->setCellValue('R2', 'En ejecucion');     
+        ->setCellValue('M2', 'Reservas')
+        ->setCellValue('N2', 'Recaudos de consulta')
+        ->setCellValue('O2', 'Total recaudos')
+        ->setCellValue('P2', 'Saldo por recaudar')
+        ->setCellValue('Q2', 'En ejecucion');     
 
 	$i=3;
     
@@ -100,18 +99,17 @@
         ->setCellValueExplicit ("J$i", $_POST['adicion'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("K$i", $_POST['reduccion'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("L$i", $_POST['definitivo'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("M$i", $_POST['superavit'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("N$i", $_POST['reservas'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("O$i", $_POST['recaudoConsulta'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("P$i", $_POST['totalRecaudos'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("Q$i", $_POST['saldoRecaudar'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("R$i", $_POST['enEjecucion'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+        ->setCellValueExplicit ("M$i", $_POST['reservas'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("N$i", $_POST['recaudoConsulta'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("O$i", $_POST['totalRecaudos'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("P$i", $_POST['saldoRecaudar'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("Q$i", $_POST['enEjecucion'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 		
         if ($_POST['tipo'][$ii] == "A") {
-            $objPHPExcel->getActiveSheet()->getStyle("A$i:R$i")->applyFromArray($borders2);
+            $objPHPExcel->getActiveSheet()->getStyle("A$i:Q$i")->applyFromArray($borders2);
         }
         else {
-            $objPHPExcel->getActiveSheet()->getStyle("A$i:R$i")->applyFromArray($borders);
+            $objPHPExcel->getActiveSheet()->getStyle("A$i:Q$i")->applyFromArray($borders);
         }
 		
         $i++;
@@ -129,7 +127,6 @@
     $objPHPExcel->getActiveSheet()->getColumnDimension('J')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('K')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('L')->setAutoSize(true);
-    $objPHPExcel->getActiveSheet()->getColumnDimension('M')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('N')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('O')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('P')->setAutoSize(true);
