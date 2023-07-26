@@ -1785,7 +1785,7 @@
 								<div class='subpantallap' style='height:66.5%; width:99.6%;'>
 									<table class='inicio' align='center'>
 										<tr>
-											<td class='titulos' colspan='16' ><p class='neon_titulos' id='titulogento'></p></td>
+											<td class='titulos' colspan='8' ><p class='neon_titulos' id='titulogento'></p></td>
 										</tr>
 										<tr>
 											<td colspan='4' id='totalcuentas'></td>
@@ -1879,10 +1879,15 @@
 											$numerocuentaaux[] = $rowcta[0];
 											if($rowinicialgastosfun[3] != ''){$uniejecuaux = $rowinicialgastosfun[3];}
 											else {$uniejecuaux = $rowredglobal[0];}
-											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
-											$resunieje = mysqli_query($linkmulti,$sqlunieje);
-											$rowunieje = mysqli_fetch_row($resunieje);
-											$secpresupuestal[] = $rowunieje[0];
+											if($_POST['tipoentidad'] == 'RS' ){
+												$secpresupuestal[] = $uniejecuaux;
+											}else{
+												$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
+												$resunieje = mysqli_query($linkmulti,$sqlunieje);
+												$rowunieje = mysqli_fetch_row($resunieje);
+												$secpresupuestal[] = $rowunieje[0];
+											}
+											
 											$vigenciagasto[] = $rowinicialgastosfun[0];
 											$sector[] = 0;
 											$programatico[] = 0;
@@ -1896,16 +1901,20 @@
 									{
 										$sqlAdicion = "SELECT valor, id_adicion, codigo_vigenciag, seccion_presupuestal FROM ccpet_adiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf'";
 										$resAdicion = mysqli_query($linkmulti, $sqlAdicion);
-										while ($rowAdicion = mysqli_fetch_row($resAdicion)){
+										while ($rowAdicion = mysqli_fetch_row($resAdicion)){echo "si";
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$numerocuentaaux[] = $rowcta[0];
 											if($rowAdicion[3] != ''){$uniejecuaux = $rowAdicion[3];}
 											else {$uniejecuaux = $rowredglobal[0];}
-											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
-											$resunieje = mysqli_query($linkmulti,$sqlunieje);
-											$rowunieje = mysqli_fetch_row($resunieje);
-											$secpresupuestal[] = $rowunieje[0];
+											if($_POST['tipoentidad'] == 'RS' ){
+												$secpresupuestal[] = $uniejecuaux;
+											}else{
+												$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
+												$resunieje = mysqli_query($linkmulti,$sqlunieje);
+												$rowunieje = mysqli_fetch_row($resunieje);
+												$secpresupuestal[] = $rowunieje[0];
+											}
 											$vigenciagasto[] = $rowAdicion[2];
 											$sector[] = 0;
 											$programatico[] = 0;
@@ -1926,10 +1935,14 @@
 											$numerocuentaaux[] = $rowcta[0];
 											if($rowReduccion[3] != ''){$uniejecuaux = $rowReduccion[3];}
 											else {$uniejecuaux = $rowredglobal[0];}
-											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
-											$resunieje = mysqli_query($linkmulti,$sqlunieje);
-											$rowunieje = mysqli_fetch_row($resunieje);
-											$secpresupuestal[] = $rowunieje[0];
+											if($_POST['tipoentidad'] == 'RS' ){
+												$secpresupuestal[] = $uniejecuaux;
+											}else{
+												$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
+												$resunieje = mysqli_query($linkmulti,$sqlunieje);
+												$rowunieje = mysqli_fetch_row($resunieje);
+												$secpresupuestal[] = $rowunieje[0];
+											}
 											$vigenciagasto[] = $rowReduccion[2];
 											$sector[] = 0;
 											$programatico[] = 0;
@@ -1949,10 +1962,14 @@
 											$numerocuentaaux[] = $rowcta[0];
 											if($rowCredito[3] != ''){$uniejecuaux = $rowCredito[3];}
 											else {$uniejecuaux = $rowredglobal[0];}
-											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
-											$resunieje = mysqli_query($linkmulti,$sqlunieje);
-											$rowunieje = mysqli_fetch_row($resunieje);
-											$secpresupuestal[] = $rowunieje[0];
+											if($_POST['tipoentidad'] == 'RS' ){
+												$secpresupuestal[] = $uniejecuaux;
+											}else{
+												$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
+												$resunieje = mysqli_query($linkmulti,$sqlunieje);
+												$rowunieje = mysqli_fetch_row($resunieje);
+												$secpresupuestal[] = $rowunieje[0];
+											}
 											$vigenciagasto[] = $rowCredito[2];
 											$sector[] = 0;
 											$programatico[] = 0;
@@ -1972,10 +1989,14 @@
 											$numerocuentaaux[] = $rowcta[0];
 											if($rowCredito[3] != ''){$uniejecuaux = $rowCredito[3];}
 											else {$uniejecuaux = $rowredglobal[0];}
-											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
-											$resunieje = mysqli_query($linkmulti,$sqlunieje);
-											$rowunieje = mysqli_fetch_row($resunieje);
-											$secpresupuestal[] = $rowunieje[0];
+											if($_POST['tipoentidad'] == 'RS' ){
+												$secpresupuestal[] = $uniejecuaux;
+											}else{
+												$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
+												$resunieje = mysqli_query($linkmulti,$sqlunieje);
+												$rowunieje = mysqli_fetch_row($resunieje);
+												$secpresupuestal[] = $rowunieje[0];
+											}
 											$vigenciagasto[] = $rowCredito[2];
 											$sector[] = 0;
 											$programatico[] = 0;
@@ -1998,7 +2019,7 @@
 								//PROYECTOS PRESUPUESTO
 								{
 									$sqlrProyectos = "
-									SELECT PD.valorcsf, PD.valorssf, PD.indicador_producto, P.codigo, P.id, PD.vigencia_gasto
+									SELECT PD.valorcsf, PD.valorssf, PD.indicador_producto, P.codigo, P.id, PD.vigencia_gasto, P.idunidadej
 									FROM ccpproyectospresupuesto AS P
 									INNER JOIN ccpproyectospresupuesto_presupuesto AS PD
 									ON P.id = PD.codproyecto
@@ -2009,14 +2030,19 @@
 										$nombrecuenta[] = 'CONSOLIDADO';
 										$numerocuentaaux[] = '2.99';
 										$sector[] = substr($rowProyectos[2],0, 2);
-										$codm1 = substr($rowProyectos[2],0,4);
+										$uniejecuaux = $rowredglobal[0];
+										if($_POST['tipoentidad'] == 'RS' ){
+											$secpresupuestal[] = $rowProyectos[6];
+											$codm1 = substr($rowProyectos[2],0,6);
+										}else{
+											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
+											$resunieje = mysqli_query($linkmulti,$sqlunieje);
+											$rowunieje = mysqli_fetch_row($resunieje);
+											$secpresupuestal[] = $rowunieje[0];
+											$codm1 = substr($rowProyectos[2],0,4);
+										}
 										if($codm1 == ''){$programatico[] = 0;}
 										else {$programatico[] = $codm1;}
-										$uniejecuaux = $rowredglobal[0];
-										$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
-										$resunieje = mysqli_query($linkmulti,$sqlunieje);
-										$rowunieje = mysqli_fetch_row($resunieje);
-										$secpresupuestal[] = $rowunieje[0];
 										$vigenciagasto[] = $rowProyectos[5];
 										if($rowProyectos[3] == ''){$bpin[] = 0;}
 										else {$bpin[] = $rowProyectos[3];}
@@ -2035,13 +2061,19 @@
 										$numerocuentaaux[] = '2.99';
 										if($rowAdicion[5] != ''){$uniejecuaux = $rowAdicion[5];}
 										else {$uniejecuaux = $rowredglobal[0];}
-										$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
-										$resunieje = mysqli_query($linkmulti,$sqlunieje);
-										$rowunieje = mysqli_fetch_row($resunieje);
-										$secpresupuestal[] = $rowunieje[0];
+										if($_POST['tipoentidad'] == 'RS' ){
+											$secpresupuestal[] = $rowAdicion [5];
+											$codm1 = substr($rowAdicion[3],0,6);
+										}else{
+											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
+											$resunieje = mysqli_query($linkmulti,$sqlunieje);
+											$rowunieje = mysqli_fetch_row($resunieje);
+											$secpresupuestal[] = $rowunieje[0];
+											$codm1 = substr($rowAdicion[3],0,4);
+										}
 										$vigenciagasto[] = $rowAdicion[2];
 										$sector[] = substr($rowAdicion[3],0, 2);
-										$codm1 = substr($rowAdicion[3],0,4);
+										
 										if($codm1 == ''){$programatico[] = 0;}
 										else {$programatico[] = $codm1;}
 										if($rowAdicion[4] == ''){$bpin[] = 0;}
@@ -2061,13 +2093,19 @@
 										$numerocuentaaux[] = '2.99';
 										if($rowAdicion[5] != ''){$uniejecuaux = $rowAdicion[5];}
 										else {$uniejecuaux = $rowredglobal[0];}
-										$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
-										$resunieje = mysqli_query($linkmulti,$sqlunieje);
-										$rowunieje = mysqli_fetch_row($resunieje);
-										$secpresupuestal[] = $rowunieje[0];
+										if($_POST['tipoentidad'] == 'RS' ){
+											$secpresupuestal[] = $rowAdicion[5];
+											$codm1 = substr($rowAdicion[3],0,6);
+										}else{
+											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
+											$resunieje = mysqli_query($linkmulti,$sqlunieje);
+											$rowunieje = mysqli_fetch_row($resunieje);
+											$secpresupuestal[] = $rowunieje[0];
+											$codm1 = substr($rowAdicion[3],0,4);
+										}
 										$vigenciagasto[] = $rowAdicion[2];
 										$sector[] = substr($rowAdicion[3],0, 2);
-										$codm1 = substr($rowAdicion[3],0,4);
+										
 										if($codm1 == ''){$programatico[] = 0;}
 										else {$programatico[] = $codm1;}
 										if($rowAdicion[4] == ''){$bpin[] = 0;}
@@ -2087,13 +2125,20 @@
 										$numerocuentaaux[] = '2.99';
 										if($rowCredito[3] != ''){$uniejecuaux = $rowCredito[3];}
 										else {$uniejecuaux = $rowredglobal[0];}
-										$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
-										$resunieje = mysqli_query($linkmulti,$sqlunieje);
-										$rowunieje = mysqli_fetch_row($resunieje);
-										$secpresupuestal[] = $rowunieje[0];
+										if($_POST['tipoentidad'] == 'RS' ){
+											$secpresupuestal[] = $rowCredito[3];	
+											$codm1 = substr($rowCredito[5],0,6);
+										}else{
+											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
+											$resunieje = mysqli_query($linkmulti,$sqlunieje);
+											$rowunieje = mysqli_fetch_row($resunieje);
+											$secpresupuestal[] = $rowunieje[0];
+											$codm1 = substr($rowCredito[5],0,4);
+										}
+										
 										$vigenciagasto[] = $rowCredito[2];
 										$sector[] = 0;
-										$codm1 = substr($rowCredito[5],0,4);
+										
 										if($codm1 == ''){$programatico[] = 0;}
 										else {$programatico[] = $codm1;}
 										$bpin[] = $rowCredito[4];
@@ -2112,13 +2157,19 @@
 										$numerocuentaaux[] = '2.99';
 										if($rowCredito[3] != ''){$uniejecuaux = $rowCredito[3];}
 										else {$uniejecuaux = $rowredglobal[0];}
-										$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
-										$resunieje = mysqli_query($linkmulti,$sqlunieje);
-										$rowunieje = mysqli_fetch_row($resunieje);
-										$secpresupuestal[] = $rowunieje[0];
+										if($_POST['tipoentidad'] == 'RS' ){
+											$secpresupuestal[] = $rowCredito[3];
+											$codm1 = substr($rowCredito[5],0,6);
+										}else{
+											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
+											$resunieje = mysqli_query($linkmulti,$sqlunieje);
+											$rowunieje = mysqli_fetch_row($resunieje);
+											$secpresupuestal[] = $rowunieje[0];
+											$codm1 = substr($rowCredito[5],0,4);
+										}
+										
 										$vigenciagasto[] = $rowCredito[2];
 										$sector[] = 0;
-										$codm1 = substr($rowCredito[5],0,4);
 										if($codm1 == ''){$programatico[] = 0;}
 										else {$programatico[] = $codm1;}
 										$bpin[] = $rowCredito[4];
@@ -2182,10 +2233,9 @@
 										</td>
 										<td style='width:10%;'>$rowver[1]</td>
 										<td>$rowver[2]</td>
-										<td>$rowver[4]</td>
 										<td>$rowver[3]</td>
+										<td>$rowver[4]</td>
 										<td>$rowver[6]</td>
-										<td>$rowver[7]</td>
 										<td style='text-align:right;'>$".number_format($rowver[8],0,',','.')."</td>
 										<td style='text-align:right;'>$".number_format($rowver[9],0,',','.')."</td>
 									</tr>
@@ -2236,14 +2286,13 @@
 								if(($rowver[8] == 0) && ($rowver[9] == 0)){}
 								else{
 									if($_POST['tipoentidad'] == 'RS' ){
-										fputs($Descriptor1,"D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$rowver[6].";".$rowver[7].";".$rowver[8].";".$rowver[9]."\r\n");
+										fputs($Descriptor1,"D;".$rowver[1].";".$rowver[3].";".$rowver[4].";".$rowver[6].";".$rowver[7].";".$rowver[8].";".$rowver[9]."\r\n");
 									}else{
 										fputs($Descriptor1,"D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$rowver[6].";".$rowver[7].";".$rowver[8].";".$rowver[9]."\r\n");
 									}
-									fputs($Descriptor1,"D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$rowver[6].";".$rowver[7].";".$rowver[8].";".$rowver[9]."\r\n");
 									fputs($Descriptor2,"D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[7]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
 									fputs($Descriptor3,"D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
-									fputs($Descriptor4,"D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
+									fputs($Descriptor4,"D\t".$rowver[1]."\t".$rowver[3]."\t".$rowver[4]."\t".$rowver[6]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
 								}
 							}
 							echo "
