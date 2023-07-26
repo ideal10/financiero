@@ -119,10 +119,11 @@
 					let extarchivo = '';
 					let tentidad = document.form2.tipoentidad.value;
 					if (tentidad == ''){tentidad = 'EG';}
-					if(tentidad == 'EG'){
-						extarchivo = '.txt'
-					}else{
-						extarchivo = 'b.txt'
+					switch (tentidad){
+						case 'EG':	extarchivo = '.txt';break;
+						case 'EO':	extarchivo = 'b.txt';break;
+						case 'RS':	extarchivo = '_AESGPR.txt';break;
+						case 'RG':	break;
 					}
 					switch (numinforme){
 						case "1":	nominforme = "A_PROGRAMACION_DE_INGRESOS";break;
@@ -347,6 +348,8 @@
 							$Descriptor2 = fopen($namearch2, "w+");
 							$namearch3 = "archivos/".$informes[$_POST['reporte']]."b.txt";
 							$Descriptor3 = fopen($namearch3, "w+");
+							$namearch4 = "archivos/".$informes[$_POST['reporte']]."_AESGPR.txt";
+							$Descriptor4 = fopen($namearch4, "w+");
 							
 							$mes2 = substr($_POST['periodo'], 3, 2);
 							$_POST['fecha'] = "01/01/$vigusu";
@@ -358,6 +361,7 @@
 							if($_POST['tipoentidad'] == 'RS' ){
 								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";A_PROGRAMACION_DE_INGRESOS_AESGPRI\r\n");
 								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS; AESGPRIET; PRESUPUESTO INICIAL; PRESUPUESTO DEFINITIVO\r\n");
+								
 								$mod01 = "<td colspan='6' class='titulos'><p class='neon_titulos'>.: A. PROGRAMACI&Oacute;N DE INGRESOS AESGPR:</p></td>";
 								$mod02 = "<td class='titulos2' style='width:15%;font-size:14px;'>AESGPRIET</td>";
 							}else{
@@ -368,6 +372,7 @@
 							}
 							fputs($Descriptor2, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS\r\n");
 							fputs($Descriptor3, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS\r\n");
+							fputs($Descriptor4, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS_AESGPRI\r\n");
 							echo "
 							<div class='subpantallap' style='height:66.5%; width:99.6%;overflow-x:hidden'>
 								<table class='inicio' align='center'>
@@ -499,8 +504,11 @@
 							$xy=1;
 							$iter = "filas01";
 							$iter2 = "filas02";
-							//$sqlver="SELECT id, codigocuenta, nombrecuenta, SUM(vinicialing), SUM(vadicion), SUM(vreduccion) FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, aesgpriet ORDER BY id ASC";
-							$sqlver = "SELECT id, codigocuenta, nombrecuenta, vinicialing, vadicion, vreduccion, aesgpriet FROM ".$_SESSION['tablatemporal']." ORDER BY id ASC";
+							if($_POST['tipoentidad'] == 'RS' ){
+								$sqlver = "SELECT id, codigocuenta, nombrecuenta, vinicialing, vadicion, vreduccion, aesgpriet FROM ".$_SESSION['tablatemporal']." ORDER BY id ASC";
+							}else{
+								$sqlver="SELECT id, codigocuenta, nombrecuenta, SUM(vinicialing), SUM(vadicion), SUM(vreduccion) FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta ORDER BY id ASC";
+							}
 							$resver = mysqli_query($linkbd,$sqlver);
 							while ($rowver = mysqli_fetch_row($resver)){
 								$sumaini = $rowver[3] ;
@@ -508,15 +516,14 @@
 								if(($sumaini > 0)||($sumatotal > 0)){
 									if($_POST['tipoentidad'] == 'RS' ){
 										fputs($Descriptor1,"D;".$rowver[1].";".$rowver[6].";".$sumaini.";".$sumatotal."\r\n");
-										fputs($Descriptor2,"D\t".$rowver[1]."\t".$rowver[6]."\t".$sumaini."\t".$sumatotal."\r\n");
-										fputs($Descriptor3,"D\t".$rowver[1]."\t".$rowver[6]."\t".$sumaini."\t".$sumatotal."\r\n");
 										$mod03 = "<td style='text-align:center;'>$rowver[6]</td>";
 									}else{
 										fputs($Descriptor1,"D;".$rowver[1].";".$sumaini.";".$sumatotal."\r\n");
-										fputs($Descriptor2,"D\t".$rowver[1]."\t".$sumaini."\t".$sumatotal."\r\n");
-										fputs($Descriptor3,"D\t".$rowver[1]."\t".$sumaini."\t".$sumatotal."\r\n");
 										$mod03 = "";
 									}
+									fputs($Descriptor2,"D\t".$rowver[1]."\t".$sumaini."\t".$sumatotal."\r\n");
+									fputs($Descriptor3,"D\t".$rowver[1]."\t".$sumaini."\t".$sumatotal."\r\n");
+									fputs($Descriptor4,"D\t".$rowver[1]."\t".$rowver[6]."\t".$sumaini."\t".$sumatotal."\r\n");
 									echo "
 									<tr class=$iter>
 										<td class='titulos2'>
@@ -549,12 +556,13 @@
 							fclose($Descriptor1);
 							fclose($Descriptor2);
 							fclose($Descriptor3);
+							fclose($Descriptor4);
 							echo "<script>document.getElementById('progreso').style.display='none';</script>";
 							
 						}break;
 						//EJECUCION INGRESOS
 						case 2:{
-							unset ($numerocuenta, $nombrecuenta, $varcpc, $varnorma1, $varnorma2, $varnorma3, $varnorma4, $valdestiesp, $varfuentes, $vartercerochip, $varpolpublicas, $valrecactualscf, $valrecactualccf, $valrecanteriorscf, $valrecanteriorccf, $valtotalcuenta, $tablasinfo, $varfuentes2, $detsectorial);
+							unset ($numerocuenta, $nombrecuenta, $varcpc, $varnorma1, $varnorma2, $varnorma3, $varnorma4, $valdestiesp, $varfuentes, $vartercerochip, $varpolpublicas, $valrecactualscf, $valrecactualccf, $valrecanteriorscf, $valrecanteriorccf, $valtotalcuenta, $tablasinfo, $varfuentes2, $detsectorial, $sec_presupuestal);
 							$numid=$c=$idtemporal=0;
 							$namearch = "archivos/".$_SESSION['usuario']."informecgr".$fec.".csv";
 							$Descriptor1 = fopen($namearch, "w+");
@@ -562,11 +570,41 @@
 							$Descriptor2 = fopen($namearch2, "w+");
 							$namearch3 = "archivos/".$informes[$_POST['reporte']]."b.txt";
 							$Descriptor3 = fopen($namearch3, "w+");
+							$namearch4 = "archivos/".$informes[$_POST['reporte']]."_AESGPR.txt";
+							$Descriptor4 = fopen($namearch4, "w+");
+							if($_POST['tipoentidad'] == 'RS' ){
+								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";B_EJECUCION_DE_INGRESOS_AESGPR\r\n");
+								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;AESGPRIET;TOTAL RECAUDO\r\n");
+								$mod01 = "<td colspan='5' class='titulos'><p class='neon_titulos'>.: B. EJECUCI&Oacute;N DE INGRESOS AESGPR:</p></td>";
+								$mod02 = "<td class='titulos2'>AESGPRIET</td>";
+							}else{
+								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";B_EJECUCION_DE_INGRESOS\r\n");
+								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;CPC;DETALLE SECTORIAL;FUENTES DE FINANCIACION;TIPO DE NORMA QUE DEFINE LA DESTINACION;NUMERO Y FECHA DE LA NORMA;TERCEROS (CODIGO CHIP);POLITICA PUBLICA;RECAUDO DE VIGENCIA ACTUAL SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ACTUAL CON SITUACIÓN DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR CON SITUACION DE FONDOS;TOTAL RECAUDO\r\n");
+								$mod01 = "<td colspan='18' class='titulos'><p class='neon_titulos'>.: B. EJECUCI&Oacute;N DE INGRESOS:</p></td>";
+								$mod02 = "<td class='titulos2'>CPC</td>
+									<td class='titulos2'>DETALLE SECTORIAL</td>
+									<td class='titulos2'>APLICA DESTINACI&Oacute;N ESPECIFICA</td>
+									<td class='titulos2'>TIPO DE NORMA QUE DEFINE LA DESTINACI&Oacute;N</td>
+									<td class='titulos2'>NUMERO DE LA NORMA</td>
+									<td class='titulos2'>FECHA DE LA NORMA</td>
+									<td class='titulos2'>VALOR DESTINACI&Oacute;N ESPECIFICA</td>
+									<td class='titulos2'>FUENTES DE FINANCIACION</td>
+									<td class='titulos2'>TERCEROS (C&Oacute;DIGO CHIP)</td>
+									<td class='titulos2'>POLITICA PUBLICA</td>
+									<td class='titulos2'>RECAUDO DE VIGENCIA ACTUAL SIN SITUACI&Oacute;N DE FONDOS</td>
+									<td class='titulos2'>RECAUDO DE VIGENCIA ACTUAL CON SITUACI&Oacute;N DE FONDOS</td>
+									<td class='titulos2'>RECAUDO DE VIGENCIA ANTERIOR SIN SITUACI&Oacute;N DE FONDOS</td>
+									<td class='titulos2'>RECAUDO DE VIGENCIA ANTERIOR CON SITUACI&Oacute;N DE FONDOS</td>";
+							}
+							fputs($Descriptor2, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu."\tB_EJECUCION_DE_INGRESOS\r\n");
+							fputs($Descriptor3, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu."\tB_EJECUCION_DE_INGRESOS\r\n");
+							fputs($Descriptor4, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu."\tB_EJECUCION_DE_INGRESOS_AESGPR\r\n");
+
 							echo "
 							<div class='subpantallap' style='height:66.5%; width:99.6%;'>
 								<table class='inicio' align='center'>
 									<tr>
-										<td colspan='18' class='titulos'><p class='neon_titulos'>.: B. EJECUCI&Oacute;N DE INGRESOS:</p></td>
+										$mod01
 									</tr>
 									<tr>
 										<td style='width:20%;' colspan='4' id='totalcuentas'></td>
@@ -587,20 +625,7 @@
 									<tr>
 										<td class='titulos2' style='width:2px;'><img src='imagenes/plus.gif'></td>
 										<td class='titulos2' colspan='2'>&Aacute;RBOL DE CONCEPTOS</td>
-										<td class='titulos2'>CPC</td>
-										<td class='titulos2'>DETALLE SECTORIAL</td>
-										<td class='titulos2'>APLICA DESTINACI&Oacute;N ESPECIFICA</td>
-										<td class='titulos2'>TIPO DE NORMA QUE DEFINE LA DESTINACI&Oacute;N</td>
-										<td class='titulos2'>NUMERO DE LA NORMA</td>
-										<td class='titulos2'>FECHA DE LA NORMA</td>
-										<td class='titulos2'>VALOR DESTINACI&Oacute;N ESPECIFICA</td>
-										<td class='titulos2'>FUENTES DE FINANCIACION</td>
-										<td class='titulos2'>TERCEROS (C&Oacute;DIGO CHIP)</td>
-										<td class='titulos2'>POLITICA PUBLICA</td>
-										<td class='titulos2'>RECAUDO DE VIGENCIA ACTUAL SIN SITUACI&Oacute;N DE FONDOS</td>
-										<td class='titulos2'>RECAUDO DE VIGENCIA ACTUAL CON SITUACI&Oacute;N DE FONDOS</td>
-										<td class='titulos2'>RECAUDO DE VIGENCIA ANTERIOR SIN SITUACI&Oacute;N DE FONDOS</td>
-										<td class='titulos2'>RECAUDO DE VIGENCIA ANTERIOR CON SITUACI&Oacute;N DE FONDOS</td>
+										$mod02
 										<td class='titulos2'>TOTAL RECAUDO</td>
 									</tr>";
 							$mes2 = substr($_POST['periodo'], 3, 2);
@@ -611,14 +636,10 @@
 							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
 							$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 
-							fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";B_EJECUCION_DE_INGRESOS\r\n");
-							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;CPC;DETALLE SECTORIAL;FUENTES DE FINANCIACION;TIPO DE NORMA QUE DEFINE LA DESTINACION;NUMERO Y FECHA DE LA NORMA;TERCEROS (CODIGO CHIP);POLITICA PUBLICA;RECAUDO DE VIGENCIA ACTUAL SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ACTUAL CON SITUACIÓN DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR CON SITUACION DE FONDOS;TOTAL RECAUDO\r\n");
-							fputs($Descriptor2, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tB_EJECUCION_DE_INGRESOS\r\n");
-							fputs($Descriptor3, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tB_EJECUCION_DE_INGRESOS\r\n");
 							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null){
 								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
 								mysqli_query($linkbd,$sqlr);
-								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), cpc varchar(100), aplicadestinacion varchar(2),tiponorma int(11), numeronorma varchar(50), fechanorma date, valordestinacionesp double, fuente varchar(20), tercerochip varchar(10), politicapublica varchar(10), recaudoactualscf double, recaudoactualccf double, recaudoanteriorscf double, recaudoanteriorccf double, totalrecaudo double, tipotabla varchar(100), fuente2 varchar(20), codsectorial int(11)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
+								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), cpc varchar(100), aplicadestinacion varchar(2),tiponorma int(11), numeronorma varchar(50), fechanorma date, valordestinacionesp double, fuente varchar(20), tercerochip varchar(10), politicapublica varchar(10), recaudoactualscf double, recaudoactualccf double, recaudoanteriorscf double, recaudoanteriorccf double, totalrecaudo double, tipotabla varchar(100), fuente2 varchar(20), codsectorial int(11), aesgpriet varchar(15)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
 								mysqli_query($linkbd,$sqlr);
 							}
 							if($_POST['tipodepago'] == '1'){
@@ -654,7 +675,7 @@
 									{
 										$cx = 0;
 										$sqlreccaja="
-										SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo
+										SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo, prc.seccion_presupuestal
 										FROM pptorecibocajappto AS prc
 										INNER JOIN tesoreciboscaja AS trc
 										ON trc.id_recibos = prc.idrecibo AND prc.cuenta = '$rowcta[0]'
@@ -663,6 +684,12 @@
 										$totalcx = mysqli_num_rows($resreccaja);
 										while ($rowreccaja = mysqli_fetch_row($resreccaja)){
 											$cx++;
+											if($rowreccaja[4] != ''){
+												$sec_presupuestal[] = $rowreccaja[4];
+											}else{
+												$sec_presupuestal[] = "-";
+											}
+											
 											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
@@ -714,7 +741,7 @@
 									{
 										$cx = 0;
 										$sqlsinreccaja="
-										SELECT psrc.valor, psrc.fuente, psrc.productoservicio, psrc.idrecibo, psrc.medio_pago
+										SELECT psrc.valor, psrc.fuente, psrc.productoservicio, psrc.idrecibo, psrc.medio_pago, psrc.seccion_presupuestal
 										FROM pptosinrecibocajappto AS psrc
 										INNER JOIN tesosinreciboscaja AS tsrc
 										ON tsrc.id_recibos = psrc.idrecibo AND psrc.cuenta = '$rowcta[0]'
@@ -722,6 +749,11 @@
 										$ressinreccaja = mysqli_query($linkmulti, $sqlsinreccaja);
 										$totalcx = mysqli_num_rows($ressinreccaja);
 										while ($rowsinreccaja = mysqli_fetch_row($ressinreccaja)){
+											if($rowsinreccaja[5] != ''){
+												$sec_presupuestal[] = $rowsinreccaja[5];
+											}else{
+												$sec_presupuestal[] = "-";
+											}
 											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
@@ -776,7 +808,7 @@
 										</script>";
 									}
 									//INGRESOS SSF
-									{
+									/*{
 										$cx = 0;
 										$sqlingssf="
 										SELECT pissf.valor, pissf.idrecibo
@@ -787,6 +819,11 @@
 										$resingssf = mysqli_query($linkmulti, $sqlingssf);
 										$totalcx = mysqli_num_rows($resingssf);
 										while ($rowingssf = mysqli_fetch_row($resingssf)){
+											if($rowingssf[5] != ''){
+												$sec_presupuestal[] = $rowingssf[5];
+											}else{
+												$sec_presupuestal[] = "-";
+											}
 											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
@@ -823,12 +860,12 @@
 											document.getElementById('progreso2').style.display='none';
 											document.getElementById('titulosubproceso').innerHTML='';
 										</script>";
-									}
+									}*/
 									//NOTAS BANCARIAS
 									{
 										$cx = 0;
 										$sqlnotasban="
-										SELECT pnb.valor, pnb.idrecibo, pnb.fuente
+										SELECT pnb.valor, pnb.idrecibo, pnb.fuente, pnb.seccion_presupuestal
 										FROM pptonotasbanppto AS pnb
 										INNER JOIN tesonotasbancarias_cab AS tnp
 										ON tnp.id_comp = pnb.idrecibo AND pnb.cuenta = '$rowcta[0]'
@@ -836,6 +873,11 @@
 										$resnotasban = mysqli_query($linkmulti, $sqlnotasban);
 										$totalcx = mysqli_num_rows($resnotasban);
 										while ($rownotasban = mysqli_fetch_row($resnotasban)){
+											if($rownotasban[3] != ''){
+												$sec_presupuestal[] = $rownotasban[3];
+											}else{
+												$sec_presupuestal[] = "-";
+											}
 											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
@@ -884,7 +926,7 @@
 									{
 										$cx = 0;
 										$sqlrecatrans="
-										SELECT pitp.valor, pitp.fuente, pitp.productoservicio, pitp.idrecibo, titp.mediopago, titp.tercero
+										SELECT pitp.valor, pitp.fuente, pitp.productoservicio, pitp.idrecibo, titp.mediopago, titp.tercero, pitp.seccion_presupuestal
 										FROM pptoingtranppto AS pitp
 										INNER JOIN tesorecaudotransferencia AS titp
 										ON pitp.idrecibo = titp.id_recaudo AND pitp.cuenta = '$rowcta[0]'
@@ -892,6 +934,11 @@
 										$resrecatrans = mysqli_query($linkmulti, $sqlrecatrans);
 										$totalcx = mysqli_num_rows($resrecatrans);
 										while ($rowrecatrans = mysqli_fetch_row($resrecatrans)){
+											if($rowrecatrans[7] != ''){
+												$sec_presupuestal[] = $rowrecatrans[7];
+											}else{
+												$sec_presupuestal[] = "-";
+											}
 											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
@@ -950,7 +997,7 @@
 									{
 										$cx = 0;
 										$sqlretencionE="
-										SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo
+										SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo, prc.seccion_presupuestal
 										FROM pptoretencionpago AS prc
 										INNER JOIN tesoegresos AS trc 
 										ON trc.id_egreso = prc.idrecibo AND prc.cuenta = '$rowcta[0]'
@@ -958,6 +1005,11 @@
 										$resretencionE = mysqli_query($linkmulti, $sqlretencionE);
 										$totalcx = mysqli_num_rows($resretencionE);
 										while ($rowretencionE = mysqli_fetch_row($resretencionE)){
+											if($rowretencionE[4] != ''){
+												$sec_presupuestal[] = $rowretencionE[4];
+											}else{
+												$sec_presupuestal[] = "-";
+											}
 											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
@@ -1009,7 +1061,7 @@
 									{
 										$cx = 0; 
 										$sqlretencionO="
-										SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo, trc.medio_pago
+										SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo, trc.medio_pago, prc.seccion_presupuestal
 										FROM pptoretencionpago AS prc
 										INNER JOIN tesoordenpago AS trc 
 										ON trc.id_orden = prc.idrecibo AND prc.cuenta = '$rowcta[0]'
@@ -1017,6 +1069,11 @@
 										$resretencionO = mysqli_query($linkmulti, $sqlretencionO);
 										$totalcx = mysqli_num_rows($resretencionO);
 										while ($rowretencionO = mysqli_fetch_row($resretencionO)){
+											if($rowretencionO[5] != ''){
+												$sec_presupuestal[] = $rowretencionO[5];
+											}else{
+												$sec_presupuestal[] = "-";
+											}
 											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
@@ -1082,6 +1139,7 @@
 										$ressuperavit = mysqli_query($linkmulti, $sqlsuperavit);
 										$totalcx = mysqli_num_rows($ressuperavit);
 										while ($rowsuperavit = mysqli_fetch_row($ressuperavit)){
+											$sec_presupuestal[] = "-";
 											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
@@ -1131,6 +1189,7 @@
 										$resreservas = mysqli_query($linkmulti, $sqlreservas);
 										$totalcx = mysqli_num_rows($resreservas);
 										while ($rowreservas = mysqli_fetch_row($resreservas)){
+											$sec_presupuestal[] = "-";
 											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
@@ -1180,6 +1239,7 @@
 										$ressp = mysqli_query($linkmulti, $sqlsp);
 										$totalcx = mysqli_num_rows($ressp);
 										while ($rowsp = mysqli_fetch_row($ressp)){
+											$sec_presupuestal[] = "-";
 											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
@@ -1246,6 +1306,7 @@
 										$resrsp = mysqli_query($linkmulti, $sqlrsp);
 										$totalcx = mysqli_num_rows($resrsp);
 										while ($rowrsp = mysqli_fetch_row($resrsp)){
+											$sec_presupuestal[] = "-";
 											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
@@ -1303,6 +1364,7 @@
 										$resavit = mysqli_query($linkmulti, $sqlavit);
 										$totalcx = mysqli_num_rows($resavit);
 										while ($rowavit = mysqli_fetch_row($resavit)){
+											$sec_presupuestal[] = "-";
 											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
@@ -1360,6 +1422,7 @@
 										$resReservas = mysqli_query($linkmulti, $sqlReservas);
 										$totalcx = mysqli_num_rows($resReservas);
 										while ($rowReservas = mysqli_fetch_row($resReservas)){
+											$sec_presupuestal[] = "-";
 											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
@@ -1417,6 +1480,7 @@
 										$resrecaudosp = mysqli_query($linkmulti, $sqlrecaudosp);
 										$totalcx = mysqli_num_rows($resrecaudosp);
 										while ($rowrecaudosp = mysqli_fetch_row($resrecaudosp)){
+											$sec_presupuestal[] = "-";
 											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
@@ -1489,7 +1553,12 @@
 								$idtemporal++;
 								if($varnorma4[$xx]==0 || $varnorma4[$xx]=="0000-00-00"){$fechacott="1900-01-01";}
 								else {$fechacott = $varnorma4[$xx];}
-								$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, valordestinacionesp, fuente, tercerochip, politicapublica, recaudoactualscf, recaudoactualccf, recaudoanteriorscf, recaudoanteriorccf, totalrecaudo, tipotabla, fuente2, codsectorial) VALUES ('$idtemporal', '$numerocuenta[$xx]', '$nombrecuenta[$xx]', '$varcpc[$xx]', '$varnorma1[$xx]', '$varnorma2[$xx]', '$varnorma3[$xx]', '$fechacott', '$valdestiesp[$xx]', '$varfuentes[$xx]', '$vartercerochip[$xx]', '$varpolpublicas[$xx]', '$valrecactualscf[$xx]', '$valrecactualccf[$xx]', '$valrecanteriorscf[$xx]', '$valrecanteriorccf[$xx]', '$valtotalcuenta[$xx]', '$tablasinfo[$xx]','$varfuentes2[$xx]', '$detsectorial[$xx]')";
+
+								$sqlaesgpriet = "SELECT aesgpriet FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$sec_presupuestal[$xx]'";
+								$resaesgpriet = mysqli_query($linkmulti,$sqlaesgpriet);
+								$rowaesgpriet = mysqli_fetch_row($resaesgpriet);
+
+								$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, valordestinacionesp, fuente, tercerochip, politicapublica, recaudoactualscf, recaudoactualccf, recaudoanteriorscf, recaudoanteriorccf, totalrecaudo, tipotabla, fuente2, codsectorial, aesgpriet) VALUES ('$idtemporal', '$numerocuenta[$xx]', '$nombrecuenta[$xx]', '$varcpc[$xx]', '$varnorma1[$xx]', '$varnorma2[$xx]', '$varnorma3[$xx]', '$fechacott', '$valdestiesp[$xx]', '$varfuentes[$xx]', '$vartercerochip[$xx]', '$varpolpublicas[$xx]', '$valrecactualscf[$xx]', '$valrecactualccf[$xx]', '$valrecanteriorscf[$xx]', '$valrecanteriorccf[$xx]', '$valtotalcuenta[$xx]', '$tablasinfo[$xx]','$varfuentes2[$xx]', '$detsectorial[$xx]', '$rowaesgpriet[0]')";
 								mysqli_query($linkbd,$sqltabla2);
 								$porcentaje = $c * 100 / $totalcli;
 								echo"
@@ -1502,7 +1571,11 @@
 								usleep(1);
 							}
 							$c=0;
-							$sqlver = "SELECT id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, SUM(valordestinacionesp), fuente, tercerochip, politicapublica, SUM(recaudoactualscf), SUM(recaudoactualccf), SUM(recaudoanteriorscf), SUM(recaudoanteriorccf), SUM(totalrecaudo),fuente2, codsectorial FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, cpc, fuente2 ORDER BY id ASC";
+							if($_POST['tipoentidad'] == 'RS' ){
+								$sqlver = "SELECT id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, SUM(valordestinacionesp), fuente, tercerochip, politicapublica, SUM(recaudoactualscf), SUM(recaudoactualccf), SUM(recaudoanteriorscf), SUM(recaudoanteriorccf), SUM(totalrecaudo),fuente2, codsectorial, aesgpriet FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, aesgpriet ORDER BY id ASC";
+							}else{
+								$sqlver = "SELECT id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, SUM(valordestinacionesp), fuente, tercerochip, politicapublica, SUM(recaudoactualscf), SUM(recaudoactualccf), SUM(recaudoanteriorscf), SUM(recaudoanteriorccf), SUM(totalrecaudo),fuente2, codsectorial FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, cpc, fuente2 ORDER BY id ASC";
+							}
 							$resver = mysqli_query($linkbd,$sqlver);
 							$totalcli = mysqli_num_rows($resver);
 							while ($rowver = mysqli_fetch_row($resver)){
@@ -1553,32 +1626,20 @@
 										$caltotal5 = $caltotal5 - ($rowver[16] * ($rowxt[5]/100));
 									}
 								}
-								echo "
-								<tr class=$iter >
-									<td class='titulos2'>
-										<a onClick=\"detalleb('$c','$rowver[1]','$rowver[3]','$rowver[17]')\" style='cursor:pointer;'>
-											<img id='img$c' src='imagenes/plus.gif'>
-										</a>
-									</td>
-									<td style='width:10%;'>$rowver[1]</td>
-									<td>$rowver[2]</td>
-									<td>$rowver[3]</td>
-									<td style='text-align:center;' onDblClick=\"auxNormas('$rowver[1]')\">$rowver[18]</td>
-									<td onDblClick=\"auxNormas('$rowver[1]')\">$rowver[4]</td>
-									<td onDblClick=\"auxNormas('$rowver[1]')\">$tiponorma</td>
-									<td onDblClick=\"auxNormas('$rowver[1]')\">$rowver[6]</td>
-									<td onDblClick=\"auxNormas('$rowver[1]')\">$fechainforme</td>
-									<td style='text-align:right;'>$".number_format($rowver[8],0,',','.')."</td>
-									<td>$rowver[17]</td>
-									<td title='".nombre_tercero_chip($rowver[10])."'>$rowver[10]</td>
-									<td>$rowver[11]</td>
-									<td style='text-align:right;' title='$".number_format($rowver[12],0,',','.')."'>$".number_format($caltotal1,0,',','.')."</td>
-									<td style='text-align:right;' title='$".number_format($rowver[13],0,',','.')."'>$".number_format($caltotal2,0,',','.')."</td>
-									<td style='text-align:right;' title='$".number_format($rowver[14],0,',','.')."'>$".number_format($caltotal3,0,',','.')."</td>
-									<td style='text-align:right;' title='$".number_format($rowver[15],0,',','.')."'>$".number_format($caltotal4,0,',','.')."</td>
-									<td style='text-align:right;' title='$".number_format($rowver[16],0,',','.')."'>$".number_format($caltotal5,0,',','.')."</td>
-								</tr>";
-								for ($yz = 0; $yz < $contnormas; $yz++){
+								if($_POST['tipoentidad'] == 'RS' ){
+									echo "
+									<tr class=$iter >
+										<td class='titulos2'>
+											<a onClick=\"detalleb('$c','$rowver[1]','$rowver[3]','$rowver[17]')\" style='cursor:pointer;'>
+												<img id='img$c' src='imagenes/plus.gif'>
+											</a>
+										</td>
+										<td style='width:10%;'>$rowver[1]</td>
+										<td>$rowver[2]</td>
+										<td>$rowver[19]</td>
+										<td style='text-align:right;' title='$".number_format($rowver[16],0,',','.')."'>$".number_format($caltotal5,0,',','.')."</td>
+									</tr>";
+								}else{
 									echo "
 									<tr class=$iter >
 										<td class='titulos2'>
@@ -1589,21 +1650,63 @@
 										<td style='width:10%;'>$rowver[1]</td>
 										<td>$rowver[2]</td>
 										<td>$rowver[3]</td>
-										<td style='text-align:center;'>".$detsectorialxyz[$yz]."</td>
-										<td>".$aplicadexyz[$yz]."</td>
-										<td>".$tiponormaxyz[$yz]."</td>
-										<td>".$numeronormaxyz[$yz]."</td>
-										<td>".$fechanormaxyz[$yz]."</td>
+										<td style='text-align:center;' onDblClick=\"auxNormas('$rowver[1]')\">$rowver[18]</td>
+										<td onDblClick=\"auxNormas('$rowver[1]')\">$rowver[4]</td>
+										<td onDblClick=\"auxNormas('$rowver[1]')\">$tiponorma</td>
+										<td onDblClick=\"auxNormas('$rowver[1]')\">$rowver[6]</td>
+										<td onDblClick=\"auxNormas('$rowver[1]')\">$fechainforme</td>
 										<td style='text-align:right;'>$".number_format($rowver[8],0,',','.')."</td>
 										<td>$rowver[17]</td>
 										<td title='".nombre_tercero_chip($rowver[10])."'>$rowver[10]</td>
 										<td>$rowver[11]</td>
-										<td style='text-align:right;'>$".number_format($porcentajexyz1[$yz],0,',','.')."</td>
-										<td style='text-align:right;'>$".number_format($porcentajexyz2[$yz],0,',','.')."</td>
-										<td style='text-align:right;'>$".number_format($porcentajexyz3[$yz],0,',','.')."</td>
-										<td style='text-align:right;'>$".number_format($porcentajexyz4[$yz],0,',','.')."</td>
-										<td style='text-align:right;'>$".number_format($porcentajexyz5[$yz],0,',','.')."</td>
+										<td style='text-align:right;' title='$".number_format($rowver[12],0,',','.')."'>$".number_format($caltotal1,0,',','.')."</td>
+										<td style='text-align:right;' title='$".number_format($rowver[13],0,',','.')."'>$".number_format($caltotal2,0,',','.')."</td>
+										<td style='text-align:right;' title='$".number_format($rowver[14],0,',','.')."'>$".number_format($caltotal3,0,',','.')."</td>
+										<td style='text-align:right;' title='$".number_format($rowver[15],0,',','.')."'>$".number_format($caltotal4,0,',','.')."</td>
+										<td style='text-align:right;' title='$".number_format($rowver[16],0,',','.')."'>$".number_format($caltotal5,0,',','.')."</td>
 									</tr>";
+								}
+								for ($yz = 0; $yz < $contnormas; $yz++){
+									if($_POST['tipoentidad'] == 'RS' ){
+										echo "
+										<tr class=$iter >
+											<td class='titulos2'>
+												<a onClick=\"detalleb('$c','$rowver[1]','$rowver[3]','$rowver[17]')\" style='cursor:pointer;'>
+													<img id='img$c' src='imagenes/plus.gif'>
+												</a>
+											</td>
+											<td style='width:10%;'>$rowver[1]</td>
+											<td>$rowver[2]</td>
+											<td>$rowver[19]</td>
+											<td style='text-align:right;'>$".number_format($porcentajexyz5[$yz],0,',','.')."</td>
+										</tr>";
+									}else{
+										echo "
+										<tr class=$iter >
+											<td class='titulos2'>
+												<a onClick=\"detalleb('$c','$rowver[1]','$rowver[3]','$rowver[17]')\" style='cursor:pointer;'>
+													<img id='img$c' src='imagenes/plus.gif'>
+												</a>
+											</td>
+											<td style='width:10%;'>$rowver[1]</td>
+											<td>$rowver[2]</td>
+											<td>$rowver[3]</td>
+											<td style='text-align:center;'>".$detsectorialxyz[$yz]."</td>
+											<td>".$aplicadexyz[$yz]."</td>
+											<td>".$tiponormaxyz[$yz]."</td>
+											<td>".$numeronormaxyz[$yz]."</td>
+											<td>".$fechanormaxyz[$yz]."</td>
+											<td style='text-align:right;'>$".number_format($rowver[8],0,',','.')."</td>
+											<td>$rowver[17]</td>
+											<td title='".nombre_tercero_chip($rowver[10])."'>$rowver[10]</td>
+											<td>$rowver[11]</td>
+											<td style='text-align:right;'>$".number_format($porcentajexyz1[$yz],0,',','.')."</td>
+											<td style='text-align:right;'>$".number_format($porcentajexyz2[$yz],0,',','.')."</td>
+											<td style='text-align:right;'>$".number_format($porcentajexyz3[$yz],0,',','.')."</td>
+											<td style='text-align:right;'>$".number_format($porcentajexyz4[$yz],0,',','.')."</td>
+											<td style='text-align:right;'>$".number_format($porcentajexyz5[$yz],0,',','.')."</td>
+										</tr>";
+									}
 								}
 								echo"
 								<tr>
@@ -1634,9 +1737,15 @@
 								else {$valortercerochip=$rowver[10];}
 								if($rowver[11]==''){$valorpolitica=0;}
 								else {$valorpolitica=$rowver[11];}
+								if($_POST['tipoentidad'] == 'RS' ){
+									fputs($Descriptor1, "D;".$rowver[1].";".$rowver[19].";".$caltotal5."\r\n");
+								}else{
+									fputs($Descriptor1, "D;".$rowver[1].";".$valorcpc.";".$rowver[18] .";".$valorfuente.";".$valortercerochip.";".$valorpolitica.";".$fechainforme.";".$tiponorma.";".$caltotal1.";".$caltotal2.";".$caltotal3.";".$caltotal4.";".$caltotal5."\r\n");
+								}
 								fputs($Descriptor1, "D;".$rowver[1].";".$valorcpc.";".$rowver[18] .";".$valorfuente.";".$valortercerochip.";".$valorpolitica.";".$fechainforme.";".$tiponorma.";".$caltotal1.";".$caltotal2.";".$caltotal3.";".$caltotal4.";".$caltotal5."\r\n");
 								fputs($Descriptor2, "D\t".$rowver[1]."\t".$valorcpc."\t".$rowver[18]."\t".$valorfuente."\t".$valortercerochip."\t".$valorpolitica."\t".$fechainforme."\t".$tiponorma."\t".$caltotal1."\t".$caltotal2."\t".$caltotal3."\t".$caltotal4."\t".$caltotal5."\r\n");
 								fputs($Descriptor3, "D\t".$rowver[1]."\t".$valorcpc."\t".$valorfuente."\t".$valortercerochip."\t".$valorpolitica."\t".$caltotal1."\t".$caltotal2."\t".$caltotal3."\t".$caltotal4."\t".$caltotal5."\r\n");
+								fputs($Descriptor4, "D\t".$rowver[1]."\t".$rowver[19]."\t".$caltotal5."\r\n");
 								for ($yz = 0; $yz < $contnormas; $yz++){
 									
 									fputs($Descriptor1, "D;".$rowver[1].";".$valorcpc.";".$detsectorialxyz[$yz].";".$valorfuente.";".$valortercerochip.";".$valorpolitica.";".$fechanormaxyz[$yz].";".$tiponormaxyz[$yz].";".$porcentajexyz1[$yz].";".$porcentajexyz2[$yz].";".$porcentajexyz3[$yz].";".$porcentajexyz4[$yz].";".$porcentajexyz5[$yz]."\r\n");
@@ -1644,6 +1753,8 @@
 									fputs($Descriptor2, "D\t".$rowver[1]."\t".$valorcpc."\t".$detsectorialxyz[$yz]."\t".$valorfuente."\t".$valortercerochip."\t".$valorpolitica."\t".$fechanormaxyz[$yz]."\t".$tiponormaxyz[$yz]."\t".$porcentajexyz1[$yz]."\t".$porcentajexyz2[$yz]."\t".$porcentajexyz3[$yz]."\t".$porcentajexyz4[$yz]."\t".$porcentajexyz5[$yz]."\r\n");
 									
 									fputs($Descriptor3, "D\t".$rowver[1]."\t".$valorcpc."\t".$valorfuente."\t".$valortercerochip."\t".$valorpolitica."\t".$porcentajexyz1[$yz]."\t".$porcentajexyz2[$yz]."\t".$porcentajexyz3[$yz]."\t".$porcentajexyz4[$yz]."\t".$porcentajexyz5[$yz]."\r\n");
+
+									fputs($Descriptor4, "D\t".$rowver[1]."\t".$rowver[19]."\t".$porcentajexyz5[$yz]."\r\n");
 								}
 							}
 							echo "
@@ -1652,6 +1763,7 @@
 							fclose($Descriptor1);
 							fclose($Descriptor2);
 							fclose($Descriptor3);
+							fclose($Descriptor4);
 							echo "
 							<script>document.getElementById('progreso').style.display='none';</script>";
 							
@@ -1666,31 +1778,64 @@
 							$Descriptor2 = fopen($namearch2, "w+");
 							$namearch3 = "archivos/".$informes[$_POST['reporte']]."b.txt";
 							$Descriptor3 = fopen($namearch3, "w+");
-							echo "
-							<div class='subpantallap' style='height:66.5%; width:99.6%;'>
-								<table class='inicio' align='center'>
-									<tr>
-										<td class='titulos' colspan='16' ><p class='neon_titulos' id='titulogento'></p></td>
-									</tr>
-									<tr>
-										<td colspan='4' id='totalcuentas'></td>
-										<td colspan='4'>
-											<div id='progreso' class='ProgressBar' style='display:none; float:left'>
-												<div class='ProgressBarText'><span id='getprogress'></span>&nbsp;% </div>
-												<div id='getProgressBarFill'></div>
-											</div>
-										</td>
-									</tr>
-									<tr>
-										<td class='titulos2' style='width:2px;'><img src='imagenes/plus.gif'></td>
-										<td class='titulos2' colspan='2'>&Aacute;RBOL DE CONCEPTOS</td>
-										<td class='titulos2'>VIGENCIA DEL GASTO</td>
-										<td class='titulos2'>SECCIÓN PRESUPUESTAL</td>
-										<td class='titulos2'>PROGRAMATICO MGA </td>
-										<td class='titulos2'>BPIN</td>
-										<td class='titulos2'>APROPIACI&Oacute;N INICIAL</td>
-										<td class='titulos2'>APROPIACI&Oacute;N DEFINITIVA</td>
-									</tr>";
+							$namearch4 = "archivos/".$informes[$_POST['reporte']]."_AESGPR.txt";
+							$Descriptor4 = fopen($namearch4, "w+");
+							if($_POST['tipoentidad'] == 'RS' ){
+								echo "
+								<div class='subpantallap' style='height:66.5%; width:99.6%;'>
+									<table class='inicio' align='center'>
+										<tr>
+											<td class='titulos' colspan='16' ><p class='neon_titulos' id='titulogento'></p></td>
+										</tr>
+										<tr>
+											<td colspan='4' id='totalcuentas'></td>
+											<td colspan='4'>
+												<div id='progreso' class='ProgressBar' style='display:none; float:left'>
+													<div class='ProgressBarText'><span id='getprogress'></span>&nbsp;% </div>
+													<div id='getProgressBarFill'></div>
+												</div>
+											</td>
+										</tr>
+										<tr>
+											<td class='titulos2' style='width:2px;'><img src='imagenes/plus.gif'></td>
+											<td class='titulos2' colspan='2'>&Aacute;RBOL DE CONCEPTOS</td>
+											<td class='titulos2'>AESGPRIET</td>
+											<td class='titulos2'>VIGENCIA DEL GASTO</td>
+											<td class='titulos2'>PROGRAMATICO</td>
+											<td class='titulos2'>APROPIACI&Oacute;N INICIAL</td>
+											<td class='titulos2'>APROPIACI&Oacute;N DEFINITIVA</td>
+										</tr>";
+								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";C_PROGRAMACION_DE_GASTOS_AESGPR\r\n");
+								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;AESGPRIET;VIGENCIA DEL GASTO;PROGRAMATICO;APROPIACION INICIAL;APROPIACION DEFINITIVA\r\n");
+							}else{
+								echo "
+								<div class='subpantallap' style='height:66.5%; width:99.6%;'>
+									<table class='inicio' align='center'>
+										<tr>
+											<td class='titulos' colspan='16' ><p class='neon_titulos' id='titulogento'></p></td>
+										</tr>
+										<tr>
+											<td colspan='4' id='totalcuentas'></td>
+											<td colspan='4'>
+												<div id='progreso' class='ProgressBar' style='display:none; float:left'>
+													<div class='ProgressBarText'><span id='getprogress'></span>&nbsp;% </div>
+													<div id='getProgressBarFill'></div>
+												</div>
+											</td>
+										</tr>
+										<tr>
+											<td class='titulos2' style='width:2px;'><img src='imagenes/plus.gif'></td>
+											<td class='titulos2' colspan='2'>&Aacute;RBOL DE CONCEPTOS</td>
+											<td class='titulos2'>VIGENCIA DEL GASTO</td>
+											<td class='titulos2'>SECCIÓN PRESUPUESTAL</td>
+											<td class='titulos2'>PROGRAMATICO MGA </td>
+											<td class='titulos2'>BPIN</td>
+											<td class='titulos2'>APROPIACI&Oacute;N INICIAL</td>
+											<td class='titulos2'>APROPIACI&Oacute;N DEFINITIVA</td>
+										</tr>";
+								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";C_PROGRAMACION_DE_GASTOS\r\n");
+								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;VIGENCIA DEL GASTO;SECCION PRESUPUESTAL;PROGRAMATICO MGA; BPIN;APROPIACION INICIAL;APROPIACION DEFINITIVA\r\n");
+							}
 							$mes2 = substr($_POST['periodo'], 3, 2);
 							$_POST['fecha'] = "01/01/$vigusu";
 							$_POST['fecha2'] = intval(date("t", $mes2))."/$mes2/$vigusu";
@@ -1698,16 +1843,14 @@
 							$fechai = "$fecha[3]-$fecha[2]-$fecha[1]";
 							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
 							$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
-
-							fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";C_PROGRAMACION_DE_GASTOS\r\n");
-							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;VIGENCIA DEL GASTO;SECCION PRESUPUESTAL;PROGRAMATICO MGA; BPIN;APROPIACION INICIAL;APROPIACION DEFINITIVA\r\n");
 							fputs($Descriptor2, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tC_PROGRAMACION_DE_GASTOS\r\n");
 							fputs($Descriptor3, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tC_PROGRAMACION_DE_GASTOS\r\n");
+							fputs($Descriptor4, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tC_PROGRAMACION_DE_GASTOS_AESGPR\r\n");
 							
 							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null){
 								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
 								mysqli_query($linkbd,$sqlr);
-								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), sector varchar(10), programatico varchar(50), bpin varchar(20),apropiacionini double, apropiaciondef double, registro varchar(100), codigocuentaaux varchar(100))";
+								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), sector varchar(10), programatico varchar(50), bpin varchar(20),apropiacionini double, apropiaciondef double, registro varchar(100), codigocuentaaux varchar(100), aesgpriet varchar(15))";
 								mysqli_query($linkbd,$sqlr);
 							}
 							
@@ -2001,7 +2144,15 @@
 								}else{
 									$numvigengasto = $vigenciagasto[$xx];
 								}
-								$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, apropiacionini, apropiaciondef, registro, codigocuentaaux) VALUES ('$idtemporal', '$numerocuenta[$xx]', '$nombrecuenta[$xx]', '$secpresupuestal[$xx]', '$numvigengasto', '$sector[$xx]', '$programatico[$xx]', '$bpin[$xx]', '$apropiaini[$xx]', '$apropiadef[$xx]','$registroinfo[$xx]','$numerocuentaaux[$xx]')";
+								if($_POST['tipoentidad'] == 'RS' ){
+									$sqlaesgpriet = "SELECT aesgpriet FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$secpresupuestal[$xx]'";
+									$resaesgpriet = mysqli_query($linkmulti,$sqlaesgpriet);
+									$rowaesgpriet = mysqli_fetch_row($resaesgpriet);
+									$secpresupuestalfinal = $rowaesgpriet[0];
+								}else{
+									$secpresupuestalfinal = $secpresupuestal[$xx];
+								}
+								$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, apropiacionini, apropiaciondef, registro, codigocuentaaux) VALUES ('$idtemporal', '$numerocuenta[$xx]', '$nombrecuenta[$xx]', '$secpresupuestalfinal', '$numvigengasto', '$sector[$xx]', '$programatico[$xx]', '$bpin[$xx]', '$apropiaini[$xx]', '$apropiadef[$xx]','$registroinfo[$xx]','$numerocuentaaux[$xx]')";
 								mysqli_query($linkbd,$sqltabla2);
 								$porcentaje = $c * 100 / $totalcli;
 								echo"
@@ -2021,32 +2172,61 @@
 							while ($rowver = mysqli_fetch_row($resver)){
 								$c++;
 								$porcentaje = $c * 100 / $totalcli;
-								echo "
-								<tr class=$iter>
-									<td class='titulos2'>
-										<a onClick=\"detallec('$c','$rowver[1]','$rowver[4]','$rowver[3]','$rowver[6]','$rowver[7]')\" style='cursor:pointer;'>
-										<img id='img$c' src='imagenes/plus.gif'>
-										</a>
-									</td>
-									<td style='width:10%;'>$rowver[1]</td>
-									<td>$rowver[2]</td>
-									<td>$rowver[4]</td>
-									<td>$rowver[3]</td>
-									<td>$rowver[6]</td>
-									<td>$rowver[7]</td>
-									<td style='text-align:right;'>$".number_format($rowver[8],0,',','.')."</td>
-									<td style='text-align:right;'>$".number_format($rowver[9],0,',','.')."</td>
-								</tr>
-								<tr>
-									<td align='center'></td>
-										<td colspan='16'>
-											<div id='detalle$c' style='display:none'></div>
+								if($_POST['tipoentidad'] == 'RS' ){
+									echo "
+									<tr class=$iter>
+										<td class='titulos2'>
+											<a onClick=\"detallec('$c','$rowver[1]','$rowver[4]','$rowver[3]','$rowver[6]','$rowver[7]')\" style='cursor:pointer;'>
+											<img id='img$c' src='imagenes/plus.gif'>
+											</a>
 										</td>
+										<td style='width:10%;'>$rowver[1]</td>
+										<td>$rowver[2]</td>
+										<td>$rowver[4]</td>
+										<td>$rowver[3]</td>
+										<td>$rowver[6]</td>
+										<td>$rowver[7]</td>
+										<td style='text-align:right;'>$".number_format($rowver[8],0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format($rowver[9],0,',','.')."</td>
 									</tr>
-								<script>
-									progres='".round($porcentaje)."';callprogress(progres);
-									document.getElementById('totalcuentas').innerHTML='Visualizar Información $c / $totalcli';
-								</script>";
+									<tr>
+										<td align='center'></td>
+											<td colspan='16'>
+												<div id='detalle$c' style='display:none'></div>
+											</td>
+										</tr>
+									<script>
+										progres='".round($porcentaje)."';callprogress(progres);
+										document.getElementById('totalcuentas').innerHTML='Visualizar Información $c / $totalcli';
+									</script>";
+								}else{
+									echo "
+									<tr class=$iter>
+										<td class='titulos2'>
+											<a onClick=\"detallec('$c','$rowver[1]','$rowver[4]','$rowver[3]','$rowver[6]','$rowver[7]')\" style='cursor:pointer;'>
+											<img id='img$c' src='imagenes/plus.gif'>
+											</a>
+										</td>
+										<td style='width:10%;'>$rowver[1]</td>
+										<td>$rowver[2]</td>
+										<td>$rowver[4]</td>
+										<td>$rowver[3]</td>
+										<td>$rowver[6]</td>
+										<td>$rowver[7]</td>
+										<td style='text-align:right;'>$".number_format($rowver[8],0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format($rowver[9],0,',','.')."</td>
+									</tr>
+									<tr>
+										<td align='center'></td>
+											<td colspan='16'>
+												<div id='detalle$c' style='display:none'></div>
+											</td>
+										</tr>
+									<script>
+										progres='".round($porcentaje)."';callprogress(progres);
+										document.getElementById('totalcuentas').innerHTML='Visualizar Información $c / $totalcli';
+									</script>";
+								}
 								flush();
 								ob_flush();
 								usleep(1);
@@ -2055,9 +2235,15 @@
 								$iter2=$aux;
 								if(($rowver[8] == 0) && ($rowver[9] == 0)){}
 								else{
+									if($_POST['tipoentidad'] == 'RS' ){
+										fputs($Descriptor1,"D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$rowver[6].";".$rowver[7].";".$rowver[8].";".$rowver[9]."\r\n");
+									}else{
+										fputs($Descriptor1,"D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$rowver[6].";".$rowver[7].";".$rowver[8].";".$rowver[9]."\r\n");
+									}
 									fputs($Descriptor1,"D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$rowver[6].";".$rowver[7].";".$rowver[8].";".$rowver[9]."\r\n");
 									fputs($Descriptor2,"D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[7]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
 									fputs($Descriptor3,"D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
+									fputs($Descriptor4,"D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
 								}
 							}
 							echo "
@@ -2066,9 +2252,9 @@
 							fclose($Descriptor1);
 							fclose($Descriptor2);
 							fclose($Descriptor3);
+							fclose($Descriptor4);
 							echo "
 							<script>document.getElementById('progreso').style.display='none';</script>";
-							
 						}break;
 						case 4: //EJECUCION DE GASTOS - RESERVAS
 						{
