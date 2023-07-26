@@ -227,17 +227,17 @@
 
                 $definitivo = $presuInicial + $adiciones - $reducciones;
 
-                $sqlSuperavit = "SELECT SUM(tsad.valor) FROM tesosuperavit AS tsa, tesosuperavit_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_tesosuperavit AND tsa.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND tsad.rubro LIKE '$rowCuentasIngresos[0]%'";
-                $rowSuperavit = mysqli_fetch_row(mysqli_query($linkbd, $sqlSuperavit));
-
-                $superavit = $rowSuperavit[0];
-
-                $queryReservas = "SELECT SUM(tsad.valor) FROM tesoreservas AS tsa, tesoreservas_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_reserva AND tsa.fecha BETWEEN  '$fechaIni' AND '$fechaFin' AND tsad.rubro LIKE '$rowCuentasIngresos[0]%'";
+                $queryReservas = "SELECT COALESCE(SUM(tsad.valor),0) FROM tesoreservas AS tsa, tesoreservas_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_reserva AND tsa.fecha BETWEEN  '$fechaIni' AND '$fechaFin' AND tsad.rubro LIKE '$rowCuentasIngresos[0]%'";
                 $rowReservas = mysqli_fetch_row(mysqli_query($linkbd, $queryReservas));
 
                 $reservas = $rowReservas[0];
 
                 //Recaudos de consulta
+
+                $sqlSuperavit = "SELECT SUM(tsad.valor) FROM tesosuperavit AS tsa, tesosuperavit_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_tesosuperavit AND tsa.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND tsad.rubro LIKE '$rowCuentasIngresos[0]%' AND tsad.seccion_presupuestal LIKE '$secPresu' AND tsad.medio_pago LIKE '$medioPago' AND tsad.vigencia_gasto LIKE '$vigGasto'";
+                $rowSuperavit = mysqli_fetch_row(mysqli_query($linkbd, $sqlSuperavit));
+
+                $superavit = $rowSuperavit[0];
 
                 //pptorecibocajappto
                 $sqlReciboCajaPpto = "SELECT SUM(prc.valor) FROM pptorecibocajappto prc,tesoreciboscaja trc WHERE prc.cuenta LIKE '$rowCuentasIngresos[0]%' AND (prc.vigencia = $vigenciaIni OR prc.vigencia = $vigenciaFin) AND trc.id_recibos=prc.idrecibo AND NOT(trc.estado='N' OR trc.estado='R') AND NOT(prc.tipo='R' OR prc.tipo='P') AND trc.fecha between '$fechaIni' AND '$fechaFin' AND prc.seccion_presupuestal LIKE '$secPresu' AND prc.medio_pago LIKE '$medioPago' AND prc.vigencia_gasto LIKE '$vigGasto'";
@@ -284,9 +284,9 @@
                     $spAntiguo = $rowSPAntiguo[0];
                 }
                 
-                $recaudosConsulta = $rowReciboCajaPpto[0] + $rowSinReciboCajaPpto[0] + $rowPptoNotasBanPpto[0] + $rowRecaudoTransferencia[0] + $rowRetencionEgresos[0] + $rowRetencionOrdenPago[0] + $sp + $spAntiguo;
+                $recaudosConsulta = $rowReciboCajaPpto[0] + $rowSinReciboCajaPpto[0] + $rowPptoNotasBanPpto[0] + $rowRecaudoTransferencia[0] + $rowRetencionEgresos[0] + $rowRetencionOrdenPago[0] + $sp + $spAntiguo + $superavit;
 
-                $totalRecaudos = $superavit + $reservas + $recaudosConsulta;
+                $totalRecaudos = $reservas + $recaudosConsulta;
 
                 $saldoPorRecaudar = $definitivo - $totalRecaudos;
 
@@ -318,7 +318,6 @@
                     array_push($datos, $adiciones); //Adiciones
                     array_push($datos, $reducciones); //Reduccciones
                     array_push($datos, $definitivo); //definitivo 
-                    array_push($datos, $superavit); //Superavit 
                     array_push($datos, $reservas); //Reservas
                     array_push($datos, $recaudosConsulta); //recaudos consulta
                     array_push($datos, $totalRecaudos); //total recaudos
@@ -459,61 +458,6 @@
                     $datosBase[$i][11] = $datosBase[$i][8] + $datosBase[$i][9] - $datosBase[$i][10];
                 }
 
-                //Superavit
-                $superavit = array();
-
-                $sqlSuperavit = "SELECT tsad.fuente, tsad.vigencia_gasto, tsad.clasificacion, SUM(tsad.valor) FROM tesosuperavit AS tsa, tesosuperavit_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_tesosuperavit AND tsa.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND tsad.rubro LIKE '$rowCuentasIngresos[0]' AND vigencia_gasto LIKE '$vigGasto' GROUP BY tsad.fuente, tsad.vigencia_gasto";
-                $resSuperavit = mysqli_query($linkbd, $sqlSuperavit);
-                while ($rowSuperavit = mysqli_fetch_row($resSuperavit)) {
-                    
-                    $datos2 = array();
-
-                    if ($rowSuperavit) {
-
-                        array_push($datos2, $rowCuentasIngresos[0]); //cuenta
-                        array_push($datos2, $rowSuperavit[0]); //fuente
-                        array_push($datos2, $rowSuperavit[1]); //vigencia gasto
-                        if ($rowSuperavit[2] == '0') {
-                            array_push($datos2, ""); //cpc   
-                        }
-                        else {
-                            array_push($datos2, $rowSuperavit[2]); //cpc    
-                        }
-                        array_push($datos2, $rowSuperavit[3]); //valor   
-                        array_push($superavit, $datos2);
-                    }
-                }
-                
-                $datosBase = llenaBase($datosBase, 12);
-
-                for ($i=0; $i < count($superavit); $i++) { 
-                    
-                    $result = validaArraySuperavit($superavit[$i], $datosBase);
-                    
-                    if ($result == -1) {
-                        
-                        $prueba = array();
-
-                        array_push($prueba, 'C');
-                        array_push($prueba, $superavit[$i][2]); //vigencia gasto
-                        array_push($prueba, ""); //seccion presupuestal
-                        array_push($prueba, $rowCuentasIngresos[0]); //cuenta
-                        array_push($prueba, $rowCuentasIngresos[1]); //Nombre cuenta
-                        array_push($prueba, $superavit[$i][1]); //fuente
-                        array_push($prueba, ""); //medio pago
-                        array_push($prueba, $superavit[$i][3]); //CPC
-                        array_push($prueba, "0"); //Valor inicial
-                        array_push($prueba, "0"); //adicion
-                        array_push($prueba, "0"); //reduccion
-                        array_push($prueba, "0"); //definitivo
-                        array_push($prueba, $superavit[$i][4]); //superavit
-                        array_push($datosBase, $prueba);
-                    }
-                    else {
-                        $datosBase[$result][12] = $superavit[$i][4];
-                    }
-                }
-
                 //Reservas
                 $reservas = array();
 
@@ -539,7 +483,7 @@
                     }
                 }
                 
-                $datosBase = llenaBase($datosBase, 13);
+                $datosBase = llenaBase($datosBase, 12);
 
                 for ($i=0; $i < count($reservas); $i++) { 
                     
@@ -561,19 +505,18 @@
                         array_push($prueba, "0"); //adicion
                         array_push($prueba, "0"); //reduccion
                         array_push($prueba, "0"); //definitivo
-                        array_push($prueba, "0"); //superavit
                         array_push($prueba, $reservas[$i][4]); //reservas
                         array_push($datosBase, $prueba);
                     }
                     else {
-                        $datosBase[$result][13] = $reservas[$i][4];
+                        $datosBase[$result][12] = $reservas[$i][4];
                     }
                 }
 
                 //Recaudos de consulta
 
                 $consulta = array();
-                $datosBase = llenaBase($datosBase, 14);
+                $datosBase = llenaBase($datosBase, 13);
 
                 //pptorecibocajappto
                 $sqlReciboCajaPpto = "SELECT prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto, SUM(prc.valor), prc.productoservicio FROM pptorecibocajappto prc,tesoreciboscaja trc WHERE prc.cuenta LIKE '$rowCuentasIngresos[0]' AND (prc.vigencia = $vigenciaIni OR prc.vigencia = $vigenciaFin) AND trc.id_recibos=prc.idrecibo AND NOT(trc.estado='N' OR trc.estado='R') AND NOT(prc.tipo='R' OR prc.tipo='P') AND trc.fecha between '$fechaIni' AND '$fechaFin' AND prc.seccion_presupuestal LIKE '$secPresu' AND prc.medio_pago LIKE '$medioPago' AND prc.vigencia_gasto LIKE '$vigGasto' GROUP BY prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto, prc.productoservicio";
@@ -615,14 +558,13 @@
                         array_push($prueba, "0"); //adicion
                         array_push($prueba, "0"); //reduccion
                         array_push($prueba, "0"); //definitivo
-                        array_push($prueba, "0"); //superavit
                         array_push($prueba, "0"); //reservas
                         array_push($prueba, $consulta[$i][5]); //recaudo consulta
 
                         array_push($datosBase, $prueba);
                     }
                     else {
-                        $datosBase[$result][14] = $consulta[$i][5]; //valor
+                        $datosBase[$result][13] = $consulta[$i][5]; //valor
                     }
                 }
 
@@ -669,14 +611,13 @@
                         array_push($prueba, "0"); //adicion
                         array_push($prueba, "0"); //reduccion
                         array_push($prueba, "0"); //definitivo
-                        array_push($prueba, "0"); //superavit
                         array_push($prueba, "0"); //reservas
                         array_push($prueba, $consulta[$i][5]); //recaudo consulta
 
                         array_push($datosBase, $prueba);
                     }
                     else {
-                        $datosBase[$result][14] += $consulta[$i][5]; //valor
+                        $datosBase[$result][13] += $consulta[$i][5]; //valor
                     }
                 }
 
@@ -722,14 +663,13 @@
                         array_push($prueba, "0"); //adicion
                         array_push($prueba, "0"); //reduccion
                         array_push($prueba, "0"); //definitivo
-                        array_push($prueba, "0"); //superavit
                         array_push($prueba, "0"); //reservas
                         array_push($prueba, $consulta[$i][5]); //recaudo consulta
 
                         array_push($datosBase, $prueba);
                     }
                     else {
-                        $datosBase[$result][14] += $consulta[$i][5]; //valor
+                        $datosBase[$result][13] += $consulta[$i][5]; //valor
                     }
                 }
 
@@ -775,14 +715,13 @@
                         array_push($prueba, "0"); //adicion
                         array_push($prueba, "0"); //reduccion
                         array_push($prueba, "0"); //definitivo
-                        array_push($prueba, "0"); //superavit
                         array_push($prueba, "0"); //reservas
                         array_push($prueba, $consulta[$i][5]); //recaudo consulta
 
                         array_push($datosBase, $prueba);
                     }
                     else {
-                        $datosBase[$result][14] += $consulta[$i][5]; //valor
+                        $datosBase[$result][13] += $consulta[$i][5]; //valor
                     }
                 }
 
@@ -828,14 +767,13 @@
                         array_push($prueba, "0"); //adicion
                         array_push($prueba, "0"); //reduccion
                         array_push($prueba, "0"); //definitivo
-                        array_push($prueba, "0"); //superavit
                         array_push($prueba, "0"); //reservas
                         array_push($prueba, $consulta[$i][5]); //recaudo consulta
 
                         array_push($datosBase, $prueba);
                     }
                     else {
-                        $datosBase[$result][14] += $consulta[$i][5]; //valor
+                        $datosBase[$result][13] += $consulta[$i][5]; //valor
                     }
                 }
 
@@ -881,14 +819,13 @@
                         array_push($prueba, "0"); //adicion
                         array_push($prueba, "0"); //reduccion
                         array_push($prueba, "0"); //definitivo
-                        array_push($prueba, "0"); //superavit
                         array_push($prueba, "0"); //reservas
                         array_push($prueba, $consulta[$i][5]); //recaudo consulta
 
                         array_push($datosBase, $prueba);
                     }
                     else {
-                        $datosBase[$result][14] += $consulta[$i][5]; //valor
+                        $datosBase[$result][13] += $consulta[$i][5]; //valor
                     }
                 }
 
@@ -933,14 +870,13 @@
                         array_push($prueba, "0"); //adicion
                         array_push($prueba, "0"); //reduccion
                         array_push($prueba, "0"); //definitivo
-                        array_push($prueba, "0"); //superavit
                         array_push($prueba, "0"); //reservas
                         array_push($prueba, $consulta[$i][5]); //recaudo consulta
 
                         array_push($datosBase, $prueba);
                     }
                     else {
-                        $datosBase[$result][14] += $consulta[$i][5]; //valor
+                        $datosBase[$result][13] += $consulta[$i][5]; //valor
                     }
                 }
 
@@ -985,26 +921,84 @@
                         array_push($prueba, "0"); //adicion
                         array_push($prueba, "0"); //reduccion
                         array_push($prueba, "0"); //definitivo
-                        array_push($prueba, "0"); //superavit
                         array_push($prueba, "0"); //reservas
                         array_push($prueba, $consulta[$i][5]); //recaudo consulta
 
                         array_push($datosBase, $prueba);
                     }
                     else {
-                        $datosBase[$result][14] += $consulta[$i][5]; //valor
+                        $datosBase[$result][13] += $consulta[$i][5]; //valor
                     }
                 }
 
+                //Superavit
+                $superavit = array();
+
+                $sqlSuperavit = "SELECT tsad.fuente, tsad.seccion_presupuestal, tsad.medio_pago, tsad.vigencia_gasto, SUM(tsad.valor) FROM tesosuperavit AS tsa, tesosuperavit_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_tesosuperavit AND tsa.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND tsad.rubro LIKE '$rowCuentasIngresos[0]' AND tsad.seccion_presupuestal LIKE '$secPresu' AND tsad.medio_pago LIKE '$medioPago' AND vigencia_gasto LIKE '$vigGasto' GROUP BY tsad.fuente, tsad.seccion_presupuestal, tsad.medio_pago, tsad.vigencia_gasto";
+                $resSuperavit = mysqli_query($linkbd, $sqlSuperavit);
+                while ($rowSuperavit = mysqli_fetch_row($resSuperavit)) {
+                    
+                    $datos2 = array();
+
+                    if ($rowSuperavit) {
+
+                        array_push($datos2, $rowCuentasIngresos[0]); //cuenta
+                        array_push($datos2, $rowSuperavit[0]); //fuente
+                        array_push($datos2, $rowSuperavit[1]); //sec presu
+                        array_push($datos2, $rowSuperavit[2]); //medio pago
+                        array_push($datos2, $rowSuperavit[3]); //vig gasto
+                        array_push($datos2, $rowSuperavit[4]); //valor
+                        array_push($datos2, ""); //cpc
+                        array_push($superavit, $datos2);
+
+                        // array_push($datos2, $rowCuentasIngresos[0]); //cuenta
+                        // array_push($datos2, $rowSPAntiguo[0]); //fuente
+                        // array_push($datos2, $rowSPAntiguo[1]); //sec presu
+                        // array_push($datos2, $rowSPAntiguo[2]); //medio pago
+                        // array_push($datos2, $rowSPAntiguo[3]); //vig gasto
+                        // array_push($datos2, $rowSPAntiguo[4]); //valor
+                        // array_push($datos2, ""); //cpc
+                    }
+                }
+
+                for ($i=0; $i < count($superavit); $i++) { 
+                    
+                    $result = validaArrayConsultaRecaudos($superavit[$i], $datosBase);
+                    
+                    if ($result == -1) {
+                        
+                        $prueba = array();
+
+                        array_push($prueba, 'C');
+                        array_push($prueba, $superavit[$i][2]); //vigencia gasto
+                        array_push($prueba, ""); //seccion presupuestal
+                        array_push($prueba, $rowCuentasIngresos[0]); //cuenta
+                        array_push($prueba, $rowCuentasIngresos[1]); //Nombre cuenta
+                        array_push($prueba, $superavit[$i][1]); //fuente
+                        array_push($prueba, ""); //medio pago
+                        array_push($prueba, $superavit[$i][3]); //CPC
+                        array_push($prueba, "0"); //Valor inicial
+                        array_push($prueba, "0"); //adicion
+                        array_push($prueba, "0"); //reduccion
+                        array_push($prueba, "0"); //definitivo
+                        array_push($prueba, "0"); //reservas
+                        array_push($prueba, $superavit[$i][5]); //recaudo consulta
+                        array_push($datosBase, $prueba);
+                    }
+                    else {
+                        $datosBase[$result][13] += $superavit[$i][5];
+                    }
+                }
+
+                $datosBase = llenaBase($datosBase, 14);
                 $datosBase = llenaBase($datosBase, 15);
                 $datosBase = llenaBase($datosBase, 16);
-                $datosBase = llenaBase($datosBase, 17);
 
                 //total Recaudos
                 for ($i=0; $i < count($datosBase); $i++) { 
                     
-                    $datosBase[$i][15] = $datosBase[$i][12] + $datosBase[$i][13] + $datosBase[$i][14];
-                    $datosBase[$i][16] = $datosBase[$i][11] - $datosBase[$i][15];
+                    $datosBase[$i][14] = $datosBase[$i][12] + $datosBase[$i][13] + $datosBase[$i][14];
+                    $datosBase[$i][15] = $datosBase[$i][11] - $datosBase[$i][15];
 
                     $enEjecucion = 0;
                     $enEjecucion = round((($datosBase[$i][15]/$datosBase[$i][11]) * 100),2);
@@ -1021,7 +1015,7 @@
                         $enEjecucion = 0;
                     }
 
-                    $datosBase[$i][17] = $enEjecucion; 
+                    $datosBase[$i][16] = $enEjecucion; 
                 }                                    
 
 
@@ -1029,9 +1023,9 @@
                 //Salida
                 for ($i=0; $i < count($datosBase); $i++) { 
                     
-                    $datosBase[$i][18] = encontrarFuente($datosBase[$i][5]);
+                    $datosBase[$i][17] = encontrarFuente($datosBase[$i][5]);
 
-                    if ($datosBase[$i][11] > 0 || $datosBase[$i][15] > 0) {
+                    if ($datosBase[$i][11] > 0 || $datosBase[$i][14] > 0) {
                         array_push($detalles, $datosBase[$i]);
                     }
                 }
