@@ -598,7 +598,7 @@
 							}
 							fputs($Descriptor2, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu."\tB_EJECUCION_DE_INGRESOS\r\n");
 							fputs($Descriptor3, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu."\tB_EJECUCION_DE_INGRESOS\r\n");
-							fputs($Descriptor4, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu."\tB_EJECUCION_DE_INGRESOS_AESGPR\r\n");
+							fputs($Descriptor4, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu."\tB_EJECUCION_DE_INGRESOS_AESGPRI\r\n");
 
 							echo "
 							<div class='subpantallap' style='height:66.5%; width:99.6%;'>
@@ -1845,7 +1845,7 @@
 							$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 							fputs($Descriptor2, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tC_PROGRAMACION_DE_GASTOS\r\n");
 							fputs($Descriptor3, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tC_PROGRAMACION_DE_GASTOS\r\n");
-							fputs($Descriptor4, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tC_PROGRAMACION_DE_GASTOS_AESGPR\r\n");
+							fputs($Descriptor4, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tC_PROGRAMACION_DE_GASTOS_AESGPRI\r\n");
 							
 							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null){
 								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
@@ -2216,8 +2216,11 @@
 								usleep(1);
 							}
 							$c=0;
-							$sqlver="SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, SUM(apropiacionini), SUM(apropiaciondef) FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, seccpresupuestal, programatico,bpin, vigenciagastos ORDER BY seccpresupuestal,vigenciagastos,id ASC";
-							//$sqlver="SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, apropiacionini, apropiaciondef FROM ".$_SESSION['tablatemporal']." ORDER BY seccpresupuestal,vigenciagastos,id ASC";
+							if($_POST['tipoentidad'] == 'RS' ){
+								$sqlver="SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, SUM(apropiacionini), SUM(apropiaciondef) FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, seccpresupuestal, programatico, vigenciagastos ORDER BY seccpresupuestal, vigenciagastos, seccpresupuestal ASC";
+							}else{
+								$sqlver="SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, SUM(apropiacionini), SUM(apropiaciondef) FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, seccpresupuestal, programatico,bpin, vigenciagastos ORDER BY seccpresupuestal,vigenciagastos,id ASC";
+							}
 							$resver = mysqli_query($linkbd,$sqlver);
 							$totalcli=mysqli_num_rows($resver);
 							while ($rowver = mysqli_fetch_row($resver)){
@@ -2316,45 +2319,87 @@
 							$Descriptor2 = fopen($namearch2, "w+");
 							$namearch3 = "archivos/".$informes[$_POST['reporte']]."B.txt";
 							$Descriptor3 = fopen($namearch3, "w+");
-							echo "
-							<div class='subpantallap' style='height:66.5%; width:99.6%;'>
-								<table class='inicio' align='center'>
-									<tr>
-										<td class='titulos' colspan='16'><p class='neon_titulos' id='titulogento'></p></td>
-									</tr>
-									<tr>
-										<td colspan='3' id='totalcuentas'></td>
-										<td colspan='3'>
-											<div id='progreso' class='ProgressBar' style='display:none; float:left'>
-												<div class='ProgressBarText'><span id='getprogress'></span>&nbsp;% </div>
-												<div id='getProgressBarFill'></div>
-											</div>
-										</td>
-										<td colspan='4'>
-											<div id='progreso2' class='ProgressBar2' style='display:none; float:left'>
-												<div class='ProgressBarText2'><span id='getprogress2'></span>&nbsp;% </div>
-												<div id='getProgressBarFill2'></div>
-											</div>
-										</td>
-										<td colspan='5' id='titulosubproceso'></td>
-									</tr>
-									<tr>
-										<td class='titulos2' style='width:2px;'><img src='imagenes/plus.gif'></td>
-										<td class='titulos2' colspan='2'>&Aacute;RBOL DE CONCEPTOS</td>
-										<td class='titulos2'>DETALLE SECTORIAL</td>
-										<td class='titulos2'>VIGENCIA DEL GASTO</td>
-										<td class='titulos2'>SECCIÓN PRESUPUESTAL</td>
-										<td class='titulos2'>PROGRAMATICO MGA </td>
-										<td class='titulos2'>CPC</td>
-										<td class='titulos2'>FUENTES DE FINANCIACI&Oacute;N</td>
-										<td class='titulos2'>BPIN</td>
-										<td class='titulos2'>SITUACION DE FONDOS</td>
-										<td class='titulos2'>POLITICA PUBLICA</td>
-										<td class='titulos2'>TERCEROS CHIP</td>
-										<td class='titulos2'>COMPROMISOS</td>
-										<td class='titulos2'>OBLIGACIONES</td>
-										<td class='titulos2'>PAGOS</td>
-									</tr>";
+							$namearch4 = "archivos/".$informes[$_POST['reporte']]."_AESGPR.txt";
+							$Descriptor4 = fopen($namearch4, "w+");
+							if($_POST['tipoentidad'] == 'RS' ){
+								echo "
+								<div class='subpantallap' style='height:66.5%; width:99.6%;'>
+									<table class='inicio' align='center'>
+										<tr>
+											<td class='titulos' colspan='16'><p class='neon_titulos' id='titulogento'></p></td>
+										</tr>
+										<tr>
+											<td colspan='3' id='totalcuentas'></td>
+											<td colspan='3'>
+												<div id='progreso' class='ProgressBar' style='display:none; float:left'>
+													<div class='ProgressBarText'><span id='getprogress'></span>&nbsp;% </div>
+													<div id='getProgressBarFill'></div>
+												</div>
+											</td>
+											<td colspan='4'>
+												<div id='progreso2' class='ProgressBar2' style='display:none; float:left'>
+													<div class='ProgressBarText2'><span id='getprogress2'></span>&nbsp;% </div>
+													<div id='getProgressBarFill2'></div>
+												</div>
+											</td>
+											<td colspan='5' id='titulosubproceso'></td>
+										</tr>
+										<tr>
+											<td class='titulos2' style='width:2px;'><img src='imagenes/plus.gif'></td>
+											<td class='titulos2' colspan='2'>&Aacute;RBOL DE CONCEPTOS</td>
+											<td class='titulos2'>AESGPRIET</td>
+											<td class='titulos2'>VIGENCIA DEL GASTO</td>
+											<td class='titulos2'>CPC</td>
+											<td class='titulos2'>PROGRAMATICO</td>
+	
+											
+
+											<td class='titulos2'>COMPROMISOS</td>
+											<td class='titulos2'>OBLIGACIONES</td>
+											<td class='titulos2'>PAGOS</td>
+										</tr>";
+							}else{
+								echo "
+								<div class='subpantallap' style='height:66.5%; width:99.6%;'>
+									<table class='inicio' align='center'>
+										<tr>
+											<td class='titulos' colspan='16'><p class='neon_titulos' id='titulogento'></p></td>
+										</tr>
+										<tr>
+											<td colspan='3' id='totalcuentas'></td>
+											<td colspan='3'>
+												<div id='progreso' class='ProgressBar' style='display:none; float:left'>
+													<div class='ProgressBarText'><span id='getprogress'></span>&nbsp;% </div>
+													<div id='getProgressBarFill'></div>
+												</div>
+											</td>
+											<td colspan='4'>
+												<div id='progreso2' class='ProgressBar2' style='display:none; float:left'>
+													<div class='ProgressBarText2'><span id='getprogress2'></span>&nbsp;% </div>
+													<div id='getProgressBarFill2'></div>
+												</div>
+											</td>
+											<td colspan='5' id='titulosubproceso'></td>
+										</tr>
+										<tr>
+											<td class='titulos2' style='width:2px;'><img src='imagenes/plus.gif'></td>
+											<td class='titulos2' colspan='2'>&Aacute;RBOL DE CONCEPTOS</td>
+											<td class='titulos2'>DETALLE SECTORIAL</td>
+											<td class='titulos2'>VIGENCIA DEL GASTO</td>
+											<td class='titulos2'>SECCIÓN PRESUPUESTAL</td>
+											<td class='titulos2'>PROGRAMATICO MGA </td>
+											<td class='titulos2'>CPC</td>
+											<td class='titulos2'>FUENTES DE FINANCIACI&Oacute;N</td>
+											<td class='titulos2'>BPIN</td>
+											<td class='titulos2'>SITUACION DE FONDOS</td>
+											<td class='titulos2'>POLITICA PUBLICA</td>
+											<td class='titulos2'>TERCEROS CHIP</td>
+											<td class='titulos2'>COMPROMISOS</td>
+											<td class='titulos2'>OBLIGACIONES</td>
+											<td class='titulos2'>PAGOS</td>
+										</tr>";
+							}
+							
 							$mes2 = substr($_POST['periodo'], 3, 2);
 							$_POST['fecha'] = "01/01/$vigusu";
 							$_POST['fecha2'] = intval(date("t", $mes2))."/$mes2/$vigusu";
@@ -2419,10 +2464,18 @@
 											else{
 												$uniejecuaux = $rowredglobal[0];
 											}
-											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
-											$resunieje = mysqli_query($linkmulti,$sqlunieje);
-											$rowunieje = mysqli_fetch_row($resunieje);
-											$secpresupuestal = $rowunieje[0];
+											if($_POST['tipoentidad'] == 'RS' ){
+												$sqlaesgpriet = "SELECT aesgpriet FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$rowrp[10]'";
+												$resaesgpriet = mysqli_query($linkmulti,$sqlaesgpriet);
+												$rowaesgpriet = mysqli_fetch_row($resaesgpriet);
+												$secpresupuestal = $rowaesgpriet[0];
+											}else{
+												$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
+												$resunieje = mysqli_query($linkmulti,$sqlunieje);
+												$rowunieje = mysqli_fetch_row($resunieje);
+												$secpresupuestal = $rowunieje[0];
+											}
+											
 											if($rowrp[9] == ''){
 												$vigenciagasto = 1;
 											}
@@ -2434,8 +2487,13 @@
 												}
 											}
 											if($rowrp[7] != '' && $rowrp[7] != null && $rowrp[7] != 0){
-												$programatico2 = substr($rowrp[7],0,7);
-												$auxprogramatico = substr($rowrp[7],0,7);
+												if($_POST['tipoentidad'] == 'RS' ){
+													$programatico2 = substr($rowrp[7],0,8);
+													$auxprogramatico = substr($rowrp[7],0,8);
+												}else{
+													$programatico2 = substr($rowrp[7],0,7);
+													$auxprogramatico = substr($rowrp[7],0,7);
+												}
 												if ($auxprogramatico != ''){
 													$programatico = $auxprogramatico;
 												}
@@ -2550,10 +2608,18 @@
 											else{
 												$uniejecuaux = $rowredglobal[0];
 											}
-											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
-											$resunieje = mysqli_query($linkmulti,$sqlunieje);
-											$rowunieje = mysqli_fetch_row($resunieje);
-											$secpresupuestal = $rowunieje[0];
+											if($_POST['tipoentidad'] == 'RS' ){
+												$sqlaesgpriet = "SELECT aesgpriet FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$rowcxp[11]'";
+												$resaesgpriet = mysqli_query($linkmulti,$sqlaesgpriet);
+												$rowaesgpriet = mysqli_fetch_row($resaesgpriet);
+												$secpresupuestal = $rowaesgpriet[0];
+											}else{
+												$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
+												$resunieje = mysqli_query($linkmulti,$sqlunieje);
+												$rowunieje = mysqli_fetch_row($resunieje);
+												$secpresupuestal = $rowunieje[0];
+											}
+											
 											if($rowcxp[10] == ''){
 												$vigenciagasto = 1;
 											}
@@ -2565,8 +2631,13 @@
 												}
 											}
 											if($rowcxp[1] != '' && $rowcxp[1] != null && $rowcxp[1] != 0){
-												$programatico2 = substr($rowcxp[1],0,7);
-												$auxprogramatico = substr($rowcxp[1],0,7);
+												if($_POST['tipoentidad'] == 'RS' ){
+													$programatico2 = substr($rowcxp[1],0,8);
+													$auxprogramatico = substr($rowcxp[1],0,9);
+												}else{
+													$programatico2 = substr($rowcxp[1],0,7);
+													$auxprogramatico = substr($rowcxp[1],0,7);
+												}
 												if ($auxprogramatico != ''){
 													$programatico = $auxprogramatico;
 												}
@@ -2684,14 +2755,26 @@
 											else{
 												$uniejecuaux = $rowredglobal[0];
 											}
-											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
-											$resunieje = mysqli_query($linkmulti,$sqlunieje);
-											$rowunieje = mysqli_fetch_row($resunieje);
-											$secpresupuestal = $rowunieje[0];
+											if($_POST['tipoentidad'] == 'RS' ){
+												$sqlaesgpriet = "SELECT aesgpriet FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$rowcxpnom[8]'";
+												$resaesgpriet = mysqli_query($linkmulti,$sqlaesgpriet);
+												$rowaesgpriet = mysqli_fetch_row($resaesgpriet);
+												$secpresupuestal = $rowaesgpriet[0];
+											}else{
+												$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
+												$resunieje = mysqli_query($linkmulti,$sqlunieje);
+												$rowunieje = mysqli_fetch_row($resunieje);
+												$secpresupuestal = $rowunieje[0];
+											}
 											$vigenciagasto = 1;
 											if($rowcxpnom[1] != '' && $rowcxpnom[1] != null && $rowcxpnom[1] != 0){
-												$programatico2 = substr($rowcxpnom[1],0,7);
-												$auxprogramatico = substr($rowcxpnom[1],0,7);
+												if($_POST['tipoentidad'] == 'RS' ){
+													$programatico2 = substr($rowcxpnom[1],0,8);
+													$auxprogramatico = substr($rowcxpnom[1],0,8);
+												}else{
+													$programatico2 = substr($rowcxpnom[1],0,7);
+													$auxprogramatico = substr($rowcxpnom[1],0,7);
+												}
 												if ($auxprogramatico != ''){$programatico = $auxprogramatico;}
 												else {$programatico = 'NO APLICA';}
 											}
@@ -2775,10 +2858,18 @@
 											$nombrecuenta = $rowcta[1];
 											if($rowegreso[12] != ''){$uniejecuaux = $rowegreso[12];}
 											else {$uniejecuaux = $rowredglobal[0];}
-											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
-											$resunieje = mysqli_query($linkmulti,$sqlunieje);
-											$rowunieje = mysqli_fetch_row($resunieje);
-											$secpresupuestal = $rowunieje[0];
+											if($_POST['tipoentidad'] == 'RS' ){
+												$sqlaesgpriet = "SELECT aesgpriet FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$rowegreso[12]'";
+												$resaesgpriet = mysqli_query($linkmulti,$sqlaesgpriet);
+												$rowaesgpriet = mysqli_fetch_row($resaesgpriet);
+												$secpresupuestal = $rowaesgpriet[0];
+											}else{
+												$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
+												$resunieje = mysqli_query($linkmulti,$sqlunieje);
+												$rowunieje = mysqli_fetch_row($resunieje);
+												$secpresupuestal = $rowunieje[0];
+											}
+											
 											if($rowegreso[11] == ''){
 												$vigenciagasto = 1;
 											}else {
@@ -2789,8 +2880,13 @@
 												}
 											}
 											if($rowegreso[2] != '' && $rowegreso[2] != null && $rowegreso[2] != 0){
-												$programatico2 = substr($rowegreso[2],0,7);
-												$auxprogramatico = substr($rowegreso[2],0,7);
+												if($_POST['tipoentidad'] == 'RS' ){
+													$programatico2 = substr($rowegreso[2],0,8);
+													$auxprogramatico = substr($rowegreso[2],0,8);
+												}else{
+													$programatico2 = substr($rowegreso[2],0,7);
+													$auxprogramatico = substr($rowegreso[2],0,7);
+												}
 												if ($auxprogramatico != ''){$programatico = $auxprogramatico;}
 												else {$programatico = 'NO APLICA';}
 											}
@@ -2883,16 +2979,31 @@
 											$cx++;
 											$numerocuenta = $rowcta[0];
 											$nombrecuenta = $rowcta[1];
-											if($rowegresonom[10] != ''){$uniejecuaux = $rowegresonom[10];}
-											else  {$uniejecuaux = $rowredglobal[0];}
-											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
-											$resunieje = mysqli_query($linkmulti,$sqlunieje);
-											$rowunieje = mysqli_fetch_row($resunieje);
-											$secpresupuestal = $rowunieje[0];
+											if($rowegresonom[10] != ''){
+												$uniejecuaux = $rowegresonom[10];
+											}else {
+												$uniejecuaux = $rowredglobal[0];
+											}
+											if($_POST['tipoentidad'] == 'RS' ){
+												$sqlaesgpriet = "SELECT aesgpriet FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$rowegresonom[10]'";
+												$resaesgpriet = mysqli_query($linkmulti,$sqlaesgpriet);
+												$rowaesgpriet = mysqli_fetch_row($resaesgpriet);
+												$secpresupuestal = $rowaesgpriet[0];
+											}else{
+												$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
+												$resunieje = mysqli_query($linkmulti,$sqlunieje);
+												$rowunieje = mysqli_fetch_row($resunieje);
+												$secpresupuestal = $rowunieje[0];
+											}
 											$vigenciagasto = 1;
 											if($rowegresonom[2] != '' && $rowegresonom[2] != null && $rowegresonom[2] != 0){
-												$programatico2 = substr($rowegresonom[2],0,7);
-												$auxprogramatico = substr($rowegresonom[2],0,7);
+												if($_POST['tipoentidad'] == 'RS' ){
+													$programatico2 = substr($rowegresonom[2],0,8);
+													$auxprogramatico = substr($rowegresonom[2],0,8);
+												}else{
+													$programatico2 = substr($rowegresonom[2],0,7);
+													$auxprogramatico = substr($rowegresonom[2],0,7);
+												}
 												if ($auxprogramatico != ''){$programatico = $auxprogramatico;}
 												else {$programatico = 'NO APLICA';}
 											}
@@ -2973,50 +3084,88 @@
 							$iter = "zebra1";
 							$iter2 = "zebra2";
 							$c=0;
-							$sqlver="
-							SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2, numrp, codsectorial
-							FROM ".$_SESSION['tablatemporal']." 
-							GROUP BY codigocuenta, seccpresupuestal, programatico2, cpc2, fuente2, bpin, vigenciagastos
-							ORDER BY seccpresupuestal, vigenciagastos, id ASC";
+							if($_POST['tipoentidad'] == 'RS' ){
+								$sqlver="
+								SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2, numrp, codsectorial
+								FROM ".$_SESSION['tablatemporal']." 
+								GROUP BY codigocuenta, seccpresupuestal, programatico2, cpc2, fuente2, bpin, vigenciagastos
+								ORDER BY seccpresupuestal, vigenciagastos, id ASC";
+							}else{
+								$sqlver="
+								SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2, numrp, codsectorial
+								FROM ".$_SESSION['tablatemporal']." 
+								GROUP BY codigocuenta, seccpresupuestal, programatico2, cpc2, fuente2, bpin, vigenciagastos
+								ORDER BY seccpresupuestal, vigenciagastos, id ASC";
+							}
 							$resver = mysqli_query($linkbd,$sqlver);
 							$totalcli = mysqli_num_rows($resver);
 							while ($rowver = mysqli_fetch_row($resver)){
 								$c++;
 								$porcentaje = $c * 100 / $totalcli;
 								$colorlinea=fcolorlinea($rowver[12],$rowver[13],$rowver[14]);
-								echo "
-								<tr class=$iter $colorlinea>
-									<td class='titulos2'>
-										<a onClick=\"detalled('$c','$rowver[1]','$rowver[3]','$rowver[17]','$rowver[16]','$rowver[15]', '$rowver[6]','$rowver[4]','$rowver[18]')\" style='cursor:pointer;'>
-											<img id='img$c' src='imagenes/plus.gif'>
-										</a>
-									</td>
-									<td style='width:10%;'>$rowver[1]</td>
-									<td>$rowver[2]</td>
-									<td onDblClick=\"aux_dsectorial('$rowver[1]')\">$rowver[19]</td>
-									<td>$rowver[4]</td>
-									<td>$rowver[3]</td>
-									<td>$rowver[17]</td>
-									<td>$rowver[16]</td>
-									<td>$rowver[15]</td>
-									<td>$rowver[6]</td>
-									<td>$rowver[9]</td>
-									<td>$rowver[10]</td>
-									<td>$rowver[11]</td>
-									<td style='text-align:right;'>$".number_format($rowver[12],0,',','.')."</td>
-									<td style='text-align:right;'>$".number_format($rowver[13],0,',','.')."</td>
-									<td style='text-align:right;'>$".number_format($rowver[14],0,',','.')."</td>
-								</tr>
-								<tr>
-									<td align='center'></td>
-									<td colspan='14'>
-										<div id='detalle$c' style='display:none'></div>
-									</td>
-								</tr>
-								<script>
-									progres='".round($porcentaje)."';callprogress(progres);
-									document.getElementById('totalcuentas').innerHTML='Visualizar Información $c / $totalcli';
-								</script>";
+								if($_POST['tipoentidad'] == 'RS' ){
+									echo "
+									<tr class=$iter $colorlinea>
+										<td class='titulos2'>
+											<a onClick=\"detalled('$c','$rowver[1]','$rowver[3]','$rowver[17]','$rowver[16]','$rowver[15]', '$rowver[6]','$rowver[4]','$rowver[18]')\" style='cursor:pointer;'>
+												<img id='img$c' src='imagenes/plus.gif'>
+											</a>
+										</td>
+										<td style='width:10%;'>$rowver[1]</td>
+										<td>$rowver[2]</td>
+										<td>$rowver[3]</td>
+										<td>$rowver[4]</td>
+										<td>$rowver[16]</td>
+										<td>$rowver[17]</td>
+										<td style='text-align:right;'>$".number_format($rowver[12],0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format($rowver[13],0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format($rowver[14],0,',','.')."</td>
+									</tr>
+									<tr>
+										<td align='center'></td>
+										<td colspan='14'>
+											<div id='detalle$c' style='display:none'></div>
+										</td>
+									</tr>
+									<script>
+										progres='".round($porcentaje)."';callprogress(progres);
+										document.getElementById('totalcuentas').innerHTML='Visualizar Información $c / $totalcli';
+									</script>";
+								}else{
+									echo "
+									<tr class=$iter $colorlinea>
+										<td class='titulos2'>
+											<a onClick=\"detalled('$c','$rowver[1]','$rowver[3]','$rowver[17]','$rowver[16]','$rowver[15]', '$rowver[6]','$rowver[4]','$rowver[18]')\" style='cursor:pointer;'>
+												<img id='img$c' src='imagenes/plus.gif'>
+											</a>
+										</td>
+										<td style='width:10%;'>$rowver[1]</td>
+										<td>$rowver[2]</td>
+										<td onDblClick=\"aux_dsectorial('$rowver[1]')\">$rowver[19]</td>
+										<td>$rowver[4]</td>
+										<td>$rowver[3]</td>
+										<td>$rowver[17]</td>
+										<td>$rowver[16]</td>
+										<td>$rowver[15]</td>
+										<td>$rowver[6]</td>
+										<td>$rowver[9]</td>
+										<td>$rowver[10]</td>
+										<td>$rowver[11]</td>
+										<td style='text-align:right;'>$".number_format($rowver[12],0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format($rowver[13],0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format($rowver[14],0,',','.')."</td>
+									</tr>
+									<tr>
+										<td align='center'></td>
+										<td colspan='14'>
+											<div id='detalle$c' style='display:none'></div>
+										</td>
+									</tr>
+									<script>
+										progres='".round($porcentaje)."';callprogress(progres);
+										document.getElementById('totalcuentas').innerHTML='Visualizar Información $c / $totalcli';
+									</script>";
+								}
 								flush();
 								ob_flush();
 								usleep(1);
@@ -3053,6 +3202,7 @@
 									fputs($Descriptor1, "D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$valpromga.";".$valcpcd.";".$rowver[19].";".$valfuented.";".$rowver[6].";".$rowver[9].";".$valppd.";".$rowver[11].";".$rowver[12].";".$rowver[13].";".$rowver[14]."\r\n");
 									fputs($Descriptor2, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".$rowver[19]."\t".$valfuented."\t".$rowver[6]."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
 									fputs($Descriptor3, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".$valfuented."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
+									fputs($Descriptor4, "D\t".$rowver[1]."\t".$rowver[3]."\t".$rowver[4]."\t".$valcpcd."\t".$valpromga."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
 								}
 							}
 							echo "
@@ -3061,6 +3211,7 @@
 							fclose($Descriptor1);
 							fclose($Descriptor2);
 							fclose($Descriptor3);
+							fclose($Descriptor4);
 							echo "
 							<script>document.getElementById('progreso').style.display='none';</script>";
 						}break;
