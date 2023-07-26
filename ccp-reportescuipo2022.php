@@ -3089,7 +3089,7 @@
 								$sqlver="
 								SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2, numrp, codsectorial
 								FROM ".$_SESSION['tablatemporal']." 
-								GROUP BY codigocuenta, seccpresupuestal, programatico2, cpc2, fuente2, bpin, vigenciagastos
+								GROUP BY codigocuenta, seccpresupuestal, programatico2, cpc2, vigenciagastos
 								ORDER BY seccpresupuestal, vigenciagastos, id ASC";
 							}else{
 								$sqlver="
