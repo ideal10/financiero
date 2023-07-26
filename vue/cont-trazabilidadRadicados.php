@@ -25,7 +25,7 @@ use Illuminate\Support\Arr;
 
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fechaIni'], $f);
 		$fechaInicial = $f[3]."-".$f[2]."-".$f[1];
-        $vigencia = $f[1];
+        $vigencia = $f[3];
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fechaFin'], $f);
 		$fechaFinal = $f[3]."-".$f[2]."-".$f[1];
         $datosDestino = array();
@@ -84,7 +84,7 @@ use Illuminate\Support\Arr;
             array_push($datos3, number_format($valortotalOrden, 2));
             array_push($datosOrdenPago, $datos3);
 
-            $sqlEntrada = "SELECT consec, fecha, valortotal  FROM almginventario WHERE codmov = $rp AND tipomov = 1 AND (tiporeg = '01' OR tiporeg = '02' OR tiporeg = '03' OR tiporeg = '04' OR tiporeg = '05' OR tiporeg = '06') ORDER BY consec ASC";
+            $sqlEntrada = "SELECT consec, fecha, valortotal  FROM almginventario WHERE codmov = $rp AND vigenciadoc = '$vigencia' AND tipomov = 1 AND (tiporeg = '01' OR tiporeg = '02' OR tiporeg = '03' OR tiporeg = '04' OR tiporeg = '05' OR tiporeg = '06') ORDER BY consec ASC";
             $resEntrada = mysqli_query($linkbd, $sqlEntrada);
             while ($rowEntrada = mysqli_fetch_row($resEntrada)) {
                 
@@ -120,7 +120,7 @@ use Illuminate\Support\Arr;
 
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fechaIni'], $f);
 		$fechaInicial = $f[3]."-".$f[2]."-".$f[1];
-        $vigencia = $f[1];
+        $vigencia = $f[3];
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fechaFin'], $f);
 		$fechaFinal = $f[3]."-".$f[2]."-".$f[1];
 
