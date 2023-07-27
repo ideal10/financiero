@@ -198,7 +198,7 @@
 										<input type='hidden' name='codigoCuenta[]' v-model="det[3]">
 										<input type='hidden' name='nombreCuenta[]' v-model="det[4]">
 										<input type='hidden' name='fuente[]' v-model="det[5]">
-										<input type='hidden' name='nombreFuente[]' v-model="det[18]">
+										<input type='hidden' name='nombreFuente[]' v-model="det[17]">
 										<input type='hidden' name='medioPago[]' v-model="det[6]">
 										<input type='hidden' name='cpc[]' v-model="det[7]">
 										<input type='hidden' name='presuIni[]' v-model="det[8]">
