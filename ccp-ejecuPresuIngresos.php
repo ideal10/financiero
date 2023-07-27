@@ -179,7 +179,7 @@
 										<td style="width:5%; text-align:left;">{{ det[3] }}</td>
 										<td style="text-align:left;">{{ det[4] }}</td>
 										<td style="width:5%; text-align:left;">{{ det[5] }}</td>
-										<td style="width:8%; text-align:left;">{{ det[18] }}</td>
+										<td style="width:8%; text-align:left;">{{ det[17] }}</td>
 										<td style="width:3%; text-align:left;">{{ det[6] }}</td>
 										<td style="width:3%; text-align:left;">{{ det[7] }}</td>
 										<td style="width:6%; text-align:right;">{{ formatonumero(det[8]) }}</td>
