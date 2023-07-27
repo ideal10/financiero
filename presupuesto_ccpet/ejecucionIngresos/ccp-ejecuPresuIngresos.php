@@ -283,8 +283,11 @@
                 } else {
                     $spAntiguo = $rowSPAntiguo[0];
                 }
+
+                $queryspCumaribo = "SELECT COALESCE(SUM(TB2.valor),2) from tesosinreciboscajasp TB1,pptosinrecibocajaspppto TB2 WHERE TB1.id_recibos=TB2.idrecibo AND TB1.estado='S' AND (TB2.vigencia = '$vigenciaIni' OR TB2.vigencia = '$vigenciaFin') AND TB1.vigencia=TB2.vigencia AND TB2.cuenta LIKE '$rowCuentasIngresos[0]%' AND TB1.fecha between '$fechaIni' AND '$fechaFin' AND TB2.seccion_presupuestal LIKE '$secPresu' AND TB2.medio_pago LIKE '$medioPago' AND TB2.vigencia_gasto LIKE '$vigGasto'";
+                $rowspCumaribo = mysqli_fetch_row(mysqli_query($linkbd, $queryspCumaribo));
                 
-                $recaudosConsulta = $rowReciboCajaPpto[0] + $rowSinReciboCajaPpto[0] + $rowPptoNotasBanPpto[0] + $rowRecaudoTransferencia[0] + $rowRetencionEgresos[0] + $rowRetencionOrdenPago[0] + $sp + $spAntiguo + $superavit;
+                $recaudosConsulta = $rowReciboCajaPpto[0] + $rowSinReciboCajaPpto[0] + $rowPptoNotasBanPpto[0] + $rowRecaudoTransferencia[0] + $rowRetencionEgresos[0] + $rowRetencionOrdenPago[0] + $sp + $spAntiguo + $superavit + $rowspCumaribo[0];
 
                 $totalRecaudos = $reservas + $recaudosConsulta;
 
@@ -990,6 +993,56 @@
                     }
                 }
 
+                $consulta = array();
+
+                $queryspCumaribo = "SELECT TB2.fuente, TB2.seccion_presupuestal, TB2.medio_pago, TB2.vigencia_gasto, SUM(TB2.valor) from tesosinreciboscajasp TB1,pptosinrecibocajaspppto TB2 WHERE TB1.id_recibos=TB2.idrecibo AND TB1.estado='S' AND (TB2.vigencia = '$vigenciaIni' OR TB2.vigencia = '$vigenciaFin') AND TB1.vigencia=TB2.vigencia AND TB2.cuenta LIKE '$rowCuentasIngresos[0]' AND TB1.fecha between '$fechaIni' AND '$fechaFin' AND TB2.seccion_presupuestal LIKE '$secPresu' AND TB2.medio_pago LIKE '$medioPago' AND TB2.vigencia_gasto LIKE '$vigGasto' GROUP BY TB2.fuente, TB2.seccion_presupuestal, TB2.medio_pago, TB2.vigencia_gasto";
+                $resspCumaribo = mysqli_query($linkbd, $queryspCumaribo);
+                while ($rowspCumaribo = mysqli_fetch_row($resspCumaribo)) {
+                    
+                    $datos2 = array();
+
+                    if ($rowspCumaribo) {
+
+                        array_push($datos2, $rowCuentasIngresos[0]); //cuenta
+                        array_push($datos2, $rowspCumaribo[0]); //fuente
+                        array_push($datos2, $rowspCumaribo[1]); //sec presu
+                        array_push($datos2, $rowspCumaribo[2]); //medio pago
+                        array_push($datos2, $rowspCumaribo[3]); //vig gasto
+                        array_push($datos2, $rowspCumaribo[4]); //valor
+                        array_push($datos2, ""); //cpc
+                        array_push($consulta, $datos2);
+                    }
+                }
+
+                for ($i=0; $i < count($consulta); $i++) { 
+                    
+                    $result = validaArrayConsultaRecaudos($consulta[$i], $datosBase);
+                    
+                    if ($result == -1) {
+                        
+                        $prueba = array();
+
+                        array_push($prueba, 'C');
+                        array_push($prueba, $consulta[$i][2]); //vigencia gasto
+                        array_push($prueba, ""); //seccion presupuestal
+                        array_push($prueba, $rowCuentasIngresos[0]); //cuenta
+                        array_push($prueba, $rowCuentasIngresos[1]); //Nombre cuenta
+                        array_push($prueba, $consulta[$i][1]); //fuente
+                        array_push($prueba, ""); //medio pago
+                        array_push($prueba, $consulta[$i][3]); //CPC
+                        array_push($prueba, "0"); //Valor inicial
+                        array_push($prueba, "0"); //adicion
+                        array_push($prueba, "0"); //reduccion
+                        array_push($prueba, "0"); //definitivo
+                        array_push($prueba, "0"); //reservas
+                        array_push($prueba, $consulta[$i][5]); //recaudo consulta
+                        array_push($datosBase, $prueba);
+                    }
+                    else {
+                        $datosBase[$result][13] += $consulta[$i][5];
+                    }
+                }
+
                 $datosBase = llenaBase($datosBase, 14);
                 $datosBase = llenaBase($datosBase, 15);
                 $datosBase = llenaBase($datosBase, 16);
@@ -997,11 +1050,11 @@
                 //total Recaudos
                 for ($i=0; $i < count($datosBase); $i++) { 
                     
-                    $datosBase[$i][14] = $datosBase[$i][12] + $datosBase[$i][13] + $datosBase[$i][14];
-                    $datosBase[$i][15] = $datosBase[$i][11] - $datosBase[$i][15];
+                    $datosBase[$i][14] = $datosBase[$i][12] + $datosBase[$i][13];
+                    $datosBase[$i][15] = $datosBase[$i][11] - $datosBase[$i][14];
 
                     $enEjecucion = 0;
-                    $enEjecucion = round((($datosBase[$i][15]/$datosBase[$i][11]) * 100),2);
+                    $enEjecucion = round((($datosBase[$i][14]/$datosBase[$i][11]) * 100),2);
                 
                     $valida = is_nan($enEjecucion);
 

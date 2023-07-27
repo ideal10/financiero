@@ -175,6 +175,8 @@
             array_push($auxiliar, $datos);
         }
 
+
+
         //pptosinrecibocajappto
         $sqlSinReciboCajaPpto = "SELECT psrc.idrecibo, tsrc.fecha, psrc.valor FROM pptosinrecibocajappto psrc,tesosinreciboscaja tsrc WHERE psrc.cuenta LIKE '$cuenta' AND (psrc.vigencia=$vigenciaIni OR psrc.vigencia = '$vigenciaFin') AND tsrc.id_recibos=psrc.idrecibo AND NOT(tsrc.estado='N' OR tsrc.estado='R') AND tsrc.fecha between '$fechaIni' AND '$fechaFin' AND psrc.medio_pago LIKE '$medioPago' AND psrc.seccion_presupuestal LIKE '$secPresupuestal' AND psrc.vigencia_gasto LIKE '$vigGasto' AND psrc.fuente LIKE '$fuente'";
         $resSinReciboCajaPpto = mysqli_query($linkbd, $sqlSinReciboCajaPpto);
@@ -222,6 +224,20 @@
             array_push($auxiliar, $datos);
         }
 
+        $queryspCumaribo = "SELECT TB2.idrecibo, TB1.fecha, TB2.valor from tesosinreciboscajasp TB1,pptosinrecibocajaspppto TB2 WHERE TB1.id_recibos=TB2.idrecibo AND TB1.estado='S' AND (TB2.vigencia = '$vigenciaIni' OR TB2.vigencia = '$vigenciaFin') AND TB1.vigencia=TB2.vigencia AND TB2.cuenta LIKE '$cuenta' AND TB1.fecha between '$fechaIni' AND '$fechaFin' AND TB2.seccion_presupuestal LIKE '$secPresupuestal' AND TB2.medio_pago LIKE '$medioPago' AND TB2.vigencia_gasto LIKE '$vigGasto' AND TB2.fuente LIKE '$fuente'";
+        $resspCumaribo = mysqli_query($linkbd, $queryspCumaribo);               
+        while ($rowspCumaribo = mysqli_fetch_row($resspCumaribo)) {
+                    
+            $datos = array();
+
+            array_push($datos, "D");
+            array_push($datos, "Recaudos servicios publicos Cumaribo");
+            array_push($datos, $rowspCumaribo[0]);
+            array_push($datos, $rowspCumaribo[1]);
+            array_push($datos, $rowspCumaribo[2]);
+            $totalRecaudosConsulta += $rowspCumaribo[2];
+            array_push($auxiliar, $datos);
+        }
 
         //pptoretencionpago egresos
         $sqlRetencionEgresos = "SELECT prc.idrecibo, trc.fecha, prc.valor FROM pptoretencionpago prc,tesoegresos trc WHERE prc.cuenta LIKE '$cuenta' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.id_egreso=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaIni' AND '$fechaFin' AND trc.tipo_mov='201' AND prc.seccion_presupuestal LIKE '$secPresupuestal' AND prc.medio_pago LIKE '$medioPago' AND prc.vigencia_gasto LIKE '$vigGasto' AND prc.tipo='egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso=trc.id_egreso  AND tra.tipo_mov='401') AND prc.fuente LIKE '$fuente'";
