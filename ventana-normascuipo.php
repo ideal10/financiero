@@ -318,7 +318,7 @@
 
 						$totalitem = count($_POST['vddestiesp']);
 						for ($x = 0; $x < $totalitem; $x++){
-							$sqlr = "INSERT INTO ccpecuentastiponormas(cuenta, aplicade, tiponorma, numeronorma, fechanorma, estado, detalle_sectorial, fuentes, porcentaje) VALUES ('".$_POST['ncuenta']."', '".$_POST['vddestiesp'][$x]."', '".$_POST['dvtipnorma'][$x]."', '".$_POST['dvnnorma'][$x]."', '".$_POST['dvfecha'][$x]."', 'S', '".$_POST['dsectorial']."', '".$_POST['dvfuentesxx'][$x]."', '".$_POST['dvprocentaje'][$x]."')";
+							$sqlr = "INSERT INTO ccpecuentastiponormas(cuenta, aplicade, tiponorma, numeronorma, fechanorma, estado, detalle_sectorial, fuentes, porcentaje) VALUES ('".$_POST['ncuenta']."', '".$_POST['vddestiesp'][$x]."', '".$_POST['dvtipnorma'][$x]."', '".$_POST['dvnnorma'][$x]."', '".$_POST['dvfecha'][$x]."', 'S', '".$_POST['dsectorial']."', '".$_POST['dvfuentes'][$x]."', '".$_POST['dvprocentaje'][$x]."')";
 							mysqli_query($linkbd,$sqlr);
 						}
 
