@@ -185,7 +185,7 @@
 					}
                     /* $sqlr = "SELECT id_recibos, id_recaudo FROM tesosinreciboscaja WHERE estado != 'N' $queryDate ORDER BY id_recibos DESC"; */
 					//valor recaudo, centro de costo, codigo de ingreso
-                    $sqlr = "SELECT TB1.id_recibos, TB1.id_recaudo, SUM(TB2.valor), TB2.cc, TB2.ingreso, TB1.vigencia, TB1.fecha FROM tesosinreciboscaja AS TB1, tesosinrecaudos_det AS TB2 WHERE TB1.estado != 'N' AND TB1.id_recaudo = TB2.id_recaudo $queryDate GROUP BY TB1.id_recibos, TB2.cc ORDER BY TB1.id_recibos, TB2.cc DESC";
+                    $sqlr = "SELECT TB1.id_recibos, TB1.id_recaudo, SUM(TB2.valor), TB2.cc, TB2.ingreso, TB1.vigencia, TB1.fecha FROM tesosinreciboscaja AS TB1, tesosinrecaudos_det AS TB2 WHERE TB1.estado != 'N' AND TB1.id_recaudo = TB2.id_recaudo $queryDate GROUP BY TB1.id_recibos, TB2.cc, TB2.ingreso ORDER BY TB1.id_recibos, TB2.cc, TB2.ingreso DESC";
                     /* $sqlr="select T.id_recaudo, T.valortotal, T.estado,T.idcomp,T.concepto,T.vigencia from tesorecaudotransferencia T where T.estado!='N' $queryDate group by T.id_recaudo"; */
                     //echo $sqlr;
 					$resp=mysqli_query($linkbd, $sqlr);
@@ -274,7 +274,7 @@
 					
 					} 				
 				}
-				
+
 			
 			echo "<div class='subpantallac5' style='height:55%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
 				<table class='inicio' align='center' id='valores' >
