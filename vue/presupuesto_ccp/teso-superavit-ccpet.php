@@ -67,7 +67,7 @@
         {
             $detalles = explode(",", $_POST['detalles'][$x]);
 
-            $sql = "INSERT INTO tesosuperavit_det(id_tesosuperavit,rubro,fuente,vigencia_gasto,clasificacion,clasificador,valor) VALUES ($cabecera[0],'$detalles[0]','$detalles[1]','$detalles[2]','$detalles[5]','$detalles[3]',$detalles[4])";echo $sql;
+            $sql = "INSERT INTO tesosuperavit_det(id_tesosuperavit,rubro,fuente,vigencia_gasto,clasificacion,clasificador,valor,seccion_presupuestal,medio_pago) VALUES ($cabecera[0],'$detalles[0]','$detalles[1]','$detalles[2]','$detalles[5]','$detalles[3]',$detalles[4],'$detalles[6]','$detalles[7]')";
             mysqli_query($linkbd, $sql);
             $out['insertaBien'] = true;
         }
@@ -85,7 +85,7 @@
                 $vigencia   = $_GET['vigencia'];
                 $codigos = array();
 
-                $sqlDetalles = "SELECT cuenta,fuente,codigo_vigenciag,medio_pago,valor FROM ccpet_adiciones WHERE id_acuerdo = '$id_acuerdo' and vigencia = '$vigencia' AND cuenta LIKE '1%' ";
+                $sqlDetalles = "SELECT cuenta,fuente,codigo_vigenciag,medio_pago,valor,seccion_presupuestal,medio_pago FROM ccpet_adiciones WHERE id_acuerdo = '$id_acuerdo' and vigencia = '$vigencia' AND cuenta LIKE '1%' ";
                 $resDetalles = mysqli_query($linkbd,$sqlDetalles);
                 while($rowDetalles = mysqli_fetch_row($resDetalles))
                 {
