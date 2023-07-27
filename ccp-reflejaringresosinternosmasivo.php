@@ -274,6 +274,7 @@
 					
 					} 				
 				}
+				
 			
 			echo "<div class='subpantallac5' style='height:55%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
 				<table class='inicio' align='center' id='valores' >
