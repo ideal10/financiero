@@ -52,6 +52,7 @@
 										<li onClick="location.href='presu-reflejarrecibosmasivo.php'" style="cursor:pointer;">Reflejar Recibos de caja masivos a presupuesto</li>
 										<li onClick="location.href='presu-reflejarrecaudotransferenciamasivo.php'" style="cursor:pointer;">Reflejar Recaudos transferencia masivos a presupuesto</li>
 										<li onClick="location.href='presu-reflejarretencionesmasivo.php'" style="cursor:pointer;">Reflejar retenciones</li>
+										<li onClick="location.href='ccp-reflejaringresosinternosmasivo.php'" style="cursor:pointer;">Reflejar Ingesos Internos</li>
 									</td>
 								</tr>
 							</table>

@@ -117,33 +117,6 @@
         array_push($datos, $definitivo);
         array_push($auxiliar, $datos);
 
-        $totalSuperavit = 0;
-
-        $sqlSuperavit = "SELECT tsa.id, tsa.fecha, tsad.valor FROM tesosuperavit AS tsa, tesosuperavit_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_tesosuperavit AND tsa.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND tsad.rubro LIKE '$cuenta' AND vigencia_gasto LIKE '$vigGasto' AND tsad.fuente LIKE '$fuente'";
-        $resSuperavit = mysqli_query($linkbd, $sqlSuperavit);
-        while ($rowSuperavit = mysqli_fetch_row($resSuperavit)) {
-            
-            $datos = array();
-
-            array_push($datos, "D");
-            array_push($datos, "Superavit");
-            array_push($datos, $rowSuperavit[0]);
-            array_push($datos, $rowSuperavit[1]);
-            array_push($datos, $rowSuperavit[2]);
-            $totalSuperavit += $rowSuperavit[2];
-            array_push($auxiliar, $datos);
-        }
-
-        $datos = array();
-
-        array_push($datos, "T");
-        array_push($datos, " Total Superavit");
-        array_push($datos, "");
-        array_push($datos, "");
-        array_push($datos, $totalSuperavit);
-        array_push($auxiliar, $datos);
-
-
         $totalReservas = 0;
 
         $sqlReservas = "SELECT tsa.id, tsa.fecha, tsa.valor FROM tesoreservas AS tsa, tesoreservas_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_reserva AND tsa.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND tsad.rubro LIKE '$cuenta' AND fuente LIKE '$fuente'";
@@ -184,6 +157,21 @@
             array_push($datos, $rowReciboCajaPpto[1]);
             array_push($datos, $rowReciboCajaPpto[2]);
             $totalRecaudosConsulta += $rowReciboCajaPpto[2];
+            array_push($auxiliar, $datos);
+        }
+
+        $sqlSuperavit = "SELECT tsa.id, tsa.fecha, tsad.valor FROM tesosuperavit AS tsa, tesosuperavit_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_tesosuperavit AND tsa.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND tsad.rubro LIKE '$cuenta' AND vigencia_gasto LIKE '$vigGasto' AND tsad.fuente LIKE '$fuente' AND tsad.seccion_presupuestal LIKE '$secPresupuestal' AND tsad.medio_pago LIKE '$medioPago'";
+        $resSuperavit = mysqli_query($linkbd, $sqlSuperavit);
+        while ($rowSuperavit = mysqli_fetch_row($resSuperavit)) {
+            
+            $datos = array();
+
+            array_push($datos, "D");
+            array_push($datos, "Superavit");
+            array_push($datos, $rowSuperavit[0]);
+            array_push($datos, $rowSuperavit[1]);
+            array_push($datos, $rowSuperavit[2]);
+            $totalRecaudosConsulta += $rowSuperavit[2];
             array_push($auxiliar, $datos);
         }
 

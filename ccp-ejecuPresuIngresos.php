@@ -165,7 +165,6 @@
                                         <th class="titulosnew00" style="width:6%;">Adición</th>
                                         <th class="titulosnew00" style="width:6%;">Reducción</th>
 										<th class="titulosnew00" style="width:6%;">Definitivo</th>
-										<th class="titulosnew00" style="width:6%;">Superavit fiscal</th>
 										<th class="titulosnew00" style="width:6%;">Recaudos anteriores</th>
 										<th class="titulosnew00" style="width:6%;">Recaudos de consulta</th>
 										<th class="titulosnew00" style="width:6%;">Total recaudos</th>
@@ -180,7 +179,7 @@
 										<td style="width:5%; text-align:left;">{{ det[3] }}</td>
 										<td style="text-align:left;">{{ det[4] }}</td>
 										<td style="width:5%; text-align:left;">{{ det[5] }}</td>
-										<td style="width:8%; text-align:left;">{{ det[18] }}</td>
+										<td style="width:8%; text-align:left;">{{ det[17] }}</td>
 										<td style="width:3%; text-align:left;">{{ det[6] }}</td>
 										<td style="width:3%; text-align:left;">{{ det[7] }}</td>
 										<td style="width:6%; text-align:right;">{{ formatonumero(det[8]) }}</td>
@@ -191,8 +190,7 @@
 										<td style="width:6%; text-align:right;">{{ formatonumero(det[13]) }}</td>
 										<td style="width:6%; text-align:right;">{{ formatonumero(det[14]) }}</td>
 										<td style="width:6%; text-align:right;">{{ formatonumero(det[15]) }}</td>
-										<td style="width:6%; text-align:right;">{{ formatonumero(det[16]) }}</td>
-										<td style="width:6%; text-align:right;">{{ det[17] }}</td>
+										<td style="width:6%; text-align:right;">{{ det[16] }}</td>
 
 										<input type='hidden' name='tipo[]' v-model="det[0]">
 										<input type='hidden' name='vigGasto[]' v-model="det[1]">
@@ -200,19 +198,18 @@
 										<input type='hidden' name='codigoCuenta[]' v-model="det[3]">
 										<input type='hidden' name='nombreCuenta[]' v-model="det[4]">
 										<input type='hidden' name='fuente[]' v-model="det[5]">
-										<input type='hidden' name='nombreFuente[]' v-model="det[18]">
+										<input type='hidden' name='nombreFuente[]' v-model="det[17]">
 										<input type='hidden' name='medioPago[]' v-model="det[6]">
 										<input type='hidden' name='cpc[]' v-model="det[7]">
 										<input type='hidden' name='presuIni[]' v-model="det[8]">
 										<input type='hidden' name='adicion[]' v-model="det[9]">
 										<input type='hidden' name='reduccion[]' v-model="det[10]">
 										<input type='hidden' name='definitivo[]' v-model="det[11]">
-										<input type='hidden' name='superavit[]' v-model="det[12]">
-										<input type='hidden' name='reservas[]' v-model="det[13]">
-										<input type='hidden' name='recaudoConsulta[]' v-model="det[14]">
-										<input type='hidden' name='totalRecaudos[]' v-model="det[15]">
-										<input type='hidden' name='saldoRecaudar[]' v-model="det[16]">
-										<input type='hidden' name='enEjecucion[]' v-model="det[17]">
+										<input type='hidden' name='reservas[]' v-model="det[12]">
+										<input type='hidden' name='recaudoConsulta[]' v-model="det[13]">
+										<input type='hidden' name='totalRecaudos[]' v-model="det[14]">
+										<input type='hidden' name='saldoRecaudar[]' v-model="det[15]">
+										<input type='hidden' name='enEjecucion[]' v-model="det[16]">
 
                                     </tr>
                                 </tbody>
