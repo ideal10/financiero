@@ -224,7 +224,7 @@
                         $rowFuente = mysqli_fetch_row($respFuente);
 
 
-						$sqlrSinReciboPresu = "SELECT idrecibo, SUM(valor), cuenta, fuente, productoservicio, medio_pago, seccion_presupuestal, vigencia_gasto FROM pptosinrecibocajappto WHERE idrecibo = $row[0] GROUP BY idrecibo, seccion_presupuestal ORDER BY idrecibo, seccion_presupuestal DESC"; 
+						$sqlrSinReciboPresu = "SELECT idrecibo, SUM(valor), cuenta, fuente, productoservicio, medio_pago, seccion_presupuestal, vigencia_gasto FROM pptosinrecibocajappto WHERE idrecibo = $row[0] AND seccion_presupuestal = '$rowSeccion[0]' GROUP BY idrecibo, seccion_presupuestal ORDER BY idrecibo, seccion_presupuestal DESC"; 
 						/* $sql="select C.idrecibo,sum(C.valor),C.cuenta from pptoingtranppto C  where C.idrecibo=$row[0] AND cuenta!=''"; */
 						//echo $sql."<br>";
 						$respSinReciboPresu=mysqli_query($linkbd, $sqlrSinReciboPresu);
