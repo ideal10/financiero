@@ -1615,7 +1615,7 @@
 									$numeronormaxyz[] = $rowxt[2];
 									$fechanormaxyz[] = date('d-m-Y',strtotime($rowxt[3])); 
 									$detsectorialxyz[] = $rowxt[4];
-									$fuentesxyz[] = $rowxt[10];
+									$fuentesxyz[] = $rowxt[6];
 									$porcentajexyz1[] = $rowver[12] * ($rowxt[5]/100);
 									$porcentajexyz2[] = $rowver[13] * ($rowxt[5]/100);
 									$porcentajexyz3[] = $rowver[14] * ($rowxt[5]/100);
@@ -1710,9 +1710,9 @@
 											<td>".$numeronormaxyz[$yz]."</td>
 											<td>".$fechanormaxyz[$yz]."</td>
 											<td style='text-align:right;'>$".number_format($rowver[8],0,',','.')."</td>
-											<td>$rowver[17]</td>
+											<td>$fuentesxyz[$yz]</td>
 											<td title='".nombre_tercero_chip($rowver[10])."'>$rowver[10]</td>
-											<td>$fuentesxyz[$xy]</td>
+											<td>$rowver[11]</td>
 											<td style='text-align:right;'>$".number_format($porcentajexyz1[$yz],0,',','.')."</td>
 											<td style='text-align:right;'>$".number_format($porcentajexyz2[$yz],0,',','.')."</td>
 											<td style='text-align:right;'>$".number_format($porcentajexyz3[$yz],0,',','.')."</td>
