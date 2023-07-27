@@ -91,37 +91,10 @@ var app = new Vue({
                         var clasificacion = this.ingresos[i][3];
                         var clasificador = '';
                         var valorIngreso = this.ingresos[i][4];
+                        var secPresu = this.ingresos[i][5];
+                        var medioPago = this.ingresos[i][6];
 
-                        /* switch(this.ingresos[i][3])
-                        {
-                            case '0':
-                                clasificador = 0;
-                                break;
-                            case '1':
-                                clasificador = this.ingresos[i][6];
-                                break;
-                            case '2':
-                                clasificador = this.ingresos[i][5];
-                                break;
-                            case '3':
-                                clasificador = this.ingresos[i][4];
-                                break;
-                            default: 
-                            clasificador = 0;
-                                break;
-                        }
-
-                        switch (this.ingresos[i][7]) 
-                        {
-                            case 'CSF':
-                                valorIngreso = this.ingresos[i][8];
-                                break;
-                            case 'SSF':
-                                valorIngreso = this.ingresos[i][9];
-                                break;
-                        } */
-
-                        var mostrar = [rubro,fuente,vigenciaGasto,clasificador,valorIngreso,clasificacion];
+                        var mostrar = [rubro,fuente,vigenciaGasto,clasificador,valorIngreso,clasificacion,secPresu,medioPago];
                         this.mostrarIngresos.push(mostrar);
                         this.validacionValores.push(valorIngreso);
                     }
