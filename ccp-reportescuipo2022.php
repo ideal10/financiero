@@ -122,8 +122,8 @@
 					switch (tentidad){
 						case 'EG':	extarchivo = '.txt';break;
 						case 'EO':	extarchivo = 'b.txt';break;
-						case 'RS':	extarchivo = '_AESGPR.txt';break;
-						case 'RG':	break;
+						case 'RS':	extarchivo = '_AESGPRI.txt';break;
+						case 'RG':	extarchivo = 'c.txt';
 					}
 					switch (numinforme){
 						case "1":	nominforme = "A_PROGRAMACION_DE_INGRESOS";break;
@@ -348,8 +348,10 @@
 							$Descriptor2 = fopen($namearch2, "w+");
 							$namearch3 = "archivos/".$informes[$_POST['reporte']]."b.txt";
 							$Descriptor3 = fopen($namearch3, "w+");
-							$namearch4 = "archivos/".$informes[$_POST['reporte']]."_AESGPR.txt";
+							$namearch4 = "archivos/".$informes[$_POST['reporte']]."_AESGPRI.txt";
 							$Descriptor4 = fopen($namearch4, "w+");
+							$namearch5 = "archivos/".$informes[$_POST['reporte']]."c.txt";
+							$Descriptor5 = fopen($namearch5, "w+");
 							
 							$mes2 = substr($_POST['periodo'], 3, 2);
 							$_POST['fecha'] = "01/01/$vigusu";
@@ -364,6 +366,9 @@
 								
 								$mod01 = "<td colspan='6' class='titulos'><p class='neon_titulos'>.: A. PROGRAMACI&Oacute;N DE INGRESOS AESGPR:</p></td>";
 								$mod02 = "<td class='titulos2' style='width:15%;font-size:14px;'>AESGPRIET</td>";
+							}elseif($_POST['tipoentidad'] == 'RG' ){
+								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";A_PROGRAMACION_DE_INGRESOS\r\n");
+
 							}else{
 								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";A_PROGRAMACION_DE_INGRESOS\r\n");
 								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS; PRESUPUESTO INICIAL; PRESUPUESTO DEFINITIVO\r\n");
@@ -373,6 +378,7 @@
 							fputs($Descriptor2, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS\r\n");
 							fputs($Descriptor3, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS\r\n");
 							fputs($Descriptor4, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS_AESGPRI\r\n");
+							fputs($Descriptor5, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS\r\n");
 							echo "
 							<div class='subpantallap' style='height:66.5%; width:99.6%;overflow-x:hidden'>
 								<table class='inicio' align='center'>
@@ -420,7 +426,6 @@
 									$c++;
 									if($_POST['tipoentidad'] == 'RS' ){
 										unset ($consecpre, $valinicialing, $valadiciones, $valreduccion);
-										
 										$sqlinicialing = "SELECT SUM(valor), seccion_presupuestal FROM ccpetinicialing WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND vigencia_gasto <> '2' GROUP BY seccion_presupuestal";
 										$resinicialing = mysqli_query($linkmulti,$sqlinicialing);
 										while($rowinicialing = mysqli_fetch_row($resinicialing)){
@@ -445,7 +450,6 @@
 												$valadiciones[$rowadiciones[1]] = 0;
 											}
 										}
-										
 										$sqlreduciones = "SELECT SUM(valor), seccion_presupuestal FROM ccpet_reducciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> '2' GROUP BY seccion_presupuestal"; 
 										$resreduciones = mysqli_query($linkmulti,$sqlreduciones);
 										while($rowreduciones = mysqli_fetch_row($resreduciones)){
@@ -467,6 +471,8 @@
 											$sqltabla = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, vinicialing, vadicion, vreduccion, aesgpriet) VALUES ('$numid', '$rowcta[0]', '$rowcta[1]', '".$valinicialing[$consecpre[$xx]]."', '".$valadiciones[$consecpre[$xx]]."', '".$valreduccion[$consecpre[$xx]]."','$rowaesgpriet[0]')";
 											mysqli_query($linkbd,$sqltabla);
 										}
+									}elseif($_POST['tipoentidad'] == 'RG' ){
+
 									}else{
 										$numid++;
 										$sqlinicialing = "SELECT SUM(valor) FROM ccpetinicialing WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND vigencia_gasto <> '2'";
@@ -506,6 +512,7 @@
 							$iter2 = "filas02";
 							if($_POST['tipoentidad'] == 'RS' ){
 								$sqlver = "SELECT id, codigocuenta, nombrecuenta, vinicialing, vadicion, vreduccion, aesgpriet FROM ".$_SESSION['tablatemporal']." ORDER BY id ASC";
+							}elseif($_POST['tipoentidad'] == 'RG' ){
 							}else{
 								$sqlver="SELECT id, codigocuenta, nombrecuenta, SUM(vinicialing), SUM(vadicion), SUM(vreduccion) FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta ORDER BY id ASC";
 							}
@@ -517,6 +524,7 @@
 									if($_POST['tipoentidad'] == 'RS' ){
 										fputs($Descriptor1,"D;".$rowver[1].";".$rowver[6].";".$sumaini.";".$sumatotal."\r\n");
 										$mod03 = "<td style='text-align:center;'>$rowver[6]</td>";
+									}elseif($_POST['tipoentidad'] == 'RG' ){
 									}else{
 										fputs($Descriptor1,"D;".$rowver[1].";".$sumaini.";".$sumatotal."\r\n");
 										$mod03 = "";
@@ -570,13 +578,14 @@
 							$Descriptor2 = fopen($namearch2, "w+");
 							$namearch3 = "archivos/".$informes[$_POST['reporte']]."b.txt";
 							$Descriptor3 = fopen($namearch3, "w+");
-							$namearch4 = "archivos/".$informes[$_POST['reporte']]."_AESGPR.txt";
+							$namearch4 = "archivos/".$informes[$_POST['reporte']]."_AESGPRI.txt";
 							$Descriptor4 = fopen($namearch4, "w+");
 							if($_POST['tipoentidad'] == 'RS' ){
-								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";B_EJECUCION_DE_INGRESOS_AESGPR\r\n");
+								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";B_EJECUCION_DE_INGRESOS_AESGPRI\r\n");
 								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;AESGPRIET;TOTAL RECAUDO\r\n");
 								$mod01 = "<td colspan='5' class='titulos'><p class='neon_titulos'>.: B. EJECUCI&Oacute;N DE INGRESOS AESGPR:</p></td>";
 								$mod02 = "<td class='titulos2'>AESGPRIET</td>";
+							}elseif($_POST['tipoentidad'] == 'RG' ){
 							}else{
 								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";B_EJECUCION_DE_INGRESOS\r\n");
 								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;CPC;DETALLE SECTORIAL;FUENTES DE FINANCIACION;TIPO DE NORMA QUE DEFINE LA DESTINACION;NUMERO Y FECHA DE LA NORMA;TERCEROS (CODIGO CHIP);POLITICA PUBLICA;RECAUDO DE VIGENCIA ACTUAL SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ACTUAL CON SITUACIÓN DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR CON SITUACION DE FONDOS;TOTAL RECAUDO\r\n");
@@ -1573,6 +1582,7 @@
 							$c=0;
 							if($_POST['tipoentidad'] == 'RS' ){
 								$sqlver = "SELECT id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, SUM(valordestinacionesp), fuente, tercerochip, politicapublica, SUM(recaudoactualscf), SUM(recaudoactualccf), SUM(recaudoanteriorscf), SUM(recaudoanteriorccf), SUM(totalrecaudo),fuente2, codsectorial, aesgpriet FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, aesgpriet ORDER BY id ASC";
+							}elseif($_POST['tipoentidad'] == 'RG' ){
 							}else{
 								$sqlver = "SELECT id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, SUM(valordestinacionesp), fuente, tercerochip, politicapublica, SUM(recaudoactualscf), SUM(recaudoactualccf), SUM(recaudoanteriorscf), SUM(recaudoanteriorccf), SUM(totalrecaudo),fuente2, codsectorial FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, cpc, fuente2 ORDER BY id ASC";
 							}
@@ -1595,8 +1605,8 @@
 								$caltotal3 = $rowver[14];
 								$caltotal4 = $rowver[15];
 								$caltotal5 = $rowver[16];
-								unset ($aplicadexyz, $tiponormaxyz, $numeronormaxyz, $fechanormaxyz, $detsectorialxyz, $porcentajexyz1,$porcentajexyz2, $porcentajexyz3, $porcentajexyz4, $porcentajexyz5);
-								$sqlxy = "SELECT aplicade, tiponorma, numeronorma, fechanorma, detalle_sectorial, porcentaje FROM ccpecuentastiponormas WHERE cuenta = '$rowver[1]'";
+								unset ($aplicadexyz, $tiponormaxyz, $numeronormaxyz, $fechanormaxyz, $detsectorialxyz, $porcentajexyz1,$porcentajexyz2, $porcentajexyz3, $porcentajexyz4, $porcentajexyz5, $fuentesxyz);
+								$sqlxy = "SELECT aplicade, tiponorma, numeronorma, fechanorma, detalle_sectorial, porcentaje, fuentes FROM ccpecuentastiponormas WHERE cuenta = '$rowver[1]'";
 								$resxy = mysqli_query($linkbd,$sqlxy);
 								$contnormas = mysqli_num_rows($resxy);
 								while ($rowxt = mysqli_fetch_row($resxy)){
@@ -1605,6 +1615,7 @@
 									$numeronormaxyz[] = $rowxt[2];
 									$fechanormaxyz[] = date('d-m-Y',strtotime($rowxt[3])); 
 									$detsectorialxyz[] = $rowxt[4];
+									$fuentesxyz[] = $rowxt[10];
 									$porcentajexyz1[] = $rowver[12] * ($rowxt[5]/100);
 									$porcentajexyz2[] = $rowver[13] * ($rowxt[5]/100);
 									$porcentajexyz3[] = $rowver[14] * ($rowxt[5]/100);
@@ -1639,6 +1650,7 @@
 										<td>$rowver[19]</td>
 										<td style='text-align:right;' title='$".number_format($rowver[16],0,',','.')."'>$".number_format($caltotal5,0,',','.')."</td>
 									</tr>";
+								}elseif($_POST['tipoentidad'] == 'RG' ){
 								}else{
 									echo "
 									<tr class=$iter >
@@ -1680,6 +1692,7 @@
 											<td>$rowver[19]</td>
 											<td style='text-align:right;'>$".number_format($porcentajexyz5[$yz],0,',','.')."</td>
 										</tr>";
+									}elseif($_POST['tipoentidad'] == 'RG' ){
 									}else{
 										echo "
 										<tr class=$iter >
@@ -1699,7 +1712,7 @@
 											<td style='text-align:right;'>$".number_format($rowver[8],0,',','.')."</td>
 											<td>$rowver[17]</td>
 											<td title='".nombre_tercero_chip($rowver[10])."'>$rowver[10]</td>
-											<td>$rowver[11]</td>
+											<td>$fuentesxyz[$xy]</td>
 											<td style='text-align:right;'>$".number_format($porcentajexyz1[$yz],0,',','.')."</td>
 											<td style='text-align:right;'>$".number_format($porcentajexyz2[$yz],0,',','.')."</td>
 											<td style='text-align:right;'>$".number_format($porcentajexyz3[$yz],0,',','.')."</td>
@@ -1739,6 +1752,7 @@
 								else {$valorpolitica=$rowver[11];}
 								if($_POST['tipoentidad'] == 'RS' ){
 									fputs($Descriptor1, "D;".$rowver[1].";".$rowver[19].";".$caltotal5."\r\n");
+								}elseif($_POST['tipoentidad'] == 'RG' ){
 								}else{
 									fputs($Descriptor1, "D;".$rowver[1].";".$valorcpc.";".$rowver[18] .";".$valorfuente.";".$valortercerochip.";".$valorpolitica.";".$fechainforme.";".$tiponorma.";".$caltotal1.";".$caltotal2.";".$caltotal3.";".$caltotal4.";".$caltotal5."\r\n");
 								}
@@ -1748,11 +1762,11 @@
 								fputs($Descriptor4, "D\t".$rowver[1]."\t".$rowver[19]."\t".$caltotal5."\r\n");
 								for ($yz = 0; $yz < $contnormas; $yz++){
 									
-									fputs($Descriptor1, "D;".$rowver[1].";".$valorcpc.";".$detsectorialxyz[$yz].";".$valorfuente.";".$valortercerochip.";".$valorpolitica.";".$fechanormaxyz[$yz].";".$tiponormaxyz[$yz].";".$porcentajexyz1[$yz].";".$porcentajexyz2[$yz].";".$porcentajexyz3[$yz].";".$porcentajexyz4[$yz].";".$porcentajexyz5[$yz]."\r\n");
+									fputs($Descriptor1, "D;".$rowver[1].";".$valorcpc.";".$detsectorialxyz[$yz].";".$fuentesxyz[$yz].";".$valortercerochip.";".$valorpolitica.";".$fechanormaxyz[$yz].";".$tiponormaxyz[$yz].";".$porcentajexyz1[$yz].";".$porcentajexyz2[$yz].";".$porcentajexyz3[$yz].";".$porcentajexyz4[$yz].";".$porcentajexyz5[$yz]."\r\n");
 									
-									fputs($Descriptor2, "D\t".$rowver[1]."\t".$valorcpc."\t".$detsectorialxyz[$yz]."\t".$valorfuente."\t".$valortercerochip."\t".$valorpolitica."\t".$fechanormaxyz[$yz]."\t".$tiponormaxyz[$yz]."\t".$porcentajexyz1[$yz]."\t".$porcentajexyz2[$yz]."\t".$porcentajexyz3[$yz]."\t".$porcentajexyz4[$yz]."\t".$porcentajexyz5[$yz]."\r\n");
+									fputs($Descriptor2, "D\t".$rowver[1]."\t".$valorcpc."\t".$detsectorialxyz[$yz]."\t".$fuentesxyz[$yz]."\t".$valortercerochip."\t".$valorpolitica."\t".$fechanormaxyz[$yz]."\t".$tiponormaxyz[$yz]."\t".$porcentajexyz1[$yz]."\t".$porcentajexyz2[$yz]."\t".$porcentajexyz3[$yz]."\t".$porcentajexyz4[$yz]."\t".$porcentajexyz5[$yz]."\r\n");
 									
-									fputs($Descriptor3, "D\t".$rowver[1]."\t".$valorcpc."\t".$valorfuente."\t".$valortercerochip."\t".$valorpolitica."\t".$porcentajexyz1[$yz]."\t".$porcentajexyz2[$yz]."\t".$porcentajexyz3[$yz]."\t".$porcentajexyz4[$yz]."\t".$porcentajexyz5[$yz]."\r\n");
+									fputs($Descriptor3, "D\t".$rowver[1]."\t".$valorcpc."\t".$fuentesxyz[$yz]."\t".$valortercerochip."\t".$valorpolitica."\t".$porcentajexyz1[$yz]."\t".$porcentajexyz2[$yz]."\t".$porcentajexyz3[$yz]."\t".$porcentajexyz4[$yz]."\t".$porcentajexyz5[$yz]."\r\n");
 
 									fputs($Descriptor4, "D\t".$rowver[1]."\t".$rowver[19]."\t".$porcentajexyz5[$yz]."\r\n");
 								}
@@ -1778,7 +1792,7 @@
 							$Descriptor2 = fopen($namearch2, "w+");
 							$namearch3 = "archivos/".$informes[$_POST['reporte']]."b.txt";
 							$Descriptor3 = fopen($namearch3, "w+");
-							$namearch4 = "archivos/".$informes[$_POST['reporte']]."_AESGPR.txt";
+							$namearch4 = "archivos/".$informes[$_POST['reporte']]."_AESGPRI.txt";
 							$Descriptor4 = fopen($namearch4, "w+");
 							if($_POST['tipoentidad'] == 'RS' ){
 								echo "
@@ -1805,8 +1819,9 @@
 											<td class='titulos2'>APROPIACI&Oacute;N INICIAL</td>
 											<td class='titulos2'>APROPIACI&Oacute;N DEFINITIVA</td>
 										</tr>";
-								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";C_PROGRAMACION_DE_GASTOS_AESGPR\r\n");
+								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";C_PROGRAMACION_DE_GASTOS_AESGPRI\r\n");
 								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;AESGPRIET;VIGENCIA DEL GASTO;PROGRAMATICO;APROPIACION INICIAL;APROPIACION DEFINITIVA\r\n");
+							}elseif($_POST['tipoentidad'] == 'RG' ){
 							}else{
 								echo "
 								<div class='subpantallap' style='height:66.5%; width:99.6%;'>
@@ -1881,6 +1896,7 @@
 											else {$uniejecuaux = $rowredglobal[0];}
 											if($_POST['tipoentidad'] == 'RS' ){
 												$secpresupuestal[] = $uniejecuaux;
+											}elseif($_POST['tipoentidad'] == 'RG' ){
 											}else{
 												$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 												$resunieje = mysqli_query($linkmulti,$sqlunieje);
@@ -1909,6 +1925,7 @@
 											else {$uniejecuaux = $rowredglobal[0];}
 											if($_POST['tipoentidad'] == 'RS' ){
 												$secpresupuestal[] = $uniejecuaux;
+											}elseif($_POST['tipoentidad'] == 'RG' ){
 											}else{
 												$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 												$resunieje = mysqli_query($linkmulti,$sqlunieje);
@@ -1937,6 +1954,7 @@
 											else {$uniejecuaux = $rowredglobal[0];}
 											if($_POST['tipoentidad'] == 'RS' ){
 												$secpresupuestal[] = $uniejecuaux;
+											}elseif($_POST['tipoentidad'] == 'RG' ){
 											}else{
 												$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 												$resunieje = mysqli_query($linkmulti,$sqlunieje);
@@ -1964,6 +1982,7 @@
 											else {$uniejecuaux = $rowredglobal[0];}
 											if($_POST['tipoentidad'] == 'RS' ){
 												$secpresupuestal[] = $uniejecuaux;
+											}elseif($_POST['tipoentidad'] == 'RG' ){
 											}else{
 												$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 												$resunieje = mysqli_query($linkmulti,$sqlunieje);
@@ -1991,6 +2010,7 @@
 											else {$uniejecuaux = $rowredglobal[0];}
 											if($_POST['tipoentidad'] == 'RS' ){
 												$secpresupuestal[] = $uniejecuaux;
+											}elseif($_POST['tipoentidad'] == 'RG' ){
 											}else{
 												$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 												$resunieje = mysqli_query($linkmulti,$sqlunieje);
@@ -2034,6 +2054,7 @@
 										if($_POST['tipoentidad'] == 'RS' ){
 											$secpresupuestal[] = $rowProyectos[6];
 											$codm1 = substr($rowProyectos[2],0,6);
+										}elseif($_POST['tipoentidad'] == 'RG' ){
 										}else{
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti,$sqlunieje);
@@ -2064,6 +2085,7 @@
 										if($_POST['tipoentidad'] == 'RS' ){
 											$secpresupuestal[] = $rowAdicion [5];
 											$codm1 = substr($rowAdicion[3],0,6);
+										}elseif($_POST['tipoentidad'] == 'RG' ){
 										}else{
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti,$sqlunieje);
@@ -2096,6 +2118,7 @@
 										if($_POST['tipoentidad'] == 'RS' ){
 											$secpresupuestal[] = $rowAdicion[5];
 											$codm1 = substr($rowAdicion[3],0,6);
+										}elseif($_POST['tipoentidad'] == 'RG' ){
 										}else{
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti,$sqlunieje);
@@ -2128,6 +2151,7 @@
 										if($_POST['tipoentidad'] == 'RS' ){
 											$secpresupuestal[] = $rowCredito[3];	
 											$codm1 = substr($rowCredito[5],0,6);
+										}elseif($_POST['tipoentidad'] == 'RG' ){
 										}else{
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti,$sqlunieje);
@@ -2160,6 +2184,7 @@
 										if($_POST['tipoentidad'] == 'RS' ){
 											$secpresupuestal[] = $rowCredito[3];
 											$codm1 = substr($rowCredito[5],0,6);
+										}elseif($_POST['tipoentidad'] == 'RG' ){
 										}else{
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti,$sqlunieje);
@@ -2200,6 +2225,7 @@
 									$resaesgpriet = mysqli_query($linkmulti,$sqlaesgpriet);
 									$rowaesgpriet = mysqli_fetch_row($resaesgpriet);
 									$secpresupuestalfinal = $rowaesgpriet[0];
+								}elseif($_POST['tipoentidad'] == 'RG' ){
 								}else{
 									$secpresupuestalfinal = $secpresupuestal[$xx];
 								}
@@ -2218,6 +2244,7 @@
 							$c=0;
 							if($_POST['tipoentidad'] == 'RS' ){
 								$sqlver="SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, SUM(apropiacionini), SUM(apropiaciondef) FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, seccpresupuestal, programatico, vigenciagastos ORDER BY seccpresupuestal, vigenciagastos, seccpresupuestal ASC";
+							}elseif($_POST['tipoentidad'] == 'RG' ){
 							}else{
 								$sqlver="SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, SUM(apropiacionini), SUM(apropiaciondef) FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, seccpresupuestal, programatico,bpin, vigenciagastos ORDER BY seccpresupuestal,vigenciagastos,id ASC";
 							}
@@ -2252,6 +2279,7 @@
 										progres='".round($porcentaje)."';callprogress(progres);
 										document.getElementById('totalcuentas').innerHTML='Visualizar Información $c / $totalcli';
 									</script>";
+								}elseif($_POST['tipoentidad'] == 'RG' ){
 								}else{
 									echo "
 									<tr class=$iter>
@@ -2290,6 +2318,7 @@
 								else{
 									if($_POST['tipoentidad'] == 'RS' ){
 										fputs($Descriptor1,"D;".$rowver[1].";".$rowver[3].";".$rowver[4].";".$rowver[6].";".$rowver[7].";".$rowver[8].";".$rowver[9]."\r\n");
+									}elseif($_POST['tipoentidad'] == 'RG' ){
 									}else{
 										fputs($Descriptor1,"D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$rowver[6].";".$rowver[7].";".$rowver[8].";".$rowver[9]."\r\n");
 									}
@@ -2319,7 +2348,7 @@
 							$Descriptor2 = fopen($namearch2, "w+");
 							$namearch3 = "archivos/".$informes[$_POST['reporte']]."B.txt";
 							$Descriptor3 = fopen($namearch3, "w+");
-							$namearch4 = "archivos/".$informes[$_POST['reporte']]."_AESGPR.txt";
+							$namearch4 = "archivos/".$informes[$_POST['reporte']]."_AESGPRI.txt";
 							$Descriptor4 = fopen($namearch4, "w+");
 							if($_POST['tipoentidad'] == 'RS' ){
 								echo "
@@ -2358,6 +2387,7 @@
 											<td class='titulos2'>OBLIGACIONES</td>
 											<td class='titulos2'>PAGOS</td>
 										</tr>";
+							}elseif($_POST['tipoentidad'] == 'RG' ){
 							}else{
 								echo "
 								<div class='subpantallap' style='height:66.5%; width:99.6%;'>
@@ -2470,6 +2500,7 @@
 												$resaesgpriet = mysqli_query($linkmulti,$sqlaesgpriet);
 												$rowaesgpriet = mysqli_fetch_row($resaesgpriet);
 												$secpresupuestal = $rowaesgpriet[0];
+											}elseif($_POST['tipoentidad'] == 'RG' ){
 											}else{
 												$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 												$resunieje = mysqli_query($linkmulti,$sqlunieje);
@@ -2491,6 +2522,7 @@
 												if($_POST['tipoentidad'] == 'RS' ){
 													$programatico2 = substr($rowrp[7],0,8);
 													$auxprogramatico = substr($rowrp[7],0,8);
+												}elseif($_POST['tipoentidad'] == 'RG' ){
 												}else{
 													$programatico2 = substr($rowrp[7],0,7);
 													$auxprogramatico = substr($rowrp[7],0,7);
@@ -2614,6 +2646,7 @@
 												$resaesgpriet = mysqli_query($linkmulti,$sqlaesgpriet);
 												$rowaesgpriet = mysqli_fetch_row($resaesgpriet);
 												$secpresupuestal = $rowaesgpriet[0];
+											}elseif($_POST['tipoentidad'] == 'RG' ){
 											}else{
 												$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 												$resunieje = mysqli_query($linkmulti,$sqlunieje);
@@ -2635,6 +2668,7 @@
 												if($_POST['tipoentidad'] == 'RS' ){
 													$programatico2 = substr($rowcxp[1],0,8);
 													$auxprogramatico = substr($rowcxp[1],0,9);
+												}elseif($_POST['tipoentidad'] == 'RG' ){
 												}else{
 													$programatico2 = substr($rowcxp[1],0,7);
 													$auxprogramatico = substr($rowcxp[1],0,7);
@@ -2761,6 +2795,7 @@
 												$resaesgpriet = mysqli_query($linkmulti,$sqlaesgpriet);
 												$rowaesgpriet = mysqli_fetch_row($resaesgpriet);
 												$secpresupuestal = $rowaesgpriet[0];
+											}elseif($_POST['tipoentidad'] == 'RG' ){
 											}else{
 												$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 												$resunieje = mysqli_query($linkmulti,$sqlunieje);
@@ -2772,6 +2807,7 @@
 												if($_POST['tipoentidad'] == 'RS' ){
 													$programatico2 = substr($rowcxpnom[1],0,8);
 													$auxprogramatico = substr($rowcxpnom[1],0,8);
+												}elseif($_POST['tipoentidad'] == 'RG' ){
 												}else{
 													$programatico2 = substr($rowcxpnom[1],0,7);
 													$auxprogramatico = substr($rowcxpnom[1],0,7);
@@ -2864,6 +2900,7 @@
 												$resaesgpriet = mysqli_query($linkmulti,$sqlaesgpriet);
 												$rowaesgpriet = mysqli_fetch_row($resaesgpriet);
 												$secpresupuestal = $rowaesgpriet[0];
+											}elseif($_POST['tipoentidad'] == 'RG' ){
 											}else{
 												$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 												$resunieje = mysqli_query($linkmulti,$sqlunieje);
@@ -2884,6 +2921,7 @@
 												if($_POST['tipoentidad'] == 'RS' ){
 													$programatico2 = substr($rowegreso[2],0,8);
 													$auxprogramatico = substr($rowegreso[2],0,8);
+												}elseif($_POST['tipoentidad'] == 'RG' ){
 												}else{
 													$programatico2 = substr($rowegreso[2],0,7);
 													$auxprogramatico = substr($rowegreso[2],0,7);
@@ -2990,6 +3028,7 @@
 												$resaesgpriet = mysqli_query($linkmulti,$sqlaesgpriet);
 												$rowaesgpriet = mysqli_fetch_row($resaesgpriet);
 												$secpresupuestal = $rowaesgpriet[0];
+											}elseif($_POST['tipoentidad'] == 'RG' ){
 											}else{
 												$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 												$resunieje = mysqli_query($linkmulti,$sqlunieje);
@@ -3001,6 +3040,7 @@
 												if($_POST['tipoentidad'] == 'RS' ){
 													$programatico2 = substr($rowegresonom[2],0,8);
 													$auxprogramatico = substr($rowegresonom[2],0,8);
+												}elseif($_POST['tipoentidad'] == 'RG' ){
 												}else{
 													$programatico2 = substr($rowegresonom[2],0,7);
 													$auxprogramatico = substr($rowegresonom[2],0,7);
@@ -3091,6 +3131,7 @@
 								FROM ".$_SESSION['tablatemporal']." 
 								GROUP BY codigocuenta, seccpresupuestal, programatico2, cpc2, vigenciagastos
 								ORDER BY seccpresupuestal, vigenciagastos, id ASC";
+							}elseif($_POST['tipoentidad'] == 'RG' ){
 							}else{
 								$sqlver="
 								SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2, numrp, codsectorial
@@ -3132,6 +3173,7 @@
 										progres='".round($porcentaje)."';callprogress(progres);
 										document.getElementById('totalcuentas').innerHTML='Visualizar Información $c / $totalcli';
 									</script>";
+								}elseif($_POST['tipoentidad'] == 'RG' ){
 								}else{
 									echo "
 									<tr class=$iter $colorlinea>
