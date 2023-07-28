@@ -238,21 +238,21 @@
 				{
 					$check1="checked";
 					$fec=date("d/m/Y");
-					$sqlr="select * from almginventario where tipomov='1' and tiporeg='06' ORDER BY consec DESC";
+					$sqlr="select * from almginventario where tipomov='1' and tiporeg='01' ORDER BY consec DESC";
 					$res=mysqli_query($linkbd, $sqlr);
 					$r=mysqli_fetch_row($res);
 					$_POST['maximo']=$r[0];
 		
 					if ($_POST['codrec']!="" || $_GET['consecutivo']!=""){
 						if($_POST['codrec']!=""){
-							$sqlr="select * from almginventario WHERE  tipomov='1' and tiporeg='06' and consec='$_POST[codrec]'";
+							$sqlr="select * from almginventario WHERE  tipomov='1' and tiporeg='01' and consec='$_POST[codrec]'";
 						}
 						else{
-							$sqlr="select * from almginventario WHERE  tipomov='1' and tiporeg='06' and consec='$_GET[consecutivo]'";
+							$sqlr="select * from almginventario WHERE  tipomov='1' and tiporeg='01' and consec='$_GET[consecutivo]'";
 						}
 					}
 					else{
-						$sqlr="select * from almginventario where tipomov='1' and tiporeg='06' ORDER BY consec DESC";
+						$sqlr="select * from almginventario where tipomov='1' and tiporeg='01' ORDER BY consec DESC";
 					}
 					$res=mysqli_query($linkbd, $sqlr);
 					$r=mysqli_fetch_row($res);
@@ -262,7 +262,7 @@
 					$fec=date("d/m/Y");		
 				}
 	
-				$sqlr="select * from almginventario where  tipomov='1' and tiporeg='06' and consec='".$_POST['idcomp']."'";
+				$sqlr="select * from almginventario where  tipomov='1' and tiporeg='01' and consec='".$_POST['idcomp']."'";
 				$res=mysqli_query($linkbd, $sqlr);
 				$consec=0;
 				while($r=mysqli_fetch_row($res)){
@@ -278,7 +278,7 @@
 				$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];
 				$_POST['fecha']=$fechaf;
 				$_POST['vigencia']=$fecha[1];
-				$sqlr="select *from almginventario where tipomov='1' and tiporeg='06' and almginventario.consec='$_POST[idcomp]' ";
+				$sqlr="select *from almginventario where tipomov='1' and tiporeg='01' and almginventario.consec='$_POST[idcomp]' ";
 				$_POST['encontro']="";
 				$res=mysqli_query($linkbd, $sqlr);
 				while ($row =mysqli_fetch_row($res))
@@ -293,7 +293,7 @@
 					$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];
 					$_POST['fecha']=$fechaf;
 					$_POST['vigencia']=$fecha[1];
-					$_POST['valor']=0;		 	
+					$_POST['valor']=$row[5];		 	
 					$_POST['encontro']=1;
 					$_POST['numerocomp']=$row[8];
 					if($row[7]=='S')
@@ -317,7 +317,7 @@
 					<input type="hidden" name="cc" id="cc" value="<?php echo $_POST['cc'] ?>">
 					<table class="inicio" align="center" >
 						<tr>
-							<td class="titulos" colspan="10">Interfaz Otras entradas por compra</td>
+							<td class="titulos" colspan="10">Reflejar entrada por compra</td>
 							<td style="width:7%" class="cerrar" ><a href="teso-principal.php">Cerrar</a></td>
 						</tr>
 						<tr>
@@ -385,37 +385,60 @@
 					</table>
 					<div class="subpantalla">
 						<?php
-						$sqlr="select *from almginventario_det where tipomov='1' and tiporeg='06' and almginventario_det.codigo=$_POST[idcomp] ";
+
+						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+						$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
+
+
+						$sqlr="select * from almginventario_det where tipomov='1' and tiporeg='01' and almginventario_det.codigo=$_POST[idcomp] ";
 						$_POST['codunspc']= array(); 		 
 						$_POST['codart']= array(); 
 						$_POST['codartnom']= array();		 
+						$_POST['credito']= array();		
 						$_POST['cantidad']= array();
+						$_POST['bodega']= array();
+						$_POST['cc']= array();
 						$_POST['um']= array();
 						$_POST['valunitario']= array();
 						$_POST['valtotal']= array(); 	 
+						$_POST['debito']= array(); 	 
 						$res=mysqli_query($linkbd, $sqlr);
 						while ($row =mysqli_fetch_row($res))
 						{
 							$_POST['codunspc'][]=$row[2];
 							$_POST['codart'][]=$row[3];
-							$_POST['codartnom'][]=buscararticulos($row[3]);			 		
+							$_POST['codartnom'][]=buscararticulos($row[3]);			 
+							$_POST['credito'][] = $row[13];		
 							$_POST['cantidad'][]=$row[5];
+							$_POST['bodega'][] = $row[12];
+							$_POST['cc'][] = $row[14];
 							$_POST['um'][]=$row[9];
 							$_POST['valunitario'][]=$row[7];
 							$_POST['valtotal'][]=$row[8];
 							$_POST['ccd'][]=$row[14];
 							$_POST['agcuen'][]=$row[15];
+
+							$grupo = substr($row[3], 0, 4);
+
+							$sqlConcepto = "SELECT T2.cuenta FROM almgrupoinv T1, conceptoscontables_det T2 WHERE  T1.codigo='$grupo' AND T1.concepent=T2.codigo AND T2.cc = '$row[14]' AND T2.modulo='5' AND T2.debito='S' AND T2.estado='S' AND T2.fechainicial=(SELECT MAX(T3.fechainicial) FROM conceptoscontables_det T3 WHERE  T3.codigo=T2.codigo AND T3.cc = '$row[14]' AND T3.modulo='5' AND T3.debito='S' AND T3.estado='S' AND T3.fechainicial<='$fechaf')";
+							$rowConcepto = mysqli_fetch_row(mysqli_query($linkbd, $sqlConcepto));
+
+							$_POST['debito'][] = $rowConcepto[0];
 						}
 						?>
 						<table class="inicio">
 							<tr>
-								<td colspan="7" class="titulos">Detalle Gestion Inventario Entrada</td>
+								<td colspan="20" class="titulos">Detalle Gestion Inventario Entrada</td>
 							</tr>                  
 							<tr>
 								<td class="titulos2">Codigo UNSPSC</td>
 								<td class="titulos2">Codigo Articulo</td>
 								<td class="titulos2">Nombre Articulo</td>
+								<td class="titulos2">Cuenta Debito</td>
+								<td class="titulos2">Cuenta Credito</td>
 								<td class="titulos2">Cantidad</td>
+								<td class="titulos2">Bodega</td>
+								<td class="titulos2">CC</td>
 								<td class="titulos2">U.M</td>
 								<td class="titulos2">Valor Unitario</td>
 								<td class="titulos2">Valor Total</td>
@@ -432,11 +455,23 @@
 									<td style='width:10%'>
 										<input name='codart[]' value='".$_POST['codart'][$x]."' type='hidden'>".$_POST['codart'][$x]."
 									</td>
-									<td style='width:70%'>
+									<td style='width:40%'>
 										<input name='codartnom[]' value='".$_POST['codartnom'][$x]."' type='hidden'>".$_POST['codartnom'][$x]."
 									</td>
 									<td style='width:10%'>
+										<input name='debito[]' value='".$_POST['debito'][$x]."' type='hidden'>".$_POST['debito'][$x]."
+									</td>
+									<td style='width:10%'>
+										<input name='credito[]' value='".$_POST['credito'][$x]."' type='hidden'>".$_POST['credito'][$x]."
+									</td>
+									<td style='width:10%'>
 										<input name='cantidad[]' value='".$_POST['cantidad'][$x]."' type='hidden'>".$_POST['cantidad'][$x]."
+									</td>
+									<td style='width:5%'>
+										<input name='bodega[]' value='".$_POST['bodega'][$x]."' type='hidden'>".$_POST['bodega'][$x]."
+									</td>
+									<td style='width:5%'>
+										<input name='cc[]' value='".$_POST['cc'][$x]."' type='hidden'>".$_POST['cc'][$x]."
 									</td>
 									<td style='width:10%'>
 										<input name='um[]' value='".$_POST['um'][$x]."' type='hidden'>".$_POST['um'][$x]."
@@ -464,6 +499,10 @@
 									<td></td>
 									<td></td>
 									<td></td>
+									<td></td>
+									<td></td>
+									<td></td>
+									<td></td>
 									<td>Total</td>
 									<td align='right'>
 										<input name='totalcf' type='hidden' value='$_POST[totalcf]' readonly>
@@ -473,7 +512,7 @@
 								</tr>
 								<tr class='titulos2'>
 									<td>Son:</td>
-									<td colspan='7'>
+									<td colspan='10'>
 										<input name='letras' type='hidden' value='$_POST[letras]'>".strtoupper($_POST['letras'])."
 									</td>
 								</tr>";
@@ -523,45 +562,46 @@
 							}
 							else
 							{
-								$sqlr="delete from comprobante_det where id_comp='54 $_POST[idcomp]'";
+								$sqlr="DELETE FROM comprobante_det WHERE id_comp='50 $_POST[idcomp]'";
 								mysqli_query($linkbd, $sqlr);
-								//echo $_POST[causacion];
-								//$sqlr="update comprobante_det set tercero='$_POST[tercero]' where id_comp='11 $_POST[idcomp]'";
-								$sqlr="update comprobante_cab set estado=1 where tipo_comp=54 and numerotipo=$_POST[idcomp]";
+								
+								$sqlr="DELETE FROM comprobante_cab WHERE tipo_comp = 50 AND numerotipo = '$_POST[idcomp]'";
 								mysqli_query($linkbd, $sqlr);			
             
-								//***cabecera comprobante
-								//echo "<input type='hidden' name='ncomp' value='$idcomp'>";
-								//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-								//**** busqueda concepto contable*****
+								$sqlTercero = "SELECT nit FROM configbasica LIMIT 1";
+								$rowTercero = mysqli_fetch_row(mysqli_query($linkbd, $sqlTercero));
+								$tercero = $rowTercero[0];
+
+								$tipoComprobante = '50';
+								preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+								$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
+								$vigencia = $fecha[3];
+								
+								/* Creacion de cabecera comprobante */
+								$sqlCabecera="INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) VALUES ('$_POST[idcomp]','$tipoComprobante','$fechaf','$_POST[concepto]','0','".round($_POST['totalalm'])."','".round($_POST['totalalm'])."','0','1')";
+								mysqli_query($linkbd, $sqlCabecera);
+								
+								/* Creación del detalle de comprobante */
 								for($x = 0; $x<count($_POST['codart']); $x++)
 								{
-									if($_POST['ccd'][$x]=='')
-									{
-										$_POST['ccd'][$x]='01';
-									}
-									if($_POST['agcuen'][$x]=='')
-									{
-										$_POST['agcuen'][$x]=39;
-									}
+									$cuentaDebito = $_POST['debito'][$x];
+									$cuentaCredito = $_POST['credito'][$x];
+									$cc = $_POST['cc'][$x];
+									$valor = $_POST['valtotal'][$x];
+									$codigoArticulo = $_POST['codart'][$x];
+									$cantidad = $_POST['cantidad'][$x];
+									$bodega = $_POST['bodega'][$x];
 
-									//COMPROBANTE DEBITO
-									$ginv = substr($_POST['codart'][$x], 0, 4);
-									$sql="SELECT T2.fechainicial,T2.cuenta,T2.cc FROM almgrupoinv T1 INNER JOIN conceptoscontables_det T2 ON T2.codigo = T1.concepent WHERE T2.modulo='5' AND T2.tipo='AE' AND T2.cuenta<>'' AND T1.codigo='".$ginv."' AND T2.fechainicial<'".$fechaf."' ORDER BY T2.fechainicial DESC LIMIT 1";
-									$row = view($sql);
-									$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('54 $_POST[idcomp]','".$row[0]['cuenta']."','".$_POST['tercero']."','".$row[0]['cc']."','$_POST[concepto]','".$_POST['valtotal'][$x]."','0',1,'$_POST[anioact]','54','$_POST[idcomp]','".$_POST['codart'][$x]."','".$_POST['cantidad'][$x]."')";
-									view($sql);
-
-									//COMPROBANTE CREDITO
-									$sql="SELECT T1.cuenta,T1.codigo FROM conceptoscontables_det T1 WHERE T1.estado='S' AND T1.modulo='5' AND T1.tipo='AT' AND T1.cc='".$row[0]['cc']."' AND T1.fechainicial=(SELECT MAX(T2.fechainicial) FROM conceptoscontables_det T2 WHERE T2.codigo=T1.codigo AND T2.estado='S' AND T2.modulo='5' AND T2.tipo='AT' AND T2.cc='".$row[0]['cc']."' AND fechainicial<='$fechaf')";
-									$row = view($sql);
-									$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('54 $_POST[idcomp]','".$row[0]['cuenta']."','".$_POST['tercero']."','".$row[0]['cc']."','$_POST[concepto]','0','".$_POST['valtotal'][$x]."',1,'$_POST[anioact]','54','$_POST[idcomp]','".$_POST['codart'][$x]."','".$_POST['cantidad'][$x]."')";
-									view($sql);
-											
+									//Debito
+									$sqlDebito = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo, bodega_ubicacion) VALUE ('$tipoComprobante $_POST[idcomp]', '$cuentaDebito', '$tercero', '$cc', '$_POST[concepto]', $valor, 0, '1', '$vigencia', '$tipoComprobante', '$_POST[idcomp]', '$codigoArticulo', '$cantidad', '$bodega')";
+									mysqli_query($linkbd, $sqlDebito);
 									
+									//Credito
+									$sqlCredito = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo, bodega_ubicacion) VALUE ('$tipoComprobante $_POST[idcomp]', '$cuentaCredito', '$tercero', '$cc', '$_POST[concepto]', 0, $valor, '1', '$vigencia', '$tipoComprobante', '$_POST[idcomp]', '$codigoArticulo', '$cantidad', '$bodega')";
+									mysqli_query($linkbd, $sqlCredito);
 								}
-								$sql="INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) VALUES ('$_POST[idcomp]','54','$fechaf','$_POST[concepto]','0','".round($_POST['totalalm'])."','".round($_POST['totalalm'])."','0','1')";
-								view($sql);
+
+								
 								echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
 								?>
 								<script>
