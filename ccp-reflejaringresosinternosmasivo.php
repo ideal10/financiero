@@ -19,7 +19,7 @@
 		<meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Almacen</title>
+		<title>:: IDEAL 10 - Presupuesto</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -144,30 +144,20 @@
 				
 				if($_POST['oculto']==3){
 					//Variables ocultas para información de tablas
-					unset($_POST['cuenta']);
 					unset($_POST['idrecibo']);
-					unset($_POST['valorTesoreria']);
+					unset($_POST['idrecaudo']);
 					unset($_POST['vigencia']);
-					unset($_POST['fuente']);
-					unset($_POST['productoservicio']);
-					unset($_POST['medio_pago']);
-					unset($_POST['seccion_presupuestal']);
-					unset($_POST['vigencia_gasto']);
+					unset($_POST['valorTesoreria']);
 
 					unset($_POST['valorPresupuesto']);
 					unset($_POST['concepto']);
 					unset($_POST['fecha']);
 					unset($_POST['diferencia']);
 					
-					$_POST['cuenta']= array_values($_POST['cuenta']); 
 					$_POST['idrecibo']= array_values($_POST['idrecibo']); 
-					$_POST['valorTesoreria']= array_values($_POST['valorTesoreria']); 
+					$_POST['idrecaudo']= array_values($_POST['idrecaudo']); 
 					$_POST['vigencia']= array_values($_POST['vigencia']); 
-					$_POST['fuente']= array_values($_POST['fuente']); 		 		 
-					$_POST['productoservicio']= array_values($_POST['productoservicio']);
-					$_POST['medio_pago']= array_values($_POST['medio_pago']); 
-					$_POST['seccion_presupuestal']= array_values($_POST['seccion_presupuestal']); 
-					$_POST['vigencia_gasto']= array_values($_POST['vigencia_gasto']); 
+					$_POST['valorTesoreria']= array_values($_POST['valorTesoreria']); 
 
 					$_POST['valorPresupuesto']= array_values($_POST['valorPresupuesto']); 
 					$_POST['concepto']= array_values($_POST['concepto']); 
@@ -185,7 +175,7 @@
 					}
                     /* $sqlr = "SELECT id_recibos, id_recaudo FROM tesosinreciboscaja WHERE estado != 'N' $queryDate ORDER BY id_recibos DESC"; */
 					//valor recaudo, centro de costo, codigo de ingreso
-                    $sqlr = "SELECT TB1.id_recibos, TB1.id_recaudo, SUM(TB2.valor), TB2.cc, TB2.ingreso, TB1.vigencia, TB1.fecha FROM tesosinreciboscaja AS TB1, tesosinrecaudos_det AS TB2 WHERE TB1.estado != 'N' AND TB1.id_recaudo = TB2.id_recaudo $queryDate GROUP BY TB1.id_recibos, TB2.cc, TB2.ingreso ORDER BY TB1.id_recibos, TB2.cc, TB2.ingreso DESC";
+                    $sqlr = "SELECT TB1.id_recibos, TB1.id_recaudo, TB1.valor, TB1.fecha, TB2.concepto, TB1.vigencia FROM tesosinreciboscaja AS TB1, tesosinrecaudos AS TB2 WHERE TB1.estado != 'N' AND TB1.id_recaudo = TB2.id_recaudo $queryDate GROUP BY TB1.id_recibos ORDER BY TB1.id_recibos DESC";
                     /* $sqlr="select T.id_recaudo, T.valortotal, T.estado,T.idcomp,T.concepto,T.vigencia from tesorecaudotransferencia T where T.estado!='N' $queryDate group by T.id_recaudo"; */
                     //echo $sqlr;
 					$resp=mysqli_query($linkbd, $sqlr);
@@ -199,76 +189,39 @@
                         $respRecaudo = mysqli_query($linkbd, $sqlrRecaudo);
                         $rowRecaudo = mysqli_fetch_row($respRecaudo); */
 
-                        //seccion presupuestal
-                        $sqlrSeccion = "SELECT id_sp FROM centrocostos_seccionpresupuestal WHERE id_cc = '$row[3]'";
-                        $respSeccion = mysqli_query($linkbd, $sqlrSeccion);
-                        $rowSeccion = mysqli_fetch_row($respSeccion);
-
-						//Busqueda para saber si el codigo de ingresos es para tercero, no lleva presupuesto y continua con la siquiente iteracion.
-
-						$sqlrIng = "SELECT terceros FROM tesoingresos WHERE codigo = '$row[4]'";
-						$respIng = mysqli_query($linkbd, $sqlrIng);
-						$rowIng = mysqli_fetch_row($respIng);
-
-						if($rowIng[0] == 1)
-							continue;
-
-                        //cuenta presupuestal, cpc = cuenta clasificadora
-                        $sqlrIngCuentaCpc = "SELECT cuentapres, cuenta_clasificadora FROM tesoingresos_det WHERE codigo = '$row[4]' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$row[4]' AND cuentapres != '')";
-                        $respIngCuentaCpc = mysqli_query($linkbd, $sqlrIngCuentaCpc);
-                        $rowIngCuentaCpc = mysqli_fetch_row($respIngCuentaCpc);
-
-                        //fuente
-                        $sqlrFuente = "SELECT fuente FROM tesoingresos_fuentes WHERE codigo = '$row[4]' AND estado = 'S'";
-                        $respFuente = mysqli_query($linkbd, $sqlrFuente);
-                        $rowFuente = mysqli_fetch_row($respFuente);
+                        
 
 
-						$sqlrSinReciboPresu = "SELECT idrecibo, SUM(valor), cuenta, fuente, productoservicio, medio_pago, seccion_presupuestal, vigencia_gasto FROM pptosinrecibocajappto WHERE idrecibo = $row[0] AND seccion_presupuestal = '$rowSeccion[0]' GROUP BY idrecibo, seccion_presupuestal ORDER BY idrecibo, seccion_presupuestal DESC"; 
+						$sqlrSinReciboPresu = "SELECT idrecibo, SUM(valor) FROM pptosinrecibocajappto WHERE idrecibo = $row[0] GROUP BY idrecibo"; 
 						/* $sql="select C.idrecibo,sum(C.valor),C.cuenta from pptoingtranppto C  where C.idrecibo=$row[0] AND cuenta!=''"; */
 						//echo $sql."<br>";
 						$respSinReciboPresu=mysqli_query($linkbd, $sqlrSinReciboPresu);
 						$rowSinReciboPresu=mysqli_fetch_row($respSinReciboPresu);
 
-						$sqlrConcepto = "SELECT concepto FROM tesosinrecaudos WHERE id_recaudo = '$row[1]'";
-						$respConcepto = mysqli_query($linkbd, $sqlrConcepto);
-						$rowConcepto = mysqli_fetch_row($respConcepto);
 						//echo $rw[1]." $rw[0] <br>";
 						if($rowSinReciboPresu[0] != null){
 							//echo "hola $row[1] - $rw[1]";
 							$dif=$row[2]-$rowSinReciboPresu[1];
 							$difround = round($dif);
-							if ($difround!=0 || $rowSinReciboPresu[2] != $rowIngCuentaCpc[0] || $rowSinReciboPresu[3] != $rowFuente[0] || $rowSinReciboPresu[4] != $rowIngCuentaCpc[1] || $rowSinReciboPresu[5] != 'CSF' || $rowSinReciboPresu[6] != $rowSeccion[0] || $rowSinReciboPresu[7] != 1 )
+							if ($difround!=0 || $rowSinReciboPresu[2])
 							{
-								$_POST['cuenta'][] = $rowIngCuentaCpc[0];
 								$_POST['idrecibo'][] = $row[0];
-								$_POST['valorTesoreria'][] = $row[2];
+								$_POST['idrecaudo'][] = $row[1];
 								$_POST['vigencia'][] = $row[5];
-								$_POST['fuente'][] = $rowFuente[0];
-								$_POST['productoservicio'][] = $rowIngCuentaCpc[1];
-								$_POST['medio_pago'][] = 'CSF';
-								$_POST['seccion_presupuestal'][] = $rowSeccion[0];
-								$_POST['vigencia_gasto'][] = 1;
-
+								$_POST['valorTesoreria'][] = $row[2];
 								$_POST['valorPresupuesto'][] = $rowSinReciboPresu[1];
-								$_POST['concepto'][] = $rowConcepto[0];
-								$_POST['fecha'][] = $row[6];
+								$_POST['concepto'][] = $row[4];
+								$_POST['fecha'][] = $row[3];
 								$_POST['diferencia'][] = $difround;
 							}
 						}else{
-							$_POST['cuenta'][] = $rowIngCuentaCpc[0];
 							$_POST['idrecibo'][] = $row[0];
-							$_POST['valorTesoreria'][] = $row[2];
+							$_POST['idrecaudo'][] = $row[1];
 							$_POST['vigencia'][] = $row[5];
-							$_POST['fuente'][] = $rowFuente[0];
-							$_POST['productoservicio'][] = $rowIngCuentaCpc[1];
-							$_POST['medio_pago'][] = 'CSF';
-							$_POST['seccion_presupuestal'][] = $rowSeccion[0];
-							$_POST['vigencia_gasto'][] = 1;
-
+							$_POST['valorTesoreria'][] = $row[2];
 							$_POST['valorPresupuesto'][] = 0;
-							$_POST['concepto'][] = $rowConcepto[0];
-							$_POST['fecha'][] = $row[6];
+							$_POST['concepto'][] = $row[4];
+							$_POST['fecha'][] = $row[3];
 							$_POST['diferencia'][] = $row[2];
 						}
 					
@@ -284,12 +237,6 @@
 							<td ></td>
 							<td ></td>
 							<td ></td>
-							<td ></td>
-							<td ></td>
-							<td ></td>
-							<td ></td>
-							<td ></td>
-							<td ></td>
 							<td >Tesoreria</td>
 							<td >Presupuesto</td>
 							<td ></td>
@@ -298,28 +245,16 @@
 							<td id='col1'>Id Recibo</td>
 							<td id='col2'>Concepto</td>
 							<td id='col2'>fecha</td>
-							<td id='col2'>Cuenta</td>
-							<td id='col2'>Fuente</td>
-							<td id='col2'>CPC</td>
-							<td id='col2'>Medio pago</td>
-							<td id='col2'>Sec. presupuestal</td>
-							<td id='col2'>Vig. gasto</td>
 							<td id='col3'>Valor Total</td>
 							<td id='col6'>Valor Total</td>
 							<td id='col7'>Diferencia</td>
 						</tr>";
 
 				for($k=0; $k<count($_POST['idrecibo']);$k++){
-					
-					echo "<input type='hidden' name='cuenta[]' value='".$_POST['cuenta'][$k]."'/>";
 					echo "<input type='hidden' name='idrecibo[]' value='".$_POST['idrecibo'][$k]."'/>";
-					echo "<input type='hidden' name='valorTesoreria[]' value='".$_POST['valorTesoreria'][$k]."'/>";
+					echo "<input type='hidden' name='idrecaudo[]' value='".$_POST['idrecaudo'][$k]."'/>";
 					echo "<input type='hidden' name='vigencia[]' value='".$_POST['vigencia'][$k]."'/>";
-					echo "<input type='hidden' name='fuente[]' value='".$_POST['fuente'][$k]."'/>";
-					echo "<input type='hidden' name='productoservicio[]' value='".$_POST['productoservicio'][$k]."'/>";
-					echo "<input type='hidden' name='medio_pago[]' value='".$_POST['medio_pago'][$k]."'/>";
-					echo "<input type='hidden' name='seccion_presupuestal[]' value='".$_POST['seccion_presupuestal'][$k]."'/>";
-					echo "<input type='hidden' name='vigencia_gasto[]' value='".$_POST['vigencia_gasto'][$k]."'/>";
+					echo "<input type='hidden' name='valorTesoreria[]' value='".$_POST['valorTesoreria'][$k]."'/>";
 					echo "<input type='hidden' name='valorPresupuesto[]' value='".$_POST['valorPresupuesto'][$k]."'/>";
 					echo "<input type='hidden' name='concepto[]' value='".$_POST['concepto'][$k]."'/>";
 					echo "<input type='hidden' name='fecha[]' value='".$_POST['fecha'][$k]."'/>";
@@ -328,15 +263,9 @@
 						<td style='width:5%;' id='1'>".$_POST['idrecibo'][$k]."</td>
 						<td id='2'>".$_POST['concepto'][$k]."</td>
 						<td style='width:10%;' id='3'>".$_POST['fecha'][$k]."</td>
-						<td style='width:8%;' id='4'>".$_POST['cuenta'][$k]."</td>
-						<td style='width:8%;' id='5'>".$_POST['fuente'][$k]."</td>
-						<td style='width:10%;' id='6'>".$_POST['productoservicio'][$k]."</td>
-						<td style='width:8%;' id='7'>".$_POST['medio_pago'][$k]."</td>
-						<td style='width:8%;' id='8'>".$_POST['seccion_presupuestal'][$k]."</td>
-						<td style='width:5%;' id='9'>".$_POST['vigencia_gasto'][$k]."</td>
-						<td style='text-align:right;width:6%;' id='10'>$".number_format($_POST['valorTesoreria'][$k],2,',','.')."</td>
-						<td  style='text-align:right;width:6%;' id='11'>$".number_format($_POST['valorPresupuesto'][$k],2,',','.')."</td>
-						<td  style='text-align:right;width:6%;' id='12'>$".number_format($_POST['diferencia'][$k],2,',','.')."</td></tr>";
+						<td style='text-align:right;width:6%;' id='4'>$".number_format($_POST['valorTesoreria'][$k],2,',','.')."</td>
+						<td  style='text-align:right;width:6%;' id='5'>$".number_format($_POST['valorPresupuesto'][$k],2,',','.')."</td>
+						<td  style='text-align:right;width:6%;' id='6'>$".number_format($_POST['diferencia'][$k],2,',','.')."</td></tr>";
 					$aux=$iter;
 					$iter=$iter2;
 					$iter2=$aux;
@@ -363,20 +292,67 @@
 					$codrecibo = $_POST['idrecibo'][$n];
 					//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
 					$idcomp=mysqli_insert_id($linkbd);
-					$sqlr="DELETE from pptosinrecibocajappto where idrecibo=$codrecibo";
+
+					$sqlr="DELETE FROM pptosinrecibocajappto where idrecibo=$codrecibo";
 					mysqli_query($linkbd, $sqlr);	
+
+					$sqlrRecaudo = "SELECT ingreso, valor, cc, fuente FROM tesosinrecaudos_det WHERE id_recaudo = '".$_POST['idrecaudo'][$n]."'";
+					$respRecaudo = mysqli_query($linkbd, $sqlrRecaudo);
+					while($rowRecaudo = mysqli_fetch_row($respRecaudo)){
+						//seccion presupuestal
+						$sqlrSeccion = "SELECT id_sp FROM centrocostos_seccionpresupuestal WHERE id_cc = '$rowRecaudo[2]'";
+						$respSeccion = mysqli_query($linkbd, $sqlrSeccion);
+						$rowSeccion = mysqli_fetch_row($respSeccion);
+
+						$sqlrIng = "SELECT terceros FROM tesoingresos WHERE codigo = '$row[4]'";
+						$respIng = mysqli_query($linkbd, $sqlrIng);
+						$rowIng = mysqli_fetch_row($respIng);
+
+						if($rowIng[0] == 1)
+							continue;
+
+						//cuenta presupuestal, cpc = cuenta clasificadora
+						$sqlrIngCuentaCpc = "SELECT cuentapres, cuenta_clasificadora FROM tesoingresos_det WHERE codigo = '$rowRecaudo[0]' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$rowRecaudo[0]' AND cuentapres != '')";
+						$respIngCuentaCpc = mysqli_query($linkbd, $sqlrIngCuentaCpc);
+						$rowIngCuentaCpc = mysqli_fetch_row($respIngCuentaCpc);
+
+						//fuente
+						$fuente = '';
+						if($rowRecaudo[3] == ''){
+							$sqlrFuente = "SELECT fuente FROM tesoingresos_fuentes WHERE codigo = '$rowRecaudo[0]' AND estado = 'S'";
+							$respFuente = mysqli_query($linkbd, $sqlrFuente);
+							$rowFuente = mysqli_fetch_row($respFuente);
+							$fuente = $rowFuente[0];
+						}else{
+							$fuente = $rowRecaudo[3];
+						}
+
+
+						if($rowIngCuentaCpc[0] != '' && $fuente != ''){
+							$sqlr="INSERT into pptosinrecibocajappto (cuenta,idrecibo,valor,vigencia, fuente, productoservicio, medio_pago, seccion_presupuestal, vigencia_gasto) values('$rowIngCuentaCpc[0]',$codrecibo,'$rowRecaudo[1]', '".$_POST['vigencia'][$n]."', '$fuente', '$rowIngCuentaCpc[1]', 'CSF', '$rowSeccion[0]', '1')";
+							mysqli_query($linkbd, $sqlr);
+							$recibos.=($_POST['idrecibo'][$n])." ";
+						}else{
+							$recibosfallidos.=($_POST['idrecibo'][$n])." ";	
+						}
+
+					}
+
+					
 					//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-/* 
+					
+
+					//Busqueda para saber si el codigo de ingresos es para tercero, no lleva presupuesto y continua con la siquiente iteracion.
+
+					
+
+					
+					/* 
+					
 					$sqlrRecaudoDet = "SELECT ingreso,valor From tesorecaudotransferencia_det WHERE id_recaudo=$codrecibo";
 					//echo $sqlrRecaudoDet." -- <br>";
 					$resRecaudoDet = mysqli_query($linkbd, $sqlrRecaudoDet);	 */
-					if($_POST['cuenta'][$n] != '' && $_POST['fuente'][$n] != ''){
-						$sqlr="INSERT into pptosinrecibocajappto (cuenta,idrecibo,valor,vigencia, fuente, productoservicio, medio_pago, seccion_presupuestal, vigencia_gasto) values('".$_POST['cuenta'][$n]."',$codrecibo,'".$_POST['valorTesoreria'][$n]."', '".$_POST['vigencia'][$n]."', '".$_POST['fuente'][$n]."', '".$_POST['productoservicio'][$n]."', '".$_POST['medio_pago'][$n]."', '".$_POST['seccion_presupuestal'][$n]."', '".$_POST['vigencia_gasto'][$n]."')";
-						mysqli_query($linkbd, $sqlr);
-						$recibos.=($_POST['idrecibo'][$n])." ";
-					}else{
-						$recibosfallidos.=($_POST['idrecibo'][$n])." ";	
-					}
+					
 					/* while($rowRecaudoDet = mysqli_fetch_row($resRecaudoDet))
 					{
 						//***** BUSQUEDA INGRESO ********
