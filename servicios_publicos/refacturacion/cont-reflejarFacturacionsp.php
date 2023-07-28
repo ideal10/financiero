@@ -308,6 +308,10 @@
         }
         
         $out['guardado'] = true;
+        mysqli_close($linkbd);
+        mysqli_free_result($resDetalleCorte);
+        mysqli_free_result($resDetalleFacturacion);
+        
     }
 
     header("Content-type: application/json");
