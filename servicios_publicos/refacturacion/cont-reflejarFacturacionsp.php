@@ -116,13 +116,13 @@
                     $descripcion = "Cargo fijo";
                     $cc = $rowServicio['cc'];
 
-                    $valor = $rowDetalleFacturacion[2];
+                    $valor = $credito;
                     $cuentas = concepto_cuentasn2($codigo,'SS',10,$cc,$fechaCorte);
 
                     for ($i=0; $i < count($cuentas); $i++) { 
 
                         //debito
-                        if($cuentas[$i][3] == 'S' and $cuentas[$i][2] == 'N') {
+                        if($cuentas[$i][3] == 'N' and $cuentas[$i][2] == 'S') {
                             
                             $cuentaDebito = $cuentas[$i][0];
 
@@ -131,7 +131,7 @@
                         }
 
                         //credito
-                        if($cuentas[$i][3] == 'N' and $cuentas[$i][2] == 'S') {
+                        if($cuentas[$i][3] == 'S' and $cuentas[$i][2] == 'N') {
                             
                             $cuentaCredito = $cuentas[$i][0];
         
@@ -154,7 +154,7 @@
                     for ($i=0; $i < count($cuentas); $i++) { 
 
                         //debito
-                        if($cuentas[$i][3] == 'S' and $cuentas[$i][2] == 'N') {
+                        if($cuentas[$i][3] == 'N' and $cuentas[$i][2] == 'S') {
                             
                             $cuentaDebito = $cuentas[$i][0];
 
@@ -163,7 +163,7 @@
                         }
 
                         //credito
-                        if($cuentas[$i][3] == 'N' and $cuentas[$i][2] == 'S') {
+                        if($cuentas[$i][3] == 'S' and $cuentas[$i][2] == 'N') {
                             
                             $cuentaCredito = $cuentas[$i][0];
         
@@ -186,7 +186,7 @@
                     for ($i=0; $i < count($cuentas); $i++) { 
 
                         //debito
-                        if($cuentas[$i][3] == 'S' and $cuentas[$i][2] == 'N') {
+                        if($cuentas[$i][3] == 'N' and $cuentas[$i][2] == 'S') {
                             
                             $cuentaDebito = $cuentas[$i][0];
 
@@ -195,7 +195,7 @@
                         }
 
                         //credito
-                        if($cuentas[$i][3] == 'N' and $cuentas[$i][2] == 'S') {
+                        if($cuentas[$i][3] == 'S' and $cuentas[$i][2] == 'N') {
                             
                             $cuentaCredito = $cuentas[$i][0];
         
@@ -218,7 +218,7 @@
                     for ($i=0; $i < count($cuentas); $i++) { 
 
                         //debito
-                        if($cuentas[$i][3] == 'S' and $cuentas[$i][2] == 'N') {
+                        if($cuentas[$i][3] == 'N' and $cuentas[$i][2] == 'S') {
                             
                             $cuentaDebito = $cuentas[$i][0];
 
@@ -227,7 +227,7 @@
                         }
 
                         //credito
-                        if($cuentas[$i][3] == 'N' and $cuentas[$i][2] == 'S') {
+                        if($cuentas[$i][3] == 'S' and $cuentas[$i][2] == 'N') {
                             
                             $cuentaCredito = $cuentas[$i][0];
         
@@ -250,7 +250,7 @@
                 for ($i=0; $i < count($cuentas); $i++) { 
 
                     //debito
-                    if($cuentas[$i][3] == 'S' and $cuentas[$i][2] == 'N') {
+                    if($cuentas[$i][3] == 'N' and $cuentas[$i][2] == 'S') {
                         
                         $cuentaDebito = $cuentas[$i][0];
 
@@ -259,7 +259,7 @@
                     }
 
                     //credito
-                    if($cuentas[$i][3] == 'N' and $cuentas[$i][2] == 'S') {
+                    if($cuentas[$i][3] == 'S' and $cuentas[$i][2] == 'N') {
                         
                         $cuentaCredito = $cuentas[$i][0];
     
@@ -282,7 +282,7 @@
                 for ($i=0; $i < count($cuentas); $i++) { 
 
                     //debito
-                    if($cuentas[$i][3] == 'S' and $cuentas[$i][2] == 'N') {
+                    if($cuentas[$i][3] == 'N' and $cuentas[$i][2] == 'S') {
                         
                         $cuentaDebito = $cuentas[$i][0];
 
@@ -291,7 +291,7 @@
                     }
 
                     //credito
-                    if($cuentas[$i][3] == 'N' and $cuentas[$i][2] == 'S') {
+                    if($cuentas[$i][3] == 'S' and $cuentas[$i][2] == 'N') {
                         
                         $cuentaCredito = $cuentas[$i][0];
     
