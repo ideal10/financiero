@@ -375,10 +375,11 @@
 								$mod01 = "<td colspan='5' class='titulos'><p class='neon_titulos'>.: A. PROGRAMACI&Oacute;N DE INGRESOS:</p></td>";
 								$mod02 = "";
 							}
+							$fecha_actual = date("d-m-Y H:i:s");
 							fputs($Descriptor2, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS\r\n");
 							fputs($Descriptor3, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS\r\n");
 							fputs($Descriptor4, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS_AESGPRI\r\n");
-							fputs($Descriptor5, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS\r\n");
+							fputs($Descriptor5, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS"."\t".$fecha_actual."\r\n");
 							if($_POST['tipoentidad'] == 'RG'){
 								echo "
 								<div class='subpantallap' style='height:66.5%; width:99.6%;overflow-x:hidden'>
@@ -398,9 +399,9 @@
 										<tr style='text-align:center;'>
 											<td class='titulos2' style='width:2px;'><img src='imagenes/plus.gif'></td>
 											<td class='titulos2' colspan='2'  style='font-size:14px;'>&Aacute;RBOL DE CONCEPTOS</td>
-											<td class='titulos2' style='width:15%;font-size:14px;'>TIPO RECURSO</td>
-											<td class='titulos2' style='width:15%;font-size:14px;'>TERCEROS</td>
-											<td class='titulos2' style='width:15%;font-size:14px;'>POLITICA PUBLICA</td>
+											<td class='titulos2' style='width:12%;font-size:14px;'>TIPO RECURSO</td>
+											<td class='titulos2' style='width:12%;font-size:14px;'>TERCEROS</td>
+											<td class='titulos2' style='width:14%;font-size:14px;'>POLITICA PUBLICA</td>
 											<td class='titulos2' style='width:15%;font-size:14px;'>SITUACION DE FONDOS</td>
 											<td class='titulos2' style='width:15%;font-size:14px;'>PRESUPUESTO INICIAL</td>
 											<td class='titulos2'style='width:15%;font-size:14px;'>PRESUPUESTO DEFINITIVO</td>
