@@ -619,7 +619,7 @@
 									fputs($Descriptor2,"D\t".$rowver[1]."\t".$sumaini."\t".$sumatotal."\r\n");
 									fputs($Descriptor3,"D\t".$rowver[1]."\t".$sumaini."\t".$sumatotal."\r\n");
 									fputs($Descriptor4,"D\t".$rowver[1]."\t".$rowver[6]."\t".$sumaini."\t".$sumatotal."\r\n");
-									fputs($Descriptor5,"D\t".$rowver[1]."\t"."2.0."."\t".$num_tercero."\t"."0"."\t".$tip_situacion."\t".$sumaini."\t".$sumatotal."\r\n");
+									fputs($Descriptor5,"D\t".$rowver[1]."\t"."2.0"."\t".$num_tercero."\t"."0"."\t".$tip_situacion."\t".$sumaini."\t".$sumatotal."\r\n");
 									if($_POST['tipoentidad'] == 'RG' ){
 										echo "
 										<tr class=$iter>
