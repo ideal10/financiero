@@ -366,9 +366,9 @@
 								
 								$mod01 = "<td colspan='6' class='titulos'><p class='neon_titulos'>.: A. PROGRAMACI&Oacute;N DE INGRESOS AESGPR:</p></td>";
 								$mod02 = "<td class='titulos2' style='width:15%;font-size:14px;'>AESGPRIET</td>";
-							}elseif($_POST['tipoentidad'] == 'RG' ){
+							}elseif($_POST['tipoentidad'] == 'RG'){
 								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";A_PROGRAMACION_DE_INGRESOS\r\n");
-
+								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS; TIPO RECURSO; TERCEROS; POLITICA PUBLICA; SITUACION DE FONDOS; PRESUPUESTO INICIAL; PRESUPUESTO DEFINITIVO\r\n");
 							}else{
 								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";A_PROGRAMACION_DE_INGRESOS\r\n");
 								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS; PRESUPUESTO INICIAL; PRESUPUESTO DEFINITIVO\r\n");
@@ -379,28 +379,56 @@
 							fputs($Descriptor3, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS\r\n");
 							fputs($Descriptor4, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS_AESGPRI\r\n");
 							fputs($Descriptor5, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS\r\n");
-							echo "
-							<div class='subpantallap' style='height:66.5%; width:99.6%;overflow-x:hidden'>
-								<table class='inicio' align='center'>
-									<tr>
-										$mod01
-									</tr>
-									<tr>
-										<td style='width:20%;' id='totalcuentas' colspan='2'>Resultados Encontrados:</td>
-										<td colspan='3'>
-											<div id='progreso' class='ProgressBar' style='display:none; float:left'>
-												<div class='ProgressBarText'><span id='getprogress'></span>&nbsp;% </div>
-												<div id='getProgressBarFill'></div>
-											</div>
-										</td>
-									</tr>
-									<tr style='text-align:center;'>
-										<td class='titulos2' style='width:2px;'><img src='imagenes/plus.gif'></td>
-										<td class='titulos2' colspan='2'  style='font-size:14px;'>&Aacute;RBOL DE CONCEPTOS</td>
-										$mod02
-										<td class='titulos2' style='width:15%;font-size:14px;'>PRESUPUESTO INICIAL</td>
-										<td class='titulos2'style='width:15%;font-size:14px;'>PRESUPUESTO DEFINITIVO</td>
-									</tr>";
+							if($_POST['tipoentidad'] == 'RG'){
+								echo "
+								<div class='subpantallap' style='height:66.5%; width:99.6%;overflow-x:hidden'>
+									<table class='inicio' align='center'>
+										<tr>
+											<td colspan='9' class='titulos'><p class='neon_titulos'>.: A. PROGRAMACI&Oacute;N DE INGRESOS:</p></td>
+										</tr>
+										<tr>
+											<td style='width:20%;' id='totalcuentas' colspan='2'>Resultados Encontrados:</td>
+											<td colspan='3'>
+												<div id='progreso' class='ProgressBar' style='display:none; float:left'>
+													<div class='ProgressBarText'><span id='getprogress'></span>&nbsp;% </div>
+													<div id='getProgressBarFill'></div>
+												</div>
+											</td>
+										</tr>
+										<tr style='text-align:center;'>
+											<td class='titulos2' style='width:2px;'><img src='imagenes/plus.gif'></td>
+											<td class='titulos2' colspan='2'  style='font-size:14px;'>&Aacute;RBOL DE CONCEPTOS</td>
+											<td class='titulos2' style='width:15%;font-size:14px;'>TIPO RECURSO</td>
+											<td class='titulos2' style='width:15%;font-size:14px;'>TERCEROS</td>
+											<td class='titulos2' style='width:15%;font-size:14px;'>POLITICA PUBLICA</td>
+											<td class='titulos2' style='width:15%;font-size:14px;'>SITUACION DE FONDOS</td>
+											<td class='titulos2' style='width:15%;font-size:14px;'>PRESUPUESTO INICIAL</td>
+											<td class='titulos2'style='width:15%;font-size:14px;'>PRESUPUESTO DEFINITIVO</td>
+										</tr>";
+							}else{
+								echo "
+								<div class='subpantallap' style='height:66.5%; width:99.6%;overflow-x:hidden'>
+									<table class='inicio' align='center'>
+										<tr>
+											$mod01
+										</tr>
+										<tr>
+											<td style='width:20%;' id='totalcuentas' colspan='2'>Resultados Encontrados:</td>
+											<td colspan='3'>
+												<div id='progreso' class='ProgressBar' style='display:none; float:left'>
+													<div class='ProgressBarText'><span id='getprogress'></span>&nbsp;% </div>
+													<div id='getProgressBarFill'></div>
+												</div>
+											</td>
+										</tr>
+										<tr style='text-align:center;'>
+											<td class='titulos2' style='width:2px;'><img src='imagenes/plus.gif'></td>
+											<td class='titulos2' colspan='2'  style='font-size:14px;'>&Aacute;RBOL DE CONCEPTOS</td>
+											$mod02
+											<td class='titulos2' style='width:15%;font-size:14px;'>PRESUPUESTO INICIAL</td>
+											<td class='titulos2'style='width:15%;font-size:14px;'>PRESUPUESTO DEFINITIVO</td>
+										</tr>";
+							}
 							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null){
 								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
 								mysqli_query($linkbd,$sqlr);
@@ -438,6 +466,7 @@
 												$valinicialing[$rowinicialing[1]] = 0;
 											}
 										}
+
 										$sqladiciones = "SELECT SUM(valor), seccion_presupuestal FROM ccpet_adiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> '2' GROUP BY seccion_presupuestal";
 										$resadiciones = mysqli_query($linkmulti,$sqladiciones);
 										while($rowadiciones = mysqli_fetch_row($resadiciones)){
@@ -450,6 +479,7 @@
 												$valadiciones[$rowadiciones[1]] = 0;
 											}
 										}
+
 										$sqlreduciones = "SELECT SUM(valor), seccion_presupuestal FROM ccpet_reducciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> '2' GROUP BY seccion_presupuestal"; 
 										$resreduciones = mysqli_query($linkmulti,$sqlreduciones);
 										while($rowreduciones = mysqli_fetch_row($resreduciones)){
@@ -462,6 +492,7 @@
 												$valreduccion[$rowreduciones[1]]  = 0;
 											}
 										}
+
 										for($xx = 0; $xx < count($consecpre); $xx++){
 											$numid++;
 											$sqlaesgpriet = "SELECT aesgpriet FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$consecpre[$xx]'";
@@ -472,6 +503,51 @@
 											mysqli_query($linkbd,$sqltabla);
 										}
 									}elseif($_POST['tipoentidad'] == 'RG' ){
+										unset ($consecpre, $valinicialing, $valadiciones, $valreduccion);
+										$sqlinicialing = "SELECT SUM(valor), medio_pago FROM ccpetinicialing WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND vigencia_gasto <> '2' GROUP BY medio_pago";
+										$resinicialing = mysqli_query($linkmulti,$sqlinicialing);
+										while($rowinicialing = mysqli_fetch_row($resinicialing)){
+											if(esta_en_array($consecpre,$rowinicialing[1]) == false){
+												$consecpre[] = $rowinicialing[1];
+											}
+											if($rowinicialing[0] != ''){
+												$valinicialing[$rowinicialing[1]] = round($rowinicialing[0]);
+											}else {
+												$valinicialing[$rowinicialing[1]] = 0;
+											}
+										}
+
+										$sqladiciones = "SELECT SUM(valor), medio_pago FROM ccpet_adiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> '2' GROUP BY medio_pago";
+										$resadiciones = mysqli_query($linkmulti,$sqladiciones);
+										while($rowadiciones = mysqli_fetch_row($resadiciones)){
+											if(esta_en_array($consecpre,$rowadiciones[1]) == false){
+												$consecpre[] = $rowadiciones[1];
+											}
+											if($rowadiciones[0] != ''){
+												$valadiciones[$rowadiciones[1]] = round($rowadiciones[0]);
+											}else {
+												$valadiciones[$rowadiciones[1]] = 0;
+											}
+										}
+
+										$sqlreduciones = "SELECT SUM(valor), medio_pago FROM ccpet_reducciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> '2' GROUP BY medio_pago"; 
+										$resreduciones = mysqli_query($linkmulti,$sqlreduciones);
+										while($rowreduciones = mysqli_fetch_row($resreduciones)){
+											if(esta_en_array($consecpre,$rowreduciones[1]) == false){
+												$consecpre[] = $rowreduciones[1];
+											}
+											if($rowreduciones[0] != ''){
+												$valreduccion[$rowreduciones[1]]  = round($rowreduciones[0]);
+											}else {
+												$valreduccion[$rowreduciones[1]]  = 0;
+											}
+										}
+
+										for($xx = 0; $xx < count($consecpre); $xx++){
+											$numid++;
+											$sqltabla = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, vinicialing, vadicion, vreduccion, aesgpriet) VALUES ('$numid', '$rowcta[0]', '$rowcta[1]', '".$valinicialing[$consecpre[$xx]]."', '".$valadiciones[$consecpre[$xx]]."', '".$valreduccion[$consecpre[$xx]]."','".$consecpre[$xx]."')";
+											mysqli_query($linkbd,$sqltabla);
+										}
 
 									}else{
 										$numid++;
@@ -513,6 +589,7 @@
 							if($_POST['tipoentidad'] == 'RS' ){
 								$sqlver = "SELECT id, codigocuenta, nombrecuenta, vinicialing, vadicion, vreduccion, aesgpriet FROM ".$_SESSION['tablatemporal']." ORDER BY id ASC";
 							}elseif($_POST['tipoentidad'] == 'RG' ){
+								$sqlver = "SELECT id, codigocuenta, nombrecuenta, vinicialing, vadicion, vreduccion, aesgpriet FROM ".$_SESSION['tablatemporal']." ORDER BY id ASC";
 							}else{
 								$sqlver="SELECT id, codigocuenta, nombrecuenta, SUM(vinicialing), SUM(vadicion), SUM(vreduccion) FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta ORDER BY id ASC";
 							}
@@ -521,10 +598,19 @@
 								$sumaini = $rowver[3] ;
 								$sumatotal = $sumaini + $rowver[4] - $rowver[5];
 								if(($sumaini > 0)||($sumatotal > 0)){
+									if($rowver[6] = "CSF"){
+										$tip_situacion = 'C';
+									}elseif($rowver[6] = "SSF"){
+										$tip_situacion = 'S';
+									}else{
+										$tip_situacion = '';
+									}
 									if($_POST['tipoentidad'] == 'RS' ){
 										fputs($Descriptor1,"D;".$rowver[1].";".$rowver[6].";".$sumaini.";".$sumatotal."\r\n");
 										$mod03 = "<td style='text-align:center;'>$rowver[6]</td>";
 									}elseif($_POST['tipoentidad'] == 'RG' ){
+										$num_tercero = $_POST['codent'];
+										fputs($Descriptor1,"D;".$rowver[1].";"."2.0".";".$num_tercero.";"."0".";".$tip_situacion.";".$sumaini.";".$sumatotal."\r\n");
 									}else{
 										fputs($Descriptor1,"D;".$rowver[1].";".$sumaini.";".$sumatotal."\r\n");
 										$mod03 = "";
@@ -532,25 +618,51 @@
 									fputs($Descriptor2,"D\t".$rowver[1]."\t".$sumaini."\t".$sumatotal."\r\n");
 									fputs($Descriptor3,"D\t".$rowver[1]."\t".$sumaini."\t".$sumatotal."\r\n");
 									fputs($Descriptor4,"D\t".$rowver[1]."\t".$rowver[6]."\t".$sumaini."\t".$sumatotal."\r\n");
-									echo "
-									<tr class=$iter>
-										<td class='titulos2'>
-											<a onClick=\"detallea('$xy','$rowver[1]')\" style='cursor:pointer;'>
-											<img id='img$xy' src='imagenes/plus.gif'>
-											</a>
-										</td>
-										<td>$rowver[1]</td>
-										<td>$rowver[2]</td>
-										$mod03
-										<td style='text-align:right;'>$".number_format($sumaini,0,',','.')."</td>
-										<td style='text-align:right;'>$".number_format($sumatotal,0,',','.')."</td>
-									</tr>
-									<tr>
-									<td align='center'></td>
-										<td colspan='16'>
-											<div id='detalle$xy' style='display:none'></div>
-										</td>
-									</tr>";
+									fputs($Descriptor5,"D\t".$rowver[1]."\t"."2.0."."\t".$num_tercero."\t"."0"."\t".$tip_situacion."\t".$sumaini."\t".$sumatotal."\r\n");
+									if($_POST['tipoentidad'] == 'RG' ){
+										echo "
+										<tr class=$iter>
+											<td class='titulos2'>
+												<a onClick=\"detallea('$xy','$rowver[1]')\" style='cursor:pointer;'>
+												<img id='img$xy' src='imagenes/plus.gif'>
+												</a>
+											</td>
+											<td>$rowver[1]</td>
+											<td>$rowver[2]</td>
+											<td style='text-align:center;'>2.0</td>
+											<td style='text-align:center;'>$num_tercero</td>
+											<td style='text-align:center;'>0</td>
+											<td style='text-align:center;'>$rowver[6]</td>
+											<td style='text-align:right;'>$".number_format($sumaini,0,',','.')."</td>
+											<td style='text-align:right;'>$".number_format($sumatotal,0,',','.')."</td>
+										</tr>
+										<tr>
+										<td align='center'></td>
+											<td colspan='16'>
+												<div id='detalle$xy' style='display:none'></div>
+											</td>
+										</tr>";
+									}else{
+										echo "
+										<tr class=$iter>
+											<td class='titulos2'>
+												<a onClick=\"detallea('$xy','$rowver[1]')\" style='cursor:pointer;'>
+												<img id='img$xy' src='imagenes/plus.gif'>
+												</a>
+											</td>
+											<td>$rowver[1]</td>
+											<td>$rowver[2]</td>
+											$mod03
+											<td style='text-align:right;'>$".number_format($sumaini,0,',','.')."</td>
+											<td style='text-align:right;'>$".number_format($sumatotal,0,',','.')."</td>
+										</tr>
+										<tr>
+										<td align='center'></td>
+											<td colspan='16'>
+												<div id='detalle$xy' style='display:none'></div>
+											</td>
+										</tr>";
+									}
 									$aux = $iter;
 									$iter = $iter2;
 									$iter2 = $aux;
