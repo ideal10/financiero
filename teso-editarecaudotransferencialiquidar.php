@@ -314,7 +314,7 @@ $linkbd_V7 -> set_charset("utf8");
 			<tr>
 				<td colspan="3" class="cinta">
 					<a href="teso-recaudotransferencialiquidar.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-					<a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png"  title="Guardar" /></a>
+					<a class="mgbt"><img src="imagenes/guardad.png"  title="Guardar" /></a>
 					<a href="teso-buscarecaudotransferencialiquidar.php" class="mgbt"> <img src="imagenes/busca.png"  title="Buscar" /></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>  
 					<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
