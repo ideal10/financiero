@@ -169,7 +169,7 @@
       			<tr>
 	  				<td class="saludo1">Codigo:</td>
         			<td ><input name="codigo" type="text" value="<?php echo $_POST['codigo']?>" maxlength="2" size="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly>        </td>
-					<td class="saludo1">Fecha:</td><td ><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">         <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>          </td>
+					<td class="saludo1">Fecha:</td><td ><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" onchange = "" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">         <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>          </td>
 					<td  class="saludo1">Detalle:        </td>
 					<td ><input name="concepto" type="text" value="<?php echo $_POST['concepto']?>" size="80" onKeyUp="return tabular(event,this)"><input name="oculto" type="hidden" value="1"></td>
        			</tr> 
@@ -339,11 +339,6 @@
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 				$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 
-				$sqlValidacionFecha = "SELECT fecha FROM presuconpes ORDER BY id_conpes DESC LIMIT 1";
-				$resValidacionFecha = mysqli_query($linkbd, $sqlValidacionFecha);
-				$rowValidacionFecha = mysqli_fetch_row($resValidacionFecha);
-
-				if($fechaf >= $rowValidacionFecha[0]){
 
 					$consec=0;
 					$sqlr="insert into presuconpes (nombre_conpes,fecha,tipo_conpes,vigencia,estado) values('".$_POST['concepto']."','$fechaf','',".$vigusu.",'S')";	  
@@ -436,10 +431,7 @@
 							echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado El Documento Conpes Cod $idconsig con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
 						}
 					}	  
-				}
-				else{
-					echo "<script>despliegamodalm('visible', '2', 'Fecha de actual documento inferior a la del anterior documento');</script>";
-				}	
+					
  			} 
 			else {
 				echo "<script>despliegamodalm('visible', '2', 'Fecha bloqueada');</script>";
