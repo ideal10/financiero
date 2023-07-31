@@ -51,12 +51,16 @@
             $rubro = '';
             $nombreRubro = '';
             $tercero = '';
+            $comas = [];
+            $nombreFuente = "";
 
             $sqlrRev = "SELECT SUM(valor) FROM ccpetrp_detalle WHERE cuenta = '$row[cuenta]' AND indicador_producto = '$row[indicador_producto]' AND bpim = '$row[bpim]' AND fuente = '$row[fuente]' AND consvigencia = '$row[consvigencia]' AND vigencia = '$row[vigencia]' AND SUBSTRING(tipo_mov, 1, 1) LIKE '4%'";
             $resRev = mysqli_query($linkbd, $sqlrRev);
             $rowRev = mysqli_fetch_assoc($resRev);
 
             $valorRp = $row['SUM(TB2.valor)'] - $rowRev['SUM(valor)'];
+
+            $comas = [",", ";"];
 
 
             if(substr($row['cuenta'],0,3) != '2.3'){
@@ -67,17 +71,19 @@
                 $nombreRubro = buescarNombreProyecto($row['bpim'], $row['vigencia']);
             }
 
+            $nombreFuente = buscafuenteccpet($row['fuente']);
+
             $det = array();
             array_push($det, $row['consvigencia']);
             array_push($det, $rubro);
-            array_push($det, $nombreRubro);
-            array_push($det, buscafuenteccpet($row['fuente']));
+            array_push($det, str_replace($comas, "", $nombreRubro));
+            array_push($det, str_replace($comas, "", $nombreFuente));
             array_push($det, $row['fecha']);
             array_push($det, $valorRp);
             array_push($det, $row['idcdp']);
             array_push($det, $row['contrato']);
-            array_push($det, $row['detalle']); 
-            array_push($det, buscatercero($row['tercero'])); 
+            array_push($det, str_replace($comas, "", $row['detalle'])); 
+            array_push($det, str_replace($comas, "", buscatercero($row['tercero']))); 
             array_push($det, $row['tercero']); 
 
             array_push($contratos, $det);

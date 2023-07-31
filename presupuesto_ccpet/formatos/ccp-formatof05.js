@@ -73,28 +73,19 @@ const app = Vue.createApp({
         },
 
         downloadCsv(){     
-          console.log(this.detalles);  
-          const dataDet = this.detalles.map(e => {
-            let nomRubro = this.quitarComas(e[2]);
-            let nombreFuente = this.quitarComas(e[3]);
-            let objeto = this.quitarComas(e[8]);
-            let tercero = this.quitarComas(e[9]);
-            return {...e, 2: nomRubro, 3: nombreFuente, 8: objeto, 9: tercero};
-          });
-          console.log(dataDet);
 
-          const data = [];
-          dataDet.forEach(element => {
-            data.push(Object.values(element));
-          });
+          let fechaFinal = document.getElementById('fc_1198971546').value;
 
-          console.log(data);
+          let arrFechaFinal = fechaFinal.split("/");
+          const nombreArchivo = `formato_${arrFechaFinal[2]}${arrFechaFinal[1]}_f03_agr.csv`;
 
-          let csvContent = "data:text/csv;charset=utf-8," + data.map(e => e.join(",")).join("\n");
+          const dataDet = this.detalles;
+          
+          let csvContent = "data:text/csv;charset=utf-8," + dataDet.map(e => e.join(",")).join("\n");
           var encodedUri = encodeURI(csvContent);
           var link = document.createElement("a");
           link.setAttribute("href", encodedUri);
-          link.setAttribute("download", "my_data.csv");
+          link.setAttribute("download", nombreArchivo);
           document.body.appendChild(link); 
           link.click();
 

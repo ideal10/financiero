@@ -17,7 +17,7 @@
 		<meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Contratos</title>
+		<title>:: IDEAL 10 - Presupuesto</title>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
@@ -146,7 +146,7 @@
 					<tr><?php menu_desplegable("ccpet");?></tr>
 					<tr>
 						<td colspan="3" class="cinta">
-							<img src="imagenes/add.png" onClick="location.href='ccp-saldoscuentasejecucion.php'" class="mgbt" title="Nuevo">
+							<img src="imagenes/add.png" onClick="location.href='ccp-formatof05.php'" class="mgbt" title="Nuevo">
 							<img src="imagenes/guardad.png" title="Guardar"  class="mgbt1">
 							<img src="imagenes/buscad.png" class="mgbt" title="Buscar">
 							<img src="imagenes/nv.png" onClick="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
@@ -162,7 +162,7 @@
 
                 <table class="inicio ancho">
                     <tr>
-                        <td class="titulos" colspan="10" >Buscar rp's - FORMATO F05</td>
+                        <td class="titulos" colspan="10" style = "text-align: center">Buscar rp's - FORMATO F05</td>
                         <td class="cerrar" style="width:7%" onClick="location.href='ccp-principal.php'">Cerrar</td>
                     </tr>
                     <tr style = "margin-bottom: 10px">
