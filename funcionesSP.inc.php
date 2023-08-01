@@ -332,9 +332,9 @@
 
         $query = "SELECT MAX(numero_corte) FROM srvcortes";
         $res = mysqli_query($linkbd,$query);
-        $row = mysqli_fetch_assoc($res);
+        $row = mysqli_fetch_row($res);
 
-        $corte = $row['numero_corte'] + 1;
+        $corte = $row[0] + 1;
 
         return $corte;
     }
