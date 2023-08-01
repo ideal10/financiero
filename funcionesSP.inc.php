@@ -330,7 +330,7 @@
     {
         $linkbd = conectar_v7();
 
-        $query = "SELECT numero_corte FROM srvcortes WHERE estado = 'S'";
+        $query = "SELECT MAX(numero_corte) FROM srvcortes";
         $res = mysqli_query($linkbd,$query);
         $row = mysqli_fetch_assoc($res);
 
