@@ -2949,6 +2949,8 @@
 										$numcot = 1;
 										$sqlret = "INSERT INTO humnominaretenemp (id_nom, id, cedulanit, fecha, descripcion, valor, ncta, estado, id_des, tipo_des) VALUES ('$id', '$rowh[0]', '$rowh[3]', '$fechaf', 'RETENCIÓN $rowh[4]', '$rowh[6]', '$numcot', 'S', '$iddescu', 'RE')";
 										mysqli_query($linkbd,$sqlret);
+										$sqlret2 ="UPDATE hum_retencionesfun SET id_nom = '$id' WHERE id = '$rowh[0]'";
+										mysqli_query($linkbd,$sqlret2);
 									}
 								}
 								if($listaotrasdeducciones[$x]>0){//********OTROS DESCUENTOS EMPLEADO *****
