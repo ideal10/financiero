@@ -15,7 +15,7 @@
         ->setKeywords("Tesoreria")
         ->setCategory("Tesoreria");
 	//----Cuerpo de Documento----
-	$objPHPExcel->getActiveSheet()->mergeCells('A1:F1');
+	$objPHPExcel->getActiveSheet()->mergeCells('A1:G1');
 	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'IDENTIFICADOS');
 
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
@@ -29,7 +29,7 @@
 	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); 
 	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER); 
 	$objPHPExcel-> getActiveSheet ()
-		-> getStyle ("A2:F2")	
+		-> getStyle ("A2:G2")	
         -> getFill ()
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
@@ -48,14 +48,15 @@
         )
       ),
     );
-	$objPHPExcel->getActiveSheet()->getStyle('A2:F2')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A2:G2')->applyFromArray($borders);
 	$objPHPExcel->setActiveSheetIndex(0)
 	->setCellValue('A2', 'COMPROBANTE')
 	->setCellValue('B2', 'CONCEPTO')
 	->setCellValue('C2', 'TERCERO')
-	->setCellValue('D2', 'FECHA')
-	->setCellValue('E2', 'VALOR')
-	->setCellValue('F2', 'ESTADO');
+	->setCellValue('D2', 'CUENTA BANCARIA')
+	->setCellValue('E2', 'FECHA')
+	->setCellValue('F2', 'VALOR')
+	->setCellValue('G2', 'ESTADO');
 	
     $i=3;
     for($xx=0; $xx<count($_POST['id_recaudo']); $xx++)
@@ -63,7 +64,7 @@
         if($_POST['estadoComp'][$xx]=='POR IDENTIFICAR')
         {
             $objPHPExcel-> getActiveSheet ()
-            -> getStyle ("F$i")
+            -> getStyle ("G$i")
             -> getFill ()
             -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
             -> getStartColor ()
@@ -72,7 +73,7 @@
         else
         {
             $objPHPExcel-> getActiveSheet ()
-            -> getStyle ("F$i")
+            -> getStyle ("G$i")
             -> getFill ()
             -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
             -> getStartColor ()
@@ -85,10 +86,11 @@
 		->setCellValueExplicit ("A$i", $_POST['id_recaudo'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("B$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['concepto'][$xx]), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("C$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['tercero'][$xx]." - ".$terceroI), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$i", $_POST['fecha'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("E$i", $_POST['valor'][$xx], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("F$i", $_POST['estadoComp'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING);
-		$objPHPExcel->getActiveSheet()->getStyle("A$i:F$i")->applyFromArray($borders);
+		->setCellValueExplicit ("D$i", $_POST['ncuentaban'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("E$i", $_POST['fecha'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F$i", $_POST['valor'][$xx], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("G$i", $_POST['estadoComp'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING);
+		$objPHPExcel->getActiveSheet()->getStyle("A$i:G$i")->applyFromArray($borders);
 		$i++;
     }
 		
@@ -99,6 +101,7 @@
 	$objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->setTitle('IDENTIFICADOS');
 	$objPHPExcel->setActiveSheetIndex(0);
 

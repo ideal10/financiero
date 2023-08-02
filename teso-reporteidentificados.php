@@ -139,6 +139,7 @@ function excell()
                 <td class="titulos2">No Comprobante</td>
                 <td class="titulos2">Concepto</td>
                 <td class="titulos2">Tercero</td>
+                <td class="titulos2">Cuenta bancaria</td>
                 <td class="titulos2">Fecha</td>
                 <td class="titulos2">Valor</td>
                 <td class="titulos2">Estado</td>
@@ -195,14 +196,20 @@ function excell()
                     }
                     else
                     {
-                        $estadoComp = "IDENTIFICADO";
+                        $sqlrIdentificado = "SELECT id FROM tesoidentificar WHERE idcomp = '".$row[$con]['id_recaudo']."'";
+                        $respIdentificado = mysqli_query($linkbd, $sqlrIdentificado);
+                        $rowIdentificado = mysqli_fetch_row($respIdentificado);
+
+                        $estadoComp = "IDENTIFICADO: ".$rowIdentificado[0];
                         $estiloC = "background-color: #45F93D;";
                     }
+
                     $tercero = buscatercero($row[$con]['tercero']);
                     echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
                     <td style='width:7%; text-align:center;'>".$row[$con]['id_recaudo']."</td>
                     <td>".$row[$con]['concepto']."</td>
                     <td>".$row[$con]['tercero']." - ".$tercero."</td>
+                    <td style='width:8%'>".$row[$con]['ncuentaban']."</td>
                     <td style='width:8%'>".$row[$con]['fecha']."</td>
                     <td style='width:10%'> $ ".number_format($row[$con]['valortotal'],2)."</td>
                     <td style='width:10%; $estiloC'>".$estadoComp."</td></tr>";
@@ -211,6 +218,7 @@ function excell()
                         <input type='hidden' name='concepto[]' id='concepto[]' value='".$row[$con]['concepto']."'>
                         <input type='hidden' name='tercero[]' id='tercero[]' value='".$row[$con]['tercero']."'>
                         <input type='hidden' name='fecha[]' id='fecha[]' value='".$row[$con]['fecha']."'>
+                        <input type='hidden' name='ncuentaban[]' id='ncuentaban[]' value='".$row[$con]['ncuentaban']."'>
                         <input type='hidden' name='valor[]' id='valor[]' value='".$row[$con]['valortotal']."'>
                         <input type='hidden' name='estadoComp[]' id='estadoComp[]' value='".$estadoComp."'>
                         ";
