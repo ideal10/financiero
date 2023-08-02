@@ -267,11 +267,11 @@ $arreglo=mysqli_fetch_row($resultado);
 $opcion=$arreglo[0];
 if($opcion=='1')
 {
-	$sqlr="select tesoordenpago.id_orden, tesoordenpago.id_orden, tesoordenpago.tercero, tesoordenpago.fecha, tesoordenpago.valorpagar, tesoordenpago.conceptorden, tesoretenciones.codigo, tesoretenciones.nombre, tesoordenpago_retenciones.valor, tesoretenciones.iva from tesoordenpago, tesoordenpago_retenciones, tesoretenciones  where tesoordenpago.tercero='$_POST[tercero]' AND YEAR(tesoordenpago.fecha) = '$_POST[vigencias]' AND (tesoordenpago.estado!='R' AND tesoordenpago.estado!='N') and tesoordenpago_retenciones.id_orden=tesoordenpago.id_orden and tesoordenpago_retenciones.id_retencion=tesoretenciones.id and tesoretenciones.destino='$_POST[tiporet]'  ".$cond.$crit." order by tesoordenpago.id_orden DESC";
+	$sqlr="select tesoordenpago.id_orden, tesoordenpago.id_orden, tesoordenpago.tercero, tesoordenpago.fecha, tesoordenpago.valorpagar, tesoordenpago.conceptorden, tesoretenciones.codigo, tesoretenciones.nombre, tesoordenpago_retenciones.valor, tesoretenciones.iva, tesoordenpago.iva from tesoordenpago, tesoordenpago_retenciones, tesoretenciones  where tesoordenpago.tercero='$_POST[tercero]' AND YEAR(tesoordenpago.fecha) = '$_POST[vigencias]' AND (tesoordenpago.estado!='R' AND tesoordenpago.estado!='N') and tesoordenpago_retenciones.id_orden=tesoordenpago.id_orden and tesoordenpago_retenciones.id_retencion=tesoretenciones.id and tesoretenciones.destino='$_POST[tiporet]'  ".$cond.$crit." order by tesoordenpago.id_orden DESC";
 }
 else
 {
-	$sqlr="select tesoegresos.id_egreso, tesoegresos.id_orden, tesoegresos.tercero, tesoegresos.fecha, tesoegresos.valortotal, tesoegresos.concepto, tesoretenciones.codigo, tesoretenciones.nombre, tesoordenpago_retenciones.valor, tesoretenciones.iva from tesoegresos, tesoordenpago, tesoordenpago_retenciones, tesoretenciones  where tesoegresos.tercero='$_POST[tercero]' AND YEAR(tesoegresos.fecha) = '$_POST[vigencias]' AND (tesoordenpago.estado!='R' AND tesoordenpago.estado!='N') AND tesoegresos.ESTADO='S' and tesoordenpago.id_orden=tesoegresos.id_orden and tesoordenpago_retenciones.id_orden=tesoordenpago.id_orden and tesoordenpago_retenciones.id_retencion=tesoretenciones.id and tesoretenciones.destino='$_POST[tiporet]' ".$cond.$crit." order by tesoegresos.id_egreso DESC";
+	$sqlr="select tesoegresos.id_egreso, tesoegresos.id_orden, tesoegresos.tercero, tesoegresos.fecha, tesoegresos.valortotal, tesoegresos.concepto, tesoretenciones.codigo, tesoretenciones.nombre, tesoordenpago_retenciones.valor, tesoretenciones.iva, tesoordenpago.iva from tesoegresos, tesoordenpago, tesoordenpago_retenciones, tesoretenciones  where tesoegresos.tercero='$_POST[tercero]' AND YEAR(tesoegresos.fecha) = '$_POST[vigencias]' AND (tesoordenpago.estado!='R' AND tesoordenpago.estado!='N') AND tesoegresos.ESTADO='S' and tesoordenpago.id_orden=tesoegresos.id_orden and tesoordenpago_retenciones.id_orden=tesoordenpago.id_orden and tesoordenpago_retenciones.id_retencion=tesoretenciones.id and tesoretenciones.destino='$_POST[tiporet]' ".$cond.$crit." order by tesoegresos.id_egreso DESC";
 }
 
 $resp = mysqli_query($linkbd, $sqlr);
@@ -292,9 +292,9 @@ $retenciones[]=array();
  //	$sqlret="select tesoretenciones.codigo, tesoretenciones.nombre, tesoordenpago_retenciones.valor from  tesoordenpago_retenciones, tesoretenciones  where tesoordenpago_retenciones.id_orden=tesoordenpago.id_orden and tesoordenpago_retenciones.id_retencion=tesoretenciones.id and tesoretenciones.destino='$_POST[tiporet]'  order by"; 
  	$valorBase = 0;
 	if($row[9] == '1'){
-		$valorBase = $row[4] - round(($row[4]/1.19),2);
+		$valorBase = $row[10];
 	}else{
-		$valorBase = round(($row[4]/1.19),2);
+		$valorBase = round(($row[4]-$row[10]),2);
 	}
 	 $ntr=buscatercero($row[2]);
 	 echo "<tr class='$iter'><td >$row[0]</td><td >$row[1]</td><td >$row[2]</td><td >$ntr</td><td >$row[3]</td><td >".number_format($valorBase,2)."</td><td >".strtoupper($row[6])." ".strtoupper($row[7])."</td><td >".strtoupper($row[8])."</td></tr>";
