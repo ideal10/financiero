@@ -277,7 +277,7 @@
                 $servicio = $rowServicio['nombre'];
                 $descripcion = "Contribución";
                 $valor = $credito; 
-                $cuentas = concepto_cuentasn2($codigo,'SC',10,$cc,$fechaCorte);
+                $cuentas = concepto_cuentasn2($codigo,'SM',10,$cc,$fechaCorte);
 
                 for ($i=0; $i < count($cuentas); $i++) { 
 
