@@ -249,7 +249,7 @@ if($_POST['tipomov']==101)
 		$pdf->ln(5.5);
 		$pdf->Cell(8);
 		$pdf->Cell(125,6,'Nombre: ',0,0,'L');
-		$pdf->Cell(200,6,'Nombre: Claudia Milena Hernandez Garcia',0,0,'L');
+		$pdf->Cell(200,6,'Nombre: ELDER ARBEY ACEVEDO SIERRA',0,0,'L');
 		$w=$pdf->gety();
 		$pdf->line(35,$w+4,130,$w+4);
 		$pdf->ln(5.5);
