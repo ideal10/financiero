@@ -72,7 +72,11 @@
 			$mov='';
 			if(isset($_POST['movimiento']))
 			{
-				if($_POST['movimiento']=='401' || $_POST['movimiento']=='402'){$mov="DOCUMENTO DE REVERSION";}
+				if($_POST['movimiento']=='401' || $_POST['movimiento']=='402'){
+					$mov="DOCUMENTO DE REVERSION";
+				}else if($_POST['estadoc'] == 'ANULADO'){
+					$mov = "DOCUMENTO ANULADO";
+				}
 			}
 			$this->SetFont('helvetica','B',10);
 			$this->Cell(200,7,$mov,'T',0,'C',false,0,1); 
