@@ -140,7 +140,7 @@
 					$_POST['vigdep']=$vigencia;
 					$_POST['valor']=0;
 					$vs=" style=visibility:visible";
-					echo"<script>document.getElementById('divcarga').style.display='none';</script>";
+					// echo"<script>document.getElementById('divcarga').style.display='none';</script>";
 				}
 				if(@$_POST['bc']=='1')//**** busca cuenta
 				{
@@ -233,7 +233,7 @@
 						<input type="hidden" name="nombre" id="nombre" value="<?php echo @$_POST['nombre']?>" onKeyUp="return tabular(event,this)"/>
 					</td>
 					<input name="oculto" type="hidden" value="1"><input name="listar" type="hidden" value="1"></td>
-					<td style="padding-bottom:1px"><em class="botonflecha" onClick="buscaract()">Buscar</em></td>
+					<td style="padding-bottom:1px" colspan="2"><em class="botonflecha" onClick="buscaract()">Buscar</em></td>
 				</tr>
 			</table>
 		<div class="subpantalla" style="height:60%; width:99.6%;">
@@ -270,11 +270,11 @@
 						if($_POST['fecha1']!='')
 						{
 							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha1'],$fech1);
-							$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
+							$f1=$fech1[3]."-".$fech1[2]."-".$fech1[1];
 							if(@$_POST['fecha2']!='')
 							{
 								preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fech2);
-								$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
+								$f2=$fech2[3]."-".$fech2[2]."-".$fech2[1];
 								$criterio4=" AND fechacom between '$f1' AND '$f2'";
 							}
 							else{$criterio4=" AND fechacom >= '$f1'";}
@@ -282,7 +282,7 @@
 						else if(@$_POST['fecha2']!='') 
 						{
 							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fech2);
-							$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
+							$f2=$fech2[3]."-".$fech2[2]."-".$fech2[1];
 							$criterio4=" AND fechacom <= '$f2'";
 						}
 						else{$criterio4="";}
@@ -297,7 +297,8 @@
 						}
 						else{$criterio5='';}
 						$fechadep=@$_POST['vigdep'].'-'.@$_POST['periodo'].'-01';
-						$sqlr="SELECT * FROM acticrearact_det WHERE estado='S'  $criterio $criterio3 $criterio2 $criterio4 $criterio5	ORDER BY placa";
+						$sqlr="SELECT * FROM acticrearact_det AS DET INNER JOIN acticrearact AS CAB ON CAB.codigo = DET.codigo WHERE DET.estado='S'  $criterio $criterio3 $criterio2 $criterio4 $criterio5	ORDER BY placa";
+						echo $sqlr;
 						$row = view($sqlr);
 						$resp = mysqli_query($linkbd,$sqlr);
 						$tama=count($row);
@@ -439,7 +440,6 @@
 							<td>".number_format($sumaxvalordep,2,',','.')."</td>
 							<td>".number_format($sumavalordepmen,2,',','.')."</td>
 						</tr>
-						<script>document.getElementById('divcarga').style.display='none';</script>";
 					}
 				?>
 			</table>
