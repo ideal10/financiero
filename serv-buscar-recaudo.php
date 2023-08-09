@@ -164,10 +164,10 @@
 
 				if ($_POST['fechaini'] != "" and $_POST['fechafin'] != "")
 				{
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaini'],$fecha);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'],$fecha);
 					$fechai = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechafin'],$fecha);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechafin'],$fecha);
 					$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 
 					$crit2 = "AND RF.fecha_recaudo BETWEEN '$fechai' AND '$fechaf'  ";
