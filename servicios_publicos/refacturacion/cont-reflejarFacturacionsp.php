@@ -275,7 +275,7 @@
 
                 $codigo = $rowServicio['interes_moratorio'];
                 $servicio = $rowServicio['nombre'];
-                $descripcion = "Contribución";
+                $descripcion = "Interes moratorio";
                 $valor = $credito; 
                 $cuentas = concepto_cuentasn2($codigo,'SM',10,$cc,$fechaCorte);
 
