@@ -128,7 +128,7 @@
 			</tr>
 		</table>
 		<form name="form2" method="post" action=""> 
-			<div class="loading" id="divcarga"><span>Cargando...</span></div>
+			<!-- <div class="loading" id="divcarga"><span>Cargando...</span></div> -->
 			<?php
 				$vigencia=date('Y');
 				$vs=" ";
@@ -261,11 +261,11 @@
 				<?php
 					if(@$_POST['listar']=='2')
 					{
-						if($_POST['clasificacion']!=''){$criterio=" and clasificacion='".$_POST['clasificacion']."'";}
+						if($_POST['clasificacion']!=''){$criterio=" and DET.clasificacion='".$_POST['clasificacion']."'";}
 						else{$criterio='';}
-						if($_POST['tipo']!='') {$criterio2=" and tipo='".$_POST['tipo']."'";}
+						if($_POST['tipo']!='') {$criterio2=" and DET.tipo='".$_POST['tipo']."'";}
 						else{$criterio2='';}
-						if($_POST['grupo']!='') {$criterio3=" and grupo='".$_POST['grupo']."'";}
+						if($_POST['grupo']!='') {$criterio3=" and DET.grupo='".$_POST['grupo']."'";}
 						else{$criterio3='';}
 						if($_POST['fecha1']!='')
 						{
@@ -275,30 +275,29 @@
 							{
 								preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fech2);
 								$f2=$fech2[3]."-".$fech2[2]."-".$fech2[1];
-								$criterio4=" AND fechacom between '$f1' AND '$f2'";
+								$criterio4=" AND CAB.fechareg between '$f1' AND '$f2'";
 							}
-							else{$criterio4=" AND fechacom >= '$f1'";}
+							else{$criterio4=" AND CAB.fechareg >= '$f1'";}
 						}
 						else if(@$_POST['fecha2']!='') 
 						{
 							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fech2);
 							$f2=$fech2[3]."-".$fech2[2]."-".$fech2[1];
-							$criterio4=" AND fechacom <= '$f2'";
+							$criterio4=" AND CAB.fechareg <= '$f2'";
 						}
 						else{$criterio4="";}
 						if($_POST['placaini']!='')
 						{
 							if($_POST['placafin']!='')
 							{
-								$criterio5=" AND placa between '".$_POST['placaini']."' AND '".$_POST['placafin']."'";
+								$criterio5=" AND DET.placa between '".$_POST['placaini']."' AND '".$_POST['placafin']."'";
 							}
-							else{$criterio5="AND placa = '".$_POST['placaini']."'";}
+							else{$criterio5="AND DET.placa = '".$_POST['placaini']."'";}
 							
 						}
 						else{$criterio5='';}
 						$fechadep=@$_POST['vigdep'].'-'.@$_POST['periodo'].'-01';
 						$sqlr="SELECT * FROM acticrearact_det AS DET INNER JOIN acticrearact AS CAB ON CAB.codigo = DET.codigo WHERE DET.estado='S'  $criterio $criterio3 $criterio2 $criterio4 $criterio5	ORDER BY placa";
-						echo $sqlr;
 						$row = view($sqlr);
 						$resp = mysqli_query($linkbd,$sqlr);
 						$tama=count($row);
@@ -439,7 +438,7 @@
 							<td>".number_format($sumavalorcorrec,2,',','.')."</td>
 							<td>".number_format($sumaxvalordep,2,',','.')."</td>
 							<td>".number_format($sumavalordepmen,2,',','.')."</td>
-						</tr>
+						</tr>";
 					}
 				?>
 			</table>
