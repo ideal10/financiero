@@ -184,6 +184,12 @@ if($_POST['tipomov']==101)
         $pdf->ln(10);
         $v=$pdf->gety();
     }
+
+	$sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
+	$res=mysqli_query($linkbd,$sqlr);
+	$rowCargo=mysqli_fetch_row($res);
+	$funcionario = $rowCargo[0];
+
     $x=$pdf->getx();
 	$pdf->RoundedRect($x+7, $v, 120 , 40, 1.2,'' );
 	$pdf->RoundedRect($x+130, $v, 120 , 40, 1.2,'' );
@@ -200,7 +206,7 @@ if($_POST['tipomov']==101)
     $pdf->ln(5.5);
     $pdf->Cell(8);
     $pdf->Cell(125,6,'Nombre: ',0,0,'L');
-    $pdf->Cell(200,6,'Nombre: ELDER ARBEY ACEVEDO SIERRA',0,0,'L');
+    $pdf->Cell(200,6,'Nombre: ' . $funcionario,0,0,'L');
     $w=$pdf->gety();
     $pdf->line(35,$w+4,130,$w+4);
     $pdf->ln(5.5);
@@ -249,7 +255,7 @@ if($_POST['tipomov']==101)
 		$pdf->ln(5.5);
 		$pdf->Cell(8);
 		$pdf->Cell(125,6,'Nombre: ',0,0,'L');
-		$pdf->Cell(200,6,'Nombre: ELDER ARBEY ACEVEDO SIERRA',0,0,'L');
+		$pdf->Cell(200,6,'Nombre: ' . $funcionario,0,0,'L');
 		$w=$pdf->gety();
 		$pdf->line(35,$w+4,130,$w+4);
 		$pdf->ln(5.5);
@@ -277,6 +283,11 @@ if($_POST['tipomov']==101)
 }
 else
 {
+	$sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
+	$res=mysqli_query($linkbd,$sqlr);
+	$rowCargo=mysqli_fetch_row($res);
+	$funcionario = $rowCargo[0];
+
     $v=$pdf->gety();
     if($v>=160){
         $pdf->AddPage();
@@ -299,7 +310,7 @@ else
     $pdf->ln(5.5); 
     $pdf->Cell(8); 
     $pdf->Cell(125,6,'Comunidad: '.$_POST['comunidad'],0,0,'L');
-    $pdf->Cell(200,6,'Nombre: ELDER ARBEY ACEVEDO SIERRA',0,0,'L');
+    $pdf->Cell(200,6,'Nombre: ' . $funcionario,0,0,'L');
     $w=$pdf->gety();
     $pdf->ln(5.5);
     $pdf->Cell(8);
