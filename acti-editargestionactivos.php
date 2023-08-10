@@ -1191,10 +1191,12 @@
 	<?php 
 	//********** GUARDAR EL COMPROBANTE ***********
 	if($_POST['oculto']=='2'){
-		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
-		$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
-		$fechamax = "$fecha[3]$fecha[2]$fecha[1]";
-		$bloq = bloqueos($_SESSION['cedulausu'],$fechaf);
+		
+		$fechaf = $_POST['fecha'];
+		$fechamax = $_POST['fecha'];
+
+		$bloq = bloqueos($_SESSION['cedulausu'],$_POST['fecha']);
+		
 		if($bloq >= 1){
 			//rutina de guardado cabecera
 			$sqlr="select *from configbasica where estado='S'";
