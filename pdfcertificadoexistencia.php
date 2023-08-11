@@ -127,7 +127,8 @@ EOD;
 	$pdf->SetFont('helvetica','B',11);
 	
 	$pdf->Cell(40,8,$numdocumento,0,0,'L',false,0,0,false,'T','C');
-	$pdf->Cell(159,8,$nombrepropietario,0,1,'L',false,0,0,false,'T','C');
+	//$pdf->Cell(159,8,$nombrepropietario,0,1,'L',false,0,0,false,'T','C');
+	$pdf->MultiCell(159,8,$nombrepropietario,0,'J',false,1,'','',true,1,true,true,10);
 	$pdf->SetFont('helvetica','',10);
 	$pdf->Cell(159,7,'Con las siguientes especificaciones:',0,1,'L',false,0,0,false,'T','C');
 	$pdf->ln(4);
