@@ -286,7 +286,10 @@
 
         $queryClean = "DELETE FROM comprobante_det WHERE id_comp = '$tipoComprobante $consecutivo'";
         mysqli_query($linkbd, $queryClean);
-        
+
+        $updateCab = "UPDATE comprobante_cab SET concepto = 'Orden de activacion numero $_POST[consecutivo]' WHERE tipo_comp = '$tipoComprobante' AND numerotipo = '$consecutivo'";
+        mysqli_query($linkbd, $updateCab);
+
         $sqlDetalles = "SELECT placa, nombre, clasificacion, grupo, tipo, prototipo, area, ubicacion, dispoact, cc, valor, YEAR(fechact), estadoactivo FROM acticrearact_det WHERE codigo = '$_POST[consecutivo]'";
         $resDetalles = mysqli_query($linkbd, $sqlDetalles);
         while ($rowDetalles = mysqli_fetch_assoc($resDetalles)) {
@@ -323,11 +326,11 @@
 
 
             //Debito
-            $queryCompDebito="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('$tipoComprobante $consecutivo', '$cuentaDebito','$nit','$rowDetalles[cc]','$rowDetalles[nombre]','','$rowDetalles[valor]',0,'1','$vigencia')";
+            $queryCompDebito="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti) values ('$tipoComprobante $consecutivo', '$cuentaDebito','$nit','$rowDetalles[cc]','$rowDetalles[nombre]','','$rowDetalles[valor]',0,'1','$vigencia','$rowDetalles[placa]')";
             mysqli_query($linkbd, $queryCompDebito);
 
             //Credito
-            $queryCompCredito="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('$tipoComprobante $consecutivo', '$cuentaCredito','$nit','$rowDetalles[cc]','$rowDetalles[nombre]','',0,'$rowDetalles[valor]','1','$vigencia')";
+            $queryCompCredito="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti) values ('$tipoComprobante $consecutivo', '$cuentaCredito','$nit','$rowDetalles[cc]','$rowDetalles[nombre]','',0,'$rowDetalles[valor]','1','$vigencia','$rowDetalles[placa]')";
             mysqli_query($linkbd, $queryCompCredito);
         }
 
