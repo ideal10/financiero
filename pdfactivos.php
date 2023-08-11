@@ -2,6 +2,7 @@
 //V 1000 12/12/16 
 require('fpdf.php');
 require('comun.inc');
+require('funciones.inc');
 session_start();
    date_default_timezone_set("America/Bogota");
 //*****las variables con los contenidos***********
@@ -214,6 +215,18 @@ for ($x=0;$x< count($_POST['dclase']);$x++)
 	$pdf->cell(35.2,5,'Estado:','T',0,'L',1);
 	$pdf->SetFont('Arial','',10);
 	$pdf->cell(163.5,5,strtoupper($row[0]),'TL',1,'L',1);
+
+	$sqlrTercero="SELECT tercero from acticrearact_det_responsable where placa='".$_POST['dplaca'][$x]."'";
+	$resp = mysqli_query($link,$sqlrTercero);
+	$row =mysqli_fetch_row($resp);
+
+	$nombre = "";
+	$nombre = buscatercero($row[0]);
+
+	$pdf->SetFont('Arial','B',10);
+	$pdf->cell(35.2,5,'Responsable:','T',0,'L',1);
+	$pdf->SetFont('Arial','',10);
+	$pdf->cell(163.5,5,$row[0]." - ".$nombre,'TL',1,'L',1);
 
 	$pdf->RoundedRect(10, 58 ,199 , 68, 2,'' );
 
