@@ -30,96 +30,85 @@
 		<script type="text/javascript" src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
 		<script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js"></script>
 		<script>
-			function cambioid()
-			{
-				var numdocar=document.getElementById('idcomp').value;
+			function cambioid(){
+				var numdocar = document.getElementById('idcomp').value;
 				document.location.href = "teso-industriaver.php?idrecaudo="+numdocar+"&scrtop=0&totreg=1&altura=432&numpag=1&limreg=10&filtro1="+filto1+"&filtro2="+filtro2+"&filtro3="+filtro3;
 			} 
-			function cambiopg(tipmov,v2,v3,v4,v5,v6,v7,v8)
-			{
-				var numdocar=document.getElementById('idcomp').value;
-				var nummenor=document.getElementById('minimo').value;
-				var nummayor=document.getElementById('maximo').value;
+			function cambiopg(tipmov,v2,v3,v4,v5,v6,v7,v8){
+				var numdocar = document.getElementById('idcomp').value;
+				var nummenor = document.getElementById('minimo').value;
+				var nummayor = document.getElementById('maximo').value;
 
-				if(tipmov == "atras" && nummenor<numdocar)
-				{
-					numdocar=parseInt(numdocar)-parseInt(1);
+				if(tipmov == "atras" && nummenor<numdocar){
+					numdocar = parseInt(numdocar)-parseInt(1);
 					location.href = "teso-industriaver.php?idrecaudo="+numdocar+"&scrtop="+v2+"&totreg=1&altura=432&numpag="+v3+"&limreg="+v4+"&filtro1="+v5+"&filtro2="+v6+"&filtro3="+v7;
 				}
 				else if(tipmov == "adelante" && nummayor>numdocar)
 				{
-					numdocar=parseInt(numdocar)+parseInt(1);
+					numdocar = parseInt(numdocar)+parseInt(1);
 					location.href = "teso-industriaver.php?idrecaudo="+numdocar+"&scrtop="+v2+"&totreg=1&altura=432&numpag="+v3+"&limreg="+v4+"&filtro1="+v5+"&filtro2="+v6+"&filtro3="+v7;
 				}
 			}
-			function validar(){document.form2.submit();}
+			function validar(){
+				document.form2.submit();
+			}
 			
-			function despliegamodalm(_valor,_tip,mensa,pregunta)
-			{
+			function despliegamodalm(_valor,_tip,mensa,pregunta){
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
-				else
-				{
-					switch(_tip)
-					{
+				if(_valor == "hidden"){
+					document.getElementById('ventanam').src = "";
+				}else{
+					switch(_tip){
 						case "1":
-							document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
+							document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos="+mensa;break;
 						case "2":
-							document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
+							document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos="+mensa;break;
 						case "3":
-							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
+							document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos="+mensa;break;
 						case "4":
-							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+							document.getElementById('ventanam').src = "ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
 					}
 				}
 			}
-			function respuestaconsulta(pregunta)
-			{
-				switch(pregunta)
-				{
-					case "1":	document.form2.oculto.value="2";
+			function respuestaconsulta(pregunta){
+				switch(pregunta){
+					case "1":	document.form2.oculto.value = "2";
 								document.form2.submit();
-								document.form2.action="pdfcdp.php";
+								document.form2.action = "pdfcdp.php";
 								break;
-					case "2": 	document.form2.chacuerdo.value=2;
-								document.form2.oculto.value="3";
+					case "2": 	document.form2.chacuerdo.value = 2;
+								document.form2.oculto.value = "3";
 								document.form2.submit();
 								break;
 				}
 			}
-			function funcionmensaje()
-			{
-				var numdocar=document.getElementById('idcomp').value;
+			function funcionmensaje(){
+				var numdocar = document.getElementById('idcomp').value;
 				document.location.href = "teso-industriaver.php?idrecaudo="+numdocar+"&scrtop=0&totreg=1&altura=432&numpag=1&limreg=10&filtro1="+$filtro1+"&filtro2="+$filtro2+"&filtro3="+$filtro3;
 			}
-			function pdf()
-			{
-				document.form2.action="teso-pdfindustria.php";
-				document.form2.target="_BLANK";
+			function pdf(){
+				document.form2.action = "teso-pdfindustria.php";
+				document.form2.target = "_BLANK";
 				document.form2.submit(); 
-				document.form2.action="";
-				document.form2.target="";
+				document.form2.action = "";
+				document.form2.target = "";
 			}
-			function despliegamodal2(_valor,_nomve,_vaux)
-			{
-				document.getElementById("bgventanamodal2").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-				else 
-				{
-					switch(_nomve)
-					{
-						case "1":	document.getElementById('ventana2').src="registro-ventana01.php?vigencia="+_vaux;break;
-						case "2":	document.getElementById('ventana2').src="tercerosgral-ventana05.php?objeto=tercero&nobjeto=ntercero&tnfoco=detallegreso";break;
-						case "3":	document.getElementById('ventana2').src="ciiu-ventana01.php";break;
+			function despliegamodal2(_valor,_nomve,_vaux){
+				document.getElementById("bgventanamodal2").style.visibility = _valor;
+				if(_valor == "hidden"){
+					document.getElementById('ventana2').src = "";
+				}else{
+					switch(_nomve){
+						case "1":	document.getElementById('ventana2').src = "registro-ventana01.php?vigencia="+_vaux;break;
+						case "2":	document.getElementById('ventana2').src = "tercerosgral-ventana05.php?objeto=tercero&nobjeto=ntercero&tnfoco=detallegreso";break;
+						case "3":	document.getElementById('ventana2').src = "ciiu-ventana01.php";break;
 					}
 				}
 			}
-			
 			function iratras(scrtop, numpag, limreg, filtro1, filtro2, filtro3){
 				var numdocar = document.getElementById('idcomp').value;
 				location.href = "teso-buscaindustria.php?idrecaudo="+numdocar+"&scrtop="+scrtop+"&totreg=1&altura=432&numpag="+numpag+"&limreg="+limreg+"&filtro1="+filtro1+"&filtro2="+filtro2+"&filtro3="+filtro3;
-			}
-			
+			}	
 		</script>
 	</head>
 	<body>
@@ -154,121 +143,126 @@
 		<form name="form2" method="post" action=""> 
 			<?php
 				//*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
-				if(!$_POST['oculto'])
-				{
-					$sqlr="SELECT fecha,vigencia,ageliquidado,tipo,tercero,estado,ncuotas,numcorreccion,consorciounion, actividadespat,nestablecimientos FROM tesoindustria WHERE id_industria=$_GET[idrecaudo]";
-					$res=mysqli_query($linkbd,$sqlr);
-					$row=mysqli_fetch_row($res);
-					$_POST['fecha']=$row[0];
-					$_POST['idcomp']=$_GET['idrecaudo'];
-					$_POST['vigencia']=$row[1];
-					$_POST['ageliquida']=$row[2];
-					$_POST['tipomov']=$row[3];
-					$_POST['tercero']=$row[4];
-					$nresul=buscatercero($_POST['tercero']);
-					$_POST['ntercero']=$nresul;
-					$sqlrter="SELECT direccion,telefono,celular,email,depto,mnpio,regimen,id_tercero FROM terceros WHERE cedulanit='$_POST[tercero]' AND estado='S'";
-					$rester=mysqli_query($linkbd,$sqlrter);
-					$rowter=mysqli_fetch_row($rester);
-					$_POST['direccion']=$rowter[0];	 	 
-					$_POST['telefono']=$rowter[1];	 	 	 
-					$_POST['celular']=$rowter[2];	 	 	 
-					$_POST['email']=$rowter[3];	 	 	 
-					$_POST['dpto']=$rowter[4];	 	 	 	 	 	 
-					$_POST['mnpio']=$rowter[5];	 	 	 	 	 	 	 
-					$_POST['regimen']=$rowter[6];
-					$_POST['idterc']=$rowter[7];
-					$_POST['estadop']=$row[5];
-					$_POST['ncuotas']=$row[6];
-					if($_POST['tipomov']==3){$_POST['ncorreccion']=$row[7];}
-					if($row[8]=='S'){$_POST['consorcio']=1;}
-					else {$_POST['consorcio']=0;}
-					if($row[9]=='S'){$_POST['actipataut']=1;}
-					else {$_POST['actipataut']=0;}
-					$_POST['nestable']=$row[10];
-					$sqlr="SELECT formulario_id08,formulario_id09,formulario_id10,formulario_id11,formulario_id12,formulario_id13,formulario_id14, formulario_id15,formulario_id16,formulario_id17,formulario_id18,formulario_id19 FROM tesoindustria_gra WHERE id_industria=$_GET[idrecaudo]";
-					$res=mysqli_query($linkbd,$sqlr);
-					$row=mysqli_fetch_row($res);
-					$_POST['id08']=$row[0];
-					$_POST['id09']=$row[1];
-					$_POST['id10']=$row[2];
-					$_POST['id11']=$row[3];
-					$_POST['id12']=$row[4];
-					$_POST['id13']=$row[5];
-					$_POST['id14']=$row[6];
-					$_POST['id15']=$row[7];
-					$_POST['id16']=$row[8];
-					$_POST['id17']=$row[9];
-					$_POST['id18']=$row[10];
-					$_POST['id19']=$row[11];
-					$sqlr="SELECT codigociiu,tarifa,ingreso,valor FROM tesoindustria_ciiu WHERE id_industria=$_GET[idrecaudo]";
-					$res=mysqli_query($linkbd,$sqlr);
-					while($row=mysqli_fetch_row($res))
-					{
-						$_POST['dciiu'][]=$row[0];
-						$_POST['dtarifas'][]=$row[1];
-						$_POST['dingresoact'][]=$row[2];
-						$_POST['dvalores'][]=$row[3];
-						$sqlrna="SELECT * FROM codigosciiu WHERE codigo='$row[0]'";
-						$resna=mysqli_query($linkbd,$sqlrna);
-						$rowna=mysqli_fetch_row($resna);
-						$_POST['dnciiu'][]=$rowna[1];
+				if(!$_POST['oculto']){
+					$sqlr = "SELECT fecha, vigencia, ageliquidado, tipo, tercero, estado, ncuotas, numcorreccion, consorciounion, actividadespat,nestablecimientos, tipoingreso FROM tesoindustria WHERE id_industria='".$_GET['idrecaudo']."'";
+					$res = mysqli_query($linkbd,$sqlr);
+					$row = mysqli_fetch_row($res);
+					$_POST['fecha'] = $row[0];
+					$_POST['idcomp'] = $_GET['idrecaudo'];
+					$_POST['tipo_impuesto'] = $row[11];
+					$_POST['vigencia'] = $row[1];
+					$_POST['ageliquida'] = $row[2];
+					$_POST['tipomov'] = $row[3];
+					$_POST['tercero'] = $row[4];
+					$nresul = buscatercero($_POST['tercero']);
+					$_POST['ntercero'] = $nresul;
+					$sqlrter="SELECT direccion, telefono, celular, email, depto, mnpio, regimen, id_tercero FROM terceros WHERE cedulanit = '".$_POST['tercero']."' AND estado='S'";
+					$rester = mysqli_query($linkbd,$sqlrter);
+					$rowter = mysqli_fetch_row($rester);
+					$_POST['direccion'] = $rowter[0];	 	 
+					$_POST['telefono'] = $rowter[1];	 	 	 
+					$_POST['celular'] = $rowter[2];	 	 	 
+					$_POST['email'] = $rowter[3];	 	 	 
+					$_POST['dpto'] = $rowter[4];	 	 	 	 	 	 
+					$_POST['mnpio'] = $rowter[5];	 	 	 	 	 	 	 
+					$_POST['regimen'] = $rowter[6];
+					$_POST['idterc'] = $rowter[7];
+					$_POST['estadop'] = $row[5];
+					$_POST['ncuotas'] = $row[6];
+					if($_POST['tipomov']==3){
+						$_POST['ncorreccion'] = $row[7];
 					}
-					$sqlr="SELECT industria,avisos,formulario_id22,bomberil,formulario_id24,formulario_id25,formulario_id26,retenciones, formulario_id28,antivigant,antivigact,sanciones,formulario_id32,valortotal,saldofavor,formulario_id36,formulario_id36a,formulario_id36b, formulario_id36c,vadescuento,formulario_id37,formulario_id37a,formulario_id37b,formulario_id37c,formulario_id37p,formulario_id38, formulario_id39,totalpagar FROM tesoindustria_det WHERE id_industria=$_GET[idrecaudo]";
+					if($row[8]=='S'){
+						$_POST['consorcio'] = 1;
+					}else {
+						$_POST['consorcio'] = 0;
+					}
+					if($row[9]=='S'){
+						$_POST['actipataut'] = 1;
+					}else {
+						$_POST['actipataut'] = 0;
+					}
+					$_POST['nestable'] = $row[10];
+					$sqlr="SELECT formulario_id08, formulario_id09, formulario_id10, formulario_id11, formulario_id12, formulario_id13,formulario_id14, formulario_id15, formulario_id16, formulario_id17, formulario_id18, formulario_id19 FROM tesoindustria_gra WHERE id_industria = '".$_GET['idrecaudo']."'";
+					$res = mysqli_query($linkbd,$sqlr);
+					$row = mysqli_fetch_row($res);
+					$_POST['id08'] = $row[0];
+					$_POST['id09'] = $row[1];
+					$_POST['id10'] = $row[2];
+					$_POST['id11'] = $row[3];
+					$_POST['id12'] = $row[4];
+					$_POST['id13'] = $row[5];
+					$_POST['id14'] = $row[6];
+					$_POST['id15'] = $row[7];
+					$_POST['id16'] = $row[8];
+					$_POST['id17'] = $row[9];
+					$_POST['id18'] = $row[10];
+					$_POST['id19'] = $row[11];
+					$sqlr="SELECT codigociiu, tarifa, ingreso,valor FROM tesoindustria_ciiu WHERE id_industria = '".$_GET['idrecaudo']."'";
 					$res=mysqli_query($linkbd,$sqlr);
-					$row=mysqli_fetch_row($res);
-					$_POST['industria']=$row[0];
-					$_POST['id21']=$_POST['avisos']=$row[1];
-					$_POST['id22']=$row[2];
-					$_POST['id23']=$_POST['bomberil']=$row[3];
-					$_POST['id24']=$row[4];
-					$_POST['id25']=$row[5];
-					$_POST['id26']=$row[6];
-					$_POST['id27']=$_POST['retenciones']=$row[7];
-					$_POST['id28']=$row[8];
-					$_POST['id29']=$_POST['antivigant']=$row[9];
-					$_POST['id30']=$_POST['antivigact']=$row[10];
-					$_POST['id31']=$_POST['sanciones']=$row[11];
-					$_POST['id32']=$row[12];
-					$_POST['id33']=$_POST['id35']=$_POST['valortotal']=$row[13];
-					$_POST['id34']=$_POST['saldofavor']=$row[14];
-					$_POST['id36']=$row[15];
-					$_POST['id36a']=$row[16];
-					$_POST['id36b']=$row[17];
-					$_POST['id36c']=$row[18];
-					$_POST['id36p']=$_POST['descuento']=$row[19];
-					$_POST['id37']=$_POST['intereses']=$row[20];
-					$_POST['id37a']=$row[21];
-					$_POST['id37b']=$row[22];
-					$_POST['id37c']=$row[23];
-					$_POST['id37p']=$row[24];
-					$_POST['id38']=$row[25];
-					$_POST['id39']=$row[26];
-					$_POST['id40']=$_POST['saldopagar']=$row[27];
-					$sqlr="SELECT ddescuentos,dndescuentos,dporcentajes,ddesvalores FROM tesoindustria_san WHERE id_industria=$_GET[idrecaudo]";
-					$res=mysqli_query($linkbd,$sqlr);
-					while($row=mysqli_fetch_row($res))
-					{
-						$_POST['ddescuentos'][]=$row[0];
-						$_POST['dndescuentos'][]=$row[1];
-						$_POST['dporcentajes'][]=$row[2];
-						$_POST['ddesvalores'][]=$row[3];
+					while($row=mysqli_fetch_row($res)){
+						$_POST['dciiu'][] = $row[0];
+						$_POST['dtarifas'][] = $row[1];
+						$_POST['dingresoact'][] = $row[2];
+						$_POST['dvalores'][] = $row[3];
+						$sqlrna="SELECT * FROM codigosciiu WHERE codigo = '$row[0]'";
+						$resna = mysqli_query($linkbd,$sqlrna);
+						$rowna = mysqli_fetch_row($resna);
+						$_POST['dnciiu'][] = $rowna[1];
+					}
+					$sqlr="SELECT industria, avisos, formulario_id22, bomberil, formulario_id24, formulario_id25, formulario_id26, retenciones, formulario_id28, antivigant, antivigact, sanciones, formulario_id32, valortotal, saldofavor, formulario_id36,formulario_id36a, formulario_id36b, formulario_id36c, vadescuento, formulario_id37, formulario_id37a, formulario_id37b, formulario_id37c, formulario_id37p, formulario_id38, formulario_id39, totalpagar FROM tesoindustria_det WHERE id_industria = '".$_GET['idrecaudo']."'";
+					$res = mysqli_query($linkbd,$sqlr);
+					$row = mysqli_fetch_row($res);
+					$_POST['industria'] = $row[0];
+					$_POST['id21'] = $_POST['avisos']=$row[1];
+					$_POST['id22'] = $row[2];
+					$_POST['id23'] = $_POST['bomberil']=$row[3];
+					$_POST['id24'] = $row[4];
+					$_POST['id25'] = $row[5];
+					$_POST['id26'] = $row[6];
+					$_POST['id27'] = $_POST['retenciones']=$row[7];
+					$_POST['id28'] = $row[8];
+					$_POST['id29'] = $_POST['antivigant']=$row[9];
+					$_POST['id30'] = $_POST['antivigact']=$row[10];
+					$_POST['id31'] = $_POST['sanciones']=$row[11];
+					$_POST['id32'] = $row[12];
+					$_POST['id33'] = $_POST['id35'] = $_POST['valortotal'] = $row[13];
+					$_POST['id34'] = $_POST['saldofavor'] = $row[14];
+					$_POST['id36'] = $row[15];
+					$_POST['id36a'] = $row[16];
+					$_POST['id36b'] = $row[17];
+					$_POST['id36c'] = $row[18];
+					$_POST['id36p'] = $_POST['descuento'] = $row[19];
+					$_POST['id37'] = $_POST['intereses'] = $row[20];
+					$_POST['id37a'] = $row[21];
+					$_POST['id37b'] = $row[22];
+					$_POST['id37c'] = $row[23];
+					$_POST['id37p'] = $row[24];
+					$_POST['id38'] = $row[25];
+					$_POST['id39'] = $row[26];
+					$_POST['id40'] = $_POST['saldopagar'] = $row[27];
+					$sqlr = "SELECT ddescuentos, dndescuentos, dporcentajes, ddesvalores FROM tesoindustria_san WHERE id_industria = '".$_GET['idrecaudo']."'";
+					$res = mysqli_query($linkbd,$sqlr);
+					while($row = mysqli_fetch_row($res)){
+						$_POST['ddescuentos'][] = $row[0];
+						$_POST['dndescuentos'][] = $row[1];
+						$_POST['dporcentajes'][] = $row[2];
+						$_POST['ddesvalores'][] = $row[3];
 					}
 					$sqlr="SELECT MIN(id_industria), MAX(id_industria) FROM tesoindustria ORDER BY id_industria";
 					$res=mysqli_query($linkbd,$sqlr);
 					$r=mysqli_fetch_row($res);
-					$_POST['minimo']=$r[0];
-					$_POST['maximo']=$r[1];
-					$_POST['tabgroup1']=1;
+					$_POST['minimo'] = $r[0];
+					$_POST['maximo'] = $r[1];
+					$_POST['tabgroup1'] = 1;
 				}
-				switch($_POST['tabgroup1'])
-				{
-					case 1:	$check1='checked';break;
-					case 2:	$check2='checked';break;
-					case 3:	$check3='checked';break;
-					case 4:	$check4='checked';break;
-					case 5:	$check5='checked';break;
-					case 6:	$check6='checked';
+				switch($_POST['tabgroup1']){
+					case 1:	$check1 = 'checked';break;
+					case 2:	$check2 = 'checked';break;
+					case 3:	$check3 = 'checked';break;
+					case 4:	$check4 = 'checked';break;
+					case 5:	$check5 = 'checked';break;
+					case 6:	$check6 = 'checked';
 				}
 			?>
 			<input type="hidden" name="estadop" id="estadop" value="<?php echo $_POST['estadop'];?>"/>
@@ -308,9 +302,7 @@
 								<td style="width:12%">
 									<select name="ncuotas" id="ncuotas" onKeyUp="return tabular(event,this)" style="height:22px;width:100%">
 										<?php
-											
-											switch($_POST['ncuotas'])
-											{
+											switch($_POST['ncuotas']){
 												case 1:	echo"<option value='1' SELECTED>1</option>";break;
 												case 2:	echo"<option value='2' SELECTED>2</option>";break;
 												case 3:	echo"<option value='3' SELECTED>3</option>";break;
@@ -365,8 +357,11 @@
 										<?php
 											$sqlr="SELECT * FROM danemnpio WHERE danemnpio.danedpto='$_POST[dpto]' ORDER BY nom_mnpio";
 											$resp = mysqli_query($linkbd,$sqlr);
-											while ($row =mysqli_fetch_row($resp)) 
-											{if($row[2]==$_POST['mnpio']){echo "<option value=$row[2] SELECTED>$row[3]</option>";}}
+											while ($row =mysqli_fetch_row($resp)){
+												if($row[2]==$_POST['mnpio']){
+													echo "<option value=$row[2] SELECTED>$row[3]</option>";
+												}
+											}
 										?>        
 									</select> 
 								</td>
@@ -390,8 +385,11 @@
 										<?php
 											$sqlr="Select * from regimen where estado='1' order by id_regimen";
 											$resp = mysqli_query($linkbd,$sqlr);
-											while ($row =mysqli_fetch_row($resp)) 
-											{ if("$row[0]"==$_POST['regimen']){echo "<option value='$row[0]' SELECTED>$row[1]</option>";}} 
+											while ($row =mysqli_fetch_row($resp)){ 
+												if("$row[0]"==$_POST['regimen']){
+													echo "<option value='$row[0]' SELECTED>$row[1]</option>";
+												}
+											} 
 										?>
 									</select>
 								</td>
@@ -399,9 +397,9 @@
 								<td><input type="text" name="nestable" id="nestable" value="<?php echo $_POST['nestable']?>" style="width:100%;" readonly/></td>
 								<td class="saludo1" >.: Tipo:</td>
 								<td>
-									<select name="tipomov" id="tipomov" onChange="validar();" onKeyUp="return tabular(event,this)" style="height:22px; width:100%">						<?php
-											switch($_POST['tipomov'])
-											{
+									<select name="tipomov" id="tipomov" onChange="validar();" onKeyUp="return tabular(event,this)" style="height:22px; width:100%">						
+										<?php
+											switch($_POST['tipomov']){
 												case 2:	echo"<option value='2' SELECTED>Solo Pago</option>";break;
 												case 3:	echo"<option value='3' SELECTED>Correcci&oacute;n</option>";break;
 												case 4:	echo"<option value='4' SELECTED>Clausura</option>";break;
@@ -412,10 +410,9 @@
 									</select>
 								</td> 
 								<?php
-									if($_POST['tipomov']=='3')
-									{
+									if($_POST['tipomov']=='3'){
 										echo"<td class='saludo1'>.: No. Correci&oacute;n:</td>
-										<td><input type='text' name='ncorreccion' id='ncorreccion' style='width:100%;' value='$_POST[ncorreccion]' readonly/></td>
+										<td><input type='text' name='ncorreccion' id='ncorreccion' style='width:100%;' value='".$_POST['ncorreccion']."' readonly/></td>
 										";
 									}
 								?>
@@ -703,8 +700,7 @@
 							<?php
 								$iter="zebra1";
 								$iter2="zebra2";
-								for ($x=0;$x<count($_POST['ddescuentos']);$x++)
-								{		 
+								for ($x=0;$x<count($_POST['ddescuentos']);$x++){		 
 									echo"
 									<input type='hidden' name='dndescuentos[]' value='".$_POST['dndescuentos'][$x]."'/>
 									<input type='hidden' name='ddescuentos[]' value='".$_POST['ddescuentos'][$x]."'/>
