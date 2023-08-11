@@ -81,7 +81,7 @@ class PDF extends FPDF
 	{
 		$this->SetY(-15);
 		$this->SetFont('Arial','I',10);
-		$this->Cell(0,10,'Impreso por: Software SPID - G&C Tecnoinversiones SAS. - Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb} 	
+		$this->Cell(0,10,'Impreso por: IDEAL 10 SAS. - Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb} 	
 	}
 }
 $pdf=new PDF('P','mm','Letter'); 
@@ -228,7 +228,7 @@ for ($x=0;$x< count($_POST['dclase']);$x++)
 	$pdf->SetFont('Arial','',10);
 	$pdf->cell(163.5,5,$row[0]." - ".$nombre,'TL',1,'L',1);
 
-	$pdf->RoundedRect(10, 58 ,199 , 68, 2,'' );
+	$pdf->RoundedRect(10, 58 ,199 , 73, 2,'' );
 
 	$pdf->ln(32);
 	$pdf->SetFont('times','B',9);
