@@ -77,7 +77,6 @@
 											<li><a href='cont-sinrecibocaja-reflejasp.php'>Ingresos Internos SP</a></li>
 										</td>
 										<td>
-											<li><a href='cont-reflejaractivo.php'>Contabilizar Activos </a></li>
 											<li><a href='cont-salidadirecta-reflejar.php'>Salida directa de almacen </a></li>
 											<li><a href='cont-salidareserva-reflejar.php'>Salida por reserva de almacen </a></li>
 											<li><a href='cont-entradacompra-reflejar.php'>Entradas por compra</a></li>
