@@ -4,14 +4,14 @@ const URL = 'presupuesto_ccpet/parametros/ccp-ordenpresupuestal.php';
 const app = Vue.createApp({
     data() {
       return {
-        nomClasificacion: '',
+        ordenPresu: 1,
         loading: false,
       }
     },
 
     mounted() {
 		  this.loading = false;
-          this.cargarConsecutivo();
+          this.cargarParametros();
 	  },
 
     computed: {
@@ -28,7 +28,7 @@ const app = Vue.createApp({
             return results === null ? "" : decodeURIComponent(results[1].replace(/\+/g, " "));
         },
 
-        async cargarConsecutivo() {
+        async cargarParametros() {
 
             this.loading = true;
 
@@ -38,8 +38,8 @@ const app = Vue.createApp({
             
             await axios.post(URL)
             .then((response) => {
-                
-                this.consecutivo = response.data.consecutivo;
+                if(response.data.ordenPresu != null)
+                    this.ordenPresu = response.data.ordenPresu;
                 
             }).catch((error) => {
                 this.error = true;
@@ -52,62 +52,54 @@ const app = Vue.createApp({
         //metodos par aeste archivo
 
 
-        guardarClasificador(){
-            if(this.nomClasificacion.length != ''){
+        guardarOrdenPresu(){
 
-                Swal.fire({
-                    title: 'Esta seguro de guardar?',
-                    text: "Guardar clasificacion en la base de datos, confirmar campos!",
-                    icon: 'question',
-                    showCancelButton: true,
-                    confirmButtonColor: '#3085d6',
-                    cancelButtonColor: '#d33',
-                    confirmButtonText: 'Si, guardar!'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        var formData = new FormData();
+            Swal.fire({
+                title: 'Esta seguro de guardar?',
+                text: "Guardar orden presupuestal en la base de datos, confirmar campos!",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Si, guardar!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    var formData = new FormData();
 
-                        formData.append("consecutivo", this.consecutivo);
-                        formData.append("nomClasificacion", this.nomClasificacion);
-                    
-                        axios.post(URL + '?action=guardarClasificador', formData)
-                        .then((response) => {
-                            
-                            if(response.data.insertaBien){
-                                Swal.fire({
-                                    position: 'top-end',
-                                    icon: 'success',
-                                    title: 'El clasificador predial se guard&oacute; con Exito',
-                                    showConfirmButton: false,
-                                    timer: 1500
-                                }).then((response) => {
-                                        this.redireccionar();
-                                    });
-                            }else{
-                            
-                                Swal.fire(
-                                    'Error!',
-                                    'No se pudo guardar.',
-                                    'error'
-                                );
-                            }
-                            
-                        });
+                    formData.append("orden", this.ordenPresu);
+                
+                    axios.post(URL + '?action=guardarOrdenPresu', formData)
+                    .then((response) => {
                         
-                    }
-                });
-            }else{
-                Swal.fire(
-                    'Falta informaci&oacute;n para guardar clasificaci&oacute;n.',
-                    'Verifique que todos los campos esten diligenciados.',
-                    'warning'
-                );
-            }
+                        if(response.data.insertaBien){
+                            Swal.fire({
+                                position: 'top-end',
+                                icon: 'success',
+                                title: 'El orden presupuestal se guard&oacute; con Exito',
+                                showConfirmButton: false,
+                                timer: 1500
+                            }).then((response) => {
+                                    this.redireccionar();
+                                });
+                        }else{
+                        
+                            Swal.fire(
+                                'Error!',
+                                'No se pudo guardar.',
+                                'error'
+                            );
+                        }
+                        
+                    });
+                    
+                }
+            });
+            
         },
 
         redireccionar(){
             
-            location.href ="teso-clasificacion.php";
+            location.href ="ccp-ordenpresupuestal.php";
         },
 
         toFormData(obj){

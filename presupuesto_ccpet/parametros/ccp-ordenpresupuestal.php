@@ -18,28 +18,26 @@
     
     if($action == 'show'){
 
-        $consecutivo = 0;
+        $ordenPresu = 0;
 
-        $sqlr = "SELECT MAX(id) FROM teso_clasificacion";
+        $sqlr = "SELECT orden FROM ccpet_parametros";
         $res = mysqli_query($linkbd, $sqlr);
         $row = mysqli_fetch_row($res);
-        $consecutivo = $row[0] + 1;
+        $ordenPresu = $row[0];
         
-        $out['consecutivo'] = $consecutivo;
+        $out['ordenPresu'] = $ordenPresu;
 
     }
 
-    if($action == 'guardarClasificador'){
+    if($action == 'guardarOrdenPresu'){
        
         $user = $_SESSION['nickusu'];
-        $nombreClasificador = $_POST['nomClasificacion'];
+        $ordenPresu = $_POST['orden'];
         $consecutivo = 0;
-        $sqlr = "SELECT MAX(id) FROM teso_clasificacion";
-        $res = mysqli_query($linkbd, $sqlr);
-        $row = mysqli_fetch_row($res);
-        $consecutivo = $row[0] + 1;
+        $sqlr = "DELETE FROM ccpet_parametros";
+        mysqli_query($linkbd, $sqlr);
 
-        $sqlrI = "INSERT INTO teso_clasificacion (id, nombre, estado, user) VALUES (".$consecutivo.", '".$nombreClasificador."', 'S', '".$user."')";
+        $sqlrI = "INSERT INTO ccpet_parametros (orden, user) VALUES ('".$ordenPresu."', '".$user."')";
         mysqli_query($linkbd, $sqlrI);
         
         $out['insertaBien'] = true;

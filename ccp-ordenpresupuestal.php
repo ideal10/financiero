@@ -41,6 +41,40 @@
                 font-size: 14px !important; 
                 /* margin-top: 4px !important; */
             }
+
+            /* pretty radio */
+            label > input[type="radio"] {
+                display: none;
+            }
+            label > input[type="radio"] + *::before {
+            content: "";
+            display: inline-block;
+            vertical-align: bottom;
+            width: 1rem;
+            height: 1rem;
+            margin-right: 0.3rem;
+            border-radius: 50%;
+            border-style: solid;
+            border-width: 0.1rem;
+            border-color: gray;
+            }
+            label > input[type="radio"]:checked + * {
+            color: teal;
+            }
+            label > input[type="radio"]:checked + *::before {
+            background: radial-gradient(teal 0%, teal 40%, transparent 50%, transparent);
+            border-color: teal;
+            }
+
+            /* basic layout */
+            fieldset {
+            margin: 20px;
+            max-width: 400px;
+            }
+            label > input[type="radio"] + * {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            }
         </style>
 
     </head>
@@ -50,19 +84,19 @@
 
         <header>
             <table>
-                <tr><script>barra_imagenes("ccp");</script><?php cuadro_titulos();?></tr>
+                <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
             </table>
         </header>
 
         <section id="myapp" v-cloak>
             <nav>
                 <table>
-                    <tr><?php menu_desplegable("ccp");?></tr>
+                    <tr><?php menu_desplegable("ccpet");?></tr>
                     <tr>
                         <td colspan="3" class="cinta">
                             <img src="imagenes/add.png" onclick="location.href='ccp-ordenpresupuestal.php'" class="mgbt" title="Nuevo" >
 
-                            <img src="imagenes/guarda.png" @click = "guardarClasificador" title="Guardar" class="mgbt">
+                            <img src="imagenes/guarda.png" @click = "guardarOrdenPresu" title="Guardar" class="mgbt">
 
                             <a onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 
@@ -79,23 +113,55 @@
                     </tr>
 
                     <tr>
-                        <td>
-                            <input type="radio" id="one" value="One" v-model="picked" />
+                        <td style = "width: 10%; text-align: center">
+                            <span style="color: #a6aec1;"></span>
+                        </td>
+
+                        <td class = "textoNewR" style = "width: 5%;">
+                            <span style="color: #a6aec1;">2023502510001</span>
+                        </td>
+
+                        <td class = "textoNewR" style = "width: 14%;">
+                            <span style="color: #a6aec1;">240204100</span>
+                        </td>
+
+                        <td class = "textoNewR" style = "width: 14%;">
+                            <span style="color: #a6aec1;">1.2.4.3.04</span>
                         </td>
 
                         <td class = "textoNewR" style = "width: 8%;">
-                            <label class="labelR">
-                                BPIM
+                            <span style="color: #a6aec1;">CSF</span>
+                        </td>
+
+                        <td class = "textoNewR" style = "width: 8%;">
+                            <span style="color: #a6aec1;">1</span>
+                        </td>
+                        <td></td>
+                        <td></td>
+                        
+                    </tr>
+
+                    <tr>
+                        <td style = "width: 10%; text-align: center">
+                            <label>
+                                <input type="radio" name="radio-button" value="1"  v-model="ordenPresu"/>
+                                <span></span>
                             </label>
                         </td>
 
                         <td class = "textoNewR" style = "width: 8%;">
+                            <label class="labelR" >
+                                BPIM
+                            </label>
+                        </td>
+
+                        <td class = "textoNewR" style = "width: 14%;">
                             <label class="labelR">
                                 Indicador producto (Program&aacute;tico)
                             </label>
                         </td>
 
-                        <td class = "textoNewR" style = "width: 8%;">
+                        <td class = "textoNewR" style = "width: 14%;">
                             <label class="labelR">
                                 Fuente
                             </label>
@@ -112,40 +178,91 @@
                                 Vigencia del gasto
                             </label>
                         </td>
+                        <td style = "width: 8%;"></td>
+                        <td></td>
 
+                        <td rowspan="3" style= "border-left: thick solid #cfd5e1;  height:12%; position:absolute; display:flex; justify-content:center; align-items: center;">
+                            <p style="padding-left: 10px;">Adici&oacute;n Presupuestal, Reducci&oacute;n Presupuestal, Traslado presupuestal, Cdp's.</p>
+                        </td>
                         
                     </tr>
-
                     <tr>
-                        <td>
-                            <input type="radio" id="two" value="Two" v-model="picked" />
+                        <td colspan="8">
+                        <hr/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style = "width: 10%; text-align: center">
+                            <span style="color: #a6aec1;"></span>
+                        </td>
+
+                        <td class = "textoNewR" style = "width: 5%;">
+                            <span style="color: #a6aec1;">24</span>
+                        </td>
+
+                        <td class = "textoNewR" style = "width: 14%;">
+                            <span style="color: #a6aec1;">2402</span>
+                        </td>
+
+                        <td class = "textoNewR" style = "width: 14%;">
+                            <span style="color: #a6aec1;">240204100</span>
                         </td>
 
                         <td class = "textoNewR" style = "width: 8%;">
+                            <span style="color: #a6aec1;">2023502510001</span>
+                        </td>
+
+                        <td class = "textoNewR" style = "width: 8%;">
+                            <span style="color: #a6aec1;">1.2.4.3.04</span>
+                        </td>
+                        <td class = "textoNewR" style = "width: 8%;">
+                            <span style="color: #a6aec1;">CSF</span>
+                        </td>
+                        <td class = "textoNewR" style = "width: 8%;">
+                            <span style="color: #a6aec1;">1</span>
+                        </td>
+                        <td></td>
+                        
+                    </tr>
+                    <tr>
+                        <td style = "text-align: center">
+                            <label>
+                                <input type="radio" name="radio-button" value="2"  v-model="ordenPresu"/>
+                                <span></span>
+                            </label>
+                        </td>
+
+                        <td class = "textoNewR">
                             <label class="labelR">
                                 Sector
                             </label>
                         </td>
 
-                        <td class = "textoNewR" style = "width: 8%;">
+                        <td class = "textoNewR">
                             <label class="labelR">
                                 Programa
                             </label>
                         </td>
 
-                        <td class = "textoNewR" style = "width: 8%;">
+                        <td class = "textoNewR">
                             <label class="labelR">
                                 Indicador producto (Program&aacute;tico)
                             </label>
                         </td>
 
-                        <td class = "textoNewR" style = "width: 8%;">
+                        <td class = "textoNewR">
                             <label class="labelR">
                                 BPIM
                             </label>
                         </td>
 
-                        <td class = "textoNewR" style = "width: 8%;">
+                        <td class = "textoNewR">
+                            <label class="labelR">
+                                Fuente
+                            </label>
+                        </td>
+
+                        <td class = "textoNewR">
                             <label class="labelR">
                                 Medio de pago
                             </label>
@@ -156,7 +273,7 @@
                                 Vigencia del gasto
                             </label>
                         </td>
-
+                        <td></td>
                     </tr>
 
                 </table>
