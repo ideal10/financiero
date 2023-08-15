@@ -57,7 +57,7 @@
 	if($action == 'searchSector')
 	{
 		$keyword = $_POST['keyword'];
-		$sql = "SELECT codigo, nombre, aplicacion FROM ccpetsectores WHERE nombre like '%$keyword%' AND version=(SELECT MAX(version) FROM ccpetsectores )";
+		$sql = "SELECT codigo, nombre, aplicacion FROM ccpetsectores WHERE CONCAT(codigo, nombre) like '%$keyword%' AND version=(SELECT MAX(version) FROM ccpetsectores )";
 		$res = mysqli_query($linkbd,$sql);
 		$codigos = array();
 		while($row = mysqli_fetch_row($res))
@@ -70,7 +70,7 @@
 	{
 		$keyword=$_POST['keywordProgram'];
 		$sectorSearch = $_GET['sectorSearch'];
-		$sql="SELECT codigo, nombre, codigo_subprograma, nombre_subprograma, aplicacion FROM ccpetprogramas WHERE nombre like '%$keyword%' AND LEFT(codigo,2) = '$sectorSearch'";
+		$sql="SELECT codigo, nombre, codigo_subprograma, nombre_subprograma, aplicacion FROM ccpetprogramas WHERE CONCAT(codigo, nombre) like '%$keyword%' AND LEFT(codigo,2) = '$sectorSearch'";
 		$res=mysqli_query($linkbd,$sql);
 		$programas = array();
 		while($row = mysqli_fetch_row($res))
@@ -84,7 +84,7 @@
 
 		$keywordProduct = $_POST['keywordProduct'];
 		$programSearch = $_GET['programSearch'];
-		$sql="SELECT cod_producto, producto, descripcion, medio_a_traves, codigo_indicador, indicador_producto, unidad_medida, indicador_principal FROM ccpetproductos WHERE producto like '%$keywordProduct%' AND LEFT(cod_producto,4) = '$programSearch'";
+		$sql="SELECT cod_producto, producto, descripcion, medio_a_traves, codigo_indicador, indicador_producto, unidad_medida, indicador_principal FROM ccpetproductos WHERE CONCAT(cod_producto, producto, indicador_producto) like '%$keywordProduct%' AND LEFT(cod_producto,4) = '$programSearch'";
 		$res=mysqli_query($linkbd,$sql);
 		$productos = array();
 		while($row = mysqli_fetch_row($res))

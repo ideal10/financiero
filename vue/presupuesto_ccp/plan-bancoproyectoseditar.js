@@ -1,3 +1,5 @@
+const URL = 'vue/presupuesto_ccp/plan-bancoproyectos.php';
+
 var app = new Vue({ 
 	el: '#myapp',
 	data:
@@ -1595,11 +1597,42 @@ var app = new Vue({
 				this.contenidomensaje='Falta seleccionar un producto para agregar';
 			}
 		},
-		eliminaproducto: function(index)
+
+		eliminaproducto: async function(index)
 		{
-			this.selecproductosa.splice(index, 1);
+			var formData = new FormData();
+
+			formData.append("bpim", this.codigo);
+			formData.append("vigencia", this.vigencia);
+			formData.append("programatico", this.selecproductosa[index][2]);
+		
+			await axios.post(URL + '?action=consultarProgramatico', formData)
+			.then((response) => {
+				
+				if(response.data.insertaBien){
+					Swal.fire({
+						position: 'top-end',
+						icon: 'success',
+						title: 'El orden presupuestal se guard&oacute; con Exito',
+						showConfirmButton: false,
+						timer: 1500
+					}).then((response) => {
+							this.redireccionar();
+						});
+				}else{
+				
+					Swal.fire(
+						'Error!',
+						'No se pudo guardar.',
+						'error'
+					);
+				}
+				
+			});
+			
+			/* this.selecproductosa.splice(index, 1);
 			this.selecproductosb.splice(index, 1);
-			if(this.selecproductosa.length==0){this.programadobleclick=this.sectordobleclick='colordobleclik';}
+			if(this.selecproductosa.length==0){this.programadobleclick=this.sectordobleclick='colordobleclik';} */
 		},
 		guardarIdProducto: function()
 		{

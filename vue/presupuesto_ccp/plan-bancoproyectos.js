@@ -502,11 +502,12 @@ var app = new Vue({
 				(response)=>
 				{
 					this.unidadesejecutoras = response.data.unidadesejecutoras;
-					this.unidadejecutora = app.unidadesejecutoras[0][1] + " - " + app.unidadesejecutoras[0][2];
+					this.unidadejecutora = app.unidadesejecutoras[0][0] + " - " + app.unidadesejecutoras[0][2];
 					this.cunidadejecutora = app.unidadesejecutoras[0][0];
 				}
 			);
 		},
+		
 		programasp: function(sector)
 		{
 			app.searchProgram = {keywordProgram: ''};
@@ -948,7 +949,7 @@ var app = new Vue({
 		cargaunidadejecutora: function(id,cod,nom)
 		{
 			this.cunidadejecutora = id;
-			this.unidadejecutora = cod + ' - ' + nom;
+			this.unidadejecutora = id + ' - ' + nom;
 			this.showModalUnidadEj = false;
 			this.deshacer('8');
 		},

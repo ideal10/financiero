@@ -8,7 +8,7 @@
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -108,29 +108,28 @@
 					<td class="cerrar" style="width:7%" onClick="location.href='plan-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
-					<td class="tamano01" style="width:3cm">Secci&oacute;n Presupuestal:</td>
-					<td colspan="3">
+					<td class="tamano01" style="width:4cm">Secci&oacute;n Presupuestal:</td>
+					<td>
 						<input type="text" v-model="unidadejecutora" v-on:dblclick='toggleModalUnidadEje' style="width:100%;height:30px;" v-bind:class="unidadejecutoradobleclick"  autocomplete="off" readonly/>
 						<input type="hidden" v-model="cunidadejecutora"/>
 					</td>
-				</tr>
-				<tr>
-					<td class="tamano01" style="width:3cm">C&oacute;digo:</td>
-					<td style="width:20%"><input type="text" v-model="codigo" style="width:100%;height:30px;" ref="codigo" maxlength="13" @keypress="onlyNumber" @paste="onPaste"></td>
 					<td class="tamano01" style="width:7%">Vigencia:</td>
 					<td style="width:7%">
 						<select v-model="vigencia" style="width:100%">
 							<option v-for="year in years" :value="year[0]">{{ year[0] }}</option>
 						</select>
 					</td>
-					<td class="tamano01" style="width:3cm">Nombre:</td>
-					<td style=""><input type="text" v-model="nombre" style="width:100%;height:30px;" ref="nombre"/></td>
 				</tr>
 				<tr>
-					<td class="tamano01">Valor del proyecto:</td>
-					<td><input type="number" v-model="valorproyecto" style="width:100%;height:30px;" readonly/></td>
+					<td class="tamano01" style="width:3cm">C&oacute;digo BPIM:</td>
+					<td style="width:20%"><input type="text" v-model="codigo" style="width:100%;height:30px;" ref="codigo" maxlength="13" @keypress="onlyNumber" @paste="onPaste"></td>
+					
+					<td class="tamano01" style="width:3cm">Nombre Proyecto:</td>
+					<td colspan="3"><input type="text" v-model="nombre" style="width:100%;height:30px;" ref="nombre"/></td>
+				</tr>
+				<tr>
 					<td class="tamano01">Descripci&oacute;n:</td>
-					<td colspan="3"><input type="text" v-model="descripcion" style="width:100%;height:30px;" ref="descripcion"/></td>
+					<td colspan="5"><input type="text" v-model="descripcion" style="width:100%;height:30px;" ref="descripcion"/></td>
 				</tr>
 				<tr>
 					<td class="tamano01">Sector:</td>
@@ -156,13 +155,11 @@
 						<tr class="titulos">
 							<td>Producto</td>
 							<td>Indicador</td>
-							<td>Valor</td>
 							<td></td>
 						</tr>
 						<tr v-for="(vcproducto, index) in selecproductosa" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
 							<td width="45%" style="font: 120% sans-serif; padding-left:10px">{{ vcproducto[1] }}</td>
 							<td style="font: 120% sans-serif; padding-left:10px">{{ vcproducto[3] }}</td>
-							<td width="8%">{{ valoridentproducto[vcproducto[7]] }}</td>
 							<td  v-on:click="eliminaproducto(index)"><img src='imagenes/del.png'></td>
 						</tr>
 					</tbody>
@@ -243,7 +240,7 @@
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
 											<tr v-for="(unidadeejecutora,index) in unidadesejecutoras" v-on:click="cargaunidadejecutora(unidadeejecutora[0],unidadeejecutora[1],unidadeejecutora[2])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
-												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ unidadeejecutora[1] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ unidadeejecutora[0] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px; width:60%;">{{ unidadeejecutora[2] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px">{{ unidadeejecutora[3] }}</td>
 											</tr>
@@ -266,8 +263,8 @@
 										<td class="cerrar" style="width:7%" @click="showModal = false">Cerrar</td>
 									</tr>
 									<tr>
-										<td class="tamano01" style="width:3cm">Sector:</td>
-										<td><input type="text" class="form-control" placeholder="Buscar por nombre de sector" v-on:keyup="searchMonitor" v-model="search.keyword" style="width:100%" /></td>
+										<td class="tamano01" style="width:3cm">C&oacute;digo o Sector:</td>
+										<td><input type="text" class="form-control" placeholder="Buscar por c&oacute;digo o nombre de sector" v-on:keyup="searchMonitor" v-model="search.keyword" style="width:100%" /></td>
 									</tr>
 								</table>
 								<table>
@@ -279,7 +276,7 @@
 										</tr>
 									</thead>
 								</table>
-								<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
+								<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 400px; overflow: scroll; overflow-x: hidden; background: white;'>
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
 											<tr v-for="(sector,index) in sectores" v-on:click="cargasector(sector[0],sector[1])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
@@ -306,8 +303,8 @@
 										<td class="cerrar" style="width:7%" @click="showModal2 = false">Cerrar</td>
 									</tr>
 									<tr>
-										<td class="tamano01" style="width:3cm">Programa:</td>
-										<td><input type="text" class="form-control" placeholder="Buscar por nombre del programa" v-on:keyup="searchMonitorPrograms" v-model="searchProgram.keywordProgram" style="width:100%" /></td>
+										<td class="tamano01" style="width:5cm">C&oacute;digo o Programa:</td>
+										<td><input type="text" class="form-control" placeholder="Buscar por c&oacute;digo o nombre del programa" v-on:keyup="searchMonitorPrograms" v-model="searchProgram.keywordProgram" style="width:100%" /></td>
 									</tr>
 								</table>
 								<table>
@@ -350,8 +347,8 @@
 										<td class="cerrar" style="width:7%" @click="showModal3 = false">Cerrar</td>
 									</tr>
 									<tr>
-										<td class="tamano01" style="width:3cm">PRODUCTOS:</td>
-										<td><input type="text" class="form-control" placeholder="Buscar por nombre de productos" v-on:keyup="searchMonitorProducts" v-model="searchProduct.keywordProduct" style="width:100%" /></td>
+										<td class="tamano01" style="width:8cm">C&oacute;digo, producto o indicador producto:</td>
+										<td><input type="text" class="form-control" placeholder="Buscar por c&oacute;digo, nombre de producto o indicador producto" v-on:keyup="searchMonitorProducts" v-model="searchProduct.keywordProduct" style="width:100%" /></td>
 									</tr>
 								</table>
 								<table>

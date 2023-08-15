@@ -267,6 +267,8 @@
 					$out['codigos'] = $codigos;
 				}
 			}break;
+			
+			
 			case 'valsubclaseb':
 			{
 				if(isset($_POST['codigo']))
@@ -403,6 +405,26 @@
 				}
 				$out['anio'] = $anio;
 			}break;
+
+			case 'consultarProgramatico':
+			{
+				$existe = false;
+				if(isset($_POST['bpim']) && isset($_POST['programatico']))
+				{
+					$sqlr = "SELECT SUM(TB2.valorcsf), SUM(TB2.valorssf) FROM ccpproyectospresupuesto AS TB1, ccpproyectospresupuesto_presupuesto AS TB2 WHERE TB1.codigo = '".$_POST['bpim']."' AND TB1.vigencia = '".$_POST['vigencia']."' AND TB1.id = TB2.codigo AND TB2.indicador_producto = '".$_POST['programatico']."'";
+					$resp = mysqli_query($linkbd, $sqlr);
+					$row = mysqli_fetch_row($resp);
+
+					if($row[0] > 0 || $row[1] > 0){
+						$existe = true;
+					}
+
+					$sqlrAd = "SELECT SUM(valor) FROM ccpet_adiciones ";
+
+				}
+				$out['existe'] = $existe;
+			}
+			break;
 		}
 	}
 	if(isset($_GET['tablas']))

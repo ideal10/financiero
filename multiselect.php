@@ -17,7 +17,7 @@
                     placeholder="city name?"
                     label="city" track-by="city_ascii"
                     :options="options"
-                    :multiple="false"
+                    :multiple="true"
                     :taggable="true"
                     ></multiselect>
                 </div>
