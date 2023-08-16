@@ -114,7 +114,6 @@
                         <td class="titulos2">No de acuerdo</td>
                         <td class="titulos2">Cod. Catastral</td>
                         <td class="titulos2">Fecha</td>
-                        <td class="titulos2">Fecha max de pago</td>
                         <td class="titulos2">Valor</td>
                         <td class="titulos2">Tercero</td>
                         <td class="titulos2">Cuotas pactadas</td>
