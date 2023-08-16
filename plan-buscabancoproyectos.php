@@ -8,7 +8,7 @@
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -129,14 +129,15 @@
 				<table>
 					<thead>
 						<tr>
-							<td class='titulos' style="font: 160% sans-serif; border-radius: 5px 0 0 0; width:5%;">id</td>
-							<td class='titulos' style="font: 160% sans-serif; width:20%;">C&oacute;digo</td>
-							<td class='titulos' style="font: 160% sans-serif; width:20%;">Und. Ejecutora</td>
+							<td class='titulos' style="font: 160% sans-serif; border-radius: 5px 0 0 0; width:3%;">id</td>
+							<td class='titulos' style="font: 160% sans-serif; width:10%;">C&oacute;digo</td>
+							<td class='titulos' style="font: 160% sans-serif; width:12%;">Secci&oacute;n presupuestal</td>
 							<td class='titulos' style="font: 160% sans-serif; width:5%;">Vigencia</td>
 							<td class='titulos' style="font: 160% sans-serif; width:30%;">Nombre</td>
 							<td class='titulos' style="font: 160% sans-serif;">Descripci&oacute;n</td>
-							<td class='titulos' style="font: 160% sans-serif; border-radius: 0 5px 0 0;">Aprobado</td>
-							<td class='titulos' style="font: 160% sans-serif; border-radius: 0 5px 0 0;"></td>
+							<td class='titulos' style="font: 160% sans-serif; width:6%;">Aprobado</td>
+							<td class='titulos' style="font: 160% sans-serif; width:5%; border-radius: 0 5px 0 0;"> Eliminar</td>
+							<td class='titulos' style="width:1%;"></td>
 						</tr>
 					</thead>
 				</table>
@@ -144,14 +145,14 @@
 					<table class='inicio'>
 						<tbody>
 							<tr v-for="(proyecto,index) in proyectos" v-on:DblClick="editarsector(proyecto[0])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
-								<td style="font: 120% sans-serif; padding-left:10px; width:5%;">{{ proyecto[0] }}</td>
-								<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ proyecto[2] }}</td>
-								<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ proyecto[1] }}</td>
+								<td style="font: 120% sans-serif; padding-left:10px; width:3%;">{{ proyecto[0] }}</td>
+								<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ proyecto[2] }}</td>
+								<td style="font: 120% sans-serif; padding-left:10px; width:12%;">{{ proyecto[1] }}</td>
 								<td style="font: 120% sans-serif; padding-left:10px; width:5%;">{{ proyecto[3] }}</td>
 								<td style="font: 120% sans-serif; padding-left:10px; width:30%;">{{ proyecto[4] }}</td>
 								<td style="font: 120% sans-serif; padding-left:10px;">{{ proyecto[5] }}</td>
-								<td style="font: 120% sans-serif; padding-left:10px">{{ proyecto[7] }}</td>
-								<td style="width:5%;" v-on:click="preguntardel(proyecto[0],proyecto[2],proyecto[7]);"><img src='imagenes/del.png'></td>
+								<td style="font: 120% sans-serif; padding-left:10px; width:6%;">{{ proyecto[7] }}</td>
+								<td style="width:5%; text-align: center" v-on:click="preguntardel(proyecto[0],proyecto[2],proyecto[7]);"><img src='imagenes/del.png'></td>
 							</tr>
 						</tbody>
 					</table>
@@ -168,7 +169,9 @@
 										<td class="titulosmensajes1" v-bind:style="{color:colortitulosmensaje,}" style=" text-shadow: 7px 4px 5px grey;font-style: italic;border-radius: 50px;">{{titulomensaje}}</td>
 									</tr>
 									<tr>
-										<td class='.cuerpomensajes1' style="text-align:center;"><h3 style="font-size: 20px;font-family:Gotham, 'Helvetica Neue', Helvetica, Arial, 'sans-serif';font-style: italic;">{{ contenidomensaje }}</h3></td>
+										<td class='.cuerpomensajes1' style="text-align:center;">
+											<h3 style="font-size: 20px;font-family:Gotham, 'Helvetica Neue', Helvetica, Arial, 'sans-serif';font-style: italic;">{{ contenidomensaje }}</h3>
+										</td>
 									</tr>
 									<tr>
 										<td class='.cuerpomensajes1' style="padding: 14px;text-align:center">

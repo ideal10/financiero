@@ -98,7 +98,13 @@
 				<tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>
 				<tr><?php menu_desplegable("plan");?></tr>
 				<tr>
-					<td colspan="3" class="cinta"><img src="imagenes/add.png" onClick="location.href='plan-bancoproyctos.php'" class="mgbt" title="Nuevo" /><img src="imagenes/guarda.png" title="Guardar" v-on:click="preguntaguardar('1')" class="mgbt"/><img src="imagenes/busca.png" onClick="location.href='plan-buscabancoproyectos.php'" class="mgbt" title="Buscar"/><img src="imagenes/nv.png" onClick="mypop=window.open('plan-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana"></td>
+					<td colspan="3" class="cinta">
+						<img src="imagenes/add.png" onClick="location.href='plan-bancoproyctos.php'" class="mgbt" title="Nuevo" />
+						<img src="imagenes/guarda.png" title="Guardar" v-on:click="preguntaguardar('1')" class="mgbt"/>
+						<img src="imagenes/busca.png" onClick="location.href='plan-buscabancoproyectos.php'" class="mgbt" title="Buscar"/>
+						<img src="imagenes/nv.png" onClick="mypop=window.open('plan-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+						<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='plan-buscabancoproyectos.php'" class="mgbt"/>
+					</td>
 				</tr>
 			</table>
 			<table class="inicio ancho">

@@ -1608,32 +1608,23 @@ var app = new Vue({
 		
 			await axios.post(URL + '?action=consultarProgramatico', formData)
 			.then((response) => {
-				
-				if(response.data.insertaBien){
-					Swal.fire({
-						position: 'top-end',
-						icon: 'success',
-						title: 'El orden presupuestal se guard&oacute; con Exito',
-						showConfirmButton: false,
-						timer: 1500
-					}).then((response) => {
-							this.redireccionar();
-						});
+				if(response.data.existe){
+					this.toggleMensaje();
+					this.colortitulosmensaje='crimson';
+					this.titulomensaje='Mensaje de Error';
+					this.contenidomensaje='No se puede eliminar detalle, debido a que se utilizó este indicador producto en un proceso presupuestal.';
 				}else{
 				
-					Swal.fire(
-						'Error!',
-						'No se pudo guardar.',
-						'error'
-					);
+					this.selecproductosa.splice(index, 1);
+					this.selecproductosb.splice(index, 1);
+					if(this.selecproductosa.length==0){this.programadobleclick=this.sectordobleclick='colordobleclik';}
 				}
 				
 			});
 			
-			/* this.selecproductosa.splice(index, 1);
-			this.selecproductosb.splice(index, 1);
-			if(this.selecproductosa.length==0){this.programadobleclick=this.sectordobleclick='colordobleclik';} */
+			
 		},
+
 		guardarIdProducto: function()
 		{
 			var nombre_id = this.identproducto;
