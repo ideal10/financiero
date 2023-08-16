@@ -184,7 +184,7 @@
                             <td style='width:8%'>".$row[$con]['cuotas']."</td>
                             <td style='width:8%'>".$rowAbono[0]."</td>
                             <td style='width:8%'>".$cuostasFaltantes."</td>
-                            <td style='width:8%'>".$rowAbono[1]."</td>
+                            <td style='width:8%'>".number_format($rowAbono[1],2)."</td>
                             <td style='width:8%'>".number_format($valorFaltante,2)."</td>
                             <td style='width:8%'>".$row[$con]['estado']."</td>
 
