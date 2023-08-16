@@ -17,8 +17,8 @@
 
 	//----Cuerpo de Documento----
 	$objPHPExcel->setActiveSheetIndex(0)
-	->mergeCells('A1:L1')
-	->mergeCells('A2:L2')
+	->mergeCells('A1:K1')
+	->mergeCells('A2:K2')
 	->setCellValue('A1', 'TESORERÍA - ACUERDO PREDIAL')
 	->setCellValue('A2', 'ACUERDO DE PAGO PREDIAL');
 	$objPHPExcel-> getActiveSheet ()
@@ -40,7 +40,7 @@
 	-> getAlignment ()
 	-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
 	$objPHPExcel-> getActiveSheet ()
-	-> getStyle ('A3:L3')
+	-> getStyle ('A3:K3')
 	-> getAlignment ()
 	-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) ); 
 	$objPHPExcel-> getActiveSheet ()
@@ -50,7 +50,7 @@
 	-> getStartColor ()
 	-> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
-	-> getStyle ("A3:L3")
+	-> getStyle ("A3:K3")
 	-> getFill ()
 	-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 	-> getStartColor ()
@@ -63,9 +63,9 @@
 			)
 		),
 	);
-	$objPHPExcel->getActiveSheet()->getStyle('A1:L1')->applyFromArray($borders);
-	$objPHPExcel->getActiveSheet()->getStyle('A2:L2')->applyFromArray($borders);
-	$objPHPExcel->getActiveSheet()->getStyle('A3:L3')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A1:K1')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A2:K2')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A3:K3')->applyFromArray($borders);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
 
 
@@ -73,15 +73,14 @@
 	->setCellValue('A3', 'No de acuerdo')
 	->setCellValue('B3', 'Cod. Catastral')
 	->setCellValue('C3', 'Fecha')
-	->setCellValue('D3', 'Fecha max de pago')
-	->setCellValue('E3', 'Valor')
-	->setCellValue('F3', 'Tercero')
-	->setCellValue('G3', 'Cuotas pactadas')
-	->setCellValue('H3', 'Cuotas pagas')
-	->setCellValue('I3', 'Cuotas faltantes')
-	->setCellValue('J3', 'Valor pagado')
-	->setCellValue('K3', 'Valor faltante')
-	->setCellValue('L3', 'Estado');
+	->setCellValue('D3', 'Valor')
+	->setCellValue('E3', 'Tercero')
+	->setCellValue('F3', 'Cuotas pactadas')
+	->setCellValue('G3', 'Cuotas pagas')
+	->setCellValue('H3', 'Cuotas faltantes')
+	->setCellValue('I3', 'Valor pagado')
+	->setCellValue('J3', 'Valor faltante')
+	->setCellValue('K3', 'Estado');
 
 	$i = 4;
 
@@ -92,17 +91,16 @@
 		->setCellValueExplicit ("A$i", $_POST['idacuerdo'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("B$i", $_POST['codcatastral'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("C$i", $_POST['fecha_acuerdo'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$i", $_POST['tiem_maxpago'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("E$i", $_POST['valor_pago'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("F$i", $_POST['tercero'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("G$i", $_POST['cuotas'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("H$i", $_POST['cuotasPagas'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("I$i", $_POST['cuotasFaltantes'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("J$i", $_POST['valorPagado'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("K$i", $_POST['valorFaltante'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("L$i", $_POST['estado'][$x], PHPExcel_Cell_DataType :: TYPE_STRING);
+		->setCellValueExplicit ("D$i", $_POST['valor_pago'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("E$i", $_POST['tercero'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F$i", $_POST['cuotas'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("G$i", $_POST['cuotasPagas'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("H$i", $_POST['cuotasFaltantes'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("I$i", $_POST['valorPagado'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("J$i", $_POST['valorFaltante'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("K$i", $_POST['estado'][$x], PHPExcel_Cell_DataType :: TYPE_STRING);
 		
-		$objPHPExcel->getActiveSheet()->getStyle("A$i:L$i")->applyFromArray($borders);
+		$objPHPExcel->getActiveSheet()->getStyle("A$i:K$i")->applyFromArray($borders);
 		
 		$i++;
 
@@ -120,7 +118,6 @@
 	$objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true); 
 	$objPHPExcel->getActiveSheet()->getColumnDimension('J')->setAutoSize(true); 
 	$objPHPExcel->getActiveSheet()->getColumnDimension('K')->setAutoSize(true); 
-	$objPHPExcel->getActiveSheet()->getColumnDimension('L')->setAutoSize(true); 
 	$objPHPExcel->getActiveSheet()->setTitle('Teso-AcuerdoPredial');
 	$objPHPExcel->setActiveSheetIndex(0);
 

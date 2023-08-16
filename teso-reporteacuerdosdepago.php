@@ -155,7 +155,7 @@
                             $vigenciaRp = date('Y');
                         }
                 
-                        $sqlr="SELECT idacuerdo, codcatastral, fecha_acuerdo, tiem_maxpago, valor_pago, tercero, cuotas, estado FROM tesoacuerdopredial WHERE $criterio ORDER BY idacuerdo DESC";
+                        $sqlr="SELECT idacuerdo, codcatastral, fecha_acuerdo, valor_pago, tercero, cuotas, estado FROM tesoacuerdopredial WHERE $criterio ORDER BY idacuerdo DESC";
                         //echo $sqlr."<br>";
                         $row = view($sqlr);
                         $tama=count($row);
@@ -178,7 +178,6 @@
                             <td style='width:7%; text-align:center;'>".$row[$con]['idacuerdo']."</td>
                             <td style='width:8%'>".$row[$con]['codcatastral']."</td>
                             <td style='width:8%'>".$row[$con]['fecha_acuerdo']."</td>
-                            <td style='width:8%'>".$row[$con]['tiem_maxpago']."</td>
                             <td style='width:8%'>".number_format($row[$con]['valor_pago'],2)."</td>
                             <td>".$row[$con]['tercero']." - ".$tercero."</td>
                             <td style='width:8%'>".$row[$con]['cuotas']."</td>
@@ -193,7 +192,6 @@
                                 <input type='hidden' name='idacuerdo[]' id='idacuerdo[]' value='".$row[$con]['idacuerdo']."'>
                                 <input type='hidden' name='codcatastral[]' id='codcatastral[]' value='".$row[$con]['codcatastral']."'>
                                 <input type='hidden' name='fecha_acuerdo[]' id='fecha_acuerdo[]' value='".$row[$con]['fecha_acuerdo']."'>
-                                <input type='hidden' name='tiem_maxpago[]' id='tiem_maxpago[]' value='".$row[$con]['tiem_maxpago']."'>
                                 <input type='hidden' name='valor_pago[]' id='valor_pago[]' value='".$row[$con]['valor_pago']."'>
                                 <input type='hidden' name='tercero[]' id='tercero[]' value='".$row[$con]['tercero']." - ".$tercero."'>
                                 <input type='hidden' name='cuotas[]' id='cuotas[]' value='".$row[$con]['cuotas']."'>
