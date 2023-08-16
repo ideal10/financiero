@@ -138,16 +138,16 @@
                             {
                                 preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fech2);
                                 $f2=$fech2[3]."-".$fech2[2]."-".$fech2[1];
-                                $criterio=" fecha between '$f1' AND '$f2'";
+                                $criterio=" fecha_acuerdo between '$f1' AND '$f2'";
                             }
-                            else{$criterio=" fecha >= '$f1'";}
+                            else{$criterio=" fecha_acuerdo >= '$f1'";}
                         }
                         else if($_POST['fecha2']!='') 
                         {
                             preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fech2);
                             $f2=$fech2[3]."-".$fech2[2]."-".$fech2[1];
                             $vigenciaRp = $fech1[3];
-                            $criterio=" fecha <= '$f2'";
+                            $criterio=" fecha_acuerdo <= '$f2'";
                         }
                         else
                         {
