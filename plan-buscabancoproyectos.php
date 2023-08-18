@@ -159,6 +159,30 @@
 				</div>
 			</div>
 			<input type="hidden"  v-model="numerodel" >
+			<div v-show="showMensaje">
+				<transition name="modal">
+					<div class="modal-mask">
+						<div class="modal-wrapper">
+							<div class="modal-container1">
+								<table id='ventanamensaje1' class='inicio' style="border-radius: 10px;">
+									<tr >
+										<td class="titulosmensajes1" v-bind:style="{color:colortitulosmensaje,}" style=" text-shadow: 7px 4px 5px grey;font-style: italic;border-radius: 50px;">{{titulomensaje}}</td>
+									</tr>
+									<tr>
+										<td class='.cuerpomensajes1' style="text-align:center;"><h3 style="font-size: 20px;font-family:Gotham, 'Helvetica Neue', Helvetica, Arial, 'sans-serif';font-style: italic;">{{ contenidomensaje }}</h3></td>
+									</tr>
+									<tr>
+										<td class='.cuerpomensajes1' style="padding: 14px;text-align:center">
+											<em name="continuar" id="continuar" class="botonflecha" @click="toggleMensaje()">Continuar</em>
+										</td>
+									</tr>
+								</table>
+							</div>
+						</div>
+					</div>
+				</transition>
+			</div>
+			
 			<div v-show="showMensajeSN">
 				<transition name="modal">
 					<div class="modal-mask">

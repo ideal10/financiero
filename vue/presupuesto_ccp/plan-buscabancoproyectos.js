@@ -1,3 +1,5 @@
+const URL = 'vue/presupuesto_ccp/plan-buscabancoproyectos.php';
+
 var app = new Vue({ 
 	el: '#myapp',
 	data:
@@ -5,6 +7,7 @@ var app = new Vue({
 		proyectos:[],
 		proyecto:'',
 		search: {keyword: ''},
+		showMensaje: false,
 		showModal: false,
 		showMensajeSN: false,
 		titulomensaje:'',
@@ -13,6 +16,7 @@ var app = new Vue({
 		numerodel:'',
 		vigencia:'',
 		years:[],
+		opcionmensaje:'',
 	},
 	mounted: 
 	function()
@@ -61,13 +65,62 @@ var app = new Vue({
 				}
 			}
 		},
-		preguntardel:function(iddel,coddel,activo)
+		toggleMensaje: function()
 		{
-			this.toggleMensajeSN();
-			this.colortitulosmensaje='darkgreen';
-			this.titulomensaje='Aprobar Eliminar';
-			this.contenidomensaje='Desea Eliminar el proyecto No'+coddel;
-			this.numerodel=iddel;
+			this.showMensaje = !this.showMensaje;
+			if(this.opcionmensaje!='' && this.showMensaje== false)
+			{
+				switch (this.opcionmensaje)
+				{
+					case '1': 
+						this.opcionmensaje='';
+						this.$refs.codigo.focus();
+						break;
+					case'2':
+						this.opcionmensaje='';
+						this.$refs.nombre.focus();
+						break;
+					case'3':
+						this.opcionmensaje='';
+						this.$refs.descripcion.focus();
+						break;
+					case '4':
+						this.opcionmensaje='';
+						this.$refs.valorrubro.focus();
+						break;
+					case '5':
+						this.opcionmensaje='';
+						this.$refs.fuentef.focus();
+						break;
+				}
+			}
+		},
+		preguntardel: async function(iddel,coddel,activo)
+		{
+			var formData = new FormData();
+
+			formData.append("bpim", coddel);
+			formData.append("vigencia", this.vigencia);
+		
+			await axios.post(URL + '?action=existePresupuestoProyecto', formData)
+			.then((response) => {
+				if(response.data.existe){
+					this.toggleMensaje();
+					this.colortitulosmensaje='crimson';
+					this.titulomensaje='Mensaje de Error';
+					this.contenidomensaje='No se puede eliminar detalle, debido a que se utilizó este proyecto en un proceso presupuestal.';
+				}else{
+				
+					this.toggleMensajeSN();
+					this.colortitulosmensaje='darkgreen';
+					this.titulomensaje='Aprobar Eliminar';
+					this.contenidomensaje='Desea Eliminar el proyecto No'+coddel;
+					this.numerodel=iddel;
+				}
+				
+			});
+
+			
 		},
 		eliminaproyectos: async function(idproy)
 		{

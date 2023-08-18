@@ -49,6 +49,38 @@
 		}
 	}
 
+	if($action == 'existePresupuestoProyecto'){
+		$existe = false;
+		if(isset($_POST['bpim']))
+		{
+			$sqlr = "SELECT SUM(TB2.valorcsf), SUM(TB2.valorssf) FROM ccpproyectospresupuesto AS TB1, ccpproyectospresupuesto_presupuesto AS TB2 WHERE TB1.codigo = '".$_POST['bpim']."' AND TB1.vigencia = '".$_POST['vigencia']."' AND TB1.id = TB2.codproyecto";
+			$resp = mysqli_query($linkbd, $sqlr);
+			$row = mysqli_fetch_row($resp);
+
+			if($row[0] > 0 || $row[1] > 0){
+				$existe = true;
+			}
+
+			$sqlrAd = "SELECT SUM(valor) FROM ccpet_adiciones WHERE bpim = '".$_POST['bpim']."' AND vigencia = '".$_POST['vigencia']."' ";
+			$respAd = mysqli_query($linkbd, $sqlrAd);
+			$rowAd = mysqli_fetch_row($respAd);
+
+			if($rowAd[0] > 0){
+				$existe = true;
+			}
+
+			$sqlrTraslado = "SELECT SUM(valor) FROM ccpet_traslados WHERE bpim = '".$_POST['bpim']."' AND vigencia = '".$_POST['vigencia']."' ";
+			$respTraslado = mysqli_query($linkbd, $sqlrTraslado);
+			$rowTraslado = mysqli_fetch_row($respTraslado);
+			
+			if($rowTraslado[0] > 0){
+				$existe = true;
+			}
+
+		}
+		$out['existe'] = $existe;
+	}
+
 	header("Content-type: application/json");
 	echo json_encode($out);
 	die();
