@@ -79,7 +79,7 @@
 			vertical-align: middle;
 			}
 			.modal-body{
-				max-height: 280px;
+				max-height: 400px;
 				overflow-y: scroll;
 			}
 			.modal-intermetio{
@@ -140,7 +140,6 @@
 				</td>
         	</tr>
 		</table>
-		<div class="subpantalla" style="height:520px; width:99.6%; overflow:hidden;">
 			<div id="myapp" style="height:inherit;" v-cloak>
                 <div class="row">
 					<div class="col-12">
@@ -200,14 +199,15 @@
 							<table>
 								<thead>
 									<tr>
-										<td class='titulos' width="30%"  style="padding-left: 10px; font: 160% sans-serif; border-radius: 5px 0px 0px 0px;">C&oacute;digo</td>
-										<td class='titulos' width="40%"  style="font: 160% sans-serif;">Nombre</td>
-										<td class='titulos' width="30%" style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px;">Tipo</td>
+										<td class='titulos' width="20%"  style="padding-left: 10px; font: 160% sans-serif; border-radius: 5px 0px 0px 0px;">CCPET</td>
+										<td class='titulos' style="font: 160% sans-serif;">Nombre</td>
+										<td class='titulos' width="10%"  style="font: 160% sans-serif;">Tipo</td>
+										<td class='titulos' width="30%" style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px; text-align: center">Asignar presupuesto</td>
 									</tr>
 								</thead>
 							</table>
 						</div>
-						<div style="margin: 0px 10px 10px; border-radius: 0 0 0 5px; max-height: 390px; overflow: scroll; overflow-x: hidden; background: white; ">
+						<div style="margin: 0px 10px 10px; border-radius: 0 0 0 5px; height: 390px; overflow: scroll; overflow-x: hidden; background: white; resize: vertical;">
 							<table class='inicio inicio--no-shadow' style='margin: 10px; border-radius: 4px;'>
 								<tbody v-if="mostrar_resultados_ingresos">
 									<?php
@@ -215,10 +215,9 @@
 										$co2='zebra2';
 									?>
 									<tr v-for="ingreso in ingresos" :class=" ingreso[2] == 'A' ? 'background_active' : 'background_active_1' " class='<?php echo $co; ?>' style="font: 130% sans-serif;">
-										<td width="10%" style="padding-left: 10px; ">{{ ingreso[0] }}</td>
-										<td width="30%" >{{ ingreso[1] }}</td>
-										<td width="10%" >{{ ingreso[2] }}</td>
-										<td width="20%" >  </td>
+										<td width="20%" style="padding-left: 10px; ">{{ ingreso[0] }}</td>
+										<td>{{ ingreso[1] }}</td>
+										<td width="9%">{{ ingreso[2] }}</td>
 										<td width="30%" v-if="ingreso[2] == 'C' " v-on:dblclick="agregarPresupuesto(ingreso[0])" style='text-rendering: optimizeLegibility; cursor: pointer !important; text-align:center; background-color: FBE71B;'>
 											{{ formatonumero(valorIngresoCuenta[ingreso[0]]) }}
 										</td>
@@ -320,7 +319,7 @@
 												</div>
 											</div>
 										</div>
-										<div class="modal-body" style='height:140px; paddind: 0px'>
+										<div class="modal-body" style='height:140px; padding: 0px'>
 											<table v-if="show_table_search" class="table table-hover" >
 												<thead>
 													<tr>
@@ -402,7 +401,7 @@
                                                         <tr v-for="fuente in fuentes" v-on:click="seleccionarFuente(fuente)"  v-on:dblclick= "continuar" v-bind:class="fuente[0] === fuente_p ? 'background_active_color' : ''" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
                                                             <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ fuente[1] }}</td>
                                                             <td style="font: 120% sans-serif; padding-left:10px">{{ fuente[2] }}</td>
-                                                            <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ valorIngreso[fuente[1]] }}</td>
+                                                            <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ formatonumero(valorIngreso[fuente[1]]) }}</td>
                                                             
                                                             <?php
                                                             $aux=$co;
@@ -433,7 +432,7 @@
 										<div class="modal-header">
                                             <div class="row">
                                                 <div class="col-10">
-                                                    <h5 class="modal-title">Fuentes</h5>
+                                                    <h5 class="modal-title">Asignar presupuesto</h5>
                                                 </div>
                                                 <div class="col-2">
                                                     <button type="button" class="btn btn-secondary" v-on:click="buscarFuente()">Volver</button>
@@ -450,7 +449,7 @@
                                                         <div class="form-group">
                                                             <label for="valorSolo">Valor:</label>
                                                             <input type="number" v-model="valorSolo" v-on:keydown.enter.prevent="guardarValorSolo" class="form-control mx-sm-3">
-                                                            
+                                                            {{ formatonumero(valorSolo) }}
                                                         </div>
                                                     </form>
                                                 </div>
@@ -563,7 +562,6 @@
 				</div>
 				<span id="end_page"> </span>
 			</div>	
-		</div>
 		
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>

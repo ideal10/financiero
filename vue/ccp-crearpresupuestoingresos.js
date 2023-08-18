@@ -737,6 +737,7 @@ var app = new Vue({
         agregarPresupuesto: async function(cuenta){
             if(this.vigencia != 0 && this.vigencia != ''){
                 this.cuin_p = '';
+                this.searchFuente.keywordFuente = '';
                 this.cuentaActual = '';
                 this.cuentaActual = cuenta;
                 this.valorTotal = 0;
@@ -1436,6 +1437,7 @@ var app = new Vue({
         },
         
         formatonumero: function(valor){
+            valor = valor == null ? 0 : valor
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
     },

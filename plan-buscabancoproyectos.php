@@ -117,8 +117,8 @@
 						<td class="cerrar" style="width:7%" onClick="location.href='plan-principal.php'">Cerrar</td>
 					</tr>
 					<tr>
-						<td class="tamano01" style="width:3cm">Proyecto:</td>
-						<td><input type="text" class="form-control" placeholder="Buscar por nombre de Proyecto" v-on:keyup="searchProyecto" v-model="search.keyword" style="width:100%" /></td>
+						<td class="tamano01" style="width:8cm">Buscar por BPIM o nombre de proyecto:</td>
+						<td><input type="text" class="form-control" placeholder="Buscar por BPIM o nombre de Proyecto" v-on:keyup="searchProyecto" v-model="search.keyword" style="width:100%" /></td>
 						<td style="width:7%">
 							<select v-model="vigencia" style="width:100%" v-on:change="cargabase">
 								<option v-for="year in years" :value="year[0]">{{ year[0] }}</option>
@@ -182,7 +182,7 @@
 					</div>
 				</transition>
 			</div>
-			
+
 			<div v-show="showMensajeSN">
 				<transition name="modal">
 					<div class="modal-mask">
