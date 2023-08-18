@@ -118,7 +118,10 @@ e<?php
 
         $activos = array();
 
-        $sqlActivos = "SELECT DET.placa, DET.nombre, CAB.fechareg, DET.fechacom, DET.fechact, DET.clasificacion, DET.grupo, DET.tipo FROM acticrearact_det AS DET INNER JOIN acticrearact AS CAB ON CAB.codigo = DET.codigo WHERE DET.estado='S' $filtroFechas $filtroPlacas $filtroGrupo $filtroGrupo $filtroTipo ORDER BY DET.codigo ASC";
+        $tipoAnt = "";
+        $cont = 0;
+
+        $sqlActivos = "SELECT DET.placa, DET.nombre, CAB.fechareg, DET.fechacom, DET.fechact, DET.clasificacion, DET.grupo, DET.tipo FROM acticrearact_det AS DET INNER JOIN acticrearact AS CAB ON CAB.codigo = DET.codigo WHERE DET.estado='S' $filtroFechas $filtroPlacas $filtroClase $filtroGrupo $filtroTipo ORDER BY DET.placa ASC";
         $resActivos = mysqli_query($linkbd, $sqlActivos);
         while ($rowActivos = mysqli_fetch_row($resActivos) ) {
             
@@ -143,6 +146,65 @@ e<?php
 
             $tipo = $rowActivos[7] . " - " . $rowTipo[0];
 
+            $sqlValorActi = "SELECT SUM(valdebito) FROM comprobante_det WHERE tipo_comp = '70' AND numacti = '$rowActivos[0]'";
+            $rowValorActi = mysqli_fetch_row(mysqli_query($linkbd, $sqlValorActi));
+
+            $valorActivo = $rowValorActi[0];
+
+            $sqlDep = "SELECT SUM(valcredito) FROM comprobante_det WHERE tipo_comp = '78' AND numacti = '$rowActivos[0]'";
+            $rowDep = mysqli_fetch_row(mysqli_query($linkbd, $sqlDep));
+
+            $valorDepreciado = $rowDep[0];
+
+            $valorCorrecion = 0;
+
+            $valorPorDepreciar = $valorActivo - $valorDepreciado + $valorCorrecion;
+
+            if ($tipoAnt != "") {
+                if ($tipoAnt == $rowActivos[7]) {
+
+                    $cont += 1;
+                    $totalValorActivos += $valorActivo;
+                    $totalDepreciado += $valorDepreciado;
+                    $totalCorreccion += $valorCorrecion;
+                    $totalValorPorDepreciar += $valorPorDepreciar;
+                }
+                else {
+
+                    array_push($datosActi, ""); //placa
+                    array_push($datosActi, ""); //nombre
+                    array_push($datosActi, ""); 
+                    array_push($datosActi, ""); 
+                    array_push($datosActi, ""); 
+                    array_push($datosActi, ""); 
+                    array_push($datosActi, "Totales"); 
+                    array_push($datosActi, $cont); 
+                    array_push($datosActi, $totalValorActivos); 
+                    array_push($datosActi, $totalDepreciado); 
+                    array_push($datosActi, $totalCorreccion); 
+                    array_push($datosActi, $totalValorPorDepreciar); 
+        
+                    array_push($activos, $datosActi);
+
+                    $cont = 0;
+                    $totalValorActivos = $valorActivo;
+                    $totalDepreciado = $valorDepreciado;
+                    $totalCorreccion = $valorCorrecion;
+                    $totalValorPorDepreciar = $valorPorDepreciar;
+                    $datosActi = array();
+                }
+            }
+            else {
+
+                $cont += 1;
+                $totalValorActivos += $valorActivo;
+                $totalDepreciado += $valorDepreciado;
+                $totalCorreccion += $valorCorrecion;
+                $totalValorPorDepreciar += $valorPorDepreciar;
+            }
+
+            $tipoAnt = $rowActivos[7];
+
             array_push($datosActi, $rowActivos[0]); //placa
             array_push($datosActi, $rowActivos[1]); //nombre
             array_push($datosActi, $fechaRegistro); 
@@ -151,6 +213,10 @@ e<?php
             array_push($datosActi, $clase); 
             array_push($datosActi, $grupo); 
             array_push($datosActi, $tipo); 
+            array_push($datosActi, $valorActivo); 
+            array_push($datosActi, $valorDepreciado); 
+            array_push($datosActi, $valorCorrecion); 
+            array_push($datosActi, $valorPorDepreciar); 
 
             array_push($activos, $datosActi);
         }

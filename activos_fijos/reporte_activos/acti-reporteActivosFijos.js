@@ -85,6 +85,8 @@ var app = new Vue({
                 //validacion placas
                 if ((this.placaInicial == "" && this.placaFinal == "") || (this.placaInicial != "" && this.placaFinal != "")) {
 
+                    this.loading = true;
+
                     var formData = new FormData();
 
                     formData.append("fechaIni", fechaInicial);
@@ -102,6 +104,7 @@ var app = new Vue({
                         this.activos = response.data.activos;
                     });
 
+                    this.loading = false;
                 }
                 else {
                     Swal.fire("Mal uso de filtro", "Debes llenar las dos placas o no llenar ninguna placa", "info");    
