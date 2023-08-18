@@ -19,7 +19,7 @@ e<?php
 
         $clases = array();
 
-        $sqlClase = "SELECT * from actipo where niveluno = '0' and estado = 'S'";
+        $sqlClase = "SELECT * FROM actipo WHERE niveluno = '0' AND estado = 'S'";
 		$resClase = mysqli_query($linkbd,$sqlClase);
         while ($rowClase = mysqli_fetch_row($resClase)) {
             
@@ -51,7 +51,7 @@ e<?php
         $grupo = $_GET['grupo'];
         $tipos = array();
         
-        $sqlr = "SELECT * FROM actipo WHERE niveluno = '$grupo' AND niveldos = '$clase' and estado = 'S' ";
+        $sqlr = "SELECT * FROM actipo WHERE niveluno = '$grupo' AND niveldos = '$clase' AND estado = 'S' ";
 		$resp = mysqli_query($linkbd,$sqlr);
         while ($row = mysqli_fetch_row($resp)) {
             
@@ -116,12 +116,47 @@ e<?php
             $filtroTipo = "";
         }
 
-        $sqlActivos = "SELECT DET.placa, DET.nombre, CAB.fechareg, DET.fechacom, DET.fechact, DET.clasificacion, DET.grupo, DET.tipo,  FROM acticrearact_det AS DET INNER JOIN acticrearact AS CAB ON CAB.codigo = DET.codigo WHERE DET.estado='S' $filtroFechas $filtroPlacas $filtroGrupo $filtroGrupo $filtroTipo ORDER BY DET.codigo ASC";
+        $activos = array();
+
+        $sqlActivos = "SELECT DET.placa, DET.nombre, CAB.fechareg, DET.fechacom, DET.fechact, DET.clasificacion, DET.grupo, DET.tipo FROM acticrearact_det AS DET INNER JOIN acticrearact AS CAB ON CAB.codigo = DET.codigo WHERE DET.estado='S' $filtroFechas $filtroPlacas $filtroGrupo $filtroGrupo $filtroTipo ORDER BY DET.codigo ASC";
         $resActivos = mysqli_query($linkbd, $sqlActivos);
         while ($rowActivos = mysqli_fetch_row($resActivos) ) {
             
-            var_dump($rowActivos);
+            $datosActi = array();
+
+            $fechaRegistro = date("d/m/Y", strtotime($rowActivos[2]));
+            $fechaCompra = date("d/m/Y", strtotime($rowActivos[3]));
+            $fechaActivacion = date("d/m/Y", strtotime($rowActivos[4]));
+
+            $sqlClase = "SELECT nombre FROM actipo WHERE codigo = '$rowActivos[5]' AND niveluno = '0' AND estado = 'S'";
+            $rowClase = mysqli_fetch_row(mysqli_query($linkbd, $sqlClase));
+
+            $clase = $rowActivos[5] . " - " . $rowClase[0];
+
+            $sqlGrupo = "SELECT nombre FROM actipo WHERE codigo = '$rowActivos[6]' AND niveluno='$rowActivos[5]' AND estado = 'S'";
+            $rowGrupo = mysqli_fetch_row(mysqli_query($linkbd, $sqlGrupo));
+
+            $grupo = $rowActivos[6] . " - " . $rowGrupo[0];
+
+            $sqlTipo = "SELECT nombre FROM actipo WHERE codigo = '$rowActivos[7]' AND niveluno = '$rowActivos[6]' AND niveldos = '$rowActivos[5]' AND estado = 'S'";
+            $rowTipo = mysqli_fetch_row(mysqli_query($linkbd, $sqlTipo));
+
+            $tipo = $rowActivos[7] . " - " . $rowTipo[0];
+
+            array_push($datosActi, $rowActivos[0]); //placa
+            array_push($datosActi, $rowActivos[1]); //nombre
+            array_push($datosActi, $fechaRegistro); 
+            array_push($datosActi, $fechaCompra); 
+            array_push($datosActi, $fechaActivacion); 
+            array_push($datosActi, $clase); 
+            array_push($datosActi, $grupo); 
+            array_push($datosActi, $tipo); 
+
+            array_push($activos, $datosActi);
         }
+
+        $out['activos'] = $activos;
+
     }
 
     header("Content-type: application/json");

@@ -151,26 +151,39 @@
                         </table>
 
 						<div class='subpantalla' style='height:64vh; width:99.2%; margin-top:0px; resize: vertical;'>
-                            <table class=''>
+                            <table class='tablamv'>
                                 <thead>
                                     <tr>
-										<th class="titulosnew00" style="width:8%;">Placa</th>
+										<th class="titulosnew00" style="width:6%;">Placa</th>
 										<th class="titulosnew00">Nombre</th>
-										<th class="titulosnew00" style="width:8%;">Fecha creación</th>
-										<th class="titulosnew00" style="width:8%;">Fecha compra</th>
-										<th class="titulosnew00" style="width:8%;">Fecha activación</th>
-										<th class="titulosnew00" style="width:8%;">Clase</th>
-										<th class="titulosnew00" style="width:8%;">Grupo</th>
-										<th class="titulosnew00" style="width:8%;">Tipo</th>
-										<th class="titulosnew00" style="width:8%;">Valor activo</th>
-										<th class="titulosnew00" style="width:8%;">Valor depreciado</th>
-										<th class="titulosnew00" style="width:8%;">Valor correción</th>
-										<th class="titulosnew00" style="width:8%;">Valor por depreciar</th>
+										<th class="titulosnew00" style="width:6%;">Fecha creación</th>
+										<th class="titulosnew00" style="width:6%;">Fecha compra</th>
+										<th class="titulosnew00" style="width:6%;">Fecha activación</th>
+										<th class="titulosnew00" style="width:10%;">Clase</th>
+										<th class="titulosnew00" style="width:10%;">Grupo</th>
+										<th class="titulosnew00" style="width:10%;">Tipo</th>
+										<th class="titulosnew00" style="width:7%;">Valor activo</th>
+										<th class="titulosnew00" style="width:7%;">Valor depreciado</th>
+										<th class="titulosnew00" style="width:7%;">Valor correción</th>
+										<th class="titulosnew00" style="width:7%;">Valor por depreciar</th>
+										<th style="width:1%;"></th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
-										
+                                    <tr v-for="(activo,index) in activos" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style="font: 100% sans-serif;">
+										<td style="width:6%; text-align:left;">{{ activo[0] }}</td>
+										<td style="text-align:left;">{{ activo[1] }}</td>
+										<td style="width:6%; text-align:center;">{{ activo[2] }}</td>
+										<td style="width:6%; text-align:center;">{{ activo[3] }}</td>
+										<td style="width:6%; text-align:center;">{{ activo[4] }}</td>
+										<td style="width:10%; text-align:left;">{{ activo[5] }}</td>
+										<td style="width:10%; text-align:left;">{{ activo[6] }}</td>
+										<td style="width:10%; text-align:left;">{{ activo[7] }}</td>
+										<td style="width:7%; text-align:center;">{{formatonumero(10000000)}}</td>
+										<td style="width:7%; text-align:center;">{{formatonumero(10000000)}}</td>
+										<td style="width:7%; text-align:center;">{{formatonumero(10000000)}}</td>
+										<td style="width:7%; text-align:center;">{{formatonumero(10000000)}}</td>
+										<td style="width:1%;"></td>
                                     </tr>
                                 </tbody>
                             </table>

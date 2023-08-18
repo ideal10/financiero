@@ -13,6 +13,7 @@ var app = new Vue({
         tipos: [],
         placaInicial: '',
         placaFinal: '',
+        activos: [],
     },
 
     mounted: function(){
@@ -98,6 +99,7 @@ var app = new Vue({
                     .then((response) => {
                         
                         console.log(response.data);
+                        this.activos = response.data.activos;
                     });
 
                 }
