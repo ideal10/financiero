@@ -150,23 +150,22 @@
                             </tr>
                         </table>
 
-						<div class='subpantalla' style='height:64vh; width:99.2%; margin-top:0px; resize: vertical;'>
-                            <table class='tablamv'>
+						<div class='subpantalla' style='height:64vh; width:99.2%; margin-top:0px; resize: vertical; overflow-x:hidden;'>
+                            <table class=''>
                                 <thead>
                                     <tr>
 										<th class="titulosnew00" style="width:6%;">Placa</th>
 										<th class="titulosnew00">Nombre</th>
 										<th class="titulosnew00" style="width:6%;">Fecha creación</th>
 										<th class="titulosnew00" style="width:6%;">Fecha compra</th>
-										<th class="titulosnew00" style="width:6%;">Fecha activación</th>
+										<th class="titulosnew00" style="width:6%;">Fecha <br> activación</th>
 										<th class="titulosnew00" style="width:10%;">Clase</th>
 										<th class="titulosnew00" style="width:10%;">Grupo</th>
 										<th class="titulosnew00" style="width:10%;">Tipo</th>
 										<th class="titulosnew00" style="width:7%;">Valor activo</th>
 										<th class="titulosnew00" style="width:7%;">Valor depreciado</th>
 										<th class="titulosnew00" style="width:7%;">Valor correción</th>
-										<th class="titulosnew00" style="width:7%;">Valor por depreciar</th>
-										<th style="width:1%;"></th>
+										<th class="titulosnew00" style="width:7%;">Valor por <br> depreciar</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -179,11 +178,10 @@
 										<td style="width:10%; text-align:left;">{{ activo[5] }}</td>
 										<td style="width:10%; text-align:left;">{{ activo[6] }}</td>
 										<td style="width:10%; text-align:left;">{{ activo[7] }}</td>
-										<td style="width:7%; text-align:center;">{{formatonumero(10000000)}}</td>
-										<td style="width:7%; text-align:center;">{{formatonumero(10000000)}}</td>
-										<td style="width:7%; text-align:center;">{{formatonumero(10000000)}}</td>
-										<td style="width:7%; text-align:center;">{{formatonumero(10000000)}}</td>
-										<td style="width:1%;"></td>
+										<td style="width:7%; text-align:right;">{{formatonumero(activo[8])}}</td>
+										<td style="width:7%; text-align:right;">{{formatonumero(activo[9])}}</td>
+										<td style="width:7%; text-align:right;">{{formatonumero(activo[10])}}</td>
+										<td style="width:7%; text-align:right;">{{formatonumero(activo[11])}}</td>
                                     </tr>
                                 </tbody>
                             </table>
