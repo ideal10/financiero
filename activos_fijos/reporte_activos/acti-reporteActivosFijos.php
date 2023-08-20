@@ -120,9 +120,11 @@ e<?php
 
         $tipoAnt = "";
         $cont = 0;
+        $cantidad = 0;
 
         $sqlActivos = "SELECT DET.placa, DET.nombre, CAB.fechareg, DET.fechacom, DET.fechact, DET.clasificacion, DET.grupo, DET.tipo FROM acticrearact_det AS DET INNER JOIN acticrearact AS CAB ON CAB.codigo = DET.codigo WHERE DET.estado='S' $filtroFechas $filtroPlacas $filtroClase $filtroGrupo $filtroTipo ORDER BY DET.placa ASC";
         $resActivos = mysqli_query($linkbd, $sqlActivos);
+        $totalRespuesta = mysqli_num_rows($resActivos);
         while ($rowActivos = mysqli_fetch_row($resActivos) ) {
             
             $datosActi = array();
@@ -177,7 +179,7 @@ e<?php
                     array_push($datosActi, ""); 
                     array_push($datosActi, ""); 
                     array_push($datosActi, ""); 
-                    array_push($datosActi, "Totales"); 
+                    array_push($datosActi, "TOTALES"); 
                     array_push($datosActi, $cont); 
                     array_push($datosActi, $totalValorActivos); 
                     array_push($datosActi, $totalDepreciado); 
@@ -186,7 +188,7 @@ e<?php
         
                     array_push($activos, $datosActi);
 
-                    $cont = 0;
+                    $cont = 1;
                     $totalValorActivos = $valorActivo;
                     $totalDepreciado = $valorDepreciado;
                     $totalCorreccion = $valorCorrecion;
@@ -219,6 +221,27 @@ e<?php
             array_push($datosActi, $valorPorDepreciar); 
 
             array_push($activos, $datosActi);
+
+            $cantidad++;
+
+            if ($cantidad == $totalRespuesta) {
+
+                $datosActi = array();
+
+                array_push($datosActi, ""); //placa
+                array_push($datosActi, ""); //nombre
+                array_push($datosActi, ""); 
+                array_push($datosActi, ""); 
+                array_push($datosActi, ""); 
+                array_push($datosActi, ""); 
+                array_push($datosActi, "TOTALES"); 
+                array_push($datosActi, $cont); 
+                array_push($datosActi, $totalValorActivos); 
+                array_push($datosActi, $totalDepreciado); 
+                array_push($datosActi, $totalCorreccion); 
+                array_push($datosActi, $totalValorPorDepreciar); 
+                array_push($activos, $datosActi);
+            }
         }
 
         $out['activos'] = $activos;

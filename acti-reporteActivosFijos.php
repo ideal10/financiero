@@ -77,7 +77,7 @@
 								<img src="imagenes/guardad.png" title="Guardar" class="mgbt1">
 								<img src="imagenes/buscad.png" v-on:click="location.href=''" class="mgbt1" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('acti-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-								<img src="imagenes/excel.png" title="Excel" class="mgbt">
+								<img src="imagenes/excel.png" v-on:click="excel" title="Excel" class="mgbt">
 							</td>
 						</tr>
 					</table>
@@ -169,7 +169,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(activo,index) in activos" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style="font: 100% sans-serif;">
+                                    <tr v-for="(activo,index) in activos" v-bind:class="(activo[0] == '' ? 'saludo2a' : 'saludo1a')" style="font: 100% sans-serif;" v-on:dblclick="fichaTecnica(activo)">
 										<td style="width:6%; text-align:left;">{{ activo[0] }}</td>
 										<td style="text-align:left;">{{ activo[1] }}</td>
 										<td style="width:6%; text-align:center;">{{ activo[2] }}</td>
@@ -182,6 +182,19 @@
 										<td style="width:7%; text-align:right;">{{formatonumero(activo[9])}}</td>
 										<td style="width:7%; text-align:right;">{{formatonumero(activo[10])}}</td>
 										<td style="width:7%; text-align:right;">{{formatonumero(activo[11])}}</td>
+
+										<input type='hidden' name='placa[]' v-model="activo[0]">
+										<input type='hidden' name='nombre[]' v-model="activo[1]">
+										<input type='hidden' name='fechaCreacion[]' v-model="activo[2]">
+										<input type='hidden' name='fechaCompra[]' v-model="activo[3]">
+										<input type='hidden' name='fechaActivacion[]' v-model="activo[4]">
+										<input type='hidden' name='clase[]' v-model="activo[5]">
+										<input type='hidden' name='grupo[]' v-model="activo[6]">
+										<input type='hidden' name='tipo[]' v-model="activo[7]">
+										<input type='hidden' name='valorActivo[]' v-model="activo[8]">
+										<input type='hidden' name='valorDepreciado[]' v-model="activo[9]">
+										<input type='hidden' name='valorCorrecion[]' v-model="activo[10]">
+										<input type='hidden' name='ValorXDepreciar[]' v-model="activo[11]">
                                     </tr>
                                 </tbody>
                             </table>

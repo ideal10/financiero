@@ -99,8 +99,7 @@ var app = new Vue({
 
                     await axios.post('activos_fijos/reporte_activos/acti-reporteActivosFijos.php?action=buscarActivos', formData)
                     .then((response) => {
-                        
-                        console.log(response.data);
+                    
                         this.activos = response.data.activos;
                     });
 
@@ -112,6 +111,29 @@ var app = new Vue({
             }
             else {
                 Swal.fire("Mal uso de filtro", "Debes llenar las dos fechas o no llenar ninguna fecha", "info");
+            }
+        },
+
+        excel: function() {
+
+            if (this.activos != '') {
+
+                document.form2.action="acti-excelReporteActivosFijos.php";
+				document.form2.target="_BLANK";
+				document.form2.submit(); 
+            }
+            else {
+                Swal.fire("Faltan datos", "warning");
+            }
+        },
+
+        fichaTecnica: function(aux) {
+
+            if (aux[0] != "") {
+
+                var x = "acti-fichaActivoFijo.php?placa="+aux[0];
+                window.open(x, '_blank');
+                window.focus();
             }
         },
     }
