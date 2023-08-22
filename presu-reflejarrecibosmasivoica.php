@@ -80,7 +80,7 @@
 		</script>
 		<style>
 			.progress-container {
-				width: 80%;
+				width: 100%;
 				background-color: #f0f0f0;
 				border-radius: 5px;
 				overflow: hidden;
@@ -90,7 +90,22 @@
 				width: 0;
 				height: 30px;
 				background-color: #4caf50;
-				transition: width 0.5s ease-in-out;
+				transition: width 0.5s ease-in-out, transform 0.5s ease-in-out;
+				transform-origin: left;
+				transform: skewX(-20deg);
+				border-top-right-radius: 5px;
+				border-bottom-right-radius: 5px;
+			}
+
+			.progress-bar::before {
+				content: '';
+				position: absolute;
+				width: 100%;
+				height: 100%;
+				background-color: #388e3c;
+				transform-origin: right;
+				transform: skewX(20deg) translateX(100%);
+				transition: transform 0.5s ease-in-out;
 			}
 		</style>
 	</head>
@@ -155,6 +170,9 @@
 					<tbody>
 						<?php
 							if($_POST['oculto']==3){
+								unset($_POST['estado1cc']);
+								unset($_POST['estado2cc']);
+								unset($_POST['fechacc']);
 								unset($_POST['recaudocc']);
 								unset($_POST['conceptocc']);
 								unset($_POST['valtotaltescc']);
@@ -166,7 +184,7 @@
 								preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechafin'],$fecha);
 								$fechaFinal = "$fecha[3]-$fecha[2]-$fecha[1]";
 
-								$sqlr = "SELECT id_recibos, valor, estado, id_comp, descripcion, tipo, vigencia FROM tesoreciboscaja WHERE estado != 'N' AND tipo = '2' AND fecha >= '$fechaInicial' AND fecha <= '$fechaFinal' GROUP BY id_recibos";
+								$sqlr = "SELECT id_recibos, valor, estado, id_comp, descripcion, tipo, vigencia, fecha FROM tesoreciboscaja WHERE estado != 'N' AND tipo = '2' AND fecha >= '$fechaInicial' AND fecha <= '$fechaFinal' GROUP BY id_recibos";
 								$resp = mysqli_query($linkbd_v7, $sqlr);
 								$ntr = mysqli_num_rows($resp);
 								while ($row = mysqli_fetch_row($resp)){
@@ -184,6 +202,9 @@
 										$dif = $row[1] - round($rw[1]);
 										$difround = round($dif,-1);
 										if ($difround != 0){
+											$_POST['estado1cc'][] = $row[2];
+											$_POST['estado2cc'][] = 'S';
+											$_POST['fechacc'][] = $row[7];
 											$_POST['recaudocc'][] = $row[0];
 											$_POST['conceptocc'][] = $row[4];
 											$_POST['valtotaltescc'][] = $row[1];
@@ -191,6 +212,9 @@
 											$_POST['diferenciacc'][] = $difround;
 										}
 									}else{
+										$_POST['estado1cc'][] = $row[2];
+										$_POST['estado2cc'][] = 'N';
+										$_POST['fechacc'][] = $row[7];
 										$_POST['recaudocc'][] = $row[0];
 										$_POST['conceptocc'][] = $row[4];
 										$_POST['valtotaltescc'][] = $row[1];
@@ -201,8 +225,11 @@
 							}
 							$iter = 'saludo1b';
 							$iter2 = 'saludo2b';
-							for($k=0; $k<count($_POST['recaudocc']);$k++){
+							for($k=0; $k<count($_POST['recaudocc']); $k++){
 								echo "
+										<input type='hidden' name='estado1cc[]' value='".$_POST['estado1cc'][$k]."'/>
+										<input type='hidden' name='estado2cc[]' value='".$_POST['estado2cc'][$k]."'/>
+										<input type='hidden' name='fechacc[]' value='".$_POST['fechacc'][$k]."'/>
 										<input type='hidden' name='recaudocc[]' value='".$_POST['recaudocc'][$k]."'/>
 										<input type='hidden' name='conceptocc[]' value='".$_POST['conceptocc'][$k]."'/>
 										<input type='hidden' name='valtotaltescc[]' value='".$_POST['valtotaltescc'][$k]."'/>
@@ -210,7 +237,8 @@
 										<input type='hidden' name='diferenciacc[]' value='".$_POST['diferenciacc'][$k]."'/>
 										<input type='hidden' name='estilocc[]' value='".$_POST['estilocc'][$k]."'/>
 										<tr class='$iter' style='text-transform:uppercase;'>
-											<td style='width:7%;' id='1'>".$_POST['recaudocc'][$k]."</td>
+											<td style='width:4%;'>".$_POST['estado1cc'][$k]."</td>
+											<td style='width:6%;'>".$_POST['recaudocc'][$k]."</td>
 											<td style='width:32%;' id='2'>".$_POST['conceptocc'][$k]."</td>
 											<td style='text-align:right;width:3%;' id='3'>$".number_format($_POST['valtotaltescc'][$k],2,',','.')."</td>
 											<td style='text-align:right;width:4.5%;' id='6'>$".number_format($_POST['valtotalcontcc'][$k],2,',','.')."</td>
