@@ -15,7 +15,7 @@
 		<meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Presupuesto CCPET</title>
+		<title>:: IDEAL 10 - Activos Fijos</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
@@ -63,7 +63,7 @@
 	<body>
 		<header>
 			<table>
-				<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
+				<tr><script>barra_imagenes("acti");</script><?php cuadro_titulos();?></tr>
 			</table>
 		</header>
 
@@ -71,7 +71,7 @@
 			<section id="myapp" v-cloak >
 				<nav>
 					<table>
-						<tr><?php menu_desplegable("ccpet");?></tr>
+						<tr><?php menu_desplegable("acti");?></tr>
 						<tr>
 							<td colspan="3" class="cinta">
 								<img src="imagenes/add2.png" v-on:click="location.href=''" class="mgbt1" title="Nuevo">
@@ -92,127 +92,133 @@
 							</tr>
 
 							<tr>
-								<td class="tamano01" style="width:3.5cm;">.: Placa:</td>
+								<td class="textonew01" style="width:3.5cm;">.: Placa:</td>
 								<td>
 									<input type="text" v-model="placa" style="text-align:center;" readonly>
 								</td>
                                 
-								<td class="tamano01" style="width:3.5cm;">.: Nombre:</td>
+								<td class="textonew01" style="width:3.5cm;">.: Nombre:</td>
 								<td colspan="3">
 									<input type="text" v-model="nombre" style="width: 98%" readonly>
 								</td>
 
-								<td rowspan="10" colspan="2" style="text-align: right;"><img v-bind:src="img" alt="Foto" width="200" height="150"> </td>
+								<td rowspan="10" colspan="2" style="text-align: right;"><img v-bind:src="img" alt="Foto" width="250" height="200"> </td>
 							</tr> 
                             
-                            <tr>
-                                <td class="tamano01" style="width:3.5cm;">.: Fecha registro:</td>
-								<td>
-									<input type="text" v-model="fechaRegistro" style="text-align:center;" readonly>
-								</td>
-                                
-								<td class="tamano01" style="width:3.5cm;">.: Fecha de compra:</td>
+                            <tr> 
+								<td class="textonew01" style="width:3.5cm;">.: Fecha de compra:</td>
 								<td>
 									<input type="text" v-model="fechaCompra" style="text-align:center;" readonly>
 								</td>
 
-                                <td class="tamano01" style="width:3.5cm;">.: Fecha de activación:</td>
+                                <td class="textonew01" style="width:3.5cm;">.: Fecha de activación:</td>
 								<td>
 									<input type="text" v-model="fechaActivacion" style="text-align:center;" readonly>
 								</td>
                             </tr>
 
-                            <tr>
-                                <td class="tamano01" style="width:3.5cm;">.: Valor activo:</td>
+							<tr>
+								<td class="textonew01" style="width:3.5cm;">.: Fecha registro:</td>
+								<td>
+									<input type="text" v-model="fechaRegistro" style="text-align:center;" readonly>
+								</td>
+
+								<td class="textonew01" style="width:3.5cm;">.: Valor activo:</td>
 								<td>
 									<input type="text" v-model="formatonumero(valorActivo)" style="text-align:center;" readonly>
 								</td>
-                                
-								<td class="tamano01" style="width:3.5cm;">.: Valor depreciado:</td>
+							</tr>
+
+                            <tr>
+								<td class="textonew01" style="width:3.5cm;">.: Valor depreciado:</td>
 								<td>
 									<input type="text" v-model="formatonumero(valorDepreciado)" style="text-align:center;" readonly>
 								</td>
 
-                                <td class="tamano01" style="width:3.5cm;">.: Valor Corrección:</td>
+                                <td class="textonew01" style="width:3.5cm;">.: Valor Corrección:</td>
 								<td>
 									<input type="text" v-model="formatonumero(valorCorreccion)" style="text-align:center;" readonly>
 								</td>
                             </tr>
 
                             <tr>
-                                <td class="tamano01" style="width:3.5cm;">.: Referencia:</td>
+                                <td class="textonew01" style="width:3.5cm;">.: Referencia:</td>
 								<td>
 									<input type="text" v-model="referencia" readonly>
 								</td>
                                 
-								<td class="tamano01" style="width:3.5cm;">.: Modelo:</td>
+								<td class="textonew01" style="width:3.5cm;">.: Modelo:</td>
 								<td>
 									<input type="text" v-model="modelo" readonly>
 								</td>
+                            </tr>
 
-                                <td class="tamano01" style="width:3.5cm;">.: Serie:</td>
+							<tr>
+								<td class="textonew01" style="width:3.5cm;">.: Serie:</td>
 								<td>
 									<input type="text" v-model="serial" readonly>
 								</td>
-                            </tr>
+
+								<td class="textonew01" style="width:3.5cm;">.: Estado:</td>
+								<td>
+									<input type="text" v-model="estadoActivo" style="width: 100%" readonly>
+								</td>
+							</tr>
                             
                             <tr>
-                                <td class="tamano01" style="width:3.5cm;">.: Clase:</td>
+                                <td class="textonew01" style="width:3.5cm;">.: Clase:</td>
 								<td colspan="3">
 									<input type="text" v-model="clase" style="width: 100%" readonly>
 								</td>
                             </tr>
 
                             <tr>
-                                <td class="tamano01" style="width:3.5cm;">.: Grupo:</td>
+                                <td class="textonew01" style="width:3.5cm;">.: Grupo:</td>
 								<td colspan="3">
 									<input type="text" v-model="grupo" style="width: 100%" readonly>
 								</td>
                             </tr>
 
                             <tr>
-                                <td class="tamano01" style="width:3.5cm;">.: Tipo:</td>
+                                <td class="textonew01" style="width:3.5cm;">.: Tipo:</td>
 								<td colspan="3">
 									<input type="text" v-model="tipo" style="width: 100%" readonly>
 								</td>
                             </tr>
 
                             <tr>
-                                <td class="tamano01" style="width:3.5cm;">.: Prototipo:</td>
+                                <td class="textonew01" style="width:3.5cm;">.: Prototipo:</td>
 								<td>
 									<input type="text" v-model="prototipo" style="width: 100%" readonly>
 								</td>
 
-                                <td class="tamano01" style="width:3.5cm;">.: Area:</td>
+                                <td class="textonew01" style="width:3.5cm;">.: Area:</td>
 								<td>
 									<input type="text" v-model="area" style="width: 100%" readonly>
 								</td>
+                            </tr>
 
-                                <td class="tamano01" style="width:3.5cm;">.: Ubicación:</td>
+							<tr>
+								<td class="textonew01" style="width:3.5cm;">.: Ubicación:</td>
 								<td>
 									<input type="text" v-model="ubicacion" style="width: 100%" readonly>
 								</td>
-                            </tr>
+							</tr>
 
                             <tr>
-                                <td class="tamano01" style="width:3.5cm;">.: Centro de costos:</td>
+                                <td class="textonew01" style="width:3.5cm;">.: Centro de costos:</td>
 								<td>
 									<input type="text" v-model="cc" style="width: 100%" readonly>
 								</td>
 
-                                <td class="tamano01" style="width:3.5cm;">.: Disposición de activo:</td>
+                                <td class="textonew01" style="width:3.5cm;">.: Disposición de activo:</td>
 								<td>
 									<input type="text" v-model="disposicion" style="width: 100%" readonly>
-								</td>
-
-                                <td class="tamano01" style="width:3.5cm;">.: Estado:</td>
-								<td>
-									<input type="text" v-model="estadoActivo" style="width: 100%" readonly>
 								</td>
                             </tr>
 
                             <tr>
-                                <td class="tamano01" style="width:3.5cm;">.: Responsable:</td>
+                                <td class="textonew01" style="width:3.5cm;">.: Responsable:</td>
 								<td colspan="3">
 									<input type="text" v-model="responsable" style="width: 100%" readonly>
 								</td>
