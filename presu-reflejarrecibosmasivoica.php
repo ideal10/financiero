@@ -16,17 +16,17 @@
 		<meta name="viewport" content="user-scalable=no">
 		<title>:: IDEAL 10 - Administraci&oacute;n</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
-		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" /> 
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
 		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
-		<script type="text/javascript" src="css/programas.js"></script>
-		<script type="text/javascript" src="css/calendario.js"></script>
+		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			function buscar(){
-				var fechaini = document.getElementById("fechaini").value;
-				var fechafin = document.getElementById("fechafin").value;
+				var fechaini = document.getElementById("fc_1198971545").value;
+				var fechafin = document.getElementById("fc_1198971546").value;
 				if(fechaini != '' && fechafin != ''){
 					document.form2.oculto.value = '3';
 					startProgressAndSubmit();
@@ -111,28 +111,26 @@
 				</td>
 			</tr>	
 		</table>
-		<div class="progress-container">
-			<div class="progress-bar" id="progress-bar"></div>
-		</div>
 		<form name="form2" method="post" action="">  
-			<table width="100%" class="inicio" >
+			<table class="inicio ancho" >
 				<tr>
-					<td class="titulos" colspan="9">:: Buscar .: Recibos de Caja ICA</td>
+					<td class="titulos" colspan="7">:: Buscar .: Recibos de Caja ICA</td>
 					<td class="cerrar" style='width:7%' onClick="location.href='cont-principal.php'">Cerrar</td>
 					<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto']; ?>">
 					<input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST['iddeshff'];?>">	 
 				</tr>                       
 				<tr>
-					<td  class="saludo1" >Fecha Inicial: </td>
-					<td><input type="text" name="fechaini" id="fechaini" title="YYYY/MM/DD"  value="<?php echo $_POST['fechaini'];?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" onchange="" maxlength="10" class="colordobleclik" onClick="displayCalendarFor('fechaini');" ></td>
-					<td  class="saludo1" >Fecha Final: </td>
-					<td ><input type="search" name="fechafin" id="fechafin" title="YYYY/MM/DD"  value="<?php echo $_POST['fechafin']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" onchange="" maxlength="10" class="colordobleclik" onClick="displayCalendarFor('fechafin');"></td>
-					<td style=" padding-bottom: 0em"><em class="botonflecha" onClick="buscar()">Buscar</em></td>
-					<td>
-					<div class="progress-container">
-						<div class="progress-bar" id="progress-bar"></div>
-					</div>
+					<td class="saludo1" style='width:3.5cm'>Fecha Inicial: </td>
+					<td style='width:15%'><input type="text" name="fechaini" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fechaini'];?>" class="colordobleclik" onClick="displayCalendarFor('fc_1198971545');" autocomplete="off" onChange="" readonly></td>
+					<td class="saludo1" style='width:3.5cm'>Fecha Final: </td>
+					<td style='width:15%'><input type="text" name="fechafin" id="fc_1198971546" title="DD/MM/YYYY" value="<?php echo $_POST['fechafin']; ?>" class="colordobleclik" onClick="displayCalendarFor('fc_1198971546');" autocomplete="off" onChange="" readonly></td>
+					<td style='width:15%'><em class="botonflecha" onClick="buscar()">Buscar</em></td>
+					<td style='width:15%'>
+						<div class="progress-container">
+							<div class="progress-bar" id="progress-bar"></div>
+						</div>
 					</td>
+					<td></td>
 				</tr>
 			</table>
 			<div class='subpantalla' style='height:66vh; width:99.2%; margin-top:0px; overflow:hidden'>
@@ -140,7 +138,7 @@
 					<thead>
 						<tr style="text-align:Center;">
 							<th class="titulosnew02" >Tesoreria</th>
-							<th class="titulosnew03"  style="width:24%;">Presupuesto</th>
+							<th class="titulosnew03"  style="width:14%;">Presupuesto</th>
 							<th class="titulosnew05"  style="width:7.9%;"></th>
 						</tr>
 						<tr style="text-align:Center;">
@@ -163,6 +161,11 @@
 								unset($_POST['valtotalcontcc']);
 								unset($_POST['diferenciacc']);
 								$xy = 0;
+								preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'],$fecha);
+								$fechaInicial = "$fecha[3]-$fecha[2]-$fecha[1]";
+								preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechafin'],$fecha);
+								$fechaFinal = "$fecha[3]-$fecha[2]-$fecha[1]";
+
 								$sqlr = "SELECT id_recibos, valor, estado, id_comp, descripcion, tipo, vigencia FROM tesoreciboscaja WHERE estado != 'N' AND tipo = '2' AND fecha >= '$fechaInicial' AND fecha <= '$fechaFinal' GROUP BY id_recibos";
 								$resp = mysqli_query($linkbd_v7, $sqlr);
 								$ntr = mysqli_num_rows($resp);
@@ -170,7 +173,10 @@
 									$xy++;
 									$progress = ($xy / $ntr) * 100;
 									echo "<script>updateProgress($progress);</script>";
-									usleep(10000);
+									//usleep(10000);
+									flush();
+									ob_flush();
+									usleep(5);
 									$sql = "SELECT sum(valor) FROM pptorecibocajappto WHERE idrecibo = '$row[0]'";
 									$rs = mysqli_query($linkbd_v7, $sql);
 									$rw = mysqli_fetch_row($rs);
@@ -203,7 +209,7 @@
 										<input type='hidden' name='valtotalcontcc[]' value='".$_POST['valtotalcontcc'][$k]."'/>
 										<input type='hidden' name='diferenciacc[]' value='".$_POST['diferenciacc'][$k]."'/>
 										<input type='hidden' name='estilocc[]' value='".$_POST['estilocc'][$k]."'/>
-										<tr class='$iter' style='text-transform:uppercase;background-color:yellow;' >
+										<tr class='$iter' style='text-transform:uppercase;'>
 											<td style='width:7%;' id='1'>".$_POST['recaudocc'][$k]."</td>
 											<td style='width:32%;' id='2'>".$_POST['conceptocc'][$k]."</td>
 											<td style='text-align:right;width:3%;' id='3'>$".number_format($_POST['valtotaltescc'][$k],2,',','.')."</td>

@@ -195,7 +195,7 @@
 						echo "
 						<table class='inicio' align='center' width='100%'>
 							<tr>
-								<td colspan='2' class='titulos'>.: Resultados Busqueda:</td>
+								<td colspan='5' class='titulos'>.: Resultados Busqueda:</td>
 								<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 									<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
@@ -212,14 +212,38 @@
 							</tr>
 							<tr>
 								<td class='titulos2' style=\"width:5%\">Item</td>
-								<td class='titulos2' style=\"width:80%\">Nombre</td>
-								<td class='titulos2' style=\"width:5%\">Editar</td>							
+								<td class='titulos2' style=\"width:30%\">Nombre</td>
+								<td class='titulos2' style=\"width:15%\">Clase</td>
+								<td class='titulos2' style=\"width:15%\">Grupo</td>
+								<td class='titulos2' style=\"width:15%\">Tipo</td>	
+								<td class='titulos2' style=\"width:5%\"></td>	
+
 							</tr>";
 						$iter='saludo1a';
 						$iter2='saludo2';
 						$filas=1;
 						while ($row =mysqli_fetch_row($resp)) 
 						{
+							$sqlrDet = "SELECT tipo FROM acti_activos_det WHERE id_cab = '$row[0]'";
+							$respDet = mysqli_query($linkbd, $sqlrDet);
+							$rowDet = mysqli_fetch_row($respDet);
+
+							$clase = substr($rowDet[0], 0, 1);
+							$grupo = substr($rowDet[0], 1, 2);
+							$tipo = substr($rowDet[0], 3, 3);
+
+							$sqlrClase = "SELECT nombre FROM actipo WHERE codigo = '$clase'";
+							$respClase = mysqli_query($linkbd, $sqlrClase);
+							$rowClase = mysqli_fetch_row($respClase);
+
+							$sqlrGrupo = "SELECT nombre FROM actipo WHERE codigo = '$grupo' AND niveluno = '$clase' AND tipo = 2";
+							$respGrupo = mysqli_query($linkbd, $sqlrGrupo);
+							$rowGrupo = mysqli_fetch_row($respGrupo);
+
+							$sqlrTipo = "SELECT nombre FROM actipo WHERE codigo = '$tipo' AND niveluno = '$grupo' AND niveldos = '$clase' AND tipo = 3";
+							$respTipo = mysqli_query($linkbd, $sqlrTipo);
+							$rowTipo = mysqli_fetch_row($respTipo);
+
 							$estilo2="";
 							if ($_GET['idcta']==$row[0]) {
 								$estilo2="background-color: yellow;";
@@ -231,16 +255,13 @@
 							echo"<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $row[0])\" style='text-transform:uppercase; $estilo2 $estilo' >
 									<td>$row[0]</td>
 									<td>$row[1]</td>
-									";		
+									<td>$clase - $rowClase[0]</td>
+									<td>$grupo - $rowGrupo[0]</td>
+									<td colspan = '2'>$tipo - $rowTipo[0]</td>
+									</tr>";		
 									$idcta="'".$row[0]."'";
 									$numfil="'".$filas."'";
-									echo"<td style='text-align:center;'>
-										<a onClick=\"verUltimaPos($idcta, $numfil, $row[0])\" style='cursor:pointer;'>
-											<img src='imagenes/b_edit.png' style='width:18px' title='Editar'>
-										</a>
-									</td>
-								</tr>";
-							
+									
 							$con+=1;
 							$aux=$iter;
 							$iter=$iter2;
