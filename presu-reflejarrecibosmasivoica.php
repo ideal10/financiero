@@ -120,12 +120,12 @@
 					<input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST['iddeshff'];?>">	 
 				</tr>                       
 				<tr>
-					<td class="saludo1" style='width:4cm'>Fecha Inicial: </td>
+					<td class="saludo1" style='width:3.5cm'>Fecha Inicial: </td>
 					<td style='width:15%'><input type="text" name="fechaini" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fechaini'];?>" class="colordobleclik" onClick="displayCalendarFor('fc_1198971545');" autocomplete="off" onChange="" readonly></td>
-					<td class="saludo1" style='width:4cm'>Fecha Final: </td>
-					<td style='width:15%'><input type="text" name="fechafin" id="fc_1198971546" title="DD/MM/YYYY" value="<?php echo $_POST['fechafin']; ?>"  class="colordobleclik" onClick="displayCalendarFor('fc_1198971546');" autocomplete="off" onChange="" readonly></td>
-					<td style=" padding-bottom: 0em"><em class="botonflecha" onClick="buscar()">Buscar</em></td>
-					<td>
+					<td class="saludo1" style='width:3.5cm'>Fecha Final: </td>
+					<td style='width:15%'><input type="text" name="fechafin" id="fc_1198971546" title="DD/MM/YYYY" value="<?php echo $_POST['fechafin']; ?>" class="colordobleclik" onClick="displayCalendarFor('fc_1198971546');" autocomplete="off" onChange="" readonly></td>
+					<td style='width:15%'><em class="botonflecha" onClick="buscar()">Buscar</em></td>
+					<td style='width:15%'>
 						<div class="progress-container">
 							<div class="progress-bar" id="progress-bar"></div>
 						</div>
@@ -171,9 +171,12 @@
 								$ntr = mysqli_num_rows($resp);
 								while ($row = mysqli_fetch_row($resp)){
 									$xy++;
-									$progress = ($xy / $ntr) * 100;echo "pro:".$progress;
+									$progress = ($xy / $ntr) * 100;
 									echo "<script>updateProgress($progress);</script>";
-									usleep(10000);
+									//usleep(10000);
+									flush();
+									ob_flush();
+									usleep(5);
 									$sql = "SELECT sum(valor) FROM pptorecibocajappto WHERE idrecibo = '$row[0]'";
 									$rs = mysqli_query($linkbd_v7, $sql);
 									$rw = mysqli_fetch_row($rs);
@@ -206,7 +209,7 @@
 										<input type='hidden' name='valtotalcontcc[]' value='".$_POST['valtotalcontcc'][$k]."'/>
 										<input type='hidden' name='diferenciacc[]' value='".$_POST['diferenciacc'][$k]."'/>
 										<input type='hidden' name='estilocc[]' value='".$_POST['estilocc'][$k]."'/>
-										<tr class='$iter' style='text-transform:uppercase;background-color:yellow;' >
+										<tr class='$iter' style='text-transform:uppercase;'>
 											<td style='width:7%;' id='1'>".$_POST['recaudocc'][$k]."</td>
 											<td style='width:32%;' id='2'>".$_POST['conceptocc'][$k]."</td>
 											<td style='text-align:right;width:3%;' id='3'>$".number_format($_POST['valtotaltescc'][$k],2,',','.')."</td>
