@@ -25,8 +25,8 @@
 		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			function buscar(){
-				var fechaini = document.getElementById("fechaini").value;
-				var fechafin = document.getElementById("fechafin").value;
+				var fechaini = document.getElementById("fc_1198971545").value;
+				var fechafin = document.getElementById("fc_1198971546").value;
 				if(fechaini != '' && fechafin != ''){
 					document.form2.oculto.value = '3';
 					startProgressAndSubmit();
@@ -121,9 +121,9 @@
 				</tr>                       
 				<tr>
 					<td class="saludo1" style='width:4cm'>Fecha Inicial: </td>
-					<td style='width:15%'><input type="text" name="fechaini" id="fc_1198971545" title="YYYY/MM/DD" value="<?php echo $_POST['fechaini'];?>" class="colordobleclik" onClick="displayCalendarFor('fc_1198971545');" autocomplete="off" onChange="" readonly></td>
+					<td style='width:15%'><input type="text" name="fechaini" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fechaini'];?>" class="colordobleclik" onClick="displayCalendarFor('fc_1198971545');" autocomplete="off" onChange="" readonly></td>
 					<td class="saludo1" style='width:4cm'>Fecha Final: </td>
-					<td style='width:15%'><input type="text" name="fechafin" id="fc_1198971546" title="YYYY/MM/DD" value="<?php echo $_POST['fechafin']; ?>"  class="colordobleclik" onClick="displayCalendarFor('fc_1198971546');" autocomplete="off" onChange="" readonly></td>
+					<td style='width:15%'><input type="text" name="fechafin" id="fc_1198971546" title="DD/MM/YYYY" value="<?php echo $_POST['fechafin']; ?>"  class="colordobleclik" onClick="displayCalendarFor('fc_1198971546');" autocomplete="off" onChange="" readonly></td>
 					<td style=" padding-bottom: 0em"><em class="botonflecha" onClick="buscar()">Buscar</em></td>
 					<td>
 						<div class="progress-container">
@@ -161,12 +161,17 @@
 								unset($_POST['valtotalcontcc']);
 								unset($_POST['diferenciacc']);
 								$xy = 0;
+								preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'],$fecha);
+								$fechaInicial = "$fecha[3]-$fecha[2]-$fecha[1]";
+								preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechafin'],$fecha);
+								$fechaFinal = "$fecha[3]-$fecha[2]-$fecha[1]";
+
 								$sqlr = "SELECT id_recibos, valor, estado, id_comp, descripcion, tipo, vigencia FROM tesoreciboscaja WHERE estado != 'N' AND tipo = '2' AND fecha >= '$fechaInicial' AND fecha <= '$fechaFinal' GROUP BY id_recibos";
 								$resp = mysqli_query($linkbd_v7, $sqlr);
 								$ntr = mysqli_num_rows($resp);
 								while ($row = mysqli_fetch_row($resp)){
 									$xy++;
-									$progress = ($xy / $ntr) * 100;
+									$progress = ($xy / $ntr) * 100;echo "pro:".$progress;
 									echo "<script>updateProgress($progress);</script>";
 									usleep(10000);
 									$sql = "SELECT sum(valor) FROM pptorecibocajappto WHERE idrecibo = '$row[0]'";
