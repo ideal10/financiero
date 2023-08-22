@@ -1,84 +1,26 @@
 
-const URL = 'presupuesto_ccpet/parametros/ccp-ordenpresupuestal.php';
+const URL = './ejemplo-vue-back.php';
 
-/* import Multiselect from "vue-multiselect"; */
 
-/* Vue.component('v-select', VueSelect.VueSelect) */
 
 const app = Vue.createApp({
-    components: {
-        vSelect: window["VueMultiselect"]
-    },
-
-    /* components: { Multiselect: window.VueMultiselect.default }, */
-
-    /* components: { Multiselect }, */
-
+    
     data() {
-      return {
-        ordenPresu: 1,
-        loading: false,
-
-        selectedOutput: '',
-         outputOptions: [
-      {id:1, name: "Sold"},
-      {id:2, name: "Purchased"}
-    ],
-        books: [
-            { title: "Old Man's War" },
-            { title: "The Lock Artist" },
-            { title: "HTML5" },
-            { title: "Right Ho Jeeves" },
-            { title: "The Code of the Wooster" },
-            { title: "Thank You Jeeves" }
-          ],
-
-          value: [],
-            options: [
-                 {
-                   "city": "San Martin",
-                   "city_ascii": "San Martin",
-                   "lat": -33.06998533,
-                   "lng": -68.49001612,
-                   "pop": 99974,
-                   "country": "Argentina",
-                   "iso2": "AR",
-                   "iso3": "ARG",
-                   "province": "Mendoza",
-                   "timezone": "America/Argentina/Mendoza"
-                 },
-                 {
-                   "city": "San Nicolas",
-                   "city_ascii": "San Nicolas",
-                   "lat": -33.33002114,
-                   "lng": -60.24000289,
-                   "pop": 117123.5,
-                   "country": "Argentina",
-                   "iso2": "AR",
-                   "iso3": "ARG",
-                   "province": "Ciudad de Buenos Aires",
-                   "timezone": "America/Argentina/Buenos_Aires"
-                 },
-                 {
-                   "city": "San Francisco",
-                   "city_ascii": "San Francisco",
-                   "lat": -31.43003375,
-                   "lng": -62.08996749,
-                   "pop": 43231,
-                   "country": "Argentina",
-                   "iso2": "AR",
-                   "iso3": "ARG",
-                   "province": "Córdoba",
-                   "timezone": "America/Argentina/Cordoba"
-                 }
-            ]
-      }
+        return {
+            ordenPresu: 1,
+            loading: false,
+            rubrosInicial: [],
+            rubrosAd: [],
+            rubrosJoin: [],
+            rubrosTrasladosCred: [],
+            accounts: []
+        }
     },
 
     mounted() {
-		  this.loading = false;
-          this.cargarParametros();
-	  },
+        this.cargarParametros();
+		this.loading = false;
+	},
 
     computed: {
       
@@ -97,22 +39,45 @@ const app = Vue.createApp({
         async cargarParametros() {
 
             this.loading = true;
-
-            /* this.tipo_comp = this.getParametros('tipo_comprobante');
-            let formData = new FormData();
-            formData.append("tipo_comp", this.tipo_comp); */
             
             await axios.post(URL)
             .then((response) => {
-                if(response.data.ordenPresu != null)
-                    this.ordenPresu = response.data.ordenPresu;
-                
+                /* if(response.data.rubrosInicial != null) */
+                this.rubrosInicial = response.data.rubrosInicial;
+                this.rubrosAd = response.data.rubrosAd;
+                this.rubrosTrasladosCred = response.data.rubrosTrasladosCred;
+                this.accounts = response.data.accounts;
+
             }).catch((error) => {
                 this.error = true;
                 console.log(error)
             }).finally(() => {
                 this.loading = false;
-            });     
+                this.orderAccounts();
+            });
+
+
+        },
+
+        orderAccounts(){
+
+            //concatenar y filtrar los rubros que se utilizaron en el presupuesto inicial, adicion y traslados cred.
+            const rubros = this.rubrosInicial.concat(this.rubrosAd, this.rubrosTrasladosCred);
+            const dataArr = new Set(rubros);
+            this.rubrosJoin = [...dataArr];
+
+            const filterAccounts = this.accounts.map((element) => {
+                let largeAccount = element[0].length;
+                let a = (this.rubrosJoin.find((e) => e[0].substring(0, largeAccount) == element[0]));
+                return a != undefined ? element : ''
+            });
+
+            const shortenAccount = filterAccounts.filter((element) => element != '');
+
+            const completeAccounts = this.rubrosJoin.concat(shortenAccount);
+
+            console.log(completeAccounts.sort());
+
         },
 
         //metodos par aeste archivo
@@ -164,7 +129,6 @@ const app = Vue.createApp({
         },
 
         redireccionar(){
-            
             location.href ="ccp-ordenpresupuestal.php";
         },
 
