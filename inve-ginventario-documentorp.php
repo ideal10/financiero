@@ -75,7 +75,7 @@
 					$_POST['numtop']=mysqli_num_rows($resp);
 					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 					//$sqlr="SELECT DISTINCT TB1.consvigencia FROM pptorp_detalle TB1, pptocuentas TB2, conceptoscontables TB3 WHERE TB1.cuenta = TB2.cuenta AND TB1.tipo_mov='201' AND TB1.vigencia='$vigusu' $crit1 AND TB2.codconcecausa = TB3.codigo AND TB3.almacen = 'S' ORDER BY TB1.consvigencia DESC";
-					$sqlr = "SELECT idrp, SUM(valor), vigencia FROM ccpetdc_detalle WHERE vigencia='$vigusu' AND destino_compra='01' GROUP BY idrp";
+					$sqlr = "SELECT idrp, SUM(valor), vigencia, LEFT(productoservicio, 1) FROM ccpetdc_detalle WHERE vigencia='$vigusu' AND destino_compra='01' GROUP BY idrp";
 					$resp=mysqli_query($linkbd, $sqlr);
 					$numcontrol=$_POST['nummul']+1;
 					if($nuncilumnas==$numcontrol){
@@ -120,38 +120,37 @@
 							
 							while($row=mysqli_fetch_row($resp))
 							{
-								$sqlrAlm = "SELECT consec, tiporeg FROM almginventario WHERE codmov = '".$row[0]."' AND fecha LIKE '%".$row[2]."%' AND tipomov = '1'";
-								$resAlm = mysqli_query($linkbd, $sqlrAlm);
-								$totRp = 0;
-								while($rowAlm = mysqli_fetch_row($resAlm)){
-
-									$sqlrAlmDet = "SELECT SUM(valortotal) FROM almginventario_det WHERE codigo = '".$rowAlm[0]."' AND tipomov = '1' AND tiporeg = '".$rowAlm[1]."' GROUP BY codigo, tiporeg";
-									$resAlmDet = mysqli_query($linkbd, $sqlrAlmDet);
-									$rowAlmDet = mysqli_fetch_row($resAlmDet);
-									$totRp += $rowAlmDet[0];
-									//echo $rowAlmDet[0]." < ".$row[1]."---->".$row[0]."<br>";
-									
+								if ($row[3] <= 4) {
+									$sqlrAlm = "SELECT consec, tiporeg FROM almginventario WHERE codmov = '".$row[0]."' AND fecha LIKE '%".$row[2]."%' AND tipomov = '1'";
+									$resAlm = mysqli_query($linkbd, $sqlrAlm);
+									$totRp = 0;
+									while($rowAlm = mysqli_fetch_row($resAlm)){
+	
+										$sqlrAlmDet = "SELECT SUM(valortotal) FROM almginventario_det WHERE codigo = '".$rowAlm[0]."' AND tipomov = '1' AND tiporeg = '".$rowAlm[1]."' GROUP BY codigo, tiporeg";
+										$resAlmDet = mysqli_query($linkbd, $sqlrAlmDet);
+										$rowAlmDet = mysqli_fetch_row($resAlmDet);
+										$totRp += $rowAlmDet[0];
+										//echo $rowAlmDet[0]." < ".$row[1]."---->".$row[0]."<br>";
+										
+									}
+	
+									if($totRp < $row[1]){
+	
+										$sqlr1="SELECT fecha,detalle,valor,vigencia FROM ccpetrp WHERE consvigencia='$row[0]' and vigencia='$vigusu'";
+										$result=mysqli_query($linkbd, $sqlr1);
+										$row2=mysqli_fetch_row($result);
+										echo"<tr class='$co' onClick=\"ponprefijo('$row[0]','$row2[1]','$row2[2]','$row2[3]')\" style='text-transform:uppercase'>
+										<td>$row[0]</td>
+										<td>$row2[0]</td>
+										<td>$row2[1]</td>
+										<td colspan='2'>$row2[2]</td>
+										</tr>";
+										$aux=$co;
+										$co=$co2;
+										$co2=$aux;
+	
+									}	
 								}
-
-								if($totRp < $row[1]){
-
-									$sqlr1="SELECT fecha,detalle,valor,vigencia FROM ccpetrp WHERE consvigencia='$row[0]' and vigencia='$vigusu'";
-									$result=mysqli_query($linkbd, $sqlr1);
-									$row2=mysqli_fetch_row($result);
-									echo"<tr class='$co' onClick=\"ponprefijo('$row[0]','$row2[1]','$row2[2]','$row2[3]')\" style='text-transform:uppercase'>
-									<td>$row[0]</td>
-									<td>$row2[0]</td>
-									<td>$row2[1]</td>
-									<td colspan='2'>$row2[2]</td>
-									</tr>";
-									$aux=$co;
-									$co=$co2;
-									$co2=$aux;
-
-								}
-
-
-								
 							}
 							
 								
