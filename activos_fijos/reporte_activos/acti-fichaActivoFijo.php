@@ -107,6 +107,20 @@
         $out['foto'] = $rowActivos['foto'];
     }
 
+    if ($action == 'cargaImagen') {
+
+        $placa = $_POST['placa'];
+        $foto = $_FILES['imagen']['name'];    
+        $direccion = "../../informacion/proyectos/temp/";
+        $targetFile = $direccion.basename($foto);
+
+        move_uploaded_file($_FILES['imagen']['tmp_name'], $targetFile);
+
+        $query = "UPDATE acticrearact_det SET foto = '$foto' WHERE placa = '$placa'";
+        mysqli_query($linkbd, $query);
+
+        $out['insertaBien'] = true;
+    }
 
     header("Content-type: application/json");
     echo json_encode($out);
