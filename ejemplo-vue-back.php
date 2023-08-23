@@ -24,6 +24,7 @@
         $rubrosAd = [];
         $rubrosTrasladosCred = [];
         $accounts = [];
+        $fuentes = [];
 
         $vigencia = '2023';
 
@@ -33,9 +34,8 @@
             $rubro = '';
             $rubroNom = [];
             $rubro = $rowIni[0]."-".$rowIni[1];
-            $nombre = buscacuentaccpetgastos($rowIni[0], $maxVersion)." - ".buscaNombreFuenteCCPET($rowIni[1]);
+            /* $nombre = buscacuentaccpetgastos($rowIni[0], $maxVersion)." - ".buscaNombreFuenteCCPET($rowIni[1]); */
             array_push($rubroNom, $rubro);
-            array_push($rubroNom, $nombre);
             array_push($rubrosInicial, $rubroNom);
         }
 
@@ -45,9 +45,8 @@
             $rubro = '';
             $rubroNom = [];
             $rubro = $rowAd[0]."-".$rowAd[1];
-            $nombre = buscacuentaccpetgastos($rowAd[0], $maxVersion)." - ".buscaNombreFuenteCCPET($rowAd[1]);
+            /* $nombre = buscacuentaccpetgastos($rowAd[0], $maxVersion)." - ".buscaNombreFuenteCCPET($rowAd[1]); */
             array_push($rubroNom, $rubro);
-            array_push($rubroNom, $nombre);
             array_push($rubrosAd, $rubroNom);
         }
 
@@ -57,22 +56,28 @@
             $rubro = '';
             $rubroNom = [];
             $rubro = $rowTrasladosCred[0]."-".$rowTrasladosCred[1];
-            $nombre = buscacuentaccpetgastos($rowTrasladosCred[0], $maxVersion)." - ".buscaNombreFuenteCCPET($rowTrasladosCred[1]);
+            /* $nombre = buscacuentaccpetgastos($rowTrasladosCred[0], $maxVersion)." - ".buscaNombreFuenteCCPET($rowTrasladosCred[1]); */
             array_push($rubroNom, $rubro);
-            array_push($rubroNom, $nombre);
             array_push($rubrosTrasladosCred, $rubroNom);
         }
 
-        $sqlrAccounts = "SELECT codigo, nombre FROM cuentasccpet WHERE tipo = 'A' AND version = $maxVersion AND SUBSTRING(codigo, 1, 3) != '2.3'";
+        $sqlrAccounts = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE version = $maxVersion AND SUBSTRING(codigo, 1, 3) != '2.3'";
         $respAccounts = mysqli_query($linkbd, $sqlrAccounts);
         while($rowAccounts = mysqli_fetch_row($respAccounts)){
             array_push($accounts, $rowAccounts);
+        }
+
+        $sqlrFuentes = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo";
+        $respFuentes = mysqli_query($linkbd, $sqlrFuentes);
+        while($rowFuentes = mysqli_fetch_row($respFuentes)){
+            array_push($fuentes, $rowFuentes);
         }
 
         $out['rubrosInicial'] = $rubrosInicial;
         $out['rubrosAd'] = $rubrosAd;
         $out['rubrosTrasladosCred'] = $rubrosTrasladosCred;
         $out['accounts'] = $accounts;
+        $out['fuentes'] = $fuentes;
 
     }
 

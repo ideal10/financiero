@@ -1,6 +1,6 @@
 
 const URL = './ejemplo-vue-back.php';
-
+import { ordenarArbol, buscaNombreRubros } from './funciones.js'
 
 
 const app = Vue.createApp({
@@ -13,7 +13,11 @@ const app = Vue.createApp({
             rubrosAd: [],
             rubrosJoin: [],
             rubrosTrasladosCred: [],
-            accounts: []
+            accounts: [],
+            accountsAux: [],
+            accountsMayor: [],
+            fuentes: [],
+            arbol: []
         }
     },
 
@@ -47,37 +51,36 @@ const app = Vue.createApp({
                 this.rubrosAd = response.data.rubrosAd;
                 this.rubrosTrasladosCred = response.data.rubrosTrasladosCred;
                 this.accounts = response.data.accounts;
+                this.fuentes = response.data.fuentes;
 
             }).catch((error) => {
                 this.error = true;
                 console.log(error)
             }).finally(() => {
                 this.loading = false;
+                this.auxiliarMayor();
                 this.orderAccounts();
             });
 
 
         },
 
-        orderAccounts(){
+        async orderAccounts(){
 
             //concatenar y filtrar los rubros que se utilizaron en el presupuesto inicial, adicion y traslados cred.
             const rubros = this.rubrosInicial.concat(this.rubrosAd, this.rubrosTrasladosCred);
             const dataArr = new Set(rubros);
-            this.rubrosJoin = [...dataArr];
+            this.rubrosJoin = buscaNombreRubros([...dataArr], this.accountsAux, this.fuentes);
 
-            const filterAccounts = this.accounts.map((element) => {
-                let largeAccount = element[0].length;
-                let a = (this.rubrosJoin.find((e) => e[0].substring(0, largeAccount) == element[0]));
-                return a != undefined ? element : ''
-            });
+            this.arbol = await ordenarArbol(this.accountsMayor, this.rubrosJoin);
 
-            const shortenAccount = filterAccounts.filter((element) => element != '');
+            console.log(this.arbol);
 
-            const completeAccounts = this.rubrosJoin.concat(shortenAccount);
+        },
 
-            console.log(completeAccounts.sort());
-
+        auxiliarMayor(){
+            this.accountsAux = this.accounts.filter(element => element[2] == 'C');
+            this.accountsMayor = this.accounts.filter(element => element[2] == 'A');
         },
 
         //metodos par aeste archivo
