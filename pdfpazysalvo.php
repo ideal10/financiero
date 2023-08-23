@@ -144,7 +144,8 @@ EOD;
 	$pdf->SetY(43.7);
 	$pdf->ln(18);
     $pdf->Cell(20);
-	if(detectaGenero($_POST['nomcargo'][0]) == "Mas"){
+	$partesCargo = explode(" ", $_POST['nomcargo'][0]);
+	if(detectaGenero($partesCargo[0]) == "Mas"){
 		$pdf->Cell(150,4,"EL ".$_POST['nomcargo'][0]." DEL ".strtoupper($rs).' CERTIFICA','',1,'C');
 	}else{
 		$pdf->Cell(150,4,"LA ".$_POST['nomcargo'][0]." DEL ".strtoupper($rs).' CERTIFICA','',1,'C'); 
