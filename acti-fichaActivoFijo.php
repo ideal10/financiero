@@ -115,7 +115,7 @@
 									<input type="text" v-model="nombre" style="width: 98%" readonly>
 								</td>
 
-								<td rowspan="10" colspan="2" style="text-align: right;"><img v-bind:src="img" alt="Foto" width="250" height="200"> </td>
+								<td rowspan="10" colspan="2" style="text-align: right;"><img v-bind:src="img" alt="Foto" width="250" height="250"> </td>
 							</tr> 
                             
                             <tr> 
