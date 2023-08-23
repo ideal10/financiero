@@ -131,11 +131,15 @@ EOD;
 		$nit = $row[0];
 		$rs = $row[1];
 	}
+	$sqlt = "SELECT titulo FROM firmaspdf_det WHERE idfirmas='5' AND estado ='S'";
+	$rest = mysqli_query($linkbd,$sqlt);
+	$row = mysqli_fetch_row($rest);
+	$titulort = $row[0];
 	$pdf->SetFont('times','B',14);
 	$pdf->SetY(43.7);
 	$pdf->ln(18);
 	$pdf->Cell(20);
-	$pdf->Cell(150,4,'EL TESORERO DEL '.strtoupper($rs),'',1,'C');
+	$pdf->Cell(150,4,$titulort.' DEL '.strtoupper($rs),'',1,'C');
 	$pdf->ln(14);
 	$pdf->SetFont('times','',14);
 	$otros="";
