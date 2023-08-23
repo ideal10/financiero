@@ -131,7 +131,8 @@
 			
 			.damascus-button {
 			font-family: 'Roboto', sans-serif;
-			background-image: url('imagenes/damascus-pattern2.png');
+			/* 	background-image: url('imagenes/damascus-pattern2.png'); */
+			background-image: url('imagenes/botoninicio.png');
 			background-repeat: repeat;
 			border: none;
 			color: #f5f5f5;
@@ -152,14 +153,14 @@
 			opacity: 0.5;
 			}
 
-			@keyframes damascus-animation {
+			/* @keyframes damascus-animation {
 			0% {
 				background-position: 0 0;
 			}
 			100% {
 				background-position: 100% 100%;
 			}
-			}
+			} */
 
 			.damascus-button {
 			animation: damascus-animation 10s linear infinite;
@@ -235,6 +236,39 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<br><br><br><br>
+		<!-- <table width="200" border="1">
+			<tbody>
+				<tr>
+					<td rowspan="4">
+						
+					</td>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+				</tr>
+				<tr>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+				</tr>
+				<tr>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+				</tr>
+				<tr>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+					<td>&nbsp;</td>
+				</tr>
+				<tr>
+					<td colspan="4">&nbsp;</td>
+				</tr>
+				<tr>
+					<td colspan="4">&nbsp;</td>
+				</tr>
+			</tbody>
+		</table> -->
 		<table class="tablaprin">
 			<tr></tr>
 			<tr>
@@ -259,8 +293,8 @@
 						<tr>
 							<td><a href="<?php echo @ $_SESSION['linkmod'][10];?>"><img src="imagenes/serviciospublicos.png"  onMouseOut="src='imagenes/serviciospublicos.png'" onMouseOver="src='imagenes/serviciospublicos2.png'"></a></td>
 							<td><a href="<?php echo @ $_SESSION['linkmod'][0];?>"><img src="imagenes/administracion.png" alt="administracion" onMouseOut="src='imagenes/administracion.png'" onMouseOver="src='imagenes/administracion2.png'"></a></td>
-							<td><a href="index2.php" title="salir"><img src="imagenes/salir.png"  onMouseOut="src='imagenes/salir.png'" onMouseOver="src='imagenes/salir2.png'"></a></td>
-							<!--<td><button class="damascus-button" onclick="window.location.href='index2.php'">Salir</button></td>-->
+							<!--<td><a href="index2.php" title="salir"><img src="imagenes/salir.png"  onMouseOut="src='imagenes/salir.png'" onMouseOver="src='imagenes/salir2.png'"></a></td>-->
+							<td><button class="damascus-button" onclick="window.location.href='index2.php'">Salir</button></td>
 						</tr>
 					</table>
 				</td>
@@ -304,7 +338,6 @@
 						}
 						</script>";
 					}
-
 				}
 				$sqlr="SELECT * FROM agenda WHERE fechaevento>=CURDATE() AND usrecibe='".$_SESSION['cedulausu']."'";
 				$res=mysqli_query($linkbd,$sqlr);
