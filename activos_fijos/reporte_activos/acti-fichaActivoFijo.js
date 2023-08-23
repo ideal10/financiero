@@ -63,47 +63,58 @@ var app = new Vue({
 
             this.placa = this.traeParametros('placa');
 
-            var formData = new FormData();
+            if (this.placa != "") {
 
-            formData.append("placa", this.placa);
+                var formData = new FormData();
+
+                formData.append("placa", this.placa);
+                
+                await axios.post('activos_fijos/reporte_activos/acti-fichaActivoFijo.php?action=datosFormulario', formData)
+                .then((response) => {
+                    
+                    // console.log(response.data);
+                    this.nombre = response.data.nombre;
+                    this.fechaRegistro = response.data.fechaRegistro;
+                    this.fechaCompra = response.data.fechaCompra;
+                    this.fechaActivacion = response.data.fechaActivacion;
+                    this.valorActivo = response.data.valorActivo;
+                    this.valorDepreciado = response.data.valorDepreciado;
+                    this.valorCorreccion = response.data.valorCorreccion;
+                    this.referencia = response.data.referencia;
+                    this.modelo = response.data.modelo;
+                    this.serial = response.data.serial;
+                    this.clase = response.data.clase;
+                    this.grupo = response.data.grupo;
+                    this.tipo = response.data.tipo;
+                    this.prototipo = response.data.prototipo;
+                    this.area = response.data.area;
+                    this.ubicacion = response.data.ubicacion;
+                    this.cc = response.data.cc;
+                    this.disposicion = response.data.disposicion;
+                    this.estadoActivo = response.data.estadoActivo;
+                    this.responsable = response.data.responsable;
+                    this.foto = response.data.foto;
+                }).catch((error) => {
+                    this.error = true;
+                    console.log(error)
+                }).finally(() => {
+                    
+                    if (this.foto != "") {
+                        this.img = "informacion/proyectos/temp/"+this.foto;
+                    }
+                    else {
+                        this.img = "imagenes/useradd02.png";
+                    }
+                });
+            }
+            else {
+                Swal.fire(
+                    'Error!',
+                    'No hay ninguna placa seleccionada.',
+                    'error'
+                );
+            }
             
-            await axios.post('activos_fijos/reporte_activos/acti-fichaActivoFijo.php?action=datosFormulario', formData)
-            .then((response) => {
-                
-                // console.log(response.data);
-                this.nombre = response.data.nombre;
-                this.fechaRegistro = response.data.fechaRegistro;
-                this.fechaCompra = response.data.fechaCompra;
-                this.fechaActivacion = response.data.fechaActivacion;
-                this.valorActivo = response.data.valorActivo;
-                this.valorDepreciado = response.data.valorDepreciado;
-                this.valorCorreccion = response.data.valorCorreccion;
-                this.referencia = response.data.referencia;
-                this.modelo = response.data.modelo;
-                this.serial = response.data.serial;
-                this.clase = response.data.clase;
-                this.grupo = response.data.grupo;
-                this.tipo = response.data.tipo;
-                this.prototipo = response.data.prototipo;
-                this.area = response.data.area;
-                this.ubicacion = response.data.ubicacion;
-                this.cc = response.data.cc;
-                this.disposicion = response.data.disposicion;
-                this.estadoActivo = response.data.estadoActivo;
-                this.responsable = response.data.responsable;
-                this.foto = response.data.foto;
-            }).catch((error) => {
-                this.error = true;
-                console.log(error)
-            }).finally(() => {
-                
-                if (this.foto != "") {
-                    this.img = "informacion/proyectos/temp/"+this.foto;
-                }
-                else {
-                    this.img = "imagenes/useradd02.png";
-                }
-            });
         },
 
         obtenerImagen: async function(e) {
