@@ -28,7 +28,7 @@ var app = new Vue({
         responsable: '',
         foto: '',
         img: '',
-        file : '',
+        imagen : [],
     },
 
     mounted: function(){
@@ -70,7 +70,7 @@ var app = new Vue({
             await axios.post('activos_fijos/reporte_activos/acti-fichaActivoFijo.php?action=datosFormulario', formData)
             .then((response) => {
                 
-                console.log(response.data);
+                // console.log(response.data);
                 this.nombre = response.data.nombre;
                 this.fechaRegistro = response.data.fechaRegistro;
                 this.fechaCompra = response.data.fechaCompra;
@@ -106,9 +106,47 @@ var app = new Vue({
             });
         },
 
-        uploadFile: function() {
+        obtenerImagen: async function(e) {
 
-           console.log(this.file);
-        }
+            let file = e.target.files[0];
+            this.imagen = file;
+          
+            let formData = new FormData();
+
+            formData.append("placa", this.placa);
+            formData.append("imagen", this.imagen);
+            
+            await axios.post('activos_fijos/reporte_activos/acti-fichaActivoFijo.php?action=cargaImagen', formData)
+            .then((response) => {
+               
+                if(response.data.insertaBien == true) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Se ha actualizado la foto del activo',
+                        showConfirmButton: false,
+                        timer: 1500
+                        }).then((response) => {
+                            app.redireccionar();
+                        }
+                    );
+                }
+                else {
+                    Swal.fire(
+                        'Error!',
+                        'No se pudo actualizar la foto.',
+                        'error'
+                    );
+                }
+            }).catch((error) => {
+                this.error = true;
+                console.log(error)
+            }).finally(() => {
+                
+            });
+        },
+        
+        redireccionar: function() {
+            location.reload();
+        },
     }
 });

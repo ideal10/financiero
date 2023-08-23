@@ -30,7 +30,20 @@
             
         </script>
 		<style>
-			
+			input[type=file]::file-selector-button {
+				margin-right: 20px;
+				border: none;
+				background: #084cdf;
+				/* padding: 5px 5px; */
+				border-radius: 10px;
+				color: #fff;
+				cursor: pointer;
+				transition: background .2s ease-in-out;
+			}
+
+			input[type=file]::file-selector-button:hover {
+				background: #0d45a5;
+			}
             input.text, select.text, textarea.text {
                 background: silver;
                 border: 1px solid #393939;
@@ -67,7 +80,7 @@
 			</table>
 		</header>
 
-		<form name="form2" method="post" action="">
+		<form name="form2" method="post" action="" enctype="multipart/form-data">
 			<section id="myapp" v-cloak >
 				<nav>
 					<table>
@@ -224,13 +237,12 @@
 								</td>
                             </tr>
 
-                            <!-- <tr>
-                                <td class="tamano01">Foto:</td>
+                            <tr>
+                                <td class="textonew01">.: Foto:</td>
 								<td>							
-                                    <input type="file" v-model="file" ref="upload">
-                                    <button type="button" class="botonflechaverde" @click="uploadFile()" name="upload">Cargar imagen</button>
+                                    <input type="file" id="foto" @change="obtenerImagen">
 								</td>
-                            </tr> -->
+                            </tr>
 						</table>
                     </div>
 
