@@ -90,7 +90,7 @@
 								<img src="imagenes/add2.png" v-on:click="location.href=''" class="mgbt1" title="Nuevo">
 								<img src="imagenes/guardad.png" title="Guardar" v-on:click="" class="mgbt1">
 								<img src="imagenes/buscad.png" v-on:click="location.href=''" class="mgbt1" title="Buscar">
-								<img src="imagenes/nv.png" onClick="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+								<img src="imagenes/nv.png" onClick="mypop=window.open('acti-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
 							</td>
 						</tr>
 					</table>
