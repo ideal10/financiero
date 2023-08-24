@@ -74,38 +74,94 @@
 			}
 			function updateProgress(progress) {
 				let progressBar = document.getElementById("progress-bar");
+				let progressValue = document.getElementById("progress-value");
+				let roundedProgress = Math.round(progress);
 				progressBar.style.width = progress + "%";
+				progressValue.textContent = roundedProgress + "%";
 			}
-			
+			function startProgressAndSubmit1() {
+				let progressBar = document.getElementById("progress-bar1");
+				progressBar.style.width = "0%";
+				fetch("process.php")
+					.then(response => response.text())
+					.then(data => {
+						progressBar.style.display = "none";
+						console.log("Proceso completado.");
+						document.form2.submit();
+					})
+					.catch(error => {
+						console.error("Error:", error);
+					});
+			}
+			function updateProgress1(progress1) {
+				let progressBar = document.getElementById("progress-bar1");
+				let progressValue = document.getElementById("progress-value1");
+				let roundedProgress = Math.round(progress1);
+				progressBar.style.width = progress1 + "%";
+				progressValue.textContent = roundedProgress + "%";
+			}
+			function direcReciboCaja(idCat){
+				window.open("teso-recibocajaver.php?idrecibo="+idCat);
+			}
 		</script>
 		<style>
 			.progress-container {
-				width: 100%;
+				width: 80%;
 				background-color: #f0f0f0;
 				border-radius: 5px;
 				overflow: hidden;
+				box-shadow: 0px 1px 3px rgba(0, 0, 255, 0.5);
 			}
-
+			.progress-bar1{
+				width: 0;
+				height: 30px;
+				background-image: url('imagenes/damascus-pattern4.png'); 
+				background-repeat: repeat-x;
+				background-size: auto 100%;
+				transition: width 0.5s ease-in-out, transform 0.5s ease-in-out;
+				transform-origin: left;
+				border-top-right-radius: 5px;
+				border-bottom-right-radius: 5px;
+				position: relative;
+			}
 			.progress-bar {
 				width: 0;
 				height: 30px;
-				background-color: #4caf50;
+				background-image: url('imagenes/damascus-pattern3.png'); 
+				background-repeat: repeat-x;
+				background-size: auto 100%;
 				transition: width 0.5s ease-in-out, transform 0.5s ease-in-out;
 				transform-origin: left;
-				transform: skewX(-20deg);
 				border-top-right-radius: 5px;
 				border-bottom-right-radius: 5px;
+				position: relative;
 			}
-
-			.progress-bar::before {
+			.progress-bar::before,
+			.progress-bar::after {
 				content: '';
 				position: absolute;
-				width: 100%;
-				height: 100%;
-				background-color: #388e3c;
-				transform-origin: right;
-				transform: skewX(20deg) translateX(100%);
+				top: 0;
+				bottom: 0;
+				width: 10px;
+				background-color: transparent; 
+				transform-origin: left;
 				transition: transform 0.5s ease-in-out;
+			}
+			.progress-bar::before {
+				left: -5px;
+			}
+			.progress-bar::after {
+				right: -5px;
+				transform-origin: right;
+			}
+			.progress-value {
+				position: absolute;
+				top: 50%;
+				left: 50%;
+				transform: translate(-50%, -50%);
+				color: #f0f0f0;
+				user-select: none;
+				pointer-events: none;
 			}
 		</style>
 	</head>
@@ -142,29 +198,37 @@
 					<td style='width:15%'><em class="botonflecha" onClick="buscar()">Buscar</em></td>
 					<td style='width:15%'>
 						<div class="progress-container">
-							<div class="progress-bar" id="progress-bar"></div>
+							<div class="progress-bar" id="progress-bar">
+								<div class="progress-value" id="progress-value">0%</div>
+							</div>
 						</div>
 					</td>
-					<td></td>
+					<td style='width:15%'>
+						<div class="progress-container">
+							<div class="progress-bar1" id="progress-bar1">
+								<div class="progress-value" id="progress-value1">0%</div>
+							</div>
+						</div>
+					</td>
 				</tr>
 			</table>
 			<div class='subpantalla' style='height:66vh; width:99.2%; margin-top:0px; overflow:hidden'>
 				<table class='tablamv'>
 					<thead>
 						<tr style="text-align:Center;">
-							<th class="titulosnew02" >Tesoreria</th>
+							<th class="titulosnew02"  style="width:76%;">Tesoreria</th>
 							<th class="titulosnew03"  style="width:14%;">Presupuesto</th>
-							<th class="titulosnew05"  style="width:7.9%;"></th>
+							<th class="titulosnew05"  ></th>
 						</tr>
 						<tr style="text-align:Center;">
 							<th class="titulosnew00" style="width:4%;">Estado</th>
 							<th class="titulosnew00" style="width:6%;">Código</th>
 							<th class="titulosnew00" style="width:6%;">Fecha</th>
-							<th class="titulosnew00">Descripción</th>
+							<th class="titulosnew00" style="width:50%;">Descripción</th>
 							<th class="titulosnew00" style="width:10%;">Valor</th>
 							<th class="titulosnew01" style="width:4%;">Estado</th>
 							<th class="titulosnew01" style="width:10%;">Valor</th>
-							<th class="titulosnew04" style="width:8%;">Diferencia</th>
+							<th class="titulosnew04" >Diferencia</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -173,6 +237,7 @@
 								unset($_POST['estado1cc']);
 								unset($_POST['estado2cc']);
 								unset($_POST['fechacc']);
+								unset($_POST['vigenciacc']);
 								unset($_POST['recaudocc']);
 								unset($_POST['conceptocc']);
 								unset($_POST['valtotaltescc']);
@@ -183,7 +248,6 @@
 								$fechaInicial = "$fecha[3]-$fecha[2]-$fecha[1]";
 								preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechafin'],$fecha);
 								$fechaFinal = "$fecha[3]-$fecha[2]-$fecha[1]";
-
 								$sqlr = "SELECT id_recibos, valor, estado, id_comp, descripcion, tipo, vigencia, fecha FROM tesoreciboscaja WHERE estado != 'N' AND tipo = '2' AND fecha >= '$fechaInicial' AND fecha <= '$fechaFinal' GROUP BY id_recibos";
 								$resp = mysqli_query($linkbd_v7, $sqlr);
 								$ntr = mysqli_num_rows($resp);
@@ -191,30 +255,30 @@
 									$xy++;
 									$progress = ($xy / $ntr) * 100;
 									echo "<script>updateProgress($progress);</script>";
-									//usleep(10000);
 									flush();
-									ob_flush();
-									usleep(5);
-									$sql = "SELECT sum(valor) FROM pptorecibocajappto WHERE idrecibo = '$row[0]'";
+									usleep(10000);
+									$sql = "SELECT SUM(valor) FROM pptorecibocajappto WHERE idrecibo = '$row[0]'";
 									$rs = mysqli_query($linkbd_v7, $sql);
 									$rw = mysqli_fetch_row($rs);
 									if($rw[0] != null){
-										$dif = $row[1] - round($rw[1]);
+										$dif = $row[1] - round($rw[0]);
 										$difround = round($dif,-1);
 										if ($difround != 0){
 											$_POST['estado1cc'][] = $row[2];
 											$_POST['estado2cc'][] = 'S';
 											$_POST['fechacc'][] = $row[7];
+											$_POST['vigenciacc'][] = $row[6];
 											$_POST['recaudocc'][] = $row[0];
 											$_POST['conceptocc'][] = $row[4];
 											$_POST['valtotaltescc'][] = $row[1];
-											$_POST['valtotalcontcc'][] = $rw[1];
+											$_POST['valtotalcontcc'][] = $rw[0];
 											$_POST['diferenciacc'][] = $difround;
 										}
 									}else{
 										$_POST['estado1cc'][] = $row[2];
 										$_POST['estado2cc'][] = 'N';
 										$_POST['fechacc'][] = $row[7];
+										$_POST['vigenciacc'][] = $row[6];
 										$_POST['recaudocc'][] = $row[0];
 										$_POST['conceptocc'][] = $row[4];
 										$_POST['valtotaltescc'][] = $row[1];
@@ -225,39 +289,45 @@
 							}
 							$iter = 'saludo1b';
 							$iter2 = 'saludo2b';
-							for($k=0; $k<count($_POST['recaudocc']); $k++){
+							$ntr2 = count($_POST['recaudocc']);
+							for($k = 0; $k < $ntr2; $k++){
 								echo "
 										<input type='hidden' name='estado1cc[]' value='".$_POST['estado1cc'][$k]."'/>
 										<input type='hidden' name='estado2cc[]' value='".$_POST['estado2cc'][$k]."'/>
 										<input type='hidden' name='fechacc[]' value='".$_POST['fechacc'][$k]."'/>
+										<input type='hidden' name='vigenciacc[]' value='".$_POST['vigenciacc'][$k]."'/>
 										<input type='hidden' name='recaudocc[]' value='".$_POST['recaudocc'][$k]."'/>
 										<input type='hidden' name='conceptocc[]' value='".$_POST['conceptocc'][$k]."'/>
 										<input type='hidden' name='valtotaltescc[]' value='".$_POST['valtotaltescc'][$k]."'/>
 										<input type='hidden' name='valtotalcontcc[]' value='".$_POST['valtotalcontcc'][$k]."'/>
 										<input type='hidden' name='diferenciacc[]' value='".$_POST['diferenciacc'][$k]."'/>
-										<input type='hidden' name='estilocc[]' value='".$_POST['estilocc'][$k]."'/>
-										<tr class='$iter' style='text-transform:uppercase;'>
-											<td style='width:4%;'>".$_POST['estado1cc'][$k]."</td>
-											<td style='width:6%;'>".$_POST['recaudocc'][$k]."</td>
-											<td style='width:32%;' id='2'>".$_POST['conceptocc'][$k]."</td>
-											<td style='text-align:right;width:3%;' id='3'>$".number_format($_POST['valtotaltescc'][$k],2,',','.')."</td>
-											<td style='text-align:right;width:4.5%;' id='6'>$".number_format($_POST['valtotalcontcc'][$k],2,',','.')."</td>
-											<td  style='text-align:right;width:4.5%;' id='7'>$".number_format($_POST['diferenciacc'][$k],2,',','.')."</td>
+										<tr class='$iter' style='text-transform:uppercase;' ondblclick='direcReciboCaja(".$_POST['recaudocc'][$k].")'>
+											<td style='width:4%;text-align:center;'>".$_POST['estado1cc'][$k]."</td>
+											<td style='width:6%;text-align:center;'>".$_POST['recaudocc'][$k]."</td>
+											<td style='width:6%;text-align:center;'>".$_POST['fechacc'][$k]."</td>
+											<td style='width:51%;'>".$_POST['conceptocc'][$k]."</td>
+											<td style='text-align:right;width:10%;'>$".number_format($_POST['valtotaltescc'][$k],2,',','.')."</td>
+											<td style='width:4%;text-align:center;'>".$_POST['estado2cc'][$k]."</td>
+											<td style='text-align:right;width:10%;'>$".number_format($_POST['valtotalcontcc'][$k],2,',','.')."</td>
+											<td  style='text-align:right;' >$".number_format($_POST['diferenciacc'][$k],2,',','.')."</td>
 										</tr>";
 								$aux = $iter;
 								$iter = $iter2;
 								$iter2 = $aux;
 								$resultadoSuma = 0.0;
+								$progress1 = (($k + 1) / $ntr2) * 100;
+								echo "<script>updateProgress1($progress1);</script>";
+								flush();
+								usleep(10000);
 							}
 						?>
 					</tbody>
 				</table>
 			</div>
 			<?php				
-			$_POST['fechafin'];
-			preg_match("/([0-9]{4})\/([0-9]{2})\/([0-9]{2})/", $_POST['fechafin'],$fecha);
-			$vigusu = $fecha[1];
-			$vigencia = $vigusu;
+				preg_match("/([0-9]{4})\/([0-9]{2})\/([0-9]{2})/", $_POST['fechafin'],$fecha);
+				$vigusu = $fecha[1];echo $vigusu;
+				$vigencia = $vigusu;
 
 			$sqlrSec = "SELECT id_sp FROM centrocostos_seccionpresupuestal LIMIT 1";
 			$respSec = mysqli_query($linkbd_v7, $sqlrSec);
