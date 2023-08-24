@@ -10,15 +10,15 @@
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	
-	$scroll=$_GET['scrtop'];
-	$totreg=$_GET['totreg']; 
-	$idcta=$_GET['idcta'];
-	$altura=$_GET['altura'];
+	$scroll = $_GET['scrtop'];
+	$totreg = $_GET['totreg']; 
+	$idcta = $_GET['idcta'];
+	$altura = $_GET['altura'];
 	
-	$filtro1="'".$_GET['filtro1']."'";
-	$filtro2="'".$_GET['filtro2']."'";
-	$filtro3="'".$_GET['filtro3']."'";
-	$filtro4="'".$_GET['filtro4']."'";
+	$filtro1 = $_GET['filtro1'];
+	$filtro2 = $_GET['filtro2'];
+	$filtro3 = $_GET['filtro3'];
+	$filtro4 = $_GET['filtro4'];
 ?>
 <!DOCTYPE >
 <html lang="es">
@@ -29,6 +29,7 @@
 		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
@@ -51,7 +52,7 @@
 					location.href="teso-recibocajaver.php?idrecibo="+document.form2.idcomp.value+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro1="+filtro1+"&filtro2="+filtro2+"&filtro3="+filtro3+"&filtro4="+filtro4;
 				}
 			}
-			function atrasc(scrtop, numpag, limreg, filtro1, filtro2, filtro3, filtro4,){
+			function atrasc(scrtop, numpag, limreg, filtro1, filtro2, filtro3, filtro4){
 				if(document.form2.ncomp.value>1){
 					document.form2.oculto.value=1;
 					if(document.getElementById('codrec').value!=""){
@@ -89,7 +90,6 @@
 			function dirigeliquidacion(){
 				let _tipo = document.getElementById("tiporec").value;
 				let _id = document.getElementById("idrecaudo").value;
-				
 				switch(_tipo){
 					case '1':{
 						window.open("teso-predialver.php?idpredial=" + _id);
@@ -99,6 +99,19 @@
 					}break;
 					case '3':{
 						window.open("teso-editarecaudos.php?idrecaudo=" + _id);
+					}
+				}
+			}
+			function dirigetipoingreso(_tipo, _id){
+				switch(_tipo){
+					case '1':{
+						window.open("teso-editaingresosPredial.php?idr=" + _id);
+					}break;
+					case '2':{
+						window.open("teso-editaIngresosIca.php?idr=" + _id);
+					}break;
+					case '3':{
+						window.open("teso-editaingresos.php?idr=" + _id);
 					}
 				}
 			}
@@ -402,7 +415,7 @@
 			<input type="hidden" name="codcatastral"  value="<?php echo $_POST['codcatastral']?>" >
 			<input type="hidden" name="usuario_elaboro"  value="<?php echo $_POST['usuario_elaboro']?>" >
 
-			<div class="tabsic" style="height:36%; width:99.6%;">
+			<div class="tabsic ancho" style="height:41%; width:99.6%;">
 				<div class="tab">
 					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
 					<label for="tab-1">Recibo Caja</label>
@@ -414,7 +427,7 @@
 							</tr>
 							<tr>
 								<td class="saludo1" style="width:2cm;">No Recibo:</td>
-								<td style="width:20%;" colspan="<?php if($_POST['tiporec']=='1'){echo '3'; }else{echo '1';}?>"><img src="imagenes/back.png" title="anterior" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro1; ?>, <?php echo $filtro2; ?>, <?php echo $filtro3; ?>, <?php echo $filtro4; ?>)" class="icobut"/>&nbsp;<input type="text" name="idcomp" value="<?php echo $_POST['idcomp']?>" onKeyUp="return tabular(event,this) " onBlur="validar2()"  style="width:50%;" /><img src="imagenes/next.png" title="siguiente" class="icobut" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro1; ?>, <?php echo $filtro2; ?>, <?php echo $filtro3; ?>, <?php echo $filtro4; ?>)"/></td>
+								<td style="width:20%;" colspan="<?php if($_POST['tiporec']=='1'){echo '3'; }else{echo '1';}?>"><img src="imagenes/back.png" title="anterior" onClick="atrasc(<?php echo "'$scrtop', '$numpag', '$limreg', '$filtro1', '$filtro2', '$filtro3', '$filtro4'"; ?>)" class="icobut"/>&nbsp;<input type="text" name="idcomp" value="<?php echo $_POST['idcomp']?>" onKeyUp="return tabular(event,this) " onBlur="validar2()"  style="width:50%;" /><img src="imagenes/next.png" title="siguiente" class="icobut" onClick="adelante(<?php echo "'$scrtop', '$numpag', '$limreg', '$filtro1', '$filtro2', '$filtro3', '$filtro4'"; ?>)"/></td>
 								<input type="hidden" name="cuentacaja" value="<?php echo $_POST['cuentacaja']?>" />
 								<input type="hidden" name="ncomp"  value="<?php echo $_POST['ncomp']?>"/>
 								<input type="hidden" value="a" name="atras"/>
@@ -439,7 +452,7 @@
 							</tr>
 							<tr>
 						<td class="saludo1"> Recaudo:</td>
-						<td> 
+						<td > 
 							<select name="tiporec" id="tiporec" onKeyUp="return tabular(event,this)"  style="width:100%;">
 								<?php
 									switch($_POST['tiporec']){
@@ -465,7 +478,7 @@
 							}
 						?>
 						<td class="saludo1"><?php if($_POST['tipo']=='1') {echo 'No. Acuerdo:'; }else{echo 'No Liquidaci&oacute;n:'; } ?></td>
-						<td><input type="text" id="idrecaudo" name="idrecaudo" value="<?php echo $_POST['idrecaudo']?>" onKeyUp="return tabular(event,this)" onChange="validar()" style="width:100%;" ondblclick="dirigeliquidacion()" readonly></td>
+						<td><input type="text" id="idrecaudo" name="idrecaudo" value="<?php echo $_POST['idrecaudo']?>" onKeyUp="return tabular(event,this)" onChange="validar()" style="width:100%;" ondblclick="dirigeliquidacion()" class="colordobleclik" readonly></td>
 						<td class="saludo1">Recaudado en:</td>
 						<td> 
 							<select name="modorec" id="modorec" onKeyUp="return tabular(event,this)" style="width:100%;" >
@@ -619,7 +632,7 @@
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
 			<input type="hidden" value="<?php echo $_POST['trec']?>"  name="trec">
 			<input type="hidden" value="0" name="agregadet">
-			<div class="subpantalla" style="height:38.0%; width:99.5%; overflow-x:hidden;">
+			<div class="subpantalla" style="height:34.0%; width:99.5%; overflow-x:hidden;">
 				<?php	 
 					if($_POST['oculto']>=0 && $_POST['encontro']=='1'){
 						switch($_POST['tiporec']){
@@ -774,7 +787,7 @@
 							<input type='hidden' name='dcoding[]' value='".$_POST['dcoding'][$x]."'>
 							<input type='hidden' name='dncoding[]' value='".$_POST['dncoding'][$x]."'>
 							<input type='hidden' name='dvalores[]' value='".$_POST['dvalores'][$x]."' style='width:100%;'>
-							<tr class='$iter'>
+							<tr class='$iter' ondblclick=\"dirigetipoingreso('".$_POST['tiporec']."','".$_POST['dcoding'][$x]."')\">
 								<td class='icoop' style='width:10%;'>".$_POST['dcoding'][$x]."</td>
 								<td class='icoop'>".$_POST['dncoding'][$x]."</td>
 								<td class='icoop' style='width:20%;text-align:right;'>$ ".number_format($_POST['dvalores'][$x],2,',','.')."</td>				
