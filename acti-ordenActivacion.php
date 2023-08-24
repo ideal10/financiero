@@ -72,7 +72,7 @@
 						<tr>
 							<td colspan="3" class="cinta">
 								<img src="imagenes/add.png" v-on:click="location.href='inve-crearEntradaServicio.php'" class="mgbt1" title="Nuevo">
-								<img src="imagenes/guarda.png" v-on:click="guardar" title="Guardar"  class="mgbt">
+								<img src="imagenes/guarda.png" v-on:click="" title="Guardar"  class="mgbt">
 								<img src="imagenes/busca.png" v-on:click="location.href='inve-buscarEntradaServicio.php'" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('acti-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
 							</td>
@@ -89,224 +89,312 @@
 							</tr>
 
                             <tr>
-								<td class="textonew00" style="width:3.5cm;">.: Tipo movimiento:</td>
+								<td class="textonew01" style="width:3.5cm;">.: Tipo movimiento:</td>
                             	<td>
-                                    <select class="centrarOption" style="width: 25%;">
+                                    <select class="centrarOption" style="width: 25%;" v-model="movimiento">
                                         <option v-bind:value="1">Entrada</option>
                                         <option v-bind:value="3">Reversion entrada</option>
                                     </select>
                                 </td>
 							</tr>
 						</table>
+					</div>
 
+                    <div v-if="movimiento == 1">
                         <table class="inicio">
                             <tr>
                                 <td class="titulos" colspan="12">.: Gestión de activo</td>
                             </tr>
                             
                             <tr>
-                                <td class="textonew00" style="width:3.5cm;">.: Orden:</td>
+                                <td class="textonew01" style="width:3.5cm;">.: Orden:</td>
                                 <td>
                                     <input type="text">
                                 </td>
 
-                                <td class="textonew00" style="width:3.5cm;">.: Fecha:</td>
+                                <td class="textonew01" style="width:3.5cm;">.: Fecha:</td>
+                                <td>
+                                    <input type="text" name="fechaRegistro"  value="<?php echo $_POST['fechaRegistro']?>" onKeyUp="return tabular(event,this)" id="fechaRegistro" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaRegistro');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
+                                </td>
+
+                                <td class="textonew01" style="width:3.5cm;">.: Origen:</td>
+                                <td style="width: 10%;">
+                                    <select style="width: 99%;">
+                                        <option value="">Todos</option>
+                                    </select>
+                                </td>
+
+                                <td class="textonew01" style="width:3.5cm;">.: Documento: </td>
                                 <td>
                                     <input type="text">
                                 </td>
 
-                                <td class="textonew00" style="width:3.5cm;">.: Origen:</td>
+                                <td class="textonew01" style="width:3.5cm;">.: Valor: </td>
+                                <td>
+                                    <input type="text" v-model="valor" v-on:keyup="formatearNumero">
+                                </td>
+                            </tr>
+                        </table>
+
+                        <div class="tabsmeci" style='height:60vh; width:99.2%;'>
+                            <div class="tab">
+                                <input type="radio" id="tab-1" name="tabgroup1"  v-model="tabgroup1"  value="1" >
+                                <label for="tab-1">Crear activo</label>
+                                <div class="content" style="overflow:hidden;">
+                                    <table class="inicio">
+                                        <tr>
+                                            <td class="titulos2" colspan="8">.: Información activo</td>
+                                        </tr>
+
+                                        <tr>
+                                            <td class="textonew01" style="width:3.5cm;">.: Clase:</td>
+                                            <td>
+                                                <select style="width: 99%;">
+                                                    <option value="">...</option>
+                                                </select>
+                                            </td>
+
+                                            <td class="textonew01" style="width:3.5cm;">.: Grupo:</td>
+                                            <td>
+                                                <select style="width: 99%;">
+                                                    <option value="">...</option>
+                                                </select>
+                                            </td>
+
+                                            <td class="textonew01" style="width:3.5cm;">.: Tipo:</td>
+                                            <td>
+                                                <select style="width: 99%;">
+                                                    <option value="">...</option>
+                                                </select>
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td class="textonew01" style="width:3.5cm;">.: Prototipo:</td>
+                                            <td>
+                                                <select style="width: 99%;">
+                                                    <option value="">...</option>
+                                                </select>
+                                            </td>
+
+                                            <td class="textonew01" style="width:3.5cm;">.: Dependencia:</td>
+                                            <td>
+                                                <select style="width: 99%;">
+                                                    <option value="">...</option>
+                                                </select>
+                                            </td>
+
+                                            <td class="textonew01" style="width:3.5cm;">.: Ubicación:</td>
+                                            <td>
+                                                <select style="width: 99%;">
+                                                    <option value="">...</option>
+                                                </select>
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td class="textonew01" style="width:3.5cm;">.: Centro de costos:</td>
+                                            <td>
+                                                <select style="width: 99%;">
+                                                    <option value="">...</option>
+                                                </select>
+                                            </td>
+
+                                            <td class="textonew01" style="width:3.5cm;">.: Disposición de activo:</td>
+                                            <td>
+                                                <select style="width: 99%;">
+                                                    <option value="">...</option>
+                                                </select>
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td class="textonew01" style="width:3.5cm;">.: Placa:</td>
+                                            <td>
+                                                <input type="text" readonly>
+                                            </td>
+
+                                            <td class="textonew01" style="width:3.5cm;">.: Nombre activo:</td>
+                                            <td colspan="2">
+                                                <input type="text" style="width: 99%">
+                                            </td>
+
+                                            <td class="textonew01" style="width:3.5cm;">.: Valor activo:</td>
+                                            <td>
+                                                <input type="text">
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td class="textonew01" style="width:3.5cm;">.: Referencia:</td>
+                                            <td>
+                                                <input type="text">
+                                            </td>
+
+                                            <td class="textonew01" style="width:3.5cm;">.: Modelo:</td>
+                                            <td>
+                                                <input type="text">
+                                            </td>
+
+                                            <td class="textonew01" style="width:3.5cm;">.: Serial:</td>
+                                            <td>
+                                                <input type="text">
+                                            </td>
+
+                                            <td class="textonew01" style="width:3.5cm;">.: Estado:</td>
+                                            <td>
+                                                <input type="text">
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td class="textonew01" style="width:3.5cm;">.: Fecha compra:</td>
+                                            <td>
+                                                <input type="text" name="fechaCompra"  value="<?php echo $_POST['fechaCompra']?>" onKeyUp="return tabular(event,this)" id="fechaCompra" title="DD/MM/  YYYY" onDblClick="displayCalendarFor('fechaCompra');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
+                                            </td>
+
+                                            <td class="textonew01" style="width:3.5cm;">.: Fecha activación:</td>
+                                            <td>
+                                                <input type="text" name="fechaActivacion"  value="<?php echo $_POST['fechaActivacion']?>" onKeyUp="return tabular(event,this)" id="fechaActivacion" title="DD/MM/  YYYY" onDblClick="displayCalendarFor('fechaActivacion');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
+                                            </td>
+
+                                            <td class="textonew01" style="width:3.5cm;">.: Unidad de medida:</td>
+                                            <td>
+                                                <input type="text">
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td class="textonew01" style="width:3.5cm;">.: Depreciación en bloque:</td>
+                                            <td>
+                                                <input type="text">
+                                            </td>
+
+                                            <td class="textonew01" style="width:3.5cm;">.: Depreciación individual:</td>
+                                            <td>
+                                                <input type="text">
+                                            </td>
+
+                                            <td class="textonew01" style="width:3.5cm;">.: Saldo:</td>
+                                            <td>
+                                                <input type="text">
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td class="textonew01" style="width:3.5cm;">.: Foto:</td>
+                                            <td>
+                                                <input type="text">
+                                            </td>
+
+                                            <td class="textonew01" style="width:3.5cm;">.: Ficha tecnica:</td>
+                                            <td>
+                                                <input type="text">
+                                            </td>
+
+                                            <td>
+                                                <input type="button" value="Agregar Activo">
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="tab">
+                                <input type="radio" id="tab-2" name="tabgroup1"  v-model="tabgroup1"  value="2" >
+                                <label for="tab-2">Activos agregados</label>
+                                <div class="content" style="overflow:hidden;">
+                                    <div class='subpantalla' style='height:54vh; width:100%; margin-top:0px;'>
+                                        <table class=''>        
+                                            <thead>
+                                                <tr>
+                                                    <th class="titulosnew00" style="width:6%;">Placa</th>
+                                                    <th class="titulosnew00">Nombre</th>
+                                                    <th class="titulosnew00" style="width:6%;">Clase</th>
+                                                    <th class="titulosnew00" style="width:6%;">Grupo</th>
+                                                    <th class="titulosnew00" style="width:6%;">Tipo</th>
+                                                    <th class="titulosnew00" style="width:6%;">Prototipo</th>
+                                                    <th class="titulosnew00" style="width:6%;">Dependencia</th>
+                                                    <th class="titulosnew00" style="width:6%;">Ubicación</th>
+                                                    <th class="titulosnew00" style="width:6%;">Valor</th>
+                                                    <th class="titulosnew00" style="width:6%;">Referencia</th>
+                                                    <th class="titulosnew00" style="width:6%;">Modelo</th>
+                                                    <th class="titulosnew00" style="width:6%;">Serial</th>
+                                                    <th class="titulosnew00" style="width:6%;">Estado</th>
+                                                    <th class="titulosnew00" style="width:6%;">Fecha compra</th>
+                                                    <th class="titulosnew00" style="width:6%;">Fecha activación</th>
+                                                    <th class="titulosnew00" style="width:6%;">Unidad de medida</th>
+                                                    <th class="titulosnew00" style="width:6%;">Depreciación en bloque</th>
+                                                    <th class="titulosnew00" style="width:6%;">Depreciación individual</th>
+                                                    <th class="titulosnew00" style="width:6%;">Saldo</th>
+                                                    <th class="titulosnew00" style="width:6%;">Foto</th>
+                                                    <th class="titulosnew00" style="width:6%;">Ficha tecnica</th>
+                                                </tr>
+                                            </thead>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-if="movimiento == 3">
+                        <table class="inicio">
+                            <tr>
+                                <td class="titulos" colspan="12">.: Reversar orden de activación</td>
+                            </tr>
+                            
+                            <tr>
+                                <td class="textonew01" style="width:3.5cm;">.: Orden de activación:</td>
                                 <td>
                                     <input type="text">
                                 </td>
 
-                                <td class="textonew00" style="width:3.5cm;">.: Documento: </td>
+                                <td class="textonew01" style="width:3.5cm;">.: Fecha:</td>
+                                <td>
+                                    <input type="text" name="fechaReversion"  value="<?php echo $_POST['fechaReversion']?>" onKeyUp="return tabular(event,this)" id="fechaReversion" title="DD/MM/YYYY"    onDblClick="displayCalendarFor('fechaReversion');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
+                                </td>
+
+                                <td class="textonew01" style="width:3.5cm;">.: Descripción: </td>
                                 <td>
                                     <input type="text">
                                 </td>
 
-                                <td class="textonew00" style="width:3.5cm;">.: Valor: </td>
+                                <td class="textonew01" style="width:3.5cm;">.: Valor: </td>
                                 <td>
                                     <input type="text">
                                 </td>
                             </tr>
                         </table>
-					</div>
 
-                    <div class="tabsmeci" style="min-height: 190px !important;">
-                        <div class="tab">
-                            <input type="radio" id="tab-1" name="tabgroup1"  v-model="tabgroup1"  value="1" >
-                            <label for="tab-1">Categoría</label>
-                            <div class="content" style="overflow:hidden;">
-                                <table class="inicio">
+                        <div class='subpantalla' style='height:54vh; width:100%; margin-top:0px;'>
+                            <table class=''>        
+                                <thead>
                                     <tr>
-                                        <td class="titulos2" colspan="8">.: Categorías del activo</td>
+                                        <th class="titulosnew00" style="width:6%;">Placa</th>
+                                        <th class="titulosnew00">Nombre</th>
+                                        <th class="titulosnew00" style="width:6%;">Clase</th>
+                                        <th class="titulosnew00" style="width:6%;">Grupo</th>
+                                        <th class="titulosnew00" style="width:6%;">Tipo</th>
+                                        <th class="titulosnew00" style="width:6%;">Prototipo</th>
+                                        <th class="titulosnew00" style="width:6%;">Dependencia</th>
+                                        <th class="titulosnew00" style="width:6%;">Ubicación</th>
+                                        <th class="titulosnew00" style="width:6%;">Valor</th>
+                                        <th class="titulosnew00" style="width:6%;">Referencia</th>
+                                        <th class="titulosnew00" style="width:6%;">Modelo</th>
+                                        <th class="titulosnew00" style="width:6%;">Serial</th>
+                                        <th class="titulosnew00" style="width:6%;">Estado</th>
+                                        <th class="titulosnew00" style="width:6%;">Fecha compra</th>
+                                        <th class="titulosnew00" style="width:6%;">Fecha activación</th>
+                                        <th class="titulosnew00" style="width:6%;">Unidad de medida</th>
+                                        <th class="titulosnew00" style="width:6%;">Depreciación en bloque</th>
+                                        <th class="titulosnew00" style="width:6%;">Depreciación individual</th>
+                                        <th class="titulosnew00" style="width:6%;">Saldo</th>
+                                        <th class="titulosnew00" style="width:6%;">Foto</th>
+                                        <th class="titulosnew00" style="width:6%;">Ficha tecnica</th>
                                     </tr>
-
-                                    <tr>
-                                        <td class="textonew00" style="width:3.5cm;">.: Clase:</td>
-                                        <td>
-                                            <select style="width: 99%;">
-                                                <option value="">...</option>
-                                            </select>
-                                        </td>
-
-                                        <td class="textonew00" style="width:3.5cm;">.: Grupo:</td>
-                                        <td>
-                                            <select style="width: 99%;">
-                                                <option value="">...</option>
-                                            </select>
-                                        </td>
-
-                                        <td class="textonew00" style="width:3.5cm;">.: Tipo:</td>
-                                        <td>
-                                            <select style="width: 99%;">
-                                                <option value="">...</option>
-                                            </select>
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td class="textonew00" style="width:3.5cm;">.: Prototipo:</td>
-                                        <td>
-                                            <select style="width: 99%;">
-                                                <option value="">...</option>
-                                            </select>
-                                        </td>
-
-                                        <td class="textonew00" style="width:3.5cm;">.: Dependencia:</td>
-                                        <td>
-                                            <select style="width: 99%;">
-                                                <option value="">...</option>
-                                            </select>
-                                        </td>
-
-                                        <td class="textonew00" style="width:3.5cm;">.: Ubicación:</td>
-                                        <td>
-                                            <select style="width: 99%;">
-                                                <option value="">...</option>
-                                            </select>
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td class="textonew00" style="width:3.5cm;">.: Centro de costos:</td>
-                                        <td>
-                                            <select style="width: 99%;">
-                                                <option value="">...</option>
-                                            </select>
-                                        </td>
-
-                                        <td class="textonew00" style="width:3.5cm;">.: Disposición de activo:</td>
-                                        <td>
-                                            <select style="width: 99%;">
-                                                <option value="">...</option>
-                                            </select>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </div>
-                        </div>
-
-                        <div class="tab">
-                            <input type="radio" id="tab-2" name="tabgroup1"  v-model="tabgroup1"  value="2" >
-                            <label for="tab-2">Información activo</label>
-                            <div class="content" style="overflow:hidden;">
-                                <table class="inicio">
-                                    <tr>
-                                        <td class="titulos2" colspan="10">.: Detalles del activo</td>
-                                    </tr>
-                                    
-                                    <tr>
-                                        <td class="textonew00" style="width:3.5cm;">.: Placa:</td>
-                                        <td>
-                                            <input type="text" readonly>
-                                        </td>
-
-                                        <td class="textonew00" style="width:3.5cm;">.: Nombre activo:</td>
-                                        <td colspan="2">
-                                            <input type="text" style="width: 99%">
-                                        </td>
-
-                                        <td class="textonew00" style="width:3.5cm;">.: Valor activo:</td>
-                                        <td>
-                                            <input type="text">
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td class="textonew00" style="width:3.5cm;">.: Referencia:</td>
-                                        <td>
-                                            <input type="text">
-                                        </td>
-
-                                        <td class="textonew00" style="width:3.5cm;">.: Modelo:</td>
-                                        <td>
-                                            <input type="text">
-                                        </td>
-
-                                        <td class="textonew00" style="width:3.5cm;">.: Serial:</td>
-                                        <td>
-                                            <input type="text">
-                                        </td>
-
-                                        <td class="textonew00" style="width:3.5cm;">.: Estado:</td>
-                                        <td>
-                                            <input type="text">
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td class="textonew00" style="width:3.5cm;">.: Fecha compra:</td>
-                                        <td>
-                                            <input type="text">
-                                        </td>
-
-                                        <td class="textonew00" style="width:3.5cm;">.: Fecha activación:</td>
-                                        <td>
-                                            <input type="text">
-                                        </td>
-
-                                        <td class="textonew00" style="width:3.5cm;">.: Unidad de medida:</td>
-                                        <td>
-                                            <input type="text">
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td class="textonew00" style="width:3.5cm;">.: Depreciación en bloque:</td>
-                                        <td>
-                                            <input type="text">
-                                        </td>
-
-                                        <td class="textonew00" style="width:3.5cm;">.: Depreciación individual:</td>
-                                        <td>
-                                            <input type="text">
-                                        </td>
-
-                                        <td class="textonew00" style="width:3.5cm;">.: Saldo:</td>
-                                        <td>
-                                            <input type="text">
-                                        </td>
-                                    </tr>
-
-                                    <tr>
-                                        <td class="textonew00" style="width:3.5cm;">.: Foto:</td>
-                                        <td>
-                                            <input type="text">
-                                        </td>
-
-                                        <td class="textonew00" style="width:3.5cm;">.: Ficha tecnica:</td>
-                                        <td>
-                                            <input type="text">
-                                        </td>
-
-                                        <td>
-                                            <input type="button" value="Agregar Activo">
-                                        </td>
-                                    </tr>
-                                </table>
-                            </div>
+                                </thead>
+                            </table>
                         </div>
                     </div>
 
@@ -322,7 +410,7 @@
 		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script src="almacen/EntradaServicio/crear/inve-crearEntradaServicio.js?"></script>
+		<script src="activos_fijos/ordenActivacion/crear/acti-ordenActivacion.js"></script>
         
 	</body>
 </html>
