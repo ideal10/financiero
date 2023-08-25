@@ -25,6 +25,10 @@
         $rubrosTrasladosCred = [];
         $accounts = [];
         $fuentes = [];
+        $rubrosInv = [];
+        $rubrosAdInv = [];
+        $rubrosTrasladosCredInv = [];
+        $nombreRubrosInv = [];
 
         $vigencia = '2023';
 
@@ -73,11 +77,88 @@
             array_push($fuentes, $rowFuentes);
         }
 
+        $sqlrInv = "SELECT TB2.indicador_producto, TB1.codigo, TB2.id_fuente FROM ccpproyectospresupuesto AS TB1, ccpproyectospresupuesto_presupuesto AS TB2 WHERE TB1.id = TB2.codproyecto AND TB1.vigencia = '$vigencia'";
+        $respInv = mysqli_query($linkbd, $sqlrInv);
+        while($rowInv = mysqli_fetch_row($respInv)){
+            $rubros = [];
+            $nombreRubro = '';
+            $nombreRubro = $rowInv[0].'-'.$rowInv[1].'-'.$rowInv[2];
+            array_push($rubros, $nombreRubro);
+            array_push($rubrosInv, $rubros);
+        }
+
+        $sqlrAdInv = "SELECT programatico, bpim, fuente FROM ccpet_adiciones WHERE vigencia = '$vigencia' AND bpim != ''";
+        $respAdInv = mysqli_query($linkbd, $sqlrAdInv);
+        while($rowAdInv = mysqli_fetch_row($respAdInv)){
+            $rubros = [];
+            $nombreRubro = '';
+
+            $nombreRubro = $rowAdInv[0].'-'.$rowAdInv[1].'-'.$rowAdInv[2];
+            array_push($rubros, $nombreRubro);
+            array_push($rubrosAdInv, $rubros);
+        }
+
+        $sqlrTrasladosCredInv = "SELECT programatico, bpim, fuente FROM ccpet_traslados WHERE vigencia = '$vigencia' AND bpim != '' AND tipo = 'C'";
+        $respTrasladosCredInv = mysqli_query($linkbd, $sqlrTrasladosCredInv);
+        while($rowTrasladosInv = mysqli_fetch_row($respTrasladosCredInv)){
+            $rubros = [];
+            $nombreRubro = '';
+
+            $nombreRubro = $rowTrasladosInv[0].'-'.$rowTrasladosInv[1].'-'.$rowTrasladosInv[2];
+            array_push($rubros, $nombreRubro);
+            array_push($rubrosTrasladosCredInv, $rubros);
+        }
+
+        $sqlrProyInv = "SELECT codigo, nombre FROM ccpproyectospresupuesto WHERE vigencia = '$vigencia'";
+        $respProyInv = mysqli_query($linkbd, $sqlrProyInv);
+        while($rowProyInv = mysqli_fetch_row($respProyInv)){
+            $nomProy = [];
+            array_push($nomProy, $rowProyInv[0]);
+            array_push($nomProy, $rowProyInv[1]);
+            array_push($nomProy, 'A');
+            array_push($nombreRubrosInv, $nomProy);
+        }
+
+        $sqlrSectores = "SELECT codigo, nombre FROM ccpetsectores WHERE version = (SELECT MAX(version) FROM ccpetsectores)";
+        $respSectores = mysqli_query($linkbd, $sqlrSectores);
+        while($rowSectores = mysqli_fetch_row($respSectores)){
+            $nomSec = [];
+            array_push($nomSec, $rowSectores[0]);
+            array_push($nomSec, $rowSectores[1]);
+            array_push($nomSec, 'A');
+            array_push($nombreRubrosInv, $nomSec);
+        }
+
+        $sqlrProgramas = "SELECT codigo, nombre FROM ccpetprogramas WHERE version = (SELECT MAX(version) FROM ccpetprogramas)";
+        $respProgramas = mysqli_query($linkbd, $sqlrProgramas);
+        while($rowProgramas = mysqli_fetch_row($respProgramas)){
+            $nomProg = [];
+            array_push($nomProg, $rowProgramas[0]);
+            array_push($nomProg, $rowProgramas[1]);
+            array_push($nomProg, 'A');
+            array_push($nombreRubrosInv, $nomProg);
+        }
+
+        $sqlrProgramatico = "SELECT codigo_indicador, indicador_producto FROM ccpetproductos WHERE version = (SELECT MAX(version) FROM ccpetproductos)";
+        $respProgramatico = mysqli_query($linkbd, $sqlrProgramatico);
+        while($rowProgramatico = mysqli_fetch_row($respProgramatico)){
+            $nomInd = [];
+            array_push($nomInd, $rowProgramatico[0]);
+            array_push($nomInd, $rowProgramatico[1]);
+            array_push($nomInd, 'A');
+            array_push($nombreRubrosInv, $nomInd);
+        }
+
+
         $out['rubrosInicial'] = $rubrosInicial;
         $out['rubrosAd'] = $rubrosAd;
         $out['rubrosTrasladosCred'] = $rubrosTrasladosCred;
         $out['accounts'] = $accounts;
         $out['fuentes'] = $fuentes;
+        $out['rubrosInv'] = $rubrosInv;
+        $out['rubrosAdInv'] = $rubrosAdInv;
+        $out['rubrosTrasladosCredInv'] = $rubrosTrasladosCredInv;
+        $out['nombreRubrosInv'] = $nombreRubrosInv;
 
     }
 

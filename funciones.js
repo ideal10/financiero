@@ -23,31 +23,40 @@ function ordenarArbol(accountsMayor, rubrosJoin){
 
 /* Buesca nombre de cuentas ccpet y fuentes, 
 // arrRubros => es el array de rubros (ccpet-fuente), sin nombre.
-//arrNombresRubro => nombre de cuentas ccpet.
-//arrNombresFuentes => nombre de las fuentes cuipo.
+//arrNombresRubro => nombre de cuentas.
 */
-function buscaNombreRubros(arrRubros = [], arrNombresRubro = [], arrNombresFuente = []){
+
+function buscaNombreRubros(arrRubros = [], arrNombres = []){
     
     const rubrosConNombre = arrRubros.map((element) => {
         let partesRubro = element[0].split('-');
         let rubro = [];
-        let fuente = [];
-        if(arrNombresRubro.length > 0){
-            rubro = arrNombresRubro.find( e => e[0] == partesRubro[0]);
+        /* let fuente = []; */
+        let nombreRubro = '';
+        let tamPartes = partesRubro.length;
+        for(let i = 0; i < tamPartes; i++){
+            if(arrNombres.length > 0){
+                rubro = arrNombres.find( e => e[0] == partesRubro[i]);
+            }
+            rubro = rubro == undefined ? ['0','NO EXISTE'] : rubro
+
+            nombreRubro += i == tamPartes-1 ? rubro[1] : rubro[1]+'-' 
         }
-        if(arrNombresFuente.length > 0){
+        
+        /* if(arrNombresFuente.length > 0){
             fuente = arrNombresFuente.find( e => e[0] == partesRubro[1]);
-        }
-        rubro = rubro == undefined ? 'NO EXISTE' : rubro
-        fuente = fuente == undefined ? 'NO EXISTE' : fuente
+        } */
+        /* rubro = rubro == undefined ? 'NO EXISTE' : rubro
+        fuente = fuente == undefined ? 'NO EXISTE' : fuente */
         return  { 
                     0: element[0], 
-                    1: rubro[1]+'-'+fuente[1],
-                    2: rubro[2]
+                    1: nombreRubro,
+                    2: 'C'
                 }
     })
     
     return rubrosConNombre;
 }
+
 
 export {ordenarArbol, buscaNombreRubros};

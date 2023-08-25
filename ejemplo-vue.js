@@ -8,6 +8,7 @@ const app = Vue.createApp({
     data() {
         return {
             ordenPresu: 1,
+            
             loading: false,
             rubrosInicial: [],
             rubrosAd: [],
@@ -17,7 +18,12 @@ const app = Vue.createApp({
             accountsAux: [],
             accountsMayor: [],
             fuentes: [],
-            arbol: []
+            arbol: [],
+            arbolInv: [],
+            rubrosInv: [],
+            rubrosAdInv: [],
+            rubrosTrasladosCredInv: [],
+            nombreRubrosInv: [],
         }
     },
 
@@ -40,7 +46,7 @@ const app = Vue.createApp({
             return results === null ? "" : decodeURIComponent(results[1].replace(/\+/g, " "));
         },
 
-        async cargarParametros() {
+        async cargarParametros(){
 
             this.loading = true;
             
@@ -52,6 +58,10 @@ const app = Vue.createApp({
                 this.rubrosTrasladosCred = response.data.rubrosTrasladosCred;
                 this.accounts = response.data.accounts;
                 this.fuentes = response.data.fuentes;
+                this.rubrosInv = response.data.rubrosInv;
+                this.rubrosAdInv = response.data.rubrosAdInv;
+                this.rubrosTrasladosCredInv = response.data.rubrosTrasladosCredInv;
+                this.nombreRubrosInv = response.data.nombreRubrosInv;
 
             }).catch((error) => {
                 this.error = true;
@@ -62,7 +72,6 @@ const app = Vue.createApp({
                 this.orderAccounts();
             });
 
-
         },
 
         async orderAccounts(){
@@ -70,11 +79,24 @@ const app = Vue.createApp({
             //concatenar y filtrar los rubros que se utilizaron en el presupuesto inicial, adicion y traslados cred.
             const rubros = this.rubrosInicial.concat(this.rubrosAd, this.rubrosTrasladosCred);
             const dataArr = new Set(rubros);
-            this.rubrosJoin = buscaNombreRubros([...dataArr], this.accountsAux, this.fuentes);
+
+            const nombresRubros = this.accountsAux.concat(this.fuentes);
+
+            //this.rubrosJoin = buscaNombreRubros([...dataArr], this.accountsAux, this.fuentes);
+            this.rubrosJoin = buscaNombreRubros([...dataArr], nombresRubros);
 
             this.arbol = await ordenarArbol(this.accountsMayor, this.rubrosJoin);
 
-            console.log(this.arbol);
+            const rubrosInv = this.rubrosInv.concat(this.rubrosAdInv, this.rubrosTrasladosCredInv);
+            const dataArrInv = new Set(rubrosInv);
+
+            const nombresRubrosInv = this.nombreRubrosInv.concat(this.fuentes);
+
+            this.rubrosJoinInv = buscaNombreRubros([...dataArrInv], nombresRubrosInv);
+
+            this.arbolInv = await ordenarArbol(this.nombreRubrosInv, this.rubrosJoinInv);
+
+            console.log(this.arbolInv);
 
         },
 
