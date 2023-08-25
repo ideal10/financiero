@@ -6,11 +6,22 @@ var app = new Vue({
         loading: false,
         movimiento: 1,
         tabgroup1: 1,
+        origenes: [],
+        origen: '',
+        clases: [],
+        clase: '',
+        prototipos: [],
+        prototipo: '',
+        dependencias: [],
+        dependencia: '',
+        ubicaciones: [],
+        ubicacion: '',
         valor: "",
     },
 
     mounted: function(){
 
+        this.datosIniciales();
     },
 
     methods: 
@@ -43,8 +54,24 @@ var app = new Vue({
             return results === null ? "" : decodeURIComponent(results[1].replace(/\+/g, " "));
         },
 
-        datosIniciales: function() {
+        datosIniciales: async function() {
             
+            await axios.post('activos_fijos/ordenActivacion/crear/acti-ordenActivacion.php?action=datosIniciales')
+            .then((response) => {
+                
+                console.log(response.data);
+                this.origenes = response.data.origenes;
+                this.clases = response.data.clases;
+                this.prototipos = response.data.prototipos;
+                this.dependencias = response.data.dependencias;
+                this.ubicaciones = response.data.ubicaciones;
+            }).catch((error) => {
+                this.error = true;
+                console.log(error)
+            }).finally(() => {
+                this.loading = false;
+                
+            });
         },
     }
 });
