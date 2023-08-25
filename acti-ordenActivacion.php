@@ -119,8 +119,11 @@
 
                                 <td class="textonew01" style="width:3.5cm;">.: Origen:</td>
                                 <td style="width: 10%;">
-                                    <select style="width: 99%;">
-                                        <option value="">Todos</option>
+                                    <select v-model="origen" style="width: 99%;">
+                                        <option value="">Seleccionar origen</option>
+                                        <option v-for="orig in origenes" v-bind:value="orig[0]">
+                                            {{ orig[0] }} - {{ orig[1] }}
+                                        </option>
                                     </select>
                                 </td>
 
@@ -148,22 +151,25 @@
 
                                         <tr>
                                             <td class="textonew01" style="width:3.5cm;">.: Clase:</td>
-                                            <td>
-                                                <select style="width: 99%;">
-                                                    <option value="">...</option>
+                                            <td style="width: 11%;">
+                                                <select v-model="clase" style="width: 90%">
+                                                    <option value="">Seleccionar clase</option>
+                                                    <option v-for="clas in clases" v-bind:value="clas[0]">
+                                                        {{ clas[0] }} - {{ clas[1] }}
+                                                    </option>
                                                 </select>
                                             </td>
 
                                             <td class="textonew01" style="width:3.5cm;">.: Grupo:</td>
-                                            <td>
-                                                <select style="width: 99%;">
+                                            <td style="width: 11%;">
+                                                <select style="width: 90%;">
                                                     <option value="">...</option>
                                                 </select>
                                             </td>
 
                                             <td class="textonew01" style="width:3.5cm;">.: Tipo:</td>
-                                            <td>
-                                                <select style="width: 99%;">
+                                            <td style="width: 11%;">
+                                                <select style="width: 90%;">
                                                     <option value="">...</option>
                                                 </select>
                                             </td>
@@ -171,38 +177,47 @@
 
                                         <tr>
                                             <td class="textonew01" style="width:3.5cm;">.: Prototipo:</td>
-                                            <td>
-                                                <select style="width: 99%;">
-                                                    <option value="">...</option>
+                                            <td style="width: 11%;">
+                                                <select v-model="prototipo" style="width: 90%;">
+                                                    <option value="">Seleccionar prototipo</option>
+                                                    <option v-for="proto in prototipos" v-bind:value="proto[0]">
+                                                        {{ proto[0] }} - {{ proto[1] }}
+                                                    </option>
                                                 </select>
                                             </td>
 
                                             <td class="textonew01" style="width:3.5cm;">.: Dependencia:</td>
-                                            <td>
-                                                <select style="width: 99%;">
-                                                    <option value="">...</option>
+                                            <td style="width: 11%;">
+                                                <select v-model="dependencia" style="width: 90%;">
+                                                    <option value="">Seleccionar dependencia</option>
+                                                    <option v-for="depen in dependencias" v-bind:value="depen[0]">
+                                                        {{ depen[0] }} - {{ depen[1] }}
+                                                    </option>
                                                 </select>
                                             </td>
 
                                             <td class="textonew01" style="width:3.5cm;">.: Ubicación:</td>
-                                            <td>
-                                                <select style="width: 99%;">
-                                                    <option value="">...</option>
+                                            <td style="width: 11%;">
+                                                <select v-model="ubicacion" style="width: 90%;">
+                                                    <option value="">Seleccionar ubicación</option>
+                                                    <option v-for="ubi in ubicaciones" v-bind:value="ubi[0]">
+                                                        {{ ubi[0] }} - {{ ubi[1] }}
+                                                    </option>
                                                 </select>
                                             </td>
                                         </tr>
 
                                         <tr>
                                             <td class="textonew01" style="width:3.5cm;">.: Centro de costos:</td>
-                                            <td>
-                                                <select style="width: 99%;">
+                                            <td style="width: 11%;">
+                                                <select style="width: 90%;">
                                                     <option value="">...</option>
                                                 </select>
                                             </td>
 
                                             <td class="textonew01" style="width:3.5cm;">.: Disposición de activo:</td>
-                                            <td>
-                                                <select style="width: 99%;">
+                                            <td style="width: 11%;">
+                                                <select style="width: 90%;">
                                                     <option value="">...</option>
                                                 </select>
                                             </td>
