@@ -98,13 +98,41 @@ e<?php
 
         $sqlCentroCosto = "SELECT id_cc, nombre FROM centrocosto WHERE estado = 'S'";
         $resCentroCosto = mysqli_query($linkbd, $sqlCentroCosto);
-        while ($row =mysqli_fetch_row($res)){
-            if($row[0]==$_POST['cc']){
-                echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
-            }else{
-                echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
-            }
+        while ($rowCentroCosto = mysqli_fetch_row($resCentroCosto)) {
+           
+            array_push($centroCostos, $rowCentroCosto);
         }
+
+        $out['centroCostos'] = $centroCostos;
+
+        $disposiciones = array();
+
+        $sqlDisposicion = "SELECT id, nombre FROM acti_disposicionactivos WHERE estado = 'S' ";
+        $resDisposicion = mysqli_query($linkbd, $sqlDisposicion);
+        while ($rowDisposicion = mysqli_fetch_row($resDisposicion)) {
+
+            array_push($disposiciones, $rowDisposicion);	 	 
+        }	 	
+
+        $out['disposiciones'] = $disposiciones;
+
+        $sqlOrden = "SELECT MAX(codigo+1) FROM acticrearact";
+        $rowOrden = mysqli_fetch_row(mysqli_query($linkbd, $sqlOrden));
+
+        $out['codigoOrden'] = $rowOrden[0];
+    }
+
+    if ($action == 'armarPlaca') {
+
+        $clasificacion = $_GET['placa'];
+
+        $sqlPlaca = "SELECT (MAX(SUBSTR(placa, 7, 4) * 1) + 1) FROM acticrearact_det WHERE SUBSTR(placa, 1, 6) LIKE '$clasificacion%' AND tipo_mov = '101' ORDER BY placa ASC";
+        $rowPlaca = mysqli_fetch_row(mysqli_query($linkbd, $sqlPlaca));
+
+        $orden = $rowPlaca[0];
+        $orden = $clasificacion.substr("0000".$orden, -4);
+
+        $out['placa'] = $orden;
     }
 
     header("Content-type: application/json");

@@ -109,7 +109,7 @@
                             <tr>
                                 <td class="textonew01" style="width:3.5cm;">.: Orden:</td>
                                 <td>
-                                    <input type="text">
+                                    <input type="text" v-model="codigoOrden" style="text-align: center;" readonly>
                                 </td>
 
                                 <td class="textonew01" style="width:3.5cm;">.: Fecha:</td>
@@ -152,7 +152,7 @@
                                         <tr>
                                             <td class="textonew01" style="width:3.5cm;">.: Clase:</td>
                                             <td style="width: 11%;">
-                                                <select v-model="clase" style="width: 90%">
+                                                <select v-model="clase" style="width: 90%" v-on:change="buscaGrupos(clase)">
                                                     <option value="">Seleccionar clase</option>
                                                     <option v-for="clas in clases" v-bind:value="clas[0]">
                                                         {{ clas[0] }} - {{ clas[1] }}
@@ -162,15 +162,21 @@
 
                                             <td class="textonew01" style="width:3.5cm;">.: Grupo:</td>
                                             <td style="width: 11%;">
-                                                <select style="width: 90%;">
-                                                    <option value="">...</option>
+                                                <select v-model="grupo" style="width: 90%;" v-on:change="buscarTipos(clase, grupo)">
+                                                    <option value="">Seleccionar grupo</option>
+                                                    <option v-for="grup in grupos" v-bind:value="grup[0]">
+                                                        {{ grup[0] }} - {{ grup[1] }}
+                                                    </option>
                                                 </select>
                                             </td>
 
                                             <td class="textonew01" style="width:3.5cm;">.: Tipo:</td>
                                             <td style="width: 11%;">
-                                                <select style="width: 90%;">
-                                                    <option value="">...</option>
+                                                <select v-model="tipo" style="width: 90%;" v-on:change="formarPlaca(clase, grupo, tipo)">
+                                                    <option value="">Seleccionar tipo</option>
+                                                    <option v-for="tip in tipos" v-bind:value="tip[0]">
+                                                        {{ tip[0] }} - {{ tip[1] }}
+                                                    </option>
                                                 </select>
                                             </td>
                                         </tr>
@@ -210,15 +216,21 @@
                                         <tr>
                                             <td class="textonew01" style="width:3.5cm;">.: Centro de costos:</td>
                                             <td style="width: 11%;">
-                                                <select style="width: 90%;">
-                                                    <option value="">...</option>
+                                                <select v-model="centroCosto" style="width: 90%;">
+                                                    <option value="">Seleccionar centro de costos</option>
+                                                    <option v-for="cc in centroCostos" v-bind:value="cc[0]">
+                                                        {{ cc[0]}} - {{ cc[1] }}
+                                                    </option>
                                                 </select>
                                             </td>
 
                                             <td class="textonew01" style="width:3.5cm;">.: Disposición de activo:</td>
                                             <td style="width: 11%;">
-                                                <select style="width: 90%;">
-                                                    <option value="">...</option>
+                                                <select v-model="disposicion" style="width: 90%;">
+                                                    <option value="">Seleccionar disposicion</option>
+                                                    <option v-for="dispo in disposiciones" v-bind:value="dispo[0]">
+                                                        {{ dispo[0] }} - {{ dispo[1] }}
+                                                    </option>
                                                 </select>
                                             </td>
                                         </tr>
@@ -226,7 +238,7 @@
                                         <tr>
                                             <td class="textonew01" style="width:3.5cm;">.: Placa:</td>
                                             <td>
-                                                <input type="text" readonly>
+                                                <input type="text" v-model="placa" style="text-align:center;" readonly>
                                             </td>
 
                                             <td class="textonew01" style="width:3.5cm;">.: Nombre activo:</td>
@@ -257,20 +269,25 @@
                                             </td>
 
                                             <td class="textonew01" style="width:3.5cm;">.: Estado:</td>
-                                            <td>
-                                                <input type="text">
+                                            <td style="width: 11%;">
+                                                <select v-model="estadoActivo" style="width: 90%;">
+                                                    <option value="">Seleccionar estado</option>
+                                                    <option value="bueno">Bueno</option>
+                                                    <option value="regular">Regular</option>
+                                                    <option value="malo">Malo</option>
+                                                </select>
                                             </td>
                                         </tr>
 
                                         <tr>
                                             <td class="textonew01" style="width:3.5cm;">.: Fecha compra:</td>
                                             <td>
-                                                <input type="text" name="fechaCompra"  value="<?php echo $_POST['fechaCompra']?>" onKeyUp="return tabular(event,this)" id="fechaCompra" title="DD/MM/  YYYY" onDblClick="displayCalendarFor('fechaCompra');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
+                                                <input type="text" name="fechaCompra"  value="<?php echo $_POST['fechaCompra']?>" onKeyUp="return tabular(event,this)" id="fechaCompra" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaCompra');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
                                             </td>
 
                                             <td class="textonew01" style="width:3.5cm;">.: Fecha activación:</td>
                                             <td>
-                                                <input type="text" name="fechaActivacion"  value="<?php echo $_POST['fechaActivacion']?>" onKeyUp="return tabular(event,this)" id="fechaActivacion" title="DD/MM/  YYYY" onDblClick="displayCalendarFor('fechaActivacion');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
+                                                <input type="text" name="fechaActivacion"  value="<?php echo $_POST['fechaActivacion']?>" onKeyUp="return tabular(event,this)" id="fechaActivacion" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaActivacion');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
                                             </td>
 
                                             <td class="textonew01" style="width:3.5cm;">.: Unidad de medida:</td>

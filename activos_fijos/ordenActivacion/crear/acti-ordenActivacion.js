@@ -16,7 +16,19 @@ var app = new Vue({
         dependencia: '',
         ubicaciones: [],
         ubicacion: '',
+        centroCostos: [],
+        centroCosto: '',
+        disposiciones: [],
+        disposicion: '',
+        codigoOrden: '',
+        grupos: [],
+        grupo: '',
+        tipos: [],
+        tipo: '',
+        estadoActivo: '',
+        placa: '',
         valor: "",
+        activos: [],
     },
 
     mounted: function(){
@@ -59,12 +71,14 @@ var app = new Vue({
             await axios.post('activos_fijos/ordenActivacion/crear/acti-ordenActivacion.php?action=datosIniciales')
             .then((response) => {
                 
-                console.log(response.data);
                 this.origenes = response.data.origenes;
                 this.clases = response.data.clases;
                 this.prototipos = response.data.prototipos;
                 this.dependencias = response.data.dependencias;
                 this.ubicaciones = response.data.ubicaciones;
+                this.centroCostos = response.data.centroCostos;
+                this.disposiciones = response.data.disposiciones;
+                this.codigoOrden = response.data.codigoOrden;
             }).catch((error) => {
                 this.error = true;
                 console.log(error)
@@ -73,5 +87,48 @@ var app = new Vue({
                 
             });
         },
+
+        buscaGrupos: async function(clase) {
+
+            let idClase = clase;
+
+            if (idClase != "") {
+
+                await axios.post('activos_fijos/reporte_activos/acti-reporteActivosFijos.php?action=buscarGrupos&clase='+idClase)
+                .then((response) => {
+                    
+                    this.grupos = response.data.grupos;
+                });
+            }
+        },
+
+        buscarTipos: async function(clase, grupo) {
+            
+            let idClase = clase;
+            let idGrupo = grupo;
+
+            if (idGrupo != "" && idClase != "") {
+
+                await axios.post('activos_fijos/reporte_activos/acti-reporteActivosFijos.php?action=buscarTipos&clase='+idClase+'&grupo='+idGrupo)
+                .then((response) => {
+                    
+                    this.tipos = response.data.tipos;
+                });
+            }
+        },
+
+        formarPlaca: async function(clase, grupo, tipo) {
+
+            if (clase != '' && grupo != '' && tipo != '') {
+
+                let placa = clase + grupo + tipo;
+
+                await axios.post('activos_fijos/ordenActivacion/crear/acti-ordenActivacion.php?action=armarPlaca&placa='+placa)
+                .then((response) => {
+                    
+                    this.placa = response.data.placa;
+                });
+            }
+        }
     }
 });
