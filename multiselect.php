@@ -15,10 +15,10 @@
                     <multiselect
                     v-model="value"
                     placeholder="city name?"
-                    label="city" track-by="city_ascii"
+                    label="country" track-by="country"
                     :options="options"
                     :multiple="true"
-                    :taggable="true"
+                    :taggable="false"
                     ></multiselect>
                 </div>
 

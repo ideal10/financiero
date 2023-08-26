@@ -1,25 +1,26 @@
 
 const URL = 'presupuesto_ccpet/clasificadores/ccp-generarclasificadorgastos.php';
-import { ordenarArbol, buscaNombreRubros } from './../../funciones.js'
+import { ordenarArbol, buscaNombreRubros, filtroEnArrayDeObjetos } from './../../funciones.js'
 
 const app = Vue.createApp({
     data() {
       return {
         results: [],
+        results_seleccionados: [],
+        results_seleccionadosOrd: [],
         show_table_search: false,
         show_resultados: true,
+        show_resultados_seleccionados: false,
         get_code: [],
         get_code_1: [],
         myStyle: {
             backgroundColor: '#12DB67',
             color: 'white'
         },
-        clasificador_selected: false,
-        error_selecciona_clasi: false,
-        error_name_cla_empty: false,
+        myStyleMayor: {
+            'font-weight': 'bold',
+        },
         name_clasificador: '',
-        success_registro_clasi: false,
-        codigo_padre_seleccion: '',
 
         loading: false,
         rubrosInicial: [],
@@ -36,6 +37,9 @@ const app = Vue.createApp({
         rubrosAdInv: [],
         rubrosTrasladosCredInv: [],
         nombreRubrosInv: [],
+        buscar_rubro: '',
+        resultsBuscar: [],
+        arbolGeneral:[]
       }
     },
 
@@ -88,7 +92,7 @@ const app = Vue.createApp({
             //this.rubrosJoin = buscaNombreRubros([...dataArr], this.accountsAux, this.fuentes);
             this.rubrosJoin = buscaNombreRubros([...dataArr], nombresRubros);
 
-            this.arbol = await ordenarArbol(this.accountsMayor, this.rubrosJoin);
+            /* this.arbol = await ordenarArbol(this.accountsMayor, this.rubrosJoin); */
 
             const rubrosInv = this.rubrosInv.concat(this.rubrosAdInv, this.rubrosTrasladosCredInv);
             const dataArrInv = new Set(rubrosInv);
@@ -97,11 +101,10 @@ const app = Vue.createApp({
 
             this.rubrosJoinInv = buscaNombreRubros([...dataArrInv], nombresRubrosInv);
 
-            this.arbolInv = await ordenarArbol(this.nombreRubrosInv, this.rubrosJoinInv);
-
-            console.log(this.rubrosJoin);
+            this.arbolGeneral = this.accountsMayor.concat(this.nombreRubrosInv);
 
             this.results = this.rubrosJoin.concat(this.rubrosJoinInv);
+            this.resultsBuscar = [...this.results];
 
         },
 
@@ -110,8 +113,9 @@ const app = Vue.createApp({
             this.accountsMayor = this.accounts.filter(element => element[2] == 'A');
         },
 
-        estaEnArray(condigo){
-            return false
+        estaEnArray(codigos){
+            const parsedobj = JSON.stringify(this.results_seleccionados);
+            return parsedobj.includes(codigos[0])
         },
 
         /* estaEnArray(codigos){
@@ -165,161 +169,130 @@ const app = Vue.createApp({
         }, */
 
         removeItemFromArr(item){
-            var parsedobjCode =  []
-            parsedobjCode = JSON.stringify(this.get_code);
-            var i = parsedobjCode.indexOf( item );
-            this.get_code = [];
+            var i = this.results_seleccionados.indexOf( item );
+                
             if ( i !== -1 ) {
-                parsedobjCode.splice( i, 1 );
+                this.results_seleccionados.splice( i, 1 );
             }
-            this.get_code = parsedobjCode;
-        },
+
+        }, 
 
         async seleccionaCodigos(codigos){
-            //console.log(this.get_code_1);
-            //console.log(codigos[1]);
-            var parsedobj = JSON.stringify(this.get_code);
-            //console.log(parsedobj.includes(codigos[1]));
+           
+            const parsedobj = JSON.stringify(this.results_seleccionados);
 
-            if(parsedobj.includes(codigos[1])){
-
-                for( i = 0; i < this.get_code.length; i++ )
-                {
-                    this.removeItemFromArr(codigos[1]);
-                }
-
+            if(parsedobj.includes(codigos[0])){
+                this.removeItemFromArr(codigos);
             }else{
-
-                this.clasificador_selected = false;
-                this.codigo_padre_seleccion = codigos[1];
-                var formData = new FormData();
-                formData.append('codigo', codigos[1])
-                await axios.post('vue/ccp-generarclasificadores.php/?action=get_codigos', formData)
-                    .then((response) => {
-                        
-                        var codes_ant = this.get_code;
-                        var parsedobj = JSON.parse(JSON.stringify(codes_ant));
-                        console.log(parsedobj);
-                        this.get_code = response.data.codes;
-                        for(var i = 0; i < parsedobj.length; i++){
-                            this.get_code.push(parsedobj[i]);
-                        }
-                       
-                        console.log(this.get_code);
-                    });
-                    for( i = 0; i < this.get_code.length; i++ )
-                    {
-                        this.get_code_1.push(this.get_code[i]);
-                    }
-                this.clasificador_selected = true
+                this.results_seleccionados.push(codigos);
             }
+
+            this.results_seleccionadosOrd = await ordenarArbol(this.arbolGeneral, this.results_seleccionados);
             
+            this.show_resultados_seleccionados = this.results_seleccionados.length > 0 ? true : false;
         },
 
-        addClasificador(){
-            if(this.clasificador_selected == true){
-                this.error_selecciona_clasi = false
-                if(this.name_clasificador != ''){
-                    this.error_name_cla_empty = false
-                    var formData = new FormData();
-                    formData.append("nombre_clasificador", this.name_clasificador);
-                    axios.post('vue/ccp-generarclasificadores.php?action=insert_cab', formData)
-                    .then(function(response){
-                        if(response.data.id_cab != ''){
-                            console.log(response.data.id_cab)
-                            this.name_clasificador = '';
+        async buscarRubro(){
+
+            this.results = [];
+            var text = this.buscar_rubro;
+            const data = this.resultsBuscar;
+            this.results = await filtroEnArrayDeObjetos({'data': data, 'text': text});
+
+        },
+
+        async addClasificador(){
+
+            if(this.name_clasificador != ''){
+                if(this.results_seleccionadosOrd.length > 0){
+                    
+                    Swal.fire({
+                        title: 'Esta seguro de guardar?',
+                        text: "Guardar clasificador presupuestal de gastos, confirmar campos!",
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonColor: '#3085d6',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: 'Si, guardar!'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+
+                            this.loading = true;
+
                             var formData = new FormData();
-                            formData.append('codigo', this.codigo_padre_seleccion)
-                            axios.post('vue/ccp-generarclasificadores.php/?action=get_codigos', formData)
-                                .then((response) => {
-                                    this.get_code = response.data.codes;
-                                });
-                                for( i = 0; i < this.get_code.length; i++ )
-                                {
-                                    var formData = new FormData();
-                                    formData.append('id_cuentasingreso', this.get_code[i][1])
-                                    formData.append('id_clasificador', response.data.id_cab)
-                                    axios.post('vue/ccp-generarclasificadores.php/?action=insert_det', formData)
-                                        .then((response) => {
-                                            console.log(response)
-                                            this.success_registro_clasi= true;
-                                        })
-                                        .catch((error) => {
-                                            console.log("Error en la peticion 2");
-                                            console.log(error);
-                                        });
-                                        setTimeout(() => {
-                                            this.success_registro_clasi= false;
-                                        }, 2000);
+                            formData.append("nombre_clasificador", this.name_clasificador);
+                            
+                            axios.post(URL+'?action=guardarCab', formData)
+                            .then((response) => {
+                                
+                                if(response.data.id_cab != ''){
+                                    var formData1 = new FormData();
+
+                                    for(let i=0; i <= this.results_seleccionadosOrd.length-1; i++){
+                                        const val = Object.values(this.results_seleccionadosOrd[i]).length;
+                                        
+                                        for(let x = 0; x <= val; x++){
+                                            formData1.append("detallesAd["+i+"][]", Object.values(this.results_seleccionadosOrd[i])[x]);
+                                        }
+                                        
+                                    }
+
+                                    formData1.append("id_cab", response.data.id_cab);
+
+                                    axios.post(URL+'?action=guardarDet', formData1)
+                                    .then((response) => {
+                                        if(response.data.insertaBien){
+                                            Swal.fire({
+                                                position: 'top-end',
+                                                icon: 'success',
+                                                title: 'El clasificador se guard&oacute; con Exito',
+                                                showConfirmButton: false,
+                                                timer: 1500
+                                            }).then((response) => {
+                                                    this.redireccionar();
+                                                });
+                                        }else{
+                                            
+                                            Swal.fire(
+                                                'Error!',
+                                                'No se pudo guardar.',
+                                                'error'
+                                            );
+                                        }
+                                    })
+
                                 }
+
+                            }).catch((error) => {
+                                this.error = true;
+                                console.log(error)
+                            }).finally(() => {
+                                this.loading = false;
+                            });
                         }
                     })
-                    .catch((error) => {
-                        console.log("Error en la peticion");
-                        console.log(error);
-                    });
-                    console.log("Continua")
+
                 }else{
-                    this.error_name_cla_empty = true;
-                    this.success_registro_clasi= false;
+                    Swal.fire(
+                        'Falta seleccionar rubros.',
+                        'Seleccione los rubros con los que desea crear el clasificador dando clic en el listado.',
+                        'warning'
+                    )
                 }
             }else{
-                console.log("No Continua")
-                this.error_selecciona_clasi = true;
-                this.success_registro_clasi= false;
-            }
+                Swal.fire(
+                    'Falta digitar el nombre del clasificador.',
+                    'Digite el nombre del clasificador en la casilla correspondiente.',
+                    'warning'
+                )
+            }            
            
         },
         //metodos par aeste archivo
 
-        guardarOrdenPresu(){
-
-            Swal.fire({
-                title: 'Esta seguro de guardar?',
-                text: "Guardar orden presupuestal en la base de datos, confirmar campos!",
-                icon: 'question',
-                showCancelButton: true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText: 'Si, guardar!'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    var formData = new FormData();
-
-                    formData.append("orden", this.ordenPresu);
-                
-                    axios.post(URL + '?action=guardarOrdenPresu', formData)
-                    .then((response) => {
-                        
-                        if(response.data.insertaBien){
-                            Swal.fire({
-                                position: 'top-end',
-                                icon: 'success',
-                                title: 'El orden presupuestal se guard&oacute; con Exito',
-                                showConfirmButton: false,
-                                timer: 1500
-                            }).then((response) => {
-                                    this.redireccionar();
-                                });
-                        }else{
-                        
-                            Swal.fire(
-                                'Error!',
-                                'No se pudo guardar.',
-                                'error'
-                            );
-                        }
-                        
-                    });
-                    
-                }
-            });
-            
-        },
-
         redireccionar(){
             
-            location.href ="ccp-ordenpresupuestal.php";
+            location.href ="ccp-generarclasificadorgastos.php";
         },
 
         toFormData(obj){

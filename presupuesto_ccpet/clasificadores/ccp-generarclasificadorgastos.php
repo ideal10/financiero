@@ -162,19 +162,38 @@
 
     }
 
-    if($action == 'guardarOrdenPresu'){
-       
-        $user = $_SESSION['nickusu'];
-        $ordenPresu = $_POST['orden'];
-        $consecutivo = 0;
-        $sqlr = "DELETE FROM ccpet_parametros";
-        mysqli_query($linkbd, $sqlr);
+    if($action == 'guardarCab'){
 
-        $sqlrI = "INSERT INTO ccpet_parametros (orden, user) VALUES ('".$ordenPresu."', '".$user."')";
-        mysqli_query($linkbd, $sqlrI);
-        
+        $user = $_SESSION['nickusu'];
+        $nombre = $_POST['nombre_clasificador'];
+
+        date_default_timezone_set('America/Bogota');
+        $fecha_creacion = date("Y-m-d");
+        $estado = 1; 
+
+        $sql = "INSERT INTO ccpet_clasificadorgastos_cab(nombre, estado,user, fecha_creacion) VALUES ('$nombre', '$estado', '$user', '$fecha_creacion')";
+        $res = mysqli_query($linkbd, $sql);
+        $id_cab = mysqli_insert_id($linkbd);
+    
+        $out['id_cab'] =  $id_cab;
+    }
+
+    if($action == 'guardarDet'){
+
+        for($x = 0; $x < count($_POST["detallesAd"]); $x++){
+            $rubro = '';
+            $nombre = '';
+            $tipo = '';
+
+            $rubro = $_POST["detallesAd"][$x][0];
+            $nombre = $_POST["detallesAd"][$x][1];
+            $tipo = $_POST["detallesAd"][$x][2];
+
+            $sql = "INSERT INTO ccpet_clasificadorgastos_det(rubros, nombre, tipo, id_clasificador) VALUES ('$rubro', '$nombre','$tipo', '".$_POST["id_cab"]."')";
+            $res = mysqli_query($linkbd, $sql);
+        }
+
         $out['insertaBien'] = true;
-        
 
     }
 

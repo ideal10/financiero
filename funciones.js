@@ -59,4 +59,22 @@ function buscaNombreRubros(arrRubros = [], arrNombres = []){
 }
 
 
-export {ordenarArbol, buscaNombreRubros};
+//funcion para filtrar en un array de objetos (BUSCADORES)
+function filtroEnArrayDeObjetos({data: data, text: text}){
+
+    const newData = data.filter(function(item){
+        item = Object.values(item);
+        let tamPartes = item.length;
+        let campo = '';
+        for(let i = 0; i < tamPartes; i++){
+            campo += i == tamPartes-1 ? item[i].toUpperCase() : item[i].toUpperCase()+" " 
+        }
+        const textData = text.toUpperCase();
+        return campo.indexOf(textData) > -1
+    });
+    
+    return newData;
+}
+
+
+export {ordenarArbol, buscaNombreRubros, filtroEnArrayDeObjetos};
