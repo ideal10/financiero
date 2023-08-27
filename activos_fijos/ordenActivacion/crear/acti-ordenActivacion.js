@@ -26,6 +26,12 @@ var app = new Vue({
         tipos: [],
         tipo: '',
         estadoActivo: '',
+        nombreActivo: '',
+        valorActivo: '',
+        referencia: '',
+        modelo: '',
+        serial: '',
+        
         placa: '',
         valor: "",
         activos: [],
@@ -130,5 +136,13 @@ var app = new Vue({
                 });
             }
         }
-    }
+    },
+
+    agregarActivo: function() {
+
+        if (this.clase != "" && this.grupo != "" && this.tipo != "" && this.prototipo != "" && this.dependencia != "" && this.ubicacion != "" && this.centroCosto != "" && this.disposicion != "" &&
+            this.placa != "" ) {
+
+        }
+    },
 });

@@ -243,29 +243,29 @@
 
                                             <td class="textonew01" style="width:3.5cm;">.: Nombre activo:</td>
                                             <td colspan="2">
-                                                <input type="text" style="width: 99%">
+                                                <input type="text" v-model="nombreActivo" style="width: 99%">
                                             </td>
 
                                             <td class="textonew01" style="width:3.5cm;">.: Valor activo:</td>
                                             <td>
-                                                <input type="text">
+                                                <input type="text" v-model="valorActivo">
                                             </td>
                                         </tr>
 
                                         <tr>
                                             <td class="textonew01" style="width:3.5cm;">.: Referencia:</td>
                                             <td>
-                                                <input type="text">
+                                                <input type="text" v-model="referencia">
                                             </td>
 
                                             <td class="textonew01" style="width:3.5cm;">.: Modelo:</td>
                                             <td>
-                                                <input type="text">
+                                                <input type="text" v-model="modelo">
                                             </td>
 
                                             <td class="textonew01" style="width:3.5cm;">.: Serial:</td>
                                             <td>
-                                                <input type="text">
+                                                <input type="text" v-model="serial">
                                             </td>
 
                                             <td class="textonew01" style="width:3.5cm;">.: Estado:</td>
