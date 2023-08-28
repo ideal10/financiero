@@ -47,10 +47,10 @@
 							<li onClick="location.href='ccp-bienestransportables.php'" style="cursor:pointer;">Clasificador Bienes transportables sec. 0-4</li>
 							<li onClick="location.href='ccp-servicios.php'" style="cursor:pointer;">Clasificador Servicios sec. 5-9</li>
 							<li onClick="location.href='ccp-cuin.php'" style="cursor:pointer;">Clasificador CUIN</li>
-							<li onClick="location.href='ccp-generarclasificadores.php'" style="cursor:pointer;">Crear Clasificadores</li>
 							<li onClick="location.href='ccp-fuentes-cuipo.php'" style="cursor:pointer;">Fuentes CUIPO</li>
 							<li onClick="location.href='ccp-politicapublica.php'" style="cursor:pointer;">Politica publica</li>  
-							<li onClick="location.href='ccp-vigenciadelgasto.php'" style="cursor:pointer;">Vigencia del gasto</li>  
+							<li onClick="location.href='ccp-vigenciadelgasto.php'" style="cursor:pointer;">Vigencia del gasto</li> 
+							<li onClick="location.href='ccp-generarclasificadorgastos.php'" style="cursor:pointer;">Crear Clasificadores de gastos.</li>
 						</ol>
 					</td>                      							
 				</table>

@@ -139,6 +139,16 @@
             array_push($nombreRubrosInv, $nomProg);
         }
 
+        $sqlrProductos = "SELECT cod_producto, producto FROM ccpetproductos WHERE version = (SELECT MAX(version) FROM ccpetproductos) GROUP BY cod_producto";
+        $respProductos = mysqli_query($linkbd, $sqlrProductos);
+        while($rowProductos = mysqli_fetch_row($respProductos)){
+            $nomProg = [];
+            array_push($nomProg, $rowProductos[0]);
+            array_push($nomProg, $rowProductos[1]);
+            array_push($nomProg, 'A');
+            array_push($nombreRubrosInv, $nomProg);
+        }
+
         $sqlrProgramatico = "SELECT codigo_indicador, indicador_producto FROM ccpetproductos WHERE version = (SELECT MAX(version) FROM ccpetproductos)";
         $respProgramatico = mysqli_query($linkbd, $sqlrProgramatico);
         while($rowProgramatico = mysqli_fetch_row($respProgramatico)){

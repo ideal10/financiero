@@ -29,7 +29,7 @@ function ordenarArbol(accountsMayor, rubrosJoin){
 function buscaNombreRubros(arrRubros = [], arrNombres = []){
     
     const rubrosConNombre = arrRubros.map((element) => {
-        let partesRubro = element[0].split('-');
+        let partesRubro = element.split('-');
         let rubro = [];
         /* let fuente = []; */
         let nombreRubro = '';
@@ -49,7 +49,7 @@ function buscaNombreRubros(arrRubros = [], arrNombres = []){
         /* rubro = rubro == undefined ? 'NO EXISTE' : rubro
         fuente = fuente == undefined ? 'NO EXISTE' : fuente */
         return  { 
-                    0: element[0], 
+                    0: element, 
                     1: nombreRubro,
                     2: 'C'
                 }

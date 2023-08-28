@@ -118,56 +118,6 @@ const app = Vue.createApp({
             return parsedobj.includes(codigos[0])
         },
 
-        /* estaEnArray(codigos){
-            console.log(this.get_code);
-            for( i = 0; i < this.get_code.length; i++ )
-            {
-                if(this.get_code[i][0].length == 1){
-                    if(this.get_code[i][0] == codigos[1].slice(0,1)){
-                        return true
-                    }
-                }
-                else if(this.get_code[i][0].length == 3){
-                    if(this.get_code[i][0] == codigos[1].slice(0,3)){
-                        return true
-                    }
-                }
-                else if(this.get_code[i][0].length == 6){
-                    if(this.get_code[i][0] == codigos[1].slice(0,6)){
-                        return true
-                    }
-                }else if(this.get_code[i][0].length == 9){
-                    if(this.get_code[i][0] == codigos[1].slice(0,9)){
-                        return true
-                    }
-                }else if(this.get_code[i][0].length == 13){
-                    if(this.get_code[i][0] == codigos[1].slice(0,13)){
-                        return true
-                    }
-                }else if(this.get_code[i][0].length == 16){
-                    if(this.get_code[i][0] == codigos[1].slice(0,16)){
-                        return true
-                    }
-                }else if(this.get_code[i][0].length == 19){
-                    if(this.get_code[i][0] == codigos[1].slice(0,19)){
-                        return true
-                    }
-                }else if(this.get_code[i][0].length == 22){
-                    if(this.get_code[i][0] == codigos[1].slice(0,22)){
-                        return true
-                    }
-                }else if(this.get_code[i][0].length == 25){
-                    if(this.get_code[i][0] == codigos[1].slice(0,25)){
-                        return true
-                    }
-                }else if(this.get_code[i][0].length == 28){
-                    if(this.get_code[i][0] == codigos[1].slice(0,28)){
-                        return true
-                    }
-                }
-            }
-        }, */
-
         removeItemFromArr(item){
             var i = this.results_seleccionados.indexOf( item );
                 
