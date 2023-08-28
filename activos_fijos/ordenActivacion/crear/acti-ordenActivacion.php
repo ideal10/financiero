@@ -126,10 +126,10 @@ e<?php
 
         $clasificacion = $_GET['placa'];
 
-        $sqlPlaca = "SELECT (MAX(SUBSTR(placa, 7, 4) * 1) + 1) FROM acticrearact_det WHERE SUBSTR(placa, 1, 6) LIKE '$clasificacion%' AND tipo_mov = '101' ORDER BY placa ASC";
+        $sqlPlaca = "SELECT MAX(SUBSTR(placa, 7, 4) * 1) FROM acticrearact_det WHERE SUBSTR(placa, 1, 6) LIKE '$clasificacion%' AND tipo_mov = '101' ORDER BY placa ASC";
         $rowPlaca = mysqli_fetch_row(mysqli_query($linkbd, $sqlPlaca));
 
-        $orden = $rowPlaca[0];
+        $orden = $rowPlaca[0] + 1;
         $orden = $clasificacion.substr("0000".$orden, -4);
 
         $out['placa'] = $orden;

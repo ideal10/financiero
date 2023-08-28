@@ -22,10 +22,15 @@
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
         <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
         <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+        <script type="text/javascript" src="css/programas.js"></script>
         <script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+        <!-- <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
+
+        <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+        <script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script> -->
 
 		<style>
 			input[type=number]::-webkit-inner-spin-button,
@@ -54,6 +59,82 @@
 
             .tamano01 {
                 text-align: center !important;
+            }
+            .checkbox-wrapper-31:hover .check {
+                stroke-dashoffset: 0;
+            }
+        
+            .checkbox-wrapper-31 {
+                position: relative;
+                display: inline-block;
+                width: 40px;
+                height: 40px;
+            }
+            .checkbox-wrapper-31 .background {
+                fill: #ccc;
+                transition: ease all 0.6s;
+                -webkit-transition: ease all 0.6s;
+            }
+            .checkbox-wrapper-31 .stroke {
+                fill: none;
+                stroke: #fff;
+                stroke-miterlimit: 10;
+                stroke-width: 2px;
+                stroke-dashoffset: 100;
+                stroke-dasharray: 100;
+                transition: ease all 0.6s;
+                -webkit-transition: ease all 0.6s;
+            }
+            .checkbox-wrapper-31 .check {
+                fill: none;
+                stroke: #fff;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                stroke-width: 2px;
+                stroke-dashoffset: 22;
+                stroke-dasharray: 22;
+                transition: ease all 0.6s;
+                -webkit-transition: ease all 0.6s;
+            }
+            .checkbox-wrapper-31 input[type=checkbox] {
+                position: absolute;
+                width: 100%;
+                height: 100%;
+                left: 0;
+                top: 0;
+                margin: 0;
+                opacity: 0;
+                -appearance: none;
+            }
+            .checkbox-wrapper-31 input[type=checkbox]:hover {
+                cursor: pointer;
+            }
+            .checkbox-wrapper-31 input[type=checkbox]:checked + svg .background {
+                fill: #6cbe45;
+            }
+            .checkbox-wrapper-31 input[type=checkbox]:checked + svg .stroke {
+                stroke-dashoffset: 0;
+            }
+            .checkbox-wrapper-31 input[type=checkbox]:checked + svg .check {
+                stroke-dashoffset: 0;
+            }
+
+            SELECT{
+                font-size:11px;
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+                font-weight:bold;
+                outline:none;
+                border-radius:3px;
+                border:1px solid rgba(0,0,0, 0.2);
+                color:222;
+                /* background-color:#B2BFD9; */
+            }
+            option{
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; 
+                font-size: 10px; 
+                color: 333;
+                /* background-color:#eee; */
+                color:#222;
             }
 		</style>
 	</head>
@@ -91,7 +172,7 @@
                             <tr>
 								<td class="textonew01" style="width:3.5cm;">.: Tipo movimiento:</td>
                             	<td>
-                                    <select class="centrarOption" style="width: 25%;" v-model="movimiento">
+                                    <select style="width: 25%; font-size: 10px; margin-top:4px" v-model="movimiento">
                                         <option v-bind:value="1">Entrada</option>
                                         <option v-bind:value="3">Reversion entrada</option>
                                     </select>
@@ -101,7 +182,7 @@
 					</div>
 
                     <div v-if="movimiento == 1">
-                        <table class="inicio">
+                        <table class="inicio ancho">
                             <tr>
                                 <td class="titulos" colspan="12">.: Gestión de activo</td>
                             </tr>
@@ -119,7 +200,7 @@
 
                                 <td class="textonew01" style="width:3.5cm;">.: Origen:</td>
                                 <td style="width: 10%;">
-                                    <select v-model="origen" style="width: 99%;">
+                                    <select v-model="origen" style="width: 99%; font-size: 10px; margin-top:4px">
                                         <option value="">Seleccionar origen</option>
                                         <option v-for="orig in origenes" v-bind:value="orig[0]">
                                             {{ orig[0] }} - {{ orig[1] }}
@@ -134,25 +215,25 @@
 
                                 <td class="textonew01" style="width:3.5cm;">.: Valor: </td>
                                 <td>
-                                    <input type="text" v-model="valor" v-on:keyup="formatearNumero">
+                                    <input type="text">
                                 </td>
                             </tr>
                         </table>
 
-                        <div class="tabsmeci" style='height:60vh; width:99.2%;'>
+                        <div class="tabsmeci" style='height:57vh; width:99.2%;'>
                             <div class="tab">
                                 <input type="radio" id="tab-1" name="tabgroup1"  v-model="tabgroup1"  value="1" >
                                 <label for="tab-1">Crear activo</label>
                                 <div class="content" style="overflow:hidden;">
-                                    <table class="inicio">
+                                    <table class="inicio ancho">
                                         <tr>
-                                            <td class="titulos2" colspan="8">.: Información activo</td>
+                                            <td class="titulos2" colspan="8"></td>
                                         </tr>
 
                                         <tr>
                                             <td class="textonew01" style="width:3.5cm;">.: Clase:</td>
                                             <td style="width: 11%;">
-                                                <select v-model="clase" style="width: 90%" v-on:change="buscaGrupos(clase)">
+                                                <select v-model="clase" style="width: 90%; font-size: 10px; margin-top:4px" v-on:change="buscaGrupos(clase)">
                                                     <option value="">Seleccionar clase</option>
                                                     <option v-for="clas in clases" v-bind:value="clas[0]">
                                                         {{ clas[0] }} - {{ clas[1] }}
@@ -162,7 +243,7 @@
 
                                             <td class="textonew01" style="width:3.5cm;">.: Grupo:</td>
                                             <td style="width: 11%;">
-                                                <select v-model="grupo" style="width: 90%;" v-on:change="buscarTipos(clase, grupo)">
+                                                <select v-model="grupo" style="width: 90%; font-size: 10px; margin-top:4px" v-on:change="buscarTipos(clase, grupo)">
                                                     <option value="">Seleccionar grupo</option>
                                                     <option v-for="grup in grupos" v-bind:value="grup[0]">
                                                         {{ grup[0] }} - {{ grup[1] }}
@@ -172,7 +253,7 @@
 
                                             <td class="textonew01" style="width:3.5cm;">.: Tipo:</td>
                                             <td style="width: 11%;">
-                                                <select v-model="tipo" style="width: 90%;" v-on:change="formarPlaca(clase, grupo, tipo)">
+                                                <select v-model="tipo" style="width: 99%; font-size: 10px; margin-top:4px" v-on:change="formarPlaca(clase, grupo, tipo)">
                                                     <option value="">Seleccionar tipo</option>
                                                     <option v-for="tip in tipos" v-bind:value="tip[0]">
                                                         {{ tip[0] }} - {{ tip[1] }}
@@ -184,7 +265,7 @@
                                         <tr>
                                             <td class="textonew01" style="width:3.5cm;">.: Prototipo:</td>
                                             <td style="width: 11%;">
-                                                <select v-model="prototipo" style="width: 90%;">
+                                                <select v-model="prototipo" style="width: 90%; font-size: 10px; margin-top:4px">
                                                     <option value="">Seleccionar prototipo</option>
                                                     <option v-for="proto in prototipos" v-bind:value="proto[0]">
                                                         {{ proto[0] }} - {{ proto[1] }}
@@ -194,7 +275,7 @@
 
                                             <td class="textonew01" style="width:3.5cm;">.: Dependencia:</td>
                                             <td style="width: 11%;">
-                                                <select v-model="dependencia" style="width: 90%;">
+                                                <select v-model="dependencia" style="width: 90%; font-size: 10px; margin-top:4px">
                                                     <option value="">Seleccionar dependencia</option>
                                                     <option v-for="depen in dependencias" v-bind:value="depen[0]">
                                                         {{ depen[0] }} - {{ depen[1] }}
@@ -204,7 +285,7 @@
 
                                             <td class="textonew01" style="width:3.5cm;">.: Ubicación:</td>
                                             <td style="width: 11%;">
-                                                <select v-model="ubicacion" style="width: 90%;">
+                                                <select v-model="ubicacion" style="width: 99%; font-size: 10px; margin-top:4px">
                                                     <option value="">Seleccionar ubicación</option>
                                                     <option v-for="ubi in ubicaciones" v-bind:value="ubi[0]">
                                                         {{ ubi[0] }} - {{ ubi[1] }}
@@ -216,7 +297,7 @@
                                         <tr>
                                             <td class="textonew01" style="width:3.5cm;">.: Centro de costos:</td>
                                             <td style="width: 11%;">
-                                                <select v-model="centroCosto" style="width: 90%;">
+                                                <select v-model="centroCosto" style="width: 90%; font-size: 10px; margin-top:4px">
                                                     <option value="">Seleccionar centro de costos</option>
                                                     <option v-for="cc in centroCostos" v-bind:value="cc[0]">
                                                         {{ cc[0]}} - {{ cc[1] }}
@@ -226,7 +307,7 @@
 
                                             <td class="textonew01" style="width:3.5cm;">.: Disposición de activo:</td>
                                             <td style="width: 11%;">
-                                                <select v-model="disposicion" style="width: 90%;">
+                                                <select v-model="disposicion" style="width: 90%; font-size: 10px; margin-top:4px">
                                                     <option value="">Seleccionar disposicion</option>
                                                     <option v-for="dispo in disposiciones" v-bind:value="dispo[0]">
                                                         {{ dispo[0] }} - {{ dispo[1] }}
@@ -248,7 +329,10 @@
 
                                             <td class="textonew01" style="width:3.5cm;">.: Valor activo:</td>
                                             <td>
-                                                <input type="text" v-model="valorActivo">
+                                                <input type="number" v-model="valorActivo">
+                                            </td>
+                                            <td>
+                                                {{ formatonumero(valorActivo) }}
                                             </td>
                                         </tr>
 
@@ -270,7 +354,7 @@
 
                                             <td class="textonew01" style="width:3.5cm;">.: Estado:</td>
                                             <td style="width: 11%;">
-                                                <select v-model="estadoActivo" style="width: 90%;">
+                                                <select v-model="estadoActivo" style="width: 90%; font-size: 10px; margin-top:4px">
                                                     <option value="">Seleccionar estado</option>
                                                     <option value="bueno">Bueno</option>
                                                     <option value="regular">Regular</option>
@@ -292,40 +376,47 @@
 
                                             <td class="textonew01" style="width:3.5cm;">.: Unidad de medida:</td>
                                             <td>
-                                                <input type="text">
+                                                <select v-model="unidadMedida" style="width: 90%; font-size: 10px; margin-top:4px">
+                                                    <option value="">Seleccionar unidad</option>
+                                                    <option value="1">Unidad</option>
+                                                    <option value="2">Juego</option>
+                                                    <option value="3">Caja</option>
+                                                </select>
                                             </td>
                                         </tr>
 
                                         <tr>
                                             <td class="textonew01" style="width:3.5cm;">.: Depreciación en bloque:</td>
-                                            <td>
-                                                <input type="text">
+                                            <td style="text-align:center;">    
+                                                <div class="checkbox-wrapper-31">
+                                                    <input type="checkbox" v-model="depreacionBloque" />
+                                                    <svg viewBox="0 0 35.6 35.6">
+                                                        <circle class="background" cx="17.8" cy="17.8" r="17.8"></circle>
+                                                        <circle class="stroke" cx="17.8" cy="17.8" r="14.37"></circle>
+                                                        <polyline class="check" points="11.78 18.12 15.55 22.23 25.17 12.87"></polyline>
+                                                    </svg>
+                                                </div>        
                                             </td>
 
                                             <td class="textonew01" style="width:3.5cm;">.: Depreciación individual:</td>
                                             <td>
-                                                <input type="text">
-                                            </td>
-
-                                            <td class="textonew01" style="width:3.5cm;">.: Saldo:</td>
-                                            <td>
-                                                <input type="text">
-                                            </td>
+                                                <input type="text" v-model="mesesDepreciados" :readonly="depreacionBloque == true" style = "text-align: center;">
+                                            </td>   
                                         </tr>
 
                                         <tr>
                                             <td class="textonew01" style="width:3.5cm;">.: Foto:</td>
                                             <td>
-                                                <input type="text">
+                                                <input type="file" id="foto" @change="obtenerFoto">
                                             </td>
 
                                             <td class="textonew01" style="width:3.5cm;">.: Ficha tecnica:</td>
                                             <td>
-                                                <input type="text">
+                                                <input type="file" id="ficha" @change="obtenerFicha">
                                             </td>
 
                                             <td>
-                                                <input type="button" value="Agregar Activo">
+                                                <input type="button" class="btn btn-primary" value="Agregar Activo" @click="agregarActivo">
                                             </td>
                                         </tr>
                                     </table>
@@ -340,29 +431,59 @@
                                         <table class=''>        
                                             <thead>
                                                 <tr>
-                                                    <th class="titulosnew00" style="width:6%;">Placa</th>
+                                                    <th class="titulosnew00">Placa</th>
                                                     <th class="titulosnew00">Nombre</th>
-                                                    <th class="titulosnew00" style="width:6%;">Clase</th>
-                                                    <th class="titulosnew00" style="width:6%;">Grupo</th>
-                                                    <th class="titulosnew00" style="width:6%;">Tipo</th>
-                                                    <th class="titulosnew00" style="width:6%;">Prototipo</th>
-                                                    <th class="titulosnew00" style="width:6%;">Dependencia</th>
-                                                    <th class="titulosnew00" style="width:6%;">Ubicación</th>
-                                                    <th class="titulosnew00" style="width:6%;">Valor</th>
-                                                    <th class="titulosnew00" style="width:6%;">Referencia</th>
-                                                    <th class="titulosnew00" style="width:6%;">Modelo</th>
-                                                    <th class="titulosnew00" style="width:6%;">Serial</th>
-                                                    <th class="titulosnew00" style="width:6%;">Estado</th>
-                                                    <th class="titulosnew00" style="width:6%;">Fecha compra</th>
-                                                    <th class="titulosnew00" style="width:6%;">Fecha activación</th>
-                                                    <th class="titulosnew00" style="width:6%;">Unidad de medida</th>
-                                                    <th class="titulosnew00" style="width:6%;">Depreciación en bloque</th>
-                                                    <th class="titulosnew00" style="width:6%;">Depreciación individual</th>
-                                                    <th class="titulosnew00" style="width:6%;">Saldo</th>
-                                                    <th class="titulosnew00" style="width:6%;">Foto</th>
-                                                    <th class="titulosnew00" style="width:6%;">Ficha tecnica</th>
+                                                    <th class="titulosnew00">Clase</th>
+                                                    <th class="titulosnew00">Grupo</th>
+                                                    <th class="titulosnew00">Tipo</th>
+                                                    <th class="titulosnew00">Prototipo</th>
+                                                    <th class="titulosnew00">Dependencia</th>
+                                                    <th class="titulosnew00">Ubicación</th>
+                                                    <th class="titulosnew00">CC</th>
+                                                    <th class="titulosnew00">Disposición</th>        
+                                                    <th class="titulosnew00">Valor</th>
+                                                    <th class="titulosnew00">Referencia</th>
+                                                    <th class="titulosnew00">Modelo</th>
+                                                    <th class="titulosnew00">Serial</th>
+                                                    <th class="titulosnew00">Estado</th>
+                                                    <th class="titulosnew00">Fecha compra</th>
+                                                    <th class="titulosnew00">Fecha activación</th>
+                                                    <th class="titulosnew00">Unidad de medida</th>
+                                                    <th class="titulosnew00">Depreciación en bloque</th>
+                                                    <th class="titulosnew00">Depreciación individual</th>
+                                                    <th class="titulosnew00">Saldo</th>
+                                                    <th class="titulosnew00">Foto</th>
+                                                    <th class="titulosnew00">Ficha tecnica</th>
+                                                    <th class="titulosnew00">Eliminar</th>
                                                 </tr>
                                             </thead>
+
+                                            <tbody>
+                                                <tr v-for="(activo,index) in activos" v-bind:class="(index % 2 ? 'saludo1a' : 'saludo2')" style="font: 100% sans-serif;">
+                                                    <td style="text-align:center;">{{ activo[0] }}</td>
+                                                    <td style="text-align:left;">{{ activo[1] }}</td>
+                                                    <td style="text-align:center;">{{ activo[2] }}</td>
+                                                    <td style="text-align:center;">{{ activo[3] }}</td>
+                                                    <td style="text-align:center;">{{ activo[4] }}</td>
+                                                    <td style="text-align:center;">{{ activo[5] }}</td>
+                                                    <td style="text-align:center;">{{ activo[6] }}</td>
+                                                    <td style="text-align:center;">{{ activo[7] }}</td>
+                                                    <td style="text-align:center;">{{ activo[8] }}</td>
+                                                    <td style="text-align:center;">{{ activo[9] }}</td>
+                                                    <td style="text-align:center;">{{ activo[10] }}</td>
+                                                    <td style="text-align:center;">{{ activo[11] }}</td>
+                                                    <td style="text-align:center;">{{ activo[12] }}</td>
+                                                    <td style="text-align:center;">{{ activo[13] }}</td>
+                                                    <td style="text-align:center;">{{ activo[14] }}</td>
+                                                    <td style="text-align:center;">{{ activo[15] }}</td>
+                                                    <td style="text-align:center;">{{ activo[16] }}</td>
+                                                    <td style="text-align:center;">{{ activo[17] }}</td>
+                                                    <td style="text-align:center;">{{ activo[18] }}</td>
+                                                    <td style="text-align:center;">{{ activo[19] }}</td>
+                                                    <td style="text-align:center;">{{ activo[20] }}</td>
+
+                                                </tr>
+                                            </tbody>
                                         </table>
                                     </div>
                                 </div>
@@ -440,9 +561,9 @@
 
 		<script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
 		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
-		<script src="Librerias/vue/vue.min.js"></script>
+        <script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script src="activos_fijos/ordenActivacion/crear/acti-ordenActivacion.js"></script>
+		<script type="module" src="activos_fijos/ordenActivacion/crear/acti-ordenActivacion.js"></script>
         
 	</body>
 </html>
