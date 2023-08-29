@@ -212,6 +212,19 @@
 				document.form2.action="";
 				document.form2.target="";
 			}
+
+			function redireccionar(){
+				let cuenta = document.getElementById('ncuenta').value;
+				let fech=document.getElementById("fc_1198971545").value;
+				let fech1=document.getElementById("fc_1198971546").value;
+				
+				let fechPart = fech.split('-');
+				let f1 = fechPart[2]+'/'+fechPart[1]+'/'+fechPart[0];
+
+				let fechPart2 = fech.split('-');
+				let f2 = fechPart2[2]+'/'+fechPart2[1]+'/'+fechPart2[0];
+				window.open("cont-auxiliarcuenta.php?cod="+cuenta+"&fec="+f1+"&fec1="+f2);
+			}
 		</script>
 	</head>
 	<body>
@@ -350,6 +363,9 @@
 					<td ><input name="fecha2" type="text" id="fc_1198971546" title="YYYY-MM-DD" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" onchange="" maxlength="10" style="width:70%">&nbsp;<a onClick="displayCalendarFor('fc_1198971546');" title="Calendario" style='cursor:pointer;'><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a></td>
 					<td class="saludo3">Diferencia:</td>
 					<td style="width:8%"><input id="difextracto" name="difextracto" type="text" style="width:100%" value="<?php echo $_POST['difextracto']?>"/></td>
+					<td colspan="2" >
+						<input type="button" style="width:100%; background-color: darkcyan;" name="Auxiliar Contable" value="Auxiliar Contable" onClick="redireccionar()" >
+					</td>
 				</tr>
 				<tr>
 					<td class="saludo3" >Cuenta:</td>
