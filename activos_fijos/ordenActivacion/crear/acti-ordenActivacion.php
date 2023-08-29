@@ -51,7 +51,7 @@ e<?php
 
         $clases = array();
 
-        $sqlClase = "SELECT * FROM actipo WHERE niveluno = '0' AND estado = 'S'";
+        $sqlClase = "SELECT codigo, nombre FROM actipo WHERE niveluno = '0' AND estado = 'S'";
 		$resClase = mysqli_query($linkbd,$sqlClase);
         while ($rowClase = mysqli_fetch_row($resClase)) {
             

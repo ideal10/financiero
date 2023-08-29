@@ -43,12 +43,29 @@ var app = new Vue({
         unidadMedida: '',
         placa: '',
         valor: "",
+        img: '',
+        img2: '',
         activos: [],
+        activosGuardar: [],
+        unidades: [],
     },
 
     mounted: function(){
 
         this.datosIniciales();
+
+        this.unidades[0] = { 
+            0: "1",
+            1: "Unidad"
+        }; 
+        this.unidades[1] = { 
+            0: "2",
+            1: "Juego"
+        };
+        this.unidades[2] = { 
+            0: "3",
+            1: "Caja"
+        }; 
     },
 
     methods: 
@@ -184,29 +201,29 @@ var app = new Vue({
 
         agregarActivo: function() {
 
-            // if (
-            //     this.clase != "" &&
-            //     this. grupo != "" && 
-            //     this.tipo != "" &&
-            //     this.prototipo != "" &&
-            //     this.dependencia != "" &&
-            //     this.ubicacion != "" && 
-            //     this.centroCosto != "" && 
-            //     this.disposicion != ""
-            // ) {
+            if (
+                this.clase != "" &&
+                this. grupo != "" && 
+                this.tipo != "" &&
+                this.prototipo != "" &&
+                this.dependencia != "" &&
+                this.ubicacion != "" && 
+                this.centroCosto != "" && 
+                this.disposicion != ""
+            ) {
 
                 const fechaCompra = document.getElementById('fechaCompra').value;
                 const fechaActivacion = document.getElementById('fechaActivacion').value;
 
-                // if (
-                //     this.placa != "" && 
-                //     this.nombreActivo != "" &&
-                //     this.valorActivo != "" &&
-                //     this.estadoActivo != "" &&
-                //     fechaCompra != "" &&
-                //     fechaActivacion != "" &&
-                //     this.unidadMedida != ""
-                // ) {
+                if (
+                    this.placa != "" && 
+                    this.nombreActivo != "" &&
+                    this.valorActivo != "" &&
+                    this.estadoActivo != "" &&
+                    fechaCompra != "" &&
+                    fechaActivacion != "" &&
+                    this.unidadMedida != ""
+                ) {
 
                     /* 
                     orden de array
@@ -219,20 +236,33 @@ var app = new Vue({
                     6. dependencia
                     7. ubicacion 
                     8. cc
-                    9. disposicion*/
+                    9. disposicion
+                    10. valor activo
+                    11. referencia
+                    12. modelo
+                    13. serial
+                    14. estado de activo
+                    15. fecha compra
+                    16. fecha activacion
+                    17. unidad de medida
+                    18. depreciacion en bloque
+                    19. meses depreciados*/
 
                     var temporal = [];
+                    var temporalGuardar = [];
+                    var bloque;
 
+                    //objeto visible
                     temporal.push(this.placa);
                     temporal.push(this.nombreActivo);
-                    temporal.push(this.clase);
-                    temporal.push(this.grupo);
-                    temporal.push(this.tipo);
-                    temporal.push(this.prototipo);
-                    temporal.push(this.dependencia);
-                    temporal.push(this.ubicacion);
-                    temporal.push(this.centroCosto);
-                    temporal.push(this.disposicion);
+                    temporal.push(this.clase[1]);
+                    temporal.push(this.grupo[1]);
+                    temporal.push(this.tipo[1]);
+                    temporal.push(this.prototipo[1]);
+                    temporal.push(this.dependencia[1]);
+                    temporal.push(this.ubicacion[1]);
+                    temporal.push(this.centroCosto[1]);
+                    temporal.push(this.disposicion[1]);
                     temporal.push(this.valorActivo);
                     temporal.push(this.referencia);
                     temporal.push(this.modelo);
@@ -240,33 +270,111 @@ var app = new Vue({
                     temporal.push(this.estadoActivo);
                     temporal.push(fechaCompra);
                     temporal.push(fechaActivacion);
-                    temporal.push(this.unidadMedida);
-                    temporal.push(this.depreacionBloque);
+                    temporal.push(this.unidadMedida[1]);
+
+                    if (this.depreacionBloque == true) {
+
+                        bloque = "Si";
+                    }
+                    else {
+                        bloque = "No";
+                    }
+
+                    temporal.push(bloque);
                     temporal.push(this.mesesDepreciados);
                     this.activos.push(temporal);
+
+                    if (this.foto != "") {
+
+                        this.img = "imagenes/foto.png";
+                    }
+                    else {
+                        this.img = "imagenes/nofoto.png";
+                    }
+
+                    if (this.fotoFicha != "") {
+
+                        this.img2 = "imagenes/foto.png";
+                    }
+                    else {
+                        this.img2 = "imagenes/nofoto.png";
+                    }
+
+                    temporalGuardar.push(this.placa);
+                    temporalGuardar.push(this.nombreActivo);
+                    temporalGuardar.push(this.clase[0]);
+                    temporalGuardar.push(this.grupo[0]);
+                    temporalGuardar.push(this.tipo[0]);
+                    temporalGuardar.push(this.prototipo[0]);
+                    temporalGuardar.push(this.dependencia[0]);
+                    temporalGuardar.push(this.ubicacion[0]);
+                    temporalGuardar.push(this.centroCosto[0]);
+                    temporalGuardar.push(this.disposicion[0]);
+                    temporalGuardar.push(this.valorActivo);
+                    temporalGuardar.push(this.referencia);
+                    temporalGuardar.push(this.modelo);
+                    temporalGuardar.push(this.serial);
+                    temporalGuardar.push(this.estadoActivo);
+                    temporalGuardar.push(fechaCompra);
+                    temporalGuardar.push(fechaActivacion);
+                    temporalGuardar.push(this.unidadMedida[0]);
+                    temporalGuardar.push(this.foto);
+                    temporalGuardar.push(this.fotoFicha);
+                    this.activosGuardar.push(temporalGuardar);
+
+                    //redirigue a la otra pestaña
                     this.tabgroup1 = 2; 
 
-                    this.clase = this.grupo = this.tipo = this.placa = this.nombreActivo = this.prototipo = this.dependencia = this.ubicacion = this.centroCosto = this.disposicion = this.valorActivo = this.referencia = this.modelo = this.serial = this.estadoActivo = this.unidadMedida = "";
+
+                    //Limpiar variables
+                    this.clase = this.grupo = this.tipo = this.placa = this.nombreActivo = this.prototipo = this.dependencia = this.ubicacion = this.centroCosto = this.disposicion = this.valorActivo = this.referencia = this.modelo = this.serial = this.estadoActivo = this.unidadMedida = temporal = temporalGuardar = this.foto = this.fotoFicha = "";
                     document.getElementById('fechaCompra').value = "";
                     document.getElementById('fechaActivacion').value = "";
                     this.depreacionBloque = true;
                     this.mesesDepreciados = 0;
-            //     }
-            //     else {
-            //         Swal.fire({
-            //             icon: 'warning',
-            //             title: 'Falta información',
-            //             text: 'Placa, nombre, valor, estado, fecha de compra, fecha de activación y unidad de medida'
-            //         })
-            //     }
-            // }
-            // else {
-            //     Swal.fire({
-            //         icon: 'warning',
-            //         title: 'Falta información',
-            //         text: 'Clase, grupo, tipo, prototipo, dependencia, ubicación, centro de costos y disposición del activo'
-            //     })
-            // }
+                }
+                else {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Falta información',
+                        text: 'Placa, nombre, valor, estado, fecha de compra, fecha de activación y unidad de medida'
+                    })
+                }
+            }
+            else {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Falta información',
+                    text: 'Clase, grupo, tipo, prototipo, dependencia, ubicación, centro de costos y disposición del activo'
+                })
+            }
+        },
+
+        eliminarActivoAgregado: function(activo) {
+
+
+            Swal.fire({
+                icon: 'question',
+                title: 'Esta seguro que quiere eliminar?',
+                showDenyButton: true,
+                confirmButtonText: 'Eliminar!',
+                denyButtonText: 'Cancelar',
+                }).then((result) => {
+                if (result.isConfirmed) {
+
+                    var i = this.activos.indexOf( activo );
+                    
+                    if ( i !== -1 ) {
+                        this.activos.splice( i, 1 );
+                    }   
+
+                    var x = this.activosGuardar.indexOf( activo );
+
+                    if ( x !== -1 ) {
+                        this.activosGuardar.splice( x, 1 );
+                    }   
+                } 
+            })  
         },
     },
 });

@@ -199,8 +199,8 @@
                                 </td>
 
                                 <td class="textonew01" style="width:3.5cm;">.: Origen:</td>
-                                <td style="width: 10%;">
-                                    <select v-model="origen" style="width: 99%; font-size: 10px; margin-top:4px">
+                                <td>
+                                    <select v-model="origen" style="font-size: 10px; margin-top:4px">
                                         <option value="">Seleccionar origen</option>
                                         <option v-for="orig in origenes" v-bind:value="orig[0]">
                                             {{ orig[0] }} - {{ orig[1] }}
@@ -208,13 +208,13 @@
                                     </select>
                                 </td>
 
-                                <td class="textonew01" style="width:3.5cm;">.: Documento: </td>
-                                <td>
+                                <td v-if="origen != 7" class="textonew01" style="width:3.5cm;">.: Documento: </td>
+                                <td v-if="origen != 7">
                                     <input type="text">
                                 </td>
 
-                                <td class="textonew01" style="width:3.5cm;">.: Valor: </td>
-                                <td>
+                                <td v-if="origen != 7" class="textonew01" style="width:3.5cm;">.: Valor: </td>
+                                <td v-if="origen != 7">
                                     <input type="text">
                                 </td>
                             </tr>
@@ -227,15 +227,15 @@
                                 <div class="content" style="overflow:hidden;">
                                     <table class="inicio ancho">
                                         <tr>
-                                            <td class="titulos2" colspan="8"></td>
+                                            <td class="titulos2" colspan="8">Información de activo</td>
                                         </tr>
 
                                         <tr>
                                             <td class="textonew01" style="width:3.5cm;">.: Clase:</td>
                                             <td style="width: 11%;">
-                                                <select v-model="clase" style="width: 90%; font-size: 10px; margin-top:4px" v-on:change="buscaGrupos(clase)">
+                                                <select v-model="clase" style="width: 90%; font-size: 10px; margin-top:4px" v-on:change="buscaGrupos(clase[0])">
                                                     <option value="">Seleccionar clase</option>
-                                                    <option v-for="clas in clases" v-bind:value="clas[0]">
+                                                    <option v-for="clas in clases" v-bind:value="clas">
                                                         {{ clas[0] }} - {{ clas[1] }}
                                                     </option>
                                                 </select>
@@ -243,9 +243,9 @@
 
                                             <td class="textonew01" style="width:3.5cm;">.: Grupo:</td>
                                             <td style="width: 11%;">
-                                                <select v-model="grupo" style="width: 90%; font-size: 10px; margin-top:4px" v-on:change="buscarTipos(clase, grupo)">
+                                                <select v-model="grupo" style="width: 90%; font-size: 10px; margin-top:4px" v-on:change="buscarTipos(clase[0], grupo[0])">
                                                     <option value="">Seleccionar grupo</option>
-                                                    <option v-for="grup in grupos" v-bind:value="grup[0]">
+                                                    <option v-for="grup in grupos" v-bind:value="grup">
                                                         {{ grup[0] }} - {{ grup[1] }}
                                                     </option>
                                                 </select>
@@ -253,9 +253,9 @@
 
                                             <td class="textonew01" style="width:3.5cm;">.: Tipo:</td>
                                             <td style="width: 11%;">
-                                                <select v-model="tipo" style="width: 99%; font-size: 10px; margin-top:4px" v-on:change="formarPlaca(clase, grupo, tipo)">
+                                                <select v-model="tipo" style="width: 99%; font-size: 10px; margin-top:4px" v-on:change="formarPlaca(clase[0], grupo[0], tipo[0])">
                                                     <option value="">Seleccionar tipo</option>
-                                                    <option v-for="tip in tipos" v-bind:value="tip[0]">
+                                                    <option v-for="tip in tipos" v-bind:value="tip">
                                                         {{ tip[0] }} - {{ tip[1] }}
                                                     </option>
                                                 </select>
@@ -267,7 +267,7 @@
                                             <td style="width: 11%;">
                                                 <select v-model="prototipo" style="width: 90%; font-size: 10px; margin-top:4px">
                                                     <option value="">Seleccionar prototipo</option>
-                                                    <option v-for="proto in prototipos" v-bind:value="proto[0]">
+                                                    <option v-for="proto in prototipos" v-bind:value="proto">
                                                         {{ proto[0] }} - {{ proto[1] }}
                                                     </option>
                                                 </select>
@@ -277,7 +277,7 @@
                                             <td style="width: 11%;">
                                                 <select v-model="dependencia" style="width: 90%; font-size: 10px; margin-top:4px">
                                                     <option value="">Seleccionar dependencia</option>
-                                                    <option v-for="depen in dependencias" v-bind:value="depen[0]">
+                                                    <option v-for="depen in dependencias" v-bind:value="depen">
                                                         {{ depen[0] }} - {{ depen[1] }}
                                                     </option>
                                                 </select>
@@ -287,7 +287,7 @@
                                             <td style="width: 11%;">
                                                 <select v-model="ubicacion" style="width: 99%; font-size: 10px; margin-top:4px">
                                                     <option value="">Seleccionar ubicación</option>
-                                                    <option v-for="ubi in ubicaciones" v-bind:value="ubi[0]">
+                                                    <option v-for="ubi in ubicaciones" v-bind:value="ubi">
                                                         {{ ubi[0] }} - {{ ubi[1] }}
                                                     </option>
                                                 </select>
@@ -299,7 +299,7 @@
                                             <td style="width: 11%;">
                                                 <select v-model="centroCosto" style="width: 90%; font-size: 10px; margin-top:4px">
                                                     <option value="">Seleccionar centro de costos</option>
-                                                    <option v-for="cc in centroCostos" v-bind:value="cc[0]">
+                                                    <option v-for="cc in centroCostos" v-bind:value="cc">
                                                         {{ cc[0]}} - {{ cc[1] }}
                                                     </option>
                                                 </select>
@@ -309,7 +309,7 @@
                                             <td style="width: 11%;">
                                                 <select v-model="disposicion" style="width: 90%; font-size: 10px; margin-top:4px">
                                                     <option value="">Seleccionar disposicion</option>
-                                                    <option v-for="dispo in disposiciones" v-bind:value="dispo[0]">
+                                                    <option v-for="dispo in disposiciones" v-bind:value="dispo">
                                                         {{ dispo[0] }} - {{ dispo[1] }}
                                                     </option>
                                                 </select>
@@ -378,9 +378,9 @@
                                             <td>
                                                 <select v-model="unidadMedida" style="width: 90%; font-size: 10px; margin-top:4px">
                                                     <option value="">Seleccionar unidad</option>
-                                                    <option value="1">Unidad</option>
-                                                    <option value="2">Juego</option>
-                                                    <option value="3">Caja</option>
+                                                    <option v-for="uni in unidades" v-bind:value="uni">
+                                                        {{ uni[0] }} - {{ uni[1] }}
+                                                    </option>
                                                 </select>
                                             </td>
                                         </tr>
@@ -451,7 +451,6 @@
                                                     <th class="titulosnew00">Unidad de medida</th>
                                                     <th class="titulosnew00">Depreciación en bloque</th>
                                                     <th class="titulosnew00">Depreciación individual</th>
-                                                    <th class="titulosnew00">Saldo</th>
                                                     <th class="titulosnew00">Foto</th>
                                                     <th class="titulosnew00">Ficha tecnica</th>
                                                     <th class="titulosnew00">Eliminar</th>
@@ -470,7 +469,7 @@
                                                     <td style="text-align:center;">{{ activo[7] }}</td>
                                                     <td style="text-align:center;">{{ activo[8] }}</td>
                                                     <td style="text-align:center;">{{ activo[9] }}</td>
-                                                    <td style="text-align:center;">{{ activo[10] }}</td>
+                                                    <td style="text-align:center;">{{ formatonumero(activo[10]) }}</td>
                                                     <td style="text-align:center;">{{ activo[11] }}</td>
                                                     <td style="text-align:center;">{{ activo[12] }}</td>
                                                     <td style="text-align:center;">{{ activo[13] }}</td>
@@ -480,8 +479,9 @@
                                                     <td style="text-align:center;">{{ activo[17] }}</td>
                                                     <td style="text-align:center;">{{ activo[18] }}</td>
                                                     <td style="text-align:center;">{{ activo[19] }}</td>
-                                                    <td style="text-align:center;">{{ activo[20] }}</td>
-
+                                                    <td style="text-align:center;"><img v-bind:src="img" width="40px" height="40px"></td>
+                                                    <td style="text-align:center;"><img v-bind:src="img2" width="40px" height="40px"></td>
+                                                    <td style="text-align:center;"><img src="imagenes/eliminar.png" width="40px" height="40px" @click="eliminarActivoAgregado(activo)"></td>
                                                 </tr>
                                             </tbody>
                                         </table>

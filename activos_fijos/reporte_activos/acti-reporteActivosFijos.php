@@ -19,7 +19,7 @@ e<?php
 
         $clases = array();
 
-        $sqlClase = "SELECT * FROM actipo WHERE niveluno = '0' AND estado = 'S'";
+        $sqlClase = "SELECT codigo, nombre FROM actipo WHERE niveluno = '0' AND estado = 'S'";
 		$resClase = mysqli_query($linkbd,$sqlClase);
         while ($rowClase = mysqli_fetch_row($resClase)) {
             
@@ -35,7 +35,7 @@ e<?php
 
         $clase = $_GET['clase'];
 
-        $sqlr = "SELECT * FROM actipo WHERE niveluno='$clase' AND estado = 'S' ";
+        $sqlr = "SELECT codigo, nombre FROM actipo WHERE niveluno='$clase' AND estado = 'S' ";
         $resp = mysqli_query($linkbd,$sqlr);
         while ($row = mysqli_fetch_row($resp)) {
             
@@ -51,7 +51,7 @@ e<?php
         $grupo = $_GET['grupo'];
         $tipos = array();
         
-        $sqlr = "SELECT * FROM actipo WHERE niveluno = '$grupo' AND niveldos = '$clase' AND estado = 'S' ";
+        $sqlr = "SELECT codigo, nombre FROM actipo WHERE niveluno = '$grupo' AND niveldos = '$clase' AND estado = 'S' ";
 		$resp = mysqli_query($linkbd,$sqlr);
         while ($row = mysqli_fetch_row($resp)) {
             
