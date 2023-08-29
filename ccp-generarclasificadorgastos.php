@@ -73,8 +73,11 @@
 								<input v-on:keyup="buscarRubro" v-model="buscar_rubro" type="text" class="form-control" style="height: auto; border-radius:4px;" placeholder="Buscar Rubro.">
 							</div>
 							<div class="col-md-2" style="padding: 4px">
-								<button v-on:click="buscarRubro" type="submit" class="col btn btn-primary" value="Buscar"  style="height: auto; border-radius:5px;">Buscar</button>
-							</div>
+								<select v-model="vigencia" style="width:100%" v-on:Change="cargarParametros" class="form-control" style = "font-size: 10px; margin-top:4px">
+									<option v-for="year in years" :value="year[0]">{{ year[0] }}</option>
+								</select>
+								<!-- <button v-on:click="buscarRubro" type="submit" class="col btn btn-primary" value="Buscar"  style="height: auto; border-radius:5px;">Buscar</button> -->
+							</div>	
 						</div>
 
 						<div style="margin: 10px 50px 0">

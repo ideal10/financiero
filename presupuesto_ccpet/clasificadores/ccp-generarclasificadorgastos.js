@@ -39,12 +39,15 @@ const app = Vue.createApp({
         nombreRubrosInv: [],
         buscar_rubro: '',
         resultsBuscar: [],
-        arbolGeneral:[]
+        arbolGeneral:[],
+        vigencia: 0,
+        years:[],
       }
     },
 
-    mounted() {
+    async mounted() {
         this.loading = false;
+        await this.cargayears();
         this.cargarParametros();
     },
 
@@ -54,11 +57,28 @@ const app = Vue.createApp({
 
     methods: {
 
+        cargayears: async function(){
+			await axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=years')
+			.then(
+				(response)=>
+				{
+					this.years=response.data.anio;
+					var idanio=response.data.anio.length -1;
+					if (idanio>=0){this.vigencia = response.data.anio[idanio][0];}
+					else{this.vigencia ='';}
+				}
+            );
+            
+		},
+
         async cargarParametros(){
 
             this.loading = true;
+
+            let formData = new FormData();
+            formData.append("vigencia", this.vigencia);
             
-            await axios.post(URL)
+            await axios.post(URL, formData)
             .then((response) => {
                 /* if(response.data.rubrosInicial != null) */
                 this.rubrosInicial = response.data.rubrosInicial;
@@ -85,21 +105,31 @@ const app = Vue.createApp({
 
             //concatenar y filtrar los rubros que se utilizaron en el presupuesto inicial, adicion y traslados cred.
             const rubros = this.rubrosInicial.concat(this.rubrosAd, this.rubrosTrasladosCred);
-            const dataArr = new Set(rubros);
+            const arrPuro = rubros.map((e) => {
+                return e[0]
+            });
+
+            const dataArrSet = new Set(arrPuro);
+            const dataArr = Array.from(dataArrSet);
 
             const nombresRubros = this.accountsAux.concat(this.fuentes);
 
             //this.rubrosJoin = buscaNombreRubros([...dataArr], this.accountsAux, this.fuentes);
-            this.rubrosJoin = buscaNombreRubros([...dataArr], nombresRubros);
+            this.rubrosJoin = buscaNombreRubros(dataArr, nombresRubros);
 
             /* this.arbol = await ordenarArbol(this.accountsMayor, this.rubrosJoin); */
 
             const rubrosInv = this.rubrosInv.concat(this.rubrosAdInv, this.rubrosTrasladosCredInv);
-            const dataArrInv = new Set(rubrosInv);
+            const arrPuroInv = rubrosInv.map((e) => {
+                return e[0]
+            });
+
+            const dataArrInvSet = new Set(arrPuroInv);
+            const dataArrInv = Array.from(dataArrInvSet);
 
             const nombresRubrosInv = this.nombreRubrosInv.concat(this.fuentes);
 
-            this.rubrosJoinInv = buscaNombreRubros([...dataArrInv], nombresRubrosInv);
+            this.rubrosJoinInv = buscaNombreRubros(dataArrInv, nombresRubrosInv);
 
             this.arbolGeneral = this.accountsMayor.concat(this.nombreRubrosInv);
 
