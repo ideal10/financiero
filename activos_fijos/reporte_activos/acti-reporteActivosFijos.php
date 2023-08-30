@@ -122,7 +122,7 @@ e<?php
         $cont = 0;
         $cantidad = 0;
 
-        $sqlActivos = "SELECT DET.placa, DET.nombre, CAB.fechareg, DET.fechacom, DET.fechact, DET.clasificacion, DET.grupo, DET.tipo FROM acticrearact_det AS DET INNER JOIN acticrearact AS CAB ON CAB.codigo = DET.codigo WHERE DET.estado='S' $filtroFechas $filtroPlacas $filtroClase $filtroGrupo $filtroTipo ORDER BY DET.placa ASC";
+        $sqlActivos = "SELECT DET.placa, DET.nombre, CAB.fechareg, DET.fechacom, DET.fechact, DET.clasificacion, DET.grupo, DET.tipo, DET.valor FROM acticrearact_det AS DET INNER JOIN acticrearact AS CAB ON CAB.codigo = DET.codigo WHERE DET.estado='S' $filtroFechas $filtroPlacas $filtroClase $filtroGrupo $filtroTipo ORDER BY DET.placa ASC";
         $resActivos = mysqli_query($linkbd, $sqlActivos);
         $totalRespuesta = mysqli_num_rows($resActivos);
         while ($rowActivos = mysqli_fetch_row($resActivos) ) {
@@ -167,6 +167,7 @@ e<?php
 
                     $cont += 1;
                     $totalValorActivos += $valorActivo;
+                    $totalValorActivosModulo += $rowActivos[8];
                     $totalDepreciado += $valorDepreciado;
                     $totalCorreccion += $valorCorrecion;
                     $totalValorPorDepreciar += $valorPorDepreciar;
@@ -182,6 +183,7 @@ e<?php
                     array_push($datosActi, "TOTALES"); 
                     array_push($datosActi, $cont); 
                     array_push($datosActi, $totalValorActivos); 
+                    array_push($datosActi, $totalValorActivosModulo); 
                     array_push($datosActi, $totalDepreciado); 
                     array_push($datosActi, $totalCorreccion); 
                     array_push($datosActi, $totalValorPorDepreciar); 
@@ -190,6 +192,7 @@ e<?php
 
                     $cont = 1;
                     $totalValorActivos = $valorActivo;
+                    $totalValorActivosModulo = $rowActivos[8];
                     $totalDepreciado = $valorDepreciado;
                     $totalCorreccion = $valorCorrecion;
                     $totalValorPorDepreciar = $valorPorDepreciar;
@@ -200,6 +203,7 @@ e<?php
 
                 $cont += 1;
                 $totalValorActivos += $valorActivo;
+                $totalValorActivosModulo += $rowActivos[8];
                 $totalDepreciado += $valorDepreciado;
                 $totalCorreccion += $valorCorrecion;
                 $totalValorPorDepreciar += $valorPorDepreciar;
@@ -216,6 +220,7 @@ e<?php
             array_push($datosActi, $grupo); 
             array_push($datosActi, $tipo); 
             array_push($datosActi, $valorActivo); 
+            array_push($datosActi, $rowActivos[8]); 
             array_push($datosActi, $valorDepreciado); 
             array_push($datosActi, $valorCorrecion); 
             array_push($datosActi, $valorPorDepreciar); 
@@ -237,6 +242,7 @@ e<?php
                 array_push($datosActi, "TOTALES"); 
                 array_push($datosActi, $cont); 
                 array_push($datosActi, $totalValorActivos); 
+                array_push($datosActi, $totalValorActivosModulo); 
                 array_push($datosActi, $totalDepreciado); 
                 array_push($datosActi, $totalCorreccion); 
                 array_push($datosActi, $totalValorPorDepreciar); 

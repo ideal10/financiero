@@ -163,6 +163,7 @@
 										<th class="titulosnew00" style="width:10%;">Grupo</th>
 										<th class="titulosnew00" style="width:10%;">Tipo</th>
 										<th class="titulosnew00" style="width:7%;">Valor activo</th>
+										<th class="titulosnew00" style="width:7%;">Valor activo Modulo</th>
 										<th class="titulosnew00" style="width:7%;">Valor depreciado</th>
 										<th class="titulosnew00" style="width:7%;">Valor correción</th>
 										<th class="titulosnew00" style="width:7%;">Valor por <br> depreciar</th>
@@ -182,6 +183,7 @@
 										<td style="width:7%; text-align:right;">{{formatonumero(activo[9])}}</td>
 										<td style="width:7%; text-align:right;">{{formatonumero(activo[10])}}</td>
 										<td style="width:7%; text-align:right;">{{formatonumero(activo[11])}}</td>
+										<td style="width:7%; text-align:right;">{{formatonumero(activo[12])}}</td>
 
 										<input type='hidden' name='placa[]' v-model="activo[0]">
 										<input type='hidden' name='nombre[]' v-model="activo[1]">
@@ -192,9 +194,10 @@
 										<input type='hidden' name='grupo[]' v-model="activo[6]">
 										<input type='hidden' name='tipo[]' v-model="activo[7]">
 										<input type='hidden' name='valorActivo[]' v-model="activo[8]">
-										<input type='hidden' name='valorDepreciado[]' v-model="activo[9]">
-										<input type='hidden' name='valorCorrecion[]' v-model="activo[10]">
-										<input type='hidden' name='ValorXDepreciar[]' v-model="activo[11]">
+										<input type='hidden' name='valorActivoModulo[]' v-model="activo[9]">
+										<input type='hidden' name='valorDepreciado[]' v-model="activo[10]">
+										<input type='hidden' name='valorCorrecion[]' v-model="activo[11]">
+										<input type='hidden' name='ValorXDepreciar[]' v-model="activo[12]">
                                     </tr>
                                 </tbody>
                             </table>
