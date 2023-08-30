@@ -225,29 +225,6 @@ var app = new Vue({
                     this.unidadMedida != ""
                 ) {
 
-                    /* 
-                    orden de array
-                    0. Placa 
-                    1. Nombre
-                    2. clase
-                    3. grupo
-                    4. tipo
-                    5. prototipo
-                    6. dependencia
-                    7. ubicacion 
-                    8. cc
-                    9. disposicion
-                    10. valor activo
-                    11. referencia
-                    12. modelo
-                    13. serial
-                    14. estado de activo
-                    15. fecha compra
-                    16. fecha activacion
-                    17. unidad de medida
-                    18. depreciacion en bloque
-                    19. meses depreciados*/
-
                     var temporal = [];
                     var temporalGuardar = [];
                     var bloque;
@@ -318,10 +295,11 @@ var app = new Vue({
                     temporalGuardar.push(fechaCompra);
                     temporalGuardar.push(fechaActivacion);
                     temporalGuardar.push(this.unidadMedida[0]);
+                    temporalGuardar.push(this.depreacionBloque);
+                    temporalGuardar.push(this.mesesDepreciados);
                     temporalGuardar.push(this.foto);
                     temporalGuardar.push(this.fotoFicha);
                     this.activosGuardar.push(temporalGuardar);
-
                     //redirigue a la otra pestaña
                     this.tabgroup1 = 2; 
 
@@ -375,6 +353,105 @@ var app = new Vue({
                     }   
                 } 
             })  
+        },
+
+        guardar: function() {
+
+            if (this.movimiento == 1) {
+
+                if (this.activos != "" && this.activosGuardar != "") {
+
+                    const fechaRegistro = document.getElementById('fechaRegistro').value;
+    
+                    if (this.codigoOrden != "" && fechaRegistro != "" && this.origen != "") {
+
+                        if (this.origen == 7) {
+
+                            Swal.fire({
+                                icon: 'question',
+                                title: 'Esta seguro que quiere guardar?',
+                                showDenyButton: true,
+                                confirmButtonText: 'Guardar!',
+                                denyButtonText: 'Cancelar',
+                                }).then((result) => {
+                                if (result.isConfirmed) {
+                
+                                    var formData = new FormData();
+
+                                    formData.append("orden", this.codigoOrden);
+                                    formData.append("fechaRegistro", fechaRegistro);
+                                    formData.append("origen", this.origen);
+
+                                    for(let i=0; i <= this.activosGuardar.length-1; i++) {
+
+                                        // formData.append("activosGuardar["+i+"][]", Object.values(this.activosGuardar[i]));
+                                        const val = Object.values(this.activosGuardar[i]).length-1;
+                
+                                        for(let x = 0; x <= val; x++) {
+                                            formData.append("activosGuardar["+i+"][]", Object.values(this.activosGuardar[i])[x]);
+                                        }
+                                    }
+
+                                    axios.post(URL + '?action=guardar', formData)
+                                    .then((response) => {
+                                        
+                                        console.log(response.data);
+                                        // if(response.data.insertaBien){
+                                        //     Swal.fire({
+                                        //         position: 'top-end',
+                                        //         icon: 'success',
+                                        //         title: 'El orden presupuestal se guard&oacute; con Exito',
+                                        //         showConfirmButton: false,
+                                        //         timer: 1500
+                                        //     }).then((response) => {
+                                        //             this.redireccionar();
+                                        //     });
+                                        // }
+                                        // else{
+                                        
+                                        //     Swal.fire(
+                                        //         'Error!',
+                                        //         'No se pudo guardar.',
+                                        //         'error'
+                                        //     );
+                                        // }
+                                        
+                                    });
+                                } 
+                            })  
+                        }
+                        else {
+                            Swal.fire({
+                                icon: 'info',
+                                title: 'No disponible',
+                                text: 'Este origen no se encuentra disponible en este momento'
+                            })        
+                        }
+                    }
+                    else {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'No tiene ningún activo agregado',
+                            text: 'Para poder guardar debes agregar algún activo'
+                        })    
+                    }
+                }
+                else {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'No tiene ningún activo agregado',
+                        text: 'Para poder guardar debes agregar algún activo'
+                    })
+                }
+            }
+            else if (this.movimiento == 2) {
+
+                Swal.fire({
+                    icon: 'info',
+                    title: 'No disponible',
+                    text: 'La reversion no se encuentra disponible en este momento'
+                })   
+            }
         },
     },
 });

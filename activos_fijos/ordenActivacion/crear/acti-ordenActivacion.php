@@ -135,6 +135,69 @@ e<?php
         $out['placa'] = $orden;
     }
 
+    if ($action == 'guardar') {
+
+        //guarda primero en modulo y luego hace contabilidad
+
+        $direccion = "../../../informacion/proyectos/temp/";
+        $codigoOrden = $_POST['orden'];
+        $origen = $_POST['origen'];
+        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fechaRegistro"], $f);
+        $fechaRegistro = $f[3]."-".$f[2]."-".$f[1];
+
+        for ($i=0; $i < count($_POST['activosGuardar']); $i++) { 
+            
+            $placa = $_POST['activosGuardar'][$i][0];
+            $nombre = $_POST['activosGuardar'][$i][1];
+            $clase = $_POST['activosGuardar'][$i][2];
+            $grupo = $_POST['activosGuardar'][$i][3];
+            $tipo = $_POST['activosGuardar'][$i][4];
+            $prototipo = $_POST['activosGuardar'][$i][5];
+            $dependencia = $_POST['activosGuardar'][$i][6];
+            $ubicacion = $_POST['activosGuardar'][$i][7];
+            $centroCosto = $_POST['activosGuardar'][$i][8];
+            $disposicion = $_POST['activosGuardar'][$i][9];
+            $valor = $_POST['activosGuardar'][$i][10];
+            $referencia = $_POST['activosGuardar'][$i][11];
+            $modelo = $_POST['activosGuardar'][$i][12];
+            $serial = $_POST['activosGuardar'][$i][13];
+            $estadoActivo = $_POST['activosGuardar'][$i][14];
+            preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["activosGuardar"][15], $f);
+            $fechaCompra = $f[3]."-".$f[2]."-".$f[1];
+            preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["activosGuardar"][16], $f);
+            $fechaActivacion =  $f[3]."-".$f[2]."-".$f[1];
+            $unidadMedida = $_POST['activosGuardar'][$i][17];
+
+            if ($_POST['activosGuardar'][$i][18] == true) {
+                $bloque = 1;
+            }
+            else {
+                $bloque = 0;
+            }
+
+            $numeroMeses = $_POST['activosGuardar'][$i][19];
+
+            $fotoNombre = $_FILES['activosGuardar']['name'][$i][0];
+            $fichaNombre = $_FILES['activosGuardar']['name'][$i][1];
+            $fotoTmp = $_FILES['activosGuardar']['tmp_name'][0][0];
+            $fichaTmp = $_FILES['activosGuardar']['tmp_name'][0][1];
+
+            //subida de foto
+            if ($fotoNombre != "") {
+                $targetFile1 = $direccion.basename($fotoNombre);
+                move_uploaded_file($fotoTmp, $targetFile1);
+            }
+            
+            //subida ficha
+            if ($fichaNombre != "") {
+                $targetFile2 = $direccion.basename($fichaNombre);
+                move_uploaded_file($fotoTmp, $targetFile1);
+            }
+
+            $sqlActivosDet = "INSERT INTO acticrearact_det (codigo, placa, nombre, clasificacion, grupo, tipo, prototipo, area, ubicacion, cc, )";
+        }
+    }
+
     header("Content-type: application/json");
     echo json_encode($out);
     die();
