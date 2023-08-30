@@ -188,6 +188,19 @@
                         <td>
                             <input type="text" style = "width: 90%;" name="fechafin" value="<?php echo $_POST['fechafin']?>" onKeyUp="return tabular(event,this)" id="fc_1198971546" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971546');" class="colordobleclik" autocomplete="off" onChange="" readonly>
                         </td>
+
+                        <td class="textoNewR" >
+                            <label class="labelR">Clasificador de gastos:</label>
+                        </td>
+                        <td>
+                            <select style = "width: 90%;" v-model="selectClasificador" v-on:change="cuentasDelClasificador">
+                                <option value="-1">Todas</option>
+                                <option v-for="clasificador in clasificadores" v-bind:value="clasificador[0]">
+                                    {{ clasificador[1] }}
+                                </option>
+                            </select>
+                        </td>
+
                         <td>
                             <button type="button" class="botonflechaverde" v-on:click="generarEjecucion">Generar</button>
                         </td>
@@ -197,12 +210,13 @@
                     <table class='tablamvR' id="tableId">
                         <thead>
                             <tr style="text-align:Center;">
-                                <th class="titulosnew00" style="width:3%;">Vig. gasto</th>
-                                <th class="titulosnew00" style="width:3%;">Sec. Presupuestal</th>
+                                <th class="titulosnew00" style="width:2%;">Vig. gasto</th>
+                                <th class="titulosnew00" style="width:2%;">Sec. Presupuestal</th>
                                 <th class="titulosnew00" style="width:5%;">C&oacute;digo</th>
                                 <th class="titulosnew00">Nombre</th>
-                                <th class="titulosnew00" style="width:3%;">Tipo</th>
-                                <th class="titulosnew00" style="width:5%;">Fuente</th>
+                                <th class="titulosnew00" style="width:2%;">Tipo</th>
+                                <th class="titulosnew00" style="width:4%;">Fuente</th>
+                                <th class="titulosnew00" style="width:8%;">Nombre Fuente</th>
                                 <th class="titulosnew00" style="width:3%;">CSF</th>
                                 <th class="titulosnew00" style="width:6%;">Inicial</th>
                                 <th class="titulosnew00" style="width:6%;">Adici&oacute;n</th>
@@ -226,6 +240,7 @@
                                 <td>{{ row[3] }}</td>
                                 <td style="width:3%;">{{ row[4] }}</td>
                                 <td style="width:5%;">{{ row[5] }}</td>
+                                <td style="width:8%;"></td>
                                 <td style="width:3%;">{{ row[6] }}</td>
                                 <td style="width:6%;">{{ formatonumero(row[7]) }}</td>
                                 <td style="width:6%;">{{ formatonumero(row[8]) }}</td>
@@ -238,6 +253,27 @@
                                 <td style="width:6%;">{{ formatonumero(row[15]) }}</td>
                                 <td style="width:6%;">{{ formatonumero(row[16]) }}</td>
                                 <td style="width:6%;">{{ formatonumero(row[17]) }}</td>
+
+                                <input type='hidden' name='vigencia_gasto[]' v-model="row[0]">
+                                <input type='hidden' name='sec_presupuestal[]' v-model="row[1]">
+                                <input type='hidden' name='rubro[]' v-model="row[2]">
+                                <input type='hidden' name='nombreRubro[]' v-model="row[3]">
+                                <input type='hidden' name='tipo[]' v-model="row[4]">
+                                <input type='hidden' name='fuente[]' v-model="row[5]">
+                                <!-- <input type='hidden' name='nombreFuente[]' v-model=""> -->
+                                <input type='hidden' name='csf[]' v-model="row[6]">
+                                <input type='hidden' name='inicial[]' v-model="row[7]">
+                                <input type='hidden' name='adicion[]' v-model="row[8]">
+                                <input type='hidden' name='reduccion[]' v-model="row[9]">
+                                <input type='hidden' name='credito[]' v-model="row[10]">
+                                <input type='hidden' name='contraCredito[]' v-model="row[11]">
+                                <input type='hidden' name='definitivo[]' v-model="row[12]">
+                                <input type='hidden' name='disponibilidad[]' v-model="row[13]">
+                                <input type='hidden' name='compromiso[]' v-model="row[14]">
+                                <input type='hidden' name='oblicacion[]' v-model="row[15]">
+                                <input type='hidden' name='egreso[]' v-model="row[16]">
+                                <input type='hidden' name='saldo[]' v-model="row[17]">
+
                             </tr>
                             <tr v-for="(row,index) in arbol" :key="index" v-bind:class="[row[2] === 'C' ? 'contenidonew00' : 'contenidonew01',row[2] === 'C' ? 'captura' : 'agregado' , parseInt(row[17]) < 0 ? 'colorFila1' : (parseInt(row[13]) < parseInt(row[14]) ? 'colorFila1' : (parseInt(row[14]) < parseInt(row[15]) ? 'colorFila1' : (parseInt(row[15]) < parseInt(row[16]) ? 'colorFila1' : 'colorFila')))]">
                                 <td style="width:3%;">{{ row[5] }}</td>
@@ -246,6 +282,7 @@
                                 <td>{{ row[1] }}</td>
                                 <td style="width:3%;">{{ row[2] }}</td>
                                 <td style="width:5%;">{{ row[3] }}</td>
+                                <td style="width:8%;">{{ buscarFuente(row[3]) }}</td>
                                 <td style="width:3%;">{{ row[6] }}</td>
                                 <td style="width:6%;">{{ formatonumero(row[7]) }}</td>
                                 <td style="width:6%;">{{ formatonumero(row[8]) }}</td>

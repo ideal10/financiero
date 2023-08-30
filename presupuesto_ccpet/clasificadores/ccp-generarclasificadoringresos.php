@@ -24,7 +24,7 @@
         $accounts = [];
         $fuentes = [];
 
-        $vigencia = '2023';
+        $vigencia = $_POST['vigencia'];
 
         $sqlrIni = "SELECT DISTINCT cuenta, fuente FROM ccpetinicialing WHERE vigencia = '".$vigencia."'";
         $resIni = mysqli_query($linkbd, $sqlrIni);
@@ -87,7 +87,7 @@
         $fecha_creacion = date("Y-m-d");
         $estado = 1; 
 
-        $sql = "INSERT INTO ccpet_clasificadorgastos_cab(nombre, estado,user, fecha_creacion) VALUES ('$nombre', '$estado', '$user', '$fecha_creacion')";
+        $sql = "INSERT INTO ccpet_clasificadoringresos_cab(nombre, estado,user, fecha_creacion) VALUES ('$nombre', '$estado', '$user', '$fecha_creacion')";
         $res = mysqli_query($linkbd, $sql);
         $id_cab = mysqli_insert_id($linkbd);
     
@@ -105,7 +105,7 @@
             $nombre = $_POST["detallesAd"][$x][1];
             $tipo = $_POST["detallesAd"][$x][2];
 
-            $sql = "INSERT INTO ccpet_clasificadorgastos_det(rubros, nombre, tipo, id_clasificador) VALUES ('$rubro', '$nombre','$tipo', '".$_POST["id_cab"]."')";
+            $sql = "INSERT INTO ccpet_clasificadoringresos_det(rubros, nombre, tipo, id_clasificador) VALUES ('$rubro', '$nombre','$tipo', '".$_POST["id_cab"]."')";
             $res = mysqli_query($linkbd, $sql);
         }
 

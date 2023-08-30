@@ -45,6 +45,8 @@
         $crit1_Ad = '';
         $crit1_Nom = '';
         $crit1_egresp_Nom = '';
+
+        $cuentaMaxLargo = '';
         
         $crit3 = '';
 
@@ -110,6 +112,7 @@
         }
 
         $cuentasCcpet = array();
+        $cuentasCcpetUsadasFun = array();
         $cuentasCcpetUsadas = array();
         $cuentasCcpetUsadasAd = array();
         $cuentasCcpetUsadasRed = array();
@@ -134,6 +137,20 @@
         $cuentasCcpetUsadasRedInv = array();
         $cuentasCcpetUsadasTrasladoCredInv = array();
         $cuentasCcpetUsadasTrasladoContraCredInv = array();
+
+        $fuentes = [];
+
+        $sqlrFuentes = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo";
+        $respFuentes = mysqli_query($linkbd, $sqlrFuentes);
+        while($rowFuentes = mysqli_fetch_row($respFuentes)){
+            array_push($fuentes, $rowFuentes);
+        }
+
+        $sqlrMaxLargo = "SELECT codigo FROM cuentasccpet WHERE LENGTH(codigo) = (SELECT MAX(LENGTH(codigo)) FROM cuentasccpet WHERE version = '".$maxVersion."') AND version = '".$maxVersion."' LIMIT 1";
+        $respMaxLargo = mysqli_query($linkbd, $sqlrMaxLargo);
+        $rowMaxLargo = mysqli_fetch_row($respMaxLargo);
+        $cuentaMaxLargo = $rowMaxLargo[0];
+
 
         $sqlr = "SELECT cuenta, fuente, seccion_presupuestal, vigencia_gasto, medio_pago, valor FROM ccpetinicialgastosfun WHERE (vigencia = '$vigencia_ini' OR vigencia = '$vigencia_fin') $crit1 $crit2 $crit3 ORDER BY cuenta ASC";
         $resp = mysqli_query($linkbd, $sqlr);
@@ -452,6 +469,8 @@
         $out['cuentasCcpetUsadasTrasladoCredInv'] = $cuentasCcpetUsadasTrasladoCredInv;
         $out['cuentasCcpetUsadasTrasladoContraCredInv'] = $cuentasCcpetUsadasTrasladoContraCredInv;
         $out['productoTam'] = $productoTam;
+        $out['cuentaMaxLargo'] = $cuentaMaxLargo;
+        $out['fuentes'] = $fuentes;
 
     }
 

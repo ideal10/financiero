@@ -23,6 +23,9 @@ var app = new Vue({
         years: [],
         vigencia: '',
 
+        clasificadores: [],
+        selectClasificador: '-1',
+
         arbol : [],
         arbolFuncionamiento : [],
         arbolInversion : [],
@@ -59,6 +62,9 @@ var app = new Vue({
 
         indicadorProductoTam: 0,
         productoTam: 0,
+        results_det: [],
+        cuentaMaxLargo: '',
+        fuentes: [],
     },
 
     
@@ -68,6 +74,7 @@ var app = new Vue({
         
         this.seccionPresupuestal();
         this.vigenciasDelgasto();
+        this.clasificadoresPresupuestales();
         document.getElementById('fc_1198971545').value = '01'+'/'+'01'+'/'+this.vigencia;
         let today = new Date();
  
@@ -82,7 +89,6 @@ var app = new Vue({
         let year = today.getFullYear();
         
         // muestra la fecha de hoy en formato `MM/DD/YYYY`
-        //console.log(`${month}/${day}/${year}`);
 
         let dayFormat = day.toString().padStart(2, '0');
         let monthFormat = month.toString().padStart(2, '0');
@@ -189,7 +195,6 @@ var app = new Vue({
                 formData)
                 .then(
                     (response)=>{
-                        console.log(response.data);
                         app.cuentasCcpet = response.data.cuentasCcpet;
                         app.cuentasCcpetUsadas = response.data.cuentasCcpetUsadas;
                         app.cuentasCcpetUsadasAd = response.data.cuentasCcpetUsadasAd;
@@ -217,11 +222,17 @@ var app = new Vue({
                         app.cuentasCcpetUsadasTrasladoContraCredInv = response.data.cuentasCcpetUsadasTrasladoContraCredInv;
                         app.productoTam = response.data.productoTam[0];
                         app.indicadorProductoTam = response.data.productoTam[1];
+                        app.cuentaMaxLargo = response.data.cuentaMaxLargo;
+                        app.fuentes = response.data.fuentes;
                     }
                 ).finally(() => {
                     this.mostrarEjecucion = true;
                     this.loading =  false;
                 });
+
+                console.log(this.fuentes);
+                
+                await this.buscarCuentasClasificador();
                 this.cuentasMayoresAux();
 
             }else{
@@ -236,13 +247,35 @@ var app = new Vue({
             
         },
 
-        
+        async buscarCuentasClasificador(){
+            if(this.results_det.length > 0){
+                this.cuentasCcpetUsadas = await this.filtrarPorClasificador(this.cuentasCcpetUsadas);
+                this.cuentasCcpetUsadasAd = await this.filtrarPorClasificador(this.cuentasCcpetUsadasAd);
+                this.cuentasCcpetUsadasRed = await this.filtrarPorClasificador(this.cuentasCcpetUsadasRed);
+                this.cuentasCcpetUsadasCred = await this.filtrarPorClasificador(this.cuentasCcpetUsadasCred);
+                this.cuentasCcpetUsadasContraCred = await this.filtrarPorClasificador(this.cuentasCcpetUsadasContraCred);
+                this.cuentasCcpetUsadasProy = await this.filtrarPorClasificadorInv(this.cuentasCcpetUsadasProy);
+                this.cuentasCcpetUsadasCdp = await this.filtrarPorClasificador(this.cuentasCcpetUsadasCdp);
+                this.cuentasCcpetUsadasCdpInv = await this.filtrarPorClasificador(this.cuentasCcpetUsadasCdpInv);
+                this.cuentasCcpetUsadasRpInv = await this.filtrarPorClasificador(this.cuentasCcpetUsadasRpInv);
+                this.cuentasCcpetUsadasCxpInv = await this.filtrarPorClasificador(this.cuentasCcpetUsadasCxpInv);
+                this.cuentasCcpetUsadasEgresoInv = await this.filtrarPorClasificador(this.cuentasCcpetUsadasEgresoInv);
+                this.cuentasCcpetUsadasRp = await this.filtrarPorClasificador(this.cuentasCcpetUsadasRp);
+                this.cuentasCcpetUsadasCxp = await this.filtrarPorClasificador(this.cuentasCcpetUsadasCxp);
+                this.cuentasCcpetUsadasEgreso = await this.filtrarPorClasificador(this.cuentasCcpetUsadasEgreso);
+                this.cuentasCcpetUsadasIniInv = await this.filtrarPorClasificador(this.cuentasCcpetUsadasIniInv);
+                this.cuentasCcpetUsadasAdInv = await this.filtrarPorClasificador(this.cuentasCcpetUsadasAdInv);
+                this.cuentasCcpetUsadasRedInv = await this.filtrarPorClasificador(this.cuentasCcpetUsadasRedInv);
+                this.cuentasCcpetUsadasTrasladoCredInv = await this.filtrarPorClasificador(this.cuentasCcpetUsadasTrasladoCredInv);
+                this.cuentasCcpetUsadasTrasladoContraCredInv = await this.filtrarPorClasificador(this.cuentasCcpetUsadasTrasladoContraCredInv);
+            }
+            
+        },
 
         seccionPresupuestal: async function(){
             await axios.post('vue/presupuesto_ccp/ccp-inicialgastosfun.php?action=secciones')
                 .then(
                     (response)=>{
-                        //console.log(response.data.secciones);
                         this.seccionesPresupuestales = response.data.secciones;
                     }
                 );
@@ -256,6 +289,67 @@ var app = new Vue({
                         /* this.selectVigenciaGasto = this.vigenciasdelgasto[0][0]; */
                     }
                 );
+        },
+
+        clasificadoresPresupuestales: async function(){
+            await axios.post('presupuesto_ccpet/clasificadores/ccp-buscaclasificadoresgastos.php')
+                .then(
+                    (response) => {
+                        this.clasificadores = response.data.clasificadores;
+                        /* this.selectVigenciaGasto = this.vigenciasdelgasto[0][0]; */
+                    }
+                );
+        },
+
+        async cuentasDelClasificador(){
+            
+            this.results_det = [];
+            let formDataDet = new FormData();
+            formDataDet.append("id_clasificador", this.selectClasificador)
+            await axios.post('presupuesto_ccpet/clasificadores/ccp-buscaclasificadoresgastos.php?action=search_clasificador_det_aux', formDataDet)
+                .then(
+                    (response) => {
+                        this.results_det = response.data.clasificadores_det;
+                        /* this.selectVigenciaGasto = this.vigenciasdelgasto[0][0]; */
+                    }
+                );
+            this.cambiaCriteriosBusqueda();
+        },
+
+        async filtrarPorClasificador(filtrarRubros){
+            
+            const filtro = await filtrarRubros.map((element) => {
+                /* let largeAccount = element[0].length; */
+                let a = (this.results_det.find((e) => {
+                    if(e.length === 3){
+                        return (e[0] == element[4] && e[1] == element[1] && e[2] == element[2])
+                    }else{
+                        return (e[0] == element[0] && e[1] == element[1])
+                    }
+                    
+                }));
+                return a != undefined ? element : ''
+            });
+            const resp = filtro.filter((element) => element != '');
+            return resp;
+        },
+
+        async filtrarPorClasificadorInv(filtrarRubros){
+            
+            const filtro = await filtrarRubros.map((element) => {
+                /* let largeAccount = element[0].length; */
+                let a = (this.results_det.find((e) => {
+                    if(e.length === 3){
+                        return (e[0] == element[6] && e[1] == element[9] && e[2] == element[11])
+                    }else{
+                        return (e[0] == element[0] && e[1] == element[1])
+                    }
+                    
+                }));
+                return a != undefined ? element : ''
+            });
+            const resp = filtro.filter((element) => element != '');
+            return resp;
         },
 
         cargayears: async function(){
@@ -282,6 +376,13 @@ var app = new Vue({
             
         },
 
+        buscarFuente(fuente){
+            const nombFuente = this.fuentes.find(e => e[0] == fuente)
+            const nombF = typeof nombFuente == 'object' ? Object.values(nombFuente) : ''
+
+            return typeof nombFuente == 'string' ? '' : nombF[1];
+        },
+
         /* quitarPesosYComas: function(valor=''){
             
             var valorACambiar = '';
@@ -298,7 +399,7 @@ var app = new Vue({
 
         cuentasMayoresAux: function(){
 
-            var ordenPorNiveles = [
+            /* let ordenPorNiveles = [
                 { nivel: 10, descontar: 3},
                 { nivel: 9, descontar: 3},
                 { nivel: 8, descontar: 3},
@@ -309,12 +410,18 @@ var app = new Vue({
                 { nivel: 3, descontar: 2},
                 { nivel: 2, descontar: 2},
                 { nivel: 1, descontar: 2}
-            ];
+            ]; */
+
+            const partsPorNiveles = this.cuentaMaxLargo.split('.');
+
+            const ordenPorNiveles = partsPorNiveles.reverse().map((e,i) => {
+                return { nivel: partsPorNiveles.length - i, descontar: e.length + 1}
+            });
             
             this.cuentasCcpetUsadas.forEach(element => {
 
                 var resultado = this.cuentasCcpet.find( cuenta => cuenta[1] === element[0] );
-                //console.log(ordenPorNiveles[0]);
+                
                 var niveles = ordenPorNiveles.filter(niv => niv.nivel <= resultado[4]);
                 
                 var restante = 0;
@@ -509,7 +616,7 @@ var app = new Vue({
             this.cuentasCcpetUsadasAd.forEach(element => {
 
                 var resultado = this.cuentasCcpet.find( cuenta => cuenta[1] === element[0] );
-                //console.log(ordenPorNiveles[0]);
+                
                 var niveles = ordenPorNiveles.filter(niv => niv.nivel <= resultado[4]);
                 
                 var restante = 0;
@@ -611,7 +718,7 @@ var app = new Vue({
             this.cuentasCcpetUsadasRed.forEach(element => {
 
                 var resultado = this.cuentasCcpet.find( cuenta => cuenta[1] === element[0] );
-                //console.log(ordenPorNiveles[0]);
+                
                 var niveles = ordenPorNiveles.filter(niv => niv.nivel <= resultado[4]);
                 
                 var restante = 0;
@@ -716,7 +823,7 @@ var app = new Vue({
             this.cuentasCcpetUsadasCred.forEach(element => {
 
                 var resultado = this.cuentasCcpet.find( cuenta => cuenta[1] === element[0] );
-                //console.log(ordenPorNiveles[0]);
+                
                 var niveles = ordenPorNiveles.filter(niv => niv.nivel <= resultado[4]);
                 
                 var restante = 0;
@@ -730,7 +837,7 @@ var app = new Vue({
                     
                     
                     resultArbol = this.arbolFuncionamiento.find(cuentaArbol => cuentaArbol[0] == resultadoBusqueda[1]);
-                    //console.log(this.arbolFuncionamiento);
+                    
                     if(resultArbol == undefined){
                         var ramas = [];
                         ramas.push(resultadoBusqueda[1]);
@@ -825,7 +932,7 @@ var app = new Vue({
             this.cuentasCcpetUsadasContraCred.forEach(element => {
 
                 var resultado = this.cuentasCcpet.find( cuenta => cuenta[1] === element[0] );
-                //console.log(ordenPorNiveles[0]);
+                
                 var niveles = ordenPorNiveles.filter(niv => niv.nivel <= resultado[4]);
                 
                 var restante = 0;
@@ -838,7 +945,7 @@ var app = new Vue({
                     var resultadoBusqueda = this.cuentasCcpet.find( cuenta => cuenta[1] === cuentaABuscar );
                     
                     resultArbol = this.arbolFuncionamiento.find(cuentaArbol => cuentaArbol[0] == resultadoBusqueda[1]);
-                    //console.log(this.arbolFuncionamiento);
+                    
                     if(resultArbol == undefined){
                         var ramas = [];
                         ramas.push(resultadoBusqueda[1]);
@@ -1044,7 +1151,7 @@ var app = new Vue({
             });
             
             //Egresos
-            /* console.log(this.cuentasCcpetUsadasEgreso); */
+            
             const miArraySinDuplicadosEgresos = this.cuentasCcpetUsadasEgreso.reduce((acumulador, valorActual) => {
                 const elementoYaExiste = acumulador.find(elemento => (elemento[0] === valorActual[0] && elemento[1] === valorActual[1] && elemento[2] === valorActual[2] && elemento[3] === valorActual[3] && elemento[4] === valorActual[4]));
                 if (elementoYaExiste) {
@@ -1061,7 +1168,7 @@ var app = new Vue({
         
                 return [...acumulador, valorActual];
             }, []);
-            /* console.log(miArraySinDuplicadosEgresos); */
+            
             miArraySinDuplicadosEgresos.forEach(element => {
 
                 this.arbolFuncionamiento.forEach((elementEgreso, index) => {
@@ -1247,8 +1354,7 @@ var app = new Vue({
                     ramas.push('');
                     /* ramas.push(resultadoBusqueda[2]);
                     ramas.push(resultadoBusqueda[6]); */
-                    //console.log(this.cuentasCcpetUsadasIniInv);
-
+                    
                     //Inicial
                     var totalIniInv = 0;
                     this.cuentasCcpetUsadasIniInv.forEach(elementIniInv => {
@@ -1854,12 +1960,9 @@ var app = new Vue({
 
             });
             //this.arbolInversion.sort();
-            //console.log(this.cuentasCcpetUsadasProy);
             this.arbolFuncionamiento.forEach(element => {
                 this.arbol.push(element);
             });
-
-            //console.log(this.arbolInversion);
 
             this.arbolInversion.forEach(element => {
                 this.arbol.push(element);
@@ -1881,7 +1984,7 @@ var app = new Vue({
             let sumEgreso = 0;
             let sumSaldo = 0;
             let sumTot = [];
-            //console.log(this.arbol);
+            
             await this.arbol.forEach(element => {
                 if(element[2] == 'C'){
                     sumInicial += Number.parseFloat(element[7]);

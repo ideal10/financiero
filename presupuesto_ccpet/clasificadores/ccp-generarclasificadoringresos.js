@@ -33,11 +33,14 @@ const app = Vue.createApp({
         arbolInv: [],
         buscar_rubro: '',
         resultsBuscar: [],
+        vigencia: 0,
+        years:[],
       }
     },
 
-    mounted() {
+    async mounted() {
         this.loading = false;
+        await this.cargayears();
         this.cargarParametros();
     },
 
@@ -47,11 +50,28 @@ const app = Vue.createApp({
 
     methods: {
 
+        cargayears: async function(){
+			await axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=years')
+			.then(
+				(response)=>
+				{
+					this.years=response.data.anio;
+					var idanio=response.data.anio.length -1;
+					if (idanio>=0){this.vigencia = response.data.anio[idanio][0];}
+					else{this.vigencia ='';}
+				}
+            );
+            
+		},
+
         async cargarParametros(){
 
             this.loading = true;
+
+            let formData = new FormData();
+            formData.append("vigencia", this.vigencia);
             
-            await axios.post(URL)
+            await axios.post(URL, formData)
             .then((response) => {
                 /* if(response.data.rubrosInicial != null) */
                 this.rubrosInicial = response.data.rubrosInicial;
@@ -79,7 +99,7 @@ const app = Vue.createApp({
             const dataArr = Array.from(dataArrSet);
            
             const nombresRubros = this.accountsAux.concat(this.fuentes);
-            this.results = buscaNombreRubros(Array.from(dataArr), nombresRubros);
+            this.results = buscaNombreRubros(dataArr, nombresRubros);
 
             this.resultsBuscar = [...this.results];
 

@@ -59,6 +59,22 @@
         $out['clasificadores_det'] = $clasificadores_det;
     }
 
+    if ($action == 'search_clasificador_det_aux') {
+        $id_clasificador = $_POST['id_clasificador'];
+        /* $sql = "SELECT PR.codigo, PR.nombre, PR.tipo FROM cuentasingresosccpet AS PR, cuentasingresosccpet_det AS DET WHERE PR.id = DET.id_cuentasingreso AND DET.id_clasificador = $id_clasificador AND PR.version = '$maxVersion' ORDER BY PR.codigo ASC"; */
+        $sqlr = "SELECT rubros FROM ccpet_clasificadorgastos_det WHERE id_clasificador = $id_clasificador AND tipo = 'C' ORDER BY rubros ASC";
+        $res = mysqli_query($linkbd, $sqlr);
+        $clasificadores_det = array();
+    
+        while ($row = mysqli_fetch_row($res)) {
+            $rubros = [];
+            $rubrosParts = explode("-", $row[0]);
+            array_push($clasificadores_det, $rubrosParts);
+        }
+    
+        $out['clasificadores_det'] = $clasificadores_det;
+    }
+
     if($action == 'delete'){
         $id_clasificador=$_POST['id_clasificador'];   
         $query_delete_det = "DELETE FROM ccpet_clasificadorgastos_det WHERE id_clasificador = $id_clasificador";

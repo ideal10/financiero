@@ -46,9 +46,9 @@
             <tr><?php menu_desplegable("ccpet");?></tr>
         	<tr>
           		<td colspan="3" class="cinta">
-					<a><img src="imagenes/add.png" title="Nuevo" onClick="location.href='ccp-generarclasificadorgastos.php'" class="mgbt"/></a>
+					<a><img src="imagenes/add.png" title="Nuevo" onClick="location.href='ccp-generarclasificadoringresos.php'" class="mgbt"/></a>
 					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
-					<a><img src="imagenes/busca.png" title="Buscar"  onClick="location.href='ccp-buscaclasificadoresgastos.php'" class="mgbt"/></a>
+					<a><img src="imagenes/busca.png" title="Buscar"  onClick="location.href='ccp-buscaclasificadoresingresos.php'" class="mgbt"/></a>
 					<a href="#" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 					<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='ccp-visualizarclasificadorpresupuestal.php'" class="mgbt"/>
 				</td>
@@ -73,7 +73,10 @@
 								<input v-on:keyup="buscarRubro" v-model="buscar_rubro" type="text" class="form-control" style="height: auto; border-radius:4px;" placeholder="Buscar Rubro.">
 							</div>
 							<div class="col-md-2" style="padding: 4px">
-								<button v-on:click="buscarRubro" type="submit" class="col btn btn-primary" value="Buscar"  style="height: auto; border-radius:5px;">Buscar</button>
+								<select v-model="vigencia" style="width:100%" v-on:Change="cargarParametros" class="form-control" style = "font-size: 10px; margin-top:4px">
+									<option v-for="year in years" :value="year[0]">{{ year[0] }}</option>
+								</select>
+								<!-- <button v-on:click="buscarRubro" type="submit" class="col btn btn-primary" value="Buscar"  style="height: auto; border-radius:5px;">Buscar</button> -->
 							</div>
 						</div>
 

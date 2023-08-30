@@ -30,7 +30,7 @@
         $rubrosTrasladosCredInv = [];
         $nombreRubrosInv = [];
 
-        $vigencia = '2023';
+        $vigencia = $_POST['vigencia'];
 
         $sqlrIni = "SELECT DISTINCT cuenta, fuente FROM ccpetinicialgastosfun WHERE vigencia = '".$vigencia."'";
         $resIni = mysqli_query($linkbd, $sqlrIni);
