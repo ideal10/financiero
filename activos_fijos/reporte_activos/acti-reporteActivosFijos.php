@@ -148,12 +148,12 @@ e<?php
 
             $tipo = $rowActivos[7] . " - " . $rowTipo[0];
 
-            $sqlValorActi = "SELECT SUM(valdebito) FROM comprobante_det WHERE tipo_comp = '70' AND numacti = '$rowActivos[0]' AND valdebito != 0";
+            $sqlValorActi = "SELECT SUM(valdebito) FROM comprobante_det WHERE tipo_comp = '70' AND numacti = '$rowActivos[0]' AND valdebito != 0 AND cuenta != ''";
             $rowValorActi = mysqli_fetch_row(mysqli_query($linkbd, $sqlValorActi));
 
             $valorActivo = $rowValorActi[0];
 
-            $sqlDep = "SELECT SUM(valcredito) FROM comprobante_det WHERE tipo_comp = '78' AND numacti = '$rowActivos[0]' AND valdebito != 0";
+            $sqlDep = "SELECT SUM(valcredito) FROM comprobante_det WHERE tipo_comp = '78' AND numacti = '$rowActivos[0]' AND valdebito != 0 AND cuenta != ''";
             $rowDep = mysqli_fetch_row(mysqli_query($linkbd, $sqlDep));
 
             $valorDepreciado = $rowDep[0];
