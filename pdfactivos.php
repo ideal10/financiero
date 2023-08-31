@@ -216,7 +216,7 @@ for ($x=0;$x< count($_POST['dclase']);$x++)
 	$pdf->SetFont('Arial','',10);
 	$pdf->cell(163.5,5,strtoupper($row[0]),'TL',1,'L',1);
 
-	$sqlrTercero="SELECT tercero from acticrearact_det_responsable where placa='".$_POST['dplaca'][$x]."'";
+	$sqlrTercero="SELECT tercero FROM acticrearact_det_responsable WHERE tercero != '' AND placa='".$_POST['dplaca'][$x]."'";
 	$resp = mysqli_query($link,$sqlrTercero);
 	$row =mysqli_fetch_row($resp);
 
