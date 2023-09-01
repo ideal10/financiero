@@ -799,10 +799,10 @@
 	background-color: #45E2E2;
 	/* margin: 2px !important; */
 	width: 90%;
-	padding-left:4px;
-	padding-right:3px;
-	padding-top: 5px;
-	padding-bottom: 5px;
+	padding-left:8px;
+	padding-right:10px;
+	padding-top: 6px;
+	padding-bottom: 6px;
 	border-radius: 4px;
 	box-shadow: 2px 3px rgb(218, 242, 229);
 }
@@ -1038,4 +1038,38 @@
 	display: flex;
 	width: 100%;
 	box-sizing: border-box;
+}
+
+
+.estilos-scroll::-webkit-scrollbar {
+    width: 8px;     /* Tamaño del scroll en vertical */
+    height: 8px;    /* Tamaño del scroll en horizontal */
+    /* display: none; */  /* Ocultar scroll */
+}
+
+.estilos-scroll::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 4px;
+}
+
+/* Cambiamos el fondo y agregamos una sombra cuando esté en hover */
+.estilos-scroll::-webkit-scrollbar-thumb:hover {
+    background: #b3b3b3;
+    box-shadow: 0 0 2px 1px rgba(0, 0, 0, 0.2);
+}
+
+/* Cambiamos el fondo cuando esté en active */
+.estilos-scroll::-webkit-scrollbar-thumb:active {
+    background-color: #999999;
+}
+
+.estilos-scroll::-webkit-scrollbar-track {
+    background: #e1e1e1;
+    border-radius: 4px;
+}
+
+/* Cambiamos el fondo cuando esté en active o hover */
+.estilos-scroll::-webkit-scrollbar-track:hover,
+.estilos-scroll::-webkit-scrollbar-track:active {
+  background: #d4d4d4;
 }

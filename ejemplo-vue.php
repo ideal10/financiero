@@ -1,140 +1,88 @@
-<?php
-    header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=utf8");
-
-	require 'comun.inc';
-	require 'funciones.inc';
-
-	session_start();
-    date_default_timezone_set("America/Bogota");
-
-?>
-
+<!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="utf-8"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>:: IDEAL 10 - Presupuesto</title>
-        <link href="favicon.ico" rel="shortcut icon"/>
-
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-        <script type="text/javascript" src="css/programas.js"></script>
-        <script type="text/javascript" src="css/calendario.js"></script>
-        <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
-
-        <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
-
-        <style>
-            [v-cloak]{
-                display : none;
-            }
-
-            label{
-                font-size:13px;
-            }
-
-            input{
-                height: calc(1em + 0.6rem + 0.5px) !important; 
-                font-size: 14px !important; 
-                /* margin-top: 4px !important; */
-            }
-
-            /* pretty radio */
-            label > input[type="radio"] {
-                display: none;
-            }
-            label > input[type="radio"] + *::before {
-            content: "";
-            display: inline-block;
-            vertical-align: bottom;
-            width: 1rem;
-            height: 1rem;
-            margin-right: 0.3rem;
-            border-radius: 50%;
-            border-style: solid;
-            border-width: 0.1rem;
-            border-color: gray;
-            }
-            label > input[type="radio"]:checked + * {
-            color: teal;
-            }
-            label > input[type="radio"]:checked + *::before {
-            background: radial-gradient(teal 0%, teal 40%, transparent 50%, transparent);
-            border-color: teal;
-            }
-
-            /* basic layout */
-            fieldset {
-            margin: 20px;
-            max-width: 400px;
-            }
-            label > input[type="radio"] + * {
-            display: inline-block;
-            padding: 0.5rem 1rem;
-            }
-        </style>
-
-    </head>
-    <body>
-        <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-        <span id="todastablas2"></span>
-
-        <header>
-            <table>
-                <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
-            </table>
-        </header>
-
-        <section id="myapp" v-cloak>
-            <nav>
-                <table>
-                    <tr><?php menu_desplegable("ccpet");?></tr>
-                    <tr>
-                        <td colspan="3" class="cinta">
-                            <img src="imagenes/add.png" onclick="location.href='ejemplo-vue.php'" class="mgbt" title="Nuevo" >
-
-                            <img src="imagenes/guarda.png" @click = "" title="Guardar" class="mgbt">
-
-                            <a onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-
-                        </td>
-                    </tr>
-                </table>
-            </nav>
-            <article>
-                <table class="inicio ancho">
-
-                    <tr>
-                        <td class="titulos" colspan="9" >Orden presupuestal </td>
-                        <td class="cerrar" style="width:7%" onClick="location.href='ccp-principal.php'">Cerrar</td>
-                    </tr>
-
-                    <tr>
-                        
-                        
-                    </tr>
-
-                </table>
-
-                
-                    
-                <div id="cargando" v-if="loading" class="loading">
-                    <span>Cargando...</span>
-                </div>
-
-            </article>
-        </section>
-
-        <script type="module" src="./ejemplo-vue.js"></script>
-        <script src="Librerias/vue/axios.min.js"></script>
-        <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.2.37/vue.global.min.js"></script> -->
-        <!-- <script src="https://unpkg.com/vue@3"></script> -->
-        <script src="sweetalert2/dist/sweetalert2.min.js"></script>
-        <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
-        <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
-
-    </body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="ejemplo.css">
+    <title>GitHub Replica</title>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">GitHub</div>
+            <ul class="nav-links">
+                <li><a href="#">Features</a></li>
+                <li><a href="#">Enterprise</a></li>
+                <li><a href="#">Explore</a></li>
+                <!-- More navigation items -->
+            </ul>
+            <button class="sign-in">Sign In</button>
+        </nav>
+    </header>
+    <section class="hero">
+        <h1>Where the world builds software</h1>
+        <p>Millions of developers use GitHub to share and work together on code.</p>
+        <button class="get-started">Get Started</button>
+    </section>
+    <section class="explore-repos">
+        <h2>Explore repositories</h2>
+        <div class="repo-list">
+            <div class="repo-card">
+                <img src="https://media.istockphoto.com/id/1358013032/es/foto/concepto-de-desarrollo-web.jpg?s=2048x2048&w=is&k=20&c=bDTO8_AtLMw7P1wTlkT2algxOp5le8ZZKH8IeyaofOo=" alt="Repository 1">
+                <h3>Example Repository 1</h3>
+                <p>This is an example repository description.</p>
+            </div>
+            <div class="repo-card">
+                <img src="https://cdn.pixabay.com/photo/2016/04/04/14/12/monitor-1307227_1280.jpg" alt="Repository 2">
+                <h3>Example Repository 2</h3>
+                <p>This is another example repository description.</p>
+            </div>
+            <div class="repo-card">
+                <img src="https://media.istockphoto.com/id/1358013032/es/foto/concepto-de-desarrollo-web.jpg?s=2048x2048&w=is&k=20&c=bDTO8_AtLMw7P1wTlkT2algxOp5le8ZZKH8IeyaofOo=" alt="Repository 1">
+                <h3>Example Repository 1</h3>
+                <p>This is an example repository description.</p>
+            </div>
+            <div class="repo-card">
+                <img src="https://cdn.pixabay.com/photo/2016/04/04/14/12/monitor-1307227_1280.jpg" alt="Repository 2">
+                <h3>Example Repository 2</h3>
+                <p>This is another example repository description.</p>
+            </div>
+            <div class="repo-card">
+                <img src="https://media.istockphoto.com/id/1358013032/es/foto/concepto-de-desarrollo-web.jpg?s=2048x2048&w=is&k=20&c=bDTO8_AtLMw7P1wTlkT2algxOp5le8ZZKH8IeyaofOo=" alt="Repository 1">
+                <h3>Example Repository 1</h3>
+                <p>This is an example repository description.</p>
+            </div>
+            <div class="repo-card">
+                <img src="https://cdn.pixabay.com/photo/2016/04/04/14/12/monitor-1307227_1280.jpg" alt="Repository 2">
+                <h3>Example Repository 2</h3>
+                <p>This is another example repository description.</p>
+            </div>
+            <div class="repo-card">
+                <img src="https://media.istockphoto.com/id/1358013032/es/foto/concepto-de-desarrollo-web.jpg?s=2048x2048&w=is&k=20&c=bDTO8_AtLMw7P1wTlkT2algxOp5le8ZZKH8IeyaofOo=" alt="Repository 1">
+                <h3>Example Repository 1</h3>
+                <p>This is an example repository description.</p>
+            </div>
+            <div class="repo-card">
+                <img src="https://cdn.pixabay.com/photo/2016/04/04/14/12/monitor-1307227_1280.jpg" alt="Repository 2">
+                <h3>Example Repository 2</h3>
+                <p>This is another example repository description.</p>
+            </div>
+            <div class="repo-card">
+                <img src="https://media.istockphoto.com/id/1358013032/es/foto/concepto-de-desarrollo-web.jpg?s=2048x2048&w=is&k=20&c=bDTO8_AtLMw7P1wTlkT2algxOp5le8ZZKH8IeyaofOo=" alt="Repository 1">
+                <h3>Example Repository 1</h3>
+                <p>This is an example repository description.</p>
+            </div>
+            <div class="repo-card">
+                <img src="https://cdn.pixabay.com/photo/2016/04/04/14/12/monitor-1307227_1280.jpg" alt="Repository 2">
+                <h3>Example Repository 2</h3>
+                <p>This is another example repository description.</p>
+            </div>
+            <!-- More repositories -->
+        </div>
+    </section>
+    <!-- More sections and content -->
+    <footer>
+        <p>&copy; 2023 GitHub Replica. This is not a real GitHub page.</p>
+    </footer>
+</body>
 </html>

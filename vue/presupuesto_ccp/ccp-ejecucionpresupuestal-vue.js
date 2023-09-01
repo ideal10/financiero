@@ -1,5 +1,6 @@
 var app = new Vue({
     el: '#myapp',
+    components: { Multiselect: window.VueMultiselect.default },
 	data:{
 
         jsonData: [{
@@ -59,12 +60,17 @@ var app = new Vue({
         cuentasCcpetUsadasTrasladoContraCredInv: [],
         
         sumaTotalGastos: [],
+        sumaTotalGastosFuncionamiento: [],
+        sumaTotalGastosInversion: [],
 
         indicadorProductoTam: 0,
         productoTam: 0,
         results_det: [],
         cuentaMaxLargo: '',
         fuentes: [],
+        valueFuentes: [],
+        optionsFuentes: [],
+        fuentesUsadas: [],
     },
 
     
@@ -75,6 +81,7 @@ var app = new Vue({
         this.seccionPresupuestal();
         this.vigenciasDelgasto();
         this.clasificadoresPresupuestales();
+        this.fuentesOpciones();
         document.getElementById('fc_1198971545').value = '01'+'/'+'01'+'/'+this.vigencia;
         let today = new Date();
  
@@ -127,6 +134,8 @@ var app = new Vue({
             this.mostrarEjecucion = false;
 
             this.sumaTotalGastos = [];
+            this.sumaTotalGastosFuncionamiento = [];
+            this.sumaTotalGastosInversion = [];
 
         },
 
@@ -166,8 +175,16 @@ var app = new Vue({
             this.cuentasCcpetUsadasTrasladoContraCredInv = [];
 
             this.sumaTotalGastos = [];
+            this.sumaTotalGastosFuncionamiento = [];
+            this.sumaTotalGastosInversion = [];
 
             var formData = new FormData();
+
+            this.valueFuentes.forEach((e, i) => {
+                formData.append("fuentes["+i+"]", e.fuente);
+            });
+
+            
             formData.append("seccionPresupuestal", this.selectSeccion);
             formData.append("medioDePago", this.selectMedioPago);
             formData.append("vigenciaDelGasto", this.selectVigenciaGasto);
@@ -223,14 +240,12 @@ var app = new Vue({
                         app.productoTam = response.data.productoTam[0];
                         app.indicadorProductoTam = response.data.productoTam[1];
                         app.cuentaMaxLargo = response.data.cuentaMaxLargo;
-                        app.fuentes = response.data.fuentes;
+                        
                     }
                 ).finally(() => {
                     this.mostrarEjecucion = true;
                     this.loading =  false;
                 });
-
-                console.log(this.fuentes);
                 
                 await this.buscarCuentasClasificador();
                 this.cuentasMayoresAux();
@@ -289,6 +304,30 @@ var app = new Vue({
                         /* this.selectVigenciaGasto = this.vigenciasdelgasto[0][0]; */
                     }
                 );
+        },
+
+        async fuentesOpciones(){
+            let formDataDet = new FormData();
+            formDataDet.append("vigencia", this.vigencia)
+            await axios.post('vue/presupuesto_ccp/ccp-ejecucionpresupuestal-vue.php?action=fuentes', formDataDet)
+                .then(
+                    (response) => {
+                        this.fuentes = response.data.fuentes;
+                        this.fuentesUsadas = response.data.fuentesUsadas;
+                        /* this.vigenciasdelgasto = response.data.vigenciasDelGasto; */
+                        /* this.selectVigenciaGasto = this.vigenciasdelgasto[0][0]; */
+                    }
+                );
+            const dataArrSet = new Set(this.fuentesUsadas);
+            const dataArr = Array.from(dataArrSet);
+            const fuentesOrg = await dataArr.map((e) => {
+                return {fuente : e, nombre : this.buscarFuente(e)}
+            });
+            this.optionsFuentes = fuentesOrg;
+        },
+
+        fuenteConNombre({ fuente, nombre }){
+            return `${fuente} - ${nombre}`
         },
 
         clasificadoresPresupuestales: async function(){
@@ -1969,6 +2008,8 @@ var app = new Vue({
             });
             
             this.sumaTotal();
+            this.sumaTotalFuncionamiento();
+            this.sumaTotalInversion();
         },
 
         sumaTotal: async function(){
@@ -2023,6 +2064,110 @@ var app = new Vue({
             this.sumaTotalGastos.push(sumTot);
         },
 
+        sumaTotalFuncionamiento: async function(){
+            let sumInicial = 0;
+            let sumAdicion = 0;
+            let sumReduccion = 0;
+            let sumCredito = 0;
+            let sumContraCredito = 0;
+            let sumDefinitivo = 0;
+            let sumCdp = 0;
+            let sumRp = 0;
+            let sumCxp = 0;
+            let sumEgreso = 0;
+            let sumSaldo = 0;
+            let sumTot = [];
+            
+            await this.arbolFuncionamiento.forEach(element => {
+                if(element[2] == 'C'){
+                    sumInicial += Number.parseFloat(element[7]);
+                    sumAdicion += Number.parseFloat(element[8]);
+                    sumReduccion += Number.parseFloat(element[9]);
+                    sumCredito += Number.parseFloat(element[10]);
+                    sumContraCredito += Number.parseFloat(element[11]);
+                    sumDefinitivo += Number.parseFloat(element[12]);
+                    sumCdp += Number.parseFloat(element[13]);
+                    sumRp += Number.parseFloat(element[14]);
+                    sumCxp += Number.parseFloat(element[15]);
+                    sumEgreso += Number.parseFloat(element[16]);
+                    sumSaldo += Number.parseFloat(element[17]);
+                }
+            });
+            
+            sumTot.push('');
+            sumTot.push('');
+            sumTot.push('Total');
+            sumTot.push('Total Gastos de Funcionamiento, servicio de la deuda');
+            sumTot.push('');
+            sumTot.push('');
+            sumTot.push('');
+            sumTot.push(sumInicial);
+            sumTot.push(sumAdicion);
+            sumTot.push(sumReduccion);
+            sumTot.push(sumCredito);
+            sumTot.push(sumContraCredito);
+            sumTot.push(sumDefinitivo);
+            sumTot.push(sumCdp);
+            sumTot.push(sumRp);
+            sumTot.push(sumCxp);
+            sumTot.push(sumEgreso);
+            sumTot.push(sumSaldo);
+            
+            this.sumaTotalGastosFuncionamiento.push(sumTot);
+        },
+
+        sumaTotalInversion: async function(){
+            let sumInicial = 0;
+            let sumAdicion = 0;
+            let sumReduccion = 0;
+            let sumCredito = 0;
+            let sumContraCredito = 0;
+            let sumDefinitivo = 0;
+            let sumCdp = 0;
+            let sumRp = 0;
+            let sumCxp = 0;
+            let sumEgreso = 0;
+            let sumSaldo = 0;
+            let sumTot = [];
+            
+            await this.arbolInversion.forEach(element => {
+                if(element[2] == 'C'){
+                    sumInicial += Number.parseFloat(element[7]);
+                    sumAdicion += Number.parseFloat(element[8]);
+                    sumReduccion += Number.parseFloat(element[9]);
+                    sumCredito += Number.parseFloat(element[10]);
+                    sumContraCredito += Number.parseFloat(element[11]);
+                    sumDefinitivo += Number.parseFloat(element[12]);
+                    sumCdp += Number.parseFloat(element[13]);
+                    sumRp += Number.parseFloat(element[14]);
+                    sumCxp += Number.parseFloat(element[15]);
+                    sumEgreso += Number.parseFloat(element[16]);
+                    sumSaldo += Number.parseFloat(element[17]);
+                }
+            });
+            
+            sumTot.push('');
+            sumTot.push('');
+            sumTot.push('Total');
+            sumTot.push('Total Gastos de Inversion');
+            sumTot.push('');
+            sumTot.push('');
+            sumTot.push('');
+            sumTot.push(sumInicial);
+            sumTot.push(sumAdicion);
+            sumTot.push(sumReduccion);
+            sumTot.push(sumCredito);
+            sumTot.push(sumContraCredito);
+            sumTot.push(sumDefinitivo);
+            sumTot.push(sumCdp);
+            sumTot.push(sumRp);
+            sumTot.push(sumCxp);
+            sumTot.push(sumEgreso);
+            sumTot.push(sumSaldo);
+            
+            this.sumaTotalGastosInversion.push(sumTot);
+        },
+
         formatNumber: function (value) {
             
             return numeralIntl.NumberFormat(value);
@@ -2030,7 +2175,18 @@ var app = new Vue({
 
         downloadExl() {
 
-            let wb = XLSX.utils.table_to_book(document.getElementById('tableId')),
+            if (this.arbol != '') {
+
+                document.form2.action="ccp-ejecucionpresupuestal-vue-excel.php";
+				document.form2.target="_BLANK";
+				document.form2.submit(); 
+            }
+            else {
+                Swal.fire("Faltan datos", "warning");
+            }
+
+
+            /* let wb = XLSX.utils.table_to_book(document.getElementById('tableId')),
                 wopts = {
                     bookType: 'xls',
                     bookSST: false,
@@ -2040,7 +2196,7 @@ var app = new Vue({
 
                 saveAs(new Blob([this.s2ab(wbout)], {
                 type: "application/octet-stream;charset=utf-8"
-                            }), "Ejecucion presupuestal de gastos.xls");
+                            }), "Ejecucion presupuestal de gastos.xls"); */
         },
         s2ab(s) {
             if (typeof ArrayBuffer !== 'undefind') {
