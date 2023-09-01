@@ -270,6 +270,10 @@
 									$_POST['tipomovimiento']=401;
 									$_POST['estado']="REVERSADO";
 									$_POST['estadoc']="#FF0000";
+								}elseif($row[0]=="I"){
+									$_POST['tipomovimiento']=201;
+									$_POST['estado']="IDENTIFICADO";
+									$_POST['estadoc']="#33ce7a";
 								}else{
 									$_POST['tipomovimiento']=201;
 									$_POST['estado']="ANULADO";
