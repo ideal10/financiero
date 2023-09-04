@@ -215,7 +215,7 @@
 			$valconsumo1 = $rowlecturas1[0];
 
 			$contari = 0;
-			$sqltarifas1 = "SELECT rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = '1' AND id_estrato = '$idestrato' ORDER BY rango_final ASC";
+			$sqltarifas1 = "SELECT rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = '1' AND id_estrato = '$idestrato' AND version = $rowcorte[4] ORDER BY rango_final ASC";
 			$restarifas1 = mysqli_query($linkbd,$sqltarifas1);
 			while ($rowtarifas1 = mysqli_fetch_row($restarifas1)){
 				$rangoc[$contari] = $rowtarifas1[0];
@@ -335,13 +335,13 @@
 			$ase_cf_valor = $ase_cf_precio * $ase_cf_cant;
 
 			//CVNA
-			$ase_cv_tarifa = 0;
-			$ase_cv_subcont = 0;
-			$ase_cv_vlrsub = 0;
-			$ase_cv_vlrcontr = 0;
-			$ase_cv_precio = 0;
-			$ase_cv_cant = 0;
-			$ase_cv_valor = 0;
+			$ase_cv_tarifa = $rowservicio3[3];
+			$ase_cv_subcont = abs($porcentaje_sub_des);
+			$ase_cv_vlrsub = $rowservicio3[4];
+			$ase_cv_vlrcontr = $rowservicio3[5];
+			$ase_cv_precio = $ase_cv_tarifa - $ase_cv_vlrsub + $ase_cv_vlrcontr;
+			$ase_cv_cant = 1;
+			$ase_cv_valor = $ase_cv_precio * $ase_cv_cant;
 
 			//Total Aseo
 			$ase_total = $ase_cf_valor +$ase_cv_valor;
