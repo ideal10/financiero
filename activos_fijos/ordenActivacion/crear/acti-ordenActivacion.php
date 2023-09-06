@@ -142,8 +142,25 @@ e<?php
         $direccion = "../../../informacion/proyectos/temp/";
         $codigoOrden = $_POST['orden'];
         $origen = $_POST['origen'];
+        $documento = "";
+        $valorTotal = $_POST['valorTotal'];
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fechaRegistro"], $f);
         $fechaRegistro = $f[3]."-".$f[2]."-".$f[1];
+        $vigencia = $f[3];
+
+        $sqlActivoCab = "INSERT INTO acticrearact (codigo, fechareg, origen, documento, valor, estado, tipo_mov) VALUES ('$codigoOrden', '$fechaRegistro', '$origen', '$documento', $valorTotal, 'S', '101')";
+        mysqli_query($linkbd, $sqlActivoCab);
+
+        $sqlr="SELECT nit FROM configbasica WHERE estado='S'";
+        $row = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlr));
+
+        $nit = $row['nit'];
+
+        //Contabilidad
+        $tipoComprobante = "70";
+
+        $sqlComprobanteCab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$codigoOrden', '$tipoComprobante', '$fechaRegistro', 'Orden de activacion numero $codigoOrden', '$valorTotal', '$valorTotal', '$valorTotal', 0, 1)";
+        mysqli_query($linkbd, $sqlComprobanteCab);
 
         for ($i=0; $i < count($_POST['activosGuardar']); $i++) { 
             
@@ -162,20 +179,21 @@ e<?php
             $modelo = $_POST['activosGuardar'][$i][12];
             $serial = $_POST['activosGuardar'][$i][13];
             $estadoActivo = $_POST['activosGuardar'][$i][14];
-            preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["activosGuardar"][15], $f);
+            preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["activosGuardar"][$i][15], $f);
             $fechaCompra = $f[3]."-".$f[2]."-".$f[1];
-            preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["activosGuardar"][16], $f);
+            preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["activosGuardar"][$i][16], $f);
             $fechaActivacion =  $f[3]."-".$f[2]."-".$f[1];
             $unidadMedida = $_POST['activosGuardar'][$i][17];
-
+            $numeroMeses = $_POST['activosGuardar'][$i][19];
             if ($_POST['activosGuardar'][$i][18] == true) {
                 $bloque = 1;
+                $valorDepreciarMensual = 0;
             }
             else {
                 $bloque = 0;
+                $valorDepreciarMensual = $valor / $numeroMeses;
+                $valorDepreciarMensual = round($valorDepreciarMensual, 2);
             }
-
-            $numeroMeses = $_POST['activosGuardar'][$i][19];
 
             $fotoNombre = $_FILES['activosGuardar']['name'][$i][0];
             $fichaNombre = $_FILES['activosGuardar']['name'][$i][1];
@@ -191,11 +209,49 @@ e<?php
             //subida ficha
             if ($fichaNombre != "") {
                 $targetFile2 = $direccion.basename($fichaNombre);
-                move_uploaded_file($fotoTmp, $targetFile1);
+                move_uploaded_file($fotoTmp, $targetFile2);
             }
 
-            $sqlActivosDet = "INSERT INTO acticrearact_det (codigo, placa, nombre, clasificacion, grupo, tipo, prototipo, area, ubicacion, cc, )";
+            $sqlActivosDet = "INSERT INTO acticrearact_det (codigo, placa, nombre, clasificacion, grupo, tipo, prototipo, area, ubicacion, cc, dispoact, valor, referencia, modelo, serial, estadoactivo, fechacom, fechact, unidadmed, bloque, saldomesesdep, foto, ficha, saldodepact, valdepmen, tipo_mov, vigencia) VALUES ('$codigoOrden', '$placa', '$nombre', '$clase', '$grupo', '$tipo', '$prototipo', '$dependencia', '$ubicacion', '$centroCosto', '$disposicion', '$valor', '$referencia', '$modelo', '$serial', '$estadoActivo', '$fechaCompra', '$fechaActivacion', '$unidadMedida', '$bloque', '$numeroMeses', '$fotoNombre', '$fichaNombre', '$valor', '$valorDepreciarMensual', '101', '$vigencia')";
+            mysqli_query($linkbd, $sqlActivosDet);
+
+            //Contabilidad
+            $sqlDebito = "SELECT cuenta_activo FROM acti_activos_det WHERE tipo LIKE '$tipo' AND disposicion_activos = '$disposicion' AND centro_costos LIKE '$centroCosto'";
+            $rowDebito = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDebito));
+
+            $cuentaDebito = $rowDebito['cuenta_activo'];
+
+            if ($_POST['origen'] <= 4) {
+
+                $sqlCredito = "SELECT cuenta_debito FROM ccpetdc_detalle WHERE idrp = '$_POST[rp]' AND vigencia = '$vigencia'";
+                $rowCredito = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCredito));
+
+                $cuentaCredito = $rowCredito['cuenta_debito'];
+            }
+            else if ($_POST['origen'] > 4) {
+
+                $codigo = $_POST['origen'] - 4;
+
+                if ($codigo <= 9) {
+                    $codigo = '0' . $codigo;
+                }
+
+                $sqlCredito = "SELECT cuenta FROM actiorigenes_det WHERE codigo = '$codigo' AND credito = 'S' AND estado = 'S'";
+                $rowCredito = mysqli_fetch_assoc(mysqli_query($linkbd,$sqlCredito));
+
+                $cuentaCredito = $rowCredito['cuenta'];
+            }
+
+            //Debito
+            $queryCompDebito = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti) values ('$tipoComprobante $codigoOrden', '$cuentaDebito','$nit','$centroCosto','$nombre','','$valor',0,'1','$vigencia','$placa')";
+            mysqli_query($linkbd, $queryCompDebito);
+
+            //Credito
+            $queryCompCredito = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti) values ('$tipoComprobante $codigoOrden', '$cuentaCredito','$nit','$centroCosto','$nombre','',0,'$valor','1','$vigencia','$placa')";
+            mysqli_query($linkbd, $queryCompCredito);
         }
+
+        $out['insertaBien'] = true;
     }
 
     header("Content-type: application/json");

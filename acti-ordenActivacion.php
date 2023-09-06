@@ -152,9 +152,9 @@
 						<tr><?php menu_desplegable("acti");?></tr>
 						<tr>
 							<td colspan="3" class="cinta">
-								<img src="imagenes/add.png" v-on:click="location.href='inve-crearEntradaServicio.php'" class="mgbt1" title="Nuevo">
+								<img src="imagenes/add.png" v-on:click="location.href='acti-ordenActivacion.php'" class="mgbt1" title="Nuevo">
 								<img src="imagenes/guarda.png" v-on:click="guardar" title="Guardar"  class="mgbt">
-								<img src="imagenes/busca.png" v-on:click="location.href='inve-buscarEntradaServicio.php'" class="mgbt" title="Buscar">
+								<img src="imagenes/busca.png" v-on:click="location.href=''" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('acti-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
 							</td>
 						</tr>
@@ -482,6 +482,10 @@
                                                     <td style="text-align:center;"><img v-bind:src="img" width="40px" height="40px"></td>
                                                     <td style="text-align:center;"><img v-bind:src="img2" width="40px" height="40px"></td>
                                                     <td style="text-align:center;"><img src="imagenes/eliminar.png" width="40px" height="40px" @click="eliminarActivoAgregado(activo)"></td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="titulos2" style="text-align:rigth;" colspan="10">Total: </td>
+                                                    <td style="text-align:center;">{{ formatonumero(totalActivos) }}</td>
                                                 </tr>
                                             </tbody>
                                         </table>
