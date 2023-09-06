@@ -32,7 +32,6 @@ var app = new Vue({
         estadoActivo: '',
         nombreActivo: '',
         valorActivo: 0,
-        valorActivoLocal: 0,
         referencia: '',
         modelo: '',
         serial: '',
@@ -48,6 +47,7 @@ var app = new Vue({
         activos: [],
         activosGuardar: [],
         unidades: [],
+        totalActivos: 0,
     },
 
     mounted: function(){
@@ -304,6 +304,9 @@ var app = new Vue({
                     this.tabgroup1 = 2; 
 
 
+                    //suma total
+                    this.totalActivos += parseFloat(this.valorActivo);
+
                     //Limpiar variables
                     this.clase = this.grupo = this.tipo = this.placa = this.nombreActivo = this.prototipo = this.dependencia = this.ubicacion = this.centroCosto = this.disposicion = this.valorActivo = this.referencia = this.modelo = this.serial = this.estadoActivo = this.unidadMedida = temporal = temporalGuardar = this.foto = this.fotoFicha = "";
                     document.getElementById('fechaCompra').value = "";
@@ -339,6 +342,8 @@ var app = new Vue({
                 denyButtonText: 'Cancelar',
                 }).then((result) => {
                 if (result.isConfirmed) {
+
+                    this.totalActivos = parseFloat(this.totalActivos) - parseFloat(activo[10]);
 
                     var i = this.activos.indexOf( activo );
                     
@@ -381,6 +386,7 @@ var app = new Vue({
                                     formData.append("orden", this.codigoOrden);
                                     formData.append("fechaRegistro", fechaRegistro);
                                     formData.append("origen", this.origen);
+                                    formData.append("valorTotal", this.totalActivos);
 
                                     for(let i=0; i <= this.activosGuardar.length-1; i++) {
 
@@ -396,25 +402,25 @@ var app = new Vue({
                                     .then((response) => {
                                         
                                         console.log(response.data);
-                                        // if(response.data.insertaBien){
-                                        //     Swal.fire({
-                                        //         position: 'top-end',
-                                        //         icon: 'success',
-                                        //         title: 'El orden presupuestal se guard&oacute; con Exito',
-                                        //         showConfirmButton: false,
-                                        //         timer: 1500
-                                        //     }).then((response) => {
-                                        //             this.redireccionar();
-                                        //     });
-                                        // }
-                                        // else{
+                                        if(response.data.insertaBien){
+                                            Swal.fire({
+                                                position: 'top-end',
+                                                icon: 'success',
+                                                title: 'La orden de activación ha sido guardada con exito',
+                                                showConfirmButton: false,
+                                                timer: 1500
+                                            }).then((response) => {
+                                                app.redireccionar();
+                                            });
+                                        }
+                                        else{
                                         
-                                        //     Swal.fire(
-                                        //         'Error!',
-                                        //         'No se pudo guardar.',
-                                        //         'error'
-                                        //     );
-                                        // }
+                                            Swal.fire(
+                                                'Error!',
+                                                'No se pudo guardar.',
+                                                'error'
+                                            );
+                                        }
                                         
                                     });
                                 } 
@@ -453,5 +459,10 @@ var app = new Vue({
                 })   
             }
         },
+
+        redireccionar: function() {
+
+            location.href = "acti-ordenActivacion.php";
+        }
     },
 });
