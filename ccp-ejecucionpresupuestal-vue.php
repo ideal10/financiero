@@ -154,7 +154,7 @@
                         </tr>
                         <tr>
                             <td class="textoNewR" style = "width: 10%;">
-                                <label class="labelR">Secci&oacute;n Presupuestal:</label>
+                                <label class="labelR">Sec. Presupuestal:</label>
                             </td>
                             <td style = "width: 10%;">
                                 <select style = "width: 90%;" v-model="selectSeccion" v-on:change="cambiaCriteriosBusqueda">
@@ -236,12 +236,24 @@
                                 </select>
                             </td>
 
+                            <td class="textoNewR" >
+                                <label class="labelR">Tipo gasto:</label>
+                            </td>
+                            <td>
+                                <select style = "width: 90%;" v-model="tipoGasto" v-on:change="cambiaCriteriosBusqueda">
+                                    <option value="-1">Todos</option>
+                                    <option v-for="tipoDeGasto in tiposDeGasto" v-bind:value="tipoDeGasto[2]">
+                                        {{ tipoDeGasto[1] }}
+                                    </option>
+                                </select>
+                            </td>
+
                             <td>
                                 <button type="button" class="botonflechaverde" v-on:click="generarEjecucion">Generar</button>
                             </td>
                         </tr>
                     </table>
-                    <div v-show="mostrarEjecucion" class='subpantalla' style='height:56vh; margin-top:0px; overflow:hidden'>
+                    <div v-show="mostrarEjecucion" class='subpantalla' style='height:58vh; margin-top:0px; overflow:hidden'>
                         <table class='tablamvR' id="tableId">
                             <thead>
                                 <tr style="text-align:Center;">
@@ -310,7 +322,7 @@
 
                                 </tr>
 
-                                <tr v-for="(row,index) in sumaTotalGastosFuncionamiento" :key="index" v-bind:class="[ 'contenidonew01', 'sumTotalFuncionamiento', 'agregado']">
+                                <tr v-if="existeTotalGastosFun" v-for="(row,index) in sumaTotalGastosFuncionamiento" :key="index" v-bind:class="[ 'contenidonew01', 'sumTotalFuncionamiento', 'agregado']">
                                     <td style="width:2%;">{{ row[0] }}</td>
                                     <td style="width:2%;">{{ row[1] }}</td>
                                     <td style="width:5%;">{{ row[2] }}</td>
@@ -353,7 +365,7 @@
 
                                 </tr>
 
-                                <tr v-for="(row,index) in sumaTotalGastosInversion" :key="index" v-bind:class="[ 'contenidonew01', 'sumTotalFuncionamiento', 'agregado']">
+                                <tr v-if="existeTotalGastosInv" v-for="(row,index) in sumaTotalGastosInversion" :key="index" v-bind:class="[ 'contenidonew01', 'sumTotalFuncionamiento', 'agregado']">
                                     <td style="width:2%;">{{ row[0] }}</td>
                                     <td style="width:2%;">{{ row[1] }}</td>
                                     <td style="width:5%;">{{ row[2] }}</td>

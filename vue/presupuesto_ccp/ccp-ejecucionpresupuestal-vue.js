@@ -71,9 +71,20 @@ var app = new Vue({
         valueFuentes: [],
         optionsFuentes: [],
         fuentesUsadas: [],
+
+        tiposDeGasto: [],
+        tipoGasto: '-1',
     },
 
-    
+    computed:{
+        existeTotalGastosFun(){
+            return this.sumaTotalGastosFuncionamiento[0][12] > 0 ? true : false
+        },
+
+        existeTotalGastosInv(){
+            return this.sumaTotalGastosInversion[0][12] > 0 ? true : false
+        },
+    },
 
     mounted: async function(){
         await this.cargayears();
@@ -82,6 +93,7 @@ var app = new Vue({
         this.vigenciasDelgasto();
         this.clasificadoresPresupuestales();
         this.fuentesOpciones();
+        this.cargarTiposDeGasto();
         document.getElementById('fc_1198971545').value = '01'+'/'+'01'+'/'+this.vigencia;
         let today = new Date();
  
@@ -105,6 +117,18 @@ var app = new Vue({
     },
 
     methods: {
+
+        cargarTiposDeGasto: async function(){
+
+            await axios.post('vue/presupuesto_ccp/ccp-cdpbasico.php?action=cargarTiposDeGasto')
+            .then((response) => {
+                app.tiposDeGasto = response.data.tiposDeGasto;
+
+                /* if(response.data.tiposDeGasto.length > 0){
+                    this.tipoGasto = response.data.tiposDeGasto[0][0];
+                } */
+            });
+        },
 
         cambiaCriteriosBusqueda: function(){
             this.arbol = [];
@@ -189,6 +213,7 @@ var app = new Vue({
             formData.append("medioDePago", this.selectMedioPago);
             formData.append("vigenciaDelGasto", this.selectVigenciaGasto);
             formData.append("vigencia", this.vigencia);
+            formData.append("tipoGasto", this.tipoGasto);
             let fechaIni = document.getElementById('fc_1198971545').value;
             let fechaFin = document.getElementById('fc_1198971546').value;
             let fechaInicial = '';

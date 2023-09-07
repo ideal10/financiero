@@ -45,7 +45,8 @@
 					<td style="background-repeat:no-repeat; background-position:center;">
 						<ol id="lista2">
 							<!-- <li onClick="location.href='ccp-ejecucionpresupuestalcuipo.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal CCPET - Gastos</li> -->
-							<li onClick="location.href='ccp-ejecucionpresupuestal-vue.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal CCPET - Por Sectores</li>
+							<li onClick="location.href='ccp-ejecucionpresupuestal-vue.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal CCPET - General</li>
+							<li onClick="location.href='ccp-ejecucionpresupuestal-inv.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal CCPET - Por Sectores</li>
 							<!-- <li onClick="location.href='ccp-auxiliarGastos.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal CCPET - Auxiliar por Cuentas Gastos</li> -->
 							<li onClick="location.href='ccp-ejecuPresuGastos.php'" style="cursor:pointer;">Ejecución presupuestal CCPET - Auxiliar por Cuentas Gastos Nuevo</li>
 							<!-- <li onClick="location.href='ccp-ejecucioningresos.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuesto ingresos</li> -->
