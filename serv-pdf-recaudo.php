@@ -62,7 +62,7 @@
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(36);
 			$this->SetX(62);
-			$this->Cell(107,5," CODIGO RECAUDO:  No ".substr($_POST['numeroRecaudo'],0,60).' '.str_repeat(" ",15).' '.$cuotas,'T',0,'L');
+			$this->Cell(107,5," CODIGO RECAUDO:  No ".substr($_POST['numeroRecaudo'],0,60).' '.str_repeat(" ",15),'T',0,'L');
 			$this->SetY(10);
 			$this->SetX(169);
 			$this->Cell(37.8,30.7,'','L',0,'L');
@@ -77,10 +77,10 @@
 		}
 		public function Footer() 
 		{
-			$linkbd=conectar_bd();
+			$linkbd=conectar_v7();
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
-			$resp=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($resp))
+			$resp=mysqli_query($linkbd,$sqlr);
+			while($row=mysqli_fetch_row($resp))
 			{
 				$direcc=utf8_encode(strtoupper($row[0]));
 				$telefonos=$row[1];
@@ -97,7 +97,7 @@ EOD;
 			$this->Write(0, $txt, '', 0, 'C', true, 0, false, false, 0);
 			$this->SetY(-13);
 			$this->Cell(0, 10, 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
-			$this->Line(10, 280, 203, 280,$styleline);
+			$this->Line(10, 280, 203, 280);
 		}
 	}
 	$pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);// create new PDF document
