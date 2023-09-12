@@ -15,7 +15,7 @@
     <meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Presupuesto CCPET</title>
+		<title>:: IDEAL 10 - Activos fijos</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
@@ -152,10 +152,11 @@
 						<tr><?php menu_desplegable("acti");?></tr>
 						<tr>
 							<td colspan="3" class="cinta">
-								<img src="imagenes/add.png" v-on:click="location.href='acti-ordenActivacion.php'" class="mgbt1" title="Nuevo">
+								<img src="imagenes/add.png" v-on:click="location.href='acti-ordenActivacion.php'" class="mgbt" title="Nuevo">
 								<img src="imagenes/guarda.png" v-on:click="guardar" title="Guardar"  class="mgbt">
-								<img src="imagenes/busca.png" v-on:click="location.href=''" class="mgbt" title="Buscar">
+								<img src="imagenes/busca.png" v-on:click="location.href='acti-buscarOrdenesActivacion.php'" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('acti-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+                                <a href="acti-gestiondelosactivos.php"><img src="imagenes/iratras.png" class="mgbt" alt="Atrás"></a>
 							</td>
 						</tr>
 					</table>
