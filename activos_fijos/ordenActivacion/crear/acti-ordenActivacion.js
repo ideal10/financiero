@@ -42,6 +42,9 @@ var app = new Vue({
         unidadMedida: '',
         placa: '',
         valor: "",
+        documento: "",
+        documentos: [],
+        showDocumentos: false,
         img: '',
         img2: '',
         activos: [],
@@ -111,6 +114,66 @@ var app = new Vue({
                 this.loading = false;
                 
             });
+        },
+
+        cambioOrigen: function() {
+
+            this.documento = "";
+            this.valor = "";
+        },
+
+        buscarDocumentos: function() {
+
+            const fechaReg = document.getElementById('fechaRegistro').value;
+
+            if (fechaReg != "") {
+
+                if (this.origen != "") {
+
+                    switch (this.origen) {
+                        case "1":
+                            this.loading = true;
+
+                            var formData = new FormData();
+                            formData.append("fecha", fechaReg);
+
+                            axios.post(URL+'?action=buscarRegistrosPresupuestales', formData)
+                            .then((response) => {
+                                
+                                this.documentos = response.data.registros;
+                            }).finally(() => {
+                            
+                                this.loading = false;
+                                this.showDocumentos = true;
+                            });    
+                        break;
+                    }
+                }
+                else {
+
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Falta información',
+                        text: 'Debe seleccionar primero un origen'
+                    })
+                }
+            }
+            else {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Falta información',
+                    text: 'Debe ingresar la fecha'
+                })
+            }
+        },
+
+        seleccionarDocumento: function(document) {
+
+            if (document != "") {
+                this.documento = document[0];
+                this.valor = document[3];
+                this.showDocumentos = false;
+            }
         },
 
         buscaGrupos: async function(clase) {
@@ -370,7 +433,7 @@ var app = new Vue({
     
                     if (this.codigoOrden != "" && fechaRegistro != "" && this.origen != "") {
 
-                        if (this.origen == 7) {
+                        if ((this.origen == 7) || (this.origen == 1 && this.valor <= this.totalActivos)) {
 
                             Swal.fire({
                                 icon: 'question',
@@ -387,6 +450,7 @@ var app = new Vue({
                                     formData.append("fechaRegistro", fechaRegistro);
                                     formData.append("origen", this.origen);
                                     formData.append("valorTotal", this.totalActivos);
+                                    formData.append("documento", this.documento);
 
                                     for(let i=0; i <= this.activosGuardar.length-1; i++) {
 

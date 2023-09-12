@@ -33,22 +33,23 @@
         <span id="todastablas2"></span>
         <table>
             <tr><script>barra_imagenes("adm");</script><?php cuadro_titulos();?></tr>	 
-            <tr><?php menu_desplegable("adm");?></tr>
-        	<tr>
-          		<td colspan="3" class="cinta"><a class="mgbt"><img src="imagenes/add2.png" /></a> <a class="mgbt"><img src="imagenes/guardad.png" style="width:24px;"/></a> <a class="mgbt"><img src="imagenes/buscad.png"/></a> <a href="#" onClick="mypop=window.open('adm-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
-        	</tr>
-        </table>
- 		<form name="form2" method="post" action="">
-    		<table class="inicio">
-      			<tr>
-        			<td class="titulos" colspan="2">.: Reflejar Comprobantes a Presupuesto</td>
-        			<td class="cerrar" style="width:7%;" ><a href="adm-principal.php">&nbsp;Cerrar</a></td>
-      			</tr>
+			<tr><?php menu_desplegable("adm");?></tr>
+			<tr>
+				<td colspan="3" class="cinta"><a class="mgbt"><img src="imagenes/add2.png" /></a> <a class="mgbt"><img src="imagenes/guardad.png" style="width:24px;"/></a> <a class="mgbt"><img src="imagenes/buscad.png"/></a> <a href="#" onClick="mypop=window.open('adm-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
+			</tr>
+		</table>
+		<form name="form2" method="post" action="">
+			<table class="inicio">
+				<tr>
+					<td class="titulos" colspan="2">.: Reflejar Comprobantes a Presupuesto</td>
+					<td class="cerrar" style="width:7%;" ><a href="adm-principal.php">&nbsp;Cerrar</a></td>
+				</tr>
 					<td width="60%" style="background-repeat:no-repeat; background-position:center;">
 						<ol id="lista2">
 							<table>
 								<tr>
 									<td style="width:45%;">
+										<li onClick="location.href='presu-reflejarrecibosmasivoica.php'" style="cursor:pointer;">Reflejar Recibos de caja ICA masivos a presupuesto</li>
 										<li onClick="location.href='presu-reflejarrecibosmasivo.php'" style="cursor:pointer;">Reflejar Recibos de caja masivos a presupuesto</li>
 										<li onClick="location.href='presu-reflejarrecaudotransferenciamasivo.php'" style="cursor:pointer;">Reflejar Recaudos transferencia masivos a presupuesto</li>
 										<li onClick="location.href='presu-reflejarretencionesmasivo.php'" style="cursor:pointer;">Reflejar retenciones</li>
@@ -59,7 +60,7 @@
 						</ol>
 					</td>	
 				</tr>							
-    		</table>
+			</table>
 		</form>
 	</body>
 </html>

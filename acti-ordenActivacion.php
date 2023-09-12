@@ -15,7 +15,7 @@
     <meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Presupuesto CCPET</title>
+		<title>:: IDEAL 10 - Activos fijos</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
@@ -152,10 +152,11 @@
 						<tr><?php menu_desplegable("acti");?></tr>
 						<tr>
 							<td colspan="3" class="cinta">
-								<img src="imagenes/add.png" v-on:click="location.href='acti-ordenActivacion.php'" class="mgbt1" title="Nuevo">
+								<img src="imagenes/add.png" v-on:click="location.href='acti-ordenActivacion.php'" class="mgbt" title="Nuevo">
 								<img src="imagenes/guarda.png" v-on:click="guardar" title="Guardar"  class="mgbt">
-								<img src="imagenes/busca.png" v-on:click="location.href=''" class="mgbt" title="Buscar">
+								<img src="imagenes/busca.png" v-on:click="location.href='acti-buscarOrdenesActivacion.php'" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('acti-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+                                <a href="acti-gestiondelosactivos.php"><img src="imagenes/iratras.png" class="mgbt" alt="Atrás"></a>
 							</td>
 						</tr>
 					</table>
@@ -200,7 +201,7 @@
 
                                 <td class="textonew01" style="width:3.5cm;">.: Origen:</td>
                                 <td>
-                                    <select v-model="origen" style="font-size: 10px; margin-top:4px">
+                                    <select v-model="origen" style="font-size: 10px; margin-top:4px" v-on:change="cambioOrigen">
                                         <option value="">Seleccionar origen</option>
                                         <option v-for="orig in origenes" v-bind:value="orig[0]">
                                             {{ orig[0] }} - {{ orig[1] }}
@@ -210,12 +211,12 @@
 
                                 <td v-if="origen != 7" class="textonew01" style="width:3.5cm;">.: Documento: </td>
                                 <td v-if="origen != 7">
-                                    <input type="text">
+                                    <input type="text" v-model="documento" @dblclick="buscarDocumentos" class="colordobleclik" readonly>
                                 </td>
 
                                 <td v-if="origen != 7" class="textonew01" style="width:3.5cm;">.: Valor: </td>
                                 <td v-if="origen != 7">
-                                    <input type="text">
+                                    <input type="text" v-model="formatonumero(valor)" readonly>
                                 </td>
                             </tr>
                         </table>
@@ -554,6 +555,42 @@
                             </table>
                         </div>
                     </div>
+
+                    <div v-show="showDocumentos">
+						<transition name="modal">
+							<div class="modal-mask">
+								<div class="modal-wrapper">
+									<div class="modal-container">
+										<table class="inicio ancho">
+											<tr>
+												<td class="titulos" colspan="2" >Documentos disponibles</td>
+												<td class="cerrar" style="width:7%" @click="showDocumentos = false">Cerrar</td>
+											</tr>
+										</table>
+										<table class='tablamv'>
+											<thead>
+												<tr style="text-align:center;">
+													<th class="titulosnew00" style="width: 20%;">Consecutivo documento</th>
+													<th class="titulosnew00">Descripción</th>
+													<th class="titulosnew00" style="width: 10%;">Fecha</th>
+                                                    <th class="titulosnew00" style="width: 20%;">Valor</th>
+                                                    <th style="width: 1%;"></th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr v-for="(document,index) in documentos" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" v-on:click="seleccionarDocumento(document)">
+													<td style="width:20%; text-align:center;"> {{ document[0] }} </td>
+													<td style="text-align:left;"> {{ document[1] }} </td>
+													<td style="width:10%; text-align:center;"> {{ document[2] }} </td>
+                                                    <td style="width:20%; text-align:right;"> {{ formatonumero(document[3]) }} </td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</transition>
+					</div>  
 
 					<div id="cargando" v-if="loading" class="loading">
 						<span>Cargando...</span>
