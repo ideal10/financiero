@@ -57,6 +57,50 @@
             .tamano01 {
                 text-align: center !important;
             }
+
+			.captura{
+				color: black !important;
+                font-weight: normal;
+                cursor: pointer !important;
+            }
+
+            .captura:hover{
+                background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
+            }
+
+            .colorFila{
+                background-color: #F0FFFD !important;
+            }
+
+            .colorFila1{
+                background-color: #FFF02A !important;
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+                font-size:10px;
+                font-weight:normal;
+                border:#eeeeee 1px solid;
+                padding-left:3px;
+                padding-right:3px;
+                margin-bottom:1px;
+                margin-top:1px;
+                height:23.5px;
+                border-radius: 1px;
+            }
+
+            .colorFila1:hover{
+                background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
+            }
+            
+            .agregado{
+				color: black !important;
+                font-weight: 700 !important;
+            }
+
+			.bienesServicios{
+				font-weight: 600 !important;
+				font-style: oblique;
+				cursor: pointer !important;
+			}
+
 		</style>
 	</head>
 	<body>
@@ -88,12 +132,14 @@
                     <div>
                         <table class="inicio">
                             <tr>
-                                <td class="titulos" colspan="12">.: Ejecución presupuestal de ingresos</td>
+                                <td class="titulos" colspan="12">.: Ejecución presupuestal de gastos - funcionamiento</td>
                             	<td class="cerrar" style="width:4%" onClick="location.href='ccp-principal.php'">Cerrar</td>
                             </tr>
 
                             <tr>
-                                <td>Sección presupuestal:</td>
+                                <td style="width: 8%;">
+									<label class="labelR" for="">Sec. presupuestal:</label>
+								</td>
                                 <td style="width: 10%;">
                                     <select v-model="secPresu">
                                         <option value="">Todas</option>
@@ -103,7 +149,9 @@
                                     </select>
                                 </td>
 
-                                <td>Medio de pago:</td>
+                                <td style="width: 8%;">
+									<label class="labelR" for="">Medio de pago:</label>
+								</td>
                                 <td style="width: 10%;">
                                     <select v-model="medioPago" style="width:98%;">
                                         <option value="">Todos</option>
@@ -112,7 +160,9 @@
                                     </select>
                                 </td>
 
-                                <td>Vig del gasto:</td>
+                                <td style="width: 8%;">
+									<label class="labelR" for="">Vig del gasto:</label>
+								</td>
                                 <td style="width: 10%;">
                                     <select v-model="vigGasto">
                                         <option value="">Todas</option>
@@ -122,25 +172,41 @@
                                     </select>
                                 </td>
 
-								<td>Cuenta inicial: </td>
-								<td style="width:10%;">
-									<input type="text" v-model="cuentaIni" class="colordobleclik" readonly>
+								<td class="textoNewR" style = "width: 8%;">
+									<label class="labelR" for="">Fuente:</label>
+								</td>
+								<td>
+									<div>
+										<multiselect
+											v-model="valueFuentes"
+											placeholder="Seleccione una o varias fuentes"
+											label="fuente" track-by="fuente"
+											:custom-label="fuenteConNombre"
+											:options="optionsFuentes"
+											:multiple="true"
+											:taggable="false"
+											@input = "cambiaCriteriosBusqueda"
+										></multiselect>
+									</div>
+									<!-- <select style="width:90%" v-model="vigencia" v-on:Change="cambiaCriteriosBusqueda">
+										<option v-for="year in years" :value="year[0]">{{ year[0] }}</option>
+									</select> -->
 								</td>
 
-								<td>Cuenta final: </td>
-								<td style="width:10%;">
-									<input type="text" v-model="cuentaFin" class="colordobleclik">
-								</td>
                             </tr>
 
                             <tr>
-                                <td style="width:3cm;">Fecha Inicial:</td>
-                                <td style="width:10%;">
+                                <td>
+									<label class="labelR" for="">Fecha Inicial:</label>
+								</td>
+                                <td>
                                     <input type="text" name="fechaIni"  value="<?php echo $_POST['fechaIni']?>" onKeyUp="return tabular(event,this)" id="fechaIni" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaIni');" class="colordobleclik" autocomplete="off" onChange="" readonly>
                                 </td>
 
-                                <td style="width:3cm;">Fecha Final:</td>
-                                <td style="width:10%;">
+                                <td>
+									<label class="labelR" for="">Fecha Final:</label>
+								</td>
+                                <td>
                                     <input type="text" name="fechaFin" value="<?php echo $_POST['fechaFin']?>" onKeyUp="return tabular(event,this)" id="fechaFin" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaFin');" class="colordobleclik" autocomplete="off" onChange="" readonly>
                                 </td>
 								<td>
@@ -149,8 +215,8 @@
                             </tr>
                         </table>
 
-						<div class='subpantalla' style='height:64vh; width:99.2%; margin-top:0px; resize: vertical;'>
-                            <table class=''>
+						<div class='subpantalla estilos-scroll' style='height:64vh; width:99.2%; margin-top:0px; resize: vertical;'>
+                            <table>
                                 <thead>
                                     <tr>
 										<th class="titulosnew00" style="width:3%;">Vig. gasto</th>
@@ -177,10 +243,12 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(det,index) in detalles" v-bind:class="(det[0] == 'A' ? 'saludo2a' : (det[0] == 'C' ? 'saludo3a' : 'saludo1a'))" v-on:dblclick="auxiliarDetalle(det)">
+									
+                                    <!-- <tr v-for="(det,index) in detalles" v-bind:class="(det[0] == 'A' ? 'saludo2a' : (det[0] == 'C' ? 'saludo3a' : 'saludo1a'))" v-on:dblclick="auxiliarDetalle(det)"> -->
+                                    <tr v-for="(det,index) in detalles" :style="esBienesServicios(det[3]) == true ? myStyle : ''" v-bind:class="[det[0] === 'C' ? 'captura' : (det[0] === 'D' ? 'bienesServicios' : 'agregado'), parseInt(det[18]) < 0 ? 'colorFila1' : (parseInt(det[14]) < parseInt(det[15]) ? 'colorFila1' : (parseInt(det[15]) < parseInt(det[16]) ? 'colorFila1' : (parseInt(det[16]) < parseInt(det[17]) ? 'colorFila1' : (index % 2 ? 'contenidonew00' : 'contenidonew01'))))]" v-on:dblclick="auxiliarDetalle(det)">
 										<td style="width:3%; text-align:center; ">{{ det[1] }}</td>
 										<td style="width:3%; text-align:center; ">{{ det[2] }}</td>
-										<td style="width:5%; text-align:center; ">{{ det[3] }}</td>
+										<td style="width:5%;">{{ det[3] }}</td>
 										<td style="text-align:left; ">{{ det[4] }}</td>
 										<td style="width:5%; text-align:center; ">{{ det[5] }}</td>
 										<td style="width:5%; text-align:left; ">{{ det[19] }}</td>
@@ -233,9 +301,13 @@
 			</section>
 		</form>
 
+		<script src="https://cdn.jsdelivr.net/npm/vue@2.5.16/dist/vue.js"></script>
+        <script src="https://unpkg.com/vue-multiselect@2.1.0"></script>
+        <link rel="stylesheet" href="multiselect.css">
+
 		<script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
 		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
-		<script src="Librerias/vue/vue.min.js"></script>
+		<!-- <script src="Librerias/vue/vue.min.js"></script> -->
 		<script src="Librerias/vue/axios.min.js"></script>
 		<script src="presupuesto_ccpet/ejecucionGastos/ccp-ejecuPresuGastos.js?"></script>
         

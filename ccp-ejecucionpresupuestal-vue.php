@@ -149,7 +149,7 @@
                 <article>
                     <table class="inicio ancho">
                         <tr>
-                            <td class="titulos" colspan="10" >Ejecuci&oacute;n presupuestal:</td>
+                            <td class="titulos" colspan="10" >Ejecuci&oacute;n presupuestal de gastos - General:</td>
                             <td class="cerrar" style="width:7%" onClick="location.href='ccp-principal.php'">Cerrar</td>
                         </tr>
                         <tr>
@@ -198,6 +198,7 @@
                                         :options="optionsFuentes"
                                         :multiple="true"
                                         :taggable="false"
+                                        @input = "cambiaCriteriosBusqueda"
                                     ></multiselect>
                                 </div>
                                 <!-- <select style="width:90%" v-model="vigencia" v-on:Change="cambiaCriteriosBusqueda">
