@@ -440,7 +440,7 @@
 										}
 									}
 									$totalglobal = (float)$saldo_industria + (float)$saldo_avisos + (float)$saldo_bomberil + (float)$saldo_interesesind + (float)$saldo_interesesavi + (float)$saldo_interesesbom + (float)$sanciones;
-									$valredondeo = (float)$valtesoreria - (float)$totalglobal;echo "$valredondeo = (float)$valtesoreria - (float)$totalglobal";
+									$valredondeo = (float)$valtesoreria - (float)$totalglobal;
 									if($saldo_industria > 0){
 										$saldo_industria = (float)$saldo_industria + (float)$valredondeo;
 										
