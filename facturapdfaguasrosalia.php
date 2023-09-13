@@ -209,11 +209,17 @@
 				}
 			}
 
-			$sqllecturas1 = "SELECT consumo FROM srvlectura WHERE corte = '$numcorte' AND id_cliente = '$idcliente' AND id_servicio = '1'";
+			$sqllecturas2 = "SELECT lectura_medidor FROM srvlectura WHERE corte = $numcorte-1 AND id_cliente = '$idcliente' AND id_servicio = '1'";
+			$reslecturas = mysqli_query($linkbd,$sqllecturas2);
+			$rowlecturas2 = mysqli_fetch_row($reslecturas2);
+	
+			$lectura2 = $rowlecturas2[0];
+
+			$sqllecturas1 = "SELECT consumo, lectura_medidor FROM srvlectura WHERE corte = '$numcorte' AND id_cliente = '$idcliente' AND id_servicio = '1'";
 			$reslecturas1 = mysqli_query($linkbd,$sqllecturas1);
 			$rowlecturas1 = mysqli_fetch_row($reslecturas1);
 			$valconsumo1 = $rowlecturas1[0];
-
+			$lectura1 = $rowlecturas2[1];
 			$contari = 0;
 			$sqltarifas1 = "SELECT rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = '1' AND id_estrato = '$idestrato' AND version = $rowcorte[4] ORDER BY rango_final ASC";
 			$restarifas1 = mysqli_query($linkbd,$sqltarifas1);
