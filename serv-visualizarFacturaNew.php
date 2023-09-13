@@ -326,7 +326,7 @@
                         $corteActual = $rowCorteDet[0];
                         $corteAnterior = $corteActual - 1;
 
-                        $sqlFacturas = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, abonos, acuerdo_pago, venta_medidor, interes_mora, alumbrado, estado, id_servicio FROM srvfacturas WHERE num_factura = $numeroFactura AND estado = 'ACTIVO'";
+                        $sqlFacturas = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, abonos, acuerdo_pago, venta_medidor, interes_mora, alumbrado, estado, id_servicio FROM srvfacturas WHERE num_factura = $numeroFactura AND estado = 'ACTIVO' ORDER BY id_servicio ASC";
                         $resFacturas = mysqli_query($linkbd,$sqlFacturas);
                         while($rowFacturas = mysqli_fetch_row($resFacturas))
                         {
