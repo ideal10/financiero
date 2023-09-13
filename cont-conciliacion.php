@@ -394,9 +394,9 @@
 										if($row[0] == $_POST['cuenta'])
 										{
 											echo "<option value='$row[0]' SELECTED>$row[0] - $row[1] - Cuenta $tipo_cuenta</option>";
-											/* $_POST['nbanco'] = $row[4];
-											$_POST['ter'] = $row[5];
-											$_POST['cb'] = $row[2];*/
+											$_POST['nbanco'] = $row[1];
+											/* $_POST['ter'] = $row[5];
+											$_POST['cb'] = $row[2]; */
 											$_POST['ncuenta'] = $row[0];
 										}
 										else{echo "<option value='$row[0]'>$row[0] - $row[1] - Cuenta $tipo_cuenta</option>";}
