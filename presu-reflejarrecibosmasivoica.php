@@ -468,49 +468,49 @@
 											case '00': {
 												if($sanciones > 0){
 													$fuenteIngreso = consularFuenteIngresos($row[1], $vigencia);
-													$sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, fuente) VALUES('$row[1]', '$numrecibo','$sanciones','$vigencia', '$fuenteIngreso')";
+													$sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]', '$numrecibo','$sanciones','$vigencia', '00', '$fuenteIngreso', '16', 'CSF', '1')";
 													mysqli_query($linkbd_v7, $sqlt);
 												}
 											}break;
 											case '04': {
 												if($saldo_industria > 0){
 													$fuenteIngreso = consularFuenteIngresos($row[1], $vigencia);
-													$sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, fuente) VALUES('$row[1]', '$numrecibo','$saldo_industria','$vigencia', '$fuenteIngreso')";
+													$sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]', '$numrecibo','$saldo_industria','$vigencia', '04', '$fuenteIngreso', '16', 'CSF', '1')";
 													mysqli_query($linkbd_v7, $sqlt);
 												}
 											}break;
 											case '05': {
 												if($saldo_avisos > 0){
 													$fuenteIngreso = consularFuenteIngresos($row[1], $vigencia);
-													$sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, fuente) VALUES('$row[1]', '$numrecibo','$saldo_avisos','$vigencia', '$fuenteIngreso')";
+													$sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]', '$numrecibo','$saldo_avisos','$vigencia', '05', '$fuenteIngreso', '16', 'CSF', '1')";
 													mysqli_query($linkbd_v7, $sqlt);
 												}
 											}break;
 											case '06': {
 												if($saldo_bomberil > 0){
 													$fuenteIngreso = consularFuenteIngresos($row[1], $vigencia);
-													$sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, fuente) VALUES('$row[1]', '$numrecibo','$saldo_bomberil','$vigencia', '$fuenteIngreso')";
+													$sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]', '$numrecibo','$saldo_bomberil','$vigencia', '06', '$fuenteIngreso', '16', 'CSF', '1')";
 													mysqli_query($linkbd_v7, $sqlt);
 												}
 											}break;
 											case 'P04': {
 												if($saldo_interesesbom > 0){
 													$fuenteIngreso = consularFuenteIngresos($row[1], $vigencia);
-													$sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, fuente) VALUES('$row[1]', '$numrecibo','$saldo_interesesbom','$vigencia', '$fuenteIngreso')";
+													$sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]', '$numrecibo','$saldo_interesesbom','$vigencia', 'P04', '$fuenteIngreso', '16', 'CSF', '1')";
 													mysqli_query($linkbd_v7, $sqlt);
 												}
 											}break;
 											case 'P16': {
 												if($saldo_interesesind > 0){
 													$fuenteIngreso = consularFuenteIngresos($row[1], $vigencia);
-													$sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, fuente) VALUES('$row[1]', '$numrecibo','$saldo_interesesind','$vigencia', '$fuenteIngreso')";
+													$sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]', '$numrecibo','$saldo_interesesind','$vigencia', 'P16', '$fuenteIngreso', '16', 'CSF', '1')";
 													mysqli_query($linkbd_v7, $sqlt);
 												}
 											}break;
 											case 'P17': {
 												if($saldo_interesesavi > 0){
 													$fuenteIngreso = consularFuenteIngresos($row[1], $vigencia);
-													$sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, fuente) VALUES('$row[1]', '$numrecibo','$saldo_interesesavi','$vigencia', '$fuenteIngreso')";
+													$sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]', '$numrecibo','$saldo_interesesavi','$vigencia', 'P17', '$fuenteIngreso', '16', 'CSF', '1')";
 													mysqli_query($linkbd_v7, $sqlt);
 												}
 											}break;
