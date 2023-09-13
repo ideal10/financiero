@@ -399,10 +399,10 @@
 												$saldo_interesesavi = (float)$saldo_interesesavi + (float)$saldo_avisos;
 												$saldo_avisos = 0;
 												if($saldo_interesesavi < 0){
-													$saldo_bomberil = (float)$saldo_interesesav + (float)$saldo_interesesavi;
+													$saldo_bomberil = (float)$saldo_bomberil + (float)$saldo_interesesavi;
 													$saldo_interesesavi = 0;
 													if($saldo_bomberil < 0){
-														$saldo_interesesbom = (float)$saldo_bomberil + (float)$saldo_bomberil;
+														$saldo_interesesbom = (float)$saldo_interesesbom + (float)$saldo_bomberil;
 														$saldo_bomberil = 0;
 													}
 												}
@@ -414,28 +414,28 @@
 											$saldo_interesesavi = (float)$saldo_interesesavi + (float)$saldo_avisos;
 											$saldo_avisos = 0;
 											if($saldo_interesesavi < 0){
-												$saldo_bomberil = (float)$saldo_interesesav + (float)$saldo_interesesavi;
+												$saldo_bomberil = (float)$saldo_bomberil + (float)$saldo_interesesavi;
 												$saldo_interesesavi = 0;
 												if($saldo_bomberil < 0){
-													$saldo_interesesbom = (float)$saldo_bomberil + (float)$saldo_bomberil;
+													$saldo_interesesbom = (float)$saldo_interesesbom + (float)$saldo_bomberil;
 													$saldo_bomberil = 0;
 												}
 											}
 										}
 									}else if($saldo_interesesavi > 0){
-										$saldo_interesesavi = (float)$saldo_interesesavi + (float)$saldoadescontar;
+										$saldo_interesesavi = (float)$saldo_interesesavi - (float)$saldoadescontar;
 										if($saldo_interesesavi < 0){
-											$saldo_bomberil = (float)$saldo_interesesav + (float)$saldo_interesesavi;
+											$saldo_bomberil = (float)$saldo_bomberil + (float)$saldo_interesesavi;
 											$saldo_interesesavi = 0;
 											if($saldo_bomberil < 0){
-												$saldo_interesesbom = (float)$saldo_bomberil + (float)$saldo_bomberil;
+												$saldo_interesesbom = (float)$saldo_interesesbom + (float)$saldo_bomberil;
 												$saldo_bomberil = 0;
 											}
 										}
 									}else if($saldo_bomberil > 0){
-										$saldo_bomberil = (float)$saldo_interesesav + (float)$saldoadescontar;
+										$saldo_bomberil = (float)$saldo_bomberil - (float)$saldoadescontar;
 										if($saldo_bomberil < 0){
-											$saldo_interesesbom = (float)$saldo_bomberil + (float)$saldo_bomberil;
+											$saldo_interesesbom = (float)$saldo_interesesbom + (float)$saldo_bomberil;
 											$saldo_bomberil = 0;
 										}
 									}
