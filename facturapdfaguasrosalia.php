@@ -185,7 +185,7 @@
 				$zyx++;
 			}
 
-			$sqlotrostipo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='3' AND id_tipo_cobro = '9'";
+			$sqlotrostipo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='1' AND id_tipo_cobro = '19'";
 			$resotrostipo = mysqli_query($linkbd,$sqlotrostipo);
 			$rowotrostipo = mysqli_fetch_row($resotrostipo);
 			
