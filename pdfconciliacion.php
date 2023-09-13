@@ -43,7 +43,7 @@
 			$this->SetY(19);
 			$this->SetX(60);
 			$this->Cell(149,14,"CONCILIACION BANCARIA",0,0,'C');
-			$this->SetFont('helvetica','B',7);
+			$this->SetFont('helvetica','',8);
 			$this->SetY(29);
 			$this->Cell(50);
 			/* $this->MultiCell(149,15,'Cuenta: '.$_POST['cuenta'].' - '.$_POST['nbanco'].' '.$_POST['cb'],0,'C',false,1,'','',true,4,false,true,19,'T',false); */
