@@ -313,7 +313,7 @@
 									$industria = $row[1];
 									$avisos = $row[2];
 									$bomberil = $row[3];
-									$retenciones = (float)$row[4] + (float)$row[18];
+									$retenciones = (float)$row[4] + (float)$row[19];
 									$sanciones = $row[5];	
 									$saldoafavor = $row[20];
 									$intereses = $row[25];
