@@ -40,16 +40,17 @@
 			$this->SetX(60);
 			$this->SetFont('helvetica','B',11);
 			$this->Cell(149,10,"$nit",0,0,'C');
-			$this->SetY(22);
+			$this->SetY(19);
 			$this->SetX(60);
 			$this->Cell(149,14,"CONCILIACION BANCARIA",0,0,'C');
-			$this->SetFont('helvetica','B',10);
-			$this->SetY(31);
+			$this->SetFont('helvetica','B',7);
+			$this->SetY(29);
 			$this->Cell(50);
-			$this->Cell(149,5,'Cuenta: '.$_POST['cuenta'].' - '.$_POST['nbanco'].' '.$_POST['cb'],0,0,'C');
-			$this->SetY(35);
-			$this->Cell(50);
+			/* $this->MultiCell(149,15,'Cuenta: '.$_POST['cuenta'].' - '.$_POST['nbanco'].' '.$_POST['cb'],0,'C',false,1,'','',true,4,false,true,19,'T',false); */
 			$this->Cell(149,5,'Desde: '.$_POST['fecha'].' Hasta:'.$_POST['fecha2'],0,0,'C');
+			$this->SetY(32);
+			$this->Cell(50);
+			$this->Cell(149,5,'Cuenta: '.$_POST['cuenta'].' - '.strtolower($_POST['nbanco']),0,0,'C');
 			$this->SetFillColor(245,245,245);
 			$this->SetY(45);
 	
