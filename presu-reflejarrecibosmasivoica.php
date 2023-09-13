@@ -328,7 +328,7 @@
 									$descuenavisos = $row[23];
 									$descuenbomberil = $row[24];
 									$validadescuentos = (float)$descuenindus + (float)$descuenavisos + (float)$descuenbomberil;
-									$saldoadescontar = $retenciones + $antivigact;
+									$saldoadescontar = $retenciones + $antivigact + $saldoafavor;
 									if( $descuentotal == $validadescuentos){
 										$saldo_industria = (float)$industria - (float)$descuenindus;
 										if($saldo_industria < 0){
