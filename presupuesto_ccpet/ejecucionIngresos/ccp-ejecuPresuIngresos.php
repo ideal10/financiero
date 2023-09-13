@@ -284,7 +284,7 @@
                     $spAntiguo = $rowSPAntiguo[0];
                 }
 
-                $queryspCumaribo = "SELECT COALESCE(SUM(TB2.valor),2) from tesosinreciboscajasp TB1,pptosinrecibocajaspppto TB2 WHERE TB1.id_recibos=TB2.idrecibo AND TB1.estado='S' AND (TB2.vigencia = '$vigenciaIni' OR TB2.vigencia = '$vigenciaFin') AND TB1.vigencia=TB2.vigencia AND TB2.cuenta LIKE '$rowCuentasIngresos[0]%' AND TB1.fecha between '$fechaIni' AND '$fechaFin' AND TB2.seccion_presupuestal LIKE '$secPresu' AND TB2.medio_pago LIKE '$medioPago' AND TB2.vigencia_gasto LIKE '$vigGasto'";
+                $queryspCumaribo = "SELECT COALESCE(SUM(TB2.valor),0) from tesosinreciboscajasp TB1,pptosinrecibocajaspppto TB2 WHERE TB1.id_recibos=TB2.idrecibo AND TB1.estado='S' AND (TB2.vigencia = '$vigenciaIni' OR TB2.vigencia = '$vigenciaFin') AND TB1.vigencia=TB2.vigencia AND TB2.cuenta LIKE '$rowCuentasIngresos[0]%' AND TB1.fecha between '$fechaIni' AND '$fechaFin' AND TB2.seccion_presupuestal LIKE '$secPresu' AND TB2.medio_pago LIKE '$medioPago' AND TB2.vigencia_gasto LIKE '$vigGasto'";
                 $rowspCumaribo = mysqli_fetch_row(mysqli_query($linkbd, $queryspCumaribo));
                 
                 $recaudosConsulta = $rowReciboCajaPpto[0] + $rowSinReciboCajaPpto[0] + $rowPptoNotasBanPpto[0] + $rowRecaudoTransferencia[0] + $rowRetencionEgresos[0] + $rowRetencionOrdenPago[0] + $sp + $spAntiguo + $superavit + $rowspCumaribo[0];
