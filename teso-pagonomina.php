@@ -490,36 +490,51 @@
 											}break;
 											//***+ Tipo DS: Pago Descuentos Empleado ****
 											case 'DS':{
-												$valorp = $_POST['devalores'][$y];
-												$sqlr = "SELECT id_retencion FROM humretenempleados WHERE id='".$_POST['idedescuento'][$y]."'";
-												$respr = mysqli_query($linkbd,$sqlr);
-												$rret = mysqli_fetch_row($respr);
-												$sq = "SELECT fechainicial FROM humvariablesretenciones_det WHERE codigo = '$rret[0]' AND fechainicial < '$fechaf' AND cuenta != '' order by fechainicial asc";
-												$re = mysqli_query($linkbd,$sq);
-												while($ro = mysqli_fetch_assoc($re)){
-													$_POST['fechacausa']= $ro["fechainicial"];
-												}
-												$sqlr="SELECT distinct * FROM humvariablesretenciones AS T1, humvariablesretenciones_det AS T2 WHERE T1.codigo ='$rret[0]' AND T1.codigo = T2.codigo  AND T2.fechainicial = '".$_POST['fechacausa']."'";
-												$respr = mysqli_query($linkbd,$sqlr);
-												while ($rowr = mysqli_fetch_row($respr)){
-													$ctacont = $rowr[8];
-													$ncppto = buscacuentapres($_POST['derecursos'][$y],2);
-													if('S' == $rowr[10]){
-														$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto,detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('17 $ideg', '$rowr[8]', '".$_POST['tercero']."', '".$_POST['deccs'][$y]."', 'Pago $ncppto', '', '".$_POST['devalores'][$y]."', '0', '1', '".$_POST['vigencia']."')";
-														mysqli_query($linkbd,$sqlr);
-													}
-													if('S' == $rowr[9]){
-														if($_POST['modopago'] == 'CSF'){
-															$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('17 $ideg', '".$_POST['banco']."', '".$_POST['tercero']."' ,'".$_POST['deccs'][$y]."', 'Pago Banco $ncppto', '".$_POST['cheque']." ".$_POST['ntransfe']."', 0, '".$_POST['devalores'][$y]."', '1', '".$_POST['vigencia']."')";
-															mysqli_query($linkbd,$sqlr);
-														}else{
-															$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('17 $ideg', '".$_POST['cb']."', '".$_POST['tercero']."' ,'".$_POST['deccs'][$y]."', 'Pago Sin SF', '".$_POST['cheque']." ".$_POST['ntransfe']."', 0, '".$_POST['devalores'][$y]."', '1', '".$_POST['vigencia']."')";
-															mysqli_query($linkbd,$sqlr);
+												$vnom = $_POST['devalores'][$y];
+												if($vnom>0)
+												{
+													$sqlr="SELECT descripcion, id_retencion, modo_pago, tipopago FROM humretenempleados WHERE id = '".$_POST['idedescuento'][$y]."'";
+													$respr = mysqli_query($linkbd,$sqlr);
+													$rret = mysqli_fetch_row($respr);
+													if($rret[2] == 'CSF'){
+														$sqlrcu = "SELECT DISTINCT T1.nombre, T1.beneficiario, T2.cuenta FROM humvariablesretenciones T1, humvariablesretenciones_det T2 WHERE T1.codigo = '$rret[1]' AND T1.codigo = T2.codigo AND T2.credito = 'S' AND fechainicial = (SELECT MAX(T3.fechainicial) FROM humvariablesretenciones_det T3 WHERE T3.codigo = T2.codigo AND T3.credito = 'S' AND T3.fechainicial <= '$fechaf')";
+														$respcu = mysqli_query($linkbd,$sqlrcu);
+														while ($rowcu = mysqli_fetch_row($respcu)){
+															$ctaconcepto = $rowcu[2];
+															$docbenefi = $rowcu[1];
+															$nomdescu = strtolower($rowcu[0]);
 														}
+														$ctabanco = $_POST['banco'];
+														$desdecuento = "Pago Banco $rowdes[0] $nomdescu";
+														$deschequetransfe = $_POST['cheque']." ".$_POST['ntransfe'];
+													}else{
+														$sqlrcu = "SELECT nombre, cuentacontable FROM tesomediodepagossf WHERE id = '$rret[1]'";
+														$respcu = mysqli_query($linkbd,$sqlrcu);
+														$rowcu = mysqli_fetch_row($respcu);
+														$ctabanco = $rowcu[1];
+														$nomdescu = strtolower($rowcu[0]);
+														//$ctabanco = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y],$_POST['deccs'][$y],$_POST['fechafi'],'');
+														$sqlrcu = "SELECT DISTINCT T1.nombre,T1.beneficiario,T2.cuenta FROM humvariablesretenciones T1, humvariablesretenciones_det T2 WHERE T1.codigo = '01' AND T1.codigo = T2.codigo AND T2.credito = 'S' AND fechainicial=(SELECT MAX(T3.fechainicial) FROM humvariablesretenciones_det T3 WHERE T3.codigo=T2.codigo AND T3.credito = 'S' AND T3.fechainicial<='".$_POST['fechafi']."')";
+														$respcu = mysqli_query($linkbd,$sqlrcu);
+														while ($rowcu = mysqli_fetch_row($respcu)){
+															$ctaconcepto = $rowcu[2];
+														}
+														$desdecuento = "Pago Sin SF";
+														$deschequetransfe = '';
 													}
+													$ccosto = $_POST['deccs'][$y];
+													$ncppto = $rret[0];
+													$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctaconcepto','".$_POST['tercero']."','$ccosto','Pago $rowdes[0] $nomdescu','','$vnom','0','1','".$_POST['vigencia']."','0','0')";
+													mysqli_query($linkbd,$sqlr);
+
+													$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, numacti, cantarticulo) VALUES ('17 $ideg', '$ctabanco', '".$_POST['tercero']."', '$ccosto', '$desdecuento', '$deschequetransfe', '0', '$vnom', '1', '".$_POST['vigencia']."','0','0')";
+													mysqli_query($linkbd,$sqlr);
+													
+													$sqlr = "UPDATE humnominaretenemp SET estado = 'P' WHERE id = '".$_POST['idedescuento'][$y]."' AND id_nom = '$_POST[orden]'";
+													$respr = mysqli_query($linkbd,$sqlr);
 												}
-												$sqlr = "UPDATE humnominaretenemp SET estado = 'P' WHERE id = '".$_POST['idedescuento'][$y]."' AND id_nom = '$_POST[orden]'";
-												$respr = mysqli_query($linkbd,$sqlr);
+
+												
 											}break;
 											//***+ Tipo DR: Pago Retenciones Empleado ****
 											case 'RE':{
