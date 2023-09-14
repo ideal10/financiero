@@ -217,7 +217,7 @@
 		  			$_POST['transferencia']=$r[12];
 					$_POST['fecha']=$r[3];
 					$_POST['codingreso'] = $r[15];
-					$_POST['ningreso'] = buscaingreso($r[15]);
+					$_POST['ningreso'] = buscaEntidadAdministradora($r[15]);
 	 			}
 				preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/",$_POST['fecha'],$fecha);
 				$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];
