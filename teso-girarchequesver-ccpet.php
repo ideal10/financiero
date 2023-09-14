@@ -393,7 +393,7 @@
           					<td><input type="text" id="tercero" name="tercero" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST['tercero']?>" style="width:98%" readonly></td>
            					<td colspan="2"><input name="ntercero" type="text" value="<?php echo $_POST['ntercero']?>" style="width:100%" readonly></td>
                             <td class="saludo1">Cuenta:</td>
-                            <td><input name="tercerocta" type="text" value="<?php echo $_POST['tercerocta']?>" style="width:100%" readonly></td>
+                            <td colspan="2"><input name="tercerocta" type="text" value="<?php echo $_POST['tercerocta']?>" style="width:100%" readonly></td>
                      	</tr>
 						<tr>
                         	<td class="saludo1">Concepto:</td>
