@@ -147,6 +147,7 @@
 										<th class="titulosnew00">Tipo comprobante</th>
                                         <th class="titulosnew00" style="width:20%;">Consecutivo</th>
                                         <th class="titulosnew00" style="width:20%;">Fecha</th>
+                                        <th class="titulosnew00" style="width:20%;">Estado</th>
 										<th class="titulosnew00" style="width:20%;">Valor</th>
                                     </tr>
                                 </thead>
@@ -155,13 +156,15 @@
 										<td style="text-align:center; ">{{ det[1] }}</td>
 										<td style="width:20%; text-align:center; ">{{ det[2] }}</td>
 										<td style="width:20%; text-align:center; ">{{ det[3] }}</td>
-										<td style="width:20%; text-align:center; ">{{ formatonumero(det[4]) }}</td>
+										<td style="width:20%; text-align:center; ">{{ det[4] }}</td>
+										<td style="width:20%; text-align:center; ">{{ formatonumero(det[5]) }}</td>
 
 										<input type='hidden' name='tipo[]' v-model="det[0]">
 										<input type='hidden' name='tipoComprobante[]' v-model="det[1]">
 										<input type='hidden' name='consecutivo[]' v-model="det[2]">
 										<input type='hidden' name='fecha[]' v-model="det[3]">
-										<input type='hidden' name='valor[]' v-model="det[4]">
+										<input type='hidden' name='estado[]' v-model="det[4]">
+										<input type='hidden' name='valor[]' v-model="det[5]">
                                     </tr>
                                 </tbody>
                             </table>

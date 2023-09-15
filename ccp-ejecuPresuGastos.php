@@ -30,6 +30,86 @@
             
         </script>
 		<style>
+			.c9 input[type="checkbox"]:not(:checked),
+            .c9 input[type="checkbox"]:checked {
+                position: absolute !important;
+                left: -9999px !important;
+            }
+            .c9 input[type="checkbox"]:not(:checked) +  #t9,
+            .c9 input[type="checkbox"]:checked +  #t9 {
+                position: relative !important;
+                padding-left: 1.95em !important;
+                cursor: pointer !important;
+            }
+
+            /* checkbox aspect */
+            .c9 input[type="checkbox"]:not(:checked) +  #t9:before,
+            .c9 input[type="checkbox"]:checked +  #t9:before {
+                content: '' !important;
+                position: absolute !important;
+                left: 0 !important; top: -2 !important;
+                width: 1.55em !important; height: 1.55em !important;
+                border: 2px solid #ccc !important;
+                background: #fff !important;
+                border-radius: 4px !important;
+                box-shadow: inset 0 1px 3px rgba(0,0,0,.1) !important;
+            }
+            /* checked mark aspect */
+            .c9 input[type="checkbox"]:not(:checked) +  #t9:after,
+            .c9 input[type="checkbox"]:checked + #t9:after {
+                content: url(imagenes/tilde.png) !important;
+                position: absolute !important;
+                top: .1em; left: .3em !important;
+                font-size: 1.3em !important;
+                line-height: 0.8 !important;
+                color: #09ad7e !important;
+                transition: all .2s !important;
+            }
+            /* checked mark aspect changes */
+            .c9 input[type="checkbox"]:not(:checked) +  #t9:after {
+                opacity: 0 !important;
+                transform: scale(0) !important;
+            }
+            .c9 input[type="checkbox"]:checked +  #t9:after {
+                opacity: 1 !important;
+                transform: scale(1) !important;
+            }
+            /* disabled checkbox */
+            .c9 input[type="checkbox"]:disabled:not(:checked) +  #t9:before,
+            .c9 input[type="checkbox"]:disabled:checked +  #t9:before {
+                box-shadow: none !important;
+                border-color: #bbb !important;
+                background-color: #ddd !important;
+            }
+            .c9 input[type="checkbox"]:disabled:checked +  #t9:after {
+                color: #999 !important;
+            }
+            .c9 input[type="checkbox"]:disabled +  #t9 {
+                color: #aaa !important;
+            }
+            /* accessibility */
+            .c9 input[type="checkbox"]:checked:focus + #t9:before,
+            .c9 input[type="checkbox"]:not(:checked):focus + #t9:before {
+                border: 2px dotted blue !important;
+            }
+
+            /* hover style just for information */
+            .c9 #t9:hover:before {
+                border: 2px solid #4778d9 !important;
+            }
+            #t9{
+                background-color: white !important;
+            }
+
+			.checkout-estilos{
+				display: flex;
+				flex-direction: row;
+				gap: 10px;
+				font-family: 'Times New Roman', Times, serif;
+				font-weight: 600px;
+				font-size: 14px;
+			}
+
 			input[type=number]::-webkit-inner-spin-button,
 			input[type=number]::-webkit-outer-spin-button { 
 				-webkit-appearance: none; 
@@ -121,7 +201,7 @@
 								<img src="imagenes/guardad.png" title="Guardar" v-on:click="" class="mgbt1">
 								<img src="imagenes/buscad.png" v-on:click="location.href=''" class="mgbt1" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-								<img src="imagenes/iratras.png" v-on:click="location.href='ccp-ejecucionpresupuestal.php'" alt="Retroceder" class="mgbt">
+								<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='ccp-ejecucionpresupuestal.php'" class="mgbt">
 								<img src="imagenes/excel.png" v-on:click="excel" title="Excel" class="mgbt">
 							</td>
 						</tr>
@@ -132,7 +212,7 @@
                     <div>
                         <table class="inicio">
                             <tr>
-                                <td class="titulos" colspan="12">.: Ejecución presupuestal de gastos - funcionamiento</td>
+                                <td class="titulos" colspan="12">.: Ejecución presupuestal de gastos - Funcionamiento - Servicio de la deuda - CPC</td>
                             	<td class="cerrar" style="width:4%" onClick="location.href='ccp-principal.php'">Cerrar</td>
                             </tr>
 
@@ -209,6 +289,15 @@
                                 <td>
                                     <input type="text" name="fechaFin" value="<?php echo $_POST['fechaFin']?>" onKeyUp="return tabular(event,this)" id="fechaFin" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaFin');" class="colordobleclik" autocomplete="off" onChange="" readonly>
                                 </td>
+								<td colspan="2">
+									<div class="checkout-estilos">
+										<span>Bienes y servicios diferentes de activos: </span>
+										<div class="c9">
+											<input type="checkbox"  id="checkbox" v-model="checked" v-on:change="filtrarRubrosConCpc">
+											<label for="checkbox" id="t9" ></label>
+										</div>
+									</div>
+								</td>
 								<td>
                             		<button type="button" class="botonflechaverde" v-on:click="traeDatosFormulario">Generar</button>
                         		</td>
@@ -309,7 +398,7 @@
 		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
 		<!-- <script src="Librerias/vue/vue.min.js"></script> -->
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script src="presupuesto_ccpet/ejecucionGastos/ccp-ejecuPresuGastos.js?"></script>
+		<script type="module" src="presupuesto_ccpet/ejecucionGastos/ccp-ejecuPresuGastos.js?"></script>
         
 	</body>
 </html>

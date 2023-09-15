@@ -1,3 +1,5 @@
+import { buscaNombreRubros, ordenarArbol } from './../../funciones.js'
+
 var app = new Vue({
     el: '#myapp',
     components: { Multiselect: window.VueMultiselect.default },
@@ -25,11 +27,20 @@ var app = new Vue({
         valueFuentes: [],
         optionsFuentes: [],
         fuentesUsadas: [],
+
+        rubrosInicial: [],
+        cuentasFun: [],
+
+        results: [],
+        resultsBuscar: [],
+
+        accountsMayor: [],
+        accountsAux: [],
+
+        checked: '',
     },
 
     mounted: function(){
-
-        this.datosIniciales();
 
         const vigencia = new Date().getFullYear();
         const mes = new Date().getMonth() + 1; 
@@ -40,6 +51,8 @@ var app = new Vue({
 
         document.getElementById('fechaIni').value = '01'+'/'+'01'+'/'+vigencia;
         document.getElementById('fechaFin').value = diaActual+'/'+mesActual+'/'+vigencia;
+
+        this.datosIniciales();
 
         this.fuentesOpciones();
     },
@@ -97,34 +110,89 @@ var app = new Vue({
         },
 
         datosIniciales: async function() {
+
+            let fechaIn = document.getElementById('fechaIni').value;
+            let partesFecha = fechaIn.split('/');
+            let formDataDet = new FormData();
+            formDataDet.append("vigencia", partesFecha[2])
             
-            await axios.post('presupuesto_ccpet/ejecucionGastos/ccp-ejecuPresuGastos.php?action=datosIniciales')
+            await axios.post('presupuesto_ccpet/ejecucionGastos/ccp-ejecuPresuGastos.php?action=datosIniciales', formDataDet)
             .then((response) => {
                 
-                app.seccionPresupuestal = response.data.secPresupuestal;
-                app.vigenciaGasto = response.data.vigGasto;
+                this.seccionPresupuestal = response.data.secPresupuestal;
+                this.vigenciaGasto = response.data.vigGasto;
+                this.rubrosInicial = response.data.rubrosInicial;
+                this.cuentasFun = response.data.cuentasFun;
             }).catch((error) => {
                 this.error = true;
                 console.log(error)
             }).finally(() => {
                 this.loading = false;
-                
+                this.auxiliarMayor();
+                this.orderAccounts();
             });
+        },
+
+        async orderAccounts(){
+
+            const arrPuro = this.rubrosInicial.map((e) => {
+                return e[0]
+            });
+
+            const dataArrSet = new Set(arrPuro);
+
+            const dataArr = Array.from(dataArrSet);
+
+            const resData = buscaNombreRubros(dataArr, this.accountsAux);
+
+            this.results = ordenarArbol(this.accountsMayor, resData);
+
+            this.resultsBuscar = [...this.results];
+
+        },
+
+        auxiliarMayor(){
+            this.accountsAux = this.cuentasFun.filter(element => element[2] == 'C');
+            this.accountsMayor = this.cuentasFun.filter(element => element[2] == 'A');
+        },
+
+        filtrarRubrosConCpc(){
+            this.cambiaCriteriosBusqueda();
+            this.results = [];
+            if(this.checked){
+                const dataRubrosConCpc = this.resultsBuscar.filter(element => element[0].substring(0, 8) == '2.1.2.02');
+                this.results = dataRubrosConCpc;
+            }else{
+                this.results = this.resultsBuscar;
+            }
         },
 
         traeDatosFormulario: async function() {
             
-            var fechaIni = document.getElementById('fechaIni').value;
-            var fechaFin = document.getElementById('fechaFin').value;
+            let fechaIni = document.getElementById('fechaIni').value;
+            let fechaFin = document.getElementById('fechaFin').value;
 
             if (fechaIni != "" && fechaFin != "") {
                 
                 this.loading = true;
-                
-                await axios.post('presupuesto_ccpet/ejecucionGastos/ccp-ejecuPresuGastos.php?action=datosFormulario&fechaIni='+fechaIni+'&fechaFin='+fechaFin+'&secPresu='+this.secPresu+'&medioPago='+this.medioPago+'&vigGasto='+this.vigGasto)
+
+                let formData1 = new FormData();
+
+                for(let i=0; i <= this.results.length-1; i++){
+                    const val = this.results[i].length-1;
+                    
+                    for(let x = 0; x <= val; x++){
+                        formData1.append("cuentas["+i+"][]", this.results[i][x]);
+                    }
+                }
+
+                this.valueFuentes.forEach((e, i) => {
+                    formData1.append("fuentes["+i+"]", e.fuente);
+                });
+
+                await axios.post('presupuesto_ccpet/ejecucionGastos/ccp-ejecuPresuGastos.php?action=datosFormulario&fechaIni='+fechaIni+'&fechaFin='+fechaFin+'&secPresu='+this.secPresu+'&medioPago='+this.medioPago+'&vigGasto='+this.vigGasto, formData1)
                 .then((response) => {
-                    console.log(response.data);
-                    app.detalles = response.data.detalles;
+                    this.detalles = response.data.detalles;
                 }).catch((error) => {
                     this.error = true;
                     console.log(error)
