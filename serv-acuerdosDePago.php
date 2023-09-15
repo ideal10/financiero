@@ -787,7 +787,7 @@
 							mysqli_query($linkbd,$sqlr);
 						}
 
-						$sqlAcuerdo = "INSERT INTO srvacuerdos_pago (id_cliente, numero_factura, fecha, cuotas_inicial, valor_inicial, estado, tipo_movimiento, valor_abono, valor_acuerdo) VALUES ('$_POST[cliente]', '$_POST[numeroFactura]', '$fechaAcuerdo', '$_POST[cuotas]', '$_POST[valor]', 'S', '202', '$_POST[abono]', '$_POST[valorAcuerdo]')";
+						$sqlAcuerdo = "INSERT INTO srvacuerdos_pago (id_cliente, numero_factura, fecha, cuotas_inicial, valor_inicial, estado, tipo_movimiento, valor_abono, valor_acuerdo, medio_pago, cuenta) VALUES ('$_POST[cliente]', '$_POST[numeroFactura]', '$fechaAcuerdo', '$_POST[cuotas]', '$_POST[valor]', 'S', '202', '$_POST[abono]', '$_POST[valorAcuerdo]', '$_POST[modoRecaudo]', '$cuentaCaja')";
 						if(!mysqli_query($linkbd,$sqlAcuerdo))
 						{
 							echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";

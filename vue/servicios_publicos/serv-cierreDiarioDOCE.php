@@ -62,13 +62,13 @@
             array_push($datosRecaudos, $datos);
         }
 
-        $sqlAcuerdosPago = "SELECT id, valor_abono FROM srvacuerdos_pago WHERE fecha = '$fecha' AND estado != 'N' AND valor_abono > 0";
+        $sqlAcuerdosPago = "SELECT id, valor_abono, medio_pago FROM srvacuerdos_pago WHERE fecha = '$fecha' AND estado != 'N' AND valor_abono > 0";
         $resAcuerdosPago = mysqli_query($linkbd, $sqlAcuerdosPago);
         while ($rowAcuerdosPago = mysqli_fetch_row($resAcuerdosPago)) {
 
             $detalle = "ABONO ACUERDO DE PAGO";
             $tipo = "Acuerdo de pago";
-            $tipo2 = "caja";
+            $tipo2 = $rowAcuerdosPago[2];
             $valor = number_format($rowAcuerdosPago[1], 2, '.', ',');
             $datos = array();
 
