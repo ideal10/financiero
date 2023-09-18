@@ -51,6 +51,16 @@ var app = new Vue({
         activosGuardar: [],
         unidades: [],
         totalActivos: 0,
+
+        //Variables reversion
+        ordenRev: '',
+        fechaRev: '',
+        ordenes: [],
+        ordenesDet: [],
+        origenRev: '',
+        documentoRev: '',
+        valorRev: '',
+        showOrdenes: false,
     },
 
     mounted: function(){
@@ -465,7 +475,6 @@ var app = new Vue({
                                     axios.post(URL + '?action=guardar', formData)
                                     .then((response) => {
                                         
-                                        console.log(response.data);
                                         if(response.data.insertaBien){
                                             Swal.fire({
                                                 position: 'top-end',
@@ -514,19 +523,113 @@ var app = new Vue({
                     })
                 }
             }
-            else if (this.movimiento == 2) {
+            else if (this.movimiento == 3) {
 
-                Swal.fire({
-                    icon: 'info',
-                    title: 'No disponible',
-                    text: 'La reversion no se encuentra disponible en este momento'
-                })   
+                const fechaRev = document.getElementById('fechaReversion').value;
+
+               if (this.ordenesDet != "" && this.ordenRev != "" && fechaRev != "" && this.origenRev != "") {
+ 
+                    Swal.fire({
+                        icon: 'question',
+                        title: 'Esta seguro que quiere reversar?',
+                        showDenyButton: true,
+                        confirmButtonText: 'Reversar!',
+                        denyButtonText: 'Cancelar',
+                        }).then((result) => {
+                        if (result.isConfirmed) {
+        
+                            var formData = new FormData();
+
+                            formData.append("orden", this.ordenRev); 
+                            formData.append("origen", this.origenRev); 
+                            formData.append("documento", this.documentoRev); 
+                            formData.append("valor", this.valorRev); 
+                            formData.append("fechaRev", fechaRev); 
+
+                            axios.post(URL + '?action=guardarRev', formData)
+                            .then((response) => {
+                                
+                                if(response.data.insertaBien){
+                                    Swal.fire({
+                                        position: 'top-end',
+                                        icon: 'success',
+                                        title: 'La reversión se ha guardado con exito',
+                                        showConfirmButton: false,
+                                        timer: 1500
+                                    }).then((response) => {
+                                        app.redireccionar();
+                                    });
+                                }
+                                else{
+                                
+                                    Swal.fire(
+                                        'Error!',
+                                        'No se pudo guardar.',
+                                        'error'
+                                    );
+                                }
+                                
+                            });
+                        } 
+                    })  
+               }
             }
         },
 
         redireccionar: function() {
 
             location.href = "acti-ordenActivacion.php";
-        }
+        },
+
+        desplegarOrdenes: async function() {
+
+            const fechaReversion = document.getElementById('fechaReversion').value;
+
+            if (fechaReversion != "") {
+
+                var formData = new FormData();
+
+                formData.append("fechaReversion", fechaReversion)
+
+                await axios.post(URL + '?action=buscaOrdenes', formData)
+                .then((response) => {
+                    
+                    this.ordenes = response.data.ordenes;
+                });
+
+                this.showOrdenes = true;
+            }
+            else {
+                Swal.fire({
+                    icon: 'info',
+                    title: 'Fecha vacia',
+                    text: 'Debes seleccionar primero una fecha'
+                })   
+            }
+        },
+
+        seleccionarOrden: async function(orden) {
+
+            if (orden != "") {
+
+                var formData = new FormData();
+
+                formData.append("orden", orden[0])
+
+                await axios.post(URL + '?action=buscaOrdenesDet', formData)
+                .then((response) => {
+                    
+                    this.ordenesDet = response.data.ordenesDet;
+                    console.log(response.data);
+                });
+
+                this.ordenRev = orden[0];
+                this.fechaRev = orden[1];
+                this.origenRev = orden[2];
+                this.documentoRev = orden[3];
+                this.valorRev = orden[4];
+                this.showOrdenes = false;
+            }
+        },
     },
 });
