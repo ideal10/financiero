@@ -132,22 +132,22 @@
 	<div class="subpantallac5" style="height:68.5%; width:99.6%; overflow-x:hidden;" id="divdet">
     	<?php
 		 if($_POST['oculto']==2)
-                    {
-						$sqlr="UPDATE tesoprescripciones SET estado='N' WHERE id=$_POST[var1]";
-						mysqli_query($linkbd, $sqlr);
-						$sqlr="UPDATE tesoprescripciones_det SET estado='N' WHERE id=$_POST[var1]";
-						mysqli_query($linkbd, $sqlr);
-                        $sqlr="select * from tesoprescripciones where id=$_POST[var1]";
-                     	$resp = mysqli_query($linkbd, $sqlr);
-                        $row=mysqli_fetch_row($resp);
-                        // //********Comprobante contable en 000000000000
-                        $sqlr="update comprobante_cab set estado='0' where tipo_comp='18' and numerotipo='$row[0]'";
-                        mysqli_query($linkbd, $sqlr);
-                        $sqlr="update comprobante_det set estado='0' where id_comp='18 $row[0]'";
-                     	mysqli_query($linkbd, $sqlr);		
-                        $sqlr="update tesoprediosavaluos set pago='N' where codigocatastral=$row[3]";
-                        mysqli_query($linkbd, $sqlr);
-                    }
+		{
+			$sqlr="UPDATE tesoprescripciones SET estado='N' WHERE id=$_POST[var1]";
+			mysqli_query($linkbd, $sqlr);
+			$sqlr="UPDATE tesoprescripciones_det SET estado='N' WHERE id=$_POST[var1]";
+			mysqli_query($linkbd, $sqlr);
+			$sqlr="select * from tesoprescripciones where id=$_POST[var1]";
+			$resp = mysqli_query($linkbd, $sqlr);
+			$row=mysqli_fetch_row($resp);
+			// //********Comprobante contable en 000000000000
+			$sqlr="update comprobante_cab set estado='0' where tipo_comp='18' and numerotipo='$row[0]'";
+			mysqli_query($linkbd, $sqlr);
+			$sqlr="update comprobante_det set estado='0' where id_comp='18 $row[0]'";
+			mysqli_query($linkbd, $sqlr);		
+			$sqlr="update tesoprediosavaluos set pago='N' where codigocatastral=$row[3]";
+			mysqli_query($linkbd, $sqlr);
+		}
 		$oculto=$_POST['oculto'];
 		$crit1="";
 		if ($_POST['nombre']!=""){$crit1="and tpr.cedulacatastral LIKE '%$_POST[nombre]%'";}
@@ -159,7 +159,7 @@
 		$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 		$cond2="";
 		if ($_POST['numres']!="-1"){ $cond2="LIMIT $_POST[numpos], $_POST[numres]";}
-		$sqlr="select tpr.estado,tp.documento,tpr.id,tpr.fecha,tpr.resolucion,tpr.cedulacatastral,tp.nombrepropietario,tp.tipopredio from tesopredios tp, tesoprescripciones tpr where tpr.cedulacatastral=tp.cedulacatastral and tp.estado='S' $crit1 group by tp.cedulacatastral order by id desc";
+		$sqlr="select tpr.estado,tp.documento,tpr.id,tpr.fecha,tpr.resolucion,tpr.cedulacatastral,tp.nombrepropietario,tp.tipopredio from tesopredios tp, tesoprescripciones tpr where tpr.cedulacatastral=tp.cedulacatastral and tp.estado='S' $crit1 order by id desc";
         $resp = mysqli_query($linkbd, $sqlr);
 		
 		$numcontrol=$_POST['nummul']+1;
