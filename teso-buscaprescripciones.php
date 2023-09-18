@@ -159,7 +159,7 @@
 		$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 		$cond2="";
 		if ($_POST['numres']!="-1"){ $cond2="LIMIT $_POST[numpos], $_POST[numres]";}
-		$sqlr="select tpr.estado,tp.documento,tpr.id,tpr.fecha,tpr.resolucion,tpr.cedulacatastral,tp.nombrepropietario,tp.tipopredio from tesopredios tp, tesoprescripciones tpr where tpr.cedulacatastral=tp.cedulacatastral and tp.estado='S' $crit1 order by id desc";
+		$sqlr="select tpr.estado,tp.documento,tpr.id,tpr.fecha,tpr.resolucion,tpr.cedulacatastral,tp.nombrepropietario,tp.tipopredio from tesopredios tp, tesoprescripciones tpr where tpr.cedulacatastral=tp.cedulacatastral and tp.estado='S' $crit1 group by tpr.id order by id desc";
         $resp = mysqli_query($linkbd, $sqlr);
 		
 		$numcontrol=$_POST['nummul']+1;
