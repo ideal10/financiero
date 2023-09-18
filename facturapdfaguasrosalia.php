@@ -67,7 +67,6 @@
 			$sqlcliente = "SELECT  id_estrato, id_tercero, id_barrio, cod_catastral, estado FROM srvclientes WHERE id = '$idcliente'";
 			$rescliente = mysqli_query($linkbd,$sqlcliente);
 			$rowcliente = mysqli_fetch_row($rescliente);
-			$idestrato = $rowcliente[0];
 			$idbarrio = $rowcliente[2];
 			$codcatastral =  $rowcliente[3];
 			
@@ -95,10 +94,11 @@
 			$rowusosuelo = mysqli_fetch_row($resusosuelo);
 			$usosuelo = $rowusosuelo[0];
 
-			$sqlmedidorid1 = "SELECT id_medidor FROM srvasignacion_servicio WHERE id_clientes = '$idcliente' AND id_servicio = '1'";
+			$sqlmedidorid1 = "SELECT id_medidor, id_estrato FROM srvasignacion_servicio WHERE id_clientes = '$idcliente' AND id_servicio = '1'";
 			$resmedidorid1 = mysqli_query($linkbd,$sqlmedidorid1);
 			$rowmedidorid1 = mysqli_fetch_row($resmedidorid1);
 			$idmedidor1 = $rowmedidorid1[0];
+			$idestrato = $rowmedidorid1[1];
 
 			$sqlmedidor1 = "SELECT serial, diametro, marca, fecha_activacion FROM srvmedidores WHERE id = ";
 			$resmedidor1 = mysqli_query($linkbd,$sqlmedidor1);
