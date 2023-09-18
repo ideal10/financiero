@@ -503,24 +503,34 @@
                             </tr>
                             
                             <tr>
+                                <td class="textonew01" style="width:3.5cm;">.: Fecha reversión:</td>
+                                <td>
+                                    <input type="text" name="fechaReversion"  value="<?php echo $_POST['fechaReversion']?>" onKeyUp="return tabular(event,this)" id="fechaReversion" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaReversion');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
+                                </td>
+
                                 <td class="textonew01" style="width:3.5cm;">.: Orden de activación:</td>
                                 <td>
-                                    <input type="text">
+                                    <input type="text" v-model="ordenRev" @dblclick="desplegarOrdenes" class="colordobleclik" readonly>
                                 </td>
 
                                 <td class="textonew01" style="width:3.5cm;">.: Fecha:</td>
                                 <td>
-                                    <input type="text" name="fechaReversion"  value="<?php echo $_POST['fechaReversion']?>" onKeyUp="return tabular(event,this)" id="fechaReversion" title="DD/MM/YYYY"    onDblClick="displayCalendarFor('fechaReversion');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
+                                    <input type="text" v-model="fechaRev" style="text-align: center;" readonly>
                                 </td>
 
-                                <td class="textonew01" style="width:3.5cm;">.: Descripción: </td>
+                                <td class="textonew01" style="width:3.5cm;">.: Origen: </td>
                                 <td>
-                                    <input type="text">
+                                    <input type="text" v-model="origenRev" style="text-align: center;" readonly>
+                                </td>
+
+                                <td class="textonew01" style="width:3.5cm;">.: Documento: </td>
+                                <td>
+                                    <input type="text" v-model="documentoRev" style="text-align: center;" readonly>
                                 </td>
 
                                 <td class="textonew01" style="width:3.5cm;">.: Valor: </td>
                                 <td>
-                                    <input type="text">
+                                    <input type="text" v-model="formatonumero(valorRev)" style="text-align: center;" readonly>
                                 </td>
                             </tr>
                         </table>
@@ -529,29 +539,65 @@
                             <table class=''>        
                                 <thead>
                                     <tr>
-                                        <th class="titulosnew00" style="width:6%;">Placa</th>
+                                        <th class="titulosnew00">Placa</th>
                                         <th class="titulosnew00">Nombre</th>
-                                        <th class="titulosnew00" style="width:6%;">Clase</th>
-                                        <th class="titulosnew00" style="width:6%;">Grupo</th>
-                                        <th class="titulosnew00" style="width:6%;">Tipo</th>
-                                        <th class="titulosnew00" style="width:6%;">Prototipo</th>
-                                        <th class="titulosnew00" style="width:6%;">Dependencia</th>
-                                        <th class="titulosnew00" style="width:6%;">Ubicación</th>
-                                        <th class="titulosnew00" style="width:6%;">Valor</th>
-                                        <th class="titulosnew00" style="width:6%;">Referencia</th>
-                                        <th class="titulosnew00" style="width:6%;">Modelo</th>
-                                        <th class="titulosnew00" style="width:6%;">Serial</th>
-                                        <th class="titulosnew00" style="width:6%;">Estado</th>
-                                        <th class="titulosnew00" style="width:6%;">Fecha compra</th>
-                                        <th class="titulosnew00" style="width:6%;">Fecha activación</th>
-                                        <th class="titulosnew00" style="width:6%;">Unidad de medida</th>
-                                        <th class="titulosnew00" style="width:6%;">Depreciación en bloque</th>
-                                        <th class="titulosnew00" style="width:6%;">Depreciación individual</th>
-                                        <th class="titulosnew00" style="width:6%;">Saldo</th>
-                                        <th class="titulosnew00" style="width:6%;">Foto</th>
-                                        <th class="titulosnew00" style="width:6%;">Ficha tecnica</th>
+                                        <th class="titulosnew00">Clase</th>
+                                        <th class="titulosnew00">Grupo</th>
+                                        <th class="titulosnew00">Tipo</th>
+                                        <th class="titulosnew00">Prototipo</th>
+                                        <th class="titulosnew00">Dependencia</th>
+                                        <th class="titulosnew00">Ubicación</th>
+                                        <th class="titulosnew00">Centro costo</th>
+                                        <th class="titulosnew00">Disposición</th>
+                                        <th class="titulosnew00">Valor</th>
+                                        <th class="titulosnew00">Referencia</th>
+                                        <th class="titulosnew00">Modelo</th>
+                                        <th class="titulosnew00">Serial</th>
+                                        <th class="titulosnew00">Estado</th>
+                                        <th class="titulosnew00">Fecha compra</th>
+                                        <th class="titulosnew00">Fecha activación</th>
+                                        <th class="titulosnew00">Unidad de medida</th>
+                                        <th class="titulosnew00">Depreciación en bloque</th>
+                                        <th class="titulosnew00">Depreciación individual</th>
+                                        <th class="titulosnew00">Foto</th>
+                                        <th class="titulosnew00">Ficha tecnica</th>
                                     </tr>
                                 </thead>
+
+                                <tbody>
+                                    <tr v-for="(activo,index) in ordenesDet" v-bind:class="(index % 2 ? 'saludo1a' : 'saludo2')" style="font: 100% sans-serif;" >
+                                        <td style="text-align:center;">{{ activo[0] }}</td>
+                                        <td style="text-align:center;">{{ activo[1] }}</td>
+                                        <td style="text-align:center;">{{ activo[2] }}</td>
+                                        <td style="text-align:center;">{{ activo[3] }}</td>
+                                        <td style="text-align:center;">{{ activo[4] }}</td>
+                                        <td style="text-align:center;">{{ activo[5] }}</td>
+                                        <td style="text-align:center;">{{ activo[6] }}</td>
+                                        <td style="text-align:center;">{{ activo[7] }}</td>
+                                        <td style="text-align:center;">{{ activo[8] }}</td>
+                                        <td style="text-align:center;">{{ activo[9] }}</td>
+                                        <td style="text-align:center;">{{ formatonumero(activo[10]) }}</td>
+                                        <td style="text-align:center;">{{ activo[11] }}</td>
+                                        <td style="text-align:center;">{{ activo[12] }}</td>
+                                        <td style="text-align:center;">{{ activo[13] }}</td>
+                                        <td style="text-align:center;">{{ activo[14] }}</td>
+                                        <td style="text-align:center;">{{ activo[15] }}</td>
+                                        <td style="text-align:center;">{{ activo[16] }}</td>
+                                        <td style="text-align:center;">{{ activo[17] }}</td>
+                                        <td style="text-align:center;">{{ activo[18] }}</td>
+                                        <td style="text-align:center;">{{ activo[19] }}</td>
+                                        <td style="text-align:center;">
+                                            <a v-bind:href="activo[20]" target="_blank">
+                                                <img v-bind:src="activo[22]" width="40px" height="40px">
+                                            </a>
+                                        </td>
+                                        <td style="text-align:center;">
+                                            <a v-bind:href="activo[21]" target="_blank">
+                                                <img v-bind:src="activo[23]" width="40px" height="40px">
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </tbody>
                             </table>
                         </div>
                     </div>
@@ -583,6 +629,44 @@
 													<td style="text-align:left;"> {{ document[1] }} </td>
 													<td style="width:10%; text-align:center;"> {{ document[2] }} </td>
                                                     <td style="width:20%; text-align:right;"> {{ formatonumero(document[3]) }} </td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</transition>
+					</div>  
+
+                    <div v-show="showOrdenes">
+						<transition name="modal">
+							<div class="modal-mask">
+								<div class="modal-wrapper">
+									<div class="modal-container">
+										<table class="inicio ancho">
+											<tr>
+												<td class="titulos" colspan="2" >Ordenes disponibles</td>
+												<td class="cerrar" style="width:7%" @click="showOrdenes = false">Cerrar</td>
+											</tr>
+										</table>
+										<table class='tablamv'>
+											<thead>
+												<tr style="text-align:center;">
+													<th class="titulosnew00" style="width: 20%;">Codigo orden</th>
+													<th class="titulosnew00" style="width: 20%;">Fecha</th>
+													<th class="titulosnew00" style="width: 10%;">Origen</th>
+                                                    <th class="titulosnew00" style="width: 10%;">Documento</th>
+                                                    <th class="titulosnew00">Valor</th>
+                                                    <th style="width: 1%;"></th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr v-for="(orden,index) in ordenes" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" v-on:click="seleccionarOrden(orden)">
+													<td style="width:20%; text-align:center;"> {{ orden[0] }} </td>
+													<td style="width:20%; text-align:center;"> {{ orden[1] }} </td>
+                                                    <td style="width:10%; text-align:center;"> {{ orden[2] }} </td>
+													<td style="width:10%; text-align:center;"> {{ orden[3] }} </td>
+                                                    <td style="text-align:center;"> {{ formatonumero(orden[4]) }} </td>
 												</tr>
 											</tbody>
 										</table>
