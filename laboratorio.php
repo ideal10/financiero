@@ -1,8 +1,7 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-	require 'comun.inc';
-	require 'funciones.inc';
+
 	date_default_timezone_set("America/Bogota");
 ?>
 <html lang="es">
@@ -27,11 +26,9 @@
 
 	</head>
 	<body>
-		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-		<span id="todastablas2"></span>
+	
 		<table>
-			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
-			<tr><?php menu_desplegable("hum");?></tr>
+			
 		</table>
 		<form name="form2" method="post" action="">
 			<?php

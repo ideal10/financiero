@@ -279,7 +279,7 @@
 								<?php
 									$sqlr="show databases";
 									$resp = mysqli_query($linkbd,$sqlr);
-									while ($row =mysqli_fetch_row($resp)){
+									while ($row = mysqli_fetch_row($resp)){
 										if("$row[0]"==@$_POST['basesfun']){
 											echo "<option value='$row[0]' SELECTED>$row[0]</option>";
 										}else{

@@ -128,43 +128,70 @@
 				background-size:cover !important;
 				margin: 0 !important;
 			}
-			
 			.damascus-button {
-			font-family: 'Roboto', sans-serif;
-			/* 	background-image: url('imagenes/damascus-pattern2.png'); */
-			background-image: url('imagenes/botoninicio.png');
-			background-repeat: repeat;
-			border: none;
-			color: #f5f5f5;
-			padding: 15.5px 95px;
-			font-size: 25px;
-			text-align: center;
-			text-decoration: none;
-			display: inline-block;
-			box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.3);
-			transition: opacity 0.3s ease;
-			border: 3px solid #555;
-			border-radius: 10px;
-			box-shadow: 0px 0px 4px #888;
-			text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+				font-family:'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+				background-image: url('imagenes/botoninicio.png');
+				background-repeat: no-repeat;
+				background-size:auto;
+				border: none;
+				color: #f5f5f5;
+				width: 100%;
+				height: 100%;
+				padding: 19px 20px;
+				font-size: 22px;
+				text-align: center;
+				text-decoration: none;
+				display: inline-block;
+				box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.3);
+				transition: opacity 0.3s ease;
+				border: 3px solid #555;
+				border-radius: 10px;
+				box-shadow: 0px 0px 4px #888;
+				text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+				font-weight: bold;
+				cursor: pointer;
 			}
-
 			.damascus-button:hover {
 			opacity: 0.5;
 			}
-
-			/* @keyframes damascus-animation {
-			0% {
-				background-position: 0 0;
-			}
-			100% {
-				background-position: 100% 100%;
-			}
-			} */
-
 			.damascus-button {
 			animation: damascus-animation 10s linear infinite;
 			}
+			.damascus-button2 {
+				font-family:'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+				background-image: url('imagenes/botoninicio.png');
+				background-repeat: no-repeat;
+				background-size:auto;
+				border: none;
+				color: #f5f5f5;
+				width: 100%;
+				height: 100%;
+				padding: 6px 20px;
+				font-size: 22px;
+				text-align: center;
+				text-decoration: none;
+				display: inline-block;
+				box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.3);
+				transition: opacity 0.3s ease;
+				border: 3px solid #555;
+				border-radius: 10px;
+				box-shadow: 0px 0px 4px #888;
+				text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+				font-weight: bold;
+				cursor: pointer;
+			}
+			.damascus-button2:hover {
+			opacity: 0.5;
+			}
+			.damascus-button2 {
+			animation: damascus-animation 10s linear infinite;
+			}
+			.contenedor {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh; /* Esto centra la tabla verticalmente en la mitad del viewport */
+}
 		</style>
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="funcioneshf.js"></script>
@@ -235,65 +262,31 @@
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
-		<br><br><br><br>
-		<!-- <table width="200" border="1">
-			<tbody>
-				<tr>
-					<td rowspan="4">
-						
-					</td>
-					<td>&nbsp;</td>
-					<td>&nbsp;</td>
-					<td>&nbsp;</td>
-				</tr>
-				<tr>
-					<td>&nbsp;</td>
-					<td>&nbsp;</td>
-					<td>&nbsp;</td>
-				</tr>
-				<tr>
-					<td>&nbsp;</td>
-					<td>&nbsp;</td>
-					<td>&nbsp;</td>
-				</tr>
-				<tr>
-					<td>&nbsp;</td>
-					<td>&nbsp;</td>
-					<td>&nbsp;</td>
-				</tr>
-				<tr>
-					<td colspan="4">&nbsp;</td>
-				</tr>
-				<tr>
-					<td colspan="4">&nbsp;</td>
-				</tr>
-			</tbody>
-		</table> -->
-		<table class="tablaprin">
-			<tr></tr>
+		
+		<div class="contenedor">
+		<table class="tablaprin" >
 			<tr>
-				<td rowspan="2" margin-top="50px;" style="padding-left: 7px;"><img src="imagenes/FONDO-1.png" style="width:100%; height:280px; opacity: 0.5;border-radius: 10px;"/></td>
-				<td>
-					<table>
+				<td><img src="imagenes/FONDO-1.png" style="width:100%; height:280px; opacity: 0.5;border-radius: 10px;"/></td>
+				<td style="width: 60%;">
+					<table style="width: 100%;">
 						<tr>
-							<td><a href="<?php echo @ $_SESSION['linkmod'][1];?>"  accesskey="1"><img src="imagenes/contabilidad.png" alt="contabilidad" border="0" onMouseOver="src='imagenes/contabilidad2.png'" onMouseOut="src='imagenes/contabilidad.png'" style=" width:100%;"></a></td>
-							<td><a href="<?php echo @ $_SESSION['linkmod'][8];?>" ><img src="imagenes/contratacion.png" alt="contratacion" border="0" onMouseOver="src='imagenes/contratacion2.png'" onMouseOut="src='imagenes/contratacion.png'"></a></td>
-							<td><a href="<?php echo @ $_SESSION['linkmod'][2];?>" ><img src="imagenes/nomina.png" alt="nomina" onMouseOut="src='imagenes/nomina.png'" onMouseOver="src='imagenes/nomina2.png'"></a></td>
+							<td style="width: 33%;"><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][1];?>'">Contabilidad</button></td>
+							<td style="width: 33%;"><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][8];?>'">Contratación</button></td>
+							<td style="width: 33%;"><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][2];?>'">Gestión Humana</button></td>
 						</tr>
 						<tr>
-							<td><a href="<?php echo @$_SESSION['linkmod'][9];?>" ><img src="imagenes/planeacion.png" alt="planeacion" onMouseOut="src='imagenes/planeacion.png'" onMouseOver="src='imagenes/planeacion2.png'"></a></td>
-							<td onClick="tipopresupuesto('visible');"><img src="imagenes/presupuesto.png" alt="presupuesto" onMouseOut="src='imagenes/presupuesto.png'" onMouseOver="src='imagenes/presupuesto2.png'"></a></td>
-							<td><a href="<?php echo @ $_SESSION['linkmod'][7];?>" ><img src="imagenes/meci.png" alt="meci" onMouseOut="src='imagenes/meci.png'" onMouseOver="src='imagenes/meci2.png'"></a></td>
+							<td><button class="damascus-button2" onclick="window.location.href='<?php echo $_SESSION['linkmod'][9];?>'">Planeación Estratégica</button></td>
+							<td><button class="damascus-button" onClick="tipopresupuesto('visible');">Presupuesto</button></td>
+							<td><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][7];?>'">Herramientas MIPG</button></td>
 						</tr>
 						<tr>
-							<td><a href="<?php echo @ $_SESSION['linkmod'][4];?>" accesskey="7"><img src="imagenes/tesoreria.png" alt="tesoreria" onMouseOut="src='imagenes/tesoreria.png'" onMouseOver="src='imagenes/tesoreria2.png'"></a></td>
-							<td><a href="<?php echo @ $_SESSION['linkmod'][6];?>" ><img src="imagenes/activosfijos.png" onMouseOut="src='imagenes/activosfijos.png'" onMouseOver="src='imagenes/activosfijos2.png'"></a></td>
-							<td><a href="<?php echo @ $_SESSION['linkmod'][5];?>" ><img src="imagenes/almacen.png" alt="almacen" onMouseOut="src='imagenes/almacen.png'" onMouseOver="src='imagenes/almacen2.png'"></a></td>
+							<td><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][4];?>'">Tesorería</button></td>
+							<td><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][6];?>'">Control de Activos</button></td>
+							<td><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][5];?>'">Almacén</button></td>
 						</tr>
 						<tr>
-							<td><a href="<?php echo @ $_SESSION['linkmod'][10];?>"><img src="imagenes/serviciospublicos.png"  onMouseOut="src='imagenes/serviciospublicos.png'" onMouseOver="src='imagenes/serviciospublicos2.png'"></a></td>
-							<td><a href="<?php echo @ $_SESSION['linkmod'][0];?>"><img src="imagenes/administracion.png" alt="administracion" onMouseOut="src='imagenes/administracion.png'" onMouseOver="src='imagenes/administracion2.png'"></a></td>
-							<!--<td><a href="index2.php" title="salir"><img src="imagenes/salir.png"  onMouseOut="src='imagenes/salir.png'" onMouseOver="src='imagenes/salir2.png'"></a></td>-->
+							<td><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][10];?>'">Servicios Públicos</button></td>
+							<td><button class="damascus-button" onclick="window.location.href='<?php echo $_SESSION['linkmod'][0];?>'">Administración</button></td>
 							<td><button class="damascus-button" onclick="window.location.href='index2.php'">Salir</button></td>
 						</tr>
 					</table>
@@ -301,9 +294,6 @@
 			</tr>
 			<input type="hidden" name="npresupuesto" id="npresupuesto" value="<?php echo @ $_SESSION['linkmod'][3];?>"/>
 			<input type="hidden" name="npresupuestoccpet" id="npresupuestoccpet" value="<?php echo @ $_SESSION['linkmod'][11];?>"/>
-			
-			<tr>
-			</tr>
 			<tr>
 				<td valign="top" colspan="2">
 				<div  class="inicio" style=" width:99.2%; height:10%;" ><img src="imagenes/Principalideal.png" alt="informacion digital estrategica administrativa en linea" style=" width:55%; height:100%;">
@@ -439,6 +429,7 @@
 				</td>
 			</tr>
 		</table>
+		</div>
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
 				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden; border-radius:5px;"></IFRAME>
