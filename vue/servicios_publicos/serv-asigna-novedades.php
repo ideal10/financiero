@@ -116,18 +116,34 @@ use Illuminate\Support\Arr;
     {
         $corte = $_POST['corte'];
 
-        for ($i=0; $i < count($_POST['clientes']); $i++) { 
+        $listadoClientes = implode(",", $_POST['clientes']);
 
-            $clienteId = $_POST['clientes'][$i];
-            $codigoNovedad = $_POST['codigoNovedad'][$i];
+        $sqlBorraAnteriores = "DELETE FROM srv_asigna_novedades WHERE corte = $corte AND  id_cliente IN ($listadoClientes)";
+        mysqli_query($linkbd, $sqlBorraAnteriores);            
 
-            $sqlVal01 = "DELETE FROM srv_asigna_novedades WHERE id_cliente = $clienteId AND corte = $corte";
-            mysqli_query($linkbd, $sqlVal01);
+        foreach ($_POST['clientes'] as $x => $cliente) {
+    
+            $codigoNovedad = $_POST['codigoNovedad'][$x];
 
-            $sqlNovedades = "INSERT INTO srv_asigna_novedades (corte, id_cliente, codigo_observacion, estado) VALUES ($corte, $clienteId, $codigoNovedad, 'S')"; 
-            mysqli_query($linkbd, $sqlNovedades);
+            $sqlNovedad = "SELECT afecta_facturacion FROM srv_tipo_observacion WHERE codigo_observacion = '$_POST[codigonovedad][$x]'";
+            $rowNovedad = mysqli_fetch_row(mysqli_query($linkbd, $sqlNovedad));
 
-            
+            if ($rowNovedad[0] = "S") {
+
+                $sqlNovedadDet = "SELECT cambia_consumo, lectura_consumo, id_servicio FROM srv_observacion_det WHERE codigo_observacion = '$codigoNovedad' AND estado = 'S'";
+                $resNovedadDet = mysqli_query($linkbd, $sqlNovedadDet);
+                while ($rowNovedadDet = mysqli_fetch_row($resNovedadDet)) {
+
+                    if ($rowNovedadDet[0] = 'S') {
+
+                        $updateConsumo = "UPDATE srvlectura SET consumo = '$rowNovedadDet[1]' WHERE corte = '$corte' AND id_cliente = '$cliente' AND id_servicio = '$rowNovedadDet[2]' ";
+                        mysqli_query($linkbd, $updateConsumo);
+                    }
+                }
+            }
+
+            $sqlNovedades = "INSERT INTO srv_asigna_novedades (corte, id_cliente, codigo_observacion, estado) VALUES ($corte, $cliente, '$codigoNovedad', 'S')"; 
+            mysqli_query($linkbd, $sqlNovedades);    
         }
 
         $out['insertaBien'] = true;

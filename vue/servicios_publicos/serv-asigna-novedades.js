@@ -123,7 +123,7 @@ var app = new Vue({
 
                     axios.post('vue/servicios_publicos/serv-asigna-novedades.php?action=guardar', formData)
                     .then((response) => {
-                        //console.log(response.data);
+                        
                         if(response.data.insertaBien){
                             this.loading =  false;
                             Swal.fire({

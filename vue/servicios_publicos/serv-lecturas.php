@@ -154,26 +154,44 @@
     {
         $usuario = $_SESSION['usuario'];
 
-        $sqlServicio = "SELECT id FROM srvservicios WHERE nombre = 'ACUEDUCTO'";
+        $idAcueducto = 1;
+        $idAlcantarillado = 2;
+
+        $sqlServicio = "SELECT * FROM srvservicios WHERE id = $idAcueducto AND estado = 'S'";
         $rowServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlServicio));
 
-        $idAcueducto = $rowServicio[0];
+        if ($rowServicio[0] != "") {
+            $estadoAcueducto = "S";
+        }
+        else {
+            $estadoAcueducto = 'N';
+        }
 
-        $sqlServicio = "SELECT id FROM srvservicios WHERE nombre = 'ALCANTARILLADO'";
+        $sqlServicio = "SELECT * FROM srvservicios WHERE id = $idAlcantarillado AND estado = 'S'";
         $rowServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlServicio));
-
-        $idAlcantarillado = $rowServicio[0];
     
+        if ($rowServicio[0] != "") {
+            $estadoAlcantarillado = "S";
+        }
+        else {
+            $estadoAlcantarillado = 'N';
+        }
+
         for ($i=0; $i < count($_POST['lecturas']); $i++) { 
             
             $sqlVal01 = "DELETE FROM srvlectura WHERE corte = '$_POST[corte]' AND id_cliente = '".$_POST["clientes"][$i]."'";
             mysqli_query($linkbd, $sqlVal01);
 
-            $sqlLectura = "INSERT INTO srvlectura (corte, id_cliente, id_servicio, lectura_medidor, consumo, observacion, usuario, estado) VALUES ('$_POST[corte]', '".$_POST["clientes"][$i]."', '$idAcueducto', '".$_POST["lecturas"][$i]."', '".$_POST["consumos"][$i]."', '0', '$usuario', 'S')";
-            mysqli_query($linkbd, $sqlLectura);
 
-            $sqlLectura2 = "INSERT INTO srvlectura (corte, id_cliente, id_servicio, lectura_medidor, consumo, observacion, usuario, estado) VALUES ('$_POST[corte]', '".$_POST["clientes"][$i]."', '$idAlcantarillado', '".$_POST["lecturas"][$i]."', '".$_POST["consumos"][$i]."', '0', '$usuario', 'S')";
-            mysqli_query($linkbd, $sqlLectura2);
+            if ($estadoAcueducto == 'S') {
+                $sqlLectura = "INSERT INTO srvlectura (corte, id_cliente, id_servicio, lectura_medidor, consumo, observacion, usuario, estado) VALUES ('$_POST[corte]', '".$_POST["clientes"][$i]."', '$idAcueducto', '".$_POST["lecturas"][$i]."', '".$_POST["consumos"][$i]."', '0', '$usuario', 'S')";
+                mysqli_query($linkbd, $sqlLectura);
+            } 
+
+            if ($estadoAlcantarillado == 'S') {
+                $sqlLectura2 = "INSERT INTO srvlectura (corte, id_cliente, id_servicio, lectura_medidor, consumo, observacion, usuario, estado) VALUES ('$_POST[corte]', '".$_POST["clientes"][$i]."', '$idAlcantarillado', '".$_POST["lecturas"][$i]."', '".$_POST["consumos"][$i]."', '0', '$usuario', 'S')";
+                mysqli_query($linkbd, $sqlLectura2);
+            }
         }
 
         $out['insertaBien'] = true;

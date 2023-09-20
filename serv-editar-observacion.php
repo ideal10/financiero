@@ -445,8 +445,15 @@
 							}							
 							
 							$consumoLectura = $_POST['consumoLectura'][$x];
+
+							if ($consumoLectura > 0) {
+								$cambiaConsumo = 'S';
+							}
+							else {
+								$cambiaConsumo = 'N';
+							}
 							
-							$sqlObservacionDet = "INSERT INTO srv_observacion_det (id, codigo_observacion, id_servicio, cargo_fijo, consumo, lectura_consumo, estado) VALUES ($idDet, '$codigo_observacion', '$id_servicio', '$cargo_fijo', '$consumo', '$consumoLectura', 'S')";
+							$sqlObservacionDet = "INSERT INTO srv_observacion_det (id, codigo_observacion, id_servicio, cargo_fijo, consumo, lectura_consumo, estado, cambia_consumo) VALUES ($idDet, '$codigo_observacion', '$id_servicio', '$cargo_fijo', '$consumo', '$consumoLectura', 'S', '$cambiaConsumo')";
 							mysqli_query($linkbd, $sqlObservacionDet);
 						} 
 					}
