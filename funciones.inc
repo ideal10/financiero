@@ -1030,12 +1030,25 @@
                                         $sqlrfd = "SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
                                         $resfd = mysqli_query($linkbd,$sqlrfd);
                                         $rowfd = mysqli_fetch_row($resfd);
-                                        if($rowfd[24] != "0000-00-00"){$ulfedes01 = $rowfd[24];}
+                                        /* if($rowfd[24] != "0000-00-00"){$ulfedes01 = $rowfd[24];}
                                         elseif($rowfd[22] != "0000-00-00"){$ulfedes01 = $rowfd[22];}
                                         elseif($rowfd[20] != "0000-00-00"){$ulfedes01 = $rowfd[20];}
                                         elseif($rowfd[12] != "0000-00-00"){$ulfedes01 = $rowfd[12];}
                                         elseif($rowfd[10] != "0000-00-00"){$ulfedes01 = $rowfd[10];}
-                                        else {$ulfedes01=$rowfd[8];}
+                                        else {$ulfedes01=$rowfd[8];} */
+
+										if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
+										elseif($rowfd[23]!="0000-00-00"){$ulfedes01=$rowfd[23];}
+										elseif($rowfd[22]!="0000-00-00"){$ulfedes01=$rowfd[22];}
+										elseif($rowfd[21]!="0000-00-00"){$ulfedes01=$rowfd[21];}
+										elseif($rowfd[20]!="0000-00-00"){$ulfedes01=$rowfd[20];}
+										elseif($rowfd[19]!="0000-00-00"){$ulfedes01=$rowfd[19];}
+										elseif($rowfd[12]!="0000-00-00"){$ulfedes01=$rowfd[12];}
+										elseif($rowfd[11]!="0000-00-00"){$ulfedes01=$rowfd[11];}
+										elseif($rowfd[10]!="0000-00-00"){$ulfedes01=$rowfd[10];}
+										elseif($rowfd[9]!="0000-00-00"){$ulfedes01=$rowfd[9];}
+										elseif($rowfd[8]!="0000-00-00"){$ulfedes01=$rowfd[8];}
+										else {$ulfedes01=$rowfd[7];}
                                         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", date('d/m/Y',strtotime($ulfedes01)),$fechafd);
                                         $fechainiciocobro = $fecha[2];
                                         $vigenciacobro = $fecha[3];
@@ -1092,14 +1105,30 @@
 				}
 				
 				if($r3[2] == '24'){
-					if( $_POST['basepredialamb'] == 1){
+					if( $_POST['basepredialamb']==1){
+						$valoringreso[1]=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST['deduccion']/100));
+						if($_POST['cobro_ambiental'] != 'S'){
+							$valoringresos+=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST['deduccion']/100));
+						}
+							
+					}	
+					if( $_POST['basepredialamb']==2){	
+						$baseParaBomberilAmbiental = 0;
+						$baseParaBomberilAmbiental = $predial-$tdescuentos;
+						$valoringreso[1]=round($baseParaBomberilAmbiental*($r3[5]/100),0);
+						if($_POST['cobro_ambiental'] != 'S'){
+							$valoringresos+=round($baseParaBomberilAmbiental*($r3[5]/100),0);
+						}
+					}
+
+					/* if( $_POST['basepredialamb'] == 1){
 						$valoringreso[1] = round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST['deduccion']/100));
 						$valoringresos+= round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST['deduccion']/100));
 					}
 					if( $_POST['basepredialamb'] == 2){
 						$valoringreso[1] = round($predial*($r3[5]/100),0);
 						$valoringresos+= round($predial*($r3[5]/100),0);
-					}
+					} */
 					$totdiastri = 0;
 					//Antes del 2017 se cobran intereses trimestrales
 					$vig = $vigenciacobro - $r[0];
@@ -1114,12 +1143,24 @@
 									$sqlrfd = "SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
 									$resfd = mysqli_query($linkbd,$sqlrfd);
 									$rowfd = mysqli_fetch_row($resfd);
-									if($rowfd[24] != "0000-00-00"){$ulfedes01 = $rowfd[24];}
+									/* if($rowfd[24] != "0000-00-00"){$ulfedes01 = $rowfd[24];}
 									elseif($rowfd[22] != "0000-00-00"){$ulfedes01 = $rowfd[22];}
 									elseif($rowfd[20] != "0000-00-00"){$ulfedes01 = $rowfd[20];}
 									elseif($rowfd[12] != "0000-00-00"){$ulfedes01 = $rowfd[12];}
 									elseif($rowfd[10] != "0000-00-00"){$ulfedes01 = $rowfd[10];}
-									else {$ulfedes01 = $rowfd[8];}
+									else {$ulfedes01 = $rowfd[8];} */
+									if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
+									elseif($rowfd[23]!="0000-00-00"){$ulfedes01=$rowfd[23];}
+									elseif($rowfd[22]!="0000-00-00"){$ulfedes01=$rowfd[22];}
+									elseif($rowfd[21]!="0000-00-00"){$ulfedes01=$rowfd[21];}
+									elseif($rowfd[20]!="0000-00-00"){$ulfedes01=$rowfd[20];}
+									elseif($rowfd[19]!="0000-00-00"){$ulfedes01=$rowfd[19];}
+									elseif($rowfd[12]!="0000-00-00"){$ulfedes01=$rowfd[12];}
+									elseif($rowfd[11]!="0000-00-00"){$ulfedes01=$rowfd[11];}
+									elseif($rowfd[10]!="0000-00-00"){$ulfedes01=$rowfd[10];}
+									elseif($rowfd[9]!="0000-00-00"){$ulfedes01=$rowfd[9];}
+									elseif($rowfd[8]!="0000-00-00"){$ulfedes01=$rowfd[8];}
+									else {$ulfedes01=$rowfd[7];}
 									preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", date('d/m/Y',strtotime($ulfedes01)),$fechafd);
 									$fechainiciocobro = $fecha[2];
 									$vigenciacobro = $fecha[3];
@@ -1129,7 +1170,25 @@
 									$difecha = $fechafin - $fechaini;
 									if($difecha < '0'){$rowinteres[$i-1] = 0;}
 								}
-								$numdias = cal_days_in_month(CAL_GREGORIAN, $i, $vigcal);
+								if($interespredial!='inicioanio')
+								{
+									$sqlrfd="SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
+									$resfd=mysqli_query($linkbd, $sqlrfd);
+									$rowfd=mysqli_fetch_assoc($resfd);
+									if($rowfd['fechafin4']!="0000-00-00"){$ulfedes01=$rowfd['fechafin4'];}
+									elseif($rowfd['fechafin5']!="0000-00-00"){$ulfedes01=$rowfd['fechafin5'];}
+									elseif($rowfd['fechafin6']!="0000-00-00"){$ulfedes01=$rowfd['fechafin6'];}
+									elseif($rowfd['fechafin3']!="0000-00-00"){$ulfedes01=$rowfd['fechafin3'];}
+									elseif($rowfd['fechafin2']!="0000-00-00"){$ulfedes01=$rowfd['fechafin2'];}
+									else {$ulfedes01=$rowfd['fechafin1'];}
+									$mesesIntereses = explode('-',$ulfedes01);
+									if($i <= $mesesIntereses[1])
+									{
+										continue;
+										
+									}
+								}
+								/* $numdias = cal_days_in_month(CAL_GREGORIAN, $i, $vigcal);
 								$totdiastri+= $numdias;
 								if($i == $fechainiciocobro && $vigcal == $fecha[3]){$numdias = $diascobro1;}
 								if($vigcal < '2017'){
@@ -1152,7 +1211,42 @@
 								}else{
 										$totdiastri = $numdias;
 										$intereses[1]+= round(($valoringreso[1]*$totdiastri*($rowinteres[$i-1]/100))/365,0);
+								} */
+
+								$numdias = cal_days_in_month(CAL_GREGORIAN, $i, $vigcal);
+								$totdiastri += $numdias;
+								if($i==$fechainiciocobro && $vigcal==$fecha[3])
+									$numdias=$diascobro1;
+								if($vigcal<'2017'){
+									if($i % 3 == 0){
+										if($_POST['cobro_ambiental'] != 'S'){
+											$intereses[1]+=round(($valoringreso[1]*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
+										}
+										$totdiastri = 0;
+										$x1+=2;
+									}
+								}elseif($vigcal=='2017'){
+									if($i <= 7){
+										if($i % 3 == 0){
+											if($_POST['cobro_ambiental'] != 'S'){
+												$intereses[1]+=round(($valoringreso[1]*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
+											}
+											$totdiastri = 0;
+											$x1+=2;
+										}
+									}else{
+										$totdiastri = $numdias;
+										if($_POST['cobro_ambiental'] != 'S'){
+											$intereses[1]+=round(($valoringreso[1]*$totdiastri*($rowinteres[$i-1]/100))/365,0);
+										}
+									}
+								}else{
+									$totdiastri = $numdias;
+									if($_POST['cobro_ambiental'] != 'S'){
+										$intereses[1]+=round(($valoringreso[1]*$totdiastri*($rowinteres[$i-1]/100))/365,0);
+									}
 								}
+								$inicioCobro2 = 1;
 							}
 							$vigcal+= 1;
 						}
@@ -1226,34 +1320,56 @@
 						$difecha = $fechafin - $fechaini;
 						if($difecha < '0'){$rowinteres[$i-1] = 0;}
 					} */
+
+					if($interespredial!='inicioanio')
+					{
+						$sqlrfd="SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
+						$resfd=mysqli_query($linkbd,$sqlrfd);
+						$rowfd=mysqli_fetch_assoc($resfd);
+						if($rowfd['fechafin4']!="0000-00-00"){$ulfedes01=$rowfd['fechafin4'];}
+						elseif($rowfd['fechafin5']!="0000-00-00"){$ulfedes01=$rowfd['fechafin5'];}
+						elseif($rowfd['fechafin6']!="0000-00-00"){$ulfedes01=$rowfd['fechafin6'];}
+						elseif($rowfd['fechafin3']!="0000-00-00"){$ulfedes01=$rowfd['fechafin3'];}
+						elseif($rowfd['fechafin2']!="0000-00-00"){$ulfedes01=$rowfd['fechafin2'];}
+						else {$ulfedes01=$rowfd['fechafin1'];}
+						$mesesIntereses = explode('-',$ulfedes01);
+						if($i <= $mesesIntereses[1])
+						{
+							continue;
+						}
+					}
 					$numdias = cal_days_in_month(CAL_GREGORIAN, $i, $vigcal);
 					$totdiastri += $numdias;
-					
-					if($i == $fechainiciocobro && $vigcal == $fecha[3]){$numdias = $diascobro1;}
-					
-					if($vigcal < '2017'){
+					if($i==$fechainiciocobro && $vigcal==$fecha[3])
+						$numdias=$diascobro1;
+					if($vigcal<'2017')
+					{
 						if($i % 3 == 0){
-							$ipredial+= round(($predial*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
+							$ipredial+=round(($predial*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
+							//echo "$predial  ---> $totdiastri <br>";
 							$totdiastri = 0;
-							$x1+= 2;
+							$x1+=2;
 						}
-					}elseif($vigcal == '2017'){
-						if($i <= 7){
+					}
+					elseif($vigcal=='2017')
+					{
+						if($i <= 7)
+						{
 							if($i % 3 == 0){
-								$ipredial+= round(($predial*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
+								$iipredial+=round(($predial*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
 								$totdiastri = 0;
-								$x1+= 2;
+								$x1+=2;
 							}
-						}else{
-							$totdiastri = $numdias;
-							$ipredial+= round(($predial*$totdiastri*($rowinteres[$i-1]/100))/365,0);
-
 						}
-					}else{
-						$totdiastri = $numdias;
-						//echo "$predial --> $totdiastri ---> ".$rowinteres[$i-1]." <br>";
-						$ipredial+= round(($predial*$totdiastri*($rowinteres[$i-1]/100))/365,0);
-						//echo "$ipredial ---> $vigcal  ---> $predial -> $totdiastri ->$i ".$rowinteres[$i-1]." <br>";
+						else{
+							$totdiastri = $numdias;
+							$ipredial+=round(($predial*$totdiastri*($rowinteres[$i-1]/100))/365,0);
+							
+						}
+					}
+					else{
+							$totdiastri = $numdias;
+							$ipredial+=round(($predial*$totdiastri*($rowinteres[$i-1]/100))/365,0);
 					}
 				}
 				$vigcal+= 1;
