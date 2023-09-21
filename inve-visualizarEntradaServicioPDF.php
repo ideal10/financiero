@@ -193,7 +193,7 @@ EOD;
 			$pdf->Cell(41,$altura, "$".number_format($row1[3],0,',','.').' ',1,1,'R',1,'',0);
 		}
 	}
-	$pdf->ln(10);
+	$pdf->ln(12);
 	$v = $pdf->gety();
 	if($v >= 251){ 
 		$pdf->AddPage();
@@ -206,7 +206,7 @@ EOD;
 		$rete = "a los ".$dia1." días";
 	}
 	$pdf->Cell(149,5,"Lo anterior se firma $rete del mes de $dmesl1 de $ano1",0,1,'L',0,'',0);
-	$pdf->ln(20);
+	$pdf->ln(22);
 	$pdf->SetX(19);
 	$pdf->SetFont('helvetica','',12);
 	$pdf->Cell(80,5,"QUIEN RECIBE",0,0,'C',0,'',0);
