@@ -1096,6 +1096,7 @@
 															$intereses[1]+=round(($valoringreso[1]*$totdiastri*($rowinteres[$i-1]/100))/365,0);
 														}
 													}
+													$inicioCobro2 = 1;
 												}
 												$vigcal+=1;
 											}
@@ -1174,29 +1175,35 @@
 										}
 										$numdias = cal_days_in_month(CAL_GREGORIAN, $i, $vigcal);
 										$totdiastri += $numdias;
-										if($i==$fechainiciocobro && $vigcal==$fecha[3])
+										if($i==$fechainiciocobro && $vigcal==$fecha[3]){
+											//echo $i." --> ".$fechainiciocobro." --> ".$vigcal." --> ".$fecha[3]."----------------><br>";
 											$numdias=$diascobro1;
+										}
+											
 										if($vigcal<'2017'){
 											if($i % 3 == 0){
-												$iipredial+=round(($predial*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
+												$ipredial+=round(($predial*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
 												$totdiastri = 0;
 												$x1+=2;
 											}
 										}elseif($vigcal=='2017'){
 											if($i <= 7){
 												if($i % 3 == 0){
-													$ipredial+=round(($predial*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
+													$iipredial+=round(($predial*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
+													//echo "$predial  ---> $totdiastri <br>";
 													$totdiastri = 0;
 													$x1+=2;
 												}
 											}else{
 												$totdiastri = $numdias;
 												$ipredial+=round(($predial*$totdiastri*($rowinteres[$i-1]/100))/365,0);
+												
 											}
 										}else{
 												$totdiastri = $numdias;
 												$ipredial+=round(($predial*$totdiastri*($rowinteres[$i-1]/100))/365,0);
-										}
+												//echo " $vigcal  ---> $predial -> $totdiastri ->$i ".$rowinteres[$i-1]." <br>";
+										}$inicioCobro3 = 1;
 									}
 									$vigcal+=1;
 								}
