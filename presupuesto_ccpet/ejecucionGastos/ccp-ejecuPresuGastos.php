@@ -223,8 +223,10 @@
         else {
             $vigGasto = $_GET['vigGasto'];
         }
+
+        $tamCuentas = count($_POST["cuentas"]);
         
-        for($x = 0; $x < count($_POST["cuentas"]); $x++){
+        for($x = 0; $x < $tamCuentas; $x++){
             
             $xy = 0;
             $tamFuentes = count($_POST["fuentes"]);

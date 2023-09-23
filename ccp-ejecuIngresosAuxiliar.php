@@ -57,6 +57,36 @@
             .tamano01 {
                 text-align: center !important;
             }
+
+			.button-parametros {
+				padding: 5px 10px;
+				background-color: #007bff;
+				color: white;
+				border: none;
+				border-radius: 5px;
+				cursor: pointer;
+			}
+			.button-parametros:hover {
+				background-color: #0b7dda;
+			}
+			.button-parametros:active {
+				background-color: #3e8e41;
+			}
+
+			.button-reflejar {
+				padding: 5px 10px;
+				background-color: #04AA6D;
+				color: white;
+				border: none;
+				border-radius: 5px;
+				cursor: pointer;
+			}
+			.button-reflejar:hover {
+				background-color: #46a049;
+			}
+			.button-reflejar:active {
+				background-color: #3e8e41;
+			}
 		</style>
 	</head>
 	<body>
@@ -140,7 +170,7 @@
 								<td class="titulos" colspan="20">.: Detalles informe</td>
 							</tr>
 						</table>
-						<div class='subpantalla' style='height:56vh; width:99.2%; margin-top:0px; '>
+						<div class='subpantalla estilos-scroll' style='height:56vh; margin-top:0px; '>
                             <table>
                                 <thead>
                                     <tr style="text-align:Center;">
@@ -148,6 +178,7 @@
                                         <th class="titulosnew00" style="width:20%;">Consecutivo</th>
                                         <th class="titulosnew00" style="width:20%;">Fecha</th>
 										<th class="titulosnew00" style="width:20%;">Valor</th>
+										<th class="titulosnew00" style="width:10%;">Reflejar</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -156,6 +187,10 @@
 										<td style="width:20%; text-align:center; ">{{ det[2] }}</td>
 										<td style="width:20%; text-align:center; ">{{ det[3] }}</td>
 										<td style="width:20%; text-align:center; ">{{ formatonumero(det[4]) }}</td>
+										
+										<td style="width:10%; text-align:center; ">
+											<button v-show = "(det[0] != 'T' && det[1] != 'Adición' && det[1] != 'Reducción')" type="button" class="button-reflejar" v-on:click="">Reflejar</button>
+										</td>
 
 										<input type='hidden' name='tipo[]' v-model="det[0]">
 										<input type='hidden' name='tipoComprobante[]' v-model="det[1]">

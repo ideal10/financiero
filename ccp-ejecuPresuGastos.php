@@ -268,9 +268,6 @@
 											@input = "cambiaCriteriosBusqueda"
 										></multiselect>
 									</div>
-									<!-- <select style="width:90%" v-model="vigencia" v-on:Change="cambiaCriteriosBusqueda">
-										<option v-for="year in years" :value="year[0]">{{ year[0] }}</option>
-									</select> -->
 								</td>
 
                             </tr>
@@ -304,7 +301,7 @@
                             </tr>
                         </table>
 
-						<div class='subpantalla estilos-scroll' style='height:64vh; width:99.2%; margin-top:0px; resize: vertical;'>
+						<div class='subpantalla estilos-scroll' style='height:64vh; margin-top:0px; resize: vertical;'>
                             <table>
                                 <thead>
                                     <tr>

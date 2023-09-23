@@ -60,7 +60,7 @@
         }
 
 
-        $sqlrAccounts = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE version = $maxVersion";
+        $sqlrAccounts = "SELECT codigo, nombre, tipo, nivel FROM cuentasingresosccpet WHERE version = $maxVersion";
         $respAccounts = mysqli_query($linkbd, $sqlrAccounts);
         while($rowAccounts = mysqli_fetch_row($respAccounts)){
             array_push($accounts, $rowAccounts);

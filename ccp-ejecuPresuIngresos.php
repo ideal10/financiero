@@ -57,6 +57,49 @@
             .tamano01 {
                 text-align: center !important;
             }
+
+			.captura{
+				color: black !important;
+                font-weight: normal;
+                cursor: pointer !important;
+            }
+
+            .captura:hover{
+                background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
+            }
+
+            .colorFila{
+                background-color: #F0FFFD !important;
+            }
+
+            .colorFila1{
+                background-color: #FFF02A !important;
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+                font-size:10px;
+                font-weight:normal;
+                border:#eeeeee 1px solid;
+                padding-left:3px;
+                padding-right:3px;
+                margin-bottom:1px;
+                margin-top:1px;
+                height:23.5px;
+                border-radius: 1px;
+            }
+
+            .colorFila1:hover{
+                background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
+            }
+            
+            .agregado{
+				color: black !important;
+                font-weight: 700 !important;
+            }
+
+			.bienesServicios{
+				font-weight: 600 !important;
+				font-style: oblique;
+				cursor: pointer !important;
+			}
 		</style>
 	</head>
 	<body>
@@ -93,9 +136,11 @@
                             </tr>
 
                             <tr>
-                                <td>Sección presupuestal:</td>
+								<td style="width: 8%;">
+									<label class="labelR" for="">Sec. presupuestal:</label>
+								</td>
                                 <td style="width: 10%;">
-                                    <select v-model="secPresu">
+                                    <select v-model="secPresu" @change="cambiaCriteriosBusqueda">
                                         <option value="">Todas</option>
                                         <option v-for="sec in seccionPresupuestal" v-bind:value="sec[0]">
                                             {{ sec[0] }} - {{ sec[1] }}
@@ -103,18 +148,22 @@
                                     </select>
                                 </td>
 
-                                <td>Medio de pago:</td>
+                                <td style="width: 8%;">
+									<label class="labelR" for="">Medio de pago:</label>
+								</td>
                                 <td style="width: 10%;">
-                                    <select v-model="medioPago" style="width:98%;">
+                                    <select v-model="medioPago" style="width:98%;" @change="cambiaCriteriosBusqueda">
                                         <option value="">Todos</option>
                                         <option value="CSF">CSF</option>
                                         <option value="SSF">SSF</option>
                                     </select>
                                 </td>
 
-                                <td>Vig del gasto:</td>
+                                <td style="width: 15%;">
+									<label class="labelR" for="">Vig del gasto:</label>
+								</td>
                                 <td style="width: 10%;">
-                                    <select v-model="vigGasto">
+                                    <select v-model="vigGasto" @change="cambiaCriteriosBusqueda">
                                         <option value="">Todas</option>
                                         <option v-for="vg in vigenciaGasto" v-bind:value="vg[0]">
                                             {{ vg[0 ]}} - {{ vg[1] }}
@@ -122,35 +171,58 @@
                                     </select>
                                 </td>
 
-								<td>Cuenta inicial: </td>
-								<td style="width:10%;">
-									<input type="text" v-model="cuentaIni" v-on:dblclick="despliegaModalCuenta('1')" class="colordobleclik" readonly>
+								<td class="textoNewR" style = "width: 8%;">
+									<label class="labelR" for="">Fuente:</label>
 								</td>
-
-								<td>Cuenta final: </td>
-								<td style="width:10%;">
-									<input type="text" v-model="cuentaFin" v-on:dblclick="despliegaModalCuenta('2')" class="colordobleclik">
+								<td>
+									<div>
+										<multiselect
+											v-model="valueFuentes"
+											placeholder="Seleccione una o varias fuentes"
+											label="fuente" track-by="fuente"
+											:custom-label="fuenteConNombre"
+											:options="optionsFuentes"
+											:multiple="true"
+											:taggable="false"
+											@input = "cambiaCriteriosBusqueda"
+										></multiselect>
+									</div>
 								</td>
                             </tr>
 
                             <tr>
-                                <td style="width:3cm;">Fecha Inicial:</td>
-                                <td style="width:10%;">
+                                <td>
+									<label class="labelR" for="">Fecha Inicial:</label>
+								</td>
+                                <td>
                                     <input type="text" name="fechaIni"  value="<?php echo $_POST['fechaIni']?>" onKeyUp="return tabular(event,this)" id="fechaIni" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaIni');" class="colordobleclik" autocomplete="off" onChange="" readonly>
                                 </td>
 
-                                <td style="width:3cm;">Fecha Final:</td>
+                                <td>
+									<label class="labelR" for="">Fecha Final:</label>
+								</td>
                                 <td style="width:10%;">
                                     <input type="text" name="fechaFin" value="<?php echo $_POST['fechaFin']?>" onKeyUp="return tabular(event,this)" id="fechaFin" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaFin');" class="colordobleclik" autocomplete="off" onChange="" readonly>
                                 </td>
+								<td class="textoNewR" >
+                                	<label class="labelR">Clasificador de ingresos:</label>
+								</td>
+								<td>
+									<select style = "width: 90%;" v-model="selectClasificador" v-on:change="cuentasDelClasificador">
+										<option value="-1">Ninguno...</option>
+										<option v-for="clasificador in clasificadores" v-bind:value="clasificador[0]">
+											{{ clasificador[1] }}
+										</option>
+									</select>
+								</td>
 								<td>
                             		<button type="button" class="botonflechaverde" v-on:click="traeDatosFormulario">Generar</button>
                         		</td>
                             </tr>
                         </table>
 
-						<div class='subpantalla' style='height:60vh; width:99.2%; margin-top:0px; overflow:hidden; resize: vertical;'>
-                            <table class='tablamv'>
+						<div class='subpantalla estilos-scroll' style='height:64vh; margin-top:0px; resize: vertical;'>
+                            <table>
                                 <thead>
                                     <tr style="text-align:Center;">
 										<th class="titulosnew00" style="width:3%;">Vig. gasto</th>
@@ -161,6 +233,7 @@
 										<th class="titulosnew00" style="width:8%;">Nombre Fuente</th>
 										<th class="titulosnew00" style="width:3%;">Medio Pago</th>
 										<th class="titulosnew00" style="width:3%;">CPC</th>
+										<th class="titulosnew00" style="width:6%;">Nombre CPC</th>
                                         <th class="titulosnew00" style="width:6%;">Presupuesto Inicial</th>
                                         <th class="titulosnew00" style="width:6%;">Adición</th>
                                         <th class="titulosnew00" style="width:6%;">Reducción</th>
@@ -173,91 +246,51 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(det,index) in detalles" v-bind:class="det[0] === 'A' ? 'saludo2a' : 'saludo1a'" v-on:dblclick="auxiliarDetalle(det)">
-										<td style="width:3%; text-align:center; ">{{ det[1] }}</td>
-										<td style="width:3%; text-align:center;">{{ det[2] }}</td>
-										<td style="width:5%; text-align:left;">{{ det[3] }}</td>
-										<td style="text-align:left;">{{ det[4] }}</td>
+                                    <tr v-for="(det,index) in arbolIngresos" :style="esBienesServicios(det[0]) == true ? myStyle : ''" v-bind:class="[det[8] != '' ? 'bienesServicios' : (det[2] === 'C' ? 'captura' : 'agregado'), (index % 2 ? 'contenidonew00' : 'contenidonew01')]" v-on:dblclick="auxiliarDetalle(det)">
+										<td style="width:3%; text-align:center; ">{{ det[3] }}</td>
+										<td style="width:3%; text-align:center;">{{ det[4] }}</td>
+										<td style="width:5%; text-align:left;">{{ det[0] }}</td>
+										<td style="text-align:left;">{{ det[1] }}</td>
 										<td style="width:5%; text-align:left;">{{ det[5] }}</td>
-										<td style="width:8%; text-align:left;">{{ det[17] }}</td>
-										<td style="width:3%; text-align:left;">{{ det[6] }}</td>
+										<td style="width:8%; text-align:left;">{{ det[6] }}</td>
 										<td style="width:3%; text-align:left;">{{ det[7] }}</td>
-										<td style="width:6%; text-align:right;">{{ formatonumero(det[8]) }}</td>
-										<td style="width:6%; text-align:right;">{{ formatonumero(det[9]) }}</td>
+										<td style="width:3%; text-align:left;">{{ det[8] }}</td>
+										<td style="width:6%; text-align:left;">{{ det[9] }}</td>
 										<td style="width:6%; text-align:right;">{{ formatonumero(det[10]) }}</td>
 										<td style="width:6%; text-align:right;">{{ formatonumero(det[11]) }}</td>
 										<td style="width:6%; text-align:right;">{{ formatonumero(det[12]) }}</td>
 										<td style="width:6%; text-align:right;">{{ formatonumero(det[13]) }}</td>
 										<td style="width:6%; text-align:right;">{{ formatonumero(det[14]) }}</td>
 										<td style="width:6%; text-align:right;">{{ formatonumero(det[15]) }}</td>
-										<td style="width:6%; text-align:right;">{{ det[16] }}</td>
+										<td style="width:6%; text-align:right;">{{ formatonumero(det[16]) }}</td>
+										<td style="width:6%; text-align:right;">{{ formatonumero(det[17]) }}</td>
+										<td style="width:6%; text-align:center;">{{ det[18] }} %</td>
 
-										<input type='hidden' name='tipo[]' v-model="det[0]">
-										<input type='hidden' name='vigGasto[]' v-model="det[1]">
-										<input type='hidden' name='secPresupuestal[]' v-model="det[2]">
-										<input type='hidden' name='codigoCuenta[]' v-model="det[3]">
-										<input type='hidden' name='nombreCuenta[]' v-model="det[4]">
+										<input type='hidden' name='tipo[]' v-model="det[2]">
+										<input type='hidden' name='vigGasto[]' v-model="det[3]">
+										<input type='hidden' name='secPresupuestal[]' v-model="det[4]">
+										<input type='hidden' name='codigoCuenta[]' v-model="det[0]">
+										<input type='hidden' name='nombreCuenta[]' v-model="det[1]">
 										<input type='hidden' name='fuente[]' v-model="det[5]">
-										<input type='hidden' name='nombreFuente[]' v-model="det[17]">
-										<input type='hidden' name='medioPago[]' v-model="det[6]">
-										<input type='hidden' name='cpc[]' v-model="det[7]">
-										<input type='hidden' name='presuIni[]' v-model="det[8]">
-										<input type='hidden' name='adicion[]' v-model="det[9]">
-										<input type='hidden' name='reduccion[]' v-model="det[10]">
-										<input type='hidden' name='definitivo[]' v-model="det[11]">
-										<input type='hidden' name='reservas[]' v-model="det[12]">
-										<input type='hidden' name='recaudoConsulta[]' v-model="det[13]">
-										<input type='hidden' name='totalRecaudos[]' v-model="det[14]">
-										<input type='hidden' name='saldoRecaudar[]' v-model="det[15]">
-										<input type='hidden' name='enEjecucion[]' v-model="det[16]">
+										<input type='hidden' name='nombreFuente[]' v-model="det[6]">
+										<input type='hidden' name='medioPago[]' v-model="det[7]">
+										<input type='hidden' name='cpc[]' v-model="det[8]">
+										<input type='hidden' name='nombreCpc[]' v-model="det[9]">
+										<input type='hidden' name='presuIni[]' v-model="det[10]">
+										<input type='hidden' name='adicion[]' v-model="det[11]">
+										<input type='hidden' name='reduccion[]' v-model="det[12]">
+										<input type='hidden' name='definitivo[]' v-model="det[13]">
+										<input type='hidden' name='recaudosAnt[]' v-model="det[14]">
+										<input type='hidden' name='recaudoConsulta[]' v-model="det[15]">
+										<input type='hidden' name='totalRecaudos[]' v-model="det[16]">
+										<input type='hidden' name='saldoRecaudar[]' v-model="det[17]">
+										<input type='hidden' name='enEjecucion[]' v-model="det[18]">
 
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
                     </div>
-
-					<div v-show="showCuentas">
-						<transition name="modal">
-							<div class="modal-mask">
-								<div class="modal-wrapper">
-									<div class="modal-container">
-										<table class="inicio ancho">
-											<tr>
-												<td class="titulos" colspan="2" >Cuentas de ingresos presupuestal</td>
-												<td class="cerrar" style="width:7%" @click="showCuentas = false">Cerrar</td>
-											</tr>
-											<tr>
-												<td class="tamano01" style="width:3cm">Cuenta:</td>
-												<td>
-													<input type="text" v-model="searchCuenta.keywordCuenta" v-on:keyup="searchMonitorCuenta" placeholder="Buscar por nombre o código de cuenta de ingresos" style="width:100%" />
-												</td>
-											</tr>
-										</table>
-										<table class='tablamv'>
-											<thead>
-												<tr style="text-align:center;">
-													<th class="titulosnew02">Resultados Busqueda</th>
-												</tr>
-												<tr style="text-align:center;">
-													<th class="titulosnew00" style="width: 20%;">Código cuenta</th>
-													<th class="titulosnew00">Nombre</th>
-													<th class="titulosnew00" style="width: 10%;">Tipo</th>
-												</tr>
-											</thead>
-											<tbody>
-												<tr v-for="(cuenta,index) in cuentas" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" v-on:click="seleccionaCuenta(cuenta[0])">
-													<td style="width:20%; text-align:left;"> {{ cuenta[0] }} </td>
-													<td style="text-align:left;"> {{ cuenta[1] }} </td>
-													<td style="width:10%; text-align:center;"> {{ cuenta[2] }} </td>
-												</tr>
-											</tbody>
-										</table>
-									</div>
-								</div>
-							</div>
-						</transition>
-					</div>
 
 					<div id="cargando" v-if="loading" class="loading">
 						<span>Cargando...</span>
@@ -268,9 +301,12 @@
 
 		<script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
 		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
-		<script src="Librerias/vue/vue.min.js"></script>
+		<script src="https://cdn.jsdelivr.net/npm/vue@2.5.16/dist/vue.js"></script>
+        <script src="https://unpkg.com/vue-multiselect@2.1.0"></script>
+        <link rel="stylesheet" href="multiselect.css">
+
 		<script src="Librerias/vue/axios.min.js"></script>
-		<script src="presupuesto_ccpet/ejecucionIngresos/ccp-ejecuPresuIngresos.js?"></script>
+		<script type="module" src="presupuesto_ccpet/ejecucionIngresos/ccp-ejecuPresuIngresos.js?"></script>
         
 	</body>
 </html>
