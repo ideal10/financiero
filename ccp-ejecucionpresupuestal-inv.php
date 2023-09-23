@@ -140,8 +140,8 @@
                                 <img src="imagenes/guardad.png" title="Guardar"  class="mgbt1">
                                 <img src="imagenes/buscad.png" class="mgbt1" title="Buscar">
                                 <img src="imagenes/nv.png" onClick="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-                                <img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='ccp-ejecucionpresupuestal.php'" class="mgbt">
                                 <img src="imagenes/excel.png" title="Excel" v-on:click="downloadExl" class="mgbt">
+                                <img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='ccp-ejecucionpresupuestal.php'" class="mgbt">
                             </td>
                         </tr>
                     </table>
