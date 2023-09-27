@@ -254,8 +254,8 @@
                             </td>
                         </tr>
                     </table>
-                    <div v-show="mostrarEjecucion" class='subpantalla' style='height:58vh; margin-top:0px; overflow:hidden'>
-                        <table class='tablamvR' id="tableId">
+                    <div class='subpantalla estilos-scroll' v-show="mostrarEjecucion" style='height:58vh; margin-top:0px; resize: vertical;'>
+                        <table class='tabla-ejecucion' id="tableId">
                             <thead>
                                 <tr style="text-align:Center;">
                                     <th class="titulosnew00" style="width:2%;">Vig. gasto</th>
@@ -279,7 +279,7 @@
                                     <th class="titulosnew00" style="width:6%;">Saldo</th>
                                 </tr>
                             </thead>
-                            <tbody class = "estilos-scroll">
+                            <tbody>
                                 <tr v-for="(row,index) in sumaTotalGastos" :key="index" v-bind:class="[ 'contenidonew01', 'sumTotal', 'agregado']">
                                     <td style="width:2%;">{{ row[0] }}</td>
                                     <td style="width:2%;">{{ row[1] }}</td>

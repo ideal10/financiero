@@ -157,7 +157,7 @@
                                 <label class="labelR">Sec. Presupuestal:</label>
                             </td>
                             <td style = "width: 12%;">
-                                <select style = "width: 90%;" v-model="selectSeccion" v-on:change="cambiaCriteriosBusqueda">
+                                <select style = "width: 98.5%;" v-model="selectSeccion" v-on:change="cambiaCriteriosBusqueda">
                                     <option value="-1">Todas</option>
                                     <option v-for="seccion in seccionesPresupuestales" v-bind:value="seccion[0]">
                                         {{ seccion[0] }} - {{ seccion[1] }}
@@ -168,7 +168,7 @@
                                 <label class="labelR">Medio pago:</label>
                             </td>
                             <td style = "width: 12%;">
-                                <select style = "width: 90%;" v-model="selectMedioPago" v-on:change="cambiaCriteriosBusqueda">
+                                <select style = "width: 98.5%;" v-model="selectMedioPago" v-on:change="cambiaCriteriosBusqueda">
                                     <option v-for="option in optionsMediosPagos" v-bind:value="option.value">
                                         {{ option.text }}
                                     </option>
@@ -178,7 +178,7 @@
                                 <label class="labelR">Vig. del gasto:</label>
                             </td>
                             <td style = "width: 12%;">
-                                <select style = "width: 90%;" v-model="selectVigenciaGasto" v-on:change="cambiaCriteriosBusqueda">
+                                <select style = "width: 98.5%;" v-model="selectVigenciaGasto" v-on:change="cambiaCriteriosBusqueda">
                                     <option value="-1">Todas</option>
                                     <option v-for="vigenciaDeGasto in vigenciasdelgasto" v-bind:value="vigenciaDeGasto[0]">
                                         {{ vigenciaDeGasto[1] }} - {{ vigenciaDeGasto[2] }}
@@ -289,7 +289,7 @@
                                 </label>
                             </td>
                             <td>
-                                <input type="text" style = "width: 90%;" name="fechaini" value="<?php echo $_POST['fechaini']?>" onKeyUp="return tabular(event,this)" id="fc_1198971545" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onChange="" readonly>
+                                <input type="text" style = "width: 98.5%;" name="fechaini" value="<?php echo $_POST['fechaini']?>" onKeyUp="return tabular(event,this)" id="fc_1198971545" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onChange="" readonly>
                             </td>
                             <td class = "textoNewR">
                                 <label class="labelR">
@@ -297,14 +297,14 @@
                                 </label>
                             </td>
                             <td>
-                                <input type="text" style = "width: 90%;" name="fechafin" value="<?php echo $_POST['fechafin']?>" onKeyUp="return tabular(event,this)" id="fc_1198971546" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971546');" class="colordobleclik" autocomplete="off" onChange="" readonly>
+                                <input type="text" style = "width: 98.5%;" name="fechafin" value="<?php echo $_POST['fechafin']?>" onKeyUp="return tabular(event,this)" id="fc_1198971546" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971546');" class="colordobleclik" autocomplete="off" onChange="" readonly>
                             </td>
 
                             <td class="textoNewR" >
                                 <label class="labelR">Nivel:</label>
                             </td>
                             <td>
-                                <select style = "width: 90%;" v-model="selectNivel" v-on:change="cambiaCriteriosBusqueda">
+                                <select style = "width: 98.5%;" v-model="selectNivel" v-on:change="cambiaCriteriosBusqueda">
                                     <option v-for="nivel in niveles" v-bind:value="nivel.value">
                                         {{ nivel.text }}
                                     </option>
@@ -316,8 +316,8 @@
                             </td>
                         </tr>
                     </table>
-                    <div v-show="mostrarEjecucion" class='subpantalla' style='height:58vh; margin-top:0px; overflow:hidden'>
-                        <table class='tablamvR' id="tableId">
+                    <div class='subpantalla estilos-scroll' v-show="mostrarEjecucion" style='height:58vh; margin-top:0px; resize: vertical;'>
+                        <table class='tabla-ejecucion' id="tableId">
                             <thead>
                                 <tr style="text-align:Center;">
                                     <th class="titulosnew00" style="width:2%;">Vig. gasto</th>
@@ -341,7 +341,7 @@
                                     <th class="titulosnew00" style="width:6%;">Saldo</th>
                                 </tr>
                             </thead>
-                            <tbody class = "estilos-scroll">
+                            <tbody>
                                 <tr v-for="(row,index) in sumaTotalGastosInversion" :key="index" v-bind:class="[ 'contenidonew01', 'sumTotalFuncionamiento', 'agregado']">
                                     <td style="width:2%;">{{ row[0] }}</td>
                                     <td style="width:2%;">{{ row[1] }}</td>

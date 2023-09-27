@@ -100,6 +100,7 @@
 				font-style: oblique;
 				cursor: pointer !important;
 			}
+
 		</style>
 	</head>
 	<body>
@@ -140,7 +141,7 @@
 									<label class="labelR" for="">Sec. presupuestal:</label>
 								</td>
                                 <td style="width: 10%;">
-                                    <select v-model="secPresu" @change="cambiaCriteriosBusqueda">
+                                    <select style="width:80%;" v-model="secPresu" @change="cambiaCriteriosBusqueda">
                                         <option value="">Todas</option>
                                         <option v-for="sec in seccionPresupuestal" v-bind:value="sec[0]">
                                             {{ sec[0] }} - {{ sec[1] }}
@@ -152,7 +153,7 @@
 									<label class="labelR" for="">Medio de pago:</label>
 								</td>
                                 <td style="width: 10%;">
-                                    <select v-model="medioPago" style="width:98%;" @change="cambiaCriteriosBusqueda">
+                                    <select style="width:80%;" v-model="medioPago" @change="cambiaCriteriosBusqueda">
                                         <option value="">Todos</option>
                                         <option value="CSF">CSF</option>
                                         <option value="SSF">SSF</option>
@@ -163,7 +164,7 @@
 									<label class="labelR" for="">Vig del gasto:</label>
 								</td>
                                 <td style="width: 10%;">
-                                    <select v-model="vigGasto" @change="cambiaCriteriosBusqueda">
+                                    <select style="width:80%;" v-model="vigGasto" @change="cambiaCriteriosBusqueda">
                                         <option value="">Todas</option>
                                         <option v-for="vg in vigenciaGasto" v-bind:value="vg[0]">
                                             {{ vg[0 ]}} - {{ vg[1] }}
@@ -195,20 +196,20 @@
 									<label class="labelR" for="">Fecha Inicial:</label>
 								</td>
                                 <td>
-                                    <input type="text" name="fechaIni"  value="<?php echo $_POST['fechaIni']?>" onKeyUp="return tabular(event,this)" id="fechaIni" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaIni');" class="colordobleclik" autocomplete="off" onChange="" readonly>
+                                    <input style="width:80%;" type="text" name="fechaIni"  value="<?php echo $_POST['fechaIni']?>" onKeyUp="return tabular(event,this)" id="fechaIni" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaIni');" class="colordobleclik" autocomplete="off" onChange="" readonly>
                                 </td>
 
                                 <td>
 									<label class="labelR" for="">Fecha Final:</label>
 								</td>
                                 <td style="width:10%;">
-                                    <input type="text" name="fechaFin" value="<?php echo $_POST['fechaFin']?>" onKeyUp="return tabular(event,this)" id="fechaFin" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaFin');" class="colordobleclik" autocomplete="off" onChange="" readonly>
+                                    <input style="width:80%;" type="text" name="fechaFin" value="<?php echo $_POST['fechaFin']?>" onKeyUp="return tabular(event,this)" id="fechaFin" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaFin');" class="colordobleclik" autocomplete="off" onChange="" readonly>
                                 </td>
-								<td class="textoNewR" >
+								<td>
                                 	<label class="labelR">Clasificador de ingresos:</label>
 								</td>
 								<td>
-									<select style = "width: 90%;" v-model="selectClasificador" v-on:change="cuentasDelClasificador">
+									<select style="width:80%;" v-model="selectClasificador" @change="cuentasDelClasificador">
 										<option value="-1">Ninguno...</option>
 										<option v-for="clasificador in clasificadores" v-bind:value="clasificador[0]">
 											{{ clasificador[1] }}
@@ -222,7 +223,7 @@
                         </table>
 
 						<div class='subpantalla estilos-scroll' style='height:64vh; margin-top:0px; resize: vertical;'>
-                            <table>
+                            <table class = "tabla-ejecucion">
                                 <thead>
                                     <tr style="text-align:Center;">
 										<th class="titulosnew00" style="width:3%;">Vig. gasto</th>

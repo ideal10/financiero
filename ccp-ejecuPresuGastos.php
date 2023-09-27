@@ -302,7 +302,7 @@
                         </table>
 
 						<div class='subpantalla estilos-scroll' style='height:64vh; margin-top:0px; resize: vertical;'>
-                            <table>
+                            <table class='tabla-ejecucion'>
                                 <thead>
                                     <tr>
 										<th class="titulosnew00" style="width:3%;">Vig. gasto</th>

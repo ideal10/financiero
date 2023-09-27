@@ -1093,3 +1093,8 @@
 .estilos-scroll::-webkit-scrollbar-track:active {
   background: #d4d4d4;
 }
+
+.tabla-ejecucion thead{
+	position: sticky;
+	top: 0;
+}
