@@ -93,6 +93,18 @@ var app = new Vue({
             }
         },
 
+        reflejar(auxiliar){
+            if (auxiliar[0] == 'D') {
+                switch (auxiliar[1]) {
+                    case 'Recibo de caja': 
+                        var x = "ccp-recibocaja-reflejarppto?idrecibo="+auxiliar[2];
+                        window.open(x, '_blank');
+                        window.focus();
+                    break;
+                }
+            }
+        },
+
 
         seleccionaDetalle(auxiliar) {
 

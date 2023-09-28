@@ -189,7 +189,7 @@
 										<td style="width:20%; text-align:center; ">{{ formatonumero(det[4]) }}</td>
 										
 										<td style="width:10%; text-align:center; ">
-											<button v-show = "(det[0] != 'T' && det[1] != 'Adición' && det[1] != 'Reducción')" type="button" class="button-reflejar" v-on:click="">Reflejar</button>
+											<button v-show = "(det[0] != 'T' && det[1] != 'Adición' && det[1] != 'Reducción')" type="button" class="button-reflejar" v-on:click="reflejar(det)">Reflejar</button>
 										</td>
 
 										<input type='hidden' name='tipo[]' v-model="det[0]">
