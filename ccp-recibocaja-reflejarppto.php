@@ -907,7 +907,7 @@ date_default_timezone_set("America/Bogota");
                                                     $sqlrFuente = "SELECT fuente FROM tesoingresos_fuentes WHERE codigo = '".$_POST['dcoding'][$x]."' AND estado = 'S'";
                                                     $respFuente = mysqli_query($linkbd, $sqlrFuente);
                                                     $rowFuente = mysqli_fetch_row($respFuente);
-                                                    $sqlr = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, tipo, ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES('$rowi[6]', $_POST[idcomp], $valor, '$_POST[vigencia]', 'O', '".$_POST['dcoding'][$x]."', '$rowi[7]', '$rowFuente[0]', '16', 'CSF', '1')";
+                                                    $sqlr = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, tipo, ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES('$rowi[6]', $_POST[idcomp], $valor, '$_POST[vigencia]', 'O', '".$_POST['dcoding'][$x]."', '$rowFuente[0]', '$rowi[7]', '16', 'CSF', '1')";
                                                     mysqli_query($linkbd, $sqlr);
                                                 }
                                             }
