@@ -149,12 +149,12 @@
                 <article>
                     <table class="inicio ancho">
                         <tr>
-                            <td class="titulos" colspan="10" >Ejecuci&oacute;n presupuestal de inversi&oacute;n:</td>
+                            <td class="titulos" colspan="10" style="text-align:center; font-weight: 600;">.: Ejecuci&oacute;n presupuestal de inversi&oacute;n</td>
                             <td class="cerrar" style="width:7%" onClick="location.href='ccp-principal.php'">Cerrar</td>
                         </tr>
                         <tr>
-                            <td class="textoNewR" style = "width: 10%;">
-                                <label class="labelR">Sec. Presupuestal:</label>
+                            <td style = "width: 10%;">
+                                <label class="labelR">Secci&oacute;n:</label>
                             </td>
                             <td style = "width: 12%;">
                                 <select style = "width: 98.5%;" v-model="selectSeccion" v-on:change="cambiaCriteriosBusqueda">
@@ -164,8 +164,8 @@
                                     </option>
                                 </select>
                             </td>
-                            <td class="textoNewR" style = "width: 8%;">
-                                <label class="labelR">Medio pago:</label>
+                            <td style = "width: 10%;">
+                                <label class="labelR">CSF/SSF:</label>
                             </td>
                             <td style = "width: 12%;">
                                 <select style = "width: 98.5%;" v-model="selectMedioPago" v-on:change="cambiaCriteriosBusqueda">
@@ -174,8 +174,8 @@
                                     </option>
                                 </select>
                             </td>
-                            <td class="textoNewR" style = "width: 8%;">
-                                <label class="labelR">Vig. del gasto:</label>
+                            <td style = "width: 8%;">
+                                <label class="labelR">Vig. gasto:</label>
                             </td>
                             <td style = "width: 12%;">
                                 <select style = "width: 98.5%;" v-model="selectVigenciaGasto" v-on:change="cambiaCriteriosBusqueda">
@@ -185,7 +185,7 @@
                                     </option>
                                 </select>
                             </td>
-                            <td class="textoNewR" style = "width: 8%;">
+                            <td style = "width: 8%;">
                                 <label class="labelR" for="">Fuente:</label>
                             </td>
                             <td colspan="2">
@@ -210,7 +210,7 @@
 
 
                         <tr>
-                            <td class="textoNewR">
+                            <td>
                                 <label class="labelR" for="">Sector:</label>
                             </td>
                             <td>
@@ -227,7 +227,7 @@
                                     ></multiselect>
                                 </div>
                             </td>
-                            <td class="textoNewR">
+                            <td>
                                 <label class="labelR" for="">Programa:</label>
                             </td>
                             <td>
@@ -244,7 +244,7 @@
                                     ></multiselect>
                                 </div>
                             </td>
-                            <td class="textoNewR">
+                            <td>
                                 <label class="labelR" for="">Subprograma:</label>
                             </td>
                             <td>
@@ -261,7 +261,7 @@
                                     ></multiselect>
                                 </div>
                             </td>
-                            <td class="textoNewR">
+                            <td>
                                 <label class="labelR" for="">Producto:</label>
                             </td>
                             <td>
@@ -283,7 +283,7 @@
 
 
                         <tr>
-                            <td class = "textoNewR">
+                            <td>
                                 <label class="labelR">
                                     Fecha inicial:
                                 </label>
@@ -291,7 +291,7 @@
                             <td>
                                 <input type="text" style = "width: 98.5%;" name="fechaini" value="<?php echo $_POST['fechaini']?>" onKeyUp="return tabular(event,this)" id="fc_1198971545" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onChange="" readonly>
                             </td>
-                            <td class = "textoNewR">
+                            <td>
                                 <label class="labelR">
                                     Fecha final:
                                 </label>
@@ -300,7 +300,7 @@
                                 <input type="text" style = "width: 98.5%;" name="fechafin" value="<?php echo $_POST['fechafin']?>" onKeyUp="return tabular(event,this)" id="fc_1198971546" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971546');" class="colordobleclik" autocomplete="off" onChange="" readonly>
                             </td>
 
-                            <td class="textoNewR" >
+                            <td>
                                 <label class="labelR">Nivel:</label>
                             </td>
                             <td>
@@ -316,7 +316,7 @@
                             </td>
                         </tr>
                     </table>
-                    <div class='subpantalla estilos-scroll' v-show="mostrarEjecucion" style='height:58vh; margin-top:0px; resize: vertical;'>
+                    <div class='subpantalla estilos-scroll' v-show="mostrarEjecucion" style='height:50vh; margin-top:0px; resize: vertical;'>
                         <table class='tabla-ejecucion' id="tableId">
                             <thead>
                                 <tr style="text-align:Center;">

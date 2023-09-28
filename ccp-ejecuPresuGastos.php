@@ -212,15 +212,15 @@
                     <div>
                         <table class="inicio">
                             <tr>
-                                <td class="titulos" colspan="12">.: Ejecución presupuestal de gastos - Funcionamiento - Servicio de la deuda - CPC</td>
+                                <td class="titulos" colspan="12" style="text-align:center; font-weight: 600;">.: Ejecución presupuestal de gastos - Funcionamiento - Servicio de la deuda - CPC</td>
                             	<td class="cerrar" style="width:4%" onClick="location.href='ccp-principal.php'">Cerrar</td>
                             </tr>
 
                             <tr>
-                                <td style="width: 8%;">
-									<label class="labelR" for="">Sec. presupuestal:</label>
+                                <td style="width: 12%;">
+									<label class="labelR" for="">Secci&oacute;n:</label>
 								</td>
-                                <td style="width: 10%;">
+                                <td style="width: 6%;">
                                     <select v-model="secPresu">
                                         <option value="">Todas</option>
                                         <option v-for="sec in seccionPresupuestal" v-bind:value="sec[0]">
@@ -229,10 +229,10 @@
                                     </select>
                                 </td>
 
-                                <td style="width: 8%;">
-									<label class="labelR" for="">Medio de pago:</label>
-								</td>
                                 <td style="width: 10%;">
+									<label class="labelR" for="">CSF/SSF:</label>
+								</td>
+                                <td style="width: 5%;">
                                     <select v-model="medioPago" style="width:98%;">
                                         <option value="">Todos</option>
                                         <option value="CSF">CSF</option>
@@ -240,10 +240,10 @@
                                     </select>
                                 </td>
 
-                                <td style="width: 8%;">
-									<label class="labelR" for="">Vig del gasto:</label>
+                                <td style="width: 14%;">
+									<label class="labelR" for="">Vig. gasto:</label>
 								</td>
-                                <td style="width: 10%;">
+                                <td style="width: 8%;">
                                     <select v-model="vigGasto">
                                         <option value="">Todas</option>
                                         <option v-for="vg in vigenciaGasto" v-bind:value="vg[0]">
@@ -252,10 +252,10 @@
                                     </select>
                                 </td>
 
-								<td class="textoNewR" style = "width: 8%;">
+								<td style = "width: 6%;">
 									<label class="labelR" for="">Fuente:</label>
 								</td>
-								<td>
+								<td style = "width: 20%;">
 									<div>
 										<multiselect
 											v-model="valueFuentes"
@@ -269,7 +269,7 @@
 										></multiselect>
 									</div>
 								</td>
-
+								<td></td>
                             </tr>
 
                             <tr>
@@ -301,7 +301,7 @@
                             </tr>
                         </table>
 
-						<div class='subpantalla estilos-scroll' style='height:64vh; margin-top:0px; resize: vertical;'>
+						<div class='subpantalla estilos-scroll' style='height:54vh; margin-top:0px; resize: vertical;'>
                             <table class='tabla-ejecucion'>
                                 <thead>
                                     <tr>

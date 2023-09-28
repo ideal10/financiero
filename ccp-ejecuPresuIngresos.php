@@ -132,13 +132,13 @@
                     <div>
                         <table class="inicio">
                             <tr>
-                                <td class="titulos" colspan="12">.: Ejecución presupuestal de ingresos</td>
+                                <td class="titulos" colspan="12" style="text-align:center; font-weight: 600;">.: Ejecuci&oacute;n presupuestal de ingresos</td>
                             	<td class="cerrar" style="width:4%" onClick="location.href='ccp-principal.php'">Cerrar</td>
                             </tr>
 
                             <tr>
-								<td style="width: 8%;">
-									<label class="labelR" for="">Sec. presupuestal:</label>
+								<td style="width: 10%;">
+									<label class="labelR" for="">Secci&oacute;n:</label>
 								</td>
                                 <td style="width: 10%;">
                                     <select style="width:80%;" v-model="secPresu" @change="cambiaCriteriosBusqueda">
@@ -149,8 +149,8 @@
                                     </select>
                                 </td>
 
-                                <td style="width: 8%;">
-									<label class="labelR" for="">Medio de pago:</label>
+                                <td style="width: 10%;">
+									<label class="labelR" for="">CSF/SSF:</label>
 								</td>
                                 <td style="width: 10%;">
                                     <select style="width:80%;" v-model="medioPago" @change="cambiaCriteriosBusqueda">
@@ -172,7 +172,7 @@
                                     </select>
                                 </td>
 
-								<td class="textoNewR" style = "width: 8%;">
+								<td style = "width: 8%;">
 									<label class="labelR" for="">Fuente:</label>
 								</td>
 								<td>
@@ -222,7 +222,7 @@
                             </tr>
                         </table>
 
-						<div class='subpantalla estilos-scroll' style='height:64vh; margin-top:0px; resize: vertical;'>
+						<div class='subpantalla estilos-scroll' style='height:54vh; margin-top:0px; resize: vertical;'>
                             <table class = "tabla-ejecucion">
                                 <thead>
                                     <tr style="text-align:Center;">

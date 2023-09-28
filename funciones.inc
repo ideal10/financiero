@@ -3262,9 +3262,14 @@
 								'.$filas.'
 							</ul>
 						</li>
-						<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
+						<li>
+							<a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a>
+						</li>
+						<li style="text-align:right; float:right">
+							<a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a>
+						</li>');
 						if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
-						echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
+						echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ></li></ul>');
 			}break;
 			case "ayuda":
 			{

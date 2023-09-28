@@ -489,8 +489,8 @@
 .titulosnew00{
 	background-color:#9DF;
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-	font-weight:bold;
-	color:#222;
+	font-weight: 650;
+	color:#444;
 	height:20px !important;
 	font-size:12px;
 	border-radius: 3px;
@@ -819,10 +819,8 @@
 	background-color: #45E2E2;
 	/* margin: 2px !important; */
 	width: 90%;
-	padding-left:8px;
-	padding-right:10px;
-	padding-top: 6px;
-	padding-bottom: 6px;
+	padding: 8px 6px;
+	font-weight: 600;
 	border-radius: 4px;
 	box-shadow: 2px 3px rgb(218, 242, 229);
 }
