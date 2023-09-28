@@ -294,6 +294,13 @@
 									$rowconsumo = mysqli_fetch_row($resconsumo);
 									echo "<input type='hidden' name='consumocliente[$x]' id='consumocliente[$x]' value='$rowconsumo[0]'/>";
 
+									if ($rowconsumo[0] == 0) {
+										$sqlconsumo = "SELECT GROUP_CONCAT(consumo ORDER BY corte DESC SEPARATOR '<->') FROM srvlectura WHERE id_servicio = '2' AND id_cliente = '$rowdet[3]' AND corte <= ".$_POST['idCorte'];
+										$resconsumo = mysqli_query($linkbd,$sqlconsumo);
+										$rowconsumo = mysqli_fetch_row($resconsumo);
+										echo "<input type='hidden' name='consumocliente[$x]' id='consumocliente[$x]' value='$rowconsumo[0]'/>";
+									}
+
 									$sqlobservacion = "SELECT codigo_observacion FROM srv_asigna_novedades WHERE id_cliente = '$rowdet[3]' AND corte = '$_POST[idCorte]' AND estado = 'S' ";
 									$resobservacion = mysqli_query($linkbd,$sqlobservacion);
 									$rowobservacion = mysqli_fetch_row($resobservacion);
