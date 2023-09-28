@@ -101,6 +101,11 @@ var app = new Vue({
                         window.open(x, '_blank');
                         window.focus();
                     break;
+                    case 'Sin recibo de caja': 
+                        var x = "ccp-sinrecibocaja-reflejar.php?idrecibo="+auxiliar[2];
+                        window.open(x, '_blank');
+                        window.focus();
+                    break;
                 }
             }
         },

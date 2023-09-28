@@ -161,7 +161,7 @@
                                     <th class="titulosnew00" style="width:5%;">Fecha</th>
                                     <th class="titulosnew00" style="width:15%;">Objeto</th>
                                     <th class="titulosnew00" style="width:5%;">Tipo mov</th>
-                                    <th class="titulosnew00" style="width:6%;">Cuenta</th>
+                                    <th class="titulosnew00" style="width:6%;">Cuenta CCPET</th>
                                     <th class="titulosnew00" style="width:5%;">CPC</th>
                                     <th class="titulosnew00" style="width:5%;">Valor</th>
                                     <th class="titulosnew00" style="width:5%;">Valor reversado</th>

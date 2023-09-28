@@ -405,7 +405,7 @@
 						<td class="titulos2">Vig. de Gasto</td>
 						<td class="titulos2">Proyecto</td>
 						<td class="titulos2">Program&aacute;tico</td>
-						<td class="titulos2">Cuenta</td>
+						<td class="titulos2">Cuenta CCPET</td>
 						<td class="titulos2">Fuente</td>
 						<td class="titulos2">CPC</td>
 						<td class="titulos2">Divipola</td>

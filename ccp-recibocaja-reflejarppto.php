@@ -23,58 +23,12 @@ date_default_timezone_set("America/Bogota");
 		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
         <script>
-            function verep(idfac)
-            {
-                document.form1.oculto.value=idfac;
-                document.form1.submit();
-            }
-            function genrep(idfac)
-            {
-                document.form2.oculto.value=idfac;
-                document.form2.submit();
-            }
-            function buscacta(e)
-            {
-                if (document.form2.cuenta.value!="")
-                {
-                    document.form2.bc.value='1';
-                    document.form2.submit();
-                }
-            }
+
             function validar()
             {
                 document.form2.submit();
             }
-            function buscater(e)
-            {
-                if (document.form2.tercero.value!="")
-                {
-                    document.form2.bt.value='1';
-                    document.form2.submit();
-                }
-            }
-            function agregardetalle()
-            {
-                if(document.form2.numero.value!="" &&  document.form2.valor.value>0 &&  document.form2.banco.value!="")
-                { 
-                    document.form2.agregadet.value=1;
-                    document.form2.submit();
-                }
-                else 
-                {
-                    alert("Falta informacion para poder Agregar");
-                }
-            }
-            function eliminar(variable)
-            {
-                if (confirm("Esta Seguro de Eliminar"))
-                {
-                    document.form2.elimina.value=variable;
-                    vvend=document.getElementById('elimina');
-                    vvend.value=variable;
-                    document.form2.submit();
-                }
-            }
+
             function guardar()
             {
                 if (document.form2.fecha.value!='')
@@ -91,14 +45,7 @@ date_default_timezone_set("America/Bogota");
                     document.form2.fecha.select();
                 }
             }
-            function pdf()
-            {
-                document.form2.action="teso-pdfrecaja.php";
-                document.form2.target="_BLANK";
-                document.form2.submit(); 
-                document.form2.action="";
-                document.form2.target="";
-            }
+
             function adelante()
             {
                 if(parseFloat(document.form2.ncomp.value)<parseFloat(document.form2.maximo.value))
@@ -110,6 +57,7 @@ date_default_timezone_set("America/Bogota");
                     document.form2.submit();
                 }
             }
+
             function atrasc()
             {
                 if(document.form2.ncomp.value>1)
@@ -121,6 +69,7 @@ date_default_timezone_set("America/Bogota");
                     document.form2.submit();
                 }
             }
+
             function validar2()
             {
                 document.form2.oculto.value=1;
@@ -128,6 +77,7 @@ date_default_timezone_set("America/Bogota");
                 document.form2.action="ccp-recibocaja-reflejarppto.php";
                 document.form2.submit();
             }
+
         </script>
     </head>
     <body>
@@ -901,7 +851,7 @@ date_default_timezone_set("America/Bogota");
                                             {
                                                 //**** busqueda cuenta presupuestal*****
                                                 $porce=$rowi[5];
-                                                $valor=round($_POST['dvalores'][$x]*($porce/100),0);
+                                                $valor=round($_POST['dvalores'][$x]*($porce/100),2);
                                                 
                                                 if($valor > 0){
                                                     $sqlrFuente = "SELECT fuente FROM tesoingresos_fuentes WHERE codigo = '".$_POST['dcoding'][$x]."' AND estado = 'S'";

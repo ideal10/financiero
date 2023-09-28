@@ -59,8 +59,12 @@
 							<tr>
 								<td style="width:50%;">
 									
-									<li><a href='ccp-recibocaja-reflejarppto.php'>Recibos de Caja</a></li>
-									  
+									<li><a href='ccp-recibocaja-reflejarppto.php'>Recibos de Caja	</a></li>
+									<li><a href='ccp-sinrecibocaja-reflejar.php'>Ingresos Internos</a></li>
+									<!-- <li><a href='presu-recaudotransferencia-reflejar.php'>Recaudos transferencias</a></li> -->
+									<!-- <li><a href='presu-notasbancarias-reflejar.php'>Notas bancarias</a></li> -->
+									<!-- <li><a <?php /* if($opcion=="1"){ echo "href='presu-egreso-reflejar.php' "; }else{ echo "href='presu-girarcheques-reflejar.php' "; } */ ?>  >Retenciones</a></li>  -->
+									<!-- <li><a href='presu-sinrecibocajasp-reflejar.php'>Ingresos SP</a></li>   -->
 								</td>
 							
 							</tr>
