@@ -149,7 +149,7 @@
 				}
 				if($_POST['oculto']=='2')
 				{
-					$sqlr="select *from tesopredios where cedulacatastral=".$_POST['codcat']." order by ord";
+					$sqlr="select *from tesopredios where cedulacatastral='".$_POST['codcat']."' order by ord";
 					$res=mysqli_query($linkbd, $sqlr);
  					while($row=mysqli_fetch_row($res))
 					{
@@ -171,7 +171,7 @@
 					$_POST['ntercero']=array();
 					$_POST['tercero']=array();
 					$_POST['dtasa']=array();
-					$sqlr="select *from tesopredios where cedulacatastral=".$_POST['codcat']." order by ord";
+					$sqlr="select *from tesopredios where cedulacatastral='".$_POST['codcat']."' order by ord";
 					$res=mysqli_query($linkbd, $sqlr);
  					while($row=mysqli_fetch_row($res))
 	  				{
