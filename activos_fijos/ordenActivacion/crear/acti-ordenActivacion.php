@@ -101,7 +101,7 @@ use Illuminate\Support\Arr;
         $sqlOrden = "SELECT MAX(codigo) FROM acticrearact";
         $rowOrden = mysqli_fetch_row(mysqli_query($linkbd, $sqlOrden));
 
-        $rowOrden[0] =+ 1;
+        $rowOrden[0] += 1;
 
         $out['codigoOrden'] = $rowOrden[0];
     }
