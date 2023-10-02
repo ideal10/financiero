@@ -3,8 +3,8 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -34,16 +34,7 @@
 			document.form2.submit();
 		}
 		</script>
-        <style>
-			input[type='range'] {
-			-webkit-appearance: none;
-			border-radius: 5px;
-			box-shadow: inset 0 0 5px #333;
-			background-color: #999;
-			height: 10px;
-			vertical-align: middle;
-			}
-		</style>
+       
 		<?php titlepag();?>
 	</head>
 <body>
@@ -65,33 +56,33 @@
 </table>	
 <form name="form2" method="post" action="acti-activarareas.php">
  <?php
-				if($_POST[oculto2]=="")
+				if($_POST['oculto2']=="")
 				{
-					$_POST[oculto2]="0";
-					$_POST[cambioestado]="";
-					$_POST[nocambioestado]="";
+					$_POST['oculto2']="0";
+					$_POST['cambioestado']="";
+					$_POST['nocambioestado']="";
 				}
 				//*****************************************************************
-				if($_POST[cambioestado]!="")
+				if($_POST['cambioestado']!="")
 				{
-					$linkbd=conectar_bd();
-					if($_POST[cambioestado]=="1")
+					$linkbd=conectar_v7();
+					if($_POST['cambioestado']=="1")
 					{
-                        $sqlr="UPDATE admareas SET estado='S' WHERE id_cc='".$_POST[idestado]."'";
-                     	mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
+                        $sqlr="UPDATE admareas SET estado='S' WHERE id_cc='".$_POST['idestado']."'";
+                     	mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
 					}
 					else 
 					{
-                        $sqlr="UPDATE admareas SET estado='N' WHERE id_cc='".$_POST[idestado]."'";
-                     	mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
+                        $sqlr="UPDATE admareas SET estado='N' WHERE id_cc='".$_POST['idestado']."'";
+                     	mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
 					}
 				}
 				//*****************************************************************
-				if($_POST[nocambioestado]!="")
+				if($_POST['nocambioestado']!="")
 				{
-					if($_POST[nocambioestado]=="1"){$_POST[lswitch1][$_POST[idestado]]=1;}
-					else {$_POST[lswitch1][$_POST[idestado]]=0;}
-					$_POST[nocambioestado]="";
+					if($_POST['nocambioestado']=="1"){$_POST['lswitch1'][$_POST['idestado']]=1;}
+					else {$_POST['lswitch1'][$_POST['idestado']]=0;}
+					$_POST['nocambioestado']="";
 				}
  			?>
 <table  class="inicio" align="center" >
@@ -108,43 +99,43 @@
           <input name="oculto" type="hidden" value="1"></td>
        </tr>                       
     </table>    
-	<input type="hidden" name="oculto2" id="oculto2" value="<?php echo $_POST[oculto2];?>">
-    <input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST[cambioestado];?>">
-    <input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST[nocambioestado];?>">
-    <input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST[idestado];?>">
+	<input type="hidden" name="oculto2" id="oculto2" value="<?php echo $_POST['oculto2'];?>">
+    <input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado'];?>">
+    <input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>">
+    <input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado'];?>">
     <div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">
       	<?php
 		$oculto=$_POST['oculto'];
 			$crit1=" ";
 			$crit2=" ";
-			if ($_POST[nombre]!=""){$crit1=" WHERE (nombre like '%".$_POST[nombre]."%') ";}
-			if ($_POST[documento]!="")
+			if ($_POST['nombre']!=""){$crit1=" WHERE (nombre like '%".$_POST['nombre']."%') ";}
+			if ($_POST['documento']!="")
 			{
-				if ($_POST[nombre]!=""){$crit2=" and id_cc like '%$_POST[documento]%' ";}
+				if ($_POST['nombre']!=""){$crit2=" and id_cc like '%$_POST[documento]%' ";}
 				else {$crit2=" WHERE id_cc like '%$_POST[documento]%' ";}
 			}
 			$sqlr="select * from admareas ".$crit1.$crit2." order by id_cc";
 			// echo "<div><div>sqlr:".$sqlr."</div></div>";
-			$resp = mysql_query($sqlr,$linkbd);
-			$ntr = mysql_num_rows($resp);
+			$resp = mysqli_query($linkbd,$sqlr);
+			$ntr = mysqli_num_rows($resp);
 			$con=1;
 			echo "<table class='inicio' align='center' width='80%'><tr><td colspan='7' class='titulos'>.: Resultados Busqueda:</td></tr><tr><td colspan='5'>Ubicaciones Encontrados: $ntr</td></tr><tr><td width='5%' class='titulos2'>Codigo</td><td class='titulos2'>Nombre</td><td class='titulos2' colspan='2' style='width:6%;'>Estado</td></tr>";	
 			//echo "nr:".$nr;
 			$iter='saludo1a';
 			$iter2='saludo2';
- 			while ($row =mysql_fetch_row($resp)) 
+ 			while ($row =mysqli_fetch_row($resp)) 
  			{
 				if($row[2]=='S')
-	  				{$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";$_POST[lswitch1][$row[0]]=0;}
+	  				{$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";$_POST['lswitch1'][$row[0]]=0;}
 				else
-					{$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";;$_POST[lswitch1][$row[0]]=1;}
+					{$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";;$_POST['lswitch1'][$row[0]]=1;}
 				echo "
 				<tr class='$iter' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 		onMouseOut=\"this.style.backgroundColor=anterior\">
 					<td>$row[0]</td>
 					<td>$row[1]</td>
 					<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
-					<td><input type='range' name='lswitch1[]' value='".$_POST[lswitch1][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"".$row[0]."\",\"".$_POST[lswitch1][$row[0]]."\")' /></td>
+					<td><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"".$row[0]."\",\"".$_POST['lswitch1'][$row[0]]."\")' /></td>
 				</tr>";
 			   	$con+=1;
 			   	$aux=$iter;
