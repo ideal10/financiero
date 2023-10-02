@@ -184,10 +184,10 @@ use Illuminate\Support\Arr;
                 $modelo = $_POST['activosGuardar'][$i][12];
                 $serial = $_POST['activosGuardar'][$i][13];
                 $estadoActivo = $_POST['activosGuardar'][$i][14];
-                preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["activosGuardar"][$i][15], $f);
-                $fechaCompra = $f[3]."-".$f[2]."-".$f[1];
-                preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["activosGuardar"][$i][16], $f);
-                $fechaActivacion =  $f[3]."-".$f[2]."-".$f[1];
+                //preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["activosGuardar"][$i][15], $f);
+                $fechaCompra =  $_POST["activosGuardar"][$i][15];
+                //preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["activosGuardar"][$i][16], $f);
+                $fechaActivacion =  $$_POST["activosGuardar"][$i][16];
                 $unidadMedida = $_POST['activosGuardar'][$i][17];
                 $numeroMeses = $_POST['activosGuardar'][$i][19];
                 if ($_POST['activosGuardar'][$i][18] == true) {

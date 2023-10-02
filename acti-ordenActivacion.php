@@ -367,12 +367,12 @@
                                         <tr>
                                             <td class="textonew01" style="width:3.5cm;">.: Fecha compra:</td>
                                             <td>
-                                                <input type="text" name="fechaCompra"  value="<?php echo $_POST['fechaCompra']?>" onKeyUp="return tabular(event,this)" id="fechaCompra" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaCompra');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
+                                                <input type="date" name="fechaCompra" id="fechaCompra" title="DD/MM/YYYY" autocomplete="off">
                                             </td>
 
                                             <td class="textonew01" style="width:3.5cm;">.: Fecha activación:</td>
                                             <td>
-                                                <input type="text" name="fechaActivacion"  value="<?php echo $_POST['fechaActivacion']?>" onKeyUp="return tabular(event,this)" id="fechaActivacion" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaActivacion');" class="colordobleclik" autocomplete="off" onChange=""  readonly>
+                                                <input type="date" name="fechaActivacion" id="fechaActivacion" title="DD/MM/YYYY" autocomplete="off">
                                             </td>
 
                                             <td class="textonew01" style="width:3.5cm;">.: Unidad de medida:</td>
