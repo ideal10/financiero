@@ -3,8 +3,8 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -101,12 +101,12 @@ function cleanForm()
 		 <?php
   		   $sqlr="Select * from personas where estado='1'";
 			// echo $sqlr;
-		 			$resp = mysql_query($sqlr,$linkbd);
-				    while ($row =mysql_fetch_row($resp)) 
+		 			$resp = mysqli_query($linkbd,$sqlr);
+				    while ($row =mysqli_fetch_row($resp)) 
 				    {
 					echo "<option value=$row[0] ";
 					$i=$row[0];
-					 if($i==$_POST[persona])
+					 if($i==$_POST['persona'])
 			 			{
 						 echo "SELECTED";
 						 }
@@ -121,12 +121,12 @@ function cleanForm()
 		 <?php
   		   $sqlr="Select * from regimen where estado='1' order by id_regimen";
 			// echo $sqlr;
-		 			$resp = mysql_query($sqlr,$linkbd);
-				    while ($row =mysql_fetch_row($resp)) 
+		 			$resp = mysqli_query($linkbd,$sqlr);
+				    while ($row =mysqli_fetch_row($resp)) 
 				    {
 echo "<option value=$row[0] ";
 					$i=$row[0];
-					 if($i==$_POST[regimen])
+					 if($i==$_POST['regimen'])
 			 			{
 						 echo "SELECTED";
 						 }
@@ -142,12 +142,12 @@ echo "<option value=$row[0] ";
 		 <?php
   		   $sqlr="Select docindentidad.id_tipodocid,docindentidad.nombre from  docindentidad, documentopersona where docindentidad.estado='1' and documentopersona.persona=$_POST[persona] and documentopersona.tipodoc=docindentidad.id_tipodocid";
 			// echo $sqlr;
-		 			$resp = mysql_query($sqlr,$linkbd);
-				    while ($row =mysql_fetch_row($resp)) 
+		 			$resp = mysqli_query($linkbd,$sqlr);
+				    while ($row =mysqli_fetch_row($resp)) 
 				    {
 echo "<option value=$row[0] ";
 					$i=$row[0];
-					 if($i==$_POST[tipodoc])
+					 if($i==$_POST['tipodoc'])
 			 			{
 						 echo "SELECTED";
 						 }
@@ -157,59 +157,59 @@ echo "<option value=$row[0] ";
 		  ?>
 		</select>
         </td><td class="saludo1">.: Documento:
-        </td><td><input name="documento" type="text" value="<?php echo $_POST[documento]?>" size="20"  onBlur="buscater(event)" onKeyPress="codigover()"  onKeyUp="return tabular(event,this)">-
-          <input name="codver" type="text" id="codver" size="1" maxlength="1" value="<?php echo $_POST[codver]?>" readonly>
+        </td><td><input name="documento" type="text" value="<?php echo $_POST['documento']?>" size="20"  onBlur="buscater(event)" onKeyPress="codigover()"  onKeyUp="return tabular(event,this)">-
+          <input name="codver" type="text" id="codver" size="1" maxlength="1" value="<?php echo $_POST['codver']?>" readonly>
         </td>
 		   </tr>
 		 <tr>
         <td class="saludo1">.: Primer Apellido:
         </td>
-        <td><input id="apellido1" name="apellido1" type="text" value="<?php echo $_POST[apellido1]?>" size="40"  onKeyUp="return tabular(event,this)" >
+        <td><input id="apellido1" name="apellido1" type="text" value="<?php echo $_POST['apellido1']?>" size="40"  onKeyUp="return tabular(event,this)" >
         </td>
          <td class="saludo1">.: Segundo Apellido:
         </td>
-        <td><input id="apellido2" name="apellido2" type="text" value="<?php echo $_POST[apellido2]?>" size="40"  onKeyUp="return tabular(event,this)">
+        <td><input id="apellido2" name="apellido2" type="text" value="<?php echo $_POST['apellido2']?>" size="40"  onKeyUp="return tabular(event,this)">
         </td>
         </tr>
 		<tr>
         <td class="saludo1">.: Primer Nombre:
         </td>
-        <td><input id="nombre1" name="nombre1" type="text" value="<?php echo $_POST[nombre1]?>" size="40"  onKeyUp="return tabular(event,this)">
+        <td><input id="nombre1" name="nombre1" type="text" value="<?php echo $_POST['nombre1']?>" size="40"  onKeyUp="return tabular(event,this)">
         </td>
 		<td class="saludo1">.: Segundo Nombre:
         </td>
-        <td><input id="nombre2" name="nombre2" type="text" value="<?php echo $_POST[nombre2]?>" size="40"  onKeyUp="return tabular(event,this)">
+        <td><input id="nombre2" name="nombre2" type="text" value="<?php echo $_POST['nombre2']?>" size="40"  onKeyUp="return tabular(event,this)">
         </td>
 	  </tr>
 	   <tr >
         <td class="saludo1">.: Razon Social:
         </td>
-        <td colspan="3"><input name="razonsocial" type="text" value="<?php echo $_POST[razonsocial]?>" size="80" onKeyUp="return tabular(event,this)">
+        <td colspan="3"><input name="razonsocial" type="text" value="<?php echo $_POST['razonsocial']?>" size="80" onKeyUp="return tabular(event,this)">
         </td>	</tr>  
 	   <tr  >
         <td class="saludo1">.: Direccion:
         </td>
-        <td colspan="3"><input name="direccion" type="text" value="<?php echo $_POST[direccion]?>" size="70" onKeyUp="return tabular(event,this)">
+        <td colspan="3"><input name="direccion" type="text" value="<?php echo $_POST['direccion']?>" size="70" onKeyUp="return tabular(event,this)">
         </td>
 		</tr>
 		<tr>
          <td class="saludo1">.: Telefono:
         </td>
-        <td><input name="telefono" type="text" value="<?php echo $_POST[telefono]?>" size="40" onKeyUp="return tabular(event,this)">
+        <td><input name="telefono" type="text" value="<?php echo $_POST['telefono']?>" size="40" onKeyUp="return tabular(event,this)">
         </td>
 		 <td class="saludo1">.: Celular:
         </td>
-        <td><input name="celular" type="text" value="<?php echo $_POST[celular]?>" size="40" onKeyUp="return tabular(event,this)">
+        <td><input name="celular" type="text" value="<?php echo $_POST['celular']?>" size="40" onKeyUp="return tabular(event,this)">
         </td>
        </tr>  
 	    <tr  >
         <td class="saludo1">.: E-mail:
         </td>
-        <td><input name="email" type="text" value="<?php echo $_POST[email]?>" size="40" onKeyUp="return tabular(event,this)">
+        <td><input name="email" type="text" value="<?php echo $_POST['email']?>" size="40" onKeyUp="return tabular(event,this)">
         </td>
          <td class="saludo1">.: Pagina Web:
         </td>
-        <td><input name="web" type="text" value="<?php echo $_POST[web]?>" size="40" onKeyUp="return tabular(event,this)">
+        <td><input name="web" type="text" value="<?php echo $_POST['web']?>" size="40" onKeyUp="return tabular(event,this)">
         </td>
        </tr> 
 	   <tr>
@@ -220,12 +220,12 @@ echo "<option value=$row[0] ";
             <?php
   		   $sqlr="Select * from danedpto order by nombredpto";
 			// echo $sqlr;
-		 			$resp = mysql_query($sqlr,$linkbd);
-				    while ($row =mysql_fetch_row($resp)) 
+		 			$resp = mysqli_query($linkbd,$sqlr);
+				    while ($row =mysqli_fetch_row($resp)) 
 				    {
 echo "<option value=$row[1] ";
 					$i=$row[1];
-					 if($i==$_POST[dpto])
+					 if($i==$_POST['dpto'])
 			 			{
 						 echo "SELECTED";
 						 }
@@ -240,13 +240,13 @@ echo "<option value=$row[1] ";
         <td><select name="mnpio" id="mnpio">
 			<option value="-1">:::: Seleccione Municipio ::::</option>
               <?php
-  		   $sqlr="Select * from danemnpio where  danemnpio.danedpto=".$_POST[dpto]." order by nom_mnpio";
-		  					$resp = mysql_query($sqlr,$linkbd);
-				    while ($row =mysql_fetch_row($resp)) 
+  		   $sqlr="Select * from danemnpio where  danemnpio.danedpto=".$_POST['dpto']." order by nom_mnpio";
+		  					$resp = mysqli_query($linkbd,$sqlr);
+				    while ($row =mysqli_fetch_row($resp)) 
 				    {
 echo "<option value=$row[2] ";
 					$i=$row[2];
-					 if($i==$_POST[mnpio])
+					 if($i==$_POST['mnpio'])
 			 			{
 						 echo "SELECTED";
 						 }
@@ -266,9 +266,9 @@ echo "<option value=$row[2] ";
     <input type="hidden" value="0" name="bt"/>
 <?php
 //***** busca tercero
-			 	if($_POST[bt]=='1')
+			 	if($_POST['bt']=='1')
 			 	{
-			  		$nresul=buscatercero($_POST[documento]);
+			  		$nresul=buscatercero($_POST['documento']);
 			  		if($nresul!='')
 			 		{			  
 			  			echo"
@@ -278,7 +278,7 @@ echo "<option value=$row[2] ";
 			  				</script>";
 			  		}
 			 	}	
-$valor=$_POST[persona];
+$valor=$_POST['persona'];
 switch ($valor) { 
    	case '-1': 
 //			alert("cambia");
@@ -322,15 +322,15 @@ switch ($valor) {
     </form>
   <?php
 //$oculto=$_POST['oculto'];
-if($_POST[oculto]=='2')
+if($_POST['oculto']=='2')
 {
-if ($_POST[documento]!="")
+if ($_POST['documento']!="")
  {
  $nr="1";
  $mxa=selconsecutivo('terceros','id_tercero');
-$sqlr="INSERT INTO terceros (id_tercero,nombre1,nombre2,apellido1,apellido2,razonsocial,direccion,telefono,celular,email,web,tipodoc,cedulanit,codver,depto,mnpio,persona,regimen, contribuyente,proveedor,empleado,estado)VALUES ('$mxa','".utf8_decode($_POST[nombre1])."','".utf8_decode($_POST[nombre2])."','".utf8_decode($_POST[apellido1])."','".utf8_decode($_POST[apellido2])."','".utf8_decode($_POST[razonsocial])."','".utf8_decode($_POST[direccion])."','$_POST[telefono]','$_POST[celular]','$_POST[email]','$_POST[web]',$_POST[tipodoc],'$_POST[documento]','$_POST[codver]','$_POST[dpto]','$_POST[mnpio]',$_POST[persona],$_POST[regimen],'$_POST[contribuyente]','$_POST[proveedor]','$_POST[empleado]','S')";
+$sqlr="INSERT INTO terceros (id_tercero,nombre1,nombre2,apellido1,apellido2,razonsocial,direccion,telefono,celular,email,web,tipodoc,cedulanit,codver,depto,mnpio,persona,regimen, contribuyente,proveedor,empleado,estado)VALUES ('$mxa','".$_POST['nombre1']."','".$_POST['nombre2']."','".$_POST['apellido1']."','".$_POST['apellido2']."','".$_POST['razonsocial']."','".$_POST['direccion']."','$_POST[telefono]','$_POST[celular]','$_POST[email]','$_POST[web]',$_POST[tipodoc],'$_POST[documento]','$_POST[codver]','$_POST[dpto]','$_POST[mnpio]',$_POST[persona],$_POST[regimen],'$_POST[contribuyente]','$_POST[proveedor]','$_POST[empleado]','S')";
  //echo "sqlr:".$sqlr;
-  if (!mysql_query($sqlr,$linkbd))
+  if (!mysqli_query($linkbd,$sqlr))
 	{
 	 echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
 //	 $e =mysql_error($respquery);
@@ -344,19 +344,19 @@ $sqlr="INSERT INTO terceros (id_tercero,nombre1,nombre2,apellido1,apellido2,razo
   else
   {
   echo "<table><tr><td class='saludo1'><center><h2>Se ha almacenado con Exito</h2></center></td></tr></table>";
-  $_POST[nombre1]="";
-  $_POST[nombre2]="";
-  $_POST[apellido1]="";
-  $_POST[apellido2]="";
-  $_POST[documento]="";
-  $_POST[codver]="";
-  $_POST[razonsocial]="";
-  $_POST[direccion]="";
-  $_POST[telefono]="";
-  $_POST[celular]="";
-  $_POST[email]="";
-  $_POST[web]="";
-  $_POST[oculto]="1";
+  $_POST['nombre1']="";
+  $_POST['nombre2']="";
+  $_POST['apellido1']="";
+  $_POST['apellido2']="";
+  $_POST['documento']="";
+  $_POST['codver']="";
+  $_POST['razonsocial']="";
+  $_POST['direccion']="";
+  $_POST['telefono']="";
+  $_POST['celular']="";
+  $_POST['email']="";
+  $_POST['web']="";
+  $_POST['oculto']="1";
     ?><script>
 cleanForm();
 </script><?php
