@@ -189,7 +189,7 @@ use Illuminate\Support\Arr;
                 //preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["activosGuardar"][$i][15], $f);
                 $fechaCompra =  $_POST["activosGuardar"][$i][15];
                 //preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["activosGuardar"][$i][16], $f);
-                $fechaActivacion =  $$_POST["activosGuardar"][$i][16];
+                $fechaActivacion =  $_POST["activosGuardar"][$i][16];
                 $unidadMedida = $_POST['activosGuardar'][$i][17];
                 $numeroMeses = $_POST['activosGuardar'][$i][19];
                 if ($_POST['activosGuardar'][$i][18] == true) {
@@ -222,8 +222,10 @@ use Illuminate\Support\Arr;
                 $sqlActivosDet = "INSERT INTO acticrearact_det (codigo, placa, nombre, clasificacion, grupo, tipo, prototipo, area, ubicacion, cc, dispoact, valor, referencia, modelo, serial, estadoactivo, fechacom, fechact, unidadmed, bloque, saldomesesdep, foto, ficha, saldodepact, valdepmen, tipo_mov, vigencia, estado) VALUES ('$codigoOrden', '$placa', '$nombre', '$clase', '$grupo', '$tipo', '$prototipo', '$dependencia', '$ubicacion', '$centroCosto', '$disposicion', '$valor', '$referencia', '$modelo', '$serial', '$estadoActivo', '$fechaCompra', '$fechaActivacion', '$unidadMedida', '$bloque', '$numeroMeses', '$fotoNombre', '$fichaNombre', '$valor', '$valorDepreciarMensual', '101', '$vigencia', 'S')";
                 mysqli_query($linkbd, $sqlActivosDet);
 
+                $filtroCodigo = substr($placa,0,6);
+
                 //Contabilidad
-                $sqlDebito = "SELECT cuenta_activo FROM acti_activos_det WHERE tipo LIKE '$tipo' AND disposicion_activos = '$disposicion' AND centro_costos LIKE '$centroCosto'";
+                $sqlDebito = "SELECT cuenta_activo FROM acti_activos_det WHERE tipo LIKE '$filtroCodigo' AND disposicion_activos = '$disposicion' AND centro_costos LIKE '$centroCosto'";
                 $rowDebito = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDebito));
 
                 $cuentaDebito = $rowDebito['cuenta_activo'];
