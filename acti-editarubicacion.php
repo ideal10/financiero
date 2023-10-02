@@ -2,8 +2,8 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 	$scroll=$_GET['scrtop'];
@@ -98,8 +98,8 @@
 <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 <span id="todastablas2"></span>
         <?php
-		$numpag=$_GET[numpag];
-		$limreg=$_GET[limreg];
+		$numpag=$_GET['numpag'];
+		$limreg=$_GET['limreg'];
 		$scrtop=26*$totreg;
 		?>
  <table>
@@ -118,15 +118,15 @@
 	</tr>
 </table>
 <?php
-			if ($_GET[idtipocom]!=""){echo "<script>document.getElementById('codrec').value=$_GET[idtipocom];</script>";}
+			if ($_GET['idtipocom']!=""){echo "<script>document.getElementById('codrec').value=$_GET[idtipocom];</script>";}
 			$sqlr="select MIN(CONVERT(id_cc, SIGNED INTEGER)), MAX(CONVERT(id_cc, SIGNED INTEGER)) from actiubicacion ORDER BY CONVERT(id_cc, SIGNED INTEGER)";
-			$res=mysql_query($sqlr,$linkbd);
-			$r=mysql_fetch_row($res);
-			$_POST[minimo]=$r[0];
-			$_POST[maximo]=$r[1];
-			if($_POST[oculto]==""){
-				if ($_POST[codrec]!="" || $_GET[idtipocom]!=""){
-					if($_POST[codrec]!=""){
+			$res=mysqli_query($linkbd,$sqlr);
+			$r=mysqli_fetch_row($res);
+			$_POST['minimo']=$r[0];
+			$_POST['maximo']=$r[1];
+			if($_POST['oculto']==""){
+				if ($_POST['codrec']!="" || $_GET['idtipocom']!=""){
+					if($_POST['codrec']!=""){
 						$sqlr="select *from actiubicacion where id_cc='$_POST[codrec]'";
 					}
 					else{
@@ -136,36 +136,36 @@
 				else{
 					$sqlr="select * from  actiubicacion ORDER BY CONVERT(id_cc, SIGNED INTEGER) DESC";
 				}
-				$res=mysql_query($sqlr,$linkbd);
-				$row=mysql_fetch_row($res);
-			   	$_POST[codigo]=$row[0];
-			   	$_POST[idcomp]=$row[0];
+				$res=mysqli_query($linkbd,$sqlr);
+				$row=mysqli_fetch_row($res);
+			   	$_POST['codigo']=$row[0];
+			   	$_POST['idcomp']=$row[0];
 			}
 
-if($_POST[oculto]!=2)
+if($_POST['oculto']!=2)
 {
-$linkbd=conectar_bd();
+$linkbd=conectar_v7();
 $sqlr="Select *from actiubicacion where id_cc=$_POST[idcomp]";
-$res=mysql_query($sqlr,$linkbd);
+$res=mysqli_query($linkbd,$sqlr);
 //echo $sqlr;
-while($row=mysql_fetch_row($res))
+while($row=mysqli_fetch_row($res))
   {
-   $_POST[idcomp]=$row[0];
-   $_POST[nombre]=$row[1];
-   $_POST[estado]=$row[2];
-   $_POST[codigo]=$row[0];
+   $_POST['idcomp']=$row[0];
+   $_POST['nombre']=$row[1];
+   $_POST['estado']=$row[2];
+   $_POST['codigo']=$row[0];
   }
 }
 
 			//NEXT
 			$sqln="select *from actiubicacion WHERE id_cc > '$_POST[idcomp]' ORDER BY id_cc ASC LIMIT 1";
-			$resn=mysql_query($sqln,$linkbd);
-			$row=mysql_fetch_row($resn);
+			$resn=mysqli_query($linkbd,$sqln);
+			$row=mysqli_fetch_row($resn);
 			$next="'".$row[0]."'";
 			//PREV
 			$sqlp="select *from actiubicacion WHERE id_cc < '$_POST[idcomp]' ORDER BY id_cc DESC LIMIT 1";
-			$resp=mysql_query($sqlp,$linkbd);
-			$row=mysql_fetch_row($resp);
+			$resp=mysqli_query($linkbd,$sqlp);
+			$row=mysqli_fetch_row($resp);
 			$prev="'".$row[0]."'";
 
 ?>
@@ -185,37 +185,37 @@ while($row=mysql_fetch_row($res))
         </td>
         <td style="width:10%">
 	        	    	<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
-        	<input name="codigo" id="codigo" type="text" value="<?php echo $_POST[codigo]?>" style="width:50%"  maxlength="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)">
+        	<input name="codigo" id="codigo" type="text" value="<?php echo $_POST['codigo']?>" style="width:50%"  maxlength="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)">
 	    	            <a href="#" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
-						<input type="hidden" value="<?php echo $_POST[maximo]?>" name="maximo" id="maximo">
-						<input type="hidden" value="<?php echo $_POST[minimo]?>" name="minimo" id="minimo">
-						<input type="hidden" value="<?php echo $_POST[codrec]?>" name="codrec" id="codrec">
+						<input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo" id="maximo">
+						<input type="hidden" value="<?php echo $_POST['minimo']?>" name="minimo" id="minimo">
+						<input type="hidden" value="<?php echo $_POST['codrec']?>" name="codrec" id="codrec">
         </td>
         <td class="saludo1">Nombre:
         </td>
-        <td><input name="nombre" id="nombre" type="text" value="<?php echo $_POST[nombre]?>" size="80"  onKeyUp="return tabular(event,this)">
+        <td><input name="nombre" id="nombre" type="text" value="<?php echo $_POST['nombre']?>" size="80"  onKeyUp="return tabular(event,this)">
         </td>
         <td class="saludo1">Activo:
         </td>
         <td><select name="estado" id="estado">
-          <option value="S" <?php if($_POST[estado]=='S') echo "selected" ?>>SI</option>
-          <option value="N" <?php if($_POST[estado]=='N') echo "selected" ?>>NO</option>
-        </select>   <input name="oculto" id="oculto" type="hidden" value="1">  <input name="idcomp" id="idcomp" type="hidden" value="<?php echo $_POST[idcomp]?>" >   </td>
+          <option value="S" <?php if($_POST['estado']=='S') echo "selected" ?>>SI</option>
+          <option value="N" <?php if($_POST['estado']=='N') echo "selected" ?>>NO</option>
+        </select>   <input name="oculto" id="oculto" type="hidden" value="1">  <input name="idcomp" id="idcomp" type="hidden" value="<?php echo $_POST['idcomp']?>" >   </td>
        </tr>  
 	   <tr><td></td></tr>                  
     </table>
     </form>
   <?php
 $oculto=$_POST['oculto'];
-if($_POST[oculto]==2)
+if($_POST['oculto']==2)
 {
-$linkbd=conectar_bd();
-if ($_POST[nombre]!="")
+$linkbd=conectar_v7();
+if ($_POST['nombre']!="")
  {
  $nr="1";
- $sqlr="update actiubicacion set nombre='".$_POST[nombre]."',estado='$_POST[estado]',id_cc='$_POST[codigo]' where id_cc='$_POST[idcomp]'";
+ $sqlr="update actiubicacion set nombre='".$_POST['nombre']."',estado='$_POST[estado]',id_cc='$_POST[codigo]' where id_cc='$_POST[idcomp]'";
  //echo "sqlr:".$sqlr;
-  if (!mysql_query($sqlr,$linkbd))
+  if (!mysqli_query($linkbd,$sqlr))
 	{
 	 echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
 //	 $e =mysql_error($respquery);

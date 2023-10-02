@@ -3,8 +3,8 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -39,19 +39,19 @@
 </table> 
 <form name="form2" method="post" action="acti-ubicacion.php">
   <?php
- if($_POST[oculto]=='')
+ if($_POST['oculto']=='')
 {
  		 $fec=date("d/m/Y");
-		 $_POST[fecha]=$fec; 	
- 	 	 $_POST[vigencia]=$vigencia;
+		 $_POST['fecha']=$fec; 	
+ 	 	 $_POST['vigencia']=$vigencia;
 		  $sqlr="select MAX(id_cc) from actiubicacion  order by id_cc Desc";
 		// echo $sqlr;
-		  $res=mysql_query($sqlr,$linkbd);
-		  $row=mysql_fetch_row($res);
-		  $_POST[codigo]=$row[0]+1;
-		  if(strlen($_POST[codigo])==1)
+		  $res=mysqli_query($linkbd,$sqlr);
+		  $row=mysqli_fetch_row($res);
+		  $_POST['codigo']=$row[0]+1;
+		  if(strlen($_POST['codigo'])==1)
 		   {
-			   $_POST[codigo]='0'.$_POST[codigo];
+			   $_POST['codigo']='0'.$_POST['codigo'];
 			}
 }
 ?>
@@ -62,11 +62,11 @@
       <tr  >
 	  <td class="saludo1">.: C&oacute;digo:
         </td>
-        <td><input name="codigo" type="text" value="<?php echo $_POST[codigo]?>" maxlength="2" size="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)">
+        <td><input name="codigo" type="text" value="<?php echo $_POST['codigo']?>" maxlength="2" size="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)">
         </td>
         <td class="saludo1">.: Nombre ubicaci&oacute;n:
         </td>
-        <td><input name="nombre" type="text" value="<?php echo $_POST[nombre]?>" size="80" onKeyUp="return tabular(event,this)">
+        <td><input name="nombre" type="text" value="<?php echo $_POST['nombre']?>" size="80" onKeyUp="return tabular(event,this)">
         </td>
         <td class="saludo1">.: Activo:
         </td>
@@ -79,15 +79,15 @@
     </form>
   <?php
 $oculto=$_POST['oculto'];
-if($_POST[oculto])
+if($_POST['oculto'])
 {
-$linkbd=conectar_bd();
-if ($_POST[nombre]!="")
+$linkbd=conectar_v7();
+if ($_POST['nombre']!="")
  {
  $nr="1";
- $sqlr="INSERT INTO actiubicacion (id_cc,nombre,estado)VALUES ('$_POST[codigo]','".($_POST[nombre])."', '$_POST[estado]')";
+ $sqlr="INSERT INTO actiubicacion (id_cc,nombre,estado)VALUES ('$_POST[codigo]','".($_POST['nombre'])."', '$_POST[estado]')";
  //echo "sqlr:".$sqlr;
-  if (!mysql_query($sqlr,$linkbd))
+  if (!mysqli_query($linkbd,$sqlr))
 	{
 	 echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
 //	 $e =mysql_error($respquery);
