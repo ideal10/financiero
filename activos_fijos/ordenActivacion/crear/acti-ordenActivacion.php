@@ -98,8 +98,10 @@ use Illuminate\Support\Arr;
 
         $out['disposiciones'] = $disposiciones;
 
-        $sqlOrden = "SELECT MAX(codigo+1) FROM acticrearact";
+        $sqlOrden = "SELECT MAX(codigo) FROM acticrearact";
         $rowOrden = mysqli_fetch_row(mysqli_query($linkbd, $sqlOrden));
+
+        $rowOrden[0] =+ 1;
 
         $out['codigoOrden'] = $rowOrden[0];
     }
