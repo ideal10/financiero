@@ -106,6 +106,7 @@
                                     <th class="titulosnew00" width="10%">Clase</th>
                                     <th class="titulosnew00" width="10%">Grupo</th>
                                     <th class="titulosnew00" width="10%">Tipo</th>
+                                    <th class="titulosnew00" width="10%">Dependencia</th>
                                     <th class="titulosnew00" width="10%">Valor</th>
                                     <th class="titulosnew00" width="5%">Estado</th>
                                 </tr>
@@ -121,6 +122,7 @@
                                     <td style="text-align:left; width: 10%;">{{ activo[5] }}</td>
                                     <td style="text-align:left; width: 10%;">{{ activo[6] }}</td>
                                     <td style="text-align:left; width: 10%;">{{ activo[7] }}</td>
+                                    <td style="text-align:center; width: 10%;">{{ activo[11] }}</td>
                                     <td style="text-align:right; width: 10%;">{{ formatonumero(activo[8]) }}</td>
                                     <td style="text-align:center; width: 5%;"><img v-bind:src="activo[9]" v-bind:title="activo[10]" width="40px" height="40px"></td>
                                 </tr>

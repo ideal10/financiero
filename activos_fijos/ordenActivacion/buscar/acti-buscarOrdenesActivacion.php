@@ -49,7 +49,7 @@ e<?php
             $filtroFechas = "";
         }
 
-        $sqlActivos = "SELECT CAB.codigo, CAB.origen, DET.placa, DET.nombre, CAB.fechareg, DET.clasificacion, DET.grupo, DET.tipo, DET.valor, CAB.estado FROM acticrearact_det AS DET INNER JOIN 
+        $sqlActivos = "SELECT CAB.codigo, CAB.origen, DET.placa, DET.nombre, CAB.fechareg, DET.clasificacion, DET.grupo, DET.tipo, DET.valor, CAB.estado, DET.area FROM acticrearact_det AS DET INNER JOIN 
         acticrearact AS CAB ON CAB.codigo = DET.codigo WHERE CAB.estado = 'S' $filtroOrdenes $filtroFechas $filtroPlacas ORDER BY CAST(DET.codigo AS unsigned) DESC";
         $resActivos = mysqli_query($linkbd, $sqlActivos);
         while ($rowActivos = mysqli_fetch_row($resActivos)) {
@@ -72,6 +72,11 @@ e<?php
             $rowTipo = mysqli_fetch_row(mysqli_query($linkbd, $sqlTipo));
 
             $tipo = $rowActivos[7] . " - " . $rowTipo[0];
+
+            $sqlArea = "SELECT nombrearea FROM planacareas WHERE estado = 'S' AND codarea = '$rowActivos[10]'";
+            $rowArea = mysqli_fetch_row(mysqli_query($linkbd, $sqlArea));
+
+            $area = $rowActivos[10] . " - " . $rowArea[0];
 
             switch ($rowActivos[9]) {
                 case 'S':
@@ -96,6 +101,7 @@ e<?php
             array_push($datos, $rowActivos[8]);
             array_push($datos, $estado);
             array_push($datos, $nEstado);
+            array_push($datos, $area);
             array_push($activos, $datos);
         }
 
