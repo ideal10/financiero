@@ -265,7 +265,7 @@
 		$totRecaudoSrv12 = $rowSrv12[0];
 
 		/////////////////////////////////////////
-
+		$totingresopresupuesto = 0;
 		$arreglo = generaReporteExternoIngreso($cuenta,$vigencia,$fechaf,$fechaf2);
 		$valorRecaudadoEntidadExterna = $arreglo[3]; 
 		$total = $totreccaja + $totsinreccaja + $totingssf + $totnotasban + $totrecatrans + $totrecatransgr + $totretencionEgre + $totsuperavit + $totretencionOrden + $totsp + $totrsp + $totregalias + $totreservas + $totingresopresupuesto + $valorRecaudadoEntidadExterna + $totavit + $totReser + $totRecaudoSrv + $totRecaudoSrv12;
@@ -322,8 +322,8 @@
 		}
 		$ejecucionxcuenta[0] = $presuDefinitivo;
 		if($regalias == 'S'){
-			$fecha1 = split("-",$fechaf);
-			$fecha2 = split("-",$fechaf2);
+			$fecha1 = explode("-", $fechaf);
+			$fecha2 = explode("-", $fechaf2);
 			$fechar1 = $vigenciari."-".$fecha1[1]."-".$fecha1[2];
 			$fechar2 = $vigenciari."-".$fecha2[1]."-".$fecha2[2];
 			$fechar3 = $vigenciarf."-".$fecha1[1]."-".$fecha1[2];
@@ -340,8 +340,8 @@
 			}
 		}
 		if($regalias == 'S'){
-			$fecha1 = split("-",$fechaf);
-			$fecha2 = split("-",$fechaf2);
+			$fecha1 = explode("-", $fechaf);
+			$fecha2 = explode("-", $fechaf2);
 			$fechar1 = $vigenciari."-".$fecha1[1]."-".$fecha1[2];
 			$fechar2 = $vigenciari."-".$fecha2[1]."-".$fecha2[2];
 			$fechar3 = $vigenciarf."-".$fecha1[1]."-".$fecha1[2];
@@ -362,8 +362,8 @@
 		}
 		$ejecucionxcuenta[1]=$totentAdicion;
 		if($regalias=='S'){
-			$fecha1 = split("-",$fechaf);
-			$fecha2 = split("-",$fechaf2);
+			$fecha1 = explode("-", $fechaf);
+			$fecha2 = explode("-", $fechaf2);
 			$fechar1 = $vigenciari."-".$fecha1[1]."-".$fecha1[2];
 			$fechar2 = $vigenciari."-".$fecha2[1]."-".$fecha2[2];
 			$fechar3 = $vigenciarf."-".$fecha1[1]."-".$fecha1[2];
@@ -384,8 +384,8 @@
 		}
 		$ejecucionxcuenta[2] = $totentReduccion;
 		if($regalias == 'S'){
-			$fecha1 = split("-",$fechaf);
-			$fecha2 = split("-",$fechaf2);
+			$fecha1 = explode("-", $fechaf);
+			$fecha2 = explode("-", $fechaf2);
 			$fechar1 = $vigenciari."-".$fecha1[1]."-".$fecha1[2];
 			$fechar2 = $vigenciari."-".$fecha2[1]."-".$fecha2[2];
 			$fechar3 = $vigenciarf."-".$fecha1[1]."-".$fecha1[2];
@@ -421,8 +421,8 @@
 		$pos = 0;
 		$pos1 = 0;
 		if($regalias == 'S'){
-			$fecha1 = split("-",$fechaf);
-			$fecha2 = split("-",$fechaf2);
+			$fecha1 = explode("-", $fechaf);
+			$fecha2 = explode("-", $fechaf2);
 			$fechar1 = $vigenciari."-".$fecha1[1]."-".$fecha1[2];
 			$fechar2 = $vigenciari."-".$fecha2[1]."-".$fecha2[2];
 			$fechar3 = $vigenciarf."-".$fecha1[1]."-".$fecha1[2];
@@ -455,8 +455,8 @@
 		$pos = 0;
 		$pos1 = 0;
 		if($regalias == 'S'){
-			$fecha1 = split("-",$fechaf);
-			$fecha2 = split("-",$fechaf2);
+			$fecha1 = explode("-", $fechaf);
+			$fecha2 = explode("-", $fechaf2);
 			$fechar1 = $vigenciari."-".$fecha1[1]."-".$fecha1[2];
 			$fechar2 = $vigenciari."-".$fecha2[1]."-".$fecha2[2];
 			$fechar3 = $vigenciarf."-".$fecha1[1]."-".$fecha1[2];
@@ -487,8 +487,8 @@
 		$totalCxPEnt = 0.0;
 		$totalCxPSal = 0.0;
 		if($regalias == 'S'){
-			$fecha1 = split("-",$fechaf);
-			$fecha2 = split("-",$fechaf2);
+			$fecha1 = explode("-", $fechaf);
+			$fecha2 = explode("-", $fechaf2);
 			$fechar1 = $vigenciari."-".$fecha1[1]."-".$fecha1[2];
 			$fechar2 = $vigenciari."-".$fecha2[1]."-".$fecha2[2];
 			$fechar3 = $vigenciarf."-".$fecha1[1]."-".$fecha1[2];
@@ -563,8 +563,8 @@
 		$ejecucionxcuenta[8] = $totalCxPEnt;
 		$totalEgresoSal = 0.0;
 		if($regalias == 'S'){
-			$fecha1 = split("-",$fechaf);
-			$fecha2 = split("-",$fechaf2);
+			$fecha1 = explode("-", $fechaf);
+			$fecha2 = explode("-", $fechaf2);
 			$fechar1 = $vigenciari."-".$fecha1[1]."-".$fecha1[2];
 			$fechar2 = $vigenciari."-".$fecha2[1]."-".$fecha2[2];
 			$fechar3 = $vigenciarf."-".$fecha1[1]."-".$fecha1[2];
@@ -4771,9 +4771,9 @@
 	function buscasipagaparafiscales($codigo,$tipo){
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
-		$sqlr="SELECT $tipo FROM humvariables WHERE codigo='$codigo'";
-		$res=mysqli_query($linkbd,$sqlr);
-		$r=mysqli_fetch_row($res);
+		$sqlr = "SELECT $tipo FROM ccpethumvariables WHERE codigo = '$codigo'";
+		$res = mysqli_query($linkbd,$sqlr);
+		$r = mysqli_fetch_row($res);
 		return $r[0];
 	}
 	function obtenerNombreZona($codigo,$tipo){
