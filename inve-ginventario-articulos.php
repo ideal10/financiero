@@ -1,12 +1,12 @@
 <?php
-	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
-	sesion();
-	$linkbd=conectar_v7();
-	$linkbd -> set_charset("utf8");
-	date_default_timezone_set("America/Bogota");
+  	session_start();
+  	$linkbd=conectar_v7();  
+  	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
+  	header("Cache-control: private"); // Arregla IE 6
+  	date_default_timezone_set("America/Bogota");
+	titlepag();
 ?>
 <!DOCTYPE >
 <html lang="es">
