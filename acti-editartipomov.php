@@ -2,8 +2,8 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
@@ -172,8 +172,8 @@ document.form2.nomrev.value=document.form2.nombre.value;
 <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 <span id="todastablas2"></span>
         <?php
-		$numpag=$_GET[numpag];
-		$limreg=$_GET[limreg];
+		$numpag=$_GET['numpag'];
+		$limreg=$_GET['limreg'];
 		$scrtop=26*$totreg;
 		?>
 <table>
@@ -194,38 +194,38 @@ document.form2.nomrev.value=document.form2.nombre.value;
 
 <?php
 //$vigencia=date(Y);
-//$linkbd=conectar_bd();
-	$_POST[codtm]=$_GET[tm];
-	$_POST[codmov]=$_GET[codigo];
+//$linkbd=conectar_v7();
+	$_POST['codtm']=$_GET['tm'];
+	$_POST['codmov']=$_GET['codigo'];
  ?>	
 <?php
-if($_POST[oculto]==0){
-	$linkbd=conectar_bd();
-	if($_GET[tm]>2)
-		$vartm=$_GET[tm]-2;
+if($_POST['oculto']==0){
+	$linkbd=conectar_v7();
+	if($_GET['tm']>2)
+		$vartm=$_GET['tm']-2;
 	else
-		$vartm=$_GET[tm];
+		$vartm=$_GET['tm'];
 	$sqlr="select * from acti_tipomov where acti_tipomov.codigo='$_GET[codigo]' and tipom='$vartm'";
 	//echo $sqlr;
-	$res=mysql_query($sqlr,$linkbd); 
-	while ($row=mysql_fetch_row($res)){
-		$_POST[tipom]=$row[1];
-		$_POST[nombre]=$row[2];
-		$_POST[numero]=$row[0];
-		$_POST[tmov]=$row[1];
-		$_POST[nomrev]=$row[2];
-		$_POST[numrev]=$row[0];
+	$res=mysqli_query($linkbd,$sqlr); 
+	while ($row=mysqli_fetch_row($res)){
+		$_POST['tipom']=$row[1];
+		$_POST['nombre']=$row[2];
+		$_POST['numero']=$row[0];
+		$_POST['tmov']=$row[1];
+		$_POST['nomrev']=$row[2];
+		$_POST['numrev']=$row[0];
 	}
 }
 else{
-	$linkbd=conectar_bd();
+	$linkbd=conectar_v7();
 	$sqlr="select *from acti_tipomov where acti_tipomov.codigo='$_POST[numero]' and tipom='$_POST[tmov]'  ";
 	//echo $sqlr;
-	$res=mysql_query($sqlr,$linkbd); 
-	while ($row=mysql_fetch_row($res)){
-		$_POST[tipom]=$row[1];
-		$_POST[numero]=$row[0];
-		$_POST[numrev]=$row[0];
+	$res=mysqli_query($linkbd,$sqlr); 
+	while ($row=mysqli_fetch_row($res)){
+		$_POST['tipom']=$row[1];
+		$_POST['numero']=$row[0];
+		$_POST['numrev']=$row[0];
 	}
 }
 
@@ -244,46 +244,46 @@ else{
       </tr>
       <tr>
       <td class="saludo1">Tipo Mov:</td><td><select name="tipom" onChange="validar()">
-		   <option value="1" <?php if($_POST[tipom]=='1') echo "SELECTED"; ?>>1 - Entrada</option>
-          <option value="2" <?php if($_POST[tipom]=='2') echo "SELECTED"; ?>>2 - Salida</option>
-		  </select>  <input type="hidden" value="" name="oculto"> <input type="hidden" value="<?php echo $_POST[tmov]?>" name="tmov"></td>
+		   <option value="1" <?php if($_POST['tipom']=='1') echo "SELECTED"; ?>>1 - Entrada</option>
+          <option value="2" <?php if($_POST['tipom']=='2') echo "SELECTED"; ?>>2 - Salida</option>
+		  </select>  <input type="hidden" value="" name="oculto"> <input type="hidden" value="<?php echo $_POST['tmov']?>" name="tmov"></td>
 		<td  class="saludo1">Codigo Tipo Mov.:</td>
-        <td valign="middle" ><input type="text" id="codtipomov" name="codtipomov" size="10"  value="<?php if($_POST[tipom]=="") echo 1; else echo $_POST[tipom]; ?>"  readonly=readonly><input type="hidden" id="codtm" name="codtm" value="<?php echo $_POST[codtm]?>" ><input type="hidden" id="codmov" name="codmov" value="<?php echo $_POST[codmov]?>" ></td>
+        <td valign="middle" ><input type="text" id="codtipomov" name="codtipomov" size="10"  value="<?php if($_POST['tipom']=="") echo 1; else echo $_POST['tipom']; ?>"  readonly=readonly><input type="hidden" id="codtm" name="codtm" value="<?php echo $_POST['codtm']?>" ><input type="hidden" id="codmov" name="codmov" value="<?php echo $_POST['codmov']?>" ></td>
 		<td width="119" class="saludo1">Codigo:</td>
           <td valign="middle" ><input type="text" id="numero" name="numero" size="10" onKeyPress="javascript:return solonumeros(event)" 
-		  onKeyUp="return tabular(event,this)" value="<?php echo $_POST[numero]?>" onClick="document.getElementById('numero').focus();document.getElementById('numero').select();" readonly></td>
+		  onKeyUp="return tabular(event,this)" value="<?php echo $_POST['numero']?>" onClick="document.getElementById('numero').focus();document.getElementById('numero').select();" readonly></td>
 		 <td width="119" class="saludo1">Nombre:</td>
           <td valign="middle" ><input type="text" id="nombre" name="nombre" size="80" 
-		  onKeyUp="return tabular(event,this)" value="<?php echo $_POST[nombre]?>" onClick="document.getElementById('acuerdo').focus();document.getElementById('acuerdo').select();" onKeyDown="rever()" onChange="rever()"></td>
+		  onKeyUp="return tabular(event,this)" value="<?php echo $_POST['nombre']?>" onClick="document.getElementById('acuerdo').focus();document.getElementById('acuerdo').select();" onKeyDown="rever()" onChange="rever()"></td>
 	    </tr>
          <tr>
         <td></td><td></td>		
         	<td  class="saludo1">Codigo Tipo Mov.:</td>
-          	<td valign="middle" ><input type="text" id="codtipomov" name="codtipomov" size="10"  value="<?php if($_POST[tipom]=="")echo 3; else echo $_POST[tipom]+2; ?>"  readonly=readonly></td>
+          	<td valign="middle" ><input type="text" id="codtipomov" name="codtipomov" size="10"  value="<?php if($_POST['tipom']=="")echo 3; else echo $_POST['tipom']+2; ?>"  readonly=readonly></td>
         <td width="119" class="saludo1">Codigo Reversi&oacute;n:</td>
-          <td valign="middle" ><input type="text" id="numrev" name="numrev" size="10"  value="<?php echo $_POST[numrev]?>"  readonly=readonly></td>
+          <td valign="middle" ><input type="text" id="numrev" name="numrev" size="10"  value="<?php echo $_POST['numrev']?>"  readonly=readonly></td>
 		
         <td width="119" class="saludo1">Nombre Reversi&oacute;n:</td>
           <td valign="middle" ><input type="text" id="nomrev" name="nomrev" size="80" 
-		   value="<?php echo $_POST[nomrev]?>" readonly=readonly> </td>
+		   value="<?php echo $_POST['nomrev']?>" readonly=readonly> </td>
         
         </tr>
     </table>
 </form>
 	<?php 
 	//********** GUARDAR EL COMPROBANTE ***********
-	if($_POST[oculto]=='2'){
+	if($_POST['oculto']=='2'){
 		//rutina de guardado cabecera
-		$linkbd=conectar_bd();	
+		$linkbd=conectar_v7();	
 		$sqlr="update acti_tipomov set nombre='$_POST[nombre]' where codigo='$_POST[numero]' and tipom='$_POST[tipom]'";
 		//echo $sqlr;
-		if(!mysql_query($sqlr,$linkbd)){
+		if(!mysqli_query($linkbd,$sqlr)){
 			echo"<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
 		 }
 		 else{
-			$sqlr="update acti_tipomov set nombre='$_POST[nombre]' where codigo='$_POST[numero]' and tipom='".($_POST[tipom]+2)."'";
+			$sqlr="update acti_tipomov set nombre='$_POST[nombre]' where codigo='$_POST[numero]' and tipom='".($_POST['tipom']+2)."'";
 			//echo $sqlr;
-			if(!mysql_query($sqlr,$linkbd)){
+			if(!mysqli_query($linkbd,$sqlr)){
 					echo"<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
 		 	}
 			else{	 

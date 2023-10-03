@@ -17,6 +17,27 @@
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+		<script>
+			function guardar() {
+				Swal.fire({
+					icon: 'question',
+					title: 'Seguro que quieres guardar?',
+					showDenyButton: true,
+					confirmButtonText: 'Guardar',
+					denyButtonText: 'Cancelar',
+					}).then((result) => {
+						if (result.isConfirmed) {
+							document.form2.oculto.value='2';
+							document.form2.submit();
+						} else if (result.isDenied) {
+							Swal.fire('Guardar cancelado', '', 'info')
+						}
+					}
+				)
+			}
+		</script>
 <?php titlepag();?>
 </head>
 <body>
@@ -28,7 +49,7 @@
 	<tr>
 		<td colspan="3" class="cinta">
 			<a href="acti-ubicacion.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-			<a class="mgbt"><img src="imagenes/guardad.png"/></a>
+			<a class="mgbt" onclick="guardar()"><img src="imagenes/guarda.png"/></a>
 			<a href="acti-buscaubicacion.php" class="mgbt"><img src="imagenes/busca.png"  title="Buscar" /></a>
 			<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 			<a onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
@@ -78,35 +99,27 @@
     </table>
     </form>
   <?php
-$oculto=$_POST['oculto'];
-if($_POST['oculto'])
-{
-$linkbd=conectar_v7();
-if ($_POST['nombre']!="")
- {
- $nr="1";
- $sqlr="INSERT INTO actiubicacion (id_cc,nombre,estado)VALUES ('$_POST[codigo]','".($_POST['nombre'])."', '$_POST[estado]')";
- //echo "sqlr:".$sqlr;
-  if (!mysqli_query($linkbd,$sqlr))
+	$oculto=$_POST['oculto'];
+
+	if($_POST['oculto'] == "2")
 	{
-	 echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
-//	 $e =mysql_error($respquery);
-	 echo "Ocurri� el siguiente problema:<br>";
-  	 //echo htmlentities($e['message']);
-  	 echo "<pre>";
-     ///echo htmlentities($e['sqltext']);
-    // printf("\n%".($e['offset']+1)."s", "^");
-     echo "</pre></center></td></tr></table>";
+		$linkbd=conectar_v7();
+		if ($_POST['nombre']!="") {
+			$nr="1";
+			$sqlr="INSERT INTO actiubicacion (id_cc,nombre,estado)VALUES ('$_POST[codigo]','".($_POST['nombre'])."', '$_POST[estado]')";
+			if (!mysqli_query($linkbd,$sqlr)) {
+				echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
+				echo "Ocurri� el siguiente problema:<br>";
+				echo "<pre>";
+				echo "</pre></center></td></tr></table>";
+			}
+		else {
+			echo "<table><tr><td class='saludo1'><center>Se ha almacenado con Exito <img src='imagenes\confirm.png' ></center></td></tr></table>";
+		}
 	}
-  else
-  {
-  echo "<table><tr><td class='saludo1'><center>Se ha almacenado con Exito <img src='imagenes\confirm.png' ></center></td></tr></table>";
-  }
- }
-else
- {
-  echo "<table class='inicio'><tr><td class='saludo1'><center>Falta informacion para Crear la Ubicacion <img src='imagenes\alert.png' ></center></td></tr></table>";
- }
+	else {
+		echo "<table class='inicio'><tr><td class='saludo1'><center>Falta informacion para Crear la Ubicacion <img src='imagenes\alert.png' ></center></td></tr></table>";
+	}
 }
 ?>
 </body>
