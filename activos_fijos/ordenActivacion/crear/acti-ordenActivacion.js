@@ -51,6 +51,8 @@ var app = new Vue({
         activosGuardar: [],
         unidades: [],
         totalActivos: 0,
+        cedula: '',
+        responsable: '',
 
         //Variables reversion
         ordenRev: '',
@@ -272,6 +274,27 @@ var app = new Vue({
             this.fotoFicha = file;
         },
 
+        buscarCedula: async function(cedula) {
+
+            if (cedula != "") {
+                await axios.post(URL+'?action=buscaResponsable&cedula='+cedula)
+                .then((response) => {
+                    
+                    console.log(response.data);
+                    if (response.data.nombre == "") {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'No se ha encontrado',
+                            text: 'Revisa el documento que escribiste'
+                        })
+                    }
+                    else {
+                        this.responsable = response.data.nombre;
+                    }
+                });
+            }
+        },
+
         agregarActivo: function() {
 
             if (
@@ -295,7 +318,9 @@ var app = new Vue({
                     this.estadoActivo != "" &&
                     fechaCompra != "" &&
                     fechaActivacion != "" &&
-                    this.unidadMedida != ""
+                    this.unidadMedida != "" &&
+                    this.responsable != "" &&
+                    this.cedula != ""
                 ) {
 
                     var temporal = [];
@@ -332,6 +357,7 @@ var app = new Vue({
 
                     temporal.push(bloque);
                     temporal.push(this.mesesDepreciados);
+                    temporal.push(this.responsable);
                     this.activos.push(temporal);
 
                     if (this.foto != "") {
@@ -372,6 +398,7 @@ var app = new Vue({
                     temporalGuardar.push(this.mesesDepreciados);
                     temporalGuardar.push(this.foto);
                     temporalGuardar.push(this.fotoFicha);
+                    temporalGuardar.push(this.cedula);
                     this.activosGuardar.push(temporalGuardar);
                     //redirigue a la otra pestaña
                     this.tabgroup1 = 2; 
