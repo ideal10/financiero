@@ -137,6 +137,23 @@ use Illuminate\Support\Arr;
         $out['placa'] = $orden;
     }
 
+    if ($action == "buscaResponsable") {
+
+        $cedula = $_GET['cedula'];
+
+        $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2 FROM terceros WHERE cedulanit = '$cedula'";
+        $rowTercero = mysqli_fetch_row(mysqli_query($linkbd, $sqlTercero));
+
+        if ($rowTercero[0] != ""){
+            $nombre = $rowTercero[0] . " " . $rowTercero[1] . " " . $rowTercero[2] . " " .$rowTercero[3];
+        }
+        else {
+            $nombre = "";
+        }
+
+        $out['nombre'] = $nombre;
+    }
+
     if ($action == 'guardar') {
 
         //guarda primero en modulo y luego hace contabilidad
@@ -201,6 +218,7 @@ use Illuminate\Support\Arr;
                     $valorDepreciarMensual = $valor / $numeroMeses;
                     $valorDepreciarMensual = round($valorDepreciarMensual, 2);
                 }
+                $cedula = $_POST['activosGuardar'][$i][22];
 
                 $fotoNombre = $_FILES['activosGuardar']['name'][$i][0];
                 $fichaNombre = $_FILES['activosGuardar']['name'][$i][1];
@@ -221,6 +239,9 @@ use Illuminate\Support\Arr;
 
                 $sqlActivosDet = "INSERT INTO acticrearact_det (codigo, placa, nombre, clasificacion, grupo, tipo, prototipo, area, ubicacion, cc, dispoact, valor, referencia, modelo, serial, estadoactivo, fechacom, fechact, unidadmed, bloque, saldomesesdep, foto, ficha, saldodepact, valdepmen, tipo_mov, vigencia, estado) VALUES ('$codigoOrden', '$placa', '$nombre', '$clase', '$grupo', '$tipo', '$prototipo', '$dependencia', '$ubicacion', '$centroCosto', '$disposicion', '$valor', '$referencia', '$modelo', '$serial', '$estadoActivo', '$fechaCompra', '$fechaActivacion', '$unidadMedida', '$bloque', '$numeroMeses', '$fotoNombre', '$fichaNombre', '$valor', '$valorDepreciarMensual', '101', '$vigencia', 'S')";
                 mysqli_query($linkbd, $sqlActivosDet);
+
+                $sqlResponsable = "INSERT INTO acticrearact_det_responsable(tercero, placa, estado) VALUES ('$cedula', '$placa', 'S')";
+                mysqli_query($linkbd, $sqlResponsable);
 
                 $filtroCodigo = substr($placa,0,6);
 

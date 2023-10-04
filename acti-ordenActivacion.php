@@ -403,6 +403,14 @@
                                             <td>
                                                 <input type="text" v-model="mesesDepreciados" :readonly="depreacionBloque == true" style = "text-align: center;">
                                             </td>   
+
+                                            <td class="textonew01" style="width:3.5cm;">.: Responsable:</td>
+                                            <td>
+                                                <input type="text" v-model="cedula" @change="buscarCedula(cedula)" class="colordobleclik">
+                                            </td>
+                                            <td colspan="2">
+                                                <input type="text" v-model="responsable" style="width: 100%;" readonly>
+                                            </td>
                                         </tr>
 
                                         <tr>
@@ -452,6 +460,7 @@
                                                     <th class="titulosnew00">Unidad de medida</th>
                                                     <th class="titulosnew00">Depreciación en bloque</th>
                                                     <th class="titulosnew00">Depreciación individual</th>
+                                                    <th class="titulosnew00">Responsable</th>
                                                     <th class="titulosnew00">Foto</th>
                                                     <th class="titulosnew00">Ficha tecnica</th>
                                                     <th class="titulosnew00">Eliminar</th>
@@ -480,6 +489,7 @@
                                                     <td style="text-align:center;">{{ activo[17] }}</td>
                                                     <td style="text-align:center;">{{ activo[18] }}</td>
                                                     <td style="text-align:center;">{{ activo[19] }}</td>
+                                                    <td style="text-align:center;">{{ activo[20] }}</td>
                                                     <td style="text-align:center;"><img v-bind:src="img" width="40px" height="40px"></td>
                                                     <td style="text-align:center;"><img v-bind:src="img2" width="40px" height="40px"></td>
                                                     <td style="text-align:center;"><img src="imagenes/eliminar.png" width="40px" height="40px" @click="eliminarActivoAgregado(activo)"></td>
