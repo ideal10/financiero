@@ -2410,23 +2410,6 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 														$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('11 $consec','".$row1['cuenta']."','".$_POST['tercero']."' ,'".$cc."' , 'Descuento ".$nomDescuento."','',0,".$valordes.",'1' ,'".$vigencia."')";
 														mysqli_query($linkbd_V7, $sqlr);
 													}
-													
-													$sq = "SELECT cuentapres FROM tesoretenciones_det_presu WHERE id_retencion='".$rowdes['id']."'";
-													$rs = mysqli_query($linkbd_V7, $sq);
-													while($rw1 = mysqli_fetch_row($rs))
-													{
-														$ideg=$_POST['idcomp'];
-														//*** afectacion pptal DESCUENTOS
-														if($rw1[0]!='')
-														{
-															$sqlSeccionPresupuestal = "SELECT id_seccion_presupuestal FROM pptoseccion_presupuestal LIMIT 1";
-															$rowSeccionPresupuestal = mysqli_fetch_row(mysqli_query($linkbd, $sqlSeccionPresupuestal));
-															//*** afectacion pptal DESCUENTOS
-															$sql = "insert into pptoretencionpago(cuenta,idrecibo,valor,vigencia,tipo,seccion_presupuestal,medio_pago,vigencia_gasto) values ('".$rw1[0]."',$ideg,$valordes,'$vigegreso','egreso','$rowSeccionPresupuestal[0]','CSF','1')";
-															mysqli_query($linkbd_V7, $sql); 	
-														}
-														
-													}
 												}
 											}
 										}
@@ -2656,35 +2639,6 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 					}
 					else
 					{
-						
-						/* if($_POST['selectipo']=='servicio')
-						{
-							$sql = "SELECT codcompro,pagos FROM inv_servicio_cxp WHERE cxp='$_POST[cxp]' ";	
-							$res = mysqli_query($linkbd_V7, $sql);
-							$codcomp=-1;
-							$pagosok=0;
-							while($row = mysqli_fetch_row($res)){
-							$codcomp = $row[0];
-							$arreglopagos = explode(",",$row[1]);
-							for($i=0;$i<count($arreglopagos);$i++ )
-							{
-								$pagosok++;
-								$sql = "UPDATE inv_servicio_det SET estado='S' WHERE  codcompro='$row[0]' AND numpago='".$arreglopagos[$i]."' ";
-								mysqli_query($linkbd_V7, $sql);
-								$sql = "UPDATE inv_servicio_cxp SET estado='S' WHERE  cxp='$_POST[cxp]'  ";
-								mysqli_query($linkbd_V7, $sql);
-							}
-							
-						 }
-							 if($codcomp!=-1)
-							 {
-								$sql = "UPDATE inv_servicio SET numpagosok=numpagosok-$pagosok ,estado='A' WHERE codcompro='$codcomp' ";	
-								mysqli_query($linkbd_V7, $sql);
-							}
-						} */
-						
-								
-
 						$sqlrCab = "INSERT INTO comprobante_cab(numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, diferencia, estado) VALUES('$_POST[cxp]', 2011, '$fechaf', '$_POST[descripcion]', '$_POST[valorcxp]', '$_POST[valorcxp]', 0, 1)";
 						mysqli_query($linkbd_V7, $sqlrCab);
 
@@ -2739,14 +2693,14 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 						
 						cargartrazas('teso', 'tesoordenpago', 'insert', "$_POST[cxp]", '', $_POST['cxp'], '', $_POST['descripcion'], $sqlr);
 						
-						for($x=0;$x<count($_POST['dcuentas']);$x++)
-						{
+						/* for($x=0;$x<count($_POST['dcuentas']);$x++)
+						{ */
 							/* $sqlr="insert into tesoordenpago_det(id_orden,cuentap,valor,vigencia,fuente,tipo_mov,estado,productoservicio, indicador_producto, bpim) values('$_POST[cxp]','".$_POST['dcuentas'][$x]."',0,'$_POST[vigencia]','".$_POST['drecursos'][$x]."','401','R','".$_POST['productoServicio'][$x]."', '".$_POST['indicador_producto'][$x]."', '$_POST[bpim]')";
 							mysqli_query($linkbd_V7, $sqlr); */
 
 							/* $sqlrCuetas = "INSERT INTO tesoordenpago_cuenta (id_orden, cuenta_deb, cuenta_cred, rubro, fuente, productoservicio, indicador_producto, tipo_mov, usuario, estado) VALUES ('$_POST[cxp]', '".$_POST['cuentaDebito'][$x]."', '".$_POST['cuentaCredito'][$x]."', '".$_POST['dcuentas'][$x]."', '".$_POST['drecursos'][$x]."', '".$_POST['productoServicio'][$x]."', '".$_POST['indicador_producto'][$x]."', '$_POST[tipomovimiento]', '".$_SESSION['nickusu']."', 'S')";
 							mysqli_query($linkbd_V7, $sqlrCuetas); */
-						}
+						/* } */
 						
 						echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha reversado la Orden de pago con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
 						echo "<script>funcionmensaje();</script>";

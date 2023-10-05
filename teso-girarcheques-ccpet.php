@@ -798,9 +798,7 @@
 									
 									$totaldes=0;
 									$_POST['dndescuentos']=array();
-									//$_POST[ddescuentos]=array();
-									$_POST['dporcentajes']=array();				
-									//$_POST[ddesvalores]=array();
+									$_POST['dporcentajes']=array();
 
 									$gdndescuentos=array();
 									$gddescuentos=array();
@@ -837,7 +835,6 @@
 										$iter2=$aux;
 										$cr=$cr+1;
 		 							}
-									//echo "<br>c: ".count($gdndescuentos);
 									$_POST['contrete']=$cr;
 		 						}
 								echo"
@@ -852,32 +849,7 @@
 						
 	   				</div>
   			 	</div> 
-				<?php
-				/* $_POST['sinConta']=array();
-				$_POST['cuentaDebito'] = array();
-				$_POST['cuentaCredito'] = array();
-				$nametab=''; */
-				//echo count($_POST[dcuentas]);
-				/* for($x = 0; $x<count($_POST['dcuentas']); $x++)
-				{
-					//se realiza la consulta del concept contble y el tipo para buscar la tabla conceptos contables
-					$sqrlCuentaContable = "SELECT cuenta_deb, cuenta_cred FROM tesoordenpago_cuenta WHERE id_orden='".$_POST['orden']."' AND  rubro='".$_POST['dcuentas'][$x]."' AND fuente='".$_POST['drecursos'][$x]."' AND productoservicio='".$_POST['productoServicio'][$x]."' AND indicador_producto='".$_POST['indicador_producto'][$x]."' AND tipo_mov='201' AND estado='S' ";
-					$resCuentaContable = mysqli_query($linkbd, $sqrlCuentaContable);
-					$rowCuentaContable = mysqli_fetch_row($resCuentaContable);
-					
-					if($rowCuentaContable[0] == '')
-					{
-						$_POST['cuentaDebito'][$_POST['dcuentas'][$x].''.$_POST['drecursos'][$x].''.$_POST['productoServicio'][$x].''.$_POST['indicador_producto'][$x]] = "Sin Cuenta";
-						$_POST['cuentaCredito'][$_POST['dcuentas'][$x].''.$_POST['drecursos'][$x].''.$_POST['productoServicio'][$x].''.$_POST['indicador_producto'][$x]] = "Sin Cuenta";
-						$faltaAtributoContable = true;
-					}
-					else
-					{
-						$_POST['cuentaDebito'][$_POST['dcuentas'][$x].''.$_POST['drecursos'][$x].''.$_POST['productoServicio'][$x].''.$_POST['indicador_producto'][$x]] = $rowCuentaContable[0];
-						$_POST['cuentaCredito'][$_POST['dcuentas'][$x].''.$_POST['drecursos'][$x].''.$_POST['productoServicio'][$x].''.$_POST['indicador_producto'][$x]] = $rowCuentaContable[1];
-					}
-				} */
-				?>
+				
 				<div class="tab">
 					<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?>>
 					<label for="tab-3" >Contabilidad</label>
@@ -909,10 +881,7 @@
 								$iter2='saludo2';
 								for ($x=0;$x<count($_POST['dcuentas']);$x++)
 								{		
-									$chk=''; 
-									// echo "a".$_POST[dcuentas][$x];
-									//$ch=esta_en_array($_POST['rubros'],$_POST['sinConta'][$x]);
-									//var_dump($_POST['dvalores']);
+									$chk='';
 									$sqlrCuentaCont = "SELECT cuenta_cred FROM tesoordenpago_cuenta WHERE id_orden = '$_POST[orden]' AND rubro = '".$_POST['dcuentas'][$x]."' AND productoservicio = '".$_POST['productoServicio'][$x]."' AND fuente = '".$_POST['drecursos'][$x]."' AND indicador_producto = '".$_POST['indicador_producto'][$x]."' AND codigo_vigenciag = '".$_POST['dvigenciaGasto'][$x]."' AND medio_pago = '".$_POST['medio_pago'][$x]."' AND seccion_presupuestal = '".$_POST['dseccion_presupuestal'][$x]."' AND bpim = '".$_POST['bpim'][$x]."'";//echo $sqlrCuentaCont."<br>";
 
 									$resCuentaCont = mysqli_query($linkbd, $sqlrCuentaCont);
@@ -1316,27 +1285,40 @@
 																	$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$row1['cuenta']."','".$_POST['tercero']."' ,'".$cc."' , 'Descuento ".$gdndescuentos[$x]."','',0,".$valordes.",'1' ,'".$vigegreso."')";
 																	mysqli_query($linkbd, $sqlr);
 																}
-																
-																$sq="SELECT cuentapres FROM tesoretenciones_det_presu WHERE id_retencion='".$rowdes['id']."'"; 
-																$rs=mysqli_query($linkbd, $sq);
-																while($rw1=mysqli_fetch_row($rs))
-																{
-																	//$ideg=$_POST[idcomp];
-																	//*** afectacion pptal DESCUENTOS
-																	if($rw1[0]!='')
-																	{
-																		$sqlSeccionPresupuestal = "SELECT id_seccion_presupuestal FROM pptoseccion_presupuestal LIMIT 1";
-																		$rowSeccionPresupuestal = mysqli_fetch_row(mysqli_query($linkbd, $sqlSeccionPresupuestal));
-																		//*** afectacion pptal DESCUENTOS
-																		$sql="insert into pptoretencionpago(cuenta,idrecibo,valor,vigencia,tipo,seccion_presupuestal,medio_pago,vigencia_gasto) values ('".$rw1[0]."',$ideg,$valordes,'$vigegreso','egreso','$rowSeccionPresupuestal[0]','CSF','1')";
-																		mysqli_query($linkbd, $sql); 	
-																	}
-																}
 															}
 														}
 
 													}
 													//echo "$valopb $valordes <br>";
+												}
+											}
+										}
+
+										$sqlrRetencion = "SELECT TB1.* FROM tesoordenpago_retenciones AS TB1, tesoretenciones AS TB2 WHERE TB1.id_orden='".$_POST['orden']."' AND TB1.id_retencion = TB2.id AND TB2.terceros = ''";
+										$resRetencion = mysqli_query($linkbd, $sqlrRetencion);
+										while ($rowRetencion = mysqli_fetch_row($resRetencion))
+										{
+											$sqlr="SELECT * FROM tesoretenciones_det,tesoretenciones_det_presu WHERE tesoretenciones_det.id=tesoretenciones_det_presu.id_retencion AND tesoretenciones_det.codigo='".$rowRetencion[0]."'";
+											//echo $sqlr."<br>";
+											$resdes = mysqli_query($linkbd, $sqlr);	
+											$valordescuento = 0;
+											while($rowdes = mysqli_fetch_assoc($resdes))
+											{
+												if($_POST['iva'] > 0 && $rowdes['tercero']==1)
+												{
+													$valordescuento=round($rowRetencion[3]*($rowdes['porcentaje']/100),0);
+												}
+												else
+												{
+													$valordescuento=round(($rowRetencion[3])*($rowdes['porcentaje']/100),0);
+												}
+												if($rowdes['cuentapres']!="")
+												{
+													$sqlrFuente = "SELECT fuente FROM ccpetinicialing WHERE cuenta = '".$rowdes['cuentapres']."' ORDER BY vigencia DESC LIMIT 1";
+													$respFuente = mysqli_query($linkbd, $sqlrFuente);
+													$rowFuente = mysqli_fetch_row($respFuente);
+													$sql = "insert into pptoretencionpago(cuenta, idrecibo, valor, vigencia, tipo, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values ('".$rowdes['cuentapres']."', '".$_POST['egreso']."', $valordescuento,'".$_POST['vigenciaop']."', 'egreso', '".$rowFuente[0]."', '16', 'CSF', '1')";
+													mysqli_query($linkbd, $sql); 	
 												}
 											}
 										}
