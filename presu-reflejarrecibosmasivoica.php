@@ -257,7 +257,7 @@
 									echo "<script>updateProgress($progress);</script>";
 									flush();
 									usleep(10000);
-									$sql = "SELECT SUM(valor) FROM pptorecibocajappto WHERE idrecibo = '$row[0]'";
+									$sql = "SELECT SUM(valor) FROM pptorecibocajappto WHERE idrecibo = '$row[0]' AND cuenta <> '' AND valor > 0";
 									$rs = mysqli_query($linkbd_v7, $sql);
 									$rw = mysqli_fetch_row($rs);
 									if($rw[0] != null){
