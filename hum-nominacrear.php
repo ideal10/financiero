@@ -203,8 +203,7 @@
 		</div>
 		<form name="form2" method="post" action=""> 
 			<?php
-				if($_POST['oculto'] == "")
-				{
+				if($_POST['oculto'] == ""){
 					$_POST['fecha'] = date('d/m/Y');
 					$_POST['vigencia'] = date('Y');
 					$_POST['idcomp'] = selconsecutivo('humnomina','id_nom');
@@ -385,8 +384,7 @@
 				$pfcp = array();
 				$pf[] = array();
 				$pfn[] = array();
-				switch($_POST['tabgroup1'])
-				{
+				switch($_POST['tabgroup1']){
 					case 1:	$check1 = 'checked';break;
 					case 2:	$check2 = 'checked';break;
 					case 3:	$check3 = 'checked';break;
@@ -939,8 +937,14 @@
 									//calcular SALUD
 									$porcentaje1 = itemfuncionarios($row[4],'33');
 									$porcentaje2 = itemfuncionarios($row[4],'32');
-									if($rowic[5] == 'LNR'){
+
+									if($rowic[5] == '180'){
 										$porcentajet = $porcentaje1;
+										$listasaludtotal[] = $valsaludtot = ceil(((($row[6]/30)*$rowic[4])*$porcentajet)/10000)*100;
+										$listasaludempleado[] = $rsalud = 0;
+										$listasaludempresa[] = $rsaludemp = $valsaludtot;
+									}elseif($rowic[5] == 'LNR'){
+										$porcentajet = $porcentaje1 + $porcentaje2;
 										$listasaludtotal[] = $valsaludtot = ceil(((($row[6]/30)*$rowic[4])*$porcentajet)/10000)*100;
 										$listasaludempleado[] = $rsalud = 0;
 										$listasaludempresa[] = $rsaludemp = $valsaludtot;
@@ -972,10 +976,15 @@
 									//calular PENSION
 									$porcentaje1 = itemfuncionarios($row[4],'35');
 									$porcentaje2 = itemfuncionarios($row[4],'34');
-									if($rowic[5] == 'LNR'){
+									if($rowic[5] == '180'){
 										$porcentajet=$porcentaje1;
 										$listapensiontotal[] = $valpensiontot = ceil(((($row[6]/30)*$rowic[4])*$porcentajet)/10000)*100;
-										$listapensionempleado[] = 0;
+										$listapensionempleado[] =  $rpension = 0;
+										$listapensionempresa[] = $rpensionemp = $valpensiontot;
+									}elseif($rowic[5] == 'LNR'){
+										$porcentajet = $porcentaje1 + $porcentaje2;
+										$listapensiontotal[] = $valpensiontot = ceil(((($row[6]/30)*$rowic[4])*$porcentajet)/10000)*100;
+										$listapensionempleado[] =  $rpension = 0;
 										$listapensionempresa[] = $rpensionemp = $valpensiontot;
 									}else{
 										$porcentajet = $porcentaje1 + $porcentaje2;
@@ -1008,10 +1017,12 @@
 									$respfs = mysqli_query($linkbd,$sqlrfs);
 									$rowfs = mysqli_fetch_row($respfs);
 									$fondosol = 0;
-									if($_POST['tipofondosol'] == 0){
-										$fondosol = round((($rowfs[3]/2)/100)*(round($veribc02,-3,PHP_ROUND_HALF_DOWN)),-2)*2;
-									}else{
-										$fondosol = ceil(((($rowfs[3]/2)/100)*round($veribc02,-3,PHP_ROUND_HALF_DOWN))/100)*200;
+									if($rowic[5] != '180'){
+										if($_POST['tipofondosol'] == 0){
+											$fondosol = round((($rowfs[3]/2)/100)*(round($veribc02,-3,PHP_ROUND_HALF_DOWN)),-2)*2;
+										}else{
+											$fondosol = ceil(((($rowfs[3]/2)/100)*round($veribc02,-3,PHP_ROUND_HALF_DOWN))/100)*200;
+										}
 									}
 									$listafondosolidaridad[] = $fondosol;
 									//calcular ARL
