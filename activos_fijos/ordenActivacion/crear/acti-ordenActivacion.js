@@ -53,6 +53,10 @@ var app = new Vue({
         totalActivos: 0,
         cedula: '',
         responsable: '',
+        terceros: [],
+        terceroscopia: [],
+        showModalResponsables: false,
+        searchCedula: '',
 
         //Variables reversion
         ordenRev: '',
@@ -293,6 +297,45 @@ var app = new Vue({
                     }
                 });
             }
+        },
+
+        despliegaModalResponsable: async function() {
+
+            this.loading = true;
+            
+            await axios.post(URL+'?action=buscarTerceros')
+            .then((response) => {
+                
+                this.terceros = response.data.terceros;
+                this.terceroscopia = response.data.terceros;
+            });
+
+            this.loading = false;
+            this.showModalResponsables = true;
+        },
+
+        filtroCedulaResponsable: async function() {
+
+            if (this.searchCedula != "") {
+
+                const data = this.terceroscopia;
+                var text = this.searchCedula;
+                var resultado = [];
+
+                resultado = await filtroEnArrayDeObjetos({'data': data, 'text': text});
+
+                this.terceros = resultado;
+            }
+        },
+
+        seleccionaResponsable: function(cedula, nombre) {
+        
+            if (cedula != "" && nombre != "") {
+
+                this.cedula = cedula;
+                this.responsable = nombre;
+                this.showModalResponsables = false;
+            }        
         },
 
         agregarActivo: function() {
