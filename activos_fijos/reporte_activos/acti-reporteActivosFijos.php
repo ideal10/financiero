@@ -122,7 +122,7 @@ e<?php
         $cont = 0;
         $cantidad = 0;
 
-        $sqlActivos = "SELECT DET.placa, DET.nombre, CAB.fechareg, DET.fechacom, DET.fechact, DET.clasificacion, DET.grupo, DET.tipo, DET.valor FROM acticrearact_det AS DET INNER JOIN acticrearact AS CAB ON CAB.codigo = DET.codigo WHERE DET.estado='S' $filtroFechas $filtroPlacas $filtroClase $filtroGrupo $filtroTipo ORDER BY DET.placa ASC";
+        $sqlActivos = "SELECT DET.placa, DET.nombre, CAB.fechareg, DET.fechacom, DET.fechact, DET.clasificacion, DET.grupo, DET.tipo, DET.valor, DET.area FROM acticrearact_det AS DET INNER JOIN acticrearact AS CAB ON CAB.codigo = DET.codigo WHERE DET.estado='S' $filtroFechas $filtroPlacas $filtroClase $filtroGrupo $filtroTipo ORDER BY DET.placa ASC";
         $resActivos = mysqli_query($linkbd, $sqlActivos);
         $totalRespuesta = mysqli_num_rows($resActivos);
         while ($rowActivos = mysqli_fetch_row($resActivos) ) {
@@ -147,6 +147,11 @@ e<?php
             $rowTipo = mysqli_fetch_row(mysqli_query($linkbd, $sqlTipo));
 
             $tipo = $rowActivos[7] . " - " . $rowTipo[0];
+
+            $sqlDependencia = "SELECT nombrearea FROM planacareas WHERE estado = 'S' AND codarea = '$rowActivos[9]'";
+            $rowDependencia = mysqli_fetch_row(mysqli_query($linkbd, $sqlDependencia));
+
+            $dependencia = $rowActivos[9] . " - " . $rowDependencia[0];
 
             $sqlValorActi = "SELECT SUM(valdebito) FROM comprobante_det WHERE tipo_comp = '70' AND numacti = '$rowActivos[0]' AND valdebito != 0 AND cuenta != ''";
             $rowValorActi = mysqli_fetch_row(mysqli_query($linkbd, $sqlValorActi));
@@ -187,6 +192,7 @@ e<?php
                     array_push($datosActi, $totalDepreciado); 
                     array_push($datosActi, $totalCorreccion); 
                     array_push($datosActi, $totalValorPorDepreciar); 
+                    array_push($datosActi, ""); 
         
                     array_push($activos, $datosActi);
 
@@ -224,6 +230,7 @@ e<?php
             array_push($datosActi, $valorDepreciado); 
             array_push($datosActi, $valorCorrecion); 
             array_push($datosActi, $valorPorDepreciar); 
+            array_push($datosActi, $dependencia); 
 
             array_push($activos, $datosActi);
 

@@ -162,6 +162,7 @@
 										<th class="titulosnew00" style="width:10%;">Clase</th>
 										<th class="titulosnew00" style="width:10%;">Grupo</th>
 										<th class="titulosnew00" style="width:10%;">Tipo</th>
+										<th class="titulosnew00" style="width:10%;">Dependendencia</th>
 										<th class="titulosnew00" style="width:7%;">Valor activo</th>
 										<th class="titulosnew00" style="width:7%;">Valor activo Modulo</th>
 										<th class="titulosnew00" style="width:7%;">Valor depreciado</th>
@@ -179,6 +180,7 @@
 										<td style="width:10%; text-align:left;">{{ activo[5] }}</td>
 										<td style="width:10%; text-align:left;">{{ activo[6] }}</td>
 										<td style="width:10%; text-align:left;">{{ activo[7] }}</td>
+										<td style="width:10%; text-align:left;">{{ activo[13] }}</td>
 										<td style="width:7%; text-align:right;">{{formatonumero(activo[8])}}</td>
 										<td style="width:7%; text-align:right;">{{formatonumero(activo[9])}}</td>
 										<td style="width:7%; text-align:right;">{{formatonumero(activo[10])}}</td>
@@ -193,6 +195,7 @@
 										<input type='hidden' name='clase[]' v-model="activo[5]">
 										<input type='hidden' name='grupo[]' v-model="activo[6]">
 										<input type='hidden' name='tipo[]' v-model="activo[7]">
+										<input type='hidden' name='dependencia[]' v-model="activo[13]">
 										<input type='hidden' name='valorActivo[]' v-model="activo[8]">
 										<input type='hidden' name='valorActivoModulo[]' v-model="activo[9]">
 										<input type='hidden' name='valorDepreciado[]' v-model="activo[10]">

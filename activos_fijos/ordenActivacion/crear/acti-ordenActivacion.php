@@ -186,7 +186,6 @@ use Illuminate\Support\Arr;
         $cedula = $_POST['cedula'];
         
         $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, cedulanit, razonsocial, tipodoc FROM terceros WHERE estado = 'S' AND cedulanit LIKE '$cedula%'";
-        echo $sqlTercero;
         $resTercero = mysqli_query($linkbd, $sqlTercero);
         while ($rowTerceros = mysqli_fetch_row($resTercero)) {
             
