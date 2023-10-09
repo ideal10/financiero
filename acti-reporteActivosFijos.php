@@ -88,7 +88,7 @@
                         <table class="inicio">
                             <tr>
                                 <td class="titulos" colspan="12">.: Reporte de activos</td>
-                            	<td class="cerrar" style="width:4%" onClick="location.href='acti-principal.php'">Cerrar</td>
+								<td class="cerrar" style="width:4%" onClick="location.href='acti-principal.php'">Cerrar</td>
                             </tr>
 
                             <tr>
@@ -143,10 +143,10 @@
                                 <td>
                                     <input type="text" name="fechaFin" value="<?php echo $_POST['fechaFin']?>" onKeyUp="return tabular(event,this)" id="fechaFin" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fechaFin');" class="colordobleclik" autocomplete="off" onChange="" readonly>
                                 </td>
-                                 
+
                                 <td>
-                            		<button type="button" class="botonflechaverde" v-on:click="buscarActivos">Generar reporte</button>
-                        		</td>
+									<button type="button" class="botonflechaverde" v-on:click="buscarActivos">Generar reporte</button>
+								</td>
                             </tr>
                         </table>
 

@@ -220,5 +220,3 @@ EOD;
 
 	$pdf->Output('solicitudcdp.pdf', 'I');
 ?>
-
-

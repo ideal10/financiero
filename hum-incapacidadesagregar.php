@@ -4,10 +4,10 @@
 	require "comun.inc";
 	require "funciones.inc";
 	require "conversor.php";
-	sesion();
+	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag(@$_GET['codpag'],@$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -19,127 +19,199 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
-			function guardar()
-			{
-				if(document.form2.totalinca.value>0)
-				{
-					if (document.form2.tercero.value!='' && document.form2.periodo.value!='')
-					{
-						despliegamodalm('visible','4','Esta seguro de guardar','1');
+			function guardar(){
+				if(document.form2.totalinca.value>0){
+					if (document.form2.tercero.value!='' && document.form2.periodo.value!=''){
+						Swal.fire({
+							icon: 'question',
+							title: '¿Esta Seguro de guardar?',
+							showDenyButton: true,
+							confirmButtonText: 'Guardar',
+							confirmButtonColor: '#01CC42',
+							denyButtonText: 'Cancelar',
+							denyButtonColor: '#FF121A',
+						}).then(
+							(result) => {
+								if (result.isConfirmed){
+									document.form2.oculto.value = "2";
+									document.form2.submit();
+								}else if (result.isDenied){
+									Swal.fire({
+										icon: 'info',
+										title: 'No se guardo',
+										confirmButtonText: 'Continuar',
+										confirmButtonColor: '#FF121A',
+										timer: 2500
+									});
+								}
+							}
+						)
+					}else{
+						Swal.fire({
+							icon: 'error',
+							title: 'Error!',
+							text: 'Faltan datos para completar la incapacidad',
+							confirmButtonText: 'Continuar',
+							confirmButtonColor: '#FF121A',
+							timer: 2500
+						});
 					}
-					else{despliegamodalm('visible','2','Faltan datos para completar la incapacidad');}
+				}else{
+					Swal.fire({
+						icon: 'error',
+						title: 'Error!',
+						text: 'Falta asignar detalles a la incapacidad',
+						confirmButtonText: 'Continuar',
+						confirmButtonColor: '#FF121A',
+						timer: 2500
+					});
 				}
-				else{despliegamodalm('visible','2','Falta asignar detalles a la incapacidad');}
 				
 			}
 			function validar(formulario){document.form2.submit();}
-			function buscater(e)
-			{
-				if (document.form2.tercero.value!="")
-				{
+			function buscater(e){
+				if (document.form2.tercero.value!=""){
 					document.form2.bt.value='1';
 					document.form2.submit();
-				}
-			}
-			function despliegamodalm(_valor,_tip,mensa,pregunta)
-			{
-				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
-				else
-				{
-					switch(_tip)
-					{
-						case "1":
-							document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
-						case "2":
-							document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-						case "3":
-							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":
-							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
-					}
 				}
 			}
 			function funcionmensaje()
 			{
 				var numid=document.getElementById('idcomp').value; 
 				document.location.href = "hum-incapacidadeseditar.php?idinca="+numid;
-			}
-			function respuestaconsulta(pregunta)
-			{
-				switch(pregunta)
-				{
-					case "1":
-						document.form2.oculto.value="2";
-						document.form2.submit();
-						break;
-					case "2": 
-						document.form2.oculto.value="3";
-						document.form2.submit();
-						break;
-				}
-			}
-			function despliegamodal2(_valor,_num)
-			{
+			}			
+			function despliegamodal2(_valor,_num){
 				document.getElementById("bgventanamodal2").style.visibility = _valor;
-				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-				else 
-				{
+				if(_valor=="hidden"){
+					document.getElementById('ventana2').src="";
+				}else{
 					document.getElementById('ventana2').src = "ventanacargafuncionariosretenciones.php?objeto=tercero";
 				}
 			}
-			function fagregar()
-			{
-				if(document.form2.vigenciat.value!="")
-				{
-					if(document.form2.tipoinca.value!="")
-					{
-						if(document.form2.periodo.value!="-1")
-						{
-							if(document.form2.diasperiodo.value!="")
-							{
-								if(document.form2.porcinca.value!="")
-								{
-									if(document.form2.salbas.value!="")
-									{
+			function fagregar(){
+				if(document.form2.vigenciat.value!=""){
+					if(document.form2.tipoinca.value!=""){
+						if(document.form2.periodo.value!="-1"){
+							if(document.form2.diasperiodo.value!=""){
+								if(document.form2.porcinca.value!=""){
+									if(document.form2.salbas.value!=""){
 										document.form2.oculto.value="4";
 										document.form2.submit();
+									}else{
+										Swal.fire({
+											icon: 'error',
+											title: 'Error!',
+											text: 'Falta un funcionario con cargo asignado',
+											confirmButtonText: 'Continuar',
+											confirmButtonColor: '#FF121A',
+											timer: 2500
+										});
 									}
-									else{despliegamodalm('visible','2','Falta un funcionario con cargo asignado');}
+								}else{
+									Swal.fire({
+										icon: 'error',
+										title: 'Error!',
+										text: 'Falta asignar porcentaje de incapacidad',
+										confirmButtonText: 'Continuar',
+										confirmButtonColor: '#FF121A',
+										timer: 2500
+									});
 								}
-								else{despliegamodalm('visible','2','Falta asignar porcentaje de incapacidad');}
+							}else{
+								Swal.fire({
+									icon: 'error',
+									title: 'Error!',
+									text: 'Falta asignar días de incapacidad',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 2500
+								});
 							}
-							else{despliegamodalm('visible','2','Falta asignar dÃ­as de incapacidad');}
+						}else{
+							Swal.fire({
+								icon: 'error',
+								title: 'Error!',
+								text: 'Falta asignar el mes',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
 						}
-						else{despliegamodalm('visible','2','Falta asignar el mes');}
+					}else{
+						Swal.fire({
+							icon: 'error',
+							title: 'Error!',
+							text: 'Falta asignar tipo de incapacidad',
+							confirmButtonText: 'Continuar',
+							confirmButtonColor: '#FF121A',
+							timer: 2500
+						});
 					}
-					else{despliegamodalm('visible','2','Falta asignar tipo de incapacidad');}
+				}else{
+					Swal.fire({
+						icon: 'error',
+						title: 'Error!',
+						text: 'Falta activar la vigencia actual',
+						confirmButtonText: 'Continuar',
+						confirmButtonColor: '#FF121A',
+						timer: 2500
+					});
 				}
-				else{despliegamodalm('visible','2','Falta activar la vigencia actual');}
 			}
-			function eliminar(variable)
-			{
-				document.getElementById('elimina').value=variable;
-				despliegamodalm('visible','4','Esta seguro de eliminar','2');
+			function eliminar(variable){
+				Swal.fire({
+					icon: 'question',
+					title: '¿Esta seguro de eliminar?',
+					showDenyButton: true,
+					confirmButtonText: 'Guardar',
+					confirmButtonColor: '#01CC42',
+					denyButtonText: 'Cancelar',
+					denyButtonColor: '#FF121A',
+				}).then(
+					(result) => {
+						if (result.isConfirmed){
+							document.getElementById('elimina').value = variable;
+							document.form2.oculto.value = "3";
+							document.form2.submit();
+						}else if (result.isDenied){
+							Swal.fire({
+								icon: 'info',
+								title: 'No se Elimino',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
+						}
+					}
+				)
 			}
-			function cambiocheck(id)
-			{
-				switch(id)
-				{
+			function cambiocheck(id){
+				switch(id){
 					case '1':
-						if(document.getElementById('idswibc').value=='S'){document.getElementById('idswibc').value='N';}
-						else{document.getElementById('idswibc').value='S';}
+						if(document.getElementById('idswibc').value == 'S'){
+							document.getElementById('idswibc').value = 'N';
+						}else{
+							document.getElementById('idswibc').value = 'S';
+						}
 						break;
 					case '2':
-						if(document.getElementById('idswarl').value=='S'){document.getElementById('idswarl').value='N';}
-						else{document.getElementById('idswarl').value='S';}
+						if(document.getElementById('idswarl').value == 'S'){
+							document.getElementById('idswarl').value = 'N';
+						}else{
+							document.getElementById('idswarl').value = 'S';
+						}
 						break;
 					case '3':
-						if(document.getElementById('idswparafiscal').value=='S'){document.getElementById('idswparafiscal').value='N';}
-						else{document.getElementById('idswparafiscal').value='S';}
+						if(document.getElementById('idswparafiscal').value == 'S'){
+							document.getElementById('idswparafiscal').value = 'N';
+						}else{
+							document.getElementById('idswparafiscal').value='S';
+						}
 				}
 				document.form2.submit();
 			}
@@ -164,23 +236,22 @@
 		</div>
 		<form name="form2" method="post" action="">
 			<?php
-				if(!$_POST['oculto'])
-				{
+				if(!$_POST['oculto']){
 					date("Y");
 					$consec = selconsecutivo('hum_incapacidades','num_inca');
-					$_POST['idcomp']=$consec;
+					$_POST['idcomp'] = $consec;
 					$_POST['fecha'] = date("Y-m-d");
 					$_POST['vigenciat'] = date("Y");
 					$sqlr = "SELECT salario FROM admfiscales WHERE vigencia = '".$_POST['vigenciat']."'";
 					$resp = mysqli_query($linkbd,$sqlr);
-					while ($row = mysqli_fetch_row($resp)){$_POST['salmin'] = $row[0];}
+					while ($row = mysqli_fetch_row($resp)){
+						$_POST['salmin'] = $row[0];
+					}
 					$_POST['swibc'] = 'S';
 				}
-				if($_POST['bt'] == '1')
-				{
+				if($_POST['bt'] == '1'){
 					$nresul = buscatercero($_POST['tercero']);
-					if($nresul!='')
-					{
+					if($nresul!=''){
 						$_POST['ntercero'] = $nresul;
 						$sqlr="
 						SELECT codfun, GROUP_CONCAT(descripcion ORDER BY CONVERT(valor, SIGNED INTEGER) SEPARATOR '<->')
@@ -192,7 +263,9 @@
 						$_POST['salbas'] = $row2[1];
 						$_POST['codfun'] = $row2[0];
 					}
-					else {$_POST['ntercero'] = "";}
+					else {
+						$_POST['ntercero'] = "";
+					}
 				}
 				$pf[] = array();
 				$pfcp = array();
@@ -239,10 +312,12 @@
 							<?php
 								$sqlr = "SELECT * FROM dominios WHERE tipo = 'S' AND nombre_dominio LIKE 'LICENCIAS' ";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row = mysqli_fetch_row($resp))
-								{
-									if($row[1] == $_POST['tipoinca']){echo "<option value='$row[1]' SELECTED>$row[0]</option>";}
-									else{echo "<option value='$row[1]'>$row[0]</option>";}
+								while ($row = mysqli_fetch_row($resp)){
+									if($row[1] == $_POST['tipoinca']){
+										echo "<option value='$row[1]' SELECTED>$row[0]</option>";
+									}else{
+										echo "<option value='$row[1]'>$row[0]</option>";
+									}
 								}
 							?>
 						</select>
@@ -256,15 +331,14 @@
 							<?php
 								$sqlr = "SELECT * FROM meses WHERE estado = 'S' ";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row = mysqli_fetch_row($resp)) 
-								{
-									if($row[0] == $_POST['periodo'])
-									{
+								while ($row = mysqli_fetch_row($resp)){
+									if($row[0] == $_POST['periodo']){
 										echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 										$_POST['periodonom'] = $row[1];
 										$_POST['periodonom'] = $row[2];
+									}else {
+										echo "<option value='$row[0]'>$row[1]</option>";
 									}
-									else {echo "<option value='$row[0]'>$row[1]</option>";}
 								}
 							?>
 						</select> 
@@ -278,10 +352,12 @@
 							<?php
 								$sqlr="SELECT codigo,porcentaje FROM hum_porcentajesinca WHERE estado='S' ";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
-								{
-									if($row[0] == $_POST['porcinca']){echo "<option value='$row[0]' SELECTED>$row[1]%</option>";}
-									else {echo "<option value='$row[0]'>$row[1]%</option>";}
+								while ($row =mysqli_fetch_row($resp)){
+									if($row[0] == $_POST['porcinca']){
+										echo "<option value='$row[0]' SELECTED>$row[1]%</option>";
+									}else {
+										echo "<option value='$row[0]'>$row[1]%</option>";
+									}
 								}
 							?>
 						</select>
@@ -319,7 +395,7 @@
 						</div>
 					</td>
 				</tr>
-				<tr >
+				<tr>
 					<td style="height:35px;"><em class="botonflechaverde" onClick="fagregar();">Agragar</em></td>
 				</tr>
 			</table>
@@ -341,8 +417,7 @@
 						<td class="titulos2" style="width:8%">Eliminar</td>
 					</tr>
 					<?php
-						if ($_POST['oculto'] == '3')
-						{
+						if ($_POST['oculto'] == '3'){
 							$posi=$_POST['elimina'];
 							unset($_POST['viginca'][$posi]);
 							unset($_POST['mesinca'][$posi]);
@@ -360,26 +435,24 @@
 							$_POST['tipinca'] = array_values($_POST['tipinca']);
 							$_POST['elimina'] ='';
 						}
-						if($_POST['oculto'] == '4')
-						{
-							switch($_POST['tipoinca'])
-							{
+						if($_POST['oculto'] == '4'){
+							switch($_POST['tipoinca']){
 								case "EP":
 								case "EG":
 								case "LR":
-									switch($_POST['porcinca'])
-									{ 
-										case 1:
-										{
+									switch($_POST['porcinca']){ 
+										case 1:{
 											$totaldias = $_POST['diasperiodo'];
-											$saldia = $_POST['salbas'] / 30;
-											$diasalmin = ($_POST['salmin'] / 30);
-											if($totaldias > 2)
-											{
+											$saldia = $_POST['salbas'] / 30; 
+											$diasalmin = ($_POST['salmin'] / 30); 
+											if($totaldias > 2){
 												$saldo1 = $saldia * 2;
 												$saldia2 = ($saldia * 66.667) / 100;
-												if($saldia2 < $diasalmin){$saldia2g = $saldia2;}
-												else {$saldia2g = $diasalmin;}
+												if($saldia2 >= $diasalmin){
+													$saldia2g = $saldia2;
+												}else {
+													$saldia2g = $diasalmin;
+												}
 												$saldo2 = $saldia2g * ($totaldias - 2);
 												//100%
 												$_POST['viginca'][] = $_POST['vigenciat'];
@@ -397,9 +470,7 @@
 												$_POST['valorinca'][] = round($saldo2);
 												$_POST['porvinca'][] = 66.667;
 												$_POST['tipinca'][]=$_POST['tipoinca'];
-											}
-											else
-											{
+											}else{
 												$saldo1 = ($saldia) * $totaldias;
 												$_POST['viginca'][] = $_POST['vigenciat'];
 												$_POST['mesinca'][] = $_POST['periodo'];
@@ -410,14 +481,16 @@
 												$_POST['tipinca'][] = $_POST['tipoinca'];
 											}
 										}break;
-										case 2:
-										{
+										case 2:{
 											$saldia = $_POST['salbas'] / 30;
 											$totaldias = $_POST['diasperiodo'];
 											$diasalmin = ($_POST['salmin'] / 30);
 											$saldia2 = ($saldia * 66.667) / 100;
-											if($saldia2 >= $diasalmin){$saldia2g = $saldia2;}
-											else {$saldia2g = $diasalmin;}
+											if($saldia2 >= $diasalmin){
+												$saldia2g = $saldia2;
+											}else {
+												$saldia2g = $diasalmin;
+											}
 											$saldo2 = $saldia2g * ($totaldias);
 											//66,667%
 											$_POST['viginca'][] = $_POST['vigenciat'];
@@ -428,14 +501,16 @@
 											$_POST['porvinca'][] = 66.667;
 											$_POST['tipinca'][] = $_POST['tipoinca'];
 										}break;
-										case 3:
-										{
+										case 3:{
 											$saldia = $_POST['salbas'] / 30;
 											$totaldias = $_POST['diasperiodo'];
 											$diasalmin = ($_POST['salmin'] / 30);
 											$saldia2 = ($saldia * 50) / 100;
-											if($saldia2 >= $diasalmin){$saldia2g = $saldia2;}
-											else {$saldia2g = $diasalmin;}
+											if($saldia2 >= $diasalmin){
+												$saldia2g = $saldia2;
+											}else {
+												$saldia2g = $diasalmin;
+											}
 											$saldo2 = $saldia2g * ($totaldias);
 											//50%
 											$_POST['viginca'][] = $_POST['vigenciat'];
@@ -457,8 +532,8 @@
 											$_POST['tipinca'][] = $_POST['tipoinca'];
 										}
 									}break;
-								case "LNR":
-								{
+								case "180":
+								case "LNR":{
 									$_POST['viginca'][] = $_POST['vigenciat'];
 									$_POST['mesinca'][] = $_POST['periodo'];
 									$_POST['diasinca'][] = $_POST['diasperiodo'];
@@ -468,8 +543,7 @@
 									$_POST['tipinca'][] = $_POST['tipoinca'];
 								}break;
 								case "LM":
-								case "LP":
-								{
+								case "LP":{
 									$totaldias = $_POST['diasperiodo'];
 									$saldia = $_POST['salbas'] / 30;
 									$saldo1 = $saldia * $totaldias;
@@ -494,8 +568,7 @@
 						$_POST['mestemp'] = "";
 						$_POST['mesletras'] = "";
 						$_POST['totaldiasinca'] = 0;
-						for ($x = 0; $x < $_POST['totalinca']; $x++)
-						{
+						for ($x = 0; $x < $_POST['totalinca']; $x++){
 							echo "
 							<input type='hidden' name='mesinca[]' value='".$_POST['mesinca'][$x]."'/>
 							<input type='hidden' name='diasinca[]' value='".$_POST['diasinca'][$x]."'/>
@@ -519,13 +592,10 @@
 							$aux = $co;
 							$co = $co2;
 							$co2 = $aux;
-							if($_POST['mestemp'] == "")
-							{
+							if($_POST['mestemp'] == ""){
 								$_POST['mesletras'] = mesletras($_POST['mesinca'][$x]);
 								$_POST['mestemp'] = $_POST['mesinca'][$x];
-							}
-							elseif($_POST['mestemp'] != $_POST['mesinca'][$x])
-							{
+							} elseif($_POST['mestemp'] != $_POST['mesinca'][$x]){
 								$_POST['mesletras'] = $_POST['mesletras']." - ".mesletras($_POST['mesinca'][$x]);
 								$_POST['mestemp'] = $_POST['mesinca'][$x];
 							}
@@ -537,7 +607,7 @@
 							<tr class='$iter' style='text-align:right;'>
 								<td colspan='7'>Total:</td>
 								<td>$ ".number_format($sumtotal,0)."</td>
-							 </tr>
+							</tr>
 							<tr class='titulos2'>
 								<td>Son:</td>
 								<td colspan='8'>$resultado PESOS</td>
@@ -551,23 +621,28 @@
 				</table>
 			</div>
 			<?php
-				if($_POST['bt'] == '1')
-				{
+				if($_POST['bt'] == '1'){
 					$nresul = buscatercero($_POST['tercero']);
-					if($nresul != ''){$_POST['ntercero'] = $nresul;}
-					else
-					{
+					if($nresul != ''){
+						$_POST['ntercero'] = $nresul;
+					}else{
 						$_POST['ntercero'] = "";
 						echo"
 						<script>
-							alert('Tercero Incorrecto o no Existe');
-							document.form2.tercero.value='';
+							Swal.fire({
+								icon: 'error',
+								title: 'Error!',
+								text: 'Tercero Incorrecto o no Existe',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
+							document.form2.tercero.value = '';
 							document.form2.tercero.focus();
 						</script>";
 					}
 				}
-				if($_POST['oculto'] == 2)
-				{
+				if($_POST['oculto'] == 2){
 					$consec = selconsecutivo('hum_incapacidades','num_inca');
 					echo"<script>document.getElementById('idcomp').value='$consec'</script>;";
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechai'],$fecha);
@@ -581,17 +656,38 @@
 					if($_POST['swparafiscal'] == 'S'){$pagopara = 'S';}
 					else {$pagopara = 'N';}
 					$sqlr = "INSERT INTO hum_incapacidades(num_inca, fecha, vigencia, doc_funcionario, nom_funcionario, cod_inca_n, cod_inca_a, salario, fecha_ini, fecha_fin, tipo_inca, valor_total, paga_ibc, paga_arl, paga_para, meses, dias_total, estado, cod_fun) VALUES ('$consec', '".$_POST['fecha']."','".$_POST['vigenciat']."', '".$_POST['tercero']."', '".$_POST['ntercero']."', '".$_POST['incaeps']."', '".$_POST['incaepsant']."', '".$_POST['salbas']."', '$fechai', '$fechaf', '".$_POST['tipoinca']."', '".$_POST['valinca']."', '$pagoibc', '$pagoarl', '$pagopara', '".$_POST['mesletras']."', '".$_POST['totaldiasinca']."', 'S','".$_POST['codfun']."')";
-					if (mysqli_query($linkbd,$sqlr))
-					{
-						echo "<script>despliegamodalm('visible','1','Incapacidad Almacenada Exitosamente');</script>";
-						for($y = 0; $y < $_POST['totalinca']; $y++)
-						{
+					if (mysqli_query($linkbd,$sqlr)){
+						for($y = 0; $y < $_POST['totalinca']; $y++){
 							$consdet = selconsecutivo('hum_incapacidades_det','id_det');
 							$sqlr = "INSERT INTO hum_incapacidades_det (id_det, doc_funcionario, num_inca, tipo_inca, vigencia, mes, dias_inca, porcentaje, valor_dia, valor_total, pagar_ibc, pagar_arl, pagar_para, estado,cod_fun) VALUES ('$consdet', '".$_POST['tercero']."', '$consec', '".$_POST['tipinca'][$y]."', '".$_POST['viginca'][$y]."', '".$_POST['mesinca'][$y]."', '".$_POST['diasinca'][$y]."', '".$_POST['porvinca'][$y]."', '".$_POST['valordiainca'][$y]."', '".$_POST['valorinca'][$y]."', '$pagoibc', '$pagoarl', '$pagopara', 'S','".$_POST['codfun']."')";
 							mysqli_query($linkbd,$sqlr);
 						}
+						echo "
+						<script>
+							Swal.fire({
+								icon: 'success',
+								title: 'Incapacidad Almacenada Exitosamente',
+								showConfirmButton: true,
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#01CC42',
+								timer: 3500
+							}).then((response) => {
+								location.href = 'hum-incapacidadeseditar.php?idinca=$consec';
+							});
+						</script>";
+					}else {
+						echo"
+						<script>
+							Swal.fire({
+								icon: 'error',
+								title: 'Error!',
+								text: 'Error al Almacenar Incapacidad',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
+						</script>";
 					}
-					else {echo"<script>despliegamodalm('visible','2','Error al Almacenar Incapacidad');</script>";}
 				}
 			?>
 		</form>

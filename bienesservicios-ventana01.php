@@ -18,13 +18,13 @@
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet"/>
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			var anterior;
-			function ponprefijo(pref,opc,parametros,contabiliza,iva,vrconcepto)
-			{
+			function ponprefijo(pref,opc,parametros,contabiliza,iva,vrconcepto){
 				if (parametros == true) {
-					
 					parent.document.form2.codingreso.value = pref;
 					parent.document.form2.ningreso.value = opc;
 					parent.document.form2.conciva.value = iva;
@@ -37,9 +37,15 @@
 					}
 					parent.despliegamodal2("hidden");
 					parent.document.form2.submit();
-				}
-				else {
-					alert("Parametriza correctamente el código de ingreso");
+				}else {
+					Swal.fire({
+						icon: 'error',
+						title: 'Error!',
+						text: 'Parametriza correctamente el código de ingreso',
+						confirmButtonText: 'Continuar',
+						confirmButtonColor: '#FF121A',
+						timer: 2500
+					});
 				}
 				
 			} 
@@ -47,7 +53,7 @@
 		<?php titlepag();?>
 	</head>
 	<body >
-		 <form action="" method="post" name="form2">
+		<form action="" method="post" name="form2">
 			<?php
 				if(! $_POST['tipo'])
 				{

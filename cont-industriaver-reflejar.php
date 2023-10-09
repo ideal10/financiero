@@ -423,7 +423,13 @@
 						<td class="saludo2">
 							<input id="avisos" name="avisos" type="text"  value="<?php echo number_format($_POST['avisos'],2,',','.')?>" style="text-align:right;" readonly>
 						</td>
-					</tr>		 
+					</tr>
+					<tr>
+						<td class="saludo1">Recargo Bomberil</td>
+						<td class="saludo2">
+							<input id="bomberil" name="bomberil" type="text"  value="<?php echo number_format($_POST['bomberil'],2,',','.')?>" style="text-align:right;" readonly>
+						</td>
+					</tr>
 					<tr>
 						<td class="saludo1">Anticipo Vigencia Actual</td>
 						<td class="saludo2">
@@ -472,12 +478,7 @@
 							<input id="descuenbombe" name="descuenbombe" type="text"  value="<?php echo number_format($_POST['descuenbombe'],2,',','.')?>" style="text-align:right;" readonly>
 						</td>
 					</tr>
-					<tr>
-						<td class="saludo1">Recargo Bomberil</td>
-						<td class="saludo2">
-							<input id="bomberil" name="bomberil" type="text"  value="<?php echo number_format($_POST['bomberil'],2,',','.')?>" style="text-align:right;" readonly>
-						</td>
-					</tr>
+					
 					<tr>
 						<td class="saludo1">Valor Total</td>
 						<td class="saludo2">
@@ -572,7 +573,7 @@
 							$totalica=$_POST['industria'] + $_POST['antivigact'] - $_POST['descuenindus'];
 							$totalbombe=$_POST['bomberil']-$_POST['descuenbombe'];
 							$totalavisos=$_POST['avisos']-$_POST['descuenaviso'];
-							$totalretencionica=$totalretencionavisos=$totalretencionbomberil=0;
+							$totalretencionica = $totalretencionavisos=$totalretencionbomberil=0;
 							$restem1=$totalica-$_POST['retenciones'];
 							//echo "$sumtop=".$_POST['industria']."+".$_POST['avisos']."+".$_POST['bomberil']."-".$_POST['descuenindus']."-".$_POST['descuenaviso']."-".$_POST['descuenbombe']."-".$_POST['antivigant']."-".$_POST['retenciones']."+".$_POST['sanciones'].";";
 							//echo "$sumtop $totalica $totalbombe $totalavisos $restem1";
@@ -659,32 +660,24 @@
 			 				//$sqlr="SELECT * FROM tesoingresos_det WHERE codigo='02' AND VIGENCIA='$vigusu' order by concepto";
 							$sqlr="SELECT * FROM tesoingresos_ica_det WHERE codigo = '".$_POST['tipo_impuesto']."' OR codigo = '04' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_ica_det WHERE codigo = '".$_POST['tipo_impuesto']."' OR codigo = '04') ORDER BY concepto ASC";
 							$res=mysqli_query($linkbd, $sqlr);
-							while($row=mysqli_fetch_row($res))
-							{ 
-								switch($row[2])
-								{
+							while($row=mysqli_fetch_row($res)){ 
+								switch($row[2]){
 									case '00': //************Sanciones
 									{
-										if(@$_POST['sanciones']>0)
-										{
-											$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND fechainicial<='".$_POST['fecha']."')";
-											$res2=mysqli_query($linkbd, $sqlr2);
+										if($_POST['sanciones']>0){
+											$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND fechainicial<='".$_POST['fecha']."')";
+											$res2 = mysqli_query($linkbd, $sqlr2);
 											while($row2=mysqli_fetch_row($res2))
 											{
-												if($row2[3]=='N')
-												{
-													if($row2[6]=='S')
-													{
+												if($row2[3]=='N'){
+													if($row2[6]=='S'){
 														$valordeb=$_POST['sanciones'];
 														$valorcred=0;
-													}
-													else
-													
-													{
+													}else{
 														$valorcred=$_POST['sanciones'];
 														$valordeb=0;
 													}
-													$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('3 ".$_POST['idcomp']."', '$row2[4]','".$_POST['tercero']."','$row2[5]','Sanciones Industria Y Comercio ".$_POST['ageliquida']."','','$valordeb', '$valorcred','1','".$_POST['vigencia']."')";
+													$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('3 ".$_POST['idcomp']."', '$row2[4]','".$_POST['tercero']."','$row2[5]','Sanciones Industria Y Comercio ".$_POST['ageliquida']."','','$valordeb', '$valorcred','1','".$_POST['vigencia']."')";
 													mysqli_query($linkbd, $sqlr);
 												}
 											}
@@ -865,8 +858,7 @@
 										{
 											$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial<='".$_POST['fecha']."')";
 											$res2=mysqli_query($linkbd, $sqlr2);
-											while($row2=mysqli_fetch_row($res2))
-											{
+											while($row2=mysqli_fetch_row($res2)){
 												if($row2[3]=='N')
 												{
 													if($row2[6]=='S')

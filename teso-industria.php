@@ -1520,9 +1520,9 @@
 									}
 								}break; 
 								//RETENCIONES INDUSTRIA Y COMERCIO 
-								case 'P11B':{ 
+								case 'P11':{ 
 									if($_POST['retenciones']>0){
-										$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial<='$fechaf')";
+										$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial<='$fechaf')";
 										$res2=mysqli_query($linkbd,$sqlr2);
 										while($row2=mysqli_fetch_row($res2)){
 											if($row2[3]=='N'){

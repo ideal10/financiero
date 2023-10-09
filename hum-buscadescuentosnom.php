@@ -107,7 +107,16 @@
 			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-descuentosnom.php'" class="mgbt"><img src="imagenes/guardad.png" class="mgbt1"><img src="imagenes/buscad.png" class="mgbt1"><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/excel.png" title="Excel" onClick='excell()' class="mgbt"><img src='imagenes/iratras.png' title="Atr&aacute;s" onClick="location.href='hum-menunomina.php'" class="mgbt"></td>
+				<td colspan="3" class="cinta">
+					<a class="tooltip bottom mgbt" onClick="location.href='hum-descuentosnom.php'" ><img src="imagenes/add.png"><span class="tiptext">Nuevo</span></a> 
+					<img src="imagenes/guardad.png" class="mgbt1">
+					<img src="imagenes/buscad.png" class="mgbt1">
+					<a class="tooltip bottom mgbt" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()"><img src="imagenes/agenda1.png"><span class="tiptext">Agenda</span></a>
+					<a class="tooltip bottom mgbt" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" ><span class="tiptext">Nueva ventana</span></a>
+					<a class="tooltip bottom mgbt" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pesta&ntilde;a</span></a>
+					<a class="tooltip bottom mgbt" onClick='excell()'><img src="imagenes/excel.png"><span class="tiptext">Excel</span></a>
+					<a class="tooltip bottom mgbt" onClick="location.href='hum-menunomina.php'"><img src='imagenes/iratras.png'><span class="tiptext">Atr&aacute;s</span></a>
+				</td>
 			</tr>
 		</table>
 		<form name="form2" method="post" action="hum-buscadescuentosnom.php">
