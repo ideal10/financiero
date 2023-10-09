@@ -406,7 +406,7 @@
 
                                             <td class="textonew01" style="width:3.5cm;">.: Responsable:</td>
                                             <td>
-                                                <input type="text" v-model="cedula" @change="buscarCedula(cedula)" class="colordobleclik">
+                                                <input type="text" v-model="cedula" @dblclick="despliegaModalResponsable" @change="buscarCedula(cedula)" class="colordobleclik">
                                             </td>
                                             <td colspan="2">
                                                 <input type="text" v-model="responsable" style="width: 100%;" readonly>
@@ -639,6 +639,45 @@
 													<td style="text-align:left;"> {{ document[1] }} </td>
 													<td style="width:10%; text-align:center;"> {{ document[2] }} </td>
                                                     <td style="width:20%; text-align:right;"> {{ formatonumero(document[3]) }} </td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</transition>
+					</div>  
+
+                    <div v-show="showModalResponsables">
+						<transition name="modal">
+							<div class="modal-mask">
+								<div class="modal-wrapper">
+									<div class="modal-container">
+										<table class="inicio ancho">
+											<tr>
+												<td class="titulos" colspan="2" >Listado terceros</td>
+												<td class="cerrar" style="width:7%" @click="showModalResponsables = false">Cerrar</td>
+											</tr>
+
+                                            <tr>
+                                                <td class="textonew01" style="text-align:center;">Cedula:</td>
+                                                <td>
+                                                    <input type="text" v-model="searchCedula" v-on:keyup="filtroCedulaResponsable" placeholder="Buscar por número de cedula" style="width: 100%;">
+                                                </td>
+                                            </tr>
+										</table>
+										<table class='tablamv'>
+											<thead>
+												<tr style="text-align:center;">
+													<th class="titulosnew00" style="width: 20%;">Documento</th>
+													<th class="titulosnew00">Nombre o razón social</th>
+                                                    <th style="width: 1%;"></th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr v-for="(tercero,index) in terceros" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" v-on:click="seleccionaResponsable(tercero[0], tercero[1])">
+													<td style="width:20%; text-align:center;"> {{ tercero[0] }} </td>
+													<td style="text-align:left;"> {{ tercero[1] }} </td>
 												</tr>
 											</tbody>
 										</table>
