@@ -154,6 +154,60 @@ use Illuminate\Support\Arr;
         $out['nombre'] = $nombre;
     }
 
+    if ($action == "buscarTerceros") {
+
+        $terceros = array();
+
+        $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, cedulanit, razonsocial, tipodoc FROM terceros WHERE estado = 'S'";
+        $resTercero = mysqli_query($linkbd, $sqlTercero);
+        while ($rowTerceros = mysqli_fetch_row($resTercero)) {
+            
+            $temporal = array();
+
+            if ($rowTerceros[6] == "31") {
+
+                $nombre = $rowTerceros[5];
+            }
+            else {
+
+                $nombre = $rowTerceros[0] . " " . $rowTerceros[1] . " " . $rowTerceros[2] . " " . $rowTerceros[3];
+            }
+
+            array_push($temporal, $rowTerceros[4]);
+            array_push($temporal, $nombre);
+            array_push($terceros, $temporal);
+        }
+
+        $out['terceros'] = $terceros;
+    }
+
+    if ($action == "filtraTerceros") {
+
+        $cedula = $_POST['cedula'];
+        
+        $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, cedulanit, razonsocial, tipodoc FROM terceros WHERE estado = 'S' AND cedulanit LIKE '$cedula%'";
+        $resTercero = mysqli_query($linkbd, $sqlTercero);
+        while ($rowTerceros = mysqli_fetch_row($resTercero)) {
+            
+            $temporal = array();
+
+            if ($rowTerceros[6] == "31") {
+
+                $nombre = $rowTerceros[5];
+            }
+            else {
+
+                $nombre = $rowTerceros[0] . " " . $rowTerceros[1] . " " . $rowTerceros[2] . " " . $rowTerceros[3];
+            }
+
+            array_push($temporal, $rowTerceros[4]);
+            array_push($temporal, $nombre);
+            array_push($terceros, $temporal);
+        }
+
+        $out['terceros'] = $terceros;
+    }
+
     if ($action == 'guardar') {
 
         //guarda primero en modulo y luego hace contabilidad
