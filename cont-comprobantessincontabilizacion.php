@@ -158,6 +158,14 @@
 						comprobante_cab.tipo_comp, 
 						comprobante_cab.numerotipo";
 						*/
+
+						$crit3 = '';
+						$sqlrBase = "SELECT base FROM redglobal WHERE base = 'u657666394_alcaldiarosa'";
+						$respBase = mysqli_query($linkbd, $sqlrBase);
+						$rowBase = mysqli_fetch_row($respBase);
+						if($rowBase[0]=='u657666394_alcaldiarosa'){
+							$crit3=" AND cab.tipo_comp != 5 AND cab.numerotipo != 916";
+						}
 						if($_POST['compcero']=='S')
 						{
 							$sqlr="SELECT cab.tipo_comp, 
@@ -168,7 +176,7 @@
 							cab.total_credito,
 							SUM(det.valcredito),
 							SUM(det.valdebito)
-							FROM comprobante_cab cab,comprobante_det det WHERE cab.fecha BETWEEN '$fechaf1' AND '$fechaf2' $crit1 AND cab.estado='1' AND det.numerotipo=cab.numerotipo AND det.tipo_comp=cab.tipo_comp  AND (det.valdebito=0 OR det.valdebito='N/A') AND (det.valcredito=0 OR det.valcredito='N/A') AND cab.concepto NOT LIKE 'ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE%' ORDER BY cab.tipo_comp,cab.numerotipo";
+							FROM comprobante_cab cab,comprobante_det det WHERE cab.fecha BETWEEN '$fechaf1' AND '$fechaf2' $crit1 AND cab.estado='1' AND det.numerotipo=cab.numerotipo AND det.tipo_comp=cab.tipo_comp  AND (det.valdebito=0 OR det.valdebito='N/A') AND (det.valcredito=0 OR det.valcredito='N/A') AND cab.concepto NOT LIKE 'ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE%' $crit3 ORDER BY cab.tipo_comp,cab.numerotipo";
 						}
 						else
 						{
@@ -178,7 +186,7 @@
 							cab.concepto,
 							cab.total_debito,
 							cab.total_credito
-							FROM comprobante_cab cab WHERE cab.fecha BETWEEN '$fechaf1' AND '$fechaf2' $crit1 AND cab.estado='1' AND ( NOT EXISTS (SELECT * FROM comprobante_det det WHERE cab.numerotipo=det.numerotipo AND cab.tipo_comp=det.tipo_comp) ) AND cab.concepto NOT LIKE 'ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE%'  ORDER BY cab.tipo_comp,cab.numerotipo";
+							FROM comprobante_cab cab WHERE cab.fecha BETWEEN '$fechaf1' AND '$fechaf2' $crit1 AND cab.estado='1' AND ( NOT EXISTS (SELECT * FROM comprobante_det det WHERE cab.numerotipo=det.numerotipo AND cab.tipo_comp=det.tipo_comp) ) AND cab.concepto NOT LIKE 'ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE%' $crit3 ORDER BY cab.tipo_comp,cab.numerotipo";
 						}
 						$fechaf=$_POST['fecha'];
 						$fechaf2=$_POST['fecha2'];	

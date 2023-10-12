@@ -131,7 +131,7 @@
 			$bomberil = 0;
 			$ambiental = 0;
 
-			$sqlrDesc = "SELECT descuentointpredial, descuentointbomberil, descuentointambiental FROM tesoliquidapredial_desc WHERE id_predial=".$row['idpredial']." AND vigencia=".$_POST['vigliquidada']."";
+			$sqlrDesc = "SELECT descuentointpredial, descuentointbomberil, descuentointambiental FROM tesoliquidapredial_desc WHERE id_predial=".$row['idpredial']." AND vigencia=".$row['vigliquidada']."";
 			$respDesc = mysqli_query($linkbd, $sqlrDesc);
 			$rowDesc = mysqli_fetch_row($respDesc);
 
