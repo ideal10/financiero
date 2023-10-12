@@ -119,12 +119,23 @@
 		$row2 =mysqli_fetch_array($re2);
 		if($row1[0]!='')
 		{
-			$tasa=$row['predial']*1000/$row2[0];
+			$predial = 0;
+			$bomberil = 0;
+			$ambiental = 0;
+
+			$sqlrDesc = "SELECT descuentointpredial, descuentointbomberil, descuentointambiental FROM tesoliquidapredial_desc WHERE id_predial=".$row['idpredial']." AND vigencia=".$_POST['vigliquidada']."";
+			$respDesc = mysqli_query($linkbd, $sqlrDesc);
+			$rowDesc = mysqli_fetch_row($respDesc);
+
+			$predial = $row['predial']-$rowDesc[0];
+			$bomberil = $row['bomberil']-$rowDesc[1];
+			$ambiental = $row['ambiental']-$rowDesc[2];
+			$tasa=$predial*1000/$row2[0];
 			if(round($tasa)=='')
 			{
 				$tasa=$row['tasav'];
 			}
-			$objWorksheet->fromArray(array($row['idpredial'],$row1[0],$row['vigliquidada'],utf8_encode("COD:".$row['codigocatastral']),$row['tercero']." - ".$tercero,$row['fecha'],$row2[0],round($tasa,2),$row['predial'],$row['intpredial'],$row['bomberil'],$row['intbomb'],$row['medioambiente'],$row['intmedioambiente'],$row['descuentos'],$row['totaliquidavig'],$row1[1],$row1[2]),NULL,"A$cont");
+			$objWorksheet->fromArray(array($row['idpredial'],$row1[0],$row['vigliquidada'],utf8_encode("COD:".$row['codigocatastral']),$row['tercero']." - ".$tercero,$row['fecha'],$row2[0],round($tasa,2),$predial,$row['intpredial'],$bomberil,$row['intbomb'],$ambiental,$row['intmedioambiente'],$row['descuentos'],$row['totaliquidavig'],$row1[1],$row1[2]),NULL,"A$cont");
 			$objPHPExcel->getActiveSheet()->getStyle("A$cont:R$cont")->applyFromArray($borders);
 			$objPHPExcel->getActiveSheet()->getStyle("H$cont:I$cont")->getNumberFormat()
 			->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
