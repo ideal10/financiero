@@ -99,7 +99,15 @@
 	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fecha2'],$fecha);
 	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 	$cont=4;
-	$sqlr="select *from tesoliquidapredial,tesoliquidapredial_det where tesoliquidapredial.estado<>'' and tesoliquidapredial.fecha BETWEEN '$fechaf' AND '$fechaf2' and tesoliquidapredial.idpredial=tesoliquidapredial_det.idpredial order by tesoliquidapredial.idpredial ASC";
+
+	$crit3 = '';
+	$sqlrBase = "SELECT base FROM redglobal WHERE base = 'u657666394_alcaldiarosa'";
+	$respBase = mysqli_query($linkbd, $sqlrBase);
+	$rowBase = mysqli_fetch_row($respBase);
+	if($rowBase[0]=='u657666394_alcaldiarosa'){
+		$crit3=" and tesoliquidapredial.idpredial != 568 ";
+	}
+	$sqlr="select *from tesoliquidapredial,tesoliquidapredial_det where tesoliquidapredial.estado<>'' and tesoliquidapredial.fecha BETWEEN '$fechaf' AND '$fechaf2' and tesoliquidapredial.idpredial=tesoliquidapredial_det.idpredial $crit3 order by tesoliquidapredial.idpredial ASC";
 	$resp = mysqli_query($linkbd, $sqlr);
 	//echo $_POST[conanul]."hola";
 	while ($row =mysqli_fetch_assoc($resp)) 

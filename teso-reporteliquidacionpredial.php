@@ -126,7 +126,7 @@
 				<a href="teso-recibocaja.php" class="mgbt"><img src="imagenes/add.png" alt="Nuevo" title="Nuevo"/></a>
 				<a href="#" class="mgbt"><img src="imagenes/guardad.png" alt="Guardar" title="Guardar"/> 
 				<a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" alt="Buscar" title="Buscar" /></a> 
-				<a href="teso-liquidapredialexcel.php?tercero=<?php echo $_POST['tercero']?>&fecha1=<?php echo $_POST['fecha']?>&fecha2=<?php echo $_POST['fecha2']?>&conanulados=<?php echo $_POST['conanul']?>" target="_blank"><img src="imagenes/csv.png"  class="mgbt" alt="csv"></a>
+				<a href="teso-liquidapredialexcel.php?tercero=<?php echo $_POST['tercero']?>&fecha1=<?php echo $_POST['fecha']?>&fecha2=<?php echo $_POST['fecha2']?>&conanulados=<?php echo $_POST['conanul']?>" target="_blank"><img src="imagenes/excel.png"  class="mgbt" alt="Exportar a Excel" title="Exportar a Excel"></a>
 				<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana" title="Nueva Ventana"></a>
 				<a href="teso-informestesoreria.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td></tr>	
 				</table>
@@ -218,7 +218,15 @@
 						if ($_POST['nombre']!="")
 						{//$crit2=" and tesorecaudos.concepto like '%".$_POST[nombre]."%'  ";}
 						}
-						$sqlr="select *from tesoliquidapredial,tesoliquidapredial_det where tesoliquidapredial.estado<>'' and tesoliquidapredial.fecha BETWEEN '$fechaf' AND '$fechaf2' and tesoliquidapredial.idpredial=tesoliquidapredial_det.idpredial order by tesoliquidapredial.idpredial ASC";
+
+						$crit3 = '';
+						$sqlrBase = "SELECT base FROM redglobal WHERE base = 'u657666394_alcaldiarosa'";
+						$respBase = mysqli_query($linkbd, $sqlrBase);
+						$rowBase = mysqli_fetch_row($respBase);
+						if($rowBase[0]=='u657666394_alcaldiarosa'){
+							$crit3=" and tesoliquidapredial.idpredial != 568 ";
+						}
+						$sqlr="select *from tesoliquidapredial,tesoliquidapredial_det where tesoliquidapredial.estado<>'' and tesoliquidapredial.fecha BETWEEN '$fechaf' AND '$fechaf2' and tesoliquidapredial.idpredial=tesoliquidapredial_det.idpredial $crit3 order by tesoliquidapredial.idpredial ASC";
 						// echo "<div><div>sqlr:".$sqlr."</div></div>";
 						$resp = mysqli_query($linkbd, $sqlr);
 						$ntr = mysqli_num_rows($resp);
