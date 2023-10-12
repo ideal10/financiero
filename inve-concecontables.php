@@ -58,6 +58,7 @@
 							<li onClick="location.href='inve-destinoSalidas.php'" style="cursor:pointer;">Parametros Contables Destino Salidas de Almacen</li>
 							<li onClick="location.href='inve-buscaconcecondonacion.php' " style="cursor:pointer;">Parametros Contables Entrada por Donacion</li>
 							<li onClick="location.href='inve-buscaconceconajuste.php'" style="cursor:pointer;">Parametros Contables Entrada por Ajuste</li>
+							<li onClick="location.href='inve-buscarConceptosSalidaTraslado'" style="cursor:pointer;">Parametros Contables Salida por traslado</li>
 						</ol>
 					</td>
 				</tr>

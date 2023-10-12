@@ -1,9 +1,9 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-	require"comun.inc";
-	require"funciones.inc";
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	require "comun.inc";
+	require "funciones.inc";
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -41,7 +41,8 @@
 				</tr>
 					<td style="background-repeat:no-repeat; background-position:center;">
 						<ol id="lista2">
-                            <li onClick="location.href='inve-salidaDirecta.php'" class="mgbt3">Salida directa</li>
+                            <li onClick="location.href='inve-salidaDirecta'" class="mgbt3">Salida directa</li>
+							<li onClick="location.href='inve-salidaActivosFijos.php'" class="mgbt3">Salida traslado a activos fijos</li>
 						</ol>
 				</td>                 
 				</tr>							
