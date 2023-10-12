@@ -280,7 +280,7 @@
 
 								$predial = $row['predial']-$rowDesc[0];
 								$bomberil = $row['bomberil']-$rowDesc[1];
-								$ambiental = $row['ambiental']-$rowDesc[2];
+								$ambiental = $row['medioambiente']-$rowDesc[2];
 								echo "<tr >
 										<td class='$iter'>".$row['idpredial']."</td>
 										<td class='$iter'>".$row['vigliquidada']."</td>

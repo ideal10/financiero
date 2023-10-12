@@ -137,7 +137,7 @@
 
 			$predial = $row['predial']-$rowDesc[0];
 			$bomberil = $row['bomberil']-$rowDesc[1];
-			$ambiental = $row['ambiental']-$rowDesc[2];
+			$ambiental = $row['medioambiente']-$rowDesc[2];
 			$tasa=$predial*1000/$row2[0];
 			if(round($tasa)=='')
 			{
