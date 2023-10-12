@@ -145,7 +145,7 @@
 
         $totalRecaudosConsulta = 0;
 
-        $sqlReciboCajaPpto = "SELECT prc.idrecibo, trc.fecha, prc.valor FROM pptorecibocajappto prc,tesoreciboscaja trc WHERE prc.cuenta LIKE '$cuenta' AND (prc.vigencia = $vigenciaIni OR prc.vigencia = $vigenciaFin) AND trc.id_recibos=prc.idrecibo AND NOT(trc.estado='N' OR trc.estado='R') AND NOT(prc.tipo='R' OR prc.tipo='P') AND trc.fecha between '$fechaIni' AND '$fechaFin' AND prc.seccion_presupuestal LIKE '$secPresupuestal' AND prc.medio_pago LIKE '$medioPago' AND prc.vigencia_gasto LIKE '$vigGasto' AND prc.fuente LIKE '$fuente'";
+        $sqlReciboCajaPpto = "SELECT prc.idrecibo, trc.fecha, prc.valor FROM pptorecibocajappto prc,tesoreciboscaja trc WHERE prc.cuenta LIKE '$cuenta' AND (prc.vigencia = $vigenciaIni OR prc.vigencia = $vigenciaFin) AND trc.id_recibos=prc.idrecibo AND NOT(trc.estado='N' OR trc.estado='R') AND NOT(prc.tipo='R') AND trc.fecha between '$fechaIni' AND '$fechaFin' AND prc.seccion_presupuestal LIKE '$secPresupuestal' AND prc.medio_pago LIKE '$medioPago' AND prc.vigencia_gasto LIKE '$vigGasto' AND prc.fuente LIKE '$fuente'";
         $resReciboCajaPpto = mysqli_query($linkbd, $sqlReciboCajaPpto);
         while ($rowReciboCajaPpto = mysqli_fetch_row($resReciboCajaPpto)) {
             
