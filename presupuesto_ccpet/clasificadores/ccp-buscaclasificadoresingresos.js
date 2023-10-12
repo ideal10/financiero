@@ -134,6 +134,10 @@ const app = Vue.createApp({
         estadoClasificador(estado){
             return estado == 1 ? 'Activo' : 'Anulado'
         },
+
+        editarClasificador(id_clasificador, name_clasificador){
+            location.href="ccp-editargenerarclasificadoringresos.php?id_clasificador="+id_clasificador+"&name_clasificador="+name_clasificador;
+        },
     }
 })
 

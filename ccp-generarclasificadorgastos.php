@@ -36,6 +36,52 @@
 			[v-cloak]{
 				display : none;
 			}
+			
+			.seleccionarTodos {
+				padding: 4px 0px 4px 10px;
+				background: linear-gradient(#337CCF, #1450A3);
+				border: 1px solid;
+				border-top-color: #0A6EBD;
+				border-right-color: #0A6EBD;
+				border-bottom-color: #337CCF;
+				border-left-color: #337CCF;
+				box-shadow: 4px 4px 2px #368eb880;
+				border-radius: 5px;
+				display: flex;
+				align-items: center;
+				flex-direction: row;
+				text-align: center;
+				gap: 5px;
+				color: #fff;
+				cursor: pointer;
+				font-size: 0.8rem;
+			}
+
+			.span-check{
+				margin-right: 0.5em;
+				text-align: center;
+				width: 1.5rem;
+				height: 1.5rem;
+				background-color: rgb(12, 176, 252);
+				border: 2px solid;
+				border-color: rgb(46, 136, 238);
+				border-radius: 5px;
+				cursor: pointer;
+			}
+
+			.span-check-completed {
+				margin-right: 0.5em;
+				text-align: center;
+				width: 1.5rem;
+				height: 1.5rem;
+				background-color: rgb(12, 176, 252);
+				border: 2px solid;
+				border-color: rgb(46, 136, 238);
+				border-radius: 5px;
+				cursor: pointer;
+				background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+				background-size:auto;
+			}
 		</style>
     </head>
     <body>
@@ -61,7 +107,7 @@
 						<h4 style="padding-left:50px; padding-top:5px; padding-bottom:5px; background-color: #0FB0D4">Crear clasificadores de gastos:</h4>
 					</div>
 				</div>
-				<div class="row" style="height:115%;">
+				<div class="row" style="height:100%;">
 					<div class="col-7">
 						<div class="row" style="margin:20px 50px 0; border-radius: 2px; background-color: #E1E2E2; ">
 							<div class="col" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
@@ -85,7 +131,14 @@
 								<thead>
 									<tr>
 										<td class='titulos' width="30%"  style="font: 160% sans-serif; border-radius: 5px 0px 0px 0px;">Rubro</td>
-										<td class='titulos'  style="font: 160% sans-serif;">Nombre</td>
+										<td class='titulos'  style="font: 160% sans-serif;">
+											Nombre
+										</td>
+										<td v-show="mostrarCheck" width = "20%" v-on:click = "selTodo">
+											<div class = "seleccionarTodos" >
+												Seleccionar todos <span v-bind:class="checkTodo ? 'span-check-completed' : 'span-check'"> </span>
+											</div>
+										</td>
 									</tr>
 								</thead>
 							</table>
@@ -96,7 +149,7 @@
 									
 									<tr v-for="(result, index) in results" v-on:click="seleccionaCodigos(result)" :style="estaEnArray(result) == true ? myStyle : ''" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'" style="cursor: pointer;">
 										<td width="30%" style="font: 160% sans-serif; padding: 5px;">{{ result[0] }}</td>
-										<td style="font: 160% sans-serif;">{{ result[1] }}</td>
+										<td colspan="2" style="font: 160% sans-serif;">{{ result[1] }}</td>
 										
 									</tr>
 								</tbody>
@@ -156,7 +209,7 @@
 					</div>
 				</div>
 
-                <div id="cargando" v-if="loading" class="loading">
+                <div id="cargando" v-show="loading" class="loading">
                     <span>Cargando...</span>
                 </div>
 

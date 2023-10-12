@@ -17,6 +17,8 @@
     if(isset($_GET['action'])){
         $action = $_GET['action'];
     }
+
+    
     
     if($action == 'show'){
 
@@ -29,6 +31,7 @@
         $rubrosAdInv = [];
         $rubrosTrasladosCredInv = [];
         $nombreRubrosInv = [];
+
 
         $vigencia = $_POST['vigencia'];
 
@@ -169,7 +172,22 @@
         $out['rubrosAdInv'] = $rubrosAdInv;
         $out['rubrosTrasladosCredInv'] = $rubrosTrasladosCredInv;
         $out['nombreRubrosInv'] = $nombreRubrosInv;
+        
+    }
 
+    if($action == "buscaRubrosClasificador"){
+        $clasificadorSelDet = [];
+
+        if(isset($_POST['id_clasificador']) && $_POST['id_clasificador'] != ''){
+            $id_clasificador = $_POST['id_clasificador'];
+            $sqlr = "SELECT rubros, nombre, tipo FROM ccpet_clasificadorgastos_det WHERE id_clasificador = $id_clasificador AND tipo = 'C' ORDER BY rubros ASC";
+            $res = mysqli_query($linkbd, $sqlr);
+        
+            while ($row = mysqli_fetch_row($res)) {
+                array_push($clasificadorSelDet, $row);
+            }
+        }
+        $out['clasificadorSelDet'] = $clasificadorSelDet;
     }
 
     if($action == 'guardarCab'){
@@ -188,6 +206,14 @@
         $out['id_cab'] =  $id_cab;
     }
 
+    if($action == 'editarCab'){
+        $id_clasificador = $_POST['id_clasificador'];
+        $nombre = $_POST['nombre_clasificador'];
+
+        $sqlr = "UPDATE ccpet_clasificadorgastos_cab SET nombre = '$nombre' WHERE id = $id_clasificador";
+        mysqli_query($linkbd, $sqlr);
+    }
+
     if($action == 'guardarDet'){
 
         for($x = 0; $x < count($_POST["detallesAd"]); $x++){
@@ -202,9 +228,29 @@
             $sql = "INSERT INTO ccpet_clasificadorgastos_det(rubros, nombre, tipo, id_clasificador) VALUES ('$rubro', '$nombre','$tipo', '".$_POST["id_cab"]."')";
             $res = mysqli_query($linkbd, $sql);
         }
-
         $out['insertaBien'] = true;
+    }
 
+    if($action == 'editarDet'){
+
+        $id_clasificador = $_POST['id_clasificador'];
+    
+        $sqlrD = "DELETE FROM ccpet_clasificadorgastos_det WHERE id_clasificador = $id_clasificador";
+        mysqli_query($linkbd, $sqlrD);
+        
+        for($x = 0; $x < count($_POST["detallesAd"]); $x++){
+            $rubro = '';
+            $nombre = '';
+            $tipo = '';
+
+            $rubro = $_POST["detallesAd"][$x][0];
+            $nombre = $_POST["detallesAd"][$x][1];
+            $tipo = $_POST["detallesAd"][$x][2];
+
+            $sql = "INSERT INTO ccpet_clasificadorgastos_det(rubros, nombre, tipo, id_clasificador) VALUES ('$rubro', '$nombre','$tipo', '".$id_clasificador."')";
+            $res = mysqli_query($linkbd, $sql);
+        }
+        $out['insertaBien'] = true;
     }
 
     header("Content-type: application/json");

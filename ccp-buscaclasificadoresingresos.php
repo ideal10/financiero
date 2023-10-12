@@ -48,9 +48,38 @@
 				color: red;
 			}
 
+			.btn-edit{
+				background: #ffc107; 	
+				color: white;
+				border-radius: 5px;
+				border-color: #ffc107;
+				border: none;
+				font-size: 13px;
+				margin-right: 5px;
+			}
+			.btn-edit:hover, .btn-delete:focus{
+				background: white; 	
+				color: #ffc107;
+			}
+
+			.btn-ver{
+				background: #049432;
+				color: white;
+				border-radius: 5px;
+				border-color: #05a642;
+				border: none;
+				font-size: 13px;
+				margin-right: 5px;
+			}
+			.btn-ver:hover, .btn-delete:focus{
+				background: white; 	
+				color: #017011;
+			}
+
 			[v-cloak]{
 				display : none;
 			}
+
 		</style>
     </head>
     <body>
@@ -97,13 +126,13 @@
 										<td class='titulos'  style="padding-left: 10px; font: 160% sans-serif;">Nombre del clasificador</td>
 										<td class='titulos' width="10%" style="font: 160% sans-serif; text-align: center;">Estado</td>
 										<td class='titulos' width="20%" style="font: 160% sans-serif; text-align: center;">Fecha creado</td>
-										<td class='titulos' width="10%" style="font: 160% sans-serif; text-align: center;">Acci&oacute;n</td>
+										<td class='titulos' width="20%" style="font: 160% sans-serif; text-align: center;">Acci&oacute;n</td>
                                         <td width="15px" class='titulos' style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px;"></td>
 									</tr>
 								</thead>
 							</table>
 						</div>
-						<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height: 50%; overflow: scroll; overflow-x: hidden; background: white; ">
+						<div style="margin: 0px 50px 20px; border-radius: 0 0 0 5px; height: 50%; overflow: scroll; overflow-x: hidden; background: white; ">
 							<table class='inicio inicio--no-shadow'>
 								<tbody v-if="show_resultados">
 									<!-- v-on:click="seleccionaCodigos(result)" -->
@@ -111,8 +140,11 @@
 										<td style="padding-left: 10px;" v-on:click="showClasificador(result)" >{{ result[1] }}</td>
 										<td width="10%"  v-on:click="showClasificador(result)" style="text-align: center">{{ estadoClasificador(result[2]) }}</td>
 										<td width="20%" v-on:click="showClasificador(result)" style="text-align: center">{{ result[4].split('-').reverse().join('/') }}</td>
-										<td width="10%" style="text-align: center"> <button class="btn btn-delete" v-on:click="deleteClasificador(result[0])">Eliminar</button></td>
-										
+										<td width="20%" style="text-align: center"> 
+											<button class="btn btn-ver" v-on:click="showClasificador(result)">Ver</button>
+											<button class="btn btn-edit" v-on:click="editarClasificador(result[0], result[1])">Editar</button>
+											<button class="btn btn-delete" v-on:click="deleteClasificador(result[0])">Eliminar</button>
+										</td>
 									</tr>
 								</tbody>
 								<tbody v-else>
@@ -138,7 +170,7 @@
 								</thead>
 							</table>
 						</div>
-						<div style="margin: 0px 50px 30px; border-radius: 0 0 0 15px; max-height: 450px; overflow: scroll; overflow-x: hidden; background: white; ">
+						<div style="margin: 0px 50px 30px; border-radius: 0 0 0 5px; max-height: 450px; overflow: scroll; overflow-x: hidden; background: white; ">
 							<table class='inicio inicio--no-shadow'>
 								<tbody v-if="show_resultados">
 									

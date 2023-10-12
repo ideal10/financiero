@@ -77,5 +77,15 @@ function filtroEnArrayDeObjetos({data: data, text: text}){
     return newData;
 }
 
+//funcion para buscar variables enviados por url
 
-export {ordenarArbol, buscaNombreRubros, filtroEnArrayDeObjetos};
+function traeParametros(name){
+    //Captura parametros
+    name = name.replace(/[\[]/, "\\[").replace(/[\]]/, "\\]");
+    var regex = new RegExp("[\\?&]" + name + "=([^&#]*)"),
+    results = regex.exec(location.search);
+    return results === null ? "" : decodeURIComponent(results[1].replace(/\+/g, " "));
+}
+
+
+export {ordenarArbol, buscaNombreRubros, filtroEnArrayDeObjetos, traeParametros};

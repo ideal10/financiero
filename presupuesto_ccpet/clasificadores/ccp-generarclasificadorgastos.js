@@ -42,6 +42,7 @@ const app = Vue.createApp({
         arbolGeneral:[],
         vigencia: 0,
         years:[],
+        checkTodo: false,
       }
     },
 
@@ -52,7 +53,9 @@ const app = Vue.createApp({
     },
 
     computed: {
-      
+        mostrarCheck(){
+            return this.buscar_rubro.length > 2 ? true : false
+        },
     },
 
     methods: {
@@ -172,9 +175,27 @@ const app = Vue.createApp({
             this.show_resultados_seleccionados = this.results_seleccionados.length > 0 ? true : false;
         },
 
+        seleccionaCodigosCheck(codigos){
+
+            const parsedobj = JSON.stringify(this.results_seleccionados);
+
+            if(parsedobj.includes(codigos[0])){
+                this.removeItemFromArr(codigos);
+            }else{
+                this.results_seleccionados.push(codigos);
+            }
+        },
+
+        async ordenarArbolCheck(){
+            this.results_seleccionadosOrd = await ordenarArbol(this.arbolGeneral, this.results_seleccionados);
+            
+            this.show_resultados_seleccionados = this.results_seleccionados.length > 0 ? true : false;
+        },
+
         async buscarRubro(){
 
             this.results = [];
+            this.checkTodo = false;
             var text = this.buscar_rubro;
             const data = this.resultsBuscar;
             this.results = await filtroEnArrayDeObjetos({'data': data, 'text': text});
@@ -282,6 +303,78 @@ const app = Vue.createApp({
             }
             return form_data;
         },
+
+        selTodo(){
+            let timerInterval
+            Swal.fire({
+                title: 'Buscando y organizando mayores de los rubros seleccionados!',
+                html: '<b></b>',
+                timer: 6000,
+                timerProgressBar: true,
+                didOpen: () => {
+                    Swal.showLoading()
+                    const b = Swal.getHtmlContainer().querySelector('b')
+                    timerInterval = setInterval(() => {
+                    b.textContent = Swal.getTimerLeft()
+                    }, 100)
+                },/**
+                 * Selects a todo and performs some actions.
+                 */
+                selTodo() {
+                    let timerInterval;
+                
+                    // Show a loading popup with a timer
+                    Swal.fire({
+                        title: 'Buscando y organizando mayores de los rubros seleccionados!',
+                        html: '<b></b>',
+                        timer: 6000,
+                        timerProgressBar: true,
+                        didOpen: () => {
+                            Swal.showLoading();
+                            const b = Swal.getHtmlContainer().querySelector('b');
+                            timerInterval = setInterval(() => {
+                                b.textContent = Swal.getTimerLeft();
+                            }, 100);
+                        },
+                        willClose: () => {
+                            clearInterval(timerInterval);
+                        }
+                    }).then((result) => {
+                        // Perform actions after the popup is closed
+                
+                        // Toggle the checkTodo variable
+                        this.checkTodo = !this.checkTodo;
+                
+                        // Perform some actions on each element of the results array
+                        this.results.map(element => {
+                            this.seleccionaCodigosCheck(element);
+                        });
+                
+                        // Order the tree
+                        this.ordenarArbolCheck();
+                
+                        // Handle the dismissal reason
+                        if (result.dismiss === Swal.DismissReason.timer) {
+                            /* console.log('I was closed by the timer') */
+                        }
+                    });
+                },
+                willClose: () => {
+                    clearInterval(timerInterval)
+                }
+            }).then((result) => {
+                this.checkTodo = !this.checkTodo;
+                this.results.map(element => {
+                    this.seleccionaCodigosCheck(element);
+                })
+                this.ordenarArbolCheck();
+                /* */
+                if (result.dismiss === Swal.DismissReason.timer) {
+                    /* console.log('I was closed by the timer') */
+                }
+            })
+
+        }
     }
 })
 
