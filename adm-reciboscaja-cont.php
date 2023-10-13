@@ -152,7 +152,14 @@
 								}
 
 								if($_POST['tiporec']!=""){$crit2=" AND T.tipo='$_POST[tiporec]' ";}
-								$sqlr="select T.id_recibos, T.valor, T.estado,T.id_comp,T.descripcion from tesoreciboscaja T where  $queryDate $crit2 group by T.id_recibos";
+								$crit3 = '';
+								$sqlrBase = "SELECT base FROM redglobal WHERE base = 'u657666394_alcaldiarosa'";
+								$respBase = mysqli_query($linkbd, $sqlrBase);
+								$rowBase = mysqli_fetch_row($respBase);
+								if($rowBase[0]=='u657666394_alcaldiarosa'){
+									$crit3=" AND T.id_recibos != 916";
+								}
+								$sqlr="select T.id_recibos, T.valor, T.estado,T.id_comp,T.descripcion from tesoreciboscaja T where  $queryDate $crit2 $crit3 group by T.id_recibos";
 								
 								$resp=mysqli_query($linkbd, $sqlr);
 								$arreglo=Array();
