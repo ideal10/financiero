@@ -69,6 +69,8 @@ use Illuminate\Support\Arr;
         $rowConceptosContables = mysqli_fetch_row(mysqli_query($linkbd, $sqlConceptosContables));
 
         $cuentaDebito = $rowConceptosContables[2];
+
+        
         
         $sqlArticulo = "SELECT codunspsc FROM almarticulos WHERE codigo = '$codigo' AND grupoinven = '$grupo' AND estado = 'S'";
         $rowArticulo =  mysqli_fetch_row(mysqli_query($lindbd, $sqlArticulo));
