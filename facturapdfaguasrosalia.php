@@ -69,7 +69,7 @@
 			$rowcliente = mysqli_fetch_row($rescliente);
 			$idbarrio = $rowcliente[2];
 			$codcatastral =  $rowcliente[3];
-			
+			$idestrato = $rowcliente[0];
 
 			$sqlbarrio = "SELECT nombre FROM srvbarrios WHERE id = '$idbarrio'";
 			$resbarrio = mysqli_query($linkbd,$sqlbarrio);
