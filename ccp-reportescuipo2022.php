@@ -367,7 +367,7 @@
 								$mod01 = "<td colspan='6' class='titulos'><p class='neon_titulos'>.: A. PROGRAMACI&Oacute;N DE INGRESOS AESGPR:</p></td>";
 								$mod02 = "<td class='titulos2' style='width:15%;font-size:14px;'>AESGPRIET</td>";
 							}elseif($_POST['tipoentidad'] == 'RG'){
-								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";A_PROGRAMACION_DE_INGRESOS\r\n");
+								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";PROGRAMACION_DE_INGRESOS\r\n");
 								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS; TIPO RECURSO; TERCEROS; POLITICA PUBLICA; SITUACION DE FONDOS; PRESUPUESTO INICIAL; PRESUPUESTO DEFINITIVO\r\n");
 							}else{
 								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";A_PROGRAMACION_DE_INGRESOS\r\n");
@@ -1907,6 +1907,8 @@
 							$Descriptor3 = fopen($namearch3, "w+");
 							$namearch4 = "archivos/".$informes[$_POST['reporte']]."_AESGPRI.txt";
 							$Descriptor4 = fopen($namearch4, "w+");
+							$namearch5 = "archivos/".$informes[$_POST['reporte']]."c.txt";
+							$Descriptor5 = fopen($namearch5, "w+");
 							if($_POST['tipoentidad'] == 'RS' ){
 								echo "
 								<div class='subpantallap' style='height:66.5%; width:99.6%;'>
@@ -1935,6 +1937,36 @@
 								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";C_PROGRAMACION_DE_GASTOS_AESGPRI\r\n");
 								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;AESGPRIET;VIGENCIA DEL GASTO;PROGRAMATICO;APROPIACION INICIAL;APROPIACION DEFINITIVA\r\n");
 							}elseif($_POST['tipoentidad'] == 'RG' ){
+								echo "
+								<div class='subpantallap' style='height:66.5%; width:99.6%;'>
+									<table class='inicio' align='center'>
+										<tr>
+											<td class='titulos' colspan='16' ><p class='neon_titulos' id='titulogento'></p></td>
+										</tr>
+										<tr>
+											<td colspan='7' id='totalcuentas'></td>
+											<td colspan='7'>
+												<div id='progreso' class='ProgressBar' style='display:none; float:left'>
+													<div class='ProgressBarText'><span id='getprogress'></span>&nbsp;% </div>
+													<div id='getProgressBarFill'></div>
+												</div>
+											</td>
+										</tr>
+										<tr>
+											<td class='titulos2' style='width:2px;'><img src='imagenes/plus.gif'></td>
+											<td class='titulos2' colspan='2'>&Aacute;RBOL DE CONCEPTOS</td>
+											<td class='titulos2'>SECTOR</td>
+											<td class='titulos2'>TIPO RECURSO</td>
+											<td class='titulos2'>PROGRAMATICO MGA </td>
+											<td class='titulos2'>BPIN</td>
+											<td class='titulos2'>TERCEROS</td>
+											<td class='titulos2'>POLITICA PUBLICA</td>
+											<td class='titulos2'>SITUACION DE FONDOS</td>
+											<td class='titulos2'>APROPIACI&Oacute;N INICIAL</td>
+											<td class='titulos2'>APROPIACI&Oacute;N DEFINITIVA</td>
+										</tr>";
+								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";PROGRAMACION_DE_GASTOS\r\n");
+								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;SECTOR;TIPO RECURSO;PROGRAMATICO MGA; BPIN;>TERCEROS;POLITICA PUBLICA;SITUACION DE FONDOS;APROPIACION INICIAL;APROPIACION DEFINITIVA\r\n");
 							}else{
 								echo "
 								<div class='subpantallap' style='height:66.5%; width:99.6%;'>
@@ -1971,9 +2003,11 @@
 							$fechai = "$fecha[3]-$fecha[2]-$fecha[1]";
 							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
 							$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
+							$fecha_actual = date("d-m-Y");
 							fputs($Descriptor2, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tC_PROGRAMACION_DE_GASTOS\r\n");
 							fputs($Descriptor3, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tC_PROGRAMACION_DE_GASTOS\r\n");
 							fputs($Descriptor4, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tC_PROGRAMACION_DE_GASTOS_AESGPRI\r\n");
+							fputs($Descriptor5, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tPROGRAMACION_DE_GASTOS"."\t".$fecha_actual."\r\n");
 							
 							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null){
 								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
