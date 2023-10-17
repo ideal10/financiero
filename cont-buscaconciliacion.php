@@ -176,6 +176,7 @@
 							$sqlr1 = "SELECT * FROM conciliacion_cab WHERE cuenta = '$row[1]' AND periodo1 = '$fechaini' AND periodo2 = '$fechafin'";
 							$resp1 = mysqli_query($linkbd, $sqlr1);
 							$row1 = mysqli_fetch_row($resp1);
+							$num_cols = mysqli_num_fields($resp1);
 							$val = round($row1[1],2);
 							$dif = $val - $row1[2];
 							$dif = round($dif,2);
@@ -199,7 +200,7 @@
 								$saldoperant = $rowbook[1];
 							}
 							$saldoperant = round($saldoperant,2);
-							if($dif < 1 && $val != 0){
+							if($dif < 1 && $val != 0 && $num_cols > 0){
 								$estilo = '';
 								$estado = "Conciliado";
 							}
@@ -211,12 +212,12 @@
 								$estilo = 'background-color:plum';
 								$estado = "En Proceso";
 							}
-							if($row1[2]==''){
+							if($row1[2] == '' || $num_cols == 0){
 								$estilo = 'background-color:plum';
 								$estado = "Sin Conciliar";
 								$row1[2] = 0;
 							}
-							if($dif<1 && $val==0 && $row1[2]==0 && $saldoperant==0){
+							if($dif<1 && $val==0 && $row1[2]==0 && $saldoperant==0 && $num_cols > 0){
 								$estilo = '';
 								$estado = "Conciliado";
 							}
