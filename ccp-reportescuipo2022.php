@@ -599,9 +599,9 @@
 								$sumaini = $rowver[3] ;
 								$sumatotal = $sumaini + $rowver[4] - $rowver[5];
 								if(($sumaini > 0)||($sumatotal > 0)){
-									if($rowver[6] = "CSF"){
+									if($rowver[6] == "CSF"){
 										$tip_situacion = 'C';
-									}elseif($rowver[6] = "SSF"){
+									}elseif($rowver[6] == "SSF"){
 										$tip_situacion = 'S';
 									}else{
 										$tip_situacion = '';
