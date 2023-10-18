@@ -436,7 +436,7 @@
 								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11),codigocuenta varchar(100), nombrecuenta varchar(200), vinicialing double, vadicion double, vreduccion double, aesgpriet varchar(15)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci";
 								mysqli_query($linkbd,$sqlr);
 							}
-							if($_POST['tipodepago'] == '1'){
+							if($_POST['tipoentidad'] == 'RG'){
 								$sqlredglobal ="SELECT codigo, base, nombre, tipo, usuario FROM redglobal WHERE tipo = 'IN' AND cuipo ='S'  ORDER BY id ASC";
 							}
 							else{
@@ -764,7 +764,7 @@
 								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), cpc varchar(100), aplicadestinacion varchar(2),tiponorma int(11), numeronorma varchar(50), fechanorma date, valordestinacionesp double, fuente varchar(20), tercerochip varchar(10), politicapublica varchar(10), recaudoactualscf double, recaudoactualccf double, recaudoanteriorscf double, recaudoanteriorccf double, totalrecaudo double, tipotabla varchar(100), fuente2 varchar(20), codsectorial int(11), aesgpriet varchar(15)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
 								mysqli_query($linkbd,$sqlr);
 							}
-							if($_POST['tipodepago'] == '1'){
+							if($_POST['tipoentidad'] == 'RG'){
 								$sqlredglobal ="SELECT codigo, base, nombre, tipo, usuario FROM redglobal WHERE tipo = 'IN' AND cuipo ='S'   ORDER BY id ASC";
 							}
 							else{
