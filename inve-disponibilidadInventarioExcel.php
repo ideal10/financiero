@@ -18,7 +18,7 @@
 		->setDescription("INVE")
 		->setKeywords("INVE")
 		->setCategory("Disponiblidad inventario");
-	$objPHPExcel->getActiveSheet()->mergeCells('A1:H1');
+	$objPHPExcel->getActiveSheet()->mergeCells('A1:I1');
 	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'Disponibilidad inventario');
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
 	$objFont->setName('Courier New');
@@ -30,7 +30,7 @@
 	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
 	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 	$objPHPExcel-> getActiveSheet ()
-		-> getStyle ("A2:H2")
+		-> getStyle ("A2:I2")
 		-> getFill ()
 		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 		-> getStartColor ()
@@ -49,16 +49,17 @@
 			)
 		),
 	);
-	$objPHPExcel->getActiveSheet()->getStyle('A2:H2')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A2:I2')->applyFromArray($borders);
 	$objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue('A2', 'Codigo articulo')
         ->setCellValue('B2', 'Nombre articulo')
         ->setCellValue('C2', 'Grupo inventario')
-        ->setCellValue('D2', 'Diposnible')
+        ->setCellValue('D2', 'Disponibles')
         ->setCellValue('E2', 'Valor unitario')
-        ->setCellValue('F2', 'Unidad')
-        ->setCellValue('G2', 'Bodega')
-        ->setCellValue('H2', 'CC');     
+		->setCellValue('F2', 'Valor total')
+        ->setCellValue('G2', 'Unidad')
+        ->setCellValue('H2', 'Bodega')
+        ->setCellValue('I2', 'CC');     
 	$i=3;
     
 	for($ii=0;$ii<count ($_POST['codigoArticulo']);$ii++)
@@ -69,11 +70,12 @@
 		->setCellValueExplicit ("C$i", $_POST['grupoInve'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("D$i", $_POST['disponible'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("E$i", $_POST['valorUni'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("F$i", $_POST['unidad'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("G$i", $_POST['bodega'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("H$i", $_POST['cc'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING);
+		->setCellValueExplicit ("F$i", $_POST['valorTotal'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("G$i", $_POST['unidad'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("H$i", $_POST['bodega'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("I$i", $_POST['cc'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING);
 
-        $objPHPExcel->getActiveSheet()->getStyle("A$i:H$i")->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle("A$i:I$i")->applyFromArray($borders);
 
         $i++;
 	}
@@ -86,11 +88,14 @@
     $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true);
 
+	$fecha = date('d-m-Y');
+	$nombre = "disponibilidadInventario".$fecha.".xlsx";
 	$objPHPExcel->getActiveSheet()->setTitle('INVE');
 	//header('Content-Type: application/vnd.ms-excel');
     header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-	header('Content-Disposition: attachment;filename="disponiblidadInventario.xlsx"');
+	header('Content-Disposition: attachment;filename='.$nombre);
 	header('Cache-Control: max-age=0');
 	$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
 	$objWriter->save('php://output');

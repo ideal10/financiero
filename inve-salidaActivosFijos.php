@@ -92,7 +92,7 @@
 							<td colspan="3" class="cinta">
 								<img src="imagenes/add.png" v-on:click="location.href=''" class="mgbt" title="Nuevo">
 								<img src="imagenes/guarda.png" @click="guardar" title="Guardar"  class="mgbt">
-								<img src="imagenes/busca.png" v-on:click="location.href=''" class="mgbt" title="Buscar">
+								<img src="imagenes/busca.png" v-on:click="location.href='inve-buscarSalidaActivosFijos'" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('inve-principal','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
                                 <a href="acti-gestiondelosactivos"><img src="imagenes/iratras.png" class="mgbt" alt="Atrás"></a>
 							</td>

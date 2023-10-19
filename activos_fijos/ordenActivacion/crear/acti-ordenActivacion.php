@@ -1,6 +1,4 @@
-e<?php
-
-use Illuminate\Support\Arr;
+<?php
 
 	require_once '../../../comun.inc';
     require '../../../funciones.inc';

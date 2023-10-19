@@ -1,10 +1,9 @@
-e<?php
-
-use Illuminate\Support\Arr;
+<?php
 
 	require_once '../../../comun.inc';
     require '../../../funciones.inc';
-    require '../../../conversor.php';
+    header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
     session_start();
 
 	$linkbd = conectar_v7();
@@ -37,7 +36,7 @@ use Illuminate\Support\Arr;
             array_push($cc, $rowCentroCosto);
         }
 
-        $sqlConsecutivo = "SELECT consec FROM almginventario WHERE tipomov = '1' AND tiporeg = '03' ORDER BY consec DESC";
+        $sqlConsecutivo = "SELECT consec FROM almginventario WHERE tipomov = '2' AND tiporeg = '03' ORDER BY consec DESC";
         $rowConsecutivo = mysqli_fetch_row(mysqli_query($linkbd, $sqlConsecutivo));
 
         $consecutivo = $rowConsecutivo[0] + 1;
@@ -70,14 +69,20 @@ use Illuminate\Support\Arr;
 
         $cuentaDebito = $rowConceptosContables[2];
 
-        
-        
-        $sqlArticulo = "SELECT codunspsc FROM almarticulos WHERE codigo = '$codigo' AND grupoinven = '$grupo' AND estado = 'S'";
-        $rowArticulo =  mysqli_fetch_row(mysqli_query($lindbd, $sqlArticulo));
+        $sqlGrupoInventario = "SELECT nombre, concepent FROM almgrupoinv WHERE codigo = '$grupo'";
+        $rowGrupoInventario = mysqli_fetch_row(mysqli_query($linkbd, $sqlGrupoInventario));
 
+        $sqlCuentaContableArticulo = "SELECT cuenta FROM conceptoscontables_det WHERE codigo = '$rowGrupoInventario[1]' AND tipo = 'AE' AND debito = 'S' ";
+        $rowCuentaContableArticulo = mysqli_fetch_row(mysqli_query($linkbd, $sqlCuentaContableArticulo));
+        
+        $cuentaCredito = $rowCuentaContableArticulo[0];
+
+        $sqlArticulo = "SELECT codunspsc FROM almarticulos WHERE codigo = '$codigo' AND grupoinven = '$grupo' AND estado = 'S'";
+        $rowArticulo =  mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulo));
+        
         $unspsc = $rowArticulo[0];
 
-        if ($rowConceptosContables[2] != "") {
+        if ($cuentaDebito != "" && $cuentaCredito != "") {
 
             $sqlr = "SELECT count(*) From dominios dom  where dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  and dom.valor_final <= '$fecha'  AND dom.valor_inicial =  '$_SESSION[cedulausu]' ";
             $res = mysqli_query($linkbd,$sqlr);
@@ -87,32 +92,44 @@ use Illuminate\Support\Arr;
             {
                 $user = $_SESSION['nickusu'];
                 $nombre = $_POST['nombre_clasificador'];
+                $sqlEntidad = "SELECT nit FROM configbasica";
+                $rowEntidad = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntidad));
+
+                $nitEntidad = $rowEntidad[0];
 
                 date_default_timezone_set('America/Bogota');
 
-                $sqlInventario = "INSERT INTO almginventario (fecha, tipomov, tiporeg, valortotal, usuario, estado, nombre, consec, bodega1, bodega2, vigenciadoc, cc) VALUES ('$fecha', '2', '03', $valorTotal, '$_SESSION[cedulausu]', 'S', '$descripcion', $consecutivo, '$bodega', '$bodega', '$vigencia', '$cc'); ";
+                $sqlInventario = "INSERT INTO almginventario (fecha, tipomov, tiporeg, valortotal, usuario, estado, nombre, consec, bodega1, bodega2, vigenciadoc, cc) VALUES ('$fecha', '2', '03', $valorTotal, '$_SESSION[cedulausu]', 'S', '$descripcion', $consecutivo, '$bodega', '$bodega', '$vigencia', '$cc') ";
+                mysqli_query($linkbd, $sqlInventario);
 
-                $sqlSalida= "INSERT INTO alm_salida_activos_cab (consecutivo, tipo_movimiento, fecha, descripcion, valor_total, estado, pusah) VALUES ($consecutivo, '203', '$fecha', '$descripcion', $valorTotal, 'S', 1234)";
-    
-                $sqlComprobante = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ('$consecutivo', '$tipoComprobante', '$fecha', '$descripcion', $valorTotal, $valorTotal, $valoTotal, '1') ";
+                $sqlSalida= "INSERT INTO alm_salida_activos_cab (consecutivo, tipo_movimiento, fecha, descripcion, valor_total, estado) VALUES ($consecutivo, '203', '$fecha', '$descripcion', $valorTotal, 'S')";
+                mysqli_query($linkbd, $sqlSalida);
 
-                $sql = "INSERT INTO almginventario_det (codigo, unspsc, codart, cantidad_entrada, cantidad_salida, valorunit, valortotal, unidad, tipomov, tiporeg, bodega, codcuentacre, cc, concepto) VALUES ($consecutivo, '$unspsc', '$codArticulo', 0, $cantidadSalida, $valorUnitario, $valorTotal, '$unidad', '2', '03', '$bodega') ";
+                $sqlComprobante = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ('$consecutivo', '$tipoComprobante', '$fecha', '$descripcion', $valorTotal, $valorTotal, '1') ";
+                mysqli_query($linkbd, $sqlComprobante);
 
-                if (mysqli_multi_query($linkbd, $sql)) {
+                $sqlInventarioDet = "INSERT INTO almginventario_det (codigo, unspsc, codart, cantidad_entrada, cantidad_salida, valorunit, valortotal, unidad, tipomov, tiporeg, bodega, codcuentacre, cc, concepto) VALUES ($consecutivo, '$unspsc', '$codArticulo', 0, $cantidadSalida, $valorUnitario, $valorTotal, '$unidadMedida', '2', '03', '$bodega', '$cuentaCredito', '$cc', '$cuentaDebito') ";
+                mysqli_query($linkbd, $sqlInventarioDet);
+                
+                $sqlSalidaDet = "INSERT INTO alm_salida_activos_det (consecutivo, bodega, cc, cod_articulo, cantidad, valor_unitario, valor_total, estado) VALUES ($consecutivo, '$bodega', '$cc', '$codArticulo', '$cantidadSalida', $valorUnitario, $valorTotal, 'S')";
+                mysqli_query($linkbd, $sqlSalidaDet);
 
-                    echo "Entro con exito";
-                }   
-                else {
-                    //Error en guardado en cabecera
-                    echo "Error en guardado";
-                }
+                $sqlComprobanteDeb = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo, bodega_ubicacion) VALUES ('$tipoComprobante $consecutivo', '$cuentaDebito', '$nitEntidad', '$cc', 'Salida por traslado a activos fijos', '', $valorTotal, 0, '1', '$vigencia', '$tipoComprobante', '$consecutivo', '$codArticulo', $cantidadSalida, '$bodega')";
+                mysqli_query($linkbd, $sqlComprobanteDeb);
+
+                $sqlComprobanteCred = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo, bodega_ubicacion) VALUES ('$tipoComprobante $consecutivo', '$cuentaCredito', '$nitEntidad', '$cc', 'Salida por traslado a activos fijos', '', 0, $valorTotal, '1', '$vigencia', '$tipoComprobante', '$consecutivo', '$codArticulo', $cantidadSalida, '$bodega')";
+                mysqli_query($linkbd, $sqlComprobanteCred);
+
+                $out['insertaBien'] = true;
             }
             else {
                 //Fecha no disponible
+                $out['insertaBien'] = false;
             }
         }
         else {
             //Error no guardar, falta cuenta contable
+            $out['insertaBien'] = false;
         }
     }
 
