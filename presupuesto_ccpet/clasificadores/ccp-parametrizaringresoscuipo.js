@@ -37,6 +37,14 @@ const app = Vue.createApp({
 			years: [],
 			SecPresupuestal: '',
 			SecPresup: [],
+			detSectorial: '',
+			detSecto:[],
+			destEspecifica:'',
+			tiponorma:'',
+			tNorma:[],
+			numFuente:'',
+			nFuente:[],
+			numeroNorma:'',
 			checkTodo: false,
 		}
 	},
@@ -46,6 +54,9 @@ const app = Vue.createApp({
 		await this.cargayears();
 		await this.cargarSecPresup();
 		this.cargarParametros();
+		await this.cargardetSectorial();
+		await this.cargartipoNorma();
+		await this.cargarfuentes();
 	},
 
 	computed: {
@@ -70,6 +81,7 @@ const app = Vue.createApp({
 			);
 			
 		},
+
 		cargarSecPresup: async function(){
 			await axios.post('vue/presupuesto_ccp/ccp-reportecuipo.php?buscar=secpresu')
 			.then(
@@ -83,6 +95,33 @@ const app = Vue.createApp({
 					}
 				}
 
+			);
+		},
+
+		cargardetSectorial: async function(){
+			await axios.post('vue/presupuesto_ccp/ccp-reportecuipo.php?buscar=detSecto')
+			.then(
+				(response)=>{
+					this.detSecto =  response.data.detSector;
+				}
+			);
+		},
+
+		cargartipoNorma: async function(){
+			await axios.post('vue/presupuesto_ccp/ccp-reportecuipo.php?buscar=tnorma')
+			.then(
+				(response)=>{
+					this.tNorma =  response.data.dettNorma;
+				}
+			);
+		},
+
+		cargarfuentes: async function(){
+			await axios.post('vue/presupuesto_ccp/ccp-reportecuipo.php?buscar=nfuentes')
+			.then(
+				(response)=>{
+					this.nFuente =  response.data.detfuente;
+				}
 			);
 		},
 

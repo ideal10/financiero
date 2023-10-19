@@ -32,6 +32,33 @@
 				}
 				$out['Secpre'] = $Secpre;
             }break;
+			case 'detSecto':{
+				$detSector = array();
+				$sql = "SELECT codigo, nombre FROM ccpparametroscuipo WHERE tipo = '1' AND estado = 'S'";
+                $res = mysqli_query($linkbd,$sql);
+				while($row = mysqli_fetch_row($res)){
+					array_push($detSector, $row);
+				}
+				$out['detSector'] = $detSector;
+			}break;
+			case 'tnorma':{
+				$dettNorma = array();
+				$sql = "SELECT codigo, nombre FROM ccpparametroscuipo WHERE tipo = '2' AND estado = 'S'";
+                $res = mysqli_query($linkbd,$sql);
+				while($row = mysqli_fetch_row($res)){
+					array_push($dettNorma, $row);
+				}
+				$out['dettNorma'] = $dettNorma;
+			}break;
+			case 'nfuentes':{
+				$detfuente = array();
+				$sql = "SELECT codigo, nombre FROM ccpparametroscuipo WHERE tipo = '3' AND estado = 'S'";
+                $res = mysqli_query($linkbd,$sql);
+				while($row = mysqli_fetch_row($res)){
+					array_push($detfuente, $row);
+				}
+				$out['detfuente'] = $detfuente;
+			}break;
 		}
 	}
 	

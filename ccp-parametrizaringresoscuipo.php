@@ -113,9 +113,9 @@
 					</div>
 				</div>
 				<div class="row" style="height:100%;">
-					<div class="col-7">
+					<div class="col-6">
 						<div class="row" style="margin:20px 50px 0; border-radius: 2px; background-color: #E1E2E2; ">
-							<div class="col" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
+							<div class="col" style="padding: 12px 0px 0px 30px; font: 120% sans-serif;">
 								<label for="">Buscar Rubro. <span style="font-size: 12px; font-weight: bold;"><i>(filtre por cuenta ccpet, fuente, nombre cuenta ccpet o nombre fuente.)</i></span></label>
 							</div>
 						</div>
@@ -124,13 +124,13 @@
 								<input v-on:keyup="buscarRubro" v-model="buscar_rubro" type="text" class="form-control" style="height: auto; border-radius:4px;" placeholder="Buscar Rubro.">
 							</div>
 							<div class="col-md-2" style="padding: 4px">
-								<select v-model="SecPresupuestal" style="width:100%" v-on:Change="cargarParametros" class="form-control" style = "font-size: 10px; margin-top:4px">
-									<option v-for="SelSecPresup in SecPresup" :value="SelSecPresup[5]">{{ SelSecPresup[0] }} - {{ SelSecPresup[1] }}</option>
-								</select>
-							</div>
-							<div class="col-md-2" style="padding: 4px">
 								<select v-model="vigencia" style="width:100%" v-on:Change="cargarParametros" class="form-control" style = "font-size: 10px; margin-top:4px">
 									<option v-for="year in years" :value="year[0]">{{ year[0] }}</option>
+								</select>
+							</div>
+							<div class="col-md-12" style="padding: 4px">
+								<select v-model="SecPresupuestal" style="width:100%" v-on:Change="cargarParametros" class="form-control" style = "font-size: 10px; margin-top:4px">
+									<option v-for="SelSecPresup in SecPresup" :value="SelSecPresup[5]">{{ SelSecPresup[0] }} - {{ SelSecPresup[1] }}</option>
 								</select>
 							</div>
 						</div>
@@ -168,13 +168,79 @@
 							</table>
 						</div>
 					</div>
-					<div class="col-5">
-						<div class="row" style="margin:20px 50px 0 0; border-radius: 2px; background-color: #E1E2E2; ">
-							<div class="col" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
-								<label for="">Crear clasificador</label>
+
+					<div class="col-6">
+						<div class="row" style="margin:20px 10px 0 0; border-radius: 2px; background-color: #E1E2E2; ">
+							
+							<div class="col-md-2" style="padding: 4px">
+								<div style="padding: 12px 8px 0px 10px; font: 100% sans-serif;">
+									<label for="">Detalle Sectorial.</label>
+								</div>
+							</div>
+							<div class="col-md-10" style="padding: 15px">
+								<select v-model="detSectorial" style="width:100%" class="form-control" style = "font-size: 10px; margin-top:4px">
+									<option disabled value="">Seleccione.....</option>
+									<option v-for="SeldetSecto in detSecto" :value="SeldetSecto[0]">{{ SeldetSecto[0] }} - {{ SeldetSecto[1] }}</option>
+								</select>
+							</div>
+
+							<div class="col-md-2" style="padding: 4px">
+								<div style="padding: 12px 8px 0px 10px; font: 100% sans-serif;">
+								<label for="">Destinación Especifica.</label>
+								</div>
+							</div>
+							<div class="col-md-2" style="padding: 15px">
+								<select v-model="destEspecifica" style="width:100%" class="form-control" style = "font-size: 10px; margin-top:4px">
+									<option disabled value="">Seleccione.....</option>
+									<option value='SI'>SI</option>
+									<option value='NO'>NO</option>
+								</select>
+							</div>
+						
+							<div class="col-md-2" style="padding: 4px">
+								<div style="padding: 12px 8px 0px 10px; font: 100% sans-serif;">
+									<label for="">Tipo de Norma.</label>
+								</div>
+							</div>
+							<div class="col-md-6" style="padding: 15px">
+								<select v-model="tiponorma" style="width:100%" class="form-control" style = "font-size: 10px; margin-top:4px">
+									<option disabled value="">Seleccione.....</option>
+									<option v-for="SeltNorma in tNorma" :value="SeltNorma[0]">{{ SeltNorma[0] }} - {{ SeltNorma[1] }}</option>
+								</select>
+							</div>
+						
+							<div class="col-md-2" style="padding: 8px">
+								<div style="padding: 12px 8px 0px 10px; font: 100% sans-serif;">
+									<label for="">Fuentes.</label>
+								</div>
+							</div>
+							<div class="col-md-10" style="padding: 15px">
+								<select v-model="numFuente" style="width:100%" class="form-control" style = "font-size: 10px; margin-top:4px">
+									<option disabled value="">Seleccione.....</option>
+									<option v-for="SelnFuente in nFuente" :value="SelnFuente[0]">{{ SelnFuente[0] }} - {{ SelnFuente[1] }}</option>
+								</select>
+							</div>
+
+							<div class="col-md-2" style="padding: 4px">
+								<div style="padding: 12px 8px 0px 10px; font: 100% sans-serif;">
+									<label for="">Número Norma.</label>
+								</div>
+							</div>
+							<div class="col-md-4" style="padding: 15px">
+								<input v-model="numeroNorma" type="text" class="form-control" style="height: auto; border-radius:4px;">
+							</div>
+
+							<div class="col-md-2" style="padding: 4px">
+								<div style="padding: 12px 8px 0px 10px; font: 100% sans-serif;">
+									<label for="">Fecha Norma.</label>
+								</div>
+							</div>
+							<div class="col-md-4" style="padding: 15px">
+								
 							</div>
 						</div>
-						<div class="row" style="margin:0 50px 0 0; border-radius: 2px; background-color: #E1E2E2;">
+						
+						<!-- <div class="row" style="margin:0 50px 0 0; border-radius: 2px; background-color: #E1E2E2;">
 							<div class="col-md-10" style="padding: 4px">
 								<input v-on:keyup.enter="addClasificador" v-model="name_clasificador" type="text" class="form-control" style="height: auto; border-radius:4px;" placeholder="Nombre de clasificador">
 							</div>
@@ -210,7 +276,7 @@
 									</tr>
 								</tbody>
 							</table>
-						</div>
+						</div> -->
 
 					</div>
 				</div>
