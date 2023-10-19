@@ -172,71 +172,47 @@
 					<div class="col-6">
 						<div class="row" style="margin:20px 10px 0 0; border-radius: 2px; background-color: #E1E2E2; ">
 							
-							<div class="col-md-2" style="padding: 4px">
-								<div style="padding: 12px 8px 0px 10px; font: 100% sans-serif;">
-									<label for="">Detalle Sectorial.</label>
-								</div>
-							</div>
-							<div class="col-md-10" style="padding: 15px">
+							<div class="col-md-12" style="padding: 15px">
 								<select v-model="detSectorial" style="width:100%" class="form-control" style = "font-size: 10px; margin-top:4px">
-									<option disabled value="">Seleccione.....</option>
+									<option disabled value="">Detalle Sectorial...</option>
 									<option v-for="SeldetSecto in detSecto" :value="SeldetSecto[0]">{{ SeldetSecto[0] }} - {{ SeldetSecto[1] }}</option>
 								</select>
 							</div>
 
-							<div class="col-md-2" style="padding: 4px">
-								<div style="padding: 12px 8px 0px 10px; font: 100% sans-serif;">
-								<label for="">Destinación Especifica.</label>
-								</div>
-							</div>
-							<div class="col-md-2" style="padding: 15px">
+							<div class="col-md-4" style="padding: 15px">
 								<select v-model="destEspecifica" style="width:100%" class="form-control" style = "font-size: 10px; margin-top:4px">
-									<option disabled value="">Seleccione.....</option>
+									<option disabled value="">Destinación Especifica...</option>
 									<option value='SI'>SI</option>
 									<option value='NO'>NO</option>
 								</select>
 							</div>
 						
-							<div class="col-md-2" style="padding: 4px">
-								<div style="padding: 12px 8px 0px 10px; font: 100% sans-serif;">
-									<label for="">Tipo de Norma.</label>
-								</div>
-							</div>
-							<div class="col-md-6" style="padding: 15px">
+							<div class="col-md-8" style="padding: 15px">
 								<select v-model="tiponorma" style="width:100%" class="form-control" style = "font-size: 10px; margin-top:4px">
-									<option disabled value="">Seleccione.....</option>
+									<option disabled value="">Tipo de Norma...</option>
 									<option v-for="SeltNorma in tNorma" :value="SeltNorma[0]">{{ SeltNorma[0] }} - {{ SeltNorma[1] }}</option>
 								</select>
 							</div>
 						
-							<div class="col-md-2" style="padding: 8px">
-								<div style="padding: 12px 8px 0px 10px; font: 100% sans-serif;">
-									<label for="">Fuentes.</label>
-								</div>
-							</div>
-							<div class="col-md-10" style="padding: 15px">
+							<div class="col-md-12" style="padding: 15px">
 								<select v-model="numFuente" style="width:100%" class="form-control" style = "font-size: 10px; margin-top:4px">
-									<option disabled value="">Seleccione.....</option>
+									<option disabled value="">Fuente...</option>
 									<option v-for="SelnFuente in nFuente" :value="SelnFuente[0]">{{ SelnFuente[0] }} - {{ SelnFuente[1] }}</option>
 								</select>
 							</div>
 
-							<div class="col-md-2" style="padding: 4px">
-								<div style="padding: 12px 8px 0px 10px; font: 100% sans-serif;">
-									<label for="">Número Norma.</label>
-								</div>
-							</div>
-							<div class="col-md-4" style="padding: 15px">
-								<input v-model="numeroNorma" type="text" class="form-control" style="height: auto; border-radius:4px;">
+							<div class="col-md-6" style="padding: 15px">
+								<input v-model="numeroNorma" type="text" class="form-control" style="height: auto; border-radius:4px;" placeholder="Número de la norma">
 							</div>
 
-							<div class="col-md-2" style="padding: 4px">
-								<div style="padding: 12px 8px 0px 10px; font: 100% sans-serif;">
-									<label for="">Fecha Norma.</label>
-								</div>
+							<div class="col-md-6" style="padding: 15px">
+								<input type="text" id="fecha" name="fecha" class="form-control colordobleclik" title="DD/MM/YYYY" placeholder="Fecha Norma" onchange=""  onDblClick="displayCalendarFor('fecha');" readonly autocomplete="off">
+							</div>
+							<div class="col-md-6" style="padding: 15px">
+								<input v-model="valorPorcentaje" type="text" class="form-control" style="height: auto; border-radius:4px;" placeholder="Porcentaje">
 							</div>
 							<div class="col-md-4" style="padding: 15px">
-								
+								<button v-on:click="" type="submit" class="col btn btn-success" value="Agregar"  style="height: auto; border-radius:5px;">Agregar</button>
 							</div>
 						</div>
 						
