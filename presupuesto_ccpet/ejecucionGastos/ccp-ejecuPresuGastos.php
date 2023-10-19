@@ -270,10 +270,10 @@
                     $rowCdpRev = mysqli_fetch_row(mysqli_query($linkbd, $sqlCdpRev));
 
                     //rp
-                    $sqlRp = "SELECT COALESCE(SUM(TB2.valor),0) FROM ccpetrp AS TB1, ccpetrp_detalle AS TB2 WHERE TB1.vigencia = TB2.vigencia AND TB1.consvigencia = TB2.consvigencia AND TB2.seccion_presupuestal LIKE '$secPresu' AND TB2.medio_pago LIKE '$medioPago' AND TB2.codigo_vigenciag LIKE '$vigGasto' AND TB2.cuenta LIKE '".$_POST['cuentas'][$x][0]."%' AND TB2.cuenta NOT LIKE '2.3%' AND TB1.tipo_mov = '201' AND TB2.tipo_mov = '201' AND TB2.fuente LIKE '".$_POST["fuentes"][$xy]."%'";
+                    $sqlRp = "SELECT COALESCE(SUM(TB2.valor),0) FROM ccpetrp AS TB1, ccpetrp_detalle AS TB2 WHERE TB1.vigencia = TB2.vigencia AND TB1.consvigencia = TB2.consvigencia AND TB2.seccion_presupuestal LIKE '$secPresu' AND TB2.medio_pago LIKE '$medioPago' AND TB2.codigo_vigenciag LIKE '$vigGasto' AND TB2.cuenta LIKE '".$_POST['cuentas'][$x][0]."%' AND TB2.cuenta NOT LIKE '2.3%' AND TB1.tipo_mov = '201' AND TB2.tipo_mov = '201' AND TB1.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TB2.fuente LIKE '".$_POST["fuentes"][$xy]."%'";
                     $rowRp = mysqli_fetch_row(mysqli_query($linkbd, $sqlRp));
 
-                    $sqlRpRev = "SELECT COALESCE(SUM(TB2.valor),0) FROM ccpetrp AS TB1, ccpetrp_detalle AS TB2 WHERE TB1.vigencia = TB2.vigencia AND TB1.consvigencia = TB2.consvigencia AND TB2.seccion_presupuestal LIKE '$secPresu' AND TB2.medio_pago LIKE '$medioPago' AND TB2.codigo_vigenciag LIKE '$vigGasto' AND TB2.cuenta LIKE '".$_POST['cuentas'][$x][0]."%' AND TB2.cuenta NOT LIKE '2.3%' AND TB1.tipo_mov LIKE '4%' AND TB2.tipo_mov LIKE '4%' AND TB2.fuente LIKE '".$_POST["fuentes"][$xy]."%'";
+                    $sqlRpRev = "SELECT COALESCE(SUM(TB2.valor),0) FROM ccpetrp AS TB1, ccpetrp_detalle AS TB2 WHERE TB1.vigencia = TB2.vigencia AND TB1.consvigencia = TB2.consvigencia AND TB2.seccion_presupuestal LIKE '$secPresu' AND TB2.medio_pago LIKE '$medioPago' AND TB2.codigo_vigenciag LIKE '$vigGasto' AND TB2.cuenta LIKE '".$_POST['cuentas'][$x][0]."%' AND TB2.cuenta NOT LIKE '2.3%' AND TB1.tipo_mov LIKE '4%' AND TB2.tipo_mov LIKE '4%' AND TB1.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TB2.fuente LIKE '".$_POST["fuentes"][$xy]."%'";
                     $rowRpRev = mysqli_fetch_row(mysqli_query($linkbd, $sqlRpRev));
 
                     //cxp

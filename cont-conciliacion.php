@@ -470,7 +470,7 @@
 						$dnc = esta_en_array($_POST['conciliados'],$_POST['detalles'][$y]);
 						if($dnc != '1')
 						{
-							$sqlr = "DELETE FROM conciliacion WHERE id_comp = '".$_POST['compro'][$y]."' AND periodo2 BETWEEN '$fechaf'AND '$fechaf2'";
+							$sqlr = "DELETE FROM conciliacion WHERE id_comp = '".$_POST['compro'][$y]."' AND periodo2 BETWEEN '$fechaf'AND '$fechaf2' AND cuenta = '".$_POST['cuenta']."'";
 							mysqli_query($linkbd,$sqlr);
 						}
 						for($x=0; $x < count($_POST['conciliados']); $x++)
