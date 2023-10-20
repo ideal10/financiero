@@ -369,11 +369,12 @@
 			?>      
 			<div class="subpantalla"  style="height:47.3%; width:99.4%; overflow-x:hidden;" id="divdet">
 				<table class="inicio">
-					<tr><td colspan="5" class="titulos">Detalle Recaudos Transferencia</td></tr>                  
+					<tr><td colspan="6" class="titulos">Detalle Recaudos Transferencia</td></tr>                  
 					<tr>
 						<td class="titulos2" style="width:10%;">Codigo</td>
 						<td class="titulos2">Ingreso</td>
 						<td class="titulos2" style="width:10%;">Fuente</td>
+						<td class="titulos2" style="width:10%;">Centro costo</td>
 						<td class="titulos2" style="width:15%;">Valor</td>
 						<td class="titulos2" style="width:5%;">Eliminar</td>
 					</tr>
@@ -386,10 +387,12 @@
 							unset($_POST['dncoding'][$posi]);	
 							unset($_POST['dfuente'][$posi]);		 
 							unset($_POST['dvalores'][$posi]);			  		 
+							unset($_POST['dcc'][$posi]);			  		 
 							$_POST['dcoding'] = array_values($_POST['dcoding']); 		 
 							$_POST['dncoding'] = array_values($_POST['dncoding']); 
 							$_POST['dfuente'] = array_values($_POST['dfuente']); 		 		 
 							$_POST['dvalores'] = array_values($_POST['dvalores']); 		 		 		 		 		 
+							$_POST['dcc'] = array_values($_POST['dcc']); 		 		 		 		 		 
 						}
 						if ($_POST['agregadet'] == '1')
 						{
@@ -397,6 +400,7 @@
 							$_POST['dncoding'][] = $_POST['ningreso'];	
 							$_POST['dfuente'][] = $_POST['fuente'];			 		
 							$_POST['dvalores'][] = $_POST['valor'];
+							$_POST['dcc'][] = $_POST['cc'];
 							$_POST['agregadet'] = 0;
 							echo"
 							<script>
@@ -420,11 +424,13 @@
 								<input type='hidden' name='dcoding[]' value='".$_POST['dcoding'][$x]."'/>
 								<input type='hidden' name='dncoding[]' value='".$_POST['dncoding'][$x]."'/>
 								<input type='hidden' name='dfuente[]' value='".$_POST['dfuente'][$x]."'/>
+								<input type='hidden' name='dcc[]' value='".$_POST['dcc'][$x]."'/>
 								<input type='hidden' name='dvalores[]' value='".$_POST['dvalores'][$x]."'/>
 								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 									<td>".$_POST['dcoding'][$x]."</td>
 									<td>".$_POST['dncoding'][$x]."</td>
 									<td>".$_POST['dfuente'][$x]."</td>
+									<td>".$_POST['dcc'][$x]."</td>
 									<td style='text-align:right;'>$ ".number_format($_POST['dvalores'][$x],2)."</td>
 									<td style='text-align:center;'><a onclick='eliminar($x)'><img src='imagenes/del.png' style='cursor:pointer;'></a></td>
 								</tr>";
@@ -444,13 +450,13 @@
 						<input type='hidden' name='totalc' value='$_POST[totalc]'>
 						<input type='hidden' name='letras' value='$_POST[letras]'>
 						<tr class='$co' style='text-align:right;'>
-							<td colspan='3'>Total:</td>
+							<td colspan='4'>Total:</td>
 							<td>$ $_POST[totalcf]</td>
 							<td></td>
 						</tr>
 						<tr class='titulos2'>
 							<td >Son:</td>
-							<td colspan='4' >$_POST[letras]</td>
+							<td colspan='5' >$_POST[letras]</td>
 						</tr>";
 					?> 
 				</table>
@@ -494,18 +500,18 @@
 									while($rowi = mysqli_fetch_row($resi))
 									{
 										//**** busqueda concepto contable*****
-										$sq="select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+										$sq="select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' AND cc='".$_POST['dcc'][$x]."' order by fechainicial asc";
 										$re=mysqli_query($linkbd, $sq);
 										while($ro = mysqli_fetch_assoc($re))
 										{
 											$_POST['fechacausa'] = $ro["fechainicial"];
 										}
-										$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='C' and fechainicial='".$_POST['fechacausa']."'";
+										$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='C' and fechainicial='".$_POST['fechacausa']."' AND cc='".$_POST['dcc'][$x]."'";
 										$resc = mysqli_query($linkbd, $sqlrc);	  
 										while($rowc = mysqli_fetch_row($resc))
 										{
 											$porce = $rowi[5];
-											if($_POST['cc'] == $rowc[5])
+											if($_POST['dcc'][$x] == $rowc[5])
 											{
 												if($rowc[3]=='N')
 												{
@@ -519,7 +525,7 @@
 														$valorcred = $_POST['dvalores'][$x]*($porce/100);
 														$valordeb = 0;
 													}
-													$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('28 $consec','".$rowc[4]."','".$_POST['tercero']."','".$_POST['cc']."','Recaudo Transferencia".strtoupper($_POST['dncoding'][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST['vigencia']."')";
+													$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('28 $consec','".$rowc[4]."','".$_POST['tercero']."','".$_POST['dcc'][$x]."','Recaudo Transferencia".strtoupper($_POST['dncoding'][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST['vigencia']."')";
 													mysqli_query($linkbd, $sqlr);
 												}
 											}
@@ -534,12 +540,12 @@
 							//************** insercion de consignaciones **************
 							for($x = 0; $x < count($_POST['dcoding']); $x++)
 							{
-								$sqlr="insert into tesorecaudotransferencialiquidar_det (id_recaudo,ingreso,valor,estado,fuente) values($idrec,'".$_POST['dcoding'][$x]."',".$_POST['dvalores'][$x].",'S','".$_POST['dfuente'][$x]."')";	  
+								$sqlr="insert into tesorecaudotransferencialiquidar_det (id_recaudo,ingreso,valor,estado,fuente,cc) values($idrec,'".$_POST['dcoding'][$x]."',".$_POST['dvalores'][$x].",'S','".$_POST['dfuente'][$x]."','".$_POST['dcc'][$x]."')";	  
 								if (!mysqli_query($linkbd, $sqlr))
 								{
 									//mysqli_query($linkbd, $sqlr);
 									$e = mysqli_error($linkbd);
-									echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petici�n: $e');</script>";
+									echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
 								}
 								else
 								{

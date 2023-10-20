@@ -269,6 +269,7 @@
 					$_POST['dncoding'] = array(); 		 
 					$_POST['dvalores'] = array(); 
 					$_POST['dfuente'] = array();
+					$_POST['dcc'] = array();
 
 					$sqlrComprobarExist = "SELECT * FROM tesorecaudotransferencia WHERE idcomp = '".$_POST['idrecaudo']."' AND estado = 'S'";
 					$resComprobarExist = mysqli_query($linkbd, $sqlrComprobarExist);
@@ -289,6 +290,7 @@
 							$_POST['dncoding'][] = buscaingreso($row[2]);			 
 							$_POST['dvalores'][] = $row[3];		
 							$_POST['dfuente'][] = $row[5];	
+							$_POST['dcc'][] = $row[6];	
 						}
 
 						$sqlr = "SELECT DISTINCT * FROM tesorecaudotransferencialiquidar WHERE id_recaudo = '".$_POST['idrecaudo']."'";	
@@ -544,20 +546,15 @@
      				<div class="subpantalla">
 	   					<table class="inicio">
 	   	   					<tr>
-   	      						<td colspan="4" class="titulos">Detalle  Recaudos Transferencia</td>
+   	      						<td colspan="5" class="titulos">Detalle  Recaudos Transferencia</td>
 							</tr>                  
 							<tr>
 								<td class="titulos2">Codigo</td>
 								<td class="titulos2">Ingreso</td>
+								<td class="titulos2">Centro costo</td>
 								<td class="titulos2">Valor</td>
-								<td class="titulos2">
-									<img src="imagenes/del.png" >
-									<input type='hidden' name='elimina' id='elimina'>
-								</td>
 							</tr>
-							<?php 		
-							
-							
+							<?php
 		  					$_POST['totalc']=0;
 							for ($x = 0; $x < count($_POST['dcoding']); $x++)
 							{	 
@@ -565,14 +562,14 @@
 									<td style='width:5%;'>
 										<input name='dcoding[]' class='inpnovisibles' value='".$_POST['dcoding'][$x]."' type='text' style='width:100%;' readonly>
 									</td>
-									<td style='width:80%;'>
+									<td>
 										<input name='dncoding[]' class='inpnovisibles' value='".$_POST['dncoding'][$x]."' type='text' style='width:100%;' readonly>
 									</td>
-									<td style='width:15%;'>
-										<input name='dvalores[]' class='inpnovisibles' value='".$_POST['dvalores'][$x]."' type='text' style='width:100%;' readonly>
+									<td style='width:10%;'>
+										<input name='dcc[]' class='inpnovisibles' value='".$_POST['dcc'][$x]."' type='text' style='width:100%;' readonly>
 									</td>
-									<td >
-										
+									<td style='width:10%;'>
+										<input name='dvalores[]' class='inpnovisibles' value='".$_POST['dvalores'][$x]."' type='text' style='width:100%; text-align:right;' readonly>
 									</td>
 								</tr>";
 								$_POST['totalc']=$_POST['totalc']+$_POST['dvalores'][$x];
@@ -581,15 +578,15 @@
 							$resultado = convertir($_POST['totalc']);
 							$_POST['letras']=$resultado." Pesos";
 							echo "<tr class='saludo1'>
-									<td colspan = '2' style='font-size:18px; text-align: center; color:gray !important; ' class='saludo1'>TOTAL:</td>
-									<td style='width:15%;'>
-										<input name='totalcf' type='text' value='$_POST[totalcf]' style='width:100%;' readonly>
+									<td colspan = '3' style='font-size:18px; text-align: center; color:gray !important; ' class='saludo1'>TOTAL:</td>
+									<td>
+										<input name='totalcf' type='text' value='$_POST[totalcf]' style='width:100%; text-align:right !important;' readonly>
 										<input name='totalc' type='hidden' value='$_POST[totalc]'>
 									</td>
 								</tr>
 								<tr>
-									<td style='width:5%;' class='saludo1'>Son:</td>
-									<td style='width:80%;'>
+									<td class='saludo1'>Son:</td>
+									<td>
 										<input name='letras' type='text' class='inpnovisibles' value='$_POST[letras]' style='width:100%;'>
 									</td>
 								</tr>";
@@ -638,7 +635,7 @@
 										//	echo "$sqlri <br>";	    
 										while($rowi = mysqli_fetch_row($resi))
 										{
-											$cuentasContables = concepto_cuentasn2($rowi[0], 'C', 4, $_POST['cc'], "$fechaf");
+											$cuentasContables = concepto_cuentasn2($rowi[0], 'C', 4, $_POST['dcc'][$x], "$fechaf");
 
 											foreach($cuentasContables as $cuentaCont)
 											{
@@ -648,13 +645,13 @@
 													$valorcred = $_POST['dvalores'][$x]*($porce/100);
 													$valordeb = 0;
 
-													$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia)  VALUES ('14 ".$_POST['idcomp']."', '".$cuentaCont[0]."', '".$_POST['tercero']."', '".$_POST['cc']."', 'Recaudo Transferencia".strtoupper($_POST['dncoding'][$x])."', '', ".$valordeb.", ".$valorcred.", '1', '".$_POST['vigencia']."')";
+													$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia)  VALUES ('14 ".$_POST['idcomp']."', '".$cuentaCont[0]."', '".$_POST['tercero']."', '".$_POST['dcc'][$x]."', 'Recaudo Transferencia".strtoupper($_POST['dncoding'][$x])."', '', ".$valordeb.", ".$valorcred.", '1', '".$_POST['vigencia']."')";
 													mysqli_query($linkbd, $sqlr);
 
 													$valordeb = $_POST['dvalores'][$x]*($porce/100);
 													$valorcred = 0;
 
-													$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('14 ".$_POST['idcomp']."', '".$_POST['banco']."', '".$_POST['tercero']."', '".$_POST['cc']."', 'Recaudo Transferencia".strtoupper($_POST['dncoding'][$x])."', '', ".$valordeb.", ".$valorcred.", '1', '".$_POST['vigencia']."')";//echo $sqlr."<br>";
+													$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('14 ".$_POST['idcomp']."', '".$_POST['banco']."', '".$_POST['tercero']."', '".$_POST['dcc'][$x]."', 'Recaudo Transferencia".strtoupper($_POST['dncoding'][$x])."', '', ".$valordeb.", ".$valorcred.", '1', '".$_POST['vigencia']."')";//echo $sqlr."<br>";
 													mysqli_query($linkbd, $sqlr);
 
 													/* $fuenteIngreso = consularFuenteIngresos($rowi[2], $_POST['vigencia']);
@@ -680,7 +677,7 @@
 										{
 											//**** busqueda concepto contable*****
 
-											$cuentasContables = concepto_cuentasn2($rowi[0], 'C', 4, $_POST['cc'], "$fechaf");
+											$cuentasContables = concepto_cuentasn2($rowi[0], 'C', 4, $_POST['dcc'][$x], "$fechaf");
 
 											foreach($cuentasContables as $cuentaCont)
 											{
@@ -689,7 +686,7 @@
 												{
 													$valorcred = $_POST['dvalores'][$x]*($porce/100);
 													$valordeb = 0;
-													$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('14 ".$_POST['idcomp']."', '".$cuentaCont[0]."', '".$_POST['tercero']."', '".$_POST['cc']."', 'Recaudo Transferencia".strtoupper($_POST['dncoding'][$x])."', '', ".$valordeb.", ".$valorcred.", '1', '".$_POST['vigencia']."')";
+													$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('14 ".$_POST['idcomp']."', '".$cuentaCont[0]."', '".$_POST['tercero']."', '".$_POST['dcc'][$x]."', 'Recaudo Transferencia".strtoupper($_POST['dncoding'][$x])."', '', ".$valordeb.", ".$valorcred.", '1', '".$_POST['vigencia']."')";
 													mysqli_query($linkbd, $sqlr);
 
 													$valordeb = $_POST['dvalores'][$x]*($porce/100);
@@ -697,7 +694,7 @@
 													$sqlrMedioPago = "SELECT cuentacontable FROM tesomediodepago WHERE id='$_POST[mediodepagosgr]' AND estado='S'";
 													$resMedioPago = mysqli_query($linkbd, $sqlrMedioPago);
 													$rowMedioPago = mysqli_fetch_row($resMedioPago);
-													$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('14 ".$_POST['idcomp']."', '".$rowMedioPago[0]."', '".$_POST['tercero']."', '".$_POST['cc']."', 'Recaudo Transferencia".strtoupper($_POST['dncoding'][$x])."', '', ".$valordeb.", ".$valorcred.", '1', '".$_POST['vigencia']."')";
+													$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('14 ".$_POST['idcomp']."', '".$rowMedioPago[0]."', '".$_POST['tercero']."', '".$_POST['dcc'][$x]."', 'Recaudo Transferencia".strtoupper($_POST['dncoding'][$x])."', '', ".$valordeb.", ".$valorcred.", '1', '".$_POST['vigencia']."')";
 													mysqli_query($linkbd, $sqlr);
 
 													$sqlrBanco = "SELECT TB.estado, TB.cuenta, TB.ncuentaban, TB.tipo, T.razonsocial, TB.tercero FROM tesobancosctas AS TB, terceros AS T WHERE TB.tercero = T.cedulanit AND TB.cuenta='$rowMedioPago[0]' AND TB.estado = 'S' ";
