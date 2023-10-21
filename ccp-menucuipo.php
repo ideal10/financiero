@@ -46,6 +46,7 @@
 						<ol id="lista2">
 							<li class='mgbt3' onClick="location.href='ccp-parametrizaringresoscuipo.php'">Parametrizar Ingresos</li>
 							<li class='mgbt3' onClick="location.href='ccp-parametrizargastoscuipo.php'">Parametrizar Gastos</li>
+							<li class='mgbt3' onClick="location.href='ccp-homologarcuentassgr.php'">Homologar cuentas SGR</li>
 							<li class='mgbt3' onClick="location.href='ccp-reportescuipo2022.php'">Generar Reporte</li>
 						</ol>
 					</td>
