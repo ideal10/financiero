@@ -150,11 +150,11 @@
 								</thead>
 							</table>
 						</div>
-						<div style="margin: 0px 50px 20px; border-radius: 0 0 0 5px; height: 62%; overflow: scroll; overflow-x: hidden; background: white; ">
+						<div style="margin: 0px 50px 20px; border-radius: 0 0 0 5px; height: 51%; overflow: scroll; overflow-x: hidden; background: white; ">
 							<table class='inicio inicio--no-shadow'>
 								<tbody v-if="show_resultados">
 									
-									<tr v-for="(result, index) in results" v-on:click="seleccionaCodigos(result)" :style="estaEnArray(result) == true ? myStyle : ''" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'" style="cursor: pointer;">
+									<tr v-for="(result, index) in results" v-on:click="seleccionaCodigos(result[0])" :style="estaEnArray(result) == true ? myStyle : ''" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'" style="cursor: pointer;">
 										<td width="30%" style="font: 160% sans-serif; padding: 5px;">{{ result[0] }}</td>
 										<td style="font: 160% sans-serif;">{{ result[1] }}</td>
 										
@@ -214,6 +214,21 @@
 							<div class="col-md-3" style="padding: 5px 10px 5px">
 								<button v-on:click="" type="submit" class="col btn btn-success" value="Agregar"  style="height: 33px; border-radius:5px;">Agregar</button>
 							</div>
+						</div>
+						<div style="margin: 0 10px 0 0; border-radius: 0 0 0 5px; height: 47%; overflow: scroll; overflow-x: hidden; background: white; ">
+							<table class='inicio inicio--no-shadow'>
+								<tbody v-if="show_resultados_seleccionados">
+									<tr v-for="(result, index) in results_seleccionadosOrd" v-on:click="seleccionaCodigos(result)" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'" style="cursor: pointer; font: 100% sans-serif;">
+										<td width="30%"  style=" padding: 5px;">{{ result }}</td>
+										<td>{{ result[1] }}</td>
+									</tr>
+								</tbody>
+								<tbody v-else>
+									<tr>
+										<td width="20%"style="font: 120% sans-serif; padding-left:10px; text-align:center;" colspan="3">Sin Información Almacenada</td>
+									</tr>
+								</tbody>
+							</table>
 						</div>
 						
 						<!-- <div class="row" style="margin:0 50px 0 0; border-radius: 2px; background-color: #E1E2E2;">
