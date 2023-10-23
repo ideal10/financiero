@@ -218,9 +218,15 @@
 						<div style="margin: 0 10px 0 0; border-radius: 0 0 0 5px; height: 47%; overflow: scroll; overflow-x: hidden; background: white; ">
 							<table class='inicio inicio--no-shadow'>
 								<tbody v-if="show_resultados_seleccionados">
-									<tr v-for="(result, index) in results_seleccionadosOrd" v-on:click="seleccionaCodigos(result)" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'" style="cursor: pointer; font: 100% sans-serif;">
-										<td width="30%"  style=" padding: 5px;">{{ result }}</td>
-										<td>{{ result[1] }}</td>
+									<tr v-for="(result2, index) in results_seleccionadosOrd" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'" style="cursor: pointer; font: 100% sans-serif;">
+										<td width="30%"  style=" padding: 5px;">{{ result2[0] }}</td>
+										<td>{{ result2[1] }}</td>
+										<td>{{ result2[2] }}</td>
+										<td>{{ result2[3] }}</td>
+										<td>{{ result2[4] }}</td>
+										<td>{{ result2[5] }}</td>
+										<td>{{ result2[6] }}</td>
+										<td>{{ result2[7] }}</td>
 									</tr>
 								</tbody>
 								<tbody v-else>

@@ -38,13 +38,14 @@ const app = Vue.createApp({
 			SecPresupuestal: '',
 			SecPresup: [],
 			detSectorial: '',
-			detSecto:[],
+			detSecto: [],
 			destEspecifica:'',
-			tiponorma:'',
-			tNorma:[],
+			tiponorma: '',
+			tNorma: [],
 			numFuente:'',
-			nFuente:[],
-			numeroNorma:'',
+			nFuente: [],
+			numeroNorma: '',
+			valorPorcentaje: '',
 			checkTodo: false,
 		}
 	},
@@ -169,6 +170,23 @@ const app = Vue.createApp({
 
 		},
 
+		async cargarcuentas(cuenta){
+			let partes = this.SecPresupuestal.split('<->');
+			let pncuentas = cuenta.split('-');
+			let formData = new FormData();
+			let URL2 = URL + '?action=validaCuenta';
+			formData.append("numCuenta", pncuentas[0]);
+			formData.append("codSecPresu", partes[0]);
+			formData.append("nomBase", partes[1]);
+			formData.append("nomUsuario", partes[2]);
+			await axios.post(URL2, formData)
+			.then((response) => {
+				this.results_seleccionadosOrd = response.data.detCuenta
+				
+
+			})
+		},
+
 		auxiliarMayor(){
 			this.accountsAux = this.accounts.filter(element => element[2] == 'C');
 			this.accountsMayor = this.accounts.filter(element => element[2] == 'A');
@@ -187,10 +205,24 @@ const app = Vue.createApp({
 			}
 
 		}, 
+		async seleccionaCodigos(codigos){ 
 
-		async seleccionaCodigos(codigos){
+			const parsedobj = JSON.stringify(this.results_seleccionados); 
+			
+			if(parsedobj.includes(codigos)){
+				this.removeItemFromArr(codigos);
+			}else{
+				this.results_seleccionados.push(codigos);
+			}
+			this.cargarcuentas(codigos);
+			//this.results_seleccionadosOrd = await this.results_seleccionados; 
 
-			const parsedobj = JSON.stringify(this.results_seleccionados);
+			this.show_resultados_seleccionados = this.results_seleccionados.length > 0 ? true : false;
+		},
+
+		/*async seleccionaCodigos(codigos){
+
+			const parsedobj = JSON.stringify(this.results_seleccionados); 
 
 			if(parsedobj.includes(codigos[0])){
 				this.removeItemFromArr(codigos);
@@ -201,7 +233,7 @@ const app = Vue.createApp({
 			this.results_seleccionadosOrd = await ordenarArbol(this.accountsMayor, this.results_seleccionados);
 			
 			this.show_resultados_seleccionados = this.results_seleccionados.length > 0 ? true : false;
-		},
+		},*/
 
 		seleccionaCodigosCheck(codigos){
 
@@ -214,12 +246,12 @@ const app = Vue.createApp({
 			}
 		},
 
-		async ordenarArbolCheck(){
+		/*async ordenarArbolCheck(){
 			
 			this.results_seleccionadosOrd = await ordenarArbol(this.accountsMayor, this.results_seleccionados);
 			
 			this.show_resultados_seleccionados = this.results_seleccionados.length > 0 ? true : false;
-		},
+		},*/
 
 		async buscarRubro(){
 
@@ -230,8 +262,8 @@ const app = Vue.createApp({
 
 		},
 
-		async addClasificador(){
-
+		/* async addClasificador(){
+			console.log('hola');
 			if(this.name_clasificador != ''){
 				if(this.results_seleccionadosOrd.length > 0){
 					
@@ -315,14 +347,14 @@ const app = Vue.createApp({
 					'warning'
 				)
 			}            
-		   
-		},
+	
+		}, */
 		//metodos par aeste archivo
 
-		redireccionar(){
+		/*redireccionar(){
 			
 			location.href ="ccp-generarclasificadoringresos.php";
-		},
+		},*/
 
 		toFormData(obj){
 			var form_data = new FormData();
@@ -332,7 +364,7 @@ const app = Vue.createApp({
 			return form_data;
 		},
 
-		selTodo(){
+		selTodo(){console.log('hola');
 			let timerInterval
 			Swal.fire({
 				title: 'Buscando y organizando mayores de los rubros seleccionados!',
@@ -354,7 +386,7 @@ const app = Vue.createApp({
 				this.results.map(element => {
 					this.seleccionaCodigosCheck(element);
 				})
-				this.ordenarArbolCheck();
+				//this.ordenarArbolCheck();
 				/* Read more about handling dismissals below */
 				if (result.dismiss === Swal.DismissReason.timer) {
 					/* console.log('I was closed by the timer') */
