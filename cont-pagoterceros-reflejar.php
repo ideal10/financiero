@@ -519,6 +519,7 @@
 									$_POST['mdctas'][$x]=$row1['cuenta'];
 								}
 							}
+							
 							if(substr($_POST['mdndescuentos'][$x],0,1)=='I')
 							{
 								$sqlr="select *from  tesoingresos_det where codigo='".$_POST['ddescuentos'][$x]."'";
