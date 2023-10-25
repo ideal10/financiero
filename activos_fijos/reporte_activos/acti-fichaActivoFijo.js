@@ -200,7 +200,9 @@ var app = new Vue({
                 inputPlaceholder: 'Ingrese el valor del activo'
             })
             
-           this.valorActivo = valor;
+            if (valor > 0) {
+                this.valorActivo = valor;
+            }
         },
 
         despliegaModalResponsable: async function() {
