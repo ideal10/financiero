@@ -694,12 +694,16 @@
 							$namearch4 = "archivos/".$informes[$_POST['reporte']]."_AESGPRI.txt";
 							$Descriptor4 = fopen($namearch4, "w+");
 							if($_POST['tipoentidad'] == 'RS' ){
+
 								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";B_EJECUCION_DE_INGRESOS_AESGPRI\r\n");
 								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;AESGPRIET;TOTAL RECAUDO\r\n");
 								$mod01 = "<td colspan='5' class='titulos'><p class='neon_titulos'>.: B. EJECUCI&Oacute;N DE INGRESOS AESGPR:</p></td>";
 								$mod02 = "<td class='titulos2'>AESGPRIET</td>";
+
 							}elseif($_POST['tipoentidad'] == 'RG' ){
+
 							}else{
+
 								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";B_EJECUCION_DE_INGRESOS\r\n");
 								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;CPC;DETALLE SECTORIAL;FUENTES DE FINANCIACION;TIPO DE NORMA QUE DEFINE LA DESTINACION;NUMERO Y FECHA DE LA NORMA;TERCEROS (CODIGO CHIP);POLITICA PUBLICA;RECAUDO DE VIGENCIA ACTUAL SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ACTUAL CON SITUACIÓN DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR CON SITUACION DE FONDOS;TOTAL RECAUDO\r\n");
 								$mod01 = "<td colspan='18' class='titulos'><p class='neon_titulos'>.: B. EJECUCI&Oacute;N DE INGRESOS:</p></td>";
@@ -717,10 +721,12 @@
 									<td class='titulos2'>RECAUDO DE VIGENCIA ACTUAL CON SITUACI&Oacute;N DE FONDOS</td>
 									<td class='titulos2'>RECAUDO DE VIGENCIA ANTERIOR SIN SITUACI&Oacute;N DE FONDOS</td>
 									<td class='titulos2'>RECAUDO DE VIGENCIA ANTERIOR CON SITUACI&Oacute;N DE FONDOS</td>";
+
 							}
 							fputs($Descriptor2, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu."\tB_EJECUCION_DE_INGRESOS\r\n");
 							fputs($Descriptor3, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu."\tB_EJECUCION_DE_INGRESOS\r\n");
 							fputs($Descriptor4, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu."\tB_EJECUCION_DE_INGRESOS_AESGPRI\r\n");
+							fputs($Descriptor5, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tEJECUCION_DE_INGRESOS"."\t".$fecha_actual."\r\n");
 
 							echo "
 							<div class='subpantallap' style='height:66.5%; width:99.6%;'>
@@ -801,7 +807,7 @@
 										FROM pptorecibocajappto AS prc
 										INNER JOIN tesoreciboscaja AS trc
 										ON trc.id_recibos = prc.idrecibo AND prc.cuenta = '$rowcta[0]'
-										WHERE prc.vigencia = '$vigusu' AND NOT(trc.estado = 'N' OR trc.estado = 'R') AND NOT(prc.tipo = 'R' OR prc.tipo = 'P') AND trc.fecha BETWEEN '$fechai' AND '$fechaf'";//1
+										WHERE prc.vigencia = '$vigusu' AND NOT(trc.estado = 'N' OR trc.estado = 'R') AND NOT(prc.tipo = 'R') AND trc.fecha BETWEEN '$fechai' AND '$fechaf'";//1
 										$resreccaja = mysqli_query($linkmulti, $sqlreccaja);
 										$totalcx = mysqli_num_rows($resreccaja);
 										while ($rowreccaja = mysqli_fetch_row($resreccaja)){
@@ -1954,8 +1960,9 @@
 										</tr>
 										<tr>
 											<td class='titulos2' style='width:2px;'><img src='imagenes/plus.gif'></td>
-											<td class='titulos2' colspan='2'>&Aacute;RBOL DE CONCEPTOS</td>
+											<td class='titulos2'>&Aacute;RBOL DE CONCEPTOS</td>
 											<td class='titulos2'>SECTOR</td>
+											<td class='titulos2'>FUENTE DE FINANCIACION</td>
 											<td class='titulos2'>TIPO RECURSO</td>
 											<td class='titulos2'>PROGRAMATICO MGA </td>
 											<td class='titulos2'>BPIN</td>
@@ -2186,32 +2193,79 @@
 								//PROYECTOS PRESUPUESTO
 								{
 									$sqlrProyectos = "
-									SELECT PD.valorcsf, PD.valorssf, PD.indicador_producto, P.codigo, P.id, PD.vigencia_gasto, P.idunidadej
+									SELECT PD.valorcsf, PD.valorssf, PD.indicador_producto, P.codigo, P.id, PD.vigencia_gasto, P.idunidadej, PD.id_fuente
 									FROM ccpproyectospresupuesto AS P
 									INNER JOIN ccpproyectospresupuesto_presupuesto AS PD
 									ON P.id = PD.codproyecto
 									WHERE P.vigencia = '$vigusu'";
 									$resProyectos = mysqli_query($linkmulti, $sqlrProyectos);
 									while ($rowProyectos = mysqli_fetch_row($resProyectos)){
-										$numerocuenta[] = '2.99';
+										
+										$sectorProyecto = substr($rowProyectos[2],0, 2);
+
+										$fuente = $rowProyectos[7];
 										$nombrecuenta[] = 'CONSOLIDADO';
-										$numerocuentaaux[] = '2.99';
-										$sector[] = substr($rowProyectos[2],0, 2);
+										$sector[] = $sectorProyecto;
 										$uniejecuaux = $rowredglobal[0];
+
 										if($_POST['tipoentidad'] == 'RS' ){
+
+											$numerocuenta[] = '2.99';
+											$numerocuentaaux[] = '2.99';
 											$secpresupuestal[] = $rowProyectos[6];
 											$codm1 = substr($rowProyectos[2],0,6);
-										}elseif($_POST['tipoentidad'] == 'RG' ){
+
+											$vigenciagasto[] = $rowProyectos[5];
+
+										}elseif($_POST['tipoentidad'] == 'RG'){
+
+											$programaticoProyecto = substr($rowProyectos[2],0, 4);
+											$numerocuentaauxFuente[] = $fuente;
+
+											$sqlrCuentasSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowProyectos[3]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico = '$programaticoProyecto' AND opcion = ''";
+											$resCuentasSGR = mysqli_query($linkmulti, $sqlrCuentasSGR);
+											$rowCuentasSGR = mysqli_fetch_row($resCuentasSGR);
+											$numerocuenta[] = $rowCuentasSGR[0];
+
+											$sqlrFuenteSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowProyectos[3]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico = '$programaticoProyecto' AND opcion = '1'";
+											$resFuenteSGR = mysqli_query($linkmulti, $sqlrFuenteSGR);
+											$rowFuenteSGR = mysqli_fetch_row($resFuenteSGR);
+											if($rowFuenteSGR[0] != ''){
+												$fuente = $rowFuenteSGR[0];
+											}
+
+											if($rowProyectos[0] > 0){
+												$vigenciagasto[] = 'S';
+											}else{
+												$vigenciagasto[] = 'C';
+											}
+
+											
+
+											/* $numerocuenta[] = '2.99'; */
+											$numerocuentaaux[] = $fuente;
+											
+
+											$codm1 = $programaticoProyecto;
+
 										}else{
+
+											$numerocuenta[] = '2.99';
+											$numerocuentaaux[] = '2.99';
+
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti,$sqlunieje);
 											$rowunieje = mysqli_fetch_row($resunieje);
 											$secpresupuestal[] = $rowunieje[0];
 											$codm1 = substr($rowProyectos[2],0,4);
+
+											$vigenciagasto[] = $rowProyectos[5];
+
 										}
+										
 										if($codm1 == ''){$programatico[] = 0;}
 										else {$programatico[] = $codm1;}
-										$vigenciagasto[] = $rowProyectos[5];
+										
 										if($rowProyectos[3] == ''){$bpin[] = 0;}
 										else {$bpin[] = $rowProyectos[3];}
 										$apropiaini[] = round($rowProyectos[0]+$rowProyectos[1]);
@@ -2221,27 +2275,70 @@
 								}
 								//ADICIONES POR PROYECTO
 								{
-									$sqlAdicion = "SELECT valor, id_adicion, codigo_vigenciag, programatico, bpim, seccion_presupuestal FROM ccpet_adiciones WHERE cuenta = '' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf'";
+									$sqlAdicion = "SELECT valor, id_adicion, codigo_vigenciag, programatico, bpim, seccion_presupuestal, fuente, medio_pago FROM ccpet_adiciones WHERE cuenta = '' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf'";
 									$resAdicion = mysqli_query($linkmulti, $sqlAdicion);
 									while ($rowAdicion = mysqli_fetch_row($resAdicion)){
-										$numerocuenta[] = '2.99';
+
+										$sectorProyecto = substr($rowAdicion[3],0, 2);
+										$fuente = $rowAdicion[6];
 										$nombrecuenta[] = 'CONSOLIDADO';
-										$numerocuentaaux[] = '2.99';
+										$sector[] = $sectorProyecto;
+										
 										if($rowAdicion[5] != ''){$uniejecuaux = $rowAdicion[5];}
 										else {$uniejecuaux = $rowredglobal[0];}
+
 										if($_POST['tipoentidad'] == 'RS' ){
+
+											$numerocuenta[] = '2.99';
+											$numerocuentaaux[] = '2.99';
 											$secpresupuestal[] = $rowAdicion [5];
 											$codm1 = substr($rowAdicion[3],0,6);
+
+											$vigenciagasto[] = $rowAdicion[2];
+
 										}elseif($_POST['tipoentidad'] == 'RG' ){
+
+											$numerocuentaauxFuente[] = $fuente;
+
+											$programaticoProyecto = substr($rowAdicion[3],0, 4);
+											$sqlrCuentasSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowAdicion[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico = '$programaticoProyecto'";
+											$resCuentasSGR = mysqli_query($linkmulti, $sqlrCuentasSGR);
+											$rowCuentasSGR = mysqli_fetch_row($resCuentasSGR);
+											$numerocuenta[] = $rowCuentasSGR[0];
+
+											$sqlrFuenteSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowAdicion[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico = '$programaticoProyecto' AND opcion = '1'";
+											$resFuenteSGR = mysqli_query($linkmulti, $sqlrFuenteSGR);
+											$rowFuenteSGR = mysqli_fetch_row($resFuenteSGR);
+											if($rowFuenteSGR[0] != ''){
+												$fuente = $rowFuenteSGR[0];
+											}
+
+											/* $numerocuenta[] = '2.99'; */
+											$numerocuentaaux[] = $fuente;
+
+											if($rowAdicion[7] == 'CSF'){
+												$vigenciagasto[] = 'C';
+											}else{
+												$vigenciagasto[] = 'S';
+											}
+
+											$codm1 = $programaticoProyecto;
+
 										}else{
+
+											$numerocuenta[] = '2.99';
+											$numerocuentaaux[] = '2.99';
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti,$sqlunieje);
 											$rowunieje = mysqli_fetch_row($resunieje);
 											$secpresupuestal[] = $rowunieje[0];
 											$codm1 = substr($rowAdicion[3],0,4);
+
+											$vigenciagasto[] = $rowAdicion[2];
+
 										}
-										$vigenciagasto[] = $rowAdicion[2];
-										$sector[] = substr($rowAdicion[3],0, 2);
+										
+										/* $sector[] = substr($rowAdicion[3],0, 2); */
 										
 										if($codm1 == ''){$programatico[] = 0;}
 										else {$programatico[] = $codm1;}
@@ -2254,27 +2351,67 @@
 								}
 								//REDUCCIONES POR PROYECTO
 								{
-									$sqlAdicion = "SELECT valor, id_adicion, codigo_vigenciag, programatico, bpim, seccion_presupuestal FROM ccpet_reducciones WHERE cuenta = '' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf'";
+									$sqlAdicion = "SELECT valor, id_adicion, codigo_vigenciag, programatico, bpim, seccion_presupuestal, fuente, medio_pago FROM ccpet_reducciones WHERE cuenta = '' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf'";
 									$resAdicion = mysqli_query($linkmulti, $sqlAdicion);
 									while ($rowAdicion = mysqli_fetch_row($resAdicion)){
-										$numerocuenta[] = '2.99';
+										
+										$sectorProyecto = substr($rowAdicion[3],0, 2);
+										$fuente = $rowAdicion[6];
 										$nombrecuenta[] = 'CONSOLIDADO';
-										$numerocuentaaux[] = '2.99';
+										$sector[] = $sectorProyecto;
+										
 										if($rowAdicion[5] != ''){$uniejecuaux = $rowAdicion[5];}
 										else {$uniejecuaux = $rowredglobal[0];}
 										if($_POST['tipoentidad'] == 'RS' ){
+
+											$numerocuenta[] = '2.99';
+											$numerocuentaaux[] = '2.99';
 											$secpresupuestal[] = $rowAdicion[5];
 											$codm1 = substr($rowAdicion[3],0,6);
+
+											$vigenciagasto[] = $rowAdicion[2];
+
 										}elseif($_POST['tipoentidad'] == 'RG' ){
+
+											$numerocuentaauxFuente[] = $fuente;
+
+											$programaticoProyecto = substr($rowAdicion[3],0, 4);
+											$sqlrCuentasSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowAdicion[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico = '$programaticoProyecto'";
+											$resCuentasSGR = mysqli_query($linkmulti, $sqlrCuentasSGR);
+											$rowCuentasSGR = mysqli_fetch_row($resCuentasSGR);
+											$numerocuenta[] = $rowCuentasSGR[0];
+
+											$sqlrFuenteSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowAdicion[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico = '$programaticoProyecto' AND opcion = '1'";
+											$resFuenteSGR = mysqli_query($linkmulti, $sqlrFuenteSGR);
+											$rowFuenteSGR = mysqli_fetch_row($resFuenteSGR);
+											if($rowFuenteSGR[0] != ''){
+												$fuente = $rowFuenteSGR[0];
+											}
+											/* $numerocuenta[] = '2.99'; */
+											$numerocuentaaux[] = $fuente;
+
+											if($rowAdicion[7] == 'CSF'){
+												$vigenciagasto[] = 'C';
+											}else{
+												$vigenciagasto[] = 'S';
+											}
+
+											$codm1 = $programaticoProyecto;
+
+
 										}else{
+
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti,$sqlunieje);
 											$rowunieje = mysqli_fetch_row($resunieje);
 											$secpresupuestal[] = $rowunieje[0];
 											$codm1 = substr($rowAdicion[3],0,4);
+
+											$vigenciagasto[] = $rowAdicion[2];
+
 										}
-										$vigenciagasto[] = $rowAdicion[2];
-										$sector[] = substr($rowAdicion[3],0, 2);
+										
+										/* $sector[] = substr($rowAdicion[3],0, 2); */
 										
 										if($codm1 == ''){$programatico[] = 0;}
 										else {$programatico[] = $codm1;}
@@ -2287,28 +2424,72 @@
 								}
 								//TRASLADOS Proyectos
 								{
-									$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal, bpim, programatico FROM ccpet_traslados WHERE cuenta = '' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C'";
+									$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal, bpim, programatico, fuente, medio_pago FROM ccpet_traslados WHERE cuenta = '' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C'";
 									$resCredito = mysqli_query($linkmulti, $sqlCredito);
 									while ($rowCredito = mysqli_fetch_row($resCredito)){
-										$numerocuenta[] = '2.99';
+										
+										$sectorProyecto = substr($rowCredito[5],0, 2);
+										$fuente = $rowCredito[6];
 										$nombrecuenta[] = 'CONSOLIDADO';
-										$numerocuentaaux[] = '2.99';
+										$sector[] = $sectorProyecto;
+										
 										if($rowCredito[3] != ''){$uniejecuaux = $rowCredito[3];}
 										else {$uniejecuaux = $rowredglobal[0];}
 										if($_POST['tipoentidad'] == 'RS' ){
+
+											$numerocuenta[] = '2.99';
+											$numerocuentaaux[] = '2.99';
+
 											$secpresupuestal[] = $rowCredito[3];	
 											$codm1 = substr($rowCredito[5],0,6);
+
+											$vigenciagasto[] = $rowCredito[2];
+
 										}elseif($_POST['tipoentidad'] == 'RG' ){
+
+											$numerocuentaauxFuente[] = $fuente;
+
+											$programaticoProyecto = substr($rowCredito[5],0, 4);
+											$sqlrCuentasSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowCredito[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico = '$programaticoProyecto'";
+											$resCuentasSGR = mysqli_query($linkmulti, $sqlrCuentasSGR);
+											$rowCuentasSGR = mysqli_fetch_row($resCuentasSGR);
+											$numerocuenta[] = $rowCuentasSGR[0];
+
+											$sqlrFuenteSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowCredito[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico = '$programaticoProyecto' AND opcion = '1'";
+											$resFuenteSGR = mysqli_query($linkmulti, $sqlrFuenteSGR);
+											$rowFuenteSGR = mysqli_fetch_row($resFuenteSGR);
+											if($rowFuenteSGR[0] != ''){
+												$fuente = $rowFuenteSGR[0];
+											}
+
+											/* $numerocuenta[] = '2.99'; */
+											$numerocuentaaux[] = $fuente;
+
+											if($rowCredito[7] == 'CSF'){
+												$vigenciagasto[] = 'C';
+											}else{
+												$vigenciagasto[] = 'S';
+											}
+
+											$codm1 = $programaticoProyecto;
+
 										}else{
+
+											$numerocuenta[] = '2.99';
+											$numerocuentaaux[] = '2.99';
+
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti,$sqlunieje);
 											$rowunieje = mysqli_fetch_row($resunieje);
 											$secpresupuestal[] = $rowunieje[0];
 											$codm1 = substr($rowCredito[5],0,4);
+
+											$vigenciagasto[] = $rowCredito[2];
+
 										}
 										
-										$vigenciagasto[] = $rowCredito[2];
-										$sector[] = 0;
+										
+										/* $sector[] = 0; */
 										
 										if($codm1 == ''){$programatico[] = 0;}
 										else {$programatico[] = $codm1;}
@@ -2320,28 +2501,71 @@
 								}
 								//TRASLADOS Proyectos
 								{
-									$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal, bpim, programatico FROM ccpet_traslados WHERE cuenta = '' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'R'";
+									$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal, bpim, programatico, fuente, medio_pago FROM ccpet_traslados WHERE cuenta = '' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'R'";
 									$resCredito = mysqli_query($linkmulti, $sqlCredito);
 									while ($rowCredito = mysqli_fetch_row($resCredito)){
-										$numerocuenta[] = '2.99';
+										
+										$sectorProyecto = substr($rowCredito[5],0, 2);
+										$fuente = $rowCredito[6];
 										$nombrecuenta[] = 'CONSOLIDADO';
-										$numerocuentaaux[] = '2.99';
+										$sector[] = $sectorProyecto;
+										
 										if($rowCredito[3] != ''){$uniejecuaux = $rowCredito[3];}
 										else {$uniejecuaux = $rowredglobal[0];}
+
 										if($_POST['tipoentidad'] == 'RS' ){
+
+											$numerocuenta[] = '2.99';
+											$numerocuentaaux[] = '2.99';
 											$secpresupuestal[] = $rowCredito[3];
 											$codm1 = substr($rowCredito[5],0,6);
+
+											$vigenciagasto[] = $rowCredito[2];
+
 										}elseif($_POST['tipoentidad'] == 'RG' ){
+
+											$numerocuentaauxFuente[] = $fuente;
+
+											$programaticoProyecto = substr($rowCredito[5],0, 4);
+											$sqlrCuentasSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowCredito[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico = '$programaticoProyecto'";
+											$resCuentasSGR = mysqli_query($linkmulti, $sqlrCuentasSGR);
+											$rowCuentasSGR = mysqli_fetch_row($resCuentasSGR);
+											$numerocuenta[] = $rowCuentasSGR[0];
+
+											$sqlrFuenteSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowCredito[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico = '$programaticoProyecto' AND opcion = '1'";
+											$resFuenteSGR = mysqli_query($linkmulti, $sqlrFuenteSGR);
+											$rowFuenteSGR = mysqli_fetch_row($resFuenteSGR);
+											if($rowFuenteSGR[0] != ''){
+												$fuente = $rowFuenteSGR[0];
+											}
+											/* $numerocuenta[] = '2.99'; */
+											$numerocuentaaux[] = $fuente;
+
+											if($rowCredito[7] == 'CSF'){
+												$vigenciagasto[] = 'C';
+											}else{
+												$vigenciagasto[] = 'S';
+											}
+
+											$codm1 = $programaticoProyecto;
+
 										}else{
+
+											$numerocuenta[] = '2.99';
+											$numerocuentaaux[] = '2.99';
+
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti,$sqlunieje);
 											$rowunieje = mysqli_fetch_row($resunieje);
 											$secpresupuestal[] = $rowunieje[0];
 											$codm1 = substr($rowCredito[5],0,4);
+
+											$vigenciagasto[] = $rowCredito[2];
+
 										}
 										
-										$vigenciagasto[] = $rowCredito[2];
-										$sector[] = 0;
+										
+										/* $sector[] = 0; */
 										if($codm1 == ''){$programatico[] = 0;}
 										else {$programatico[] = $codm1;}
 										$bpin[] = $rowCredito[4];
@@ -2351,9 +2575,9 @@
 									}
 								}
 								//Reducciones Proyectos
-								{
+								/* {
 									$sqlreduccproy = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal, bpim, programatico FROM ccpet_traslados WHERE cuenta = '' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C'";
-								}
+								} */
 							}
 							$iter = "zebra1";
 							$iter2 = "zebra2";
@@ -2362,21 +2586,40 @@
 							for($xx=0;$xx<$totalcli;$xx++){
 								$c++;
 								$idtemporal++;
+								$terceroSGR = '';
 								if ($vigenciagasto[$xx] == 7){
 									$numvigengasto = 2;
 								}else{
 									$numvigengasto = $vigenciagasto[$xx];
 								}
 								if($_POST['tipoentidad'] == 'RS' ){
+
 									$sqlaesgpriet = "SELECT aesgpriet FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$secpresupuestal[$xx]'";
 									$resaesgpriet = mysqli_query($linkmulti,$sqlaesgpriet);
 									$rowaesgpriet = mysqli_fetch_row($resaesgpriet);
 									$secpresupuestalfinal = $rowaesgpriet[0];
+
 								}elseif($_POST['tipoentidad'] == 'RG' ){
+
+									$sqlrTipoRecursoSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$bpin[$xx]' AND sector = '$sector[$xx]' AND fuente = '$numerocuentaauxFuente[$xx]' AND programatico = '$programatico[$xx]' AND opcion = '2'";
+									$resTipoRecursoSGR = mysqli_query($linkmulti, $sqlrTipoRecursoSGR);
+									$rowTipoRecursoSGR = mysqli_fetch_row($resTipoRecursoSGR);
+									$secpresupuestalfinal = $rowTipoRecursoSGR[0];
+
+									$sqlrTerceroSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$bpin[$xx]' AND sector = '$sector[$xx]' AND fuente = '$numerocuentaauxFuente[$xx]' AND programatico = '$programatico[$xx]' AND opcion = '3'";
+									$resTerceroSGR = mysqli_query($linkmulti, $sqlrTerceroSGR);
+									$rowTerceroSGR = mysqli_fetch_row($resTerceroSGR);
+									$terceroSGR = $rowTerceroSGR[0];
+									
+
 								}else{
+
 									$secpresupuestalfinal = $secpresupuestal[$xx];
+
 								}
-								$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, apropiacionini, apropiaciondef, registro, codigocuentaaux) VALUES ('$idtemporal', '$numerocuenta[$xx]', '$nombrecuenta[$xx]', '$secpresupuestalfinal', '$numvigengasto', '$sector[$xx]', '$programatico[$xx]', '$bpin[$xx]', '$apropiaini[$xx]', '$apropiadef[$xx]','$registroinfo[$xx]','$numerocuentaaux[$xx]')";
+
+
+								$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, apropiacionini, apropiaciondef, registro, codigocuentaaux, aesgpriet) VALUES ('$idtemporal', '$numerocuenta[$xx]', '$nombrecuenta[$xx]', '$secpresupuestalfinal', '$numvigengasto', '$sector[$xx]', '$programatico[$xx]', '$bpin[$xx]', '$apropiaini[$xx]', '$apropiadef[$xx]','$registroinfo[$xx]','$numerocuentaaux[$xx]', '$terceroSGR')";
 								mysqli_query($linkbd,$sqltabla2);
 								$porcentaje = $c * 100 / $totalcli;
 								echo"
@@ -2390,10 +2633,17 @@
 							}
 							$c=0;
 							if($_POST['tipoentidad'] == 'RS' ){
+
 								$sqlver="SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, SUM(apropiacionini), SUM(apropiaciondef) FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, seccpresupuestal, programatico, vigenciagastos ORDER BY seccpresupuestal, vigenciagastos, seccpresupuestal ASC";
+
 							}elseif($_POST['tipoentidad'] == 'RG' ){
+
+								$sqlver = "SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, SUM(apropiacionini), SUM(apropiaciondef), codigocuentaaux, aesgpriet FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, seccpresupuestal, programatico, vigenciagastos, bpin, codigocuentaaux ORDER BY seccpresupuestal, vigenciagastos, seccpresupuestal, aesgpriet ASC";
+
 							}else{
+
 								$sqlver="SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, SUM(apropiacionini), SUM(apropiaciondef) FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, seccpresupuestal, programatico,bpin, vigenciagastos ORDER BY seccpresupuestal,vigenciagastos,id ASC";
+
 							}
 							$resver = mysqli_query($linkbd,$sqlver);
 							$totalcli=mysqli_num_rows($resver);
@@ -2427,6 +2677,39 @@
 										document.getElementById('totalcuentas').innerHTML='Visualizar Información $c / $totalcli';
 									</script>";
 								}elseif($_POST['tipoentidad'] == 'RG' ){
+
+									/* TIPO RECURSO	PROGRAMATICO MGA	BPIN	TERCEROS	POLITICA PUBLICA	SITUACION DE FONDOS	APROPIACIÓN INICIAL	APROPIACIÓN DEFINITIVA */
+
+									echo "
+									<tr class=$iter>
+										<td class='titulos2'>
+											<a onClick=\"detallec('$c','$rowver[1]','$rowver[4]','$rowver[3]','$rowver[6]','$rowver[7]')\" style='cursor:pointer;'>
+											<img id='img$c' src='imagenes/plus.gif'>
+											</a>
+										</td>
+										<td style='width:10%;'>$rowver[1]</td>
+										<td>$rowver[5]</td>
+										<td>$rowver[10]</td>
+										<td>$rowver[3]</td>
+										<td>$rowver[6]</td>
+										<td>$rowver[7]</td>
+										<td>$rowver[11]</td>
+										<td>0</td>
+										<td>$rowver[4]</td>
+										<td style='text-align:right;'>$".number_format($rowver[8],0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format($rowver[9],0,',','.')."</td>
+									</tr>
+									<tr>
+										<td align='center'></td>
+											<td colspan='16'>
+												<div id='detalle$c' style='display:none'></div>
+											</td>
+										</tr>
+									<script>
+										progres='".round($porcentaje)."';callprogress(progres);
+										document.getElementById('totalcuentas').innerHTML='Visualizar Información $c / $totalcli';
+									</script>";
+
 								}else{
 									echo "
 									<tr class=$iter>
@@ -2464,14 +2747,23 @@
 								if(($rowver[8] == 0) && ($rowver[9] == 0)){}
 								else{
 									if($_POST['tipoentidad'] == 'RS' ){
+
 										fputs($Descriptor1,"D;".$rowver[1].";".$rowver[3].";".$rowver[4].";".$rowver[6].";".$rowver[7].";".$rowver[8].";".$rowver[9]."\r\n");
+
 									}elseif($_POST['tipoentidad'] == 'RG' ){
+										
+										fputs($Descriptor1,"D;".$rowver[1].";".$rowver[5].";".$rowver[10].";".$rowver[3].";".$rowver[6].";".$rowver[7].";".$rowver[11].";0;".$rowver[4].";".$rowver[8].";".$rowver[9]."\r\n");
+
 									}else{
+
 										fputs($Descriptor1,"D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$rowver[6].";".$rowver[7].";".$rowver[8].";".$rowver[9]."\r\n");
+
 									}
+
 									fputs($Descriptor2,"D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[7]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
 									fputs($Descriptor3,"D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
 									fputs($Descriptor4,"D\t".$rowver[1]."\t".$rowver[3]."\t".$rowver[4]."\t".$rowver[6]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
+									fputs($Descriptor5,"D\t".$rowver[1]."\t".$rowver[5]."\t".$rowver[10]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[7]."\t".$rowver[11]."\t0\t".$rowver[4]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
 								}
 							}
 							echo "
@@ -2481,6 +2773,7 @@
 							fclose($Descriptor2);
 							fclose($Descriptor3);
 							fclose($Descriptor4);
+							fclose($Descriptor5);
 							echo "
 							<script>document.getElementById('progreso').style.display='none';</script>";
 						}break;
