@@ -222,7 +222,7 @@
         $res = mysqli_query($linkbd,$sqlr);
         $row = mysqli_fetch_row($res);
 
-        if ($row[0] == "1") {
+        if ($row[0] >= 1) {
 
             $sqlActivoCab = "INSERT INTO acticrearact (codigo, fechareg, origen, documento, valor, estado, tipo_mov) VALUES ('$codigoOrden', '$fechaRegistro', '$origen', '$documento', $valorTotal, 'S', '101')";
             mysqli_query($linkbd, $sqlActivoCab);
@@ -493,7 +493,7 @@
         $sqlActivoCab = "UPDATE acticrearact SET estado = 'R' WHERE codigo = '$orden'";
         mysqli_query($linkbd, $sqlActivoCab);
 
-        $sqlActivoCab = "INSERT INTO (codigo, fechareg, origen, valor, estado, tipo_mov) VALUES ('$orden', '$fecha', '$origen', '$valor', 'R', '301')";
+        $sqlActivoCab = "INSERT INTO acticrearact (codigo, fechareg, origen, valor, estado, tipo_mov) VALUES ('$orden', '$fecha', '$origen', '$valor', 'R', '301')";
         mysqli_query($linkbd, $sqlActivoCab);
 
         $sqlActivosDet = "UPDATE acticrearact_det SET estado = 'R' WHERE codigo = '$orden'";
@@ -505,7 +505,7 @@
         $sqlCabecera = "SELECT concepto FROM comprobante_cab WHERE numerotipo = '$orden' AND tipo_comp = '$tipoComprobante'";
         $rowCabecera = mysqli_fetch_row(mysqli_query($linkbd, $sqlCabecera));
 
-        $sqlCabeceraComp = "INSERT INTO (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$orden', '$tipoComprobanteRev', '$fechaRev', '$rowCabecera[0]', '$valor', '$valor', '$valor', 0, 1)";
+        $sqlCabeceraComp = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$orden', '$tipoComprobanteRev', '$fechaRev', '$rowCabecera[0]', '$valor', '$valor', '$valor', 0, 1)";
         mysqli_query($linkbd, $sqlCabeceraComp);
 
         $sqlDetalle = "SELECT cuenta, tercero, centrocosto, detalle, valdebito, valcredito, vigencia, numacti, canarticulo, bodega_ubicacion FROM comprobante_det WHERE tipo_comp = '$tipoComprobante' AND numerotipo = '$orden'";
