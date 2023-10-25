@@ -1424,13 +1424,14 @@
 									}
 									//RECIBOS DE CAJA SP
 									{
+
 										$cx = 0;
 										$sqlrsp="
 										SELECT T1.valor, T1.id_recibos, T1.fuente
 										FROM servreciboscaja_det AS T1
 										INNER JOIN servreciboscaja AS T2
 										ON T2.id_recibos = T1.id_recibos AND T1.cuentapres = '$rowcta[0]'
-										WHERE T2.estado = 'S' AND T2.vigencia = '$vigusu' AND T2.fecha BETWEEN '$fechai' AND '$fechaf'";//13
+										WHERE T2.estado = 'S' AND T2.fecha BETWEEN '$fechai' AND '$fechaf'";//13
 										$resrsp = mysqli_query($linkmulti, $sqlrsp);
 										$totalcx = mysqli_num_rows($resrsp);
 										while ($rowrsp = mysqli_fetch_row($resrsp)){
