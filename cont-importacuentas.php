@@ -39,6 +39,7 @@
 			function protocolofmt()
 			{
 				document.form2.action="formatos/FMT_PLAN_DE_CUENTAS_CGR.csv";
+				document.form2.download="formatos/FMT_PLAN_DE_CUENTAS_CGR.csv";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
 				document.form2.action="";
