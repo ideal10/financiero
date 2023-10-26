@@ -2402,6 +2402,9 @@
 
 										}else{
 
+											$numerocuenta[] = '2.99';
+											$numerocuentaaux[] = '2.99';
+
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti,$sqlunieje);
 											$rowunieje = mysqli_fetch_row($resunieje);
@@ -2425,7 +2428,8 @@
 								}
 								//TRASLADOS Proyectos
 								{
-									$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal, bpim, programatico, fuente, medio_pago FROM ccpet_traslados WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C'";
+									$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal, bpim, programatico, fuente, medio_pago FROM ccpet_traslados WHERE cuenta = '' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C'";
+
 									$resCredito = mysqli_query($linkmulti, $sqlCredito);
 									while ($rowCredito = mysqli_fetch_row($resCredito)){
 										
@@ -2502,7 +2506,7 @@
 								}
 								//TRASLADOS Proyectos
 								{
-									$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal, bpim, programatico, fuente, medio_pago FROM ccpet_traslados WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'R'";
+									$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal, bpim, programatico, fuente, medio_pago FROM ccpet_traslados WHERE cuenta = '' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'R'";
 									$resCredito = mysqli_query($linkmulti, $sqlCredito);
 									while ($rowCredito = mysqli_fetch_row($resCredito)){
 										
