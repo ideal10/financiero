@@ -206,13 +206,13 @@ EOD;
 		$rete = "a los ".$dia1." días";
 	}
 	$pdf->Cell(149,5,"Lo anterior se firma $rete del mes de $dmesl1 de $ano1",0,1,'L',0,'',0);
-	$pdf->ln(36);
+	$pdf->ln(10);
 	$pdf->SetX(19);
 	$pdf->SetFont('helvetica','',8);
 	$pdf->Cell(80,5,"QUIEN RECIBE",0,0,'C',0,'',0);
 	$pdf->SetX(110);
 	$pdf->Cell(80,5,"QUIEN ENTREGA",0,0,'C',0,'',0);
-	$pdf->ln(20);
+	$pdf->ln(10);
 	$pdf->SetX(19);
 	$pdf->SetFont('helvetica','B',8);
 	$pdf->Cell(80,5,$fulanito1,'T',0,'C',0,'',0);
