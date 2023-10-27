@@ -248,7 +248,7 @@
 
     }
 
-    if($action == 'filtrarTiposRecursos'){
+    if($action == 'filtrarTerceros'){
 
         $keywordTercero=$_POST['keywordTercero'];
 

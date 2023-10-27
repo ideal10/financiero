@@ -92,9 +92,9 @@
             <tr><?php menu_desplegable("ccpet");?></tr>
         	<tr>
           		<td colspan="3" class="cinta">
-					<a><img src="imagenes/add.png" title="Nuevo" onClick="location.href='ccp-generarclasificadorgastos.php'" class="mgbt"/></a>
+					<a><img src="imagenes/add.png" title="Nuevo" onClick="location.href='ccp-homologarcuentassgr.php'" class="mgbt"/></a>
 					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
-					<a><img src="imagenes/busca.png" title="Buscar"  onClick="location.href='ccp-buscaclasificadoresgastos.php'" class="mgbt"/></a>
+					<a><img src="imagenes/buscad.png" title="Buscar"  class="mgbt"/></a>
 					<a href="#" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 					<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='ccp-menucuipo.php'" class="mgbt"/>
 				</td>

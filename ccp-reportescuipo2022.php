@@ -611,8 +611,20 @@
 										fputs($Descriptor1,"D;".$rowver[1].";".$rowver[6].";".$sumaini.";".$sumatotal."\r\n");
 										$mod03 = "<td style='text-align:center;'>$rowver[6]</td>";
 									}elseif($_POST['tipoentidad'] == 'RG' ){
-										$num_tercero = $_POST['codent'];
-										fputs($Descriptor1,"D;".$rowver[1].";"."2.0".";".$num_tercero.";"."0".";".$tip_situacion.";".$sumaini.";".$sumatotal."\r\n");
+										$sqlrSGR = "SELECT cuentasgr FROM rubros_cuentasingsgr WHERE rubro LIKE '$rowver[1]%' AND opcion = '2' LIMIT 1";
+										$resSGR = mysqli_query($linkbd, $sqlrSGR);
+										$rowSGR = mysqli_fetch_row($resSGR);
+
+										$sqlrTerSGR = "SELECT cuentasgr FROM rubros_cuentasingsgr WHERE rubro LIKE '$rowver[1]%' AND opcion = '3' LIMIT 1";
+										$resTerSGR = mysqli_query($linkbd, $sqlrTerSGR);
+										$rowTerSGR = mysqli_fetch_row($resTerSGR);
+										if($rowTerSGR[0] != ''){
+											$num_tercero = $rowTerSGR[0];
+										}else{
+											$num_tercero = $_POST['codent'];
+										}
+										
+										fputs($Descriptor1,"D;".$rowver[1].";".$rowSGR[0].";".$num_tercero.";"."0".";".$tip_situacion.";".$sumaini.";".$sumatotal."\r\n");
 									}else{
 										fputs($Descriptor1,"D;".$rowver[1].";".$sumaini.";".$sumatotal."\r\n");
 										$mod03 = "";
@@ -620,7 +632,7 @@
 									fputs($Descriptor2,"D\t".$rowver[1]."\t".$sumaini."\t".$sumatotal."\r\n");
 									fputs($Descriptor3,"D\t".$rowver[1]."\t".$sumaini."\t".$sumatotal."\r\n");
 									fputs($Descriptor4,"D\t".$rowver[1]."\t".$rowver[6]."\t".$sumaini."\t".$sumatotal."\r\n");
-									fputs($Descriptor5,"D\t".$rowver[1]."\t"."2.0"."\t".$num_tercero."\t"."0"."\t".$tip_situacion."\t".$sumaini."\t".$sumatotal."\r\n");
+									fputs($Descriptor5,"D\t".$rowver[1]."\t".$rowSGR[0]."\t".$num_tercero."\t"."0"."\t".$tip_situacion."\t".$sumaini."\t".$sumatotal."\r\n");
 									if($_POST['tipoentidad'] == 'RG' ){
 										echo "
 										<tr class=$iter>
@@ -631,7 +643,7 @@
 											</td>
 											<td>$rowver[1]</td>
 											<td>$rowver[2]</td>
-											<td style='text-align:center;'>2.0</td>
+											<td style='text-align:center;'>$rowSGR[0]</td>
 											<td style='text-align:center;'>$num_tercero</td>
 											<td style='text-align:center;'>0</td>
 											<td style='text-align:center;'>$rowver[6]</td>
