@@ -2948,6 +2948,8 @@
 										$resrp = mysqli_query($linkmulti, $sqlrp);
 										$totalcx = mysqli_num_rows($resrp);
 										while($rowrp = mysqli_fetch_row($resrp)){
+
+											
 											$cx++;
 											$numerocuenta = $rowcta[0];
 											$nombrecuenta = $rowcta[1];
@@ -2994,6 +2996,18 @@
 												}
 												else{
 													$programatico = 'NO APLICA';
+												}
+
+												$sectorSec = substr($rowrp[7],0,2);
+
+												$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorial WHERE sector = '$sectorSec' AND bpim = '$rowrp[6]' AND programatico = '$programatico'";
+												$resrDetSectorial = mysqli_query($linkmulti,$sqlrDetSectorial);
+												$rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
+
+												if($rowrDetSectorial[0] == ''){
+													$detsectorial = 0;
+												}else{
+													$detsectorial= $rowrDetSectorial[0];
 												}
 											}
 											else{
@@ -3134,6 +3148,18 @@
 												}else{
 													$programatico2 = substr($rowcxp[1],0,7);
 													$auxprogramatico = substr($rowcxp[1],0,7);
+
+													$sectorSec = substr($rowcxp[1],0,2);
+
+													$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorial WHERE sector = '$sectorSec' AND bpim = '$rowcxp[2]' AND programatico = '$programatico2'";
+													$resrDetSectorial = mysqli_query($linkmulti,$sqlrDetSectorial);
+													$rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
+
+													if($rowrDetSectorial[0] == ''){
+														$detsectorial = 0;
+													}else{
+														$detsectorial= $rowrDetSectorial[0];
+													}
 												}
 												if ($auxprogramatico != ''){
 													$programatico = $auxprogramatico;
@@ -3273,6 +3299,18 @@
 												}else{
 													$programatico2 = substr($rowcxpnom[1],0,7);
 													$auxprogramatico = substr($rowcxpnom[1],0,7);
+
+													$sectorSec = substr($rowcxpnom[1],0,2);
+
+													$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorial WHERE sector = '$sectorSec' AND bpim = '$rowcxpnom[2]' AND programatico = '$programatico2'";
+													$resrDetSectorial = mysqli_query($linkmulti,$sqlrDetSectorial);
+													$rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
+
+													if($rowrDetSectorial[0] == ''){
+														$detsectorial = 0;
+													}else{
+														$detsectorial= $rowrDetSectorial[0];
+													}
 												}
 												if ($auxprogramatico != ''){$programatico = $auxprogramatico;}
 												else {$programatico = 'NO APLICA';}
@@ -3387,6 +3425,18 @@
 												}else{
 													$programatico2 = substr($rowegreso[2],0,7);
 													$auxprogramatico = substr($rowegreso[2],0,7);
+
+													$sectorSec = substr($rowegreso[2],0,2);
+
+													$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorial WHERE sector = '$sectorSec' AND bpim = '$rowegreso[3]' AND programatico = '$programatico2'";
+													$resrDetSectorial = mysqli_query($linkmulti,$sqlrDetSectorial);
+													$rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
+
+													if($rowrDetSectorial[0] == ''){
+														$detsectorial = 0;
+													}else{
+														$detsectorial= $rowrDetSectorial[0];
+													}
 												}
 												if ($auxprogramatico != ''){$programatico = $auxprogramatico;}
 												else {$programatico = 'NO APLICA';}
@@ -3506,6 +3556,18 @@
 												}else{
 													$programatico2 = substr($rowegresonom[2],0,7);
 													$auxprogramatico = substr($rowegresonom[2],0,7);
+
+													$sectorSec = substr($rowegresonom[2],0,2);
+
+													$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorial WHERE sector = '$sectorSec' AND bpim = '$rowegresonom[3]' AND programatico = '$programatico2'";
+													$resrDetSectorial = mysqli_query($linkmulti,$sqlrDetSectorial);
+													$rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
+
+													if($rowrDetSectorial[0] == ''){
+														$detsectorial = 0;
+													}else{
+														$detsectorial= $rowrDetSectorial[0];
+													}
 												}
 												if ($auxprogramatico != ''){$programatico = $auxprogramatico;}
 												else {$programatico = 'NO APLICA';}

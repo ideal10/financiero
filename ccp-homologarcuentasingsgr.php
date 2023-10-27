@@ -104,7 +104,7 @@
 			<div id="myapp" v-cloak>
 				<div class="row">
 					<div class="col-12">
-						<h4 style="padding-left:50px; padding-top:5px; padding-bottom:5px; background-color: #0FB0D4">Crear Clasificadores de Ingresos:</h4>
+						<h4 style="padding-left:50px; padding-top:5px; padding-bottom:5px; background-color: #0FB0D4">Homologar, sistema general de regalias:</h4>
 					</div>
 				</div>
 				<div style="height:100%;">
