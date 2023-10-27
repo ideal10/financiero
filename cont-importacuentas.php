@@ -39,6 +39,7 @@
 			function protocolofmt()
 			{
 				document.form2.action="formatos/FMT_PLAN_DE_CUENTAS_CGR.csv";
+				document.form2.download="formatos/FMT_PLAN_DE_CUENTAS_CGR.csv";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
 				document.form2.action="";
@@ -51,6 +52,23 @@
 				document.form2.submit(); 
 			}
 		</script>
+
+		<style>
+			.buttonAhref {
+				font-family: Tahoma, Verdana, Arial; font-weight:normal !important; 
+				font-size: 13px !important; 
+				color:#222 !important;  
+				background-color: #003366 !important;
+				color:#FFFFFF !important;
+				height:25px !important;
+				padding: 4px 2px;
+
+			}
+
+			.buttonAhref:hover {
+				background-color: #0066FF !important;
+			}
+		</style>
 	</head>
 	<body>
 	<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -85,8 +103,12 @@
 				</td>
 				<td width="555" >
 					<input type="button" name="generar" value="Cargar Archivo" onClick="validar()">
-					<input name="oculto" type="hidden" value="1">  
-					<input type="button" name="protocolo" value="Descargar Protocolo Importacion" onClick="protocolofmt()" >
+					<input name="oculto" type="hidden" value="1">
+					
+					<a class="buttonAhref" href="formatos/FMT_PLAN_DE_CUENTAS_CGR.csv"  download="formatos/FMT_PLAN_DE_CUENTAS_CGR.csv" target="_blank">Descargar Protocolo Importacion </a>
+					
+					
+					<!-- <input type="button" name="protocolo" value="Descargar Protocolo Importacion" onClick="protocolofmt()" > -->
 				</td>
 			</tr>                  
 		</table>

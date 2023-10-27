@@ -137,9 +137,19 @@
 									<td class='titulos' style="font: 160% sans-serif;">
 										Nombre
 									</td>
-									<td class='titulos' width = "20%" style="text-align: center;">
-										Rubro SGR
+									<td class='titulos' width = "10%" style="text-align: center;">
+										SGR Rubro 
 									</td>
+									<td class='titulos' width = "10%" style="text-align: center;">
+										SGR F. Financiaci&oacute;n
+									</td>
+									<td class='titulos' width = "10%" style="text-align: center;">
+										SGR T. Recurso
+									</td>
+									<td class='titulos' width = "10%" style="text-align: center;">
+										SGR Tercero
+									</td>
+
 									<td class='titulos' width = "1%"></td>
 								</tr>
 							</thead>
@@ -152,12 +162,26 @@
 								<tr v-for="(result, index) in results" :style="estaEnArray(result) == true ? myStyle : ''" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'" >
 									<td width="30%" style="font: 160% sans-serif; padding: 5px;">{{ result[0] }}</td>
 									<td colspan="2" style="font: 160% sans-serif;">{{ result[1] }}</td>
-									<td width="20%" style="text-align: center;">
+									<td width="10%" style="text-align: center;">
 										<div v-on:dblclick="agregarRubroSGR(result[0])" title="Doble click para desplegar ventana emergente" style='text-rendering: optimizeLegibility; text-align:center; background-color: #FBE71B; cursor: pointer !important; border-radius: 5px; height: 5vh; display: flex; flex-direction: column; justify-content: center'>
 											{{ cuentaSelSGR[result[0]] }} 
 										</div>
-										
-									
+									</td>
+									<td width="10%" style="text-align: center;">
+										<div v-on:dblclick="agregarFuenteSGR(result[0])" title="Doble click para desplegar ventana emergente" style='text-rendering: optimizeLegibility; text-align:center; background-color: #FBE71B; cursor: pointer !important; border-radius: 5px; height: 5vh; display: flex; flex-direction: column; justify-content: center'>
+											{{ cuentaSelSGR[result[0]+'-1'] }} 
+										</div>
+									</td>
+									<td width="10%" style="text-align: center;">
+										<div v-on:dblclick="agregarTipoRecursoSGR(result[0])" title="Doble click para desplegar ventana emergente" style='text-rendering: optimizeLegibility; text-align:center; background-color: #FBE71B; cursor: pointer !important; border-radius: 5px; height: 5vh; display: flex; flex-direction: column; justify-content: center'>
+											{{ cuentaSelSGR[result[0]+'-2'] }} 
+										</div>
+									</td>
+
+									<td width="10%" style="text-align: center;">
+										<div v-on:dblclick="agregarTerceroSGR(result[0])" title="Doble click para desplegar ventana emergente" style='text-rendering: optimizeLegibility; text-align:center; background-color: #FBE71B; cursor: pointer !important; border-radius: 5px; height: 5vh; display: flex; flex-direction: column; justify-content: center'>
+											{{ cuentaSelSGR[result[0]+'-3'] }} 
+										</div>
 									</td>
 								</tr>
 							</tbody>
@@ -228,6 +252,195 @@
                                         </div>
                                         <div class="modal-footer">
                                             <button type="button" class="btn btn-secondary" @click="showModal_cuentas = false">Cerrar</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </transition>
+                </div>
+
+				<div v-show="showModal_fuentes">
+                    <transition name="modal">
+                        <div class="modal-mask">
+                            <div class="modal-wrapper">
+                                <div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
+                                    <div class="modal-content"  style = "width: 1200px !important;" scrollable>
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Fuentes de financiaci&oacute;n SGR</h5>
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                <span aria-hidden="true" @click="showModal_fuentes = false">&times;</span>
+                                            </button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div style="margin: 2px 0 0 0;">
+                                                <div class="row" style="margin: 4px; border-radius:4px; background-color: #F6F6F6; ">
+                                                    <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
+                                                        <label for="">Fuente:</label>
+                                                    </div>
+                                                    
+                                                    <div class="col-md-6 col-md-offset-6" style="padding: 4px">
+                                                        <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de la fuente" style="font: sans-serif; " v-on:keyup="searchMonitorFuente" v-model="searchFuente.keywordFuente">
+                                                    </div>
+                                                </div>
+                                                <table>
+                                                    <thead>
+                                                        <tr>
+                                                            <td width="20%" class='titulos' style="font: 120% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">Fuente</td>
+                                                            <td class='titulos' style="font: 120% sans-serif; ">Nombre</td>
+
+                                                        </tr>
+                                                    </thead>
+                                                </table>
+                                            </div>
+                                            <div style="margin: 2px 0 0 0; border-radius: 0 0 0 6px; height: 200px; overflow: scroll; overflow-x: hidden; background: white; ">
+                                                <table class='inicio inicio--no-shadow'>
+                                                    <tbody>
+                                                        <?php
+                                                            $co ='zebra1';
+                                                            $co2='zebra2';
+                                                        ?>
+                                                        <tr v-for="fuente in fuentesSGR" v-on:click="seleccionarFuente(fuente)" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+                                                            <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ fuente[1] }}</td>
+                                                            <td  style="font: 120% sans-serif; padding-left:10px">{{ fuente[2] }}</td>
+                                                            <?php
+                                                            $aux=$co;
+                                                            $co=$co2;
+                                                            $co2=$aux;
+                                                            ?>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" @click="showModal_fuentes = false">Cerrar</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </transition>
+                </div>
+
+				<div v-show="showModal_tiposRecursos">
+                    <transition name="modal">
+                        <div class="modal-mask">
+                            <div class="modal-wrapper">
+                                <div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
+                                    <div class="modal-content"  style = "width: 1200px !important;" scrollable>
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Tipos de Recurso SGR</h5>
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                <span aria-hidden="true" @click="showModal_tiposRecursos = false">&times;</span>
+                                            </button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div style="margin: 2px 0 0 0;">
+                                                <div class="row" style="margin: 4px; border-radius:4px; background-color: #F6F6F6; ">
+                                                    <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
+                                                        <label for="">Tipo de Recurso:</label>
+                                                    </div>
+                                                    
+                                                    <div class="col-md-6 col-md-offset-6" style="padding: 4px">
+                                                        <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo del tipo de recurso" style="font: sans-serif; " v-on:keyup="searchMonitorTipoRecurso" v-model="searchTipoRecurso.keywordTipoRecurso">
+                                                    </div>
+                                                </div>
+                                                <table>
+                                                    <thead>
+                                                        <tr>
+                                                            <td width="20%" class='titulos' style="font: 120% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">Fuente</td>
+                                                            <td class='titulos' style="font: 120% sans-serif; ">Nombre</td>
+
+                                                        </tr>
+                                                    </thead>
+                                                </table>
+                                            </div>
+                                            <div style="margin: 2px 0 0 0; border-radius: 0 0 0 6px; height: 200px; overflow: scroll; overflow-x: hidden; background: white; ">
+                                                <table class='inicio inicio--no-shadow'>
+                                                    <tbody>
+                                                        <?php
+                                                            $co ='zebra1';
+                                                            $co2='zebra2';
+                                                        ?>
+                                                        <tr v-for="tipoRecurso in tiposRecursosSGR" v-on:click="seleccionarTipoRecurso(tipoRecurso)" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+                                                            <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ tipoRecurso[1] }}</td>
+                                                            <td  style="font: 120% sans-serif; padding-left:10px">{{ tipoRecurso[2] }}</td>
+                                                            <?php
+                                                            $aux=$co;
+                                                            $co=$co2;
+                                                            $co2=$aux;
+                                                            ?>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" @click="showModal_tiposRecursos = false">Cerrar</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </transition>
+                </div>
+
+				<div v-show="showModal_terceros">
+                    <transition name="modal">
+                        <div class="modal-mask">
+                            <div class="modal-wrapper">
+                                <div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
+                                    <div class="modal-content"  style = "width: 1200px !important;" scrollable>
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Tipos de Tercero SGR</h5>
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                <span aria-hidden="true" @click="showModal_terceros = false">&times;</span>
+                                            </button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div style="margin: 2px 0 0 0;">
+                                                <div class="row" style="margin: 4px; border-radius:4px; background-color: #F6F6F6; ">
+                                                    <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
+                                                        <label for="">Tipo de Tercero:</label>
+                                                    </div>
+                                                    
+                                                    <div class="col-md-6 col-md-offset-6" style="padding: 4px">
+                                                        <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo del tercero" style="font: sans-serif; " v-on:keyup="searchMonitorTercero" v-model="searchTercero.keywordTercero">
+                                                    </div>
+                                                </div>
+                                                <table>
+                                                    <thead>
+                                                        <tr>
+                                                            <td width="20%" class='titulos' style="font: 120% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">Tercero</td>
+                                                            <td class='titulos' style="font: 120% sans-serif; ">Nombre</td>
+
+                                                        </tr>
+                                                    </thead>
+                                                </table>
+                                            </div>
+                                            <div style="margin: 2px 0 0 0; border-radius: 0 0 0 6px; height: 200px; overflow: scroll; overflow-x: hidden; background: white; ">
+                                                <table class='inicio inicio--no-shadow'>
+                                                    <tbody>
+                                                        <?php
+                                                            $co ='zebra1';
+                                                            $co2='zebra2';
+                                                        ?>
+                                                        <tr v-for="tercero in tercerosSGR" v-on:click="seleccionarTercero(tercero)" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+                                                            <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ tercero[1] }}</td>
+                                                            <td  style="font: 120% sans-serif; padding-left:10px">{{ tercero[2] }}</td>
+                                                            <?php
+                                                            $aux=$co;
+                                                            $co=$co2;
+                                                            $co2=$aux;
+                                                            ?>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" @click="showModal_terceros = false">Cerrar</button>
                                         </div>
                                     </div>
                                 </div>

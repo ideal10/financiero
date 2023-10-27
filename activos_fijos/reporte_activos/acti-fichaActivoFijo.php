@@ -53,15 +53,9 @@
 
         $tipo = $rowActivos['tipo'] . " - " . $rowTipo[0];
 
-        $sqlPrototipo = "SELECT nombre FROM acti_prototipo WHERE estado = 'S' AND id = '$rowActivos[prototipo]'";
-        $rowPrototipo = mysqli_fetch_row(mysqli_query($linkbd, $sqlPrototipo));
+        $prototipo = $rowActivos['prototipo'];
 
-        $prototipo = $rowActivos['prototipo'] . " - " . $rowPrototipo[0];
-
-        $sqlArea = "SELECT nombrearea FROM planacareas WHERE estado = 'S' AND codarea = '$rowActivos[area]'";
-        $rowArea = mysqli_fetch_row(mysqli_query($linkbd, $sqlArea));
-
-        $area = $rowActivos['area'] . " - " . $rowArea[0];
+        $area = $rowActivos['area'];
 
         $sqlUbicacion = "SELECT nombre FROM actiubicacion WHERE estado = 'S' AND id_cc = '$rowActivos[ubicacion]'";
         $rowUbicacion = mysqli_fetch_row(mysqli_query($linkbd, $sqlUbicacion));
@@ -79,7 +73,7 @@
         $disposicion = $rowActivos['dispoact'] . " - " . $rowDisposicion[0];
 
         $sqlTercero = "SELECT tercero FROM acticrearact_det_responsable WHERE placa = '$placa'";
-        $rowTercero = mysqli_fetch_row(mysqli_query($link,$sqlrTercero));
+        $rowTercero = mysqli_fetch_row(mysqli_query($linkbd,$sqlrTercero));
 
         $responsable = buscatercero($rowTercero[0]);
         $responsable = $rowTercero[0] . " - " . $responsable;
@@ -103,8 +97,30 @@
         $out['cc'] = $cc;
         $out['disposicion'] = $disposicion;
         $out['estadoActivo'] = $rowActivos['estadoactivo'];
+        $out['cedula'] = $rowTercero[0];
         $out['responsable'] = $responsable;
         $out['foto'] = $rowActivos['foto'];
+    }
+
+    if ($action == 'guardar') {
+
+        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fechaCompra"], $fecha);
+        $fechaCompra = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fechaActivacion"], $fecha);
+        $fechaActivacion = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+        $valorActivo = $_POST['valorActivo'];
+        $responsable = $_POST['responsable'];
+        $area = $_POST['area'];
+        $prototipo = $_POST['prototipo'];
+        $placa = $_POST['placa'];
+
+        $sqlActivosDet = "UPDATE acticrearact_det SET fechacom = '$fechaCompra', fechact = '$fechaActivacion', valor = '$valorActivo', area = '$area', prototipo = '$prototipo' WHERE placa = '$placa'";
+        mysqli_query($linkbd, $sqlActivosDet);
+
+        $sqlResponsable = "UPDATE acticrearact_det_responsable SET tercero = '$responsable' WHERE placa = '$placa'";
+        mysqli_query($linkbd, $sqlResponsable);
+
+        $out['insertaBien'] = true;
     }
 
     if ($action == 'cargaImagen') {

@@ -206,19 +206,19 @@ EOD;
 		$rete = "a los ".$dia1." días";
 	}
 	$pdf->Cell(149,5,"Lo anterior se firma $rete del mes de $dmesl1 de $ano1",0,1,'L',0,'',0);
-	$pdf->ln(36);
+	$pdf->ln(10);
 	$pdf->SetX(19);
-	$pdf->SetFont('helvetica','',12);
+	$pdf->SetFont('helvetica','',8);
 	$pdf->Cell(80,5,"QUIEN RECIBE",0,0,'C',0,'',0);
 	$pdf->SetX(110);
 	$pdf->Cell(80,5,"QUIEN ENTREGA",0,0,'C',0,'',0);
-	$pdf->ln(20);
+	$pdf->ln(10);
 	$pdf->SetX(19);
-	$pdf->SetFont('helvetica','B',12);
+	$pdf->SetFont('helvetica','B',8);
 	$pdf->Cell(80,5,$fulanito1,'T',0,'C',0,'',0);
 	$pdf->SetX(110);
 	$pdf->Cell(80,5,$fulanito2,'T',2,'C',0,'',0);
-	$pdf->SetFont('helvetica','',11);
+	$pdf->SetFont('helvetica','',8);
 	$pdf->SetX(19);
 	$pdf->Cell(80,5,$cargof1,0,0,'C',0,'',0);
 	$pdf->SetX(110);
@@ -236,15 +236,15 @@ EOD;
 			$pdf->ln(20);
 			$v=$pdf->gety();
 		}
-		$pdf->SetFont('helvetica','',12);
+		$pdf->SetFont('helvetica','',8);
 		$pdf->Cell(190,5,"QUIEN CERTIFICA",0,0,'C',0,'',0);
 		$pdf->ln(20);
 		$v = $pdf->gety();
 		$pdf->Line(50,$v,160,$v);
 		
-		$pdf->SetFont('helvetica','B',12);
+		$pdf->SetFont('helvetica','B',8);
 		$pdf->Cell(190,4,$fulanito3,0,1,'C',false,0,0,false,'T','C');
-		$pdf->SetFont('helvetica','',11);
+		$pdf->SetFont('helvetica','',8);
 		$pdf->Cell(190,4,$cargof3,0,0,'C',false,0,0,false,'T','C');
 	}
 

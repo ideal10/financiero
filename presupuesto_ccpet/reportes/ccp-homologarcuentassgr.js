@@ -50,6 +50,18 @@ const app = Vue.createApp({
 
         puedeGuardar: false,
 
+        fuentesSGR : [],
+        showModal_fuentes: false,
+        searchFuente : {keywordFuente: ''},
+
+        tiposRecursosSGR : [],
+        showModal_tiposRecursos: false,
+        searchTipoRecurso : {keywordTipoRecurso: ''},
+
+        tercerosSGR : [],
+        showModal_terceros: false,
+        searchTercero : {keywordTercero: ''},
+
       }
     },
 
@@ -250,6 +262,8 @@ const app = Vue.createApp({
                 });
         },
 
+        
+
         seleccionarCuenta(cuentaSelec){
             if(cuentaSelec[3] == 'C'){
 
@@ -277,8 +291,6 @@ const app = Vue.createApp({
             }
         },
 
-        
-
         searchMonitorCuenta(){
             let keywordCuenta = this.toFormData(this.searchCuenta);
             
@@ -286,6 +298,90 @@ const app = Vue.createApp({
             .then((response) => {
                 this.cuentasSGR = response.data.cuentasSGR;
                 
+            });
+            
+        },
+
+        async agregarFuenteSGR(cuentaBuscada){
+            this.cuentaBuscada = cuentaBuscada;
+            await axios.post(URL+'?action=cargarFuentes')
+                .then((response) => {
+                    this.fuentesSGR = response.data.fuentesSGR;
+                }).finally(() => {
+                    this.showModal_fuentes = true;
+                });
+        },
+
+        seleccionarFuente(fuenteSelec){
+         
+            this.cuentaSelSGR[this.cuentaBuscada + '-1'] = fuenteSelec[1];
+            this.showModal_fuentes = false;
+            this.puedeGuardar = true;
+            
+        },
+
+        searchMonitorFuente(){
+            let keywordFuente = this.toFormData(this.searchFuente);
+            
+            axios.post(URL+'?action=filtrarFuentes', keywordFuente)
+            .then((response) => {
+                this.fuentesSGR = response.data.fuentesSGR;
+            });
+            
+        },
+
+        async agregarTipoRecursoSGR(cuentaBuscada){
+            this.cuentaBuscada = cuentaBuscada;
+            await axios.post(URL+'?action=cargarTiposRecursos')
+                .then((response) => {
+                    this.tiposRecursosSGR = response.data.tiposRecursosSGR;
+                }).finally(() => {
+                    this.showModal_tiposRecursos = true;
+                });
+        },
+
+        seleccionarTipoRecurso(tipoRecursoSelec){
+         
+            this.cuentaSelSGR[this.cuentaBuscada + '-2'] = tipoRecursoSelec[1];
+            this.showModal_tiposRecursos = false;
+            this.puedeGuardar = true;
+            
+        },
+
+        searchMonitorTipoRecurso(){
+            let keywordTipoRecurso = this.toFormData(this.searchTipoRecurso);
+            
+            axios.post(URL+'?action=filtrarTiposRecursos', keywordTipoRecurso)
+            .then((response) => {
+                this.tiposRecursosSGR = response.data.tiposRecursosSGR;
+            });
+            
+        },
+
+        async agregarTerceroSGR(cuentaBuscada){
+            this.cuentaBuscada = cuentaBuscada;
+            await axios.post(URL+'?action=cargarTerceros')
+                .then((response) => {
+                    this.tercerosSGR = response.data.tercerosSGR;
+                }).finally(() => {
+                    this.showModal_terceros = true;
+                });
+        },
+
+        seleccionarTercero(terceroSelec){
+         
+            this.cuentaSelSGR[this.cuentaBuscada + '-3'] = terceroSelec[1];
+            this.showModal_terceros = false;
+            this.puedeGuardar = true;
+            
+        },
+
+        searchMonitorTercero(){
+            let keywordTercero = this.toFormData(this.searchTercero);
+            
+            axios.post(URL+'?action=filtrarTerceros', keywordTercero)
+            .then((response) => {
+                this.tercerosSGR = response.data.tercerosSGR;
             });
             
         },
