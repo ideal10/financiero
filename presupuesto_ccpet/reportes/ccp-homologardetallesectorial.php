@@ -38,7 +38,7 @@
             array_push($fuentes, $rowFuentes);
         }
 
-        $sqlrInv = "SELECT TB2.indicador_producto, TB1.codigo, TB2.id_fuente FROM ccpproyectospresupuesto AS TB1, ccpproyectospresupuesto_presupuesto AS TB2 WHERE TB1.id = TB2.codproyecto AND TB1.vigencia = '$vigencia'";
+        $sqlrInv = "SELECT TB2.indicador_producto, TB1.codigo, TB2.id_fuente FROM ccpproyectospresupuesto AS TB1, ccpproyectospresupuesto_presupuesto AS TB2 WHERE TB1.id = TB2.codproyecto AND TB1.vigencia = '$vigencia' AND (TB2.indicador_producto like '19%' OR TB2.indicador_producto like '22%')";
         $respInv = mysqli_query($linkbd, $sqlrInv);
         while($rowInv = mysqli_fetch_row($respInv)){
             $rubros = [];
@@ -48,7 +48,7 @@
             array_push($rubrosInv, $rubros);
         }
 
-        $sqlrAdInv = "SELECT programatico, bpim, fuente FROM ccpet_adiciones WHERE vigencia = '$vigencia' AND bpim != ''";
+        $sqlrAdInv = "SELECT programatico, bpim, fuente FROM ccpet_adiciones WHERE vigencia = '$vigencia' AND bpim != '' AND (programatico '19%' OR programatico like '22%')";
         $respAdInv = mysqli_query($linkbd, $sqlrAdInv);
         while($rowAdInv = mysqli_fetch_row($respAdInv)){
             $rubros = [];
@@ -59,7 +59,7 @@
             array_push($rubrosAdInv, $rubros);
         }
 
-        $sqlrTrasladosCredInv = "SELECT programatico, bpim, fuente FROM ccpet_traslados WHERE vigencia = '$vigencia' AND bpim != '' AND tipo = 'C'";
+        $sqlrTrasladosCredInv = "SELECT programatico, bpim, fuente FROM ccpet_traslados WHERE vigencia = '$vigencia' AND bpim != '' AND tipo = 'C' AND (programatico '19%' OR programatico like '22%')";
         $respTrasladosCredInv = mysqli_query($linkbd, $sqlrTrasladosCredInv);
         while($rowTrasladosInv = mysqli_fetch_row($respTrasladosCredInv)){
             $rubros = [];
@@ -170,7 +170,7 @@
 
         $cuentasSGR = array();
 
-        $sqlr = "SELECT * FROM ppto_codigos_sectoriales WHERE concat_ws(' ', codigo, concepto, grupo, sector) LIKE '%$keywordCuenta%' ORDER BY codigo ASC";//echo $sqlr;
+        $sqlr = "SELECT * FROM ppto_codigos_sectoriales WHERE concat_ws(' ', codigo, concepto ) LIKE '%$keywordCuenta%' ORDER BY codigo ASC";//echo $sqlr;
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
             array_push($cuentasSGR, $row);

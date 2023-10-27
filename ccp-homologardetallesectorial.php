@@ -155,7 +155,7 @@
 									<td width="30%" style="font: 160% sans-serif; padding: 5px;">{{ result[0] }}</td>
 									<td colspan="2" style="font: 160% sans-serif;">{{ result[1] }}</td>
 									<td width="10%" style="text-align: center;">
-										<div v-on:dblclick="agregarRubroSGR(result[0])" title="Doble click para desplegar ventana emergente" style='text-rendering: optimizeLegibility; text-align:center; background-color: #FBE71B; cursor: pointer !important; border-radius: 5px; height: 5vh; display: flex; flex-direction: column; justify-content: center'>
+										<div v-on:dblclick="agregarRubroSGR(result[0],  result[1])" title="Doble click para desplegar ventana emergente" style='text-rendering: optimizeLegibility; text-align:center; background-color: #FBE71B; cursor: pointer !important; border-radius: 5px; height: 5vh; display: flex; flex-direction: column; justify-content: center'>
 											{{ cuentaSelSGR[result[0]] }} 
 										</div>
 									</td>
@@ -179,7 +179,7 @@
                                 <div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
                                     <div class="modal-content"  style = "width: 1200px !important;" scrollable>
                                         <div class="modal-header">
-                                            <h5 class="modal-title">Detalle sectorial</h5>
+                                            <h5 class="modal-title">{{ rubroVentanaEmergente }}</h5>
                                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                                 <span aria-hidden="true" @click="showModal_cuentas = false">&times;</span>
                                             </button>
@@ -200,14 +200,12 @@
                                                         <tr>
                                                             <td width="20%" class='titulos' style="font: 120% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">C&oacute;digo</td>
                                                             <td class='titulos' style="font: 120% sans-serif; ">Concepto</td>
-                                                            <td width="20%" class='titulos'  style="font: 120% sans-serif; ">Grupo</td>
-                                                            <td width="10%" class='titulos' style="font: 120% sans-serif; ">Tipo</td>
 
                                                         </tr>
                                                     </thead>
                                                 </table>
                                             </div>
-                                            <div style="margin: 2px 0 0 0; border-radius: 0 0 0 6px; height: 200px; overflow: scroll; overflow-x: hidden; background: white; ">
+                                            <div style="margin: 2px 0 0 0; border-radius: 0 0 0 6px; height: 50vh; overflow: scroll; overflow-x: hidden; background: white; ">
                                                 <table class='inicio inicio--no-shadow'>
                                                     <tbody>
                                                         <?php
@@ -217,8 +215,6 @@
                                                         <tr v-for="cuenta in cuentasSGR" v-on:click="seleccionarCuenta(cuenta)" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
                                                             <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ cuenta[0] }}</td>
                                                             <td  style="font: 120% sans-serif; padding-left:10px">{{ cuenta[1] }}</td>
-                                                            <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ cuenta[2] }}</td>
-                                                            <td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ cuenta[3] }}</td>
                                                             <?php
                                                             $aux=$co;
                                                             $co=$co2;
@@ -238,8 +234,6 @@
                         </div>
                     </transition>
                 </div>
-
-				
 
                 <div id="cargando" v-show="loading" class="loading">
                     <span>Cargando...</span>

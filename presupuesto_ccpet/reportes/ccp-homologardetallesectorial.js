@@ -50,6 +50,8 @@ const app = Vue.createApp({
 
         puedeGuardar: false,
 
+        rubroVentanaEmergente: '',
+
       }
     },
 
@@ -240,7 +242,8 @@ const app = Vue.createApp({
         },
 
 
-        async agregarRubroSGR(cuentaBuscada){
+        async agregarRubroSGR(cuentaBuscada, nombreCuentaBuscada){
+            this.rubroVentanaEmergente = cuentaBuscada + ' - ' + nombreCuentaBuscada;
             this.cuentaBuscada = cuentaBuscada;
             await axios.post(URL+'?action=cargarCuentas')
                 .then((response) => {

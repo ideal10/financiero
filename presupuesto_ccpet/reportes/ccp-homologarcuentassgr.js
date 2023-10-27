@@ -313,8 +313,10 @@ const app = Vue.createApp({
         },
 
         seleccionarFuente(fuenteSelec){
-         
-            this.cuentaSelSGR[this.cuentaBuscada + '-1'] = fuenteSelec[1];
+            if(this.cuentaSelSGR && this.cuentaSelSGR[this.cuentaBuscada + '-1'] == ''){
+                this.cuentaSelSGR[this.cuentaBuscada + '-1'] = fuenteSelec[1];
+            }
+            /* this.cuentaSelSGR[this.cuentaBuscada + '-1'] = fuenteSelec[1]; */
             this.showModal_fuentes = false;
             this.puedeGuardar = true;
             
@@ -342,7 +344,10 @@ const app = Vue.createApp({
 
         seleccionarTipoRecurso(tipoRecursoSelec){
          
-            this.cuentaSelSGR[this.cuentaBuscada + '-2'] = tipoRecursoSelec[1];
+            if(this.cuentaSelSGR && this.cuentaSelSGR[this.cuentaBuscada + '-2'] == ''){
+                this.cuentaSelSGR[this.cuentaBuscada + '-2'] = tipoRecursoSelec[1];
+            }
+            /* this.cuentaSelSGR[this.cuentaBuscada + '-2'] = tipoRecursoSelec[1]; */
             this.showModal_tiposRecursos = false;
             this.puedeGuardar = true;
             
@@ -370,7 +375,10 @@ const app = Vue.createApp({
 
         seleccionarTercero(terceroSelec){
          
-            this.cuentaSelSGR[this.cuentaBuscada + '-3'] = terceroSelec[1];
+            if(this.cuentaSelSGR && this.cuentaSelSGR[this.cuentaBuscada + '-3'] == ''){
+                this.cuentaSelSGR[this.cuentaBuscada + '-3'] = terceroSelec[1];
+            }
+            /* this.cuentaSelSGR[this.cuentaBuscada + '-3'] = terceroSelec[1]; */
             this.showModal_terceros = false;
             this.puedeGuardar = true;
             
