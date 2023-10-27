@@ -45,7 +45,7 @@
 					<td class='saludo1'>
 						<ol id="lista2">
 							<li class='mgbt3' onClick="location.href='ccp-parametrizaringresoscuipo.php'">Parametrizar Ingresos</li>
-							<li class='mgbt3' onClick="location.href='ccp-parametrizargastoscuipo.php'">Parametrizar Gastos</li>
+							<li class='mgbt3' onClick="location.href='ccp-homologardetallesectorial.php'">Detalle sectorial gastos</li>
 							<li class='mgbt3' onClick="location.href='ccp-homologarcuentassgr.php'">Homologar cuentas de gastos SGR</li>
 							<li class='mgbt3' onClick="location.href='ccp-homologarcuentasingsgr.php'">Homologar cuentas de ingresos SGR</li>
 							<li class='mgbt3' onClick="location.href='ccp-reportescuipo2022.php'">Generar Reporte</li>
