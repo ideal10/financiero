@@ -197,8 +197,12 @@
 			array_push($datos, $row2[5]);//porcentaje
 			array_push($detCuenta, $datos);
 		}
-
-		$out['detCuenta'] = $detCuenta;
+		if($banNuevo2 >= 0){
+			$out['detCuenta'] = $detCuenta;
+		}else{
+			$out['detCuenta'] = 0;
+		}
+		
 		$out['detSectorial'] = $detSectorial;
 	}
 

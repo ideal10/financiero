@@ -181,9 +181,10 @@ const app = Vue.createApp({
 			formData.append("nomUsuario", partes[2]);
 			await axios.post(URL2, formData)
 			.then((response) => {
-				this.results_seleccionadosOrd = response.data.detCuenta
-				
-
+				if(response.data.detCuenta != 0){
+					this.results_seleccionadosOrd.push(response.data.detCuenta);
+				}
+			
 			})
 		},
 
@@ -198,23 +199,34 @@ const app = Vue.createApp({
 		},
 
 		removeItemFromArr(item){
-			var i = this.results_seleccionados.indexOf( item );
-				
+
+			let i = this.results_seleccionados.indexOf( item );
 			if ( i !== -1 ) {
 				this.results_seleccionados.splice( i, 1 );
 			}
+			let item2 = item.split("-"); 
+			console.log(item2[0]),
+			console.log(this.results_seleccionadosOrd);
+			let ii = this.results_seleccionadosOrd.findIndex(subarray => subarray.includes(item2[0]));console.log(ii)
+			if ( ii !== -1 ) {
+				this.results_seleccionadosOrd.splice( ii, 1 );
+			}
 
-		}, 
+		},
+
+
 		async seleccionaCodigos(codigos){ 
 
 			const parsedobj = JSON.stringify(this.results_seleccionados); 
 			
 			if(parsedobj.includes(codigos)){
 				this.removeItemFromArr(codigos);
+
 			}else{
 				this.results_seleccionados.push(codigos);
+				this.cargarcuentas(codigos);
 			}
-			this.cargarcuentas(codigos);
+			
 			//this.results_seleccionadosOrd = await this.results_seleccionados; 
 
 			this.show_resultados_seleccionados = this.results_seleccionados.length > 0 ? true : false;

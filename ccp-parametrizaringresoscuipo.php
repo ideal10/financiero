@@ -215,18 +215,34 @@
 								<button v-on:click="" type="submit" class="col btn btn-success" value="Agregar"  style="height: 33px; border-radius:5px;">Agregar</button>
 							</div>
 						</div>
-						<div style="margin: 0 10px 0 0; border-radius: 0 0 0 5px; height: 47%; overflow: scroll; overflow-x: hidden; background: white; ">
-							<table class='inicio inicio--no-shadow'>
+						<div style="margin: 0px 10px 0px 0px">
+							<table>
+								<thead>
+									<tr>
+									<th class="titulosnew00" style="width:20%;">Cuenta</th>
+									<th class="titulosnew00" style="width:10%;">D.S.</th>
+									<th class="titulosnew00" style="width:10%;">D.E.</th>
+									<th class="titulosnew00" style="width:10%;">T. Norma</th>
+									<th class="titulosnew00" style="width:10%;">N° Norma</th>
+									<th class="titulosnew00" style="width:15%;">Fecha</th>
+									<th class="titulosnew00" style="width:15%;">Fuentes</th>
+									<th class="titulosnew01">Porcentaje</th>
+									</tr>
+								</thead>
+							</table>
+						</div>
+						<div style="margin: 0 10px 0 0; border-radius: 0 0 0 5px; height: 43%; overflow: scroll; overflow-x: hidden; background: white; ">
+							<table>
 								<tbody v-if="show_resultados_seleccionados">
 									<tr v-for="(result2, index) in results_seleccionadosOrd" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'" style="cursor: pointer; font: 100% sans-serif;">
-										<td width="30%"  style=" padding: 5px;">{{ result2[0] }}</td>
-										<td>{{ result2[1] }}</td>
-										<td>{{ result2[2] }}</td>
-										<td>{{ result2[3] }}</td>
-										<td>{{ result2[4] }}</td>
-										<td>{{ result2[5] }}</td>
-										<td>{{ result2[6] }}</td>
-										<td>{{ result2[7] }}</td>
+										<td width="20%"  style=" padding: 5px;">{{ result2[0][0] }}</td>
+										<td style="width:10%;text-align:Center;">{{ result2[0][1] }}</td>
+										<td style="width:10%;text-align:Center;">{{ result2[0][2] }}</td>
+										<td style="width:10%;text-align:Center;">{{ result2[0][3] }}</td>
+										<td style="width:10%;text-align:Center;">{{ result2[0][4] }}</td>
+										<td style="width:15%;text-align:Center;">{{ result2[0][5] }}</td>
+										<td style="width:15%;text-align:Center;">{{ result2[0][6] }}</td>
+										<td style="text-align:Center;">{{ result2[0][7] }}</td>
 									</tr>
 								</tbody>
 								<tbody v-else>
