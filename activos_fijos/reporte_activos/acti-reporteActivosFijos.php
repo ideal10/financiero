@@ -15,6 +15,21 @@ e<?php
         $action = $_GET['action'];
     }
 
+    function buscaDepreciacion($placa, $array) {
+
+        $valor = 0;
+
+        foreach ($array as $key => $value) {
+            
+            if ($placa == $value[0])  {
+                $valor = $value[1];
+                break;
+            }
+        }
+        
+        return $valor;
+    }
+
     if ($action == "datosIniciales") {
 
         $clases = array();
@@ -117,6 +132,13 @@ e<?php
         }
 
         $activos = array();
+        $depreciaciones = [];
+
+        $sqlDep = "SELECT numacti, SUM(valcredito) FROM comprobante_det WHERE tipo_comp = '78' AND valcredito != 0 AND cuenta != '' AND estado = '1' GROUP BY numacti";
+        $resDep = mysqli_query($linkbd, $sqlDep);
+        while ($rowDep = mysqli_fetch_row($resDep)) {
+            array_push($depreciaciones, $rowDep);
+        }
 
         $tipoAnt = "";
         $cont = 0;
@@ -166,11 +188,7 @@ e<?php
             $valorActivo = $rowValorActi[0];
 
             /* DEMASIADO TIEMPO DE CARGA*/
-            // $sqlDep = "SELECT SUM(valcredito) FROM comprobante_det WHERE tipo_comp = '78' AND numacti LIKE '$rowActivos[0]' AND valdebito != 0 AND cuenta != '' AND estado = '1'";
-            // $resDep = mysqli_query($linkbd, $sqlDep);
-            // $rowDep = mysqli_fetch_row($resDep);
-
-            $valorDepreciado = 0;
+            $valorDepreciado = buscaDepreciacion($rowActivos[0], $depreciaciones);
 
             $valorCorrecion = 0;
 
