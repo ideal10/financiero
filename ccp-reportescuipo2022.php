@@ -3000,7 +3000,7 @@
 
 												$sectorSec = substr($rowrp[7],0,2);
 
-												$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorial WHERE sector = '$sectorSec' AND bpim = '$rowrp[6]' AND programatico = '$programatico'";
+												$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorial WHERE sector = '$sectorSec' AND fuente = '$rowrp[2]' AND bpim = '$rowrp[6]' AND programatico = '$programatico'";
 												$resrDetSectorial = mysqli_query($linkmulti,$sqlrDetSectorial);
 												$rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
 
@@ -3151,7 +3151,7 @@
 
 													$sectorSec = substr($rowcxp[1],0,2);
 
-													$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorial WHERE sector = '$sectorSec' AND bpim = '$rowcxp[2]' AND programatico = '$programatico2'";
+													$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorial WHERE sector = '$sectorSec' AND fuente = '$rowcxp[4]' AND bpim = '$rowcxp[2]' AND programatico = '$programatico2'";
 													$resrDetSectorial = mysqli_query($linkmulti,$sqlrDetSectorial);
 													$rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
 
@@ -3302,7 +3302,7 @@
 
 													$sectorSec = substr($rowcxpnom[1],0,2);
 
-													$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorial WHERE sector = '$sectorSec' AND bpim = '$rowcxpnom[2]' AND programatico = '$programatico2'";
+													$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorial WHERE sector = '$sectorSec' AND fuente = '$rowcxpnom[4]' AND bpim = '$rowcxpnom[2]' AND programatico = '$programatico2'";
 													$resrDetSectorial = mysqli_query($linkmulti,$sqlrDetSectorial);
 													$rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
 
@@ -3428,7 +3428,7 @@
 
 													$sectorSec = substr($rowegreso[2],0,2);
 
-													$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorial WHERE sector = '$sectorSec' AND bpim = '$rowegreso[3]' AND programatico = '$programatico2'";
+													$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorial WHERE sector = '$sectorSec' AND fuente = '$rowegreso[5]' AND bpim = '$rowegreso[3]' AND programatico = '$programatico2'";
 													$resrDetSectorial = mysqli_query($linkmulti,$sqlrDetSectorial);
 													$rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
 
@@ -3559,7 +3559,7 @@
 
 													$sectorSec = substr($rowegresonom[2],0,2);
 
-													$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorial WHERE sector = '$sectorSec' AND bpim = '$rowegresonom[3]' AND programatico = '$programatico2'";
+													$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorial WHERE sector = '$sectorSec' AND fuente = '$rowegresonom[5]' AND bpim = '$rowegresonom[3]' AND programatico = '$programatico2'";
 													$resrDetSectorial = mysqli_query($linkmulti,$sqlrDetSectorial);
 													$rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
 
