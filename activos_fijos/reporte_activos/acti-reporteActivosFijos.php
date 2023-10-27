@@ -153,15 +153,18 @@ e<?php
 
             $dependencia = $rowActivos[9] . " - " . $rowDependencia[0];
 
-            $sqlValorActi = "SELECT SUM(valdebito) FROM comprobante_det WHERE tipo_comp = '70' AND numacti = '$rowActivos[0]' AND valdebito != 0 AND cuenta != ''";
-            $rowValorActi = mysqli_fetch_row(mysqli_query($linkbd, $sqlValorActi));
+            $sqlValorActi = "SELECT SUM(valdebito) FROM comprobante_det WHERE tipo_comp = '70' AND numacti LIKE '$rowActivos[0]' AND valdebito != 0 AND cuenta != '' AND estado = '1'";
+            $resValorActi = mysqli_query($linkbd, $sqlValorActi);
+            $rowValorActi = mysqli_fetch_row($resValorActi);
 
             $valorActivo = $rowValorActi[0];
 
-            $sqlDep = "SELECT SUM(valcredito) FROM comprobante_det WHERE tipo_comp = '78' AND numacti = '$rowActivos[0]' AND valdebito != 0 AND cuenta != ''";
-            $rowDep = mysqli_fetch_row(mysqli_query($linkbd, $sqlDep));
+            /* DEMASIADO TIEMPO DE CARGA*/
+            // $sqlDep = "SELECT SUM(valcredito) FROM comprobante_det WHERE tipo_comp = '78' AND numacti LIKE '$rowActivos[0]' AND valdebito != 0 AND cuenta != '' AND estado = '1'";
+            // $resDep = mysqli_query($linkbd, $sqlDep);
+            // $rowDep = mysqli_fetch_row($resDep);
 
-            $valorDepreciado = $rowDep[0];
+            $valorDepreciado = 0;
 
             $valorCorrecion = 0;
 
