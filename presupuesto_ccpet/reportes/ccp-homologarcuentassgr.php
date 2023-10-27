@@ -163,6 +163,7 @@
 
     }
 
+
     if($action == 'filtrarCuentas'){
 
         $keywordCuenta=$_POST['keywordCuenta'];
@@ -176,6 +177,90 @@
         }
 
         $out['cuentasSGR'] = $cuentasSGR;
+    }
+
+    if($action == 'cargarFuentes'){
+
+        $fuentesSGR = [];
+        $sqlr = "SELECT * FROM sgr_f_financiacion ORDER BY id ASC";
+        $res = mysqli_query($linkbd, $sqlr);
+        while($row = mysqli_fetch_row($res)){
+            array_push($fuentesSGR, $row);
+        }
+
+        $out['fuentesSGR'] = $fuentesSGR;
+
+    }
+
+    if($action == 'filtrarFuentes'){
+
+        $keywordFuente=$_POST['keywordFuente'];
+
+        $fuentesSGR = array();
+
+        $sqlr = "SELECT * FROM sgr_f_financiacion WHERE concat_ws(' ', codigo, nombre) LIKE '%$keywordFuente%' ORDER BY id ASC";//echo $sqlr;
+        $res = mysqli_query($linkbd, $sqlr);
+        while($row = mysqli_fetch_row($res)){
+            array_push($fuentesSGR, $row);
+        }
+
+        $out['fuentesSGR'] = $fuentesSGR;
+    }
+
+    if($action == 'cargarTiposRecursos'){
+
+        $tiposRecursosSGR = [];
+        $sqlr = "SELECT * FROM sgr_tipos_recursos ORDER BY id ASC";
+        $res = mysqli_query($linkbd, $sqlr);
+        while($row = mysqli_fetch_row($res)){
+            array_push($tiposRecursosSGR, $row);
+        }
+
+        $out['tiposRecursosSGR'] = $tiposRecursosSGR;
+
+    }
+
+    if($action == 'filtrarTiposRecursos'){
+
+        $keywordTipoRecurso=$_POST['keywordTipoRecurso'];
+
+        $tiposRecursosSGR = array();
+
+        $sqlr = "SELECT * FROM sgr_tipos_recursos WHERE concat_ws(' ', codigo, nombre) LIKE '%$keywordTipoRecurso%' ORDER BY id ASC";//echo $sqlr;
+        $res = mysqli_query($linkbd, $sqlr);
+        while($row = mysqli_fetch_row($res)){
+            array_push($tiposRecursosSGR, $row);
+        }
+
+        $out['tiposRecursosSGR'] = $tiposRecursosSGR;
+    }
+
+    if($action == 'cargarTerceros'){
+
+        $tercerosSGR = [];
+        $sqlr = "SELECT * FROM sgr_terceros ORDER BY id ASC";
+        $res = mysqli_query($linkbd, $sqlr);
+        while($row = mysqli_fetch_row($res)){
+            array_push($tercerosSGR, $row);
+        }
+
+        $out['tercerosSGR'] = $tercerosSGR;
+
+    }
+
+    if($action == 'filtrarTiposRecursos'){
+
+        $keywordTercero=$_POST['keywordTercero'];
+
+        $tercerosSGR = array();
+
+        $sqlr = "SELECT * FROM sgr_terceros WHERE concat_ws(' ', codigo, nombre) LIKE '%$keywordTercero%' ORDER BY id ASC";//echo $sqlr;
+        $res = mysqli_query($linkbd, $sqlr);
+        while($row = mysqli_fetch_row($res)){
+            array_push($tercerosSGR, $row);
+        }
+
+        $out['tercerosSGR'] = $tercerosSGR;
     }
 
     if($action == 'guardarCab'){
@@ -210,6 +295,7 @@
             $fuente = '';
             $programatico = '';
             $bpim = '';
+            $opcion = '';
 
             $partsRubro = explode("-", $_POST["rubros"][$x]);
 
@@ -218,7 +304,11 @@
             $programatico = substr($_POST["rubros"][$x], 0, 4);
             $bpim = $partsRubro[1];
 
-            $sqlrInsert = "INSERT INTO rubros_cuentassgr(rubro, cuentasgr, sector, fuente, programatico, bpim, user, fecha_mod) VALUES ('".trim($_POST["rubros"][$x])."', '".trim($_POST["cuentasSGR"][$x])."', '".trim($sector)."', '".trim($fuente)."', '".trim($programatico)."', '".trim($bpim)."', '".$user."', '".$fecha_mod."')";
+            if($partsRubro[3] != ''){
+                $opcion = $partsRubro[3];
+            }
+
+            $sqlrInsert = "INSERT INTO rubros_cuentassgr(rubro, cuentasgr, sector, fuente, programatico, bpim, user, fecha_mod, opcion) VALUES ('".trim($_POST["rubros"][$x])."', '".trim($_POST["cuentasSGR"][$x])."', '".trim($sector)."', '".trim($fuente)."', '".trim($programatico)."', '".trim($bpim)."', '".$user."', '".$fecha_mod."', '".$opcion."')";
             mysqli_query($linkbd, $sqlrInsert);
 
         }
