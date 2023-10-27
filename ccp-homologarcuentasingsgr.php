@@ -162,18 +162,18 @@
 									
 									<td width="10%" style="text-align: center;">
 										<div v-on:dblclick="agregarFuenteSGR(result[0])" title="Doble click para desplegar ventana emergente" style='text-rendering: optimizeLegibility; text-align:center; background-color: #FBE71B; cursor: pointer !important; border-radius: 5px; height: 5vh; display: flex; flex-direction: column; justify-content: center'>
-											{{ cuentaSelSGR[result[0]+'-1'] }} 
+											{{ cuentaSelSGR && cuentaSelSGR[result[0]+'-1']  }} 
 										</div>
 									</td>
 									<td width="10%" style="text-align: center;">
 										<div v-on:dblclick="agregarTipoRecursoSGR(result[0])" title="Doble click para desplegar ventana emergente" style='text-rendering: optimizeLegibility; text-align:center; background-color: #FBE71B; cursor: pointer !important; border-radius: 5px; height: 5vh; display: flex; flex-direction: column; justify-content: center'>
-											{{ cuentaSelSGR[result[0]+'-2'] }} 
+											{{ cuentaSelSGR && cuentaSelSGR[result[0]+'-2'] }} 
 										</div>
 									</td>
 
 									<td width="10%" style="text-align: center;">
 										<div v-on:dblclick="agregarTerceroSGR(result[0])" title="Doble click para desplegar ventana emergente" style='text-rendering: optimizeLegibility; text-align:center; background-color: #FBE71B; cursor: pointer !important; border-radius: 5px; height: 5vh; display: flex; flex-direction: column; justify-content: center'>
-											{{ cuentaSelSGR[result[0]+'-3'] }} 
+											{{ cuentaSelSGR && cuentaSelSGR[result[0]+'-3'] }} 
 										</div>
 									</td>
 								</tr>

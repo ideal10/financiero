@@ -261,8 +261,10 @@ const app = Vue.createApp({
         },
 
         seleccionarFuente(fuenteSelec){
-         
-            this.cuentaSelSGR[this.cuentaBuscada + '-1'] = fuenteSelec[1];
+            if(this.cuentaSelSGR[this.cuentaBuscada + '-1'] == ''){
+                this.cuentaSelSGR[this.cuentaBuscada + '-1'] = fuenteSelec[1];
+            }
+            //this.cuentaSelSGR[this.cuentaBuscada + '-1'] = fuenteSelec[1];
             this.showModal_fuentes = false;
             this.puedeGuardar = true;
             
