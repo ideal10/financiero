@@ -697,7 +697,7 @@
 
 								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";B_EJECUCION_DE_INGRESOS_AESGPRI\r\n");
 								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;AESGPRIET;TOTAL RECAUDO\r\n");
-								$mod01 = "<td colspan='5' class='titulos'><p class='neon_titulos'>.: B. EJECUCI&Oacute;N DE INGRESOS AESGPR:</p></td>";
+								$mod01 = "<td colspan='4' class='titulos'><p class='neon_titulos'>.: B. EJECUCI&Oacute;N DE INGRESOS AESGPR:</p></td>";
 								$mod02 = "<td class='titulos2'>AESGPRIET</td>";
 
 							}elseif($_POST['tipoentidad'] == 'RG' ){
@@ -1062,8 +1062,8 @@
 										$resrecatrans = mysqli_query($linkmulti, $sqlrecatrans);
 										$totalcx = mysqli_num_rows($resrecatrans);
 										while ($rowrecatrans = mysqli_fetch_row($resrecatrans)){
-											if($rowrecatrans[7] != ''){
-												$sec_presupuestal[] = $rowrecatrans[7];
+											if($rowrecatrans[6] != ''){
+												$sec_presupuestal[] = $rowrecatrans[6];
 											}else{
 												$sec_presupuestal[] = "-";
 											}
@@ -1485,7 +1485,7 @@
 									{
 										$cx = 0;
 										$sqlavit = "
-										SELECT tsad.valor, tsad.fuente, tsad.id_tesosuperavit
+										SELECT tsad.valor, tsad.fuente, tsad.id_tesosuperavit, tsad.seccion_presupuestal
 										FROM tesosuperavit AS tsa
 										INNER JOIN tesosuperavit_det AS tsad
 										ON tsa.id = tsad.id_tesosuperavit AND tsad.rubro = '$rowcta[0]'
@@ -1493,7 +1493,11 @@
 										$resavit = mysqli_query($linkmulti, $sqlavit);
 										$totalcx = mysqli_num_rows($resavit);
 										while ($rowavit = mysqli_fetch_row($resavit)){
-											$sec_presupuestal[] = "-";
+											if($rowavit[3] != ''){
+												$sec_presupuestal[] = $rowavit[3];
+											}else{
+												$sec_presupuestal[] = "-";
+											}
 											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
