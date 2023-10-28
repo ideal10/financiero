@@ -723,7 +723,7 @@
 							echo "<script>document.getElementById('progreso').style.display='none';</script>";
 							
 						}break;
-						//EJECUCION INGRESOS
+						//EJECUCION DE INGRESOS
 						case 2:{
 							unset ($numerocuenta, $nombrecuenta, $varcpc, $varnorma1, $varnorma2, $varnorma3, $varnorma4, $valdestiesp, $varfuentes, $vartercerochip, $varpolpublicas, $valrecactualscf, $valrecactualccf, $valrecanteriorscf, $valrecanteriorccf, $valtotalcuenta, $tablasinfo, $varfuentes2, $detsectorial, $sec_presupuestal);
 							$numid=$c=$idtemporal=0;
@@ -774,6 +774,22 @@
 
 							}else{
 
+								$mod01 = "<td colspan='18' class='titulos'><p class='neon_titulos'>.: B. EJECUCI&Oacute;N DE INGRESOS:</p></td>";
+								$mod02 = "<td class='titulos2'>CPC</td>
+									<td class='titulos2'>DETALLE SECTORIAL</td>
+									<td class='titulos2'>APLICA DESTINACI&Oacute;N ESPECIFICA</td>
+									<td class='titulos2'>TIPO DE NORMA QUE DEFINE LA DESTINACI&Oacute;N</td>
+									<td class='titulos2'>NUMERO DE LA NORMA</td>
+									<td class='titulos2'>FECHA DE LA NORMA</td>
+									<td class='titulos2'>VALOR DESTINACI&Oacute;N ESPECIFICA</td>
+									<td class='titulos2'>FUENTES DE FINANCIACION</td>
+									<td class='titulos2'>TERCEROS (C&Oacute;DIGO CHIP)</td>
+									<td class='titulos2'>POLITICA PUBLICA</td>
+									<td class='titulos2'>RECAUDO DE VIGENCIA ACTUAL SIN SITUACI&Oacute;N DE FONDOS</td>
+									<td class='titulos2'>RECAUDO DE VIGENCIA ACTUAL CON SITUACI&Oacute;N DE FONDOS</td>
+									<td class='titulos2'>RECAUDO DE VIGENCIA ANTERIOR SIN SITUACI&Oacute;N DE FONDOS</td>
+									<td class='titulos2'>RECAUDO DE VIGENCIA ANTERIOR CON SITUACI&Oacute;N DE FONDOS</td>";
+
 								echo "
 								<table class='inicio' align='center'>
 									<tr>
@@ -804,21 +820,7 @@
 
 								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";B_EJECUCION_DE_INGRESOS\r\n");
 								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;CPC;DETALLE SECTORIAL;FUENTES DE FINANCIACION;TIPO DE NORMA QUE DEFINE LA DESTINACION;NUMERO Y FECHA DE LA NORMA;TERCEROS (CODIGO CHIP);POLITICA PUBLICA;RECAUDO DE VIGENCIA ACTUAL SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ACTUAL CON SITUACIÓN DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR CON SITUACION DE FONDOS;TOTAL RECAUDO\r\n");
-								$mod01 = "<td colspan='18' class='titulos'><p class='neon_titulos'>.: B. EJECUCI&Oacute;N DE INGRESOS:</p></td>";
-								$mod02 = "<td class='titulos2'>CPC</td>
-									<td class='titulos2'>DETALLE SECTORIAL</td>
-									<td class='titulos2'>APLICA DESTINACI&Oacute;N ESPECIFICA</td>
-									<td class='titulos2'>TIPO DE NORMA QUE DEFINE LA DESTINACI&Oacute;N</td>
-									<td class='titulos2'>NUMERO DE LA NORMA</td>
-									<td class='titulos2'>FECHA DE LA NORMA</td>
-									<td class='titulos2'>VALOR DESTINACI&Oacute;N ESPECIFICA</td>
-									<td class='titulos2'>FUENTES DE FINANCIACION</td>
-									<td class='titulos2'>TERCEROS (C&Oacute;DIGO CHIP)</td>
-									<td class='titulos2'>POLITICA PUBLICA</td>
-									<td class='titulos2'>RECAUDO DE VIGENCIA ACTUAL SIN SITUACI&Oacute;N DE FONDOS</td>
-									<td class='titulos2'>RECAUDO DE VIGENCIA ACTUAL CON SITUACI&Oacute;N DE FONDOS</td>
-									<td class='titulos2'>RECAUDO DE VIGENCIA ANTERIOR SIN SITUACI&Oacute;N DE FONDOS</td>
-									<td class='titulos2'>RECAUDO DE VIGENCIA ANTERIOR CON SITUACI&Oacute;N DE FONDOS</td>";
+								
 
 							}
 
