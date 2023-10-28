@@ -62,6 +62,8 @@ const app = Vue.createApp({
         showModal_terceros: false,
         searchTercero : {keywordTercero: ''},
 
+        rubroVentanaEmergente: '',
+
       }
     },
 
@@ -253,7 +255,9 @@ const app = Vue.createApp({
         },
 
 
-        async agregarRubroSGR(cuentaBuscada){
+        async agregarRubroSGR(cuentaBuscada, nombreCuentaBuscada){
+
+            this.rubroVentanaEmergente = cuentaBuscada + ' - ' + nombreCuentaBuscada;
             this.cuentaBuscada = cuentaBuscada;
             await axios.post(URL+'?action=cargarCuentas')
                 .then((response) => {
@@ -303,7 +307,8 @@ const app = Vue.createApp({
             
         },
 
-        async agregarFuenteSGR(cuentaBuscada){
+        async agregarFuenteSGR(cuentaBuscada, nombreCuentaBuscada){
+            this.rubroVentanaEmergente = cuentaBuscada + ' - ' + nombreCuentaBuscada;
             this.cuentaBuscada = cuentaBuscada;
             await axios.post(URL+'?action=cargarFuentes')
                 .then((response) => {
@@ -333,7 +338,8 @@ const app = Vue.createApp({
             
         },
 
-        async agregarTipoRecursoSGR(cuentaBuscada){
+        async agregarTipoRecursoSGR(cuentaBuscada, nombreCuentaBuscada){
+            this.rubroVentanaEmergente = cuentaBuscada + ' - ' + nombreCuentaBuscada;
             this.cuentaBuscada = cuentaBuscada;
             await axios.post(URL+'?action=cargarTiposRecursos')
                 .then((response) => {
@@ -364,7 +370,8 @@ const app = Vue.createApp({
             
         },
 
-        async agregarTerceroSGR(cuentaBuscada){
+        async agregarTerceroSGR(cuentaBuscada, nombreCuentaBuscada){
+            this.rubroVentanaEmergente = cuentaBuscada + ' - ' + nombreCuentaBuscada;
             this.cuentaBuscada = cuentaBuscada;
             await axios.post(URL+'?action=cargarTerceros')
                 .then((response) => {

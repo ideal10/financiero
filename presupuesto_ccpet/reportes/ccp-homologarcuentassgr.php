@@ -301,7 +301,7 @@
 
             $sector = substr($_POST["rubros"][$x], 0, 2);
             $fuente = $partsRubro[2];
-            $programatico = substr($_POST["rubros"][$x], 0, 4);
+            $programatico = substr($_POST["rubros"][$x], 0, 7);
             $bpim = $partsRubro[1];
 
             if($partsRubro[3] != ''){

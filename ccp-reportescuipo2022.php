@@ -641,8 +641,17 @@
 										}else{
 											$num_tercero = $_POST['codent'];
 										}
+
+										$sqlrPoliticaSGR = "SELECT cuentasgr FROM rubros_cuentasingsgr WHERE rubro LIKE '$rowver[1]%' AND opcion = '4' LIMIT 1";
+										$resPoliticaSGR = mysqli_query($linkbd, $sqlrPoliticaSGR);
+										$rowPoliticaSGR = mysqli_fetch_row($resPoliticaSGR);
+										if($rowPoliticaSGR[0] != '' && $rowPoliticaSGR[0] != '1000'){
+											$politica_pub = $rowPoliticaSGR[0];
+										}else{
+											$politica_pub = 0;
+										}
 										
-										fputs($Descriptor1,"D;".$rowver[1].";".$rowSGR[0].";".$num_tercero.";"."0".";".$tip_situacion.";".$sumaini.";".$sumatotal."\r\n");
+										fputs($Descriptor1,"D;".$rowver[1].";".$rowSGR[0].";".$num_tercero.";".$politica_pub.";".$tip_situacion.";".$sumaini.";".$sumatotal."\r\n");
 									}else{
 
 										fputs($Descriptor1,"D;".$rowver[1].";".$sumaini.";".$sumatotal."\r\n");
@@ -651,7 +660,7 @@
 									fputs($Descriptor2,"D\t".$rowver[1]."\t".$sumaini."\t".$sumatotal."\r\n");
 									fputs($Descriptor3,"D\t".$rowver[1]."\t".$sumaini."\t".$sumatotal."\r\n");
 									fputs($Descriptor4,"D\t".$rowver[1]."\t".$rowver[6]."\t".$sumaini."\t".$sumatotal."\r\n");
-									fputs($Descriptor5,"D\t".$rowver[1]."\t".$rowSGR[0]."\t".$num_tercero."\t"."0"."\t".$tip_situacion."\t".$sumaini."\t".$sumatotal."\r\n");
+									fputs($Descriptor5,"D\t".$rowver[1]."\t".$rowSGR[0]."\t".$num_tercero."\t".$politica_pub."\t".$tip_situacion."\t".$sumaini."\t".$sumatotal."\r\n");
 									if($_POST['tipoentidad'] == 'RG' ){
 										echo "
 										<tr class=$iter>
@@ -664,7 +673,7 @@
 											<td>$rowver[2]</td>
 											<td style='text-align:center;'>$rowSGR[0]</td>
 											<td style='text-align:center;'>$num_tercero</td>
-											<td style='text-align:center;'>0</td>
+											<td style='text-align:center;'>$politica_pub</td>
 											<td style='text-align:center;'>$rowver[6]</td>
 											<td style='text-align:right;'>$".number_format($sumaini,0,',','.')."</td>
 											<td style='text-align:right;'>$".number_format($sumatotal,0,',','.')."</td>
@@ -710,6 +719,7 @@
 							fclose($Descriptor2);
 							fclose($Descriptor3);
 							fclose($Descriptor4);
+							fclose($Descriptor5);
 							echo "<script>document.getElementById('progreso').style.display='none';</script>";
 							
 						}break;
@@ -725,8 +735,10 @@
 							$Descriptor3 = fopen($namearch3, "w+");
 							$namearch4 = "archivos/".$informes[$_POST['reporte']]."_AESGPRI.txt";
 							$Descriptor4 = fopen($namearch4, "w+");
-							if($_POST['tipoentidad'] == 'RS' ){
+							$namearch5 = "archivos/".$informes[$_POST['reporte']]."c.txt";
+							$Descriptor5 = fopen($namearch5, "w+");
 
+							if($_POST['tipoentidad'] == 'RS' ){
 
 								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";B_EJECUCION_DE_INGRESOS_AESGPRI\r\n");
 								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;AESGPRIET;TOTAL RECAUDO\r\n");
@@ -735,35 +747,34 @@
 
 							}elseif($_POST['tipoentidad'] == 'RG' ){
 
+								echo"<table class='inicio' align='center'>
+										<tr>
+											<td colspan='9' class='titulos'><p class='neon_titulos'>.: A. EJECUCI&Oacute;N DE INGRESOS:</p></td>
+										</tr>
+										<tr>
+											<td></td>
+											<td style='width:20%;' id='totalcuentas' colspan='2'>Resultados Encontrados:</td>
+											<td colspan='3'>
+												<div id='progreso' class='ProgressBar' style='display:none; float:left'>
+													<div class='ProgressBarText'><span id='getprogress'></span>&nbsp;% </div>
+													<div id='getProgressBarFill'></div>
+												</div>
+											</td>
+										</tr>
+										<tr style='text-align:center;'>
+											<td class='titulos2' style='width:2px;'><img src='imagenes/plus.gif'></td>
+											<td class='titulos2' colspan='2'  style='font-size:14px;'>&Aacute;RBOL DE CONCEPTOS</td>
+											<td class='titulos2' style='width:12%;font-size:14px;'>TIPO RECURSO</td>
+											<td class='titulos2' style='width:12%;font-size:14px;'>BPIM</td>
+											<td class='titulos2' style='width:12%;font-size:14px;'>TERCEROS</td>
+											<td class='titulos2' style='width:14%;font-size:14px;'>POLITICA PUBLICA</td>
+											<td class='titulos2' style='width:15%;font-size:14px;'>SITUACION DE FONDOS</td>
+											<td class='titulos2' style='width:15%;font-size:14px;'>RECAUDO</td>
+										</tr>";
 
 							}else{
 
-
-								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";B_EJECUCION_DE_INGRESOS\r\n");
-								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;CPC;DETALLE SECTORIAL;FUENTES DE FINANCIACION;TIPO DE NORMA QUE DEFINE LA DESTINACION;NUMERO Y FECHA DE LA NORMA;TERCEROS (CODIGO CHIP);POLITICA PUBLICA;RECAUDO DE VIGENCIA ACTUAL SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ACTUAL CON SITUACIÓN DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR CON SITUACION DE FONDOS;TOTAL RECAUDO\r\n");
-								$mod01 = "<td colspan='18' class='titulos'><p class='neon_titulos'>.: B. EJECUCI&Oacute;N DE INGRESOS:</p></td>";
-								$mod02 = "<td class='titulos2'>CPC</td>
-									<td class='titulos2'>DETALLE SECTORIAL</td>
-									<td class='titulos2'>APLICA DESTINACI&Oacute;N ESPECIFICA</td>
-									<td class='titulos2'>TIPO DE NORMA QUE DEFINE LA DESTINACI&Oacute;N</td>
-									<td class='titulos2'>NUMERO DE LA NORMA</td>
-									<td class='titulos2'>FECHA DE LA NORMA</td>
-									<td class='titulos2'>VALOR DESTINACI&Oacute;N ESPECIFICA</td>
-									<td class='titulos2'>FUENTES DE FINANCIACION</td>
-									<td class='titulos2'>TERCEROS (C&Oacute;DIGO CHIP)</td>
-									<td class='titulos2'>POLITICA PUBLICA</td>
-									<td class='titulos2'>RECAUDO DE VIGENCIA ACTUAL SIN SITUACI&Oacute;N DE FONDOS</td>
-									<td class='titulos2'>RECAUDO DE VIGENCIA ACTUAL CON SITUACI&Oacute;N DE FONDOS</td>
-									<td class='titulos2'>RECAUDO DE VIGENCIA ANTERIOR SIN SITUACI&Oacute;N DE FONDOS</td>
-									<td class='titulos2'>RECAUDO DE VIGENCIA ANTERIOR CON SITUACI&Oacute;N DE FONDOS</td>";
-
-							}
-							fputs($Descriptor2, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu."\tB_EJECUCION_DE_INGRESOS\r\n");
-							fputs($Descriptor3, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu."\tB_EJECUCION_DE_INGRESOS\r\n");
-							fputs($Descriptor4, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu."\tB_EJECUCION_DE_INGRESOS_AESGPRI\r\n");
-							fputs($Descriptor5, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tEJECUCION_DE_INGRESOS"."\t".$fecha_actual."\r\n");
-
-							echo "
+								echo "
 								<table class='inicio' align='center'>
 									<tr>
 										$mod01
@@ -790,6 +801,34 @@
 										$mod02
 										<td class='titulos2'>TOTAL RECAUDO</td>
 									</tr>";
+
+								fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";B_EJECUCION_DE_INGRESOS\r\n");
+								fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;CPC;DETALLE SECTORIAL;FUENTES DE FINANCIACION;TIPO DE NORMA QUE DEFINE LA DESTINACION;NUMERO Y FECHA DE LA NORMA;TERCEROS (CODIGO CHIP);POLITICA PUBLICA;RECAUDO DE VIGENCIA ACTUAL SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ACTUAL CON SITUACIÓN DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR CON SITUACION DE FONDOS;TOTAL RECAUDO\r\n");
+								$mod01 = "<td colspan='18' class='titulos'><p class='neon_titulos'>.: B. EJECUCI&Oacute;N DE INGRESOS:</p></td>";
+								$mod02 = "<td class='titulos2'>CPC</td>
+									<td class='titulos2'>DETALLE SECTORIAL</td>
+									<td class='titulos2'>APLICA DESTINACI&Oacute;N ESPECIFICA</td>
+									<td class='titulos2'>TIPO DE NORMA QUE DEFINE LA DESTINACI&Oacute;N</td>
+									<td class='titulos2'>NUMERO DE LA NORMA</td>
+									<td class='titulos2'>FECHA DE LA NORMA</td>
+									<td class='titulos2'>VALOR DESTINACI&Oacute;N ESPECIFICA</td>
+									<td class='titulos2'>FUENTES DE FINANCIACION</td>
+									<td class='titulos2'>TERCEROS (C&Oacute;DIGO CHIP)</td>
+									<td class='titulos2'>POLITICA PUBLICA</td>
+									<td class='titulos2'>RECAUDO DE VIGENCIA ACTUAL SIN SITUACI&Oacute;N DE FONDOS</td>
+									<td class='titulos2'>RECAUDO DE VIGENCIA ACTUAL CON SITUACI&Oacute;N DE FONDOS</td>
+									<td class='titulos2'>RECAUDO DE VIGENCIA ANTERIOR SIN SITUACI&Oacute;N DE FONDOS</td>
+									<td class='titulos2'>RECAUDO DE VIGENCIA ANTERIOR CON SITUACI&Oacute;N DE FONDOS</td>";
+
+							}
+
+							$fecha_actual = date("d-m-Y");
+							fputs($Descriptor2, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu."\tB_EJECUCION_DE_INGRESOS\r\n");
+							fputs($Descriptor3, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu."\tB_EJECUCION_DE_INGRESOS\r\n");
+							fputs($Descriptor4, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu."\tB_EJECUCION_DE_INGRESOS_AESGPRI\r\n");
+							fputs($Descriptor5, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tEJECUCION_DE_INGRESOS"."\t".$fecha_actual."\r\n");
+
+							
 							$mes2 = substr($_POST['periodo'], 3, 2);
 							$_POST['fecha'] = "01/01/$vigusu";
 							$_POST['fecha2'] = intval(date("t", $mes2))."/$mes2/$vigusu";
@@ -801,8 +840,14 @@
 							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null){
 								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
 								mysqli_query($linkbd,$sqlr);
-								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), cpc varchar(100), aplicadestinacion varchar(2),tiponorma int(11), numeronorma varchar(50), fechanorma date, valordestinacionesp double, fuente varchar(20), tercerochip varchar(10), politicapublica varchar(10), recaudoactualscf double, recaudoactualccf double, recaudoanteriorscf double, recaudoanteriorccf double, totalrecaudo double, tipotabla varchar(100), fuente2 varchar(20), codsectorial int(11), aesgpriet varchar(15)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
-								mysqli_query($linkbd,$sqlr);
+								if($_POST['tipoentidad'] == 'RG'){
+									$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), tipoRecurso varchar(100), bpim varchar(100), terceros varchar(100), politicaPublica varchar(100), situacionFondos varchar(100), recaudo double) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
+									mysqli_query($linkbd,$sqlr);
+								}
+								else{
+									$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), cpc varchar(100), aplicadestinacion varchar(2),tiponorma int(11), numeronorma varchar(50), fechanorma date, valordestinacionesp double, fuente varchar(20), tercerochip varchar(10), politicapublica varchar(10), recaudoactualscf double, recaudoactualccf double, recaudoanteriorscf double, recaudoanteriorccf double, totalrecaudo double, tipotabla varchar(100), fuente2 varchar(20), codsectorial int(11), aesgpriet varchar(15)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
+									mysqli_query($linkbd,$sqlr);
+								}
 							}
 							if($_POST['tipoentidad'] == 'RG'){
 								$sqlredglobal ="SELECT codigo, base, nombre, tipo, usuario FROM redglobal WHERE tipo = 'IN' AND cuipo ='S'   ORDER BY id ASC";
@@ -820,885 +865,965 @@
 								$rescta = mysqli_query($linkmulti,$sqlcta);
 								$totalcli=mysqli_num_rows($rescta);
 								while ($rowcta = mysqli_fetch_row($rescta)){
-									$numid++;
-									$c++;
-									$sqlnormas = "SELECT aplicade,tiponorma,numeronorma,fechanorma FROM ccpecuentastiponormas WHERE cuenta = '$rowcta[0]' AND estado='W'";
-									$resnormas = mysqli_query($linkmulti,$sqlnormas);
-									$rownormas = mysqli_fetch_row($resnormas);
-									$sqlsector = "SELECT detalle_sectorial FROM ccpecuentastiponormas_cab WHERE cuenta = '$rowcta[0]'";
-									$ressector = mysqli_query($linkbd,$sqlsector);
-									$rowsector = mysqli_fetch_row($ressector);
-									if($rowsector[0] == ''){
-										$nomsector = 0;
-									}else{
-										$nomsector = $rowsector[0];
-									}
-									//RECIBOS DE CAJA
-									{
-										$cx = 0;
-										$sqlreccaja="
-										SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo, prc.seccion_presupuestal
-										FROM pptorecibocajappto AS prc
-										INNER JOIN tesoreciboscaja AS trc
-										ON trc.id_recibos = prc.idrecibo AND prc.cuenta = '$rowcta[0]'
-										WHERE prc.vigencia = '$vigusu' AND NOT(trc.estado = 'N' OR trc.estado = 'R') AND NOT(prc.tipo = 'R') AND trc.fecha BETWEEN '$fechai' AND '$fechaf'";//1
-										$resreccaja = mysqli_query($linkmulti, $sqlreccaja);
-										$totalcx = mysqli_num_rows($resreccaja);
-										while ($rowreccaja = mysqli_fetch_row($resreccaja)){
-											$cx++;
-											if($rowreccaja[4] != ''){
-												$sec_presupuestal[] = $rowreccaja[4];
-											}else{
-												$sec_presupuestal[] = "-";
-											}
+									if($_POST['tipoentidad'] == 'RG'){
+										$idtemporalSGR = 1;
+										$sqlrIniSGR = "SELECT medio_pago, valor, fuente FROM ccpetinicialing WHERE cuenta = '$rowcta[0]'";
+										$resrIniSGR = mysqli_query($linkmulti,$sqlrIniSGR);
+										while($rowrIniSGR = mysqli_fetch_row($resrIniSGR)){
+											$sqlrParamTipoRecursoSGR = "SELECT cuentasgr FROM rubros_cuentasingejecusgr WHERE rubro LIKE '$rowcta[0]%' AND tipo = 'INICIAL' AND fuente = '$rowrIniSGR[2]' AND opcion = '2'";
+											$resrParamTipoRecursoSGR = mysqli_query($linkmulti, $sqlrParamTipoRecursoSGR);
+											$rowrParamTipoRecursoSGR = mysqli_fetch_row($resrParamTipoRecursoSGR);
 											
-											$detsectorial[] = $nomsector;
-											$numerocuenta[] = $rowcta[0];
-											$nombrecuenta[] = $rowcta[1];
-											$auxcpc = trim($rowreccaja[2]);
-											if($auxcpc != ''){$varcpc[] = $auxcpc;}
-											else {$varcpc[] = 'NO APLICA';}
-											$varnorma1[] = $rownormas[0];
-											$varnorma2[] = $rownormas[1];
-											$varnorma3[] = $rownormas[2];
-											$varnorma4[] = $rownormas[3];
-											if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowreccaja[0]);}
-											else {$valdestiesp[] = 0;}
-											if($rowreccaja[1] != ''){
-												$varfuentes2[] = $rowreccaja[1];
-												$auxfuente = $rowreccaja[1];
-												if($auxfuente != ''){$varfuentes[] = $auxfuente;}
-												else {$varfuentes[] = 'NO APLICA';}
-											}
-											else{
-												$varfuentes[] = 'NO APLICA';
-												$varfuentes2[] = 'NO APLICA';
-											}
-											$vartercerochip[] = 1;
-											$varpolpublicas[] = '';
-											$valrecactualscf[] = 0;
-											$valrecactualccf[] = round($rowreccaja[0]);
-											$valrecanteriorscf[] = 0;
-											$valrecanteriorccf[] = 0;
-											$valtotalcuenta[] = round($rowreccaja[0]);
-											$tablasinfo[] = "Recibo de Caja No: $rowreccaja[3]";
-											$porcentaje2 = $cx * 100 / $totalcx;
-											echo"
-											<script>
-												progres2 = '".round($porcentaje2)."';
-												callprogress2(progres2);
-												document.getElementById('titulosubproceso').innerHTML = 'Recibos de caja No: $rowreccaja[3] ($rowcta[0])';
-											</script>";
-											flush();
-											ob_flush();
-											usleep(1);
-										}
-										echo "
-										<script>
-											document.getElementById('progreso2').style.display='none';
-											document.getElementById('titulosubproceso').innerHTML='';
-										</script>";
-									}
-									//SIN RECIBOS DE CAJA
-									{
-										$cx = 0;
-										$sqlsinreccaja="
-										SELECT psrc.valor, psrc.fuente, psrc.productoservicio, psrc.idrecibo, psrc.medio_pago, psrc.seccion_presupuestal
-										FROM pptosinrecibocajappto AS psrc
-										INNER JOIN tesosinreciboscaja AS tsrc
-										ON tsrc.id_recibos = psrc.idrecibo AND psrc.cuenta = '$rowcta[0]'
-										WHERE psrc.vigencia = '$vigusu' AND NOT(tsrc.estado = 'N' OR tsrc.estado = 'R') AND tsrc.fecha BETWEEN '$fechai' AND '$fechaf'";//2
-										$ressinreccaja = mysqli_query($linkmulti, $sqlsinreccaja);
-										$totalcx = mysqli_num_rows($ressinreccaja);
-										while ($rowsinreccaja = mysqli_fetch_row($ressinreccaja)){
-											if($rowsinreccaja[5] != ''){
-												$sec_presupuestal[] = $rowsinreccaja[5];
-											}else{
-												$sec_presupuestal[] = "-";
-											}
-											$detsectorial[] = $nomsector;
-											$numerocuenta[] = $rowcta[0];
-											$nombrecuenta[] = $rowcta[1];
-											$auxcpc = trim($rowsinreccaja[2]);
-											if($auxcpc != ''){$varcpc[] = $auxcpc;}
-											else {$varcpc[] = 'NO APLICA';}
-											$varnorma1[] = $rownormas[0];
-											$varnorma2[] = $rownormas[1];
-											$varnorma3[] = $rownormas[2];
-											$varnorma4[] = $rownormas[3];
-											if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowsinreccaja[0]);}
-											else {$valdestiesp[] = 0;}
-											if($rowsinreccaja[1] != ''){
-												$varfuentes2[] = $rowsinreccaja[1];
-												$auxfuente = $rowsinreccaja[1];
-												if($auxfuente != ''){$varfuentes[] = $auxfuente;}
-												else {$varfuentes[] = 'NO APLICA';}
-											}
-											else{
-												$varfuentes[] = 'NO APLICA';
-												$varfuentes2[] = 'NO APLICA';
-											}
-											$vartercerochip[] = 1;
-											$varpolpublicas[] = '';
-											if($rowsinreccaja[4] == "SSF"){
-												$valrecactualscf[] = round($rowsinreccaja[0]);
-												$valrecactualccf[] = 0;
-											}
-											else{
-												$valrecactualscf[] = 0;
-												$valrecactualccf[] = round($rowsinreccaja[0]);
-											}
-											$valrecanteriorscf[] = 0;
-											$valrecanteriorccf[] = 0;
-											$valtotalcuenta[] = round($rowsinreccaja[0]);
-											$tablasinfo[] = "Sin Recibo de Caja No: $rowsinreccaja[3]";
-											$porcentaje2 = $cx * 100 / $totalcx;
-											echo"
-											<script>
-												progres2 = '".round($porcentaje2)."';
-												callprogress2(progres2);
-												document.getElementById('titulosubproceso').innerHTML = 'Sin Recibo de Caja No: $rowsinreccaja[3] ($rowcta[0])';
-											</script>";
-											flush();
-											ob_flush();
-											usleep(1);
-										}
-										echo "
-										<script>
-											document.getElementById('progreso2').style.display='none';
-											document.getElementById('titulosubproceso').innerHTML='';
-										</script>";
-									}
-									//INGRESOS SSF
-									/*{
-										$cx = 0;
-										$sqlingssf="
-										SELECT pissf.valor, pissf.idrecibo
-										FROM pptoingssf AS pissf
-										INNER JOIN tesossfingreso_cab AS tissf
-										ON pissf.idrecibo = tissf.id_recaudo AND pissf.cuenta = '$rowcta[0]'
-										WHERE pissf.vigencia = '$vigusu' AND NOT(tissf.estado = 'N' OR tissf.estado = 'R') AND tissf.vigencia = '$vigusu' AND tissf.fecha BETWEEN '$fechai' AND '$fechaf'";//3
-										$resingssf = mysqli_query($linkmulti, $sqlingssf);
-										$totalcx = mysqli_num_rows($resingssf);
-										while ($rowingssf = mysqli_fetch_row($resingssf)){
-											if($rowingssf[5] != ''){
-												$sec_presupuestal[] = $rowingssf[5];
-											}else{
-												$sec_presupuestal[] = "-";
-											}
-											$detsectorial[] = $nomsector;
-											$numerocuenta[] = $rowcta[0];
-											$nombrecuenta[] = $rowcta[1];
-											$varcpc[] = 'NO APLICA';
-											$varnorma1[] = $rownormas[0];
-											$varnorma2[] = $rownormas[1];
-											$varnorma3[] = $rownormas[2];
-											$varnorma4[] = $rownormas[3];
-											if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowingssf[0]);}
-											else {$valdestiesp[] = 0;}
-											$varfuentes[] = 'NO APLICA';
-											$varfuentes2[] = 'NO APLICA';
-											$vartercerochip[] = 1;
-											$varpolpublicas[] = '';
-											$valrecactualscf[] = 0;
-											$valrecactualccf[] = round($rowingssf[0]);
-											$valrecanteriorscf[] = 0;
-											$valrecanteriorccf[] = 0;
-											$valtotalcuenta[] = round($rowingssf[0]);
-											$tablasinfo[] = "Ingreso SSF No: $rowingssf[1]";
-											$porcentaje2 = $cx * 100 / $totalcx;
-											echo"
-											<script>
-												progres2 = '".round($porcentaje2)."';
-												callprogress2(progres2);
-												document.getElementById('titulosubproceso').innerHTML = 'Ingreso SSF No: $rowingssf[1] ($rowcta[0])';
-											</script>";
-											flush();
-											ob_flush();
-											usleep(1);
-										}
-										echo "
-										<script>
-											document.getElementById('progreso2').style.display='none';
-											document.getElementById('titulosubproceso').innerHTML='';
-										</script>";
-									}*/
-									//NOTAS BANCARIAS
-									{
-										$cx = 0;
-										$sqlnotasban="
-										SELECT pnb.valor, pnb.idrecibo, pnb.fuente, pnb.seccion_presupuestal
-										FROM pptonotasbanppto AS pnb
-										INNER JOIN tesonotasbancarias_cab AS tnp
-										ON tnp.id_comp = pnb.idrecibo AND pnb.cuenta = '$rowcta[0]'
-										WHERE pnb.vigencia = '$vigusu' AND NOT(tnp.estado = 'R' OR tnp.estado = 'N') AND tnp.vigencia = '$vigusu' AND tnp.fecha BETWEEN '$fechai' AND '$fechaf'";//4
-										$resnotasban = mysqli_query($linkmulti, $sqlnotasban);
-										$totalcx = mysqli_num_rows($resnotasban);
-										while ($rownotasban = mysqli_fetch_row($resnotasban)){
-											if($rownotasban[3] != ''){
-												$sec_presupuestal[] = $rownotasban[3];
-											}else{
-												$sec_presupuestal[] = "-";
-											}
-											$detsectorial[] = $nomsector;
-											$numerocuenta[] = $rowcta[0];
-											$nombrecuenta[] = $rowcta[1];
-											$varcpc[] = 'NO APLICA';
-											$varnorma1[] = $rownormas[0];
-											$varnorma2[] = $rownormas[1];
-											$varnorma3[] = $rownormas[2];
-											$varnorma4[] = $rownormas[3];
-											if($rownormas[0] == 'SI'){$valdestiesp[] = round($rownotasban[0]);}
-											else {$valdestiesp[] = 0;}
-											if(trim($rownotasban[2]) == ''){
-												$varfuentes[] = 'NO APLICA';
-												$varfuentes2[] = 'NO APLICA';
-											}
-											else{
-												$varfuentes[] = $rownotasban[2];
-												$varfuentes2[] = $rownotasban[2];
-											}
-											
-											$vartercerochip[] = 1;
-											$varpolpublicas[] = '';
-											$valrecactualscf[] = 0;
-											$valrecactualccf[] = round($rownotasban[0]);
-											$valrecanteriorscf[] = 0;
-											$valrecanteriorccf[] = 0;
-											$valtotalcuenta[] = round($rownotasban[0]);
-											$tablasinfo[] = "Nota Bancaria No: $rownotasban[1]";
-											$porcentaje2 = $cx * 100 / $totalcx;
-											echo"
-											<script>
-												progres2 = '".round($porcentaje2)."';
-												callprogress2(progres2);
-												document.getElementById('titulosubproceso').innerHTML = 'Nota Bancaria No: $rownotasban[1] ($rowcta[0])';
-											</script>";
-											flush();
-											ob_flush();
-											usleep(1);
-										}
-										echo "
-										<script>
-											document.getElementById('progreso2').style.display='none';
-											document.getElementById('titulosubproceso').innerHTML='';
-										</script>";
-									}
-									//RECAUDO TRANSFERENCIA
-									{
-										$cx = 0;
-										$sqlrecatrans="
-										SELECT pitp.valor, pitp.fuente, pitp.productoservicio, pitp.idrecibo, titp.mediopago, titp.tercero, pitp.seccion_presupuestal
-										FROM pptoingtranppto AS pitp
-										INNER JOIN tesorecaudotransferencia AS titp
-										ON pitp.idrecibo = titp.id_recaudo AND pitp.cuenta = '$rowcta[0]'
-										WHERE pitp.vigencia = '$vigusu' AND NOT(titp.estado = 'N' OR titp.estado = 'R') AND titp.fecha BETWEEN '$fechai' AND '$fechaf' ";//5
-										$resrecatrans = mysqli_query($linkmulti, $sqlrecatrans);
-										$totalcx = mysqli_num_rows($resrecatrans);
-										while ($rowrecatrans = mysqli_fetch_row($resrecatrans)){
-											if($rowrecatrans[6] != ''){
-												$sec_presupuestal[] = $rowrecatrans[6];
-											}else{
-												$sec_presupuestal[] = "-";
-											}
-											$detsectorial[] = $nomsector;
-											$numerocuenta[] = $rowcta[0];
-											$nombrecuenta[] = $rowcta[1];
-											$auxcpc = trim($rowrecatrans[2]);
-											if($auxcpc != ''){$varcpc[] = $auxcpc;}
-											else {$varcpc[] = 'NO APLICA';}
-											$varnorma1[] = $rownormas[0];
-											$varnorma2[] = $rownormas[1];
-											$varnorma3[] = $rownormas[2];
-											$varnorma4[] = $rownormas[3];
-											if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowrecatrans[0]);}
-											else {$valdestiesp[] = 0;}
-											if($rowrecatrans[1] != ''){
-												$varfuentes2[] = $rowrecatrans[1];
-												$auxfuente = $rowrecatrans[1];
-												if($auxfuente != ''){$varfuentes[] = $auxfuente;}
-												else {$varfuentes[] = 'NO APLICA';}
-											}
-											else{
-												$varfuentes[] = 'NO APLICA';
-												$varfuentes2[] = 'NO APLICA';
-											}
-											$vartercerochip[] = busca_tercero_chip($rowrecatrans[5]);
-											$varpolpublicas[] = '';
-											if($rowrecatrans[4] == '1'){
-												$valrecactualscf[] = 0;
-												$valrecactualccf[] = round($rowrecatrans[0]);
-											}
-											else{
-												$valrecactualscf[] = round($rowrecatrans[0]);
-												$valrecactualccf[] = 0;
-											}
-											
-											$valrecanteriorscf[] = 0;
-											$valrecanteriorccf[] = 0;
-											$valtotalcuenta[] = round($rowrecatrans[0]);
-											$tablasinfo[] = "Recaudo Transferencia No: $rowrecatrans[3]";
-											$porcentaje2 = $cx * 100 / $totalcx;
-											echo"
-											<script>
-												progres2 = '".round($porcentaje2)."';
-												callprogress2(progres2);
-												document.getElementById('titulosubproceso').innerHTML = 'Recaudo Transferencia No: $rowrecatrans[3] ($rowcta[0])';
-											</script>";
-											flush();
-											ob_flush();
-											usleep(1);
-										}
-										echo "
-										<script>
-											document.getElementById('progreso2').style.display='none';
-											document.getElementById('titulosubproceso').innerHTML='';
-										</script>";
-									}
-									//RETENCIONES DE PAGO EGRESOS
-									{
-										$cx = 0;
-										$sqlretencionE="
-										SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo, prc.seccion_presupuestal
-										FROM pptoretencionpago AS prc
-										INNER JOIN tesoegresos AS trc 
-										ON trc.id_egreso = prc.idrecibo AND prc.cuenta = '$rowcta[0]'
-										WHERE prc.vigencia = '$vigusu' AND NOT(trc.estado='N') AND trc.fecha BETWEEN '$fechai' AND '$fechaf' AND trc.tipo_mov = '201' AND prc.tipo = 'egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso = trc.id_egreso AND tra.tipo_mov = '401') ";//7
-										$resretencionE = mysqli_query($linkmulti, $sqlretencionE);
-										$totalcx = mysqli_num_rows($resretencionE);
-										while ($rowretencionE = mysqli_fetch_row($resretencionE)){
-											if($rowretencionE[4] != ''){
-												$sec_presupuestal[] = $rowretencionE[4];
-											}else{
-												$sec_presupuestal[] = "-";
-											}
-											$detsectorial[] = $nomsector;
-											$numerocuenta[] = $rowcta[0];
-											$nombrecuenta[] = $rowcta[1];
-											$auxcpc = trim($rowretencionE[2]);
-											if($auxcpc!=''){$varcpc[] = $auxcpc;}
-											else {$varcpc[]='NO APLICA';}
-											$varnorma1[] = $rownormas[0];
-											$varnorma2[] = $rownormas[1];
-											$varnorma3[] = $rownormas[2];
-											$varnorma4[] = $rownormas[3];
-											if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowretencionE[0]);}
-											else {$valdestiesp[] = 0;}
-											if($rowretencionE[1] != ''){
-												$varfuentes2[] = $rowretencionE[1];
-												$auxfuente = $rowretencionE[1];
-												if($auxfuente!=''){$varfuentes[] = $auxfuente;}
-												else {$varfuentes[] = 'NO APLICA';}
-											}
-											else{
-												$varfuentes[] = 'NO APLICA';
-												$varfuentes2[] = 'NO APLICA';
-											}
-											$vartercerochip[] = 1;
-											$varpolpublicas[] = '';
-											$valrecactualscf[] = 0;
-											$valrecactualccf[] = round($rowretencionE[0]);
-											$valrecanteriorscf[] = 0;
-											$valrecanteriorccf[]= 0;
-											$valtotalcuenta[] = round($rowretencionE[0]);
-											$tablasinfo[] = "Retencion de Pago Egreso No: $rowretencionE[3]";
-											$porcentaje2 = $cx * 100 / $totalcx;
-											echo"
-											<script>
-												progres2 = '".round($porcentaje2)."';
-												callprogress2(progres2);
-												document.getElementById('titulosubproceso').innerHTML = 'Retencion de Pago Egreso No: $rowretencionE[3] ($rowcta[0])';
-											</script>";
-											flush();
-											ob_flush();
-											usleep(1);
-										}
-										echo "
-										<script>
-											document.getElementById('progreso2').style.display='none';
-											document.getElementById('titulosubproceso').innerHTML='';
-										</script>";
-									}
-									//RETENCIONES DE PAGO ORDEN DE PAGO
-									{
-										$cx = 0; 
-										$sqlretencionO="
-										SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo, trc.medio_pago, prc.seccion_presupuestal
-										FROM pptoretencionpago AS prc
-										INNER JOIN tesoordenpago AS trc 
-										ON trc.id_orden = prc.idrecibo AND prc.cuenta = '$rowcta[0]'
-										WHERE prc.vigencia = '$vigusu' AND NOT(trc.estado='N') AND trc.fecha BETWEEN '$fechai' AND '$fechaf' AND trc.tipo_mov = '201' AND prc.tipo = 'orden' AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden = trc.id_orden  AND tca.tipo_mov = '401') ";//8
-										$resretencionO = mysqli_query($linkmulti, $sqlretencionO);
-										$totalcx = mysqli_num_rows($resretencionO);
-										while ($rowretencionO = mysqli_fetch_row($resretencionO)){
-											if($rowretencionO[5] != ''){
-												$sec_presupuestal[] = $rowretencionO[5];
-											}else{
-												$sec_presupuestal[] = "-";
-											}
-											$detsectorial[] = $nomsector;
-											$numerocuenta[] = $rowcta[0];
-											$nombrecuenta[] = $rowcta[1];
-											$auxcpc = trim($rowretencionO[2]);
-											if($auxcpc!=''){$varcpc[] = $auxcpc;}
-											else {$varcpc[]='NO APLICA';}
-											$varnorma1[] = $rownormas[0];
-											$varnorma2[] = $rownormas[1];
-											$varnorma3[] = $rownormas[2];
-											$varnorma4[] = $rownormas[3];
-											if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowretencionO[0]);}
-											else {$valdestiesp[] = 0;}
-											if($rowretencionO[1] != ''){
-												$varfuentes2[] = $rowretencionO[1];
-												$auxfuente = $rowretencionO[1];
-												if($auxfuente != ''){$varfuentes[] = $auxfuente;}
-												else {$varfuentes[] = 'NO APLICA';}
-											}
-											else{
-												$varfuentes[] = 'NO APLICA';
-												$varfuentes2[] = 'NO APLICA';
-											}
-											$vartercerochip[] = 1;
-											$varpolpublicas[] = '';
-											if($rowretencionO[4] == '2'){
-												$valrecactualscf[] = round($rowretencionO[0]);
-												$valrecactualccf[] = 0;
-											}
-											else{
-												$valrecactualscf[] = 0;
-												$valrecactualccf[] = round($rowretencionO[0]);
-											}
-											$valrecanteriorscf[] = 0;
-											$valrecanteriorccf[] = 0;
-											$valtotalcuenta[] = round($rowretencionO[0]);
-											$tablasinfo[] = "Retencion de Orden de Pago  No: $rowretencionO[3]";
-											$porcentaje2 = $cx * 100 / $totalcx;
-											echo"
-											<script>
-												progres2 = '".round($porcentaje2)."';
-												callprogress2(progres2);
-												document.getElementById('titulosubproceso').innerHTML = 'Retencion de Orden de Pago  No: $rowretencionO[3] ($rowcta[0])';
-											</script>";
-											flush();
-											ob_flush();
-											usleep(1);
-										}
-										echo "
-										<script>
-											document.getElementById('progreso2').style.display='none';
-											document.getElementById('titulosubproceso').innerHTML='';
-										</script>";
-									}
-									//SUPERAVIT PPTO
-									{
-										$cx = 0;
-										$sqlsuperavit="
-										SELECT psd.valor, psd.consvigencia
-										FROM pptosuperavit AS ps
-										INNER JOIN pptosuperavit_detalle AS psd
-										ON ps.consvigencia = psd.consvigencia AND psd.cuenta = '$rowcta[0]';
-										WHERE psd.vigencia = '$vigusu' AND NOT(ps.estado = 'N' OR psd.estado = 'R') AND ps.fecha BETWEEN '$fechai' AND '$fechaf' ";//9
-										$ressuperavit = mysqli_query($linkmulti, $sqlsuperavit);
-										$totalcx = mysqli_num_rows($ressuperavit);
-										while ($rowsuperavit = mysqli_fetch_row($ressuperavit)){
-											$sec_presupuestal[] = "-";
-											$detsectorial[] = $nomsector;
-											$numerocuenta[] = $rowcta[0];
-											$nombrecuenta[] = $rowcta[1];
-											$varcpc[] = 'NO APLICA';
-											$varnorma1[] = $rownormas[0];
-											$varnorma2[] = $rownormas[1];
-											$varnorma3[] = $rownormas[2];
-											$varnorma4[] = $rownormas[3];
-											if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowsuperavit[0]);}
-											else {$valdestiesp[] = 0;}
-											$varfuentes[] = 'NO APLICA';
-											$varfuentes2[] = 'NO APLICA';
-											$vartercerochip[] = 1;
-											$varpolpublicas[] = '';
-											$valrecactualscf[] = 0;
-											$valrecactualccf[] = round($rowsuperavit[0]);
-											$valrecanteriorscf[] = 0;
-											$valrecanteriorccf[] = 0;
-											$valtotalcuenta[] = round($rowsuperavit[0]);
-											$tablasinfo[] = "Superavit PPTO No: $rowsuperavit[1]";
-											$porcentaje2 = $cx * 100 / $totalcx;
-											echo"
-											<script>
-												progres2 = '".round($porcentaje2)."';
-												callprogress2(progres2);
-												document.getElementById('titulosubproceso').innerHTML = 'Superavit PPTO No: $rowsuperavit[1] ($rowcta[0])';
-											</script>";
-											flush();
-											ob_flush();
-											usleep(1);
-										}
-										echo "
-										<script>
-											document.getElementById('progreso2').style.display='none';
-											document.getElementById('titulosubproceso').innerHTML='';
-										</script>";
-									}
-									//RESERVAS PPTO
-									{
-										$cx = 0;
-										$sqlreservas="
-										SELECT psd.valor, psd.consvigencia
-										FROM pptoreservas ps
-										INNER JOIN pptoreservas_det psd
-										ON ps.consvigencia = psd.consvigencia AND psd.cuenta = '$rowcta[0]'
-										WHERE psd.vigencia = '$vigusu' AND NOT(ps.estado = 'N' OR psd.estado = 'R') AND ps.fecha BETWEEN '$fechai' AND '$fechaf'";//10
-										$resreservas = mysqli_query($linkmulti, $sqlreservas);
-										$totalcx = mysqli_num_rows($resreservas);
-										while ($rowreservas = mysqli_fetch_row($resreservas)){
-											$sec_presupuestal[] = "-";
-											$detsectorial[] = $nomsector;
-											$numerocuenta[] = $rowcta[0];
-											$nombrecuenta[] = $rowcta[1];
-											$varcpc[] = 'NO APLICA';
-											$varnorma1[] = $rownormas[0];
-											$varnorma2[] = $rownormas[1];
-											$varnorma3[] = $rownormas[2];
-											$varnorma4[] = $rownormas[3];
-											if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowreservas[0]);}
-											else {$valdestiesp[] = 0;}
-											$varfuentes[] = 'NO APLICA';
-											$varfuentes2[] = 'NO APLICA';
-											$vartercerochip[] = 1;
-											$varpolpublicas[] = '';
-											$valrecactualscf[] = 0;
-											$valrecactualccf[] = round($rowreservas[0]);
-											$valrecanteriorscf[] = 0;
-											$valrecanteriorccf[] = 0;
-											$valtotalcuenta[] = round($rowreservas[0]);
-											$tablasinfo[] = "Reservas PPTO No: $rowreservas[1]";
-											$porcentaje2 = $cx * 100 / $totalcx;
-											echo"
-											<script>
-												progres2 = '".round($porcentaje2)."';
-												callprogress2(progres2);
-												document.getElementById('titulosubproceso').innerHTML = 'Reservas PPTO No: $rowreservas[1] ($rowcta[0])';
-											</script>";
-											flush();
-											ob_flush();
-											usleep(1);
-										}
-										echo "
-										<script>
-											document.getElementById('progreso2').style.display='none';
-											document.getElementById('titulosubproceso').innerHTML='';
-										</script>";
-									}
-									//SIN RECIBO DE CAJA SP
-									{
-										$cx = 0;
-										$sqlsp="
-										SELECT TB2.valor, TB2.idrecibo, TB2.fuente, TB2.productoservicio, TB2.medio_pago
-										FROM tesosinreciboscajasp AS TB1
-										INNER JOIN pptosinrecibocajaspppto AS TB2
-										ON TB1.id_recibos = TB2.idrecibo AND TB1.vigencia = TB2.vigencia AND TB2.cuenta = '$rowcta[0]'
-										WHERE TB1.estado = 'S' AND TB2.vigencia = '$vigusu' AND TB1.fecha BETWEEN '$fechai' AND '$fechaf' ";//12
-										$ressp = mysqli_query($linkmulti, $sqlsp);
-										$totalcx = mysqli_num_rows($ressp);
-										while ($rowsp = mysqli_fetch_row($ressp)){
-											$sec_presupuestal[] = "-";
-											$detsectorial[] = $nomsector;
-											$numerocuenta[] = $rowcta[0];
-											$nombrecuenta[] = $rowcta[1];
-											$auxcpc = trim($rowsp[3]);
-											if($auxcpc !=''){$varcpc[] = $auxcpc;}
-											else {$varcpc[] = 'NO APLICA';}
-											$varnorma1[] = $rownormas[0];
-											$varnorma2[] = $rownormas[1];
-											$varnorma3[] = $rownormas[2];
-											$varnorma4[] = $rownormas[3];
-											if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowsp[0]);}
-											else {$valdestiesp[] = 0;}
-											if($rowsp[2] != ''){
-												$varfuentes2[] = $rowsp[2];
-												$auxfuente = $rowsp[2];
-												if($auxfuente != ''){$varfuentes[] = $auxfuente;}
-												else {$varfuentes[] = 'NO APLICA';}
-												$varfuentes[] = $auxfuente;
-											}
-											else{
-												$varfuentes[] = 'NO APLICA';
-												$varfuentes2[] = 'NO APLICA';
-											}
-											$vartercerochip[] = 1;
-											$varpolpublicas[] = '';
-											if($rowsp[4] == "SSF"){
-												$valrecactualscf[] = round($rowsp[0]);
-												$valrecactualccf[] = 0;
-											}
-											else{
-												$valrecactualscf[] = 0;
-												$valrecactualccf[] = round($rowsp[0]);
-											}
-											$valrecanteriorscf[] = 0;
-											$valrecanteriorccf[] = 0;
-											$valtotalcuenta[] = round($rowsp[0]);
-											$tablasinfo[] = "Sin Recibo de Caja SP No: $rowsp[1]";
-											$porcentaje2 = $cx * 100 / $totalcx;
-											echo"
-											<script>
-												progres2 = '".round($porcentaje2)."';
-												callprogress2(progres2);
-												document.getElementById('titulosubproceso').innerHTML = 'Sin Recibo de Caja SP No: $rowsp[1] ($rowcta[0])';
-											</script>";
-											flush();
-											ob_flush();
-											usleep(1);
-										}
-										echo "
-										<script>
-											document.getElementById('progreso2').style.display='none';
-											document.getElementById('titulosubproceso').innerHTML='';
-										</script>";
-									}
-									//RECIBOS DE CAJA SP
-									{
+											$sqlrParamBpimSGR = "SELECT cuentasgr FROM rubros_cuentasingejecusgr WHERE rubro LIKE '$rowcta[0]%' AND tipo = 'INICIAL' AND fuente = '$rowrIniSGR[2]' AND opcion = '1'";
+											$resrParamBpimSGR = mysqli_query($linkmulti, $sqlrParamBpimSGR);
+											$rowrParamBpimSGR = mysqli_fetch_row($resrParamBpimSGR);
 
-										$cx = 0;
-										$sqlrsp="
-										SELECT T1.valor, T1.id_recibos, T1.fuente
-										FROM servreciboscaja_det AS T1
-										INNER JOIN servreciboscaja AS T2
-										ON T2.id_recibos = T1.id_recibos AND T1.cuentapres = '$rowcta[0]'
-										WHERE T2.estado = 'S' AND T2.fecha BETWEEN '$fechai' AND '$fechaf'";//13
-										$resrsp = mysqli_query($linkmulti, $sqlrsp);
-										$totalcx = mysqli_num_rows($resrsp);
-										while ($rowrsp = mysqli_fetch_row($resrsp)){
-											$sec_presupuestal[] = "-";
-											$detsectorial[] = $nomsector;
-											$numerocuenta[] = $rowcta[0];
-											$nombrecuenta[] = $rowcta[1];
-											$varcpc[] = 'NO APLICA';
-											$varnorma1[] = $rownormas[0];
-											$varnorma2[] = $rownormas[1];
-											$varnorma3[] = $rownormas[2];
-											$varnorma4[] = $rownormas[3];
-											if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowrsp[0]);}
-											else {$valdestiesp[] = 0;}
-											if($rowrsp[2] != ''){
-												$varfuentes[] = $rowrsp[2];
-												$varfuentes2[] = $rowrsp[2];
+											$sqlrParamTerceroSGR = "SELECT cuentasgr FROM rubros_cuentasingejecusgr WHERE rubro LIKE '$rowcta[0]%' AND tipo = 'INICIAL' AND fuente = '$rowrIniSGR[2]' AND opcion = '3'";
+											$resrParamTerceroSGR = mysqli_query($linkmulti, $sqlrParamTerceroSGR);
+											$rowrParamTerceroSGR = mysqli_fetch_row($resrParamTerceroSGR);
+
+											$sqlrParamPoliticaSGR = "SELECT cuentasgr FROM rubros_cuentasingejecusgr WHERE rubro LIKE '$rowcta[0]%' AND tipo = 'INICIAL' AND fuente = '$rowrIniSGR[2]' AND opcion = '4'";
+											$resrParamPoliticaSGR = mysqli_query($linkmulti, $sqlrParamPoliticaSGR);
+											$rowrParamPoliticaSGR = mysqli_fetch_row($resrParamPoliticaSGR);
+
+											$politcaPublica = 0;
+											if($rowrParamPoliticaSGR[0] != '' && $rowrParamPoliticaSGR[0] != null && $rowrParamPoliticaSGR[0] != 1000){
+												$politcaPublica = $rowrParamPoliticaSGR[0];
 											}
-											else{
-												$varfuentes[] = 'NO APLICA';
-												$varfuentes2[] = 'NO APLICA';
-											}
-											/* $varfuentes[] = 'NO APLICA';
-											$varfuentes2[] = 'NO APLICA'; */
-											$vartercerochip[] = 1;
-											$varpolpublicas[] = '';
-											$valrecactualscf[] = 0;
-											$valrecactualccf[] = round($rowrsp[0]);
-											$valrecanteriorscf[] = 0;
-											$valrecanteriorccf[] = 0;
-											$valtotalcuenta[] = round($rowrsp[0]);
-											$tablasinfo[] = "Recibo de Caja SP No: $rowrsp[1]";
-											$porcentaje2 = $cx * 100 / $totalcx;
-											echo"
-											<script>
-												progres2 = '".round($porcentaje2)."';
-												callprogress2(progres2);
-												document.getElementById('titulosubproceso').innerHTML = 'Recibo de Caja SP No: $rowrsp[1] ($rowcta[0])';
-											</script>";
-											flush();
-											ob_flush();
-											usleep(1);
-										}
-										echo "
-										<script>
-											document.getElementById('progreso2').style.display='none';
-											document.getElementById('titulosubproceso').innerHTML='';
-										</script>";
-									}
-									//SUPERAVIT TESO
-									{
-										$cx = 0;
-										$sqlavit = "
-										SELECT tsad.valor, tsad.fuente, tsad.id_tesosuperavit, tsad.seccion_presupuestal
-										FROM tesosuperavit AS tsa
-										INNER JOIN tesosuperavit_det AS tsad
-										ON tsa.id = tsad.id_tesosuperavit AND tsad.rubro = '$rowcta[0]'
-										WHERE tsa.estado = 'S' AND tsa.vigencia = '$vigusu' AND tsa.fecha BETWEEN '$fechai' AND '$fechaf'";//14
-										$resavit = mysqli_query($linkmulti, $sqlavit);
-										$totalcx = mysqli_num_rows($resavit);
-										while ($rowavit = mysqli_fetch_row($resavit)){
-											if($rowavit[3] != ''){
-												$sec_presupuestal[] = $rowavit[3];
+
+											$situcacionFondos = '';
+											if($rowrIniSGR[0] == 'CSF'){
+												$situcacionFondos = 'C';
 											}else{
-												$sec_presupuestal[] = "-";
+												$situcacionFondos = 'S';
 											}
-											$detsectorial[] = $nomsector;
-											$numerocuenta[] = $rowcta[0];
-											$nombrecuenta[] = $rowcta[1];
-											$varcpc[] = 'NO APLICA';
-											$varnorma1[] = $rownormas[0];
-											$varnorma2[] = $rownormas[1];
-											$varnorma3[] = $rownormas[2];
-											$varnorma4[] = $rownormas[3];
-											if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowavit[0]);}
-											else {$valdestiesp[] = 0;}
-											if($rowavit[1] != ''){
-												$varfuentes2[] = $rowavit[1];
-												$auxfuente = $rowavit[1];
-												if($auxfuente != ''){$varfuentes[] = $auxfuente;}
-												else {$varfuentes[] = 'NO APLICA';}
-											}
-											else{
-												$varfuentes[] = 'NO APLICA';
-												$varfuentes2[] = 'NO APLICA';
-											}
-											$vartercerochip[] = 1;
-											$varpolpublicas[] = '';
-											$valrecactualscf[] = 0;
-											$valrecactualccf[] = round($rowavit[0]);
-											$valrecanteriorscf[] = 0;
-											$valrecanteriorccf[] = 0;
-											$valtotalcuenta[] = round($rowavit[0]);
-											$tablasinfo[] = "Superavit TESO No: $rowavit[2]";
-											$porcentaje2 = $cx * 100 / $totalcx;
-											echo"
-											<script>
-												progres2 = '".round($porcentaje2)."';
-												callprogress2(progres2);
-												document.getElementById('titulosubproceso').innerHTML = 'Superavit TESO No: $rowavit[2] ($rowcta[0])';
-											</script>";
-											flush();
-											ob_flush();
-											usleep(1);
+
+										
+											$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, tipoRecurso, bpim, terceros, politicaPublica, situacionFondos, recaudo) VALUES ('$idtemporalSGR', '$rowcta[0]', '$rowcta[1]', '$rowrParamTipoRecursoSGR[0]', '$rowrParamBpimSGR[0]', '$rowrParamTerceroSGR[0]', '$politcaPublica', '$situcacionFondos', '$rowrIniSGR[1]')";
+											mysqli_query($linkbd,$sqltabla2);
+
+											$idtemporalSGR++;
 										}
-										echo "
-										<script>
-											document.getElementById('progreso2').style.display='none';
-											document.getElementById('titulosubproceso').innerHTML='';
-										</script>";
-									}
-									//RESERVAS TESO
-									{
-										$cx = 0;
-										$sqlReservas = "
-										SELECT tsad.valor,tsad.fuente, tsa.id
-										FROM tesoreservas AS tsa
-										INNER JOIN tesoreservas_det AS tsad
-										ON tsa.id = tsad.id_reserva AND tsad.rubro = '$rowcta[0]'
-										WHERE tsa.estado = 'S' AND tsa.vigencia = '$vigusu' AND tsa.fecha BETWEEN '$fechai' AND '$fechaf'";//15
-										$resReservas = mysqli_query($linkmulti, $sqlReservas);
-										$totalcx = mysqli_num_rows($resReservas);
-										while ($rowReservas = mysqli_fetch_row($resReservas)){
-											$sec_presupuestal[] = "-";
-											$detsectorial[] = $nomsector;
-											$numerocuenta[] = $rowcta[0];
-											$nombrecuenta[] = $rowcta[1];
-											$varcpc[] = 'NO APLICA';
-											$varnorma1[] = $rownormas[0];
-											$varnorma2[] = $rownormas[1];
-											$varnorma3[] = $rownormas[2];
-											$varnorma4[] = $rownormas[3];
-											if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowReservas[0]);}
-											else {$valdestiesp[] = 0;}
-											if($rowReservas[1] != ''){
-												$varfuentes2[] = $rowReservas[1];
-												$auxfuente = $rowReservas[1];
-												if($auxfuente != ''){$varfuentes[] = $auxfuente;}
-												else {$varfuentes[] = 'NO APLICA';}
+
+										$sqlrIniSGR = "SELECT medio_pago, valor, fuente FROM ccpet_adiciones WHERE cuenta = '$rowcta[0]' AND tipo_cuenta = 'I'";
+										$resrIniSGR = mysqli_query($linkmulti,$sqlrIniSGR);
+										while($rowrIniSGR = mysqli_fetch_row($resrIniSGR)){
+											$sqlrParamTipoRecursoSGR = "SELECT cuentasgr FROM rubros_cuentasingejecusgr WHERE rubro LIKE '$rowcta[0]%' AND tipo = 'ADICION' AND fuente = '$rowrIniSGR[2]' AND opcion = '2'";
+											$resrParamTipoRecursoSGR = mysqli_query($linkmulti, $sqlrParamTipoRecursoSGR);
+											$rowrParamTipoRecursoSGR = mysqli_fetch_row($resrParamTipoRecursoSGR);
+											
+											$sqlrParamBpimSGR = "SELECT cuentasgr FROM rubros_cuentasingejecusgr WHERE rubro LIKE '$rowcta[0]%' AND tipo = 'ADICION' AND fuente = '$rowrIniSGR[2]' AND opcion = '1'";
+											$resrParamBpimSGR = mysqli_query($linkmulti, $sqlrParamBpimSGR);
+											$rowrParamBpimSGR = mysqli_fetch_row($resrParamBpimSGR);
+
+											$sqlrParamTerceroSGR = "SELECT cuentasgr FROM rubros_cuentasingejecusgr WHERE rubro LIKE '$rowcta[0]%' AND tipo = 'ADICION' AND fuente = '$rowrIniSGR[2]' AND opcion = '3'";
+											$resrParamTerceroSGR = mysqli_query($linkmulti, $sqlrParamTerceroSGR);
+											$rowrParamTerceroSGR = mysqli_fetch_row($resrParamTerceroSGR);
+
+											$sqlrParamPoliticaSGR = "SELECT cuentasgr FROM rubros_cuentasingejecusgr WHERE rubro LIKE '$rowcta[0]%' AND tipo = 'ADICION' AND fuente = '$rowrIniSGR[2]' AND opcion = '4'";
+											$resrParamPoliticaSGR = mysqli_query($linkmulti, $sqlrParamPoliticaSGR);
+											$rowrParamPoliticaSGR = mysqli_fetch_row($resrParamPoliticaSGR);
+
+											$politcaPublica = 0;
+											if($rowrParamPoliticaSGR[0] != '' && $rowrParamPoliticaSGR[0] != null && $rowrParamPoliticaSGR[0] != 1000){
+												$politcaPublica = $rowrParamPoliticaSGR[0];
 											}
-											else{
-												$varfuentes[] = 'NO APLICA';
-												$varfuentes2[] = 'NO APLICA';
-											}
-											$vartercerochip[] = 1;
-											$varpolpublicas[] = '';
-											$valrecactualscf[] = 0;
-											$valrecactualccf[] = round($rowReservas[0]);
-											$valrecanteriorscf[] = 0;
-											$valrecanteriorccf[] = 0;
-											$valtotalcuenta[] = round($rowReservas[0]);
-											$tablasinfo[] = 'Reservas Teso. N: '.$rowReservas[2];
-											$porcentaje2 = $cx * 100 / $totalcx;
-											echo"
-											<script>
-												progres2 = '".round($porcentaje2)."';
-												callprogress2(progres2);
-												document.getElementById('titulosubproceso').innerHTML = 'Reservas Teso. N: $rowReservas[2] ($rowcta[0])';
-											</script>";
-											flush();
-											ob_flush();
-											usleep(1);
-										}
-										echo "
-										<script>
-											document.getElementById('progreso2').style.display='none';
-											document.getElementById('titulosubproceso').innerHTML='';
-										</script>";
-									}
-									//RECAUDOSP
-									{
-										$cx = 0;
-										$sqlrecaudosp = "
-										SELECT T2.valor, T2.fuente, T1.codigo_recaudo, T2.producto_servicio
-										FROM srv_recaudo_factura AS T1
-										INNER JOIN srv_recaudo_factura_ppto	AS T2
-										ON T1.codigo_recaudo = T2.codigo_recaudo AND T2.cuenta = '$rowcta[0]'
-										WHERE T1.estado = 'ACTIVO' AND T2.vigencia = '$vigusu' AND T1.fecha_recaudo BETWEEN '$fechai' AND '$fechaf'";//15
-										$resrecaudosp = mysqli_query($linkmulti, $sqlrecaudosp);
-										$totalcx = mysqli_num_rows($resrecaudosp);
-										while ($rowrecaudosp = mysqli_fetch_row($resrecaudosp)){
-											$sec_presupuestal[] = "-";
-											$detsectorial[] = $nomsector;
-											$numerocuenta[] = $rowcta[0];
-											$nombrecuenta[] = $rowcta[1];
-											if($rowrecaudosp[3] != ''){
-												$varcpc[] = $rowrecaudosp[3];
+
+											$situcacionFondos = '';
+											if($rowrIniSGR[0] == 'CSF'){
+												$situcacionFondos = 'C';
 											}else{
+												$situcacionFondos = 'S';
+											}
+
+
+											$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, tipoRecurso, bpim, terceros, politicaPublica, situacionFondos, recaudo) VALUES ('$idtemporalSGR', '$rowcta[0]', '$rowcta[1]', '$rowrParamTipoRecursoSGR[0]', '$rowrParamBpimSGR[0]', '$rowrParamTerceroSGR[0]', '$politcaPublica', '$situcacionFondos', '$rowrIniSGR[1]')";
+											mysqli_query($linkbd,$sqltabla2);
+
+											$idtemporalSGR++;
+										}
+									}
+									else{
+										$numid++;
+										$c++;
+										$sqlnormas = "SELECT aplicade,tiponorma,numeronorma,fechanorma FROM ccpecuentastiponormas WHERE cuenta = '$rowcta[0]' AND estado='W'";
+										$resnormas = mysqli_query($linkmulti,$sqlnormas);
+										$rownormas = mysqli_fetch_row($resnormas);
+										$sqlsector = "SELECT detalle_sectorial FROM ccpecuentastiponormas_cab WHERE cuenta = '$rowcta[0]'";
+										$ressector = mysqli_query($linkbd,$sqlsector);
+										$rowsector = mysqli_fetch_row($ressector);
+										if($rowsector[0] == ''){
+											$nomsector = 0;
+										}else{
+											$nomsector = $rowsector[0];
+										}
+										//RECIBOS DE CAJA
+										{
+											$cx = 0;
+											$sqlreccaja="
+											SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo, prc.seccion_presupuestal
+											FROM pptorecibocajappto AS prc
+											INNER JOIN tesoreciboscaja AS trc
+											ON trc.id_recibos = prc.idrecibo AND prc.cuenta = '$rowcta[0]'
+											WHERE prc.vigencia = '$vigusu' AND NOT(trc.estado = 'N' OR trc.estado = 'R') AND NOT(prc.tipo = 'R') AND trc.fecha BETWEEN '$fechai' AND '$fechaf'";//1
+											$resreccaja = mysqli_query($linkmulti, $sqlreccaja);
+											$totalcx = mysqli_num_rows($resreccaja);
+											while ($rowreccaja = mysqli_fetch_row($resreccaja)){
+												$cx++;
+												if($rowreccaja[4] != ''){
+													$sec_presupuestal[] = $rowreccaja[4];
+												}else{
+													$sec_presupuestal[] = "-";
+												}
+												
+												$detsectorial[] = $nomsector;
+												$numerocuenta[] = $rowcta[0];
+												$nombrecuenta[] = $rowcta[1];
+												$auxcpc = trim($rowreccaja[2]);
+												if($auxcpc != ''){$varcpc[] = $auxcpc;}
+												else {$varcpc[] = 'NO APLICA';}
+												$varnorma1[] = $rownormas[0];
+												$varnorma2[] = $rownormas[1];
+												$varnorma3[] = $rownormas[2];
+												$varnorma4[] = $rownormas[3];
+												if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowreccaja[0]);}
+												else {$valdestiesp[] = 0;}
+												if($rowreccaja[1] != ''){
+													$varfuentes2[] = $rowreccaja[1];
+													$auxfuente = $rowreccaja[1];
+													if($auxfuente != ''){$varfuentes[] = $auxfuente;}
+													else {$varfuentes[] = 'NO APLICA';}
+												}
+												else{
+													$varfuentes[] = 'NO APLICA';
+													$varfuentes2[] = 'NO APLICA';
+												}
+												$vartercerochip[] = 1;
+												$varpolpublicas[] = '';
+												$valrecactualscf[] = 0;
+												$valrecactualccf[] = round($rowreccaja[0]);
+												$valrecanteriorscf[] = 0;
+												$valrecanteriorccf[] = 0;
+												$valtotalcuenta[] = round($rowreccaja[0]);
+												$tablasinfo[] = "Recibo de Caja No: $rowreccaja[3]";
+												$porcentaje2 = $cx * 100 / $totalcx;
+												echo"
+												<script>
+													progres2 = '".round($porcentaje2)."';
+													callprogress2(progres2);
+													document.getElementById('titulosubproceso').innerHTML = 'Recibos de caja No: $rowreccaja[3] ($rowcta[0])';
+												</script>";
+												flush();
+												ob_flush();
+												usleep(1);
+											}
+											echo "
+											<script>
+												document.getElementById('progreso2').style.display='none';
+												document.getElementById('titulosubproceso').innerHTML='';
+											</script>";
+										}
+										//SIN RECIBOS DE CAJA
+										{
+											$cx = 0;
+											$sqlsinreccaja="
+											SELECT psrc.valor, psrc.fuente, psrc.productoservicio, psrc.idrecibo, psrc.medio_pago, psrc.seccion_presupuestal
+											FROM pptosinrecibocajappto AS psrc
+											INNER JOIN tesosinreciboscaja AS tsrc
+											ON tsrc.id_recibos = psrc.idrecibo AND psrc.cuenta = '$rowcta[0]'
+											WHERE psrc.vigencia = '$vigusu' AND NOT(tsrc.estado = 'N' OR tsrc.estado = 'R') AND tsrc.fecha BETWEEN '$fechai' AND '$fechaf'";//2
+											$ressinreccaja = mysqli_query($linkmulti, $sqlsinreccaja);
+											$totalcx = mysqli_num_rows($ressinreccaja);
+											while ($rowsinreccaja = mysqli_fetch_row($ressinreccaja)){
+												if($rowsinreccaja[5] != ''){
+													$sec_presupuestal[] = $rowsinreccaja[5];
+												}else{
+													$sec_presupuestal[] = "-";
+												}
+												$detsectorial[] = $nomsector;
+												$numerocuenta[] = $rowcta[0];
+												$nombrecuenta[] = $rowcta[1];
+												$auxcpc = trim($rowsinreccaja[2]);
+												if($auxcpc != ''){$varcpc[] = $auxcpc;}
+												else {$varcpc[] = 'NO APLICA';}
+												$varnorma1[] = $rownormas[0];
+												$varnorma2[] = $rownormas[1];
+												$varnorma3[] = $rownormas[2];
+												$varnorma4[] = $rownormas[3];
+												if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowsinreccaja[0]);}
+												else {$valdestiesp[] = 0;}
+												if($rowsinreccaja[1] != ''){
+													$varfuentes2[] = $rowsinreccaja[1];
+													$auxfuente = $rowsinreccaja[1];
+													if($auxfuente != ''){$varfuentes[] = $auxfuente;}
+													else {$varfuentes[] = 'NO APLICA';}
+												}
+												else{
+													$varfuentes[] = 'NO APLICA';
+													$varfuentes2[] = 'NO APLICA';
+												}
+												$vartercerochip[] = 1;
+												$varpolpublicas[] = '';
+												if($rowsinreccaja[4] == "SSF"){
+													$valrecactualscf[] = round($rowsinreccaja[0]);
+													$valrecactualccf[] = 0;
+												}
+												else{
+													$valrecactualscf[] = 0;
+													$valrecactualccf[] = round($rowsinreccaja[0]);
+												}
+												$valrecanteriorscf[] = 0;
+												$valrecanteriorccf[] = 0;
+												$valtotalcuenta[] = round($rowsinreccaja[0]);
+												$tablasinfo[] = "Sin Recibo de Caja No: $rowsinreccaja[3]";
+												$porcentaje2 = $cx * 100 / $totalcx;
+												echo"
+												<script>
+													progres2 = '".round($porcentaje2)."';
+													callprogress2(progres2);
+													document.getElementById('titulosubproceso').innerHTML = 'Sin Recibo de Caja No: $rowsinreccaja[3] ($rowcta[0])';
+												</script>";
+												flush();
+												ob_flush();
+												usleep(1);
+											}
+											echo "
+											<script>
+												document.getElementById('progreso2').style.display='none';
+												document.getElementById('titulosubproceso').innerHTML='';
+											</script>";
+										}
+										//INGRESOS SSF
+										/*{
+											$cx = 0;
+											$sqlingssf="
+											SELECT pissf.valor, pissf.idrecibo
+											FROM pptoingssf AS pissf
+											INNER JOIN tesossfingreso_cab AS tissf
+											ON pissf.idrecibo = tissf.id_recaudo AND pissf.cuenta = '$rowcta[0]'
+											WHERE pissf.vigencia = '$vigusu' AND NOT(tissf.estado = 'N' OR tissf.estado = 'R') AND tissf.vigencia = '$vigusu' AND tissf.fecha BETWEEN '$fechai' AND '$fechaf'";//3
+											$resingssf = mysqli_query($linkmulti, $sqlingssf);
+											$totalcx = mysqli_num_rows($resingssf);
+											while ($rowingssf = mysqli_fetch_row($resingssf)){
+												if($rowingssf[5] != ''){
+													$sec_presupuestal[] = $rowingssf[5];
+												}else{
+													$sec_presupuestal[] = "-";
+												}
+												$detsectorial[] = $nomsector;
+												$numerocuenta[] = $rowcta[0];
+												$nombrecuenta[] = $rowcta[1];
 												$varcpc[] = 'NO APLICA';
-											}
-											$varnorma1[] = $rownormas[0];
-											$varnorma2[] = $rownormas[1];
-											$varnorma3[] = $rownormas[2];
-											$varnorma4[] = $rownormas[3];
-											if($rownormas[0] == 'SI'){
-												$valdestiesp[] = round($rowrecaudosp[0]);
-											}else {
-												$valdestiesp[] = 0;
-											}
-											if($rowrecaudosp[1] != ''){
-												$varfuentes2[] = $rowrecaudosp[1];
-												$auxfuente = $rowrecaudosp[1];
-												if($auxfuente != ''){$varfuentes[] = $auxfuente;}
-												else {$varfuentes[] = 'NO APLICA';}
-											}
-											else{
+												$varnorma1[] = $rownormas[0];
+												$varnorma2[] = $rownormas[1];
+												$varnorma3[] = $rownormas[2];
+												$varnorma4[] = $rownormas[3];
+												if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowingssf[0]);}
+												else {$valdestiesp[] = 0;}
 												$varfuentes[] = 'NO APLICA';
 												$varfuentes2[] = 'NO APLICA';
+												$vartercerochip[] = 1;
+												$varpolpublicas[] = '';
+												$valrecactualscf[] = 0;
+												$valrecactualccf[] = round($rowingssf[0]);
+												$valrecanteriorscf[] = 0;
+												$valrecanteriorccf[] = 0;
+												$valtotalcuenta[] = round($rowingssf[0]);
+												$tablasinfo[] = "Ingreso SSF No: $rowingssf[1]";
+												$porcentaje2 = $cx * 100 / $totalcx;
+												echo"
+												<script>
+													progres2 = '".round($porcentaje2)."';
+													callprogress2(progres2);
+													document.getElementById('titulosubproceso').innerHTML = 'Ingreso SSF No: $rowingssf[1] ($rowcta[0])';
+												</script>";
+												flush();
+												ob_flush();
+												usleep(1);
 											}
-											$vartercerochip[] = 1;
-											$varpolpublicas[] = '';
-											$valrecactualscf[] = 0;
-											$valrecactualccf[] = round($rowrecaudosp[0]);
-											$valrecanteriorscf[] = 0;
-											$valrecanteriorccf[] = 0;
-											$valtotalcuenta[] = round($rowrecaudosp[0]);
-											$tablasinfo[] = 'Recaudos SP. N: '.$rowrecaudosp[2];
-											$porcentaje2 = $cx * 100 / $totalcx;
-											echo"
+											echo "
 											<script>
-												progres2 = '".round($porcentaje2)."';
-												callprogress2(progres2);
-												document.getElementById('titulosubproceso').innerHTML = 'Recaudos SP. N: $rowrecaudosp[2] ($rowcta[0])';
+												document.getElementById('progreso2').style.display='none';
+												document.getElementById('titulosubproceso').innerHTML='';
 											</script>";
-											flush();
-											ob_flush();
-											usleep(1);
+										}*/
+										//NOTAS BANCARIAS
+										{
+											$cx = 0;
+											$sqlnotasban="
+											SELECT pnb.valor, pnb.idrecibo, pnb.fuente, pnb.seccion_presupuestal
+											FROM pptonotasbanppto AS pnb
+											INNER JOIN tesonotasbancarias_cab AS tnp
+											ON tnp.id_comp = pnb.idrecibo AND pnb.cuenta = '$rowcta[0]'
+											WHERE pnb.vigencia = '$vigusu' AND NOT(tnp.estado = 'R' OR tnp.estado = 'N') AND tnp.vigencia = '$vigusu' AND tnp.fecha BETWEEN '$fechai' AND '$fechaf'";//4
+											$resnotasban = mysqli_query($linkmulti, $sqlnotasban);
+											$totalcx = mysqli_num_rows($resnotasban);
+											while ($rownotasban = mysqli_fetch_row($resnotasban)){
+												if($rownotasban[3] != ''){
+													$sec_presupuestal[] = $rownotasban[3];
+												}else{
+													$sec_presupuestal[] = "-";
+												}
+												$detsectorial[] = $nomsector;
+												$numerocuenta[] = $rowcta[0];
+												$nombrecuenta[] = $rowcta[1];
+												$varcpc[] = 'NO APLICA';
+												$varnorma1[] = $rownormas[0];
+												$varnorma2[] = $rownormas[1];
+												$varnorma3[] = $rownormas[2];
+												$varnorma4[] = $rownormas[3];
+												if($rownormas[0] == 'SI'){$valdestiesp[] = round($rownotasban[0]);}
+												else {$valdestiesp[] = 0;}
+												if(trim($rownotasban[2]) == ''){
+													$varfuentes[] = 'NO APLICA';
+													$varfuentes2[] = 'NO APLICA';
+												}
+												else{
+													$varfuentes[] = $rownotasban[2];
+													$varfuentes2[] = $rownotasban[2];
+												}
+												
+												$vartercerochip[] = 1;
+												$varpolpublicas[] = '';
+												$valrecactualscf[] = 0;
+												$valrecactualccf[] = round($rownotasban[0]);
+												$valrecanteriorscf[] = 0;
+												$valrecanteriorccf[] = 0;
+												$valtotalcuenta[] = round($rownotasban[0]);
+												$tablasinfo[] = "Nota Bancaria No: $rownotasban[1]";
+												$porcentaje2 = $cx * 100 / $totalcx;
+												echo"
+												<script>
+													progres2 = '".round($porcentaje2)."';
+													callprogress2(progres2);
+													document.getElementById('titulosubproceso').innerHTML = 'Nota Bancaria No: $rownotasban[1] ($rowcta[0])';
+												</script>";
+												flush();
+												ob_flush();
+												usleep(1);
+											}
+											echo "
+											<script>
+												document.getElementById('progreso2').style.display='none';
+												document.getElementById('titulosubproceso').innerHTML='';
+											</script>";
 										}
-										echo "
-										<script>
-											document.getElementById('progreso2').style.display='none';
-											document.getElementById('titulosubproceso').innerHTML='';
-										</script>";
+										//RECAUDO TRANSFERENCIA
+										{
+											$cx = 0;
+											$sqlrecatrans="
+											SELECT pitp.valor, pitp.fuente, pitp.productoservicio, pitp.idrecibo, titp.mediopago, titp.tercero, pitp.seccion_presupuestal
+											FROM pptoingtranppto AS pitp
+											INNER JOIN tesorecaudotransferencia AS titp
+											ON pitp.idrecibo = titp.id_recaudo AND pitp.cuenta = '$rowcta[0]'
+											WHERE pitp.vigencia = '$vigusu' AND NOT(titp.estado = 'N' OR titp.estado = 'R') AND titp.fecha BETWEEN '$fechai' AND '$fechaf' ";//5
+											$resrecatrans = mysqli_query($linkmulti, $sqlrecatrans);
+											$totalcx = mysqli_num_rows($resrecatrans);
+											while ($rowrecatrans = mysqli_fetch_row($resrecatrans)){
+												if($rowrecatrans[6] != ''){
+													$sec_presupuestal[] = $rowrecatrans[6];
+												}else{
+													$sec_presupuestal[] = "-";
+												}
+												$detsectorial[] = $nomsector;
+												$numerocuenta[] = $rowcta[0];
+												$nombrecuenta[] = $rowcta[1];
+												$auxcpc = trim($rowrecatrans[2]);
+												if($auxcpc != ''){$varcpc[] = $auxcpc;}
+												else {$varcpc[] = 'NO APLICA';}
+												$varnorma1[] = $rownormas[0];
+												$varnorma2[] = $rownormas[1];
+												$varnorma3[] = $rownormas[2];
+												$varnorma4[] = $rownormas[3];
+												if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowrecatrans[0]);}
+												else {$valdestiesp[] = 0;}
+												if($rowrecatrans[1] != ''){
+													$varfuentes2[] = $rowrecatrans[1];
+													$auxfuente = $rowrecatrans[1];
+													if($auxfuente != ''){$varfuentes[] = $auxfuente;}
+													else {$varfuentes[] = 'NO APLICA';}
+												}
+												else{
+													$varfuentes[] = 'NO APLICA';
+													$varfuentes2[] = 'NO APLICA';
+												}
+												$vartercerochip[] = busca_tercero_chip($rowrecatrans[5]);
+												$varpolpublicas[] = '';
+												if($rowrecatrans[4] == '1'){
+													$valrecactualscf[] = 0;
+													$valrecactualccf[] = round($rowrecatrans[0]);
+												}
+												else{
+													$valrecactualscf[] = round($rowrecatrans[0]);
+													$valrecactualccf[] = 0;
+												}
+												
+												$valrecanteriorscf[] = 0;
+												$valrecanteriorccf[] = 0;
+												$valtotalcuenta[] = round($rowrecatrans[0]);
+												$tablasinfo[] = "Recaudo Transferencia No: $rowrecatrans[3]";
+												$porcentaje2 = $cx * 100 / $totalcx;
+												echo"
+												<script>
+													progres2 = '".round($porcentaje2)."';
+													callprogress2(progres2);
+													document.getElementById('titulosubproceso').innerHTML = 'Recaudo Transferencia No: $rowrecatrans[3] ($rowcta[0])';
+												</script>";
+												flush();
+												ob_flush();
+												usleep(1);
+											}
+											echo "
+											<script>
+												document.getElementById('progreso2').style.display='none';
+												document.getElementById('titulosubproceso').innerHTML='';
+											</script>";
+										}
+										//RETENCIONES DE PAGO EGRESOS
+										{
+											$cx = 0;
+											$sqlretencionE="
+											SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo, prc.seccion_presupuestal
+											FROM pptoretencionpago AS prc
+											INNER JOIN tesoegresos AS trc 
+											ON trc.id_egreso = prc.idrecibo AND prc.cuenta = '$rowcta[0]'
+											WHERE prc.vigencia = '$vigusu' AND NOT(trc.estado='N') AND trc.fecha BETWEEN '$fechai' AND '$fechaf' AND trc.tipo_mov = '201' AND prc.tipo = 'egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso = trc.id_egreso AND tra.tipo_mov = '401') ";//7
+											$resretencionE = mysqli_query($linkmulti, $sqlretencionE);
+											$totalcx = mysqli_num_rows($resretencionE);
+											while ($rowretencionE = mysqli_fetch_row($resretencionE)){
+												if($rowretencionE[4] != ''){
+													$sec_presupuestal[] = $rowretencionE[4];
+												}else{
+													$sec_presupuestal[] = "-";
+												}
+												$detsectorial[] = $nomsector;
+												$numerocuenta[] = $rowcta[0];
+												$nombrecuenta[] = $rowcta[1];
+												$auxcpc = trim($rowretencionE[2]);
+												if($auxcpc!=''){$varcpc[] = $auxcpc;}
+												else {$varcpc[]='NO APLICA';}
+												$varnorma1[] = $rownormas[0];
+												$varnorma2[] = $rownormas[1];
+												$varnorma3[] = $rownormas[2];
+												$varnorma4[] = $rownormas[3];
+												if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowretencionE[0]);}
+												else {$valdestiesp[] = 0;}
+												if($rowretencionE[1] != ''){
+													$varfuentes2[] = $rowretencionE[1];
+													$auxfuente = $rowretencionE[1];
+													if($auxfuente!=''){$varfuentes[] = $auxfuente;}
+													else {$varfuentes[] = 'NO APLICA';}
+												}
+												else{
+													$varfuentes[] = 'NO APLICA';
+													$varfuentes2[] = 'NO APLICA';
+												}
+												$vartercerochip[] = 1;
+												$varpolpublicas[] = '';
+												$valrecactualscf[] = 0;
+												$valrecactualccf[] = round($rowretencionE[0]);
+												$valrecanteriorscf[] = 0;
+												$valrecanteriorccf[]= 0;
+												$valtotalcuenta[] = round($rowretencionE[0]);
+												$tablasinfo[] = "Retencion de Pago Egreso No: $rowretencionE[3]";
+												$porcentaje2 = $cx * 100 / $totalcx;
+												echo"
+												<script>
+													progres2 = '".round($porcentaje2)."';
+													callprogress2(progres2);
+													document.getElementById('titulosubproceso').innerHTML = 'Retencion de Pago Egreso No: $rowretencionE[3] ($rowcta[0])';
+												</script>";
+												flush();
+												ob_flush();
+												usleep(1);
+											}
+											echo "
+											<script>
+												document.getElementById('progreso2').style.display='none';
+												document.getElementById('titulosubproceso').innerHTML='';
+											</script>";
+										}
+										//RETENCIONES DE PAGO ORDEN DE PAGO
+										{
+											$cx = 0; 
+											$sqlretencionO="
+											SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo, trc.medio_pago, prc.seccion_presupuestal
+											FROM pptoretencionpago AS prc
+											INNER JOIN tesoordenpago AS trc 
+											ON trc.id_orden = prc.idrecibo AND prc.cuenta = '$rowcta[0]'
+											WHERE prc.vigencia = '$vigusu' AND NOT(trc.estado='N') AND trc.fecha BETWEEN '$fechai' AND '$fechaf' AND trc.tipo_mov = '201' AND prc.tipo = 'orden' AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden = trc.id_orden  AND tca.tipo_mov = '401') ";//8
+											$resretencionO = mysqli_query($linkmulti, $sqlretencionO);
+											$totalcx = mysqli_num_rows($resretencionO);
+											while ($rowretencionO = mysqli_fetch_row($resretencionO)){
+												if($rowretencionO[5] != ''){
+													$sec_presupuestal[] = $rowretencionO[5];
+												}else{
+													$sec_presupuestal[] = "-";
+												}
+												$detsectorial[] = $nomsector;
+												$numerocuenta[] = $rowcta[0];
+												$nombrecuenta[] = $rowcta[1];
+												$auxcpc = trim($rowretencionO[2]);
+												if($auxcpc!=''){$varcpc[] = $auxcpc;}
+												else {$varcpc[]='NO APLICA';}
+												$varnorma1[] = $rownormas[0];
+												$varnorma2[] = $rownormas[1];
+												$varnorma3[] = $rownormas[2];
+												$varnorma4[] = $rownormas[3];
+												if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowretencionO[0]);}
+												else {$valdestiesp[] = 0;}
+												if($rowretencionO[1] != ''){
+													$varfuentes2[] = $rowretencionO[1];
+													$auxfuente = $rowretencionO[1];
+													if($auxfuente != ''){$varfuentes[] = $auxfuente;}
+													else {$varfuentes[] = 'NO APLICA';}
+												}
+												else{
+													$varfuentes[] = 'NO APLICA';
+													$varfuentes2[] = 'NO APLICA';
+												}
+												$vartercerochip[] = 1;
+												$varpolpublicas[] = '';
+												if($rowretencionO[4] == '2'){
+													$valrecactualscf[] = round($rowretencionO[0]);
+													$valrecactualccf[] = 0;
+												}
+												else{
+													$valrecactualscf[] = 0;
+													$valrecactualccf[] = round($rowretencionO[0]);
+												}
+												$valrecanteriorscf[] = 0;
+												$valrecanteriorccf[] = 0;
+												$valtotalcuenta[] = round($rowretencionO[0]);
+												$tablasinfo[] = "Retencion de Orden de Pago  No: $rowretencionO[3]";
+												$porcentaje2 = $cx * 100 / $totalcx;
+												echo"
+												<script>
+													progres2 = '".round($porcentaje2)."';
+													callprogress2(progres2);
+													document.getElementById('titulosubproceso').innerHTML = 'Retencion de Orden de Pago  No: $rowretencionO[3] ($rowcta[0])';
+												</script>";
+												flush();
+												ob_flush();
+												usleep(1);
+											}
+											echo "
+											<script>
+												document.getElementById('progreso2').style.display='none';
+												document.getElementById('titulosubproceso').innerHTML='';
+											</script>";
+										}
+										//SUPERAVIT PPTO
+										{
+											$cx = 0;
+											$sqlsuperavit="
+											SELECT psd.valor, psd.consvigencia
+											FROM pptosuperavit AS ps
+											INNER JOIN pptosuperavit_detalle AS psd
+											ON ps.consvigencia = psd.consvigencia AND psd.cuenta = '$rowcta[0]';
+											WHERE psd.vigencia = '$vigusu' AND NOT(ps.estado = 'N' OR psd.estado = 'R') AND ps.fecha BETWEEN '$fechai' AND '$fechaf' ";//9
+											$ressuperavit = mysqli_query($linkmulti, $sqlsuperavit);
+											$totalcx = mysqli_num_rows($ressuperavit);
+											while ($rowsuperavit = mysqli_fetch_row($ressuperavit)){
+												$sec_presupuestal[] = "-";
+												$detsectorial[] = $nomsector;
+												$numerocuenta[] = $rowcta[0];
+												$nombrecuenta[] = $rowcta[1];
+												$varcpc[] = 'NO APLICA';
+												$varnorma1[] = $rownormas[0];
+												$varnorma2[] = $rownormas[1];
+												$varnorma3[] = $rownormas[2];
+												$varnorma4[] = $rownormas[3];
+												if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowsuperavit[0]);}
+												else {$valdestiesp[] = 0;}
+												$varfuentes[] = 'NO APLICA';
+												$varfuentes2[] = 'NO APLICA';
+												$vartercerochip[] = 1;
+												$varpolpublicas[] = '';
+												$valrecactualscf[] = 0;
+												$valrecactualccf[] = round($rowsuperavit[0]);
+												$valrecanteriorscf[] = 0;
+												$valrecanteriorccf[] = 0;
+												$valtotalcuenta[] = round($rowsuperavit[0]);
+												$tablasinfo[] = "Superavit PPTO No: $rowsuperavit[1]";
+												$porcentaje2 = $cx * 100 / $totalcx;
+												echo"
+												<script>
+													progres2 = '".round($porcentaje2)."';
+													callprogress2(progres2);
+													document.getElementById('titulosubproceso').innerHTML = 'Superavit PPTO No: $rowsuperavit[1] ($rowcta[0])';
+												</script>";
+												flush();
+												ob_flush();
+												usleep(1);
+											}
+											echo "
+											<script>
+												document.getElementById('progreso2').style.display='none';
+												document.getElementById('titulosubproceso').innerHTML='';
+											</script>";
+										}
+										//RESERVAS PPTO
+										{
+											$cx = 0;
+											$sqlreservas="
+											SELECT psd.valor, psd.consvigencia
+											FROM pptoreservas ps
+											INNER JOIN pptoreservas_det psd
+											ON ps.consvigencia = psd.consvigencia AND psd.cuenta = '$rowcta[0]'
+											WHERE psd.vigencia = '$vigusu' AND NOT(ps.estado = 'N' OR psd.estado = 'R') AND ps.fecha BETWEEN '$fechai' AND '$fechaf'";//10
+											$resreservas = mysqli_query($linkmulti, $sqlreservas);
+											$totalcx = mysqli_num_rows($resreservas);
+											while ($rowreservas = mysqli_fetch_row($resreservas)){
+												$sec_presupuestal[] = "-";
+												$detsectorial[] = $nomsector;
+												$numerocuenta[] = $rowcta[0];
+												$nombrecuenta[] = $rowcta[1];
+												$varcpc[] = 'NO APLICA';
+												$varnorma1[] = $rownormas[0];
+												$varnorma2[] = $rownormas[1];
+												$varnorma3[] = $rownormas[2];
+												$varnorma4[] = $rownormas[3];
+												if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowreservas[0]);}
+												else {$valdestiesp[] = 0;}
+												$varfuentes[] = 'NO APLICA';
+												$varfuentes2[] = 'NO APLICA';
+												$vartercerochip[] = 1;
+												$varpolpublicas[] = '';
+												$valrecactualscf[] = 0;
+												$valrecactualccf[] = round($rowreservas[0]);
+												$valrecanteriorscf[] = 0;
+												$valrecanteriorccf[] = 0;
+												$valtotalcuenta[] = round($rowreservas[0]);
+												$tablasinfo[] = "Reservas PPTO No: $rowreservas[1]";
+												$porcentaje2 = $cx * 100 / $totalcx;
+												echo"
+												<script>
+													progres2 = '".round($porcentaje2)."';
+													callprogress2(progres2);
+													document.getElementById('titulosubproceso').innerHTML = 'Reservas PPTO No: $rowreservas[1] ($rowcta[0])';
+												</script>";
+												flush();
+												ob_flush();
+												usleep(1);
+											}
+											echo "
+											<script>
+												document.getElementById('progreso2').style.display='none';
+												document.getElementById('titulosubproceso').innerHTML='';
+											</script>";
+										}
+										//SIN RECIBO DE CAJA SP
+										{
+											$cx = 0;
+											$sqlsp="
+											SELECT TB2.valor, TB2.idrecibo, TB2.fuente, TB2.productoservicio, TB2.medio_pago
+											FROM tesosinreciboscajasp AS TB1
+											INNER JOIN pptosinrecibocajaspppto AS TB2
+											ON TB1.id_recibos = TB2.idrecibo AND TB1.vigencia = TB2.vigencia AND TB2.cuenta = '$rowcta[0]'
+											WHERE TB1.estado = 'S' AND TB2.vigencia = '$vigusu' AND TB1.fecha BETWEEN '$fechai' AND '$fechaf' ";//12
+											$ressp = mysqli_query($linkmulti, $sqlsp);
+											$totalcx = mysqli_num_rows($ressp);
+											while ($rowsp = mysqli_fetch_row($ressp)){
+												$sec_presupuestal[] = "-";
+												$detsectorial[] = $nomsector;
+												$numerocuenta[] = $rowcta[0];
+												$nombrecuenta[] = $rowcta[1];
+												$auxcpc = trim($rowsp[3]);
+												if($auxcpc !=''){$varcpc[] = $auxcpc;}
+												else {$varcpc[] = 'NO APLICA';}
+												$varnorma1[] = $rownormas[0];
+												$varnorma2[] = $rownormas[1];
+												$varnorma3[] = $rownormas[2];
+												$varnorma4[] = $rownormas[3];
+												if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowsp[0]);}
+												else {$valdestiesp[] = 0;}
+												if($rowsp[2] != ''){
+													$varfuentes2[] = $rowsp[2];
+													$auxfuente = $rowsp[2];
+													if($auxfuente != ''){$varfuentes[] = $auxfuente;}
+													else {$varfuentes[] = 'NO APLICA';}
+													$varfuentes[] = $auxfuente;
+												}
+												else{
+													$varfuentes[] = 'NO APLICA';
+													$varfuentes2[] = 'NO APLICA';
+												}
+												$vartercerochip[] = 1;
+												$varpolpublicas[] = '';
+												if($rowsp[4] == "SSF"){
+													$valrecactualscf[] = round($rowsp[0]);
+													$valrecactualccf[] = 0;
+												}
+												else{
+													$valrecactualscf[] = 0;
+													$valrecactualccf[] = round($rowsp[0]);
+												}
+												$valrecanteriorscf[] = 0;
+												$valrecanteriorccf[] = 0;
+												$valtotalcuenta[] = round($rowsp[0]);
+												$tablasinfo[] = "Sin Recibo de Caja SP No: $rowsp[1]";
+												$porcentaje2 = $cx * 100 / $totalcx;
+												echo"
+												<script>
+													progres2 = '".round($porcentaje2)."';
+													callprogress2(progres2);
+													document.getElementById('titulosubproceso').innerHTML = 'Sin Recibo de Caja SP No: $rowsp[1] ($rowcta[0])';
+												</script>";
+												flush();
+												ob_flush();
+												usleep(1);
+											}
+											echo "
+											<script>
+												document.getElementById('progreso2').style.display='none';
+												document.getElementById('titulosubproceso').innerHTML='';
+											</script>";
+										}
+										//RECIBOS DE CAJA SP
+										{
+
+											$cx = 0;
+											$sqlrsp="
+											SELECT T1.valor, T1.id_recibos, T1.fuente
+											FROM servreciboscaja_det AS T1
+											INNER JOIN servreciboscaja AS T2
+											ON T2.id_recibos = T1.id_recibos AND T1.cuentapres = '$rowcta[0]'
+											WHERE T2.estado = 'S' AND T2.fecha BETWEEN '$fechai' AND '$fechaf'";//13
+											$resrsp = mysqli_query($linkmulti, $sqlrsp);
+											$totalcx = mysqli_num_rows($resrsp);
+											while ($rowrsp = mysqli_fetch_row($resrsp)){
+												$sec_presupuestal[] = "-";
+												$detsectorial[] = $nomsector;
+												$numerocuenta[] = $rowcta[0];
+												$nombrecuenta[] = $rowcta[1];
+												$varcpc[] = 'NO APLICA';
+												$varnorma1[] = $rownormas[0];
+												$varnorma2[] = $rownormas[1];
+												$varnorma3[] = $rownormas[2];
+												$varnorma4[] = $rownormas[3];
+												if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowrsp[0]);}
+												else {$valdestiesp[] = 0;}
+												if($rowrsp[2] != ''){
+													$varfuentes[] = $rowrsp[2];
+													$varfuentes2[] = $rowrsp[2];
+												}
+												else{
+													$varfuentes[] = 'NO APLICA';
+													$varfuentes2[] = 'NO APLICA';
+												}
+												/* $varfuentes[] = 'NO APLICA';
+												$varfuentes2[] = 'NO APLICA'; */
+												$vartercerochip[] = 1;
+												$varpolpublicas[] = '';
+												$valrecactualscf[] = 0;
+												$valrecactualccf[] = round($rowrsp[0]);
+												$valrecanteriorscf[] = 0;
+												$valrecanteriorccf[] = 0;
+												$valtotalcuenta[] = round($rowrsp[0]);
+												$tablasinfo[] = "Recibo de Caja SP No: $rowrsp[1]";
+												$porcentaje2 = $cx * 100 / $totalcx;
+												echo"
+												<script>
+													progres2 = '".round($porcentaje2)."';
+													callprogress2(progres2);
+													document.getElementById('titulosubproceso').innerHTML = 'Recibo de Caja SP No: $rowrsp[1] ($rowcta[0])';
+												</script>";
+												flush();
+												ob_flush();
+												usleep(1);
+											}
+											echo "
+											<script>
+												document.getElementById('progreso2').style.display='none';
+												document.getElementById('titulosubproceso').innerHTML='';
+											</script>";
+										}
+										//SUPERAVIT TESO
+										{
+											$cx = 0;
+											$sqlavit = "
+											SELECT tsad.valor, tsad.fuente, tsad.id_tesosuperavit, tsad.seccion_presupuestal
+											FROM tesosuperavit AS tsa
+											INNER JOIN tesosuperavit_det AS tsad
+											ON tsa.id = tsad.id_tesosuperavit AND tsad.rubro = '$rowcta[0]'
+											WHERE tsa.estado = 'S' AND tsa.vigencia = '$vigusu' AND tsa.fecha BETWEEN '$fechai' AND '$fechaf'";//14
+											$resavit = mysqli_query($linkmulti, $sqlavit);
+											$totalcx = mysqli_num_rows($resavit);
+											while ($rowavit = mysqli_fetch_row($resavit)){
+												if($rowavit[3] != ''){
+													$sec_presupuestal[] = $rowavit[3];
+												}else{
+													$sec_presupuestal[] = "-";
+												}
+												$detsectorial[] = $nomsector;
+												$numerocuenta[] = $rowcta[0];
+												$nombrecuenta[] = $rowcta[1];
+												$varcpc[] = 'NO APLICA';
+												$varnorma1[] = $rownormas[0];
+												$varnorma2[] = $rownormas[1];
+												$varnorma3[] = $rownormas[2];
+												$varnorma4[] = $rownormas[3];
+												if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowavit[0]);}
+												else {$valdestiesp[] = 0;}
+												if($rowavit[1] != ''){
+													$varfuentes2[] = $rowavit[1];
+													$auxfuente = $rowavit[1];
+													if($auxfuente != ''){$varfuentes[] = $auxfuente;}
+													else {$varfuentes[] = 'NO APLICA';}
+												}
+												else{
+													$varfuentes[] = 'NO APLICA';
+													$varfuentes2[] = 'NO APLICA';
+												}
+												$vartercerochip[] = 1;
+												$varpolpublicas[] = '';
+												$valrecactualscf[] = 0;
+												$valrecactualccf[] = round($rowavit[0]);
+												$valrecanteriorscf[] = 0;
+												$valrecanteriorccf[] = 0;
+												$valtotalcuenta[] = round($rowavit[0]);
+												$tablasinfo[] = "Superavit TESO No: $rowavit[2]";
+												$porcentaje2 = $cx * 100 / $totalcx;
+												echo"
+												<script>
+													progres2 = '".round($porcentaje2)."';
+													callprogress2(progres2);
+													document.getElementById('titulosubproceso').innerHTML = 'Superavit TESO No: $rowavit[2] ($rowcta[0])';
+												</script>";
+												flush();
+												ob_flush();
+												usleep(1);
+											}
+											echo "
+											<script>
+												document.getElementById('progreso2').style.display='none';
+												document.getElementById('titulosubproceso').innerHTML='';
+											</script>";
+										}
+										//RESERVAS TESO
+										{
+											$cx = 0;
+											$sqlReservas = "
+											SELECT tsad.valor,tsad.fuente, tsa.id
+											FROM tesoreservas AS tsa
+											INNER JOIN tesoreservas_det AS tsad
+											ON tsa.id = tsad.id_reserva AND tsad.rubro = '$rowcta[0]'
+											WHERE tsa.estado = 'S' AND tsa.vigencia = '$vigusu' AND tsa.fecha BETWEEN '$fechai' AND '$fechaf'";//15
+											$resReservas = mysqli_query($linkmulti, $sqlReservas);
+											$totalcx = mysqli_num_rows($resReservas);
+											while ($rowReservas = mysqli_fetch_row($resReservas)){
+												$sec_presupuestal[] = "-";
+												$detsectorial[] = $nomsector;
+												$numerocuenta[] = $rowcta[0];
+												$nombrecuenta[] = $rowcta[1];
+												$varcpc[] = 'NO APLICA';
+												$varnorma1[] = $rownormas[0];
+												$varnorma2[] = $rownormas[1];
+												$varnorma3[] = $rownormas[2];
+												$varnorma4[] = $rownormas[3];
+												if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowReservas[0]);}
+												else {$valdestiesp[] = 0;}
+												if($rowReservas[1] != ''){
+													$varfuentes2[] = $rowReservas[1];
+													$auxfuente = $rowReservas[1];
+													if($auxfuente != ''){$varfuentes[] = $auxfuente;}
+													else {$varfuentes[] = 'NO APLICA';}
+												}
+												else{
+													$varfuentes[] = 'NO APLICA';
+													$varfuentes2[] = 'NO APLICA';
+												}
+												$vartercerochip[] = 1;
+												$varpolpublicas[] = '';
+												$valrecactualscf[] = 0;
+												$valrecactualccf[] = round($rowReservas[0]);
+												$valrecanteriorscf[] = 0;
+												$valrecanteriorccf[] = 0;
+												$valtotalcuenta[] = round($rowReservas[0]);
+												$tablasinfo[] = 'Reservas Teso. N: '.$rowReservas[2];
+												$porcentaje2 = $cx * 100 / $totalcx;
+												echo"
+												<script>
+													progres2 = '".round($porcentaje2)."';
+													callprogress2(progres2);
+													document.getElementById('titulosubproceso').innerHTML = 'Reservas Teso. N: $rowReservas[2] ($rowcta[0])';
+												</script>";
+												flush();
+												ob_flush();
+												usleep(1);
+											}
+											echo "
+											<script>
+												document.getElementById('progreso2').style.display='none';
+												document.getElementById('titulosubproceso').innerHTML='';
+											</script>";
+										}
+										//RECAUDOSP
+										{
+											$cx = 0;
+											$sqlrecaudosp = "
+											SELECT T2.valor, T2.fuente, T1.codigo_recaudo, T2.producto_servicio
+											FROM srv_recaudo_factura AS T1
+											INNER JOIN srv_recaudo_factura_ppto	AS T2
+											ON T1.codigo_recaudo = T2.codigo_recaudo AND T2.cuenta = '$rowcta[0]'
+											WHERE T1.estado = 'ACTIVO' AND T2.vigencia = '$vigusu' AND T1.fecha_recaudo BETWEEN '$fechai' AND '$fechaf'";//15
+											$resrecaudosp = mysqli_query($linkmulti, $sqlrecaudosp);
+											$totalcx = mysqli_num_rows($resrecaudosp);
+											while ($rowrecaudosp = mysqli_fetch_row($resrecaudosp)){
+												$sec_presupuestal[] = "-";
+												$detsectorial[] = $nomsector;
+												$numerocuenta[] = $rowcta[0];
+												$nombrecuenta[] = $rowcta[1];
+												if($rowrecaudosp[3] != ''){
+													$varcpc[] = $rowrecaudosp[3];
+												}else{
+													$varcpc[] = 'NO APLICA';
+												}
+												$varnorma1[] = $rownormas[0];
+												$varnorma2[] = $rownormas[1];
+												$varnorma3[] = $rownormas[2];
+												$varnorma4[] = $rownormas[3];
+												if($rownormas[0] == 'SI'){
+													$valdestiesp[] = round($rowrecaudosp[0]);
+												}else {
+													$valdestiesp[] = 0;
+												}
+												if($rowrecaudosp[1] != ''){
+													$varfuentes2[] = $rowrecaudosp[1];
+													$auxfuente = $rowrecaudosp[1];
+													if($auxfuente != ''){$varfuentes[] = $auxfuente;}
+													else {$varfuentes[] = 'NO APLICA';}
+												}
+												else{
+													$varfuentes[] = 'NO APLICA';
+													$varfuentes2[] = 'NO APLICA';
+												}
+												$vartercerochip[] = 1;
+												$varpolpublicas[] = '';
+												$valrecactualscf[] = 0;
+												$valrecactualccf[] = round($rowrecaudosp[0]);
+												$valrecanteriorscf[] = 0;
+												$valrecanteriorccf[] = 0;
+												$valtotalcuenta[] = round($rowrecaudosp[0]);
+												$tablasinfo[] = 'Recaudos SP. N: '.$rowrecaudosp[2];
+												$porcentaje2 = $cx * 100 / $totalcx;
+												echo"
+												<script>
+													progres2 = '".round($porcentaje2)."';
+													callprogress2(progres2);
+													document.getElementById('titulosubproceso').innerHTML = 'Recaudos SP. N: $rowrecaudosp[2] ($rowcta[0])';
+												</script>";
+												flush();
+												ob_flush();
+												usleep(1);
+											}
+											echo "
+											<script>
+												document.getElementById('progreso2').style.display='none';
+												document.getElementById('titulosubproceso').innerHTML='';
+											</script>";
+										}
 									}
 									$porcentaje = $c * 100 / $totalcli;
 									echo"
@@ -1724,9 +1849,11 @@
 								$sqlaesgpriet = "SELECT aesgpriet FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$sec_presupuestal[$xx]'";
 								$resaesgpriet = mysqli_query($linkmulti,$sqlaesgpriet);
 								$rowaesgpriet = mysqli_fetch_row($resaesgpriet);
-
-								$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, valordestinacionesp, fuente, tercerochip, politicapublica, recaudoactualscf, recaudoactualccf, recaudoanteriorscf, recaudoanteriorccf, totalrecaudo, tipotabla, fuente2, codsectorial, aesgpriet) VALUES ('$idtemporal', '$numerocuenta[$xx]', '$nombrecuenta[$xx]', '$varcpc[$xx]', '$varnorma1[$xx]', '$varnorma2[$xx]', '$varnorma3[$xx]', '$fechacott', '$valdestiesp[$xx]', '$varfuentes[$xx]', '$vartercerochip[$xx]', '$varpolpublicas[$xx]', '$valrecactualscf[$xx]', '$valrecactualccf[$xx]', '$valrecanteriorscf[$xx]', '$valrecanteriorccf[$xx]', '$valtotalcuenta[$xx]', '$tablasinfo[$xx]','$varfuentes2[$xx]', '$detsectorial[$xx]', '$rowaesgpriet[0]')";
-								mysqli_query($linkbd,$sqltabla2);
+								if($_POST['tipoentidad'] != 'RG' ){
+									$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, valordestinacionesp, fuente, tercerochip, politicapublica, recaudoactualscf, recaudoactualccf, recaudoanteriorscf, recaudoanteriorccf, totalrecaudo, tipotabla, fuente2, codsectorial, aesgpriet) VALUES ('$idtemporal', '$numerocuenta[$xx]', '$nombrecuenta[$xx]', '$varcpc[$xx]', '$varnorma1[$xx]', '$varnorma2[$xx]', '$varnorma3[$xx]', '$fechacott', '$valdestiesp[$xx]', '$varfuentes[$xx]', '$vartercerochip[$xx]', '$varpolpublicas[$xx]', '$valrecactualscf[$xx]', '$valrecactualccf[$xx]', '$valrecanteriorscf[$xx]', '$valrecanteriorccf[$xx]', '$valtotalcuenta[$xx]', '$tablasinfo[$xx]','$varfuentes2[$xx]', '$detsectorial[$xx]', '$rowaesgpriet[0]')";
+									mysqli_query($linkbd,$sqltabla2);
+								}
+								
 								$porcentaje = $c * 100 / $totalcli;
 								echo"
 								<script>
@@ -1741,6 +1868,8 @@
 							if($_POST['tipoentidad'] == 'RS' ){
 								$sqlver = "SELECT id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, SUM(valordestinacionesp), fuente, tercerochip, politicapublica, SUM(recaudoactualscf), SUM(recaudoactualccf), SUM(recaudoanteriorscf), SUM(recaudoanteriorccf), SUM(totalrecaudo),fuente2, codsectorial, aesgpriet FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, aesgpriet ORDER BY id ASC";
 							}elseif($_POST['tipoentidad'] == 'RG' ){
+								
+								$sqlver = "SELECT id, codigocuenta, nombrecuenta, tipoRecurso, bpim, terceros, politicaPublica, situacionFondos, recaudo FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, tipoRecurso, bpim, situacionFondos ORDER BY id ASC";
 							}else{
 								$sqlver = "SELECT id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, SUM(valordestinacionesp), fuente, tercerochip, politicapublica, SUM(recaudoactualscf), SUM(recaudoactualccf), SUM(recaudoanteriorscf), SUM(recaudoanteriorccf), SUM(totalrecaudo),fuente2, codsectorial FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, cpc, fuente2 ORDER BY id ASC";
 							}
@@ -1809,6 +1938,22 @@
 										<td style='text-align:right;' title='$".number_format($rowver[16],0,',','.')."'>$".number_format($caltotal5,0,',','.')."</td>
 									</tr>";
 								}elseif($_POST['tipoentidad'] == 'RG' ){
+									echo "
+									<tr class=$iter >
+										<td class='titulos2'>
+											<a onClick=\"detalleb('$c','$rowver[1]','$rowver[3]','$rowver[17]')\" style='cursor:pointer;'>
+												<img id='img$c' src='imagenes/plus.gif'>
+											</a>
+										</td>
+										<td style='width:10%;'>$rowver[1]</td>
+										<td>$rowver[2]</td>
+										<td>$rowver[3]</td>
+										<td>$rowver[4]</td>
+										<td>$rowver[5]</td>
+										<td>$rowver[6]</td>
+										<td>$rowver[7]</td>
+										<td style='text-align:right;' title='$".number_format($rowver[8],0,',','.')."'>$".number_format($rowver[8],0,',','.')."</td>
+									</tr>";
 								}else{
 									echo "
 									<tr class=$iter >
@@ -1918,6 +2063,7 @@
 								fputs($Descriptor2, "D\t".$rowver[1]."\t".$valorcpc."\t".$rowver[18]."\t".$valorfuente."\t".$valortercerochip."\t".$valorpolitica."\t".$fechainforme."\t".$tiponorma."\t".$caltotal1."\t".$caltotal2."\t".$caltotal3."\t".$caltotal4."\t".$caltotal5."\r\n");
 								fputs($Descriptor3, "D\t".$rowver[1]."\t".$valorcpc."\t".$valorfuente."\t".$valortercerochip."\t".$valorpolitica."\t".$caltotal1."\t".$caltotal2."\t".$caltotal3."\t".$caltotal4."\t".$caltotal5."\r\n");
 								fputs($Descriptor4, "D\t".$rowver[1]."\t".$rowver[19]."\t".$caltotal5."\r\n");
+								fputs($Descriptor5, "D\t".$rowver[1]."\t".$rowver[3]."\t".$rowver[4]."\t".$rowver[5]."\t".$rowver[6]."\t".$rowver[7]."\t".$rowver[8]."\r\n");
 								for ($yz = 0; $yz < $contnormas; $yz++){
 									
 									fputs($Descriptor1, "D;".$rowver[1].";".$valorcpc.";".$detsectorialxyz[$yz].";".$fuentesxyz[$yz].";".$valortercerochip.";".$valorpolitica.";".$fechanormaxyz[$yz].";".$tiponormaxyz[$yz].";".$porcentajexyz1[$yz].";".$porcentajexyz2[$yz].";".$porcentajexyz3[$yz].";".$porcentajexyz4[$yz].";".$porcentajexyz5[$yz]."\r\n");
@@ -1936,6 +2082,7 @@
 							fclose($Descriptor2);
 							fclose($Descriptor3);
 							fclose($Descriptor4);
+							fclose($Descriptor5);
 							echo "
 							<script>document.getElementById('progreso').style.display='none';</script>";
 							
@@ -2249,7 +2396,7 @@
 									while ($rowProyectos = mysqli_fetch_row($resProyectos)){
 										
 										$sectorProyecto = substr($rowProyectos[2],0, 2);
-
+										
 										$fuente = $rowProyectos[7];
 										$nombrecuenta[] = 'CONSOLIDADO';
 										$sector[] = $sectorProyecto;
@@ -2269,12 +2416,12 @@
 											$programaticoProyecto = substr($rowProyectos[2],0, 4);
 											$numerocuentaauxFuente[] = $fuente;
 
-											$sqlrCuentasSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowProyectos[3]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico = '$programaticoProyecto' AND opcion = ''";
+											$sqlrCuentasSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowProyectos[3]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico LIKE '$programaticoProyecto%' AND opcion = ''";
 											$resCuentasSGR = mysqli_query($linkmulti, $sqlrCuentasSGR);
 											$rowCuentasSGR = mysqli_fetch_row($resCuentasSGR);
 											$numerocuenta[] = $rowCuentasSGR[0];
 
-											$sqlrFuenteSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowProyectos[3]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico = '$programaticoProyecto' AND opcion = '1'";
+											$sqlrFuenteSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowProyectos[3]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico LIKE '$programaticoProyecto%' AND opcion = '1'";
 											$resFuenteSGR = mysqli_query($linkmulti, $sqlrFuenteSGR);
 											$rowFuenteSGR = mysqli_fetch_row($resFuenteSGR);
 											if($rowFuenteSGR[0] != ''){
@@ -2348,12 +2495,12 @@
 											$numerocuentaauxFuente[] = $fuente;
 
 											$programaticoProyecto = substr($rowAdicion[3],0, 4);
-											$sqlrCuentasSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowAdicion[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico = '$programaticoProyecto'";
+											$sqlrCuentasSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowAdicion[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico LIKE '$programaticoProyecto%'";
 											$resCuentasSGR = mysqli_query($linkmulti, $sqlrCuentasSGR);
 											$rowCuentasSGR = mysqli_fetch_row($resCuentasSGR);
 											$numerocuenta[] = $rowCuentasSGR[0];
 
-											$sqlrFuenteSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowAdicion[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico = '$programaticoProyecto' AND opcion = '1'";
+											$sqlrFuenteSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowAdicion[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico LIKE '$programaticoProyecto%' AND opcion = '1'";
 											$resFuenteSGR = mysqli_query($linkmulti, $sqlrFuenteSGR);
 											$rowFuenteSGR = mysqli_fetch_row($resFuenteSGR);
 											if($rowFuenteSGR[0] != ''){
@@ -2423,12 +2570,12 @@
 											$numerocuentaauxFuente[] = $fuente;
 
 											$programaticoProyecto = substr($rowAdicion[3],0, 4);
-											$sqlrCuentasSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowAdicion[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico = '$programaticoProyecto'";
+											$sqlrCuentasSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowAdicion[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico LIKE '$programaticoProyecto%'";
 											$resCuentasSGR = mysqli_query($linkmulti, $sqlrCuentasSGR);
 											$rowCuentasSGR = mysqli_fetch_row($resCuentasSGR);
 											$numerocuenta[] = $rowCuentasSGR[0];
 
-											$sqlrFuenteSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowAdicion[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico = '$programaticoProyecto' AND opcion = '1'";
+											$sqlrFuenteSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowAdicion[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico LIKE '$programaticoProyecto%' AND opcion = '1'";
 											$resFuenteSGR = mysqli_query($linkmulti, $sqlrFuenteSGR);
 											$rowFuenteSGR = mysqli_fetch_row($resFuenteSGR);
 											if($rowFuenteSGR[0] != ''){
@@ -2501,12 +2648,12 @@
 											$numerocuentaauxFuente[] = $fuente;
 
 											$programaticoProyecto = substr($rowCredito[5],0, 4);
-											$sqlrCuentasSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowCredito[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico = '$programaticoProyecto'";
+											$sqlrCuentasSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowCredito[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico LIKE '$programaticoProyecto%'";
 											$resCuentasSGR = mysqli_query($linkmulti, $sqlrCuentasSGR);
 											$rowCuentasSGR = mysqli_fetch_row($resCuentasSGR);
 											$numerocuenta[] = $rowCuentasSGR[0];
 
-											$sqlrFuenteSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowCredito[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico = '$programaticoProyecto' AND opcion = '1'";
+											$sqlrFuenteSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowCredito[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico LIKE '$programaticoProyecto%' AND opcion = '1'";
 											$resFuenteSGR = mysqli_query($linkmulti, $sqlrFuenteSGR);
 											$rowFuenteSGR = mysqli_fetch_row($resFuenteSGR);
 											if($rowFuenteSGR[0] != ''){
@@ -2578,12 +2725,12 @@
 											$numerocuentaauxFuente[] = $fuente;
 
 											$programaticoProyecto = substr($rowCredito[5],0, 4);
-											$sqlrCuentasSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowCredito[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico = '$programaticoProyecto'";
+											$sqlrCuentasSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowCredito[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico LIKE '$programaticoProyecto%'";
 											$resCuentasSGR = mysqli_query($linkmulti, $sqlrCuentasSGR);
 											$rowCuentasSGR = mysqli_fetch_row($resCuentasSGR);
 											$numerocuenta[] = $rowCuentasSGR[0];
 
-											$sqlrFuenteSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowCredito[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico = '$programaticoProyecto' AND opcion = '1'";
+											$sqlrFuenteSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowCredito[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico LIKE '$programaticoProyecto%' AND opcion = '1'";
 											$resFuenteSGR = mysqli_query($linkmulti, $sqlrFuenteSGR);
 											$rowFuenteSGR = mysqli_fetch_row($resFuenteSGR);
 											if($rowFuenteSGR[0] != ''){
@@ -2652,12 +2799,12 @@
 
 								}elseif($_POST['tipoentidad'] == 'RG' ){
 
-									$sqlrTipoRecursoSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$bpin[$xx]' AND sector = '$sector[$xx]' AND fuente = '$numerocuentaauxFuente[$xx]' AND programatico = '$programatico[$xx]' AND opcion = '2'";
+									$sqlrTipoRecursoSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$bpin[$xx]' AND sector = '$sector[$xx]' AND fuente = '$numerocuentaauxFuente[$xx]' AND programatico LIKE '$programatico[$xx]%' AND opcion = '2'";
 									$resTipoRecursoSGR = mysqli_query($linkmulti, $sqlrTipoRecursoSGR);
 									$rowTipoRecursoSGR = mysqli_fetch_row($resTipoRecursoSGR);
 									$secpresupuestalfinal = $rowTipoRecursoSGR[0];
 
-									$sqlrTerceroSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$bpin[$xx]' AND sector = '$sector[$xx]' AND fuente = '$numerocuentaauxFuente[$xx]' AND programatico = '$programatico[$xx]' AND opcion = '3'";
+									$sqlrTerceroSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$bpin[$xx]' AND sector = '$sector[$xx]' AND fuente = '$numerocuentaauxFuente[$xx]' AND programatico LIKE '$programatico[$xx]%' AND opcion = '3'";
 									$resTerceroSGR = mysqli_query($linkmulti, $sqlrTerceroSGR);
 									$rowTerceroSGR = mysqli_fetch_row($resTerceroSGR);
 									$terceroSGR = $rowTerceroSGR[0];
@@ -2815,7 +2962,7 @@
 									fputs($Descriptor2,"D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[7]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
 									fputs($Descriptor3,"D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
 									fputs($Descriptor4,"D\t".$rowver[1]."\t".$rowver[3]."\t".$rowver[4]."\t".$rowver[6]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
-									fputs($Descriptor5,"D\t".$rowver[1]."\t".$rowver[5]."\t".$rowver[10]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[7]."\t".$rowver[11]."\t0\t".$rowver[4]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
+									fputs($Descriptor5,"D\t".$rowver[1]."\t".intVal($rowver[5])."\t".$rowver[10]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[7]."\t".$rowver[11]."\t0\t".$rowver[4]."\t".$rowver[8]."\t".$rowver[9]."\r\n");
 								}
 							}
 							echo "
@@ -2842,6 +2989,8 @@
 							$Descriptor3 = fopen($namearch3, "w+");
 							$namearch4 = "archivos/".$informes[$_POST['reporte']]."_AESGPRI.txt";
 							$Descriptor4 = fopen($namearch4, "w+");
+							$namearch5 = "archivos/".$informes[$_POST['reporte']]."c.txt";
+							$Descriptor5 = fopen($namearch5, "w+");
 							if($_POST['tipoentidad'] == 'RS' ){
 								echo "
 									<table class='inicio' align='center'>
@@ -2879,6 +3028,43 @@
 											<td class='titulos2'>PAGOS</td>
 										</tr>";
 							}elseif($_POST['tipoentidad'] == 'RG' ){
+								echo "
+									<table class='inicio' align='center'>
+										<tr>
+											<td class='titulos' colspan='16'><p class='neon_titulos' id='titulogento'></p></td>
+										</tr>
+										<tr>
+											<td colspan='3' id='totalcuentas'></td>
+											<td colspan='3'>
+												<div id='progreso' class='ProgressBar' style='display:none; float:left'>
+													<div class='ProgressBarText'><span id='getprogress'></span>&nbsp;% </div>
+													<div id='getProgressBarFill'></div>
+												</div>
+											</td>
+											<td colspan='4'>
+												<div id='progreso2' class='ProgressBar2' style='display:none; float:left'>
+													<div class='ProgressBarText2'><span id='getprogress2'></span>&nbsp;% </div>
+													<div id='getProgressBarFill2'></div>
+												</div>
+											</td>
+											<td colspan='5' id='titulosubproceso'></td>
+										</tr>
+										<tr>
+											<td class='titulos2' style='width:2px;'><img src='imagenes/plus.gif'></td>
+											<td class='titulos2' colspan='2'>&Aacute;RBOL DE CONCEPTOS</td>
+											<td class='titulos2'>CPC</td>
+											<td class='titulos2'>SECTOR</td>
+											<td class='titulos2'>FUENTE DE FINANCIAION</td>
+											<td class='titulos2'>TIPO DE RECURSO</td>
+											<td class='titulos2'>PROGRAMATICO MGA </td>
+											<td class='titulos2'>BPIN</td>
+											<td class='titulos2'>TERCEROS CHIP</td>
+											<td class='titulos2'>POLITICA PUBLICA</td>
+											<td class='titulos2'>SITUACION DE FONDOS</td>
+											<td class='titulos2'>COMPROMISOS</td>
+											<td class='titulos2'>OBLIGACIONES</td>
+											<td class='titulos2'>PAGOS</td>
+										</tr>";
 							}else{
 								echo "
 									<table class='inicio' align='center'>
@@ -2938,9 +3124,11 @@
 							}else{
 
 							}
+							$fecha_actual = date("d-m-Y");
 							fputs($Descriptor2, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tD_EJECUCION_DE_GASTOS\r\n");
 							fputs($Descriptor3, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tD_EJECUCION_DE_GASTOS\r\n");
 							fputs($Descriptor4, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tD_EJECUCION_DE_GASTOS_AESGPRI\r\n");
+							fputs($Descriptor5, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tEJECUCION_DE_GASTOS"."\t".$fecha_actual."\r\n");
 							
 							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null){
 								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
@@ -2985,7 +3173,8 @@
 										$totalcx = mysqli_num_rows($resrp);
 										while($rowrp = mysqli_fetch_row($resrp)){
 
-											
+											$sectorSgr = '';
+											$programaticoSgr = '';
 											$cx++;
 											$numerocuenta = $rowcta[0];
 											$nombrecuenta = $rowcta[1];
@@ -3023,6 +3212,21 @@
 													$programatico2 = substr($rowrp[7],0,8);
 													$auxprogramatico = substr($rowrp[7],0,8);
 												}elseif($_POST['tipoentidad'] == 'RG' ){
+
+													$sectorSgr = substr($rowrp[7],0,2);
+													$programaticoSgr = substr($rowrp[7],0,7);
+													$sqlrTipoRecurso = "SELECT cuentasgr FROM rubros_cuentassgr WHERE sector = '$sectorSgr' AND fuente = '$rowrp[2]' AND programatico = '$programaticoSgr' AND bpim = '$rowrp[6]' AND opcion = '2'";
+													$resrTipoRecurso = mysqli_query($linkmulti,$sqlrTipoRecurso);
+													$rowrTipoRecurso = mysqli_fetch_row($resrTipoRecurso);
+
+													$sqlrFuente = "SELECT cuentasgr FROM rubros_cuentassgr WHERE sector = '$sectorSgr' AND fuente = '$rowrp[2]' AND programatico = '$programaticoSgr' AND bpim = '$rowrp[6]' AND opcion = '1'";
+													$resrFuente = mysqli_query($linkmulti,$sqlrFuente);
+													$rowrFuente = mysqli_fetch_row($resrFuente);
+
+													$sqlrTercero = "SELECT cuentasgr FROM rubros_cuentassgr WHERE sector = '$sectorSgr' AND fuente = '$rowrp[2]' AND programatico = '$programaticoSgr' AND bpim = '$rowrp[6]' AND opcion = '3'";
+													$resrTercero = mysqli_query($linkmulti,$sqlrTercero);
+													$rowrTercero = mysqli_fetch_row($resrTercero);
+
 												}else{
 													$programatico2 = substr($rowrp[7],0,7);
 													$auxprogramatico = substr($rowrp[7],0,7);
@@ -3112,8 +3316,15 @@
 											$tablasinfo = "RP No: $rowrp[0] (Mov: $rowrp[8])";
 											$porcentaje2 = $cx * 100 / $totalcx;
 											$idtemporal++;
-											$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
-											mysqli_query($linkbd,$sqltabla2);
+											if($_POST['tipoentidad'] == 'RG' ){
+
+												$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '".intVal($sectorSgr)."', '$rowrTipoRecurso[0]', '$programaticoSgr', '$varbpin', '$varcpc', '$rowrFuente[0]', '$situaciondondos', '$politicapublica', '$rowrTercero[0]', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
+												mysqli_query($linkbd,$sqltabla2);
+
+											}else{
+												$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
+												mysqli_query($linkbd,$sqltabla2);
+											}
 
 											echo"
 											<script>
@@ -3144,6 +3355,10 @@
 										$rescxp = mysqli_query($linkmulti, $sqlcxp);
 										$totalcx = mysqli_num_rows($rescxp);
 										while($rowcxp = mysqli_fetch_row($rescxp)){
+
+											$sectorSgr = '';
+											$programaticoSgr = '';
+
 											$cx++;
 											$numerocuenta = $rowcta[0];
 											$nombrecuenta = $rowcta[1];
@@ -3159,6 +3374,21 @@
 												$rowaesgpriet = mysqli_fetch_row($resaesgpriet);
 												$secpresupuestal = $rowaesgpriet[0];
 											}elseif($_POST['tipoentidad'] == 'RG' ){
+
+												$sectorSgr = substr($rowcxp[1],0,2);
+												$programaticoSgr = substr($rowcxp[1],0,7);
+												$sqlrTipoRecurso = "SELECT cuentasgr FROM rubros_cuentassgr WHERE sector = '$sectorSgr' AND fuente = '$rowcxp[4]' AND programatico = '$programaticoSgr' AND bpim = '$rowcxp[2]' AND opcion = '2'";
+												$resrTipoRecurso = mysqli_query($linkmulti,$sqlrTipoRecurso);
+												$rowrTipoRecurso = mysqli_fetch_row($resrTipoRecurso);
+
+												$sqlrFuente = "SELECT cuentasgr FROM rubros_cuentassgr WHERE sector = '$sectorSgr' AND fuente = '$rowcxp[4]' AND programatico = '$programaticoSgr' AND bpim = '$rowcxp[2]' AND opcion = '1'";
+												$resrFuente = mysqli_query($linkmulti,$sqlrFuente);
+												$rowrFuente = mysqli_fetch_row($resrFuente);
+
+												$sqlrTercero = "SELECT cuentasgr FROM rubros_cuentassgr WHERE sector = '$sectorSgr' AND fuente = '$rowcxp[4]' AND programatico = '$programaticoSgr' AND bpim = '$rowcxp[2]' AND opcion = '3'";
+												$resrTercero = mysqli_query($linkmulti,$sqlrTercero);
+												$rowrTercero = mysqli_fetch_row($resrTercero);
+
 											}else{
 												$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 												$resunieje = mysqli_query($linkmulti,$sqlunieje);
@@ -3273,8 +3503,16 @@
 											$porcentaje2 = $cx * 100 / $totalcx;
 
 											$idtemporal++;
-											$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
-											mysqli_query($linkbd,$sqltabla2);
+											if($_POST['tipoentidad'] == 'RG' ){
+
+												$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '".intVal($sectorSgr)."', '$rowrTipoRecurso[0]', '$programaticoSgr', '$varbpin', '$varcpc', '$rowrFuente[0]', '$situaciondondos', '$politicapublica', '$rowrTercero[0]', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
+												mysqli_query($linkbd,$sqltabla2);
+
+											}else{
+
+												$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
+												mysqli_query($linkbd,$sqltabla2);
+											}
 
 											echo"
 											<script>
@@ -3394,8 +3632,12 @@
 											$porcentaje2 = $cx * 100 / $totalcx;
 
 											$idtemporal++;
+											
+
 											$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
-											mysqli_query($linkbd,$sqltabla2);
+											mysqli_query($linkbd, $sqltabla2);
+
+											
 
 											echo"
 											<script>
@@ -3426,6 +3668,8 @@
 										$resegreso = mysqli_query($linkmulti,$sqlegreso);
 										$totalcx = mysqli_num_rows($resegreso);
 										while($rowegreso = mysqli_fetch_row($resegreso)){
+											$sectorSgr = '';
+											$programaticoSgr = '';
 											$cx++;
 											$numerocuenta = $rowcta[0];
 											$nombrecuenta = $rowcta[1];
@@ -3437,6 +3681,21 @@
 												$rowaesgpriet = mysqli_fetch_row($resaesgpriet);
 												$secpresupuestal = $rowaesgpriet[0];
 											}elseif($_POST['tipoentidad'] == 'RG' ){
+
+												$sectorSgr = substr($rowegreso[2],0,2);
+												$programaticoSgr = substr($rowegreso[2],0,7);
+												$sqlrTipoRecurso = "SELECT cuentasgr FROM rubros_cuentassgr WHERE sector = '$sectorSgr' AND fuente = '$rowegreso[5]' AND programatico = '$programaticoSgr' AND bpim = '$rowegreso[3]' AND opcion = '2'";
+												$resrTipoRecurso = mysqli_query($linkmulti,$sqlrTipoRecurso);
+												$rowrTipoRecurso = mysqli_fetch_row($resrTipoRecurso);
+
+												$sqlrFuente = "SELECT cuentasgr FROM rubros_cuentassgr WHERE sector = '$sectorSgr' AND fuente = '$rowegreso[5]' AND programatico = '$programaticoSgr' AND bpim = '$rowegreso[3]' AND opcion = '1'";
+												$resrFuente = mysqli_query($linkmulti,$sqlrFuente);
+												$rowrFuente = mysqli_fetch_row($resrFuente);
+
+												$sqlrTercero = "SELECT cuentasgr FROM rubros_cuentassgr WHERE sector = '$sectorSgr' AND fuente = '$rowegreso[5]' AND programatico = '$programaticoSgr' AND bpim = '$rowegreso[3]' AND opcion = '3'";
+												$resrTercero = mysqli_query($linkmulti,$sqlrTercero);
+												$rowrTercero = mysqli_fetch_row($resrTercero);
+
 											}else{
 												$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 												$resunieje = mysqli_query($linkmulti,$sqlunieje);
@@ -3522,8 +3781,17 @@
 											$porcentaje2 = $cx * 100 / $totalcx;
 
 											$idtemporal++;
-											$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
-											mysqli_query($linkbd,$sqltabla2);
+											if($_POST['tipoentidad'] == 'RG' ){
+
+												$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '".intVal($sectorSgr)."', '$rowrTipoRecurso[0]', '$programaticoSgr', '$varbpin', '$varcpc', '$rowrFuente[0]', '$situaciondondos', '$politicapublica', '$rowrTercero[0]', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
+												mysqli_query($linkbd, $sqltabla2);
+
+											}else{
+
+												$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
+												mysqli_query($linkbd,$sqltabla2);
+
+											}
 
 											echo"
 											<script>
@@ -3566,6 +3834,7 @@
 											$cx++;
 											$numerocuenta = $rowcta[0];
 											$nombrecuenta = $rowcta[1];
+											$sectorSgr = '';
 											if($rowegresonom[10] != ''){
 												$uniejecuaux = $rowegresonom[10];
 											}else {
@@ -3577,6 +3846,7 @@
 												$rowaesgpriet = mysqli_fetch_row($resaesgpriet);
 												$secpresupuestal = $rowaesgpriet[0];
 											}elseif($_POST['tipoentidad'] == 'RG' ){
+												
 											}else{
 												$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 												$resunieje = mysqli_query($linkmulti,$sqlunieje);
@@ -3692,6 +3962,10 @@
 								GROUP BY codigocuenta, seccpresupuestal, programatico2, cpc2, vigenciagastos
 								ORDER BY seccpresupuestal, vigenciagastos, id ASC";
 							}elseif($_POST['tipoentidad'] == 'RG' ){
+
+								$sqlver = "SELECT id, codigocuenta, nombrecuenta, cpc, seccpresupuestal, fuente, vigenciagastos, programatico, bpin, tercerochip, politicapublica, situacionfondo, SUM(compromisos), SUM(obligaciones), SUM(pagos) FROM ".$_SESSION['tablatemporal']." 
+								GROUP BY codigocuenta, seccpresupuestal, programatico, cpc, fuente, situacionfondo";
+
 							}else{
 								$sqlver="
 								SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2, numrp, codsectorial
@@ -3734,6 +4008,38 @@
 										document.getElementById('totalcuentas').innerHTML='Visualizar Información $c / $totalcli';
 									</script>";
 								}elseif($_POST['tipoentidad'] == 'RG' ){
+
+									echo "
+									<tr class=$iter $colorlinea>
+										<td class='titulos2'>
+											
+										</td>
+										<td style='width:10%;'>$rowver[1]</td>
+										<td>$rowver[2]</td>
+										<td>$rowver[3]</td>
+										<td>$rowver[4]</td>
+										<td>$rowver[5]</td>
+										<td>$rowver[6]</td>
+										<td>$rowver[7]</td>
+										<td>$rowver[8]</td>
+										<td>$rowver[9]</td>
+										<td>$rowver[10]</td>
+										<td>$rowver[11]</td>
+										<td style='text-align:right;'>$".number_format($rowver[12],0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format($rowver[13],0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format($rowver[14],0,',','.')."</td>
+									</tr>
+									<tr>
+										<td align='center'></td>
+										<td colspan='14'>
+											<div id='detalle$c' style='display:none'></div>
+										</td>
+									</tr>
+									<script>
+										progres='".round($porcentaje)."';callprogress(progres);
+										document.getElementById('totalcuentas').innerHTML='Visualizar Información $c / $totalcli';
+									</script>";
+
 								}else{
 									echo "
 									<tr class=$iter $colorlinea>
@@ -3811,10 +4117,23 @@
 									}else{
 
 									}
+
+									if($rowver[3] == 'NO APLICA'){
+										$valcpcSGR = 0;
+									}else{
+										$valcpcSGR = $rowver[3];
+									}
+
+									if($rowver[10] == 'NO APLICA'){
+										$politicaPublicaSGR = 0;
+									}else{
+										$politicaPublicaSGR = $rowver[10];
+									}
 									fputs($Descriptor1, "D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$valpromga.";".$valcpcd.";".$rowver[19].";".$valfuented.";".$rowver[6].";".$rowver[9].";".$valppd.";".$rowver[11].";".$rowver[12].";".$rowver[13].";".$rowver[14]."\r\n");
 									fputs($Descriptor2, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".$rowver[19]."\t".$valfuented."\t".$rowver[6]."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
 									fputs($Descriptor3, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".$valfuented."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
 									fputs($Descriptor4, "D\t".$rowver[1]."\t".$rowver[3]."\t".$rowver[4]."\t".$valcpcd."\t".$valpromga."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
+									fputs($Descriptor5, "D\t".$rowver[1]."\t".$valcpcSGR."\t".$rowver[4]."\t".$rowver[5]."\t".$rowver[6]."\t".$rowver[7]."\t".$rowver[8]."\t".$rowver[9]."\t".$politicaPublicaSGR."\t".$rowver[11]."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
 								}
 							}
 							echo "
@@ -3824,6 +4143,7 @@
 							fclose($Descriptor2);
 							fclose($Descriptor3);
 							fclose($Descriptor4);
+							fclose($Descriptor5);
 							echo "
 							<script>document.getElementById('progreso').style.display='none';</script>";
 						}break;

@@ -50,10 +50,6 @@ const app = Vue.createApp({
 
         puedeGuardar: false,
 
-        bpimSGR : [],
-        showModal_bpim: false,
-        searchBpim : {keywordBpim: ''},
-
         tiposRecursosSGR : [],
         showModal_tiposRecursos: false,
         searchTipoRecurso : {keywordTipoRecurso: ''},
@@ -254,36 +250,6 @@ const app = Vue.createApp({
                     'warning'
                 )
             }
-            
-        },
-
-        async agregarBpimSGR(cuentaBuscada, nombreCuentaBuscada){
-            this.rubroVentanaEmergente = cuentaBuscada.split('-')[0] + ' - ' + nombreCuentaBuscada;
-            this.cuentaBuscada = cuentaBuscada;
-            await axios.post(URL+'?action=cargarBpim')
-                .then((response) => {
-                    this.bpimSGR = response.data.bpimSGR;
-                }).finally(() => {
-                    this.showModal_bpim = true;
-                });
-        },
-
-        seleccionarBpim(bpimSelec){
-            if(this.cuentaSelSGR){
-                this.cuentaSelSGR[this.cuentaBuscada + '-1'] = bpimSelec[0];
-            }
-            this.showModal_bpim = false;
-            this.puedeGuardar = true;
-            
-        },
-
-        searchMonitorBpim(){
-            let keywordBpim = this.toFormData(this.searchBpim);
-            
-            axios.post(URL+'?action=filtrarBpim', keywordBpim)
-            .then((response) => {
-                this.bpimSGR = response.data.bpimSGR;
-            });
             
         },
 
