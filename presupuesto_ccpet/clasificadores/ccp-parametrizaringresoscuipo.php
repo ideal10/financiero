@@ -197,13 +197,68 @@
 			array_push($datos, $row2[5]);//porcentaje
 			array_push($detCuenta, $datos);
 		}
-		if($banNuevo2 >= 0){
-			$out['detCuenta'] = $detCuenta;
-		}else{
-			$out['detCuenta'] = 0;
+		if($banNuevo2 == 0){
+			$datos = array();
+			array_push($datos, $numcuenta);//cuenta
+			array_push($datos, $detSectorial);//detalle sectorial
+			array_push($datos, '');//aplica destinación especifica
+			array_push($datos, '');//tipo norma
+			array_push($datos, '');//numero norma
+			array_push($datos, '');//fecha norma
+			array_push($datos, '');//fuente
+			array_push($datos, '');//porcentaje
+			array_push($detCuenta, $datos);
 		}
-		
+		$out['detCuenta'] = $detCuenta;
 		$out['detSectorial'] = $detSectorial;
+	}
+
+	if($action == 'guardarT'){
+
+		$base = $_POST['nomBase'];
+		$usuario = $_POST['nomUsuario'];
+		$linkmulti = conectar_Multi($base,$usuario);
+		$linkmulti -> set_charset("utf8");
+
+		$vDetalleSec = $_POST['DetalleSec'];
+		$vDestinacion = $_POST['Destinacion'];
+		$vTipoNorma = $_POST['TipoNorma'];
+		$vfuente = $_POST['fuente'];
+		$vNumNorma = $_POST['NumNorma'];
+		$vporcentaje = $_POST['porcentaje'];
+		$vtipovalor = $_POST['tipovalor'];
+		$vinfoCuenta = explode("-", $_POST['infoCuenta']);
+		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechnorma'],$fecha);
+		$vfechnorma = "$fecha[3]-$fecha[2]-$fecha[1]";
+
+		if($vDetalleSec != ''){
+
+			$sql1 = "DELETE FROM `ccpecuentastiponormas_cab` WHERE cuenta = '$vinfoCuenta[0]' AND fuenteid = '$vinfoCuenta[1]'";
+			$res1 = mysqli_query($linkmulti, $sql1);
+
+			$sql2 = "INSERT INTO ccpecuentastiponormas_cab(cuenta, detalle_sectorial, estado,fuenteid) VALUES ('$vinfoCuenta[0]','$vDetalleSec','S','$vinfoCuenta[1]')";
+			$res2 = mysqli_query($linkmulti, $sql2);
+			$row2 = mysqli_fetch_row($res2);
+		}
+		if($vDestinacion == 'SI'){
+
+			$sql1 = "DELETE FROM `ccpecuentastiponormas` WHERE cuenta = '$vinfoCuenta[0]' AND fuenteid = '$vinfoCuenta[1]' AND fuentes = '$vfuente'";
+			$res1 = mysqli_query($linkmulti, $sql1);
+			
+			if($vDetalleSec != ''){
+
+				$sql2 = "INSERT INTO ccpecuentastiponormas(cuenta, aplicade, tiponorma, numeronorma, fechanorma, estado, detalle_sectorial, fuentes, porcentaje, fuenteid, tipovalor) VALUES ('$vinfoCuenta[0]','$vDestinacion','$vTipoNorma','$vNumNorma','$vfechnorma','S','$vDetalleSec','$vfuente','$vporcentaje', '$vinfoCuenta[1]', '$vtipovalor')";
+				$res2 = mysqli_query($linkmulti, $sql2);
+				$row2 = mysqli_fetch_row($res2);
+
+			}else{
+
+				$sql2 = "INSERT INTO ccpecuentastiponormas(cuenta, aplicade, tiponorma, numeronorma, fechanorma, estado, detalle_sectorial, fuentes, porcentaje, fuenteid, tipovalor) VALUES ('$vinfoCuenta[0]','$vDestinacion','$vTipoNorma','$vNumNorma','$vfechnorma','S','0','$vfuente','$vporcentaje', '$vinfoCuenta[1]', '$vtipovalor')";
+				$res2 = mysqli_query($linkmulti, $sql2);
+				$row2 = mysqli_fetch_row($res2);
+			}
+		}
+		$out['atguardar'] = '1';
 	}
 
 	header("Content-type: application/json");

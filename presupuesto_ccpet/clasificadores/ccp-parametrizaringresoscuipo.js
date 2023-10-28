@@ -6,7 +6,7 @@ const app = Vue.createApp({
 	data() {
 		return {
 		results: [],
-			results_seleccionados: [],
+			results_seleccionados: '',
 			results_seleccionadosOrd: [],
 			show_table_search: false,
 			show_resultados: true,
@@ -37,15 +37,16 @@ const app = Vue.createApp({
 			years: [],
 			SecPresupuestal: '',
 			SecPresup: [],
-			detSectorial: '',
+			detSectorial: '0',
 			detSecto: [],
-			destEspecifica:'',
-			tiponorma: '',
+			destEspecifica: 'NO',
+			tiponorma: '0',
 			tNorma: [],
 			numFuente:'',
 			nFuente: [],
 			numeroNorma: '',
 			valorPorcentaje: '',
+			tipoValor:'0',
 			checkTodo: false,
 		}
 	},
@@ -80,7 +81,6 @@ const app = Vue.createApp({
 					}
 				}
 			);
-			
 		},
 
 		cargarSecPresup: async function(){
@@ -124,6 +124,144 @@ const app = Vue.createApp({
 					this.nFuente =  response.data.detfuente;
 				}
 			);
+		},
+
+		guardarinfo: function(){
+			Swal.fire({
+				icon: 'question',
+				title: '¿Seguro que quieres guardar la información?',
+				showDenyButton: true,
+				confirmButtonText: 'Guardar',
+				confirmButtonColor: '#01CC42',
+				denyButtonText: 'Cancelar',
+				denyButtonColor: '#FF121A',
+			}).then(
+				(result) => {
+					if (result.isConfirmed){
+						this.validadGuardar();	
+					}
+					else if (result.isDenied){
+						Swal.fire({
+							icon: 'info',
+							title: 'No se guardo la información',
+							confirmButtonText: 'Continuar',
+							confirmButtonColor: '#FF121A',
+							timer: 2500
+						});
+					}
+				}
+			)
+		},
+
+		validadGuardar(){
+			let iniciaguardado = '0';
+			if(this.detSectorial == '0' && this.destEspecifica == 'NO'){
+				iniciaguardado = '1';
+				
+			}
+			if(this.detSectorial != '0' && this.destEspecifica == 'NO'){
+				iniciaguardado = '1';
+			}
+			if(this.destEspecifica == 'SI'){
+				if(this.tiponorma != '0'){
+					if(this.numFuente != ''){
+						if(this.numeroNorma != ''){
+							if(document.getElementById('fecha').value != ''){
+								if(this.valorPorcentaje != ''){
+									iniciaguardado = '0';
+								}else{
+									Swal.fire({
+										icon: 'error',
+										title: 'Error!',
+										text: 'Falta ingresar valor o porcentaje',
+										confirmButtonText: 'Continuar',
+										confirmButtonColor: '#FF121A',
+										timer: 2500
+									});
+									iniciaguardado = '0';
+								}
+							}else{
+								Swal.fire({
+									icon: 'error',
+									title: 'Error!',
+									text: 'Falta ingresar fecha de la norma',
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A',
+									timer: 2500
+								});
+								iniciaguardado = '0';
+							}
+						}else{
+							Swal.fire({
+								icon: 'error',
+								title: 'Error!',
+								text: 'Falta ingresar numero de norma',
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A',
+								timer: 2500
+							});
+							iniciaguardado = '0';
+						}
+					}else{
+						Swal.fire({
+							icon: 'error',
+							title: 'Error!',
+							text: 'Falta ingresar fuente',
+							confirmButtonText: 'Continuar',
+							confirmButtonColor: '#FF121A',
+							timer: 2500
+						});
+						iniciaguardado = '0';
+					}
+				}else{
+					Swal.fire({
+						icon: 'error',
+						title: 'Error!',
+						text: 'Falta ingresar tipo de norma',
+						confirmButtonText: 'Continuar',
+						confirmButtonColor: '#FF121A',
+						timer: 2500
+					});
+					iniciaguardado = '0';
+				}
+			}
+			if(iniciaguardado == '1'){
+				this.procesoguardar();
+			}
+		},
+
+		async procesoguardar(){
+			let formData = new FormData();
+			let URL2 = URL + '?action=guardarT';
+			let numFecha = document.getElementById('fecha').value;
+			let partes = this.SecPresupuestal.split('<->');
+
+			formData.append("DetalleSec", this.detSectorial);
+			formData.append("Destinacion", this.destEspecifica);
+			formData.append("TipoNorma", this.tiponorma);
+			formData.append("fuente", this.numFuente);
+			formData.append("NumNorma", this.numeroNorma);
+			formData.append("fechnorma", numFecha);
+			formData.append("porcentaje", this.valorPorcentaje);
+			formData.append("tipovalor", this.tipoValor);
+			formData.append("infoCuenta", this.results_seleccionados);
+			formData.append("nomBase", partes[1]);
+			formData.append("nomUsuario", partes[2]);
+			
+			await axios.post(URL2, formData)
+			.then((response) => {
+				if(response.data.atguardar == '1'){
+					Swal.fire({
+						icon: 'success',
+						title: 'Se ha Agregado con exito',
+						showConfirmButton: true,
+						confirmButtonText: 'Continuar',
+						confirmButtonColor: '#01CC42',
+						timer: 3500
+					})
+				}
+			})
+
 		},
 
 		async cargarParametros(){
@@ -182,9 +320,8 @@ const app = Vue.createApp({
 			await axios.post(URL2, formData)
 			.then((response) => {
 				if(response.data.detCuenta != 0){
-					this.results_seleccionadosOrd.push(response.data.detCuenta);
+					this.results_seleccionadosOrd = response.data.detCuenta;
 				}
-			
 			})
 		},
 
@@ -211,9 +348,7 @@ const app = Vue.createApp({
 			if ( ii !== -1 ) {
 				this.results_seleccionadosOrd.splice( ii, 1 );
 			}
-
 		},
-
 
 		async seleccionaCodigos(codigos){ 
 
@@ -221,31 +356,13 @@ const app = Vue.createApp({
 			
 			if(parsedobj.includes(codigos)){
 				this.removeItemFromArr(codigos);
-
 			}else{
-				this.results_seleccionados.push(codigos);
+				this.results_seleccionados = codigos;
 				this.cargarcuentas(codigos);
 			}
-			
-			//this.results_seleccionadosOrd = await this.results_seleccionados; 
 
 			this.show_resultados_seleccionados = this.results_seleccionados.length > 0 ? true : false;
 		},
-
-		/*async seleccionaCodigos(codigos){
-
-			const parsedobj = JSON.stringify(this.results_seleccionados); 
-
-			if(parsedobj.includes(codigos[0])){
-				this.removeItemFromArr(codigos);
-			}else{
-				this.results_seleccionados.push(codigos);
-			}
-
-			this.results_seleccionadosOrd = await ordenarArbol(this.accountsMayor, this.results_seleccionados);
-			
-			this.show_resultados_seleccionados = this.results_seleccionados.length > 0 ? true : false;
-		},*/
 
 		seleccionaCodigosCheck(codigos){
 
@@ -254,16 +371,9 @@ const app = Vue.createApp({
 			if(parsedobj.includes(codigos[0])){
 				this.removeItemFromArr(codigos);
 			}else{
-				this.results_seleccionados.push(codigos);
+				this.results_seleccionados = codigos;
 			}
 		},
-
-		/*async ordenarArbolCheck(){
-			
-			this.results_seleccionadosOrd = await ordenarArbol(this.accountsMayor, this.results_seleccionados);
-			
-			this.show_resultados_seleccionados = this.results_seleccionados.length > 0 ? true : false;
-		},*/
 
 		async buscarRubro(){
 
@@ -274,100 +384,6 @@ const app = Vue.createApp({
 
 		},
 
-		/* async addClasificador(){
-			console.log('hola');
-			if(this.name_clasificador != ''){
-				if(this.results_seleccionadosOrd.length > 0){
-					
-					Swal.fire({
-						title: 'Esta seguro de guardar?',
-						text: "Guardar clasificador presupuestal de ingresos, confirmar campos!",
-						icon: 'question',
-						showCancelButton: true,
-						confirmButtonColor: '#3085d6',
-						cancelButtonColor: '#d33',
-						confirmButtonText: 'Si, guardar!'
-					}).then((result) => {
-						if (result.isConfirmed) {
-
-							this.loading = true;
-
-							var formData = new FormData();
-							formData.append("nombre_clasificador", this.name_clasificador);
-							
-							axios.post(URL+'?action=guardarCab', formData)
-							.then((response) => {
-								
-								if(response.data.id_cab != ''){
-									var formData1 = new FormData();
-
-									for(let i=0; i <= this.results_seleccionadosOrd.length-1; i++){
-										const val = Object.values(this.results_seleccionadosOrd[i]).length;
-										
-										for(let x = 0; x <= val; x++){
-											formData1.append("detallesAd["+i+"][]", Object.values(this.results_seleccionadosOrd[i])[x]);
-										}
-										
-									}
-
-									formData1.append("id_cab", response.data.id_cab);
-
-									axios.post(URL+'?action=guardarDet', formData1)
-									.then((response) => {
-										if(response.data.insertaBien){
-											Swal.fire({
-												position: 'top-end',
-												icon: 'success',
-												title: 'El clasificador se guard&oacute; con Exito',
-												showConfirmButton: false,
-												timer: 1500
-											}).then((response) => {
-													this.redireccionar();
-												});
-										}else{
-											
-											Swal.fire(
-												'Error!',
-												'No se pudo guardar.',
-												'error'
-											);
-										}
-									})
-
-								}
-
-							}).catch((error) => {
-								this.error = true;
-								console.log(error)
-							}).finally(() => {
-								this.loading = false;
-							});
-						}
-					})
-
-				}else{
-					Swal.fire(
-						'Falta seleccionar rubros.',
-						'Seleccione los rubros con los que desea crear el clasificador dando clic en el listado.',
-						'warning'
-					)
-				}
-			}else{
-				Swal.fire(
-					'Falta digitar el nombre del clasificador.',
-					'Digite el nombre del clasificador en la casilla correspondiente.',
-					'warning'
-				)
-			}            
-	
-		}, */
-		//metodos par aeste archivo
-
-		/*redireccionar(){
-			
-			location.href ="ccp-generarclasificadoringresos.php";
-		},*/
-
 		toFormData(obj){
 			var form_data = new FormData();
 			for(var key in obj){
@@ -376,7 +392,7 @@ const app = Vue.createApp({
 			return form_data;
 		},
 
-		selTodo(){console.log('hola');
+		selTodo(){
 			let timerInterval
 			Swal.fire({
 				title: 'Buscando y organizando mayores de los rubros seleccionados!',

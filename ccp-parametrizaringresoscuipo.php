@@ -87,21 +87,22 @@
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
-		<table>
-			<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("ccpet");?></tr>
-			<tr>
-				<td colspan="3" class="cinta">
-					<a><img src="imagenes/add.png" title="Nuevo" onClick="location.href='ccp-parametrizaringresoscuipo.php'" class="mgbt"/></a>
-					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
-					<a><img src="imagenes/buscad.png" class="mgbt"/></a>
-					<a href="#" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
-					<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='ccp-menucuipo.php'" class="mgbt"/>
-				</td>
-			</tr>
-		</table>
-		<div class="subpantalla" style="height:78%; width:99.6%; overflow:hidden; resize: vertical;">
-			<div id="myapp" v-cloak>
+		<div id="myapp" v-cloak>
+			<table>
+				<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>	 
+				<tr><?php menu_desplegable("ccpet");?></tr>
+				<tr>
+					<td colspan="3" class="cinta">
+						<a><img src="imagenes/add.png" title="Nuevo" onClick="location.href='ccp-parametrizaringresoscuipo.php'" class="mgbt"/></a>
+						<a class="mgbt" ><img src="imagenes/guarda.png" v-on:click="guardarinfo()"/></a>
+						<a><img src="imagenes/buscad.png" class="mgbt"/></a>
+						<a href="#" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+						<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='ccp-menucuipo.php'" class="mgbt"/>
+					</td>
+				</tr>
+			</table>
+			<div class="subpantalla" style="height:78%; width:99.6%; overflow:hidden; resize: vertical;">
+			
 				<div class="row">
 					<div class="col-12">
 						<table class="inicio">
@@ -211,8 +212,12 @@
 							<div class="col-md-6" style="padding: 5px 10px 5px">
 								<input v-model="valorPorcentaje" type="text" style="width:100%;height:35px" class="form-control" style="height: auto; border-radius:4px;" placeholder="Porcentaje">
 							</div>
-							<div class="col-md-3" style="padding: 5px 10px 5px">
-								<button v-on:click="" type="submit" class="col btn btn-success" value="Agregar"  style="height: 33px; border-radius:5px;">Agregar</button>
+							<div class="col-md-6" style="padding: 5px 10px 5px">
+							<select v-model="tipoValor" style="width:100%;height:35px" class="form-control" style = "font-size: 10px; margin-top:4px">
+									<option disabled value="">Tipo de Valor...</option>
+									<option value='0'>Porcentaje</option>
+									<option value='1'>Valor</option>
+								</select>
 							</div>
 						</div>
 						<div style="margin: 0px 10px 0px 0px">
@@ -235,14 +240,14 @@
 							<table>
 								<tbody v-if="show_resultados_seleccionados">
 									<tr v-for="(result2, index) in results_seleccionadosOrd" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'" style="cursor: pointer; font: 100% sans-serif;">
-										<td width="20%"  style=" padding: 5px;">{{ result2[0][0] }}</td>
-										<td style="width:10%;text-align:Center;">{{ result2[0][1] }}</td>
-										<td style="width:10%;text-align:Center;">{{ result2[0][2] }}</td>
-										<td style="width:10%;text-align:Center;">{{ result2[0][3] }}</td>
-										<td style="width:10%;text-align:Center;">{{ result2[0][4] }}</td>
-										<td style="width:15%;text-align:Center;">{{ result2[0][5] }}</td>
-										<td style="width:15%;text-align:Center;">{{ result2[0][6] }}</td>
-										<td style="text-align:Center;">{{ result2[0][7] }}</td>
+										<td width="20%"  style=" padding: 5px;">{{ result2[0] }}</td>
+										<td style="width:10%;text-align:Center;">{{ result2[1] }}</td>
+										<td style="width:10%;text-align:Center;">{{ result2[2] }}</td>
+										<td style="width:10%;text-align:Center;">{{ result2[3] }}</td>
+										<td style="width:10%;text-align:Center;">{{ result2[4] }}</td>
+										<td style="width:15%;text-align:Center;">{{ result2[5] }}</td>
+										<td style="width:15%;text-align:Center;">{{ result2[6] }}</td>
+										<td style="text-align:Center;">{{ result2[7] }}</td>
 									</tr>
 								</tbody>
 								<tbody v-else>
@@ -252,45 +257,6 @@
 								</tbody>
 							</table>
 						</div>
-						
-						<!-- <div class="row" style="margin:0 50px 0 0; border-radius: 2px; background-color: #E1E2E2;">
-							<div class="col-md-10" style="padding: 4px">
-								<input v-on:keyup.enter="addClasificador" v-model="name_clasificador" type="text" class="form-control" style="height: auto; border-radius:4px;" placeholder="Nombre de clasificador">
-							</div>
-							<div class="col-md-2" style="padding: 4px">
-								<button v-on:click="addClasificador" type="submit" class="col btn btn-success" value="Buscar"  style="height: auto; border-radius:5px;">Guardar</button>
-							</div>
-						</div>
-
-						<div style="margin: 0 50px 0 0">
-							<table>
-								<thead>
-									<tr>
-										<td colspan="2" class='titulos' style="font: 130% sans-serif; font-weight: bold; text-align: center;">Rubros seleccionados</td>
-									</tr>
-									<tr>
-										<td class='titulos' width="30%"  style="font: 160% sans-serif; border-radius: 5px 0px 0px 0px;">Rubro</td>
-										<td class='titulos'  style="font: 160% sans-serif;">Nombre </td>
-									</tr>
-								</thead>
-							</table>
-						</div>
-						<div style="margin: 0 50px 0 0; border-radius: 0 0 0 5px; height: 62%; overflow: scroll; overflow-x: hidden; background: white; ">
-							<table class='inicio inicio--no-shadow'>
-								<tbody v-if="show_resultados_seleccionados">
-									<tr v-for="(result, index) in results_seleccionadosOrd" v-on:click="seleccionaCodigos(result)" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'" style="cursor: pointer; font: 100% sans-serif;">
-										<td width="30%" :style="result[2] == 'A' ? myStyleMayor : ''" style=" padding: 5px;">{{ result[0] }}</td>
-										<td :style="result[2] == 'A' ? myStyleMayor : ''">{{ result[1] }}</td>
-									</tr>
-								</tbody>
-								<tbody v-else>
-									<tr>
-										<td width="20%"style="font: 120% sans-serif; padding-left:10px; text-align:center;" colspan="3">Seleccione los rubros para crear clasificador</td>
-									</tr>
-								</tbody>
-							</table>
-						</div> -->
-
 					</div>
 				</div>
 
