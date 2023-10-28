@@ -2495,7 +2495,7 @@
 											$numerocuentaauxFuente[] = $fuente;
 
 											$programaticoProyecto = substr($rowAdicion[3],0, 4);
-											$sqlrCuentasSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowAdicion[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico LIKE '$programaticoProyecto%'";
+											$sqlrCuentasSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowAdicion[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico LIKE '$programaticoProyecto%' AND opcion = ''";
 											$resCuentasSGR = mysqli_query($linkmulti, $sqlrCuentasSGR);
 											$rowCuentasSGR = mysqli_fetch_row($resCuentasSGR);
 											$numerocuenta[] = $rowCuentasSGR[0];
