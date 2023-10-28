@@ -258,6 +258,7 @@ const app = Vue.createApp({
 						confirmButtonColor: '#01CC42',
 						timer: 3500
 					})
+					this.cargarcuentas(this.results_seleccionados);
 				}
 			})
 
