@@ -2227,7 +2227,7 @@
 
 							if($_POST['tipoentidad'] == 'RS' ){
 
-								fputs($Descriptor4, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tC_PROGRAMACION_DE_GASTOS_AESGPRI\r\n");
+								/* fputs($Descriptor4, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tC_PROGRAMACION_DE_GASTOS_AESGPRI\r\n"); */
 
 							}else if($_POST['tipoentidad'] == 'RG' ){
 
