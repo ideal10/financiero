@@ -11,6 +11,7 @@ const app = Vue.createApp({
 			show_table_search: false,
 			show_resultados: true,
 			show_resultados_seleccionados: false,
+			show_destEspecifica: false,
 			get_code: [],
 			get_code_1: [],
 			myStyle: {
@@ -264,6 +265,14 @@ const app = Vue.createApp({
 
 		},
 
+		valida_destEspecifica: function(){
+			if(this.destEspecifica ==  'SI'){
+				this.show_destEspecifica = true
+			}else{
+				this.show_destEspecifica = false
+			}
+		},
+
 		async cargarParametros(){
 
 			this.loading = true;
@@ -324,6 +333,8 @@ const app = Vue.createApp({
 				}
 			})
 		},
+
+
 
 		auxiliarMayor(){
 			this.accountsAux = this.accounts.filter(element => element[2] == 'C');

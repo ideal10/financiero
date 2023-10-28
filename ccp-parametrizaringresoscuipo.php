@@ -181,39 +181,39 @@
 							</div>
 
 							<div class="col-md-4" style="padding: 5px 10px 0px">
-								<select v-model="destEspecifica" style="width:100%;height:35px" class="form-control" style = "font-size: 10px; margin-top:4px">
+								<select v-model="destEspecifica" style="width:100%;height:35px" class="form-control" style = "font-size: 10px; margin-top:4px"  v-on:change="valida_destEspecifica">
 									<option disabled value="">Destinación Especifica...</option>
 									<option value='SI'>SI</option>
 									<option value='NO'>NO</option>
 								</select>
 							</div>
 						
-							<div class="col-md-8" style="padding: 5px 10px 0px">
+							<div class="col-md-8" style="padding: 5px 10px 0px" v-show="show_destEspecifica">
 								<select v-model="tiponorma" style="width:100%;height:35px" class="form-control" style = "font-size: 10px; margin-top:4px">
 									<option disabled value="">Tipo de Norma...</option>
 									<option v-for="SeltNorma in tNorma" :value="SeltNorma[0]">{{ SeltNorma[0] }} - {{ SeltNorma[1] }}</option>
 								</select>
 							</div>
 						
-							<div class="col-md-12" style="padding: 5px 10px 0px">
+							<div class="col-md-12" style="padding: 5px 10px 0px" v-show="show_destEspecifica">
 								<select v-model="numFuente" style="width:100%;height:35px" class="form-control" style = "font-size: 10px; margin-top:4px">
 									<option disabled value="">Fuente...</option>
 									<option v-for="SelnFuente in nFuente" :value="SelnFuente[0]">{{ SelnFuente[0] }} - {{ SelnFuente[1] }}</option>
 								</select>
 							</div>
 
-							<div class="col-md-6" style="padding: 5px 10px 0px">
+							<div class="col-md-6" style="padding: 5px 10px 0px" v-show="show_destEspecifica">
 								<input v-model="numeroNorma" type="text" style="width:100%;height:35px" class="form-control" style="height: auto; border-radius:4px;" placeholder="Número de la norma">
 							</div>
 
-							<div class="col-md-6" style="padding: 5px 10px 0px">
+							<div class="col-md-6" style="padding: 5px 10px 0px" v-show="show_destEspecifica">
 								<input type="text" id="fecha" name="fecha" style="width:100%;height:35px" class="form-control colordobleclik" title="DD/MM/YYYY" placeholder="Fecha Norma" onchange=""  onDblClick="displayCalendarFor('fecha');" readonly autocomplete="off">
 							</div>
-							<div class="col-md-6" style="padding: 5px 10px 5px">
+							<div class="col-md-6" style="padding: 5px 10px 5px" v-show="show_destEspecifica">
 								<input v-model="valorPorcentaje" type="text" style="width:100%;height:35px" class="form-control" style="height: auto; border-radius:4px;" placeholder="Porcentaje">
 							</div>
-							<div class="col-md-6" style="padding: 5px 10px 5px">
-							<select v-model="tipoValor" style="width:100%;height:35px" class="form-control" style = "font-size: 10px; margin-top:4px">
+							<div class="col-md-6" style="padding: 5px 10px 5px" v-show="show_destEspecifica">
+								<select v-model="tipoValor" style="width:100%;height:35px" class="form-control" style = "font-size: 10px; margin-top:4px">
 									<option disabled value="">Tipo de Valor...</option>
 									<option value='0'>Porcentaje</option>
 									<option value='1'>Valor</option>
