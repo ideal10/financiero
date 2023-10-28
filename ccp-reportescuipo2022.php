@@ -346,7 +346,7 @@
 					$cantCategorias = 1;
 					if($_POST['reporte'] == 6){
 						$cantCategorias = 4;
-						$namearch6 = "archivos/".$informes[$_POST['reporte']]."c.txt";
+						$namearch6 = "archivos/".$informes[$_POST['reporte']].".txt";
 						$Descriptor6 = fopen($namearch6, "w+");
 					}
 					echo "<div class='subpantallap' style='height:66.5%; width:99.6%;overflow-x:hidden'>";
@@ -740,7 +740,7 @@
 								$Descriptor4 = fopen($namearch4, "w+");
 								if($_POST['tipoentidad'] == 'RS' ){
 
-									fputs($DescriptoR6, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu."\tB_EJECUCION_DE_INGRESOS_AESGPRI\r\n");
+									fputs($Descriptor6, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu."\tB_EJECUCION_DE_INGRESOS_AESGPRI\r\n");
 
 									fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";B_EJECUCION_DE_INGRESOS_AESGPRI\r\n");
 									fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;AESGPRIET;TOTAL RECAUDO\r\n");
@@ -2068,6 +2068,8 @@
 
 								if($_POST['tipoentidad'] == 'RS' ){
 
+									fputs($Descriptor6, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tC_PROGRAMACION_DE_GASTOS_AESGPRI\r\n");
+
 									fputs($Descriptor4, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tC_PROGRAMACION_DE_GASTOS_AESGPRI\r\n");
 
 								}else if($_POST['tipoentidad'] == 'RG' ){
@@ -2075,6 +2077,8 @@
 									fputs($Descriptor6, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tPROGRAMACION_DE_GASTOS"."\t".$fecha_actual."\r\n");
 
 								}else{
+
+									fputs($Descriptor6, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tC_PROGRAMACION_DE_GASTOS\r\n");
 
 									fputs($Descriptor2, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tC_PROGRAMACION_DE_GASTOS\r\n");
 
