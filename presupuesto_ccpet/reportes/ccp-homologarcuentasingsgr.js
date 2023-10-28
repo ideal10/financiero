@@ -50,9 +50,9 @@ const app = Vue.createApp({
 
         puedeGuardar: false,
 
-        fuentesSGR : [],
-        showModal_fuentes: false,
-        searchFuente : {keywordFuente: ''},
+        bpimSGR : [],
+        showModal_bpim: false,
+        searchBpim : {keywordBpim: ''},
 
         tiposRecursosSGR : [],
         showModal_tiposRecursos: false,
@@ -61,6 +61,12 @@ const app = Vue.createApp({
         tercerosSGR : [],
         showModal_terceros: false,
         searchTercero : {keywordTercero: ''},
+
+        politicasPublicasSGR : [],
+        showModal_politicas_publicas: false,
+        searchPoliticaPublica : {keywordPoliticaPublica: ''},
+
+        rubroVentanaEmergente: '',
 
       }
     },
@@ -105,7 +111,8 @@ const app = Vue.createApp({
                 this.rubrosInicial = response.data.rubrosInicial;
                 this.accounts = response.data.accounts;
                 this.fuentes = response.data.fuentes;
-                this.cuentaSelSGR = response.data.cuentaSelSGR;
+                if(response.data.cuentaSelSGR)
+                    this.cuentaSelSGR = response.data.cuentaSelSGR;
 
             }).catch((error) => {
                 this.error = true;
@@ -250,36 +257,38 @@ const app = Vue.createApp({
             
         },
 
-        async agregarFuenteSGR(cuentaBuscada){
+        async agregarBpimSGR(cuentaBuscada, nombreCuentaBuscada){
+            this.rubroVentanaEmergente = cuentaBuscada.split('-')[0] + ' - ' + nombreCuentaBuscada;
             this.cuentaBuscada = cuentaBuscada;
-            await axios.post(URL+'?action=cargarFuentes')
+            await axios.post(URL+'?action=cargarBpim')
                 .then((response) => {
-                    this.fuentesSGR = response.data.fuentesSGR;
+                    this.bpimSGR = response.data.bpimSGR;
                 }).finally(() => {
-                    this.showModal_fuentes = true;
+                    this.showModal_bpim = true;
                 });
         },
 
-        seleccionarFuente(fuenteSelec){
-            if(this.cuentaSelSGR && this.cuentaSelSGR[this.cuentaBuscada + '-1'] == ''){
-                this.cuentaSelSGR[this.cuentaBuscada + '-1'] = fuenteSelec[1];
+        seleccionarBpim(bpimSelec){
+            if(this.cuentaSelSGR){
+                this.cuentaSelSGR[this.cuentaBuscada + '-1'] = bpimSelec[0];
             }
-            this.showModal_fuentes = false;
+            this.showModal_bpim = false;
             this.puedeGuardar = true;
             
         },
 
-        searchMonitorFuente(){
-            let keywordFuente = this.toFormData(this.searchFuente);
+        searchMonitorBpim(){
+            let keywordBpim = this.toFormData(this.searchBpim);
             
-            axios.post(URL+'?action=filtrarFuentes', keywordFuente)
+            axios.post(URL+'?action=filtrarBpim', keywordBpim)
             .then((response) => {
-                this.fuentesSGR = response.data.fuentesSGR;
+                this.bpimSGR = response.data.bpimSGR;
             });
             
         },
 
-        async agregarTipoRecursoSGR(cuentaBuscada){
+        async agregarTipoRecursoSGR(cuentaBuscada, nombreCuentaBuscada){
+            this.rubroVentanaEmergente = cuentaBuscada.split('-')[0] + ' - ' + nombreCuentaBuscada;
             this.cuentaBuscada = cuentaBuscada;
             await axios.post(URL+'?action=cargarTiposRecursos')
                 .then((response) => {
@@ -290,7 +299,8 @@ const app = Vue.createApp({
         },
 
         seleccionarTipoRecurso(tipoRecursoSelec){
-            if(this.cuentaSelSGR && this.cuentaSelSGR[this.cuentaBuscada + '-2'] == ''){
+            console.log(this.cuentaSelSGR);
+            if(this.cuentaSelSGR){
                 this.cuentaSelSGR[this.cuentaBuscada + '-2'] = tipoRecursoSelec[1];
             }
             /* this.cuentaSelSGR[this.cuentaBuscada + '-2'] = tipoRecursoSelec[1]; */
@@ -309,7 +319,8 @@ const app = Vue.createApp({
             
         },
 
-        async agregarTerceroSGR(cuentaBuscada){
+        async agregarTerceroSGR(cuentaBuscada, nombreCuentaBuscada){
+            this.rubroVentanaEmergente = cuentaBuscada.split('-')[0] + ' - ' + nombreCuentaBuscada;
             this.cuentaBuscada = cuentaBuscada;
             await axios.post(URL+'?action=cargarTerceros')
                 .then((response) => {
@@ -320,7 +331,7 @@ const app = Vue.createApp({
         },
 
         seleccionarTercero(terceroSelec){
-            if(this.cuentaSelSGR && this.cuentaSelSGR[this.cuentaBuscada + '-3'] == ''){
+            if(this.cuentaSelSGR){
                 this.cuentaSelSGR[this.cuentaBuscada + '-3'] = terceroSelec[1];
             }
             /* this.cuentaSelSGR[this.cuentaBuscada + '-3'] = terceroSelec[1]; */
@@ -335,6 +346,37 @@ const app = Vue.createApp({
             axios.post(URL+'?action=filtrarTerceros', keywordTercero)
             .then((response) => {
                 this.tercerosSGR = response.data.tercerosSGR;
+            });
+            
+        },
+
+        async agregarPoliticaPublicaSGR(politicaPublicaBuscada, nombreCuentaBuscada){
+            this.rubroVentanaEmergente = politicaPublicaBuscada.split('-')[0] + ' - ' + nombreCuentaBuscada;
+            this.cuentaBuscada = politicaPublicaBuscada;
+            await axios.post(URL+'?action=cargarPoliticasPublicas')
+                .then((response) => {
+                    this.politicasPublicasSGR = response.data.politicasPublicasSGR;
+                }).finally(() => {
+                    this.showModal_politicas_publicas = true;
+                });
+        },
+
+        seleccionarPoliticaPublica(politicaPublicaSelec){
+            if(this.cuentaSelSGR){
+                this.cuentaSelSGR[this.cuentaBuscada + '-4'] = politicaPublicaSelec[1];
+            }
+            /* this.cuentaSelSGR[this.cuentaBuscada + '-3'] = terceroSelec[1]; */
+            this.showModal_politicas_publicas = false;
+            this.puedeGuardar = true;
+            
+        },
+
+        searchMonitorPoliticaPublica(){
+            let keywordPoliticaPublica = this.toFormData(this.searchPoliticaPublica);
+            
+            axios.post(URL+'?action=filtrarPoliticasPublicas', keywordPoliticaPublica)
+            .then((response) => {
+                this.politicasPublicasSGR = response.data.politicasPublicasSGR;
             });
             
         },

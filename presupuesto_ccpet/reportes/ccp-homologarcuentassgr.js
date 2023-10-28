@@ -108,7 +108,8 @@ const app = Vue.createApp({
                 this.rubrosAdInv = response.data.rubrosAdInv;
                 this.rubrosTrasladosCredInv = response.data.rubrosTrasladosCredInv;
                 this.nombreRubrosInv = response.data.nombreRubrosInv;
-                this.cuentaSelSGR = response.data.cuentaSelSGR;
+                if(response.data.cuentaSelSGR)
+                    this.cuentaSelSGR = response.data.cuentaSelSGR;
 
             }).catch((error) => {
                 this.error = true;
@@ -313,7 +314,7 @@ const app = Vue.createApp({
         },
 
         seleccionarFuente(fuenteSelec){
-            if(this.cuentaSelSGR && this.cuentaSelSGR[this.cuentaBuscada + '-1'] == ''){
+            if(this.cuentaSelSGR){
                 this.cuentaSelSGR[this.cuentaBuscada + '-1'] = fuenteSelec[1];
             }
             /* this.cuentaSelSGR[this.cuentaBuscada + '-1'] = fuenteSelec[1]; */
@@ -344,7 +345,7 @@ const app = Vue.createApp({
 
         seleccionarTipoRecurso(tipoRecursoSelec){
          
-            if(this.cuentaSelSGR && this.cuentaSelSGR[this.cuentaBuscada + '-2'] == ''){
+            if(this.cuentaSelSGR){
                 this.cuentaSelSGR[this.cuentaBuscada + '-2'] = tipoRecursoSelec[1];
             }
             /* this.cuentaSelSGR[this.cuentaBuscada + '-2'] = tipoRecursoSelec[1]; */
@@ -375,7 +376,7 @@ const app = Vue.createApp({
 
         seleccionarTercero(terceroSelec){
          
-            if(this.cuentaSelSGR && this.cuentaSelSGR[this.cuentaBuscada + '-3'] == ''){
+            if(this.cuentaSelSGR){
                 this.cuentaSelSGR[this.cuentaBuscada + '-3'] = terceroSelec[1];
             }
             /* this.cuentaSelSGR[this.cuentaBuscada + '-3'] = terceroSelec[1]; */

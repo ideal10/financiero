@@ -131,32 +131,32 @@
         $out['cuentasSGR'] = $cuentasSGR;
     }
 
-    if($action == 'cargarFuentes'){
+    if($action == 'cargarBpim'){
 
-        $fuentesSGR = [];
-        $sqlr = "SELECT * FROM sgr_f_financiacion ORDER BY id ASC";
+        $bpimSGR = [];
+        $sqlr = "SELECT codigo, nombre FROM ccpproyectospresupuesto ORDER BY id ASC";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
-            array_push($fuentesSGR, $row);
+            array_push($bpimSGR, $row);
         }
 
-        $out['fuentesSGR'] = $fuentesSGR;
+        $out['bpimSGR'] = $bpimSGR;
 
     }
 
-    if($action == 'filtrarFuentes'){
+    if($action == 'filtrarBpim'){
 
-        $keywordFuente=$_POST['keywordFuente'];
+        $keywordBpim=$_POST['keywordBpim'];
 
-        $fuentesSGR = array();
+        $bpimSGR = array();
 
-        $sqlr = "SELECT * FROM sgr_f_financiacion WHERE concat_ws(' ', codigo, nombre) LIKE '%$keywordFuente%' ORDER BY id ASC";//echo $sqlr;
+        $sqlr = "SELECT codigo, nombre FROM ccpproyectospresupuesto WHERE concat_ws(' ', codigo, nombre) LIKE '%$keywordBpim%' ORDER BY id ASC";//echo $sqlr;
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
-            array_push($fuentesSGR, $row);
+            array_push($bpimSGR, $row);
         }
 
-        $out['fuentesSGR'] = $fuentesSGR;
+        $out['bpimSGR'] = $bpimSGR;
     }
 
     if($action == 'cargarTiposRecursos'){
@@ -213,6 +213,34 @@
         }
 
         $out['tercerosSGR'] = $tercerosSGR;
+    }
+
+    if($action == 'cargarPoliticasPublicas'){
+
+        $politicasPublicasSGR = [];
+        $sqlr = "SELECT * FROM ccpet_politicapublica ORDER BY codigo ASC";
+        $res = mysqli_query($linkbd, $sqlr);
+        while($row = mysqli_fetch_row($res)){
+            array_push($politicasPublicasSGR, $row);
+        }
+
+        $out['politicasPublicasSGR'] = $politicasPublicasSGR;
+
+    }
+
+    if($action == 'filtrarPoliticasPublicas'){
+
+        $keywordPoliticaPublica=$_POST['keywordPoliticaPublica'];
+
+        $politicasPublicasSGR = array();
+
+        $sqlr = "SELECT * FROM ccpet_politicapublica WHERE concat_ws(' ', codigo, nombre) LIKE '%$keywordPoliticaPublica%' ORDER BY codigo ASC";//echo $sqlr;
+        $res = mysqli_query($linkbd, $sqlr);
+        while($row = mysqli_fetch_row($res)){
+            array_push($politicasPublicasSGR, $row);
+        }
+
+        $out['politicasPublicasSGR'] = $politicasPublicasSGR;
     }
 
     if($action == 'guardarCab'){
