@@ -157,7 +157,6 @@ const app = Vue.createApp({
 			let iniciaguardado = '0';
 			if(this.detSectorial == '0' && this.destEspecifica == 'NO'){
 				iniciaguardado = '1';
-				
 			}
 			if(this.detSectorial != '0' && this.destEspecifica == 'NO'){
 				iniciaguardado = '1';
@@ -168,7 +167,7 @@ const app = Vue.createApp({
 						if(this.numeroNorma != ''){
 							if(document.getElementById('fecha').value != ''){
 								if(this.valorPorcentaje != ''){
-									iniciaguardado = '0';
+									iniciaguardado = '1';
 								}else{
 									Swal.fire({
 										icon: 'error',
