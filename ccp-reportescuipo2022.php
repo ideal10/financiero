@@ -745,6 +745,34 @@
 								$mod01 = "<td colspan='7' class='titulos'><p class='neon_titulos'>.: B. EJECUCI&Oacute;N DE INGRESOS AESGPR:</p></td>";
 								$mod02 = "<td class='titulos2'>AESGPRIET</td>";
 
+								echo "
+								<table class='inicio' align='center'>
+									<tr>
+										$mod01
+									</tr>
+									<tr>
+										<td style='width:20%;' colspan='4' id='totalcuentas'></td>
+										<td colspan='3'>
+											<div id='progreso' class='ProgressBar' style='display:none; float:left'>
+												<div class='ProgressBarText'><span id='getprogress'></span>&nbsp;% </div>
+												<div id='getProgressBarFill'></div>
+											</div>
+										</td>
+										<td colspan='4'>
+											<div id='progreso2' class='ProgressBar2' style='display:none; float:left'>
+												<div class='ProgressBarText2'><span id='getprogress2'></span>&nbsp;% </div>
+												<div id='getProgressBarFill2'></div>
+											</div>
+										</td>
+										<td colspan='5' id='titulosubproceso'></td>
+									</tr>
+									<tr>
+										<td class='titulos2' style='width:2px;'><img src='imagenes/plus.gif'></td>
+										<td class='titulos2' colspan='2'>&Aacute;RBOL DE CONCEPTOS</td>
+										$mod02
+										<td class='titulos2'>TOTAL RECAUDO</td>
+									</tr>";
+
 							}elseif($_POST['tipoentidad'] == 'RG' ){
 
 								echo"<table class='inicio' align='center'>
