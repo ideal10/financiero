@@ -164,19 +164,19 @@
 							<tr>
 								<td class="textonew01" style="width:3.5cm;">.: Referencia:</td>
 								<td>
-									<input type="text" v-model="referencia" name="referencia" readonly>
+									<input type="text" v-model="referencia" name="referencia">
 								</td>
 								
 								<td class="textonew01" style="width:3.5cm;">.: Modelo:</td>
 								<td>
-									<input type="text" v-model="modelo" name="modelo" readonly>
+									<input type="text" v-model="modelo" name="modelo">
 								</td>
 							</tr>
 
 							<tr>
-								<td class="textonew01" style="width:3.5cm;">.: Serie:</td>
+								<td class="textonew01" style="width:3.5cm;">.: Serial:</td>
 								<td>
-									<input type="text" v-model="serial" name="serial" readonly>
+									<input type="text" v-model="serial" name="serial">
 								</td>
 
 								<td class="textonew01" style="width:3.5cm;">.: Estado:</td>
