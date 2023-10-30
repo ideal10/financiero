@@ -113,8 +113,11 @@
         $area = $_POST['area'];
         $prototipo = $_POST['prototipo'];
         $placa = $_POST['placa'];
+        $referencia = $_POST['referencia'];
+        $modelo = $_POST['modelo'];
+        $serial = $_POST['serial'];
 
-        $sqlActivosDet = "UPDATE acticrearact_det SET fechacom = '$fechaCompra', fechact = '$fechaActivacion', valor = '$valorActivo', area = '$area', prototipo = '$prototipo' WHERE placa = '$placa'";
+        $sqlActivosDet = "UPDATE acticrearact_det SET fechacom = '$fechaCompra', fechact = '$fechaActivacion', valor = '$valorActivo', area = '$area', prototipo = '$prototipo', referencia = '$referencia', modelo = '$modelo', serial = '$serial' WHERE placa = '$placa'";
         mysqli_query($linkbd, $sqlActivosDet);
 
         $sqlResponsable = "UPDATE acticrearact_det_responsable SET tercero = '$responsable' WHERE placa = '$placa'";

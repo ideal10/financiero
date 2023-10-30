@@ -264,6 +264,9 @@ var app = new Vue({
                     formData.append("area", this.area);
                     formData.append("prototipo", this.prototipo);
                     formData.append("responsable", this.cedula);
+                    formData.append("referencia", this.referencia);
+                    formData.append("modelo", this.modelo);
+                    formData.append("serial", this.serial);
 
                     axios.post(URLSECOND + '?action=guardar', formData)
                     .then((response) => {
@@ -276,7 +279,8 @@ var app = new Vue({
                                 showConfirmButton: false,
                                 timer: 1500
                             }).then((response) => {
-                                app.redireccionar();
+                                
+                                
                             });
                         }
                         else{
