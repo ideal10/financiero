@@ -104,7 +104,7 @@
 					<div>
 						<table class="inicio">
 							<tr>
-								<td class="titulos" colspan="8">.: Orden de activación:</td>
+								<td class="titulos" colspan="8">.: Movimiento de salida:</td>
                             	<td class="cerrar" style="width:4%" onClick="location.href='inve-principal.php'">Cerrar</td>
 							</tr>
 
