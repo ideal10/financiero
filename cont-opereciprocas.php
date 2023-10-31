@@ -2,7 +2,7 @@
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 
-	ini_set('max_execution_time',3600);
+	ini_set('max_execution_time', 0);
 	require "comun.inc";
 	require "funciones.inc";
 	require "validaciones.inc";
@@ -906,7 +906,7 @@
 										$pctasb["$row[0]"][0]=$row[0];
 										$pctasb["$row[0]"][2]+=$row[1];
 										$pctasb["$row[0]"][3]+=$row[2];
-										$pctasb["$row[0]"][4]=$rowM[1];
+										$pctasb["$row[0]"][4]=$row[3];
 									}
 								}
 
@@ -937,7 +937,7 @@
 									while ($row =mysqli_fetch_row($res)){
 										$pctasb["$row[0]"][0]=$row[0];
 										$pctasb["$row[0]"][1]+=$row[1];
-										$pctasb["$row[0]"][4]=$rowM[1];
+										$pctasb["$row[0]"][4]=$row[2];
 									}
 								}
 
@@ -978,7 +978,7 @@
 										while ($row =mysqli_fetch_row($res)){
 											$pctasb["$row[0]"][0]=$row[0];
 											$pctasb["$row[0]"][1]+=$row[1];
-											$pctasb["$row[0]"][4]=$rowM[1];
+											$pctasb["$row[0]"][4]=$row[2];
 										}
 									}
 								} 
@@ -1018,7 +1018,8 @@
 								if(($pctasb[$k][1]<0 || $pctasb[$k][1]>0) || ($pctasb[$k][2]<0 || $pctasb[$k][2]>0) || ($pctasb[$k][3]<0 || $pctasb[$k][3]>0))
 								{
 									$saldofinal=$pctasb[$k][1]+$pctasb[$k][2]-$pctasb[$k][3];
-									$nomc=existecuentanicsp($pctasb[$k][0]);	 
+									/* $nomc=existecuentanicsp($pctasb[$k][0]); */	 
+									$nomc='';	 
 									
 									$sqlr="insert into usr_session (id,cuenta,nombrecuenta,saldoinicial,debito,credito,saldofinal,entidaReciproca) values($i,'".$pctasb[$k][0]."','".$nomc."','".$pctasb[$k][1]."','".$pctasb[$k][2]."','".$pctasb[$k][3]."','".$saldofinal."','".$pctasb[$k][4]."')";
 									mysqli_query($linkbd_v7, $sqlr);
