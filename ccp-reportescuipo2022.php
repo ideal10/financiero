@@ -3015,7 +3015,7 @@
 							$Descriptor1 = fopen($namearch, "w+");
 							$namearch2 = "archivos/".$informes[$_POST['reporte']].".txt";
 							$Descriptor2 = fopen($namearch2, "w+");
-							$namearch3 = "archivos/".$informes[$_POST['reporte']]."B.txt";
+							$namearch3 = "archivos/".$informes[$_POST['reporte']]."b.txt";
 							$Descriptor3 = fopen($namearch3, "w+");
 							$namearch4 = "archivos/".$informes[$_POST['reporte']]."_AESGPRI.txt";
 							$Descriptor4 = fopen($namearch4, "w+");
