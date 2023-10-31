@@ -143,7 +143,7 @@
             <input type="hidden" name="periodo" id="periodo" value="<?php echo $_POST['periodo'] ?>"> 
     		<table class="inicio" align="center"> 
       		<tr>
-        		<td class="titulos" colspan="10">Operaciones Reciprocas</td>
+        		<td class="titulos" colspan="10">Operaciones Reciprocas.</td>
         		<td class="cerrar" style="width:7%;"><a href="cont-principal.php">&nbsp;Cerrar</a></td>
      		</tr>   
       		<tr>
