@@ -37,17 +37,17 @@
 		$this->SetY(7);
 	    $this->Cell(50.1);
 			
-		$this->Cell(149,31,'Salida Directa',0,1,'C');
+		$this->Cell(149,31,'SALIDA POR TRASLADO',0,1,'C');
 
 		$this->SetY(8);
     	$this->Cell(50.1);
-	    $this->Cell(149,20,''.$_POST['ntipoentra'],0,0,'C'); 
+	    $this->Cell(149,20,"203",0,0,'C'); 
 //************************************
 	    $this->SetFont('Arial','B',10);
 	
 		$this->SetY(27);
 		$this->Cell(50.2);
-		$this->multiCell(209.5,4,''.utf8_decode($_POST['descripcion']),'T','L');
+		$this->multiCell(209.5,4,$_POST['descripcion'],'T','L');
 	
 		$this->SetY(10);
     	$this->Cell(222.1);
@@ -57,15 +57,11 @@
 	
 		$this->SetY(12);
 		$this->Cell(223);
-		$this->Cell(35,5,'Consecutivo : '.$_POST['consec'],0,0,'L');
-
-		$this->SetY(16);
-		$this->Cell(223);
-		$this->Cell(35,5,'SOLICITUD : '.$_POST['tipoMov'],0,0,'L');
+		$this->Cell(35,5,'Consecutivo: '.$_POST['consecutivo'],0,0,'L');
 	
 		$this->SetY(20);
 	    $this->Cell(223);
-		$this->Cell(35,5,'FECHA: '.$_POST['fecha'],0,0,'L');
+		$this->Cell(35,5,'Fecha: '.$_POST['fecha'],0,0,'L');
 
 		$this->SetY(27);
 		$this->Cell(50.2);
@@ -139,7 +135,7 @@ $total=0;
 $cant=0;
 $cont=1;
 
-for ($i=0; $i < count($_POST['codunsd']); $i++) {
+for ($i=0; $i < count($_POST['codArticulo']); $i++) {
 
 	$v=$pdf->gety();
     if($v>=160){
@@ -158,17 +154,17 @@ for ($i=0; $i < count($_POST['codunsd']); $i++) {
 	if($cant==0)
 		$cant=$row[4];
     $pdf->Cell(2);
-    $pdf->Cell(15,4,$cont,0,0,'L',1);//descrip
-    $pdf->Cell(30,4,$_POST['codunsd'][$i],0,0,'L',1);//descrip
-    $pdf->Cell(30,4,$_POST['codinard'][$i],0,0,'L',1);//descrip
-	$pdf->MultiCell(63,4,utf8_decode($_POST['nomartd'][$i]),0,'L',true);//descrip
+    $pdf->Cell(15,4,$cont,0,0,'L',1);
+    $pdf->Cell(30,4,"",0,0,'L',1);
+    $pdf->Cell(40,4,$_POST['codArticulo'],0,0,'L',1);
+	$pdf->MultiCell(63,4,utf8_decode($_POST['nomArticulo']),0,'L',true);
 	$w=$pdf->gety();
 	$pdf->SetY($v);
 	$pdf->SetX(155);
-	$pdf->Cell(24,4,$_POST['cantidadd'][$i],0,0,'L',1);//descrip
-	$pdf->Cell(8,4,$_POST['unidadd'][$i],0,0,'R',1);//descrip
-    $pdf->Cell(30,4,number_format($_POST['valunit'][$i]),0,0,'R',1);//descrip
-    $pdf->Cell(30,4,number_format($_POST['valtotal'][$i]),0,1,'R',1);//descrip	
+	$pdf->Cell(24,4,$_POST['canSalida'],0,0,'L',1);
+	$pdf->Cell(8,4,$_POST['unidadMedida'],0,0,'R',1);
+    $pdf->Cell(30,4,$_POST['valorUnidad'],0,0,'R',1);
+    $pdf->Cell(30,4,$_POST['valorTotal'],0,1,'R',1);
     $con=$con+1;
 	$cont+=1;
 	$pdf->SetY($w);
@@ -180,7 +176,7 @@ $pdf->line(10.1,$v-2,269,$v-2);
 $pdf->Cell(185);
 $pdf->SetFont('Arial','B',9);
 $pdf->Cell(30,4,'Total',0,0,'C');
-$pdf->Cell(26,4,''.number_format($_POST['totalart']),0,1,'C');
+$pdf->Cell(26,4,$_POST['valorTotal'],0,1,'C');
 $pdf->ln(3);
 
 $linkbd = conectar_v7();
@@ -198,8 +194,8 @@ $linkbd -> set_charset("utf8");
     }
 
     $x=$pdf->getx();
-	$pdf->RoundedRect($x+7, $v, 120 , 40, 1.2,'' );
-	$pdf->RoundedRect($x+130, $v, 120 , 40, 1.2,'' );
+	$pdf->RoundedRect($x+7, $v, 90 , 40, 1.2,'' );
+	$pdf->RoundedRect($x+130, $v, 90 , 40, 1.2,'' );
     $pdf->Cell(8);
     $pdf->Cell(125,6,'ENTREGA: ',0,0,'L');
     $pdf->Cell(200,6,'RECIBIO: ',0,0,'L');
@@ -208,15 +204,15 @@ $linkbd -> set_charset("utf8");
     $pdf->Cell(125,6,'Firma: ',0,0,'L');
     $pdf->Cell(125,6,'Firma: ',0,0,'L');
     $w=$pdf->gety();
-    $pdf->line(30,$w+4,80,$w+4);
+    $pdf->line(30,$w+4,100,$w+4);
     $pdf->line(155,$w+4,210,$w+4);
     $pdf->ln(5.5);
     $pdf->Cell(8);
     $pdf->Cell(125,6,'Nombre: ',0,0,'L');
     $pdf->Cell(200,6,'Nombre: ',0,0,'L');
     $w=$pdf->gety();
-    $pdf->line(35,$w+4,130,$w+4);
-	$pdf->line(155,$w+4,210,$w+4);
+    $pdf->line(35,$w+4,100,$w+4);
+	$pdf->line(158,$w+4,210,$w+4);
     $pdf->ln(5.5);
     $pdf->Cell(8);
     $pdf->Cell(125,6,'C.C: ',0,0,'L');
@@ -226,19 +222,5 @@ $linkbd -> set_charset("utf8");
 	$pdf->line(155,$w+4,210,$w+4);
     $pdf->ln(5.5);
     $pdf->Cell(8);
-    $pdf->Cell(125,6,'Direccion: ',0,0,'L');
-    $w=$pdf->gety();
-    $pdf->line(36,$w+4,130,$w+4);
-    $pdf->ln(5.5);
-    $pdf->Cell(8);
-    $pdf->Cell(125,6,'Telefono: ',0,0,'L');
-    $w=$pdf->gety();
-    $pdf->line(35,$w+4,80,$w+4);
-    $pdf->ln(5.5);
-    $pdf->Cell(8);
-    $pdf->Cell(125,6,'Correo Electronico: ',0,0,'L');
-    $w=$pdf->gety();
-	$pdf->line(50,$w+4,130,$w+4);
-
 $pdf->Output();
 ?> 
