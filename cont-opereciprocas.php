@@ -868,10 +868,10 @@
 								$pctasb["$rowM[0]$rowM[1]"][3]=0;
 								$pctasb["$rowM[0]$rowM[1]"][4]=$rowM[1];
 							}
-							$sqlr2="select distinct cuenta, tercero, valor from cuentasreciprocas where estado ='S' AND valor = 0 group by cuenta, tercero order by cuenta ";
+							/* $sqlr2="select distinct cuenta, tercero, valor from cuentasreciprocas where estado ='S' AND valor = 0 group by cuenta, tercero order by cuenta ";
 							$rescta=mysqli_query($linkbd_v7, $sqlr2);
 							
-							while($rowM = mysqli_fetch_row($rescta)){
+							while($rowM = mysqli_fetch_row($rescta)){ */
 
 								
 								//mysqli_free_result($rescta);
@@ -881,8 +881,9 @@
 								$sqlr3="SELECT DISTINCT
 								SUBSTR(comprobante_det.cuenta,1,$tam),
 								sum(comprobante_det.valdebito),
-								sum(comprobante_det.valcredito)
-								FROM comprobante_det, comprobante_cab
+								sum(comprobante_det.valcredito), 
+								cuentasreciprocas.tercero
+								FROM comprobante_det, comprobante_cab, cuentasreciprocas
 								WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
 								AND comprobante_det.numerotipo = comprobante_cab.numerotipo
 								AND comprobante_cab.estado = 1
@@ -890,7 +891,8 @@
 								OR comprobante_det.valcredito > 0)
 								AND comprobante_cab.fecha BETWEEN '$fechaf1' AND '$fechaf2'
 								AND comprobante_det.tipo_comp <> 7 AND comprobante_det.tipo_comp <> 100 AND comprobante_det.tipo_comp <> 102 AND comprobante_det.tipo_comp <> 101 AND comprobante_det.tipo_comp <> 103 ".$critcons." ".$critconscierre."
-								AND SUBSTR(comprobante_det.cuenta,1,$tam) = '$rowM[0]'
+								AND SUBSTR(comprobante_det.cuenta,1,$tam) = cuentasreciprocas.cuenta
+								AND cuentasreciprocas.valor = 0
 								AND comprobante_det.centrocosto like '%$_POST[cc]%'
 								GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 								ORDER BY comprobante_det.cuenta";
@@ -912,15 +914,17 @@
 								$sqlr3="SELECT DISTINCT
 								SUBSTR(comprobante_det.cuenta,1,$tam),
 								sum(comprobante_det.valdebito)-
-								sum(comprobante_det.valcredito)
-								FROM comprobante_det, comprobante_cab
+								sum(comprobante_det.valcredito),
+								cuentasreciprocas.tercero
+								FROM comprobante_det, comprobante_cab, cuentasreciprocas
 								WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
 								AND comprobante_det.numerotipo = comprobante_cab.numerotipo
 								AND comprobante_cab.estado = 1
 								AND (comprobante_det.valdebito > 0
 								OR comprobante_det.valcredito > 0)         
 								AND comprobante_det.tipo_comp = 102
-								AND SUBSTR(comprobante_det.cuenta,1,$tam) = '$rowM[0]'   
+								AND SUBSTR(comprobante_det.cuenta,1,$tam) = cuentasreciprocas.cuenta  
+								AND cuentasreciprocas.valor = 0
 								AND comprobante_det.centrocosto like '%$_POST[cc]%' $critcons $critcons2
 								GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 								ORDER BY comprobante_det.cuenta";
@@ -945,8 +949,9 @@
 									$sqlr3="SELECT DISTINCT
 									SUBSTR(comprobante_det.cuenta,1,$tam),
 									sum(comprobante_det.valdebito)-
-									sum(comprobante_det.valcredito)
-									FROM comprobante_det, comprobante_cab
+									sum(comprobante_det.valcredito),
+									cuentasreciprocas.tercero
+									FROM comprobante_det, comprobante_cab, cuentasreciprocas
 									WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
 									AND comprobante_det.numerotipo = comprobante_cab.numerotipo
 									AND comprobante_cab.estado = 1
@@ -959,7 +964,8 @@
 									AND comprobante_det.tipo_comp <> 102
 									AND comprobante_det.tipo_comp <> 7  $critcons $critcons2  
 									AND comprobante_cab.fecha BETWEEN '$fecini' AND '$fechafa2'
-									AND SUBSTR(comprobante_det.cuenta,1,$tam) = '$rowM[0]'
+									AND SUBSTR(comprobante_det.cuenta,1,$tam) = cuentasreciprocas.cuenta  
+									AND cuentasreciprocas.valor = 0
 									AND comprobante_det.centrocosto like '%$_POST[cc]%'
 									GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 									ORDER BY comprobante_det.cuenta";
@@ -976,7 +982,7 @@
 										}
 									}
 								} 
-							}
+							/* } */
 							//MOVIMIENTOS DEL COMPROBANTE 100 Y 101
 					
 							for ($y=0;$y<$_POST['nivel'];$y++)
