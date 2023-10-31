@@ -120,17 +120,17 @@
                         <tr>
                             <td class="textonew01" style="width:3.5cm;">.: Consecutivo:</td>
                             <td style="width: 11%;">
-                                <input type="text" v-model="consecutivo" style="text-align: center;" readonly>
+                                <input type="text" v-model="consecutivo" name="consecutivo" style="text-align: center;" readonly>
                             </td>
 
                             <td class="textonew01" style="width:2.5cm;">.: Fecha:</td>
                             <td style="width: 11%;">
-                                <input type="text" v-model="fecha" style="text-align: center;" readonly>
+                                <input type="text" v-model="fecha" name="fecha" style="text-align: center;" readonly>
                             </td>
 
                             <td class="textonew01" style="width:3.5cm;">Descripción:</td>
                             <td>
-                                <input type="text" v-model="descripcion" style="width:100%" readonly>
+                                <input type="text" v-model="descripcion" name="descripcion" style="width:100%" readonly>
                             </td>
 
                             <td>
@@ -147,42 +147,42 @@
                         <tr>
                             <td class="textonew01" style="width:3.5cm;">.: Bodega:</td>
                             <td>
-                                <input type="text" v-model="bodega" readonly>
+                                <input type="text" v-model="bodega" name="bodega" readonly>
                             </td>
 
                             <td class="textonew01" style="width:3.5cm;">.: Centro costo:</td>
                             <td>
-                                <input type="text" v-model="cc" readonly>
+                                <input type="text" v-model="cc" name="cc" readonly>
                             </td>
 
                             <td class="textonew01" style="width:3.5cm;">.: Articulo: </td>
                             <td>
-                                <input type="text" v-model="codArticulo" style="text-align: center;" readonly>
+                                <input type="text" v-model="codArticulo" name="codArticulo" style="text-align: center;" readonly>
                             </td>
                             <td colspan="4">
-                                <input type="text" v-model="nomArticulo" style="width: 98%;" readonly>
+                                <input type="text" v-model="nomArticulo" name="nomArticulo" style="width: 98%;" readonly>
                             </td>
                         </tr>
 
                         <tr>
                             <td class="textonew01" style="width:3.5cm;">.: Cantidad salida:</td>
                             <td>
-                                <input type="text" v-model="canSalida" style="text-align: center;" readonly>
+                                <input type="text" v-model="canSalida" name="canSalida" style="text-align: center;" readonly>
                             </td>
 
                             <td class="textonew01" style="width:3.5cm;">.: Unidad de medida:</td>
                             <td>
-                                <input type="text" v-model="unidadMedida" style="text-align: center;" readonly>
+                                <input type="text" v-model="unidadMedida" name="unidadMedida" style="text-align: center;" readonly>
                             </td>
 
                             <td class="textonew01" style="width:3.5cm;">.: Valor unidad: </td>
                             <td>
-                                <input type="text" v-model="formatonumero(valorUnidad)" style="text-align: center;" readonly>
+                                <input type="text" v-model="formatonumero(valorUnidad)" name="valorUnidad" style="text-align: center;" readonly>
                             </td>
 
                             <td class="textonew01" style="width:3.5cm;">.: Valor total: </td>
                             <td>
-                                <input type="text" v-model="formatonumero(valorTotal)" style="text-align: center;" readonly>
+                                <input type="text" v-model="formatonumero(valorTotal)" name="valorTotal" style="text-align: center;" readonly>
                             </td>
                         </tr>
                     </table>
