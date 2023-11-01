@@ -232,7 +232,7 @@ EOD;
 		$pdf->Cell(15,4,$_POST['cantidadd'][$xx],0,0,'L',1);//Cantidad
 		$pdf->Cell(20,4,$_POST['unidadd'][$xx],0,0,'R',1);//U. Medida
 		$pdf->Cell(25,4,number_format($_POST['valunit'][$xx]),0,0,'R',1);//Vr.Unitario
-		$pdf->Cell(25,4,number_format($_POST['valtotal'][$xx]),0,1,'R',1);//Vr.Total
+		$pdf->Cell(25,4,number_format($_POST['valtotal'][$xx]),2,1,'R',1);//Vr.Total
 		$con=$con+1;
 		$cont+=1;
 		$w=$pdf->gety();
