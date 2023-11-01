@@ -168,7 +168,7 @@ for ($i=0; $i < count($_POST['codunsd']); $i++) {
 	$pdf->Cell(24,4,$_POST['cantidadd'][$i],0,0,'L',1);//descrip
 	$pdf->Cell(8,4,$_POST['unidadd'][$i],0,0,'R',1);//descrip
     $pdf->Cell(30,4,number_format($_POST['valunit'][$i],2,',','.'),0,0,'R',1);//descrip
-    $pdf->Cell(30,4,number_format($_POST['valtotal'][$i]),2,',','.',0,1,'R',1);//descrip	
+    $pdf->Cell(30,4,number_format($_POST['valtotal'][$i],2,',','.'),0,1,'R',1);//descrip	
     $con=$con+1;
 	$cont+=1;
 	$pdf->SetY($w);
