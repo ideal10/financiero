@@ -94,7 +94,7 @@
 								<img src="imagenes/guarda.png" @click="guardar" title="Guardar"  class="mgbt">
 								<img src="imagenes/busca.png" v-on:click="location.href='inve-buscarSalidaActivosFijos'" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('inve-principal','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-                                <a href="acti-gestiondelosactivos"><img src="imagenes/iratras.png" class="mgbt" alt="Atrás"></a>
+                                <a href="inve-menuSalidas.php"><img src="imagenes/iratras.png" class="mgbt" alt="Atrás"></a>
 							</td>
 						</tr>
 					</table>
