@@ -180,7 +180,7 @@ $pdf->line(10.1,$v-2,269,$v-2);
 $pdf->Cell(185);
 $pdf->SetFont('Arial','B',9);
 $pdf->Cell(30,4,'Total',0,0,'C');
-$pdf->Cell(26,4,''.number_format($_POST['totalart']),2,1,'C');
+$pdf->Cell(26,4,''.number_format($_POST['totalart'],2,',','.'),0,1,'C');
 $pdf->ln(3);
 
 $linkbd = conectar_v7();
