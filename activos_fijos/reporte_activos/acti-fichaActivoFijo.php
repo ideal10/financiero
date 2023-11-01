@@ -72,8 +72,8 @@
 
         $disposicion = $rowActivos['dispoact'] . " - " . $rowDisposicion[0];
 
-        $sqlTercero = "SELECT tercero FROM acticrearact_det_responsable WHERE placa = '$placa'";
-        $rowTercero = mysqli_fetch_row(mysqli_query($linkbd,$sqlrTercero));
+        $sqlTercero = "SELECT tercero FROM acticrearact_det_responsable WHERE placa = '$placa' AND estado = 'S'";
+        $rowTercero = mysqli_fetch_row(mysqli_query($linkbd,$sqlTercero));
 
         $responsable = buscatercero($rowTercero[0]);
         $responsable = $rowTercero[0] . " - " . $responsable;
@@ -120,9 +120,12 @@
         $sqlActivosDet = "UPDATE acticrearact_det SET fechacom = '$fechaCompra', fechact = '$fechaActivacion', valor = '$valorActivo', area = '$area', prototipo = '$prototipo', referencia = '$referencia', modelo = '$modelo', serial = '$serial' WHERE placa = '$placa'";
         mysqli_query($linkbd, $sqlActivosDet);
 
-        $sqlResponsable = "UPDATE acticrearact_det_responsable SET tercero = '$responsable' WHERE placa = '$placa'";
+        $sqlResponsable = "DELETE FROM acticrearact_det_responsable WHERE placa = '$placa'";
         mysqli_query($linkbd, $sqlResponsable);
 
+        $sqlResponsable = "INSERT INTO acticrearact_det_responsable (tercero, placa, estado) VALUES ('$responsable', '$placa', 'S')"; 
+        mysqli_query($linkbd, $sqlResponsable);
+        
         $out['insertaBien'] = true;
     }
 
