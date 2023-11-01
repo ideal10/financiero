@@ -47,7 +47,7 @@
 	
 		$this->SetY(27);
 		$this->Cell(50.2);
-		$this->multiCell(209.5,4,$_POST['descripcion'],'T','L');
+		$this->multiCell(209.5,4,utf8_decode($_POST['descripcion']),'T','L');
 	
 		$this->SetY(10);
     	$this->Cell(222.1);
@@ -194,8 +194,8 @@ $linkbd -> set_charset("utf8");
     }
 
     $x=$pdf->getx();
-	$pdf->RoundedRect($x+7, $v, 90 , 40, 1.2,'' );
-	$pdf->RoundedRect($x+130, $v, 90 , 40, 1.2,'' );
+	$pdf->RoundedRect($x+7, $v, 90 , 30, 1.2,'' );
+	$pdf->RoundedRect($x+130, $v, 90 , 30, 1.2,'' );
     $pdf->Cell(8);
     $pdf->Cell(125,6,'ENTREGA: ',0,0,'L');
     $pdf->Cell(200,6,'RECIBIO: ',0,0,'L');
