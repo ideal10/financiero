@@ -155,7 +155,23 @@ var app = new Vue({
 
                             axios.post(URL+'?action=buscarRegistrosPresupuestales', formData)
                             .then((response) => {
-                                
+                                console.log(response.data);
+                                this.documentos = response.data.registros;
+                            }).finally(() => {
+                            
+                                this.loading = false;
+                                this.showDocumentos = true;
+                            });    
+                        break;
+
+                        case "4":
+                            this.loading = true;
+
+                            var formData = new FormData();
+                            formData.append("fecha", fechaReg);
+
+                            axios.post(URL+'?action=buscarSalidaAlmacen', formData)
+                            .then((response) => {
                                 this.documentos = response.data.registros;
                             }).finally(() => {
                             
@@ -451,7 +467,7 @@ var app = new Vue({
                     this.totalActivos += parseFloat(this.valorActivo);
 
                     //Limpiar variables
-                    this.clase = this.grupo = this.tipo = this.placa = this.nombreActivo = this.prototipo = this.dependencia = this.ubicacion = this.centroCosto = this.disposicion = this.valorActivo = this.referencia = this.modelo = this.serial = this.estadoActivo = this.unidadMedida = temporal = temporalGuardar = this.foto = this.fotoFicha = "";
+                    this.clase = this.grupo = this.tipo = this.placa = this.nombreActivo = this.prototipo = this.dependencia = this.ubicacion = this.centroCosto = this.disposicion = this.valorActivo = this.referencia = this.modelo = this.serial = this.estadoActivo = this.unidadMedida = temporal = temporalGuardar = this.foto = this.fotoFicha = this.cedula = this.responsable = "";
                     document.getElementById('fechaCompra').value = "";
                     document.getElementById('fechaActivacion').value = "";
                     this.depreacionBloque = true;
@@ -513,7 +529,7 @@ var app = new Vue({
     
                     if (this.codigoOrden != "" && fechaRegistro != "" && this.origen != "") {
 
-                        if ((this.origen == 7) || (this.origen == 1 && this.valor <= this.totalActivos)) {
+                        if ((this.origen == 7) || (this.origen == 1 && this.totalActivos <= this.valor) || (this.origen == 4 && this.totalActivos <= this.valor)) {
 
                             Swal.fire({
                                 icon: 'question',
@@ -534,7 +550,6 @@ var app = new Vue({
 
                                     for(let i=0; i <= this.activosGuardar.length-1; i++) {
 
-                                        // formData.append("activosGuardar["+i+"][]", Object.values(this.activosGuardar[i]));
                                         const val = Object.values(this.activosGuardar[i]).length-1;
                 
                                         for(let x = 0; x <= val; x++) {

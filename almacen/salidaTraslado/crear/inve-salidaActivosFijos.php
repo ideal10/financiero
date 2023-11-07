@@ -88,7 +88,7 @@
             $res = mysqli_query($linkbd,$sqlr);
             $row = mysqli_fetch_row($res);
 
-            if ($row[0] == "1") 
+            if ($row[0] >= 1) 
             {
                 $user = $_SESSION['nickusu'];
                 $nombre = $_POST['nombre_clasificador'];

@@ -16,6 +16,36 @@
         $action = $_GET['action'];
     }
 
+    function buscaValores($array, $documento, $vigencia) {
+
+        $valor = 0;
+
+        foreach($array as $key => $activos) {
+
+            if ($documento == $activos[0] && $vigencia == $activos[1])  {
+                $valor = $activos[2];
+                break;
+            }
+        }
+
+        return $valor;
+    }
+
+    function buscaValores2($array, $documento) {
+
+        $valor = 0;
+
+        foreach($array as $key => $activos) {
+
+            if ($documento == $activos[0])  {
+                $valor = $activos[1];
+                break;
+            }
+        }
+
+        return $valor;
+    }
+
     if ($action == "datosIniciales") {
 
         $origenes = array();
@@ -108,15 +138,68 @@
 
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $f);
         $registros = array();
+        $documentos = array();
 
         $vigencia = $f[3];
         $destinoCompra = "02";
 
+        $sqlDocumentos = "SELECT documento, YEAR(fechareg), SUM(valor) FROM acticrearact WHERE origen = 1 GROUP BY documento, YEAR(fechareg)";
+        $resDocumentos = mysqli_query($linkbd, $sqlDocumentos);
+        while ($rowDocumentos = mysqli_fetch_row($resDocumentos)) {
+            array_push($documentos, $rowDocumentos);
+        }
+
         $sqlRegistros = "SELECT CAB.consvigencia, CAB.detalle, CAB.fecha, SUM(DET.valor) FROM ccpetdc AS CAB INNER JOIN ccpetdc_detalle AS DET ON CAB.id = DET.consvigencia WHERE CAB.vigencia = '$vigencia' AND DET.vigencia = '$vigencia' AND DET.destino_compra = '$destinoCompra'";
         $resRegistros = mysqli_query($linkbd, $sqlRegistros);
         while ($rowRegistros = mysqli_fetch_row($resRegistros)) {
+    
+            $datosTemp = [];
+            $valorUsado = 0;
+            $valorDisponible = 0;
+
+            $valorUsado = buscaValores($documentos, $rowRegistros[0], $vigencia);
+            $valorDisponible = $rowRegistros[3];
+
+            $datosTemp[] = $rowRegistros[0];
+            $datosTemp[] = $rowRegistros[1];
+            $datosTemp[] = $rowRegistros[2];
+            $datosTemp[] = $valorDisponible;
+            array_push($registros, $datosTemp);
+
+        }
+
+        $out['registros'] = $registros;
+    }
+
+    if ($action == "buscarSalidaAlmacen") {
+
+        $registros = array();
+        $documentos = array();
+        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $f);
+        $fecha = $f[3]."-".$f[2]."-".$f[1];
+
+        $sqlDocumentos = "SELECT documento, SUM(valor) FROM acticrearact WHERE origen = 4 GROUP BY documento";
+        $resDocumentos = mysqli_query($linkbd, $sqlDocumentos);
+        while ($rowDocumentos = mysqli_fetch_row($resDocumentos)) {
+            array_push($documentos, $rowDocumentos);
+        }
+
+        $sql = "SELECT consecutivo, descripcion, fecha, valor_total FROM alm_salida_activos_cab WHERE fecha >= '$fecha' AND estado = 'S'";
+        $res = mysqli_query($linkbd, $sql);
+        while ($row = mysqli_fetch_row($res)) {
             
-            array_push($registros, $rowRegistros);
+            $datosTemp = [];
+            $valorUsado = 0;
+            $valorDisponible = 0;
+
+            $valorUsado = buscaValores2($documentos, $row[0]);
+            $valorDisponible = $row[3] - $valorUsado;
+
+            $datosTemp[] = $row[0];
+            $datosTemp[] = $row[1];
+            $datosTemp[] = $row[2];
+            $datosTemp[] = $valorDisponible;
+            array_push($registros, $datosTemp);
         }
 
         $out['registros'] = $registros;
@@ -238,6 +321,34 @@
             $sqlComprobanteCab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$codigoOrden', '$tipoComprobante', '$fechaRegistro', 'Orden de activacion numero $codigoOrden', '$valorTotal', '$valorTotal', '$valorTotal', 0, 1)";
             mysqli_query($linkbd, $sqlComprobanteCab);
 
+            if ($_POST['origen'] == 1) {
+
+                $sqlCredito = "SELECT cuenta_debito FROM ccpetdc_detalle WHERE idrp = '$documento' AND vigencia = '$vigencia'";
+                $rowCredito = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCredito));
+
+                $cuentaCredito = $rowCredito['cuenta_debito'];
+            }
+            else if ($_POST['origen'] == 4) {
+                
+                $sqlConceptosContables = "SELECT CC.codigo, CC.nombre, CCD.cuenta FROM conceptoscontables AS CC INNER JOIN conceptoscontables_det AS CCD ON CCD.codigo = CC.codigo WHERE CC.modulo = 5 AND CC.tipo = 'AT' AND CCD.tipo = 'AT' AND CCD.cc = '01' ORDER BY CCD.fechainicial DESC";
+                $rowConceptosContables = mysqli_fetch_row(mysqli_query($linkbd, $sqlConceptosContables));
+
+                $cuentaCredito = $rowConceptosContables[2];
+            }
+            else if ($_POST['origen'] >= 5) {
+
+                $codigo = $_POST['origen'] - 4;
+
+                if ($codigo <= 9) {
+                    $codigo = '0' . $codigo;
+                }
+
+                $sqlCredito = "SELECT cuenta FROM actiorigenes_det WHERE codigo = '$codigo' AND credito = 'S' AND estado = 'S'";
+                $rowCredito = mysqli_fetch_assoc(mysqli_query($linkbd,$sqlCredito));
+
+                $cuentaCredito = $rowCredito['cuenta'];
+            }
+
             for ($i=0; $i < count($_POST['activosGuardar']); $i++) { 
                 
                 $placa = $_POST['activosGuardar'][$i][0];
@@ -302,27 +413,6 @@
                 $rowDebito = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDebito));
 
                 $cuentaDebito = $rowDebito['cuenta_activo'];
-
-                if ($_POST['origen'] == 1) {
-
-                    $sqlCredito = "SELECT cuenta_debito FROM ccpetdc_detalle WHERE idrp = '$documento' AND vigencia = '$vigencia'";
-                    $rowCredito = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCredito));
-
-                    $cuentaCredito = $rowCredito['cuenta_debito'];
-                }
-                else if ($_POST['origen'] > 4) {
-
-                    $codigo = $_POST['origen'] - 4;
-
-                    if ($codigo <= 9) {
-                        $codigo = '0' . $codigo;
-                    }
-
-                    $sqlCredito = "SELECT cuenta FROM actiorigenes_det WHERE codigo = '$codigo' AND credito = 'S' AND estado = 'S'";
-                    $rowCredito = mysqli_fetch_assoc(mysqli_query($linkbd,$sqlCredito));
-
-                    $cuentaCredito = $rowCredito['cuenta'];
-                }
 
                 //Debito
                 $queryCompDebito = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti) values ('$tipoComprobante $codigoOrden', '$cuentaDebito','$nit','$centroCosto','$nombre','','$valor',0,'1','$vigencia','$placa')";
