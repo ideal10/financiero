@@ -1,3 +1,5 @@
+const URL = "almacen/EntradaServicio/buscar/inve-buscarEntradaServicio.php";
+
 var app = new Vue({
     el: '#myapp',
 	data:{
@@ -35,7 +37,7 @@ var app = new Vue({
                 
                 if (fechaIni <= fechaFin) {
                      
-                    await axios.post('almacen/EntradaServicio/buscar/inve-buscarEntradaServicio.php?action=buscar&consecutivo='+this.codigoEntrada+'&fechaIni='+fechaIni+'&fechaFin='+fechaFin)
+                    await axios.post(URL+'?action=buscar&consecutivo='+this.codigoEntrada+'&fechaIni='+fechaIni+'&fechaFin='+fechaFin)
                     .then((response) => {
                         
                         app.datos = response.data.datos;
@@ -77,9 +79,44 @@ var app = new Vue({
             }
         },
 
+
+        eliminarEntrada: function(datos) {
+
+            Swal.fire({
+                icon: 'warning',
+                title: 'Esta seguro que quiere eliminar?',
+                showDenyButton: true,
+                confirmButtonText: 'Eliminar!',
+                denyButtonText: 'Cancelar',
+                }).then((result) => {
+                if (result.isConfirmed) {
+
+                    var formData = new FormData();
+                    formData.append("consecutivo", datos[0]);
+
+                    var i = this.datos.indexOf( datos );
+                    
+                    if ( i !== -1 ) {
+                        this.datos.splice( i, 1 );
+                    }   
+
+                    axios.post(URL + '?action=eliminar', formData)
+                    .then((response) => {
+                       
+                        if(response.data.insertaBien){
+                            Swal.fire({
+                                title: "Eliminado!",
+                                text: "La entrada por servicio ha sido eliminada!",
+                                icon: "success"
+                            });
+                        }                       
+                    });
+                } 
+            })  
+        },
+
         seleccionaEntrada: function(entrada) {
 
-            //location.href="inve-visualizarEntradaServicio.php?cod="+entrada[0];
             var x = "inve-visualizarEntradaServicio.php?cod="+entrada[0];
             window.open(x, '_blank');
             window.focus();

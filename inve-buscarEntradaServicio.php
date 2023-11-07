@@ -101,6 +101,8 @@
                                     <th class="titulosnew00" style="width:15%;">RP</th>
                                     <th class="titulosnew00" style="width:15%;">Valor</th>
 									<th class="titulosnew00" style="width:6%;">Estado</th>
+									<th class="titulosnew00" style="width:6%;">Eliminar</th>
+									<th class="titulosnew00" style="width:1%"></th>
 								</tr>
 							</thead>
                             
@@ -113,13 +115,14 @@
                                     </td>
                                 </tr>
 
-								<tr v-for="(dato, index) in datos" v-on:click="seleccionaEntrada(dato)" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
+								<tr v-for="(dato, index) in datos" @dblclick="seleccionaEntrada(dato)" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
                                     <td style="width:6%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ dato[0] }}</td>
                                     <td style="font: 120% sans-serif; padding-left:5px; text-align:center;">{{ dato[2] }}</td>
 									<td style="width:15%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ dato[1] }}</td>
                                     <td style="width:15%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ dato[3] }}</td>
                                     <td style="width:15%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ formatonumero(dato[4]) }}</td>
                                     <td style="width:6%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ comprobarEstado(dato[5]) }}</td>
+									<td style="width:6%; text-align: center;"><img src="imagenes/eliminar.png" alt="Eliminar" @click="eliminarEntrada(dato)" height="25px" width="25px"></td>
 								</tr>
 							</tbody>
 						</table>

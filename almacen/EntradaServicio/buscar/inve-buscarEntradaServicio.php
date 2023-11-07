@@ -45,7 +45,7 @@
             $condicion = "WHERE consecutivo = $codigo";
         }
 
-        $sqlEntrada = "SELECT consecutivo, fecha, descripcion, rp, valor, estado FROM alm_entrada_servicio_cab $condicion AND tipo_mov = '101'";
+        $sqlEntrada = "SELECT consecutivo, fecha, descripcion, rp, valor, estado FROM alm_entrada_servicio_cab $condicion AND tipo_mov = '101' ORDER BY consecutivo DESC";
         $resEntrada = mysqli_query($linkbd, $sqlEntrada);
         while ($rowEntrada = mysqli_fetch_row($resEntrada)) {
             
@@ -53,6 +53,22 @@
         }
 
         $out['datos'] = $datos;
+    }
+
+    if ($action == 'eliminar') {
+
+        $consecutivo = $_POST['consecutivo'];
+
+        $sqlCab = "DELETE FROM alm_entrada_servicio_cab WHERE consecutivo = $consecutivo";
+        mysqli_query($linkbd, $sqlCab);
+
+        $sqlDet = "DELETE FROM alm_entrada_servicio_det WHERE consecutivo = $consecutivo";
+        mysqli_query($linkbd, $sqlDet);
+
+        $sqlArticulos = "DELETE FROM alm_entrada_servicio_articulos WHERE consecutivo = $consecutivo";
+        mysqli_query($linkbd, $sqlArticulos);
+
+        $out['insertaBien'] = true;
     }
 
     header("Content-type: application/json");
