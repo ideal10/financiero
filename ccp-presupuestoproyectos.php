@@ -101,7 +101,7 @@
 				<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
 				<tr><?php menu_desplegable("ccpet");?></tr>
 				<tr>
-					<td colspan="3" class="cinta"><img src="imagenes/add.png" onClick="location.href='ccp-presupuestoproyectos.php?idr=0'" class="mgbt" title="Nuevo"/><img src="imagenes/guarda.png" title="Guardar" v-on:click="preguntaguardar('1')" class="mgbt"/><img src="imagenes/busca.png" class="mgbt" title="Buscar" onClick="location.href='ccp-presupuestoproyectosbuscar.php?idr=0'"/><img src="imagenes/nv.png" onClick="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana"></td>
+					<td colspan="3" class="cinta"><img src="imagenes/add.png" onClick="location.href='ccp-presupuestoproyectos.php?idr=0'" class="mgbt" title="Nuevo"/><img src="imagenes/guarda.png" title="Guardar" v-on:click="preguntaguardar('1')" class="mgbt"/><img src="imagenes/busca.png" class="mgbt" title="Buscar" onClick="location.href='ccp-presupuestoproyectosbuscar.php?idr=0'"/><img src="imagenes/nv.png" onClick="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana"><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='ccp-capturapresupuestoinicial.php'" class="mgbt"/></td>
 				</tr>
 			</table>
 			<div class="content" style="display:none;">

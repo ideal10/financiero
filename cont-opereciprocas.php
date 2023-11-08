@@ -2,7 +2,7 @@
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 
-	ini_set('max_execution_time', 0);
+	ini_set('max_execution_time',3600);
 	require "comun.inc";
 	require "funciones.inc";
 	require "validaciones.inc";
@@ -143,7 +143,7 @@
             <input type="hidden" name="periodo" id="periodo" value="<?php echo $_POST['periodo'] ?>"> 
     		<table class="inicio" align="center"> 
       		<tr>
-        		<td class="titulos" colspan="10">Operaciones Reciprocas.</td>
+        		<td class="titulos" colspan="10">Operaciones Reciprocas</td>
         		<td class="cerrar" style="width:7%;"><a href="cont-principal.php">&nbsp;Cerrar</a></td>
      		</tr>   
       		<tr>
@@ -868,10 +868,10 @@
 								$pctasb["$rowM[0]$rowM[1]"][3]=0;
 								$pctasb["$rowM[0]$rowM[1]"][4]=$rowM[1];
 							}
-							/* $sqlr2="select distinct cuenta, tercero, valor from cuentasreciprocas where estado ='S' AND valor = 0 group by cuenta, tercero order by cuenta ";
+							$sqlr2="select distinct cuenta, tercero, valor from cuentasreciprocas where estado ='S' AND valor = 0 group by cuenta, tercero order by cuenta ";
 							$rescta=mysqli_query($linkbd_v7, $sqlr2);
 							
-							while($rowM = mysqli_fetch_row($rescta)){ */
+							while($rowM = mysqli_fetch_row($rescta)){
 
 								
 								//mysqli_free_result($rescta);
@@ -881,9 +881,8 @@
 								$sqlr3="SELECT DISTINCT
 								SUBSTR(comprobante_det.cuenta,1,$tam),
 								sum(comprobante_det.valdebito),
-								sum(comprobante_det.valcredito), 
-								cuentasreciprocas.tercero
-								FROM comprobante_det, comprobante_cab, cuentasreciprocas
+								sum(comprobante_det.valcredito)
+								FROM comprobante_det, comprobante_cab
 								WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
 								AND comprobante_det.numerotipo = comprobante_cab.numerotipo
 								AND comprobante_cab.estado = 1
@@ -891,8 +890,7 @@
 								OR comprobante_det.valcredito > 0)
 								AND comprobante_cab.fecha BETWEEN '$fechaf1' AND '$fechaf2'
 								AND comprobante_det.tipo_comp <> 7 AND comprobante_det.tipo_comp <> 100 AND comprobante_det.tipo_comp <> 102 AND comprobante_det.tipo_comp <> 101 AND comprobante_det.tipo_comp <> 103 ".$critcons." ".$critconscierre."
-								AND SUBSTR(comprobante_det.cuenta,1,$tam) = cuentasreciprocas.cuenta
-								AND cuentasreciprocas.valor = 0
+								AND SUBSTR(comprobante_det.cuenta,1,$tam) = '$rowM[0]'
 								AND comprobante_det.centrocosto like '%$_POST[cc]%'
 								GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 								ORDER BY comprobante_det.cuenta";
@@ -906,7 +904,7 @@
 										$pctasb["$row[0]"][0]=$row[0];
 										$pctasb["$row[0]"][2]+=$row[1];
 										$pctasb["$row[0]"][3]+=$row[2];
-										$pctasb["$row[0]"][4]=$row[3];
+										$pctasb["$row[0]"][4]=$rowM[1];
 									}
 								}
 
@@ -914,17 +912,15 @@
 								$sqlr3="SELECT DISTINCT
 								SUBSTR(comprobante_det.cuenta,1,$tam),
 								sum(comprobante_det.valdebito)-
-								sum(comprobante_det.valcredito),
-								cuentasreciprocas.tercero
-								FROM comprobante_det, comprobante_cab, cuentasreciprocas
+								sum(comprobante_det.valcredito)
+								FROM comprobante_det, comprobante_cab
 								WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
 								AND comprobante_det.numerotipo = comprobante_cab.numerotipo
 								AND comprobante_cab.estado = 1
 								AND (comprobante_det.valdebito > 0
 								OR comprobante_det.valcredito > 0)         
 								AND comprobante_det.tipo_comp = 102
-								AND SUBSTR(comprobante_det.cuenta,1,$tam) = cuentasreciprocas.cuenta  
-								AND cuentasreciprocas.valor = 0
+								AND SUBSTR(comprobante_det.cuenta,1,$tam) = '$rowM[0]'   
 								AND comprobante_det.centrocosto like '%$_POST[cc]%' $critcons $critcons2
 								GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 								ORDER BY comprobante_det.cuenta";
@@ -937,7 +933,7 @@
 									while ($row =mysqli_fetch_row($res)){
 										$pctasb["$row[0]"][0]=$row[0];
 										$pctasb["$row[0]"][1]+=$row[1];
-										$pctasb["$row[0]"][4]=$row[2];
+										$pctasb["$row[0]"][4]=$rowM[1];
 									}
 								}
 
@@ -949,9 +945,8 @@
 									$sqlr3="SELECT DISTINCT
 									SUBSTR(comprobante_det.cuenta,1,$tam),
 									sum(comprobante_det.valdebito)-
-									sum(comprobante_det.valcredito),
-									cuentasreciprocas.tercero
-									FROM comprobante_det, comprobante_cab, cuentasreciprocas
+									sum(comprobante_det.valcredito)
+									FROM comprobante_det, comprobante_cab
 									WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
 									AND comprobante_det.numerotipo = comprobante_cab.numerotipo
 									AND comprobante_cab.estado = 1
@@ -964,8 +959,7 @@
 									AND comprobante_det.tipo_comp <> 102
 									AND comprobante_det.tipo_comp <> 7  $critcons $critcons2  
 									AND comprobante_cab.fecha BETWEEN '$fecini' AND '$fechafa2'
-									AND SUBSTR(comprobante_det.cuenta,1,$tam) = cuentasreciprocas.cuenta  
-									AND cuentasreciprocas.valor = 0
+									AND SUBSTR(comprobante_det.cuenta,1,$tam) = '$rowM[0]'
 									AND comprobante_det.centrocosto like '%$_POST[cc]%'
 									GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 									ORDER BY comprobante_det.cuenta";
@@ -978,11 +972,11 @@
 										while ($row =mysqli_fetch_row($res)){
 											$pctasb["$row[0]"][0]=$row[0];
 											$pctasb["$row[0]"][1]+=$row[1];
-											$pctasb["$row[0]"][4]=$row[2];
+											$pctasb["$row[0]"][4]=$rowM[1];
 										}
 									}
 								} 
-							/* } */
+							}
 							//MOVIMIENTOS DEL COMPROBANTE 100 Y 101
 					
 							for ($y=0;$y<$_POST['nivel'];$y++)
@@ -1018,8 +1012,7 @@
 								if(($pctasb[$k][1]<0 || $pctasb[$k][1]>0) || ($pctasb[$k][2]<0 || $pctasb[$k][2]>0) || ($pctasb[$k][3]<0 || $pctasb[$k][3]>0))
 								{
 									$saldofinal=$pctasb[$k][1]+$pctasb[$k][2]-$pctasb[$k][3];
-									/* $nomc=existecuentanicsp($pctasb[$k][0]); */	 
-									$nomc='';	 
+									$nomc=existecuentanicsp($pctasb[$k][0]);	 
 									
 									$sqlr="insert into usr_session (id,cuenta,nombrecuenta,saldoinicial,debito,credito,saldofinal,entidaReciproca) values($i,'".$pctasb[$k][0]."','".$nomc."','".$pctasb[$k][1]."','".$pctasb[$k][2]."','".$pctasb[$k][3]."','".$saldofinal."','".$pctasb[$k][4]."')";
 									mysqli_query($linkbd_v7, $sqlr);
