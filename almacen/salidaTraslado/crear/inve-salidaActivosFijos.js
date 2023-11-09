@@ -24,6 +24,8 @@ var app = new Vue({
         valorTotal: '',
         showArticulos: false,
         articulos: [],
+        listaArticulos: [],
+        totalValores: 0,
     },
 
     mounted: function(){
@@ -81,7 +83,7 @@ var app = new Vue({
             }
         },
 
-        seleccionarArticulo: function(articulo) {
+        seleccionarArticulo: async function(articulo) {
 
             this.valorTotal = "";
             this.canSalida = "";
@@ -91,6 +93,14 @@ var app = new Vue({
             this.unidadMedida = articulo[4];
             this.valorUnidad = articulo[7];
             this.showArticulos = false;
+
+            for (let index = 0; index < this.listaArticulos.length; index++) {
+                
+                if (this.listaArticulos[index][2] == this.codArticulo) {
+
+                    this.canBodega = this.canBodega - this.listaArticulos[index][5];
+                }
+            }
         },
 
         validaCantidadSalida: function(disponible, numero) {
@@ -108,11 +118,82 @@ var app = new Vue({
             }
         },
 
+        agregarArticulo: function() {
+
+            var validacionArticulo = false;
+            
+            if (this.codArticulo != "" && this.nomArticulo != "" && this.canBodega != "" && this.canSalida != "" && this.unidadMedida != "" && this.valorUnidad != "" && this.valorTotal != "") {
+
+                for (let index = 0; index < this.listaArticulos.length; index++) {
+                
+                    if (this.listaArticulos[index][2] == this.codArticulo) {
+    
+                        validacionArticulo = true;
+                    }
+                }
+
+                if (validacionArticulo == false) {
+                    
+                    var articulos = [];
+
+                    articulos.push(this.bodega);
+                    articulos.push(this.cc);
+                    articulos.push(this.codArticulo);
+                    articulos.push(this.nomArticulo);
+                    articulos.push(this.unidadMedida);
+                    articulos.push(this.canSalida);
+                    articulos.push(this.valorUnidad);
+                    articulos.push(this.valorTotal);
+                    this.listaArticulos.push(articulos);                
+                    this.totalValores += this.valorTotal;
+                    this.bodega = this.cc = this.codArticulo = this.nomArticulo = this.canSalida = this.unidadMedida = this.valorUnidad = this.valorTotal = this.canBodega = "";
+                }
+                else {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Error',
+                        text: 'Articulo ya fue agregado'
+                    })
+                }
+                
+            }
+            else {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Falta información',
+                    text: 'Faltan datos para agregar articulo'
+                })
+            }
+        },
+
+        eliminarArticuloAgregado: function(articulo) {
+
+
+            Swal.fire({
+                icon: 'question',
+                title: 'Esta seguro que quiere eliminar?',
+                showDenyButton: true,
+                confirmButtonText: 'Eliminar!',
+                denyButtonText: 'Cancelar',
+                }).then((result) => {
+                if (result.isConfirmed) {
+
+                    this.totalValores = parseFloat(this.totalValores) - parseFloat(articulo[7]);
+
+                    var i = this.listaArticulos.indexOf( articulo );
+                    
+                    if ( i !== -1 ) {
+                        this.listaArticulos.splice( i, 1 );
+                    }   
+                } 
+            })  
+        },
+
         guardar: function() {
 
             var fecha = document.getElementById('fechaRegistro').value;
 
-            if (this.codArticulo != "" && this.nomArticulo != "" && this.canBodega != "" && this.canSalida != "" && this.unidadMedida != "" && this.valorUnidad != "" && this.valorTotal != "" && this.consecutivo != "" && this.descripcion != "") {
+            if (this.listaArticulos.length != 0 && this.totalValores != "" && this.consecutivo != "" && this.descripcion != "" && fecha != "") {
 
                 Swal.fire({
                     icon: 'question',
@@ -128,17 +209,21 @@ var app = new Vue({
                         formData.append("consecutivo", this.consecutivo);
                         formData.append("fecha", fecha);
                         formData.append("descripcion", this.descripcion);
-                        formData.append("bodega", this.bodega);
-                        formData.append("cc", this.cc);
-                        formData.append("codArticulo", this.codArticulo);
-                        formData.append("cantidad", this.canSalida);
-                        formData.append("valorUnitario", this.valorUnidad);
-                        formData.append("valorTotal", this.valorTotal);
-                        formData.append("unidadMedida", this.unidadMedida);
+                        formData.append("total", this.totalValores);
+
+                        for(let i=0; i <= this.listaArticulos.length-1; i++) {
+
+                            const val = Object.values(this.listaArticulos[i]).length-1;
+    
+                            for(let x = 0; x <= val; x++) {
+                                formData.append("listaArticulos["+i+"][]", Object.values(this.listaArticulos[i])[x]);
+                            }
+                        }
 
                         axios.post(URL + '?action=guardar', formData)
                         .then((response) => {
                             
+                            // console.log(response.data);
                             if(response.data.insertaBien == 1){
                                 Swal.fire({
                                     position: 'top-end',
