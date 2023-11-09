@@ -47,88 +47,84 @@
     }
 
     if ($action == "guardar") {
-
         $consecutivo = $_POST['consecutivo'];
         $descripcion = $_POST['descripcion'];
-        $bodega = $_POST['bodega'];
-        $cc = $_POST['cc'];
-        $codArticulo = $_POST['codArticulo'];
-        $cantidadSalida = $_POST['cantidad'];
-        $unidadMedida = $_POST['unidadMedida'];
-        $valorUnitario = $_POST['valorUnitario'];
-        $valorTotal = $_POST['valorTotal'];
+        $total = $_POST['total'];
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $f);
         $fecha = $f[3]."-".$f[2]."-".$f[1];
         $vigencia = $f[3];
         $tipoComprobante = "62";
-        $grupo = substr($codArticulo, 0, -5);
-        $codigo = substr($codArticulo, 4);
+       
+        $sqlr = "SELECT count(*) From dominios dom  where dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  and dom.valor_final <= '$fecha'  AND dom.valor_inicial =  '$_SESSION[cedulausu]' ";
+        $res = mysqli_query($linkbd,$sqlr);
+        $row = mysqli_fetch_row($res);
 
-        $sqlConceptosContables = "SELECT CC.codigo, CC.nombre, CCD.cuenta FROM conceptoscontables AS CC INNER JOIN conceptoscontables_det AS CCD ON CCD.codigo = CC.codigo WHERE CC.modulo = 5 AND CC.tipo = 'AT' AND CCD.tipo = 'AT' AND CCD.cc = '$cc' ORDER BY CCD.fechainicial DESC";
-        $rowConceptosContables = mysqli_fetch_row(mysqli_query($linkbd, $sqlConceptosContables));
+        if ($row[0] >= 1) 
+        {
+            $user = $_SESSION['nickusu'];
+            $sqlEntidad = "SELECT nit FROM configbasica";
+            $rowEntidad = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntidad));
 
-        $cuentaDebito = $rowConceptosContables[2];
+            $nitEntidad = $rowEntidad[0];
 
-        $sqlGrupoInventario = "SELECT nombre, concepent FROM almgrupoinv WHERE codigo = '$grupo'";
-        $rowGrupoInventario = mysqli_fetch_row(mysqli_query($linkbd, $sqlGrupoInventario));
+            date_default_timezone_set('America/Bogota');
 
-        $sqlCuentaContableArticulo = "SELECT cuenta FROM conceptoscontables_det WHERE codigo = '$rowGrupoInventario[1]' AND tipo = 'AE' AND debito = 'S' ";
-        $rowCuentaContableArticulo = mysqli_fetch_row(mysqli_query($linkbd, $sqlCuentaContableArticulo));
-        
-        $cuentaCredito = $rowCuentaContableArticulo[0];
+            $sqlInventario = "INSERT INTO almginventario (fecha, tipomov, tiporeg, valortotal, usuario, estado, nombre, consec, vigenciadoc) VALUES ('$fecha', '2', '03', $total, '$_SESSION[cedulausu]', 'S', '$descripcion', $consecutivo, '$vigencia') ";
+            mysqli_query($linkbd, $sqlInventario);
 
-        $sqlArticulo = "SELECT codunspsc FROM almarticulos WHERE codigo = '$codigo' AND grupoinven = '$grupo' AND estado = 'S'";
-        $rowArticulo =  mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulo));
-        
-        $unspsc = $rowArticulo[0];
+            $sqlSalida= "INSERT INTO alm_salida_activos_cab (consecutivo, tipo_movimiento, fecha, descripcion, valor_total, estado) VALUES ($consecutivo, '203', '$fecha', '$descripcion', $total, 'S')";
+            mysqli_query($linkbd, $sqlSalida);
 
-        if ($cuentaDebito != "" && $cuentaCredito != "") {
+            $sqlComprobante = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ('$consecutivo', '$tipoComprobante', '$fecha', '$descripcion', $total, $total, '1') ";
+            mysqli_query($linkbd, $sqlComprobante);
 
-            $sqlr = "SELECT count(*) From dominios dom  where dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  and dom.valor_final <= '$fecha'  AND dom.valor_inicial =  '$_SESSION[cedulausu]' ";
-            $res = mysqli_query($linkbd,$sqlr);
-            $row = mysqli_fetch_row($res);
+            for ($i=0; $i < count($_POST['listaArticulos']); $i++) { 
+                
+                $bodega = $_POST['listaArticulos'][$i][0];
+                $cc = $_POST['listaArticulos'][$i][1];
+                $codArticulo = $_POST['listaArticulos'][$i][2];
+                $cantidadSalida = $_POST['listaArticulos'][$i][5];
+                $unidadMedida = $_POST['listaArticulos'][$i][4];
+                $valorUnitario = $_POST['listaArticulos'][$i][6];
+                $valorTotal = $_POST['listaArticulos'][$i][7];
+                $grupo = substr($codArticulo, 0, -5);
+                $codigo = substr($codArticulo, 4);
 
-            if ($row[0] >= 1) 
-            {
-                $user = $_SESSION['nickusu'];
-                $nombre = $_POST['nombre_clasificador'];
-                $sqlEntidad = "SELECT nit FROM configbasica";
-                $rowEntidad = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntidad));
+                $sqlConceptosContables = "SELECT CC.codigo, CC.nombre, CCD.cuenta FROM conceptoscontables AS CC INNER JOIN conceptoscontables_det AS CCD ON CCD.codigo = CC.codigo WHERE CC.modulo = 5 AND CC.tipo = 'AT' AND CCD.tipo = 'AT' AND CCD.cc = '$cc' ORDER BY CCD.fechainicial DESC";
+                $rowConceptosContables = mysqli_fetch_row(mysqli_query($linkbd, $sqlConceptosContables));
 
-                $nitEntidad = $rowEntidad[0];
+                $cuentaDebito = $rowConceptosContables[2];
 
-                date_default_timezone_set('America/Bogota');
+                $sqlGrupoInventario = "SELECT nombre, concepent FROM almgrupoinv WHERE codigo = '$grupo'";
+                $rowGrupoInventario = mysqli_fetch_row(mysqli_query($linkbd, $sqlGrupoInventario));
 
-                $sqlInventario = "INSERT INTO almginventario (fecha, tipomov, tiporeg, valortotal, usuario, estado, nombre, consec, bodega1, bodega2, vigenciadoc, cc) VALUES ('$fecha', '2', '03', $valorTotal, '$_SESSION[cedulausu]', 'S', '$descripcion', $consecutivo, '$bodega', '$bodega', '$vigencia', '$cc') ";
-                mysqli_query($linkbd, $sqlInventario);
+                $sqlCuentaContableArticulo = "SELECT cuenta FROM conceptoscontables_det WHERE codigo = '$rowGrupoInventario[1]' AND tipo = 'AE' AND debito = 'S' ";
+                $rowCuentaContableArticulo = mysqli_fetch_row(mysqli_query($linkbd, $sqlCuentaContableArticulo));
+                
+                $cuentaCredito = $rowCuentaContableArticulo[0];
 
-                $sqlSalida= "INSERT INTO alm_salida_activos_cab (consecutivo, tipo_movimiento, fecha, descripcion, valor_total, estado) VALUES ($consecutivo, '203', '$fecha', '$descripcion', $valorTotal, 'S')";
-                mysqli_query($linkbd, $sqlSalida);
-
-                $sqlComprobante = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ('$consecutivo', '$tipoComprobante', '$fecha', '$descripcion', $valorTotal, $valorTotal, '1') ";
-                mysqli_query($linkbd, $sqlComprobante);
+                $sqlArticulo = "SELECT codunspsc FROM almarticulos WHERE codigo = '$codigo' AND grupoinven = '$grupo' AND estado = 'S'";
+                $rowArticulo =  mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulo));
+                
+                $unspsc = $rowArticulo[0];
 
                 $sqlInventarioDet = "INSERT INTO almginventario_det (codigo, unspsc, codart, cantidad_entrada, cantidad_salida, valorunit, valortotal, unidad, tipomov, tiporeg, bodega, codcuentacre, cc, concepto) VALUES ($consecutivo, '$unspsc', '$codArticulo', 0, $cantidadSalida, $valorUnitario, $valorTotal, '$unidadMedida', '2', '03', '$bodega', '$cuentaCredito', '$cc', '$cuentaDebito') ";
                 mysqli_query($linkbd, $sqlInventarioDet);
                 
                 $sqlSalidaDet = "INSERT INTO alm_salida_activos_det (consecutivo, bodega, cc, cod_articulo, cantidad, valor_unitario, valor_total, estado) VALUES ($consecutivo, '$bodega', '$cc', '$codArticulo', '$cantidadSalida', $valorUnitario, $valorTotal, 'S')";
                 mysqli_query($linkbd, $sqlSalidaDet);
-
+    
                 $sqlComprobanteDeb = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo, bodega_ubicacion) VALUES ('$tipoComprobante $consecutivo', '$cuentaDebito', '$nitEntidad', '$cc', 'Salida por traslado a activos fijos', '', $valorTotal, 0, '1', '$vigencia', '$tipoComprobante', '$consecutivo', '$codArticulo', $cantidadSalida, '$bodega')";
                 mysqli_query($linkbd, $sqlComprobanteDeb);
-
+    
                 $sqlComprobanteCred = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo, bodega_ubicacion) VALUES ('$tipoComprobante $consecutivo', '$cuentaCredito', '$nitEntidad', '$cc', 'Salida por traslado a activos fijos', '', 0, $valorTotal, '1', '$vigencia', '$tipoComprobante', '$consecutivo', '$codArticulo', $cantidadSalida, '$bodega')";
                 mysqli_query($linkbd, $sqlComprobanteCred);
-
+    
                 $out['insertaBien'] = true;
-            }
-            else {
-                //Fecha no disponible
-                $out['insertaBien'] = false;
             }
         }
         else {
-            //Error no guardar, falta cuenta contable
+            //Fecha no disponible
             $out['insertaBien'] = false;
         }
     }

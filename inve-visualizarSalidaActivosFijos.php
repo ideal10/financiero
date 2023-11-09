@@ -133,59 +133,58 @@
                                 <input type="text" v-model="descripcion" name="descripcion" style="width:100%" readonly>
                             </td>
 
+                            <td class="textonew01" style="width:3.5cm;">Total:</td>
+                            <td>
+                                <input type="text" v-model="formatonumero(totalValores)" name="totalValores" style="text-align: center;" readonly>
+                            </td>
+
                             <td>
                                 <input type="text" v-model="estado" style="text-align: center;" readonly>
                             </td>
                         </tr>
                     </table>
 
-                    <table class="inicio ancho">
-                        <tr>
-                            <td class="titulos2" colspan="10">Información de articulo: </td>
-                        </tr>
+                    <div class="subpantalla" style='height:40vh; width:100%; overflow-x:hidden; resize: vertical;'>
+                            <table>        
+                                <thead>
+                                    <tr>
+                                        <th width="6%" class="titulosnew00">Bodega</th>
+                                        <th width="6%" class="titulosnew00">Centro costos</th>
+                                        <th width="10%" class="titulosnew00">Articulo</th>
+                                        <th width="25%" class="titulosnew00">Nombre articulo</th>
+                                        <th width="10%" class="titulosnew00">Unidad medida</th>
+                                        <th width="10%"class="titulosnew00">Cantidad</th>
+                                        <th width="10%" class="titulosnew00">Valor unitario</th>
+                                        <th width="10%" class="titulosnew00">Valor total</th>
+                                    </tr>
+                                </thead>
 
-                        <tr>
-                            <td class="textonew01" style="width:3.5cm;">.: Bodega:</td>
-                            <td>
-                                <input type="text" v-model="bodega" name="bodega" readonly>
-                            </td>
+                                <tbody>
+                                    <tr v-for="(articulo,index) in listaArticulos" v-bind:class="(index % 2 ? 'saludo1a' : 'saludo2')" style="font: 100% sans-serif;">
+                                        <td style="text-align:center; width:6%;">{{ articulo[0] }}</td>
+                                        <td style="text-align:center; width:6%;">{{ articulo[1] }}</td>
+                                        <td style="text-align:center; width:10%;">{{ articulo[2] }}</td>
+                                        <td style="text-align:center; width:25%;">{{ articulo[3] }}</td>
+                                        <td style="text-align:center; width:10%;">{{ articulo[4] }}</td>
+                                        <td style="text-align:center; width:10%;">{{ articulo[5] }}</td>
+                                        <td style="text-align:center; width:10%;">{{ formatonumero(articulo[6]) }}</td>
+                                        <td style="text-align:center; width:10%;">{{ formatonumero(articulo[7]) }}</td>
 
-                            <td class="textonew01" style="width:3.5cm;">.: Centro costo:</td>
-                            <td>
-                                <input type="text" v-model="cc" name="cc" readonly>
-                            </td>
-
-                            <td class="textonew01" style="width:3.5cm;">.: Articulo: </td>
-                            <td>
-                                <input type="text" v-model="codArticulo" name="codArticulo" style="text-align: center;" readonly>
-                            </td>
-                            <td colspan="4">
-                                <input type="text" v-model="nomArticulo" name="nomArticulo" style="width: 98%;" readonly>
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <td class="textonew01" style="width:3.5cm;">.: Cantidad salida:</td>
-                            <td>
-                                <input type="text" v-model="canSalida" name="canSalida" style="text-align: center;" readonly>
-                            </td>
-
-                            <td class="textonew01" style="width:3.5cm;">.: Unidad de medida:</td>
-                            <td>
-                                <input type="text" v-model="unidadMedida" name="unidadMedida" style="text-align: center;" readonly>
-                            </td>
-
-                            <td class="textonew01" style="width:3.5cm;">.: Valor unidad: </td>
-                            <td>
-                                <input type="text" v-model="formatonumero(valorUnidad)" name="valorUnidad" style="text-align: center;" readonly>
-                            </td>
-
-                            <td class="textonew01" style="width:3.5cm;">.: Valor total: </td>
-                            <td>
-                                <input type="text" v-model="formatonumero(valorTotal)" name="valorTotal" style="text-align: center;" readonly>
-                            </td>
-                        </tr>
-                    </table>
+                                        
+                                        <input type='hidden' name='codArticulo[]' v-model="articulo[2]">
+                                        <input type='hidden' name='nomArticulo[]' v-model="articulo[3]">
+                                        <input type='hidden' name='canSalida[]' v-model="articulo[5]">
+                                        <input type='hidden' name='unidadMedida[]' v-model="articulo[4]">
+                                        <input type='hidden' name='valorUnidad[]' v-model="articulo[6]">
+                                        <input type='hidden' name='valorTotal[]' v-model="articulo[7]">
+                                    </tr>
+                                    <tr>
+                                        <td class="titulosnew00" style="text-align:right;" colspan="7">Total: </td>
+                                        <td style="text-align:center;">{{ formatonumero(totalValores) }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
 
 					<div id="cargando" v-if="loading" class="loading">
 						<span>Cargando...</span>

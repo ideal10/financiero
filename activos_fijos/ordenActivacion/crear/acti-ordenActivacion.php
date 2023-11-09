@@ -434,7 +434,7 @@
 
         $ordenes = array();
 
-        $sqlCab = "SELECT CAB.codigo, CAB.fechareg, CAB.origen, CAB.documento, CAB.valor FROM acticrearact AS CAB WHERE CAB.fechareg >= '$fechaReversion' AND CAB.estado = 'S'";
+        $sqlCab = "SELECT CAB.codigo, CAB.fechareg, CAB.origen, CAB.documento, CAB.valor FROM acticrearact AS CAB WHERE CAB.fechareg <= '$fechaReversion' AND CAB.estado = 'S' ORDER BY CAB.codigo DESC";
         $resCab = mysqli_query($linkbd, $sqlCab);
         while ($rowCab = mysqli_fetch_row($resCab)) {
             

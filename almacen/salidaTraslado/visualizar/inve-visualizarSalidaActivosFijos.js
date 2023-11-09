@@ -9,15 +9,9 @@ var app = new Vue({
         consecutivo: '',
         fecha: '',
         descripcion: '',
-        bodega: '',
-        cc: '',
-        codArticulo: '',
-        nomArticulo: '',
-        canSalida: '',
-        unidadMedida: '',
-        valorUnidad: '',
-        valorTotal: '',
+        listaArticulos: [],
         estado: '',
+        totalValores: 0,
     },
 
     mounted: function(){
@@ -61,15 +55,9 @@ var app = new Vue({
                     this.consecutivo = response.data.conse;
                     this.fecha = response.data.fecha;
                     this.descripcion = response.data.descripcion;
-                    this.bodega = response.data.bodega;
-                    this.cc = response.data.cc;
-                    this.codArticulo = response.data.articulo;
-                    this.nomArticulo = response.data.nameArticulo;
-                    this.canSalida = response.data.cantidad;
-                    this.unidadMedida = response.data.unidad;
-                    this.valorUnidad = response.data.valorUni;
-                    this.valorTotal = response.data.valorTotal;
+                    this.totalValores = response.data.total;
                     this.estado = response.data.estado;
+                    this.listaArticulos = response.data.listaArticulos;
                 });
             }
         },
