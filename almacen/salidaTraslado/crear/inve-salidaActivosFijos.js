@@ -24,6 +24,8 @@ var app = new Vue({
         valorTotal: '',
         showArticulos: false,
         articulos: [],
+        articuloscopy: [],
+        searchArticulo: '',
         listaArticulos: [],
         totalValores: 0,
     },
@@ -74,6 +76,7 @@ var app = new Vue({
                 await axios.post('vue/inve-salidaDirecta.php?action=listaArticulos&bodega='+this.bodega+'&cc='+this.cc)
                 .then((response) => {
                     this.articulos = response.data.articulos;
+                    this.articuloscopy = response.data.articulos;
                     this.loading = false;
                     this.showArticulos = true;
                 });     
@@ -83,8 +86,20 @@ var app = new Vue({
             }
         },
 
+        filtroArticulos: async function() {
+
+            const data = this.articuloscopy;
+            var text = this.searchArticulo;
+            var resultado = [];
+            
+            resultado = await filtroEnArrayDeObjetos({'data': data, 'text': text});
+
+            this.articulos = resultado;
+        },
+
         seleccionarArticulo: async function(articulo) {
 
+            this.searchArticulo = "";
             this.valorTotal = "";
             this.canSalida = "";
             this.codArticulo = articulo[0];

@@ -262,6 +262,12 @@
 												<td class="titulos" colspan="2" >Documentos disponibles</td>
 												<td class="cerrar" style="width:7%" @click="showArticulos = false">Cerrar</td>
 											</tr>
+                                            <tr>
+                                                <td class="textonew01" style="text-align:center;">Articulo:</td>
+                                                <td>
+                                                    <input type="text" v-model="searchArticulo" @keyup="filtroArticulos" placeholder="Buscar por código de articulo o nombre" style="width: 100%;">
+                                                </td>
+                                            </tr>
 										</table>
 										<table class='tablamv'>
 											<thead>
