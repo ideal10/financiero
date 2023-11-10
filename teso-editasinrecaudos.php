@@ -13,18 +13,22 @@
 	$filtro="'".$_GET['filtro']."'";
 ?>
 
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" />
-		<meta http-equiv="X-UA-Compatible" content="IE=9" />
-		<title>:: IDEAL 10 - Tesoreria</title>
+		<meta charset="UTF-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+    	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
 		<script src="css/programas.js"></script>
 		<link href="css/css2.css" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css" rel="stylesheet" type="text/css" />
+		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/tabs.css" rel="stylesheet" type="text/css" />
 
 		<script>
-			function agregardetalle() {
+			/* function agregardetalle() {
 
 				if(document.form2.codingreso.value!="" &&  document.form2.valor.value>0 ) { 
 				
@@ -46,7 +50,7 @@
 					vvend.value=variable;
 					document.form2.submit();
 				}
-			}
+			} */
 
 			function pdf() {
 
@@ -137,7 +141,7 @@
 				}
 	
 				$sqlr="select * from tesosinrecaudos ORDER BY id_recaudo DESC";
-				$res=mysqli_query($link,$sqlr);
+				$res=mysqli_query($linkbd, $sqlr);
 				$r=mysqli_fetch_row($res);
 				$_POST['maximo']=$r[0];
 				$_POST['ncomp']=$_GET['idrecaudo'];
@@ -190,94 +194,93 @@
 		<form name="form2" method="post" action=""> 
 			<table class="inicio" align="center" >
      			<tr>
-					<td style="width:95%;" class="titulos" colspan="2">Liquidar Ingresos Propios</td>
+					<td style="width:95%;" class="titulos" colspan="2">Reconocimiento Ingresos internos</td>
 					<td style="width:5%;" class="cerrar" ><a href="teso-principal.php">Cerrar</a></td>
 		      	</tr>
 
 				<tr>
-				<td>
+					<td>
 					<table>
-							<tr >
-									<td style="width:7%;" class="saludo1" >Numero Liquidacion:</td>
-									<td style="width:12%;" > 
-										<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
-										<input type="hidden" id="numerocomp" name="numerocomp" value="<?php echo $_POST['numerocomp']?>" >
-										<input id="idcomp" name="idcomp" type="text" style="width:40%" value="<?php echo $_POST['idcomp']?>" onKeyUp="return tabular(event,this) "  onBlur="validar2()"  readonly> 
-										<input id="ncomp" name="ncomp" type="hidden" value="<?php echo $_POST['ncomp']?>"><input name="compcont" type="hidden" value="<?php echo $_POST['compcont']?>">
-										<a href="#" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
-										<input type="hidden" value="a" name="atras" >
-										<input type="hidden" value="s" name="siguiente" >
-										<input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo">
-									</td>
-									<td style="width:2.5cm" class="saludo1">Fecha:        </td>
-									<td style="width:10%" >
-										<input name="fecha" type="text"  onKeyDown="mascara(this,'/',patron,true)"  onKeyUp="return tabular(event,this)" value="<?php echo $_POST['fecha']?>" style="width:100%" maxlength="10" readonly>        
-									</td>
-									<td style="width:2.5cm" class="saludo1">Vigencia:</td>
-									<td style="width:10%">
-										<input type="text" id="vigencia" name="vigencia"  onKeyPress="javascript:return solonumeros(event)" 
+						<tr>
+							<td style="width:12%;" class="saludo1" >Numero Liquidaci&oacute;n:</td>
+							<td  style="width:10%;" >
+								<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
+								<input type="hidden" id="numerocomp" name="numerocomp" value="<?php echo $_POST['numerocomp']?>" >
+								<input id="idcomp" name="idcomp" type="text" style="width:60%; text-align:center" value="<?php echo $_POST['idcomp']?>" onKeyUp="return tabular(event,this) "  onBlur="validar2()"  readonly> 
+								<input id="ncomp" name="ncomp" type="hidden" value="<?php echo $_POST['ncomp']?>"><input name="compcont" type="hidden" value="<?php echo $_POST['compcont']?>">
+								<a href="#" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
+								<input type="hidden" value="a" name="atras" >
+								<input type="hidden" value="s" name="siguiente" >
+								<input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo">
+							</td>
+							<td style="width:10%;" class="saludo1">Fecha:</td>
+							<td style="width:10%;">
+								<input name="fecha" type="text"  onKeyDown="mascara(this,'/',patron,true)"  onKeyUp="return tabular(event,this)" value="<?php echo $_POST['fecha']?>" style="width:100%" maxlength="10" readonly>        
+							</td>
+							<td style="width:5%;" class="saludo1">Vigencia:</td>
+							<td style="width:10%;">
+								<input type="text" id="vigencia" name="vigencia"  onKeyPress="javascript:return solonumeros(event)" 
 								onKeyUp="return tabular(event,this)"  value="<?php echo $_POST['vigencia']?>" onClick="document.getElementById('tipocta').focus();document.getElementById('tipocta').select();" readonly> 
-									</td>
-									<td style="width:2.5cm" class="saludo1">Estado</td>
-									<td style="width:10%" >
-										<?php 
-										if($_POST['estadoc']=="ACTIVO"){
-											$valuees="ACTIVO";
-											$stylest="width:100%; background-color:#0CD02A; color:white; text-align:center;";
-										}else if($_POST['estadoc']=="ANULADO"){
-											$valuees="ANULADO";
-											$stylest="width:100%; background-color:#FF0000; color:white; text-align:center;";
-										}else if($_POST['estadoc']=="PAGO"){
-											$valuees="PAGO";
-											$stylest="width:100%; background-color:#0404B4; color:white; text-align:center;";
-										}
+							</td>
+							<td style="width:10%;" class="saludo1">Estado:</td>
+							<td style="width:10%;">
+								<?php 
+								if($_POST['estadoc']=="ACTIVO"){
+									$valuees="ACTIVO";
+									$stylest="width:100%; background-color:#0CD02A; color:white; text-align:center;";
+								}else if($_POST['estadoc']=="ANULADO"){
+									$valuees="ANULADO";
+									$stylest="width:100%; background-color:#FF0000; color:white; text-align:center;";
+								}else if($_POST['estadoc']=="PAGO"){
+									$valuees="PAGO";
+									$stylest="width:100%; background-color:#0404B4; color:white; text-align:center;";
+								}
 
-										echo "<input type='text' name='estado' id='estado' value='$valuees' style='$stylest' readonly />";
-									?>
-									</td>     
-								</tr>
-								<tr>
-									<td  class="saludo1">Concepto Liquidacion:</td>
-									<td colspan="7" >
-										<input name="concepto" type="text" value="<?php echo $_POST['concepto']?>" style="width:100%" readonly >
-									</td>
-								</tr>  
-								<tr>
-									<td  class="saludo1">CC/NIT: </td>
-									<td style="width:10%;">
-										<input  style="width:80%;" name="tercero" type="text" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['tercero']?>"  readonly>
-										<a href="#" onClick="mypop=window.open('terceros-ventana.php?ti=1','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
-									</td>
-									<td class="saludo1">Contribuyente:
-									</td>
-									<td colspan="5"  >
-										<input  style="width:100%;" type="text" id="ntercero" name="ntercero" value="<?php echo $_POST['ntercero']?>"  onKeyUp="return tabular(event,this) "  readonly>
-										<input type="hidden" id="cb" name="cb" value="<?php echo $_POST['cb']?>" >
-										<input type="hidden" id="ct" name="ct" value="<?php echo $_POST['ct']?>" >
-										<input type="hidden" value="1" name="oculto">
-									</td>
-							
-							</tr>
-							<tr>
-								<td class="saludo1">Cod Ingreso:</td>
-								<td colspan="3">
-									<input  style="width:26%;" name="codingreso" type="text" id="codingreso" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['codingreso']?>"  readonly > <a href="#" onClick="mypop=window.open('ingresos-ventana.php?ti=I&modulo=4','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"> 
-									<input style="width:66%;" name="ningreso" type="text" id="ningreso" value="<?php echo $_POST['ningreso']?>"  readonly>
-								</a>
-								</td>
-								<td class="saludo1" >Valor:</td>
-								<td>
-									<input name="valor" type="text" id="valor" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['valor']?>" readonly ></td><td colspan="2">
-								</td>
-							</tr>
+								echo "<input type='text' name='estado' id='estado' value='$valuees' style='$stylest' readonly />";
+							?>
+							</td>
+							<td></td>   
+						</tr>
+						<tr>
+							<td  class="saludo1">Concepto Liquidaci&oacute;n:</td>
+							<td colspan="8" >
+								<textarea name="concepto" id="concepto" style="width:100%; form-sizing: content; max-height: 100px; min-height: 20px; resize: vertical; background-color:#E6F7FF;" class="estilos-scroll" disabled><?php echo $_POST['concepto']?></textarea>
+							</td>
+						</tr>  
+						<tr>
+							<td class="saludo1">CC/NIT: </td>
+							<td>
+								<input  style="width:80%;" name="tercero" type="text" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['tercero']?>"  readonly>
+								
+							</td>
+							<td class="saludo1">Contribuyente:
+							</td>
+							<td colspan="6">
+								<input  style="width:100%;" type="text" id="ntercero" name="ntercero" value="<?php echo $_POST['ntercero']?>"  onKeyUp="return tabular(event,this) "  readonly>
+								<input type="hidden" id="cb" name="cb" value="<?php echo $_POST['cb']?>" >
+								<input type="hidden" id="ct" name="ct" value="<?php echo $_POST['ct']?>" >
+								<input type="hidden" value="1" name="oculto">
+							</td>
+						
+						</tr>
+						<!-- <tr>
+							<td class="saludo1">Cod Ingreso:</td>
+							<td colspan="3">
+								<input  style="width:26%;" name="codingreso" type="text" id="codingreso" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['codingreso']?>"  readonly > <a href="#" onClick="mypop=window.open('ingresos-ventana.php?ti=I&modulo=4','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"> 
+								<input style="width:66%;" name="ningreso" type="text" id="ningreso" value="<?php echo $_POST['ningreso']?>"  readonly>
+							</a>
+							</td>
+							<td class="saludo1" >Valor:</td>
+							<td>
+								<input name="valor" type="text" id="valor" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['valor']?>" readonly ></td><td colspan="2">
+							</td>
+						</tr> -->
 							
 					</table>
-
-					<td colspan="1" style="width:20%; background:url(imagenes/siglasideal.png); background-repeat:no-repeat; background-position:right; background-size: 70% 100%;" ></td>
 				</tr>
       		</table>
 
-     		<div class="subpantalla">
+     		<div class="subpantalla estilos-scroll" style="resize: vertical;">
        			<?php 
 					$sqlr="select *from tesosinrecaudos_det where tesosinrecaudos_det.id_recaudo=$_POST[idcomp]";
 					$_POST['dcoding']= array(); 		 
@@ -295,7 +298,7 @@
 
 	   			<table class="inicio">
 					<tr>
-						<td colspan="5" class="titulos">Detalle Liquidacion Recaudos</td>
+						<td colspan="5" class="titulos">Detalles reconocimientos ingresos internos</td>
 					</tr>      
 
 					<tr>
@@ -303,8 +306,8 @@
 						<td style="width:72%;" class="titulos2">Ingreso</td>
 						<td style="width:10%;" class="titulos2">Fuente</td>
 						<td style="width:10%;" class="titulos2">Valor</td>
-						<td style="width:3%;" class="titulos2"><img src="imagenes/del.png" >
-							<input type='hidden' name='elimina' id='elimina'>
+						<td style="width:3%;" class="titulos2">
+							
 						</td>
 					</tr>
 
@@ -341,26 +344,41 @@
 						}
 
 		  				$_POST['totalc']=0;
+						$co="saludo1a";
+						$co2="saludo2";
 
 		 				for ($x=0;$x<count($_POST['dcoding']);$x++) {
 
 							echo"
-							<tr>
-								<td class='saludo1'>
-									<input style='width:100%;'  name='dcoding[]' value='".$_POST['dcoding'][$x]."' type='text'  readonly></td><td class='saludo1'>
-									<input style='width:100%;' name='dncoding[]' value='".$_POST['dncoding'][$x]."' type='text'  readonly>
-								</td>
-								<td class='saludo1'>
-									<input name='dfuente[]' value='".$_POST['dfuente'][$x]."' type='text' style='width:100%;' readonly>
-								</td>
-								<td class='saludo1'>
-									<input name='dvalores[]' value='".$_POST['dvalores'][$x]."' type='text' style='width:100%;' readonly>
-								</td>
-								<td class='saludo1'>
-									<a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a>
-								</td>
-							</tr>";
 
+								<input style='width:100%;'  name='dcoding[]' value='".$_POST['dcoding'][$x]."' type='hidden'  readonly>
+								<input style='width:100%;' name='dncoding[]' value='".$_POST['dncoding'][$x]."' type='hidden'  readonly>
+								<input name='dfuente[]' value='".$_POST['dfuente'][$x]."' type='hidden' style='width:100%;' readonly>
+								<input name='dvalores[]' value='".$_POST['dvalores'][$x]."' type='hidden' style='width:100%;' readonly>
+
+								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+
+									<td>
+										".$_POST['dcoding'][$x]."
+									</td>
+
+									<td>
+										".$_POST['dncoding'][$x]."
+									</td>
+									
+									<td>
+										".$_POST['dfuente'][$x]."
+									</td>
+
+									<td style='text-align:right; padding-right:10px'>$ ".number_format($_POST['dvalores'][$x],2)."</td>
+
+									<td>
+									</td>
+								</tr>";
+
+							$aux=$co;
+							$co=$co2;
+							$co2=$aux;
 							$_POST['totalc']=$_POST['totalc']+$_POST['dvalores'][$x];
 							$_POST['totalcf']=number_format($_POST['totalc'],2);
 		 				}
@@ -369,20 +387,22 @@
 						$_POST['letras']=$resultado." Pesos";
 
 		 				echo "
-						<tr>
-							<td></td>
-							<td class='saludo2' colspan='2'>Total</td>
-							<td class='saludo1'>
-								<input style='width:100%;' name='totalcf' type='text' value='$_POST[totalcf]' readonly>
-								<input style='width:100%;' name='totalc' type='hidden' value='$_POST[totalc]'>
-							</td>
-						</tr>
-						<tr>
-							<td class='saludo1'>Son:</td>
-							<td>
-								<input name='letras' type='text' value='$_POST[letras]' style='width:100%;'>
-							</td>
-						</tr>";
+							<input style='width:100%;' name='totalcf' type='hidden' value='$_POST[totalcf]' readonly>
+							<input style='width:100%;' name='totalc' type='hidden' value='$_POST[totalc]'>
+							<input name='letras' type='hidden' value='$_POST[letras]' style='width:100%;'>
+							<tr  class='$co'>
+								<td colspan='3' style='font-weight:bold; font-size:14px'>Total:</td>
+								<td style='text-align:right; padding-right:10px'>
+									$ ".$_POST['totalcf']."
+								</td>
+								<td></td>
+							</tr>
+							<tr  class='$co2'>
+								<td style='font-weight:bold; font-size:14px'>Son:</td>
+								<td colspan='5'>
+									".$_POST['letras']."
+								</td>
+							</tr>";
 					?> 
 	   			</table>
 			</div>
