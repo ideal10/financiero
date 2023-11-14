@@ -1,10 +1,13 @@
+const URL = "vue/inve-salidaDirecta.php";
+import { filtroEnArrayDeObjetos } from './../funciones.js';
+
 var app = new Vue({
     el: '#myapp',
 	data:{
 
         consecutivo: '',
         descripcion: '',
-        tipoMovimiento: '',
+        tipoMovimiento: '2',
         bodega: '',
         bodegas: [],
         cc: '',
@@ -23,6 +26,7 @@ var app = new Vue({
         cuentas: [],
         posicionActual: '',
         listadoArticulos:  [],
+        listadoArticuloscopy:  [],
         datosUsuarios: [],
         detalleInventario: [],
         ccArticulo: '',
@@ -48,12 +52,22 @@ var app = new Vue({
         todasContrucciones: [],
         showModal_montajes: false,
         todosMontajes: [],
+
+        documento: '',
+        valorDocumento: '',
+        showModalSalidas: false,
+        salidas: [],
+        salidas2: [],
+        searchSalida: '',
+        listaArticulos: [],
+        totalValores: 0,
     },
 
     mounted: function(){
 
         this.valoresIniciales();
         this.cargarFecha();
+        this.buscaConsecutivo();
     },
 
     methods: 
@@ -106,6 +120,7 @@ var app = new Vue({
                 await axios.post('vue/inve-salidaDirecta.php?action=listaArticulos&bodega='+this.bodega+'&cc='+this.cc)
                 .then((response) => {
                     app.listadoArticulos = response.data.articulos;
+                    app.listadoArticuloscopy = response.data.articulos;
                 }).catch((error) => {
                     this.error = true;
                     console.log(error)
@@ -165,18 +180,13 @@ var app = new Vue({
 
         searchCodigoArticulos: async function() {
 
-            var formData = new FormData();
+            const data = this.listadoArticuloscopy;
+            var text = this.searchArticulo;
+            var resultado = [];
             
-            formData.append("keywordArticulo", this.searchArticulo);
-            formData.append("bodega", this.bodega);
-            formData.append("cc", this.cc);
+            resultado = await filtroEnArrayDeObjetos({'data': data, 'text': text});
 
-            await axios.post('vue/inve-salidaDirecta.php?action=filtrarArticulos', formData)
-            .then((response) => {   
-                //console.log(response.data);
-                app.listadoArticulos = response.data.articulos;
-                
-            });
+            this.listadoArticulos = resultado;
         },
 
         validaCantidadSalida: function() {
@@ -431,86 +441,159 @@ var app = new Vue({
 
         guardar: function() {
 
-            var fecha = document.getElementById('fecha').value;
-            var vigencia = document.getElementById('vigencia').value;
+            if (this.tipoMovimiento == "2") {
 
-            if (this.tipoMovimiento != '' && this.consecutivo != '' && fecha != '' && vigencia != '' && this.descripcion != '' && this.detalleInventario != '') {
+                var fecha = document.getElementById('fecha').value;
+                var vigencia = document.getElementById('vigencia').value;
 
-                Swal.fire({
-                    icon: 'question',
-                    title: 'Seguro que quieres guardar?',
-                    showDenyButton: true,
-                    confirmButtonText: 'Guardar',
-                    denyButtonText: 'Cancelar',
-                    }).then((result) => {
-                    if (result.isConfirmed) {
-    
-                        var totalSalida = 0;
-                        var formData = new FormData();
-                        
-                        formData.append("tipoMovimiento", this.tipoMovimiento);
-                        formData.append("consecutivo", this.consecutivo);
-                        formData.append("fecha", document.getElementById('fecha').value);
-                        formData.append("vigencia", document.getElementById('vigencia').value);
-                        formData.append("descripcion", this.descripcion);
-                        formData.append("bodega", this.bodega);
-                        
-                        for(let i=0; i <= this.detalleInventario.length-1; i++) {
+                if (this.tipoMovimiento != '' && this.consecutivo != '' && fecha != '' && vigencia != '' && this.descripcion != '' && this.detalleInventario != '') {
 
-                            const val = Object.values(this.detalleInventario[i]).length-1;
-    
-                            for(let x = 0; x <= val; x++) {
-                                formData.append("detalles["+i+"][]", Object.values(this.detalleInventario[i])[x]);
-                            }
-
-                            totalSalida += this.detalleInventario[i][11];
-                        }
-
-                        formData.append("totalSalida", totalSalida);
-
-                        axios.post('vue/inve-salidaDirecta.php?action=guardar', formData)
-                        .then((response) => {
+                    Swal.fire({
+                        icon: 'question',
+                        title: 'Seguro que quieres guardar?',
+                        showDenyButton: true,
+                        confirmButtonText: 'Guardar',
+                        denyButtonText: 'Cancelar',
+                        }).then((result) => {
+                        if (result.isConfirmed) {
+        
+                            var totalSalida = 0;
+                            var formData = new FormData();
                             
-                               this.loading = false;
-                    
-                                if (response.data.bloqueo) {
-                                    if(response.data.insertaBien){
-                                        Swal.fire({
-                                            icon: 'success',
-                                            title: 'Se ha guardado con exito',
-                                            showConfirmButton: false,
-                                            timer: 1500
-                                            }).then((response) => {
-                                                app.redireccionar();
-                                            });
+                            formData.append("tipoMovimiento", this.tipoMovimiento);
+                            formData.append("consecutivo", this.consecutivo);
+                            formData.append("fecha", document.getElementById('fecha').value);
+                            formData.append("vigencia", document.getElementById('vigencia').value);
+                            formData.append("descripcion", this.descripcion);
+                            formData.append("bodega", this.bodega);
+                            
+                            for(let i=0; i <= this.detalleInventario.length-1; i++) {
+    
+                                const val = Object.values(this.detalleInventario[i]).length-1;
+        
+                                for(let x = 0; x <= val; x++) {
+                                    formData.append("detalles["+i+"][]", Object.values(this.detalleInventario[i])[x]);
+                                }
+    
+                                totalSalida += this.detalleInventario[i][11];
+                            }
+    
+                            formData.append("totalSalida", totalSalida);
+    
+                            axios.post('vue/inve-salidaDirecta.php?action=guardar', formData)
+                            .then((response) => {
+                                
+                                   this.loading = false;
+                        
+                                    if (response.data.bloqueo) {
+                                        if(response.data.insertaBien){
+                                            Swal.fire({
+                                                icon: 'success',
+                                                title: 'Se ha guardado con exito',
+                                                showConfirmButton: false,
+                                                timer: 1500
+                                                }).then((response) => {
+                                                    app.redireccionar();
+                                                });
+                                        }
+                                        else {
+                                            Swal.fire(
+                                                'Error!',
+                                                'No se pudo guardar.',
+                                                'error'
+                                            );
+                                        }
                                     }
                                     else {
-                                        Swal.fire(
-                                            'Error!',
-                                            'No se pudo guardar.',
-                                            'error'
-                                        );
+                                        Swal.fire({
+                                            icon: 'error',
+                                            title: 'Fecha bloqueada',
+                                            text: 'Tu usuario no tiene permiso para guardar el documento en esta fecha'
+                                          })
                                     }
-                                }
-                                else {
-                                    Swal.fire({
-                                        icon: 'error',
-                                        title: 'Fecha bloqueada',
-                                        text: 'Tu usuario no tiene permiso para guardar el documento en esta fecha'
-                                      })
-                                }
-                            
-                        });
-                    } 
-                    else if (result.isDenied) {
-                        Swal.fire('Guardar cancelado', '', 'info')
-                    }
-                })  
+                                
+                            });
+                        } 
+                        else if (result.isDenied) {
+                            Swal.fire('Guardar cancelado', '', 'info')
+                        }
+                    })  
+                }
+                else {
+                    Swal.fire("Error", "Faltan datos para poder realizar el guardado", "error");
+                }
             }
-            else {
-                Swal.fire("Error", "Faltan datos para poder realizar el guardado", "error");
-            }
-            
+            else if (this.tipoMovimiento == "4") {
+                
+                const fechaRev = document.getElementById('fechaRev').value;
+                
+                if (this.documento != "" && this.valorDocumento != "" && fechaRev != "") {
+
+                    Swal.fire({
+                        icon: 'question',
+                        title: 'Esta seguro que quiere reversar?',
+                        showDenyButton: true,
+                        confirmButtonText: 'Reversar!',
+                        denyButtonText: 'Cancelar',
+                        }).then((result) => {
+
+                        if (result.isConfirmed) {
+        
+                            var formData = new FormData();
+
+                            formData.append("fechaRev", fechaRev);
+                            formData.append("consecutivo", this.consecutivo);
+                            formData.append("documento", this.documento);
+                            formData.append("valorDocumento", this.valorDocumento);
+
+                            for(let i=0; i <= this.listaArticulos.length-1; i++) {
+
+                                const val = Object.values(this.listaArticulos[i]).length-1;
+        
+                                for(let x = 0; x <= val; x++) {
+                                    formData.append("listaArticulos["+i+"][]", Object.values(this.listaArticulos[i])[x]);
+                                }
+                            }
+                
+                            axios.post(URL+'?action=guardarRev',formData)
+                            .then((response) => {
+                                
+                                switch (response.data.respuesta) {
+                                    case "0":
+                                        Swal.fire({
+                                            position: "top-end",
+                                            icon: "success",
+                                            title: "Reversado con exito",
+                                            showConfirmButton: false,
+                                            timer: 4500
+                                        });
+
+                                        this.redireccionar();
+                                    break;
+
+                                    case "1":
+                                        Swal.fire({
+                                            icon: 'warning',
+                                            title: 'No es posible reversar',
+                                            text: 'Fecha seleccionada bloqueada para usuario'
+                                        })
+                                    break;
+                                
+                                    default:
+                                        break;
+                                }
+                            });
+                        } 
+                    })  
+                }
+                else {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Falta información',
+                        text: 'Falta información para poder reversar el documento'
+                    })
+                }
+            }  
         },
 
         redireccionar: function()
@@ -518,7 +601,6 @@ var app = new Vue({
             location.href = "inve-salidaDirecta.php";
         },
         
-
         excel: function() {
 
             if (this.listadoArticulos != '') {
@@ -529,6 +611,64 @@ var app = new Vue({
             }
             else {
                 Swal.fire("Faltan datos", "Genera el informe primero", "warning");
+            }
+        },
+
+        buscaSalidas: async function() {
+
+            const fechaRev = document.getElementById('fechaRev').value;
+
+            if (fechaRev != "") {
+                var formData = new FormData();
+                formData.append("fechaRev", fechaRev);
+    
+                await axios.post(URL+'?action=buscaSalidas',formData)
+                .then((response) => {
+                    
+                    this.salidas = response.data.salidas;
+                    this.salidas2 = response.data.salidas;
+                });
+
+                this.showModalSalidas = true;
+            }
+            else {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Falta información',
+                    text: 'Debe ingresar una fecha'
+                })
+            }
+            
+        },
+
+        filtroSalidas: async function() {            
+
+            const data = this.salidas2;
+            var text = this.searchSalida;
+            var resultado = [];
+
+            resultado = await filtroEnArrayDeObjetos({'data': data, 'text': text});
+
+            this.salidas = resultado;
+        },
+
+        seleccionaSalida: async function(salida) {
+
+            if (salida.length != 0) {
+                
+                var formData = new FormData();
+                formData.append("consecutivo", salida[0]);
+    
+                await axios.post(URL+'?action=buscaDatosSalida',formData)
+                .then((response) => {
+
+                    this.documento = salida[0];
+                    this.valorDocumento = response.data.total; 
+                    this.totalValores = response.data.total;
+                    this.listaArticulos = response.data.listadoArticulos;
+                });
+                
+                this.showModalSalidas = false;
             }
         },
     }

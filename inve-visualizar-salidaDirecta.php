@@ -73,14 +73,15 @@
 				if(@$_POST['oculto']=="")
 				{
                     $consecutivo = $_GET['consec'];
+                    $tipomov = $_GET['mov'];
                     
-                    $sqlInventario = "SELECT consec, fecha, nombre, usuario, vigenciadoc FROM almginventario WHERE consec = $consecutivo AND tipomov = '2' AND tiporeg = '06' AND estado = 'S' ";
+                    $sqlInventario = "SELECT consec, fecha, nombre, usuario, vigenciadoc, tipomov, tiporeg FROM almginventario WHERE consec = $consecutivo AND tipomov = '$tipomov' AND tiporeg = '06' AND estado = 'S' ";
                     $rowInventario = mysqli_fetch_row(mysqli_query($linkbd, $sqlInventario));
 
                     $sqlUsuarios = "SELECT usu_usu FROM usuarios WHERE cc_usu = '$rowInventario[3]'";
                     $rowUsuarios = mysqli_fetch_row(mysqli_query($linkbd, $sqlUsuarios));
 
-                    $_POST['tipoMov'] = "206 - Salida";
+                    $_POST['tipoMov'] = $rowInventario[5].$rowInventario[6];
                     $_POST['consec'] = $rowInventario[0];
                     $_POST['fecha'] = date('d-m-Y',strtotime($rowInventario[1]));
                     $_POST['vigencia'] = $rowInventario[4];
@@ -88,7 +89,7 @@
                     $_POST['descripcion'] = $rowInventario[2]; 
 
 
-                    $sqlInventarioDet = "SELECT codart, unspsc, cantidad_salida, unidad, bodega, cc, codcuentacre, valorunit, valortotal, LEFT(codart, 4), RIGHT(codart, 5) FROM almginventario_det WHERE codigo = $consecutivo AND tipomov = '2' AND tiporeg = '06'";
+                    $sqlInventarioDet = "SELECT codart, unspsc, cantidad_salida, unidad, bodega, cc, codcuentacre, valorunit, valortotal, LEFT(codart, 4), RIGHT(codart, 5), cantidad_entrada FROM almginventario_det WHERE codigo = $consecutivo AND tipomov = '$tipomov' AND tiporeg = '06'";
                     $resInventarioDet = mysqli_query($linkbd, $sqlInventarioDet);
 				}				
 			?>
@@ -143,6 +144,7 @@
                         <tr class="titulos2" style='height:30px;'>
 							<td>Cod articulo </td>							
 							<td>Nombre Articulo </td>
+                            <td>Cantidad entrada </td>
 							<td>Cantidad salida </td>
 							<td>Unidad medida </td>
 							<td>Bodega </td>
@@ -177,6 +179,7 @@
                                 <input type='hidden' name='codinard[]' value='$rowInventarioDet[0]'>
                                 <input type='hidden' name='nomartd[]' value='$rowArticulos[0]'>
                                 <input type='hidden' name='cantidadd[]' value='$rowInventarioDet[2]'>
+                                <input type='hidden' name='cantidade[]' value='$rowInventarioDet[11]'>
                                 <input type='hidden' name='unidadd[]' value='$rowInventarioDet[3]'>
                                 <input type='hidden' name='valunit[]' value='$rowInventarioDet[7]'>
                                 <input type='hidden' name='valtotal[]' value='$rowInventarioDet[8]'>
@@ -185,6 +188,7 @@
                             <tr class='<?php echo $iter ?>' style='text-transform:uppercase;' >
                                 <td> <?php echo $rowInventarioDet[0] ?> </td>
                                 <td> <?php echo $rowArticulos[0] ?> </td>
+                                <td> <?php echo $rowInventarioDet[11] ?> </td>
                                 <td> <?php echo $rowInventarioDet[2] ?> </td>
                                 <td> <?php echo $rowInventarioDet[3] ?> </td>
                                 <td> <?php echo $rowBodegas[0] ?> </td>

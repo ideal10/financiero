@@ -27,9 +27,9 @@
 		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script>
-			function visualizar(codigo)
+			function visualizar(codigo, tipomov)
 			{
-				location.href="inve-visualizar-salidaDirecta.php?consec="+codigo;
+				location.href="inve-visualizar-salidaDirecta.php?consec="+codigo+"&mov="+tipomov;
 			}
 
 			function excel()
@@ -184,13 +184,13 @@
 					$cond2 = " LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
 				}
 
-				$sqlr = "SELECT consec, fecha, nombre, usuario, bodega1 FROM almginventario WHERE tipomov = '2' AND tiporeg = '06' AND estado = 'S' $crit1 $crit2 ORDER BY consec DESC";
+				$sqlr = "SELECT consec, fecha, nombre, usuario, bodega1, tipomov FROM almginventario WHERE (tipomov = '2' OR tipomov = '04') AND tiporeg = '06' AND estado = 'S' $crit1 $crit2 ORDER BY codigo DESC";
 				$resp = mysqli_query($linkbd,$sqlr);
 
 				$_POST['numtop'] = mysqli_num_rows($resp);
 				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
-				$sqlr = "SELECT consec, fecha, nombre, usuario, bodega1 FROM almginventario WHERE tipomov = '2' AND tiporeg = '06' AND estado = 'S' $crit1 $crit2 ORDER BY consec DESC $cond2";
+				$sqlr = "SELECT consec, fecha, nombre, usuario, bodega1, tipomov FROM almginventario WHERE (tipomov = '2' OR tipomov = '04') AND tiporeg = '06' AND estado = 'S' $crit1 $crit2 ORDER BY codigo DESC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
 				
 				$con = 1;
@@ -263,14 +263,14 @@
 							$sqlBodegas = "SELECT nombre FROM almbodegas WHERE id_cc = '$row[bodega1]'";
 							$rowBodegas = mysqli_fetch_row(mysqli_query($linkbd, $sqlBodegas));
                     ?>
-							<tr class='<?php echo $iter ?>' ondblclick="visualizar(<?php echo $row['consec']; ?>)" style='text-transform:uppercase; <?php echo $estilo ?>; text-align:center;'>
+							<tr class='<?php echo $iter ?>' ondblclick="visualizar(<?php echo $row['consec']; ?>, <?php echo $row['tipomov']; ?>)" style='text-transform:uppercase; <?php echo $estilo ?>; text-align:center;'>
 								<td> <?php echo $row['consec'] ?> </td>
 								<td> <?php echo date('d-m-Y',strtotime($row['fecha'])) ?> </td>
 								<td> <?php echo $row['nombre'] ?> </td>
 								<td> <?php echo $rowBodegas[0] ?> </td>
 								<td> <?php echo $rowUsuarios[0] ?> </td>
 								<td style='text-align:center;'>
-                                    <img src='imagenes/lupa02.png' style='width:20px' class='icoop' title='Ver' onclick="visualizar(<?php echo $row['consec']; ?>)" />
+                                    <img src='imagenes/lupa02.png' style='width:20px' class='icoop' title='Ver' onclick="visualizar(<?php echo $row['consec']; ?>, <?php echo $row['tipomov']; ?>)" />
                                 </td>
 							</tr>
                     <?php

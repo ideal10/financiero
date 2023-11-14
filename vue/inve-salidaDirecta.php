@@ -1,7 +1,10 @@
 <?php
     require '../comun.inc';
     require '../funciones.inc';
-
+    header('Cache-control: private'); // Arregla IE 6
+    header("Cache-control: no-cache, no-store, must-revalidate");
+    header("Content-Type: text/html;charset=utf8");
+    date_default_timezone_set('America/Bogota');
     session_start();
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -440,7 +443,7 @@
         $res = mysqli_query($linkbd,$sqlr);
         $row = mysqli_fetch_row($res);
 
-        if ($row[0] == "1") {
+        if ($row[0] >= "1") {
 
             $out['bloqueo'] = true;
 
@@ -508,6 +511,144 @@
         }
         else {
 
+        }
+    }
+
+    if ($action == "buscaSalidas") {
+        
+        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fechaRev"], $f);
+        $fechaRev = $f[3]."-".$f[2]."-".$f[1];
+
+        $salidas = [];
+        
+        $sqlSalidas = "SELECT consec, fecha, nombre, valortotal FROM almginventario WHERE tipomov = '2' AND tiporeg = '06' AND fecha <= '$fechaRev' AND estado = 'S' ORDER BY consec DESC";
+        $resSalidas = mysqli_query($linkbd, $sqlSalidas);
+        while ($rowSalidas = mysqli_fetch_row($resSalidas)) {
+            
+            array_push($salidas, $rowSalidas);
+        }
+
+        $out['salidas'] = $salidas;
+    }
+
+    if ($action == "buscaDatosSalida") {
+        
+        $consecutivo = $_POST['consecutivo'];
+        $tipoMov = "2";
+        $tipoReg = "06";
+        $listadoArticulos = [];
+        $total = 0;
+
+        $sqlAlmacen = "SELECT codart, cantidad_salida, valorunit, valortotal, unidad, bodega, cc, codcuentacre, concepto FROM almginventario_det WHERE codigo = '$consecutivo' AND tipomov = '$tipoMov' AND tiporeg = '$tipoReg'";
+        $resAlmacen = mysqli_query($linkbd, $sqlAlmacen);
+        while ($rowAlmacen = mysqli_fetch_assoc($resAlmacen)) {
+            
+            $datosTemp = [];
+            $codArticulo = $grupo = $codigo = $bodega = $unidad = $cc = "";
+            $cantidad = $valorUni = $subTotal;
+
+            $codArticulo = $rowAlmacen['codart'];
+            $grupo = substr($codArticulo, 0, -5);
+            $codigo = substr($codArticulo, 4);
+            $bodega = $rowAlmacen['bodega'];
+            $unidad = $rowAlmacen['unidad'];
+            $cc = $rowAlmacen['cc'];
+            $cantidad = $rowAlmacen['cantidad_salida'];
+            $valorUni = $rowAlmacen['valorunit'];
+            $subTotal = $rowAlmacen['valortotal'];
+            $cuentaCredito = $rowAlmacen['codcuentacre'];
+            $cuentaDebito = $rowAlmacen['concepto'];
+            $total += $rowAlmacen['valortotal'];
+
+            $sqlName = "SELECT nombre FROM almarticulos WHERE codigo = '$codigo' AND grupoinven = '$grupo'";
+            $resName = mysqli_query($linkbd, $sqlName);
+            $rowName = mysqli_fetch_assoc($resName);
+
+            $codName = $rowName['nombre'];
+
+            $datosTemp[] = $bodega;
+            $datosTemp[] = $cc;
+            $datosTemp[] = $codArticulo;
+            $datosTemp[] = $codName;
+            $datosTemp[] = $unidad;
+            $datosTemp[] = $cantidad;
+            $datosTemp[] = $valorUni;
+            $datosTemp[] = $subTotal;
+            $datosTemp[] = $cuentaCredito;
+            $datosTemp[] = $cuentaDebito;
+            array_push($listadoArticulos, $datosTemp);
+        }
+
+        $out['listadoArticulos'] = $listadoArticulos;
+        $out['total'] = $total;
+    }
+
+    if ($action == "guardarRev") {
+
+        $fecha = $consecutivo = $documento = "";
+        $total = 0;
+        $listaArticulos = $valuesInve = $valuesCont = [];
+
+        $sqlEntidad = "SELECT nit FROM configbasica";
+        $rowEntidad = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntidad));
+
+        $nitEntidad = $rowEntidad[0];
+
+        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fechaRev"], $f);
+        $fecha = $f[3]."-".$f[2]."-".$f[1];
+        $vigencia = $f[3];
+        $consecutivo = $_POST['consecutivo'];
+        $documento = $_POST['documento'];
+        $total = $_POST['valorDocumento'];
+        $listaArticulos = $_POST['listaArticulos'];
+        $usuario = $_SESSION['cedulausu'];
+        $descripcion = "REVERSIÓN DE LA SALIDA DIRECTA NÚMERO $documento";
+        $tipoComprobante = "2065";
+
+        $sqlr = "SELECT count(*) From dominios dom  where dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  and dom.valor_final <= '$fecha'  AND dom.valor_inicial =  '$usuario' ";
+        $res = mysqli_query($linkbd,$sqlr);
+        $row = mysqli_fetch_row($res);
+
+        if ($row[0] >= 1) {
+
+            $sqlInveCab = "INSERT INTO almginventario (fecha, tipomov, tiporeg, valortotal, usuario, estado, nombre, consec, vigenciadoc) VALUES ('$fecha', '4', '06', $total, '$usuario', 'S', '$descripcion', $consecutivo, '$vigencia')";
+            
+            $sqlContCab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, estado) VALUES ($consecutivo, '$tipoComprobante', '$fecha', '$descripcion', $total, '1')";
+
+            foreach ($listaArticulos as $i => $articulos) {
+                
+                $bodega = $cc = $codArticulo = $unidadMedidad = "";
+                $cantidad = $valorUnitario = $valorTotal = 0;
+
+                $bodega = $articulos[0];
+                $cc = $articulos[1];
+                $codArticulo = $articulos[2];
+                $unidadMedida = $articulos[4];
+                $cantidad = $articulos[5];
+                $valorUnitario = $articulos[6];
+                $valorTotal = $articulos[7];
+                $cuentaCredito = $articulos[8];
+                $cuentaDebito = $articulos[9];
+
+                $valuesInve[] = "($consecutivo, '$codArticulo', $cantidad, $valorUnitario, $valorTotal, '$unidadMedida', '4', '06', '$bodega', '$cuentaCredito', '$cc', '$cuentaDebito')";
+                $valuesCont[] = "('$tipoComprobante $consecutivo', '$cuentaCredito', '$nitEntidad', '$cc', '$descripcion', 0, $valorTotal, '1', '$vigencia', '$codArticulo', $cantidad, '$bodega')";
+                $valuesCont[] = "('$tipoComprobante $consecutivo', '$cuentaDebito', '$nitEntidad', '$cc', '$descripcion', $valorTotal, 0, '1', '$vigencia', '$codArticulo', $cantidad, '$bodega')";
+            }
+
+            $sqlInve = "INSERT INTO almginventario_det (codigo, codart, cantidad_entrada, valorunit, valortotal, unidad, tipomov, tiporeg, bodega, codcuentacre, cc, concepto) VALUES \n" . implode(",\n", $valuesInve);
+
+            $sqlCont = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, numacti, cantarticulo, bodega_ubicacion) VALUES \n" . implode(",\n", $valuesCont);
+
+            mysqli_query($linkbd, $sqlInveCab);
+            mysqli_query($linkbd, $sqlContCab);
+            mysqli_query($linkbd, $sqlInve);
+            mysqli_query($linkbd, $sqlCont);
+
+            $out['respuesta'] = "0";
+        }
+        else {
+            //Fecha bloqueada
+            $out['respuesta'] = "1";
         }
     }
 

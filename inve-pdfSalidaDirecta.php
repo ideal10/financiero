@@ -37,7 +37,12 @@
 		$this->SetY(7);
 	    $this->Cell(50.1);
 			
-		$this->Cell(149,31,'Salida Directa',0,1,'C');
+		if ($_POST['tipoMov'] == '206') {
+			$this->Cell(149,31,'206 - Salida Directa',0,1,'C');
+		}
+		else if ($_POST['tipoMov'] == '406') {
+			$this->Cell(149,31,'406 - Reversion de Salida Directa',0,1,'C');
+		}
 
 		$this->SetY(8);
     	$this->Cell(50.1);
@@ -77,19 +82,19 @@
 		$this->RoundedRect(10,53, 260, 9, 1.2,'' );	
         $this->SetFont('Arial','B',9);
         $this->SetY(55);
-    	$this->Cell(15,5,'Item ',0,0,'C'); 
+    	$this->Cell(10,5,'Item ',0,0,'C'); 
 		$this->SetY(55);
     	$this->Cell(7);
-    	$this->Cell(30,5,'UNSPSC ',0,0,'C'); 
+    	$this->Cell(40,5,'Codigo Articulo ',0,0,'C'); 
 		$this->SetY(55);
-   		$this->Cell(26);
-		$this->Cell(55,5,'Codigo Articulo',0,0,'C');
+   		$this->Cell(35);
+		$this->Cell(55,5,'Nombre Articulo',0,0,'C');
 		$this->SetY(55);
    		$this->Cell(80.1);
-		$this->Cell(41,5,'Nombre del Articulo',0,0,'C');
+		$this->Cell(65,5,'Cantidad Entrada',0,0,'C');
 		$this->SetY(55);
    		$this->Cell(110.1);
-		$this->Cell(75,5,'Cantidad',0,0,'C');			
+		$this->Cell(75,5,'Cantidad Salida',0,0,'C');			
 		$this->SetY(55);
    		$this->Cell(155.1);
 		$this->Cell(31,5,'U. Medida',0,0,'C');
@@ -159,12 +164,12 @@ for ($i=0; $i < count($_POST['codunsd']); $i++) {
 		$cant=$row[4];
     $pdf->Cell(2);
     $pdf->Cell(15,4,$cont,0,0,'L',1);//descrip
-    $pdf->Cell(30,4,$_POST['codunsd'][$i],0,0,'L',1);//descrip
     $pdf->Cell(30,4,$_POST['codinard'][$i],0,0,'L',1);//descrip
 	$pdf->MultiCell(63,4,utf8_decode($_POST['nomartd'][$i]),0,'L',true);//descrip
 	$w=$pdf->gety();
 	$pdf->SetY($v);
-	$pdf->SetX(155);
+	$pdf->SetX(120);
+	$pdf->Cell(36,4,$_POST['cantidade'][$i],0,0,'L',1);//descrip
 	$pdf->Cell(24,4,$_POST['cantidadd'][$i],0,0,'L',1);//descrip
 	$pdf->Cell(8,4,$_POST['unidadd'][$i],0,0,'R',1);//descrip
     $pdf->Cell(30,4,number_format($_POST['valunit'][$i],2,',','.'),0,0,'R',1);//descrip
