@@ -93,6 +93,10 @@
 				location.href="teso-buscasinrecaudos.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
 
+			function dirigetipoingreso(_id){
+				window.open("teso-editaingresos.php?idr=" + _id);
+			}
+
 		</script>
 	</head>
 
@@ -356,7 +360,7 @@
 								<input name='dfuente[]' value='".$_POST['dfuente'][$x]."' type='hidden' style='width:100%;' readonly>
 								<input name='dvalores[]' value='".$_POST['dvalores'][$x]."' type='hidden' style='width:100%;' readonly>
 
-								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" ondblclick=\"dirigetipoingreso('".$_POST['dcoding'][$x]."')\">
 
 									<td>
 										".$_POST['dcoding'][$x]."
