@@ -18,7 +18,7 @@
 		->setDescription("SP")
 		->setKeywords("SP")
 		->setCategory("SERVICIOS PUBLICOS");
-	$objPHPExcel->getActiveSheet()->mergeCells('A1:L1');
+	$objPHPExcel->getActiveSheet()->mergeCells('A1:M1');
 	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'Informe de capital e intereses discriminado por usuario');
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
 	$objFont->setName('Courier New');
@@ -30,7 +30,7 @@
 	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
 	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 	$objPHPExcel-> getActiveSheet ()
-		-> getStyle ("A2:L2")
+		-> getStyle ("A2:M2")
 		-> getFill ()
 		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 		-> getStartColor ()
@@ -55,14 +55,15 @@
         ->setCellValue('B2', 'Documento')
         ->setCellValue('C2', 'Nombre completo')
         ->setCellValue('D2', 'Estrato')
-        ->setCellValue('E2', 'AC Capital')
-        ->setCellValue('F2', 'AC Interes')
-        ->setCellValue('G2', 'ALC Capital')
-        ->setCellValue('H2', 'ALC Interes')
-        ->setCellValue('I2', 'Aseo Capital')
-        ->setCellValue('J2', 'Aseo Interes')
-        ->setCellValue('K2', 'Días mora')
-        ->setCellValue('L2', 'Valor Totalizado');     
+		->setCellValue('E2', 'Dirección')
+        ->setCellValue('F2', 'AC Capital')
+        ->setCellValue('G2', 'AC Interes')
+        ->setCellValue('H2', 'ALC Capital')
+        ->setCellValue('I2', 'ALC Interes')
+        ->setCellValue('J2', 'Aseo Capital')
+        ->setCellValue('K2', 'Aseo Interes')
+        ->setCellValue('L2', 'Días mora')
+        ->setCellValue('M2', 'Valor Totalizado');     
 	$i=3;
     
 	for($ii=0;$ii<count ($_POST['codigoUsuario']);$ii++)
@@ -72,16 +73,17 @@
 		->setCellValueExplicit ("B$i", $_POST['documento'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("C$i", $_POST['nombreCompleto'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("D$i", $_POST['estrato'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("E$i", $_POST['acueductoC'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("F$i", $_POST['acueductoI'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("G$i", $_POST['alcantarilladoC'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("H$i", $_POST['alcantarilladoI'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("I$i", $_POST['aseoC'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("J$i", $_POST['aseoI'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("K$i", $_POST['mora'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("L$i", $_POST['total'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("E$i", $_POST['direccion'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("F$i", $_POST['acueductoC'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("G$i", $_POST['acueductoI'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("H$i", $_POST['alcantarilladoC'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("I$i", $_POST['alcantarilladoI'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("J$i", $_POST['aseoC'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("K$i", $_POST['aseoI'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("L$i", $_POST['mora'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("M$i", $_POST['total'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 
-        $objPHPExcel->getActiveSheet()->getStyle("A$i:L$i")->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle("A$i:M$i")->applyFromArray($borders);
 
         $i++;
 	}
@@ -98,6 +100,7 @@
     $objPHPExcel->getActiveSheet()->getColumnDimension('J')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('K')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('L')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('M')->setAutoSize(true);
 
 	$objPHPExcel->getActiveSheet()->setTitle('SP');
     $fecha = date("d-m-Y");

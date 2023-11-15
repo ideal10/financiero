@@ -82,14 +82,15 @@
 						</tr>
 					</table>
 
-					<div class='subpantalla' style='height:66vh; width:99.2%; margin-top:0px; overflow:hidden'>
-						<table class='tablamv'>
+					<div class='subpantalla' style='height:66vh; width:99.2%; margin-top:0px; overflow-x:hidden;'>
+						<table>
 							<thead>
 								<tr style="text-align:Center;">
 									<th class="titulosnew00" style="width:8%;">Código usuario</th>
 									<th class="titulosnew00" style="width:6%;">Documento</th>
 									<th class="titulosnew00" >Nombre completo</th>
 									<th class="titulosnew00" style="width:8%;">Estrato</th>
+									<th class="titulosnew00" style="width:8%;">Dirección</th>
 									<th class="titulosnew00" style="width:8%;">AC Capital</th>
                                     <th class="titulosnew00" style="width:8%;">AC Interes</th>
 									<th class="titulosnew00" style="width:8%;">AlC Capital</th>
@@ -106,6 +107,7 @@
 									<td style="width:6%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ datos[1] }}</td>
 									<td style="font: 120% sans-serif; padding-left:5px; text-align:justify;">{{ datos[2] }}</td>
 									<td style="width:8%; font: 120% sans-serif; padding-left:5px; text-align:justify;">{{ datos[3] }}</td>
+									<td style="width:8%; font: 120% sans-serif; padding-left:5px; text-align:justify;">{{ datos[12] }}</td>
 									<td style="width:8%; font: 120% sans-serif; padding-left:5px; text-align:right;">{{ formatonumero(datos[4]) }}</td>
                                     <td style="width:8%; font: 120% sans-serif; padding-left:5px; text-align:right;">{{ formatonumero(datos[5]) }}</td>
 									<td style="width:8%; font: 120% sans-serif; padding-left:5px; text-align:right;">{{ formatonumero(datos[6]) }}</td>
@@ -119,6 +121,7 @@
 									<input type='hidden' name='documento[]' v-model="datos[1]">	
 									<input type='hidden' name='nombreCompleto[]' v-model="datos[2]">	
 									<input type='hidden' name='estrato[]' v-model="datos[3]">	
+									<input type='hidden' name='direccion[]' v-model="datos[12]">	
 									<input type='hidden' name='acueductoC[]' v-model="datos[4]">	
                                     <input type='hidden' name='acueductoI[]' v-model="datos[5]">	
 									<input type='hidden' name='alcantarilladoC[]' v-model="datos[6]">	
