@@ -85,6 +85,11 @@
 
             $nombreSuscriptor = Quitar_Espacios($nombreSuscriptor);
 
+            $sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = $rowUsuarios[8]";
+            $resDireccion = mysqli_query($linkbd, $sqlDireccion);
+            $rowDireccion = mysqli_fetch_row($resDireccion);
+
+            $direccion = $rowDireccion[0];
 
             $sqlValidaPago = "SELECT estado_pago, numero_facturacion FROM srvcortes_detalle WHERE id_cliente = $rowUsuarios[8] AND id_corte = $periodo";
             $resValidaPago = mysqli_query($linkbd, $sqlValidaPago);
@@ -175,6 +180,7 @@
             array_push($datos, $interesAseo);
             array_push($datos, $diasMora);
             array_push($datos, $valorTotal);
+            array_push($datos, $direccion);
             array_push($datosUsuarios, $datos);
         }
 
