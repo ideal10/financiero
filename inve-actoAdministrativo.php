@@ -145,14 +145,23 @@
 
                             <tr>
                                 <td class="textonew01" style="width:3.5cm;">.: Ciudad:</td>
-                                <td style="width: 11%;"><input type="text"></td>
+                                <td style="width: 11%;">
+                                    <input type="text" v-model="ciudad">
+                                </td>
 
                                 <td class="textonew01" style="width:3.5cm;">.: Lugar fisico:</td>
-                                <td style="width: 11%;"><input type="text"></td>
+                                <td style="width: 11%;">
+                                    <input type="text" v-model="lugar">
+                                </td>
 
                                 <td class="textonew01" style="width:3.5cm;">.: Tercero:</td>
-                                <td style="width: 11%;"><input type="text"></td>
-                                <td><input type="text" style="width:100%"></td>
+                                <td style="width: 11%;">
+                                    <input type="text" v-model="tercero" @dblclick="despliegaModalTerceros" class="colordobleclik" readonly>
+                                </td>
+
+                                <td>
+                                    <input type="text" v-model="nomTercero" style="width:100%" readonly>
+                                </td>
                             </tr>
 
                             <tr>
@@ -171,7 +180,7 @@
                             <tr>
                                 <td class="textonew01" style="width:3.5cm;">.: Articulo: </td>
                                 <td style="width: 11%;">
-                                    <input type="text" v-model="codArticulo" v-on:dblclick="ventanaArticulo" class="colordobleclik" readonly>
+                                    <input type="text" v-model="codArticulo" @dblclick="despliegaModalArticulos" class="colordobleclik" readonly>
                                 </td>
                                 <td colspan="6">
                                     <input type="text" v-model="nomArticulo" style="width: 98%;" readonly>
@@ -179,24 +188,44 @@
                             </tr>
 
                             <tr>
-                                <td class="textonew01" style="width:3.5cm;">.: Cantidad en bodega:</td>
+                                <td class="textonew01" style="width:3.5cm;">.: Bodega:</td>
                                 <td style="width: 11%;">
-                                    <input type="text" v-model="canBodega" style="text-align: center;" readonly>
+                                    <select style="width: 93%; font-size: 10px; margin-top:4px" v-model="bodega">
+                                        <option value="">Seleccionar bodega</option>
+                                        <option v-for="bodegas in bodegas" v-bind:value="bodegas[0]">
+                                            {{ bodegas[0] }} - {{ bodegas[1] }}
+                                        </option>
+                                    </select>
                                 </td>
 
-                                <td class="textonew01" style="width:3.5cm;">.: Cantidad salida:</td>
+                                <td class="textonew01" style="width:3.5cm;">.: Centro de costos:</td>
                                 <td style="width: 11%;">
-                                    <input type="text" v-model="canSalida" @change="validaCantidadSalida(canBodega, canSalida)" style="text-align: center;">
+                                    <select style="width: 93%; font-size: 10px; margin-top:4px" v-model="cc">
+                                        <option value="">Seleccionar centro costo</option>
+                                        <option v-for="centroCosto in centrocostos" v-bind:value="centroCosto[0]">
+                                            {{ centroCosto[0] }} - {{ centroCosto[1] }}
+                                        </option>
+                                    </select>
                                 </td>
 
                                 <td class="textonew01" style="width:3.5cm;">.: Unidad de medida:</td>
                                 <td style="width: 11%;">
                                     <input type="text" v-model="unidadMedida" style="text-align: center;" readonly>
                                 </td>
+                            </tr>
+
+                            <tr>
+                                <td class="textonew01" style="width:3.5cm;">.: Cantidad:</td>
+                                <td style="width: 11%;">
+                                    <input type="number" v-model="cantidad" style="text-align: center;">
+                                </td>
 
                                 <td class="textonew01" style="width:3.5cm;">.: Valor unidad: </td>
                                 <td style="width: 11%;">
-                                    <input type="text" v-model="formatonumero(valorUnidad)" style="text-align: center;" readonly>
+                                    <input type="number" v-model="valorUnidad" style="text-align: center;">
+                                </td>
+                                <td style="text-align: center;">
+                                    {{ formatonumero(valorUnidad) }}
                                 </td>
 
 								<td class="textonew01" style="width:3.5cm;">.: Valor total: </td>
@@ -205,12 +234,12 @@
                                 </td>
 
                                 <td>
-                                    <input type="button" class="btn btn-primary" value="Agregar Articulo" @click="agregarArticulo">
+                                    <input type="button" class="btn btn-primary" value="Agregar Articulo" @click="">
                                 </td>
                             </tr>
                         </table>
 
-                        <div class="subpantalla" style='height:40vh; width:100%; overflow-x:hidden; resize: vertical;'>
+                        <div class="subpantalla" style='height:33vh; width:100%; overflow-x:hidden; resize: vertical;'>
                             <table>        
                                 <thead>
                                     <tr>
@@ -258,7 +287,7 @@
 									<div class="modal-container2">
 										<table class="inicio ancho">
 											<tr>
-												<td class="titulos" colspan="2" >Documentos disponibles</td>
+												<td class="titulos" colspan="2" >Articulos</td>
 												<td class="cerrar" style="width:7%" @click="showArticulos = false">Cerrar</td>
 											</tr>
                                             <tr>
@@ -273,25 +302,54 @@
 												<tr style="text-align:center;">
 													<th class="titulosnew00" style="width: 20%;">Código</th>
 													<th class="titulosnew00">Nombre</th>
-													<th class="titulosnew00" style="width: 20%;">Grupo invenario</th>
-                                                    <th class="titulosnew00" style="width: 6%;">Disponible</th>
-                                                    <th class="titulosnew00" style="width: 6%;">Unidad</th>
-                                                    <th class="titulosnew00" style="width: 6%;">Bodega</th>
-                                                    <th class="titulosnew00" style="width: 7%;">Centro Costo</th>
-                                                    <th class="titulosnew00" style="width: 10%;">Valor unitario</th>
+													<th class="titulosnew00" style="width: 20%;">Unidad</th>
                                                     <th style="width: 1%;"></th>
 												</tr>
 											</thead>
 											<tbody>
-												<tr v-for="(articulo,index) in articulos" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" v-on:click="seleccionarArticulo(articulo)">
+												<tr v-for="(articulo,index) in articulos" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" v-on:click="seleccionarArticulo(articulo[0],articulo[1],articulo[2])">
 													<td style="width:20%; text-align:center;"> {{ articulo[0] }} </td>
 													<td style="text-align:center;"> {{ articulo[1] }} </td>
 													<td style="width:20%; text-align:center;"> {{ articulo[2] }} </td>
-                                                    <td style="width:6%; text-align:center;"> {{ articulo[3] }} </td>
-                                                    <td style="width:6%; text-align:center;"> {{ articulo[4] }} </td>
-                                                    <td style="width:6%; text-align:center;"> {{ articulo[5] }} </td>
-                                                    <td style="width:7%; text-align:center;"> {{ articulo[6] }} </td>
-                                                    <td style="width:10%; text-align:center;"> {{ formatonumero(articulo[7]) }} </td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</transition>
+					</div> 
+                    
+                    <div v-show="showModalResponsables">
+						<transition name="modal">
+							<div class="modal-mask">
+								<div class="modal-wrapper">
+									<div class="modal-container">
+										<table class="inicio ancho">
+											<tr>
+												<td class="titulos" colspan="2" >Listado terceros</td>
+												<td class="cerrar" style="width:7%" @click="showModalResponsables = false">Cerrar</td>
+											</tr>
+
+                                            <tr>
+                                                <td class="textonew01" style="text-align:center;">Cedula:</td>
+                                                <td>
+                                                    <input type="text" v-model="searchCedula" v-on:keyup="filtroCedulaResponsable" placeholder="Buscar por número de cedula" style="width: 100%;">
+                                                </td>
+                                            </tr>
+										</table>
+										<table class='tablamv'>
+											<thead>
+												<tr style="text-align:center;">
+													<th class="titulosnew00" style="width: 20%;">Documento</th>
+													<th class="titulosnew00">Nombre o razón social</th>
+                                                    <th style="width: 1%;"></th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr v-for="(tercero,index) in terceros" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" v-on:click="seleccionaResponsable(tercero[0], tercero[1])">
+													<td style="width:20%; text-align:center;"> {{ tercero[0] }} </td>
+													<td style="text-align:left;"> {{ tercero[1] }} </td>
 												</tr>
 											</tbody>
 										</table>

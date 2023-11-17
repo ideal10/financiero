@@ -1,0 +1,90 @@
+<?php
+
+	require_once '../../../comun.inc';
+    require '../../../funciones.inc';
+    require '../../../conversor.php';
+    session_start();
+
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
+    $out = array('error' => false);
+
+    $action = "show";
+
+    if(isset($_GET['action'])){
+        $action = $_GET['action'];
+    }
+
+    if ($action == "datosIniciales") {
+
+        $terceros = [];
+        $articulos = [];
+        $bodegas = [];
+        $cc = [];
+
+        $sqlBodegas = "SELECT id_cc, nombre FROM almbodegas WHERE estado = 'S'";
+        $resBodegas = mysqli_query($linkbd, $sqlBodegas);
+        while ($rowBodegas = mysqli_fetch_row($resBodegas)) {
+            
+            array_push($bodegas, $rowBodegas);
+        }
+
+        $sqlCentroCosto = "SELECT id_cc, nombre FROM centrocosto WHERE estado='S' AND entidad='S' ORDER BY id_cc";
+        $resCentroCosto = mysqli_query($linkbd, $sqlCentroCosto);
+        while ($rowCentroCosto = mysqli_fetch_row($resCentroCosto)) {
+            
+            array_push($cc, $rowCentroCosto);
+        }
+
+        $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, cedulanit, razonsocial, tipodoc FROM terceros WHERE estado = 'S'";
+        $resTercero = mysqli_query($linkbd, $sqlTercero);
+        while ($rowTerceros = mysqli_fetch_row($resTercero)) {
+            
+            $temporal = array();
+
+            if ($rowTerceros[6] == "31") {
+
+                $nombre = $rowTerceros[5];
+            }
+            else {
+
+                $nombre = $rowTerceros[0] . " " . $rowTerceros[1] . " " . $rowTerceros[2] . " " . $rowTerceros[3];
+            }
+
+            array_push($temporal, $rowTerceros[4]);
+            array_push($temporal, $nombre);
+            array_push($terceros, $temporal);
+        }
+
+        $sqlArticulos = "SELECT codigo, grupoinven, nombre FROM almarticulos WHERE estado = 'S'";
+        $resArticulos = mysqli_query($linkbd, $sqlArticulos);
+        while ($rowArticulos = mysqli_fetch_row($resArticulos)) {
+            
+            $datosTemp = [];
+            $codArticulo = $nombre = $unidad = "";
+
+            $codArticulo = $rowArticulos[1].$rowArticulos[0];
+            $nombre = $rowArticulos[2];
+
+            $sqlUnidad = "SELECT unidad FROM almarticulos_det WHERE articulo = $codArticulo";
+            $resUnidad = mysqli_query($linkbd, $sqlUnidad);
+            $rowUnidad = mysqli_fetch_row($resUnidad);
+
+            $unidad = $rowUnidad[0];
+
+            $datosTemp[] = $codArticulo;
+            $datosTemp[] = $nombre;
+            $datosTemp[] = $unidad;
+            array_push($articulos, $datosTemp);
+        }
+
+        $out['terceros'] = $terceros;
+        $out['articulos'] = $articulos;
+        $out['cc'] = $cc;
+        $out['bodegas'] = $bodegas;
+    }
+
+    header("Content-type: application/json");
+    echo json_encode($out);
+    die();

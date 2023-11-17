@@ -1,4 +1,4 @@
-const URL = 'almacen/salidaTraslado/crear/inve-salidaActivosFijos.php';
+const URL = 'almacen/actoAdministrativo/crear/inve-actoAdministrativo.php';
 import { filtroEnArrayDeObjetos } from './../../../funciones.js';
 
 var app = new Vue({
@@ -13,8 +13,7 @@ var app = new Vue({
         descripcion: '',
         codArticulo: '',
         nomArticulo: '',
-        canBodega: '',
-        canSalida: '',
+        cantidad: '',
         unidadMedida: '',
         valorUnidad: '',
         valorTotal: '',
@@ -24,6 +23,19 @@ var app = new Vue({
         searchArticulo: '',
         listaArticulos: [],
         totalValores: 0,
+        bodega: '',
+        bodegas: [],
+        cc: '',
+        centrocostos: [],
+        terceros: [],
+        terceroscopy: [],
+        ciudad: '',
+        lugar: '',
+        tercero: '',
+        nomTercero: '',
+        showModalResponsables: false,
+        searchCedula: '',
+
     },
 
     mounted: function(){
@@ -59,25 +71,44 @@ var app = new Vue({
             await axios.post(URL+'?action=datosIniciales')
             .then((response) => {
                     
-                
+                this.bodegas = response.data.bodegas;
+                this.centrocostos = response.data.cc;
+                this.articulos = response.data.articulos;
+                this.articuloscopy = response.data.articulos;
+                this.terceros = response.data.terceros;
+                this.terceroscopy = response.data.terceros;
             });
         },
 
-        ventanaArticulo: async function() {
+        despliegaModalTerceros: function() {
 
-            if (this.bodega != '' && this.cc != '') {
-                this.loading = true;
-                await axios.post('vue/inve-salidaDirecta.php?action=listaArticulos&bodega='+this.bodega+'&cc='+this.cc)
-                .then((response) => {
-                    this.articulos = response.data.articulos;
-                    this.articuloscopy = response.data.articulos;
-                    this.loading = false;
-                    this.showArticulos = true;
-                });     
+            this.showModalResponsables = true;
+        },
+
+        filtroCedulaResponsable: async function () {
+
+            const data = this.terceroscopy;
+            var text = this.searchCedula;
+            var resultado = [];
+
+            resultado = await filtroEnArrayDeObjetos({'data': data, 'text': text});
+
+            this.terceros = resultado;
+        },
+
+        seleccionaResponsable: function(documento, nombre) {
+
+            if ((documento != "" && documento != null) && (nombre != "" && nombre != null)) {
+
+                this.tercero = documento;
+                this.nomTercero = nombre;
+                this.showModalResponsables = false;
             }
-            else {
-                Swal.fire("Error", "Debes seleccionar la bodega y centro de costos", "error");
-            }
+        },
+
+        despliegaModalArticulos: function() {
+
+            this.showArticulos = true;
         },
 
         filtroArticulos: async function() {
@@ -85,117 +116,21 @@ var app = new Vue({
             const data = this.articuloscopy;
             var text = this.searchArticulo;
             var resultado = [];
-            
+
             resultado = await filtroEnArrayDeObjetos({'data': data, 'text': text});
 
             this.articulos = resultado;
         },
 
-        seleccionarArticulo: async function(articulo) {
+        seleccionarArticulo: function(cod, nom, unidad) {
 
-            this.searchArticulo = "";
-            this.valorTotal = "";
-            this.canSalida = "";
-            this.codArticulo = articulo[0];
-            this.nomArticulo = articulo[1];
-            this.canBodega = articulo[3];
-            this.unidadMedida = articulo[4];
-            this.valorUnidad = articulo[7];
-            this.showArticulos = false;
+            if ((cod != "" && cod != null) && (nom != "" && nom != null) && (unidad != "" && unidad != null)) {
 
-            for (let index = 0; index < this.listaArticulos.length; index++) {
-                
-                if (this.listaArticulos[index][2] == this.codArticulo) {
-
-                    this.canBodega = this.canBodega - this.listaArticulos[index][5];
-                }
-            }
-        },
-
-        validaCantidadSalida: function(disponible, numero) {
-
-            const cantidadDisponible = disponible;
-            const cantidadSalida = numero;
-
-            if ((cantidadSalida > cantidadDisponible) || (cantidadSalida <= 0)) {
-                Swal.fire("Error", "Cantidad ingresada erronea", "error");
-                this.canSalida = "";
-                this.valorTotal = "";
-            }
-            else {
-                this.valorTotal = this.canSalida * this.valorUnidad;
-            }
-        },
-
-        agregarArticulo: function() {
-
-            var validacionArticulo = false;
-            
-            if (this.codArticulo != "" && this.nomArticulo != "" && this.canBodega != "" && this.canSalida != "" && this.unidadMedida != "" && this.valorUnidad != "" && this.valorTotal != "") {
-
-                for (let index = 0; index < this.listaArticulos.length; index++) {
-                
-                    if (this.listaArticulos[index][2] == this.codArticulo) {
-    
-                        validacionArticulo = true;
-                    }
-                }
-
-                if (validacionArticulo == false) {
-                    
-                    var articulos = [];
-
-                    articulos.push(this.bodega);
-                    articulos.push(this.cc);
-                    articulos.push(this.codArticulo);
-                    articulos.push(this.nomArticulo);
-                    articulos.push(this.unidadMedida);
-                    articulos.push(this.canSalida);
-                    articulos.push(this.valorUnidad);
-                    articulos.push(this.valorTotal);
-                    this.listaArticulos.push(articulos);                
-                    this.totalValores += this.valorTotal;
-                    this.bodega = this.cc = this.codArticulo = this.nomArticulo = this.canSalida = this.unidadMedida = this.valorUnidad = this.valorTotal = this.canBodega = "";
-                }
-                else {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Error',
-                        text: 'Articulo ya fue agregado'
-                    })
-                }
-                
-            }
-            else {
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Falta información',
-                    text: 'Faltan datos para agregar articulo'
-                })
-            }
-        },
-
-        eliminarArticuloAgregado: function(articulo) {
-
-
-            Swal.fire({
-                icon: 'question',
-                title: 'Esta seguro que quiere eliminar?',
-                showDenyButton: true,
-                confirmButtonText: 'Eliminar!',
-                denyButtonText: 'Cancelar',
-                }).then((result) => {
-                if (result.isConfirmed) {
-
-                    this.totalValores = parseFloat(this.totalValores) - parseFloat(articulo[7]);
-
-                    var i = this.listaArticulos.indexOf( articulo );
-                    
-                    if ( i !== -1 ) {
-                        this.listaArticulos.splice( i, 1 );
-                    }   
-                } 
-            })  
+                this.codArticulo = cod;
+                this.nomArticulo = nom;
+                this.unidadMedida = unidad;
+                this.showArticulos = false;
+            } 
         },
 
         guardar: function() {
