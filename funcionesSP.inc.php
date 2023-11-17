@@ -308,7 +308,7 @@
         $resClaseUso = mysqli_query($linkbd,$sqlClaseUso);
         $rowClaseUso = mysqli_fetch_assoc($resClaseUso);
 
-        $nombreEstrato = $row[0] . ' - ' . $rowClaseUso['nombre'];
+        $nombreEstrato = $row[0];
 
         return $nombreEstrato;
     }
