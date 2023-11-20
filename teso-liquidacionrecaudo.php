@@ -24,7 +24,7 @@
 			{
    				parent.document.form2.idrecaudo.value =norden ;
 				parent.document.form2.idrecaudo.focus();
-                document.form2.submit();
+                parent.document.form2.submit();
 				parent.despliegamodal2("hidden");
 			}
 		</script> 

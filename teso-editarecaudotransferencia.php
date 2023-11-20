@@ -476,10 +476,7 @@ $linkbd_v7 -> set_charset("utf8");
 										</td>   
 										<td class="saludo1">Fecha:</td>
 										<td>
-        									<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10"> 
-											<a onClick="displayCalendarFor('fc_1198971545');">
-												<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer"/>
-											</a>       
+        									<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" readonly> 
         								</td>
          								<td class="saludo1">Vigencia:</td>
 										<td style="width: 10%;">
@@ -493,7 +490,7 @@ $linkbd_v7 -> set_charset("utf8");
 										</td>
 										<td class="saludo1" >Ingresa presupuesto? </td>
 										<td style="width:14%;">
-											<select name="presupuesto" id="presupuesto" onKeyUp="return tabular(event,this)" style="width:100%">
+											<select name="presupuesto" id="presupuesto" onKeyUp="return tabular(event,this)" style="width:100%" disabled>
 												<option value="1" <?php if(($_POST['presupuesto']=='1')) echo "SELECTED"; ?>>SI</option>
 												<option value="2" <?php if($_POST['presupuesto']=='2') echo "SELECTED"; ?>>NO</option>         
 											</select>
@@ -507,10 +504,8 @@ $linkbd_v7 -> set_charset("utf8");
 												?>
          										<td class="saludo1">Recaudado:</td>
 												<td style="width:10%">
-													<input type="text" name="cb" id="cb" style="width:70%" value="<?php echo $_POST['cb']; ?>"/>&nbsp;
-														<a onClick="despliegamodal2('visible','1');"  style="cursor:pointer;" title="Listado Cuentas Bancarias">	
-															<img src='imagenes/find02.png' style='width:20px;'/>
-														</a>
+													<input type="text" name="cb" id="cb" style="width:70%" value="<?php echo $_POST['cb']; ?>" readonly/>&nbsp;
+														
 													<input name="banco" id="banco" type="hidden" value="<?php echo $_POST['banco']?>" >
 													<input type="hidden" id="ter" name="ter" value="<?php echo $_POST['ter']?>" >           
 												</td>
@@ -519,7 +514,7 @@ $linkbd_v7 -> set_charset("utf8");
 												</td>
 												<td class="saludo1" >Medio de pago: </td>
 												<td>
-													<select name="medioDePago" id="medioDePago" onKeyUp="return tabular(event,this)">
+													<select name="medioDePago" id="medioDePago" onKeyUp="return tabular(event,this)" disabled>
 														<?php
 															$disable1 = '';
 															$disable2 = '';
@@ -567,7 +562,7 @@ $linkbd_v7 -> set_charset("utf8");
 												</td>
 												<td class="saludo1">Medio de Pago:</td>
 												<td>
-													<select name="mediodepagosgr" id = "mediodepagosgr" style="width:100%;" onKeyUp="return tabular(event,this)">
+													<select name="mediodepagosgr" id = "mediodepagosgr" style="width:100%;" onKeyUp="return tabular(event,this)" disabled>
 														<option value="">No contabiliza </option>
 														<?php
 															$sqlr = "SELECT id, nombre FROM tesomediodepago WHERE estado = 'S'";
@@ -604,7 +599,7 @@ $linkbd_v7 -> set_charset("utf8");
 										</td>
 										<td class="saludo1">Centro Costo:</td>
 	  									<td>
-											<select name="cc" onChange="validar()" onKeyUp="return tabular(event,this)">
+											<select name="cc" onChange="validar()" onKeyUp="return tabular(event,this)" disabled>
 												<?php
 													$sqlr = "SELECT id_cc, nombre FROM centrocosto WHERE estado = 'S' AND entidad = 'S'";
 													$res = mysqli_query($linkbd_v7, $sqlr);
@@ -668,7 +663,6 @@ $linkbd_v7 -> set_charset("utf8");
 													</td>
 												</tr>";
 											$var1 = $rowd[1];
-											$var1 = $var1;
 											$cuentavar1 = $cuentavar1+$var1;
 											$_POST['varto'] = number_format($cuentavar1,2,".",",");
 										}

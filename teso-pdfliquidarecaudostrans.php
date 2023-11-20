@@ -59,7 +59,7 @@ while($row=mysqli_fetch_row($res))
 	
 	$this->SetY(26);
 	$this->Cell(50.2);
-	$this->multiCell(110.7,7,''.$_POST['concepto'].' Cta:'.$_POST['cb'],'T','L');
+	$this->multiCell(110.7,7,''.$_POST['concepto'],'T','L');
 	
 	$this->SetY(27);
     $this->Cell(158);

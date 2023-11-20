@@ -296,6 +296,7 @@ $linkbd_V7 -> set_charset("utf8");
 		<script src="css/calendario.js"></script>
 		<link href="css/css2.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css" rel="stylesheet" type="text/css" />
 		<?php titlepag();?>
 	</head>
@@ -425,16 +426,16 @@ $linkbd_V7 -> set_charset("utf8");
  
     				<table class="inicio" align="center" >
 						<tr>
-							<td class="titulos" colspan="11">Liquidacion Recaudos Transferencias</td>
+							<td class="titulos" colspan="9">Liquidacion Recaudos Transferencias</td>
 							<td  class="cerrar" ><a href="teso-principal.php">Cerrar</a></td>
 						</tr>
       					<tr>
 							<td style="width:10%;" class="saludo1" >Numero Recaudo:</td>
-							<td style="width:14%;">
+							<td style="width:15%;">
 								<a href="#" onClick="atrasc()">
 									<img src="imagenes/back.png" alt="anterior" align="absmiddle">
 								</a>
-								<input name="idcomp" type="text" value="<?php echo $_POST['idcomp']?>" onKeyUp="return tabular(event,this)" style="width:50%;" onBlur='validar2()' >
+								<input name="idcomp" type="text" value="<?php echo $_POST['idcomp']?>" onKeyUp="return tabular(event,this)" style="width:50%; text-align:center" onBlur='validar2()' >
 								<input name="ncomp" type="hidden" value="<?php echo $_POST['ncomp']?>">
 								<a href="#" onClick="adelante()">
 									<img src="imagenes/next.png" alt="siguiente" align="absmiddle">
@@ -443,47 +444,42 @@ $linkbd_V7 -> set_charset("utf8");
 								<input type="hidden" value="s" name="siguiente" >
 								<input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo">
         					</td>
-	  						<td style="width:8%;" class="saludo1">Fecha:</td>
-							<td style="width:12%;">
-								<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" style="width:70%;" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10"> 
-								<a onClick="displayCalendarFor('fc_1198971545');">
-									<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer"/>
-								</a>
+	  						<td style="width:10%;" class="saludo1">Fecha:</td>
+							<td style="width:10%;">
+								<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" style="width:70%;" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" readonly>
 								         
 							</td>
-							<td style="width:6%;" class="saludo1">Vigencia:</td>
-							<td style="width:6%;">
+							<td style="width:10%;" class="saludo1">Vigencia:</td>
+							<td style="width:10%;">
 		  						<input type="text" id="vigencia" name="vigencia" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  value="<?php echo $_POST['vigencia']?>" onClick="document.getElementById('tipocta').focus(); document.getElementById('tipocta').select();" readonly> 
 		  					</td>
-		   					<td class="saludo1" style="width:4%;">Causacion Contable:</td>
+		   					<td class="saludo1" style="width:10%;">Causacion Contable:</td>
 							<td style="width:4%;">
 								<select name="causacion" id="causacion" onKeyUp="return tabular(event,this)"  >
 									<option value="1" <?php if($_POST['causacion']=='1') echo "SELECTED"; ?>>Si</option>
 									<option value="2" <?php if($_POST['causacion']=='2') echo "SELECTED"; ?>>No</option>         
 								</select>
 							</td>
-							<td class="saludo1" style="width:6%;">Medio de pago: </td>
+							<td class="saludo1" style="width:10%;">Medio de pago: </td>
 							<td style="width:10%;">
 								<select name="medioDePago" id="medioDePago" onKeyUp="return tabular(event,this)" style="width:100%">
 									<option value="1" <?php if(($_POST['medioDePago']=='1')) echo "SELECTED"; ?>>Con SF</option>
 									<option value="2" <?php if($_POST['medioDePago']=='2') echo "SELECTED"; ?>>Sin SF</option>         
 								</select>
 								<input type="hidden" name="vigencia"  value="<?php echo $_POST['vigencia']?>" onKeyUp="return tabular(event,this)" readonly/>
-							</td>       
+							</td>
+							<td></td>    
         				</tr>
 						<tr>
 							<td class="saludo1">Concepto Recaudo:</td>
 							<td colspan="9" >
-								<input name="concepto" id = "concepto" type="text" style="width:100%;" value="<?php echo $_POST['concepto']?>" onKeyUp="return tabular(event,this)">
+								<textarea name="concepto" id="concepto" style="width:100%; form-sizing: content; max-height: 100px; min-height: 20px; resize: vertical; background-color:#E6F7FF;" class="estilos-scroll" disabled><?php echo $_POST['concepto']?></textarea>
 							</td>
 						</tr>  
 						<tr>
 							<td  class="saludo1">NIT: </td>
 							<td>
-								<input name="tercero" id="tercero" type="text" style="width:80%;" value="<?php echo $_POST['tercero']?>" onKeyUp="return tabular(event,this)" onBlur="buscater(event)">
-								<a href="#" onClick="mypop=window.open('terceros-ventana.php?ti=1','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();">
-									<img src="imagenes/find02.png" style="width:20px;cursor:pointer;"/>
-								</a>
+								<input name="tercero" id="tercero" type="text" style="width:80%;" value="<?php echo $_POST['tercero']?>" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" readonly>
 							</td>
 							<td class="saludo1">Contribuyente:</td>
 							<td colspan="7">
@@ -494,64 +490,7 @@ $linkbd_V7 -> set_charset("utf8");
 								<input type="hidden" value="1" name="oculto">
 							</td>
 						</tr>
-	  					<tr>
 
-							<td class="saludo1">Cod Ingreso:</td>
-							<td>
-								<input type="text" id="codingreso" name="codingreso" style="width:80%;" value="<?php echo $_POST['codingreso']?>" onKeyUp="return tabular(event,this)" onBlur="buscaing(event)"> 
-
-								<a onClick="despliegamodal2('visible','2');" title="Listado de Ingresos">
-									<img src="imagenes/find02.png" style="width:20px;cursor:pointer;"/>
-								</a>
-							</td>
-
-							<td colspan="3">
-								<input type="hidden" value="0" name="bin">
-								<input name="ningreso" type="text" id="ningreso" value="<?php echo $_POST['ningreso']?>" style="width:100%;" readonly>
-							</td> 
-
-							<td class="saludo1">Centro Costo:</td>
-							<td>
-								<select name="cc" id="cc" onChange="validar()" onKeyUp="return tabular(event,this)">
-									<?php
-									
-									$sqlr="select *from centrocosto where estado='S'";
-									$res=mysqli_query($linkbd_V7, $sqlr);
-									while ($row =mysqli_fetch_row($res)) 
-									{
-										echo "<option value=$row[0] ";
-										$i=$row[0];
-										if($i==$_POST['cc'])
-										{
-											echo "SELECTED";
-										}
-										echo ">".$row[0]." - ".$row[1]."</option>";	 	 
-									}	 	
-									?>
-								</select>
-							</td>
-
-							<td class="saludo1" >Valor:</td>
-							<td >
-								<input type="text" id="valor" name="valor" value="<?php echo $_POST['valor']?>" onKeyUp="return tabular(event,this)" >
-								<input type="hidden" value="0" name="agregadet">
-							</td>
-
-							<td style="padding-bottom:0px">
-								<em class="botonflecha" onClick="agregardetalle();">Agregar</em>
-							</td>
-        				</tr>
-
-						<tr>
-							<td class="saludo1">Fuente:</td>
-							<td>
-								<input type="text" id="fuente" name="fuente" value="<?php echo $_POST['fuente'] ?>" style="width:80%;">
-								<a onClick="despliegaModalFuentes('visible')" title="Listado de fuentes"><img src="imagenes/find02.png" style="width:20px;cursor:pointer;"/></a>
-							</td>
-							<td colspan="4">
-								<input type="text" name="nfuente" id="nfuente" value="<?php echo $_POST['nfuente']?>" style="width:100%;" readonly>
-							</td>
-						</tr>
     				</table>
        				<?php
            			//***** busca tercero
@@ -601,7 +540,7 @@ $linkbd_V7 -> set_charset("utf8");
 			 		}
 			 		?>
       
-     				<div class="subpantalla" style = 'height: 360px;' >
+     				<div class="subpantalla estilos-scroll" style = 'height: 360px; resize: vertical;' >
 						<table class="inicio">
 							<tr>
 								<td colspan="6" class="titulos">Detalle  Recaudos Transferencia</td>
@@ -689,8 +628,8 @@ $linkbd_V7 -> set_charset("utf8");
 									</tr>
 									<tr>
 										<td class='saludo1'>Son:</td>
-										<td  >
-											<input name='letras' type='text' class='inpnovisibles' value='$_POST[letras]' style='width:100%;'>
+										<td>
+											<input name='letras' type='text' class='inpnovisibles' value='$_POST[letras]' style='width:100%;' readonly>
 										</td>
 									</tr>";
 							?> 
