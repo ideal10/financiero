@@ -119,7 +119,7 @@
 								
 								<td class="textonew01" style="width:3.5cm;">.: Nombre:</td>
 								<td colspan="3">
-									<input type="text" v-model="nombre" name="nombre" style="width: 98%" readonly>
+									<input type="text" v-model="nombre" name="nombre" style="width: 98%">
 								</td>
 
 								<td rowspan="10" colspan="2" style="text-align: right;"><img v-bind:src="img" alt="Foto" width="250" height="250" name="nombrefoto"> </td>
