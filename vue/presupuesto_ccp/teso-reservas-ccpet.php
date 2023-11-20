@@ -16,7 +16,7 @@
         $acuerdos = array();   
         $consecutivo;
 
-        $sqlr = "SELECT id_acuerdo, numero_acuerdo, consecutivo FROM ccpetacuerdos WHERE valoradicion > 0";  
+        $sqlr = "SELECT id_acuerdo, numero_acuerdo, consecutivo FROM ccpetacuerdos WHERE valoradicion > 0 AND vigencia='".$_GET['vig']."'";  
         $res = mysqli_query($linkbd,$sqlr);
         
         while($row=mysqli_fetch_row($res))
@@ -62,7 +62,7 @@
         {
             $detalles = explode(",", $_POST['detalles'][$x]);
 
-            $sql = "INSERT INTO tesoreservas_det(id_reserva,rubro,fuente,vigencia_gasto,clasificacion,clasificador,valor) VALUES ($cabecera[0],'$detalles[0]','$detalles[1]','$detalles[2]',$detalles[5],'$detalles[3]',$detalles[4])";
+            $sql = "INSERT INTO tesoreservas_det(id_reserva,rubro,fuente,vigencia_gasto,clasificacion,clasificador,valor) VALUES ($cabecera[0],'$detalles[0]','$detalles[1]','$detalles[2]','16','$detalles[3]',$detalles[4])";
             mysqli_query($linkbd, $sql);
             echo $sql;
             $out['insertaBien'] = true;
@@ -81,16 +81,11 @@
                 $id_acuerdo=$_GET['acuerdo'];
                 $codigos = array();
 
-                $sqlAdicion = "SELECT id FROM ccpetadicion_inversion WHERE id_acuerdo = $id_acuerdo AND vigencia = $vigencia ";    
-                $resAdicion = mysqli_query($linkbd,$sqlAdicion);
+                $sqlAdicion = "SELECT cuenta, fuente, codigo_vigenciag, medio_pago, valor FROM ccpet_adiciones WHERE id_acuerdo = $id_acuerdo AND vigencia = $vigencia AND tipo_cuenta = 'I' ";    
+                $resAdicion = mysqli_query($linkbd, $sqlAdicion);
                 while($rowAdicion = mysqli_fetch_row($resAdicion))//2
                 {
-                    $sqlDetalles = "SELECT rubro,id_fuente,vigencia_gasto,clasificacion,subclase,subproducto,codigo_cuin,medio_pago,valorcsf,valorssf FROM ccpetadicion_inversion_detalles WHERE codproyecto = $rowAdicion[0] AND rubro LIKE '1%' ";
-                    $resDetalles = mysqli_query($linkbd,$sqlDetalles);
-                    while($rowDetalles = mysqli_fetch_row($resDetalles))
-                    {
-                        array_push($codigos,$rowDetalles);
-                    }
+                    array_push($codigos, $rowAdicion);
                 }
 
                 $out['codigos'] = $codigos;

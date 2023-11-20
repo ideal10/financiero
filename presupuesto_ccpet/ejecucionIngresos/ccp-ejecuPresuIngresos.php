@@ -332,7 +332,7 @@
                     //Reservas
                     $reservas = array();
 
-                    $queryReservas = "SELECT tsad.fuente, tsad.vigencia_gasto, tsad.clasificacion, SUM(tsad.valor) FROM tesoreservas AS tsa, tesoreservas_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_reserva AND tsa.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND tsad.rubro LIKE '".$_POST["cuentas"][$x][0]."' AND tsad.fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY tsad.fuente, tsad.vigencia_gasto";
+                    $queryReservas = "SELECT tsad.fuente, tsad.vigencia_gasto, tsad.clasificacion, SUM(tsad.valor), tsad.clasificador FROM tesoreservas AS tsa, tesoreservas_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_reserva AND tsa.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND tsad.rubro LIKE '".$_POST["cuentas"][$x][0]."' AND tsad.fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY tsad.fuente, tsad.vigencia_gasto";
                     $resReservas = mysqli_query($linkbd, $queryReservas);
                     while ($rowReservas = mysqli_fetch_row($resReservas)) {
                         
@@ -340,7 +340,7 @@
 
                         if ($rowReservas) {
 
-                            array_push($datos2, $_POST["cuentas"][$x][0]); //cuenta
+                            /* array_push($datos2, $_POST["cuentas"][$x][0]); //cuenta
                             array_push($datos2, $rowReservas[0]); //fuente
                             array_push($datos2, $rowReservas[1]); //vigencia gasto
                             if ($rowReservas[2] == '0') {
@@ -350,6 +350,16 @@
                                 array_push($datos2, $rowReservas[2]); //cpc    
                             }
                             array_push($datos2, $rowReservas[3]); //valor   
+                            array_push($reservas, $datos2); */
+
+                            array_push($datos2, $_POST["cuentas"][$x][0]); //cuenta
+                            array_push($datos2, $rowReservas[0]); //fuente
+                            array_push($datos2, $rowReservas[2]); //sec presu
+                            array_push($datos2, $rowReservas[4]); //medio pago
+                            array_push($datos2, $rowReservas[1]); //vig gasto
+                            array_push($datos2, $rowReservas[3]); //valor
+                            array_push($datos2, ''); //cpc
+
                             array_push($reservas, $datos2);
                         }
                     }
@@ -364,7 +374,7 @@
                             
                             $prueba = array();
 
-                            array_push($prueba, 'C');
+                            /* array_push($prueba, 'C');
                             array_push($prueba, $reservas[$i][2]); //vigencia gasto
                             array_push($prueba, ""); //seccion presupuestal
                             array_push($prueba, $_POST["cuentas"][$x][0]); //cuenta
@@ -376,7 +386,23 @@
                             array_push($prueba, "0"); //adicion
                             array_push($prueba, "0"); //reduccion
                             array_push($prueba, "0"); //definitivo
-                            array_push($prueba, $reservas[$i][4]); //reservas
+                            array_push($prueba, $reservas[$i][4]); //reservas */
+
+                            array_push($prueba, 'C');
+                            array_push($prueba, $reservas[$i][4]); //vigencia gasto
+                            array_push($prueba, $reservas[$i][2]); //seccion presupuestal
+                            array_push($prueba, $_POST["cuentas"][$x][0]); //cuenta
+                            array_push($prueba, $_POST["cuentas"][$x][1]); //Nombre cuenta
+                            array_push($prueba, $reservas[$i][1]); //fuente
+                            array_push($prueba, $reservas[$i][3]); //medio pago
+                            array_push($prueba, $reservas[$i][6]); //CPC
+                            array_push($prueba, "0"); //Valor inicial
+                            array_push($prueba, "0"); //adicion
+                            array_push($prueba, "0"); //reduccion
+                            array_push($prueba, "0"); //definitivo
+                            array_push($prueba, "0"); //reservas
+                            array_push($prueba, $reservas[$i][5]); //recaudo consulta
+
                             array_push($datosBase, $prueba);
                         }
                         else {

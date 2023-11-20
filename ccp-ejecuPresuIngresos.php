@@ -231,7 +231,7 @@
                                         <th class="titulosnew00" style="width:5%;">Codigo</th>
                                         <th class="titulosnew00">Nombre</th>
 										<th class="titulosnew00" style="width:5%;">Fuente</th>
-										<th class="titulosnew00" style="width:8%;">Nombre Fuente</th>
+										<th class="titulosnew00" style="width:12%;">Nombre Fuente</th>
 										<th class="titulosnew00" style="width:3%;">Medio Pago</th>
 										<th class="titulosnew00" style="width:3%;">CPC</th>
 										<th class="titulosnew00" style="width:6%;">Nombre CPC</th>
@@ -239,8 +239,6 @@
                                         <th class="titulosnew00" style="width:6%;">Adición</th>
                                         <th class="titulosnew00" style="width:6%;">Reducción</th>
 										<th class="titulosnew00" style="width:6%;">Definitivo</th>
-										<th class="titulosnew00" style="width:6%;">Recaudos anteriores</th>
-										<th class="titulosnew00" style="width:6%;">Recaudos de consulta</th>
 										<th class="titulosnew00" style="width:6%;">Total recaudos</th>
 										<th class="titulosnew00" style="width:6%;">Saldo por recaudar</th>
                                         <th class="titulosnew00" style="width:6%;">En ejecucción</th>
@@ -261,8 +259,6 @@
 										<td style="width:6%; text-align:right;">{{ formatonumero(det[11]) }}</td>
 										<td style="width:6%; text-align:right;">{{ formatonumero(det[12]) }}</td>
 										<td style="width:6%; text-align:right;">{{ formatonumero(det[13]) }}</td>
-										<td style="width:6%; text-align:right;">{{ formatonumero(det[14]) }}</td>
-										<td style="width:6%; text-align:right;">{{ formatonumero(det[15]) }}</td>
 										<td style="width:6%; text-align:right;">{{ formatonumero(det[16]) }}</td>
 										<td style="width:6%; text-align:right;">{{ formatonumero(det[17]) }}</td>
 										<td style="width:6%; text-align:center;">{{ det[18] }} %</td>
@@ -281,7 +277,6 @@
 										<input type='hidden' name='adicion[]' v-model="det[11]">
 										<input type='hidden' name='reduccion[]' v-model="det[12]">
 										<input type='hidden' name='definitivo[]' v-model="det[13]">
-										<input type='hidden' name='recaudosAnt[]' v-model="det[14]">
 										<input type='hidden' name='recaudoConsulta[]' v-model="det[15]">
 										<input type='hidden' name='totalRecaudos[]' v-model="det[16]">
 										<input type='hidden' name='saldoRecaudar[]' v-model="det[17]">

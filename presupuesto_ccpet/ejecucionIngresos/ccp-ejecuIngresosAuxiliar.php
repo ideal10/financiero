@@ -118,6 +118,7 @@
         array_push($auxiliar, $datos);
 
         $totalReservas = 0;
+        $totalRecaudosConsulta = 0;
 
         $sqlReservas = "SELECT tsa.id, tsa.fecha, tsa.valor FROM tesoreservas AS tsa, tesoreservas_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_reserva AND tsa.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND tsad.rubro LIKE '$cuenta' AND fuente LIKE '$fuente'";
         $resReservas = mysqli_query($linkbd, $sqlReservas);
@@ -126,24 +127,24 @@
             $datos = array();
 
             array_push($datos, "D");
-            array_push($datos, "Recaudos Anteriores");
+            array_push($datos, "Reservas");
             array_push($datos, $rowReservas[0]);
             array_push($datos, $rowReservas[1]);
             array_push($datos, $rowReservas[2]);
-            $totalReservas += $rowReservas[2];
+            $totalRecaudosConsulta += $rowReservas[2];
             array_push($auxiliar, $datos);
         }
 
-        $datos = array();
+        /* $datos = array();
 
         array_push($datos, "T");
         array_push($datos, " Total Reservas");
         array_push($datos, "");
         array_push($datos, "");
         array_push($datos, $totalReservas);
-        array_push($auxiliar, $datos);
+        array_push($auxiliar, $datos); */
 
-        $totalRecaudosConsulta = 0;
+        
 
         $sqlReciboCajaPpto = "SELECT prc.idrecibo, trc.fecha, prc.valor FROM pptorecibocajappto prc,tesoreciboscaja trc WHERE prc.cuenta LIKE '$cuenta' AND (prc.vigencia = $vigenciaIni OR prc.vigencia = $vigenciaFin) AND trc.id_recibos=prc.idrecibo AND NOT(trc.estado='N' OR trc.estado='R') AND NOT(prc.tipo='R') AND trc.fecha between '$fechaIni' AND '$fechaFin' AND prc.seccion_presupuestal LIKE '$secPresupuestal' AND prc.medio_pago LIKE '$medioPago' AND prc.vigencia_gasto LIKE '$vigGasto' AND prc.fuente LIKE '$fuente'";
         $resReciboCajaPpto = mysqli_query($linkbd, $sqlReciboCajaPpto);

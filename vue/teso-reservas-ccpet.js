@@ -26,15 +26,29 @@ var app = new Vue({
         valorTotal: 0,
     },
     mounted:
-        function(){
+        async function(){
+            await this.cargarFecha();
             this.cargaAcuerdos();
             this.cargayears();
             this.consecutivo();
     },
     methods:{
+
+        cargarFecha: function(){
+            
+            const fechaAct = new Date().toJSON().slice(0,10).replace(/-/g,'/');
+            const fechaArr = fechaAct.split('/');
+            const fechaV = fechaArr[2]+'/'+fechaArr[1]+'/'+fechaArr[0];
+            document.getElementById('fecha').value = fechaV;
+            this.vigencia = fechaArr[0];
+        },
+
         cargaAcuerdos: async function()
 		{
-			await axios.post('vue/presupuesto_ccp/teso-reservas-ccpet.php?action=show')
+            const fechat = document.getElementById('fecha').value;
+            const fechatAr = fechat.split('/');
+            this.vigencia = fechatAr[2];
+			await axios.post('vue/presupuesto_ccp/teso-reservas-ccpet.php?action=show&vig=' + this.vigencia)
 			.then(
 				(response)=>
 				{
@@ -76,7 +90,6 @@ var app = new Vue({
                     .then(
                         (response)=>
                         {
-                            
                             app.ingresos = response.data.codigos;
                             
                         }
@@ -88,40 +101,11 @@ var app = new Vue({
                         var rubro = this.ingresos[i][0];
                         var fuente = this.ingresos[i][1];
                         var vigenciaGasto = this.ingresos[i][2];
-                        var clasificacion = this.ingresos[i][3];
-                        var clasificador;
-                        var valorIngreso;
+                        var medioPago = this.ingresos[i][3];
+                        var valorIngreso = this.ingresos[i][4];
 
-                        switch(this.ingresos[i][3])
-                        {
-                            case '0':
-                                clasificador = 0;
-                                break;
-                            case '1':
-                                clasificador = this.ingresos[i][6];
-                                break;
-                            case '2':
-                                clasificador = this.ingresos[i][5];
-                                break;
-                            case '3':
-                                clasificador = this.ingresos[i][4];
-                                break;
-                            default: 
-                            clasificador = 0;
-                                break;
-                        }
 
-                        switch (this.ingresos[i][7]) 
-                        {
-                            case 'CSF':
-                                valorIngreso = this.ingresos[i][8];
-                                break;
-                            case 'SSF':
-                                valorIngreso = this.ingresos[i][9];
-                                break;
-                        }
-
-                        var mostrar = [rubro,fuente,vigenciaGasto,clasificador,valorIngreso,clasificacion];
+                        var mostrar = [rubro,fuente,vigenciaGasto,medioPago,valorIngreso];
                         this.mostrarIngresos.push(mostrar);
                         this.validacionValores.push(valorIngreso);
                     } 
@@ -172,44 +156,75 @@ var app = new Vue({
 
         guardar: function()
         {
-            var fecha = document.getElementById('fecha').value;
-
-            for (let i = 0; i < this.mostrarIngresos.length; i++) 
-            {
-                var valorUnitario = parseInt(this.mostrarIngresos[i][4]);
-                this.valorTotal = this.valorTotal + valorUnitario;
-            }
-
-            var informacionCabecera = [this.numero,this.acuerdo,fecha,this.vigencia,this.concepto,this.valorTotal];
-
-            this.cabecera.push(informacionCabecera);
-
             if(this.concepto != '' && fecha != '' && this.vigencia != '' && this.acuerdo != '')
             {
-                var formData = new FormData();
-                for(var x = 0; x < this.cabecera.length; x++){
-                    formData.append("cabecera[]", this.cabecera[x]);
-                }
-                
-                for(var x = 0; x < this.mostrarIngresos.length; x++){
-                    formData.append("detalles[]", this.mostrarIngresos[x]);
-                }
+                Swal.fire({
+                    title: 'Esta seguro de guardar?',
+                    text: "Guardar la adici&oacute;n en la base de datos, confirmar campos!",
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Si, guardar!'
+                }).then((result) => {
+                    if (result.isConfirmed) {
 
-                axios.post('vue/presupuesto_ccp/teso-reservas-ccpet.php?action=guardar',
-                    formData
-                    )
-                    .then(function(response){
-                        location.reload();
+                        var fecha = document.getElementById('fecha').value;
+
+                        for (let i = 0; i < this.mostrarIngresos.length; i++) 
+                        {
+                            var valorUnitario = parseInt(this.mostrarIngresos[i][4]);
+                            this.valorTotal = this.valorTotal + valorUnitario;
+                        }
+
+                        var informacionCabecera = [this.numero,this.acuerdo,fecha,this.vigencia,this.concepto,this.valorTotal];
+
+                        this.cabecera.push(informacionCabecera);
+
+                        
+                        var formData = new FormData();
+                        for(var x = 0; x < this.cabecera.length; x++){
+                            formData.append("cabecera[]", this.cabecera[x]);
+                        }
+                        
+                        for(var x = 0; x < this.mostrarIngresos.length; x++){
+                            formData.append("detalles[]", this.mostrarIngresos[x]);
+                        }
+
+                        axios.post('vue/presupuesto_ccp/teso-reservas-ccpet.php?action=guardar',
+                            formData
+                            )
+                            .then(function(response){
+                                Swal.fire({
+                                    position: 'top-end',
+                                    icon: 'success',
+                                    title: 'El cdp se guard&oacute; con Exito',
+                                    showConfirmButton: false,
+                                    timer: 1500
+                                }).then((response) => {
+                                    app.redireccionar();
+                                });
+                        });   
+                    
+                    }
                 });
+            }else{
+                Swal.fire(
+                    'Falta informaci&oacute;n para guardar el cdp.',
+                    'Verifique que todos los campos esten diligenciados.',
+                    'warning'
+                );
+            }
+        },
+        
+        redireccionar: function(){
 
-            }
-            else
-            {
-                alert('Falta informacion para guardar.');
-            }
-        }
+            location.href ="teso-reservas-ccpet.php";
+        },
         
     },
+
+    
 
     
 });

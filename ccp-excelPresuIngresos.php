@@ -27,7 +27,7 @@
 		->setDescription("CCP")
 		->setKeywords("CCP")
 		->setCategory("PRESUPUESTO CCP");
-	$objPHPExcel->getActiveSheet()->mergeCells('A1:R1');
+	$objPHPExcel->getActiveSheet()->mergeCells('A1:P1');
 	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'Informe de ejecución presupuestal de ingresos');
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
 	$objFont->setName('Courier New');
@@ -39,7 +39,7 @@
 	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
 	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 
-	$objPHPExcel->getActiveSheet()->mergeCells('A2:R2');
+	$objPHPExcel->getActiveSheet()->mergeCells('A2:P2');
 	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A2', $nit.' - '.$rs);
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A2')->getFont();
 	$objFont->setName('Courier New');
@@ -51,7 +51,7 @@
 	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
 	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 
-	$objPHPExcel->getActiveSheet()->mergeCells('A3:R3');
+	$objPHPExcel->getActiveSheet()->mergeCells('A3:P3');
 	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A3', 'Fecha inicial: '.$_POST['fechaIni'].' - Fecha final: '.$_POST['fechaFin']);
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A3')->getFont();
 	$objFont->setName('Courier New');
@@ -64,7 +64,7 @@
 	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 
 	$objPHPExcel-> getActiveSheet ()
-		-> getStyle ("A4:R4")
+		-> getStyle ("A4:P4")
 		-> getFill ()
 		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 		-> getStartColor()
@@ -126,7 +126,7 @@
         ),
 	);
 
-	$objPHPExcel->getActiveSheet()->getStyle('A4:R4')->applyFromArray($bordersTitle);
+	$objPHPExcel->getActiveSheet()->getStyle('A4:P4')->applyFromArray($bordersTitle);
 	$objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue('A4', 'Vig gasto')
         ->setCellValue('B4', 'Sec presupuestal')
@@ -141,11 +141,9 @@
         ->setCellValue('K4', 'Adicion')
         ->setCellValue('L4', 'Reduccion')
         ->setCellValue('M4', 'Definitivo')
-        ->setCellValue('N4', 'Recaudos anteriores')
-		->setCellValue('O4', 'Recaudos consulta')
-        ->setCellValue('P4', 'Total Recaudos')
-        ->setCellValue('Q4', 'Saldo por recaudar')
-        ->setCellValue('R4', 'En Ejecucion');
+        ->setCellValue('N4', 'Total Recaudos')
+        ->setCellValue('O4', 'Saldo por recaudar')
+        ->setCellValue('P4', 'En Ejecucion');
 
 	$i=5;
     
@@ -165,31 +163,29 @@
         ->setCellValueExplicit ("K$i", $_POST['adicion'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("L$i", $_POST['reduccion'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("M$i", $_POST['definitivo'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("N$i", $_POST['recaudosAnt'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("O$i", $_POST['recaudoConsulta'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("P$i", $_POST['totalRecaudos'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("Q$i", $_POST['saldoRecaudar'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("R$i", $_POST['enEjecucion'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+        ->setCellValueExplicit ("N$i", $_POST['totalRecaudos'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("O$i", $_POST['saldoRecaudar'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("P$i", $_POST['enEjecucion'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 		
         if ($_POST['tipo'][$ii] == "A") {
-            $objPHPExcel->getActiveSheet()->getStyle("A$i:R$i")->applyFromArray($borders2);
+            $objPHPExcel->getActiveSheet()->getStyle("A$i:P$i")->applyFromArray($borders2);
         }
         else if($_POST['cpc'][$ii] != ""){
-            $objPHPExcel->getActiveSheet()->getStyle("A$i:R$i")-> getFont()->setItalic(true)->setBold(true)->setSize(10);
+            $objPHPExcel->getActiveSheet()->getStyle("A$i:P$i")-> getFont()->setItalic(true)->setBold(true)->setSize(10);
 			
 			$objPHPExcel-> getActiveSheet()
-				-> getStyle ("A$i:R$i")
+				-> getStyle ("A$i:P$i")
 				-> getFill ()
 				-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 				-> getStartColor()
 				-> setRGB ('ACECFE');
         }else{
-			$objPHPExcel->getActiveSheet()->getStyle("A$i:R$i")->applyFromArray($borders);
+			$objPHPExcel->getActiveSheet()->getStyle("A$i:P$i")->applyFromArray($borders);
 		}
 
 		if( substr($_POST['codigoCuenta'][$ii], 0, 9) == '1.1.02.05' && $_POST['cpc'][$ii] == ""){
 			$objPHPExcel-> getActiveSheet()
-				-> getStyle ("A$i:R$i")
+				-> getStyle ("A$i:P$i")
 				-> getFill ()
 				-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 				-> getStartColor()
@@ -215,8 +211,6 @@
     $objPHPExcel->getActiveSheet()->getColumnDimension('N')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('O')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('P')->setAutoSize(true);
-    $objPHPExcel->getActiveSheet()->getColumnDimension('Q')->setAutoSize(true);
-    $objPHPExcel->getActiveSheet()->getColumnDimension('R')->setAutoSize(true);
 
 	$objPHPExcel->getActiveSheet()->setTitle('Ingresos');
 	//header('Content-Type: application/vnd.ms-excel');

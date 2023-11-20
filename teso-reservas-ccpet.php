@@ -7,7 +7,7 @@
 	require 'conversor.php';
 	session_start();
 	$linkbd=conectar_v7();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 
@@ -212,52 +212,53 @@
             </table>
 
             <form name="form" method="post" action="">
-                <table class="inicio">
-                    <tr>
-                        <td class="titulos" colspan="6">.: Crear Reservas</td>
-                        <td class="cerrar" style="width:7%"><a onClick="location.href='teso-principal.php'">Cerrar</a></td>
-                    </tr>
+					<table class="inicio">
+						<tr>
+							<td class="titulos" colspan="6">.: Crear Reservas</td>
+							<td class="cerrar" style="width:7%"><a onClick="location.href='teso-principal.php'">Cerrar</a></td>
+						</tr>
 
-					<tr>
-						<td class="tamano01" style="width:5%">Consecutivo</td>
-						<td style="width:15%;">
-							<input type="text" id="numero" name="numero"v-model="numero" style="height:30px;text-align:center" readonly>
-						</td>
+						<tr>
+							<td class="tamano01" style="width:10%">Consecutivo</td>
+							<td style="width:10%;">
+								<input type="text" id="numero" name="numero"v-model="numero" style="height:30px;text-align:center" readonly>
+							</td>
 
-						<td class="tamano01" style="width:5%;">Fecha:</td>
-						<td style="width:15%;">
-							<input type="text" name="fecha" value="<?php echo @ $_POST['fecha']?>" id="fecha"  title="DD/MM/YYYY" placeholder="DD/MM/YYYY" style="width:80%;height:30px;text-align:center;">&nbsp;
-							<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fecha');" title="Calendario" class="icobut"/>
-						</td>
+							<td class="tamano01" style="width:10%;">Fecha:</td>
+							<td style="width:10%;">
+								<input type="text" name="fecha" value="<?php echo @ $_POST['fecha']?>" id="fecha" onchange="" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" style="width:80%;height:30px;text-align:center;">&nbsp;
+								<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fecha');" title="Calendario" class="icobut"/>
+							</td>
 
-						<td class="tamano01" style="width:5%;">Vigencia:</td>
-						<td style="width: 7%">
-							<select v-model="vigencia" style="width:100%;height: 30px;">
-								<option disabled value="">Seleccione Vigencia</option>
-								<option v-for="year in years" :value="year[0]">{{ year[0] }}</option>
-							</select>
-						</td>
-					</tr>
+							<td class="tamano01" style="width:10%;">Vigencia:</td>
+							<td style="width: 10%">
+								<select v-model="vigencia" style="width:100%;height: 30px;">
+									<option disabled value="">Seleccione Vigencia</option>
+									<option v-for="year in years" :value="year[0]">{{ year[0] }}</option>
+								</select>
+							</td>
+							<td></td>
+						</tr>
 
-                    <tr>          
-                        <td class="tamano01" style="width:5%;">Concepto:</td>
-						<td colspan="3">
-							<input type="text" v-model="concepto" style="width:100%;height:30px;" ref="concepto"/>
-						</td>			
-                    </tr>
+						<tr>          
+							<td class="tamano01" >Concepto:</td>
+							<td colspan="5">
+								<input type="text" v-model="concepto" style="width:100%;height:30px;" ref="concepto"/>
+							</td>			
+						</tr>
 
-					<tr>
-						<td class="tamano01">Tipos de acuerdo:</td>
-                        <td colspan="2">
-                            <select v-model="acuerdo" style="height: 30px;width:100%;">
-                                <option disabled value="">Seleccione tipo de acuerdo</option>
-                                <option v-for="acuerdo in acuerdos" :value="acuerdo[0]">{{ acuerdo[0] }} - {{ acuerdo[2] }} -{{ acuerdo[1] }}</option>
-                            </select> 
-                        </td>
+						<tr>
+							<td class="tamano01">Tipos de acuerdo:</td>
+							<td colspan="2">
+								<select v-model="acuerdo" style="height: 30px;">
+									<option disabled value="">Seleccione tipo de acuerdo</option>
+									<option v-for="acuerdo in acuerdos" :value="acuerdo[0]">{{ acuerdo[0] }} - {{ acuerdo[2] }} -{{ acuerdo[1] }}</option>
+								</select> 
+							</td>
 
-						<td style=" height: 30px;"><em class="botonflecha" v-on:click="muestraIngresos()">Agregar</em></td>
-					</tr>
-                </table> 
+							<td><em class="botonflecha" v-on:click="muestraIngresos()">Agregar</em></td>
+						</tr>
+					</table> 
                 <div class='subpantalla' style='height:59%; width:99.5%; margin-top:10px; overflow-x:hidden'>
                     <table class='inicio inicio--no-shadow'>
                         <tbody>
@@ -265,7 +266,7 @@
                                 <td>Rubro</td>
                                 <td>Fuente</td>
                                 <td>Vigencia del Gasto</td>
-                                <td>Cuin/Bienes/Servicios</td>
+                                <td>Medio de pago</td>
                                 <td>Valor Ingresos</td>
                             </tr>
                             <tr v-for="(ingreso, index) in mostrarIngresos" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
@@ -326,5 +327,7 @@
 		<script src="Librerias/vue/vue.min.js"></script>
 		<script src="Librerias/vue/axios.min.js"></script> 
 		<script src="vue/teso-reservas-ccpet.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
     </body>
 </html>
