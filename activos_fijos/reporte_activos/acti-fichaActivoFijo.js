@@ -258,6 +258,7 @@ var app = new Vue({
                     var formData = new FormData();
 
                     formData.append("placa", this.placa);
+                    formData.append("nombre", this.nombre);
                     formData.append("fechaCompra", document.getElementById('fechaCompra').value);
                     formData.append("fechaActivacion", document.getElementById('fechaActivacion').value);
                     formData.append("valorActivo", this.valorActivo);
