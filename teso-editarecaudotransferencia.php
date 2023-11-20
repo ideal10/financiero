@@ -280,6 +280,7 @@ $linkbd_v7 -> set_charset("utf8");
 		<script src="css/calendario.js"></script>
 		<link href="css/css2.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css" rel="stylesheet" type="text/css" />
 		<?php titlepag();?>
 	</head>
@@ -428,7 +429,7 @@ $linkbd_v7 -> set_charset("utf8");
 						<div class="tab">
 							<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
 	    					<label for="tab-1">Recaudo Transferencia</label>
-	    					<div class="content" style="overflow-x:hidden;">
+	    					<div class="content estilos-scroll" style="overflow-x:hidden;">
 						 		<table class="inicio" align="center">
 						 			<tr>
 									 	<td class="titulos"> Recaudos Transferencias</td>
@@ -486,7 +487,8 @@ $linkbd_v7 -> set_charset("utf8");
 									<tr>
 										<td class="saludo1">Concepto Recaudo:</td>
 										<td colspan="5">
-											<input name="concepto" type="text" value="<?php echo $_POST['concepto']?>" style="width:100%;" onKeyUp="return tabular(event,this)" readonly>
+											<textarea name="concepto" id="concepto" style="width:100%; form-sizing: content; max-height: 100px; min-height: 20px; resize: vertical; background-color:#E6F7FF;" class="estilos-scroll" disabled><?php echo $_POST['concepto']?></textarea>
+											<input type="hidden" id="concepto" name="concepto" value="<?php echo $_POST['concepto']?>" >
 										</td>
 										<td class="saludo1" >Ingresa presupuesto? </td>
 										<td style="width:14%;">
@@ -681,7 +683,7 @@ $linkbd_v7 -> set_charset("utf8");
 						</div>
 					</div> 
 
-					<div class="subpantalla" style="height:260px;">
+					<div class="subpantalla estilos-scroll" style="height:260px; resize: vertical;">
 						<table class="inicio">
 							<tr>
 								<td colspan="4" class="titulos">Detalle Recaudos Transferencia</td>

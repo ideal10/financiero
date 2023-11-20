@@ -268,6 +268,7 @@
 								<td class="saludo1">Concepto:</td>
 								<td colspan="7">
 									<textarea name="concepto" id="concepto" style="width:100%; form-sizing: content; max-height: 100px; min-height: 20px; resize: vertical; background-color:#E6F7FF;" class="estilos-scroll" disabled><?php echo $_POST['concepto']?></textarea>
+									<input type="hidden" id="concepto" name="concepto" value="<?php echo $_POST['concepto']?>" >
 								</td>
 							</tr>
 							<tr>
