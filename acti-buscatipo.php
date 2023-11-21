@@ -1,10 +1,9 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -143,66 +142,66 @@
    	</div>	
  	<form name="form2" method="post" action="acti-buscatipo.php">
         <?php 
-			if ($_POST[oculto]=="")
+			if ($_POST['oculto']=="")
 			{
-				$_POST[padreo]="0";
-				$_POST[abuelo]="0";
-				$_POST[nivelo]="1";
-				$_POST[oculto]="1";
+				$_POST['padreo']="0";
+				$_POST['abuelo']="0";
+				$_POST['nivelo']="1";
+				$_POST['oculto']="1";
 			}
-			switch ($_POST[nivelo]) 
+			switch ($_POST['nivelo']) 
 			{
 				case "1":
-					$_POST[clprod]="CLASE";
-					$_POST[clpro2]="";
+					$_POST['clprod']="CLASE";
+					$_POST['clpro2']="";
 					break;
 				case "2":
-					$_POST[clprod]="GRUPO";
-					$_POST[clpro2]="CLASE";
+					$_POST['clprod']="GRUPO";
+					$_POST['clpro2']="CLASE";
 					break;
 				case "3":
-					$_POST[clprod]="TIPO";
-					$_POST[clpro2]="GRUPO";
+					$_POST['clprod']="TIPO";
+					$_POST['clpro2']="GRUPO";
 					break;
 			}
-			if($_POST[oculto2]=="")
+			if($_POST['oculto2']=="")
 			{
-				$_POST[oculto2]="0";
-				$_POST[cambioestado]="";
-				$_POST[nocambioestado]="";
+				$_POST['oculto2']="0";
+				$_POST['cambioestado']="";
+				$_POST['nocambioestado']="";
 			}
 			//*****************************************************************
-			if($_POST[cambioestado]!="")
+			if($_POST['cambioestado']!="")
 			{
-				if($_POST[cambioestado]=="1")
+				if($_POST['cambioestado']=="1")
 				{
 					$sqlr="UPDATE actipo SET estado='S' WHERE codigo='$_POST[idestado]' and niveluno='$_POST[n1estado]' and niveldos = '$_POST[n2estado]'";
-					mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
+					mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
 				}
 				else 
 				{
 					$sqlr="UPDATE actipo SET estado='N' WHERE codigo='$_POST[idestado]' and niveluno='$_POST[n1estado]' and niveldos = '$_POST[n2estado]'";
-					mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
+					mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
 				}
 				echo"<script>document.form2.cambioestado.value=''</script>";
 			}
 			//*****************************************************************
-			if($_POST[nocambioestado]!="")
+			if($_POST['nocambioestado']!="")
 			{
-				if($_POST[nocambioestado]=="1"){$_POST[lswitch1][$_POST[idestado]]=1;}
-				else {$_POST[lswitch1][$_POST[idestado]]=0;}
+				if($_POST['nocambioestado']=="1"){$_POST['lswitch1'][$_POST['idestado']]=1;}
+				else {$_POST['lswitch1'][$_POST['idestado']]=0;}
 				echo"<script>document.form2.nocambioestado.value=''</script>";
 			}
 
-			if ($_POST[nivelo]==2) {
+			if ($_POST['nivelo']==2) {
 				if (isset($_GET['idcta'])) {
-					$ruta = ' - '.$_POST[despro2];
+					$ruta = ' - '.$_POST['despro2'];
 				}else{
-					$_POST[despro2]	= $_POST[despro];
-					$ruta = ' - '.$_POST[despro];
+					$_POST['despro2']	= $_POST['despro'];
+					$ruta = ' - '.$_POST['despro'];
 				}
-			}elseif ($_POST[nivelo]==3) {
-				$ruta = ' - '. $_POST[despro2].' - '.$_POST[despro];
+			}elseif ($_POST['nivelo']==3) {
+				$ruta = ' - '. $_POST['despro2'].' - '.$_POST['despro'];
 			}
 
 		?>
@@ -214,37 +213,37 @@
       		<tr>
       		</tr>
       	</table>
-        <input type="hidden" name="filas" id="filas" value="<?php echo $_POST[filas];?>">
-        <input type="hidden" name="scrtop" id="scrtop" value="<?php echo $_POST[scrtop];?>">
-		<input type="hidden" name="oculto2" id="oculto2" value="<?php echo $_POST[oculto2];?>">
-		<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST[cambioestado];?>">
-		<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST[nocambioestado];?>">
-	 	<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST[idestado];?>">
-	 	<input type="hidden" name="n1estado" id="n1estado" value="<?php echo $_POST[n1estado];?>">
-	 	<input type="hidden" name="n2estado" id="n2estado" value="<?php echo $_POST[n2estado];?>">
+        <input type="hidden" name="filas" id="filas" value="<?php echo $_POST['filas'];?>">
+        <input type="hidden" name="scrtop" id="scrtop" value="<?php echo $_POST['scrtop'];?>">
+		<input type="hidden" name="oculto2" id="oculto2" value="<?php echo $_POST['oculto2'];?>">
+		<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado'];?>">
+		<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>">
+	 	<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado'];?>">
+	 	<input type="hidden" name="n1estado" id="n1estado" value="<?php echo $_POST['n1estado'];?>">
+	 	<input type="hidden" name="n2estado" id="n2estado" value="<?php echo $_POST['n2estado'];?>">
         <div id="divdet" class="subpantallac5" style="height:72%; width:99.6%; margin-top:0px; overflow-x:hidden">
         <table>
         	<?php
 				$sqlr="SELECT * FROM actipo WHERE niveluno='$_POST[padreo]' and niveldos = '$_POST[abuelo]' ORDER BY codigo";
 				$sqlt="SELECT * FROM actipo WHERE niveluno='$_POST[padreo]' and niveldos = '$_POST[abuelo]' ORDER BY codigo";
-				$resp = mysql_query($sqlr,$linkbd);
-				$rest = mysql_query($sqlt,$linkbd);
-				$rowt =mysql_fetch_assoc($rest);
+				$resp = mysqli_query($linkbd,$sqlr);
+				$rest = mysqli_query($linkbd,$sqlt);
+				$rowt =mysqli_fetch_assoc($rest);
 				$sqlp="SELECT * FROM actipo WHERE codigo='$rowt[niveluno]' and niveluno = '$rowt[niveldos]'";
-				$rowp=mysql_fetch_assoc(mysql_query($sqlp,$linkbd));
-				if ($rowp[niveluno]=='') {
-					$_POST[padrea]=0;
-					$_POST[abuela]=0;
+				$rowp=mysqli_fetch_assoc(mysqli_query($linkbd,$sqlp));
+				if ($rowp['niveluno']=='') {
+					$_POST['padrea']=0;
+					$_POST['abuela']=0;
 				}else{
-					$_POST[padrea]=$rowp[niveluno];
-					$_POST[abuela]=$rowp[niveldos];
+					$_POST['padrea']=$rowp['niveluno'];
+					$_POST['abuela']=$rowp['niveldos'];
 				}
 				$iter='saludo1a';
 				$iter2='saludo2';
 				$con=1;
-				if($rowp[1]!=""){$titulo=$_POST[clpro2]." \"$rowp[1]\"";}
-				else{$titulo=$_POST[clprod];}
-				if ($_POST[nivelo]=="3") {
+				if($rowp[1]!=""){$titulo=$_POST['clpro2']." \"$rowp[1]\"";}
+				else{$titulo=$_POST['clprod'];}
+				if ($_POST['nivelo']=="3") {
 					$cadena = "<td class='titulos2' style='width:5%;'>Deprecia</td>";
 				}else{
 					$cadena = "";
@@ -257,29 +256,29 @@
 							<td class='titulos2' style='width:6%;'>Item</td>
 							<td class='titulos2' style='width:6%;'>C&oacute;digo</td>
 							<td class='titulos2' style='width:6%;'>Placa Spid</td>
-							<td class='titulos2' >Nombre ".ucfirst(strtolower($_POST[clprod]))."</td>".$cadena."
+							<td class='titulos2' >Nombre ".ucfirst(strtolower($_POST['clprod']))."</td>".$cadena."
 							<td class='titulos2' colspan='2' style='width:5%;'>ESTADO</td>
 							<td class='titulos2' style='width:5%; '>Modificar</td>										
       					</tr>";
 				$filas=1;
-				while ($row =mysql_fetch_assoc($resp)) 
+				while ($row =mysqli_fetch_assoc($resp)) 
 				{
-					if($_POST[nivelo]!="3"){
+					if($_POST['nivelo']!="3"){
 						$cadena = "";
 						$tbusqueda="onClick='buscarp(\"$row[niveldos]\",\"$row[niveluno]\",\"$row[tipo]\",\"$row[codigo]\",\"$row[nombre]\",\"$filas\");'";
 					}else{
 						$tbusqueda="";
-						$cadena = "<td>".$row[deprecia]."</td>";
+						$cadena = "<td>".$row['deprecia']."</td>";
 					}
 
-					if($row[estado]=='S'){
-						$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";$_POST[lswitch1][$row[codigo]]=0;
+					if($row['estado']=='S'){
+						$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";$_POST['lswitch1'][$row['codigo']]=0;
 					}else{
-						$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";$_POST[lswitch1][$row[codigo]]=1;
+						$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";$_POST['lswitch1'][$row['codigo']]=1;
 					}
 
 					if($gidcta!=""){
-						if($gidcta==$row[codigo]){
+						if($gidcta==$row['codigo']){
 							$estilo='background-color:yellow';
 						}else{
 							$estilo="";
@@ -288,12 +287,12 @@
 						$estilo="";
 					}	
 
-					if(($_POST[abuelo]==0) && ($_POST[padreo]==0)){
-						$placa = $row[codigo];
-					}elseif (($_POST[abuelo]==0) && ($_POST[padreo]!=0)) {
-						$placa = $_POST[padreo].$row[codigo];
+					if(($_POST['abuelo']==0) && ($_POST['padreo']==0)){
+						$placa = $row['codigo'];
+					}elseif (($_POST['abuelo']==0) && ($_POST['padreo']!=0)) {
+						$placa = $_POST['padreo'].$row['codigo'];
 					}else{
-						$placa = $_POST[abuelo].$_POST[padreo].$row[codigo];
+						$placa = $_POST['abuelo'].$_POST['padreo'].$row['codigo'];
 					}
 					
 					echo"
@@ -304,8 +303,8 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='$estilo'>
 							<td $tbusqueda><a href='#'>$placa</a></td>
 							<td $tbusqueda><a href='#'>$row[nombre]</a></td>".$cadena."
 							<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
-							<td><input type='range' name='lswitch1[]' value='".$_POST[lswitch1][$row[codigo]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[niveldos]\",\"$row[niveluno]\",\"$row[codigo]\",\"".$_POST[lswitch1][$row[codigo]]."\")' /></td>
-							<td style='text-align:center;'><a href='#' onClick='despliegamodalm(\"visible\",\"5\",\"$row[codigo]-$row[niveluno]-$row[niveldos]\",\"".ucfirst(strtolower($_POST[clprod]))."\")'><img src='imagenes/b_edit.png' title='Modificar' style='width:18px'/></a></td>
+							<td><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row['codigo']]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[niveldos]\",\"$row[niveluno]\",\"$row[codigo]\",\"".$_POST['lswitch1'][$row['codigo']]."\")' /></td>
+							<td style='text-align:center;'><a href='#' onClick='despliegamodalm(\"visible\",\"5\",\"$row[codigo]-$row[niveluno]-$row[niveldos]\",\"".ucfirst(strtolower($_POST['clprod']))."\")'><img src='imagenes/b_edit.png' title='Modificar' style='width:18px'/></a></td>
 						</tr>";	
 					$con+=1;
 					$aux=$iter;
@@ -314,24 +313,24 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='$estilo'>
 					$filas++;
 				}
       			echo"</table>";
-				if($_POST[oculto]=="4")
+				if($_POST['oculto']=="4")
 				{
-					$_POST[oculto]="1";
+					$_POST['oculto']="1";
 					echo"<script>despliegamodalm('visible','3','Se realizo con Exito la Modificacion');</script>";
 				}
 			?>
         </table>
         </div>
-        <input type="hidden" name="despro" id="despro" value="<?php echo $_POST[despro];?>">
-        <input type="hidden" name="despro2" id="despro2" value="<?php echo $_POST[despro2];?>">
-        <input type="hidden" name="padreo" id="padreo" value="<?php echo $_POST[padreo];?>">
-        <input type="hidden" name="abuelo" id="abuelo" value="<?php echo $_POST[abuelo];?>">
-        <input type="hidden" name="padrea" id="padrea" value="<?php echo $_POST[padrea];?>">
-        <input type="hidden" name="abuela" id="abuela" value="<?php echo $_POST[abuela];?>">
-        <input type="hidden" name="clprod" id="clprod" value="<?php echo $_POST[clprod];?>">
-        <input type="hidden" name="clpro2" id="clpro2" value="<?php echo $_POST[clpro2];?>">
-        <input type="hidden" name="nivelo" id="nivelo" value="<?php echo $_POST[nivelo];?>">
-        <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto];?>">
+        <input type="hidden" name="despro" id="despro" value="<?php echo $_POST['despro'];?>">
+        <input type="hidden" name="despro2" id="despro2" value="<?php echo $_POST['despro2'];?>">
+        <input type="hidden" name="padreo" id="padreo" value="<?php echo $_POST['padreo'];?>">
+        <input type="hidden" name="abuelo" id="abuelo" value="<?php echo $_POST['abuelo'];?>">
+        <input type="hidden" name="padrea" id="padrea" value="<?php echo $_POST['padrea'];?>">
+        <input type="hidden" name="abuela" id="abuela" value="<?php echo $_POST['abuela'];?>">
+        <input type="hidden" name="clprod" id="clprod" value="<?php echo $_POST['clprod'];?>">
+        <input type="hidden" name="clpro2" id="clpro2" value="<?php echo $_POST['clpro2'];?>">
+        <input type="hidden" name="nivelo" id="nivelo" value="<?php echo $_POST['nivelo'];?>">
+        <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto'];?>">
 	</form>
 </body>
 </html>
