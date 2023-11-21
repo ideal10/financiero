@@ -1,13 +1,12 @@
-<?php //V 1000 12/12/16 ?>  
 <?php 
 require "comun.inc";
-require"funciones.inc";
+require "funciones.inc";
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 	<head>
 		<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
 		<meta http-equiv="X-UA-Compatible" content="IE=9" />
-		<title>:: Spid</title>
+		<title>:: IDEAL 10 </title>
 		<script>
         	function modificarf(){document.getElementById('oculto').value="1";document.fmodificar.submit();}
 			function modificado()
@@ -24,33 +23,33 @@ require"funciones.inc";
 	<body style="overflow:hidden"></br></br>
     	<form name="fmodificar" id="fmodificar" method="post">
         	 <?php
-				if($_POST[oculto]=="")
+				if($_POST['oculto']=="")
 				{
-					$div = explode('-', $_GET[codigo]);
-					$linkbd=conectar_bd();
+					$div = explode('-', $_GET['codigo']);
+					$linkbd=conectar_v7();
 					$sqlr="SELECT nombre,tipo,deprecia FROM actipo WHERE codigo='$div[0]' and niveluno='$div[1]' and niveldos = '$div[2]'";
-					$row=mysql_fetch_row(mysql_query($sqlr,$linkbd));
-					$_POST[descrip]=$row[0];
-					$_POST[deprecia]=$row[2];
-					$_POST[oculto]="0";
+					$row=mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+					$_POST['descrip']=$row[0];
+					$_POST['deprecia']=$row[2];
+					$_POST['oculto']="0";
 					$width=85;
 					$cadena = '';
 					$colspan = 2;
 					if ($row[1]==3) {
 						$colspan = 5;
 						$width=35;
-						$cadena = '<td class="saludo1" style="width:15%">Deprecia:</td><td style="width:25%"><input type="text" name="deprecia" id="deprecia" value="'.$_POST[deprecia].'" style="width:100%"></td><td style="width:10%">(Meses)</td>';
+						$cadena = '<td class="saludo1" style="width:15%">Deprecia:</td><td style="width:25%"><input type="text" name="deprecia" id="deprecia" value="'.$_POST['deprecia'].'" style="width:100%"></td><td style="width:10%">(Meses)</td>';
 					}
 				}
 			?>
             <table id='sa' class='inicio'>
                 <tr>
-                    <td class="titulos" colspan="<?php echo $colspan; ?>" style="width:80%">:: Modificar <?php echo $_GET[clase];?></td>
+                    <td class="titulos" colspan="<?php echo $colspan; ?>" style="width:80%">:: Modificar <?php echo $_GET['clase'];?></td>
                 </tr>
                 <tr>
                     <td class='saludo1' style="width:15%">Nombre:</td>
                     <?php
-                    	echo '<td style="width:'.$width.'%"><input type="text" name="descrip" id="descrip" value="'.$_POST[descrip].'" style="width:100%"></td>'.$cadena ;
+                    	echo '<td style="width:'.$width.'%"><input type="text" name="descrip" id="descrip" value="'.$_POST['descrip'].'" style="width:100%"></td>'.$cadena ;
                     ?>
                 </tr>
             </table>
@@ -62,15 +61,15 @@ require"funciones.inc";
                     <td style="width:35%"></td>
                 </tr>
             </table>
-            <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto]?>">
+            <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto']?>">
            <?php
-				if($_POST[oculto]=="1")
+				if($_POST['oculto']=="1")
 				{
-					$div = explode('-', $_GET[codigo]);
-					$linkbd=conectar_bd();
+					$div = explode('-', $_GET['codigo']);
+					$linkbd=conectar_v7();
 					$sqlm="UPDATE actipo SET nombre='$_POST[descrip]',deprecia='$_POST[deprecia]' WHERE codigo='$div[0]' and niveluno='$div[1]' and niveldos = '$div[2]'";
-					$rowm=mysql_fetch_row(mysql_query($sqlm,$linkbd));
-					$_POST[oculto]="0";
+					$rowm=mysqli_fetch_row(mysqli_query($linkbd,$sqlm));
+					$_POST['oculto']="0";
 					?><script>modificado();</script><?php
 				}
 			?>

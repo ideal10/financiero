@@ -57,7 +57,7 @@
                         <table>
                             <tr>
                                 <td style="width:50%;">
-                                    <li onClick="location.href='acti-ordenActivacion.php'" style="cursor:pointer;">Ordende Activacion</li>
+                                    <li onClick="location.href='acti-ordenActivacion.php'" style="cursor:pointer;">Orden de Activacion</li>
                                     <li onClick="location.href='acti-construcciones.php'" style="cursor:pointer;">Orden
                                         de Construcciones en Curso</li>
                                     <li onClick="location.href='acti-montajes.php'" style="cursor:pointer;">Orden de
