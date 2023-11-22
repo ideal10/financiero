@@ -260,8 +260,26 @@
 					{
 						$mesesdeptot=$row["nummesesdep"];
 					}
-					$valordepm=round($valoract/$mesesdeptot,2);
-					$valordic=round($valordepm*$mesesdic,2);
+
+
+					if ($mesesdeptot > 0) {
+						$valordepm=$valoract/$mesesdeptot;
+					}
+					else {
+						$valordepm = 0;
+					}
+					
+
+					if ($mesesdeptot > $mesesdic) {
+						$valordic=round($valordepm*$mesesdic,2);	
+					}
+					else if ($mesesdeptot < $mesesdic){
+						$valordic=round($valordepm*$mesesdeptot,2);	
+					}
+					else {
+						$valordic = 0;
+					}
+					
 					$saldo=$valoract-$valordic;
 					if($saldo<'0')
 					{
