@@ -117,7 +117,7 @@
 								</td>
 
                                 <td>
-									<button type="button" @click="buscarActivos" class="botonflechaverde">Generar reporte</button>
+									<button type="button" @click="buscarActivos" class="botonflechaverde">Buscar activos</button>
 								</td>
                             </tr>
                         </table>
