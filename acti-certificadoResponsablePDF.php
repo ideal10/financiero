@@ -168,7 +168,7 @@ for ($i=0; $i < count($_POST['placa']); $i++) {
 	$cont+=1;
 	$pdf->SetY($w);
 }
-$pdf->ln(4);
+$pdf->ln(7);
 $v=$pdf->gety();
 $x=$pdf->getx();
 $pdf->line(10.1,$v-2,269,$v-2);
