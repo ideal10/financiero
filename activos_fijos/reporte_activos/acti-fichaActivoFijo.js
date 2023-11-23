@@ -40,6 +40,7 @@ var app = new Vue({
         cedula: '',
         dependencias: [],
         prototipos: [],
+        ubicaciones: [],
     },
 
     mounted: function(){
@@ -67,7 +68,7 @@ var app = new Vue({
                 // this.clases = response.data.clases;
                 this.prototipos = response.data.prototipos;
                 this.dependencias = response.data.dependencias;
-                // this.ubicaciones = response.data.ubicaciones;
+                this.ubicaciones = response.data.ubicaciones;
                 // this.centroCostos = response.data.centroCostos;
                 // this.disposiciones = response.data.disposiciones;
                 // this.codigoOrden = response.data.codigoOrden;
@@ -268,6 +269,7 @@ var app = new Vue({
                     formData.append("referencia", this.referencia);
                     formData.append("modelo", this.modelo);
                     formData.append("serial", this.serial);
+                    formData.append("ubicacion", this.ubicacion);
 
                     axios.post(URLSECOND + '?action=guardar', formData)
                     .then((response) => {

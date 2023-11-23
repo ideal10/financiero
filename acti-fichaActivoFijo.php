@@ -230,8 +230,13 @@
 
 							<tr>
 								<td class="textonew01" style="width:3.5cm;">.: Ubicación:</td>
-								<td>
-									<input type="text" v-model="ubicacion" name="ubicacion" style="width: 100%" readonly>
+								<td style="width: 11%;">
+									<select v-model="ubicacion" style="width: 99%; font-size: 10px; margin-top:4px">
+										<option value="">Seleccionar ubicación</option>
+										<option v-for="ubi in ubicaciones" v-bind:value="ubi[0]">
+											{{ ubi[0] }} - {{ ubi[1] }}
+										</option>
+									</select>
 								</td>
 							</tr>
 

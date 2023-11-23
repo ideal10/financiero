@@ -60,7 +60,7 @@
         $sqlUbicacion = "SELECT nombre FROM actiubicacion WHERE estado = 'S' AND id_cc = '$rowActivos[ubicacion]'";
         $rowUbicacion = mysqli_fetch_row(mysqli_query($linkbd, $sqlUbicacion));
 
-        $ubicacion = $rowActivos['ubicacion'] . " - " . $rowUbicacion[0];
+        $ubicacion = $rowActivos['ubicacion'];
 
         $sqlCentroCosto = "SELECT nombre FROM centrocosto WHERE estado = 'S' AND id_cc = '$rowActivos[cc]'";
         $rowCentroCosto = mysqli_fetch_row(mysqli_query($linkbd, $sqlCentroCosto));
@@ -117,8 +117,9 @@
         $modelo = $_POST['modelo'];
         $serial = $_POST['serial'];
         $nombre = $_POST['nombre'];
+        $ubicacion = $_POST['ubicacion'];
 
-        $sqlActivosDet = "UPDATE acticrearact_det SET fechacom = '$fechaCompra', fechact = '$fechaActivacion', valor = '$valorActivo', area = '$area', prototipo = '$prototipo', referencia = '$referencia', modelo = '$modelo', serial = '$serial', nombre = '$nombre' WHERE placa = '$placa'";
+        $sqlActivosDet = "UPDATE acticrearact_det SET ubicacion = '$ubicacion', fechacom = '$fechaCompra', fechact = '$fechaActivacion', valor = '$valorActivo', area = '$area', prototipo = '$prototipo', referencia = '$referencia', modelo = '$modelo', serial = '$serial', nombre = '$nombre' WHERE placa = '$placa'";
         mysqli_query($linkbd, $sqlActivosDet);
 
         $sqlResponsable = "DELETE FROM acticrearact_det_responsable WHERE placa = '$placa'";
