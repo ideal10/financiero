@@ -106,6 +106,11 @@ var app = new Vue({
                         window.open(x, '_blank');
                         window.focus();
                     break;
+                    case 'Recaudos Transferencias': 
+                        var x = "ccp-recaudotransferencia-reflejar.php?idrecaudo="+auxiliar[2];
+                        window.open(x, '_blank');
+                        window.focus();
+                    break;
                 }
             }
         },
