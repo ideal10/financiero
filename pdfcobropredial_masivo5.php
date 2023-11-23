@@ -203,7 +203,7 @@
 	if($_POST['numbusqueda']!=""){
 			$crit3="and idconsulta='$_POST[numbusqueda]'";
 		}
-	$sql="SELECT * FROM tesocobroreporte WHERE idtesoreporte>-1 $crit1 $crit2 $crit3 ORDER BY codcatastral ASC";
+	$sql="SELECT * FROM tesocobroreporte WHERE idtesoreporte>-1 $crit1 $crit2 $crit3 ORDER BY codcatastral, vigencia ASC";
 	$result = mysqli_query($linkbd, $sql);
 	$i=0;
 
@@ -255,7 +255,7 @@
 			$direccion="";
 			$tercero="";
 			$ntercero="";
-			$sqlr2="select tl.fecha, tp.* from tesopredios AS tp, tesocobroreporte AS tl where tp.cedulacatastral='".$dcodcatas[$v]."' and tp.cedulacatastral=tl.codcatastral and tp.estado='S' $crit3 ";
+			$sqlr2="select tl.fecha, tp.* from tesopredios AS tp, tesocobroreporte AS tl where tp.cedulacatastral='".$dcodcatas[$v]."' and tp.cedulacatastral=tl.codcatastral and tp.estado='S' and tp.ord='001' $crit3 ";
 			$res2=mysqli_query($linkbd, $sqlr2);
 			while($row2=mysqli_fetch_row($res2))
 			{
