@@ -44,7 +44,8 @@
 	
 		$this->SetY(27);
 		$this->Cell(50.2);
-		$this->multiCell(209.5,4,"Se certifica que los siguientes activos estan bajo responsabilidad de la persona $_POST[nomResponsable]",'T','L');
+		$nomResponsable = $_POST['nomResponsable'];
+		$this->multiCell(209.5,4,utf8_decode("CERTIFICADO DE ENTREGA A $nomResponsable DE INVENTARIO DE BIENES MUEBLES, ENSERES Y EQUIPO DE OFICINA, EQUIPOS DE COMUNICACIÓN Y COMPUTACIÓN DE LAS DIFERENTES OFICINAS DE LA ADMINISTRACIÓN DEL $rs."),'T','L');
 	
 		$this->SetY(10);
     	$this->Cell(222.1);
