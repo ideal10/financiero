@@ -154,7 +154,7 @@
 
 	$pdf->ln(5);
 	$pdf->RoundedRect(10, 41, 190, 24, 1.2, '1111', '');
-	$pdf->SetFont('dejavusans','',8);
+	$pdf->SetFont('dejavusans','',6);
 	$pdf->SetY(42);
 	$pdf->Cell(50,4,'CÉDULA CATASTRAL',0,0,'L');
 	$pdf->Line(58,41,58,53);
@@ -181,7 +181,7 @@
 	$pdf->SetY(59);
 	$pdf->Cell(80,4,substr(strtoupper($_POST['ntercero']),0,50),0,0,'L');
 	$pdf->Cell(30,4,$_POST['tercero'],0,0,'L');
-	$pdf->Cell(10,4,$_POST['ha'],0,0,'L');
+	$pdf->Cell(8,4,$_POST['ha'],0,0,'L');
 	$pdf->Cell(10,4,$_POST['mt2'],0,0,'L');
 	$pdf->Cell(10,4,$_POST['areac'],0,0,'L');
 
