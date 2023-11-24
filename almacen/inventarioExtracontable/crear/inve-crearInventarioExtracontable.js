@@ -18,6 +18,7 @@ var app = new Vue({
         articuloscopy: [],
         searchArticulo: '',
         listaArticulos: [],
+        listaArticulosGuardar: [],
         totalValores: 0,
         terceros: [],
         terceroscopy: [],
@@ -179,8 +180,10 @@ var app = new Vue({
 
         agregaArticulo: async function(){
 
+            var fechaCompra = document.getElementById('fechaCompra').value;
+
             if (this.codArticulo != "" && this.nomArticulo != "" && this.unidadMedida != "") {
-                if (this.bodega != "" && this.cc != "") {
+                if (this.tercero != "" && this.nomTercero != "" && fechaCompra != "") {
                     if (this.cantidad >= 1 && this.valorUnidad >= 1 && this.valorTotal >= 1) {
 
                         const data = this.listaArticulos;
@@ -192,19 +195,36 @@ var app = new Vue({
                         if (resultado.length == 0) {
 
                             var temporal = [];
-                            temporal.push(this.bodega);
-                            temporal.push(this.cc);
+                            var temporalGuardar = [];
+                            var responsable = this.tercero + " - " + this.nomTercero;
+                            var dependencia = this.dependencia[0] + " - " + this.dependencia[1];
+
+                            temporal.push(fechaCompra);
                             temporal.push(this.codArticulo);
                             temporal.push(this.nomArticulo);
                             temporal.push(this.unidadMedida);
+                            temporal.push(responsable);
+                            temporal.push(dependencia);
                             temporal.push(this.cantidad);
                             temporal.push(this.valorUnidad);
                             temporal.push(this.valorTotal);
                             this.totalValores += this.valorTotal;
                             this.listaArticulos.push(temporal);
 
-                            this.bodega = this.cc = this.codArticulo = this.nomArticulo = this.unidadMedida = "";
+                            temporalGuardar.push(fechaCompra);
+                            temporalGuardar.push(this.codArticulo);
+                            temporalGuardar.push(this.nomArticulo);
+                            temporalGuardar.push(this.unidadMedida);
+                            temporalGuardar.push(this.tercero);
+                            temporalGuardar.push(this.dependencia[0]);
+                            temporalGuardar.push(this.cantidad);
+                            temporalGuardar.push(this.valorUnidad);
+                            temporalGuardar.push(this.valorTotal);
+                            this.listaArticulosGuardar.push(temporalGuardar);
+
+                            this.tercero = this.nomTercero = this.dependencia = this.codArticulo = this.nomArticulo = this.unidadMedida = "";
                             this.cantidad = this.valorUnidad = this.valorTotal = 0;
+                            document.getElementById('fechaCompra').value = "";
                         }
                         else {
                             Swal.fire({
@@ -226,7 +246,7 @@ var app = new Vue({
                     Swal.fire({
                         icon: 'info',
                         title: 'Falta información',
-                        text: 'Bodega o centros de costos'
+                        text: 'El responsable o fecha de compra'
                     })         
                 }
             }
@@ -250,71 +270,85 @@ var app = new Vue({
                 }).then((result) => {
                 if (result.isConfirmed) {
 
-                    this.totalValores = parseFloat(this.totalValores) - parseFloat(articulo[7]);
+                    this.totalValores = parseFloat(this.totalValores) - parseFloat(articulo[8]);
 
                     var i = this.listaArticulos.indexOf( articulo );
                     
                     if ( i !== -1 ) {
                         this.listaArticulos.splice( i, 1 );
                     }   
+
+                    var i = this.listaArticulosGuardar.indexOf( articulo );
+                    
+                    if ( i !== -1 ) {
+                        this.listaArticulosGuardar.splice( i, 1 );
+                    }   
                 } 
             })  
         },
 
         guardar: async function() {
-
-            var fecha = document.getElementById('fechaRegistro').value;
  
-            if (this.movimiento != "" && this.consecutivo != "" && fecha != "" && this.motivo != "" && this.ciudad != "" && this.lugar != "" && this.tercero != "" && this.nomTercero != "" && this.descripcion != "") {
+            if (this.listaArticulos.length >= 1 && this.listaArticulosGuardar.length >= 1) {
 
-                if (this.listaArticulos.length >= 1) {
+                Swal.fire({
+                    icon: 'question',
+                    title: 'Esta seguro que quiere guardar?',
+                    showDenyButton: true,
+                    confirmButtonText: 'Guardar!',
+                    denyButtonText: 'Cancelar',
+                    }).then((result) => {
+                    if (result.isConfirmed) {
 
-                    var formData = new FormData();
+                        var formData = new FormData();
 
-                    formData.append("movimiento", this.movimiento);
-                    formData.append("consecutivo", this.consecutivo);
-                    formData.append("fecha", fecha);
-                    formData.append("motivo", this.motivo);
-                    formData.append("ciudad", this.ciudad);
-                    formData.append("lugar", this.lugar);
-                    formData.append("tercero", this.tercero);
-                    formData.append("descripcion", this.descripcion);
-                    formData.append("total", this.totalValores);
+                        for(let i=0; i <= this.listaArticulosGuardar.length-1; i++) {
 
-                    for(let i=0; i <= this.listaArticulos.length-1; i++) {
+                            const val = Object.values(this.listaArticulosGuardar[i]).length-1;
 
-                        const val = Object.values(this.listaArticulos[i]).length-1;
-
-                        for(let x = 0; x <= val; x++) {
-                            formData.append("listaArticulos["+i+"][]", Object.values(this.listaArticulos[i])[x]);
+                            for(let x = 0; x <= val; x++) {
+                                formData.append("listaArticulosGuardar["+i+"][]", Object.values(this.listaArticulosGuardar[i])[x]);
+                            }
                         }
-                    }
 
-                    await axios.post(URL+'?action=guardar', formData).then((response) => {
+                        axios.post(URL+'?action=guardar', formData).then((response) => {
 
-                        console.log(response.data);
-                    });
-                }
-                else {
-                    Swal.fire({
-                        icon: 'info',
-                        title: 'Falta información',
-                        text: 'Verifica haber agregado articulos al detalles del documento.'
-                    })        
-                }
+                            if(response.data.insertaBien){
+                                Swal.fire({
+                                    position: 'top-end',
+                                    icon: 'success',
+                                    title: 'Se ha actualizado con exito',
+                                    showConfirmButton: false,
+                                    timer: 1500
+                                }).then((response) => {
+                                    
+                                    this.redireccionar();
+                                });
+                            }
+                            else{
+                            
+                                Swal.fire(
+                                    'Error!',
+                                    'No se pudo guardar.',
+                                    'error'
+                                );
+                            }
+                        });
+                    } 
+                })  
             }
             else {
                 Swal.fire({
                     icon: 'info',
                     title: 'Falta información',
-                    text: 'Verifique que no falten datos en la cabecera del documento.'
-                })    
+                    text: 'Verifica haber agregado articulos al detalles del documento.'
+                })        
             }
         },
 
         redireccionar: function () {
 
-            location.href = "inve-salidaActivosFijos";
+            location.href = "inve-crearInventarioExtracontable";
         },
     },
 });

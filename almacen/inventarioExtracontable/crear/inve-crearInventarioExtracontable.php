@@ -84,12 +84,28 @@
 
     if ($action == "guardar") {
 
-        $tipoMov = $consecutivo = $fecha = $motivo = $ciudad = $lugar = $tercero = $descripcion = $usuario = "";
-        $total = 0;
-        $listadoArticulos = [];
+        $articulos = [];
+        $articulos = $_POST['listaArticulosGuardar'];
 
-        $tipoMov = (isset($_POST['movimiento'])) ? $_POST['movimiento'] : 0;
-        $consecutivo = isset($_POST['consecutivo']);
+        foreach ($articulos as $key => $articulo) {
+            
+            preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $articulo[0], $f);
+            $fecha = $f[3]."-".$f[2]."-".$f[1];
+            $codArticulo = $articulo[1];
+            $nomArticulo = $articulo[2];
+            $unidadMedida = $articulo[3];
+            $tercero = $articulo[4];
+            $dependencia = $articulo[5];
+            $cantidad = $articulo[6];
+            $valorUnidad = $articulo[7];
+            $valorTotal = $articulo[8];
+            $id = selconsecutivo('alm_extra_contable', 'id');
+
+            $sqlInsert = "INSERT INTO alm_extra_contable (id, cod_articulo, fecha_compra, dependencia, responsable, cantidad, valor_unitario, valor_total) VALUES ($id, '$codArticulo', '$fecha', '$dependencia', '$tercero', $cantidad, $valorUnidad, $valorTotal)";
+            mysqli_query($linkbd, $sqlInsert);
+        }
+
+        $out['insertaBien'] = true;
     }
 
     header("Content-type: application/json");

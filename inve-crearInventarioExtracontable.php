@@ -132,7 +132,7 @@
 								<td style="width: 11%;">
 									<select v-model="dependencia" style="width: 90%; font-size: 10px; margin-top:4px">
 										<option value="">Seleccionar dependencia</option>
-										<option v-for="depen in dependencias" v-bind:value="depen[0]">
+										<option v-for="depen in dependencias" v-bind:value="depen">
 											{{ depen[0] }} - {{ depen[1] }}
 										</option>
 									</select>
@@ -180,15 +180,16 @@
                             </tr>
                         </table>
 
-                        <div class="subpantalla" style='height:33vh; width:100%; overflow-x:hidden; resize: vertical;'>
+                        <div class="subpantalla" style='height:45vh; width:100%; overflow-x:hidden; resize: vertical;'>
                             <table>        
                                 <thead>
                                     <tr>
-                                        <th width="6%" class="titulosnew00">Bodega</th>
-                                        <th width="6%" class="titulosnew00">Centro costos</th>
+                                        <th width="6%" class="titulosnew00">Fecha compra</th>
                                         <th width="10%" class="titulosnew00">Articulo</th>
                                         <th width="25%" class="titulosnew00">Nombre articulo</th>
                                         <th width="10%" class="titulosnew00">Unidad medida</th>
+										<th width="10%" class="titulosnew00">Responsable</th>
+										<th width="10%" class="titulosnew00">Dependencia</th>
                                         <th width="10%"class="titulosnew00">Cantidad</th>
                                         <th width="10%" class="titulosnew00">Valor unitario</th>
                                         <th width="10%" class="titulosnew00">Valor total</th>
@@ -199,17 +200,18 @@
                                 <tbody>
                                     <tr v-for="(articulo,index) in listaArticulos" v-bind:class="(index % 2 ? 'saludo1a' : 'saludo2')" style="font: 100% sans-serif;">
                                         <td style="text-align:center; width:6%;">{{ articulo[0] }}</td>
-                                        <td style="text-align:center; width:6%;">{{ articulo[1] }}</td>
-                                        <td style="text-align:center; width:10%;">{{ articulo[2] }}</td>
-                                        <td style="text-align:center; width:25%;">{{ articulo[3] }}</td>
+                                        <td style="text-align:center; width:10%;">{{ articulo[1] }}</td>
+                                        <td style="text-align:center; width:25%;">{{ articulo[2] }}</td>
+                                        <td style="text-align:center; width:10%;">{{ articulo[3] }}</td>
                                         <td style="text-align:center; width:10%;">{{ articulo[4] }}</td>
                                         <td style="text-align:center; width:10%;">{{ articulo[5] }}</td>
-                                        <td style="text-align:center; width:10%;">{{ formatonumero(articulo[6]) }}</td>
+										<td style="text-align:center; width:10%;">{{ articulo[6] }}</td>
                                         <td style="text-align:center; width:10%;">{{ formatonumero(articulo[7]) }}</td>
+                                        <td style="text-align:center; width:10%;">{{ formatonumero(articulo[8]) }}</td>
                                         <td style="text-align:center; width:6%;"><img src="imagenes/eliminar.png" width="40px" height="40px" @click="eliminarArticuloAgregado(articulo)"></td>
                                     </tr>
                                     <tr>
-                                        <td class="titulosnew00" style="text-align:right;" colspan="7">Total: </td>
+                                        <td class="titulosnew00" style="text-align:right;" colspan="8">Total: </td>
                                         <td style="text-align:center;">{{ formatonumero(totalValores) }}</td>
                                     </tr>
                                 </tbody>
