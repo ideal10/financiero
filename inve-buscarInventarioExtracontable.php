@@ -15,7 +15,7 @@
     <meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Activos fijos</title>
+		<title>:: IDEAL 10 - Almacen</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
@@ -28,53 +28,15 @@
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 
-		<style>
-			input[type=number]::-webkit-inner-spin-button,
-			input[type=number]::-webkit-outer-spin-button { 
-				-webkit-appearance: none; 
-				margin: 0; 
+		<script>
+            function pdf(){
+				document.form2.action = "acti-certificadoResponsablePDF.php";
+				document.form2.target = "_BLANK";
+				document.form2.submit(); 
+				document.form2.action = "";
+				document.form2.target = "";
 			}
-			input[type=number]{
-				text-align:right;
-				box-sizing: border-box;
-				font: 120% sans-serif;
-				/* width: 100% !important; */
-			}
-			[v-cloak]{display : none;}
-
-			.centrarSelect {
-
-				height: 30px !important;
-				text-align-last:center !important;
-			}
-
-			.aumentarTamaño {
-
-				font-size:15px;
-			}
-
-            .tamano01 {
-                text-align: center !important;
-            }
-
-            SELECT{
-                font-size:11px;
-                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-                font-weight:bold;
-                outline:none;
-                border-radius:3px;
-                border:1px solid rgba(0,0,0, 0.2);
-                color:222;
-                /* background-color:#B2BFD9; */
-            }
-            option{
-                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; 
-                font-size: 10px; 
-                color: 333;
-                /* background-color:#eee; */
-                color:#222;
-            }
-		</style>
+        </script>
 	</head>
 	<body>
 		<header>
@@ -90,11 +52,11 @@
 						<tr><?php menu_desplegable("inve");?></tr>
 						<tr>
 							<td colspan="3" class="cinta">
-								<img src="imagenes/add.png" @click="" class="mgbt" title="Nuevo">
+								<img src="imagenes/add.png" v-on:click="location.href='inve-crearInventarioExtracontable'" class="mgbt" title="Nuevo">
 								<img src="imagenes/guardad.png" @click="" title="Guardar"  class="mgbt">
-								<img src="imagenes/busca.png" v-on:click="location.href=''" class="mgbt" title="Buscar">
+								<img src="imagenes/busca.png" v-on:click="location.href='inve-buscarInventarioExtracontable'" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('inve-principal','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-                                <a href="inve-menuactos"><img src="imagenes/iratras.png" class="mgbt" alt="Atrás"></a>
+								<a onclick="pdf()"><img src="imagenes/print.png" title="Imprimir" class="mgbt"></a>
 							</td>
 						</tr>
 					</table>
@@ -163,10 +125,6 @@
 										<td style="text-align:center; width:10%;">{{ articulo[6] }}</td>
                                         <td style="text-align:center; width:10%;">{{ formatonumero(articulo[7]) }}</td>
                                         <td style="text-align:center; width:10%;">{{ formatonumero(articulo[8]) }}</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="titulosnew00" style="text-align:right;" colspan="8">Total: </td>
-                                        <td style="text-align:center;">{{ formatonumero(totalValores) }}</td>
                                     </tr>
                                 </tbody>
                             </table>

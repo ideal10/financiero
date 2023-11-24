@@ -55,9 +55,72 @@
 
     if ($action == 'buscaInventario') {
 
-        
+        $documento = $_POST['documento'];
+        $codDepen = $_POST['dependencia'];
 
-        $sqlSearch = "SELECT id, cod_articulo, fecha_compra, dependencia, responsable, cantidad, valor_unitario, valor_total FROM alm_extra_contable WHERE ";
+        if ($documento != "") {
+
+            $filtro01 = "AND responsable = '$documento' ";
+        }
+        else {
+            $filtro01 = "";
+        }
+
+        if ($codDepen != "") {
+            $filtro02 = "AND dependencia = '$codDepen' ";
+        }
+        else {
+            $filtro02 = "";
+        }
+
+        $articulos = [];
+
+        $sqlSearch = "SELECT id, cod_articulo, fecha_compra, dependencia, responsable, cantidad, valor_unitario, valor_total FROM alm_extra_contable WHERE valor_unitario != 0 $filtro01 $filtro02 ORDER BY id ASC";
+        $resSearch = mysqli_query($linkbd, $sqlSearch);
+        while ($rowSearch = mysqli_fetch_row($resSearch)) {
+            
+            $datosTemp = [];
+
+            $grupo = substr($rowSearch[1], 0, -5);
+            $codigo = substr($rowSearch[1], 4);
+            $fecha = $rowSearch[2];
+            $codArticulo = $rowSearch[1];
+            $responsable = $rowSearch[4];
+            $dependencia = $rowSearch[3];
+            $cantidad = $rowSearch[5];
+            $valorUnitario = $rowSearch[6];
+            $valorTotal = $rowSearch[7];
+
+            $sqlArticulos = "SELECT nombre, codunspsc FROM almarticulos WHERE codigo = '$codigo' AND grupoinven = '$grupo'";
+            $rowArticulos = mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulos));
+
+            $nomArticulo = $rowArticulos[0];
+
+            $sqlArticulosDet = "SELECT unidad FROM almarticulos_det WHERE articulo = '$codArticulo'";
+            $rowArticulosDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulosDet));
+
+            $unidad = $rowArticulosDet[0];
+            $nomResponsable = buscatercero($responsable);
+            
+            $sqlDependencia = "SELECT nombrearea FROM planacareas WHERE codarea = $dependencia";
+            $resDependencia = mysqli_query($linkbd, $sqlDependencia);
+            $rowDependencia = mysqli_fetch_row($resDependencia);
+            
+            $nomDependencia = $rowDependencia[0];
+
+            $datosTemp[] = $fecha;
+            $datosTemp[] = $codArticulo;
+            $datosTemp[] = $nomArticulo;
+            $datosTemp[] = $unidad;
+            $datosTemp[] = $responsable . " - " . $nomResponsable;
+            $datosTemp[] = $dependencia . " - " . $nomDependencia;
+            $datosTemp[] = $cantidad;
+            $datosTemp[] = $valorUnitario;
+            $datosTemp[] = $valorTotal;
+            array_push($articulos, $datosTemp);
+        }
+
+        $out['articulos'] = $articulos;
     }
 
     header("Content-type: application/json");

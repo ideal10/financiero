@@ -1,5 +1,6 @@
 <?php
-
+    header("Cache-control: no-cache, no-store, must-revalidate");
+    header("Content-Type: text/html;charset=utf8");
 	require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../conversor.php';
@@ -71,7 +72,12 @@
             $resUnidad = mysqli_query($linkbd, $sqlUnidad);
             $rowUnidad = mysqli_fetch_row($resUnidad);
 
-            $unidad = $rowUnidad[0];
+            if ($rowUnidad[0] != null && $rowUnidad != "") {
+                $unidad = $rowUnidad[0];
+            }
+            else {
+                $unidad = "";
+            }
 
             $datosTemp[] = $codArticulo;
             $datosTemp[] = $nombre;
@@ -83,6 +89,30 @@
         $out['articulos'] = $articulos;
         $out['cc'] = $cc;
         $out['bodegas'] = $bodegas;
+    }
+
+    if ($action == "buscaConse") {
+
+        $tipoMov = $consecutivo = "";
+        $tipoMov = $_POST['movimiento'];
+
+        $sqlCab = "SELECT COALESCE(MAX(consecutivo),0) FROM almactoajusteent WHERE tipo_mov = '$tipoMov'";
+        $resCab = mysqli_query($linkbd, $sqlCab);
+        $rowCab = mysqli_fetch_row($resCab);
+
+        $consecutivo = $rowCab[0];
+
+        $out['conse'] = $consecutivo;
+    }
+
+    if ($action == "guardar") {
+
+        $tipoMov = $consecutivo = $fecha = $motivo = $ciudad = $lugar = $tercero = $descripcion = $usuario = "";
+        $total = 0;
+        $listadoArticulos = [];
+
+        $tipoMov = (isset($_POST['movimiento'])) ? $_POST['movimiento'] : 0;
+        $consecutivo = isset($_POST['consecutivo']);
     }
 
     header("Content-type: application/json");

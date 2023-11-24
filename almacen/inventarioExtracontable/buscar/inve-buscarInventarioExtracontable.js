@@ -9,7 +9,6 @@ var app = new Vue({
         loading: false,
         showArticulos: false,
         listaArticulos: [],
-        listaArticulosGuardar: [],
         totalValores: 0,
         terceros: [],
         terceroscopy: [],
@@ -90,12 +89,12 @@ var app = new Vue({
         buscarInventario: async function() {
 
             var formData = new FormData();
-            formData.append("documento", this.responsable);
+            formData.append("documento", this.tercero);
             formData.append("dependencia", this.dependencia);
 
             await axios.post(URL+'?action=buscaInventario', formData).then((response) => {
                 
-                this.listadoActivos = response.data.listadoActivos;
+                this.listaArticulos = response.data.articulos;
             });
         },
 

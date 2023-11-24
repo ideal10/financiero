@@ -68,7 +68,7 @@ function filtroEnArrayDeObjetos({data: data, text: text}){
         let tamPartes = item.length;
         let campo = '';
         for(let i = 0; i < tamPartes; i++){
-            campo += i == tamPartes-1 ? item[i].toUpperCase() : item[i].toString().toUpperCase()+" " 
+            campo += i == tamPartes-1 ? item[i].toString().toUpperCase() : item[i].toString().toUpperCase()+" " 
         }
         const textData = text.toUpperCase();
         return campo.indexOf(textData) > -1
