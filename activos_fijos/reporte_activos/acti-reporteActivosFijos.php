@@ -188,7 +188,7 @@ e<?php
             $valorActivo = $rowValorActi[0];
 
             /* DEMASIADO TIEMPO DE CARGA*/
-            $valorDepreciado = buscaDepreciacion($rowActivos[0], $depreciaciones);
+            $valorDepreciado = doubleval(buscaDepreciacion($rowActivos[0], $depreciaciones));
 
             $valorCorrecion = 0;
 
@@ -260,7 +260,6 @@ e<?php
             array_push($datosActi, $valorPorDepreciar); 
             array_push($datosActi, $dependencia); 
             array_push($datosActi, $ubicacion); 
-
             array_push($activos, $datosActi);
 
             $cantidad++;
