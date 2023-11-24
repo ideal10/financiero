@@ -31,7 +31,7 @@
 
         $valorActivo = $rowValorActi[0];
 
-        $sqlDep = "SELECT COALESCE(SUM(valcredito),0) FROM comprobante_det WHERE tipo_comp = '78' AND numacti = '$rowActivos[placa]'";
+        $sqlDep = "SELECT COALESCE(SUM(valcredito),0) FROM comprobante_det WHERE (tipo_comp = '78' OR tipo_comp = '22') AND numacti = '$rowActivos[placa]'";
         $rowDep = mysqli_fetch_row(mysqli_query($linkbd, $sqlDep));
 
         $valorDepreciado = $rowDep[0];
