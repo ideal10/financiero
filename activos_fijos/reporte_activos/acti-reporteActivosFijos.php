@@ -141,6 +141,7 @@ e<?php
         }
 
         $tipoAnt = "";
+        $grupoAnt = "";
         $cont = 0;
         $cantidad = 0;
 
@@ -194,8 +195,8 @@ e<?php
 
             $valorPorDepreciar = $valorActivo - $valorDepreciado + $valorCorrecion;
 
-            if ($tipoAnt != "") {
-                if ($tipoAnt == $rowActivos[7]) {
+            if ($tipoAnt != "" && $grupoAnt != "") {
+                if ($tipoAnt == $rowActivos[7] && $grupoAnt == $rowActivos[6]) {
 
                     $cont += 1;
                     $totalValorActivos += $valorActivo;
@@ -244,6 +245,7 @@ e<?php
             }
 
             $tipoAnt = $rowActivos[7];
+            $grupoAnt = $rowActivos[6];
 
             array_push($datosActi, $rowActivos[0]); //placa
             array_push($datosActi, $rowActivos[1]); //nombre

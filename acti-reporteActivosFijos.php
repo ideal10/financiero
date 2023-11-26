@@ -183,8 +183,8 @@
 										<td style="width:10%; text-align:left;">{{ activo[7] }}</td>
 										<td style="width:10%; text-align:left;">{{ activo[13] }}</td>
 										<td style="width:10%; text-align:left;">{{ activo[14] }}</td>
-										<td style="width:7%; text-align:right;">{{formatonumero(activo[8])}}</td>
-										<td style="width:7%; text-align:right;">{{formatonumero(activo[9])}}</td>
+										<td style="width:7%; text-align:right;" v-bind:class="(activo[8] != activo[9] ? 'contenidonew04' : '')">{{formatonumero(activo[8])}}</td>
+										<td style="width:7%; text-align:right;" v-bind:class="(activo[9] != activo[8] ? 'contenidonew04' : '')">{{formatonumero(activo[9])}}</td>
 										<td style="width:7%; text-align:right;">{{formatonumero(activo[10])}}</td>
 										<td style="width:7%; text-align:right;">{{formatonumero(activo[11])}}</td>
 										<td style="width:7%; text-align:right;">{{formatonumero(activo[12])}}</td>
