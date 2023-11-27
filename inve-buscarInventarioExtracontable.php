@@ -30,7 +30,7 @@
 
 		<script>
             function pdf(){
-				document.form2.action = "acti-certificadoResponsablePDF.php";
+				document.form2.action = "inve-inventarioExtracontablePDF.php";
 				document.form2.target = "_BLANK";
 				document.form2.submit(); 
 				document.form2.action = "";
@@ -116,15 +116,25 @@
 
                                 <tbody>
                                     <tr v-for="(articulo,index) in listaArticulos" v-bind:class="(index % 2 ? 'saludo1a' : 'saludo2')" style="font: 100% sans-serif;">
-                                        <td style="text-align:center; width:6%;">{{ articulo[0] }}</td>
-                                        <td style="text-align:center; width:10%;">{{ articulo[1] }}</td>
-                                        <td style="text-align:center; width:25%;">{{ articulo[2] }}</td>
-                                        <td style="text-align:center; width:10%;">{{ articulo[3] }}</td>
+                                        <td style="text-align:center; width:6%;">{{ articulo[1] }}</td>
+                                        <td style="text-align:center; width:10%;">{{ articulo[2] }}</td>
+                                        <td style="text-align:center; width:25%;">{{ articulo[3] }}</td>
                                         <td style="text-align:center; width:10%;">{{ articulo[4] }}</td>
                                         <td style="text-align:center; width:10%;">{{ articulo[5] }}</td>
-										<td style="text-align:center; width:10%;">{{ articulo[6] }}</td>
-                                        <td style="text-align:center; width:10%;">{{ formatonumero(articulo[7]) }}</td>
+                                        <td style="text-align:center; width:10%;">{{ articulo[6] }}</td>
+										<td style="text-align:center; width:10%;">{{ articulo[7] }}</td>
                                         <td style="text-align:center; width:10%;">{{ formatonumero(articulo[8]) }}</td>
+                                        <td style="text-align:center; width:10%;">{{ formatonumero(articulo[9]) }}</td>
+
+										<input type='hidden' name='fecha[]' v-model="articulo[1]">	
+										<input type='hidden' name='codArticulo[]' v-model="articulo[2]">	
+										<input type='hidden' name='nomArticulo[]' v-model="articulo[3]">	
+										<input type='hidden' name='unidad[]' v-model="articulo[4]">	
+										<input type='hidden' name='responsable[]' v-model="articulo[5]">	
+										<input type='hidden' name='dependencia[]' v-model="articulo[6]">	
+										<input type='hidden' name='cantidad[]' v-model="articulo[7]">	
+										<input type='hidden' name='valorUnitario[]' v-model="articulo[8]">	
+										<input type='hidden' name='valorTotal[]' v-model="articulo[9]">	
                                     </tr>
                                 </tbody>
                             </table>

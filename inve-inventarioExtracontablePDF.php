@@ -69,28 +69,27 @@
 		$this->RoundedRect(10,53, 260, 9, 1.2,'' );	
         $this->SetFont('Arial','B',9);
         $this->SetY(55);
+		$this->Cell(1);
     	$this->Cell(15,5,'Item ',0,0,'C'); 
 		$this->SetY(55);
     	$this->Cell(7);
-    	// $this->Cell(30,5,'UNSPSC ',0,0,'C'); 
+   		$this->Cell(12);
+		$this->Cell(25,5,'Cod Articulo',0,0,'C');
 		$this->SetY(55);
-   		$this->Cell(26);
-		$this->Cell(15,5,'Placa activo',0,0,'C');
+   		$this->Cell(50);
+		$this->Cell(50,5,'Nombre Articulo',0,0,'C');
 		$this->SetY(55);
-   		$this->Cell(80.1);
-		$this->Cell(15,5,'Nombre del activo',0,0,'C');
+   		$this->Cell(105);
+		$this->Cell(25,5,'Fecha compra',0,0,'C');			
 		$this->SetY(55);
-   		$this->Cell(110.1);
-		$this->Cell(65,5,'Fecha compra',0,0,'C');			
+   		$this->Cell(135);
+		$this->Cell(45,5,'Responsable',0,0,'C');
 		$this->SetY(55);
-   		$this->Cell(155.1);
-		// $this->Cell(31,5,'Ubicacion',0,0,'C');
+       	$this->Cell(182);
+		$this->Cell(40,5,'Dependencia',0,0,'C');
 		$this->SetY(55);
-   		$this->Cell(182.1);
-		$this->Cell(-10,5,'Ubicacion',0,0,'C');
-		$this->SetY(55);
-       	$this->Cell(198);
-		$this->Cell(62,5,'Dependencia',0,0,'C');
+       	$this->Cell(225);
+		$this->Cell(20,5,'Cantidad',0,0,'C');
 		$this->line(10.1,63,269,63);
 		$this->ln(4);
 //********************************************************************************************************************************
@@ -130,7 +129,7 @@ $total=0;
 
 $cant=0;
 $cont=1;
-for ($i=0; $i < count($_POST['placa']); $i++) { 
+for ($i=0; $i < count($_POST['codArticulo']); $i++) { 
 
 	$v=$pdf->gety();
     if($v>=160){
@@ -148,22 +147,26 @@ for ($i=0; $i < count($_POST['placa']); $i++) {
 	$cant=$row[3];
 	if($cant==0)
 		$cant=$row[4];
-    $pdf->Cell(2);
-    $pdf->Cell(22,4,$cont,0,0,'L',1);//descrip
-    $pdf->Cell(30,4,$_POST['placa'][$i],0,0,'L',1);//descrip
-	$pdf->MultiCell(70,4,utf8_decode($_POST['nombre'][$i]),0,'L',true);//descrip
+    $pdf->Cell(1);
+    $pdf->Cell(15,4,$cont,0,0,'C',1);
+	$pdf->Cell(3);
+    $pdf->Cell(25,4,$_POST['codArticulo'][$i],0,0,'C',1);
+	$pdf->Cell(6);
+	$pdf->MultiCell(50,4,utf8_decode($_POST['nomArticulo'][$i]),0,'L',true);
 	$w=$pdf->gety();
 	$pdf->SetY($v);
-	$pdf->SetX(143);
-	$pdf->Cell(24,4,$_POST['fecha'][$i],0,0,'L',1);//descrip
-	// $pdf->Cell(8,4,$row[7],0,0,'R',1);//descrip
-    $pdf->MultiCell(60,4,utf8_decode($_POST['ubicacion'][$i]),0,'L',true);
+	$pdf->SetX(115);
+	$pdf->Cell(25,4,$_POST['fecha'][$i],0,0,'C',1);
+	$pdf->Cell(5);
+    $pdf->MultiCell(45,4,utf8_decode($_POST['responsable'][$i]),0,'L',true);
     $w=$pdf->gety();
 	$pdf->SetY($v);
-	$pdf->SetX(225);
-    $pdf->MultiCell(42,4,utf8_decode($_POST['dependencia'][$i]),0,'L',true);
+	$pdf->SetX(192);
+    $pdf->MultiCell(40,4,utf8_decode($_POST['dependencia'][$i]),0,'L',true);
     $w=$pdf->gety();
 	$pdf->SetY($v);
+	$pdf->SetX(235);
+	$pdf->Cell(20,4,$_POST['cantidad'][$i],0,1,'C');
 	$total=$total+$row[6];		
     $con=$con+1;
 	$cont+=1;

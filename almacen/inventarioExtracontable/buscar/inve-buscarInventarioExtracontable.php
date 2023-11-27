@@ -81,6 +81,7 @@
             
             $datosTemp = [];
 
+            $id = $rowSearch[0];
             $grupo = substr($rowSearch[1], 0, -5);
             $codigo = substr($rowSearch[1], 4);
             $fecha = $rowSearch[2];
@@ -108,6 +109,7 @@
             
             $nomDependencia = $rowDependencia[0];
 
+            $datosTemp[] = $id;
             $datosTemp[] = $fecha;
             $datosTemp[] = $codArticulo;
             $datosTemp[] = $nomArticulo;
