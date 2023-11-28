@@ -74,7 +74,7 @@
 		{
 			$this->SetY(-15);
 			$this->SetFont('Helvetica','I',10);
-			$this->Cell(0,10,'Impreso por: Software SPID - G&C Tecnoinversiones SAS. - Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb} 
+			$this->Cell(0, 10, 'Impreso por: Software SPID - Ideal 10 SAS. Pagina '.$this->getAliasNumPage().' de '.$this->getAliasNbPages(), 0, false, 'R', 0, '', 0, false, 'T', 'M');
 		}
 	}
 	//Creación del objeto de la clase heredada

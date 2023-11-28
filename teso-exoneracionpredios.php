@@ -509,7 +509,7 @@
 							else
 							{
 						
-								$sqlr="insert into tesoexoneracion_det(fecha,cedulacatastral,estado,vigencia,detalle,avaluo) values ('$fechaf','$_POST[catastral]','S',$vig,'EXONERACION PREDIAL','".$_POST['avaluosh'][$x]."')";
+								$sqlr="insert into tesoexoneracion_det(fecha,cedulacatastral,estado,vigencia,detalle,valor) values ('$fechaf','$_POST[catastral]','S',$vig,'EXONERACION PREDIAL','".$_POST['avaluosh'][$x]."')";
 								mysqli_query($linkbd, $sqlr);
 								//*********COMPROBANTE CONTABLE - CONFIGURACIONES CONTABLES ******
 								$sqlr2="select *from tesotarifaspredial where vigencia='".$vigusu."' and tipo='$_POST[tipop]' and estratos=$esra";
