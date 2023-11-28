@@ -115,7 +115,7 @@
                                 </thead>
 
                                 <tbody>
-                                    <tr v-for="(articulo,index) in listaArticulos" v-bind:class="(index % 2 ? 'saludo1a' : 'saludo2')" style="font: 100% sans-serif;">
+                                    <tr v-for="(articulo,index) in listaArticulos"  v-on:dblclick="visualizar(articulo)" v-bind:class="(index % 2 ? 'saludo1a' : 'saludo2')" style="font: 100% sans-serif;">
                                         <td style="text-align:center; width:6%;">{{ articulo[1] }}</td>
                                         <td style="text-align:center; width:10%;">{{ articulo[2] }}</td>
                                         <td style="text-align:center; width:25%;">{{ articulo[3] }}</td>

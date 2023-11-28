@@ -98,9 +98,11 @@ var app = new Vue({
             });
         },
 
-        // redireccionar: function () {
+        visualizar: function(articulo) {
 
-        //     location.href = "inve-crearInventarioExtracontable";
-        // },
+            const x = "inve-editarInventarioExtracontable?id="+articulo[0];
+            window.open(x, '_blank');
+            window.focus();
+        },
     },
 });
