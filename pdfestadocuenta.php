@@ -1,116 +1,120 @@
 <?php
-require('fpdf.php');
-require('comun.inc');
-session_start();
-date_default_timezone_set("America/Bogota");
-//*****las variables con los contenidos***********
-//**********pdf*******
-//$pdf=new FPDF('P','mm','Letter'); 
-class PDF extends FPDF
-{
-//Cabecera de página
-function Header()
-{	
-$linkbd=conectar_v7();
-$sqlr="select *from configbasica where estado='S'";
-//echo $sqlr;
-$res=mysqli_query($linkbd,$sqlr);
-while($row=mysqli_fetch_row($res))
- {
-  $nit=$row[0];
-  $rs=$row[1];
- }
-$sqlr="select *from interfaz01 ";
-//echo $sqlr;
-$res=mysqli_query($linkbd,$sqlr);
-while($row=mysqli_fetch_row($res))
- {
-  $lemas=$row[0];
-  $escentidad=$row[12];
-  $escudo=$row[11];
- } 
-   //Parte Izquierda
-    $this->Image('imagenes/'.$escudo,23,10,25,25);
-	$this->SetFont('Arial','B',8);
-	$this->Image('imagenes/'.$escentidad.'',180,10,25,25);
-	$this->SetFont('Arial','B',8);
-	$this->SetY(10);
-	$this->RoundedRect(10, 10, 199, 31, 2.5,'' );
-	$this->Cell(0.1);
-    $this->Cell(50,31,'','R',0,'L'); 
-	$this->SetY(31);
-    $this->Cell(0.1);
-    $this->Cell(50,5,''.$rs,0,0,'C'); 
-	$this->SetFont('Arial','B',8);
-	$this->SetY(35);
-    $this->Cell(0.1);
-    $this->Cell(50,5,''.$nit,0,0,'C'); //Cuadro Izquierda
-    //*****************************************************************************************************************************
-	$this->SetFont('Arial','B',14);
-	$this->SetY(10);
-    $this->Cell(50.1);
-    $this->Cell(149,31,'',0,1,'C'); 
-	$this->SetY(10);
-    $this->Cell(50.1);
-    $this->Cell(111,18,'ESTADO DE CUENTA','R',0,'C'); 
-	//************************************
-    $this->SetFont('Arial','B',10);	
-	$this->SetY(27);
-	$this->Cell(50.2);
-	$this->multiCell(110.7,7,'"'.$lemas.'"'.$_POST['concepto'],'T','C');	
-	$this->SetY(27);
-    $this->Cell(161.1);
-	$this->Cell(37.8,14,'','L',0,'L');	
-	$this->SetY(28.5);
-    $this->Cell(161);
-	$this->Cell(38,5,'','',0,'C');	
-	$this->SetY(34.5);
-    $this->Cell(161);
-	$this->Cell(38,5,''.$_POST['idpredial'],'0',0,'C');	
-	//$this->SetY(35.5);
-    //$this->Cell(162);
-	//$this->Cell(35,5,'FECHA: '.$_POST[fecha],0,0,'L');
-	$this->SetY(27);
-	$this->Cell(50.2);
-	$this->MultiCell(105.7,4,'',0,'L');
-//********************************************************************************************************************************
-//	$this->line(10.1,42,209,42);
-//	$this->RoundedRect(10,42.7, 199, 4, 1.2,'' );
-	$this->SetFont('times','B',10);
-//	$this->SetY(42.5);
- //   $this->Cell(0.1);
-//	$this->Cell(199,5,'IDENTIFICACION DEL PREDIO',0,1,'C');    
-	//		$this->SetY(48);
-     //   	$this->Cell(101);
-///			$this->Cell(36,5,'DETALLE',0,1,'C');
-//			$this->SetY(48);
-//        	$this->Cell(96.5);
-//			$this->Cell(5,5,'C.C.',0,1,'C');
-//			$this->SetY(48);
- //       	$this->Cell(137);
-			
-//			$this->Cell(31,5,'DEBITO',0,1,'C');
-//			$this->SetY(48);
- //       	$this->Cell(168);
-//			$this->Cell(31,5,'CREDITO',0,1,'C');
+	require('comun.inc');
+	require('fpdf.php');
+	require "funciones.inc";
+	session_start();
+	require_once("tcpdf/tcpdf_include.php");
+	//require_once('barras/tcpdf_include.php');
+	date_default_timezone_set("America/Bogota");
+	class MYPDF extends TCPDF 
+	{
+		//Cabecera de página
+		function Header()
+		{
+			$linkbd=conectar_v7();
+			$sqlr="select *from configbasica where estado='S'";
+			//echo $sqlr;
+			$res=mysqli_query($linkbd,$sqlr);
+			while($row=mysqli_fetch_row($res))
+ 			{
+				$nit=$row[0];
+				$rs=$row[1];
+ 			}
+			$sqlr="select *from interfaz01 ";
+			//echo $sqlr;
+			$res=mysqli_query($linkbd,$sqlr);
+			while($row=mysqli_fetch_row($res))
+ 			{
+				$lemas=$row[0];
+				$escentidad=$row[12];
+				$escudo=$row[11];
+ 			} 
+   			//Parte Izquierda
+			$this->Image('imagenes/'.$escudo,23,10,25,25);
+			$this->SetFont('dejavusans','B',8);
+			$this->Image('imagenes/'.$escentidad.'',180,10,25,25);
+			$this->SetFont('dejavusans','B',8);
+			$this->SetY(10);
+			$this->RoundedRect(10, 10, 199, 31, 2.5,'' );
+			$this->Cell(0.1);
+			$this->Cell(50,31,'','R',0,'L'); 
+			$this->SetY(31);
+			$this->Cell(0.1);
+			$this->Cell(50,5,''.$rs,0,0,'C'); 
+			$this->SetFont('dejavusans','B',8);
+			$this->SetY(35);
+			$this->Cell(0.1);
+			$this->Cell(50,5,''.$nit,0,0,'C'); //Cuadro Izquierda
+			//*****************************************************************************************************************************
+			$this->SetFont('dejavusans','B',14);
+			$this->SetY(10);
+			$this->Cell(50.1);
+			$this->Cell(149,31,'',0,1,'C'); 
+			$this->SetY(10);
+			$this->Cell(50.1);
+			$this->Cell(111,18,'ESTADO DE CUENTA','R',0,'C'); 
+			//************************************
+			$this->SetFont('dejavusans','B',10);	
+			$this->SetY(27);
+			$this->Cell(50.2);
+			$this->multiCell(110.7,7,'"'.$lemas.'"'.$_POST['concepto'],'T','C');	
+			$this->SetY(27);
+			$this->Cell(161.1);
+			$this->Cell(37.8,14,'','L',0,'L');	
+			$this->SetY(28.5);
+			$this->Cell(161);
+			$this->Cell(38,5,'','',0,'C');	
+			$this->SetY(34.5);
+			$this->Cell(161);
+			$this->Cell(38,5,''.$_POST['idpredial'],'0',0,'C');	
+			//$this->SetY(35.5);
+			//$this->Cell(162);
+			//$this->Cell(35,5,'FECHA: '.$_POST[fecha],0,0,'L');
+			$this->SetY(27);
+			$this->Cell(50.2);
+			$this->MultiCell(105.7,4,'',0,'L');
+			//********************************************************************************************************************************
+			//	$this->line(10.1,42,209,42);
+			//	$this->RoundedRect(10,42.7, 199, 4, 1.2,'' );
+			$this->SetFont('times','B',10);
+			//	$this->SetY(42.5);
+			//   $this->Cell(0.1);
+			//	$this->Cell(199,5,'IDENTIFICACION DEL PREDIO',0,1,'C');    
+			//		$this->SetY(48);
+			//   	$this->Cell(101);
+			///			$this->Cell(36,5,'DETALLE',0,1,'C');
+			//			$this->SetY(48);
+			//        	$this->Cell(96.5);
+			//			$this->Cell(5,5,'C.C.',0,1,'C');
+			//			$this->SetY(48);
+			//       	$this->Cell(137);
+					
+			//			$this->Cell(31,5,'DEBITO',0,1,'C');
+			//			$this->SetY(48);
+			//       	$this->Cell(168);
+			//			$this->Cell(31,5,'CREDITO',0,1,'C');
 			//$this->line(10.1,49,209,49);
-				$this->ln(2);			
-//************************	***********************************************************************************************************
-}
-//Pie de página
-function Footer()
-{
-   $this->SetY(-15);
-	$this->SetFont('Arial','I',10);
-	$this->Cell(0,10,'Impreso por: Software SPID - G&C Tecnoinversiones SAS. - Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb} 
-}
-}
+			$this->ln(2);			
+			//************************	***********************************************************************************************************
+		}
+		//Pie de página
+		function Footer()
+		{
+			$this->SetY(-15);
+			$this->SetFont('dejavusans','I',10);
+			$this->Cell(0, 10, 'Impreso por: Software SPID - Ideal 10 SAS. Pagina '.$this->getAliasNumPage().' de '.$this->getAliasNbPages(), 0, false, 'R', 0, '', 0, false, 'T', 'M');
+		}
+	}
+	//Creación del objeto de la clase heredada
+	//$pdf=new PDF('P','mm',array(210,140));
+	$pdf = new MYPDF('P', 'mm', 'A4', true, 'UTF-8', false);
+	$pdf->SetFooterMargin(10);
+	// set auto page breaks
+	$pdf->SetAutoPageBreak(TRUE, 10);
 
-//Creación del objeto de la clase heredada
-//$pdf=new PDF('P','mm',array(210,140));
-$pdf=new PDF('P','mm','Letter'); 
-$pdf->AliasNbPages();
-$pdf->AddPage();
+	// set a barcode on the page footer
+	$pdf->setBarcode(date('Y-m-d H:i:s'));
+	$pdf->AddPage();
 
 $pdf->SetFont('Times','',10);
 
@@ -237,7 +241,7 @@ $pdf->SetAutoPageBreak(true,20);
 	$pdf->Cell(8,4,'Tipo:','L',0,'L');
 if($_POST['tipop']=='urbano')
  {
-  $_POST['nestrato']=$_POST['nestrato'];
+  /* $_POST['nestrato']=$_POST['nestrato']; */
  }
 if($_POST['tipop']=='rural')
  {
@@ -268,7 +272,7 @@ if($_POST['tipop']=='rural')
 	$pdf->SetY(73.7);
 	if(count($_POST['dvalorAlumbrado'])>0)
 	{
-		$pdf->Cell(15,4,'A'.utf8_decode('Ñ').'O','BR',0,'C');
+		$pdf->Cell(15,4,'AÑO','BR',0,'C');
 		$pdf->Cell(12,4,'TASA','LBR',0,'C');
 		$pdf->Cell(22,4,'CAPITAL','LBR',0,'C');
 		$pdf->Cell(22,4,'INTERESES','LBR',0,'C');
@@ -277,12 +281,12 @@ if($_POST['tipop']=='rural')
 		$pdf->Cell(20,4,'BOMBEROS','LBR',0,'C');
 		$pdf->Cell(22,4,'ALUMBRADO','LBR',0,'C');
 		$pdf->Cell(20,4,'DESCTOS','LBR',0,'C');
-		$pdf->Cell(22,4,'TOTAL A'.utf8_decode('Ñ').'O','LB',0,'C');
+		$pdf->Cell(22,4,'TOTAL AÑO','LB',0,'C');
 	}
 	else
 	{
 		$pdf->Cell(25,4,'AVALUO','BR',0,'C');
-		$pdf->Cell(10,4,'A'.utf8_decode('Ñ').'O','LBR',0,'C');
+		$pdf->Cell(10,4,'AÑO','LBR',0,'C');
 		$pdf->Cell(10,4,'TASA','LBR',0,'C');
 		$pdf->Cell(22,4,'CAPITAL','LBR',0,'C');
 		$pdf->Cell(22,4,'INTERESES','LBR',0,'C');
@@ -290,9 +294,8 @@ if($_POST['tipop']=='rural')
 		$pdf->Cell(20,4,'INT/SOBRET','LBR',0,'C');
 		$pdf->Cell(22,4,'BOMBEROS','LBR',0,'C');
 		$pdf->Cell(20,4,'DESCTOS','LBR',0,'C');
-		$pdf->Cell(26,4,'TOTAL A'.utf8_decode('Ñ').'O','LB',0,'C');
+		$pdf->Cell(26,4,'TOTAL AÑO','LB',0,'C');
 	}
-	
 	
 
 	$pdf->SetY(77.7);
@@ -390,9 +393,9 @@ while($cont<(6-count($_POST['dselvigencias'])))
 	$pdf->RoundedRect(10, 69, 199, $y-69, 1.2,'' );
 	$pdf->ln(70);
 	$pdf->SetFont('Times','',12);
-	$pdf->MultiCell(190,4,utf8_decode("Señor contribuyente, la alcaldía del ".ucwords(strtolower($rs))." lo invita a pagar su impuesto predial. Recuerde que para realizar su pago, deben acercarse a la secretaría de hacienda municipal y reclamar la liquidación correspondiente.
+	$pdf->MultiCell(190,4,"Señor contribuyente, la alcaldía del ".ucwords(strtolower($rs))." lo invita a pagar su impuesto predial. Recuerde que para realizar su pago, deben acercarse a la secretaría de hacienda municipal y reclamar la liquidación correspondiente.
 	
-	'Evitese sanciones y embargos'."),0,'C');
+	'Evitese sanciones y embargos'.",0,'C');
 
 	//$pdf->multicell(199,4,'Contra la presente liquidaci'.utf8_decode(ó).'n procede el recurso de reconsideraci'.utf8_decode(ó).'n dentro de los dos (2) meses siguientes a su notificaci'.utf8_decode(ó).'n',0);
 	//$pdf->multicell(199,4,'Consignar a la Cuenta Corriente 04523000012-2 Banco Agrario. Nota: El Valor a Pagar Aplica a La Fecha del Estado de Cuenta',0);
