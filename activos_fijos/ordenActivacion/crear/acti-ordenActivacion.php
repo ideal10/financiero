@@ -382,12 +382,10 @@
                     $valorDepreciarMensual = round($valorDepreciarMensual, 2);
                 }
                 $cedula = $_POST['activosGuardar'][$i][22];
-
                 $fotoNombre = $_FILES['activosGuardar']['name'][$i][0];
                 $fichaNombre = $_FILES['activosGuardar']['name'][$i][1];
                 $fotoTmp = $_FILES['activosGuardar']['tmp_name'][0][0];
                 $fichaTmp = $_FILES['activosGuardar']['tmp_name'][0][1];
-
                 //subida de foto
                 if ($fotoNombre != "") {
                     $targetFile1 = $direccion.basename($fotoNombre);
@@ -397,7 +395,7 @@
                 //subida ficha
                 if ($fichaNombre != "") {
                     $targetFile2 = $direccion.basename($fichaNombre);
-                    move_uploaded_file($fotoTmp, $targetFile2);
+                    move_uploaded_file($fichaTmp, $targetFile2);
                 }
 
                 $sqlActivosDet = "INSERT INTO acticrearact_det (codigo, placa, nombre, clasificacion, grupo, tipo, prototipo, area, ubicacion, cc, dispoact, valor, referencia, modelo, serial, estadoactivo, fechacom, fechact, unidadmed, bloque, saldomesesdep, foto, ficha, saldodepact, valdepmen, tipo_mov, vigencia, estado) VALUES ('$codigoOrden', '$placa', '$nombre', '$clase', '$grupo', '$tipo', '$prototipo', '$dependencia', '$ubicacion', '$centroCosto', '$disposicion', '$valor', '$referencia', '$modelo', '$serial', '$estadoActivo', '$fechaCompra', '$fechaActivacion', '$unidadMedida', '$bloque', '$numeroMeses', '$fotoNombre', '$fichaNombre', '$valor', '$valorDepreciarMensual', '101', '$vigencia', 'S')";
