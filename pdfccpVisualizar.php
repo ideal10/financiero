@@ -6,6 +6,7 @@
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
+	date_default_timezone_set("America/New_York");
 
 	$sqlr = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante='6' AND vigencia='".$_POST['vigencia']."'";
 	$res = mysqli_query($linkbd,$sqlr);
@@ -37,34 +38,35 @@
 			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=$row[1];}
 
             //-------------- RECUADRO DEL ENCABEZADO  --------------------------------
-			$this->Image('imagenes/escudo.jpg', 22, 12, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
+			$this->Image('imagenes/escudo.jpg', 15, 14, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 280, 31, 2.5,''); //Borde del encabezado - Recuadro del encabezado
-			$this->Cell(50,31,'','R',0,'L'); //Linea que separa el encabazado verticalmente
+			$this->Cell(35,31,'','R',0,'L'); //Linea que separa el encabazado verticalmente
 			$this->SetY(10);
 			$this->SetFont('helvetica','B',12);
 
 			if(strlen($rs)<40)
 			{
-				$this->SetX(58);
+				$this->SetX(40);
 				$this->Cell(230,15,$rs,0,0,'C');  //Posicion Municipio
 				$this->SetY(16);
 			}
 			else
 			{
-				$this->Cell(71);
+				$this->Cell(61);
 				$this->MultiCell(200,15,$rs,0,'C',false,1,'','',true,4,false,true,19,'T',false);
 				$this->SetY(18);
 			}
 			
             //--------------------- CONTENIDO DENTRO DEL RECUADRO DEL ENCABEZADO -----------------------------------------
 
-			$this->SetX(58);  //Posicion Numero Nit
-			$this->SetFont('helvetica','B',11);
-			$this->Cell(230,10,"NIT: $nit",0,0,'C'); // Posicion Numero Nit
+			$this->SetX(40);  //Posicion Numero Nit
+			$this->SetFont('helvetica','B',8);
+			$this->Cell(230,12,"NIT: $nit",0,0,'C'); // Posicion Numero Nit
 			$this->SetY(27);                    // Posicion Certificado
-			$this->SetX(60);                    // Posicion Certificado
+			$this->SetX(45);                    // Posicion Certificado
+			$this->SetFont('helvetica','B',11);
 			$this->Cell(192,14,"CERTIFICADO DE DISPONIBILIDAD PRESUPUESTAL ",1,0,'C');        // Recuadro del certificado
 			$this->SetFont('helvetica','I',10);
 			$this->SetY(27);
@@ -79,16 +81,16 @@
 				}
 			}
 			$this->SetFont('helvetica','B',10);
-			$this->Cell(200,7,$mov,'T',0,'C',false,0,1); 
+			$this->Cell(228,7,$mov,'T',0,'C',false,0,1); 
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(27);
-			$this->SetX(253);                                      // Posicion Numero  
+			$this->SetX(243);                                      // Posicion Numero  
 			$this->Cell(37,5," NUMERO: ".$_POST['numero'],'T',0,'L');
 			$this->SetY(31);
-			$this->SetX(253);                                      // Posicion Fecha     
+			$this->SetX(243);                                      // Posicion Fecha     
 			$this->Cell(35,6," FECHA: ".$_POST['fecha'],0,0,'L');
 			$this->SetY(36);
-			$this->SetX(253);                                      //  Posicion Vigencia 
+			$this->SetX(243);                                      //  Posicion Vigencia 
 			$this->Cell(35,5," VIGENCIA: ".$_POST['vigencia'],0,0,'L');
 
 			//------------------ Informacion TRD -----------------------------------
@@ -114,6 +116,10 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
+			$user = $_SESSION['nickusu'];	
+			$fecha = date("Y-m-d H:i:s");
+			$ip = $_SERVER['REMOTE_ADDR'];
+			$useri = $_POST['user'];
 			while($row=mysqli_fetch_row($resp))
 			{
 				$direcc=strtoupper($row[0]);
@@ -132,20 +138,23 @@
 			//$this->SetY(-16);
 			$this->SetFont('helvetica', 'I', 8);
 			$txt = <<<EOD
-$vardirec $vartelef
-$varemail $varpagiw
-EOD;
-			$this->Write(0, $txt, '', 0, 'C', true, 0, false, false, 0);
-			//$this->SetY(-13);
-			$this->Cell(0, 10, 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$vardirec $vartelef
+			$varemail $varpagiw
+			EOD;
+			$this->Cell(277,10,'','T',0,'T');
+			$this->ln(2);
+			$this->Write(0, $txt , '', 0, 'C', true, 0, false, false, 0);
+			$this->Cell(25, 10, 'Hecho por: '.$useri, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(100, 10, 'Impreso por: '.$user, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(30, 10, 'IP: '.$ip, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(102, 10, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(5, 10, 'IDEAL.10 S.A.S    Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			
 		}
 	}
 	
     //----------------------------------------------------------------------
 
-	
-    
 	$pdf = new MYPDF('L','mm','Letter', true, 'iso-8859-1', false);// create new PDF document // Orientacion del pdf
 	$pdf->SetDocInfoUnicode (true); 
 	// set document information
@@ -211,9 +220,9 @@ EOD;
 	$pdf->MultiCell(280,6,'Que de acuerdo con el Presupuesto General de Ingresos y Gastos, para la vigencia fiscal de '.$_POST['vigencia'].', existe saldo disponible y no comprometido, para amparar el compromiso que se pretende adquirir a continuación:',0,'L',false,1,'','',true,0,false,true,0,'T',false);
 	$pdf->ln(4);
 	$pdf->SetFont('times','B',10);
-	$pdf->Cell(41,5,"SOLICITANTE:",0,0,'L');
+	$pdf->Cell(41,10,"SOLICITANTE:",0,0,'L');
 	$pdf->SetFont('times','',10);
-	$pdf->Cell(25,5,$_POST['solicita'],0,1,'C',false,0,0,false,'T','C');
+	$pdf->Cell(35,10,$_POST['solicita'],0,1,'C',false,0,0,false,'T','C');
 	$pdf->SetFont('times','B',10);
 	$pdf->Cell(17,5,"OBJETO:",0,0,'L');
 	$pdf->SetFont('times','',10);
@@ -223,27 +232,26 @@ EOD;
 	$pdf->MultiCell(169,4,$_POST['meta'].' '.$_POST['nmeta'],0,'L',false,1,'','',true,0,false,true,0,'T',false);
 	$pdf->ln(2); */
 
+	$pdf->SetFillColor(107, 185, 2);
 	$pdf->SetFont('helvetica','B',6);
 	$posy=$pdf->GetY();
 	$pdf->SetY($posy+1);
 
-	$pdf->Cell(25,5,'tipo gasto',1,0,'C',false,'T','C');
-    $pdf->Cell(20,5,'sec. presu.',1,0,'C',false,0,0,false,'T','C');
-    $pdf->Cell(20,5,'Medio pago',1,0,'C',false,0,0,false,'T','C');
-    $pdf->Cell(25,5,'Vig gasto',1,0,'C',false,0,0,false,'T','C');
-    $pdf->Cell(20,5,'Proyecto',1,0,'C',false,0,0,false,'T','C');
-    $pdf->Cell(20,5,'Programatico',1,0,'C',false,0,0,false,'T','C');
-    $pdf->Cell(30,5,'Cuenta',1,0,'C',false,0,0,false,'T','C');
-    $pdf->Cell(30,5,'Fuente',1,0,'C',false,0,0,false,'T','C');
-    $pdf->Cell(20,5,'CPC',1,0,'C',false,0,0,false,'T','C');
-    $pdf->Cell(20,5,'Divipola',1,0,'C',false,0,0,false,'T','C');
-    $pdf->Cell(20,5,'CHIP',1,0,'C',false,0,0,false,'T','C');
-    $pdf->Cell(25,5,'Valor',1,1,'C',false,0,0,false,'T','C');
+	$pdf->Cell(25,5,'Rubro',1,0,'C',true,0,0,false,'C','C');
+	$pdf->Cell(30,5,'Sec. presu.',1,0,'C',true,0,0,false,'C','C');
+	$pdf->Cell(20,5,'Medio pago',1,0,'C',true,0,0,false,'C','C');
+	$pdf->Cell(25,5,'Vig gasto',1,0,'C',true,0,0,false,'C','C');
+	$pdf->Cell(40,5,'Proyecto',1,0,'C',true,0,0,false,'C','C');
+	$pdf->Cell(30,5,'Programatico',1,0,'C',true,0,0,false,'C','C');
+	$pdf->Cell(30,5,'CCPET',1,0,'C',true,0,0,false,'C','C');
+	$pdf->Cell(30,5,'Fuente',1,0,'C',true,0,0,false,'C','C');
+	$pdf->Cell(20,5,'CPC',1,0,'C',true,0,0,false,'C','C');
+	$pdf->Cell(30,5,'Valor',1,1,'C',true,0,0,false,'C','C');
 	$con=0;
 	while ($con<count($_POST['dcuenta']))
 	{
-		$altura=6;
-		$altini=6;
+		$altura=4;
+		$altini=4;
 		$ancini=20;
 		$altaux=0;
 		$colst01=strlen($_POST['dcuenta'][$con]);
@@ -257,9 +265,10 @@ EOD;
 			$altaux=$altini*$rendondear;
 		}
 		if($altaux>$altura){$altura=$altaux;}
-		if ($concolor==0){$pdf->SetFillColor(200,200,200);$concolor=1;}
-		else {$pdf->SetFillColor(255,255,255);$concolor=0;}
-		$pdf->SetFont('times','',9);
+		/* if ($concolor==0){$pdf->SetFillColor(200,200,200);$concolor=1;}
+		else {$pdf->SetFillColor(255,255,255);$concolor=0;} */
+		
+		
 		/* $this->Cell(20,5,'tipo gasto',1,0,'C',false,'T','C');
 			$this->Cell(20,5,'sec. presu.',1,0,'C',false,0,0,false,'T','C');
 			$this->Cell(20,5,'Medio pago',1,0,'C',false,0,0,false,'T','C');
@@ -277,22 +286,49 @@ EOD;
 		$v=$pdf->gety();
 		if($v>=155){ 
 			$pdf->AddPage();
+			$pdf->SetFillColor(107, 185, 2);
+			$pdf->SetFont('helvetica','B',6);
+			$posy=$pdf->GetY();
+			$pdf->SetY($posy+1);
+
+			$pdf->Cell(25,5,'Rubro',1,0,'C',true,0,0,false,'C','C');
+			$pdf->Cell(30,5,'Sec. presu.',1,0,'C',true,0,0,false,'C','C');
+			$pdf->Cell(20,5,'Medio pago',1,0,'C',true,0,0,false,'C','C');
+			$pdf->Cell(25,5,'Vig gasto',1,0,'C',true,0,0,false,'C','C');
+			$pdf->Cell(40,5,'Proyecto',1,0,'C',true,0,0,false,'C','C');
+			$pdf->Cell(30,5,'Programatico',1,0,'C',true,0,0,false,'C','C');
+			$pdf->Cell(30,5,'CCPET',1,0,'C',true,0,0,false,'C','C');
+			$pdf->Cell(30,5,'Fuente',1,0,'C',true,0,0,false,'C','C');
+			$pdf->Cell(20,5,'CPC',1,0,'C',true,0,0,false,'C','C');
+			$pdf->Cell(30,5,'Valor',1,1,'C',true,0,0,false,'C','C');
 		}
 
-		$pdf->MultiCell(25,$altura,$_POST['dtipoGasto'][$con],1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->MultiCell(20,$altura,$_POST['dsecPresupuestal'][$con],1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+		$rubro = '';
+		$partsFuente = explode('-', $_POST['dfuente'][$con]);
+		if($_POST['dbpim'][$con] != ''){
+			
+			$rubro = $_POST['dprogramatico'][$con]."-".$_POST['dbpim'][$con]."-".$partsFuente[0];
+		}else{
+			$partsCuenta = explode("-", $_POST['dcuenta'][$con]);
+			$rubro = $partsCuenta[0]."-".$partsFuente[0];
+		}
+		
+		$pdf->SetFillColor(255,255,255);
+		$pdf->SetFont('times','',9);
+		$pdf->MultiCell(25,$altura,$rubro,1,'C',true,0,'','',true,0,false,true,$altura,'M',false);
+		$pdf->MultiCell(30,$altura,strtolower($_POST['dsecPresupuestal'][$con]),1,'C',true,0,'','',true,0,false,true,$altura,'M',false);
         //$pdf->Cell(25,$altura,"  ".$_POST[dfuentes][$con],1,0,'L',true,0,0,false,'T','C');
-		$pdf->MultiCell(20,$altura,$_POST['dmedioPago'][$con],1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->MultiCell(25,$altura,$_POST['dvigGasto'][$con],1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->MultiCell(20,$altura,$_POST['dbpim'][$con],1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->MultiCell(20,$altura,$_POST['dprogramatico'][$con],1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->MultiCell(30,$altura,$_POST['dcuenta'][$con],1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->MultiCell(30,$altura,$_POST['dfuente'][$con],1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->MultiCell(20,$altura,$_POST['dproductoservicio'][$con],1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->MultiCell(20,$altura,$_POST['ddivipola'][$con],1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->MultiCell(20,$altura,$_POST['dchip'][$con],1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+		$pdf->MultiCell(20,$altura,$_POST['dmedioPago'][$con],1,'C',true,0,'','',true,0,false,true,$altura,'M',false);
+		$pdf->MultiCell(25,$altura,$_POST['dvigGasto'][$con],1,'C',true,0,'','',true,0,false,true,$altura,'M',false);
+		$pdf->SetFont('times','',8);
+		$pdf->MultiCell(40,$altura,$_POST['dbpim'][$con].' - '.strtolower($_POST['nombreProyecto'][$con]),1,'C',true,0,'','',true,0,false,true,$altura,'M',false);
+		$pdf->MultiCell(30,$altura,$_POST['dprogramatico'][$con].' - '.$_POST['indpro'][$con],1,'C',true,0,'','',true,0,false,true,$altura,'M',false);
+		$pdf->SetFont('times','',9);
+		$pdf->MultiCell(30,$altura,$_POST['dcuenta'][$con],1,'C',true,0,'','',true,0,false,true,$altura,'M',false);
+		$pdf->MultiCell(30,$altura,$_POST['dfuente'][$con],1,'C',true,0,'','',true,0,false,true,$altura,'M',false);
+		$pdf->MultiCell(20,$altura,$_POST['dproductoservicio'][$con],1,'C',true,0,'','',true,0,false,true,$altura,'M',false);
         //$pdf->MultiCell(50,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dServProduct][$con].' - '.$_POST[dnServProduct][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->Cell(25,$altura,"$ ".number_format($_POST['dvalor'][$con],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,1,'R',true,0,0,false,'T','C');
+		$pdf->Cell(30,$altura,"$ ".number_format($_POST['dvalor'][$con],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,1,'C',true,0,0,false,'T','C');
 		$con++;
 	}
 
@@ -302,7 +338,7 @@ EOD;
 	$row = mysqli_fetch_row($res);
 	$pdf->Cell(250,6,'TOTAL:',0,0,'R',false,0,0,false,'T','C');
 	$pdf->setFont('times','B',9);
-	$pdf->Cell(25,6,"$ ".number_format($_POST['cuentagas2'],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."  ",1,1,'R',false,0,0,false,'T','C');
+	$pdf->Cell(30,6,"$ ".number_format($_POST['cuentagas2'],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."  ",1,1,'R',false,0,0,false,'T','C');
 	$pdf->ln(8);
 	$v=$pdf->gety();
 	if($v>=180){ 

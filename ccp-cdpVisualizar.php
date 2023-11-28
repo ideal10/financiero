@@ -233,6 +233,7 @@
 					$_POST['solicita']=$row[6];
 					$_POST['objeto']=$row[7];
 					$_POST['numero']=$row[2];
+					$_POST['user']=$row[10];
 				}
 				$_POST['dtipoGasto'] = array();
 				$_POST['dsecPresupuestal'] = array();
@@ -250,7 +251,7 @@
 				$res = mysqli_query($linkbd,$sqlr);
 				$_POST['agregadet']='';
 				$cont=0;
-				while ($row = mysqli_fetch_assoc($res)){	
+				while ($row = mysqli_fetch_assoc($res)){
 					$_POST['dtipoGasto'][$cont] = $row['tipo_gasto'];
 					$sqlSeccionPresupuestal = "SELECT nombre FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = '".intVal($row['seccion_presupuestal'])."'";
 					$resSeccionPresupuestal = mysqli_query($linkbd,$sqlSeccionPresupuestal);
@@ -266,6 +267,17 @@
 					$rowCuenta = mysqli_fetch_row($resCuenta);
 					$_POST['dcuenta'][$cont] = $row['cuenta']. ' - ' .$rowCuenta[0];
 					$_POST['dbpim'][$cont] = $row['bpim'];
+
+					$sqlrNomProy = "SELECT nombre FROM ccpproyectospresupuesto WHERE codigo = '".$row['bpim']."' AND vigencia = '".$row['vigencia']."'";
+					$respNomProy = mysqli_query($linkbd, $sqlrNomProy);
+					$rowNomProy = mysqli_fetch_row($respNomProy);
+					$_POST['nombreProyecto'][$cont] = $rowNomProy[0];
+					
+					$sqlrIndPro = "SELECT producto FROM ccpetproductos WHERE codigo_indicador = '".$row['indicador_producto']."'";
+					$respIndPro = mysqli_query($linkbd, $sqlrIndPro);
+					$rowNomIndPro = mysqli_fetch_row($respIndPro);
+					$_POST['indpro'][$cont] = $rowNomIndPro[0];
+
 					$_POST['dprogramatico'][$cont] = $row['indicador_producto'];
 					$_POST['dproductoservicio'][$cont] = $row['productoservicio'];
 					$_POST['ddivipola'][$cont] = $row['divipola'];
@@ -298,6 +310,7 @@
 					<input type="hidden" value="s" name="siguiente"/>
 					<input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo"/>
 					<input name="numero" type="hidden" id="numero" value="<?php echo $_POST['numero'] ?>" readonly/>
+					<input name="user" type="hidden" id="user" value="<?php echo $_POST['user'] ?>" readonly/>
 					<td style="width:15%;"><img src="imagenes/back.png" title="Anterior" onClick="atrasc()" class="icobut">&nbsp;<input type="text" name="idcomp" value="<?php echo $_POST['idcomp']?>" onKeyUp="return tabular(event,this) " style="width:50%;" onBlur="validar2()"/>&nbsp;<img src="imagenes/next.png" title="Siguiente" onClick="adelante()" class="icobut"/></td>
 					<td style="width:9%;" class="saludo1">Vigencia:</td>
 					<td style="width:10%;"><input style="width:100%;" type="text" name="vigencia" value="<?php echo $_POST['vigencia'] ?>" readonly></td>
@@ -423,6 +436,8 @@
 							<input type='hidden' name='dmedioPago[]' value='".$_POST['dmedioPago'][$x]."'/>
 							<input type='hidden' name='dvigGasto[]' value='".$_POST['dvigGasto'][$x]."'/>
 							<input type='hidden' name='dbpim[]' value='".$_POST['dbpim'][$x]."'/>
+							<input type='hidden' name='nombreProyecto[]' value='".$_POST['nombreProyecto'][$x]."'/>
+							<input type='hidden' name='indpro[]' value='".$_POST['indpro'][$x]."'/>
 							<input type='hidden' name='dprogramatico[]' value='".$_POST['dprogramatico'][$x]."'/>
 							<input type='hidden' name='dcuenta[]' value='".$_POST['dcuenta'][$x]."'/>
 							<input type='hidden' name='dfuente[]' value='".$_POST['dfuente'][$x]."'/>
@@ -436,7 +451,7 @@
 								<td style='width:15%;'>".$_POST['dsecPresupuestal'][$x]."</td>
 								<td style='width:5%;'>".$_POST['dmedioPago'][$x]."</td>
 								<td style='width:5%;'>".$_POST['dvigGasto'][$x]."</td>
-								<td style='width:5%;'>".$_POST['dbpim'][$x]."</td>
+								<td style='width:5%;'>".$_POST['dbpim'][$x]." - ".$_POST['nombreProyecto'][$x]."</td>
 								<td style='width:5%;'>".$_POST['dprogramatico'][$x]."</td>
 								<td style='width:20%;'>".$_POST['dcuenta'][$x]."</td>
 								<td style='width:10%;'>".$_POST['dfuente'][$x]."</td>
