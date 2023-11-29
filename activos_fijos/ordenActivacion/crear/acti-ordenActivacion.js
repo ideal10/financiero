@@ -508,15 +508,12 @@ var app = new Vue({
                     
                     if ( i !== -1 ) {
                         this.activos.splice( i, 1 );
-                    }   
-
-                    var x = this.activosGuardar.indexOf( activo );
-
-                    if ( x !== -1 ) {
-                        this.activosGuardar.splice( x, 1 );
+                        this.activosGuardar.splice( i, 1 );
                     }   
                 } 
             })  
+
+            console.log(this.activos);
         },
 
         guardar: function() {
