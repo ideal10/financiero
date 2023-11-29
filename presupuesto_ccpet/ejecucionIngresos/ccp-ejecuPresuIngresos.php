@@ -406,7 +406,7 @@
                             array_push($datosBase, $prueba);
                         }
                         else {
-                            $datosBase[$result][12] = $reservas[$i][4];
+                            $datosBase[$result][13] = $reservas[$i][4];
                         }
                     }
 
