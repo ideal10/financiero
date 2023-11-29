@@ -332,7 +332,7 @@
                     //Reservas
                     $reservas = array();
 
-                    $queryReservas = "SELECT tsad.fuente, tsad.vigencia_gasto, tsad.clasificacion, SUM(tsad.valor), tsad.clasificador FROM tesoreservas AS tsa, tesoreservas_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_reserva AND tsa.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND tsad.rubro LIKE '".$_POST["cuentas"][$x][0]."' AND tsad.fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY tsad.fuente, tsad.vigencia_gasto";
+                    $queryReservas = "SELECT tsad.fuente, tsad.vigencia_gasto, tsad.clasificacion, SUM(tsad.valor), tsad.clasificador FROM tesoreservas AS tsa, tesoreservas_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_reserva AND tsa.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND tsad.rubro LIKE '".$_POST["cuentas"][$x][0]."' AND tsad.fuente LIKE '".$_POST["fuentes"][$xy]."%' AND tsad.clasificacion LIKE '$secPresu' AND tsad.clasificador LIKE '$medioPago' AND tsad.codigo_vigenciag LIKE '$vigGasto' GROUP BY tsad.fuente, tsad.vigencia_gasto";
                     $resReservas = mysqli_query($linkbd, $queryReservas);
                     while ($rowReservas = mysqli_fetch_row($resReservas)) {
                         
