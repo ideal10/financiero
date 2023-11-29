@@ -264,6 +264,11 @@
 								<td>							
 									<input type="file" id="foto" @change="obtenerImagen">
 								</td>
+
+								<td class="textonew01">.: Ficha tecnica:</td>
+								<td>							
+									<input type="file" id="ficha" @change="obtenerFicha">
+								</td>
 							</tr>
 						</table>
 					</div>
