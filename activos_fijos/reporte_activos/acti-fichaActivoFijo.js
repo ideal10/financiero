@@ -33,6 +33,7 @@ var app = new Vue({
         foto: '',
         img: '',
         imagen : [],
+        ficha: [],
         terceros: [],
         terceroscopia: [],
         showModalResponsables: false,
@@ -172,6 +173,45 @@ var app = new Vue({
                         title: 'Se ha actualizado la foto del activo',
                         showConfirmButton: false,
                         timer: 1500
+                        }).then((response) => {
+                            app.redireccionar();
+                        }
+                    );
+                }
+                else {
+                    Swal.fire(
+                        'Error!',
+                        'No se pudo actualizar la foto.',
+                        'error'
+                    );
+                }
+            }).catch((error) => {
+                this.error = true;
+                console.log(error)
+            }).finally(() => {
+                
+            });
+        },
+
+        obtenerFicha: async function(e) {
+
+            let file = e.target.files[0];
+            this.ficha = file;
+          
+            let formData = new FormData();
+
+            formData.append("placa", this.placa);
+            formData.append("imagen", this.ficha);
+            
+            await axios.post('activos_fijos/reporte_activos/acti-fichaActivoFijo.php?action=cargaFicha', formData)
+            .then((response) => {
+               
+                if(response.data.insertaBien == true) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Se ha actualizado la ficha con exito',
+                        showConfirmButton: false,
+                        timer: 2500
                         }).then((response) => {
                             app.redireccionar();
                         }
