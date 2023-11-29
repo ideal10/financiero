@@ -942,7 +942,7 @@
                             $fuente = $datosBase[$i][5];
                             $recaudoAcumulado = 0;
 
-                            $queryReservasAcu = "SELECT COALESCE(SUM(tsad.valor),0) FROM tesoreservas AS tsa, tesoreservas_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_reserva AND tsad.vigencia_gasto LIKE '$vigenciaGasto' AND tsa.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND tsad.rubro LIKE '".$_POST["cuentas"][$x][0]."' AND tsad.fuente LIKE '$fuente'";
+                            $queryReservasAcu = "SELECT COALESCE(SUM(tsad.valor),0) FROM tesoreservas AS tsa, tesoreservas_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_reserva AND tsad.vigencia_gasto LIKE '$vigenciaGasto' AND tsa.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND tsad.rubro LIKE '".$_POST["cuentas"][$x][0]."' AND tsad.fuente LIKE '$fuente' AND tsad.vigencia_gasto LIKE '$vigenciaGasto' AND tsad.clasificador LIKE '$medioDePago' AND tsad.clasificacion LIKE '$seccionPresupuestal'";
                             $rowReservasAcu = mysqli_fetch_row(mysqli_query($linkbd, $queryReservasAcu));
 
                             $recaudoAcumulado += $rowReservasAcu[0];
