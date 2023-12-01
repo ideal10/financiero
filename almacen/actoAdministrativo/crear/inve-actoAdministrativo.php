@@ -107,12 +107,65 @@
 
     if ($action == "guardar") {
 
-        $tipoMov = $consecutivo = $fecha = $motivo = $ciudad = $lugar = $tercero = $descripcion = $usuario = "";
+        $tipoMov = $consecutivo = $fecha = $motivo = $ciudad = $lugar = $tercero = $nomTercero = $descripcion = $usuario = "";
         $total = 0;
         $listadoArticulos = [];
 
-        $tipoMov = (isset($_POST['movimiento'])) ? $_POST['movimiento'] : 0;
-        $consecutivo = isset($_POST['consecutivo']);
+        $tipoMov = $_POST['movimiento'];
+        $consecutivo = $_POST['consecutivo'];
+        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
+        $fecha = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+        $motivo = $_POST['motivo'];
+        $ciudad = $_POST['ciudad'];
+        $lugar = $_POST['lugar'];
+        $tercero = $_POST['tercero'];
+        $nomTercero = $_POST['nomTercero'];
+        $descripcion = $_POST['descripcion'];
+        $total = $_POST['total'];
+        $listadoArticulos = $_POST['listaArticulos'];
+
+        $id = selconsecutivo('almactoajusteent', 'id');
+
+        $sqlActoCab = "INSERT INTO almactoajusteent (id, fecha, doctercero, nomtercero, valortotal, ciudad, lugarfisico, motivo, otrosdetalles, estado, tipo_mov, consecutivo, valorsaldo) VALUES ($id, '$fecha', '$tercero', '$nomTercero', $total, '$ciudad', '$lugar', '$motivo', '$descripcion', 'A', '$tipoMov', '$consecutivo', $total)";
+        mysqli_query($linkbd, $sqlActoCab);
+
+        foreach ($listadoArticulos as $key => $articulos) {
+            
+            $bodega = $cc = $codArticulo = $nomArticulo = $unidadMedida = $estadoArticulo = $cantidad = $valorUnidad = $valorTotal = "";
+
+            $bodega = $articulos[0];
+            $cc = $articulos[1];
+            $codArticulo = $articulos[2];
+            $nomArticulo = $articulos[3];
+            $unidadMedida = $articulos[4];
+            if ($articulos[5] == 'Nuevo') {
+                $estadoArticulo = "N";
+            } else {
+                $estadoArticulo = "U";
+            }
+            $cantidad = $articulos[6];
+            $valorUnidad = $articulos[7];
+            $valorTotal = $articulos[8];
+
+            $idDet = selconsecutivo('almactoajusteentarticu', 'id');
+
+            $sqlActoArticulos = "INSERT INTO almactoajusteentarticu (id, idacto, codigo, descripcion, unumedida, cantidad, valor, estadou, estado, saldo, tipo_mov, bodega, cc) VALUES ($idDet, '$consecutivo', '$codArticulo', '$nomArticulo', '$unidadMedida', $cantidad, $valorTotal, '$estadoArticulo', $cantidad, '$tipoMov', '$bodega', '$cc')";
+            mysqli_query($linkbd, $sqlActoArticulos);
+        }
+
+        $sqlr="SELECT documento, funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
+        $res=mysqli_query($linkbd,$sqlr);
+        $rowCargo=mysqli_fetch_row($res);
+
+        $documento = $rowCargo[0];
+        $funcionario = $rowCargo[1];
+        $cargo = $rowCargo[2];
+        $idFirma = selconsecutivo('almactoajusteentpartici', 'id');
+
+        $sqlFirma = "INSERT INTO almactoajusteentpartici (id, idacto, documento, nombre, cargo, estado, tipo_mov) VALUES ($idFirma, '$consecutivo', '$documento', '$funcionario', '$cargo', 'S', '$tipoMov')";
+        mysqli_query($linkbd, $sqlFirma);
+
+        $out['resultado'] = true;
     }
 
     header("Content-type: application/json");

@@ -35,7 +35,7 @@ var app = new Vue({
         nomTercero: '',
         showModalResponsables: false,
         searchCedula: '',
-
+        estadoArticulo: '',
     },
 
     mounted: function(){
@@ -224,6 +224,7 @@ var app = new Vue({
                             temporal.push(this.codArticulo);
                             temporal.push(this.nomArticulo);
                             temporal.push(this.unidadMedida);
+                            temporal.push(this.estadoArticulo);
                             temporal.push(this.cantidad);
                             temporal.push(this.valorUnidad);
                             temporal.push(this.valorTotal);
@@ -296,31 +297,54 @@ var app = new Vue({
 
                 if (this.listaArticulos.length >= 1) {
 
-                    var formData = new FormData();
+                    Swal.fire({
+                        icon: 'question',
+                        title: 'Esta seguro que quiere guardar?',
+                        showDenyButton: true,
+                        confirmButtonText: 'Guardar!',
+                        denyButtonText: 'Cancelar',
+                        }).then((result) => {
+                        if (result.isConfirmed) {
 
-                    formData.append("movimiento", this.movimiento);
-                    formData.append("consecutivo", this.consecutivo);
-                    formData.append("fecha", fecha);
-                    formData.append("motivo", this.motivo);
-                    formData.append("ciudad", this.ciudad);
-                    formData.append("lugar", this.lugar);
-                    formData.append("tercero", this.tercero);
-                    formData.append("descripcion", this.descripcion);
-                    formData.append("total", this.totalValores);
+                            var formData = new FormData();
 
-                    for(let i=0; i <= this.listaArticulos.length-1; i++) {
+                            formData.append("movimiento", this.movimiento);
+                            formData.append("consecutivo", this.consecutivo);
+                            formData.append("fecha", fecha);
+                            formData.append("motivo", this.motivo);
+                            formData.append("ciudad", this.ciudad);
+                            formData.append("lugar", this.lugar);
+                            formData.append("tercero", this.tercero);
+                            formData.append("nomTercero", this.nomTercero);
+                            formData.append("descripcion", this.descripcion);
+                            formData.append("total", this.totalValores);
 
-                        const val = Object.values(this.listaArticulos[i]).length-1;
+                            for(let i=0; i <= this.listaArticulos.length-1; i++) {
 
-                        for(let x = 0; x <= val; x++) {
-                            formData.append("listaArticulos["+i+"][]", Object.values(this.listaArticulos[i])[x]);
+                                const val = Object.values(this.listaArticulos[i]).length-1;
+
+                                for(let x = 0; x <= val; x++) {
+                                    formData.append("listaArticulos["+i+"][]", Object.values(this.listaArticulos[i])[x]);
+                                }
+                            }
+
+                            axios.post(URL+'?action=guardar', formData).then((response) => {
+
+                                if (response.data.resultado == true) {
+
+                                    Swal.fire({
+                                        position: 'top-end',
+                                        icon: 'success',
+                                        title: 'Guardado con exito',
+                                        showConfirmButton: false,
+                                        timer: 1500
+                                    }).then((response) => {
+                                        this.redireccionar();
+                                    });
+                                }
+                            });
                         }
-                    }
-
-                    await axios.post(URL+'?action=guardar', formData).then((response) => {
-
-                        console.log(response.data);
-                    });
+                    })
                 }
                 else {
                     Swal.fire({
@@ -341,7 +365,7 @@ var app = new Vue({
 
         redireccionar: function () {
 
-            location.href = "inve-salidaActivosFijos";
+            location.href = "inve-actoAdministrativo";
         },
     },
 });

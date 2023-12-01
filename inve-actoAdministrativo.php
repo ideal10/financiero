@@ -182,8 +182,13 @@
                                 <td style="width: 11%;">
                                     <input type="text" v-model="codArticulo" @dblclick="despliegaModalArticulos" class="colordobleclik" readonly>
                                 </td>
-                                <td colspan="6">
+                                <td colspan="4">
                                     <input type="text" v-model="nomArticulo" style="width: 98%;" readonly>
+                                </td>
+
+                                <td class="textonew01" style="width:3.5cm;">.: Unidad de medida:</td>
+                                <td style="width: 11%;">
+                                    <input type="text" v-model="unidadMedida" style="text-align: center;" readonly>
                                 </td>
                             </tr>
 
@@ -208,9 +213,13 @@
                                     </select>
                                 </td>
 
-                                <td class="textonew01" style="width:3.5cm;">.: Unidad de medida:</td>
+                                <td class="textonew01" style="width:3.5cm;">.: Estado:</td>
                                 <td style="width: 11%;">
-                                    <input type="text" v-model="unidadMedida" style="text-align: center;" readonly>
+                                    <select v-model="estadoArticulo" style="width: 90%; font-size: 10px; margin-top:4px">
+                                        <option value="">Seleccionar estado</option>
+                                        <option value="Nuevo">Nuevo</option>
+                                        <option value="Usado">Usado</option>
+                                    </select>
                                 </td>
                             </tr>
 
@@ -248,6 +257,7 @@
                                         <th width="10%" class="titulosnew00">Articulo</th>
                                         <th width="25%" class="titulosnew00">Nombre articulo</th>
                                         <th width="10%" class="titulosnew00">Unidad medida</th>
+                                        <th width="5%" class="titulosnew00">Estado</th>
                                         <th width="10%"class="titulosnew00">Cantidad</th>
                                         <th width="10%" class="titulosnew00">Valor unitario</th>
                                         <th width="10%" class="titulosnew00">Valor total</th>
@@ -262,13 +272,14 @@
                                         <td style="text-align:center; width:10%;">{{ articulo[2] }}</td>
                                         <td style="text-align:center; width:25%;">{{ articulo[3] }}</td>
                                         <td style="text-align:center; width:10%;">{{ articulo[4] }}</td>
-                                        <td style="text-align:center; width:10%;">{{ articulo[5] }}</td>
-                                        <td style="text-align:center; width:10%;">{{ formatonumero(articulo[6]) }}</td>
+                                        <td style="text-align:center; width:5%;">{{ articulo[5] }}</td>
+                                        <td style="text-align:center; width:10%;">{{ articulo[6] }}</td>
                                         <td style="text-align:center; width:10%;">{{ formatonumero(articulo[7]) }}</td>
+                                        <td style="text-align:center; width:10%;">{{ formatonumero(articulo[8]) }}</td>
                                         <td style="text-align:center; width:6%;"><img src="imagenes/eliminar.png" width="40px" height="40px" @click="eliminarArticuloAgregado(articulo)"></td>
                                     </tr>
                                     <tr>
-                                        <td class="titulosnew00" style="text-align:right;" colspan="7">Total: </td>
+                                        <td class="titulosnew00" style="text-align:right;" colspan="8">Total: </td>
                                         <td style="text-align:center;">{{ formatonumero(totalValores) }}</td>
                                     </tr>
                                 </tbody>
