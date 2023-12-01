@@ -232,7 +232,7 @@
 	$pdf->MultiCell(169,4,$_POST['meta'].' '.$_POST['nmeta'],0,'L',false,1,'','',true,0,false,true,0,'T',false);
 	$pdf->ln(2); */
 
-	$pdf->SetFillColor(107, 185, 2);
+	$pdf->SetFillColor(200, 200, 200);
 	$pdf->SetFont('helvetica','B',6);
 	$posy=$pdf->GetY();
 	$pdf->SetY($posy+1);
@@ -242,10 +242,10 @@
 	$pdf->Cell(20,5,'Medio pago',1,0,'C',true,0,0,false,'C','C');
 	$pdf->Cell(25,5,'Vig gasto',1,0,'C',true,0,0,false,'C','C');
 	$pdf->Cell(40,5,'Proyecto',1,0,'C',true,0,0,false,'C','C');
-	$pdf->Cell(30,5,'Programatico',1,0,'C',true,0,0,false,'C','C');
+	$pdf->Cell(25,5,'Programatico',1,0,'C',true,0,0,false,'C','C');
 	$pdf->Cell(30,5,'CCPET',1,0,'C',true,0,0,false,'C','C');
 	$pdf->Cell(30,5,'Fuente',1,0,'C',true,0,0,false,'C','C');
-	$pdf->Cell(20,5,'CPC',1,0,'C',true,0,0,false,'C','C');
+	$pdf->Cell(25,5,'CPC',1,0,'C',true,0,0,false,'C','C');
 	$pdf->Cell(30,5,'Valor',1,1,'C',true,0,0,false,'C','C');
 	$con=0;
 	while ($con<count($_POST['dcuenta']))
@@ -286,7 +286,7 @@
 		$v=$pdf->gety();
 		if($v>=155){ 
 			$pdf->AddPage();
-			$pdf->SetFillColor(107, 185, 2);
+			$pdf->SetFillColor(200, 200, 200);
 			$pdf->SetFont('helvetica','B',6);
 			$posy=$pdf->GetY();
 			$pdf->SetY($posy+1);
@@ -296,10 +296,10 @@
 			$pdf->Cell(20,5,'Medio pago',1,0,'C',true,0,0,false,'C','C');
 			$pdf->Cell(25,5,'Vig gasto',1,0,'C',true,0,0,false,'C','C');
 			$pdf->Cell(40,5,'Proyecto',1,0,'C',true,0,0,false,'C','C');
-			$pdf->Cell(30,5,'Programatico',1,0,'C',true,0,0,false,'C','C');
+			$pdf->Cell(25,5,'Programatico',1,0,'C',true,0,0,false,'C','C');
 			$pdf->Cell(30,5,'CCPET',1,0,'C',true,0,0,false,'C','C');
 			$pdf->Cell(30,5,'Fuente',1,0,'C',true,0,0,false,'C','C');
-			$pdf->Cell(20,5,'CPC',1,0,'C',true,0,0,false,'C','C');
+			$pdf->Cell(25,5,'CPC',1,0,'C',true,0,0,false,'C','C');
 			$pdf->Cell(30,5,'Valor',1,1,'C',true,0,0,false,'C','C');
 		}
 
@@ -322,11 +322,11 @@
 		$pdf->MultiCell(25,$altura,$_POST['dvigGasto'][$con],1,'C',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->SetFont('times','',8);
 		$pdf->MultiCell(40,$altura,$_POST['dbpim'][$con].' - '.strtolower($_POST['nombreProyecto'][$con]),1,'C',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->MultiCell(30,$altura,$_POST['dprogramatico'][$con].' - '.$_POST['indpro'][$con],1,'C',true,0,'','',true,0,false,true,$altura,'M',false);
+		$pdf->MultiCell(25,$altura,$_POST['dprogramatico'][$con].' - '.$_POST['indpro'][$con],1,'C',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->SetFont('times','',9);
 		$pdf->MultiCell(30,$altura,$_POST['dcuenta'][$con],1,'C',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->MultiCell(30,$altura,$_POST['dfuente'][$con],1,'C',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->MultiCell(20,$altura,$_POST['dproductoservicio'][$con],1,'C',true,0,'','',true,0,false,true,$altura,'M',false);
+		$pdf->MultiCell(25,$altura,$_POST['dproductoservicio'][$con]. ' - '. $_POST['nomCpc'][$con],1,'C',true,0,'','',true,0,false,true,$altura,'M',false);
         //$pdf->MultiCell(50,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dServProduct][$con].' - '.$_POST[dnServProduct][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->Cell(30,$altura,"$ ".number_format($_POST['dvalor'][$con],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,1,'C',true,0,0,false,'T','C');
 		$con++;

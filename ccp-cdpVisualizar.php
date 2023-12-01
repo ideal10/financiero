@@ -278,6 +278,36 @@
 					$rowNomIndPro = mysqli_fetch_row($respIndPro);
 					$_POST['indpro'][$cont] = $rowNomIndPro[0];
 
+					$nomCpc = '';
+
+					$primerDigitoCpc = substr($row['productoservicio'], 0, 1);
+					if($primerDigitoCpc < 5){
+						$sqlrBienesT = "SELECT titulo FROM ccpetbienestransportables WHERE grupo = '$row[productoservicio]'"; 
+						$respBienesT = mysqli_query($linkbd,  $sqlrBienesT);
+						$rowBienesT = mysqli_fetch_row($respBienesT);
+						$nomCpc = $rowBienesT[0];
+					}else{
+						$sqlrServicio = "SELECT titulo FROM ccpetservicios WHERE grupo = '$row[productoservicio]'"; 
+						$respServicio = mysqli_query($linkbd,  $sqlrServicio);
+						$rowServicio = mysqli_fetch_row($respServicio);
+						$nomCpc = $rowServicio[0];
+					}
+
+
+					/* if ($_POST['dproductoservicio'][0] < 4){
+						
+						$sqlcp = "SELECT * FROM `ccpetbienestransportables`";
+						$rescp = mysqli_query($linkbd,$sqlcp);
+						$rowcp = mysqli_fetch_row($rescp);
+						$_POST['dproductoservicio'][$cont] = $rowcp;
+						echo $rowcp;
+					}
+					else {
+						$sqlcp = "SELECT * FROM 'ccpetservicios'";
+					} */
+
+					$_POST['nomCpc'][$cont] = $nomCpc;
+
 					$_POST['dprogramatico'][$cont] = $row['indicador_producto'];
 					$_POST['dproductoservicio'][$cont] = $row['productoservicio'];
 					$_POST['ddivipola'][$cont] = $row['divipola'];
@@ -442,6 +472,7 @@
 							<input type='hidden' name='dcuenta[]' value='".$_POST['dcuenta'][$x]."'/>
 							<input type='hidden' name='dfuente[]' value='".$_POST['dfuente'][$x]."'/>
 							<input type='hidden' name='dproductoservicio[]' value='".$_POST['dproductoservicio'][$x]."'/>
+							<input type='hidden' name='nomCpc[]' value='".$_POST['nomCpc'][$x]."'/>
 							<input type='hidden' name='ddivipola[]' value='".$_POST['ddivipola'][$x]."'/>
 							<input type='hidden' name='dchip[]' value='".$_POST['dchip'][$x]."'/>
 							<input type='hidden' name='dvalor[]' value='".$_POST['dvalor'][$x]."'/>
@@ -452,10 +483,10 @@
 								<td style='width:5%;'>".$_POST['dmedioPago'][$x]."</td>
 								<td style='width:5%;'>".$_POST['dvigGasto'][$x]."</td>
 								<td style='width:5%;'>".$_POST['dbpim'][$x]." - ".$_POST['nombreProyecto'][$x]."</td>
-								<td style='width:5%;'>".$_POST['dprogramatico'][$x]."</td>
+								<td style='width:5%;'>".$_POST['dprogramatico'][$x].' - ' .$_POST['indpro'][$x]."</td>
 								<td style='width:20%;'>".$_POST['dcuenta'][$x]."</td>
 								<td style='width:10%;'>".$_POST['dfuente'][$x]."</td>
-								<td style='width:20%;'>".$_POST['dproductoservicio'][$x]."</td>
+								<td style='width:20%;'>".$_POST['dproductoservicio'][$x]." - ".$_POST['nomCpc'][$x]."</td>
 								<td style='width:20%;'>".$_POST['ddivipola'][$x]."</td>
 								<td style='width:20%;'>".$_POST['dchip'][$x]."</td>
 								<td style='width:10%;text-align:right;'>".number_format($_POST['dvalor'][$x],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>

@@ -197,6 +197,7 @@
 					$_POST['valorrp'] = $row[6];
 					$_POST['saldo'] = $row[7];
 					$_POST['tercero'] = $row[5];
+					$_POST['user'] = $row[12];
 					$_POST['ntercero'] = buscatercero($row[5]);
 					$_POST['supervisor'] = $row[13];
 					$_POST['nsupervisor'] = buscatercero($row[13]);
@@ -255,6 +256,30 @@
 					$rowSeccionPresupuestal = mysqli_fetch_row($resSeccionPresupuestal);
 					$_POST['dsecPresupuestal'][$cont] = $row['seccion_presupuestal']. ' - ' .$rowSeccionPresupuestal[0];
 					$_POST['dmedioPago'][$cont] = $row['medio_pago'];
+					$nomCpc = '';
+					$primerDigitoCpc = substr($row['productoservicio'], 0, 1);
+					if($primerDigitoCpc < 5){
+						$sqlrBienesT = "SELECT titulo FROM ccpetbienestransportables WHERE grupo = '$row[productoservicio]'"; 
+						$respBienesT = mysqli_query($linkbd,  $sqlrBienesT);
+						$rowBienesT = mysqli_fetch_row($respBienesT);
+						$nomCpc = $rowBienesT[0];
+					}else{
+						$sqlrServicio = "SELECT titulo FROM ccpetservicios WHERE grupo = '$row[productoservicio]'"; 
+						$respServicio = mysqli_query($linkbd,  $sqlrServicio);
+						$rowServicio = mysqli_fetch_row($respServicio);
+						$nomCpc = $rowServicio[0];
+					}
+
+					$sqlrIndPro = "SELECT producto FROM ccpetproductos WHERE codigo_indicador = '".$row['indicador_producto']."'";
+					$respIndPro = mysqli_query($linkbd, $sqlrIndPro);
+					$rowNomIndPro = mysqli_fetch_row($respIndPro);
+					$_POST['indpro'][$cont] = $rowNomIndPro[0];
+
+					$sqlrNomProy = "SELECT nombre FROM ccpproyectospresupuesto WHERE codigo = '".$row['bpim']."' AND vigencia = '".$row['vigencia']."'";
+					$respNomProy = mysqli_query($linkbd, $sqlrNomProy);
+					$rowNomProy = mysqli_fetch_row($respNomProy);
+					$_POST['nombreProyecto'][$cont] = $rowNomProy[0];
+
 					$sqlVigencia = "SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = '".$row['codigo_vigenciag']."'";
 					$resVigencia = mysqli_query($linkbd,$sqlVigencia);
 					$rowVigencia = mysqli_fetch_row($resVigencia);
@@ -268,11 +293,15 @@
 					$_POST['dproductoservicio'][$cont] = $row['productoservicio'];
 					$_POST['ddivipola'][$cont] = $row['divipola'];
 					$_POST['dchip'][$cont] = $row['chip'];
+					$_POST['nomCpc'][$cont] = $nomCpc;
 					$sqlFuente = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '".$row['fuente']."'";
 					$resFuente = mysqli_query($linkbd,$sqlFuente);
 					$rowFuente = mysqli_fetch_row($resFuente);
 					$_POST['dfuente'][$cont] = $row['fuente']. ' - ' .$rowFuente[0];
 					$_POST['dvalor'][$cont] = $row['valor'];
+
+					
+
 					$cont++;
 				}
 			}
@@ -284,6 +313,7 @@
 			<input type="hidden" value="a" name="atras" >
 			<input type="hidden" value="s" name="siguiente"/>
 			<input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo"/>
+			<input name="user" type="hidden" id="user" value="<?php echo $_POST['user'] ?>" readonly/>
 			<input type="hidden" name="numero" id="numero" value="<?php echo $_POST['numero'] ?>"/>
 			<input type="hidden" value="1" name="oculto">
 			<table class="inicio ancho">
@@ -416,10 +446,13 @@
 							<input type='hidden' name='dprogramatico[]' value='".$_POST['dprogramatico'][$x]."'/>
 							<input type='hidden' name='dcuenta[]' value='".$_POST['dcuenta'][$x]."'/>
 							<input type='hidden' name='dfuente[]' value='".$_POST['dfuente'][$x]."'/>
+							<input type='hidden' name='nombreProyecto[]' value='".$_POST['nombreProyecto'][$x]."'/>
 							<input type='hidden' name='dproductoservicio[]' value='".$_POST['dproductoservicio'][$x]."'/>
 							<input type='hidden' name='ddivipola[]' value='".$_POST['ddivipola'][$x]."'/>
 							<input type='hidden' name='dchip[]' value='".$_POST['dchip'][$x]."'/>
+							<input type='hidden' name='nomCpc[]' value='".$_POST['nomCpc'][$x]."'/>
 							<input type='hidden' name='dvalor[]' value='".$_POST['dvalor'][$x]."'/>
+							<input type='hidden' name='indpro[]' value='".$_POST['indpro'][$x]."'/>
 							<tr style='text-align:center;' class=$iter1>
 								<td style='width:10%;>1</td>
 								<td style='width:10%;> ".$_POST['dtipoGasto'][$x]."</td>
@@ -430,7 +463,7 @@
 								<td style='width:5%;'>".$_POST['dprogramatico'][$x]."</td>
 								<td style='width:20%;'>".$_POST['dcuenta'][$x]."</td>
 								<td style='width:10%;'>".$_POST['dfuente'][$x]."</td>
-								<td style='width:20%;'>".$_POST['dproductoservicio'][$x]."</td>
+								<td style='width:20%;'>".$_POST['dproductoservicio'][$x]. ' - '.$_POST['nomCpc'][$x]."</td>
 								<td style='width:20%;'>".$_POST['ddivipola'][$x]."</td>
 								<td style='width:20%;'>".$_POST['dchip'][$x]."</td>
 								<td style='width:10%;text-align:right;'>".number_format($_POST['dvalor'][$x],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
