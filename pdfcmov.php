@@ -1,12 +1,12 @@
 <?php
-	require "fpdf.php";
-	require "comun.inc";
+	require('comun.inc');
+	require('fpdf.php');
 	require "funciones.inc";
 	session_start();
-	$linkbd = conectar_v7();
-	$linkbd -> set_charset("utf8");	
+	require_once("tcpdf/tcpdf_include.php");
+	//require_once('barras/tcpdf_include.php');
 	date_default_timezone_set("America/Bogota");
-	class PDF extends FPDF {//Cabecera de página
+	class MYPDF extends TCPDF {
 		function Header(){
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");	
@@ -23,18 +23,18 @@
 			}
 			//Parte Izquierda
 			$this->Image('imagenes/eng.jpg',12,12,46,27);
-			$this->SetFont('Arial','B',10);
+			$this->SetFont('Times','B',10);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 199, 31, 2.5,'' );
 			$this->Cell(0.1);
 			$this->Cell(50,31,'','R',0,'L'); 
 			
-			$this->SetFont('Arial','B',14);
+			$this->SetFont('Times','B',14);
 			$this->SetY(13);
 			$this->Cell(50.1);
 			$this->Cell(149,10,$rs,0,0,'C');
 
-			$this->SetFont('Arial','B',12);
+			$this->SetFont('Times','B',12);
 			$this->SetY(20);
 			$this->Cell(50.1);
 			$this->Cell(149,5,$nit,0,0,'C');
@@ -48,7 +48,7 @@
 			$res = mysqli_query($linkbd, $sql);
 			$fila = mysqli_fetch_row($res);
 
-			$this->SetFont('Arial','B',10);
+			$this->SetFont('Times','B',10);
 			
 			$this->SetY(27);
 			$this->Cell(50.2);
@@ -67,7 +67,7 @@
 			$this->Cell(162);
 			$this->Cell(35,5,'FECHA: '.date('d-m-Y',strtotime($_POST['fecha'])),0,0,'L');
 
-			$this->SetFont('Arial','B',10);
+			$this->SetFont('Times','B',10);
 			$this->SetY(43);
 			$this->Cell(1);
 			$this->multiCell(198,4,'CONCEPTO: '.$_POST['concepto'],0,'L');
@@ -75,7 +75,7 @@
 			//****************************************************************************
 			$this->line(10.1,51,209,51);
 			$this->RoundedRect(10,52, 199, 5, 1.2,'' );
-			$this->SetFont('Arial','B',10);
+			$this->SetFont('Times','B',10);
 			$this->SetY(52);
 			$this->Cell(0.1);
 			$this->Cell(19,5,'CODIGO',0,1,'C'); 
@@ -105,13 +105,23 @@
 		//Pie de página
 		function Footer(){
 			$this->SetY(-15);
-			$this->SetFont('Arial','I',10);
-			$this->Cell(0,10,'Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb}
+			$this->SetFont('Times','I',10);
+			$this->Cell(0, 10, 'Impreso por: Software SPID - Ideal 10 SAS. Pagina '.$this->getAliasNumPage().' de '.$this->getAliasNbPages(), 0, false, 'R', 0, '', 0, false, 'T', 'M');
 		}
 	}
 
-	$pdf = new PDF('P','mm','Letter'); 
-	$pdf->AliasNbPages();
+	$pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);// create new PDF document // Orientacion del pdf
+	$pdf->SetDocInfoUnicode (true); 
+	// set document information
+	$pdf->SetCreator(PDF_CREATOR);
+	$pdf->SetAuthor('Ideal10sas');
+	$pdf->SetTitle('Certificados');
+	$pdf->SetSubject('Certificado de Disponibilidad');
+	$pdf->SetKeywords('TCPDF, PDF, example, test, guide');
+	$pdf->SetMargins(10, 60, 10);// set margins // Posicion de los valores de cada columna
+	$pdf->SetHeaderMargin(90);// set margins
+	$pdf->SetFooterMargin(20);// set margins
+	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	$pdf->AddPage();
 	$pdf->SetFont('Times','',10);
 	$pdf->SetAutoPageBreak(true,20);
@@ -149,7 +159,7 @@
 	$pdf->line(10.1,$niy,209,$niy);
 
 	$pdf->ln(-8);
-	$pdf->SetFont('Arial','B',10);
+	$pdf->SetFont('Times','B',10);
 	
 	$pdf->ln(10);
 
