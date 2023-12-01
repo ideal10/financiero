@@ -1,12 +1,12 @@
 <?php
-	require('fpdf.php');
 	require('comun.inc');
+	require('fpdf.php');
+	require "funciones.inc";
 	session_start();
+	require_once("tcpdf/tcpdf_include.php");
+	//require_once('barras/tcpdf_include.php');
 	date_default_timezone_set("America/Bogota");
-	//*****las variables con los contenidos***********
-	//**********pdf*******
-	//$pdf=new FPDF('P','mm','Letter'); 
-	class PDF extends FPDF
+	class MYPDF extends TCPDF 
 	{
 
 		//Cabecera de página
@@ -24,7 +24,7 @@
 			}
 	  		//Parte Izquierda
 			$this->Image('imagenes/eng.jpg',23,10,25,25);
-			$this->SetFont('dejavusans','B',10);
+			$this->SetFont('Helvetica','B',10);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 260, 31, 2.5,'' );
 			$this->Cell(0.1);
@@ -32,21 +32,21 @@
 			$this->SetY(31);
 			$this->Cell(0.1);
 			$this->Cell(50,5,'',0,0,'C'); 
-			$this->SetFont('dejavusans','B',8);
+			$this->SetFont('Helvetica','B',8);
 			$this->SetY(35);
 			$this->Cell(0.1);
 			$this->Cell(50,5,''.$nit,0,0,'C'); //Cuadro Izquierda
 	
 			//*****************************************************************************************************************************
-			$this->SetFont('dejavusans','B',14);
+			$this->SetFont('Helvetica','B',14);
 			$this->SetY(12);
 			$this->Cell(54.1);
 			$this->Cell(200,10,$rs,0,1,'C'); 
-			$this->SetFont('dejavusans','B',12);
+			$this->SetFont('Helvetica','B',12);
 			$this->SetY(22);
 			$this->Cell(54.1);
 			$this->Cell(200,8,'AUXILIAR CUENTA CONTABLE',0,1,'C'); 
-			$this->SetFont('dejavusans','B',10);
+			$this->SetFont('Helvetica','B',10);
 			$this->SetY(30);
 			$this->Cell(54);
 			$this->Cell(200,5,'Cuenta: '.$_POST['cuenta'].' '.$_POST['ncuenta'],0,0,'C');
@@ -57,7 +57,7 @@
 			//********************************************************************************************************************************
 			$this->line(10.1,42,269,42);
 			$this->RoundedRect(10,43, 260, 9, 1.2,'' );	
-			$this->SetFont('dejavusans','B',9);
+			$this->SetFont('Helvetica','B',9);
 			$this->SetY(43);
 			$this->Cell(0.1);
 			$this->Cell(15,5,'Fecha ',0,0,'C'); 
@@ -94,20 +94,35 @@
 		{
 
 			$this->SetY(-15);
-			$this->SetFont('dejavusans','I',10);
-			$this->Cell(0,10,'Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb} 
+			$this->SetFont('Helvetica','I',10);
+			$this->Cell(0, 10, 'Impreso por: Software SPID - Ideal 10 SAS. Pagina '.$this->getAliasNumPage().' de '.$this->getAliasNbPages(), 0, false, 'R', 0, '', 0, false, 'T', 'M');
 		}
 	}
 
-	//Creación del objeto de la clase heredada
-	//$pdf=new PDF('P','mm',array(210,140));
-	$pdf=new PDF('L','mm','Letter'); 
-	$pdf->AliasNbPages();
+	$pdf = new MYPDF('L','mm','Letter', true, 'iso-8859-1', false);// create new PDF document // Orientacion del pdf
+	$pdf->SetDocInfoUnicode (true); 
+	// set document information
+	$pdf->SetCreator(PDF_CREATOR);
+	$pdf->SetAuthor('Ideal10sas');
+	$pdf->SetTitle('Certificados');
+	$pdf->SetSubject('Certificado de Disponibilidad');
+	$pdf->SetKeywords('TCPDF, PDF, example, test, guide');
+	$pdf->SetMargins(10, 60, 10);// set margins // Posicion de los valores de cada columna
+	$pdf->SetHeaderMargin(90);// set margins
+	$pdf->SetFooterMargin(20);// set margins
+	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
+	// set some language-dependent strings (optional)
+	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	{
+		require_once(dirname(__FILE__).'/lang/spa.php');
+		$pdf->setLanguageArray($l);
+	}
+	
 	$pdf->AddPage();
 
 	$pdf->SetFont('Times','',8);
 
-	$pdf->SetAutoPageBreak(true,20);
+	$pdf->SetAutoPageBreak(true,10);
 
 	$pdf->SetY(54);   
 	$con=0;
