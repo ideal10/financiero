@@ -24,7 +24,7 @@
 			}
 	  		//Parte Izquierda
 			$this->Image('imagenes/eng.jpg',23,10,25,25);
-			$this->SetFont('Arial','B',10);
+			$this->SetFont('dejavusans','B',10);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 260, 31, 2.5,'' );
 			$this->Cell(0.1);
@@ -32,21 +32,21 @@
 			$this->SetY(31);
 			$this->Cell(0.1);
 			$this->Cell(50,5,'',0,0,'C'); 
-			$this->SetFont('Arial','B',8);
+			$this->SetFont('dejavusans','B',8);
 			$this->SetY(35);
 			$this->Cell(0.1);
 			$this->Cell(50,5,''.$nit,0,0,'C'); //Cuadro Izquierda
 	
 			//*****************************************************************************************************************************
-			$this->SetFont('Arial','B',14);
+			$this->SetFont('dejavusans','B',14);
 			$this->SetY(12);
 			$this->Cell(54.1);
 			$this->Cell(200,10,$rs,0,1,'C'); 
-			$this->SetFont('Arial','B',12);
+			$this->SetFont('dejavusans','B',12);
 			$this->SetY(22);
 			$this->Cell(54.1);
 			$this->Cell(200,8,'AUXILIAR CUENTA CONTABLE',0,1,'C'); 
-			$this->SetFont('Arial','B',10);
+			$this->SetFont('dejavusans','B',10);
 			$this->SetY(30);
 			$this->Cell(54);
 			$this->Cell(200,5,'Cuenta: '.$_POST['cuenta'].' '.$_POST['ncuenta'],0,0,'C');
@@ -57,7 +57,7 @@
 			//********************************************************************************************************************************
 			$this->line(10.1,42,269,42);
 			$this->RoundedRect(10,43, 260, 9, 1.2,'' );	
-			$this->SetFont('Arial','B',9);
+			$this->SetFont('dejavusans','B',9);
 			$this->SetY(43);
 			$this->Cell(0.1);
 			$this->Cell(15,5,'Fecha ',0,0,'C'); 
@@ -94,7 +94,7 @@
 		{
 
 			$this->SetY(-15);
-			$this->SetFont('Arial','I',10);
+			$this->SetFont('dejavusans','I',10);
 			$this->Cell(0,10,'Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb} 
 		}
 	}
