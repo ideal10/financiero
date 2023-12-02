@@ -100,7 +100,7 @@
         $resCab = mysqli_query($linkbd, $sqlCab);
         $rowCab = mysqli_fetch_row($resCab);
 
-        $consecutivo = $rowCab[0];
+        $consecutivo = $rowCab[0] + 1;
 
         $out['conse'] = $consecutivo;
     }
@@ -149,7 +149,7 @@
 
             $idDet = selconsecutivo('almactoajusteentarticu', 'id');
 
-            $sqlActoArticulos = "INSERT INTO almactoajusteentarticu (id, idacto, codigo, descripcion, unumedida, cantidad, valor, estadou, estado, saldo, tipo_mov, bodega, cc) VALUES ($idDet, '$consecutivo', '$codArticulo', '$nomArticulo', '$unidadMedida', $cantidad, $valorTotal, '$estadoArticulo', $cantidad, '$tipoMov', '$bodega', '$cc')";
+            $sqlActoArticulos = "INSERT INTO almactoajusteentarticu (id, idacto, codigo, descripcion, unumedida, cantidad, valor, estadou, estado, saldo, tipo_mov, bodega, cc) VALUES ($idDet, '$consecutivo', '$codArticulo', '$nomArticulo', '$unidadMedida', $cantidad, $valorUnidad, '$estadoArticulo', $cantidad, '$tipoMov', '$bodega', '$cc')";
             mysqli_query($linkbd, $sqlActoArticulos);
         }
 
