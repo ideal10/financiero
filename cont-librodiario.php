@@ -151,7 +151,7 @@ function excell()
 					while ($rowAnio =mysqli_fetch_row($respAnio)) 
 					{
 						$i=$rowAnio[0];
-						echo "<option value=$rowAnio[0]";
+						echo "<option value=$rowAnio[0] ";
 						if($i==$_POST['anio'])
 						{
 							echo "SELECTED";
@@ -175,13 +175,16 @@ function excell()
 				echo "<option value=$row[0] ";
 				if($i==$_POST['orden'])
 			 	{
-				 echo "SELECTED";				
+				 echo "SELECTED";
+				 $_POST['ordenadoPor'] = $row[1];			
 				 //$_POST[periodonom1]=$row[2];
 				 }
 				echo " >$row[0] - ".$row[1]."</option>";	  
 			     }   
 				 ?>
-		  </select></td>
+		  </select>
+		  <input type="hidden" name="ordenadoPor" id="ordenadoPor" value="<?php echo $_POST['ordenadoPor'];?>">
+			</td>
           <td class="saludo1">Resumido</td><td ><input id="resumido" type="checkbox" name="resumido" value="1" onClick="" <?php echo $chk;  ?>>  <input type="button" name="generar" value="Generar" onClick="generarlibro()">   <input name="oculto" type="hidden" value="1">   </td>
           </tr>                    
     </table>

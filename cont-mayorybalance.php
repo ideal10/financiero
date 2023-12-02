@@ -168,7 +168,7 @@
 								while ($rowAnio =mysqli_fetch_row($respAnio)) 
 								{
 									$i=$rowAnio[0];
-									echo "<option value=$rowAnio[0]";
+									echo "<option value=$rowAnio[0] ";
 									if($i==$_POST['anio'])
 									{
 										echo "SELECTED";
