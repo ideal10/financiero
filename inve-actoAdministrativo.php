@@ -90,9 +90,9 @@
 						<tr><?php menu_desplegable("inve");?></tr>
 						<tr>
 							<td colspan="3" class="cinta">
-								<img src="imagenes/add.png" @click="" class="mgbt" title="Nuevo">
+								<img src="imagenes/add.png" v-on:click="location.href='inve-actoAdministrativo'" class="mgbt" title="Nuevo">
 								<img src="imagenes/guarda.png" @click="guardar" title="Guardar"  class="mgbt">
-								<img src="imagenes/busca.png" v-on:click="location.href=''" class="mgbt" title="Buscar">
+								<img src="imagenes/busca.png" v-on:click="location.href='inve-buscaActoAdministrativo'" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('inve-principal','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
                                 <a href="inve-menuactos"><img src="imagenes/iratras.png" class="mgbt" alt="Atrás"></a>
 							</td>
