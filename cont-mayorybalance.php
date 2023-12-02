@@ -562,7 +562,15 @@
 											<td $negrilla align='right'>".number_format($row[7],2,".",",")."</td>
 											<td $negrilla align='right'>".number_format($row[8],2,".",",")."</td>
 										</tr>";
-	 									echo "<input type='hidden' name='dcuentas[]' value= '$row[1]'> <input type='hidden' name='dncuentas[]' value= '$row[2]'><input type='hidden' name='dsaldoantdeb[]' value= '$row[3]'><input type='hidden' name='dsaldoantcred[]' value= '$row[4]'> <input type='hidden' name='ddebitos[]' value= '$row[5]'> <input type='hidden' name='dcreditos[]' value= '$row[6]'><input type='hidden' name='dsaldodeb[]' value= '$row[7]'><input type='hidden' name='dsaldocred[]' value= '$row[8]'></tr>" ;
+	 									echo "
+												<input type='hidden' name='dcuentas[]' value= '$row[1]'> 
+												<input type='hidden' name='dncuentas[]' value= '$row[2]'>
+												<input type='hidden' name='dsaldoantdeb[]' value= '$row[3]'>
+												<input type='hidden' name='dsaldoantcred[]' value= '$row[4]'>
+												<input type='hidden' name='ddebitos[]' value= '$row[5]'> 
+												<input type='hidden' name='dcreditos[]' value= '$row[6]'>
+												<input type='hidden' name='dsaldodeb[]' value= '$row[7]'>
+												<input type='hidden' name='dsaldocred[]' value= '$row[8]'></tr>" ;
 	 
 	  								fputs($Descriptor1,$row[1].";".$row[2].";".number_format(round($row[3],2),2,".","").";".number_format(round($row[4],2),2,".","").";".number_format(round($row[5],2),2,".","").";".number_format(round($row[6],2),2,".","").";".number_format(round($row[7],2),2,".","").";".number_format($row[8],2,".","")."\r\n");
 									$aux=$co;
