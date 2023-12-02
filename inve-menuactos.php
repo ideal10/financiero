@@ -45,8 +45,7 @@
 				<tr>
                     <td class='saludo1' colspan="2" width='100%'>
              			<ol id="lista2">
-                            <li class='icoom' onClick="location.href='inve-ajusteentrada.php'">Acto Administrativo General</li>
-                            <li class='icoom' onClick="location.href='inve-actoAdministrativo'">Acto administrativo nuevo beta</li>
+                            <li class='icoom' onClick="location.href='inve-actoAdministrativo'">Acto Administrativo General</li>
                         </ol>
                     </td>
 				</tr>							
