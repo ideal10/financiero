@@ -23,7 +23,6 @@
 				$nit=$row[0];
 				$rs=$row[1];
  			}
-  			$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 	  		//Parte Izquierda
 			$this->Image('imagenes/eng.jpg',23,10,25,25);
 			$this->SetFont('Arial','B',10);
@@ -50,7 +49,7 @@
 			$this->Cell(200,5,'PERIODO: '.$_POST['periodonom1'],0,0,'C');
 			$this->SetY(31);
 			$this->Cell(54);
-			$this->Cell(200,5,'VIGENCIA: '.$vigusu,0,0,'C');
+			$this->Cell(200,5,'VIGENCIA: '.$_POST['anio'],0,0,'C');
 	
 	
 			//********************************************************************************************************************************
