@@ -7,6 +7,7 @@
 	//$linkbd=conectar_bd();	
 
 	$linkbd_v7 = conectar_v7();
+	$linkbd_v7 -> set_charset("utf8");
 
 	//$linkbd_concejo = conectar_concejo_V7();
 
@@ -16,11 +17,13 @@
 	//**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3) - otro
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Contabilidad</title>
+		<meta charset="utf-8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
+		<meta name="viewport" content="user-scalable=no">
+		<title>:: IDEAL 10 - Contabilidad</title>
+		<link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -218,7 +221,7 @@
 				<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="nueva ventana"></a>
 				<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="imprimir"></a>
 				<a href="#"  onClick="excell()" class="mgbt"><img src="imagenes/excel.png"  title="excel"></a>
-				<a href="<?php echo "archivos/".$_SESSION[usuario]."balanceprueba-nivel$_POST[nivel].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png"  title="csv"></a>
+				<a href="<?php echo "archivos/".$_SESSION['usuario']."balanceprueba-nivel$_POST[nivel].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png"  title="csv"></a>
 				<a href="cont-estadosfinancieros.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 			</td>
   			</tr>

@@ -54,7 +54,7 @@
       			</tr>
 					<td style="background-repeat:no-repeat; background-position:center;">
 						<ol id="lista2">
-							<li onClick="location.href='cont-balanceGeneral.php'" style="cursor:pointer;">Balance general</li>
+							<li onClick="location.href='cont-estadosituacionfinanciera.php'" style="cursor:pointer;">Estado de situacion financiera</li>
                             <li onClick="location.href='ayuda.html'" style="cursor:pointer;">Estado de resultados</li>
                             <li onClick="location.href='cont-var_trimestral_local.php'" style="cursor:pointer;">Variaciones trimestrales - local</li>
                                                                              
