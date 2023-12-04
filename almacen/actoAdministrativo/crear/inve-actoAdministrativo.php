@@ -128,7 +128,7 @@
 
         $sqlActoCab = "INSERT INTO almactoajusteent (id, fecha, doctercero, nomtercero, valortotal, ciudad, lugarfisico, motivo, otrosdetalles, estado, tipo_mov, consecutivo, valorsaldo) VALUES ($id, '$fecha', '$tercero', '$nomTercero', $total, '$ciudad', '$lugar', '$motivo', '$descripcion', 'A', '$tipoMov', '$consecutivo', $total)";
         mysqli_query($linkbd, $sqlActoCab);
-
+        
         foreach ($listadoArticulos as $key => $articulos) {
             
             $bodega = $cc = $codArticulo = $nomArticulo = $unidadMedida = $estadoArticulo = $cantidad = $valorUnidad = $valorTotal = "";
@@ -149,7 +149,7 @@
 
             $idDet = selconsecutivo('almactoajusteentarticu', 'id');
 
-            $sqlActoArticulos = "INSERT INTO almactoajusteentarticu (id, idacto, codigo, descripcion, unumedida, cantidad, valor, estadou, estado, saldo, tipo_mov, bodega, cc) VALUES ($idDet, '$consecutivo', '$codArticulo', '$nomArticulo', '$unidadMedida', $cantidad, $valorUnidad, '$estadoArticulo', $cantidad, '$tipoMov', '$bodega', '$cc')";
+            $sqlActoArticulos = "INSERT INTO almactoajusteentarticu (id, idacto, codigo, descripcion, unumedida, cantidad, valor, estadou, estado, tipo_mov, bodega, cc) VALUES ($idDet, '$consecutivo', '$codArticulo', '$nomArticulo', '$unidadMedida', $cantidad, $valorUnidad, '$estadoArticulo', 'S', '$tipoMov', '$bodega', '$cc')";
             mysqli_query($linkbd, $sqlActoArticulos);
         }
 
