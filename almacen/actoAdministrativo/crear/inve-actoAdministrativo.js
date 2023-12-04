@@ -155,7 +155,7 @@ var app = new Vue({
             if (cantidad >= 1) {
 
                 if(Number.isInteger(parseFloat(cantidad))) {
-                    
+                    this.valorTotal = this.cantidad * this.valorUnidad;
                 }
                 else {
                     Swal.fire({
