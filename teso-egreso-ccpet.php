@@ -1956,7 +1956,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 							$_POST['medio_pago'][] = $r[12];	
 							$_POST['dvigenciaGasto'][] = $r[14];
 							$_POST['dseccion_presupuestal'][] = $r[17];
-							$_POST['dnombreseccion_presupuestal'][] = buscarNombreSeccion(intVal($r[17]));
+							$_POST['dnombreseccion_presupuestal'][] = buscarNombreSeccion(trim($r[17]));
 							$_POST['dtipo_gasto'][] = $r[18];	
 							$_POST['ddivipola'][] = $r[19];	
 							$_POST['dchip'][] = $r[20];	
