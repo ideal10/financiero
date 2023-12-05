@@ -397,7 +397,7 @@
 	{
 		$pdf->ln(6);
 		$v=$pdf->gety();
-		if($v>=200)
+		if($v>=180)
 		{ 
 			$pdf->AddPage();
 			$pdf->ln(15);
