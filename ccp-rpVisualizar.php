@@ -284,6 +284,7 @@
 					$resVigencia = mysqli_query($linkbd,$sqlVigencia);
 					$rowVigencia = mysqli_fetch_row($resVigencia);
 					$_POST['dvigGasto'][$cont] = $row['codigo_vigenciag']. ' - ' .$rowVigencia[0];
+					
 					$sqlCuenta = "SELECT nombre FROM cuentasccpet WHERE codigo = '".$row['cuenta']."'";
 					$resCuenta = mysqli_query($linkbd,$sqlCuenta);
 					$rowCuenta = mysqli_fetch_row($resCuenta);

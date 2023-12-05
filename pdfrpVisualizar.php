@@ -4,6 +4,7 @@
 	require"funciones.inc";
 	session_start();
 	$desplaza = 0;
+	date_default_timezone_set("America/New_York");
 	class MYPDF extends TCPDF 
 	{
 		public function Header() 

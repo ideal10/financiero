@@ -214,6 +214,7 @@
                     $_POST['ncomp']=$r[0];
                     $_POST['idcomp']=$r[0];	
                     $_POST['vigencia']=$r[3]; 		
+
                     $check1="checked"; 
                     $fec=date("d/m/Y");
                 }
@@ -234,6 +235,7 @@
                     $_POST['rp']=$r[4];
                     $_POST['estado']=$r[13];
 					$_POST['estadoc']=$r[3];
+					
 					$_POST['medioDePago']	= $r[19];
 					if($_POST['medioDePago']=='')
 						$_POST['medioDePago'] = '-1';
@@ -283,6 +285,7 @@
 					$resp = mysqli_query($linkbd, $sqlr);
 					$row =mysqli_fetch_row($resp);
 					$_POST['tercero']=$row[6];
+					$_POST['user']=$row[18];
 					$_POST['ntercero']=buscatercero($_POST['tercero']);
 					$_POST['valorrp']=$row[8];
 					$_POST['saldorp']=generaSaldoRPccpet($_POST['rp'],$_POST['vigencia']);
@@ -327,6 +330,7 @@
             						<input type="hidden" value="a" name="atras" ><input type="hidden" value="s" name="siguiente" >
             						<input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo">
             						<input type="hidden" value="<?php echo $_POST['codrec']?>" name="codrec" id="codrec">
+									<input name="user" type="hidden" id="user" value="<?php echo $_POST['user'] ?>" readonly/>	
        							</td>
 	  							<td class="saludo1" style="width:3.1cm;">Fecha: </td>
         						<td style="width:10%;"><input type="text" name="fecha" value="<?php echo $_POST['fecha']?>" style='width:100%' id="fc_1198971545"  readonly></td>
@@ -607,6 +611,12 @@
 	  		<div class="subpantallac4" style="height:36.8%; width:99.6%; overflow-x:hidden;">
      			<?php
 	  				//*** busca contenido del rp
+					$_POST['dseccion']=[];
+					$_POST['dmediopago']=[];
+					$_POST['dvigasto']=[];
+					$_POST['bpim']=[];
+					$_POST['indpro']=[];
+					$_POST['nomCPC']=[];
 	  				$_POST['dcuentas']=array();
   	  				$_POST['dncuentas']=array();
 	  				$_POST['dvalores']=array();
@@ -616,40 +626,104 @@
 	  				$res=mysqli_query($linkbd, $sqlr);
 					while($r=mysqli_fetch_row($res))
 	 				{
-						$consec=$r[0];	  
-	 					$_POST['dcuentas'][]=$r[2];
+						$consec=$r[0];
+
+						$sqlNomSec = "SELECT nombre FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = '$r[15]' ";
+						$resNomSec = mysqli_query($linkbd, $sqlNomSec);
+						$rowNomSec = mysqli_fetch_row($resNomSec);
+
+						$sqlVigencia = "SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = '$r[12]'";
+						$resVigencia = mysqli_query($linkbd,$sqlVigencia);
+						$rowVigencia = mysqli_fetch_row($resVigencia);
+					
+						$sqlrNomProy = "SELECT nombre FROM ccpproyectospresupuesto WHERE codigo = '$r[14]'";
+						$respNomProy = mysqli_query($linkbd, $sqlrNomProy);
+						$rowNomProy = mysqli_fetch_row($respNomProy);
+						
+						$sqlrIndPro = "SELECT producto FROM ccpetproductos WHERE codigo_indicador = '$r[10]'";
+						$respIndPro = mysqli_query($linkbd, $sqlrIndPro);
+						$rowNomIndPro = mysqli_fetch_row($respIndPro);
+						$indpro = $rowNomIndPro[0];
+						
+						
+						$nomCpc = '';
+						$primerDigitoCpc = substr($r[9], 0, 1);
+						if($primerDigitoCpc < 5){
+							$sqlrBienesT = "SELECT titulo FROM ccpetbienestransportables WHERE grupo = '$r[9]'"; 
+							$respBienesT = mysqli_query($linkbd,  $sqlrBienesT);
+							$rowBienesT = mysqli_fetch_row($respBienesT);
+							$nomCpc = $rowBienesT[0];
+						}else{
+							$sqlrServicio = "SELECT titulo FROM ccpetservicios WHERE grupo = '$r[9]'"; 
+							$respServicio = mysqli_query($linkbd,  $sqlrServicio);
+							$rowServicio = mysqli_fetch_row($respServicio);
+							$nomCpc = $rowServicio[0];
+						}
+						
+
+						$_POST['dseccion'][]=$r[15]. ' - '. $rowNomSec[0];
+						$_POST['dmediopago'][]=$r[11];
+						$_POST['dvigasto'][]=$r[12]. ' - '.$rowVigencia[0];
+						$_POST['dbpim'][]=$r[14]. ' - '. $rowNomProy[0];
+						$_POST['dprogramatico'][]=$r[10]. ' - '.$indpro;
+	 					$_POST['dcuentas'][]=$r[2].' - '.buscacuentaccpetgastos($r[2], $maxVersion);
 	 					$_POST['dvalores'][]=$r[4];
+						$_POST['dCPC'][]=$r[9].' - '.$nomCpc;
+						
+						
 
-	   					$_POST['dncuentas'][]=buscacuentaccpetgastos($r[2], $maxVersion);
+	   				
 
-						$_POST['drecursos'][]=buscafuenteccpet($r[8]);
+						$_POST['drecursos'][]=$r[8].' - '. buscafuenteccpet($r[8]);
 						// echo count($_POST[drecursos]);
+
+
+
 	 				}
 					
 	  			?>
 	   			<table class="inicio">
-	   				<tr><td colspan="4" class="titulos">Detalle Orden de Pago</td></tr>                  
+	   				<tr><td colspan="9" class="titulos">Detalle Orden de Pago</td></tr>                  
 					<tr>
-                    	<td class="titulos2" style='width:15%'>Cuenta</td>
-                        <td class="titulos2">Nombre Cuenta</td>
-                        <td class="titulos2" style='width:35%'>Recurso</td>
-                        <td class="titulos2" style='width:10%'>Valor</td>
+						<td class="titulos2" style='width:8%'>Sec. Presupuestal</td>
+						<td class="titulos2" style='width:5%'>Medio de pago</td>
+						<td class="titulos2" style='width:5%'>Vig. de Gasto</td>
+                        <td class="titulos2"style='width:5%'>Proyecto</td>
+                        <td class="titulos2" style='width:6%'>Programatico</td>
+                        <td class="titulos2" style='width:10%'>CCPET</td>
+						<td class="titulos2" style='width:10%'>Fuente</td>
+						<td class="titulos2" style='width:10%'>CPC</td>
+						<td class="titulos2" style='width:10%'>Valor</td>
                  	</tr>
 		  			<?php
 		  				$_POST['totalc']=0;
 						$iter='saludo1a';
 		 				$iter2='saludo2';
-		 				for ($x=0;$x<count($_POST['dcuentas']);$x++)
+		 				for ($x=0;$x<count($_POST['dseccion']);$x++)
 		 				{		 		
 		 					echo "
+							<input type='hidden' name='dseccion[]' value='".$_POST['dseccion'][$x]."'/>
+							<input type='hidden' name='dmediopago[]' value='".$_POST['dmediopago'][$x]."'/>
+							<input type='hidden' name='dvigasto[]' value='".$_POST['dvigasto'][$x]."'/>
+							<input type='hidden' name='dbpim[]' value='".$_POST['dbpim'][$x]."'/>
+							<input type='hidden' name='dprogramatico[]' value='".$_POST['dprogramatico'][$x]."'/>
+							<input type='hidden' name='dCPC[]' value='".$_POST['dCPC'][$x]."'/>
 							<input type='hidden' name='dcuentas[]' value='".$_POST['dcuentas'][$x]."'/>
-							<input type='hidden' name='dncuentas[]' value='".$_POST['dncuentas'][$x]."'/>
+							<input type='hidden' name='nomCpc[]' value='".$_POST['nomCpc'][$x]."'/>
+							<input type='hidden' name='indpro[]' value='".$_POST['indpro'][$x]."'/>
 							<input type='hidden' name='drecursos[]' value='".$_POST['drecursos'][$x]."'/>
 							<input type='hidden' name='dvalores[]' value='".$_POST['dvalores'][$x]."'/>
+
 							<tr class='$iter'>
+								<td>".$_POST['dseccion'][$x]."</td>
+								<td>".$_POST['dmediopago'][$x]."</td>
+								<td>".$_POST['dvigasto'][$x]."</td>
+								<td>".$_POST['dbpim'][$x]."</td>
+								<td>".$_POST['dprogramatico'][$x]."</td>
 		 						<td>".$_POST['dcuentas'][$x]."</td>
-		 						<td >".iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT", $_POST['dncuentas'][$x])."</td>
-		 						<td >".iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT", $_POST['drecursos'][$x])."</td>
+		 	
+		 						<td >".$_POST['drecursos'][$x]."</td>
+								 <td>".$_POST['dCPC'][$x]."</td>
 		 						<td style='text-align:right;'>$ ".number_format($_POST['dvalores'][$x],$_SESSION["ndecimales"],$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
 		 					</tr>";
 		 					$_POST['totalc']=$_POST['totalc']+$_POST['dvalores'][$x];
@@ -665,12 +739,12 @@
 						<input type='hidden' name='totalc' value='$_POST[totalc]'/>
 						<input type='hidden' name='letras' value='$_POST[letras]' >
 						<tr class='$iter' style='text-align:right;font-weight:bold;'>
-							<td colspan='3'>Total:</td>
+							<td colspan='8'>Total:</td>
 							<td>$ $_POST[totalcf]</td>
 						</tr>
 						<tr class='titulos2'>
 							<td >Son:</td>
-							<td colspan='3'>$_POST[letras]</td>
+							<td colspan='8'>$_POST[letras]</td>
 						</tr>";
 		?>
         <script>
