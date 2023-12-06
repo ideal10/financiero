@@ -397,7 +397,7 @@
 	{
 		$pdf->ln(6);
 		$v=$pdf->gety();
-		if($v>=170)
+		if($v>=180)
 		{ 
 			$pdf->AddPage();
 			$pdf->ln(15);
@@ -417,10 +417,13 @@
 				$pdf->SetY($v2);
 				$pdf->Cell(410,4,''.$_POST['ppto'][$x+1],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(410,4,''.$_POST['nomcargo'][$x+1],0,1,'C',false,0,0,false,'T','C');
-				$pdf->ln(15);
+				
 			}
 			else
 			{
+				$v = $v + 5;
+				$pdf->ln(5);
+				
 				$pdf->Line(105,$v,195,$v);
 				$pdf->Cell(280,4,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(280,4,''.$_POST['nomcargo'][$x],0,0,'C',false,0,0,false,'T','C');
