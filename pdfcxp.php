@@ -278,10 +278,12 @@
 			$dcuentas = $_POST['dcuentas'][$x];
 			$dfuente = $_POST['drecursos'][$x];
 			$dCPC = $_POST['dCPC'][$x];
-			$lineas1 = $pdf->getNumLines($dfuente, 50);
-			$lineas2 = $pdf->getNumLines($drecursos, 70);
-			if($lineas1>$lineas2){$altura=(8.5*$lineas1);}
-			else {$altura=(4.5*$lineas2);}
+			$lineaspro = $pdf-> getNumLines($drecursos, 70);
+			$lineasprog = $pdf->getNumLines($dprogramatico, 70);
+			$lineascc = $pdf->getNumLines($dcuentas, 70);
+			$lineasfuente = $pdf ->getNumLines($dfuente, 70);
+			$valorMax = max($lineaspro,$lineasprog,$lineascc,$lineasfuente);
+			$altura = $valorMax *8.5;
 			//echo $altura."<br>";
 			$pdf->MultiCell(30,$altura,strtolower($dseccionp),0,'C',true,0,'','',true,0,false,true,0,'L',false);
 			$pdf->MultiCell(17,$altura,$dmediopago,0,'C',true,0,'','',true,0,false,true,0,'L',false);
@@ -291,7 +293,7 @@
 			$pdf->MultiCell(31,$altura,strtolower($dcuentas),0,'L',true,0,'','',true,0,false,true,0,'L',false);
 			$pdf->MultiCell(30,$altura,$dfuente,0,'L',true,0,'','',true,0,false,true,0,'L',false);
 			$pdf->MultiCell(30,$altura,$dCPC,0,'L',true,0,'','',true,0,false,true,0,'L',false);
-			$pdf->Cell(36,$altura,'$'.number_format($_POST['dvalores'][$x],2),'0',1,'C',false,0,false,true,'TA','C' );
+			$pdf->Cell(36,$altura,'$'.number_format($_POST['dvalores'][$x],2),'0',1,'C',true,0,false,true,'TA','C' );
 			
 			$con=$con+1;
 		}
