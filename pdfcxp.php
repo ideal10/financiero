@@ -186,7 +186,7 @@
 	$pdf->cell(0.2);
 
 	$pdf->SetFillColor(245,245,245);
-	$detallegreso = $_POST['detallegreso'];
+	$detallegreso = strtolower($_POST['detallegreso']);
 	$lineas = $pdf->getNumLines($detallegreso, 174);
 	$alturadt=(4.5*$lineas);
 	$pdf->SetFont('helvetica','B',10);
@@ -280,14 +280,14 @@
 			$dCPC = $_POST['dCPC'][$x];
 			$lineas1 = $pdf->getNumLines($dfuente, 70);
 			$lineas2 = $pdf->getNumLines($drecursos, 70);
-			if($lineas1>$lineas2){$altura=(8.5	*$lineas1);}
+			if($lineas1>$lineas2){$altura=(8.5*$lineas1);}
 			else {$altura=(4.5*$lineas2);}
 			//echo $altura."<br>";
 			$pdf->MultiCell(30,$altura,$dseccionp,0,'C',true,0,'','',true,0,false,true,0,'L',false);
 			$pdf->MultiCell(17,$altura,$dmediopago,0,'C',true,0,'','',true,0,false,true,0,'L',false);
 			$pdf->MultiCell(17,$altura,$dvigencia,0,'C',true,0,'','',true,0,false,true,0,'',false);
 			$pdf->MultiCell(56,$altura,strtolower($drecursos),0,'L',true,0,'','',true,0,false,true,0,'L',false);
-			$pdf->MultiCell(30,$altura,strtolower($dprogramatico),0,'L',true,0,'','',true,0,false,true,0,'L',false);
+			$pdf->MultiCell(30,$altura,$dprogramatico,0,'L',true,0,'','',true,0,false,true,0,'L',false);
 			$pdf->MultiCell(31,$altura,strtolower($dcuentas),0,'L',true,0,'','',true,0,false,true,0,'L',false);
 			$pdf->MultiCell(30,$altura,$dfuente,0,'L',true,0,'','',true,0,false,true,0,'L',false);
 			$pdf->MultiCell(30,$altura,$dCPC,0,'L',true,0,'','',true,0,false,true,0,'L',false);
@@ -397,7 +397,7 @@
 	{
 		$pdf->ln(6);
 		$v=$pdf->gety();
-		if($v>=180)
+		if($v>=170)
 		{ 
 			$pdf->AddPage();
 			$pdf->ln(15);
@@ -417,12 +417,13 @@
 				$pdf->SetY($v2);
 				$pdf->Cell(410,4,''.$_POST['ppto'][$x+1],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(410,4,''.$_POST['nomcargo'][$x+1],0,1,'C',false,0,0,false,'T','C');
+				$pdf->ln(15);
 			}
 			else
 			{
-				$pdf->Line(50,$v,160,$v);
-				$pdf->Cell(190,4,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
-				$pdf->Cell(190,4,''.$_POST['nomcargo'][$x],0,0,'C',false,0,0,false,'T','C');
+				$pdf->Line(105,$v,195,$v);
+				$pdf->Cell(280,4,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(280,4,''.$_POST['nomcargo'][$x],0,0,'C',false,0,0,false,'T','C');
 			}
 			$v3=$pdf->gety();
 		}
