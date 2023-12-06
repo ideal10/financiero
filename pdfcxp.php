@@ -278,7 +278,7 @@
 			$dcuentas = $_POST['dcuentas'][$x];
 			$dfuente = $_POST['drecursos'][$x];
 			$dCPC = $_POST['dCPC'][$x];
-			$lineas1 = $pdf->getNumLines($dfuente, 70);
+			$lineas1 = $pdf->getNumLines($dfuente, 50);
 			$lineas2 = $pdf->getNumLines($drecursos, 70);
 			if($lineas1>$lineas2){$altura=(8.5*$lineas1);}
 			else {$altura=(4.5*$lineas2);}
