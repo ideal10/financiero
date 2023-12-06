@@ -168,7 +168,7 @@
 	$pdf->cell(25,5,'Detalle: ',0,0,'L',0);
 	$pdf->SetFont('helvetica','',10);
 	$detallecdp = mb_substr($_POST['detallecdp'],0,62,'utf-8');
-	$pdf->cell(252,5,''.$detallecdp,'R',1,'L',0);
+	$pdf->cell(252,5,''.strtolower($detallecdp),'R',1,'L',0);
 	$pdf->cell(0.2);
 
 	$pdf->SetFont('helvetica','B',10);
@@ -283,7 +283,7 @@
 			if($lineas1>$lineas2){$altura=(8.5*$lineas1);}
 			else {$altura=(4.5*$lineas2);}
 			//echo $altura."<br>";
-			$pdf->MultiCell(30,$altura,$dseccionp,0,'C',true,0,'','',true,0,false,true,0,'L',false);
+			$pdf->MultiCell(30,$altura,strtolower($dseccionp),0,'C',true,0,'','',true,0,false,true,0,'L',false);
 			$pdf->MultiCell(17,$altura,$dmediopago,0,'C',true,0,'','',true,0,false,true,0,'L',false);
 			$pdf->MultiCell(17,$altura,$dvigencia,0,'C',true,0,'','',true,0,false,true,0,'',false);
 			$pdf->MultiCell(56,$altura,strtolower($drecursos),0,'L',true,0,'','',true,0,false,true,0,'L',false);
