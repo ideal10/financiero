@@ -32,12 +32,11 @@
 			$this->SetY(11);
 			$this->SetX(80);
 			$this->SetFont('helvetica','B',12);
-			$this->Cell(160,12,strtoupper("$rs"),0,0,'C'); 
+			$this->Cell(160,15,strtoupper("$rs"),0,0,'C'); 
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(18);
 			$this->SetX(80);
-			$this->SetFont('helvetica','B',11);
-			$this->Cell(160,10,"$nit",0,0,'C');
+			$this->Cell(160,10,'NIT: '.$nit,0,0,'C');
 			//*****************************************************************************************************************************
 			$this->SetFont('helvetica','B',14);
 			$this->SetY(10);
@@ -165,7 +164,7 @@
 	$pdf->cell(0.2);
 
 	$pdf->SetFont('helvetica','B',10);
-	$pdf->cell(25,5,'Detalle: ',0,0,'L',0);
+	$pdf->cell(25,5,'Detalle RP: ',0,0,'L',0);
 	$pdf->SetFont('helvetica','',10);
 	$detallecdp = mb_substr($_POST['detallecdp'],0,62,'utf-8');
 	$pdf->cell(252,5,''.strtolower($detallecdp),'R',1,'L',0);
@@ -283,7 +282,7 @@
 			$lineascc = $pdf->getNumLines($dcuentas, 70);
 			$lineasfuente = $pdf ->getNumLines($dfuente, 70);
 			$valorMax = max($lineaspro,$lineasprog,$lineascc,$lineasfuente);
-			$altura = $valorMax *8.5;
+			$altura = $valorMax *9;
 			//echo $altura."<br>";
 			$pdf->MultiCell(30,$altura,strtolower($dseccionp),0,'C',true,0,'','',true,0,false,true,0,'L',false);
 			$pdf->MultiCell(17,$altura,$dmediopago,0,'C',true,0,'','',true,0,false,true,0,'L',false);

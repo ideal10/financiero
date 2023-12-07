@@ -192,6 +192,7 @@
 				$r=mysqli_fetch_row($res);
 	 			$_POST['maximo']=$r[0];
 				$_POST['ncomp']=$_GET['idegre'];
+				
 				$check1="checked";
 			}
 			$_POST['vigencia']=$vigusu;
@@ -207,6 +208,7 @@
 		  			$_POST['estado']=$r[13];
 		  			$_POST['tipop']=$r[14];
 		  			$_POST['banco']=$r[9];
+					  $_POST['user']=$r[17];
 					if($_POST['tipop']=='transferencia'){
 						$_POST['ntransfe']=$r[10];
 					}else{
@@ -302,6 +304,7 @@
                                 <input name="cuentapagar" type="hidden" value="<?php echo $_POST['cuentapagar']?>" >
                                 <input id="egreso" name="egreso" type="text" value="<?php echo $_POST['egreso']?>"  onKeyUp="return tabular(event,this)" onBlur="validar2()" style="width:50%" >
                                 <input name="ncomp" type="hidden" value="<?php echo $_POST['ncomp']?>">
+								<input name="user" type="hidden" id="user" value="<?php echo $_POST['user'] ?>" readonly/>	
                                 <a href="#" onClick="adelante()"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
                                 <input type="hidden" value="a" name="atras" ><input type="hidden" value="s" name="siguiente" >
                                 <input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo">
