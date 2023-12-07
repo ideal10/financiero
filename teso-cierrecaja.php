@@ -339,7 +339,7 @@
 							if ($_POST['fechac']!="")
 							{
 								//ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechac'],$fecha);
-								preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
+								preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechac'], $fecha);
 								$fechab=$fecha[3]."-".$fecha[2]."-".$fecha[1];					
 								$crit1=" and tesoreciboscaja.fecha = '".$fechab."' ";
 							}
