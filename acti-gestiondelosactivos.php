@@ -67,7 +67,7 @@
                                     <li onClick="location.href='acti-traslados10.php'" style="cursor:pointer;">
                                         Traslado
                                     </li>
-                                    <li onClick="location.href='acti-trasladoresponsable10.php'"
+                                    <li onClick="location.href='acti-trasladoResponsable'"
                                         style="cursor:pointer;">Traslado de Responsable</li>
                                     <li onClick="location.href='ayuda.html'" style="cursor:pointer;">Adicionar Al
                                         Principal</li>
