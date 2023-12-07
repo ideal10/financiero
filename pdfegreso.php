@@ -360,8 +360,6 @@
 		$pdf->SetY($v3);
 		$pdf->SetFont('helvetica','',7);
 	}
-	$pdf->SetFont('times','',10);
-	$pdf->cell(25);
-	$pdf->Cell(55,4,'',0,1,'L'); 
+
 	$pdf->Output();
 ?>
