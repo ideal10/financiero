@@ -271,7 +271,7 @@
 									</td>
 									<td width="105"   class="saludo1">Fecha:        </td>
 									<td width="197" >
-										<input name="fecha" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">
+										<input name="fecha" type="text" id="fc_1198971546" onchange="" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">
 									</td>
 									<td width="121" class="saludo1">Vigencia:</td>
 									<td width="87">
@@ -281,7 +281,7 @@
 								<tr>
 									<td class="saludo1">Dia de Cierre:</td>
 									<td width="142" >
-										<input name="fechac" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fechac']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">         
+										<input name="fechac" type="text" id="fc_1198971545" onchange="" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fechac']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">         
 										<a href="#" onClick="displayCalendarFor('fc_1198971545');">
 											<img src="imagenes/buscarep.png" align="absmiddle" border="0">
 										</a>
@@ -367,7 +367,7 @@
 							$detalles=array();
 							$iter='saludo1';
 							$iter2='saludo2';
-							$sqlr="select tesosinreciboscaja.ID_RECIBOS, tesosinreciboscaja.FECHA, tesosinreciboscaja.ID_RECAUDO,tesosinreciboscaja_DET.INGRESO,tesosinreciboscaja_DET.VALOR, tesosinreciboscaja.RECAUDADO, tesosinrecaudos.CONCEPTO from tesosinreciboscaja, tesosinreciboscaja_det, tesosinrecaudos where tesosinrecaudos.ID_RECAUDO=tesosinreciboscaja.ID_RECAUDO AND  tesosinreciboscaja.id_recibos=tesosinreciboscaja_det.id_recibos and tesosinreciboscaja.estado='S' and tesosinreciboscaja.fecha = '".$fechab."' order by tesosinreciboscaja.id_recibos";
+							$sqlr="SELECT tesosinreciboscaja.id_recibos, tesosinreciboscaja.fecha, tesosinreciboscaja.id_recaudo,tesosinreciboscaja_det.ingreso,tesosinreciboscaja_det.valor, tesosinreciboscaja.id_recaudo, tesosinrecaudos.concepto FROM tesosinreciboscaja, tesosinreciboscaja_det, tesosinrecaudos WHERE tesosinrecaudos.id_recaudo=tesosinreciboscaja.id_recaudo AND  tesosinreciboscaja.id_recibos=tesosinreciboscaja_det.id_recibos AND tesosinreciboscaja.estado='S' AND tesosinreciboscaja.fecha = '".$fechab."' ORDER BY tesosinreciboscaja.id_recibos";
  							//echo "<div><div>sqlr:".$sqlr."</div></div>";
 							$resp = mysqli_query($linkbd, $sqlr);
 							$ntr = mysqli_num_rows($resp);

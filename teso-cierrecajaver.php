@@ -226,7 +226,7 @@
 							<tr>
 								<td style="width:10%;" class="saludo1">Dia de Cierre:</td>
 								<td style="width:20%;">
-									<input name="fechac" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fechac']; ?>" style="width:50%;" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">         
+									<input name="fechac" type="text" id="fc_1198971545" onchange="" title="DD/MM/YYYY" value="<?php echo $_POST['fechac']; ?>" style="width:50%;" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">         
 									<a href="#" onClick="displayCalendarFor('fc_1198971545');">
 										<img src="imagenes/buscarep.png" align="absmiddle" border="0">
 									</a>
