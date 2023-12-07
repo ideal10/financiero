@@ -324,13 +324,14 @@
 	}
 	for($x=0;$x<count($_POST['ppto']);$x++)
 	{
-		$pdf->ln(14);
+		$pdf->ln(15);
 		$v = $pdf->gety();
-		/*if($v >= 251){ 
+		if($v>=180)
+		{ 
 			$pdf->AddPage();
-			$pdf->ln(20);
-			$v = $pdf->gety();
-		}*/
+			$pdf->ln(15);
+			$v=$pdf->gety();
+		}
 		$pdf->setFont('times','B',8);
 		if (($x%2)==0) {
 			if(isset($_POST['ppto'][$x+1]))
