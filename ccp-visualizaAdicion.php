@@ -90,6 +90,7 @@
 								<img src="imagenes/nv.png" onClick="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
                                 <img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt">
 								<img src="imagenes/excel.png" title="Excel" class="mgbt" v-on:click="excel">
+								<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='ccp-buscarAdicion.php'" class="mgbt">
 							</td>
 						</tr>
 					</table>
@@ -139,7 +140,7 @@
                             <table class='tablamv'>
                                 <thead>
                                     <tr style="text-align:Center;">
-                                        <th class="titulosnew00" style="width:6%;">Tipo cuenta</th>
+                                        <th class="titulosnew00" style="width:6%;">Uni. Ejecu.</th>
                                         <th class="titulosnew00" style="width:7%;">Tipo de gasto</th>
                                         <th class="titulosnew00" style="width:10%;">Sec. presupuestal</th>
                                         <th class="titulosnew00" style="width:6%;">Medio pago</th>
@@ -154,7 +155,7 @@
                                 </thead>
                                 <tbody>
                                     <tr v-for="(det,index) in detalles" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
-										<td style="width:6%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ det[0] }}</td>
+										<td style="width:6%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ det[19] }} - {{ det[20] }}</td>
 										<td style="width:7%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ det[1] }}</td>
 										<td style="width:10%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ det[2] }}</td>
 										<td style="width:6%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ det[3] }}</td>
@@ -167,6 +168,8 @@
 										<td style="width:15%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ formatonumero(det[10]) }}</td>
 
 										
+										<input type='hidden' name='unidadEjecutora[]' v-model="det[19]">
+										<input type='hidden' name='nombreUnidadEjecutora[]' v-model="det[20]">
 										<input type='hidden' name='tipoCuenta[]' v-model="det[0]">
 										<input type='hidden' name='tipoGasto[]' v-model="det[1]">
 										<input type='hidden' name='secPresupuestal[]' v-model="det[2]">

@@ -106,6 +106,8 @@ var app = new Vue({
                 //console.log("a[" + index + "] = " + element[5] +" --> " + app.acto_administrativo);
                 if(element[0] == app.acto_administrativo){
                     app.valor_acuerdo = new Intl.NumberFormat("en-US", {style: "currency", currency: "USD",minimumFractionDigits: 0, maximumFractionDigits: 2,}).format(element[7]);
+                    $fechaActParts = element[3].split('-');
+                    document.getElementById('fecha').value = $fechaActParts[2]+'/'+$fechaActParts[1]+'/'+$fechaActParts[0];
                     //app.valor_acuerdo = element[5];
                 }
             });

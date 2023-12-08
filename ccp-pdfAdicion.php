@@ -175,7 +175,7 @@ EOD;
 	$posy=$pdf->GetY();
 	$pdf->SetY($posy+1);
 
-	$pdf->Cell(15,5,'Tipo cuenta',1,0,'C',false,'T','C');
+	$pdf->Cell(15,5,'Uni. Ejecutora',1,0,'C',false,'T','C');
     $pdf->Cell(20,5,'Tipo de gasto',1,0,'C',false,0,0,false,'T','C');
     $pdf->Cell(20,5,'Sec. presupuestal',1,0,'C',false,0,0,false,'T','C');
     $pdf->Cell(16,5,'Medio de pago',1,0,'C',false,0,0,false,'T','C');
@@ -215,7 +215,7 @@ EOD;
 			$pdf->AddPage();
 		}
 
-		$pdf->MultiCell(15,$altura,$_POST['tipoCuenta'][$con],1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+		$pdf->MultiCell(15,$altura,$_POST['unidadEjecutora'][$con].' - '.$_POST['nombreUnidadEjecutora'][$con],1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->MultiCell(20,$altura,$_POST['tipoGasto'][$con],1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->MultiCell(20,$altura,$_POST['secPresupuestal'][$con],1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->MultiCell(16,$altura,$_POST['medioPago'][$con],1,'L',true,0,'','',true,0,false,true,$altura,'M',false);

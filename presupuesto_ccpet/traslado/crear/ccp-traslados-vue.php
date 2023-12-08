@@ -348,7 +348,7 @@
             
             $estado = 'S';
 
-            $sqlrD = "INSERT INTO ccpet_traslados(vigencia, id_acuerdo, fecha, tipo, tipo_gasto, seccion_presupuestal, medio_pago, codigo_vigenciag, bpim, programatico, cuenta, fuente, valor, estado) VALUES ('".$vigencia."', '".$id_acuerdo."', '".$fechaf."', '".$tipo_cuenta."', '".$tipo_gasto."', '".$seccion_presupuestal."', '".$medio_pago."', '$codigo_vigenciag', '".$bpim."', '".$programatico."', '".$cuenta."', '".$fuente."', '".$valor."', '".$estado."')";
+            $sqlrD = "INSERT INTO ccpet_traslados(vigencia, id_acuerdo, fecha, tipo, tipo_gasto, seccion_presupuestal, medio_pago, codigo_vigenciag, bpim, programatico, cuenta, fuente, valor, estado) VALUES ('".$vigencia."', '".$id_acuerdo."', '".$fechaf."', '".$tipo_cuenta."', '".$tipo_gasto."', '".$seccion_presupuestal."', '".$medio_pago."', '$codigo_vigenciag', '".trim($bpim)."', '".trim($programatico)."', '".trim($cuenta)."', '".trim($fuente)."', '".$valor."', '".$estado."')";
             mysqli_query($linkbd, $sqlrD);
 
             

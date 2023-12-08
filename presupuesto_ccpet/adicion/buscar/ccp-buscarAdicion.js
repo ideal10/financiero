@@ -17,6 +17,28 @@ const app = createApp({
 
     mounted() {
 		  this.loading = false;
+
+      
+      let today = new Date();
+
+      // `getDate()` devuelve el día del mes (del 1 al 31)
+      let day = today.getDate();
+      
+      // `getMonth()` devuelve el mes (de 0 a 11)
+      let month = today.getMonth() + 1;
+
+      
+      // `getFullYear()` devuelve el año completo
+      let year = today.getFullYear();
+
+      document.getElementById('fc_1198971545').value = '01'+'/'+'01'+'/'+year;
+      
+      // muestra la fecha de hoy en formato `MM/DD/YYYY`
+
+      let dayFormat = day.toString().padStart(2, '0');
+      let monthFormat = month.toString().padStart(2, '0');
+
+      document.getElementById('fc_1198971546').value = `${dayFormat}/${monthFormat}/${year}`;
 	  },
 
     computed: {
@@ -106,9 +128,10 @@ const app = createApp({
       },
 
       seleccionar: function(id) {
-        var x = "ccp-visualizaAdicion.php?id="+id[0];
-        window.open(x, '_blank');
-        window.focus();
+       /*  var x = "ccp-visualizaAdicion.php?id="+id[0]; */
+        location.href = "ccp-visualizaAdicion.php?id="+id[0];
+       /*  window.open(x, '_blank');
+        window.focus(); */
       }
 
     }

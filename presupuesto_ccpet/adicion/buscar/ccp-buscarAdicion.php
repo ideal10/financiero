@@ -34,7 +34,7 @@
             $critNumAcuerdo = " AND consecutivo = ".$_POST['numActo']."";
         }
 
-        $sqlr = "SELECT * FROM ccpetacuerdos WHERE valoradicion > 0 $critFecha $critNumAcuerdo";
+        $sqlr = "SELECT * FROM ccpetacuerdos WHERE valoradicion > 0 $critFecha $critNumAcuerdo ORDER BY fecha DESC";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
             array_push($adiciones, $row);

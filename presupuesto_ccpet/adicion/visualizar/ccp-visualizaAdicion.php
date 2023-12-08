@@ -44,92 +44,106 @@
         $detalles = array();
         $totalGastos = 0;
         $totalIngresos = 0;
-
-        $sqlAdiciones = "SELECT tipo_cuenta, tipo_gasto, seccion_presupuestal, medio_pago, codigo_vigenciag, bpim, programatico, cuenta, fuente, valor FROM ccpet_adiciones WHERE id_acuerdo = $acuerdoId AND vigencia = '$rowAcuerdo[3]'";
-        $resAdiciones = mysqli_query($linkbd, $sqlAdiciones);
-        while ($rowAdiciones = mysqli_fetch_row($resAdiciones)) {
-
-            $datos = array();
-
-            $sqlSecPresupuestal = "SELECT nombre FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = '$rowAdiciones[2]'";
-            $rowSecPresupuestal = mysqli_fetch_row(mysqli_query($linkbd, $sqlSecPresupuestal));
-
-            $secPresupuestal = $rowAdiciones[2] . " - " . $rowSecPresupuestal[0];
-
-            $sqlVigGasto = "SELECT nombre FROM ccpet_vigenciadelgasto WHERE  codigo = '$rowAdiciones[4]'";
-            $rowVigGasto = mysqli_fetch_row(mysqli_query($linkbd, $sqlVigGasto));
-
-            $vigGasto = $rowAdiciones[4] . " - " . $rowVigGasto[0];
-
-            $sqlrProyecto = "SELECT nombre FROM ccpproyectospresupuesto WHERE  codigo = '$rowAdiciones[5]'";
-            $resProyecto = mysqli_query($linkbd, $sqlrProyecto);
-            $rowProyecto = mysqli_fetch_row($resProyecto);
-
-            $proyecto = $rowAdiciones[5] . " - " . $rowProyecto[0];
-
-            $sqlrProgramatico = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador = '$rowAdiciones[6]'";
-            $resProgramatico = mysqli_query($linkbd, $sqlrProgramatico);
-            $rowProgramatico = mysqli_fetch_row($resProgramatico);
-
-            $programatico = $rowAdiciones[6] . " - " . $rowProgramatico[0];
-
-            if($rowAdiciones[0] == 'I'){
-
-                $sqlrIng = "SELECT nombre, tipo FROM cuentasingresosccpet WHERE version = $maxVersionIngresos AND codigo = '$rowAdiciones[7]' ORDER BY id ASC";
-                $resIng = mysqli_query($linkbd, $sqlrIng);
-                $rowIng = mysqli_fetch_row($resIng);
-            }
-            else {
-
-                $sqlrIng = "SELECT nombre, tipo FROM cuentasccpet WHERE version = $maxVersion AND codigo = '$rowAdiciones[7]' ORDER BY id ASC";
-                $resIng = mysqli_query($linkbd, $sqlrIng);
-                $rowIng = mysqli_fetch_row($resIng);
-            }
-
-            $cuenta = $rowAdiciones[7] . " - " . $rowIng[0];
-
-            $sqlFuente = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$rowAdiciones[8]'";
-            $rowFuente = mysqli_fetch_row(mysqli_query($linkbd, $sqlFuente));
+        
+        for($x = 0; $x < count($_POST["basesApp"]); $x++){
             
-            $fuente = $rowAdiciones[8] . " - " . $rowFuente[0];
+            $partConectBase = explode(",", $_POST["basesApp"][$x][0]);
+            $base = $partConectBase[0];
+            $usuarioBase = $partConectBase[1];
+            $unidad = $partConectBase[2];
+            $nombre = $partConectBase[3];
 
-            $valorIngreso = 0;
-            $valorGasto = 0;
+            $linkmulti = conectar_Multi($base, $usuarioBase);
+	        $linkmulti -> set_charset("utf8");
 
-            if($rowAdiciones[0] == 'I') {
-                $valorIngreso = $rowAdiciones[9];
-                $valorGasto = 0;
-            }
-            else {
+            $sqlAdiciones = "SELECT tipo_cuenta, tipo_gasto, seccion_presupuestal, medio_pago, codigo_vigenciag, bpim, programatico, cuenta, fuente, valor FROM ccpet_adiciones WHERE id_acuerdo = $acuerdoId AND vigencia = '$rowAcuerdo[3]'";
+            $resAdiciones = mysqli_query($linkmulti, $sqlAdiciones);
+            while ($rowAdiciones = mysqli_fetch_row($resAdiciones)) {
+
+                $datos = array();
+
+                $sqlSecPresupuestal = "SELECT nombre FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = '$rowAdiciones[2]'";
+                $rowSecPresupuestal = mysqli_fetch_row(mysqli_query($linkmulti, $sqlSecPresupuestal));
+
+                $secPresupuestal = $rowAdiciones[2] . " - " . $rowSecPresupuestal[0];
+
+                $sqlVigGasto = "SELECT nombre FROM ccpet_vigenciadelgasto WHERE  codigo = '$rowAdiciones[4]'";
+                $rowVigGasto = mysqli_fetch_row(mysqli_query($linkbd, $sqlVigGasto));
+
+                $vigGasto = $rowAdiciones[4] . " - " . $rowVigGasto[0];
+
+                $sqlrProyecto = "SELECT nombre FROM ccpproyectospresupuesto WHERE  codigo = '$rowAdiciones[5]'";
+                $resProyecto = mysqli_query($linkbd, $sqlrProyecto);
+                $rowProyecto = mysqli_fetch_row($resProyecto);
+
+                $proyecto = $rowAdiciones[5] . " - " . $rowProyecto[0];
+
+                $sqlrProgramatico = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador = '$rowAdiciones[6]'";
+                $resProgramatico = mysqli_query($linkbd, $sqlrProgramatico);
+                $rowProgramatico = mysqli_fetch_row($resProgramatico);
+
+                $programatico = $rowAdiciones[6] . " - " . $rowProgramatico[0];
+
+                if($rowAdiciones[0] == 'I'){
+
+                    $sqlrIng = "SELECT nombre, tipo FROM cuentasingresosccpet WHERE version = $maxVersionIngresos AND codigo = '$rowAdiciones[7]' ORDER BY id ASC";
+                    $resIng = mysqli_query($linkbd, $sqlrIng);
+                    $rowIng = mysqli_fetch_row($resIng);
+                }
+                else {
+
+                    $sqlrIng = "SELECT nombre, tipo FROM cuentasccpet WHERE version = $maxVersion AND codigo = '$rowAdiciones[7]' ORDER BY id ASC";
+                    $resIng = mysqli_query($linkbd, $sqlrIng);
+                    $rowIng = mysqli_fetch_row($resIng);
+                }
+
+                $cuenta = $rowAdiciones[7] . " - " . $rowIng[0];
+
+                $sqlFuente = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$rowAdiciones[8]'";
+                $rowFuente = mysqli_fetch_row(mysqli_query($linkbd, $sqlFuente));
+                
+                $fuente = $rowAdiciones[8] . " - " . $rowFuente[0];
+
                 $valorIngreso = 0;
-                $valorGasto = $rowAdiciones[9];
+                $valorGasto = 0;
+
+                if($rowAdiciones[0] == 'I') {
+                    $valorIngreso = $rowAdiciones[9];
+                    $valorGasto = 0;
+                }
+                else {
+                    $valorIngreso = 0;
+                    $valorGasto = $rowAdiciones[9];
+                }
+
+                $totalGastos += $valorGasto;
+                $totalIngresos += $valorIngreso;
+
+                array_push($datos, $rowAdiciones[0]); //tipo cuenta
+                array_push($datos, $rowAdiciones[1]); //tipo gasto
+                array_push($datos, $secPresupuestal); //seccion presupuestal
+                array_push($datos, $rowAdiciones[3]); //medio de pago
+                array_push($datos, $vigGasto); //Vigencia del gasto
+                array_push($datos, $proyecto); //proyecto - bpim
+                array_push($datos, $programatico); //programatico
+                array_push($datos, $cuenta); //cuenta
+                array_push($datos, $fuente); //fuente
+                array_push($datos, $valorIngreso); //dinero de ingresos
+                array_push($datos, $valorGasto); //dinero de gastos
+                
+                array_push($datos, $rowAdiciones[7]); //codigo Cuenta
+                array_push($datos, $rowIng[0]); //nombre Cuenta
+                array_push($datos, $rowAdiciones[5]); //codigo Proyecto
+                array_push($datos, $rowProyecto[0]); //nombre Proyecto
+                array_push($datos, $rowAdiciones[6]); //codigo Programatico
+                array_push($datos, $rowAdiciones[8]); //codigo fuente
+                array_push($datos, $rowAdiciones[2]); //codigo sec presupuestal
+                array_push($datos, $rowAdiciones[4]); //codigo vigencia del gasto
+                array_push($datos, $unidad); //unidad
+                array_push($datos, $nombre); //nombre
+                
+                array_push($detalles, $datos);
             }
-
-            $totalGastos += $valorGasto;
-            $totalIngresos += $valorIngreso;
-
-            array_push($datos, $rowAdiciones[0]); //tipo cuenta
-            array_push($datos, $rowAdiciones[1]); //tipo gasto
-            array_push($datos, $secPresupuestal); //seccion presupuestal
-            array_push($datos, $rowAdiciones[3]); //medio de pago
-            array_push($datos, $vigGasto); //Vigencia del gasto
-            array_push($datos, $proyecto); //proyecto - bpim
-            array_push($datos, $programatico); //programatico
-            array_push($datos, $cuenta); //cuenta
-            array_push($datos, $fuente); //fuente
-            array_push($datos, $valorIngreso); //dinero de ingresos
-            array_push($datos, $valorGasto); //dinero de gastos
-            
-            array_push($datos, $rowAdiciones[7]); //codigo Cuenta
-            array_push($datos, $rowIng[0]); //nombre Cuenta
-            array_push($datos, $rowAdiciones[5]); //codigo Proyecto
-            array_push($datos, $rowProyecto[0]); //nombre Proyecto
-            array_push($datos, $rowAdiciones[6]); //codigo Programatico
-            array_push($datos, $rowAdiciones[8]); //codigo fuente
-            array_push($datos, $rowAdiciones[2]); //codigo sec presupuestal
-            array_push($datos, $rowAdiciones[4]); //codigo vigencia del gasto
-            
-            array_push($detalles, $datos);
         }
 
         $out['detalles'] = $detalles;

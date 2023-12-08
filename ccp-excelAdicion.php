@@ -51,7 +51,7 @@
 	);
 	$objPHPExcel->getActiveSheet()->getStyle('A2:M2')->applyFromArray($borders);
 	$objPHPExcel->setActiveSheetIndex(0)
-        ->setCellValue('A2', 'Tipo cuenta')
+        ->setCellValue('A2', 'Unidad Ejecutora')
         ->setCellValue('B2', 'Tipo de gasto')
         ->setCellValue('C2', 'Sec. presupuestal')
         ->setCellValue('D2', 'Medio de pago')
@@ -83,7 +83,7 @@
 		}
 
 		$objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("A$i", $_POST['tipoCuenta'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("A$i", $_POST['unidadEjecutora'][$ii].' - '.$_POST['nombreUnidadEjecutora'][$ii] , PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("B$i", $_POST['tipoGasto'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("C$i", $_POST['secPresupuestal'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("D$i", $_POST['medioPago'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
