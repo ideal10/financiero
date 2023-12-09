@@ -154,6 +154,17 @@
                         </tr>
                         <tr>
                             <td style = "width: 10%;">
+                                <label class="labelR">Unidad</label>
+                            </td>
+                            <td style = "width: 10%;">
+                                <select style = "width: 90%;" v-model="selectUnidad" v-on:change="seccionPresupuestal">
+                                    <option value="-1">Todas</option>
+                                    <option v-for="unidad in unidadesEjecutoras" v-bind:value="unidad[0]">
+                                        {{ unidad[1] }} - {{ unidad[3] }}
+                                    </option>
+                                </select>
+                            </td>
+                            <td style = "width: 10%;">
                                 <label class="labelR">Secci&oacute;n:</label>
                             </td>
                             <td style = "width: 10%;">
@@ -174,21 +185,11 @@
                                     </option>
                                 </select>
                             </td>
-                            <td style = "width: 12%;">
-                                <label class="labelR">Vig. gasto:</label>
-                            </td>
-                            <td style = "width: 10%;">
-                                <select style = "width: 90%;" v-model="selectVigenciaGasto" v-on:change="cambiaCriteriosBusqueda">
-                                    <option value="-1">Todas</option>
-                                    <option v-for="vigenciaDeGasto in vigenciasdelgasto" v-bind:value="vigenciaDeGasto[0]">
-                                        {{ vigenciaDeGasto[1] }} - {{ vigenciaDeGasto[2] }}
-                                    </option>
-                                </select>
-                            </td>
+                           
                             <td style = "width: 8%;">
                                 <label class="labelR" for="">Fuente:</label>
                             </td>
-                            <td colspan="2">
+                            <td colspan="4">
                                 <div>
                                     <multiselect
                                         v-model="valueFuentes"
@@ -226,6 +227,18 @@
                             </td>
 
                             <td>
+                                <label class="labelR">Vig. gasto:</label>
+                            </td>
+                            <td>
+                                <select style = "width: 90%;" v-model="selectVigenciaGasto" v-on:change="cambiaCriteriosBusqueda">
+                                    <option value="-1">Todas</option>
+                                    <option v-for="vigenciaDeGasto in vigenciasdelgasto" v-bind:value="vigenciaDeGasto[0]">
+                                        {{ vigenciaDeGasto[1] }} - {{ vigenciaDeGasto[2] }}
+                                    </option>
+                                </select>
+                            </td>
+
+                            <td>
                                 <label class="labelR">Clasificador:</label>
                             </td>
                             <td>
@@ -258,8 +271,9 @@
                         <table class='tabla-ejecucion' id="tableId">
                             <thead>
                                 <tr style="text-align:Center;">
+                                    <th class="titulosnew00" style="width:2%;">Unidad</th>
+                                    <th class="titulosnew00" style="width:2%;">Sec. Presu</th>
                                     <th class="titulosnew00" style="width:2%;">Vig. gasto</th>
-                                    <th class="titulosnew00" style="width:2%;">Sec. Presupuestal</th>
                                     <th class="titulosnew00" style="width:5%;">Rubro</th>
                                     <th class="titulosnew00">Nombre</th>
                                     <th class="titulosnew00" style="width:2%;">Tipo</th>
@@ -281,8 +295,10 @@
                             </thead>
                             <tbody>
                                 <tr v-for="(row,index) in sumaTotalGastos" :key="index" v-bind:class="[ 'contenidonew01', 'sumTotal', 'agregado']">
-                                    <td style="width:2%;">{{ row[0] }}</td>
+                                    
                                     <td style="width:2%;">{{ row[1] }}</td>
+                                    <td style="width:2%;">{{ row[1] }}</td>
+                                    <td style="width:2%;">{{ row[0] }}</td>
                                     <td style="width:5%;">{{ row[2] }}</td>
                                     <td>{{ row[3] }}</td>
                                     <td style="width:2%;">{{ row[4] }}</td>
@@ -324,8 +340,10 @@
                                 </tr>
 
                                 <tr v-if="existeTotalGastosFun" v-for="(row,index) in sumaTotalGastosFuncionamiento" :key="index" v-bind:class="[ 'contenidonew01', 'sumTotalFuncionamiento', 'agregado']">
-                                    <td style="width:2%;">{{ row[0] }}</td>
+                                    
                                     <td style="width:2%;">{{ row[1] }}</td>
+                                    <td style="width:2%;">{{ row[1] }}</td>
+                                    <td style="width:2%;">{{ row[0] }}</td>
                                     <td style="width:5%;">{{ row[2] }}</td>
                                     <td>{{ row[3] }}</td>
                                     <td style="width:2%;">{{ row[4] }}</td>
@@ -367,9 +385,12 @@
                                 </tr>
 
                                 <tr v-if="existeTotalGastosInv" v-for="(row,index) in sumaTotalGastosInversion" :key="index" v-bind:class="[ 'contenidonew01', 'sumTotalFuncionamiento', 'agregado']">
-                                    <td style="width:2%;">{{ row[0] }}</td>
+                                    
                                     <td style="width:2%;">{{ row[1] }}</td>
+                                    <td style="width:2%;">{{ row[1] }}</td>
+                                    <td style="width:2%;">{{ row[0] }}</td>
                                     <td style="width:5%;">{{ row[2] }}</td>
+                                    
                                     <td>{{ row[3] }}</td>
                                     <td style="width:2%;">{{ row[4] }}</td>
                                     <td style="width:4%;">{{ row[5] }}</td>
@@ -409,27 +430,31 @@
 
                                 </tr>
 
-                                <tr v-for="(row,index) in arbol" :key="index" v-bind:class="[row[2] === 'C' ? 'captura' : 'agregado' , parseInt(row[17]) < 0 ? 'colorFila1' : (parseInt(row[13]) < parseInt(row[14]) ? 'colorFila1' : (parseInt(row[14]) < parseInt(row[15]) ? 'colorFila1' : (parseInt(row[15]) < parseInt(row[16]) ? 'colorFila1' : (index % 2 ? 'contenidonew00' : 'contenidonew01'))))]">
-                                    <td style="width:2%;">{{ row[5] }}</td>
+                                <tr v-for="(row,index) in arbol" :key="index" v-bind:class="[row[2] === 'C' ? 'captura' : 'agregado' , parseInt(row[19]) < 0 ? 'colorFila1' : (parseInt(row[15]) < parseInt(row[16]) ? 'colorFila1' : (parseInt(row[16]) < parseInt(row[17]) ? 'colorFila1' : (parseInt(row[17]) < parseInt(row[18]) ? 'colorFila1' : (index % 2 ? 'contenidonew00' : 'contenidonew01'))))]">
+                                    
+                                    <td style="width:2%;">{{ row[7] }} {{ row[8] }}</td>
                                     <td style="width:2%;">{{ row[4] }}</td>
+                                    <td style="width:2%;">{{ row[5] }}</td>
                                     <td style="width:5%;">{{ row[0] }}</td>
                                     <td>{{ row[1] }}</td>
                                     <td style="width:2%;">{{ row[2] }}</td>
                                     <td style="width:4%;">{{ row[3] }}</td>
                                     <td style="width:8%;">{{ buscarFuente(row[3]) }}</td>
                                     <td style="width:3%;">{{ row[6] }}</td>
-                                    <td style="width:6%; text-align: right;">{{ formatonumero(row[7]) }}</td>
-                                    <td style="width:6%; text-align: right;">{{ formatonumero(row[8]) }}</td>
                                     <td style="width:6%; text-align: right;">{{ formatonumero(row[9]) }}</td>
                                     <td style="width:6%; text-align: right;">{{ formatonumero(row[10]) }}</td>
                                     <td style="width:6%; text-align: right;">{{ formatonumero(row[11]) }}</td>
                                     <td style="width:6%; text-align: right;">{{ formatonumero(row[12]) }}</td>
-                                    <td style="width:6%; text-align: right;" v-on:dblclick="auxiliarPorComprobante('disponibilidad', row[3], row[0])" v-bind:class="row[2] === 'C' ? 'dobleclickCelda' : ''" title="Doble click, genera auxiliar">{{ formatonumero(row[13]) }}</td>
-                                    <td style="width:6%; text-align: right;" v-on:dblclick="auxiliarPorComprobante('compromiso', row[3], row[0])" v-bind:class="row[2] === 'C' ? 'dobleclickCelda' : ''" title="Doble click, genera auxiliar">{{ formatonumero(row[14]) }}</td>
-                                    <td style="width:6%; text-align: right;" v-on:dblclick="auxiliarPorComprobante('obligacion', row[3], row[0])" v-bind:class="row[2] === 'C' ? 'dobleclickCelda' : ''" title="Doble click, genera auxiliar">{{ formatonumero(row[15]) }}</td>
-                                    <td style="width:6%; text-align: right;" v-on:dblclick="auxiliarPorComprobante('egreso', row[3], row[0])" v-bind:class="row[2] === 'C' ? 'dobleclickCelda' : ''" title="Doble click, genera auxiliar">{{ formatonumero(row[16]) }}</td>
-                                    <td style="width:6%; text-align: right;">{{ formatonumero(row[17]) }}</td>
+                                    <td style="width:6%; text-align: right;">{{ formatonumero(row[13]) }}</td>
+                                    <td style="width:6%; text-align: right;">{{ formatonumero(row[14]) }}</td>
+                                    <td style="width:6%; text-align: right;" v-on:dblclick="auxiliarPorComprobante('disponibilidad', row[3], row[0])" v-bind:class="row[2] === 'C' ? 'dobleclickCelda' : ''" title="Doble click, genera auxiliar">{{ formatonumero(row[15]) }}</td>
+                                    <td style="width:6%; text-align: right;" v-on:dblclick="auxiliarPorComprobante('compromiso', row[3], row[0])" v-bind:class="row[2] === 'C' ? 'dobleclickCelda' : ''" title="Doble click, genera auxiliar">{{ formatonumero(row[16]) }}</td>
+                                    <td style="width:6%; text-align: right;" v-on:dblclick="auxiliarPorComprobante('obligacion', row[3], row[0])" v-bind:class="row[2] === 'C' ? 'dobleclickCelda' : ''" title="Doble click, genera auxiliar">{{ formatonumero(row[17]) }}</td>
+                                    <td style="width:6%; text-align: right;" v-on:dblclick="auxiliarPorComprobante('egreso', row[3], row[0])" v-bind:class="row[2] === 'C' ? 'dobleclickCelda' : ''" title="Doble click, genera auxiliar">{{ formatonumero(row[18]) }}</td>
+                                    <td style="width:6%; text-align: right;">{{ formatonumero(row[19]) }}</td>
 
+                                    <input type='hidden' name='unida_ejecutora[]' v-model="row[7]">
+                                    <input type='hidden' name='unida_ejecutora_nombre[]' v-model="row[8]">
                                     <input type='hidden' name='vigencia_gasto[]' v-model="row[5]">
                                     <input type='hidden' name='sec_presupuestal[]' v-model="row[4]">
                                     <input type='hidden' name='rubro[]' v-model="row[0]">
@@ -438,17 +463,17 @@
                                     <input type='hidden' name='fuente[]' v-model="row[3]">
                                     <input type='hidden' name='nombreFuente[]' v-model="buscarFuente(row[3])">
                                     <input type='hidden' name='csf[]' v-model="row[6]">
-                                    <input type='hidden' name='inicial[]' v-model="row[7]">
-                                    <input type='hidden' name='adicion[]' v-model="row[8]">
-                                    <input type='hidden' name='reduccion[]' v-model="row[9]">
-                                    <input type='hidden' name='credito[]' v-model="row[10]">
-                                    <input type='hidden' name='contraCredito[]' v-model="row[11]">
-                                    <input type='hidden' name='definitivo[]' v-model="row[12]">
-                                    <input type='hidden' name='disponibilidad[]' v-model="row[13]">
-                                    <input type='hidden' name='compromiso[]' v-model="row[14]">
-                                    <input type='hidden' name='obligacion[]' v-model="row[15]">
-                                    <input type='hidden' name='egreso[]' v-model="row[16]">
-                                    <input type='hidden' name='saldo[]' v-model="row[17]">
+                                    <input type='hidden' name='inicial[]' v-model="row[9]">
+                                    <input type='hidden' name='adicion[]' v-model="row[10]">
+                                    <input type='hidden' name='reduccion[]' v-model="row[11]">
+                                    <input type='hidden' name='credito[]' v-model="row[12]">
+                                    <input type='hidden' name='contraCredito[]' v-model="row[13]">
+                                    <input type='hidden' name='definitivo[]' v-model="row[14]">
+                                    <input type='hidden' name='disponibilidad[]' v-model="row[15]">
+                                    <input type='hidden' name='compromiso[]' v-model="row[16]">
+                                    <input type='hidden' name='obligacion[]' v-model="row[17]">
+                                    <input type='hidden' name='egreso[]' v-model="row[18]">
+                                    <input type='hidden' name='saldo[]' v-model="row[19]">
                                 </tr>
                             </tbody>
                         </table>

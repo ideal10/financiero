@@ -26,89 +26,111 @@
         $detallesAd = array();
         $totalIng = 0;
         $totalGastos = 0;
-        $sqlr = "SELECT tipo_cuenta, tipo_gasto, seccion_presupuestal, medio_pago, codigo_vigenciag, bpim, programatico, cuenta, fuente, valor  FROM ccpet_adiciones WHERE  id_acuerdo = '".$_GET['idAcuerdo']."'";
-        $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
-            $detallesAgregar = array();
-            array_push($detallesAgregar, $row[0]);
-            array_push($detallesAgregar, $row[1]);
-            array_push($detallesAgregar, $row[2]);
 
-            $sqlrSec = "SELECT nombre FROM pptoseccion_presupuestal WHERE  id_seccion_presupuestal = '$row[2]'";
-            $resSec = mysqli_query($linkbd, $sqlrSec);
-            $rowSec = mysqli_fetch_row($resSec);
+        for($x = 0; $x < count($_POST["basesApp"]); $x++){
+            
+            $partConectBase = explode(",", $_POST["basesApp"][$x][0]);
+            $base = $partConectBase[0];
+            $usuarioBase = $partConectBase[1];
+            $unidad = $partConectBase[2];
+            $nombre = $partConectBase[3];
+            $tipo = $partConectBase[4];
+            $id = $partConectBase[5];
 
-            array_push($detallesAgregar, $rowSec[0]);
-            array_push($detallesAgregar, $row[3]);
-            array_push($detallesAgregar, $row[4]);
+            $linkmulti = conectar_Multi($base, $usuarioBase);
+	        $linkmulti -> set_charset("utf8");
 
-            $sqlrVig = "SELECT nombre FROM ccpet_vigenciadelgasto WHERE  codigo = '$row[4]'";
-            $resVig = mysqli_query($linkbd, $sqlrVig);
-            $rowVig = mysqli_fetch_row($resVig);
+            $sqlr = "SELECT tipo_cuenta, tipo_gasto, seccion_presupuestal, medio_pago, codigo_vigenciag, bpim, programatico, cuenta, fuente, valor  FROM ccpet_adiciones WHERE  id_acuerdo = '".$_GET['idAcuerdo']."'";
+            $res = mysqli_query($linkmulti, $sqlr);
+            while($row = mysqli_fetch_row($res)){
+                $detallesAgregar = array();
+                array_push($detallesAgregar, $row[0]);
+                array_push($detallesAgregar, $row[1]);
+                array_push($detallesAgregar, $row[2]);
 
-            array_push($detallesAgregar, $rowVig[0]);
+                $sqlrSec = "SELECT nombre FROM pptoseccion_presupuestal WHERE  id_seccion_presupuestal = '$row[2]'";
+                $resSec = mysqli_query($linkmulti, $sqlrSec);
+                $rowSec = mysqli_fetch_row($resSec);
 
-            array_push($detallesAgregar, $row[5]);
+                array_push($detallesAgregar, $rowSec[0]);
+                array_push($detallesAgregar, $row[3]);
+                array_push($detallesAgregar, $row[4]);
 
-            $sqlrProyecto = "SELECT nombre FROM ccpproyectospresupuesto WHERE  codigo = '$row[5]'";
-            $resProyecto = mysqli_query($linkbd, $sqlrProyecto);
-            $rowProyecto = mysqli_fetch_row($resProyecto);
+                $sqlrVig = "SELECT nombre FROM ccpet_vigenciadelgasto WHERE  codigo = '$row[4]'";
+                $resVig = mysqli_query($linkbd, $sqlrVig);
+                $rowVig = mysqli_fetch_row($resVig);
 
-            array_push($detallesAgregar, $rowProyecto[0]);
+                array_push($detallesAgregar, $rowVig[0]);
 
-            array_push($detallesAgregar, $row[6]);
+                array_push($detallesAgregar, $row[5]);
 
-            $sqlrProgramatico = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador = '$row[6]'";
-            $resProgramatico = mysqli_query($linkbd, $sqlrProgramatico);
-            $rowProgramatico = mysqli_fetch_row($resProgramatico);
+                $sqlrProyecto = "SELECT nombre FROM ccpproyectospresupuesto WHERE  codigo = '$row[5]'";
+                $resProyecto = mysqli_query($linkbd, $sqlrProyecto);
+                $rowProyecto = mysqli_fetch_row($resProyecto);
 
-            array_push($detallesAgregar, $rowProgramatico[0]);
+                array_push($detallesAgregar, $rowProyecto[0]);
 
-            array_push($detallesAgregar, $row[7]);
+                array_push($detallesAgregar, $row[6]);
 
-            if($row[0] == 'I'){
+                $sqlrProgramatico = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador = '$row[6]'";
+                $resProgramatico = mysqli_query($linkbd, $sqlrProgramatico);
+                $rowProgramatico = mysqli_fetch_row($resProgramatico);
 
-                $sqlrIng = "SELECT nombre, tipo FROM cuentasingresosccpet WHERE version = $maxVersionIngresos AND codigo = '$row[7]' ORDER BY id ASC";
-                $resIng = mysqli_query($linkbd, $sqlrIng);//echo $sqlr;
-                $rowIng = mysqli_fetch_row($resIng);
+                array_push($detallesAgregar, $rowProgramatico[0]);
 
-                array_push($detallesAgregar, $rowIng[0]);
-                
-            }else{
+                array_push($detallesAgregar, $row[7]);
 
-                $sqlrGastos = "SELECT nombre, tipo FROM cuentasccpet WHERE version = $maxVersion AND codigo = '$row[7]' ORDER BY id ASC";
-                $resGastos = mysqli_query($linkbd, $sqlrGastos);
-                $rowGastos = mysqli_fetch_row($resGastos);
-                array_push($detallesAgregar, $rowGastos[0]);
+                if($row[0] == 'I'){
+
+                    $sqlrIng = "SELECT nombre, tipo FROM cuentasingresosccpet WHERE version = $maxVersionIngresos AND codigo = '$row[7]' ORDER BY id ASC";
+                    $resIng = mysqli_query($linkbd, $sqlrIng);//echo $sqlr;
+                    $rowIng = mysqli_fetch_row($resIng);
+
+                    array_push($detallesAgregar, $rowIng[0]);
+                    
+                }else{
+
+                    $sqlrGastos = "SELECT nombre, tipo FROM cuentasccpet WHERE version = $maxVersion AND codigo = '$row[7]' ORDER BY id ASC";
+                    $resGastos = mysqli_query($linkbd, $sqlrGastos);
+                    $rowGastos = mysqli_fetch_row($resGastos);
+                    array_push($detallesAgregar, $rowGastos[0]);
+
+                }
+
+                array_push($detallesAgregar, $row[8]);
+
+                $sqlrMaxFuente = "SELECT MAX(version) FROM ccpet_fuentes_cuipo";
+                $resMaxFuente = mysqli_query($linkbd, $sqlrMaxFuente);
+                $rowMaxFuente = mysqli_fetch_row($resMaxFuente);
+                //echo $_GET['programatico'];
+
+                $sqlFuente = "SELECT ccp_f.nombre FROM ccpet_fuentes_cuipo AS ccp_f WHERE ccp_f.version = '$rowMaxFuente[0]' AND ccp_f.codigo_fuente='$row[8]' AND  LENGTH(ccp_f.codigo_fuente) > 6";
+                $resFuente = mysqli_query($linkbd, $sqlFuente);
+                $rowFuente = mysqli_fetch_row($resFuente);
+
+                array_push($detallesAgregar, $rowFuente[0]);
+
+                if($row[0] == 'I'){
+                    array_push($detallesAgregar, $row[9]);
+                    array_push($detallesAgregar, 0);
+                    $totalIng+=$row[9];
+
+                }else{
+                    array_push($detallesAgregar, 0);
+                    array_push($detallesAgregar, $row[9]);
+                    $totalGastos+=$row[9];
+                }
+
+                array_push($detallesAgregar, $id);
+                array_push($detallesAgregar, $unidad);
+                array_push($detallesAgregar, $nombre);
+                array_push($detallesAgregar, $base);
+                array_push($detallesAgregar, $tipo);
+                array_push($detallesAgregar, $usuarioBase);
+
+                array_push($detallesAd, $detallesAgregar);
 
             }
-
-            array_push($detallesAgregar, $row[8]);
-
-            $sqlrMaxFuente = "SELECT MAX(version) FROM ccpet_fuentes_cuipo";
-            $resMaxFuente = mysqli_query($linkbd, $sqlrMaxFuente);
-            $rowMaxFuente = mysqli_fetch_row($resMaxFuente);
-            //echo $_GET['programatico'];
-
-            $sqlFuente = "SELECT ccp_f.nombre FROM ccpet_fuentes_cuipo AS ccp_f WHERE ccp_f.version = '$rowMaxFuente[0]' AND ccp_f.codigo_fuente='$row[8]' AND  LENGTH(ccp_f.codigo_fuente) > 6";
-            $resFuente = mysqli_query($linkbd, $sqlFuente);
-            $rowFuente = mysqli_fetch_row($resFuente);
-
-            array_push($detallesAgregar, $rowFuente[0]);
-
-            if($row[0] == 'I'){
-                array_push($detallesAgregar, $row[9]);
-                array_push($detallesAgregar, 0);
-                $totalIng+=$row[9];
-
-            }else{
-                array_push($detallesAgregar, 0);
-                array_push($detallesAgregar, $row[9]);
-                $totalGastos+=$row[9];
-            }
-
-            array_push($detallesAd, $detallesAgregar);
-
         }
 
         $out['detallesAd'] = $detallesAd;
@@ -128,6 +150,16 @@
 
         $out['cuentasCcpet'] = $cuentasCcpet;
 
+    }
+
+    if($action == 'unidades'){
+        $uniEjecutoras = [];
+        $sqlr = "SELECT * FROM redglobal WHERE cuipo = 'S' ORDER BY id ASC";
+        $res = mysqli_query($linkbd, $sqlr);
+        while($row = mysqli_fetch_row($res)){
+            array_push($uniEjecutoras, $row);
+        }
+        $out['uniEjecutoras'] = $uniEjecutoras;
     }
 
     if($action == 'filtrarCuentas'){
@@ -288,16 +320,33 @@
 
     if($action == 'guardarAd'){
 
+
+        for($x = 0; $x < count($_POST["basesApp"]); $x++){
+            
+            $partConectBase = explode(",", $_POST["basesApp"][$x][0]);
+            $base = $partConectBase[0];
+            $usuarioBase = $partConectBase[1];
+
+            $linkmulti = conectar_Multi($base, $usuarioBase);
+	        $linkmulti -> set_charset("utf8");
+
+            $sqlr = "DELETE FROM ccpet_adiciones WHERE id_acuerdo = '".$_POST['acto_administrativo']."'";
+            mysqli_query($linkmulti, $sqlr);
+        }
+
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 		$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 
-        $sqlr = "DELETE FROM ccpet_adiciones WHERE id_acuerdo = '".$_POST['acto_administrativo']."'";
-        mysqli_query($linkbd, $sqlr);
+        $vigencia = '';
+        $id_acuerdo = '';
+        $estado = '';
+
+        $vigencia = $_POST["vigencia"];
+        $id_acuerdo = $_POST["acto_administrativo"];
+        $estado = 'S';
 
         for($x = 0; $x < count($_POST["detallesAd"]); $x++){
 
-            $vigencia = '';
-            $id_acuerdo = '';
             $tipo_cuenta = '';
             $tipo_gasto = '';
             $seccion_presupuestal = '';
@@ -308,11 +357,9 @@
             $cuenta = '';
             $fuente = '';
             $valor = '';
-            $estado = '';
+            
             
 
-            $vigencia = $_POST["vigencia"];
-            $id_acuerdo = $_POST["acto_administrativo"];
             $tipo_cuenta = $_POST["detallesAd"][$x][0];
             $tipo_gasto = $_POST["detallesAd"][$x][1];
             $seccion_presupuestal = $_POST["detallesAd"][$x][2];
@@ -327,15 +374,19 @@
             }else{
                 $valor = $_POST["detallesAd"][$x][16];
             }
-            
-            $estado = 'S';
 
-            $sqlrD = "INSERT INTO ccpet_adiciones(vigencia, id_acuerdo, fecha, tipo_cuenta, tipo_gasto, seccion_presupuestal, medio_pago, codigo_vigenciag, bpim, programatico, cuenta, fuente, valor, estado) VALUES ('".$vigencia."', '".$id_acuerdo."', '".$fechaf."', '".$tipo_cuenta."', '".$tipo_gasto."', '".$seccion_presupuestal."', '".$medio_pago."', '$codigo_vigenciag', '".$bpim."', '".$programatico."', '".$cuenta."', '".$fuente."', '".$valor."', '".$estado."')";
-            mysqli_query($linkbd, $sqlrD);
+            $base = $_POST["detallesAd"][$x][20];
+            $usuario = $_POST["detallesAd"][$x][22];
 
+            $origen = $_POST["detallesAd"][$x][21];
+            
             
 
-            
+            $sqlrD = "INSERT INTO ccpet_adiciones(vigencia, id_acuerdo, fecha, tipo_cuenta, tipo_gasto, seccion_presupuestal, medio_pago, codigo_vigenciag, bpim, programatico, cuenta, fuente, valor, estado, origen) VALUES ('".$vigencia."', '".$id_acuerdo."', '".$fechaf."', '".$tipo_cuenta."', '".$tipo_gasto."', '".$seccion_presupuestal."', '".$medio_pago."', '$codigo_vigenciag', '".trim($bpim)."', '".trim($programatico)."', '".trim($cuenta)."', '".trim($fuente)."', '".$valor."', '".$estado."', '".$origen."')";
+            $linkmulti = conectar_Multi($base, $usuario);
+	        $linkmulti -> set_charset("utf8");
+            mysqli_query($linkmulti, $sqlrD);
+
         }
         //echo $_POST["finalizar"]."hola";
         if($_POST["finalizar"]){
@@ -346,6 +397,7 @@
         $out['insertaBien'] = true;
 
     }
+
 
     header("Content-type: application/json");
     echo json_encode($out);

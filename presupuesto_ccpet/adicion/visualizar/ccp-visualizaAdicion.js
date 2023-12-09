@@ -15,11 +15,15 @@ var app = new Vue({
         detalles: [],
         totalGasto: 0,
         totalIngreso: 0,
+        uniEjecutoras: [],
+        basesApp: [],
     },
 
-    mounted: function(){
+    mounted: async function(){
 
+        await this.uniEjecutorasSearch();
         this.traeDatosFormulario();
+        
     },
 
     methods: 
@@ -45,11 +49,42 @@ var app = new Vue({
             return results === null ? "" : decodeURIComponent(results[1].replace(/\+/g, " "));
         },
 
+        uniEjecutorasSearch: async function(){
+
+            await axios.post('presupuesto_ccpet/adicion/crear/ccp-adicion.php?action=unidades')
+            .then(
+                (response)=>{
+                    this.uniEjecutoras = response.data.uniEjecutoras;
+                }
+            );
+            this.bases();
+        },
+
+        bases(){
+            const basesUnidad = this.uniEjecutoras.map(uniEjecutora => {
+                return  {
+                            base: uniEjecutora[2], 
+                            usuario: uniEjecutora[6],
+                            unidad: uniEjecutora[1],
+                            nombre: uniEjecutora[3].toLowerCase(),
+                            tipo: uniEjecutora[4],
+                            id: uniEjecutora[0],
+                        };
+            });
+            this.basesApp = basesUnidad;
+        },
+
         traeDatosFormulario: async function() {
 
             const acuerdoId = this.traeParametros('id');
+
+            let formData = new FormData();
+            console.log(this.basesApp);
+            this.basesApp.map((b, i) => {
+                formData.append("basesApp["+i+"][]", Object.values(b));
+            })
             
-            await axios.post('presupuesto_ccpet/adicion/visualizar/ccp-visualizaAdicion.php?action=datosFormulario&acuerdoId='+acuerdoId)
+            await axios.post('presupuesto_ccpet/adicion/visualizar/ccp-visualizaAdicion.php?action=datosFormulario&acuerdoId='+acuerdoId, formData)
             .then((response) => {
                 
                 this.fecha = response.data.fecha;
