@@ -43,10 +43,15 @@
 
     if($action == 'secciones'){
 
-        $base = $_POST['base'];
-        $usuarioBase = $_POST['usuario'];
-        $linkmulti = conectar_Multi($base, $usuarioBase);
-	    $linkmulti -> set_charset("utf8");
+        if(isset($_POST['base']) && isset($_POST['usuario'])){
+            $base = $_POST['base'];
+            $usuarioBase = $_POST['usuario'];
+            $linkmulti = conectar_Multi($base, $usuarioBase);
+            $linkmulti -> set_charset("utf8");
+        }else{
+            $linkmulti = $linkbd;
+        }
+        
 
         $sql = "SELECT * FROM pptoseccion_presupuestal WHERE estado = 'S'";
         $res = mysqli_query($linkmulti, $sql);
