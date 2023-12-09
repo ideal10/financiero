@@ -14,23 +14,23 @@
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
 			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=strtoupper($row[1]);}
-			$this->Image('imagenes/escudo.jpg',  15, 14, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
+			$this->Image('imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
-			$this->RoundedRect(10, 10, 277, 31, 1,''); //Borde del encabezado
-			$this->Cell(35,31,'','R',0,'L');  //Linea que separa el encabazado verticalmente
-			$this->SetY(10);
+			$this->RoundedRect(10, 10, 277, 25, 1,''); //Borde del encabezado
+			$this->Cell(26,25,'','R',0,'L');  //Linea que separa el encabazado verticalmente
+			$this->SetY(8);
 			$this->SetX(80);
-			$this->SetFont('helvetica','B',12);
+			$this->SetFont('helvetica','B',9);
 			$this->Cell(160,15,"$rs",0,0,'C'); 
-			$this->SetY(16);
+			$this->SetY(12);
 			$this->SetX(80);
-			$this->SetFont('helvetica','B',8);
+			$this->SetFont('helvetica','B',7);
 			$this->Cell(160,15,'NIT: '.$nit,0,0,'C');
-			$this->SetY(27);
-			$this->SetX(45);
-			$this->SetFont('helvetica','B',14);
-			$this->Cell(242,14,"COMPROBANTE EGRESO",1,0,'C'); 
+			$this->SetY(23);
+			$this->SetX(36);
+			$this->SetFont('helvetica','B',11);
+			$this->Cell(251,12,"COMPROBANTE EGRESO",'T',0,'C'); 
 			$this->SetFont('helvetica','I',10);
 			$this->SetY(27);
 			$this->SetX(62);
@@ -39,17 +39,16 @@
 			{
 				if($_POST['movimiento']=='401' || $_POST['movimiento']=='402'){$mov="DOCUMENTO DE REVERSION";}
 			}
-			$this->SetFont('helvetica','B',10);
-			$this->Cell(100,7,$mov,'T',0,'C',false,0,1); 
-			$this->SetFont('helvetica','B',9);
-			$this->SetY(27);
-			$this->SetX(241);
-			$this->Cell(46,5," NUMERO: ".$_POST['egreso'],"TL",0,'L');
-			$this->SetY(31);
-			$this->SetX(241);
+
+			$this->SetFont('helvetica','B',6);
+			$this->SetY(23);
+			$this->SetX(257);
+			$this->Cell(30,5," NUMERO: ".$_POST['egreso'],"L",0,'L');
+			$this->SetY(26);
+			$this->SetX(257);
 			$this->Cell(35,6," FECHA: ".$_POST['fecha'],"L",0,'L');
-			$this->SetY(36);
-			$this->SetX(241);
+			$this->SetY(30);
+			$this->SetX(257);
 			$this->Cell(35,5," VIGENCIA: ".$_POST['vigencia'],"L",0,'L');
 			
 			}
@@ -106,8 +105,8 @@
 	$pdf->SetTitle('Certificados');
 	$pdf->SetSubject('Certificado de Disponibilidad');
 	$pdf->SetKeywords('TCPDF, PDF, example, test, guide');
-	$pdf->SetMargins(10, 45, 10);// set margins
-	$pdf->SetHeaderMargin(45);// set margins
+	$pdf->SetMargins(10, 38, 10);// set margins
+	$pdf->SetHeaderMargin(38);// set margins
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
@@ -120,10 +119,10 @@
 	$pdf->AddPage();
 
 	$pdf->SetFont('helvetica','B',12);
-	$pdf->SetY(46);
+	$pdf->SetY(38);
 	$pdf->cell(130);
 	$pdf->cell(100,8,'NETO A PAGAR: ',0,0,'R');
-	$pdf->RoundedRect(239, 46 ,48, 8, 1,'');
+	$pdf->RoundedRect(239, 38 ,48, 8, 1,'');
 	$pdf->cell(45,8,'$'.number_format($_POST['valorpagar'],2),0,'C');
 	$pdf->ln(10);
 
