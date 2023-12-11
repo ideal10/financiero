@@ -148,9 +148,10 @@
 	}
 	$pdf->cell(95,4,$_POST['tercerocta'],'R',1,'L',1);
 	$pdf->SetFont('helvetica','B',7);
+	
 	$pdf->cell(0.2);
 
-	$concepto = strtolower($_POST['concepto']);
+	$concepto = ucfirst(strtolower($_POST['concepto']));
 	$lineass = $pdf->getNumLines($concepto, 174);
 	$alturadt=(4*$lineass);
 	$pdf->MultiCell(35,$alturadt,'Concepto: ', 'LB', 'J', 0, 0, '', '', true, 0, false, true, $alturadt, 'T');
@@ -160,7 +161,7 @@
 	//	$pdf->Cell(199,$altura,"CONCEPTO:  ".iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($_POST['concepto'])),'LR','L',true,1,'','',true,0,false,true,$altura,'M',false);
 	
 	
-	$pdf->SetFillColor(255,255,255);
+	$pdf->SetFillColor(245,245,245);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(0.2);
 	$pdf->cell(35,4,'No CxP::','L',0,'L',1);
@@ -170,7 +171,7 @@
 	$pdf->cell(35,4,'Forma Pago:',0,0,'L',1);
 	$pdf->SetFont('helvetica','',7);
 	$pdf->cell(95,4,''.strtoupper($_POST['tipop']),'R',1,'L',1);
-	$pdf->SetFillColor(245,245,245);
+	$pdf->SetFillColor(255,255,255);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(0.2);
 	$pdf->cell(35,4,'Banco: ','L',0,'L',1);
@@ -180,13 +181,13 @@
 	$pdf->cell(35,4,'N Cta.:',0,0,'L',1);
 	$pdf->SetFont('helvetica','',7);
 	$pdf->cell(95,4,''.$_POST['tcta'].' '.$_POST['cb'],'R',1,'L',1);
-	$pdf->SetFillColor(255,255,255);
+	$pdf->SetFillColor(245,245,245);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(0.2);
 	$pdf->cell(35,4,'Cheque/Tranf.:','L',0,'L',1);
 	$pdf->SetFont('helvetica','',7);
 	$pdf->cell(242,4,''.$_POST['ntransfe'].$_POST['ncheque'],'R',1,'L',1);
-	$pdf->SetFillColor(245,245,245);
+	$pdf->SetFillColor(255,255,255);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(0.2);
 	$pdf->cell(35,4,'Valor Pago:','L',0,'L',1);
@@ -200,13 +201,13 @@
 	$pdf->cell(25,4,'Iva: ',0,0,'L',1);
 	$pdf->SetFont('helvetica','',7);
 	$pdf->cell(42,4,'$'.number_format($_POST['iva'],2),'R',1,'L',1);
-	$pdf->SetFillColor(255,255,255);
+	$pdf->SetFillColor(245,245,245);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(0.2);
 	$pdf->cell(35,4,'Neto a Pagar:','L',0,'L',1);
 	$pdf->SetFont('helvetica','',7);
 	$pdf->cell(242,4,'$'.number_format($_POST['valorpagar'],2),'R',1,'L',1);
-	$pdf->SetFillColor(245,245,245);
+	$pdf->SetFillColor(255,255,255);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(0.2);
 	$pdf->cell(35,4,'Son: ','LB',0,'L',1);
