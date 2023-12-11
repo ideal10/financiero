@@ -29,7 +29,7 @@
 			$this->Cell(160,15,'NIT: '.$nit,0,0,'C');
 			$this->SetY(23);
 			$this->SetX(36);
-			$this->SetFont('helvetica','B',11);
+			$this->SetFont('helvetica','B',9);
 			$this->Cell(251,12,"COMPROBANTE EGRESO",'T',0,'C'); 
 			$this->SetFont('helvetica','I',10);
 			$this->SetY(27);
@@ -41,16 +41,22 @@
 			}
 
 			$this->SetFont('helvetica','B',6);
-			$this->SetY(23);
+			$this->SetY(10);
 			$this->SetX(257);
 			$this->Cell(30,5," NUMERO: ".$_POST['egreso'],"L",0,'L');
-			$this->SetY(26);
+			$this->SetY(13.5);
 			$this->SetX(257);
 			$this->Cell(35,6," FECHA: ".$_POST['fecha'],"L",0,'L');
-			$this->SetY(30);
+			$this->SetY(18);
 			$this->SetX(257);
 			$this->Cell(35,5," VIGENCIA: ".$_POST['vigencia'],"L",0,'L');
+
+			$this->SetFont('helvetica','B',8);
+			$this->SetY(25);
 			
+			$this->cell(248,8,'NETO A PAGAR: ',0,0,'R');
+			$this->RoundedRect(257.5, 26 ,27, 6, 1,'');
+			$this->cell(45,8,'$'.number_format($_POST['valorpagar'],2),0,'C');
 			}
 		public function Footer() 
 		{
@@ -118,129 +124,122 @@
 	// ---------------------------------------------------------
 	$pdf->AddPage();
 
-	$pdf->SetFont('helvetica','B',12);
-	$pdf->SetY(38);
-	$pdf->cell(130);
-	$pdf->cell(100,8,'NETO A PAGAR: ',0,0,'R');
-	$pdf->RoundedRect(239, 38 ,48, 8, 1,'');
-	$pdf->cell(45,8,'$'.number_format($_POST['valorpagar'],2),0,'C');
-	$pdf->ln(10);
 
 	$pdf->SetFillColor(255,255,255);
 	$pdf->cell(0.2);
-	$pdf->SetFont('helvetica','B',10);
-	$pdf->cell(35,5,'Beneficiario: ','LT',0,'L',1);
-	$pdf->SetFont('helvetica','',9);
+	$pdf->SetFont('helvetica','B',7);
+	$pdf->cell(35,4,'Beneficiario: ','LT',0,'L',1);
+	$pdf->SetFont('helvetica','',7);
 	$ntercero = $_POST['ntercero'];
-	$pdf->cell(242,5,''.substr(ucwords($ntercero),0,100),'TR',1,'L',0);
+	$pdf->cell(242,4,''.substr(ucwords($ntercero),0,100),'TR',1,'L',0);
 	$pdf->cell(0.2);  
 	$pdf->SetFillColor(245,245,245);
-	$pdf->SetFont('helvetica','B',10);
-	$pdf->cell(35,5,'C.C. o NIT: ','L',0,'L',1);
-	$pdf->SetFont('helvetica','',9);
-	$pdf->cell(112,5,''.$_POST['tercero'],0,0,'L',1);
-	$pdf->SetFont('helvetica','B',10);
-	$pdf->cell(35,5,'Cta Beneficiario:',0,0,'L',1);
-	$pdf->SetFont('helvetica','',9);
+	$pdf->SetFont('helvetica','B',7);
+	$pdf->cell(35,4,'C.C o NIT: ','L',0,'L',1);
+	$pdf->SetFont('helvetica','',7);
+	$pdf->cell(112,4,''.$_POST['tercero'],0,0,'L',1);
+	$pdf->SetFont('helvetica','B',7);
+	$pdf->cell(35,4,'Cta Beneficiario:',0,0,'L',1);
+	$pdf->SetFont('helvetica','',7);
 	if(mb_strlen ($_POST['tercerocta']) < 50){
-		$pdf->SetFont('helvetica','',9);
-	}else{
 		$pdf->SetFont('helvetica','',7);
+	}else{
+		$pdf->SetFont('helvetica','',5);
 	}
-	$pdf->cell(95,5,$_POST['tercerocta'],'R',1,'L',1);
-	$pdf->SetFont('helvetica','B',10);
+	$pdf->cell(95,4,$_POST['tercerocta'],'R',1,'L',1);
+	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(0.2);
 
 	$concepto = strtolower($_POST['concepto']);
 	$lineass = $pdf->getNumLines($concepto, 174);
-	$alturadt=(4.5*$lineass);
-	$pdf->MultiCell(35,$alturadt,'CONCEPTO: ', 'LB', 'J', 0, 0, '', '', true, 0, false, true, $alturadt, 'T');
-	$pdf->SetFont('helvetica','',10);
+	$alturadt=(4*$lineass);
+	$pdf->MultiCell(35,$alturadt,'Concepto: ', 'LB', 'J', 0, 0, '', '', true, 0, false, true, $alturadt, 'T');
+	$pdf->SetFont('helvetica','',7);
 	$pdf->MultiCell(242,$alturadt,"$concepto",'RB','L',false,1,'','',true,0,false,true,$alturadt,'T',false);
 
 	//	$pdf->Cell(199,$altura,"CONCEPTO:  ".iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($_POST['concepto'])),'LR','L',true,1,'','',true,0,false,true,$altura,'M',false);
 	
 	
 	$pdf->SetFillColor(255,255,255);
-	$pdf->SetFont('helvetica','B',10);
+	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(0.2);
-	$pdf->cell(35,5,'No CxP::','L',0,'L',1);
-	$pdf->SetFont('helvetica','',10);
-	$pdf->cell(112,5,''.$_POST['orden'],0,0,'L',1);
-	$pdf->SetFont('helvetica','B',10);
-	$pdf->cell(35,5,'FORMA PAGO:',0,0,'L',1);
-	$pdf->SetFont('helvetica','',10);
-	$pdf->cell(95,5,''.strtoupper($_POST['tipop']),'R',1,'L',1);
+	$pdf->cell(35,4,'No CxP::','L',0,'L',1);
+	$pdf->SetFont('helvetica','',7);
+	$pdf->cell(112,4,''.$_POST['orden'],0,0,'L',1);
+	$pdf->SetFont('helvetica','B',7);
+	$pdf->cell(35,4,'Forma Pago:',0,0,'L',1);
+	$pdf->SetFont('helvetica','',7);
+	$pdf->cell(95,4,''.strtoupper($_POST['tipop']),'R',1,'L',1);
 	$pdf->SetFillColor(245,245,245);
-	$pdf->SetFont('helvetica','B',10);
+	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(0.2);
-	$pdf->cell(35,5,'BANCO: ','L',0,'L',1);
-	$pdf->SetFont('helvetica','',10);
-	$pdf->cell(112,5,''.substr(strtoupper($_POST['nbanco']),0,80),0,0,'L',1);
-	$pdf->SetFont('helvetica','B',10);
-	$pdf->cell(35,5,'N Cta.:',0,0,'L',1);
-	$pdf->SetFont('helvetica','',10);
-	$pdf->cell(95,5,''.$_POST['tcta'].' '.$_POST['cb'],'R',1,'L',1);
+	$pdf->cell(35,4,'Banco: ','L',0,'L',1);
+	$pdf->SetFont('helvetica','',7);
+	$pdf->cell(112,4,''.substr(strtoupper($_POST['nbanco']),0,80),0,0,'L',1);
+	$pdf->SetFont('helvetica','B',7);
+	$pdf->cell(35,4,'N Cta.:',0,0,'L',1);
+	$pdf->SetFont('helvetica','',7);
+	$pdf->cell(95,4,''.$_POST['tcta'].' '.$_POST['cb'],'R',1,'L',1);
 	$pdf->SetFillColor(255,255,255);
-	$pdf->SetFont('helvetica','B',10);
+	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(0.2);
-	$pdf->cell(35,5,'CHEQUE/TRANSF.:','L',0,'L',1);
-	$pdf->SetFont('helvetica','',10);
-	$pdf->cell(242,5,''.$_POST['ntransfe'].$_POST['ncheque'],'R',1,'L',1);
+	$pdf->cell(35,4,'Cheque/Tranf.:','L',0,'L',1);
+	$pdf->SetFont('helvetica','',7);
+	$pdf->cell(242,4,''.$_POST['ntransfe'].$_POST['ncheque'],'R',1,'L',1);
 	$pdf->SetFillColor(245,245,245);
-	$pdf->SetFont('helvetica','B',10);
+	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(0.2);
-	$pdf->cell(35,5,'Valor Pago:','L',0,'L',1);
-	$pdf->SetFont('helvetica','',10);
-	$pdf->cell(80,5,'$'.number_format($_POST['valororden'],2),0,0,'L',1);
-	$pdf->SetFont('helvetica','B',10);
-	$pdf->cell(25,5,'Retenciones: ',0,0,'L',1);
-	$pdf->SetFont('helvetica','',10);
-	$pdf->cell(70,5,'$'.number_format($_POST['retenciones'],2),0,0,'L',1);
-	$pdf->SetFont('helvetica','B',10);
-	$pdf->cell(25,5,'Iva: ',0,0,'L',1);
-	$pdf->SetFont('helvetica','',10);
-	$pdf->cell(42,5,'$'.number_format($_POST['iva'],2),'R',1,'L',1);
+	$pdf->cell(35,4,'Valor Pago:','L',0,'L',1);
+	$pdf->SetFont('helvetica','',7);
+	$pdf->cell(80,4,'$'.number_format($_POST['valororden'],2),0,0,'L',1);
+	$pdf->SetFont('helvetica','B',7);
+	$pdf->cell(25,4,'Retenciones: ',0,0,'L',1);
+	$pdf->SetFont('helvetica','',7);
+	$pdf->cell(70,4,'$'.number_format($_POST['retenciones'],2),0,0,'L',1);
+	$pdf->SetFont('helvetica','B',7);
+	$pdf->cell(25,4,'Iva: ',0,0,'L',1);
+	$pdf->SetFont('helvetica','',7);
+	$pdf->cell(42,4,'$'.number_format($_POST['iva'],2),'R',1,'L',1);
 	$pdf->SetFillColor(255,255,255);
-	$pdf->SetFont('helvetica','B',10);
+	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(0.2);
-	$pdf->cell(35,5,'Neto a Pagar:','L',0,'L',1);
-	$pdf->SetFont('helvetica','',10);
-	$pdf->cell(242,5,'$'.number_format($_POST['valorpagar'],2),'R',1,'L',1);
+	$pdf->cell(35,4,'Neto a Pagar:','L',0,'L',1);
+	$pdf->SetFont('helvetica','',7);
+	$pdf->cell(242,4,'$'.number_format($_POST['valorpagar'],2),'R',1,'L',1);
 	$pdf->SetFillColor(245,245,245);
-	$pdf->SetFont('helvetica','B',10);
+	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(0.2);
-	$pdf->cell(35,5,'Son: ','LB',0,'L',1);
-	$pdf->SetFont('helvetica','',9);
-	$pdf->cell(242,5,''.strtoupper($_POST['letras']),'BR',0,'L',1);
+	$pdf->cell(35,4,'Son: ','LB',0,'L',1);
+	$pdf->SetFont('helvetica','',7);
+	$pdf->cell(242,4,''.strtoupper($_POST['letras']),'BR',0,'L',1);
 
 
-	$pdf->ln(8);
+	$pdf->ln(6);
 
 
 	$y=$pdf->GetY();
 	$pdf->SetY($y);
 	$pdf->SetFillColor(222,222,222);
-	$pdf->SetFont('helvetica','B',10);
+	$pdf->SetFont('helvetica','B',7);
 	$pdf->Cell(0.1);
-	$pdf->Cell(277,5,'RETENCIONES',0,0,'C',1); 
-	$pdf->ln(6); 
+	$pdf->Cell(277,4,'RETENCIONES',0,0,'C',1); 
+	$pdf->ln(5); 
 	$y=$pdf->GetY();
 	$pdf->SetFillColor(222,222,222);
-	$pdf->SetFont('helvetica','B',10);
+	$pdf->SetFont('helvetica','B',7);
 	$pdf->SetY($y);
 	$pdf->Cell(0.1);
-	$pdf->Cell(45,5,'Codigo ',0,0,'C',1); 
+	$pdf->Cell(45,4,'Codigo ',0,0,'C',1); 
 	$pdf->SetY($y);
 	$pdf->Cell(46);
-	$pdf->Cell(140,5,'Retencion',0,0,'C',1);
+	$pdf->Cell(140,4,'Retencion',0,0,'C',1);
 	$pdf->SetY($y);
 	$pdf->Cell(187);
-	$pdf->Cell(45,5,'Porcentaje',0,0,'C',1);
+	$pdf->Cell(45,4,'Porcentaje',0,0,'C',1);
 	$pdf->SetY($y);
 	$pdf->Cell(233);
-	$pdf->Cell(44,5,'Valor',0,0,'C',1);
-	$pdf->SetFont('helvetica','',8);
+	$pdf->Cell(44,4,'Valor',0,0,'C',1);
+	$pdf->SetFont('helvetica','',7);
 	$cont=0;
 	$pdf->ln(5);
 	for($x=0;$x<count($_POST['ddescuentos']);$x++)
@@ -255,20 +254,20 @@
 	}
 	if(count($_POST['dcuenta'])>0)
 	{
-		$pdf->ln(5);
+		$pdf->ln(2);
 		$pdf->SetFillColor(222,222,222);
-		$pdf->SetFont('helvetica','B',10);
+		$pdf->SetFont('helvetica','B',7);
 		$pdf->Cell(0.1);
-		$pdf->Cell(277,5,'AFECTACIÓN PRESUPUESTAL',0,0,'C',1); 
-		$pdf->ln(6); 
+		$pdf->Cell(277,4,'AFECTACIÓN PRESUPUESTAL',0,0,'C',1); 
+		$pdf->ln(5); 
 	
-		$pdf->Cell(60,6,'Cuenta ',0,0,'C',true,'',0,false,'T','C');
+		$pdf->Cell(60,4,'Cuenta ',0,0,'C',true,'',0,false,'T','C');
 		$pdf->Cell(1);
-		$pdf->Cell(160,6,'Descripción',0,0,'C',true,'',1,false,'T','C');
+		$pdf->Cell(160,4,'Descripción',0,0,'C',true,'',1,false,'T','C');
 		$pdf->Cell(1);
-		$pdf->Cell(55,6,'Valor ',0,1,'C',true,'',1,false,'T','C');
+		$pdf->Cell(55,4,'Valor ',0,1,'C',true,'',1,false,'T','C');
 		$pdf->ln(1);
-		$pdf->SetFont('helvetica','',8);
+		$pdf->SetFont('helvetica','',7);
 		$con=0;
 		$ltrb = '';
 		for($i=0;$i<count($_POST['dcuenta']);$i++)
@@ -284,22 +283,22 @@
 			$niy=$pdf->Gety();
 			if($niy >= 269.5) $ltrb = 'B';
 			if($niy >= 275.5) $ltrb = 'T';
-			$pdf->Cell(60,6,''.$val[0],''.$ltrb,0,'C',true,'',1,false,'T','C');
+			$pdf->Cell(60,4,''.$val[0],''.$ltrb,0,'C',true,'',1,false,'T','C');
 			$pdf->Cell(1);
-			$pdf->Cell(160,6,''.$val[1],''.$ltrb,0,'L',true,'',1,false,'T','C');
+			$pdf->Cell(160,4,''.$val[1],''.$ltrb,0,'L',true,'',1,false,'T','C');
 			$pdf->Cell(1);
-			$pdf->Cell(55,6,'$'.number_format($val[2],2,".",","),''.$ltrb,1,'R',true,'',1,false,'T','C');
+			$pdf->Cell(55,4,'$'.number_format($val[2],2,".",","),''.$ltrb,1,'R',true,'',1,false,'T','C');
 			$ltrb = '';
 			$con=$con+1;
 		}
 		$pdf->SetFillColor(245,245,245);
 		$pdf->ln(1);
 		$pdf->Cell(199);
-		$pdf->SetFont('helvetica','B',10);
-		$pdf->Cell(22,6,'Total: ','',0,'C',true,'',1,false,'T','C');
-		$pdf->SetFont('helvetica','',8);
+		$pdf->SetFont('helvetica','B',7);
+		$pdf->Cell(22,4,'Total: ','',0,'C',true,'',1,false,'T','C');
+		$pdf->SetFont('helvetica','',7);
 		$pdf->Cell(1);
-		$pdf->Cell(55,6,'$'.$_POST['varto'],'',1,'R',true,'',0,false,'T','C');
+		$pdf->Cell(55,4,'$'.$_POST['varto'],'',1,'R',true,'',0,false,'T','C');
 	}
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
