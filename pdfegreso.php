@@ -219,11 +219,11 @@
 
 	$y=$pdf->GetY();
 	$pdf->SetY($y);
-	$pdf->SetFillColor(222,222,222);
+	/* $pdf->SetFillColor(222,222,222);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->Cell(0.1);
 	$pdf->Cell(277,4,'RETENCIONES',0,0,'C',1); 
-	$pdf->ln(5); 
+	$pdf->ln(5); */ 
 	$y=$pdf->GetY();
 	$pdf->SetFillColor(222,222,222);
 	$pdf->SetFont('helvetica','B',7);
@@ -261,13 +261,13 @@
 		$pdf->Cell(277,4,'AFECTACIÓN PRESUPUESTAL',0,0,'C',1); 
 		$pdf->ln(5); 
 	
-		$pdf->Cell(60,4,'Cuenta ',0,0,'C',true,'',0,false,'T','C');
+		/* $pdf->Cell(60,4,'Cuenta ',0,0,'C',true,'',0,false,'T','C');
 		$pdf->Cell(1);
 		$pdf->Cell(160,4,'Descripción',0,0,'C',true,'',1,false,'T','C');
 		$pdf->Cell(1);
 		$pdf->Cell(55,4,'Valor ',0,1,'C',true,'',1,false,'T','C');
-		$pdf->ln(1);
-		$pdf->SetFont('helvetica','',7);
+		$pdf->ln(1);*/
+		$pdf->SetFont('helvetica','',7); 
 		$con=0;
 		$ltrb = '';
 		for($i=0;$i<count($_POST['dcuenta']);$i++)
@@ -291,14 +291,14 @@
 			$ltrb = '';
 			$con=$con+1;
 		}
-		$pdf->SetFillColor(245,245,245);
+		/* $pdf->SetFillColor(245,245,245);
 		$pdf->ln(1);
 		$pdf->Cell(199);
 		$pdf->SetFont('helvetica','B',7);
 		$pdf->Cell(22,4,'Total: ','',0,'C',true,'',1,false,'T','C');
 		$pdf->SetFont('helvetica','',7);
 		$pdf->Cell(1);
-		$pdf->Cell(55,4,'$'.$_POST['varto'],'',1,'R',true,'',0,false,'T','C');
+		$pdf->Cell(55,4,'$'.$_POST['varto'],'',1,'R',true,'',0,false,'T','C'); */
 	}
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -320,28 +320,34 @@
 			$_POST['nomcargo'][]=$row1[1];
 		}
 	}
-	for($x=0;$x<count($_POST['ppto']);$x++)
+
+	$pdf->ln(14);
+	$tamFirmas = count($_POST['ppto']);
+	for($x=0;$x<$tamFirmas;$x++)
 	{
-		$pdf->ln(15);
-		$v = $pdf->gety();
-		if($v>=180)
-		{ 
-			$pdf->AddPage();
-			$pdf->ln(15);
-			$v=$pdf->gety();
-		}
 		$pdf->setFont('times','B',8);
 		if (($x%2)==0) {
+			$v = $pdf->gety();
+			if($v>=180)
+			{
+				$pdf->AddPage();
+				$pdf->ln(14);
+				$v=$pdf->gety();
+			}
 			if(isset($_POST['ppto'][$x+1]))
 			{
-				$pdf->Line(40,$v,130,$v);
+				$pdf->Line(40,$v,130,$v);	
 				$pdf->Line(170,$v,260,$v);
 				$v2=$pdf->gety();
-				$pdf->Cell(150,4,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
-				$pdf->Cell(150,4,''.$_POST['nomcargo'][$x],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(150,3,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(150,3,''.$_POST['nomcargo'][$x],0,1,'C',false,0,0,false,'T','C');
 				$pdf->SetY($v2);
-				$pdf->Cell(410,4,''.$_POST['ppto'][$x+1],0,1,'C',false,0,0,false,'T','C');
-				$pdf->Cell(410,4,''.$_POST['nomcargo'][$x+1],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(410,3,''.$_POST['ppto'][$x+1],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(410,3,''.$_POST['nomcargo'][$x+1],0,1,'C',false,0,0,false,'T','C');
+				if($tamFirmas > 2)
+				{
+					$pdf->ln(10);
+				}
 				
 			}
 			else
@@ -350,13 +356,13 @@
 				$pdf->ln(5);
 				
 				$pdf->Line(105,$v,195,$v);
-				$pdf->Cell(280,4,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
-				$pdf->Cell(280,4,''.$_POST['nomcargo'][$x],0,0,'C',false,0,0,false,'T','C');
+				$pdf->Cell(280,3,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(280,3,''.$_POST['nomcargo'][$x],0,0,'C',false,0,0,false,'T','C');
 			}
 			$v3 = $pdf->gety();
 		}
-		$pdf->SetY($v3);
-		$pdf->SetFont('helvetica','',7);
+		/* $pdf->SetY($v3);
+		$pdf->SetFont('helvetica','',7); */
 	}
 
 	$pdf->Output();
