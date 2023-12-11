@@ -24,31 +24,31 @@ while($row=mysqli_fetch_row($res))
   $rs=$row[1];
  }
 	  //Parte Izquierda
-    $this->Image('imagenes/eng.jpg',23,10,25,25);
-	$this->SetFont('Arial','B',10);
+    $this->Image('imagenes/eng.jpg',23,13,25,25);
+	$this->SetFont('Arial','B',12);
 	$this->SetY(10);
 	$this->RoundedRect(10, 10, 260, 31, 2.5,'' );
 	$this->Cell(0.1);
     $this->Cell(50,31,'','R',0,'L'); 
-	$this->SetY(31);
-    $this->Cell(0.1);
-    $this->Cell(50,5,''.$rs,0,0,'C'); 
+	$this->SetY(10);
+    $this->Cell(50.1);
+    $this->Cell(200,5,''.$rs,0,0,'C'); 
 	$this->SetFont('Arial','B',8);
-	$this->SetY(35);
-    $this->Cell(0.1);
-    $this->Cell(50,5,''.$nit,0,0,'C'); //Cuadro Izquierda
+	$this->SetY(15);
+    $this->Cell(50.1);
+    $this->Cell(200,5,''.$nit,0,0,'C'); //Cuadro Izquierda
 
     //*****************************************************************************************************************************
-	$this->SetFont('Arial','B',14);
-	$this->SetY(10);
-    $this->Cell(54.1);
+	$this->SetFont('Arial','B',12);
+	$this->SetY(15);
+    $this->Cell(50.1);
     $this->Cell(200,21,'LIBRO DIARIO',0,1,'C'); 
     $this->SetFont('Arial','B',10);
-	$this->SetY(25);
-    $this->Cell(54);
+	$this->SetY(29);
+    $this->Cell(50.1);
 	$this->Cell(200,5,'PERIODO: '.$_POST['periodonom1'].'   Vigencia:'.$_POST['anioV'],0,0,'C');
-	$this->SetY(31);
-    $this->Cell(54);
+	$this->SetY(35);
+    $this->Cell(50.1);
 	$this->Cell(200,5,'ORDENADO POR: '.$_POST['ordenadoPor'],0,0,'C');
 
 //********************************************************************************************************************************
