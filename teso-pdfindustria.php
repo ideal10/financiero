@@ -36,9 +36,44 @@
 		}
 		//Pie de página
 		public function Footer() {
-			$this->SetY(-15);
-			$this->SetFont('dejavusans','I',10);
-			$this->Cell(0, 10, 'Pagina '.$this->getAliasNumPage().' de '.$this->getAliasNbPages(), 0, false, 'R', 0, '', 0, false, 'T', 'M');
+			$linkbd = conectar_v7();
+			$linkbd -> set_charset("utf8");
+			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
+			$resp=mysqli_query($linkbd, $sqlr);
+			$user = $_SESSION['nickusu'];	
+			$fecha = date("Y-m-d H:i:s");
+			$ip = $_SERVER['REMOTE_ADDR'];
+			$useri = $_POST['user'];
+			while($row=mysqli_fetch_row($resp))
+			{
+				$direcc=strtoupper($row[0]);
+				$telefonos=$row[1];
+				$dirweb=strtoupper($row[3]);
+				$coemail=strtoupper($row[2]);
+			}
+			if($direcc!=''){$vardirec="Dirección: $direcc, ";}
+			else {$vardirec="";}
+			if($telefonos!=''){$vartelef="Telefonos: $telefonos";}
+			else{$vartelef="";}
+			if($dirweb!=''){$varemail="Email: $dirweb, ";}
+			else {$varemail="";}
+			if($coemail!=''){$varpagiw="Pagina Web: $coemail";}
+			else{$varpagiw="";}
+			
+			$txt = <<<EOD
+			$vardirec $vartelef
+			$varemail $varpagiw
+			EOD;
+			$this->SetFont('helvetica', 'I', 5);
+			$this->Cell(190,7,'','T',0,'T');
+			$this->ln(1);
+			$this->Write(0, $txt , '', 0, 'C', true, 0, false, false, 0);
+			//$this->Cell(12, 7, 'Hecho por: '.$useri, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(15, 7, 'Impreso por: '.$user, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(57, 7, 'IP: '.$ip, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(50, 7, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(54, 7, 'IDEAL.10 S.A.S', 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(25, 7, 'Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
 		}
 	}
 
@@ -49,6 +84,7 @@
 	// set a barcode on the page footer
 	$pdf->setBarcode(date('Y-m-d H:i:s'));
 	// define barcode style
+	$pdf->SetFooterMargin(15);
 	$style = array(
 		'position' => 'C',
 		'align' => 'C',

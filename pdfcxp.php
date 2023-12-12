@@ -66,7 +66,7 @@
 			$this->SetY(25);
 			$this->cell(248,8,'NETO A PAGAR:   ',0,0,'R');
 			$this->RoundedRect(257.5, 26 ,27, 6, 1,'');
-			$this->cell(45,8,'$'.number_format($_POST['valorcheque'],2),0,'C');
+			$this->cell(26,8,'$'.number_format($_POST['valorcheque'],2),0,0,'R');
 
 			/*
 			$this->SetFont('helvetica','B',10);
@@ -195,7 +195,7 @@
 	$pdf->cell(0.2);
 
 	$pdf->SetFillColor(245,245,245);
-	$detallegreso = strtolower($_POST['detallegreso']);
+	$detallegreso = ucfirst(strtolower($_POST['detallegreso']));
 	$lineas = $pdf->getNumLines($detallegreso, 174);
 	$alturadt=(4*$lineas);
 	$pdf->SetFont('helvetica','B',7);

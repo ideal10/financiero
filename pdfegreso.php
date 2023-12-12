@@ -56,7 +56,7 @@
 			
 			$this->cell(248,8,'NETO A PAGAR: ',0,0,'R');
 			$this->RoundedRect(257.5, 26 ,27, 6, 1,'');
-			$this->cell(45,8,'$'.number_format($_POST['valorpagar'],2),0,'C');
+			$this->cell(26,8,'$'.number_format($_POST['valorpagar'],2),0,0,'R');
 			}
 		public function Footer() 
 		{
@@ -327,7 +327,7 @@
 	$tamFirmas = count($_POST['ppto']);
 	for($x=0;$x<$tamFirmas;$x++)
 	{
-		$pdf->setFont('times','B',8);
+		$pdf->setFont('times','B',7);
 		if (($x%2)==0) {
 			$v = $pdf->gety();
 			if($v>=180)
