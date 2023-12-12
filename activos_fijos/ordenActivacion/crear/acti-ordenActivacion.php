@@ -184,7 +184,7 @@
             array_push($documentos, $rowDocumentos);
         }
 
-        $sql = "SELECT consecutivo, descripcion, fecha, valor_total FROM alm_salida_activos_cab WHERE fecha >= '$fecha' AND estado = 'S'";
+        $sql = "SELECT consecutivo, descripcion, fecha, valor_total FROM alm_salida_activos_cab WHERE fecha <= '$fecha' AND estado = 'S'";
         $res = mysqli_query($linkbd, $sql);
         while ($row = mysqli_fetch_row($res)) {
             
