@@ -164,19 +164,19 @@
 
 	$pdf->SetFont('dejavusans','',8);
 	$pdf->Cell(155,4,'Industria y Comercio',0,0,'L');//descrip
-	$pdf->Cell(32,4,''.$_POST['industria'],0,1,'R');
+	$pdf->Cell(32,4,''.number_format($_POST['industria']),0,1,'R');
 	$pdf->Cell(155,4,'Intereses',0,0,'L');//descrip
-	$pdf->Cell(32,4,''.$_POST['intereses'],0,1,'R');
+	$pdf->Cell(32,4,''.number_format($_POST['intereses']),0,1,'R');
 	$pdf->Cell(155,4,'Avisos y Tableros',0,0,'L');//descrip
-	$pdf->Cell(32,4,''.$_POST['avisos'],0,1,'R');
+	$pdf->Cell(32,4,''.number_format($_POST['avisos']),0,1,'R');
 	$pdf->Cell(155,4,'Sobretasa Bomberil',0,0,'L');//descrip
-	$pdf->Cell(32,4,''.$_POST['bomberil'],0,1,'R');
+	$pdf->Cell(32,4,''.number_format($_POST['bomberil']),0,1,'R');
 	$pdf->Cell(155,4,'Sanciones',0,0,'L');//descrip
-	$pdf->Cell(32,4,''.$_POST['sanciones'],0,1,'R');
+	$pdf->Cell(32,4,''.number_format($_POST['sanciones']),0,1,'R');
 	$pdf->Cell(155,4,'Retenciones',0,0,'L');//descrip
-	$pdf->Cell(32,4,'-'.$_POST['retenciones'],0,1,'R');
+	$pdf->Cell(32,4,'-'.number_format($_POST['retenciones']),0,1,'R');
 	$pdf->Cell(155,4,'Descuentos',0,0,'L');//descrip
-	$pdf->Cell(32,4,'-'.$_POST['id36'],0,1,'R');
+	$pdf->Cell(32,4,'-'.number_format($_POST['id36']),0,1,'R');
 	if ($_POST['id26']>0)
 	{
 		$pdf->Cell(155,4,'Menos valor de exención o exoneración sobre el impuesto y no sobre los ingresos ',0,0,'L');//descrip
