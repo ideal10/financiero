@@ -388,6 +388,9 @@
 						$query = "INSERT INTO srvacuerdo_pago_reversado (id_acuerdo_reversado, id_acuerdo_pago, numero_factura, fecha) VALUES ($consecutivo_reversion, '$_POST[codban]', '$_POST[numeroFactura]', '$fecha')";
 						mysqli_query($linkbd,$query);
 
+						$sqlCorteDetalles = "UPDATE srvcortes_detalle SET estado_pago = 'S' WHERE numero_facturacion = '$_POST[numeroFactura]' ";
+						mysqli_query($linkbd,$sqlCorteDetalles);
+
 						$queryComprobanteCab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito) VALUES ('$consecutivo_reversion', '$comprobanteAcuerdoReversado', '$fecha', 'REVERSION DE ACUERDO DE PAGO CONSECUTIVO $_POST[codban]', '$rowComprobanteCab[0]', '$rowComprobanteCab[0]')";
 						mysqli_query($linkbd,$queryComprobanteCab);
 
