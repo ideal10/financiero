@@ -86,6 +86,14 @@
 					document.form2.action="";
 					document.form2.target="";
 				}
+				function pdf6()
+				{
+					document.form2.action="pdfcobropredial_masivo6.php";
+					document.form2.target="_BLANK";
+					document.form2.submit(); 
+					document.form2.action="";
+					document.form2.target="";
+				}
 				function excell()
 				{
 					document.form2.action="teso-buscareportecobropredialexcel.php";
@@ -153,6 +161,7 @@
 					<a href="#" onClick="pdf3()" class="mgbt"> <img src="imagenes/print.png"  alt="Buscar2" title="Imprimir_v3"/></a>
 					<a href="#" onClick="pdf4()" class="mgbt"> <img src="imagenes/print2.png"  alt="Buscar2" title="Castillo"/></a>
 					<a href="#" onClick="pdf5()" class="mgbt"> <img src="imagenes/print111.png"  alt="Buscar2" title="Mapiripan"/></a>
+					<a href="#" onClick="pdf6()" class="mgbt"> <img src="imagenes/print2.png"  alt="Buscar2" title="Cumaribo"/></a>
 					<a href="teso-gestioncobropredial.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
 			</tr>	
