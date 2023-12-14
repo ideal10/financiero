@@ -352,7 +352,7 @@
 			$con=$con+1;
 		}
 	}
-	if(count($_POST['dcuenta'])>0)
+	if($_POST['cuenta'] != null && count($_POST['dcuenta'])>0)
 	{
 		$pdf->ln(5);
 		$pdf->SetFillColor(222,222,222);

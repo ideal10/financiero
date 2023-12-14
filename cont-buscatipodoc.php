@@ -209,12 +209,12 @@
 					if($_POST['cambioestado']=="1")
 					{
                         $sqlr="UPDATE tipo_comprobante SET estado='S' WHERE id_tipo='".$_POST['idestado']."'";
-                     	mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+                     	mysqli_query($linkbd,$sqlr); 
 					}
 					else 
 					{
                         $sqlr="UPDATE tipo_comprobante SET estado='N' WHERE id_tipo='".$_POST['idestado']."'";
-                     	mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+                     	mysqli_query($linkbd,$sqlr); 
 					}
 					echo"<script>document.form2.cambioestado.value=''</script>";
 				}
@@ -363,7 +363,7 @@
 										</tr>
 										<tr><td colspan='5'>Tipos de Comprobantes Encontrados: $_POST[numtop]</td></tr>
 										<tr>
-											<td class='titulos2' rowspan='2' style='width:5%;'>Item</td>
+											<td class='titulos2' rowspan='2' style='width:5%;'>Item w</td>
 											<td class='titulos2' rowspan='2' style='width:5%;'>Codigo</td>
 											<td class='titulos2' rowspan='2'>Nombre Comprobante</td>
 											<td class='titulos2' rowspan='2'>Categoria Comprobante</td>
@@ -437,7 +437,16 @@
 												<td style='text-align:center;'><img $imgfig1 style='width:18px'/></td>
 												<td style='text-align:center;'><img $imgfig2 style='width:18px'/></td>
 												<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
-												<td><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[0]\",\"".$_POST['lswitch1'][$row[0]]."\")' $acti /></td>";
+												<td>
+													<input 
+														type='range' 
+														name='lswitch1[]' 
+														value='".$_POST['lswitch1'][$row[0]]."' 
+														min ='0' 
+														max='1' 
+														step ='1' 
+														style='background:$coloracti; width:60%' 
+														onChange='cambioswitch(\"$row[0]\",\"".$_POST['lswitch1'][$row[0]]."\")' $acti/></td>";
 												$opt="N";
 												if($user[0]=='spid')
 												{
