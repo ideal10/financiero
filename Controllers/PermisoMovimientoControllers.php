@@ -9,16 +9,14 @@ require_once (ROOT_PATH.'conexion.php'); */
 
 session_start();
 
-$out = array('error' => false);
+$out = ['error' => false];
 
 class PermisoMovimientoControllers
 {
-    protected $cedulaUsuario = 0;
     public $permisos = '';
     public $mensaje = '';
-    public function __construct($user)
+    public function __construct(protected $cedulaUsuario)
     {
-        $this->cedulaUsuario = $user;
     }
     public function getPermisos()
     {

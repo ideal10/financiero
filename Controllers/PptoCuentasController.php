@@ -29,7 +29,7 @@ class  PptoCuentasController{
 		$totalCuentas = sizeof($cuentas);
 		$fecha = [];
 		$existe = 0;
-		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha'],$fecha);
+		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",(string) $_POST['fecha'],$fecha);
 
 		for ($i=0; $i < $totalCuentas; $i++) {
 			$condiciones=[

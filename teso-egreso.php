@@ -1438,7 +1438,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 			?>
 			
 		</div>
-		<?php
+<?php
 			}
 			else
 			{

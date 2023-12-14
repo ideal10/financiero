@@ -61,4 +61,3 @@ for($x=0;$x<count($_POST[adqdescripcion]);$x++)
 ?>
 
 
-	

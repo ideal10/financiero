@@ -86,4 +86,3 @@ printf($ftn,'','TOTALES',number_format($sumapi,2,",",""),number_format($sumapad,
 ?> 
 
 
-	

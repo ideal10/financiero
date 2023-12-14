@@ -444,7 +444,7 @@
 											<td class="saludo1">Cheque:</td>
 											<td ><input type="text" id="ncheque" name="ncheque" value="<?php echo $_POST['ncheque']?>" style="width:100%"></td>
 										</tr>
-									<?php
+<?php
 								}//cierre del if de cheques
 								if($_POST['tipop']=='transferencia'){//**** if del transferencias
 									?> 
@@ -478,7 +478,7 @@
 											<td class="saludo1">No Transferencia:</td>
 											<td ><input type="text" id="ntransfe" name="ntransfe" value="<?php echo $_POST['ntransfe']?>" style="width:100%"></td>
 										</tr>
-									<?php
+<?php
 								}//cierre del if de cheques
 								if($numerofilas>0){
 									echo "<tr>";

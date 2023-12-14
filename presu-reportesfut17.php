@@ -134,7 +134,7 @@ $vigencia=$vigusu;
 			  document.form2.fecha.focus();
 			  document.form2.fecha.select();
 			  </script>
-			  <?php
+<?php
 			  }
 			 else
 			 {

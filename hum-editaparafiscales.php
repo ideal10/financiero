@@ -571,7 +571,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 					<script>
 					despliegamodalm("visible","3","Se ha almacenado Registros en el Detalle de la Variable con Exito")
 					</script>;
-					<?php
+<?php
   				}
  			}
 			else {despliegamodalm('visible','2','Falta informacion para Crear la Variable');}

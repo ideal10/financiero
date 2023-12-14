@@ -569,7 +569,7 @@ echo "<table class='inicio'><tr><td class='saludo1'><center>Falta informacion pa
 			  				<script>
 			  //				  document.form2.tipo.value='Mayor';
 			   //				  document.form2.descripcion.focus();</script>	
-							<?php									
+<?php									
 			 }
 ?>			 
 </td></tr>

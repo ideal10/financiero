@@ -2,10 +2,8 @@
 
 class entradaController
 {
-    public $tipoMovimiento;
-    public function __construct($tipoMovimiento)
+    public function __construct(public $tipoMovimiento)
     {
-        $this->tipoMovimiento = $tipoMovimiento;
     }
     public function inicializar()
     {

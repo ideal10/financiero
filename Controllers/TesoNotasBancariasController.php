@@ -43,7 +43,7 @@
 		 * @param Array $datos
 		*/
 		public function buscarParametrosNotas($datos=''){
-			$resParametrosNotas = array();
+			$resParametrosNotas = [];
 			if(is_array($datos)){
 				array_shift($datos);
 				$CCosto = new CentroCostoController();
@@ -86,7 +86,7 @@
 		public function guardarNotasBanca($datos=''){
 			if(is_array($datos)){
 				$fecha = [];
-				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$datos['fecha'],$fecha);
+				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",(string) $datos['fecha'],$fecha);
 				$fecha_reg = "$fecha[3]-$fecha[2]-$fecha[1]";
 
 				/* $condiciones=[

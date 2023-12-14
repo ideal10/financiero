@@ -521,7 +521,7 @@ $check3='checked';
 					  document.form2.numero.value="";
 					  document.form2.valor.value=0;
 					  </script>
-					  <?php
+<?php
 			  		}
 				}	 
 			}

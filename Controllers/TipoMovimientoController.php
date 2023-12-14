@@ -5,11 +5,9 @@ require_once (ROOT_PATH.'conexion.php');
 
 class TipoMovimientoController
 {
-    public $tipoEntrada;
     public $tipoMov;
-    public function __construct($tipoMovimiento)
+    public function __construct(public $tipoEntrada)
     {
-        $this->tipoEntrada = $tipoMovimiento;
     }
 
     public function generarTiposDeEntrada()

@@ -383,7 +383,7 @@
 											<input type="hidden" value="0" name="bin">
 										</td> 
 										<td><input type="text" name="ningreso" id="ningreso" value="<?php echo $_POST[ningreso]?>" style="width:100%;" readonly></td>
-										<?php 
+<?php 
 									}
 									?>
                                  

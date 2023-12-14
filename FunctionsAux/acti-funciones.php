@@ -10,12 +10,12 @@ switch ($_POST['proceso']) {
 	case 'ACTIACTIVOSFISICOS_BUSCARACTIVO':
 		$ActiActivosFisicos = new ActiActivosFisicosController();
 		$ResultActiActivosFisicos = $ActiActivosFisicos->buscarActivoFisico($_POST);
-		echo json_encode($ResultActiActivosFisicos);
+		echo json_encode($ResultActiActivosFisicos, JSON_THROW_ON_ERROR);
 	break;
 	case 'ACTIACTIVOSFISICOS_BUSCARACTIVO_RESPONSABLE':
 		$ActiActivosFisicos = new ActiActivosFisicosController();
 		$ResultActiActivosFisicos = $ActiActivosFisicos->buscarActivoFisicoResp($_POST);
-		echo json_encode($ResultActiActivosFisicos);
+		echo json_encode($ResultActiActivosFisicos, JSON_THROW_ON_ERROR);
 	break;
 	case 'ACTIACTIVOSFISICOS_HISTORIALTRASLADO_RESPONSABLE':
 		$ActiActivosFisicos = new ActiActivosFisicosController();
@@ -26,7 +26,7 @@ switch ($_POST['proceso']) {
 	case 'ACTIACTIVOSFISICOS_FILTRARTRASLADOS_DETALLES':
 		$ActiActivosFisicos = new ActiActivosFisicosController();
 		$ResultActiActivosFisicos = $ActiActivosFisicos->buscarHistorialActivoDeta($_POST);
-		echo json_encode($ResultActiActivosFisicos);
+		echo json_encode($ResultActiActivosFisicos, JSON_THROW_ON_ERROR);
 	break;
 	case 'ACTIACTIVOSFISICOS_GUARDARTRASLADO_RESPONSABLE':
 		$ActiActivosFisicos = new ActiActivosFisicosController();

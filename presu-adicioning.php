@@ -782,12 +782,12 @@
 						   	$_POST['dingresos'] = array_values($_POST['dingresos']); 
 							   
 							require_once 'PHPExcel/Classes/PHPExcel/IOFactory.php';
-							$objPHPExcel = PHPExcel_IOFactory::load("$archivo");
+							$objPHPExcel = \PhpOffice\PhpSpreadsheet\IOFactory::load("$archivo");
 							foreach ($objPHPExcel->getWorksheetIterator() as $worksheet) {
 							$worksheetTitle     = $worksheet->getTitle();
 							$highestRow         = $worksheet->getHighestRow(); // e.g. 10
 							$highestColumn      = $worksheet->getHighestColumn(); // e.g 'F'
-							$highestColumnIndex = PHPExcel_Cell::columnIndexFromString($highestColumn);
+							$highestColumnIndex = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::columnIndexFromString($highestColumn);
 							$nrColumns = ord($highestColumn) - 64;
 							
 							for ($row = 3; $row <= $highestRow; ++ $row)

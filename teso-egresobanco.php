@@ -511,7 +511,7 @@
 	   				</div>
   			 	</div> 
 			</div> 
-			<?php }if($_POST[tipomovimiento]=='401'){?>
+<?php }if($_POST[tipomovimiento]=='401'){?>
 			<table class="inicio">
 				<tr>
 					<td class="titulos" colspan="6">.: Documento a Reversar</td>

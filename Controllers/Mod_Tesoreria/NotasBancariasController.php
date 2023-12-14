@@ -10,7 +10,7 @@ require_once (ROOT_PATH.'conexion.php'); */
 /* require_once "/../../teso-funciones.php"; */
 class NotasBancariasController
 {
-    private $NotaBancaria = 0;
+    private int|float $NotaBancaria = 0;
     public function __construct()
     {
         $this->NotaBancaria = $this->generarConsecutivo() + 1;

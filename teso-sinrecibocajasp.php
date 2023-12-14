@@ -782,7 +782,7 @@
 										<script>
 											
 										</script>
-		  								<?php
+<?php
 		  							}
     							/* } //fin de la verificacion
 								else

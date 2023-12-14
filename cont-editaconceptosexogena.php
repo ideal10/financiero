@@ -223,7 +223,7 @@ $vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 		// echo "bct--".$_POST[bct];
 			  ?>
 			  <script>alert("Cuenta Incorrecta ");document.form2.cuentas.focus();</script>
-			  <?php
+<?php
 			  }
 			 } 
 			 

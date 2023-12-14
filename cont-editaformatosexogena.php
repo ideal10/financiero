@@ -318,7 +318,7 @@ break;
 		// echo "bct--".$_POST[bct];
 			  ?>
 			  <script>alert("Cuenta Incorrecta ");document.form2.cuentas.focus();</script>
-			  <?php
+<?php
 			  }
 			 } 
 			 
@@ -413,7 +413,7 @@ break;
 		// echo "bct--".$_POST[bct];
 			  ?>
 			  <script>alert("Cuenta Incorrecta ");document.form2.cuentas.focus();</script>
-			  <?php
+<?php
 			  }
 			 } 
 			 

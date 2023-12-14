@@ -445,7 +445,7 @@
 											<input type="hidden" name="entidadAdministradora" id="entidadAdministradora" value="<?php echo $_POST['entidadAdministradora']?>" > 
 
 										</td>
-										<?php 
+<?php 
 									}
 									?>
                   					<input type="hidden" name="estado"  value="<?php echo $_POST['estado']?>" readonly>

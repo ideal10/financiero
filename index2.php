@@ -1,12 +1,13 @@
-<?php 
+<?php
+	require __DIR__ . '/vendor/autoload.php';
+
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 	require 'comun.inc';
 	require 'funciones.inc';
-	require_once 'PHPExcel/Classes/PHPExcel.php';
 	$archivo = "informacion/listacamposnuevos.xlsx";
-	$inputFileType = PHPExcel_IOFactory::identify($archivo);
-	$objReader = PHPExcel_IOFactory::createReader($inputFileType);
+	$inputFileType = PhpOffice\PhpSpreadsheet\IOFactory::identify($archivo);
+	$objReader = PhpOffice\PhpSpreadsheet\IOFactory::createReader($inputFileType);
 	$objPHPExcel = $objReader->load($archivo);
 	$sheet = $objPHPExcel->getSheet(0); 
 	$highestRow = $sheet->getHighestRow(); 

@@ -19,12 +19,12 @@ class CcpetAcuerdosController{
 				$init = false;
 				foreach ($datos as $field => $value) {
 					if($field == 'sql_like'){
-						list($field,$value) = explode('=',$datos['sql_like']);
+						[$field, $value] = explode('=',(string) $datos['sql_like']);
 						($init) ? $sql = $sql.'->' : $init = true;
 						$sql = $sql."where('$field','LIKE','%$value%')";
 						unset($datos['sql_like']);
 					} else if($field == 'sql_between'){
-						preg_match_all("/\d{4}\-\d{1,2}\-\d{1,2}/",$datos['sql_between'], $dates);
+						preg_match_all("/\d{4}\-\d{1,2}\-\d{1,2}/",(string) $datos['sql_between'], $dates);
 						($init) ? $sql = $sql.'->' : $init = true;
 						$sql = $sql."whereBetween('fecha',['".$dates[0][0]."','".$dates[0][1]."'])";
 						unset($datos['sql_between']);
@@ -33,7 +33,7 @@ class CcpetAcuerdosController{
 
 				if(count(@$datos) > 0){
 					($init) ? $sql = $sql.'->' : $init = true;
-					$data = str_replace(["{","}",":"],["[","]","=>"], json_encode($datos));
+					$data = str_replace(["{","}",":"],["[","]","=>"], json_encode($datos, JSON_THROW_ON_ERROR));
 					$sql = $sql."where($data)->get();";
 				}else{
 					($init) ? $sql = $sql.'->' : $init = true;
@@ -48,7 +48,7 @@ class CcpetAcuerdosController{
 
 	public function guardarAcuerdos($datos){
 		$fecha = [];
-		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha'],$fecha);
+		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",(string) $_POST['fecha'],$fecha);
 		if(is_array($datos)){
 			if ($datos['proceso'] == 'CCPETACUERDOS_GUARDAR'){
 				$almCcpetAcuerdos = new CcpetAcuerdos();

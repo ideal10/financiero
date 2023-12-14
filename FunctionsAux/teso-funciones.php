@@ -14,17 +14,17 @@ switch ($_POST['proceso']) {
 	case 'TESO_BUSCARPARAMETROS':
 		$Tesoreria = new TesoController();
 		$ResultTesoreria = $Tesoreria->buscarParametrosTeso($_POST);
-		echo json_encode($ResultTesoreria);
+		echo json_encode($ResultTesoreria, JSON_THROW_ON_ERROR);
 	break;
 	case 'TESO_BUSCARCUENTAS':
 		$Tesoreria = new TesoController();
 		$ResultTesoreria = $Tesoreria->buscarCuentasTeso($_POST);
-		echo json_encode($ResultTesoreria);
+		echo json_encode($ResultTesoreria, JSON_THROW_ON_ERROR);
 	break;
 	case 'TESO_GUARDARPARAMETROS':
 		$Tesoreria = new TesoController();
 		$ResultTesoreria = $Tesoreria->guardarParametrosTeso($_POST);
-		echo json_encode($ResultTesoreria);
+		echo json_encode($ResultTesoreria, JSON_THROW_ON_ERROR);
 	break;
 	/* case 'TESO_BUSCARPARAMETROS_NOTAS':
 		$TesoNotas = new TesoNotasBancariasController();

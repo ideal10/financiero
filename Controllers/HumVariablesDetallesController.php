@@ -67,7 +67,7 @@
 				if($_POST['diddet'][$x]=='')
 				{
 					echo"<script>alert('".$_POST['diddet'][$x]."');</script>";
-					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha'][$x],$fecha);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",(string) $_POST['fecha'][$x],$fecha);
 					$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
 					$nuevoid=Humvariablesdetalles::max('id_det');
 					$nuevoid+=1;
@@ -91,7 +91,7 @@
 		}
 		public function borrarHumVariablesDetalles()
 		{
-			$eliminar = explode('<->', @$_POST['iddel']);
+			$eliminar = explode('<->', (string) @$_POST['iddel']);
 			$totaldel=count($eliminar);
 			for($x=0;$x<$totaldel;$x++)
 			{

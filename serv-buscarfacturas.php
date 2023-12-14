@@ -591,7 +591,7 @@ if($_POST[oculto]=='2')
 		  document.form2.numero.value="";
 		  document.form2.valor.value=0;
 		  </script>
-		  <?php
+<?php
 		  }
     } //fin de la verificacion
 	 else

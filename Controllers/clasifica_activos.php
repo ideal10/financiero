@@ -8,6 +8,6 @@ echo "<option>Seleccione Clasificacion</option>";
 $res=mysqli_query($conexion,$sqlr);
 while($r=mysqli_fetch_row($res))
 {
-echo "<option value='".$r[0]."'>".$r[0]." - ".strtoupper($r[1])." </option>";
+echo "<option value='".$r[0]."'>".$r[0]." - ".strtoupper((string) $r[1])." </option>";
 }
 ?>

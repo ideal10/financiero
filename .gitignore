@@ -16,6 +16,7 @@ font/
 imagenes/
 informacion/
 jpgraph/
+jpgraph-4.3.5/
 jQuery/
 makefont/
 PHPExcel/
@@ -26,3 +27,7 @@ swiftmailer-5.x/
 tcpdf - copia/
 php-excel-reader/
 workspace.code-workspace
+**/vendor
+zxy.php
+zxy.inc.php
+.vscode/

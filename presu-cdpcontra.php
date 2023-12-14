@@ -406,7 +406,7 @@
 			  <script>alert("Cuenta Incorrecta");
 			   document.form2.fuente.value='';
 			  document.form2.cuenta.focus();</script>
-			  <?php
+<?php
 			  }
 			 }
 		?>

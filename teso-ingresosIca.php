@@ -827,7 +827,7 @@
 			?>
 			<tr></tr>
 		</table>	
-	<?php
+<?php
 	}
 	?>
 	<div id="bgventanamodal2">

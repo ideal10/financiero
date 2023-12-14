@@ -22,7 +22,7 @@ class  TesoController{
 	 */
 	public function buscarParametrosTeso($datos=''){
 		
-		$resTesoParametros = array();
+		$resTesoParametros = [];
 		if(is_array($datos)){
 			array_shift($datos);
 			
@@ -72,7 +72,7 @@ class  TesoController{
 	 */
 	public function buscarCuentasTeso($datos=''){
 		$almTesoCuentas = null;
-		$resTesoCuentas = array();
+		$resTesoCuentas = [];
 		if(is_array($datos)){
 			array_shift($datos);
 			foreach ($datos as $field => $value) {

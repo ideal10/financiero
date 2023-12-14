@@ -1,10 +1,10 @@
 <?php  
-require_once 'PHPExcel/Classes/PHPExcel.php';// Incluir la libreria PHPExcel
-include 'PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
+require __DIR__ . '/vendor/autoload.php';
+
 require "comun.inc";
 require "funciones.inc";
 session_start();
-$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
+$objPHPExcel = new PhpOffice\PhpSpreadsheet\Spreadsheet();// Crea un nuevo objeto PHPExcel
 
 $linkbd = conectar_v7();
 $linkbd -> set_charset("utf8");
@@ -103,7 +103,7 @@ header ('Expires: Mon, 15 Dic 2015 09:31:00 GMT'); // Date in the past
 header ('Last-Modified: '.gmdate('D, d M Y H:i:s').' GMT'); // always modified
 header ('Cache-Control: cache, must-revalidate'); // HTTP/1.1
 header ('Pragma: public'); // HTTP/1.0
-$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
+$objWriter = PhpOffice\PhpSpreadsheet\IOFactory::createWriter($objPHPExcel, 'Xlsx');
 $objWriter->save('php://output');
 exit;
 

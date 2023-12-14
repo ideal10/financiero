@@ -703,7 +703,7 @@
 								//alert("¡No se puede reflejar por Bloqueo de Fecha!");
 								despliegamodalm('visible','2',"No Tiene los Permisos para Modificar este Documento");
 							</script>
-							<?php
+<?php
 						}
 					}
 					?>	

@@ -1012,7 +1012,7 @@ else
 			  				<script>
 			  //				  document.form2.tipo.value='Mayor';
 			   //				  document.form2.descripcion.focus();</script>	
-							<?php	
+<?php	
 						}					 
 			 }
 ?>			 

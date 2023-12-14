@@ -131,7 +131,7 @@
                     ?>
                 </div>
             </div> <!-- FIn panel panel-primary-->
-              <?php  
+<?php  
                   } // Fin if 1
                 }//Fin fr 1
               ?>

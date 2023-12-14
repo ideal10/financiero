@@ -58,7 +58,7 @@ class  ActiActivosFisicosController{
 			}
 
 			if($resActivoFisico){
-				$tercero = $resActivoFisico['tercero'] ?$resActivoFisico['tercero']:$resActivoFisico['destino'];
+				$tercero = $resActivoFisico['tercero'] ?: $resActivoFisico['destino'];
 				$condiciones=[
 					'item' => 'DOCTERCERO',
 					'descripcion' => $tercero
@@ -131,7 +131,7 @@ class  ActiActivosFisicosController{
 		$verifActiTrasladosResp = null;
 		if(is_array($datos)){
 			$fecha = [];
-			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$datos['fecha'],$fecha);
+			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",(string) $datos['fecha'],$fecha);
 
 			$almActiTrasladosResp = new ActiTrasladosResp();
 			$almActiTrasladosResp -> activo = $datos['activo'];
@@ -190,7 +190,7 @@ class  ActiActivosFisicosController{
 	 * @param Array $datos
 	 */
 	public function buscarDetallesActivos($datos=''){
-		$resActiDetalles = array();
+		$resActiDetalles = [];
 		$condiciones = [
 			'estado' => 'S'
 		];
@@ -221,7 +221,7 @@ class  ActiActivosFisicosController{
 				}
 			}
 		}
-		return json_encode($resActiDetalles);
+		return json_encode($resActiDetalles, JSON_THROW_ON_ERROR);
 	}
 
 	/**
@@ -238,7 +238,7 @@ class  ActiActivosFisicosController{
 		$verifComprobanteCab = $verifComprobanteDeta = $verifComprobanteDeta = null;
 		if(is_array($datos)){
 			$fecha = [];
-			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$datos['fecha'],$fecha);
+			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",(string) $datos['fecha'],$fecha);
 			$fecha_reg = "$fecha[3]-$fecha[2]-$fecha[1]";
 
 			try{
@@ -276,7 +276,7 @@ class  ActiActivosFisicosController{
 				//actualizar disposición del activo
 				if($datos['dispoactivo_ori'] != $datos['dispoactivo_des']){
 					$condiciones = [
-						'tipo' => substr($datos['activo'],0,6),
+						'tipo' => substr((string) $datos['activo'],0,6),
 						'centro_costos' => $datos['cc_ori'],
 						'disposicion_activos' => $datos['dispoactivo_ori']
 					];
@@ -284,7 +284,7 @@ class  ActiActivosFisicosController{
 					$cuenta_activo_credito = $almActiActivosDeta['cuenta_activo'];
 
 					$condiciones = [
-						'tipo' => substr($datos['activo'],0,6),
+						'tipo' => substr((string) $datos['activo'],0,6),
 						'centro_costos' => $datos['cc_ori'],
 						'disposicion_activos' => $datos['dispoactivo_des']
 					];
@@ -360,12 +360,12 @@ class  ActiActivosFisicosController{
 			$init = false;
 			foreach ($datos as $field => $value) {
 				if($field == 'sql_like'){
-					list($field,$value) = explode('=',$datos['sql_like']);
+					[$field, $value] = explode('=',(string) $datos['sql_like']);
 					($init) ? $sql = $sql.'->' : $init = true;
 					$sql = $sql."where('$field','LIKE','%$value%')";
 					unset($datos['sql_like']);
 				} else if($field == 'sql_between'){
-					preg_match_all("/\d{4}\-\d{1,2}\-\d{1,2}/",$datos['sql_between'], $dates);
+					preg_match_all("/\d{4}\-\d{1,2}\-\d{1,2}/",(string) $datos['sql_between'], $dates);
 					($init) ? $sql = $sql.'->' : $init = true;
 					$sql = $sql."whereBetween('fecha',['".$dates[0][0]."','".$dates[0][1]."'])";
 					unset($datos['sql_between']);
@@ -374,7 +374,7 @@ class  ActiActivosFisicosController{
 
 			if(count(@$datos) > 0){
 				($init) ? $sql = $sql.'->' : $init = true;
-				$data = str_replace(["{","}",":"],["[","]","=>"], json_encode($datos));
+				$data = str_replace(["{","}",":"],["[","]","=>"], json_encode($datos, JSON_THROW_ON_ERROR));
 				$sql = $sql."where($data)->get();";
 			}else{
 				($init) ? $sql = $sql.'->' : $init = true;

@@ -30,7 +30,7 @@
 			$totalf=0;
 			for($x=0;$x<$totalret;$x++)
 			{
-				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['tfecha'][$x],$fecha);
+				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",(string) $_POST['tfecha'][$x],$fecha);
 				$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
 				$maxretencionesnomina=HumRetencionesNomina::max('id');
 				$maxretencionesnomina+=1;

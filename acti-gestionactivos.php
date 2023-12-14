@@ -1006,7 +1006,7 @@
 					</div>
 				</div>
 			</div>
-			<?php }if($_POST['tipomov']=='3'){
+<?php }if($_POST['tipomov']=='3'){
 			if(!$_POST['oculto'])
 			$_POST['orden']='';?>
 			<table class="inicio">
