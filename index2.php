@@ -107,7 +107,7 @@
 					$_POST['basesfun'] = str_replace('DB_NAME=','',$contenido[1]);
 					//actualizar tablas
 					$num = 0;
-					for ($row = 2; $row <= $highestRow; $row++){
+					for ($row = 2; false /*$row <= $highestRow*/; $row++){
 						$num++;
 						$tipo = $sheet->getCell("A".$row)->getValue();
 						$nomtabla = $sheet->getCell("B".$row)->getValue();

@@ -244,7 +244,7 @@
 	$pdf->SetFont('helvetica','',7);
 	$cont=0;
 	$pdf->ln(5);
-	for($x=0;$x<count($_POST['ddescuentos']);$x++)
+	for($x=0;$_POST['ddescuentos'] !== null && $x<count($_POST['ddescuentos']);$x++)
 	{
 		if ($con%2==0){$pdf->SetFillColor(255,255,255);}
 		else {$pdf->SetFillColor(245,245,245);}
@@ -254,7 +254,7 @@
 		$pdf->Cell(44,4,'$'.number_format($_POST['ddesvalores'][$x],2),'',1,'R',1);
 		$con=$con+1;
 	}
-	if(count($_POST['dcuenta'])>0)
+	if($_POST['dcuenta'] !== null && count($_POST['dcuenta'])>0)
 	{
 		$pdf->ln(2);
 		$pdf->SetFillColor(222,222,222);
