@@ -500,7 +500,7 @@
 						$_POST['totalc'] = 0;
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
-						for ($x = 0; $x < count($_POST['dbancos']); $x++){
+						for ($x = 0; $_POST['dbancos'] != null && $x < count($_POST['dbancos']); $x++){
 							if($_POST['dtipotraslado'][$x] == 1){
 								$tipotraslado = 'Interno';
 								$nomdestino = '--';

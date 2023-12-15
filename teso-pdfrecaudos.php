@@ -25,48 +25,48 @@
 				$this->Image('imagenes/anulado.jpg',50,15,100,40);
 			}
 			//Parte Izquierda
-			$this->Image('imagenes/eng.jpg',18,12,30,30);
+			$this->Image('imagenes/eng.jpg',15,13,25,25);
 			$this->SetFont('helvetica','B',12);
 			$this->SetY(10);
-			$this->RoundedRect(10, 10, 195, 31, 2,'' );
+			$this->RoundedRect(10, 10, 190, 31, 2,'' );
 			$this->Cell(0.1); //Cuadro Izquierdawsx
-			$this->Cell(50,31,'','R',0,'L'); 	
+			$this->Cell(35,31,'','R',0,'L'); 	
 			$this->SetY(5);
 			$this->Cell(0.1);
-			$this->Cell(200,16,''.$rs,0,0,'C'); 
+			$this->Cell(190,16,''.$rs,0,0,'C'); 
 			
 			$this->SetFont('helvetica','B',8);
-			$this->SetY(15);
-			$this->Cell(0.1);
-			$this->Cell(200,4,''.$nit,0,0,'C');
+			$this->SetY(16);
+			$this->Cell(25);
+			$this->Cell(137,4,''.$nit,0,0,'C');
 			
 			//*****************************************************************************************************************************
 			$this->SetFont('helvetica','B',12);
-			$this->SetY(10);
-			$this->Cell(50.1);
-			$this->Cell(145,31,'',0,1,'C'); 
+			$this->SetY(26);
+			$this->Cell(35);
+			$this->Cell(122,15,'','T',1,'C'); 
 
 			$this->SetY(10);
-			$this->Cell(50.1);
-			$this->Cell(107,26,'RECIBO LIQUIDACION RECAUDOS',0,0,'C'); 
+			$this->Cell(28);
+			$this->Cell(130,25,'RECIBO LIQUIDACION RECAUDOS',0,0,'C'); 
 			//************************************
 			$this->SetFont('helvetica','B',10);
 			
 			$this->SetY(26);
-			$this->Cell(157.1);
+			$this->Cell(152);
 			$this->Cell(38,15,'','LT',0,'L');
 			
 			$this->SetFont('helvetica','B',10);
 			
 			$this->SetY(26);
-			$this->Cell(50.2);
+			$this->Cell(62);
 			$this->multiCell(110.7,7,''.$_POST['concepto'],'T','L');
 			
 			$this->SetY(27);
-			$this->Cell(158);
+			$this->Cell(153);
 			$this->Cell(35,5,'NUMERO : '.$_POST['idcomp'],0,0,'L');
 			$this->SetY(35);
-			$this->Cell(158);
+			$this->Cell(153);
 			$this->Cell(35,5,'FECHA: '.$_POST['fecha'],0,0,'L');
 		}
 		//Pie de página
@@ -140,9 +140,9 @@
 	$pdf->SetFont('helvetica','B',12);
 	//$pdf->SetFillColor(255,255,153);				
 	$pdf->SetY(46);   
-	$pdf->cell(120);
+	$pdf->cell(115);
 	$pdf->cell(27,8,'VALOR: ',0,0,'R');
-	$pdf->RoundedRect(157, 46 ,48 , 8, 2,'' );
+	$pdf->RoundedRect(152, 46 ,48 , 8, 2,'' );
 	$pdf->cell(48,8,'$'.$_POST['totalcf'],0,0,'R');
 
 
@@ -160,7 +160,7 @@
 	$pdf->cell(0.2);
 	$pdf->cell(35,5,'CONTRIBUYENTE: ',0,0,'L',1);
 	$pdf->SetFont('helvetica','',10);
-	$pdf->cell(165,5,''.substr(ucwords(strtolower($_POST['ntercero'])),0,100),0,0,'L',1);
+	$pdf->cell(160,5,''.substr(ucwords(strtolower($_POST['ntercero'])),0,100),0,0,'L',1);
 
 
 	$pdf->SetY(60); 
@@ -169,7 +169,7 @@
 	$pdf->SetFont('helvetica','B',10);
 	$pdf->cell(29,5,'C.C. o NIT: ',0,0,'L',1);
 	$pdf->SetFont('helvetica','',10);
-	$pdf->cell(165.5,5,''.$_POST['tercero'],0,0,'L',1);
+	$pdf->cell(160,5,''.$_POST['tercero'],0,0,'L',1);
 
 	$pdf->SetY(65); 
 	$pdf->cell(0.2);  
@@ -177,7 +177,7 @@
 	$pdf->SetFont('helvetica','B',10);
 	$pdf->cell(29,5,'LA SUMA DE: ',0,0,'L',1);
 	$pdf->SetFont('helvetica','',8);
-	$pdf->cell(165,5,''.$_POST['letras'],0,0,'L',1);
+	$pdf->cell(160,5,''.$_POST['letras'],0,0,'L',1);
 
 	$pdf->SetY(70);
 	$pdf->cell(0.2);   
@@ -185,10 +185,10 @@
 	$pdf->cell(0.01);
 	$pdf->SetFont('helvetica','B',10);
 
-	$pdf->RoundedRect(10, 54 ,195 , 18, 2,'' );
+	$pdf->RoundedRect(10, 54 ,190 , 18, 2,'' );
 
 	$pdf->ln(4);	
-	$pdf->cell(156,5,'DESCRIPCION ','B',0,'C',0);
+	$pdf->cell(151,5,'DESCRIPCION ','B',0,'C',0);
 	$pdf->cell(39,5,'VALOR ','LB',1,'C',0);
 	$pdf->ln(1);
 	$pdf->cell(0.1);
@@ -204,31 +204,31 @@
 		}
 		if ($_POST['dcoding'][$con]!='')
 		{
-		$pdf->Cell(156,4,''.$_POST['dcoding'][$con]." - ".substr(ucwords(strtolower($_POST['dncoding'][$con])),0,70),0,0,'L',1);//descrip
+		$pdf->Cell(151,4,''.$_POST['dcoding'][$con]." - ".substr(ucwords(strtolower($_POST['dncoding'][$con])),0,70),0,0,'L',1);//descrip
 		$pdf->Cell(39,4,''.number_format($_POST['dvalores'][$con],2),0,0,'R',1);
 		}
 		else
 		{
-			$pdf->Cell(156,4,'',0,0,'L',1);//descrip
+			$pdf->Cell(151,4,'',0,0,'L',1);//descrip
 		$pdf->Cell(39,4,'',0,0,'L',1);
 			}
 		$pdf->ln(4);
 	$con=$con+1;   
 		}
 	$niy=$pdf->Gety();
-	$pdf->RoundedRect(10, 73 ,195 ,$niy-73 , 2,'' );
+	$pdf->RoundedRect(10, 73 ,190 ,$niy-73 , 2,'' );
 
 
 	$pdf->SetFont('helvetica','B',7);
-		$pdf->ln(10);
+		$pdf->ln(30);
 		$pdf->cell(60);
 		$pdf->Cell(80,5,'RECIBIDO Y SELLO','T',0,'C');
 
 
-	$pdf->sety(78);
+	$pdf->setY(78);
 
 	$ny=$niy-78;
-	$pdf->cell(156,$niy-78,'',0,0);
+	$pdf->cell(151,$niy-78,'',0,0);
 	$pdf->cell(39,$niy-78,'','L',0);
 
 
