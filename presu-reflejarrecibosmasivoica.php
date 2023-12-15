@@ -291,7 +291,7 @@
 							}
 							$iter = 'saludo1b';
 							$iter2 = 'saludo2b';
-							$ntr2 = count($_POST['recaudocc']);
+							$ntr2 = count((array)$_POST['recaudocc']);
 							for($k = 0; $k < $ntr2; $k++){
 								if($_POST['oculto']==4){
 									$valtesoreria = $_POST['valtotaltescc'][$k];

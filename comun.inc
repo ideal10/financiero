@@ -35,7 +35,7 @@ function desconectar_bd(){
 function esta_en_array($objetos, $elemento){
 	$i = 0;
 	$encontrado = false;
-	while(($i<count($objetos))&& !$encontrado){
+	while(($i<count((array)$objetos))&& !$encontrado){
 		if(0==strcmp($objetos[$i],$elemento)){
 			$encontrado=1;
 		}
@@ -119,16 +119,16 @@ function paginasnuevas($modulo){
 }
 function conectar_bd(){//conexion obsoleta 
 	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
+	if(!($conexion=mysqli_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
+	if(!mysqli_select_db($datin[0]))
 	die("no se puede seleccionar bd");
 	return $conexion;
 }
 function conectar(){//conexion obsoleta
 	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-		if(!mysql_select_db($datin[0]))
+	if(!($conexion=mysqli_connect($datin[1],$datin[2],$datin[3])))
+		if(!mysqli_select_db($datin[0]))
 		die("no se puede seleccionar bd");
 	return $conexion;
 }
