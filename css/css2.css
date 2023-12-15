@@ -1,4 +1,4 @@
-﻿lihtml{
+lihtml{
 margin:0px;
 /*height:100%;*/
 }
@@ -26,7 +26,7 @@ body {
 	background:-webkit-gradient(linear, 0 0, 0 100%, from(#99bbcc), to(#B6CEDA));
 	background:-o-linear-gradient(#99bbcc, #B6CEDA);
 	background:linear-gradient(#99bbcc, #B6CEDA);
-	/* height:99% ;*/
+	height:99vh;
 	background-repeat:no-repeat;
    	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
    	scrollbar-arrow-color: white;
