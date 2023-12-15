@@ -1356,6 +1356,9 @@
 						if($i <= 7)
 						{
 							if($i % 3 == 0){
+								if (!isset($iipredial)) {
+									$iipredial = 0;
+								}
 								$iipredial+=round(($predial*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
 								$totdiastri = 0;
 								$x1+=2;

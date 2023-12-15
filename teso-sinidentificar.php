@@ -473,7 +473,7 @@
 						$_POST['totalc']=0;
 						$iter='saludo1c';
 						$iter2='saludo2c';
-						for ($x=0;$x<count(@ $_POST['dcoding']);$x++)
+						for ($x=0;$_POST['dcoding'] != null && $x<count(@ $_POST['dcoding']);$x++)
 						{
 							echo "
 							<input type='hidden' name='dcoding[]' value='".@ $_POST['dcoding'][$x]."'/>

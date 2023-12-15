@@ -422,7 +422,7 @@
 				$co="saludo1a";
 				$co2="saludo2";
 
-				for ($x=0;$x<count($_POST['dcoding']);$x++)
+				for ($x=0;$_POST['dcoding'] != null && $x<count($_POST['dcoding']);$x++)
 				{
 		 			echo "
 					 	<input name='dcoding[]' value='".$_POST['dcoding'][$x]."' style='width:100%;' type='hidden' readonly>

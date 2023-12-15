@@ -5,13 +5,13 @@
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-		$objPHPExcel = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+	$objPHPExcel = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
 	$vig=vigencia_usuarios($_SESSION['cedulausu']);
 	
 	//----Propiedades----
 	$objPHPExcel->getProperties()
-			->setCreator("SPID")
-			->setLastModifiedBy("SPID")
+			->setCreator("IDEAL 10")
+			->setLastModifiedBy("IDEAL 10")
 			->setTitle("Exportar Excel con PHP")
 			->setSubject("Documento de prueba")
 			->setDescription("Documento generado con PHPExcel")

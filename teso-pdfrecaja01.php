@@ -70,7 +70,7 @@
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(36);
 			$this->SetX(62);
-			$this->Cell(107,5," Liquidación: ".$tipos[$_POST['trec']-1].' No '.substr($_POST['idrecaudo'],0,60).' '.str_repeat(" ",15).' '.$cuotas,'T',0,'L');
+			$this->Cell(107,5," Liquidación: ".$tipos[(int)$_POST['trec']-1].' No '.substr($_POST['idrecaudo'],0,60).' '.str_repeat(" ",15).' '.$cuotas,'T',0,'L');
 			$this->SetY(10);
 			$this->SetX(169);
 			$this->Cell(37.8,30.7,'','L',0,'L');
@@ -88,7 +88,11 @@
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
-			$resp=mysqli_query($linkbd,$sqlr);
+			$resp=mysqli_query($linkbd, $sqlr);
+			$user = $_SESSION['nickusu'];	
+			$fecha = date("Y-m-d H:i:s");
+			$ip = $_SERVER['REMOTE_ADDR'];
+			$useri = $_POST['user'];
 			while($row=mysqli_fetch_row($resp))
 			{
 				$direcc=strtoupper($row[0]);
@@ -96,26 +100,29 @@
 				$dirweb=strtoupper($row[3]);
 				$coemail=strtoupper($row[2]);
 			}
-
-			$sqlrUriario = "SELECT nom_usu FROM usuarios WHERE usu_usu = '$_POST[usuario_elaboro]'";
-			$resUsuario = mysqli_query($linkbd, $sqlrUriario);
-			$rowUsuario = mysqli_fetch_row($resUsuario);
-			$styleline = '';
-
-			$this->SetY(-25);
-			$this->SetFont('helvetica','I',8);
-			$this->Cell(0, 0, 'Elaboró: '.$rowUsuario[0], 0, false, 'L',  0, '', 0, false, 'T', 'M');
-
-			$this->SetY(-16);
-			$this->SetFont('helvetica', 'BI', 8);
+			if($direcc!=''){$vardirec="Dirección: $direcc, ";}
+			else {$vardirec="";}
+			if($telefonos!=''){$vartelef="Telefonos: $telefonos";}
+			else{$vartelef="";}
+			if($dirweb!=''){$varemail="Email: $dirweb, ";}
+			else {$varemail="";}
+			if($coemail!=''){$varpagiw="Pagina Web: $coemail";}
+			else{$varpagiw="";}
+			
 			$txt = <<<EOD
-Dirección: $direcc, Telefonos: $telefonos
-Email:$dirweb, Pagina Web: $coemail
-EOD;
-			$this->Write(0, $txt, '', 0, 'C', true, 0, false, false, 0);
-			$this->SetY(-13);
-			$this->Cell(0, 10, 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
-			$this->Line(10, 280, 203, 280,$styleline);
+			$vardirec $vartelef
+			$varemail $varpagiw
+			EOD;
+			$this->SetFont('helvetica', 'I', 7);
+			$this->Cell(190,7,'','T',0,'T');
+			$this->ln(1);
+			$this->Write(0, $txt , '', 0, 'C', true, 0, false, false, 0);
+			//$this->Cell(12, 7, 'Hecho por: '.$useri, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(15, 7, 'Impreso por: '.$user, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(57, 7, 'IP: '.$ip, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(50, 7, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(54, 7, 'IDEAL.10 S.A.S', 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(25, 7, 'Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
 		}
 	}
 	$pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);// create new PDF document
@@ -184,8 +191,9 @@ EOD;
 	$pdf->SetFont('helvetica','I',10);
 	$con=0;
 	//while ($con<<count($_POST[balan]))
-	while ($con<count($_POST['dcoding']))
+	while ($_POST['dcoding'] != null && $con<count($_POST['dcoding']))
 	{	
+		
 		if ($con%2==0){
 			$pdf->SetFillColor(245,245,245);
 		}else{
@@ -200,7 +208,7 @@ EOD;
 		}
 		$con=$con+1;   
 	}
-	while ($con<8-count($_POST['dcoding'])){	
+	while ($_POST['dcoding'] != null && $con<8-count($_POST['dcoding'])){	
 		if ($con%2==0){$pdf->SetFillColor(245,245,245);}
 		else{$pdf->SetFillColor(255,255,255);}
 		$pdf->Cell(156,6,'',0,0,'L',true,'',1,false,'T','C');

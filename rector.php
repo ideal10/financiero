@@ -17,7 +17,6 @@ return static function (RectorConfig $rectorConfig): void {
         __DIR__ . '/presupuesto_ccpet',
         __DIR__ . '/servicios_publicos',
         __DIR__ . '/tcpdf',
-        __DIR__ . '/tcpdf2',
         __DIR__ . '/tesoreria',
         __DIR__ . '/vue',
         __DIR__ . '/ws',
