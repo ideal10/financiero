@@ -444,7 +444,7 @@
 			$pdf->MultiCell(200,6," \n \n NOTIFIQUESE Y CUMPLASE  \n ",0,'C');	
 			$pdf->SetFont('Times','B',9);
 			$pdf->ln(10);
-			$pdf->MultiCell(200,6," \n ".utf8_decode(strtoupper($teso))." \n SECRETARIA ADMINISTRATIVA Y FINANCIERA",0,'C');	
+			$pdf->MultiCell(200,6," \n ".utf8_decode(strtoupper($teso))." \n SECRETARIO DE HACIENDA",0,'C');	
 			$posy3=$pdf->GetY();
 			$pdf->Image('imagenes/fimar_jaime.JPG' , 75 ,$posy3-32, 70 ,20,'jpg');
 			$pdf->ln(4);

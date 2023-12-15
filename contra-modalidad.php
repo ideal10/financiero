@@ -3,8 +3,8 @@
 	require"comun.inc";
 	require"funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	//cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -35,7 +35,7 @@
 				validacion01=document.getElementById('nombredet').value
 				validacion02=document.getElementById('iddet').value
 				if(validacion01.trim()!='' && validacion02.trim()!=''){document.form2.agregadet.value=1;document.form2.submit();}
-			 	else {despliegamodalm('visible','2','Falta información para poder Agregar Detalle de Modalidad');}
+			 	else {despliegamodalm('visible','2','Falta informaciï¿½n para poder Agregar Detalle de Modalidad');}
 			}
 			function eliminar(variable)
 			{
@@ -98,14 +98,14 @@
         </div>
  		<form name="form2" method="post"> 
 		<?php
-    		$vigusu=vigencia_usuarios($_SESSION[cedulausu]); 
- 			if($_POST[oculto]=="")
+    		$vigusu=vigencia_usuarios($_SESSION['cedulausu']); 
+ 			if($_POST['oculto']=="")
 			{
-				$_POST[contdet]=0;
+				$_POST['contdet']=0;
 				$sqlr="SELECT MAX(CONVERT(VALOR_INICIAL, SIGNED INTEGER)) FROM dominios WHERE NOMBRE_DOMINIO='MODALIDAD_SELECCION' AND (VALOR_FINAL IS NULL or valor_final ='')";
-				$resp = mysql_query($sqlr,$linkbd);
-	    		while ($row =mysql_fetch_row($resp)){$mx=$row[0];}
-				$_POST[codigo]=$mx+1;
+				$resp = mysqli_query($linkbd,$sqlr);
+	    		while ($row =mysqli_fetch_row($resp)){$mx=$row[0];}
+				$_POST['codigo']=$mx+1;
 			}
  		?>
             <table class="inicio" >
@@ -115,18 +115,18 @@
                 </tr>
                 <tr>
                     <td class="saludo1" style="width:8%">Codigo:</td>
-                    <td style="width:10%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>" style="width:80%;" readonly></td>
+                    <td style="width:10%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo']?>" style="width:80%;" readonly></td>
                     <td class="saludo1"  style="width:8%;">Nombre:</td>
-                    <td><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre]?>" style="width:93%;"></td>
+                    <td><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre']?>" style="width:93%;"></td>
 					<td class="saludo1"  style="width:8%;">Abreviatura:</td>
-                    <td><input type="text" name="abr" id="abr" value="<?php echo $_POST[abr]?>" style="width:20%;text-align:center;text-rendering:optimizeLegibility;text-transform: uppercase"></td>
+                    <td><input type="text" name="abr" id="abr" value="<?php echo $_POST['abr']?>" style="width:20%;text-align:center;text-rendering:optimizeLegibility;text-transform: uppercase"></td>
                 </tr>
                 <tr>
                     <td class="saludo1">Estado:</td>
                     <td> 
                         <select name="estado" id="estado" onKeyUp="return tabular(event,this)" style="width:80%;">
-                            <option value="S" <?php if($_POST[estado]=='S') echo "SELECTED"; ?>>Activo</option>
-                            <option value="N" <?php if($_POST[estado]=='N') echo "SELECTED"; ?>>Inactivo</option>
+                            <option value="S" <?php if($_POST['estado']=='S') echo "SELECTED"; ?>>Activo</option>
+                            <option value="N" <?php if($_POST['estado']=='N') echo "SELECTED"; ?>>Inactivo</option>
                         </select>
                     </td>
                 </tr>
@@ -135,18 +135,18 @@
                 <tr><td class="titulos" colspan="4">Agregar Procedimiento / Causal</td></tr>
                 <tr>
                     <td class="saludo1" style="width:8%">Id:</td>
-                    <td style="width:10%;"><input type="text" name="iddet" id="iddet" value="<?php echo $_POST[iddet];?>" style="width:60%;"></td>
+                    <td style="width:10%;"><input type="text" name="iddet" id="iddet" value="<?php echo $_POST['iddet'];?>" style="width:60%;"></td>
                     <td class="saludo1" style="width:8%">Nombre:</td>
                     <td>
-                        <input type="text" name="nombredet" id="nombredet" value="<?php echo $_POST[nombredet];?>" style="width:54.5%;" >
+                        <input type="text" name="nombredet" id="nombredet" value="<?php echo $_POST['nombredet'];?>" style="width:54.5%;" >
                         <input type="button" name="agregar" id="agregar" value="   Agregar   " onClick="agregardetalle()" >
                     </td>
                 </tr>
             </table> 
             <input type="hidden" name="oculto" value="1"/> 
             <input type="hidden" value="0" name="agregadet">
-            <input type="hidden" name="contdet" id="contdet" value="<?php echo $_POST[contdet];?>"> 
-            <input type='hidden' name='elimina' id='elimina' value="<?php echo $_POST[elimina];?>">  
+            <input type="hidden" name="contdet" id="contdet" value="<?php echo $_POST['contdet'];?>"> 
+            <input type='hidden' name='elimina' id='elimina' value="<?php echo $_POST['elimina'];?>">  
             <div class="subpantalla" style="height:56%; width:99.6%; overflow-x:hidden;">
                 <table class="inicio" >
                     <tr><td class="titulos" colspan="4">Detalles Modalidad</td></tr>
@@ -156,27 +156,27 @@
                         <td class="titulos2"><img src="imagenes/del.png"></td>
                     </tr>    
                     <?php 
-                        if ($_POST[elimina]!='')
+                        if ($_POST['elimina']!='')
                         { 
-                            $posi=$_POST[elimina];
-                            unset($_POST[dids][$posi]);
-                            unset($_POST[dnvars][$posi]);
-                            unset($_POST[dadjs][$posi]);		 		 		 		 		 
-                            $_POST[dids]= array_values($_POST[dids]); 
-                            $_POST[dnvars]= array_values($_POST[dnvars]); 
-                            $_POST[dadjs]= array_values($_POST[dadjs]); 
+                            $posi=$_POST['elimina'];
+                            unset($_POST['dids'][$posi]);
+                            unset($_POST['dnvars'][$posi]);
+                            unset($_POST['dadjs'][$posi]);		 		 		 		 		 
+                            $_POST['dids']= array_values($_POST['dids']); 
+                            $_POST['dnvars']= array_values($_POST['dnvars']); 
+                            $_POST['dadjs']= array_values($_POST['dadjs']); 
                             echo"<script>document.form2.elimina.value='';</script>";	 		 		 
                         }	 
-                        if ($_POST[agregadet]=='1')
+                        if ($_POST['agregadet']=='1')
                         {
-							if (in_array($_POST[iddet], $_POST[dids]))
+							if (in_array($_POST['iddet'], $_POST['dids']))
 								{echo "<script>despliegamodalm('visible','2','ID del Detalle duplicado favor corregir');</script>";}
 							else
 							{
-								$_POST[dids][]=$_POST[iddet];
-								$_POST[dnvars][]=$_POST[nombredet];
-								$_POST[dadjs][]=$_POST[adjuntodet]; 
-								$_POST[agregadet]=0;
+								$_POST['dids'][]=$_POST['iddet'];
+								$_POST['dnvars'][]=$_POST['nombredet'];
+								$_POST['dadjs'][]=$_POST['adjuntodet']; 
+								$_POST['agregadet']=0;
 								echo "
 								<script>
 									document.form2.contdet.value=parseInt(document.form2.contdet.value)+1;
@@ -188,16 +188,16 @@
                         }
                         $iter='saludo1';
                         $iter2='saludo2';
-                        for ($x=0;$x<count($_POST[dnvars]);$x++)
+                        for ($x=0;$x<count($_POST['dnvars']);$x++)
                         {		 
                             echo "
                             <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
                                 <td>
-                                    <input class='inpnovisibles' name='dids[]' value='".$_POST[dids][$x]."' type='text' size='5' readonly>
+                                    <input class='inpnovisibles' name='dids[]' value='".$_POST['dids'][$x]."' type='text' size='5' readonly>
                                 </td>
                                 <td>
-                                    <input class='inpnovisibles' name='dnvars[]' value='".$_POST[dnvars][$x]."' type='text' size='80' readonly>
+                                    <input class='inpnovisibles' name='dnvars[]' value='".$_POST['dnvars'][$x]."' type='text' size='80' readonly>
                                 </td>
                                 <td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
                             </tr>";
@@ -210,21 +210,21 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
             </div>     
  			<?php  
 				//********guardar
-				if($_POST[oculto]=="2")
+				if($_POST['oculto']=="2")
 				{
 					$sqlr="insert into dominios (valor_inicial,descripcion_valor,nombre_dominio,tipo,descripcion_dominio) values ('$_POST[codigo]','$_POST[nombre]','MODALIDAD_SELECCION','$_POST[estado]','$_POST[abr]') ";	
-					if (!mysql_query($sqlr,$linkbd))
+					if (!mysqli_query($linkbd,$sqlr))
 					{
 						echo"<script>despliegamodalm('visible','2',''ERROR EN LA CREACION');document.form2.nombre.focus();</script>";
 					}
 					else
 					{
-						for ($x=0;$x<count($_POST[dnvars]);$x++)
+						for ($x=0;$x<count($_POST['dnvars']);$x++)
 						{
-							$sqlr="insert into DOMINIOS (valor_inicial,valor_final,descripcion_valor,nombre_dominio,tipo) values ('".$_POST[dids][$x]."','$_POST[codigo]','".$_POST[dnvars][$x]."','MODALIDAD_SELECCION','S') ";
-							mysql_query($sqlr,$linkbd);
+							$sqlr="insert into DOMINIOS (valor_inicial,valor_final,descripcion_valor,nombre_dominio,tipo) values ('".$_POST['dids'][$x]."','$_POST[codigo]','".$_POST['dnvars'][$x]."','MODALIDAD_SELECCION','S') ";
+							mysqli_query($linkbd,$sqlr);
 						}
-						echo"<script>despliegamodalm('visible','1','Se ha almacenado la Modalidad de Contratación con Exito');</script>";
+						echo"<script>despliegamodalm('visible','1','Se ha almacenado la Modalidad de Contrataciï¿½n con Exito');</script>";
 					}
 				}
  			?>
