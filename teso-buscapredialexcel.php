@@ -1,9 +1,9 @@
 <?php
-	require_once 'PHPExcel/Classes/PHPExcel.php';
+	require __DIR__ . '/vendor/autoload.php';
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$objPHPExcel = new PHPExcel();
+	$objPHPExcel = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
 
 	//----Propiedades----
 	$objPHPExcel->getProperties()
@@ -24,7 +24,7 @@
 	$objPHPExcel-> getActiveSheet ()
 	-> getStyle ("A1")
 	-> getFill ()
-	-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+	-> setFillType (PhpOffice\PhpSpreadsheet\Style\Fill :: FILL_SOLID)
 	-> getStartColor ()
 	-> setRGB ('C8C8C8');
 	$objPHPExcel-> getActiveSheet ()
@@ -38,27 +38,27 @@
 	$objPHPExcel-> getActiveSheet ()
 	-> getStyle ('A1:A2')
 	-> getAlignment ()
-	-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+	-> applyFromArray (array ( 'horizontal'  =>  PhpOffice\PhpSpreadsheet\Style\Alignment :: HORIZONTAL_CENTER ,) );
 	$objPHPExcel-> getActiveSheet ()
 	-> getStyle ('A3:G3')
 	-> getAlignment ()
-	-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) ); 
+	-> applyFromArray (array ( 'horizontal'  =>  PhpOffice\PhpSpreadsheet\Style\Alignment :: VERTICAL_JUSTIFY ,) ); 
 	$objPHPExcel-> getActiveSheet ()
 	-> getStyle ("A2")
 	-> getFill ()
-	-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+	-> setFillType (PhpOffice\PhpSpreadsheet\Style\Fill :: FILL_SOLID)
 	-> getStartColor ()
 	-> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
 	-> getStyle ("A3:G3")
 	-> getFill ()
-	-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+	-> setFillType (PhpOffice\PhpSpreadsheet\Style\Fill :: FILL_SOLID)
 	-> getStartColor ()
 	-> setRGB ('22C6CB');
 	$borders = array(
 		'borders' => array(
 			'allborders' => array(
-				'style' => PHPExcel_Style_Border::BORDER_THIN,
+				'style' => PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
 			'color' => array('argb' => 'FF000000'),
 			)
 		),
@@ -79,17 +79,17 @@
 
 	$i = 4;
 
-	for($x = 0; $x < count($_POST['nliqui']); $x++ )
+	for($x = 0;$_POST['nliqui'] != null && $x < count($_POST['nliqui']); $x++ )
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		
-		->setCellValueExplicit ("A$i", $_POST['nliqui'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("B$i", $_POST['codCatastral'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$i", $_POST['fechat'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$i", $_POST['numContribuyente'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("E$i", $_POST['nomContribuyente'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("F$i", $_POST['valor'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("G$i", $_POST['estado'][$x], PHPExcel_Cell_DataType :: TYPE_STRING);
+		->setCellValueExplicit ("A$i", $_POST['nliqui'][$x], PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("B$i", $_POST['codCatastral'][$x], PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$i", $_POST['fechat'][$x], PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$i", $_POST['numContribuyente'][$x], PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("E$i", $_POST['nomContribuyente'][$x], PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F$i", $_POST['valor'][$x], PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("G$i", $_POST['estado'][$x], PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING);
 		
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:G$i")->applyFromArray($borders);
 		
@@ -112,7 +112,7 @@
 header('Content-Type: application/vnd.ms-excel');
 header('Content-Disposition: attachment;filename="Teso-Liquida-Predial.xlsx"');
 header('Cache-Control: max-age=0');
-$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+$objWriter=\PhpOffice\PhpSpreadsheet\IOFactory::createWriter($objPHPExcel,'Xlsx');
 $objWriter->save('php://output');
 exit;
 ?>
