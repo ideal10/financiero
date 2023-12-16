@@ -52,6 +52,7 @@
 							<li onClick="location.href='ccp-vigenciadelgasto.php'" style="cursor:pointer;">Vigencia del gasto</li> 
 							<li onClick="location.href='ccp-generarclasificadorgastos.php'" style="cursor:pointer;">Crear Clasificadores de gastos.</li>
 							<li onClick="location.href='ccp-generarclasificadoringresos.php'" style="cursor:pointer;">Crear Clasificadores de ingresos.</li>
+							<li onClick="location.href='ccp-seleccionarcuentasingresos.php'" style="cursor:pointer;">Marcar cuentas de ingresos para recaudar.</li>
 						</ol>
 					</td>
 				</table>
