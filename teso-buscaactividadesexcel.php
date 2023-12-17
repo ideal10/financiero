@@ -1,11 +1,11 @@
 <?php  
-	require_once 'PHPExcel/Classes/PHPExcel.php';
-	require"comun.inc";
-	require"funciones.inc";
+	require __DIR__ . '/vendor/autoload.php';
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	$objPHPExcel = new PHPExcel();
+	$objPHPExcel = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
 
 	//----Propiedades----
 	$objPHPExcel->getProperties()
@@ -25,12 +25,12 @@
 	$objFont->setName('Courier New'); 
 	$objFont->setSize(15); 
 	$objFont->setBold(true); 
-	$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-	$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+	$objFont->setUnderline(PhpOffice\PhpSpreadsheet\Style\Font::UNDERLINE_SINGLE);
+	$objFont->getColor()->setARGB( PhpOffice\PhpSpreadsheet\Style\Color::COLOR_BLACK);
 
 	$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); 
-	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER); 
+	$objAlign->setHorizontal(PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER); 
+	$objAlign->setVertical(PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER); 
 
 	$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValue('A2', 'Codigo')
@@ -42,9 +42,9 @@
 	$sqlr="select *from codigosciiu where codigosciiu.porcentaje<>'' order by codigosciiu.codigo";
 	$resp = mysqli_query($linkbd,$sqlr);
 	while ($row =mysqli_fetch_row($resp)) {
-		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$row[0]);
-		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,utf8_encode($row[1]));
-		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$row[2]);
+		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$row[0]);
+		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,utf8_encode($row[1]));
+		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$row[2]);
 		$i+=1;
 	}
 
@@ -61,10 +61,10 @@
 
 	//----Guardar documento----
 	header('Content-Type: application/vnd.ms-excel');
-	header('Content-Disposition: attachment;filename="Teso-Arch-M-Codigos-CIIU.xls"');
+	header('Content-Disposition: attachment;filename="Teso-Arch-M-Codigos-CIIU.xlsx"');
 	header('Cache-Control: max-age=0');
 	
-	$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel5');
+	$objWriter=\PhpOffice\PhpSpreadsheet\IOFactory::createWriter($objPHPExcel,'Xlsx');
 	$objWriter->save('php://output');
 	exit;
 
