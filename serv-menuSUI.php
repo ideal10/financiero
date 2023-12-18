@@ -52,9 +52,9 @@ date_default_timezone_set('America/Bogota')
             <tr>
                 <td>
                     <ol id="lista2">
-                        <li onClick="location.href='serv-reporteIGAC-acueducto'" style="cursor:pointer;">Facturación acueducto</li>
-                        <li onClick="location.href='serv-reporteIGAC-alcantarillado'" style="cursor:pointer;">Facturación alcantarillado</li>
-                        <li onClick="location.href='serv-reporteIGAC-aseo'" style="cursor:pointer;">Facturación aseo</li>
+                        <li onClick="location.href='serv-reporteIGAC-acueducto'" style="cursor:pointer;">Facturación acueducto -IGAC</li>
+                        <li onClick="location.href='serv-reporteIGAC-alcantarillado'" style="cursor:pointer;">Facturación alcantarillado - IGAC</li>
+                        <li onClick="location.href='serv-reporteIGAC-aseo'" style="cursor:pointer;">Facturación aseo - IGAC</li>
                     </ol>
                 </td>
             </tr>
