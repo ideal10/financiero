@@ -323,7 +323,7 @@
 					<td>
 						<select id="modlec" name="modlec" onKeyUp="return tabular(event,this)" onChange="validar()" style="width:80%;">
 							<option value="1" <?php if(@$_POST['modlec']=='1') echo "SELECTED"; ?>>Archivo Plano</option>
-							<option value="2" <?php if(@$_POST['modlec']=='2') echo "SELECTED"; ?>><?php echo 'Código de Barras' ?></option>
+							<option value="2" <?php if(@$_POST['modlec']=='2') echo "SELECTED"; ?>><?php echo 'Cï¿½digo de Barras' ?></option>
 						</select>
 					</td>
 					<?php
@@ -433,7 +433,7 @@
 						$_POST['totalc']=0;
 						$co="saludo1a";
 						$co2="saludo2";
-						for ($x=0;$x<count(@$_POST['codliq']);$x++)
+						for ($x=0;@$_POST['codliq'] != null && $x<count(@$_POST['codliq']);$x++)
 						{	
 							$semaf=0;
 							if($_POST['egresos'][$x]!=''){$egresn=$_POST['egresos'][$x];$semaf++;}

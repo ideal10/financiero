@@ -171,7 +171,7 @@
 					$iter2='saludo2';
 					$filas=1;
 					$modlec=array('','Archivo Plano','Codigo de Barras');
-					while ($row =mysql_fetch_row($resp))
+					while ($row =mysqli_fetch_row($resp))
 					{
 						if($gidcta!="")
 						{

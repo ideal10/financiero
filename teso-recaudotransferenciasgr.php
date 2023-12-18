@@ -645,7 +645,7 @@
 							</script>";
 						}
 						$_POST['totalc'] = 0;
-						for ($x=0;$x<count($_POST['dcoding']);$x++){
+						for ($x=0;$_POST['dcoding'] != null && $x<count($_POST['dcoding']);$x++){
 							echo "
 							<tr class='saludo1'>
 								<td style='width:5%;'>

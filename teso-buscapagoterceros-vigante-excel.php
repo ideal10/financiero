@@ -81,8 +81,8 @@
 
 	$x = 4;
 
-	if (count($_POST['code'])>0) {
-		for ($i=0; $i < count($_POST['code']); $i++) {
+	if ($_POST['code'] != null && count($_POST['code'])>0) {
+		for ($i=0; $_POST['code'] != null && $i < count($_POST['code']); $i++) {
 			
 			$objWorksheet->fromArray(array($_POST['code'][$i],$_POST['cont'][$i],$_POST['fecha'][$i],$_POST['ben'][$i],$_POST['num'][$i]),NULL,'A'.$x);
 			$objPHPExcel->getActiveSheet()->getStyle("A$x:E$x")->applyFromArray($borders);			
