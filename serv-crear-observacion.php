@@ -360,7 +360,7 @@
 											<td>
 												<div class='rcheck2' style='align-items: center;  display: flex; justify-content: center; !important'>
 													<input type='checkbox' id='cambiacs$x' name='cambiacs$x' value='".$_POST["cambiacs$x"]."' ".$_POST["cambiacs$x"]." onClick=\"cambiocheck2('cambiacs','$x');\">
-													<label for='cscheck$x'></label>
+													<label for='cambiacs$x'></label>
 												<div>
 											</td>
 
