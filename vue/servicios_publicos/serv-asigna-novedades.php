@@ -125,7 +125,7 @@ use Illuminate\Support\Arr;
     
             $codigoNovedad = $_POST['codigoNovedad'][$x];
 
-            $sqlNovedad = "SELECT afecta_facturacion FROM srv_tipo_observacion WHERE codigo_observacion = '$_POST[codigonovedad][$x]'";
+            $sqlNovedad = "SELECT afecta_facturacion FROM srv_tipo_observacion WHERE codigo_observacion = '$codigoNovedad'";
             $rowNovedad = mysqli_fetch_row(mysqli_query($linkbd, $sqlNovedad));
 
             if ($rowNovedad[0] = "S") {
@@ -134,10 +134,22 @@ use Illuminate\Support\Arr;
                 $resNovedadDet = mysqli_query($linkbd, $sqlNovedadDet);
                 while ($rowNovedadDet = mysqli_fetch_row($resNovedadDet)) {
 
-                    if ($rowNovedadDet[0] = 'S') {
+                    if ($rowNovedadDet[0] == 'S') {
 
-                        $updateConsumo = "UPDATE srvlectura SET consumo = '$rowNovedadDet[1]' WHERE corte = '$corte' AND id_cliente = '$cliente' AND id_servicio = '$rowNovedadDet[2]' ";
-                        mysqli_query($linkbd, $updateConsumo);
+                        $sqlValida = "SELECT * FROM srvlectura WHERE corte = '$corte' AND id_cliente = '$cliente' AND id_servicio = '$rowNovedadDet[2]'";
+                        $resValida = mysqli_query($linkbd, $sqlValida);
+                        $afecta = mysqli_num_rows($resValida);
+
+                        if ($afecta > 0) {
+                        
+                            $updateConsumo = "UPDATE srvlectura SET consumo = '$rowNovedadDet[1]' WHERE corte = '$corte' AND id_cliente = '$cliente' AND id_servicio = '$rowNovedadDet[2]' ";
+                            mysqli_query($linkbd, $updateConsumo);
+                        }
+                        else {
+                            $insertConsumo = "INSERT INTO srvlectura (corte, id_cliente, id_servicio, lectura_medidor, consumo, estado) VALUES ('$corte', '$cliente', '$rowNovedadDet[2]', 0, '$rowNovedadDet[1]', 'S')";
+                            mysqli_query($linkbd, $insertConsumo);
+                        }
+                        
                     }
                 }
             }
