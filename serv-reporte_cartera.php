@@ -59,6 +59,7 @@
 								<img src="imagenes/buscad.png" class="mgbt1" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('serv-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
 								<img src="imagenes/excel.png" title="Excel" class="mgbt" v-on:click="excel">
+								<a href="serv-menuInformes"><img src="imagenes/iratras.png" class="mgbt" alt="Atrás"></a>
 							</td>
 						</tr>
 					</table>
