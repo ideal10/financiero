@@ -327,6 +327,21 @@
 			//Total Acueducto
 			$acu_total = $acu_cf_valor + $acu_cb_valor + $acu_cc_valor + $acu_cs_valor;
 
+            $sqlservicio2 = "SELECT cargo_f, subsidio_cf, contribucion_cf, consumo_b, subsidio_cb, contribucion_cb, consumo_c, subsidio_cc, contribucion_cc, consumo_s, subsidio_cs, contribucion_cs FROM srvfacturas WHERE num_factura = '$numfac' AND id_servicio = '2'";
+			$resservicio2 = mysqli_query($linkbd,$sqlservicio2);
+			$rowservicio2 = mysqli_fetch_row($resservicio2);
+
+            //Cargo Fijo
+			$alc_cf_tarifa = $rowservicio2[0];
+			$alc_cf_subcont = abs($porcentaje_sub_des);
+			$alc_cf_vlrsub = $rowservicio2[1];
+			$alc_cf_vlrcontr = $rowservicio2[2];
+			$alc_cf_precio = $alc_cf_tarifa - $alc_cf_vlrsub + $alc_cf_vlrcontr;
+			$alc_cf_cant = 1;
+            $alc_cf_valor = $alc_cf_precio  * $alc_cf_cant;
+
+
+
 			$sqlservicio3 = "SELECT cargo_f, subsidio_cf, contribucion_cf, consumo_b, subsidio_cb, contribucion_cb, consumo_c, subsidio_cc, contribucion_cc, consumo_s, subsidio_cs, contribucion_cs FROM srvfacturas WHERE num_factura = '$numfac' AND id_servicio = '3'";
 			$resservicio3 = mysqli_query($linkbd,$sqlservicio3);
 			$rowservicio3 = mysqli_fetch_row($resservicio3);
