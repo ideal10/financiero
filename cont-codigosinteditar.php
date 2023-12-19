@@ -273,7 +273,11 @@
 						}
 						$iter='saludo1a';
 						$iter2='saludo2';
-						$cdtll=count($_POST['dcodigo']);
+						$cdtll = 0;
+						if ($_POST['dcodigo'] != null){
+							$cdtll=count($_POST['dcodigo']);
+						}
+						
 						$_POST['condeta']=$cdtll;
 						for ($x=0;$x< $cdtll;$x++)
 						{

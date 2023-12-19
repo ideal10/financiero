@@ -380,7 +380,7 @@
 								document.form2.cuenta.focus();	
 							</script>";
 						}
-						for ($x=0;$x<count($_POST['dcuentas']);$x++){		 
+						for ($x=0;$_POST['dcuentas'] != null && $x<count($_POST['dcuentas']);$x++){		 
 							echo "
 							<tr class='saludo2'>
 								<td style='width:25%;'>

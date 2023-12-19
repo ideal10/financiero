@@ -8,7 +8,7 @@
 	sesion();
 	$linkbd=conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	ini_set('max_execution_time', 7200);
 ?>
@@ -119,7 +119,7 @@
 										echo "<option value='$row[0]' SELECTED>$row[0]</option>";
 										$_POST['periodo'] = $row[3];
 										$_POST['cc'] = $row[4];
-										ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $row[1],$fecha);
+										preg_match( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $row[1],$fecha);
 										$fechaf = $fecha[3]."/".$fecha[2]."/".$fecha[1];
 										$_POST['fecha'] = $fechaf;
 										$_POST['fechafi'] = $row[1];
@@ -208,7 +208,7 @@
 							$_POST['ppension_empleado'] = $row[10];
 							$_POST['palim'] = $row[11];
 							$_POST['ptransp'] = $row[12];
-							$_POST['pbfsol'] = $_POST[ppension_empleado];
+							$_POST['pbfsol'] = $_POST['ppension_empleado'];
 							$_POST['tprimanav'] = $row[13];
 						}
 					?>

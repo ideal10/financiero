@@ -390,7 +390,7 @@
 						$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
 
 
-						$sqlr="select * from almginventario_det where tipomov='1' and tiporeg='01' and almginventario_det.codigo=$_POST[idcomp] ";
+						$sqlr="select * from almginventario_det where tipomov='1' and tiporeg='01' and almginventario_det.codigo='$_POST[idcomp]' ";
 						$_POST['codunspc']= array(); 		 
 						$_POST['codart']= array(); 
 						$_POST['codartnom']= array();		 

@@ -166,7 +166,7 @@
 				$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 				$vigencia=$vigusu;
 				$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_CAJA'";
-				$res=mysqli_query($sqlr,$linkbd);
+				$res=mysqli_query($linkbd,$sqlr);
 				while ($row =mysqli_fetch_row($res)){$_POST['cuentacaja']=$row[0];}
 				if(!$_POST['oculto'])
 				{

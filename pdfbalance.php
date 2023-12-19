@@ -177,7 +177,7 @@
 
 
 	//while ($con<15)
-	while ($con<count($_POST['dcuentas']))
+	while ($_POST['dcuentas'] != null && $con<count($_POST['dcuentas']))
 	{	
 		if ($con%2==0)
 		{

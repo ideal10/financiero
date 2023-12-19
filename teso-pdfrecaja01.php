@@ -2,7 +2,7 @@
 //V 1000 12/12/16 
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
-	require"funciones.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");

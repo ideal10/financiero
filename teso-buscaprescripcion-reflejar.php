@@ -4,8 +4,8 @@
 	require "funciones.inc";
 	setlocale(LC_ALL,"es_ES");
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -81,7 +81,7 @@
 			</script>";
 			$gidcta=$_GET['idcta'];
 			if(isset($_GET['filtro']))
-				$_POST[nombre]=$_GET['filtro'];
+				$_POST['nombre']=$_GET['filtro'];
 			?>
 	</head>
 <body>
@@ -104,35 +104,35 @@
 		</table>
 <tr><td colspan="3" class="tablaprin"> 
         <?php
-		if($_GET[numpag]!=""){
-			$oculto=$_POST[oculto];
+		if($_GET['numpag']!=""){
+			$oculto=$_POST['oculto'];
 			if($oculto!=2){
-				$_POST[numres]=$_GET[limreg];
-				$_POST[numpos]=$_GET[limreg]*($_GET[numpag]-1);
-				$_POST[nummul]=$_GET[numpag]-1;
+				$_POST['numres']=$_GET['limreg'];
+				$_POST['numpos']=$_GET['limreg']*($_GET['numpag']-1);
+				$_POST['nummul']=$_GET['numpag']-1;
 			}
 		}
 		else{
-			if($_POST[nummul]==""){
-				$_POST[numres]=10;
-				$_POST[numpos]=0;
-				$_POST[nummul]=0;
+			if($_POST['nummul']==""){
+				$_POST['numres']=10;
+				$_POST['numpos']=0;
+				$_POST['nummul']=0;
 			}
 		}
 		?>
 <form name="form2" method="post" action="" action="teso-buscaexoneraciones.php">
 			<?php 
-				if ($_POST[oculto]==""){$_POST[tabgroup1]=1;}
-				 switch($_POST[tabgroup1])
+				if ($_POST['oculto']==""){$_POST['tabgroup1']=1;}
+				 switch($_POST['tabgroup1'])
                 {
                     case 1:	$check1='checked';break;
                     case 2:	$check2='checked';break;
                     case 3:	$check3='checked';break;
                 }
 			?>
-    <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-	<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
+    <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+	<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
 	
 	<table  class="inicio" align="center" >
     	<tr >
@@ -143,26 +143,26 @@
       	<tr >
         	<td style="width:3.5cm" class="saludo1">C&oacute;digo Catastral:</td>
         	<td style="width:70%" >
-        		<input name="nombre" id="nombre" type="search" style="width:60%" value="<?php echo $_POST[nombre] ?>" >
+        		<input name="nombre" id="nombre" type="search" style="width:60%" value="<?php echo $_POST['nombre'] ?>" >
 				<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
-        		<input name="oculto" id="oculto" type="hidden" value="<?php echo $_POST[oculto] ?>" >
-        		<input type="hidden" name="var1" id="var1"  value="<?php echo $_POST[var1] ?>" />
+        		<input name="oculto" id="oculto" type="hidden" value="<?php echo $_POST['oculto'] ?>" >
+        		<input type="hidden" name="var1" id="var1"  value="<?php echo $_POST['var1'] ?>" />
         	</td>
         </tr>                       
     </table>   
 <form name="form2" method="post" action="cont-buscapagonomina-reflejar.php">
-	<?php if ($_POST[oculto]==""){$_POST[numres]=10;$_POST[numpos]=0;$_POST[nummul]=0;}?>
-    <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-    <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-    <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
+	<?php if ($_POST['oculto']==""){$_POST['numres']=10;$_POST['numpos']=0;$_POST['nummul']=0;}?>
+    <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+    <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+    <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
 	<div class="subpantallap" style="height:68.5%; width:99.6%; overflow-x:hidden;">
    		<?php
 		$oculto=$_POST['oculto'];
 		$sqlr="select * from tesopredios tp, tesoprescripciones te where te.cedulacatastral=tp.cedulacatastral and tp.estado='S' order by id desc";
-		$resp = mysql_query($sqlr,$linkbd);
-		$ntr = mysql_num_rows($resp);
+		$resp = mysqli_query($linkbd,$sqlr);
+		$ntr = mysqli_num_rows($resp);
 		$con=1;
-		if($_POST[iddeshff]==1){$tff01=10;$tff02=11;}
+		if($_POST['iddeshff']==1){$tff01=10;$tff02=11;}
 		else {$tff01=9;$tff02=10;}
 		echo "
 		<table class='inicio' align='center'>
@@ -183,7 +183,7 @@
 			// echo"<td class='titulos2' style='width:4%'>Ver</td></tr>";	
 			$iter='zebra1';
 			$iter2='zebra2';
-			while ($row =mysql_fetch_row($resp)) 
+			while ($row =mysqli_fetch_row($resp)) 
 			{
 				if($row[13]=='S')
 				{
@@ -196,8 +196,8 @@
 					$coloracti="#C00";
 				}
 				$sqlr1="SELECT sum(saldo) from pptocdp_det_r where consvigencia=$row[2] and vigencia=$row[1]";
-				$resp1 = mysql_query($sqlr1,$linkbd);
-				$row1 =mysql_fetch_row($resp1);
+				$resp1 = mysqli_query($linkbd,$sqlr1);
+				$row1 =mysqli_fetch_row($resp1);
 				$idcta="'$row[0]'";
 				$idpres="'$row[17]'";
 				$numfil="'$filas'";
@@ -229,28 +229,28 @@
 				$iter=$iter2;
 				$iter2=$aux;
 			}
-			if($_POST[oculto]==2)
+			if($_POST['oculto']==2)
 			{
 				
-				 $linkbd=conectar_bd();	
+				 $linkbd=conectar_v7();	
 				 $sqlr="select * from tesoprescripciones where id=$_POST[var1]";
-				 $resp = mysql_query($sqlr,$linkbd);
-				 $row=mysql_fetch_row($resp);
+				 $resp = mysqli_query($linkbd,$sqlr);
+				 $row=mysqli_fetch_row($resp);
 				 //********Comprobante contable en 000000000000
 				  $sqlr="update comprobante_cab set estado='0' where tipo_comp='18' and numerotipo=$row[0]";
-				  mysql_query($sqlr,$linkbd);
+				  mysqli_query($linkbd,$sqlr);
 				  //echo $sqlr;
 				  $sqlr="update comprobante_det set estado='0' where tipo_comp='18' and numerotipo=$row[0]";
-				  mysql_query($sqlr,$linkbd);
+				  mysqli_query($linkbd,$sqlr);
 				  
 				  $sqlr="update tesoprescripciones set estado='N' where id=$row[0]";
-				  mysql_query($sqlr,$linkbd);
+				  mysqli_query($linkbd,$sqlr);
 
 				  $sqlr="update tesoprescripciones_det set estado='N' where id=$row[0]";
-				  mysql_query($sqlr,$linkbd);
+				  mysqli_query($linkbd,$sqlr);
 					 
 				  $sqlr="update tesoprediosavaluos set pago='N' where codigocatastral=$row[3]";
-				  mysql_query($sqlr,$linkbd);
+				  mysqli_query($linkbd,$sqlr);
 				  
 			}
 		echo"</table>";

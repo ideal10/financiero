@@ -1,10 +1,9 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-  	require"funciones.inc";
+	require "comun.inc";
+  	require "funciones.inc";
   	session_start();
-  	$linkbd=conectar_bd();  
-  	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+  	$linkbd=conectar_v7();  
+  	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
   	header("Cache-control: private"); // Arregla IE 6
   	date_default_timezone_set("America/Bogota");
 	$scroll=$_GET['scrtop'];
@@ -18,7 +17,7 @@
 	<head>
     	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
     	<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-    	<title>:: Spid - Presupuesto</title>
+    	<title>:: IDEAL 10 - Presupuesto</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
@@ -94,8 +93,8 @@
     	<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
     	<span id="todastablas2"></span>
         <?php
-		$numpag=$_GET[numpag];
-		$limreg=$_GET[limreg];
+		$numpag=$_GET['numpag'];
+		$limreg=$_GET['limreg'];
 		$scrtop=26*$totreg;
 		?>
 		<table>
@@ -115,17 +114,17 @@
         </div>
  		<form name="form2" method="post"> 
 			<?php 
-			if ($_GET[idproceso]!=""){echo "<script>document.getElementById('codrec').value=$_GET[idproceso];</script>";}
-			if ($_GET[codproceso]!=""){echo "<script>document.getElementById('codrec1').value=$_GET[codproceso];</script>";}
+			if ($_GET['idproceso']!=""){echo "<script>document.getElementById('codrec').value=$_GET[idproceso];</script>";}
+			if ($_GET['codproceso']!=""){echo "<script>document.getElementById('codrec1').value=$_GET[codproceso];</script>";}
 			$sqlr="SELECT MIN(id), MAX(id) FROM tipo_movdocumentos ORDER BY id";
 			
-			$res=mysql_query($sqlr,$linkbd);
-			$r=mysql_fetch_row($res);
-			$_POST[minimo]=$r[0];
-			$_POST[maximo]=$r[1];
-			if($_POST[oculto]==""){
-				if ($_POST[codrec]!="" || $_GET[idproceso]!=""){
-					if($_POST[codrec]!=""){
+			$res=mysqli_query($linkbd,$sqlr);
+			$r=mysqli_fetch_row($res);
+			$_POST['minimo']=$r[0];
+			$_POST['maximo']=$r[1];
+			if($_POST['oculto']==""){
+				if ($_POST['codrec']!="" || $_GET['idproceso']!=""){
+					if($_POST['codrec']!=""){
 						$sqlr="SELECT * FROM tipo_movdocumentos where id='$_POST[codrec]' and codigo='$_GET[codproceso]' ";
 						
 					}
@@ -138,40 +137,40 @@
 					$sqlr="SELECT * FROM tipo_movdocumentos  ORDER BY id DESC";
 					
 				}
-				$res=mysql_query($sqlr,$linkbd);
-				$row=mysql_fetch_row($res);
-			   	$_POST[codigo]=$row[1];
-				$_POST[id]=$row[0];
-				$_POST[nombre]=$row[2];
-				$_POST[estado]=$row[3];
+				$res=mysqli_query($linkbd,$sqlr);
+				$row=mysqli_fetch_row($res);
+			   	$_POST['codigo']=$row[1];
+				$_POST['id']=$row[0];
+				$_POST['nombre']=$row[2];
+				$_POST['estado']=$row[3];
 				
 			}
 		
- 			if($_POST[oculto]!="2")
+ 			if($_POST['oculto']!="2")
         		{
-					$sqlr="SELECT id,codigo,descripcion,estado FROM tipo_movdocumentos where id=".$_POST[id]."and codigo =".$_POST[codigo];
-            		$resp = mysql_query($sqlr,$linkbd);
-					while ($row =mysql_fetch_row($resp))
+					$sqlr="SELECT id,codigo,descripcion,estado FROM tipo_movdocumentos where id='$_POST[id]'and codigo ='$_POST[codigo]'";
+            		$resp = mysqli_query($linkbd,$sqlr);
+					while ($row =mysqli_fetch_row($resp))
 					{
-						$_POST[id]=$row[0];
+						$_POST['id']=$row[0];
 						
-						$_POST[codigo]=$row[1];
+						$_POST['codigo']=$row[1];
 		
-						$_POST[nombre]=$row[2];
+						$_POST['nombre']=$row[2];
 											
-						$_POST[estado]=$row[3];
+						$_POST['estado']=$row[3];
 					
 					}
         		}
 			//NEXT
 			$sqln="SELECT * FROM tipo_movdocumentos where CONVERT(id, SIGNED INTEGER) > CONVERT('$_POST[id]', SIGNED INTEGER) ORDER BY CONVERT(id, SIGNED INTEGER) ASC LIMIT 1";
-			$resn=mysql_query($sqln,$linkbd);
-			$row=mysql_fetch_row($resn);
+			$resn=mysqli_query($linkbd,$sqln);
+			$row=mysqli_fetch_row($resn);
 			$next="'".$row[0]."'";
 			//PREV
 			$sqlp="SELECT * FROM tipo_movdocumentos WHERE CONVERT(id, SIGNED INTEGER) < CONVERT('$_POST[id]', SIGNED INTEGER) ORDER BY CONVERT(id, SIGNED INTEGER) DESC LIMIT 1";
-			$resp=mysql_query($sqlp,$linkbd);
-			$row=mysql_fetch_row($resp);
+			$resp=mysqli_query($linkbd,$sqlp);
+			$row=mysqli_fetch_row($resp);
 			$prev="'".$row[0]."'";
      		?>
    			<table class="inicio" >
@@ -183,31 +182,31 @@
         			<td class="saludo1" style="width:2cm">C&oacute;digo:</td>
                     <td style="width:10%;">
 	        	    	<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
-                    	<input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>" style="width:35%;" readonly />
+                    	<input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo']?>" style="width:35%;" readonly />
 	    	            <a href="#" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
-						<input type="hidden" value="<?php echo $_POST[maximo]?>" name="maximo" id="maximo">
-						<input type="hidden" value="<?php echo $_POST[minimo]?>" name="minimo" id="minimo">
-						<input type="hidden" value="<?php echo $_POST[codrec]?>" name="codrec" id="codrec">
-						<input type="hidden" value="<?php echo $_POST[codrec1]?>" name="codrec1" id="codrec1">
-						<input type="hidden" name="id" id="id" value="<?php echo $_POST[id]?>"/>
+						<input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo" id="maximo">
+						<input type="hidden" value="<?php echo $_POST['minimo']?>" name="minimo" id="minimo">
+						<input type="hidden" value="<?php echo $_POST['codrec']?>" name="codrec" id="codrec">
+						<input type="hidden" value="<?php echo $_POST['codrec1']?>" name="codrec1" id="codrec1">
+						<input type="hidden" name="id" id="id" value="<?php echo $_POST['id']?>"/>
                    	</td>
 					<td class="saludo1" style="width:2cm">Nombre:</td>
-            		<td style="width:35%"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre]?>" onKeyUp="return tabular(event,this)" style="width:100%"/></td>
+            		<td style="width:35%"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre']?>" onKeyUp="return tabular(event,this)" style="width:100%"/></td>
    					<td class="saludo1" style="width:2cm">Estado</td>
             		<td> 
             			<select name="estado" id="estado" onKeyUp="return tabular(event,this)" >
-          					<option value="S" <?php if($_POST[estado]=='S') echo "SELECTED"; ?>>Activo</option>
-          					<option value="N" <?php if($_POST[estado]=='N') echo "SELECTED"; ?>>Inactivo</option>
+          					<option value="S" <?php if($_POST['estado']=='S') echo "SELECTED"; ?>>Activo</option>
+          					<option value="N" <?php if($_POST['estado']=='N') echo "SELECTED"; ?>>Inactivo</option>
         				</select>
         			</td>
    				</tr>
    			</table>
             <input type="hidden" name="oculto" id="oculto" value="1"/>
  			<?php  
- 				if($_POST[oculto]=="2")//********guardar
+ 				if($_POST['oculto']=="2")//********guardar
 				{
 					$sqlr="UPDATE tipo_movdocumentos SET descripcion='$_POST[nombre]',estado='$_POST[estado]' WHERE codigo=$_POST[codigo] ";
-					if (!mysql_query($sqlr,$linkbd))
+					if (!mysqli_query($linkbd,$sqlr))
 					{echo"<script>despliegamodalm('visible','2',''Error no se almaceno el Tipo de Movimiento');</script>";}
 		  			else {echo"<script>despliegamodalm('visible','3','Se Modifico el Tipo de Movimiento con Exito');</script>";}
 				}

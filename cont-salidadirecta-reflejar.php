@@ -263,7 +263,7 @@
 					$fec=date("d/m/Y");		
 				}
 	
-				$sqlr="select * from almginventario where  tipomov='2' and tiporeg='06' and consec=".$_POST['idcomp'];
+				$sqlr="select * from almginventario where  tipomov='2' and tiporeg='06' and consec='$_POST[idcomp]'";
 				$res=mysqli_query($linkbd, $sqlr);
 				$consec=0;
 				while($r=mysqli_fetch_row($res)){
@@ -279,7 +279,7 @@
 				$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];
 				$_POST['fecha']=$fechaf;
 				$_POST['vigencia']=$fecha[1];
-				$sqlr="select *from almginventario where tipomov='2' and tiporeg='06' and almginventario.consec=$_POST[idcomp] ";
+				$sqlr="select *from almginventario where tipomov='2' and tiporeg='06' and almginventario.consec='$_POST[idcomp]' ";
 				$_POST['encontro']="";
 				$res=mysqli_query($linkbd, $sqlr);
 				while ($row =mysqli_fetch_row($res))
@@ -391,7 +391,7 @@
 				</table>
 				<div class="subpantalla">
 					<?php
-					$sqlr="SELECT * from almginventario_det where tipomov='2' and tiporeg='06' and almginventario_det.codigo=$_POST[idcomp] ";
+					$sqlr="SELECT * from almginventario_det where tipomov='2' and tiporeg='06' and almginventario_det.codigo='$_POST[idcomp]' ";
 					//echo $sqlr."<br>";
 					$_POST['codunspc']= array(); 		 
 					$_POST['codart']= array(); 

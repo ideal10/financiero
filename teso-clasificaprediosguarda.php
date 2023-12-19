@@ -182,7 +182,7 @@
                         }
                         $iter='saludo1';
                         $iter2='saludo2';
-                        for ($x=0;$x<count($_POST['dnvars']);$x++)
+                        for ($x=0;$_POST['dnvars'] != null && $x<count($_POST['dnvars']);$x++)
                         {		 
                             echo "
                             <tr class='$iter' style='text-transform:uppercase'>

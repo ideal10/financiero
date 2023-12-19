@@ -388,7 +388,7 @@
 				$recibos = "";
 				$recibosfallidos = "";
 				
-				for($n=0; $n<count($_POST['recaudocc']); $n++){
+				for($n=0;$_POST['recaudocc'] != null && $n<count($_POST['recaudocc']); $n++){
 						
 						$codrecibo = $_POST['recaudocc'][$n];
 						$sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_CAJA'";
@@ -653,7 +653,7 @@
 							}
 						}
 						
-						for ($x=0;$x<count($_POST['dcoding']);$x++)
+						for ($x=0;$_POST['dcoding'] != null && $x<count($_POST['dcoding']);$x++)
 						{		 
 							echo "
 							<input type='hidden' name='dcoding[]' value='".$_POST['dcoding'][$x]."'>
@@ -1008,7 +1008,7 @@
 											$cbancos=$_POST['banco'];
 										}
 										//**********************CREANDO COMPROBANTE CONTABLE ********************************	 		 
-										for($x=0;$x<count($_POST['dcoding']);$x++)
+										for($x=0;$_POST['dcoding'] != null && $x<count($_POST['dcoding']);$x++)
 										{
 											if($_POST['dcoding'][$x]==$_POST['cobrorecibo'])
 											{
@@ -1043,7 +1043,7 @@
 											}
 										}			 	 
 										//*************** fin de cobro de recibo
-										for($x=0;$x<count($_POST['dcoding']);$x++)
+										for($x=0;$_POST['dcoding'] != null && $x<count($_POST['dcoding']);$x++)
 										{
 											$industria=0;
 											$avisos=0;
@@ -1401,7 +1401,7 @@
 								//*************** fin de cobro de recibo
 								//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 								
-								for($x=0;$x<count($_POST['dcoding']);$x++)
+								for($x=0;$_POST['dcoding'] != null && $x<count($_POST['dcoding']);$x++)
 								{
 									//***** BUSQUEDA INGRESO ********
 									$sqlri="select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '".$_POST['dcoding'][$x]."' AND cuentapres != '')";

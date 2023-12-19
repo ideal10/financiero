@@ -667,7 +667,7 @@
 									$totaldes=0;
 									$iter="zebra1";
 									$iter2="zebra2";
-									for ($x=0;$x<count($_POST['dciiu']);$x++){		 
+									for ($x=0;$_POST['dciiu'] != null && $x<count($_POST['dciiu']);$x++){		 
 										echo"
 										<input type='hidden' name='dciiu[]' value='".$_POST['dciiu'][$x]."'/>
 										<input type='hidden' name='dnciiu[]' value='".$_POST['dnciiu'][$x]."'/>

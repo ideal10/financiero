@@ -81,10 +81,9 @@
 	$pdf->SetFooterMargin(20);
 	$pdf->SetAutoPageBreak(TRUE, 20);
 	$pdf->AddPage();
-	$niter = count($_POST['concepto1']);
 	$concolor = 0;
 	$pdf->SetFont('times','',9);
-	for($xy = 0; $xy < $niter; $xy++){
+	for($xy = 0; $_POST['concepto1'] != null && $xy < count($_POST['concepto1']); $xy++){
 		if ($concolor==0){
 			$pdf->SetFillColor(200,200,200);
 			$concolor = 1;

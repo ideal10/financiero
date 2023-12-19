@@ -1668,7 +1668,7 @@
 		$co = 0;
 		$linkbd = conectar_v7();
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
-		$criterio = " and (vigencia=$vigusu or vigenciaf=$vigusu)";
+		$criterio = " and (vigencia='$vigusu' or vigenciaf='$vigusu')";
 		$sqlr = "select * from pptocuentas where cuenta='$cuenta'  ".$criterio;
 		$res = mysqli_query($linkbd,$sqlr);
 		while($r = mysqli_fetch_row($res)){

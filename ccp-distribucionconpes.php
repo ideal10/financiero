@@ -313,7 +313,7 @@
 		  			<?php
 		  		}
 		  		$_POST['totalc']=0;
-				for ($x=0;$x<count($_POST['dcoding']);$x++)
+				for ($x=0;$_POST['dcoding'] != null && $x<count($_POST['dcoding']);$x++)
 				{
 		 			echo "<tr><td class='saludo1'><input name='dmovs[]' value='".$_POST['dmovs'][$x]."' type='text' size='4' readonly></td><td class='saludo1'><input name='dcoding[]' value='".$_POST['dcoding'][$x]."' type='text' size='4' readonly><input name='dncoding[]' value='".$_POST['dncoding'][$x]."' type='text' size='90' readonly></td><td class='saludo1'><input name='dterceros[]' value='".$_POST['dterceros'][$x]."' type='text' size='10' readonly><input name='dnterceros[]' value='".$_POST['dnterceros'][$x]."' type='text' size='30' readonly></td><td class='saludo1'><input name='dccs[]' value='".$_POST['dccs'][$x]."' type='text' size='4' readonly></td><td class='saludo1'><input name='dvalores[]' value='".$_POST['dvalores'][$x]."' type='text' size='15' readonly></td><td class='saludo1'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 					$_POST['totalc']=$_POST['totalc']+$_POST['dvalores'][$x];
