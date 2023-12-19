@@ -8,7 +8,7 @@
 	session_start();
 	class MYPDF extends TCPDF {
 		public function Header() {
-			$this->SetFillColor(225, 248, 255);
+			$this->SetFillColor(246, 253, 255);
 			$this->Rect(0, 0, 210, 297, 'F');
 			$this->SetFillColor(0, 0, 0);
 		}
@@ -779,7 +779,7 @@
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
-			$pdf->Cell(206,0,'Banco Agrario Cuenta Corriente 385200000409','RLB',1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(206,0,'Banco Agrario Cuenta ahorros 48505300213','RLB',1,'C',false,0,0,false,'T','C');
 			$pdf->write1DBarcode($codtotn, 'C128',50,225,160, 18, 0.25, $style, 'N');
 			$pdf->SetY(202+$yy);
 			$pdf->SetX(160+$xx);
@@ -809,7 +809,7 @@
 			$graph->yaxis->HideTicks(false,false);
 			$b1plot = new BarPlot($datay);
 			$graph->Add($b1plot);
-			$b1plot->SetColor("white");
+			$b1plot->SetColor("#F6FDFF");
 			$b1plot->SetFillGradient("#4B0082","white",GRAD_LEFT_REFLECTION);
 			$b1plot->SetWidth(35);
 			$grafica = 'graficobarras'.$numfac.'.jpg';
