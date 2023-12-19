@@ -333,7 +333,7 @@
 				$acu_total = $acu_cf_valor + $acu_cb_valor + $acu_cc_valor + $acu_cs_valor;
 			}
 			//ALCANTARILLADO
-			{/*
+			{
 				$sqllecturas2b = "SELECT lectura_medidor FROM srvlectura WHERE corte = $numcorte-1 AND id_cliente = '$idcliente' AND id_servicio = '2'";
 				$reslecturas2b = mysqli_query($linkbd,$sqllecturas2b);
 				$rowlecturas2b = mysqli_fetch_row($reslecturas2b);
@@ -349,14 +349,58 @@
 				$sqltarifas1b = "SELECT rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = '2' AND id_estrato = '$idestrato' AND version = $rowcorte[4] ORDER BY rango_final ASC";
 				$restarifas1b = mysqli_query($linkbd,$sqltarifas1b);
 				while ($rowtarifas1b = mysqli_fetch_row($restarifas1b)){
-					$rangoc[$contari] = $rowtarifas1b[0];
-					$costouni[$contari] = $rowtarifas1b[1];
-					$porsub[$contari] = $rowtarifas1b[2];
-					$porcont[$contari] = $rowtarifas1b[3];
+					$rangocb[$contari] = $rowtarifas1b[0];
+					$costounib[$contari] = $rowtarifas1b[1];
+					$porsubb[$contari] = $rowtarifas1b[2];
+					$porcontb[$contari] = $rowtarifas1b[3];
 					$contari++;
 				}
+				switch (true){
+					case ($valconsumo1b <= $rangocb[0]): {
+						$cantidad_cb2 = $valconsumo1b;
+						$cantidad_cc2 = 0;
+						$cantidad_cs2 = 0;
+						$tarifa_cb2 = $costounib[0];
+						$tarifa_cc2 = 0;
+						$tarifa_cs2 = 0;
+						$subsidio_cb2 = $porsubb[0];
+						$subsidio_cc2 = 0;
+						$subsidio_cs2 = 0;
+						$contribu_cb2 = $porcontb[0];
+						$contribu_cc2 = 0;
+						$contribu_cs2 = 0;
+					}break;
+					case ($valconsumo1b <= $rangocb[1]): {
+						$cantidad_cb2 = $rangocb[0];
+						$cantidad_cc2 = $valconsumo1b - $rangocb[0];
+						$cantidad_cs2 = 0;
+						$tarifa_cb2 = $costounib[0];
+						$tarifa_cc2 = $costounib[1];
+						$tarifa_cs2 = 0;
+						$subsidio_cb2 = $porsubb[0];
+						$subsidio_cc2 = $porsubb[1];
+						$subsidio_cs2 = 0;
+						$contribu_cb2 = $porcontb[0];
+						$contribu_cc2 = $porcontb[1];
+						$contribu_cs2 = 0;
+					}break;
+					default:{
+						$cantidad_cb2 = $rangocb[0];
+						$cantidad_cc2 = $rangocb[1] - $rangocb[0];
+						$cantidad_cs2 = $valconsumo1b - $rangocb[1];
+						$tarifa_cb2 = $costounib[0];
+						$tarifa_cc2 = $costounib[1];
+						$tarifa_cs2 = $costounib[2];
+						$subsidio_cb2 = $porsubb[0];
+						$subsidio_cc2 = $porsubb[1];
+						$subsidio_cs2 = $porsubb[2];
+						$contribu_cb2 = $porcontb[0];
+						$contribu_cc2 = $porcontb[1];
+						$contribu_cs2 = $porcontb[2];
+					}
+				}
+
 				
-*/
 				$sqlservicio2 = "SELECT cargo_f, subsidio_cf, contribucion_cf, consumo_b, subsidio_cb, contribucion_cb, consumo_c, subsidio_cc, contribucion_cc, consumo_s, subsidio_cs, contribucion_cs FROM srvfacturas WHERE num_factura = '$numfac' AND id_servicio = '2'";
 				$resservicio2 = mysqli_query($linkbd,$sqlservicio2);
 				$rowservicio2 = mysqli_fetch_row($resservicio2);
@@ -369,16 +413,36 @@
 				$alc_cf_precio = $alc_cf_tarifa - $alc_cf_vlrsub + $alc_cf_vlrcontr;
 				$alc_cf_cant = 1;
 				$alc_cf_valor = $alc_cf_precio  * $alc_cf_cant;
-				/*
+				
 				//Consumo Básico
-				$alc_cb_tarifa = $tarifa_cb;
-				$alc_cb_subcont = $subsidio_cb + $contribu_cb;
-				$alc_cb_vlrsub =  $tarifa_cb * ($subsidio_cb / 100);
-				$alc_cb_vlrcontr = $tarifa_cb * ($contribu_cb / 100);
-				$alc_cb_cant = $cantidad_cb;
+				$alc_cb_tarifa = $tarifa_cb2;
+				$alc_cb_subcont = $subsidio_cb2 + $contribu_cb2;
+				$alc_cb_vlrsub =  $tarifa_cb2 * ($subsidio_cb2 / 100);
+				$alc_cb_vlrcontr = $tarifa_cb2 * ($contribu_cb2 / 100);
+				$alc_cb_cant = $cantidad_cb2;
 				$alc_cb_precio = $acu_cb_tarifa - $acu_cb_vlrsub + $acu_cb_vlrcontr;
-				$alc_cb_valor = $rowservicio1[3] - $rowservicio1[4] + $rowservicio1[5];
-				*/
+				$alc_cb_valor = $rowservicio2[3] - $rowservicio2[4] + $rowservicio2[5];
+				
+				//Consumo Complementario
+				$alc_cc_tarifa = $tarifa_cc2;
+				$alc_cc_subcont = $subsidio_cc2 + $contribu_cc2;
+				$alc_cc_vlrsub = $tarifa_cc2 * ($subsidio_cc2 / 100);
+				$alc_cc_vlrcontr = $tarifa_cc2 * ($contribu_cc2 / 100);
+				$alc_cc_cant = $cantidad_cc2;
+				$alc_cc_precio = $alc_cc_tarifa - $alc_cc_vlrsub + $alc_cc_vlrcontr;
+				$alc_cc_valor = $rowservicio2[6] - $rowservicio2[7] + $rowservicio2[8];
+
+				//Consumo Suntuario
+				$alc_cs_tarifa = $tarifa_cs2;
+				$alc_cs_subcont = $subsidio_cs2 + $contribu_cs2;
+				$alc_cs_vlrsub = $tarifa_cs2 * ($subsidio_cs2 / 100);
+				$alc_cs_vlrcontr = $tarifa_cs2 * ($contribu_cs2 / 100);
+				$alc_cs_cant = $cantidad_cs2;
+				$alc_cs_precio = $alc_cs_tarifa - $alc_cs_vlrsub + $alc_cs_vlrcontr;
+				$alc_cs_valor = $rowservicio2[9] - $rowservicio2[10] + $rowservicio2[11];
+
+				$alc_total = $alc_cf_valor + $alc_cb_valor + $alc_cc_valor + $alc_cs_valor;
+
 			}
 
 			$sqlservicio3 = "SELECT cargo_f, subsidio_cf, contribucion_cf, consumo_b, subsidio_cb, contribucion_cb, consumo_c, subsidio_cc, contribucion_cc, consumo_s, subsidio_cs, contribucion_cs FROM srvfacturas WHERE num_factura = '$numfac' AND id_servicio = '3'";
