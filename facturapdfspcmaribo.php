@@ -167,6 +167,39 @@
 				$zyx++;
 			}
 
+			$sqlotrostipo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='2' AND id_tipo_cobro = '8'";
+			$resotrostipo = mysqli_query($linkbd,$sqlotrostipo);
+			$rowotrostipo = mysqli_fetch_row($resotrostipo);
+
+			if($rowotrostipo[0]!= 0){
+				$concepto_otros[$zyx] = "SALDO AC: ";
+				$valor_otros[$zyx] = $rowotrostipo[0];
+				$saldosOtrosPagos += $rowotrostipo[0];
+				$zyx++;
+			}
+
+			$sqlotrostipo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='2' AND id_tipo_cobro = '10'";
+			$resotrostipo = mysqli_query($linkbd,$sqlotrostipo);
+			$rowotrostipo = mysqli_fetch_row($resotrostipo);
+			
+			if($rowotrostipo[0]!= 0){
+				$concepto_otros[$zyx] = "INTERES AC: ";
+				$valor_otros[$zyx] = $rowotrostipo[0];
+				$saldosOtrosPagos += $rowotrostipo[0];
+				$zyx++;
+			}
+
+			$sqlotrostipo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='2' AND id_tipo_cobro = '9'";
+			$resotrostipo = mysqli_query($linkbd,$sqlotrostipo);
+			$rowotrostipo = mysqli_fetch_row($resotrostipo);
+			
+			if($rowotrostipo[0]!= 0){
+				$concepto_otros[$zyx] = "OTROS COBROS AC: ";
+				$valor_otros[$zyx] = $rowotrostipo[0];
+				$saldosOtrosPagos += $rowotrostipo[0];
+				$zyx++;
+			}
+
 			$sqlotrostipo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='3' AND id_tipo_cobro = '8'";
 			$resotrostipo = mysqli_query($linkbd,$sqlotrostipo);
 			$rowotrostipo = mysqli_fetch_row($resotrostipo);
@@ -844,7 +877,7 @@
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'Banco Agrario Cuenta ahorros 48505300213','RLB',1,'C',false,0,0,false,'T','C');
-			$pdf->write1DBarcode($codtotn, 'C128',50,225,160, 18, 0.25, $style, 'N');
+			$pdf->write1DBarcode($codtotn, 'C128',50,255,160, 18, 0.25, $style, 'N');
 			$pdf->SetY(202+$yy);
 			$pdf->SetX(160+$xx);
 			$pdf->SetFont('helvetica', 'B', 10);
@@ -1026,11 +1059,11 @@
 			$pdf->SetX(150+$xx);
 			$pdf->SetFont('helvetica', '', 6);
 			$pdf->MultiCell(45,0,'La presente factura presta méritoejecutivo Art. 130 Ley 142/94',0,'C',false,0,'','',true,0,false,true,19,'T',false);
-			$pdf->Image('imagenes/firma.png',150,174,40,18);
+			//$pdf->Image('imagenes/firma.png',150,174,40,18);
 			$pdf->SetY(188 +$yy);
 			$pdf->SetX(152+$xx);
 			$pdf->SetFont('helvetica', 'B', 8);
-			$pdf->MultiCell(40,0,'Lasides Merardo Tovar Ortiz Gerente',0,'C',false,0,'','',true,0,false,true,19,'T',false);
+			$pdf->MultiCell(40,0,'Juan Carlos Cordero Rrojas Alcalde',0,'C',false,0,'','',true,0,false,true,19,'T',false);
 
 
 			$concepto_otros[0] = '';
