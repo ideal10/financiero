@@ -172,7 +172,7 @@
 			$rowotrostipo = mysqli_fetch_row($resotrostipo);
 
 			if($rowotrostipo[0]!= 0){
-				$concepto_otros[$zyx] = "SALDO AC: ";
+				$concepto_otros[$zyx] = "SALDO ALC: ";
 				$valor_otros[$zyx] = $rowotrostipo[0];
 				$saldosOtrosPagos += $rowotrostipo[0];
 				$zyx++;
@@ -183,7 +183,7 @@
 			$rowotrostipo = mysqli_fetch_row($resotrostipo);
 			
 			if($rowotrostipo[0]!= 0){
-				$concepto_otros[$zyx] = "INTERES AC: ";
+				$concepto_otros[$zyx] = "INTERES ALC: ";
 				$valor_otros[$zyx] = $rowotrostipo[0];
 				$saldosOtrosPagos += $rowotrostipo[0];
 				$zyx++;
@@ -194,7 +194,7 @@
 			$rowotrostipo = mysqli_fetch_row($resotrostipo);
 			
 			if($rowotrostipo[0]!= 0){
-				$concepto_otros[$zyx] = "OTROS COBROS AC: ";
+				$concepto_otros[$zyx] = "OTROS COBROS ALC: ";
 				$valor_otros[$zyx] = $rowotrostipo[0];
 				$saldosOtrosPagos += $rowotrostipo[0];
 				$zyx++;
