@@ -878,7 +878,7 @@
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'Banco Agrario Cuenta ahorros 48505300213','RLB',1,'C',false,0,0,false,'T','C');
 			$pdf->write1DBarcode($codtotn, 'C128',50,255,160, 18, 0.25, $style, 'N');
-			$pdf->SetY(230+$yy);
+			$pdf->SetY(230+$yy); 
 			$pdf->SetX(160+$xx);
 			$pdf->SetFont('helvetica', 'B', 10);
 			$pdf->Cell(40,0,'Factura No','LTR',1,'C',false,0,0,false,'T','C');
