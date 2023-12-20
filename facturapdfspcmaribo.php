@@ -850,7 +850,7 @@
 			$pdf->Cell(110,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->Cell(110,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', 'B', 8);
-			$pdf->MultiCell(140,0,'Apreciado usuario: Recuerde cancelar el valor de su factura únicamente por medio bancario, recuerde que el incumplimiento de pago de su factura le podrá generar cobro por suspensión y reconexión. Recuerde tener sus datos de usuario actualizado, acercase a la entidad para su actualización.',0,'C',false,1,'','',true,0,false,true,19,'T',false);
+			$pdf->MultiCell(140,0,'APRECIADO USUARIO: RECUERDE CANCELAR EL VALOR DE SU FACTURA ÚNICAMENTE POR MEDIO BANCARIO, RECUERDE QUE EL INCUMPLIMIENTO DE PAGO DE SU FACTURA LE PODRÁ GENERAR COBRO POR SUSPENSIÓN Y RECONEXIÓN. SEÑOR USUARIO RECUERDE TENER SUS DATOS ACTUALIZADOS, ACERCASE A LA ENTIDAD PARA SU ACTUALIZACIÓN DE INFORMACIÓN.',0,'C',false,1,'','',true,0,false,true,19,'T',false);
 			$pdf->Cell(140,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->Cell(110,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', '', 6);
