@@ -6,7 +6,7 @@
 	sesion();
 	$linkbd=conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -211,7 +211,7 @@
 				if($_POST['oculto']=="2")
 				{
 					$consec=selconsecutivo('ccpenormas','id');
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+					preg_match( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
 					$fechap="$fecha[3]-$fecha[2]-$fecha[1]";
 					$sqlr="INSERT INTO ccpenormas (id,codigo,tipo,fecha,estado) VALUES ('$consec','".$_POST['codnorma']."', '".$_POST['nomnorma']."','$fechap','".$_POST['onoffswitch']."')";
 					if (!mysqli_query($linkbd,$sqlr))

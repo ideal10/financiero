@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -103,8 +103,8 @@
     	<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
         <?php
-		$numpag=$_GET[numpag];
-		$limreg=$_GET[limreg];
+		$numpag=$_GET['numpag'];
+		$limreg=$_GET['limreg'];
 		$scrtop=26*$totreg;
 		?>
 		<table>
@@ -122,15 +122,15 @@
         </div>
         <form name="form2" method="post"> 
         	<?php 
-			if ($_GET[idevento]!=""){echo "<script>document.getElementById('codrec').value=$_GET[idevento];</script>";}
+			if ($_GET['idevento']!=""){echo "<script>document.getElementById('codrec').value=$_GET[idevento];</script>";}
 			$sqlr="SELECT MIN(CONVERT(valor_inicial, SIGNED INTEGER)), MAX(CONVERT(valor_inicial, SIGNED INTEGER)) FROM dominios WHERE nombre_dominio = 'TIPO_EVENTO_AG' ORDER BY CONVERT(valor_inicial, SIGNED INTEGER)";
-			$res=mysql_query($sqlr,$linkbd);
-			$r=mysql_fetch_row($res);
-			$_POST[minimo]=$r[0];
-			$_POST[maximo]=$r[1];
-			if($_POST[oculto]==""){
-				if ($_POST[codrec]!="" || $_GET[idevento]!=""){
-					if($_POST[codrec]!=""){
+			$res=mysqli_query($linkbd,$sqlr);
+			$r=mysqli_fetch_row($res);
+			$_POST['minimo']=$r[0];
+			$_POST['maximo']=$r[1];
+			if($_POST['oculto']==""){
+				if ($_POST['codrec']!="" || $_GET['idevento']!=""){
+					if($_POST['codrec']!=""){
 						$sqlr="SELECT * FROM dominios WHERE nombre_dominio = 'TIPO_EVENTO_AG' AND valor_inicial='$_POST[codrec]'";
 					}
 					else{

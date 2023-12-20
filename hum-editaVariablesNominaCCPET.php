@@ -6,7 +6,7 @@
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	$scroll=$_GET['scrtop'];
 	$totreg=$_GET['totreg'];
@@ -185,7 +185,7 @@
 		<form name="form2" method="post" action="">
 			<input type="hidden" name="valfocus" id="valfocus" value="1"/>
 			<?php
-				$vigencia = date(Y);
+				$vigencia = date('Y');
 				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 				$vigencia = $vigusu;
 				if ($_GET['idr'] != ""){echo "<script>document.getElementById('codrec').value = ".$_GET['idr'].";</script>";}

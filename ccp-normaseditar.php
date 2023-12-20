@@ -6,7 +6,7 @@
 	sesion();
 	$linkbd=conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -219,7 +219,7 @@
 			<?php
 				if($_POST['oculto']=="2")
 				{
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+					preg_match( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
 					$fechap="$fecha[3]-$fecha[2]-$fecha[1]";
 					$sqlr ="UPDATE ccpenormas SET codigo='".$_POST['codnorma']."',tipo='".$_POST['nomnorma']."',fecha='$fechap', estado='".$_POST['onoffswitch']."' WHERE id='".$_POST['idnorma']."'";
 					if (!mysqli_query($linkbd,$sqlr))

@@ -3,8 +3,8 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	header("Content-Type: text/html;charset=iso-8859-1");
 	date_default_timezone_set("America/Bogota");
@@ -167,23 +167,23 @@
         </div>
  		<form name="form2" method="post" action="">
         	<?php 
-				if($_POST[oculto]=="")
+				if($_POST['oculto']=="")
 				{
-					$_POST[onoffswitch]="S";
-					$_POST[numid]=selconsecutivo('hum_nivelesarl','id');
+					$_POST['onoffswitch']="S";
+					$_POST['numid']=selconsecutivo('hum_nivelesarl','id');
 					$accion="INGRESO A CREAR TRARIFA ARL";
 					$origen=getUserIpAddr();
 					generaLogs($_SESSION["nickusu"],'HUM','V',$accion,$origen);
 				}
-				if($_POST[validaco]=="1")
+				if($_POST['validaco']=="1")
 				{
 					$sqlr="SELECT codigo FROM hum_nivelesarl WHERE codigo='$_POST[codnarl]'";
-					$resultado=mysql_query($sqlr,$linkbd) or die (mysql_error());
-					if (mysql_num_rows($resultado)>0)
+					$resultado=mysqli_query($linkbd,$sqlr) or die (mysql_error());
+					if (mysqli_num_rows($resultado)>0)
 					{
 						echo"<script>despliegamodalm('visible','2','Ya existe este código ARL Nº $_POST[codnarl]');</script>";
-						$_POST[validaco]="0";
-						$_POST[codnarl]="";
+						$_POST['validaco']="0";
+						$_POST['codnarl']="";
 					} 
 				}
 			?>
@@ -194,17 +194,17 @@
       			</tr>
                 <tr>
      				<td class="saludo1" style="width:3cm;">C&oacute;digo:</td>
-          			<td style="width:10%;"><input type="text" name="codnarl" id="codnarl" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[codnarl];?>" style="width:100%" onChange="validacodigo();"/></td>
+          			<td style="width:10%;"><input type="text" name="codnarl" id="codnarl" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['codnarl'];?>" style="width:100%" onChange="validacodigo();"/></td>
                     <td class="saludo1" style="width:3cm;">Actividad:</td>
-           			<td ><input type="text" name="nomacti" id="nomacti" value="<?php echo $_POST[nomacti];?>" style="width:100%;"/></td>
+           			<td ><input type="text" name="nomacti" id="nomacti" value="<?php echo $_POST['nomacti'];?>" style="width:100%;"/></td>
               	</tr>
                 <tr>
                 	<td class="saludo1">Tarifa:</td>
-                    <td><input type="text" name="tararl" id="tararl" value="<?php echo $_POST[tararl];?>" style="width:100%;"/></td>
+                    <td><input type="text" name="tararl" id="tararl" value="<?php echo $_POST['tararl'];?>" style="width:100%;"/></td>
                 	<td class="saludo1">Estado:</td>
                     <td>
                     	<div class="onoffswitch">
-                            <input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo $_POST[onoffswitch];?>" <?php if($_POST[onoffswitch]=='S'){echo "checked";}?> onChange="cambiocheck();"/>
+                            <input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo $_POST['onoffswitch'];?>" <?php if($_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
                             <label class="onoffswitch-label" for="myonoffswitch">
                                 <span class="onoffswitch-inner"></span>
                                 <span class="onoffswitch-switch"></span>
@@ -214,16 +214,16 @@
                 </tr>
           	</table>
             <input type="hidden" name="oculto" id="oculto" value="1"/>
-            <input type="hidden" name="numid" id="numid" value="<?php echo $_POST[numid];?>"/>
+            <input type="hidden" name="numid" id="numid" value="<?php echo $_POST['numid'];?>"/>
             <input type="hidden" name="validaco" id="validaco" value="0"/>
             <?php
-				if($_POST[oculto]=="2")
+				if($_POST['oculto']=="2")
 				{
-					$_POST[numid]=selconsecutivo('hum_nivelesarl','id');
+					$_POST['numid']=selconsecutivo('hum_nivelesarl','id');
 					$sqlr="INSERT INTO hum_nivelesarl (id,codigo,tarifa,detalle,estado) VALUES ('$_POST[numid]','$_POST[codnarl]','$_POST[tararl]', '$_POST[nomacti]','$_POST[onoffswitch]')";
-					if (!mysql_query($sqlr,$linkbd))
+					if (!mysqli_query($linkbd,$sqlr))
 					{
-						$e =mysql_error(mysql_query($sqlr,$linkbd));
+						$e =mysqli_error(mysqli_query($linkbd,$sqlr));
 						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
 					}
   					else 

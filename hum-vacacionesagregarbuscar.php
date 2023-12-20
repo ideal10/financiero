@@ -147,9 +147,9 @@
 					else 
 					{
 						$sqlr="UPDATE hum_vacaciones SET estado='N' WHERE num_vaca = '".$_POST['idestado']."'";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+						mysqli_query($linkbd,$sqlr); 
 						$sqlr="UPDATE  hum_vacaciones_det SET estado='N' WHERE num_vaca='".$_POST['idestado']."' AND estado != 'D'";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+						mysqli_query($linkbd,$sqlr);
 					}
 					echo"<script>document.form2.cambioestado.value=''</script>";
 				}
@@ -162,9 +162,9 @@
 				if($_POST['vardeshacer']!="")
 				{
 					$sqlr ="DELETE FROM hum_vacaciones WHERE num_vaca='".$_POST['iddeshacer']."'";
-					mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+					mysqli_query($linkbd,$sqlr);
 					$sqlr ="DELETE FROM  hum_vacaciones_det WHERE num_vaca='".$_POST['iddeshacer']."'";
-					mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+					mysqli_query($linkbd,$sqlr);
 					echo"<script>document.form2.vardeshacer.value='N'</script>";
 					echo"<script>document.form2.iddeshacer.value=''</script>";
 				}

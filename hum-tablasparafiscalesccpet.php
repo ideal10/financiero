@@ -106,7 +106,7 @@
 		<form name="form2" method="post" action="">
 			<input type="hidden" name="valfocus" id="valfocus" value="1"/>
 			<?php
-				$vigencia = date(Y);
+				$vigencia = date('Y');
 				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 				$vigencia = $vigusu;
 				if(!$_POST['oculto'])
@@ -363,7 +363,11 @@
 						}
 						$iter='saludo1a';
 						$iter2='saludo2';
-						$_POST['condeta']=$cdtll=count($_POST['idfuncionamiento']);
+						$cdtll= 0;
+						if ($_POST['idfuncionamiento']){
+							$_POST['condeta']=$cdtll=count($_POST['idfuncionamiento']);
+						}
+						
 						for ($x=0;$x< $cdtll;$x++)
 						{
 							echo"

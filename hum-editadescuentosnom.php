@@ -135,7 +135,7 @@
 			<?php
 				$numpag = $_GET['numpag'];
 				$limreg = $_GET['limreg'];
-				$scrtop = 20 * $totreg;
+				$scrtop = 20 * (int)$totreg;
 				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 				if(!$_POST['oculto'])
 				{
@@ -455,11 +455,11 @@
 						else{$valswhabilitar = 'H';}
 						if ($_POST['npagos'] > 0)
 						{
-							$sqlr = "UPDATE humretenempleados SET habilitado = '$valswhabilitar' WHERE id = '".$_POST['codigo']."'";
+							$sqlr = "UPDATE humretenempleados SET habilitado = '$valswhabilitar' WHERE id = '$_POST[codigo]'";
 						}
 						else
 						{
-							$sqlr = "UPDATE humretenempleados SET descripcion = '".$_POST['nombre']."', id_retencion = '".$_POST['retencion']."', fecha = '$fechaf', empleado = '".$_POST['tercero']."', deuda = '".$_POST['deuda']."', ncuotas = '".$_POST['cuotas']."', valorcuota = '".$_POST['vcuotas']."', habilitado = '$valswhabilitar', tipopago = '".$_POST['variablepago']."', modo_pago = '".$_POST['modopago']."'  WHERE id = '".$_POST['codigo']."'";
+							$sqlr = "UPDATE humretenempleados SET descripcion = '".$_POST['nombre']."', id_retencion = '$_POST[retencion]', fecha = '$fechaf', empleado = '".$_POST['tercero']."', deuda = '".$_POST['deuda']."', ncuotas = '".$_POST['cuotas']."', valorcuota = '".$_POST['vcuotas']."', habilitado = '$valswhabilitar', tipopago = '".$_POST['variablepago']."', modo_pago = '".$_POST['modopago']."'  WHERE id = '".$_POST['codigo']."'";
 						}
 						
 						if (!mysqli_query($linkbd,$sqlr)) {echo"<script>despliegamodalm('visible','2','Error no se Actualizado el Descuento');</script>";}

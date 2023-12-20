@@ -6,7 +6,7 @@
 	sesion();
 	$linkbd=conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -153,13 +153,14 @@
 				{
 					if($_POST['cambioestado']=="1")
 					{
-						$sqlr="UPDATE ccpenormas SET estado='S' WHERE id='".$_POST['idestado']."'";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+						$sqlr="UPDATE ccpenormas SET estado='S' WHERE id='$_POST[idestado]'";
+						mysqli_query($linkbd,$sqlr); 
 					}
 					else 
 					{
-						$sqlr="UPDATE ccpenormas SET estado='N' WHERE id='".$_POST['idestado']."'";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+						$sqlr="UPDATE ccpenormas SET estado='N' WHERE id='$_POST[idestado]'";
+						//echo $sqlr;
+						mysqli_query($linkbd,$sqlr);
 					}
 					echo"<script>document.form2.cambioestado.value=''</script>";
 				}

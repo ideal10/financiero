@@ -868,7 +868,7 @@
 							$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 
 							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null){
-								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
+								$sqlr = "DROP TABLE IF EXISTS ".$_SESSION['tablatemporal'];
 								mysqli_query($linkbd,$sqlr);
 								if($_POST['tipoentidad'] == 'RG'){
 									$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), tipoRecurso varchar(100), bpim varchar(100), terceros varchar(100), politicaPublica varchar(100), situacionFondos varchar(100), recaudo double) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
@@ -1450,8 +1450,9 @@
 											SELECT psd.valor, psd.consvigencia
 											FROM pptosuperavit AS ps
 											INNER JOIN pptosuperavit_detalle AS psd
-											ON ps.consvigencia = psd.consvigencia AND psd.cuenta = '$rowcta[0]';
-											WHERE psd.vigencia = '$vigusu' AND NOT(ps.estado = 'N' OR psd.estado = 'R') AND ps.fecha BETWEEN '$fechai' AND '$fechaf' ";//9
+											ON ps.consvigencia = psd.consvigencia AND psd.cuenta = '$rowcta[0]'
+											WHERE psd.vigencia = '$vigusu' AND NOT (ps.estado = 'N' OR psd.estado = 'R') AND ps.fecha BETWEEN '$fechai' AND '$fechaf' ";//9
+											//echo $sqlsuperavit;
 											$ressuperavit = mysqli_query($linkmulti, $sqlsuperavit);
 											$totalcx = mysqli_num_rows($ressuperavit);
 											while ($rowsuperavit = mysqli_fetch_row($ressuperavit)){
@@ -1545,129 +1546,138 @@
 										}
 										//SIN RECIBO DE CAJA SP
 										{
-											$cx = 0;
-											$sqlsp="
-											SELECT TB2.valor, TB2.idrecibo, TB2.fuente, TB2.productoservicio, TB2.medio_pago
-											FROM tesosinreciboscajasp AS TB1
-											INNER JOIN pptosinrecibocajaspppto AS TB2
-											ON TB1.id_recibos = TB2.idrecibo AND TB1.vigencia = TB2.vigencia AND TB2.cuenta = '$rowcta[0]'
-											WHERE TB1.estado = 'S' AND TB2.vigencia = '$vigusu' AND TB1.fecha BETWEEN '$fechai' AND '$fechaf' ";//12
-											$ressp = mysqli_query($linkmulti, $sqlsp);
-											$totalcx = mysqli_num_rows($ressp);
-											while ($rowsp = mysqli_fetch_row($ressp)){
-												$sec_presupuestal[] = "-";
-												$detsectorial[] = $nomsector;
-												$numerocuenta[] = $rowcta[0];
-												$nombrecuenta[] = $rowcta[1];
-												$auxcpc = trim($rowsp[3]);
-												if($auxcpc !=''){$varcpc[] = $auxcpc;}
-												else {$varcpc[] = 'NO APLICA';}
-												$varnorma1[] = $rownormas[0];
-												$varnorma2[] = $rownormas[1];
-												$varnorma3[] = $rownormas[2];
-												$varnorma4[] = $rownormas[3];
-												if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowsp[0]);}
-												else {$valdestiesp[] = 0;}
-												if($rowsp[2] != ''){
-													$varfuentes2[] = $rowsp[2];
-													$auxfuente = $rowsp[2];
-													if($auxfuente != ''){$varfuentes[] = $auxfuente;}
-													else {$varfuentes[] = 'NO APLICA';}
-													$varfuentes[] = $auxfuente;
+											$sqlrShow = "SHOW TABLES LIKE 'tesosinreciboscajasp'";
+											$resShow = mysqli_query($linkmulti, $sqlrShow);
+											if(mysqli_fetch_row($resShow))
+											{
+												$cx = 0;
+												$sqlsp="
+												SELECT TB2.valor, TB2.idrecibo, TB2.fuente, TB2.productoservicio, TB2.medio_pago
+												FROM tesosinreciboscajasp AS TB1 IF EXISTS
+												INNER JOIN pptosinrecibocajaspppto AS TB2
+												ON TB1.id_recibos = TB2.idrecibo AND TB1.vigencia = TB2.vigencia AND TB2.cuenta = '$rowcta[0]'
+												WHERE TB1.estado = 'S' AND TB2.vigencia = '$vigusu' AND TB1.fecha BETWEEN '$fechai' AND '$fechaf'";//12
+												$ressp = mysqli_query($linkmulti, $sqlsp);
+												$totalcx = mysqli_num_rows($ressp);
+												while ($rowsp = mysqli_fetch_row($ressp)){
+													$sec_presupuestal[] = "-";
+													$detsectorial[] = $nomsector;
+													$numerocuenta[] = $rowcta[0];
+													$nombrecuenta[] = $rowcta[1];
+													$auxcpc = trim($rowsp[3]);
+													if($auxcpc !=''){$varcpc[] = $auxcpc;}
+													else {$varcpc[] = 'NO APLICA';}
+													$varnorma1[] = $rownormas[0];
+													$varnorma2[] = $rownormas[1];
+													$varnorma3[] = $rownormas[2];
+													$varnorma4[] = $rownormas[3];
+													if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowsp[0]);}
+													else {$valdestiesp[] = 0;}
+													if($rowsp[2] != ''){
+														$varfuentes2[] = $rowsp[2];
+														$auxfuente = $rowsp[2];
+														if($auxfuente != ''){$varfuentes[] = $auxfuente;}
+														else {$varfuentes[] = 'NO APLICA';}
+														$varfuentes[] = $auxfuente;
+													}
+													else{
+														$varfuentes[] = 'NO APLICA';
+														$varfuentes2[] = 'NO APLICA';
+													}
+													$vartercerochip[] = 1;
+													$varpolpublicas[] = '';
+													if($rowsp[4] == "SSF"){
+														$valrecactualscf[] = round($rowsp[0]);
+														$valrecactualccf[] = 0;
+													}
+													else{
+														$valrecactualscf[] = 0;
+														$valrecactualccf[] = round($rowsp[0]);
+													}
+													$valrecanteriorscf[] = 0;
+													$valrecanteriorccf[] = 0;
+													$valtotalcuenta[] = round($rowsp[0]);
+													$tablasinfo[] = "Sin Recibo de Caja SP No: $rowsp[1]";
+													$porcentaje2 = $cx * 100 / $totalcx;
+													echo"
+													<script>
+														progres2 = '".round($porcentaje2)."';
+														callprogress2(progres2);
+														document.getElementById('titulosubproceso').innerHTML = 'Sin Recibo de Caja SP No: $rowsp[1] ($rowcta[0])';
+													</script>";
+													flush();
+													ob_flush();
+													usleep(1);
 												}
-												else{
-													$varfuentes[] = 'NO APLICA';
-													$varfuentes2[] = 'NO APLICA';
-												}
-												$vartercerochip[] = 1;
-												$varpolpublicas[] = '';
-												if($rowsp[4] == "SSF"){
-													$valrecactualscf[] = round($rowsp[0]);
-													$valrecactualccf[] = 0;
-												}
-												else{
-													$valrecactualscf[] = 0;
-													$valrecactualccf[] = round($rowsp[0]);
-												}
-												$valrecanteriorscf[] = 0;
-												$valrecanteriorccf[] = 0;
-												$valtotalcuenta[] = round($rowsp[0]);
-												$tablasinfo[] = "Sin Recibo de Caja SP No: $rowsp[1]";
-												$porcentaje2 = $cx * 100 / $totalcx;
-												echo"
+												echo "
 												<script>
-													progres2 = '".round($porcentaje2)."';
-													callprogress2(progres2);
-													document.getElementById('titulosubproceso').innerHTML = 'Sin Recibo de Caja SP No: $rowsp[1] ($rowcta[0])';
+													document.getElementById('progreso2').style.display='none';
+													document.getElementById('titulosubproceso').innerHTML='';
 												</script>";
-												flush();
-												ob_flush();
-												usleep(1);
 											}
-											echo "
-											<script>
-												document.getElementById('progreso2').style.display='none';
-												document.getElementById('titulosubproceso').innerHTML='';
-											</script>";
 										}
 										//RECIBOS DE CAJA SP
 										{
-
-											$cx = 0;
-											$sqlrsp="
-											SELECT T1.valor, T1.id_recibos, T1.fuente
-											FROM servreciboscaja_det AS T1
-											INNER JOIN servreciboscaja AS T2
-											ON T2.id_recibos = T1.id_recibos AND T1.cuentapres = '$rowcta[0]'
-											WHERE T2.estado = 'S' AND T2.fecha BETWEEN '$fechai' AND '$fechaf'";//13
-											$resrsp = mysqli_query($linkmulti, $sqlrsp);
-											$totalcx = mysqli_num_rows($resrsp);
-											while ($rowrsp = mysqli_fetch_row($resrsp)){
-												$sec_presupuestal[] = "-";
-												$detsectorial[] = $nomsector;
-												$numerocuenta[] = $rowcta[0];
-												$nombrecuenta[] = $rowcta[1];
-												$varcpc[] = 'NO APLICA';
-												$varnorma1[] = $rownormas[0];
-												$varnorma2[] = $rownormas[1];
-												$varnorma3[] = $rownormas[2];
-												$varnorma4[] = $rownormas[3];
-												if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowrsp[0]);}
-												else {$valdestiesp[] = 0;}
-												if($rowrsp[2] != ''){
-													$varfuentes[] = $rowrsp[2];
-													$varfuentes2[] = $rowrsp[2];
+											$sqlrShow = "SHOW TABLES LIKE 'servreciboscaja_det'";
+											$resShow = mysqli_query($linkmulti, $sqlrShow);
+											if(mysqli_fetch_row($resShow))
+											{
+												$cx = 0;
+												$sqlrsp="
+												SELECT T1.valor, T1.id_recibos, T1.fuente
+												FROM servreciboscaja_det AS T1
+												INNER JOIN servreciboscaja AS T2
+												ON T2.id_recibos = T1.id_recibos AND T1.cuentapres = '$rowcta[0]'
+												WHERE T2.estado = 'S' AND T2.fecha BETWEEN '$fechai' AND '$fechaf'";//13
+												$resrsp = mysqli_query($linkmulti, $sqlrsp);
+												$totalcx = mysqli_num_rows($resrsp);
+												while ($rowrsp = mysqli_fetch_row($resrsp)){
+													$sec_presupuestal[] = "-";
+													$detsectorial[] = $nomsector;
+													$numerocuenta[] = $rowcta[0];
+													$nombrecuenta[] = $rowcta[1];
+													$varcpc[] = 'NO APLICA';
+													$varnorma1[] = $rownormas[0];
+													$varnorma2[] = $rownormas[1];
+													$varnorma3[] = $rownormas[2];
+													$varnorma4[] = $rownormas[3];
+													if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowrsp[0]);}
+													else {$valdestiesp[] = 0;}
+													if($rowrsp[2] != ''){
+														$varfuentes[] = $rowrsp[2];
+														$varfuentes2[] = $rowrsp[2];
+													}
+													else{
+														$varfuentes[] = 'NO APLICA';
+														$varfuentes2[] = 'NO APLICA';
+													}
+													/* $varfuentes[] = 'NO APLICA';
+													$varfuentes2[] = 'NO APLICA'; */
+													$vartercerochip[] = 1;
+													$varpolpublicas[] = '';
+													$valrecactualscf[] = 0;
+													$valrecactualccf[] = round($rowrsp[0]);
+													$valrecanteriorscf[] = 0;
+													$valrecanteriorccf[] = 0;
+													$valtotalcuenta[] = round($rowrsp[0]);
+													$tablasinfo[] = "Recibo de Caja SP No: $rowrsp[1]";
+													$porcentaje2 = $cx * 100 / $totalcx;
+													echo"
+													<script>
+														progres2 = '".round($porcentaje2)."';
+														callprogress2(progres2);
+														document.getElementById('titulosubproceso').innerHTML = 'Recibo de Caja SP No: $rowrsp[1] ($rowcta[0])';
+													</script>";
+													flush();
+													ob_flush();
+													usleep(1);
 												}
-												else{
-													$varfuentes[] = 'NO APLICA';
-													$varfuentes2[] = 'NO APLICA';
-												}
-												/* $varfuentes[] = 'NO APLICA';
-												$varfuentes2[] = 'NO APLICA'; */
-												$vartercerochip[] = 1;
-												$varpolpublicas[] = '';
-												$valrecactualscf[] = 0;
-												$valrecactualccf[] = round($rowrsp[0]);
-												$valrecanteriorscf[] = 0;
-												$valrecanteriorccf[] = 0;
-												$valtotalcuenta[] = round($rowrsp[0]);
-												$tablasinfo[] = "Recibo de Caja SP No: $rowrsp[1]";
-												$porcentaje2 = $cx * 100 / $totalcx;
-												echo"
+												echo "
 												<script>
-													progres2 = '".round($porcentaje2)."';
-													callprogress2(progres2);
-													document.getElementById('titulosubproceso').innerHTML = 'Recibo de Caja SP No: $rowrsp[1] ($rowcta[0])';
+													document.getElementById('progreso2').style.display='none';
+													document.getElementById('titulosubproceso').innerHTML='';
 												</script>";
-												flush();
-												ob_flush();
-												usleep(1);
 											}
-											echo "
-											<script>
-												document.getElementById('progreso2').style.display='none';
-												document.getElementById('titulosubproceso').innerHTML='';
-											</script>";
 										}
 										//SUPERAVIT TESO
 										{

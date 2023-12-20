@@ -76,7 +76,7 @@
 			</tr>
 		</table>
 		<form name="form2" method="post" action="">
-			<input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST[iddeshff];?>"/>
+			<input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST['iddeshff'];?>"/>
 			<table class="inicio ancho">
 				<tr>
 					<td class="titulos" colspan="5">.: Sector:</td>

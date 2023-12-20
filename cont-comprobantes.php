@@ -422,7 +422,7 @@
 		  				$iter='saludo1a';
 		  				$iter2='saludo2';
 						
-		 				for ($x=0;$x< count($_POST['dcuentas']);$x++)
+		 				for ($x=0;$_POST['dcuentas'] != null && $x< count($_POST['dcuentas']);$x++)
 		 				{
 							echo "
 							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"

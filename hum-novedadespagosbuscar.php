@@ -142,7 +142,7 @@
 			<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>">
 			<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado'];?>">
 			<input type="hidden" name="iddeshacer" id="iddeshacer" value="<?php echo $_POST['iddeshacer'];?>"> 
-			<input type="hidden" name="vardeshacer" id="vardeshacer" value="<?php echo $_POST[vardeshacer];?>"/>
+			<input type="hidden" name="vardeshacer" id="vardeshacer" value="<?php echo $_POST['vardeshacer'];?>"/>
 			<table class="inicio ancho">
 				<tr>
 					<td class="titulos" colspan="4">:: Buscar Novedad de Pagos Funcionario</td>
@@ -157,7 +157,8 @@
 			<div class="subpantallac5" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
 			<?php
 				if ($_POST['nombre'] != ""){$crit1 = "WHERE nombre LIKE '%".$_POST['nombre']."%'";}
-				$sqlr = "SELECT * FROM hum_novedadespagos_cab GROUP BY codigo";
+				$sqlr = "SELECT * FROM hum_novedadespagos_cab GROUP BY prenomina";
+				
 				$resp = mysqli_query($linkbd,$sqlr);
 				$_POST['numtop'] = mysqli_num_rows($resp);
 				$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);

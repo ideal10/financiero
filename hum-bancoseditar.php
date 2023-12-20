@@ -3,8 +3,8 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	header("Content-Type: text/html;charset=iso-8859-1");
 	date_default_timezone_set("America/Bogota");
@@ -165,28 +165,28 @@
         </div>
  		<form name="form2" method="post" action="">
         	<?php 
-				if($_POST[oculto]=="")
+				if($_POST['oculto']=="")
 				{
 					$sqlr="SELECT * FROM hum_bancosfun WHERE codigo='$_GET[idban]'";
-					$resp = mysql_query($sqlr,$linkbd);
-				    $row =mysql_fetch_row($resp); 
-					$_POST[codban]=$_POST[codaux]=$row[0];
-					$_POST[nomban]=$row[1];		
-					$_POST[onoffswitch]=$row[2];	
+					$resp = mysqli_query($linkbd,$sqlr);
+				    $row =mysqli_fetch_row($resp); 
+					$_POST['codban']=$_POST['codaux']=$row[0];
+					$_POST['nomban']=$row[1];		
+					$_POST['onoffswitch']=$row[2];	
 					$accion="INGRESO A EDITAR BANCO No $row[0]";
 					$origen=getUserIpAddr();
         			generaLogs($_SESSION["nickusu"],'HUM','V',$accion,$origen);		
 				}
-				if($_POST[validaco]=="1")
-				{	if($_POST[codaux]!=$_POST[codban])
+				if($_POST['validaco']=="1")
+				{	if($_POST['codaux']!=$_POST['codban'])
 					{
 						$sqlr="SELECT codigo FROM hum_bancosfun WHERE codigo='$_POST[codban]'";
-						$resultado=mysql_query($sqlr,$linkbd) or die (mysql_error());
-						if (mysql_num_rows($resultado)>0)
+						$resultado=mysqli_query($linkbd,$sqlr) or die (mysqli_error());
+						if (mysqli_num_rows($resultado)>0)
 						{
 							echo"<script>despliegamodalm('visible','2','Ya existe este código de banco Nº $_POST[codban]');</script>";
-							$_POST[validaco]="0";
-							$_POST[codban]=$_POST[codaux];
+							$_POST['validaco']="0";
+							$_POST['codban']=$_POST['codaux'];
 						} 
 					}
 				}
@@ -198,15 +198,15 @@
       			</tr>
                 <tr>
      				<td class="saludo1" style="width:3cm;">C&oacute;digo:</td>
-          			<td style="width:15%;"><input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[codban];?>" style="width:100%"  onChange="validacodigo();"/></td>
+          			<td style="width:15%;"><input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['codban'];?>" style="width:100%"  onChange="validacodigo();"/></td>
                     <td class="saludo1" style="width:3cm;">Nombre:</td>
-           			<td ><input type="text" name="nomban" id="nomban" value="<?php echo $_POST[nomban];?>" style="width:100%;text-transform:uppercase"/></td>
+           			<td ><input type="text" name="nomban" id="nomban" value="<?php echo $_POST['nomban'];?>" style="width:100%;text-transform:uppercase"/></td>
               	</tr>
                 <tr>
                 	<td class="saludo1">C. Nacional:</td>
                     <td>
                     	<div class="onoffswitch">
-                            <input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo $_POST[onoffswitch];?>" <?php if($_POST[onoffswitch]=='S'){echo "checked";}?> onChange="cambiocheck();"/>
+                            <input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo $_POST['onoffswitch'];?>" <?php if($_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
                             <label class="onoffswitch-label" for="myonoffswitch">
                                 <span class="onoffswitch-inner"></span>
                                 <span class="onoffswitch-switch"></span>
@@ -217,14 +217,14 @@
           	</table>
             <input type="hidden" name="oculto" id="oculto" value="1"/>
             <input type="hidden" name="validaco" id="validaco" value="0"/>
-            <input type="hidden" name="codaux" id="codaux" value="<?php echo $_POST[codaux];?>"/>
+            <input type="hidden" name="codaux" id="codaux" value="<?php echo $_POST['codaux'];?>"/>
             <?php
-				if($_POST[oculto]=="2")
+				if($_POST['oculto']=="2")
 				{
 					$sqlr ="UPDATE hum_bancosfun SET codigo='$_POST[codban]',nombre='$_POST[nomban]' WHERE codigo='$_POST[codaux]'";
-					if (!mysql_query($sqlr,$linkbd))
+					if (!mysqli_query($linkbd,$sqlr))
 					{
-						$e =mysql_error(mysql_query($sqlr,$linkbd));
+						$e =mysqli_error(mysqli_query($linkbd,$sqlr));
 						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
 					}
   					else 

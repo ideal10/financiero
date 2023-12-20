@@ -330,7 +330,10 @@
 						$co="saludo1a";
 						$co2="saludo2";
 						$sumtotal=0;
-						$_POST['totalinca'] = count($_POST['valorinca']);
+						$_POST['totalinca'] = 0;
+						if ($_POST['valorinca'] != null){
+							$_POST['totalinca'] = count($_POST['valorinca']);
+						}
 						$_POST['mestemp'] = "";
 						$_POST['mesletras'] = "";
 						$_POST['totaldiasinca'] = 0;
