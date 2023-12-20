@@ -477,31 +477,33 @@
 				$alc_total = $alc_cf_valor + $alc_cb_valor + $alc_cc_valor + $alc_cs_valor;
 
 			}
+			//ASEO
+			{
+				$sqlservicio3 = "SELECT cargo_f, subsidio_cf, contribucion_cf, consumo_b, subsidio_cb, contribucion_cb, consumo_c, subsidio_cc, contribucion_cc, consumo_s, subsidio_cs, contribucion_cs FROM srvfacturas WHERE num_factura = '$numfac' AND id_servicio = '3'";
+				$resservicio3 = mysqli_query($linkbd,$sqlservicio3);
+				$rowservicio3 = mysqli_fetch_row($resservicio3);
 
-			$sqlservicio3 = "SELECT cargo_f, subsidio_cf, contribucion_cf, consumo_b, subsidio_cb, contribucion_cb, consumo_c, subsidio_cc, contribucion_cc, consumo_s, subsidio_cs, contribucion_cs FROM srvfacturas WHERE num_factura = '$numfac' AND id_servicio = '3'";
-			$resservicio3 = mysqli_query($linkbd,$sqlservicio3);
-			$rowservicio3 = mysqli_fetch_row($resservicio3);
+				//Cargo Fijo
+				$ase_cf_tarifa = $rowservicio3[0];
+				$ase_cf_subcont = abs($porcentaje_sub_des);
+				$ase_cf_vlrsub = $rowservicio3[1];
+				$ase_cf_vlrcontr = $rowservicio3[2];
+				$ase_cf_precio = $ase_cf_tarifa - $ase_cf_vlrsub + $ase_cf_vlrcontr;
+				$ase_cf_cant = 1;
+				$ase_cf_valor = $ase_cf_precio * $ase_cf_cant;
 
-			//Cargo Fijo
-			$ase_cf_tarifa = $rowservicio3[0];
-			$ase_cf_subcont = abs($porcentaje_sub_des);
-			$ase_cf_vlrsub = $rowservicio3[1];
-			$ase_cf_vlrcontr = $rowservicio3[2];
-			$ase_cf_precio = $ase_cf_tarifa - $ase_cf_vlrsub + $ase_cf_vlrcontr;
-			$ase_cf_cant = 1;
-			$ase_cf_valor = $ase_cf_precio * $ase_cf_cant;
+				//CVNA
+				$ase_cv_tarifa = $rowservicio3[3];
+				$ase_cv_subcont = abs($porcentaje_sub_des);
+				$ase_cv_vlrsub = $rowservicio3[4];
+				$ase_cv_vlrcontr = $rowservicio3[5];
+				$ase_cv_precio = $ase_cv_tarifa - $ase_cv_vlrsub + $ase_cv_vlrcontr;
+				$ase_cv_cant = 1;
+				$ase_cv_valor = $ase_cv_precio * $ase_cv_cant;
 
-			//CVNA
-			$ase_cv_tarifa = $rowservicio3[3];
-			$ase_cv_subcont = abs($porcentaje_sub_des);
-			$ase_cv_vlrsub = $rowservicio3[4];
-			$ase_cv_vlrcontr = $rowservicio3[5];
-			$ase_cv_precio = $ase_cv_tarifa - $ase_cv_vlrsub + $ase_cv_vlrcontr;
-			$ase_cv_cant = 1;
-			$ase_cv_valor = $ase_cv_precio * $ase_cv_cant;
-
-			//Total Aseo
-			$ase_total = $ase_cf_valor +$ase_cv_valor;
+				//Total Aseo
+				$ase_total = $ase_cf_valor +$ase_cv_valor;
+			}
 
 			//Total Servicios
 			$total_servicios = $acu_total + $alc_total + $ase_total;
@@ -625,7 +627,12 @@
 			$pdf->Cell(55,0,'DATOS SUSCRIPTOR','LR',1,'L',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', '', 7);
 			$pdf->Cell(12,0,'NOMBRE:','L',0,'L',false,0,0,false,'T','C');
-			$pdf->SetFont('helvetica', 'B', 7);
+			$largonom = strlen($nomcliente);
+			if($largonom < 25){
+				$pdf->SetFont('helvetica', 'B', 7);
+			}else{
+				$pdf->SetFont('helvetica', 'B', 6);
+			}
 			$pdf->Cell(43,0,substr($nomcliente,0,26),'R',1,'L',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', '', 7);
 			$pdf->Cell(55,0,substr("BARRIO: $nombarrio",0,32),'LR',1,'L',false,0,0,false,'T','C');
@@ -843,7 +850,7 @@
 			$pdf->Cell(110,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->Cell(110,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', 'B', 8);
-			$pdf->MultiCell(140,0,'Apreciado Usuario: Si usted no cancela la factura al siguiente dia de la fecha limite de pago se SUSPENDERA EL SERVICIO y se generara cobro por suspensión y reinstalción.',0,'C',false,1,'','',true,0,false,true,19,'T',false);
+			$pdf->MultiCell(140,0,'Apreciado usuario: Recuerde cancelar el valor de su factura únicamente por medio bancario, recuerde que el incumplimiento de pago de su factura le podrá generar cobro por suspensión y reconexión. Recuerde tener sus datos de usuario actualizado, acercase a la entidad para su actualización.',0,'C',false,1,'','',true,0,false,true,19,'T',false);
 			$pdf->Cell(140,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->Cell(110,0,'',0,1,'R',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', '', 6);
@@ -878,7 +885,7 @@
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'Banco Agrario Cuenta ahorros 48505300213','RLB',1,'C',false,0,0,false,'T','C');
 			$pdf->write1DBarcode($codtotn, 'C128',50,255,160, 18, 0.25, $style, 'N');
-			$pdf->SetY(230+$yy); 
+			$pdf->SetY(230+$yy);
 			$pdf->SetX(160+$xx);
 			$pdf->SetFont('helvetica', 'B', 10);
 			$pdf->Cell(40,0,'Factura No','LTR',1,'C',false,0,0,false,'T','C');
