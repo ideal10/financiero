@@ -633,7 +633,7 @@
 			}else{
 				$pdf->SetFont('helvetica', 'B', 6);
 			}
-			$pdf->Cell(43,0,substr($nomcliente,0,26),'R',1,'L',false,0,0,false,'T','C');
+			$pdf->Cell(43,0,substr($nomcliente,0,32),'R',1,'L',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', '', 7);
 			$pdf->Cell(55,0,substr("BARRIO: $nombarrio",0,32),'LR',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(26,0,'DIRECCIÓN PREDIO:','L',0,'L',false,0,0,false,'T','C');
