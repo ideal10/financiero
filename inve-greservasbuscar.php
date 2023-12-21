@@ -1,10 +1,10 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-  	require"comun.inc";
-  	require"funciones.inc";
+  	require "comun.inc";
+  	require "funciones.inc";
   	session_start();
- 	$linkbd=conectar_bd();  
-  	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+ 	$linkbd=conectar_v7();  
+  	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
  	header("Cache-control: private"); // Arregla IE 6
   	date_default_timezone_set("America/Bogota");
 ?>
@@ -13,7 +13,7 @@
   	<head>
     	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
     	<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Almacen</title>
+		<title>:: IDEAL 10 - Almacen</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
@@ -86,8 +86,8 @@
             </div>
         </div>	
  		<form name="form2" method="post" action="inve-greservasbuscar.php">
-            <?php if($_POST[oculto]==""){$_POST[numpos]=0;$_POST[numres]=10;$_POST[nummul]=0;}
-            	  if($_POST[oculto]=="7"){
+            <?php if($_POST['oculto']==""){$_POST['numpos']=0;$_POST['numres']=10;$_POST['nummul']=0;}
+            	  if($_POST['oculto']=="7"){
             	  	$sql = "UPDATE  almreservas SET estado = 'DEL' WHERE codigo=$_POST[elimina];";
             	  	view($sql);
             	  	$sql = "UPDATE  almreservas_det SET estado = 'DEL' WHERE codreserva=$_POST[elimina];";
@@ -101,36 +101,36 @@
       			</tr>
       			<tr>
         			<td class="saludo1" style="width:2cm;">c&oacute;digo:</td>
-        			<td style="width:15%;"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre];?>" style="width:100%;"></td>
+        			<td style="width:15%;"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style="width:100%;"></td>
         			<td class="saludo1" style="width:2cm;">.: Solicitante:</td>
-                    <td style="width:12%;"><input type="text" name="responsable" id="responsable" value="<?php echo $_POST[responsable]?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="guiabuscar('1');" style="width:80%"/>&nbsp;<a href="#" onClick="despliegamodal2('visible');"><img src="imagenes/buscarep.png"/></a></td>
-                    <td><input type="text" name="nresponsable" id="nresponsable" value="<?php echo $_POST[nresponsable]?>" style="width:60%;text-transform:uppercase" readonly/>&nbsp;<input type="submit" name="Submit" value="&nbsp;Buscar&nbsp;" ></td>
+                    <td style="width:12%;"><input type="text" name="responsable" id="responsable" value="<?php echo $_POST['responsable']?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="guiabuscar('1');" style="width:80%"/>&nbsp;<a href="#" onClick="despliegamodal2('visible');"><img src="imagenes/buscarep.png"/></a></td>
+                    <td><input type="text" name="nresponsable" id="nresponsable" value="<?php echo $_POST['nresponsable']?>" style="width:60%;text-transform:uppercase" readonly/>&nbsp;<input type="submit" name="Submit" value="&nbsp;Buscar&nbsp;" ></td>
        			</tr>                       
     		</table> 
     		<input type="hidden" name="oculto" id="oculto" value="1">
     		<input type="hidden" name="elimina" id="elimina">
     		<input type="hidden" name="cargotercero" id="cargotercero">
-            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-       		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-         	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
+            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+       		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+         	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
        		<div class="subpantalla" style="height:69.5%; width:99.6%; overflow-x:hidden;">
 				<?php
                     $crit1=" ";
                     $crit2=" ";
-                    if ($_POST[nombre]!=""){$crit1="WHERE codigo LIKE '%$_POST[nombre]%'";}
-                    if ($_POST[responsable]!="")
+                    if ($_POST['nombre']!=""){$crit1="WHERE codigo LIKE '%$_POST[nombre]%'";}
+                    if ($_POST['responsable']!="")
                     {
-                        if ($_POST[nombre]!=""){$crit2="AND solicitante LIKE '%$_POST[responsable]%'";}
+                        if ($_POST['nombre']!=""){$crit2="AND solicitante LIKE '%$_POST[responsable]%'";}
                         else {$crit2="WHERE solicitante LIKE '%$_POST[responsable]%'";}
                     }
                     $sqlr="SELECT * FROM almreservas $crit1 $crit2";
-                    $resp = mysql_query($sqlr,$linkbd);
-                    $_POST[numtop]=mysql_num_rows($resp);
-					$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
+                    $resp = mysqli_query($linkbd,$sqlr);
+                    $_POST['numtop']=mysqli_num_rows($resp);
+					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 					$sqlr="SELECT * FROM almreservas $crit1 $crit2 ORDER BY codigo LIMIT $_POST[numpos],$_POST[numres]";
-                    $resp = mysql_query($sqlr,$linkbd);
+                    $resp = mysqli_query($linkbd,$sqlr);
                     $con=1;
-					$numcontrol=$_POST[nummul]+1;
+					$numcontrol=$_POST['nummul']+1;
 					if($nuncilumnas==$numcontrol)
 					{
 						$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
@@ -141,7 +141,7 @@
 						$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 						$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 					}
-					if($_POST[numpos]==0)
+					if($_POST['numpos']==0)
 					{
 						$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
 						$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
@@ -157,11 +157,11 @@
 							<td colspan='9' class='titulos'>.: Resultados Busqueda: <label style='float:right;'>::<img src='imagenes/sema_azulON.jpg' style='width:16px'/>&nbsp;Reserva Entregada&nbsp;&nbsp;::<img src='imagenes/sema_verdeON.jpg' style='width:16px'/>&nbsp;Reserva Activa&nbsp;&nbsp;::<img src='imagenes/sema_rojoON.jpg' style='width:16px'/>&nbsp;Reserva Cancelada&nbsp;&nbsp;::<img src='imagenes/candado.png' style='width:15px'/>&nbsp;Bloqueo por Usuario&nbsp;&nbsp;&nbsp;</label></td>
 							<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-									<option value='10'"; if ($_POST[renumres]=='10'){echo 'selected';} echo ">10</option>
-									<option value='20'"; if ($_POST[renumres]=='20'){echo 'selected';} echo ">20</option>
-									<option value='30'"; if ($_POST[renumres]=='30'){echo 'selected';} echo ">30</option>
-									<option value='50'"; if ($_POST[renumres]=='50'){echo 'selected';} echo ">50</option>
-									<option value='100'"; if ($_POST[renumres]=='100'){echo 'selected';} echo ">100</option>
+									<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
+									<option value='20'"; if ($_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
+									<option value='30'"; if ($_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
+									<option value='50'"; if ($_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
+									<option value='100'"; if ($_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
 								</select>
 							</td>
 						</tr>
@@ -182,17 +182,17 @@
                         </tr>";	
                     $iter='saludo1a';
                     $iter2='saludo2';
-                    while ($row =mysql_fetch_row($resp)) 
+                    while ($row =mysqli_fetch_row($resp)) 
                     {
 						$dependencia= buscarareatrabajo($row[3]);
 						$tercero= buscatercero($row[2]);
 						$sqlr2="SELECT * FROM almreservas_det WHERE codreserva='$row[0]'";
-						$resp2=mysql_query($sqlr2,$linkbd);
-						$row2 =mysql_fetch_row($resp2);
-						$ntr2 = mysql_num_rows($resp2);
+						$resp2=mysqli_query($linkbd,$sqlr2);
+						$row2 =mysqli_fetch_row($resp2);
+						$ntr2 = mysqli_num_rows($resp2);
 						$codarticulo=substr($row2[1],-5);
 						$sqlr3="SELECT nombre FROM almarticulos WHERE estado='S' AND codigo='$codarticulo'";
-						$row3 =mysql_fetch_row(mysql_query($sqlr3,$linkbd));
+						$row3 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr3));
 						$narticulo=$row3[0];
 						$imganu="<a href='#' onclick='anular($row[0])' ><img src='imagenes/anular.png' title='Anular' style='width:24px'/></a>";
 						$imgedi="<a href='inve-greservaseditar.php?idreserva=$row[0]'><img src='imagenes/b_edit.png' title='Editar'></a>";
@@ -209,7 +209,7 @@
 										$imganu="<img src='imagenes/anulard.png' title=' Ya Anulada' style='width:24px'/>";
 										break;
 						}
-						if($row[2]!=$_SESSION[cedulausu])
+						if($row[2]!=$_SESSION['cedulausu'])
 						{
 							$imganu="<img src='imagenes/candado.png' title='Solo Usuario Solicitante' style='width:22px'/>";
 							$imgedi="<img src='imagenes/candado.png' title='Solo Usuario Solicitante' style='width:22px'/>";
@@ -229,11 +229,11 @@
                         </tr>";
 						if($ntr2!=1)
 						{
-							while ($row2 =mysql_fetch_row($resp2))
+							while ($row2 =mysqli_fetch_row($resp2))
 							{
 								$codarticulo=substr($row2[1],-5);
 								$sqlr3="SELECT nombre FROM almarticulos WHERE estado='S' AND codigo='$codarticulo'";
-								$row3 =mysql_fetch_row(mysql_query($sqlr3,$linkbd));
+								$row3 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr3));
 								$narticulo=$row3[0];	
 								echo"
 									<tr class='$iter' style='text-transform:uppercase'>
@@ -272,7 +272,7 @@
 						</table>";
                 ?>	
             </div>
-            <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
+            <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
     		<div id="bgventanamodal2">
                 <div id="ventanamodal2">
                     <IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 

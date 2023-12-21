@@ -762,7 +762,11 @@
 								<?php
 									$iter="saludo1";
 									$iter2="saludo2";
-									$tam=count($_POST['lnombre1']);   
+									$tam = 0;
+									if ($_POST['lnombre1'] != null){
+										$tam=count($_POST['lnombre1']);
+									}
+									   
 									for($x=0;$x<$tam;$x++)
 									{
 										if($_POST['lestado1'][$x]=='S') 
@@ -824,7 +828,10 @@
 								<?php
 									$iter="saludo1";
 									$iter2="saludo2";
-									$tam=count($_POST['lnombre6']);   
+									$tam = 0;
+									if ($_POST['lnombre6'] != null){
+										$tam=count($_POST['lnombre6']);
+									}
 									for($x=0;$x<$tam;$x++)
 									{
 										if($_POST['lestado6'][$x]=='S') 
@@ -886,7 +893,10 @@
 								<?php
 									$iter="saludo1";
 									$iter2="saludo2";
-									$tam=count($_POST['lnombre2']);   
+									$tam = 0;
+									if ($_POST['lnombre2'] != null){
+										$tam=count($_POST['lnombre2']);   
+									}
 									for($x=0;$x<$tam;$x++)
 									{
 										if($_POST['lestado2'][$x]=='S') 
@@ -948,7 +958,11 @@
 								<?php
 									$iter="saludo1";
 									$iter2="saludo2";
-									$tam=count($_POST['lnombre3']);   
+									$tam = 0;
+									if($_POST['lnomnre3'] != null){
+										$tam=count($_POST['lnombre3']);   
+									}
+									
 									for($x=0;$x<$tam;$x++)
 									{
 										if($_POST['lestado3'][$x]=='S') 
@@ -1010,7 +1024,10 @@
 								<?php
 									$iter="saludo1";
 									$iter2="saludo2";
-									$tam=count($_POST['lnombre4']);   
+									$tam = 0;
+									if($_POST['lnombre4'] != null){
+										$tam=count($_POST['lnombre4']);   
+									}
 									for($x=0;$x<$tam;$x++)
 									{
 										if($_POST['lestado4'][$x]=='S') 
@@ -1072,7 +1089,10 @@
 								<?php
 									$iter="saludo1";
 									$iter2="saludo2";
-									$tam=count($_POST['lnombre5']);   
+									$tam = 0;
+									if($_POST['lnombre5'] != null){
+										$tam=count($_POST['lnombre5']);
+									}   
 									for($x=0;$x<$tam;$x++)
 									{
 										if($_POST['lestado5'][$x]=='S') 

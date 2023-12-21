@@ -87,13 +87,13 @@
 					{
 						if($_POST['proceso']!="CPE"){$sqlr="UPDATE mecinsparticipacion SET estado='S' WHERE id='".$_POST['idestado']."'";}
 						else{$sqlr="UPDATE meciprotocoloseticos SET estado='S' WHERE id='".$_POST['idestado']."'";}
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+						mysqli_query($linkbd,$sqlr); 
 					}
 					else 
 					{
 						if($_POST['proceso']!="CPE"){$sqlr="UPDATE mecinsparticipacion SET estado='N' WHERE id='".$_POST['idestado']."'";}
 						else{$sqlr="UPDATE meciprotocoloseticos SET estado='N' WHERE id='".$_POST['idestado']."'";}
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+						mysqli_query($linkbd,$sqlr); 
 					}
 				}
 				

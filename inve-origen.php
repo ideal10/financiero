@@ -274,7 +274,7 @@ if(!$_POST['oculto'])
 		 }
 		 $iter='saludo1a';
 		 $iter2='saludo2';
-		 for ($x=0;$x< count($_POST['dcuentas']);$x++)
+		 for ($x=0;$_POST['dcuentas'] != null && $x< count($_POST['dcuentas']);$x++)
 		 {echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 		 <td><input name='dccs[]' value='".$_POST['dccs'][$x]."' type='text' size='2' class='inpnovisibles' readonly></td>
 		 <td><input name='dcuentas[]' value='".$_POST['dcuentas'][$x]."' type='text' size='8' class='inpnovisibles' readonly></td>

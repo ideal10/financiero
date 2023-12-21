@@ -1,10 +1,10 @@
 <?php  
-	require_once 'PHPExcel/Classes/PHPExcel.php';
+	require __DIR__ . '/vendor/autoload.php';
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_v7();  
-	$objPHPExcel = new PHPExcel();
+	$objPHPExcel = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
         ->setCreator("SPID")
@@ -22,28 +22,28 @@
 	$objFont->setName('Courier New'); 
 	$objFont->setSize(15); 
 	$objFont->setBold(true); 
-	$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-	$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+	$objFont->setUnderline(PhpOffice\PhpSpreadsheet\Style\Font::UNDERLINE_SINGLE);
+	$objFont->getColor()->setARGB( PhpOffice\PhpSpreadsheet\Style\Color::COLOR_BLACK);
 
 	$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); 
-	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER); 
+	$objAlign->setHorizontal(PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER); 
+	$objAlign->setVertical(PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER); 
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2:K2")	
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (PhpOffice\PhpSpreadsheet\Style\Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A1")	
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (PhpOffice\PhpSpreadsheet\Style\Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('A6E5F3');
 	$borders = array(
       'borders' => array(
         'allborders' => array(
-          'style' => PHPExcel_Style_Border::BORDER_THIN,
+          'style' => PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
           'color' => array('argb' => 'FF000000'),
         )
       ),
@@ -70,17 +70,17 @@
 	while ($row =mysqli_fetch_row($resp)) 
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("A$i", $cont, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("B$i", $row[0], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$i", $row[1], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$i", $row[2], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("E$i", $row[3], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("F$i", $row[4], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("G$i", $row[5], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("H$i", $row[6], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("I$i", $row[7], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("J$i", $row[8], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("K$i", $row[9], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("A$i", $cont, PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("B$i", $row[0], PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$i", $row[1], PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$i", $row[2], PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("E$i", $row[3], PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F$i", $row[4], PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("G$i", $row[5], PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("H$i", $row[6], PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("I$i", $row[7], PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("J$i", $row[8], PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("K$i", $row[9], PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_NUMERIC);
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:K$i")->applyFromArray($borders);
 		$i++;
 	}
@@ -101,10 +101,10 @@
 
 //----Guardar documento----
 header('Content-Type: application/vnd.ms-excel');
-header('Content-Disposition: attachment;filename="Listado Depreciacion.xls"');
+header('Content-Disposition: attachment;filename="Listado Depreciacion.xlsx"');
 header('Cache-Control: max-age=0');
  
-$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel5');
+$objWriter=PhpOffice\PhpSpreadsheet\IOFactory::createWriter($objPHPExcel,'Xlsx');
 $objWriter->save('php://output');
 exit;
 

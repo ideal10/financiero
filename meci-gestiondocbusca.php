@@ -226,10 +226,10 @@
 				if($_POST['cambioestado'] != ""){
 					if($_POST['cambioestado'] == "1"){
 						$sqlr = "UPDATE calgestiondoc SET estado='S' WHERE  codigospid = '".$_POST['idestado']."'";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+						mysqli_query($linkbd,$sqlr); 
 					}else{
 						$sqlr = "UPDATE calgestiondoc SET estado='N' WHERE codigospid = '".$_POST['idestado']."'";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+						mysqli_query($linkbd,$sqlr); 
 					}
 					echo"<script>document.form2.cambioestado.value = ''</script>";
 				}

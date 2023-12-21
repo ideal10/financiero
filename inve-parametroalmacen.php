@@ -105,29 +105,35 @@
    	</div>
  	<form name="form2" method="post" action="inve-parametroalmacen.php">
 		<?php
-		if($_POST['oculto']==""){
-			$sql="SELECT cuenta FROM almparametros WHERE estado='S' ";
-			$res=mysqli_query($linkbd,$sql);
-			$fila=mysqli_fetch_row($res);
-			$_POST['cuenta']=$fila[0];
-			$_POST['ncuenta']=buscacuenta($fila[0]);
+		$sqlrShow = "SHOW TABLES LIKE 'almparametros'";
+		$resShow = mysqli_query($linkbd, $sqlrShow);
+		if(mysqli_fetch_row($resShow))
+		{
+			if($_POST['oculto']==""){
+				$sql="SELECT cuenta FROM almparametros WHERE estado='S' ";
+				$res=mysqli_query($linkbd,$sql);
+				$fila=mysqli_fetch_row($res);
+				$_POST['cuenta']=$fila[0];
+				$_POST['ncuenta']=buscacuenta($fila[0]);
+			}
+			
+			$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
+			if($_POST['bc']=='1')
+			{
+				$nresul=buscacuenta($_POST['cuenta']);
+				if($nresul!='')
+				{
+					$_POST['ncuenta']=$nresul;
+					echo "<script>document.getElementById('ncuenta').value='$nresul';</script>";
+				}
+				else
+				{
+					$_POST['ncuenta']="";
+					echo "<script>despliegamodalm('visible','2','Cuenta Incorrecta');</script>";
+				}
+			}
 		}
 		
-		$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
-		if($_POST['bc']=='1')
-		{
-			$nresul=buscacuenta($_POST['cuenta']);
-			if($nresul!='')
-			{
-				$_POST['ncuenta']=$nresul;
-				echo "<script>document.getElementById('ncuenta').value='$nresul';</script>";
-			}
-			else
-			{
-				$_POST['ncuenta']="";
-				echo "<script>despliegamodalm('visible','2','Cuenta Incorrecta');</script>";
-			}
-		}
 		?>
 		<?php
 		//*****************************************************************
@@ -140,7 +146,7 @@
 				        WHEN valor_inicial<>'$_POST[idestado]' and nombre_dominio='param_almacen' THEN 'N'
 				    END
 					WHERE nombre_dominio='param_almacen'";
-	            mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+	            	mysqli_query($linkbd,$sqlr); 
 			}
 /*			else{
          		$sqlr="UPDATE dominios SET tipo='N' WHERE valor_inicial='$_POST[idestado]' and nombre_dominio='param_almacen'";

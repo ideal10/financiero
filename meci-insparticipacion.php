@@ -231,8 +231,8 @@
 					$_POST['fechai1']=date("Y-m-d");
 					$_POST['fechar1']="";
 					$_POST['bana01']=0;
-					$xx=count($_POST['lresponsablet1']);
-							for($posi=0;$posi<$xx;$posi++)
+					
+							for($posi=0;$_POST['lresponsablet1'] != null && $posi<count($_POST['lresponsablet1']);$posi++)
 							{
 								unset($_POST['lresponsablet1'][0]);
 								unset($_POST['lnresponsablet1'][0]);
@@ -259,8 +259,8 @@
 					$_POST['fechai2']=date("Y-m-d");
 					$_POST['fechar2']="";
 					$_POST['bana02']=0;
-					$xx=count($_POST['lresponsablet2']);
-							for($posi=0;$posi<$xx;$posi++)
+					
+							for($posi=0;$_POST['lresponsablet2'] != null && $posi<count($_POST['lresponsablet2']);$posi++)
 							{
 								unset($_POST['lresponsablet2'][0]);
 								unset($_POST['lnresponsablet2'][0]);
@@ -287,22 +287,21 @@
 					$_POST['fechai3']=date("Y-m-d");
 					$_POST['fechar3']="";
 					$_POST['bana03']=0;
-					$xx=count($_POST['lresponsablet3']);
-							for($posi=0;$posi<$xx;$posi++)
-							{
-								unset($_POST['lresponsablet3'][0]);
-								unset($_POST['lnresponsablet3'][0]);
-								unset($_POST['lcargo3'][0]);
-								unset($_POST['lncargo3'][0]);
-								unset($_POST['lfechai3'][0]);
-								unset($_POST['lfechar3'][0]);
-								$_POST['lresponsablet3']= array_values($_POST['lresponsablet3']); 
-								$_POST['lnresponsablet3']= array_values($_POST['lnresponsablet3']); 
-								$_POST['lcargo3']= array_values($_POST['lcargo3']); 
-								$_POST['lncargo3']= array_values($_POST['lncargo3']);
-								$_POST['lfechai3']= array_values($_POST['lfechai3']); 
-								$_POST['lfechar3']= array_values($_POST['lfechar3']);
-							}
+					for($posi=0;$_POST['lresponsablet3'] != null && $posi<count($_POST['lresponsablet3']);$posi++)
+						{
+							unset($_POST['lresponsablet3'][0]);
+							unset($_POST['lnresponsablet3'][0]);
+							unset($_POST['lcargo3'][0]);
+							unset($_POST['lncargo3'][0]);
+							unset($_POST['lfechai3'][0]);
+							unset($_POST['lfechar3'][0]);
+							$_POST['lresponsablet3']= array_values($_POST['lresponsablet3']); 
+							$_POST['lnresponsablet3']= array_values($_POST['lnresponsablet3']); 
+							$_POST['lcargo3']= array_values($_POST['lcargo3']); 
+							$_POST['lncargo3']= array_values($_POST['lncargo3']);
+							$_POST['lfechai3']= array_values($_POST['lfechai3']); 
+							$_POST['lfechar3']= array_values($_POST['lfechar3']);
+						}
 					$_POST['ocutc3']="1";
 				}
 				//*****************************************************************
@@ -587,8 +586,8 @@
 								<?php
 									$iter="saludo1";
 									$iter2="saludo2";
-									$tam=count($_POST['lresponsablet1']);   
-									for($x=0;$x<$tam;$x++)
+								  
+									for($x=0;$_POST['lresponsablet1'] != null && $x<count($_POST['lresponsablet1']);$x++)
 									{
 										echo "
 											<tr class='$iter'>
@@ -676,8 +675,8 @@
 								<?php
 									$iter="saludo1";
 									$iter2="saludo2";
-									$tam=count($_POST['lresponsablet2']);   
-									for($x=0;$x<$tam;$x++)
+									  
+									for($x=0;$_POST['lresponsablet2'] != null && $x<count($_POST['lresponsablet2']);$x++)
 									{
 										echo "
 											<tr class='$iter'>
@@ -765,8 +764,8 @@
 								<?php
 									$iter="saludo1";
 									$iter2="saludo2";
-									$tam=count($_POST['lresponsablet3']);   
-									for($x=0;$x<$tam;$x++)
+								 
+									for($x=0;$_POST['lresponsablet3'] != null && $x<count($_POST['lresponsablet3']);$x++)
 									{
 										echo "
 											<tr class='$iter'>
@@ -853,8 +852,8 @@
 								<?php
 									$iter="saludo1";
 									$iter2="saludo2";
-									$tam=count($_POST['marcla']);   
-									for($x=0;$x<$tam;$x++)
+									  
+									for($x=0;$_POST['marcla'] != null && $x<count($_POST['marcla']);$x++)
 									{
 										echo "
 											<tr class='$iter'>

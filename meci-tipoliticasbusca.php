@@ -148,12 +148,12 @@
 					if($_POST['cambioestado']=="1")
 					{
 						$sqlr ="UPDATE dominios SET tipo='S' WHERE nombre_dominio='TIPOS_DE_POLITICAS' AND valor_inicial='$_POST[idestado]'";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+						mysqli_query($linkbd,$sqlr); 
 					}
 					else 
 					{
 						$sqlr ="UPDATE dominios SET tipo='N' WHERE nombre_dominio='TIPOS_DE_POLITICAS' AND valor_inicial='$_POST[idestado]'";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+						mysqli_query($linkbd,$sqlr); 
 					}
 					echo"<script>document.form2.cambioestado.value=''</script>";
 				}

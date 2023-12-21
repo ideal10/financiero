@@ -6,7 +6,7 @@
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	if (!isset($_SESSION["usuario"]))
 	{
@@ -29,7 +29,7 @@
 			//login incorrecto 
 			echo"<br><br><br><br><br><br><br><center><table border='1' cellpadding='0' cellspacing='0' bordercolor='#FFFFFF' width='50%'><tr bgcolor='#000066' colspan='1'><td><center><font color='#FFFFFF' face='Verdana, Arial, Helvetica, sans-serif' size='4' ><b>Contabilidad</b></font></center></td></tr>";
 			echo "<TR bgcolor='#F7E39C' colspan='1'><td>";
-			die("<center><h3><font color='#FFFFFF' face='Verdana, Arial, Helvetica, sans-serif'>Error: Usuario o contraseña Incorrecta, para volver a intentarlo da <a href=index2.php >click aqui</a></font></h3></center></td></TR></table></center>");
+			die("<center><h3><font color='#FFFFFF' face='Verdana, Arial, Helvetica, sans-serif'>Error: Usuario o contraseï¿½a Incorrecta, para volver a intentarlo da <a href=index2.php >click aqui</a></font></h3></center></td></TR></table></center>");
 		}
 		else
 		{
@@ -80,15 +80,15 @@
 		<script>
 			var linksets = new Array()
 			var linkset2 = new Array()
-			linksets = '<?php echo $_SESSION[linkset][0]; ?>';
+			linksets = '<?php echo $_SESSION['linkset'][0]; ?>';
 			linkset2[0] = linksets;
-			linksets = '<?php echo $_SESSION[linkset][1]; ?>';
+			linksets = '<?php echo $_SESSION['linkset'][1]; ?>';
 			linkset2[1] = linksets
-			linksets = '<?php echo $_SESSION[linkset][2]; ?>'
+			linksets = '<?php echo $_SESSION['linkset'][2]; ?>'
 			linkset2[2] = linksets
-			linksets = '<?php echo $_SESSION[linkset][3]; ?>'
+			linksets = '<?php echo $_SESSION['linkset'][3]; ?>'
 			linkset2[3] = linksets
-			linksets = '<?php echo $_SESSION[linkset][4]; ?>'
+			linksets = '<?php echo $_SESSION['linkset'][4]; ?>'
 			linkset2[4] = linksets
 		</script>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">

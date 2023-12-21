@@ -115,12 +115,12 @@
 				if($_POST['cambioestado']=="1")
 				{
 					$sqlr="UPDATE actiubicacion SET estado='S' WHERE id_cc='".$_POST['idestado']."'";
-					mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+					mysqli_query($linkbd,$sqlr); 
 				}
 				else 
 				{
 					$sqlr="UPDATE actiubicacion SET estado='N' WHERE id_cc='".$_POST['idestado']."'";
-					mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+					mysqli_query($linkbd,$sqlr); 
 				}
 			}
 			//*****************************************************************
