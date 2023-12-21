@@ -81,7 +81,6 @@
 			$nombarrio = $rowbarrio[0];
 
 			$sqldireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = '$idcliente'";
-			echo $sqldireccion;
 			$resdireccion = mysqli_query($linkbd,$sqldireccion);
 			$rowdireccion = mysqli_fetch_row($resdireccion);
 			$direccionpredio = $rowdireccion[0];
