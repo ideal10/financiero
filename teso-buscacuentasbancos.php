@@ -168,10 +168,10 @@
 					if($_POST['cambioestado']=="1")
 					{
 						$sqlr="UPDATE tesobancosctas SET estado='S' WHERE cuenta='".$_POST['idestado']."'";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+						mysqli_query($linkbd,$sqlr); 
 					}else {
 						$sqlr="UPDATE tesobancosctas SET estado='N' WHERE cuenta='".$_POST['idestado']."'";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+						mysqli_query($linkbd,$sqlr); 
 					}
 				}
 				//*****************************************************************

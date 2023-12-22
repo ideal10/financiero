@@ -183,7 +183,7 @@
 			
 			function buscanumcuenta($ncod,$fechaf)
 			{
-				$linkbd_v7 = concectar_v7();
+				$linkbd_v7 = conectar_v7();
 				$sqlr = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='$ncod' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='$ncod' AND tipo='C' AND fechainicial<='$fechaf')";
 				$res = mysqli_query($linkbd_v7, $sqlr);
 				while($row = mysqli_fetch_row($res))
@@ -250,7 +250,7 @@
 					{
 						if($row[5]==3)
 						{
-							$sqlrCodIngreso = "SELECT ingreso FROM tesoreciboscaja_det WHERE id_recibos=$row[0]";
+							$sqlrCodIngreso = "SELECT ingreso FROM tesoreciboscaja_det WHERE id_recibos='$row[0]'";
 							$resCodIngreso = mysqli_query($linkbd_v7, $sqlrCodIngreso);
 							$rowCodIngreso = mysqli_fetch_row($resCodIngreso);
 							
@@ -266,7 +266,7 @@
 						$estilo="";
 						$stado="";	
 							
-						$sql="select C.idrecibo,sum(C.valor),C.cuenta from pptorecibocajappto C  where C.idrecibo=$row[0]";
+						$sql="select C.idrecibo,sum(C.valor),C.cuenta from pptorecibocajappto C  where C.idrecibo='$row[0]'";
 						$rs = mysqli_query($linkbd_v7, $sql);
 						$rw = mysqli_fetch_row($rs);
 						
@@ -294,12 +294,15 @@
 						
 					} 				
 				}
-				
-			
+				$crecaudo = 0;
+				if ($_POST['recaudocc'] != null){
+					$crecaudo = count($_POST['recaudocc']);
+
+				}
 			echo "<div class='subpantallac5' style='height:55%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
 				<table class='inicio' align='center' id='valores' >
 				<tbody>";
-				echo "<tr class='titulos'><td colspan='5'>.:Resultados: ".count($_POST['recaudocc'])."</td></tr>";
+				echo "<tr class='titulos'><td colspan='5'>.:Resultados: ".$crecaudo."</td></tr>";
 				echo "<tr class='titulos ' style='text-align:center;'>
 							<td ></td>
 							<td ></td>
@@ -315,7 +318,7 @@
 							<td id='col7'>Diferencia</td>
 						</tr>";
 						
-				for($k=0; $k<count($_POST['recaudocc']);$k++){
+				for($k=0;$_POST['recaudocc'] != null &&  $k<count($_POST['recaudocc']);$k++){
 					
 					echo "<input type='hidden' name='recaudocc[]' value='".$_POST['recaudocc'][$k]."'/>";
 					echo "<input type='hidden' name='conceptocc[]' value='".$_POST['conceptocc'][$k]."'/>";
@@ -462,7 +465,7 @@
 										$_POST['encontro']=1;
 									}
 									  				
-									$sqlr="select *from tesoreciboscaja where tipo='1' and id_recaudo=$_POST[idrecaudo] and vigencia='".$_POST['vigencia']."' and id_recibos=$_POST[idcomp]";
+									$sqlr="select *from tesoreciboscaja where tipo='1' and id_recaudo='$_POST[idrecaudo]' and vigencia='".$_POST['vigencia']."' and id_recibos='$_POST[idcomp]'";
 									$res = mysqli_query($linkbd_v7, $sqlr);
 									$row = mysqli_fetch_row($res); 
 									$_POST['estadoc']=$row[9];
@@ -472,7 +475,7 @@
 								}break;
 								case 2:	// Industria y Comercio
 								{
-									$sqlr="SELECT * FROM tesoindustria WHERE id_industria=$_POST[idrecaudo] AND 2=$_POST[tiporec]";
+									$sqlr="SELECT * FROM tesoindustria WHERE id_industria='$_POST[idrecaudo]' AND 2='$_POST[tiporec]'";
 									$_POST['encontro']="";
 									$res = mysqli_query($linkbd_v7, $sqlr);
 									while ($row = mysqli_fetch_row($res)) 
@@ -502,7 +505,7 @@
 								}break;
 								case 3:	//Otros Recaudos
 								{
-									$sqlr="SELECT * FROM tesorecaudos where tesorecaudos.id_recaudo=$_POST[idrecaudo] and 3=$_POST[tiporec]";
+									$sqlr="SELECT * FROM tesorecaudos where tesorecaudos.id_recaudo='$_POST[idrecaudo]' and 3='$_POST[tiporec]'";
 									$_POST['encontro']="";
 									$res = mysqli_query($linkbd_v7, $sqlr);
 									while ($row = mysqli_fetch_row($res)) 
@@ -513,7 +516,7 @@
 										$_POST['tercero']=$row[4];			
 										$_POST['encontro']=1;
 									}
-									$sqlr="select *from tesoreciboscaja where  id_recibos=$_POST[idcomp] ";
+									$sqlr="select *from tesoreciboscaja where  id_recibos='$_POST[idcomp] '";
 									$res = mysqli_query($linkbd_v7, $sqlr);
 									$row = mysqli_fetch_row($res); 
 									preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $row[2],$fecha);
@@ -629,7 +632,7 @@
 								case 3:	//*****************otros recaudos *******************
 								{
 									$_POST['trec']='OTROS RECAUDOS';	 
-									$sqlr="select *from tesorecaudos_det where id_recaudo=$_POST[idrecaudo] and 3=$_POST[tiporec]";
+									$sqlr="select *from tesorecaudos_det where id_recaudo='$_POST[idrecaudo]' and 3='$_POST[tiporec]'";
 									$_POST['dcoding']= array(); 		 
 									$_POST['dncoding']= array(); 		 
 									$_POST['dvalores']= array(); 	
@@ -670,16 +673,16 @@
 						{
 							case 1://***** PREDIAL *****************************************
 							{
-								$sql = "select codigocatastral from tesoliquidapredial WHERE idpredial=$_POST[idrecaudo] and estado != 'N'";
+								$sql = "select codigocatastral from tesoliquidapredial WHERE idpredial='$_POST[idrecaudo]' and estado != 'N'";
 								$resul = mysqli_query($linkbd_v7, $sql);
 								$rowcod = mysqli_fetch_row($resul);
 								$tipopre=obtenerTipoPredio($rowcod[0]);
-								$sqlr="select count(*) from tesoreciboscaja where id_recaudo=$_POST[idrecaudo] and tipo='1' ";
+								$sqlr="select count(*) from tesoreciboscaja where id_recaudo='$_POST[idrecaudo]' and tipo='1' ";
 								$res = mysqli_query($linkbd_v7, $sqlr);
 								while($r = mysqli_fetch_row($res)){$numerorecaudos=$r[0];}
 								if($numerorecaudos>=0)
 								{ 	
-									$sqlr="delete from pptorecibocajappto where idrecibo=$_POST[idcomp]";
+									$sqlr="delete from pptorecibocajappto where idrecibo='$_POST[idcomp]'";
 									mysqli_query($linkbd_v7, $sqlr);
 									if($_POST['modorec']=='caja')
 									{				 
@@ -699,11 +702,11 @@
 									$concecc=$_POST['idcomp'];
 									echo "<input type='hidden' name='concec' value='$concecc'>";	
 									
-									$sqlr="Select *from tesoliquidapredial_det where idpredial=$_POST[idrecaudo]";
+									$sqlr="Select *from tesoliquidapredial_det where idpredial='$_POST[idrecaudo]'";
 									$resq = mysqli_query($linkbd_v7, $sqlr);
 									while($rq = mysqli_fetch_row($resq))
 									{
-										$sqlr2="update tesoprediosavaluos set pago='S' where codigocatastral=(select codigocatastral from tesoliquidapredial WHERE   idpredial=$_POST[idrecaudo]) AND vigencia=$rq[1]";
+										$sqlr2="update tesoprediosavaluos set pago='S' where codigocatastral=(select codigocatastral from tesoliquidapredial WHERE   idpredial='$_POST[idrecaudo]') AND vigencia='$rq[1]'";
 										mysqli_query($linkbd_v7, $sqlr2);
 									}
 									
@@ -713,7 +716,7 @@
 										document.form2.valor.value=0;
 									</script>";
 									
-									$sqlrs="select *from tesoliquidapredial_det where tesoliquidapredial_det.idpredial=$_POST[idrecaudo] and estado ='S'  and 1=$_POST[tiporec]";
+									$sqlrs="select *from tesoliquidapredial_det where tesoliquidapredial_det.idpredial=$_POST[idrecaudo] and estado ='S'  and 1='$_POST[tiporec]'";
 									$res = mysqli_query($linkbd_v7, $sqlrs);	
 									$rowd = mysqli_fetch_row($res);
 									$tasadesc=($rowd[6]/100);
@@ -722,11 +725,11 @@
 									$rowdC = mysqli_fetch_row($resC);
 									$cedulaCatastral = $rowdC[0];
 
-									$sqlrs="select *from tesoliquidapredial_det where tesoliquidapredial_det.idpredial=$_POST[idrecaudo] and estado ='S'  and 1=$_POST[tiporec]";
+									$sqlrs="select *from tesoliquidapredial_det where tesoliquidapredial_det.idpredial=$_POST[idrecaudo] and estado ='S'  and 1='$_POST[tiporec]'";
 									
 									$res = mysqli_query($linkbd_v7, $sqlrs);
 									//*******************CREANDO EL RECIBO DE CAJA DE PREDIAL ***********************
-									$query = "DELETE FROM pptorecibocajappto WHERE idrecibo=$concecc";
+									$query = "DELETE FROM pptorecibocajappto WHERE idrecibo='$concecc'";
 									mysqli_query($linkbd_v7, $query);
 									while ($row = mysqli_fetch_row($res)) 
 									{
@@ -841,7 +844,7 @@
 													case '34': 
 													{
 														$siAlumbrado=0;
-														$sqlrDesc = "SELECT val_alumbrado FROM tesoliquidapredial_desc WHERE id_predial='$row[0]' AND vigencia=$vig ORDER BY vigencia ASC";
+														$sqlrDesc = "SELECT val_alumbrado FROM tesoliquidapredial_desc WHERE id_predial='$row[0]' AND vigencia='$vig' ORDER BY vigencia ASC";
 														$resDesc = mysqli_query($linkbd_v7, $sqlrDesc);
 														while ($rowDesc =mysqli_fetch_assoc($resDesc))
 														{
@@ -1347,7 +1350,7 @@
 														{
 															$sq="select fechainicial from conceptoscontables_det where codigo='P17' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 															$re=mysqli_query($linkbd_v7, $sq);
-															while($ro=mysqli_fetch_assoc($re)){$_POST[fechacausa]=$ro["fechainicial"];}
+															while($ro=mysqli_fetch_assoc($re)){$_POST['fechacausa']=$ro["fechainicial"];}
 															$sqlr2="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='P17' and tipo='C' and fechainicial='$_POST[fechacausa]'";
 															$res2=mysqli_query($linkbd_v7, $sqlr2);
 															while($row2=mysqli_fetch_row($res2))
@@ -1416,7 +1419,7 @@
 											$valordeb=0;
 											//*****inserta del concepto contable  
 											//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
-											$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='".$rowi[6]."' and vigencia=$vigusu";
+											$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='".$rowi[6]."' and vigencia='$vigusu'";
 											$respto=mysqli_query($linkbd_v7, $sqlrpto);	  
 											//echo "con: $sqlrpto <br>";	      
 											$rowpto=mysqli_fetch_row($respto);			

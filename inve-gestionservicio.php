@@ -1,6 +1,6 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	error_reporting(0);
+	//error_reporting(0);
 	require "comun.inc";
 	require "funciones.inc";
 	require "validaciones.inc";
@@ -482,7 +482,7 @@
 				$_POST['codigo']=$max+1;
 				
 				$proceso=obtenerProcesoLibre($_POST['nproceso']);
-				$sql="SELECT cc.fecha_inicio,cc.fecha_terminacion,t.nombre1,t.nombre2,t.apellido1,t.apellido2,cp.objeto,cc.rp,rp.valor,cc.valor_anticipo,cc.valor_contrato,cc.fechaliquidacion,cc.num_pagos,cc.modalidad,cc.submodalidad,cc.valor_cuota FROM contracontrato as cc,contraprocesos as cp,terceros as t,pptorp as rp WHERE cc.id_contrato=cp.idproceso AND cp.estado='S' AND cp.idproceso=$proceso AND t.cedulanit=cc.supervisor AND rp.consvigencia=cc.rp AND cp.vigencia=rp.vigencia";
+				$sql="SELECT cc.fecha_inicio,cc.fecha_terminacion,t.nombre1,t.nombre2,t.apellido1,t.apellido2,cp.objeto,cc.rp,rp.valor,cc.valor_anticipo,cc.valor_contrato,cc.fechaliquidacion,cc.num_pagos,cc.modalidad,cc.submodalidad,cc.valor_cuota FROM contracontrato as cc,contraprocesos as cp,terceros as t,pptorp as rp WHERE cc.id_contrato=cp.idproceso AND cp.estado='S' AND cp.idproceso='$proceso' AND t.cedulanit=cc.supervisor AND rp.consvigencia=cc.rp AND cp.vigencia=rp.vigencia";
 				$result=mysqli_query($linkbd,$sql);
 				$cons=mysqli_fetch_row($result);
 				$_POST['fechai']=$cons[0];

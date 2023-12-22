@@ -34,9 +34,9 @@
 		</script>
 		<?php 
 			
-			$lista_bd = mysql_list_dbs($linkbd);
+			$lista_bd = mysqli_list_dbs($linkbd);
 			$xx=0;
-			while ($fbases = mysql_fetch_object($lista_bd)) 
+			while ($fbases = mysqli_fetch_object($lista_bd)) 
 			{
 				$bases[$xx]=$fbases->Database;
 				$xx++;

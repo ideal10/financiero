@@ -149,12 +149,12 @@
 					if($_POST['cambioestado'] == "1")
 					{
 						$sqlr="UPDATE humnivelsalarial SET estado='S' WHERE id_nivel='".$_POST['idestado']."'";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+						mysqli_query($linkbd,$sqlr);
 					}
 					else
 					{
 						$sqlr="UPDATE humnivelsalarial SET estado='N' WHERE id_nivel='".$_POST['idestado']."'";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+						mysqli_query($linkbd,$sqlr);
 					}
 				}
 				if($_POST['nocambioestado'] != "")

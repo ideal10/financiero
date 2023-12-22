@@ -177,10 +177,10 @@
 				if($_POST['cambioestado']!=""){
 					if($_POST['cambioestado']=="1"){
 						$sqlr="UPDATE tesogastosbancarios SET estado='S' WHERE codigo='".$_POST['idestado']."'";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+						mysqli_query($linkbd,$sqlr); 
 					}else{
 						$sqlr="UPDATE tesogastosbancarios SET estado='N' WHERE codigo='".$_POST['idestado']."'";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+						mysqli_query($linkbd,$sqlr); 
 					}
 				}
 				if($_POST['nocambioestado']!=""){

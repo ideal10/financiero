@@ -205,7 +205,7 @@
 							}
 							$sqlsub="SELECT SUM(totaldev) FROM humnomina_det WHERE id_nom = '$_POST[nnomina]' AND idfuncionario = '$rowt[19]' AND tipopago <> '01' AND tipopago <> '04' AND tipopago <> '05'" ;
 							$ressub = mysqli_query($linkbd,$sqlsub);
-							$rowsub =mysqli_fetch_row($ressub2);
+							$rowsub =mysqli_fetch_row($ressub);
 							if(@ $rowsub[0]!='')
 							{
 								$pagosotros=$rowsub[0];

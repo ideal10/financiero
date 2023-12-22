@@ -1,20 +1,20 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
-	$_POST[oculto2]=$_GET[oculto2];
+	$_POST['oculto2']=$_GET['oculto2'];
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: Spid - Administracion</title>
+        <title>:: IDEAL 10 - Administracion</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
@@ -44,11 +44,11 @@
          	</tr>	
 		</table>
  		<form name="form2" method="post" action="">  
-			<input type="hidden" name="nn[]" id="nn[]" value="<?php echo $_POST[nn] ?>" >
- 			
+'			<input type="hidden" name="nn[]" id="nn[]" value="<?php echo $_POST['nn'] ?>" >
+' 			
 				
                 <?php
-					$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
+					$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 					
 						echo "<table class='inicio' align='center'>
 							<tr class='titulos' style='text-align:center;'>
@@ -68,12 +68,12 @@
 				<table class='inicio' align='center'>
 					<?php
 						$sqlr="select consvigencia,saldo from pptorp where vigencia='$vigusu'";
-						$r=mysql_query($sqlr,$linkbd);
-						while($row =mysql_fetch_row($r))
+						$r=mysqli_query($linkbd,$sqlr);
+						while($row =mysqli_fetch_row($r))
 						{
 							$sqlr1="select sum(valdebito),sum(valcredito), numerotipo,tipo_comp from pptocomprobante_det where vigencia='$vigusu' and numerotipo='$row[0]' and tipo_comp='7'";
-							$r1=mysql_query($sqlr1,$linkbd);
-							$row1 =mysql_fetch_row($r1);
+							$r1=mysqli_query($linkbd,$sqlr1);
+							$row1 =mysqli_fetch_row($r1);
 							
 							if($row[1]!=($row1[0]-$row1[1])){
 								$stilo="background-color:#FF9";

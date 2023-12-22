@@ -291,7 +291,7 @@
                         <img src='$p2luzcem1' title='$titleFlag' width='16' height='16'>
 					</td>
 				</tr>";
-                fputs($Descriptor1,$row[2].";'".$row[3]."';".$rowDoc[0].";".$rowDoc[1].";".$rowDoc[2].";".round($row[4]).";".round($row[5],0).";".round($row[6],0).";".round($row[7],0).";".round($row[8],0).";".round($row[9],0).";".round($row[10],0).";".round($row[12],0).";".round($row[17],0).";".$titleFlag."\r\n");
+                fputs($Descriptor1,$row[2].";'".$row[3]."';".$rowDoc[0].";".$rowDoc[1].";".$rowDoc[2].";".round((int)$row[4]).";".round((int)$row[5],0).";".round((int)$row[6],0).";".round((int)$row[7],0).";".round((int)$row[8],0).";".round((int)$row[9],0).";".round((int)$row[10],0).";".round((int)$row[12],0).";".round((int)$row[17],0).";".$titleFlag."\r\n");
 
                 $con+=1;
                 $con+=1;

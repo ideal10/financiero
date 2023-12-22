@@ -1,10 +1,9 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 	$scroll=$_GET['scrtop'];
@@ -99,8 +98,8 @@
     	<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
    		<span id="todastablas2"></span>
         <?php
-		$numpag=$_GET[numpag];
-		$limreg=$_GET[limreg];
+		$numpag=$_GET['numpag'];
+		$limreg=$_GET['limreg'];
 		$scrtop=26*$totreg;
 		?>
     	<table >
@@ -118,50 +117,50 @@
         </div>	
         <form name="form2" method="post" action="">
         	<?php
-			if ($_GET[idprioridad]!=""){echo "<script>document.getElementById('codrec').value=$_GET[idprioridad];</script>";}
+			if ($_GET['idprioridad']!=""){echo "<script>document.getElementById('codrec').value=$_GET[idprioridad];</script>";}
 			$sqlr="SELECT * FROM dominios WHERE nombre_dominio = 'PRIORIDAD_EVENTOS_AG' ORDER BY valor_inicial DESC";
-			$res=mysql_query($sqlr,$linkbd);
-			$r=mysql_fetch_row($res);
-			$_POST[maximo]=$r[0];
+			$res=mysqli_query($linkbd,$sqlr);
+			$r=mysqli_fetch_row($res);
+			$_POST['maximo']=$r[0];
 
-			if($_POST[oculto]=="")
+			if($_POST['oculto']=="")
 				{
-					if ($_POST[codrec]!="" || $_GET[idprioridad]!="")
+					if ($_POST['codrec']!="" || $_GET['idprioridad']!="")
 					{
-						if($_POST[codrec]!=""){$sqlr="SELECT * FROM dominios WHERE nombre_dominio = 'PRIORIDAD_EVENTOS_AG' AND valor_inicial=$_POST[codrec] ";}
-						else{$sqlr="SELECT * FROM dominios WHERE nombre_dominio = 'PRIORIDAD_EVENTOS_AG' AND valor_inicial=$_GET[idprioridad] ";}
+						if($_POST['codrec']!=""){$sqlr="SELECT * FROM dominios WHERE nombre_dominio = 'PRIORIDAD_EVENTOS_AG' AND valor_inicial='$_POST[codrec]' ";}
+						else{$sqlr="SELECT * FROM dominios WHERE nombre_dominio = 'PRIORIDAD_EVENTOS_AG' AND valor_inicial='$_GET[idprioridad]' ";}
 					}
 					else{$sqlr="SELECT * FROM dominios WHERE nombre_dominio = 'PRIORIDAD_EVENTOS_AG' ORDER BY valor_inicial DESC";}
-					$res=mysql_query($sqlr,$linkbd);
-					$rowEmp = mysql_fetch_assoc($res);
-					$_POST[graidm]=$rowEmp[valor_inicial];
-					$_POST[granombrem]=$rowEmp[descripcion_valor];
-					$_POST[gracolorm]=$rowEmp[valor_final];
-					$_POST[gradescrm]=$rowEmp[descripcion_dominio];
-					$_POST[gracolorhxm]=$rowEmp[valor_final];
-					$_POST[gratiem]=$rowEmp[tipo];
+					$res=mysqli_query($linkbd,$sqlr);
+					$rowEmp = mysqli_fetch_assoc($res);
+					$_POST['graidm']=$rowEmp['valor_inicial'];
+					$_POST['granombrem']=$rowEmp['descripcion_valor'];
+					$_POST['gracolorm']=$rowEmp['valor_final'];
+					$_POST['gradescrm']=$rowEmp['descripcion_dominio'];
+					$_POST['gracolorhxm']=$rowEmp['valor_final'];
+					$_POST['gratiem']=$rowEmp['tipo'];
 				}
 
-			if($_POST[oculto]!="2"){
-				$sqlr="SELECT * FROM dominios WHERE nombre_dominio = 'PRIORIDAD_EVENTOS_AG' AND valor_inicial=$_POST[graidm] ";
-				$res=mysql_query($sqlr,$linkbd);
-					$rowEmp = mysql_fetch_assoc($res);
-					$_POST[graidm]=$rowEmp[valor_inicial];
-					$_POST[granombrem]=$rowEmp[descripcion_valor];
-					$_POST[gracolorm]=$rowEmp[valor_final];
-					$_POST[gradescrm]=$rowEmp[descripcion_dominio];
-					$_POST[gracolorhxm]=$rowEmp[valor_final];
-					$_POST[gratiem]=$rowEmp[tipo];
+			if($_POST['oculto']!="2"){
+				$sqlr="SELECT * FROM dominios WHERE nombre_dominio = 'PRIORIDAD_EVENTOS_AG' AND valor_inicial='$_POST[graidm]' ";
+				$res=mysqli_query($linkbd,$sqlr);
+					$rowEmp = mysqli_fetch_assoc($res);
+					$_POST['graidm']=$rowEmp['valor_inicial'];
+					$_POST['granombrem']=$rowEmp['descripcion_valor'];
+					$_POST['gracolorm']=$rowEmp['valor_final'];
+					$_POST['gradescrm']=$rowEmp['descripcion_dominio'];
+					$_POST['gracolorhxm']=$rowEmp['valor_final'];
+					$_POST['gratiem']=$rowEmp['tipo'];
 			}
 			//NEXT
 			$sqln="SELECT * FROM dominios WHERE nombre_dominio = 'PRIORIDAD_EVENTOS_AG' AND valor_inicial > '$_POST[graidm]' ORDER BY valor_inicial ASC LIMIT 1";
-			$resn=mysql_query($sqln,$linkbd);
-			$row=mysql_fetch_row($resn);
+			$resn=mysqli_query($linkbd,$sqln);
+			$row=mysqli_fetch_row($resn);
 			$next=$row[0];
 			//PREV
 			$sqlp="SELECT * FROM dominios WHERE nombre_dominio = 'PRIORIDAD_EVENTOS_AG' AND valor_inicial < '$_POST[graidm]' ORDER BY valor_inicial DESC LIMIT 1";
-			$resp=mysql_query($sqlp,$linkbd);
-			$row=mysql_fetch_row($resp);
+			$resp=mysqli_query($linkbd,$sqlp);
+			$row=mysqli_fetch_row($resp);
 			$prev=$row[0];
 			?>
        		<table class="inicio" >
@@ -173,32 +172,32 @@
                 	<td class="saludo1" style="width:7%">:&middot; Nombre:</td>
                 	<td style="width:30%">
 	        	    	<a onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $totreg; ?>, <?php echo $prev; ?>)" style='cursor:pointer;'><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
-						<input type="text" name="granombrem" id="granombrem" style="width:60%" value="<?php echo $_POST[granombrem];?>"/>
+						<input type="text" name="granombrem" id="granombrem" style="width:60%" value="<?php echo $_POST['granombrem'];?>"/>
 	    	            <a onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $totreg; ?>, <?php echo $next; ?>)" style='cursor:pointer;'><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
-						<input type="hidden" value="<?php echo $_POST[maximo]?>" name="maximo">
-						<input type="hidden" value="<?php echo $_POST[codrec]?>" name="codrec" id="codrec">
+						<input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo">
+						<input type="hidden" value="<?php echo $_POST['codrec']?>" name="codrec" id="codrec">
 					</td>
                 	<td class="saludo1" style="width:6%">:&middot; color:</td>
-                	<td style="width:4%"><input type="color" name="gracolorm" id="gracolorm" style="width:100%" onChange="document.getElementById('gracolorhxm').value=document.getElementById('gracolorm').value" value="<?php echo $_POST[gracolorm];?>"/></td>
+                	<td style="width:4%"><input type="color" name="gracolorm" id="gracolorm" style="width:100%" onChange="document.getElementById('gracolorhxm').value=document.getElementById('gracolorm').value" value="<?php echo $_POST['gracolorm'];?>"/></td>
                 	<td class="saludo1" style="width:9%">:&middot; Descripci&oacute;n:</td>
-               	 	<td><input type="text" name="gradescrm" id="gradescrm" style="width:90%" value="<?php echo $_POST[gradescrm];?>"></td>
+               	 	<td><input type="text" name="gradescrm" id="gradescrm" style="width:90%" value="<?php echo $_POST['gradescrm'];?>"></td>
                     <td class="saludo1" style="width:5%">:&middot; Estado:</td>
                 	<td style="width:4%">
                     	<select name="gratiem" id="gratiem">
-                        	<option value="N" <?php if($_POST[gratiem]=="N"){echo "selected";}?>>Inactivo</option>
-                            <option value="S" <?php if($_POST[gratiem]=="S"){echo "selected";}?>>Activo</option>
+                        	<option value="N" <?php if($_POST['gratiem']=="N"){echo "selected";}?>>Inactivo</option>
+                            <option value="S" <?php if($_POST['gratiem']=="S"){echo "selected";}?>>Activo</option>
                         </select>
                     </td>
             	</tr>
         	</table>
             <input type="hidden" name="oculto" id="oculto" value="1">
-            <input type="hidden" name="gracolorhxm" id="gracolorhxm" value="<?php echo $_POST[gracolorhxm];?>">
-			<input type="hidden" name="graidm" id="graidm" value="<?php echo $_POST[graidm];?>">
+            <input type="hidden" name="gracolorhxm" id="gracolorhxm" value="<?php echo $_POST['gracolorhxm'];?>">
+			<input type="hidden" name="graidm" id="graidm" value="<?php echo $_POST['graidm'];?>">
     		<?php
-				if ($_POST[oculto]== 2)
+				if ($_POST['oculto']== 2)
 				{
 					$sqlr = "UPDATE dominios SET valor_final = '$_POST[gracolorhxm]', descripcion_valor = '$_POST[granombrem]', nombre_dominio = 'PRIORIDAD_EVENTOS_AG', tipo = '$_POST[gratiem]', descripcion_dominio = '$_POST[gradescrm]' WHERE valor_inicial =  '$_POST[graidm]' AND  nombre_dominio =  'PRIORIDAD_EVENTOS_AG'";
-					if (!mysql_query($sqlr,$linkbd)){echo"<script>despliegamodalm('visible','2',''Error no se modifico la Prioridad');</script>";}
+					if (!mysqli_query($linkbd,$sqlr)){echo"<script>despliegamodalm('visible','2',''Error no se modifico la Prioridad');</script>";}
 					else {echo"<script>despliegamodalm('visible','3','Se ha modificado la Prioridad con Exito');</script>";}
 				}
 			?>

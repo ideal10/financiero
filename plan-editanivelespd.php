@@ -1,10 +1,10 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 	$scroll=$_GET['scrtop'];
@@ -18,7 +18,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Planeacion Estrategica</title>
+		<title>:: IDEAL 10 - Planeacion Estrategica</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -92,8 +92,8 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <?php
-		$numpag=$_GET[numpag];
-		$limreg=$_GET[limreg];
+		$numpag=$_GET['numpag'];
+		$limreg=$_GET['limreg'];
 		$scrtop=26*$totreg;
 		?>
         <table>
@@ -116,14 +116,14 @@
         </div>
  		<form name="form2" method="post"> 
  		<?php
-			if ($_GET[idnivel]!=""){echo "<script>document.getElementById('codrec').value=$_GET[idnivel];</script>";}
+			if ($_GET['idnivel']!=""){echo "<script>document.getElementById('codrec').value=$'_GET[idnivel]';</script>";}
 			$sqlr="Select * from plannivelespd ORDER BY codigo DESC";
-			$res=mysql_query($sqlr,$linkbd);
-			$r=mysql_fetch_row($res);
-			$_POST[maximo]=$r[0];
-			if($_POST[oculto]==""){
-				if ($_POST[codrec]!="" || $_GET[idnivel]!=""){
-					if($_POST[codrec]!=""){
+			$res=mysqli_query($linkbd,$sqlr);
+			$r=mysqli_fetch_row($res);
+			$_POST['maximo']=$r[0];
+			if($_POST['oculto']==""){
+				if ($_POST['codrec']!="" || $_GET['idnivel']!=""){
+					if($_POST['codrec']!=""){
 						$sqlr="Select * from plannivelespd where codigo='$_POST[codrec]'";
 					}
 					else{
@@ -133,32 +133,32 @@
 				else{
 					$sqlr="Select * from plannivelespd ORDER BY codigo DESC";
 				}
-				$res=mysql_query($sqlr,$linkbd);
-				$row=mysql_fetch_row($res);
-			   	$_POST[codigo]=$row[0];
+				$res=mysqli_query($linkbd,$sqlr);
+				$row=mysqli_fetch_row($res);
+			   	$_POST['codigo']=$row[0];
 			}
- 			if($_POST[oculto]!="2")
+ 			if($_POST['oculto']!="2")
 			{
-				$sqlr="Select * from plannivelespd where codigo=$_POST[codigo] ";
-				$resp = mysql_query($sqlr,$linkbd);
-				while ($row =mysql_fetch_row($resp))
+				$sqlr="Select * from plannivelespd where codigo='$_POST[codigo]' ";
+				$resp = mysqli_query($linkbd,$sqlr);
+				while ($row =mysqli_fetch_row($resp))
 				{
-					$_POST[codigo]=$row[0];
-					$_POST[nivel]=$row[1];					
-					$_POST[nombre]=$row[2];		
-					$_POST[vigenciai]=$row[5];				
-					$_POST[vigenciaf]=$row[6];				
+					$_POST['codigo']=$row[0];
+					$_POST['nivel']=$row[1];					
+					$_POST['nombre']=$row[2];		
+					$_POST['vigenciai']=$row[5];				
+					$_POST['vigenciaf']=$row[6];				
 				}
 			}
 			//NEXT
 			$sqln="Select * from plannivelespd where codigo > '$_POST[codigo]' ORDER BY codigo ASC LIMIT 1";
-			$resn=mysql_query($sqln,$linkbd);
-			$row=mysql_fetch_row($resn);
+			$resn=mysqli_query($linkbd,$sqln);
+			$row=mysqli_fetch_row($resn);
 			$next=$row[0];
 			//PREV
 			$sqlp="Select * from plannivelespd where codigo < '$_POST[codigo]' ORDER BY codigo DESC LIMIT 1";
-			$resp=mysql_query($sqlp,$linkbd);
-			$row=mysql_fetch_row($resp);
+			$resp=mysqli_query($linkbd,$sqlp);
+			$row=mysqli_fetch_row($resp);
 			$prev=$row[0];
  		?>
 			<table class="inicio" >
@@ -169,32 +169,32 @@
 					<td class="saludo1" style='width:5%'>Codigo:</td>
                     <td style='width:10%'>
 	        	    	<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $totreg; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
-                    	<input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>" style='width:30%'>
+                    	<input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo']?>" style='width:30%'>
 	    	            <a onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $totreg; ?>, <?php echo $next; ?>)"  style='cursor:pointer;'><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
-						<input type="hidden" value="<?php echo $_POST[maximo]?>" name="maximo">
-						<input type="hidden" value="<?php echo $_POST[codrec]?>" name="codrec" id="codrec">
+						<input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo">
+						<input type="hidden" value="<?php echo $_POST['codrec']?>" name="codrec" id="codrec">
                    	</td>
                     <td class="saludo1" style='width:5%'>Nivel:</td>
                     <td style='width:5%'>
-						<input type="text" name="nivel" id="nivel" value="<?php echo $_POST[nivel]?>" style='width:80%; text-align:center;' readonly="readonly">
+						<input type="text" name="nivel" id="nivel" value="<?php echo $_POST['nivel']?>" style='width:80%; text-align:center;' readonly="readonly">
 					</td>
                     <td class="saludo1" style='width:5%'>Nombre</td>
                     <td style='width:48%'>
-						<input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre]?>" style='width:90%'>
+						<input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre']?>" style='width:90%'>
 					</td>
    					<td class="saludo1" style='width:5%'>Estado</td>
                     <td style='width:10%'> 
-						<input type="text" name="vigenciai" id="vigenciai" value="<?php echo $_POST[vigenciai]?>" style='width:40%' readonly> - 
-						<input type="text" name="vigenciaf" id="vigenciaf" value="<?php echo $_POST[vigenciaf]?>" style='width:40%' readonly> 
+						<input type="text" name="vigenciai" id="vigenciai" value="<?php echo $_POST['vigenciai']?>" style='width:40%' readonly> - 
+						<input type="text" name="vigenciaf" id="vigenciaf" value="<?php echo $_POST['vigenciaf']?>" style='width:40%' readonly> 
                     </td>
    				</tr>
 			</table>
             <input type="hidden" name="oculto" id="oculto" value="1">
 			<?php  
- 				if($_POST[oculto]=="2") //********guardar
+ 				if($_POST['oculto']=="2") //********guardar
 				{
-					$sqlr="update plannivelespd set nombre='$_POST[nombre]',estado ='$_POST[estado]' where codigo=$_POST[codigo]  ";	
-					if (!mysql_query($sqlr,$linkbd)){echo"<script>despliegamodalm('visible','2','ERROR EN LA ACTUALIZACION DEL NIVEL PD');</script>";}
+					$sqlr="update plannivelespd set nombre='$_POST[nombre]',estado ='$_POST[estado]' where codigo='$_POST[codigo]'  ";	
+					if (!mysqli_query($linkbd,$sqlr)){echo"<script>despliegamodalm('visible','2','ERROR EN LA ACTUALIZACION DEL NIVEL PD');</script>";}
 		 			else {echo"<script>despliegamodalm('visible','1','Se ha Modificado el NIVEL PD con Exito');</script>";}
 				}
 			?>

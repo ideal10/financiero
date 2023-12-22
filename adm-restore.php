@@ -100,12 +100,12 @@
 				if($_POST['cambioestado']=="1")
 				{
 					$sqlr="UPDATE dominios SET valor_inicial='N', descripcion_valor='".$_SESSION['cedulausu']."' WHERE  nombre_dominio='ESTADO_BACKUP'";
-					mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+					mysqli_query($linkbd,$sqlr); 
 				}
 				else 
 				{
 					$sqlr="UPDATE dominios SET valor_inicial='S', descripcion_valor='".$_SESSION['cedulausu']."' WHERE  nombre_dominio='ESTADO_BACKUP'";
-					mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+					mysqli_query($linkbd,$sqlr); 
 				}
 				$_POST['cambioestado']="";
 			}

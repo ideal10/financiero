@@ -504,7 +504,7 @@
 						$tasaintdiaria=($_POST['tasamora']/100);
 						$cuentavigencias=0;
 						$tdescuentos=0;
-						$sqlr="SELECT * from tesoprediosavaluos, tesopredios WHERE tesoprediosavaluos.codigocatastral=$_POST[catastral] AND tesoprediosavaluos.estado='S' AND tesoprediosavaluos.pago='N' AND tesoprediosavaluos.codigocatastral=tesopredios.cedulacatastral ORDER BY tesoprediosavaluos.vigencia ASC";		
+						$sqlr="SELECT * from tesoprediosavaluos, tesopredios WHERE tesoprediosavaluos.codigocatastral='$_POST[catastral]' AND tesoprediosavaluos.estado='S' AND tesoprediosavaluos.pago='N' AND tesoprediosavaluos.codigocatastral=tesopredios.cedulacatastral ORDER BY tesoprediosavaluos.vigencia ASC";		
 						$res = mysqli_query($linkbd,$sqlr);
 						$cuentavigencias = mysqli_num_rows($res);
 						$cv=0;

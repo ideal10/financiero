@@ -1,10 +1,10 @@
-<?php //V 1000 12/12/16 ?> 
+
 <?php
 	require "comun.inc";
   	require "funciones.inc";
  	session_start(); 
- 	$linkbd=conectar_bd();  
- 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+ 	$linkbd=conectar_v7();  
+ 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
   	header("Cache-control: private"); // Arregla IE 6
   	date_default_timezone_set("America/Bogota");
 ?>
@@ -75,16 +75,16 @@
         <div class="subpantallac5">
 			<?php
 				$oculto=$_POST['oculto'];
-				if($_POST[oculto])
+				if($_POST['oculto'])
 				{
 					$crit1=" ";
 					$crit2=" ";
-					if ($_POST[numero]!=""){$crit1=" and humretenempleados.empleado like '%$_POST[numero]%' ";}
-					if ($_POST[nombre]!=""){$crit2=" and humretenempleados.nombre like '%$_POST[nombre]%'  ";}
+					if ($_POST['numero']!=""){$crit1=" and humretenempleados.empleado like '%$_POST[numero]%' ";}
+					if ($_POST['nombre']!=""){$crit2=" and humretenempleados.nombre like '%$_POST[nombre]%'  ";}
 					//$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
 					$sqlr="select *from humretenempleados where humretenempleados.estado<>'' $crit1 $crit2 order by humretenempleados.id";
-					$resp = mysql_query($sqlr,$linkbd);
-					$ntr = mysql_num_rows($resp);
+					$resp = mysqli_query($linkbd,$sqlr);
+					$ntr = mysqli_num_rows($resp);
 					$con=1;
 					echo "
 					<table class='inicio' align='center' >
@@ -108,7 +108,7 @@
 					//echo "nr:".$nr;<td class='titulos2'>Fecha</td>
 					$iter='saludo1a';
 					$iter2='saludo2';
- 					while ($row =mysql_fetch_row($resp)) 
+ 					while ($row =mysqli_fetch_row($resp)) 
  					{
 	 					$nemp=buscatercero($row[4]);
 						echo "

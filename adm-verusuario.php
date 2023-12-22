@@ -388,7 +388,7 @@
 				}
 				$zebra1="zebra1";
 				$zebra1="zebra2";
-				for($i=0;$i<count($_POST['modulos']);$i++ ){
+				for($i=0;$_POST['modulos'] != null && $i<count($_POST['modulos']);$i++ ){
 				
 				echo "<tr class='$zebra1'>";
 				echo "<td style='text-align: center' >".($i+1)."</td>";
