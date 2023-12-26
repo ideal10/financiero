@@ -21,7 +21,7 @@
 	
 	for($ii=0;$ii<count ($_POST['codUsuario']);$ii++)
 	{
-		$filbor="A".$i.":F".$i;
+		$filbor="A".$i.":G".$i;
 		$objPHPExcel-> getActiveSheet ()
         -> getStyle ($filbor)
 		-> getFont ()
