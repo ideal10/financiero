@@ -1356,7 +1356,7 @@
 						if($i <= 7)
 						{
 							if($i % 3 == 0){
-								$iipredial+=round(($predial*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
+								$ipredial+=round(($predial*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
 								$totdiastri = 0;
 								$x1+=2;
 							}
@@ -1597,7 +1597,7 @@
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
 		$sqlr = "select * from admcon where  id=1 ";
-		$res = mysqli_query($linkbd,$sqlr);
+		$res = mysqli_query($linkbd, $sqlr);
 		$fec = date("d/m/Y");
 		while ($row = mysqli_fetch_row($res)){
 			$f1 = $row[1];
@@ -1618,9 +1618,11 @@
 			$fechactual=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
 			if(($fechafin-$fechactual)<0)
 			{
-				die("<br><br><br><div style='background-color:#0555aa;color:fff';><h4><img src='imagenes/gyc.png'  align='middle' >&nbsp;&nbsp;<img src='imagenes/pagar.png' widht='100' height='100' align='middle'  >&nbsp;&nbsp; &iexcl;&iexcl;&iexcl; EL SISTEMA ESTA DESACTIVADO !!!. COMUNIQUESE CON LA EMPRESA DISTRIBUIDORA DEL SOFTWARE  &nbsp;&nbsp; <img src='imagenes/alert.png' align='middle'></h4></div>");
-				$sqlr='UPDATE admcon SET estado="N", WHERE id=1 ';
+                $sqlr="UPDATE admcon SET estado='N' WHERE id=1";
 				mysqli_query($linkbd,$sqlr);
+
+				die("<br><br><br><div style='background-color:#0555aa;color:fff';><h4><img src='imagenes/gyc.png'  align='middle' >&nbsp;&nbsp;<img src='imagenes/pagar.png' widht='100' height='100' align='middle'  >&nbsp;&nbsp; &iexcl;&iexcl;&iexcl; EL SISTEMA ESTA DESACTIVADO !!!. COMUNIQUESE CON LA EMPRESA DISTRIBUIDORA DEL SOFTWARE  &nbsp;&nbsp; <img src='imagenes/alert.png' align='middle'></h4></div>");
+				
 			}
 			//$resultado=codifica($cadena,$cadena2);
 		}
@@ -1772,6 +1774,19 @@
 			}
 		}
 		$nombre = $valor2;
+		return $nombre;
+	}
+
+    function buscaNombreCuentaCCPETIngresosSel($codigo){
+		$linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+        $nombre = '';
+		$sqlr = "SELECT nombre FROM cuentasingresosccpetseleccionadas WHERE codigo='$codigo'";
+        $res = mysqli_query($linkbd, $sqlr);
+        $row = mysqli_fetch_row($res);
+        if(!empty($row[0])){
+            $nombre = $row[0];
+        }
 		return $nombre;
 	}
 	function buscaNombreFuenteCCPET($codigo){
