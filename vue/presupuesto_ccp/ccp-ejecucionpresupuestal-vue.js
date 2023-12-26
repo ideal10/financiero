@@ -2117,7 +2117,7 @@ var app = new Vue({
 
                     ramas.push(totalEgresoInv);
 
-                    var saldoInv = totalInv - totalCdpInv;
+                    var saldoInv = Number(totalInv.toFixed(2)) - Number(totalCdpInv.toFixed(2));
 
                     ramas.push(saldoInv);
 

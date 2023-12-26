@@ -498,14 +498,22 @@
 		<?php //**** busca cuenta
 			if($_POST['bc']!='')
 			{
-				$nresul=buscaNombreCuentaCCPET($_POST['cuenta'], '1');			
+				$nresul=buscaNombreCuentaCCPETIngresosSel($_POST['cuenta']);			
 				if($nresul!='')
 				{
 					$_POST['ncuenta']=$nresul;
 				}
 				else
 				{
-					$_POST['ncuenta']="";	
+                    echo "  <script>
+                                swal.fire({
+                                    icon: 'error',
+                                    title: 'Error',
+                                    text: 'No esta habilitada esta cuenta: " . $_POST['cuenta'] . "'
+                                })
+                            </script>";
+                    $_POST['cuenta']="";
+					$_POST['ncuenta']="";
 				}
 			}
 
@@ -981,23 +989,28 @@
 							//**** busca cuenta
 							if($_POST['bc']!='')
 							{
-								$nresul=buscaNombreCuentaCCPET($_POST['cuenta'],'1');
+								$nresul = buscaNombreCuentaCCPETIngresosSel($_POST['cuenta']);
 								if($nresul!='')
 								{
 									$_POST['ncuenta']=$nresul;
-						?>
-						<script>
-							document.getElementById('agregar').focus();
-							document.getElementById('agregar').select();
-						</script>
-						<?php
+                                    ?>
+                                    <script>
+                                        document.getElementById('agregar').focus();
+                                        document.getElementById('agregar').select();
+                                    </script>
+                                    <?php
 								}
 								else
 								{
+                                    echo "  <script>
+                                                swal.fire({
+                                                    icon: 'error',
+                                                    title: 'Error',
+                                                    text: 'No esta habilitada esta cuenta: " . $_POST['cuenta'] . "'
+                                                })
+                                            </script>";
+                                    $_POST['cuenta']="";
 									$_POST['ncuenta']="";
-						?>
-						
-						<?php
 								}
 							}
 							
