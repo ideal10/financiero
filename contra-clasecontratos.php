@@ -1,10 +1,10 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -13,7 +13,7 @@
 	<head>
 		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Contrataci&oacute;n</title>
+		<title>:: IDEAL 10 - Contrataci&oacute;n</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -96,17 +96,17 @@
         </div>
 		<form name="form2" method="post" enctype="multipart/form-data"> 
  		<?php
-    		$vigusu=vigencia_usuarios($_SESSION[cedulausu]); 
-   			$linkbd=conectar_bd(); 
- 			if($_POST[oculto]=="")
+    		$vigusu=vigencia_usuarios($_SESSION['cedulausu']); 
+   			$linkbd=conectar_v7(); 
+ 			if($_POST['oculto']=="")
 			{
 				$sqlr="Select max(id) from contraclasecontratos  ";
-				$resp = mysql_query($sqlr,$linkbd);
-	    		while ($row =mysql_fetch_row($resp))
+				$resp = mysqli_query($linkbd,$sqlr);
+	    		while ($row =mysqli_fetch_row($resp))
 				{
 					$mx=$row[0];
 				}
-				$_POST[codigo]=$mx+1;
+				$_POST['codigo']=$mx+1;
 			}
  
  		?>
@@ -117,13 +117,13 @@
             </tr>
             <tr>
                 <td class="saludo1" style='width:10%'>C&oacute;digo:</td>
-                <td colspan="2" style='width:30%'><input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>" style='width:15%' readonly></td>
+                <td colspan="2" style='width:30%'><input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo']?>" style='width:15%' readonly></td>
                 <td class="saludo1" style='width:10%'>Nombre:</td>
-                <td><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre]?>" style='width:70%'></td>
+                <td><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre']?>" style='width:70%'></td>
             </tr>
    			<tr>
                 <td class="saludo1">Plantilla:</td>
-                <td><input type="text" name="nomarch" id="nomarch"  style="width:100%" value="<?php echo $_POST[nomarch]?>" readonly></td>
+                <td><input type="text" name="nomarch" id="nomarch"  style="width:100%" value="<?php echo $_POST['nomarch']?>" readonly></td>
                 <td>
                     <div class='upload'> 
                     	<a href="#" title="Cargar Documento"><input type="file" name="plantillaad" onChange="document.form2.submit();"  title="(Cargar)" /><img src='imagenes/upload01.png' style="width:18px" title='(Cargar)' /></a>
@@ -132,30 +132,30 @@
    				<td class="saludo1">Estado:</td>
                 <td> 
                     <select name="estado" id="estado" onKeyUp="return tabular(event,this)" >
-                        <option value="S" <?php if($_POST[estado]=='S') echo "SELECTED"; ?>>Activo</option>
-                        <option value="N" <?php if($_POST[estado]=='N') echo "SELECTED"; ?>>Inactivo</option>
+                        <option value="S" <?php if($_POST['estado']=='S') echo "SELECTED"; ?>>Activo</option>
+                        <option value="N" <?php if($_POST['estado']=='N') echo "SELECTED"; ?>>Inactivo</option>
                     </select>
                 </td>
    			</tr>
 		</table>
 		<input type="hidden" name="oculto" value="1">
 		<?php  
-			if($_POST[oculto]=="2")//********guardar
+			if($_POST['oculto']=="2")//********guardar
 			{	
-				if($_POST[nomarch]!="")
+				if($_POST['nomarch']!="")
 				{
 					$sqlr="UPDATE dominios SET descripcion_dominio='$_POST[nomarch]' WHERE valor_inicial=$_POST[submodalidad] AND valor_final=$_POST[modalidad] AND nombre_dominio='MODALIDAD_SELECCION' AND valor_final IS NOT NULL ";
 					copy("informacion/plantillas_contratacion/temp/$_POST[nomarch]",("informacion/plantillas_contratacion/$_POST[nomarch]"));
 				}
 				$sqlr="INSERT INTO contraclasecontratos (id,nombre,estado,Fijo,adjunto,version) VALUES ('$_POST[codigo]','$_POST[nombre]', '$_POST[estado]','S','$_POST[nomarch]','') ";	
-				if (!mysql_query($sqlr,$linkbd)){echo"<script>despliegamodalm('visible','2','ERROR EN LA CREACION DEL ANEXO');</script>";}
+				if (!mysqli_query($linkbd,$sqlr)){echo"<script>despliegamodalm('visible','2','ERROR EN LA CREACION DEL ANEXO');</script>";}
 				else{echo"<script>despliegamodalm('visible','1','Se ha almacenado la Clase de Contrato con Exito');</script>";}
 			}
 			if (is_uploaded_file($_FILES['plantillaad']['tmp_name'])) //archivos
 			{
 				$sqlr="SELECT adjunto FROM contraclasecontratos";
-				$res=mysql_query($sqlr,$linkbd);
-				while ($row =mysql_fetch_row($res))
+				$res=mysqli_query($linkbd,$sqlr);
+				while ($row =mysqli_fetch_row($res))
 				{$archad[]=$row[0];}
 				if (in_array($_FILES['plantillaad']['name'], $archad))
 				{echo"<script>despliegamodalm('visible','2','Ya existe una Plantilla con este nombre');</script>";}

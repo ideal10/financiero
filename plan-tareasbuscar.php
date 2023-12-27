@@ -1,17 +1,17 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-require"comun.inc";
-require"funciones.inc";
+require "comun.inc";
+require "funciones.inc";
 session_start();
-$linkbd=conectar_bd();	
-cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+$linkbd=conectar_v7();	
+cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml">
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>::SPID-Planeaci&oacute;n Estrat&eacute;gica</title>
+        <title>::IDEAL 10 - Planeaci&oacute;n Estrat&eacute;gica</title>
         <link rel="shortcut icon" href="favicon.ico"/>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
@@ -41,16 +41,16 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
                 	<td style="width:9%" class="saludo1">Clase Proceso:</td>
                 	<td style="width:11%">
                     	<select name="proceso" id="proceso" onKeyUp="return tabular(event,this)" style="width:95%;" onChange="document.form2.submit();">
-                        	<option value="" <?php if($_POST[proceso]=='') {echo "SELECTED";$_POST[ocublo]="visibility:hidden;";}?>>....</option>
-          					<option value="A" <?php if($_POST[proceso]=='A') {echo "SELECTED";}?>>Pendientes</option>
-          					<option value="C" <?php if($_POST[proceso]=='C') {echo "SELECTED";}?>>Contestados</option>
-                            <option value="V" <?php if($_POST[proceso]=='V') {echo "SELECTED";}?>>Vencidos</option>
-                            <option value="L" <?php if($_POST[proceso]=='L') {echo "SELECTED";}?>>Solo Lectura</option>
+                        	<option value="" <?php if($_POST['proceso']=='') {echo "SELECTED";$_POST['ocublo']="visibility:hidden;";}?>>....</option>
+          					<option value="A" <?php if($_POST['proceso']=='A') {echo "SELECTED";}?>>Pendientes</option>
+          					<option value="C" <?php if($_POST['proceso']=='C') {echo "SELECTED";}?>>Contestados</option>
+                            <option value="V" <?php if($_POST['proceso']=='V') {echo "SELECTED";}?>>Vencidos</option>
+                            <option value="L" <?php if($_POST['proceso']=='L') {echo "SELECTED";}?>>Solo Lectura</option>
         				</select>
                     </td>
                     <td width="13%" class="saludo1" >:&middot; evento:</td>
-                    <td  colspan="3"><input name="numero" type="text" size="30%" value="<?php echo $_POST[numero]?>"></td>
-                    <input name="oculto" type="hidden" id="oculto" value="<?php echo $_POST[oculto]?>" >
+                    <td  colspan="3"><input name="numero" type="text" size="30%" value="<?php echo $_POST['numero']?>"></td>
+                    <input name="oculto" type="hidden" id="oculto" value="<?php echo $_POST['oculto']?>" >
                 </tr>
             </table>
            	<div class="subpantallac5" style="height:65%; width:99.5%; overflow-x:hidden">
@@ -72,14 +72,14 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
                      <?php 
 					 	$cond1="";
 						$cond2="";
-						if($_POST[proceso]!=""){$cond1=" AND estado='".$_POST[proceso]."' ";}
-						if($_POST[numero]!="")
-						{$cond2="AND (codigobarras like'%".$_POST[numero]."%' OR idtercero like '%".strtoupper($_POST[numero])."%') ";}
+						if($_POST['proceso']!=""){$cond1=" AND estado='".$_POST['proceso']."' ";}
+						if($_POST['numero']!="")
+						{$cond2="AND (codigobarras like'%".$_POST['numero']."%' OR idtercero like '%".strtoupper($_POST['numero'])."%') ";}
 						$sqlr="SELECT * FROM planacradicacion WHERE usuarior='$_SESSION[cedulausu]' AND numeror LIKE '%I%' ".$cond1.$cond2." ORDER BY numeror ASC";
-						$res=mysql_query($sqlr,$linkbd);
+						$res=mysqli_query($linkbd,$sqlr);
 						$iter='saludo1';
 						$iter2='saludo2';
-						while ($row = mysql_fetch_row($res))
+						while ($row = mysqli_fetch_row($res))
 						{
 							$fechar=date("d-m-Y",strtotime($row[2]));
 							$fechav=date("d-m-Y",strtotime($row[6]));
@@ -93,8 +93,8 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 							$imgver="<a href='plan-tareasmirar.php?id=$row[0]'><img src='imagenes/buscarep.png' style='width:18px' title='Mirar'></a>";
 							$imgedi="<a href='plan-tareasmodificar.php?id=$row[0]'><img src='imagenes/b_edit.png' style='width:18px' title='Editar'></a>";
 							$sqlres="SELECT usuariocon,estado FROM planacresponsables WHERE codradicacion='$row[0]' ";
-							$resr=mysql_query($sqlres,$linkbd);
-							while ($rowres = mysql_fetch_row($resr))
+							$resr=mysqli_query($linkbd,$sqlres);
+							while ($rowres = mysqli_fetch_row($resr))
 							{
 								switch($rowres[1])
 								{

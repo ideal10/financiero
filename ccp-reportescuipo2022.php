@@ -1620,7 +1620,7 @@
 										{
 											$sqlrShow = "SHOW TABLES LIKE 'servreciboscaja_det'";
 											$resShow = mysqli_query($linkmulti, $sqlrShow);
-											if(mysqli_fetch_row($resShow))
+											if (mysqli_fetch_row($resShow))
 											{
 												$cx = 0;
 												$sqlrsp="

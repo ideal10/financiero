@@ -556,8 +556,9 @@
 								<?php
 									$iter="saludo1a";
 									$iter2="saludo2";
-									$tam=count(@$_POST['docres']);
-									for($x=0;$x<$tam;$x++)
+
+									
+									for($x=0;@$_POST['docres'] != null && $x<count(@$_POST['docres']);$x++)
 									{
 										if(@$_POST['lecesc'][$x] == "LN"){$imglecesc="src='imagenes/lectura.jpg' title='Solo Lectura'";}
 										else {$imglecesc="src='imagenes/escritura.png' title='Responder'"; }
@@ -616,8 +617,7 @@
 								<?php
 									$iter="saludo1a";
 									$iter2="saludo2";
-									$tam=count(@$_POST['nomarchivo']);
-									for($x=0;$x<$tam;$x++)
+									for($x=0;@$_POST['nomarchivo'] != null && $x<count(@$_POST['nomarchivo']);$x++)
 									{
 										echo "
 											<tr class='$iter'>

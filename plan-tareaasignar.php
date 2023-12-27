@@ -421,13 +421,13 @@
 								</td>
 							</tr>
 							<tr>
-								<td class="tamano01" style="width:3cm">:&middot;Medio Recepción:</td>
+								<td class="tamano01" style="width:3cm">:&middot;Medio Recepciï¿½n:</td>
 								<td colspan="3">
 									<select name="mdrece" id="mdrece" class="tamano02">
 										<option value="N" <?php if(@$_POST['mdrece']=="N"){echo "SELECTED ";}?>>N - Ninguno</option>
 										<option value="O" <?php if(@$_POST['mdrece']=="O"){echo "SELECTED ";}?>>O - Oficio</option>
 										<option value="F" <?php if(@$_POST['mdrece']=="F"){echo "SELECTED ";}?>>F - Formato PQRSDF</option>
-										<option value="E" <?php if(@$_POST['mdrece']=="E"){echo "SELECTED ";}?>>E - Correo Electrónico</option>
+										<option value="E" <?php if(@$_POST['mdrece']=="E"){echo "SELECTED ";}?>>E - Correo Electrï¿½nico</option>
 										<option value="P" <?php if(@$_POST['mdrece']=="P"){echo "SELECTED ";}?>>P - Pagina WEB</option>
 									</select>
 									
@@ -472,7 +472,11 @@
 								<?php
 									$iter="saludo1a";
 									$iter2="saludo2";
-									$tam=count(@ $_POST['docres']);
+									$tam = 0;
+									if (@ $_POST['docres'] != null){
+										$tam=count(@ $_POST['docres']);
+									}
+									
 									for($x=0;$x<$tam;$x++)
 									{
 										if(@ $_POST['lecesc'][$x] == "LN"){$imglecesc="src='imagenes/lectura.jpg' title='Solo Lectura'";}
@@ -532,7 +536,10 @@
 								<?php
 									$iter="saludo1a";
 									$iter2="saludo2";
-									$tam=count(@ $_POST['nomarchivo']);
+									$tam = 0;
+									if (@ $_POST['nomarchivo'] != null){
+										$tam=count(@ $_POST['nomarchivo']);
+									}
 									for($x=0;$x<$tam;$x++)
 									{
 										echo "
@@ -578,7 +585,7 @@
 					echo"<script>document.getElementById('nomarch').value='".$_FILES['plantillaad']['name']."';</script>";
 					copy($_FILES['plantillaad']['tmp_name'], $_POST['rutaad'].$_FILES['plantillaad']['name']);
 				}
-				//guarda la informacion de la Radicación*********************************
+				//guarda la informacion de la Radicaciï¿½n*********************************
 				if (@ $_POST['oculto']=="1")
 				{	
 					$vallecesc="LN";

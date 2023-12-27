@@ -262,11 +262,20 @@
 						$nivmax=$rown[0];
 						$dignivmax=$rown[1];
 
-						$sqlr="Delete from balancepre";
-						mysqli_query($linkbd, $sqlr);
 
-						$sqlr="Delete from balanceprueba";
-						mysqli_query($linkbd, $sqlr);
+						$sqlrShow = "SHOW TABLES LIKE 'balancepre'";
+						$resShow = mysqli_query($linkbd, $sqlrShow);
+						if(mysqli_fetch_row($resShow)){
+							$sqlr="Delete from balancepre";
+							mysqli_query($linkbd, $sqlr);
+
+						}
+						$sqlrShoww = "SHOW TABLES LIKE 'balanceprueba'";
+						$resShoww = mysqli_query($linkbd, $sqlrShoww);
+						if(mysqli_fetch_row($resShoww)){
+							$sqlr="Delete from balanceprueba";
+							mysqli_query($linkbd, $sqlr);
+						}
 						//continuar**** creacion balance de prueba
 						//$namearch="archivos/".$_SESSION[usuario]."balanceprueba.csv";
 						//$Descriptor1 = fopen($namearch,"w+"); 
