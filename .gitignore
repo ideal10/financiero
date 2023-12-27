@@ -5,6 +5,7 @@ comun.inc
 *.xlsx
 .*xls
 archivos/
+archivosfascp/
 barras/
 balances/
 bootstrap/
@@ -27,7 +28,7 @@ swiftmailer-5.x/
 tcpdf - copia/
 php-excel-reader/
 workspace.code-workspace
-**/vendor
+**/vendor/**/*
 zxy.php
 zxy.inc.php
 .vscode/

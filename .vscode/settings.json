@@ -1,0 +1,6 @@
+{
+    "vue.features.codeActions.enable": false,
+    "files.associations": {
+        "*.inc": "php"
+    }
+}
