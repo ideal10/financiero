@@ -868,7 +868,7 @@
 								}
 								else
 								{
-									$sqlr="select tesoordenpago_retenciones.id_retencion, sum(tesoordenpago_retenciones.valor), tesoordenpago.id_orden, tesoordenpago.valorpagar from tesoordenpago, tesoordenpago_retenciones,tesoegresos where tesoegresos.id_orden=tesoordenpago.id_orden  and tesoegresos.estado='S' and MONTH(tesoegresos.fecha)='$_POST[mes]' and YEAR(tesoegresos.fecha)='".$_POST['vigencias']."' and tesoordenpago_retenciones.id_retencion='".substr($_POST['ddescuentos'][$x],2,$tm-2)."' and tesoordenpago.id_orden=tesoordenpago_retenciones.id_orden AND tesoordenpago.estado!='N' AND tesoordenpago.tipo_mov='201' group by tesoordenpago_retenciones.id_retencion";
+									$sqlr="select tesoordenpago_retenciones.id_retencion, sum(tesoordenpago_retenciones.valor), tesoordenpago.id_orden, tesoordenpago.valorpagar from tesoordenpago, tesoordenpago_retenciones,tesoegresos where tesoegresos.id_orden=tesoordenpago.id_orden  and tesoegresos.estado='S' and MONTH(tesoegresos.fecha)='$_POST[mes]' and YEAR(tesoegresos.fecha)='".$_POST['vigencias']."' and tesoordenpago_retenciones.id_retencion='".substr($_POST['ddescuentos'][$x],2,$tm-2)."' and tesoordenpago.id_orden=tesoordenpago_retenciones.id_orden AND tesoordenpago.estado!='N' AND tesoordenpago.tipo_mov='201' group by tesoordenpago_retenciones.id_retencion, tesoordenpago.id_orden";
 									//echo $sqlr;
 									$res=mysqli_query($linkbd,$sqlr);
 									while ($row =mysqli_fetch_row($res))
@@ -984,6 +984,18 @@
 									{
 										$crit = "AND destino='".$_POST['dntipoRetencion'][$x]."' AND conceptoingreso!= '-1'";
 									}
+
+                                    $sqlrOrdenSum = "SELECT SUM(valor) FROM tesoordenpago_det WHERE id_orden='".$row[2]."' AND valor > 0";
+                                    $resOrdenSum = mysqli_query($linkbd, $sqlrOrdenSum);
+                                    $rowOrdenSum = mysqli_fetch_row($resOrdenSum);
+                                    $valorTotal = 0;
+                                    if($rowOrdenSum[0] > 0)
+                                    {
+                                        $valorTotal = $rowOrdenSum[0];
+                                    }else{
+                                        continue;
+                                    }
+
 									$sqlr="select *from tesoretenciones_det where codigo='$row[0]' $crit";
 									$rowRete = view($sqlr);
 									//var_dump(count($rowRete));
@@ -1004,7 +1016,7 @@
 											$rst=mysqli_query($linkbd,$sqlr);
 											$row1=mysqli_fetch_assoc($rst);
 
-											$retPocentaje = $rowOrden[0]/$row[3];
+											$retPocentaje = $rowOrden[0]/$valorTotal;
 
 											if($_POST['dntipoRet'][$x] == 'C')
 											{
