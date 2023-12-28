@@ -133,7 +133,6 @@
 					mysqli_query($linkbd,$sqlr);
 				}
 			?>
-			<div class="subpantallap" style="overflow:hidden;"  >
 				<?php
 					if($_POST['oculto']!='')
 					{
@@ -235,7 +234,6 @@
 					}
 					echo "<script>document.getElementById('divcarga').style.display='none';</script>";
 					?>
-				</div>
 		</form>
 	</body>
 </html>
