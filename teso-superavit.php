@@ -422,7 +422,7 @@
 						<input type='hidden' name='elimina' id='elimina'>
 					<?php
 					 //echo "<TR><TD>t :".$_POST[dcuentas][0]."</TD></TR>";
-					for ($x=0;$x<count($_POST['dcuentas']);$x++){
+					for ($x=0;$_POST['dcuentas'] != null && $x<count($_POST['dcuentas']);$x++){
 						echo "
 						<tr>
 							<td class='saludo2'>

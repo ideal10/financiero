@@ -1356,6 +1356,9 @@
 						if($i <= 7)
 						{
 							if($i % 3 == 0){
+								if (!isset($iipredial)) {
+									$iipredial = 0;
+								}
 								$iipredial+=round(($predial*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
 								$totdiastri = 0;
 								$x1+=2;
@@ -1665,7 +1668,7 @@
 		$co = 0;
 		$linkbd = conectar_v7();
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
-		$criterio = " and (vigencia=$vigusu or vigenciaf=$vigusu)";
+		$criterio = " and (vigencia='$vigusu' or vigenciaf='$vigusu')";
 		$sqlr = "select * from pptocuentas where cuenta='$cuenta'  ".$criterio;
 		$res = mysqli_query($linkbd,$sqlr);
 		while($r = mysqli_fetch_row($res)){

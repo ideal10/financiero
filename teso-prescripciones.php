@@ -455,7 +455,7 @@
 						<td class="titulos2">Vigencia</td><td class="titulos2">Avaluo</td><td class="titulos2"> - </td>
 					</tr>          
 					<?php
-					$sqlr="Select *from tesoprediosavaluos,tesopredios where tesoprediosavaluos.codigocatastral=$_POST[codcat] and   tesoprediosavaluos.estado='S' and tesoprediosavaluos.vigencia<='$_POST[agepar]' and tesoprediosavaluos.pago='N' and tesoprediosavaluos.codigocatastral=tesopredios.cedulacatastral and tesopredios.vigencia='$vigusu' and tesopredios.ord='001' order by tesoprediosavaluos.vigencia ASC ";		
+					$sqlr="Select *from tesoprediosavaluos,tesopredios where tesoprediosavaluos.codigocatastral='.$_POST[codcat].' and   tesoprediosavaluos.estado='S' and tesoprediosavaluos.vigencia<='$_POST[agepar]' and tesoprediosavaluos.pago='N' and tesoprediosavaluos.codigocatastral=tesopredios.cedulacatastral and tesopredios.vigencia='$vigusu' and tesopredios.ord='001' order by tesoprediosavaluos.vigencia ASC ";		
 					$res=mysqli_query($linkbd, $sqlr);
 					$cuentavigencias = mysqli_num_rows($res);
 					$cv=0;

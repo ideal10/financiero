@@ -3,8 +3,8 @@
 require "comun.inc";
 require "funciones.inc";
 session_start();
-cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
- 	$linkbd=conectar_bd();
+cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
+ 	$linkbd=conectar_v7();
 	$scroll=$_GET['scrtop'];
 	$totreg=$_GET['totreg'];
 	$idcta=$_GET['idcta'];
@@ -91,8 +91,8 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 <span id="todastablas2"></span>
         <?php
-		$numpag=$_GET[numpag];
-		$limreg=$_GET[limreg];
+		$numpag=$_GET['numpag'];
+		$limreg=$_GET['limreg'];
 		$scrtop=26*$totreg;
 		?>
 <table>
@@ -113,19 +113,19 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 <tr> 
 <td colspan="3" class="tablaprin" align="center"> 
 <?php
-$vigencia=date(Y);
-$linkbd=conectar_bd();
+$vigencia=date('Y');
+$linkbd=conectar_v7();
 ?>	
 <?php
-			if ($_GET[idr]!=""){echo "<script>document.getElementById('codrec').value=$_GET[idr];</script>";}
+			if ($_GET['idr']!=""){echo "<script>document.getElementById('codrec').value=$_GET[idr];</script>";}
 			$sqlr="select MIN(tesochequeras.idchequera), MAX(tesochequeras.idchequera) from tesochequeras,terceros,tesobancosctas where tesochequeras.banco=tesobancosctas.tercero and tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.ncuentaban = tesochequeras.cuentabancaria and tesobancosctas.estado='S' order by tesochequeras.idchequera";
-			$res=mysql_query($sqlr,$linkbd);
-			$r=mysql_fetch_row($res);
-			$_POST[minimo]=$r[0];
-			$_POST[maximo]=$r[1];
-			if($_POST[oculto]==""){
-				if ($_POST[codrec]!="" || $_GET[idr]!=""){
-					if($_POST[codrec]!=""){
+			$res=mysqli_query($linkbd,$sqlr);
+			$r=mysqli_fetch_row($res);
+			$_POST['minimo']=$r[0];
+			$_POST['maximo']=$r[1];
+			if($_POST['oculto']==""){
+				if ($_POST['codrec']!="" || $_GET['idr']!=""){
+					if($_POST['codrec']!=""){
 						$sqlr="select *from tesochequeras,terceros,tesobancosctas where tesochequeras.banco=tesobancosctas.tercero and tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.ncuentaban = tesochequeras.cuentabancaria and tesobancosctas.estado='S' and tesochequeras.idchequera='$_POST[codrec]'";
 					}
 					else{
@@ -135,32 +135,32 @@ $linkbd=conectar_bd();
 				else{
 					$sqlr="select *from tesochequeras,terceros,tesobancosctas where tesochequeras.banco=tesobancosctas.tercero and tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.ncuentaban = tesochequeras.cuentabancaria and tesobancosctas.estado='S' ORDER BY tesochequeras.idchequera DESC";
 				}
-				$res=mysql_query($sqlr,$linkbd);
-				$row=mysql_fetch_row($res);
-			   	$_POST[ids]=$row[0];
-			   	$_POST[numero]=$row[0];
+				$res=mysqli_query($linkbd,$sqlr);
+				$row=mysqli_fetch_row($res);
+			   	$_POST['ids']=$row[0];
+			   	$_POST['numero']=$row[0];
 			}
 		
- 			if($_POST[oculto]!="2"){
+ 			if($_POST['oculto']!="2"){
 		
 	$sqlr="select *from tesochequeras,terceros,tesobancosctas where tesochequeras.banco=tesobancosctas.tercero and tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.ncuentaban = tesochequeras.cuentabancaria and tesobancosctas.estado='S' and tesochequeras.idchequera='$_POST[ids]'";
 
- 	$resp = mysql_query($sqlr,$linkbd);
-	while ($row =mysql_fetch_row($resp))
+ 	$resp = mysqli_query($linkbd,$sqlr);
+	while ($row =mysqli_fetch_row($resp))
 	{	 
 	$p1=substr($row[3],0,4);
 		$p2=substr($row[3],5,2);
 		$p3=substr($row[3],8,2);
-		$_POST[fecha]=$p3."-".$p2."-".$p1;	
+		$_POST['fecha']=$p3."-".$p2."-".$p1;	
 	
 	
-	$_POST[numero]=$row[0];
-	$_POST[banco]=$row[30];
-	$_POST[valor]=$row[4];
-	$_POST[valor2]=$row[5];
-	$_POST[consecutivo]=$row[6];
-	$_POST[nbanco]=$row[13];
-	$_POST[estado]=$row[7];
+	$_POST['numero']=$row[0];
+	$_POST['banco']=$row[30];
+	$_POST['valor']=$row[4];
+	$_POST['valor2']=$row[5];
+	$_POST['consecutivo']=$row[6];
+	$_POST['nbanco']=$row[13];
+	$_POST['estado']=$row[7];
 	
 
 	}
@@ -168,13 +168,13 @@ $linkbd=conectar_bd();
 }
 			//NEXT
 			$sqln="select *from tesochequeras,terceros,tesobancosctas where tesochequeras.banco=tesobancosctas.tercero and tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.ncuentaban = tesochequeras.cuentabancaria and tesobancosctas.estado='S' and tesochequeras.idchequera > '$_POST[ids]' ORDER BY tesochequeras.idchequera ASC LIMIT 1";
-			$resn=mysql_query($sqln,$linkbd);
-			$row=mysql_fetch_row($resn);
+			$resn=mysqli_query($linkbd,$sqln);
+			$row=mysqli_fetch_row($resn);
 			$next="'".$row[0]."'";
 			//PREV
 			$sqlp="select *from tesochequeras,terceros,tesobancosctas where tesochequeras.banco=tesobancosctas.tercero and tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.ncuentaban = tesochequeras.cuentabancaria and tesobancosctas.estado='S' and tesochequeras.idchequera < '$_POST[ids]' ORDER BY tesochequeras.idchequera DESC LIMIT 1";
-			$resp=mysql_query($sqlp,$linkbd);
-			$row=mysql_fetch_row($resp);
+			$resp=mysqli_query($linkbd,$sqlp);
+			$row=mysqli_fetch_row($resp);
 			$prev="'".$row[0]."'";
 
 ?>
@@ -185,15 +185,15 @@ $linkbd=conectar_bd();
       </tr>
       <tr  >
 	  <td width="161"  class="saludo1">Fecha:        </td>
-        <td ><input name="fecha" type="text" value="<?php echo $_POST[fecha]?>" maxlength="2" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly>        </td>
+        <td ><input name="fecha" type="text" value="<?php echo $_POST['fecha']?>" maxlength="2" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly>        </td>
         <td  class="saludo1">N&deg;</td>
         <td style="width:10%" >
 	        	    	<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
-        	<input type="text" id="numero" name="numero" value="<?php echo $_POST[numero]?>" style="width:40%" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" readonly >
+        	<input type="text" id="numero" name="numero" value="<?php echo $_POST['numero']?>" style="width:40%" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" readonly >
 	    	            <a href="#" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
-						<input type="hidden" value="<?php echo $_POST[maximo]?>" name="maximo" id="maximo">
-						<input type="hidden" value="<?php echo $_POST[minimo]?>" name="minimo" id="minimo">
-						<input type="hidden" value="<?php echo $_POST[codrec]?>" name="codrec" id="codrec">
+						<input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo" id="maximo">
+						<input type="hidden" value="<?php echo $_POST['minimo']?>" name="minimo" id="minimo">
+						<input type="hidden" value="<?php echo $_POST['codrec']?>" name="codrec" id="codrec">
       	</td>
       </tr> 
 	  <tr>
@@ -202,19 +202,19 @@ $linkbd=conectar_bd();
 	    <select id="banco" name="banco"  onChange="validar()" onKeyUp="return tabular(event,this)" disabled>
 	      <option value="">Seleccione....</option>
 		  <?php
-	$linkbd=conectar_bd();
+	$linkbd=conectar_v7();
 	$sqlr="select tesobancosctas.estado,tesobancosctas.cuenta,tesobancosctas.ncuentaban,tesobancosctas.tipo,terceros.razonsocial,tesobancosctas.tercero from tesobancosctas,terceros where tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.estado='S' ";
-	$res=mysql_query($sqlr,$linkbd);
-	while ($row =mysql_fetch_row($res)) 
+	$res=mysqli_query($linkbd,$sqlr);
+	while ($row =mysqli_fetch_row($res)) 
 				    {
 					echo "<option value=$row[1] ";
 					$i=$row[1];
-					 if($i==$_POST[banco])
+					 if($i==$_POST['banco'])
 			 			{
 						 echo "SELECTED";
-						 $_POST[nbanco]=$row[4];
-						  $_POST[ter]=$row[5];
-						 $_POST[cb]=$row[2];
+						 $_POST['nbanco']=$row[4];
+						  $_POST['ter']=$row[5];
+						 $_POST['cb']=$row[2];
 						 }
 					  echo ">".$row[2]." - Cuenta ".$row[3]."</option>";	 	 
 					}	 	
@@ -222,36 +222,36 @@ $linkbd=conectar_bd();
             </select>
 			<?php 
 			$sqlr="select count(*) from tesochequeras where banco=$_POST[ter] and cuentabancaria=$_POST[cb] and estado='S' ";
-			$res2=mysql_query($sqlr,$linkbd);
-			$row2 =mysql_fetch_row($res2);
+			$res2=mysqli_query($linkbd,$sqlr);
+			$row2 =mysqli_fetch_row($res2);
 		//	if($row2[0]>0)
 			//  {
 		//	   echo "<script>alert('Ya existe una chequera activa para esta Cuenta');document.form2.banco.value=''; document.form2.banco.focus();</script>";
 	//		  $_POST[nbanco]="";
 	//		  }
 			 ?>
-			</td><td colspan="2"> <input type="text" id="nbanco" name="nbanco" value="<?php echo $_POST[nbanco]?>" size="60" readonly><input type="hidden" id="cb" name="cb" value="<?php echo $_POST[cb]?>" ></td><td width="10" class="saludo1">Consecutivo:</td>
-	    <td><input type="text" id="consecutivo" name="consecutivo" value="<?php echo $_POST[consecutivo]?>" readonly ></td>
+			</td><td colspan="2"> <input type="text" id="nbanco" name="nbanco" value="<?php echo $_POST['nbanco']?>" size="60" readonly><input type="hidden" id="cb" name="cb" value="<?php echo $_POST['cb']?>" ></td><td width="10" class="saludo1">Consecutivo:</td>
+	    <td><input type="text" id="consecutivo" name="consecutivo" value="<?php echo $_POST['consecutivo']?>" readonly ></td>
        </tr> 
-	  <tr><td class="saludo1">Rango inicial:</td><td width="277"><input type="text" id="valor" name="valor" value="<?php echo $_POST[valor]?>" size="20" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" >	</td>
+	  <tr><td class="saludo1">Rango inicial:</td><td width="277"><input type="text" id="valor" name="valor" value="<?php echo $_POST['valor']?>" size="20" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" >	</td>
 	  <td width="106" class="saludo1">Rango Final:</td>
-	  <td width="550" ><input type="text" id="valor2" name="valor2" value="<?php echo $_POST[valor2]?>" size="20" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" >
+	  <td width="550" ><input type="text" id="valor2" name="valor2" value="<?php echo $_POST['valor2']?>" size="20" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" >
       <td width="10" class="saludo1">Estado:</td>
-	    <td><input type="text" id="estado" name="estado" value="<?php echo $_POST[estado]?>" ><input type='hidden' name='ids' id='ids' value= "<?php echo $_POST[ids]?>"></td>
+	    <td><input type="text" id="estado" name="estado" value="<?php echo $_POST['estado']?>" ><input type='hidden' name='ids' id='ids' value= "<?php echo $_POST['ids']?>"></td>
         <input type="hidden" value="1" name="oculto" id="oculto"></td>
 	  </tr>
       </table>
 	  <?php
-	   if($_POST[oculto]=='2')
+	   if($_POST['oculto']=='2')
 		{
-			$linkbd=conectar_bd();
-		$p1=substr($_POST[fecha],0,2);
-		$p2=substr($_POST[fecha],3,2);
-		$p3=substr($_POST[fecha],6,4);
+			$linkbd=conectar_v7();
+		$p1=substr($_POST['fecha'],0,2);
+		$p2=substr($_POST['fecha'],3,2);
+		$p3=substr($_POST['fecha'],6,4);
 		$fechaf=$p3."-".$p2."-".$p1;
 		
 		$sqlr="update tesochequeras set inicial='$_POST[valor]',final='$_POST[valor2]',estado='$_POST[estado]' where idchequera='$_POST[ids]'";
-		if (!mysql_query($sqlr,$linkbd))
+		if (!mysqli_query($linkbd,$sqlr))
 			{
 	 echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png' > Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
 //	 $e =mysql_error($respquery);

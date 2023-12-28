@@ -1,11 +1,11 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=iso-8859-1");
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	sesion();
-	$linkbd=conectar_bd();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -13,7 +13,7 @@
 	<head>
 		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>::SPID-Planeaci&oacute;n Estrat&eacute;gica</title>
+		<title>::IDEAL 10 - Planeaci&oacute;n Estrat&eacute;gica</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -50,7 +50,7 @@
 			function anularrad(nid,codbar)
 			{
 				document.getElementById('idanul').value=nid;
-				despliegamodalm('visible','4','Esta Seguro de Anular la Radicación N°: '+codbar,'1');
+				despliegamodalm('visible','4','Esta Seguro de Anular la Radicaciï¿½n Nï¿½: '+codbar,'1');
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
@@ -110,7 +110,7 @@
 		<form name="form2" method="post" action="">
 			<div class="loading" id="divcarga"><span>Cargando...</span></div>
 			<?php
-				if($_POST[oculto]=="")
+				if($_POST['oculto']=="")
 				{
 					echo"<script>document.getElementById('divcarga').style.display='none';</script>";
 				}
@@ -125,16 +125,16 @@
 					<td class="tamano01" style="width:2.5cm">Dependencia:</td>
 					<td colspan="3">
 						<select name="dependencias" id="dependencias" onKeyUp="return tabular(event,this)" style="width:100%;text-transform:uppercase" class="tamano02">
-							<option value="" <?php if($_POST[dependencias]=='') {echo "SELECTED";$_POST[nomdep]="";}?>>- Todas</option>
+							<option value="" <?php if($_POST['dependencias']=='') {echo "SELECTED";$_POST['nomdep']="";}?>>- Todas</option>
 							<?php
 								$sqlr="SELECT * FROM planacareas WHERE estado='S'";
-								$resp = mysql_query($sqlr,$linkbd);
-								while ($row =mysql_fetch_row($resp)) 
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp)) 
 								{
-									if("$row[0]"==$_POST[dependencias])
+									if("$row[0]"==$_POST['dependencias'])
 									{
 										echo "<option value='$row[0]' SELECTED>- $row[1]</option>";
-										$_POST[nomdep]="Dependencia: $row[1]";
+										$_POST['nomdep']="Dependencia: $row[1]";
 									}
 									else {echo "<option value='$row[0]'>- $row[1]</option>";}	  
 								}
@@ -144,33 +144,33 @@
 					<td class="tamano01" style="width:2.5cm">Clase Proceso:</td>
 					<td>
 						<select name="proceso" id="proceso" onKeyUp="return tabular(event,this)" style="width:100%;" class="tamano02">
-							<option value="" <?php if($_POST[proceso]=='') {echo "SELECTED";$_POST[nompro]="";}?>>....</option>
-							<option value="AN" <?php if($_POST[proceso]=='AN') {echo "SELECTED";$_POST[nompro]="Pendientes";}?>>Pendientes</option>
-							<option value="AC" <?php if($_POST[proceso]=='AC') {echo "SELECTED";$_POST[nompro]="Contestados";}?>>Contestados</option>
-							<option value="AV" <?php if($_POST[proceso]=='AV') {echo "SELECTED";$_POST[nompro]="Vencidos";}?>>Vencidos</option>
-							<option value="LN" <?php if($_POST[proceso]=='LN') {echo "SELECTED";$_POST[nompro]="Solo Lectura";}?>>Solo Lectura</option>
-							<option value="DL" <?php if($_POST[proceso]=='DL') {echo "SELECTED";$_POST[nompro]="Anulados";}?>>Anulados</option>
+							<option value="" <?php if($_POST['proceso']=='') {echo "SELECTED";$_POST['nompro']="";}?>>....</option>
+							<option value="AN" <?php if($_POST['proceso']=='AN') {echo "SELECTED";$_POST['nompro']="Pendientes";}?>>Pendientes</option>
+							<option value="AC" <?php if($_POST['proceso']=='AC') {echo "SELECTED";$_POST['nompro']="Contestados";}?>>Contestados</option>
+							<option value="AV" <?php if($_POST['proceso']=='AV') {echo "SELECTED";$_POST['nompro']="Vencidos";}?>>Vencidos</option>
+							<option value="LN" <?php if($_POST['proceso']=='LN') {echo "SELECTED";$_POST['nompro']="Solo Lectura";}?>>Solo Lectura</option>
+							<option value="DL" <?php if($_POST['proceso']=='DL') {echo "SELECTED";$_POST['nompro']="Anulados";}?>>Anulados</option>
 						</select>
 					</td>
-					<td class="tamano01" style="width:4cm">:&middot; N° Tarea. o Documento:</td>
-					<td><input type="search" name="numero" id="numero" value="<?php echo $_POST[numero]?>" class="tamano02"/></td>
+					<td class="tamano01" style="width:4cm">:&middot; Nï¿½ Tarea. o Documento:</td>
+					<td><input type="search" name="numero" id="numero" value="<?php echo $_POST['numero']?>" class="tamano02"/></td>
 				</tr>
 				<tr>
 					<td class="tamano01">Tercero:</td>
-					<td colspan="3"><input type="search" name="ntercero" id="ntercero" value="<?php echo $_POST[ntercero]?>" style=" width:100%" class="tamano02"/></td>
+					<td colspan="3"><input type="search" name="ntercero" id="ntercero" value="<?php echo $_POST['ntercero']?>" style=" width:100%" class="tamano02"/></td>
 					<td class="tamano01">Tipo Rad.:</td>
 					<td colspan="3">
 						<select name="tradicacion" id="tradicacion" style="width:100%;text-transform:uppercase;" onKeyUp="return tabular(event,this)" class="tamano02">
 							<option onChange="" value="" >Seleccione....</option>
 							<?php
 								$sqlr="SELECT * FROM plantiporadicacion WHERE estado='S' AND radotar='TA' ORDER BY codigo ASC  ";
-								$resp=mysql_query($sqlr,$linkbd);
-								while ($row =mysql_fetch_row($resp)) 
+								$resp=mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp)) 
 								{
-									if($_POST[tradicacion]=="$row[0]")
+									if($_POST['tradicacion']=="$row[0]")
 									{
 										echo "<option value='$row[0]' SELECTED>:- $row[1]</option>";
-										$_POST[nomtiporadica]=$row[1];
+										$_POST['nomtiporadica']=$row[1];
 									}
 									else {echo "<option value='$row[0]'>:- $row[1]</option>";} 	 
 								}
@@ -180,18 +180,18 @@
 				</tr>
 				<tr>
 					<td class="tamano01" style="height:31px">Fecha Inicial:</td>
-					<td><input type="date" id="fechaini" name="fechaini" value="<?php echo $_POST[fechaini] ?>" class="tamano02"/></td>
+					<td><input type="date" id="fechaini" name="fechaini" value="<?php echo $_POST['fechaini'] ?>" class="tamano02"/></td>
 					<td class="tamano01">Fecha Final:</td>
-					<td><input type="date" id="fechafin" name="fechafin" value="<?php echo $_POST[fechafin] ?>" class="tamano02"/></td>
+					<td><input type="date" id="fechafin" name="fechafin" value="<?php echo $_POST['fechafin'] ?>" class="tamano02"/></td>
 					<td style="padding-bottom:0px"><em class="botonflecha" onClick="busquedaini();">Buscar</em></td>
 					<td></td>
 				</tr>
 			</table>
 			<input type="hidden" name="oculto" id="oculto" />
-			<input type="hidden" name="nomdep" id="nomdep" value="<?php echo $_POST[nomdep];?>"/>
-			<input type="hidden" name="idanul" id="idanul" value="<?php echo $_POST[idanul];?>"/>
-			<input type="hidden" name="nompro" id="nompro" value="<?php echo $_POST[nompro];?>"/>
-			<input type="hidden" name="nomtiporadica" id="nomtiporadica" value="<?php echo $_POST[nomtiporadica];?>"/>
+			<input type="hidden" name="nomdep" id="nomdep" value="<?php echo $_POST['nomdep'];?>"/>
+			<input type="hidden" name="idanul" id="idanul" value="<?php echo $_POST['idanul'];?>"/>
+			<input type="hidden" name="nompro" id="nompro" value="<?php echo $_POST['nompro'];?>"/>
+			<input type="hidden" name="nomtiporadica" id="nomtiporadica" value="<?php echo $_POST['nomtiporadica'];?>"/>
 			<div class="subpantallac5" style="height:53.5%; width:99.5%; overflow-x:hidden">
 				<?php
 					ini_set('max_execution_time', 7200);
@@ -201,40 +201,40 @@
 					$cond3="";
 					$cond4="";
 					$cond5="";
-					if ($_POST[oculto]=="3")
+					if ($_POST['oculto']=="3")
 					{
 						$sqlr="UPDATE planacradicacion SET estado2='3' WHERE numeror='$_POST[idanul]' AND tipot='TR'";
-						if(!mysql_query($sqlr,$linkbd))
+						if(!mysqli_query($linkbd,$sqlr))
 						{
-							$e =mysql_error(mysql_query($sqlr,$linkbd));
-							echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
+							$e =mysqli_error(mysqli_query($linkbd,$sqlr));
+							echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n: $e');</script>";
 						}
-						else {echo "<script>despliegamodalm('visible','3','Se Anulo la Radicación con Exito');</script>";}
+						else {echo "<script>despliegamodalm('visible','3','Se Anulo la Radicaciï¿½n con Exito');</script>";}
 						
 					}
-					if ($_POST[fechaini]!="" xor $_POST[fechafin]!="")
+					if ($_POST['fechaini']!="" xor $_POST['fechafin']!="")
 					{
-						if($_POST[fechaini]==""){echo "<script>despliegamodalm('visible','2','Se deben ingresar la fecha inicial ')</script>";}
+						if($_POST['fechaini']==""){echo "<script>despliegamodalm('visible','2','Se deben ingresar la fecha inicial ')</script>";}
 						else {echo "<script>despliegamodalm('visible','2','Se deben ingresar la fecha final ')</script>";}
 					}
-					elseif ($_POST[fechaini]!="" && $_POST[fechafin]!="")
+					elseif ($_POST['fechaini']!="" && $_POST['fechafin']!="")
 					{
-						$fecini=explode("-",date('d-m-Y',strtotime($_POST[fechaini])));
-						$fecfin=explode("-",date('d-m-Y',strtotime($_POST[fechafin])));
+						$fecini=explode("-",date('d-m-Y',strtotime($_POST['fechaini'])));
+						$fecfin=explode("-",date('d-m-Y',strtotime($_POST['fechafin'])));
 						if(gregoriantojd($fecfin[1],$fecfin[0],$fecfin[2])< gregoriantojd($fecini[1],$fecini[0],$fecini[2]))
 						{echo "<script>despliegamodalm('visible','2','La fecha inicial no debe ser mayor a la fecha final')</script>";}
 						else
 						{$cond3=" AND TB1.fechar BETWEEN CAST('$_POST[fechaini]' AS DATE) AND CAST('$_POST[fechafin]' AS DATE)";}
 					}
-					if($_POST[dependencias]!="")
+					if($_POST['dependencias']!="")
 					{
 					
 						$cond2="AND EXISTS(SELECT TB2.estado FROM planacresponsables TB2, planaccargos TB3 WHERE TB1.numeror=TB2.codradicacion AND TB3.codcargo=TB2.codcargo AND TB3.dependencia='$_POST[dependencias]' AND TB2.codigo=(SELECT MAX(TB4.codigo) FROM planacresponsables TB4 WHERE TB2.codradicacion=TB4.codradicacion))";
 					}
-					if($_POST[numero]!="") {$cond1="AND concat_ws(' ', TB1.codigobarras,TB1.idtercero) LIKE '%$_POST[numero]%'";}
-					if($_POST[ntercero]!=""){$cond4="AND EXISTS(SELECT TB4.estado FROM terceros TB4 WHERE TB1.idtercero=TB4.cedulanit AND concat_ws(' ', TB4.nombre1,TB4.nombre2,TB4.apellido1,TB4.apellido2,TB4.razonsocial,TB4.cedulanit) LIKE '%$_POST[ntercero]%')";}
-					if($_POST[tradicacion]!=""){$cond5="AND tipor='$_POST[tradicacion]'";}
-					switch ($_POST[proceso])
+					if($_POST['numero']!="") {$cond1="AND concat_ws(' ', TB1.codigobarras,TB1.idtercero) LIKE '%$_POST[numero]%'";}
+					if($_POST['ntercero']!=""){$cond4="AND EXISTS(SELECT TB4.estado FROM terceros TB4 WHERE TB1.idtercero=TB4.cedulanit AND concat_ws(' ', TB4.nombre1,TB4.nombre2,TB4.apellido1,TB4.apellido2,TB4.razonsocial,TB4.cedulanit) LIKE '%$_POST[ntercero]%')";}
+					if($_POST['tradicacion']!=""){$cond5="AND tipor='$_POST[tradicacion]'";}
+					switch ($_POST['proceso'])
 					{
 						case '':	
 							$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE usuarior='".$_SESSION['cedulausu']."' AND TB1.tipot='TR' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
@@ -249,11 +249,11 @@
 						case 'DL': 
 							$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='TR' AND TB1.estado2='3' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
 					}
-					if ($_POST[oculto]=="3" || $_POST[oculto]=="10")
+					if ($_POST['oculto']=="3" || $_POST['oculto']=="10")
 					{
 					$sqlr="$presqlr";
-					$res=mysql_query($sqlr,$linkbd);
-					$_POST[numtop]=mysql_num_rows($res);
+					$res=mysqli_query($linkbd,$sqlr);
+					$_POST['numtop']=mysqli_num_rows($res);
 					$numcontrol=1;
 					echo"
 					<table class='inicio'>
@@ -277,14 +277,14 @@
 					$iter='saludo1a';
 					$iter2='saludo2';
 					$con=1;
-					while ($row = mysql_fetch_row($res))
+					while ($row = mysqli_fetch_row($res))
 					{
 						if($row[7]!=''){$tercero=buscatercero($row[7]);}
 						else
 						{
 							$sqlter="SELECT nombre FROM planradicacionsindoc WHERE numeror='$row[1]'";
-							$rester=mysql_query($sqlter,$linkbd);
-							$rowter = mysql_fetch_row($rester);
+							$rester=mysqli_query($linkbd,$sqlter);
+							$rowter = mysqli_fetch_row($rester);
 							$tercero=$rowter[0];
 						}
 						$fechar=date("d-m-Y",strtotime($row[2]));
@@ -300,7 +300,7 @@
 								if($row[6]!="0000-00-00")
 								{
 									$sqlac="SELECT fechares FROM planacresponsables WHERE estado='AC' AND codradicacion='$row[0]'";
-									$rowac=mysql_fetch_row(mysql_query($sqlac,$linkbd));
+									$rowac=mysqli_fetch_row(mysqli_query($linkbd,$sqlac));
 									$fechares=explode("-",date('d-m-Y',strtotime($rowac[0])));
 									if($fcpv <= gregoriantojd($fechares[1],$fechares[0],$fechares[2]))
 									{$imgsem="src='imagenes/sema_rojoON.jpg' title='Vencida'";$estrad="RO";$vextra='Vencida';}
@@ -384,7 +384,7 @@
 										break;
 						}
 						$imgver="<a onClick=\"location.href='plan-tareamirar.php?id=$row[0]&esra=$estrad'\" style='cursor:pointer;'><img src='imagenes/lupa02.png' style='width:22px' title='Mirar'></a>";
-						if($row[0] == $_GET[nradicado]  && $row[0] != null)
+						if($row[0] == $_GET['nradicado']  && $row[0] != null)
 						{
 							echo 
 							"<tr class='' style='background-color: yellow;' onDblClick=\"location.href='plan-tareamirar.php?id=$row[0]&esra=$estrad'\">";
@@ -432,7 +432,7 @@
 						$iter2=$aux;
 						$con++;
 					}
-					if ($_POST[numtop]==0)
+					if ($_POST['numtop']==0)
 					{
 						echo "
 						<table class='inicio'>
@@ -447,7 +447,7 @@
 					}
 				?>
 			</div>
-			<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
+			<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
 		</form>
 	</body>
 </html>

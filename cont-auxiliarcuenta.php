@@ -218,11 +218,11 @@
 					$fecha=explode ("-" ,$_POST['fecha'] );
 					$fechaf=$fecha[0]."-".$fecha[1]."-".$fecha[2];
 					$agetra=$fecha[0];
-					$fechafa2=mktime(0,0,0,$fecha[1],$fecha[2],$fecha[0]);
+					$fechafa2=mktime(0,0,0,(int)$fecha[1],(int)$fecha[2],(int)$fecha[0]);
 					$f1=$fechafa2;	
 					$fecha=explode ("-" ,$_POST['fecha2']);
 					$fechaf2=$fecha[0]."-".$fecha[1]."-".$fecha[2];	
-					$f2=mktime(0,0,0,$fecha[1],$fecha[2],$fecha[0]);
+					$f2=mktime(0,0,0,(int)$fecha[1],(int)$fecha[2],(int)$fecha[0]);
  					//********** calcular saldo inicial ***********
 					$fechafa=$agetra."-01-01";
 					//$fechafa2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);

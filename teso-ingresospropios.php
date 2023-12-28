@@ -5,6 +5,7 @@
 
 	require 'comun.inc';
 	require 'funciones.inc';
+	require 'conversor.php';
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -369,7 +370,7 @@
 						<?php
 						$totaldes=0;
 						//echo "v:".$_POST[valor];
-						for ($x=0;$x<count($_POST['ddescuentos']);$x++)
+						for ($x=0;$_POST['ddescuentos'] != null && $x<count($_POST['ddescuentos']);$x++)
 		 				{		 
 							 echo "<tr>
 										<td class='saludo2'>
@@ -433,7 +434,7 @@
 							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 							$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 							//**** buscar movimientos
-							for ($x=0;$x<count($_POST['ddescuentos']);$x++)
+							for ($x=0;$_POST['ddescuentos'] != null && $x<count($_POST['ddescuentos']);$x++)
 		 					{	
 		 						$tm=strlen($_POST['ddescuentos'][$x]);
 								//********** RETENCIONES *********

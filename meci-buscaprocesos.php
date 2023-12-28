@@ -141,10 +141,10 @@
 				if($_POST['cambioestado']!=""){
 					if($_POST['cambioestado']=="1"){
 						$sqlr ="UPDATE calprocesos SET estado='S' WHERE  id='$_POST[idestado]'";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+						mysqli_query($linkbd,$sqlr); 
 					}else{
 						$sqlr ="UPDATE calprocesos SET estado='N' WHERE id='$_POST[idestado]'";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+						mysqli_query($linkbd,$sqlr); 
 					}
 					echo"<script>document.form2.cambioestado.value=''</script>";
 				}

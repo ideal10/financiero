@@ -164,12 +164,12 @@
 				if($_POST['cambioestado']=="1")
 				{
 					$sqlr="UPDATE cuentasnicsp SET estado='S' WHERE cuenta='".$_POST['idestado']."'";
-					mysqli_fetch_row(mysqli_query($linkbd, $sqlr)); 
+					mysqli_query($linkbd, $sqlr); 
 				}
 				else 
 				{
 					$sqlr="UPDATE cuentasnicsp SET estado='N' WHERE cuenta='".$_POST['idestado']."'";
-					mysqli_fetch_row(mysqli_query($linkbd, $sqlr)); 
+					mysqli_query($linkbd, $sqlr); 
 				}
 				echo"<script>document.form2.cambioestado.value=''</script>";
 			}

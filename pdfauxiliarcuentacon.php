@@ -128,7 +128,7 @@
 	$con=0;
 
 	//while ($con<15)
-	while ($con<count($_POST['tipocomps']))
+	while ($_POST['tipocomps'] != null && $con<count($_POST['tipocomps']))
 	{
 		if ($con%2==0)
 		{

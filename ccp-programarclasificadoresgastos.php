@@ -580,7 +580,7 @@
 										</table>
 									</div>
 									<div class="modal-footer">
-										<button type="button" class="btn btn-primary" v-on:click="guardarClasificadores()">Guargar</button>
+										<button type="button" class="btn btn-primary" v-on:click="guardarClasificadores()">Guardar</button>
 										<button type="button" class="btn btn-secondary" @click="showModal = false">Cerrar</button>
 									</div>
 									</div>

@@ -1,9 +1,9 @@
 <?php //V 1000 10/12/16 ?>
 <?php 
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
+	$linkbd=conectar_v7();	
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -91,7 +91,7 @@
 		</script>";
 		$gidcta=$_GET['idcta'];
 		if(isset($_GET['filtro']))
-			$_POST[numero]=$_GET['filtro'];
+			$_POST['numero']=$_GET['filtro'];
 		?>
 	</head>
 	<body>
@@ -111,45 +111,45 @@
             </div>
         </div>
         <?php
-		if($_GET[numpag]!=""){
-			$oculto=$_POST[oculto];
+		if($_GET['numpag']!=""){
+			$oculto=$_POST['oculto'];
 			if($oculto!=2){
-				$_POST[numres]=$_GET[limreg];
-				$_POST[numpos]=$_GET[limreg]*($_GET[numpag]-1);
-				$_POST[nummul]=$_GET[numpag]-1;
+				$_POST['numres']=$_GET['limreg'];
+				$_POST['numpos']=$_GET['limreg']*($_GET['numpag']-1);
+				$_POST['nummul']=$_GET['numpag']-1;
 			}
 		}
 		else{
-			if($_POST[nummul]==""){
-				$_POST[numres]=10;
-				$_POST[numpos]=0;
-				$_POST[nummul]=0;
+			if($_POST['nummul']==""){
+				$_POST['numres']=10;
+				$_POST['numpos']=0;
+				$_POST['nummul']=0;
 			}
 		}
 		?>
     	<form name="form2" method="post" action="">
         	<?php
-				if($_POST[oculto2]==""){$_POST[oculto2]="0";$_POST[cambioestado]="";$_POST[nocambioestado]="";}
+				if($_POST['oculto2']==""){$_POST['oculto2']="0";$_POST['cambioestado']="";$_POST['nocambioestado']="";}
 				//*****************************************************************
-				if($_POST[cambioestado]!="")
+				if($_POST['cambioestado']!="")
 				{
-					if($_POST[cambioestado]=="1")
+					if($_POST['cambioestado']=="1")
 					{
 						$sqlr ="UPDATE dominios SET tipo='S' WHERE nombre_dominio='TIPO_EVENTO_AG' AND valor_inicial='$_POST[idestado]'";
-						mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
+						mysqli_query($linkbd,$sqlr); 
 					}
 					else 
 					{
 						$sqlr ="UPDATE dominios SET tipo='N' WHERE nombre_dominio='TIPO_EVENTO_AG' AND valor_inicial='$_POST[idestado]'";
-						mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
+						mysqli_query($linkbd,$sqlr); 
 					}
 					echo"<script>document.form2.cambioestado.value=''</script>";
 				}
 				//*****************************************************************
-				if($_POST[nocambioestado]!="")
+				if($_POST['nocambioestado']!="")
 				{
-					if($_POST[nocambioestado]=="1"){$_POST[lswitch1][$_POST[idestado]]=1;}
-					else {$_POST[lswitch1][$_POST[idestado]]=0;}
+					if($_POST['nocambioestado']=="1"){$_POST['lswitch1'][$_POST['idestado']]=1;}
+					else {$_POST['lswitch1'][$_POST['idestado']]=0;}
 					echo"<script>document.form2.nocambioestado.value=''</script>";
 				}
 			?>
@@ -161,36 +161,36 @@
              	<tr><td colspan="5" class="titulos2" >:&middot; Por Descripci&oacute;n </td></tr>
                     <tr >
                       <td width="13%" class="saludo1" >:&middot; evento:</td>
-                      <td  colspan="3"><input name="numero" type="text" size="30%" value="<?php echo $_POST[numero]?>" >
+                      <td  colspan="3"><input name="numero" type="text" size="30%" value="<?php echo $_POST['numero']?>" >
                       </td>
                       	  <input type="hidden" name="oculto" id="oculto" value="1">
-                          <input type="hidden" name="oculto2" id="oculto2" value="<?php echo $_POST[oculto2];?>">
-                          <input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST[cambioestado];?>">
-                          <input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST[nocambioestado];?>">
-                          <input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST[idestado];?>">
-                          <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-                          <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-                          <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
+                          <input type="hidden" name="oculto2" id="oculto2" value="<?php echo $_POST['oculto2'];?>">
+                          <input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado'];?>">
+                          <input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>">
+                          <input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado'];?>">
+                          <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+                          <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+                          <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
                     </tr>
                 </table>
                 <div class="subpantallap" style="height:65%; width:99.6%; overflow-x:hidden;" id="divdet">
                 	<?php 
     	                $crit1="";
-        	            if ($_POST[numero]!="")
+        	            if ($_POST['numero']!="")
 						{$crit1="AND concat_ws(' ', valor_inicial,descripcion_valor) LIKE '%$_POST[numero]%'";}
                         $sqlr="SELECT distinct * FROM dominios WHERE nombre_dominio='TIPO_EVENTO_AG' $crit1 ";
-						$resp=mysql_query($sqlr,$linkbd);
-						$_POST[numtop]=mysql_num_rows($resp);
-						$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
+						$resp=mysqli_query($linkbd,$sqlr);
+						$_POST['numtop']=mysqli_num_rows($resp);
+						$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 
 					$cond2="";
-					if ($_POST[numres]!="-1"){ 
+					if ($_POST['numres']!="-1"){ 
 						$cond2="LIMIT $_POST[numpos], $_POST[numres]"; 
 					}
 						$sqlr="SELECT distinct * FROM dominios WHERE nombre_dominio='TIPO_EVENTO_AG' $crit1  ORDER BY CONVERT(valor_inicial, SIGNED INTEGER) ASC ".$cond2;
-						$resp=mysql_query($sqlr,$linkbd);
-						$numcontrol=$_POST[nummul]+1;
-						if(($nuncilumnas==$numcontrol)||($_POST[numres]=="-1"))
+						$resp=mysqli_query($linkbd,$sqlr);
+						$numcontrol=$_POST['nummul']+1;
+						if(($nuncilumnas==$numcontrol)||($_POST['numres']=="-1"))
 						{
 							$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
 							$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -200,7 +200,7 @@
 							$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 							$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 						}
-						if(($_POST[numpos]==0)||($_POST[numres]=="-1"))
+						if(($_POST['numpos']==0)||($_POST['numres']=="-1"))
 						{
 							$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
 							$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
@@ -216,12 +216,12 @@
                             	<td class='titulos' colspan='5'>:: Lista de Eventos</td>
 								<td class='submenu'>
 									<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-										<option value='10'"; if ($_POST[renumres]=='10'){echo 'selected';} echo ">10</option>
-										<option value='20'"; if ($_POST[renumres]=='20'){echo 'selected';} echo ">20</option>
-										<option value='30'"; if ($_POST[renumres]=='30'){echo 'selected';} echo ">30</option>
-										<option value='50'"; if ($_POST[renumres]=='50'){echo 'selected';} echo ">50</option>
-										<option value='100'"; if ($_POST[renumres]=='100'){echo 'selected';} echo ">100</option>
-										<option value='-1'"; if ($_POST[renumres]=='-1'){echo 'selected';} echo ">Todos</option>
+										<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
+										<option value='20'"; if ($_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
+										<option value='30'"; if ($_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
+										<option value='50'"; if ($_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
+										<option value='100'"; if ($_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
+										<option value='-1'"; if ($_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
 									</select>
 								</td>
                         	</tr>
@@ -236,14 +236,14 @@
                 	 	$iter='saludo1a';
                         $iter2='saludo2';
 						$filas=1;
-           				while ($rowEmp = mysql_fetch_assoc($resp)) 
+           				while ($rowEmp = mysqli_fetch_assoc($resp)) 
                      	{
                        		if($rowEmp['tipo']=='S')
 							{
 								$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";
-								$coloracti="#0F0";$_POST[lswitch1][$rowEmp['valor_inicial']]=0;
+								$coloracti="#0F0";$_POST['lswitch1'][$rowEmp['valor_inicial']]=0;
 							}
-							else{$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";$_POST[lswitch1][$rowEmp['valor_inicial']]=1;}
+							else{$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";$_POST['lswitch1'][$rowEmp['valor_inicial']]=1;}
 						if($gidcta!=""){
 							if($gidcta==$rowEmp['valor_inicial']){
 								$estilo='background-color:yellow';
@@ -257,14 +257,14 @@
 						}	
 						$idcta="'".$rowEmp['valor_inicial']."'";
 						$numfil="'".$filas."'";
-						$filtro="'".$_POST[numero]."'";
+						$filtro="'".$_POST['numero']."'";
 						echo"<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
 								<td>".$rowEmp['valor_inicial']."</td>
                                	<td>".$rowEmp['descripcion_valor']."</td>
                                	<td>".$rowEmp['descripcion_dominio']."</td>
 								<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
-								<td><input type='range' name='lswitch1[]' value='".$_POST[lswitch1][$rowEmp['valor_inicial']]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"".$rowEmp['valor_inicial']."\",\"".$_POST[lswitch1][$rowEmp['valor_inicial']]."\")' /></td>";
+								<td><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$rowEmp['valor_inicial']]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"".$rowEmp['valor_inicial']."\",\"".$_POST['lswitch1'][$rowEmp['valor_inicial']]."\")' /></td>";
 								echo"<td style='text-align:center;'>
 									<a onClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='cursor:pointer;'>
 										<img src='imagenes/b_edit.png' style='width:18px' title='Editar'>
@@ -300,7 +300,7 @@
                       	
           		?>
          	</div>
-            <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
+            <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
  		</form>
 	</body>
 </html>

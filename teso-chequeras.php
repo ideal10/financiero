@@ -3,8 +3,8 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -148,25 +148,25 @@ function despliegamodal2(_valor,scr)
 </tr>		  
 </table>
 <?php
-$vigencia=date(Y);
+$vigencia=date('Y');
  ?>	
 <?php
-if(!$_POST[oculto])
+if(!$_POST['oculto'])
 {
-			 $linkbd=conectar_bd();
+			 $linkbd=conectar_v7();
  		 $fec=date("d/m/Y");
-		 $_POST[fecha]=$fec; 		 		  			 
-		 $_POST[valor]="0";		 
-		 $_POST[valor2]="0";	
+		 $_POST['fecha']=$fec; 		 		  			 
+		 $_POST['valor']="0";		 
+		 $_POST['valor2']="0";	
 		 $sqlr="select max(idchequera) from tesochequeras ";
-	$res=mysql_query($sqlr,$linkbd);
+	$res=mysqli_query($linkbd,$sqlr);
 	$consec=0;
-	while($r=mysql_fetch_row($res))
+	while($r=mysqli_fetch_row($res))
 	 {
 	  $consec=$r[0];	  
 	 }
 	 $consec+=1;
-	 $_POST[numero]=$consec;		 		 
+	 $_POST['numero']=$consec;		 		 
 }
 ?>
  <form name="form2" method="post" action="">
@@ -177,14 +177,14 @@ if(!$_POST[oculto])
 		<tr  >
 			<td style="width:10%;"  class="saludo1">Fecha:        </td>
 			<td style="width:15%;">
-				<input name="fecha" type="text" value="<?php echo $_POST[fecha]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY"> 
+				<input name="fecha" type="text" value="<?php echo $_POST['fecha']?>" maxlength="10"  onKeyPress="javascript:return solo'numero's(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY"> 
 				<a href="#" onClick="displayCalendarFor('fc_1198971545');">
 					<img src="imagenes/buscarep.png" align="absmiddle" border="0">
 				</a>        
 			</td>
 			<td  class="saludo1" style="width:5%;">N&deg;</td>
 			<td >
-				<input type="text" id="numero" name="numero" style="width:8%;" value="<?php echo $_POST[numero]?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" readonly >
+				<input type="text" id="numero" name="numero" style="width:8%;" value="<?php echo $_POST['numero']?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" readonly >
 			</td>
 		</tr> 
 		<tr>
@@ -230,42 +230,42 @@ if(!$_POST[oculto])
 				</select>
 				<?php 
 					$sqlr="select count(*) from tesochequeras where banco=$_POST[ter] and cuentabancaria=$_POST[cb] and estado='S' ";
-					$res2=mysql_query($sqlr,$linkbd);
-					$row2 =mysql_fetch_row($res2);
+					$res2=mysqli_query($linkbd,$sqlr);
+					$row2 =mysqli_fetch_row($res2);
 					if($row2[0]>0)
 					{
 						echo "<script>alert('Ya existe una chequera activa para esta Cuenta');document.form2.banco.value=''; document.form2.banco.focus();</script>";
-						$_POST[nbanco]="";
+						$_POST['nbanco']="";
 					}
 				?>
 			</td>
 			<td colspan="2"> 
-				<input type="text" id="nbanco" name="nbanco" style="width:50%;" value="<?php echo $_POST[nbanco]?>"  readonly>
-				<input type="hidden" id="cb" name="cb" value="<?php echo $_POST[cb]?>" >
+				<input type="text" id="nbanco" name="nbanco" style="width:50%;" value="<?php echo $_POST['nbanco']?>"  readonly>
+				<input type="hidden" id="cb" name="cb" value="<?php echo $_POST['cb']?>" >
 			</td>-->
 		</tr> 
 		<tr>
 			<td style="width:10%;" class="saludo1">Rango inicial:</td>
 			<td style="width:15%;">
-				<input type="text" id="valor" name="valor" value="<?php echo $_POST[valor]?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" >	
+				<input type="text" id="valor" name="valor" value="<?php echo $_POST['valor']?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" >	
 			</td>
 			<td  class="saludo1" style="width:7%;">Rango Final:</td>
 			<td  >	
-				<input type="text" id="valor2" name="valor2" style="width:8%;" value="<?php echo $_POST[valor2]?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" >
+				<input type="text" id="valor2" name="valor2" style="width:8%;" value="<?php echo $_POST['valor2']?>"  onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)" >
 				<input type="hidden" value="1" name="oculto">
 			</td>
 		</tr>
     </table>
 	  <?php
-		if($_POST[oculto]=='2')
+		if($_POST['oculto']=='2')
 		{
-			$linkbd=conectar_bd();
-			ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+			$linkbd=conectar_v7();
+			preg_match( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
 			$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 			$sqlr="insert into tesochequeras (banco,cuentabancaria,fecha,inicial,final,consecutivo,estado) values ('$_POST[ter]','$_POST[cb]','$fechaf','$_POST[valor]','$_POST[valor2]','$_POST[valor]','S')";
 			
 			
-			if (!mysql_query($sqlr,$linkbd))
+			if (!mysqli_query($linkbd,$sqlr))
 			{
 				 echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
 			//	 $e =mysql_error($respquery);
@@ -288,8 +288,8 @@ if(!$_POST[oculto])
 				<?php
 			}
 			$sqlr="select * from tesochequeras where estado='S' and cuentabancaria='$_POST[cb]'";
-			$resp = mysql_query($sqlr,$linkbd);
-			while ($row =mysql_fetch_row($resp)) 
+			$resp = mysqli_query($linkbd,$sqlr);
+			while ($row =mysqli_fetch_row($resp)) 
 			{
 				//echo $row[0]."-".$row[1]."-".$row[2]."-".$row[3]."-".$row[4]."-".$row[5]."-".$row[6]."-".$row[7]."<br>";
 				$inicial=intval($row[4]);
@@ -297,7 +297,7 @@ if(!$_POST[oculto])
 				//echo $inicial."-".$final."<br>";
 				while($inicial<$final){
 					$sqlr1="insert into tesocheques (cheque, banco, cuentabancaria, chequera, estado, id_cheque, destino) values ($inicial,'$row[1]','$row[2]','$row[0]','S','$row[0]-$inicial','-')";
-					mysql_query($sqlr1,$linkbd);
+					mysqli_query($linkbd,$sqlr1);
 					$inicial+=1;
 				}
 			}

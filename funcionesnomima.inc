@@ -54,7 +54,7 @@
 		$row =mysqli_fetch_row($resp);
 		return $row[0];
 	}
-	function buscavariblespagonomina($codigo)//ANTIGUO PRESUPUESTO
+	function UPUESTO()
 	{
 		$linkbd=conectar_v7();
 		$sql="SELECT nombre FROM humvariables WHERE codigo='$codigo'";

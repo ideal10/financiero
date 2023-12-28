@@ -88,10 +88,12 @@
 					$_POST['fecha2']=$_GET['ffin'];
 				}
 			}
-			$fech1=str_split("/",$_POST['fechaini']);
-			$fech2=str_split("/",$_POST['fechafin']);
-			$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
-			$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
+			if (isset($_POST['fechaini']) && isset($_POST['fechafin'])) {
+				$fech1=str_split("/",(int)$_POST['fechaini']);
+				$fech2=str_split("/",(int)$_POST['fechafin']);
+				$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
+				$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
+			}
 		?>
 	</head>
 	<body>

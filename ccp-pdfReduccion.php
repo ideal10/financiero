@@ -175,7 +175,7 @@ EOD;
 	$posy=$pdf->GetY();
 	$pdf->SetY($posy+1);
 
-	$pdf->Cell(15,5,'Tipo cuenta',1,0,'C',false,'T','C');
+	$pdf->Cell(15,5,'Tipo cuenta',1,0,'C',false,0,0,false,'T','C');
     $pdf->Cell(20,5,'Tipo de gasto',1,0,'C',false,0,0,false,'T','C');
     $pdf->Cell(20,5,'Sec. presupuestal',1,0,'C',false,0,0,false,'T','C');
     $pdf->Cell(16,5,'Medio de pago',1,0,'C',false,0,0,false,'T','C');
@@ -188,7 +188,7 @@ EOD;
     $pdf->Cell(30,5,'Valor gastos',1,1,'C',false,0,0,false,'T','C');
 	$con=0;
 
-	while ($con<count($_POST['tipoCuenta']))
+	while ($_POST['tipoCuenta'] != null && $con<count($_POST['tipoCuenta']))
 	{
 		$altura=6;
 		$altini=6;
@@ -246,7 +246,7 @@ EOD;
 	}
 	$pdf->MultiCell(280,8,'SON: '.strtoupper($_POST['letras']." M/CTE"),1,'L',false,1,'','',true,0,false,true,8,'M',false); // Valor letra
 	
-	for($x=0;$x<count($_POST['ppto']);$x++)
+	for($x=0;$_POST['ppto'] != null && $x<count($_POST['ppto']);$x++)
 	{
 		$pdf->ln(20);
 		$v=$pdf->gety();

@@ -4,8 +4,8 @@
 	require "funciones.inc";
 	require "conversor.php";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 	$scroll=$_GET['scrtop'];
@@ -108,8 +108,8 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
         <?php
-		$numpag=$_GET[numpag];
-		$limreg=$_GET[limreg];
+		$numpag=$_GET['numpag'];
+		$limreg=$_GET['limreg'];
 		$scrtop=22*$totreg;
 		?>
 		<table>
@@ -132,17 +132,17 @@
             </div>
         </div>
 		<?php
-			$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
+			$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 			$vigencia=$vigusu;
-			if ($_GET[idplano]!=""){echo "<script>document.getElementById('codrec').value=$_GET[idplano];</script>";}
+			if ($_GET['idplano']!=""){echo "<script>document.getElementById('codrec').value=$_GET[idplano];</script>";}
 			$sqlr="select MIN(numero), MAX(numero) from tesoplanos ORDER BY numero";
-			$res=mysql_query($sqlr,$linkbd);
-			$r=mysql_fetch_row($res);
-			$_POST[minimo]=$r[0];
-			$_POST[maximo]=$r[1];
-			if($_POST[oculto]==""){
-				if ($_POST[codrec]!="" || $_GET[idplano]!=""){
-					if($_POST[codrec]!=""){
+			$res=mysqli_query($sqlr,$linkbd);
+			$r=mysqli_fetch_row($res);
+			$_POST['minimo']=$r[0];
+			$_POST['maximo']=$r[1];
+			if($_POST['oculto']==""){
+				if ($_POST['codrec']!="" || $_GET['idplano']!=""){
+					if($_POST['codrec']!=""){
 						$sqlr="select *from tesoplanos where numero='$_POST[codrec]'";
 					}
 					else{
@@ -152,81 +152,81 @@
 				else{
 					$sqlr="select * from  tesoplanos ORDER BY numero DESC";
 				}
-				$res=mysql_query($sqlr,$linkbd);
-				$row=mysql_fetch_row($res);
-			   	$_POST[idcomp]=$row[0];
+				$res=mysqli_query($linkbd,$sqlr);
+				$row=mysqli_fetch_row($res);
+			   	$_POST['idcomp']=$row[0];
 			}
 
-			if(!$_POST[oculto])
+			if(!$_POST['oculto'])
 			{
 				$sqlr="Select *from tesoplanos where numero='$_POST[idcomp]'";
-				$res=mysql_query($sqlr,$linkbd);
+				$res=mysqli_query($sqlr,$linkbd);
 				//echo $sqlr;
-				while($row=mysql_fetch_row($res))
+				while($row=mysqli_fetch_row($res))
 				{
-					$_POST[idcomp]=$row[0];
-					$_POST[fecha]=$row[1];
-					$_POST[vigencia]=$row[2];
-					$_POST[convenio]=$row[3];
-					$_POST[banco]=$row[4];
-					$_POST[nbanco]=$row[5];
-					$_POST[concepto]=$row[6];
-					$_POST[numreg]=$row[9];
-					$_POST[fecarc]=$row[10];
-					$_POST[modlec]=$row[11];
-					$_POST[valtot]=$row[8];
+					$_POST['idcomp']=$row[0];
+					$_POST['fecha']=$row[1];
+					$_POST['vigencia']=$row[2];
+					$_POST['convenio']=$row[3];
+					$_POST['banco']=$row[4];
+					$_POST['nbanco']=$row[5];
+					$_POST['concepto']=$row[6];
+					$_POST['numreg']=$row[9];
+					$_POST['fecarc']=$row[10];
+					$_POST['modlec']=$row[11];
+					$_POST['valtot']=$row[8];
 				}
 			$sqld="Select tesoplanos_det.*, CONCAT(terceros.nombre1, ' ', terceros.nombre2, ' ', terceros.apellido1, ' ', terceros.apellido2, ' ', terceros.razonsocial) from tesoplanos_det left join terceros on tesoplanos_det.tercero=terceros.cedulanit where tesoplanos_det.plano='$_POST[idcomp]'";
-				$resd=mysql_query($sqld,$linkbd);
+				$resd=mysqli_query($linkbd,$sqld	);
 				//echo $sqlr;
-				while($wdet=mysql_fetch_row($resd)){
-					$_POST[tpreg][]=$wdet[4];
-					$_POST[fecrec][]=$wdet[2];
-					$_POST[horec][]=$wdet[3];
-					$_POST[nitpag][]=$wdet[6];
-					$_POST[nompag][]=$wdet[9];
-					$_POST[codliq][]=$wdet[7];
-					$_POST[ref2][]=$wdet[8];
-					$_POST[valrec][]=$wdet[5];
+				while($wdet=mysqli_fetch_row($resd)){
+					$_POST['tpreg'][]=$wdet[4];
+					$_POST['fecrec'][]=$wdet[2];
+					$_POST['horec'][]=$wdet[3];
+					$_POST['nitpag'][]=$wdet[6];
+					$_POST['nompag'][]=$wdet[9];
+					$_POST['codliq'][]=$wdet[7];
+					$_POST['ref2'][]=$wdet[8];
+					$_POST['valrec'][]=$wdet[5];
 				}
 			//PARAMETROS GRALES
 				$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_CAJA'";
-				$res=mysql_query($sqlr,$linkbd);
-				while ($row =mysql_fetch_row($res)) 
+				$res=mysqli_query($linkbd,$sqlr);
+				while ($row =mysqli_fetch_row($res)) 
 				{
-					$_POST[cuentacaja]=$row[0];
+					$_POST['cuentacaja']=$row[0];
 				}
 				$sqlr="select valor_inicial,valor_final, tipo from dominios where nombre_dominio='COBRO_RECIBOS' AND descripcion_valor='$vigusu' and  tipo='S'";
-				$res=mysql_query($sqlr,$linkbd);
-				while ($row =mysql_fetch_row($res)) 
+				$res=mysqli_query($linkbd,$sqlr);
+				while ($row =mysqli_fetch_row($res)) 
 				{
-	 				$_POST[cobrorecibo]=$row[0];
-	 				$_POST[vcobrorecibo]=$row[1];
-	 				$_POST[tcobrorecibo]=$row[2];	 
+	 				$_POST['cobrorecibo']=$row[0];
+	 				$_POST['vcobrorecibo']=$row[1];
+	 				$_POST['tcobrorecibo']=$row[2];	 
 				}
 			}
 			//NEXT
 			$sqln="select *from tesoplanos WHERE numero > '$_POST[idcomp]' ORDER BY numero ASC LIMIT 1";
-			$resn=mysql_query($sqln,$linkbd);
-			$row=mysql_fetch_row($resn);
+			$resn=mysqli_query($linkbd,$sqln);
+			$row=mysqli_fetch_row($resn);
 			$next="'".$row[0]."'";
 			//PREV
 			$sqlp="select *from tesoplanos WHERE numero < '$_POST[idcomp]' ORDER BY numero DESC LIMIT 1";
-			$resp=mysql_query($sqlp,$linkbd);
-			$row=mysql_fetch_row($resp);
+			$resp=mysqli_query($linkbd,$sqlp);
+			$row=mysqli_fetch_row($resp);
 			$prev="'".$row[0]."'";
 		?>
  		<form name="form2" method="post" action="" enctype="multipart/form-data"> 
 			<input type="hidden" name="vguardar" id="vguardar" value="">
- 			<input name="encontro" type="hidden" value="<?php echo $_POST[encontro]?>" >
-            <input name="cobrorecibo" type="hidden" value="<?php echo $_POST[cobrorecibo]?>" >
-            <input name="vcobrorecibo" type="hidden" value="<?php echo $_POST[vcobrorecibo]?>" >
-            <input name="tcobrorecibo" type="hidden" value="<?php echo $_POST[tcobrorecibo]?>" > 
-            <input name="codcatastral" type="hidden" value="<?php echo $_POST[codcatastral]?>" >
-           	<input type="hidden" name="cuentacaja"  value="<?php echo $_POST[cuentacaja]?>"/>
-           	<input type="hidden" name="cuotas"  value="<?php echo $_POST[cuotas]?>"/>
-           	<input type="hidden" name="tcuotas"  value="<?php echo $_POST[tcuotas]?>"/>
-           	<input type="hidden" name="tercero"  value="<?php echo $_POST[tercero]?>"/>
+ 			<input name="encontro" type="hidden" value="<?php echo $_POST['encontro']?>" >
+            <input name="cobrorecibo" type="hidden" value="<?php echo $_POST['cobrorecibo']?>" >
+            <input name="vcobrorecibo" type="hidden" value="<?php echo $_POST['vcobrorecibo']?>" >
+            <input name="tcobrorecibo" type="hidden" value="<?php echo $_POST['tcobrorecibo']?>" > 
+            <input name="codcatastral" type="hidden" value="<?php echo $_POST['codcatastral']?>" >
+           	<input type="hidden" name="cuentacaja"  value="<?php echo $_POST['cuentacaja']?>"/>
+           	<input type="hidden" name="cuotas"  value="<?php echo $_POST['cuotas']?>"/>
+           	<input type="hidden" name="tcuotas"  value="<?php echo $_POST['tcuotas']?>"/>
+           	<input type="hidden" name="tercero"  value="<?php echo $_POST['tercero']?>"/>
     		<table class="inicio" style="width:99.7%;">
       			<tr >
         			<td class="titulos" colspan="7">Base Recaudo Bancos</td>
@@ -236,15 +236,15 @@
         			<td class="saludo1" style="width:2cm;">No Recaudo:</td>
         			<td style="width:20%;">
 	        	    	<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
-                        <input type="text" name="idcomp" id="idcomp" value="<?php echo $_POST[idcomp]?>" onKeyUp="return tabular(event,this)" style="width:60%;" readonly />
+                        <input type="text" name="idcomp" id="idcomp" value="<?php echo $_POST['idcomp']?>" onKeyUp="return tabular(event,this)" style="width:60%;" readonly />
 	    	            <a href="#" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
-						<input type="hidden" value="<?php echo $_POST[maximo]?>" name="maximo" id="maximo">
-						<input type="hidden" value="<?php echo $_POST[minimo]?>" name="minimo" id="minimo">
-						<input type="hidden" value="<?php echo $_POST[codrec]?>" name="codrec" id="codrec">
+						<input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo" id="maximo">
+						<input type="hidden" value="<?php echo $_POST['minimo']?>" name="minimo" id="minimo">
+						<input type="hidden" value="<?php echo $_POST['codrec']?>" name="codrec" id="codrec">
                    	</td>
 	  				<td class="saludo1" style="width:2.5cm;">Fecha: </td>
         			<td style="width:18%;">
-						<input type="text" name="fecha" value="<?php echo $_POST[fecha]?>" maxlength="10" style="width:80%;" readonly />&nbsp;
+						<input type="text" name="fecha" value="<?php echo $_POST['fecha']?>" maxlength="10" style="width:80%;" readonly />&nbsp;
 					</td>
         			<td class="saludo1" style="width:2.5cm;">Vigencia:</td>
 		  			<td style="width:12%;"><input type="text" id="vigencia" name="vigencia" style="width:100%;" readonly></td>
@@ -254,54 +254,54 @@
         			<td class="saludo1" style="width:2.5cm;">Modo de Lectura:</td>
                     <td>
 						<select id="modlec" name="modlec" onKeyUp="return tabular(event,this)" style="width:80%;" disabled >
-         					<option value="1" <?php if($_POST[modlec]=='1') echo "SELECTED"; ?>>Archivo Plano</option>
-          					<option value="2" <?php if($_POST[modlec]=='2') echo "SELECTED"; ?>><?php echo utf8_decode('Código de Barras') ?></option>
+         					<option value="1" <?php if($_POST['modlec']=='1') echo "SELECTED"; ?>>Archivo Plano</option>
+          					<option value="2" <?php if($_POST['modlec']=='2') echo "SELECTED"; ?>><?php echo utf8_decode('Código de Barras') ?></option>
         				</select>
 					</td>
 					<?php
 					echo'<td class="saludo1">Recaudado en:</td>
 					<td>
-						<input type="text" id="nbanco" name="nbanco" value="'.$_POST[nbanco].'" style="width:100%;" readonly>
+						<input type="text" id="nbanco" name="nbanco" value="'.$_POST['nbanco'].'" style="width:100%;" readonly>
 					</td>
 					<td class="saludo1">Cuenta:</td>
 					<td>
-						<input type="text" id="banco" name="banco" value="'.$_POST[banco].'" style="width:100%;" readonly>
+						<input type="text" id="banco" name="banco" value="'.$_POST['banco'].'" style="width:100%;" readonly>
 					</td>';
 					?>
                	</tr>
 				<tr>
 					<td class='saludo1'>Tipo:</td>
                     <td>
-						<input type='text' id='tpcta' name='tpcta' value='<?php echo $_POST[tpcta]; ?>' style='width:100%;' readonly>
+						<input type='text' id='tpcta' name='tpcta' value='<?php echo $_POST['tpcta']; ?>' style='width:100%;' readonly>
                    	</td>
 					<td class='saludo1'>Convenio:</td>
                     <td>
-						<input type='text' id='convenio' name='convenio' value='<?php echo $_POST[convenio]; ?>' style='width:100%;' readonly>
+						<input type='text' id='convenio' name='convenio' value='<?php echo $_POST['convenio']; ?>' style='width:100%;' readonly>
                    	</td>
 					<td class='saludo1'>No. Registros:</td>
                     <td>
-						<input type='text' id='numreg' name='numreg' value='<?php echo $_POST[numreg]; ?>' style='width:100%; text-align:center;' readonly>
+						<input type='text' id='numreg' name='numreg' value='<?php echo $_POST['numreg']; ?>' style='width:100%; text-align:center;' readonly>
                    	</td>
 				</tr>
 				<tr>
                 	<td class="saludo1">Fecha Archivo:</td>
                     <td>
-						<input type="text" name="fecarc" value="<?php echo $_POST[fecarc] ?>" style="width:100%;" readonly>
+						<input type="text" name="fecarc" value="<?php echo $_POST['fecarc'] ?>" style="width:100%;" readonly>
 					</td>
                 	<td class="saludo1">Valor Total:</td>
                     <td>
-						<input type="text" name="valtot" value="<?php echo number_format($_POST[valtot],2,',','.') ?>" style="width:100%; text-align:right;" readonly>
+						<input type="text" name="valtot" value="<?php echo number_format($_POST['valtot'],2,',','.') ?>" style="width:100%; text-align:right;" readonly>
 					</td>
 				</tr>
 	  			<tr>
                 	<td class="saludo1">Concepto:</td>
                     <td colspan="5">
-						<input type="text" name="concepto" value="<?php echo $_POST[concepto] ?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly>
+						<input type="text" name="concepto" value="<?php echo $_POST['concepto'] ?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly>
 					</td>
 	  			</tr>
       		</table>
-            <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto] ?>"/>
-			<input type="hidden" name="trec" value="<?php echo $_POST[trec]?>"/>
+            <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto'] ?>"/>
+			<input type="hidden" name="trec" value="<?php echo $_POST['trec']?>"/>
 	    	<input type="hidden" name="agregadet" value="0"/>
      		<div class="subpantallac7"  style="height:61.3%; width:99.6%; overflow-x:hidden;" id="divdet">
 	   			<table class="inicio">
@@ -319,17 +319,17 @@
 		  				'".$_POST[valrec][$f]."'=0;
 						$co="saludo1a";
 		  				$co2="saludo2";
-		 				for ($x=0;$x<count($_POST[codliq]);$x++)
+		 				for ($x=0;$x<count($_POST['codliq']);$x++)
 		 				{		 
 		 					echo "
-							<input type='hidden' name='tpreg[]' value='".$_POST[tpreg][$x]."'>
-							<input type='hidden' name='fecrec[]' value='".$_POST[fecrec][$x]."'>
-							<input type='hidden' name='nitpag[]' value='".$_POST[nitpag][$x]."'>
-							<input type='hidden' name='nompag[]' value='".$_POST[nompag][$x]."'>
-							<input type='hidden' name='horec[]' value='".$_POST[horec][$x]."'>
-							<input type='hidden' name='codliq[]' value='".$_POST[codliq][$x]."'>
-							<input type='hidden' name='ref2[]' value='".$_POST[ref2][$x]."'>
-							<input type='hidden' name='valrec[]' value='".$_POST[valrec][$x]."'>
+							<input type='hidden' name='tpreg[]' value='".$_POST['tpreg'][$x]."'>
+							<input type='hidden' name='fecrec[]' value='".$_POST['fecrec'][$x]."'>
+							<input type='hidden' name='nitpag[]' value='".$_POST['nitpag'][$x]."'>
+							<input type='hidden' name='nompag[]' value='".$_POST['nompag'][$x]."'>
+							<input type='hidden' name='horec[]' value='".$_POST['horec'][$x]."'>
+							<input type='hidden' name='codliq[]' value='".$_POST['codliq'][$x]."'>
+							<input type='hidden' name='ref2[]' value='".$_POST['ref2'][$x]."'>
+							<input type='hidden' name='valrec[]' value='".$_POST['valrec'][$x]."'>
 							<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 								<td>".($x+1)."</td>
 								<td>".$_POST[fecrec][$x]."</td>

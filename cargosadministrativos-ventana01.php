@@ -80,7 +80,7 @@
 					$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 					$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 				}
-				if($_POST[numpos]==0)
+				if($_POST['numpos']==0)
 				{
 					$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
 					$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";

@@ -486,10 +486,10 @@
 					//ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
 					
 					$fecha124= explode("-",$_POST['fecha']);
-					$f1=mktime(0,0,0,$fecha124[2],$fecha124[1],$fecha124[0]);	
+					$f1=mktime(0,0,0,(int)$fecha124[2],(int)$fecha124[1],(int)$fecha124[0]);	
 					//ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
 					$fecha14= explode("-",$_POST['fecha2']);
-					$f2=mktime(0,0,0,$fecha14[2],$fecha14[1],$fecha14[0]);	
+					$f2=mktime(0,0,0,(int)$fecha14[2],(int)$fecha14[1],(int)$fecha14[0]);	
 					$sumad=0;
 					$sumac=0;	
 					//ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
@@ -594,8 +594,8 @@
    								else 
 								{
 								$concant=0;
-	   								$concant=buscaconciliacion($row[5],$fechafa,$fechaf2);
-									$feconc=buscaconciliacion_fecha($row[5],$fechafa,$fechaf2);					
+	   								$concant=buscaconciliacion($row[5], '', $fechafa, $fechaf2, $_POST['cuenta']);
+									$feconc=buscaconciliacion_fecha($row[5], '', $fechafa, $fechaf2, $_POST['cuenta']);					
 									if($concant>=1)
 		 							{
 										echo "<input type='hidden' name='conciliadoanterior[]'  value='$row[5]'>";

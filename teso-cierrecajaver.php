@@ -507,8 +507,11 @@
 			echo "<tr><td class='saludo1a'>Total Predial:</td><td><input type='hidden' name='totalpredial2' value='$_POST[totalpredial2]' ><input type='text' name='totalpredial' value='$_POST[totalpredial]' ></td><td class='saludo1a'>Total Industria y Comercio:</td><td><input type='hidden' name='totalindustria2' value='$_POST[totalindustria2]' ><input type='text' name='totalindustria' value='$_POST[totalindustria]' ></td><td class='saludo1a'>Total Otros:</td><td><input type='hidden' name='totalotros2' value='$_POST[totalotros2]' ><input type='text' name='totalotros' value='$_POST[totalotros]' ></td></tr>";	 
 			
 			echo "</table>";
-	 
-			$cv=count($detalles);
+			$cv = 0;
+			if($detalles != null){
+				$cv=count($detalles);
+			}
+			
 			$acumula=array();
 			$nombresi=array();	  
 			$calculando=array();

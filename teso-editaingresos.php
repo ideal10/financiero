@@ -649,7 +649,7 @@
 
 					if ($row[0]=='C'){ 
 						$_POST['dcuentas'][$cont]=$row[2];
-						$_POST['dncuentas'][$cont]=buscaNombreCuentaCCPET($row[2], 1);
+						$_POST['dncuentas'][$cont]=buscaNombreCuentaCCPETIngresosSel($row[2]);
 						$_POST['dvalores'][$cont]=$row[3];	
 						$_POST['dnconceptos'][$cont]=$row1[0]." ".$row1[1];
 						$_POST['dconceptos'][$cont]=$row1[0];
@@ -659,7 +659,7 @@
 					if($row[0]=='S')
 					{
 						$_POST['cuenta']=$row[2];
-						$_POST['ncuenta']=buscaNombreCuentaCCPET($row[2], 1);
+						$_POST['ncuenta']=buscaNombreCuentaCCPETIngresosSel($row[2]);
 						$_POST['valor']=$row[3];			 
 						$_POST['concecont']=$row[4];
 						$clasificadorEncontrado = $row[5];
@@ -747,15 +747,24 @@
 					if($_POST['bc']!='')
 					{
 						//var_dump($_POST['cuenta']);
-						$nresul=buscaNombreCuentaCCPET($_POST['cuenta'], 1);			
+						$nresul=buscaNombreCuentaCCPETIngresosSel($_POST['cuenta']);			
 
 						if($nresul!='')
 						{
-							$_POST['ncuenta']=utf8_decode($nresul);
+							$_POST['ncuenta']=$nresul;
 						}
 						else
 						{
-							$_POST['ncuenta']="";	
+                            echo "  <script>
+                                        swal.fire({
+                                            icon: 'error',
+                                            title: 'Error',
+                                            text: 'No esta habilitada esta cuenta: " . $_POST['cuenta'] . "'
+                                        })
+                                    </script>";
+
+                            $_POST['ncuenta']="";
+                            $_POST['cuenta']="";
 						}
 					}
 
@@ -1273,10 +1282,10 @@
 										//**** busca cuenta
 										if($_POST['bc']!='')
 										{
-											$nresul=buscaNombreCuentaCCPET($_POST['cuenta'], 1);
-											if($nresul!='')
+											$nresul=buscaNombreCuentaCCPETIngresosSel($_POST['cuenta']);
+											if($nresul != '')
 											{
-												$_POST['ncuenta']=utf8_decode($nresul);
+												$_POST['ncuenta'] = $nresul;
 									?>
 									<script>
 										document.getElementById('agregar').focus();
@@ -1286,8 +1295,16 @@
 											}
 											else
 											{
-												$_POST['ncuenta']="";
-									
+												
+                                                echo "  <script>
+                                                            swal.fire({
+                                                                icon: 'error',
+                                                                title: 'Error',
+                                                                text: 'No esta habilitada esta cuenta: " . $_POST['cuenta'] . "'
+                                                            })
+                                                        </script>";
+                                                $_POST['ncuenta'] = "";
+                                                $_POST['cuenta']="";
 											}
 										}
 									?>
@@ -1365,10 +1382,21 @@
 												{
 													for($x=0;$x<count($_POST['dcuentas']);$x++)
 													{
-														$sqlr="SELECT nombre FROM cuentasingresosccpet WHERE codigo='".$_POST['dcuentas'][$x]."'";
-														$res=mysqli_query($linkbd, $sqlr);
-														$row=mysqli_fetch_row($res);
-														$_POST['dncuentas'][$x]=$row[0];
+														$sqlr = "SELECT nombre FROM cuentasingresosccpetseleccionadas WHERE codigo='".$_POST['dcuentas'][$x]."'";
+														$res = mysqli_query($linkbd, $sqlr);
+														$row = mysqli_fetch_row($res);
+                                                        if(!empty($row[0])){
+                                                            $_POST['dncuentas'][$x]=$row[0];
+                                                        }else{
+                                                            $_POST['dncuentas'][$x]="";
+                                                            echo "  <script>
+                                                                        swal.fire({
+                                                                            icon: 'error',
+                                                                            title: 'Error',
+                                                                            text: 'No esta habilitada esta cuenta: " . $_POST['dcuentas'][$x] . "'
+                                                                        })
+                                                                    </script>";
+                                                        }
 													}
 												}
 												for ($x=0;$x<count($_POST['dcuentas']);$x++)

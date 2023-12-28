@@ -3,11 +3,11 @@
 	require "funciones.inc";
 	require "conversor.php";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_V7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE  6
 	date_default_timezone_set("America/Bogota");
-	$_POST[oculto2]=$_GET[oculto2];
+	$_POST['oculto2']=$_GET['oculto2'];
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">

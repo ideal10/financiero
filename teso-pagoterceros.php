@@ -661,7 +661,7 @@
 						$totaldes=0;
 						$co="saludo1a";
 		  				$co2="saludo2";
-						for ($x=0;$x<count($_POST['ddescuentos']);$x++)
+						for ($x=0;$_POST['ddescuentos'] != null && $x<count($_POST['ddescuentos']);$x++)
 		 				{		 
 		 					echo "
 							<input type='hidden' name='dndescuentos[]' value='".$_POST['dndescuentos'][$x]."'/>
@@ -734,7 +734,7 @@
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 						$fechaf1=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 						//**** buscar movimientos
-						for ($x=0;$x<count($_POST['ddescuentos']);$x++)
+						for ($x=0;$_POST['ddescuentos'] != null && $x<count($_POST['ddescuentos']);$x++)
 		 				{	
 		 					$tm=strlen($_POST['ddescuentos'][$x]);
 							//********** RETENCIONES *********

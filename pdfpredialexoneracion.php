@@ -256,7 +256,7 @@
 	$pdf->Cell(35,4,'AVALUO','LBR',0,'C');
 	$pdf->Cell(144,4,'DESCRIPCION','LBR',0,'C');
 	$pdf->SetY(77.7);
-	for($x=0;$x<count($_POST['pvigencias']);$x++)
+	for($x=0;$_POST['pvigencias'] != null && $x<count($_POST['pvigencias']);$x++)
 	{	
 		//$interes=$_POST[dinteres1][$cont]+$_POST[dipredial][$cont];
 		$pdf->Cell(20,4,''.$_POST['pvigencias'][$x],'BR',0,'C');
@@ -269,7 +269,7 @@
 		}
 	}
 	$cont=0;
-	while($cont<(6-count($_POST['pvigencias'])))
+	while($_POST['pvigencias'] != null && $cont<(6-count($_POST['pvigencias'])))
  	{
 		$pdf->Cell(20,4,'---','BR',0,'C');
 	 	$pdf->Cell(35,4,'---','LBR',0,'C');

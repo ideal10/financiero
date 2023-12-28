@@ -106,7 +106,7 @@
 			</table>    
 			<div class="subpantallap" style="height:68.5%; width:99.6%; overflow-x:hidden;">
 				<?php	
-					$sqlr="SELECT * FROM tesopazysalvo WHERE id_recaudo=$_POST[var1]";
+					$sqlr="SELECT * FROM tesopazysalvo WHERE idrecibo='$_POST[var1]'";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$row = mysqli_fetch_row($resp);
 					$oculto = $_POST['oculto'];

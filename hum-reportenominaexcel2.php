@@ -1,9 +1,9 @@
 <?php
-	require_once 'PHPExcel/Classes/PHPExcel.php';
-	require"comun.inc";
-	require"funciones.inc";
+	require __DIR__ . '/vendor/autoload.php';
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$objPHPExcel = new PHPExcel();
+	$objPHPExcel = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
 		->setCreator("SPID")
@@ -20,27 +20,27 @@
 	$objFont->setName('Courier New');
 	$objFont->setSize(15);
 	$objFont->setBold(true);
-	$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-	$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+	$objFont->setUnderline(PhpOffice\PhpSpreadsheet\Style\Font::UNDERLINE_SINGLE);
+	$objFont->getColor()->setARGB( PhpOffice\PhpSpreadsheet\Style\Color::COLOR_BLACK);
 	$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
-	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+	$objAlign->setHorizontal(PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
+	$objAlign->setVertical(PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER);
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2:R2")
 		-> getFill ()
-		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> setFillType (PhpOffice\PhpSpreadsheet\Style\Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A1")	
 		-> getFill ()
-		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> setFillType (PhpOffice\PhpSpreadsheet\Style\Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('A6E5F3');
 	$borders = array(
 		'borders' => array(
 			'allborders' => array(
-				'style' => PHPExcel_Style_Border::BORDER_THIN,
+				'style' => PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
 				'color' => array('argb' => 'FF000000'),
 			)
 		),
@@ -66,27 +66,27 @@
 			->setCellValue('Q2', 'TOTAL DEDUCCIONES')
 			->setCellValue('R2', 'NETO A PAGAR');
 	$i=3;
-	for($ii=0;$ii<count ($_POST['cont']);$ii++)
+	for($ii=0;$_POST['cont'] != null && $ii<count ($_POST['cont']);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("A$i", $_POST['cont'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B$i", utf8_encode($_POST['empleados'][$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$i", $_POST['docempleados'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("D$i", round($_POST['basico'][$ii]), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("E$i", $_POST['dias'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("F$i", $_POST['diasn'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("G$i", round($_POST['deveng'][$ii]), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("H$i", round($_POST['auxali'][$ii]), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("I$i", round($_POST['auxtrans'][$ii]), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("J$i", round($_POST['horas_ex'][$ii]), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("K$i", round($_POST['totaldev'][$ii]), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("L$i", round($_POST['salud'][$ii]), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("M$i", round($_POST['pension'][$ii]), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("N$i", round($_POST['fsoli'][$ii]), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("O$i", round($_POST['retefuen'][$ii]), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("P$i", round($_POST['otrasded'][$ii]), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("Q$i", round($_POST['totalded'][$ii]), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("R$i", round($_POST['netopag'][$ii]), PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("A$i", $_POST['cont'][$ii], PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("B$i", utf8_encode($_POST['empleados'][$ii]), PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$i", $_POST['docempleados'][$ii], PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("D$i", round($_POST['basico'][$ii]), PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("E$i", $_POST['dias'][$ii], PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("F$i", $_POST['diasn'][$ii], PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("G$i", round($_POST['deveng'][$ii]), PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("H$i", round($_POST['auxali'][$ii]), PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("I$i", round($_POST['auxtrans'][$ii]), PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("J$i", round($_POST['horas_ex'][$ii]), PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("K$i", round($_POST['totaldev'][$ii]), PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("L$i", round($_POST['salud'][$ii]), PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("M$i", round($_POST['pension'][$ii]), PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("N$i", round($_POST['fsoli'][$ii]), PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("O$i", round($_POST['retefuen'][$ii]), PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("P$i", round($_POST['otrasded'][$ii]), PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("Q$i", round($_POST['totalded'][$ii]), PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("R$i", round($_POST['netopag'][$ii]), PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_NUMERIC);
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:R$i")->applyFromArray($borders);
 		$i++;
 	}
@@ -120,7 +120,7 @@ header('Content-Type: application/vnd.ms-excel');
 header('Content-Disposition: attachment;filename="Reporte de Nomina.xlsx"');
 header('Cache-Control: max-age=0');
  
-$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+$objWriter=\PhpOffice\PhpSpreadsheet\IOFactory::createWriter($objPHPExcel,'Xlsx');
 $objWriter->save('php://output');
 exit;
 

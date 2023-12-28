@@ -427,7 +427,7 @@
 										<td style='width:5%;text-align:center;'>Destino de compra</td>
 									</tr>";
 								$_POST['cuentagas'] = 0;
-								for($x = 0; $x < count($_POST['nomCuenta']); $x++)
+								for($x = 0;$_POST['nomCuenta'] != null && $x < count($_POST['nomCuenta']); $x++)
 								{
 									echo"
 									<tr class='$co'>
@@ -530,7 +530,7 @@
 									<td style='text-align:center;' colspan='2'>Cuenta Credito</td>
 								</tr>";
 							$_POST['cuentagas'] = 0;
-							for($x = 0; $x < count($_POST['nomCuenta']); $x++)
+							for($x = 0; $_POST['nomCuenta'] != null && $x < count($_POST['nomCuenta']); $x++)
 							{
 								echo"
 								<tr class='$co'>
@@ -873,7 +873,7 @@
 							<input type='hidden' name='eliminad' id='eliminad'>
 							<?php
 							$totaldes = 0;
-							for ($x = 0; $x<count($_POST['ddescuentos']); $x++)
+							for ($x = 0;$_POST['ddescuentos'] != null && $x<count($_POST['ddescuentos']); $x++)
 							{
 								echo "
 								<input type='hidden' name='dndescuentos[]' value='".$_POST['dndescuentos'][$x]."'>
@@ -929,7 +929,7 @@
 									<td style='text-align:center;'>Contabiliza</td>
 								</tr>";
 							$_POST['cuentagas'] = 0;
-							for($x = 0; $x < count($_POST['nomCuenta']); $x++)
+							for($x = 0;$_POST['nomCuenta'] != null && $x < count($_POST['nomCuenta']); $x++)
 							{
 								echo"
 								<tr class='$co'>

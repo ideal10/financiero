@@ -47,6 +47,7 @@
 								<img src="imagenes/buscad.png" class="mgbt" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('serv-principal','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
 								<img src="imagenes/excel.png" title="Excel" @click="bajarExcel" class="mgbt">
+								<a href="serv-menuInformes"><img src="imagenes/iratras.png" class="mgbt" alt="Atrás"></a>
 							</td>
 						</tr>
 					</table>

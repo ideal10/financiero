@@ -284,7 +284,7 @@
 
 						$mes1=substr($_POST['periodo'],1,2);
 						$mes2=substr($_POST['periodo'],3,2);
-						$vig=$_POST['vigencias']-1;
+						$vig=(int)$_POST['vigencias']-1;
 						$numero = cal_days_in_month(CAL_GREGORIAN,$mes2,$vig);
 						
 						$_POST['fecha']='01'.'/'.$mes1.'/'.$_POST['vigencias'];

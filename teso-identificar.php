@@ -315,7 +315,7 @@
                 $_POST['dcoding']= array();
                 $_POST['dncoding']= array();
                 $_POST['dvalores']= array();
-                $sqlr="select distinct *from  tesosinidentificar_det where tesosinidentificar_det.id_recaudo=$_POST[idrecaudo]";	
+                $sqlr="select distinct *from  tesosinidentificar_det where tesosinidentificar_det.id_recaudo='.$_POST[idrecaudo].'";	
                 $res=mysqli_query($linkbd,$sqlr);
                 $cont=0;
                 //echo $sqlr;
@@ -328,7 +328,7 @@
                     $_POST['dvalores'][]=$row[3];		
                 }
         
-                $sqlr="select distinct *from tesosinidentificar where tesosinidentificar.id_recaudo=$_POST[idrecaudo]";	
+                $sqlr="select distinct *from tesosinidentificar where tesosinidentificar.id_recaudo='.$_POST[idrecaudo].'";	
                 $res=mysqli_query($linkbd,$sqlr);
                 $cont=0;
                 //echo $sqlr;
@@ -345,7 +345,7 @@
                     //echo ";}";
                     $_POST['dnbanco']=buscatercero($row[4]);
                 }
-                $sqlr = "select distinct *from tesosinidentificar,tesobancosctas where tesobancosctas.ncuentaban= tesosinidentificar.ncuentaban AND tesosinidentificar.id_recaudo=$_POST[idrecaudo]";
+                $sqlr = "select distinct *from tesosinidentificar,tesobancosctas where tesobancosctas.ncuentaban= tesosinidentificar.ncuentaban AND tesosinidentificar.id_recaudo='.$_POST[idrecaudo].'";
                 
                 $res=mysqli_query($linkbd,$sqlr);
                 while ($row =mysqli_fetch_row($res)) 

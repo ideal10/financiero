@@ -1,19 +1,19 @@
 <?php 
 	
-	require_once 'PHPExcel/Classes/PHPExcel.php';//Incluir la libreria PHPExcel 
+	require __DIR__ . '/vendor/autoload.php';//Incluir la libreria PHPExcel 
 	include 'PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
-	$objReader = PHPExcel_IOFactory::createReader('Excel2007');// Leemos un archivo Excel 2007
+	$objPHPExcel = new \PhpOffice\PhpSpreadsheet\Spreadsheet();// Crea un nuevo objeto PHPExcel
+	$objReader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xlsx');// Leemos un archivo Excel 2007
 	$objPHPExcel = $objReader->load("formatos/FORMATOS ALCALDIA.xlsx");
 	$borders = array(
       'borders' => array(
         'allborders' => array(
-          'style' => PHPExcel_Style_Border::BORDER_THIN,
+          'style' => PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
           'color' => array('argb' => 'FF000000'),
         )
       ),
@@ -62,27 +62,27 @@
 		-> setRGB ('000000');
 		$objPHPExcel->getActiveSheet()->getStyle($filbor)->applyFromArray($borders);
 		$objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("A".$xy,  "1", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B".$xy, utf8_encode($rowt[0]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C".$xy, utf8_encode($row[0]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D".$xy, utf8_encode($rowt[1]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("E".$xy, utf8_encode($rowt[2]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("F".$xy, utf8_encode($rowt[3]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("G".$xy, utf8_encode($rowt[4]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("H".$xy, utf8_encode($rowt[5]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("I".$xy, utf8_encode($row[1]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("J".$xy, utf8_encode($rowf[0]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("K".$xy, utf8_encode($rowf[1]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("L".$xy, utf8_encode($row[2]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("M".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("N".$xy, utf8_encode(round($valimp,0)), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("O".$xy, $npm, PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("P".$xy, utf8_encode($rowPredialAnt[0]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("Q".$xy, $matriculoInmo, PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("R".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("S".$xy, utf8_encode($tipre), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("T".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("U".$xy, $row[6], PHPExcel_Cell_DataType :: TYPE_STRING);
+		->setCellValueExplicit ("A".$xy,  "1", PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("B".$xy, utf8_encode($rowt[0]), PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C".$xy, utf8_encode($row[0]), PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D".$xy, utf8_encode($rowt[1]), PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("E".$xy, utf8_encode($rowt[2]), PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F".$xy, utf8_encode($rowt[3]), PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("G".$xy, utf8_encode($rowt[4]), PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("H".$xy, utf8_encode($rowt[5]), PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("I".$xy, utf8_encode($row[1]), PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("J".$xy, utf8_encode($rowf[0]), PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("K".$xy, utf8_encode($rowf[1]), PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("L".$xy, utf8_encode($row[2]), PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("M".$xy, "0", PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("N".$xy, utf8_encode(round($valimp,0)), PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("O".$xy, $npm, PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("P".$xy, utf8_encode($rowPredialAnt[0]), PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("Q".$xy, $matriculoInmo, PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("R".$xy, "0", PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("S".$xy, utf8_encode($tipre), PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("T".$xy, "0", PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING)
+		->setCellValueExplicit ("U".$xy, $row[6], PhpOffice\PhpSpreadsheet\Cell\DataType :: TYPE_STRING);
 		$xy++;
 	}
 	// Renombrar Hoja
@@ -93,7 +93,7 @@
 	header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 	header('Content-Disposition: attachment;filename="Formato Exogena 1476.xlsx"');
 	header('Cache-Control: max-age=0');
-	$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
+	$objWriter = \PhpOffice\PhpSpreadsheet\IOFactory::createWriter($objPHPExcel, 'Xlsx');
 	$objWriter->save('php://output');
 	exit;
 ?>

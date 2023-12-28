@@ -335,10 +335,10 @@
 								if($ncuenta!='')
 								{
 									$pctasb["$ncuenta"][0]=$ncuenta;
-									$pctasb["$ncuenta"][1]+=$pctasb[$k][1];
-									$pctasb["$ncuenta"][2]+=$pctasb[$k][2];
-									$pctasb["$ncuenta"][3]+=$pctasb[$k][3];
-									$pctasb["$ncuenta"][4]+=$pctasb[$k][4];
+									(int)$pctasb["$ncuenta"][1]+=(int)$pctasb[$k][1];
+									(int)$pctasb["$ncuenta"][2]+=(int)$pctasb[$k][2];
+									(int)$pctasb["$ncuenta"][3]+=(int)$pctasb[$k][3];
+									(int)$pctasb["$ncuenta"][4]+=(int)$pctasb[$k][4];
 								}
 							}
 							$k++;
@@ -460,7 +460,7 @@
 					}
 					echo "<script>document.getElementById('divcarga').style.display='none';</script>";
 				
-					$sqld="SELECT cuenta, count(*) as total FROM ( SELECT cuenta FROM usr_session  NOT IN (SELECT cuenta FROM cuentasaldos)) as list GROUP BY cuenta HAVING total=1";
+					$sqld="SELECT cuenta, count(*) as total FROM ( SELECT cuenta FROM usr_session WHERE cuenta NOT IN (SELECT cuenta FROM cuentasaldos)) as list GROUP BY cuenta HAVING total=1";
 					$resd=mysqli_query($linkbd_v7, $sqld);
 					if(mysqli_num_rows($resd)!=0){
 						echo "<table class='inicio' >

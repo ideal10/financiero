@@ -176,13 +176,25 @@
 					unset($_POST['diferenciacc']);
 					unset($_POST['vigenciaComp']);
 					
-					$_POST['recaudocc']= array_values($_POST['recaudocc']); 
-					$_POST['conceptocc']= array_values($_POST['conceptocc']); 
-					$_POST['valtotaltescc']= array_values($_POST['valtotaltescc']); 
-					$_POST['valtotalcontcc']= array_values($_POST['valtotalcontcc']); 		 		 
-					$_POST['diferenciacc']= array_values($_POST['diferenciacc']);
-					$_POST['vigenciaComp']= array_values($_POST['vigenciaComp']); 
 				
+					if ($_POST['recaudocc'] != null){
+						$_POST['recaudocc']= array_values($_POST['recaudocc']);
+					}
+					if ($_POST['conceptocc'] != null){
+						$_POST['conceptocc']= array_values($_POST['conceptocc']);
+					}
+					if ($_POST['valtotaltescc'] != null){
+						$_POST['valtotaltescc']= array_values($_POST['valtotaltescc']);
+					}
+					if ($_POST['valtotalcontcc'] != null){
+						$_POST['valtotalcontcc']= array_values($_POST['valtotalcontcc']);
+					}
+					if ($_POST['diferenciacc'] != null){
+						$_POST['diferenciacc']= array_values($_POST['diferenciacc']);
+					}
+					if ($_POST['vigenciaComp'] != null){
+						$_POST['vigenciaComp']= array_values($_POST['vigenciaComp']);
+					}
 					$queryDate="";
 					if(isset($_POST['fechafin']) and isset($_POST['fechaini'])){
 
@@ -234,12 +246,15 @@
           ?>
 				
 			<?php
-
+			$crecaudo = 0;
+			if ($_POST['recaudocc'] != null){
+				$crecaudo = count($_POST['recaudocc']);
+			}
 			
 			echo "<div class='subpantallac5' style='height:55%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
 				<table class='inicio' align='center' id='valores' >
 				<tbody>";
-				echo "<tr class='titulos'><td colspan='5'>.:Resultados: ".count($_POST['recaudocc'])."</td></tr>";
+				echo "<tr class='titulos'><td colspan='5'>.:Resultados: ".$crecaudo."</td></tr>";
 				echo "<tr class='titulos ' style='text-align:center;'>
 							<td ></td>
 							<td ></td>
@@ -255,7 +270,7 @@
 							<td id='col7'>Diferencia</td>
 						</tr>";
 						
-				for($k=0; $k<count($_POST['recaudocc']);$k++){
+				for($k=0; $_POST['recaudocc'] != null && $k<count($_POST['recaudocc']);$k++){
 					
 					echo "<input type='hidden' name='recaudocc[]' value='".$_POST['recaudocc'][$k]."'/>";
 					echo "<input type='hidden' name='conceptocc[]' value='".$_POST['conceptocc'][$k]."'/>";

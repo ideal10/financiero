@@ -1,8 +1,8 @@
 <?php
-require"comun.inc";
-require"funciones.inc";
+require "comun.inc";
+require "funciones.inc";
 session_start();
-cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -186,8 +186,8 @@ if (document.form2.consecutivo.value!='' )
 			}
 		</script>";
 		$gidcta=$_GET['idcta'];
-		if((isset($_GET['ruta']))&&($_POST[ruta]==""))
-			$_POST[ruta]=$_GET['ruta'];
+		if((isset($_GET['ruta']))&&($_POST['ruta']==""))
+			$_POST['ruta']=$_GET['ruta'];
 		?>
 </head>
 <body>
@@ -205,60 +205,60 @@ if (document.form2.consecutivo.value!='' )
 </tr></table>
 <tr><td colspan="3" class="tablaprin"> 
 <?php
-$linkbd=conectar_bd();
-$vigusu=vigencia_usuarios($_SESSION[cedulausu]); 
-if($_POST[oculto]=="")
+$linkbd=conectar_v7();
+$vigusu=vigencia_usuarios($_SESSION['cedulausu']); 
+if($_POST['oculto']=="")
 {
 	$sqlv="select *from dominios where nombre_dominio='VIGENCIA_PD' and tipo='S'";
-	$resv=mysql_query($sqlv,$linkbd);
-	$wv=mysql_fetch_row($resv);
+	$resv=mysqli_query($linkbd,$sqlv);
+	$wv=mysqli_fetch_row($resv);
 	$vig1=$wv[0];
 	$vig2=$wv[1];
-	$_POST[padre]='';	
-	$_POST[hijo]='';	
+	$_POST['padre']='';	
+	$_POST['hijo']='';	
 	if(isset($_GET['vigini'])){
 		$vig1=$_GET['vigini'];
 	}
 	if(isset($_GET['vigfin'])){
 		$vig2=$_GET['vigfin'];
-		$_POST[vigplan]=$vig1.' - '.$vig2;
+		$_POST['vigplan']=$vig1.' - '.$vig2;
 	}
 	if(isset($_GET['padret'])){
-		$_POST[padre]=$_GET['padret'];
+		$_POST['padre']=$_GET['padret'];
 	}
 }
 
 ?>
         <?php
-		if($_GET[numpag]!=""){
-			$oculto=$_POST[oculto];
+		if($_GET['numpag']!=""){
+			$oculto=$_POST['oculto'];
 			if($oculto!=2){
-				$_POST[numres]=$_GET[limreg];
-				$_POST[numpos]=$_GET[limreg]*($_GET[numpag]-1);
-				$_POST[nummul]=$_GET[numpag]-1;
+				$_POST['numres']=$_GET['limreg'];
+				$_POST['numpos']=$_GET['limreg']*($_GET['numpag']-1);
+				$_POST['nummul']=$_GET['numpag']-1;
 			}
 		}
 		else{
-			if($_POST[nummul]==""){
-				$_POST[numres]=10;
-				$_POST[numpos]=0;
-				$_POST[nummul]=0;
+			if($_POST['nummul']==""){
+				$_POST['numres']=10;
+				$_POST['numpos']=0;
+				$_POST['nummul']=0;
 			}
 		}
 		?>
  <form name="form2" method="post">
-	<input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-    <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-    <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
+	<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+    <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+    <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
  <table  class="inicio" align="center" >
       <tr >
         <td class="titulos" colspan="1">:: Plan de Desarrollo:  
 			<select name="vigplan" onChange="validar()">
 				<?php
 				$sqlv="select *from dominios where nombre_dominio='VIGENCIA_PD' order by tipo desc, valor_inicial";
-				$resv=mysql_query($sqlv,$linkbd);
-				while($wv=mysql_fetch_row($resv)){
-					if($_POST[vigplan]==$wv[0].' - '.$wv[1]){
+				$resv=mysqli_query($linkbd,$sqlv);
+				while($wv=mysqli_fetch_row($resv)){
+					if($_POST['vigplan']==$wv[0].' - '.$wv[1]){
 						$selected='selected="selected"';
 						$vig1=$wv[0];
 						$vig2=$wv[1];
@@ -270,27 +270,27 @@ if($_POST[oculto]=="")
 				?>
 			</select>
 			<?php
-			if($_POST[oculto]!="")
+			if($_POST['oculto']!="")
 			{
-				if($_POST[atras]==1)
+				if($_POST['atras']==1)
 				{	
 					$crit3=" and presuplandesarrollo.codigo='$_POST[hijo]'";
 					$sqlr="select distinct *from presuplandesarrollo where  presuplandesarrollo.vigencia=$vig1 and  presuplandesarrollo.vigenciaf=$vig2 ".$crit3." order by presuplandesarrollo.codigo";
 					//echo "".$sqlr;
-					$resp=mysql_query($sqlr,$linkbd);	
-					$rowp=mysql_fetch_row($resp);
-					$_POST[padre]=$rowp[2];	
+					$resp=mysqli_query($linkbd,$sqlr);	
+					$rowp=mysqli_fetch_row($resp);
+					$_POST['padre']=$rowp[2];	
 					// $_POST[hijo]='';
 				}
 			}
 			?>
-        <input name="hijo" id="hijo" type="hidden" value="<?php echo $_POST[hijo] ?>">  
-        <input id="padre" name="padre" type="hidden" value="<?php echo $_POST[padre] ?>"> <input id="atras" name="atras" type="hidden" value="0"> 
-        <input name="oculto" id="oculto" type="hidden" value="<?php echo $_POST[oculto] ?>">
-        <input name="oculto2" id="oculto2" type="hidden" value="<?php echo $_POST[oculto2] ?>">
-        <input name="var1" id="var1" type="hidden" value="<?php echo $_POST[var1] ?>">
-        <input name="var2" id="var2" type="hidden" value="<?php echo $_POST[var2] ?>">
-        <input name="ruta" id="ruta" type="hidden" value="<?php echo $_POST[ruta] ?>">
+        <input name="hijo" id="hijo" type="hidden" value="<?php echo $_POST['hijo'] ?>">  
+        <input id="padre" name="padre" type="hidden" value="<?php echo $_POST['padre'] ?>"> <input id="atras" name="atras" type="hidden" value="0"> 
+        <input name="oculto" id="oculto" type="hidden" value="<?php echo $_POST['oculto'] ?>">
+        <input name="oculto2" id="oculto2" type="hidden" value="<?php echo $_POST['oculto2'] ?>">
+        <input name="var1" id="var1" type="hidden" value="<?php echo $_POST['var1'] ?>">
+        <input name="var2" id="var2" type="hidden" value="<?php echo $_POST['var2'] ?>">
+        <input name="ruta" id="ruta" type="hidden" value="<?php echo $_POST['ruta'] ?>">
 		</td>
         <td class="cerrar" ><a href="meci-principal.php">Cerrar</a></td>
       </tr>
@@ -299,30 +299,30 @@ if($_POST[oculto]=="")
 	<?php	
 //	$crit3="";
 	//if($_POST[padre]!="")
-		if($_POST[oculto2]=="2"){
+		if($_POST['oculto2']=="2"){
 			$sqlm="select * from planmetasindicadores where codigo='$_POST[var2]";
-			$resm=mysql_query($sqlm, $linkbd);
-			if(mysql_num_rows($resm)!=0){
+			$resm=mysqli_query($linkbd, $sqlm);
+			if(mysqli_num_rows($resm)!=0){
 				$sqld="delete from planmetasindicadores where codigo='$_POST[var2]";
-				mysql_query($sqld,$linkbd);
+				mysqli_query($linkbd,$sqld);
 			}
 			$sqlr="DELETE FROM presuplandesarrollo WHERE codigo='$_POST[var1]' and presuplandesarrollo.vigencia=$vig1 and  presuplandesarrollo.vigenciaf=$vig2";
-			mysql_query($sqlr,$linkbd);
+			mysqli_query($linkbd,$sqlr);
 		}
 
 		$crit3=" and presuplandesarrollo.padre='$_POST[padre]'";
-    $sqlr="select distinct *from presuplandesarrollo where presuplandesarrollo.vigencia=$vig1 and  presuplandesarrollo.vigenciaf=$vig2 ".$crit3." order by length(presuplandesarrollo.codigo),presuplandesarrollo.codigo asc";
-	$resp=mysql_query($sqlr,$linkbd);
-	$_POST[numtop]=mysql_num_rows($resp);
-	$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
+    $sqlr="select distinct *from presuplandesarrollo where presuplandesarrollo.vigencia='$vig1' and  presuplandesarrollo.vigenciaf='$vig2' ".$crit3." order by length(presuplandesarrollo.codigo),presuplandesarrollo.codigo asc";
+	$resp=mysqli_query($linkbd,$sqlr);
+	$_POST['numtop']=mysqli_num_rows($resp);
+	$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 
 					$cond2="";
-					if ($_POST[numres]!="-1"){ 
+					if ($_POST['numres']!="-1"){ 
 						$cond2="LIMIT $_POST[numpos], $_POST[numres]"; 
 					}
-	$sqlr="select distinct *from presuplandesarrollo where  presuplandesarrollo.vigencia=$vig1 and  presuplandesarrollo.vigenciaf=$vig2 ".$crit3." order by length(presuplandesarrollo.codigo),presuplandesarrollo.codigo asc ".$cond2;
-	$resp=mysql_query($sqlr,$linkbd);
-						$numcontrol=$_POST[nummul]+1;
+	$sqlr="select distinct *from presuplandesarrollo where  presuplandesarrollo.vigencia='$vig1' and  presuplandesarrollo.vigenciaf='$vig2' ".$crit3." order by length(presuplandesarrollo.codigo),presuplandesarrollo.codigo asc ".$cond2;
+	$resp=mysqli_query($linkbd,$sqlr);
+						$numcontrol=$_POST['nummul']+1;
 						if($nuncilumnas==$numcontrol)
 						{
 							$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
@@ -333,7 +333,7 @@ if($_POST[oculto]=="")
 							$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 							$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 						}
-						if($_POST[numpos]==0)
+						if($_POST['numpos']==0)
 						{
 							$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
 							$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
@@ -349,12 +349,12 @@ if($_POST[oculto]=="")
                             	<td class='titulos' colspan='4'>:: Lista de Eventos</td>
 								<td class='submenu'>
 									<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-										<option value='10'"; if ($_POST[renumres]=='10'){echo 'selected';} echo ">10</option>
-										<option value='20'"; if ($_POST[renumres]=='20'){echo 'selected';} echo ">20</option>
-										<option value='30'"; if ($_POST[renumres]=='30'){echo 'selected';} echo ">30</option>
-										<option value='50'"; if ($_POST[renumres]=='50'){echo 'selected';} echo ">50</option>
-										<option value='100'"; if ($_POST[renumres]=='100'){echo 'selected';} echo ">100</option>
-										<option value='-1'"; if ($_POST[renumres]=='-1'){echo 'selected';} echo ">Todos</option>
+										<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
+										<option value='20'"; if ($_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
+										<option value='30'"; if ($_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
+										<option value='50'"; if ($_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
+										<option value='100'"; if ($_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
+										<option value='-1'"; if ($_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
 									</select>
 								</td>
                         	</tr>
@@ -373,7 +373,7 @@ if($_POST[oculto]=="")
 	$con=1;	
 	$filas=1;
 	//echo $sqlr;
-	while($rowp=mysql_fetch_row($resp))
+	while($rowp=mysqli_fetch_row($resp))
 	{	
 	$ante=$rowp[2];
 						if($gidcta!=""){
@@ -387,10 +387,10 @@ if($_POST[oculto]=="")
 						else{
 							$estilo="";
 						}	
-						$padret="'".$_POST[padre]."'";
+						$padret="'".$_POST['padre']."'";
 						$hijot="'".$rowp[0]."'";
 						$ruta="'".$rowp[1]."'";
-						$ruta2="'".$_POST[ruta]."'";
+						$ruta2="'".$_POST['ruta']."'";
 						$idcta="'".$rowp[0]."'";
 						$numfil="'".$filas."'";
 						$vigini="'".$vig1."'";
@@ -398,8 +398,8 @@ if($_POST[oculto]=="")
 						$buscta="'".$rowp[7]."'";
 
 						$sqln="SELECT nombre, orden FROM plannivelespd WHERE orden='$rowp[6]' and inicial='$vig1' AND final='$vig2'";
-						$resn=mysql_query($sqln,$linkbd);
-						$wres=mysql_fetch_array($resn);
+						$resn=mysqli_query($linkbd,$sqln);
+						$wres=mysqli_fetch_array($resn);
 						if (strcmp($wres[0],'METAS')!=0)
 							$tbusqueda=" onDblClick=\"buscasgte($padret,$hijot,$ruta)\" ";	
 						else	
@@ -411,8 +411,8 @@ if($_POST[oculto]=="")
 							<td $tbusqueda ><a href='#'>$rowp[0]</a></td>
 							<td $tbusqueda ><a href='#'>$rowp[1]</a></td>";	
 							$sqlz="select * from presuplandesarrollo where padre='$rowp[0]' and presuplandesarrollo.vigencia=$vig1 and  presuplandesarrollo.vigenciaf=$vig2";
-							$resz=mysql_query($sqlz, $linkbd);
-							if(mysql_num_rows($resz)<=0){
+							$resz=mysqli_query($linkbd, $sqlz);
+							if(mysqli_num_rows($resz)<=0){
 								echo"<td>
 									<center><img src='imagenes/borrar01.png' style='width:18px; cursor:pointer;' title='Eliminar' onClick=\"eliminar($idcta, $buscta)\"></center>
 								</td>";

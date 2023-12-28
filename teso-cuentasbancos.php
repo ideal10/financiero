@@ -247,7 +247,7 @@
 						}
 						$iter='saludo1a';
 						$iter2='saludo2';
-						for ($x=0;$x<count($_POST['dcuentas']);$x++)
+						for ($x=0;$_POST['dcuentas'] != null && $x<count($_POST['dcuentas']);$x++)
 						{		 
 							echo "
 							<input type='hidden' name='dcuentas[]' value='".$_POST['dcuentas'][$x]."'/>

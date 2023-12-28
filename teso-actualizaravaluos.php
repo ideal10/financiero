@@ -389,8 +389,7 @@
 							  $co="zebra1";
 						  	  $co2="zebra2";
 							$_POST['ultimo'] = '';
-							  $tam=count($_POST['dvigencias']);
-								for($x=0; $x<$tam; $x++)
+								for($x=0;$_POST['dvigencias'] != null && $x<count($_POST['dvigencias']); $x++)
 								{
 								echo "
 									<tr>
@@ -444,10 +443,9 @@
 	if($_POST['oculto']=='2' )
 	{
 		//******crear y actualizar predio avaluos	
-		$tam=count($_POST['dvigencias']);
 		$sql="UPDATE tesopredios SET ha=$_POST[ha],met2=$_POST[mt2],areacon=$_POST[areac] WHERE cedulacatastral='".$_POST['catastral']."' ";
 		mysqli_query($linkbd, $sql);
-		for($x=0; $x<$tam; $x++)
+		for($x=0;$_POST['dvigencias'] != null && $x<count($_POST['dvigencias']); $x++)
 		{
 				$sqlr="insert into tesoprediosavaluos (vigencia,codigocatastral,avaluo,pago,estado,tot,ord,ha,met2,areacon,tasa) values ('".$_POST['dvigencias'][$x]."','".$_POST['catastral']."','".$_POST['davaluos'][$x]."','".$_POST['dtodos'][$x]."','S','".$_POST['dtots'][$x]."','".$_POST['dords'][$x]."',$_POST[ha],$_POST[mt2],$_POST[areac],'".$_POST['dtasa'][$x]."')";
 				if($_POST['ha']=='')

@@ -3,8 +3,8 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -127,10 +127,10 @@ document.form2.target="";
 </table>	
 
 <form name="form2" method="post" action="cont-buscarecaudos-reflejar.php">
-	<?php if ($_POST[oculto]==""){$_POST[numres]=10;$_POST[numpos]=0;$_POST[nummul]=0;}?>
-    <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-    <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-   	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
+	<?php if ($_POST['oculto']==""){$_POST['numres']=10;$_POST['numpos']=0;$_POST['nummul']=0;}?>
+    <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+    <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+   	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
 	<table  class="inicio" align="center" >
     	<tr >
         	<td class="titulos" colspan="4">:. Buscar Recaudos </td>
@@ -145,34 +145,34 @@ document.form2.target="";
     		<td style="width:50%">
             	<input name="nombre" type="text" value="" size="80" >
          		<input name="oculto" id="oculto" type="hidden" value="1">
-                <input name="var1" type="hidden" value=<?php echo $_POST[var1];?>>
+                <input name="var1" type="hidden" value=<?php echo $_POST['var1'];?>>
            	</td>
         </tr>                       
     </table>   
     <div class="subpantallap" style="height:68.5%; width:99.6%; overflow-x:hidden;">
 		<?php	
         $oculto=$_POST['oculto'];
-        $linkbd=conectar_bd();
+        $linkbd=conectar_v7();
         $crit1=" ";
         $crit2=" ";
-        if ($_POST[numero]!="")
-            $crit1=" and tesorecaudos.id_recaudo like '%".$_POST[numero]."%' ";
-        if ($_POST[nombre]!="")
-            $crit2=" and tesorecaudos.concepto like '%".$_POST[nombre]."%'  ";
+        if ($_POST['numero']!="")
+            $crit1=" and tesorecaudos.id_recaudo like '%".$_POST['numero']."%' ";
+        if ($_POST['nombre']!="")
+            $crit2=" and tesorecaudos.concepto like '%".$_POST['nombre']."%'  ";
     //sacar el consecutivo 
         $sqlr="select *from tesorecaudos where tesorecaudos.id_recaudo>-1 ".$crit1.$crit2." order by tesorecaudos.id_recaudo DESC";
-        $resp = mysql_query($sqlr,$linkbd);
-        $ntr = mysql_num_rows($resp);
-        $_POST[numtop]=$ntr;
-        $nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
+        $resp = mysqli_query($linkbd,$sqlr);
+        $ntr = mysqli_num_rows($resp);
+        $_POST['numtop']=$ntr;
+        $nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
         $cond2="";
-        if($_POST[numres]!="-1"){
+        if($_POST['numres']!="-1"){
             $cond2="LIMIT $_POST[numpos],$_POST[numres]";
         }
         $sqlr="select *from tesorecaudos where tesorecaudos.id_recaudo>-1 ".$crit1.$crit2." order by tesorecaudos.id_recaudo DESC ".$cond2;
-        $resp = mysql_query($sqlr,$linkbd);
-        $numcontrol=$_POST[nummul]+1;
-        if(($nuncilumnas==$numcontrol)||($_POST[numres]==-1)){
+        $resp = mysqli_query($linkbd,$sqlr);
+        $numcontrol=$_POST['nummul']+1;
+        if(($nuncilumnas==$numcontrol)||($_POST['numres']==-1)){
             $imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
             $imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
         }
@@ -180,7 +180,7 @@ document.form2.target="";
             $imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
             $imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
         }
-        if(($_POST[numpos]==0)||($_POST[numres]==-1)){
+        if(($_POST['numpos']==0)||($_POST['numres']==-1)){
             $imagenback="<img src='imagenes/back02.png' style='width:17px'>";
             $imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
         }
@@ -195,12 +195,12 @@ document.form2.target="";
 				<td colspan='6' class='titulos'>.: Resultados Busqueda:</td>
 				<td class='submenu'>
 					<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-						<option value='10'"; if ($_POST[renumres]=='10'){echo 'selected';} echo ">10</option>
-						<option value='20'"; if ($_POST[renumres]=='20'){echo 'selected';} echo ">20</option>
-						<option value='30'"; if ($_POST[renumres]=='30'){echo 'selected';} echo ">30</option>
-						<option value='50'"; if ($_POST[renumres]=='50'){echo 'selected';} echo ">50</option>
-						<option value='100'"; if ($_POST[renumres]=='100'){echo 'selected';} echo ">100</option>
-						<option value='-1'"; if ($_POST[renumres]=='-1'){echo 'selected';} echo ">Todos</option>
+						<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
+						<option value='20'"; if ($_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
+						<option value='30'"; if ($_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
+						<option value='50'"; if ($_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
+						<option value='100'"; if ($_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
+						<option value='-1'"; if ($_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
 					</select>
 				</td>
 			</tr>
@@ -218,7 +218,7 @@ document.form2.target="";
 			</tr>";	
 			$iter='saludo1a';
 			$iter2='saludo2';
- 			while ($row =mysql_fetch_row($resp)){
+ 			while ($row =mysqli_fetch_row($resp)){
 		 		echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase;cursor:pointer' onDblClick=\"window.open('cont-recaudos-reflejar.php?idr=$row[0]','_self');\">
 					<td>$row[0]</td>
 					<td>$row[6]</td>

@@ -1,13 +1,13 @@
 <?php
 	//V 1000 12/12/16 
-	require('fpdf.php');
+	require_once "tcpdf/tcpdf_include.php";
 	require('comun.inc');
 	session_start();
 	date_default_timezone_set("America/Bogota");
 	//*****las variables con los contenidos***********
 	//**********pdf*******
 	//$pdf=new FPDF('P','mm','Letter'); 
-	class PDF extends FPDF
+	class MYPDF extends TCPDF 
 	{
 		//Cabecera de página
 		function Header()
@@ -24,7 +24,7 @@
 			}
      		//Parte Izquierda
 			$this->Image('imagenes/eng.jpg',23,10,25,25);
-			$this->SetFont('Arial','B',10);
+			$this->SetFont('helvetica','B',10);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 199, 31, 2.5,'' );
 			$this->Cell(0.1);
@@ -32,13 +32,13 @@
 			$this->SetY(31);
 			$this->Cell(0.1);
 			$this->Cell(50,5,''.$rs,0,0,'C'); 
-			$this->SetFont('Arial','B',8);
+			$this->SetFont('helvetica','B',8);
 			$this->SetY(35);
 			$this->Cell(0.1);
 			$this->Cell(50,5,''.$nit,0,0,'C'); //Cuadro Izquierda
 	
 			//*****************************************************************************************************************************
-			$this->SetFont('Arial','B',14);
+			$this->SetFont('helvetica','B',14);
 			$this->SetY(10);
 			$this->Cell(50.1);
 			$this->Cell(149,31,'',0,1,'C'); 
@@ -47,7 +47,7 @@
 			$this->Cell(50.1);
 			$this->Cell(149,20,'TESORERIA - REPORTE EGRESOS',0,0,'C'); 
 			//************************************
-			$this->SetFont('Arial','B',10);
+			$this->SetFont('helvetica','B',10);
 			
 			$this->SetY(27);
 			$this->Cell(50.2);
@@ -98,15 +98,19 @@
 		function Footer()
 		{
 			$this->SetY(-15);
-			$this->SetFont('Arial','I',10);
+			$this->SetFont('helvetica','I',10);
 			$this->Cell(0,10,'Impreso por: Software Ideal - Ideal 10 SAS. - Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb} 
 		}
 	}
 
 	//Creación del objeto de la clase heredada
 	//$pdf=new PDF('P','mm',array(210,140));
-	$pdf=new PDF('P','mm','Letter'); 
-	$pdf->AliasNbPages();
+	$pdf = new MYPDF('P','mm','Letter', true, 'utf8', false);
+	$pdf->SetDocInfoUnicode (true); 
+	$pdf->SetMargins(10, 52, 10);
+	$pdf->SetHeaderMargin(10);
+	$pdf->SetFooterMargin(20);
+	$pdf->SetAutoPageBreak(TRUE, 20);
 	$pdf->AddPage();
 
 	$pdf->SetFont('Times','',10);
@@ -116,7 +120,7 @@
  	$pdf->ln(4); 
 	$y=$pdf->GetY();	
 	$pdf->SetFillColor(222,222,222);
-	$pdf->SetFont('Arial','B',8);
+	$pdf->SetFont('helvetica','B',8);
 	$pdf->SetY($y);
     $pdf->Cell(0.1);
     $pdf->Cell(8,5,'ITEM',0,0,'C',1); 
@@ -143,14 +147,14 @@
 		$pdf->Cell(18,5,'ESTADO',0,0,'C',1);
 
 	
-	$pdf->SetFont('Arial','',8);
+	$pdf->SetFont('helvetica','',8);
 	 	$cont=0;
 			 $pdf->ln(5); 
 			 $suming=0;
-			 	$pdf->SetFont('Arial','',7);
+			 	$pdf->SetFont('helvetica','',7);
 				$con=0;
 				$anterior="";
-	for($x=0;$x<count($_POST['egresos']);$x++)
+	for($x=0;$_POST['egresos'] != null && $x<count($_POST['egresos']);$x++)
 	{	
 		if ($con%2==0)
 		{

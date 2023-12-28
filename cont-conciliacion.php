@@ -491,9 +491,9 @@
 					if($_POST['banco'] != "-1")
 					{
 						$fecha124 = explode("-",$_POST['fecha']);
-						$f1 = mktime(0,0,0,$fecha124[2],$fecha124[1],$fecha124[0]);
+						$f1 = mktime(0,0,0,(int)$fecha124[2],(int)$fecha124[1],(int)$fecha124[0]);
 						$fecha14 = explode("-",$_POST['fecha2']);
-						$f2 = mktime(0,0,0,$fecha14[2],$fecha14[1],$fecha14[0]);
+						$f2 = mktime(0,0,0,(int)$fecha14[2],(int)$fecha14[1],(int)$fecha14[0]);
 						$sumad = 0;
 						$sumac = 0;
 						$fechaf = $_POST['fecha'];

@@ -235,7 +235,7 @@
 	$impuestoi=0;
 	//HORIZONTAL
 	$pdf->Line(10,73,200,73);
-	if(count($_POST['dvalorAlumbrado'])>0){
+	if($_POST['dvalorAlumbrado'] != null && count($_POST['dvalorAlumbrado'])>0){
 		//VERTICAL
 		$pdf->Line(20,73,20,127);
 		$pdf->Line(35,73,35,127);
@@ -330,7 +330,7 @@
 				$pdf->Cell(1,4,'',0,0,'R');
 				$pdf->Cell($bombei,4,''.number_format($_POST['dimpuesto1'][$cont],2,',','.'),0,0,'R');
 				$pdf->Cell(1,4,'',0,0,'R');
-				if(count($_POST['dvalorAlumbrado'])>0){
+				if($_POST['dvalorAlumbrado'] != null && count($_POST['dvalorAlumbrado'])>0){
 					$pdf->Cell(15,4,''.number_format($_POST['dvalorAlumbrado'][$cont],2,',','.'),0,0,'R');
 					$pdf->Cell(1,4,'',0,0,'R');
 				}

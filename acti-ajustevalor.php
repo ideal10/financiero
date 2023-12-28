@@ -3,8 +3,8 @@
 require "comun.inc";
 require "funciones.inc";
 session_start();
-$linkbd=conectar_bd();	
-cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+$linkbd=conectar_v7();	
+cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -108,41 +108,41 @@ date_default_timezone_set("America/Bogota");
 		</tr>
 	</table>
 	<?php
-	$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
+	$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 	$vigencia=$vigusu;
- 	$_POST[vigencia]=$vigencia;		 	  			 
-	$linkbd=conectar_bd();
-	if(isset($_POST[buscact])){
-		if(isset($_POST[placa])){
+ 	$_POST['vigencia']=$vigencia;		 	  			 
+	$linkbd=conectar_v7();
+	if(isset($_POST['buscact'])){
+		if(isset($_POST['placa'])){
 			$sqlr="SELECT acticrearact_det.*, acticrearact.* FROM acticrearact_det INNER JOIN acticrearact ON acticrearact_det.codigo=acticrearact.codigo WHERE acticrearact_det.placa='$_POST[placa]'";
 			//echo $sqlr;
-			$res=mysql_query($sqlr, $linkbd);
-			if(mysql_num_rows($res)!=0){
-				$row=mysql_fetch_array($res);
-				$_POST[orden]=$row[0];
-				$_POST[placa]=$row[1];
-				$_POST[nombre]=$row[2];
-				$_POST[referencia]=$row[3];
-				$_POST[modelo]=$row[4];
-				$_POST[serial]=$row[5];
-				$_POST[unimed]=$row[6];
-				$_POST[fechac]=cambiar_fecha($row[7]);
-				$_POST[fechact]=cambiar_fecha($row[8]);
-				$_POST[clasificacion]=$row[9];
+			$res=mysqli_query($linkbd, $sqlr);
+			if(mysqli_num_rows($res)!=0){
+				$row=mysqli_fetch_array($res);
+				$_POST['orden']=$row[0];
+				$_POST['placa']=$row[1];
+				$_POST['nombre']=$row[2];
+				$_POST['referencia']=$row[3];
+				$_POST['modelo']=$row[4];
+				$_POST['serial']=$row[5];
+				$_POST['unimed']=$row[6];
+				$_POST['fechac']=cambiar_fecha($row[7]);
+				$_POST['fechact']=cambiar_fecha($row[8]);
+				$_POST['clasificacion']=$row[9];
 				$origen=$row[10];
-				$_POST[area]=$row[11];
-				$_POST[ubicacion]=$row[12];
-				$_POST[grupo]=$row[13];
-				$_POST[cc]=$row[14];
-				$_POST[dispactivos]=$row[15];
-				$_POST[valor]=$row[16];
-				$_POST[estadoact]=$row[23];
+				$_POST['area']=$row[11];
+				$_POST['ubicacion']=$row[12];
+				$_POST['grupo']=$row[13];
+				$_POST['cc']=$row[14];
+				$_POST['dispactivos']=$row[15];
+				$_POST['valor']=$row[16];
+				$_POST['estadoact']=$row[23];
 				$bloque=$row[27];
-				$_POST[tipo]=$row[28];
-				$_POST[prototipo]=$row[29];
-				$_POST[fecha]=cambiar_fecha($row[31]);
-				$_POST[docgen]=$row[33];
-				$_POST[valdoc]=$row[34];
+				$_POST['tipo']=$row[28];
+				$_POST['prototipo']=$row[29];
+				$_POST['fecha']=cambiar_fecha($row[31]);
+				$_POST['docgen']=$row[33];
+				$_POST['valdoc']=$row[34];
 			}
 			else{
 				echo "<script>despliegamodalm('visible','1','No hay Registros que Coincidan con su Criterio de Busqueda');</script>";
@@ -178,7 +178,7 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1">Placa:</td>
 				<td valign="middle" >
-					<input name="placa" type="text" id="placa" style="width:70%; text-align:center;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[placa]; ?>" >
+					<input name="placa" type="text" id="placa" style="width:70%; text-align:center;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['placa']; ?>" >
 				</td>
 				<td colspan="8">
 					<input type="submit" name="buscact" value="  Buscar Activo " >
@@ -187,12 +187,12 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1">Orden:</td>
 				<td valign="middle" >
-					<input type="text" id="orden" name="orden" style="width:50%; text-align:center;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[orden]?>" readonly>
-					<input type="hidden" id="consecutivo" name="consecutivo" value="<?php echo $_POST[consecutivo]?>" readonly>
+					<input type="text" id="orden" name="orden" style="width:50%; text-align:center;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['orden']?>" readonly>
+					<input type="hidden" id="consecutivo" name="consecutivo" value="<?php echo $_POST['consecutivo']?>" readonly>
 				</td>
 				<td class="saludo1">Fecha:</td>
 				<td>
-					<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" readonly >
+					<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" readonly >
 					<input type="hidden" name="chacuerdo" value="1">
 				</td>
 				<td class="saludo1">Origen:</td>
@@ -209,8 +209,8 @@ date_default_timezone_set("America/Bogota");
 						else{
 							$sqlb="SELECT nombre FROM actiorigenes WHERE codigo='$cod'";
 						}
-						$resb=mysql_query($sqlb,$linkbd);
-						$worg =mysql_fetch_row($resb);
+						$resb=mysqli_query($linkbd,$sqlb);
+						$worg =mysqli_fetch_row($resb);
 						echo "<option value='".$origen."' selected='selected'>".$origen." - ".$worg[0]."</option>";	  
 					}
 					?>
@@ -218,11 +218,11 @@ date_default_timezone_set("America/Bogota");
 				</td>
 				<td class="saludo1">Documento:</td>
 				<td>
-					<input name="docgen" type="text" id="docgen" size="10" value="<?php echo $_POST[docgen]; ?>" onKeyUp="return tabular(event,this)" readonly >
+					<input name="docgen" type="text" id="docgen" size="10" value="<?php echo $_POST['docgen']; ?>" onKeyUp="return tabular(event,this)" readonly >
 				</td>
 				<td class="saludo1">Valor:</td>
 				<td valign="middle" >
-					<input name="valdoc" type="text" id="valdoc" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[valdoc]?>" size="20" readonly="readonly" style="text-align:right;" >
+					<input name="valdoc" type="text" id="valdoc" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['valdoc']?>" size="20" readonly="readonly" style="text-align:right;" >
 				</td>         	    
 			</tr>          
 		</table>    
@@ -234,17 +234,17 @@ date_default_timezone_set("America/Bogota");
 				<select id="clasificacion" name="clasificacion" style="width:90%" disabled="disabled" >
 					<option value="">...</option>
 					<?php
-					$link=conectar_bd();
+					$link=conectar_v7();
 					$sqlr="SELECT * from acti_clase where estado='S'";
-		 			$resp = mysql_query($sqlr,$link);
-				    while ($row =mysql_fetch_row($resp)) 
+		 			$resp = mysqli_query($link,$sqlr);
+				    while ($row =mysqli_fetch_row($resp)) 
 				    {
 						echo "<option value=$row[0] ";
 						$i=$row[0];
-						if($i==$_POST[clasificacion])
+						if($i==$_POST['clasificacion'])
 			 			{
 							echo "SELECTED";
-							$_POST[agedep]=$row[3];
+							$_POST['agedep']=$row[3];
 						}
 						echo ">".$row[0].' - '.$row[1]."</option>";	  
 					}
@@ -256,14 +256,14 @@ date_default_timezone_set("America/Bogota");
 				<select id="grupo" name="grupo" style="width:90%" disabled="disabled" >
 					<option value="">...</option>
 					<?php
-					$link=conectar_bd();
+					$link=conectar_v7();
 					$sqlr="SELECT * from acti_grupo where estado='S' and id_clase='$_POST[clasificacion]'";
-		 			$resp = mysql_query($sqlr,$link);
-				    while ($row =mysql_fetch_row($resp)) 
+		 			$resp = mysqli_query($link,$sqlr);
+				    while ($row =mysqli_fetch_row($resp)) 
 				    {
 						echo "<option value=$row[0] ";
 						$i=$row[0];
-						if($i==$_POST[grupo])
+						if($i==$_POST['grupo'])
 			 			{
 							echo "SELECTED";
 						}
@@ -279,17 +279,17 @@ date_default_timezone_set("America/Bogota");
 				<select id="tipo" name="tipo" style="width:90%" disabled="disabled" >
 					<option value="">...</option>
 					<?php
-					$link=conectar_bd();
+					$link=conectar_v7();
 					$sqlr="SELECT * from acti_tipo_cab where estado='S'";
-		 			$resp = mysql_query($sqlr,$link);
-				    while ($row =mysql_fetch_row($resp)) 
+		 			$resp = mysqli_query($link,$sqlr);
+				    while ($row =mysqli_fetch_row($resp)) 
 				    {
 						echo "<option value=$row[0] ";
 						$i=$row[0];
-						if($i==$_POST[tipo])
+						if($i==$_POST['tipo'])
 			 			{
 							echo "SELECTED";
-							$_POST[agedep]=$row[3];
+							$_POST['agedep']=$row[3];
 						}
 						echo ">".$row[0].' - '.$row[1]."</option>";	  
 					}
@@ -301,14 +301,14 @@ date_default_timezone_set("America/Bogota");
 				<select id="prototipo" name="prototipo" style="width:90%" disabled="disabled" >
 					<option value="">...</option>
 					<?php
-					$link=conectar_bd();
+					$link=conectar_v7();
 					$sqlr="SELECT * from acti_prototipo where estado='S'";
-		 			$resp = mysql_query($sqlr,$link);
-				    while ($row =mysql_fetch_row($resp)) 
+		 			$resp = mysqli_query($link,$sqlr);
+				    while ($row =mysqli_fetch_row($resp)) 
 				    {
 						echo "<option value=$row[0] ";
 						$i=$row[0];
-						if($i==$_POST[prototipo])
+						if($i==$_POST['prototipo'])
 			 			{
 							echo "SELECTED";
 						}
@@ -324,14 +324,14 @@ date_default_timezone_set("America/Bogota");
 				<select id="area" name="area" style="width:90%" disabled="disabled" >
 					<option value="">...</option>
 					<?php
-					$link=conectar_bd();
+					$link=conectar_v7();
 					$sqlr="Select * from admareas,actiareasact where actiareasact.id_cc=admareas.id_cc and admareas.estado='S'";
-		 			$resp = mysql_query($sqlr,$link);
-				    while ($row =mysql_fetch_row($resp)) 
+		 			$resp = mysqli_query($link,$sqlr);
+				    while ($row =mysqli_fetch_row($resp)) 
 				    {
 						echo "<option value=$row[0] ";
 						$i=$row[0];
-						if($i==$_POST[area])
+						if($i==$_POST['area'])
 			 			{
 							echo "SELECTED";
 						}
@@ -345,14 +345,14 @@ date_default_timezone_set("America/Bogota");
 				<select name="ubicacion" style="width:90%" disabled="disabled" >
 					<option value="">...</option>
 					<?php
-					$link=conectar_bd();
+					$link=conectar_v7();
 					$sqlr="Select * from actiubicacion where estado='S'";
-		 			$resp = mysql_query($sqlr,$link);
-				    while ($row =mysql_fetch_row($resp)) 
+		 			$resp = mysqli_query($link,$sqlr);
+				    while ($row =mysqli_fetch_row($resp)) 
 				    {
 						echo "<option value=$row[0] ";
 						$i=$row[0];
-						if($i==$_POST[ubicacion])
+						if($i==$_POST['ubicacion'])
 			 			{
 							echo "SELECTED";
 						}
@@ -368,14 +368,14 @@ date_default_timezone_set("America/Bogota");
 				<select name="cc" style="width:90%" disabled="disabled" >
 					<option value="">...</option>
 					<?php
-					$linkbd=conectar_bd();
+					$linkbd=conectar_v7();
 					$sqlr="select *from centrocosto where estado='S'";
-					$res=mysql_query($sqlr,$linkbd);
-					while ($row =mysql_fetch_row($res)) 
+					$res=mysqli_query($linkbd,$sqlr);
+					while ($row =mysqli_fetch_row($res)) 
 					{
 						echo "<option value=$row[0] ";
 						$i=$row[0];
-						if($i==$_POST[cc])
+						if($i==$_POST['cc'])
 						{
 							echo "SELECTED";
 						}
@@ -390,11 +390,11 @@ date_default_timezone_set("America/Bogota");
 					<option value="">...</option>
 					<?php
 					$sqlr="SELECT * from acti_disposicionactivos where estado='S'";
-					$res=mysql_query($sqlr,$linkbd);
-					while ($row =mysql_fetch_row($res)){
+					$res=mysqli_query($linkbd,$sqlr);
+					while ($row =mysqli_fetch_row($res)){
 						echo "<option value=$row[0] ";
 						$i=$row[0];
-					 	if($i==$_POST[dispactivos]){
+					 	if($i==$_POST['dispactivos']){
 							echo "SELECTED";
 						}
 						echo ">".$row[0]." - ".$row[1]."</option>";	 	 
@@ -414,63 +414,63 @@ date_default_timezone_set("America/Bogota");
     	<tr>
     		<td class="saludo1" style="width:10%">Nombre:</td>
     		<td style="width:40%" colspan="3">
-				<input type="text" id="nombre" name="nombre" onKeyUp="return tabular(event,this)"  style="width:100%; text-transform:uppercase;" value="<?php echo $_POST[nombre]?>" readonly>
+				<input type="text" id="nombre" name="nombre" onKeyUp="return tabular(event,this)"  style="width:100%; text-transform:uppercase;" value="<?php echo $_POST['nombre']?>" readonly>
 			</td>
     		<td class="saludo1" style="width:10%">Ref:</td>
     		<td style="width:15%">
-				<input type="text" id="referencia" name="referencia" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[referencia]?>" readonly>
+				<input type="text" id="referencia" name="referencia" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['referencia']?>" readonly>
 			</td>
     		<td class="saludo1" style="width:10%">Modelo:</td>
     		<td style="width:15%">
-				<input type="text" id="modelo" name="modelo" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[modelo]?>" readonly>
+				<input type="text" id="modelo" name="modelo" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['modelo']?>" readonly>
 			</td>
 		</tr>
 		<tr>
 			<td class="saludo1" style="width:10%">Serial:</td>
 			<td style="width:15%">
-				<input type="text" id="serial" name="serial" onKeyUp="return tabular(event,this)" style="width:100%" value="<?php echo $_POST[serial]?>" readonly>
+				<input type="text" id="serial" name="serial" onKeyUp="return tabular(event,this)" style="width:100%" value="<?php echo $_POST['serial']?>" readonly>
 			</td>
 			<td class="saludo1" style="width:10%">Unidad Medida:</td>
 			<td style="width:15%">
 				<select name="unimed" id="unimed" style="width:100%" disabled="disabled">
 				   <option value="" >Seleccione...</option>
-		           <option value="1" <?php if($_POST[unimed]=='1') echo "SELECTED"; ?>>Unidad</option>
-		    	   <option value="2" <?php if($_POST[unimed]=='2') echo "SELECTED"; ?>>Juego</option>
+		           <option value="1" <?php if($_POST['unimed']=='1') echo "SELECTED"; ?>>Unidad</option>
+		    	   <option value="2" <?php if($_POST['unimed']=='2') echo "SELECTED"; ?>>Juego</option>
 		  		</select>
 	  		</td>
       		<td class="saludo1">Fecha Compra: </td>
         	<td>
-				<input name="fechac" type="text" value="<?php echo $_POST[fechac]?>" maxlength="10" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971547" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" readonly>
+				<input name="fechac" type="text" value="<?php echo $_POST['fechac']?>" maxlength="10" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971547" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" readonly>
 			</td>
 			<td class="saludo1">Fecha Activacion:</td>
 			<td>
-				<input name="fechact" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fechact]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" readonly> 
+				<input name="fechact" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fechact']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" readonly> 
 			</td>
   		</tr>
       	<tr>
         	<td class="saludo1"  style="width:1%">Depreciacion en Bloque:</td>
           	<td valign="middle" >
 	        	<input type="checkbox" id="chkdep" name="chkdep" onClick="valDep()">
-	        	<input type="hidden" id="valdep" name="valdep" value="<?php echo $_POST[valdep]?>" >
+	        	<input type="hidden" id="valdep" name="valdep" value="<?php echo $_POST['valdep']?>" >
         	</td>
         	<td class="saludo1">Depreciacion Individual:</td>
           	<td valign="middle" >
-	        	<input type="text" id="agedep" name="agedep" size="5" value="<?php echo $_POST[agedep]?>" style="text-align:center;" readonly >
+	        	<input type="text" id="agedep" name="agedep" size="5" value="<?php echo $_POST['agedep']?>" style="text-align:center;" readonly >
 				A&ntilde;os
         	</td>
 			<td class="saludo1">Estado:</td>
 			<td>
 				<select name="estadoact" id="estadoact" disabled="disabled" >
 					<option value="" >Seleccione...</option>
-					<option value="bueno" <?php if($_POST[estadoact]=='bueno') echo "SELECTED"; ?>>Bueno</option>
-					<option value="regular" <?php if($_POST[estadoact]=='regular') echo "SELECTED"; ?>>Regular</option>
-					<option value="malo" <?php if($_POST[estadoact]=='malo') echo "SELECTED"; ?>>Malo</option>
+					<option value="bueno" <?php if($_POST['estadoact']=='bueno') echo "SELECTED"; ?>>Bueno</option>
+					<option value="regular" <?php if($_POST['estadoact']=='regular') echo "SELECTED"; ?>>Regular</option>
+					<option value="malo" <?php if($_POST['estadoact']=='malo') echo "SELECTED"; ?>>Malo</option>
 				</select>
 			</td>
 	  		<td class="saludo1">Valor:</td>
 	  		<td>
-	  			<input type="text" name="valor" id="valor"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="puntitos(this,this.value.charAt(this.value.length-1))" value='<?php echo $_POST[valor]?>' style="text-align:right;" readonly> 
-	  			<input type="hidden" value="<?php echo $_POST[oculto] ?>" name="oculto" id="oculto" >
+	  			<input type="text" name="valor" id="valor"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="puntitos(this,this.value.charAt(this.value.length-1))" value='<?php echo $_POST['valor']?>' style="text-align:right;" readonly> 
+	  			<input type="hidden" value="<?php echo $_POST['oculto'] ?>" name="oculto" id="oculto" >
   			</td>
 		</tr>
 		<tr>
@@ -478,7 +478,7 @@ date_default_timezone_set("America/Bogota");
 	 		<td colspan="4"></td>
 			<td class="saludo1">Saldo:</td>
 			<td valign="middle" >
-				<input name="saldo" type="text" id="saldo" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[saldo]; ?>" size="20" readonly="readonly" >
+				<input name="saldo" type="text" id="saldo" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['saldo']; ?>" size="20" readonly="readonly" >
 			</td>         	    
 		</tr>
     </table>    
@@ -486,24 +486,24 @@ date_default_timezone_set("America/Bogota");
 </form>
 	<?php 
 	//********** GUARDAR EL COMPROBANTE ***********
-	if($_POST[oculto]=='2')	{
+	if($_POST['oculto']=='2')	{
 		?>
 		<script>
 		//creaplaca()
 		</script>
     <?php
 		//rutina de guardado cabecera
-		$linkbd=conectar_bd();
+		$linkbd=conectar_v7();
 		$sqlr="select *from configbasica where estado='S'";
 		//echo $sqlr;
-		$res=mysql_query($sqlr,$linkbd);
-		while($row=mysql_fetch_row($res)) {
+		$res=mysqli_query($linkbd,$sqlr);
+		while($row=mysqli_fetch_row($res)) {
 		  	$nit=$row[0];
 		  	$rs=$row[1];
 	 	}
 		
-		$_POST[valor]=str_replace(".","",$_POST[valor]);
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+		$_POST['valor']=str_replace(".","",$_POST['valor']);
+		preg_match( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
 		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	//	$sqlr="insert into acticrearact (codigo, fechareg, origen, documento, valor, estado) values ('$_POST[orden]', '$fechaf', '$_POST[origen]','$_POST[docgen]','$_POST[valdoc]', 'S')";
 		/*if(!mysql_query($sqlr,$linkbd)) {

@@ -322,7 +322,11 @@
 						}
 						$_POST['agregadet']=0;
 					}
-					$cunid = count($_POST['unid']);
+					$cunid = 0;
+					if ($_POST['unid'] != null){
+						$cunid = count($_POST['unid']);
+					}
+					
 					for($x=0;$x< $cunid;$x++){
 						if($_POST['mararcori']==$_POST['unid'][$x]){
 							$marcador='checked';

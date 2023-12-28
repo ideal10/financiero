@@ -1,12 +1,12 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	sesion();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -14,7 +14,7 @@
 	<head>
 		<meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
-		<title>::SPID-Planeaci&oacute;n Estrat&eacute;gica</title>
+		<title>::IDEAL 10 - Planeaci&oacute;n Estrat&eacute;gica</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -199,7 +199,7 @@
 					if ($_POST['oculto'] == "3"){
 						$sqlr = "UPDATE planacradicacion SET estado2='3' WHERE numeror='$_POST[idanul]'";
 						if(!mysqli_query($linkbd,$sqlr)){
-							$e = mysql_error(mysqli_query($linkbd,$sqlr));
+							$e = mysqli_error(mysqli_query($linkbd,$sqlr));
 							echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
 						}
 						else{
@@ -462,7 +462,7 @@
 						ob_flush();
 						usleep(5);
 					}
-					if ($_POST[numtop]==0){
+					if ($_POST['numtop']==0){
 						echo "
 						<table class='inicio'>
 							<tr>
@@ -476,7 +476,7 @@
 					}
 				?>
 			</div>
-			<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
+			<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
 		</form>
 	</body>
 </html>

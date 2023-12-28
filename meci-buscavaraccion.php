@@ -151,12 +151,12 @@
 					if($_POST['cambioestado']=="1")
 					{
 						$sqlr="UPDATE calvaraccion_det SET estado='S' WHERE id_det='$iddivi[0]' AND id_varaccion='$iddivi[1]'";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+						mysqli_query($linkbd,$sqlr); 
 					}
 					else 
 					{
 						$sqlr="UPDATE calvaraccion_det SET estado='N' WHERE id_det='$iddivi[0]' AND id_varaccion='$iddivi[1]'";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+						mysqli_query($linkbd,$sqlr); 
 					}
 				}
 				//*****************************************************************

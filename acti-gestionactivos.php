@@ -373,7 +373,7 @@
 				$_POST['fecha'] = $fec; 	
 				$_POST['vigencia'] = $vigencia;		 	  			 	 		 
 			}
-			$sqlr="select MAX(codigo) from acticrearact WHERE clasificacion='".$_POST['clasificacion']."' AND grupo='".$_POST['grupo']."' order by codigo Desc";
+			$sqlr="select MAX(codigo) from acticrearact WHERE clasificacion='$_POST[clasificacion]' AND grupo='$_POST[grupo]' order by codigo Desc";
 			$res = mysqli_query($linkbd,$sqlr);
 			$row = mysqli_fetch_row($res);
 			$_POST['consecutivo']=$row[0]+1;

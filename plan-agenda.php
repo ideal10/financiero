@@ -2,9 +2,9 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-$linkbd=conectar_bd();
+$linkbd=conectar_v7();
 session_start();
-cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -75,24 +75,24 @@ date_default_timezone_set("America/Bogota");
 		<?php //Calcula el total de Mensajes
 		$hoy=date('Y-m-d');
         $sqlr="SELECT * FROM agenda WHERE usrecibe='$_SESSION[cedulausu]'";
-        $res=mysql_query($sqlr,$linkbd);
-        while ($rowEmp = mysql_fetch_assoc($res)) 
+        $res=mysqli_query($linkbd,$sqlr);
+        while ($rowEmp = mysqli_fetch_assoc($res)) 
         {$dosss;?><script>mensatotal++;</script><?php }
         // calcu vencidos la los mensajes
         $sqlr="SELECT * FROM agenda WHERE fechaevento<'$hoy' AND usrecibe='$_SESSION[cedulausu]' AND estado='A' ";
-        $res=mysql_query($sqlr,$linkbd);
-        while ($rowEmp = mysql_fetch_assoc($res)) 
+        $res=mysqli_query($linkbd,$sqlr);
+        while ($rowEmp = mysqli_fetch_assoc($res)) 
         {$dosss;?><script>mensaven++;</script><?php }
          // calcula los eventos pendientes
         $sqlr="SELECT * FROM agenda WHERE fechaevento>='$hoy' AND usrecibe='$_SESSION[cedulausu]' AND estado='A'";
-        $res=mysql_query($sqlr,$linkbd);
-        while ($rowEmp = mysql_fetch_assoc($res)) 
+        $res=mysqli_query($linkbd,$sqlr);
+        while ($rowEmp = mysqli_fetch_assoc($res)) 
         {$dosss;?><script>mensapen++;</script><?php }?>
         <table>
             <tr><script> barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>
             <tr><?php menu_desplegable("plan");?></tr>
 			<tr>
-			<script>var pagini = '<?php echo $_GET[pagini];?>';</script>
+			<script>var pagini = '<?php echo $_GET['pagini'];?>';</script>
 				<td colspan="3" class="cinta">
 					<a href="plan-agenda.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
 					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
@@ -105,10 +105,10 @@ date_default_timezone_set("America/Bogota");
         </table>	
         <form name="form2" method="post">
             <?php
-                if ($_POST[oculnicio]==""){$fechamen=$_GET[fechamen];}
-                if($fechamen!=""){$_POST[fecha]=$fechamen; $fecha=$fechamen;}
-                if($_POST[fecha]==""){$_POST[fecha]=date("Y-m-d");}
-                ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha],$fecha);
+                if ($_POST['oculnicio']==""){$fechamen=$_GET['fechamen'];}
+                if($fechamen!=""){$_POST['fecha']=$fechamen; $fecha=$fechamen;}
+                if($_POST['fecha']==""){$_POST['fecha']=date("Y-m-d");}
+                preg_match( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'],$fecha);
                 $age=$fecha[1];
                 $mes=$fecha[2];
                 $dia=$fecha[3];
@@ -126,17 +126,17 @@ date_default_timezone_set("America/Bogota");
                                 <div class="minicalendario_dia"><?php echo $dia ?></div>
                                 <div class="minicalendario_base">::: <?php echo ucfirst(strftime('%A',$lastday)) ?> :::</div>
                             </div>
-                            <input type="date" name="fecha" id="fecha" onChange="document.form2.submit()" value="<?php echo $_POST[fecha]?>">
+                            <input type="date" name="fecha" id="fecha" onChange="document.form2.submit()" value="<?php echo $_POST['fecha']?>">
                             <input type="hidden" name="oculto" value="0"><br><br>
                             <div>
                                 <table class="inicio">
                                     <tr>
                                         <td colspan="2" id="pruel" class="saludo3">Clasificaci&oacute;n de Eventos
                                             <?php
-                                                $linkbd=conectar_bd();
+                                                $linkbd=conectar_v7();
                                                 $sqlr="SELECT valor_final,descripcion_valor FROM dominios WHERE nombre_dominio = 'PRIORIDAD_EVENTOS_AG'"; 
-                                                $res=mysql_query($sqlr,$linkbd);
-                                                while ($colmensa= mysql_fetch_assoc($res))
+                                                $res=mysqli_query($linkbd,$sqlr);
+                                                while ($colmensa= mysqli_fetch_assoc($res))
                                                 {
                                                     $colorprioridad=$colmensa['valor_final'];
                                                     $nombreprioridad=$colmensa['descripcion_valor'];
@@ -169,7 +169,7 @@ date_default_timezone_set("America/Bogota");
                                 	<tr>
                                     	<td class="saludo3">Recordatorios:</td> 
                                 		<td>
-                                        	<a href="#"><img src="imagenes/add.png" alt="Buscar" border="0"onClick="alertadiaria('<?php echo $_POST[fecha];?>');" style="width:20px;height:20px; -webkit-box-shadow: 2px 3px 4px rgba(0,0,0,.5);" title="Adicionar"/></a>
+                                        	<a href="#"><img src="imagenes/add.png" alt="Buscar" border="0"onClick="alertadiaria('<?php echo $_POST['fecha'];?>');" style="width:20px;height:20px; -webkit-box-shadow: 2px 3px 4px rgba(0,0,0,.5);" title="Adicionar"/></a>
                                         </td>
                                         <td>
                                         	<a href="plan-alertasbusca.php"><img src="imagenes/busca.png" alt="Buscar" border="0" style="width:19px;height:19px;-webkit-box-shadow: 2px 3px 4px rgba(0,0,0,.5);" title="Programados"/></a>
@@ -267,10 +267,10 @@ date_default_timezone_set("America/Bogota");
 		</form>
 		<span id="todastablas"></span>
         <?php
-			$linkbd=conectar_bd();
+			$linkbd=conectar_v7();
 			$sqlr="SELECT * FROM agenda WHERE usrecibe='$_SESSION[cedulausu]' AND fechaevento='$_POST[fecha]' ";
-			$res=mysql_query($sqlr,$linkbd);
-			while ($rowEmp = mysql_fetch_assoc($res)) 
+			$res=mysqli_query($linkbd,$sqlr);
+			while ($rowEmp = mysqli_fetch_assoc($res)) 
 			{
 				$fechven=$rowEmp['horainicial'];
 				$fechsum=explode(":",$fechven);
@@ -281,12 +281,12 @@ date_default_timezone_set("America/Bogota");
 				$desevento=$rowEmp['descripcion'];
 				$prioeven=$rowEmp['prioridad'];
 				$sqlr2="SELECT valor_final FROM dominios WHERE nombre_dominio='PRIORIDAD_EVENTOS_AG' AND valor_inicial='$prioeven'"; 
-				$res2=mysql_query($sqlr2,$linkbd);
-				$colmensa= mysql_fetch_assoc($res2);
+				$res2=mysqli_query($linkbd,$sqlr2);
+				$colmensa= mysqli_fetch_assoc($res2);
 				$colorevento=$colmensa['valor_final'];
 				$sqlr3="SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPO_EVENTO_AG' AND valor_inicial='$nomeven'";
-				$res3=mysql_query($sqlr3,$linkbd);
-				$temensa= mysql_fetch_assoc($res3);
+				$res3=mysqli_query($linkbd,$sqlr3);
+				$temensa= mysqli_fetch_assoc($res3);
 				$texmensaje=$temensa['descripcion_valor'];
 				$band1=0;
 				while ($conini <= $confin) 

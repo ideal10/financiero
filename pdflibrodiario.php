@@ -1,13 +1,13 @@
 <?php
 //V 1000 12/12/16 
-require('fpdf.php');
+require_once("tcpdf/tcpdf_include.php");
 require('comun.inc');
 session_start();
 date_default_timezone_set("America/Bogota");
 //*****las variables con los contenidos***********
 //**********pdf*******
 //$pdf=new FPDF('P','mm','Letter'); 
-class PDF extends FPDF
+class MYPDF extends TCPDF
 {
 
 //Cabecera de página
@@ -25,7 +25,7 @@ while($row=mysqli_fetch_row($res))
  }
 	  //Parte Izquierda
     $this->Image('imagenes/eng.jpg',23,13,25,25);
-	$this->SetFont('Arial','B',12);
+	$this->SetFont('helvetica','B',12);
 	$this->SetY(10);
 	$this->RoundedRect(10, 10, 260, 31, 2.5,'' );
 	$this->Cell(0.1);
@@ -33,17 +33,17 @@ while($row=mysqli_fetch_row($res))
 	$this->SetY(10);
     $this->Cell(50.1);
     $this->Cell(200,5,''.$rs,0,0,'C'); 
-	$this->SetFont('Arial','B',8);
+	$this->SetFont('helvetica','B',8);
 	$this->SetY(15);
     $this->Cell(50.1);
     $this->Cell(200,5,''.$nit,0,0,'C'); //Cuadro Izquierda
 
     //*****************************************************************************************************************************
-	$this->SetFont('Arial','B',12);
+	$this->SetFont('helvetica','B',12);
 	$this->SetY(15);
     $this->Cell(50.1);
     $this->Cell(200,21,'LIBRO DIARIO',0,1,'C'); 
-    $this->SetFont('Arial','B',10);
+    $this->SetFont('helvetica','B',10);
 	$this->SetY(29);
     $this->Cell(50.1);
 	$this->Cell(200,5,'PERIODO: '.$_POST['periodonom1'].'   Vigencia:'.$_POST['anioV'],0,0,'C');
@@ -57,7 +57,7 @@ while($row=mysqli_fetch_row($res))
 		 case 1:
 	$this->line(10.1,42,269,42);
 	$this->RoundedRect(10,43, 260, 5, 1.2,'' );	
-	$this->SetFont('Arial','B',9);
+	$this->SetFont('helvetica','B',9);
 	//$this->SetY(43);
    // $this->Cell(0.1);
    // $this->Cell(15,5,'Fecha ',0,0,'C'); 
@@ -97,16 +97,33 @@ function Footer()
 {
 
     $this->SetY(-13);
-	$this->SetFont('Arial','I',10);
+	$this->SetFont('helvetica','I',10);
 	$this->Cell(0,10,'Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb} 
 }
 }
 
 //Creación del objeto de la clase heredada
-//$pdf=new PDF('P','mm',array(210,140));
-$pdf=new PDF('L','mm','Letter'); 
-$pdf->AliasNbPages();
-$pdf->AddPage();
+	//$pdf=new PDF('P','mm',array(210,140));
+	$pdf = new MYPDF('L','mm','Letter', true, 'iso-8859-1', false);// create new PDF document
+	$pdf->SetDocInfoUnicode (true); 
+	// set document information
+	$pdf->SetCreator(PDF_CREATOR);
+	$pdf->SetAuthor('G&CSAS');
+	$pdf->SetTitle('Modulo de contabilidad');
+	$pdf->SetSubject('Libro Diario');
+	$pdf->SetKeywords('TCPDF, PDF, example, test, guide');
+	$pdf->SetMargins(10, 42, 10);// set margins
+	$pdf->SetHeaderMargin(42);// set margins
+	$pdf->SetFooterMargin(20);// set margins
+	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
+	// set some language-dependent strings (optional)
+	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	{
+		require_once(dirname(__FILE__).'/lang/spa.php');
+		$pdf->setLanguageArray($l);
+	}
+	// ---------------------------------------------------------
+	$pdf->AddPage();
 
 $pdf->SetFont('Times','',7);
 

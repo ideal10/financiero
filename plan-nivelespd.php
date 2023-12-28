@@ -1,9 +1,9 @@
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -12,7 +12,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: Spid - Planeacion Estrategica</title>
+        <title>:: IDEAL 10 - Planeacion Estrategica</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -83,30 +83,30 @@
  		<form name="form2" method="post"> 
  		<?php
 			$sqlv="select * from dominios where nombre_dominio='VIGENCIA_PD' AND tipo='S'";
-			$resv = mysql_query($sqlv,$linkbd);
-			$wvig=mysql_fetch_array($resv);
-			$_POST[vigenciai]=$wvig[0];
-			$_POST[vigenciaf]=$wvig[1];
+			$resv = mysqli_query($linkbd,$sqlv);
+			$wvig=mysqli_fetch_array($resv);
+			$_POST['vigenciai']=$wvig[0];
+			$_POST['vigenciaf']=$wvig[1];
 
- 			if($_POST[oculto]=="")
+ 			if($_POST['oculto']=="")
 			{
 				$mxa=selconsecutivo('plannivelespd','codigo');
-				$_POST[codigo]=$mxa;
+				$_POST['codigo']=$mxa;
 				$sqlv="select * from dominios where nombre_dominio='VIGENCIA_PD' AND tipo='S'";
-				$resv = mysql_query($sqlv,$linkbd);
-				if(mysql_num_rows($resv)!=0){
-					$wvig=mysql_fetch_array($resv);
+				$resv = mysqli_query($linkbd,$sqlv);
+				if(mysqli_num_rows($resv)!=0){
+					$wvig=mysqli_fetch_array($resv);
 					$sqln="select orden from plannivelespd where inicial='$wvig[0]' and final='$wvig[1]' ORDER BY orden DESC";
-					$resn = mysql_query($sqln,$linkbd);
-					if(mysql_num_rows($resn)!=0){
-						$wniv=mysql_fetch_array($resn);
-						$_POST[nivel]=$wniv[0]+1;
+					$resn = mysqli_query($linkbd,$sqln);
+					if(mysqli_num_rows($resn)!=0){
+						$wniv=mysqli_fetch_array($resn);
+						$_POST['nivel']=$wniv[0]+1;
 					}
 					else
-						$_POST[nivel]=1;
+						$_POST['nivel']=1;
 				}
 				else{
-					$_POST[nivel]=1;
+					$_POST['nivel']=1;
 				}
 			}
  		?>
@@ -118,37 +118,37 @@
                 <tr>
                     <td class="saludo1" style='width:5%'>Codigo:</td>
                     <td style='width:5%'>
-						<input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>" style='width:80%; text-align:center;' readonly="readonly">
+						<input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo']?>" style='width:80%; text-align:center;' readonly="readonly">
 					</td>
                     <td class="saludo1" style='width:5%'>Nivel:</td>
                     <td style='width:5%'>
-						<input type="text" name="nivel" id="nivel" value="<?php echo $_POST[nivel]?>" style='width:80%; text-align:center;' readonly="readonly">
+						<input type="text" name="nivel" id="nivel" value="<?php echo $_POST['nivel']?>" style='width:80%; text-align:center;' readonly="readonly">
 					</td>
                     <td class="saludo1" style='width:10%'>Nombre:</td>
                     <td style='width:43%'>
-						<input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre]?>" style='width:90%'>
+						<input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre']?>" style='width:90%'>
 					</td>
                     <td class="saludo1" style='width:10%'>Vigencia:</td>
                     <td style='width:10%'> 
-						<input type="text" name="vigenciai" id="vigenciai" value="<?php echo $_POST[vigenciai]?>" style='width:40%' readonly> - 
-						<input type="text" name="vigenciaf" id="vigenciaf" value="<?php echo $_POST[vigenciaf]?>" style='width:40%' readonly> 
+						<input type="text" name="vigenciai" id="vigenciai" value="<?php echo $_POST['vigenciai']?>" style='width:40%' readonly> - 
+						<input type="text" name="vigenciaf" id="vigenciaf" value="<?php echo $_POST['vigenciaf']?>" style='width:40%' readonly> 
                     </td>
                 </tr>
             </table>
 			<input type="hidden" name="oculto" value="1">
 			<?php  
-				if($_POST[oculto]=="2")//********guardar
+				if($_POST['oculto']=="2")//********guardar
 				{
 					$sqlv="select * from dominios where nombre_dominio='VIGENCIA_PD' AND tipo='S'";
-					$resv = mysql_query($sqlv,$linkbd);
-					if(mysql_num_rows($resv)!=0){
-						$wvig=mysql_fetch_array($resv);
+					$resv = mysqli_query($linkbd,$sqlv);
+					if(mysqli_num_rows($resv)!=0){
+						$wvig=mysqli_fetch_array($resv);
 
 						$mxa=selconsecutivo('plannivelespd','codigo');
 						$sqln="select orden from plannivelespd where inicial='$wvig[0]' and final='$wvig[1]' ORDER BY orden DESC";
-						$resn = mysql_query($sqln,$linkbd);
-						if(mysql_num_rows($resn)!=0){
-							$wniv=mysql_fetch_array($resn);
+						$resn = mysqli_query($linkbd,$sqln);
+						if(mysqli_num_rows($resn)!=0){
+							$wniv=mysqli_fetch_array($resn);
 							$nivel=$wniv[0]+1;
 						}
 						else
@@ -159,7 +159,7 @@
 							for($i=($nivel-1);$i>=$signiv;$i--){
 								$orden=$i+1;
 								$sql="UPDATE plannivelespd SET orden='$orden' where orden='$i' and inicial='$wvig[0]' and final='$wvig[1]'";
-								$res=mysql_query($sql,$linkbd);
+								$res=mysqli_query($linkbd,$sql);
 							}
 						}
 						else
@@ -167,13 +167,13 @@
 						
 								
 						$sqlr="insert into plannivelespd (codigo, nombre, orden, estado, inicial, final) values ('$mxa','$_POST[nombre]',$signiv,'S','$wvig[0]','$wvig[1]') ";	
-						if (!mysql_query($sqlr,$linkbd)){echo"<script>despliegamodalm('visible','2','ERROR EN LA CREACION DEL NIVEL PD');</script>";}
+						if (!mysqli_query($linkbd,$sqlr)){echo"<script>despliegamodalm('visible','2','ERROR EN LA CREACION DEL NIVEL PD');</script>";}
 						else {
 							if($nivel==1){
 								$sqlr="insert into plannivelespd (codigo, nombre, orden, estado, inicial, final) values ('2','METAS','2','S','$wvig[0]','$wvig[1]') ";	
-								mysql_query($sqlr,$linkbd);
+								mysqli_query($linkbd,$sqlr);
 								$sqlr="insert into plannivelespd (codigo, nombre, orden, estado, inicial, final) values ('3','INDICADORES','3','S','$wvig[0]','$wvig[1]') ";	
-								mysql_query($sqlr,$linkbd);
+								mysqli_query($linkbd,$sqlr);
 							}
 							echo"<script>despliegamodalm('visible','1','Se ha almacenado el Nivel PD con Exito');</script>";
 						}

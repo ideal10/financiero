@@ -1,11 +1,11 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	error_reporting(0);
-	require"comun.inc";
-	require"funciones.inc";
+	//error_reporting(0);
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -36,7 +36,7 @@
 					document.form2.contdet.value=parseInt(document.form2.contdet.value)+1;
 					document.form2.agregadet.value=1;document.form2.submit();
 				}
-				else {despliegamodalm('visible','2','Falta información para poder Agregar Detalle Anexo');}
+				else {despliegamodalm('visible','2','Falta informaciï¿½n para poder Agregar Detalle Anexo');}
 			}
 			function eliminar(variable)
 			{
@@ -101,36 +101,36 @@
         </div>
 		<form name="form2" method="post" > 
  		<?php
-			if($_POST[oculto]=="")
+			if($_POST['oculto']=="")
 			{
-				$_POST[contdet]=0;
-				$_POST[oculto]="5";
+				$_POST['contdet']=0;
+				$_POST['oculto']="5";
 			}
-			if ($_POST[agregadet]=='1')
+			if ($_POST['agregadet']=='1')
 			{
-				if($_POST[contdet]==1)
+				if($_POST['contdet']==1)
 				{
 					$contb=0;
 					$sqlr="SELECT id FROM contraanexos WHERE Fijo='S' ORDER BY id";
-					$resp = mysql_query($sqlr,$linkbd);
-					while ($row=mysql_fetch_row($resp)) 
+					$resp = mysqli_query($linkbd,$sqlr);
+					while ($row=mysqli_fetch_row($resp)) 
 					{
-						$_POST[manex][]=$row[0];
-						$_POST[mestad][]="S";
-						$_POST[mobliga][]="S";
-						$_POST[mbloqueo][]="S";
+						$_POST['manex'][]=$row[0];
+						$_POST['mestad'][]="S";
+						$_POST['mobliga'][]="S";
+						$_POST['mbloqueo'][]="S";
 						$contb++;
 					}
-					$_POST[contdet]=$_POST[contdet]+$contb;
+					$_POST['contdet']=$_POST['contdet']+$contb;
 				}
-				$_POST[manex][]=$_POST[anexos];
-				$_POST[mestad][]=$_POST[estado];
-				$_POST[mobliga][]="S";
-				$_POST[mbloqueo][]="N";
-				if($_POST[obligatorio]==""){$_POST[mobliga][]="S";}
-				else{$_POST[mobliga][]=$_POST[obligatorio];}
-				$_POST[anexos]=""; 
-				$_POST[agregadet]=0;
+				$_POST['manex'][]=$_POST['anexos'];
+				$_POST['mestad'][]=$_POST['estado'];
+				$_POST['mobliga'][]="S";
+				$_POST['mbloqueo'][]="N";
+				if($_POST['obligatorio']==""){$_POST['mobliga'][]="S";}
+				else{$_POST['mobliga'][]=$_POST['obligatorio'];}
+				$_POST['anexos']=""; 
+				$_POST['agregadet']=0;
 				echo"<script>document.form2.nombredet.value='';document.form2.nombredet.focus();</script>";
 			}		
  		?>
@@ -146,20 +146,20 @@
                 			<option onChange="" value="" >Seleccione....</option>
 							<?php	
 								$sqlr="SELECT * FROM dominios WHERE nombre_dominio='MODALIDAD_SELECCION' AND (valor_final IS NULL OR valor_final='') AND tipo='S' ORDER BY valor_inicial ASC  ";
-								$res=mysql_query($sqlr,$linkbd);
-								while ($rowEmp = mysql_fetch_assoc($res)) 
+								$res=mysqli_query($linkbd,$sqlr);
+								while ($rowEmp = mysqli_fetch_assoc($res)) 
 								{
 									$sqlr2="SELECT * FROM dominios WHERE nombre_dominio='MODALIDAD_SELECCION' AND valor_final='".$rowEmp['valor_inicial']."' AND tipo='S' ORDER BY valor_inicial ASC  ";
-									$res2=mysql_query($sqlr2,$linkbd);
-									$ntr = mysql_num_rows($res2);
+									$res2=mysqli_query($linkbd,$sqlr2);
+									$ntr = mysqli_num_rows($res2);
 									if($ntr!=0)
 									{
 										echo "<option value= ".$rowEmp['valor_inicial'];
 										$i=$rowEmp['valor_inicial'];
-										if($i==$_POST[modalidad])
+										if($i==$_POST['modalidad'])
 										{
 											echo "  SELECTED";
-											$_POST[octradicacion]=$rowEmp['descripcion_valor'];
+											$_POST['octradicacion']=$rowEmp['descripcion_valor'];
 										}
 										echo ">".$rowEmp['valor_inicial']." - ".strtoupper($rowEmp['descripcion_valor'])."</option>";
 									}
@@ -174,29 +174,29 @@
 							<?php	
 								$contsm=0;
 								$sqlr="SELECT * FROM dominios WHERE nombre_dominio='MODALIDAD_SELECCION' AND VALOR_FINAL IS NOT NULL AND valor_final='$_POST[modalidad]' ORDER BY  valor_inicial ASC  ";
-								$res=mysql_query($sqlr,$linkbd);
-								while ($rowEmp = mysql_fetch_assoc($res)) 
+								$res=mysqli_query($linkbd,$sqlr);
+								while ($rowEmp = mysqli_fetch_assoc($res)) 
 				    			{
 									if($rowEmp['tipo']=='S')
 									{
 										$sqlr2="SELECT * FROM contramodalidadanexos WHERE idmodalidad='$_POST[modalidad]' AND idpadremod=".$rowEmp['valor_inicial'];
-										$res2=mysql_query($sqlr2,$linkbd);
-										if( mysql_num_rows($res2)==0)
+										$res2=mysqli_query($linkbd,$sqlr2);
+										if( mysqli_num_rows($res2)==0)
 										{
 											$contsm++;
 											echo "<option value= ".$rowEmp['valor_inicial'];
 											$i=$rowEmp['valor_inicial'];
-											if($i==$_POST[submodalidad])
+											if($i==$_POST['submodalidad'])
 											{
 											echo "  SELECTED";
-											$_POST[octradicacion]=$rowEmp['descripcion_valor'];
+											$_POST['octradicacion']=$rowEmp['descripcion_valor'];
 											}
 											echo ">".$rowEmp['valor_inicial']." - ".$rowEmp['descripcion_valor']."</option>";
 										}
 										
 									}
 								}
-								if($contsm==0&&$_POST[modalidad]!=""){echo "<option value='' SELECTED>Ya se ingresaron todas las SubModalidades</option>";}
+								if($contsm==0&&$_POST['modalidad']!=""){echo "<option value='' SELECTED>Ya se ingresaron todas las SubModalidades</option>";}
 									
               				?> 
 						</select>
@@ -214,21 +214,21 @@
                 			<option onChange="" value="" >Seleccione....</option>
 							<?php	
 								$sqlr="SELECT * FROM contraanexos WHERE Fijo='N' AND estado='S' ORDER BY id ASC  ";
-								$res=mysql_query($sqlr,$linkbd);
-								while ($rowEmp = mysql_fetch_assoc($res)) 
+								$res=mysqli_query($linkbd,$sqlr);
+								while ($rowEmp = mysqli_fetch_assoc($res)) 
 								{
-									if (!in_array($rowEmp['id'], $_POST[manex]))
+									if (!in_array($rowEmp['id'], $_POST['manex']))
 									{
-										$sqlr2="SELECT * FROM contramodalidadanexos WHERE idmodalidad=".$_POST[modalidad]." AND idpadremod=".$_POST[submodalidad]." AND idanexo=".$rowEmp['id'];
-										$res2=mysql_query($sqlr2,$linkbd);
-										if( mysql_num_rows($res2)==0)
+										$sqlr2="SELECT * FROM contramodalidadanexos WHERE idmodalidad=".$_POST['modalidad']." AND idpadremod=".$_POST['submodalidad']." AND idanexo=".$rowEmp['id'];
+										$res2=mysqli_query($linkbd,$sqlr2);
+										if( mysqli_num_rows($res2)==0)
 										{
 											echo "<option value= ".$rowEmp['id'];
 											$i=$rowEmp['id'];
-											if($i==$_POST[anexos])
+											if($i==$_POST['anexos'])
 											{
 												echo "  SELECTED";
-												$_POST[octradicacion]=$rowEmp['nombre'];
+												$_POST['octradicacion']=$rowEmp['nombre'];
 											}
 											if ($rowEmp['fase']==1){$fase="Precontractual";}
 											else if ($rowEmp['fase']==2){$fase="Contractual";}
@@ -243,23 +243,23 @@
                     <td class="saludo1" style="width:10%">Soporte para Pago:</td>
                     <td style="width:10%"> 
             			<select name="estado" id="estado" onKeyUp="return tabular(event,this)" onChange="document.form2.ocuestado.value=1; document.form2.submit();">
-          					<option value="S" <?php if($_POST[estado]=='S') echo "SELECTED"; ?>>SI</option>
-          					<option value="N" <?php if($_POST[estado]=='N') echo "SELECTED"; ?>>NO</option>
+          					<option value="S" <?php if($_POST['estado']=='S') echo "SELECTED"; ?>>SI</option>
+          					<option value="N" <?php if($_POST['estado']=='N') echo "SELECTED"; ?>>NO</option>
         				</select>
 					</td>
             		<td class="saludo1" style="width:6%">Obligatorio:</td>
            			<td style="width:10%"> 
                         <select name="obligatorio" id="obligatorio" onKeyUp="return tabular(event,this)" disabled  >
-                            <option value="S" <?php if($_POST[obligatorio]=='S') echo "SELECTED"; ?>>SI</option>
-                            <option value="N" <?php if($_POST[obligatorio]=='N') echo "SELECTED"; ?>>NO</option>
+                            <option value="S" <?php if($_POST['obligatorio']=='S') echo "SELECTED"; ?>>SI</option>
+                            <option value="N" <?php if($_POST['obligatorio']=='N') echo "SELECTED"; ?>>NO</option>
                         </select>
 					</td>
             		<td><input type="button" name="agregar" id="agregar" value="   Agregar   " onClick="agregardetalle();" ></td>
                     <input type="hidden" name="oculto" value="1">
-                    <input type="hidden" name="ocuestado" id="ocuestado" value="<?php echo $_POST[ocuestado]?>">
+                    <input type="hidden" name="ocuestado" id="ocuestado" value="<?php echo $_POST['ocuestado']?>">
                     <input type="hidden" name="agregadet" value="0"> 
-                    <input type="hidden" name="contdet" id="contdet"  value="<?php echo $_POST[contdet]?>"> 
-                    <input type="hidden" name="elimina" id="elimina"  value="<?php echo $_POST[elimina]?>">
+                    <input type="hidden" name="contdet" id="contdet"  value="<?php echo $_POST['contdet']?>"> 
+                    <input type="hidden" name="elimina" id="elimina"  value="<?php echo $_POST['elimina']?>">
  				</tr>
  			</table> 
     		<div class="subpantallac5"style="height:59.7%; width:99.6%; overflow-x:hidden;">    
@@ -275,49 +275,49 @@
                         <td class="titulos2">Eliminar</td>
    					</tr>    
    					<?php 
-						if($_POST[ocuestado]==1)
+						if($_POST['ocuestado']==1)
 						{
-							if ($_POST[estado]=='S')
+							if ($_POST['estado']=='S')
 							{echo"<script>document.form2.obligatorio.value='S';document.form2.obligatorio.disabled=true;</script>";}
 							else
 							{echo"<script>document.form2.obligatorio.disabled=false;</script>";}
-							$_POST[ocuestado]=0;
+							$_POST['ocuestado']=0;
 						}
-						if ($_POST[oculto]=='6')
+						if ($_POST['oculto']=='6')
 						{ 
-							$posi=$_POST[elimina];
-							unset($_POST[manex][$posi]);
-							unset($_POST[mestad][$posi]);
-							unset($_POST[mobliga][$posi]);
-							unset($_POST[mbloqueo][$posi]);
-							$_POST[manex]= array_values($_POST[manex]); 
-							$_POST[mestad]= array_values($_POST[mestad]); 
-							$_POST[mobliga]= array_values($_POST[mobliga]); 
-							$_POST[mbloqueo]= array_values($_POST[mbloqueo]);
-							$_POST[elimina]='';	
-							$_POST[oculto]='1';		 
+							$posi=$_POST['elimina'];
+							unset($_POST['manex'][$posi]);
+							unset($_POST['mestad'][$posi]);
+							unset($_POST['mobliga'][$posi]);
+							unset($_POST['mbloqueo'][$posi]);
+							$_POST['manex']= array_values($_POST['manex']); 
+							$_POST['mestad']= array_values($_POST['mestad']); 
+							$_POST['mobliga']= array_values($_POST['mobliga']); 
+							$_POST['mbloqueo']= array_values($_POST['mbloqueo']);
+							$_POST['elimina']='';	
+							$_POST['oculto']='1';		 
 						 }	 
 						$iter='saludo1';
 						$iter2='saludo2';
-						for ($x=0;$x<count($_POST[mestad]);$x++)
+						for ($x=0;$_POST['mestad'] != null && $x<count($_POST['mestad']);$x++)
 		 				{		 
-							$sqlr="SELECT nombre,fase FROM contraanexos WHERE id='".$_POST[manex][$x]."'";
-							$resp=mysql_query($sqlr,$linkbd);
-							$row=mysql_fetch_row($resp);
+							$sqlr="SELECT nombre,fase FROM contraanexos WHERE id='".$_POST['manex'][$x]."'";
+							$resp=mysqli_query($linkbd,$sqlr);
+							$row=mysqli_fetch_row($resp);
 							$nomanex=$row[0];
 							if ($row[1]==1){$fase="Precontractual";}
 							else {$fase="Contractual";}
-							if ($_POST[mbloqueo][$x]=='S'){$beliminar="<a href='#'><img src='imagenes/candado.png' style='width:18px' title='Bloqueado'></a>";}
+							if ($_POST['mbloqueo'][$x]=='S'){$beliminar="<a href='#'><img src='imagenes/candado.png' style='width:18px' title='Bloqueado'></a>";}
 							else{$beliminar="<a href='#' onclick='eliminar($x);'><img src='imagenes/del.png' style='width:16px' title='Eliminar'></a>";}
 		 					echo "
 							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
-								<td  style='width:6%'><input class='inpnovisibles' name='manex[]' value='".$_POST[manex][$x]."' type='text' style='background-color:transparent;'  readonly ></td>
+								<td  style='width:6%'><input class='inpnovisibles' name='manex[]' value='".$_POST['manex'][$x]."' type='text' style='background-color:transparent;'  readonly ></td>
 								<td style='width:60%'><input class='inpnovisibles' name='manex2[]' value='".$nomanex." (".$fase.")' type='text' style='width:100%; background-color:transparent;' readonly></td>
-								<td style='width:6%'><input class='inpnovisibles' name='mestad[]' value='".$_POST[mestad][$x]."' type='text' style='background-color:transparent;' readonly></td>
-								<td style='width:6%'><input class='inpnovisibles' name='mobliga[]' value='".$_POST[mobliga][$x]."' type='text' style='background-color:transparent;' readonly></td>
+								<td style='width:6%'><input class='inpnovisibles' name='mestad[]' value='".$_POST['mestad'][$x]."' type='text' style='background-color:transparent;' readonly></td>
+								<td style='width:6%'><input class='inpnovisibles' name='mobliga[]' value='".$_POST['mobliga'][$x]."' type='text' style='background-color:transparent;' readonly></td>
 								<td style='text-align:center;'>$beliminar</td>
-								<input name='mbloqueo[]' value='".$_POST[mbloqueo][$x]."' type='hidden'>
+								<input name='mbloqueo[]' value='".$_POST['mbloqueo'][$x]."' type='hidden'>
 							</tr>";
 							$aux=$iter;
 							$iter=$iter2;
@@ -327,18 +327,18 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
   				</table>  
   			</div>    
  			<?php  
-				if($_POST[oculto]=="2")//********guardar
+				if($_POST['oculto']=="2")//********guardar
 				{
 					
-					for ($x=0;$x<count($_POST[mestad]);$x++)
+					for ($x=0;$_POST['mestad'] != null && $x<count($_POST['mestad']);$x++)
 					{
-							$sqlr2="SELECT fase FROM contraanexos WHERE id=".$_POST[manex][$x];
-							$res2=mysql_query($sqlr2,$linkbd);
-							$row2=mysql_fetch_row($res2);
+							$sqlr2="SELECT fase FROM contraanexos WHERE id=".$_POST['manex'][$x];
+							$res2=mysqli_query($linkbd,$sqlr2);
+							$row2=mysqli_fetch_row($res2);
 							$sqlr="insert into contramodalidadanexos (idmodalidad,idpadremod,idanexo,obligatorio,estado,fase) values ('$_POST[modalidad]','$_POST[submodalidad]','".$_POST[manex][$x]."','".$_POST[mobliga][$x]."','".$_POST[mestad][$x]."','".$row2[0]."') ";	
-							mysql_query($sqlr,$linkbd);
+							mysqli_query($linkbd,$sqlr);
 					}
-					echo"<script>despliegamodalm('visible','1','Se ha almacenado los Datos Básicos de Contrato con Exito');</script>";
+					echo"<script>despliegamodalm('visible','1','Se ha almacenado los Datos Bï¿½sicos de Contrato con Exito');</script>";
 				}
 			
  			?>

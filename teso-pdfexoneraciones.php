@@ -2,16 +2,16 @@
 //V 1000 12/12/16 
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
-	require"funciones.inc";
+	require "funciones.inc";
 	session_start();
 	class MYPDF extends TCPDF 
 	{
 		public function Header() 
 		{
-			$linkbd=conectar_bd();
+			$linkbd=conectar_v7();
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
-			$resp=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
+			$resp=mysqli_query($linkbd,$sqlr);
+			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
 			$this->Image('imagenes/eng.jpg', 25, 10, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
@@ -55,15 +55,20 @@
 		}
 		public function Footer() 
 		{
-			$linkbd=conectar_bd();
+			$linkbd = conectar_v7();
+			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
-			$resp=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($resp))
+			$resp=mysqli_query($linkbd, $sqlr);
+			$user = $_SESSION['nickusu'];	
+			$fecha = date("Y-m-d H:i:s");
+			$ip = $_SERVER['REMOTE_ADDR'];
+			$useri = $_POST['user'];
+			while($row=mysqli_fetch_row($resp))
 			{
-				$direcc=utf8_encode(strtoupper($row[0]));
+				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
-				$dirweb=utf8_encode(strtoupper($row[3]));
-				$coemail=utf8_encode(strtoupper($row[2]));
+				$dirweb=strtoupper($row[3]);
+				$coemail=strtoupper($row[2]);
 			}
 			if($direcc!=''){$vardirec="Dirección: $direcc, ";}
 			else {$vardirec="";}
@@ -73,16 +78,21 @@
 			else {$varemail="";}
 			if($coemail!=''){$varpagiw="Pagina Web: $coemail";}
 			else{$varpagiw="";}
-			$this->SetY(-16);
-			$this->SetFont('helvetica', 'BI', 8);
+			$this->SetFont('helvetica', 'I', 8);
 			$txt = <<<EOD
-$vardirec $vartelef
-$varemail $varpagiw
-EOD;
-			$this->Write(0, $txt, '', 0, 'C', true, 0, false, false, 0);
-			$this->SetY(-13);
-			$this->Cell(0, 10, 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
-			$this->Line(10, 190, 288, 190,$styleline);
+			$vardirec $vartelef
+			$varemail $varpagiw
+			EOD;
+			$this->SetFont('helvetica', 'I', 6);
+			$this->Cell(277,10,'','T',0,'T');
+			$this->ln(2);
+			$this->Write(0, $txt , '', 0, 'C', true, 0, false, false, 0);
+			$this->Cell(25, 10, 'Hecho por: '.$useri, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(100, 10, 'Impreso por: '.$user, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(30, 10, 'IP: '.$ip, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(102, 10, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(5, 10, 'IDEAL.10 S.A.S    Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
+
 		}
 	}
 	$pdf = new MYPDF('L','mm','Letter', true, 'iso-8859-1', false);// create new PDF document
@@ -106,26 +116,26 @@ EOD;
 	// ---------------------------------------------------------
 	$pdf->AddPage();
 	$pdf->SetFont('helvetica','I',9);
-	$linkbd=conectar_bd();
+	$linkbd=conectar_v7();
 	$crit1=" ";
 	$crit2=" ";
 	$crit3=" ";
-	$vig=vigencia_usuarios($_SESSION[cedulausu]);
-	if ($_POST[vigencia]!=""){$crit1=" AND TB1.vigencia ='$_POST[vigencia]' ";}
+	$vig=vigencia_usuarios($_SESSION['cedulausu']);
+	if ($_POST['vigencia']!=""){$crit1=" AND TB1.vigencia ='$_POST[vigencia]' ";}
 	else {$crit1=" AND TB1.vigencia ='$vig' ";}
-	if ($_POST[numero]!=""){$crit2=" AND TB1.consvigencia like '%$_POST[numero]%' ";}
-	if ($_POST[fechaini]!="" and $_POST[fechafin]!="" )
+	if ($_POST['numero']!=""){$crit2=" AND TB1.consvigencia like '%$_POST[numero]%' ";}
+	if ($_POST['fechaini']!="" and $_POST['fechafin']!="" )
 	{	
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaini],$fecha);
+		preg_match( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaini'],$fecha);
 		$fechai=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechafin],$fecha);
+		preg_match( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechafin'],$fecha);
 		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 		$crit3=" AND TB1.fecha between '$fechai' and '$fechaf'  ";
 	}
 	$sqlr="SELECT TB1.* FROM tesoexoneracion TB1  ";
 	
-	$resp = mysql_query($sqlr,$linkbd);
-	while ($row =mysql_fetch_row($resp))
+	$resp = mysqli_query($linkbd,$sqlr);
+	while ($row =mysqli_fetch_row($resp))
 	{
 		$altura=6;
 		$altini=6;

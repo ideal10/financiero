@@ -1,10 +1,10 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -13,7 +13,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>::SPID-Planeaci&oacute;n Estrat&eacute;gica</title>
+        <title>::IDEAL 10 - Planeaci&oacute;n Estrat&eacute;gica</title>
         <link rel="shortcut icon" href="favicon.ico"/>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
@@ -77,7 +77,7 @@
             </div>
         </div>
         <form name="form2" method="post">
-        	<?php if($_POST[oculto]==""){$_POST[gracolorhx]="#000000";$_POST[gracolor]="#000000";}?>
+        	<?php if($_POST['oculto']==""){$_POST['gracolorhx']="#000000";$_POST['gracolor']="#000000";}?>
        		<table class="inicio" >
                 <tr>
          			<td class="titulos"colspan="11">:: Ingresar Prioridades</td>
@@ -85,21 +85,21 @@
                 </tr>
             	<tr>
                 	<td class="saludo1" style="width:7%">:&middot; Nombre:</td>
-                	<td style="width:20%"><input type="text" name="granombre" id="granombre" style="width:100%" value="<?php echo $_POST[granombre];?>"></td>
+                	<td style="width:20%"><input type="text" name="granombre" id="granombre" style="width:100%" value="<?php echo $_POST['granombre'];?>"></td>
                 	<td class="saludo1" style="width:6%">:&middot; color:</td>
-                	<td style="width:4%"><input type="color" name="gracolor" id="gracolor" style="width:100%" onChange="document.getElementById('gracolorhx').value=document.getElementById('gracolor').value" value="<?php echo $_POST[gracolor];?>"> </td>
+                	<td style="width:4%"><input type="color" name="gracolor" id="gracolor" style="width:100%" onChange="document.getElementById('gracolorhx').value=document.getElementById('gracolor').value" value="<?php echo $_POST['gracolor'];?>"> </td>
                 	<td class="saludo1" style="width:9%">:&middot; Descripci&oacute;n:</td>
-                	<td><input type="text" name="gradescr" id="gradescr" style="width:90%" value="<?php echo $_POST[gradescr];?>" ></td>
+                	<td><input type="text" name="gradescr" id="gradescr" style="width:90%" value="<?php echo $_POST['gradescr'];?>" ></td>
             	</tr>
        		</table>
         	<input type="hidden" name="oculto" id="oculto" value="1">
-        	<input type="hidden" name="gracolorhx" id="gracolorhx" value="<?php echo $_POST[gracolorhx];?>" > 
+        	<input type="hidden" name="gracolorhx" id="gracolorhx" value="<?php echo $_POST['gracolorhx'];?>" > 
     		<?php
-				if ($_POST[oculto]== "2")
+				if ($_POST['oculto']== "2")
 				{
 					$mxa=selconsecutivodomi('valor_inicial','PRIORIDAD_EVENTOS_AG');
 					$sqlr = "INSERT INTO dominios (valor_inicial,valor_final,descripcion_valor,nombre_dominio,tipo,descripcion_dominio) VALUES ('$mxa','$_POST[gracolorhx]','$_POST[granombre]','PRIORIDAD_EVENTOS_AG','S','$_POST[gradescr]')";
-					if (!mysql_query($sqlr,$linkbd)){echo"<script>despliegamodalm('visible','2',''Error no se almaceno la Prioridad');</script>";}
+					if (!mysqli_query($linkbd,$sqlr)){echo"<script>despliegamodalm('visible','2',''Error no se almaceno la Prioridad');</script>";}
 					else {echo"<script>despliegamodalm('visible','1','Se ha almacenado la Prioridad con Exito');</script>";}
 					
 				}

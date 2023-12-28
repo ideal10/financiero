@@ -1,13 +1,13 @@
 <?php 
-	require_once '/PHPExcel/Classes/PHPExcel.php';// Incluir la libreria PHPExcel
+	require __DIR__ . '/vendor/autoload.php';// Incluir la libreria PHPExcel
 	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	if($_POST[nomdep]!=''){$titulos="$_POST[nomdep]";}
+	$linkbd=conectar_v7();	
+	if($_POST['nomdep']!=''){$titulos="$_POST[nomdep]";}
 	else{$titulos="INFORMACION GENERAL";}
-	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
+	$objPHPExcel = new \PhpOffice\PhpSpreadsheet\Spreadsheet();// Crea un nuevo objeto PHPExcel
 	$objPHPExcel->getProperties()->setCreator("G&C Tecnoinversiones SAS")
 	   ->setLastModifiedBy("HAFR")
 	   ->setTitle("Lista Documentos Radicados")
@@ -23,7 +23,7 @@
 	$objPHPExcel-> getActiveSheet ()
         -> getStyle ("A1")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (PhpOffice\PhpSpreadsheet\Style\Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('C8C8C8');
 	$objPHPExcel-> getActiveSheet ()
@@ -37,27 +37,27 @@
 	$objPHPExcel-> getActiveSheet ()	
 		-> getStyle ('A1:A2')
 		-> getAlignment ()
-		-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) ); 
+		-> applyFromArray (array ( 'horizontal'  =>  PhpOffice\PhpSpreadsheet\Style\Alignment :: HORIZONTAL_CENTER ,) ); 
 	$objPHPExcel-> getActiveSheet ()	
 		-> getStyle ('A3:H3')
 		-> getAlignment ()
-		-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) ); 
+		-> applyFromArray (array ( 'horizontal'  =>  PhpOffice\PhpSpreadsheet\Style\Alignment :: VERTICAL_JUSTIFY ,) ); 
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (PhpOffice\PhpSpreadsheet\Style\Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A3:H3")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (PhpOffice\PhpSpreadsheet\Style\Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('2335FF');
 	$borders = array(
       'borders' => array(
         'allborders' => array(
-          'style' => PHPExcel_Style_Border::BORDER_THIN,
+          'style' => PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
           'color' => array('argb' => 'FF000000'),
         )
       ),
@@ -74,17 +74,17 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('G')->setWidth(15);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('H')->setWidth(11);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
-	$objWorksheet->fromArray(array(utf8_encode('Radicación'),"Fecha \nRadicado","Fecha \nVencimiento",'Fecha Respuesta','Tercero',utf8_encode('Descripción'),'Estado','Concluida'),NULL,'A3');
+	$objWorksheet->fromArray(array(utf8_encode('Radicaciï¿½n'),"Fecha \nRadicado","Fecha \nVencimiento",'Fecha Respuesta','Tercero',utf8_encode('Descripciï¿½n'),'Estado','Concluida'),NULL,'A3');
 	$cont=4;
-	for ($x=0;$x<count($_POST[vradica]);$x++)
+	for ($x=0;$_POST['vradica'] != null && $x<count($_POST['vradica']);$x++)
 	{
-		$objWorksheet->fromArray(array($_POST[vradica][$x],$_POST[vfecharad][$x],$_POST[vfechaven][$x],$_POST[vfechares][$x], iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[vtercero][$x]),iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[vdescrip][$x]),$_POST[vestado][$x],$_POST[vconclu][$x]),NULL,"A$cont");
+		$objWorksheet->fromArray(array($_POST['vradica'][$x],$_POST['vfecharad'][$x],$_POST['vfechaven'][$x],$_POST['vfechares'][$x], iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['vtercero'][$x]),iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['vdescrip'][$x]),$_POST['vestado'][$x],$_POST['vconclu'][$x]),NULL,"A$cont");
 		$objPHPExcel->getActiveSheet()->getStyle("A$cont:H$cont")->applyFromArray($borders);
 		$objPHPExcel->getActiveSheet ()->getStyle("E$cont:F$cont")->getAlignment()->setWrapText(true);
 		$objPHPExcel-> getActiveSheet ()	
 		-> getStyle ("A$cont:H$cont")
 		-> getAlignment ()
-		-> applyFromArray (array ( 'vertical'  =>  PHPExcel_Style_Alignment :: VERTICAL_TOP ,) );  
+		-> applyFromArray (array ( 'vertical'  =>  PhpOffice\PhpSpreadsheet\Style\Alignment :: VERTICAL_TOP ,) );  
 		$cont=$cont+1;	
 	}
 	$objPHPExcel->getActiveSheet()->setTitle('Listado 1');// Renombrar Hoja
@@ -97,7 +97,7 @@
 	header ('Last-Modified: '.gmdate('D, d M Y H:i:s').' GMT'); // always modified
 	header ('Cache-Control: cache, must-revalidate'); // HTTP/1.1
 	header ('Pragma: public'); // HTTP/1.0
-	$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
+	$objWriter = PhpOffice\PhpSpreadsheet\IOFactory::createWriter($objPHPExcel, 'Xlsx');
 	$objWriter->save('php://output');
 	exit;
 ?>

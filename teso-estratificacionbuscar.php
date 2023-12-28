@@ -1,10 +1,10 @@
 <?php //V 1000 12/12/16 ?>
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -67,22 +67,22 @@
                 	<td style='width:20%'><input type="text" name="propietc" value="" style="width:95%"></td>
                     <td class="saludo1" style='width:10%'>Tipo:</td>
                 	<td>
-                    <select name="tipop"  id="tipop" value="<?php echo $_POST[tipop]; ?>">
+                    <select name="tipop"  id="tipop" value="<?php echo $_POST['tipop']; ?>">
 			          <option value="">Seleccione ...</option>
 				        <?php
-						$linkbd=conectar_bd();
+						$linkbd=conectar_v7();
 						$sql="SELECT codigo,nombre FROM teso_clasificapredios GROUP BY codigo,nombre";
 						//ECHO "hola".$sql;
-						$result=mysql_query($sql,$linkbd);
+						$result=mysqli_query($linkbd,$sql);
 						$check="";
-						if(isset($_POST[codigo])){
-							if(!empty($_POST[codigo])){
+						if(isset($_POST['codigo'])){
+							if(!empty($_POST['codigo'])){
 							$check="SELECTED";
 							}
 						}
-						while($row = mysql_fetch_array($result)){
+						while($row = mysqli_fetch_array($result)){
 							if(!empty($check)){
-								if($row[0]==$_POST[codigo]){
+								if($row[0]==$_POST['codigo']){
 									echo "<option value='$row[0]' $check >$row[1]</option>";
 								}else{
 									echo "<option value='$row[0]'>$row[1]</option>";
@@ -94,7 +94,7 @@
 
 					?>
 				</select>
-				<input type="hidden" name='codigo' id="codigo" value="<?php echo $_POST[codigo]; ?>" />
+				<input type="hidden" name='codigo' id="codigo" value="<?php echo $_POST['codigo']; ?>" />
                     </td>
                   	<input name="oculto" type="hidden" value="1">
                 </tr>
@@ -103,9 +103,9 @@
             <?php
 			function obtenerNombre($codigo,$tipo){
 					global $linkbd;
-					$sql="SELECT nombre,nom_rango FROM teso_clasificapredios WHERE codigo=$codigo LIMIT 0,1";
-					$res=mysql_query($sql,$linkbd);
-					$row = mysql_fetch_row($res);
+					$sql="SELECT nombre,nom_rango FROM teso_clasificapredios WHERE codigo='.$codigo.' LIMIT 0,1";
+					$res=mysqli_query($linkbd,$sql);
+					$row = mysqli_fetch_row($res);
 					if($tipo==0){
 						return $row[0];
 					}else{
@@ -114,26 +114,26 @@
 
 				}
 
-				if($_POST[oculto])
+				if($_POST['oculto'])
 				{
 					$crit1=" ";
 					$crit2=" ";
 					$crit3=" ";
-					if ($_POST[codigoc]!=""){$crit1="WHERE cedulacatastral like '%".$_POST[codigoc]."%' ";}
-					if ($_POST[propietc]!="")
+					if ($_POST['codigoc']!=""){$crit1="WHERE cedulacatastral like '%".$_POST['codigoc']."%' ";}
+					if ($_POST['propietc']!="")
 					{
-						if ($_POST[codigoc]!=""){$crit2="AND nombrepropietario like '%".$_POST[propietc]."%' ";}
-						else {$crit2="WHERE nombrepropietario like '%".$_POST[propietc]."%' ";}
+						if ($_POST['codigoc']!=""){$crit2="AND nombrepropietario like '%".$_POST['propietc']."%' ";}
+						else {$crit2="WHERE nombrepropietario like '%".$_POST['propietc']."%' ";}
 					}
-					if ($_POST[tipop]!="")
+					if ($_POST['tipop']!="")
 					{
-						if (($_POST[codigoc]!="")||($_POST[propietc]!="")){$crit3="AND clasifica='$_POST[tipop]' ";}
+						if (($_POST['codigoc']!="")||($_POST['propietc']!="")){$crit3="AND clasifica='$_POST[tipop]' ";}
 						else {$crit3="WHERE clasifica='$_POST[tipop]' ";}
 					}
 					$sqlr="SELECT * FROM tesopredios $crit1 $crit2 $crit3 ORDER BY cedulacatastral DESC";
 					// echo $sqlr. "<br>";
-					$resp = mysql_query($sqlr,$linkbd);
-					$ntr = mysql_num_rows($resp);
+					$resp = mysqli_query($linkbd,$sqlr);
+					$ntr = mysqli_num_rows($resp);
 					$con=1;
 					$iter='saludo1a';
 					$iter2='saludo2';
@@ -154,12 +154,12 @@
 							<td class='titulos2'>Estratos o Rangos Avaluo</td>
 							<td class='titulos2'>Clasificacion</td>
 						</tr>";
-					while ($row =mysql_fetch_row($resp))
+					while ($row =mysqli_fetch_row($resp))
 					{
 						if($row[15]=="rural")
 						{
 							$sqlm="select inicial,final from rangoavaluos where id='$row[16]'";
-							$rowm =mysql_fetch_row(mysql_query($sqlm,$linkbd));
+							$rowm =mysqli_fetch_row(mysqli_query($linkbd,$sqlm));
 							$estrato="Entre $rowm[0] - $rowm[1] SMMLV";
 						}
 						else{$estrato=$row[16];}

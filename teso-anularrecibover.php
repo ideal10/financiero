@@ -92,7 +92,7 @@
 		<?php
 			$numpag=$_GET['numpag'];
 			$limreg=$_GET['limreg'];
-			$scrtop=34*$totreg;
+			$scrtop=34*(int)$totreg;
 		?>
 		<table>
 			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 

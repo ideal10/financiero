@@ -147,10 +147,7 @@
 										$cv2 = substr($datos[1],-1);
 										// numero solo
 										$cv3 = substr($datos[1],0,-2);
-										
-										
 										$consulta = "INSERT INTO codigoscun (id_entidad,nit,cv,nombre,depto,municipio,consecutivo) VALUES ('".trim($datos[0])."','".trim($cv3)."','".trim($cv2)."','".trim(ucfirst(strtolower($datos[2])))."','".trim($datos[3])."','".trim($datos[4])."','".trim($datos[5])."')";
-										//echo $datos[0];
 										
 										//echo $consulta;
 										if (!mysqli_query($linkbd,$consulta)){
@@ -175,11 +172,11 @@
 											<td>".trim($datos[5])."</td>
 											
 											</tr>";
-											$exito+=1;
+											$exito += 1;
 										}
-										$aux=$co;
-										$co=$co2;
-										$co2=$aux;
+										$aux = $co;
+										$co = $co2;
+										$co2 = $aux;
 									}
 								}
 								echo "<tr>
@@ -211,9 +208,9 @@
 									<td style='width:15%;'>".$row[6]."</td>
 									
 								</tr>";
-								$aux=$iter;
-								$iter=$iter2;
-								$iter2=$aux;
+								$aux = $iter;
+								$iter = $iter2;
+								$iter2 = $aux;
 							}
 						}
 					echo "</table>"; 

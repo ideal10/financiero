@@ -1,13 +1,13 @@
 <?php
 	//V 1000 12/12/16 
-	require('fpdf.php');
+	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	session_start();
    date_default_timezone_set("America/Bogota");
 	//*****las variables con los contenidos***********
 	//**********pdf*******
 	//$pdf=new FPDF('P','mm','Letter'); 
-	class PDF extends FPDF
+	class MYPDF extends TCPDF 
 	{
 
 		//Cabecera de página
@@ -25,7 +25,7 @@
  			}
      		//Parte Izquierda
 			$this->Image('imagenes/eng.jpg',23,10,25,25);
-			$this->SetFont('Arial','B',10);
+			$this->SetFont('helvetica','B',10);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 199, 31, 2.5,'' );
 			$this->Cell(0.1);
@@ -33,7 +33,7 @@
 			$this->SetY(31);
 			$this->Cell(0.1);
 			$this->Cell(50,5,''.$rs,0,0,'C'); 
-			$this->SetFont('Arial','B',8);
+			$this->SetFont('helvetica','B',8);
 			$this->SetY(35);
 			$this->Cell(0.1);
 			$this->Cell(50,5,''.$nit,0,0,'C'); //Cuadro Izquierda
@@ -41,7 +41,7 @@
 
 	
 			//*****************************************************************************************************************************
-			$this->SetFont('Arial','B',14);
+			$this->SetFont('helvetica','B',14);
 			$this->SetY(10);
 			$this->Cell(50.1);
 			$this->Cell(149,31,'',0,1,'C'); 
@@ -51,7 +51,7 @@
 			$this->Cell(50.1);
 			$this->Cell(149,20,'CIERRE DE CAJA',0,0,'C'); 
 			//************************************
-			$this->SetFont('Arial','B',10);
+			$this->SetFont('helvetica','B',10);
 			
 			$this->SetY(27);
 			$this->Cell(50.2);
@@ -113,15 +113,32 @@
 		function Footer()
 		{
 			$this->SetY(-15);
-			$this->SetFont('Arial','I',7);
+			$this->SetFont('helvetica','I',7);
 			$this->Cell(0,10,'Impreso por: Software SPID - G&C Tecnoinversiones SAS. - Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb} 
 		}
 	}
 
 	//Creación del objeto de la clase heredada
 	//$pdf=new PDF('P','mm',array(210,140));
-	$pdf=new PDF('P','mm','Letter'); 
-	$pdf->AliasNbPages();
+	$pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);// create new PDF document
+	$pdf->SetDocInfoUnicode (true); 
+	// set document information
+	$pdf->SetCreator(PDF_CREATOR);
+	$pdf->SetAuthor('G&CSAS');
+	$pdf->SetTitle('Certificados');
+	$pdf->SetSubject('Certificado de Disponibilidad');
+	$pdf->SetKeywords('TCPDF, PDF, example, test, guide');
+	$pdf->SetMargins(10, 38, 10);// set margins
+	$pdf->SetHeaderMargin(38);// set margins
+	$pdf->SetFooterMargin(17);// set margins
+	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
+	// set some language-dependent strings (optional)
+	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	{
+		require_once(dirname(__FILE__).'/lang/spa.php');
+		$pdf->setLanguageArray($l);
+	}
+	// ---------------------------------------------------------
 	$pdf->AddPage();
 
 	$pdf->SetFont('Times','',10);
@@ -157,7 +174,7 @@
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(47.7);
     $pdf->Cell(27.1);
-	$pdf->Cell(73,4,''.number_format($_POST['totconteo'],2),'B',1,'R'); 
+	$pdf->Cell(73,4,''.number_format((float)$_POST['totconteo'],2),'B',1,'R'); 
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(47.7);
@@ -167,7 +184,7 @@
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(47.7);
     $pdf->Cell(122.1);
-	$pdf->Cell(77,4,''.number_format($_POST['monedas'],2),'B',1,'R'); 
+	$pdf->Cell(77,4,''.number_format((float)$_POST['monedas'],2),'B',1,'R'); 
 		
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(51.7);
@@ -177,7 +194,7 @@
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(51.7);
     $pdf->Cell(38.1);
-	$pdf->Cell(62,4,''.number_format($_POST['billetes'],2),'B',1,'R'); 
+	$pdf->Cell(62,4,''.number_format((float)$_POST['billetes'],2),'B',1,'R'); 
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(51.7);
@@ -187,7 +204,7 @@
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(51.7);
     $pdf->Cell(117.1);
-	$pdf->Cell(82,4,''.number_format($_POST['cheques'],2),'B',1,'R'); 
+	$pdf->Cell(82,4,''.number_format((float)$_POST['cheques'],2),'B',1,'R'); 
 	
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(55.7);
@@ -197,7 +214,7 @@
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(55.7);
     $pdf->Cell(37.1);
-	$pdf->Cell(63,4,''.number_format($_POST['consignaciones'],2),'B',1,'R'); 
+	$pdf->Cell(63,4,''.number_format((float)$_POST['consignaciones'],2),'B',1,'R'); 
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(55.7);
@@ -237,7 +254,7 @@
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(59.7);
     $pdf->Cell(37.1);
-	$pdf->Cell(63,4,''.number_format($_POST['totalresumen2'],2),'B',1,'R'); 
+	$pdf->Cell(63,4,''.number_format((float)$_POST['totalresumen2'],2),'B',1,'R'); 
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(59.7);
@@ -247,7 +264,7 @@
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(59.7);
     $pdf->Cell(132.1);
-	$pdf->Cell(67,4,''.number_format($_POST['totalefec2'],2),'B',1,'R'); 
+	$pdf->Cell(67,4,''.number_format((float)$_POST['totalefec2'],2),'B',1,'R'); 
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(63.7);
@@ -257,7 +274,7 @@
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(63.7);
     $pdf->Cell(37.1);
-	$pdf->Cell(63,4,''.number_format($_POST['totalban2'],2),'B',1,'R'); 
+	$pdf->Cell(63,4,''.number_format((float)$_POST['totalban2'],2),'B',1,'R'); 
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(63.7);
@@ -267,7 +284,7 @@
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(63.7);
     $pdf->Cell(132.1);
-	$pdf->Cell(67,4,''.number_format($_POST['totalpredial2'],2),'B',1,'R'); 
+	$pdf->Cell(67,4,''.number_format((float)$_POST['totalpredial2'],2),'B',1,'R'); 
 
 
 	$pdf->SetFont('times','B',9);
@@ -278,7 +295,7 @@
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(67.7);
     $pdf->Cell(37.1);
-	$pdf->Cell(63,4,''.number_format($_POST['totalindustria2'],2),'B',1,'R'); 
+	$pdf->Cell(63,4,''.number_format((float)$_POST['totalindustria2'],2),'B',1,'R'); 
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(67.7);
@@ -288,7 +305,7 @@
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(67.7);
     $pdf->Cell(132.1);
-	$pdf->Cell(67,4,''.number_format($_POST['totalotros2'],2),'B',1,'R'); 
+	$pdf->Cell(67,4,''.number_format((float)$_POST['totalotros2'],2),'B',1,'R'); 
 
 	$pdf->ln(6);
 
@@ -296,7 +313,7 @@
 	$pdf->Cell(20,4,'TOTAL RECAUDO',0,0,'L');
 	$pdf->SetFont('times','B',14);
 		$pdf->cell(52);
-	$pdf->Cell(55,4,'$'.number_format($_POST['totalresumen2'],2),0,1,'L'); 
+	$pdf->Cell(55,4,'$'.number_format((float)$_POST['totalresumen2'],2),0,1,'L'); 
 					
 	$pdf->RoundedRect(10, 43, 199, 40, 1.2,'' );
 
@@ -316,12 +333,12 @@
 	$pdf->Cell(55,4,'',0,1,'L'); 
 	
 	$pdf->ln(4);
-	$pdf->SetFont('arial','B',14);
+	$pdf->SetFont('helvetica','B',14);
 	$pdf->Cell(199,4,'RESUMEN CIERRE DE CAJA',0,0,'C');
  	$pdf->ln(8); 
 	$y=$pdf->GetY();	
 	$pdf->SetFillColor(222,222,222);
-	$pdf->SetFont('Arial','B',10);
+	$pdf->SetFont('helvetica','B',10);
 	$pdf->SetY($y);
     $pdf->Cell(0.1);
     $pdf->Cell(22,5,'Codigo ',0,0,'C',1); 
@@ -331,11 +348,11 @@
 	$pdf->SetY($y);
 	$pdf->Cell(144.1);
 	$pdf->Cell(50,5,'Valor',0,0,'C',1);
-	$pdf->SetFont('Arial','',10);
+	$pdf->SetFont('helvetica','',10);
 	$cont=0;
 	$pdf->ln(5); 
 	$suming=0;
- 	for($x=0;$x<count($_POST['codigos']);$x++)
+ 	for($x=0;$_POST['codigos'] != null && $x<count($_POST['codigos']);$x++)
 	{	
 		if ($con%2==0)
 		{
@@ -360,7 +377,7 @@
 	$y=$pdf->GetY();	
 	$pdf->SetY($y);
 	$pdf->SetFillColor(222,222,222);
-	$pdf->SetFont('Arial','B',10);
+	$pdf->SetFont('helvetica','B',10);
 	$pdf->SetY($y);
     $pdf->Cell(0.1);
     $pdf->Cell(22,5,'No Recibo ',0,0,'C',1); 
@@ -379,7 +396,7 @@
 	$pdf->SetY($y);
 	$pdf->Cell(163.1);
 	$pdf->Cell(31,5,'Forma de Pago',0,0,'C',1);
-	$pdf->SetFont('Arial','',10);
+	$pdf->SetFont('helvetica','',10);
 	$pdf->ln(6);
 	$con=0;
 	/* ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechac],$fecha); */
@@ -422,7 +439,7 @@
 	$y=$pdf->GetY();	
 	$pdf->SetY($y);
 	$pdf->SetFillColor(222,222,222);
-	$pdf->SetFont('Arial','B',10);
+	$pdf->SetFont('helvetica','B',10);
     $pdf->Cell(0.1);
     $pdf->Cell(194,5,'RECIBOS ANULADOS',0,0,'C',1); 
 
@@ -431,7 +448,7 @@
 	$y=$pdf->GetY();	
 
 	$pdf->SetFillColor(222,222,222);
-	$pdf->SetFont('Arial','B',10);
+	$pdf->SetFont('helvetica','B',10);
 	$pdf->SetY($y);
     $pdf->Cell(0.1);
     $pdf->Cell(22,5,'No Recibo ',0,0,'C',1); 
@@ -450,7 +467,7 @@
 	$pdf->SetY($y);
 	$pdf->Cell(163.1);
 	$pdf->Cell(31,5,'Forma de Pago',0,0,'C',1);
-	$pdf->SetFont('Arial','',10);
+	$pdf->SetFont('helvetica','',10);
 	$pdf->ln(6);
 	$con=0;
 	/* ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechac'],$fecha); */

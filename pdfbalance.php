@@ -1,13 +1,14 @@
 <?php
 	//V 1000 12/12/16 
-	require('fpdf.php');
+	//require('fpdf.php');
+	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	session_start();
 	date_default_timezone_set("America/Bogota");
 	//*****las variables con los contenidos***********
 	//**********pdf*******
 	//$pdf=new FPDF('P','mm','Letter'); 
-	class PDF extends FPDF
+	class MYPDF extends TCPDF 
 	{
 
 		//Cabecera de página
@@ -24,22 +25,22 @@
 			}
 	  		//Parte Izquierda
 			$this->Image('imagenes/eng.jpg',23,10,25,25);
-			$this->SetFont('Arial','B',8);
+			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 199, 31, 2.5,'' );
 			$this->Cell(0.1);
 			$this->Cell(50,31,'','R',0,'L'); 
 			$this->SetY(31);
 			$this->Cell(0.1);
-			$this->SetFont('Arial','B',8);
+			$this->SetFont('helvetica','B',8);
 			$this->SetY(35);
 			$this->Cell(0.1);
 			//*****************************************************************************************************************************
-			$this->SetFont('Arial','B',12);
+			$this->SetFont('helvetica','B',12);
 			$this->SetY(6);
 			$this->Cell(50.1);
 			$this->Cell(149,21,strtoupper($rs),0,1,'C'); 
-			$this->SetFont('Arial','B',12);
+			$this->SetFont('helvetica','B',12);
 			$this->SetY(12);
 			$this->Cell(50.1);
 			$this->Cell(149,21,$nit,0,1,'C'); 
@@ -47,7 +48,7 @@
 			$this->SetY(27);
 			$this->Cell(50.1);
 			$this->Cell(100,14,'BALANCE DE PRUEBA','R',0,'C');
-			$this->SetFont('Arial','B',9);
+			$this->SetFont('helvetica','B',9);
 			$this->SetY(28);
 			$this->Cell(150);
 			$this->Cell(45,5,'Cuenta: '.$_POST['cuenta1'].' - Cuenta: '.$_POST['cuenta2'],0,0,'L');
@@ -72,7 +73,7 @@
 			//********************************************************************************************************************************
 			$this->line(10.1,42,209,42);
 			$this->RoundedRect(10,43, 199, 9, 1.2,'' );	
-			$this->SetFont('Arial','B',10);
+			$this->SetFont('helvetica','B',10);
 			$this->SetY(43);
 			$this->Cell(0.1);
 			$this->Cell(22,5,'Cod. Cuenta ',0,0,'C'); 
@@ -101,17 +102,67 @@
 		//Pie de página
 		function Footer()
 		{
-
-			$this->SetY(-15);
-			$this->SetFont('Arial','I',10);
-			$this->Cell(0,10,'Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb} 
+			$linkbd = conectar_v7();
+			$linkbd -> set_charset("utf8");
+			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
+			$resp=mysqli_query($linkbd, $sqlr);
+			$user = $_SESSION['nickusu'];	
+			$fecha = date("Y-m-d H:i:s");
+			$ip = $_SERVER['REMOTE_ADDR'];
+			$useri = $_POST['user'];
+			while($row=mysqli_fetch_row($resp))
+			{
+				$direcc=strtoupper($row[0]);
+				$telefonos=$row[1];
+				$dirweb=strtoupper($row[3]);
+				$coemail=strtoupper($row[2]);
+			}
+			if($direcc!=''){$vardirec="Dirección: $direcc, ";}
+			else {$vardirec="";}
+			if($telefonos!=''){$vartelef="Telefonos: $telefonos";}
+			else{$vartelef="";}
+			if($dirweb!=''){$varemail="Email: $dirweb, ";}
+			else {$varemail="";}
+			if($coemail!=''){$varpagiw="Pagina Web: $coemail";}
+			else{$varpagiw="";}
+			
+			$txt = <<<EOD
+			$vardirec $vartelef
+			$varemail $varpagiw
+			EOD;
+			$this->SetFont('helvetica', 'I', 7);
+			$this->Cell(190,7,'','T',0,'T');
+			$this->ln(1);
+			$this->Write(0, $txt , '', 0, 'C', true, 0, false, false, 0);
+			//$this->Cell(12, 7, 'Hecho por: '.$useri, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(15, 7, 'Impreso por: '.$user, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(57, 7, 'IP: '.$ip, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(50, 7, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(54, 7, 'IDEAL.10 S.A.S', 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(25, 7, 'Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
 		}
 	}
 
 	//Creación del objeto de la clase heredada
 	//$pdf=new PDF('P','mm',array(210,140));
-	$pdf=new PDF('P','mm','Letter'); 
-	$pdf->AliasNbPages();
+	$pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
+	$pdf->SetDocInfoUnicode (true); 
+	// set document information
+	$pdf->SetCreator(PDF_CREATOR);
+	$pdf->SetAuthor('IDEALSAS');
+	$pdf->SetTitle('Certificados');
+	$pdf->SetSubject('BALANCE DE PRUEBA');
+	$pdf->SetKeywords('TCPDF, PDF, example, test, guide');
+	$pdf->SetMargins(10, 38, 10);// set margins
+	$pdf->SetHeaderMargin(38);// set margins
+	$pdf->SetFooterMargin(17);// set margins
+	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
+	// set some language-dependent strings (optional)
+	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	{
+		require_once(dirname(__FILE__).'/lang/spa.php');
+		$pdf->setLanguageArray($l);
+	}	
 	$pdf->AddPage();
 
 	$pdf->SetFont('Times','',10);
@@ -126,7 +177,7 @@
 
 
 	//while ($con<15)
-	while ($con<count($_POST['dcuentas']))
+	while ($_POST['dcuentas'] != null && $con<count($_POST['dcuentas']))
 	{	
 		if ($con%2==0)
 		{

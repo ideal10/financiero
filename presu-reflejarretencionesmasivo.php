@@ -148,15 +148,27 @@
 				unset($_POST['valtotalcontcc']);
 				unset($_POST['diferenciacc']);
 				unset($_POST['vigenciaComp']);
-				
-				$_POST['recaudocc']= array_values($_POST['recaudocc']);
-				$_POST['recaudocc1']= array_values($_POST['recaudocc1']);
-				$_POST['conceptocc']= array_values($_POST['conceptocc']);
-				$_POST['valtotaltescc']= array_values($_POST['valtotaltescc']);
-				$_POST['valtotalcontcc']= array_values($_POST['valtotalcontcc']);
-				$_POST['diferenciacc']= array_values($_POST['diferenciacc']);
-				$_POST['vigenciaComp']= array_values($_POST['vigenciaComp']);
-			
+				if ($_POST['recaudocc'] != null){
+					$_POST['recaudocc']= array_values($_POST['recaudocc']);
+				}
+				if ($_POST['recaudocc1'] != null){
+					$_POST['recaudocc1']= array_values($_POST['recaudocc1']);
+				}
+				if ($_POST['conceptocc'] != null){
+					$_POST['conceptocc']= array_values($_POST['conceptocc']);
+				}
+				if ($_POST['valtotaltescc'] != null){
+					$_POST['valtotaltescc']= array_values($_POST['valtotaltescc']);
+				}
+				if ($_POST['valtotalcontcc'] != null){
+					$_POST['valtotalcontcc']= array_values($_POST['valtotalcontcc']);
+				}
+				if ($_POST['diferenciacc'] != null){
+					$_POST['diferenciacc']= array_values($_POST['diferenciacc']);
+				}
+				if ($_POST['vigenciaComp'] != null){
+					$_POST['vigenciaComp']= array_values($_POST['vigenciaComp']);
+				}
 				function calcularRetenciones($numCxp)
 				{
 					$linkbd = conectar_v7();
@@ -241,7 +253,7 @@
 							<td id='col7'>Diferencia</td>
 						</tr>";
 						
-			for($k=0; $k<count($_POST['recaudocc']);$k++){
+			for($k=0;$_POST['recaudocc'] != null &&  $k<count($_POST['recaudocc']);$k++){
 				
 				echo "<input type='hidden' name='recaudocc[]' value='".$_POST['recaudocc'][$k]."'/>";
 				echo "<input type='hidden' name='recaudocc1[]' value='".$_POST['recaudocc1'][$k]."'/>";

@@ -229,7 +229,7 @@
 					$_POST['dncuentas']=array();
 					$_POST['dtcuentas']=array();		 
 					$_POST['dvalores']=array();
-					$sqlr="select *from tesotarifaspredial where vigencia=".$_POST['bvigencia']." order by tipo,estratos";
+					$sqlr="select * from tesotarifaspredial where vigencia='".$_POST['bvigencia']."' order by tipo,estratos";
 					
 					$res=mysqli_query($linkbd,$sqlr);
 					while($row=mysqli_fetch_row($res)){
@@ -445,7 +445,7 @@
 								document.form2.cuenta.focus();	
 							</script>";
 						}
-						for ($x=0;$x<count($_POST['dncuentas']);$x++){			 
+						for ($x=0;$_POST['dncuentas'] != null && $x<count($_POST['dncuentas']);$x++){			 
 							echo "
 							<tr class='saludo2'>
 								<td style='width:25%;'>

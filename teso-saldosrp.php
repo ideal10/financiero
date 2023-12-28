@@ -103,8 +103,8 @@ $linkbd -> set_charset("utf8");
                         and pd1.consvigencia = p1.consvigencia 
                         and cd1.tipo_mov='201' 
                         and p1.tipo_mov='201'
-                        and p1.vigencia=$_POST[vigencia] 
-                        and cd1.vigencia=$_POST[vigencia]
+                        and p1.vigencia='$_POST[vigencia]'
+                        and cd1.vigencia='$_POST[vigencia]'
                         and fx_ccpet_saldoregistro (p1.consvigencia ,p1.vigencia,pd1.cuenta ,'$fechaf2')>0
                         union all
                         select distinct(p.vigencia) vigencia,p.consvigencia, p.fecha, p.detalle ,p.estado,cd.consvigencia,p.valor,p.saldo, p.tercero 

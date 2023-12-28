@@ -164,12 +164,12 @@
 					if($_POST['cambioestado']=="1")
 					{
                         $sqlr="UPDATE terceros SET estado='S' WHERE id_tercero='$_POST[idestado]'";
-                     	mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+                     	mysqli_query($linkbd,$sqlr); 
 					}
 					else 
 					{
                         $sqlr="UPDATE terceros SET estado='N' WHERE id_tercero='$_POST[idestado]'";
-                     	mysqli_fetch_row(mysqli_query($linkbd, $sqlr)); 
+                     	mysqli_query($linkbd, $sqlr); 
 					}
 					echo"<script>document.form2.cambioestado.value=''</script>";
 				}

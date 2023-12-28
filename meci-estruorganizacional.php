@@ -227,7 +227,8 @@
 				if($_POST['ocupcl']=="")//version de lapolitica de calidad
 				{
 					$sqlm="SELECT version FROM meciestructuraorg WHERE clase='PCL' AND estado='S' AND id=(SELECT MAX(id) FROM meciestructuraorg WHERE clase='PCL')";
-					$rowm=mysqli_fetch_row(mysqli_query($linkb,$sqlmd));
+					
+					$rowm=mysqli_fetch_row(mysqli_query($linkbd,$sqlm));
 					if($rowm[0]==""){$conmia=1;$conmib=0;}
 					else
 					{
@@ -481,7 +482,11 @@
 								<?php
 									$iter="saludo1";
 									$iter2="saludo2";
-									$tam=count($_POST['dobjesp']);
+									$tam = 0;
+									if($_POST['dobjesp'] != null){
+										$tam=count($_POST['dobjesp']);
+									}
+									
 									for($x=0;$x<$tam;$x++)
 									{
 										echo "
@@ -578,7 +583,11 @@
 								<?php
 									$iter="saludo1";
 									$iter2="saludo2";
-									$tam=count($_POST['marcla']);   
+									$tam = 0;
+									if($_POST['marcla'] != null){
+										$tam=count($_POST['marcla']);
+									}
+									   
 									for($x=0;$x<$tam;$x++)
 									{
 										$sqlr="SELECT * FROM mecivariables WHERE id=".$_POST['marcla'][$x]." AND estado='S' ORDER BY id ASC";

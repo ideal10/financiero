@@ -6,7 +6,7 @@
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -223,7 +223,7 @@
 							<td class='titulos2' >Mes</td>
 							<td class='titulos2' style='width:8%'>Vigencia</td>
 							<td class='titulos2' style='width:8%'>Funcionarios</td>
-							<td class='titulos2' style='width:8%'>Incapasidades</td>
+							<td class='titulos2' style='width:8%'>Incapacidades</td>
 							<td class='titulos2' style='width:8%'>Vacaciones</td>
 							<td class='titulos2' style='width:5%;text-align:center;'>Editar</td>
 							<td class='titulos2'  colspan='2' style='width:8%;'>Estado</td>

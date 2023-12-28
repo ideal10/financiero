@@ -64,6 +64,7 @@
 								<img src="imagenes/guardad.png" title="Guardar"  class="mgbt1">
 								<img src="imagenes/buscad.png" class="mgbt1" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('serv-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+								<a href="serv-menuInformes"><img src="imagenes/iratras.png" class="mgbt" alt="Atrás"></a>
 							</td>
 						</tr>
 					</table>

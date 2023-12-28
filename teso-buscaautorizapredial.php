@@ -129,7 +129,7 @@
 					while ($row =mysqli_fetch_row($resp)) 
  					{
 						$anos="";
-						$sqlra="SELECT vigencia FROM tesoautorizapredial_det WHERE id_auto='$row[0]' ORDER BY vigencia DESC";
+						$sqlra="SELECT vigliquidada FROM tesoautorizapredial_det WHERE idpredial='$row[0]' ORDER BY vigliquidada DESC";
 						$respa = mysqli_query($linkbd, $sqlra);
 						while ($rowa =mysqli_fetch_row($respa)){$anos=$anos.$rowa[0].", ";}
 						switch ($row[10]) 

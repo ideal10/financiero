@@ -696,7 +696,7 @@
 				</script>
 				<?php
 					}
-					for ($x=0;$x< count($_POST['dcuentas']);$x++)
+					for ($x=0;$_POST['dcuentas'] != null && $x< count($_POST['dcuentas']);$x++)
 					{
 						echo "
 							<tr>

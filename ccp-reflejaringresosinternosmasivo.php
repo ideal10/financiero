@@ -154,15 +154,33 @@
 					unset($_POST['fecha']);
 					unset($_POST['diferencia']);
 					
-					$_POST['idrecibo']= array_values($_POST['idrecibo']); 
-					$_POST['idrecaudo']= array_values($_POST['idrecaudo']); 
-					$_POST['vigencia']= array_values($_POST['vigencia']); 
-					$_POST['valorTesoreria']= array_values($_POST['valorTesoreria']); 
+					
 
-					$_POST['valorPresupuesto']= array_values($_POST['valorPresupuesto']); 
-					$_POST['concepto']= array_values($_POST['concepto']); 
-					$_POST['fecha']= array_values($_POST['fecha']); 
-					$_POST['diferencia']= array_values($_POST['diferencia']); 
+
+					if ($_POST['idrecibo'] != null){
+						$_POST['idrecibo']= array_values($_POST['idrecibo']);
+					}
+					if ($_POST['idrecaudo'] != null){
+						$_POST['idrecaudo']= array_values($_POST['idrecaudo']);
+					}
+					if ($_POST['vigencia'] != null){
+						$_POST['vigencia']= array_values($_POST['vigencia']);
+					}
+					if ($_POST['valorTesoreria'] != null){
+						$_POST['valorTesoreria']= array_values($_POST['valorTesoreria']);
+					}
+					if ($_POST['valorPresupuesto'] != null){
+						$_POST['valorPresupuesto']= array_values($_POST['valorPresupuesto']);
+					}
+					if ($_POST['concepto'] != null){
+						$_POST['concepto']= array_values($_POST['concepto']);
+					}
+					if ($_POST['fecha'] != null){
+						$_POST['fecha']= array_values($_POST['fecha']);
+					}
+					if ($_POST['diferencia'] != null){
+						$_POST['diferencia']= array_values($_POST['diferencia']);
+					}
 				
 					$queryDate="";
 					if(isset($_POST['fechafin']) and isset($_POST['fechaini'])){
@@ -227,12 +245,15 @@
 					
 					} 				
 				}
-
+				$cid = 0;
+			if ($_POST['idrecibo'] != null){
+				$cid = count($_POST['idrecibo']);
+			}
 			
 			echo "<div class='subpantallac5' style='height:55%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
 				<table class='inicio' align='center' id='valores' >
 				<tbody>";
-				echo "<tr class='titulos'><td colspan='12'>.:Resultados: ".count($_POST['idrecibo'])."</td></tr>";
+				echo "<tr class='titulos'><td colspan='12'>.:Resultados: ".$cid."</td></tr>";
 				echo "<tr class='titulos ' style='text-align:center;'>
 							<td ></td>
 							<td ></td>
@@ -250,7 +271,7 @@
 							<td id='col7'>Diferencia</td>
 						</tr>";
 
-				for($k=0; $k<count($_POST['idrecibo']);$k++){
+				for($k=0; $_POST['idrecibo'] != null && $k<count($_POST['idrecibo']);$k++){
 					echo "<input type='hidden' name='idrecibo[]' value='".$_POST['idrecibo'][$k]."'/>";
 					echo "<input type='hidden' name='idrecaudo[]' value='".$_POST['idrecaudo'][$k]."'/>";
 					echo "<input type='hidden' name='vigencia[]' value='".$_POST['vigencia'][$k]."'/>";

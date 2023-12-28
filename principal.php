@@ -305,30 +305,36 @@
 				</td>
 			</tr>
 			<?php //***Tareas***
-				$sqlr="SELECT fechasig,codigo,codradicacion,proceso,tipot FROM planacresponsables WHERE estado='AN' AND usuariocon = '".$_SESSION['cedulausu']."' ORDER BY codigo ASC;";
-				if($res=mysqli_query($linkbd,$sqlr))
-				{
-					while ($rowEmp = mysqli_fetch_row($res))
+				$sqlrShow = "SHOW TABLES LIKE 'planacresponsables'";
+				$resShow = mysqli_query($linkbd, $sqlrShow);
+				if(mysqli_fetch_row($resShow)){
+					$sqlr="SELECT fechasig,codigo,codradicacion,proceso,tipot FROM planacresponsables WHERE estado='AN' AND usuariocon = '".$_SESSION['cedulausu']."' ORDER BY codigo ASC;";
+					if($res=mysqli_query($linkbd,$sqlr))
 					{
-						$fechamen=$rowEmp[0];
-						$rescod=$rowEmp[1]-1;
-						$idtarea=$rowEmp[1];
-						$idpag=$rowEmp[2];
-						$tipotarea=$rowEmp[4];
-						$desevento=$rowEmp[3];
-						echo"
-						<script>
+						while ($rowEmp = mysqli_fetch_row($res))
 						{
-							infecha[contarmen]= '$fechamen';
-							indescripc[contarmen]='$desevento';
-							idtarea[contarmen]='$idtarea';
-							pagtarea[contarmen]='$idpag';
-							tiptarea[contarmen]='$tipotarea';
-							contarmen++;
+							$fechamen=$rowEmp[0];
+							$rescod=$rowEmp[1]-1;
+							$idtarea=$rowEmp[1];
+							$idpag=$rowEmp[2];
+							$tipotarea=$rowEmp[4];
+							$desevento=$rowEmp[3];
+							echo"
+							<script>
+							{
+								infecha[contarmen]= '$fechamen';
+								indescripc[contarmen]='$desevento';
+								idtarea[contarmen]='$idtarea';
+								pagtarea[contarmen]='$idpag';
+								tiptarea[contarmen]='$tipotarea';
+								contarmen++;
+							}
+							</script>";
 						}
-						</script>";
 					}
+
 				}
+				
 				$sqlr="SELECT * FROM agenda WHERE fechaevento>=CURDATE() AND usrecibe='".$_SESSION['cedulausu']."'";
 				$res=mysqli_query($linkbd,$sqlr);
 				while ($rowEmp = mysqli_fetch_assoc($res))
@@ -398,7 +404,7 @@
 							<td>
 								<div class="cmarquesina">
 									<img src="imagenes\agenda.png">
-									<a href="plan-agenda.php?pagini=principal.php" style="font-size:13px; font-weight:normal; background-color: #39F;color:#FFF; font-weight:bold; font-family: Tahoma, Geneva, sans-serif">::: AGENDA IDEAL 10 ::: </a>
+									<a href="plan-x.php?pagini=principal.php" style="font-size:13px; font-weight:normal; background-color: #39F;color:#FFF; font-weight:bold; font-family: Tahoma, Geneva, sans-serif">::: AGENDA IDEAL 10 ::: </a>
 									<label class="etiq1">(<script>document.write(acontarmen);</script>)</label>
 									<marquee  id="cmarquesina2"  direction="up" scrollamount="2" scrolldelay="100" height="60" onMouseOut="arrancarmar(this.id);" onMouseMove="detenermar(this.id);">
 										<script>

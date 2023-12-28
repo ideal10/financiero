@@ -191,7 +191,7 @@
 							{
 								$estilo='background-color:#51E5FA';
 							}
-                            $sqlr1="SELECT * FROM tipo_comprobante WHERE codigo=$rw[3]";
+                            $sqlr1="SELECT * FROM tipo_comprobante WHERE codigo='$rw[3]'";
                             $res2=mysqli_query($linkbd, $sqlr1);
                             $row2=mysqli_fetch_row($res2);
 								echo"<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$rw[0])' style='text-transform:uppercase;cursor: hand; $estilo; $stado' >

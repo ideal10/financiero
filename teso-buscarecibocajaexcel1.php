@@ -1,9 +1,9 @@
 <?php  
-	require_once 'PHPExcel/Classes/PHPExcel.php';
+	require __DIR__ . '/vendor/autoload.php';
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$objPHPExcel = new PHPExcel();
+	$objPHPExcel = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
 		->setCreator("SPID")
@@ -20,11 +20,11 @@
 	$objFont->setName('Courier New'); 
 	$objFont->setSize(15); 
 	$objFont->setBold(true); 
-	$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-	$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+	$objFont->setUnderline(PhpOffice\PhpSpreadsheet\Style\Font::UNDERLINE_SINGLE);
+	$objFont->getColor()->setARGB( PhpOffice\PhpSpreadsheet\Style\Color::COLOR_BLACK);
 	$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); 
-	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER); 
+	$objAlign->setHorizontal(PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER); 
+	$objAlign->setVertical(PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER); 
 	$objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue('A2', 'FACTURA')
 		->setCellValue('B2', 'CORTE');
@@ -51,9 +51,9 @@
 	$objPHPExcel->getActiveSheet()->setTitle('Listado Facturas');
 	//----Guardar documento----
 	header('Content-Type: application/vnd.ms-excel');
-	header('Content-Disposition: attachment;filename="Listado Facturas.xls"');
+	header('Content-Disposition: attachment;filename="Listado Facturas.xlsx"');
 	header('Cache-Control: max-age=0');
-	$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel5');
+	$objWriter=\PhpOffice\PhpSpreadsheet\IOFactory::createWriter($objPHPExcel,'Xlsx');
 	$objWriter->save('php://output');
 	exit;
 ?>

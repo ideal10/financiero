@@ -262,7 +262,7 @@
 		  				$_POST['totalc']=0;
 						$iter='saludo1a';
 						$iter2='saludo2';
-		 				for ($x=0;$x<count($_POST['dbancos']);$x++)
+		 				for ($x=0;$_POST['dbancos'] != null && $x<count($_POST['dbancos']);$x++)
 		 				{		 
 		 					echo "
 							<tr class='$iter'>

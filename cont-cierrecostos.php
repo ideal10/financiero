@@ -347,7 +347,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
                                 if(!esta_en_array($repeticiones,$_POST['dcuentacierre'][$x]))
                                 {
                                     $repeticiones[]=$_POST['dcuentacierre'][$x];
-                                    $tam=count($_POST['dcuentacerrar'][$x]);
+                                    $tam=count((array)$_POST['dcuentacerrar'][$x]);
                                     $cuenta=$_POST['dcuentacerrar'][$x];
                                     $cuentafin=$_POST['dcuentacerrar'][$x];
                                     $ncuenta=buscacuenta($cuenta);

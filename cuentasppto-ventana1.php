@@ -74,24 +74,29 @@
 				{
 					$link = conectar_v7();
 
-					$cond = " AND  (codigo LIKE'%".$_POST['numero']."%' OR nombre LIKE '%".($_POST['numero'])."%')";
+					$cond = " WHERE  (codigo LIKE'%".$_POST['numero']."%' OR nombre LIKE '%".($_POST['numero'])."%')";
 					
 					$maxVersion = ultimaVersionIngresosCCPET();
 
-					$sqlr = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio = '1' AND version = '$maxVersion'  $cond";
-					
+					$sqlr = "SELECT codigo, nombre, tipo, nivel FROM cuentasingresosccpetseleccionadas  $cond";
+					//echo $sqlr;
 					$resp = mysqli_query($link, $sqlr);			
 					$co = 'saludo1a';
 					$co2 = 'saludo2';	
 					$i=1;
 					while ($r =mysqli_fetch_row($resp)) 
 					{
-						echo 
-						"<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" "; 
-						if ($r[2]=='C')
+                        $action = "";
+                        $stilos = "";
+                        if ($r[2]=='C')
 						{
-							echo" onClick=\"javascript:ponprefijo('$r[0]','$r[1]')\"";
-						} 
+							$action = " onClick=\"javascript:ponprefijo('$r[0]','$r[1]')\"";
+						}else{
+                            $stilos = 'font-weight: bold; background-color: #E1E2E2;';
+                        }
+						echo 
+						"<tr class='$co' $action style='$stilos' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" "; 
+						 
 						echo"
 						<td></td>
 						<td>$i</td>

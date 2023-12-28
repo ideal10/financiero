@@ -155,7 +155,7 @@
 								WHEN codigo='$_POST[idestado]' AND tipom='$reverso' THEN 'S'
 							END
 							WHERE tipom IN ($normal, $reverso) AND codigo IN ($_POST[idestado])";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+							mysqli_query($linkbd,$sqlr); 
 					}
 					else{
 						if($_POST['tipom']>2){
@@ -172,7 +172,7 @@
 								WHEN codigo='$_POST[idestado]' AND tipom='$reverso' THEN 'N'
 							END
 							WHERE tipom IN ($normal, $reverso) AND codigo IN ($_POST[idestado])";
-						mysqli_fetch_row(mysqli_query($linkbd,$sqlr)); 
+							mysqli_query($linkbd,$sqlr); 
 					}
 					echo"<script>document.form2.cambioestado.value=''</script>";
 				}

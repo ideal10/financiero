@@ -3,8 +3,8 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -38,7 +38,7 @@
          	</tr>
 		</table>
    		<form action="" method="post"  name="form2"> 
-        	<?php if($_POST[oculto]==""){$_POST[numpos]=0;$_POST[numres]=10;$_POST[nummul]=0;}?>
+        	<?php if($_POST['oculto']==""){$_POST['numpos']=0;$_POST['numres']=10;$_POST['nummul']=0;}?>
   			<table class="inicio">
     			<tr>
       				<td class="titulos" colspan="4">:.Buscar Cuentas CGR</td>
@@ -48,7 +48,7 @@
 				<tr>
 					<td class="saludo1" style="width:3cm">:&middot; Numero Cuenta:</td>
 				  	<td colspan="3">
-                   		<input type="search" name="numero" id="numero" value="<?php echo $_POST[numero];?>" style="width:50%;"/>
+                   		<input type="search" name="numero" id="numero" value="<?php echo $_POST['numero'];?>" style="width:50%;"/>
                     	<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
 			      	</td>
 			    </tr>
@@ -56,9 +56,9 @@
             <input type="hidden" name="oculto" id="oculto" value="1" >
 			<input type="hidden" name="ac" id="ac" value="1" >
 			<input type="hidden" name="cod" id="cod" value="1" >
-            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-    		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-       		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
+            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+    		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+       		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
 			<div class="subpantallap">
     			<table class="inicio">
     				<tr><td height="25" colspan="3" class="titulos" >:.Resultados Busqueda </td></tr>
@@ -68,17 +68,17 @@
       					<td width="140" class="titulos2" >Descripcion</td>
     				</tr>
 				<?php 
-					$ca=$_POST[ac];
+					$ca=$_POST['ac'];
 					if ($ca==2)
 					{
 						$sqlr="select count(*) from comprobante_det where  cuenta='$_POST[cod]'";
-						$res=mysql_query($sqlr,$link);
-						$cf =mysql_fetch_row($res);
+						$res=mysqli_query($link,$sqlr);
+						$cf =mysqli_fetch_row($res);
 						if($cf[0]==0)
 		 				{
 							$sqlr="delete from cuentas  where cuenta='$_POST[cod]' ";
 							$cont=0;
-							$resp=mysql_query($sqlr,$link);
+							$resp=mysqli_query($link,$sqlr);
 							if (!$resp) 
 							{	
 	 							echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
@@ -88,7 +88,7 @@
 							}
 							else
 							{
-								$ntr = mysql_affected_rows();
+								$ntr = mysqli_affected_rows();
 								if ($ntr==0){echo"<script>alert('No se puede anular la cuenta por ser de tipo Mayor');</script>";}
 							}
 						}
@@ -99,11 +99,11 @@
 					{
  						$cond=" cuenta like'%$_POST[numero]%' or nombre like '%strtoupper($_POST[numero])%'";
 						$sqlr="Select distinct * from chipcuentas where $cond order by cuenta";
-						$resp = mysql_query($sqlr,$linkbd);			
+						$resp = mysqli_query($linkbd,$sqlr);			
 						$co='saludo1a';
 	 					$co2='saludo2';	
 	 					$i=1;
-						while ($r =mysql_fetch_row($resp)) 
+						while ($r =mysqli_fetch_row($resp)) 
 	    				{
     						echo"<tr class='$co'";
 							if ($r[5]=='Auxiliar'){echo"onClick=\"javascript:ponprefijo('$r[0]','$r[1]')\"";} 
@@ -115,7 +115,7 @@
          					$co2=$aux;
 		 					$i=1+$i;
    						}
-						$_POST[oculto]="";
+						$_POST['oculto']="";
 					}
 				?>
 				</table>

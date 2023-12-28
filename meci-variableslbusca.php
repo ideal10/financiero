@@ -163,7 +163,7 @@
 			<input name="ocudelplan" id="ocudelplan" type="hidden" value="<?php echo $_POST['ocudelplan']?>">
 			<div class="subpantallac5" style="height:68%; width:99.5%; overflow-x:hidden">
 				<?php
-					$linkbd=conectar_bd();
+					$linkbd=conectar_v7();
 					if($_POST['proceso']!="")
 					{
 						switch($_POST['proceso'])

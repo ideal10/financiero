@@ -520,7 +520,7 @@
 							<tbody style='max-height: 10vh;'>
 								<?php
 									$totaldes=0;
-									for ($x=0;$x<count($_POST['ddescuentos']);$x++)
+									for ($x=0;$_POST['ddescuentos'] != null && $x<count($_POST['ddescuentos']);$x++)
 									{
 										if ($x % 2 == 0){
 											$iter='saludo1a';
@@ -645,7 +645,7 @@
 							</script>";
 						}
 						$_POST['totalc'] = 0;
-						for ($x=0;$x<count($_POST['dcoding']);$x++){
+						for ($x=0;$_POST['dcoding'] != null && $x<count($_POST['dcoding']);$x++){
 							echo "
 							<tr class='saludo1'>
 								<td style='width:5%;'>

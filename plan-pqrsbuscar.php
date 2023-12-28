@@ -96,7 +96,7 @@
 							<option onChange="" value="" >Seleccione....</option>
 							<option value="O" <?php if($_POST['mdrece']=="O"){echo "SELECTED ";}?>>O - Oficio</option>
 							<option value="F" <?php if($_POST['mdrece']=="F"){echo "SELECTED ";}?>>F - Formato PQRSDF</option>
-							<option value="E" <?php if($_POST['mdrece']=="E"){echo "SELECTED ";}?>>E - Correo Electrónico</option>
+							<option value="E" <?php if($_POST['mdrece']=="E"){echo "SELECTED ";}?>>E - Correo Electrï¿½nico</option>
 							<option value="P" <?php if($_POST['mdrece']=="P"){echo "SELECTED ";}?>>P - Pagina WEB</option>
 						</select>
 					</td>
@@ -119,8 +119,8 @@
 					else{$crit2="";}
 					if ($_POST['fecha']!='')
 					{
-						$fech1=split("/",$_POST['fecha']);
-						$fech2=split("/",$_POST['fecha2']);
+						$fech1=preg_split("/",$_POST['fecha']);
+						$fech2=preg_split("/",$_POST['fecha2']);
 						$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
 						$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
 						if($crit2!=''){$crit3="AND T1.fechar between '$f1' AND '$f2'";}
@@ -205,7 +205,7 @@
 											<td title='Sugerencia' style='text-align:center'>-</td>
 											<td title='Denuncia' style='text-align:center'>-</td>
 											<td title='Felicitaci&oacute;n' style='text-align:center'>-</td>";
-											$tipoclasificacion=utf8_encode('Petición');
+											$tipoclasificacion=utf8_encode('Peticiï¿½n');
 											break;
 								case "Q":	$calsifi="
 											<td title='Petici&oacute;' style='text-align:center'>-</td>
@@ -250,7 +250,7 @@
 											<td title='Sugerencia' style='text-align:center'>-</td>
 											<td title='Denuncia' style='text-align:center'>-</td>
 											<td title='Felicitaci&oacute;n' style='text-align:center'>X</td>";
-											$tipoclasificacion=utf8_encode('Felicitación');
+											$tipoclasificacion=utf8_encode('Felicitaciï¿½n');
 							}
 							switch ($row[2])
 							{

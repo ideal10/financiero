@@ -782,7 +782,7 @@
 						$namearch = "archivos/".$_SESSION['usuario']."-reporterecibos.csv";
 						$Descriptor1 = fopen($namearch,"w+"); 
 						fputs($Descriptor1,"CODIGO;VALOR\r\n");
-						for ($x=0; $x<count($_POST['dcoding']); $x++){		 
+						for ($x=0; $_POST['dcoding'] != null && $x<count($_POST['dcoding']); $x++){		 
 							echo "
 							<input type='hidden' name='dcoding[]' value='".$_POST['dcoding'][$x]."'>
 							<input type='hidden' name='dncoding[]' value='".$_POST['dncoding'][$x]."'>
