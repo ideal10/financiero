@@ -1,4 +1,6 @@
 <?php
+    require __DIR__ . '/vendor/autoload.php';
+
     header("Cache-control: no-cache, no-store, must-revalidate");
     header("Content-Type: text/html;charset=utf8");
 
@@ -10,7 +12,7 @@
     session_start();
     date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="es">
     <head>
         <meta charset="utf-8"/>
@@ -22,7 +24,6 @@
         <script src="css/programas.js"></script>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
-        <link href=" https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.min.css " rel="stylesheet">
     </head>
     <body>
         <iframe src="alertas.php" name="alertas" id="alertas" style="display:none"></iframe>
@@ -45,15 +46,7 @@
                 <td width="72" class="cerrar"><a href="teso-principal.php">Cerrar</a></td>
             </tr>
             <div id="uploadForm">
-            <?php
-                $laravelRoute = $_SERVER['HTTP_HOST']; // Assume this is rosalia.localhost
-                $laravelRoute = $laravelRoute . ':8008'; // Laravel api port
-                $laravelRoute = 'http://' . $laravelRoute . '/api/igac'; // Protocol and route
-                // Result: http://rosalia.localhost:8008/api/igac
-
-                echo <<<EOF
-                <form action="$laravelRoute" enctype="multipart/form-data" method="post">
-EOF;?>
+                <form action="<?php echo \Laravel\Route::get('api/igac'); ?>" enctype="multipart/form-data" method="post">
                     <tr>
                         <td class="saludo1" style="height: 36px; width: 70vw;"><label for="igac_r1">Seleccione Archivo IGAC R1: </label></td>
                         <td style="width: 30vw;"><input id="igac_r1" name="igac_r1" type="file" style="height: 100%; width: 100%;" /></td>
@@ -86,7 +79,6 @@ EOF;?>
         <script src="https://code.jquery.com/jquery-3.7.1.slim.min.js" integrity="sha256-kmHvs0B+OpCW5GVHUNjv9rOmY0IvSIRcf7zGUDTDQM8=" crossorigin="anonymous"></script>
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
         <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.min.js"></script>
         <script>
             function toggleR2() {
                 $("tr#r2")[0].style = $("input#enable_r2")[0].checked ? '' : 'display: none;';
@@ -95,8 +87,6 @@ EOF;?>
             async function showProgress(endpoint) {
                 $("div#uploadForm")[0].hide();
                 $("div#status")[0].show();
-
-                NProgress.start();
 
                 let finished = false;
                 let lastCount = await axios.get(endpoint).data.count;
@@ -135,10 +125,10 @@ EOF;?>
                         confirmButtonText: 'Ok'
                     }));
 
-                    await showProgress(endpoint);
+                    showProgress(endpoint);
                 }
             }
-            
+
             async function validateForm() {
                 let flag = true;
 

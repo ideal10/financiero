@@ -1,6 +1,7 @@
 #Php files
 comun.inc
 *.txt
+!laravel-files.txt
 *.csv
 *.xlsx
 .*xls
