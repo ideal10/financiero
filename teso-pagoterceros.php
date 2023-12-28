@@ -774,6 +774,18 @@
 										{
 											$crit = "AND destino='".$_POST['dntipoRetencion'][$x]."' AND conceptoingreso!= '-1'";
 										}
+
+                                        $sqlrOrdenSum = "SELECT SUM(valor) FROM tesoordenpago_det WHERE id_orden='".$row[4]."' AND valor > 0";
+                                        $resOrdenSum = mysqli_query($linkbd, $sqlrOrdenSum);
+                                        $rowOrdenSum = mysqli_fetch_row($resOrdenSum);
+                                        $valorTotal = 0;
+                                        if($rowOrdenSum[0] > 0)
+                                        {
+                                            $valorTotal = $rowOrdenSum[0];
+                                        }else{
+                                            continue;
+                                        }
+
 										$sqlr="select *from tesoretenciones_det where codigo='$row[0]' $crit";
 										$rowRete = view($sqlr);
 										//var_dump(count($rowRete));
@@ -794,7 +806,7 @@
 												$rst=mysqli_query($linkbd,$sqlr);
 												$row1=mysqli_fetch_assoc($rst);
 
-												$retPocentaje = $rowOrden[0]/$row[5];
+												$retPocentaje = $rowOrden[0]/$valorTotal;
 												if($_POST['dntipoRet'][$x] == 'C')
 												{
 													
@@ -866,6 +878,18 @@
 										{
 											$crit = "AND destino='".$_POST['dntipoRetencion'][$x]."' AND conceptoingreso!= '-1'";
 										}
+
+                                        $sqlrOrdenSum = "SELECT SUM(valor) FROM tesoordenpago_det WHERE id_orden='".$row[2]."' AND valor > 0";
+                                        $resOrdenSum = mysqli_query($linkbd, $sqlrOrdenSum);
+                                        $rowOrdenSum = mysqli_fetch_row($resOrdenSum);
+                                        $valorTotal = 0;
+                                        if($rowOrdenSum[0] > 0)
+                                        {
+                                            $valorTotal = $rowOrdenSum[0];
+                                        }else{
+                                            continue;
+                                        }
+
 										$sqlr="select *from tesoretenciones_det where codigo='$row[0]' $crit";
 										$rowRete = view($sqlr);
 										//var_dump(count($rowRete));
@@ -886,7 +910,7 @@
 												$rst=mysqli_query($linkbd,$sqlr);
 												$row1=mysqli_fetch_assoc($rst);
 
-												$retPocentaje = $rowOrden[0]/$row[3];
+												$retPocentaje = $rowOrden[0]/$valorTotal;
 
 												if($_POST['dntipoRet'][$x] == 'C')
 												{
