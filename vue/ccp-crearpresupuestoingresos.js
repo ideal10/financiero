@@ -110,10 +110,10 @@ var app = new Vue({
         cuentaActual: '',
         years:[],
     },
-    mounted: function(){
+    mounted: async function(){
         //this.buscarIngresos();
-        this.seccionPresupuestal();
-        this.vigenciasDelgasto();
+        await this.seccionPresupuestal();
+        await this.vigenciasDelgasto();
         this.cargayears();
     },
     methods: {
