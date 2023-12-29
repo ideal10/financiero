@@ -55,7 +55,7 @@
         ->setCellValue('B2', 'Documento')
         ->setCellValue('C2', 'Nombre completo')
         ->setCellValue('D2', 'Estrato')
-		->setCellValue('E2', 'Dirección')
+		->setCellValue('E2', 'Barrio')
         ->setCellValue('F2', 'AC Capital')
         ->setCellValue('G2', 'AC Interes')
         ->setCellValue('H2', 'ALC Capital')
