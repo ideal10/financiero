@@ -63,7 +63,7 @@
         $periodo = $_GET['periodo'];
         $datosUsuarios = array();
 
-        $sqlUsuarios = "SELECT C.cod_usuario, T.cedulanit, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, E.descripcion, C.id FROM srvclientes AS C INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero INNER JOIN srvestratos AS E ON C.id_estrato = E.id WHERE C.estado = 'S' ORDER BY C.id_ruta ASC, C.codigo_ruta ASC";
+        $sqlUsuarios = "SELECT C.cod_usuario, T.cedulanit, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, E.descripcion, C.id, C.id_barrio FROM srvclientes AS C INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero INNER JOIN srvestratos AS E ON C.id_estrato = E.id WHERE C.estado = 'S' ORDER BY C.id_ruta ASC, C.codigo_ruta ASC";
         $resUsuarios = mysqli_query($linkbd, $sqlUsuarios);
         while ($rowUsuarios = mysqli_fetch_row($resUsuarios)) {
 
@@ -85,7 +85,7 @@
 
             $nombreSuscriptor = Quitar_Espacios($nombreSuscriptor);
 
-            $sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = $rowUsuarios[8]";
+            $sqlDireccion = "SELECT nombre FROM srvbarrios WHERE id = $rowUsuarios[9]";
             $resDireccion = mysqli_query($linkbd, $sqlDireccion);
             $rowDireccion = mysqli_fetch_row($resDireccion);
 

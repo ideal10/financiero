@@ -91,7 +91,7 @@
 									<th class="titulosnew00" style="width:6%;">Documento</th>
 									<th class="titulosnew00" >Nombre completo</th>
 									<th class="titulosnew00" style="width:8%;">Estrato</th>
-									<th class="titulosnew00" style="width:8%;">Dirección</th>
+									<th class="titulosnew00" style="width:8%;">Barrio</th>
 									<th class="titulosnew00" style="width:8%;">AC Capital</th>
                                     <th class="titulosnew00" style="width:8%;">AC Interes</th>
 									<th class="titulosnew00" style="width:8%;">AlC Capital</th>
