@@ -43,7 +43,7 @@ const app = Vue.createApp({
     async mounted() {
         this.loading = false;
         await this.cargayears();
-        this.cargarParametros();
+        await this.cargarParametros();
         await this.cargarClasificador();
     },
 
