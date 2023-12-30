@@ -236,7 +236,7 @@
 					<td colspan="3">
    					<input type="text" name="usuario" id="usuario" value="<?php echo $_POST['usuario'] ?>" class="tamano02" style="width:100%" onKeyUp="return tabular(event,this)"/></td>
                     <td class="saludo1">Contrase&ntilde;a:</td>     
-                    <td><input type="text" name="contras" id="contras" value="<?php echo $_POST['contras'] ?>" class="tamano02" style="width:100%" onKeyUp="return tabular(event,this)"/></td>
+                    <td><input type="password" name="contras" id="contras" value="<?php echo $_POST['contras'] ?>" class="tamano02" style="width:100%" onKeyUp="return tabular(event,this)"/></td>
                	</tr>
                 <tr>
                 	<td class="tamano01" style="width:2cm;">:&middot; Imagen:</td>
