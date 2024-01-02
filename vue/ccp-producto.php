@@ -84,7 +84,7 @@
 
 		$keywordProduct = $_POST['keywordProduct'];
 		$programSearch = $_GET['programSearch'];
-		$sql="SELECT cod_producto, producto, descripcion, medio_a_traves, codigo_indicador, indicador_producto, unidad_medida, indicador_principal FROM ccpetproductos WHERE CONCAT(cod_producto, producto, indicador_producto) like '%$keywordProduct%' AND LEFT(cod_producto,4) = '$programSearch'";
+		$sql="SELECT cod_producto, producto, descripcion, medio_a_traves, codigo_indicador, indicador_producto, unidad_medida, indicador_principal FROM ccpetproductos WHERE CONCAT(cod_producto, producto, codigo_indicador) like '%$keywordProduct%' AND LEFT(cod_producto,4) = '$programSearch'";
 		$res=mysqli_query($linkbd,$sql);
 		$productos = array();
 		while($row = mysqli_fetch_row($res))
