@@ -18,7 +18,7 @@ $objPHPExcel->getProperties()
 		->setCategory("reportes");
 
 //----Cuerpo de Documento----
-$objPHPExcel->getActiveSheet()->mergeCells('A1:G1');
+$objPHPExcel->getActiveSheet()->mergeCells('A1:H1');
 $objPHPExcel->setActiveSheetIndex(0)
 			->setCellValue('A1', 'Certificados Disponibilidad Presupuestal');
 
@@ -33,7 +33,7 @@ $objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment();
 $objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); 
 $objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER); 
 $objPHPExcel-> getActiveSheet ()
-		-> getStyle ("A2:G2")	
+		-> getStyle ("A2:H2")	
 		-> getFill ()
 		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 		-> getStartColor ()
@@ -52,15 +52,16 @@ $borders = array(
 		)
 		),
 	);
-$objPHPExcel->getActiveSheet()->getStyle('A2:G2')->applyFromArray($borders);
+$objPHPExcel->getActiveSheet()->getStyle('A2:H2')->applyFromArray($borders);
 $objPHPExcel->setActiveSheetIndex(0)
 			->setCellValue('A2', 'Vigencia')
 			->setCellValue('B2', 'Numero')
 			->setCellValue('C2', 'Valor')
-			->setCellValue('D2', 'Solicita')
-			->setCellValue('E2', 'Objeto')
-			->setCellValue('F2', 'Fecha')
-			->setCellValue('G2', 'Estado');
+			->setCellValue('D2', 'Saldo')
+			->setCellValue('E2', 'Solicita')
+			->setCellValue('F2', 'Objeto')
+			->setCellValue('G2', 'Fecha')
+			->setCellValue('H2', 'Estado');
 $crit1=" ";
 $crit2=" ";
 $crit3=" ";
@@ -88,14 +89,17 @@ while ($row =mysqli_fetch_row($resp)){
 		$estado="Con Registro";
 	}
 
+    $saldoCdp = saldoCdp($row[2], $row[1]);
+
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$row[1]);
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$row[2]);
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,(float)$row[4]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$row[6]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$row[7]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$row[3]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$estado);
-	$objPHPExcel->getActiveSheet()->getStyle("A$i:G$i")->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,(float)$saldoCdp);
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$row[6]);
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$row[7]);
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$row[3]);
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(7,$i,$estado);
+	$objPHPExcel->getActiveSheet()->getStyle("A$i:H$i")->applyFromArray($borders);
 	$i=$i+1;
 }
 
@@ -108,6 +112,7 @@ $objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true);
 $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true); 
 $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true); 
 $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true); 
+$objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true); 
 $objPHPExcel->getActiveSheet()->setTitle('CDP');
 $objPHPExcel->setActiveSheetIndex(0);
 
