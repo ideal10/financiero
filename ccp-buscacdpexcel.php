@@ -93,8 +93,8 @@ while ($row =mysqli_fetch_row($resp)){
 
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$row[1]);
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$row[2]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,(float)$row[4]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$saldoCdp);
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,(float)$saldoCdp[0]);
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,(float)$saldoCdp[1]);
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$row[6]);
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$row[7]);
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$row[3]);
