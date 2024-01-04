@@ -77,15 +77,15 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('E')->setWidth(20);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
 	$objWorksheet->fromArray(array(utf8_encode('No Cxp'),utf8_encode('Vigencia'),utf8_encode('Tercero'),utf8_encode('Detalle'),utf8_encode('Saldo')),NULL,'A3');
-	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha1'],$fecha);
+	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fecha1'],$fecha);
 	$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
     $_POST['vigencia'] = $fecha[3];
-	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
+	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fecha2'],$fecha);
 	$fechaf2 = $fecha[3]."-".$fecha[2]."-".$fecha[1];	
 	$cont = 4;
 	
 
-    $sqlr="SELECT * FROM tesoordenpago WHERE estado='S' AND NOT EXISTS (SELECT 1 FROM tesoegresos WHERE tesoegresos.id_orden = tesoordenpago.id_orden and tesoegresos.estado='S') AND tipo_mov='201' AND tesoordenpago.fecha BETWEEN '$fechaf' AND '$fechaf2'  ";
+    $sqlr = "SELECT * FROM tesoordenpago WHERE estado='S' AND NOT EXISTS (SELECT 1 FROM tesoegresos WHERE tesoegresos.id_orden = tesoordenpago.id_orden and tesoegresos.estado='S') AND tipo_mov='201' AND tesoordenpago.fecha BETWEEN '$fechaf' AND '$fechaf2'  ";
 	$resp = mysqli_query($linkbd, $sqlr);
 	//echo $_POST[conanul]."hola";
 	while ($row = mysqli_fetch_row($resp)) 
