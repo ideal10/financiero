@@ -375,7 +375,7 @@
 
                             <td class="tamano01" style="width:10%;">Fecha:</td>
 							<td style="width:15%;">
-								<input type="text" name="fecha" id="fecha" value="<?php echo @ $_POST['fecha']?>" onchange="" maxlength="10" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" style="height:30px;text-align:center;width:85%;"/>
+								<input type="text" name="fecha" id="fecha" value="<?php echo @ $_POST['fecha']?>" onchange="" maxlength="10" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" style="height:30px;text-align:center;width:85%;" readonly/>
 								
 								<a href="#" onClick="displayCalendarFor('fecha');" title="Calendario">
 									<img src="imagenes/calendario04.png" style="width:25px;">
