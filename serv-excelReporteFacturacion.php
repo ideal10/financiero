@@ -75,7 +75,7 @@
 
 	$i=3;
     
-	for($ii=0;$ii<count ($_POST['placa']);$ii++)
+	for($ii=0;$ii<count ($_POST['periodo']);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $_POST['periodo'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
