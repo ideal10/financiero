@@ -211,6 +211,8 @@ let app = new Vue({
         },
 
         traeDatosFormulario: async function() {
+
+            await this.fuentesOpciones();
             
             let fechaIni = document.getElementById('fechaIni').value;
             let fechaFin = document.getElementById('fechaFin').value;
