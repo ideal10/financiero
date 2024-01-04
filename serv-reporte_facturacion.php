@@ -64,6 +64,7 @@
 								<img src="imagenes/guardad.png" title="Guardar"  class="mgbt1">
 								<img src="imagenes/buscad.png" class="mgbt1" title="Buscar">
 								<img src="imagenes/nv.png" onClick="mypop=window.open('serv-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+								<img src="imagenes/excel.png" title="Excel" class="mgbt" v-on:click="excel">
 								<a href="serv-menuInformes"><img src="imagenes/iratras.png" class="mgbt" alt="Atrás"></a>
 							</td>
 						</tr>
@@ -118,6 +119,15 @@
 									<td style="width:10%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ formatonumero(informacion[5]) }}</td>
 									<td style="width:10%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ formatonumero(informacion[6]) }}</td>
 									<td style="width:10%; font: 120% sans-serif; padding-left:5px; text-align:center;">{{ formatonumero(informacion[7]) }}</td>
+
+									<input type='hidden' name='periodo[]' v-model="informacion[0]">	
+									<input type='hidden' name='servicio[]' v-model="informacion[1]">	
+									<input type='hidden' name='cargoFijo[]' v-model="informacion[2]">	
+									<input type='hidden' name='subCargoFijo[]' v-model="informacion[3]">	
+									<input type='hidden' name='consumo[]' v-model="informacion[4]">	
+									<input type='hidden' name='subConsumo[]' v-model="informacion[5]">	
+									<input type='hidden' name='contribucion[]' v-model="informacion[6]">	
+									<input type='hidden' name='total[]' v-model="informacion[7]">	
 								</tr>
 							</tbody>
 
@@ -152,16 +162,14 @@
 												</td>
 											</tr>
 										</table>
-										<table class='tablamv'>
+										<table class="subpantalla" style="overflow:scroll;">
 											<thead>
-												<tr style="text-align:center;">
-													<th class="titulosnew02" >Resultados Busqueda</th>
-												</tr>
 												<tr style="text-align:center;">
 													<th class="titulosnew00" style="width:8.5%;">Número de corte liquidado</th>
 													<th class="titulosnew00">Descripcion</th>
 													<th class="titulosnew00" style="width:15%;">Fecha inicial</th>
 													<th class="titulosnew00" style="width:15%;">Fecha final</th>
+													<th class="titulosnew00" style="width: 1%;"></th>
 												</tr>
 											</thead>
 											<tbody>

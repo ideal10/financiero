@@ -97,9 +97,9 @@ var app = new Vue({
 
         excel: function() {
 
-            if (this.datosUsuarios != '') {
+            if (this.informaciones != '') {
 
-                document.form2.action="serv-excel_reporte_cartera.php";
+                document.form2.action="serv-excelReporteFacturacion.php";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
             }
