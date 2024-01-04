@@ -195,6 +195,9 @@
                     $vigusu=vigencia_usuarios($_SESSION['cedulausu']);
                     if($_POST['oculto']=='4')
                     {
+                        if($_POST['vigencia'] != ''){
+                            $vigusu = $_POST['vigencia'];
+                        }
                         $sqlr="SELECT * FROM ccpetrp WHERE idcdp='$_POST[iddesh]' AND vigencia='$vigusu'";
                         $resp = mysqli_query($linkbd,$sqlr);
                         $row =mysqli_fetch_row($resp);
