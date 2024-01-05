@@ -1,11 +1,9 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-	error_reporting(0);
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd = conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -40,9 +38,9 @@
 	</head>
 	<body>
 		<form name="form2" method="post">
-            <input type="hidden" name="ncodigo" id="ncodigo" value="<?php echo $_POST[ncodigo]?>"> 
-            <input type="hidden" name="nproductos" id="nproductos"  value="<?php echo $_POST[nproductos]?>"> 
-        	<?php if($_POST[oculto]==""){$_POST[numpos]=0;$_POST[numres]=10;$_POST[nummul]=0;$_POST[ntipos]="";$_POST[npadre];}?>
+            <input type="hidden" name="ncodigo" id="ncodigo" value="<?php echo $_POST['ncodigo']?>"> 
+            <input type="hidden" name="nproductos" id="nproductos"  value="<?php echo $_POST['nproductos']?>"> 
+        	<?php if($_POST['oculto']==""){$_POST['numpos']=0;$_POST['numres']=10;$_POST['nummul']=0;$_POST['ntipos']="";$_POST['npadre'];}?>
  			<table class="inicio" style="width:99.4%;">
  				<tr>
                 	<td colspan="2" class="titulos">Productos Plan de Compras</td>
@@ -55,18 +53,18 @@
                             <option value=''>Seleccione ...</option>
                             <?php
                                 $sqlr="Select * from productospaa  where tipo='1'  and estado='S' order by tipo,codigo asc";
-                                $resp = mysql_query($sqlr,$linkbd);
-                                while ($row =mysql_fetch_row($resp)) 
+                                $resp = mysqli_query($linkbd,$sqlr);
+                                while ($row =mysqli_fetch_row($resp)) 
                                 {
-                                    if($row[0]==$_POST[grupo])
+                                    if($row[0]==$_POST['grupo'])
 									{echo "
 										<option value=$row[0] SELECTED>$row[0] - $row[1]</option>
 										<script>
 											document.getElementById('ncodigo').value='$row[0]';
 											document.getElementById('nproductos').value='$row[1]';
 										</script>";
-									$_POST[ntipos]="2";
-									$_POST[npadre]="$row[0]";
+									$_POST['ntipos']="2";
+									$_POST['npadre']="$row[0]";
 									}
 									else{echo "<option value=$row[0]>$row[0] - $row[1]</option>";}
                                 }			
@@ -81,10 +79,10 @@
                             <option value=''>Seleccione ...</option>
                             <?php
                                 $sqlr="Select * from productospaa  where tipo='2' and padre='$_POST[grupo]' and estado='S' order by tipo,codigo asc";
-                                $resp = mysql_query($sqlr,$linkbd);
-                                while ($row =mysql_fetch_row($resp)) 
+                                $resp = mysqli_query($linkbd,$sqlr);
+                                while ($row =mysqli_fetch_row($resp)) 
                                 {
-                                    if($row[0]==$_POST[segmento])
+                                    if($row[0]==$_POST['segmento'])
 									{
 										echo "
 											<option value=$row[0] SELECTED>$row[0] - $row[1]</option>
@@ -92,8 +90,8 @@
 												document.getElementById('ncodigo').value='$row[0]';
 												document.getElementById('nproductos').value='$row[1]';
 											</script>";
-										$_POST[ntipos]="3";
-										$_POST[npadre]="$row[0]";
+										$_POST['ntipos']="3";
+										$_POST['npadre']="$row[0]";
 									}
                                     else{echo "<option value=$row[0]>$row[0] - $row[1]</option>";}
                                 }			
@@ -108,10 +106,10 @@
 							<option value=''>Seleccione ...</option>
 							<?php
 								$sqlr="Select * from productospaa  where tipo='3' and padre='$_POST[segmento]' and estado='S' order by tipo,codigo asc";
-								$resp = mysql_query($sqlr,$linkbd);
-								while ($row =mysql_fetch_row($resp)) 
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp)) 
 								{
-									if($row[0]==$_POST[familia])
+									if($row[0]==$_POST['familia'])
 									{
 										echo "
 											<option value=$row[0] SELECTED>$row[0] - $row[1]</option>
@@ -119,8 +117,8 @@
 												document.getElementById('ncodigo').value='$row[0]';
 												document.getElementById('nproductos').value='$row[1]';
 											</script>";
-										$_POST[ntipos]="4";
-										$_POST[npadre]="$row[0]";
+										$_POST['ntipos']="4";
+										$_POST['npadre']="$row[0]";
 									}
 									else{echo "<option value=$row[0]>$row[0] - $row[1]</option>";}
 			     				}			
@@ -135,10 +133,10 @@
 							<option value=''>Seleccione ...</option>
  							<?php
 		   						$sqlr="Select * from productospaa  where tipo='4' and padre='$_POST[familia]' and estado='S' order by tipo,codigo asc";
-		 						$resp = mysql_query($sqlr,$linkbd);
-								while ($row =mysql_fetch_row($resp)) 
+		 						$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp)) 
 								{
-									if($row[0]==$_POST[clases])
+									if($row[0]==$_POST['clases'])
 									{
 										echo "
 											<option value=$row[0] SELECTED>$row[0] - $row[1]</option>
@@ -146,8 +144,8 @@
 												document.getElementById('ncodigo').value='$row[0]';
 												document.getElementById('nproductos').value='$row[1]';
 											</script>";
-										$_POST[ntipos]="5";
-										$_POST[npadre]="$row[0]";
+										$_POST['ntipos']="5";
+										$_POST['npadre']="$row[0]";
 									}
 									else{echo "<option value=$row[0]>$row[0] - $row[1]</option>";}
 			     				}			
@@ -162,10 +160,10 @@
 							<option value=''>Seleccione ...</option>
  							<?php
 		   						$sqlr="Select * from productospaa  where tipo='5' and padre='$_POST[clases]' and estado='S' order by tipo,codigo asc";
-		 						$resp = mysql_query($sqlr,$linkbd);
-								while ($row =mysql_fetch_row($resp)) 
+		 						$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp)) 
 								{
-									if($row[0]==$_POST[productos])
+									if($row[0]==$_POST['productos'])
 			 						{
 				 						echo "
 											<option value=$row[0] SELECTED>$row[0] - $row[1]</option>
@@ -189,34 +187,34 @@
      			<tr>
         			<td class="saludo1" style="width:2.5cm;">:: Referencia:</td>
         			<td>
-                    	<input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre];?>" style="width:60%;"/>
+                    	<input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style="width:60%;"/>
                         <input type="button" name="Submit" value="Buscar" onClick="buscaref()" >
                     </td>
  				</tr>
  			</table>
-            <input type="hidden" name="ntipos" id="ntipos" value="<?php echo $_POST[ntipos]?>">
-            <input type="hidden" name="npadre" id="npadre" value="<?php echo $_POST[npadre]?>">
+            <input type="hidden" name="ntipos" id="ntipos" value="<?php echo $_POST['ntipos']?>">
+            <input type="hidden" name="npadre" id="npadre" value="<?php echo $_POST['npadre']?>">
             <input type="hidden" name="oculto" id="oculto" value="1"/>
-            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-            <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-            <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
+            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+            <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+            <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
             <div class="subpantallac" style="height:56.4%; width:99.1%; overflow-x:hidden;">
 			<?php
  				//if ($_POST[oculto]=='2')
 				{
  					$co='saludo1a';
  					$co2='saludo2';
-					if ($_POST[ntipos]!=""){$crit1="AND tipo='$_POST[ntipos]'";}
-					if ($_POST[nombre]!=""){$crit2="AND concat_ws(' ', nombre, codigo) LIKE '%$_POST[nombre]%'";}
-					if ($_POST[npadre]!=""){$crit3="AND padre='$_POST[npadre]'";}
+					if ($_POST['ntipos']!=""){$crit1="AND tipo='$_POST[ntipos]'";}
+					if ($_POST['nombre']!=""){$crit2="AND concat_ws(' ', nombre, codigo) LIKE '%$_POST[nombre]%'";}
+					if ($_POST['npadre']!=""){$crit3="AND padre='$_POST[npadre]'";}
 
  					$sqlr="SELECT * FROM productospaa  WHERE estado='S' $crit1 $crit2 $crit3";
- 					$resp=mysql_query($sqlr,$linkbd);
-					$_POST[numtop]=mysql_num_rows($resp);
-					$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
+ 					$resp=mysqli_query($linkbd,$sqlr);
+					$_POST['numtop']=mysqli_num_rows($resp);
+					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 					$sqlr="SELECT * FROM productospaa  WHERE estado='S' $crit1 $crit2 $crit3 ORDER BY codigo,nombre,tipo ASC LIMIT $_POST[numpos],$_POST[numres]";
- 					$resp=mysql_query($sqlr,$linkbd);
-					$numcontrol=$_POST[nummul]+1;
+ 					$resp=mysqli_query($linkbd,$sqlr);
+					$numcontrol=$_POST['nummul']+1;
 					if($nuncilumnas==$numcontrol)
 					{
 						$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
@@ -227,7 +225,7 @@
 						$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 						$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 					}
-					if($_POST[numpos]==0)
+					if($_POST['numpos']==0)
 					{
 						$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
 						$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
@@ -243,11 +241,11 @@
 							<td colspan='2' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-									<option value='10'"; if ($_POST[renumres]=='10'){echo 'selected';} echo ">10</option>
-									<option value='20'"; if ($_POST[renumres]=='20'){echo 'selected';} echo ">20</option>
-									<option value='30'"; if ($_POST[renumres]=='30'){echo 'selected';} echo ">30</option>
-									<option value='50'"; if ($_POST[renumres]=='50'){echo 'selected';} echo ">50</option>
-									<option value='100'"; if ($_POST[renumres]=='100'){echo 'selected';} echo ">100</option>
+									<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
+									<option value='20'"; if ($_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
+									<option value='30'"; if ($_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
+									<option value='50'"; if ($_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
+									<option value='100'"; if ($_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
 								</select>
 							</td>
 						</tr>
@@ -257,7 +255,7 @@
 							<td class='titulos'>Nombre</td>
 							<td class='titulos' style='width:10%'>Tipo</td>
 						</tr>";
-					while($r=mysql_fetch_row($resp))
+					while($r=mysqli_fetch_row($resp))
   					{
 	  					$tipo=buscadominiov2("UNSPSC",$r[2]);
 						$eleccion="";
@@ -301,7 +299,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\"  $eleccion style='text-transf
  				}
  			?>
  			</div>
-            <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
+            <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
  		</form>
 	</body>
 </html>

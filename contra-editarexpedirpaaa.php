@@ -1,11 +1,9 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-	error_reporting(0);
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -14,7 +12,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Contratacion</title>
+		<title>:: IDEAL 10 - Contratacion</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
@@ -235,7 +233,7 @@
 				}
 			}
 			function funcionmensaje(){
-				var codigo="<?php echo $_GET[id]; ?>";
+				var codigo="<?php echo $_GET['id']; ?>";
 				document.location.href = "contra-editarexpedirpaaa.php?id="+codigo;
 				
 			}
@@ -441,22 +439,22 @@
             </div>
         </div>
     	<form name="form2" method="post" enctype="multipart/form-data">
-            <input type="hidden" name="oculgen" id="oculgen" value="<?php echo $_POST[oculgen] ?> ">
-            <input type="hidden" name="banderin1" id="banderin1" value="<?php echo $_POST[banderin1];?>">
-            <input type="hidden" name="banderin2" id="banderin2" value="<?php echo $_POST[banderin2];?>">
-            <input type="hidden" name="limpiar" id="limpiar" value="<?php echo $_POST[limpiar];?>"> 
-			<input type="hidden" name="clear" id="clear" value="<?php echo $_POST[clear];?>"> 
-			<input type="hidden" name="codigosol" id="codigosol" value="<?php echo $_POST[codigosol];?>"> 
-			<input type="hidden" name="posiciones" id="posiciones" value="<?php echo $_POST[posiciones];?>"> 
+            <input type="hidden" name="oculgen" id="oculgen" value="<?php echo $_POST['oculgen'] ?> ">
+            <input type="hidden" name="banderin1" id="banderin1" value="<?php echo $_POST['banderin1'];?>">
+            <input type="hidden" name="banderin2" id="banderin2" value="<?php echo $_POST['banderin2'];?>">
+            <input type="hidden" name="limpiar" id="limpiar" value="<?php echo $_POST['limpiar'];?>"> 
+			<input type="hidden" name="clear" id="clear" value="<?php echo $_POST['clear'];?>"> 
+			<input type="hidden" name="codigosol" id="codigosol" value="<?php echo $_POST['codigosol'];?>"> 
+			<input type="hidden" name="posiciones" id="posiciones" value="<?php echo $_POST['posiciones'];?>"> 
 			<?php
-			if(isset($_GET[id])){
-				$_POST[codigosol]=$_GET[id];
+			if(isset($_GET['id'])){
+				$_POST['codigosol']=$_GET['id'];
 			}
 			function obtenerValorProducto($columna,$solicitud,$producto){
 				global $linkbd;
 				$sql="SELECT codigossol,$columna FROM contrasolicitudpaa WHERE codsolicitud='$solicitud' ";
-				$res=mysql_query($sql,$linkbd);
-				$row = mysql_fetch_row($res);
+				$res=mysqli_query($linkbd,$sql);
+				$row = mysqli_fetch_row($res);
 				$arreglo=explode("-",$row[0]);
 				$arreglores=explode("-",$row[1]);
 				$posicion=array_search($producto, $arreglo);
@@ -468,8 +466,8 @@
 				$retorno=false;
 				for($i=0;$i<count($registros);$i++){
 					$sql="SELECT * FROM productospaa WHERE codigo='$registros[$i]' AND estado='S' ";
-					$result=mysql_query($sql,$linkbd);
-					$num=mysql_num_rows($result);
+					$result=mysqli_query($linkbd,$sql);
+					$num=mysqli_num_rows($result);
 					if($num==0){
 						$retorno=false;
 						break;
@@ -479,40 +477,40 @@
 				}
 				return $retorno;
 			}
-				$_POST[clear]=0;
+				$_POST['clear']=0;
 				echo "<script>
 				document.form2.clear.value=0;
 					</script>";			
 		
-					if($_POST[oculgen]=="")
+					if($_POST['oculgen']=="")
 					{
-						$_POST[contadorcert]=0;
-						$_POST[vigencia]=vigencia_usuarios($_SESSION[cedulausu]);
+						$_POST['contadorcert']=0;
+						$_POST['vigencia']=vigencia_usuarios($_SESSION['cedulausu']);
 						$sql="SELECT codsolicitud,fecha,estado,observaciones,vigencia,descripcion,codigosaprob,codplan,fecha_certi,codigossol FROM contrasolicitudpaa WHERE codigo='$_POST[codigosol]' ";
 						//echo $sql;
-						$res=mysql_query($sql,$linkbd);
-						$registro=mysql_fetch_row($res);
+						$res=mysqli_query($linkbd,$sql);
+						$registro=mysqli_fetch_row($res);
 						if(!empty($registro[8])){
-							$_POST[fecha]=$registro[8];
+							$_POST['fecha']=$registro[8];
 						}else{
-							$_POST[fecha]=date("d/m/Y");
+							$_POST['fecha']=date("d/m/Y");
 						}
-						$_POST[codadquisicion]=$registro[7];
-						$_POST[solproyec]=$registro[0];
-						$_POST[tipo]=1;
-						if($_POST[solproyec]==0){
-							$_POST[tipo]=2;
+						$_POST['codadquisicion']=$registro[7];
+						$_POST['solproyec']=$registro[0];
+						$_POST['tipo']=1;
+						if($_POST['solproyec']==0){
+							$_POST['tipo']=2;
 							$div = explode("-", $registro[7]);
-							$_POST[codadquisicion]= $div[0];
-							$_POST[codigos]= $registro[9];
-							$_POST[nadquisicion]=$registro[5];
+							$_POST['codadquisicion']= $div[0];
+							$_POST['codigos']= $registro[9];
+							$_POST['nadquisicion']=$registro[5];
 						}
 						//$_POST[codadquisicion]=$registro[7];
-						$_POST[observacion]=$registro[3];
+						$_POST['observacion']=$registro[3];
 						if($registro[2]=='CE'){
-						$_POST[finaliza]="1";
+						$_POST['finaliza']="1";
 						}else if($registro[2]=='CO'){
-							$_POST[finaliza2]="1";
+							$_POST['finaliza2']="1";
 						}
 						
 						
@@ -531,12 +529,12 @@
 					$_POST[nadquisicion]=$row[0];
 					*/
 					//****
-					if($_POST[tipo]==1){
-						$_POST[nadquisicion] = 'SOLICITUD DE PRODUCTOS A ALMACEN';
+					if($_POST['tipo']==1){
+						$_POST['nadquisicion'] = 'SOLICITUD DE PRODUCTOS A ALMACEN';
 						$sql="SELECT activo FROM contrasoladquisiciones WHERE codsolicitud='$_POST[solproyec]' ";
-						$res=mysql_query($sql,$linkbd);
-						$fila=mysql_fetch_row($res);
-						$_POST[esliberado]=$fila[0];
+						$res=mysqli_query($linkbd,$sql);
+						$fila=mysqli_fetch_row($res);
+						$_POST['esliberado']=$fila[0];
 					}
 					
 					
@@ -545,8 +543,8 @@
 				<tr>
 					<td class="titulos" style="width:100%;">.: Tipo
 						<select name="tipo" id="tipo" onKeyUp="return tabular(event,this)" onChange="cargarproyecto()" style="width:20%;" >
-							<option value='1' <?php if($_POST[tipo]==1){ echo SELECTED; }?>>Orden de Compra</option>
-							<option value='2' <?php if($_POST[tipo]==2){ echo SELECTED; }?>>Manual</option>
+							<option value='1' <?php if($_POST['tipo']==1){ echo 'SELECTED'; }?>>Orden de Compra</option>
+							<option value='2' <?php if($_POST['tipo']==2){ echo 'SELECTED'; }?>>Manual</option>
 						</select>
 					</td>
 					<td style="width:80%;">
