@@ -27,9 +27,7 @@ tcpdf - copia/
 php-excel-reader/
 workspace.code-workspace
 fonts/
-composer.json
 jpgraph-4.3.5/
-composer.lock
 funcionesmysql/
 tcpdf2/
 vendor/
