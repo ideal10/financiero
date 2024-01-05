@@ -1,5 +1,4 @@
-<?php  
-	error_reporting(E_ALL);
+<?php
 	require __DIR__ . '/vendor/autoload.php';
 
 	use PhpOffice\PhpSpreadsheet\Spreadsheet;
