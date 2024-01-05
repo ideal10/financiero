@@ -397,9 +397,10 @@
                         }	
                         if($_POST['oculgen']=="2")
                         {
-							preg_match( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+							
+							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 							$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-							preg_match( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'],$fecha1);
+							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'], $fecha1);
 							$fechaf1=$fecha1[3]."-".$fecha1[2]."-".$fecha1[1];
                             $linkbd=conectar_v7();
                             $codigosunsps =implode("-", $_POST['dproductos']);
