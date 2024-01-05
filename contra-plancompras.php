@@ -703,7 +703,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
                 ?>
  			</table>
  			</div>
-            <div class="subpantallac" style="height:29.5%; width:99.5%; overflow-x:hidden">
+            <div class="subpantallac" style="height:20%; width:99.5%; overflow-x:hidden">
             <table class="inicio">
                 <tr><td class="titulos" colspan="10">ADQUISICIONES</td></tr>
                 <tr>
@@ -797,9 +797,10 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 					
 					for($k=0;$k<count($_POST['adqdescripcion']); $k++)
 					{
-						preg_match( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['adqfecha'][$k],$fecha);
+						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['adqfecha'][$k], $fecha);
 						$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-						preg_match( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['adqfecha2'][$k],$fecha1);
+
+						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['adqfecha2'][$k], $fecha1);
 						$fechaf1=$fecha1[3]."-".$fecha1[2]."-".$fecha1[1];
 						if($_POST['codigoadqisicion'][$k]==""){$codadqisicion=$codplan;$codplan=$codplan+1;}
 						else {$codadqisicion=$_POST['codigoadqisicion'][$k];}
